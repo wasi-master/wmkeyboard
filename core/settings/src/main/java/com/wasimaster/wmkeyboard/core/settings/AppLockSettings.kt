@@ -1,23 +1,22 @@
 package com.wasimaster.wmkeyboard.core.settings
 
 /**
- * The settings app's optional lock: which of its screens and destructive
- * actions ask for a check first, what answers that check (a fingerprint and
- * the phone's own screen lock, or a PIN, password or pattern set in this app),
- * and how long one check lasts.
+ * The optional app lock: which of the settings app's screens and destructive
+ * actions, and which of the keyboard's tools, ask for a check first, what
+ * answers that check (a fingerprint and the phone's own screen lock, or a PIN,
+ * password or pattern set in this app), and how long one check lasts.
  *
  * **This is a lock on the user interface, not encryption.** Nothing it hides
  * is stored differently; a settings export, Android's own backup, `adb` with
- * USB debugging on, or a rooted phone still reach all of it, and the keyboard
- * service reads the same DataStore without passing any of this. What it stops
+ * USB debugging on, or a rooted phone still reach all of it. What it stops
  * is the realistic threat it was asked for: somebody holding the unlocked
  * phone for thirty seconds. The strings on the screen say exactly that.
  *
  * Its own flow off [SettingsRepository] rather than a field on
  * [KeyboardSettings], for the reason spelled out on that class: the data class
  * sits one field under the JVM's `copy$default` ceiling, and its remaining
- * room belongs to things that shape typing. Nothing in the IME reads any of
- * this — it is settings-app state end to end. It is still kept in DataStore
+ * room belongs to things that shape typing. The keyboard reads it for one thing,
+ * the tools it may not open without a check (#1811). It is kept in DataStore
  * rather than a private [android.content.SharedPreferences] the way
  * `UpdatePrefs` and `EggPrefs` are, because [SettingsBackup] walks the raw
  * preference map, and that is how this config travels to a new phone for free.
@@ -40,9 +39,10 @@ data class AppLockSettings(
      * Ids from the settings app's own registry of lockable things.
      *
      * Opaque strings here: the curated list lives in `:app`, which this module
-     * cannot see. Unrecognised ids are kept rather than dropped, so restoring
-     * a backup written by a newer build and then upgrading does not silently
-     * lose the user's picks.
+     * cannot see, and the keyboard's tools are `tool_<NAME>`, from
+     * `LockableTools` in `:feature:ime`. Unrecognised ids are kept rather than
+     * dropped, so restoring a backup written by a newer build and then
+     * upgrading does not silently lose the user's picks.
      */
     val lockedTargets: Set<String> = emptySet(),
     /** How long one successful check keeps the locked screens open. */

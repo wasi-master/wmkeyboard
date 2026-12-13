@@ -3231,11 +3231,13 @@ private fun SearchStrings.otherRows(): List<SettingsSearchEntry> {
         // Not offered on Play, so not indexed there either.
         automation(R.string.automation_type_text_title, R.string.automation_type_text_subtitle)
             .takeIf { AutomationPermission.TYPE_TEXT.offered },
-        // The fingerprint lock's own three settings. The per-target checkboxes
-        // below them are deliberately absent: each is named after a screen or
-        // a row that already has its own entry here, and a second result for
-        // "Personal dictionary" that lands on a checkbox is worse than none.
+        // The fingerprint lock's own settings, and its list of tools. The
+        // per-target checkboxes are deliberately absent: each is named after a
+        // screen, a row or a tool that already has its own entry here, and a
+        // second result for "Personal dictionary" that lands on a checkbox is
+        // worse than none.
         appLock(R.string.privacy_lock_enabled_title, R.string.privacy_lock_enabled_subtitle),
+        appLock(R.string.privacy_lock_tools_title, R.string.privacy_lock_tools_off),
         appLock(R.string.privacy_lock_relock_title, R.string.privacy_lock_relock_info),
         appLock(R.string.privacy_lock_credential_title, R.string.privacy_lock_credential_subtitle),
         appLock(R.string.privacy_lock_method_title, R.string.privacy_lock_method_info),

@@ -180,7 +180,7 @@
 
     <string name="privacy_lock_group_title">Lock</string>
     <string name="privacy_lock_title">App lock</string>
-    <string name="privacy_lock_subtitle">Ask for your fingerprint, a PIN, a password or a pattern before the screens and the delete buttons that you pick</string>
+    <string name="privacy_lock_subtitle">Ask for your fingerprint, a PIN, a password or a pattern before the screens, the delete buttons and the keyboard tools that you pick</string>
 
     <string name="privacy_lock_state_on">On</string>
     <string name="privacy_lock_state_off">Off</string>
@@ -188,7 +188,14 @@
 
     <string name="privacy_lock_enabled_title">Use the app lock</string>
     <string name="privacy_lock_enabled_subtitle">Turning this on and off also asks for a check</string>
-    <string name="privacy_lock_enabled_info">The keyboard asks for your fingerprint, or the PIN, password or pattern set on this screen, before it opens the screens that you tick below, and before it runs the delete buttons that you tick. It asks again before you can turn this setting off, so somebody holding your unlocked phone cannot simply switch it off.\n\nThis is a lock on the screens, not encryption. It does not change how anything is stored. A settings export, the Android backup, a computer with USB debugging on, and a rooted phone all still reach the same data, and the keyboard itself keeps working as before. What the lock stops is the case it is for: somebody who picks up your unlocked phone for half a minute.\n\nIf the lock uses your fingerprint and you remove every fingerprint and the screen lock from this phone, the lock stands aside and the screens open normally. There is then nothing to check against, and you must never be shut out of your own settings. A PIN, password or pattern set here never stands aside. If you forget it, Forgot? on its sheet lets this phone\'s own fingerprint or screen lock in instead.</string>
+    <string name="privacy_lock_enabled_info">The keyboard asks for your fingerprint, or the PIN, password or pattern set on this screen, before it opens the screens and the tools that you tick below, and before it runs the delete buttons that you tick. It asks again before you can turn this setting off, so somebody holding your unlocked phone cannot simply switch it off.\n\nThis is a lock on the screens and the tools, not encryption. It does not change how anything is stored. A settings export, the Android backup, a computer with USB debugging on, and a rooted phone all still reach the same data. Typing never asks for anything. What the lock stops is the case it is for: somebody who picks up your unlocked phone for half a minute.\n\nIf the lock uses your fingerprint and you remove every fingerprint and the screen lock from this phone, the lock stands aside and the screens open normally. There is then nothing to check against, and you must never be shut out of your own settings. A PIN, password or pattern set here never stands aside. If you forget it, Forgot? on its sheet lets this phone\'s own fingerprint or screen lock in instead.</string>
+
+    <!-- The list of the keyboard's own tools (clipboard, notes, files and so on) that ask for a check before they open. -->
+    <string name="privacy_lock_tools_title">Tools on the keyboard</string>
+    <string name="privacy_lock_tools_none">None locked</string>
+    <string name="privacy_lock_tools_off">Ask for a check before the clipboard, the notes or another tool opens. This needs the app lock: tap to turn it on</string>
+    <string name="privacy_lock_tools_unavailable">Ask for a check before the clipboard, the notes or another tool opens. Tap to add a fingerprint or a screen lock to this phone first, or pick a PIN, password or pattern above</string>
+    <string name="privacy_lock_tools_info">A tool that you tick asks for a check before it opens, wherever you open it from: the toolbar, the toolbox, a key, a swipe, a custom button, its floating box or its shortcut. The keyboard closes for the check, then comes back with the tool open. One check opens every locked tool until the keyboard closes. A floating box stays open until you close it or the screen goes off.\n\nWhile a tool is locked, nothing it holds shows outside it either: no copied text on the suggestion bar for the clipboard, no lines from your notes, no due task, no snippet offers. Pasting, and typing the trigger of a snippet, still work.</string>
 
     <string name="privacy_lock_group_content">Screens</string>
     <string name="privacy_lock_group_destructive">Delete and reset</string>
@@ -206,7 +213,7 @@
     <string name="privacy_lock_behaviour_group_title">How the lock behaves</string>
 
     <string name="privacy_lock_relock_title">Ask again</string>
-    <string name="privacy_lock_relock_info">One check opens every locked screen until this time is up. A delete button always asks again, however recently you answered, because that check is the last step before something goes away for good.</string>
+    <string name="privacy_lock_relock_info">One check opens every locked screen until this time is up. A tool on the keyboard goes by the keyboard instead, and is locked again when the keyboard closes. A delete button always asks again, however recently you answered, because that check is the last step before something goes away for good.</string>
     <string name="privacy_lock_relock_immediate">Every time</string>
     <string name="privacy_lock_relock_1min">After 1 minute</string>
     <string name="privacy_lock_relock_5min">After 5 minutes</string>
@@ -273,7 +280,7 @@
     <string name="privacy_lock_setup_mismatch">The two did not match. Start again.</string>
     <string name="privacy_lock_pattern_description">Drag across the dots to join them</string>
 
-    <string name="privacy_lock_threat_info">The lock hides these screens inside this app. It does not encrypt them. A settings export, the Android backup, a computer with USB debugging on and a rooted phone all still read the same data.</string>
+    <string name="privacy_lock_threat_info">The lock hides these screens and tools. It does not encrypt what they hold. A settings export, the Android backup, a computer with USB debugging on and a rooted phone all still read the same data.</string>
 
     <!-- ================================================================== -->
     <!-- Permissions: every permission the app can hold, in one place.      -->

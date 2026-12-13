@@ -24,10 +24,15 @@ import com.wasimaster.wmkeyboard.app.SettingsGroup
 import com.wasimaster.wmkeyboard.app.SettingsRowIcons
 import com.wasimaster.wmkeyboard.app.SettingsRouteIcons
 import com.wasimaster.wmkeyboard.app.ToggleSetting
+import com.wasimaster.wmkeyboard.app.toolIconFor
+import com.wasimaster.wmkeyboard.app.toolTitle
 import com.wasimaster.wmkeyboard.core.settings.AppLockDefaults
 import com.wasimaster.wmkeyboard.core.settings.AppLockMethod
 import com.wasimaster.wmkeyboard.core.settings.AppLockRelock
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
+import com.wasimaster.wmkeyboard.core.settings.isSupportedTool
+import com.wasimaster.wmkeyboard.ime.lock.LockableTools
 import kotlinx.coroutines.launch
 import com.wasimaster.wmkeyboard.core.ui.DisabledReason
 
@@ -61,6 +66,36 @@ internal fun AppLockSettingsScreen(repository: SettingsRepository) {
 
     Spacer(Modifier.height(12.dp))
 
+    // A controlled switch: the value is written only after the check passes,
+    // so a failed or cancelled prompt lets the thumb slide back on the next
+    // recomposition. That slide back is good feedback and is deliberately not
+    // suppressed.
+    //
+    // Both directions ask. Turning it on matters, but turning it off matters
+    // more: a lock somebody else can switch off while holding your phone is
+    // not a lock.
+    //
+    // Raised against SELF rather than as a bare check so that passing it
+    // counts as this visit's check. Switching the feature on puts the gate in
+    // front of this very screen on the next frame, and a bare check would
+    // leave that gate asking a second time for a finger the user gave a
+    // moment ago.
+    val setEnabled: (Boolean) -> Unit = { wanted ->
+        lock.unlock(AppLockTargets.SELF) { result ->
+            if (!result.succeeded) return@unlock
+            scope.launch {
+                repository.setAppLockEnabled(wanted)
+                // Seed the curated picks the first time only, so the feature
+                // does something the moment it is switched on. Switching it
+                // off leaves the picks alone: coming back must not silently
+                // re-tick rows the user cleared.
+                if (wanted && cfg.lockedTargets.isEmpty()) {
+                    repository.setAppLockTargets(AppLockTargets.defaultIds)
+                }
+            }
+        }
+    }
+
     SettingsGroup {
         item {
             ToggleSetting(
@@ -71,35 +106,8 @@ internal fun AppLockSettingsScreen(repository: SettingsRepository) {
                 enabled = status.canEnable,
                 disabledReason = lockReason,
                 default = AppLockDefaults.enabled,
-            ) { wanted ->
-                // A controlled switch: the value is written only after the
-                // check passes, so a failed or cancelled prompt lets the thumb
-                // slide back on the next recomposition. That slide back is
-                // good feedback and is deliberately not suppressed.
-                //
-                // Both directions ask. Turning it on matters, but turning it
-                // off matters more: a lock somebody else can switch off while
-                // holding your phone is not a lock.
-                //
-                // Raised against SELF rather than as a bare check so that
-                // passing it counts as this visit's check. Switching the
-                // feature on puts the gate in front of this very screen on the
-                // next frame, and a bare check would leave that gate asking a
-                // second time for a finger the user gave a moment ago.
-                lock.unlock(AppLockTargets.SELF) { result ->
-                    if (!result.succeeded) return@unlock
-                    scope.launch {
-                        repository.setAppLockEnabled(wanted)
-                        // Seed the curated picks the first time only, so the
-                        // feature does something the moment it is switched on.
-                        // Switching it off leaves the picks alone: coming back
-                        // must not silently re-tick rows the user cleared.
-                        if (wanted && cfg.lockedTargets.isEmpty()) {
-                            repository.setAppLockTargets(AppLockTargets.defaultIds)
-                        }
-                    }
-                }
-            }
+                onChange = setEnabled,
+            )
         }
     }
 
@@ -179,6 +187,17 @@ internal fun AppLockSettingsScreen(repository: SettingsRepository) {
         }
     }
 
+    // What sets the lock up when it cannot ask yet is the fingerprint or the
+    // screen lock, on a page of the phone's; the rest is this screen's switch.
+    ToolLockGroup(
+        enabled = cfg.enabled,
+        locked = cfg.lockedTargets,
+        blocked = lockReason,
+        onSetUp = { if (status.canEnable) setEnabled(true) else context.startActivity(enrolIntent()) },
+    ) { tool, checked ->
+        scope.launch { repository.setAppLockTarget(LockableTools.idOf(tool), checked) }
+    }
+
     for ((group, targets) in AppLockTargets.grouped) {
         SettingsGroup(stringResource(group.title)) {
             for (target in targets) {
@@ -240,6 +259,62 @@ internal fun AppLockSettingsScreen(repository: SettingsRepository) {
     }
 
     // The last thing on the screen is the limit, not the promise.
+}
+
+/**
+ * The keyboard's tools the lock also stands in front of (#1811), none to
+ * begin with. With the lock off there is nothing to tick: one row says so and
+ * turns the lock on, or opens the phone's page for a fingerprint where that
+ * is what is missing.
+ */
+@Composable
+private fun ToolLockGroup(
+    enabled: Boolean,
+    locked: Set<String>,
+    blocked: DisabledReason?,
+    onSetUp: () -> Unit,
+    onChange: (ToolbarTool, Boolean) -> Unit,
+) {
+    if (!enabled) {
+        SettingsGroup {
+            item {
+                NavRow(
+                    R.string.privacy_lock_tools_title,
+                    stringResource(
+                        if (blocked == null) R.string.privacy_lock_tools_off else R.string.privacy_lock_tools_unavailable,
+                    ),
+                    onClick = onSetUp,
+                )
+            }
+        }
+        return
+    }
+    val tools = remember { LockableTools.all.filter(::isSupportedTool) }
+    SettingsGroup(
+        stringResource(R.string.privacy_lock_tools_title),
+        highlightKey = R.string.privacy_lock_tools_title,
+        foldKey = "tools",
+        foldSummary = {
+            val names = tools.filter { LockableTools.idOf(it) in locked }.map { stringResource(toolTitle(it)) }
+            if (names.isEmpty()) stringResource(R.string.privacy_lock_tools_none) else names.joinToString()
+        },
+        info = stringResource(R.string.privacy_lock_tools_info),
+    ) {
+        for (tool in tools) {
+            val id = LockableTools.idOf(tool)
+            item(key = id) {
+                ToggleSetting(
+                    title = stringResource(toolTitle(tool)),
+                    subtitle = null,
+                    checked = id in locked,
+                    icon = toolIconFor(tool),
+                    enabled = blocked == null,
+                    disabledReason = blocked,
+                    default = false,
+                ) { onChange(tool, it) }
+            }
+        }
+    }
 }
 
 @Composable

@@ -1,6 +1,6 @@
 ---
 title: "App lock"
-description: "Every row on the App lock screen: the master switch, what answers the lock (fingerprint, PIN, password or pattern), the list of screens and buttons you can lock, how long one check lasts, and what the lock does not protect."
+description: "Every row on the App lock screen: the master switch, what answers the lock (fingerprint, PIN, password or pattern), the list of screens, buttons and keyboard tools you can lock, how long one check lasts, and what the lock does not protect."
 sidebar:
   order: 18.6
 ---
@@ -9,7 +9,7 @@ import PhoneFrame from '@components/PhoneFrame.astro';
 import SettingsPath from '@components/SettingsPath.astro';
 import Shot from '@components/Shot.astro';
 
-The App lock puts a check in front of the settings screens and the delete buttons that you choose. The check is your fingerprint through the system prompt, or a PIN, a password or a pattern that you set in the app. You pick which screens and buttons, and which kind of check. Nothing is locked until you turn the feature on, and the list starts on a small set of sensible picks that you can change.
+The App lock puts a check in front of the settings screens, the delete buttons and the keyboard's tools that you choose. The check is your fingerprint through the system prompt, or a PIN, a password or a pattern that you set in the app. You pick what is locked, and which kind of check. Nothing is locked until you turn the feature on, and the list starts on a small set of sensible picks that you can change.
 
 This page is the field reference. For what the keyboard stores and where, see [Your data on device](/privacy/data/).
 
@@ -21,15 +21,16 @@ This page is the field reference. For what the keyboard stores and where, see [Y
 
 Read this first. The rest of the page is easier to use once this is clear.
 
-The lock hides screens inside the settings app. It does not encrypt anything, and it does not change how anything is stored. All of the following still read the same data:
+The lock hides screens inside the settings app, and tools on the keyboard. It does not encrypt anything, and it does not change how anything is stored. All of the following still read the same data:
 
 - a backup file that you export from [Backup & restore](/reference/settings/backup/)
 - the Android backup, if you turned it on
 - a computer with USB debugging enabled
 - a rooted phone
-- the keyboard itself, which keeps working exactly as before
 
-What the lock stops is the case it is for. Somebody picks up your unlocked phone, opens the keyboard settings, and reads your word list or deletes your themes. That person now needs your fingerprint, or your PIN, password or pattern.
+Typing never asks for anything, whatever you lock.
+
+What the lock stops is the case it is for. Somebody picks up your unlocked phone, opens the keyboard settings, and reads your word list, deletes your themes, or scrolls through what you copied. That person now needs your fingerprint, or your PIN, password or pattern.
 
 ## Turn the lock on
 
@@ -46,7 +47,7 @@ The first time you turn the lock on, the keyboard ticks a starter set for you: t
 
 To turn the lock off, set the same switch to off and pass the check again. The lock asks in both directions. A lock that anybody can switch off is not a lock.
 
-Turning the lock off keeps your ticks. The list of screens and buttons is hidden while the lock is off; turn it on again later and the same items are still locked.
+Turning the lock off keeps your ticks. The lists are hidden while the lock is off; turn it on again later and the same items are still locked.
 
 ## Options
 
@@ -85,6 +86,30 @@ Picking one of the three opens a sheet that asks for it twice. Nothing changes u
 With **Offer the fingerprint first** on, and a fingerprint set up on the phone, the check opens on the system fingerprint prompt with a **Use PIN** button (or **Use password**, **Use pattern**) that takes you to the app's own sheet. Turn it off and the check always opens on the sheet.
 
 The app's sheet has two more buttons. **Fingerprint** switches to the fingerprint prompt. **Forgot?** lets the phone's own fingerprint or screen lock answer instead, so a forgotten PIN never shuts you out of the screen where you change it. **Forgot?** honours **Allow the screen lock instead**, and is hidden when the phone has neither.
+
+### Tools on the keyboard
+
+<SettingsPath path="Privacy / App lock / Tools on the keyboard" />
+
+One tick for each tool that can be locked, all off to begin with. Press the heading to open the list; closed, it names the tools that are locked. While the app lock is off there is nothing to tick, and a single row in its place turns the lock on, or opens the phone's page for adding a fingerprint if that is what is missing.
+
+A locked tool asks for the check wherever you open it from: the toolbar, the toolbox, a key on your layout, a swipe, a custom button, the floating button, its floating box, its home screen shortcut, or a tool coming back because [Keep a tool open when you switch apps](/tools/overview/#coming-back-to-a-tool) is on. The check needs the screen, so the keyboard closes for it. Once you pass, the keyboard comes back with the tool open. Cancel, and the keyboard comes back without it.
+
+One check opens every locked tool, and they stay open until the keyboard closes. **Ask again** plays no part here. A floating box outlives the keyboard, so a locked tool in one stays until you close the box or the screen goes off. A tool opened full screen asks again each time you come back to it.
+
+| Locking | Also locks |
+|---|---|
+| Clipboard | Search the clipboard, and the row of recent copies |
+| Notes | Quick note, the [WM Notes](/tools/wm-notes/) vault, and the notes listed in the clipboard |
+| Web search | Image search |
+
+Nothing a locked tool holds shows outside it either. With the clipboard locked, the suggestion bar has no chip for what you just copied, no tucked clips, and no lines or words taken from clips. The same goes for lines and birthdays from your notes, a due task, the Clock tool's alarms and timers on the toolbar, and the chips that offer a snippet or one of your stickers. They come back while the tool is unlocked.
+
+What you do on purpose still works. Pasting is unaffected, the Paste button included, and so is typing the trigger of a snippet. The keyboard goes on saving what you copy to the clipboard's history.
+
+Emoji, symbols, the number pad, handwriting, voice typing, text editing, the trackpad and modes cannot be locked, since they are ways to type. On the phone's own lock screen a locked tool does not open at all.
+
+The screens for notes and other content inside the settings app are separate. Tick those under **Screens**.
 
 ### Screens
 
@@ -157,7 +182,7 @@ The export button is the one control in the settings app that copies your data i
 | When you leave the app | Until the settings app goes to the background |
 | When the app closes | Until the app stops |
 
-This applies to screens only. A delete button always asks again, however recently you answered. That check is the last step before something goes away for good, so it is the one that is worth making.
+This applies to screens only. [Tools on the keyboard](#tools-on-the-keyboard) are locked again when the keyboard closes. A delete button always asks again, however recently you answered. That check is the last step before something goes away for good, so it is the one that is worth making.
 
 **Allow the screen lock instead** lets the PIN, the pattern or the password of the phone answer the system prompt as well as a fingerprint. That is the phone's own screen lock, not the one under **Unlock with**. Keep it on unless you have a reason not to. It is the way back in after the sensor locks itself out, and it is the only way the lock works at all on a phone with no reader.
 
@@ -186,6 +211,7 @@ This is deliberate, and it is the most important rule in the feature. If you rem
 - **Unlock always brings the check back.** Some phones close the fingerprint prompt without telling the app. Pressing **Unlock** on the panel then raises a fresh prompt instead of doing nothing.
 - **A rotation does not lose the prompt.** The prompt survives, and the check applies to the screen you rotated to.
 - **A restart does lose the unlock.** The keyboard never writes a passed check to disk. Close the app from recents and the lock is back.
+- **Unlocking a tool opens nothing in the settings app.** The two are kept apart: a check passed over a chat does not open a locked settings screen, and passing the one here does not unlock the clipboard.
 - **Your picks travel in a backup.** The switch, your list of ticks, the "Ask again" choice, the screen-lock choice, the method under **Unlock with** and the fingerprint-first choice are ordinary settings, so an export carries them and a restore brings them back. Restore them onto a phone with no fingerprint and the lock stands aside, exactly as described above.
 - **The PIN, password or pattern only travels with your passwords and keys.** Its hash is treated like an API key: left out of an export unless you include those, and never synced. Restored without it, the lock asks for the fingerprint until you set a PIN, password or pattern again.
 - **A tick from a newer version is kept, not dropped.** If a backup names something this build does not know about, the keyboard keeps the entry and does not show it. Your picks survive going back a version and then forward again.

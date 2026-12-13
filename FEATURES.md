@@ -3377,7 +3377,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Data saving's say mid-download — Before every request, `DataSaverDownloadGate` stops a download that finds itself on a connection where data saving holds downloads (Downloads: Turn off), keeping what arrived
   - Same checks as before — Length and SHA-256 over the finished file before it is renamed into place; each request is a Network activity row under the feature's own source
 
-- **App lock** — Optional check in front of the settings screens and destructive buttons the user picks: BiometricPrompt, or the app's own PIN, password or pattern.
+- **App lock** — Optional check in front of the settings screens, destructive buttons and keyboard tools the user picks: BiometricPrompt, or the app's own PIN, password or pattern.
   - App-own secret — PIN (4–16 digits, own number pad, no IME), password (4+ chars) or 3×3 pattern (4+ dots, jumped middle dot joins); salted PBKDF2-SHA256 hash, 120k iterations, never the secret.
     - Fingerprint first — Optional BiometricPrompt shortcut with a "Use PIN" negative button down to the app's sheet.
     - Forgot? — The phone's own fingerprint or screen lock stands in, so a forgotten PIN never locks the owner out of the off switch.
@@ -3386,6 +3386,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Curated target registry — 22 lockable items (11 screens, 11 actions) in one file; a screen costs one entry, an action that entry plus a `lock =` argument.
     - Labels borrow the guarded row's own string — Configurator reads in the same words as the thing it protects and inherits its glyph.
     - Source-reading drift test — AppLockTargetsTest fails on a route with no destination or an action with no call site.
+  - Locked keyboard tools `OFF` — A list on the App lock screen (#1811), one tick per tool with a panel that is not itself a way to type; a locked tool asks before it opens from the toolbar, toolbox, a key, a swipe, a custom button, the floating button, its box, its full-screen shortcut or a tool being restored, all through one gate in `onPanelChange`. The check is a see-through activity; the keyboard comes back with the tool open, and one check opens every locked tool until the keyboard closes or the screen goes off. Chips, status icons and suggestions drawn from a locked tool are left out meanwhile
   - Self-locking configurator — The `applock` route resolves to AppLockTargets.SELF, so the screen holding the off switch is behind the prompt.
     - Both toggle directions authenticate — Controlled switch; the value is written only after a passed check.
     - First enable seeds the defaults — Eight targets ticked once, on an empty selection; turning the feature off keeps the picks.

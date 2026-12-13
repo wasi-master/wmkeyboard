@@ -230,6 +230,7 @@
     <string name="search_kw_privacy_download_mirror">blocked china vpn ghproxy slow githubusercontent</string>
     <string name="search_kw_privacy_learn_typing">personalization adapt remember habits</string>
     <string name="search_kw_privacy_lock">biometric face unlock applock passcode</string>
+    <string name="search_kw_privacy_lock_tools">fingerprint passcode password hide protect private</string>
     <string name="search_kw_selection_macros">highlight context menu share</string>
     <string name="search_kw_selection_macros_actions">cut paste sort json base64 camelcase markdown undo</string>
     <string name="search_kw_netlog">network, traffic, requests, connections, servers, data, privacy log</string>

@@ -54,10 +54,14 @@ internal sealed interface SecretAnswer {
  * @param repository the source of [config]. Collected for the lifetime of the
  *   activity rather than read once, because the configurator writes to it and
  *   every gate has to see the change on the same frame.
+ * @param endsSession whether leaving [activity] ends the settings app's session.
+ *   Not for [ToolUnlockActivity], which comes and goes over other apps and
+ *   is no part of the settings.
  */
 internal class BiometricAppLock(
     private val activity: FragmentActivity,
     repository: SettingsRepository,
+    endsSession: Boolean = true,
 ) : AppLock {
 
     private val _status = MutableStateFlow(AppLockStatus.NO_HARDWARE)
@@ -166,7 +170,7 @@ internal class BiometricAppLock(
                         if (AppLockSession.secretEntry && !activity.isChangingConfigurations) {
                             finish(AppLockResult.CANCELLED)
                         }
-                        AppLockSession.onStopped(_config.value?.relock ?: AppLockDefaults.relock)
+                        if (endsSession) AppLockSession.onStopped(_config.value?.relock ?: AppLockDefaults.relock)
                     }
 
                     else -> Unit

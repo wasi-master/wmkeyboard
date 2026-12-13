@@ -2305,6 +2305,23 @@
             android:theme="@style/Theme.WMKeyboard.Sheet" />
 
         <!--
+             The app lock's check in front of a tool of the keyboard's (#1811),
+             over the app the keyboard is open in. Started by the keyboard.
+             Not rebuilt when the phone turns, so the check that is up keeps
+             answering to the window that raised it.
+        -->
+        <activity
+            android:name="com.wasimaster.wmkeyboard.app.lock.ToolUnlockActivity"
+            android:configChanges="colorMode|density|fontScale|keyboard|keyboardHidden|layoutDirection|locale|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode"
+            android:enableOnBackInvokedCallback="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/privacy_lock_title"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.wasimaster.wmkeyboard.toolunlock"
+            android:theme="@style/Theme.WMKeyboard.Import" />
+
+        <!--
              The Look up card (#765): a word from another app, defined over it.
              Opened by the floating button's Look up with the text around a
              tapped word, and by "Look up" in the text selection menu (the alias

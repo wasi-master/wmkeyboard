@@ -213,6 +213,7 @@ import com.wasimaster.wmkeyboard.ime.NotesLogic
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.lock.ToolLock
 import com.wasimaster.wmkeyboard.ime.ui.kit.KitIconButton
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderRow
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
@@ -985,7 +986,10 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
     val clipTags = remember(clipItems, tagOrder) { clipTagsIn(clipItems, tagOrder) }
     // The search looks inside the notes too (#1104), so their tags join the
     // clips' in the filter row: a note tagged Quotes is a chip like a clip's.
-    val notesOffered = state.settings.clipboard.searchNotes && state.clipboardNotes.isNotEmpty()
+    // Not while the Notes tool is locked and no check has been passed (#1811).
+    val lockedTools by ToolLock.closed.collectAsState()
+    val notesOffered = state.settings.clipboard.searchNotes && state.clipboardNotes.isNotEmpty() &&
+        ToolbarTool.NOTES !in lockedTools
     val notesSearched = state.clipboardSearchActive && notesOffered
     // The Notes chip lists whole notes, in a search or out of one (#612).
     val notesListed = notesOffered && filters.value.listsNotes

@@ -689,6 +689,10 @@ import com.wasimaster.wmkeyboard.ime.aichat.AskAiLaunch
 import com.wasimaster.wmkeyboard.ime.aichat.KeyboardAiToolHost
 import com.wasimaster.wmkeyboard.ime.aichat.PictureDescriber
 import com.wasimaster.wmkeyboard.ime.kdeconnect.KdeConnectHub
+import com.wasimaster.wmkeyboard.ime.lock.LockableTools
+import com.wasimaster.wmkeyboard.ime.lock.ToolLock
+import com.wasimaster.wmkeyboard.ime.lock.ToolLockRequest
+import com.wasimaster.wmkeyboard.ime.lock.ToolLockRoute
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdeEvent
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdeModifiers
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdeSpecialKey
@@ -6217,6 +6221,15 @@ open class WMKeyboardService : InputMethodService() {
         KeyboardAutomation.host = automationHost
         // A tool full screen in the app's own window runs on this keyboard.
         com.wasimaster.wmkeyboard.ime.floating.ToolScreens.host = toolScreenHost
+        // The tools the app lock stands in front of (#1811).
+        ToolLock.opener = ::onToolUnlocked
+        serviceScope.launch {
+            settingsRepository.appLock.collect {
+                appLockSettings = it
+                refreshToolLock()
+            }
+        }
+        serviceScope.launch { ToolLock.closed.drop(1).collect { onToolLockChanged() } }
         // And the other direction: tell listening apps the layout changed,
         // while the user allows it. The first value is the layout the keyboard
         // started on, which is not a switch.
@@ -10094,7 +10107,12 @@ open class WMKeyboardService : InputMethodService() {
             onPluginOpen(id)
             return
         }
-        if (_uiState.value.panel != PanelMode.PLUGINS) onPanelChange(PanelMode.PLUGINS, haptic = false)
+        if (_uiState.value.panel != PanelMode.PLUGINS) {
+            // Locked (#1811): the panel opens on this plugin after the check.
+            if (ToolLock.gate.shut(ToolbarTool.PLUGINS)) pluginCarry = id
+            onPanelChange(PanelMode.PLUGINS, haptic = false)
+            if (_uiState.value.panel != PanelMode.PLUGINS) return
+        }
         onPluginOpen(id)
     }
 
@@ -10313,6 +10331,7 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.applet.onScreen) appletLeft(PanelMode.CLIPBOARD)
         if (windowOnScreen) {
             if (_uiState.value.panel != PanelMode.CLIPBOARD) onPanelChange(PanelMode.CLIPBOARD, haptic = false)
+            if (_uiState.value.panel != PanelMode.CLIPBOARD) return
             then()
             return
         }
@@ -10359,6 +10378,12 @@ open class WMKeyboardService : InputMethodService() {
             runCatching {
                 startActivity(SpecialAccessActivity.intent(this, SpecialAccess.OVERLAY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
+            return
+        }
+        // Locked (#1811), unless it is open already and only moving here.
+        val lock = LockableTools.lockOf(tool)
+        if (_uiState.value.let { it.panel != panel && !it.boxShows(panel) } && ToolLock.gate.shut(lock)) {
+            askToolLock(ToolLockRequest(lock ?: tool, ToolLockRoute.BOX, from = lockAskedFrom()))
             return
         }
         // Translate open in the keyboard moves into the box with its text, and
@@ -10509,6 +10534,15 @@ open class WMKeyboardService : InputMethodService() {
         if (panel == PanelMode.CLIPBOARD && !isClipboardAccessible()) return false
         val now = _uiState.value
         if (now.appletPanel == panel && now.applet.onScreen) return true
+        // Locked (#1811). Asked once as the screen comes into view: a check
+        // turned down leaves the screen's own Unlock button to ask again.
+        val lock = LockableTools.lockOf(tool)
+        if (now.panel != panel && !now.boxShows(panel) && ToolLock.gate.shutOnScreen(lock)) {
+            if (!ToolLock.gate.justCancelled()) {
+                askToolLock(ToolLockRequest(lock ?: tool, ToolLockRoute.SCREEN, from = packageName), haptic = false)
+            }
+            return false
+        }
         // The tool screen is one tool over the whole app: every box goes,
         // the one showing this tool handing it over (#1708).
         for (box in floatingBoxes.filter { it.panel != null }) {
@@ -10529,7 +10563,10 @@ open class WMKeyboardService : InputMethodService() {
     private fun closeToolScreen(tool: ToolbarTool) {
         val panel = com.wasimaster.wmkeyboard.ime.floating.ToolScreens.panelOf(tool) ?: return
         val now = _uiState.value
-        if (now.appletPanel == panel && now.applet.onScreen) appletLeft(panel)
+        if (now.appletPanel == panel && now.applet.onScreen) {
+            appletLeft(panel)
+            LockableTools.lockOf(tool)?.let(ToolLock.gate::screenLeft)
+        }
     }
 
     /**
@@ -11412,16 +11449,135 @@ open class WMKeyboardService : InputMethodService() {
      */
     private val keyguardReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == Intent.ACTION_USER_PRESENT) onKeyguardGone()
+            when (intent?.action) {
+                Intent.ACTION_USER_PRESENT -> onKeyguardGone()
+                Intent.ACTION_SCREEN_OFF -> lockToolsWithPhone()
+            }
         }
     }
 
     /** For the service's life, like [registerPackageChangeReceiver]; [onDestroy] drops it. */
     private fun registerKeyguardReceiver() {
         ContextCompat.registerReceiver(
-            this, keyguardReceiver, IntentFilter(Intent.ACTION_USER_PRESENT),
+            this, keyguardReceiver,
+            IntentFilter(Intent.ACTION_USER_PRESENT).apply { addAction(Intent.ACTION_SCREEN_OFF) },
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
+    }
+
+    // ---- the app lock in front of the tools (#1811) ----
+
+    /** The app lock's settings, for the tools it guards; null until the first read. */
+    private var appLockSettings: com.wasimaster.wmkeyboard.core.settings.AppLockSettings? = null
+
+    /**
+     * Works out which tools are locked. None with the lock off, and none on a
+     * phone that could not answer the check: no screen lock and no PIN,
+     * password or pattern of the app's own, where the settings' own gates
+     * stand aside too. Read again at every field, since the phone's screen
+     * lock can be added or taken away at any time.
+     */
+    private fun refreshToolLock() {
+        val lock = appLockSettings ?: return
+        val tools = if (lock.enabled) LockableTools.fromIds(lock.lockedTargets) else emptySet()
+        val canAsk = tools.isNotEmpty() && (
+            lock.usesSecret ||
+                (getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager)?.isDeviceSecure == true
+            )
+        ToolLock.gate.setLocked(if (canAsk) tools else emptySet())
+    }
+
+    /** Whether [tool] is locked now, so nothing it holds may be on the strip or anywhere else. */
+    private fun toolShut(tool: ToolbarTool): Boolean = tool in ToolLock.closed.value
+
+    /**
+     * Puts the check up for [request]. The activity takes the focus, so the
+     * keyboard closes; [onToolUnlocked] carries on once the check is passed.
+     * Over the phone's lock screen nothing can be asked, and nothing opens.
+     */
+    private fun askToolLock(request: ToolLockRequest, haptic: Boolean = true) {
+        if (!userUnlocked || isDeviceLocked()) return
+        if (haptic) vibrate()
+        ToolLock.gate.ask(request)
+        if (runCatching { startActivity(ToolLock.intent(this)) }.isFailure) ToolLock.gate.cancelled()
+    }
+
+    /** The app the keyboard is open in, for [ToolLockRequest.from]. */
+    private fun lockAskedFrom(): String? = currentInputEditorInfo?.packageName
+
+    /**
+     * The check was passed. A box or the tool screen opens at once. A panel
+     * waits for the keyboard, which the app's field normally brings back by
+     * itself; where none does, it is summoned.
+     */
+    private fun onToolUnlocked(request: ToolLockRequest) {
+        when (request.route) {
+            ToolLockRoute.BOX -> openFloatingApplet(request.tool)
+            ToolLockRoute.SCREEN -> openToolScreen(request.tool)
+            ToolLockRoute.PANEL -> serviceScope.launch {
+                delay(TOOL_UNLOCK_RETURN_MS)
+                if (!ToolLock.gate.waiting()) return@launch
+                // Up over the same field all along, with no new start to open on.
+                if (isInputViewShown) openUnlockedTool(currentInputEditorInfo) else summonKeyboard()
+            }
+        }
+    }
+
+    /**
+     * The keyboard started on [info]: the tool a check was just passed for
+     * opens on it. Posted, like the floating button's, because the rest of
+     * the field's start closes whatever panel is open.
+     */
+    private fun openUnlockedTool(info: EditorInfo?) {
+        val request = ToolLock.gate.shown(info?.packageName, packageName) ?: return
+        floatingToolOpenedAt = 0L
+        floatingToolArriving = true
+        serviceScope.launch(Dispatchers.Main) {
+            floatingToolArriving = false
+            floatingToolOpenedAt = SystemClock.uptimeMillis()
+            val run = request.run
+            val panel = request.panel
+            if (run != null) {
+                if (LockableTools.lockOf(_uiState.value.panel) != request.tool) runTool(run)
+            } else if (panel != null && _uiState.value.panel != panel) {
+                onPanelChange(panel, haptic = false)
+            }
+            ensureInputViewShown()
+        }
+    }
+
+    /**
+     * What is locked changed: the keyboard closed on an unlocked tool, a
+     * check was passed, or the list was edited. A locked tool's panel closes
+     * and what it had on the strip goes, or comes back.
+     */
+    private fun onToolLockChanged() {
+        val open = _uiState.value.panel
+        if (LockableTools.lockOf(open)?.let(::toolShut) == true) {
+            onPanelChange(open, haptic = false)
+            // The clipboard's panel is left as it is over the phone's lock screen.
+            if (_uiState.value.panel == open) _uiState.update { it.copy(panel = PanelMode.NONE) }
+        }
+        if (toolShut(ToolbarTool.CLIPBOARD)) {
+            clearClipboardSuggestion()
+            if (_uiState.value.recentClipsOpen) _uiState.update { it.copy(recentClipsOpen = false) }
+        }
+        if (!keyboardVisible) return
+        refreshPassageWords()
+        refreshTodoDueChip()
+        refreshSmartSuggestion()
+        refreshStickerOffer()
+    }
+
+    /** The screen went off: what was unlocked is locked again, and a locked tool's floating box closes. */
+    private fun lockToolsWithPhone() {
+        ToolLock.gate.phoneLocked()
+        val shut = ToolLock.closed.value
+        if (shut.isEmpty()) return
+        for (box in floatingBoxes.toList()) {
+            val tool = box.panel?.let { LockableTools.lockOf(it) } ?: continue
+            if (tool in shut) box.close()
+        }
     }
 
     private var keyguardWatchJob: Job? = null
@@ -11774,6 +11930,8 @@ open class WMKeyboardService : InputMethodService() {
         // A shade closed in one app comes back by itself in the next app on its list.
         if (info?.packageName != shadeDismissedIn) shadeDismissedIn = null
         if (::settingsRepository.isInitialized) updatePrivacyShade(_uiState.value.settings)
+        refreshToolLock()
+        openUnlockedTool(info)
         refreshTodoDueChip()
         refreshPassageWords()
         // The emoji search index goes with the idle release. Built again here,
@@ -11796,7 +11954,10 @@ open class WMKeyboardService : InputMethodService() {
         // The app's tool shortcut screen (#970) names a tool in its field's
         // private options: the panel opens once this start has settled.
         if (!restarting && info?.packageName == packageName) {
-            KeyboardAutomation.toolFromPrivateOptions(info.privateImeOptions)?.let { tool ->
+            // Not again when its check was just turned down (#1811), which starts the field over.
+            KeyboardAutomation.toolFromPrivateOptions(info.privateImeOptions)?.takeUnless {
+                ToolLock.gate.justCancelled() || floatingToolArriving
+            }?.let { tool ->
                 Handler(Looper.getMainLooper()).post { automationHost.openTool(tool) }
             }
         }
@@ -12424,7 +12585,7 @@ open class WMKeyboardService : InputMethodService() {
         // The WM Pass tool lists what matches this app, and a code box may get its code.
         val wmPassField = info?.packageName
         val wmPassCodeBox = _uiState.value.codeField
-        val wmPassOffers = _uiState.value.settings.otp.enabled
+        val wmPassOffers = _uiState.value.settings.otp.enabled && !toolShut(ToolbarTool.WM_PASS)
         serviceScope.launch(Dispatchers.IO) {
             com.wasimaster.wmkeyboard.ime.wmpass.WmPassBridge.fieldFocused(this@WMKeyboardService, wmPassField, wmPassCodeBox, wmPassOffers)
         }
@@ -13653,6 +13814,8 @@ open class WMKeyboardService : InputMethodService() {
         windowOnScreen = false
         KeyboardPassthrough.setKeyboardShown(false)
         KeyboardControls.setWindowShown(false)
+        // Unlocked tools are locked again (#1811), unless it is the check closing it.
+        ToolLock.gate.hidden()
         // The shake action is the keyboard's; off screen nothing listens (#1429).
         syncShakeListener()
         keyguardWatchJob?.cancel()
@@ -13919,6 +14082,8 @@ open class WMKeyboardService : InputMethodService() {
         if (com.wasimaster.wmkeyboard.ime.floating.ToolScreens.host === toolScreenHost) {
             com.wasimaster.wmkeyboard.ime.floating.ToolScreens.host = null
         }
+        ToolLock.opener = null
+        ToolLock.gate.phoneLocked()
         // Bound to this instance: left set, they kept the whole destroyed
         // service (its emoji index, layouts, state and stores) alive while
         // the next one built its own, until that one's first field. A phone
@@ -24821,7 +24986,7 @@ open class WMKeyboardService : InputMethodService() {
         val parked = parkedTools[pkg] ?: return
         dropParkedTool(pkg)
         val state = _uiState.value
-        if (blocked || floatingToolArriving) return
+        if (blocked || floatingToolArriving || ToolLock.gate.justCancelled()) return
         if (!(parked.held && pinnedNow() && info.isNullClass())) {
             val keep = state.settings.toolbarBehavior
             val back = parked.left || (keep.keepToolsInApp && (parked.hidden || parked.sameField(info)))
@@ -24917,7 +25082,8 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update { state ->
             val panel = PanelMode.entries.firstOrNull { it.name == panelName }
                 ?.takeIf { mode ->
-                    mode.layoutKind?.let { state.panelLayout(it).grid.persistent } == true
+                    mode.layoutKind?.let { state.panelLayout(it).grid.persistent } == true &&
+                        LockableTools.lockOf(mode)?.let(::toolShut) != true
                 }
             val layered = LayoutMode.entries.firstOrNull { it.name == layerName }
                 ?.let { mode ->
@@ -28047,8 +28213,9 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.snippetOffers?.kind == SnippetOfferKind.SWAP) clearSnippetOffer()
     }
 
-    /** Publishes [offers], or takes the chips down when it is null. */
-    private fun publishSnippetOffer(offers: SnippetOfferSet?) {
+    /** Publishes [offered], or takes the chips down when it is null or the snippets are locked (#1811). */
+    private fun publishSnippetOffer(offered: SnippetOfferSet?) {
+        val offers = offered.takeUnless { toolShut(ToolbarTool.SNIPPETS) }
         // The add-word chip answers through the same callback, so a snippet
         // offer arriving takes it down: whichever chip is up owns the answer.
         if (offers != null) clearLearnOffer()
@@ -34485,7 +34652,7 @@ open class WMKeyboardService : InputMethodService() {
             // answer "who is …" with (#1589).
             enabledTools = usableTools(state.settings).let { tools ->
                 if (OfflineBuild.isThisBuild && !ZimLibrary.hasEnabled(this)) tools - ToolbarTool.WIKIPEDIA else tools
-            },
+            } - ToolLock.closed.value,
             keywordOverrides = state.settings.toolKeywords,
             keywordScripts = state.settings.toolKeywordScripts,
             caseSensitiveKeywords = state.settings.toolKeywordCase,
@@ -34505,10 +34672,11 @@ open class WMKeyboardService : InputMethodService() {
             weatherFahrenheit = state.settings.weather.fahrenheit,
             lookupChips = state.settings.smartChips.lookups,
             intentChips = state.settings.smartChips.intents,
-            haReady = state.settings.let { it.homeAssistant.enabled && it.homeAssistant.smartChip && it.homeAssistant.assistEnabled && it.assistHome() != null },
+            haReady = !toolShut(ToolbarTool.HOME_ASSISTANT) && state.settings.let { it.homeAssistant.enabled && it.homeAssistant.smartChip && it.homeAssistant.assistEnabled && it.assistHome() != null },
             gifChips = state.settings.smartChips.gifs,
             // The nudges are the Vocabulary bundle's background work: off with it.
-            vocabChips = state.settings.vocabulary.nudges && state.settings.extensionOn(Extension.VOCABULARY),
+            vocabChips = state.settings.vocabulary.nudges && state.settings.extensionOn(Extension.VOCABULARY) &&
+                !toolShut(ToolbarTool.VOCABULARY),
             vocabSelfChips = state.settings.vocabulary.nudgeOnVocabWord,
             vocab = vocabIndex,
             vocabScope = state.settings.vocabulary.nudgeScope,
@@ -34530,7 +34698,7 @@ open class WMKeyboardService : InputMethodService() {
                 state.language,
             ),
             contacts = contactPhones.takeIf { state.settings.smartChips.contacts && !it.isEmpty },
-            apps = if (state.settings.smartChips.apps) appNamesForChips() else null,
+            apps = if (state.settings.smartChips.apps && !toolShut(ToolbarTool.APP_LAUNCHER)) appNamesForChips() else null,
             searchTriggers = state.settings.smartChips.let { if (it.searchTriggers) it.searchTriggerList else emptyList() },
             pluginKeywords = if (state.settings.smartChips.searchTriggers) pluginKeywordChips() else emptyMap(),
             repeatChips = state.settings.smartChips.repeats,
@@ -34600,7 +34768,8 @@ open class WMKeyboardService : InputMethodService() {
 
     /** Whether the note-line chip may read the notes; [NoteLineTexts.ofNotes] says which. */
     private fun noteLineReadsNotes(state: KeyboardUiState): Boolean =
-        state.settings.smartChips.noteLines && userUnlocked && state.settings.extensionOn(Extension.NOTES)
+        state.settings.smartChips.noteLines && userUnlocked && state.settings.extensionOn(Extension.NOTES) &&
+            !toolShut(ToolbarTool.NOTES)
 
     /**
      * Whether the note-line chip may read clips; [NoteLineTexts.usable] says
@@ -34609,7 +34778,7 @@ open class WMKeyboardService : InputMethodService() {
      * is next opened.
      */
     private fun noteLineReadsClips(state: KeyboardUiState): Boolean =
-        state.settings.smartChips.noteLines &&
+        state.settings.smartChips.noteLines && !toolShut(ToolbarTool.CLIPBOARD) &&
             NoteLineTexts.mayReadClips(
                 state.settings.smartChips.noteLineExtras,
                 privateField = NoteLineTexts.privateForClips(
@@ -35386,6 +35555,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun stickerOffersAllowed(state: KeyboardUiState): Boolean =
         state.settings.gif.stickerSuggest && state.acceptsRichMedia && !state.secureField &&
+            !toolShut(ToolbarTool.STICKER) &&
             (state.panel == PanelMode.NONE || state.panel == PanelMode.EMOJI)
 
     /**
@@ -35627,7 +35797,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun mixOffersAllowed(state: KeyboardUiState): Boolean {
         val mix = state.settings.emoji.mix
-        if (!mix.active || !state.acceptsRichMedia || state.secureField) return false
+        if (!mix.active || !state.acceptsRichMedia || state.secureField || toolShut(ToolbarTool.EMOJI_MIX)) return false
         if (!emojiMixToolDelegate.isInitialized() || !emojiMixTool.usable) return false
         return when (state.panel) {
             PanelMode.NONE -> mix.typingSuggest
@@ -44147,6 +44317,10 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var lastMediaPanel: PanelMode = PanelMode.EMOJI
 
+    /** Whether [lock]'s tool is in its floating box already: asked for again, the box is only brought forward. */
+    private fun lockedToolInBox(lock: ToolbarTool): Boolean =
+        appletPanelFor(lock)?.let { _uiState.value.boxShows(it) } == true
+
     /** The panel the emoji key and the emoji tool open; see [mediaOpenerTarget]. */
     private fun emojiOpenerTarget(): PanelMode = _uiState.value.let {
         mediaOpenerTarget(it.panel, lastMediaPanel, it.settings)
@@ -44161,6 +44335,14 @@ open class WMKeyboardService : InputMethodService() {
         if (!isSupportedTool(tool)) return
         val settings = _uiState.value.settings
         if (!isUsableTool(tool, settings)) return
+        // A locked tool (#1811), asked for here as well as in [onPanelChange]
+        // so that after the check the same tool runs again: the clipboard
+        // with its search open, the row of recent copies, a new note.
+        val lock = LockableTools.lockOf(tool)
+        if (lock != null && ToolLock.gate.shut(lock) && !lockedToolInBox(lock)) {
+            askToolLock(ToolLockRequest(lock, ToolLockRoute.PANEL, run = tool, from = lockAskedFrom()))
+            return
+        }
         toolUsage.record(tool.key)
         when (tool) {
             ToolbarTool.EMOJI -> onPanelChange(emojiOpenerTarget())
@@ -44379,6 +44561,13 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
         if (panel == PanelMode.CLIPBOARD && !isClipboardAccessible()) return
+        // A locked tool (#1811). Every way into a panel comes through here, so
+        // this is where the check is asked for; closing one is always allowed.
+        val lock = LockableTools.lockOf(panel)
+        if (lock != null && _uiState.value.panel != panel && ToolLock.gate.shut(lock)) {
+            askToolLock(ToolLockRequest(lock, ToolLockRoute.PANEL, panel = panel, from = lockAskedFrom()), haptic)
+            return
+        }
         // Voice typing switched off (#578): nothing opens the panel. One
         // already open still closes, through the toggle below.
         if (panel == PanelMode.VOICE && _uiState.value.panel != PanelMode.VOICE &&
@@ -45391,7 +45580,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun pinsFor(snapshot: MediaSnapshot?): Boolean {
         val settings = _uiState.value.settings
         if (!settings.mediaControl.pinWhilePlaying) return false
-        if (ToolbarTool.MEDIA_CONTROL !in settings.enabledTools) return false
+        if (ToolbarTool.MEDIA_CONTROL !in settings.enabledTools || toolShut(ToolbarTool.MEDIA_CONTROL)) return false
         if (snapshot == null) return false
         if (snapshot.packageName !in settings.mediaControl.musicApps) return false
         if (snapshot.playing) return true
@@ -53663,7 +53852,7 @@ open class WMKeyboardService : InputMethodService() {
      * the keyboard saw last, which it notes whether or not history is kept.
      */
     private fun addRecentClipsForReply() {
-        if (_uiState.value.secureField) return
+        if (_uiState.value.secureField || toolShut(ToolbarTool.CLIPBOARD)) return
         val cutoff = System.currentTimeMillis() - REPLY_RECENT_WINDOW_SEC * 1000
         val settings = _uiState.value.settings
         if (settings.clipboard.history && isClipboardAccessible()) {
@@ -56536,7 +56725,7 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         val settings = state.settings.vocabulary
         if (!settings.wordOfTheDayChip || state.secureField || state.fieldNoSuggestions) return
-        if (ToolbarTool.VOCABULARY !in usableTools(state.settings)) return
+        if (ToolbarTool.VOCABULARY !in usableTools(state.settings) || toolShut(ToolbarTool.VOCABULARY)) return
         val index = vocabIndex ?: return
         if (index.isEmpty) return
         val now = System.currentTimeMillis()
@@ -61171,7 +61360,7 @@ open class WMKeyboardService : InputMethodService() {
     /** Puts the first task that has fallen due on the strip, read off the main thread. */
     private fun refreshTodoDueChip() {
         TodoChipActions.handler = ::onTodoChip
-        if (!_uiState.value.settings.todo.dueChip || !userUnlocked) {
+        if (!_uiState.value.settings.todo.dueChip || !userUnlocked || toolShut(ToolbarTool.TODO)) {
             if (_uiState.value.todoDueChip != null) _uiState.update { it.copy(stripChips = it.stripChips.copy(todoDueChip = null)) }
             refreshStatusIcons()
             return
@@ -61215,7 +61404,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         val unlocked = userUnlocked
         // A snapshot on the main thread, where the store lives; the reading is done on IO.
-        val notes = if (settings.specialDays && unlocked) {
+        val notes = if (settings.specialDays && unlocked && !toolShut(ToolbarTool.NOTES)) {
             noteStore.items(com.wasimaster.wmkeyboard.core.notes.NoteFilter(includeLocked = false))
                 .filterNot { it.locked || it.inTrash }
                 .sortedByDescending { it.updatedAt }
@@ -61227,13 +61416,20 @@ open class WMKeyboardService : InputMethodService() {
         statusJob?.cancel()
         statusJob = serviceScope.launch {
             val now = System.currentTimeMillis()
-            val (items, upcoming) = withContext(Dispatchers.IO) {
-                val todoDue = if (settings.todo && unlocked && !todoChipUp) {
+            val (found, upcoming) = withContext(Dispatchers.IO) {
+                val todoDue = if (settings.todo && unlocked && !todoChipUp && !toolShut(ToolbarTool.TODO)) {
                     com.wasimaster.wmkeyboard.core.todo.TodoReminders.firstDue(this@WMKeyboardService, now) { false }?.text
                 } else {
                     null
                 }
                 statusSource.items(settings, { notes }, todoDue, now)
+            }
+            // A locked Clock (#1811) keeps its alarms, timers and countdowns to
+            // itself. The phone's own alarm and a birthday in a note are not its.
+            val items = if (toolShut(ToolbarTool.CLOCK)) {
+                found.filter { it.kind == StatusKind.TODO || it.foreign || it.fromNote }
+            } else {
+                found
             }
             closedStatusChips.retainAll(items.mapTo(HashSet()) { it.key })
             val ui = StatusLayout.arrange(items, closedStatusChips, settings.chips, stripBusy = _uiState.value.todoDueChip != null)
@@ -61340,8 +61536,9 @@ open class WMKeyboardService : InputMethodService() {
     private fun refreshPassageWords() {
         val state = _uiState.value
         val sources = state.settings.suggestionSources
-        val clips = sources.clipboardWords && !state.incognitoOn && isClipboardAccessible()
-        val notes = sources.notesWords && !state.incognitoOn && userUnlocked
+        val clips = sources.clipboardWords && !state.incognitoOn && isClipboardAccessible() &&
+            !toolShut(ToolbarTool.CLIPBOARD)
+        val notes = sources.notesWords && !state.incognitoOn && userUnlocked && !toolShut(ToolbarTool.NOTES)
         if (!clips && !notes) {
             if (passageKey != null) {
                 passageKey = null
@@ -62386,7 +62583,7 @@ open class WMKeyboardService : InputMethodService() {
                 ic.getTextAfterCursor(LOCATION_FIELD_CHARS, 0)?.toString().orEmpty()
             if (around.isNotBlank()) add(around to com.wasimaster.wmkeyboard.ime.location.FoundOrigin.FIELD)
         }
-        if (isClipboardAccessible()) {
+        if (isClipboardAccessible() && !toolShut(ToolbarTool.CLIPBOARD)) {
             clipboardStore.items().asSequence()
                 .filter { it.kind.isTextual && !it.sensitive }
                 .take(LOCATION_CLIPS)
@@ -69866,6 +70063,8 @@ open class WMKeyboardService : InputMethodService() {
         /** Brought back from the tucked stack (#1565): it stays its full time, never tucked early again. */
         restored: Boolean = false,
     ) {
+        // A locked clipboard puts nothing on the strip (#1811).
+        if (toolShut(ToolbarTool.CLIPBOARD)) return
         clipboardSuggestionJob?.cancel()
         val clipSettings = _uiState.value.settings.clipboard
         // Tuck it away after (#1565): a new chip shrinks to its icon at the
@@ -70070,6 +70269,14 @@ open class WMKeyboardService : InputMethodService() {
      */
     fun onRecentClipsToggle() {
         if (!isClipboardAccessible()) return
+        if (!_uiState.value.recentClipsOpen && ToolLock.gate.shut(ToolbarTool.CLIPBOARD)) {
+            askToolLock(
+                ToolLockRequest(
+                    ToolbarTool.CLIPBOARD, ToolLockRoute.PANEL, run = ToolbarTool.RECENT_COPIES, from = lockAskedFrom(),
+                ),
+            )
+            return
+        }
         vibrate()
         _uiState.update { it.copy(recentClipsOpen = !it.recentClipsOpen) }
     }
@@ -71334,6 +71541,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!clipOcrAvailable(_uiState.value.settings)) return
         val path = item.imagePath?.takeIf { File(it).exists() } ?: return
         onPanelChange(PanelMode.OCR)
+        if (_uiState.value.panel != PanelMode.OCR) return
         _uiState.update { it.copy(pictures = it.pictures.copy(ocrImage = path)) }
     }
 
@@ -75843,6 +76051,9 @@ open class WMKeyboardService : InputMethodService() {
             CaptureTarget.CLIP_JOINER, CaptureTarget.CLIP_BASE, CaptureTarget.CLIP_APPEND,
             CaptureTarget.SNIPPET_SEARCH, CaptureTarget.SNIPPET_ASK,
         )
+
+        /** How long a passed tool check (#1811) gives the app's field to bring the keyboard back before it is summoned. */
+        private const val TOOL_UNLOCK_RETURN_MS = 700L
 
         /** How long a summoned keyboard keeps the floating button's panel through field reports (#1196). */
         private const val FLOATING_TOOL_KEEP_MS = 1_500L

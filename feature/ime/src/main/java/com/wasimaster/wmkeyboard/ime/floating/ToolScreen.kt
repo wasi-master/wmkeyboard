@@ -49,6 +49,8 @@ import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.PwSettingAction
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.calendar.CalendarCallbacks
+import com.wasimaster.wmkeyboard.ime.lock.LockableTools
+import com.wasimaster.wmkeyboard.ime.lock.ToolLock
 import com.wasimaster.wmkeyboard.ime.ui.CaptureCaretHandle
 import com.wasimaster.wmkeyboard.ime.ui.CompassPanel
 import com.wasimaster.wmkeyboard.ime.ui.IconDefaults
@@ -159,6 +161,12 @@ object ToolScreens {
 class ToolScreenSession internal constructor(val tool: ToolbarTool) {
     /** Puts the tool on screen; false while the keyboard is not running, or the tool cannot run. */
     fun resume(): Boolean = ToolScreens.host?.openScreen(tool) == true
+
+    /** [resume], asked for by hand: a locked tool's check comes up even where one was just turned down (#1811). */
+    fun unlock(): Boolean {
+        ToolLock.gate.forgetCancel()
+        return resume()
+    }
 
     /** The window went out of sight. */
     fun pause() {
@@ -287,10 +295,17 @@ fun ToolScreenContent(
                 // The box or the keyboard may have taken the tool since this
                 // screen opened it: the two share one copy of its state.
                 val mine = state.appletPanel == panel && state.applet.onScreen
-                if (mine) {
-                    ScreenBody(panel, state, host, onClose)
-                } else {
-                    Elsewhere(title) { session.resume() }
+                val closed by ToolLock.closed.collectAsState()
+                when {
+                    mine -> ScreenBody(panel, state, host, onClose)
+                    LockableTools.lockOf(tool) in closed -> AwayNote(
+                        stringResource(R.string.ime_screen_tool_locked, title),
+                        stringResource(R.string.ime_screen_tool_unlock),
+                    ) { session.unlock() }
+                    else -> AwayNote(
+                        stringResource(R.string.ime_screen_tool_elsewhere, title),
+                        stringResource(R.string.ime_screen_tool_bring_back),
+                    ) { session.resume() }
                 }
             }
         }
@@ -395,9 +410,9 @@ private fun ScreenOnlyPanel(
     }
 }
 
-/** The tool has moved to the floating box or the keyboard since: a way to have it back here. */
+/** Why the tool is not on this screen, moved to the floating box or the keyboard since or locked, and the way to have it here. */
 @Composable
-private fun Elsewhere(title: String, onBack: () -> Unit) {
+private fun AwayNote(text: String, action: String, onAction: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
@@ -406,12 +421,12 @@ private fun Elsewhere(title: String, onBack: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            stringResource(R.string.ime_screen_tool_elsewhere, title),
+            text,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(12.dp))
-        TextButton(onClick = onBack) { Text(stringResource(R.string.ime_screen_tool_bring_back)) }
+        TextButton(onClick = onAction) { Text(action) }
     }
 }

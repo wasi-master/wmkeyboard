@@ -1132,6 +1132,7 @@ internal object SettingsRowIcons {
         put(R.string.privacy_lock_title) { Icons.Outlined.Fingerprint }
         put(R.string.privacy_lock_enabled_title) { Icons.Outlined.Lock }
         put(R.string.privacy_lock_relock_title) { Icons.Outlined.Timer }
+        put(R.string.privacy_lock_tools_title) { Icons.Outlined.Lock }
         put(R.string.privacy_lock_credential_title) { Icons.Outlined.Password }
         put(R.string.privacy_lock_enroll_title) { Icons.Outlined.Fingerprint }
         put(R.string.privacy_lock_storage_delete_title) { Icons.Outlined.DeleteSweep }

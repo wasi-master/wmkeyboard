@@ -225,6 +225,7 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.privacy_backup_title, R.string.search_kw_privacy_backup)
     put(R.string.privacy_learn_typing_title, R.string.search_kw_privacy_learn_typing)
     put(R.string.privacy_lock_title, R.string.search_kw_privacy_lock)
+    put(R.string.privacy_lock_tools_title, R.string.search_kw_privacy_lock_tools)
     put(R.string.privacy_verify_checksums_title, R.string.search_kw_privacy_verify_checksums)
     put(R.string.privacy_google_libraries_title, R.string.search_kw_privacy_google_libraries)
     put(R.string.privacy_download_mirror_title, R.string.search_kw_privacy_download_mirror)

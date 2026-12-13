@@ -4,4 +4,7 @@
     <string name="ime_screen_tool_settings"><xliff:g id="tool" example="Calculator">%1$s</xliff:g> settings</string>
     <string name="ime_screen_tool_elsewhere"><xliff:g id="tool" example="Calculator">%1$s</xliff:g> is open in the floating box or in the keyboard now</string>
     <string name="ime_screen_tool_bring_back">Open it here again</string>
+    <!-- The app lock stands in front of this tool (Privacy, App lock). Unlock asks for the fingerprint, PIN, password or pattern. -->
+    <string name="ime_screen_tool_locked"><xliff:g id="tool" example="Notes">%1$s</xliff:g> is locked</string>
+    <string name="ime_screen_tool_unlock">Unlock</string>
 </resources>
