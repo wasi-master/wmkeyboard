@@ -2967,6 +2967,9 @@ internal object SettingsRowIcons {
         put(R.string.typing_address_bar_space_title) { Icons.Outlined.Public }
         put(R.string.typing_next_key_space_title) { Icons.Outlined.HourglassEmpty }
 
+        // ---- Capitals ----
+        put(R.string.typing_caps_lock_after_send_title) { Icons.Outlined.KeyboardCapslock }
+
         // ---- Flicks and swipes ----
         put(R.string.typing_back_hides_first_title) { Icons.Outlined.KeyboardHide }
         put(R.string.typing_one_finger_distance_title) { Icons.Outlined.Straighten }

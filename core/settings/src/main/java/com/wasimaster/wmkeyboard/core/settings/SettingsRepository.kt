@@ -3777,6 +3777,12 @@ data class AutoTextSettings(
      * layouts; the switch in Typing still rules them all.
      */
     val smartPunctuationOffLangs: Set<String> = emptySet(),
+    /**
+     * A caps lock the user put up stays on after a message is sent (#1687).
+     * Off, sending puts it down and the next message starts as any other
+     * does (#1819): a lock is for the text being written.
+     */
+    val capsLockAfterSend: Boolean = false,
 ) {
     /** Whether the smart punctuation key is on while typing [langId]. */
     fun smartPunctuationFor(langId: String): Boolean =
@@ -16866,6 +16872,7 @@ class SettingsRepository(private val context: Context) {
             smartPunctuation = p[SMART_PUNCTUATION] ?: defaults.autoText.smartPunctuation,
             smartPunctuationComma = p[SMART_PUNCTUATION_COMMA] ?: defaults.autoText.smartPunctuationComma,
             smartPunctuationOffLangs = p[SMART_PUNCTUATION_OFF_LANGS] ?: defaults.autoText.smartPunctuationOffLangs,
+            capsLockAfterSend = CapsLockPrefs.afterSend(p) ?: defaults.autoText.capsLockAfterSend,
         )
 
     private fun readSuggestionSources(p: Preferences, defaults: KeyboardSettings) =
@@ -25888,6 +25895,9 @@ class SettingsRepository(private val context: Context) {
         editPrefs { it[AUTO_CAPITALIZE_WORDS] = value }
     suspend fun setAutoCapitalizeAnyField(value: Boolean) =
         editPrefs { it[AUTO_CAPITALIZE_ANY_FIELD] = value }
+
+    suspend fun setCapsLockAfterSend(value: Boolean) =
+        editPrefs { CapsLockPrefs.setAfterSend(it, value) }
 
     /** Sets [pkg]'s capitals: sentence ones only (true), none (false), or null to follow its fields again. */
     suspend fun setCapitalsForApp(pkg: String, sentencesOnly: Boolean?) = editPrefs { prefs ->

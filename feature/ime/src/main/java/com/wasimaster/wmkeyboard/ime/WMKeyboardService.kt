@@ -12876,6 +12876,8 @@ open class WMKeyboardService : InputMethodService() {
         // Ahead of the shift refresh, which re-arms a capital where the caret
         // landed once a re-case's caps lock has come down (#1768).
         releaseRecaseShiftAway(newSelStart, newSelEnd)
+        // And a caps lock whose message the app has just taken out of the box (#1819).
+        if (messageTaken(newSelStart, newSelEnd)) releaseCapsLockAfterSend()
         // The caret right behind a letter of the word being composed: no caps
         // mode asks for a capital there (TextUtils.getCapsMode answers 0 for a
         // letter before the caret, sentence and word modes alike), so the shift
@@ -15807,18 +15809,64 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * Whether a caps lock the user put up stays up as [info] starts (#1687).
-     * It is a lock, put down by hand: a chat box that restarts itself after
-     * Send, or the same box coming back, is the same writing going on, and
-     * recomputing the shift from the empty box dropped the lock after every
-     * message. Another field, or one that gives no id to tell it by, starts
-     * afresh. Read before the field's identity is updated for [info].
+     * A box that restarts itself, or the same box coming back, is the same
+     * writing going on, and recomputing the shift there dropped the lock in
+     * the middle of it. Not when it comes back emptied: that message was sent,
+     * and the lock went with it (#1819) unless **Keep Caps Lock after
+     * sending** is on. Another field, or one that gives no id to tell it by,
+     * starts afresh. Read before the field's identity is updated for [info].
      */
     private fun capsLockCarriesInto(info: EditorInfo?, restarting: Boolean): Boolean {
+        val taken = messageTaken(info?.initialSelStart ?: -1, info?.initialSelEnd ?: -1)
         val state = _uiState.value
         if (state.shiftState != ShiftState.CAPS_LOCK || !state.shiftPressedByUser) return false
+        if (taken && !state.settings.autoText.capsLockAfterSend) return false
         if (restarting) return true
         val fieldId = info?.fieldId ?: 0
         return fieldId > 0 && info?.packageName == currentPackage && fieldId == currentFieldId
+    }
+
+    /** The last collapsed caret the field reported, or -1; see [messageTaken]. */
+    private var lastCollapsedCaret = -1
+
+    /** When the keyboard last deleted text itself; see [messageTaken]. */
+    private var ownDeletionAt = -OWN_DELETION_ECHO_MS
+
+    /**
+     * Whether the caret now at [selStart]..[selEnd] says the app took the
+     * message out of its box: it stood behind some text, it is at 0 in an
+     * empty box, and no delete of the keyboard's own got it there (#1819).
+     * Asked once per report, since it keeps the caret for the next. The one
+     * read into the field happens only under a caps lock and at 0, never on a
+     * keystroke.
+     */
+    private fun messageTaken(selStart: Int, selEnd: Int): Boolean {
+        if (selStart != selEnd || selStart < 0) return false
+        val had = lastCollapsedCaret
+        lastCollapsedCaret = selStart
+        if (selStart != 0 || had <= 0) return false
+        val state = _uiState.value
+        if (state.shiftState != ShiftState.CAPS_LOCK && !capsLockOverSymbols) return false
+        if (SystemClock.uptimeMillis() - ownDeletionAt < OWN_DELETION_ECHO_MS) return false
+        return currentInputConnection?.getTextAfterCursor(1, 0).isNullOrEmpty()
+    }
+
+    /**
+     * The message is sent, so the caps lock the user put up for it comes down
+     * (#1819), the one waiting under ?123 included. The caret update the empty
+     * box sends then decides what the next message starts with. **Keep Caps
+     * Lock after sending** leaves it up (#1687).
+     */
+    private fun releaseCapsLockAfterSend() {
+        if (_uiState.value.settings.autoText.capsLockAfterSend) return
+        capsLockOverSymbols = false
+        _uiState.update {
+            if (it.shiftState == ShiftState.CAPS_LOCK && it.shiftPressedByUser) {
+                it.copy(shiftState = ShiftState.OFF, shiftPressedByUser = false)
+            } else {
+                it
+            }
+        }
     }
 
     /**
@@ -20103,6 +20151,7 @@ open class WMKeyboardService : InputMethodService() {
      * keyboard's own boxes it is [delete] and nothing more: no extra reads.
      */
     private fun trackDeletion(delete: () -> Unit) {
+        ownDeletionAt = SystemClock.uptimeMillis()
         val state = _uiState.value
         val raw = super.getCurrentInputConnection()
         if (trackingDeletion || raw == null || !state.settings.suggestionStrip.undoDeleteChip ||
@@ -20131,6 +20180,7 @@ open class WMKeyboardService : InputMethodService() {
      * text after the caret as well, since that is where the press took from.
      */
     private fun trackForwardDeletion(delete: () -> Unit) {
+        ownDeletionAt = SystemClock.uptimeMillis()
         val state = _uiState.value
         val raw = super.getCurrentInputConnection()
         if (trackingDeletion || raw == null || !state.settings.suggestionStrip.undoDeleteChip ||
@@ -23923,6 +23973,9 @@ open class WMKeyboardService : InputMethodService() {
             previousWord3 = null
         }
         if (action != null) {
+            if (action != EditorInfo.IME_ACTION_NEXT && action != EditorInfo.IME_ACTION_PREVIOUS) {
+                releaseCapsLockAfterSend()
+            }
             // Sent, searched or gone to (#1729): the text is the user's final
             // answer, and it is learned now, while the field still holds it
             // for the corrections to be checked against. Waiting for the app
@@ -37797,6 +37850,8 @@ open class WMKeyboardService : InputMethodService() {
         stopVoiceForManualInput()
         vibrate()
         notePhoneticPick(suggestion)
+        // Typing at the word Shift re-cased, as a tap or a swipe there is (#1768).
+        recaseSpan = null
         val ic = currentInputConnection ?: return
         // Every path below edits by position: a delete counted back from the
         // caret, or a commit that means "here". Neither is measured from the
@@ -42417,7 +42472,12 @@ open class WMKeyboardService : InputMethodService() {
         keys: List<KeyCenter>,
         keyWidthPx: Float,
         verdict: GlideVerdict = GlideVerdict.Leader(),
-    ) = behindPickedWord(verdict) { typeGlide(points, strokeKeys(keys), keyWidthPx, verdict) }
+    ) {
+        // A swipe types at the word Shift re-cased as a tap does: caps lock from
+        // UPPER is the user's from here, and stays on for the words after (#1768).
+        recaseSpan = null
+        behindPickedWord(verdict) { typeGlide(points, strokeKeys(keys), keyWidthPx, verdict) }
+    }
 
     /** [onGesture] for a stroke that crossed the spacebar; see [typeGlideWords]. */
     fun onGestureWords(
@@ -42425,7 +42485,10 @@ open class WMKeyboardService : InputMethodService() {
         keys: List<KeyCenter>,
         keyWidthPx: Float,
         verdict: GlideVerdict = GlideVerdict.Leader(),
-    ) = behindPickedWord(verdict) { typeGlideWords(segments, strokeKeys(keys), keyWidthPx, verdict) }
+    ) {
+        recaseSpan = null
+        behindPickedWord(verdict) { typeGlideWords(segments, strokeKeys(keys), keyWidthPx, verdict) }
+    }
 
     /**
      * Runs [lift] now, or once the word picked earlier in the same touch is in
@@ -74425,6 +74488,12 @@ open class WMKeyboardService : InputMethodService() {
         /** See [typedCaretAt]: how far one keystroke's echo can move the caret on, and how late it can come. */
         private const val TYPED_CARET_STEP_MAX = 4
         private const val TYPED_CARET_ECHO_MS = 1_500L
+
+        /**
+         * How long after the keyboard's own delete an emptied field is still
+         * that delete's doing and not a message sent; see [messageTaken].
+         */
+        private const val OWN_DELETION_ECHO_MS = 1_000L
 
         /**
          * How much text behind the caret is read to tell an opening quote from

@@ -911,6 +911,16 @@ internal fun TypingWritingSettings(
                 default = SettingsDefaults.autoText.capitalizeAnyField,
             ) { scope.launch { repository.setAutoCapitalizeAnyField(it) } }
         }
+        // A message sent starts the next one without the lock (#1819), or with it (#1687).
+        item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.typing_caps_lock_after_send_title,
+                stringResource(R.string.typing_caps_lock_after_send_subtitle),
+                settings.watch { it.autoText.capsLockAfterSend },
+                info = stringResource(R.string.typing_caps_lock_after_send_info),
+                default = SettingsDefaults.autoText.capsLockAfterSend,
+            ) { scope.launch { repository.setCapsLockAfterSend(it) } }
+        }
         item(level = SettingLevel.STANDARD) {
             ToggleSetting(
                 R.string.typing_shift_recase_title,
