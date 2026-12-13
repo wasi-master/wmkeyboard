@@ -157,6 +157,14 @@ A word you add yourself is different. Add it by hand, from the dictionary screen
 
 A kept capital is also how the word is written when you type it in small letters and press space, with autocorrect on: add "Wasi" and typing "wasi" writes "Wasi". A single-word entry with capitals in Android's dictionary works the same way. The one exception is a word your word lists also write in small letters: adding the name "Will" to Android's dictionary does not capitalise every "will" you type. Since 0.6.8 such an entry doesn't put its capital on the strip or on a glided word either. Other keyboards add words to Android's dictionary as they learn them, often with the capital a sentence start or caps lock gave them, and entries such as "Make", "Where" or "FOR" had every "make", "where" and glided "for" come out that way, whatever you set on the word card here. Backspace right after puts back what you typed, like any correction.
 
+### One word, several capitalisations
+
+Since 0.6.9 a word you write in more than one way is also remembered with the word in front of it, so "WM Keyboard" and a plain "keyboard" can live side by side. Write "WM Keyboard" twice with your own capital, in the middle of a sentence, and after "WM" the word comes out as "Keyboard": on the strip, as the next word, from a swipe, and when autocorrect fixes a typo into it. After every other word it keeps its usual spelling, the one the vote above decides.
+
+The other spelling sits beside it on the strip. After a single "WM Keyboard" you already get both, and a word you have written both ways a couple of times shows the two anywhere, whether you are typing it, have just swiped it or put the cursor in it. Picking one of the two counts as writing it that way, which an ordinary pick doesn't. If the habit changes, about five uses of the new spelling after the same word turn it round.
+
+A word you typed correctly in small letters stays in small letters when you press space. The strip is where you pick the capital. At the start of a sentence, and whenever you typed a capital yourself, the suggestions follow that capital as they always have. A word with **Keep these capitals** on has only that one spelling, so turn the switch off for a word you want both ways. Nothing is remembered while learning is paused, and deleting or forgetting the word clears its spellings too.
+
 ## Why a learned word matters
 
 Once a word is in your dictionary, it's exempt from autocorrect. The correction engine treats anything in your personal dictionary the same as a word from the bundled dictionary, and never "fixes" it away. It also carries a heavy weight in suggestion ranking, so it competes with common words in the strip almost immediately rather than needing to be typed dozens of times first. See [Autocorrect](/smart/autocorrect/) and [Suggestions & prediction](/smart/suggestions/) for how those two mechanisms work in full.

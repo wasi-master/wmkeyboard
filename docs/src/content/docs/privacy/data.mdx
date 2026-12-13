@@ -35,6 +35,7 @@ Everything below lives under the app's private storage. No other app can read th
 | Fixes you've taught autocorrect | `learning/learned_corrections.json` | Learned automatically, separate from the revert memory above |
 | Swipe shapes, and the readings you corrected | `learning/glide_outcomes.json` and `learning/glide_shapes.bin` (`learning/glide_shapes.json` up to 0.6.5) | Learned automatically while gesture typing. The shapes file keeps its previous version beside it as `.bak`, which Android's own backup leaves out |
 | Words you've ranked higher or lower from the word card | `learning/word_ranks.json` | Adjusted automatically as you rank a word |
+| Words you capitalise in more than one way, with the words each spelling came after | `learning/word_spellings.tsv` | Grows as you type capitals away from the start of a sentence |
 | Clipboard history, including copied images | `clipboard/history.json` and `clipboard/images/` | Captured automatically while clipboard history is on |
 | Snippets you've saved | `snippets/snippets.json` | You write these yourself |
 | What you sent the AI tool and what it answered | `ai/history.json` | Only if you turn [AI history](/tools/ai/#history) on; it's off by default |

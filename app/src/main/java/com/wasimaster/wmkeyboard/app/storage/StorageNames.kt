@@ -77,6 +77,7 @@ internal object StorageNames {
         "learning/typed_numbers.json" to R.string.storage_file_typed_numbers_label,
         "learning/phonetic_script_choices.json" to R.string.storage_file_phonetic_script_choices_label,
         "learning/phonetic_picks.tsv" to R.string.storage_file_phonetic_picks_label,
+        "learning/word_spellings.tsv" to R.string.storage_file_word_spellings_label,
         "learning/glide_outcomes.json" to R.string.storage_file_glide_outcomes_label,
         "learning/glide_shapes.bin" to R.string.storage_file_glide_shapes_label,
         // Up to 0.6.5, and until the first save after the update.

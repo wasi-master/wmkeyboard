@@ -6130,6 +6130,7 @@ val LEARNED_DATA_FILES = listOf(
     "learning/language_mix.json",
     "learning/word_ranks.json",
     "learning/phonetic_picks.tsv",
+    "learning/word_spellings.tsv",
 )
 
 /**

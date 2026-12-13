@@ -2924,6 +2924,9 @@ class SuggestionEngine(
                     GlideBeam.Candidate(display, c.score, c.shapeCost, c.tier, c.ahead)
                 }
             }
+            // A phrase's words are not settled yet, so nor is what stands
+            // before each: its reader asks [spellingAfter] once they are.
+            .let { if (phrase) it else glidesInContext(it, previousWord, limit) }
     }
 
     /**
@@ -5264,6 +5267,9 @@ class SuggestionEngine(
             // re-cased to follow what they have typed so far — the typed
             // pattern still wins, so a deliberate "BOSTON" is not undone.
             .map { if (it.contains('@')) it else matchCase(composing, displayForm(it, lower)) }
+            // A capital typed in the word itself is the word's case; with
+            // none, the word before says which of the user's spellings it is.
+            .let { if (composing == lower) spelledInContext(it, previousWord, limit) else it }
         if (ambiguous) return latin
         return withPhoneticSecondaries(latin, composing, previousWord, previousWord2, limit, phoneticSlots)
     }
@@ -6395,6 +6401,77 @@ class SuggestionEngine(
      */
     @Volatile
     var phoneticPicks: Map<String, String> = emptyMap()
+
+    /**
+     * The several ways the user capitalises one word, told apart by the word
+     * before (#1823). Set by the IME; null leaves every word to the one
+     * spelling [displayOf] gives it.
+     */
+    @Volatile
+    var wordSpellings: WordSpellings? = null
+
+    /**
+     * [word] as the user writes it after [previousWord], or as it is when
+     * they have shown no habit there. A spelling the user pinned is the only
+     * one that word has, and where no capital is to be put in by the keyboard
+     * ([automaticCapitals]) this puts in none either.
+     */
+    fun spellingAfter(previousWord: String?, word: String): String {
+        val store = wordSpellings ?: return word
+        if (!spelledSeveralWays(word)) return word
+        return store.after(previousWord, word)?.takeIf { it == word || !userLexicon.isCasePinned(word.lowercase()) } ?: word
+    }
+
+    /** The other way the user writes [word], offered beside it, or null; see [WordSpellings.other]. */
+    private fun otherSpelling(previousWord: String?, word: String): String? {
+        val store = wordSpellings ?: return null
+        if (!spelledSeveralWays(word)) return null
+        return store.other(previousWord, word)?.takeUnless { userLexicon.isCasePinned(word.lowercase()) }
+    }
+
+    /** Whether the user writes a word as [spelling], capitals and all, beside another way of writing it. */
+    fun writesAs(spelling: String): Boolean = spelledSeveralWays(spelling) && wordSpellings?.holds(spelling) == true
+
+    private fun spelledSeveralWays(word: String): Boolean = automaticCapitals && !caseExact && '@' !in word
+
+    /**
+     * A strip's [words] spelled for the place after [previousWord], with the
+     * other spelling of the first word that has one right behind it. Only the
+     * two words in front are asked, so the strip never fills with pairs.
+     */
+    private fun spelledInContext(words: List<String>, previousWord: String?, limit: Int): List<String> {
+        if (wordSpellings == null) return words
+        val spelled = words.mapTo(LinkedHashSet()) { spellingAfter(previousWord, it) }.toList()
+        for (i in 0 until minOf(2, spelled.size)) {
+            val other = otherSpelling(previousWord, spelled[i]) ?: continue
+            if (other in spelled) break
+            return (spelled.take(i + 1) + other + spelled.drop(i + 1)).take(limit)
+        }
+        return spelled
+    }
+
+    /**
+     * [spelledInContext] for a glide. The other spelling takes the place a
+     * slip of the leader does ([withLeaderSlips]) and carries no score, so
+     * only a tap or the picker can ever type it.
+     */
+    private fun glidesInContext(
+        words: List<GlideBeam.Candidate>,
+        previousWord: String?,
+        limit: Int,
+    ): List<GlideBeam.Candidate> {
+        if (wordSpellings == null) return words
+        val spelled = words.map { c ->
+            val word = spellingAfter(previousWord, c.word)
+            if (word == c.word) c else GlideBeam.Candidate(word, c.score, c.shapeCost, c.tier, c.ahead)
+        }
+        val leader = spelled.firstOrNull()?.takeIf { it.ahead == 0 } ?: return spelled
+        val other = otherSpelling(previousWord, leader.word) ?: return spelled
+        if (spelled.any { it.word == other }) return spelled
+        val at = minOf(GLIDE_SLIP_SLOT, spelled.size)
+        val offered = GlideBeam.Candidate(other, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, leader.tier)
+        return (spelled.take(at) + offered + spelled.drop(at)).take(limit)
+    }
 
     /**
      * Desktop Avro's 737 endings, romanized ending to its Bengali, which the
@@ -7557,7 +7634,7 @@ class SuggestionEngine(
         // holds keys from the lexicon beside surface spellings from the
         // contacts ("boston" and "Boston"), and restoring the capital makes
         // them one word — so the fold comes after the restore (#172).
-        return result.map { displayForm(it) }.distinctBy(WordKey::of)
+        return result.map { spellingAfter(previousWord, displayForm(it)) }.distinctBy(WordKey::of)
     }
 
     /**
@@ -7899,15 +7976,32 @@ class SuggestionEngine(
         fastTyping: Boolean = false,
         ownCapital: Boolean = false,
     ): CorrectionDecision {
-        val decision = withListCapital(
+        val decision = spelledFix(
             word,
-            decideCorrectionOf(word, touch, timingMultiplier, previousWord, keys, fastTyping),
+            withListCapital(
+                word,
+                decideCorrectionOf(word, touch, timingMultiplier, previousWord, keys, fastTyping),
+            ),
+            previousWord,
         )
         val fixed = decision.apply ?: return decision
         if (!ownCapital || word.firstOrNull()?.isUpperCase() != true) return decision
         val lower = word.lowered()
         if (inDictionaries(lower) || userLexicon.isEstablished(lower, learnedWordMinCount)) return decision
         return CorrectionDecision(offer = fixed)
+    }
+
+    /**
+     * [decision] with the fix spelled as the user writes it after
+     * [previousWord] (#1823), as the strip shows it. Only a fix of the
+     * letters: a word typed right keeps the case it was typed in, whatever
+     * the habit, and one typed with a capital keeps that.
+     */
+    private fun spelledFix(word: String, decision: CorrectionDecision, previousWord: String?): CorrectionDecision {
+        val fix = decision.apply ?: return decision
+        if (word != word.lowered() || fix.equals(word, ignoreCase = true)) return decision
+        val spelled = spellingAfter(previousWord, fix)
+        return if (spelled == fix) decision else decision.copy(apply = spelled)
     }
 
     private fun decideCorrectionOf(

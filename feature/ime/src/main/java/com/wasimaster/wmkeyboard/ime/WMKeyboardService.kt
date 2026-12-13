@@ -360,6 +360,7 @@ import com.wasimaster.wmkeyboard.core.prediction.WordFacts
 import com.wasimaster.wmkeyboard.core.prediction.WordKey
 import com.wasimaster.wmkeyboard.core.prediction.WordRanks
 import com.wasimaster.wmkeyboard.core.prediction.WordSource
+import com.wasimaster.wmkeyboard.core.prediction.WordSpellings
 import com.wasimaster.wmkeyboard.core.settings.EmojiFontChoice
 import com.wasimaster.wmkeyboard.core.settings.EmojiInsertMode
 import com.wasimaster.wmkeyboard.core.accessibility.KeyboardPassthrough
@@ -1364,6 +1365,10 @@ open class WMKeyboardService : InputMethodService() {
     private var pendingLearn = PendingLearn(null)
     /** The user's per-word rank adjustments (#99); see [WordRanks]. */
     private var wordRanks = WordRanks(null)
+
+    /** The several ways the user capitalises one word (#1823); see [noteSpelling]. */
+    private var wordSpellings = WordSpellings(null)
+    private var wordSpellingsSaveJob: Job? = null
 
     /** Hands the strip the ranks to mark its words with (#1249), when they change. */
     private fun publishWordRanks() {
@@ -7119,6 +7124,8 @@ open class WMKeyboardService : InputMethodService() {
         learningBufferFile = store(LEARNING_BUFFER_FILE)?.let(::SnapshotFile)
         restoreLearningBuffer()
         wordRanks = WordRanks(store("learning/word_ranks.json"))
+        wordSpellings = WordSpellings(store("learning/word_spellings.tsv"))
+        suggestionEngine?.wordSpellings = wordSpellings
         suggestionEngine?.rankOffsets = wordRanks.snapshot()
         publishWordRanks()
         keyOffsets = KeyOffsets(store(HAND_MODEL_FILE))
@@ -7495,6 +7502,7 @@ open class WMKeyboardService : InputMethodService() {
                 regionalAvoid = englishRegionalAvoid()
                 rankOffsets = wordRanks.snapshot()
                 phoneticPicks = phoneticPickStore.snapshot()
+                wordSpellings = this@WMKeyboardService.wordSpellings
                 bengaliEndings = avroEndings
                 applyOffensiveWords(offensiveSet)
                 blockOffensiveWords = _uiState.value.settings.suggestionStrip.blockOffensiveWords
@@ -7981,6 +7989,9 @@ open class WMKeyboardService : InputMethodService() {
                 // any one of them saves the old data back otherwise.
                 pendingLearn.reload()
                 wordRanks.reload()
+                // Its words are the lexicon's too: one deleted there is gone here.
+                wordSpellings.reload()
+                if (wordSpellings.retain { userLexicon.contains(it) }) wordSpellings.save()
                 keyOffsets.reload()
                 correctionMemory.reload()
                 tapOffsets.reload()
@@ -31272,6 +31283,9 @@ open class WMKeyboardService : InputMethodService() {
             // landed in is real context.
             val byHand = added != null && WordKey.of(cleaned) == added
             val known = !blacklisted && isKnownWord(cleaned)
+            if (!blacklisted && !unspelled && (caseTrusted || choseSpelling(cleaned, typed, origin))) {
+                noteSpelling(previous, cleaned)
+            }
             var queued = false
             if (known) {
                 // Counted only once the text it landed in settles — see
@@ -31332,6 +31346,43 @@ open class WMKeyboardService : InputMethodService() {
         previousWord = lastLearned
         pushSentenceContext()
         if (!learningBuffer.isEmpty()) saveLearningBufferSoon()
+    }
+
+    /**
+     * Whether [word], picked off the strip, was a choice between two ways of
+     * writing it: the strip had the other one too, or the letters typed were
+     * the other one (#1823). Picking a chip is otherwise picking the word, not
+     * its capital. Nor is it a choice with a capital typed, which puts every
+     * chip in that case.
+     */
+    private fun choseSpelling(word: String, typed: String?, origin: WordOrigin): Boolean {
+        if (origin != WordOrigin.PICK || typed.orEmpty().any { it.isUpperCase() }) return false
+        fun otherWay(text: String) = text != word && text.equals(word, ignoreCase = true)
+        return typed?.let(::otherWay) == true || _uiState.value.suggestions.any(::otherWay)
+    }
+
+    /**
+     * Counts [word], spelled with the user's own capitals or with none, as
+     * the way they write it after [previous] (#1823).
+     */
+    private fun noteSpelling(previous: String?, word: String) {
+        if (!wordSpellings.note(previous, word)) return
+        saveWordSpellingsSoon()
+    }
+
+    /** Saves [wordSpellings] a few seconds on, gathering the words until then into one write. */
+    private fun saveWordSpellingsSoon() {
+        if (wordSpellingsSaveJob?.isActive == true) return
+        wordSpellingsSaveJob = serviceScope.launch {
+            delay(LEARNING_BUFFER_SAVE_DELAY_MS)
+            val store = wordSpellings
+            withContext(persistDispatcher) { store.save() }
+        }
+    }
+
+    /** Drops every spelling of [word], with the rest of what was learned about it. */
+    private fun forgetSpellings(word: String) {
+        if (wordSpellings.forget(word)) saveWordSpellingsSoon()
     }
 
     /**
@@ -37271,7 +37322,14 @@ open class WMKeyboardService : InputMethodService() {
                     null
                 }
                 fun dropTyped(list: List<String>) =
-                    if (skipTyped) list.filterNot { it != recased && it.equals(asked, ignoreCase = true) } else list
+                    if (skipTyped) {
+                        // The word's other spelling is not the word as typed (#1823).
+                        list.filterNot {
+                            it != recased && it.equals(asked, ignoreCase = true) && (it == asked || !engine.writesAs(it))
+                        }
+                    } else {
+                        list
+                    }
                 // The other half of that setting (#413): with it off the strip
                 // keeps one slot for the word exactly as typed, which is what
                 // the setting's own text has always promised — but the engine
@@ -37777,7 +37835,7 @@ open class WMKeyboardService : InputMethodService() {
                     // A Bengali word under the caret on Avro is completed from
                     // the phonetic layout's own word list, as Khipro's keys are.
                     completionLanguage = nativeLanguage,
-                ).filterNot { it.equals(word, ignoreCase = true) }
+                ).filterNot { it == word || (it.equals(word, ignoreCase = true) && !engine.writesAs(it)) }
             }
             // Filtered out above and put back here, so the word holds one slot
             // however the engine ranked it — or whether it ranked it at all.
@@ -39749,6 +39807,8 @@ open class WMKeyboardService : InputMethodService() {
 
     /** The user took [chosen] in place of [rejected], the word a stroke was read as (issue #52). */
     private fun noteGlidePreference(rejected: String, chosen: String) {
+        // The same word in other capitals (#1823) says nothing about the stroke.
+        if (WordKey.of(rejected) == WordKey.of(chosen)) return
         if (swipeStyleLearning) glideOutcomes.observeAlternative(rejected, chosen)
         glideCheckup.correct(rejected, chosen)
         learningBuffer.drop(rejected)
@@ -40009,6 +40069,16 @@ open class WMKeyboardService : InputMethodService() {
             return GlideReading(
                 words.toMutableList().apply { add(at, word) }, closeCall, sandboxAnswered,
                 scores.toMutableList().apply { add(at, score) }, guesses, sure,
+            )
+        }
+
+        /** This reading with each word written as [spell] gives it, capitals alone changed. */
+        fun spelled(spell: (String) -> String): GlideReading {
+            val written = words.map(spell)
+            if (written == words) return this
+            return GlideReading(
+                written, closeCall, sandboxAnswered, scores,
+                guesses.mapKeys { spell(it.key) }, sure.mapTo(HashSet(), spell), leaderCost,
             )
         }
 
@@ -40432,8 +40502,14 @@ open class WMKeyboardService : InputMethodService() {
         }
         val (orders, runnerUp) = engine.readGlidePhraseWithRunnerUp(slots, previousWord, previousWord2)
         glidePhraseRunnerUp = runnerUp
+        // Each word in the capitals the user gives it after the one before
+        // (#1823), which is known only now that the phrase is read.
+        var before = previousWord
         return readings.mapIndexed { index, reading ->
+            val after = before
             inStripOrder(if (index == last && pinned != null) reading else reading.ordered(orders[index]))
+                .spelled { engine.spellingAfter(after, it) }
+                .also { before = it.words.firstOrNull() ?: after }
         }
     }
 
@@ -41622,7 +41698,11 @@ open class WMKeyboardService : InputMethodService() {
         val engine = suggestionEngine ?: return current to emptyList()
         val slots = (finished + current).map { GlidePhraseLattice.Slot(it.words, it.scores) }
         val orders = engine.readGlidePhrase(slots, previousWord, previousWord2, useModel = false)
-        return inStripOrder(current.ordered(orders.last())) to orders.dropLast(1).mapNotNull { it.firstOrNull() }
+        var before = previousWord
+        val behind = orders.dropLast(1).mapNotNull { order ->
+            order.firstOrNull()?.let { engine.spellingAfter(before, it) }?.also { before = it }
+        }
+        return inStripOrder(current.ordered(orders.last())).spelled { engine.spellingAfter(before, it) } to behind
     }
 
     /**
@@ -68628,6 +68708,7 @@ open class WMKeyboardService : InputMethodService() {
         if (trimmed.isEmpty()) return
         vibrate()
         userLexicon.forget(trimmed)
+        forgetSpellings(trimmed)
         pendingLearn.forget(trimmed)
         learningBuffer.drop(trimmed)
         wordRanks.remove(trimmed)
@@ -68743,6 +68824,7 @@ open class WMKeyboardService : InputMethodService() {
         if (trimmed.isEmpty()) return
         vibrate()
         userLexicon.forget(trimmed)
+        forgetSpellings(trimmed)
         pendingLearn.forget(trimmed)
         // Including the copy still waiting to settle: every committed word
         // waits there now, so without this the next flush writes back the word
@@ -69306,6 +69388,7 @@ open class WMKeyboardService : InputMethodService() {
         when {
             count <= 0 -> {
                 userLexicon.forget(word)
+                forgetSpellings(word)
                 pendingLearn.forget(word)
                 // Same as [deleteWord]: a copy still settling would put the
                 // word back at the next flush.

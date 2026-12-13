@@ -280,6 +280,7 @@
     <string name="storage_file_learning_buffer_label">Words waiting to be learned</string>
     <string name="storage_file_corrections_label">Corrections you accepted</string>
     <string name="storage_file_phonetic_picks_label">Phonetic words you picked</string>
+    <string name="storage_file_word_spellings_label">Words you capitalise in more than one way</string>
     <string name="storage_file_context_adapter_label">Context model record</string>
     <string name="storage_file_emoji_usage_label">Emoji you use most</string>
     <string name="storage_file_cjk_history_label">Chinese, Japanese and Cantonese picks</string>
