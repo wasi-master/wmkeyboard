@@ -92,9 +92,14 @@
         <item quantity="one">%d minute</item>
         <item quantity="other">%d minutes</item>
     </plurals>
+    <!-- #1809 -->
+    <string name="voice_clip_length_title">Longest clip</string>
+    <string name="voice_clip_length_subtitle">How long you can talk before what you said so far is typed</string>
+    <string name="voice_clip_length_info">An engine that records a clip and types it when you stop cannot wait forever. When you talk for longer than this without a stop, the clip ends at a short pause between two words, its words are typed, and the microphone goes on listening for the next clip. Nothing you say is lost.\n\nAutomatic is 30 seconds for the Whisper models that run on LiteRT, Moonshine and Whistle, 50 seconds for Parakeet, and 2 minutes for the rest, transcription servers and Gemini too.\n\nA longer clip gives the engine more of what you said to go by, and you wait longer for the words at the end. A model that reads 30 or 50 seconds at once gets a longer clip in pieces, cut where you are quiet. A shorter clip puts words in the field sooner. 5 minutes takes about 20 MB of memory for the recording, and some servers refuse clips that long.\n\nPhone\'s recognizer decides for itself where a phrase ends and ignores this.</string>
+    <string name="voice_clip_length_auto">Automatic</string>
     <string name="voice_silence_stop_title">Stop after a pause</string>
     <string name="voice_silence_stop_subtitle">End a Whisper or server clip by itself when you stop talking</string>
-    <string name="voice_silence_stop_info">Offline Whisper and the transcription server record a whole clip, so the microphone stays open until you press it or the clip fills: 30 seconds, or two minutes for a whisper.cpp model. Set a pause here and the clip ends by itself once you have said something and then gone quiet for that long. Asr4All, Sherpa, Omnilingual, Vosk and Parakeet hear the pause with the Phrase end detector. With Keep listening off, that also ends dictation, so you never have to reach for the microphone. The system recognizer stops after a pause of its own and ignores this. Off by default.</string>
+    <string name="voice_silence_stop_info">Offline Whisper and the transcription server record a whole clip, so the microphone stays open until you press it or the clip reaches the length set under Longest clip. Set a pause here and the clip ends by itself once you have said something and then gone quiet for that long. Asr4All, Sherpa, Omnilingual, Vosk and Parakeet hear the pause with the Phrase end detector. With Keep listening off, that also ends dictation, so you never have to reach for the microphone. The system recognizer stops after a pause of its own and ignores this. Off by default.</string>
     <!-- Slider readout when the pause is set to zero. -->
     <string name="voice_silence_stop_off">Off</string>
     <!-- On a live engine's own page (#1174): the pause and the detector, shared with the Voice typing screen. -->

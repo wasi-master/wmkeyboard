@@ -365,13 +365,16 @@ class AppDictation(
     private fun startCapture(voice: Local?) {
         val live = (voice as? Local.Et)?.model?.takeIf { liveEngine(it.engine) }
         val parakeet = (voice as? Local.Et)?.model?.takeIf { it.engine == EtEngine.PARAKEET }
-        val maxSeconds = when {
+        val ownSeconds = when {
             parakeet != null -> ParakeetEngine.maxClipSeconds(filesDir, parakeet)
             (voice as? Local.Whisper)?.model?.ggml == true || live != null -> WhisperCppPlan.MAX_CLIP_SECONDS
             // The server or Gemini: no 30-second window of its own.
             voice == null -> WhisperCppPlan.MAX_CLIP_SECONDS
             else -> WhisperMel.CHUNK_SECONDS
         }
+        // A full clip ends the request here, so "Longest clip" (#1809) may
+        // give one more room, never less.
+        val maxSeconds = maxOf(ownSeconds, settings.voiceBar.clipSeconds)
         val denoise = settings.whisper.denoise
             .takeIf { voice != null && it != VoiceDenoise.OFF }
             ?.let { VoiceDenoise.newStream(it, filesDir) }

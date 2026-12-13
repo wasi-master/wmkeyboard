@@ -20,7 +20,8 @@ import com.wasimaster.wmkeyboard.core.voice.VoiceStream
  * reads and finishes.
  *
  * A clip that reaches [maxSamples] is cut at a pause when [cutAt] can find
- * one (#1173, Parakeet Ultra's own voice-activity head): the part before the
+ * one (#1173, Parakeet Ultra's own voice-activity head, or the quietest
+ * moment near the end): the part before the
  * cut is transcribed once and kept, and the audio after it starts the next
  * part, so dictation goes on past the model's 50 seconds. Without [cutAt],
  * audio past [maxSamples] is dropped, as it always was.

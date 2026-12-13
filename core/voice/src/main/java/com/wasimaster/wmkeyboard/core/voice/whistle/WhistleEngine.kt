@@ -5,6 +5,7 @@ import com.wasimaster.wmkeyboard.core.modules.FeatureModules
 import com.wasimaster.wmkeyboard.core.modules.GatedLibrary
 import com.wasimaster.wmkeyboard.core.modules.ModuleGate
 import com.wasimaster.wmkeyboard.core.modules.NativeDelivery
+import com.wasimaster.wmkeyboard.core.voice.LongClip
 import java.io.File
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -82,7 +83,8 @@ object WhistleEngine {
     }
 
     /**
-     * [pcm] (16 kHz mono, in [-1, 1], at most 30 s) as text. [language] is a
+     * [pcm] (16 kHz mono, in [-1, 1]) as text, 30 seconds at a time when it
+     * is longer ([LongClip]). [language] is a
      * keyboard language id; null, or one Whistle does not know, lets the model
      * detect it among its seven. An imported model ([WhistleModelStore.isCustom])
      * is told English instead (#1748): the fine-tunes, such as the Hinglish
@@ -97,14 +99,15 @@ object WhistleEngine {
         keywords: List<String> = emptyList(),
     ): String = synchronized(lock) {
         warm(modelFile)
-        val clip = if (pcm.size > WhistleLanguages.MAX_SAMPLES) pcm.copyOf(WhistleLanguages.MAX_SAMPLES) else pcm
         val bias = keywords.map(String::trim).filter(String::isNotEmpty).joinToString("\n").ifEmpty { null }
         val code = language?.let(WhistleLanguages::codeFor)
             ?: WhistleLanguages.ENGLISH.takeIf { WhistleModelStore.isCustom(modelFile) }
-        val response = nativeTranscribe(clip, code, bias)
-        val json = Json.parseToJsonElement(response).jsonObject
-        json["error"]?.let { throw IllegalStateException(it.jsonPrimitive.content) }
-        json["text"]?.jsonPrimitive?.content.orEmpty()
+        LongClip.transcribe(pcm, WhistleLanguages.MAX_SAMPLES) { clip ->
+            val response = nativeTranscribe(clip, code, bias)
+            val json = Json.parseToJsonElement(response).jsonObject
+            json["error"]?.let { throw IllegalStateException(it.jsonPrimitive.content) }
+            json["text"]?.jsonPrimitive?.content.orEmpty()
+        }
     }
 
     @JvmStatic private external fun nativeLoad(model: ByteArray): String?

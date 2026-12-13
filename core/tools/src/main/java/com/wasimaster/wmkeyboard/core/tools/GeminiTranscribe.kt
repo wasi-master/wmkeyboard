@@ -66,7 +66,6 @@ object GeminiTranscribe {
      */
     const val MAX_SOURCE_CHARS = 16_000
 
-    private const val READ_TIMEOUT_MS = 60_000
     private const val SAMPLE_RATE = 16_000
     private const val INTERACTIONS = "/v1beta/interactions"
     private const val LIVE_ROUTE = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
@@ -113,7 +112,7 @@ object GeminiTranscribe {
             ToolHttp.postJson(
                 url = url,
                 body = requestBody(clipModel(model), base64, mimeType, asked),
-                timeoutMs = READ_TIMEOUT_MS,
+                timeoutMs = TranscriptionClient.readTimeoutMs(samples.size),
                 headers = mapOf("x-goog-api-key" to apiKey.trim()),
                 source = NetSource.TRANSCRIPTION,
                 route = INTERACTIONS,

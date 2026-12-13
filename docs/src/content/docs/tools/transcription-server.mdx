@@ -23,7 +23,7 @@ It works in every build, F-Droid's included. The phone needs only a small librar
 
 You can add more than one server, each with its own address, key and model, and switch one off without losing it. Dictation sends to the first server on the list that is on.
 
-Dictation then works the way it does with offline Whisper. Speak, then press the microphone when you are done (or let the 30-second clip fill, or set **Stop after a pause** under Voice typing and let a pause end it). The phrase lands a moment later, with [spoken punctuation](/tools/voice/), spacing and undo applied as usual. **Keep listening** chains the next phrase the same way.
+Dictation then works the way it does with offline Whisper. Speak, then press the microphone when you are done (or let the two-minute [clip](/tools/voice/#how-long-a-clip-runs) fill, or set **Stop after a pause** under Voice typing and let a pause end it). The phrase lands a moment later, with [spoken punctuation](/tools/voice/), spacing and undo applied as usual. **Keep listening** chains the next phrase the same way.
 
 Press a server's row to open its screen: **Setup** reopens the sheet, and **Send the keyboard language**, the prompt and the server languages are there too. **Send the keyboard language** is on by default. It tells the server the language of your active layout, which is faster and more accurate than letting it guess from a short clip. Turn it off if you dictate in two languages on one layout and want the server to detect which one you are speaking. With a [Voice typing language](/tools/voice/#language-and-engine) picked, the server is told that language instead, and with several picked it's told none and detects it.
 
@@ -120,7 +120,7 @@ This is everything the keyboard sends and expects, so you can build or proxy a s
 
 | Part | Sent | Contents |
 |---|---|---|
-| `file` | always | the clip, up to two minutes (since 0.6.9), as `speech.ogg`, `audio/ogg`: Opus in Ogg, 16 kHz mono at about 20 kbit/s (about 75 KB for 30 seconds). As `speech.wav`, `audio/wav` (16-bit PCM, 16 kHz, mono, under 4 MB) instead while the compression library is not on the phone, to an address ending in `/inference`, and to a server that could not read the Opus file |
+| `file` | always | the clip, up to two minutes (since 0.6.9) unless [Longest clip](/tools/voice/#how-long-a-clip-runs) says otherwise, as `speech.ogg`, `audio/ogg`: Opus in Ogg, 16 kHz mono at about 20 kbit/s (about 75 KB for 30 seconds). As `speech.wav`, `audio/wav` (16-bit PCM, 16 kHz, mono, under 4 MB for two minutes) instead while the compression library is not on the phone, to an address ending in `/inference`, and to a server that could not read the Opus file |
 | `model` | when **Model** is filled in | the text of the field |
 | `language` | when **Send the keyboard language** is on and Whisper knows the language | an ISO-639-1 code such as `en`, `bn` or `de` |
 | `prompt` | when there are words to listen for, or **Prompt** is filled in | your words to listen for, then the text of **Prompt**. See [Words and the prompt](#words-and-the-prompt) |

@@ -7834,6 +7834,14 @@ data class VoiceBarSettings(
      */
     val silenceStopMs: Int = 0,
     /**
+     * The longest clip an engine that takes one is given before it is cut and
+     * the next one starts (#1809), in seconds: one of [CLIP_CHOICES].
+     * [CLIP_AUTOMATIC], the default, is what suits the engine, 30 seconds to
+     * two minutes. A model that reads less than this at once hears the clip
+     * in pieces. The system recognizer ends its own phrases and ignores it.
+     */
+    val clipSeconds: Int = CLIP_AUTOMATIC,
+    /**
      * How long a dictation may go without a word before it ends by itself
      * (#1767), in seconds: one of [END_SILENCE_CHOICES], [END_SILENCE_NEVER]
      * for never. Counted from the last phrase that landed, the microphone
@@ -8072,6 +8080,12 @@ data class VoiceBarSettings(
 
         /** What [endAfterSilenceSeconds] can be, in the order the settings list them. */
         val END_SILENCE_CHOICES = listOf(5, 10, END_SILENCE_DEFAULT, 30, 60, 120, END_SILENCE_NEVER)
+
+        /** [clipSeconds] left to the engine. */
+        const val CLIP_AUTOMATIC = 0
+
+        /** What [clipSeconds] may be set to. Five minutes is 19 MB of audio held in memory. */
+        val CLIP_CHOICES = listOf(CLIP_AUTOMATIC, 15, 30, 60, 120, 300)
 
         /**
          * One block of speech at a time, the way voice typing has always
@@ -15348,6 +15362,7 @@ class SettingsRepository(private val context: Context) {
         private val VOICE_SILENCE_STOP_MS = intPreferencesKey("voice_silence_stop_ms")
         private val VOICE_KEEP_SCREEN_ON = booleanPreferencesKey("voice_keep_screen_on")
         private val VOICE_MODEL_KEEP_MINUTES = intPreferencesKey("voice_model_keep_minutes")
+        private val VOICE_CLIP_S = intPreferencesKey("voice_clip_s")
         private val VOICE_END_AFTER_SILENCE_S = intPreferencesKey("voice_end_after_silence_s")
         private val VOICE_HOLD_TO_TALK_MS = intPreferencesKey("voice_hold_to_talk_ms")
         private val VOICE_HOLD_PICKS_MODE = booleanPreferencesKey("voice_hold_picks_mode")
@@ -18407,6 +18422,8 @@ class SettingsRepository(private val context: Context) {
             dockBias = p[VOICE_BAR_DOCK_BIAS] ?: defaults.voiceBar.dockBias,
             holdToTalkMs = p[VOICE_HOLD_TO_TALK_MS] ?: defaults.voiceBar.holdToTalkMs,
             silenceStopMs = p[VOICE_SILENCE_STOP_MS] ?: defaults.voiceBar.silenceStopMs,
+            clipSeconds = p[VOICE_CLIP_S]?.takeIf { it in VoiceBarSettings.CLIP_CHOICES }
+                ?: defaults.voiceBar.clipSeconds,
             endAfterSilenceSeconds = p[VOICE_END_AFTER_SILENCE_S]?.takeIf { it in VoiceBarSettings.END_SILENCE_CHOICES }
                 ?: defaults.voiceBar.endAfterSilenceSeconds,
             keepScreenOn = p[VOICE_KEEP_SCREEN_ON] ?: defaults.voiceBar.keepScreenOn,
@@ -26553,6 +26570,12 @@ class SettingsRepository(private val context: Context) {
     suspend fun setVoiceModelKeepMinutes(value: Int) {
         if (value !in VoiceBarSettings.MODEL_KEEP_CHOICES) return
         editPrefs { it[VOICE_MODEL_KEEP_MINUTES] = value }
+    }
+
+    /** [VoiceBarSettings.clipSeconds]; a value not on offer is not stored. */
+    suspend fun setVoiceClipSeconds(seconds: Int) {
+        if (seconds !in VoiceBarSettings.CLIP_CHOICES) return
+        editPrefs { it[VOICE_CLIP_S] = seconds }
     }
 
     /** [VoiceBarSettings.endAfterSilenceSeconds]; a value not on offer is not stored. */

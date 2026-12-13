@@ -5,6 +5,7 @@ import com.wasimaster.wmkeyboard.core.debug.DebugLog
 import com.wasimaster.wmkeyboard.core.modules.FeatureModules
 import com.wasimaster.wmkeyboard.core.modules.NativeDelivery
 import com.wasimaster.wmkeyboard.core.modules.ModuleState
+import com.wasimaster.wmkeyboard.core.voice.LongClip
 import com.wasimaster.wmkeyboard.voice.R
 import java.io.File
 import kotlinx.coroutines.flow.StateFlow
@@ -66,7 +67,8 @@ object WhisperEngine {
     }
 
     /**
-     * Transcribes one PCM utterance (16 kHz mono float in [-1, 1]) to text.
+     * Transcribes one PCM utterance (16 kHz mono float in [-1, 1]) to text,
+     * one 30-second window at a time when it is longer ([LongClip]).
      * [translate] forces the translate-to-English task where the model supports
      * it. [langToken] is the Whisper `<|xx|>` token id to force on a grouped
      * graph — null (or a graph without the input) means auto-detect. Call on a
@@ -81,6 +83,17 @@ object WhisperEngine {
         langToken: Int? = null,
     ): String {
         WhisperGraphFix.ensure(modelFile, vocabFile)
+        return LongClip.transcribe(pcm, WhisperMel.N_SAMPLES) { transcribeWindow(modelFile, vocabFile, it, translate, langToken) }
+    }
+
+    /** [transcribe] for a clip that fits the graph's window. */
+    private fun transcribeWindow(
+        modelFile: File,
+        vocabFile: File,
+        pcm: FloatArray,
+        translate: Boolean,
+        langToken: Int?,
+    ): String {
         val runtime = runtime()
         // Whisper Tiny's NPU build, when it is here and has not failed on
         // this phone. Any failure hands the same clip to the CPU graph and

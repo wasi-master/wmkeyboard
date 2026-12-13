@@ -139,26 +139,30 @@ object QnnSpeech {
         val out = ArrayList<IntRange>()
         var start = 0
         while (n - start > max) {
-            val limit = start + max
-            val from = maxOf(start + max / 2, limit - LOOKBACK_SAMPLES)
-            var best = limit
-            var bestEnergy = Double.MAX_VALUE
-            var at = from
-            while (at + WINDOW_SAMPLES <= limit) {
-                var energy = 0.0
-                for (i in at until at + WINDOW_SAMPLES) energy += pcm[i] * pcm[i]
-                // Later wins a tie: the longer piece leaves less for the rest.
-                if (energy <= bestEnergy) {
-                    bestEnergy = energy
-                    best = at + WINDOW_SAMPLES / 2
-                }
-                at += WINDOW_SAMPLES
-            }
+            val best = cut(pcm, start, start + max)
             out += start until best
             start = best
         }
         out += start until n
         return out
+    }
+
+    /** Where a piece of [pcm] from [start] that may run to [limit] ends: the quietest 20 ms before [limit]. */
+    internal fun cut(pcm: FloatArray, start: Int, limit: Int): Int {
+        var best = limit
+        var bestEnergy = Double.MAX_VALUE
+        var at = maxOf(start + (limit - start) / 2, limit - LOOKBACK_SAMPLES)
+        while (at + WINDOW_SAMPLES <= limit) {
+            var energy = 0.0
+            for (i in at until at + WINDOW_SAMPLES) energy += pcm[i] * pcm[i]
+            // Later wins a tie: the longer piece leaves less for the rest.
+            if (energy <= bestEnergy) {
+                bestEnergy = energy
+                best = at + WINDOW_SAMPLES / 2
+            }
+            at += WINDOW_SAMPLES
+        }
+        return best
     }
 
     /** [model]'s recognizer, opened if it is not the one open. */

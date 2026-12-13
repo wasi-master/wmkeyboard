@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.voice.moonshine
 
+import com.wasimaster.wmkeyboard.core.voice.LongClip
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtEngine
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtModel
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtNative
@@ -81,7 +82,8 @@ object MoonshineEngine {
         }
         if (model.npu != null) return QnnSpeech.transcribe(filesDir, model, pcm)
         val (encoder, decoder) = EtNative.programs(files(filesDir, model))
-        return vocabFor(filesDir, model).decode(decode(encoder, decoder, pcm)).trim()
+        val vocab = vocabFor(filesDir, model)
+        return LongClip.transcribe(pcm, maxSamples(encoder)) { vocab.decode(decode(encoder, decoder, it)).trim() }
     }
 
     /** The longest clip the encoder takes, in samples: 30 s. */

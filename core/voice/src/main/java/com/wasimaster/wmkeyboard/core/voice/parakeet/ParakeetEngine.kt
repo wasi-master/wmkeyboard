@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.voice.parakeet
 
+import com.wasimaster.wmkeyboard.core.voice.LongClip
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtCatalog
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtEngine
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtModel
@@ -132,15 +133,17 @@ object ParakeetEngine {
         if (model.etNpu != null) {
             return EtNpu.orCpuTwin(
                 filesDir, model,
-                { ParakeetNpu.transcribe(filesDir, model, pcm, minOf(pcm.size, MAX_CLIP_SECONDS * 16_000)) },
+                { ParakeetNpu.transcribe(filesDir, model, pcm, pcm.size) },
             ) { transcribe(filesDir, it, pcm) }
         }
-        if (model.npu != null) return QnnSpeech.transcribe(filesDir, model, pcm, minOf(pcm.size, MAX_CLIP_SECONDS * 16_000))
+        if (model.npu != null) return QnnSpeech.transcribe(filesDir, model, pcm)
         val (program, head) = open(filesDir, model)
         val blank = program.constant("blank_id")?.toInt() ?: DEFAULT_BLANK
         val vocab = vocabFor(filesDir, model)
         val max = maxSamples(program)
-        if (head == null || pcm.size <= max) return vocab.decode(decode(program, pcm, blank)).trim()
+        if (head == null || pcm.size <= max) {
+            return LongClip.transcribe(pcm, max) { vocab.decode(decode(program, it, blank)).trim() }
+        }
         // Longer than the model takes, with Ultra's head to say where the
         // pauses are (#1173): one part at a time, each cut at a pause.
         val cut = cutter(program, head)
@@ -148,7 +151,7 @@ object ParakeetEngine {
         var from = 0
         while (pcm.size - from > max) {
             val window = pcm.copyOfRange(from, from + max)
-            val at = cut(window, max)?.takeIf { it in 1..max } ?: max
+            val at = cut(window, max)?.takeIf { it in 1..max } ?: QnnSpeech.cut(window, 0, max)
             parts += vocab.decode(decode(program, window.copyOf(at), blank)).trim()
             from += at
         }
@@ -171,7 +174,7 @@ object ParakeetEngine {
                 // Each pass pads to its bucket, as with sherpa-onnx's builds
                 // below. A pass that fails is remembered and handed to the
                 // CPU build, which the next pass then keeps open.
-                ParakeetStream(MAX_CLIP_SECONDS * 16_000, transcribe = { pcm, count ->
+                ParakeetStream(MAX_CLIP_SECONDS * 16_000, cutAt = ::quietCut, transcribe = { pcm, count ->
                     EtNpu.orCpuTwin(filesDir, model, { ParakeetNpu.transcribe(filesDir, model, pcm, count) }) { twin ->
                         transcribe(filesDir, twin, if (count == pcm.size) pcm else pcm.copyOf(count))
                     }
@@ -183,21 +186,29 @@ object ParakeetEngine {
             // Each pass pads to the bucket it lands in, so a pass costs the
             // same however little was said; QnnSpeech moves to a longer
             // bucket, if one is on the device, as the phrase outgrows it.
-            return ParakeetStream(MAX_CLIP_SECONDS * 16_000, transcribe = { pcm, count ->
+            return ParakeetStream(MAX_CLIP_SECONDS * 16_000, cutAt = ::quietCut, transcribe = { pcm, count ->
                 QnnSpeech.transcribe(filesDir, model, pcm, count)
             })
         }
         val (program, head) = open(filesDir, model)
         val vocab = vocabFor(filesDir, model)
         val blank = program.constant("blank_id")?.toInt() ?: DEFAULT_BLANK
+        val headCut = head?.let { cutter(program, it) }
         return ParakeetStream(
             maxSamples(program),
             transcribe = { pcm, count ->
                 vocab.decode(decode(program, if (count == pcm.size) pcm else pcm.copyOf(count), blank)).trim()
             },
-            cutAt = head?.let { cutter(program, it) },
+            cutAt = { pcm, count -> headCut?.invoke(pcm, count) ?: quietCut(pcm, count) },
         )
     }
+
+    /**
+     * Where a full clip is cut without Ultra's head to ask: its quietest
+     * moment near the end (#1809). Only a clip the user let run past the
+     * model's [MAX_CLIP_SECONDS] gets this far.
+     */
+    private fun quietCut(pcm: FloatArray, count: Int): Int = QnnSpeech.cut(pcm, 0, count)
 
     /**
      * [model], or for a GPU build while ExecuTorch's Vulkan build is not the

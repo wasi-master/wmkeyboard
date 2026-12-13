@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoMode
@@ -30,6 +31,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VolumeUp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Waves
 import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings
 import com.wasimaster.wmkeyboard.core.settings.VoiceSilenceStopRange
 import com.wasimaster.wmkeyboard.core.voice.asr4all.Asr4AllEngine
 import com.wasimaster.wmkeyboard.core.voice.sherpa.SherpaNative
@@ -74,6 +76,25 @@ internal fun VoicePhraseEndGroup(repository: SettingsRepository, settings: LiveS
         }
         item { VoicePhraseEndSetting(repository, settings, scope) }
     }
+}
+
+/** **Longest clip** (#1809): how long an engine that records a clip lets one run before it starts the next. */
+@Composable
+internal fun VoiceClipLengthSetting(repository: SettingsRepository, settings: LiveSettings, scope: CoroutineScope) {
+    ChoiceSetting(
+        R.string.voice_clip_length_title,
+        subtitle = stringResource(R.string.voice_clip_length_subtitle),
+        info = stringResource(R.string.voice_clip_length_info),
+        options = VoiceBarSettings.CLIP_CHOICES.map { seconds ->
+            seconds to when {
+                seconds == VoiceBarSettings.CLIP_AUTOMATIC -> stringResource(R.string.voice_clip_length_auto)
+                seconds < 60 -> pluralStringResource(R.plurals.voice_end_silence_seconds, seconds, seconds)
+                else -> pluralStringResource(R.plurals.voice_model_keep_minutes, seconds / 60, seconds / 60)
+            }
+        },
+        selected = settings.watch { it.voiceBar.clipSeconds },
+        default = SettingsDefaults.voiceBar.clipSeconds,
+    ) { scope.launch { repository.setVoiceClipSeconds(it) } }
 }
 
 /**

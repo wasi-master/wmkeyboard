@@ -1802,6 +1802,7 @@ private fun SearchStrings.voiceRows(): List<SettingsSearchEntry> {
         row(R.string.voice_keep_screen_on_title, R.string.voice_keep_screen_on_subtitle),
         row(R.string.voice_model_keep_title, R.string.voice_model_keep_subtitle),
         row(R.string.voice_silence_stop_title, R.string.voice_silence_stop_subtitle),
+        row(R.string.voice_clip_length_title, R.string.voice_clip_length_subtitle),
         row(R.string.voice_vad_title, R.string.voice_vad_subtitle),
         row(R.string.voice_vad_threshold_title, R.string.voice_vad_threshold_subtitle),
         row(R.string.voice_smart_turn_title, R.string.voice_smart_turn_subtitle),

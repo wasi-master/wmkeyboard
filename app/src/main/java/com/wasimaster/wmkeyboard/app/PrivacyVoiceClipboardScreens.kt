@@ -576,6 +576,7 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
                 scope.launch { repository.setVoiceSilenceStopMs((picked / 250f).roundToInt() * 250) }
             }
         }
+        item(level = SettingLevel.ADVANCED) { VoiceClipLengthSetting(repository, settings, scope) }
         // Only the engines that decode as they hear end a phrase by a detector
         // of their own (#976); the others keep the recorder's loudness stop.
         val liveListed = etListed.any { it.live }

@@ -94,7 +94,9 @@ class WhisperRecorder(
     private enum class End { NONE, FULL, SILENCE }
 
     private val maxSamples = WhisperMel.SAMPLE_RATE * maxSeconds
-    private val buffer = FloatArray(maxSamples)
+
+    /** Room for [START_SECONDS] at first, and [makeRoom] for a clip that runs longer. */
+    @Volatile private var buffer = FloatArray(min(maxSamples, WhisperMel.SAMPLE_RATE * START_SECONDS))
     private val pauseCutFrom = maxSamples - WhisperMel.SAMPLE_RATE * pauseCutSeconds.coerceIn(0, maxSeconds)
     private val pauseCut = pauseCutSeconds > 0
 
@@ -147,7 +149,11 @@ class WhisperRecorder(
      * the front of the buffer, far below where a reader of the old one is,
      * with [sampleCount] back at 0 so a read past it returns nothing.
      */
-    fun samples(from: Int, to: Int): FloatArray = buffer.copyOfRange(from, minOf(to, count).coerceAtLeast(from))
+    fun samples(from: Int, to: Int): FloatArray {
+        // The count before the buffer: one that has grown since holds it too.
+        val end = minOf(to, count).coerceAtLeast(from)
+        return buffer.copyOfRange(from, end)
+    }
 
     /** Whole seconds of room left in the clip, rounded up: 1 until the very end. */
     val secondsLeft: Int
@@ -238,6 +244,11 @@ class WhisperRecorder(
         }
     }
 
+    /** Grows [buffer] for [samples] of them, up to the whole window. Under [lock]. */
+    private fun makeRoom(samples: Int) {
+        if (samples > buffer.size) buffer = buffer.copyOf(min(maxOf(samples, buffer.size * 2), maxSamples))
+    }
+
     /** Starts the next clip at the front of the buffer. Under [lock]. */
     private fun newClip() {
         count = 0
@@ -256,6 +267,7 @@ class WhisperRecorder(
         synchronized(lock) {
             val room = min(tail.size, maxSamples - count)
             if (room <= 0) return
+            makeRoom(count + room)
             tail.copyInto(buffer, count, 0, room)
             count += room
         }
@@ -330,6 +342,7 @@ class WhisperRecorder(
     private fun take(clean: FloatArray, got: Int, quietLimit: Long): End {
         var sumSq = 0.0
         val room = min(got, maxSamples - count)
+        makeRoom(count + room)
         for (i in 0 until room) {
             val s = clean[i]
             buffer[count + i] = s
@@ -369,6 +382,9 @@ class WhisperRecorder(
     }
 
     private companion object {
+        /** The clip the buffer starts with room for: the longest any engine gets by itself. */
+        const val START_SECONDS = 120
+
         /**
          * The RMS a 100 ms chunk must reach to count as speech for the
          * silence stop. Speech into a phone held normally reads 0.03 and up

@@ -2032,6 +2032,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Hold-to-talk — Long-press past ~600ms dictates only while held (full panel only)
     - Engine for press and hold — `VoiceBarSettings.holdEngine`, off by default: the hold on a mic or the Voice tool dictates in another engine than a tap
     - On-device engine to fall back on — `VoiceBarSettings.offlineEngine`: which engine stands in with no connection (Data saver's switch) or in incognito (`incognitoOnDevice`, off by default)
+    - Longest clip — `VoiceBarSettings.clipSeconds`: automatic (30 s to 2 min by engine), or 15 s to 5 min; a model with a fixed window reads a longer clip in pieces (`LongClip`)
     - Continuous mode — Next session starts automatically; two silent retries then idle
     - Spoken punctuation — English and Bengali phrase tables, including দাঁড়ি to ।
     - Undo the last dictated phrase — Only while it still sits immediately before the cursor

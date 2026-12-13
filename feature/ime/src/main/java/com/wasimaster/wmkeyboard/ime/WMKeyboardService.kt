@@ -46588,7 +46588,8 @@ open class WMKeyboardService : InputMethodService() {
      * Records audio for offline Whisper. Unlike the streaming system recognizer,
      * Whisper transcribes a whole clip, so nothing commits until recording stops
      * (a mic tap, or the clip's window filling: 30 seconds for a LiteRT graph,
-     * Moonshine or Whistle, longer for the rest). The pulse ring follows the
+     * Moonshine or Whistle, longer for the rest, or what "Longest clip" says).
+     * The pulse ring follows the
      * mic level while recording.
      *
      * A null [model] records the clip for the transcription server instead:
@@ -46605,7 +46606,11 @@ open class WMKeyboardService : InputMethodService() {
         val live = (model as? OnDeviceVoice.Et)?.model?.engine?.let(::liveEngine) == true
         val cpp = (model as? OnDeviceVoice.Whisper)?.model?.ggml == true || live
         val parakeet = (model as? OnDeviceVoice.Et)?.model?.takeIf { it.engine == EtEngine.PARAKEET }
+        val asked = _uiState.value.settings.voiceBar.clipSeconds
         val maxSeconds = when {
+            // The user's own length (#1809), whatever the model reads at
+            // once: a longer clip goes through it in pieces.
+            asked != VoiceBarSettings.CLIP_AUTOMATIC -> asked
             // Before the live engines: Parakeet is one, and its preprocessor
             // reads no more than 50 seconds, unless Ultra's head cuts it (#1173).
             parakeet != null -> ParakeetEngine.maxClipSeconds(filesDir, parakeet)

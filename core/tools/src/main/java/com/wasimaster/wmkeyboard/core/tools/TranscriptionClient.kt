@@ -29,6 +29,13 @@ object TranscriptionClient {
     private const val READ_TIMEOUT_MS = 60_000
 
     /**
+     * How long a clip of [samples] (16 kHz) may take to come back: a minute,
+     * or half its own length for one over two minutes (#1809), which a home
+     * server may well need.
+     */
+    internal fun readTimeoutMs(samples: Int): Int = maxOf(READ_TIMEOUT_MS, samples / 32)
+
+    /**
      * What a server answers an upload it cannot decode with: whisper.cpp's 400
      * ("failed to read audio data"), and the 415 and 422 other frameworks use
      * for a body they refuse. Anything else is not about the format, and a
@@ -125,7 +132,7 @@ object TranscriptionClient {
                 url = endpoint,
                 fields = fields,
                 file = file,
-                timeoutMs = READ_TIMEOUT_MS,
+                timeoutMs = readTimeoutMs(samples.size),
                 headers = headers,
                 source = NetSource.TRANSCRIPTION,
                 route = NetLog.pathOf(endpoint),
