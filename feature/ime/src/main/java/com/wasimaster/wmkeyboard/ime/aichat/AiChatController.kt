@@ -12,6 +12,7 @@ import com.wasimaster.wmkeyboard.core.aichat.AiChatMessage
 import com.wasimaster.wmkeyboard.core.aichat.AiChatStore
 import com.wasimaster.wmkeyboard.core.localllm.ChatReplay
 import com.wasimaster.wmkeyboard.core.reply.ReplyShots
+import com.wasimaster.wmkeyboard.core.localllm.LlamaCpp
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmCatalog
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmEngine
 import com.wasimaster.wmkeyboard.core.localllm.LocalLlmStore
@@ -236,6 +237,10 @@ object AiChatController {
     @SuppressLint("StaticFieldLeak")
     private var session: LocalLlmEngine.ChatSession? = null
     private var sessionKey: String? = null
+
+    /** The model on the phone is naming a chat right now; see [autoTitle]. */
+    @Volatile
+    private var naming = false
 
     /** Takes turns building [session]; never held by anything on the main thread. */
     private val sessionBuild = Any()
@@ -536,8 +541,11 @@ object AiChatController {
         }
         meteredAsked = null
         val seq = ++runSeq
-        val implicitThink =
-            choice.provider == AiProvider.ON_DEVICE && isReasoningModel(choice.localModelId)
+        // The phone's model is still naming the chat: that is dropped rather
+        // than waited for, and the first question stays the chat's name.
+        if (naming && choice.provider == AiProvider.ON_DEVICE && !choice.isNano) LocalLlmEngine.stop()
+        val implicitThink = choice.provider == AiProvider.ON_DEVICE &&
+            LocalLlmCatalog.opensThinking(choice.localModelId, settings.ai.chatReasoning)
         _run.value = ChatRun(
             conversationId = conversationId,
             seq = seq,
@@ -611,10 +619,20 @@ object AiChatController {
                     if (isGenerating) return@runCatching ""
                     val modelFile = LocalLlmStore.selectedModelFile(context.filesDir, choice.localModelId)
                         ?: return@runCatching ""
-                    LocalLlmEngine.generate(
-                        context, modelFile, settings.ai.localBackend, settings.ai.localContextTokens,
-                        AiPrompts.chatTitlePrompt(), exchange,
-                    )
+                    naming = true
+                    try {
+                        // Asked at the end of the chat itself where the model
+                        // can: a prompt of its own takes the chat's place in
+                        // the model's cache, and the next message then had
+                        // the whole chat to read again (#1799).
+                        liveSession(conversationId)?.aside(AiPrompts.chatTitleAside(), LOCAL_TITLE_MAX_TOKENS)
+                            ?: LocalLlmEngine.generate(
+                                context, modelFile, settings.ai.localBackend, settings.ai.localContextTokens,
+                                AiPrompts.chatTitlePrompt(), exchange, thinking = false,
+                            )
+                    } finally {
+                        naming = false
+                    }
                 } else {
                     val chosen = settings.aiThrough(choice.rowKey) ?: settings.ai.copy(provider = choice.provider)
                     val config = AiClient.config(chosen).copy(netSource = NetSource.AI_CHAT, reasoning = false)
@@ -740,9 +758,16 @@ object AiChatController {
         val format = OnDeviceTools.format(
             modelFile, settings.ai.localContextTokens, promptChars = memoryPart.length + user.length,
         )
-        val bareSystem = AiPrompts.chatPrompt() + memoryPart
-        val sessionSystem = bareSystem + if (tools.isEmpty()) AiNoTools.RULE else format.instructions(tools)
-        var chat = obtainSession(context, settings.ai, conversationId, choice, modelFile, sessionSystem)
+        // The tools come before the memory, which differs from chat to chat:
+        // a new chat then starts with what the model has already read, and
+        // the list of tools is the longest part of it. LFM wants them last.
+        fun withTools(instructions: String) = AiPrompts.chatPrompt() + instructions + memoryPart
+        val sessionSystem = when {
+            tools.isEmpty() -> AiPrompts.chatPrompt() + memoryPart + AiNoTools.RULE
+            format is AiMarkerToolFormat -> withTools(format.instructions(tools))
+            else -> AiPrompts.chatPrompt() + memoryPart + format.instructions(tools)
+        }
+        var chat = obtainSession(context, settings.ai, conversationId, modelFile, sessionSystem)
         // A model that can see (a vision GGUF with its projector) is sent the
         // newest message's pictures with it, once, on the first round; the
         // older ones it reads through the tools, like any on-device model.
@@ -753,7 +778,13 @@ object AiChatController {
             emptyList()
         }
         var lastPartialAt = 0L
-        val noThink = !settings.ai.chatReasoning && isReasoningModel(choice.localModelId)
+        // The Reasoning switch goes to the model's own template with the
+        // session. An older LiteRT-LM file's template may not read it, so
+        // there a Qwen-style model is asked in words as well, by the soft
+        // switch it was trained on (#882). Qwen 3.5 and later, Bonsai 2 among
+        // them, dropped that switch: for a GGUF the template is what works.
+        val noThink = !settings.ai.chatReasoning && LocalLlmCatalog.reasons(choice.localModelId) &&
+            !LlamaCpp.handles(modelFile)
         return AiToolLoop.run(
             // The round below ignores this: the session was built with its own
             // prompt above and keeps it. Passing the bare one here is what
@@ -779,9 +810,7 @@ object AiChatController {
         ) { _, roundTurns, _, roundPartial ->
             // The session remembers every earlier round itself, so only the
             // newest message is sent: the user's on round one, the tool
-            // results on the rounds after it. With the Reasoning switch off a
-            // Qwen-style model is asked not to think, by the soft switch its
-            // chat template reads off the end of the user's turn (#882).
+            // results on the rounds after it.
             val last = roundTurns.last()
             val text = if (noThink && last.role == AiClient.ChatRole.USER) last.text + " /no_think" else last.text
             val pictures = picturesPending
@@ -793,9 +822,9 @@ object AiChatController {
                 // the longer list of tools an LFM model gets may not fit what
                 // is left. The short one takes its place, on the first round
                 // only: a new session knows nothing of this run's calls.
-                val shorter = bareSystem + AiMarkerToolFormat.instructions(tools)
+                val shorter = withTools(AiMarkerToolFormat.instructions(tools))
                 if (tools.isEmpty() || roundTurns.size > 1 || shorter.length >= sessionSystem.length) throw e
-                chat = obtainSession(context, settings.ai, conversationId, choice, modelFile, shorter)
+                chat = obtainSession(context, settings.ai, conversationId, modelFile, shorter)
                 sendOnDevice(chat, text, pictures, roundPartial)
             }
             AiClient.Completion(answer)
@@ -845,19 +874,18 @@ object AiChatController {
      * for anything else. A replaced or resumed session is seeded with the
      * saved transcript so the model keeps the context.
      */
-    @Suppress("UnusedParameter")
     private fun obtainSession(
         context: Context,
         settings: AiSettings,
         conversationId: Long,
-        choice: ModelChoice,
         modelFile: File,
         system: String,
     ): LocalLlmEngine.ChatSession = synchronized(sessionBuild) {
         // The system prompt is part of the key: turning a tool on changes it,
         // and a session built before that would never hear about the tool.
+        // So is the Reasoning switch, which a session keeps for its life.
         val key = "$conversationId|${modelFile.path}|${settings.localBackend}|" +
-            "${settings.localContextTokens}|${system.hashCode()}"
+            "${settings.localContextTokens}|${settings.chatReasoning}|${system.hashCode()}"
         synchronized(this) {
             session?.takeIf { sessionKey == key }?.let { return it }
             session?.close()
@@ -874,6 +902,7 @@ object AiChatController {
             settings.localBackend,
             settings.localContextTokens,
             system,
+            thinking = settings.chatReasoning,
         )
         fresh.seed(transcriptOf(context, conversationId))
         synchronized(this) {
@@ -881,6 +910,11 @@ object AiChatController {
             sessionKey = key
         }
         fresh
+    }
+
+    /** The session open for [conversationId], or null when another chat's, or none, is. */
+    private fun liveSession(conversationId: Long): LocalLlmEngine.ChatSession? = synchronized(this) {
+        session?.takeIf { sessionKey?.startsWith("$conversationId|") == true }
     }
 
     /**
@@ -1356,6 +1390,8 @@ object AiChatController {
                 system = system,
                 user = user,
                 onPartial = if (stream) onPartial else null,
+                // Only the report is worth reasoning over, as with a cloud model.
+                thinking = stream && settings.ai.chatReasoning,
             )
         }
     }
@@ -1560,24 +1596,16 @@ object AiChatController {
     /**
      * Whether the message box's Reasoning switch does anything for [choice]
      * (#882): a cloud model whose request has a field for it, or an
-     * on-device model that reasons, which is asked not to by `/no_think`.
+     * on-device model that reasons.
      * Where it does nothing the switch is not shown.
      */
     fun reasoningSwitch(settings: KeyboardSettings, choice: ModelChoice?): Boolean = when {
         choice == null -> false
-        choice.provider == AiProvider.ON_DEVICE -> isReasoningModel(choice.localModelId)
+        choice.provider == AiProvider.ON_DEVICE -> LocalLlmCatalog.reasons(choice.localModelId)
         else -> {
             val chosen = settings.aiThrough(choice.rowKey) ?: settings.ai.copy(provider = choice.provider)
             AiClient.controlsReasoning(chosen)
         }
-    }
-
-    /** Same sniff as the keyboard: catalog flag, else the model's name. */
-    private fun isReasoningModel(modelId: String?): Boolean {
-        if (modelId.isNullOrEmpty()) return false
-        LocalLlmCatalog.byId(modelId)?.let { return it.reasoning }
-        val name = modelId.removePrefix(LocalLlmStore.CUSTOM_PREFIX).lowercase()
-        return "qwen3" in name || "deepseek" in name
     }
 
     private const val AI_PARTIAL_INTERVAL_MS = 120L
@@ -1597,4 +1625,7 @@ object AiChatController {
 
     /** A title is a few words; this is room for those and a reasoning model's preamble. */
     private const val TITLE_MAX_TOKENS = 256
+
+    /** The same from a model on the phone that is told not to reason: the words alone. */
+    private const val LOCAL_TITLE_MAX_TOKENS = 48
 }

@@ -923,6 +923,29 @@ object LocalLlmCatalog {
 
     fun byId(id: String): LocalLlmModel? = models.firstOrNull { it.id == id }
 
+    /**
+     * Whether the model under [id] reasons before it answers: a catalog
+     * model's own flag, an imported file by the families its name may say.
+     */
+    fun reasons(id: String?): Boolean {
+        if (id.isNullOrEmpty()) return false
+        byId(id)?.let { return it.reasoning }
+        val name = id.removePrefix(LocalLlmStore.CUSTOM_PREFIX).lowercase()
+        return REASONING_NAMES.any { it in name }
+    }
+
+    /**
+     * Whether what the model under [id] writes opens on bare reasoning, with
+     * no `<think>` before it (see AiThinking), when it is asked with
+     * [thinking] as it is. One asked not to reason starts on its answer,
+     * except DeepSeek's, whose template opens the block whatever it is told.
+     */
+    fun opensThinking(id: String?, thinking: Boolean): Boolean =
+        reasons(id) && (thinking || id.orEmpty().contains("deepseek", ignoreCase = true))
+
+    /** Bonsai is Qwen retrained, and reasons as Qwen does. */
+    private val REASONING_NAMES = listOf("qwen3", "deepseek", "bonsai")
+
     /** [model]'s build for the NPU of [soc], or null when it has none. */
     fun npuBuild(model: LocalLlmModel, soc: String?): NpuBuild? =
         soc?.let { chip -> model.npuBuilds.firstOrNull { it.soc == chip } }

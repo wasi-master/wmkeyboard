@@ -101,6 +101,10 @@ object LocalLlmEngine {
      * Runs one system+user exchange on the local model, blocking until the
      * full response is ready. Call on an IO dispatcher only. When [onPartial]
      * is set, the accumulated response text is forwarded as it streams.
+     * [thinking] false asks a reasoning model to answer straight away, through
+     * its chat template's own `enable_thinking` switch (#1799): for work whose
+     * answer is a few words, or that has a deadline. A model that does not
+     * reason, or one that always does, ignores it.
      *
      * Throws [IOException] with a user-presentable message on any failure.
      */
@@ -112,8 +116,9 @@ object LocalLlmEngine {
         system: String,
         user: String,
         onPartial: ((String) -> Unit)? = null,
+        thinking: Boolean = true,
     ): String = runtimeFor(context, modelFile, backend)
-        .generate(context, modelFile, backend, contextTokens, system, user, onPartial)
+        .generate(context, modelFile, backend, contextTokens, system, user, onPartial, thinking)
 
     /**
      * [generate] with pictures on the user turn (#234: a chat screenshot for
@@ -132,8 +137,9 @@ object LocalLlmEngine {
         user: String,
         images: List<ByteArray>,
         onPartial: ((String) -> Unit)? = null,
+        thinking: Boolean = true,
     ): String = runtimeFor(context, modelFile, backend)
-        .generateWithImages(context, modelFile, backend, contextTokens, system, user, images, onPartial)
+        .generateWithImages(context, modelFile, backend, contextTokens, system, user, images, onPartial, thinking)
 
     /**
      * Opens a chat whose context lives across [ChatSession.sendMessage] calls
@@ -141,7 +147,8 @@ object LocalLlmEngine {
      * which starts over every call. Creating the session needs the runtime,
      * so on a Play install this is the call that can throw the
      * still-downloading [IOException]; the engine and the native conversation
-     * are built on the first message.
+     * are built on the first message. [thinking] is [generate]'s, for every
+     * answer of the session.
      */
     fun chatSession(
         context: Context,
@@ -149,8 +156,9 @@ object LocalLlmEngine {
         backend: LocalLlmBackend,
         contextTokens: Int,
         system: String,
+        thinking: Boolean = true,
     ): ChatSession = ChatSession(
-        runtimeFor(context, modelFile, backend).chatSession(context, modelFile, backend, contextTokens, system),
+        runtimeFor(context, modelFile, backend).chatSession(context, modelFile, backend, contextTokens, system, thinking),
     )
 
     /** Wrapper keeping the public session type stable across channels. */
@@ -169,6 +177,16 @@ object LocalLlmEngine {
          */
         fun sendMessage(user: String, images: List<ByteArray>, onPartial: ((String) -> Unit)? = null): String =
             delegate.sendMessage(user, images, onPartial)
+
+        /**
+         * Asks [question] at the end of the conversation without it, or its
+         * answer, becoming part of it, and without the model reasoning first:
+         * a chat's title. The model has the conversation in its cache, so
+         * only the question is read, and the next message finds the cache as
+         * it was. Null where the runtime or the model cannot go back like
+         * that; a separate [generate] is the cheaper way then.
+         */
+        fun aside(question: String, maxTokens: Int): String? = delegate.aside(question, maxTokens)
 
         fun seed(transcript: List<ChatReplay.Turn>) = delegate.seed(transcript)
 

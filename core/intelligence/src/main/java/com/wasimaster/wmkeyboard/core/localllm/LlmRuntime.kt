@@ -32,6 +32,7 @@ interface LlmRuntime {
         system: String,
         user: String,
         onPartial: ((String) -> Unit)?,
+        thinking: Boolean,
     ): String
 
     /**
@@ -48,6 +49,7 @@ interface LlmRuntime {
         user: String,
         images: List<ByteArray>,
         onPartial: ((String) -> Unit)?,
+        thinking: Boolean,
     ): String
 
     /** Contract of [LocalLlmEngine.chatSession]. */
@@ -57,6 +59,7 @@ interface LlmRuntime {
         backend: LocalLlmBackend,
         contextTokens: Int,
         system: String,
+        thinking: Boolean,
     ): Chat
 
     /** Contract of [LocalLlmEngine.release]. */
@@ -91,6 +94,9 @@ interface LlmRuntime {
             if (images.isEmpty()) return sendMessage(user, onPartial)
             throw VisionUnsupportedException("This chat takes no pictures")
         }
+
+        /** Contract of [LocalLlmEngine.ChatSession.aside]; null from a runtime that cannot. */
+        fun aside(question: String, maxTokens: Int): String? = null
 
         fun seed(transcript: List<ChatReplay.Turn>)
 

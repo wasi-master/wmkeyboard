@@ -369,6 +369,7 @@ internal class LlamaCppRuntime : LlmRuntime {
         system: String,
         user: String,
         onPartial: ((String) -> Unit)?,
+        thinking: Boolean,
     ): String {
         val messages = buildList {
             if (system.isNotBlank()) add(LlamaMessage(LlamaMessage.SYSTEM, system))
@@ -376,7 +377,7 @@ internal class LlamaCppRuntime : LlmRuntime {
         }
         val ticket = stops.get()
         return withSession(context, modelFile, backend, contextTokens, vision = false) { active ->
-            answer(context, active, messages, emptyList(), onPartial, ticket).text
+            answer(context, active, messages, emptyList(), onPartial, ticket, thinking).text
         }
     }
 
@@ -389,8 +390,9 @@ internal class LlamaCppRuntime : LlmRuntime {
         user: String,
         images: List<ByteArray>,
         onPartial: ((String) -> Unit)?,
+        thinking: Boolean,
     ): String {
-        if (images.isEmpty()) return generate(context, modelFile, backend, contextTokens, system, user, onPartial)
+        if (images.isEmpty()) return generate(context, modelFile, backend, contextTokens, system, user, onPartial, thinking)
         val ticket = stops.get()
         val pictures = picturesFor(context, modelFile, images)
         val messages = buildList {
@@ -398,7 +400,7 @@ internal class LlamaCppRuntime : LlmRuntime {
             add(LlamaMessage(LlamaMessage.USER, user))
         }
         return withSession(context, modelFile, backend, contextTokens, vision = true) { active ->
-            answer(context, active, messages, pictures, onPartial, ticket).text
+            answer(context, active, messages, pictures, onPartial, ticket, thinking).text
         }
     }
 
@@ -408,7 +410,8 @@ internal class LlamaCppRuntime : LlmRuntime {
         backend: LocalLlmBackend,
         contextTokens: Int,
         system: String,
-    ): LlmRuntime.Chat = Chat(context.applicationContext, modelFile, backend, contextTokens, system)
+        thinking: Boolean,
+    ): LlmRuntime.Chat = Chat(context.applicationContext, modelFile, backend, contextTokens, system, thinking)
 
     /**
      * Frees the model now, or, while a request holds it, as that request ends
@@ -484,9 +487,13 @@ internal class LlamaCppRuntime : LlmRuntime {
         private val backend: LocalLlmBackend,
         private val contextTokens: Int,
         private val system: String,
+        private val thinking: Boolean,
     ) : LlmRuntime.Chat {
 
         private val history = ArrayList<ChatReplay.Turn>()
+
+        /** How many of [history]'s oldest turns the prompt leaves out; see [ChatWindow]. */
+        private var dropped = 0
 
         @Volatile
         private var closed = false
@@ -507,9 +514,10 @@ internal class LlamaCppRuntime : LlmRuntime {
         }
 
         /**
-         * Drops the oldest exchanges until the conversation fits the window
-         * with room to answer; the system prompt and the new message always
-         * stay.
+         * Sends the conversation, less the oldest exchanges when it has
+         * outgrown the window ([ChatWindow]); the system prompt and the new
+         * message always stay. What was left out stays out, so the next
+         * message's prompt begins the way the cache does.
          */
         private fun answerFitting(
             active: LlamaSession,
@@ -518,21 +526,46 @@ internal class LlamaCppRuntime : LlmRuntime {
             onPartial: ((String) -> Unit)?,
             ticket: Int,
         ): String {
-            var skip = 0
+            fit(active, user, pictures)
             while (true) {
-                val messages = buildList {
-                    if (system.isNotBlank()) add(LlamaMessage(LlamaMessage.SYSTEM, system))
-                    history.drop(skip).forEach { turn ->
-                        add(LlamaMessage(if (turn.fromUser) LlamaMessage.USER else LlamaMessage.ASSISTANT, turn.text))
-                    }
-                    add(LlamaMessage(LlamaMessage.USER, user))
-                }
                 try {
-                    return answer(context, active, messages, pictures, onPartial, ticket).text
+                    return answer(context, active, messagesWith(user), pictures, onPartial, ticket, thinking).text
                 } catch (e: PromptTooLongException) {
-                    if (skip >= history.size) throw e
-                    skip = (skip + 2).coerceAtMost(history.size)
+                    // The count was an estimate: the template's own words are in it only roughly.
+                    if (dropped >= history.size) throw e
+                    dropped = (dropped + 2).coerceAtMost(history.size)
                 }
+            }
+        }
+
+        /** Moves [dropped] on when the conversation and [user] no longer fit with room to answer. */
+        private fun fit(active: LlamaSession, user: String, pictures: List<LlamaImage>) {
+            fun tokens(text: String) = active.model.tokenize(text, addSpecial = false).size + TURN_TOKENS
+            dropped = ChatWindow.dropped(
+                // Reasoning does not go back to the model: its template leaves it out.
+                turns = history.map { tokens(if (it.fromUser) it.text else it.text.substringAfterLast(THINK_CLOSE)) },
+                already = dropped,
+                fixed = tokens(system) + tokens(user) + pictures.sumOf { it.width * it.height / PIXELS_PER_TOKEN },
+                window = active.contextSize,
+            )
+        }
+
+        private fun messagesWith(user: String): List<LlamaMessage> = buildList {
+            if (system.isNotBlank()) add(LlamaMessage(LlamaMessage.SYSTEM, system))
+            history.drop(dropped).forEach { turn ->
+                add(LlamaMessage(if (turn.fromUser) LlamaMessage.USER else LlamaMessage.ASSISTANT, turn.text))
+            }
+            add(LlamaMessage(LlamaMessage.USER, user))
+        }
+
+        override fun aside(question: String, maxTokens: Int): String? {
+            // A model that keeps a running state cannot take the question back
+            // out of it: the next message would read the whole chat again.
+            if (closed || GgufFile.keepsRunningState(GgufFile.architecture(modelFile))) return null
+            val ticket = stops.get()
+            return withSession(context, modelFile, backend, contextTokens, vision = false) { active ->
+                fit(active, question, emptyList())
+                answer(context, active, messagesWith(question), emptyList(), null, ticket, thinking = false, maxTokens = maxTokens).text
             }
         }
 
@@ -577,7 +610,9 @@ internal class LlamaCppRuntime : LlmRuntime {
      * the answer. The window left after the prompt is the answer's limit,
      * capped so a model that never ends its turn stops by itself. A failure
      * on the GPU is blamed on it: the model goes to the CPU from the next try
-     * on. A [stop] since [ticket] ends it with what it has. Lock held.
+     * on. A [stop] since [ticket] ends it with what it has. Without
+     * [thinking] the template tells a reasoning model to answer straight away
+     * (#1799). Lock held.
      */
     private fun answer(
         context: Context,
@@ -586,6 +621,8 @@ internal class LlamaCppRuntime : LlmRuntime {
         pictures: List<LlamaImage>,
         onPartial: ((String) -> Unit)?,
         ticket: Int,
+        thinking: Boolean,
+        maxTokens: Int = MAX_ANSWER_TOKENS,
     ): LlamaAnswer {
         running = active
         try {
@@ -594,9 +631,9 @@ internal class LlamaCppRuntime : LlmRuntime {
             val promptTokens = try {
                 val loadedVision = vision
                 if (pictures.isNotEmpty() && loadedVision != null) {
-                    active.promptChatImages(loadedVision, messages, pictures)
+                    active.promptChatImages(loadedVision, messages, pictures, thinking)
                 } else {
-                    active.promptChat(messages)
+                    active.promptChat(messages, thinking)
                 }
             } catch (e: LlamaPromptException) {
                 when (e.code) {
@@ -624,7 +661,7 @@ internal class LlamaCppRuntime : LlmRuntime {
             // just before it is only seen here.
             if (stops.get() != ticket) return LlamaAnswer("", LlamaStop.ABORTED, 0)
             val room = active.contextSize - promptTokens
-            val result = active.generate(minOf(room, MAX_ANSWER_TOKENS), onPartial)
+            val result = active.generate(minOf(room, maxTokens), onPartial)
             if (result.stop == LlamaStop.ERROR && result.text.isEmpty()) {
                 if (active.model.onGpu) throw gpuFailure(context, null)
                 throw IOException(context.getString(R.string.core_intel_llm_engine_error_memory))
@@ -883,6 +920,14 @@ internal class LlamaCppRuntime : LlmRuntime {
 
         /** The longest answer, so a model that never ends its turn still stops. */
         const val MAX_ANSWER_TOKENS = 4096
+
+        /** What a template writes around one message, roughly, in tokens. */
+        const val TURN_TOKENS = 6
+
+        /** Pixels one token of a picture covers, 28 by 28, for counting what it takes of the window. */
+        const val PIXELS_PER_TOKEN = 784
+
+        private const val THINK_CLOSE = "</think>"
 
         /** Compute buffers, the logits and llama.cpp's own bookkeeping, roughly. */
         const val OVERHEAD_BYTES = 160L * 1024 * 1024

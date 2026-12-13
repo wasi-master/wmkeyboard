@@ -278,14 +278,14 @@ internal class NoteAssistController(
                 val input = NoteAssistPrompts.noteInput(note.title, note.body)
                 if (wantHeading) {
                     val heading = withContext(Dispatchers.IO) {
-                        LocalLlmEngine.generate(context, model, ai.localBackend, ai.localContextTokens, NoteAssistPrompts.headingSystem(), input)
+                        LocalLlmEngine.generate(context, model, ai.localBackend, ai.localContextTokens, NoteAssistPrompts.headingSystem(), input, thinking = false)
                     }.let(NoteAssistPrompts::cleanHeading)
                     if (heading != null) cache.putHeading(note, heading)
                     update(note.id) { it.copy(heading = heading, headingBusy = false) }
                 }
                 if (wantSummary) {
                     val summary = withContext(Dispatchers.IO) {
-                        LocalLlmEngine.generate(context, model, ai.localBackend, ai.localContextTokens, NoteAssistPrompts.summarySystem(), input)
+                        LocalLlmEngine.generate(context, model, ai.localBackend, ai.localContextTokens, NoteAssistPrompts.summarySystem(), input, thinking = false)
                     }.let(NoteAssistPrompts::cleanSummary)
                     if (summary != null) cache.putSummary(note, summary)
                     update(note.id) { it.copy(summary = summary ?: it.summary, summaryBusy = false) }
@@ -320,6 +320,7 @@ internal class NoteAssistController(
                     LocalLlmEngine.generate(
                         context, model, ai.localBackend, ai.localContextTokens,
                         NoteAssistPrompts.organiseSystem(), NoteAssistPrompts.noteInput(note.title, note.body),
+                        thinking = false,
                     )
                 }
                 val organised = NoteAssistPrompts.cleanOrganised(answer, note.body)
@@ -374,6 +375,7 @@ internal class NoteAssistController(
         val answer = LocalLlmEngine.generate(
             context, model, ai.localBackend, ai.localContextTokens,
             NoteAssistPrompts.deckSystem(), NoteAssistPrompts.noteInput(note.title, note.body),
+            thinking = false,
         )
         val byModel = com.wasimaster.wmkeyboard.core.notes.assist.NoteStudyCards.fromModel(
             com.wasimaster.wmkeyboard.core.tools.AiThinking.stripped(answer),

@@ -33977,6 +33977,7 @@ open class WMKeyboardService : InputMethodService() {
                     contextTokens = ai.localContextTokens,
                     system = system,
                     user = user,
+                    thinking = false,
                 )
             } finally {
                 aiSuggestOnDeviceBusy.set(false)
@@ -47997,6 +47998,7 @@ open class WMKeyboardService : InputMethodService() {
                 contextTokens = ai.localContextTokens,
                 system = system,
                 user = heard,
+                thinking = false,
             )
         } else {
             AiClient.completeStreaming(
@@ -52876,12 +52878,7 @@ open class WMKeyboardService : InputMethodService() {
      * tag, just bare thought ending in `</think>`). Catalog models declare
      * it; imported files fall back to a name sniff.
      */
-    private fun isReasoningModel(modelId: String?): Boolean {
-        if (modelId == null) return false
-        LocalLlmCatalog.byId(modelId)?.let { return it.reasoning }
-        val name = modelId.removePrefix(LocalLlmStore.CUSTOM_PREFIX).lowercase()
-        return "qwen3" in name || "deepseek" in name
-    }
+    private fun isReasoningModel(modelId: String?): Boolean = LocalLlmCatalog.reasons(modelId)
 
     /**
      * Is there anything for an AI action to run on — a selection, or any text

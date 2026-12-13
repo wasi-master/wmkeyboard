@@ -320,13 +320,13 @@ internal fun NoteAssistCard(
             try {
                 if (wantHeading) {
                     heading = withContext(Dispatchers.IO) {
-                        LocalLlmEngine.generate(context.applicationContext, file, ai.localBackend, ai.localContextTokens, NoteAssistPrompts.headingSystem(), input)
+                        LocalLlmEngine.generate(context.applicationContext, file, ai.localBackend, ai.localContextTokens, NoteAssistPrompts.headingSystem(), input, thinking = false)
                     }.let(NoteAssistPrompts::cleanHeading)?.also { cache.putHeading(current, it) }
                     headingBusy = false
                 }
                 if (wantSummary) {
                     val written = withContext(Dispatchers.IO) {
-                        LocalLlmEngine.generate(context.applicationContext, file, ai.localBackend, ai.localContextTokens, NoteAssistPrompts.summarySystem(), input)
+                        LocalLlmEngine.generate(context.applicationContext, file, ai.localBackend, ai.localContextTokens, NoteAssistPrompts.summarySystem(), input, thinking = false)
                     }.let(NoteAssistPrompts::cleanSummary)
                     if (written != null) {
                         summary = written
@@ -549,6 +549,7 @@ private fun StudyDeckDialog(
                                     LocalLlmEngine.generate(
                                         context.applicationContext, model, ai.localBackend, ai.localContextTokens,
                                         NoteAssistPrompts.deckSystem(), NoteAssistPrompts.noteInput(note.title, note.body),
+                                        thinking = false,
                                     )
                                 }
                                 val written = NoteStudyCards.fromModel(AiThinking.stripped(answer))

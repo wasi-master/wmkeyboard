@@ -308,6 +308,7 @@ private fun suggestFor(
                 LocalLlmEngine.generateWithImages(
                     context.applicationContext, model, ai.localBackend, ai.localContextTokens,
                     StickerKeywordSuggestions.systemPrompt(base), StickerKeywordSuggestions.userPrompt(base), listOf(picture),
+                    thinking = false,
                 ) to true
             } catch (_: VisionUnsupportedException) {
                 // A model without eyes still knows the words.
@@ -315,12 +316,14 @@ private fun suggestFor(
                 LocalLlmEngine.generate(
                     context.applicationContext, model, ai.localBackend, ai.localContextTokens,
                     StickerKeywordSuggestions.systemPrompt(words), StickerKeywordSuggestions.userPrompt(words),
+                    thinking = false,
                 ) to false
             }
         } else {
             LocalLlmEngine.generate(
                 context.applicationContext, model, ai.localBackend, ai.localContextTokens,
                 StickerKeywordSuggestions.systemPrompt(base), StickerKeywordSuggestions.userPrompt(base),
+                thinking = false,
             ) to false
         }
         return Suggesting.Done(StickerKeywordSuggestions.parse(answer, target.sticker.keywords), saw)

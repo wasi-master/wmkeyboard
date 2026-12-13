@@ -3034,7 +3034,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Chat models used in place — Never copied; a picked one is opened once to check that the search can read it, and the row says if it cannot
   - 7-model GGUF catalog `RARE` — Qwen 3 1.7B, Llama 3.2 1B, Gemma 3 1B, Qwen 3 0.6B, Qwen 2.5 0.5B, SmolLM2 360M, Gemma 3 270M; each pinned to a Hugging Face commit and a SHA-256 checked after download, licence per row, none gated
   - The model's own chat template `RARE` — llama.cpp's Jinja interpreter renders the GGUF's template, falling back to its built-in formats, then ChatML; field text is tokenized without special tokens, so it cannot open a turn
-  - Prefix-reusing KV cache `RARE` — one context shared by chats and keyboard actions; a prompt decodes only what the cache does not already hold, so a chat's next turn is warm with no replay, and the oldest exchanges drop when a chat outgrows the window
+  - Prefix-reusing KV cache `RARE` — one context shared by chats and keyboard actions; a prompt decodes only what the cache does not already hold, so a chat's next turn is warm with no replay, and half of a chat's turns drop at once when it outgrows the window, so the next messages still match the cache
+  - Reasoning switched off in the template `uncommon` — enable_thinking=false reaches the model's own chat template on both runtimes; titles, strip suggestions, voice tidy and note jobs always use it
   - Stop that stops `RARE` — an answer ends at the next token and the cache keeps exactly the partial; a new keyboard request stops the one before it
   - Memory check before load `RARE` — weights plus KV cache (from the model's layer and head counts) plus 160 MB against free memory; the window halves down to 1024 tokens to fit, else a message with both figures; refused outright above 60% of RAM
   - Threads on the big cores — kernel cpu_capacity at half the top or more, else clocks above the slowest cluster, 1 to 8

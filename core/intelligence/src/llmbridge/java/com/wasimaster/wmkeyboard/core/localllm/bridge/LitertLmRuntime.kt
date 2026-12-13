@@ -192,6 +192,7 @@ class LitertLmRuntime : LlmRuntime {
         system: String,
         user: String,
         onPartial: ((String) -> Unit)?,
+        thinking: Boolean,
     ): String {
         val ticket = stops.get()
         lock.lock()
@@ -200,7 +201,7 @@ class LitertLmRuntime : LlmRuntime {
             if (stops.get() != ticket) return ""
             val activeEngine = obtainEngineOrThrow(context, modelFile, backend, contextTokens)
             try {
-                val conversation = newConversation(activeEngine, system)
+                val conversation = newConversation(activeEngine, system, thinking)
                 // Done after this call; close it on the next drain.
                 retiredConversations.add(conversation)
                 return runMessage(conversation, user, onPartial, ticket).also { confirmAccelerator() }
@@ -254,9 +255,10 @@ class LitertLmRuntime : LlmRuntime {
         user: String,
         images: List<ByteArray>,
         onPartial: ((String) -> Unit)?,
+        thinking: Boolean,
     ): String {
         if (images.isEmpty()) {
-            return generate(context, modelFile, backend, contextTokens, system, user, onPartial)
+            return generate(context, modelFile, backend, contextTokens, system, user, onPartial, thinking)
         }
         val ticket = stops.get()
         lock.lock()
@@ -275,7 +277,7 @@ class LitertLmRuntime : LlmRuntime {
                 throw noVision(context, e)
             }
             try {
-                val conversation = newConversation(activeEngine, system)
+                val conversation = newConversation(activeEngine, system, thinking)
                 retiredConversations.add(conversation)
                 // Text first, then the pictures: the order the runtime's own
                 // multimodal examples use, and the one Gemma's template expects.
@@ -309,10 +311,11 @@ class LitertLmRuntime : LlmRuntime {
         backend: LocalLlmBackend,
         contextTokens: Int,
         system: String,
+        thinking: Boolean,
     ): LlmRuntime.Chat =
         // The session outlives any screen (a static controller holds it), so
         // never let it hold the caller's Activity.
-        Chat(context.applicationContext, modelFile, backend, contextTokens, system)
+        Chat(context.applicationContext, modelFile, backend, contextTokens, system, thinking)
 
     /**
      * One live chat. All methods that touch the native runtime take the same
@@ -326,6 +329,7 @@ class LitertLmRuntime : LlmRuntime {
         private val backend: LocalLlmBackend,
         private val contextTokens: Int,
         private val system: String,
+        private val thinking: Boolean,
     ) : LlmRuntime.Chat {
 
         private var conversation: Conversation? = null
@@ -359,7 +363,7 @@ class LitertLmRuntime : LlmRuntime {
                     var message = user
                     var active = conversation
                     if (active == null || conversationEpoch != engineEpoch) {
-                        active = newConversation(activeEngine, system)
+                        active = newConversation(activeEngine, system, thinking)
                         sessionConversations.add(active)
                         conversation = active
                         conversationEpoch = engineEpoch
@@ -495,12 +499,15 @@ class LitertLmRuntime : LlmRuntime {
     private class NpuBuildOnlyException(message: String) : IOException(message)
 
     /** Drains the retired conversations, then opens a new one. Lock held. */
-    private fun newConversation(activeEngine: Engine, system: String): Conversation {
+    private fun newConversation(activeEngine: Engine, system: String, thinking: Boolean): Conversation {
         drainRetired()
         val config = ConversationConfig(
             systemInstruction = Contents.of(system),
             // The On-device AI row's own values, else 0.95 and 0.7 (Telegram 13475).
             samplerConfig = SamplerConfig(topK = 40, topP = LocalLlmSampling.topP, temperature = LocalLlmSampling.temperature),
+            // The variable a reasoning model's template reads to skip the
+            // reasoning; left to the template's own default otherwise.
+            extraContext = if (thinking) emptyMap() else mapOf("enable_thinking" to false),
         )
         return activeEngine.createConversation(config)
     }

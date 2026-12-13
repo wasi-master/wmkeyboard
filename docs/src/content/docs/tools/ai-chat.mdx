@@ -113,7 +113,7 @@ Nothing saved yet? You skip the empty list entirely and land in a new chat, beca
 
 Until it has a better name, a chat is called after the first line of your first message, cut to 48 characters on a word boundary.
 
-With <SettingsPath path="Tools / AI writing tools / Auto-rename chats" /> on, the default, the model that answered names the chat once its first answer is in: a few words on what it's about, in the language you wrote your question in, even when the answer came back in another one. It's one more short request to the same model, with your first message and the answer, and it isn't made when [Data Saver](/privacy/data-saver/) would stop or question a send. If it fails, the first-line name stays.
+With <SettingsPath path="Tools / AI writing tools / Auto-rename chats" /> on, the default, the model that answered names the chat once its first answer is in: a few words on what it's about, in the language you wrote your question in, even when the answer came back in another one. It's one more short request to the same model, with your first message and the answer, and it isn't made when [Data Saver](/privacy/data-saver/) would stop or question a send. A model on your device is asked not to reason about the name, and if you send another message while it's still choosing one, the naming is dropped so your message isn't kept waiting. If it fails, or was dropped, the first-line name stays.
 
 You can also ask the model to rename a chat ("call this chat Trip to Sylhet", "give this a better name"). It proposes a name with its **Rename chat** tool, and a card under the answer asks **Rename this chat to "…"?** with **Accept** and **Decline**. Nothing changes until you accept. On the keyboard, closing the keyboard while the card is up counts as Decline. The tool is offered only while Auto-rename chats is on.
 
@@ -302,7 +302,7 @@ Type in the box and hit send. The app's message box is laid out like the keyboar
 | Gemini | Gemini's thoughts come back and show in the Reasoning step | Thinking off on Gemini 2.5 Flash and Flash-Lite. Gemini 2.5 Pro and Gemini 3 can't stop thinking, so they're set to the least they allow |
 | Ollama | The model's own default, which for a thinking model is to think | No thinking |
 | OpenAI reasoning models (GPT-5, GPT-6, o-series) | The model's own default | Low reasoning effort, the least every one of them accepts |
-| On-device reasoning models (Qwen 3 and the like) | The model reasons, as before | `/no_think` is added to your message, which those models read as "answer straight away" |
+| On-device reasoning models (Qwen 3 and the like) | The model reasons, as before | The model's own template is told to skip the reasoning, so it answers straight away. A model with no such switch, like DeepSeek R1, reasons anyway |
 
 Other providers have no field for it that they all agree on, so the switch isn't there for them, and neither is it for models with no reasoning to switch: Claude 3 models before 3.7, and Gemini 1.5 and 2.0.
 
@@ -329,7 +329,7 @@ An answer from a small model on your phone or from Gemini Nano, with no tool cal
 
 The **Show model reasoning** setting is for the panel's actions; the chat always keeps reasoning, folded.
 
-An on-device model gets a live session per conversation, seeded with the saved transcript, so it keeps the context of what you've already said. A GGUF model is given the whole conversation in its own chat template on every turn, and only the new message costs time, because the turns before it are still in its memory. When a conversation outgrows the context, its oldest exchanges are left out first. Switching conversation, model, [compute backend or context size](/tools/ai/#local-models) closes that session and opens a fresh one, seeded the same way.
+An on-device model gets a live session per conversation, seeded with the saved transcript, so it keeps the context of what you've already said. A GGUF model is given the whole conversation in its own chat template on every turn, and only the new message costs time, because the turns before it are still in its memory. The exceptions are models built around a running state rather than a cache, such as Bonsai 2 and other Qwen 3.5 models: they can't go back to an earlier point, so they read the conversation again for each message, and a long chat with one starts slowly. When a conversation outgrows the context, its oldest exchanges are left out first, about half of it at once, so that the messages after that are quick again. Switching conversation, model, [compute backend or context size](/tools/ai/#local-models) closes that session and opens a fresh one, seeded the same way.
 
 ## Nothing set up yet
 

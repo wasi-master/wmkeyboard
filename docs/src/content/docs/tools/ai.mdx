@@ -331,6 +331,17 @@ With **NPU** selected, **Download** on a row with a build for your chip fetches 
 
 A **Context size** row sets how much text the model is loaded with, prompt and answer together, in tokens. It defaults to the model's own value, or 4,096 tokens for a GGUF model, whose own value is often far more than a phone can hold. This is the only length lever on-device. Unlike a cloud API there's no per-response ceiling to set, so the window is what bounds an answer. A larger window costs memory, and changing it reloads the model.
 
+#### When answers are slow
+
+An answer on the phone has two parts: the model reads the prompt, then writes. How fast it does either depends on the processor and on the model's size, so a 4B model takes about four times as long as a 1B one. What you can change:
+
+- Turn **Reasoning** off in the [chat's message box](/tools/ai-chat/#the-reasoning-switch). A reasoning model can write several hundred words to itself before the first word of the answer.
+- Turn off the [tools](#the-keyboards-own-tools) you don't use. Their descriptions are part of what the model reads at the start of a chat, and with everything on that's close to a thousand tokens.
+- Pick a smaller model, or a 4-bit version of the one you have.
+- Try **GPU** for **Compute** on a Snapdragon phone. It mostly speeds up the reading.
+
+The keyboard's own short jobs (naming a chat, suggestions in the strip, tidying dictation, a note's heading and summary) tell the model not to reason, whatever the switch says.
+
 ### Gemini Nano, in the app only
 
 <Flavor edition="google" />

@@ -119,6 +119,22 @@ object GgufFile {
     /** [fileType]'s answer for a GGUF whose header has no `general.file_type`. */
     internal const val NO_FILE_TYPE = -1
 
+    /**
+     * Whether a model of [architecture] keeps a running state beside (or
+     * instead of) a cache of its tokens: Qwen 3.5 and Bonsai 2, LFM2, Mamba
+     * and their like. llama.cpp can go on from such a state but not cut its
+     * end off, so a prompt that differs from the last one anywhere but at the
+     * end is read again from the start.
+     */
+    fun keepsRunningState(architecture: String?): Boolean =
+        architecture != null && RUNNING_STATE.any { architecture.startsWith(it) }
+
+    /** Starts of `general.architecture`, as llama.cpp names its hybrid and recurrent models. */
+    private val RUNNING_STATE = listOf(
+        "qwen35", "qwen3next", "lfm2", "lfm3", "mamba", "rwkv", "jamba", "falcon-h1", "granitehybrid",
+        "nemotron_h", "plamo2", "kimi-linear",
+    )
+
     /** Whether [file] is a projector: its name says `mmproj`, or its header says `clip`. */
     fun isProjector(file: File): Boolean =
         file.name.contains("mmproj", ignoreCase = true) || architecture(file) == PROJECTOR_ARCHITECTURE
