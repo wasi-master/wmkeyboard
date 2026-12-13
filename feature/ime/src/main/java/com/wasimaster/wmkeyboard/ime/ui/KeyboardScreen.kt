@@ -277,6 +277,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.RectangleShape
@@ -773,9 +774,11 @@ import com.wasimaster.wmkeyboard.core.layout.hexBoard
 import com.wasimaster.wmkeyboard.core.layout.KeySlot
 import com.wasimaster.wmkeyboard.core.layout.roleIn
 import com.wasimaster.wmkeyboard.core.layout.rowScaledKeyHeight
+import com.wasimaster.wmkeyboard.core.layout.rowWeightFor
 import com.wasimaster.wmkeyboard.core.layout.sidePadFor
 import com.wasimaster.wmkeyboard.core.layout.spanBands
 import com.wasimaster.wmkeyboard.core.layout.spanSlots
+import com.wasimaster.wmkeyboard.core.layout.stretchSpanRows
 import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21204,26 +21207,9 @@ internal fun KbTheme.keyPalette(): KeyPalette = KeyPalette(
     modifierRadiusDp = modifierKeyRadiusDp,
     actionRadiusDp = actionKeyRadiusDp,
     honeycomb = honeycomb,
-    // Rounded by the board's radius whatever the shape, but Sharp, which is
-    // the theme saying pointed; Pill and Circle round as far as an edge goes.
-    // Pointed corners (#1563) keep the 0.6.7 hexagons under any shape.
-    hexCornerRadiusDp = when {
-        honeycombPointed -> 0f
-        else -> hexCornerRadiusFor(keyShapeKind, keyRadiusDp)
-    },
+    hexCornerRadiusDp = hexCornerRadiusDp(),
     uncut = frost?.uncut,
 )
-
-/** How round a honeycomb's corners are under [shape] at [radiusDp]; see [KeyPalette.hexCornerRadiusDp]. */
-private fun hexCornerRadiusFor(shape: KeyShapeKind, radiusDp: Int): Float =
-    when (shape) {
-        KeyShapeKind.SHARP -> 0f
-        KeyShapeKind.PILL, KeyShapeKind.CIRCLE -> HexFullRoundDp
-        else -> radiusDp.toFloat()
-    }
-
-/** A corner radius past any honeycomb edge's half, so the corner rounds as far as it can. */
-private const val HexFullRoundDp = 999f
 
 /**
  * Everything one key draws, resolved out of [KeyboardUiState] once per layout,
@@ -21910,12 +21896,21 @@ private fun rememberKeyGrid(
         // layout had before spans existed — rather than drawing them wrong.
         val banded = !split && hasRowSpans(bodyRows)
         val bands = if (banded) spanBands(bodyRows) else bodyRows.indices.map { it..it }
-        val slots = if (banded) spanSlots(bodyRows, gridWeight) else emptyList()
+        // Fill the width on every row (#1839): a short row's keys widen over its
+        // side gaps. The cells report where they landed, so touches, glide and
+        // the popups follow the wider keys with nothing more to do.
+        val fill = settings.layoutBehavior.fillRows
+        val slots = when {
+            !banded -> emptyList()
+            fill -> spanSlots(stretchSpanRows(bodyRows, gridWeight), gridWeight)
+            else -> spanSlots(bodyRows, gridWeight)
+        }
         digits to bands.map { band ->
             if (band.first == band.last) {
                 KeyGridBlock.Row(
                     keyRowVisual(
-                        bodyRows[band.first], split, splitGapPercent, splitSpacebar, splitHalves, gridWeight,
+                        bodyRows[band.first], split, splitGapPercent, splitSpacebar, splitHalves,
+                        rowWeightFor(bodyRows[band.first], gridWeight, fill),
                         heights[band.first], state, palette, fontScale,
                     ),
                 )
@@ -22007,8 +22002,12 @@ private fun hexBandVisual(
                 cornerRadiusDp = palette.hexCornerRadiusDp,
             )
             val cell = slot.touchWidth.takeIf { it > 0f } ?: 1f
+            val visual = keyVisual(slot.key, state, palette, fontScale)
             KeyBandSlot(
-                visual = keyVisual(slot.key, state, palette, fontScale).copy(faceShape = shape),
+                // A shape the theme gave this one key is drawn over the
+                // honeycomb's (#1826); the key keeps its cell, and its touches
+                // are the honeycomb's like any other's.
+                visual = if (visual.shapeKind == null) visual.copy(faceShape = shape) else visual,
                 x = slot.touchX,
                 width = slot.touchWidth,
                 row = slot.row,
@@ -32934,6 +32933,22 @@ internal const val MaxPopupHeightFraction = 0.6f
  */
 @Composable
 private fun KeyLabel(visual: KeyVisual, settings: KeyboardSettings, pressed: State<Boolean>) {
+    if (!visual.isDivided(settings)) {
+        WholeKeyLabel(visual, settings, pressed)
+        return
+    }
+    // A key in two halves (#1821): everything it draws on its own account goes
+    // in the lower one, and [FlickFaceArms] draws the flick above it.
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxWidth().fillMaxHeight(0.5f), contentAlignment = Alignment.Center) {
+            WholeKeyLabel(visual, settings, pressed)
+        }
+    }
+}
+
+/** [KeyLabel]'s face, in whatever room it is given. */
+@Composable
+private fun WholeKeyLabel(visual: KeyVisual, settings: KeyboardSettings, pressed: State<Boolean>) {
     val recolours = visual.pressedContentColor != visual.contentColor
     val color = if (recolours && pressed.value) visual.pressedContentColor else visual.contentColor
     // The material's label treatment — a neon glow, letters pressed into paper
@@ -34086,7 +34101,9 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
                 // edges, so it keeps its size (#979): held in as well, it was
                 // shrunk to a speck on a short key and sat low beside the arm
                 // under it.
-                val armsShown = settings.layoutBehavior.flickHints && key.hasFlicks() &&
+                // A divided key's label has its half to itself (#1821).
+                val divided = visual.isDivided(settings)
+                val armsShown = settings.layoutBehavior.flickHints && key.hasFlicks() && !divided &&
                     text.codePointCount(0, text.length) > 1
                 val sideArms = armsShown &&
                     (key.flickArm(FlickDirection.LEFT) != null || key.flickArm(FlickDirection.RIGHT) != null)
@@ -34101,7 +34118,8 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
                 } else {
                     LocalTextStyle.current.copy(shadow = androidx.compose.ui.graphics.Shadow(outline, blurRadius = outlinePx))
                 }
-                val labelSize = (baseSize * fontScale * (if (strip) 1f else fit.scale)).sp
+                val halfScale = if (divided) DividedLabelScale else 1f
+                val labelSize = (baseSize * fontScale * halfScale * (if (strip) 1f else fit.scale)).sp
                 val labelWeight = if (visual.bold ?: settings.accessibility.boldLabels) FontWeight.Bold else FontWeight.Medium
                 // The theme's font motion redraws this label at its moving
                 // axes and size: axes on a variable font, size on any. See fontMorph.
@@ -34210,7 +34228,7 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
                 } else {
                     Modifier.drawWithContent { if (!octopusHere.value) drawContent() }
                 }
-                ).clearHexCorner(visual.faceShape)
+                ).clearHexCorner(visual.faceShape.takeUnless { visual.isDivided(settings) })
             // An arm drawn in the top right corner (issue #410) owns it; the
             // character hint would sit on top of it. The alternates are still
             // one hold away, as with [Key.hideHint].
@@ -34266,6 +34284,13 @@ private fun BoxScope.FlickFaceArms(visual: KeyVisual, settings: KeyboardSettings
             fontWeight = if (bold) FontWeight.Bold else null,
         )
     }
+    // A divided key (#1821) draws its flick up as large as its own label, over
+    // the shaded half the label is in.
+    val divided = visual.isDivided(settings)
+    val upScale = settings.fontScale * visual.fontScale * DividedLabelScale
+    val upStyle = remember(style, divided, upScale, visual.contentColor) {
+        if (divided) style.copy(fontSize = (LetterLabelSp * upScale).sp, color = visual.contentColor) else style
+    }
     // What each arm shows: text, or an icon for an action arm. Resolved in
     // composition because a vector painter has to be remembered there; the
     // list only changes with the key or the live Shift, both already keys of
@@ -34304,31 +34329,45 @@ private fun BoxScope.FlickFaceArms(visual: KeyVisual, settings: KeyboardSettings
                 val inset = (FlickArmEdgeInsetDp + nudgeDp.dp).toPx()
                 val top = topOffsetDp.dp.toPx()
                 val iconPx = iconDp.dp.toPx()
+                val upIconPx = (DividedIconDp * upScale).dp.toPx()
+                fun place(direction: FlickDirection, width: Float, height: Float): Offset =
+                    if (divided) {
+                        dividedFaceTopLeft(direction, size, width, height, inset, top)
+                    } else {
+                        flickFaceTopLeft(direction, size, width, height, inset, top)
+                    }
+                val tint = ColorFilter.tint(color)
+                val upTint = ColorFilter.tint(visual.contentColor)
                 val laid = faces.map { (direction, face) ->
+                    val large = divided && direction == FlickDirection.UP
                     when (face) {
                         is FlickFace.Glyph -> {
-                            val result = measurer.measure(face.text, style, maxLines = 1, softWrap = false)
-                            val at = flickFaceTopLeft(
-                                direction, size, result.size.width.toFloat(), result.size.height.toFloat(), inset, top,
+                            val result = measurer.measure(
+                                face.text, if (large) upStyle else style, maxLines = 1, softWrap = false,
                             )
-                            LaidArm(at, result, null)
+                            LaidArm(place(direction, result.size.width.toFloat(), result.size.height.toFloat()), result)
                         }
-                        is FlickFace.Vector -> LaidArm(
-                            flickFaceTopLeft(direction, size, iconPx, iconPx, inset, top),
-                            null,
-                            face.painter,
-                        )
+                        is FlickFace.Vector -> {
+                            val side = if (large) upIconPx else iconPx
+                            LaidArm(place(direction, side, side), null, face.painter, side, if (large) upTint else tint)
+                        }
                     }
                 }
-                val tint = ColorFilter.tint(color)
+                // Over the label rather than under it, which shows nowhere: the
+                // shade is the label's own colour.
+                val lower = visual.faceShape?.takeIf { divided }?.createOutline(size, layoutDirection, this)
+                val shade = visual.contentColor.copy(alpha = DividedShadeAlpha)
                 onDrawBehind {
+                    if (lower != null) {
+                        clipRect(top = size.height / 2f, bottom = size.height * 2f) { drawOutline(lower, shade) }
+                    }
                     for (arm in laid) {
                         val text = arm.text
                         if (text != null) {
                             drawText(text, topLeft = arm.at)
                         } else {
                             translate(arm.at.x, arm.at.y) {
-                                with(arm.painter!!) { draw(Size(iconPx, iconPx), colorFilter = tint) }
+                                with(arm.painter!!) { draw(Size(arm.side, arm.side), colorFilter = arm.tint) }
                             }
                         }
                     }
@@ -34344,7 +34383,14 @@ private sealed interface FlickFace {
 }
 
 /** One arm measured and placed, cached for the draw. */
-private class LaidArm(val at: Offset, val text: TextLayoutResult?, val painter: Painter?)
+private class LaidArm(
+    val at: Offset,
+    val text: TextLayoutResult?,
+    val painter: Painter? = null,
+    /** How wide and tall [painter] is drawn, and in what colour. */
+    val side: Float = 0f,
+    val tint: ColorFilter? = null,
+)
 
 /**
  * The icon an action arm wears on the face, resolved the way [AlternateAction]
@@ -34410,6 +34456,36 @@ private fun flickFaceTopLeft(
     }
     return Offset(x, y)
 }
+
+/**
+ * [flickFaceTopLeft] on a key drawn in two halves (#1821): the flick up in the
+ * middle of the upper half, and the side arms level with the label in the
+ * lower one, where half way down the key would put them on the line between.
+ */
+private fun dividedFaceTopLeft(
+    direction: FlickDirection,
+    size: Size,
+    width: Float,
+    height: Float,
+    inset: Float,
+    top: Float,
+): Offset {
+    val at = flickFaceTopLeft(direction, size, width, height, inset, top)
+    return when (direction) {
+        FlickDirection.UP -> at.copy(y = (size.height / 2f - height) / 2f)
+        FlickDirection.LEFT, FlickDirection.RIGHT -> at.copy(y = size.height * 0.75f - height / 2f)
+        else -> at
+    }
+}
+
+/** Each character of a divided key, against a letter with the whole key to itself. */
+private const val DividedLabelScale = 0.8f
+
+/** The icon of an action on a divided key's flick up. */
+private const val DividedIconDp = 20f
+
+/** How dark the lower half of a divided key is shaded, in its label's colour. */
+private const val DividedShadeAlpha = 0.1f
 
 /** The size a flick arm is drawn at on the face: the hint lane's, a step up for legibility. */
 private const val FlickArmSp = 9.5f

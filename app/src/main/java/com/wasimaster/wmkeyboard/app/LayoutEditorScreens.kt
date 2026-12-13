@@ -24,8 +24,11 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onPlaced
@@ -139,9 +142,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.items as gridItems
@@ -182,6 +187,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -265,6 +271,7 @@ import com.wasimaster.wmkeyboard.core.layout.hasRowSpans
 import com.wasimaster.wmkeyboard.core.layout.KeySlot
 import com.wasimaster.wmkeyboard.core.layout.roundGridUnit
 import com.wasimaster.wmkeyboard.core.layout.rowScaledKeyHeight
+import com.wasimaster.wmkeyboard.core.layout.rowWeightFor
 import com.wasimaster.wmkeyboard.core.layout.fallbackLabel
 import com.wasimaster.wmkeyboard.core.layout.shiftLabelReplacesIcon
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Preview
@@ -286,6 +293,7 @@ import com.wasimaster.wmkeyboard.core.layout.hexBoard
 import com.wasimaster.wmkeyboard.core.layout.isHexGrid
 import com.wasimaster.wmkeyboard.core.layout.spanRowWidths
 import com.wasimaster.wmkeyboard.core.layout.spanSlots
+import com.wasimaster.wmkeyboard.core.layout.stretchSpanRows
 import com.wasimaster.wmkeyboard.core.layout.validateLayout
 import com.wasimaster.wmkeyboard.core.layout.reindexed
 import com.wasimaster.wmkeyboard.core.layout.rowTouchedBySpan
@@ -302,6 +310,8 @@ import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.settings.isSupportedTool
 import com.wasimaster.wmkeyboard.ime.ui.KbTheme
 import com.wasimaster.wmkeyboard.ime.ui.HexFaceShape
+import com.wasimaster.wmkeyboard.ime.ui.dividesOnFlickUp
+import com.wasimaster.wmkeyboard.ime.ui.hexCornerRadiusDp
 import com.wasimaster.wmkeyboard.ime.ui.KeyboardFonts
 import com.wasimaster.wmkeyboard.ime.ui.KeyboardThemeProvider
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
@@ -3050,6 +3060,7 @@ internal fun KeyLayoutEditorScreen(
             }
             if (fieldPreview) PreviewAsChips(previewAs) { previewAs = it }
             val gridScroll = rememberScrollState()
+            val fillRows = settings.watch { it.layoutBehavior.fillRows }
             val ceiling = LocalConfiguration.current.screenHeightDp.dp * ActualSizePreviewShare
             // Grips under the grid's corners make it, keys, labels and all,
             // smaller (#967): laid out at a smaller density, so a key's drag
@@ -3103,6 +3114,8 @@ internal fun KeyLayoutEditorScreen(
                                 }
                             },
                             rowHeightsDp = panelPreviewPair?.second,
+                            // A panel's grid keeps its widths on the keyboard too.
+                            fillRows = panelKind == null && fillRows,
                             // A press and hold is the popup's in the Popups view.
                             onKeyDragged = onKeyDragged.takeUnless { popups },
                             popup = popupTarget?.let { target ->
@@ -4944,6 +4957,8 @@ internal fun EditorGrid(
      * control, so the popup is what stands out.
      */
     popup: (@Composable () -> Unit)? = null,
+    /** Short rows widened to the board's width, as the keyboard draws them with that setting on (#1839). */
+    fillRows: Boolean = false,
 ) {
     // Where each cell was last drawn, in the coordinates of the composition
     // root. A plain map on purpose: it is written from onGloballyPositioned,
@@ -5153,7 +5168,8 @@ internal fun EditorGrid(
                 // so a grid full of them on the board looked bare here.
                 val hintsOn = settings.watch { it.longPressHints }
                 val globalShiftHints = settings.watch { it.layoutBehavior.shiftHints }
-                val face = KeyFace(enter, spaceText, hintsOn, layout.shiftCornerHintMode ?: globalShiftHints)
+                val divided = settings.watch { it.layoutBehavior.dividedFlickKeys && (layout.flickHints ?: it.layoutBehavior.flickHints) }
+                val face = KeyFace(enter, spaceText, hintsOn, layout.shiftCornerHintMode ?: globalShiftHints, divided)
                 // The grid, and over it the two things a drag draws: the key in
                 // the air and the caret marking the gap it would fall into.
                 // Both are placed from coordinates the cells reported, less
@@ -5204,7 +5220,10 @@ internal fun EditorGrid(
                         // row is its own Row, which is every row of almost every
                         // layout.
                         val slots = if (hasRowSpans(layout.rows)) {
-                            spanSlots(layout.rows, gridWeight)
+                            spanSlots(
+                                if (fillRows) stretchSpanRows(layout.rows, gridWeight) else layout.rows,
+                                gridWeight,
+                            )
                         } else {
                             emptyList()
                         }
@@ -5260,7 +5279,7 @@ internal fun EditorGrid(
                                 ) { onSelect(KeyRef(r, -1)) }
                                 continue
                             }
-                            val sidePad = sidePadFor(row, gridWeight)
+                            val sidePad = sidePadFor(row, rowWeightFor(row, gridWeight, fillRows))
                             // No spacing between the cells: each takes half the
                             // 3dp gap on either side as an inset instead, as the
                             // keyboard and EditorBand do (#846). Spaced, a row's
@@ -5816,6 +5835,7 @@ private fun EditorHexBand(
                             zigBottom = board.joinedBelow(slot.row),
                             gapDp = EditorCellInsetDp,
                             maxAmplitudeDp = maxAmplitude,
+                            cornerRadiusDp = kb.hexCornerRadiusDp(),
                         ),
                         modifier = Modifier
                             .padding(horizontal = EditorCellInsetDp.dp)
@@ -5922,7 +5942,22 @@ internal fun EditorKeyCell(
         // under shift: the stored label is the thing being edited.
         val primary = (if (showShift) key.shiftDrawn ?: keyUppercase(key.label) else key.label)
             .let { label -> invisibleCharacterName(label)?.takeIf { key.action == KeyAction.Text } ?: label }
+        // Drawn in two halves, as on the keyboard (#1821).
+        val divided = face.dividedFlicks && faceShape != null && key.dividesOnFlickUp()
+        if (divided && faceShape != null) {
+            Spacer(
+                Modifier.matchParentSize().drawWithCache {
+                    val outline = faceShape.createOutline(size, layoutDirection, this)
+                    onDrawBehind {
+                        clipRect(top = size.height / 2f, bottom = size.height * 2f) {
+                            drawOutline(outline, foreground.copy(alpha = 0.1f))
+                        }
+                    }
+                },
+            )
+        }
         Column(
+            modifier = if (divided) Modifier.align(Alignment.BottomCenter).fillMaxHeight(0.5f) else Modifier,
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -6007,9 +6042,17 @@ internal fun EditorKeyCell(
         // An arm that runs an action (issue #549) wears that action's icon,
         // and the shift view shows each arm's own shift form (issue #550).
         for (direction in FlickDirection.entries) {
-            val armModifier = Modifier
-                .align(flickAlignment(direction))
-                .padding(horizontal = 3.dp, vertical = 1.dp)
+            // A divided key's flick up has the upper half to itself, and the
+            // side arms go down beside the label.
+            val large = divided && direction == FlickDirection.UP
+            val armAlpha = if (large) 1f else 0.6f
+            val armSp = if (large) EditorDividedSp else EditorFlickSp
+            val armModifier = when {
+                large -> Modifier.align(Alignment.TopCenter).fillMaxHeight(0.5f).wrapContentHeight()
+                divided && direction == FlickDirection.LEFT -> Modifier.align(BiasAlignment(-1f, 0.5f))
+                divided && direction == FlickDirection.RIGHT -> Modifier.align(BiasAlignment(1f, 0.5f))
+                else -> Modifier.align(flickAlignment(direction))
+            }.padding(horizontal = 3.dp, vertical = if (large) 0.dp else 1.dp)
             when (val arm = key.flickArm(direction)) {
                 null -> Unit
                 is FlickArm.Text -> Text(
@@ -6017,8 +6060,8 @@ internal fun EditorKeyCell(
                         ?: key.labelOf(arm.text)
                         ?: blankCharacterName(arm.text)
                         ?: if (showShift) arm.text.uppercase() else arm.text,
-                    color = foreground.copy(alpha = 0.6f),
-                    fontSize = (EditorFlickSp * fontScale).sp,
+                    color = foreground.copy(alpha = armAlpha),
+                    fontSize = (armSp * fontScale).sp,
                     maxLines = 1,
                     modifier = armModifier,
                 )
@@ -6029,14 +6072,14 @@ internal fun EditorKeyCell(
                         Icon(
                             armIcon,
                             contentDescription = null,
-                            tint = foreground.copy(alpha = 0.6f),
-                            modifier = armModifier.size((EditorFlickSp * 1.4f * fontScale).dp),
+                            tint = foreground.copy(alpha = armAlpha),
+                            modifier = armModifier.size((armSp * (if (large) 1f else 1.4f) * fontScale).dp),
                         )
                     } else {
                         Text(
                             text = arm.alternate.label.ifBlank { actionGlyph(action, spaceLabel) },
-                            color = foreground.copy(alpha = 0.6f),
-                            fontSize = (EditorFlickSp * fontScale).sp,
+                            color = foreground.copy(alpha = armAlpha),
+                            fontSize = (armSp * fontScale).sp,
                             maxLines = 1,
                             modifier = armModifier,
                         )
@@ -6052,6 +6095,12 @@ internal fun EditorKeyCell(
         // Enter's corner has the other thing it does, the line break an app's
         // Send takes or the Send that Shift takes, as on the keyboard.
         val enterHint = face.enter.hint?.takeIf { showHint && key.action == KeyAction.Enter }
+        // The top corner, or on a divided key its lower half's.
+        val hintPlace = if (divided) {
+            Modifier.align(Alignment.BottomEnd).fillMaxHeight(0.5f).wrapContentHeight(Alignment.Top)
+        } else {
+            Modifier.align(Alignment.TopEnd)
+        }
         val hintIcon = KeyIcons.byName(key.iconHint)?.takeIf { showHint && enterHint == null }
         val hintText = if (!showHint || enterHint != null || hintIcon != null) {
             null
@@ -6071,8 +6120,7 @@ internal fun EditorKeyCell(
                 enterHint,
                 contentDescription = null,
                 tint = foreground.copy(alpha = 0.55f),
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
+                modifier = hintPlace
                     .padding(end = 3.dp, top = 2.dp)
                     .size((EditorHintSp * fontScale).dp),
             )
@@ -6081,8 +6129,7 @@ internal fun EditorKeyCell(
                 hintIcon,
                 contentDescription = null,
                 tint = foreground.copy(alpha = 0.55f),
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
+                modifier = hintPlace
                     .padding(end = 3.dp, top = 2.dp)
                     .size((EditorHintSp * fontScale).dp),
             )
@@ -6092,8 +6139,7 @@ internal fun EditorKeyCell(
                 color = foreground.copy(alpha = 0.55f),
                 fontSize = (EditorHintSp * fontScale).sp,
                 maxLines = 1,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
+                modifier = hintPlace
                     .padding(end = 3.dp, top = 1.dp),
             )
         }
@@ -6215,6 +6261,9 @@ private fun flickArmIcon(alternate: KeyAlternate): ImageVector? {
 /** The preview's size for a flick glyph: small enough to leave the key's own label alone. */
 private const val EditorFlickSp = 9f
 
+/** Each half's character on a divided key in the preview; see [KeyFace.dividedFlicks]. */
+private const val EditorDividedSp = 16f
+
 /** The preview's corner hint, a step under a flick glyph as the board's is under its arms. */
 private const val EditorHintSp = 8f
 
@@ -6236,6 +6285,8 @@ internal data class KeyFace(
     val spaceText: String? = null,
     val hintsOn: Boolean = false,
     val shiftHints: ShiftHintMode = ShiftHintMode.HIDE,
+    /** A honeycomb key with a flick up is drawn in two halves (#1821). */
+    val dividedFlicks: Boolean = false,
 )
 
 /** A row with no keys in it, drawn so it can be seen and picked (issue #769). */

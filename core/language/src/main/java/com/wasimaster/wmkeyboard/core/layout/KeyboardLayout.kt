@@ -1168,6 +1168,41 @@ fun fitRowToGrid(row: List<Key>, gridWeight: Float): List<Key> {
 }
 
 /**
+ * The width [row] is laid out against: [gridWeight], the board's own, or with
+ * [fill] the row's width where that is less, so its keys share the whole board
+ * between them instead of keeping a blank space at each end (#1839).
+ *
+ * Only ever a smaller number: a row wider than the board is squeezed into it
+ * with or without [fill].
+ */
+fun rowWeightFor(row: List<Key>, gridWeight: Float, fill: Boolean): Float {
+    if (!fill) return gridWeight
+    val own = row.sumOf { it.width.toDouble() }.toFloat()
+    return if (own.isFinite() && own > 0f) minOf(own, gridWeight) else gridWeight
+}
+
+/**
+ * [rows] with every row short of [gridWeight] widened to fill it (#1839), for
+ * the rows a spanning key joins: those share one width, so a short one has to
+ * have wider keys rather than a width of its own ([rowWeightFor]).
+ *
+ * From the top down, because widening a row widens the key reaching out of it
+ * too, and the rows under that key are measured with it.
+ */
+fun stretchSpanRows(rows: List<List<Key>>, gridWeight: Float): List<List<Key>> {
+    if (!gridWeight.isFinite() || gridWeight <= 0f) return rows
+    var out = rows
+    for (r in rows.indices) {
+        val width = spanRowWidths(out)[r]
+        if (gridWeight - width <= SpaceFillEpsilon) continue
+        val own = out[r].sumOf { it.width.toDouble() }.toFloat()
+        val fitted = fitRowToGrid(out[r], gridWeight - (width - own))
+        out = out.mapIndexed { i, row -> if (i == r) fitted else row }
+    }
+    return out
+}
+
+/**
  * A row's key height in dp after applying its optional [scale] multiplier,
  * clamped to a sane range and rounded to whole dp. A null or 1.0 scale (the
  * common case) returns [baseKeyHeightDp] untouched.

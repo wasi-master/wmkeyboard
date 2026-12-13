@@ -1232,6 +1232,10 @@
     <string name="typing_flick_hints_subtitle">A key with flick characters shows them small at its edges and corners</string>
     <string name="typing_flick_hints_info">Some keys type a different character when you swipe from them in one of eight directions: the Japanese flick pad, the English flick (3×3) layout, and any key you give flick directions in the layout editor. With this on, each key draws its flick characters small, at the edge or corner you swipe towards, so you can see what a swipe types before you make it. The centre character stays large. Turn it off to show only the centre character, as the kana pad did before. On by default.</string>
 
+    <string name="typing_divided_flick_title">Divided keys on honeycomb layouts</string>
+    <string name="typing_divided_flick_subtitle">Draw a key with a flick up in two halves, what the flick types above the key\'s own character</string>
+    <string name="typing_divided_flick_info">On a honeycomb layout, such as Hex large, a key you gave a flick up is drawn in two halves: the flick\'s character in the top half, and the key\'s own character in the bottom half, which is shaded. Typewise draws its punctuation keys this way. The other flick directions and the corner hint stay small. Keys without a flick up, and layouts with plain rows, do not change. It needs Show flick arms on keys. Off by default.</string>
+
     <string name="typing_flick_popup_title">Flick popup</string>
     <string name="typing_flick_popup_subtitle">Holding a flick key shows its characters in a cross, with the one under your finger lit</string>
     <string name="typing_flick_popup_info">While you hold a key that has flick directions, a popup over the key shows the centre character and all its flick characters in a 3×3 grid. The one your finger is moving towards is lit, so you can check before you lift. Turn this off if the keys already show their flick arms and you do not want a popup covering the keys around them. On by default.</string>

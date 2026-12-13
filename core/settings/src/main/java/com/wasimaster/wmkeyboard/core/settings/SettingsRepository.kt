@@ -11704,6 +11704,21 @@ data class LayoutBehaviorSettings(
      */
     val extendEdgeKeys: Boolean = false,
     /**
+     * Every row reaches both edges of the board (#1839): the keys of a row
+     * narrower than the widest share the blank space at its ends between them,
+     * each growing by its own share, where the keyboard otherwise keeps every
+     * key the same width and centres the row. Off by default. A honeycomb
+     * keeps its widths, since its rows only fit together at one.
+     */
+    val fillRows: Boolean = false,
+    /**
+     * On a honeycomb, a key with a flick up is drawn in two halves (#1821):
+     * what the flick types above, the key's own below on a shaded half, the
+     * way Typewise draws its `!`/`?` key. Only where the arms are drawn at all
+     * ([flickHints]). Off by default.
+     */
+    val dividedFlickKeys: Boolean = false,
+    /**
      * A short, quick swipe down on a key types its corner hint — the first of
      * its long-press characters — without waiting out the hold (issue #178).
      * The `1` on `q`, the `!` on the exclamation-mark key's shifted twin,
@@ -14478,6 +14493,8 @@ class SettingsRepository(private val context: Context) {
         private val MODIFIER_DRAG = booleanPreferencesKey("modifier_drag")
         private val LAYER_DRAG = booleanPreferencesKey("layer_drag")
         private val EXTEND_EDGE_KEYS = booleanPreferencesKey("extend_edge_keys")
+        private val FILL_ROWS = booleanPreferencesKey("fill_rows")
+        private val DIVIDED_FLICK_KEYS = booleanPreferencesKey("divided_flick_keys")
         private val GLOBE_IN_ONE_PLACE = booleanPreferencesKey("globe_in_one_place")
         private val GLOBE_TOOL = stringPreferencesKey("globe_tool")
         private val HINT_FLICK = booleanPreferencesKey("hint_flick")
@@ -17817,6 +17834,8 @@ class SettingsRepository(private val context: Context) {
             modifierDrag = p[MODIFIER_DRAG] ?: defaults.layoutBehavior.modifierDrag,
             layerDrag = p[LAYER_DRAG] ?: defaults.layoutBehavior.layerDrag,
             extendEdgeKeys = p[EXTEND_EDGE_KEYS] ?: defaults.layoutBehavior.extendEdgeKeys,
+            fillRows = p[FILL_ROWS] ?: defaults.layoutBehavior.fillRows,
+            dividedFlickKeys = p[DIVIDED_FLICK_KEYS] ?: defaults.layoutBehavior.dividedFlickKeys,
             globeInOnePlace = p[GLOBE_IN_ONE_PLACE] ?: defaults.layoutBehavior.globeInOnePlace,
             globeTool = p[GLOBE_TOOL]?.let { name -> ToolbarTool.entries.firstOrNull { it.name == name } }
                 ?: defaults.layoutBehavior.globeTool,
@@ -27536,6 +27555,14 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setExtendEdgeKeys(value: Boolean) =
         editPrefs { it[EXTEND_EDGE_KEYS] = value }
+
+    /** See [LayoutBehaviorSettings.fillRows]. */
+    suspend fun setFillRows(value: Boolean) =
+        editPrefs { it[FILL_ROWS] = value }
+
+    /** See [LayoutBehaviorSettings.dividedFlickKeys]. */
+    suspend fun setDividedFlickKeys(value: Boolean) =
+        editPrefs { it[DIVIDED_FLICK_KEYS] = value }
 
     suspend fun setGlobeInOnePlace(value: Boolean) =
         editPrefs { it[GLOBE_IN_ONE_PLACE] = value }

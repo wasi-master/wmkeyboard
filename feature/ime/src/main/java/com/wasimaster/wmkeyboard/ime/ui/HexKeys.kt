@@ -23,11 +23,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import com.wasimaster.wmkeyboard.core.layout.FlickDirection
 import com.wasimaster.wmkeyboard.core.layout.HexBoard
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
+import com.wasimaster.wmkeyboard.core.layout.flickArm
 import com.wasimaster.wmkeyboard.core.layout.hexAmplitude
 import com.wasimaster.wmkeyboard.core.layout.hexFaceOutline
+import com.wasimaster.wmkeyboard.core.layout.isSwipeOnly
+import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
+import com.wasimaster.wmkeyboard.core.theme.KeyShapeKind
 
 /**
  * The face of a key on a honeycomb layout ([com.wasimaster.wmkeyboard.core.layout.KeyboardLayout.hex]),
@@ -57,8 +62,12 @@ data class HexFaceShape(
     val convex: Boolean = false,
     /**
      * How far each corner is rounded off, in dp (#1392): the theme's key
-     * radius, 0 for a Sharp theme's pointed hexagons. Held under half of
-     * each edge it rounds, so a short slanted edge stays an edge.
+     * radius, 0 for a Sharp theme's pointed hexagons. Held to
+     * [HexCornerShare] of the shorter edge at each corner, so six straight
+     * edges are left whatever the radius (#1821): an ordinary key's 12 dp took
+     * half of every slanted edge of a small hexagon, and the points came out
+     * as domes. [HexFullRoundDp] is the one radius that does round them away,
+     * for a theme whose keys are pills or circles.
      */
     val cornerRadiusDp: Float = 0f,
 ) : Shape {
@@ -69,7 +78,8 @@ data class HexFaceShape(
             for (i in 0 until points.size / 2) points[i * 2] = size.width - points[i * 2]
         }
         val radius = cornerRadiusDp * density.density
-        val path = if (radius > 0f) roundedPolygon(points, radius) else straightPolygon(points)
+        val share = if (cornerRadiusDp >= HexFullRoundDp) HexFullCornerShare else HexCornerShare
+        val path = if (radius > 0f) roundedPolygon(points, radius, share) else straightPolygon(points)
         return Outline.Generic(path)
     }
 
@@ -115,6 +125,42 @@ data class HexFaceShape(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q && !convex) copy(convex = true) else this
 }
 
+/** A corner radius past any honeycomb edge, so the corner rounds as far as it can. */
+internal const val HexFullRoundDp = 999f
+
+/** The most of an edge one rounded corner takes, leaving at least half of it straight. */
+private const val HexCornerShare = 0.25f
+
+/** [HexCornerShare] for a theme of pills or circles, whose corners meet half way. */
+private const val HexFullCornerShare = 0.5f
+
+/**
+ * How round this theme draws a honeycomb's corners, in dp, for
+ * [HexFaceShape.cornerRadiusDp]: the board's radius whatever the shape, but
+ * Sharp, which is the theme saying pointed; Pill and Circle round as far as an
+ * edge goes. Pointed corners (#1563) keep the 0.6.7 hexagons under any shape.
+ * Shared with the layout editor, so its preview draws the same hexagons.
+ */
+fun KbTheme.hexCornerRadiusDp(): Float = when {
+    honeycombPointed -> 0f
+    keyShapeKind == KeyShapeKind.SHARP -> 0f
+    keyShapeKind == KeyShapeKind.PILL || keyShapeKind == KeyShapeKind.CIRCLE -> HexFullRoundDp
+    else -> keyRadiusDp.toFloat()
+}
+
+/**
+ * Whether this honeycomb key is drawn in two halves, what a flick up types
+ * over what a tap does (#1821): [settings] asks for it, the arms are drawn at
+ * all, and the key has both halves to show.
+ */
+internal fun KeyVisual.isDivided(settings: KeyboardSettings): Boolean =
+    faceShape is HexFaceShape && settings.layoutBehavior.dividedFlickKeys &&
+        settings.layoutBehavior.flickHints && key.dividesOnFlickUp()
+
+/** Whether [this] has a character or an action on a flick up and something of its own under it. */
+fun Key.dividesOnFlickUp(): Boolean =
+    flickArm(FlickDirection.UP) != null && !bendsVowels && !isSwipeOnly()
+
 /** A closed path through the corners in [points] (x, y pairs). */
 private fun straightPolygon(points: FloatArray): Path {
     val path = Path()
@@ -129,12 +175,13 @@ private fun straightPolygon(points: FloatArray): Path {
 
 /**
  * A closed path through [points] (x, y pairs) with every corner rounded:
- * each edge is cut back from both of its corners by [radius], or by half its
- * length where that is shorter, and the corner is a curve through those two
- * cut points bent toward the corner itself. A point where the outline runs
- * straight on is no corner and is passed through as it is.
+ * both edges are cut back from the corner by [radius], or by [share] of the
+ * shorter of the two where that is less, and the corner is a curve through
+ * those two cut points bent toward the corner itself. Cut back equally, so the
+ * curve is as round on one side as on the other. A point where the outline
+ * runs straight on is no corner and is passed through as it is.
  */
-private fun roundedPolygon(points: FloatArray, radius: Float): Path {
+private fun roundedPolygon(points: FloatArray, radius: Float, share: Float): Path {
     val n = points.size / 2
     if (n < 3) return straightPolygon(points)
     fun x(i: Int) = points[((i % n + n) % n) * 2]
@@ -160,12 +207,11 @@ private fun roundedPolygon(points: FloatArray, radius: Float): Path {
             continue
         }
         round[i] = true
-        val cutIn = minOf(radius, inLen / 2f)
-        val cutOut = minOf(radius, outLen / 2f)
-        startX[i] = x(i) - inX / inLen * cutIn
-        startY[i] = y(i) - inY / inLen * cutIn
-        endX[i] = x(i) + outX / outLen * cutOut
-        endY[i] = y(i) + outY / outLen * cutOut
+        val cut = minOf(radius, minOf(inLen, outLen) * share)
+        startX[i] = x(i) - inX / inLen * cut
+        startY[i] = y(i) - inY / inLen * cut
+        endX[i] = x(i) + outX / outLen * cut
+        endY[i] = y(i) + outY / outLen * cut
     }
     val path = Path()
     path.moveTo(endX[0], endY[0])

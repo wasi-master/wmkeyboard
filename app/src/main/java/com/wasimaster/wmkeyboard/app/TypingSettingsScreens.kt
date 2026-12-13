@@ -4009,6 +4009,18 @@ internal fun TypingFlicksSettings(
             ) { scope.launch { repository.setFlickHints(it) } }
         }
         item(level = SettingLevel.ADVANCED) {
+            // Issue #1821: a honeycomb key with a flick up in two halves.
+            val armsDrawn = settings.watch { it.layoutBehavior.flickHints }
+            ToggleSetting(
+                R.string.typing_divided_flick_title,
+                stringResource(R.string.typing_divided_flick_subtitle),
+                settings.watch { it.layoutBehavior.dividedFlickKeys },
+                info = stringResource(R.string.typing_divided_flick_info),
+                enabled = armsDrawn,
+                default = SettingsDefaults.layoutBehavior.dividedFlickKeys,
+            ) { scope.launch { repository.setDividedFlickKeys(it) } }
+        }
+        item(level = SettingLevel.ADVANCED) {
             ToggleSetting(
                 R.string.typing_flick_popup_title,
                 stringResource(R.string.typing_flick_popup_subtitle),

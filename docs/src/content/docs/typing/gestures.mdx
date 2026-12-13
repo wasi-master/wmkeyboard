@@ -146,6 +146,10 @@ Some keys carry more than one character. A tap types the one in the middle; a sh
 
 Each key draws its arms small, in the hint colour, at the edge or corner you swipe towards, so you can see what a swipe will type before you make it. **Show flick arms on keys** turns that drawing off, which leaves the face to the centre character the way the kana pad looked before. A layer can differ: in the [layout editor](/languages/custom-layouts/), **Show flick arms here** on a layer with flick keys (or on the Numpad's panel editor) shows or hides them for that layer alone, so the number pad can keep its arms while the kana pad goes without. Once your finger moves towards an arm, or rests on the key for a quarter of a second, a **Flick popup** over the key shows the centre and every arm in a 3×3 cross, with the one your finger is heading for lit. A quick tap types the centre without it popping up; turn it off if the arms on the face are enough and you'd rather nothing covered the keys around it. The arm lights up with a short buzz the moment it is chosen.
 
+<SettingsPath path="Typing / Gestures / Divided keys on honeycomb layouts" />
+
+On a [honeycomb layout](/languages/custom-layouts/#honeycomb-layouts), **Divided keys on honeycomb layouts** draws a key with a flick up in two halves instead, the way Typewise draws its punctuation keys. What the flick types is in the top half, and the key's own character is in the bottom half, which is shaded. Its other arms and its corner hint stay small. Only the drawing changes: a tap still types the bottom character and a swipe up the top one. It's off by default and needs **Show flick arms on keys**.
+
 **Flick distance** is how far the finger has to travel from where it landed before the press reads as a flick rather than a tap, 22&nbsp;dp by default. Past that, the swipe's direction picks the nearest arm the key actually has, so a key with only four edge arms still has the generous quarter-circle each of them always had, a key with all eight gets a 45° sector for each, and a swipe towards an edge or corner that carries nothing types the centre character, as a drifting tap always did. The same slider sets how short [Swipe down to type the hint](#swiping-down-on-a-key-for-its-hint) and [Swipe up for a capital](#swiping-up-on-a-letter-for-its-capital) can be, as a share of the key's height: half of it at 22&nbsp;dp.
 
 Two more things a flick key does, both borrowed from FlickBoard and Thumb-Key. Swipe out to a letter and back again to where you started, and the swipe types that letter's capital: `q` from a swipe up-left on `o`, `Q` from the same swipe brought more than halfway back. That only applies to an arm that has a capital of its own (or a **with Shift** form set in the editor); on a kana arm, an action arm or an arm whose shift changes nothing, coming back to the centre cancels to a plain tap, exactly as before. And a held flick key still opens its press-and-hold alternates, since the hold only starts once the finger has stayed inside the flick distance.
@@ -552,6 +556,7 @@ A printable table of every gesture on one page lives at [Gesture cheat sheet](/r
 | Swipe down to type the hint | Off |
 | Swipe up for a capital | Off |
 | Show flick arms on keys | On |
+| Divided keys on honeycomb layouts | Off |
 | Flick popup | On |
 | Tap a swipe-only key to see its swipes | Off |
 | Flick distance | 22&nbsp;dp (8–48&nbsp;dp) |

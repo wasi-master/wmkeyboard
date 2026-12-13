@@ -2533,6 +2533,16 @@ internal fun LayoutSizeSettings(
                 default = SettingsDefaults.layoutBehavior.keyGapRowScale,
             ) { scope.launch { repository.setKeyGapRowScale(it) } }
         }
+        item(level = SettingLevel.STANDARD) {
+            // Issue #1839: short rows share their side gaps out between their keys.
+            ToggleSetting(
+                R.string.layout_fill_rows_title,
+                stringResource(R.string.layout_fill_rows_subtitle),
+                settings.watch { it.layoutBehavior.fillRows },
+                info = stringResource(R.string.layout_fill_rows_info),
+                default = SettingsDefaults.layoutBehavior.fillRows,
+            ) { scope.launch { repository.setFillRows(it) } }
+        }
         item(level = SettingLevel.ADVANCED) {
             // Issue #530: a tap in a short row's side gap types the key at that end.
             ToggleSetting(

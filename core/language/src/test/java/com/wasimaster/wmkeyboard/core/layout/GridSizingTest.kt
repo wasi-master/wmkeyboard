@@ -240,4 +240,24 @@ class GridSizingTest {
         assertEquals(rowScaledKeyHeight(48, MinRowHeightScale), rowScaledKeyHeight(48, 0.01f))
         assertTrue("and never rounds a row away", rowScaledKeyHeight(1, MinRowHeightScale) >= 1)
     }
+
+    @Test
+    fun `a short row stretched to the board has no side gaps (issue 1839)`() {
+        val short = List(9) { Key("k$it") }
+        assertEquals(0.5f, sidePadFor(short, rowWeightFor(short, 10f, fill = false)), 1e-4f)
+        assertEquals(0f, sidePadFor(short, rowWeightFor(short, 10f, fill = true)), 1e-4f)
+        // A full row is drawn the same either way.
+        val full = List(10) { Key("k$it") }
+        assertEquals(10f, rowWeightFor(full, 10f, fill = true), 1e-4f)
+    }
+
+    @Test
+    fun `rows around a tall key are stretched by their own keys (issue 1839)`() {
+        val tall = Key("t", rowSpan = 2)
+        val rows = listOf(listOf(Key("a"), Key("b"), tall), listOf(Key("c")))
+        val stretched = stretchSpanRows(rows, 4f)
+        val widths = spanRowWidths(stretched)
+        assertEquals(4f, widths[0], 0.02f)
+        assertEquals(4f, widths[1], 0.02f)
+    }
 }
