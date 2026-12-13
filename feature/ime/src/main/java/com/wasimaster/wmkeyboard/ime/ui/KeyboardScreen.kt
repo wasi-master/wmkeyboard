@@ -458,6 +458,7 @@ import com.wasimaster.wmkeyboard.ime.AppColors
 import com.wasimaster.wmkeyboard.core.theme.keyShapeFor
 import com.wasimaster.wmkeyboard.core.theme.brush
 import com.wasimaster.wmkeyboard.core.theme.keyShapeKindOrNull
+import com.wasimaster.wmkeyboard.core.ui.DisabledReason
 import com.wasimaster.wmkeyboard.core.ui.FitWordsText
 import com.wasimaster.wmkeyboard.core.ui.LocalTextFitting
 import com.wasimaster.wmkeyboard.core.ui.TextFitting
@@ -5521,7 +5522,6 @@ private fun TopBar(
                             onJoinSuggestion = onJoinSuggestion,
                             onRevisionSuggestion = onRevisionSuggestion,
                             onCandidate = onCandidate,
-                            onCandidatesExpand = onCandidatesExpand,
                             onEmojiSuggestion = onEmojiSuggestion,
                             onPunctuation = onPunctuation,
                         )
@@ -5536,8 +5536,7 @@ private fun TopBar(
                     if (aiAfterWords) aiChip()
                 }
             }
-            // Paste chips whose time ran out, waiting at the strip's end (#1565).
-            TuckedClipsStack(state)
+            StripPinnedEnd(state, held, suggestionsShowing, emptySettled, glideStripOnly, onCandidatesExpand)
             // The buttons the user put at the strip's far end, after the words.
             StripTools(state, toolsRowVisible, drag, onToolTap, onPinnedTools, atEnd = true) {
                 onPanelChange(PanelMode.TOOLBOX)
@@ -6556,6 +6555,57 @@ private fun RowScope.StripAnswerChips(
     return false
 }
 
+/**
+ * What holds its place at the strip's end, past the words and every chip:
+ * paste chips whose time ran out (#1565), then the arrow to the rest of the
+ * words.
+ *
+ * The arrow is the conversion strip's, and that of a strip that scrolls when
+ * it is asked for (#890). It used to sit right after the words, so a chip
+ * behind them that came, went or changed its length slid it along under the
+ * finger, and the chip that took its place could be a whole AI sentence
+ * (#1788). Here only the strip's own width moves it. For the same reason it
+ * stays, greyed out, while the strip already has every word on it.
+ */
+@Composable
+private fun RowScope.StripPinnedEnd(
+    state: KeyboardUiState,
+    held: HeldCandidates,
+    suggestionsShowing: Boolean,
+    emptySettled: Boolean,
+    glideStripOnly: Boolean,
+    onExpand: () -> Unit,
+) {
+    TuckedClipsStack(state)
+    if (!suggestionsShowing && emptySettled) return
+    val strip = state.settings.suggestionStrip
+    val conversion = held.conversion || (state.readingInKeyboard() && state.composingPreview.isNotEmpty())
+    val arrow = !held.inlineEmoji && (
+        conversion || (
+            strip.scrollable && strip.moreArrow && !glideStripOnly &&
+                held.suggestions.isNotEmpty() && !recentStackOn(state)
+            )
+        )
+    if (!arrow) return
+    // The emoji in a slot of its own takes it from the words (#413).
+    val wordSlots = strip.slotCount - if (strip.emojiTakesSlot && held.emojiSuggestions.isNotEmpty()) 1 else 0
+    val more = conversion || held.suggestions.size > wordSlots.coerceAtLeast(1)
+    val label = stringResource(R.string.ime_candidates_more_desc)
+    IconHint(
+        label,
+        disabledReason = if (more) null else DisabledReason(stringResource(R.string.ime_disabled_no_more_words)),
+    ) {
+        IconButton(onClick = onExpand, enabled = suggestionsShowing && more) {
+            val tint = MaterialTheme.colorScheme.onSurfaceVariant
+            Icon(
+                Icons.Outlined.ArrowDropDown,
+                contentDescription = label,
+                tint = if (more) tint else tint.copy(alpha = 0.38f),
+            )
+        }
+    }
+}
+
 /** The words themselves (or a conversion's candidates), then the emoji, replies and marks after them. */
 @Composable
 private fun RowScope.StripWords(
@@ -6575,7 +6625,6 @@ private fun RowScope.StripWords(
     onJoinSuggestion: () -> Unit,
     onRevisionSuggestion: () -> Unit,
     onCandidate: (String, Int) -> Unit,
-    onCandidatesExpand: () -> Unit,
     onEmojiSuggestion: (String, Boolean) -> Unit,
     onPunctuation: (String) -> Unit,
 ) {
@@ -6633,7 +6682,6 @@ private fun RowScope.StripWords(
             reading = readingOnStrip,
             room = stripRoom(state),
             onCandidate = onCandidate,
-            onExpand = onCandidatesExpand,
             onAdjust = suggestionHold.onCandidateAdjust,
         )
     } else {
@@ -6794,23 +6842,6 @@ private fun RowScope.StripWords(
             )
         }
         if (rewriteAtEnd) rewrite()
-        // A strip that scrolls gets the arrow the conversion strip has (#890):
-        // past the words it scrolls through, the rest of the ranked list opens
-        // in the same grid a swipe down does. Outside the scroll, as there, so
-        // it cannot scroll away itself.
-        if (state.settings.suggestionStrip.scrollable && state.settings.suggestionStrip.moreArrow &&
-            !glideStripOnly && shownSuggestions.size > wordSlots && !recentStackOn(state)
-        ) {
-            IconHint(stringResource(R.string.ime_candidates_more_desc)) {
-                IconButton(onClick = onCandidatesExpand, enabled = suggestionsShowing) {
-                    Icon(
-                        Icons.Outlined.ArrowDropDown,
-                        contentDescription = stringResource(R.string.ime_candidates_more_desc),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
         // The word card (#99) is a window over the whole keyboard, so
         // where it is composed does not matter; it lives beside the
         // strip that opens it. It steps aside while its own spelling
@@ -8011,7 +8042,6 @@ private fun RowScope.CandidateStrip(
     /** The row's height, which text past 160% is kept to (#1480). */
     room: Dp,
     onCandidate: (String, Int) -> Unit,
-    onExpand: () -> Unit,
     onAdjust: (String, Int, CandidateAdjustment) -> Unit = { _, _, _ -> },
 ) {
     val listState = rememberLazyListState()
@@ -8136,17 +8166,6 @@ private fun RowScope.CandidateStrip(
                     HintBadge(hint, modifier = Modifier.align(Alignment.BottomCenter))
                 }
             }
-        }
-    }
-    // Outside the scrolling row on purpose, so the way to see the rest of the
-    // candidates cannot itself scroll off the end of the candidates.
-    IconHint(stringResource(R.string.ime_candidates_more_desc)) {
-        IconButton(onClick = onExpand, enabled = enabled) {
-            Icon(
-                Icons.Outlined.ArrowDropDown,
-                contentDescription = stringResource(R.string.ime_candidates_more_desc),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
