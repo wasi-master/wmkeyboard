@@ -6472,6 +6472,12 @@ data class AiSettings(
      */
     val assistant: Boolean = false,
     /**
+     * The assistant gesture starts voice typing instead of opening the menu
+     * while the keyboard is up on a text field (#1681). Only means anything
+     * with [assistant] on and WM Keyboard picked as the assistant.
+     */
+    val assistantVoice: Boolean = false,
+    /**
      * Keep a record of what the AI tool was asked and what it answered.
      *
      * Off, and it stays off unless the user turns it on: the records are their
@@ -16098,6 +16104,7 @@ class SettingsRepository(private val context: Context) {
         private val AI_STRIP_MARKDOWN = booleanPreferencesKey("ai_strip_markdown")
         private val AI_SELECTION_MENU = booleanPreferencesKey("ai_selection_menu")
         private val AI_ASSISTANT = booleanPreferencesKey("ai_assistant")
+        private val AI_ASSISTANT_VOICE = booleanPreferencesKey("ai_assistant_voice")
         private val AI_CUSTOM_ACTIONS = stringPreferencesKey("ai_custom_actions")
         private val AI_ACTION_ORDER = stringPreferencesKey("ai_action_order")
         private val AI_ACTIONS_OFF = stringPreferencesKey("ai_actions_off")
@@ -19204,6 +19211,7 @@ class SettingsRepository(private val context: Context) {
             stripMarkdown = p[AI_STRIP_MARKDOWN] ?: defaults.ai.stripMarkdown,
             selectionMenu = p[AI_SELECTION_MENU] ?: defaults.ai.selectionMenu,
             assistant = p[AI_ASSISTANT] ?: defaults.ai.assistant,
+            assistantVoice = p[AI_ASSISTANT_VOICE] ?: defaults.ai.assistantVoice,
             historyEnabled = p[AI_HISTORY_ENABLED] ?: defaults.ai.historyEnabled,
             historyMax = p[AI_HISTORY_MAX] ?: defaults.ai.historyMax,
             keepChats = p[AI_KEEP_CHATS] ?: defaults.ai.keepChats,
@@ -31168,6 +31176,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAiAssistant(value: Boolean) =
         editPrefs { it[AI_ASSISTANT] = value }
+
+    suspend fun setAiAssistantVoice(value: Boolean) =
+        editPrefs { it[AI_ASSISTANT_VOICE] = value }
 
     suspend fun setAiHistoryEnabled(value: Boolean) =
         editPrefs { it[AI_HISTORY_ENABLED] = value }

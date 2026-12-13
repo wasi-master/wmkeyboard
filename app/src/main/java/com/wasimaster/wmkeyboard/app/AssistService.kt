@@ -14,6 +14,7 @@ import android.service.voice.VoiceInteractionSession
 import android.service.voice.VoiceInteractionSessionService
 import androidx.annotation.RequiresApi
 import com.wasimaster.wmkeyboard.core.debug.DebugLog
+import com.wasimaster.wmkeyboard.ime.KeyboardControls
 import com.wasimaster.wmkeyboard.ime.aichat.AskAiLaunch
 
 /**
@@ -40,6 +41,10 @@ class AssistSessionService : VoiceInteractionSessionService() {
  * moment for the screen's text, which Android sends when **Use text from
  * screen** is on, then opens [AssistMenuActivity] over the app with that text
  * and steps aside.
+ *
+ * With the keyboard up on a text field and voice typing asked for there
+ * (#1681), it starts dictation in the keyboard instead and opens nothing, so
+ * the field keeps the focus and the keyboard stays up.
  */
 internal class AssistSession(context: Context) : VoiceInteractionSession(context) {
 
@@ -67,6 +72,13 @@ internal class AssistSession(context: Context) : VoiceInteractionSession(context
         super.onShow(args, showFlags)
         shown = true
         launched = false
+        // Asked before anything else: the words are waiting to be said, and
+        // the menu's wait for the screen's text is no use to them.
+        if (KeyboardControls.host?.dictateFromAssistant() == true) {
+            launched = true
+            main.post { hide() }
+            return
+        }
         // Without SHOW_WITH_ASSIST no screen is coming; with it, it may
         // already be here, or come in a moment, or not at all.
         if (showFlags and SHOW_WITH_ASSIST == 0) assistDone = true

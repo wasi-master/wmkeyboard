@@ -769,6 +769,16 @@ internal fun AiToolSettings(
                 stringResource(R.string.toolai_assistant_pick_subtitle),
             ) { openVoiceInputSettings(context, R.string.toolai_assistant_pick_hint) }
         }
+        // The gesture starts voice typing while the keyboard is up (#1681).
+        if (phoneAssistant) item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.toolai_assistant_voice_title,
+                stringResource(R.string.toolai_assistant_voice_subtitle),
+                settings.watch { it.ai.assistantVoice },
+                info = stringResource(R.string.toolai_assistant_voice_info),
+                default = SettingsDefaults.ai.assistantVoice,
+            ) { scope.launch { repository.setAiAssistantVoice(it) } }
+        }
     }
     SettingsGroup(stringResource(R.string.toolai_ai_actions_group_title)) {
         item {

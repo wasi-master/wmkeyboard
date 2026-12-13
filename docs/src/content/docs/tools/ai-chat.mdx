@@ -188,6 +188,20 @@ The three screen items only appear when Android hands the assistant the screen's
 
 Android gives every assistant a speech recognizer of its own and makes it the phone's while the assistant is picked. WM Keyboard's is the one [Voice input for other apps](/tools/voice/#voice-input-for-other-apps) uses, so while WM Keyboard is the assistant, apps that ask Android's speech recognizer are heard by your voice typing engines too. With **Phone's recognizer** as the engine, their requests go on to the recognizer you had before. Turning on the assistant doesn't put WM Keyboard's voice input window in front of other apps' microphone buttons; that is still **Voice input for other apps**' own switch.
 
+### Voice typing from the assistant gesture
+
+<SettingsPath path="Tools / AI writing tools / Voice typing while the keyboard is open" />
+
+This switch appears under **Use as the phone's assistant** while that is on, and starts off. With it on, the assistant gesture starts [voice typing](/tools/voice/) whenever the keyboard is open on a text field, with the same engine and the same strip, panel or bar the Voice tool uses. Nothing opens over the app, so the keyboard stays up and the words go into the field. Make the gesture again to finish. With no keyboard on screen, on a password field, or with voice typing switched off, the gesture opens the menu as before.
+
+On a Samsung phone, that turns the side button into a dictation key:
+
+1. Turn on **Use as the phone's assistant**, then pick WM Keyboard under **Choose the phone's assistant**.
+2. Turn on **Voice typing while the keyboard is open**.
+3. In the phone's own settings, search for **Side button** (some versions call it **Side key**) and set **Press and hold** to **Digital assistant**. Depending on the One UI version, the choice may be listed under another assistant's name; it opens whichever app is the phone's digital assistant.
+
+On other phones, look for what a long press of the power button does, usually under **System › Gestures**, and set it to the digital assistant. A swipe up from a bottom corner works too.
+
 ## Spoken answers
 
 <SettingsPath path="Tools / AI writing tools / Read answers aloud" />

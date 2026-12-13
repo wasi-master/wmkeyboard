@@ -53,6 +53,14 @@ object KeyboardControls {
          * outside it, because only the keyboard knows what is unsaved.
          */
         fun restart()
+
+        /**
+         * The phone's assistant gesture went off (#1681). When the user asked
+         * for voice typing there and the keyboard is up on a field that can
+         * take it, dictation starts, or a running one ends, and this is true.
+         * False leaves the gesture to the assistant's menu.
+         */
+        fun dictateFromAssistant(): Boolean
     }
 
     /**

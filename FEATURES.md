@@ -2037,6 +2037,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Microphone on the right — Off by default; the compact bar's mic and close button swap ends, and the type-while-you-speak mic button moves with them
     - Hold-to-talk — Long-press past ~600ms dictates only while held (full panel only)
     - Engine for press and hold — `VoiceBarSettings.holdEngine`, off by default: the hold on a mic or the Voice tool dictates in another engine than a tap
+    - From the assistant gesture `RARE` — `AiSettings.assistantVoice`, off by default (#1681): with WM Keyboard the phone's assistant and the keyboard up on a text field, the gesture (a Samsung side button, say) starts or ends dictation in place of the assistant menu (`KeyboardControls.Host.dictateFromAssistant`)
     - On-device engine to fall back on — `VoiceBarSettings.offlineEngine`: which engine stands in with no connection (Data saver's switch) or in incognito (`incognitoOnDevice`, off by default)
     - Longest clip — `VoiceBarSettings.clipSeconds`: automatic (30 s to 2 min by engine), or 15 s to 5 min; a model with a fixed window reads a longer clip in pieces (`LongClip`)
     - Continuous mode — Next session starts automatically; two silent retries then idle

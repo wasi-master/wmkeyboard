@@ -9315,6 +9315,25 @@ open class WMKeyboardService : InputMethodService() {
                 android.os.Process.killProcess(android.os.Process.myPid())
             }
         }
+
+        override fun dictateFromAssistant(): Boolean {
+            val state = _uiState.value
+            if (!state.settings.ai.assistantVoice || !state.settings.voiceBar.enabled) return false
+            if (!windowOnScreen || !isInputViewShown || isDeviceLocked()) return false
+            if (automationFieldRefusal() != null) return false
+            when {
+                // The keys are in a box of the keyboard's own, so that is
+                // what the words are for, as with the Voice tool (#353).
+                state.captureTarget()?.takesDictation == true -> onCaptureVoice(CaptureVoiceAction.TOGGLE)
+                // Running on the strip or the panel: a second gesture ends it.
+                endVoiceFromTool() -> Unit
+                // A surface is up with nothing running, or the collapsed bar
+                // is: the gesture is its microphone button.
+                voiceSessionAlive() -> onVoiceToggle()
+                else -> onPanelChange(PanelMode.VOICE)
+            }
+            return true
+        }
     }
 
     /** Whether a layout switch is announced to other apps; see [KeyboardAutomation.EVENT_LAYOUT_CHANGED]. */
