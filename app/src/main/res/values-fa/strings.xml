@@ -7970,7 +7970,6 @@
     <string name="lookup_not_on_device">%1$s در فرهنگ لغت‌های این دستگاه موجود نیست و امکان دسترسی به فرهنگ لغت‌های آنلاین وجود ندارد</string>
     <string name="lookup_play_desc">بگویید %1$s</string>
     <string name="lookup_screen_off">برای جستجوی کلمات روی صفحه، خواندن صفحه را روشن کنید</string>
-    <string name="lookup_selection">ابابانا \"ابابانا\"</string>
     <string name="lookup_settings_anki_auto">خودکار</string>
     <string name="lookup_settings_anki_auto_desc">مستقیم به دسته کارت‌ها وقتی AnkiDroid اجازه می‌دهد WM Keyboard به آن اضافه کند، در غیر این صورت ویرایشگر AnkiDroid، پر شده</string>
     <string name="lookup_settings_anki_direct">مستقیم به دسته کارت‌ها</string>
@@ -18155,7 +18154,6 @@
     <string name="voice_hold_title">نگه دارید تا صحبت کنید</string>
     <string name="voice_incognito_device_info">هنگامی که حالت ناشناس روشن است، تایپ صوتی از سرور نویسه‌گردانی یا جمینای استفاده نمی‌کند. در عوض، مدلی که دانلود کرده‌اید، یعنی همان مدلی که در بخش موتور درون‌دستگاهی انتخاب شده است، فرمان را به دست می‌گیرد. این حالت جایگزین تشخیص‌دهنده گوشی نیز می‌شود که ممکن است صدا را به سرویس خود ارسال کند. دیکته مرتب‌سازی‌شده با هوش مصنوعی نادیده گرفته می‌شود مگر اینکه روی گوشی اجرا شود.\n\n      اگر مدلی برای زبان دانلود نشده باشد، تشخیص‌دهنده گوشی پاسخ می‌دهد. یک پیام کوتاه زمان تغییر موتور را به شما اطلاع می‌دهد. به طور پیش‌فرض خاموش است.</string>
     <string name="voice_incognito_device_subtitle">در حالت ناشناس، با یک موتور روی دستگاه دیکته کنید، هر موتوری که انتخاب کرده‌اید</string>
-    <string name="voice_incognito_device_title">ابابانا</string>
     <string name="voice_input_error_busy">تشخیص‌دهنده گفتار مشغول است. لطفاً لحظه‌ای دیگر دوباره تلاش کنید.</string>
     <string name="voice_input_error_mic">میکروفون باز نشد</string>
     <string name="voice_input_error_network">دسترسی به سرور امکان‌پذیر نیست</string>
