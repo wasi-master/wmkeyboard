@@ -107,7 +107,7 @@ class SettingsAssistantGateTest {
         val text = source("MainActivity.kt")
         val route = text.substringAfter("composable(\"settings_assistant\") {")
         val gate = route.indexOf("SettingsAssistantGate.offered(it)")
-        val back = route.indexOf("navController.popBackStack()")
+        val back = route.indexOf("navController.goBack()")
         val leave = route.indexOf("return@composable")
         val screen = route.indexOf("SettingsAssistantScreen(")
         assertTrue("the route never asks the gate", gate >= 0)

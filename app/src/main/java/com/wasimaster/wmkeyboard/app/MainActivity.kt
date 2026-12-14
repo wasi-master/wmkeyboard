@@ -813,7 +813,7 @@ private fun SettingsNavHost(
     SideEffect {
         crumbs.bind(
             topEntryId = { navController.currentBackStackEntry?.id },
-            pop = { navController.popBackStack() },
+            pop = { navController.goBack() },
             // Only ever a seeded step — a screen nobody opened, so there is
             // nothing to pop back to. Everything the jump put on the stack goes
             // with it: the user is stepping up out of a search result, and what
@@ -1132,6 +1132,14 @@ private fun SettingsTwoPane(
  */
 private val ListPaneWidth = 360.dp
 
+/**
+ * Back one screen, and nothing on the first screen. Every back arrow comes
+ * through here: the arrow of a screen sliding away still takes a tap, and a
+ * plain popBackStack on the second of two quick taps popped the home list
+ * too, which left an empty window (Telegram 16571).
+ */
+internal fun NavHostController.goBack(): Boolean = previousBackStackEntry != null && popBackStack()
+
 @Composable
 private fun SettingsNavGraph(
     navController: NavHostController,
@@ -1218,7 +1226,7 @@ private fun SettingsNavGraph(
                     // pop back there. A first run has no back stack to return
                     // to and lands on home.
                     if (navController.previousBackStackEntry != null) {
-                        navController.popBackStack()
+                        navController.goBack()
                     } else {
                         navController.navigate("home") {
                             popUpTo("onboarding") { inclusive = true }
@@ -1255,7 +1263,7 @@ private fun SettingsNavGraph(
             ) {
                 SettingsSearchScreen(
                     settings = settings,
-                    onBack = { navController.popBackStack() },
+                    onBack = { navController.goBack() },
                     onAsk = { question ->
                         // The page search was opened over, so "this page"
                         // means something in the question (#1798).
@@ -1286,7 +1294,7 @@ private fun SettingsNavGraph(
         composable("typing") {
             SettingsScreen(
                 stringResource(R.string.home_typing_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing",
             ) {
                 TypingSettings(
@@ -1302,7 +1310,7 @@ private fun SettingsNavGraph(
         composable("typing/corrections") {
             SettingsScreen(
                 stringResource(R.string.typing_group_corrections_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing/corrections",
             ) {
                 TypingCorrectionsSettings(
@@ -1316,7 +1324,7 @@ private fun SettingsNavGraph(
         composable("typing/writing") {
             SettingsScreen(
                 stringResource(R.string.typing_group_writing_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing/writing",
             ) {
                 TypingWritingSettings(repository, settings)
@@ -1325,7 +1333,7 @@ private fun SettingsNavGraph(
         composable("typing/suggestions") {
             SettingsScreen(
                 stringResource(R.string.typing_group_suggestions_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing/suggestions",
             ) {
                 TypingSuggestionsSettings(
@@ -1346,7 +1354,7 @@ private fun SettingsNavGraph(
         composable("typing/autopilot") {
             SettingsScreen(
                 stringResource(R.string.typing_group_autopilot_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing/autopilot",
             ) {
                 TypingAutopilotSettings(repository, settings)
@@ -1355,7 +1363,7 @@ private fun SettingsNavGraph(
         composable("typing/octopus") {
             SettingsScreen(
                 stringResource(R.string.typing_group_octopus_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing/octopus",
             ) {
                 TypingOctopusSettings(repository, settings)
@@ -1364,7 +1372,7 @@ private fun SettingsNavGraph(
         composable("typing/chips") {
             SettingsScreen(
                 stringResource(R.string.typing_group_smart_chips_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing/chips",
             ) {
                 TypingSmartChipsSettings(repository, settings)
@@ -1373,7 +1381,7 @@ private fun SettingsNavGraph(
         composable("typing/codes") {
             SettingsScreen(
                 stringResource(R.string.typing_group_otp_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing/codes",
             ) {
                 TypingCodesSettings(repository, settings)
@@ -1382,7 +1390,7 @@ private fun SettingsNavGraph(
         composable("typing/gestures") {
             SettingsScreen(
                 stringResource(R.string.typing_group_gestures_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing/gestures",
             ) {
                 TypingGesturesSettings(repository, settings, onNavigate = { navController.navigate(it) })
@@ -1391,7 +1399,7 @@ private fun SettingsNavGraph(
         composable("typing/gestures/glide") {
             SettingsScreen(
                 stringResource(R.string.typing_group_glide_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing/gestures/glide",
             ) {
                 TypingGlideSettings(repository, settings, onNavigate = { navController.navigate(it) })
@@ -1400,7 +1408,7 @@ private fun SettingsNavGraph(
         composable("typing/gestures/glide/checkup") {
             SettingsScreen(
                 stringResource(R.string.typing_glide_checkup_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing/gestures/glide/checkup",
             ) {
                 TypingGlideCheckupSettings(repository, settings)
@@ -1409,7 +1417,7 @@ private fun SettingsNavGraph(
         composable("typing/gestures/spacebar") {
             SettingsScreen(
                 stringResource(R.string.typing_page_spacebar_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing/gestures/spacebar",
             ) {
                 TypingSpacebarSettings(repository, settings)
@@ -1418,7 +1426,7 @@ private fun SettingsNavGraph(
         composable("typing/gestures/flicks") {
             SettingsScreen(
                 stringResource(R.string.typing_page_flicks_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing/gestures/flicks",
             ) {
                 TypingFlicksSettings(repository, settings)
@@ -1427,7 +1435,7 @@ private fun SettingsNavGraph(
         composable("typing/hardware") {
             SettingsScreen(
                 stringResource(R.string.typing_group_hardware_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "typing/hardware",
             ) {
                 TypingHardwareSettings(repository, settings, onOpenHardwareShortcuts = { navController.navigate("hwshortcuts") })
@@ -1436,7 +1444,7 @@ private fun SettingsNavGraph(
         composable("keypress") {
             SettingsScreen(
                 stringResource(R.string.home_keypress_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "keypress",
             ) {
                 KeyPressSettings(repository, settings) { route -> navController.navigate(route) }
@@ -1445,7 +1453,7 @@ private fun SettingsNavGraph(
         composable("keypress/haptics") {
             SettingsScreen(
                 stringResource(R.string.keypress_haptics_page_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "keypress/haptics",
             ) {
                 KeyPressHapticsSettings(
@@ -1456,7 +1464,7 @@ private fun SettingsNavGraph(
         composable("keypress/popup") {
             SettingsScreen(
                 stringResource(R.string.keypress_popup_group_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "keypress/popup",
             ) {
                 KeyPressPopupSettings(
@@ -1467,7 +1475,7 @@ private fun SettingsNavGraph(
         composable("keypress/delete") {
             SettingsScreen(
                 stringResource(R.string.typing_group_backspace_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "keypress/delete",
             ) {
                 KeyPressDeleteSettings(repository, settings)
@@ -1476,7 +1484,7 @@ private fun SettingsNavGraph(
         composable("keypress/alternates") {
             SettingsScreen(
                 stringResource(R.string.keypress_alternates_group_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "keypress/alternates",
             ) {
                 KeyPressAlternatesSettings(repository, settings)
@@ -1485,7 +1493,7 @@ private fun SettingsNavGraph(
         composable("keypress/timing") {
             SettingsScreen(
                 stringResource(R.string.keypress_timing_group_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "keypress/timing",
             ) {
                 KeyPressTimingSettings(repository, settings)
@@ -1494,7 +1502,7 @@ private fun SettingsNavGraph(
         composable("keypress/shortcuts") {
             SettingsScreen(
                 stringResource(R.string.keypress_shortcuts_group_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "keypress/shortcuts",
             ) {
                 KeyPressShortcutsSettings(
@@ -1505,7 +1513,7 @@ private fun SettingsNavGraph(
         composable("dictionary") {
             SettingsScreen(
                 stringResource(R.string.home_screen_dictionary_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "dictionary",
                 subtitle = stringResource(R.string.backup_dictionary_info),
             ) {
@@ -1515,7 +1523,7 @@ private fun SettingsNavGraph(
         composable("backup/auto") {
             SettingsScreen(
                 stringResource(R.string.backup_auto_group_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "backup/auto",
             ) {
                 BackupAutoSettings(repository, settings)
@@ -1524,7 +1532,7 @@ private fun SettingsNavGraph(
         composable("backup/sync") {
             SettingsScreen(
                 stringResource(R.string.backup_sync_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "backup/sync",
                 subtitle = stringResource(R.string.backup_sync_screen_subtitle),
             ) {
@@ -1539,7 +1547,7 @@ private fun SettingsNavGraph(
             val context = LocalContext.current
             SettingsScreen(
                 place?.title(context) ?: stringResource(R.string.backup_location_page_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = backupLocationRoute(id),
                 accent = routeAccent("backup/auto"),
                 subtitle = stringResource(R.string.backup_location_page_subtitle),
@@ -1550,7 +1558,7 @@ private fun SettingsNavGraph(
         composable("backup/history") {
             SettingsScreen(
                 stringResource(R.string.restore_screen_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "backup/history",
                 subtitle = stringResource(R.string.restore_screen_subtitle),
             ) {
@@ -1560,7 +1568,7 @@ private fun SettingsNavGraph(
         composable("backup/contents") {
             SettingsScreen(
                 stringResource(R.string.backup_files_contents_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "backup/contents",
             ) {
                 BackupContentsSettings(repository, settings)
@@ -1570,7 +1578,7 @@ private fun SettingsNavGraph(
             val script = backStackEntry.arguments?.getString("script").orEmpty()
             SettingsScreen(
                 stringResource(R.string.home_screen_fonts_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "fonts",
             ) {
                 FontPickerScreen(repository, settings, script) { route -> navController.navigate(route) }
@@ -1581,7 +1589,7 @@ private fun SettingsNavGraph(
             val fontId = backStackEntry.arguments?.getString("fontId").orEmpty()
             SettingsScreen(
                 stringResource(R.string.fonts_axes_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "fonts/axes",
             ) {
                 FontAxesScreen(repository, settings, script, fontId)
@@ -1590,7 +1598,7 @@ private fun SettingsNavGraph(
         composable("backup") {
             SettingsScreen(
                 stringResource(R.string.home_backup_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "backup",
             ) {
                 BackupSettings(repository, settings) { navController.navigate(it) }
@@ -1599,7 +1607,7 @@ private fun SettingsNavGraph(
         composable("customdictionaries") {
             SettingsScreen(
                 stringResource(R.string.home_screen_custom_dictionaries_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "customdictionaries",
                 subtitle = stringResource(R.string.customdict_info),
             ) {
@@ -1609,7 +1617,7 @@ private fun SettingsNavGraph(
         composable("emojicategories") {
             SettingsScreen(
                 stringResource(R.string.langemoji_emoji_categories_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "emojicategories",
                 subtitle = stringResource(R.string.langemoji_emoji_categories_subtitle),
                 subtitleMaxLines = 2,
@@ -1620,7 +1628,7 @@ private fun SettingsNavGraph(
         composable("emojiadded") {
             SettingsScreen(
                 stringResource(R.string.langemoji_emoji_added_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "emojiadded",
                 subtitle = stringResource(R.string.langemoji_emoji_added_subtitle),
                 subtitleMaxLines = 2,
@@ -1637,13 +1645,13 @@ private fun SettingsNavGraph(
                 repository = repository,
                 settings = settings,
                 category = entry.arguments?.getString("category").orEmpty(),
-                onBack = { navController.popBackStack() },
+                onBack = { navController.goBack() },
             )
         }
         composable("emojikeywords") {
             SettingsScreen(
                 stringResource(R.string.home_screen_emoji_keywords_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "emojikeywords",
             ) {
                 EmojiKeywordSettings(repository, settings) { route -> navController.navigate(route) }
@@ -1652,7 +1660,7 @@ private fun SettingsNavGraph(
         composable("blacklist") {
             SettingsScreen(
                 stringResource(R.string.home_screen_blacklist_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "blacklist",
                 subtitle = stringResource(R.string.backup_blacklist_info),
             ) {
@@ -1662,7 +1670,7 @@ private fun SettingsNavGraph(
         composable("learnedcorrections") {
             SettingsScreen(
                 stringResource(R.string.typing_learned_corrections_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "learnedcorrections",
                 subtitle = stringResource(R.string.typing_learned_corrections_subtitle),
             ) {
@@ -1672,7 +1680,7 @@ private fun SettingsNavGraph(
         composable(MusicApps.ROUTE) {
             SettingsScreen(
                 stringResource(R.string.musicapps_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = MusicApps.ROUTE,
             ) {
                 MusicAppsScreen(repository, settings)
@@ -1681,7 +1689,7 @@ private fun SettingsNavGraph(
         composable(CustomButtons.ROUTE) {
             SettingsScreen(
                 stringResource(R.string.custombuttons_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = CustomButtons.ROUTE,
             ) {
                 CustomButtonsScreen(repository, settings, onNavigate = { navController.navigate(it) })
@@ -1690,7 +1698,7 @@ private fun SettingsNavGraph(
         composable(APP_SHORTCUTS_ROUTE) {
             SettingsScreen(
                 stringResource(R.string.app_shortcuts_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = APP_SHORTCUTS_ROUTE,
             ) {
                 AppShortcutsScreen()
@@ -1699,7 +1707,7 @@ private fun SettingsNavGraph(
         composable(LauncherAppIcons.ROUTE) {
             SettingsScreen(
                 stringResource(R.string.launcherappicons_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = LauncherAppIcons.ROUTE,
             ) {
                 LauncherAppIconsScreen(repository, settings)
@@ -1708,7 +1716,7 @@ private fun SettingsNavGraph(
         composable(LauncherCombos.ROUTE) {
             SettingsScreen(
                 stringResource(R.string.launchercombos_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = LauncherCombos.ROUTE,
             ) {
                 LauncherCombosScreen(repository, settings)
@@ -1717,7 +1725,7 @@ private fun SettingsNavGraph(
         composable("kdeconnect/devices") {
             SettingsScreen(
                 stringResource(R.string.kdeconnect_devices_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "kdeconnect/devices",
                 subtitle = stringResource(R.string.kdeconnect_devices_screen_subtitle),
             ) {
@@ -1727,7 +1735,7 @@ private fun SettingsNavGraph(
         composable("send/instances") {
             SettingsScreen(
                 stringResource(R.string.send_instances_screen_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "send/instances",
                 subtitle = stringResource(R.string.send_instances_screen_subtitle),
             ) {
@@ -1737,7 +1745,7 @@ private fun SettingsNavGraph(
         composable("send/history") {
             SettingsScreen(
                 stringResource(R.string.send_history_screen_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "send/history",
                 subtitle = stringResource(R.string.send_history_screen_subtitle),
             ) {
@@ -1747,7 +1755,7 @@ private fun SettingsNavGraph(
         composable("files/servers") {
             SettingsScreen(
                 stringResource(R.string.files_servers_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "files/servers",
                 subtitle = stringResource(R.string.files_servers_subtitle),
             ) {
@@ -1757,7 +1765,7 @@ private fun SettingsNavGraph(
         composable("cliprules") {
             SettingsScreen(
                 stringResource(R.string.clipboard_copy_rules_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "cliprules",
                 subtitle = stringResource(R.string.copy_rules_info),
             ) {
@@ -1767,7 +1775,7 @@ private fun SettingsNavGraph(
         composable("clipdetects") {
             SettingsScreen(
                 stringResource(R.string.clipboard_detects_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "clipdetects",
                 subtitle = stringResource(R.string.clip_detects_info),
             ) {
@@ -1777,7 +1785,7 @@ private fun SettingsNavGraph(
         composable("phoneformats") {
             SettingsScreen(
                 stringResource(R.string.home_screen_phoneformats_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "phoneformats",
                 subtitle = stringResource(R.string.phoneformats_info),
             ) {
@@ -1787,7 +1795,7 @@ private fun SettingsNavGraph(
         composable("hwshortcuts") {
             SettingsScreen(
                 stringResource(R.string.home_screen_hwshortcuts_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "hwshortcuts",
             ) {
                 HardwareShortcutsSettings(repository, settings)
@@ -1796,7 +1804,7 @@ private fun SettingsNavGraph(
         composable("appearance") {
             SettingsScreen(
                 stringResource(R.string.home_appearance_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "appearance",
             ) {
                 AppearanceSettings(
@@ -1811,7 +1819,7 @@ private fun SettingsNavGraph(
         composable("appearance/keys") {
             SettingsScreen(
                 stringResource(R.string.appearance_keys_section_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "appearance/keys",
             ) {
                 AppearanceKeysSettings(repository, settings)
@@ -1820,7 +1828,7 @@ private fun SettingsNavGraph(
         composable("appearance/toolbar") {
             SettingsScreen(
                 stringResource(R.string.appearance_toolbar_section_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "appearance/toolbar",
             ) {
                 AppearanceToolbarSettings(
@@ -1832,7 +1840,7 @@ private fun SettingsNavGraph(
         composable("appearance/toolbox") {
             SettingsScreen(
                 stringResource(R.string.appearance_toolbox_section_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "appearance/toolbox",
             ) {
                 AppearanceToolboxSettings(
@@ -1844,7 +1852,7 @@ private fun SettingsNavGraph(
         composable("appearance/toolbox/arrange") {
             SettingsScreen(
                 stringResource(R.string.toolbox_arrange_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "appearance/toolbox/arrange",
             ) {
                 ToolboxArrangeScreen(repository, settings)
@@ -1853,7 +1861,7 @@ private fun SettingsNavGraph(
         composable("layout") {
             SettingsScreen(
                 stringResource(R.string.home_layout_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "layout",
             ) {
                 LayoutSettings(repository, settings, onNavigate = { navController.navigate(it) })
@@ -1862,7 +1870,7 @@ private fun SettingsNavGraph(
         composable("layout/numberrow") {
             SettingsScreen(
                 stringResource(R.string.layout_number_row_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "layout/numberrow",
             ) {
                 LayoutNumberRowSettings(repository, settings, onNavigate = { navController.navigate(it) })
@@ -1871,7 +1879,7 @@ private fun SettingsNavGraph(
         composable("layout/arrowrow") {
             SettingsScreen(
                 stringResource(R.string.layout_arrow_row_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "layout/arrowrow",
             ) {
                 LayoutArrowRowSettings(repository, settings, onNavigate = { navController.navigate(it) })
@@ -1880,7 +1888,7 @@ private fun SettingsNavGraph(
         composable("layout/symbols") {
             SettingsScreen(
                 stringResource(R.string.layout_symbols_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "layout/symbols",
             ) {
                 LayoutSymbolsSettings(repository, settings)
@@ -1889,7 +1897,7 @@ private fun SettingsNavGraph(
         composable("layout/bottomrow") {
             SettingsScreen(
                 stringResource(R.string.layout_bottom_row_keys_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "layout/bottomrow",
             ) {
                 LayoutBottomRowSettings(repository, settings)
@@ -1898,7 +1906,7 @@ private fun SettingsNavGraph(
         composable("layout/size") {
             SettingsScreen(
                 stringResource(R.string.layout_size_position_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "layout/size",
             ) {
                 LayoutSizeSettings(
@@ -1913,7 +1921,7 @@ private fun SettingsNavGraph(
             val variant = sizeVariantOf(backStackEntry.arguments?.getString("variant"))
             SettingsScreen(
                 variant?.let { stringResource(it.labelRes) } ?: stringResource(R.string.layout_size_position_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "layout/size",
             ) {
                 if (variant == null) {
@@ -1926,7 +1934,7 @@ private fun SettingsNavGraph(
         composable("layout/panels") {
             SettingsScreen(
                 stringResource(R.string.panel_layouts_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = PANEL_LAYOUTS_ROUTE,
             ) {
                 PanelLayoutsScreen(repository) { route -> navController.navigate(route) }
@@ -1935,7 +1943,7 @@ private fun SettingsNavGraph(
         composable("layout/onehanded") {
             SettingsScreen(
                 stringResource(R.string.layout_one_handed_group_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "layout/onehanded",
             ) {
                 LayoutOneHandedSettings(
@@ -1946,7 +1954,7 @@ private fun SettingsNavGraph(
         composable("fonts") {
             SettingsScreen(
                 stringResource(R.string.home_screen_fonts_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "fonts",
             ) {
                 FontSettings(repository, settings) { route -> navController.navigate(route) }
@@ -1955,7 +1963,7 @@ private fun SettingsNavGraph(
         composable("icons") {
             SettingsScreen(
                 stringResource(R.string.home_screen_icons_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "icons",
             ) {
                 IconsScreen(repository, settings) { route -> navController.navigate(route) }
@@ -1964,7 +1972,7 @@ private fun SettingsNavGraph(
         composable("icons/library") {
             SettingsScreen(
                 stringResource(R.string.plugins_icons_library_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = ICON_LIBRARY_ROUTE,
             ) {
                 IconLibraryScreen(settings)
@@ -1973,7 +1981,7 @@ private fun SettingsNavGraph(
         composable("themes") {
             SettingsScreen(
                 stringResource(R.string.home_screen_themes_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "themes",
             ) {
                 ThemesScreen(
@@ -1986,7 +1994,7 @@ private fun SettingsNavGraph(
         composable("themes/modes") {
             SettingsScreen(
                 stringResource(R.string.theme_modes_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "themes/modes",
             ) {
                 ThemeModesSettings(repository, settings)
@@ -1998,10 +2006,10 @@ private fun SettingsNavGraph(
             composable(RBOARD_THEMES_ROUTE) {
                 SettingsScreen(
                     stringResource(R.string.rboard_screen_title),
-                    { navController.popBackStack() },
+                    { navController.goBack() },
                     route = RBOARD_THEMES_ROUTE,
                 ) {
-                    RboardThemesScreen(repository, settings) { navController.popBackStack() }
+                    RboardThemesScreen(repository, settings) { navController.goBack() }
                 }
             }
         }
@@ -2023,7 +2031,7 @@ private fun SettingsNavGraph(
             SettingsScreen(
                 themeEditTitle(settings, themeId)
                     ?: stringResource(R.string.home_screen_theme_edit_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = themeEditRoute(themeId),
             ) {
                 ThemeEditorScreen(repository, settings, themeId) { route ->
@@ -2041,7 +2049,7 @@ private fun SettingsNavGraph(
                 }
             }
             // Its own Scaffold, like the layout's JSON: the code needs the height.
-            ThemeRuleSheetScreen(repository, settings, themeId) { navController.popBackStack() }
+            ThemeRuleSheetScreen(repository, settings, themeId) { navController.goBack() }
         }
         composable("theme_fonts/{themeId}") { backStackEntry ->
             val requested = backStackEntry.arguments?.getString("themeId").orEmpty()
@@ -2054,7 +2062,7 @@ private fun SettingsNavGraph(
             }
             SettingsScreen(
                 stringResource(R.string.theme_fonts_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "theme_fonts",
             ) {
                 ThemeFontsScreen(repository, settings, themeId)
@@ -2071,7 +2079,7 @@ private fun SettingsNavGraph(
             }
             SettingsScreen(
                 stringResource(R.string.theme_assets_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
             ) {
                 ThemeAssetGuideScreen(settings, themeId)
             }
@@ -2081,7 +2089,7 @@ private fun SettingsNavGraph(
                 anim = this,
                 repository = repository,
                 settings = settings,
-                onBack = { navController.popBackStack() },
+                onBack = { navController.goBack() },
             )
         }
         composable(
@@ -2097,7 +2105,7 @@ private fun SettingsNavGraph(
                     navController.navigate(PHOTO_DETAIL_ROUTE)
                 },
                 onNavigate = { route ->
-                    if (route == BACK_ROUTE) navController.popBackStack() else navController.navigate(route)
+                    if (route == BACK_ROUTE) navController.goBack() else navController.navigate(route)
                 },
             )
         }
@@ -2106,7 +2114,7 @@ private fun SettingsNavGraph(
             // The browse screen sets this immediately before navigating; it is
             // only ever null after the process was killed on the back stack.
             if (photo == null) {
-                navController.popBackStack()
+                navController.goBack()
             } else {
                 val browse = navController.previousBackStackEntry?.arguments
                 PhotoDetailScreen(
@@ -2117,8 +2125,8 @@ private fun SettingsNavGraph(
                     themeId = browse?.getString("theme").orEmpty(),
                     slot = BackgroundSlot.of(browse?.getString("slot")),
                     onKeys = browse?.getBoolean("keys") == true,
-                    onBack = { navController.popBackStack() },
-                    onDone = { navController.popBackStack() },
+                    onBack = { navController.goBack() },
+                    onDone = { navController.goBack() },
                 )
             }
         }
@@ -2134,7 +2142,7 @@ private fun SettingsNavGraph(
                 slot = BackgroundSlot.of(entry.arguments?.getString("slot")),
                 onKeys = entry.arguments?.getBoolean("keys") == true,
                 onNavigate = { route -> navController.navigate(route) },
-                onBack = { navController.popBackStack() },
+                onBack = { navController.goBack() },
             )
         }
         composable(PHOTO_ROTATION_ROUTE) {
@@ -2143,25 +2151,25 @@ private fun SettingsNavGraph(
                 repository = repository,
                 settings = settings,
                 onNavigate = { route -> navController.navigate(route) },
-                onBack = { navController.popBackStack() },
+                onBack = { navController.goBack() },
             )
         }
         composable("keymaps") {
             SettingsScreen(
                 stringResource(R.string.home_keymaps_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "keymaps",
             ) {
                 KeyLayoutsScreen(repository, settings) { route -> navController.navigate(route) }
             }
         }
         composable("vocab/packs") {
-            SettingsScreen(stringResource(R.string.vocab_packs_title), { navController.popBackStack() }, route = "vocab/packs") {
+            SettingsScreen(stringResource(R.string.vocab_packs_title), { navController.goBack() }, route = "vocab/packs") {
                 VocabPacksScreen(repository, settings) { route -> navController.navigate(route) }
             }
         }
         composable("vocab/lists") {
-            SettingsScreen(stringResource(R.string.vocab_lists_title), { navController.popBackStack() }, route = "vocab/lists") {
+            SettingsScreen(stringResource(R.string.vocab_lists_title), { navController.goBack() }, route = "vocab/lists") {
                 VocabListsScreen(repository, settings) { route -> navController.navigate(route) }
             }
         }
@@ -2169,39 +2177,39 @@ private fun SettingsNavGraph(
             val packId = backStackEntry.arguments?.getString("packId").orEmpty()
             SettingsScreen(
                 stringResource(R.string.vocab_list_edit_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = vocabListRoute(packId),
             ) {
                 VocabListEditorScreen(packId, repository, settings) { route ->
-                    if (route == "vocab/lists") navController.popBackStack() else navController.navigate(route)
+                    if (route == "vocab/lists") navController.goBack() else navController.navigate(route)
                 }
             }
         }
         composable("vocab/review") {
-            SettingsScreen(stringResource(R.string.vocab_review_title), { navController.popBackStack() }, route = "vocab/review") {
+            SettingsScreen(stringResource(R.string.vocab_review_title), { navController.goBack() }, route = "vocab/review") {
                 VocabReviewScreen(repository, settings) { route -> navController.navigate(route) }
             }
         }
         composable("vocab/browse?pack={pack}") { backStackEntry ->
             val pack = backStackEntry.arguments?.getString("pack")?.takeIf { it.isNotEmpty() }
-            SettingsScreen(stringResource(R.string.vocab_browse_title), { navController.popBackStack() }, route = "vocab/browse") {
+            SettingsScreen(stringResource(R.string.vocab_browse_title), { navController.goBack() }, route = "vocab/browse") {
                 VocabBrowseScreen(settings, pack) { route -> navController.navigate(route) }
             }
         }
         composable("vocab/word/{packId}/{word}") { backStackEntry ->
             val packId = backStackEntry.arguments?.getString("packId").orEmpty()
             val word = android.net.Uri.decode(backStackEntry.arguments?.getString("word").orEmpty())
-            SettingsScreen(word, { navController.popBackStack() }, route = vocabWordRoute(packId, word)) {
+            SettingsScreen(word, { navController.goBack() }, route = vocabWordRoute(packId, word)) {
                 VocabWordScreen(packId, word, settings) { route -> navController.navigate(route) }
             }
         }
         composable("homeassistant/entities") {
-            SettingsScreen(stringResource(R.string.ha_entities_title), { navController.popBackStack() }, route = "homeassistant/entities") {
+            SettingsScreen(stringResource(R.string.ha_entities_title), { navController.goBack() }, route = "homeassistant/entities") {
                 com.wasimaster.wmkeyboard.app.homeassistant.HaEntitiesScreen(repository, settings)
             }
         }
         composable(MUSIC_HISTORY_ROUTE) {
-            SettingsScreen(stringResource(R.string.music_history_title), { navController.popBackStack() }, route = MUSIC_HISTORY_ROUTE) {
+            SettingsScreen(stringResource(R.string.music_history_title), { navController.goBack() }, route = MUSIC_HISTORY_ROUTE) {
                 MusicHistoryScreen(settings)
             }
         }
@@ -2211,7 +2219,7 @@ private fun SettingsNavGraph(
                 ?.getStringExtra(com.wasimaster.wmkeyboard.core.clock.ClockNotifications.EXTRA_TAB)
             SettingsScreen(
                 stringResource(R.string.clock_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "clock",
                 actions = { ToolTuckButton(ToolbarTool.CLOCK, "clock") },
             ) {
@@ -2221,7 +2229,7 @@ private fun SettingsNavGraph(
         composable("notes") {
             SettingsScreen(
                 stringResource(R.string.notes_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "notes",
                 actions = { ToolTuckButton(ToolbarTool.NOTES, "notes") },
             ) {
@@ -2233,7 +2241,7 @@ private fun SettingsNavGraph(
             val noteId = backStackEntry.arguments?.getString("noteId")?.toLongOrNull() ?: 0L
             SettingsScreen(
                 stringResource(if (noteId == 0L) R.string.notes_new_title else R.string.notes_edit_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = noteEditRoute(noteId),
             ) {
                 NoteEditorScreen(
@@ -2241,7 +2249,7 @@ private fun SettingsNavGraph(
                     noteId,
                     onOpenNote = { other -> navController.navigate(noteEditRoute(other)) },
                     onNavigate = { route -> navController.navigate(route) },
-                ) { navController.popBackStack() }
+                ) { navController.goBack() }
             }
         }
         // The keyboard's rich editor sends a note here to add a picture (#1586).
@@ -2250,7 +2258,7 @@ private fun SettingsNavGraph(
             val kind = backStackEntry.arguments?.getString("kind")
             SettingsScreen(
                 stringResource(if (noteId == 0L) R.string.notes_new_title else R.string.notes_edit_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = noteEditRoute(noteId),
             ) {
                 NoteEditorScreen(
@@ -2259,23 +2267,23 @@ private fun SettingsNavGraph(
                     onOpenNote = { other -> navController.navigate(noteEditRoute(other)) },
                     onNavigate = { route -> navController.navigate(route) },
                     startAdd = kind,
-                ) { navController.popBackStack() }
+                ) { navController.goBack() }
             }
         }
         composable("notes/tags") {
-            SettingsScreen(stringResource(R.string.notes_tags_title), { navController.popBackStack() }, route = "notes/tags") {
+            SettingsScreen(stringResource(R.string.notes_tags_title), { navController.goBack() }, route = "notes/tags") {
                 NoteTagsScreen(settings)
             }
         }
         composable("notes/trash") {
-            SettingsScreen(stringResource(R.string.notes_trash_title), { navController.popBackStack() }, route = "notes/trash") {
+            SettingsScreen(stringResource(R.string.notes_trash_title), { navController.goBack() }, route = "notes/trash") {
                 NotesTrashScreen(settings)
             }
         }
         composable(TODO_ROUTE) {
             SettingsScreen(
                 stringResource(R.string.todo_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = TODO_ROUTE,
                 actions = { ToolTuckButton(ToolbarTool.TODO, TODO_ROUTE) },
             ) {
@@ -2285,7 +2293,7 @@ private fun SettingsNavGraph(
         composable("sticker_packs") {
             SettingsScreen(
                 stringResource(R.string.home_screen_sticker_packs_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "sticker_packs",
             ) {
                 StickerPacksScreen { route -> navController.navigate(route) }
@@ -2294,7 +2302,7 @@ private fun SettingsNavGraph(
         composable(SIGNAL_STICKERS_ROUTE) {
             SettingsScreen(
                 stringResource(R.string.import_signal_row_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = SIGNAL_STICKERS_ROUTE,
             ) {
                 SignalStickersScreen { route -> navController.navigate(route) }
@@ -2303,7 +2311,7 @@ private fun SettingsNavGraph(
         composable(TELEGRAM_STICKERS_ROUTE) {
             SettingsScreen(
                 stringResource(R.string.import_telegram_row_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = TELEGRAM_STICKERS_ROUTE,
             ) {
                 TelegramStickersScreen(repository, settings) { route -> navController.navigate(route) }
@@ -2313,7 +2321,7 @@ private fun SettingsNavGraph(
             val itemId = backStackEntry.arguments?.getString("itemId").orEmpty()
             SettingsScreen(
                 stringResource(R.string.clink_community_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = clinkCommunityRoute(itemId),
             ) {
                 ClinkCommunityScreen(itemId = itemId, repository = repository)
@@ -2323,21 +2331,21 @@ private fun SettingsNavGraph(
             val setName = backStackEntry.arguments?.getString("setName").orEmpty()
             SettingsScreen(
                 stringResource(R.string.import_telegram_pack_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = telegramPackRoute(setName),
             ) {
                 TelegramPackScreen(
                     setName = setName,
                     settings = settings,
                     onNavigate = { route -> navController.navigate(route) },
-                    onBack = { navController.popBackStack() },
+                    onBack = { navController.goBack() },
                 )
             }
         }
         composable(WHATSAPP_STICKERS_ROUTE) {
             SettingsScreen(
                 stringResource(R.string.import_whatsapp_row_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = WHATSAPP_STICKERS_ROUTE,
             ) {
                 WhatsAppStickersScreen { route -> navController.navigate(route) }
@@ -2348,7 +2356,7 @@ private fun SettingsNavGraph(
             val packKey = backStackEntry.arguments?.getString("packKey").orEmpty()
             SettingsScreen(
                 stringResource(R.string.import_signal_pack_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = signalPackRoute(packId, packKey),
             ) {
                 SignalPackScreen(
@@ -2356,14 +2364,14 @@ private fun SettingsNavGraph(
                     packKey = packKey,
                     settings = settings,
                     onNavigate = { route -> navController.navigate(route) },
-                    onBack = { navController.popBackStack() },
+                    onBack = { navController.goBack() },
                 )
             }
         }
         composable("plugins") {
             SettingsScreen(
                 stringResource(R.string.home_screen_plugins_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "plugins",
             ) {
                 PluginsScreen(repository, settings) { route -> navController.navigate(route) }
@@ -2373,18 +2381,18 @@ private fun SettingsNavGraph(
             val pluginId = entry.arguments?.getString("pluginId").orEmpty()
             SettingsScreen(
                 stringResource(R.string.home_screen_plugin_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = pluginRoute(pluginId),
             ) {
                 PluginDetailScreen(pluginId, repository, settings, onNavigate = { route -> navController.navigate(route) }) {
-                    navController.popBackStack()
+                    navController.goBack()
                 }
             }
         }
         composable("plugin_ide") {
             SettingsScreen(
                 stringResource(R.string.plugin_ide_projects_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "plugin_ide",
             ) {
                 PluginIdeProjectsScreen { route -> navController.navigate(route) }
@@ -2395,7 +2403,7 @@ private fun SettingsNavGraph(
         composable("plugin_ide/{draftId}") { entry ->
             PluginIdeScreen(
                 draftId = entry.arguments?.getString("draftId").orEmpty(),
-                onBack = { navController.popBackStack() },
+                onBack = { navController.goBack() },
                 reduceMotion = settings.watch { it.reduceMotion },
             )
         }
@@ -2414,7 +2422,7 @@ private fun SettingsNavGraph(
             val addonType = addonTypeArg(backStackEntry.arguments?.getString("type"))
             SettingsScreen(
                 stringResource(R.string.home_addons_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "addons",
             ) {
                 AddonsScreen(prefill, addonType, repository, settings) { route -> navController.navigate(route) }
@@ -2435,7 +2443,7 @@ private fun SettingsNavGraph(
             val repo = rememberRepoHeading(url)
             SettingsScreen(
                 repo.name,
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = addonRepoFlightRoute(url),
                 centerTitle = true,
                 subtitle = repo.author.ifBlank { null },
@@ -2453,7 +2461,7 @@ private fun SettingsNavGraph(
             val heading = rememberAddonHeading(url, addonId)
             SettingsScreen(
                 stringResource(heading.titleRes),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = addonFlightRoute(url, addonId),
                 icon = {
                     Icon(
@@ -2474,7 +2482,7 @@ private fun SettingsNavGraph(
             val packId = backStackEntry.arguments?.getString("packId").orEmpty()
             SettingsScreen(
                 stringResource(R.string.home_screen_sticker_pack_edit_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = stickerPackRoute(packId),
             ) {
                 StickerPackScreen(packId) { route -> navController.navigate(route) }
@@ -2486,7 +2494,7 @@ private fun SettingsNavGraph(
             val packId = backStackEntry.arguments?.getString("packId").orEmpty()
             SettingsScreen(
                 stringResource(R.string.home_screen_sticker_pack_edit_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = stickerPackRoute(packId),
             ) {
                 StickerPackScreen(packId, openPicker = true) { route -> navController.navigate(route) }
@@ -2500,7 +2508,7 @@ private fun SettingsNavGraph(
             val stickerId = backStackEntry.arguments?.getString("stickerId")
             SettingsScreen(
                 stringResource(R.string.home_screen_sticker_pack_edit_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = stickerPackRoute(packId),
             ) {
                 StickerPackScreen(packId, editStickerId = stickerId) { route -> navController.navigate(route) }
@@ -2515,7 +2523,7 @@ private fun SettingsNavGraph(
             val packId = backStackEntry.arguments?.getString("pack")?.takeIf { it.isNotEmpty() }
             SettingsScreen(
                 stringResource(R.string.stickergen_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = STICKER_GENERATOR_ROUTE,
             ) {
                 StickerGeneratorScreen(repository, settings, packId) { route -> navController.navigate(route) }
@@ -2527,15 +2535,15 @@ private fun SettingsNavGraph(
             val request = remember { StickerEditHandoff.current }
             if (request == null) {
                 // Only reachable after the process was killed on the back stack.
-                LaunchedEffect(Unit) { navController.popBackStack() }
+                LaunchedEffect(Unit) { navController.goBack() }
             } else {
                 SettingsScreen(
                     stringResource(R.string.import_sticker_editor_title),
-                    { navController.popBackStack() },
+                    { navController.goBack() },
                 ) {
                     StickerEditorScreen(request) {
                         StickerEditHandoff.current = null
-                        navController.popBackStack()
+                        navController.goBack()
                     }
                 }
             }
@@ -2554,7 +2562,7 @@ private fun SettingsNavGraph(
             }
             SettingsScreen(
                 layoutName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.home_screen_layout_edit_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = keyLayoutEditRoute(layoutId, layer),
             ) {
                 KeyLayoutEditorScreen(repository, settings, layoutId, initialLayer = layer) { route ->
@@ -2567,7 +2575,7 @@ private fun SettingsNavGraph(
             val layoutId = backStackEntry.arguments?.getString("layoutId").orEmpty()
             SettingsScreen(
                 stringResource(R.string.layout_editor_rules_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = layoutRulesRoute(layoutId),
             ) {
                 LayoutRulesScreen(repository, settings, layoutId)
@@ -2577,7 +2585,7 @@ private fun SettingsNavGraph(
         // the code needs the window's height, and brings its own top bar.
         composable("keymap_json/{layoutId}") { backStackEntry ->
             val layoutId = backStackEntry.arguments?.getString("layoutId").orEmpty()
-            KeyLayoutJsonScreen(repository, settings, layoutId) { navController.popBackStack() }
+            KeyLayoutJsonScreen(repository, settings, layoutId) { navController.goBack() }
         }
         // The panel layouts (issue #63): the emoji, clipboard and text-editing
         // panels in the layout editor's own controls. The argument is the
@@ -2590,7 +2598,7 @@ private fun SettingsNavGraph(
             // row said "Emoji", and its name flies up into this heading.
             SettingsScreen(
                 stringResource(panelTitleRes(kind)),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = panelEditRoute(kind),
             ) {
                 PanelLayoutEditorScreen(repository, settings, kind) { route -> navController.navigate(route) }
@@ -2599,7 +2607,7 @@ private fun SettingsNavGraph(
         composable("panel_json/{panel}") { backStackEntry ->
             val kind = PanelKind.entries.firstOrNull { it.name == backStackEntry.arguments?.getString("panel") }
                 ?: PanelKind.EMOJI
-            PanelLayoutJsonScreen(repository, settings, kind) { navController.popBackStack() }
+            PanelLayoutJsonScreen(repository, settings, kind) { navController.goBack() }
         }
         // The keyboard-wide number row and arrow row, set once for every
         // layout. The argument is the GlobalRow's name; an unknown one opens
@@ -2608,7 +2616,7 @@ private fun SettingsNavGraph(
             val row = globalRowOf(backStackEntry.arguments?.getString("row"))
             SettingsScreen(
                 stringResource(row.titleRes()),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = globalRowRoute(row),
             ) {
                 GlobalRowEditorScreen(repository, settings, row) { route -> navController.navigate(route) }
@@ -2616,12 +2624,12 @@ private fun SettingsNavGraph(
         }
         composable("global_row_json/{row}") { backStackEntry ->
             val row = globalRowOf(backStackEntry.arguments?.getString("row"))
-            GlobalRowJsonScreen(repository, settings, row) { navController.popBackStack() }
+            GlobalRowJsonScreen(repository, settings, row) { navController.goBack() }
         }
         composable("languages") {
             SettingsScreen(
                 stringResource(R.string.home_languages_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "languages",
             ) {
                 LanguageSettings(repository, settings) { route -> navController.navigate(route) }
@@ -2630,7 +2638,7 @@ private fun SettingsNavGraph(
         composable("add_language") {
             SettingsScreen(
                 stringResource(R.string.home_screen_add_language_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "add_language",
             ) {
                 AddLanguageScreen(repository, settings) { langId ->
@@ -2642,13 +2650,13 @@ private fun SettingsNavGraph(
             val langId = backStackEntry.arguments?.getString("langId").orEmpty()
             SettingsScreen(
                 LanguageRegistry.byId(langId).displayName,
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "language/$langId",
             ) {
                 LanguageDetailScreen(
                     langId, repository, settings,
                     onNavigate = { route -> navController.navigate(route) },
-                    onRemoved = { navController.popBackStack() },
+                    onRemoved = { navController.goBack() },
                 )
             }
         }
@@ -2657,10 +2665,10 @@ private fun SettingsNavGraph(
         // Every snippet as one text document (gap list item 33). Its own
         // Scaffold, like the scheme editor below: it needs the height.
         composable(SNIPPETS_TEXT_ROUTE) {
-            SnippetTextScreen(settings) { navController.popBackStack() }
+            SnippetTextScreen(settings) { navController.goBack() }
         }
         composable(DOUBLE_PINYIN_CUSTOM_ROUTE) {
-            DoublePinyinSchemeScreen(repository, settings) { navController.popBackStack() }
+            DoublePinyinSchemeScreen(repository, settings) { navController.goBack() }
         }
         // One segment longer than "language/{langId}", so the two patterns
         // cannot match each other's URLs.
@@ -2672,7 +2680,7 @@ private fun SettingsNavGraph(
                 langId = backStackEntry.arguments?.getString("langId").orEmpty(),
                 repository = repository,
                 settings = settings,
-                onBack = { navController.popBackStack() },
+                onBack = { navController.goBack() },
             )
         }
         // The language's layout cards opened out into a grid; the cards fly
@@ -2683,14 +2691,14 @@ private fun SettingsNavGraph(
                 langId = backStackEntry.arguments?.getString("langId").orEmpty(),
                 repository = repository,
                 settings = settings,
-                onBack = { navController.popBackStack() },
+                onBack = { navController.goBack() },
                 onNavigate = { route -> navController.navigate(route) },
             )
         }
         composable("emoji") {
             SettingsScreen(
                 stringResource(R.string.home_emoji_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "emoji",
             ) {
                 EmojiSettings(repository, settings) { navController.navigate(it) }
@@ -2699,7 +2707,7 @@ private fun SettingsNavGraph(
         composable("emoji/panel") {
             SettingsScreen(
                 stringResource(R.string.langemoji_emoji_panel_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "emoji/panel",
             ) {
                 EmojiPanelSettings(
@@ -2711,7 +2719,7 @@ private fun SettingsNavGraph(
         composable("emoji/mixes") {
             SettingsScreen(
                 stringResource(R.string.emojimix_row_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "emoji/mixes",
             ) {
                 EmojiMixSettings(repository, settings)
@@ -2720,7 +2728,7 @@ private fun SettingsNavGraph(
         composable("dynamic_stickers") {
             SettingsScreen(
                 stringResource(R.string.dynsticker_screen_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "dynamic_stickers",
             ) {
                 DynamicStickersScreen(repository, settings) { navController.navigate(it) }
@@ -2730,26 +2738,26 @@ private fun SettingsNavGraph(
             val packId = backStackEntry.arguments?.getString("packId").orEmpty()
             SettingsScreen(
                 stringResource(R.string.dynsticker_pack_screen_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = com.wasimaster.wmkeyboard.ime.dynstickers.DynRoutes.pack(packId),
             ) {
-                DynamicStickerPackScreen(packId, onNavigate = { navController.navigate(it) }) { navController.popBackStack() }
+                DynamicStickerPackScreen(packId, onNavigate = { navController.navigate(it) }) { navController.goBack() }
             }
         }
         composable("dynamic_sticker_builder/{template}") { backStackEntry ->
             val template = backStackEntry.arguments?.getString("template").orEmpty()
             SettingsScreen(
                 stringResource(R.string.dynsticker_builder_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = com.wasimaster.wmkeyboard.ime.dynstickers.DynRoutes.builder(template),
             ) {
-                DynamicStickerBuilderScreen(template, onNavigate = { navController.navigate(it) }) { navController.popBackStack() }
+                DynamicStickerBuilderScreen(template, onNavigate = { navController.navigate(it) }) { navController.goBack() }
             }
         }
         composable("kaomoji") {
             SettingsScreen(
                 stringResource(R.string.langemoji_kaomoji_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "kaomoji",
                 subtitle = stringResource(R.string.langemoji_kaomoji_subtitle),
                 subtitleMaxLines = 2,
@@ -2760,7 +2768,7 @@ private fun SettingsNavGraph(
         composable("kaomoji/faces") {
             SettingsScreen(
                 stringResource(R.string.langemoji_kaomoji_faces_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "kaomoji/faces",
                 subtitle = stringResource(R.string.langemoji_kaomoji_faces_subtitle),
                 subtitleMaxLines = 2,
@@ -2771,7 +2779,7 @@ private fun SettingsNavGraph(
         composable("kaomoji/tags") {
             SettingsScreen(
                 stringResource(R.string.langemoji_kaomoji_tags_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "kaomoji/tags",
                 subtitle = stringResource(R.string.langemoji_kaomoji_tags_subtitle),
                 subtitleMaxLines = 2,
@@ -2782,7 +2790,7 @@ private fun SettingsNavGraph(
         composable("voice") {
             SettingsScreen(
                 stringResource(R.string.home_voice_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "voice",
             ) {
                 VoiceSettings(repository, settings)
@@ -2791,7 +2799,7 @@ private fun SettingsNavGraph(
         composable("clipboard") {
             SettingsScreen(
                 stringResource(R.string.home_clipboard_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "clipboard",
             ) {
                 ClipboardSettings(repository, settings) { navController.navigate(it) }
@@ -2800,7 +2808,7 @@ private fun SettingsNavGraph(
         composable("clipboard/history") {
             SettingsScreen(
                 stringResource(R.string.clipboard_history_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "clipboard/history",
                 subtitle = stringResource(R.string.clipboard_page_history_subtitle),
             ) {
@@ -2810,7 +2818,7 @@ private fun SettingsNavGraph(
         composable("clipboard/chips") {
             SettingsScreen(
                 stringResource(R.string.clipboard_page_chips_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "clipboard/chips",
             ) {
                 ClipboardChipsSettings(repository, settings)
@@ -2819,7 +2827,7 @@ private fun SettingsNavGraph(
         composable("clipboard/rules") {
             SettingsScreen(
                 stringResource(R.string.clipboard_page_rules_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "clipboard/rules",
             ) {
                 ClipboardRulesSettings(repository, settings) { navController.navigate(it) }
@@ -2828,7 +2836,7 @@ private fun SettingsNavGraph(
         composable("expander") {
             SettingsScreen(
                 stringResource(R.string.home_expander_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "expander",
                 subtitle = stringResource(R.string.expander_intro_info),
             ) {
@@ -2839,13 +2847,13 @@ private fun SettingsNavGraph(
             val folderId = backStackEntry.arguments?.getString("folderId")?.toLongOrNull() ?: 0L
             SettingsScreen(
                 stringResource(R.string.expander_folder_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = snippetFolderRoute(folderId),
             ) {
                 SnippetFolderScreen(
                     folderId,
                     onNavigate = { navController.navigate(it) },
-                    onGone = { navController.popBackStack() },
+                    onGone = { navController.goBack() },
                 )
             }
         }
@@ -2859,9 +2867,9 @@ private fun SettingsNavGraph(
             val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
             SettingsScreen(
                 stringResource(R.string.rows_snippet_new_title),
-                { backDispatcher?.onBackPressed() ?: navController.popBackStack() },
+                { if (navController.previousBackStackEntry != null) backDispatcher?.onBackPressed() ?: navController.goBack() },
             ) {
-                SnippetEditor(settings, 0L, folderId) { navController.popBackStack() }
+                SnippetEditor(settings, 0L, folderId) { navController.goBack() }
             }
         }
         composable("expander/edit/{snippetId}") { backStackEntry ->
@@ -2873,16 +2881,16 @@ private fun SettingsNavGraph(
                 stringResource(
                     if (snippetId == 0L) R.string.rows_snippet_new_title else R.string.rows_snippet_edit_title,
                 ),
-                { backDispatcher?.onBackPressed() ?: navController.popBackStack() },
+                { if (navController.previousBackStackEntry != null) backDispatcher?.onBackPressed() ?: navController.goBack() },
                 route = snippetEditRoute(snippetId),
             ) {
-                SnippetEditor(settings, snippetId) { navController.popBackStack() }
+                SnippetEditor(settings, snippetId) { navController.goBack() }
             }
         }
         composable("ai") {
             SettingsScreen(
                 stringResource(R.string.home_ai_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "ai",
             ) {
                 AiHubSettings(repository, settings) { route -> navController.navigate(route) }
@@ -2892,7 +2900,7 @@ private fun SettingsNavGraph(
             var query by rememberSaveable { mutableStateOf("") }
             SettingsScreen(
                 stringResource(R.string.home_tools_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "tools",
                 pinned = { ToolsSearchField(query) { query = it } },
             ) {
@@ -2917,7 +2925,7 @@ private fun SettingsNavGraph(
                 val paint = settings.watch { toolAccentPaint(tool, it) }
                 SettingsScreen(
                     stringResource(toolTitle(tool)),
-                    { navController.popBackStack() },
+                    { navController.goBack() },
                     route = toolRoute(tool),
                     icon = { ToolGlyph(tool, paint?.brush) },
                     // The list row's subtitle lands here, under the heading,
@@ -2948,7 +2956,7 @@ private fun SettingsNavGraph(
                 val head = providerPageHead(settings, tool, key)
                 SettingsScreen(
                     head.title,
-                    { navController.popBackStack() },
+                    { navController.goBack() },
                     route = providerRoute(tool, key),
                     icon = { ProviderTile(head.type) },
                     accent = providerHostAccent(tool, settings),
@@ -2961,7 +2969,7 @@ private fun SettingsNavGraph(
                         settings,
                         tool,
                         key,
-                        onBack = { navController.popBackStack() },
+                        onBack = { navController.goBack() },
                     ) { route -> navController.navigate(route) }
                 }
             }
@@ -2969,7 +2977,7 @@ private fun SettingsNavGraph(
         composable("accessibility") {
             SettingsScreen(
                 stringResource(R.string.home_accessibility_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "accessibility",
             ) {
                 AccessibilitySettings(
@@ -2984,7 +2992,7 @@ private fun SettingsNavGraph(
         composable("privacy") {
             SettingsScreen(
                 stringResource(R.string.home_privacy_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "privacy",
             ) {
                 PrivacySettings(repository, settings) { navController.navigate(it) }
@@ -2993,7 +3001,7 @@ private fun SettingsNavGraph(
         composable("network_activity") {
             SettingsScreen(
                 stringResource(R.string.netlog_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "network_activity",
             ) {
                 NetworkActivityScreen(repository, settings) { navController.navigate(it) }
@@ -3002,7 +3010,7 @@ private fun SettingsNavGraph(
         composable(AUTOMATION_ROUTE) {
             SettingsScreen(
                 stringResource(R.string.automation_actions_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 subtitle = stringResource(R.string.automation_screen_subtitle),
                 route = AUTOMATION_ROUTE,
             ) {
@@ -3012,7 +3020,7 @@ private fun SettingsNavGraph(
         composable("permissions") {
             SettingsScreen(
                 stringResource(R.string.privacy_permissions_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "permissions",
             ) {
                 PermissionsSettings(repository)
@@ -3021,7 +3029,7 @@ private fun SettingsNavGraph(
         composable(AppLockTargets.ROUTE) {
             SettingsScreen(
                 stringResource(R.string.privacy_lock_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = AppLockTargets.ROUTE,
             ) {
                 // Guarded like any other destination: SettingsScreen resolves
@@ -3033,7 +3041,7 @@ private fun SettingsNavGraph(
         composable("notifications") {
             SettingsScreen(
                 stringResource(R.string.home_notifications_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "notifications",
             ) {
                 NotificationSettingsScreen(settings)
@@ -3042,7 +3050,7 @@ private fun SettingsNavGraph(
         composable("datasaver") {
             SettingsScreen(
                 stringResource(R.string.home_datasaver_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "datasaver",
             ) {
                 DataSaverSettingsScreen(repository, settings)
@@ -3051,7 +3059,7 @@ private fun SettingsNavGraph(
         composable("servers") {
             SettingsScreen(
                 stringResource(R.string.servers_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "servers",
             ) {
                 ServersSettingsScreen(repository, settings)
@@ -3060,7 +3068,7 @@ private fun SettingsNavGraph(
         composable(SelectionMacroRoute) {
             SettingsScreen(
                 stringResource(R.string.selection_macros_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = SelectionMacroRoute,
             ) {
                 SelectionMacroSettingsScreen(repository, settings) { navController.navigate(it) }
@@ -3069,7 +3077,7 @@ private fun SettingsNavGraph(
         composable(SelectionMacroActionsRoute) {
             SettingsScreen(
                 stringResource(R.string.selection_macros_actions_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = SelectionMacroActionsRoute,
             ) {
                 SelectionMacroActionsScreen(repository, settings) { navController.navigate(it) }
@@ -3078,7 +3086,7 @@ private fun SettingsNavGraph(
         composable(SelectionMacroAiRoute) {
             SettingsScreen(
                 stringResource(R.string.selection_macros_ai_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = SelectionMacroAiRoute,
             ) {
                 SelectionMacroAiScreen(repository, settings) { navController.navigate(it) }
@@ -3087,7 +3095,7 @@ private fun SettingsNavGraph(
         composable(SelectionMacroIconsRoute) {
             SettingsScreen(
                 stringResource(R.string.selection_macros_icons_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = SelectionMacroIconsRoute,
             ) {
                 SelectionMacroIconsScreen(repository, settings)
@@ -3096,7 +3104,7 @@ private fun SettingsNavGraph(
         composable(SelectionMacroZonesRoute) {
             SettingsScreen(
                 stringResource(R.string.selection_macros_zones_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = SelectionMacroZonesRoute,
             ) {
                 SelectionMacroZonesScreen(repository, settings)
@@ -3105,7 +3113,7 @@ private fun SettingsNavGraph(
         composable("advanced") {
             SettingsScreen(
                 stringResource(R.string.home_advanced_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "advanced",
             ) {
                 AdvancedSettings { route -> navController.navigate(route) }
@@ -3114,7 +3122,7 @@ private fun SettingsNavGraph(
         composable(ExtensionsRoute) {
             SettingsScreen(
                 stringResource(R.string.extensions_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = ExtensionsRoute,
             ) {
                 ExtensionsSettings(repository, settings, onOpenRoute = { navController.navigate(it) }) { extension ->
@@ -3131,7 +3139,7 @@ private fun SettingsNavGraph(
                 // this page is, and the row on the Extensions screen flies it.
                 SettingsScreen(
                     stringResource(extensionTitle(extension)),
-                    { navController.popBackStack() },
+                    { navController.goBack() },
                     route = extensionRoute(extension),
                     icon = {
                         Icon(
@@ -3149,13 +3157,13 @@ private fun SettingsNavGraph(
                     }
                 }
             } else {
-                LaunchedEffect(Unit) { navController.popBackStack() }
+                LaunchedEffect(Unit) { navController.goBack() }
             }
         }
         composable(FloatingButtonRoute) {
             SettingsScreen(
                 stringResource(R.string.floating_button_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = FloatingButtonRoute,
             ) {
                 FloatingButtonSettingsScreen(repository, settings)
@@ -3164,7 +3172,7 @@ private fun SettingsNavGraph(
         composable(ShareSheetRoute) {
             SettingsScreen(
                 stringResource(R.string.share_sheet_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = ShareSheetRoute,
             ) {
                 ShareSheetSettingsScreen(repository, settings)
@@ -3173,7 +3181,7 @@ private fun SettingsNavGraph(
         composable("rows") {
             SettingsScreen(
                 stringResource(R.string.home_rows_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "rows",
             ) {
                 RowsSettings(repository, settings) { navController.navigate(it) }
@@ -3182,7 +3190,7 @@ private fun SettingsNavGraph(
         composable("rows/symbol") {
             SettingsScreen(
                 stringResource(R.string.rows_symbol_row_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "rows/symbol",
             ) {
                 SymbolRowSettings(repository, settings) { navController.navigate(it) }
@@ -3191,7 +3199,7 @@ private fun SettingsNavGraph(
         composable("ai_actions") {
             SettingsScreen(
                 stringResource(R.string.home_screen_ai_actions_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "ai_actions",
             ) {
                 AiActionsSettings(repository, settings, onNavigate = { navController.navigate(it) })
@@ -3200,7 +3208,7 @@ private fun SettingsNavGraph(
         composable("ai_reply_tones") {
             SettingsScreen(
                 stringResource(R.string.toolai_reply_tones_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "ai_reply_tones",
             ) {
                 AiActionsSettings(
@@ -3214,7 +3222,7 @@ private fun SettingsNavGraph(
         composable("ai_history") {
             SettingsScreen(
                 stringResource(R.string.home_screen_ai_history_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "ai_history",
             ) {
                 AiHistoryScreen(repository, settings)
@@ -3223,7 +3231,7 @@ private fun SettingsNavGraph(
         composable("ai_memory") {
             SettingsScreen(
                 stringResource(R.string.toolai_memory_screen_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "ai_memory",
             ) {
                 AiMemoryScreen(repository, settings)
@@ -3241,17 +3249,17 @@ private fun SettingsNavGraph(
                 LaunchedEffect(Unit) {
                     // However it was turned off (#877), a run still out ends here.
                     com.wasimaster.wmkeyboard.app.assistant.SettingsAssistantSession.stop()
-                    navController.popBackStack()
+                    navController.goBack()
                 }
                 return@composable
             }
             val crumbs = LocalSettingsCrumbTrail.current
             val homeTitle = stringResource(CommonR.string.common_settings)
-            LockedRoute("ai_chat", onCancel = { navController.popBackStack() }) {
+            LockedRoute("ai_chat", onCancel = { navController.goBack() }) {
                 com.wasimaster.wmkeyboard.app.assistant.SettingsAssistantScreen(
                     settings = settings,
                     repository = repository,
-                    onBack = { navController.popBackStack() },
+                    onBack = { navController.goBack() },
                     onOpen = { entry ->
                         // As a search result opens: flash the row, then go,
                         // wearing the path the row lives at. The way here
@@ -3266,7 +3274,7 @@ private fun SettingsNavGraph(
             }
         }
         composable("ai_chat") {
-            LockedRoute("ai_chat", onCancel = { navController.popBackStack() }) {
+            LockedRoute("ai_chat", onCancel = { navController.goBack() }) {
                 AiChatListScreen(
                     anim = this,
                     onOpenChat = { id -> navController.navigate("ai_chat/$id") },
@@ -3278,17 +3286,17 @@ private fun SettingsNavGraph(
                             popUpTo("ai_chat") { inclusive = true }
                         }
                     },
-                    onBack = { navController.popBackStack() },
+                    onBack = { navController.goBack() },
                 )
             }
         }
         composable("ai_chat/{conversationId}") { backStackEntry ->
             val raw = backStackEntry.arguments?.getString("conversationId").orEmpty()
-            LockedRoute("ai_chat", onCancel = { navController.popBackStack() }) {
+            LockedRoute("ai_chat", onCancel = { navController.goBack() }) {
                 AiChatScreen(
                     settings = settings,
                     conversationId = raw.toLongOrNull() ?: -1L,
-                    onBack = { navController.popBackStack() },
+                    onBack = { navController.goBack() },
                     onOpenAiSettings = { navController.navigate("tool/${ToolbarTool.AI.name}") },
                 )
             }
@@ -3297,16 +3305,16 @@ private fun SettingsNavGraph(
             val actionId = backStackEntry.arguments?.getString("actionId").orEmpty()
             SettingsScreen(
                 stringResource(R.string.home_screen_ai_action_edit_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = aiActionEditRoute(actionId),
             ) {
-                AiActionEditor(repository, settings, actionId) { navController.popBackStack() }
+                AiActionEditor(repository, settings, actionId) { navController.goBack() }
             }
         }
         composable(AI_BUILT_IN_TOOLS_ROUTE) {
             SettingsScreen(
                 stringResource(R.string.toolai_ai_builtin_screen_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = AI_BUILT_IN_TOOLS_ROUTE,
             ) {
                 AiBuiltInToolSettings(repository, settings)
@@ -3315,7 +3323,7 @@ private fun SettingsNavGraph(
         composable("ai_mcp") {
             SettingsScreen(
                 stringResource(R.string.toolai_ai_mcp_screen_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "ai_mcp",
             ) {
                 AiMcpSettings(repository, settings) { navController.navigate(it) }
@@ -3325,26 +3333,26 @@ private fun SettingsNavGraph(
             val serverId = backStackEntry.arguments?.getString("serverId").orEmpty()
             SettingsScreen(
                 stringResource(R.string.toolai_ai_mcp_edit_screen_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = aiMcpEditRoute(serverId),
             ) {
-                AiMcpEditor(repository, settings, serverId) { navController.popBackStack() }
+                AiMcpEditor(repository, settings, serverId) { navController.goBack() }
             }
         }
         composable("symbol_set_edit/{setId}") { backStackEntry ->
             val setId = backStackEntry.arguments?.getString("setId").orEmpty()
             SettingsScreen(
                 stringResource(R.string.home_screen_symbol_set_edit_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = symbolSetEditRoute(setId),
             ) {
-                SymbolSetEditor(repository, settings, setId) { navController.popBackStack() }
+                SymbolSetEditor(repository, settings, setId) { navController.goBack() }
             }
         }
         composable("modes") {
             SettingsScreen(
                 stringResource(R.string.home_modes_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "modes",
             ) {
                 ModesSettings(repository, settings) { navController.navigate(it) }
@@ -3358,18 +3366,18 @@ private fun SettingsNavGraph(
             SettingsScreen(
                 settings.watch { modeEditTitle(it, modeId) }
                     ?: stringResource(R.string.home_screen_mode_edit_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = modeEditRoute(modeId),
                 icon = modeEditIcon(settings, modeId),
                 iconTile = false,
             ) {
-                ModeEditor(repository, settings, modeId) { navController.popBackStack() }
+                ModeEditor(repository, settings, modeId) { navController.goBack() }
             }
         }
         composable("about") {
             SettingsScreen(
                 stringResource(R.string.home_about_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "about",
             ) {
                 AboutSettings(
@@ -3394,7 +3402,7 @@ private fun SettingsNavGraph(
         composable(TOP_BAR_ROUTE) {
             SettingsScreen(
                 stringResource(R.string.top_bar_screen_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = TOP_BAR_ROUTE,
                 subtitle = stringResource(R.string.top_bar_screen_subtitle),
             ) {
@@ -3405,12 +3413,12 @@ private fun SettingsNavGraph(
             // The screen behind seven taps on the version row. Deliberately
             // absent from the search index and the launcher shortcuts — a
             // secret that can be searched for is a menu entry.
-            KeycapCatcherScreen(settings) { navController.popBackStack() }
+            KeycapCatcherScreen(settings) { navController.goBack() }
         }
         composable("import_hub") {
             SettingsScreen(
                 stringResource(R.string.import_hub_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "import_hub",
             ) {
                 ImportHubScreen { navController.navigate(it) }
@@ -3419,7 +3427,7 @@ private fun SettingsNavGraph(
         composable("storage") {
             SettingsScreen(
                 stringResource(R.string.about_storage_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "storage",
             ) {
                 StorageScreen(repository) { navController.navigate(storageRoute(it)) }
@@ -3428,7 +3436,7 @@ private fun SettingsNavGraph(
         composable("resources") {
             SettingsScreen(
                 stringResource(R.string.about_resources_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "resources",
             ) {
                 ResourcesScreen(useRoot = settings.watch { it.launcher.useRoot }) { navController.navigate(it) }
@@ -3437,7 +3445,7 @@ private fun SettingsNavGraph(
         composable(TOOL_DASHBOARD_ROUTE) {
             SettingsScreen(
                 stringResource(R.string.tool_dashboard_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = TOOL_DASHBOARD_ROUTE,
             ) {
                 ToolDashboardScreen { navController.navigate(it) }
@@ -3448,7 +3456,7 @@ private fun SettingsNavGraph(
             if (tool != null) {
                 SettingsScreen(
                     stringResource(toolTitle(tool)),
-                    { navController.popBackStack() },
+                    { navController.goBack() },
                     route = toolDashboardRoute(tool),
                 ) {
                     ToolDashboardToolScreen(repository, tool) { navController.navigate(it) }
@@ -3458,7 +3466,7 @@ private fun SettingsNavGraph(
         composable(PROVIDER_CREDITS_ROUTE) {
             SettingsScreen(
                 stringResource(R.string.providers_credits_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = PROVIDER_CREDITS_ROUTE,
             ) {
                 ProviderCreditsScreen(settings) { navController.navigate(it) }
@@ -3467,7 +3475,7 @@ private fun SettingsNavGraph(
         composable("debug_info") {
             SettingsScreen(
                 stringResource(R.string.about_debug_info_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "debug_info",
             ) {
                 DebugInfoScreen()
@@ -3476,7 +3484,7 @@ private fun SettingsNavGraph(
         composable("feature_libraries") {
             SettingsScreen(
                 stringResource(R.string.feature_libraries_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "feature_libraries",
             ) {
                 FeatureLibrariesScreen(settings)
@@ -3485,7 +3493,7 @@ private fun SettingsNavGraph(
         composable("statistics") {
             SettingsScreen(
                 stringResource(R.string.statistics_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "statistics",
             ) {
                 StatisticsScreen(
@@ -3509,7 +3517,7 @@ private fun SettingsNavGraph(
             }
             SettingsScreen(
                 stringResource(category?.title ?: R.string.about_storage_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = storageRoute(id),
                 icon = glyph,
                 accent = category?.accent,
@@ -3517,7 +3525,7 @@ private fun SettingsNavGraph(
                 StorageCategoryScreen(id, repository) { route ->
                     // Straight across to the screen that owns the data, rather
                     // than deeper: the storage tree is a way in, not a place.
-                    navController.popBackStack()
+                    navController.goBack()
                     navController.navigate(route)
                 }
             }
@@ -3525,7 +3533,7 @@ private fun SettingsNavGraph(
         composable("debug_log") {
             SettingsScreen(
                 stringResource(R.string.home_screen_debug_log_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "debug_log",
             ) {
                 DebugLogScreen()
@@ -3534,7 +3542,7 @@ private fun SettingsNavGraph(
         composable("licenses") {
             SettingsScreen(
                 stringResource(R.string.home_screen_licenses_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "licenses",
             ) {
                 LicensesScreen { navController.navigate("license_text/$it") }
@@ -3543,7 +3551,7 @@ private fun SettingsNavGraph(
         composable("supporters") {
             SettingsScreen(
                 stringResource(R.string.about_supporters_title),
-                { navController.popBackStack() },
+                { navController.goBack() },
                 route = "supporters",
             ) {
                 SupportersScreen()
@@ -3551,7 +3559,7 @@ private fun SettingsNavGraph(
         }
         composable("license_text/{asset}") { backStackEntry ->
             val asset = backStackEntry.arguments?.getString("asset").orEmpty()
-            SettingsScreen(stringResource(R.string.home_screen_license_title), { navController.popBackStack() }) {
+            SettingsScreen(stringResource(R.string.home_screen_license_title), { navController.goBack() }) {
                 LicenseTextScreen(asset)
             }
         }
