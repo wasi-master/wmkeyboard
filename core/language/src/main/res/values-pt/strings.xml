@@ -82,10 +82,6 @@
         <item quantity="one">%1$d página deslocada no arquivo tem suas chaves em outros lugares que não a página que ela desloca. O aplicativo usa letras maiúsculas lá.</item>
         <item quantity="other">%1$d páginas deslocadas no arquivo têm suas chaves em outros lugares que não as páginas que elas deslocam. O aplicativo usa letras maiúsculas lá.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d tecla tem letras diferentes ao pressionar e segurar enquanto o Shift está ativado no outro teclado. O aplicativo manteve as sem Shift.</item>
-        <item quantity="other">%1$d teclas têm letras diferentes ao pressionar e segurar enquanto o Shift está ativado no outro teclado. O aplicativo manteve as sem Shift.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">O outro teclado mede as larguras das teclas de forma diferente. O aplicativo alterou as larguras para se ajustar a esta grade.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d tecla de ponto braille na camada %2$s tem um número de ponto fora do intervalo de 1 a 6.</item>

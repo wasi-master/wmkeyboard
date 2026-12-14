@@ -86,10 +86,6 @@
         <item quantity="one">%1$d halaman yang digeser dalam file memiliki kunci di tempat lain selain halaman yang digesernya. Aplikasi menggunakan huruf kapital di sana sebagai gantinya.</item>
         <item quantity="other">%1$d halaman yang digeser dalam file memiliki kunci di tempat lain selain halaman yang digesernya. Aplikasi menggunakan huruf kapital di sana sebagai gantinya.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d tombol memiliki huruf tekan-dan-tahan yang berbeda saat shift ditekan di papan ketik lain. Aplikasi menyimpan yang tidak di-shift.</item>
-        <item quantity="other">%1$d tombol memiliki huruf tekan-dan-tahan yang berbeda saat shift ditekan di papan ketik lain. Aplikasi menyimpan yang tidak di-shift.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Papan ketik lain mengukur lebar tombol secara berbeda. Aplikasi mengubah lebar tersebut agar sesuai dengan kisi ini.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d tombol titik braille di lapisan %2$s memiliki nomor titik di luar 1 hingga 6.</item>

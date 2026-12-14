@@ -6,6 +6,7 @@ import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
 import com.wasimaster.wmkeyboard.core.layout.LayoutSpec
+import com.wasimaster.wmkeyboard.core.layout.holdTexts
 import com.wasimaster.wmkeyboard.core.layout.numberRowFor
 import com.wasimaster.wmkeyboard.core.layout.shiftTyped
 
@@ -291,7 +292,7 @@ class KeyProximity private constructor(
                 if (key.action != KeyAction.Text) continue
                 val typed = (key.output ?: key.label).singleOrNull() ?: continue
                 val script = Character.UnicodeScript.of(typed.code)
-                for (other in listOfNotNull(key.shiftTyped, key.hint) + key.longPress) {
+                for (other in listOfNotNull(key.shiftTyped, key.hint) + key.holdTexts()) {
                     val letter = other.singleOrNull() ?: continue
                     if (!Character.isLetter(letter) || letter.lowercaseChar() == typed.lowercaseChar()) continue
                     // A digit on the number row has no script of its own to keep to.

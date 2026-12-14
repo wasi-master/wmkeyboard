@@ -86,10 +86,6 @@
         <item quantity="one">%1$d pagină deplasată din fișier are tastele în alte locuri decât pagina pe care o deplasează. Aplicația folosește litere mari acolo.</item>
         <item quantity="other">%1$d pagini deplasate din fișier au tastele în alte locuri decât paginile pe care le deplasează. Aplicația folosește litere mari acolo.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d tastă are litere diferite la apăsare lungă în timp ce tasta Shift este activată în cealaltă tastatură. Aplicația le-a păstrat pe cele fără Shift.</item>
-        <item quantity="other">%1$d taste au litere diferite la apăsare lungă în timp ce tasta Shift este activată în cealaltă tastatură. Aplicația le-a păstrat pe cele fără Shift.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Cealaltă tastatură măsoară lățimile tastelor diferit. Aplicația a modificat lățimile pentru a se potrivi acestei grile.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d tastă cu punct Braille din stratul %2$s are un număr de punct în afara intervalului 1-6.</item>

@@ -272,7 +272,7 @@ class AssetLayoutHygieneTest {
                     .flatMap { it.rows.flatten() }
                     .flatMap { key ->
                         listOfNotNull(key.label, key.shiftLabel, key.output) +
-                            key.longPress + key.flick.values + key.flickShift.values
+                            key.longPress + key.shiftLongPress + key.flick.values + key.flickShift.values
                     }
                     .filter { it.length == 1 && it[0].isLetter() && it[0] !in 'a'..'z' && it[0] !in 'A'..'Z' }
                     .distinct()

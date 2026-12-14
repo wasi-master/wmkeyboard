@@ -96,6 +96,7 @@ fun Key.withAddressHold(hold: Key): Key {
     if (hold.holdAsLaidOut) {
         return copy(
             longPress = hold.longPress,
+            shiftLongPress = hold.shiftLongPress,
             actionAlternates = hold.actionAlternates,
             actionAlternatesAt = hold.actionAlternatesAt,
             actionAlternatesFirst = hold.actionAlternatesFirst,

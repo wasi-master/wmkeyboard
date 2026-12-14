@@ -86,10 +86,6 @@
         <item quantity="one">%1$d pàgina desplaçada al fitxer té les seves tecles en llocs diferents de la pàgina que desplaça. L\'aplicació hi utilitza lletres majúscules.</item>
         <item quantity="other">%1$d pàgines desplaçades al fitxer tenen les seves tecles en llocs diferents de les pàgines que desplacen. L\'aplicació hi utilitza lletres majúscules.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d tecla té lletres diferents en prémer i mantenir premut mentre la tecla de majúscules està activada en l\'altre teclat. L\'aplicació ha mantingut les que no tenen majúscules.</item>
-        <item quantity="other">%1$d tecles tenen lletres diferents en prémer i mantenir premut mentre la tecla de majúscules està activada en l\'altre teclat. L\'aplicació ha mantingut les que no tenen majúscules.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">L\'altre teclat mesura les amplades de les tecles de manera diferent. L\'aplicació ha canviat les amplades per ajustar-se a aquesta graella.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d tecla de punt braille a la capa %2$s té un número de punt fora de l\'1 al 6.</item>

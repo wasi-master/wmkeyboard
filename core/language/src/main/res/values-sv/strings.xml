@@ -86,10 +86,6 @@
         <item quantity="one">%1$d förskjuten sida i filen har sina nycklar på andra platser än sidan den förskjuter. Appen använder versaler där istället.</item>
         <item quantity="other">%1$d förskjutna sidor i filen har sina nycklar på andra platser än sidorna de förskjuter. Appen använder versaler där istället.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d tangent har andra tryck-och-håll-bokstäver medan skift är nedtryckt i det andra tangentbordet. Appen behöll de oskiftade.</item>
-        <item quantity="other">%1$d tangenter har andra tryck-och-håll-bokstäver medan skift är nedtryckt i det andra tangentbordet. Appen behöll de oskiftade.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Det andra tangentbordet mäter tangentbredder annorlunda. Appen ändrade bredderna för att passa detta rutnät.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d punktskriftstangent i %2$s-lagret har ett punktnummer utanför 1 till 6.</item>

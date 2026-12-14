@@ -263,7 +263,7 @@ object LayoutJsonSchema {
     /** [shape] with the texts that may carry a label marked, for the key properties that take them. */
     private fun withLabels(owner: String, name: String, shape: JsonShape): JsonShape = when {
         owner != "Key" -> shape
-        name == KeyTexts.LONG_PRESS && shape is ListShape -> ListShape(labelledText)
+        (name == KeyTexts.LONG_PRESS || name == KeyTexts.SHIFT_LONG_PRESS) && shape is ListShape -> ListShape(labelledText)
         (name == KeyTexts.FLICK || name == KeyTexts.FLICK_SHIFT) && shape is MapShape -> MapShape(shape.key, labelledText)
         else -> shape
     }

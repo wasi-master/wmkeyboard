@@ -21,6 +21,7 @@ import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.alternateEntries
 import com.wasimaster.wmkeyboard.core.layout.holdRepeats
 import com.wasimaster.wmkeyboard.core.layout.opensAlternatesPopup
+import com.wasimaster.wmkeyboard.core.layout.underShift
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import kotlin.math.abs
 import kotlin.math.max
@@ -262,7 +263,7 @@ internal class KeyGridFocus {
         if (alternatesOpen) return true
         val key = focusedKey ?: return false
         val at = cell.value ?: return false
-        if (!key.opensAlternatesPopup() || key.alternateEntries().isEmpty()) return false
+        if (!key.opensAlternatesPopup() || key.underShift(false).alternateEntries().isEmpty()) return false
         hold.open()
         alternates.value = RingAlternates(key, at)
         return true

@@ -86,10 +86,6 @@
         <item quantity="one">Ukurasa %1$d uliopinduliwa kwenye faili una funguo zake katika maeneo mengine badala ya ukurasa unaopinduliwa. Programu hutumia herufi kubwa hapo badala yake.</item>
         <item quantity="other">Kurasa %1$d zilizopinduliwa kwenye faili zina funguo zake katika maeneo mengine badala ya kurasa zinazopinduliwa. Programu hutumia herufi kubwa hapo badala yake.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">Ufunguo %1$d una herufi tofauti za kubonyeza-na-kushikilia wakati shift imeshushwa kwenye kibodi nyingine. Programu imehifadhi zile ambazo hazijabadilishwa.</item>
-        <item quantity="other">Funguo %1$d zina herufi tofauti za kubonyeza-na-kushikilia wakati shift imeshushwa kwenye kibodi nyingine. Programu imehifadhi zile ambazo hazijabadilishwa.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Kibodi nyingine hupima upana wa vitufe kwa njia tofauti. Programu imebadilisha upana ili kutoshea gridi hii.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">Ufunguo wa nukta ya braille %1$d katika safu ya %2$s una namba ya nukta nje ya 1 hadi 6.</item>

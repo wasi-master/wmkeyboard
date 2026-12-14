@@ -35,10 +35,6 @@
         <item quantity="one">L\'application a omis %1$d page pour une touche telle que Verr. Maj. ou Ctrl. Ce clavier n\'a pas de page pour cette touche.</item>
         <item quantity="other">L\'application a omis %1$d pages pour des touches telles que Verr. Maj. ou Ctrl. Ce clavier n\'a pas de page pour ces touches.</item>
     </plurals>
-    <plurals name="core_lang_foreign_k3_reorder_dropped">
-        <item quantity="one">L\'application a omis %1$d règle qui place les signes dans leur ordre d\'écriture. Ce clavier inscrit les signes dans l\'ordre où vous les tapez.</item>
-        <item quantity="other">L\'application a omis %1$d règles qui placent les signes dans leur ordre d\'écriture. Ce clavier inscrit les signes dans l\'ordre où vous les tapez.</item>
-    </plurals>
     <plurals name="core_lang_foreign_k3_transforms_dead_keys">
         <item quantity="one">%1$d règle ajoute un accent sur la lettre suivante. Ici, la touche qui l\'initialise est une touche morte.</item>
         <item quantity="other">%1$d règles ajoutent un accent sur la lettre suivante. Ici, les touches qui les initialisent sont des touches mortes.</item>
@@ -85,10 +81,6 @@
     <plurals name="core_lang_foreign_shifted_pages_dropped">
         <item quantity="one">%1$d page décalée dans le fichier a ses touches à d\'autres endroits que la page qu\'elle décale. L\'application utilise des lettres majuscules à la place.</item>
         <item quantity="other">%1$d pages décalées dans le fichier ont leurs touches à d\'autres endroits que les pages qu\'elles décalent. L\'application utilise des lettres majuscules à la place.</item>
-    </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d touche a des lettres différentes lors d\'un appui long lorsque la touche Maj est activée sur l\'autre clavier. L\'application a conservé celles sans Maj.</item>
-        <item quantity="other">%1$d touches ont des lettres différentes lors d\'un appui long lorsque la touche Maj est activée sur l\'autre clavier. L\'application a conservé celles sans Maj.</item>
     </plurals>
     <string name="core_lang_foreign_widths_scaled">L\'autre clavier mesure les largeurs de touches différemment. L\'application a modifié les largeurs pour s\'adapter à cette grille.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">

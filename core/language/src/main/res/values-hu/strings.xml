@@ -86,10 +86,6 @@
         <item quantity="one">A fájlban lévő %1$d eltolt oldal kulcsai máshol találhatók, mint az oldal, amelyet eltolnak. Az alkalmazás helyette nagybetűket használ.</item>
         <item quantity="other">A fájlban lévő %1$d eltolt oldal kulcsai máshol találhatók, mint az oldalak, amelyeket eltolnak. Az alkalmazás helyette nagybetűket használ.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d billentyűnek eltérő nyomva tartási betűi vannak, miközben a Shift le van nyomva a másik billentyűzeten. Az alkalmazás megtartotta a nem eltoltakat.</item>
-        <item quantity="other">%1$d billentyűnek eltérő nyomva tartási betűi vannak, miközben a Shift le van nyomva a másik billentyűzeten. Az alkalmazás megtartotta a nem eltoltakat.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">A másik billentyűzet eltérően méri a billentyűszélességeket. Az alkalmazás módosította a szélességeket, hogy illeszkedjenek ehhez a rácshoz.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">A(z) %2$s rétegben lévő %1$d braille-pont billentyű pontszáma kívül esik az 1-6 tartományon.</item>

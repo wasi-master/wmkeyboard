@@ -254,13 +254,6 @@
          layout's number row. Layout and size is the name of a settings screen. -->
     <string name="core_lang_foreign_number_row_kept">The file\'s row of numbers is this layout\'s number row. It shows while the number row is on in Layout and size.</string>
 
-    <!-- The file gives a key different press-and-hold letters while shift is
-         down. This keyboard has one list per key, so the unshifted one is kept.
-         %1$d is the number of keys, and picks the wording. -->
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d key has different press-and-hold letters while shift is down in the other keyboard. The app kept the unshifted ones.</item>
-        <item quantity="other">%1$d keys have different press-and-hold letters while shift is down in the other keyboard. The app kept the unshifted ones.</item>
-    </plurals>
     <!-- A Multiling O key can do one thing on a tap and others on a swipe.
          Here a delete key and a space bar use their swipes for other jobs. -->
     <plurals name="core_lang_foreign_gestures_dropped">

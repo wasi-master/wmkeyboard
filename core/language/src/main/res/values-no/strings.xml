@@ -86,10 +86,6 @@
         <item quantity="one">%1$d forskjøvet side i filen har tastene sine på andre steder enn siden den forskyver. Appen bruker store bokstaver der i stedet.</item>
         <item quantity="other">%1$d forskjøvede sider i filen har tastene sine på andre steder enn sidene de forskyver. Appen bruker store bokstaver der i stedet.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d tast har andre bokstaver ved langt trykk mens shift er aktivert i det andre tastaturet. Appen beholdt de ushiftede.</item>
-        <item quantity="other">%1$d taster har andre bokstaver ved langt trykk mens shift er aktivert i det andre tastaturet. Appen beholdt de ushiftede.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Det andre tastaturet måler tastbredder annerledes. Appen endret breddene for å passe til dette rutenettet.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d punktskrift-tast i %2$s-laget har et punktnummer utenfor 1 til 6.</item>

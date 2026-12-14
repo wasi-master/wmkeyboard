@@ -86,10 +86,6 @@
         <item quantity="one">ファイル内のシフトされたページ %1$d つにおいて、キーがシフト対象のページとは異なる場所にあります。代わりに大文字が使用されます。</item>
         <item quantity="other">ファイル内のシフトされたページ %1$d つにおいて、キーがシフト対象のページとは異なる場所にあります。代わりに大文字が使用されます。</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">他のキーボードでShiftキーを押した際に、%1$d個のキーの長押し文字が異なります。アプリはShiftを押さない状態の文字を保持しました。</item>
-        <item quantity="other">他のキーボードでShiftキーを押した際に、%1$d個のキーの長押し文字が異なります。アプリはShiftを押さない状態の文字を保持しました。</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">他のキーボードはキー幅の測定方法が異なります。アプリはこのグリッドに合わせて幅を変更しました。</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%2$s レイヤー内の %1$d 個の点字キーに、1〜6以外の点番号が含まれています。</item>

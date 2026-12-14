@@ -86,10 +86,6 @@
         <item quantity="one">%1$d trang bị dịch chuyển trong tệp có các phím ở những vị trí khác với trang mà nó dịch chuyển. Ứng dụng sử dụng chữ in hoa ở đó thay thế.</item>
         <item quantity="other">%1$d trang bị dịch chuyển trong tệp có các phím ở những vị trí khác với các trang mà chúng dịch chuyển. Ứng dụng sử dụng chữ in hoa ở đó thay thế.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d phím có các chữ cái nhấn giữ khác nhau khi phím shift được bật trong bàn phím khác. Ứng dụng đã giữ lại các chữ cái không có shift.</item>
-        <item quantity="other">%1$d phím có các chữ cái nhấn giữ khác nhau khi phím shift được bật trong bàn phím khác. Ứng dụng đã giữ lại các chữ cái không có shift.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Bàn phím khác đo chiều rộng phím theo cách khác. Ứng dụng đã thay đổi chiều rộng để phù hợp với lưới này.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d phím chấm braille trong lớp %2$s có số chấm nằm ngoài phạm vi từ 1 đến 6.</item>

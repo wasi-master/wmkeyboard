@@ -86,10 +86,6 @@
         <item quantity="one">%1$d pārbīdītajā faila lapā taustiņi atrodas citās vietās nekā lapā, kuru tā pārbīda. Lietotne tur izmanto lielos burtus.</item>
         <item quantity="other">%1$d pārbīdītajās faila lapās taustiņi atrodas citās vietās nekā lapās, kuras tās pārbīda. Lietotne tur izmanto lielos burtus.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d taustiņam ir atšķirīgi nospiešanas un turēšanas burti, kamēr citā tastatūrā ir nospiests Shift. Lietotne saglabāja tos, kas ir bez Shift.</item>
-        <item quantity="other">%1$d taustiņiem ir atšķirīgi nospiešanas un turēšanas burti, kamēr citā tastatūrā ir nospiests Shift. Lietotne saglabāja tos, kas ir bez Shift.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Otra tastatūra mēra taustiņu platumu atšķirīgi. Lietotne mainīja platumus, lai tie atbilstu šim režģim.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d Braila raksta punkta taustiņam %2$s slānī ir punkta numurs ārpus diapazona no 1 līdz 6.</item>

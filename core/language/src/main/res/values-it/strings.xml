@@ -86,10 +86,6 @@
         <item quantity="one">%1$d pagina spostata nel file ha i suoi tasti in posti diversi rispetto alla pagina che sposta. L\'app usa lettere maiuscole lì.</item>
         <item quantity="other">%1$d pagine spostate nel file hanno i loro tasti in posti diversi rispetto alle pagine che spostano. L\'app usa lettere maiuscole lì.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d tasto ha lettere diverse alla pressione prolungata mentre il tasto Maiusc è attivo nell\'altra tastiera. L\'app ha mantenuto quelle senza Maiusc.</item>
-        <item quantity="other">%1$d tasti hanno lettere diverse alla pressione prolungata mentre il tasto Maiusc è attivo nell\'altra tastiera. L\'app ha mantenuto quelle senza Maiusc.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">L\'altra tastiera misura le larghezze dei tasti in modo diverso. L\'app ha modificato le larghezze per adattarle a questa griglia.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d tasto punto braille nel livello %2$s ha un numero di punto al di fuori dell\'intervallo 1-6.</item>

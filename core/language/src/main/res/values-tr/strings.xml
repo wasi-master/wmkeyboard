@@ -86,10 +86,6 @@
         <item quantity="one">Dosyadaki %1$d kaydırılmış sayfanın tuşları, kaydırdığı sayfadan farklı yerlerde bulunuyor. Uygulama orada bunun yerine büyük harfler kullanıyor.</item>
         <item quantity="other">Dosyadaki %1$d kaydırılmış sayfanın tuşları, kaydırdıkları sayfalardan farklı yerlerde bulunuyor. Uygulama orada bunun yerine büyük harfler kullanıyor.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">Diğer klavyede shift tuşuna basıldığında %1$d tuşun farklı basılı tutma harfleri var. Uygulama, shift tuşuna basılmamış olanları korudu.</item>
-        <item quantity="other">Diğer klavyede shift tuşuna basıldığında %1$d tuşun farklı basılı tutma harfleri var. Uygulama, shift tuşuna basılmamış olanları korudu.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Diğer klavye, tuş genişliklerini farklı ölçer. Uygulama, bu ızgaraya uyması için genişlikleri değiştirdi.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%2$s katmanındaki %1$d braille nokta tuşu, 1 ile 6 dışında bir nokta numarasına sahip.</item>

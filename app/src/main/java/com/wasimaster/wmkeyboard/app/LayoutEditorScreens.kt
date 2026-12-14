@@ -291,6 +291,8 @@ import com.wasimaster.wmkeyboard.core.layout.CornerHintSource
 import com.wasimaster.wmkeyboard.core.layout.cornerText
 import com.wasimaster.wmkeyboard.core.layout.drawsCorner
 import com.wasimaster.wmkeyboard.core.layout.shiftCorner
+import com.wasimaster.wmkeyboard.core.layout.underShift
+import com.wasimaster.wmkeyboard.core.layout.withShiftHold
 import com.wasimaster.wmkeyboard.core.layout.invisibleCharacterName
 import com.wasimaster.wmkeyboard.core.layout.labelOf
 import com.wasimaster.wmkeyboard.core.layout.shiftDrawn
@@ -2835,6 +2837,15 @@ internal fun KeyLayoutEditorScreen(
             editOnce = { transform -> edit(transform) },
         )
     }
+    // A key with another popup for Shift has that one edited while the preview
+    // shows the shift plane.
+    val shiftHoldTarget = selection?.takeIf { addressTarget == null && showShift && panelKind == null }?.let { ref ->
+        selectedKey?.takeIf { it.shiftLongPress.isNotEmpty() }?.let { key ->
+            PopupTarget(key.underShift(true), (boardKey(ref) ?: key).underShift(true)) { change ->
+                changeKey(ref) { it.withShiftHold(change) }
+            }
+        }
+    }
     val popupTarget: PopupTarget? = when {
         !popups -> null
         panelKind != null && sharedPanelGrid != null -> panelSelection?.let { ref ->
@@ -2847,6 +2858,7 @@ internal fun KeyLayoutEditorScreen(
             PopupTarget(key, drawn ?: key) { change -> changeExtraKey(shownExtraSel, change) }
         }
         addressTarget != null -> addressTarget
+        shiftHoldTarget != null -> shiftHoldTarget
         else -> selection?.let { ref ->
             selectedKey?.let { key -> PopupTarget(key, boardKey(ref) ?: key) { change -> changeKey(ref, change) } }
         }
@@ -3255,7 +3267,7 @@ internal fun KeyLayoutEditorScreen(
             enter = board?.enter ?: EditorEnterFace.Plain,
             popupOnly = popups,
             editsPopup = editsPopups && !board.previewsPopupOf(selectedKey),
-            addressTarget = addressTarget,
+            holdTarget = addressTarget ?: shiftHoldTarget,
             addAlternateFocus = addAlternateFocus,
             onChange = { change -> changeKey(ref, change) },
             onMove = { delta ->
@@ -6289,7 +6301,7 @@ internal fun EditorKeyCell(
             null
         } else {
             // The shift view shows what Shift does to a hint it repeats (#1591).
-            key.cornerText(
+            key.underShift(showShift).cornerText(
                 mode = if (showShift) face.shiftHints else ShiftHintMode.KEEP,
                 cased = showShift,
                 source = face.hintSource,
@@ -6996,10 +7008,11 @@ internal fun KeyEditSheet(
      */
     editsPopup: Boolean = true,
     /**
-     * In an address field, what the layout hangs on this key there: the popup
-     * to show and edit in place of the key's own.
+     * The popup to show and edit in place of the key's own: what the layout
+     * hangs on this key in an address field ([PopupTarget.address]), or the one
+     * it has for Shift, on the shift plane.
      */
-    addressTarget: PopupTarget? = null,
+    holdTarget: PopupTarget? = null,
     /** Takes the focus to the field a new alternate is typed in. */
     addAlternateFocus: FocusRequester? = null,
 ) {
@@ -7026,19 +7039,20 @@ internal fun KeyEditSheet(
 
     if (popupOnly) {
         KeyPopupSheet(
-            key = addressTarget?.key ?: key,
+            key = holdTarget?.key ?: key,
             ref = ref,
-            shown = addressTarget?.shown ?: boardKey ?: key,
+            shown = holdTarget?.shown ?: boardKey ?: key,
             title = title,
             settings = settings,
             themeId = themeId,
-            editsPopup = addressTarget != null || editsPopup,
-            address = addressTarget,
+            editsPopup = holdTarget != null || editsPopup,
+            address = holdTarget?.takeIf { it.address },
             addAlternateFocus = addAlternateFocus,
             secondaryLayouts = secondaryLayouts,
             keyboardModes = keyboardModes,
             onDismiss = onDismiss,
-            onChange = addressTarget?.change ?: onChange,
+            shiftHold = { shiftHoldRows(key, ref, holdTarget, onChange) },
+            onChange = holdTarget?.change ?: onChange,
         )
         return
     }
@@ -7288,19 +7302,20 @@ internal fun KeyEditSheet(
         // popup would never open — see [Key.canHoldAlternates].
         if (key.canHoldAlternates()) {
             holdEntryRows(
-                key = addressTarget?.key ?: key,
+                key = holdTarget?.key ?: key,
                 ref = ref,
-                shown = addressTarget?.shown ?: shown,
+                shown = holdTarget?.shown ?: shown,
                 settings = settings,
                 themeId = themeId,
                 popupOpen = false,
-                editsPopup = addressTarget != null || editsPopup,
-                address = addressTarget,
+                editsPopup = holdTarget != null || editsPopup,
+                address = holdTarget?.takeIf { it.address },
                 addAlternateFocus = addAlternateFocus,
                 secondaryLayouts = secondaryLayouts,
                 keyboardModes = keyboardModes,
-                onChange = onChange,
+                onChange = holdTarget?.change ?: onChange,
             )
+            shiftHoldRows(key, ref, holdTarget, onChange)
         }
         // The corner hint: its own text, its icon, and whether it is drawn.
         if (!isField) {

@@ -20,6 +20,7 @@ package com.wasimaster.wmkeyboard.core.layout
 /** This key with the popup of [other]: its entries, their order and labels, and whether its corner shows one. */
 fun Key.withHoldOf(other: Key): Key = copy(
     longPress = other.longPress,
+    shiftLongPress = other.shiftLongPress,
     actionAlternates = other.actionAlternates,
     actionAlternatesAt = other.actionAlternatesAt,
     actionAlternatesFirst = other.actionAlternatesFirst,
@@ -28,6 +29,16 @@ fun Key.withHoldOf(other: Key): Key = copy(
     // A Keyman key keeps the keys of its popup in its action.
     action = other.action,
 )
+
+/**
+ * This key after [change] was made to it as [underShift] draws it: what the
+ * change did to the characters lands in [Key.shiftLongPress], and the rest of
+ * it, the actions and the labels, is the key's own.
+ */
+fun Key.withShiftHold(change: (Key) -> Key): Key {
+    val changed = change(underShift(true))
+    return changed.copy(longPress = longPress, shiftLongPress = changed.longPress)
+}
 
 /**
  * Whether this key's popup can be edited entry by entry. A Keyman key's

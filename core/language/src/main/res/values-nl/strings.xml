@@ -86,10 +86,6 @@
         <item quantity="one">%1$d verschoven pagina in het bestand heeft toetsen op andere plaatsen dan de pagina die het verschuift. De app gebruikt daar in plaats daarvan hoofdletters.</item>
         <item quantity="other">%1$d verschoven pagina\'s in het bestand hebben toetsen op andere plaatsen dan de pagina\'s die ze verschuiven. De app gebruikt daar in plaats daarvan hoofdletters.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d toets heeft andere letters bij ingedrukt houden terwijl shift is ingeschakeld in het andere toetsenbord. De app heeft de niet-verschoven letters behouden.</item>
-        <item quantity="other">%1$d toetsen hebben andere letters bij ingedrukt houden terwijl shift is ingeschakeld in het andere toetsenbord. De app heeft de niet-verschoven letters behouden.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Het andere toetsenbord meet toetsbreedtes anders. De app heeft de breedtes aangepast aan dit raster.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d braillepunt-toets in de %2$s-laag heeft een puntnummer buiten 1 tot 6.</item>

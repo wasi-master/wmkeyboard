@@ -24,6 +24,31 @@ class HoldEditsTest {
         }
     }
 
+    @Test
+    fun `a key opens its Shift popup only while Shift is on`() {
+        val e = Key("े", shiftLabel = "ए", longPress = listOf("ॅ"), shiftLongPress = listOf("ऍ", "ऎ"))
+        assertSame(e, e.underShift(false))
+        assertEquals(listOf("ऍ", "ऎ"), e.underShift(true).order())
+        assertEquals(listOf("ॅ", "ऍ", "ऎ"), e.holdTexts())
+        val plain = Key("a", longPress = listOf("à"))
+        assertSame(plain, plain.underShift(true))
+        val only = Key("a", shiftLongPress = listOf("Æ"))
+        assertTrue(only.opensAlternatesPopup())
+        assertEquals(listOf("Æ"), only.underShift(false).order())
+    }
+
+    @Test
+    fun `an edit to the Shift popup leaves the other one alone`() {
+        val e = Key("े", longPress = listOf("ॅ"), shiftLongPress = listOf("ऍ", "ऎ"))
+        val shown = e.underShift(true)
+        val edited = e.withShiftHold { it.withHoldMoved(shown, from = 1, to = 0) }
+        assertEquals(listOf("ॅ"), edited.longPress)
+        assertEquals(listOf("ऎ", "ऍ"), edited.shiftLongPress)
+        val added = e.withShiftHold { it.withHoldText("ऐ") }
+        assertEquals(listOf("ॅ"), added.longPress)
+        assertEquals(listOf("ऍ", "ऎ", "ऐ"), added.shiftLongPress)
+    }
+
     private val own = Key("a", longPress = listOf("@", "à", "á"))
 
     /** [own] as the keyboard draws it: an accent and a shortcut added after its entries. */

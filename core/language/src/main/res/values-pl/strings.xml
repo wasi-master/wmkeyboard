@@ -86,10 +86,6 @@
         <item quantity="one">%1$d przesunięta strona w pliku ma swoje klawisze w innych miejscach niż strona, którą przesuwa. Aplikacja używa tam wielkich liter.</item>
         <item quantity="other">%1$d przesuniętych stron w pliku ma swoje klawisze w innych miejscach niż strony, które przesuwają. Aplikacja używa tam wielkich liter.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d klawisz ma inne litery przy naciśnięciu i przytrzymaniu, gdy włączony jest Shift w innej klawiaturze. Aplikacja zachowała te bez Shift.</item>
-        <item quantity="other">%1$d klawiszy ma inne litery przy naciśnięciu i przytrzymaniu, gdy włączony jest Shift w innej klawiaturze. Aplikacja zachowała te bez Shift.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Inna klawiatura mierzy szerokość klawiszy inaczej. Aplikacja zmieniła szerokości, aby dopasować je do tej siatki.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d klawisz punktu brajlowskiego w warstwie %2$s ma numer punktu spoza zakresu 1-6.</item>

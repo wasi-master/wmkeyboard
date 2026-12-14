@@ -86,10 +86,6 @@
         <item quantity="one">Tiedoston %1$d siirretyllä sivulla on näppäimet eri paikoissa kuin sivulla, jota se siirtää. Sovellus käyttää siellä sen sijaan isoja kirjaimia.</item>
         <item quantity="other">Tiedoston %1$d siirretyllä sivulla on näppäimet eri paikoissa kuin sivuilla, joita ne siirtävät. Sovellus käyttää siellä sen sijaan isoja kirjaimia.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d näppäimellä on eri paina-ja-pidä-kirjaimet, kun vaihtonäppäin on pohjassa toisessa näppäimistössä. Sovellus säilytti alkuperäiset.</item>
-        <item quantity="other">%1$d näppäimellä on eri paina-ja-pidä-kirjaimet, kun vaihtonäppäin on pohjassa toisessa näppäimistössä. Sovellus säilytti alkuperäiset.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Toinen näppäimistö mittaa näppäinten leveydet eri tavalla. Sovellus muutti leveyksiä sopimaan tähän ruudukkoon.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d pistekirjoitusnäppäin %2$s-tasossa sisältää pistenumeron välillä 1–6.</item>

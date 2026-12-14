@@ -86,10 +86,6 @@
         <item quantity="one">文件中有 %1$d 个移位页面，其按键位置与它所移位的页面不同。应用将在该处使用大写字母。</item>
         <item quantity="other">文件中有 %1$d 个移位页面，其按键位置与它们所移位的页面不同。应用将在该处使用大写字母。</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">在其他键盘中，有 %1$d 个按键在按下 Shift 键时具有不同的长按字母。应用保留了未按下 Shift 时的字母。</item>
-        <item quantity="other">在其他键盘中，有 %1$d 个按键在按下 Shift 键时具有不同的长按字母。应用保留了未按下 Shift 时的字母。</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">其他键盘的按键宽度测量方式不同。应用已调整宽度以适应此网格。</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%2$s 层中的 %1$d 个盲文点位键的点数超出了 1 到 6 的范围。</item>

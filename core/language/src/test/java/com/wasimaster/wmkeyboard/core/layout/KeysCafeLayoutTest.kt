@@ -275,16 +275,17 @@ class KeysCafeLayoutTest {
     }
 
     @Test
-    fun `shifted popups that are only capitals are no loss`() {
+    fun `a popup of its own under shift is kept, and one that is only capitals is not`() {
         val same = converted(
             share(row(ROW_LETTERS, key("y", 'y'.code, bubbles = listOf("ý"), upperBubbles = listOf("Ý")), space(), delete())),
         )
-        assertTrue(same.notes.none { it.pluralsRes == R.plurals.core_lang_foreign_shifted_popups_dropped })
+        assertEquals(emptyList<String>(), same.keys().first { it.label == "y" }.shiftLongPress)
         val different = converted(
             share(row(ROW_LETTERS, key("s", 's'.code, bubbles = listOf("ß"), upperBubbles = listOf("§")), space(), delete())),
         )
-        val note = different.notes.first { it.pluralsRes == R.plurals.core_lang_foreign_shifted_popups_dropped }
-        assertEquals(1, note.quantity)
+        val s = different.keys().first { it.label == "s" }
+        assertEquals(listOf("ß"), s.longPress)
+        assertEquals(listOf("§"), s.shiftLongPress)
     }
 
     // ---- widths ----

@@ -86,10 +86,6 @@
         <item quantity="one">%1$d paslinktas failo puslapis turi klavišus kitose vietose nei puslapis, kurį jis paslenka. Programa ten naudoja didžiąsias raides.</item>
         <item quantity="other">%1$d paslinktų failo puslapių turi klavišus kitose vietose nei puslapiai, kuriuos jie paslenka. Programa ten naudoja didžiąsias raides.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d klavišas turi kitas paspaudimo ir palaikymo raides, kai kitoje klaviatūroje įjungtas „Shift“. Programa išsaugojo nepaslinktas raides.</item>
-        <item quantity="other">%1$d klavišai turi kitas paspaudimo ir palaikymo raides, kai kitoje klaviatūroje įjungtas „Shift“. Programa išsaugojo nepaslinktas raides.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Kita klaviatūra klavišų plotį matuoja kitaip. Programa pakeitė plotį, kad jis atitiktų šį tinklelį.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d Brailio rašto taško klavišas %2$s sluoksnyje turi taško numerį ne nuo 1 iki 6.</item>

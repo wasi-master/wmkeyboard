@@ -27,13 +27,13 @@ import kotlinx.serialization.json.put
 /**
  * Labels for the texts a key types other than by its tap (issue #1609).
  *
- * In a file, an entry of `longPress`, `flick` or `flickShift` may be a plain
- * string or `{"label": "…", "text": "…"}`: what the key draws for the entry, and
- * what it types. An Urdu popup needs it to tell ہ from ە, which look alike on
+ * In a file, an entry of `longPress`, `shiftLongPress`, `flick` or `flickShift`
+ * may be a plain string or `{"label": "…", "text": "…"}`: what the key draws for
+ * the entry, and what it types. An Urdu popup needs it to tell ہ from ە, which look alike on
  * their own and need a joiner beside them to look different; typed, the joiner
  * would be a stray invisible character in the user's text.
  *
- * In memory those three stay the plain lists and maps of typed text they have
+ * In memory those stay the plain lists and maps of typed text they have
  * always been, and the labels sit beside them in [Key.textLabels], by text. A
  * hundred places read, filter, sort and add to those lists, all of them asking
  * what is typed; keyed by text, a label follows its entry through every one of
@@ -48,6 +48,7 @@ object KeyTexts {
 
     /** The [Key] properties whose texts may carry a label. */
     const val LONG_PRESS = "longPress"
+    const val SHIFT_LONG_PRESS = "shiftLongPress"
     const val FLICK = "flick"
     const val FLICK_SHIFT = "flickShift"
 }
@@ -74,7 +75,7 @@ fun Key.withTextLabel(text: String, label: String?): Key {
  *
  * The key itself is read and written by its generated serializer. This hands
  * that serializer a decoder or an encoder which does one thing differently: for
- * the three properties that may hold labelled entries, it takes the labels out
+ * the properties that may hold labelled entries, it takes the labels out
  * into [Key.textLabels], or puts them back. Reading stays a single pass, with no
  * tree built for the key, because the keys are most of a layout file and the
  * layouts in use are read as the keyboard starts. A key with no labels is
@@ -100,7 +101,7 @@ object KeySerializer : KSerializer<Key> {
 /** The serializer of the property called [name], taking labels out into or in from [labels], or null for every other one. */
 private fun labelledSerializer(name: String, labels: MutableMap<String, String>?, known: Map<String, String>): KSerializer<*>? =
     when (name) {
-        KeyTexts.LONG_PRESS -> ListSerializer(LabelledTextSerializer(labels, known))
+        KeyTexts.LONG_PRESS, KeyTexts.SHIFT_LONG_PRESS -> ListSerializer(LabelledTextSerializer(labels, known))
         KeyTexts.FLICK, KeyTexts.FLICK_SHIFT ->
             MapSerializer(FlickDirection.serializer(), LabelledTextSerializer(labels, known))
         else -> null

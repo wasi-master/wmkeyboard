@@ -766,6 +766,8 @@ import com.wasimaster.wmkeyboard.core.layout.shiftLabelReplacesIcon
 import com.wasimaster.wmkeyboard.core.layout.CornerHintSource
 import com.wasimaster.wmkeyboard.core.layout.ShiftHintMode
 import com.wasimaster.wmkeyboard.core.layout.drawsCorner
+import com.wasimaster.wmkeyboard.core.layout.holdTexts
+import com.wasimaster.wmkeyboard.core.layout.underShift
 import com.wasimaster.wmkeyboard.core.layout.shiftCorner
 import com.wasimaster.wmkeyboard.core.layout.withHoldOf
 import com.wasimaster.wmkeyboard.core.layout.cornerText
@@ -20685,7 +20687,7 @@ internal fun Key?.ownsSpaceStroke(): Boolean = this?.action == KeyAction.Space
  * character of its own takes one too, popup or no popup.
  */
 internal fun Key.takesHintFlick(source: CornerHintSource = CornerHintSource.LONG_PRESS): Boolean =
-    ((longPress.isNotEmpty() && opensAlternatesPopup()) || cornersFromShift(source)) && flick.isEmpty() &&
+    ((holdTexts().isNotEmpty() && opensAlternatesPopup()) || cornersFromShift(source)) && flick.isEmpty() &&
         action != KeyAction.Space && !ownsDrag()
 
 /** Whether this key's corner is the character Shift types, on a board whose corners come from [source]. */
@@ -20717,7 +20719,8 @@ private fun hintFlickTextUnder(state: KeyboardUiState, layout: KeyboardLayout): 
     }
     val cased = state.shiftCasesText()
     val source = state.hintSourceOf(layout)
-    return { key -> key.hintFlickText(mode, cased, source) }
+    val shifted = state.shiftState != ShiftState.OFF
+    return { key -> key.underShift(shifted).hintFlickText(mode, cased, source) }
 }
 
 /** Where the corner hints of [layout] come from: its own answer, else the setting (#1854). */
@@ -21323,7 +21326,7 @@ internal fun LayerPeekPopup(
     // the popup's key and the commit paths as they are now. Read at the lift,
     // so the peek must commit before it clears the key.
     peek.hold.onCommit = { index ->
-        when (val entry = peek.popupKey?.alternateEntries()?.getOrNull(index)) {
+        when (val entry = peek.popupKey?.underShift(shifted)?.alternateEntries()?.getOrNull(index)) {
             is AlternateEntry.Character -> onText(entry.text)
             is AlternateEntry.Action -> onKey(
                 Key(label = entry.alternate.label, action = entry.alternate.action),
@@ -21331,7 +21334,7 @@ internal fun LayerPeekPopup(
             null -> Unit
         }
     }
-    val key = peek.popupKey ?: return
+    val key = peek.popupKey?.underShift(shifted) ?: return
     val density = LocalDensity.current
     val cell = peek.popupRect
     Box(
@@ -21388,7 +21391,7 @@ internal fun RingAlternatesPopup(
     origin: () -> Offset,
 ) {
     val open = focus.alternates.value ?: return
-    val key = open.key
+    val key = open.key.underShift(shifted)
     // Assigned each composition, the way a key and the layer peek both assign
     // their own: it closes over the commit paths as they are now, and the
     // centre button reads it through `hold.commit()`.
@@ -21664,6 +21667,14 @@ internal data class KeyVisual(
      */
     val transliterationRoman: String? = null,
     /**
+     * The key as its popup is now, on a key that has another popup for Shift
+     * ([Key.shiftLongPress]) and is showing it; null for [key] itself. Apart
+     * from [key], which the touch handler is keyed on: a Shift that lets go
+     * while a finger is down on the next letter must not restart that finger's
+     * press.
+     */
+    val shiftHold: Key? = null,
+    /**
      * Shift is capitalising what this key's alternates type ([shiftCasesText]),
      * so its popup and corner hint draw the capitals (issue #211). False on a
      * key with no alternates and no corner text whatever shift is doing, so a
@@ -21924,9 +21935,10 @@ internal fun keyVisual(
             ?.takeIf { it.isFinite() }
             ?.coerceIn(KEY_PRESSED_GLOW_STRENGTH_RANGE) ?: 1f,
         transliterationRoman = transliterationRoman(key, state),
-        alternatesShifted = (key.longPress.isNotEmpty() || key.hint != null) && state.shiftCasesText(),
+        shiftHold = key.underShift(state.shiftState != ShiftState.OFF).takeIf { it !== key },
+        alternatesShifted = (key.holdTexts().isNotEmpty() || key.hint != null) && state.shiftCasesText(),
         // A key with a Shift label of its own redraws under Shift anyway.
-        cornerShifted = (key.longPress.isNotEmpty() || key.hint != null || key.shiftDrawn != null) &&
+        cornerShifted = (key.holdTexts().isNotEmpty() || key.hint != null || key.shiftDrawn != null) &&
             state.shiftState != ShiftState.OFF,
         flickShiftOn = key.hasFlicks() && state.shiftState != ShiftState.OFF,
         flickShiftCases = key.hasFlicks() && state.shiftCasesText(),
@@ -30945,7 +30957,7 @@ internal fun KeyButton(
     // is the popup's own — the characters, then the action alternates.
     alternatesHold.onCommit = { index ->
         showAlternates = false
-        when (val entry = key.alternateEntries().getOrNull(index)) {
+        when (val entry = (visual.shiftHold ?: key).alternateEntries().getOrNull(index)) {
             is AlternateEntry.Character -> {
                 alternatesGate.onPicked(key.output ?: key.label, entry.text)
                 onText(entry.text)
@@ -31670,10 +31682,10 @@ internal fun KeyButton(
                 DisposableEffect(alternatesHold) {
                     onDispose { alternatesHold.cancel() }
                 }
-                if (touchExploration) AlternatesAnnouncer(key, alternatesHold.takeIf { holdToSelect }, view)
+                if (touchExploration) AlternatesAnnouncer(visual.shiftHold ?: key, alternatesHold.takeIf { holdToSelect }, view)
             }
             AlternatesPopup(
-                key = key,
+                key = visual.shiftHold ?: key,
                 visible = showAlternates,
                 growMs = alternatesGrowMs(settings.longPressDelayMs),
                 popupPosition = popupPosition,
@@ -34549,7 +34561,7 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
             // Cased with the popup it previews: under shift a hold types the capital.
             // With Shift on, not the character Shift has just put on the key
             // (#1591): the corner is empty, or has the next alternate.
-            val corner = key.cornerText(
+            val corner = (visual.shiftHold ?: key).cornerText(
                 mode = if (visual.cornerShifted) settings.layoutBehavior.shiftHints else ShiftHintMode.KEEP,
                 cased = visual.alternatesShifted,
                 source = settings.layoutBehavior.cornerHintSource,

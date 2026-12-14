@@ -86,10 +86,6 @@
         <item quantity="one">%1$d forskudt side i filen har sine nøgler andre steder end den side, den forskubber. Appen bruger store bogstaver der i stedet.</item>
         <item quantity="other">%1$d forskudte sider i filen har deres nøgler andre steder end de sider, de forskubber. Appen bruger store bogstaver der i stedet.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d tast har andre tryk-og-hold-bogstaver, mens skift er aktiveret på det andet tastatur. Appen beholdt de uskiftede.</item>
-        <item quantity="other">%1$d taster har andre tryk-og-hold-bogstaver, mens skift er aktiveret på det andet tastatur. Appen beholdt de uskiftede.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Det andet tastatur måler tastbredder forskelligt. Appen ændrede bredderne for at passe til dette gitter.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d braille-punkt-tast i %2$s-laget har et punktnummer uden for 1 til 6.</item>

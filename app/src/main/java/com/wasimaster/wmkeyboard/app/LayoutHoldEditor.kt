@@ -162,6 +162,8 @@ internal fun KeyPopupSheet(
     secondaryLayouts: List<LayoutSpec>,
     keyboardModes: List<KeyboardMode>,
     onDismiss: () -> Unit,
+    /** The rows for the popup this key has with Shift on; see [shiftHoldRows]. */
+    shiftHold: SettingsGroupScope.() -> Unit = {},
     onChange: ((Key) -> Key) -> Unit,
 ) {
     KeyEditTitle(title ?: stringResource(R.string.layout_editor_key_position_title, ref.row + 1, ref.col + 1), onDismiss)
@@ -185,6 +187,33 @@ internal fun KeyPopupSheet(
             keyboardModes = keyboardModes,
             onChange = onChange,
         )
+        shiftHold()
+    }
+}
+
+/**
+ * The popup [key] has with Shift on, as a list to type (the Hindi board: signs
+ * with Shift off, whole vowels with it on). Blank is the same popup either way.
+ *
+ * With [target] the popup above is already that one, since the preview shows
+ * the shift plane, so this says so. Nothing in an address field, where the
+ * popup above is the field's.
+ */
+internal fun SettingsGroupScope.shiftHoldRows(
+    key: Key,
+    ref: KeyRef,
+    target: PopupTarget?,
+    onChange: ((Key) -> Key) -> Unit,
+) {
+    if (target?.address == true || !key.canEditHold() || key.action != KeyAction.Text) return
+    if (target != null) item { CaptionText(stringResource(R.string.layout_editor_shift_hold_caption)) }
+    item(level = SettingLevel.STANDARD) {
+        AlternatesTextField(
+            stored = key.shiftLongPress,
+            ref = ref,
+            label = stringResource(R.string.layout_editor_shift_hold_label),
+            hint = stringResource(R.string.layout_editor_shift_hold_hint),
+        ) { parsed -> onChange { it.copy(shiftLongPress = parsed) } }
     }
 }
 
@@ -235,7 +264,14 @@ internal fun SettingsGroupScope.holdEntryRows(
     if (key.canEditHold()) item {
         AddAlternateField(addAlternateFocus) { text -> onChange { it.withHoldText(text) } }
     }
-    item { AlternatesTextField(key, ref, onChange) }
+    item {
+        AlternatesTextField(
+            stored = key.longPress,
+            ref = ref,
+            label = stringResource(R.string.layout_editor_alternates_field_label),
+            hint = stringResource(R.string.layout_editor_alternates_text_hint),
+        ) { parsed -> onChange { it.copy(longPress = parsed) } }
+    }
     item(level = SettingLevel.STANDARD) {
         ActionAlternatesRows(
             alternates = key.actionAlternates,
@@ -497,8 +533,13 @@ private fun AddAlternateField(focus: FocusRequester?, onAdd: (String) -> Unit) {
  * every list that arrives is an older one, as in [SheetField].
  */
 @Composable
-private fun AlternatesTextField(key: Key, ref: KeyRef, onChange: ((Key) -> Key) -> Unit) {
-    val stored = key.longPress
+private fun AlternatesTextField(
+    stored: List<String>,
+    ref: KeyRef,
+    label: String,
+    hint: String,
+    onChange: (List<String>) -> Unit,
+) {
     var text by remember(ref) { mutableStateOf(alternatesText(stored)) }
     var pending by remember(ref) { mutableStateOf<List<String>?>(null) }
     when (pending) {
@@ -511,10 +552,10 @@ private fun AlternatesTextField(key: Key, ref: KeyRef, onChange: ((Key) -> Key) 
             text = typed
             val parsed = alternatesFromText(typed, stored)
             pending = parsed
-            onChange { it.copy(longPress = parsed) }
+            onChange(parsed)
         },
-        label = { Text(stringResource(R.string.layout_editor_alternates_field_label)) },
-        supportingText = { Text(stringResource(R.string.layout_editor_alternates_text_hint)) },
+        label = { Text(label) },
+        supportingText = { Text(hint) },
         maxLines = AlternatesMaxLines,
         modifier = Modifier
             .fillMaxWidth()

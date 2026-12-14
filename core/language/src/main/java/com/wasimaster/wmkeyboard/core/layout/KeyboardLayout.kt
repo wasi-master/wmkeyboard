@@ -108,6 +108,15 @@ data class Key(
     val showOn: KeyScreen = KeyScreen.ALWAYS,
     val longPress: List<String> = emptyList(),
     /**
+     * What the popup offers in place of [longPress] while Shift is on
+     * (Telegram, the Hindi board): a key with a vowel sign on it and the whole
+     * vowel on Shift can hold signs with Shift off and vowels with it on.
+     * Empty, the normal case, keeps the one list for both. Read through
+     * [underShift]. The keyboard adds nothing to this list: no digit, accent or
+     * shortcut joins it.
+     */
+    val shiftLongPress: List<String> = emptyList(),
+    /**
      * Long-press alternates that run an action instead of typing: Tab, the voice
      * tool, the editing pad (issue #21). Drawn in the same popup, after the
      * [longPress] characters, and never the corner hint — the hint is one glyph
@@ -497,6 +506,7 @@ fun Key.asKanaVariantKey(): Key = copy(
     shiftText = null,
     action = KeyAction.KanaVariant,
     longPress = emptyList(),
+    shiftLongPress = emptyList(),
     actionAlternates = emptyList(),
     clipboardAction = null,
     holdAction = null,
@@ -657,7 +667,25 @@ fun KeyboardLayout.hasAmbiguousKeys(): Boolean =
  * one; see [holdIsSpokenFor].
  */
 fun Key.opensAlternatesPopup(): Boolean =
-    canHoldAlternates() && (longPress.isNotEmpty() || actionAlternates.isNotEmpty())
+    canHoldAlternates() && (longPress.isNotEmpty() || actionAlternates.isNotEmpty() || shiftLongPress.isNotEmpty())
+
+/**
+ * This key with the popup it opens while Shift is on, or off: with
+ * [Key.shiftLongPress] for its characters where it has one of those. The same
+ * key back otherwise.
+ *
+ * A key with nothing but a Shift list offers it either way. Its hold has to
+ * open something, and whether a hold opens a popup is settled before Shift is
+ * asked, so the alternative is a hold that types nothing.
+ */
+fun Key.underShift(on: Boolean): Key {
+    if (shiftLongPress.isEmpty()) return this
+    val only = longPress.isEmpty() && actionAlternates.isEmpty()
+    return if (on || only) copy(longPress = shiftLongPress) else this
+}
+
+/** Every character this key's popup can offer, whatever Shift is doing. */
+fun Key.holdTexts(): List<String> = if (shiftLongPress.isEmpty()) longPress else longPress + shiftLongPress
 
 /**
  * Whether this key *could* hold alternates, whether or not it has any — the

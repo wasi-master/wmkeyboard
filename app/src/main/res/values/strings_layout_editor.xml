@@ -972,6 +972,10 @@
 
     <!-- The Popups view: a chip above the grid, beside the layers. -->
     <string name="layout_editor_popups_chip">Popups</string>
+    <!-- A key's own press and hold characters for while Shift is on. -->
+    <string name="layout_editor_shift_hold_label">Alternates with Shift on</string>
+    <string name="layout_editor_shift_hold_hint">What the popup offers instead while Shift is on. Leave it blank for the same characters either way. The keyboard adds nothing to this list.</string>
+    <string name="layout_editor_shift_hold_caption">The popup above is the one this key opens with Shift on. Turn off Show the shift plane to edit the other one.</string>
     <string name="layout_editor_popups_caption">Press a key to open its popup in the grid, where the keyboard opens it. Press the key again to close it.</string>
     <string name="layout_editor_popups_none_caption">A press and hold on this key does something else, so it opens no popup. You can change that in the key\'s own settings, with Popups off.</string>
 

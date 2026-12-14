@@ -1068,8 +1068,10 @@ object Keyboard3Layouts {
                     if (upTyped != typed && upTyped != typed.uppercase()) {
                         copy[b] = key.copy(shiftLabel = up.label, shiftText = upTyped.takeIf { it != up.label })
                     }
-                    if (up.longPress.isNotEmpty() && up.longPress != key.longPress.map { it.uppercase() }) {
-                        report.shiftedPopups++
+                    if (up.longPress.isNotEmpty() && up.longPress != key.longPress &&
+                        up.longPress != key.longPress.map { it.uppercase() }
+                    ) {
+                        copy[b] = copy[b].copy(shiftLongPress = up.longPress, textLabels = up.textLabels + key.textLabels)
                     }
                 }
                 copy

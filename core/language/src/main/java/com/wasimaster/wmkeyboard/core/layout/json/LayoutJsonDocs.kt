@@ -188,6 +188,9 @@ object LayoutJsonDocs {
         "Key.longPress" to
             "The characters a press and hold offers, in order. The first one is also the small hint in the corner of the key. " +
             "An entry can be {\"label\": \"ZWJ\", \"text\": \"\\u200D\"} to show one thing and type another.",
+        "Key.shiftLongPress" to
+            "What a press and hold offers instead of longPress while Shift is on, written the same way. Leave it out for the same " +
+            "characters either way. The keyboard adds nothing to this list.",
         "Key.actionAlternates" to
             "Press and hold entries that run an action instead of typing, such as Tab or a tool. They come after the longPress " +
             "characters.",

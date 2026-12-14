@@ -86,10 +86,6 @@
         <item quantity="one">%1$d nihutatud lehel failis on klahvid mujal kui lehel, mida see nihutab. Rakendus kasutab seal selle asemel suurtähti.</item>
         <item quantity="other">%1$d nihutatud lehel failis on klahvid mujal kui lehtedel, mida need nihutavad. Rakendus kasutab seal selle asemel suurtähti.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d klahvil on teises klaviatuuris Shift-klahvi all hoides erinevad pikalt vajutamise tähed. Rakendus säilitas nihutamata tähed.</item>
-        <item quantity="other">%1$d klahvil on teises klaviatuuris Shift-klahvi all hoides erinevad pikalt vajutamise tähed. Rakendus säilitas nihutamata tähed.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Teine klaviatuur mõõdab klahvide laiust teisiti. Rakendus muutis laiused selle ruudustikuga sobivaks.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d punktkirja klahvil %2$s kihis on punktinumber väljaspool vahemikku 1–6.</item>

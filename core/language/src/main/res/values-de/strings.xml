@@ -86,10 +86,6 @@
         <item quantity="one">%1$d verschobene Seite in der Datei hat ihre Tasten an anderen Stellen als die Seite, die sie verschiebt. Die App verwendet dort stattdessen Großbuchstaben.</item>
         <item quantity="other">%1$d verschobene Seiten in der Datei haben ihre Tasten an anderen Stellen als die Seiten, die sie verschieben. Die App verwendet dort stattdessen Großbuchstaben.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d Taste hat andere Buchstaben beim Gedrückthalten, während die Umschalttaste auf der anderen Tastatur gedrückt ist. Die App hat die nicht umgeschalteten beibehalten.</item>
-        <item quantity="other">%1$d Tasten haben andere Buchstaben beim Gedrückthalten, während die Umschalttaste auf der anderen Tastatur gedrückt ist. Die App hat die nicht umgeschalteten beibehalten.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Die andere Tastatur misst die Tastenbreiten anders. Die App hat die Breiten angepasst, um in dieses Raster zu passen.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d Braille-Punkt-Taste in der %2$s-Ebene hat eine Punktnummer außerhalb von 1 bis 6.</item>

@@ -1393,24 +1393,35 @@ private val hebrewRows = listOf(
 // phone grid: vowel signs (मात्रा) and consonants on the base plane, independent
 // vowels and aspirates on shift — the arrangement InScript typists know. Rare
 // desktop-number-row items move to long-press (ञ on ज, the nukta forms on ड).
+// A vowel key holds more signs, and more whole vowels with Shift on, so a hold
+// offers the same kind of letter the tap would type (Telegram).
 // The Indic-cluster composer deletes a full consonant+sign cluster per delete.
 private val hindiRows = listOf(
     listOf(
-        Key("ौ", shiftLabel = "औ"), Key("ै", shiftLabel = "ऐ"), Key("ा", shiftLabel = "आ"),
-        Key("ी", shiftLabel = "ई"), Key("ू", shiftLabel = "ऊ"), Key("ब", shiftLabel = "भ"),
+        Key("ौ", shiftLabel = "औ", longPress = listOf("ॉ"), shiftLongPress = listOf("ऑ")),
+        Key("ै", shiftLabel = "ऐ", longPress = listOf("ॅ"), shiftLongPress = listOf("ऍ", "ॲ")),
+        Key("ा", shiftLabel = "आ", longPress = listOf("ॉ"), shiftLongPress = listOf("ऑ")),
+        Key("ी", shiftLabel = "ई", longPress = listOf("ॣ"), shiftLongPress = listOf("ॡ")),
+        Key("ू", shiftLabel = "ऊ", longPress = listOf("ॄ"), shiftLongPress = listOf("ॠ")),
+        Key("ब", shiftLabel = "भ"),
         Key("ह", shiftLabel = "ङ"), Key("ग", shiftLabel = "घ"), Key("द", shiftLabel = "ध"),
         Key("ज", shiftLabel = "झ", longPress = listOf("ञ")),
         Key("ड", shiftLabel = "ढ", longPress = listOf("ड़", "ढ़", "़")),
     ),
     listOf(
-        Key("ो", shiftLabel = "ओ"), Key("े", shiftLabel = "ए"), Key("्", shiftLabel = "अ"),
-        Key("ि", shiftLabel = "इ"), Key("ु", shiftLabel = "उ"), Key("प", shiftLabel = "फ"),
+        Key("ो", shiftLabel = "ओ", longPress = listOf("ॊ", "ॉ"), shiftLongPress = listOf("ऒ", "ऑ")),
+        Key("े", shiftLabel = "ए", longPress = listOf("ॅ", "ॆ"), shiftLongPress = listOf("ऍ", "ऎ", "ॲ")),
+        Key("्", shiftLabel = "अ", longPress = listOf("़"), shiftLongPress = listOf("ॲ", "ऽ")),
+        Key("ि", shiftLabel = "इ", longPress = listOf("ॢ"), shiftLongPress = listOf("ऌ")),
+        Key("ु", shiftLabel = "उ", longPress = listOf("ृ"), shiftLongPress = listOf("ऋ")),
+        Key("प", shiftLabel = "फ"),
         Key("र", shiftLabel = "ऱ"), Key("क", shiftLabel = "ख"), Key("त", shiftLabel = "थ"),
         Key("च", shiftLabel = "छ"), Key("ट", shiftLabel = "ठ"),
     ),
     listOf(
         Key("⇧", action = KeyAction.Shift, width = 1.2f),
-        Key("ृ", shiftLabel = "ऋ"), Key("ं", shiftLabel = "ँ", longPress = listOf("ः", "ॐ")),
+        Key("ृ", shiftLabel = "ऋ", longPress = listOf("ॄ"), shiftLongPress = listOf("ॠ", "ऌ")),
+        Key("ं", shiftLabel = "ँ", longPress = listOf("ः", "ॐ")),
         Key("म", shiftLabel = "ण"), Key("न", shiftLabel = "ऩ"), Key("व"),
         Key("ल", shiftLabel = "ळ"), Key("स", shiftLabel = "श"), Key("ष"), Key("य"),
         Key("⌫", action = KeyAction.Delete, width = 1.3f),

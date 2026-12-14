@@ -25,6 +25,7 @@ import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
 import com.wasimaster.wmkeyboard.core.layout.Layouts
 import com.wasimaster.wmkeyboard.core.layout.hasAmbiguousKeys
 import com.wasimaster.wmkeyboard.core.layout.hasKanaVariantKeys
+import com.wasimaster.wmkeyboard.core.layout.holdTexts
 import com.wasimaster.wmkeyboard.core.layout.isAmbiguous
 import com.wasimaster.wmkeyboard.core.layout.letterOwners
 import com.wasimaster.wmkeyboard.core.layout.letterSet
@@ -575,7 +576,7 @@ data class LayoutSet(
                 digraphAnchors[key]?.let(::add)
                 take(key.output ?: key.label)
                 take(key.shiftTyped)
-                for (alternate in key.longPress) take(alternate)
+                for (alternate in key.holdTexts()) take(alternate)
             }
         }
     }
@@ -636,7 +637,7 @@ data class LayoutSet(
                             digraphAnchors[key]?.let { out.putIfAbsent(it, anchor) }
                         }
                         SHIFT_PASS -> claim(key.shiftTyped, anchor)
-                        else -> for (alternate in key.longPress) claim(alternate, anchor)
+                        else -> for (alternate in key.holdTexts()) claim(alternate, anchor)
                     }
                 }
             }
@@ -743,7 +744,7 @@ data class LayoutSet(
                             digraphAnchors[key]?.let { out.add(KeyCenter(it, x, y)) }
                         }
                         SHIFT_PASS -> emit(key.shiftTyped, x, y)
-                        else -> for (alternate in key.longPress) emit(alternate, x, y)
+                        else -> for (alternate in key.holdTexts()) emit(alternate, x, y)
                     }
                 }
             }

@@ -86,10 +86,6 @@
         <item quantity="one">עמוד אחד מוסט בקובץ מכיל את המפתחות שלו במקומות אחרים מאשר העמוד שהוא מסיט. האפליקציה משתמשת שם באותיות גדולות במקום.</item>
         <item quantity="other">%1$d עמודים מוסטים בקובץ מכילים את המפתחות שלהם במקומות אחרים מאשר העמודים שהם מסיטים. האפליקציה משתמשת שם באותיות גדולות במקום.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">ל-%1$d מקש יש אותיות לחיצה ממושכת שונות בזמן ש-Shift לחוץ במקלדת השנייה. האפליקציה שמרה על אלו ללא Shift.</item>
-        <item quantity="other">ל-%1$d מקשים יש אותיות לחיצה ממושכת שונות בזמן ש-Shift לחוץ במקלדת השנייה. האפליקציה שמרה על אלו ללא Shift.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">המקלדת האחרת מודדת רוחב מקשים בצורה שונה. האפליקציה שינתה את הרוחב כדי להתאים לרשת זו.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">למקש נקודת ברייל %1$d בשכבה %2$s יש מספר נקודה מחוץ לטווח 1 עד 6.</item>

@@ -86,10 +86,6 @@
         <item quantity="one">%1$d premaknjena stran v datoteki ima tipke na drugih mestih kot stran, ki jo premika. Aplikacija tam namesto tega uporablja velike črke.</item>
         <item quantity="other">%1$d premaknjenih strani v datoteki ima tipke na drugih mestih kot strani, ki jih premikajo. Aplikacija tam namesto tega uporablja velike črke.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d tipka ima drugačne črke ob dolgem pritisku, ko je v drugi tipkovnici vklopljena tipka shift. Aplikacija je obdržala tiste brez shift-a.</item>
-        <item quantity="other">%1$d tipk ima drugačne črke ob dolgem pritisku, ko je v drugi tipkovnici vklopljena tipka shift. Aplikacija je obdržala tiste brez shift-a.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Druga tipkovnica meri širino tipk drugače. Aplikacija je prilagodila širine, da ustrezajo tej mreži.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d tipka za braillovo pisavo v plasti %2$s ima številko pike zunaj obsega od 1 do 6.</item>

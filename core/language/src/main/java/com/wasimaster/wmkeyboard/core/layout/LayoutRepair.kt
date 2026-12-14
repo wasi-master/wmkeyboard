@@ -725,6 +725,9 @@ internal fun Key.repairKey(
     if (fixed.longPress.any { it.isEmpty() }) {
         fixed = fixed.copy(longPress = fixed.longPress.filter { it.isNotEmpty() })
     }
+    if (fixed.shiftLongPress.any { it.isEmpty() }) {
+        fixed = fixed.copy(shiftLongPress = fixed.shiftLongPress.filter { it.isNotEmpty() })
+    }
     // A key that stands for several letters has to type the first of them: the
     // decode reads the key sets alongside a composing buffer of one character
     // per keystroke, and an anchor from outside the set makes the two disagree

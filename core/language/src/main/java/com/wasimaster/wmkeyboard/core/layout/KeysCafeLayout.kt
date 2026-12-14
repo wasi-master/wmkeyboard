@@ -259,7 +259,11 @@ object KeysCafeLayouts {
             .distinct()
             .filter { it != cleanLabel && it != cleanOutput }
         val upperBubbles = bubbleLabels(obj[FIELD_UPPER_BUBBLES])
-        if (upperBubbles.isNotEmpty() && !upperBubbles.sameLettersAs(bubbles)) report.shiftedPopups++
+        val shiftLongPress = if (upperBubbles.isEmpty() || upperBubbles.sameLettersAs(bubbles)) {
+            emptyList()
+        } else {
+            upperBubbles.map(::normalizeForScript).distinct()
+        }
 
         return Key(
             label = cleanLabel,
@@ -267,6 +271,7 @@ object KeysCafeLayouts {
             shiftLabel = shiftLabel,
             width = width,
             longPress = longPress,
+            shiftLongPress = shiftLongPress,
             // Tagged only on the bottom row, where the slots mean something: a
             // comma in a Dvorak home row is a letter key that happens to be a comma.
             role = when {
@@ -285,7 +290,7 @@ object KeysCafeLayouts {
             obj.string(FIELD_LABEL)?.ifEmpty { null } ?: textOf(obj.intList(FIELD_CODES))
         }
 
-    /** Whether the shifted list is the unshifted one in capitals, and so no loss. */
+    /** Whether the shifted list is the unshifted one in capitals, which Shift types anyway. */
     private fun List<String>.sameLettersAs(other: List<String>): Boolean =
         map { it.lowercase() }.toSet() == other.map { it.lowercase() }.toSet()
 

@@ -337,7 +337,7 @@ export function layoutJsonSchema() {
 	// its own. No class has that shape; the key's serializer reads it.
 	const labelled = { text: 'string or {label, text}', ref: 'LabelledText' };
 	const keyObject = objectOf('Key', src.keyboard).map((p) => {
-		if (p.name === 'longPress') return { ...p, json: { ...labelled, text: `list of ${labelled.text}` } };
+		if (p.name === 'longPress' || p.name === 'shiftLongPress') return { ...p, json: { ...labelled, text: `list of ${labelled.text}` } };
 		if (p.name !== 'flick' && p.name !== 'flickShift') return p;
 		return { ...p, json: { ...labelled, text: `map of FlickDirection → ${labelled.text}` } };
 	});

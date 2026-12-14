@@ -1089,11 +1089,6 @@ internal class Report(
     /** The file's number row became the layout's own ([LayerSpec.numberRow]). */
     var numberRowKept: Boolean = false,
     /**
-     * Keys whose shifted press-and-hold letters were not simply the capitals
-     * of the unshifted ones. This keyboard holds one list per key.
-     */
-    var shiftedPopups: Int = 0,
-    /**
      * Swipe directions on a key whose tap is something a swipe cannot share
      * here: a delete key's word swipe, a space bar's cursor swipe.
      */
@@ -1188,15 +1183,6 @@ internal class Report(
                     pluralsRes = R.plurals.core_lang_foreign_labels_restyled,
                     quantity = restyled,
                     args = listOf(restyled),
-                ),
-            )
-        }
-        if (shiftedPopups > 0) {
-            add(
-                LayoutMessage(
-                    pluralsRes = R.plurals.core_lang_foreign_shifted_popups_dropped,
-                    quantity = shiftedPopups,
-                    args = listOf(shiftedPopups),
                 ),
             )
         }

@@ -86,10 +86,6 @@
         <item quantity="one">%1$d página desplazada en el archivo tiene sus teclas en lugares distintos a la página que desplaza. La aplicación utiliza letras mayúsculas allí.</item>
         <item quantity="other">%1$d páginas desplazadas en el archivo tienen sus teclas en lugares distintos a las páginas que desplazan. La aplicación utiliza letras mayúsculas allí.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d tecla tiene letras diferentes al mantener presionada mientras la tecla mayús está activada en el otro teclado. La aplicación mantuvo las que no tienen mayúsculas.</item>
-        <item quantity="other">%1$d teclas tienen letras diferentes al mantener presionadas mientras la tecla mayús está activada en el otro teclado. La aplicación mantuvo las que no tienen mayúsculas.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">El otro teclado mide los anchos de las teclas de forma diferente. La aplicación cambió los anchos para ajustarlos a esta cuadrícula.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d tecla de punto braille en la capa %2$s tiene un número de punto fuera del rango 1 a 6.</item>

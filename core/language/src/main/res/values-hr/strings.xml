@@ -86,10 +86,6 @@
         <item quantity="one">%1$d pomaknuta stranica u datoteci ima tipke na drugim mjestima od stranice koju pomiče. Aplikacija tamo umjesto toga koristi velika slova.</item>
         <item quantity="other">%1$d pomaknutih stranica u datoteci ima tipke na drugim mjestima od stranica koje pomiču. Aplikacija tamo umjesto toga koristi velika slova.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d tipka ima drugačija slova pri dugom pritisku dok je Shift uključen na drugoj tipkovnici. Aplikacija je zadržala one bez Shift-a.</item>
-        <item quantity="other">%1$d tipki ima drugačija slova pri dugom pritisku dok je Shift uključen na drugoj tipkovnici. Aplikacija je zadržala one bez Shift-a.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Druga tipkovnica mjeri širinu tipki drugačije. Aplikacija je promijenila širine kako bi odgovarale ovoj mreži.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d tipka za brajicu u sloju %2$s ima broj točke izvan raspona od 1 do 6.</item>

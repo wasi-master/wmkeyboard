@@ -82,10 +82,6 @@
         <item quantity="one">Ikhasi elingu-%1$d elishintshiwe efayelini linezikhi zalo kwezinye izindawo ngaphandle kwekhasi elishintshayo. Uhlelo lokusebenza lusebenzisa izinhlamvu ezinkulu lapho esikhundleni salokho.</item>
         <item quantity="other">Amakhasi angu-%1$d ashintshiwe efayelini anezikhi zawo kwezinye izindawo ngaphandle kwamakhasi ashintshayo. Uhlelo lokusebenza lusebenzisa izinhlamvu ezinkulu lapho esikhundleni salokho.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d ukhiye unezinhlamvu ezihlukene zokucindezela nokubamba ngenkathi i-shift ivuliwe kwenye ikhibhodi. Uhlelo lokusebenza lugcine lezo ezingashintshiwe.</item>
-        <item quantity="other">%1$d okhiye banezinhlamvu ezihlukene zokucindezela nokubamba ngenkathi i-shift ivuliwe kwenye ikhibhodi. Uhlelo lokusebenza lugcine lezo ezingashintshiwe.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Enye ikhibhodi ilinganisa ububanzi bokhiye ngokuhlukile. Uhlelo lokusebenza lushintshe ububanzi ukuze bulingane nale gridi.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d isikhiye samachashazi e-braille kusendlalelo sika-%2$s sinenombolo yechashazi engaphandle kuka-1 kuya ku-6.</item>

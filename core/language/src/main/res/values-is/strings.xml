@@ -86,10 +86,6 @@
         <item quantity="one">%1$d færð síða í skránni hefur lyklana sína á öðrum stöðum en síðan sem hún færir. Forritið notar hástafi þar í staðinn.</item>
         <item quantity="other">%1$d færðar síður í skránni hafa lyklana sína á öðrum stöðum en síðurnar sem þær færa. Forritið notar hástafi þar í staðinn.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d lykill hefur mismunandi stafi við langt ýtt á meðan shift er virkt á hinu lyklaborðinu. Forritið hélt þeim sem eru án shift.</item>
-        <item quantity="other">%1$d lyklar hafa mismunandi stafi við langt ýtt á meðan shift er virkt á hinu lyklaborðinu. Forritið hélt þeim sem eru án shift.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Hitt lyklaborðið mælir breidd takka á annan hátt. Forritið breytti breiddunum til að passa við þetta net.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d blindralykill í %2$s laginu er með punktanúmer utan 1 til 6.</item>

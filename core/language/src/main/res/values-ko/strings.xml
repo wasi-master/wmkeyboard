@@ -86,10 +86,6 @@
         <item quantity="one">파일 내의 시프트된 페이지 %1$d개는 시프트하는 페이지가 아닌 다른 곳에 키가 있습니다. 앱은 대신 그곳에 대문자를 사용합니다.</item>
         <item quantity="other">파일 내의 시프트된 페이지 %1$d개는 시프트하는 페이지가 아닌 다른 곳에 키가 있습니다. 앱은 대신 그곳에 대문자를 사용합니다.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">다른 키보드에서 Shift를 누를 때 %1$d개의 키에 다른 길게 누르기 문자가 있습니다. 앱은 Shift를 누르지 않았을 때의 문자를 유지했습니다.</item>
-        <item quantity="other">다른 키보드에서 Shift를 누를 때 %1$d개의 키에 다른 길게 누르기 문자가 있습니다. 앱은 Shift를 누르지 않았을 때의 문자를 유지했습니다.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">다른 키보드는 키 너비를 다르게 측정합니다. 앱이 이 그리드에 맞게 너비를 변경했습니다.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%2$s 레이어의 점자 점 키 %1$d개의 점 번호가 1~6 범위를 벗어났습니다.</item>

@@ -86,10 +86,6 @@
         <item quantity="one">%1$d posunutá stránka v souboru má své klávesy na jiných místech, než je stránka, kterou posouvá. Aplikace tam místo toho používá velká písmena.</item>
         <item quantity="other">%1$d posunutých stránek v souboru má své klávesy na jiných místech, než jsou stránky, které posouvají. Aplikace tam místo toho používá velká písmena.</item>
     </plurals>
-    <plurals name="core_lang_foreign_shifted_popups_dropped">
-        <item quantity="one">%1$d klávesa má při stisknuté klávese Shift na druhé klávesnici jiná písmena pro dlouhé stisknutí. Aplikace ponechala ty bez Shiftu.</item>
-        <item quantity="other">%1$d kláves má při stisknuté klávese Shift na druhé klávesnici jiná písmena pro dlouhé stisknutí. Aplikace ponechala ty bez Shiftu.</item>
-    </plurals>
     <string name="core_lang_foreign_widths_scaled">Ostatní klávesnice měří šířku kláves jinak. Aplikace změnila šířky tak, aby odpovídaly této mřížce.</string>
     <plurals name="core_lang_layout_bad_braille_dots_error">
         <item quantity="one">%1$d klávesa braillova bodu ve vrstvě %2$s má číslo bodu mimo rozsah 1 až 6.</item>

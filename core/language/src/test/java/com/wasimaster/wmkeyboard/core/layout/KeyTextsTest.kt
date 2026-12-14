@@ -46,6 +46,15 @@ class KeyTextsTest {
     }
 
     @Test
+    fun `the popup for Shift takes labels as the other one does`() {
+        val key = key("""{"label":"a","longPress":["b"],"shiftLongPress":["c",{"label":"sea","text":"d"}]}""")
+        assertEquals(listOf("b"), key.longPress)
+        assertEquals(listOf("c", "d"), key.shiftLongPress)
+        assertEquals("sea", key.labelOf("d"))
+        assertEquals(key, reencoded(key))
+    }
+
+    @Test
     fun `half an object stands for both halves`() {
         val key = key("""{"label":"a","longPress":[{"label":"b"},{"text":"c"},{"label":null,"text":"d"}]}""")
         assertEquals(listOf("b", "c", "d"), key.longPress)
