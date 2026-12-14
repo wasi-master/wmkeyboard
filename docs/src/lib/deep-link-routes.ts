@@ -567,7 +567,7 @@ export const LICENSE_ASSETS = [
 	'lgpl-2.1-liblouis.txt', 'lgpl-2.1-tegaki.txt', 'lgpl-3.0.txt', 'lipi-third-party.txt', 'mit-banglatlit.txt',
 	'mit-bouncycastle.txt', 'mit-color-themes.txt', 'mit-expressive-keyboard.txt', 'mit-eyo.txt',
 	'mit-fasttext.txt', 'mit-gemoji.txt', 'mit-hazm.txt', 'mit-indicxlit.txt', 'mit-keyman.txt', 'mit-khipro.txt',
-	'mit-llama-cpp.txt', 'mit-moonshine.txt', 'mit-onnxruntime.txt', 'mit-pymini.txt', 'mit-silero-vad.txt',
+	'mit-llama-cpp.txt', 'mit-moonshine.txt', 'mit-neptype.txt', 'mit-onnxruntime.txt', 'mit-pymini.txt', 'mit-silero-vad.txt',
 	'mit-taesd.txt', 'mit-waifu2x.txt', 'mit-whisper-android.txt', 'mit-whisper-cpp.txt', 'mit-whisper.txt',
 	'mit-wmkeyboard.txt', 'mozc-third-party.txt', 'mpl-1.1.txt', 'mpl-2.0-ayaspell.txt', 'mpl-2.0-hunspell-tr.txt',
 	'mpl-2.0.txt', 'numbat-third-party.txt', 'ofl-1.1-fonts.txt', 'ofl-1.1.txt', 'phonikud-notice.txt',

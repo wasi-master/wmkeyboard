@@ -118,7 +118,7 @@ This only changes which glyphs the number row and keypad draw and (depending on 
 
 With at least one of them on, **Leave this language's words off the strip** (<SettingsPath path="Languages & layouts / (a language) / Also suggest from / Leave this language's words off the strip" />, default **off**, per language, since 0.6.9) ends the group. It drops the words of the language you're typing from the strip and leaves only the other languages'. Your personal dictionary, contacts and app names still show, and autocorrect and swiping work as before. Phonetic, Chinese and Japanese layouts don't have it, since the words on their strip are what you're writing.
 
-On Bangla's and Hindi's screens, picking English here adds an **English words** group right under it, with two toggles. **Type English words as English** (default **off**, per language) lets the phonetic layout write `hello` as hello instead of হ্যালো. **Switch on the suggestion strip** (default **on**, shared) is the small button beside the suggestions that turns the first one on and off while you type. Both are covered under [English on Avro and Hindi phonetic](/smart/mixed-language/#english-on-avro-and-hindi-phonetic).
+On the screen of a language with a [phonetic layout](/languages/phonetic/), Bangla, Hindi and Nepali among them, picking English here adds an **English words** group right under it, with two toggles. **Type English words as English** (default **off**, per language) lets the phonetic layout write `hello` as hello instead of হ্যালো. **Switch on the suggestion strip** (default **on**, shared) is the small button beside the suggestions that turns the first one on and off while you type. Both are covered under [English on Avro and Hindi phonetic](/smart/mixed-language/#english-on-avro-and-hindi-phonetic).
 
 Most of these start **off**, but not all. Adding a romanized language (Banglish, Hinglish, Arabizi, any of the `_rom` entries) cross-wires it with the other enabled languages on the same script, in both directions, the moment it's added. Add Banglish next to English and both toggles are already on, with a toast saying so. The pairing goes by script rather than by language family, so Banglish links to English, both Latin, and not to Bangla, which has its own script and its own keyboard. The reason is that nobody switches layouts to type Banglish. It lives on the same QWERTY as your English, and unpaired, English autocorrect treats every Banglish word as a typo. Plain multilingual pairs (English and French) are left alone.
 
@@ -210,8 +210,8 @@ Braille and Hebrew get the same kind of group for their downloads. Braille (6-ke
 | Avro candidate list | Languages → Bangla → Suggestion strip | Off (shown only with Avro enabled) |
 | Desktop Avro's dictionary | Languages → Bangla → Suggestion strip | Downloaded when the candidate list is turned on (shown only then) |
 | Suggestions after them | Languages → Bangla or Hindi → Suggestion strip | Smart, per language (row shown only while the toggle above is on) |
-| Type English words as English | Languages → Bangla or Hindi → English words | Off, per language (group shown only with English under Also suggest from) |
-| Switch on the suggestion strip | Languages → Bangla or Hindi → English words | On, shared by both languages |
+| Type English words as English | Languages → a language with a phonetic layout → English words | Off, per language (group shown only with English under Also suggest from) |
+| Switch on the suggestion strip | Languages → a language with a phonetic layout → English words | On, shared by all of them |
 | Download data automatically | Languages → Language data | On (off on F-Droid builds) |
 | Downloads (on a metered connection) | Data saver | Ask each time |
 | Link romanized languages automatically | Languages → Language data | On |

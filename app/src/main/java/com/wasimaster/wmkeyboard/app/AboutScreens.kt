@@ -1272,6 +1272,15 @@ private val bundledAttributions: List<Attribution> = buildList {
             "https://github.com/farhanishmam/BanglaTLit",
         ),
     )
+    add(
+        Attribution(
+            "NepType",
+            R.string.about_bundled_neptype_used,
+            "Copyright (c) 2026 Anup Dhakal and NepType contributors",
+            "MIT", "mit-neptype.txt",
+            "https://github.com/anuphunt/nep-type",
+        ),
+    )
     // Shipped unchanged and read by our own code; the file lists every
     // method's authors and licence.
     add(

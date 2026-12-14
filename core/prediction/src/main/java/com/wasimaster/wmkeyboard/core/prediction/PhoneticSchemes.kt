@@ -64,6 +64,13 @@ class PhoneticScheme(
     val normalize: (String) -> String,
     /** The other direction: one native word as people would spell it in Latin letters. */
     val romanizeWord: (String) -> String,
+    /**
+     * Whether a spelling on the loanword list ([loanwordAssetCount]) is an
+     * English word even when the bundled English list lacks it, as it does
+     * `wifi` and `tiktok`. True of a list that holds English alone. Bangla's
+     * also took in Avro's autodict, which is half Banglish, so it names its own.
+     */
+    val isEnglishLoanword: (String) -> Boolean = { true },
 ) {
     /**
      * How many of [spellingAssets], counted from the front, list another
@@ -78,6 +85,19 @@ class PhoneticScheme(
 /** The phonetic schemes that ship, by language. */
 object PhoneticSchemes {
 
+    /**
+     * The spellings of `en_bn.tsv` that are English and not on the bundled
+     * English list. Before [BENGALI], which reads it as it is built.
+     */
+    private val BENGALI_ENGLISH_LOANWORDS: Set<String> = setOf(
+        "adapter", "adobe", "antivirus", "badminton", "biochemistry", "blogger", "bluetooth", "broadband",
+        "browser", "calculator", "cashback", "clipboard", "dashboard", "desktop", "earphone", "gmail", "handset",
+        "headphone", "keypad", "login", "logout", "microbiology", "microsoft", "motherboard", "multimedia",
+        "notification", "offline", "photocopy", "photoshop", "playlist", "powerpoint", "processor", "reels",
+        "router", "samsung", "simulator", "smartphone", "sms", "subscriber", "textile", "touchscreen", "tshirt",
+        "usb", "webcam", "wifi", "wikipedia",
+    )
+
     val BENGALI = PhoneticScheme(
         languageId = "bn",
         romanizedListId = "bn_rom",
@@ -88,6 +108,7 @@ object PhoneticSchemes {
         isNative = BengaliGraphemes::isBengali,
         normalize = BengaliRomanizer::normalize,
         romanizeWord = BengaliRomanizer::romanizeWord,
+        isEnglishLoanword = BENGALI_ENGLISH_LOANWORDS::contains,
     )
 
     /** Bangla's list and index read through Borno Phonetic's rules: its literal reading, not Avro's. */
@@ -101,6 +122,7 @@ object PhoneticSchemes {
         isNative = BENGALI.isNative,
         normalize = BENGALI.normalize,
         romanizeWord = BENGALI.romanizeWord,
+        isEnglishLoanword = BENGALI.isEnglishLoanword,
     )
 
     /**

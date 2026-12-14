@@ -288,6 +288,7 @@
     <string name="about_bundled_gemoji_used">The emoji shortcodes, the :tada: names that GitHub, Discord and Slack use</string>
     <string name="about_bundled_holidays_used">The holidays in the Calendar tool. Built from release 0.109 of the package</string>
     <string name="about_bundled_banglatlit_used">Some of the romanized Bangla spellings the keyboard knows</string>
+    <string name="about_bundled_neptype_used">Some of the romanized Nepali spellings and English words the Nepali phonetic layout knows</string>
     <!-- X11 is the window system of Linux; keysym is its word for a key's character. -->
     <string name="about_bundled_keysyms_used">The table of X11 keysym names, to read Linux keyboard layouts</string>
     <string name="about_bundled_jquery_ime_used">The exact transliteration schemes for Indian languages: Mozhi, Swanalekha, Lekhani, and Nepali, Sanskrit and Hindi transliteration</string>

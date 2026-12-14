@@ -146,6 +146,38 @@ class PhoneticEnglishMixTest {
         assertEquals("কিবোর্ড", e.phoneticCommit("bn", "keyboard")!!.alternate)
     }
 
+    @Test fun aLoanwordTheEnglishListLacksIsStillEnglish() {
+        // Issue #1856: `mero wifi chaldaina` wrote वाइफाइ, because the bundled
+        // English list does not have the word.
+        val words = SpellingMap.load(
+            "wifi\tवाइफाइ\n".byteInputStream(Charsets.UTF_8),
+            "mero\tमेरो\nchaldaina\tचल्दैन\n".byteInputStream(Charsets.UTF_8),
+            loanwordStreams = 1,
+        )
+        val nepali = PhoneticSchemes.forLanguage("ne")!!
+        val index = nepali.buildIndex(listOf("मेरो" to 900, "चल्दैन" to 300, "वाइफाइ" to 2))
+        val e = engine().apply {
+            primaryLanguageId = "ne"
+            extraPhonetic = mapOf("ne" to PhoneticBackend(nepali, index, words))
+        }
+        fun commit(buffer: String, previous: String?) = e.phoneticCommit("ne", buffer, previous)!!.output
+        assertEquals("मेरो", commit("mero", null))
+        assertEquals("wifi", commit("wifi", "मेरो"))
+        assertEquals("चल्दैन", commit("chaldaina", "wifi"))
+        // And in a field already written in Nepali.
+        e.seedFieldContext(listOf("मेरो", "चल्दैन"))
+        assertEquals("wifi", commit("wifi", "मेरो"))
+        e.phoneticAutoEnglish = false
+        assertEquals("वाइफाइ", commit("wifi", "मेरो"))
+    }
+
+    @Test fun aListThatMixesInBanglishNamesItsEnglish() {
+        // en_bn.tsv took in Avro's autodict, where `apni` and `gmail` sit side by side.
+        assertTrue(PhoneticSchemes.BENGALI.isEnglishLoanword("wifi"))
+        assertTrue(PhoneticSchemes.BENGALI_BORNO.isEnglishLoanword("gmail"))
+        assertFalse(PhoneticSchemes.BENGALI.isEnglishLoanword("apni"))
+    }
+
     @Test fun aRealCollisionStaysNativeInAFieldThatSaysNothing() {
         val e = engine()
         assertEquals("তো", e.avro("to").first())

@@ -7402,6 +7402,10 @@ class SuggestionEngine(
         val lower = composing.lowered()
         val languageId = backend.scheme.languageId
         val index = backend.index
+        // The language's own: a listed spelling or the rules' reading being a
+        // dictionary word is exact; a fold sibling is a looser claim.
+        val forms = backend.spellings.lookup(composing).filterNot(::suppressed)
+        val loanword = forms.isNotEmpty() && backend.spellings.isLoanword(composing)
         // English: the bundled list, or a word the user has taught the
         // keyboard under English. A word on the never-suggest list is not one
         // the keyboard volunteers in either script.
@@ -7410,12 +7414,12 @@ class SuggestionEngine(
             dictionary.contains(lower) ->
                 PhoneticScriptVerdict.commonness(dictionary.frequencyOf(lower), englishMaxFrequency())
             userLexicon.contains(lower) && userLexicon.languageOf(lower) == EN -> LEARNED_LATIN_COMMONNESS
+            // A loanword the bundled list is too old to have (`wifi`): its
+            // place on the loanword list says it is English, and about as
+            // common as the others there, which is what a taught word gets.
+            loanword && backend.scheme.isEnglishLoanword(lower) -> LEARNED_LATIN_COMMONNESS
             else -> null
         }
-        // The language's own: a listed spelling or the rules' reading being a
-        // dictionary word is exact; a fold sibling is a looser claim.
-        val forms = backend.spellings.lookup(composing).filterNot(::suppressed)
-        val loanword = forms.isNotEmpty() && backend.spellings.isLoanword(composing)
         val exact = maxOf(
             forms.maxOfOrNull { index.frequencyOf(it) } ?: 0,
             index.frequencyOf(backend.scheme.transliterate(composing)),
