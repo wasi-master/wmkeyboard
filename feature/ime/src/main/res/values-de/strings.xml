@@ -2440,7 +2440,7 @@
     <string name="ime_password_length_label">Länge</string>
     <string name="ime_password_manager_chip">%1$s öffnen</string>
     <string name="ime_password_manager_chip_wm_pass">Aus WM Pass ausfüllen</string>
-    <string name="ime_password_manager_dismiss_desc">Schaltfl&amp;auml;che des Passwortmanagers ausblenden</string>
+    <string name="ime_password_manager_dismiss_desc">Schaltfläche des Passwortmanagers ausblenden</string>
     <string name="ime_password_pin_avoid_weak_label">Keine einfachen PINs</string>
     <string name="ime_password_regenerate_desc">Erneut generieren</string>
     <string name="ime_password_separator_label">Trennzeichen: %1$s</string>

@@ -39,7 +39,7 @@
     <string name="core_plugins_permission_sensors_label">Bewegungs- und Lichtsensoren lesen, während das Panel geöffnet ist</string>
     <string name="core_plugins_permission_share_label">Text teilen und Links öffnen nach Bestätigung</string>
     <string name="core_plugins_permission_storage_label">Daten auf Ihrem Gerät speichern</string>
-    <string name="core_plugins_permission_todo_label">Deine To-Do-Liste lesen und &amp;auml;ndern</string>
+    <string name="core_plugins_permission_todo_label">Deine To-Do-Liste lesen und ändern</string>
     <string name="core_plugins_permission_todo_warning">Dieses Plugin kann jede Aufgabe in der Aufgabenliste der Tastatur lesen sowie Aufgaben hinzufügen, abhaken, ändern und löschen.</string>
     <string name="core_plugins_reject_action_input">„%1$s“ enthält eine Aktion, die Text anfordert, den diese Version von WM Keyboard nicht bereitstellen kann.</string>
     <string name="core_plugins_reject_action_no_name">„%1$s“ hat eine Aktion ohne Namen.</string>

@@ -185,7 +185,7 @@
     <string name="core_tools_provider_bergamot">Sur l\'appareil (Firefox Translations)</string>
     <string name="core_tools_provider_bergamot_desc">Traduit sur le téléphone avec le moteur Bergamot de Mozilla et les modèles Firefox Translations. Logiciel libre, sans services Google, et votre texte reste sur le téléphone. Chaque direction (français vers anglais, anglais vers français) nécessite son propre téléchargement de 14 à 37 Mo. Nécessite un téléphone 64 bits avec Android 9 ou version ultérieure.</string>
     <string name="core_tools_provider_bfl">Black Forest Labs (FLUX)</string>
-    <string name="core_tools_provider_bfl_desc">Les mod&amp;egrave;les FLUX de leurs concepteurs. N&amp;eacute;cessite une cl&amp;eacute; bfl.ai.</string>
+    <string name="core_tools_provider_bfl_desc">Les modèles FLUX de leurs concepteurs. Nécessite une clé bfl.ai.</string>
     <string name="core_tools_provider_brave">Brave Search</string>
     <string name="core_tools_provider_brave_answers">Brave Answers</string>
     <string name="core_tools_provider_brave_answers_desc">Réponses basées sur une recherche web Brave. Nécessite une clé avec le plan Answers. Si laissé vide, la clé Brave Search que vous avez saisie pour la recherche web est utilisée.</string>
@@ -237,7 +237,7 @@
     <string name="core_tools_provider_mozhi_desc">Un serveur Mozhi : une interface gratuite pour Google, DeepL, DuckDuckGo, Yandex et Reverso. Choisissez le moteur. DeepL et Reverso nécessitent une langue source.</string>
     <string name="core_tools_provider_music_server">Votre propre serveur de reconnaissance</string>
     <string name="core_tools_provider_music_server_desc">Un serveur que vous exécutez et qui répond comme AudD : le clip est publié en tant que fichier et la chanson est renvoyée au format JSON. Utilisez une empreinte acoustique telle que Panako ou Olaf en arrière-plan.</string>
-    <string name="core_tools_provider_mwmbl_desc">Un moteur de recherche gratuit et non lucratif avec son propre index. Pas de cl&amp;eacute;. R&amp;eacute;sultats Web uniquement, pas d\'images.</string>
+    <string name="core_tools_provider_mwmbl_desc">Un moteur de recherche gratuit et non lucratif avec son propre index. Pas de clé. Résultats Web uniquement, pas d\'images.</string>
     <string name="core_tools_provider_nllb">Sur l\'appareil (NLLB-200)</string>
     <string name="core_tools_provider_nllb_desc">Traduit sur le téléphone avec le modèle NLLB-200 de Meta sur CTranslate2 : 200 langues, entre n\'importe lesquelles d\'entre elles, pour les paires que les autres moteurs ne peuvent pas gérer. Un téléchargement de 630 Mo, et une phrase prend quelques secondes. Votre texte reste sur le téléphone. Le modèle est sous licence pour un usage non commercial uniquement (CC BY-NC 4.0). Nécessite un téléphone 64 bits avec 6 Go de mémoire ou plus.</string>
     <string name="core_tools_provider_none_on">Aucun fournisseur n\'est activé. Activez-en un dans les paramètres de cet outil.</string>

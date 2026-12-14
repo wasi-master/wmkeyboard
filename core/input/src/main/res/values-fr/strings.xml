@@ -27,7 +27,7 @@
     <string name="core_input_cjk_pack_kiwi_title">Modèle de correction d\'espacement</string>
     <string name="core_input_cjk_pack_louis_subtitle">Tables de traduction de Liblouis, pour la saisie en braille contracté.</string>
     <string name="core_input_cjk_pack_louis_title">Tables de braille abrégé</string>
-    <string name="core_input_cjk_pack_nikud_subtitle">Phonikud, pour ajouter le niqqud au texte h&amp;eacute;breu s&amp;e9;lectionn&amp;eacute;.</string>
+    <string name="core_input_cjk_pack_nikud_subtitle">Phonikud, pour ajouter le niqqud au texte hébreu sélectionné.</string>
     <string name="core_input_cjk_pack_nikud_title">Modèle de niqqud</string>
     <string name="core_input_cjk_pack_pinyin_ngrams_subtitle">Quels mots suivent lesquels, comptés à partir de textes web et d\'actualités en chinois. Livré avec le dictionnaire Pinyin. Avec lui, des initiales comme wbxh donnent 我不喜欢 en premier et non deux mots sans rapport.</string>
     <string name="core_input_cjk_pack_pinyin_ngrams_title">Paires de mots chinois</string>

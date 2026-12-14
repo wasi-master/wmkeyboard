@@ -1807,7 +1807,7 @@
     <string name="ime_invite_action">Povabi v spletu</string>
     <string name="ime_invite_add_title">Dodaj naslov</string>
     <string name="ime_invite_error_address">Naslov %1$s v nastavitvah ni spletni naslov.</string>
-    <string name="ime_invite_error_bad_token">%1$s ni sprejel &amp;#39;API&amp;#39;-žetona.</string>
+    <string name="ime_invite_error_bad_token">%1$s ni sprejel \'API\'-žetona.</string>
     <string name="ime_invite_error_data_saver">Varčevanje s podatki je vklopljeno. Objava pošlje nekaj kilobajtov.</string>
     <string name="ime_invite_error_network">%1$s ni odgovoril.</string>
     <string name="ime_invite_error_no_title">Vabilo potrebuje naslov.</string>

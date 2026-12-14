@@ -2665,7 +2665,7 @@
     <string name="ime_screen_capture_desc">Scherm vastleggen</string>
     <string name="ime_screen_capture_progress">Scherm vastleggen…</string>
     <string name="ime_search_attribution_brave">via Brave</string>
-    <string name="ime_search_attribution_left">%1$s &amp;#183; %2$s over</string>
+    <string name="ime_search_attribution_left">%1$s · %2$s over</string>
     <string name="ime_search_attribution_mwmbl">via Mwmbl</string>
     <string name="ime_search_attribution_tavily">via Tavily</string>
     <string name="ime_search_in_browser_desc">Zoeken in de browser</string>

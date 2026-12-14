@@ -526,7 +526,7 @@
     <string name="appearance_long_words_title">Mots longs</string>
     <string name="appearance_narrowest_letters_info">Jusqu\'à quel point un mot long peut réduire ses lettres, en proportion de leur largeur normale. Une valeur plus faible permet d\'adapter des mots plus longs avant qu\'ils ne rétrécissent ou ne soient coupés ; en dessous de 60 % environ, les lettres rondes commencent à paraître écrasées. Ce paramètre est défini à 70 % par défaut.</string>
     <string name="appearance_narrowest_letters_subtitle">Jusqu\'où les lettres d\'un mot long peuvent être étroites</string>
-    <string name="appearance_narrowest_letters_title">Lettres les plus &amp;eacute;troites</string>
+    <string name="appearance_narrowest_letters_title">Lettres les plus étroites</string>
     <string name="appearance_reset_confirm">Le rayon des coins des touches, les tailles des étiquettes et des indices, ainsi que l\'ensemble des groupes de la barre d\'outils et de la boîte à outils seront réinitialisés par défaut. Votre thème, votre police et votre pack d\'icônes ne sont pas affectés : ils disposent de leurs propres écrans.</string>
     <string name="appearance_reset_subtitle">Rétablir tous les paramètres de cet écran à leurs valeurs par défaut</string>
     <string name="appearance_reset_title">Réinitialiser l\'apparence</string>
@@ -534,7 +534,7 @@
     <string name="appearance_reset_toolbox_order_subtitle">Remettre les outils dans la grille de la boîte à outils dans leur ordre d\'origine</string>
     <string name="appearance_reset_toolbox_order_title">Réinitialiser l\'ordre de la boîte à outils</string>
     <string name="appearance_second_toolbar_info">Ajoute sa propre ligne avec les outils de votre choix, en plus de ceux épinglés sur la barre d\'outils. Sélectionnez tout, couper, copier, coller, début de ligne, fin de ligne, annuler et rétablir pour commencer. Disposez-la sur le clavier de la même manière que vous disposez la barre d\'outils : maintenez un outil enfoncé et faites-le glisser le long de la ligne pour le déplacer, faites-en glisser un de la boîte à outils ou de la barre d\'outils sur la ligne pour l\'ajouter, et faites-le glisser dans la boîte à outils ouverte pour le retirer. Un outil sur cette ligne ne se trouve pas dans la boîte à outils. L\'activation de la ligne ou l\'ajout d\'un outil active ces outils sous Outils s\'ils étaient désactivés. La ligne reste affichée pendant que vous tapez et pendant que la barre affiche des suggestions, et elle reste affichée lorsque la barre d\'outils est désactivée. Ses boutons ont l\'apparence et le comportement de ceux de la barre d\'outils : les mouvements du curseur se répètent lorsqu\'ils sont maintenus enfoncés, et une pression maintenue associée à un outil l\'exécute. Le clavier est plus haut de la hauteur d\'une barre d\'outils. Un outil qui occupe tout le clavier masque la ligne comme les autres barres.</string>
-    <string name="appearance_second_toolbar_place_subtitle">Glissez-le parmi les autres rang&amp;#233;es sur Rang&amp;#233;es &amp; barres</string>
+    <string name="appearance_second_toolbar_place_subtitle">Glissez-le parmi les autres rangées sur Rangées &amp; barres</string>
     <string name="appearance_second_toolbar_place_title">Où il va</string>
     <string name="appearance_second_toolbar_section_title">Deuxi\'me barre d\'outils</string>
     <string name="appearance_second_toolbar_subtitle">Une ligne d\'outils que vous choisissez, à l\'écran quel que soit le contenu de la barre</string>
@@ -576,7 +576,7 @@
     <string name="appearance_tool_circle_subtitle">À quel point le cercle derrière chaque outil de la barre d\'outils est arrondi</string>
     <string name="appearance_tool_circle_title">Rayon du cercle d\'outils</string>
     <string name="appearance_tool_height_capped">Limité à la hauteur de la barre d\'outils, %1$d dp. Augmentez la hauteur de la barre d\'outils sous Disposition et taille pour des boutons plus grands.</string>
-    <string name="appearance_tool_height_info">38 est la valeur par d&amp;eacute;faut. Les boutons plus grands sont plus faciles &amp;agrave; toucher. Un bouton n\'est jamais plus grand que la barre d\'outils elle-m&amp;ecirc;me, donc pour les boutons d&amp;eacute;passant environ 40 dp, augmentez &amp;eacute;galement la hauteur de la barre d\'outils, sous Disposition et taille ou avec l\'outil de redimensionnement.</string>
+    <string name="appearance_tool_height_info">38 est la valeur par défaut. Les boutons plus grands sont plus faciles à toucher. Un bouton n\'est jamais plus grand que la barre d\'outils elle-même, donc pour les boutons dépassant environ 40 dp, augmentez également la hauteur de la barre d\'outils, sous Disposition et taille ou avec l\'outil de redimensionnement.</string>
     <string name="appearance_tool_height_subtitle">Hauteur de chaque bouton de la barre d\'outils</string>
     <string name="appearance_tool_height_title">Hauteur des boutons d\'outils</string>
     <string name="appearance_tool_icon_size_info">S\'applique à la barre d\'outils et à la grille de la boîte à outils. Les boutons conservent leur taille, de sorte que le même nombre d\'outils reste affiché. 22 est la valeur par défaut.</string>
@@ -765,7 +765,7 @@
     <string name="automation_export_log_failed">Impossible d\'écrire %1$s pour %2$s. Vérifiez le dossier</string>
     <string name="automation_export_log_none">Aucun export pour le moment</string>
     <string name="automation_export_log_written">%1$s écrit pour %2$s</string>
-    <string name="automation_export_sender_unknown">une application qui n\'a pas donn&amp;eacute; de nom</string>
+    <string name="automation_export_sender_unknown">une application qui n\'a pas donné de nom</string>
     <string name="automation_export_subtitle">Enregistrez votre dictionnaire, vos paramètres et plus encore dans un fichier dans un dossier de votre choix. Jamais vos clés API ni votre presse-papiers</string>
     <string name="automation_export_title">Exporter les données</string>
     <string name="automation_feedback_subtitle">Activer ou désactiver le son et la vibration des touches</string>
@@ -1640,7 +1640,7 @@
     <string name="clipboard_backspace_undoes_paste_info">Ce paramètre est activé par défaut. Juste après avoir collé, un retour arrière supprime tout ce que vous avez collé. Cela fonctionne pour la touche et l\'outil Coller, un clip du panneau de presse-papiers ou de la bande de suggestions, et un kaomoji ou autre texte inséré par un panneau de clavier. Une fois que vous tapez, déplacez le curseur ou changez de champ de texte, le retour arrière supprime à nouveau un seul caractère. Cela ne fonctionne pas pour un collage provenant du menu de l\'application elle-même ou dans un terminal.</string>
     <string name="clipboard_backspace_undoes_paste_subtitle">Un retour arrière après un collage supprime tout le texte collé</string>
     <string name="clipboard_backspace_undoes_paste_title">La touche Retour arrière annule un collage</string>
-    <string name="clipboard_board_group">Tableau partag&amp;#233;</string>
+    <string name="clipboard_board_group">Tableau partagé</string>
     <string name="clipboard_board_info">Les extraits que vous envoyez au tableau attendent dans ce dossier jusqu\'à ce que vos autres appareils les lisent, même s\'ils sont hors ligne actuellement. N\'importe lequel d\'entre eux peut copier, modifier ou supprimer une entrée ; la dernière modification l\'emporte. Seul le texte est transmis : les images, fichiers et extraits masqués restent sur le téléphone. Si une phrase secrète de sauvegarde est configurée, le tableau est chiffré avec celle-ci, de sorte que chaque appareil doit utiliser la même.</string>
     <string name="clipboard_board_link_off">Désactivé. Définir dans Données › Sauvegarde et restauration, avec les emplacements qu\'il utilise</string>
     <string name="clipboard_board_link_on">Activé. Défini sur Données › Sauvegarde et restauration, avec les emplacements qu\'il utilise</string>
@@ -1715,7 +1715,7 @@
     <string name="clipboard_history_subtitle">Enregistrer le texte copié pour pouvoir le coller rapidement</string>
     <string name="clipboard_history_title">Historique du presse-papiers</string>
     <string name="clipboard_hold_order_title">Ordre des boutons d\'un clip maintenu</string>
-    <string name="clipboard_hold_paste_info">Maintenez la pression sur un extrait de texte pour ouvrir tout son texte avec une ligne de boutons en dessous et Coller &amp;agrave; la fin. Coller fait la m&amp;ecirc;me chose qu&amp;#39;un appui sur l&amp;#39;extrait, vous pouvez donc le d&amp;eacute;sactiver pour lib&amp;eacute;rer de la place pour les autres boutons de la ligne. Ce param&amp;egrave;tre est activ&amp;eacute; par d&amp;eacute;faut.</string>
+    <string name="clipboard_hold_paste_info">Maintenez la pression sur un extrait de texte pour ouvrir tout son texte avec une ligne de boutons en dessous et Coller à la fin. Coller fait la même chose qu\'un appui sur l\'extrait, vous pouvez donc le désactiver pour libérer de la place pour les autres boutons de la ligne. Ce paramètre est activé par défaut.</string>
     <string name="clipboard_hold_paste_subtitle">Afficher Coller à la fin des boutons d\'un clip maintenu</string>
     <string name="clipboard_hold_paste_title">Bouton Coller sur un élément maintenu</string>
     <string name="clipboard_image_viewer_desc">Image copiée</string>
@@ -1858,7 +1858,7 @@
     <string name="clipboard_view_info">La grille affiche deux colonnes de cartes, ce qui convient aux images. La liste donne à chaque élément une ligne entière, ce qui convient aux textes longs. L\'interrupteur à côté de la barre de recherche du panneau modifie le même paramètre. La grille est le mode par défaut.</string>
     <string name="clipboard_view_subtitle">Cartes en deux colonnes, ou un élément par ligne</string>
     <string name="clipboard_view_title">Disposition de l\'historique</string>
-    <string name="clock_alarm_auto_snooze_default">Comme dans les param&amp;egrave;tres</string>
+    <string name="clock_alarm_auto_snooze_default">Comme dans les paramètres</string>
     <string name="clock_alarm_auto_snooze_label">Répétition automatique si personne ne répond</string>
     <string name="clock_alarm_sound_title">Son de l\'alarme</string>
     <string name="clock_alarms_group">Alarmes et minuteurs</string>
@@ -2109,7 +2109,7 @@
     <string name="custombuttons_kind_shortcut">Raccourci d\'application</string>
     <string name="custombuttons_loading">Recherche de raccourcis…</string>
     <string name="custombuttons_maker_unsupported">Cette application a créé un raccourci que seul l\'écran d\'accueil peut accepter.</string>
-    <string name="custombuttons_makers_group">Applications de cr&amp;eacute;ation de raccourcis</string>
+    <string name="custombuttons_makers_group">Applications de création de raccourcis</string>
     <string name="custombuttons_nav_subtitle">Raccourcis d\'autres applications, commutateurs de paramètres et pages de paramètres, à portée de touche</string>
     <string name="custombuttons_no_plugins">Aucun plugin à ajouter. Activez les plugins et installez-en un d\'abord.</string>
     <string name="custombuttons_on_toolbar">sur la barre d\'outils</string>
@@ -2357,7 +2357,7 @@
         <item quantity="one">%d mélange</item>
         <item quantity="other">%d mélanges</item>
     </plurals>
-    <string name="emojimix_panel_strip_subtitle">Choisissez un &amp;eacute;moji pour voir une s&amp;eacute;rie de combinaisons associ&amp;eacute;es</string>
+    <string name="emojimix_panel_strip_subtitle">Choisissez un émoji pour voir une série de combinaisons associées</string>
     <string name="emojimix_panel_strip_title">Au-dessus du panneau emoji</string>
     <string name="emojimix_panel_subtitle">Un onglet à côté des émojis, GIFs et autocollants pour combiner deux émojis</string>
     <string name="emojimix_panel_title">Panneau des mélanges</string>
@@ -2417,7 +2417,7 @@
     <string name="expander_folder_bulk_leave">Laisser tel quel</string>
     <string name="expander_folder_bulk_note">Un extrait avec un déclencheur de modèle conserve ses propres majuscules et son expansion. Un extrait qui demande avant de s\'étendre ne s\'étend pas immédiatement.</string>
     <string name="expander_folder_bulk_off">Désactivé</string>
-    <string name="expander_folder_bulk_on">Activ&amp;#233;</string>
+    <string name="expander_folder_bulk_on">Activé</string>
     <plurals name="expander_folder_bulk_subtitle">
         <item quantity="one">Définir les majuscules, Demander d\'abord et plus encore pour le %1$d extrait de ce dossier</item>
         <item quantity="other">Définir les majuscules, Demander d\'abord et plus encore pour les %1$d extraits de ce dossier</item>
@@ -2685,7 +2685,7 @@
     <string name="feature_libraries_download_all_sized">Tout télécharger (%1$s manquants)</string>
     <string name="feature_libraries_downloading">Téléchargement...</string>
     <string name="feature_libraries_first_line">Télécharge aussi la bibliothèque qui l\'exécute</string>
-    <string name="feature_libraries_state_failed">Le t&amp;eacute;l&amp;e9;chargement n\'a pas abouti</string>
+    <string name="feature_libraries_state_failed">Le téléchargement n\'a pas abouti</string>
     <string name="feature_libraries_state_here">Sur ce téléphone</string>
     <string name="feature_libraries_state_missing">Pas sur ce téléphone</string>
     <string name="feature_libraries_step_line">Téléchargement de la bibliothèque qui l\'exécute</string>
@@ -2717,7 +2717,7 @@
     <string name="feedback_telegram_route_share">Liste de partage de Telegram</string>
     <string name="feedback_telegram_route_title">Envoyer sur Telegram par</string>
     <string name="feedback_telegram_route_topic">Le lien du sujet</string>
-    <string name="feedback_text_hint_bug">Que s\'est-il pass&amp;eacute; et qu\'attendiez-vous ?</string>
+    <string name="feedback_text_hint_bug">Que s\'est-il passé et qu\'attendiez-vous ?</string>
     <string name="feedback_text_hint_idea">Que aimeriez-vous que le clavier fasse ?</string>
     <string name="feedback_text_hint_question">Que voulez-vous savoir ?</string>
     <string name="feedback_text_label">Que souhaitez-vous nous dire ?</string>
@@ -3785,7 +3785,7 @@
     <string name="import_offline_dictionary_body">%1$s est un dictionnaire de définitions de mots. L\'importation l\'ajoute à l\'outil Dictionnaire.</string>
     <string name="import_offline_dictionary_title">Installer ce dictionnaire ?</string>
     <string name="import_offline_gesture_body">%1$s est la bibliothèque de saisie gestuelle de Google. L\'importation ne la conserve que s\'il s\'agit d\'une version reconnue par ce clavier pour ce téléphone. Pour l\'utiliser, sélectionnez-la sous Saisie › Gestes › Moteur de glissement.</string>
-    <string name="import_offline_gesture_title">Importer la biblioth&amp;egrave;que de gestes ?</string>
+    <string name="import_offline_gesture_title">Importer la bibliothèque de gestes ?</string>
     <string name="import_offline_gif_body">%1$s est un pack GIF de CleverKeys. L\'importation ajoute ses GIF au panneau GIF, pour une utilisation hors ligne.</string>
     <string name="import_offline_gif_title">Installer ce pack de GIF ?</string>
     <string name="import_offline_mixed_body">%1$s contient des fichiers de plusieurs types que le clavier peut installer. L\'importation installe chacun de ceux qu\'il reconnaît et génère un rapport pour chacun d\'eux.</string>
@@ -3883,7 +3883,7 @@
     <string name="import_sound_pack_title">Importer les sons des touches ?</string>
     <string name="import_sticker_ai_cost_pictures">Chaque autocollant correspond à une requête adressée à %1$s, avec son image : %2$d au total. Rien n\'est enregistré tant que vous n\'avez pas choisi.</string>
     <string name="import_sticker_ai_cost_words">%1$s ne peut pas voir les images ici, il les suggère donc à partir du titre de chaque autocollant et du nom du pack : %2$d requêtes au total. Rien n\'est enregistré tant que vous ne choisissez pas.</string>
-    <string name="import_sticker_ai_instruction_hint">Par exemple : ils sont destin&amp;#233;s &amp;#224; discuter avec ma famille, ou ajoutez de l&amp;#039;argot bengali</string>
+    <string name="import_sticker_ai_instruction_hint">Par exemple : ils sont destinés à discuter avec ma famille, ou ajoutez de l\'argot bengali</string>
     <string name="import_sticker_ai_instruction_label">Quelque chose à ajouter (facultatif)</string>
     <string name="import_sticker_ai_no_picture">À partir des mots uniquement : le modèle n\'a pas vu l\'image.</string>
     <string name="import_sticker_ai_not_set_up">Configurez d\'abord un fournisseur d\'IA sous Outils › Outils d\'écriture par IA.</string>
@@ -4408,7 +4408,7 @@
     <string name="keypress_hold_letters_title">Touches de raccourci</string>
     <string name="keypress_hold_symbols_clear">Tout effacer</string>
     <string name="keypress_hold_symbols_digits">Ligne de chiffres</string>
-    <string name="keypress_hold_symbols_digits_info">Ce que chaque chiffre contient, sur la ligne de chiffres ou sur sa propre ligne de chiffres d&amp;#039;une disposition, &amp;#224; la place de sa propre fen&amp;#234;tre contextuelle. Gboard et Samsung les remplissent ; SwiftKey laisse les chiffres tels quels.</string>
+    <string name="keypress_hold_symbols_digits_info">Ce que chaque chiffre contient, sur la ligne de chiffres ou sur sa propre ligne de chiffres d\'une disposition, à la place de sa propre fenêtre contextuelle. Gboard et Samsung les remplissent ; SwiftKey laisse les chiffres tels quels.</string>
     <string name="keypress_hold_symbols_gboard">Gboard</string>
     <string name="keypress_hold_symbols_info">Tapez un symbole sous une lettre et un appui long sur cette lettre le propose en premier, sur chaque disposition, à la place du symbole ou du chiffre que la disposition y place ; l\'indice dans le coin l\'affiche également. Laissez une case vide pour conserver celle de la disposition. SwiftKey remplit l\'ensemble utilisé par SwiftKey.</string>
     <string name="keypress_hold_symbols_number_row">Sous une rangée de chiffres</string>
@@ -4434,7 +4434,7 @@
     <string name="keypress_long_press_system_reason">Selon le délai d\'appui prolongé d\'Android</string>
     <string name="keypress_long_press_system_subtitle">Maintenir une touche enfoncée respecte le délai d\'appui prolongé d\'Android</string>
     <string name="keypress_long_press_system_title">Utiliser le délai de maintien d\'Android</string>
-    <string name="keypress_multitap_timeout_info">Sur les touches qui font d&amp;#233;filer les lettres lorsqu\'elles sont touch&amp;#233;es &amp;#224; nouveau, comme le pav&amp;#233; cor&amp;#233;en Cheonjiin, les pav&amp;#233;s T9 et la touche .,?!, une seconde pression pendant ce laps de temps permute la lettre. Apr&amp;#232;s une pause plus longue, la pression suivante recommence &amp;#224; z&amp;#233;ro, ce qui permet de taper deux fois la m&amp;#234;me lettre.</string>
+    <string name="keypress_multitap_timeout_info">Sur les touches qui font défiler les lettres lorsqu\'elles sont touchées à nouveau, comme le pavé coréen Cheonjiin, les pavés T9 et la touche .,?!, une seconde pression pendant ce laps de temps permute la lettre. Après une pause plus longue, la pression suivante recommence à zéro, ce qui permet de taper deux fois la même lettre.</string>
     <string name="keypress_multitap_timeout_subtitle">Durée pendant laquelle une touche du clavier attend un autre appui</string>
     <string name="keypress_multitap_timeout_title">Pause multi-appui</string>
     <string name="keypress_native_letters_subtitle">Placer les lettres comme ü avant le chiffre dans la fenêtre contextuelle</string>
@@ -5140,7 +5140,7 @@
     <string name="languages_keyman_card_rules_retry_desc">Réessayez de télécharger les règles de saisie pour %1$s</string>
     <string name="languages_keyman_pack_downloading">Téléchargement des dispositions… %1$d%%</string>
     <string name="languages_keyman_pack_get">Obtenir les agencements Keyman (2 Mo)</string>
-    <string name="languages_keyman_pack_retry">&amp;c9;chec du t&amp;eacute;l&amp;e9;chargement. R&amp;e9;essayer</string>
+    <string name="languages_keyman_pack_retry">Échec du téléchargement. Réessayer</string>
     <string name="languages_keyman_prompt_body">Ce clavier utilise des règles pour décider ce que ses touches saisissent. Sans elles, chaque touche saisit le caractère imprimé dessus. Les règles font quelques kilo-octets et proviennent de keyman.com.</string>
     <string name="languages_keyman_prompt_download">Télécharger</string>
     <string name="languages_keyman_prompt_later">Pas maintenant</string>
@@ -5184,7 +5184,7 @@
     <string name="languages_khipro_specs_unsupported">Les règles fournies avec cette version. Cette compilation ne peut pas les mettre à jour.</string>
     <string name="languages_khipro_specs_up_to_date">Les règles de Khipro sont à jour</string>
     <string name="languages_kiwi_library_installing">Téléchargement</string>
-    <string name="languages_kiwi_library_missing">Environ 18 Mo. La correction de l&amp;#39;espacement n&amp;eacute;cessite ceci et le mod&amp;egrave;le ci-dessus.</string>
+    <string name="languages_kiwi_library_missing">Environ 18 Mo. La correction de l\'espacement nécessite ceci et le modèle ci-dessus.</string>
     <string name="languages_kiwi_library_ready">Sur ce téléphone. Sélectionnez du texte en coréen et appuyez sur Corriger l\'espacement.</string>
     <string name="languages_kiwi_library_title">Bibliothèque de correction d\'espacement</string>
     <string name="languages_layout_keep_one">Au moins une disposition doit rester activée.</string>
@@ -5699,7 +5699,7 @@
     <string name="layout_editor_cannot_enable_body">Corrigez d\'abord ces problèmes dans l\'éditeur de mise en page :</string>
     <string name="layout_editor_cannot_enable_title">Impossible d\'activer %1$s</string>
     <string name="layout_editor_composer_borno">Phonétique Borno</string>
-    <string name="layout_editor_composer_borno_desc">Tapez en bengali phon&amp;eacute;tique selon la disposition de Borno, o&amp;ugrave; c est &amp;#2472; et ch est &amp;#247b;</string>
+    <string name="layout_editor_composer_borno_desc">Tapez en bengali phonétique selon la disposition de Borno, où c est ন et ch est ⑻</string>
     <string name="layout_editor_composer_cangjie">Cangjie (倉頡)</string>
     <string name="layout_editor_composer_cangjie_desc">Tapez les codes de forme du caractère</string>
     <string name="layout_editor_composer_cangjie_quick">Rapide (速成)</string>
@@ -6634,7 +6634,7 @@
     <string name="modes_field_hints_title">Astuces de champ</string>
     <string name="modes_field_languages_subtitle">Uniquement dans un champ demandant l\'un de ces codes de langue, tels que ja ou de</string>
     <string name="modes_field_languages_title">Langues du champ</string>
-    <string name="modes_field_names_subtitle">Uniquement dans un champ dont le nom contient l&amp;#39;un de ces &amp;eacute;l&amp;e9;ments, ou dont l&amp;#39;identifiant correspond. Peu d&amp;#39;applications nomment leurs champs</string>
+    <string name="modes_field_names_subtitle">Uniquement dans un champ dont le nom contient l\'un de ces éléments, ou dont l\'identifiant correspond. Peu d\'applications nomment leurs champs</string>
     <string name="modes_field_names_title">Noms des champs</string>
     <string name="modes_field_types_title">Types de champs</string>
     <string name="modes_glide_info">Désactivé, chaque appui saisit exactement sa touche : un appui qui glisse sur les touches ne peut plus lancer de balayage. Avec la correction automatique, les suggestions et les espaces automatiques également désactivés, c\'est un mode de saisie pour les codes, les identifiants, l\'argot et tout ce que le clavier essaierait de corriger.</string>
@@ -6676,7 +6676,7 @@
     <string name="modes_manual_duration_changed_desc">Reste activé jusqu\'à ce que vous sélectionniez un autre mode ou que vous le désactiviez</string>
     <string name="modes_manual_duration_changed_label">Jusqu\'à ce que vous le changiez</string>
     <string name="modes_manual_duration_each_app_desc">Revient chaque fois que vous retournez dans l\'application où vous l\'avez sélectionné</string>
-    <string name="modes_manual_duration_each_app_label">M&amp;eacute;moris&amp;eacute; pour chaque application</string>
+    <string name="modes_manual_duration_each_app_label">Mémorisé pour chaque application</string>
     <string name="modes_manual_duration_info">Il s\'agit de choisir vous-même un mode depuis l\'outil Modes, et non d\'un mode qui s\'active automatiquement pour une application. « Jusqu\'au changement d\'application » est l\'ancien comportement du clavier et convient à un mode utilisé ponctuellement. « Jusqu\'au changement manuel » convient à un mode que vous souhaitez conserver, et il reste actif jusqu\'à ce que vous choisissiez un autre mode ou que vous le désactiviez.</string>
     <string name="modes_manual_duration_subtitle">Durée d\'activation après sélection</string>
     <string name="modes_manual_duration_title">Un mode que vous choisissez manuellement</string>
@@ -7258,7 +7258,7 @@
     <string name="offline_import_khipro_specs_no_manifest">Les règles de mise en page de Khipro doivent être importées avec bn_khipro_specs.json</string>
     <string name="offline_import_khipro_specs_not_newer">Règles de disposition de Khipro, pas plus récentes que celles utilisées, donc laissées telles quelles</string>
     <string name="offline_import_khipro_specs_refused">Les règles de disposition de Khipro n\'ont pas été installées : %1$s</string>
-    <string name="offline_import_khipro_specs_unsupported">Cette version ne peut pas mettre &amp;agrave; jour les r&amp;egrave;gles de disposition de Khipro</string>
+    <string name="offline_import_khipro_specs_unsupported">Cette version ne peut pas mettre à jour les règles de disposition de Khipro</string>
     <string name="offline_import_language_pack_done">Langue de l\'interface %1$s</string>
     <string name="offline_import_language_pack_label">Pack de langue %1$s</string>
     <string name="offline_import_language_pack_subtitle">Liste de mots, paires de mots et noms d\'émojis dans un seul fichier, à récupérer n\'importe où et à importer ici</string>
@@ -7483,7 +7483,7 @@
     <string name="paperless_check_subtitle">Récupère vos étiquettes, correspondants et types de documents</string>
     <string name="paperless_check_title">V rifier la connexion</string>
     <string name="paperless_correspondent_subtitle">De qui proviennent les numérisations, sauf si Paperless les détermine</string>
-    <string name="paperless_correspondent_title">Correspondant par d&amp;#233;faut</string>
+    <string name="paperless_correspondent_title">Correspondant par défaut</string>
     <string name="paperless_info">Envoyez des numérisations vers votre propre serveur Paperless-ngx, avec les étiquettes, le correspondant et le type de document de votre choix. Créez un jeton dans Paperless sous Mon profil, avec la flèche circulaire à côté du jeton d\'authentification API. Les numérisations attendent sur le téléphone jusqu\'à ce que le serveur soit joignable, puis sont téléchargées en arrière-plan. Le jeton reste sur ce téléphone et est exclu des sauvegardes.</string>
     <string name="paperless_none">Aucun</string>
     <string name="paperless_one_pdf_subtitle">Toutes les pages d\'un scan regroupées en un seul document. Sinon, chaque page constitue un document indépendant.</string>
@@ -7682,8 +7682,8 @@
     <string name="pick_export_action">Exporter la sélection</string>
     <string name="pick_export_error">Le fichier n\'a pas pu être enregistré.</string>
     <plurals name="pick_exported_message">
-        <item quantity="one">Enregistr&amp;#233; %1$d dans un fichier.</item>
-        <item quantity="other">Enregistr&amp;#233;s %1$d dans un fichier.</item>
+        <item quantity="one">Enregistré %1$d dans un fichier.</item>
+        <item quantity="other">Enregistrés %1$d dans un fichier.</item>
     </plurals>
     <string name="pick_import_failed_files">Impossible de lire : %1$s</string>
     <plurals name="pick_import_summary">
@@ -7713,7 +7713,7 @@
     <string name="plugin_ide_details_id_label">Identifiant</string>
     <string name="plugin_ide_details_keyword_label">Mot-clé</string>
     <string name="plugin_ide_details_name_label">Nom</string>
-    <string name="plugin_ide_details_tile_label">L\'ajouter &amp;#224; la bo&amp;#238;te &amp;#224; outils lors de l\'installation</string>
+    <string name="plugin_ide_details_tile_label">L\'ajouter à la boîte à outils lors de l\'installation</string>
     <string name="plugin_ide_details_title">Détails du plugin</string>
     <string name="plugin_ide_details_version_label">Version</string>
     <string name="plugin_ide_doc_less_action">Afficher moins</string>
@@ -7878,13 +7878,13 @@
     <string name="plugins_detail_subsystem_off_subtitle">Aucun plugin ne s\'exécute lorsque \"Autoriser les plugins\" est désactivé, sous Outils puis Plugins</string>
     <string name="plugins_fact_always_panel">Chaque plugin peut dessiner son propre panneau dans le thème de votre clavier et effectuer des tâches sur ce téléphone</string>
     <string name="plugins_fact_always_tile">Chaque plugin doté d\'un panneau peut devenir un bouton sur votre barre d\'outils ou dans votre boîte à outils, si vous l\'y placez</string>
-    <string name="plugins_fact_never_background">S\'&amp;#233;xecuter lorsqu\'aucun de ses panneaux n\'est ouvert, &amp;#224; l\'exception du moment o&amp;#249; vous touchez l\'une de ses actions</string>
+    <string name="plugins_fact_never_background">S\'éxecuter lorsqu\'aucun de ses panneaux n\'est ouvert, à l\'exception du moment où vous touchez l\'une de ses actions</string>
     <string name="plugins_fact_never_code">Télécharger un nouveau code et l\'exécuter, ou accéder au reste de votre téléphone au-delà des éléments énumérés ci-dessus</string>
     <string name="plugins_fact_never_private">Lire ou modifier un champ de mot de passe, un texte de navigation privée ou un clip privé</string>
     <string name="plugins_fact_never_typing">Voir vos frappes de touches ou tout ce que vous tapez en dehors de ses propres cases</string>
     <string name="plugins_fact_never_watch">Lire le texte que vous écrivez ou votre presse-papiers de lui-même : uniquement lorsque vous touchez quelque chose dans son panneau</string>
     <string name="plugins_facts_granted_title">Seulement après l\'avoir activé pour ce module</string>
-    <string name="plugins_facts_info_v5">Un plugin liste ce qu\'il peut faire avant que vous ne l\'installiez. Certaines choses, comme Internet ou la lecture du texte que vous &amp;#233;crivez, restent d&amp;#233;sactiv&amp;#233;es jusqu\'&amp;#224; ce que vous les activiez pour ce plugin, sur sa page. Rien ne s\'active de lui-m&amp;#234;me.</string>
+    <string name="plugins_facts_info_v5">Un plugin liste ce qu\'il peut faire avant que vous ne l\'installiez. Certaines choses, comme Internet ou la lecture du texte que vous écrivez, restent désactivées jusqu\'à ce que vous les activiez pour ce plugin, sur sa page. Rien ne s\'active de lui-même.</string>
     <string name="plugins_facts_listed_title">Si cela est indiqué avant l\'installation</string>
     <string name="plugins_facts_never_title">Aucun plugin ne peut</string>
     <string name="plugins_facts_title">Ce qu\'un plugin peut et ne peut pas faire</string>
@@ -8013,7 +8013,7 @@
     <string name="plugins_reminders_empty">Aucun rappel n\'est défini.</string>
     <string name="plugins_reminders_info">Le plugin fournit à l\'application une heure et une ligne de texte. À cette heure, l\'application affiche le texte dans une notification, avec le nom du plugin comme titre. Le plugin ne s\'exécute pas pour faire cela. Lorsque vous désactivez le plugin, ses rappels s\'arrêtent.</string>
     <string name="plugins_reminders_title">Rappels</string>
-    <string name="plugins_retired_dismiss">J&amp;#039;ai compris</string>
+    <string name="plugins_retired_dismiss">J\'ai compris</string>
     <string name="plugins_retired_notice">Les plugins sont désormais écrits en Python, ceux-ci ont donc été supprimés : %1$s. Leurs données enregistrées sont conservées ci-dessous. Installez la version Python d\'un plugin pour récupérer ses données.</string>
     <string name="plugins_retired_title">Plugins Lua supprimés</string>
     <string name="plugins_risky_confirm_body">Les plugins sont écrits par des tiers. Un plugin que vous autorisez à utiliser Internet peut envoyer ce que vous lui donnez aux sites Web qu\'il liste. Un plugin que vous autorisez à lire le texte que vous écrivez peut le lire à chaque fois que vous touchez un élément de son panneau. N\'autorisez que les plugins en qui vous avez confiance.</string>
@@ -8428,7 +8428,7 @@
     <string name="providers_usage_window_plan">sur le forfait</string>
     <string name="providers_usage_window_plan_named">sur le forfait %1$s</string>
     <string name="providers_used_by">Également utilisé par %1$s. Une modification ici l\'affecte aussi là-bas.</string>
-    <string name="py_diag_accidental_global">Cela crée une nouvelle variable locale &amp;quot;%1$s&amp;quot; au lieu de modifier celle du module. Ajoutez &amp;quot;global %1$s&amp;quot; au début de la fonction.</string>
+    <string name="py_diag_accidental_global">Cela crée une nouvelle variable locale \"%1$s\" au lieu de modifier celle du module. Ajoutez \"global %1$s\" au début de la fonction.</string>
     <string name="py_diag_action_typo">plugin.json ne liste aucune action “%1$s”. Vouliez-vous dire “%2$s” ?</string>
     <string name="py_diag_bad_number">« %1$s » n\'est pas un nombre que Python peut lire.</string>
     <string name="py_diag_duplicate_id">Un autre widget possède déjà l\'identifiant « %1$s ».</string>
@@ -8594,7 +8594,7 @@
         <item quantity="one">%d paramètre</item>
         <item quantity="other">%d paramètres</item>
     </plurals>
-    <string name="restore_point_counting">Comparaison avec vos param&amp;egrave;tres actuels...</string>
+    <string name="restore_point_counting">Comparaison avec vos paramètres actuels...</string>
     <string name="restore_point_delete_body">“%1$s” est supprimé. Vos paramètres ne changent pas.</string>
     <string name="restore_point_delete_title">Supprimer le point de restauration ?</string>
     <string name="restore_point_missing">Ce point de restauration ne peut plus être lu.</string>
@@ -8960,7 +8960,7 @@
     <string name="search_kw_keypress_haptics_hardware">vibration retour tactile système silencieux contournement personnalisé</string>
     <string name="search_kw_keypress_long_press_delay">durée du délai</string>
     <string name="search_kw_keypress_long_press_hints">marques d\'étiquettes secondaires</string>
-    <string name="search_kw_keypress_long_press_system">accessibilit&amp;#233; syst&amp;#232;me d&amp;#233;lai de maintien et de contact appui long d&amp;#233;lai moteur</string>
+    <string name="search_kw_keypress_long_press_system">accessibilité système délai de maintien et de contact appui long délai moteur</string>
     <string name="search_kw_keypress_multitap_timeout">multitap multi tap cycle expiration délai cheonjiin t9 clavier numérique téléphone fonctionnel</string>
     <string name="search_kw_keypress_native_letters">umlaut accent diacritiques ordre appui long nombre allemand</string>
     <string name="search_kw_keypress_pop_text">animation flotte élévation fondu mot effet anysoftkeyboard</string>
@@ -9556,7 +9556,7 @@
     <string name="settings_depth_reveal_dismiss">J\'ai compris</string>
     <string name="settings_depth_reveal_keep">Toujours afficher %1$s</string>
     <string name="settings_depth_reveal_page_body">Vous êtes sur %1$s, ce qui en omet certains. Vous pouvez les voir parce que vous êtes venu directement ici, et ils se cachent à nouveau une fois que vous partez. Vous pouvez modifier cela à tout moment dans À propos › Application.</string>
-    <string name="settings_depth_reveal_page_title">Cette page affiche des param&amp;egrave;tres suppl&amp;e9;mentaires</string>
+    <string name="settings_depth_reveal_page_title">Cette page affiche des paramètres supplémentaires</string>
     <string name="settings_depth_reveal_row_body">Il appartient aux paramètres %1$s et vous êtes sur %2$s. Vous le voyez parce que vous êtes arrivé ici directement, et il se cache à nouveau une fois que vous partez. Vous pouvez modifier cela à tout moment dans À propos › Application.</string>
     <string name="settings_depth_reveal_row_title">Ce paramètre est normalement masqué</string>
     <string name="settings_depth_simple">Simple</string>
@@ -9833,7 +9833,7 @@
     <string name="statistics_period_week_label">Semaines</string>
     <string name="statistics_persona_careful">Prudent</string>
     <string name="statistics_persona_careful_reason">Moins de 5 retours arrière pour 100 caractères</string>
-    <string name="statistics_persona_early_bird">L\'oiseau de pr&amp;eacute;coce</string>
+    <string name="statistics_persona_early_bird">L\'oiseau de précoce</string>
     <string name="statistics_persona_early_bird_reason">Près d\'un tiers de votre saisie se fait entre 5h et 9h du matin</string>
     <string name="statistics_persona_ellipsis">Suspension</string>
     <string name="statistics_persona_ellipsis_reason">La plupart de vos phrases se terminent par …</string>
@@ -10227,7 +10227,7 @@
     <string name="storage_lib_ocr">Tesseract, pour la numérisation de texte hors ligne</string>
     <string name="storage_lib_onnx">Saisie vocale Sherpa et les voix qui lisent le texte à haute voix</string>
     <string name="storage_lib_opus">Réduit la taille de l\'audio de dictée avant son envoi à un serveur de transcription</string>
-    <string name="storage_lib_plugins">Les plugins de l&amp;#039;interpr&amp;#232;te Python s&amp;#039;ex&amp;#233;cutent dans, et les v&amp;#233;rifications de l&amp;#039;&amp;#233;diteur de plugins</string>
+    <string name="storage_lib_plugins">Les plugins de l\'interprète Python s\'exécutent dans, et les vérifications de l\'éditeur de plugins</string>
     <string name="storage_lib_rime">Le moteur RIME pour le chinois</string>
     <string name="storage_lib_scanner">Lecteurs de texte et de codes-barres de ML Kit, pour les outils de numérisation</string>
     <string name="storage_lib_speech">Saisie vocale whisper.cpp et Whistle, et suppression du bruit pour la dictée</string>
@@ -10869,7 +10869,7 @@
     <string name="theme_key_override_gradient_angle_title">Angle du dégradé</string>
     <string name="theme_key_override_gradient_end_title">Fin du dégradé</string>
     <string name="theme_key_override_gradient_start_title">Début du dégradé</string>
-    <string name="theme_key_override_gradient_title">Fond d&amp;eacute;grad&amp;eacute;</string>
+    <string name="theme_key_override_gradient_title">Fond dégradé</string>
     <string name="theme_key_override_label_size_title">Taille de l\'étiquette</string>
     <string name="theme_key_override_letter_label">Lettre</string>
     <string name="theme_key_override_pick_action">Sélectionner sur le clavier</string>
@@ -12005,7 +12005,7 @@
     <string name="tooldetail_grammar_engagement_info">Suggestions plutôt que corrections, offrant une manière plus forte de dire la même chose. Désactivez le groupe si vous préférez uniquement être informé des erreurs.</string>
     <string name="tooldetail_grammar_engagement_title">Problèmes d\'engagement</string>
     <string name="tooldetail_grammar_giella_delete_desc">Supprimer le vérificateur grammatical</string>
-    <string name="tooldetail_grammar_giella_failed">Le v&amp;#233;rificateur grammatical n\'a pas pu &amp;#234;tre t&amp;#233;l&amp;#233;charg&amp;#233;. V&amp;#233;rifiez la connexion et l&amp;#039;espace de stockage disponible.</string>
+    <string name="tooldetail_grammar_giella_failed">Le vérificateur grammatical n\'a pas pu être téléchargé. Vérifiez la connexion et l\'espace de stockage disponible.</string>
     <string name="tooldetail_grammar_giella_group">Correcteurs grammaticaux GiellaLT</string>
     <string name="tooldetail_grammar_giella_info">Les correcteurs orthographiques GiellaLT sont écrits pour le sami du Nord, de Lule, du Sud, d\'Inari et pour le féroïen. Ils fonctionnent sur le téléphone et, lorsque le clavier est dans l\'une de ces langues, celle que vous avez téléchargée vérifie en premier, avant la liste ci-dessus. Chacun représente un téléchargement important : le vérificateur complet, ses règles et son dictionnaire en un seul fichier. Pendant la vérification, il utilise également de la mémoire, environ la moitié de sa taille de téléchargement. La partie du clavier qui les exécute est un téléchargement séparé, sous licence GPL-3.0 comme les outils de GiellaLT.</string>
     <string name="tooldetail_grammar_giella_installed">Version %1$s, %2$s. Vérifie d\'abord lorsque le clavier est dans cette langue.</string>
@@ -12032,7 +12032,7 @@
     <string name="tooldetail_handwriting_ink_fade_fade">Fondu</string>
     <string name="tooldetail_handwriting_ink_fade_none">Disparaître immédiatement</string>
     <string name="tooldetail_handwriting_ink_fade_rise">Élévation</string>
-    <string name="tooldetail_handwriting_ink_fade_shrink">R&amp;e9;duire</string>
+    <string name="tooldetail_handwriting_ink_fade_shrink">Réduire</string>
     <string name="tooldetail_handwriting_ink_fade_subtitle">Façon dont les traits s\'effacent de la zone de dessin</string>
     <string name="tooldetail_handwriting_ink_fade_title">Quand l\'encre se transforme en texte</string>
     <string name="tooldetail_handwriting_input_group">Saisie</string>
@@ -12131,7 +12131,7 @@
     </plurals>
     <string name="tooldetail_launcher_folders_none_subtitle">Aucun dossier pour le moment. Appuyez longuement sur une application dans le panneau et choisissez Ajouter au dossier.</string>
     <string name="tooldetail_launcher_folders_title">Dossiers d\'applications</string>
-    <string name="tooldetail_launcher_freeform_builtin">Int&amp;#233;gr&amp;#233; &amp;#224; cet appareil</string>
+    <string name="tooldetail_launcher_freeform_builtin">Intégré à cet appareil</string>
     <string name="tooldetail_launcher_freeform_copied">Commande copiée. Exécutez-la depuis un ordinateur avec le téléphone connecté via adb, puis revenez ici</string>
     <string name="tooldetail_launcher_freeform_needs_adb">Nécessite d\'abord une commande depuis un ordinateur. Appuyez pour la copier : %1$s</string>
     <string name="tooldetail_launcher_freeform_off">Désactivé. Appuyez pour activer ; un redémarrage est nécessaire</string>
@@ -12178,7 +12178,7 @@
     <string name="tooldetail_launcher_route_android_split">Écran partagé Android</string>
     <string name="tooldetail_launcher_route_coloros">Fenâtre flottante ColorOS</string>
     <string name="tooldetail_launcher_route_desktop">fenêtre de bureau</string>
-    <string name="tooldetail_launcher_route_emulated">fen&amp;#234;tre &amp;#233;mul&amp;#233;e (&amp;#233;xp&amp;#233;rimental)</string>
+    <string name="tooldetail_launcher_route_emulated">fenêtre émulée (éxpérimental)</string>
     <string name="tooldetail_launcher_route_flyme">Fenêtre flottante Flyme</string>
     <string name="tooldetail_launcher_route_freeform">Fenêtre libre Android</string>
     <string name="tooldetail_launcher_route_helper">assistant d\'écran partagé</string>
@@ -12720,7 +12720,7 @@
     <string name="tooldetail_todo_list_allow_action">Autoriser l\'accès à %1$s</string>
     <string name="tooldetail_todo_list_empty">Cette application n\'a pas encore de listes de tâches. Ajoutez un compte CalDAV dans DAVx5 et cochez ses listes de tâches.</string>
     <string name="tooldetail_todo_list_entry">%1$s (%2$s)</string>
-    <string name="tooldetail_todo_list_none">Aucun s&amp;eacute;lectionn&amp;eacute;</string>
+    <string name="tooldetail_todo_list_none">Aucun sélectionné</string>
     <string name="tooldetail_todo_list_pick_title">Choisir une liste de tâches</string>
     <string name="tooldetail_todo_list_title">Liste de tâches</string>
     <string name="tooldetail_todo_open_none_subtitle">Rien à faire</string>
@@ -13049,7 +13049,7 @@
     <string name="typing_autocorrect_info">Lorsque vous appuyez sur la barre d\'espace, le clavier compare le mot saisi avec la liste de mots. Si le mot ressemble à une faute de frappe d\'un mot beaucoup plus courant, le clavier le remplace. Le clavier ne corrige jamais un mot que vous lui avez appris. La correction automatique est désactivée dans les champs de mot de passe.</string>
     <string name="typing_autocorrect_mark_info">Un mot corrigé comporte une marque que l\'application dessine sous forme de soulignement ou de surbrillance, et appuyer sur le mot à cet endroit restitue ce que vous avez tapé. Désactivé, les corrections s\'insèrent en texte brut sans marque. Les méthodes propres au clavier pour annuler une correction, la puce sur la bande et Retour arrière juste après, fonctionnent toujours.</string>
     <string name="typing_autocorrect_mark_subtitle">L\'application souligne un mot modifié par la correction automatique, et un appui dessus propose ce que vous avez tapé</string>
-    <string name="typing_autocorrect_mark_title">Souligner les mots corrig&amp;#233;s</string>
+    <string name="typing_autocorrect_mark_title">Souligner les mots corrigés</string>
     <string name="typing_autocorrect_on_emoji_info">Un emoji termine souvent un message et se place directement après le dernier mot, sans espace le précédant. Lorsque cette option est activée, choisir un emoji dans le panneau ou la ligne d\'emojis corrige le mot qui le précède de la même manière qu\'un espace : \"teh😂\" devient \"the😂\". Lorsque cette option est désactivée, le mot s\'écrit exactement tel qu\'il a été tapé avant l\'emoji. Un emoji suggéré par la barre pour le mot que vous avez tapé remplace ce mot comme auparavant.</string>
     <string name="typing_autocorrect_on_emoji_subtitle">Un emoji choisi dans le panneau ou la ligne d\'emojis corrige le dernier mot, comme le fait l\'espace</string>
     <string name="typing_autocorrect_on_emoji_title">Corriger le mot avant un emoji</string>
@@ -13140,7 +13140,7 @@
     <string name="typing_continue_lists_info">Ce paramètre est désactivé par défaut. Lorsqu\'il est activé, appuyer sur Entrée sur une ligne commençant par un marqueur de liste commence la ligne suivante avec le suivant : - * + et • continuent tels quels, 1. et 1) s\'incrémentent, et une case à cocher telle que - [x] ou ☐ continue comme une case vide. L\'indentation devant le marqueur est conservée. Appuyer sur Entrée sur un élément sans rien après son marqueur termine la liste : le marqueur est supprimé et aucune nouvelle ligne n\'est tapée. Un nombre doit comporter trois chiffres ou moins, donc une ligne commençant par une année est laissée telle quelle. Seuls les champs où Entrée crée une nouvelle ligne sont concernés ; une zone de chat qui envoie avec Entrée envoie comme d\'habitude, et Maj+Entrée y crée la ligne de liste. Les mots de passe, les champs d\'e-mail, les adresses web et les pavés numériques sont laissés tels quels.</string>
     <string name="typing_continue_lists_subtitle">Appuyer sur Entrée après \"1. lait\" écrit \"2. \" sur la ligne suivante, dans n\'importe quelle application</string>
     <string name="typing_continue_lists_title">Continuer les listes</string>
-    <string name="typing_count_invalid">Tapez un nombre de %1$d &amp;agrave; %2$d</string>
+    <string name="typing_count_invalid">Tapez un nombre de %1$d à %2$d</string>
     <string name="typing_count_lower_desc">Réduire le nombre</string>
     <string name="typing_count_raise_desc">Augmenter le nombre</string>
     <string name="typing_custom_dictionaries_subtitle">Importez vos propres listes de mots pour chaque langue</string>
@@ -13819,7 +13819,7 @@
     <string name="typing_retype_button_strip">Barre de suggestions</string>
     <string name="typing_retype_button_subtitle">Effacer le mot sous le curseur pour le taper à nouveau, sans utiliser le Retour arrière ni le menu des mots</string>
     <string name="typing_retype_button_title">Bouton de nouvelle saisie</string>
-    <string name="typing_rtl_words_from_right_subtitle">D&amp;eacute;sactiv&amp;eacute;, cela conserve la barre, son meilleur mot et ses boutons &amp;agrave; leur place dans toutes les autres langues</string>
+    <string name="typing_rtl_words_from_right_subtitle">Désactivé, cela conserve la barre, son meilleur mot et ses boutons à leur place dans toutes les autres langues</string>
     <string name="typing_rtl_words_from_right_title">Les mots de droite à gauche commencent à droite</string>
     <string name="typing_shift_enter_subtitle">Ajouter un saut de ligne dans une application de chat au lieu d\'envoyer le message</string>
     <string name="typing_shift_enter_title">Maj et Entrée insèrent une nouvelle ligne</string>
@@ -13861,7 +13861,7 @@
     <string name="typing_smart_contacts_title">Appeler ou envoyer un SMS à un contact</string>
     <string name="typing_smart_currency_subtitle">\"150 usd\", \"150$\" ou \"150 dollars\" propose le montant en %1$s</string>
     <string name="typing_smart_currency_title">Convertir les devises</string>
-    <string name="typing_smart_date_formats_hint">Vos propres formats de date, s&amp;e9;par&amp;e9;s par |, par exemple EEE d MMM | yyyy-MM-dd. Maintenez le jeton pour le suivant. Vide utilise celui du jeton</string>
+    <string name="typing_smart_date_formats_hint">Vos propres formats de date, séparés par |, par exemple EEE d MMM | yyyy-MM-dd. Maintenez le jeton pour le suivant. Vide utilise celui du jeton</string>
     <string name="typing_smart_date_formats_title">Formats de la puce de date</string>
     <string name="typing_smart_dates_subtitle">\"vendredi prochain\" propose la date correspondante et ouvre le calendrier à cet endroit</string>
     <string name="typing_smart_dates_title">Résoudre les dates</string>
@@ -14220,7 +14220,7 @@
     <string name="typing_word_menu_item_correct">Corriger par</string>
     <string name="typing_word_menu_item_delete">Supprimer</string>
     <string name="typing_word_menu_item_never_suggest">Ne jamais suggérer</string>
-    <string name="typing_word_menu_item_rank">Sugg&amp;eacute;rer plus ou moins souvent</string>
+    <string name="typing_word_menu_item_rank">Suggérer plus ou moins souvent</string>
     <string name="typing_word_menu_item_synonyms">Synonymes</string>
     <string name="typing_word_menu_subtitle">Ce que propose un appui long sur un mot suggéré</string>
     <string name="typing_word_menu_title">Menu des mots</string>
@@ -14659,7 +14659,7 @@
     <string name="voice_system_input_info">Répertorie WM Keyboard parmi les applications de saisie vocale d\'Android, afin que le microphone de la barre de recherche d\'un navigateur, d\'une application de notes ou d\'un lanceur puisse utiliser les moteurs configurés sur cet écran sans que le clavier soit ouvert. Chaque langue utilise son propre moteur, comme ici. Activer cette option ne modifie pas la saisie vocale du téléphone : sélectionnez WM Keyboard dans la liste ci-dessous. Avec le module de reconnaissance du téléphone comme moteur, les requêtes lui sont transmises. Désactivez cette option et WM Keyboard quitte la liste.</string>
     <string name="voice_system_input_pick_hint">Appuyez sur Saisie vocale sur cette page et choisissez WM Keyboard</string>
     <string name="voice_system_input_pick_subtitle">Ouvre les param tres d\'Android, où WM Keyboard peut çtre sélectionné</string>
-    <string name="voice_system_input_pick_title">Choisir l\'entr&amp;#233;e vocale du t&amp;#233;l&amp;#233;phone</string>
+    <string name="voice_system_input_pick_title">Choisir l\'entrée vocale du téléphone</string>
     <string name="voice_system_input_subtitle">Proposer les moteurs vocaux du clavier comme entrée vocale du téléphone</string>
     <string name="voice_system_input_title">Saisie vocale pour les autres applications</string>
     <string name="voice_system_on_device_info">Sur Android 12 et versions ultérieures, le système de reconnaissance peut s\'exécuter sur votre téléphone lorsque le modèle linguistique est installé. Si le modèle sur le téléphone n\'entend rien du tout, le clavier bascule cette langue vers le service de reconnaissance jusqu\'au redémarrage du clavier. Désactivez cette option pour toujours utiliser le service de reconnaissance. Ce service peut envoyer l\'audio via Internet pendant que vous parlez.</string>
@@ -14704,7 +14704,7 @@
     <string name="voice_vad_custom_none">Aucun pour le moment. Jusqu\'à ce que vous en choisissiez un, le mode automatique est sélectionné</string>
     <string name="voice_vad_custom_not_vad">Ce fichier n\'est pas un modèle VAD Silero ou TEN utilisable par le clavier. Pour TEN, utilisez la copie provenant des versions de sherpa-onnx, qui contient les détails nécessaires</string>
     <string name="voice_vad_custom_pick">Choisir un fichier</string>
-    <string name="voice_vad_custom_too_large">Ce fichier est trop volumineux pour &amp;ecirc;tre un mod&amp;egrave;le VAD</string>
+    <string name="voice_vad_custom_too_large">Ce fichier est trop volumineux pour être un modèle VAD</string>
     <string name="voice_vad_firered">FireRedVAD</string>
     <string name="voice_vad_firered_desc">Moins de fausses alertes que Silero dans les tests de ses créateurs, en 102 langues. Télécharge 2,3 Mo</string>
     <string name="voice_vad_firered_model_title">Modèle FireRedVAD</string>
@@ -14718,7 +14718,7 @@
     <string name="voice_vad_model_missing">%1$s à télécharger. En attendant, le mode Auto s\'en charge</string>
     <string name="voice_vad_model_ready">Téléchargé, %1$s</string>
     <string name="voice_vad_not_in_build">Cette version ne contient pas ONNX Runtime, donc Auto décide, ce qui signifie ici le volume sonore</string>
-    <string name="voice_vad_runtime_pending">ONNX Runtime est toujours en cours de t&amp;eacute;l&amp;eacute;chargement. Jusqu\'&amp;agrave; ce qu\'il soit disponible, Auto d&amp;eacute;cide</string>
+    <string name="voice_vad_runtime_pending">ONNX Runtime est toujours en cours de téléchargement. Jusqu\'à ce qu\'il soit disponible, Auto décide</string>
     <string name="voice_vad_silero">Silero VAD</string>
     <string name="voice_vad_silero_desc">Un petit réseau qui détecte la parole sous le bruit. Sherpa et Omnilingual utilisent leur propre réseau ; Asr4All télécharge 1,8 Mo</string>
     <string name="voice_vad_silero_model_missing">%1$s à télécharger. Seul Asr4All en a besoin : les modèles Sherpa et Omnilingual possèdent les leurs</string>
@@ -14743,7 +14743,7 @@
     <string name="wmpass_key_fill_action">Remplir depuis WM Pass</string>
     <string name="wmpass_key_menu_desc">WM Pass</string>
     <string name="wmpass_key_no_value_error">Aucune valeur n\'est enregistrée pour cet élément dans ce champ</string>
-    <string name="wmpass_key_pick_subtitle">Les cl&amp;eacute;s de ce service sont en premier.</string>
+    <string name="wmpass_key_pick_subtitle">Les clés de ce service sont en premier.</string>
     <string name="wmpass_key_pick_title">Clés API dans WM Pass</string>
     <string name="wmpass_key_save_action">Enregistrer dans WM Pass</string>
     <string name="wmpass_key_save_error">WM Pass n\'a pas enregistré la clé</string>

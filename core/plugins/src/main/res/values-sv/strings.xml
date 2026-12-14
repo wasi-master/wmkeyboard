@@ -11,7 +11,7 @@
     <string name="core_plugins_error_script_missing">Skriptet för det insticksprogrammet saknas.</string>
     <string name="core_plugins_error_turned_off">Det tillägget är avstängt.</string>
     <string name="core_plugins_permission_ai_label">Fråga AI-modellen som du har ställt in i tangentbordet</string>
-    <string name="core_plugins_permission_ai_warning">Det h&amp;auml;r till&amp;auml;gget kan skicka text till den AI-modell du har st&amp;auml;llt in. Om den modellen k&amp;ouml;rs online l&amp;auml;mnar texten din telefon och leverant&amp;ouml;rens villkor g&amp;auml;ller.</string>
+    <string name="core_plugins_permission_ai_warning">Det här tillägget kan skicka text till den AI-modell du har ställt in. Om den modellen körs online lämnar texten din telefon och leverantörens villkor gäller.</string>
     <string name="core_plugins_permission_calendar_label">Läs din kalender och lägg till händelser i den</string>
     <string name="core_plugins_permission_calendar_warning">Detta insticksprogram kan läsa händelserna i din telefons kalendrar medan dess panel är öppen och lägga till nya händelser i dem.</string>
     <string name="core_plugins_permission_clipboard_read_label">Läs urklipp när du trycker på något i dess panel</string>

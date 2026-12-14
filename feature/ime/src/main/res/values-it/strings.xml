@@ -656,7 +656,7 @@
     <string name="ime_clip_order_newest">Prima i più recenti</string>
     <string name="ime_clip_order_oldest">Prima i più vecchi</string>
     <string name="ime_clip_paste_next">Incolla successivo</string>
-    <string name="ime_clip_paste_next_toast">Questo clip verr&amp;#224; incollato successivamente</string>
+    <string name="ime_clip_paste_next_toast">Questo clip verrà incollato successivamente</string>
     <string name="ime_clip_picked_desc">Selezionato</string>
     <string name="ime_clip_pin">Fissa</string>
     <string name="ime_clip_pinned_notice">Fissato. Ora si trova nella scheda Fissati</string>
@@ -3847,7 +3847,7 @@
     <string name="ime_word_card_weight_title">Peso appreso</string>
     <string name="ime_word_correct_hint">Digita cosa dovrebbe diventare \"%1$s\"</string>
     <string name="ime_word_correct_label">%1$s →</string>
-    <string name="ime_word_correct_saved">\"‘%1$s’\" verr&amp;#224; corretto in \"‘%2$s’\"</string>
+    <string name="ime_word_correct_saved">\"‘%1$s’\" verrà corretto in \"‘%2$s’\"</string>
     <string name="ime_word_menu_add">Aggiungi \"%1$s\"</string>
     <string name="ime_word_menu_allow_again">Suggerisci di nuovo \"%1$s\"</string>
     <string name="ime_word_menu_correct">Correggi \"%1$s\" in...</string>

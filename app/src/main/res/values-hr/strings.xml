@@ -2515,7 +2515,7 @@
     <string name="expander_source_native">WM tipkovnička datoteka</string>
     <string name="expander_source_native_body">.wmsnippets.json datoteka izvezena iz ove aplikacije.</string>
     <string name="expander_source_text">Tekstualna datoteka</string>
-    <string name="expander_source_text_body">Datoteka .txt s blokovima okidač&amp;#x010D;a ===, kako piše Uredi kao tekst.</string>
+    <string name="expander_source_text_body">Datoteka .txt s blokovima okidačča ===, kako piše Uredi kao tekst.</string>
     <string name="expander_source_url">Web adresa</string>
     <string name="expander_source_url_body">Zalijepite poveznicu na Espanso paket ili datoteku podudaranja.</string>
     <string name="expander_target_community">Podijeli sa svima</string>

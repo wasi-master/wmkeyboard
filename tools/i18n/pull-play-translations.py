@@ -49,6 +49,7 @@ tools/i18n/test_pull.py covers all of this without an APK.
 from __future__ import annotations
 
 import argparse
+import html.entities
 import os
 import re
 import subprocess
@@ -507,6 +508,9 @@ def main() -> int:
             if (kind, key) in by_hand.get((module, locale), ()):
                 kept_by_hand += 1
                 continue  # a person's translation; see HAND_FILE
+            value, decoded = _decode_entities(default, value)
+            if decoded:
+                warnings.append(f"{locale}/{key}: wrote its HTML entities as characters")
             value, escaped = _escape_percent(default, value)
             if escaped:
                 warnings.append(f"{locale}/{key}: wrote a bare % as %%, as the default does")
@@ -748,6 +752,47 @@ def _escape_percent(default, value):
         last = code.end()
     parts.append(value[last:].replace("%", "%%"))
     fixed = "".join(parts)
+    return fixed, fixed != value
+
+
+# "&eacute;", "&#233;", "&#xe9;", and Gemini's own "&e9;" and "&#247b;".
+ENTITY = re.compile(r"&(#[xX]?)?([0-9a-zA-Z]{2,8});")
+
+
+def _entity(m) -> str:
+    """The character an HTML entity stands for, or the entity if it is none."""
+    sign, name = m.group(1), m.group(2)
+    if sign is None:
+        known = html.entities.html5.get(name + ";")
+        if known is not None:
+            return known
+        # A character code that lost its "#x". Two letters of hex, no more: a
+        # longer word is a word.
+        return chr(int(name, 16)) if re.fullmatch(r"[a-f][0-9a-f]", name) else m.group()
+    try:
+        # "&#247b;" says decimal and writes hex.
+        base = 10 if sign == "#" and name.isdigit() else 16
+        return chr(int(name, base))
+    except (ValueError, OverflowError):
+        return m.group()
+
+
+def _decode_entities(default, value):
+    """Return (value, changed): HTML entities as the characters they stand for.
+
+    Gemini writes some translations for a web page, "Schaltfl&auml;che", and
+    Android draws that as it stands. An entity the English has too is there on
+    purpose ("&lt;b&gt;" in a line about HTML) and stays.
+    """
+    if isinstance(value, dict):
+        out, changed = {}, False
+        for quantity, text in value.items():
+            base = default.get(quantity, default.get("other", "")) if isinstance(default, dict) else default
+            out[quantity], c = _decode_entities(base, text)
+            changed |= c
+        return out, changed
+    base = " ".join(default.values()) if isinstance(default, dict) else default or ""
+    fixed = ENTITY.sub(lambda m: m.group() if m.group() in base else _entity(m), value)
     return fixed, fixed != value
 
 

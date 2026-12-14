@@ -2041,7 +2041,7 @@
     <string name="ime_launcher_combo_remove_action">Eliminar este par</string>
     <string name="ime_launcher_combos_label">Pares de pantalla dividida</string>
     <string name="ime_launcher_empty">No hay aplicaciones que coincidan</string>
-    <string name="ime_launcher_floating_fell_back">Este tel&amp;eacute;fono no tiene ventana flotante que el teclado pueda abrir, por lo que se abri&amp;oacute; normalmente</string>
+    <string name="ime_launcher_floating_fell_back">Este teléfono no tiene ventana flotante que el teclado pueda abrir, por lo que se abrió normalmente</string>
     <string name="ime_launcher_floating_unsupported">Es posible que este dispositivo lo abra en pantalla completa</string>
     <string name="ime_launcher_folder_add_action">Añadir a la carpeta</string>
     <string name="ime_launcher_folder_back_desc">Volver a todas las aplicaciones</string>
@@ -3790,7 +3790,7 @@
     <string name="ime_wmpass_type_password">Escribe la contraseña</string>
     <string name="ime_wmpass_type_username">Escribe el nombre de usuario</string>
     <string name="ime_wmpass_unlock">Desbloquear</string>
-    <string name="ime_wmpass_unlock_failed">WM Pass no respondi&amp;oacute;. Actual&amp;iacute;zalo o &amp;aacute;brelo para desbloquear.</string>
+    <string name="ime_wmpass_unlock_failed">WM Pass no respondió. Actualízalo o ábrelo para desbloquear.</string>
     <string name="ime_wmpass_unlock_in_pass">Desbloquear en WM Pass</string>
     <string name="ime_wmpass_unlocked">Desbloqueado.</string>
     <string name="ime_wmpass_unlocking">Desbloqueando…</string>

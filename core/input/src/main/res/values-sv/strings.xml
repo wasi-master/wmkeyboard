@@ -24,7 +24,7 @@
     <string name="core_input_cjk_pack_jyutping_subtitle">En tabell med Jyutping-läsningar till Hanzi-tecken, 163 000 poster. Tangentbordet behöver detta paket för kantonesisk konvertering.</string>
     <string name="core_input_cjk_pack_jyutping_title">Kantonesisk Jyutping-ordbok</string>
     <string name="core_input_cjk_pack_kiwi_subtitle">Vad Fixa avstånd läser koreanska med. Tar cirka 100 MB när den har packats upp.</string>
-    <string name="core_input_cjk_pack_kiwi_title">Modell f&amp;ouml;r korrigering av mellanslag</string>
+    <string name="core_input_cjk_pack_kiwi_title">Modell för korrigering av mellanslag</string>
     <string name="core_input_cjk_pack_louis_subtitle">Liblouis översättningstabeller för inmatning av sammandragen punktskrift.</string>
     <string name="core_input_cjk_pack_louis_title">Tabeller för sammandragen braille</string>
     <string name="core_input_cjk_pack_nikud_subtitle">Phonikud, för att lägga till niqqud till markerad hebreisk text.</string>

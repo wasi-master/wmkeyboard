@@ -839,7 +839,7 @@
     <string name="backup_auto_dest_ftp_desc">Ein FTP-Server. Er benötigt einen Host, einen Benutzernamen und ein Passwort</string>
     <string name="backup_auto_dest_git">Git-Repository</string>
     <string name="backup_auto_dest_git_desc">Ein privates Repository auf GitHub, GitLab, Gitea oder Forgejo. Es benötigt ein Token</string>
-    <string name="backup_auto_dest_icloud_desc">Ein Ordner in deinem iCloud Drive. Melde dich mit deiner Apple-ID und einem Code von deinem Apple-Ger&amp;auml;t an</string>
+    <string name="backup_auto_dest_icloud_desc">Ein Ordner in deinem iCloud Drive. Melde dich mit deiner Apple-ID und einem Code von deinem Apple-Gerät an</string>
     <string name="backup_auto_dest_imap">E-Mail (IMAP)</string>
     <string name="backup_auto_dest_imap_desc">Ein Ordner in Ihrem E-Mail-Konto. Er benötigt den IMAP-Server und ein Passwort</string>
     <string name="backup_auto_dest_mega_desc">Ein Ordner in Ihrem MEGA, verschlüsselt auf diesem Telefon. Melden Sie sich mit Ihrer E-Mail-Adresse und Ihrem Passwort an</string>
@@ -2417,7 +2417,7 @@
     <string name="expander_export_notes_title">Was Espanso nicht übertragen kann</string>
     <string name="expander_export_target_title">Snippets exportieren als</string>
     <string name="expander_folder_bulk_apply">Anwenden</string>
-    <string name="expander_folder_bulk_done_snackbar">Die Snippets in %1$s wurden ge&amp;auml;ndert</string>
+    <string name="expander_folder_bulk_done_snackbar">Die Snippets in %1$s wurden geändert</string>
     <string name="expander_folder_bulk_leave">Belassen wie sie sind</string>
     <string name="expander_folder_bulk_note">Ein Textbaustein mit einem Muster-Auslöser behält seine Großschreibung und Ersetzung bei. Ein Textbaustein, der vor dem Ersetzen nachfragt, wird nicht sofort ersetzt.</string>
     <string name="expander_folder_bulk_off">Aus</string>
@@ -3894,7 +3894,7 @@
     <string name="import_sticker_ai_nothing">Es wurden keine neuen Schlüsselwörter zurückgegeben.</string>
     <string name="import_sticker_ai_own_label">Ihre eigenen Keywords</string>
     <string name="import_sticker_ai_row_all_packs">Für jeden Sticker in jedem Paket. Du wählst aus, welche du behalten möchtest.</string>
-    <string name="import_sticker_ai_row_pack">F&amp;uuml;r jeden Sticker in diesem Pack. Du w&amp;auml;hlst, welche behalten werden.</string>
+    <string name="import_sticker_ai_row_pack">Für jeden Sticker in diesem Pack. Du wählst, welche behalten werden.</string>
     <plurals name="import_sticker_ai_row_packs_picked">
         <item quantity="one">Für die Sticker im von dir ausgewählten Paket (%1$d Paket)</item>
         <item quantity="other">Für die Sticker in den von dir ausgewählten Paketen (%1$d Pakete)</item>
@@ -5207,7 +5207,7 @@
     <string name="languages_layouts_title">Layouts</string>
     <string name="languages_legacy_font_group">Legacy-Schriftausgabe</string>
     <string name="languages_legacy_font_off">Aus</string>
-    <string name="languages_legacy_font_subtitle">Eine Schaltfl&amp;auml;che auf der Leiste schreibt Text f&amp;uuml;r eine Schriftart vor Unicode, sodass हिन्दी in Kruti Dev als fgUnh ausgegeben wird</string>
+    <string name="languages_legacy_font_subtitle">Eine Schaltfläche auf der Leiste schreibt Text für eine Schriftart vor Unicode, sodass हिन्दी in Kruti Dev als fgUnh ausgegeben wird</string>
     <string name="languages_legacy_font_title">Für eine ältere Schriftart schreiben</string>
     <string name="languages_metered_confirm_body">Diese Sprachdaten sind etwa %1$s groß. Sie sind nicht mit einem WLAN verbunden, daher wird Ihr mobiles Datenvolumen verwendet.</string>
     <string name="languages_more_layouts_body">Diese stammen aus dem Keyman-Projekt, einer offenen Sammlung von Tastaturen für Sprachen, für die es selten eine gibt. Viele davon bestimmen anhand von Regeln, was eine Taste tippt, anstatt anhand des darauf aufgedruckten Zeichens. Diese laden beim ersten Einschalten einige Kilobyte von keyman.com herunter.</string>
@@ -6453,7 +6453,7 @@
     <string name="lookup_settings_group">In anderen Apps nachschlagen</string>
     <string name="lookup_settings_info">Schlagen Sie ein Wort in einer beliebigen App auf einer Karte über dieser App nach. Wählen Sie das Wort aus und tippen Sie im Menü auf Nachschlagen oder tippen Sie auf die schwebende Schaltfläche und dann auf das Wort. Die Karte fragt die oben genannten Wörterbuchquellen in ihrer Reihenfolge ab. Von der Karte aus können Sie das Wort anhören, kopieren, zu Meine Wörter hinzufügen, die KI dazu befragen oder es als Lernkarte an AnkiDroid senden.</string>
     <string name="lookup_settings_keep_recordings_subtitle">Ein einmal abgespieltes Wort wird ohne Verbindung erneut abgespielt</string>
-    <string name="lookup_settings_keep_recordings_title">Aufnahmen f&amp;uuml;r die Offline-Nutzung behalten</string>
+    <string name="lookup_settings_keep_recordings_title">Aufnahmen für die Offline-Nutzung behalten</string>
     <string name="lookup_settings_recordings_info">Wenn Sie auf den Lautsprecher neben einem Wort tippen, sucht die Tastatur nach Aufnahmen von echten Menschen, die es aussprechen: die Audiodateien auf Wiktionary, von Wikimedia Commons und Lingua Libre, in der Sprache des Wortes. Forvo wird ebenfalls angefragt, wenn Sie Ihren eigenen Forvo-Schlüssel hinzufügen. Jede Stimme erhält einen Chip unter dem Wort, benannt nach ihrem Akzent oder Sprecher, sodass Sie eine andere auswählen können. Wenn niemand das Wort aufgenommen hat, liest die eigene Stimme des Telefons es wie zuvor vor.</string>
     <string name="lookup_settings_recordings_subtitle">Der Lautsprecher spielt Sprachaufnahmen von Personen ab, aus Wiktionary und Forvo</string>
     <string name="lookup_settings_recordings_title">Aufgenommene Aussprachen</string>
@@ -6650,7 +6650,7 @@
     <string name="modes_group_browser">Beliebiger Browser</string>
     <string name="modes_group_mail">Beliebige E-Mail-App</string>
     <string name="modes_group_messenger">Jeder Messenger oder soziale App</string>
-    <string name="modes_group_subtitle">Z&amp;auml;hlt wie eine App in der Liste, einschlie&amp;szlig;lich sp&amp;auml;ter installierter Apps</string>
+    <string name="modes_group_subtitle">Zählt wie eine App in der Liste, einschließlich später installierter Apps</string>
     <string name="modes_group_terminal">Jedes Terminal</string>
     <string name="modes_group_title">Modi</string>
     <string name="modes_hardware_keyboard_off">Nicht angeschlossen</string>
@@ -7060,9 +7060,9 @@
     <string name="notes_assist_heading_suggestion">Überschrift: %1$s</string>
     <string name="notes_assist_heading_use_action">Verwenden</string>
     <string name="notes_assist_needs_model">F(r Zusammenfassungen und (berschriften ist ein KI-Modell auf dem Ger(t erforderlich. Laden Sie eines unter KI &gt; Modelle auf dem Ger(t herunter.</string>
-    <string name="notes_assist_no_app">Auf diesem Telefon gibt es keine App, die das &amp;ouml;ffnen kann</string>
+    <string name="notes_assist_no_app">Auf diesem Telefon gibt es keine App, die das öffnen kann</string>
     <string name="notes_assist_related_label">Verwandte Notizen und angepinnte Clips</string>
-    <string name="notes_assist_remind_chip">Erinnern an: %1$s &amp;#183; %2$s</string>
+    <string name="notes_assist_remind_chip">Erinnern an: %1$s · %2$s</string>
     <string name="notes_assist_reminders_label">Demnächst</string>
     <string name="notes_assist_summarize_action">Zusammenfassen</string>
     <string name="notes_assist_summarize_again_action">Erneut zusammenfassen</string>
@@ -9956,7 +9956,7 @@
     <string name="stickergen_importing">Modell wird überprüft…</string>
     <string name="stickergen_licence_accept">Akzeptieren und herunterladen</string>
     <string name="stickergen_licence_body">Das Telefon lädt dieses Modell (%1$s mit dem Bildfilter) aus dem Daten-Repository des Projekts herunter. Seine Gewichte unterliegen der CreativeML OpenRAIL++-M-Lizenz, der Sie zustimmen, um sie zu verwenden: Sie verbietet die Verwendung des Modells für illegale, schädliche oder täuschende Inhalte, und diese Einschränkungen gelten für alles, was Sie damit erstellen.</string>
-    <string name="stickergen_licence_body_npu">Das Telefon l&amp;#228;dt die Build von Stable Diffusion 1.5 von Qualcomm AI Hub f&amp;#252;r diesen Chip (%1$s mit dem Bildfilter) von Qualcomm sowie die NPU-Runtime von Qualcomm herunter. Die Gewichte unterliegen der CreativeML OpenRAIL-M-Lizenz, die die Verwendung des Modells f&amp;#252;r illegale, sch&amp;#228;dliche oder t&amp;#228;uschende Inhalte verbietet, und die Runtime unterliegt der Lizenz von Qualcomm. Sie akzeptieren beide, um sie zu nutzen.</string>
+    <string name="stickergen_licence_body_npu">Das Telefon lädt die Build von Stable Diffusion 1.5 von Qualcomm AI Hub für diesen Chip (%1$s mit dem Bildfilter) von Qualcomm sowie die NPU-Runtime von Qualcomm herunter. Die Gewichte unterliegen der CreativeML OpenRAIL-M-Lizenz, die die Verwendung des Modells für illegale, schädliche oder täuschende Inhalte verbietet, und die Runtime unterliegt der Lizenz von Qualcomm. Sie akzeptieren beide, um sie zu nutzen.</string>
     <string name="stickergen_licence_title">%1$s-Lizenz</string>
     <string name="stickergen_licence_view">Lizenz lesen</string>
     <string name="stickergen_metered_ask">Der Datensparmodus ist für diese Verbindung aktiviert. Tippen Sie erneut auf \"Generieren\", um die Eingabeaufforderung trotzdem zu senden.</string>
@@ -12305,7 +12305,7 @@
     <string name="tooldetail_notes_assist_related_title">Ähnliche Notizen und Ausschnitte</string>
     <string name="tooldetail_notes_assist_reminders_subtitle">\"Erinnere mich\" für Fristen und Geburtstage in Notizen und angehefteten Clips</string>
     <string name="tooldetail_notes_assist_reminders_title">Erinnerungen</string>
-    <string name="tooldetail_notes_assist_subtitle">&amp;Uuml;berschriften, Zusammenfassungen, Wichtiges und Erinnerungen f&amp;uuml;r deine Notizen und angehefteten Clips, lokal auf diesem Telefon berechnet</string>
+    <string name="tooldetail_notes_assist_subtitle">Überschriften, Zusammenfassungen, Wichtiges und Erinnerungen für deine Notizen und angehefteten Clips, lokal auf diesem Telefon berechnet</string>
     <string name="tooldetail_notes_assist_summaries_subtitle">Eine kurze Zusammenfassung am Anfang einer langen Notiz</string>
     <string name="tooldetail_notes_assist_summaries_title">Lange Notizen zusammenfassen</string>
     <string name="tooldetail_notes_assist_summary_words_subtitle">Wie viele Wörter eine Notiz benötigt, bevor sie eine Zusammenfassung erhält</string>
@@ -12785,7 +12785,7 @@
     <string name="tooldetail_translate_engine_info">Online sendet den Text an den Übersetzungsdienst und kennt die meisten Sprachen. Auf dem Gerät verwendet Google ML Kit-Modelle, die Sie herunterladen (ca. 30 MB pro Sprache): Der Text bleibt auf dem Telefon und es funktioniert ohne Verbindung. Automatisch verwendet das Gerät, wenn die Sprachen heruntergeladen sind, und den Online-Dienst für den Rest. Die Übersetzung auf dem Gerät eignet sich gut für Nachrichten und kurze Texte und ist weniger genau als der Online-Dienst für lange oder technische Texte.</string>
     <string name="tooldetail_translate_engine_subtitle">Woher die Übersetzung stammt. Sie können dies auch im Bereich ändern.</string>
     <string name="tooldetail_translate_engine_title">Übersetzungs-Engine</string>
-    <string name="tooldetail_translate_hint_replaces_subtitle">Ein Tippen auf den Chip f&amp;uuml;r &amp;bdquo;Guten Morgen&amp;ldquo; auf Spanisch f&amp;uuml;gt den spanischen Text anstelle der W&amp;ouml;rter ein, ohne die &amp;Uuml;bersetzung zu &amp;ouml;ffnen. Die &amp;Uuml;bersetzen-Schaltfl&amp;auml;che des Chips &amp;ouml;ffnet sie nach wie vor</string>
+    <string name="tooldetail_translate_hint_replaces_subtitle">Ein Tippen auf den Chip für „Guten Morgen“ auf Spanisch fügt den spanischen Text anstelle der Wörter ein, ohne die Übersetzung zu öffnen. Die Übersetzen-Schaltfläche des Chips öffnet sie nach wie vor</string>
     <string name="tooldetail_translate_hint_replaces_title">Übersetzen in … wo es steht</string>
     <string name="tooldetail_translate_live_delay_subtitle">Wie lange nach dem letzten Tastendruck die Übersetzung dem Tippen folgt</string>
     <string name="tooldetail_translate_live_delay_title">Vor dem Übersetzen warten</string>
@@ -14116,7 +14116,7 @@
     <string name="typing_two_thumb_backspace_retype_desc">Lösche das Wort, um es erneut einzugeben, und biete die alte Schreibweise in der Leiste an. Ein Druck löscht ein Wort. Der nächste Druck löscht ein Zeichen.</string>
     <string name="typing_two_thumb_backspace_retype_label">Wort neu tippen</string>
     <string name="typing_two_thumb_backspace_space_first_info">Nach einem Wort entfernt die erste Rücktaste nur das von der Tastatur eingegebene Leerzeichen. Der nächste Tastendruck macht eine Korrektur rückgängig oder führt die Aktion für die Zwei-Daumen-Rücktaste aus. Ein über die Leertaste eingegebenes Leerzeichen ist kein automatisches Leerzeichen und wird daher nie entfernt. Ein Leerzeichen, das die Tastatur vor einem Satzzeichen noch zurückgehalten hat, wird verworfen und es wird kein Text gelöscht. Wenn diese Option deaktiviert ist, übernehmen „Wort erneut eingeben“ und „Eingabeschritt rückgängig machen“ das automatische Leerzeichen zusammen mit dem Wort.</string>
-    <string name="typing_two_thumb_backspace_space_first_subtitle">Das erste Dr&amp;uuml;cken entfernt nur das Leerzeichen, das die Tastatur nach dem Wort hinzugef&amp;uuml;gt hat</string>
+    <string name="typing_two_thumb_backspace_space_first_subtitle">Das erste Drücken entfernt nur das Leerzeichen, das die Tastatur nach dem Wort hinzugefügt hat</string>
     <string name="typing_two_thumb_backspace_space_first_title">Zuerst automatisches Leerzeichen löschen</string>
     <string name="typing_two_thumb_backspace_step_character">Ein Zeichen löschen</string>
     <string name="typing_two_thumb_backspace_step_correction">eine Korrektur rückgängig machen</string>
@@ -14171,7 +14171,7 @@
     <string name="typing_undo_chip_obviousness_title">Wie oft das Rückgängigmachen angeboten werden soll</string>
     <string name="typing_undo_chip_subtitle">Zeige einen Chip, der das getippte Wort wiederherstellt</string>
     <string name="typing_undo_chip_title">Korrektur aus der Leiste rückgängig machen</string>
-    <string name="typing_undo_delete_chip_subtitle">Nach dem L&amp;ouml;schen f&amp;uuml;gt ein Chip den Text wieder ein und l&amp;ouml;scht ihn danach erneut</string>
+    <string name="typing_undo_delete_chip_subtitle">Nach dem Löschen fügt ein Chip den Text wieder ein und löscht ihn danach erneut</string>
     <string name="typing_undo_delete_chip_title">Rücktaste aus der Leiste widerrufen</string>
     <string name="typing_undo_memory_info">Wenn Sie eine Korrektur rückgängig machen, merkt sich die Tastatur genau dieses Wortpaar und nimmt dieselbe Korrektur nicht mehr vor. Diese Einstellung legt fest, wie lange die Tastatur dieses Gedächtnis behält. Die Tastatur erkennt ein Rückgängigmachen auf zwei Arten. Die Rücktaste, die direkt nach der Korrektur gedrückt wird, ist ein klares Rückgängigmachen. Die Tastatur überprüft den Text auch später und zählt es als Rückgängigmachen, wenn Ihre eigene Schreibweise dort steht, wo die Korrektur war. Die zweite Erkennung ist schwächer. Sie können einen Tippfehler manuell korrigieren, ohne zu sehen, dass die Tastatur ihn bereits korrigiert hat, und denselben Tippfehler erneut eingeben. Auf allen Ebenen außer „Streng“ ignoriert die Tastatur diese zweite Erkennung, wenn Ihre Schreibweise kein Wort ist, das sie kennt.</string>
     <string name="typing_undo_memory_light">Hell</string>
@@ -14191,7 +14191,7 @@
     <string name="typing_undone_fixed_label">Nicht ändern in</string>
     <string name="typing_undone_forgive_desc">Diese Korrektur ignorieren: %1$s</string>
     <string name="typing_undone_info">Korrekturen, die du rückgängig gemacht hast, und wie die Tastatur sie jetzt behandelt. Ändere eine oder verzeihe ihr, damit die Tastatur sie wie gewohnt behandelt. „Meine Rückgängig-Vorgänge merken“ legt fest, wie die Tastatur den nächsten von dir rückgängig gemachten Vorgang behandelt.</string>
-    <string name="typing_undone_memory_off">&amp;bdquo;Meine R&amp;uuml;ckg&amp;auml;ngig-Aktionen merken&amp;ldquo; ist deaktiviert, daher ignoriert die Tastatur diese Liste, bis du sie aktivierst.</string>
+    <string name="typing_undone_memory_off">„Meine Rückgängig-Aktionen merken“ ist deaktiviert, daher ignoriert die Tastatur diese Liste, bis du sie aktivierst.</string>
     <string name="typing_undone_row_handicap">Nur wenn absolut sicher</string>
     <string name="typing_undone_row_never">Nie</string>
     <string name="typing_undone_row_probation">Auf der Leiste angeboten, nie ausgeführt</string>
@@ -14758,7 +14758,7 @@
     <string name="wmpass_place_from_unavailable">Diese Version kann %1$s nicht erreichen</string>
     <string name="wmpass_place_from_unknown">WM Pass hat einen Ort gesendet, den diese Version nicht verwenden kann</string>
     <string name="wmpass_place_share_body">WM Pass erhält eine eigene Kopie des angetippten Ortes samt Login. Ein Konto, bei dem du dich anmeldest (Google Drive, Dropbox, OneDrive, Box, pCloud, MEGA, iCloud, Proton Drive), funktioniert ohne die Anmeldung, und ein Ordner auf diesem Telefon funktioniert ohne den Ordner: WM Pass fragt danach erneut.</string>
-    <string name="wmpass_place_share_empty">Hier gibt es noch keine Orte f&amp;uuml;r Kopien. F&amp;uuml;ge zuerst einen unter Sichern &amp;amp; Wiederherstellen hinzu.</string>
+    <string name="wmpass_place_share_empty">Hier gibt es noch keine Orte für Kopien. Füge zuerst einen unter Sichern &amp; Wiederherstellen hinzu.</string>
     <string name="wmpass_place_share_title">Einen Ort an WM Pass übergeben</string>
     <string name="zinnia_module_title">Chinesische und japanische Handschrift</string>
     <string name="zxing_module_title">QR- und Barcode-Scanner</string>

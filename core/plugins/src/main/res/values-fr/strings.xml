@@ -20,7 +20,7 @@
     <string name="core_plugins_permission_clock_label">Définir des alarmes et des minuteries dans l\'horloge du clavier</string>
     <string name="core_plugins_permission_combination_ai_warning">Ce module peut lire le texte que vous lui fournissez et l\'envoyer à votre modèle d\'IA.</string>
     <string name="core_plugins_permission_combination_warning">Ce plugin peut lire du texte ou des fichiers que vous lui fournissez et les envoyer à %1$s.</string>
-    <string name="core_plugins_permission_device_label">Vibrer, allumer la lampe de poche et lire le texte &amp;#224; haute voix</string>
+    <string name="core_plugins_permission_device_label">Vibrer, allumer la lampe de poche et lire le texte à haute voix</string>
     <string name="core_plugins_permission_field_read_label">Lire le texte autour du curseur et le texte que vous avez sélectionné, lorsque vous appuyez sur un élément dans son panneau</string>
     <string name="core_plugins_permission_field_read_warning">Ce plugin peut lire ce que vous écrivez dans l\'application où vous tapez, chaque fois que vous touchez un élément de son panneau. Cela n\'est jamais possible dans les champs de mot de passe ou en mode navigation privée.</string>
     <string name="core_plugins_permission_field_write_label">Taper, remplacer et supprimer du texte dans le champ où vous écrivez</string>

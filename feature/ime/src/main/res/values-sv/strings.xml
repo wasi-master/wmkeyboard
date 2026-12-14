@@ -899,7 +899,7 @@
     <string name="ime_clock_tab_planner">Planerare</string>
     <string name="ime_clock_tab_stopwatch">Stoppur</string>
     <string name="ime_clock_tab_timers">Timers</string>
-    <string name="ime_clock_tile_all_at_work">alla p&amp;aring; arbetet</string>
+    <string name="ime_clock_tile_all_at_work">alla på arbetet</string>
     <string name="ime_clock_tile_at_work">På jobbet</string>
     <string name="ime_clock_tile_day">Dag</string>
     <string name="ime_clock_tile_days">Dagar</string>
@@ -1230,8 +1230,8 @@
     <string name="ime_files_sort_name">Sortera efter namn</string>
     <string name="ime_files_sort_size">Sortera efter storlek</string>
     <string name="ime_files_system_picker_desc">Androids väljare, för Drive och andra platser</string>
-    <string name="ime_files_title_many">V&amp;auml;lj filer</string>
-    <string name="ime_files_title_one">V&amp;auml;lj en fil</string>
+    <string name="ime_files_title_many">Välj filer</string>
+    <string name="ime_files_title_one">Välj en fil</string>
     <string name="ime_files_title_picture">Välj en bild</string>
     <string name="ime_files_two_panes_desc">Två listor sida vid sida</string>
     <string name="ime_files_unreadable">Android tillåter inte att tangentbordet öppnar den här mappen</string>
@@ -2453,7 +2453,7 @@
     <string name="ime_password_words_label">Ord</string>
     <string name="ime_phonetic_word_list_offer">Hämta ordlistan %1$s för bättre ord</string>
     <string name="ime_plugin_access_mark">Detta tillägg kan använda internet eller läsa det du skriver</string>
-    <string name="ime_plugin_action_settings">Inst&amp;auml;llningar och beh&amp;ouml;righeter</string>
+    <string name="ime_plugin_action_settings">Inställningar och behörigheter</string>
     <string name="ime_plugin_action_toolbar_add">Lägg till i verktygsfältet</string>
     <string name="ime_plugin_action_toolbar_remove">Ta bort från verktygsfältet</string>
     <string name="ime_plugin_action_toolbox_add">Lägg till i verktygslådan</string>
@@ -2915,7 +2915,7 @@
     <string name="ime_send_share">Dela</string>
     <string name="ime_send_share_file">Dela</string>
     <string name="ime_send_source_clipboard">Urklipp</string>
-    <string name="ime_send_source_field">F&amp;auml;lt</string>
+    <string name="ime_send_source_field">Fält</string>
     <string name="ime_send_source_files">Filer</string>
     <string name="ime_send_source_gallery">Galleri</string>
     <string name="ime_send_speed">%1$s/s</string>
@@ -3463,7 +3463,7 @@
     <string name="ime_translate_nllb_licence_accept_action">Acceptera och ladda ner</string>
     <string name="ime_translate_nllb_licence_body">NLLB-200 kommer från Hugging Face under Metas licens för den, Creative Commons Attribution-NonCommercial 4.0: endast för icke-kommersiell användning, utan garanti. Tryck igen för att acceptera och ladda ner.</string>
     <string name="ime_translate_now_action">Översätt</string>
-    <string name="ime_translate_offline_build_error">Den h&amp;auml;r offline-versionen kan inte &amp;ouml;vers&amp;auml;tta p&amp;aring; den h&amp;auml;r telefonen: dess ena motor, Firefox Translations, beh&amp;ouml;ver en 64-bitars telefon med Android 9 eller senare. Installera standardversionen f&amp;ouml;r att &amp;ouml;vers&amp;auml;tta.</string>
+    <string name="ime_translate_offline_build_error">Den här offline-versionen kan inte översätta på den här telefonen: dess ena motor, Firefox Translations, behöver en 64-bitars telefon med Android 9 eller senare. Installera standardversionen för att översätta.</string>
     <string name="ime_translate_offline_failed_error">Översättning på enheten startade inte. Försök igen eller välj onlinemotorn.</string>
     <string name="ime_translate_offline_import_body">Den här offlineversionen kan inte ladda ner. För att översätta detta, hämta dem på en annan enhet och importera dem: %1$s. Öppna Inställningar › Verktyg › Översätt › Leverantörer › På enheten (Firefox Translations).</string>
     <string name="ime_translate_offline_romanized_error">%1$s med latinska bokstäver stöds inte på enheten. Välj onlinemotorn för den här texten.</string>
@@ -3768,7 +3768,7 @@
     <string name="ime_wmpass_off">För att använda detta aktiverar du Låt WM-tangentbordet fylla i WM Pass under Inställningar, Säkerhet.</string>
     <string name="ime_wmpass_open">Öppna WM Pass</string>
     <string name="ime_wmpass_open_item">Öppna i WM Pass</string>
-    <string name="ime_wmpass_password">L&amp;ouml;senord</string>
+    <string name="ime_wmpass_password">Lösenord</string>
     <string name="ime_wmpass_peek">Visa en stund</string>
     <string name="ime_wmpass_private_field">Det här fältet bad tangentbordet att inte komma ihåg någonting, som en privat webbläsarflik gör, så inget från WM Pass skrivs eller kopieras till det.</string>
     <string name="ime_wmpass_prompt_failed">WM Pass startade inte sin upplåsning. Uppdatera WM Pass eller öppna det.</string>

@@ -1793,7 +1793,7 @@
     <string name="ime_hardware_keys_show_desc">Vis taster</string>
     <string name="ime_homophones_finish">Færdiggør det ord, du er ved at skrive, først</string>
     <string name="ime_homophones_none">Intet på denne telefon lyder som %1$s. En sprogpakke eller et RIME-skema tilføjer aflæsningerne.</string>
-    <string name="ime_homophones_none_before">Skriv f&amp;#xF8;rst et kinesisk eller japansk tegn</string>
+    <string name="ime_homophones_none_before">Skriv først et kinesisk eller japansk tegn</string>
     <string name="ime_hw_pick_mode_off_toast">Valg-tilstand slået fra</string>
     <string name="ime_hw_pick_mode_on_toast">Valg-tilstand til: taltaster vælger forslag, Shift skriver tallet</string>
     <string name="ime_icons_builtin_label">Indbygget</string>
@@ -2729,7 +2729,7 @@
     <string name="ime_send_dest_direct_sub">telefon til telefon</string>
     <string name="ime_send_dest_link">Link</string>
     <string name="ime_send_dest_localsend_sub">LocalSend</string>
-    <string name="ime_send_dest_nearby_off_sub">sl&amp;aelig;et fra i indstillinger</string>
+    <string name="ime_send_dest_nearby_off_sub">slæet fra i indstillinger</string>
     <string name="ime_send_dest_pairdrop_sub">PairDrop</string>
     <string name="ime_send_dest_scan">Scan kode</string>
     <string name="ime_send_dest_scan_sub">en anden telefons kode</string>
@@ -3129,7 +3129,7 @@
     <string name="ime_speed_layout_full">Fuld</string>
     <string name="ime_speed_layout_gauge">Måler</string>
     <string name="ime_speed_layout_minimal">Minimal</string>
-    <string name="ime_speed_look_hint">%1$s &amp;middot; stryg for at se igen</string>
+    <string name="ime_speed_look_hint">%1$s · stryg for at se igen</string>
     <string name="ime_speed_metered_ask">Android tæller denne forbindelse som forbrugsafregnet. En kørsel bruger ca. %1$d MB.</string>
     <string name="ime_speed_metered_blocked">Datasparefunktion holder hastighedstesten tilbage på denne forbindelse. Skift det under Privatliv › Datasparefunktion.</string>
     <string name="ime_speed_no_server">Ingen hastighedstestserver er slået til. Tilføj en under Værktøjer › Hastighedstest.</string>

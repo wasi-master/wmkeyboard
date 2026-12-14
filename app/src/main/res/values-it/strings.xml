@@ -8432,7 +8432,7 @@
     <string name="providers_used_by">Utilizzato anche da %1$s. Una modifica qui cambia anche lì.</string>
     <string name="py_diag_accidental_global">Questo crea un nuovo \"%1$s\" locale anziché modificare quello del modulo. Aggiungi \"global %1$s\" all\'inizio della funzione.</string>
     <string name="py_diag_action_typo">plugin.json non elenca alcuna azione \"%1$s\". Intendevi \"%2$s\"?</string>
-    <string name="py_diag_bad_number">‘%1$s’ non &amp;#232; un numero che Python pu&amp;#242; leggere.</string>
+    <string name="py_diag_bad_number">‘%1$s’ non è un numero che Python può leggere.</string>
     <string name="py_diag_duplicate_id">Un altro widget ha già l\'ID “%1$s”.</string>
     <string name="py_diag_empty_block">Non c\'è nulla indentato sotto questo “%1$s”. Indenta la riga successiva o scrivi pass.</string>
     <string name="py_diag_event_type_typo">Nessun evento ha il tipo “%1$s”. Intendevi “%2$s”?</string>
@@ -8460,7 +8460,7 @@
     <string name="py_diag_stray_closer">Questo “%1$s” non chiude nulla.</string>
     <string name="py_diag_style_typo">“%1$s” non è uno stile. Intendevi “%2$s”?</string>
     <string name="py_diag_syntax_at_end">Questa riga finisce troppo presto. Previsto %1$s.</string>
-    <string name="py_diag_syntax_expected">‘%1$s’ non &amp;egrave; previsto qui. Previsto %2$s.</string>
+    <string name="py_diag_syntax_expected">‘%1$s’ non è previsto qui. Previsto %2$s.</string>
     <string name="py_diag_too_many_tabs">Una barra delle schede mostra al massimo 8 pagine.</string>
     <string name="py_diag_too_many_ui_arguments">ui.%1$s accetta al massimo %2$s argomenti per posizione.</string>
     <string name="py_diag_transform_signature">transform viene chiamato con il testo e l\'id dell\'azione.</string>
@@ -14528,7 +14528,7 @@
     <string name="voice_hold_picks_title">Tieni premuto lo strumento per scegliere una modalità</string>
     <string name="voice_hold_subtitle">Per quanto tempo tieni premuto il microfono prima che diventi una pressione prolungata</string>
     <string name="voice_hold_title">Tieni premuto per parlare</string>
-    <string name="voice_input_error_busy">Il Riconoscitore Vocale &amp;egrave; occupato. Riprova tra poco.</string>
+    <string name="voice_input_error_busy">Il Riconoscitore Vocale è occupato. Riprova tra poco.</string>
     <string name="voice_input_error_mic">Impossibile aprire il microfono</string>
     <string name="voice_input_error_network">Impossibile raggiungere il server</string>
     <string name="voice_input_error_no_engine">Nessun motore vocale è pronto per questa lingua. Scarica un modello o configura un server in Digitazione vocale.</string>

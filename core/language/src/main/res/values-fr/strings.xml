@@ -36,8 +36,8 @@
         <item quantity="other">L\'application a omis %1$d pages pour des touches telles que Verr. Maj. ou Ctrl. Ce clavier n\'a pas de page pour ces touches.</item>
     </plurals>
     <plurals name="core_lang_foreign_k3_reorder_dropped">
-        <item quantity="one">L\'application a omis %1$d r&amp;#232;gle qui place les signes dans leur ordre d\'&amp;#233;criture. Ce clavier inscrit les signes dans l\'ordre o&amp;#249; vous les tapez.</item>
-        <item quantity="other">L\'application a omis %1$d r&amp;#232;gles qui placent les signes dans leur ordre d\'&amp;#233;criture. Ce clavier inscrit les signes dans l\'ordre o&amp;#249; vous les tapez.</item>
+        <item quantity="one">L\'application a omis %1$d règle qui place les signes dans leur ordre d\'écriture. Ce clavier inscrit les signes dans l\'ordre où vous les tapez.</item>
+        <item quantity="other">L\'application a omis %1$d règles qui placent les signes dans leur ordre d\'écriture. Ce clavier inscrit les signes dans l\'ordre où vous les tapez.</item>
     </plurals>
     <plurals name="core_lang_foreign_k3_transforms_dead_keys">
         <item quantity="one">%1$d règle ajoute un accent sur la lettre suivante. Ici, la touche qui l\'initialise est une touche morte.</item>

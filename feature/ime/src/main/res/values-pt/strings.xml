@@ -1828,7 +1828,7 @@
     <string name="ime_invite_not_set_up_title">Nenhum serviço de eventos configurado ainda</string>
     <string name="ime_invite_note_mobilizon">As pessoas inscrevem-se na página do evento. O Mobilizon envia-lhe um e-mail quando o fazem.</string>
     <string name="ime_invite_note_pretix">O evento recebe um ingresso gratuito, para que as pessoas se inscrevam em sua página com seu endereço de e-mail.</string>
-    <string name="ime_invite_open_page">Abrir p&amp;#225;gina</string>
+    <string name="ime_invite_open_page">Abrir página</string>
     <string name="ime_invite_open_settings">Configurações</string>
     <string name="ime_invite_place_hint">Adicionar um local ou link</string>
     <string name="ime_invite_places_any">Sem limite</string>

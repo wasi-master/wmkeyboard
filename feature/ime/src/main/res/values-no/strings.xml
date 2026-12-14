@@ -3772,7 +3772,7 @@
     <string name="ime_wmpass_password">Passord</string>
     <string name="ime_wmpass_peek">Vis et øyeblikk</string>
     <string name="ime_wmpass_private_field">Dette feltet ba tastaturet om ikke å huske noe, i likhet med en privat nettleserfane, slik at ingenting fra WM Pass skrives eller kopieres inn i det.</string>
-    <string name="ime_wmpass_prompt_failed">WM Pass startet ikke oppl&amp;aring;sningen. Oppdater WM Pass eller &amp;aring;pne den.</string>
+    <string name="ime_wmpass_prompt_failed">WM Pass startet ikke opplåsningen. Oppdater WM Pass eller åpne den.</string>
     <string name="ime_wmpass_retry">Sjekk igjen</string>
     <string name="ime_wmpass_save">Lagre</string>
     <string name="ime_wmpass_save_as_login">Lagre som en pålogging</string>

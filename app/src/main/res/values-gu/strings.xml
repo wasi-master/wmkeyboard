@@ -4343,7 +4343,7 @@
     <string name="keypress_custom_repeat_info">આ તે કીની ઝડપ છે જે તમે કી લેઆઉટ એડિટરમાં \'દબાવી રાખતી વખતે પુનરાવર્તન\' ચાલુ કર્યું છે, જેમ કે એરો કીની હરોળ. ડિલીટ અને સ્પેસ પોતાની ઝડપ ઉપર જાળવી રાખે છે. ઓછી કિંમતો ઝડપથી પુનરાવર્તિત થાય છે.</string>
     <string name="keypress_custom_repeat_subtitle">જ્યારે તમે કોઈ કીને દબાવી રાખો છો, ત્યારે તે કેટલી ઝડપથી રિપીટ થાય છે</string>
     <string name="keypress_custom_repeat_title">રિપીટિંગ કી અંતરાલ</string>
-    <string name="keypress_delete_page_subtitle">&amp;#xE0;&amp;#x ડિલીટ કી પર સ્વાઇપ કરે છે</string>
+    <string name="keypress_delete_page_subtitle">à&amp;#x ડિલીટ કી પર સ્વાઇપ કરે છે</string>
     <string name="keypress_delete_repeat_info">જ્યારે તમે ડિલીટ દબાવી રાખો છો, ત્યારે તે આ અંતરાલ પર પુનરાવર્તિત થાય છે. ઓછી કિંમતો ઝડપથી ડિલીટ કરે છે.</string>
     <string name="keypress_delete_repeat_subtitle">જ્યારે તમે તેને પકડી રાખો ત્યારે ડિલીટ કેટલી ઝડપથી પુનરાવર્તિત થાય છે</string>
     <string name="keypress_delete_repeat_title">ડિલીટ રિપીટ અંતરાલ</string>

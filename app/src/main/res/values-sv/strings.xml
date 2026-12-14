@@ -56,7 +56,7 @@
     <string name="about_bundled_keyman_used">Tangentbordslayout för 862 språk, främst för språk som inget annat tangentbord täcker</string>
     <string name="about_bundled_keysyms_used">Tabellen över X11-keysym-namn, för att läsa Linux-tangentbordslayouter</string>
     <string name="about_bundled_khipro_used">Reglerna för Khipro Bangla-layouten</string>
-    <string name="about_bundled_kiwi_used">Korrektur f&amp;ouml;r koreanska mellanslag, n&amp;auml;r den har laddats ner</string>
+    <string name="about_bundled_kiwi_used">Korrektur för koreanska mellanslag, när den har laddats ner</string>
     <string name="about_bundled_kleidi_used">Snabbare matris- och bildaritmetik på nyare ARM-processorer för enhetsintern AI, diktering och dokumentskannern (inbyggt bibliotek)</string>
     <string name="about_bundled_kokoro_used">Läser engelska och mandarin högt för Tillbakaläsning och högtalarknapparna när de har laddats ner</string>
     <string name="about_bundled_kotlin_used">Språkets körningsmiljö, samtidighet och inställningsserialisering</string>
@@ -516,7 +516,7 @@
     <string name="appearance_keys_page_subtitle">Hörn, etiketter och tips</string>
     <string name="appearance_keys_section_title">Tangenter</string>
     <string name="appearance_long_words_cut_off">Klipp av</string>
-    <string name="appearance_long_words_info">Ett ord som inte ryms p&amp;aring; sin plats i f&amp;ouml;rslagslinjen kan smalna av, bli mindre, g&amp;ouml;ra b&amp;aring;da delarna eller korta av med en ellips direkt. Att smalna av f&amp;ouml;rst g&amp;ouml;r att ett l&amp;aring;ngt ord f&amp;ouml;rblir lika h&amp;ouml;gt som orden bredvid det. Knappar i till&amp;auml;gg anpassar sina etiketter p&amp;aring; samma s&amp;auml;tt. Medan Rulla f&amp;ouml;rslagen &amp;auml;r p&amp;aring; beh&amp;aring;ller orden sin naturliga storlek och det h&amp;auml;r g&amp;ouml;r ingen skillnad i linjen. Den h&amp;auml;r inst&amp;auml;llningen &amp;auml;r Smalna av och krymp som standard.</string>
+    <string name="appearance_long_words_info">Ett ord som inte ryms på sin plats i förslagslinjen kan smalna av, bli mindre, göra båda delarna eller korta av med en ellips direkt. Att smalna av först gör att ett långt ord förblir lika högt som orden bredvid det. Knappar i tillägg anpassar sina etiketter på samma sätt. Medan Rulla förslagen är på behåller orden sin naturliga storlek och det här gör ingen skillnad i linjen. Den här inställningen är Smalna av och krymp som standard.</string>
     <string name="appearance_long_words_narrow_only">Endast smalt</string>
     <string name="appearance_long_words_narrow_then_shrink">Gör smalare, förminska sedan</string>
     <string name="appearance_long_words_preview_description">Exempel på förslagslist som visar hur långa ord ryms</string>
@@ -852,7 +852,7 @@
     <string name="backup_auto_dest_profile">Annan profil</string>
     <string name="backup_auto_dest_profile_desc">WM-tangentbord i ditt privata utrymme eller arbetsprofil på den här telefonen. Endast för synkronisering</string>
     <string name="backup_auto_dest_proton_desc">En mapp i din Proton Drive, krypterad på den här telefonen. Logga in med ditt Proton-konto</string>
-    <string name="backup_auto_dest_qnap_desc">En delad mapp p&amp;aring; din QNAP NAS. Kr&amp;auml;ver dess adress och ditt QTS-konto</string>
+    <string name="backup_auto_dest_qnap_desc">En delad mapp på din QNAP NAS. Kräver dess adress och ditt QTS-konto</string>
     <string name="backup_auto_dest_s3">S3</string>
     <string name="backup_auto_dest_s3_desc">En bucket på AWS, R2, B2 eller MinIO. Den behöver en nyckel och en hemlighet</string>
     <string name="backup_auto_dest_sftp_desc">En SSH-server. Den kräver en värd, ett användarnamn och ett lösenord eller en nyckel</string>
@@ -1081,7 +1081,7 @@
     </plurals>
     <string name="backup_downloads_failed">Kunde inte slutföras. Kontrollera att det finns tillräckligt med ledigt utrymme och försök igen.</string>
     <string name="backup_downloads_import_action">Öppna</string>
-    <string name="backup_downloads_import_subtitle">Fr&amp;aring;n en zip-fil som sparats h&amp;auml;r. Starta om tangentbordet efter&amp;aring;t</string>
+    <string name="backup_downloads_import_subtitle">Från en zip-fil som sparats här. Starta om tangentbordet efteråt</string>
     <string name="backup_downloads_import_title">Återställ nedladdade filer</string>
     <plurals name="backup_downloads_imported">
         <item quantity="one">Återställde %1$d fil, %2$d utelämnad. Starta om tangentbordet för att använda dem.</item>
@@ -1302,7 +1302,7 @@
     <string name="backup_nas_server_label">Adress</string>
     <string name="backup_nas_two_step_done">Den här telefonen är betrodd. Säkerhetskopieringar loggas in utan kod.</string>
     <string name="backup_nas_two_step_hint">Om ditt konto använder en verifieringskod loggar du in här en gång med en kod. NAS-enheten litar sedan på den här telefonen, och säkerhetskopieringarna behöver ingen kod.</string>
-    <string name="backup_nas_two_step_title">Tv&amp;aring;stegsverifiering</string>
+    <string name="backup_nas_two_step_title">Tvåstegsverifiering</string>
     <string name="backup_nfs_export_hint">Den exporterade mappen på servern, till exempel /srv/nfs/backups eller /volume1/backups.</string>
     <string name="backup_nfs_export_label">Exportera</string>
     <string name="backup_nfs_gid_label">Grupp-ID</string>
@@ -1311,7 +1311,7 @@
     <string name="backup_nfs_mount_port_label">Monteringsport</string>
     <string name="backup_nfs_path_hint">En mapp i exporten. Lämna denna tom för att använda roten av exporten. Appen skapar mappen om den inte finns.</string>
     <string name="backup_nfs_port_label">NFS-port</string>
-    <string name="backup_nfs_ports_hint">0 fr&amp;aring;gai servern. &amp;Auml;ndra detta endast om servern saknar portmappare.</string>
+    <string name="backup_nfs_ports_hint">0 frågai servern. Ändra detta endast om servern saknar portmappare.</string>
     <string name="backup_nfs_uid_label">Användar-ID</string>
     <string name="backup_not_a_backup">Den filen är inte en WM Keyboard-säkerhetskopia.</string>
     <string name="backup_not_a_settings_backup">Den filen är inte en säkerhetskopia av WM Keyboard-inställningar.</string>
@@ -1330,7 +1330,7 @@
     <string name="backup_pcloud_other_region">Ditt konto finns i en annan dataregion. Appen ändrade det. Välj Logga in igen.</string>
     <string name="backup_pcloud_region_eu">Europa</string>
     <string name="backup_pcloud_region_title">Dataregion</string>
-    <string name="backup_pcloud_region_us">F&amp;ouml;renta staterna</string>
+    <string name="backup_pcloud_region_us">Förenta staterna</string>
     <string name="backup_pick_words_action">Välj ord att radera</string>
     <plurals name="backup_pick_words_delete">
         <item quantity="one">Radera %1$d ord</item>
@@ -1913,7 +1913,7 @@
     <string name="clock_no_zones">Inga städer än. Lägg till platserna för personerna du pratar med.</string>
     <string name="clock_open_subtitle">Alarm, timers, stoppur, världsklockor, nedräkningar och historik</string>
     <string name="clock_open_title">Öppna klockan</string>
-    <string name="clock_pin_local_subtitle">Din telefons egen tid f&amp;ouml;re st&amp;auml;derna</string>
+    <string name="clock_pin_local_subtitle">Din telefons egen tid före städerna</string>
     <string name="clock_pin_local_title">Visa lokal tid först</string>
     <string name="clock_pin_utc_subtitle">UTC före städerna, efter lokal tid</string>
     <string name="clock_pin_utc_title">Visa UTC först</string>
@@ -2103,7 +2103,7 @@
     <string name="custombuttons_edit_title">Redigera knapp</string>
     <string name="custombuttons_edit_toolbar">I verktygsfältet</string>
     <string name="custombuttons_edit_toolbar_off">Visas i en rad överst i verktygslådan</string>
-    <string name="custombuttons_edit_toolbar_on">Visas efter verktygsf&amp;auml;ltets verktyg</string>
+    <string name="custombuttons_edit_toolbar_on">Visas efter verktygsfältets verktyg</string>
     <string name="custombuttons_full">Alla %1$d knappar har skapats. Ta bort en för att lägga till en till.</string>
     <string name="custombuttons_in_toolbox">i verktygslådan</string>
     <string name="custombuttons_kind_page">Inställningssida</string>
@@ -2716,7 +2716,7 @@
     <string name="feedback_send_note">Ingenting skickas härifrån. GitHub, Telegram eller din e-postapp öppnas med din rapport ifylld, och du skickar den därifrån. Din version, Android-version och telefonmodell följer med.</string>
     <string name="feedback_send_telegram">Telegram</string>
     <string name="feedback_shake_subtitle">Skaka telefonen medan den här appen är öppen för att rapportera vad som finns på skärmen</string>
-    <string name="feedback_shake_title">Skaka f&amp;ouml;r att skicka feedback</string>
+    <string name="feedback_shake_title">Skaka för att skicka feedback</string>
     <string name="feedback_shortcuts_group">Genvägar för feedback</string>
     <string name="feedback_telegram_route_share">Telegrams delningslista</string>
     <string name="feedback_telegram_route_title">Skicka till Telegram av</string>
@@ -6230,7 +6230,7 @@
     <string name="layout_number_row_height_info">En kort sifferrad ger snabb åtkomst till siffrorna. Den lägger till mindre höjd på tangentbordet än en full rad.</string>
     <string name="layout_number_row_height_subtitle">Höjden på sifferraden, separat från bokstavstangenterna</string>
     <string name="layout_number_row_height_title">Höjd på sifferrad</string>
-    <string name="layout_number_row_hints_subtitle">De sm&amp;aring; symbolerna i h&amp;ouml;rna p&amp;aring; siffertangenterna. Av d&amp;ouml;ljer dem endast p&amp;aring; den raden</string>
+    <string name="layout_number_row_hints_subtitle">De små symbolerna i hörna på siffertangenterna. Av döljer dem endast på den raden</string>
     <string name="layout_number_row_hints_title">Tips på sifferraden</string>
     <string name="layout_number_row_in_symbols_info">Sifferraden stannar kvar när du byter till symbollagret. Detta är standard. Stäng av den för att ta bort siffrorna från ?123-lagret och behålla dem på bokstäverna, där sifferraden redan visar dem. Symbolerna behåller sin parentes- och matematikrad, så inget annat än siffrorna försvinner, och tangentbordet blir en rad kortare på symbollagret.</string>
     <string name="layout_number_row_in_symbols_subtitle">Behåll sifferraden även på lagret för ?123-symboler</string>
@@ -6653,7 +6653,7 @@
     <string name="modes_group_browser">Vilken webbläsare som helst</string>
     <string name="modes_group_mail">Valfri e-postapp</string>
     <string name="modes_group_messenger">Valfri messenger- eller social app</string>
-    <string name="modes_group_subtitle">R&amp;auml;knas som en app i listan, inklusive appar som installeras senare</string>
+    <string name="modes_group_subtitle">Räknas som en app i listan, inklusive appar som installeras senare</string>
     <string name="modes_group_terminal">Valfri terminal</string>
     <string name="modes_group_title">Lägen</string>
     <string name="modes_hardware_keyboard_off">Ej ansluten</string>
@@ -8030,7 +8030,7 @@
     <string name="plugins_risky_confirm_body">Insticksfiler skapas av andra personer. En insticksfil som tillåts använda internet kan skicka det du matar in till de webbplatser som anges. En som tillåts läsa texten du skriver kan läsa den varje gång du trycker på något i dess panel. Tillåt endast insticksfiler som du litar på.</string>
     <string name="plugins_risky_confirm_title">Tillåt riskfyllda behörigheter?</string>
     <string name="plugins_risky_info">Denna omkopplare är avstängd som standard. Medan den är avstängd kan ingen insticksmodul använda något av detta, inte ens en som du har tillåtet. Att slå på den tillåter ingenting i sig: du slår fortfarande på varje behörighet för varje insticksmodul på den modulens sida.</string>
-    <string name="plugins_risky_subtitle">L&amp;aring;t till&amp;auml;ggsprogram anv&amp;auml;nda internet, din AI-modell, texten du skriver, urklipp, din plats eller dina filer n&amp;aring;r du sl&amp;aring;r p&amp;aring; det f&amp;ouml;r ett till&amp;auml;gg</string>
+    <string name="plugins_risky_subtitle">Låt tilläggsprogram använda internet, din AI-modell, texten du skriver, urklipp, din plats eller dina filer når du slår på det för ett tillägg</string>
     <string name="plugins_risky_title">Tillåt riskabla behörigheter</string>
     <string name="plugins_row_version">Version %1$s</string>
     <string name="plugins_row_version_author">Version %1$s av %2$s</string>
@@ -10239,11 +10239,11 @@
     <string name="storage_lib_npu">AI på enheten i telefonens NPU</string>
     <string name="storage_lib_ocr">Tesseract, för textavsökning offline</string>
     <string name="storage_lib_onnx">Sherpa röstinmatning och rösterna som läser upp text</string>
-    <string name="storage_lib_opus">G&amp;ouml;r dikteringsljudet mindre innan det skickas till en transkriberingsserver</string>
+    <string name="storage_lib_opus">Gör dikteringsljudet mindre innan det skickas till en transkriberingsserver</string>
     <string name="storage_lib_plugins">Python-tolkens insticksmoduler körs i och insticksmodulsredigerarens kontroller</string>
     <string name="storage_lib_rime">RIME-motorn för kinesiska</string>
     <string name="storage_lib_scanner">ML Kits text- och streckkodsläsare, för skannerverktygen</string>
-    <string name="storage_lib_speech">whisper.cpp och Whistle r&amp;ouml;stinmatning samt brusreducering f&amp;ouml;r diktering</string>
+    <string name="storage_lib_speech">whisper.cpp och Whistle röstinmatning samt brusreducering för diktering</string>
     <string name="storage_lib_spell">Stavningskontroll med Hunspell-, Divvunspell- och Voikko-ordlistor</string>
     <string name="storage_lib_translate">ML Kits enhetsbaserade översättare, för översättningsverktyget</string>
     <string name="storage_lib_vosk">Vosk röstinmatning</string>
@@ -10628,7 +10628,7 @@
     <string name="theme_color_palette_neutral">Neutral</string>
     <string name="theme_color_palette_neutral_variant">Neutral variant</string>
     <string name="theme_color_palette_primary">Primär</string>
-    <string name="theme_color_palette_secondary">Sekund&amp;auml;r</string>
+    <string name="theme_color_palette_secondary">Sekundär</string>
     <string name="theme_color_palette_tab">Färgpalett</string>
     <string name="theme_color_palette_tertiary">Tertiär</string>
     <string name="theme_color_percent_value">%1$d%%</string>
@@ -11652,7 +11652,7 @@
     <string name="toolai_research_review_plan_title">Granska forskningsplanen först</string>
     <string name="toolai_selected_desc">Vald</string>
     <string name="toolai_strip_suggest_after_word_subtitle">Frågar även när du stannar efter ett helhetsord</string>
-    <string name="toolai_strip_suggest_after_word_title">Fr&amp;aring;ga efter att ett ord har slutat</string>
+    <string name="toolai_strip_suggest_after_word_title">Fråga efter att ett ord har slutat</string>
     <string name="toolai_strip_suggest_after_words_subtitle">Kortet stannar i slutet av fältet, så det flyttar aldrig ett ord du är på väg att trycka på</string>
     <string name="toolai_strip_suggest_after_words_title">Visa efter orden</string>
     <string name="toolai_strip_suggest_chars_subtitle">Hur många tecken före markören varje förfrågan skickar</string>
@@ -13158,7 +13158,7 @@
     <string name="typing_continue_lists_title">Fortsätt listor</string>
     <string name="typing_count_invalid">Skriv ett nummer från %1$d till %2$d</string>
     <string name="typing_count_lower_desc">Minska antalet</string>
-    <string name="typing_count_raise_desc">&amp;Ouml;ka numret</string>
+    <string name="typing_count_raise_desc">Öka numret</string>
     <string name="typing_custom_dictionaries_subtitle">Importera dina egna ordlistor för varje språk</string>
     <string name="typing_custom_dictionaries_title">Anpassade ordböcker</string>
     <string name="typing_delete_edits_lists_info">Att ta bort ett ord från förslagsraden gör att det glöms bort från din personliga ordbok, väntrummet, dina rankningsjusteringar och Androids ordbok. Med detta aktiverat tas ett ord som också finns i en importerad ordlista bort från den listans fil också, så det är borta för gott; ett ord i en nedladdad lista, som inte kan redigeras, hamnar istället på svartlistan. Med detta inaktiverat lämnas importerade listor som du importerade dem och ordet svartlistas på samma sätt, så det förblir dolt tills du väljer Föreslå igen.</string>
@@ -13676,7 +13676,7 @@
     <string name="typing_new_word_sightings_title">Kom ihåg ett nytt ord efter</string>
     <string name="typing_next_word_amount_fewer">Färre</string>
     <string name="typing_next_word_amount_fewer_desc">Endast ord som du har skrivit efter det här tidigare, kontakter och kontextmodellen</string>
-    <string name="typing_next_word_amount_info">F&amp;auml;rre gissningar enbart fr&amp;aring;n det du har skrivit tidigare, dina kontakter och kontextmodellen, s&amp;aring; att f&amp;auml;ltet f&amp;ouml;rblir tyst tills det har l&amp;auml;rt sig dina fraser. Normal l&amp;auml;gger till ordpar som har laddats ner f&amp;ouml;r spr&amp;aring;ket och de inbyggda engelska paren. Mer beh&amp;aring;ller dessutom de gissningarna p&amp;aring; f&amp;auml;ltet n&amp;aring;r du b&amp;ouml;rjar skriva s&amp;aring; kallat n&amp;auml;sta ord, s&amp;aring; att ett troligt ord finns en tryckning bort efter dess f&amp;ouml;rsta bokstav.</string>
+    <string name="typing_next_word_amount_info">Färre gissningar enbart från det du har skrivit tidigare, dina kontakter och kontextmodellen, så att fältet förblir tyst tills det har lärt sig dina fraser. Normal lägger till ordpar som har laddats ner för språket och de inbyggda engelska paren. Mer behåller dessutom de gissningarna på fältet når du börjar skriva så kallat nästa ord, så att ett troligt ord finns en tryckning bort efter dess första bokstav.</string>
     <string name="typing_next_word_amount_more">Mer</string>
     <string name="typing_next_word_amount_more_desc">Gissningar stannar också kvar på remsan medan du skriver nästa ord</string>
     <string name="typing_next_word_amount_normal">Normal</string>
@@ -14645,7 +14645,7 @@
     <string name="voice_sherpa_custom_failed">Importen slutfördes inte. Kontrollera att telefonen har utrymme för modellen.</string>
     <string name="voice_sherpa_custom_group">Dina egna modeller</string>
     <string name="voice_sherpa_custom_info">Valfri streaming-transducer- eller Paraformer-modell gjord för sherpa-onnx. Den behöver en kodare, en avkodare och tokens.txt, och en transducer behöver dessutom sin joiner. En modell som du tar med används före de som listas ovan, för de språk du anger för den. Radera den för att återgå till dem.</string>
-    <string name="voice_sherpa_custom_languages">Spr&amp;aring;kkoder, som tr eller en, de</string>
+    <string name="voice_sherpa_custom_languages">Språkkoder, som tr eller en, de</string>
     <string name="voice_sherpa_custom_name">Namn</string>
     <string name="voice_sherpa_custom_needs_vad">Välj även silero_vad.onnx, eller ladda ner en av modellerna ovan först. Den hör var en fras slutar.</string>
     <string name="voice_sherpa_custom_not_streaming">Den här modellen avkodar hela filer, inte medan du pratar. Sherpa behöver en strömmande modell.</string>
@@ -14674,7 +14674,7 @@
     <string name="voice_strip_language_title">Språkknapp på den kompakta raden</string>
     <string name="voice_suppress_symbols_info">Vissa igenkännare skriver egna symboler: en e-postadress med @, ett pris med $, 50% för \"femtio procent\" eller en emoji. När detta är aktiverat tar tangentbordet bort dessa från varje fras och behåller orden, siffrorna och vanlig skiljetecken som punkter, kommatecken, frågetecken, citattecken och parenteser. En symbol som du uttalar med namn med talad skiljetecken, till exempel \"snabel-a\" eller \"dollarsymbol\", tas fortfarande med. Av som standard.</string>
     <string name="voice_suppress_symbols_subtitle">Uteslut symboler som igenkänningen skriver, som @ $ och %</string>
-    <string name="voice_suppress_symbols_title">D&amp;ouml;lj symboler</string>
+    <string name="voice_suppress_symbols_title">Dölj symboler</string>
     <string name="voice_system_info">Igenkänning använder enhetens taligenkänning. På Android 12 och senare körs den på din enhet när språkmodellen är installerad. Om den inte är det skickas ljudet till igenkänningstjänsten medan du pratar. Tryck och håll in mikrofonen för att prata med walkie-talkie-stil. Den stannar när du släpper.</string>
     <string name="voice_system_input_info">Listar WM Keyboard bland Androids röstinmatningsappar, så att mikrofonen i en webbläsares sökfält, en anteckningsapp eller en startskärm kan använda de motorer som konfigurerats på den här skärmen utan att tangentbordet är öppet. Varje språk använder sin egen motor, precis som här. Att aktivera detta ändrar inte telefonens röstinmatning: välj WM Keyboard i raden nedan. Om telefonens igenkännare används som motor skickas förfrågningar dit. Om du inaktiverar detta tas WM Keyboard bort från listan.</string>
     <string name="voice_system_input_pick_hint">Tryck på Röstinmatning på den här sidan och välj WM-tangentbord</string>
@@ -14776,7 +14776,7 @@
     <string name="wmpass_place_from_unavailable">Den här versionen kan inte nå %1$s</string>
     <string name="wmpass_place_from_unknown">WM Pass skickade en plats som den här versionen inte kan använda</string>
     <string name="wmpass_place_share_body">WM Pass får en egen kopia av platsen du trycker på, tillsammans med dess inloggning. Ett konto du loggar in på (Google Drive, Dropbox, OneDrive, Box, pCloud, MEGA, iCloud, Proton Drive) följer med utan inloggningen, och en mapp på den här telefonen följer med utan mappen: WM Pass frågar efter dessa igen.</string>
-    <string name="wmpass_place_share_empty">Inga platser f&amp;ouml;r kopior h&amp;auml;r &amp;auml;nnu. L&amp;auml;gg till en under S&amp;auml;kerhetskopiering och &amp;aring;terst&amp;auml;llning f&amp;ouml;rst.</string>
+    <string name="wmpass_place_share_empty">Inga platser för kopior här ännu. Lägg till en under Säkerhetskopiering och återställning först.</string>
     <string name="wmpass_place_share_title">Ge WM Pass en plats</string>
     <string name="zinnia_module_title">Handstil för kinesiska och japanska</string>
     <string name="zxing_module_title">QR- och streckkodsläsare</string>

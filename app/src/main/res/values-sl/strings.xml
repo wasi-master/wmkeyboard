@@ -8630,7 +8630,7 @@
         <item quantity="one">Shranjena točka obnove z %d nastavitvijo.</item>
         <item quantity="other">Shranjena točka obnove z %d nastavitvami.</item>
     </plurals>
-    <string name="restore_point_subtitle">%1$s &amp;#183; %2$s</string>
+    <string name="restore_point_subtitle">%1$s · %2$s</string>
     <string name="restore_points_empty">Ni še točk obnovitve.</string>
     <string name="restore_points_group">Točke obnovitve</string>
     <string name="restore_points_info">Točka obnovitve je kopija vseh vaših nastavitev, shranjena v tem telefonu. Shranite jo, preden preizkusite nekaj novega, in se vrnite k njej, če vam rezultat ni všeč. Obnovitev spremeni samo nastavitve, ne pa vaših besed, odložišča, izrezkov ali tem na seznamu tem. Ključi API ter nastavitve varnostnega kopiranja in zaklepanja aplikacije niso del točke obnovitve.</string>

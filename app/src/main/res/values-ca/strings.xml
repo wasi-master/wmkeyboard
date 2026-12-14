@@ -4145,7 +4145,7 @@
     <string name="invite_mobilizon_signed_in_subtitle">Com a %1$s</string>
     <string name="invite_mobilizon_signed_in_title">S\'ha iniciat sessió a Mobilizon</string>
     <string name="invite_mobilizon_url_hint">mobilizon.fr o l\'adreça de la vostra pròpia instància</string>
-    <string name="invite_mobilizon_url_title">Inst&amp;#224;ncia de Mobilizon</string>
+    <string name="invite_mobilizon_url_title">Instància de Mobilizon</string>
     <string name="invite_pretix_check_ok">Funciona: %1$s</string>
     <string name="invite_pretix_check_subtitle">Demana al servidor l\'organitzador amb aquest testimoni</string>
     <string name="invite_pretix_check_title">Comprova Pretix</string>
@@ -5480,7 +5480,7 @@
     <string name="launcherappicons_pack_subtitle">Dibuixa la icona de cada aplicació a partir d\'un paquet instal·lat en aquest telèfon</string>
     <string name="launcherappicons_pack_title">Paquet d\'icones</string>
     <string name="launcherappicons_search_hint">Cerca aplicacions</string>
-    <string name="launcherappicons_source_own">La seva pr&amp;#242;pria drecera</string>
+    <string name="launcherappicons_source_own">La seva pròpria drecera</string>
     <string name="launcherappicons_source_picked">Seleccionat de %1$s</string>
     <string name="launcherappicons_title">Icones d\'aplicacions</string>
     <string name="launchercombos_caption">Toca una parella per posar-li nom. La primera aplicació s\'obre a la part superior, o a l\'esquerra, i la segona al costat.</string>
@@ -13332,7 +13332,7 @@
     <string name="typing_glide_loop_radius_subtitle">Com de prop de la lletra ha d\'estar el centre d\'un cercle</string>
     <string name="typing_glide_loop_radius_title">Centrat del bucle</string>
     <string name="typing_glide_loop_strength_info">Un cercle indica que la lletra s\'escriu dues vegades, i cada mot que no la duplica allà es penalitza per aquesta quantitat. Puja-ho si fas el cercle i encara obtens \"to\" en lloc de \"too\" o \"of\" en lloc de \"off\". Abaixa-ho si els teus lliscaments es cargolen una mica per si mateixos i obtens lletres duplicades que no has demanat. S\'utilitza només mentre l\'interruptor de damunt estigui encès.</string>
-    <string name="typing_glide_loop_strength_subtitle">Com &amp;#233;s que un cercle en una tecla compta per a l\'ortografia singular</string>
+    <string name="typing_glide_loop_strength_subtitle">Com és que un cercle en una tecla compta per a l\'ortografia singular</string>
     <string name="typing_glide_loop_strength_title">Intensitat del bucle</string>
     <string name="typing_glide_loop_subtitle">Dibuixeu un cercle petit en una tecla per escriure la lletra dues vegades</string>
     <string name="typing_glide_loop_title">Bucle per duplicar una lletra</string>

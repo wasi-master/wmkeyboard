@@ -1344,7 +1344,7 @@
     <string name="backup_profile_copy_command">Kopier kommandoen</string>
     <string name="backup_profile_intro">Tilføj en anden profil i WM Keyboard i dit private område eller arbejdsprofil, og giv begge den samme kode. Mens begge kører, udveksler de deres synkroniseringsfiler på denne telefon. Intet forlader telefonen.</string>
     <string name="backup_profile_linked">Knyttet til den anden profil nu.</string>
-    <string name="backup_profile_not_linked">Ikke linket nu. Den anden profil er l&amp;aelig;st, eller WM-tastaturet synkroniserer ikke derigennem via Anden profil.</string>
+    <string name="backup_profile_not_linked">Ikke linket nu. Den anden profil er læst, eller WM-tastaturet synkroniserer ikke derigennem via Anden profil.</string>
     <string name="backup_profile_paste">Indsæt en kode</string>
     <string name="backup_profile_paste_failed">Udklipsholderen indeholder ikke en parringskode.</string>
     <string name="backup_profile_test_failed">Den anden profil svarede ikke. Lås den op, åbn WM Keyboard der, og sørg for, at den synkroniserer via Anden profil med den samme kode.</string>
@@ -9389,7 +9389,7 @@
     <string name="send_open_after_title">Åbn efter download</string>
     <string name="send_pairdrop_info">Møder andre enheder gennem en PairDrop-server, som ser denne telefons adresse, mens Nærliggende er åben. Filerne går direkte mellem enhederne, hvor netværket tillader det, eller gennem et relæ, som serveren angiver. Første gang den bruges, downloades et bibliotek på ca. 12 MB.</string>
     <string name="send_pairdrop_server_title">PairDrop-server</string>
-    <string name="send_pairdrop_subtitle">Send til og modtag fra PairDrop-sider p&amp;aring; det samme netv&amp;aelig;rk</string>
+    <string name="send_pairdrop_subtitle">Send til og modtag fra PairDrop-sider på det samme netværk</string>
     <string name="send_pairdrop_title">PairDrop</string>
     <string name="send_password_ask">Spørg hver gang</string>
     <string name="send_password_generate">Generer en</string>
@@ -9562,7 +9562,7 @@
     </plurals>
     <string name="settings_depth_reveal_dismiss">Forstået</string>
     <string name="settings_depth_reveal_keep">Vis altid %1$s</string>
-    <string name="settings_depth_reveal_page_body">Du er p&amp;aring; %1$s, hvilket udelader nogle af disse. Du kan se dem, fordi du kom direkte hertil, og de skjules igen, n&amp;aring;r du forlader siden. Du kan &amp;aelig;ndre dette n&amp;aring;r som helst under Om ‰ App.</string>
+    <string name="settings_depth_reveal_page_body">Du er på %1$s, hvilket udelader nogle af disse. Du kan se dem, fordi du kom direkte hertil, og de skjules igen, når du forlader siden. Du kan ændre dette når som helst under Om ‰ App.</string>
     <string name="settings_depth_reveal_page_title">Denne side viser ekstra indstillinger</string>
     <string name="settings_depth_reveal_row_body">Den tilhører indstillingerne for %1$s, og du er på %2$s. Du kan se den, fordi du kom direkte hertil, og den skjuler sig igen, når du forlader siden. Du kan ændre dette når som helst under Om › App.</string>
     <string name="settings_depth_reveal_row_title">Denne indstilling er normalt skjult</string>
@@ -9583,7 +9583,7 @@
     <string name="share_sheet_list_empty">Ingen</string>
     <string name="share_sheet_pins_info">Hold en app nede på arket for at fastgøre den eller fjerne den fra rækken med nylige.</string>
     <string name="share_sheet_pins_order_subtitle">Træk for at vælge rækkefølgen på arket</string>
-    <string name="share_sheet_pins_order_title">R&amp;aeligkkef&amp;aelig;lge for fastgjorte apps</string>
+    <string name="share_sheet_pins_order_title">R&amp;aeligkkefælge for fastgjorte apps</string>
     <string name="share_sheet_pins_title">Frigør alle apps</string>
     <string name="share_sheet_recents_clear_title">Glem nylige apps</string>
     <string name="share_sheet_recents_subtitle">De apps, du sidst delte til, står øverst i listen. Fra glemmer dem</string>
@@ -11358,7 +11358,7 @@
     <string name="toolai_ai_builtin_reverse_image_search_subtitle">Uploader et billede, du har sendt, til kameraværktøjets søgeside og giver dig linket til resultaterne</string>
     <string name="toolai_ai_builtin_reverse_image_search_title">Søg efter billede</string>
     <string name="toolai_ai_builtin_screen_title">Tastaturværktøjer</string>
-    <string name="toolai_ai_builtin_search_clipboard_subtitle">Finder de klip i din udklipsholderhistorik, som har samme betydning som det, modellen sp&amp;oslash;rger om. Adgangskoder og koder forbliver udenfor. Kr&amp;aelig;ver S&amp;oslash;g efter betydning.</string>
+    <string name="toolai_ai_builtin_search_clipboard_subtitle">Finder de klip i din udklipsholderhistorik, som har samme betydning som det, modellen spørger om. Adgangskoder og koder forbliver udenfor. Kræver Søg efter betydning.</string>
     <string name="toolai_ai_builtin_search_clipboard_title">Søg i din udklipsholder</string>
     <string name="toolai_ai_builtin_search_notes_subtitle">Søger i dine noter og læser dem, der matcher. Teksten i en låst note forbliver skjult.</string>
     <string name="toolai_ai_builtin_search_notes_title">Læs dine noter</string>
@@ -13737,7 +13737,7 @@
     <string name="typing_one_finger_left_title">Stryg til venstre</string>
     <string name="typing_one_finger_reset_subtitle">Gendan alle enhånds-stryg til deres standardindstilling</string>
     <string name="typing_one_finger_reset_title">Nulstil strygninger med én finger</string>
-    <string name="typing_one_finger_right_title">Svej&amp;#xE6;k til h&amp;#xF8;jre</string>
+    <string name="typing_one_finger_right_title">Svejæk til højre</string>
     <string name="typing_one_finger_swipes_subtitle">Stryg med én finger hen over bogstaverne for at udføre en handling</string>
     <string name="typing_one_finger_swipes_title">Strygninger med én finger</string>
     <string name="typing_one_finger_up_title">Stryg op</string>
@@ -14485,7 +14485,7 @@
     <string name="voice_auto_punctuation_model_missing">%1$s for at downloade. Indtil da er det kun engelsk, der tegnsættes, ved hjælp af Sherpas engelske model</string>
     <string name="voice_auto_punctuation_model_ready">Downloadet, %1$s. Sætter tegnsætning på 88 sprog</string>
     <string name="voice_auto_punctuation_model_title">Punktueringsmodel</string>
-    <string name="voice_auto_punctuation_not_in_build">Denne build har ikke ONNX Runtime, s&amp;aring; diktering forbliver som motoren skrev det</string>
+    <string name="voice_auto_punctuation_not_in_build">Denne build har ikke ONNX Runtime, så diktering forbliver som motoren skrev det</string>
     <string name="voice_auto_punctuation_subtitle">Punktummer, kommaer, spørgsmålstegn og store bogstaver til Sherpa og Omnilingual</string>
     <string name="voice_auto_punctuation_title">Tilføj tegnsætning og store bogstaver</string>
     <string name="voice_bias_group">Ord at lytte efter</string>

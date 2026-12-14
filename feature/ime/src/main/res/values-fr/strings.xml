@@ -309,7 +309,7 @@
     <string name="ime_app_colors_pick_desc">Couleur de l\'application %1$d</string>
     <string name="ime_applet_back">Retour</string>
     <string name="ime_applet_close">Fermer la boîte</string>
-    <string name="ime_applet_copied">Copi&amp;#233;</string>
+    <string name="ime_applet_copied">Copié</string>
     <string name="ime_applet_open_in_keyboard">Ouvrir dans le clavier</string>
     <string name="ime_applet_pop_out">Ouvrir dans une fenêtre flottante</string>
     <string name="ime_applet_resize">Faites glisser pour redimensionner</string>
@@ -333,7 +333,7 @@
     <string name="ime_board_notice_copied">Copié</string>
     <string name="ime_board_notice_deleted">Retiré du tableau</string>
     <string name="ime_board_notice_refused">Seuls les extraits de texte qui ne sont pas masqués peuvent être publiés sur le tableau</string>
-    <string name="ime_board_notice_sent">Envoy&amp;#233; au tableau</string>
+    <string name="ime_board_notice_sent">Envoyé au tableau</string>
     <string name="ime_board_send_desc">Envoyer un clip</string>
     <string name="ime_board_send_done">Terminé</string>
     <string name="ime_board_send_empty">Aucun clip texte à envoyer. Les images, les fichiers et les clips cachés restent sur ce téléphone.</string>
@@ -1930,7 +1930,7 @@
     <string name="ime_kde_notify_pair_title">%1$s veut s\'associer</string>
     <string name="ime_kde_notify_paused_all_forever">Avec tous les ordinateurs, jusqu\'à ce que vous repreniez</string>
     <string name="ime_kde_notify_paused_all_until">Avec tous les ordinateurs jusqu\'au %1$s</string>
-    <string name="ime_kde_notify_paused_device_forever">Avec %1$s, jusqu\'&amp;agrave; ce que vous repreniez</string>
+    <string name="ime_kde_notify_paused_device_forever">Avec %1$s, jusqu\'à ce que vous repreniez</string>
     <string name="ime_kde_notify_paused_device_until">Avec %1$s jusqu\'à %2$s</string>
     <string name="ime_kde_notify_paused_title">Partage du presse-papiers suspendu</string>
     <string name="ime_kde_notify_ping_title">Ping de %1$s</string>
@@ -3198,7 +3198,7 @@
     <string name="ime_symbols_unicode_label">Unicode</string>
     <string name="ime_symbols_unicode_search">Rechercher</string>
     <string name="ime_symbols_unicode_search_close">Fermer la recherche</string>
-    <string name="ime_symbols_unicode_search_hint">Un nom ou un code : fl&amp;egrave;che, U+2192</string>
+    <string name="ime_symbols_unicode_search_hint">Un nom ou un code : flèche, U+2192</string>
     <string name="ime_synonyms_close_desc">Fermer les synonymes</string>
     <string name="ime_synonyms_failed">Impossible d\'accéder à la source des synonymes. Vérifiez votre connexion et réessayez.</string>
     <string name="ime_synonyms_from">De %1$s</string>
@@ -3256,7 +3256,7 @@
     <string name="ime_todo_add_step_action">Ajouter une étape</string>
     <string name="ime_todo_all_done">Tout est fait</string>
     <string name="ime_todo_chip_close_desc">Fermer</string>
-    <string name="ime_todo_chip_done_desc">Termin&amp;eacute;</string>
+    <string name="ime_todo_chip_done_desc">Terminé</string>
     <string name="ime_todo_chip_snooze_desc">Me le rappeler dans une heure</string>
     <string name="ime_todo_clear_done_action">Effacer les éléments terminés</string>
     <string name="ime_todo_delete_action">Supprimer</string>
@@ -3462,7 +3462,7 @@
     <string name="ime_translate_now_action">Traduire</string>
     <string name="ime_translate_offline_build_error">Cette version hors ligne ne peut pas traduire sur ce téléphone : son moteur unique, Firefox Translations, nécessite un téléphone 64 bits sous Android 9 ou version ultérieure. Pour traduire, installez la version standard.</string>
     <string name="ime_translate_offline_failed_error">La traduction sur l\'appareil n\'a pas démarré. Réessayez ou sélectionnez le moteur en ligne.</string>
-    <string name="ime_translate_offline_import_body">Cette version hors ligne ne peut pas t&amp;eacute;l&amp;e9;charger. Pour traduire cela, r&amp;e9;cup&amp;e9;rez ces &amp;e9;l&amp;e9;ments sur un autre appareil et importez-les : %1$s. Ouvrez Param&amp;egrave;tres &amp;rsaquo; Outils &amp;rsaquo; Traduction &amp;rsaquo; Fournisseurs &amp;rsaquo; Sur l&amp;#39;appareil (Traductions Firefox).</string>
+    <string name="ime_translate_offline_import_body">Cette version hors ligne ne peut pas télécharger. Pour traduire cela, récupérez ces éléments sur un autre appareil et importez-les : %1$s. Ouvrez Paramètres › Outils › Traduction › Fournisseurs › Sur l\'appareil (Traductions Firefox).</string>
     <string name="ime_translate_offline_romanized_error">%1$s en lettres latines n\'est pas pris en charge sur cet appareil. Sélectionnez le moteur en ligne pour ce texte.</string>
     <string name="ime_translate_offline_standin_label">Sur l\'appareil, hors ligne</string>
     <string name="ime_translate_offline_undetermined_error">La langue n\'est pas claire dans ce texte. Sélectionnez-la avec la première puce.</string>

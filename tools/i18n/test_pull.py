@@ -169,6 +169,15 @@ class PullTest(unittest.TestCase):
         self.assertIn('<string name="a" formatted="false">100% davon</string>',
                       (self.root / RES / self.PLAY).read_text(encoding="utf-8"))
 
+    def test_html_entities_become_characters(self):
+        self.write("values/strings.xml", xml(a="Button", b="Type &amp;lt;b&amp;gt; here", c="Cat"))
+        self.commit("other English")
+        self.pull(a=("Button", "Schaltfl&auml;che &#252;ber &#x219; &e9; &#247b;"),
+                  b=("Type &lt;b&gt; here", "Hier &lt;b&gt; f&uuml;r Fett"), c=("Cat", "Salz &amp; Pfeffer"))
+        self.assertEqual(self.strings(self.PLAY)["a"], "Schaltfläche über ș é \u247b")
+        self.assertEqual(self.strings(self.PLAY)["b"], "Hier &amp;lt;b&amp;gt; für Fett")
+        self.assertEqual(self.strings(self.PLAY)["c"], "Salz &amp; Pfeffer")
+
     def test_a_moved_element_takes_its_namespace_along(self):
         space = 'xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2"'
         self.write(self.PLAY, xml(a="Apfel", b='<xliff:g id="n">%1$s</xliff:g> Bienen', c="Katze")

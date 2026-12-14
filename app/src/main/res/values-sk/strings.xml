@@ -8529,7 +8529,7 @@
     <string name="resources_cpu_network">Sieť</string>
     <string name="resources_cpu_other">Ostatné vlákna</string>
     <string name="resources_cpu_runtime">Android runtime</string>
-    <string name="resources_cpu_total">%1$s z &amp;#269;asu procesora v %2$s spusten&amp;#253;ch</string>
+    <string name="resources_cpu_total">%1$s z času procesora v %2$s spustených</string>
     <string name="resources_measuring">Meranie…</string>
     <string name="resources_memory_code">Kód</string>
     <string name="resources_memory_graphics">Grafika</string>

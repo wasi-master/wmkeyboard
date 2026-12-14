@@ -5118,7 +5118,7 @@
     <string name="languages_fancy_zalgo_info">O Zalgo empilha marcas aleatórias acima, abaixo e através de cada letra. Cada estilo zalgo aqui tem seu próprio nível, de 1 (uma marca ou duas) a 10 (uma torre), e cada um é um estilo separado na fita, para que você possa manter um leve e um pesado lado a lado. As marcas são escolhidas novamente cada vez que o teclado é iniciado, mas uma palavra mantém suas marcas enquanto você a digita.</string>
     <string name="languages_fancy_zalgo_level">Nível %1$d de %2$d</string>
     <string name="languages_fancy_zalgo_name_hint">Opcional. Se deixado em branco, recebe o nome do seu nível.</string>
-    <string name="languages_glide_group">Digita&amp;#xE7;&amp;#xE3;o por deslize</string>
+    <string name="languages_glide_group">Digitação por deslize</string>
     <string name="languages_glide_radius_global">Igual a Digitação › Gestos › Digitação gestual</string>
     <string name="languages_glide_radius_info">Atribui a %1$s o seu próprio valor para este raio, medido em larguras de tecla. Os outros idiomas mantêm o valor definido no Ajuste avançado da digitação por deslize. Reduza-o para esquemas com teclas mais juntas, onde um raio tolerante permite que um deslize alcance teclas onde nunca passou. Reponha a linha para voltar a seguir a digitação por deslize.</string>
     <string name="languages_glide_radius_own">Definir apenas para %1$s</string>

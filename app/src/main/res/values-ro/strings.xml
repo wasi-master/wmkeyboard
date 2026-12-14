@@ -549,7 +549,7 @@
     <string name="appearance_smallest_text_info">Cât de mult se poate micșora un cuvânt lung, ca o pondere din dimensiunea textului sugerat. Valori mai mici permit încadrarea cuvintelor mai lungi înainte de a fi tăiate, cu un text mai mic. Această setare este de 68% în mod implicit.</string>
     <string name="appearance_smallest_text_subtitle">Cât de mic poate deveni un cuvânt lung</string>
     <string name="appearance_smallest_text_title">Cel mai mic text</string>
-    <string name="appearance_strip_buttons_add_subtitle">Trage&amp;#x219;i pentru a schimba ordinea. Ap&amp;#x103;sa&amp;#x219;i St&amp;#xee;nga sau Dreapta pentru a muta un buton la cel&amp;#x219;lalt cap&amp;#x103;t</string>
+    <string name="appearance_strip_buttons_add_subtitle">Trageși pentru a schimba ordinea. Apăsași Stînga sau Dreapta pentru a muta un buton la celșlalt capăt</string>
     <string name="appearance_strip_buttons_add_title">Adaugă un buton</string>
     <string name="appearance_strip_buttons_section_title">Lângă sugestii</string>
     <string name="appearance_strip_buttons_show_info">Butoanele rămân pe banda de sugestii, la capătul ei stâng, drept sau în ambele, în timp ce cuvintele sunt afișate. Emoji este singurul buton de la început. Adăugați orice unealtă mai jos și alegeți o parte pentru fiecare. O unealtă pe care ați fixat-o și pe bara de instrumente glisează între cele două locuri ale sale atunci când bara comută între cuvinte și unelte.</string>
@@ -2308,7 +2308,7 @@
     <string name="egg_anniversary_card_title">Ziua de naștere a tastaturii 🎂</string>
     <string name="egg_anniversary_toast">La mulți ani tastatură! 🎉</string>
     <string name="egg_game_best_label">Cel mai bun: %1$d</string>
-    <string name="egg_game_close_desc">&amp;#xce;nchide jocul</string>
+    <string name="egg_game_close_desc">Închide jocul</string>
     <string name="egg_game_hint">Trage de bara de spațiu. Prinde tastele care cad.</string>
     <string name="egg_game_legend_backspace">Ferește-te: prinderea lui costă o viață</string>
     <string name="egg_game_legend_decoy">Orice altă literă întrerupe combo-ul</string>
@@ -2759,7 +2759,7 @@
     <string name="file_picker_missing">Acest telefon nu are nicio aplicație pentru selectarea fișierelor. Activează sau instalează aplicația Fișiere, apoi încearcă din nou.</string>
     <string name="files_tool_desc">Managerul de fișiere al tastaturii ca unealtă: redenumește, copiază, mută și șterge fișiere și directoare, într-o listă sau două una lângă alta, pe telefon și în directoare pe care le adaugi, cum ar fi o unitate USB sau o partajare de rețea</string>
     <string name="files_tool_two_panes_subtitle">Copiere și Mutare merg direct dintr-o listă în cealaltă</string>
-    <string name="files_tool_two_panes_title">Dou&amp;#x103; liste una l&amp;#xee;ng&amp;#x103; alta</string>
+    <string name="files_tool_two_panes_title">Două liste una lîngă alta</string>
     <string name="floating_button_animation_speed_subtitle">Cât de repede se deschide și se închide meniul și butonul se mută în poziție</string>
     <string name="floating_button_animation_speed_title">Viteza animației</string>
     <string name="floating_button_animation_speed_value">%1$.2f×</string>
@@ -2866,7 +2866,7 @@
     <string name="floating_button_pick_plugin_subtitle">Deschide acest plugin în tastatură</string>
     <string name="floating_button_pick_same_subtitle">Face ceea ce face cu tastatura închisă</string>
     <string name="floating_button_pick_title">%1$s face</string>
-    <string name="floating_button_pill_length_subtitle">C&amp;#226;t de înaltă este linia și c&amp;#226;t de mare este zona care preia atingerea</string>
+    <string name="floating_button_pill_length_subtitle">Cât de înaltă este linia și cât de mare este zona care preia atingerea</string>
     <string name="floating_button_pill_length_title">Înălțimea pastilei</string>
     <string name="floating_button_pill_subtitle">O linie subțire pe marginea ecranului în loc de un buton rotund</string>
     <string name="floating_button_pill_thickness_subtitle">Cât de groasă este desenată linia</string>
@@ -3396,7 +3396,7 @@
     <string name="hardware_sound_stream_notification">Volumul notificărilor</string>
     <string name="hardware_sound_stream_subtitle">Care dintre cursoarele de volum ale telefonului setează volumul sunetelor tastelor</string>
     <string name="hardware_sound_stream_system">Sistem (sunete la atingere)</string>
-    <string name="hardware_sound_stream_title">Volumul urmeaz&amp;#x103;</string>
+    <string name="hardware_sound_stream_title">Volumul urmează</string>
     <string name="hardware_sound_style_chime_label">Clopoțel</string>
     <string name="hardware_sound_style_click_label">Clic</string>
     <string name="hardware_sound_style_pop_label">Pop</string>
@@ -4347,7 +4347,7 @@
     <string name="keypress_alternates_order_title">Ordinea alternativelor</string>
     <string name="keypress_alternates_padding_subtitle">Spațiu în jurul fiecărui caracter din fereastra pop-up</string>
     <string name="keypress_alternates_padding_title">Spațiere taste alternative</string>
-    <string name="keypress_alternates_page_subtitle">Tastarea lung&amp;#x103; ofer&amp;#x103;</string>
+    <string name="keypress_alternates_page_subtitle">Tastarea lungă oferă</string>
     <string name="keypress_alternates_size_subtitle">Dimensiunea textului în fereastra pop-up la apăsare lungă</string>
     <string name="keypress_alternates_size_title">Dimensiunea tastelor alternative</string>
     <string name="keypress_caps_lock_info">Două apăsări ale tastei Shift în acest interval activează Caps Lock. Un timp mai scurt face ca Caps Lock să fie mai rapid, dar se activează accidental mai ușor. Un timp mai lung acceptă o apăsare dublă mai lentă. Valoarea implicită este 350 ms.</string>
@@ -4681,7 +4681,7 @@
     <string name="langemoji_emoji_gender_person">🧑 Persoană</string>
     <string name="langemoji_emoji_gender_subtitle">Pentru emojiurile cu persoane care vin sub formă de persoană, femeie și bărbat</string>
     <string name="langemoji_emoji_gender_title">Gen implicit</string>
-    <string name="langemoji_emoji_gender_woman">&amp;#x1f469; Femeie</string>
+    <string name="langemoji_emoji_gender_woman">👩 Femeie</string>
     <string name="langemoji_emoji_grid_auto">Auto</string>
     <string name="langemoji_emoji_grid_columns_info">Se potrivește automat cu atâtea coloane câte permite dimensiunea grilei, astfel încât un ecran mai lat afișează mai multe. Un număr fix păstrează fiecare emoji în aceeași coloană pe orice ecran. Aranjarea ca aceasta o setează să se potrivească cu tastatura pe care o alegi.</string>
     <string name="langemoji_emoji_grid_columns_subtitle">Câte emoji-uri încap pe un rând</string>
@@ -6231,7 +6231,7 @@
     <string name="layout_number_row_height_subtitle">Înălțimea rândului de cifre, separat de tastele cu litere</string>
     <string name="layout_number_row_height_title">Înălțimea rândului numeric</string>
     <string name="layout_number_row_hints_subtitle">Simbolurile mici din colțurile tastelor numerice. Opțiunea „Dezactivat” le ascunde doar pe rândul respectiv</string>
-    <string name="layout_number_row_hints_title">Sugestii pe r&amp;#x219;ndul de numere</string>
+    <string name="layout_number_row_hints_title">Sugestii pe rșndul de numere</string>
     <string name="layout_number_row_in_symbols_info">Rândul de cifre rămâne pe loc când treceți la stratul de simboluri. Aceasta este setarea implicită. Dezactivați-o pentru a elimina cifrele din stratul ?123 și a le păstra pe cel al literelor, unde rândul de numere le afișează deja. Simbolurile își păstrează rândul de paranteze și matematică, deci nu se elimină nimic în afară de cifre, iar tastatura este cu un rând mai scurtă pe stratul de simboluri.</string>
     <string name="layout_number_row_in_symbols_subtitle">Păstrează rândul de cifre și pe stratul de simboluri ?123</string>
     <string name="layout_number_row_in_symbols_title">Rând de numere în simboluri</string>
@@ -6259,7 +6259,7 @@
     <string name="layout_one_handed_height_title">Înălțime %1$s</string>
     <string name="layout_one_handed_layout_none_subtitle">Activați două aranjamente ale aceleiași limbi pentru a alege unul aici</string>
     <string name="layout_one_handed_layout_same">La fel ca cel normal</string>
-    <string name="layout_one_handed_layout_subtitle">Aspectul de utilizat c&amp;#xee;nd este activat modul cu o singur&amp;#x103; m&amp;#xee;n&amp;#x103;</string>
+    <string name="layout_one_handed_layout_subtitle">Aspectul de utilizat cînd este activat modul cu o singură mînă</string>
     <string name="layout_one_handed_layout_title">Aranjare în modul cu o singură mână</string>
     <string name="layout_one_handed_page_subtitle">Cu o mână, divizată și flotantă</string>
     <string name="layout_one_handed_portrait_only_info">Modul cu o singură mână este o setare pentru ambele orientări, astfel încât o tastatură micșorată pentru un deget mare în modul portret rămâne mică după ce întorci telefonul, unde poate dorești o tastatură divizată. Activează acest lucru pentru a păstra modul cu o singură mână în portret și a-l dezactiva în peisaj. Întoarce telefonul înapoi și va reveni. Această setare este dezactivată implicit.</string>

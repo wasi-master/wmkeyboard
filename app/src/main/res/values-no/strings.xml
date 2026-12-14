@@ -315,7 +315,7 @@
     <string name="accessibility_talkback_title">TalkBack-støtte</string>
     <string name="accessibility_text_size_subtitle">Størrelse på etikettene på tastene</string>
     <string name="accessibility_text_size_title">Tekststørrelse</string>
-    <string name="accessibility_theme_effects_subtitle">La temaets bevegelsesbakgrunn, tastelys og ber&amp;oslash;ringseffekt spilles av mens Reduser bevegelse er p&amp;aring;</string>
+    <string name="accessibility_theme_effects_subtitle">La temaets bevegelsesbakgrunn, tastelys og berøringseffekt spilles av mens Reduser bevegelse er på</string>
     <string name="accessibility_theme_effects_title">Temaeffekter med Reduser bevegelse</string>
     <string name="accessibility_tool_result_motion_info">I grammatikkverktøyet vil en rettelse du bruker, stryke over de gamle ordene og skli inn de nye, og listen over problemer lukkes rundt den. I oversettelsesverktøyet vil delen av oversettelsen som ble endret, tones inn mens ordene som ble værende står stille, og språkbytteknappen roterer. Av som standard, fordi disse verktøyene er til for å få ut tekst raskt. Redusert bevegelse slår også dette av.</string>
     <string name="accessibility_tool_result_motion_subtitle">Rettelser og oversettelser flyttes på plass</string>
@@ -13237,7 +13237,7 @@
     <string name="typing_glide_backspace_undo_info">Denne innstillingen er på som standard. Rett etter at du har skrevet et ord med sveiping, vil ett trykk på slettetasten fjerne hele ordet og mellomrommet, og forslagsfeltet viser andre ord for samme sveip. Slå av dette for å slette én bokstav om gangen, slik som for et ord du har skrevet på tastene. Bruk dette når sveipene dine vanligvis er korrekte bortsett fra én eller to bokstaver.</string>
     <string name="typing_glide_backspace_undo_subtitle">Ett trykk på slettetasten etter et sveip sletter hele ordet</string>
     <string name="typing_glide_backspace_undo_title">Slettetasten fjerner et sveipet ord</string>
-    <string name="typing_glide_backspace_undo_two_thumb_current_subtitle">For vanlige glidninger, og for tommelskriving n&amp;aring;r tommel-tilbake-sletting er p&amp;aring; Gjeldende oppf&amp;oslash;rsel</string>
+    <string name="typing_glide_backspace_undo_two_thumb_current_subtitle">For vanlige glidninger, og for tommelskriving når tommel-tilbake-sletting er på Gjeldende oppførsel</string>
     <string name="typing_glide_backspace_undo_two_thumb_own_subtitle">For vanlige glidninger. Toholdsskriving bruker Toholds-tilbaketast</string>
     <string name="typing_glide_checkup_confirm_fine">Ikke flere rettelser enn før.</string>
     <string name="typing_glide_checkup_confirm_progress">%1$d av %2$d sveip siden endringen</string>

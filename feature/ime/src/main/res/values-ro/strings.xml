@@ -2319,7 +2319,7 @@
     <string name="ime_notes_assist_heading_suggestion">Titlu: %1$s</string>
     <string name="ime_notes_assist_heading_use_action">Utilizează</string>
     <string name="ime_notes_assist_related_label">Conexe</string>
-    <string name="ime_notes_assist_remind_chip">Reaminte&amp;#x219;te-mi: %1$s &amp;#xb7; %2$s</string>
+    <string name="ime_notes_assist_remind_chip">Reamintește-mi: %1$s · %2$s</string>
     <string name="ime_notes_assist_reminders_label">Urmează</string>
     <string name="ime_notes_assist_summarize_action">Rezumat</string>
     <string name="ime_notes_assist_summarize_again_action">Din nou</string>
