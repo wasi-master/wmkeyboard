@@ -1,6 +1,6 @@
 ---
 title: "Read back and offline voices"
-description: "Hear what you typed, read aloud in the keyboard's language, with Kokoro's natural voices for English and Mandarin and Meta's MMS voices in more than a thousand languages, offline."
+description: "Hear what you typed, read aloud in the keyboard's language, with Kokoro's natural voices for English, Spanish, French, Italian, Brazilian Portuguese and Mandarin and Meta's MMS voices in more than a thousand languages, offline."
 sidebar:
   order: 17.8
 ---
@@ -13,13 +13,13 @@ Add it from the toolbox like any other tool. It sits in the **Create and convert
 
 ## Kokoro voices
 
-<SettingsPath path="Tools / Read back / Kokoro" /> offers [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), a small open speech model (Apache-2.0) that reads English and Mandarin in voices close to a person's. It is one download of 132 MB, about 160 MB once unpacked, that holds every voice: 20 American English, 8 British English and 8 Mandarin. With it downloaded, it reads those languages ahead of the MMS voices below and the phone's own voice; other languages carry on as before.
+<SettingsPath path="Tools / Read back / Kokoro" /> offers [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), a small open speech model (Apache-2.0) that reads English, Spanish, French, Italian, Brazilian Portuguese and Mandarin in voices close to a person's. It is one download of 132 MB, about 160 MB once unpacked, that holds every voice: 20 American English, 8 British English, 8 Mandarin, 3 Spanish, 3 Brazilian Portuguese, 2 Italian and 1 French. With it downloaded, it reads those languages ahead of the MMS voices below and the phone's own voice; other languages carry on as before.
 
-Once it is here, the group shows a row of voices for each language. Tap a name to pick it; each is marked female or male. British English reads keyboards set to the UK, Ireland, Australia, New Zealand, South Africa or India, and American English the rest.
+Once it is here, the group shows a row of voices for each language. Tap a name to pick it; each is marked female or male. British English reads keyboards set to the UK, Ireland, Australia, New Zealand, South Africa or India, and American English the rest. Spanish has one set of voices for every country, and it follows the keyboard's: set to a country other than Spain, a z or a c is said as an s. The Portuguese voices are Brazilian, so a keyboard set to Portugal's Portuguese keeps its own voice. If you downloaded Kokoro before it read your language, there is nothing more to fetch.
 
 The download is sherpa-onnx's packaging of Kokoro v1.0, checked against its SHA-256 and resumed if it stops. It runs on the same ONNX Runtime as the MMS voices, so the GitHub and Play builds fetch that first if it is not on the phone yet. Swipe or tap the bin to delete it; it also shows under <SettingsPath path="Storage / Voice models" />.
 
-Kokoro reads from pronunciation dictionaries, and a word missing from them, such as an unusual name, is skipped. Before it reads English, the keyboard spells out numbers ("$12.50" becomes "twelve dollars fifty cents", "3rd" becomes "third") and splits words run together in camel case. Making a sentence takes about as long as saying it on a recent phone, and longer on an older one. The model holds a few hundred megabytes of memory while it reads. It is unloaded 2 minutes after the last reading, wherever that reading was, and with the keyboard's other models when the keyboard has been hidden for 2 minutes; the next reading loads it again in about a second.
+In English and Mandarin, Kokoro reads from pronunciation dictionaries, and a word missing from them, such as an unusual name, is skipped. In the other languages the keyboard works the sounds out from the spelling, so every word is read, though a rare one or a foreign name can come out with the stress in the wrong place. Prices, percentages, clock times and other numbers are read in the language's own words, with a comma for the decimals. Before it reads English, the keyboard spells out numbers ("$12.50" becomes "twelve dollars fifty cents", "3rd" becomes "third") and splits words run together in camel case. Making a sentence takes about as long as saying it on a recent phone, and longer on an older one. The model holds a few hundred megabytes of memory while it reads. It is unloaded 2 minutes after the last reading, wherever that reading was, and with the keyboard's other models when the keyboard has been hidden for 2 minutes; the next reading loads it again in about a second.
 
 ## Offline voices
 

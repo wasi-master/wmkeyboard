@@ -7,8 +7,8 @@ import java.util.Locale
 /**
  * Kokoro, hexgrad's 82M-parameter speech model (Apache-2.0), in sherpa-onnx's
  * int8 conversion of v1.0: one 132 MB download that reads English (American
- * and British voices) and Mandarin, each voice a speaker id in the same
- * model. sherpa-onnx's release archive is a `.tar.bz2`, pinned by size and
+ * and British voices), Mandarin, Spanish, Italian, Brazilian Portuguese and
+ * French, each voice a speaker id in the same model. sherpa-onnx's release archive is a `.tar.bz2`, pinned by size and
  * SHA-256; [KokoroDownloads] keeps only [KEEP] out of it (not the
  * espeak-ng data sherpa-onnx 2.0 no longer reads).
  */
@@ -25,6 +25,7 @@ object KokoroVoices {
     private const val LEXICON_US = "lexicon-us-en.txt"
     private const val LEXICON_GB = "lexicon-gb-en.txt"
     private const val LEXICON_ZH = "lexicon-zh.txt"
+    private const val LEXICON_PHONEMES = "lexicon-phonemes.txt"
     private val RULES_ZH = listOf("date-zh.fst", "phone-zh.fst", "number-zh.fst")
 
     /** The archive's files the phone keeps; the rest (espeak-ng data, a Chinese word list) is skipped. */
@@ -45,18 +46,37 @@ object KokoroVoices {
         val female: Boolean get() = name.getOrNull(1) == 'f'
     }
 
-    enum class Language(val lang: String) { EN_US("en-us"), EN_GB("en-gb"), ZH("zh") }
+    /**
+     * The languages the app reads with it. [lang] is the model's name for it;
+     * [table] the bundled spelling-to-sound table [KokoroPhonemes] reads it
+     * from, null where the archive brings word lists of its own.
+     */
+    enum class Language(val lang: String, val table: String? = null) {
+        EN_US("en-us"),
+        EN_GB("en-gb"),
+        ZH("zh"),
+        ES("es", "kokoro_es.tsv"),
+        IT("it", "kokoro_it.tsv"),
+        PT_BR("pt-br", "kokoro_pt.tsv"),
+        FR("fr-fr", "kokoro_fr.tsv"),
+    }
 
     /**
      * The model's speakers in voices.bin's order, from its `speaker_names`
-     * metadata. Only the English and Mandarin ones: the others need espeak-ng,
-     * which sherpa-onnx 2.0 no longer links.
+     * metadata. Not the Hindi and Japanese ones: sherpa-onnx 2.0 links no
+     * espeak-ng to phonemise them. Japanese needs a reading for every kanji,
+     * and the sounds of a Hindi word cannot be told from its spelling well
+     * enough (two in three came out right).
      */
     val SPEAKERS: List<Speaker> = SPEAKER_NAMES.split(',').mapIndexedNotNull { id, name ->
         val language = when (name.take(1)) {
             "a" -> Language.EN_US
             "b" -> Language.EN_GB
             "z" -> Language.ZH
+            "e" -> Language.ES
+            "i" -> Language.IT
+            "p" -> Language.PT_BR
+            "f" -> Language.FR
             else -> null
         }
         language?.let { Speaker(id, name, it) }
@@ -76,12 +96,25 @@ object KokoroVoices {
         Language.EN_US to "af_heart",
         Language.EN_GB to "bf_emma",
         Language.ZH to "zf_xiaoxiao",
+        Language.ES to "ef_dora",
+        Language.IT to "if_sara",
+        Language.PT_BR to "pf_dora",
+        Language.FR to "ff_siwis",
     )
 
-    /** Which of Kokoro's languages reads [locale]: British English for en-GB and its neighbours, else American; Chinese as Mandarin. */
+    /**
+     * Which of Kokoro's languages reads [locale]: British English for en-GB and
+     * its neighbours, else American; Chinese as Mandarin. The Portuguese voices
+     * are Brazilian, so Portugal's, and Africa's, which follows it, is left to
+     * the other voices.
+     */
     fun languageFor(locale: Locale): Language? = when (locale.language) {
         "en" -> if (locale.country in BRITISH) Language.EN_GB else Language.EN_US
         "zh" -> Language.ZH
+        "es" -> Language.ES
+        "it" -> Language.IT
+        "pt" -> Language.PT_BR.takeIf { locale.country.isEmpty() || locale.country == "BR" }
+        "fr" -> Language.FR
         else -> null
     }
 
@@ -93,14 +126,26 @@ object KokoroVoices {
 
     fun isDownloaded(filesDir: File): Boolean = REQUIRED.all { file(filesDir, it).isFile }
 
-    /** The lexicons, comma-separated, English first for [language]'s spelling. */
+    /**
+     * The lexicons, comma-separated, English first for [language]'s spelling.
+     * A language [KokoroPhonemes] reads has one of its own, a line per phoneme,
+     * written beside the model the first time it is needed.
+     */
     fun lexicons(filesDir: File, language: Language): String {
+        if (language.table != null) {
+            val phonemes = file(filesDir, LEXICON_PHONEMES)
+            if (!phonemes.isFile || phonemes.length() != KokoroPhonemes.LEXICON.toByteArray().size.toLong()) {
+                phonemes.writeText(KokoroPhonemes.LEXICON)
+            }
+            return phonemes.path
+        }
         val english = if (language == Language.EN_GB) LEXICON_GB else LEXICON_US
         return listOf(english, LEXICON_ZH).joinToString(",") { file(filesDir, it).path }
     }
 
-    fun ruleFsts(filesDir: File): String =
-        RULES_ZH.map { file(filesDir, it) }.filter { it.isFile }.joinToString(",") { it.path }
+    /** Mandarin's number rules, for the languages that read from the word lists; phonemes need none. */
+    fun ruleFsts(filesDir: File, language: Language): String =
+        if (language.table != null) "" else RULES_ZH.map { file(filesDir, it) }.filter { it.isFile }.joinToString(",") { it.path }
 
     fun bytesOnDisk(filesDir: File): Long = FileDownloader.bytesUnder(File(filesDir, DIR))
 

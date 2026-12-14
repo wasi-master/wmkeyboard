@@ -88,9 +88,11 @@ object MmsText {
             if (piece.isNotEmpty()) out += piece
             current.setLength(0)
         }
-        for (c in text) {
+        for ((i, c) in text.withIndex()) {
             current.append(c)
-            if (c in sentenceEnds) {
+            // The point of "3.5" and of "1.250" ends nothing.
+            val inNumber = c == '.' && text.getOrNull(i - 1)?.isDigit() == true && text.getOrNull(i + 1)?.isDigit() == true
+            if (c in sentenceEnds && !inNumber) {
                 flush()
             } else if (current.length >= MAX_PIECE) {
                 val cut = current.indexOfLast { it in softBreaks }.takeIf { it > MAX_PIECE / 3 }

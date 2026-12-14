@@ -1,7 +1,7 @@
 package com.wasimaster.wmkeyboard.core.voice.speech
 
+import android.content.Context
 import com.wasimaster.wmkeyboard.core.voice.sherpa.SherpaNative
-import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.runBlocking
 
@@ -21,6 +21,9 @@ object KokoroSpeech {
     private var handle = 0L
     private var openLanguage: KokoroVoices.Language? = null
 
+    /** The open language's spelling-to-sound table, for those the model has no word list for. */
+    private var phonemes: KokoroPhonemes? = null
+
     /** Kokoro's rate: 24 kHz for every speaker. */
     var sampleRate: Int = 24_000
         private set
@@ -30,10 +33,16 @@ object KokoroSpeech {
      * picked for its language at [rate] (1 = the voice's pace), or null when
      * the model will not open or has nothing to say. On [MmsSpeech.dispatcher] only.
      */
-    fun synthesize(filesDir: File, text: String, locale: Locale, rate: Float): FloatArray? {
+    fun synthesize(context: Context, text: String, locale: Locale, rate: Float): FloatArray? {
+        val filesDir = context.filesDir
         val language = KokoroVoices.languageFor(locale) ?: return null
-        if (!open(filesDir, language)) return null
-        val said = if (language == KokoroVoices.Language.ZH) text else KokoroText.normalize(text)
+        if (!open(context, language)) return null
+        val sounds = phonemes
+        val said = when {
+            sounds != null -> KokoroPhonemes.spell(sounds.phonemes(text, locale))
+            language == KokoroVoices.Language.ZH -> text
+            else -> KokoroText.normalize(text)
+        }
         if (said.isBlank()) return null
         val speaker = KokoroVoices.chosen(filesDir, language)
         return runCatching {
@@ -41,10 +50,13 @@ object KokoroSpeech {
         }.getOrNull()
     }
 
-    private fun open(filesDir: File, language: KokoroVoices.Language): Boolean {
+    private fun open(context: Context, language: KokoroVoices.Language): Boolean {
+        val filesDir = context.filesDir
         if (handle != 0L && openLanguage == language) return true
         release()
         if (!KokoroVoices.isDownloaded(filesDir) || !SherpaNative.available) return false
+        // Null when the phone has no room left to write a small file in.
+        val lexicons = runCatching { KokoroVoices.lexicons(filesDir, language) }.getOrNull() ?: return false
         // An older libwmsherpa without the Kokoro entry points throws here
         // rather than at load time; that is "no voice", not a crash.
         val h = try {
@@ -52,8 +64,8 @@ object KokoroSpeech {
                 KokoroVoices.file(filesDir, KokoroVoices.MODEL).path,
                 KokoroVoices.file(filesDir, KokoroVoices.VOICES).path,
                 KokoroVoices.file(filesDir, KokoroVoices.TOKENS).path,
-                KokoroVoices.lexicons(filesDir, language),
-                KokoroVoices.ruleFsts(filesDir),
+                lexicons,
+                KokoroVoices.ruleFsts(filesDir, language),
                 language.lang,
                 threads,
             )
@@ -63,6 +75,7 @@ object KokoroSpeech {
         if (h == 0L) return false
         handle = h
         openLanguage = language
+        phonemes = KokoroPhonemes.open(context, language)
         sampleRate = SherpaNative.nativeKokoroSampleRate(h).takeIf { it > 0 } ?: 24_000
         return true
     }
@@ -75,6 +88,7 @@ object KokoroSpeech {
         if (handle != 0L) SherpaNative.nativeKokoroFree(handle)
         handle = 0L
         openLanguage = null
+        phonemes = null
     }
 
     /** Closes the model before its files go. Any thread. */

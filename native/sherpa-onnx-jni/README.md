@@ -46,7 +46,11 @@ driven by `core.voice.speech.KokoroSpeech`). Since 2.0 sherpa-onnx phonemises
 from the lexicon files a model ships (English and Chinese for Kokoro v1.0)
 and no longer links espeak-ng, so turning its TTS on brings no GPL code into
 this library. A word missing from the lexicon is skipped; `KokoroText` spells
-out English numbers before the text gets here.
+out English numbers before the text gets here. Spanish, Italian, Portuguese and
+French have no word list in the archive: `KokoroPhonemes` makes their phonemes
+from tables `scripts/build_kokoro_g2p.py` builds, and hands them over as words
+of a lexicon with one line per phoneme, joined by hyphens, which sherpa-onnx
+splits and looks up part by part.
 
 Add punctuation and capitals runs here too (`tagger_jni.cpp`, driven by
 `core.voice.punctuation.DictationPunctuation`): a generic token classifier on

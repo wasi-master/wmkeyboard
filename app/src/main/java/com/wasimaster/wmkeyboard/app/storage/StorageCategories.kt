@@ -643,7 +643,7 @@ internal object StorageCategories {
                         files = listOf(dir),
                     )
                 } + listOfNotNull(
-                    // Read back's Kokoro voices (English and Mandarin), one model.
+                    // Read back's Kokoro voices, every language in one model.
                     KokoroVoices.rootDir(env.roots.files).takeIf { it.isDirectory }?.let { dir ->
                         StorageItem(
                             id = KOKORO_ITEM_ID,

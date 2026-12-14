@@ -1044,7 +1044,7 @@ private val bundledAttributions: List<Attribution> = buildList {
                 "https://huggingface.co/facebook/mms-tts",
             ),
         )
-        // And Kokoro, which reads English and Mandarin ahead of MMS once fetched.
+        // And Kokoro, which reads its seven languages and accents ahead of MMS once fetched.
         add(
             Attribution(
                 "Kokoro-82M",

@@ -64,7 +64,7 @@ class SpeechOut(context: Context) {
         }
         val filesDir = appContext.filesDir
         val make: (String) -> FloatArray? = if (voice == null) {
-            { piece -> KokoroSpeech.synthesize(filesDir, piece, locale, rate) }
+            { piece -> KokoroSpeech.synthesize(appContext, piece, locale, rate) }
         } else {
             { piece -> MmsSpeech.synthesize(filesDir, voice, piece, locale, rate) }
         }

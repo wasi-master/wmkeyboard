@@ -484,12 +484,16 @@
     <string name="voice_hf_import_example_sherpa" translatable="false">csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26</string>
     <string name="voice_hf_import_example_whisper" translatable="false">ggerganov/whisper.cpp</string>
     <string name="speech_kokoro_group">Kokoro</string>
-    <string name="speech_kokoro_info">Kokoro reads English and Mandarin aloud on the phone in natural-sounding voices, more lifelike than the MMS voices below, from one download. Where it is downloaded it reads those languages first. Each sentence takes about as long to make as to say on a recent phone, longer on an older one. Words it does not know, such as unusual names, are skipped; numbers are spelled out first. The model is Apache-2.0.</string>
+    <string name="speech_kokoro_info">Kokoro reads English, Spanish, French, Italian, Brazilian Portuguese and Mandarin aloud on the phone in natural-sounding voices, more lifelike than the MMS voices below, from one download. Where it is downloaded it reads those languages first. Each sentence takes about as long to make as to say on a recent phone, longer on an older one. In English, words it does not know, such as unusual names, are skipped; numbers are spelled out first. The model is Apache-2.0.</string>
     <string name="speech_kokoro_title">Kokoro voices</string>
-    <string name="speech_kokoro_ready">Downloaded. Reads English and Mandarin offline</string>
+    <string name="speech_kokoro_ready">Downloaded. Reads its languages offline</string>
     <string name="speech_kokoro_voice_us">American English voice</string>
     <string name="speech_kokoro_voice_gb">British English voice</string>
     <string name="speech_kokoro_voice_zh">Mandarin voice</string>
+    <string name="speech_kokoro_voice_es">Spanish voice</string>
+    <string name="speech_kokoro_voice_fr">French voice</string>
+    <string name="speech_kokoro_voice_it">Italian voice</string>
+    <string name="speech_kokoro_voice_pt">Brazilian Portuguese voice</string>
     <string name="speech_kokoro_voice_female"><xliff:g id="name" example="Heart">%1$s</xliff:g> (female)</string>
     <string name="speech_kokoro_voice_male"><xliff:g id="name" example="Michael">%1$s</xliff:g> (male)</string>
     <string name="speech_voices_group">Offline voices</string>

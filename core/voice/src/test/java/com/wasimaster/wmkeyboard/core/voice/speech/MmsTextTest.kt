@@ -44,6 +44,11 @@ class MmsTextTest {
     }
 
     @Test
+    fun `the point inside a number ends no piece`() {
+        assertEquals(listOf("It costs $12.50 now.", "Yes."), MmsText.pieces("It costs $12.50 now. Yes."))
+    }
+
+    @Test
     fun `a long sentence is cut at a comma or a space`() {
         val long = (1..80).joinToString(" ") { "word$it" } + ", " + (1..20).joinToString(" ") { "tail$it" }
         val pieces = MmsText.pieces(long)
