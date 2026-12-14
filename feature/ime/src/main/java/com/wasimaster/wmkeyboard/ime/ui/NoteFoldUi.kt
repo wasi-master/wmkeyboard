@@ -58,7 +58,6 @@ import com.wasimaster.wmkeyboard.core.notes.rich.NoteMarkup
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteOutline
 import com.wasimaster.wmkeyboard.core.settings.NoteStickyHeadings
 import com.wasimaster.wmkeyboard.core.ui.stringResource
-import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.NotesLogic
 import com.wasimaster.wmkeyboard.ime.R
 import java.util.TreeMap
@@ -124,7 +123,7 @@ class NoteFoldState internal constructor(private val store: SharedPreferences?, 
     private fun follow(source: String, lines: List<NoteMarkup.Line>? = null): Set<Int> {
         val last = text
         if (last == null) {
-            val keys = store?.safeString(noteId.toString(), null)?.split(',')?.toSet().orEmpty()
+            val keys = store?.getString(noteId.toString(), null)?.split(',')?.toSet().orEmpty()
             folded = NoteOutline.foldedBy(source, if (keys.isEmpty()) emptyList() else lines ?: NoteMarkup.lines(source), keys)
         } else if (last != source) {
             folded = NoteOutline.carry(last, source, folded, lines)
