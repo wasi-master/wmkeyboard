@@ -15007,6 +15007,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         if (key.action.typesIntoField()) {
             lastTypedKeyAt = SystemClock.uptimeMillis()
+            lastTypedKeyDeletes = key.action == KeyAction.Delete
             // Typing at the word Shift re-cased makes its case the user's own
             // (#525): caps lock from UPPER carries on into the next words.
             recaseSpan = null
@@ -20378,13 +20379,19 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var typedCaretAt = -1
 
-    /** When [recapitalizeWordAtCaret] last edited; a keystroke before it no longer counts. */
+    /** When [recapitalizeWordAtCaret] last edited or a suggestion was picked; a keystroke before it no longer counts. */
     private var typedCaretResetAt = 0L
+
+    /** Whether the key at [lastTypedKeyAt] was Backspace, the only one whose echo moves the caret back. */
+    private var lastTypedKeyDeletes = false
 
     private fun noteTypedCaret(oldSelEnd: Int, newSelStart: Int, newSelEnd: Int) {
         typedCaretAt = when {
             newSelStart != newSelEnd -> -1
+            // Back without a Backspace is the user going back to the word: a
+            // space typed and the caret moved off it again straight away.
             newSelEnd != oldSelEnd && abs(newSelEnd - oldSelEnd) <= TYPED_CARET_STEP_MAX &&
+                (newSelEnd > oldSelEnd || lastTypedKeyDeletes) &&
                 lastTypedKeyAt > typedCaretResetAt &&
                 SystemClock.uptimeMillis() - lastTypedKeyAt < TYPED_CARET_ECHO_MS -> newSelEnd
             newSelEnd == typedCaretAt -> typedCaretAt
@@ -38582,6 +38589,10 @@ open class WMKeyboardService : InputMethodService() {
         notePhoneticPick(suggestion)
         // Typing at the word Shift re-cased, as a tap or a swipe there is (#1768).
         recaseSpan = null
+        // A picked word is finished: the caret put back at its end is not the
+        // letters typed before the pick still arriving.
+        typedCaretAt = -1
+        typedCaretResetAt = SystemClock.uptimeMillis()
         val ic = currentInputConnection ?: return
         // Every path below edits by position: a delete counted back from the
         // caret, or a commit that means "here". Neither is measured from the
