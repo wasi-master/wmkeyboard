@@ -21,7 +21,6 @@
     <string name="core_settings_clip_shortcut_select_label">निवडा</string>
     <string name="core_settings_clip_swipe_pin_left_label">डावीकडे पिन, उजवीकडे हटवा</string>
     <string name="core_settings_clip_swipe_pin_off_label">दोन्ही मार्गांनी हटवा</string>
-    <string name="core_settings_clip_swipe_pin_right_label">उजवीकडे पिन, डावीकडे डिलीट</string>
     <string name="core_settings_clip_time_copied_label">कॉपी केल्याची वेळ</string>
     <string name="core_settings_clip_time_expires_label">उरलेला वेळ</string>
     <string name="core_settings_clip_time_off_label">काहीही नाही</string>

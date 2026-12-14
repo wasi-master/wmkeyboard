@@ -261,6 +261,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">ആപ്പ് ഒരു സ്റ്റിക്കർ ഒഴിവാക്കി. സ്റ്റിക്കർ ഒരു ഇമേജ് ഫയലിനെയും സൂചിപ്പിക്കുന്നില്ല.</string>
     <string name="core_content_sticker_repair_none_listed">പാക്ക് ഫയലിൽ സ്റ്റിക്കറുകളൊന്നും ലിസ്റ്റ് ചെയ്തിട്ടില്ല.</string>
+    <string name="core_content_sticker_repair_not_downloaded">ആപ്പ് \"%1$s\" ഒഴിവാക്കി. ഇത് ഡൗൺലോഡ് ചെയ്യാനായില്ല.</string>
     <string name="core_content_sticker_repair_not_saved">ആപ്പ് \"%1$s\" ഒഴിവാക്കി. ആപ്പിന് അത് സംരക്ഷിക്കാൻ കഴിയില്ല.</string>
     <string name="core_content_todo_reminder_done">ചെയ്തു</string>
     <string name="core_content_todo_reminder_title">ചെയ്യാൻ ഉള്ളവ</string>

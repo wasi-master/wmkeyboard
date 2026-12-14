@@ -260,6 +260,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">앱에서 스티커를 삭제했습니다. 스티커가 이미지 파일을 지정하지 않습니다.</string>
     <string name="core_content_sticker_repair_none_listed">팩 파일에 나열된 스티커가 없습니다.</string>
+    <string name="core_content_sticker_repair_not_downloaded">앱이 \"%1$s\"을(를) 누락했습니다. 다운로드할 수 없습니다.</string>
     <string name="core_content_sticker_repair_not_saved">앱이 \"%1$s\"을(를) 삭제했습니다. 앱에서 저장할 수 없습니다.</string>
     <string name="core_content_todo_reminder_done">완료</string>
     <string name="core_content_todo_reminder_title">할 일</string>

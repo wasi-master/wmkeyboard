@@ -173,7 +173,6 @@
     <string name="common_special_access_screen_content_title">AI 按钮的辅助功能服务</string>
     <string name="common_special_access_split_screen_body">当键盘请求分屏时，某些手机会全屏打开应用。开启此服务后，从应用启动器中以分屏方式打开应用，或打开分屏对时，会先按下 Android 自带的分屏开关（与“最近任务”菜单中的开关相同），然后应用会在空闲的一半屏幕中打开。在按下之前，该服务会检查应用窗口的位置，以确认分屏是否已经处于开启状态。它绝不会读取其中的内容。在其他任何时间它都不会执行任何操作，不会监视您的输入，也不会保留任何内容。Android 的无障碍屏幕会警告此类服务可能执行的所有操作。本服务仅在您请求分屏时按下该开关。</string>
     <string name="common_special_access_split_screen_title">分屏无障碍服务</string>
-    <string name="common_special_access_system_buttons_body">Android 允许另一个应用仅通过辅助功能服务截屏、返回或打开最近使用的应用、应用抽屉、通知栏或快速设置。开启此服务后，截屏工具和悬浮按钮会为您按下这些系统按钮，这与 Android 自身的导航栏和通知栏相同。截屏会保存在所有截屏的默认位置。该服务在其他任何时候都不会执行任何操作。它不会读取屏幕、不会监视您输入的内容且不会保留任何数据。Android 的辅助功能屏幕会警告此类服务可能执行的所有操作。本服务仅在您要求时按下系统按钮。</string>
     <string name="common_special_access_system_buttons_title">系统按钮的无障碍服务</string>
     <string name="common_special_access_touch_mouse_body">触控板工具的鼠标模式会在应用上方显示一个指针，并在其指向的位置点击。除非已为键盘设置 Shizuku 或 root 权限，否则 Android 仅允许其他应用通过无障碍服务代您触摸屏幕。开启此服务后，在触控板上的点击、滚动或拖动将变为指针处的轻触、滑动或按住触摸，服务在其他任何时间都不会执行任何操作。它不会读取屏幕，不会监视您输入的内容，也不会保留任何数据：键盘已经知道其自身指针的位置。Android 的无障碍屏幕会警告此类服务可能执行的所有操作。此服务仅在您点击时，在您指向的位置触摸屏幕。</string>
     <string name="common_special_access_touch_mouse_title">触控鼠标的无障碍服务</string>

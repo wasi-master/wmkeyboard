@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">לתוסף זה אין פונקציית transform().</string>
     <string name="core_plugins_error_not_installed">התוסף הזה לא מותקן.</string>
     <string name="core_plugins_error_not_ready">התוספים עדיין מורדים. נסה שוב בעוד רגע.</string>
+    <string name="core_plugins_error_not_ready_progress">החלק שמריץ תוספים עדיין מוריד, %1$s%% עד כה. נסה שוב בעוד רגע.</string>
     <string name="core_plugins_error_preview_unreadable">לא היה ניתן לקרוא את הקובץ.</string>
     <string name="core_plugins_error_provider_too_long">התשובה של התוסף הייתה ארוכה מדי.</string>
     <string name="core_plugins_error_provider_unreadable">לא ניתן לקרוא את התשובה של התוסף.</string>
     <string name="core_plugins_error_runtime_failed_online">סביבת הריצה של התוסף לא ירדה. בדוק את חיבור האינטרנט ונסה שוב.</string>
+    <string name="core_plugins_error_runtime_not_loaded">החלק שמפעיל תוספים נמצא בטלפון זה, אך הוא לא נטען. הפעל מחדש את הטלפון ונסה שוב. אם הוא עדיין לא נטען, שלח דוח מההגדרות › אודות › אבחון, שמסביר מדוע.</string>
+    <string name="core_plugins_error_runtime_not_started">לא ניתן היה להפעיל את התוסף. פתח אותו שוב. אם הוא עדיין לא פועל, שלח דוח מתוך הגדרות › אודות › אבחון, שבו מצוינת הסיבה.</string>
     <string name="core_plugins_error_script_failed">הסקריפט נכשל.</string>
     <string name="core_plugins_error_script_missing">הסקריפט עבור תוסף זה חסר.</string>
     <string name="core_plugins_error_turned_off">התוסף הזה כבוי.</string>

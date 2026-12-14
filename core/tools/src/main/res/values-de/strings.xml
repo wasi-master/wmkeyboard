@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Weiter</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Erklären</string>
     <string name="core_tools_ai_action_fix_grammar_label">Grammatik korrigieren</string>
     <string name="core_tools_ai_action_formal_label">Formell</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Die Anfrage ist fehlgeschlagen (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">Der API-Schlüssel wurde abgelehnt (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Das Ratenlimit oder das tägliche Kontingent ist aufgebraucht (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons und Openverse nehmen momentan keine weiteren Anfragen von Ihrem Netzwerk an (HTTP %1$d). Ein Mobilfunknetz oder ein VPN teilt sich seine Adresse mit vielen Personen. Versuchen Sie es in wenigen Minuten noch einmal oder fügen Sie unter Einstellungen › Werkzeuge › Websuche einen weiteren Anbieter hinzu.</string>
     <string name="core_tools_error_photo_search_no_page">Die Suchseite hat keine Ergebnisseite gesendet. Möglicherweise hat sich die Art und Weise geändert, wie Fotos verarbeitet werden. Versuche es mit einer anderen Seite.</string>
     <string name="core_tools_error_photo_search_no_server">Geben Sie die Adresse Ihres Suchservers in den Einstellungen des Kameratools ein</string>
     <string name="core_tools_error_photo_search_refused">Die Suchseite hat das Foto nicht akzeptiert (HTTP %1$d)</string>

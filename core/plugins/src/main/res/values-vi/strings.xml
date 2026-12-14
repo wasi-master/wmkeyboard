@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Phần bổ trợ này không có hàm transform().</string>
     <string name="core_plugins_error_not_installed">Plugin đó chưa được cài đặt.</string>
     <string name="core_plugins_error_not_ready">Plugin vẫn đang tải xuống. Vui lòng thử lại sau giây lát.</string>
+    <string name="core_plugins_error_not_ready_progress">Phần chạy plugin vẫn đang tải xuống, hiện đã đạt %1$s%%. Thử lại sau giây lát.</string>
     <string name="core_plugins_error_preview_unreadable">Không thể đọc được tệp.</string>
     <string name="core_plugins_error_provider_too_long">Phản hồi của tiện ích bổ sung quá dài.</string>
     <string name="core_plugins_error_provider_unreadable">Không thể đọc phản hồi của plugin.</string>
     <string name="core_plugins_error_runtime_failed_online">Không tải xuống được thời gian chạy của trình bổ trợ. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Phần chạy các plugin có trên điện thoại này nhưng không tải được. Hãy khởi động lại điện thoại và thử lại. Nếu vẫn không tải được, hãy gửi báo cáo từ Cài đặt › Giới thiệu › Chẩn đoán, trong đó nêu rõ lý do.</string>
+    <string name="core_plugins_error_runtime_not_started">Không thể khởi động trình cắm. Hãy mở lại. Nếu vẫn không khởi động được, hãy gửi báo cáo từ Cài đặt › Giới thiệu › Chẩn đoán để biết lý do.</string>
     <string name="core_plugins_error_script_failed">Tập lệnh đã thất bại.</string>
     <string name="core_plugins_error_script_missing">Tập lệnh cho plugin đó bị thiếu.</string>
     <string name="core_plugins_error_turned_off">Plugin đó đã bị tắt.</string>

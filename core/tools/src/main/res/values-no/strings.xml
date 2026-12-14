@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Fortsett</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Forklar</string>
     <string name="core_tools_ai_action_fix_grammar_label">Rett grammatikk</string>
     <string name="core_tools_ai_action_formal_label">Formelt</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Forespørselen mislyktes (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API-nøkkelen ble avvist (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Hastighetsgrensen eller den daglige kvoten er brukt opp (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons og Openverse tar ikke imot flere foresp&amp;oslashrsler fra nettverket ditt akkurat n&amp;aring (HTTP %1$d). Et mobilnettverk eller et VPN deler adresse med mange mennesker. Pr&amp;oslash igjen om noen minutter, eller legg til en annen leverand&amp;oslashr i Innstillinger ′ Verkt&amp;oslashy ′ Webs&amp;oslashk.</string>
     <string name="core_tools_error_photo_search_no_page">Søkesiden sendte ikke en resultatside. Den kan ha endret måten den håndterer bilder på. Prøv et annet nettsted.</string>
     <string name="core_tools_error_photo_search_no_server">Skriv inn adressen til søkeserveren din i innstillingene for kameraverktøyet</string>
     <string name="core_tools_error_photo_search_refused">Søkenettstedet godtok ikke bildet (HTTP %1$d)</string>

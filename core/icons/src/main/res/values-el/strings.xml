@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Caps lock</string>
     <string name="core_icons_slot_emoji_activities_label">Δραστηριότητες</string>
     <string name="core_icons_slot_emoji_animals_label">Ζώα</string>
+    <string name="core_icons_slot_emoji_favourites_label">Αγαπημένα</string>
     <string name="core_icons_slot_emoji_flags_label">Σημαίες</string>
     <string name="core_icons_slot_emoji_food_label">Φαγητό</string>
     <string name="core_icons_slot_emoji_key_label">Πλήκτρο Emoji</string>

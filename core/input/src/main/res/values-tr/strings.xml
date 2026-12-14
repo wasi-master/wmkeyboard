@@ -103,7 +103,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, kana-kanji modeli Nöral dönüşüm çalışıyor. CC BY-SA 4.0, Keita Miwa.</string>
     <string name="core_input_zenz_pack_title">zenz modeli</string>
     <string name="core_input_zinnia_ja_pack_title">Japonca el yazısı modeli</string>
-    <string name="core_input_zinnia_pack_subtitle">ML Kit\'in okuyamadığı Çince ve Japoncayı okuyan çevrimdışı el yazısı tanıyıcı zinnia için Tegaki projesinin modeli.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Basitleştirilmiş Çince el yazısı modeli</string>
     <string name="core_input_zinnia_zh_hant_pack_title">Geleneksel Çince el yazısı modeli</string>
 </resources>

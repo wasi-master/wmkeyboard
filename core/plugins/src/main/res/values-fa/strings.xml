@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">این افزونه تابع transform() ندارد.</string>
     <string name="core_plugins_error_not_installed">آن افزونه نصب نشده است.</string>
     <string name="core_plugins_error_not_ready">افزونه‌ها هنوز در حال بارگیری هستند. لطفاً لحظه‌ای دیگر دوباره تلاش کنید.</string>
+    <string name="core_plugins_error_not_ready_progress">بخشی که افزونه‌ها را اجرا می‌کند هنوز در حال بارگیری است، تاکنون %1$s%%. لحظه‌ای دیگر دوباره امتحان کنید.</string>
     <string name="core_plugins_error_preview_unreadable">فایل قابل خواندن نیست.</string>
     <string name="core_plugins_error_provider_too_long">پاسخ افزونه خیلی طولانی بود.</string>
     <string name="core_plugins_error_provider_unreadable">پاسخ افزونه قابل خواندن نبود.</string>
     <string name="core_plugins_error_runtime_failed_online">زمان اجرایی افزونه بارگیری نشد. اتصال را بررسی کنید و دوباره امتحان کنید.</string>
+    <string name="core_plugins_error_runtime_not_loaded">بخشی که افزونه‌ها را اجرا می‌کند روی این تلفن قرار دارد، اما بارگیری نشد. تلفن را مجدداً راه‌اندازی کنید و دوباره امتحان کنید. اگر باز هم بارگیری نشد، گزارشی از مسیر «تنظیمات › درباره › عیب‌یابی» که دلیل آن را ذکر می‌کند، ارسال کنید.</string>
+    <string name="core_plugins_error_runtime_not_started">افزونه راه‌اندازی نشد. آن را دوباره باز کنید. اگر باز هم راه‌اندازی نشد، گزارشی از مسیر تنظیمات › درباره › عیب‌یابی ارسال کنید که دلیل آن را ذکر می‌کند.</string>
     <string name="core_plugins_error_script_failed">اسکریپت با شکست مواجه شد.</string>
     <string name="core_plugins_error_script_missing">اسکریپت مربوط به آن افزونه موجود نیست.</string>
     <string name="core_plugins_error_turned_off">این افزونه خاموش است.</string>

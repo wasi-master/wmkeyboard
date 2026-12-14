@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Caps lock</string>
     <string name="core_icons_slot_emoji_activities_label">Atividades</string>
     <string name="core_icons_slot_emoji_animals_label">Animais</string>
+    <string name="core_icons_slot_emoji_favourites_label">Favoritos</string>
     <string name="core_icons_slot_emoji_flags_label">Bandeiras</string>
     <string name="core_icons_slot_emoji_food_label">Comida</string>
     <string name="core_icons_slot_emoji_key_label">Tecla de emoji</string>

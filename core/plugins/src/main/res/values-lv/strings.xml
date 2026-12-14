@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Šim spraudnim nav transform() funkcijas.</string>
     <string name="core_plugins_error_not_installed">Šis spraudnis nav instalēts.</string>
     <string name="core_plugins_error_not_ready">Spraudņi joprojām tiek lejupielādēti. Mēģiniet vēlreiz pēc brīža.</string>
+    <string name="core_plugins_error_not_ready_progress">Daļa, kas darbina spraudņus, joprojām tiek lejupielādēta, līdz šim %1$s%%. Mēģiniet vēlreiz pēc brīža.</string>
     <string name="core_plugins_error_preview_unreadable">Failu nevarēja nolasīt.</string>
     <string name="core_plugins_error_provider_too_long">Spraudņa atbilde bija pārāk gara.</string>
     <string name="core_plugins_error_provider_unreadable">Spraudņa atbildi nevarēja nolasīt.</string>
     <string name="core_plugins_error_runtime_failed_online">Spraudņa izpildlaiks netika lejupielādēts. Pārbaudiet savienojumu un mēģiniet vēlreiz.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Spraudņu izpildes daļa atrodas šajā tālrunī, bet tā ielādējas nepareizi. Restartējiet tālruni un mēģiniet vēlreiz. Ja tā joprojām neielādējas, nosūtiet atskaiti no Iestatījumi › Par › Diagnostika, kurā norādīts iemesls.</string>
+    <string name="core_plugins_error_runtime_not_started">Spraudni nevarēja palaist. Atveriet to vēlreiz. Ja tas joprojām nepalaižas, nosūtiet atskaiti no Iestatījumi › Par › Diagnostika, kurā norādīts iemesls.</string>
     <string name="core_plugins_error_script_failed">Skripts neizdevās.</string>
     <string name="core_plugins_error_script_missing">Šī spraudņa skripts trūkst.</string>
     <string name="core_plugins_error_turned_off">Šis spraudnis ir izslēgts.</string>

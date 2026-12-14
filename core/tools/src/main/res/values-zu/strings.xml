@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Qhubeka</string>
+    <string name="core_tools_ai_action_emoji_label">I-Emoji</string>
     <string name="core_tools_ai_action_explain_label">Chaza</string>
     <string name="core_tools_ai_action_fix_grammar_label">Lungisa uhlelo lolimi</string>
     <string name="core_tools_ai_action_formal_label">Okusemthethweni</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Isicelo sehlulekile (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">Ukhiye we-API wenqatshiwe (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Umkhawulo wezinga noma isabelo sansuku zonke sisetshenzisiwe (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">I-Wikimedia Commons kanye ne-Openverse abasamukeli izicelo eziningi ezivela kunethiwekhi yakho njengamanje (HTTP %1$d). Inethiwekhi yeselula noma i-VPN yabelana ngekheli layo nabantu abaningi. Zama futhi emaminithini ambalwa, noma wengeze omunye umnikezi Kunezilungisulo › Amathuluzi › Ukucinga kuwebhu.</string>
     <string name="core_tools_error_photo_search_no_page">Isayithi lokusesha alithumelanga ikhasi lemiphumela. Kungenzeka ukuthi lishintshile indlela elithatha ngayo izithombe. Zama isayithi elihlukile.</string>
     <string name="core_tools_error_photo_search_no_server">Faka ikheli leseva yakho yokusesha kuzilungiselelo zethuluzi lekhamera</string>
     <string name="core_tools_error_photo_search_refused">Isayithi lokusesha alizamukelanga isithombe (HTTP %1$d)</string>

@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">ایپ نے ایک اسٹیکر گرا دیا۔ اسٹیکر کسی امیج فائل کا نام نہیں بتاتا۔</string>
     <string name="core_content_sticker_repair_none_listed">پیک فائل میں کوئی اسٹیکر درج نہیں ہے۔</string>
+    <string name="core_content_sticker_repair_not_downloaded">ایپ نے \"%1$s\" کو ہٹا دیا۔ اسے ڈاؤن لوڈ نہیں کیا جا سکا۔</string>
     <string name="core_content_sticker_repair_not_saved">ایپ نے \"%1$s\" کو گرا دیا ہے۔ ایپ اسے محفوظ نہیں کر سکتی۔</string>
     <string name="core_content_todo_reminder_done">ہو گیا</string>
     <string name="core_content_todo_reminder_title">کرنے کے کام</string>

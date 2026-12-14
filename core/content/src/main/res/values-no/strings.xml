@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Appen mistet et klistremerke. Klistremerket navngir ingen bildefil.</string>
     <string name="core_content_sticker_repair_none_listed">Pakkefilen inneholder ingen klistremerker.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Appen mistede \"%1$s\". Den kunne ikke lastes ned.</string>
     <string name="core_content_sticker_repair_not_saved">Appen forkastet \"%1$s\". Appen kan ikke lagre den.</string>
     <string name="core_content_todo_reminder_done">Ferdig</string>
     <string name="core_content_todo_reminder_title">Huskeliste</string>

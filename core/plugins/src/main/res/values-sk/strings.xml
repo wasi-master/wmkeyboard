@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Tento doplnok nemá funkciu transform().</string>
     <string name="core_plugins_error_not_installed">Tento doplnok nie je nainštalovaný.</string>
     <string name="core_plugins_error_not_ready">Zásuvné moduly sa stále sťahujú. Skúste to znova o chvíľu.</string>
+    <string name="core_plugins_error_not_ready_progress">Časť, ktorá spúšťa doplnky, sa stále sťahuje, zatiaľ %1$s%%. Skúste to o chvíľu znova.</string>
     <string name="core_plugins_error_preview_unreadable">Súbor sa nepodarilo prečítať.</string>
     <string name="core_plugins_error_provider_too_long">Odpoveď doplnku bola príliš dlhá.</string>
     <string name="core_plugins_error_provider_unreadable">Odpoveď doplnku sa nepodarilo prečítať.</string>
     <string name="core_plugins_error_runtime_failed_online">Behové prostredie doplnku sa stiahlo neúspešne. Skontrolujte pripojenie a skúste to znova.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Časť, ktorá spúšťa doplnky, je v tomto telefóne prítomná, ale nenačítala sa. Reštartujte telefón a skúste to znova. Ak sa stále nenačíta, odošlite hlásenie z ponuky Nastavenia › O telefóne › Diagnostika, kde je uvedený dôvod.</string>
+    <string name="core_plugins_error_runtime_not_started">Doplnok sa nepodarilo spustiť. Otvorte ho znova. Ak sa stále nespustí, odošlite hlásenie z ponuky Nastavenia › O aplikácii › Diagnostika, v ktorom sa uvádza dôvod.</string>
     <string name="core_plugins_error_script_failed">Skript zlyhal.</string>
     <string name="core_plugins_error_script_missing">Skript pre tento doplnok chýba.</string>
     <string name="core_plugins_error_turned_off">Tento doplnok je vypnutý.</string>

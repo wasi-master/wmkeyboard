@@ -103,7 +103,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall、かな漢字変換モデルによるニューラル変換を実行します。CC BY-SA 4.0、Keita Miwa作。</string>
     <string name="core_input_zenz_pack_title">zenzモデル</string>
     <string name="core_input_zinnia_ja_pack_title">日本語手書き入力モデル</string>
-    <string name="core_input_zinnia_pack_subtitle">TegakiプロジェクトのZinnia用モデル。ML Kitが対応していない中国語や日本語を読み取るオフライン手書き認識エンジンです。</string>
     <string name="core_input_zinnia_zh_hans_pack_title">簡体字中国語手書き認識モデル</string>
     <string name="core_input_zinnia_zh_hant_pack_title">繁体字中国語手書き認識モデル</string>
 </resources>

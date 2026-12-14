@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Tällä liitännäisellä ei ole transform()-funktiota.</string>
     <string name="core_plugins_error_not_installed">Kyseistä liitännäistä ei ole asennettu.</string>
     <string name="core_plugins_error_not_ready">Lisäosia ladataan vielä. Yritä hetken kuluttua uudelleen.</string>
+    <string name="core_plugins_error_not_ready_progress">Liitännäisiä pyörittävä osa latautuu vielä, tähän mennessä %1$s%%. Yritä hetken kuluttua uudelleen.</string>
     <string name="core_plugins_error_preview_unreadable">Tiedostoa ei voitu lukea.</string>
     <string name="core_plugins_error_provider_too_long">Lisäosan vastaus oli liian pitkä.</string>
     <string name="core_plugins_error_provider_unreadable">Lisäosan vastausta ei voitu lukea.</string>
     <string name="core_plugins_error_runtime_failed_online">Lisäosan suoritusympäristöä ei voitu ladata. Tarkista yhteys ja yritä uudelleen.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Osa, joka suorittaa liitännäisiä, on tässä puhelimessa, mutta se ei latautunut. Käynnistä puhelin uudelleen ja yritä uudelleen. Jos se ei vieläkään latautu, lähetä raportti kohdasta Asetukset › Tietoja › Diagnostiikka, jossa kerrotaan miksi.</string>
+    <string name="core_plugins_error_runtime_not_started">Lisäosaa ei voitu käynnistää. Avaa se uudelleen. Jos se ei vieläkään käynnisty, lähetä raportti kohdasta Asetukset › Tietoja › Diagnostiikka, jossa kerrotaan syy.</string>
     <string name="core_plugins_error_script_failed">Skripti epäonnistui.</string>
     <string name="core_plugins_error_script_missing">Kyseisen liitännäisen komentosarja puuttuu.</string>
     <string name="core_plugins_error_turned_off">Kyseinen liitännäinen on pois päältä.</string>

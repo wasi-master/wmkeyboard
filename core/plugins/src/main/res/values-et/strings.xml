@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Sellel pistikprogrammil puudub funktsioon transform().</string>
     <string name="core_plugins_error_not_installed">See plugin pole installitud.</string>
     <string name="core_plugins_error_not_ready">Pluginad alles laadivad alla. Proovi hetke pärast uuesti.</string>
+    <string name="core_plugins_error_not_ready_progress">Pistikprogramme käivitav osa laadib endiselt, seni %1$s%%. Proovi hetke pärast uuesti.</string>
     <string name="core_plugins_error_preview_unreadable">Faili lugemine ebaõnnestus.</string>
     <string name="core_plugins_error_provider_too_long">Plugina vastus oli liiga pikk.</string>
     <string name="core_plugins_error_provider_unreadable">Pistikprogrammi vastust ei saanud lugeda.</string>
     <string name="core_plugins_error_runtime_failed_online">Pistikprogrammi käituskeskkond ei laadinud alla. Kontrollige ühendust ja proovige uuesti.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Pluginate käitamise osa on küll telefonis olemas, kuid seda ei laaditud. Taaskäivitage telefon ja proovige uuesti. Kui see ikka ei laadi, saatke jaotisest Seaded › Teave › Diagnostika aruanne, mis selgitab põhjust.</string>
+    <string name="core_plugins_error_runtime_not_started">Pluginat ei õnnestunud käivitada. Ava see uuesti. Kui see ikka ei käivitu, saada seadetest menüü ⟩ Teave ⟩ Diagnostika kaudu aruanne, mis selgitab põhjust.</string>
     <string name="core_plugins_error_script_failed">Skript nurjus.</string>
     <string name="core_plugins_error_script_missing">Selle pistikprogrammi skript puudub.</string>
     <string name="core_plugins_error_turned_off">See pistikprogramm on välja lülitatud.</string>

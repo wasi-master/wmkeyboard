@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Deze plugin heeft geen transform()-functie.</string>
     <string name="core_plugins_error_not_installed">Die plug-in is niet geïnstalleerd.</string>
     <string name="core_plugins_error_not_ready">Plugins worden nog gedownload. Probeer het zo meteen opnieuw.</string>
+    <string name="core_plugins_error_not_ready_progress">Het onderdeel dat plug-ins uitvoert wordt nog gedownload, tot nu toe %1$s%%. Probeer het zo meteen opnieuw.</string>
     <string name="core_plugins_error_preview_unreadable">Het bestand kon niet worden gelezen.</string>
     <string name="core_plugins_error_provider_too_long">Het antwoord van de plug-in was te lang.</string>
     <string name="core_plugins_error_provider_unreadable">Het antwoord van de plug-in kon niet worden gelezen.</string>
     <string name="core_plugins_error_runtime_failed_online">De plug-in-runtime is niet gedownload. Controleer de verbinding en probeer het opnieuw.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Het onderdeel dat plug-ins uitvoert staat op deze telefoon, maar is niet geladen. Start de telefoon opnieuw op en probeer het opnieuw. Als het nog steeds niet laadt, stuur dan een rapport via Instellingen › Over › Diagnose, waarin staat waarom.</string>
+    <string name="core_plugins_error_runtime_not_started">De plug-in kon niet worden gestart. Open deze opnieuw. Als deze nog steeds niet start, stuur dan een rapport via Instellingen › Over › Diagnose, waarin staat waarom.</string>
     <string name="core_plugins_error_script_failed">Het script is mislukt.</string>
     <string name="core_plugins_error_script_missing">Het script voor die plugin ontbreekt.</string>
     <string name="core_plugins_error_turned_off">Die plug-in is uitgeschakeld.</string>

@@ -9,10 +9,13 @@
     <string name="core_plugins_error_no_transform">ഈ പ്ലഗിനിൽ transform() ഫംഗ്ഷൻ ഇല്ല.</string>
     <string name="core_plugins_error_not_installed">ആ പ്ലഗിൻ ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല.</string>
     <string name="core_plugins_error_not_ready">പ്ലഗിനുകൾ ഇപ്പോഴും ഡൗൺലോഡ് ചെയ്യപ്പെടുന്നു. കുറച്ചു കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="core_plugins_error_not_ready_progress">പ്ലഗിന്നുകൾ പ്രവർത്തിപ്പിക്കുന്ന ഭാഗം ഇപ്പോഴും ഡൗൺലോഡ് ചെയ്യുന്നുണ്ട്, ഇതുവരെ %1$s%% ആയിട്ടുണ്ട്. അൽപസമയത്തിനുശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="core_plugins_error_preview_unreadable">ഫയൽ വായിക്കാനായില്ല.</string>
     <string name="core_plugins_error_provider_too_long">പ്ലഗിന്റെ ഉത്തരം വളരെ നീളമുള്ളതായിരുന്നു.</string>
     <string name="core_plugins_error_provider_unreadable">പ്ലഗിന്റെ മറുപടി വായിക്കാനായില്ല.</string>
     <string name="core_plugins_error_runtime_failed_online">പ്ലഗിൻ റൺടൈം ഡൗൺലോഡ് ആയില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="core_plugins_error_runtime_not_loaded">പ്ലഗിനുകൾ പ്രവർത്തിപ്പിക്കുന്ന ഭാഗം ഈ ഫോണിലുണ്ട്, പക്ഷേ അത് ലോഡ് ആയില്ല. ഫോൺ റീസ്റ്റാർട്ട് ചെയ്ത് വീണ്ടും ശ്രമിക്കുക. അപ്പോഴും ലോഡ് ആയില്ലെങ്കിൽ, ക്രമീകരണങ്ങൾ › കുറിച്ച് › ഡയഗ്നോസ്റ്റിക്സ് എന്നതിൽ നിന്ന് കാരണം എന്താണെന്ന് കാണിക്കുന്ന ഒരു റിപ്പോർട്ട് അയക്കുക.</string>
+    <string name="core_plugins_error_runtime_not_started">പ്ലഗിൻ ആരംഭിക്കാൻ കഴിഞ്ഞില്ല. ഇത് വീണ്ടും തുറക്കുക. ഇത് ഇപ്പോഴും ആരംഭിക്കുന്നില്ലെങ്കിൽ, കാരണം എന്താണെന്ന് കാണിക്കുന്ന ക്രമീകരണങ്ങൾ › കുറിച്ച് › ഡയഗ്നോസ്റ്റിക്സിൽ നിന്ന് ഒരു റിപ്പോർട്ട് അയക്കുക.</string>
     <string name="core_plugins_error_script_failed">സ്ക്രിപ്റ്റ് പരാജയപ്പെട്ടു.</string>
     <string name="core_plugins_error_script_missing">ആ പ്ലഗിനിനായുള്ള സ്ക്രിപ്റ്റ് കാണാനില്ല.</string>
     <string name="core_plugins_error_turned_off">ആ പ്ലഗിൻ ഓഫാക്കിയിരിക്കുന്നു.</string>

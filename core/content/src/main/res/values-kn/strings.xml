@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">ಆ್ಯಪ್ ಒಂದು ಸ್ಟಿಕ್ಕರ್ ಅನ್ನು ಕೈಬಿಟ್ಟಿದೆ. ಸ್ಟಿಕ್ಕರ್ ಯಾವುದೇ ಇಮೇಜ್ ಫೈಲ್ ಅನ್ನು ಹೆಸರಿಸುತ್ತಿಲ್ಲ.</string>
     <string name="core_content_sticker_repair_none_listed">ಪ್ಯಾಕ್ ಫೈಲ್ ಯಾವುದೇ ಸ್ಟಿಕ್ಕರ್‌ಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ.</string>
+    <string name="core_content_sticker_repair_not_downloaded">ಅಪ್ಲಿಕೇಶನ್ \"%1$s\" ಅನ್ನು ಕೈಬಿಟ್ಟಿದೆ. ಅದನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="core_content_sticker_repair_not_saved">ಅಪ್ಲಿಕೇಶನ್ \"%1$s\" ಅನ್ನು ಕೈಬಿಟ್ಟಿದೆ. ಅಪ್ಲಿಕೇಶನ್ ಅದನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="core_content_todo_reminder_done">ಮುಗಿದಿದೆ</string>
     <string name="core_content_todo_reminder_title">ಮಾಡಬೇಕಾದ ಕೆಲಸಗಳು</string>

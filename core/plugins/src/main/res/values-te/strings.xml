@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">ఈ ప్లగిన్‌లో transform() ఫంక్షన్ లేదు.</string>
     <string name="core_plugins_error_not_installed">ఆ ప్లగిన్ ఇన్‌స్టాల్ చేయబడలేదు.</string>
     <string name="core_plugins_error_not_ready">ప్లగిన్‌లు ఇంకా డౌన్‌లోడ్ అవుతున్నాయి. కొద్దిసేపు తరువాత ప్రయత్నించండి.</string>
+    <string name="core_plugins_error_not_ready_progress">ప్లగిన్‌లను రన్ చేసే భాగం ఇప్పటికీ డౌన్‌లోడ్ అవుతోంది, ఇప్పటివరకు %1$s%% అయింది. క్షణంలో మళ్లీ ప్రయత్నించండి.</string>
     <string name="core_plugins_error_preview_unreadable">ఫైల్‌ను చదవలేకపోయింది.</string>
     <string name="core_plugins_error_provider_too_long">ప్లగిన్ సమాధానం చాలా పొడవుగా ఉంది.</string>
     <string name="core_plugins_error_provider_unreadable">ప్లగిన్ సమాధానాన్ని చదవలేకపోయింది.</string>
     <string name="core_plugins_error_runtime_failed_online">ప్లగిన్ రన్‌టైమ్ డౌన్‌లోడ్ కాలేదు. కనెక్షన్‌ని తనిఖీ చేసి, మళ్లీ ప్రయత్నించండి.</string>
+    <string name="core_plugins_error_runtime_not_loaded">ప్లగిన్‌లను రన్ చేసే భాగం ఈ ఫోన్‌లో ఉంది, కానీ అది లోడ్ కాలేదు. ఫోన్‌ని పునఃప్రారంభించి, మళ్లీ ప్రయత్నించండి. అది ఇప్పటికీ లోడ్ కాకపోతే, సెట్టింగ్‌లు › గురించి › డయాగ్నస్టిక్స్ నుండి నివేదికను పంపండి, ఎందుకు అని అది చెబుతుంది.</string>
+    <string name="core_plugins_error_runtime_not_started">ప్లగిన్‌ను ప్రారంభించడం సాధ్యపడలేదు. దాన్ని మళ్లీ తెరవండి. ఇది ఇప్పటికీ ప్రారంభం కాకపోతే, సెట్టింగ్‌లు › గురించి › డయాగ్నోస్టిక్స్ నుండి నివేదికను పంపండి, అది ఎందుకుగో చెబుతుంది.</string>
     <string name="core_plugins_error_script_failed">స్క్రిప్ట్ విఫలమైంది.</string>
     <string name="core_plugins_error_script_missing">ఆ ప్లగిన్ కోసం స్క్రిప్ట్ లేదు.</string>
     <string name="core_plugins_error_turned_off">ఆ ప్లగిన్ ఆఫ్ చేయబడింది.</string>

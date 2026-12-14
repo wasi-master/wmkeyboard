@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Folytatás</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Magyarázat</string>
     <string name="core_tools_ai_action_fix_grammar_label">Nyelvhelyesség javítása</string>
     <string name="core_tools_ai_action_formal_label">Formális</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">A kérés sikertelen (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">Az API-kulcs elutasítva (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">A sebességkorlát vagy a napi kvóta elfogyott (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">A Wikimedia Commons és az Openverse jelenleg nem fogad több kérést az Ön hálózatáról (HTTP %1$d). A mobilnet vagy a VPN sok emberrel osztja meg a címét. Próbálja újra néhány perc múlva, vagy adjon hozzá egy másik szolgáltatót a Beállítások › Eszközök › Webes keresés menüpontban.</string>
     <string name="core_tools_error_photo_search_no_page">A keresőoldal nem küldött találati oldalt. Lehet, hogy megváltozott a fényképek fogadásának módja. Próbáljon meg egy másik oldalt.</string>
     <string name="core_tools_error_photo_search_no_server">Adja meg a keresőszerver címét a kameraeszköz beállításaiban</string>
     <string name="core_tools_error_photo_search_refused">A keresőoldal nem fogadta el a fényképet (HTTP %1$d)</string>

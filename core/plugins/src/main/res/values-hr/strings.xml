@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Ovaj dodatak nema funkciju transform().</string>
     <string name="core_plugins_error_not_installed">Taj dodatak nije instaliran.</string>
     <string name="core_plugins_error_not_ready">Dodaci se još preuzimaju. Pokušajte ponovno za trenutak.</string>
+    <string name="core_plugins_error_not_ready_progress">Dio koji pokreće dodatke se još uvijek preuzima, dosad %1$s%%. Pokušajte ponovno za trenutak.</string>
     <string name="core_plugins_error_preview_unreadable">Datoteku nije bilo moguće pročitati.</string>
     <string name="core_plugins_error_provider_too_long">Odgovor dodatka bio je predug.</string>
     <string name="core_plugins_error_provider_unreadable">Odgovor dodatka nije se mogao pročitati.</string>
     <string name="core_plugins_error_runtime_failed_online">Izvođenje dodataka se nije preuzelo. Provjerite vezu i pokušajte ponovno.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Dio koji pokreće dodatke nalazi se na ovom telefonu, ali se nije učitao. Ponovo pokrenite telefon i pokušajte ponovo. Ako se i dalje ne učita, pošaljite izvješće iz Postavke › O telefonu › Dijagnostika koje objašnjava zašto.</string>
+    <string name="core_plugins_error_runtime_not_started">Dodatak se nije mogao pokrenuti. Otvorite ga ponovno. Ako se i dalje ne pokreće, pošaljite izvješće iz Postavke › O programu › Dijagnostika, u kojem piše zašto.</string>
     <string name="core_plugins_error_script_failed">Skripta nije uspjela.</string>
     <string name="core_plugins_error_script_missing">Skripta za taj dodatak nedostaje.</string>
     <string name="core_plugins_error_turned_off">Taj dodatak je isključen.</string>

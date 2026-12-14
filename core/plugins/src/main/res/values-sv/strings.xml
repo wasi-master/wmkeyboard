@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Detta tillägg har ingen transform()-funktion.</string>
     <string name="core_plugins_error_not_installed">Det insticksprogrammet är inte installerat.</string>
     <string name="core_plugins_error_not_ready">Insticksmodulerna laddas fortfarande ner. Försök igen om en stund.</string>
+    <string name="core_plugins_error_not_ready_progress">Delen som k%%r till%%gg laddas fortfarande ner, %1$s%% hittills. F%%rs%%k igen om en stund.</string>
     <string name="core_plugins_error_preview_unreadable">Filen kunde inte läsas.</string>
     <string name="core_plugins_error_provider_too_long">Tilläggets svar var för långt.</string>
     <string name="core_plugins_error_provider_unreadable">Tilläggets svar kunde inte läsas.</string>
     <string name="core_plugins_error_runtime_failed_online">Plugin-körtidsmiljön laddades inte ner. Kontrollera anslutningen och försök igen.</string>
+    <string name="core_plugins_error_runtime_not_loaded">The part that runs plugins is on this phone, but it did not load. Restart the phone and try again. If it still does not load, send a report from Settings › About › Diagnostics, which says why.</string>
+    <string name="core_plugins_error_runtime_not_started">Tillägget kunde inte startas. Öppna det igen. Om det fortfarande inte startar, skicka en rapport från Inställningar › Om › Diagnostik som förklarar varför.</string>
     <string name="core_plugins_error_script_failed">Skriptet misslyckades.</string>
     <string name="core_plugins_error_script_missing">Skriptet för det insticksprogrammet saknas.</string>
     <string name="core_plugins_error_turned_off">Det tillägget är avstängt.</string>

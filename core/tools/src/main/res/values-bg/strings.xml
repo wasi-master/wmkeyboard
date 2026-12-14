@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Продължи</string>
+    <string name="core_tools_ai_action_emoji_label">Емотикони</string>
     <string name="core_tools_ai_action_explain_label">Обясни</string>
     <string name="core_tools_ai_action_fix_grammar_label">Коригиране на граматиката</string>
     <string name="core_tools_ai_action_formal_label">Официален</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Заявката е неуспешна (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API ключът беше отхвърлен (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Лимитът на заявките или дневната квота са изчерпани (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">В момента Wikimedia Commons и Openverse не приема повече заявки от вашата мрежа (HTTP %1$d). Мобилната мрежа или VPN споделят своя адрес с много хора. Опитайте отново след няколко минути или добавете друг доставчик в Настройки › Инструменти › Търсене в мрежата.</string>
     <string name="core_tools_error_photo_search_no_page">Сайтът за търсене не изпрати страница с резултати. Може би е променил начина, по който приема снимки. Опитайте с друг сайт.</string>
     <string name="core_tools_error_photo_search_no_server">Въведете адреса на вашия сървър за търсене в настройките на инструмента за камера</string>
     <string name="core_tools_error_photo_search_refused">Сайтът за търсене не прие снимката (HTTP %1$d)</string>

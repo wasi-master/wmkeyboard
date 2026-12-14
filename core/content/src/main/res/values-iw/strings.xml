@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">האפליקציה איבדה מדבקה. המדבקה לא מציינת קובץ תמונה.</string>
     <string name="core_content_sticker_repair_none_listed">קובץ החבילה לא מפרט מדבקות.</string>
+    <string name="core_content_sticker_repair_not_downloaded">האפליקציה הסירה את \"%1$s\". לא ניתן היה להוריד אותו.</string>
     <string name="core_content_sticker_repair_not_saved">האפליקציה השמיטה את \"%1$s\". האפליקציה לא יכולה לשמור אותו.</string>
     <string name="core_content_todo_reminder_done">בוצע</string>
     <string name="core_content_todo_reminder_title">משימות לביצוע</string>

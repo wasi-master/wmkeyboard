@@ -21,7 +21,6 @@
     <string name="core_settings_clip_shortcut_select_label">Vælg</string>
     <string name="core_settings_clip_swipe_pin_left_label">Venstre fastgør, højre sletter</string>
     <string name="core_settings_clip_swipe_pin_off_label">Slet begge veje</string>
-    <string name="core_settings_clip_swipe_pin_right_label">Højre fastgør, venstre sletter</string>
     <string name="core_settings_clip_time_copied_label">Tidspunkt for kopiering</string>
     <string name="core_settings_clip_time_expires_label">Tid tilbage</string>
     <string name="core_settings_clip_time_off_label">Ingen</string>

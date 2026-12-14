@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Acest plugin nu are nicio funcție transform().</string>
     <string name="core_plugins_error_not_installed">Acel plugin nu este instalat.</string>
     <string name="core_plugins_error_not_ready">Modulele se descarcă încă. Încearcă din nou într-un moment.</string>
+    <string name="core_plugins_error_not_ready_progress">Partea care rulează modulele se descarcă încă, %1$s%% până acum. Încercați din nou într-un moment.</string>
     <string name="core_plugins_error_preview_unreadable">Fișierul nu a putut fi citit.</string>
     <string name="core_plugins_error_provider_too_long">Răspunsul modulului plugin a fost prea lung.</string>
     <string name="core_plugins_error_provider_unreadable">Răspunsul pluginului nu a putut fi citit.</string>
     <string name="core_plugins_error_runtime_failed_online">Mediul de execuție al pluginului nu s-a descărcat. Verificați conexiunea și încercați din nou.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Componenta care rulează modulele este pe acest telefon, dar nu s-a încărcat. Repornește telefonul și încearcă din nou. Dacă tot nu se încarcă, trimite un raport din Setări › Despre › Diagnosticare, care explică motivul.</string>
+    <string name="core_plugins_error_runtime_not_started">Pluginul nu a putut fi pornit. Deschideți-l din nou. Dacă tot nu pornește, trimiteți un raport din Setări › Despre › Diagnosticare, care explică motivul.</string>
     <string name="core_plugins_error_script_failed">Scriptul a eșuat.</string>
     <string name="core_plugins_error_script_missing">Scriptul pentru acel plugin lipsește.</string>
     <string name="core_plugins_error_turned_off">Acel plugin este oprit.</string>

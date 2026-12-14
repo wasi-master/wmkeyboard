@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">आपके डिवाइस पर पर्याप्त स्टोरेज नहीं है। पहले लगभग %1$s GB खाली करें।</string>
     <string name="core_intel_llm_download_error_token_rejected">Hugging Face ने टोकन स्वीकार नहीं किया। टोकन की जाँच करें और पुनः प्रयास करें।</string>
     <string name="core_intel_llm_download_error_truncated">डाउनलोड के दौरान कनेक्शन रुक गया। जारी रखने के लिए \'फिर से शुरू करें\' दबाएं।</string>
+    <string name="core_intel_llm_engine_error_died_loading">Android ने पिछली बार इस मॉडल को लोड करते समय कीबोर्ड बंद कर दिया था, सबसे अधिक संभावना है कि फोन की मेमोरी समाप्त हो गई थी। एक छोटा मॉडल, या एक छोटा संदर्भ आकार चुनें। इस मॉडल को एक बार फिर से आज़माने के लिए दोबारा पूछें।</string>
     <string name="core_intel_llm_engine_error_gpu">मॉडल GPU पर विफल हो गया। GPU मेमोरी सिस्टम मेमोरी से बहुत छोटी है। अगला प्रयास CPU का उपयोग करता है। हमेशा CPU का उपयोग करने के लिए, सेटिंग्स में कंप्यूट को CPU पर सेट करें। आप एक छोटा मॉडल भी चुन सकते हैं।</string>
     <string name="core_intel_llm_engine_error_load">मॉडल लोड नहीं हुआ। फ़ाइल शायद क्षतिग्रस्त है। सेटिंग्स में मॉडल को हटाएं और इसे फिर से डाउनलोड करें।</string>
     <string name="core_intel_llm_engine_error_low_memory">इस मॉडल को लगभग %1$s मेमोरी की आवश्यकता है, और %2$s खाली है। अन्य ऐप्स बंद करें, या कोई छोटा मॉडल चुनें।</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">गूगल का सबसे छोटा जेम्मा। यह सभी डिवाइस पर तेज़ है।</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">नवीनतम जेम्मा पीढ़ी। यह आपके डिवाइस पर शीर्ष गुणवत्ता प्रदान करती है।</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">सबसे बड़ा मॉडल। यह सबसे अच्छा लिखता है, लेकिन इसके लिए एक शक्तिशाली डिवाइस की आवश्यकता होती है।</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">टर्नाजी वजनों के साथ 1.2 जीबी में निचोड़ा गया 4बी क्वेन3.5। यह तस्वीरें पढ़ता है, उत्तर देने से पहले सोचता है और टूल्स को कॉल करता है।</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">पिछली पीढ़ी का एक छोटा जेम्मा। इस फ़ाइल के लिए किसी हगिंग फेस टोकन की आवश्यकता नहीं है।</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">लिक्विड AI का मॉडल फोन के लिए बनाया गया है। यह अपने आकार के लिए जल्दी उत्तर देता है और अच्छा लिखता है।</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI का सबसे छोटा मॉडल। यह एक बुनियादी डिवाइस पर तेज़ है और छोटे पुनर्लेखन के लिए अच्छा है।</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">चित्रों और स्क्रीनशॉट को पढ़ता है, उनमें मौजूद पाठ को भी, और अच्छी तरह से लिखता है। इसके लिए एक उच्च-अंत डिवाइस की आवश्यकता होती है।</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">छोटा और तेज़। यह एक बुनियादी डिवाइस पर त्वरित पुनर्लेखन के लिए अच्छा है।</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">एक बहुत छोटा मॉडल जो तस्वीरें पढ़ सकता है। यह एक तस्वीर का वर्णन करता है, लेकिन अक्सर स्क्रीनशॉट में टेक्स्ट को गलत पढ़ लेता है।</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">लिक्विड एआई का LFM3। यह उत्तर देने से पहले सोचता है और अपने आकार के लिए टूल का अच्छा उपयोग करता है। एक मिड-रेंज डिवाइस की आवश्यकता है।</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">निर्देशों का पालन करने और टूल का उपयोग करने के लिए Gemma 4 E4B का NVIDIA का पुनर्शिक्षण। केवल पाठ, और इसे एक शक्तिशाली उपकरण की आवश्यकता है।</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">माइक्रोसॉफ्ट का छोटा फाई (Phi)। यह अपने आकार के हिसाब से अच्छी तरह लिखता और तर्क देता है, लेकिन इसके लिए एक शक्तिशाली डिवाइस की आवश्यकता होती है।</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">एक सामान्य-उद्देश्य वाला मॉडल जो बुनियादी डिवाइस पर भी फिट बैठता है।</string>

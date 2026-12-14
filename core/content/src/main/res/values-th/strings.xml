@@ -261,6 +261,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">แอปทำสติกเกอร์หาย ชื่อสติกเกอร์ไม่มีไฟล์รูปภาพ</string>
     <string name="core_content_sticker_repair_none_listed">ไฟล์แพ็กไม่มีรายการสติกเกอร์</string>
+    <string name="core_content_sticker_repair_not_downloaded">แอปได้ลบ \"%1$s\" ออก ไม่สามารถดาวน์โหลดได้</string>
     <string name="core_content_sticker_repair_not_saved">แอปวาง \"%1$s\" ไม่ได้ แอปไม่สามารถบันทึกรายการดังกล่าว</string>
     <string name="core_content_todo_reminder_done">เสร็จสิ้น</string>
     <string name="core_content_todo_reminder_title">สิ่งที่ต้องทำ</string>

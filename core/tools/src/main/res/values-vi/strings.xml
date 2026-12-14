@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Tiếp tục</string>
+    <string name="core_tools_ai_action_emoji_label">Biểu tượng cảm xúc</string>
     <string name="core_tools_ai_action_explain_label">Giải thích</string>
     <string name="core_tools_ai_action_fix_grammar_label">Sửa ngữ pháp</string>
     <string name="core_tools_ai_action_formal_label">Trang trọng</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Yêu cầu thất bại (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">Khóa API đã bị từ chối (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Đã hết giới hạn tốc độ hoặc hạn mức hàng ngày (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons và Openverse hiện không nhận thêm yêu cầu nào từ mạng của bạn (HTTP %1$d). Mạng di động hoặc VPN chia sẻ địa chỉ của nó với nhiều người. Hãy thử lại sau vài phút hoặc thêm nhà cung cấp khác trong Cài đặt › Công cụ › Tìm kiếm web.</string>
     <string name="core_tools_error_photo_search_no_page">Trang tìm kiếm không gửi trang kết quả. Có thể trang web đã thay đổi cách thức xử lý ảnh. Hãy thử một trang web khác.</string>
     <string name="core_tools_error_photo_search_no_server">Nhập địa chỉ máy chủ tìm kiếm của bạn trong cài đặt công cụ máy ảnh</string>
     <string name="core_tools_error_photo_search_refused">Trang web tìm kiếm không chấp nhận ảnh (HTTP %1$d)</string>

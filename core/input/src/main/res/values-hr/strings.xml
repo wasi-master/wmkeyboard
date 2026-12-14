@@ -103,7 +103,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, model kana-kanji za neuronsku konverziju. CC BY-SA 4.0, autor Keita Miwa.</string>
     <string name="core_input_zenz_pack_title">zenz model</string>
     <string name="core_input_zinnia_ja_pack_title">Model za rukopis na japanskom</string>
-    <string name="core_input_zinnia_pack_subtitle">Model projekta Tegaki za Zinnia, izvanmrežni prepoznavatelj rukopisa koji čita kineski i japanski tamo gdje ML Kit ne može.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Model za rukopis na pojednostavljenom kineskom</string>
     <string name="core_input_zinnia_zh_hant_pack_title">Model za tradicionalni kineski rukopis</string>
 </resources>

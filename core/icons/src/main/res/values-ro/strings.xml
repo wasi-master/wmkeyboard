@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Caps lock</string>
     <string name="core_icons_slot_emoji_activities_label">Activități</string>
     <string name="core_icons_slot_emoji_animals_label">Animale</string>
+    <string name="core_icons_slot_emoji_favourites_label">Favorite</string>
     <string name="core_icons_slot_emoji_flags_label">Steaguri</string>
     <string name="core_icons_slot_emoji_food_label">Mâncare</string>
     <string name="core_icons_slot_emoji_key_label">Tastă emoji</string>

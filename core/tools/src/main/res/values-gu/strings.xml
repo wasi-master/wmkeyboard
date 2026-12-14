@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">ચાલુ રાખો</string>
+    <string name="core_tools_ai_action_emoji_label">ઇમોજી</string>
     <string name="core_tools_ai_action_explain_label">સમજાવો</string>
     <string name="core_tools_ai_action_fix_grammar_label">વ્યાકરણ સુધારો</string>
     <string name="core_tools_ai_action_formal_label">ઔપચારિક</string>
@@ -355,6 +356,7 @@
     <string name="core_tools_error_http_failed">વિનંતી નિષ્ફળ ગઈ (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API કી નકારવામાં આવી હતી (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">રેટ લિમિટ અથવા દૈનિક ક્વોટા વપરાઈ ગયો છે (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">" Wikimedia Commons અને Openverse અત્યારે તમારા નેટવર્ક પરથી વધુ વિનંતીઓ સ્વીકારી રહ્યા નથી (HTTP %1$d). મોબાઇલ નેટવર્ક અથવા VPN ઘણા લોકો સાથે તેનું સરનામું શેર કરે છે. થોડી મિનિટોમાં ફરી પ્રયાસ કરો, અથવા સેટિંગ્સ › ટૂલ્સ › વેબ શોધમાં બીજું પ્રદાતા ઉમેરો."</string>
     <string name="core_tools_error_photo_search_no_page">સર્ચ સાઇટે પરિણામોનું પેજ મોકલ્યું નથી. કદાચ તેણે ફોટા લેવાની રીત બદલી નાખી છે. બીજી સાઇટ અજમાવો.</string>
     <string name="core_tools_error_photo_search_no_server">કેમેરા ટૂલ સેટિંગ્સમાં તમારા સર્ચ સર્વરનું સરનામું દાખલ કરો</string>
     <string name="core_tools_error_photo_search_refused">સર્ચ સાઇટે ફોટો સ્વીકાર્યો નથી (HTTP %1$d)</string>

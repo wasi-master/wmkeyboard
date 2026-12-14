@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Endelea</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Eleza</string>
     <string name="core_tools_ai_action_fix_grammar_label">Rekebisha sarufi</string>
     <string name="core_tools_ai_action_formal_label">Rasmi</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Ombi limeshindikana (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">Ufunguo wa API umekataliwa (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Kikomo cha kasi au mgao wa kila siku umeisha (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons na Openverse hazipokei maombi zaidi kutoka kwa mtandao wako kwa sasa (HTTP %1$d). Mtandao wa simu au VPN hushiriki anwani yake na watu wengi. Jaribu tena baada ya dakika chache, au ongeza mtoa huduma mwingine katika Mipangilio › Zana › Utafutaji wa wavuti.</string>
     <string name="core_tools_error_photo_search_no_page">Tovuti ya utafutaji haikutuma ukurasa wa matokeo. Huenda imebadilisha jinsi inavyochukua picha. Jaribu tovuti nyingine.</string>
     <string name="core_tools_error_photo_search_no_server">Weka anwani ya seva yako ya utafutaji katika mipangilio ya zana ya kamera</string>
     <string name="core_tools_error_photo_search_refused">Tovuti ya utafutaji haikukubali picha hiyo (HTTP %1$d)</string>

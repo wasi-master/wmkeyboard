@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Blocco maiuscole</string>
     <string name="core_icons_slot_emoji_activities_label">Attività</string>
     <string name="core_icons_slot_emoji_animals_label">Animali</string>
+    <string name="core_icons_slot_emoji_favourites_label">Preferiti</string>
     <string name="core_icons_slot_emoji_flags_label">Bandiere</string>
     <string name="core_icons_slot_emoji_food_label">Cibo</string>
     <string name="core_icons_slot_emoji_key_label">Tasto emoji</string>

@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Aplicația a pierdut un sticker. Stickerul nu indică niciun fișier imagine.</string>
     <string name="core_content_sticker_repair_none_listed">Fișierul pachet nu listează niciun autocolant.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Aplicația a renunțat la „%1$s”. Aceasta nu a putut fi descărcată.</string>
     <string name="core_content_sticker_repair_not_saved">Aplicația a abandonat \"%1$s\". Aplicația nu o poate salva.</string>
     <string name="core_content_todo_reminder_done">Terminat</string>
     <string name="core_content_todo_reminder_title">De făcut</string>

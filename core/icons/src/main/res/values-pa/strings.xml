@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">ਕੈਪਸ ਲੌਕ</string>
     <string name="core_icons_slot_emoji_activities_label">ਗਤੀਵਿਧੀਆਂ</string>
     <string name="core_icons_slot_emoji_animals_label">ਜਾਨਵਰ</string>
+    <string name="core_icons_slot_emoji_favourites_label">ਮਨਪਸੰਦ</string>
     <string name="core_icons_slot_emoji_flags_label">ਝੰਡੇ</string>
     <string name="core_icons_slot_emoji_food_label">ਭੋਜਨ</string>
     <string name="core_icons_slot_emoji_key_label">ਇਮੋਜੀ ਕੁੰਜੀ</string>

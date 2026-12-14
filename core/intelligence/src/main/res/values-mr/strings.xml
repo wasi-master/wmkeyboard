@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">तुमच्या डिव्हाइसवर पुरेशी स्टोरेज जागा नाही. आधी सुमारे %1$s GB जागा मोकळी करा.</string>
     <string name="core_intel_llm_download_error_token_rejected">हगिंग फेसने टोकन स्वीकारले नाही. टोकन तपासा आणि पुन्हा प्रयत्न करा.</string>
     <string name="core_intel_llm_download_error_truncated">डाउनलोड दरम्यान कनेक्शन थांबले. सुरू ठेवण्यासाठी \'Resume\' दाबा.</string>
+    <string name="core_intel_llm_engine_error_died_loading">हे मॉडेल लोड करताना फोनची मेमरी संपल्यामुळे अँड्रॉइडने मागील वेळी कीबोर्ड बंद केला होता. लहान मॉडेल किंवा लहान संदर्भ आकार निवडा. हे मॉडेल पुन्हा वापरून पाहण्यासाठी पुन्हा विचारणा करा.</string>
     <string name="core_intel_llm_engine_error_gpu">मॉडेल GPU वर अयशस्वी झाले. GPU मेमरी सिस्टम मेमरीपेक्षा खूप कमी आहे. पुढचा प्रयत्न CPU वापरतो. नेहमी CPU वापरण्यासाठी, सेटिंग्जमध्ये Compute ला CPU वर सेट करा. तुम्ही लहान मॉडेल देखील निवडू शकता.</string>
     <string name="core_intel_llm_engine_error_load">मॉडेल लोड झाले नाही. फाईल कदाचित खराब झाली आहे. सेटिंग्जमध्ये मॉडेल हटवा आणि ते पुन्हा डाउनलोड करा.</string>
     <string name="core_intel_llm_engine_error_low_memory">या मॉडेलला सुमारे %1$s मेमरीची आवश्यकता आहे आणि %2$s मोकळी आहे. इतर ॲप्स बंद करा किंवा लहान मॉडेल निवडा.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Google कडून सर्वात लहान जेम्मा. हे सर्व उपकरणांवर जलद चालते.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">सर्वात नवीन जेम्मा पिढी. हे तुमच्या डिव्हाइसवर उच्च दर्जाचे परिणाम देते.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">सर्वात मोठे मॉडेल. हे सर्वोत्तम लिहिते, परंतु त्यासाठी शक्तिशाली उपकरणाची आवश्यकता असते.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">टर्निरी वेट्ससह १.२ जीबी मध्ये बसवलेले ४बी क्त्वेन ३.५. हे चित्रे वाचते, उत्तर देण्यापूर्वी विचार करते आणि साधनांना कॉल करते.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">मागील पिढीतील एक लहान जेम्मा (Gemma). या फाईलसाठी कोणत्याही हगिंग फेस (Hugging Face) टोकनची आवश्यकता नाही.</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">फोनसाठी तयार केलेले लिक्विड AI चे मॉडेल. ते जलद उत्तरे देते आणि त्याच्या आकारानुसार चांगले रायटिंग करते.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">लिक्विड एआयचे सर्वात लहान मॉडेल. हे मूलभूत डिव्हाइसवर जलद आहे आणि लहान पुनर्लेखनांसाठी चांगले आहे.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">चित्रे आणि स्क्रीनशॉट वाचतो, त्यातील मजकूर देखील वाचतो आणि चांगले लिहितो. याला उच्च-स्तरीय डिव्हाइसची आवश्यकता आहे.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">लहान आणि वेगवान. हे मूलभूत उपकरणावर त्वरित पुनर्लेखनासाठी चांगले आहे.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">एक अतिशय लहान मॉडेल जे चित्रे वाचू शकते. हे चित्राचे वर्णन करते, परंतु अनेकदा स्क्रीनशॉटमधील मजकूर चुकीच्या पद्धतीने वाचते.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">लिक्विड AI चे LFM3. उत्तर देण्यापूर्वी विचार करते आणि आकारासाठी चांगली साधने कॉल करते. मध्यम श्रेणीचे डिव्हाइस आवश्यक आहे.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">सूचनांचे पालन करण्यासाठी आणि साधने वापरण्यासाठी NVIDIA चे Gemma 4 E4B चे पुनर्शिक्षण. फक्त मजकूर, आणि यासाठी शक्तिशाली डिव्हाइस आवश्यक आहे.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">मायक्रोसॉफ्टचा छोटा फाय. तो त्याच्या आकारानुसार चांगले लिहितो आणि तर्कवितर्क करतो, परंतु त्याला शक्तिशाली उपकरणाची आवश्यकता असते.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">एक सामान्य-उद्देशीय मॉडेल जे मूलभूत डिव्हाइसवर देखील बसते.</string>

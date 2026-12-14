@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">O aplicativo descartou uma figurinha. O nome da figurinha não aponta para nenhum arquivo de imagem.</string>
     <string name="core_content_sticker_repair_none_listed">O arquivo do pacote não lista nenhuma figurinha.</string>
+    <string name="core_content_sticker_repair_not_downloaded">O aplicativo descartou \"%1$s\". Não foi possível fazer o download.</string>
     <string name="core_content_sticker_repair_not_saved">A aplicação descartou \"%1$s\". A aplicação não consegue guardá-lo.</string>
     <string name="core_content_todo_reminder_done">Concluído</string>
     <string name="core_content_todo_reminder_title">Afazeres</string>

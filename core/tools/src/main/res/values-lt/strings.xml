@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Tęsti</string>
+    <string name="core_tools_ai_action_emoji_label">Jaustukas</string>
     <string name="core_tools_ai_action_explain_label">Paaiškinti</string>
     <string name="core_tools_ai_action_fix_grammar_label">Taisyti gramatiką</string>
     <string name="core_tools_ai_action_formal_label">Oficialus</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Užklausa nepavyko (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API raktas buvo atmestas (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Viršytas užklausų dažnis arba išnaudota dienos kvota (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">„Wikimedia Commons“ ir „Openverse“ šiuo metu nepriima daugiau užklausų iš jūsų tinklo (HTTP %1$d). Mobiliojo ryšio tinklas arba VPN bendrina savo adresą su daugeliu žmonių. Bandykite dar kartą po kelių minučių arba pridėkite kitą teikėją skiltyje Nustatymai › Įrankiai › Žiniatinklio paieška.</string>
     <string name="core_tools_error_photo_search_no_page">Paieškos svetainė neatsiuntė rezultatų puslapio. Gali būti, kad pasikeitė nuotraukų įkėlimo būdas. Išbandykite kitą svetainę.</string>
     <string name="core_tools_error_photo_search_no_server">Įveskite savo paieškos serverio adresą fotoaparato įrankio nustatymuose</string>
     <string name="core_tools_error_photo_search_refused">Paieškos svetainė nepriėmė nuotraukos (HTTP %1$d)</string>

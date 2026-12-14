@@ -103,7 +103,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, isibonelo se-kana-kanji ukuguqulwa kwe-Neural kuyasebenza. CC BY-SA 4.0, ngu-Keita Miwa.</string>
     <string name="core_input_zenz_pack_title">imodeli yase-zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Imodeli yokubhala ngesandla yesi-Japanese</string>
-    <string name="core_input_zinnia_pack_subtitle">Imodeli yephrojekthi ye-Tegaki ye-zinnia, isitholi sokubhala ngesandla esingaxhunyiwe ku-inthanethi esifunda isiShayina nesiJapane lapho i-ML Kit ingakwazi khona.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Imodeli yokubhala ngesandla yesiShayina esenziwe lula</string>
     <string name="core_input_zinnia_zh_hant_pack_title">Imodeli yokubhala ngesandla yesiShayina sendabuko</string>
 </resources>

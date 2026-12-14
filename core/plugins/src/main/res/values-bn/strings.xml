@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">এই প্লাগইনের কোন transform() ফাংশন নেই।</string>
     <string name="core_plugins_error_not_installed">সেই প্লাগইনটি ইনস্টল করা নেই।</string>
     <string name="core_plugins_error_not_ready">প্লাগ-ইনগুলো এখনও ডাউনলোড হচ্ছে। একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="core_plugins_error_not_ready_progress">প্লাগইনগুলি চালানো অংশটি এখনও ডাউনলোড হচ্ছে, এ পর্যন্ত %1$s%% হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।</string>
     <string name="core_plugins_error_preview_unreadable">ফাইলটি পড়া যায়নি।</string>
     <string name="core_plugins_error_provider_too_long">প্লাগইনের উত্তরটি খুব দীর্ঘ ছিল।</string>
     <string name="core_plugins_error_provider_unreadable">প্লাগইনের উত্তর পড়া যায়নি।</string>
     <string name="core_plugins_error_runtime_failed_online">প্লাগইন রানটাইম ডাউনলোড হয়নি। সংযোগ পরীক্ষা করুন, তারপর আবার চেষ্টা করুন।</string>
+    <string name="core_plugins_error_runtime_not_loaded">প্লাগইনগুলি চালানো অংশটি এই ফোনে আছে, তবে এটি লোড হয়নি। ফোনটি পুনরায় চালু করুন এবং আবার চেষ্টা করুন। যদি এটি এখনও লোড না হয়, তবে সেটিংস › সম্পর্কে › ডায়াগনস্টিকস থেকে একটি প্রতিবেদন পাঠান, যেখানে কারণ উল্লেখ করা আছে।</string>
+    <string name="core_plugins_error_runtime_not_started">প্লাগইনটি শুরু করা যায়নি। এটি আবার খুলুন। যদি এটি এখনও শুরু না হয়, তবে সেটিংস › সম্পর্কে › ডায়াগনস্টিকস থেকে একটি রিপোর্ট পাঠান, যেখানে কারণ উল্লেখ করা আছে।</string>
     <string name="core_plugins_error_script_failed">স্ক্রিপ্টটি ব্যর্থ হয়েছে।</string>
     <string name="core_plugins_error_script_missing">সেই প্লাগইনের স্ক্রিপ্টটি অনুপস্থিত।</string>
     <string name="core_plugins_error_turned_off">সেই প্লাগইনটি বন্ধ করা আছে।</string>

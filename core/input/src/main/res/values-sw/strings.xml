@@ -103,7 +103,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, mtindo wa kana-kanji wa ubadilishaji wa Neural unafanya kazi. CC BY-SA 4.0, na Keita Miwa.</string>
     <string name="core_input_zenz_pack_title">mfano wa zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Mfumo wa uandishi wa mkono wa Kijapani</string>
-    <string name="core_input_zinnia_pack_subtitle">Mfano wa mradi wa Tegaki kwa ajili ya zinnia, kitambulishi cha maandishi kwa mkono cha nje ya mtandao ambacho kinasoma Kichina na Kijapani ambapo ML Kit haifanyi hivyo.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Modeli ya mwandiko wa Kichina Kilichorahisishwa</string>
     <string name="core_input_zinnia_zh_hant_pack_title">Mfumo wa mwandiko wa Kichina wa Jadi</string>
 </resources>

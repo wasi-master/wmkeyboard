@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Продолжить</string>
+    <string name="core_tools_ai_action_emoji_label">Эмодзи</string>
     <string name="core_tools_ai_action_explain_label">Объяснить</string>
     <string name="core_tools_ai_action_fix_grammar_label">Исправить грамматику</string>
     <string name="core_tools_ai_action_formal_label">Официальный</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Ошибка запроса (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">Ключ API был отклонен (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Превышен лимит запросов или исчерпана дневная квота (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">" Wikimedia Commons и Openverse временно не принимают запросы от вашей сети (HTTP %1$d). Мобильная сеть или VPN используют общий адрес с большим количеством пользователей. Попробуйте еще раз через несколько минут или добавьте другого провайдера в Настройки › Инструменты › Веб-поиск."</string>
     <string name="core_tools_error_photo_search_no_page">Поисковый сайт не отправил страницу с результатами. Возможно, он изменил способ обработки фотографий. Попробуйте другой сайт.</string>
     <string name="core_tools_error_photo_search_no_server">Введите адрес вашего поискового сервера в настройках инструмента камеры</string>
     <string name="core_tools_error_photo_search_refused">Сайт поиска не принял фото (HTTP %1$d)</string>

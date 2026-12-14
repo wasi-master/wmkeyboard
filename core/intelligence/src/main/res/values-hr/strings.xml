@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">Na uređaju nema dovoljno prostora za pohranu. Prvo oslobodite oko %1$s GB.</string>
     <string name="core_intel_llm_download_error_token_rejected">Hugging Face nije prihvatio token. Provjerite token i pokušajte ponovno.</string>
     <string name="core_intel_llm_download_error_truncated">Veza je prekinuta tijekom preuzimanja. Pritisnite Nastavi za nastavak.</string>
+    <string name="core_intel_llm_engine_error_died_loading">Android je zatvorio tipkovnicu prilikom zadnjeg učitavanja ovog modela, najvjerojatnije zato što je telefonu ponestalo memorije. Odaberite manji model ili manju veličinu konteksta. Ponovo zatražite da ponovo pokušate s ovim modelom.</string>
     <string name="core_intel_llm_engine_error_gpu">Model nije uspio raditi na GPU-u. GPU memorija je puno manja od sistemske memorije. Sljedeći pokušaj koristi CPU. Da biste uvijek koristili CPU, postavite Compute na CPU u postavkama. Također možete odabrati manji model.</string>
     <string name="core_intel_llm_engine_error_load">Model se nije učitao. Datoteka je vjerojatno oštećena. Izbrišite model u postavkama i ponovno ga preuzmite.</string>
     <string name="core_intel_llm_engine_error_low_memory">Ovaj model treba oko %1$s memorije, a %2$s je slobodno. Zatvorite druge aplikacije ili odaberite manji model.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Najmanji Gemma iz Googlea. Brz je na svim uređajima.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Najnovija generacija Gemma. Pruža vrhunsku kvalitetu na vašem uređaju.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Najveći model. Najbolje piše, ali treba snažan uređaj.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">Model 4B Qwen3.5 sažet na 1,2 GB s ternarnim težinama. Čita slike, razmišlja prije nego što odgovori i poziva alate.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Mala Gemma iz prethodne generacije. Za ovu datoteku nije potreban Hugging Face token.</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Model tvrtke Liquid AI napravljen za telefone. Odgovara brzo i dobro piše s obzirom na svoju veličinu.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Najmanji model tvrtke Liquid AI. Brz je na osnovnim uređajima i dobar za kraća prepisivanja.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Čita slike i snimke zaslona, kao i tekst u njima, te dobro piše. Potreban mu je vrhunski uređaj.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Mali i brz. Dobar je za brza prepisivanja na osnovnom uređaju.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Vrlo mali model koji može čitati slike. Opisuje sliku, ali često pogrešno čita tekst na snimci zaslona.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">Liquid AI LFM3. Razmišlja prije nego što odgovori i dobro poziva alate za svoju veličinu. Zahtijeva uređaj srednje klase.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIA-ino ponovno treniranje modela Gemma 4 E4B za praćenje uputa i korištenje alata. Samo tekst, i potreban mu je moćan uređaj.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">Microsoftov mali Phi. Dobro piše i razmišlja za svoju veličinu, ali mu je potreban snažan uređaj.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Model opće namjene koji još uvijek stane na osnovni uređaj.</string>

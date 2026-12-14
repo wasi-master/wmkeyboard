@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">തുടരുക</string>
+    <string name="core_tools_ai_action_emoji_label">ഇമോജി</string>
     <string name="core_tools_ai_action_explain_label">വിശദീകരിക്കുക</string>
     <string name="core_tools_ai_action_fix_grammar_label">വ്യാകരണം ശരിയാക്കുക</string>
     <string name="core_tools_ai_action_formal_label">ഔദ്യോഗികം</string>
@@ -352,6 +353,7 @@
     <string name="core_tools_error_http_failed">അഭ്യർത്ഥന പരാജയപ്പെട്ടു (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API കീ നിരസിക്കപ്പെട്ടു (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">റേറ്റ് ലിമിറ്റ് അല്ലെങ്കിൽ പ്രതിദിന ക്വാട്ട തീർന്നു (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">വിക്കിമീഡിയ കോമൺസും ഓപ്പൺവേഴ്സും ഇപ്പോൾ നിങ്ങളുടെ നെറ്റ്‌വർക്കിൽ നിന്നുള്ള കൂടുതൽ അഭ്യർത്ഥനകൾ സ്വീകരിക്കുന്നില്ല (HTTP %1$d). ഒരു മൊബൈൽ നെറ്റ്‌വർക്കോ VPN-ഓ അതിന്റെ വിലാസം നിരവധി ആളുകളുമായി പങ്കിടുന്നു. ഏതാനും മിനിറ്റുകൾക്ക് ശേഷം വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ ക്രമീകരണങ്ങൾ › ടൂളുകൾ › വെബ് തിരയൽ എന്നതിൽ മറ്റൊരു ദാതാവിനെ ചേർക്കുക.</string>
     <string name="core_tools_error_photo_search_no_page">സെർച്ച് സൈറ്റ് ഫലങ്ങളുടെ പേജ് അയച്ചിട്ടില്ല. ഫോട്ടോകൾ എടുക്കുന്ന രീതി അത് മാറ്റിയിട്ടുണ്ടാകാം. മറ്റൊരു സൈറ്റ് ഉപയോഗിച്ചു നോക്കുക.</string>
     <string name="core_tools_error_photo_search_no_server">ക്യാമറ ടൂൾ ക്രമീകരണങ്ങളിൽ നിങ്ങളുടെ സെർച്ച് സെർവറിന്റെ വിലാസം നൽകുക</string>
     <string name="core_tools_error_photo_search_refused">തിരച്ചിൽ സൈറ്റ് ഫോട്ടോ സ്വീകരിച്ചില്ല (HTTP %1$d)</string>

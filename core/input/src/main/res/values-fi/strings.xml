@@ -103,7 +103,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, kana-kanji-malli Neural-muunnos käynnissä. CC BY-SA 4.0, Keita Miwa.</string>
     <string name="core_input_zenz_pack_title">zenz-malli</string>
     <string name="core_input_zinnia_ja_pack_title">Japanin käsinkirjoitusmalli</string>
-    <string name="core_input_zinnia_pack_subtitle">Tegaki-projektin malli zinniolle, offline-käsialantunnistimelle, joka lukee kiinaa ja japania siellä missä ML Kit ei pysty.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Yksinkertaistetun kiinan käsialamalli</string>
     <string name="core_input_zinnia_zh_hant_pack_title">Perinteisen kiinan käsinkirjoitusmalli</string>
 </resources>

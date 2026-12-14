@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">जारी रखें</string>
+    <string name="core_tools_ai_action_emoji_label">इमोजी</string>
     <string name="core_tools_ai_action_explain_label">समझाएं</string>
     <string name="core_tools_ai_action_fix_grammar_label">व्याकरण ठीक करें</string>
     <string name="core_tools_ai_action_formal_label">औपचारिक</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">अनुरोध विफल रहा (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API कुंजी अस्वीकार कर दी गई (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">रेट लिमिट या दैनिक कोटा समाप्त हो गया है (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">विकिमीडिया कॉमन्स और ओपनवर्स इस समय आपके नेटवर्क से अधिक अनुरोध नहीं ले रहे हैं (HTTP %1$d)। मोबाइल नेटवर्क या वीपीएन कई लोगों के साथ अपना पता साझा करता है। कुछ मिनटों में पुनः प्रयास करें, या सेटिंग्स › टूल › वेब खोज में दूसरा प्रदाता जोड़ें।</string>
     <string name="core_tools_error_photo_search_no_page">खोज साइट ने परिणाम पृष्ठ नहीं भेजा। हो सकता है कि फ़ोटो लेने का तरीका बदल गया हो। किसी दूसरी साइट का प्रयास करें।</string>
     <string name="core_tools_error_photo_search_no_server">कैमरा टूल सेटिंग में अपने सर्च सर्वर का पता दर्ज करें</string>
     <string name="core_tools_error_photo_search_refused">खोज साइट ने फोटो स्वीकार नहीं की (HTTP %1$d)</string>

@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">متابعة</string>
+    <string name="core_tools_ai_action_emoji_label">الرموز التعبيرية</string>
     <string name="core_tools_ai_action_explain_label">شرح</string>
     <string name="core_tools_ai_action_fix_grammar_label">تصحيح القواعد</string>
     <string name="core_tools_ai_action_formal_label">رسمي</string>
@@ -355,6 +356,7 @@
     <string name="core_tools_error_http_failed">فشل الطلب (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">تم رفض مفتاح API (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">تم استنفاد حد المعدل أو الحصة اليومية (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">ويكيميديا كومنز وأوبنفيرس لا تقبلان المزيد من الطلبات من شبكتك في الوقت الحالي (HTTP %1$d). تشترك شبكة الجوال أو الشبكة الخاصة الافتراضية (VPN) في عنوانها مع العديد من الأشخاص. حاول مرة أخرى خلال بضع دقائق، أو أضف مزوداً آخر في الإعدادات › الأدوات › البحث في الويب.</string>
     <string name="core_tools_error_photo_search_no_page">لم يرسل موقع البحث صفحة نتائج. ربما قام بتغيير طريقة استقباله للصور. جرب موقعًا مختلفًا.</string>
     <string name="core_tools_error_photo_search_no_server">أدخل عنوان خادم البحث الخاص بك في إعدادات أداة الكاميرا</string>
     <string name="core_tools_error_photo_search_refused">لم يقبل موقع البحث الصورة (HTTP %1$d)</string>

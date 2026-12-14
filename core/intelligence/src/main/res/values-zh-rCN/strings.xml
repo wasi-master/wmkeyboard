@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">设备存储空间不足。请先释放约 %1$s GB 空间。</string>
     <string name="core_intel_llm_download_error_token_rejected">Hugging Face 未接受该令牌。请检查令牌并重试。</string>
     <string name="core_intel_llm_download_error_truncated">下载过程中连接中断。请按“恢复”继续。</string>
+    <string name="core_intel_llm_engine_error_died_loading">Android 上次加载此模型时关闭了键盘，这很可能是因为手机内存不足。请选择较小的模型或较小的上下文大小。再次提问以重试此模型。</string>
     <string name="core_intel_llm_engine_error_gpu">模型在 GPU 上运行失败。GPU 内存远小于系统内存。下一次尝试将使用 CPU。要始终使用 CPU，请在设置中将计算设置为 CPU。您也可以选择一个更小的模型。</string>
     <string name="core_intel_llm_engine_error_load">模型加载失败。文件可能已损坏。请在设置中删除该模型并重新下载。</string>
     <string name="core_intel_llm_engine_error_low_memory">此模型需要约 %1$s 内存，当前可用内存为 %2$s。请关闭其他应用，或选择较小的模型。</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">来自 Google 的最小 Gemma 模型。它在所有设备上运行速度都很快。</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">最新的 Gemma 版本。它能在您的设备上提供顶级的质量。</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">最大的模型。它的书写效果最好，但需要功能强大的设备。</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">一个采用三元权重、压缩至 1.2 GB 的 4B Qwen3.5 模型。它能够读取图片、在回答前进行思考并调用工具。</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">上一代的小型 Gemma 模型。此文件不需要 Hugging Face 令牌。</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Liquid AI 专为手机打造的模型。它响应迅速，且在其尺寸范围内具有出色的文本创作能力。</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI 的最小模型。它在基础设备上运行速度快，适合进行简短的重写。</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">能够读取图片、截图及其中的文字，且表达能力出色。需要高性能设备。</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">小巧且快速。适合在基础设备上进行快速重写。</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">一个可以读取图片的小型模型。它可以描述图片，但经常无法正确识别截图中的文字。</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">Liquid AI 的 LFM3。它在回答前会先进行思考，并且在其体量下能很好地调用工具。需要中端设备。</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIA 对 Gemma 4 E4B 的重新训练，用于遵循指令和使用工具。仅支持文本，且需要性能强大的设备。</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">微软的小型 Phi 模型。就其体量而言，它的写作和推理能力都很出色，但需要性能强劲的设备。</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">一种通用模型，仍适用于基础设备。</string>

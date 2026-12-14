@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Dette utvidelsesmodulen har ingen transform()-funksjon.</string>
     <string name="core_plugins_error_not_installed">Det tillegget er ikke installert.</string>
     <string name="core_plugins_error_not_ready">Utvidelser lastes fortsatt ned. Prøv igjen om et øyeblikk.</string>
+    <string name="core_plugins_error_not_ready_progress">Delen som kjører programtillegg lastes fremdeles ned, %1$s%% så langt. Prøv igjen om et øyeblikk.</string>
     <string name="core_plugins_error_preview_unreadable">Filen kunne ikke leses.</string>
     <string name="core_plugins_error_provider_too_long">Utvidelsesmodulens svar var for langt.</string>
     <string name="core_plugins_error_provider_unreadable">Utvidelsens svar kunne ikke leses.</string>
     <string name="core_plugins_error_runtime_failed_online">Tilleggsmiljøet ble ikke lastet ned. Sjekk tilkoblingen, og prøv igjen.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Delen som kjører programtillegg er på denne telefonen, men den ble ikke lastet inn. Start telefonen på nytt og prøv igjen. Hvis den fremdeles ikke lastes inn, send en rapport fra Innstillinger › Om › Diagnostikk, som viser hvorfor.</string>
+    <string name="core_plugins_error_runtime_not_started">Tilleggsprogrammet kunne ikke startes. Åpne det på nytt. Hvis det fremdeles ikke starter, send en rapport fra Innstillinger › Om › Diagnostikk, som forklarer hvorfor.</string>
     <string name="core_plugins_error_script_failed">Skriptet feilet.</string>
     <string name="core_plugins_error_script_missing">Skriptet for det programtillegget mangler.</string>
     <string name="core_plugins_error_turned_off">Det programtillegget er slått av.</string>

@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">De app heeft een sticker verwijderd. De naam van de sticker verwijst naar geen enkel afbeeldingsbestand.</string>
     <string name="core_content_sticker_repair_none_listed">Het pakketbestand bevat geen stickers.</string>
+    <string name="core_content_sticker_repair_not_downloaded">De app heeft \"%1$s\" verwijderd. Kan niet worden gedownload.</string>
     <string name="core_content_sticker_repair_not_saved">De app heeft \"%1$s\" verwijderd. De app kan het niet opslaan.</string>
     <string name="core_content_todo_reminder_done">Klaar</string>
     <string name="core_content_todo_reminder_title">Takenlijst</string>

@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">ക്യാപ്സ് ലോക്ക്</string>
     <string name="core_icons_slot_emoji_activities_label">പ്രവർത്തനങ്ങൾ</string>
     <string name="core_icons_slot_emoji_animals_label">മൃഗങ്ങൾ</string>
+    <string name="core_icons_slot_emoji_favourites_label">പ്രിയപ്പെട്ടവ</string>
     <string name="core_icons_slot_emoji_flags_label">പതാകകൾ</string>
     <string name="core_icons_slot_emoji_food_label">ഭക്ഷണം</string>
     <string name="core_icons_slot_emoji_key_label">ഇമോജി കീ</string>

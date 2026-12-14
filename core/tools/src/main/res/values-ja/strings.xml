@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">続行</string>
+    <string name="core_tools_ai_action_emoji_label">絵文字</string>
     <string name="core_tools_ai_action_explain_label">説明</string>
     <string name="core_tools_ai_action_fix_grammar_label">文法を修正</string>
     <string name="core_tools_ai_action_formal_label">フォーマル</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">リクエストが失敗しました (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">APIキーが拒否されました (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">レート制限または1日の割り当て量に達しました (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">現在、Wikimedia CommonsおよびOpenverseからはお使いのネットワークからのリクエストを受け付けていません（HTTP %1$d）。モバイルネットワークやVPNは多くのアカウントとアドレスを共有しています。数分後にもう一度試すか、「設定」 › 「ツール」 › 「ウェブ検索」で別のプロバイダを追加してください。</string>
     <string name="core_tools_error_photo_search_no_page">検索サイトから結果ページが送信されませんでした。写真の受け取り方法が変更された可能性があります。別のサイトをお試しください。</string>
     <string name="core_tools_error_photo_search_no_server">カメラツールの設定で検索サーバーのアドレスを入力してください</string>
     <string name="core_tools_error_photo_search_refused">検索サイトが写真を受け入れませんでした（HTTP %1$d）</string>

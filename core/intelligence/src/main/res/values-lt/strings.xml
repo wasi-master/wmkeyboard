@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">Įrenginyje nepakanka vietos. Pirmiausia atlaisvinkite apie %1$s GB.</string>
     <string name="core_intel_llm_download_error_token_rejected">„Hugging Face“ nepriėmė prieigos rakto. Patikrinkite raktą ir bandykite dar kartą.</string>
     <string name="core_intel_llm_download_error_truncated">Atsisiuntimo metu ryšys nutrūko. Paspauskite „Tęsti“, kad tęstumėte.</string>
+    <string name="core_intel_llm_engine_error_died_loading">„Android“ uždarė klaviatūrą paskutinį kartą įkeldama šį modelį, greičiausiai todėl, kad telefone trūko atminties. Pasirinkite mažesnį modelį arba mažesnį konteksto dydį. Paklauskite dar kartą, kad vėl pabandytumėte šį modelį.</string>
     <string name="core_intel_llm_engine_error_gpu">Modelis nepavyko naudojant GPU. GPU atmintis yra daug mažesnė nei sistemos atmintis. Kitas bandymas naudos CPU. Norėdami visada naudoti CPU, nustatymuose nustatykite „Compute“ į „CPU“. Taip pat galite pasirinkti mažesnį modelį.</string>
     <string name="core_intel_llm_engine_error_load">Nepavyko įkelti modelio. Failas tikriausiai sugadintas. Ištrinkite modelį nustatymuose ir atsisiųskite jį dar kartą.</string>
     <string name="core_intel_llm_engine_error_low_memory">Šiam modeliui reikia apie %1$s atminties, o laisvos yra %2$s. Uždarykite kitas programas arba pasirinkite mažesnį modelį.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Mažiausias „Gemma“ modelis iš „Google“. Jis veikia greitai visuose įrenginiuose.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Naujausia „Gemma“ karta. Užtikrina aukščiausią kokybę jūsų įrenginyje.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Didžiausias modelis. Jis rašo geriausiai, bet jam reikia galingo įrenginio.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">4B „Qwen3.5“, sutalpintas į 1,2 GB naudojant ternarinius svorius. Jis skaito nuotraukas, mąsto prieš atsakydamas ir kviečia įrankius.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Nedidelė „Gemma“ iš ankstesnės kartos. Šiam failui nereikia „Hugging Face“ prieigos rakto.</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">„Liquid AI“ modelis, sukurtas telefonams. Jis atsako greitai ir rašo gerai pagal savo dydį.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Mažiausias „Liquid AI“ modelis. Jis veikia greitai pagrindiniame įrenginyje ir tinka trumpam perrašymui.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Skaito nuotraukas ir ekrano kopijas, taip pat jose esantį tekstą ir rašo gerai. Reikalingas aukštos klasės įrenginys.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Mažas ir greitas. Puikiai tinka greitam perrašymui pagrindiniame įrenginyje.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Labai mažas modelis, galintis skaityti paveikslėlius. Jis aprašo paveikslėlį, bet dažnai neteisingai nuskaito tekstą ekrano kopijoje.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">„Liquid AI“ LFM3. Jis mąsto prieš atsakydamas ir savo dydžiui gerai naudoja įrankius. Reikia vidutinės klasės įrenginio.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">„NVIDIA“ atliktas „Gemma 4 E4B“ pritaikymas instrukcijų vykdymui ir įrankių naudojimui. Tik tekstas, reikalingas galingas įrenginys.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">„Microsoft“ mažasis „Phi“. Jis gerai rašo ir mąsto pagal savo dydį, tačiau jam reikia galingo įrenginio.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Bendrosios paskirties modelis, kuris vis dar telpa pagrindiniame įrenginyje.</string>

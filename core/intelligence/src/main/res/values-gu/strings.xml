@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">તમારા ઉપકરણ પર પૂરતી સ્ટોરેજ નથી. પહેલા લગભગ %1$s GB ખાલી કરો.</string>
     <string name="core_intel_llm_download_error_token_rejected">Hugging Face એ ટોકન સ્વીકાર્યું નથી. ટોકન તપાસો અને ફરી પ્રયાસ કરો.</string>
     <string name="core_intel_llm_download_error_truncated">ડાઉનલોડ દરમિયાન કનેક્શન અટકી ગયું હતું. ચાલુ રાખવા માટે ફરી શરૂ કરો દબાવો.</string>
+    <string name="core_intel_llm_engine_error_died_loading">જ્યારે આ મોડેલ છેલ્લી વાર લોડ થયું ત્યારે એન્ડ્રોઇડે કીબોર્ડ બંધ કરી દીધું હતું, મોટે ભાગે ફોનની મેમરી ખૂટી જવાને કારણે. નાનું મોડેલ અથવા નાનું કન્ટેક્ટ માપ પસંદ કરો. આ મોડેલને ફરીથી અજમાવવા માટે ફરીથી પૂછો.</string>
     <string name="core_intel_llm_engine_error_gpu">મોડેલ GPU પર નિષ્ફળ ગયું. GPU મેમરી સિસ્ટમ મેમરી કરતા ઘણી નાની છે. આગામી પ્રયાસ CPU નો ઉપયોગ કરશે. હંમેશા CPU નો ઉપયોગ કરવા માટે, સેટિંગ્સમાં કમ્પ્યુટને CPU પર સેટ કરો. તમે નાનું મોડેલ પણ પસંદ કરી શકો છો.</string>
     <string name="core_intel_llm_engine_error_load">મોડેલ લોડ થયું નથી. ફાઇલ કદાચ ક્ષતિગ્રસ્ત છે. સેટિંગ્સમાં મોડેલને ડિલીટ કરો અને તેને ફરીથી ડાઉનલોડ કરો.</string>
     <string name="core_intel_llm_engine_error_low_memory">આ મોડેલને લગભગ %1$s મેમરીની જરૂર છે, અને %2$s ખાલી છે. અન્ય એપ્સ બંધ કરો, અથવા નાનું મોડેલ પસંદ કરો.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Google તરફથી સૌથી નાનું Gemma. તે બધા ઉપકરણો પર ઝડપી છે.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">સૌથી નવી ગેમા જનરેશન. તે તમારા ઉપકરણ પર શ્રેષ્ઠ ગુણવત્તા આપે છે.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">સૌથી મોટું મોડેલ. તે શ્રેષ્ઠ રીતે લખે છે, પરંતુ તેને શક્તિશાળી ઉપકરણની જરૂર છે.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">ટરનરી વેઇટ્સ સાથે 1.2 GB માં સમાવિષ્ટ 4B Qwen3.5. તે ચિત્રો વાંચે છે, જવાબ આપતા પહેલા વિચારે છે અને સાધનોનો ઉપયોગ કરે છે.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">અગાઉની પેઢીમાંથી એક નાનું ગેમ્મા. આ ફાઇલ માટે કોઈ હગિંગ ફેસ ટોકનની જરૂર નથી.</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">ફોન માટે બનેલ લિક્વિડ AI નું મોડેલ. તે ઝડપથી જવાબ આપે છે અને તેના કદ માટે સારી રીતે લખે છે.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI નું સૌથી નાનું મોડેલ. તે મૂળભૂત ઉપકરણ પર ઝડપી છે અને ટૂંકા પુનઃલેખન માટે સારું છે.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">ચિત્રો અને સ્ક્રીનશૉટ્સ તેમજ તેમાં રહેલા ટેક્સ્ટને વાંચે છે અને સરસ રીતે લખે છે. તેને ઉચ્ચ-ક્ષમતાવાળા ઉપકરણની જરૂર છે.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">નાનું અને ઝડપી. તે બેઝિક ડિવાઇસ પર ઝડપી ફેરફારો માટે સારું છે.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">ખૂબ જ નાનું મોડેલ જે ચિત્રો વાંચી શકે છે. તે ચિત્રનું વર્ણન કરે છે, પરંતુ ઘણીવાર સ્ક્રીનશોટમાં ટેક્સ્ટને ખોટી રીતે વાંચે છે.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">લિક્વિડ AI નું LFM3. તે જવાબ આપતા પહેલા વિચારે છે અને તેના કદ માટે સાધનોને સારી રીતે કૉલ કરે છે. મિડ-રેન્જ ઉપકરણની જરૂર છે.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">સૂચનોનું પાલન કરવા અને સાધનોનો ઉપયોગ કરવા માટે NVIDIA દ્વારા Gemma 4 E4Bનું પુનઃપ્રશિક્ષણ. ફક્ત લખાણ, અને તેના માટે એક શક્તિશાળી ઉપકરણની જરૂર છે.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">માઈક્રોસોફ્ટનું નાનું ફી. તે તેના કદ માટે સારી રીતે લખે છે અને તર્ક આપે છે, પરંતુ તેને શક્તિશાળી ઉપકરણની જરૂર છે.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">એક સામાન્ય હેતુનું મોડેલ જે હજુ પણ મૂળભૂત ઉપકરણ પર ફિટ થઈ શકે છે.</string>

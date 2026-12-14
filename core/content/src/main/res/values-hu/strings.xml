@@ -261,6 +261,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Az alkalmazás eldobott egy matricát. A matrica nem nevez meg képfájlt.</string>
     <string name="core_content_sticker_repair_none_listed">A csomagfájl nem tartalmaz matricákat.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Az alkalmazás elvetette a következőt: „%1$s”. Nem sikerült letölteni.</string>
     <string name="core_content_sticker_repair_not_saved">Az alkalmazás eldobta a(z) „%1$s” elemet. Az alkalmazás nem tudja menteni.</string>
     <string name="core_content_todo_reminder_done">Kész</string>
     <string name="core_content_todo_reminder_title">Teendők</string>

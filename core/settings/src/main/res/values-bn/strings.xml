@@ -21,7 +21,6 @@
     <string name="core_settings_clip_shortcut_select_label">নির্বাচন করুন</string>
     <string name="core_settings_clip_swipe_pin_left_label">বামে পিন, ডানে ডিলিট</string>
     <string name="core_settings_clip_swipe_pin_off_label">উভয় দিকেই ডিলিট</string>
-    <string name="core_settings_clip_swipe_pin_right_label">ডানে পিন, বামে ডিলিট</string>
     <string name="core_settings_clip_time_copied_label">কপি করার সময়</string>
     <string name="core_settings_clip_time_expires_label">অবশিষ্ট সময়</string>
     <string name="core_settings_clip_time_off_label">কোনোটিই নয়</string>

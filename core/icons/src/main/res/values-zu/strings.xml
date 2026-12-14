@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Caps lock</string>
     <string name="core_icons_slot_emoji_activities_label">Imisebenzi</string>
     <string name="core_icons_slot_emoji_animals_label">Izilwane</string>
+    <string name="core_icons_slot_emoji_favourites_label">Ezithandwayo</string>
     <string name="core_icons_slot_emoji_flags_label">Amafulegi</string>
     <string name="core_icons_slot_emoji_food_label">Ukudla</string>
     <string name="core_icons_slot_emoji_key_label">Ukhiye we-emoji</string>

@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Jätka</string>
+    <string name="core_tools_ai_action_emoji_label">Emotikon</string>
     <string name="core_tools_ai_action_explain_label">Selgita</string>
     <string name="core_tools_ai_action_fix_grammar_label">Paranda grammatika</string>
     <string name="core_tools_ai_action_formal_label">Ametlik</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Päring ebaõnnestus (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API-võti lükati tagasi (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Sageduspiirang või päevakvoot on täis (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons ja Openverse ei võta praegu teie võrgust rohkem päringuid vastu (HTTP %1$d). Mobiilsidevõrk või VPN jagab oma aadressi paljude inimestega. Proovige mõne minuti pärast uuesti või lisage teine pakkuja menüüs Seaded › Tööriistad › Veebiotsing.</string>
     <string name="core_tools_error_photo_search_no_page">Otsingusait ei saatnud tulemuste lehte. See võis muuta fotode hankimise viisi. Proovige mõnda teist saiti.</string>
     <string name="core_tools_error_photo_search_no_server">Sisestage oma otsinguserveri aadress kaameratööriista seadetes</string>
     <string name="core_tools_error_photo_search_refused">Otsingusait ei võtnud fotot vastu (HTTP %1$d)</string>

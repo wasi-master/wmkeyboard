@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Doorgaan</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Uitleggen</string>
     <string name="core_tools_ai_action_fix_grammar_label">Grammatica corrigeren</string>
     <string name="core_tools_ai_action_formal_label">Formeel</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Het verzoek is mislukt (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">De API-sleutel is geweigerd (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">De snelheidslimiet of het dagelijkse quotum is verbruikt (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons en Openverse accepteren momenteel geen verzoeken meer van uw netwerk (HTTP %1$d). Een mobiel netwerk of een vpn deelt een adres met veel mensen. Probeer het over een paar minuten opnieuw, of voeg een andere provider toe via Instellingen › Hulpmiddelen › Zoeken op het web.</string>
     <string name="core_tools_error_photo_search_no_page">De zoeksite heeft geen resultatenpagina verzonden. Mogelijk is de manier waarop foto\'s worden verwerkt gewijzigd. Probeer een andere site.</string>
     <string name="core_tools_error_photo_search_no_server">Voer het adres van je zoekserver in bij de instellingen van de cameratool</string>
     <string name="core_tools_error_photo_search_refused">De zoeksite heeft de foto niet geaccepteerd (HTTP %1$d)</string>

@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Ez a bővítmény nem rendelkezik transform() függvénnyel.</string>
     <string name="core_plugins_error_not_installed">Ez a bővítmény nincs telepítve.</string>
     <string name="core_plugins_error_not_ready">A bővítmények letöltése még folyamatban van. Próbálja újra egy pillanat múlva.</string>
+    <string name="core_plugins_error_not_ready_progress">A bővítményeket futtató rész letöltése még folyamatban van, eddig %1$s%%. Próbálja újra egy pillanat múlva.</string>
     <string name="core_plugins_error_preview_unreadable">A fájl nem olvasható.</string>
     <string name="core_plugins_error_provider_too_long">A bővítmény válasza túl hosszú volt.</string>
     <string name="core_plugins_error_provider_unreadable">A bővítmény válaszát nem sikerült beolvasni.</string>
     <string name="core_plugins_error_runtime_failed_online">A bővítmény futtatókörnyezete nem töltődött le. Ellenőrizd a kapcsolatot, majd próbáld újra.</string>
+    <string name="core_plugins_error_runtime_not_loaded">A bővítményeket futtató összetevő jelen van ezen a telefonon, de nem töltődött be. Indítsa újra a telefonját, majd próbálja meg újra. Ha továbbra sem töltődik be, küldjön egy jelentést a Beállítások › A telefonról › Diagnosztika menüpontból, amely megadja az okot.</string>
+    <string name="core_plugins_error_runtime_not_started">A bővítményt nem sikerült elindítani. Nyisd meg újra. Ha továbbra sem indul el, küldj jelentést a Beállítások › Névjegy › Diagnosztika menüpontból, amely megmondja, miért.</string>
     <string name="core_plugins_error_script_failed">A szkript futtatása sikertelen.</string>
     <string name="core_plugins_error_script_missing">A bővítmény parancsfájlja hiányzik.</string>
     <string name="core_plugins_error_turned_off">Ez a bővítmény ki van kapcsolva.</string>

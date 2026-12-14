@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">தொடரவும்</string>
+    <string name="core_tools_ai_action_emoji_label">ஈமோஜி</string>
     <string name="core_tools_ai_action_explain_label">விளக்கு</string>
     <string name="core_tools_ai_action_fix_grammar_label">இலக்கணத்தைச் சரிசெய்</string>
     <string name="core_tools_ai_action_formal_label">முறையானது</string>
@@ -354,6 +355,7 @@
     <string name="core_tools_error_http_failed">கோரிக்கை தோல்வியடைந்தது (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API விசை நிராகரிக்கப்பட்டது (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">விகித வரம்பு அல்லது தினசரி ஒதுக்கீடு முடிந்துவிட்டது (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">விக்கிமீடியா காமன்ஸ் மற்றும் ஓபன்வெர்ஸ் இப்போது உங்கள் வலைப்பின்னலிலிருந்து கூடுதல் கோரிக்கைகளை ஏற்கவில்லை (HTTP %1$d). மொபைல் நெட்வொர்க் அல்லது விபிஎன் அதன் முகவரியை பலருடன் பகிர்ந்து கொள்கிறது. சில நிமிடங்களில் மீண்டும் முயற்சிக்கவும் அல்லது அமைப்புகள் › கருவிகள் › வலைத் தேடலில் மற்றொரு வழங்குநரைச் சேர்க்கவும்.</string>
     <string name="core_tools_error_photo_search_no_page">தேடல் தளம் முடிவுகள் பக்கத்தை அனுப்பவில்லை. அது புகைப்படங்களை எடுத்துக்கொள்ளும் முறையில் மாற்றம் செய்திருக்கலாம். வேறு ஒரு தளத்தில் முயன்று பார்க்கவும்.</string>
     <string name="core_tools_error_photo_search_no_server">கேமரா கருவி அமைப்புகளில் உங்கள் தேடல் சேவையகத்தின் (search server) முகவரியை உள்ளிடவும்.</string>
     <string name="core_tools_error_photo_search_refused">தேடல் தளம் புகைப்படத்தை ஏற்கவில்லை (HTTP %1$d)</string>

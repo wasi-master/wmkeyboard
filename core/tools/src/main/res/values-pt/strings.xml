@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Continuar</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Explicar</string>
     <string name="core_tools_ai_action_fix_grammar_label">Corrigir gramática</string>
     <string name="core_tools_ai_action_formal_label">Formal</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">A solicitação falhou (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">A chave da API foi rejeitada (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">O limite de taxa ou a cota diária foi atingido (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">A Wikimedia Commons e o Openverse não estão aceitando mais solicitações da sua rede no momento (HTTP %1$d). Uma rede móvel ou VPN compartilha seu endereço com muitas pessoas. Tente novamente em alguns minutos ou adicione outro provedor em Configurações › Ferramentas › Pesquisa na Web.</string>
     <string name="core_tools_error_photo_search_no_page">O site de pesquisa não enviou uma página de resultados. Ele pode ter mudado a forma como processa fotos. Tente um site diferente.</string>
     <string name="core_tools_error_photo_search_no_server">Insira o endereço do seu servidor de pesquisa nas configurações da ferramenta de câmera</string>
     <string name="core_tools_error_photo_search_refused">O site de pesquisa não aceitou a foto (HTTP %1$d)</string>

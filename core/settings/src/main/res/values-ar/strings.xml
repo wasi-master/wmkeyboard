@@ -21,7 +21,6 @@
     <string name="core_settings_clip_shortcut_select_label">تحديد</string>
     <string name="core_settings_clip_swipe_pin_left_label">التثبيت لليسار، الحذف لليمين</string>
     <string name="core_settings_clip_swipe_pin_off_label">كلا الاتجاهين للحذف</string>
-    <string name="core_settings_clip_swipe_pin_right_label">التثبيت لليمين، الحذف لليسار</string>
     <string name="core_settings_clip_time_copied_label">وقت النسخ</string>
     <string name="core_settings_clip_time_expires_label">الوقت المتبقي</string>
     <string name="core_settings_clip_time_off_label">لا يوجد</string>

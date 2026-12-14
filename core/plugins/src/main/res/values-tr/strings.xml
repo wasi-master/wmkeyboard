@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Bu eklentinin transform() fonksiyonu yok.</string>
     <string name="core_plugins_error_not_installed">Bu eklenti yüklü değil.</string>
     <string name="core_plugins_error_not_ready">Eklentiler hala indiriliyor. Birazdan tekrar deneyin.</string>
+    <string name="core_plugins_error_not_ready_progress">Eklentileri çalıştıran kısım hala indiriliyor, şu ana kadar %1$s%%. Birazdan tekrar deneyin.</string>
     <string name="core_plugins_error_preview_unreadable">Dosya okunamadı.</string>
     <string name="core_plugins_error_provider_too_long">Eklentinin yanıtı çok uzundu.</string>
     <string name="core_plugins_error_provider_unreadable">Eklentinin yanıtı okunamadı.</string>
     <string name="core_plugins_error_runtime_failed_online">Eklenti çalışma zamanı indirilemedi. Bağlantıyı kontrol edin ve tekrar deneyin.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Eklentileri çalıştıran parça bu telefonda var ancak yüklenmedi. Telefonu yeniden başlatın ve tekrar deneyin. Hala yüklenmiyorsa, Ayarlar › Hakkında › Tanılama bölümünden nedenini belirten bir rapor gönderin.</string>
+    <string name="core_plugins_error_runtime_not_started">Eklenti başlatılamadı. Tekrar açın. Hâlâ başlamazsa, Ayarlar › Hakkında › Tanılama bölümünden nedenini belirten bir rapor gönderin.</string>
     <string name="core_plugins_error_script_failed">Komut dosyası başarısız oldu.</string>
     <string name="core_plugins_error_script_missing">Bu eklenti için komut dosyası eksik.</string>
     <string name="core_plugins_error_turned_off">Bu eklenti kapalı.</string>

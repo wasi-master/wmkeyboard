@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">உங்கள் சாதனத்தில் போதுமான சேமிப்பிடம் இல்லை. முதலில் சுமார் %1$s ஜிபி (GB) இடத்தை விடுவிக்கவும்.</string>
     <string name="core_intel_llm_download_error_token_rejected">Hugging Face டோக்கனை ஏற்கவில்லை. டோக்கனைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</string>
     <string name="core_intel_llm_download_error_truncated">பதிவிறக்கத்தின் போது இணைப்பு துண்டிக்கப்பட்டது. தொடர \'மீண்டும் தொடங்கு\' என்பதை அழுத்தவும்.</string>
+    <string name="core_intel_llm_engine_error_died_loading">இந்த மாதிரியை கடைசியாக ஏற்றும்போது நினைவகம் தீர்ந்துபோனதன் காரணமாக ஆண்ட்ராய்டு விசைப்பலகையை மூடியது. சிறிய மாதிரி அல்லது சிறிய சூழல் அளவைத் தேர்ந்தெடுக்கவும். இந்த மாதிரியை மீண்டும் முயற்சிக்க மீண்டும் கேட்கவும்.</string>
     <string name="core_intel_llm_engine_error_gpu">GPU இல் மாதிரி தோல்வியடைந்தது. GPU நினைவகம் கணினி நினைவகத்தை விட மிகச் சிறியது. அடுத்த முயற்சியில் CPU பயன்படுத்தப்படும். எப்போதும் CPU ஐப் பயன்படுத்த, அமைப்புகளில் கம்ப்யூட்டை CPU ஆக அமைக்கவும். நீங்கள் சிறிய மாதிரியையும் தேர்ந்தெடுக்கலாம்.</string>
     <string name="core_intel_llm_engine_error_load">மாதிரி ஏற்றப்படவில்லை. கோப்பு சேதமடைந்திருக்கலாம். அமைப்புகளில் மாதிரியை நீக்கிவிட்டு மீண்டும் பதிவிறக்கவும்.</string>
     <string name="core_intel_llm_engine_error_low_memory">இந்த மாடலுக்கு சுமார் %1$s நினைவகம் தேவை, ஆனால் %2$s மட்டுமே காலியாக உள்ளது. பிற செயலிகளை மூடவும் அல்லது சிறிய மாடலைத் தேர்ந்தெடுக்கவும்.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">கூகுளின் மிகச்சிறிய ஜெம்மா (Gemma). இது அனைத்து சாதனங்களிலும் வேகமாகச் செயல்படும்.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">புதிய ஜெம்மா தலைமுறை. இது உங்கள் சாதனத்தில் உயர்தரத்தை வழங்குகிறது.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">மிகப்பெரிய மாதிரி. இது சிறப்பாக எழுதும், ஆனால் இதற்கு சக்திவாய்ந்த சாதனம் தேவை.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">டெர்னரி எடைகளுடன் 1.2 GB இல் சுருக்கப்பட்ட 4B Qwen3.5. இது படங்களைப் படிக்கிறது, பதிலளிப்பதற்கு முன்பு சிந்திக்கிறது மற்றும் கருவிகளை அழைக்கின்றது.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">முந்தைய தலைமுறையைச் சேர்ந்த ஒரு சிறிய ஜெம்மா. இந்த கோப்பிற்கு ஹக்கிங் ஃபேஸ் டோக்கன் தேவையில்லை.</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">தொலைபேசிகளுக்காக உருவாக்கப்பட்ட Liquid AI இன் மாதிரி. இது விரைவாகப் பதிலளிக்கிறது மற்றும் அதன் அளவுக்கு நன்றாக எழுதுகிறது.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI-ன் சிறிய மாதிரி. இது அடிப்படை சாதனத்தில் வேகமானது மற்றும் குறுகிய மறுஎழுதுதல்களுக்கு நல்லது.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">படங்கள் மற்றும் ஸ்கிரீன்ஷாட்கள், அவற்றில் உள்ள உரையையும் படித்து, நன்றாக எழுதுகிறது. இதற்கு உயர்நிலை சாதனம் தேவை.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">சிறியது மற்றும் வேகமானது. அடிப்படை சாதனத்தில் விரைவான மாற்றங்களுக்கு இது சிறந்தது.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">படங்களைப் படிக்கக்கூடிய மிகச்சிறிய மாதிரி. இது ஒரு படத்தை விவரிக்கிறது, ஆனால் பெரும்பாலும் ஸ்கிரீன்ஷாட்டில் உள்ள உரையை தவறாகப் படிக்கிறது.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">Liquid AI-ன் LFM3. இது பதிலளிப்பதற்கு முன் சிந்திக்கும் மற்றும் அதன் அளவுக்கு ஏற்ப கருவிகளை நன்றாக அழைக்கும். நடுத்தர சாதனம் தேவை.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIA இன் ஜெம்மா 4 E4B இன் மறுபயிற்சி, வழிமுறைகளைப் பின்பற்றுவதற்கும் கருவிகளைப் பயன்படுத்துவதற்கும். உரை மட்டும், இதற்கு சக்திவாய்ந்த சாதனம் தேவை.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">மைக்ரோசாஃப்ட்டின் சிறிய Phi. இது அதன் அளவுக்கு நன்றாக எழுதுகிறது மற்றும் சிந்திக்கிறது, ஆனால் இதற்கு சக்திவாய்ந்த சாதனம் தேவை.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">அடிப்படை சாதனத்திலும் இயங்கக்கூடிய பொதுவான பயன்பாட்டு மாதிரி.</string>

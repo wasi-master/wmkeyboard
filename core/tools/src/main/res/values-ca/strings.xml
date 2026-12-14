@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Continua</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Explica</string>
     <string name="core_tools_ai_action_fix_grammar_label">Corregeix la gramàtica</string>
     <string name="core_tools_ai_action_formal_label">Formal</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">La sol·licitud ha fallat (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">La clau de l\'API ha estat rebutjada (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">S\'ha exhaurit el límit de velocitat o la quota diària (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons i Openverse no accepten més sol·licituds de la vostra xarxa en aquest moment (HTTP %1$d). Una xarxa mòbil o una VPN comparteix la seva adreça amb moltes persones. Torneu-ho a provar d\'aquí a uns minuts o afegiu un altre proveïdor a Configuració › Eines › Cerca web.</string>
     <string name="core_tools_error_photo_search_no_page">El lloc de cerca no ha enviat una pàgina de resultats. Pot ser que hagi canviat la manera en què obté fotografies. Proveu un lloc diferent.</string>
     <string name="core_tools_error_photo_search_no_server">Introduïu l\'adreça del vostre servidor de cerca a la configuració de l\'eina de la càmera</string>
     <string name="core_tools_error_photo_search_refused">El lloc de cerca no ha acceptat la foto (HTTP %1$d)</string>

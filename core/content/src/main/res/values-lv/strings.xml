@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Lietotne pazaudēja uzlīmi. Uzlīmes nosaukums nenorāda uz attēla failu.</string>
     <string name="core_content_sticker_repair_none_listed">Pakotnes failā nav uzskaitītas uzlīmes.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Lietotne atmeta \"%1$s\". To nevarēja lejupielādēt.</string>
     <string name="core_content_sticker_repair_not_saved">Lietotne noraidīja \"%1$s\". Lietotne to nevar saglabāt.</string>
     <string name="core_content_todo_reminder_done">Gatavs</string>
     <string name="core_content_todo_reminder_title">Darāmie darbi</string>

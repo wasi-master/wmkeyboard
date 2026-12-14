@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">আপনার ডিভাইসে পর্যাপ্ত স্টোরেজ নেই। প্রথমে প্রায় %1$s জিবি খালি করুন।</string>
     <string name="core_intel_llm_download_error_token_rejected">Hugging Face টোকেনটি গ্রহণ করেনি। টোকেনটি চেক করুন এবং আবার চেষ্টা করুন।</string>
     <string name="core_intel_llm_download_error_truncated">ডাউনলোডের সময় সংযোগ বিচ্ছিন্ন হয়েছে। চালিয়ে যেতে \'পুনরায় শুরু করুন\' চাপুন।</string>
+    <string name="core_intel_llm_engine_error_died_loading">অ্যান্ড্রয়েড শেষবার এই মডেলটি লোড করার সময় কীবোর্ড বন্ধ করে দিয়েছিল, সম্ভবত ফোনের মেমরি শেষ হয়ে যাওয়ার কারণে। একটি ছোট মডেল বা ছোট কন্টেন্ট সাইজ নির্বাচন করুন। এই মডেলটি আবার চেষ্টা করতে আবার জিজ্ঞাসা করুন।</string>
     <string name="core_intel_llm_engine_error_gpu">মডেলটি GPU-তে ব্যর্থ হয়েছে। GPU মেমরি সিস্টেম মেমরির চেয়ে অনেক ছোট। পরবর্তী প্রচেষ্টায় CPU ব্যবহার করা হবে। সবসময় CPU ব্যবহার করতে, সেটিংসে Compute-কে CPU-তে সেট করুন। আপনি একটি ছোট মডেলও নির্বাচন করতে পারেন।</string>
     <string name="core_intel_llm_engine_error_load">মডেলটি লোড হয়নি। ফাইলটি সম্ভবত ক্ষতিগ্রস্ত। সেটিংসে গিয়ে মডেলটি মুছে ফেলুন এবং আবার ডাউনলোড করুন।</string>
     <string name="core_intel_llm_engine_error_low_memory">এই মডেলটির জন্য প্রায় %1$s মেমরি প্রয়োজন, এবং %2$s খালি আছে। অন্যান্য অ্যাপ বন্ধ করুন, অথবা ছোট কোনো মডেল নির্বাচন করুন।</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">গুগলের সবচেয়ে ছোট জেম্মা। এটি সব ডিভাইসে দ্রুত কাজ করে।</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">সবচেয়ে নতুন জেম্মা জেনারেশন। এটি আপনার ডিভাইসে সেরা মানের পারফরম্যান্স দেয়।</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">সবচেয়ে বড় মডেল। এটি সবচেয়ে ভালো লেখে, কিন্তু এর জন্য একটি শক্তিশালী ডিভাইস প্রয়োজন।</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">টারনারি ওজন সহ ১.২ জিবি-তে সংকুচিত একটি ৪বি কুয়েন ৩.৫। এটি ছবি পড়তে পারে, উত্তর দেওয়ার আগে চিন্তা করে এবং টুল কল করে।</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">পূর্ববর্তী প্রজন্মের একটি ছোট Gemma। এই ফাইলের জন্য কোনো Hugging Face টোকেনের প্রয়োজন নেই।</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">ফোনের জন্য তৈরি লিকুইড এআই-এর মডেল। এটি দ্রুত উত্তর দেয় এবং এর আকার অনুযায়ী ভালো লেখে।</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI-এর সবচেয়ে ছোট মডেল। এটি একটি সাধারণ ডিভাইসে দ্রুত কাজ করে এবং ছোটখাটো পুনর্লিখনের জন্য ভালো।</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">ছবি এবং স্ক্রিনশট পড়ে, সেগুলোর ভেতরের পাঠ্যও পড়ে, এবং ভালোভাবে লেখে। এর জন্য একটি হাই-এন্ড ডিভাইসের প্রয়োজন।</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">ছোট এবং দ্রুত। এটি সাধারণ ডিভাইসে দ্রুত রিরাইট করার জন্য ভালো।</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">একটি খুব ছোট মডেল যা ছবি পড়তে পারে। এটি একটি ছবির বর্ণনা দেয়, তবে প্রায়শই স্ক্রিনশটের টেক্সট ভুল পড়ে।</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">Liquid AI-এর LFM3। এটি উত্তর দেওয়ার আগে চিন্তা করে এবং এর আকারের তুলনায় ভালভাবে টুল কল করতে পারে। একটি মাঝারি মানের ডিভাইস প্রয়োজন।</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">নির্দেশনা অনুসরণ এবং টুল ব্যবহারের জন্য Gemma 4 E4B-এর এনভিডিয়ার রিট্রেনিং। শুধুমাত্র পাঠ্য, এবং এর জন্য একটি শক্তিশালী ডিভাইস প্রয়োজন।</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">মাইক্রোসফটের ছোট ফাই। এটি এর আকারের জন্য ভাল লেখে এবং যুক্তি দেখায়, তবে এটি একটি শক্তিশালী ডিভাইসের প্রয়োজন।</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">একটি সাধারণ-উদ্দেশ্যের মডেল যা একটি সাধারণ ডিভাইসেও চলে।</string>

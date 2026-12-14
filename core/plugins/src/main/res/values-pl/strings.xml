@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Ta wtyczka nie posiada funkcji transform().</string>
     <string name="core_plugins_error_not_installed">Ta wtyczka nie jest zainstalowana.</string>
     <string name="core_plugins_error_not_ready">Wtyczki nadal się pobierają. Spróbuj ponownie za chwilę.</string>
+    <string name="core_plugins_error_not_ready_progress">Moduł obsługujący wtyczki nadal się pobiera, dotychczas %1$s%%. Spróbuj ponownie za chwilę.</string>
     <string name="core_plugins_error_preview_unreadable">Nie można odczytać pliku.</string>
     <string name="core_plugins_error_provider_too_long">Odpowiedź wtyczki była za długa.</string>
     <string name="core_plugins_error_provider_unreadable">Nie udało się odczytać odpowiedzi wtyczki.</string>
     <string name="core_plugins_error_runtime_failed_online">Środowisko wykonawcze wtyczki nie pobrało się. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Moduł obsługujący wtyczki znajduje się w telefonie, ale nie załadował się. Uruchom ponownie telefon i spróbuj ponownie. Jeśli nadal się nie ładuje, wyślij zgłoszenie z Ustawienia › Opcje › Diagnostyka, w którym podano przyczynę.</string>
+    <string name="core_plugins_error_runtime_not_started">Nie udało się uruchomić wtyczki. Otwórz ją ponownie. Jeśli nadal się nie uruchamia, wyślij raport z Ustawienia › O telefonie › Diagnostyka, zawierający przyczynę.</string>
     <string name="core_plugins_error_script_failed">Skrypt nie powiódł się.</string>
     <string name="core_plugins_error_script_missing">Brakuje skryptu dla tej wtyczki.</string>
     <string name="core_plugins_error_turned_off">Ta wtyczka jest wyłączona.</string>

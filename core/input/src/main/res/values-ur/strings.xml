@@ -103,7 +103,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall، جو کہ کانا-کانجی ماڈل ہے، نیورل کنورژن چلاتا ہے۔ CC BY-SA 4.0، مصنف کیتا میوا۔</string>
     <string name="core_input_zenz_pack_title">زینز ماڈل</string>
     <string name="core_input_zinnia_ja_pack_title">جاپانی ہینڈ رائٹنگ ماڈل</string>
-    <string name="core_input_zinnia_pack_subtitle">Zinnia کے لیے Tegaki پروجیکٹ کا ماڈل، جو ایک آف لائن لکھائی پہچاننے والا (handwriting recogniser) سسٹم ہے اور یہ ان چینی اور جاپانی الفاظ کو پڑھ سکتا ہے جنہیں ML Kit نہیں پڑھ سکتا۔</string>
     <string name="core_input_zinnia_zh_hans_pack_title">آسان چینی ہینڈ رائٹنگ ماڈل</string>
     <string name="core_input_zinnia_zh_hant_pack_title">روایتی چینی ہینڈ رائٹنگ ماڈل</string>
 </resources>

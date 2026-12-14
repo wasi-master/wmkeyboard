@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Este complemento no tiene función transform().</string>
     <string name="core_plugins_error_not_installed">Ese complemento no está instalado.</string>
     <string name="core_plugins_error_not_ready">Los complementos aún se están descargando. Vuelve a intentarlo en un momento.</string>
+    <string name="core_plugins_error_not_ready_progress">La parte que ejecuta los complementos aún se está descargando, %1$s%% hasta ahora. Inténtalo de nuevo en un momento.</string>
     <string name="core_plugins_error_preview_unreadable">No se pudo leer el archivo.</string>
     <string name="core_plugins_error_provider_too_long">La respuesta del complemento fue demasiado larga.</string>
     <string name="core_plugins_error_provider_unreadable">No se pudo leer la respuesta del complemento.</string>
     <string name="core_plugins_error_runtime_failed_online">El entorno de ejecución del complemento no se ha descargado. Comprueba la conexión y vuelve a intentarlo.</string>
+    <string name="core_plugins_error_runtime_not_loaded">El componente que ejecuta los complementos está en este teléfono, pero no se ha cargado. Reinicia el teléfono e inténtalo de nuevo. Si sigue sin cargarse, envía un informe desde Ajustes › Acerca de › Diagnóstico, que indica el motivo.</string>
+    <string name="core_plugins_error_runtime_not_started">El complemento no pudo iniciarse. Vúelvelo a abrir. Si aún así no se inicia, envía un informe desde Ajustes › Acerca de › Diagnóstico, que indica el motivo.</string>
     <string name="core_plugins_error_script_failed">El script falló.</string>
     <string name="core_plugins_error_script_missing">Falta el script para ese complemento.</string>
     <string name="core_plugins_error_turned_off">Ese complemento está desactivado.</string>

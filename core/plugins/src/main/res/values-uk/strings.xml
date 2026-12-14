@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Цей плагін не має функції transform().</string>
     <string name="core_plugins_error_not_installed">Цей плагін не встановлено.</string>
     <string name="core_plugins_error_not_ready">Плагіни все ще завантажуються. Спробуйте ще раз за хвилину.</string>
+    <string name="core_plugins_error_not_ready_progress">Компонент для запуску плагінів усе ще завантажується, завантажено %1$s%%. Спробуйте ще раз за хвилину.</string>
     <string name="core_plugins_error_preview_unreadable">Не вдалося прочитати файл.</string>
     <string name="core_plugins_error_provider_too_long">Відповідь плагіна була задовгою.</string>
     <string name="core_plugins_error_provider_unreadable">Не вдалося прочитати відповідь плагіна.</string>
     <string name="core_plugins_error_runtime_failed_online">Середовище виконання плагіна не завантажилося. Перевірте підключення та спробуйте знову.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Компонент для запуску плагінів є на цьому телефоні, але він не завантажився. Перезавантажте телефон і спробуйте знову. Якщо він усе одно не завантажується, надішліть звіт із розділу Налаштування › Про телефон › Діагностика, де вказано причину.</string>
+    <string name="core_plugins_error_runtime_not_started">Не вдалося запустити плагін. Відкрийте його знову. Якщо він усе одно не запускається, надішліть звіт із розділу Налаштування › Про програму › Діагностика з поясненням причини.</string>
     <string name="core_plugins_error_script_failed">Помилка виконання скрипта.</string>
     <string name="core_plugins_error_script_missing">Скрипт для цього плагіна відсутній.</string>
     <string name="core_plugins_error_turned_off">Цей плагін вимкнено.</string>

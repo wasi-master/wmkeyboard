@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">চালিয়ে যান</string>
+    <string name="core_tools_ai_action_emoji_label">ইমোজি</string>
     <string name="core_tools_ai_action_explain_label">ব্যাখ্যা করুন</string>
     <string name="core_tools_ai_action_fix_grammar_label">ব্যাকরণ ঠিক করুন</string>
     <string name="core_tools_ai_action_formal_label">আনুষ্ঠানিক</string>
@@ -355,6 +356,7 @@
     <string name="core_tools_error_http_failed">অনুরোধটি ব্যর্থ হয়েছে (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">এপিআই (API) কী প্রত্যাখ্যাত হয়েছে (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">রেট লিমিট বা দৈনিক কোটা শেষ হয়ে গেছে (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">উইকিমিডিয়া কমন্স এবং ওপেনভার্স এই মুহূর্তে আপনার নেটওয়ার্ক থেকে আর কোনো অনুরোধ গ্রহণ করছে না (HTTP %1$d)। একটি মোবাইল নেটওয়ার্ক বা ভিপিএন অনেক মানুষের সাথে এর ঠিকানা শেয়ার করে। কয়েক মিনিটের মধ্যে আবার চেষ্টা করুন, অথবা সেটিংস › টুলস › ওয়েব অনুসন্ধানে অন্য কোনো প্রদানকারী যোগ করুন।</string>
     <string name="core_tools_error_photo_search_no_page">সার্চ সাইটটি কোনো ফলাফল পৃষ্ঠা পাঠায়নি। এটি ছবি নেওয়ার পদ্ধতি পরিবর্তন করে থাকতে পারে। অন্য একটি সাইট চেষ্টা করুন।</string>
     <string name="core_tools_error_photo_search_no_server">ক্যামেরা টুলের সেটিংসে আপনার অনুসন্ধান সার্ভারের ঠিকানা লিখুন</string>
     <string name="core_tools_error_photo_search_refused">সার্চ সাইটটি ছবিটি গ্রহণ করেনি (HTTP %1$d)</string>

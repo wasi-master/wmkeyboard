@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Lanjutkan</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Jelaskan</string>
     <string name="core_tools_ai_action_fix_grammar_label">Perbaiki tata bahasa</string>
     <string name="core_tools_ai_action_formal_label">Formal</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Permintaan gagal (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">Kunci API ditolak (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Batas kecepatan atau kuota harian telah habis (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons dan Openverse tidak menerima permintaan lagi dari jaringan Anda saat ini (HTTP %1$d). Jaringan seluler atau VPN membagikan alamatnya dengan banyak orang. Coba lagi dalam beberapa menit, atau tambahkan penyedia lain di Setelan › Alat › Pencarian web.</string>
     <string name="core_tools_error_photo_search_no_page">Situs pencarian tidak mengirimkan halaman hasil. Situs tersebut mungkin telah mengubah cara menerima foto. Coba situs yang berbeda.</string>
     <string name="core_tools_error_photo_search_no_server">Masukkan alamat server pencarian Anda di setelan alat kamera</string>
     <string name="core_tools_error_photo_search_refused">Situs pencarian tidak menerima foto tersebut (HTTP %1$d)</string>

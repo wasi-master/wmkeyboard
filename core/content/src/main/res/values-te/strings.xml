@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">యాప్ ఒక స్టిక్కర్‌ను వదిలివేసింది. స్టిక్కర్ పేరు ఏ ఇమేజ్ ఫైల్‌ను సూచించడం లేదు.</string>
     <string name="core_content_sticker_repair_none_listed">ప్యాక్ ఫైల్‌లో స్టిక్కర్లు ఏవీ లేవు.</string>
+    <string name="core_content_sticker_repair_not_downloaded">యాప్ \"%1$s\" ని తొలగించింది. దీన్ని డౌన్‌లోడ్ చేయడం సాధ్యం కాలేదు.</string>
     <string name="core_content_sticker_repair_not_saved">యాప్ \"%1$s\"ని వదిలివేసింది. యాప్ దీన్ని సేవ్ చేయలేదు.</string>
     <string name="core_content_todo_reminder_done">" పూర్తయింది"</string>
     <string name="core_content_todo_reminder_title">చేయవలసిన పనులు</string>

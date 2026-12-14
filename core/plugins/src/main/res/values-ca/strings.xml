@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Aquest connector no té cap funció transform().</string>
     <string name="core_plugins_error_not_installed">Aquest connector no està instal·lat.</string>
     <string name="core_plugins_error_not_ready">Els complements encara s\'estan baixant. Torneu-ho a provar d\'aquí a un moment.</string>
+    <string name="core_plugins_error_not_ready_progress">La part que executa els connectors s\'està descarregant, un %1$s%% fins ara. Torna-ho a provar d\'aquí a un moment.</string>
     <string name="core_plugins_error_preview_unreadable">No s\'ha pogut llegir el fitxer.</string>
     <string name="core_plugins_error_provider_too_long">La resposta del connector era massa llarga.</string>
     <string name="core_plugins_error_provider_unreadable">No s\'ha pogut llegir la resposta del complement.</string>
     <string name="core_plugins_error_runtime_failed_online">L\'entorn d\'execució del connector no s\'ha pogut descarregar. Comproveu la connexió i torneu-ho a provar.</string>
+    <string name="core_plugins_error_runtime_not_loaded">La part que executa els connectors és en aquest telèfon, però no s\'ha carregat. Reinicieu el telèfon i torneu-ho a provar. Si encara no es carrega, envieu un informe des de Configuració › Quant a › Diagnòstic, que indica el motiu.</string>
+    <string name="core_plugins_error_runtime_not_started">No s\'ha pogut iniciar el connector. Torneu-lo a obrir. Si continua sense iniciar-se, envieu un informe des de Configuració › Quant a › Diagnòstic, on s\'indica el motiu.</string>
     <string name="core_plugins_error_script_failed">L\'script ha fallat.</string>
     <string name="core_plugins_error_script_missing">Falta l\'script per a aquest connector.</string>
     <string name="core_plugins_error_turned_off">Aquest connector està desactivat.</string>

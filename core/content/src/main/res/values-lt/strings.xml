@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Programėlė prarado lipduką. Lipduko pavadinime nėra nurodyto vaizdo failo.</string>
     <string name="core_content_sticker_repair_none_listed">Paketo faile nėra nurodytų lipdukų.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Programėlė pašalino „%1$s“. Nepavyko jo atsisiųsti.</string>
     <string name="core_content_sticker_repair_not_saved">Programa atmetė „%1$s“. Programa negali jo išsaugoti.</string>
     <string name="core_content_todo_reminder_done">Atlikta</string>
     <string name="core_content_todo_reminder_title">Darbų sąrašas</string>

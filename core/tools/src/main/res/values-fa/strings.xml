@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">ادامه</string>
+    <string name="core_tools_ai_action_emoji_label">اموجی</string>
     <string name="core_tools_ai_action_explain_label">توضیح</string>
     <string name="core_tools_ai_action_fix_grammar_label">اصلاح دستور زبان</string>
     <string name="core_tools_ai_action_formal_label">رسمی</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">درخواست ناموفق بود (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">کلید API رد شد (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">محدودیت نرخ یا سهمیه روزانه به پایان رسیده است (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">ویکی‌مدیا کامنز و اوپن‌ورس در حال حاضر درخواست‌های بیشتری را از شبکه شما نمی‌پذیرند (HTTP %1$d). یک شبکه تلفن همراه یا VPN آدرس خود را با افراد زیادی به اشتراک می‌گذارد. چند دقیقه دیگر دوباره امتحان کنید، یا ارائه‌دهنده دیگری را در تنظیمات › ابزارها › جستجوی وب اضافه کنید.</string>
     <string name="core_tools_error_photo_search_no_page">سایت جستجو صفحه نتایج را ارسال نکرد. ممکن است نحوه دریافت عکس‌ها را تغییر داده باشد. سایت دیگری را امتحان کنید.</string>
     <string name="core_tools_error_photo_search_no_server">آدرس سرور جستجوی خود را در تنظیمات ابزار دوربین وارد کنید</string>
     <string name="core_tools_error_photo_search_refused">سایت جستجو عکس را نپذیرفت (HTTP %1$d)</string>

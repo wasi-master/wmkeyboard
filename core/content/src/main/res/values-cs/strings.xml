@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Aplikace zahodila nálepku. Nálepka neobsahuje název žádného souboru obrázku.</string>
     <string name="core_content_sticker_repair_none_listed">Soubor balíčku neobsahuje žádné nálepky.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Aplikace odstranila položku „%1$s“. Nepodařilo se ji stáhnout.</string>
     <string name="core_content_sticker_repair_not_saved">Aplikace zahodila \"%1$s\". Aplikace jej nemůže uložit.</string>
     <string name="core_content_todo_reminder_done">Hotovo</string>
     <string name="core_content_todo_reminder_title">Úkoly</string>

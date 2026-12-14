@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">ॲपने एक स्टिकर काढून टाकले आहे. स्टिकरच्या नावात कोणतीही प्रतिमा फाईल नाही.</string>
     <string name="core_content_sticker_repair_none_listed">पॅक फाईलमध्ये कोणतेही स्टिकर्स सूचीबद्ध नाहीत.</string>
+    <string name="core_content_sticker_repair_not_downloaded">अ‍ॅप ने \"%1$s\" काढून टाकले आहे. ते डाउनलोड केले जाऊ शकले नाही.</string>
     <string name="core_content_sticker_repair_not_saved">ॲपने \"%1$s\" काढून टाकले. ॲप ते सेव्ह करू शकत नाही.</string>
     <string name="core_content_todo_reminder_done">पूर्ण झाले</string>
     <string name="core_content_todo_reminder_title">करावयाची कामे</string>

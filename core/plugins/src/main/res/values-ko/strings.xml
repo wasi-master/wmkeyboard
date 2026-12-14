@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">이 플러그인에는 transform() 함수가 없습니다.</string>
     <string name="core_plugins_error_not_installed">해당 플러그인이 설치되지 않았습니다.</string>
     <string name="core_plugins_error_not_ready">플러그인을 다운로드하는 중입니다. 잠시 후 다시 시도하세요.</string>
+    <string name="core_plugins_error_not_ready_progress">플러그인을 실행하는 구성 요소를 다운로드하는 중입니다. 현재 %1$s%% 완료되었습니다. 잠시 후 다시 시도하세요.</string>
     <string name="core_plugins_error_preview_unreadable">파일을 읽을 수 없습니다.</string>
     <string name="core_plugins_error_provider_too_long">플러그인의 응답이 너무 깁니다.</string>
     <string name="core_plugins_error_provider_unreadable">플러그인의 응답을 읽을 수 없습니다.</string>
     <string name="core_plugins_error_runtime_failed_online">플러그인 런타임을 다운로드하지 못했습니다. 연결을 확인한 후 다시 시도하세요.</string>
+    <string name="core_plugins_error_runtime_not_loaded">플러그인을 실행하는 구성 요소가 이 휴대폰에 있지만 로드되지 않았습니다. 휴대폰을 재시작한 후 다시 시도하세요. 여전히 로드되지 않는 경우 설정 › 정보 › 진단에서 이유를 확인하여 보고서를 보내주세요.</string>
+    <string name="core_plugins_error_runtime_not_started">플러그인을 시작할 수 없습니다. 다시 여세요. 그래도 시작되지 않으면 \'설정 › 정보 › 진단\'에서 이유를 확인하고 보고서를 보내세요.</string>
     <string name="core_plugins_error_script_failed">스크립트가 실패했습니다.</string>
     <string name="core_plugins_error_script_missing">해당 플러그인의 스크립트가 없습니다.</string>
     <string name="core_plugins_error_turned_off">해당 플러그인이 꺼져 있습니다.</string>

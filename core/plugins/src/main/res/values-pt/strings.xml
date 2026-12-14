@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Este plugin não tem a função transform().</string>
     <string name="core_plugins_error_not_installed">Esse plugin não está instalado.</string>
     <string name="core_plugins_error_not_ready">Os plugins ainda estão sendo baixados. Tente novamente em instantes.</string>
+    <string name="core_plugins_error_not_ready_progress">A parte que executa os plug-ins ainda está a transferir, %1$s%% até agora. Tente novamente daqui a pouco.</string>
     <string name="core_plugins_error_preview_unreadable">O arquivo não pôde ser lido.</string>
     <string name="core_plugins_error_provider_too_long">A resposta do plugin era muito longa.</string>
     <string name="core_plugins_error_provider_unreadable">A resposta do plugin não pôde ser lida.</string>
     <string name="core_plugins_error_runtime_failed_online">O tempo de execução do plug-in não foi baixado. Verifique a conexão e tente novamente.</string>
+    <string name="core_plugins_error_runtime_not_loaded">A parte que executa os plugins está neste telemóvel, mas não foi carregada. Reinicie o telemóvel e tente novamente. Se ainda assim não carregar, envie um relatório em Definições › Sobre › Diagnóstico, que indica o motivo.</string>
+    <string name="core_plugins_error_runtime_not_started">Não foi possível iniciar o plugin. Abra-o novamente. Se ainda assim não iniciar, envie um relatório em Configurações › Sobre › Diagnóstico, informando o motivo.</string>
     <string name="core_plugins_error_script_failed">O script falhou.</string>
     <string name="core_plugins_error_script_missing">O script para esse plugin está faltando.</string>
     <string name="core_plugins_error_turned_off">Esse plugin está desativado.</string>

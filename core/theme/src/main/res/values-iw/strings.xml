@@ -4,6 +4,7 @@
      or put it in strings_by_hand.xml beside this file instead: the next pull keeps
      either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_theme_builtin_all_black_label">שחור מלא</string>
     <string name="core_theme_builtin_aurora_label">אורורה</string>
     <string name="core_theme_builtin_berry_label">ברי</string>
     <string name="core_theme_builtin_blocks_basalt_label">בזלת</string>

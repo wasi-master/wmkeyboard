@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">Não há armazenamento suficiente no seu dispositivo. Libere cerca de %1$s GB primeiro.</string>
     <string name="core_intel_llm_download_error_token_rejected">O Hugging Face não aceitou o token. Verifique o token e tente novamente.</string>
     <string name="core_intel_llm_download_error_truncated">A ligação foi interrompida durante a transferência. Prima Retomar para continuar.</string>
+    <string name="core_intel_llm_engine_error_died_loading">O Android fechou o teclado da última vez que carregou este modelo, muito provavelmente porque o telefone ficou sem memória. Selecione um modelo menor ou um tamanho de contexto menor. Pergunte novamente para tentar este modelo mais uma vez.</string>
     <string name="core_intel_llm_engine_error_gpu">O modelo falhou na GPU. A memória da GPU é muito menor do que a memória do sistema. A próxima tentativa utilizará a CPU. Para utilizar sempre a CPU, defina o Cálculo para CPU nas definições. Também pode selecionar um modelo mais pequeno.</string>
     <string name="core_intel_llm_engine_error_load">O modelo não carregou. O arquivo provavelmente está danificado. Exclua o modelo nas configurações e baixe-o novamente.</string>
     <string name="core_intel_llm_engine_error_low_memory">Este modelo precisa de cerca de %1$s de memória, e %2$s está livre. Feche outros aplicativos ou selecione um modelo menor.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">O menor Gemma do Google. É rápido em todos os dispositivos.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">A mais nova geração Gemma. Oferece qualidade superior no seu dispositivo.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">O maior modelo. Escreve melhor, mas precisa de um dispositivo potente.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">Um Qwen3.5 de 4B compactado em 1,2 GB com pesos ternários. Ele lê imagens, pensa antes de responder e chama ferramentas.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Uma pequena Gemma da geração anterior. Não é necessário nenhum token do Hugging Face para este ficheiro.</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">O modelo da Liquid AI criado para telefones. Ele responde rapidamente e escreve bem para o seu tamanho.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">O menor modelo da Liquid AI. É rápido em um dispositivo básico e bom para reescritas curtas.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Lê imagens e capturas de tela, incluindo o texto nelas, e escreve muito bem. Requer um dispositivo de alto desempenho.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Pequeno e rápido. É bom para reescritas rápidas em um dispositivo básico.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Um modelo muito pequeno capaz de ler imagens. Ele descreve uma imagem, mas frequentemente lê incorretamente o texto em capturas de tela.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">LFM3 da Liquid AI. Pensa antes de responder e usa ferramentas muito bem para o seu tamanho. Requer um dispositivo intermediário.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">Reaproveitamento da NVIDIA do Gemma 4 E4B para seguir instruções e usar ferramentas. Apenas texto, e requer um dispositivo potente.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">O pequeno Phi da Microsoft. Ele escreve e raciocina bem para o seu tamanho, mas precisa de um dispositivo potente.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Um modelo de uso geral que ainda cabe em um dispositivo básico.</string>

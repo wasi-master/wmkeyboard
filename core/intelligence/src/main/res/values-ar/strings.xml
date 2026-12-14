@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">لا توجد مساحة تخزين كافية على جهازك. قم بتفريغ حوالي %1$s جيجابايت أولاً.</string>
     <string name="core_intel_llm_download_error_token_rejected">لم تقبل Hugging Face الرمز المميز. تحقق من الرمز وحاول مرة أخرى.</string>
     <string name="core_intel_llm_download_error_truncated">توقف الاتصال أثناء التنزيل. اضغط على استئناف للمتابعة.</string>
+    <string name="core_intel_llm_engine_error_died_loading">أغلق Android لوحة المفاتيح في المرة الأخيرة التي قام فيها بتحميل هذا النموذج، ويرجع ذلك على الأرجح إلى نفاد ذاكرة الهاتف. حدد نموذجًا أصغر، أو حجم سياق أصغر. اطلب مرة أخرى لتجربة هذا النموذج مرة أخرى.</string>
     <string name="core_intel_llm_engine_error_gpu">فشل النموذج على وحدة معالجة الرسومات (GPU). ذاكرة وحدة معالجة الرسومات أصغر بكثير من ذاكرة النظام. المحاولة التالية ستستخدم وحدة المعالجة المركزية (CPU). لاستخدام وحدة المعالجة المركزية دائمًا، اضبط الحساب على CPU في الإعدادات. يمكنك أيضًا اختيار نموذج أصغر.</string>
     <string name="core_intel_llm_engine_error_load">لم يتم تحميل النموذج. من المحتمل أن الملف تالف. احذف النموذج من الإعدادات وقم بتنزيله مرة أخرى.</string>
     <string name="core_intel_llm_engine_error_low_memory">يحتاج هذا النموذج إلى حوالي %1$s من الذاكرة، والمتاح هو %2$s. أغلق التطبيقات الأخرى، أو اختر نموذجًا أصغر.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">أصغر نموذج Gemma من Google. إنه سريع على جميع الأجهزة.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">أحدث جيل من Gemma. يمنحك جودة عالية على جهازك.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">النموذج الأكبر. يكتب بشكل أفضل، لكنه يحتاج إلى جهاز قوي.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">نموذج Qwen3.5 بحجم 4 مليارات معامل تم ضغطه ليصبح 1.2 غيغابايت بأوزان ثلاثية. يقرأ الصور، ويفكر قبل الإجابة، ويستدعي الأدوات.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">نموذج Gemma صغير من الجيل السابق. لا يلزم وجود رمز Hugging Face لهذا الملف.</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">نموذج Liquid AI المصمم للهواتف. يجيب بسرعة ويكتب بشكل جيد مقارنة بحجمه.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">أصغر نموذج لشركة Liquid AI. إنه سريع على جهاز أساسي وجيد لإعادة الصياغة القصيرة.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">يقرأ الصور ولقطات الشاشة والنص الموجود فيها أيضاً، ويكتابة بشكل جيد. يحتاج إلى جهاز عالي الأداء.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">صغير وسريع. إنه جيد لإعادة الكتابة السريعة على جهاز أساسي.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">نموذج صغير جداً يمكنه قراءة الصور. يصف الصورة، لكنه غالباً ما يسيء قراءة النص الموجود في لقطة الشاشة.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">نموذج LFM3 من Liquid AI. يفكر قبل أن يجيب ويستدعي الأدوات بشكل جيد مقارنة بحجمه. يحتاج إلى جهاز متوسط الأداء.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">إعادة تدريب NVIDIA لنموذج Gemma 4 E4B لمتابعة التعليمات واستخدام الأدوات. للنصوص فقط، ويتطلب جهازاً قوياً.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">نموذج Phi الصغير من Microsoft. يكتب ويفكر بشكل جيد بالنسبة لحجمه، لكنه يحتاج إلى جهاز قوي.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">نموذج متعدد الأغراض يناسب الأجهزة الأساسية.</string>

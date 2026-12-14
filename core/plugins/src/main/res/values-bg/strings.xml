@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Тази приставка няма функция transform().</string>
     <string name="core_plugins_error_not_installed">Тази добавка не е инсталирана.</string>
     <string name="core_plugins_error_not_ready">Приставките все още се изтеглят. Опитайте отново след малко.</string>
+    <string name="core_plugins_error_not_ready_progress">Частта, която изпълнява плъгините, все още се изтегля, досега %1$s%%. Опитайте отново след малко.</string>
     <string name="core_plugins_error_preview_unreadable">Файлът не можа да бъде прочетен.</string>
     <string name="core_plugins_error_provider_too_long">Отговорът на приставката беше твърде дълъг.</string>
     <string name="core_plugins_error_provider_unreadable">Отговорът на плъгина не можа да бъде прочетен.</string>
     <string name="core_plugins_error_runtime_failed_online">Средата за изпълнение на плъгини не се изтегли. Проверете връзката и опитайте отново.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Частта, която изпълнява плъгини, е на този телефон, но не се зареди. Рестартирайте телефона и опитайте отново. Ако все още не се зареди, изпратете отчет от Настройки › Относно › Диагностика, където се посочва защо.</string>
+    <string name="core_plugins_error_runtime_not_started">Плъгинът не можа да бъде стартиран. Отворете го отново. Ако все още не стартира, изпратете отчет от „Настройки › Относно › Диагностика“, който посочва защо.</string>
     <string name="core_plugins_error_script_failed">Скриптът се провали.</string>
     <string name="core_plugins_error_script_missing">Скриптът за тази добавка липсва.</string>
     <string name="core_plugins_error_turned_off">Тази добавка е изключена.</string>

@@ -21,7 +21,6 @@
     <string name="core_settings_clip_shortcut_select_label">Selectează</string>
     <string name="core_settings_clip_swipe_pin_left_label">Fixare la stânga, ștergere la dreapta</string>
     <string name="core_settings_clip_swipe_pin_off_label">Ștergere în ambele direcții</string>
-    <string name="core_settings_clip_swipe_pin_right_label">Fixare la dreapta, ștergere la stânga</string>
     <string name="core_settings_clip_time_copied_label">Timp copiat</string>
     <string name="core_settings_clip_time_expires_label">Timp rămas</string>
     <string name="core_settings_clip_time_off_label">Niciunul</string>

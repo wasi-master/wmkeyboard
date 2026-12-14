@@ -261,6 +261,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">L\'app ha perso uno sticker. Il nome dello sticker non corrisponde ad alcun file immagine.</string>
     <string name="core_content_sticker_repair_none_listed">Il file del pacchetto non elenca alcun adesivo.</string>
+    <string name="core_content_sticker_repair_not_downloaded">L\'app ha rimosso \"%1$s\". Impossibile scaricarlo.</string>
     <string name="core_content_sticker_repair_not_saved">L\'app ha rimosso \"%1$s\". L\'app non può salvarlo.</string>
     <string name="core_content_todo_reminder_done">Completato</string>
     <string name="core_content_todo_reminder_title">Promemoria</string>

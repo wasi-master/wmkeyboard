@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">لا يحتوي هذا البرنامج المساعد على وظيفة transform().</string>
     <string name="core_plugins_error_not_installed">هذه الإضافة غير مثبتة.</string>
     <string name="core_plugins_error_not_ready">جاري تنزيل المكونات الإضافية. حاول مرة أخرى بعد قليل.</string>
+    <string name="core_plugins_error_not_ready_progress">الجزء المسؤول عن تشغيل المكونات الإضافية قيد التحميل الآن، بنسبة %1$s%% حتى الآن. حاول مرة أخرى بعد قليل.</string>
     <string name="core_plugins_error_preview_unreadable">تعذر قراءة الملف.</string>
     <string name="core_plugins_error_provider_too_long">كان رد المكون الإضافي طويلاً جداً.</string>
     <string name="core_plugins_error_provider_unreadable">تعذر قراءة رد الملحق.</string>
     <string name="core_plugins_error_runtime_failed_online">لم يتم تنزيل وقت تشغيل الملحق. تحقق من الاتصال، ثم حاول مرة أخرى.</string>
+    <string name="core_plugins_error_runtime_not_loaded">الجزء الذي يشغل الإضافات موجود على هذا الهاتف، لكنه لم يتحمل. أعد تشغيل الهاتف وحاول مرة أخرى. إذا كان لا يزال غير محمل، فأرسل تقريرًا من الإعدادات › حول › التشخيص، والذي يوضح السبب.</string>
+    <string name="core_plugins_error_runtime_not_started">تعذر بدء تشغيل المكون الإضافي. فتحه مرة أخرى. إذا لم يتم تشغيله بعد، أرسل تقريراً من الإعدادات › حول › التشخيص، والذي يوضح السبب.</string>
     <string name="core_plugins_error_script_failed">فشل البرنامج النصي.</string>
     <string name="core_plugins_error_script_missing">البرنامج النصي لهذه الإضافة مفقود.</string>
     <string name="core_plugins_error_turned_off">هذه الإضافة متوقفة.</string>

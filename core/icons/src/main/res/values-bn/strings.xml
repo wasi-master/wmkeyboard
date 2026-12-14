@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">ক্যাপস লক</string>
     <string name="core_icons_slot_emoji_activities_label">কার্যকলাপ</string>
     <string name="core_icons_slot_emoji_animals_label">প্রাণী</string>
+    <string name="core_icons_slot_emoji_favourites_label">পছন্দের তালিকা</string>
     <string name="core_icons_slot_emoji_flags_label">পতাকা</string>
     <string name="core_icons_slot_emoji_food_label">খাবার</string>
     <string name="core_icons_slot_emoji_key_label">ইমোজি কী</string>

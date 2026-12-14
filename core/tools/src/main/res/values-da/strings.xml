@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Fortsæt</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Forklar</string>
     <string name="core_tools_ai_action_fix_grammar_label">Ret grammatik</string>
     <string name="core_tools_ai_action_formal_label">Formel</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Anmodningen fejlede (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API-nøglen blev afvist (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Hastighedsbegrænsningen eller den daglige kvote er opbrugt (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons og Openverse tager ikke imod flere anmodninger fra dit netværk lige nu (HTTP %1$d). Et mobilnetværk eller en VPN deler sin adresse med mange mennesker. Prøv igen om et par minutter, eller tilføj en anden udbyder under Indstillinger › Værktøjer › Websøgning.</string>
     <string name="core_tools_error_photo_search_no_page">Søgesiden sendte ikke en resultatside. Den kan have ændret, hvordan den håndterer fotos. Prøv en anden side.</string>
     <string name="core_tools_error_photo_search_no_server">Indtast adressen på din søgeserver i indstillingerne for kameraværktøjet</string>
     <string name="core_tools_error_photo_search_refused">Søgesiden accepterede ikke billedet (HTTP %1$d)</string>

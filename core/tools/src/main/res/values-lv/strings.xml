@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Turpināt</string>
+    <string name="core_tools_ai_action_emoji_label">Emocijzīme</string>
     <string name="core_tools_ai_action_explain_label">Izskaidrot</string>
     <string name="core_tools_ai_action_fix_grammar_label">Labot gramatiku</string>
     <string name="core_tools_ai_action_formal_label">Formāls</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Pieprasījums neizdevās (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API atslēga tika noraidīta (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Ātruma ierobežojums vai dienas kvota ir izsmelta (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons un Openverse pašlaik nepieņem vairāk pieprasījumu no jūsu tīkla (HTTP %1$d). Mobilais tīkls vai VPN koplieto savu adresi ar daudziem cilvēkiem. Mēģiniet vēlreiz pēc dažām minūtēm vai pievienojiet citu nodrošinātāju sadaļā Iestatījumi › Rīki › Tīmekļa meklēšana.</string>
     <string name="core_tools_error_photo_search_no_page">Meklēšanas vietne nenosūtīja rezultātu lapu. Iespējams, ir mainījies veids, kā tā apstrādā fotoattēlus. Izmēģiniet citu vietni.</string>
     <string name="core_tools_error_photo_search_no_server">Kameras rīka iestatījumos ievadiet sava meklēšanas servera adresi</string>
     <string name="core_tools_error_photo_search_refused">Meklēšanas vietne nepieņēma fotoattēlu (HTTP %1$d)</string>

@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">આ પ્લગઇનમાં કોઈ transform() ફંક્શન નથી.</string>
     <string name="core_plugins_error_not_installed">તે પ્લગઇન ઇન્સ્ટોલ કરેલ નથી.</string>
     <string name="core_plugins_error_not_ready">પ્લગઇન્સ હજુ પણ ડાઉનલોડ થઈ રહ્યા છે. થોડીવાર પછી ફરી પ્રયાસ કરો.</string>
+    <string name="core_plugins_error_not_ready_progress">પ્લગઇન્સ ચલાવતો ભાગ હજુ પણ ડાઉનલોડ થઈ રહ્યો છે, અત્યાર સુધીમાં %1$s%%. થોડીવાર પછી ફરી પ્રયાસ કરો.</string>
     <string name="core_plugins_error_preview_unreadable">ફાઇલ વાંચી શકાઈ નથી.</string>
     <string name="core_plugins_error_provider_too_long">પ્લગઇનનો જવાબ ખૂબ લાંબો હતો.</string>
     <string name="core_plugins_error_provider_unreadable">પ્લગઇનનો જવાબ વાંચી શકાયો નથી.</string>
     <string name="core_plugins_error_runtime_failed_online">પ્લગઇન રનટાઇમ ડાઉનલોડ થયો નથી. કનેક્શન તપાસો, પછી ફરી પ્રયાસ કરો.</string>
+    <string name="core_plugins_error_runtime_not_loaded">પ્લગઇન્સ ચલાવતો ભાગ આ ફોનમાં છે, પરંતુ તે લોડ થયો નથી. ફોનને રીસ્ટાર્ટ કરો અને ફરી પ્રયાસ કરો. જો તે હજી પણ લોડ થતો નથી, તો સેટિંગ્સ › વિશે › ડાયગ્નોસ્ટિક્સમાંથી રિપોર્ટ મોકલો, જે જણાવે છે કે શા માટે.</string>
+    <string name="core_plugins_error_runtime_not_started">પ્લગઇન શરૂ કરી શકાયું નથી. તેને ફરીથી ખોલો. જો તે હજી પણ શરૂ ન થાય, તો સેટિંગ્સ › વિશે › ડાયગ્નોસ્ટિક્સમાંથી રિપોર્ટ મોકલો, જે જણાવે છે કે શા માટે.</string>
     <string name="core_plugins_error_script_failed">સ્ક્રિપ્ટ નિષ્ફળ ગઈ.</string>
     <string name="core_plugins_error_script_missing">તે પ્લગિન માટેની સ્ક્રિપ્ટ ખૂટે છે.</string>
     <string name="core_plugins_error_turned_off">તે પ્લગિન બંધ છે.</string>

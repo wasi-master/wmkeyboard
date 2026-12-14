@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">ಈ ಪ್ಲಗಿನ್ ಯಾವುದೇ transform() ಕಾರ್ಯವನ್ನು ಹೊಂದಿಲ್ಲ.</string>
     <string name="core_plugins_error_not_installed">ಆ ಪ್ಲಗಿನ್ ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿಲ್ಲ.</string>
     <string name="core_plugins_error_not_ready">ಪ್ಲಗ್‌ಇನ್‌ಗಳು ಇನ್ನೂ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿವೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="core_plugins_error_not_ready_progress">ಪ್ಲಗಿನ್‌ಗಳನ್ನು ರನ್ ಮಾಡುವ ಭಾಗವು ಇನ್ನೂ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ, ಇದುವರೆಗೆ %1$s%% ಆಗಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="core_plugins_error_preview_unreadable">ಫೈಲ್ ಅನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="core_plugins_error_provider_too_long">ಪ್ಲಗಿನ್‌ನ ಉತ್ತರವು ತುಂಬಾ ದೀರ್ಘವಾಗಿದೆ.</string>
     <string name="core_plugins_error_provider_unreadable">ಪ್ಲಗಿನ್‌ನ ಉತ್ತರವನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="core_plugins_error_runtime_failed_online">ಪ್ಲಗಿನ್ ರನ್‌ಟೈಮ್ ಡೌನ್‌ಲೋಡ್ ಆಗಿಲ್ಲ. ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="core_plugins_error_runtime_not_loaded">ಪ್ಲಗಿನ್‌ಗಳನ್ನು ರನ್ ಮಾಡುವ ಭಾಗವು ಈ ಫೋನ್‌ನಲ್ಲಿದೆ, ಆದರೆ ಅದು ಲೋಡ್ ಆಗಿಲ್ಲ. ಫೋನ್ ಅನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. ಇದು ಇನ್ನೂ ಲೋಡ್ ಆಗದಿದ್ದರೆ, ಸೆಟ್ಟಿಂಗ್‌ಗಳು › ಕುರಿತು › ಡಯಾಗ್ನೋಸ್ಟಿಕ್ಸ್‌ನಿಂದ ವರದಿಯನ್ನು ಕಳುಹಿಸಿ, ಅದು ಕಾರಣವನ್ನು ತಿಳಿಸುತ್ತದೆ.</string>
+    <string name="core_plugins_error_runtime_not_started">ಪ್ಲಗ್‌ಇನ್ ಅನ್ನು ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಅದನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ. ಇದು ಇನ್ನೂ ಪ್ರಾರಂಭವಾಗದಿದ್ದರೆ, ಸೆಟ್ಟಿಂಗ್‌ಗಳು › ಕುರಿತು › ರೋಗನಿರ್ಣಯದಿಂದ ಕಾರಣವನ್ನು ತಿಳಿಸುವ ವರದಿಯನ್ನು ಕಳುಹಿಸಿ.</string>
     <string name="core_plugins_error_script_failed">ಸ್ಕ್ರಿಪ್ಟ್ ವಿಫಲವಾಗಿದೆ.</string>
     <string name="core_plugins_error_script_missing">ಆ ಪ್ಲಗಿನ್‌ಗಾಗಿ ಸ್ಕ್ರಿಪ್ಟ್ ಕಾಣೆಯಾಗಿದೆ.</string>
     <string name="core_plugins_error_turned_off">ಆ ಪ್ಲಗಿನ್ ಅನ್ನು ಆಫ್ ಮಾಡಲಾಗಿದೆ.</string>

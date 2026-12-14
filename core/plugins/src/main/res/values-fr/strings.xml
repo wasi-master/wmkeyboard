@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Ce plugin n\'a pas de fonction transform().</string>
     <string name="core_plugins_error_not_installed">Ce plugin n\'est pas installé.</string>
     <string name="core_plugins_error_not_ready">Les plugins sont encore en cours de téléchargement. Réessayez dans un instant.</string>
+    <string name="core_plugins_error_not_ready_progress">La partie qui exécute les plugins est toujours en cours de téléchargement, %1$s%% jusqu\'à présent. Réessayez dans un moment.</string>
     <string name="core_plugins_error_preview_unreadable">Le fichier n\'a pas pu être lu.</string>
     <string name="core_plugins_error_provider_too_long">La réponse du plugin était trop longue.</string>
     <string name="core_plugins_error_provider_unreadable">Impossible de lire la rÃ©ponse du gestionnaire.</string>
     <string name="core_plugins_error_runtime_failed_online">Le runtime du plugin n\'a pas pu 3 tre t3 l3 charg3 . V3 rifiez la connexion, puis r3 essayez.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Le composant qui exécute les plugins se trouve sur ce téléphone, mais il n\'a pas pu se charger. Redémarrez le téléphone et réessayez. S\'il ne se charge toujours pas, envoyez un rapport depuis Paramètres › À propos › Diagnostics, qui indique la raison.</string>
+    <string name="core_plugins_error_runtime_not_started">Le plugin n\'a pas pu démarrer. Ouvrez-le à nouveau. S\'il ne démarre toujours pas, envoyez un rapport depuis Paramètres › À propos › Diagnostics, qui en indique la raison.</string>
     <string name="core_plugins_error_script_failed">Le script a échoué.</string>
     <string name="core_plugins_error_script_missing">Le script pour ce plugin est manquant.</string>
     <string name="core_plugins_error_turned_off">Ce plugin est désactivé.</string>

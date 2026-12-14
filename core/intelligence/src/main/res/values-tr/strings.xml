@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">Cihazınızda yeterli depolama alanı yok. Önce yaklaşık %1$s GB boşaltın.</string>
     <string name="core_intel_llm_download_error_token_rejected">Hugging Face belirteci kabul etmedi. Belirteci kontrol edin ve tekrar deneyin.</string>
     <string name="core_intel_llm_download_error_truncated">İndirme sırasında bağlantı kesildi. Devam etmek için Sürdür\'e basın.</string>
+    <string name="core_intel_llm_engine_error_died_loading">Android, bu modeli en son yüklediğinde klavyeyi kapattı; bunun nedeni büyük olasılıkla telefonun belleğinin tükenmiş olmasıdır. Daha küçük bir model veya daha küçük bir Bağlam boyutu seçin. Bu modeli bir kez daha denemek için tekrar sorun.</string>
     <string name="core_intel_llm_engine_error_gpu">Model GPU üzerinde başarısız oldu. GPU belleği sistem belleğinden çok daha küçüktür. Bir sonraki deneme CPU\'yu kullanacaktır. Her zaman CPU\'yu kullanmak için ayarlardan Hesaplama\'yı CPU olarak ayarlayın. Ayrıca daha küçük bir model de seçebilirsiniz.</string>
     <string name="core_intel_llm_engine_error_load">Model yüklenemedi. Dosya muhtemelen hasarlı. Ayarlardan modeli silin ve tekrar indirin.</string>
     <string name="core_intel_llm_engine_error_low_memory">Bu model yaklaşık %1$s bellek gerektiriyor ve %2$s boş alan var. Diğer uygulamaları kapatın veya daha küçük bir model seçin.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Google\'dan en küçük Gemma. Tüm cihazlarda hızlı çalışır.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">En yeni Gemma nesli. Cihazınızda en yüksek kaliteyi sunar.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">En büyük model. En iyi yazan modeldir ancak güçlü bir cihaz gerektirir.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">Üçlü ağırlıklarla 1,2 GB\'a sığdırılmış 4B\'lik bir Qwen3.5. Resimleri okur, yanıt vermeden önce düşünür ve araçları çağırır.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Önceki nesilden küçük bir Gemma. Bu dosya için Hugging Face belirteci gerekmez.</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Liquid AI\'ın telefonlar için geliştirdiği model. Boyutuna göre hızlı yanıt verir ve iyi yazar.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI\'ın en küçük modeli. Temel bir cihazda hızlıdır ve kısa yeniden yazımlar için uygundur.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Resimleri, ekran görüntülerini ve bunlardaki metinleri okur, ayrıca iyi yazar. Üst düzey bir cihaz gerektirir.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Küçük ve hızlı. Temel bir cihazda hızlı yeniden yazmalar için iyidir.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Resimleri okuyabilen çok küçük bir model. Bir resmi tanımlar ancak ekran görüntüsündeki metni genellikle yanlış okur.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">Liquid AI LFM3. Cevap vermeden önce düşünür ve boyutuna göre araçları iyi çağırır. Orta seviye bir cihaz gerektirir.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIA\'nın yönergeleri izleme ve araçları kullanma amacıyla Gemma 4 E4B\'yi yeniden eğitmesi. Yalnızca metin içerir ve güçlü bir cihaz gerektirir.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">Microsoft\'un küçük Phi modeli. Boyutuna göre iyi yazar ve akıl yürütür, ancak güçlü bir cihaza ihtiyaç duyar.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Temel bir cihaza sığabilen genel amaçlı bir model.</string>

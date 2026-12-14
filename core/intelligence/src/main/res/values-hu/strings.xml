@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">Nincs elég tárhely az eszközön. Először szabadíts fel körülbelül %1$s GB-ot.</string>
     <string name="core_intel_llm_download_error_token_rejected">A Hugging Face nem fogadta el a tokent. Ellenőrizd a tokent, és próbáld újra.</string>
     <string name="core_intel_llm_download_error_truncated">A kapcsolat megszakadt a letöltés közben. A folytatáshoz nyomd meg a Folytatás gombot.</string>
+    <string name="core_intel_llm_engine_error_died_loading">Az Android bezárta a billentyűzetet, amikor legutóbb betöltötte ezt a modellt, valószínűleg azért, mert a telefonból kifogyott a memória. Válasszon ki egy kisebb modellt, vagy egy kisebb kontextusméretet. Kérje újra a modell ismételt kipróbálásához.</string>
     <string name="core_intel_llm_engine_error_gpu">A modell futtatása sikertelen a GPU-n. A GPU memóriája sokkal kisebb, mint a rendszermemória. A következő próbálkozás a CPU-t használja. Ha mindig a CPU-t szeretnéd használni, állítsd a Számítást (Compute) CPU-ra a beállításokban. Választhatsz egy kisebb modellt is.</string>
     <string name="core_intel_llm_engine_error_load">A modell nem töltődött be. A fájl valószínűleg sérült. Törölje a modellt a beállításokban, és töltse le újra.</string>
     <string name="core_intel_llm_engine_error_low_memory">Ennek a modellnek körülbelül %1$s memóriára van szüksége, és %2$s szabad. Zárj be más alkalmazásokat, vagy válassz egy kisebb modellt.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">A legkisebb Gemma a Google-től. Minden eszközön gyors.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">A legújabb Gemma generáció. Kiváló minőséget biztosít az eszközödön.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">A legnagyobb modell. Ez ír a legjobban, de nagy teljesítményű eszköz szükséges hozzá.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">Egy 4B Qwen3.5, amely 1,2 GB-ba lett sűrítve ternáris súlyokkal. Képeket olvas, válaszadás előtt gondolkodik, és eszközöket hív meg.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Egy kis Gemma az előző generációból. Ehhez a fájlhoz nincs szükség Hugging Face tokenre.</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">A Liquid AI telefonokhoz készült modellje. Gyorsan válaszol, és méretéhez képest jól ír.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">A Liquid AI legkisebb modellje. Gyorsan fut az egyszerű eszközökön is, és jól használható rövid átírásokhoz.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Képeket és képernyőképeket, valamint a bennük lévő szöveget is olvassa, és jól ír. Magas kategóriájú eszközt igényel.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Kicsi és gyors. Alapvető eszközökön történő gyors átírásra alkalmas.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Egy nagyon kicsi modell, amely képes képeket olvasni. Leírja a képet, de gyakran félreolvassa a képernyőképen lévő szöveget.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">A Liquid AI LFM3 modell. Válaszadás előtt gondolkodik, és a méretéhez képest jól kezeli az eszközöket. Középkategóriás eszközt igényel.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">A Gemma 4 E4B NVIDIA általi továbbfejlesztése az utasítások követésére és eszközök használatára. Csak szöveges, és erős eszközt igényel.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">A Microsoft kis Phi-je. Méretéhez képest jól ír és következtet, de erős eszköz szükséges hozzá.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Egy általános célú modell, amely még elfér egy alapvető eszközön.</string>

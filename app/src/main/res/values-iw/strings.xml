@@ -71,7 +71,6 @@
     <string name="about_bundled_khipro_used">הכללים של פריסת המקלדת Khipro Bangla</string>
     <string name="about_bundled_kiwi_used">תיקון רווחים בקוריאנית, לאחר ההורדה</string>
     <string name="about_bundled_kleidi_used">פעולות חשבון מהירות יותר של מטריצות ותמונות במעבדי ARM חדשים יותר עבור בינה מלאכותית במכשיר, הכתבה וסורק המסמכים (ספרייה מקורית)</string>
-    <string name="about_bundled_kokoro_used">קוריאנית ומנדרינית יוקראו בקול עבור ״הקראה״ וכפתורי הרמקול, לאחר ההורדה</string>
     <string name="about_bundled_kotlin_used">זמן הריצה של השפה, סנכרון וסריאליזציה של הגדרות</string>
     <string name="about_bundled_kroko_used">המודלים הגרמניים והספרדיים של Sherpa הלא מקוון, מורדים לפי בקשה</string>
     <string name="about_bundled_leptonica_used">מכין את התמונה עבור סורק הטקסט (ספרייה מקומית)</string>
@@ -93,6 +92,7 @@
     <string name="about_bundled_myanmar_tools_used">מזהה בורמזית Zawgyi מתוך Unicode, וממיר בין השניים</string>
     <string name="about_bundled_nemotron_farsi_used">מודל הפרסית של Offline Sherpa, מורד לפי דרישה</string>
     <string name="about_bundled_nemotron_used">מנוע זיהוי הדיבור בזרם (Streaming) הלא מקוון של Sherpa עבור 28 שפות, מורד לפי דרישה</string>
+    <string name="about_bundled_neptype_used">חלק מהאיותים הנפאליים המרוממים והמילים באנגלית שהפריסה הפונטית הנפאלית מכירה</string>
     <string name="about_bundled_next_word_model_used">מודל שהגדרת מודל המילה הבאה הגדולה יותר יכולה להשתמש בו (הורד בנפרד)</string>
     <string name="about_bundled_noto_emoji_art_used">העוגות, הלבבות, הפרצופים וציורים אחרים בתבניות מדבקות דינמיות</string>
     <string name="about_bundled_numbat_used">מחשב סכומים עם יחידות, קבועים ותאריכים במחשבון (ספרייה מקומית)</string>
@@ -199,6 +199,7 @@
     <string name="about_pack_mozc_used">מילון המרת קאנה לקאנג\'י יפנית (dictionary_oss)</string>
     <string name="about_pack_nllb_used">מודל התרגום עבור מנוע NLLB, 200 שפות, הורד מ-Hugging Face לאחר שתאשר את הרישיון הלא-מסחרי שלו.</string>
     <string name="about_pack_noto_myanmar_used">גופן המקלדת הבורמזי לטלפונים המוגדרים עבור Zawgyi, מורד כאשר גופן המקלדת Unicode מופעל</string>
+    <string name="about_pack_noto_signwriting_used">גופן מקשי SignWriting, מורד בפעם הראשונה שפריסת SignWriting מוצגת</string>
     <string name="about_pack_nsfw_used">מסנן בטיחות התמונות של מחולל המדבקות, הורד עם המודל הראשון שלו</string>
     <string name="about_pack_offensive_used">רשימות הסינון האופציונליות להצעות בשפות שאתה מוריד</string>
     <string name="about_pack_paddle_used">קורא סורק הטקסט עבור סינית ויפנית, בשימוש במקומות שבהם שירותי Google Play אינם יכולים לספק אחד</string>
@@ -378,7 +379,6 @@
     <string name="action_picker_search_hint">חיפוש פעולות</string>
     <string name="addon_apply_installed_title">%1$s מותקן</string>
     <string name="addon_apply_not_now_action">לא עכשיו</string>
-    <string name="addon_auto_refresh_info">מאגר מפרסם רשימה של מה שהוא מציע. המקלדת מושכת את הרשימה הזו בכל פעם שאתה פותח את המסך הזה, כך שערכת נושא או פריסה שנוספו מאז הביקור האחרון שלך יופיעו מבלי שתצטרך לעשות דבר. כל רשימה היא קטנה, אך המקלדת מושכת אחת עבור כל מאגר שהוספת. כבה זאת כדי לא למשוך דבר עד שתלחץ על רענן. רענן תמיד מושך, ללא קשר למה ששתי ההגדרות הללו אומרות, מכיוון שלחיצה עליו היא הבקשה. הגדרה זו מופעלת כברירת מחדל.</string>
     <string name="addon_auto_refresh_subtitle">משוך את הרשימה של כל מאגר בכל ביקור</string>
     <string name="addon_auto_refresh_title">בדוק בעת פתיחת מסך זה</string>
     <string name="addon_based_on">רמיקס של %1$s</string>
@@ -521,6 +521,14 @@
     <string name="addon_requires_title">%1$s משתמש בתוספים אחרים</string>
     <string name="addon_screenshot_desc">צילום מסך</string>
     <string name="addon_screenshot_numbered_desc">צילום מסך %1$d</string>
+    <string name="addon_shelf_empty">כל אלו כבר מותקנים אצלנו.</string>
+    <string name="addon_shelf_load_action">הורד את הרשימות</string>
+    <string name="addon_shelf_loading_progress">קורא את מאגרי התוספות…</string>
+    <string name="addon_shelf_not_loaded">רשימות מאגרי התוספים עדיין אינן במכשיר שלך.</string>
+    <plurals name="addon_shelf_show_more_action">
+        <item quantity="one">הצג עוד %1$d</item>
+        <item quantity="other">הצג עוד %1$d</item>
+    </plurals>
     <string name="addon_status_failed_desc">ההתקנה נכשלה</string>
     <string name="addon_status_installed">מותקן</string>
     <string name="addon_uninstalled_body">האפליקציה הסירה את התוסף הזה.</string>
@@ -545,6 +553,57 @@
     <string name="ai_chat_speak_mic">שאל באמצעות הקול</string>
     <string name="ai_chat_speak_stop">עצור</string>
     <string name="ai_chat_speaking">קורא את התשובה בקול…</string>
+    <string name="animations_accessibility_row_subtitle">אנימציות אופציונליות להצעות, מקשים ופתיחת המקלדת</string>
+    <string name="animations_board_section_title">כאשר המקלדת משתנה</string>
+    <string name="animations_curtain_label">התפצל בנפרד</string>
+    <string name="animations_domino_label">דומינו</string>
+    <string name="animations_fade_label">עמעום</string>
+    <string name="animations_flip_label">הפוך</string>
+    <string name="animations_grow_label">גדילה</string>
+    <string name="animations_held_body">הפחתת תנועה פועלת, ולכן אף אחד מהם לא פועל. הבחירות שלך נשמרות למקרה שתכבה זאת.</string>
+    <string name="animations_held_system_body">הטלפון שלך מוגדר להסרת אנימציות, כך שאף אחת מהן אינה מופעלת. הבחירות שלך נשמרות למקרה שתשנה זאת.</string>
+    <string name="animations_held_turn_off">כבה</string>
+    <string name="animations_key_popup_info">הבועה המציגה את האות שלחצת עליה. היא מופעלת תחת לחיצה על מקש ← חלון קופץ של מקש. האנימציה קצרה, כך שהקשה מהירה עדיין מציגה את האות.</string>
+    <string name="animations_key_popup_subtitle">כיצד נפתחת הבועה מעל מקש לחוץ</string>
+    <string name="animations_key_popup_title">הצגת מקש קופץ</string>
+    <string name="animations_key_press_from_theme">מהעיצוב</string>
+    <string name="animations_key_press_info">לערכת נושא יכולה להיות תנועת מקש משלה, בסעיף פריחת המגע שלה. בחר אחת כאן כדי להשתמש בה בכל ערכת נושא במקום זו של ערכת הנושא. עם \"מערכת הנושא\", המקשים זזים רק אם ערכת הנושא אומרת כך. טביעה גם מזיזה את המקשים סביב האצבע שלך.</string>
+    <string name="animations_key_press_strength_subtitle">כמה המקש זז</string>
+    <string name="animations_key_press_strength_title">עוצמת לחיצת מקש</string>
+    <string name="animations_key_press_subtitle">כיצד מקש זז תחת האצבע שלך, בכל ערכת נושא</string>
+    <string name="animations_key_press_title">לחיצת מקש</string>
+    <string name="animations_key_wave_label">גל מקשים</string>
+    <string name="animations_key_wave_zoom_label">גל מקשים עם זום</string>
+    <string name="animations_layers_info">מופעל כאשר המקשים משתנים לסמלים, מספרים או פריסה אחרת, ובחזרה. Shift אינו מפעיל זאת. כאשר \"הנפש החלפת שפה\" מופעל תחת נגישות, החלפת שפה מפעילה אנימציה זו ולא זו.</string>
+    <string name="animations_layers_subtitle">כיצד המקשים משתנים כאשר אתה עובר ביניהם</string>
+    <string name="animations_layers_title">אותיות, סמלים ומספרים</string>
+    <string name="animations_opening_info">מופעל פעם אחת בכל פעם שהמקלדת עולה. אתה יכול להקליד לפני שזה מסתיים: מקש מקבל את ההקשה שלך במקומו שלו, היכן שהוא מצויר.</string>
+    <string name="animations_opening_subtitle">כיצד המקשים מופיעים כאשר המקלדת נפתחת</string>
+    <string name="animations_origami_label">אוריגמי</string>
+    <string name="animations_panels_info">\"גידול\" פותח לוח מתוך לחצן שעליו הקשת ומקפל אותו חזרה לתוך הלחצן כאשר אתה סוגר אותו. \"כבוי\" זהה לכיבוי \"הנפשת לוחות\" תחת נגישות.</string>
+    <string name="animations_panels_subtitle">כיצד אימוג\'י, לוח הגזירים והכלים נפתחים מעל המקשים</string>
+    <string name="animations_panels_title">לוחות</string>
+    <string name="animations_popup_zoom_label">התקרב מנקודה</string>
+    <string name="animations_rain_label">גשם</string>
+    <string name="animations_rows_label">שורות מדורגות</string>
+    <string name="animations_shockwave_label">גל הדף</string>
+    <string name="animations_shrink_pop_label">כיווץ והופעה</string>
+    <string name="animations_slide_label">החלקה</string>
+    <string name="animations_slide_wave_label">גל החלקה</string>
+    <string name="animations_speed_subtitle">עבור כל דבר בעמוד זה פרט ללחיצת המקש, אשר עוקבת אחר האצבע שלך</string>
+    <string name="animations_spring_label">קפיץ</string>
+    <string name="animations_subtitle">כיצד מילים, מקשים ולוחות זזים</string>
+    <string name="animations_suggestions_info">מופעל על כל מילה ברצועת ההצעות כשהיא משתנה, מילה אחת רגע אחרי השנייה. מילה שנשארת אותו הדבר נשארת במקומה. באפשרותך להקיש על מילה בזמן שהיא זזה.</string>
+    <string name="animations_suggestions_sample">הדרך החדשה</string>
+    <string name="animations_suggestions_subtitle">כיצד מילה חדשה מגיעה לפס ההצעות</string>
+    <string name="animations_suggestions_title">הצעות</string>
+    <string name="animations_sweep_label">סריקת שורות</string>
+    <string name="animations_title">אנימציות</string>
+    <string name="animations_typing_section_title">בזמן ההקלדה</string>
+    <string name="animations_wave_label">גל רך</string>
+    <string name="animations_wobble_label">רעידה</string>
+    <string name="animations_zoom_label">קירוב</string>
+    <string name="animations_zoom_pop_label">קפיצת זום</string>
     <string name="app_name">מקלדת WM</string>
     <string name="app_shortcuts_home_add_subtitle">בחר כלי ואז אשר היכן שמשגר היישומים שלך ממקם אותו</string>
     <string name="app_shortcuts_home_add_title">הוסף כלי למסך הבית</string>
@@ -552,6 +611,9 @@
     <string name="app_shortcuts_home_info">המשגר שלך שואל לפני שהוא מוסיף סמל. הסר אחד באותו אופן שבו אתה מסיר כל אחד אחר.</string>
     <string name="app_shortcuts_list_group">רשימת אפליקציות</string>
     <string name="app_shortcuts_list_info">כלי שמופעל כאן מקבל סמל משלו בין האפליקציות שלך, תחת שם הכלי.</string>
+    <string name="app_shortcuts_list_sort_listed">ראשון ברשימת האפליקציות</string>
+    <string name="app_shortcuts_list_sort_name">א\' עד ת\'</string>
+    <string name="app_shortcuts_list_sort_tools">כמו בכלים</string>
     <string name="app_shortcuts_menu_add_subtitle">דף הגדרות או כלי</string>
     <string name="app_shortcuts_menu_add_title">הוסף לתפריט</string>
     <string name="app_shortcuts_menu_empty">התפריט ריק. לחיצה ממושכת על הסמל מציגה רק את מה שמשגר היישומים שלך מוסיף בעצמו.</string>
@@ -667,6 +729,8 @@
     <string name="appearance_status_todo_title">משימות שמועד פירעונן הגיע</string>
     <string name="appearance_strip_buttons_add_subtitle">גרור כדי לשנות את הסדר. לחץ על שמאלה או ימינה כדי להעביר לחצן לקצה השני</string>
     <string name="appearance_strip_buttons_add_title">הוסף לחצן</string>
+    <string name="appearance_strip_buttons_drag_info">מוסיף שורה של לחצנים אלה לחלק העליון של ארגז הכלים. לחץ והחזק כלי בארגז הכלים או בסרגל הכלים, ואז גרור אותו לקצה השמאלי או הימני של השורה כדי להוסיף אותו לשם. שחרר אותו על גבי לחצן כדי להחליף לחצן זה. גרור לחצן לאורך השורה כדי להעביר אותו, או מחוץ לשורה כדי להסיר אותו.</string>
+    <string name="appearance_strip_buttons_drag_title">סדר אותם בארגז הכלים</string>
     <string name="appearance_strip_buttons_section_title">לצד ההצעות</string>
     <string name="appearance_strip_buttons_show_info">הכפתורים נשארים על סרט ההצעות, בקצה השמאלי שלו, בקצה הימני שלו, או בשניהם, בזמן שהמילים מוצגות. אימוג׳י הוא הכפתור היחיד בהתחלה. הוסף כל כלי למטה ובחר צד עבור כל אחד מהם. כלי שנעצת גם בסרגל הכלים מחליק בין שני מקומותיו כאשר הסרגל משתנה בין המילים לכלים.</string>
     <string name="appearance_strip_buttons_show_subtitle">שמור על חלק מהכלים בסרגל העליון בזמן שההצעות מוצגות</string>
@@ -675,6 +739,8 @@
     <string name="appearance_strip_buttons_side_left">שמאל</string>
     <string name="appearance_strip_buttons_side_right">ימין</string>
     <string name="appearance_strip_buttons_toolbox_subtitle">כפתור ארגז כלים בין כפתורים אלו, כך שארגז הכלים נמצא במרחק לחיצה אחת בזמן שההצעות מוצגות</string>
+    <string name="appearance_strip_words_subtitle">סרגל ההצעות גלוי תמיד ושאר ההגדרות שלו, תחת הקלדה › הצעות</string>
+    <string name="appearance_strip_words_title">מה שהסרגל מציע</string>
     <string name="appearance_style_section_title">סגנון</string>
     <string name="appearance_suggestion_new_word_color_info">בחר צבע כאן ומילה בפס שאינה בשום רשימת מילים, לא במלון האישי שלך, אינה באנשי הקשר שלך ואינה מאושרת על ידי בדיקת האיות לוקחת אותו. זוהי בדרך כלל המילה שאתה מקליד, כך שתוכל לראות שהיא תהיה חדשה למילון לפני שתוסיף אותה מתפריט הלחיצה הארוכה או שהמקלדת תלמד אותה לבד. הצבע נעלם ברגע שהמילה נלמדת או מתוספת. צבע מילה של תיקון אוטומטי מנצח במקום ששם חלים שניהם. לא בשימוש בפריסה שהופכת את המקשים שלך לכתב אחר. אפס את השורה כדי לחזור לעקוב אחר העיצוב.</string>
     <string name="appearance_suggestion_new_word_color_subtitle">הצבע של מילה ששום רשימת מילים או המילון שלך עדיין אינם מכירים</string>
@@ -736,6 +802,9 @@
     <string name="appearance_toolbar_hold_delay_subtitle">כמה זמן עליך להחזיק כלי לחוץ לפני שהלחיצה נחשבת</string>
     <string name="appearance_toolbar_hold_delay_system">מערכת</string>
     <string name="appearance_toolbar_hold_delay_title">עיכוב לחיצה ממושכת</string>
+    <string name="appearance_toolbar_keep_tools_in_app_info">בדרך כלל כלי חוזר רק לאחר מעבר לאפליקציה אחרת. כאשר אפשרות זו מופעלת, הוא חוזר גם בכל פעם שהמקלדת יורדת ועולה שוב באותה אפליקציה: לאחר שליחת הודעה, הסחת המקלדת בהחלקה, או פתיחת צ\'אט אחר. הוא חוזר למשך הזמן שצוין לעיל. סגירת הכלי באופן ידני תשמור אותו סגור. מעבר לתיבת טקסט אחרת בזמן שהמקלדת פתוחה עדיין תסגור אותו. הגדרה זו כבויה כברירת מחדל.</string>
+    <string name="appearance_toolbar_keep_tools_in_app_subtitle">הכלי גם חוזר לאחר שליחת הודעה או סגירת המקלדת</string>
+    <string name="appearance_toolbar_keep_tools_in_app_title">השאר כלי פתוח בתוך אותה אפליקציה גם כן</string>
     <string name="appearance_toolbar_keep_tools_info">פתח כלי כגון פתקיות או לוח הגזירים, עבור לאפליקציה אחרת, וחזור לפני שהזמן שלמטה יסתיים (3 דקות אלא אם כן תשנה זאת): הכלי ייפתח מחדש עם מה שעשית בו, כגון פתק שכתבת או חיפוש שהקלדת. מעבר לתיבת טקסט אחרת באותה אפליקציה עדיין סוגר אותו. תוסף מתחיל מחדש ממה ששמר. המצלמה, מזהה מוזיקה, WM Pass, חיפוש והחלפה ולמידה מטקסט לעולם אינם נפתחים מחדש מעצמם, ושום דבר אינו נפתח מחדש בתיבת סיסמה, בשדה גלישה בסתר או במסך הנעילה.</string>
     <string name="appearance_toolbar_keep_tools_minutes_info">כאשר אתה עוזב אפליקציה עם כלי פתוח, המקלדת זוכרת את הכלי למשך זמן זה, מ-10 שניות ועד שעה. אם אתה חוזר בזמן, הכלי עדיין פתוח. לאחר מכן, המקלדת נפתחת על המקשים שלה. ברירת המחדל היא 3 דקות.</string>
     <string name="appearance_toolbar_keep_tools_minutes_subtitle">כמה זמן הכלי ממתין שתחזור אל האפליקציה</string>
@@ -807,6 +876,9 @@
     <string name="appearance_toolbar_tools_right_needs_fixed">רק כאשר פריסת הכלים מוגדרת לגודל קבוע</string>
     <string name="appearance_toolbar_tools_right_subtitle">עם גודל קבוע, הצב את הכלים המוצמדים בקצה הימני של סרגל הכלים</string>
     <string name="appearance_toolbar_tools_right_title">כלים מימין</string>
+    <string name="appearance_toolbox_add_cell_info">כאשר אתה משאיר כלים מחוץ לתיבת הכלים, היא מסתיימת בסימן פלוס בשם הוספת כלים. הפלוס פותח את העמוד שבו אתה מחזיר את הכלים האלה. כבה זאת כדי להסתיר את הפלוס. עדיין תוכל להחזיר כלים תחת סידור תיבת הכלים.</string>
+    <string name="appearance_toolbox_add_cell_subtitle">סימן פלוס בסוף סרגל הכלים כאשר חלק מהכלים נשארים מחוצה לו</string>
+    <string name="appearance_toolbox_add_cell_title">הוסף לחצן כלים</string>
     <string name="appearance_toolbox_back_lowers_info">כאשר המקשים מוצגים תחת תיבה ייעודית של כלי, כגון \'תרגום\' או \'חיפוש והחלפה\', הלחיצה הראשונה על \'חזרה\' מורידה את המקשים כך שהכלי המוצג יוצג במלואו, והלחיצה השנייה סוגרת את הכלי. כאשר אפשרות זו כבויה, \'חזרה\' סוגרת את הכלי מיד. כך או אחרת, כפתור המקלדת שבקצה סرגל ההצעות של התיבה מוריד את המקשים.</string>
     <string name="appearance_toolbox_back_lowers_subtitle">לחיצה נוספת על חזרה תסגור את הכלי</string>
     <string name="appearance_toolbox_back_lowers_title">חזרה מורידה תחילה את המקשים של הכלי</string>
@@ -936,6 +1008,7 @@
     <string name="automation_words_title">הוספה וחסימה של מילים</string>
     <string name="backup_add_word_action">הוסף מילה</string>
     <string name="backup_add_word_title">הוספת מילה</string>
+    <string name="backup_android_dictionary_missing">לטלפון זה אין מסך עבור מילון אישי של אנדרואיד</string>
     <string name="backup_android_export_action">העתק %1$d</string>
     <string name="backup_android_export_dialog_title">מילים להעתקה לאנדרואיד</string>
     <string name="backup_android_export_subtitle">העתק את המילים שלך למילון האישי של Android, עבור מקלדות אחרות ובודק האיות</string>
@@ -952,6 +1025,9 @@
     <string name="backup_android_nothing_to_import_body">כל מילה במילון של Android כבר נמצאת במילון האישי שלך.</string>
     <string name="backup_android_select_all_action">בחר הכל</string>
     <string name="backup_android_select_none_action">בטל בחירה</string>
+    <string name="backup_android_shortcut_subtitle">קיצור דרך %1$s · הקש כדי לערוך אותו ב-Android</string>
+    <string name="backup_android_shortcuts_off">המקלדת אינה מציעה אלו כל עוד האפשרות \'החжב קיצורי דרך של מילון אנדרואיד\' כבויה</string>
+    <string name="backup_android_shortcuts_title">במילון האישי של אנדרואיד</string>
     <string name="backup_android_unavailable_body">אנדרואיד משתפת את המילון האישי שלה רק עם המקלדת שבשימוש. הפוך את WM Keyboard למקלדת הנוכחית שלך, ואז נסה שוב.</string>
     <string name="backup_android_unavailable_title">המילון של Android אינו זמין</string>
     <string name="backup_auto_charging_info">זה מה שהאפליקציה תמיד עשתה. כבה זאת אם לעיתים רחוקות אתה מטעין את המכשיר למשך זמן מספיק, מכיוון שגיבוי שלעולם לא מוצא מטען לעולם לא ירוץ, ושום דבר לא יודיע לך שזה לא קרה. העבודה עצמה היא כמה שניות של העתקה, כך שהיא צורכת מעט סוללה.</string>
@@ -1024,6 +1100,7 @@
     <string name="backup_auto_error_unsafe_proton">Proton לא הוכיחה שהיא יודעת את הסיסמה שלך. ההתחברות הופסקה, מכיוון שמכשיר שנמצא בינך לבין Proton עלול לגרום לכך.</string>
     <string name="backup_auto_error_unsafe_sftp">מפתח השרת השתנה מאז החיבור הראשון. ייתכן שמדובר בשרת חדש, או במכשיר שמיירט את החיבור שלך. אם החלפת את השרת, פתח מיקום זה ובחר ב\'שכח את מפתח השרת\'.</string>
     <string name="backup_auto_error_unsafe_smb">השרת אינו יכול להצפין את החיבור. כבה את \'הצפן את החיבור\' רק אם אתה סומך על כל מכשיר ברשת זו.</string>
+    <string name="backup_auto_error_unsafe_webdav">האישור של השרת אינו מהימן, או שזה אינו האישור שעליו הסמכת בעבר. פתח מיקום זה ובחר \"בדוק את חיבור\" כדי לעיין באישור.</string>
     <string name="backup_auto_folder_none">לא הוגדר</string>
     <string name="backup_auto_folder_title">תיקייה</string>
     <string name="backup_auto_ftp_cleartext">ללא TLS, הסיסמה והגיבוי שלך עוברים ברשת כטקסט גלוי שכל מי שנמצא בתווך יכול לקרוא. הפעל סיסמת גישה למטה אם עליך להשאיר אפשרות זו כבויה.</string>
@@ -1099,7 +1176,6 @@
     <string name="backup_auto_unmetered_info">גיבוי יכול להיות כמה מגה-בייטים, והוא יוצא בכל פעם שהטיימר מגיע. כשהגדרה זו מופעלת, האפליקציה ממתינה ל-Wi-Fi, או לכל חיבור אחר שאנדרואיד לא מחשיבה כמדוד. כשהיא כבויה, גיבוי יוצא דרך נתונים ניידים ברגע שהוא מוכן. הגדרה זו לא עושה דבר כשאתה מגבה לתיקייה, מכיוון שתיקייה היא אחסון במכשיר שלך ואינה זקוקה לחיבור כלל. הגדרה זו מופעלת כברירת מחדל.</string>
     <string name="backup_auto_unmetered_subtitle">המתן לחיבור שאינו כרוך בתשלום</string>
     <string name="backup_auto_unmetered_title">רק ב-Wi-Fi</string>
-    <string name="backup_auto_webdav_needs_https">כתובת זו אינה https. האפליקציה שולחת את שם המשתמש והסיסמה שלך עם כל העלאה, ובכתובת http רגילה כל מי שנמצא ברשת יכול לקרוא אותם, לכן האפליקציה לא משתמשת בה.</string>
     <string name="backup_auto_webdav_password_hint">אם השרת שלך יכול ליצור סיסמאות אפליקציה, השתמש באחת כאן במקום בסיסמת החשבון שלך.</string>
     <string name="backup_auto_webdav_password_label">סיסמה</string>
     <string name="backup_auto_webdav_url_hint">הכתובת המלאה של התיקייה לכתיבה, לדוגמה https://cloud.example.com/remote.php/dav/files/me/backups</string>
@@ -1156,6 +1232,21 @@
     <string name="backup_blacklist_scope_subtitle">היכן חלה מילה שחסמת באמצעות \'לעולם אל תציע\'</string>
     <string name="backup_blacklist_scope_title">חסום מהמקלדת</string>
     <string name="backup_box_info">האפליקציה רואה את כל תיקיית ה-Box שלך, מכיוון של-Box אין תיקייה המיועדת אך ורק לאפליקציות. היא כותבת אך ורק לתיקייה שלהלן. כדי לבטל הרשאה זו, פתח את רשימת האפליקציות בהגדרות חשבון ה-Box שלך.</string>
+    <string name="backup_cert_body">Android אינו יכול לאשר את השרת הזה מכיוון שאף גורם מוכר לא חתם על האישור שלו עבור כתובת זו. זה נפוץ עבור שרת משלך. השווה את טביעת האצבע לזו שבשרת שלך לפני שתבטח בו. האפליקציה לא שלחה את הסיסמה שלך. אם אתה סומך עליו, האפליקציה מקבלת רק אישור זה, ורק עבור מיקום זה.</string>
+    <string name="backup_cert_changed_body">השרת מציג אישור שונה מזה שבטחת בו. שרת שחידש את האישור שלו עושה זאת, וכך גם מכשיר שמתערב בחיבור שלך. השווה את טביעת האצבע החדשה לזו שעל השרת שלך לפני שתבטח בו.</string>
+    <string name="backup_cert_changed_title">התעודה השתנתה</string>
+    <string name="backup_cert_dates">%1$s עד %2$s</string>
+    <string name="backup_cert_dates_out">%1$s עד %2$s. היום אינו נמצא בתאריכים אלו.</string>
+    <string name="backup_cert_fingerprint">טביעת אצבע SHA-256</string>
+    <string name="backup_cert_fingerprint_before">טביעת אצבע שבה בטחת קודם</string>
+    <string name="backup_cert_issued_by">הונפק על ידי</string>
+    <string name="backup_cert_issued_to">הונפק עבור</string>
+    <string name="backup_cert_server">שרת</string>
+    <string name="backup_cert_title">להביע אמון בתעודה זו?</string>
+    <string name="backup_cert_trust">בטח באישור זה</string>
+    <string name="backup_cert_trusted_title">אישור מהימן</string>
+    <string name="backup_cert_trusted_value">היישום מקבל רק אישור זה מהשרת. טביעת אצבע: %1$s</string>
+    <string name="backup_cert_valid">בתוקף</string>
     <string name="backup_cloud_code_failed">הקוד לא התקבל. נסה שוב עם קוד חדש.</string>
     <string name="backup_cloud_code_hint">קוד בן 6 ספרות מאפליקציית האימות שלך.</string>
     <string name="backup_cloud_code_label">קוד אימות</string>
@@ -1454,6 +1545,19 @@
     <string name="backup_locations_info">כל גיבוי אוטומטי נשלח למיקומים שסימנת בגיבוי אוטומטי. סנכרון משתמש במיקומים שסימנת במכשירי סנכרון. שום דבר לא נשלח לשרת של WM Keyboard.</string>
     <string name="backup_locations_title">מיקומים</string>
     <string name="backup_mega_info">MEGA מצפינה כל קובץ בטלפון זה לפני העלאתו, בדיוק כמו אפליקציית MEGA. האפליקציה שומרת את הפעלת ההתחברות, לא את הסיסמה שלך. כדי לסיים זאת, סגור את ההפעלה בהגדרות האבטחה של MEGA.</string>
+    <string name="backup_move_word_desc">העבר את %1$s לשפה</string>
+    <string name="backup_move_word_title">העבר את \"%1$s\" אל</string>
+    <string name="backup_move_words_action">העבר מילים לשפה</string>
+    <string name="backup_move_words_body">בזמן שאתה הקלדת שפה אחרת, הן מושארות בצד, או מוצעות פחות אם הוספת אותן בעצמך. תדירות ההקלדה שלהן, האותיות הגדולות וקיצורי הדרך נשארים.</string>
+    <plurals name="backup_move_words_dialog_title">
+        <item quantity="one">העבר מילה %1$d אל</item>
+        <item quantity="other">העבר %1$d מילים אל</item>
+    </plurals>
+    <plurals name="backup_move_words_next">
+        <item quantity="one">העבר מילה %1$d...</item>
+        <item quantity="other">העבר %1$d מילים...</item>
+    </plurals>
+    <string name="backup_move_words_title">העבר מילים</string>
     <string name="backup_nas_cert_forget">שכח את האישור</string>
     <string name="backup_nas_cert_none">עדיין אין. הגיבוי או הבדיקה הראשונים יזכרו זאת.</string>
     <string name="backup_nas_cert_title">אישור</string>
@@ -1702,7 +1806,6 @@
     <string name="backup_smb_encrypt_title">הצפנת החיבור</string>
     <string name="backup_smb_host_hint">שם או כתובת IP, לדוגמה 192.168.1.20</string>
     <string name="backup_smb_path_hint">תיקייה בשיתוף. השאר ריק כדי להשתמש בתיקיית השורש של השיתוף. האפליקציה תיצור את התיקייה אם היא לא קיימת.</string>
-    <string name="backup_smb_share_hint">רק שם השיתוף. עבור \\nasbackups, הקלד backups.</string>
     <string name="backup_smb_share_label">שיתוף</string>
     <string name="backup_sync_contents_title">מה מסתנכרן</string>
     <plurals name="backup_sync_done_changes">
@@ -1799,7 +1902,6 @@
     <string name="backup_word_field_label">מילה</string>
     <string name="backup_word_keep_case_info">הקלדת המילה עם אותיות רישיות אחרות לא משנה את האופן שבו היא מאויתת</string>
     <string name="backup_word_keep_case_title">שמור על אותיות רישיות אלו</string>
-    <string name="backup_word_language_info">מילה שאתה מתייק תחת שפה אחת תוצע פחות בזמן שאתה מקליד בשפה אחרת. הקלדתה במקום אחר לא תעביר אותה.</string>
     <string name="backup_word_language_label">שפה</string>
     <plurals name="backup_word_list_show_more">
         <item quantity="one">הצג %1$d מילה נוספת</item>
@@ -1909,7 +2011,9 @@
     <string name="clipboard_entities_info">הרכיבים מופיעים מעל ההיסטוריה בתוך קווי מתאר מקווקווים, כך שהם נקראים כחלק מהקטע ולא כקטעים בפני עצמם. לחץ לחיצה ארוכה על רכיב כדי לראות אותו מסומן בתוך הקטע שממנו הוא מגיע. לחיצה מדביקה רק את החלק הזה, והקטע נשאר בהיסטוריה. המקלדת מוצאת את החלקים האלה במכשיר שלך.</string>
     <string name="clipboard_entities_subtitle">חלץ קודים חד-פעמיים, מספרי טלפון וקישורים מהקטעים שלך. כל אחד הופך לשבב משלו</string>
     <string name="clipboard_entities_title">זיהוי קודים, מספרים וקישורים</string>
-    <string name="clipboard_entity_icons_info">כל קטע מציג סמל קטן עבור כל סוג של חלק שנמצא בו: קישור, מספר טלפון או קוד. מספר על הסמל מציין כמה ישנם. לחץ על סמל כדי לראות את החלקים ולבחור אחד. השבבים מעל ההיסטוריה נעלמים בזמן שזה מופעל. לחץ והחזק קטע ולחץ על חלץ כדי לעשות את אותו הדבר מהתפריט שלו.</string>
+    <string name="clipboard_entity_icons_keep_chips_info">כאשר הגדרה זו פועלת, הקישורים, המספרים והקודים שנמצאו בקטעי הגזיר החדשים ביותר שלך נשארים כשבבים מעל ההיסטוריה, וכל קטע גזיר עדיין מציג את הסמלים שלו. כאשר היא כבוי, הסמלים תופסים את מקומם של השבבים. ה-✕ בסוף השבבים עדיין מקפל אותם החוצה. הגדרה זו כבוי כברירת מחדל.</string>
+    <string name="clipboard_entity_icons_keep_chips_subtitle">הצג את השבבים ואת הסמלים בו-זמנית</string>
+    <string name="clipboard_entity_icons_keep_chips_title">שמור את הצ\'יפים גם מעל ההיסטוריה</string>
     <string name="clipboard_entity_icons_subtitle">במקום השבבים מעל ההיסטוריה</string>
     <string name="clipboard_entity_icons_title">הצג את החלקים שנמצאו כסמלים על כל גזיר</string>
     <string name="clipboard_entity_to_clipboard_info">גזיר יכול להכיל קישור, מספר טלפון או קוד, שהלוח מציע כשבב. כאשר אפשרות זו מופעלת, לחיצה על שבב כזה מעתיקה את החלק הזה ללוח כגזיר משלו. כאשר אפשרות זו כבוי, החלק מוקלד לשדה הטקסט. הגדרה זו כבולה כברירת מחדל.</string>
@@ -1919,7 +2023,6 @@
     <string name="clipboard_expiry_never">לעולם לא</string>
     <string name="clipboard_expiry_subtitle">מחיקת קטעים שלא הוצמדו לאחר זמן זה</string>
     <string name="clipboard_expiry_title">תפוגת לוח הגזירים</string>
-    <string name="clipboard_extra_trackers_body">שמות פרמטרים של שאילתות להסרה מקישורים, בנוסף לרשימה המובנית, אחד בכל שורה. סיים שם עם * כדי להסיר כל פרמטר שמתחיל בו, כגון abc_*. בשימוש על ידי \'הסר עוקבים\' בסרגל הבחירה ועל ידי \'הסר עוקבים מקישורים מועתקים\'.</string>
     <string name="clipboard_extra_trackers_label">שמות פרמטרים</string>
     <string name="clipboard_extra_trackers_none">ללא. רק הרשימה המובנית מוסרת</string>
     <string name="clipboard_extra_trackers_title">פרמטרים למעקב משלך</string>
@@ -1954,7 +2057,6 @@
     <string name="clipboard_keep_rich_text_info">כשהגדרה זו מופעלת, העתקה שהגיעה עם עיצוב תודבק בחזרה לאפליקציות שתומכות בעיצוב. כבה אותה וכל העתקה תישמר כטקסט פשוט מעתה ואילך, כך שהיא תודבק כטקסט פשוט בכל מקום ולעולם לא תציג את התווית \'טקסט עשיר\'. קטעים שכבר נמצאים בהיסטוריה שומרים על מה שיש להם. הגדרה זו מופעלת כברירת מחדל.</string>
     <string name="clipboard_keep_rich_text_subtitle">שמור טקסט מועתק עם עיצוב מודגש, קישורים ועיצובים אחרים</string>
     <string name="clipboard_keep_rich_text_title">שמור עיצוב</string>
-    <string name="clipboard_key_row_info">הדבק קישור ולחץ על Enter כדי לעבור אליו, או הדבק קטעים נוספים עם רווח או שורה חדשה ביניהם, מבלי לחזור למקלדת. ABC חוזר לאותיות. אם שינית את פריסת הפאנל, הגדרה זו לא עושה דבר: הוסף את המקשים בעורך הפריסה במקום זאת. השורה לא מוצגת בזמן שהלוח מוערם מעל המקשים. הגדרה זו כבויה כברירת מחדל.</string>
     <string name="clipboard_key_row_subtitle">שורה של מקשים לאורך החלק התחתון של לוח הלוח</string>
     <string name="clipboard_key_row_title">מקשי ABC, רווח ו-Enter</string>
     <string name="clipboard_limits_group">מגבלות</string>
@@ -2132,7 +2234,6 @@
     <string name="clipboard_swipe_delete_info">כאשר הגדרה זו כבויה, החלקה הצידה על קליפ לא עושה דבר, כך שלא ניתן לאבד קליפ בגלל החלקה שבוצעה בזמן הגלילה. במקום זאת, לחץ לחיצה ארוכה על קליפ והקש על \'מחק\' בחלון הקופץ שלו. פח האשפה בכל קליפ עדיין מוחק אותו בכל מקרה. הגדרה זו מופעלת כברירת מחדל.</string>
     <string name="clipboard_swipe_delete_subtitle">החלק קטע טקסט הצידה כדי למחוק אותו</string>
     <string name="clipboard_swipe_delete_title">החלק כדי למחוק</string>
-    <string name="clipboard_swipe_pin_info">כברירת מחדל, החלקה לכל כיוון מוחקת את הקטע. בחר כיוון, ושני הכיוונים יבצעו שתי פעולות: כיוון אחד נועץ או מבטל נעיצה של הקטע, שחוזר למקומו, והכיוון השני מוחק אותו. ימינה נועץ, שמאלה מוחק, או להפך.</string>
     <string name="clipboard_swipe_pin_subtitle">איזה כיוון החלקה מצמיד פריט בלוח במקום למחוק אותו</string>
     <string name="clipboard_swipe_pin_title">החלק כדי להצמיד</string>
     <string name="clipboard_text_only_info">שומר תמונות, סרטונים וקבצים מועתקים מחוץ להיסטוריית לוח הגזירים. הם נשארים בלוח הגזירים של המערכת, כך שההדבקה הבאה עדיין תעבוד. רק טקסט מועתק נשמר.</string>
@@ -2176,7 +2277,13 @@
     <string name="clock_alarm_auto_snooze_label">מושהה כאשר אף אחד לא עונה</string>
     <string name="clock_alarm_sound_title">צליל התראה</string>
     <string name="clock_alarms_group">שעונים מעוררים וטיימרים</string>
-    <string name="clock_alarms_info">אלו חלים על כל התראה. התראה יכולה לשמור על אורך נודניק ורטט משלה, שנקבעים בעורך שלה.</string>
+    <string name="clock_all_format_info">הוסף את כל השעונים ואת סוג ההוספה של המתכנן לכל עיר בבת אחת. הם משתמשים בשורה אחת עם סימן שוויון בין הערים, או בפורמט משלך, פעם אחת לכל עיר. סיים את הפורמט שלך ב-\\n כדי לתת לכל עיר שורה משלה.</string>
+    <string name="clock_all_format_line">שורה אחת</string>
+    <string name="clock_all_format_subtitle">מה הכנס את כל השעונים וסוג המתכנן לכל עיר</string>
+    <string name="clock_all_format_title">פורמט לכל השעונים</string>
+    <string name="clock_all_relative_info">מוסיף את מידת הריחוק של הזמן אחרי הערים כאשר המתכנן מקליד זמן. הזמן כעת אינו מקבל דבר אחריו.</string>
+    <string name="clock_all_relative_subtitle">סיים זמן מתוכנן עם משך הזמן שנותר עד אליו, כגון (עוד 3 שעות)</string>
+    <string name="clock_all_relative_title">כמה רחוק, בסוף</string>
     <string name="clock_auto_silence_info">הتראה שאף אחד לא עונה עליה מפסיקה לצלצל מעצמה לאחר זמן זה. לאחר מכן היא מופיעה כהוחמצה בהיסטוריה.</string>
     <string name="clock_auto_silence_subtitle">התראה שלא נענתה תיפסק מאליה ותופיע כהתראה שהוחמצה בהיסטוריה</string>
     <string name="clock_auto_silence_title">הפסק צלצול לאחר</string>
@@ -2209,6 +2316,8 @@
     <string name="clock_grant_notify_title">אפשר התראות</string>
     <string name="clock_grants_group">עבור התראות שניתן לסמוך עליהן</string>
     <string name="clock_grants_info">שעון מעורר זקוק לשלושה דברים מ-Android כדי לצלצל בדיוק בדקה הנכונה, מעל מסך הנעילה, עם כפתורים להשתקה ולביטול. כל שורה כאן היא משהו שעדיין חסר. שעונים מעוררים יצלצלו גם בלעדיהם, רק פחות במדויק, או כהתראה רגילה. לאחר הפעלה מחדש של הטלפון, השעונים המעוררים מוגדרים שוב כאשר המקלדת מופעלת בפעם הראשונה.</string>
+    <string name="clock_group_subtitle">%1$d מתוך %2$d התראות מופעלות</string>
+    <string name="clock_groups_title">לפי תווית</string>
     <string name="clock_history_group">היסטוריה</string>
     <string name="clock_history_keep_forever">תמיד</string>
     <string name="clock_history_keep_info">משך הזמן שבו השעון שומר את היסטוריית ההתראות והטיימרים שצילצלו. רשומות ישנות נמחקות. שומר אותן תמיד עד שתמחק אותן בעצמך.</string>
@@ -2221,6 +2330,11 @@
     <string name="clock_insert_format_info">הפורמט שבו מוקלד זמן לתוך הטקסט שלך. לחיצה ממושכת על השעון שלך מקלידה את הזמן בפורמט זה מיד. לחיצה ממושכת על עיר מציגה פורמט זה ראשון ברשימה שלה.</string>
     <string name="clock_insert_format_subtitle">לחיצה ארוכה על השעון שלך מקלידה את זה מיד, ולחיצה ארוכה על עיר מציעה זאת תחילה</string>
     <string name="clock_insert_format_title">פורמט ברירת מחדל</string>
+    <string name="clock_key_format_default">ברירת המחדל של כלי השעון</string>
+    <string name="clock_key_format_default_subtitle">עוקב אחר הפורמט ברירת המחדל בדף כלי השעון</string>
+    <string name="clock_key_format_title">פורמט שעון</string>
+    <string name="clock_key_format_write">כתוב משלך</string>
+    <string name="clock_key_format_write_subtitle">זה מצטרף גם לרשימת הפורמטים של כלי השעון</string>
     <string name="clock_long_break_info">משך ההפסקה הארוכה שטיימר הפומודורו מעניק לאחר מספר תקופות מיקוד.</string>
     <string name="clock_long_break_title">הפסקה ארוכה</string>
     <string name="clock_long_every_info">כמה תקופות מיקוד עוברות לפני ששעון העצר של פומודורו נותן הפסקה ארוכה במקום הפסקה קצרה.</string>
@@ -2238,6 +2352,12 @@
     <string name="clock_no_zones">אין עדיין ערים. הוסף את המקומות של האנשים שאיתם אתה מדבר.</string>
     <string name="clock_open_subtitle">שעונים מעוררים, טיימרים, סטופר, שעונים עולמיים, ספירות לאחור והיסטוריה</string>
     <string name="clock_open_title">פתח את השעון</string>
+    <string name="clock_own_format_hint">כתוב את הטקסט שלך, והקש על לחצן למטה עבור כל חלק שמשתנה</string>
+    <string name="clock_own_format_patterns">עבור תאריך או שעה בתבנית משלך, כתוב {date:d MMMM yyyy} או {hijri:d MMMM y}. הקלד \\n עבור שורה חדשה.</string>
+    <string name="clock_own_format_title">פורמט זמן</string>
+    <string name="clock_own_formats_empty">אין עדיין. הוסף אחד, והוא מוצג עם הפורמטים האחרים כאשר אתה מקליד שעה, וברשימת פורמטי הזמן של מקש.</string>
+    <string name="clock_own_formats_subtitle">כתוב כיצד מקלידים זמן, כגון {time} ב-{city}</string>
+    <string name="clock_own_formats_title">הפורמטים שלך</string>
     <string name="clock_pin_local_info">מציב את השעה של הטלפון שלך בראש שעוני העולם, לפני הערים.</string>
     <string name="clock_pin_local_subtitle">הזמן של הטלפון שלך לפני הערים</string>
     <string name="clock_pin_local_title">הצג שעת מקומית תחילה</string>
@@ -2299,12 +2419,19 @@
     <string name="clock_sound_default">צליל התראה כברירת מחדל</string>
     <string name="clock_sound_same_as_alarm">זהה להתראות</string>
     <string name="clock_sound_silent">שקט, רטט בלבד</string>
+    <string name="clock_time_type">הקלד את השעה</string>
+    <string name="clock_time_use_dial">השתמש בחוגה</string>
     <string name="clock_timer_sound_title">צליל טיימר</string>
     <plurals name="clock_times_value">
         <item quantity="one">פעם אחת</item>
         <item quantity="other">%d פעמים</item>
     </plurals>
     <string name="clock_title">שעון</string>
+    <string name="clock_token_city">עיר</string>
+    <string name="clock_token_offset">היסט מ-UTC</string>
+    <string name="clock_token_time_12">שעת 12 שעות</string>
+    <string name="clock_token_time_24">שעון 24 שעות</string>
+    <string name="clock_token_weekday">יום חול</string>
     <string name="clock_upcoming_always">תמיד</string>
     <string name="clock_upcoming_info">מציג התראה זמן רב לפני שהשעון המעורר צלצל. ההתראה מציינת את שם השעון המעורר וכוללת כפתור לדילוג עליו, לימים שבהם אתה מתעורר לפניו. שומר תמיד את השעון המעורר הבא בהתראות מרגע ההגדרה, עם היום והשעה, כמו שאפליקציות שעון מעורר עושות, כך שתוכל לראות שהשעון המעורר מוגדר מבלי לפתוח את השעון.</string>
     <string name="clock_upcoming_subtitle">מציג את ההתראה הבאה בהתראות זמן זה לפני שהיא מצלצלת, עם כפתור לדילוג עליה</string>
@@ -2450,6 +2577,8 @@
     <string name="custombuttons_add_setting_title">מתג הגדרה</string>
     <string name="custombuttons_add_shortcut_subtitle">קיצור דרך שאפליקציה אחרת מציעה, כמו כרטיסיית גלישה בסתר חדשה של דפדפן</string>
     <string name="custombuttons_add_shortcut_title">קיצור דרך לאפליקציה</string>
+    <string name="custombuttons_add_text_subtitle">מקליד טקסט שכתבת כאן בהקשה אחת, כמו הכתובת שלך או חתימה</string>
+    <string name="custombuttons_add_text_title">הקלד טקסט</string>
     <string name="custombuttons_add_title">הוסף כפתור</string>
     <string name="custombuttons_all_added">לכל אחד מאלה כבר יש כפתור</string>
     <string name="custombuttons_caption">הכפתורים שלך לסרגל הכלים וארגז הכלים. מתג הגדרה דולק כל עוד ההגדרות שלו פעילות. כפתור הצף יכול להריץ גם את כולם: בחר אחד תחת כפתור צף › הכפתורים שלך.</string>
@@ -2474,10 +2603,10 @@
     <string name="custombuttons_kind_screen">מסך אפליקציה</string>
     <string name="custombuttons_kind_setting">מתג הגדרה</string>
     <string name="custombuttons_kind_shortcut">קיצור דרך לאפליקציה</string>
+    <string name="custombuttons_kind_text">הקלד טקסט</string>
     <string name="custombuttons_loading">מחפש קיצורי דרך...</string>
     <string name="custombuttons_maker_unsupported">אפליקציה זו יצרה קיצור דרך שרק מסך הבית יכול לקבל.</string>
     <string name="custombuttons_makers_group">אפליקציות היוצרות קיצורי דרך</string>
-    <string name="custombuttons_nav_subtitle">קיצורי דרך של אפליקציות אחרות, מתגי הגדרות ועמודי הגדרות, בנגיעה אחת מהמקשים</string>
     <string name="custombuttons_no_plugins">אין תוספים להוספה. הפעל תוספים והתקן אחד תחילה.</string>
     <string name="custombuttons_on_toolbar">בסרגל הכלים</string>
     <string name="custombuttons_page_favourites_subtitle">המסכים וההגדרות שסימנת בכוכב</string>
@@ -2492,6 +2621,7 @@
     <string name="custombuttons_shortcut_limited_title">רק חלק מהקיצורים מופיעים ברשימה</string>
     <string name="custombuttons_shortcut_more_action">מסכי אפליקציה</string>
     <string name="custombuttons_shortcut_search_hint">חיפוש קיצורי דרך</string>
+    <string name="custombuttons_text_field">טקסט שהוא מקליד</string>
     <string name="custombuttons_title">לחצנים מותאמים אישית</string>
     <string name="custombuttons_unusable">גרסה זו של המקלדת אינה יכולה להריץ זאת.</string>
     <string name="custombuttons_yours_title">הכפתורים שלך</string>
@@ -2596,6 +2726,8 @@
     <string name="datasaver_blocked_vpn_body">ההורדות כבויות מכיוון שאנדרואיד מחשיב את החיבור כחיבור עם הגבלת נתונים. VPN פעיל, ואפליקציות VPN רבות מדווחות על חיבור עם הגבלת נתונים. שנה זאת בהגדרות, תחת \'חיסכון בנתונים\'.</string>
     <string name="datasaver_blocked_wifi_body">ההורדות כבויות מכיוון שאנדרואיד מחשיבה את רשת ה-Wi-Fi הזו כרשת עם מדידת נתונים. שנה זאת בהגדרות, תחת \'שומר נתונים\', או הגדר את הרשת כלא מדודה בהגדרות ה-Wi-Fi של המכשיר שלך.</string>
     <string name="datasaver_blocked_wifi_title">כבוי ב-Wi-Fi עם מדידת נתונים</string>
+    <string name="datasaver_browser_subtitle">דפים שנפתחו בכלי הדפדפן, יחד עם התמונות והווידאו שלהם</string>
+    <string name="datasaver_browser_title">דפדפן</string>
     <string name="datasaver_dictionary_subtitle">ההגדרה שמתקבלת כשבוחרים מילה</string>
     <string name="datasaver_dictionary_title">חיפושי מילים</string>
     <string name="datasaver_downloads_subtitle">נתוני שפה, מילונים, תוספים ומודלים על המכשיר</string>
@@ -2622,7 +2754,6 @@
     <string name="datasaver_metered_wifi_title">להוריד ב-Wi-Fi עם הגבלת נתונים?</string>
     <string name="datasaver_music_subtitle">קטעי זיהוי מוזיקה נשלחים לשירות זיהוי, כמה מאות קילובייטים לכל לחיצה על \'האזן\'.</string>
     <string name="datasaver_music_title">זיהוי שירים מקוון</string>
-    <string name="datasaver_offline_fallback_info">הקלדה קולית עם שרת תמלול, פעולות בינה מלאכותית עם ספק ענן או שרת, ותרגום עם מנוע מקוון דורשים כולם חיבור. כאשר הגדרה זו מופעלת, כל אחד מהם משתמש במודל המקומי שהורדת כאשר לטלפון אין חיבור, או כאשר השרת אינו מגיב. הקלדה קולית משתמשת במודל Whisper עבור השפה שלך, או בהקלדה הקולית של הטלפון שלך. פעולות בינה מלאכותית משתמשות במודל הבינה המלאכותית המקומי שלך. תרגום משתמש בשפות המקומיות שהורדת. הודעה קצרה מודיעה לך מתי המקלדת עוברת למודל המקומי. תרגום גם מציג \"במכשיר, לא מקוון\" ליד התוצאה. שום דבר לא משתנה עבור תכונה שאין לה מודל שהורד, ושום דבר לא משתנה בזמן שהחיבור עובד.</string>
     <string name="datasaver_offline_fallback_subtitle">הקלדה קולית, פעולות AI ותרגום משתמשים במודל שהורד כאשר לא ניתן להגיע לשרת שלך</string>
     <string name="datasaver_offline_fallback_title">השתמש במודלים מקומיים במצב לא מקוון</string>
     <string name="datasaver_offline_group">ללא חיבור</string>
@@ -3258,6 +3389,8 @@
     <string name="expander_variables_title">משתני תבנית</string>
     <string name="extension_app_launcher_desc">פתח אפליקציות וזוגות מסך מפוצל מהמקלדת</string>
     <string name="extension_app_launcher_title">מפעיל אפליקציות</string>
+    <string name="extension_browser_desc">דפי אינטרנט בלוח המקשים או בתיבה צפה</string>
+    <string name="extension_browser_title">דפדפן</string>
     <string name="extension_calculators_desc">סכומים, יחידות ומטבעות, מחושבים על המקלדת</string>
     <string name="extension_calculators_title">מחשבון וממירים</string>
     <string name="extension_calendar_clock_desc">אירועים, שעונים עולמיים, טיימרים וספירות לאחור</string>
@@ -3614,6 +3747,10 @@
     <string name="floating_button_size_info">גודל הכפתור הצף. כפתור גדול יותר קל יותר ללחיצה ומכסה חלק גדול יותר מהאפליקציה שמתחתיו.</string>
     <string name="floating_button_size_subtitle">מה גודל הכפתור</string>
     <string name="floating_button_size_title">גודל</string>
+    <string name="floating_button_stay_away_info">Android עוצר את מקלדת WM כאשר אתה בוחר מקלדת אחרת, והכפתור הולך איתה. כאשר אפשרות זו פועלת, שירות כפתורי המערכת מצייר את הכפתור במקום זאת. פתיחת המקלדת או כלי מתוכה חוזרת תחילה למקלדת WM, ואז מבצעת את מה שלחצת. כפתורי המערכת ופתיחת אפליקציה פועלים ללא מעבר.</string>
+    <string name="floating_button_stay_away_subtitle">השאר את הכפתור על המסך לאחר מעבר למקלדת אחרת</string>
+    <string name="floating_button_stay_away_subtitle_service">דורש הפעלה של שירות לחצני המערכת בהגדרות הנגישות של Android</string>
+    <string name="floating_button_stay_away_title">הישאר עם מקלדות אחרות</string>
     <string name="floating_button_style_accent">צבע הדגשה</string>
     <string name="floating_button_style_auto">אוטומטי</string>
     <string name="floating_button_style_dark">כהה</string>
@@ -3683,6 +3820,7 @@
     <string name="fonts_tool_app_launcher_desc">פתח אפליקציה, או מסך בתוך אפליקציה, ישירות מהמקלדת</string>
     <string name="fonts_tool_app_launcher_title">מפעיל אפליקציות</string>
     <string name="fonts_tool_autocorrect_desc">לחיצה אחת מפעילה או מכבה את התיקון האוטומטי</string>
+    <string name="fonts_tool_browser_desc">פתח דפי אינטרנט במקלדת והקלד לתוכם, עם כרטיסיות, סימניות והיסטוריה השמורים בטלפון זה</string>
     <string name="fonts_tool_calculator_desc">מחשבון מדעי. הוא מכניס את התוצאה במיקום הסמן</string>
     <string name="fonts_tool_calendar_desc">תצוגת חודש עם האירועים שלך ושני לוחות שנה לבחירתך</string>
     <string name="fonts_tool_camera_desc">צלם תמונה ושלח אותה מהמקלדת</string>
@@ -4139,6 +4277,11 @@
     <string name="hardware_shortcuts_waiting_progress">ממתין למקש...</string>
     <string name="hardware_sound_delete_desc">מחק את %1$s</string>
     <string name="hardware_sound_group_title">צליל לחיצה על מקש</string>
+    <string name="hardware_sound_import_any_action">ייבא צליל</string>
+    <string name="hardware_sound_import_file_desc">צליל (mp3., ogg., wav.) או חבילת צלילים (wmsoundpack., zip.)</string>
+    <string name="hardware_sound_import_file_label">קובץ</string>
+    <string name="hardware_sound_import_folder_desc">תיקייה של קובצי קול, הנקראת כערכת צלילים אחת</string>
+    <string name="hardware_sound_import_folder_label">תיקייה</string>
     <string name="hardware_sound_key_info">מנגן צליל קצר בכל פעם שאתה לוחץ על מקש. הצליל עצמו, עוצמת הקול שלו והמקום שבו הוא מנגן מוגדרים בשורות שלהלן.</string>
     <string name="hardware_sound_key_subtitle">השמע צליל בכל לחיצה על מקש</string>
     <string name="hardware_sound_key_title">צליל מקש</string>
@@ -4177,18 +4320,27 @@
         <item quantity="other">%1$s • צליל משלו עבור %2$d מקשים</item>
     </plurals>
     <string name="hardware_sound_pack_with_release">%1$s • צליל מקשים בעת שחרור</string>
+    <string name="hardware_sound_pitch_info">מנגן כל לחיצת מקש בגובה צליל מעט שונה, הנבחר באקראי, כך שאותו צליל הנשמע מאות פעמים ברציפות לא יעייף את אוזנך. המחוון קובע לאיזה מרחק גובה הצליל יכול לעלות או לרדת. במצב כבוי, שהוא ברירת המחדל, כל לחיצה מנוגנת כפי שהוקלטה.</string>
+    <string name="hardware_sound_pitch_subtitle">נגן כל לחיצת מקש קצת יותר גבוה או נמוך</string>
+    <string name="hardware_sound_pitch_title">שינוי גובה הצליל</string>
+    <string name="hardware_sound_pitch_value">±%1$d%%</string>
     <string name="hardware_sound_selected_desc">נבחר</string>
+    <string name="hardware_sound_store_caption">ממאגרי התוספות. לחץ על אחד כדי לשמוע אותו.</string>
     <string name="hardware_sound_stream_info">איזה ממחווני עוצמת הקול של הטלפון שולט בעוצמת צלילי המקשים. מערכת היא המחוון לצלילי מגע, והוא מושתק בזמן שהטלפון במצב שקט. עוצמת קול מדיה מנגנת צלילי מקשים בעוצמה חזקה כמו המוזיקה שלך. עוצמת קול התראות עוקבת אחר המחוון עבור התראות. ברירת המחדל היא מערכת.</string>
     <string name="hardware_sound_stream_media">עוצמת שמע מדיה</string>
     <string name="hardware_sound_stream_notification">עוצמת שמע של התראות</string>
     <string name="hardware_sound_stream_subtitle">איזה מפקדי עוצמת הקול של הטלפון קובע את עוצמת צלילי המקשים</string>
     <string name="hardware_sound_stream_system">מערכת (צלילי מגע)</string>
     <string name="hardware_sound_stream_title">עוצמת הקול עוקבת</string>
+    <string name="hardware_sound_style_chime_desc">פעמון קטן</string>
     <string name="hardware_sound_style_chime_label">פעמון</string>
+    <string name="hardware_sound_style_click_desc">תקתוק המקשים של המכשיר שלך</string>
     <string name="hardware_sound_style_click_label">קליק</string>
-    <string name="hardware_sound_style_info">הצלילים \'לחיצה\' (Click) ו\'סטנדרטי\' (Standard) מגיעים מחבילת צלילי המערכת של המכשיר שלך. הם תואמים למקלדת המובנית. \'לחיצה\' הוא צליל הקשה קלאסי. \'סטנדרטי\' הוא צליל הקשה רך יותר של פרויקט הקוד הפתוח של אנדרואיד. פופ (Pop), תוק (Thock) וצ\'ים (Chime) הם הצלילים של WMKeyboard. פופ הוא צליל בועה רך. תוק הוא צליל מכני עמוק של סוף לחיצה. צ\'ים הוא צליל פעמון קטן. שלושת אלו נשמעים אותו דבר בכל מכשיר. \'מותאם אישית\' (Custom) מנגן קובץ צליל. בחר באפשרות זו כדי לראות את הצלילים שהתקנת מתוספים, וכדי לייבא קובץ MP3 משלך.</string>
+    <string name="hardware_sound_style_pop_desc">צליל בועה רך</string>
     <string name="hardware_sound_style_pop_label">פופ</string>
+    <string name="hardware_sound_style_standard_desc">לחיצת המקש הרכה יותר של המכשיר שלך</string>
     <string name="hardware_sound_style_standard_label">סטנדרטי</string>
+    <string name="hardware_sound_style_thock_desc">סגירת מקש מכנית עמוקה</string>
     <string name="hardware_sound_style_thock_label">Thock</string>
     <string name="hardware_sound_style_title">סגנון צליל</string>
     <string name="hardware_sound_volume_subtitle">ביחס לעוצמת הקול של המדיה במכשיר שלך</string>
@@ -4868,6 +5020,10 @@
         <item quantity="one">האפליקציה הוסיפה %1$d מדבקה.</item>
         <item quantity="other">האפליקציה הוסיפה %1$d מדבקות.</item>
     </plurals>
+    <plurals name="import_stickers_added_to">
+        <item quantity="one">האפליקציה הוסיפה מדבקה אחת אל %1$s.</item>
+        <item quantity="other">האפליקציה הוסיפה %2$d מדבקות אל %1$s.</item>
+    </plurals>
     <string name="import_stickers_adding_progress">מוסיף %1$d מתוך %2$d</string>
     <string name="import_stickers_adding_title">מוסיף...</string>
     <string name="import_stickers_bg_color_caption">הטוב ביותר עבור מדבקות על רקע אחיד שטוח, כגון חבילה על רקע לבן. הוא מעניק קצה נקי אחיד לכל מדבקה.</string>
@@ -4980,6 +5136,7 @@
     <string name="import_telegram_link_subtitle">הדבק קישור t.me/addstickers או t.me/addemoji</string>
     <string name="import_telegram_link_title">הוסף קבוצה מקישור</string>
     <string name="import_telegram_loading">מקבל את הסט...</string>
+    <string name="import_telegram_missing_subtitle">ל-%1$s אין את אלו. הם עוברים לסופו.</string>
     <string name="import_telegram_open_set">הצג את הסט</string>
     <string name="import_telegram_open_settings">פתח ערכות מדבקות של טלגרם</string>
     <string name="import_telegram_pack_title">ערכת מדבקות של טלגרם</string>
@@ -5304,6 +5461,11 @@
     <string name="keypress_delete_repeat_info">בעת לחיצה ממושכת על מחיקה, הפעולה חוזרת על עצמה במרווח זה. ערכים נמוכים יותר מוחקים מהר יותר.</string>
     <string name="keypress_delete_repeat_subtitle">באיזו מהירות חזרה על מחיקה מתבצעת בזמן לחיצה ממושכת</string>
     <string name="keypress_delete_repeat_title">מרווח חזרה למחיקה</string>
+    <string name="keypress_delete_speed_up_info">כאשר מוגדרת מהירות, מקש מחיקה לחוץ מתחיל במרווח הרגיל שלו ונעשה מהיר יותר במהלך שתי השניות הראשונות של הלחיצה, עד שהוא חוזר על עצמו פעמים רבות כל כך בתדירות גבוהה. זה חל על אותיות ועל מילים שלמות. לחיצה קצרה כדי לתקן שגיאת הקלדה כמעט אינה מששתנה. היא כבויה כבררת מחדל, כך שהקצב נשאר זהה לא משנה כמה זמן תלחץ.</string>
+    <string name="keypress_delete_speed_up_off">כבוי</string>
+    <string name="keypress_delete_speed_up_subtitle">מקש מחיקה לוחץ מואץ ככל שאתה מחזיק אותו יותר זמן</string>
+    <string name="keypress_delete_speed_up_title">האץ מחיקה ממושכת</string>
+    <string name="keypress_delete_speed_up_value">×%1$d</string>
     <string name="keypress_dnd_mute_info">כברירת מחדל, המקלדת ממשיכה לרטוט במצב \'נא לא להפריע\'. \'נא לא להפריע\' חל על התראות, לא על משוב מגע. הפעל זאת כדי להשתיק את המקלדת לחלוטין בזמן שמצב \'נא לא להפריע\' פעיל. הגדרה זו כבויה כברירת מחדל.</string>
     <string name="keypress_dnd_mute_subtitle">עצור את כל רטט המקלדת בזמן שמצב \'נא לא להפריע\' פעיל</string>
     <string name="keypress_dnd_mute_title">השתק רטט במצב \'נא לא להפריע\'</string>
@@ -5333,6 +5495,13 @@
     <string name="keypress_haptics_page_title">רטט וצליל</string>
     <string name="keypress_haptics_subtitle">רטט בכל לחיצה על מקש</string>
     <string name="keypress_haptics_title">משוב רטט בלחיצה על מקש</string>
+    <string name="keypress_hint_source_hold">לחץ והחזק</string>
+    <string name="keypress_hint_source_hold_desc">התו הראשון בחלון הקופץ של המקש</string>
+    <string name="keypress_hint_source_info">בפריסות מקלדת כמו תאית, לאо וערבית, מקש Shift מציג אות נוספת ברוב המקשים. בחר Shift כדי לראות את האותיות האלה בפינות מבלי ללחוץ עליו.\n\n      תווים של Shift מוצגים גם כאשר רמזי לחיצה והחזקה כבויים, וכך גם רמז שהוגדר בפריסה עצמה. כאשר רמזי לחיצה והחזקה מופעלים, מקש שבו ה-Shift רק יוצר אות רישיות שומר על תו הלחיצה והחזקה שלו.\n\n      החלקה כלפי מטה עבור סוג רמז הפינה מקלידה את מה שהפינה מציגה. פריסה, או מקש בודד בה, יכולים לכלול תשובה משל עצמם בעורך הפריסות.</string>
+    <string name="keypress_hint_source_shift">Shift</string>
+    <string name="keypress_hint_source_shift_desc">התו שהמקש מקליד יחד עם Shift</string>
+    <string name="keypress_hint_source_subtitle">איזה תווים מציגה הפינה של מקש: הראשון בלחיצה ארוכה, או זה שמקש Shift מקליד</string>
+    <string name="keypress_hint_source_title">מקור רמז פינה</string>
     <string name="keypress_hold_action_copy_label">העתק</string>
     <string name="keypress_hold_action_cut_label">גזור</string>
     <string name="keypress_hold_action_paste_label">הדבק</string>
@@ -5358,9 +5527,7 @@
     <string name="keypress_hold_symbols_digits">שורת מספרים</string>
     <string name="keypress_hold_symbols_digits_info">מה שכל ספרה מכילה, בשורת המספרים או בשורת הספרים של הפריסה עצמה, במקום החלון הקופץ שלה. Gboard ו-Samsung ממלאות אותן; SwiftKey משאירה את הספרות כפי שהן.</string>
     <string name="keypress_hold_symbols_gboard">Gboard</string>
-    <string name="keypress_hold_symbols_info">הקלד סמל מתחת לאות, ולחיצה ארוכה על אותה אות תציע אותו ראשון, בכל פריסה, במקום הסמל או הספרה שהפריסה מציבה שם; רמז הפינה מציג זאת גם כן. השאר תיבה ריקה כדי לשמור על זו של הפריסה. SwiftKey תשלים את הסט ש-SwiftKey משתמשת בו.</string>
     <string name="keypress_hold_symbols_number_row">מתחת לשורת מספרים</string>
-    <string name="keypress_hold_symbols_number_row_info">אילו מקשים מ-q ועד p מוחזקים בזמן ששורה של ספרות יושבת מעליהם, שורת המספרים או אחת שהפריסה מייצרת לעצמה. תיבה שמוותרים עליה משאירה את התיבה של אותה אות מהשורות שמעל. Gboard ממלאת את אלו; SwiftKey שומרת את הספרות שלה שם ולסמסונג אין מה להחליף.</string>
     <string name="keypress_hold_symbols_samsung">סמסונג</string>
     <string name="keypress_hold_symbols_subtitle">בחר את הסמל שכל אות מחזיקה, בכל פריסה</string>
     <string name="keypress_hold_symbols_swiftkey">SwiftKey</string>
@@ -5420,7 +5587,6 @@
     <string name="keypress_popup_font_size_title">גודל גופן של חלונית קופצת</string>
     <string name="keypress_popup_group_subtitle">הבועה מעל מקש לחוץ</string>
     <string name="keypress_popup_group_title">קופץ מקשים</string>
-    <string name="keypress_popup_height_info">זהו הגובה של בועת התו. כאשר \"קופץ בלחיצה\" מופעל, המקלדת מודדת אותו מתחתית המקש שאתה לוחץ עליו. בועה גבוהה יותר מהמקש תופיע מעליו ותישאר גלויה מעבר לאצבע שלך.\n\n      לכל אחד משני סגנונות הבועה יש גובה משלו, מכיוון שבועה צפה מתחילה מעל המקש וזקוקה לפחות ממנו. הפעל או כבה את \"קופץ בלחיצה\", ומחוון זה יציג את הגובה של אותו סגנון.</string>
     <string name="keypress_popup_height_subtitle">גובה בועת התצוגה המקדימה של המקש</string>
     <string name="keypress_popup_height_title">גובה חלונית קופצת</string>
     <string name="keypress_popup_info">בזמן שאתה לוחץ על מקש, התו שלו צף בבועה מעל האצבע שלך. זה מאפשר לך לראות את המקש שלחצת עליו.</string>
@@ -5433,12 +5599,9 @@
     <string name="keypress_popup_offset_x_info">היד שלך מכסה צד אחד של המקש יותר מהשני. הזז את הבועה הרחק מאותו צד ותוכל לקרוא אותה מבלי להזיז את היד.\n\n      ערך שלילי מזיז את הבועה שמאלה. ערך חיובי מזיז אותה ימינה. ליד קצה המקלדת הבועה נעצרת בקצה.</string>
     <string name="keypress_popup_offset_x_subtitle">הזז את הבועה הצפה שמאלה או ימינה מהמקש</string>
     <string name="keypress_popup_offset_x_title">הסטה צידית של חלון קופץ</string>
-    <string name="keypress_popup_offset_y_info">הבועה הצפה מופיעה מעל המקש שאתה לוחץ עליו. אם האצבע שלך מסתירה אותה, הגדל את המרחק הזה עד שתוכל לקרוא אותה.\n\n      זה חל רק כאשר \"קופץ בעת לחיצה\" כבוי. הבועה שעל המקש צומחת מתוך המקש עצמו, לכן אין לה מרחק להגדרה. השתמש ב-\"גובה הקופץ\" עבור סגנון זה.</string>
     <string name="keypress_popup_offset_y_subtitle">כמה רחוק בועת הריחוף יושבת מעל המקש</string>
     <string name="keypress_popup_offset_y_title">מרחק קופץ מעל המקש</string>
     <string name="keypress_popup_on_key_info">מופעל: הבועה יושבת על המקש שאתה לוחץ עליו ונמתחת כלפי מעלה. היא רחבה כמו המקש, עם תו גדול ליד החלק העליון שלה. זהו המראה של מקלדת סטנדרטית.\n\n      כבוי: בועה קטנה צפה מעל קצה האצבע שלך, עם מרווח.</string>
-    <string name="keypress_popup_on_key_subtitle">הגדלת הבועה כלפי מעלה מהמקש שנלחץ</string>
-    <string name="keypress_popup_on_key_title">קופץ על המקש</string>
     <string name="keypress_popup_radius_info">זהו רדיוס הפינה של כל חלונית קופצת. ערך של 0 נותן פינות מרובעות. ערך גבוה הופך את הפינות לעגולות לחלוטין. רק צורות חלונית קופצת מעוגלות וחתוכות משתמשות בערך זה. ערכת נושא יכולה לשאת רדיוס משלה, והוא גובר על הגדרה זו.</string>
     <string name="keypress_popup_radius_subtitle">עד כמה הפינות של חלון קופץ מעוגלות</string>
     <string name="keypress_popup_radius_title">רדיוס פינות של חלון קופץ</string>
@@ -5630,6 +5793,9 @@
     <string name="langemoji_emoji_continuous_subtitle">גלול בין כל האימוג\'י, עם כותרת מעל כל קטגוריה</string>
     <string name="langemoji_emoji_continuous_title">רשימה אחת ארוכה</string>
     <string name="langemoji_emoji_favourites_label">מועדפים</string>
+    <string name="langemoji_emoji_favourites_tab_info">כאשר אפשרות זו פועלת, לאימוג\'ים שסימנת בכוכב יש כרטיסיית \'מועדפים\' משלהם, לפני ההיסטוריה שלך, וכרטיסייית ההיסטוריה משמיטה אותם. כאשר היא כבויה, המועדפים נמצאים בחלק הקדמי של כרטיסיית ההיסטוריה. סמן אימוג\'י בכוכב על ידי לחיצה ארוכה עליו והקשה על הכוכב. הכרטיסייה קיימת רק ברגע שיש לך מועדף.</string>
+    <string name="langemoji_emoji_favourites_tab_subtitle">אימוג\'ים מסומנים בכוכב בלשונית משל עצמם, לפני \"אחרונים\"</string>
+    <string name="langemoji_emoji_favourites_tab_title">כרטיסיית מועדפים</string>
     <string name="langemoji_emoji_font_custom_desc">קובץ גופן אימוג\'י אחד שאתה מייבא למטה</string>
     <string name="langemoji_emoji_font_delete_desc">מחק את %1$s</string>
     <string name="langemoji_emoji_font_import_action">ייבוא קובץ גופן אימוג\'י</string>
@@ -5644,6 +5810,7 @@
     <string name="langemoji_emoji_font_noto_label">גוגל</string>
     <string name="langemoji_emoji_font_replace_action">החלף קובץ גופן אימוג\'י</string>
     <string name="langemoji_emoji_font_selected_desc">נבחר</string>
+    <string name="langemoji_emoji_font_shelf_caption">גופני אימוג\'י נוספים, ממאגרי התוספות. לחץ על אחד עבור הדף שלו, או לחץ על החץ כדי להתקין אותו.</string>
     <string name="langemoji_emoji_font_subtitle">איך אימוג\'י נראים על המקלדת עצמה</string>
     <string name="langemoji_emoji_font_system_desc">חבילת האימוג\'י של המכשיר שלך</string>
     <string name="langemoji_emoji_font_system_label">מערכת</string>
@@ -6227,6 +6394,11 @@
     <string name="languages_khipro_english_info">כאשר אנגלית נבחרת למעלה, מפתחות המאייתים מילה באנגלית, ושאין מילה בבנגלית שהרשימה או המילון שלך מכירים, נכתבים באנגלית כשלוחצים על רווח: hello נשאר hello, ו-ami נשאר אני.\n\n      במצב כבוי, מקש הרווח תמיד כותב את הבנגלית שהמפתחות מאייתים, ומילה באנגלית היא רק שבב על הרצועה, שנכתב כשמקישים עליו.\n\n      מפתחות שהוקלדו באמצע מילה לעולם לא נלקחים כאנגלית, ללא קשר לאופן שבו זה מוגדר. ל-Avro יש מתג משלו, לכן הפעלת אחד משאירה את השני כפי שהיה.</string>
     <string name="languages_khipro_english_subtitle">נפרד מזה של Avro. במצב כבוי, מילים באנגלית ממתינות על הרצועה</string>
     <string name="languages_khipro_english_title">הקלד מילים באנגלית כאנגלית ב-Khipro</string>
+    <string name="languages_khipro_semicolon_dari_label">החלף עם ।</string>
+    <string name="languages_khipro_semicolon_info">מקשי ה- ; נמצא ממש אחרי מקש הרווח, שם אגודל שמכוון לרווח עשוי ללחוץ עליו בטעות.\n\n      העבר אותו לשמאל מקש הרווח, או תן לו להחליף מקומות עם מקש ה- ।, כך ש- । יהיה צמוד למקש הרווח ו- ; יבוא אחריו.\n\n      ההגדרה מיועדת ל-Khipro Classic ו-Khipro Dark כפי שהגיעו. פריסה ששינית בעורך הפריסות שומרת את המקשים שלה במקום שבו הנחת אותם.</string>
+    <string name="languages_khipro_semicolon_left_label">משמאל לרווח</string>
+    <string name="languages_khipro_semicolon_right_label">מימין לרווח</string>
+    <string name="languages_khipro_semicolon_title">מיקום מקש ה-;</string>
     <string name="languages_khipro_specs_bundled">הכללים שגרסה זו הגיעה איתם, מ-%1$s. גרסאות חדשות יותר מחופשות פעם ביום בזמן ההקלדה עם Khipro. הקש כדי לבדוק כעת.</string>
     <string name="languages_khipro_specs_bundled_subtitle">חזור לכללים שהגיעו עם גרסה זו. הבדיקה היומית משאירה אותם עד לפרסום סט חדש יותר.</string>
     <string name="languages_khipro_specs_bundled_title">השתמש בכללים המצורפים</string>
@@ -6308,7 +6480,6 @@
     <string name="languages_mozc_zenz_library_missing">ההמרות העצביות פועלות על llama.cpp, שעדיין אינו נמצא בטלפון זה.</string>
     <string name="languages_mozc_zenz_subtitle">מודל שפה קטן ממיר גם את כל הקריאה, והתשובה שלו מגיעה ראשונה. דורש מודל בנפח 21 מגה-בייט ו-llama.cpp.</string>
     <string name="languages_mozc_zenz_title">הצגה ערה</string>
-    <string name="languages_neural_leads_info">מקש הרווח בדרך כלל כותב את מה שהכללים הפונטיים מאייתים. כאשר זו אינה מילה ברשימת המילים של %1$s או בין המילים שלך, ורשימת האיותים המוכרים לא מכילה דבר עבור מה שהקלדת, זה מאפשר לקריאה הטובה ביותר של המודל שנמצאת ברשימת המילים להופיע ראשונה, כך שרווח כותב אותה. האיות של הכללים מופיע מיד אחריו ברצועה, במרחק הקשה אחת. במילות מבחן, מקש הרווח כתב את המילה הנכונה 56%% מהזמן במקום 25%% בבנגלית, ו-49%% במקום 41%% בהינדית. המחיר: שם או מילה נדירה שאויתו בדיוק לפי הכללים, אך חסרים ברשימת המילים, עלולים להופיע כמילה רשומה שנראית דומה. בערך איות אחד מתוך שישה היה כזה בבנגלית, ואחד מתוך חמישה-עשר בהינדית. מילים שהרשימה מכירה נשארות ללא שינוי.</string>
     <string name="languages_neural_leads_subtitle">כאשר הכללים לא מאייתים אף מילה ידועה, מקש הרווח כותב את הקריאה הטובה ביותר של המודל מתוך רשימת המילים</string>
     <string name="languages_neural_leads_title">תן לו לבחור את המילה</string>
     <string name="languages_neural_phonetic_delete_body">הצעות עצביות יכובו בכל שפה שבה הן קיימות. הפעלתן מחדש תוריד את המודל שוב.</string>
@@ -6434,6 +6605,9 @@
         <item quantity="other">%1$d שפות נוספות. חפש כדי למצוא אחת.</item>
     </plurals>
     <string name="languages_secondary_info">המקלדת מציעה מילים משפות אלו בזמן ההקלדה ב-%1$s. תיקון אוטומטי לעולם לא ישנה אותן.</string>
+    <string name="languages_secondary_only_info">כאשר אפשרות זו מופעלת, סרגל ההצעות אינו מציג מילים בשפה %1$s בזמן ההקלדה בשפה %1$s, אלא רק מילים מהשפות האחרות הפעילות בקבוצה זו. מילים שהוספת למילון האישי, לאנשי הקשר ולשמות האפליקציות עדיין יוצגו. באפשרותך לשמור את רשימת המילים בשפה %1$s: המקלדת משתמשת בה כדי לדעת אילו מילים אינן שגויות מבחינת כתיב, כדי שלא תשנה אותן.</string>
+    <string name="languages_secondary_only_subtitle">הצע רק מתוך השפות שמופיעות למעלה</string>
+    <string name="languages_secondary_only_title">השאר את המילים של שפה זו מחוץ לסרגל</string>
     <string name="languages_secondary_title">הצע גם מתוך</string>
     <string name="languages_smart_punctuation_info">כבה אפשרות זו כדי לשמור על מקש נקודה רגיל בעת הקלדת %1$s; שפות אחרות שומרות על מקש הניחוש. כדאי לכבות לשפה שהמודל קורא בדלילות או מעולם לאומן עליה. מתג הפיסוק החכם בהקלדה מכבה זאת לכל השפות.</string>
     <string name="languages_smart_punctuation_subtitle">מקש הנקודה מציג את הסימן שהמשפט הולך לקראתו בשפה זו</string>
@@ -6670,6 +6844,8 @@
     <string name="layout_edge_centre_label">מרכז</string>
     <string name="layout_edge_left_label">שמאל</string>
     <string name="layout_edge_right_label">ימין</string>
+    <string name="layout_editor_accent_before_subtitle">אתה מקליד את האות, ואז מקש זה. כבוי, אתה לוחץ על מקש זה ולאחר מכן על האות.</string>
+    <string name="layout_editor_accent_before_title">הסימן מופיע על האות שלפני</string>
     <string name="layout_editor_action_add_stroke_detail">מוסיף קו לאות הקוריאנית האחרונה שהקלדת: מ-ㄱ ל-ㅋ, מ-ㄴ דרך ㄷ ועד ㅌ, מ-ㅏ ל-ㅑ, ובחזרה</string>
     <string name="layout_editor_action_add_stroke_title">הוספת קו (획추가)</string>
     <string name="layout_editor_action_alt_title">Alt</string>
@@ -6790,6 +6966,8 @@
     <string name="layout_editor_add_key_desc">הוסף מקש לשורה %1$d</string>
     <string name="layout_editor_add_row_subtitle">מוסיף שורה ריקה בסוף שכבה זו</string>
     <string name="layout_editor_add_row_title">הוספת שורה</string>
+    <string name="layout_editor_address_reset_subtitle">מחזיר את מה שמקש זה התחיל איתו בסוג זה של שדה</string>
+    <string name="layout_editor_address_reset_title">השתמש ברשומות של המקלדת</string>
     <string name="layout_editor_alternate_columns_default">מהגדרות</string>
     <string name="layout_editor_alternate_columns_info">זהו מספר העמודות עבור מקש זה בלבד. מקשים שונים: מקש עם תריסר חלופות נראה טוב יותר כרשת, ומקש עם שלוש או ארבע נראה טוב יותר כשורה אחת.\n\n      הגדרה מתוך ההגדרות משאירה את המקש להגדרת \"עמודות מקשים חלופיים\" תחת לחיצת מקש, שהיא אוטומטית אלא אם שינית אותה. מספר מ-3 עד 11 נותן למקש זה את מספר העמודות הזה ללא קשר למה שההגדרה אומרת.</string>
     <string name="layout_editor_alternate_columns_subtitle">כמה חלופות מקש זה מציב בשורה</string>
@@ -6895,6 +7073,11 @@
     <string name="layout_editor_copy_layer_error">המכשיר שלך לא אפשר לאפליקציה לכתוב ללוח הגזירים.</string>
     <string name="layout_editor_copy_layer_subtitle">שם את רשת ה-%1$s בלוח</string>
     <string name="layout_editor_copy_layer_title">העתק שכבה זו</string>
+    <string name="layout_editor_corner_hints_info">בהתאם להגדרות, מופיעות הנחיות \'לחיצה ארוכה\' תחת \'לחיצת מקש\'. האפשרות \'הצג\' תציג אותן בפריסה זו גם כשהיא כבויה, והאפשרות \'הסתר\' תסיר אותן גם כשהיא פועלת. למקש עם רמז פינתי משלו, תמיד או אף פעם, תמיד יש את המילה האחרונה.\n\n      הוא מצורף לפריסה כאשר אתה משתף אותה.</string>
+    <string name="layout_editor_corner_hints_off">הסתר</string>
+    <string name="layout_editor_corner_hints_on">הצג</string>
+    <string name="layout_editor_corner_hints_subtitle">האם המקשים בפריסה זו מציגים את התו הקטן בפינותיהם</string>
+    <string name="layout_editor_corner_hints_title">רמזי פינות בפריסה זו</string>
     <plurals name="layout_editor_custom_layer_count">
         <item quantity="one">%1$d שכבה מותאמת אישית</item>
         <item quantity="other">%1$d שכבות מותאמות אישית</item>
@@ -6925,6 +7108,7 @@
     <string name="layout_editor_entry_label_label">רשומה זו מציגה</string>
     <string name="layout_editor_entry_text_hint">תו אחד או יותר. הוא יכול לכלול רווחים.</string>
     <string name="layout_editor_entry_text_label">סוגי קלט אלו</string>
+    <string name="layout_editor_entry_usual">בכל טקסט</string>
     <string name="layout_editor_export_desc">ייצוא %1$s</string>
     <string name="layout_editor_export_done_message">האפליקציה שמרה את %1$s.</string>
     <string name="layout_editor_export_error">האפליקציה לא הצליחה לכתוב את הקובץ הזה.</string>
@@ -6937,6 +7121,10 @@
     <string name="layout_editor_fill_row_caption">שורת המספרים כבר מציגה את הספרות, לכן המקלדת מציגה שורה זו במקום השורה הראשונה של שכבה זו.</string>
     <string name="layout_editor_fill_row_key_title">שורה במקום הספרות, מקש %1$d</string>
     <string name="layout_editor_fill_row_title">שורה במקום הספרות</string>
+    <string name="layout_editor_fill_rows_info">עבור פריסה זו בלבד, מעל מתיחת שורות קצרות בפריסה וגודל. הפעל זאת עבור פריסה ששורותיה כוללות מספרים שונים של מקשים, והאחרות שומרות על השורות הממורכזות שלהן. זה הולך עם הפריסה כאשר אתה משתף אותה.</string>
+    <string name="layout_editor_fill_rows_off">כבוי</string>
+    <string name="layout_editor_fill_rows_on">מופעל</string>
+    <string name="layout_editor_fill_rows_title">מתח שורות קצרות בפריסה זו</string>
     <string name="layout_editor_fit_row_action">התאם את השורה לרשת (%1$.2f)</string>
     <string name="layout_editor_flick_action_none">אין תנועה בכיוון זה. הקש כדי לבחור פעולה.</string>
     <string name="layout_editor_flick_action_pick_desc">בצע פעולה במקום</string>
@@ -6944,6 +7132,8 @@
     <string name="layout_editor_flick_add_action">הוסף כיווני החלקה</string>
     <string name="layout_editor_flick_add_subtitle">עבור לוח קאנה בעל 12 מקשים: החלקה קצרה שמאלה, למעלה, ימינה או למטה מקלידה משהו אחר</string>
     <string name="layout_editor_flick_add_subtitle_action">החלקה קצרה מהמקש באחד משמונה כיוונים מבצעת פעולה, כגון הזזת הסמן</string>
+    <string name="layout_editor_flick_arm_label">תווית על המקש</string>
+    <string name="layout_editor_flick_arm_label_hint">מצוייר קטן על המקש להחלקה זו. השאר ריק כדי לצייר את הסמל של הפעולה עצמה</string>
     <string name="layout_editor_flick_caption">החלקה בכיוון מסוים מקלידה את מה שהזנת באותו שדה. הקשה עדיין מקלידה את התוצאה. השאר שדה ריק כדי לבטל החלקה בכיוון זה.</string>
     <string name="layout_editor_flick_caption_action">הקש על תא במשטח כדי לבחור מה עושה החלקה לכיוון זה. הקשה על המקש עדיין עושה את מה שהמקש עושה.</string>
     <string name="layout_editor_flick_clear">הסר את כל כיווני ההנפה</string>
@@ -6954,6 +7144,7 @@
     <string name="layout_editor_flick_hints_info">מקשי החלקה מציירים את התווים שהם מקלידים בכל כיוון על פני המקש. כבה זאת עבור משטח שהחלקותיו כבר מוכרות לך, ושמור אותם על אחר, כגון לוח המספרים. בזמן שזה תואם להגדרה ברוחב המקלדת, שכבה זו עוקבת אחר אותה הגדרה.</string>
     <string name="layout_editor_flick_hints_subtitle">עבור שכבה זו בלבד, מעל הגדרת הצגת זרועות החלקה על מקשים ברוחב המקלדת</string>
     <string name="layout_editor_flick_hints_title">הצג כאן זרועות החלקה</string>
+    <string name="layout_editor_flick_icon_title">סמל הבהוב</string>
     <string name="layout_editor_flick_left_label">החלק שמאלה</string>
     <string name="layout_editor_flick_pad_desc">משטח כיווני החלקה</string>
     <string name="layout_editor_flick_return_none">החלק החוצה לזרוע זו ובחזרה מקליד את האות הגדולה שלה. הקש כדי להריץ פעולה במקום זאת.</string>
@@ -7006,12 +7197,14 @@
     <string name="layout_editor_hint_info">בהגדרות יש מתג אחד עבור הרמזים בכל מקש. השתמש בשורה זו כאשר אתה רוצה תשובה שונה עבור מקש זה: הצג אותו תמיד, או לעולם אל תציג אותו.</string>
     <string name="layout_editor_hint_never">לעולם לא</string>
     <string name="layout_editor_hint_never_desc">מקש זה לעולם לא מציג את רמז הפינה שלו</string>
+    <string name="layout_editor_hint_source_title">מקור רמז פינתי בפריסה זו</string>
     <string name="layout_editor_hint_subtitle">הסימן הקטן בפינת המקש. לחיצה ארוכה עדיין פותחת את החלופות</string>
     <string name="layout_editor_hint_title">רמז פינה</string>
     <string name="layout_editor_hold_action_add">בחר פעולה</string>
     <string name="layout_editor_hold_action_alternates_notice">לחיצה ממושכת על מקש זה מפעילה כעת את הפעולה שלו, לכן החלופות שלו לא יכולות להיפתח יותר. הסר את הפעולה כדי להחזיר אותן.</string>
     <string name="layout_editor_hold_action_hint">מופעל ברגע שאתה מחזיק את המקש, ללא חלונית קופצת. מחיקה או הזזת סמן חוזרים על עצמם בזמן שאתה מחזיק.</string>
     <string name="layout_editor_hold_action_label">פעולה בלחיצה ממושכת</string>
+    <string name="layout_editor_hold_as_laid_out_address_subtitle">הערכים שיש למקש זה בכל טקסט מוסרים בסוג זה של שדה</string>
     <string name="layout_editor_hold_as_laid_out_info">המקלדת מוסיפה בדרך כלל פריטים לחלונית קופצת: קיצורי הדרך ללחיצה ממושכת, סימני הגייה, האותיות של השפות האחרות שלך, סמלי החזקה משלך והסימנים על הנקודה. הגדרות מסוימות גם ממיינות את הפריטים. כאשר אפשרות זו מופעלת, החלונית הקופצת כוללת רק את הפריטים שנתת למקש זה, בסדר שלך.\n\n      פעולה זו מופעלת כאשר אתה מזיז או מסיר פריט שהמקלדת הוסיפה. כבה אותה כדי לאפשר למקלדת להוסיף את הפריטים שלה שוב. הפריטים ששמרת נשארים במקש.\n\n      שדה כתובת דוא\"ל או כתובת אתר עדיין מוסיף פריטים משלו, כגון .com, אלא אם תכניס סיומת כגון .com לחלונית קופצת זו בעצמך: אז החלונית הקופצת שומרת רק את הסיומות שנתת לה. כדי לעצור את כולם, הגדר את התאמת שדה ל-\"בדיוק כפי שסודר\". אם מקש הפסיק פותח אימוג\'י, הפסיק נשאר גם בחלונית הקופצת שלו.</string>
     <string name="layout_editor_hold_as_laid_out_subtitle">המקלדת אינה מוסיפה דבר לחלון קופץ זה ושומרת על סדר שלו</string>
     <string name="layout_editor_hold_as_laid_out_title">הערכים של מקש זה בלבד</string>
@@ -7071,6 +7264,7 @@
     <string name="layout_editor_key_hint_scale_label">גודל רמז ×%1$.2f</string>
     <string name="layout_editor_key_hint_shift_hint">מזיז את רמז הפינה במקש זה בלבד, די-פי אחד לכל לחיצה</string>
     <string name="layout_editor_key_hint_shift_label">מיקום רמז: %1$d פנימה, %2$d למטה</string>
+    <string name="layout_editor_key_hint_source_inherit">כמו בפריסה</string>
     <string name="layout_editor_key_hint_text_hint">מה שמוצג בפינת המקש. זה לא משנה מה מוקלד בלחיצה ארוכה. ריק מציג את החלופה הראשונה.</string>
     <string name="layout_editor_key_hint_text_hint_alternate">מה שפינת המקש מציגה, למשל ,?! על נקודה. זה לא משנה מה לחיצה ממושכת מקלידה. ריק מציג %1$s.</string>
     <string name="layout_editor_key_hint_text_label">טקסט רמז בפינה</string>
@@ -7148,6 +7342,7 @@
     <string name="layout_editor_layout_row_title">פריסה</string>
     <string name="layout_editor_layout_row_unset">לא מוגדר</string>
     <string name="layout_editor_layout_section_title">כל הפריסה</string>
+    <string name="layout_editor_letters_rows_caption">המקלדת מציגה את השורה התחתונה מתוך אותיות כאן, מכיוון ש-%1$s מופעל בפריסה וגודל, שכבת סמלים. שינויים בשורה התחתונה בכרטיסייה זו יופיעו ברגע שהיא כבויה.</string>
     <string name="layout_editor_live_caption">פריסה זו פעילה, לכן השינויים שלך משפיעים על ההקלדה באופן מיידי. המקלדת מוסיפה בחזרה מקש מחיקה, רווח או Enter אם תסיר את האחרון שבהם.</string>
     <string name="layout_editor_missing_layout_message">פריסה זו אינה קיימת עוד.</string>
     <string name="layout_editor_mode_picker_empty">אין עדיין מצבי מקלדת. צור אחד תחת \'מצבים\' תחילה.</string>
@@ -7160,12 +7355,12 @@
     <string name="layout_editor_move_left_desc">הזז שמאלה</string>
     <string name="layout_editor_move_right_desc">הזז ימינה</string>
     <string name="layout_editor_move_up_desc">עבור לשורה שמעל</string>
-    <string name="layout_editor_multi_caption">לחץ על מקשים כדי לבחור אותם, ולחץ שוב על אחד כדי להחזיר אותו. מקשים זה לצד זה בשורה אחת זזים יחד, עם החצים או על ידי גרירת אחד מהם.</string>
     <string name="layout_editor_multi_chip">בחר מספר פריטים</string>
     <string name="layout_editor_multi_delete_action">מחק אותם</string>
     <string name="layout_editor_multi_done_desc">הפסק לבחור מספר מקשים</string>
     <string name="layout_editor_multi_move_caption">כדי להזיז אותם יחד, בחר מקשים שנמצאים זה לצד זה בשורה אחת.</string>
     <string name="layout_editor_multi_section_look">עבור כולם</string>
+    <string name="layout_editor_multi_swap_action">החלף ביניהם</string>
     <plurals name="layout_editor_multi_title">
         <item quantity="one">%d מקש נבחר</item>
         <item quantity="other">%d מקשים נבחרו</item>
@@ -7203,6 +7398,7 @@
     <string name="layout_editor_plugin_row_title">תוסף</string>
     <string name="layout_editor_popup_add">הוסף</string>
     <string name="layout_editor_popup_caption_added">רשומות מומות אינן בפריסה זו. המקלדת מוסיפה אותן, וניתן להשתמש בחלקן ללא שינוי הגדרה: קיצורי הדרך ב-A, C, V, X, Z ו-Y, האותיות של השפות האחרות שלך והסימנים בנקודה. אם תזיז אחת או תוציא אותה, מקש זה שומר על הרשומות שאתה רואה כאן והמקלדת לא תוסיף עוד.</string>
+    <string name="layout_editor_popup_caption_address">זהו החלון הקופץ בסוג השדה שבחרת מעל הרשת. המקלדת מתחילה עם ערכים עבורו, כגון .com, ומה שאתה משנה כאן מוצג בסוג שדה זה ולא בשום מקום אחר. ערכים מומשגים הם אלו שיש למקש בכל טקסט. אם תזיז אחד או תוציא אותו, החלון הקופץ שומר על הערכים שאתה רואה כאן.</string>
     <string name="layout_editor_popup_caption_empty">למקש זה עדיין אין חלונית קופצת. לחץ על \'הוסף\' או הקלד את החלופות שלו להלן.</string>
     <string name="layout_editor_popup_caption_enter">זהו החלון הקופצני של מקש Enter עם סוג השדה ומקש ה-Enter שבחרת מעל האותיות. המקלדת יכולה להוסיף אליו ערכים שאינם בפריסה זו, ולכן אינך יכול לשנות את החלון הקופצני כאן. כדי לשנות אותו, בחר טקסט רגיל ולאחר מכן אוטומטי שם.</string>
     <string name="layout_editor_popup_caption_field">זהו החלון הקופץ בסוג השדה שבחרת מעל הרשת, עם הערכים שהשדה מוסיף. כדי לשנות זאת, בחר טקסט רגיל שם.</string>
@@ -7220,6 +7416,7 @@
     <string name="layout_editor_preview_enter_custom">המילה של האפליקציה עצמה</string>
     <string name="layout_editor_preview_enter_new_line">שורה חדשה</string>
     <string name="layout_editor_preview_enter_sample">פרסם</string>
+    <string name="layout_editor_preview_field_edit_caption">כדי לשנות את הרשומות עצמן, לחץ על הפסיק או הנקודה כאן. הן מוצגות רק בסוג שדה זה.</string>
     <string name="layout_editor_preview_field_email">כתובת אימייל</string>
     <string name="layout_editor_preview_field_email_caption">בשדה כתובת אימייל המקלדת משנה שני מקשים בשכבה זו. מקש הפסיק מקליד @, ולחיצה ארוכה על הנקודה מתחילה ב-.com וסיומות אחרות. כדי לשמור על מקש כפי שיצרת אותו, פתח את המקש והגדר את \'התאמת שדה\', תחת \'עוד\', ל\'בדיוק כפי שתוכנן\'.</string>
     <string name="layout_editor_preview_field_label">הצג כפי שמופיע ב-</string>
@@ -7294,6 +7491,9 @@
     <string name="layout_editor_shift_hints_inherit">מתוך ההגדרות</string>
     <string name="layout_editor_shift_hints_subtitle">עבור פריסה זו בלבד, מעבר להגדרה הרוחבית של המקלדת. ההגדרה עוברת יחד עם הפריסה בעת שיתופו.</string>
     <string name="layout_editor_shift_hints_title">רמז חוזר עם Shift לחיצה, בפריסה זו</string>
+    <string name="layout_editor_shift_hold_caption">החלון הקופץ שלמעלה הוא זה שהמקש הזה נפתח איתו כאשר Shift פועל. כבה את האפשרות \'הצג את מישור Shift\' כדי לערוך את השני.</string>
+    <string name="layout_editor_shift_hold_hint">מה שהחלון הקופצני מציע במקום זאת בזמן ש-Shift מופעל. השאר ריק עבור אותם תווים בשני המקרים. המקלדת אינה מוסיפה דבר לרשימה זו.</string>
+    <string name="layout_editor_shift_hold_label">מתחלף כאשר Shift לוחץ</string>
     <string name="layout_editor_show_shift_info">מציג כל מקש בתצוגה המקדימה של העורך כפי שהוא נראה כאשר מקש Shift לחוץ, כך שתוכל לבדוק את האותיות הרישיות והסמלים המותאמים בפריסה.</string>
     <string name="layout_editor_show_shift_subtitle">מציג כל מקש כפי שהוא נראה כשלוחצים על Shift</string>
     <string name="layout_editor_show_shift_title">הצג את שכבת ה-Shift</string>
@@ -7330,6 +7530,9 @@
     <string name="layout_editor_your_layouts_title">הפריסות שלך</string>
     <string name="layout_extend_edge_keys_subtitle">הקשה בחלל הריק בסוף שורה קצרה מקלידה את המקש הקרוב ביותר</string>
     <string name="layout_extend_edge_keys_title">הרחב מקשי קצה לתוך הרווחים</string>
+    <string name="layout_fill_rows_info">המקשים הם בדרך כלל באותו רוחב בכל שורה, ושורה עם פחות מקשים ממומרת במרכז עם רווח ריק בכל קצה. שורת A עד L ב-QWERTY היא כזו, וכך גם שורות של פריסות רבות שאתה יוצר בעצמך. כאשר אפשרות זו מופעלת, המקשים של אותה שורה חולקים את הרווח ביניהם ומגיעים לשני הקצוות. הקלדה בהחלקה, חלונות קופצים ועורך הפריסה עוקבים אחר המקשים הרחבים יותר. פריסת חלת דבש שומרת על הרוחבים שלה, משום שהשורות שלה מתאימות זו לזו ברוחב אחד בלבד. כבוי כברירת מחדל. כדי לשנות שורה אחת של פריסה אחת במקום זאת, בחר מקש בעורך הפריסה והתאם את השורה שלו למקלדת.</string>
+    <string name="layout_fill_rows_subtitle">החבר את המקשים של שורה עם פחות מקשים, כך שכל שורה תמלא את רוחב המקלדת</string>
+    <string name="layout_fill_rows_title">מתח שורות קצרות</string>
     <string name="layout_floating_dock_hold_label">לחץ והחזק</string>
     <string name="layout_floating_dock_info">כפתור העגינה בפינת הלוח הצף חוזר למקלדת הרגילה, והוא יושב קרוב למקשים. ב\"הקשה פעמיים\", ההקשה הראשונה רק שואלת, והקשה שנייה בתוך שלוש שניות מעגנת את המקלדת. ב\"לחץ והחזק\", הקשה אינה עושה דבר מלבד לומר לך להחזיק. הגדרה זו היא \"הקשה\" כברירת מחדל.</string>
     <string name="layout_floating_dock_subtitle">כיצד ללחוץ על כפתור העגינה של הפאנל הצף</string>
@@ -7430,6 +7633,9 @@
     <string name="layout_landscape_fullscreen_info">כשמחזיקים את הטלפון לרוחב, אנדרואיד בדרך כלל מחליפה את האפליקציה בתיבת טקסט גדולה ובלחצן \'סיום\' בזמן ההקלדה, כיוון שהמקלדת משאירה מעט מקום. כבה זאת כדי להשאיר את האפליקציה גלויה מעל המקלדת, כמו במצב לאורך. אפליקציות מסוימות מכבות את תיבת הטקסט בעצמן. טאבלטים וטלפונים במצב פתוח לעולם לא משתמשים בזה. הגדרה זו מופעלת כברירת מחדל.</string>
     <string name="layout_landscape_fullscreen_subtitle">הקלד לתוך תיבת טקסט שמכסה את האפליקציה</string>
     <string name="layout_landscape_fullscreen_title">הקלדה במסך מלא במצב לרוחב</string>
+    <string name="layout_letters_rows_info">אם שינית את השורה התחתונה או את שורת המספרים של פריסה בלשונית האותיות של העורך שלה, דפי הסמלים עדיין מציגים משל עצמם. כאשר אפשרות זו פועלת, שני דפי הסמלים מציגים את השורה התחתונה של האותיות, עם מקש בחזרה לאותיות היכן שהיה מקש ?123, והראשון מציג את שורת המספרים שיצרת עבור האותיות. הדף השני שומר על שורת החיצים והסימנים שלו בחלק העליון. כל שורה תוחמת או שורת מספרים שיצרת בדף סמלים אינה מוצגת בזמן שזה פעיל, וחוזרת כשאתה מכבה את זה. דף לוח המספרים שומר על השורה התחתונה שלו, משום שיש בו ספרות. כבוי כברירת מחדל.</string>
+    <string name="layout_letters_rows_subtitle">עמודי הסמלים מציגים את השורות שיש לפריסה שלך על האותיות שלה</string>
+    <string name="layout_letters_rows_title">שורת תחתית ושורת מספרים מאותיות</string>
     <string name="layout_number_row_follow_keys_label">כמו המקשים</string>
     <string name="layout_number_row_height_info">שורת ספרות קצרה שומרת על גישה מהירה למספרים. היא מוסיפה פחות גובה למקלדת מאשר שורה מלאה.</string>
     <string name="layout_number_row_height_subtitle">גובה שורת הספרות, בנפרד ממקשי האותיות</string>
@@ -7716,6 +7922,8 @@
     <string name="lookup_anki_already">כבר קיים ב-Anki</string>
     <string name="lookup_anki_failed">לא ניתן להוסיף. נסו שוב</string>
     <string name="lookup_anki_missing">AnkiDroid לא מותקן</string>
+    <string name="lookup_back_desc">חזרה אל %1$s</string>
+    <string name="lookup_choose_source_desc">בחר את המילון</string>
     <string name="lookup_failed">האפליקציה לא מצליחה לגשת למילון</string>
     <string name="lookup_frequency">תדירות %1$s</string>
     <string name="lookup_from">מאת %1$s</string>
@@ -7730,6 +7938,7 @@
     <string name="lookup_not_on_device">%1$s לא נמצא במילונים במכשיר זה, ולא ניתן להגיע למילונים המקוונים</string>
     <string name="lookup_play_desc">אמור %1$s</string>
     <string name="lookup_screen_off">הפעל את קריאת המסך כדי לחפש מילים על המסך</string>
+    <string name="lookup_selection">חפש את “%1$s”</string>
     <string name="lookup_settings_anki_auto">אוטומטי</string>
     <string name="lookup_settings_anki_auto_desc">עבור ישירות לחפיסה כאשר AnkiDroid מאפשר ל-WM Keyboard להוסיף אליה, אחרת עבור לעורך של AnkiDroid עם הנתונים מוזנים</string>
     <string name="lookup_settings_anki_direct">ישר לחפיסה</string>
@@ -8220,6 +8429,7 @@
     <string name="netlog_sent_ai_mcp">שם הכלי והערכים שהמודל כתב עבורו, נשלחים לשרת שהוספת. גם הבקשה לרשימת הכלים כשאתה מתחבר.</string>
     <string name="netlog_sent_ai_tools">חיפוש שהמודל כתב, או הכתובת של דף שהוא ביקש לקרוא. חיפושים מופנים לאותו שירות כמו כלי החיפוש.</string>
     <string name="netlog_sent_backup">קובץ ההגדרות שלך, מוצפן כאשר הגדרת סיסמה, ליעד שבחרת.</string>
+    <string name="netlog_sent_browser">כתובת הדף שפתחת או מילות החיפוש שהקלדת. תמונות, סקריפטים וחלקים אחרים שהדף טוען בעצמו שייכים לתעבורה של הדף ואינם מופיעים כאן כשירותים נפרדים. דפים בלשוניות גלישה בסתר אינם מוצגים.</string>
     <string name="netlog_sent_currency">שום דבר עליך. המקלדת מורידה את טבלת השערים המלאה ומבצעת המרה במכשיר שלך.</string>
     <string name="netlog_sent_deepl_write">הטקסט שביקשת מ-DeepL Write לשפר, ומפתח ה-DeepL שלך.</string>
     <string name="netlog_sent_desc">נשלח</string>
@@ -8304,6 +8514,7 @@
     <string name="netlog_source_ai_mcp">שרתי MCP</string>
     <string name="netlog_source_ai_tools">שימוש בכלי בינה מלאכותית</string>
     <string name="netlog_source_backup">גיבוי</string>
+    <string name="netlog_source_browser">דפדפן</string>
     <string name="netlog_source_currency">שערי מטבע</string>
     <string name="netlog_source_deepl_write">DeepL Write</string>
     <string name="netlog_source_dictionary">מילון</string>
@@ -8661,6 +8872,11 @@
     <string name="notify_downloads_title">הורדות</string>
     <string name="notify_kinds_group">על מה מקבלים התראות</string>
     <string name="notify_kinds_info">המקלדת מציגה את ארבעת הסוגים האלה בלבד: ללא טיפים, ללא הצעות, ללא פרסומות. כל אחד מהם נוגע למשהו שמסתיים בזמן שאתה נמצא במקום אחר, וזו הסיבה היחידה לכך שמקלדת צריכה להפריע לך בכלל.</string>
+    <string name="notify_message_icon_info">החל מ-Android 12, אנדרואיד מוסיפה את סמל האפליקציה לכל הודעה קצרה של אפליקציה. אם תכבה זאת, האפליקציה מציירת את ההודעות שלה בעצמה, ללא הסמל.\n\n      להודעה עדיין יש את הסמל כאשר המקלדת סגורה ואין מסך של האפליקציה פתוח. רק אנדרואיד יכולה להציג הודעה אז. הגדרה זו מופעלת כברירת מחדל.</string>
+    <string name="notify_message_icon_subtitle">מציג את סמל האפליקציה לצד ההודעות הקצרות בתחתית המסך</string>
+    <string name="notify_message_icon_title">סמל האפליקציה בהודעות</string>
+    <string name="notify_message_sample">הודעות נראות כך</string>
+    <string name="notify_messages_group">הודעות קצרות</string>
     <string name="notify_permission_group">הרשאה</string>
     <string name="notify_permission_subtitle">אנדרואיד עדיין לא מאפשרת למקלדת להציג אף אחד מאלה</string>
     <string name="notify_permission_title">אפשר התראות</string>
@@ -8769,6 +8985,8 @@
     <string name="offline_import_whisper_subtitle">שני קבצים של מודל, ה-.tflite וה-filters_vocab .bin שלו, שהורדו במכשיר אחר</string>
     <string name="offline_import_whisper_vocab">קובץ אוצר מילים, עבור מודלים קוליים של %1$s</string>
     <string name="offline_import_whisper_vocab_label">אוצר מילים, %1$s</string>
+    <string name="offline_import_whistle_custom_ready">מודל ה-Whistle שלך מוכן. הכתבה באמצעות Whistle תשתמש בו מעתה ואילך</string>
+    <string name="offline_import_whistle_not_model">לא מודל Whistle: קובץ מודל Cactus .cact מתחיל באופן שונה</string>
     <string name="offline_import_whistle_ready">מודל הקול של Whistle מוכן</string>
     <string name="offline_import_whistle_subtitle">קובץ המודל, הובא ממכשיר אחר</string>
     <string name="offline_import_word_pairs_done">זוגות מילים עבור %1$s</string>
@@ -9119,7 +9337,6 @@
     <string name="photo_rotation_no_source_body">אין מקור פעיל. הפעל מקור אחד או יותר למטה.</string>
     <string name="photo_rotation_now_empty_body">אין עדיין תמונה. האפליקציה מקבלת את התמונות הראשונות.</string>
     <string name="photo_rotation_now_section_title">בשימוש כעת</string>
-    <string name="photo_rotation_on_subtitle">כבה זאת כדי לשמור על התמונה שמוצגת כעת</string>
     <string name="photo_rotation_on_title">סובב את הרקע</string>
     <string name="photo_rotation_online_section_title">תמונות מקוונות</string>
     <string name="photo_rotation_pool_info">יותר תמונות גורמות לרקע לחזור על עצמו בתדירות נמוכה יותר, אך האפליקציה משתמשת ביותר שטח אחסון. האפליקציה שומרת את התמונות במכשיר, כך שהרקע משתנה גם כשאין רשת.</string>
@@ -9722,6 +9939,7 @@
     <string name="privacy_handwriting_status_missing_sized">לא הורד — %1$s</string>
     <string name="privacy_handwriting_status_missing_sized_with_library">לא הורד. %1$s, לאחר מנוע כתב היד, אשר יורד ראשון</string>
     <string name="privacy_handwriting_status_missing_with_library">לא הוריד. מנוע כתב היד יורד תחילה, ואז המודל הזה</string>
+    <string name="privacy_handwriting_status_newer_sized">בשימוש. מודל טוב יותר זמין: %1$s</string>
     <string name="privacy_handwriting_status_preparing">מכין...</string>
     <string name="privacy_handwriting_status_stalled">%1$s הורד, כרגע תקוע</string>
     <string name="privacy_handwriting_step_library">שלב 1 מתוך 2, מנוע כתב היד: %1$s</string>
@@ -9779,7 +9997,6 @@
     <string name="privacy_lock_relock_1min">אחרי דקה אחת</string>
     <string name="privacy_lock_relock_5min">אחרי 5 דקות</string>
     <string name="privacy_lock_relock_immediate">בכל פעם</string>
-    <string name="privacy_lock_relock_info">בדיקה אחת פותחת כל מסך נעול עד שזמן זה יחלוף. עם זאת, כפתור מחיקה תמיד יבקש אישור מחדש, ללא קשר לזמן שחלף מאז שענית לאחרונה, מכיוון שבדיקה זו היא הצעד האחרון לפני שמשהו נמחק לצמיתות.</string>
     <string name="privacy_lock_relock_on_leave">כאשר אתה עוזב את האפליקציה</string>
     <string name="privacy_lock_relock_session">כאשר האפליקציה נסגרת</string>
     <string name="privacy_lock_relock_title">שאל שוב</string>
@@ -9808,9 +10025,12 @@
     <string name="privacy_lock_state_on">מופעל</string>
     <string name="privacy_lock_state_unavailable">לא זמין</string>
     <string name="privacy_lock_storage_delete_title">מחיקת קבצים מהאחסון</string>
-    <string name="privacy_lock_subtitle">בקש את טביעת האצבע שלך לפני המסכים וכפתורי המחיקה שתבחר</string>
-    <string name="privacy_lock_threat_info">הנעילה מסתירה את המסכים האלה בתוך האפליקציה הזו. היא לא מצפינה אותם. ייצוא הגדרות, גיבוי Android, מחשב עם ניפוי באגים ב-USB מופעל וטלפון עם הרשאות Root כולם עדיין קוראים את אותם הנתונים.</string>
     <string name="privacy_lock_title">נעילה באמצעות טביעת אצבע</string>
+    <string name="privacy_lock_tools_info">כלי שתסמן דורש אימות לפני פתיחתו, מכל מקום שבו תפתח אותו: מסרגל הכלים, מארגז הכלים, מקש, החחקה, לחצן מותאם אישית, התיבה הצפה או קיצור הדרך שלו. המקלדת נסגרת לצורך האימות ואז חוזרת כשהכלי פתוח. אימות אחד פותח כל כלי נעול עד לסגירת המקלדת. תיבה צפה נשארת פתוחה עד שתסגור אותה או שהמסך יכובה.\n\n      כל עוד כלי נעול, שום דבר שהוא מכיל אינו מוצג מחוץ אליו: אין טקסט מועתק בסרגל ההצעות עבור לוח העריכה, אין שורות מההערות שלך, אין משימה לביצוע, ואין הצעות לקטעי קוד. הדבקה, והקלדת טריגר של קטע קוד, ממשיכות לעבוד.</string>
+    <string name="privacy_lock_tools_none">אין פריטים נעולים</string>
+    <string name="privacy_lock_tools_off">בקש בדיקה לפני פתיחת לוח הגזירים, ההערות או כלי אחר. פעולה זו דורשת את נעילת האפליקציה: הקש כדי להפעיל אותה</string>
+    <string name="privacy_lock_tools_title">כלים במקלדת</string>
+    <string name="privacy_lock_tools_unavailable">בקש בדיקה לפני פתיחת לוח העריכה, ההערות או כלי אחר. הקש כדי להוסיף תחילה טביעת אצבע או נעילת מסך לטלפון זה, או בחר קוד PIN, סיסמה או דפוס למעלה</string>
     <string name="privacy_lock_unavailable_no_hardware">לטלפון זה אין קורא טביעות אצבע שהאפליקציה יכולה להשתמש בו, לכן הנעילה אינה זמינה.</string>
     <string name="privacy_lock_unavailable_none_enrolled">לטלפון זה אין טביעת אצבע ואין נעילת מסך מוגדרת, לכן אין מה לבדוק מולו. הנעילה תמתין עד שתוסיף אחת.</string>
     <string name="privacy_lock_unavailable_temporary">קורא טביעות האצבע תפוס. נסה שוב בעוד רגע.</string>
@@ -9871,7 +10091,6 @@
     <string name="privacy_permissions_overlay_subtitle">הכפתור הצף שפותח את המקלדת ללא שדה טקסט</string>
     <string name="privacy_permissions_overlay_title">הצגה מעל אפליקציות אחרות</string>
     <string name="privacy_permissions_runtime_group_title">הרשאות</string>
-    <string name="privacy_permissions_screen_content_subtitle">אפשר לכפתור הבינה המלאכותית הצף לקרוא את המסך בעת לחיצה עליו</string>
     <string name="privacy_permissions_screen_content_title">שירות נגישות עבור כפתור ה-AI</string>
     <string name="privacy_permissions_special_group_title">גישה מיוחדת</string>
     <string name="privacy_permissions_split_screen_subtitle">תן למפעיל היישומים ללחוץ על מתג המסך המפוצל של אנדרואיד</string>
@@ -9947,6 +10166,7 @@
     <string name="providers_field_key_languagetool_hint">אופציונלי. מפתח ה-API של חשבון LanguageTool Premium, מדף החשבון שלך, יחד עם שם המשתמש שלו.</string>
     <string name="providers_field_key_optional_hint">אופציונלי.</string>
     <string name="providers_field_key_required_hint">נדרש.</string>
+    <string name="providers_field_key_searxng_hint">אופציונלי. עבור מופע הנמצא מאחורי התחברות: user:password עבור אימות בסיסי, או אסימון שהפרוקסי מלפנים בודק.</string>
     <string name="providers_field_model">מודל</string>
     <string name="providers_field_model_checkpoint_hint">אופציונלי. שם הקובץ של נקודת הביקורת כפי שמופיע בשרת; השאר ריק לשימוש בברירת המחדל של השרת.</string>
     <string name="providers_field_model_hint">אופציונלי. השאר ריק אם השרת מריץ מודל אחד.</string>
@@ -10299,6 +10519,58 @@
     <string name="restore_batch_undone">%1$s, בוטל</string>
     <string name="restore_batch_undone_note">שינוי זה כבר בוטל.</string>
     <string name="restore_change_line">%1$s → %2$s</string>
+    <string name="restore_choose_action">שחזור</string>
+    <string name="restore_choose_button">בחר…</string>
+    <string name="restore_choose_clock_options">הגדרות שעון</string>
+    <string name="restore_choose_group_accounts">מפתחות API וסיסמאות</string>
+    <string name="restore_choose_group_app">גיבוי ואפליקציה זו</string>
+    <string name="restore_choose_group_clipboard">לוח גזירים והרחבת טקסט</string>
+    <string name="restore_choose_group_emoji">אימוג\'י, מדבקות וגיפים</string>
+    <string name="restore_choose_group_other">הגדרות אחרות</string>
+    <string name="restore_choose_group_privacy">פרטיות וחיסכון בנתונים</string>
+    <string name="restore_choose_group_toolbar">סרגל הכלים, ארגז הכלים ומצבים</string>
+    <string name="restore_choose_here">כבר נמצא במכשיר זה</string>
+    <string name="restore_choose_here_count">%1$d כבר כאן</string>
+    <string name="restore_choose_hide_desc">הסתר את מה שמופיע ב-%1$s</string>
+    <plurals name="restore_choose_icons_count">
+        <item quantity="one">סמל %1$d</item>
+        <item quantity="other">%1$d סמלים</item>
+    </plurals>
+    <string name="restore_choose_intro">מה שאתה משאיר בחוץ נשאר כמו שהוא במכשיר זה. פריט שכבר נמצא כאן לוקח את העותק מהגיבוי.</string>
+    <string name="restore_choose_layouts">פריסות מותאמות אישית</string>
+    <plurals name="restore_choose_layouts_count">
+        <item quantity="one">פריסה %1$d</item>
+        <item quantity="other">%1$d פריסות</item>
+    </plurals>
+    <string name="restore_choose_layouts_lowercase">פריסות מותאמות אישית</string>
+    <string name="restore_choose_merge">הוסף למה שקיים כאן</string>
+    <string name="restore_choose_own_icons">הסמלים שלך</string>
+    <string name="restore_choose_preset_content">הכול מלבד הגדרות</string>
+    <string name="restore_choose_preset_everything">הכל</string>
+    <string name="restore_choose_preset_new">רק מה שחדש</string>
+    <string name="restore_choose_preset_settings">הגדרות בלבד</string>
+    <string name="restore_choose_replace">החלף את מה שכאן</string>
+    <string name="restore_choose_replace_note">כל מה שיש למכשיר זה בחלק זה כעת יוסר.</string>
+    <string name="restore_choose_settings_different">%1$d מוגדר אחרת כאן</string>
+    <string name="restore_choose_settings_same">זהה לכאן</string>
+    <string name="restore_choose_shelf_alarms">התראות</string>
+    <string name="restore_choose_shelf_archived">בארכיון</string>
+    <string name="restore_choose_shelf_countdowns">ספירות לאחור</string>
+    <string name="restore_choose_shelf_done">בוצע</string>
+    <string name="restore_choose_shelf_presets">הגדרות טיימר מוכנות מראש</string>
+    <string name="restore_choose_shelf_trash">אשפה</string>
+    <string name="restore_choose_show_desc">הצג את מה שקיים ב-%1$s</string>
+    <plurals name="restore_choose_steps_count">
+        <item quantity="one">צעד %1$d</item>
+        <item quantity="other">%1$d צעדים</item>
+    </plurals>
+    <plurals name="restore_choose_stickers_count">
+        <item quantity="one">מדבקה %1$d</item>
+        <item quantity="other">%1$d מדבקות</item>
+    </plurals>
+    <string name="restore_choose_ticked_count">%1$d מתוך %2$d נבחרו</string>
+    <string name="restore_choose_title">בחר מה לשחזר</string>
+    <string name="restore_choose_unnamed">ללא שם</string>
     <string name="restore_history_clear_action">נקה</string>
     <string name="restore_history_clear_body">רשימת השינויים נמחקה, ולא ניתן לבטל אותם מכאן יותר. ההגדרות ונקודות השחזור שלך אינן משתנות.</string>
     <string name="restore_history_clear_title">נקה את ההיסטוריה</string>
@@ -10515,6 +10787,13 @@
     <string name="rows_snippet_multi_expand_info">מה שהמקלדת עושה כאשר לקטע הזה יש יותר מהרחבה אחת. הגדרת המקלדת עוקבת אחר הבחירה שנעשתה תחת קטעים עבור כל הקטעים. שאר האפשרויות חלות על קטע זה בלבד.</string>
     <string name="rows_snippet_multi_expand_label">כאשר לקטע זה יש מספר הרחבות</string>
     <string name="rows_snippet_new_title">קטע חדש</string>
+    <plurals name="rows_snippet_offer_from_count">
+        <item quantity="one">אחרי תו %1$d</item>
+        <item quantity="other">אחרי %1$d תווים</item>
+    </plurals>
+    <string name="rows_snippet_offer_from_info">מציג קטע קוד זה בסרגל ההצעות כאשר מה שאתה מקליד הוא ההתחלה של אחת מההרחבות שלו, אין צורך בטריגר. הקלד 987 וקטע קוד המכיל 9876 543 210 מוצע; הקלד #t ואחד המכיל #todo ו-#tomorrow מציע את שניהם. בחר כמה תווים אתה מקליד לפני שזה מוצג. במספר, רווחים, מקפים, נקודות וסוגריים אינם נספרים.</string>
+    <string name="rows_snippet_offer_from_label">הצע זאת תוך כדי הקלדת ההתחלה</string>
+    <string name="rows_snippet_offer_from_off_label">כבוי</string>
     <string name="rows_snippet_pattern_body">תבנית תואמת למילים שלפני הסמן. כתוב (.+) במקום שבו הטקסט משתנה, ולאחר מכן שים $1 בטקסט למעלה כדי להשתמש במה שהותאם.</string>
     <string name="rows_snippet_pattern_error">האפליקציה אינה יכולה לקרוא את התבנית הזו.</string>
     <string name="rows_snippet_pattern_label">תבנית</string>
@@ -10634,6 +10913,7 @@
     <string name="search_kw_codes">otp, סיסמה חד-פעמית, 2fa, אימות דו-שלבי, קוד אימות, קוד sms, קוד התחברות</string>
     <string name="search_kw_custombuttons">כפתור מותאם אישית, כפתור משלי, קיצור דרך לאפליקציה, קיצור דרך למפעיל, מתג, מתג הגדרות, סימניות, כפתור מועדפים, הקשה אחת</string>
     <string name="search_kw_custombuttons_screen">פעילות, מפעיל פעילות, כוונה, הגדרות מוסתרות, מסך אפליקציה, שיזוקו, רוט, am start</string>
+    <string name="search_kw_custombuttons_text">הקלדת טקסט, הוספת טקסט, טקסט קבוע, ביטוי, כתובת, חתימה, חתימת סיום, תשובה מוכנה מראש, לחצן טקסט</string>
     <string name="search_kw_customdictionaries">רשימות מילים, ייבוא מילים, רשימת מילים</string>
     <string name="search_kw_datasaver">נתונים ניידים, סלולרי, מדוד, נדידה, Wi-Fi בלבד, שימוש בנתונים, רוחב פס, לא מקוון, שמירת נתונים</string>
     <string name="search_kw_debug_info">מידע עורך סוג קלט אפשרויות פתרון בעיות אבחון</string>
@@ -10671,12 +10951,15 @@
     <string name="search_kw_fonts_tool_typing_test">מילים לדקה monkeytype</string>
     <string name="search_kw_fonts_tool_unit_convert">מטרי אימפריאלי מיילים פאונד אינצ\'ים</string>
     <string name="search_kw_fonts_tool_web_search">google bing duckduckgo</string>
+    <string name="search_kw_hardware_sound_import">ספריית תיקיות מותאמת אישית לחיצה על מקש standard keypressdelete keypressreturn keypressspacebar</string>
+    <string name="search_kw_hardware_sound_pitch">הזז אקראי משתנה גובה צליל הקלדה לחיצה צליל</string>
     <string name="search_kw_home_addons">חנות מאגר הרחבות הורדות</string>
     <string name="search_kw_home_datasaver">רוחב פס סלולרי נדידה מדוד</string>
     <string name="search_kw_home_modes">פרופילים החלפת הקשרים</string>
     <string name="search_kw_home_privacy">התאמה אישית</string>
     <string name="search_kw_hwshortcuts">מקלדת פיזית, מקש מוביל, מקשי קיצור</string>
     <string name="search_kw_icons">חבילת אייקונים, גליפים, svg</string>
+    <string name="search_kw_ime_tool_browser">דף אתר אינטרנט כתובת url כרום פיירפוקס webview גלישה בינג swiftkey</string>
     <string name="search_kw_ime_tool_calculator">חשבון מתמטיקה חשבון סכום</string>
     <string name="search_kw_ime_tool_calendar">יומן פגישות לו</string>
     <string name="search_kw_ime_tool_camera">תמונה סלפי צילום</string>
@@ -10723,6 +11006,7 @@
     <string name="search_kw_keypress_enter_emoji">הקש על Enter כדי להזין סמיילי בלחיצה ארוכה</string>
     <string name="search_kw_keypress_globe_drag">גזירה, ביטול, ביצוע מחדש, בחירה, לוח, מחוות, Gboard</string>
     <string name="search_kw_keypress_haptics_hardware">מערכת משוב רטט במגע עוקף שקט מותאם אישית</string>
+    <string name="search_kw_keypress_hint_source">תווית משנית אותיות רישיות תאילנדית לאוס ערבית</string>
     <string name="search_kw_keypress_long_press_delay">משך זמן ההמתנה</string>
     <string name="search_kw_keypress_long_press_hints">סימני תוויות משניים</string>
     <string name="search_kw_keypress_long_press_system">נגישות מערכת מגע והחזקה השהיית לחיצה ארוכה זמן קצוב מוטורי</string>
@@ -10731,6 +11015,7 @@
     <string name="search_kw_keypress_other_languages_letters">סימנים דיאקריטיים רב-לשוניים סדיליה לחיצה ארוכה שפה שנייה</string>
     <string name="search_kw_keypress_pop_text">אנימציה צוף עלה דהה אפקט מילה anysoftkeyboard</string>
     <string name="search_kw_keypress_popup">תצוגה מקדימה של זכוכית מגדלת</string>
+    <string name="search_kw_keypress_popup_on_key">מתיחת בלון צף מחובר</string>
     <string name="search_kw_keypress_preview_radius">בועה קופצת פינות מעוגלות תצוגה מקדימה מעוגלת leantype</string>
     <string name="search_kw_keypress_preview_width">בועה חלונית רחבה צרה גודל תצוגה מקדימה</string>
     <string name="search_kw_keypress_shift_hints">שכפל כפול פעמיים אות תווית אותיות גדולות</string>
@@ -10772,6 +11057,7 @@
     <string name="search_kw_languages_fancy_fonts_add">סגנון מותאם אישית משלך ליצור לעשות</string>
     <string name="search_kw_languages_fancy_style_row">יוניקוד אסתטי כתב יד קו חוצה</string>
     <string name="search_kw_languages_fancy_zalgo_add">תקלה מפחיד מקולל מבעית מטורף שדי</string>
+    <string name="search_kw_languages_khipro_semicolon">נקודה פסיק דארי דאנדה מפריד מקש רווח הזז החלף מיקום שמאל ימין בנגלי</string>
     <string name="search_kw_languages_mozc_dictionary">neologd sudachi proper nouns 辞書 固有名詞</string>
     <string name="search_kw_languages_mozc_engine">google input 日本語入力 変換 文節 bunsetsu segment kanji</string>
     <string name="search_kw_languages_mozc_numbers">zip numerals 郵便番号 数字 漢数字</string>
@@ -10783,6 +11069,7 @@
     <string name="search_kw_languages_raw_keys_chip">khipro raw input typed keys roman latin modifier suggestion strip</string>
     <string name="search_kw_languages_rime_engine">librime trime weasel squirrel מנוע 中州韻 deploy</string>
     <string name="search_kw_languages_romanized_dictation">הכתבה קולית, דיבור, הינגליש, באנגליש, טנגליש, אותיות לטיניות, רומניזציה, indicxlit, מודל ai4bharat</string>
+    <string name="search_kw_languages_secondary_only">חסום הסתר עצור הצעות אחד וייטנאמי אנגלית</string>
     <string name="search_kw_languages_translit_hints_row">תעתיק פונטי רומני</string>
     <string name="search_kw_languages_zawgyi_allowed">zg unicode myanmar font converter legacy padauk noto</string>
     <string name="search_kw_languages_zawgyi_key_font">ממיר zg padauk מדור קודם</string>
@@ -10791,6 +11078,7 @@
     <string name="search_kw_layout">גודל מקלדת, גובה, שינוי גודל, יד אחת, צף, מפוצל, שורת מספרים, ריווח, מיקום</string>
     <string name="search_kw_layout_bottom_row_preset">הגדרה מראש iphone ios מינימלי קלאסי אימוג\'י anysoftkeyboard מקש רווח</string>
     <string name="search_kw_layout_extend_edge_keys">אזור פגיעה, תיבת פגיעה, אזור מגע, יעד הקשה, קצה, מרווח, שוליים</string>
+    <string name="search_kw_layout_fill_rows">גודל מקש אחיד פריסה יישור מלא שווה רווח</string>
     <string name="search_kw_layout_floating">ניתוק, צף, לא מוצמד, ניתן לגרירה</string>
     <string name="search_kw_layout_globe_emoji">עולם גלובוס</string>
     <string name="search_kw_layout_globe_guard">מרווח השהיה להחלפת שפה עקב טעות מקרית ב-Gboard</string>
@@ -10800,6 +11088,7 @@
     <string name="search_kw_layout_hold_actions_key">fn florisboard futo enter comma globe menu popup</string>
     <string name="search_kw_layout_key_height">גבוה יותר נמוך יותר גדול יותר קטן יותר</string>
     <string name="search_kw_layout_keyboard_scale">זום, כיווץ, הגדלה, הגדלה</string>
+    <string name="search_kw_layout_letters_rows">אותו דבר בכל מקום, שכבה, מותאם אישית, ספרות, סידור, רווח, מקש Enter</string>
     <string name="search_kw_layout_number_row_on_keypad">לוח מספרים מקלדת חיוג קוד PIN מאמת otp</string>
     <string name="search_kw_layout_one_handed">יד אחת קומפקטי נגיש</string>
     <string name="search_kw_layout_persistent">נעץ קבוע דביק תמיד</string>
@@ -10819,6 +11108,7 @@
     <string name="search_kw_musicapps">אפליקציות מוזיקה, ספוטיפיי, אפליקציות נגן, מתנגן כעת, אפליקציות פודקאסטים</string>
     <string name="search_kw_netlog">רשת, תעבורה, בקשות, חיבורים, שרתים, נתונים, יומן פרטיות</string>
     <string name="search_kw_notifications">התראה, התראות, וילון, שורת מצב, התראות, הורדה הסתיימה, עדכון הותקן, גיבוי נכשל, בקרות מקלדת, הצמד מקלדת</string>
+    <string name="search_kw_notify_message_icon">סמל הודעה קופצת של חטיף טוסט</string>
     <string name="search_kw_octopus">octopus blackberry z10 bb10 inletter</string>
     <string name="search_kw_octopus_glide">מחוות החלקה של תמנון מילה הבאה במהלך</string>
     <string name="search_kw_permissions">הרשאה, אפשר, בטל, גישה, מיקרופון, מצלמה, אנשי קשר, יומן, גישה להתראות, גישה לשימוש</string>
@@ -10832,6 +11122,7 @@
     <string name="search_kw_privacy_google_libraries">ml kit mlkit litert tensorflow firebase play services gms analytics telemetry tracking foss free software degoogle</string>
     <string name="search_kw_privacy_learn_typing">התאמה אישית למידה זכירת הרגלים</string>
     <string name="search_kw_privacy_lock">נעילת אפליקציות ביומטרית עם זיהוי פנים</string>
+    <string name="search_kw_privacy_lock_tools">טביעת אצבע קוד גישה סיסמה הסתר הגן פרטי</string>
     <string name="search_kw_privacy_verify_checksums">חוסר התאמה בחתימת אימות sha256, הקובץ פגום</string>
     <string name="search_kw_provider_credits">קרדיט קרדיטים יתרה מכסה שימוש מגבלה נותר בתשלום מפתח api brave tavily deepl openrouter deepseek</string>
     <string name="search_kw_replay_onboarding">הדרכה, אשף, הרצה ראשונה, הגדרה, סיור, ברוך הבא, מדריך</string>
@@ -10842,6 +11133,9 @@
     <string name="search_kw_send_history">העלאות, הורדות שבוצעו, תפוגה, קבצים שהתקבלו</string>
     <string name="search_kw_send_instances">שרת, מארח, אירוח עצמי, מראה, מגבלת העלאה</string>
     <string name="search_kw_share_sheet">chooser sendto intent firefox</string>
+    <string name="search_kw_spell_all_languages">רב לשוני דו לשוני בדיקת איות קו תחתון אדום</string>
+    <string name="search_kw_spell_engines_first">עדיפות לטינית voikko libreoffice מורכבת מקומית</string>
+    <string name="search_kw_spell_min_length">אורך מינימלי לבדיקת איות וקו תחתון</string>
     <string name="search_kw_statistics">מפת חום מונה רצף הקשות</string>
     <string name="search_kw_sticker_suggest">הצעות מציע מגש חיזוי השלמה אוטומטית</string>
     <string name="search_kw_sticker_suggest_delay">תזמון השהיה שניות מילישניות השהיה חלון קופץ לאגים</string>
@@ -10886,6 +11180,7 @@
     <string name="search_kw_typing_capital_flick">מחוות החלקה לאותיות גדולות ב-Gboard</string>
     <string name="search_kw_typing_contact_names">פנקס כתובות ספר טלפונים אנשים</string>
     <string name="search_kw_typing_continue_lists">המשך אוטומטי של רשימות בולטים או ממוספרות ב-markdown, מספר הבא, מקף, אנטר, שורה חדשה</string>
+    <string name="search_kw_typing_divided_flick">הקלדה חצויה משושה סוג של הקלדה חצויה</string>
     <string name="search_kw_typing_double_space">נקודה מלאה</string>
     <string name="search_kw_typing_fix_several_slips">שגיאות הקלדה רשלניות שגויות אצבעות שמנות מהיר עיוור להוט זהיר</string>
     <string name="search_kw_typing_flick_distance">מרחק רגישות החלקה, סף החלקה, משטח קאנה, messagease</string>
@@ -10906,12 +11201,14 @@
     <string name="search_kw_typing_group_otp">אימות otp מאמת sms</string>
     <string name="search_kw_typing_hint_flick">מחוות החלקה, חלופי, לחיצה ארוכה, מספר, סמל, Gboard</string>
     <string name="search_kw_typing_hw_mac">apple cmd alt meta</string>
+    <string name="search_kw_typing_hw_physical_layout">altgr מת מושבת חיצוני בלוטות\' פורטוגזית פורטוגל</string>
     <string name="search_kw_typing_inline_autofill">bitwarden 1password lastpass keepass אישורים</string>
     <string name="search_kw_typing_inline_emoji_search">קוד מקוצר של נקודתיים slack discord</string>
     <string name="search_kw_typing_language_detection">רב-לשוני דו-לשוני מעורב</string>
     <string name="search_kw_typing_large_next_words">smollm gpt gemma llm ai neural gguf</string>
     <string name="search_kw_typing_letter_swipe_action">שרבוט בכתב יד</string>
     <string name="search_kw_typing_number_prediction">רמזים לספרות חיזוי swype</string>
+    <string name="search_kw_typing_one_finger_delete">מחיקה, מקש אחורה, שחזור, ביטול, רציף</string>
     <string name="search_kw_typing_one_finger_distance">סף רגישות מרחק קצר ארוך תנועה אורך</string>
     <string name="search_kw_typing_one_finger_swipes">מחווה מפה החלקת אצבע אחת קיצור דרך ללוח מקשים פעולה anysoftkeyboard leantype</string>
     <string name="search_kw_typing_personal_dictionary">משתמש שמור זכור</string>
@@ -11344,21 +11641,34 @@
     <string name="settings_assistant_add_provider">הגדר ספק נוסף</string>
     <string name="settings_assistant_applied">הוחל</string>
     <string name="settings_assistant_apply">החל</string>
+    <string name="settings_assistant_apply_all">החל את כל ה-%1$d</string>
     <string name="settings_assistant_ask">שאל את עוזר ההגדרות</string>
+    <string name="settings_assistant_ask_about">מה עושה \"%1$s\"?</string>
+    <string name="settings_assistant_ask_more">מה עוד אוכל לשנות ב-%1$s?</string>
+    <string name="settings_assistant_ask_short">שאל את העוזר</string>
     <string name="settings_assistant_clear">נקה את השיחה</string>
-    <string name="settings_assistant_cloud_notice">השאלות שלך, השיחה האחרונה וערכי ההגדרות שהוא קורא נשלחים ל-%1$s.</string>
     <string name="settings_assistant_current">כרגע %1$s</string>
     <string name="settings_assistant_dismiss">בטל</string>
+    <string name="settings_assistant_dismiss_all">התעלם מהכול</string>
     <string name="settings_assistant_dismissed">נדחה</string>
     <string name="settings_assistant_failed">העוזר לא הצליח לענות: %1$s</string>
     <string name="settings_assistant_hint">שאל על הגדרה</string>
-    <string name="settings_assistant_intro">אמור מה אתה רוצה מהמקלדת, כגון \"אני ממשיך להפעיל לחיצות ארוכות\" או \"הגדר מצב להקלדת קודים\". העוזר מוצא את ההגדרות, מסביר אותן ומראה לך היכן הן נמצאות. עבור כמה הגדרות נפוצות הוא יכול להציע שינוי, שקורה רק כאשר אתה לוחץ על החל.</string>
     <string name="settings_assistant_invalid">לא הוחל: ערך זה אינו נתמך בהגדרה.</string>
     <string name="settings_assistant_metered_ask">שומר הנתונים מופעל. שאל שוב כדי לשלוח זאת דרך נתונים ניידים.</string>
     <string name="settings_assistant_model_desc">עונה עם %1$s. בחר אחר</string>
     <string name="settings_assistant_nav_subtitle">שאל על המקלדת במילים שלך; היא מוצאת את ההגדרות ומציעה שינויים</string>
     <string name="settings_assistant_no_provider">העוזר זקוק לספק בינה מלאכותית (AI) שהוגדר עם מפתח או כתובת. הדגם המקומי על המכשיר אינו יכול להריץ זאת.</string>
     <string name="settings_assistant_open">פתח</string>
+    <string name="settings_assistant_page">אודות %1$s</string>
+    <string name="settings_assistant_page_drop">שאל על כל המקלדת במקום זאת</string>
+    <string name="settings_assistant_pinned_tools">כלים המוצמדים לסרגל הכלים</string>
+    <string name="settings_assistant_preset_cards">אלו ההגדרות שעושות בדרך כלל את ההבדל. החל את ההגדרות הרצויות.</string>
+    <string name="settings_assistant_preset_coding">התאם לתכנות</string>
+    <string name="settings_assistant_preset_done">המקלדת שלך כבר מוגדרת כך, לכן אין מה לשנות.</string>
+    <string name="settings_assistant_preset_one_handed">הגדר לשימוש ביד אחת</string>
+    <string name="settings_assistant_preset_privacy">מקם את הפרטיות בעדיפות עליונה</string>
+    <string name="settings_assistant_preset_simplify">פשט את המקלדת</string>
+    <string name="settings_assistant_presets">הגדר זאת עבורי</string>
     <string name="settings_assistant_proposal">שינוי מוצע</string>
     <string name="settings_assistant_send">שלח</string>
     <string name="settings_assistant_set_up_ai">הגדר ספק בינה מלאכותית</string>
@@ -11369,6 +11679,7 @@
     <string name="settings_assistant_title">עוזר ההגדרות</string>
     <string name="settings_assistant_try">נסה לשאול</string>
     <string name="settings_assistant_undo">בטל</string>
+    <string name="settings_assistant_undo_all">בטל הכל</string>
     <string name="settings_assistant_undo_refused">לא בוטל: ההגדרה שונתה מאז.</string>
     <string name="settings_assistant_undone">בוטל</string>
     <string name="settings_assistant_where">איפה זה נמצא</string>
@@ -11497,12 +11808,14 @@
     <string name="smarthome_homes_info">כל בית ברשימה מחובר בזמן שהכלי פועל, והחדרים שלו מצטרפים ללשוניות של הלוח. הוסף Home Assistant, Google Home, SmartThings, גשר Hue, שרת openHAB, פרויקט Smart Life (Tuya) או חשבון SwitchBot; ניתן להוסיף יותר מאחד.</string>
     <string name="smarthome_homes_title">בתים</string>
     <string name="speech_kokoro_group">Kokoro</string>
-    <string name="speech_kokoro_info">Kokoro קורא אנגלית ומנדרינית בקול רם בטלפון בקולות טבעיים, דמויי חיים יותר מקולות MMS להלן, מהורדה אחת. במקום שהורד הוא קורא שפות אלו קודם. לוקח למשפט בערך אותו זמן להיווצר כמו לומר אותו בטלפון חדש, ויותר בטלפון ישן. מילים שהוא אינו מכיר, כמו שמות יוצאי דופן, מדולגות; מספרים מאוייתים בהתחלה. המודל הוא Apache-2.0.</string>
-    <string name="speech_kokoro_ready">הורד. קורא אנגלית ומנדרינית במצב לא מקוון</string>
     <string name="speech_kokoro_title">קולות Kokoro</string>
+    <string name="speech_kokoro_voice_es">קול בספרדית</string>
     <string name="speech_kokoro_voice_female">%1$s (נקבה)</string>
+    <string name="speech_kokoro_voice_fr">קול צרפתי</string>
     <string name="speech_kokoro_voice_gb">קול באנגלית בריטית</string>
+    <string name="speech_kokoro_voice_it">קול באיטלקית</string>
     <string name="speech_kokoro_voice_male">%1$s (זכר)</string>
+    <string name="speech_kokoro_voice_pt">קול פורטוגזית ברזילאית</string>
     <string name="speech_kokoro_voice_us">קול אנגלית אמריקאית</string>
     <string name="speech_kokoro_voice_zh">קול מנדרינית</string>
     <string name="speech_module_title">מנועי קול לא מקוונים</string>
@@ -11880,6 +12193,8 @@
     <string name="storage_app_compiled_label">קוד שהמכשיר שלך קומפל מהאפליקציה</string>
     <string name="storage_app_package_subtitle">האפליקציה עצמה, והקוד שהמכשיר שלך הידר ממנה</string>
     <string name="storage_app_package_title">חבילת אפליקציה</string>
+    <string name="storage_browser_subtitle">עמודים שפתחת, לשוניות פתוחות, וקבצי קุกיות (Cookies) ונתונים של אתרים</string>
+    <string name="storage_browser_title">דפדפן</string>
     <string name="storage_bucket_app">אפליקציה</string>
     <string name="storage_bucket_cache">מטמון</string>
     <string name="storage_bucket_data">נתונים</string>
@@ -11938,6 +12253,8 @@
     <string name="storage_file_backup_id_label">שם הגיבוי של הטלפון הזה</string>
     <string name="storage_file_backup_staging_label">גיבוי בתהליך כתיבה</string>
     <string name="storage_file_bergamot_label">מודלי תרגום לא מקוונים</string>
+    <string name="storage_file_browser_history_label">היסטוריית עמודים</string>
+    <string name="storage_file_browser_tabs_label">כרטיסיות פתוחות</string>
     <string name="storage_file_cache_label">מטמון</string>
     <string name="storage_file_camera_shot_label">תמונה שצילמת</string>
     <string name="storage_file_cjk_history_label">בחירות בסינית, יפנית וקנטונזית</string>
@@ -11978,6 +12295,7 @@
     <string name="storage_file_language_mix_label">איך אתה מערבב שפות</string>
     <string name="storage_file_layout_previews_label">תמונות פריסה עבור הבוררים</string>
     <string name="storage_file_learned_corrections_label">תיקונים שלימדת את התיקון האוטומטי</string>
+    <string name="storage_file_learning_buffer_label">מילים שמחתינות ללמידה</string>
     <string name="storage_file_lexicon_label">מילים שהמקלדת למדה</string>
     <string name="storage_file_link_import_label">קבצים שהובאו מקישור</string>
     <string name="storage_file_llm_cache_label">קבצי עבודה של מודל בינה מלאכותית</string>
@@ -12041,6 +12359,7 @@
     <string name="storage_file_webview_cache_label">מטמון מנוע דפדפן</string>
     <string name="storage_file_webview_data_label">נתוני מנוע דפדפן</string>
     <string name="storage_file_word_ranks_label">מילים שדירגת גבוה או נמוך יותר</string>
+    <string name="storage_file_word_spellings_label">מילים שאתה כותב באותיות גדולות ביותר מדרך אחת</string>
     <string name="storage_file_work_db_label">משימות רקע ממתינות להרצה</string>
     <string name="storage_file_xlit_label">מודל הצעות עצבי</string>
     <string name="storage_file_xlit_latin_label">מודל הכתבה רומני</string>
@@ -12402,6 +12721,7 @@
     <string name="theme_background_image_landscape_title">תמונת רקע לרוחב</string>
     <string name="theme_background_image_none">ללא. לחץ כדי לבחור תמונה</string>
     <string name="theme_background_image_replace">לחץ כדי לשנות את התמונה</string>
+    <string name="theme_background_image_rotates">הרקע המשתנה מופעל, ולכן תמונה זו משתנה מעצמה. תמונה שתבחר כאן תוצג עד לשינוי הבא</string>
     <string name="theme_background_image_title">תמונת רקע</string>
     <string name="theme_background_source_title">בחר רקע</string>
     <string name="theme_board_background_title">רקע</string>
@@ -12473,6 +12793,9 @@
         <item quantity="one">נושא %1$d נמחק</item>
         <item quantity="other">נושאים %1$d נמחקו</item>
     </plurals>
+    <string name="theme_card_button_body">הלחצנים העגולים על גבי קטע מועתק, כגון נעצה ומחיקה. אם לא הוגדרו, הם מקבלים את צבע המקשים.</string>
+    <string name="theme_card_button_icon_title">סמלים על לחצני קטעים</string>
+    <string name="theme_card_button_title">לחצנים על קטעים</string>
     <string name="theme_card_elevation_title">צל כרטיס</string>
     <string name="theme_card_shape_title">צורת כרטיס</string>
     <string name="theme_cards_title">כרטיסים וסרגל חיפוש</string>
@@ -12611,6 +12934,11 @@
     <string name="theme_enter_key_icon_title">סמל מקש Enter</string>
     <string name="theme_enter_key_title">מקש Enter</string>
     <string name="theme_export_desc">ייצוא %1$s</string>
+    <plurals name="theme_export_lost_pictures">
+        <item quantity="one">תמונה %d אינה נמצאת בקובץ, מכיוון שהאפליקציה לא הצליחה לקרוא אותה. בחר את התמונה מחדש בערכת הנושא, ולאחר מכן ייצא שוב.</item>
+        <item quantity="other">%d תמונות אינן נמצאות בקובץ, מכיוון שהאפליקציה לא הצליחה לקרוא אותן. בחר אותן מחדש בערכת הנושא, ולאחר מכן ייצא שוב.</item>
+    </plurals>
+    <string name="theme_export_too_large">הקובץ גדול מ-%d מגה-בייט, המקסימום שהאפליקציה יכולה לייבא. השתמש בתמונה קטנה יותר או בגיף קצר יותר בערכת הנושא, ולאחר מכן ייצא אותו שוב.</string>
     <string name="theme_family_name_label">שם קבוצה</string>
     <string name="theme_follow_settings_label">עקוב אחר ההגדרות</string>
     <string name="theme_follow_wallpaper_info">הצבעים למטה הם הצבעים שערכות הנושא שומרות. כשהגדרה זו מופעלת, המקלדת מציגה אותם בצבעי הטפט שלך. כבה אותה כדי להחזיר את הצבעים השמורים. צבע שאתה משנה כאן שומר על הערך החדש שלו רק אם ערכת הנושא הגיעה מקובץ FlorisBoard שמגדיר צבעי טפט; בכל ערכות הנושא האחרות, הצבע החדש משתנה גם הוא כדי להתאים לטפט.</string>
@@ -12667,11 +12995,13 @@
     <string name="theme_glass_brightness_title">בהירות הרקע</string>
     <string name="theme_glass_dispersion_body">באיזו מידה הצבעים אדום וכחול נפרדים כאשר הזכוכית מעקמת את הרקע, בדומה לאור העובר דרך קצה של מנסרה.</string>
     <string name="theme_glass_dispersion_title">פיצול צבעים</string>
-    <string name="theme_glass_fallback_body">רמת השקיפות המינימלית שבה הלוח מוצג כאשר הטלפון אינו מסוגל לטשטש את הרקע: בגרסאות אנדרואיד ישנות, בחיסכון בסוללה או במקלדת צפה. המקשים עוצבו על גבי טשטוש, והגדרה זו שומרת עליהם קריאים בלעדיו.</string>
     <string name="theme_glass_fallback_title">אטימות לוח ללא טשטוש</string>
     <string name="theme_glass_grain_title">גרעיניות</string>
     <string name="theme_glass_info">מציג את משטחי המקלדת כזכוכית חלבית: שקופה למחצה, מעל רקע מטושטש, עם מסגרת בהירה ומרקם עדין.</string>
     <string name="theme_glass_no_image_body">טשטוש רקע, רוויה ובהירות זקוקים למשהו מאחורי הזכוכית כדי לטשטש. כשאין שם כלום, הזכוכית היא הצבע השקוף של כל משטח, המסגרת שלו והמרקם שלו.</string>
+    <string name="theme_glass_popup_blur_info">מרכך כל מקש בזמן שחלון קופץ או תפריט זכוכית פתוחים, כך שהחלון הקופץ בולט מעליהם. כבה זאת כדי לשמור על מקשים חדים בזמן שאתה מחזיק מקש ומחליק מעל החלון הקופץ שלו. החלון הקופץ מוצג לפעמים לפחות באותה אטימות כמו אטימות הלוח ללא טשטוש, כך שעדיין תוכל לקרוא אותו מעל המקשים.</string>
+    <string name="theme_glass_popup_blur_subtitle">כל המקלדת מתרככת בזמן שחלון קופץ או תפריט זכוכית פתוחים מעליה. אנדרואיד 12 ואילך</string>
+    <string name="theme_glass_popup_blur_title">טשטש את המקשים שמאחורי חלונות קופצניים</string>
     <string name="theme_glass_preset_body">הגדרה מראש קובעת את מחווני הזכוכית והופכת את צבעי המקשים, השבבים, הכלים והחלונות הקופצים לשקופים במקומות שבהם הם עדיין לא כאלה. כל מחוון עדיין ניתן להזזה לאחר מכן.</string>
     <string name="theme_glass_preset_clear">שקוף</string>
     <string name="theme_glass_preset_frosted">חלבי</string>
@@ -12794,6 +13124,7 @@
         <item quantity="other">מייבא ערכות נושא: נקראו %d עד כה</item>
     </plurals>
     <string name="theme_import_clink_subtitle">קובץ מסוג .clinktheme</string>
+    <string name="theme_import_damaged_error">זהו עיצוב של מקלדת WM, אך הקובץ פגום או חלקי. ייצא אותו שוב, ולאחר מכן שלח את הקובץ עצמו ולא את הטקסט שלו.</string>
     <string name="theme_import_done_message">האפליקציה ייבאה את %1$s.</string>
     <string name="theme_import_file_subtitle">ערכת נושא של מקלדת WM, או קובץ ZIP של כמה ערכות נושא</string>
     <string name="theme_import_file_title">קובץ ערכת נושא</string>
@@ -12807,6 +13138,14 @@
     <string name="theme_import_heli_subtitle">צבעי HeliBoard או LeanType, מודבקים או מקובץ</string>
     <string name="theme_import_kinetica_subtitle">הערכה בקובץ גיבוי של Kinetica</string>
     <string name="theme_import_kyng_subtitle">קוד שיתוף הועתק ללוח הגזירים</string>
+    <plurals name="theme_import_looks">
+        <item quantity="one">יש לו מראה %d.</item>
+        <item quantity="other">יש לו %d מראות. בחר אחד אחר בעיצובים שלך.</item>
+    </plurals>
+    <plurals name="theme_import_lost_pictures">
+        <item quantity="one">לא היה ניתן לשמור תמונה %d של הערכה, ולכן חלק זה נראה ריק. ודא שבטלפון יש שטח פנוי, ולאחר מכן ייבא את הקובץ שוב.</item>
+        <item quantity="other">לא היה ניתן לשמור %d תמונות של הערכה, ולכן חלקים אלה נראים ריקים. ודא שבטלפון יש שטח פנוי, ולאחר מכן ייבא את הקובץ שוב.</item>
+    </plurals>
     <string name="theme_import_multiling_action">Multiling O</string>
     <string name="theme_import_multiling_subtitle">הצבעים מיצוא ההגדרות שלו, מודבקים או מקובץ</string>
     <string name="theme_import_other_keyboards_heading">ממקלדת אחרת</string>
@@ -13172,6 +13511,11 @@
     <string name="theme_popup_shape_title">צורת חלונית קופצת</string>
     <string name="theme_popup_text_title">טקסט קופץ</string>
     <string name="theme_pressed_enter_key_text_title">סמל מקש אנטר לחוץ</string>
+    <string name="theme_pressed_highlight_body">בזמן שאתה מחזיק מקש, צבע זה ממלא את הצורה הרגילה של המקש והמקש ללחוץ מצוייר מעט קטן יותר בתוכו, כך שהצבע מופיע מסביב. כאשר \'צורה בעת לחיצה\' מוגדרת כ\'גלולה\', זוהי גגלולה עם הדגשה מעוגלת סביבה.</string>
+    <string name="theme_pressed_highlight_title">הדגשה סביב מקש לחוץ</string>
+    <string name="theme_pressed_highlight_width_title">רוחב ההדגשה</string>
+    <string name="theme_pressed_key_shape_same">כמו המקש</string>
+    <string name="theme_pressed_key_shape_title">צורה בעת לחיצה</string>
     <string name="theme_pressed_key_text_title">טקסט מקש לחוץ</string>
     <string name="theme_pressed_key_title">מקש לחוץ</string>
     <string name="theme_pressed_modifier_key_text_title">טקסט מקש פונקציה לחוץ</string>
@@ -13207,8 +13551,23 @@
     <string name="theme_seed_section_body">האפליקציה יוצרת את כל הצבעים מצבע בסיס אחד. ניתן לשנות כל צבע למטה.</string>
     <string name="theme_seed_section_title">התחל מצבע</string>
     <string name="theme_selected_desc">נבחר</string>
+    <string name="theme_setup_body">המקלדת שלך משתמשת גם בדברים שערכת הנושא הזו אינה מכילה. הם יכולים להיכלל בקובץ, כך שהמקלדת תיראה אותו הדבר בטלפון אחר:</string>
+    <string name="theme_setup_font_line">הגופן %1$s</string>
+    <string name="theme_setup_font_name_line">שם הגופן %1$s. הגופן עצמו גדול מדי עבור הקובץ.</string>
+    <plurals name="theme_setup_icons_line">
+        <item quantity="one">סמל %d</item>
+        <item quantity="other">%d סמלים</item>
+    </plurals>
+    <string name="theme_setup_publish_label">שלח גם את הגופנים, הסמלים והצורות שלי</string>
+    <string name="theme_setup_publish_note">שלח רק גופן או ערכת סמלים שאתה מורשה להעביר הלאה.</string>
+    <string name="theme_setup_shapes_line">צליל המקשים, גדלי הטקסט וצורות הכלים והחלונות הקופצים, במקומות שבהם שינית אותם</string>
+    <string name="theme_setup_theme_action">ערכת נושא בלבד</string>
+    <string name="theme_setup_title">לשתף את כל ההתקנה שלך?</string>
+    <string name="theme_setup_whole_action">התקנה מלאה</string>
     <string name="theme_shape_auto_safe_label">אוטומטי (בטוח)</string>
     <string name="theme_shape_auto_safe_value">אוטומטי (%1$s)</string>
+    <string name="theme_shelf_section_info">ערכות נושא מהמאגרים הרשמיים ושל הקהילה שעדיין אין ברשותך. לחץ על ערכת נושא כדי לנסות אותה: המקלדת נפתחת בערכת נושא זו ותוכל להקליד עליה. שום דבר אינו מותקן עד שתלחץ על התקן.</string>
+    <string name="theme_shelf_section_title">ממאגרי התוספות</string>
     <string name="theme_shuffle_interval_info">באיזו תדירות המקלדת בוחרת ערכת נושא חדשה באקראי מתוך ערכות הנושא שאישרת. ברירת המחדל היא בכל פעם שהמקלדת נפתחת.</string>
     <string name="theme_shuffle_interval_subtitle">באיזו תדירות חצי אקראי בוחר ערכת נושא חדשה</string>
     <string name="theme_shuffle_interval_title">שנה את ערכת הנושא</string>
@@ -13288,6 +13647,12 @@
     <string name="theme_touch_bloom_wobble_title">רעידה</string>
     <string name="theme_trail_opacity_title">אטימות שובל המחווה</string>
     <string name="theme_trail_width_title">רוחב שובל המחווה</string>
+    <string name="theme_try_auto_off_body">הקלד במקלדת כדי לנסות את העיצוב. שימוש במצב בהיר ושימוש במצב כהה מפעילים את העיצוב האוטומטי, והמצב האחר שומר על העיצוב הנוכחי שלך.</string>
+    <string name="theme_try_auto_on_body">הקלד במקלדת כדי לנסות את ערכת הנושא. ערכת נושא אוטומטית מופעלת, לכן בחר את המצב המשתמש בערכת נושא זו.</string>
+    <string name="theme_try_dark_action">השתמש במצב כהה</string>
+    <string name="theme_try_desc">תצוגה מקדימה של %1$s</string>
+    <string name="theme_try_light_action">השתמש במצב בהיר</string>
+    <string name="theme_try_use_action">השתמש בערכת נושא זו</string>
     <string name="theme_ungroup_action">בטל קיבוץ</string>
     <string name="theme_ungrouped_look_name">%1$s (%2$s)</string>
     <plurals name="theme_ungrouped_snackbar">
@@ -13700,6 +14065,9 @@
     <string name="toolai_assistant_pick_title">בחר את העוזר של הטלפון</string>
     <string name="toolai_assistant_subtitle">מחווה העוזר פותחת תפריט של פעולות צ\'אט בינה מלאכותית</string>
     <string name="toolai_assistant_title">השתמש כעוזר של הטלפון</string>
+    <string name="toolai_assistant_voice_info">בעוד המקלדת פתוחה בשדה טקסט, מחוות העוזר מתחילה הקלדה קולית בשדה זה, ואותה מחווה שוב מסיימת אותה. בכל מקום אחר, ובשדה סיסמה, היא פותחת את התפריט כרגיל. בטלפון סמסונג זה הופך לחיצה ארוכה על כפתור הצד למקש הכתבה: בהגדרות הטלפון, חפש את \'לחצן צד\' והגדר את \'לחיצה ארוכה\' לעוזר הדיגיטלי. הגדרה זו כבויה כברירת מחדל.</string>
+    <string name="toolai_assistant_voice_subtitle">בשדה טקסט, מחוות העוזר תפעיל הכתבה במקום את התפריט</string>
+    <string name="toolai_assistant_voice_title">הקלדה קולית בזמן שהמקלדת פתוחה</string>
     <string name="toolai_chat_auto_rename_info">המודל מעניק שם לכל צ\'אט על סמך ההודעה הראשונה והתשובה עליה, בשפה שלך, כדי שרשימת הצ\'אטים תהיה קלה לסריקה. כשהגדרה זו כבויה, הצ\'אט מקבל את השורה הראשונה של ההודעה הראשונה כשמו. הגדרה זו מופעלת כברירת מחדל.</string>
     <string name="toolai_chat_auto_rename_subtitle">המודל שעונה נותן שם לכל צ\'אט לפי ההודעה הראשונה שלך והתשובה שלה, בשפה שלך, ויכול לשנות אותו מאוחר יותר כשמבקשים ומסכימים. כשהאפשרות כבויה, צ\'אט נקרא על שם השורה הראשונה של ההודעה הראשונה שלך.</string>
     <string name="toolai_chat_auto_rename_title">שינוי שם צ\'אטים אוטומטי</string>
@@ -13847,14 +14215,21 @@
     <string name="toolai_strip_suggest_chars_info">כמה תווים שלפני הסמן נשלחים למודל בכל בקשה. טקסט רב יותר מעניק למודל יותר חומר לעבוד איתו ומספק הצעות טובות יותר. טקסט מועט מהיר יותר, ופחות ממה שאתה כותב נשלח.</string>
     <string name="toolai_strip_suggest_chars_subtitle">כמה תווים לפני הסמן כל בקשה שולחת</string>
     <string name="toolai_strip_suggest_chars_title">טקסט לשליחה</string>
+    <string name="toolai_strip_suggest_chat_subtitle">שולח גם את ההודעות האחרונות שעל המסך, כך שההצעות יתאימו לשיחה ותיבת הודעות ריקה תקבל תחילת תשובה. דורש את שירות קריאת המסך WM Keyboard AI.</string>
+    <string name="toolai_strip_suggest_chat_title">השתמש בצ\'אט שעל המסך</string>
     <string name="toolai_strip_suggest_composing_delay_title">המתן לפני שאילתה באמצע מילה</string>
     <string name="toolai_strip_suggest_composing_info">המקלדת שואלת גם את המודל בזמן שאתה באמצע מילה, וכן לצורך המרה של קריאה בסינית או יפנית. פעולה זו שולחת בקשות רבות יותר, מה שעולה יותר אצל ספק בתשלום. מודל שמסיק מסקנות לפני שהוא עונה איטי מדי לכך ולכן הוא דולג על כך.</string>
     <string name="toolai_strip_suggest_composing_subtitle">שואל גם באמצע מילה, ועבור המרת קריאה בסינית או יפנית. פעולה זו שולחת בקשות רבות יותר. דגם שחושב תחילה מדולג באמצע מילה.</string>
     <string name="toolai_strip_suggest_composing_timeout_title">וותר באמצע המילה אחרי</string>
     <string name="toolai_strip_suggest_composing_title">שאל תוך כדי הקלדת מילה</string>
+    <string name="toolai_strip_suggest_display_both">שניהם</string>
+    <string name="toolai_strip_suggest_display_info">בשדה הטקסט, ההצעה מופיעה כטקסט עמום מיד אחרי מה שהקלדת. הקש עליו כדי להכניס אותו, או החלק לאורכו כדי להכניס מילה אחת בכל פעם. הקלדת האותיות הראשונות בעצמך שומרת את השאר ללא בקשה חדשה. במקומות שבהם אי אפשר להציג טקסט עמום, כגון במקלדת צפה, ערכת נושא שקופה, טקסט אחרי הסמן, או כאשר הטקסט אינו נכנס, ההצעה תופיע בסרגל במקום זאת. בררת המחדל היא בשדה הטקסט.</string>
+    <string name="toolai_strip_suggest_display_inline">בשדה הטקסט</string>
+    <string name="toolai_strip_suggest_display_strip">בסרגל ההצעות</string>
+    <string name="toolai_strip_suggest_display_subtitle">מוצע בטשטוש בשדה הטקסט אחרי הסמן, בסרגל ההצעות או בשניהם</string>
+    <string name="toolai_strip_suggest_display_title">הצג הצעות</string>
     <string name="toolai_strip_suggest_group_title">סרגל הצעות</string>
     <string name="toolai_strip_suggest_idle_title">המתן לפני שאילת שאלה</string>
-    <string name="toolai_strip_suggest_info">האפליקציה לעולם לא תבקש בשדה סיסמה, בשדה שמכבה הצעות, או במצב גלישה בסתר. כל השהיה אחרי מילה היא בקשה אחת, ולחיצה חדשה על מקש מבטלת אותה. הקש על ההצעה כדי להוסיף אותה. החזק אותה כדי להסתיר הצעות AI עד שתעבור לשדה אחר.</string>
     <string name="toolai_strip_suggest_languages_info">הצעות בינה מלאכותית המושבתות עבור שפה נשארות כבויות בזמן שהמקלדת של שפה זו בשימוש, ודבר אינו נשלח. שימושי לשפה שהמודל כותב גרוע, או שעתדפת לא לשלוח.</string>
     <string name="toolai_strip_suggest_languages_title">הצעות לפי שפה</string>
     <string name="toolai_strip_suggest_ms_value">%1$d אלפיות שנייה</string>
@@ -13960,6 +14335,30 @@
     <string name="tooldetail_brave_research_info">Brave מריצה עד חמישה סבבי חיפוש וקריאה, למשך עד חמש דקות, ואז כותבת תשובה אחת עם המקורות שלה. בזמן שהיא פועלת, ההתקדמות שלה וההיגיון שלה מוצגים בבלוק החשיבה מעל התשובה. כל חיפוש שהיא מריצה מחויב בתשלום, כך שתשובה שנחקרה עולה פי כמה מתשובה רגילה.</string>
     <string name="tooldetail_brave_research_subtitle">מספר חיפושים לפני תשובה מצוטטת אחת; איטי יותר, ומחויב לפי חיפוש</string>
     <string name="tooldetail_brave_research_title">מצב מחקר</string>
+    <string name="tooldetail_browser_clear_data_confirm">לנקות את ההיסטוריה, העוגיות, נתוני האתר וקבצי המטמון, ולסגור את כל הכרטיסיות? תנותק מכל אתר. הסימניות יישמרו.</string>
+    <string name="tooldetail_browser_clear_data_subtitle">היסטוריה, לשוניות פתוחות, קובצי Cookie, נתוני אתרים וקובצי מטמון</string>
+    <string name="tooldetail_browser_clear_data_title">מחיקת נתוני גלישה</string>
+    <string name="tooldetail_browser_clear_history_confirm">להסיר את כל הדפים מההיסטוריה של הדפדפן? לא ניתן לבטל את הפעולה הזו.</string>
+    <string name="tooldetail_browser_clear_history_subtitle">רשימת הדפים שפתחת. אתרים שומרים אותך מחובר</string>
+    <string name="tooldetail_browser_clear_history_title">נקה היסטוריית דפדפן</string>
+    <string name="tooldetail_browser_cleared_toast">נתוני הגלישה נוקו</string>
+    <string name="tooldetail_browser_engine_subtitle">מילים המוקלדות בשורת הכתובת עוברות לספק חיפוש האינטרנט הראשון שיש לו עמוד משלו, או ל-DuckDuckGo</string>
+    <string name="tooldetail_browser_engine_title">מנוע חיפוש</string>
+    <string name="tooldetail_browser_keep_history_info">דפים שנפתחו בכרטיסייה גלישה בסתר, או בזמן שהמקלדת במצב גלישה בסתר, לעולם אינם נשמרים בזיכרון. כיבוי אפשרות זו מפסיק הוספת דפים חדשים ומשאיר את אלו שכבר שם.</string>
+    <string name="tooldetail_browser_keep_history_subtitle">זכור את הדפים שאתה פותח, כדי למצוא אותם שוב משורת הכתובת</string>
+    <string name="tooldetail_browser_keep_history_title">שמור היסטוריה</string>
+    <string name="tooldetail_browser_pages_group">דפים</string>
+    <string name="tooldetail_browser_privacy_group">היסטוריה ונתוני אתרים</string>
+    <string name="tooldetail_browser_privacy_info">ההיסטוריה, הסימניות, העוגיות ומה שאתרי אינטרנט שומרים נשמרים בטלפון הזה, בתוך האפליקציה. סימניות הן חלק מגיבוי הגדרות; השאר לעולם אינו כזה. עוגיות של אתרים אחרים בתוך עמוד נדחות תמיד, וכרטיסייה גלישה בסתר אינה שומרת דבר.</string>
+    <string name="tooldetail_browser_results_info">פתיחת תוצאה של כלי החיפוש באינטרנט גורמת בדרך כלל לעזיבת האפליקציה שבה אתה נמצא לטובת דפדפן הטלפון. כאשר אפשרות זו מופעלת, העמוד נפתח בלשונית חדשה של כלי הדפדפן והאפליקציה נשארת במקומה.</string>
+    <string name="tooldetail_browser_results_subtitle">תוצאה של כלי החיפוש באינטרנט נפתחת בדפדפן זה ולא בדפדפן של הטלפון</string>
+    <string name="tooldetail_browser_results_title">פתח תוצאות חיפוש באינטרנט כאן</string>
+    <string name="tooldetail_browser_tall_info">קשה לקרוא עמוד בגובה המקלדת, לכן הדפדפן נפתח על כל המסך. החצים בסרגל התחתון עוברים ביניהם, והבחירה האחרונה נשמרת כאן.</string>
+    <string name="tooldetail_browser_tall_subtitle">הלוח תופס את כל המסך במקום את גובה המקלדת</string>
+    <string name="tooldetail_browser_tall_title">פתח בגובה מלא</string>
+    <string name="tooldetail_browser_text_size_info">מגדיל או מקטן את הטקסט בכל עמוד ומשאיר את התמונות כמו שהן. גודל הטקסט בתפריט הדפדפן משנה את ווסטינג הזה.</string>
+    <string name="tooldetail_browser_text_size_subtitle">הגודל שבו דפים נכתבים, לצד הגודל שלהם</string>
+    <string name="tooldetail_browser_text_size_title">גודל הטקסט בדף</string>
     <string name="tooldetail_calc_degrees_info">סינוס, קוסינוס ושאר פונקציות הטריגונומטריה מקבלות את הזווית שלהן במעלות. כאשר זה כבוי, הן מקבלות אותה ברדיאנים. הגדרה זו מופעלת כברירת מחדל.</string>
     <string name="tooldetail_calc_degrees_subtitle">פונקציות טריגונומטריות משתמשות במעלות. כבוי משתמש ברדיאנים</string>
     <string name="tooldetail_calc_degrees_title">מעלות</string>
@@ -13990,6 +14389,17 @@
     <string name="tooldetail_calendar_default_reminder_subtitle">התזכורת שאירוע חדש מתחיל איתה</string>
     <string name="tooldetail_calendar_default_reminder_title">תזכורת</string>
     <string name="tooldetail_calendar_events_info">לחץ על יום כדי לראות את האירועים שלו מיומן המכשיר שלך. המקלדת תבקש גישה ליומן בפעם הראשונה שתפתח את הכלי. היא רק קוראת אירועים ולעולם לא משנה אותם.</string>
+    <string name="tooldetail_calendar_export_failed">לא היה ניתן לשמור את היומן שם</string>
+    <string name="tooldetail_calendar_export_pick">איזה יומן?</string>
+    <string name="tooldetail_calendar_export_subtitle">שמירת אירועי יומן כקובץ שאפליקציות יומן אחרות יכולות לפתוח</string>
+    <string name="tooldetail_calendar_export_title">ייצוא לקובץ .ics</string>
+    <plurals name="tooldetail_calendar_exported">
+        <item quantity="one">אירוע אחד נשמר</item>
+        <item quantity="other">%1$d אירועים נשמרו</item>
+    </plurals>
+    <string name="tooldetail_calendar_files_group">קובצי לוח שנה</string>
+    <string name="tooldetail_calendar_files_info">רוב אפליקציות היומן יכולות לשמור ולפתוח קבצי .ics, כך אירועים עוברים מאחד לשני. חזרות, תזכורות, אירועי כל היום ואזורי זמן עוברים יחד איתם. אנשים המוזמנים לאירוע אינם עוברים: הוספתם עלולה לשלוח לכל אחד מהם הזמנה.</string>
+    <string name="tooldetail_calendar_files_no_calendar">אין בטלפון זה יומן שניתן להשתמש בו. הוסף חשבון עם יומן, או צור אחד באפליקציית יומן.</string>
     <string name="tooldetail_calendar_first_subtitle">מספר היום שלו מופיע גם בתוך כל תא יום</string>
     <string name="tooldetail_calendar_first_title">יומן ראשון</string>
     <string name="tooldetail_calendar_group">ליד הלוח הגרגוריאני</string>
@@ -14012,6 +14422,27 @@
         <item quantity="one">%d שעה לפני</item>
         <item quantity="other">%d שעות לפני</item>
     </plurals>
+    <plurals name="tooldetail_calendar_import_already">
+        <item quantity="one">%1$d כבר היה שם.</item>
+        <item quantity="other">%1$d כבר היו שם.</item>
+    </plurals>
+    <string name="tooldetail_calendar_import_empty">קובץ זה אינו מכיל אירועים</string>
+    <plurals name="tooldetail_calendar_import_failed">
+        <item quantity="one">לא ניתן היה להוסיף את %1$d.</item>
+        <item quantity="other">לא ניתן היה להוסיף את %1$d.</item>
+    </plurals>
+    <plurals name="tooldetail_calendar_import_pick">
+        <item quantity="one">הוסף אירוע %1$d אל</item>
+        <item quantity="other">הוסף %1$d אירועים אל</item>
+    </plurals>
+    <string name="tooldetail_calendar_import_progress">מוסיף אירועים: %1$d מתוך %2$d</string>
+    <string name="tooldetail_calendar_import_subtitle">הוסף את האירועים מקובץ לוח שנה ללוח שנה בטלפון זה</string>
+    <string name="tooldetail_calendar_import_title">ייבוא קובץ .ics</string>
+    <string name="tooldetail_calendar_import_unreadable">הקובץ אינו קובץ יומן, או שלא ניתן לקרוא אותו</string>
+    <plurals name="tooldetail_calendar_imported">
+        <item quantity="one">אירוע %1$d נשמר</item>
+        <item quantity="other">%1$d אירועים נשמרו</item>
+    </plurals>
     <string name="tooldetail_calendar_info">בחר כל שני לוחות שנה שיוצגו לצד הלוח הגרגוריאני. המקלדת מחשבת תאריכים סיניים על פי אסטרונומיה. לוחות השנה העברי, הפרסי, ההינדי (סאקה), הבודהיסטי והיפני הם אריתמטיים מדויקים. לוח השנה ההיג\'רי הוא לוח שנה טבלאי, לכן יש לו את היסט הימים שלעיל.\n\n      כל השלושה מתחילים מהאזור של המכשיר שלך: לוח השנה הבנגלי בבנגלדש, שנות עידן ביפן, סוף שבוע של שישי ושבת ברוב המזרח התיכון. זו רק הערכה למה שאתה עשוי לרצות. באפשרותך לשנות את כל זה כאן.</string>
     <plurals name="tooldetail_calendar_length_hours">
         <item quantity="one">שעה %d</item>
@@ -14025,6 +14456,11 @@
         <item quantity="one">%d דקה לפני</item>
         <item quantity="other">%d דקות לפני</item>
     </plurals>
+    <string name="tooldetail_calendar_month_holidays_subtitle">שורה מתחת לרשת החודש עם כל חג של החודש המוצג</string>
+    <string name="tooldetail_calendar_month_holidays_title">הצג את חגי החודש</string>
+    <string name="tooldetail_calendar_month_titles_info">כשהיומן פתוח במסך מלא, כל יום בחודש מציג את האירועים שלו לפי שמה, עד שלוש שורות, בצבע היומן שלהם. בלוח מעל המקלדת הימים קטנים מכדי כך, ולכן הם שומרים את הנקודות שלהם. כבוי, כל יום מציג נקודות.</string>
+    <string name="tooldetail_calendar_month_titles_subtitle">היכן שיש מקום ליום, כמו כאשר היומח פתוח במסך מלא</string>
+    <string name="tooldetail_calendar_month_titles_title">שמות אירועים בחודש</string>
     <string name="tooldetail_calendar_new_group">אירועים חדשים</string>
     <string name="tooldetail_calendar_otd_info">האירועים מגיעים מויקיפדיה, ושום דבר לא נטען עד ללחיצה על הכפתור. רק התאריך והשפה נשלחים. יום שנפתח נשמר בטלפון למשך 30 יום. שום דבר חדש אינו נטען במצב גלישה בסתר, וחיסכון בנתונים שואל קודם. הטקסט כפוף לרישיון CC BY-SA 4.0, עם קישורים לעמוד שממנו הוא לקוח ולרישיון.</string>
     <string name="tooldetail_calendar_otd_language_phone">שפת הטלפון (%1$s)</string>
@@ -14050,6 +14486,10 @@
     <string name="tooldetail_calendar_weather_info">כרטיס אירוע מציג סמל מזג אוויר ואת הטמפרטורה לתחילתו, במקום האירוע. אם לאירוע אין מקום, או שהמקלדת אינה יכולה למצוא אותו, הכרטיס משתמש במיקום של כלי מזג האוויר. הקש על הסמל כדי לראות את התחזית לכל שעה באותו יום, עם הסיכוי לגשם.\n\n      המקלדת שולחת את המקום של כל אירוע לחיפוש המקומות של Open-Meteo, ומקבלת את התחזית מ-Open-Meteo. היא אינה שולחת את הכותרת או כל חלק אחר של האירוע. היא מרעננת את התחזית כאשר היא ישנה יותר מזמן הרענון של כלי מזג האוויר. בזמן ששמירת הנתונים מופעלת או שאתה במצב לא מקוון, הכרטיסים מציגים רק תחזית שכבר קיימת במקלדת. הגדרה זו דורשה שכלי מזג האוויר יהיה מופעל.</string>
     <string name="tooldetail_calendar_weather_subtitle">התחזית לשעה ולמקום של כל אירוע, עד 16 ימים קדימה</string>
     <string name="tooldetail_calendar_weather_title">מזג אוויר באירועים</string>
+    <string name="tooldetail_calendar_week_start_info">כברירת מחדל, לוח השנה מתחיל בכל שבוע ביום שבו משתמש האזור של הטלפון שלך, למשל יום שני ברוב אירופה ויום ראשון בארצות הברית. ניתן לבחור יום אחר שבו יתחיל כל שבוע. השינוי משפיע על רשת החודשים, על החודשים הקטנים בעורך האירועים ועל שורת ימי השבוע של אירועים חוזרים.</string>
+    <string name="tooldetail_calendar_week_start_phone">כמו הטלפון (%1$s)</string>
+    <string name="tooldetail_calendar_week_start_subtitle">היכן מתחיל כל שבוע ברשת החודשית</string>
+    <string name="tooldetail_calendar_week_start_title">היום הראשון בשבוע</string>
     <string name="tooldetail_camera_feedback_group">משוב</string>
     <string name="tooldetail_camera_front_info">כלי המצלמה נפתח במצלמה הקדמית, זו שפונה אליך. כאשר אפשרות זו כבויה, היא נפתחת במצלמה האחורית. ניתן לשנות את המצלמה בכלי בכל מקרה. הגדרה זו כבויה כברירת מחדל.</string>
     <string name="tooldetail_camera_front_subtitle">פתח את הכלי במצלמה הקדמית במקום באחורית</string>
@@ -14123,6 +14563,9 @@
     <string name="tooldetail_converter_tabs_info">ממיר היחידות וממיר המטבעות נשארים שני כלים נפרדים, לכל אחד כפתור משלו. כאשר אפשרות זו מופעלת, לכל לוח יש כרטיסיות \"יחידות\" ו\"מטבע\" בחלק העליון, כך שתוכל לעבור לממיר האחר בלי לחזור לארגז הכלים, בדיוק כמו שפחיות ה-GIF והמדבקות עוברות. כל כלי עדיין נפתח בלשונית משלו. כבוי כברירת מחדל.</string>
     <string name="tooldetail_converter_tabs_subtitle">הצג את שני הממירים כשתי לשוניות בלוח אחד</string>
     <string name="tooldetail_converter_tabs_title">יחידות ומטבעות כלשוניות</string>
+    <string name="tooldetail_copy_cut_whole_info">זה מכסה את כלי העתקה וגזירה, את המקשים בלוח עריכת הטקסט ובפריסות שלך, ואת החזקת C או X. כבה זאת והם לא יעשו דבר עד שתבחר משהו, כך שלחיצה בטעות על גזירה לא תוכל לרוקן הודעה ארוכה. לאחר גזירה שלקחה הכול, ביטול (Undo) מחזיר את הטקסט כל עוד השדה עדיין ריק.</string>
+    <string name="tooldetail_copy_cut_whole_subtitle">כאשר שום דבר אינו נבחר, העתק וגזור פועלים על כל הטקסט בשדה</string>
+    <string name="tooldetail_copy_cut_whole_title">העתקה וגזירה לוקחות את הכל כששום דבר לא נבחר</string>
     <string name="tooldetail_crypto_add_action">הוסף טיקר</string>
     <string name="tooldetail_crypto_add_hint">סימול (Ticker), לדוגמה PEPE</string>
     <string name="tooldetail_crypto_add_info">כל סימול שמקור המטבעות שלך מצטט יעבוד. סימול שהמקור לא מחזיק פשוט לעולם לא יומר.</string>
@@ -14359,6 +14802,9 @@
     <string name="tooldetail_handwriting_languages_title">שפות ופריסות</string>
     <string name="tooldetail_handwriting_models_header">מודלי זיהוי</string>
     <string name="tooldetail_handwriting_models_info">מודל אחד לכל שפה שבה אתה מקליד. הזיהוי פועל במלואו על המכשיר שלך עם Google ML Kit. כל שפה דורשת הורדה חד-פעמית, וגודלה מוצג בשורה משלה — הם נעים בין כ-8 MB לכ-26 MB. לאחר מכן, כתב היד עובד במצב לא מקוון.</string>
+    <string name="tooldetail_handwriting_onyx_pen_info">עבור מכשيري נייר אלקטרוני של BOOX. משטחי כתב יד אחרים ממשיכים להשתמש בממנדר הרגיל. כבה את האפשרות הזו אם לחצני סרגל הכלים, דיו שהושלם או טקסט מזוהה אינם מתרעננים כראוי. הגדרה זו נשארת במכשיר זה.</string>
+    <string name="tooldetail_handwriting_onyx_pen_subtitle">השתמש בעיבוד עט גולמי Onyx בלוח כתב היד המעוגן</string>
+    <string name="tooldetail_handwriting_onyx_pen_title">דיו בהשהיה נמוכה של BOOX</string>
     <string name="tooldetail_handwriting_pause_info">השהיה קצרה יותר מרגישה מהירה יותר, אך היא עלולה לחתוך אותיות בעלות מספר משיכות וצירופי בנגאלי באמצע. השהיה ארוכה יותר נותנת לך יותר זמן בין משיכות. Gboard משתמש בכחצי שנייה.</string>
     <string name="tooldetail_handwriting_pause_subtitle">כמה זמן לאחר הקו האחרון המקלדת ממתינה לפני שהיא מזהה את המילה</string>
     <string name="tooldetail_handwriting_pause_title">השהיית זיהוי</string>
@@ -14371,7 +14817,6 @@
     <string name="tooldetail_handwriting_stylus_info">זה עוזר לדחות את כף היד בזמן כתיבה עם עט סטיילוס. גם כשהגדרה זו כבויה, המקלדת מתעלמת ממגע אצבעות לזמן קצר לאחר משיכות סטיילוס, כך שכף יד נחה לא תצייר.</string>
     <string name="tooldetail_handwriting_stylus_subtitle">רק S Pen או עט סטיילוס אחר יציירו. המקלדת מתעלמת ממגע אצבעות</string>
     <string name="tooldetail_handwriting_stylus_title">עט סטיילוס בלבד</string>
-    <string name="tooldetail_handwriting_zinnia_info">Zinnia הוא מזהה קוד פתוח קטן עם מודלים מפרויקט Tegaki. הוא קורא תו אחד בכל פעם ופחות מדויק מ-ML Kit, אך אינו זקוק לדבר מגוגל. גרסאות שנבנו ללא ML Kit, כמו זו של F-Droid, תמיד משתמשות בו. סינית מפושטת או מסורתית עוקבת אחר הגדרת התווים המסורתיים בהגדרות השפה הסינית.</string>
     <string name="tooldetail_handwriting_zinnia_subtitle">קרא סינית ויפנית עם zinnia במקום Google ML Kit</string>
     <string name="tooldetail_handwriting_zinnia_title">מזהה לא מקוון לסינית ויפנית</string>
     <string name="tooldetail_hold_default_pairing_subtitle">מריץ את %1$s, אותו זוג כמו HeliBoard</string>
@@ -14389,6 +14834,7 @@
     <string name="tooldetail_hold_subtitle">בצע פעולה שנייה עם כלי זה. בסרגל הכלים בלבד: בתיבת הכלים, לחיצה ארוכה תמיד פותחת את הגדרות הכלי.</string>
     <string name="tooldetail_hold_title">לחץ לחיצה ארוכה על סרגל הכלים</string>
     <string name="tooldetail_hold_trackpad_subtitle">לחיצה ממושכת פותחת את משטח המגע, לכן לא ניתן לבצע פעולה שנייה</string>
+    <string name="tooldetail_hold_voice_engine_subtitle">לחיצה ארוכה מתחילה הכתבה במנוע שנבחר לכך, כך שלא ניתן לבצע פעולה שנייה. שנה זאת תחת הקלדה קולית כדי לשייך אחד.</string>
     <string name="tooldetail_hold_voice_modes_subtitle">לחיצה ממושכת בוחרת מצב הקלדה קולית, לכן היא לא יכולה לבצע פעולה שנייה. כבה זאת תחת הקלדה קולית כדי לקשור פעולה אחת.</string>
     <string name="tooldetail_icon_colour_end_info">הצבע של הפינה הימנית התחתונה של סמל כלי זה. עם צבע שונה לפינה השמאלית העליונה, הסמל מקבל מעבר צבע. אפס כדי לחזור לצבע המקורי של הכלי.</string>
     <string name="tooldetail_icon_colour_end_title">צבע אייקון, ימין למטה</string>
@@ -14491,6 +14937,14 @@
     <string name="tooldetail_launcher_non_exported_info">אנדרואיד אינה מאפשרת לאפליקציות אחרות לפתוח מסכים אלו. הם מוצגים באפור, ולחיצה עליהם אינה עושה דבר. שימושי כדי לחקור מה מכילה אפליקציה.</string>
     <string name="tooldetail_launcher_non_exported_subtitle">הצג גם מסכים שרק האפליקציה עצמה יכולה לפתוח</string>
     <string name="tooldetail_launcher_non_exported_title">הצג מסכים פרטיים</string>
+    <plurals name="tooldetail_launcher_notes_count">
+        <item quantity="one">פתק %1$d. הקש כדי למחוק אותו.</item>
+        <item quantity="other">%1$d פתקים. הקש כדי למחוק את כולם.</item>
+    </plurals>
+    <string name="tooldetail_launcher_notes_delete_body">פעולה זו תמחק את כל ההערות שכתבת באפליקציה. לא ניתן לבטל זאת.</string>
+    <string name="tooldetail_launcher_notes_delete_title">האם למחוק את ההערות באפליקציות שלך?</string>
+    <string name="tooldetail_launcher_notes_none_subtitle">אין הערות עדיין. לחץ לחיצה ארוכה על אפליקציה בלוח ובחר הוסף הערה.</string>
+    <string name="tooldetail_launcher_notes_title">הערות אפליקציה</string>
     <string name="tooldetail_launcher_open_mode_floating_label">צף</string>
     <string name="tooldetail_launcher_open_mode_info">לחיצה ממושכת על אפליקציה מציעה את כל שלוש האפשרויות, ללא קשר למה שתבחר כאן. מסך מפוצל מציב את האפליקציה לצד האפליקציה שבה אתה מקליד ודורש Android 12L או גרסה מתקדמת יותר. חלון צף דורש מכשיר עם מצב שולחן עבודה או מצב חלון חופשי (Freeform), כגון טאבלטים רבים; במכשירים אחרים האפליקציה תיפתח במסך מלא.</string>
     <string name="tooldetail_launcher_open_mode_info_no_split">לחיצה ממושכת על אפליקציה מציעה את כל מה שתבחר כאן. חלון צף דורש מכשיר עם מצב שולחן עבודה או חלון חופשי, כמו בטאבלטים רבים; במקומות אחרים האפליקציה נפתחת במסך מלא. מסך מפוצל דורש Android 12L ומעלה.</string>
@@ -14962,6 +15416,10 @@
     <string name="tooldetail_qr_scan_haptics_subtitle">רטט קצר כאשר המקלדת מוצאת קוד</string>
     <string name="tooldetail_qr_scan_haptics_title">רטט בעת זיהוי</string>
     <string name="tooldetail_qr_scan_info">פענוח מתבצע במכשיר שלך באמצעות ML Kit. זה עובד במצב לא מקוון ולא מעלה דבר. הוא קורא קודי QR ופורמטים נפוצים של ברקוד מוצרים, כגון EAN, UPC ו-Code 128. \"הכנס\" מקליד את טקסט הקוד במיקום הסמן. קישור מקבל גם כפתור \"פתח\".</string>
+    <string name="tooldetail_qr_scan_keep_info">הטקסט של כל קוד שאתה סורק נשמר בהיסטוריית לוח הגזירים תחת התגית \"סריקה\". לחצן ההיסטוריה בסורק פותח את לוח הגזירים רק עם הסריקות שלך. סריקה נשמרת כל עוד הגזירים האחרים שלך: הזמן שמוגדר בפקיעת תוקף לוח הגזירים. הצמד סריקה כדי לשמור אותה לצמיתות. שום דבר אינו נשמר בזמן שמצב גלישה בסתר משהה את לוח הגזירים. הגדרה זו מושבתת כברירת מחדל.</string>
+    <string name="tooldetail_qr_scan_keep_off_reason">הסריקות נשמרות בהיסטוריית לוח הגזירים, והיסטוריית לוח הגזירים כבויה</string>
+    <string name="tooldetail_qr_scan_keep_subtitle">כל קוד שאתה סורק נשמר כקטע עם תגית סריקה, כך שתוכל למצוא אותו מאוחר יותר</string>
+    <string name="tooldetail_qr_scan_keep_title">שמור סריקות בהיסטוריית הלוח</string>
     <string name="tooldetail_qr_scan_preview_info">כאשר קוד מכיל קישור לאתר אינטרנט, המקלדת מקבלת את הכותרת והתיאור של העמוד ומציגה אותם מעל הקישור, כך שתדע לאן הוא מוביל לפני שתפתח אותו. פעולה זו יוצרת קשר עם האתר המקושר. הגדרה זו כבויה כברירת מחדל.</string>
     <string name="tooldetail_qr_scan_preview_subtitle">כאשר קוד הוא קישור לאתר, קבל את כותרת הדף והתיאור והצג אותם מעליו. פעולה זו דורשת חיבור לאינטרנט</string>
     <string name="tooldetail_qr_scan_preview_title">טען פרטי קישור</string>
@@ -15189,6 +15647,15 @@
     <string name="tooldetail_speed_upload_info">מודד גם את מהירות ההעלאה. כאשר אפשרות זו כבויה, בדיקה מודדת פינג והורדה בלבד, ולוקחת חצי מהזמן וחצי מהנתונים. הגדרה זו מופעלת כברירת מחדל.</string>
     <string name="tooldetail_speed_upload_subtitle">כבוי, הרצה היא פינגים והורדה בלבד, ולוקחת חצי מהזמן והנתונים.</string>
     <string name="tooldetail_speed_upload_title">מדוד העלאה</string>
+    <string name="tooldetail_spell_all_languages_info">כבוי, בודק האיות של אנדרואיד מחפש מילים בשפה אחת, זו שבה המקלדת נמצאת. פתוח, הוא שואל את כל השפה שהוספת למקלדת, כך שתוכל לערבב הונגרית ואנגלית בהודעה אחת ואף אחת מהן אינה מסומנת בקו תחתון. התיקונים מגיעים מכולם גם כן. כל שפה זקוקה לרשימת מילים, מילון Hunspell או מנהל איות GiellaLT בטלפון. ככל שיש לך יותר שפות, כך קורה יותר שגיאות כתיב להיות מילה באחת מהן. הגדרה זו כבויה כברירת מחדל.</string>
+    <string name="tooldetail_spell_all_languages_subtitle">מילה בכל שפה במקלדת שלך אינה מסומנת</string>
+    <string name="tooldetail_spell_all_languages_title">בדיקה בכל השפות שלי</string>
+    <string name="tooldetail_spell_engines_first_info">כאשר כבוי, מילה נחשבת לנכונה כאשר רשימת מילים או בודק איות מכירים אותה. רשימות מילים נספרות מטקסט אמיתי, ולכן הן מכילות גם שגיאות כתיב נפוצות. כאשר מופעל, בודק האיות מחליט לבד בכל שפה שיש לה בודק כזה: מילון Hunspell שיובא, בודק איות GiellaLT, או Voikko לפינית. מילים שלימדת את המקלדת עדיין נחשבות לנכונות. שפה ללא בודק איות נבדקת כמו קודם. הגדרה זו כבויה כברירת מחדל.</string>
+    <string name="tooldetail_spell_engines_first_subtitle">סמן מילה שהם דוחים, גם כאשר היא קיימת ברשימת המילים</string>
+    <string name="tooldetail_spell_engines_first_title">תן עדיפות ל-Hunspell ו-GiellaLT על פני רשימות מילים</string>
+    <string name="tooldetail_spell_min_length_info">ב-1 כל מילה נבדקת. הגדר ערך גבוה יותר כדי לא להתייחס למילים קצרות, כגון קיצורים ושמות יחידות מידה.</string>
+    <string name="tooldetail_spell_min_length_subtitle">לעולם אל תסמן מילה עם פחות אותיות</string>
+    <string name="tooldetail_spell_min_length_title">המילה הקצרה ביותר לבדיקה</string>
     <string name="tooldetail_sticker_packs_group">המדבקות שלך</string>
     <string name="tooldetail_sticker_packs_subtitle">צור, ערוך, ייבא וייצא חבילות משלך</string>
     <string name="tooldetail_sticker_packs_title">חבילות מדבקות</string>
@@ -15698,6 +16165,12 @@
     <string name="tools_needs_layout_subtitle">נדרשת פריסה משנית. לחץ על שורה זו, ולאחר מכן על פריסות מקשים, כדי ליצור אחת.</string>
     <string name="tools_needs_mix_source_subtitle">הוסף מקור תחת אימוג\'י › שילובי אימוג\'י תחילה.</string>
     <string name="tools_needs_music_provider_subtitle">דרוש זיהוי שירים עם המפתח שלך. לחץ על שורה זו כדי להגדיר אחד.</string>
+    <plurals name="tools_permission_bars_hidden">
+        <item quantity="one">סרגל אחד הוסתר עם \"אל תציג שוב\"</item>
+        <item quantity="other">%d סרגלים הוסתרו עם \"אל תציג שוב\"</item>
+    </plurals>
+    <string name="tools_permission_bars_none">שום דבר לא מוסתר. האפשרות \'אל תציג שוב\' של כלי מתחת לסרגל \'התר\' שלו תסתיר את הסرגל הזה</string>
+    <string name="tools_permission_bars_title">הצג שוב את סרגלי ההרשאות</string>
     <string name="tools_plugins_group_info">תוסף מותקן יכול להיות כלי כמו אלו שמעל, עם סמל משלו: בארגז הכלים, שם הוא נגרר למקומו, נכנס לתיקיות ומופיע בחיפוש, או מוצמד לסרגל הכלים. הפעל אחד מהם כדי להכניס אותו לארגז הכלים; הקש עליו כדי להגיע לעמוד שלו, שיכול להצמיד אותו גם כן.</string>
     <string name="tools_plugins_group_title">תוספים</string>
     <string name="tools_reset_colors_action">אפס צבעים מותאמים אישית</string>
@@ -15728,6 +16201,7 @@
     <string name="top_bar_history_title">שינוי היסטוריה</string>
     <string name="top_bar_home_subtitle">חזרה לעמוד הראשון בלחיצה אחת</string>
     <string name="top_bar_home_title">בית ההגדרות</string>
+    <string name="top_bar_more_desc">כפתורים נוספים</string>
     <string name="top_bar_nav_subtitle">בטל, בצע מחדש, היסטוריה ועוד, במרחק לחיצה אחת בכל עמוד</string>
     <string name="top_bar_nothing_to_redo">אין פעולה לביצוע חוזר.</string>
     <string name="top_bar_recent_pages_empty">עדיין לא ביקרו בדפים כלשהם</string>
@@ -15776,9 +16250,11 @@
     <string name="typing_auto_apostrophe_title">תקן גרשיים חסרים</string>
     <string name="typing_auto_capitalize_any_field_subtitle">התחל משפטים באות גדולה גם במקומות שבהם האפליקציה אינה דורשת זאת</string>
     <string name="typing_auto_capitalize_any_field_title">אותיות רישיות בכל שדה</string>
-    <string name="typing_auto_capitalize_info">מקש ה-Shift מופעל מעצמו בתחילת שדה טקסט, ואחרי סימני פיסוק שמסיימים משפט (. ! ? ।). זה קורה רק בשדות שמבקשים אותיות גדולות בתחילת משפט, ורק בכתבים שיש בהם אותיות גדולות, שהם לטינית, קירילית, יוונית וארמנית. שום דבר לא משתנה בבנגלית או בכל כתב אחר ללא הבחנה בין אותיות גדולות לקטנות. המקלדת לעולם לא משנה את מצב ה-Caps Lock בעצמה.</string>
     <string name="typing_auto_capitalize_subtitle">התחל כל משפט באות גדולה</string>
     <string name="typing_auto_capitalize_title">אותיות רישיות אוטומטיות</string>
+    <string name="typing_auto_capitalize_word_parts_info">כאשר האפשרות \'התחל כל מילה באות גדולה\' פעילה, מקש Shift מופעל גם אחרי מקף, קו תחתון, לוחסן, לוחסן הפוך, סימן &amp; או סימן + שבאים אחרי אות או ספרה. הקלדה קולית פועלת באותו אופן. סימן שאין לפניו מילה, כמו מקף של רשימה, אינו משנה דבר. כבוי כברירת מחדל.</string>
+    <string name="typing_auto_capitalize_word_parts_subtitle">גם אחרי סימן בתוך מילה: Well-Known, And/Or, File_Name</string>
+    <string name="typing_auto_capitalize_word_parts_title">הגדל אותיות רישיות בחלקים של מילה</string>
     <string name="typing_auto_capitalize_words_info">מקש ההיסט מופעל מעצמו לאחר כל רווח, כך ש-\"new york city\" יוצא כ-\"New York City\". לחץ על מקש ההיסט לפני מילה כדי להקליד אותה באותיות קטנות. זה עובד רק בשדות המבקשים אותיות רישיות, כך שכתובות דוא\"ל, כתובות אינטרנט וסיסמאות שומרות על האותיות הקטנות שלהן.</string>
     <string name="typing_auto_capitalize_words_subtitle">הוספת אות גדולה בתחילת כל מילה, ולא רק בתחילת כל משפט</string>
     <string name="typing_auto_capitalize_words_title">החל אותיות רישיות בכל מילה</string>
@@ -15892,6 +16368,9 @@
     <string name="typing_capitals_apps_remove_desc">הסר</string>
     <string name="typing_capitals_apps_sentences">אותיות רישיות בתחילת משפט בלבד</string>
     <string name="typing_capitals_apps_title">אותיות גדולות לפי אפליקציה</string>
+    <string name="typing_caps_lock_after_send_info">מצב Caps Lock נשאר פעיל לכל אורך ההודעה, בין אם תקליד ובין אם תחליק. עם שליחת ההודעה, באמצעות Enter או כפתור השליחה של האפליקציה, מצב Caps Lock מתבטל וההודעה הבאה מתחילה באותיות הרגילות. הפעל אפשרות זו כדי לשמור על מצב Caps Lock באותה תיבה עד שתכבה אותו בעצמך.</string>
+    <string name="typing_caps_lock_after_send_subtitle">התחל את ההודעה הבאה באותיות רישיות גם כן</string>
+    <string name="typing_caps_lock_after_send_title">השאר את נעילת האותיות הגדולות (Caps Lock) פעילה לאחר השליחה</string>
     <string name="typing_chips_at_end_info">השבבים המיוחדים ברצועת ההצעות הם קוד חד-פעמי, הטקסט שהעתקת זה עתה, מילת מפתח של כלי ושבב חיבור. בדרך כלל הם יושבים בתחילת הרצועה. כאשר אפשרות זו מופעלת, הם יושבים בסוף, לשם האגודל של יד ימין מגיע בקלות רבה יותר. הצעות המילים שומרות על סדרן. הגדרה זו כבויה כברירת מחדל.</string>
     <string name="typing_chips_at_end_subtitle">קוד חד-פעמי, קטע מועתק, מילת מפתח או שבב הצטרפות יושבים בסוף הרצועה, היכן שהאגודל הימני מגיע אליו</string>
     <string name="typing_chips_at_end_title">צ\'יפים בצד הרחוק</string>
@@ -15901,11 +16380,6 @@
     <string name="typing_compound_parts_info">בעת הקלדת מילה הכוללת מקף, הסרגל מציג בדרך כלל את המילה כולה בכל משבצת. הפעל אפשרות זו כדי שמשבצת תציג רק את החלק שאתה מקליד: השהיה ותיקוניה בזמן הקלדת השהיה-אוטומטית. הקשה על משבצת משנה רק חלק זה, והחלקים שלפניו נשארים בדיוק כפי שהקלדת אותם. מילה המוכרת בשלמותה, מרשימת מילים, מהמילון האישי, מאנשי הקשר או מהיישומים שלך, מוદפת עדיין במלואה. כאשר הסמן נמצא בחלק מוקדם יותר, ההצעות הן עבור אותו חלק, ובחירת אחת מהן אינה מוסיפה רווח לפני המקף. החזקת משבצת פותחת את התפריט עבור המילה כולה. החלקה על הסרגל להצגת מילים נוספות עדיין מציגה מילים שלמות. כבוי כברירת מחדל.</string>
     <string name="typing_compound_parts_subtitle">בהשהיה אוטומטית, הצג את ההשהיה ואת התיקונים שלה במקום את כל המילה בכל פעם</string>
     <string name="typing_compound_parts_title">מילים מחוברות במקף חלק אחר חלק</string>
-    <string name="typing_contact_emails_in_email_fields_info">שדות דוא\"ל בדרך כלל מורים למקלדת להסתיר את סרגל ההצעות. פעולה זו תסתיר את ההשלמות הללו במקום שבו הן הכי מועילות. כאשר הגדרה זו מופעלת, השלמות של כתובות דוא\"ל מאנשי קשר עדיין יוצגו בשדות דוא\"ל. הצעות אחרות יישארו מוסתרות שם. כבה זאת כדי לעקוב אחר השדה, ולהשלים כתובות דוא\"ל רק בטקסט רגיל.</string>
-    <string name="typing_contact_emails_in_email_fields_subtitle">הצג אותם גם במקום שבו האפליקציה מסתירה את ההצעות</string>
-    <string name="typing_contact_emails_in_email_fields_title">גם אימיילים של אנשי קשר בשדות אימייל</string>
-    <string name="typing_contact_emails_info">הקלד את תחילת כתובת האימייל של איש קשר, למשל \"john\". המקלדת מציעה את הכתובת המלאה (john.doe@gmail.com) בסרגל ההצעות. המקלדת קוראת את הכתובות לזיכרון בלבד. היא לא שומרת דבר ולא שולחת דבר, ותיקון אוטומטי לעולם לא משנה אותן. הגדרה זו דורשת הרשאת אנשי קשר.</string>
-    <string name="typing_contact_emails_subtitle">השלם את כתובת האימייל של איש קשר בזמן ההקלדה</string>
     <string name="typing_contact_emails_title">הצע כתובות אימייל של אנשי קשר</string>
     <string name="typing_contact_names_info">המילים בשמות אנשי הקשר שלך יושלמו באותו אופן כמו המילים ברשימת המילים. דוגמה: \"was\" נותן Wasi. השמות גם משורשרים: אחרי Wasi, המקלדת מציעה את שם המשפחה. המקלדת קוראת את השמות לזיכרון בלבד. היא לא מאחסנת דבר ולא שולחת דבר, ותיקון אוטומטי לעולם לא ישנה שם שהוא מכיר. הגדרה זו דורשת הרשאת אנשי קשר.</string>
     <string name="typing_contact_names_subtitle">השלמת שמות מאנשי הקשר שלך בזמן ההקלדה</string>
@@ -15916,7 +16390,10 @@
     <string name="typing_context_revision_info">לאחר הקלדת מילה, המקלדת בוחנת שוב את המילה שלפניה עם המילה החדשה בתמונה. אם אחת הקריאות האחרות שהיו לה מתאימה למשפט הרבה יותר (\"by a car\" → \"buy\"), שבב יציע אותה. שום דבר לא משתנה עד שתקיש על השבב. דורש את מודל ההקשר.</string>
     <string name="typing_context_revision_subtitle">הצע תיקון למילה הקודמת, ברגע שהמילה הבאה מבהירה למה התכוונת</string>
     <string name="typing_context_revision_title">בדיקה חוזרת של המילה הקודמת</string>
-    <string name="typing_continue_lists_info">הגדרה זו כבויה כברירת מחדל. כשהיא מופעלת, לחיצה על Enter בשורה שמתחילה בסימן רשימה תתחיל את השורה הבאה עם הסימן הבא: - * + ו-• ממשיכים כפי שהם, 1. ו-1) נספרים, ותיבת משימה כגון - [x] או ☐ ממשיכה כתיבה ריקה. ההזחה לפני הסימן נשמרת. לחיצה על Enter על פריט ללא תוכן אחרי הסימן שלו מסיימת את הרשימה: הסימן מוסר ולא מוקלדת שורה חדשה. מספר חייב להיות בן שלוש ספרות או פחות, כך ששורה שנפתחת בשנה נשארת כפי שהיא. רק שדות שבהם Enter יוצר שורה חדשה משתתפים; תיבת צ\'אט שנשלחת ב-Enter נשלחת כרגיל, ו-Shift+Enter שם יוצר את שורת הרשימה. סיסמאות, שדות דוא\"ל, כתובות אינטרנט ומקלדות מספרים נשארים ללא שינוי.</string>
+    <string name="typing_continue_lists_apps_add">הוסף אפליקציה</string>
+    <string name="typing_continue_lists_apps_info">אפליקציות מסוימות מנהלות רשימה בעצמן כאשר לוחצים על Enter, והסמן של המקלדת עשוי להוסיף סמן שני, כמו -- בכל שורה. אפשרות המשך הרשימות מנוטרלת כאן באפליקציות הללו, והרשימות שלהן פועלות כרגיל. Google Keep נמצאת ברשימה מההתחלה. המקלדת גם תבדוק אחרי כל לחיצה על Enter: אם האפליקציה כבר התחילה את השורה החדשה עם סמן, היא לא תקליד סמן נוסף.</string>
+    <string name="typing_continue_lists_apps_remove_desc">הסר</string>
+    <string name="typing_continue_lists_apps_title">אפליקציות שממשיכות רשימות בעצמן</string>
     <string name="typing_continue_lists_subtitle">Enter אחרי \"1. חלב\" מקליד \"2. \" בשורה הבאה, בכל אפליקציה</string>
     <string name="typing_continue_lists_title">המשך רשימות</string>
     <string name="typing_count_invalid">הקלד מספר מ-%1$d עד %2$d</string>
@@ -15933,6 +16410,9 @@
     <string name="typing_dictionary_capitals_info">חלק מרשימות המילים מאייתות מילים עם אות גדולה, כמו שמות עצם בגרמנית ושמות מקומות. כשאתה מקליד או מחליק אחת מהמילים האלה באותיות קטנות, המקלדת כותבת אותה עם האות הגדולה שלה. מילה שהרשימה מאייתת גם באותיות קטנות נשארת כפי שהקלדת אותה. לחיצה על Backspace מיד אחרי המילה מחזירה את מה שהקלדת. זה משתמש ברשימת המילים שהורדת עבור השפה. עבור רשימת האנגלית המובנית, המקלדת נושאת בעצמה את האותיות הגדולות של ימים, חודשים, מקומות, שמות וראשי תיבות.</string>
     <string name="typing_dictionary_capitals_subtitle">כתוב מילה עם האות הגדולה שרשימת המילים שלה נותנת לה</string>
     <string name="typing_dictionary_capitals_title">אותיות רישיות מרשימת המילים</string>
+    <string name="typing_divided_flick_info">בפריסת חלת דבש, כגון Hex large, מקש שנתת לו תנועה כלפי מעלה מצוייר בשני חצאים: התו של התנועה בחצי העליון, והתו של המקש עצמו בחצי התחתון, המוצלל. Typewise מציירת את מקשי סימני הפיסוק שלה כך. שאר כיווני התנועה ורמז הפינה נשארים קטנים. מקשים ללא תנועה כלפי מעלה, ופריסות עם שורות רגילות, אינם משתנים. דורש הצגת זרועות תנועה על מקשים. כבוי כברירת מחדל.</string>
+    <string name="typing_divided_flick_subtitle">צייר מקש עם החלקה כלפי מעלה בשני חצאים, מה שההחלקה מקלידה מעל התו של המקש עצמו</string>
+    <string name="typing_divided_flick_title">מקשים מחולקים בפריסות חלת דבש</string>
     <string name="typing_double_space_info">לחץ על מקש הרווח פעמיים במהירות בסוף מילה. \'נקודה\' מחליפה את הרווח הראשון בנקודה, כך שניתן לסיים משפט ללא שינוי בפריסת הסמלים. \'טאב\' מחליף אותו בתו טאב, שעוזר בהזחות וטפסים. שני רווחים משאירים את שני הרווחים כפי שהם.</string>
     <string name="typing_double_space_none_desc">שתי לחיצות מקלידות שני רווחים</string>
     <string name="typing_double_space_none_label">שני רווחים</string>
@@ -16160,7 +16640,6 @@
     <string name="typing_glide_picker_hold_info">כאשר המקלדת בטוחה לגבי החלקה, היא לא שואלת בזמן הרגיל. כשהגדרה זו מופעלת, המשך להחזיק למשך זמן כפול והיא תשאל בכל מקרה, כך שתוכל לבדוק כל החלקה לפני שתשחרר. כבה זאת והחלקה שהמקלדת בטוחה לגביה לעולם לא תבקש אישור, לא משנה כמה זמן תחזיק.</string>
     <string name="typing_glide_picker_hold_subtitle">החלקה בטוחה עדיין תבקש אישור כאשר מחזיקים לחוץ פי שניים מהזמן</string>
     <string name="typing_glide_picker_hold_title">החזק זמן רב יותר כדי לשאול תמיד</string>
-    <string name="typing_glide_picker_info">לחלק מההחלקות אין תשובה נכונה אחת. בפריסה בנגלית קבועה האותיות ק ו-כ חולקות מקש, כך שמילה והתאומה שלה נכתבות בדיוק באותה דרך, ובכל פריסה החלקה מהירה יכולה להתאים לשתי מילים באותה מידה. כשזה קורה, השאר את האצבע למטה והחזק אותה ללא תנועה לרגע: המילים הקרובות ביותר יופיעו ממש מעל קצה האצבע שלך. החלק לאחת מהן והרם כדי להקליד אותה. הרם מבלי לבחור והמקלדת תקליד את הניחוש הטוב ביותר שלה, כפי שתמיד עשתה, ואותן מילים יישארו בסרגל ההצעות בכל מקרה. ברגע שהמילים מופיעות ההחלקה מסתיימת, לכן החלקה למילה לא משנה אותה. החלק למטה הרחק מהמילים והרם כדי לא להקליד דבר. ההגדרות למטה מחליטות כמה המקלדת צריכה להיות בטוחה, כמה זמן להחזיק, וכמה מילים להציע.</string>
     <string name="typing_glide_picker_near_ties_desc">רק כאשר שתי מילים מתאימות כמעט באותה מידה</string>
     <string name="typing_glide_picker_sensitivity_info">לאחר החלקה, המקלדת משווה בין שתי הקריאות הטובות ביותר שלה. ככל שהן קרובות יותר, כך היא פחות בטוחה. \'קרוב\' שואל רק כאשר שתי המילים מתאימות כמעט באותה מידה. \'החלטות קרובות\', ברירת המחדל, שואל כאשר המילה הטובה ביותר בקושי מנצחת את הבאה בתור. \'כל ספק\' שואל בכל פעם שמילה אחרת מתקרבת. \'כל השהיה\' שואל בכל פעם שאתה עוצר, ללא קשר למה שהמקלדת חושבת. המילים זהות בסרגל ההצעות בכל מקרה.</string>
     <string name="typing_glide_picker_sensitivity_subtitle">עד כמה החלקה צריכה להיות מדויקת לפני שהיא מבקשת אישור</string>
@@ -16319,7 +16798,6 @@
     <string name="typing_hw_esc_info">מקש Escape סוגר רק את מה שהמקלדת פתחה. כשאין כלי פתוח, Escape עובר ישירות לאפליקציה, כך שהוא עדיין עוצר טעינת דף או יוצא ממצב עריכה.</string>
     <string name="typing_hw_esc_subtitle">Escape סוגר כלי פתוח במקום לעבור לאפליקציה</string>
     <string name="typing_hw_esc_title">Esc סוגר את הכלי</string>
-    <string name="typing_hw_follow_layout_info">כל מקש אות במקלדת הפיזית מקליד את האות באותו מקום בפריסה הנוכחית של המקלדת: Q מקליד את האות הראשונה בשורה העליונה, A את הראשונה בשורה האמצעית, וכן הלאה. החלף שפה באמצעות Ctrl+Space או Ctrl+Shift והמקשים יתחלפו בהתאמה. עבור טאבלטים שמקלדתם מקלידה רק את שפת המערכת של הטלפון, כגון מקלדות Huawei MatePad. ספרות, סמלים וקיצורי דרך עם Ctrl או Alt שומרים על הפריסה של הטלפון עצמו. כבוי כברירת מחדל.</string>
     <string name="typing_hw_follow_layout_subtitle">המקשים הפיזיים מקלידים את האותיות של השפה שאליה אתה עובר</string>
     <string name="typing_hw_follow_layout_title">מקשי האותיות עוקבים אחר פריסת המסך</string>
     <string name="typing_hw_function_keys_info">המקשים F1 עד F10 פועלים בדומה ל-Ctrl+1 עד Ctrl+0: F1 פותח את כל הכלים, ו-F2 לוחץ על הכפתור הראשון בסרגל הכלים. בעוד שזה עובד, סרגל הכלים מציג F1, F2 וכן הלאה מתחת לכפתורים שלו בעת לחיצה על מקש הקיצור. \"במצב בחירה\" משאיר את מקשי ה-F זמינים לאפליקציה עד להפעלת מצב בחירה. \"תמיד\" תופס אותם לכל אורך הדרך, דבר המפריע למסופים ועורכי קוד שמשתמשים בהם.</string>
@@ -16346,6 +16824,10 @@
     <string name="typing_hw_panel_nav_info">בתוך כלי, מקשי החצים מזיזים הדגשה מעל האימוג\'י, הקליפים או התוצאות. מקש האנטר משתמש בפריט עם ההדגשה. מקש הטאב עובר בין תיבת החיפוש, צ\'יפס הקטגוריות והתוצאות. ההדגשה מופיעה רק לאחר לחיצה על מקש. היא לעולם לא מופיעה בזמן שאתה משתמש במקלדת באמצעות מגע.</string>
     <string name="typing_hw_panel_nav_subtitle">חצים מזיזים הדגשה בכלי, Enter בוחר אותו, Esc סוגר את הכלי</string>
     <string name="typing_hw_panel_nav_title">מקשי החצים מזיזים את הסימון</string>
+    <string name="typing_hw_physical_layout_info">Android בדרך כלל קובעת מה כל מקש במקלדת מחוברת הקלדות, לפי הפריסה שתבחר עבורה בהגדרות הטלפון עצמו. אם הפריסה שלך אינה ברשימה זו, בחר אותה כאן והמקלדת קוראת את המקשים בעצמה, עם AltGr ומקשי הסימנים.\n\n      פורטוגזית (פורטוגל) היא הפריסה שבה משתמש Windows וזו המודפסת על מקלדות הנמכרות שם: AltGr+2 הוא @, AltGr+E הוא €, AltGr+7, 8, 9 ו-0 הם { [ ] }.\n\n      כאשר האפשרות \"מקשי אותיות עוקבים אחר פריסת המסך\" מופעלת גם כן, פריסת המסך משתלטת בשפות שאינן משתמשות באותיות לטיניות.</string>
+    <string name="typing_hw_physical_layout_phone">הגדרה בטלפון</string>
+    <string name="typing_hw_physical_layout_subtitle">מה מודפס על המקשים, אם הטלפון מזהה זאת לא שח</string>
+    <string name="typing_hw_physical_layout_title">פריסת מקלדת פיזית</string>
     <string name="typing_hw_pick_mode_key_capture_body">לחלופין, לחץ על מקש במקלדת המחוברת. מקש הכולל Ctrl, Alt, Shift או Meta יעבוד, וכן גם המקשים F1 עד F12 ומקש Insert בפני עצמם.</string>
     <string name="typing_hw_pick_mode_key_clear_action">ללא מקש</string>
     <string name="typing_hw_pick_mode_key_leader_error">%1$s כבר פותח את הכלים. בחר מקש אחר.</string>
@@ -16377,6 +16859,7 @@
     <string name="typing_inline_emoji_search_title">חיפוש אימוג\'י מוטבע</string>
     <string name="typing_key_swipe_add_subtitle">בחר מקש, ולאחר מכן בחר מה תעשה כל החלקה ממנו</string>
     <string name="typing_key_swipe_add_title">הוסף מקש</string>
+    <string name="typing_key_swipe_clear_action">הסר את החלקות המקש הזה</string>
     <string name="typing_key_swipe_key_title">מקש להחלקה ממנו</string>
     <string name="typing_key_swipe_pad_hint">הקש על כיוון כדי לבחור מה תעשה החלקה קצרה לכיוון זה.</string>
     <string name="typing_key_swipe_preset_editing">קיצורי דרך לעריכה</string>
@@ -16440,10 +16923,14 @@
     <string name="typing_large_next_words_model_failed">המודל לא הורד.</string>
     <string name="typing_large_next_words_model_missing">לא הוריד, %1$s</string>
     <string name="typing_large_next_words_model_ready">הורד, %1$s</string>
+    <string name="typing_large_next_words_qwen3_06b_desc">המודל הגדול ביותר כאן, מאת Alibaba, והמודל שדורש הכי הרבה זיכרון. טרם נמדד עבור מילים הבאות, לכן כדאי לנסות תחילה מודל קטן יותר בטלפון עם זיכרון מועט. תחת רישיון Apache 2.0.</string>
     <string name="typing_large_next_words_smollm2_135m_desc">המודל הקטן ביותר, והמודל שכדאי להתחיל איתו. מאת Hugging Face.</string>
     <string name="typing_large_next_words_smollm2_360m_desc">מודל גדול יותר שדורש יותר זיכרון. בטלפון ברמת ביניים, המילים הופיעו בזמן כשחיסכון הסוללה כבוי, אבל רבות הגיעו מאוחר מדי להצגה כשהוא דולק. מאת Hugging Face.</string>
     <string name="typing_large_next_words_subtitle">ניסיוני: מודל גדול בהרבה חוזה את המילה הבאה באנגלית. דורש מודל של 101 מגה-בייט או יותר ו-llama.cpp.</string>
     <string name="typing_large_next_words_title">מודל מילה-באה הבאה גדול יותר</string>
+    <string name="typing_layer_drag_info">גרור מחוץ ל-?123 והסמלים יופיעו מתחת לאצבע שלך. הרם על אחד והוא יקליד, והאותיות יחזרו. ABC עושה את אותו הדבר לכיוון השני. כבה זאת אם הגרירה מתחילה כשהתכוונת להקיש: גרירה ממקשים אלו אז לא עושה כלום. הקשה עדיין מחליפה שכבה, והחזקת ?123 עבור האקורדים שלו או לוח המספרים ממשיכה לעבוד.</string>
+    <string name="typing_layer_drag_subtitle">גרור מ-?123 כדי להקליד סמל אחד, או מ-ABC עבור אות אחת</string>
+    <string name="typing_layer_drag_title">גרור מ-?123 ו-ABC</string>
     <string name="typing_learn_corrections_info">כאשר אתה חוזר ומתקן מילה באופן ידני, המקלדת זוכרת מה הקלדת ומה שינית. תקן את אותה שגיאת הקלדה פעמיים, והתיקון האוטומטי יבצע את התיקון עבורך מעתה ואילך. לאחר תיקון אחד, היא תציע את התיקון בסרגל ההצעות במקום זאת. המקלדת גם לומדת את הטעות שמאחורי כל תיקון, כמו הקשה על 3 במקום e או b במקום מקש הרווח, כך שהטעות זהה במילים אחרות תובן. בטל תיקון שנלמד והמקלדת תפסיק לבצע אותו. מילה שהיא בעצמה מילה אמיתית, כמו \'form\' במקום \'from\', תשתנה רק לאחר שלושה תיקונים וכאשר המילים סביבה תואמות.</string>
     <string name="typing_learn_corrections_subtitle">תיקוני שגיאות כתיב שאתה מבצע ידנית מלמדים את התיקון האוטומטי</string>
     <string name="typing_learn_corrections_title">למד מהתיקונים שלי</string>
@@ -16507,8 +16994,6 @@
     <string name="typing_new_word_sightings_once">מיד</string>
     <string name="typing_new_word_sightings_subtitle">כמה פעמים אתה מקליד מילה שהמערכת לא מזהה לפני שהיא נשמרת</string>
     <string name="typing_new_word_sightings_title">זכור מילה חדשה לאחר</string>
-    <string name="typing_next_key_space_info">כאשר אפשרות זו מופעלת, מילה שאתה בוחר מרצועת ההצעות או מהחלקה מתווספת ללא רווח אחריה. הרווח מתווסף כשאתה מקליד אות או ספרה, או בוחר או מחליק מילה אחרת, כך ששום דבר לא נשאר בסוף מה שהקלדת, מה שעזר בשמות קבצים וביישומים ששומרים רווח נגרר. נקודה, פסיק או כל סימן אחר שמוקלד מיד לאחר מכן מוצמד ישירות למילה. רווח שמוקלד לאחר מכן הוא רווח בפני עצמו, ו\"אנטר\", מקש מחיקה או הזזת הסמן מסירים אותו. הגדרה זו כבויה כברירת מחדל, ואז הרווח מתווסף מיד. משמש רק כאשר \"רווח לאחר הצעה\" או \"רווח לאחר מילה מוחלקת\" מופעלים.</string>
-    <string name="typing_next_key_space_subtitle">הוסף רווח לאחר הצעה או מילה מחלקה רק כאשר מילה אחרת מגיעה אחריה</string>
     <string name="typing_next_key_space_title">המתן למקש הבא לפני רווח</string>
     <string name="typing_next_word_amount_fewer">פחות</string>
     <string name="typing_next_word_amount_info">פחות ניחושים רק ממה שהקלדת קודם, אנשי הקשר שלך ומודל ההקשר, כך שהסרגל נשאר שקט עד שהוא למד את הביטויים שלך. רגיל מוסיף את זוגות המילים שהורדו עבור השפה ואת זוגות האנגלית המובנים. יותר גם שומר את הניחושים האלה על הסרגל ברגע שאתה מתחיל להקליד את המילה הבאה, כך שמילה סבירה נשארת במרחק לחיצה אחת אחרי האות הראשונה שלה.</string>
@@ -16579,6 +17064,9 @@
     <string name="typing_offer_near_miss_info">תיקון אוטומטי חייב להיות בטוח כמעט לחלוטין לפני שהוא משנה מילה בעצמו, מכיוון ששגיאה עלולה לשכתב את מה שכתבת מבלי שתשים לב. כל מה שלא היה בטוח מספיק נזרק בעבר, גם כשהיה כנראה נכון. כשהאפשרות הזו מופעלת, הצעות אלו מופיעות ככרטיס בתחילת סרגל ההצעות. הקש עליו כדי להחיל את התיקון, או המשך להקליד והוא ייעלם. תיקון שכבר ביטלת פעם אחת לעולם לא יוצע שוב. מופעל כברירת מחדל, ומופיע רק במקומות שבהם לא קרה דבר בעבר.</string>
     <string name="typing_offer_near_miss_subtitle">הצג שבב לתיקון שהיה קרוב, במקום לוותר עליו</string>
     <string name="typing_offer_near_miss_title">הצע תיקונים שאינו בטוח לגביהם</string>
+    <string name="typing_one_finger_delete_info">החלק אצבע אחת שמאלה על פני האותיות והטקסט יימחק כל עוד האצבע ממשיכה לנוע, תו אחר תו או מילה אחר מילה. חזור ימינה, מבלי להרים או עם החלקה חדשה, והוא יחזור חתיכה אחר חתיכה. ברגע שתקליד משהו אחר או תזיז את הסמן, מה שנמחק לא יוכל עוד לחזור בדרך זו.\n\n      כל צעד ארוך כמו צעד של החלקת מחיקה: ראה הקשת מקש › מקשי מחיקה עבור שני המרחקים. בזמן שזה פועל, הפעולות עבור החלקה שמאלה והחלקה ימינה אינן פועלות. כיבוי מפעיל אותן, פעם אחת לכל החלקה, כמו קודם.</string>
+    <string name="typing_one_finger_delete_subtitle">החלק שמאלה כדי להחזיר את הטקסט</string>
+    <string name="typing_one_finger_delete_title">החלק שמאלה כדי למחוק תוך כדי הקלדה</string>
     <string name="typing_one_finger_distance_info">כמה רחוק אצבע אחת עוברת על פני האותיות, בשליש שנייה בערך, לפני שהנגיעה הופכת להחלקה. ברירת המחדל היא 64 dp. הנמך זאת להחלקות קצרות יותר, או הגבה זאת אם נגיעות שמחליקות הופכות להחלקות. ניתן לרדת עד ל-24 dp, שזה פחות מרוחב של מקש. מתחת ל-40 dp בערך, נגיעה שמחליקה יכולה להפוך להחלקה, אפילו בתוך המקש שלה. אם אותיות נעלמות בזמן ההקלדה, הגבה זאת.\n\n      בזמן שהאפשרות החלקה כל מעלה לאות גדולה פעילה, החלקה כל מעלה תמיד דורשת לפחות 64 dp, כך שהחלקה קצרה יותר מקלידה את האות הגדולה. בזמן שהחלקה כל מטה להקלדת הרמז פעילה, אותו הדבר חל על החלקה כל מטה. אם תקבע מרחק הפליק גבוה יותר, גם 64 dp יעלה בהתאם. שמאל וימין עוקבים אחר פס גלילה זה, למעט בשורה עם עמודים נוספים. שם הם דורשים לפחות 64 dp, מכיוון שהחלקה קצרה מעבירה את העמוד.</string>
     <string name="typing_one_finger_distance_subtitle">המרחק שהאצבע עוברת לפני שמגע הופך להחלקה</string>
     <string name="typing_one_finger_distance_title">מרחק החלקה באצבע אחת</string>
@@ -17038,6 +17526,8 @@
     <string name="typing_trail_length_title">אורך עקבות ההקלדה</string>
     <string name="typing_trail_opacity_info">מידת האטמות של שובל ההחלקה. ערך נמוך יותר מאפשר למקשים להיראות דרך השובל. ברירת המחדל היא קצת מעל לחצי.</string>
     <string name="typing_trail_opacity_title">אטימות עקבות</string>
+    <string name="typing_trail_power_saving_subtitle">חיסכון בחשמל מופעל, ולכן המקלדת אינה מציירת את הקו מאחורי האצבע שלך. באפשרותך לשנות את מה שהוא מכבה.</string>
+    <string name="typing_trail_power_saving_title">חיסכון בסוללה ממסך את השובל</string>
     <string name="typing_trail_style_bold_label">מודגש</string>
     <string name="typing_trail_style_info">החלקה מציירת קו מאחורי האצבע שלך כדי שתוכל לראות את התנועה. \'דק\', \'רגיל\' ו\'מודגש\' קובעים את רוחב הקו, כמה זמן הוא נשאר וכמה הוא מלא. \'כבוי\' לא מצייר קו כלל, וההחלקה עדיין מקלידה. שלושת המחוונים תחת \'הגדרות נוספות\' קובעים כל אחד מהם בנפרד.</string>
     <string name="typing_trail_style_normal_label">רגיל</string>
@@ -17107,6 +17597,9 @@
     <string name="typing_two_thumb_word_end_space_label">רווח</string>
     <string name="typing_two_thumb_word_end_subtitle">מה מקליד את המילה שאתה בונה</string>
     <string name="typing_two_thumb_word_end_title">סיים מילה בשתי אגודלים</string>
+    <string name="typing_two_thumb_words_only_info">מילה בשתי אגודלים יכולה להסתיים לפני שההקשות וההחלקות שלך יכתבו משהו, ואז האותיות עד כה מוקלדות, כגון som בדרך ל-something. הפעל זאת והמילה הסבירה ביותר שהם מובילים אליה מוקלדת במקום: ההשלמה הטובה ביותר ברצועת ההצעות, או המילה הקרובה ביותר כאשר שום דבר לא מתחיל כך. זה מגיע מהמילון, המילים שהמקלדת למדה, אנשי הקשר שלך או האפליקציות שלך. האותיות נכנסות רק כאשר אין מילה קרובה. מילים שאתה רק מקש אינן משתנות, וגם לא פריסות ההופכות את האותיות שלך לכתב אחר. כבוי כברירת מחדל.</string>
+    <string name="typing_two_thumb_words_only_subtitle">מילה שלא הושלמה נכנסת כמילה שאליה היא מובילה</string>
+    <string name="typing_two_thumb_words_only_title">מילים מוכרות בלבד</string>
     <string name="typing_typed_emails_info">כאשר אתה מקליד כתובת אימייל בשדה שמבקש כתובת אימייל, המקלדת שומרת אותה. בפעם הבאה ששדה אימייל נפתח, הכתובות שבהן השתמשת הכי הרבה מופיעות בסרגל ההצעות לפני שאתה מקליד, והקלדת ההתחלה של אחת מהן מצמצמת את הרשימה. היא לומדת רק משדות אימייל, לעולם לא מטקסט רגיל. הכתובות נשארות בטלפון זה. כדי למחוק אותן, השתמש באחסון בהגדרות.</string>
     <string name="typing_typed_emails_subtitle">הצע אותן בשדה האימייל הבא</string>
     <string name="typing_typed_emails_title">זכור כתובות אימייל שאתה מקליד</string>
@@ -17502,6 +17995,10 @@
     <string name="voice_bias_personal_title">הקשב למילים שלי</string>
     <string name="voice_bias_words_hint">אופציונלי. יש להפריד ביניהם באמצעות פסיקים. מילים אלו יופיעו ראשונות, לפני המילים מהמילון שלך</string>
     <string name="voice_bias_words_label">מילים נוספות להקשבה</string>
+    <string name="voice_clip_length_auto">אוטומטי</string>
+    <string name="voice_clip_length_info">מנוע שמקליד קטע קול ומקליד אותו כאשר אתה מפסיק אינו יכול להמתין לנצח. כאשר אתה מדבר זמן רב יותר מכך ללא הפסקה, הקטע מסתיים בהפסקה קצרה בין שתי מילים, המילים שלו מוקלדות, והמיקרופון ממשיך להאזין לקטע הבא. שום דבר ממה שאתה אומר אינו אובד.\n\n      מצב אוטומטי הוא 30 שניות עבור מודלי Whisper הפועלים על LiteRT, Moonshine ו-Whistle, 50 שניות עבור Parakeet, ושתי דקות עבור השאר, כולל שרתי תמלול ו-Gemini.\n\n      קטע ארוך יותר מעניק למנוע יותר ממה שאמרת להסתמך עליו, ואתה ממתין זמן רב יותר למילים שבסיום. מודל שקורא 30 או 50 שניות בבת אחת מקבל קטע ארוך בחלקים, החתוכים במקום שבו אתה שקט. קטע קצר מכניס מילים לשדה מוקדם יותר. 5 דקות צורכות כ-20 מגה-בייט של זיכרון עבור ההקלטה, וחלק מהשרתים מסרבים לקטעים כה ארוכים.\n\n      מנגנון זיהוי הדיבור של הטלפון קובע בעצמו היכן משפט מסתיים ומתעלם מכך.</string>
+    <string name="voice_clip_length_subtitle">משך הזמן שתוכל לדבר לפני שמה שאמרת עד כה מוקלד</string>
+    <string name="voice_clip_length_title">קליפ הארוך ביותר</string>
     <string name="voice_continuous_forced_reason">הקלדה בזמן דיבור תמיד מתחילה את המשפט הבא. הגדר את מצב הקלדה קולית ל\'בלוק אחד בכל פעם\' כדי לבחור.</string>
     <string name="voice_continuous_info">לאחר שכל משפט מוקלד לשדה הטקסט, המיקרופון מתחיל להאזין למשפט הבא בעצמו. באפשרותך להכתיב טקסט ארוך ללא הקשה בין משפטים. כשהאפשרות כבויה, ההכתבה נפסקת לאחר משפט אחד. הגדרה זו מופעלת כברירת מחדל.</string>
     <string name="voice_continuous_subtitle">התחל את המשפט הבא באופן אוטומטי לאחר שכל משפט מוזן לשדה</string>
@@ -17523,6 +18020,14 @@
     <string name="voice_enabled_info">כאשר אפשרות זו כבויה, המקלדת לעולם לא תפתח את המיקרופון. כלי הקול יוסר מסרגל הכלים, מתיבת הכלים ומהקיצורים, תיבות המקלדת עצמן יאבדו את כפתור המיקרופון שלהן, והסרגל המכווץ לא יוצג. מנועי הזיהוי ומודלי ה-Whisper לא ייטענו, כך שהקלדה קולית לא תצרוך זיכרון. הגדרות הקול שלך יישמרו כפי שהן עבור הפעם הבאה שתפעיל אותן.</string>
     <string name="voice_enabled_subtitle">כיבוי מסיר את המיקרופון מכל המקלדת</string>
     <string name="voice_enabled_title">השתמש בהקלדה קולית</string>
+    <string name="voice_end_silence_info">ברגע שלא נאמר דבר למשך זמן זה, ההכתבה מסתיימת והמיקרופון נסגר, כך שמיקרופון שנותר פתוח אינו ממשיך להאזין ולהריץ את המודל. הספירה מתחילה מהביטוי האחרון שנכנס לשדה, או מרגע פתיחת המיקרופון. כל מנוע פועל לפיה, עם האזנה פעילה או כבויה. עצירה לאחר השהיה עדיין מסיימת כל ביטוי; פעולה זו מסיימת את ההכתבה כולה.\n\n      הקלד תוך כדי דיבור ממתין לפחות דקה וחצי, וכל מקש שתקיש שם מתחיל את הספירה מחדש. המיקרופון לעולם אינו נשאר פתוח עד שתלחץ עליו. 15 שניות היא בררת המחדל.</string>
+    <string name="voice_end_silence_never">אף פעם</string>
+    <plurals name="voice_end_silence_seconds">
+        <item quantity="one">שנייה %d</item>
+        <item quantity="other">%d שניות</item>
+    </plurals>
+    <string name="voice_end_silence_subtitle">סגור את המיקרופון לבד כאשר הפסקת לדבר למשך זמן זה</string>
+    <string name="voice_end_silence_title">סיים הכתבה לאחר שקט</string>
     <string name="voice_engine_asr4all">Asr4All לא מקוון</string>
     <string name="voice_engine_gemini">תמלול Gemini</string>
     <string name="voice_engine_info">מזהה הדיבור של המערכת מהיר ומציג את המילים בזמן שאתה מדבר, אך הוא תלוי במערכת ההפעלה ובשפות שלה. Whisper במצב לא מקוון פועל במלואו על המכשיר שלך במגוון שפות ואינו שולח שמע לשום מקום. הוא מתמלל כל משפט לאחר שתפסיק לדבר.</string>
@@ -17543,6 +18048,7 @@
     <string name="voice_engine_qwen3">Qwen3-ASR לא מקוון</string>
     <string name="voice_engine_server">שרת תמלול</string>
     <string name="voice_engine_sherpa">Sherpa לא מקוון</string>
+    <string name="voice_engine_switch_group">כאשר מנוע אחר משתלט</string>
     <string name="voice_engine_system">מזהה המערכת</string>
     <string name="voice_engine_title">מנוע זיהוי</string>
     <string name="voice_engine_vosk">Vosk מוצל מרשת</string>
@@ -17577,12 +18083,18 @@
     <string name="voice_hf_import_space">אין מספיק מקום בטלפון: הדגם דורש %1$s פנויים.</string>
     <string name="voice_hf_import_subtitle">הקלד מאגר של מודל, והמקלדת תוריד את הקבצים הדרושים לה</string>
     <string name="voice_hf_import_title">קבל מ-Hugging Face</string>
+    <string name="voice_hold_engine_info">שתי מנועים על מיקרופון אחד: הקשה מכתיבה במנוע הרגיל שלך, ולחיצה ארוכה במנוע שתבחר כאן. לדוגמה, מנוע לא מקוון להקשה ו-Gemini ללחיצה ארוכה.\n\n      במיקרופון של לוח הקול ושל שני הסרגלים, ההאזנה נמשכת כל עוד אתה מחזיק ועוצרת כשאתה משחרר. מה נחשב כלחיצה ארוכה מוגדר תחת החזק כדי לדבר, תחת מתקדם. עם מנוע שנבחר כאן, הקשה מתחילה הכתבה כאשר אתה מרים את האצבע, ולא כשאתה מניח אותה.\n\n      לחץ והחזק את כלי הקול בסרגל הכלים וההכתבה מתחילה במנוע זה ונמשכת עד שתקיש על הכלי שוב. פעולה זו מחליפה את התפריט מתוך החזק את הכלי כדי לבחור מצב.\n\n      הרשימה מכילה את המנועיםוכונים לאחת מהשפות שלך: מודל שהורד, או שרת או Gemini המוגדרים ופועלים ברשימת מנועי הזיהוי. כבוי כברירת מחדל.</string>
+    <string name="voice_hold_engine_same">כמו הקשה</string>
+    <string name="voice_hold_engine_title">מנוע ללחיצה ממושכת</string>
     <string name="voice_hold_info">לחיצה קצרה על המיקרופון מתחילה הכתבה ומשאירה אותה פועלת עד שתלחץ שוב. החזקה שלו במקום זאת מכתיבה רק בזמן שאתה מחזיק, כמו מכשיר קשר. זהו הגבול בין השניים. העלה אותו אם לחיצה איטית ממשיכה לעצור את ההכתבה שלך, הורד אותו אם התכוונת להחזיק והוא ממשיך להינעל.</string>
     <string name="voice_hold_picks_info">לחיצה ממושכת על כלי הקול בסרגל הכלים פותחת תפריט של שלושת מצבי ההקלדה הקולית. בחירה באחד מהם הופכת אותו למצב הפעיל ומתחילה הכתבה מיד, כך שהמעבר בין בלוק אחד בכל פעם להקלדה תוך כדי דיבור הוא לחיצה אחת במקום מעבר דרך ההגדרות. הקש על הכלי כדי לעצור. כבה זאת כדי להחזיר את הלחיצה הממושכת לסרגל הכלים: אז הוא יפעיל את הכלי שהצמדת אליו, או יפתח מסך זה.</string>
     <string name="voice_hold_picks_subtitle">לחץ והחזק את כלי הקול בסרגל הכלים כדי לבחור מצב הקלדה קולית ולהתחיל מיד</string>
     <string name="voice_hold_picks_title">החזק את הכלי כדי לבחור מצב</string>
     <string name="voice_hold_subtitle">כמה זמן להחזיק את המיקרופון לפני שהוא הופך ללחיצה ממושכת</string>
     <string name="voice_hold_title">החזק כדי לדבר</string>
+    <string name="voice_incognito_device_info">כאשר מצב גלישה בסתר מופעל, הקלדה קולית אינה משתמשת בשרת תמלול או ב-Gemini. במקום זאת, מודל שהורדת קובע זאת, זה שנבחר תחת מנוע המכשיר כגיבוי. הוא משתלט גם על מזהה הדיבור של הטלפון, שעשוי לשלוח אודיו לשירות שלו. הכתבה מסודרת עם בינה מלאכותית מדולגת אלא אם היא פועלת בטלפון.\n\n      ללא מודל שהורד עבור השפה, מזהה הדיבור של הטלפון מגיב. הודעה קצרה מודיעה לך מתי המנוע משתנה. כבוי כברירת מחדל.</string>
+    <string name="voice_incognito_device_subtitle">במצב גלישה בסתר, הכתיב באמצעות מנוע המותקן במכשיר ללא קשר למנוע שבחרת</string>
+    <string name="voice_incognito_device_title">הארך שהייה בטלפון במצב גלישה בסתר</string>
     <string name="voice_input_error_busy">מזהה הדיבור עמוס. נסה שוב בעוד רגע.</string>
     <string name="voice_input_error_mic">לא ניתן לפתוח את המיקרופון</string>
     <string name="voice_input_error_network">לא ניתן להגיע לשרת</string>
@@ -17611,12 +18123,34 @@
     <string name="voice_mask_swearing_title">הסתר מילים גסות</string>
     <string name="voice_mic_auto">אוטומטי</string>
     <string name="voice_mic_bluetooth">אוזניות בלוטות\'</string>
+    <string name="voice_mic_gain_info">ההגבר של המקלדת עצמה עבור השמע המוקלט, ממינוס 10 ועד פלוס 20 דציבלים. הגבר אותו אם המנוע מפספס מילים שאמרת בשקט, או הנמך אותו אם האפשרות \'בדוק את המיקרופון\' מציינת שההקלטה רוויה. כל 6 דציבלים מכפילים או חותכים בחצי את העוצמה. 0 דציבלים, ברירת המחדל, משאירים את ההקלטה כפי שהוקלטה.</string>
+    <string name="voice_mic_gain_subtitle">הופך את ההקלטה לחזקה יותר או שקטה יותר לפני שהמנוע שומע אותה</string>
+    <string name="voice_mic_gain_title">הגבר קלט</string>
+    <string name="voice_mic_gain_value">%1$+d dB</string>
     <string name="voice_mic_info">דרך איזה מיקרופון הקלדה קולית מאזינה. בחירה אוטומטית משתמשת בזה שאנדרואיד בוחר, שזה אוזניות מחוברות לפני הטלפון. בחר סוג כדי להעדיף אותו בכל פעם שאחד מחובר. כאשר הוא לא מחובר, הקלדה קולית משתמשת בבחירה האוטומטית. Whisper לא מקוון ושרת התמלול יכולים להשתמש בכל סוג. מזהה המערכת מקליט את האודיו בעצמו, לכן עבורו רק ל-Bluetooth יש השפעה. כפתור המיקרופון בלוח הקולי ושני הסרגלים הקוליים מציגים את המיקרופון שבשימוש. הקש עליו כדי לעבור לבא שמחובר.</string>
     <string name="voice_mic_phone">מיקרופון הטלפון</string>
+    <string name="voice_mic_source_communication">שיחת קול</string>
+    <string name="voice_mic_source_info">אנדרואיד מציעה יותר מדרך אחת לפתוח את המיקרופון, וכל טלפון מכוון אותם בדרכו שלו. זיהוי קולי הוא ברירת המחדל, המיועד לדיבור ועובר עיבוד קל. שיחת קול מוסיפה ביטול הד, דיכוי רעשים ובקרת עוצמה של הטלפון, העיבוד החזק ביותר מבין ארבעה, שיכול לסייע למיקרופון חלש או רועש. לא מעובד הוא המיקרופון כמו שהוא, ללא שום פעולה שנעשתה עליו, עבור טלפון שהעיבוד שלו מעוות את הדיבור; טלפון שאין לו מקור כזה מקליט באמצעות זיהוי קולי במקום זאת. מיקרופון רגיל הוא המקור הכללי, שחלק מהטלפונים מעבדים פחות מזיהוי קולי.\n\n      זה מיועד ל-Whisper, Whistle, Parakeet, Sherpa ולמנועים האחרים שמקליטים את האודיו בעצמם. מנגנון הזיהוי של הטלפון פותח מיקרופון משלו ואינו מושפע. בדוק את המיקרופון למטה מציג את ההשפעה של שינוי.</string>
+    <string name="voice_mic_source_mic">מיקרופון רגיל</string>
+    <string name="voice_mic_source_recognition">זיהוי קולי</string>
+    <string name="voice_mic_source_subtitle">כיצד המיקרופון נפתח עבור המנועים שמקליטים בטלפון הזה</string>
+    <string name="voice_mic_source_title">מקור שמע</string>
+    <string name="voice_mic_source_unprocessed">לא מעובד</string>
     <string name="voice_mic_subtitle">העדף מיקרופון Bluetooth, קווי או USB כאשר אחד כזה מחובר</string>
     <string name="voice_mic_switch_info">כאשר מופעל, ניתן לבחור מיקרופון למטה, וכפתור בלוח הקולי ושני פסי הקול מציגים את המיקרופון שבשימוש ועוברים לבא בתור שמחובר.\n\n      כאשר כבוי, הקלדה קולית תמיד מאזינה דרך המיקרופון ש-Android בוחרת. המקלדת לא מעבירה את השמע לאוזניות, והכפתור נעלם.</string>
     <string name="voice_mic_switch_subtitle">בחר את המיקרופון, והחלף אותו מלוח הקול</string>
     <string name="voice_mic_switch_title">מתג מיקרופון</string>
+    <string name="voice_mic_test_action">בדוק</string>
+    <string name="voice_mic_test_clipping">חזק מדי: ההקלטה נחתכה, הרגע החזק ביותר %1$d dB. הנמך את עוצמת השמע של הקלט</string>
+    <string name="voice_mic_test_denied">הבדיקה דורשת הרשאת מיקרופון</string>
+    <string name="voice_mic_test_failed">לא ניתן לפתוח את המיקרופון. ייתכן שאפליקציה אחרת משתמשת בו</string>
+    <string name="voice_mic_test_fell_back">לטלפון זה אין מקור שלא עובד, ולכן נעשה שימוש בזיהוי קולי.</string>
+    <string name="voice_mic_test_good">טוב: דיבור בכ-‎%1$d דציבלים, הרגע החזק ביותר ‎%2$d דציבלים</string>
+    <string name="voice_mic_test_quiet">שקט: דיבור בכ-‏%1$d דציבל. הגבר את עוצמת הקלט, או נסה מקור שמע אחר</string>
+    <string name="voice_mic_test_running">מקשיב. דבר כאילו אתה מכתיב</string>
+    <string name="voice_mic_test_silent">כמעט לא נשמע דבר. בדוק שהמיקרופון אינו מכוסה או מושתק, או נסה מקור שמע אחר</string>
+    <string name="voice_mic_test_subtitle">מקליט 5 שניות עם ההגדרות שלעיל ומציין כמה קול היה הדיבור שלך. שום דבר אינו נשמר</string>
+    <string name="voice_mic_test_title">בדוק את המיקרופון</string>
     <string name="voice_mic_title">מיקרופון</string>
     <string name="voice_mic_usb">מיקרופון USB</string>
     <string name="voice_mic_wired">אוזניות חוטיות</string>
@@ -17630,6 +18164,10 @@
     <string name="voice_model_keep_until_needed">עד שיידרש זיכרון</string>
     <string name="voice_moonshine_group">מודל Moonshine</string>
     <string name="voice_moonshine_model_info">Moonshine Tiny הוא מודל זיהוי דיבור קטן באנגלית שרץ על הטלפון הזה. הוא מיועד למשפטים קצרים במכשירים קטנים: הוא קורא רק את כמות האודיו שאמרת, כך שמשפט קצר הוא מהיר. משפט מתומלל ברגע שאתה מפסיק, ויכול להימשך עד 30 שניות. בזמן שפריסה בשפה אחרת נמצאת בשימוש, הכתבה משתמשת במזהה המערכת במקום זאת. המודל מגיע מ-Hugging Face פעם אחת, ולאחר מכן שום אודיו לא עוזב את הטלפון.</string>
+    <string name="voice_offline_engine_auto">אוטומטי</string>
+    <string name="voice_offline_engine_info">המנוע שמכתיב במקום שרת תמלול או Gemini כשאין חיבור, עם \'השתמש במודלים במכשיר במצב לא מקוון\' או ב\'חיסכון בנתונים\', ובמצב גלישה בסתר, עם \'הישאר בטלפון במצב גלישה בסתר\' מופעל.\n\n      אוטומטי לוקח את המודל הראשון שהורד שמכיר את השפה: Whistle, לאחר מכן שאר המנועים, ואז Whisper. אם תבחר מנוע והוא אינו מכיר את השפה, האוטומטי יבחר.\n\n      בחר מנוע כאן והוא גם משתלט מהמזהה של הטלפון כשאין חיבור.</string>
+    <string name="voice_offline_engine_subtitle">משתלט כשהמילים שלך אינן יכולות, או אינן צריכות, לעזוב את הטלפון</string>
+    <string name="voice_offline_engine_unused_subtitle">לא בשימוש: הפעל את \"הישאר בטלפון במצב גלישה בסתר\" כאן, או \"השתמש במודלים במכשיר במצב לא מקוון\" ב\"שומר הנתונים\"</string>
     <string name="voice_offline_group">תמלול לא מקוון</string>
     <string name="voice_omnilingual_group">מודל רב-לשוני</string>
     <string name="voice_omnilingual_model_info">Omnilingual ASR הוא מודל זיהוי הדיבור של Meta ליותר מ-1,600 שפות, כ-380 מהן שפות מקלדת כאן, רבות מהן ללא הקלדה קולית אחרת. הוא פועל בטלפון זה דרך sherpa-onnx ומזהה את השפה בעצמו. כל ביטוי נכתב בהפסקה הקצרה שאחריו, כך שהמילים מגיעות ביטוי אחר ביטוי, וההכתבה מסתיימת לאחר ההפסקה שנקבעה ב\'עצור לאחר הפסקה\'. זהו מודל גדול: הורדה של 365 MB שתופסת כ-1 GB של זיכרון בזמן שאתה מכתיב, לכן הוא מתאים לטלפון חדיש. הוא כותב מילים פשוטות ללא פיסוק; \'הוסף פיסוק ואותיות גדולות\', במסך הקלדה קולית, מוסיף זאת עבור 88 שפות. Omnilingual זקוק גם ל-ONNX Runtime, הורדה חד-פעמית של כ-33 MB. המודל מגיע מ-Hugging Face פעם אחת, ולאחר מכן שום אודיו לא עוזב את הטלפון.</string>
@@ -17713,7 +18251,6 @@
     <string name="voice_sherpa_group">מודלי Sherpa</string>
     <string name="voice_sherpa_model_info">Sherpa מריצה את sherpa-onnx של k2-fsa עם מודלים זורמים (streaming) של Zipformer בטלפון זה. המילים נכנסות לשדה בזמן שאתה מדבר, והמשפט מסתיים מעצמו לאחר השהיה שהוגדרה ב\'עצור לאחר השהיה\', אשר מנוטרת על ידי Silero, גלאי קול קטן שכלול בכל מודל. הורד את המודל עבור כל שפה שבה אתה מכתיב; שפה ללא מודל כאן תשתמש במזהה הקול של המערכת. סימני פיסוק (אנגלית) מוסיפים סימני פיסוק ואותיות גדולות למשפטים באנגלית לאחר הורדתו; עבור שפות אחרות, הפעל את \'הוסף סימני פיסוק ואותיות גדולות\' במסך ההכתבה הקולית. Sherpa זקוקה גם ל-ONNX Runtime, הורדה חד-פעמית של כ-33 MB. המודלים מגיעים מ-Hugging Face פעם אחת, ולאחר מכן שום אודיו לא יוצא מהטלפון.</string>
     <string name="voice_sherpa_punctuation_kept">מוסיף פיסוק למשפטים באנגלית</string>
-    <string name="voice_silence_stop_info">Whisper הלא-מקוון ושרת התמלול מקליטים קטע שלם, לכן המיקרופון נשאר פתוח עד שתלחץ עליו או שהקטע בן 30 השניות יתמלא. הגדר כאן השהיה והקטע יסתיים מעצמו ברגע שתסיים לדבר ותשתוק למשך זמן זה. כאשר \'המשך להקשיב\' כבוי, זה גם מסיים את ההכתבה, כך שלעולם לא תצטרך להגיע למיקרופון. מזהה המערכת עוצר לאחר השהיה משלו ומתעלם מהגדרה זו. כבוי כברירת מחדל.</string>
     <string name="voice_silence_stop_off">כבוי</string>
     <string name="voice_silence_stop_seconds">%1$.1f שניות</string>
     <string name="voice_silence_stop_subtitle">סיים קליפ Whisper או שרת מעצמו כשאתה מפסיק לדבר</string>
@@ -17816,6 +18353,7 @@
     <string name="voice_vad_title">גלאי סוף משפט</string>
     <string name="voice_vosk_group">מודלים של Vosk</string>
     <string name="voice_vosk_model_info">Vosk מריצה את המודלים הקטנים של Kaldi של אלפא צפאי בטלפון זה, אחד לכל שפה, רובם בגודל של כ-40 מ\"ב. המילים נכנסות לשדה תוך כדי דיבור, והביטוי מסתיים מעצמו לאחר השהות המוגדרת תחת \'עצור לאחר שהות\'. הם כותבים מילים באותיות קטנות ללא סימנים; הפעל את \'הוסף סימסק פיסוק ואותיות רישיות\' עבור אלו. הורד את המודל עבור כל שפה שבה אתה מכתיב; שפה ללא מודל כאן משתמשת במזהה המערכת. כל אחד מהם מגיע מ-alphacephei.com כקובץ zip, ונבדק מול ה-SHA-256 שלו לפני שהוא חולץ.</string>
+    <string name="voice_whistle_custom_subtitle">יובא. Whistle משתמש במודל זה במקום בשלו, בכל שפה, ושומע שפה שאין לה שם כאנגלית. מחק אותה כדי לחזור</string>
     <string name="voice_whistle_group">מודל שריקה</string>
     <string name="voice_whistle_model_info">Whistle הוא מודל זיהוי דיבור מבית Cactus Compute שרץ על הטלפון הזה. הוא תומך באנגלית, גרמנית, צרפתית, ספרדית, איטלקית, הולנדית ופולנית, והוא קטן ומהיר מספיק כדי שביטוי יוקלד בדרך כלל רגע אחרי שתפסיק לדבר. בזמן שפריסת מקלדת בשפה אחרת נמצאת בשימוש, הכתבה משתמשת במזהה הדיבור של המערכת במקום. המודל מגיע מ-Hugging Face פעם אחת, ולאחר מכן שום אודיו לא עוזב את הטלפון.</string>
     <string name="voice_whistle_model_missing">לא הורד · %1$s</string>

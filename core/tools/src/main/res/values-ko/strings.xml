@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">계속</string>
+    <string name="core_tools_ai_action_emoji_label">이모티콘</string>
     <string name="core_tools_ai_action_explain_label">설명</string>
     <string name="core_tools_ai_action_fix_grammar_label">문법 수정</string>
     <string name="core_tools_ai_action_formal_label">격식</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">요청 실패 (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API 키가 거부되었습니다 (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">사용량 제한 또는 일일 할당량이 초과되었습니다 (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">현재 Wikimedia Commons 및 Openverse에서 네트워크의 요청을 더 이상 처리할 수 없습니다(HTTP %1$d). 모바일 네트워크나 VPN은 많은 사람들과 주소를 공유합니다. 몇 분 후에 다시 시도하거나 설정 › 도구 › 웹 검색에서 다른 공급자를 추가하세요.</string>
     <string name="core_tools_error_photo_search_no_page">검색 사이트에서 결과 페이지를 전송하지 않았습니다. 사진을 가져오는 방식이 변경되었을 수 있습니다. 다른 사이트를 시도해 보세요.</string>
     <string name="core_tools_error_photo_search_no_server">카메라 도구 설정에서 검색 서버 주소를 입력하세요</string>
     <string name="core_tools_error_photo_search_refused">검색 사이트에서 사진을 허용하지 않았습니다 (HTTP %1$d)</string>

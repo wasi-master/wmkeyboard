@@ -260,6 +260,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Aplikacja porzuciła naklejkę. Naklejka nie wskazuje żadnego pliku obrazu.</string>
     <string name="core_content_sticker_repair_none_listed">Plik paczki nie zawiera żadnych naklejek.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Aplikacja usunęła „%1$s”. Nie udało się go pobrać.</string>
     <string name="core_content_sticker_repair_not_saved">Aplikacja odrzuciła „%1$s”. Aplikacja nie może go zapisać.</string>
     <string name="core_content_todo_reminder_done">Gotowe</string>
     <string name="core_content_todo_reminder_title">Do zrobienia</string>

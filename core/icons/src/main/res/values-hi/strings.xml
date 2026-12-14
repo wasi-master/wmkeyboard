@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">कैप्स लॉक</string>
     <string name="core_icons_slot_emoji_activities_label">गतिविधियां</string>
     <string name="core_icons_slot_emoji_animals_label">जानवर</string>
+    <string name="core_icons_slot_emoji_favourites_label">पसंदीदा</string>
     <string name="core_icons_slot_emoji_flags_label">झंडे</string>
     <string name="core_icons_slot_emoji_food_label">भोजन</string>
     <string name="core_icons_slot_emoji_key_label">इमोजी कुंजी</string>

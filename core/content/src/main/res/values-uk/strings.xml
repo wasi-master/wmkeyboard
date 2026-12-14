@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Додаток видалив стікер. Назва стікера не вказує на файл зображення.</string>
     <string name="core_content_sticker_repair_none_listed">Файл набору не містить стікерів.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Додаток видалив \"%1$s\". Не вдалося завантажити.</string>
     <string name="core_content_sticker_repair_not_saved">Додаток відхилив \"%1$s\". Додаток не може його зберегти.</string>
     <string name="core_content_todo_reminder_done">Готово</string>
     <string name="core_content_todo_reminder_title">Завдання</string>

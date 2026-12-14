@@ -260,6 +260,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">أسقط التطبيق ملصقًا. اسم الملصق لا يشير إلى أي ملف صورة.</string>
     <string name="core_content_sticker_repair_none_listed">ملف الحزمة لا يسرد أي ملصقات.</string>
+    <string name="core_content_sticker_repair_not_downloaded">تم إسقاط \"%1$s\" بواسطة التطبيق. تعذر تنزيله.</string>
     <string name="core_content_sticker_repair_not_saved">أسقط التطبيق \"%1$s\". لا يمكن للتطبيق حفظه.</string>
     <string name="core_content_todo_reminder_done">تم</string>
     <string name="core_content_todo_reminder_title">المهام</string>

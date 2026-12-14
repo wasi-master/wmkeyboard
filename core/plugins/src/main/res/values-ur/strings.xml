@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">اس پلگ ان میں transform() فنکشن نہیں ہے۔</string>
     <string name="core_plugins_error_not_installed">وہ پلگ ان انسٹال نہیں ہے۔</string>
     <string name="core_plugins_error_not_ready">پلگ انز ابھی بھی ڈاؤن لوڈ ہو رہے ہیں۔ تھوڑی دیر میں دوبارہ کوشش کریں۔</string>
+    <string name="core_plugins_error_not_ready_progress">پلگ انز چلانے والا حصہ اب بھی ڈاؤن لوڈ ہو رہا ہے، اب تک %1$s%%۔ تھوڑی دیر میں دوبارہ کوشش کریں۔</string>
     <string name="core_plugins_error_preview_unreadable">فائل نہیں پڑھی جا سکی۔</string>
     <string name="core_plugins_error_provider_too_long">پلگ ان کا جواب بہت طویل تھا۔</string>
     <string name="core_plugins_error_provider_unreadable">پلگ ان کا جواب پڑھا نہیں جا سکا۔</string>
     <string name="core_plugins_error_runtime_failed_online">پلگ ان رن ٹائم ڈاؤن لوڈ نہیں ہوا۔ کنکشن چیک کریں، پھر دوبارہ کوشش کریں۔</string>
+    <string name="core_plugins_error_runtime_not_loaded">پلگ ان چلانے والا حصہ اس فون پر ہے، لیکن یہ لوڈ نہیں ہوا۔ فون کو ریستور کریں اور دوبارہ کوشش کریں۔ اگر یہ اب بھی لوڈ نہیں ہوتا ہے، تو ترتیبات › کے بارے میں › تشخیص سے ایک رپورٹ بھیجیں، جو بتاتی ہے کہ کیوں۔</string>
+    <string name="core_plugins_error_runtime_not_started">پلگ ان شروع نہیں ہو سکا۔ اسے دوبارہ کھولیں۔ اگر یہ اب بھی شروع نہیں ہوتا ہے، تو سیٹنگز › کے بارے میں › تشخیص سے ایک رپورٹ بھیجیں، جس میں وجہ درج ہو۔</string>
     <string name="core_plugins_error_script_failed">اسکرپٹ ناکام ہو گیا۔</string>
     <string name="core_plugins_error_script_missing">اس پلگ ان کے لیے اسکرپٹ غائب ہے۔</string>
     <string name="core_plugins_error_turned_off">وہ پلگ ان بند ہے۔</string>

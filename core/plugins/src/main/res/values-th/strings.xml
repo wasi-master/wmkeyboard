@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">ปลั๊กอินนี้ไม่มีฟังก์ชัน transform()</string>
     <string name="core_plugins_error_not_installed">ปลั๊กอินนั้นยังไม่ได้ติดตั้ง</string>
     <string name="core_plugins_error_not_ready">ปลั๊กอินกำลังดาวน์โหลด โปรดลองอีกครั้งในสักครู่</string>
+    <string name="core_plugins_error_not_ready_progress">ส่วนที่ใช้งานปลั๊กอินกำลังดาวน์โหลด อยู่ที่ %1$s%% แล้ว โปรดลองอีกครั้งในครู่เดียว</string>
     <string name="core_plugins_error_preview_unreadable">ไม่สามารถอ่านไฟล์ได้</string>
     <string name="core_plugins_error_provider_too_long">คำตอบของปลั๊กอินยาวเกินไป</string>
     <string name="core_plugins_error_provider_unreadable">ไม่สามารถอ่านคำตอบของปลั๊กอินได้</string>
     <string name="core_plugins_error_runtime_failed_online">รันไทม์ของปลั๊กอินไม่ดาวน์โหลด โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="core_plugins_error_runtime_not_loaded">ส่วนที่รันปลั๊กอินอยู่ในโทรศัพท์เครื่องนี้แล้ว แต่โหลดไม่สำเร็จ รีสตาร์ทโทรศัพท์แล้วลองอีกครั้ง หากยังไม่โหลด ให้ส่งรายงานจาก การตั้งค่า › เกี่ยวกับ › การวินิจฉัย ซึ่งจะบอกสาเหตุ</string>
+    <string name="core_plugins_error_runtime_not_started">ไม่สามารถเริ่มการทำงานปลั๊กอินนี้ได้ เปิดใหม่อีกครั้ง หากยังไม่เริ่มทำงาน ให้ส่งรายงานจาก การตั้งค่า › เกี่ยวกับ › การวินิจฉัย ซึ่งระบุสาเหตุ</string>
     <string name="core_plugins_error_script_failed">สคริปต์ล้มเหลว</string>
     <string name="core_plugins_error_script_missing">สคริปต์สำหรับปลั๊กอินนั้นหายไป</string>
     <string name="core_plugins_error_turned_off">ปลั๊กอินนั้นถูกปิดใช้งานอยู่</string>

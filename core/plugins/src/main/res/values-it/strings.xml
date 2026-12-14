@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Questo plugin non ha alcuna funzione transform().</string>
     <string name="core_plugins_error_not_installed">Quel plugin non è installato.</string>
     <string name="core_plugins_error_not_ready">I plugin sono ancora in fase di download. Riprova tra poco.</string>
+    <string name="core_plugins_error_not_ready_progress">Il componente che esegue i plugin è ancora in fase di download, al %1$s%% finora. Riprova tra un momento.</string>
     <string name="core_plugins_error_preview_unreadable">Impossibile leggere il file.</string>
     <string name="core_plugins_error_provider_too_long">La risposta del plugin era troppo lunga.</string>
     <string name="core_plugins_error_provider_unreadable">Non è stato possibile leggere la risposta del plugin.</string>
     <string name="core_plugins_error_runtime_failed_online">Il runtime del plugin non è stato scaricato. Controlla la connessione e riprova.</string>
+    <string name="core_plugins_error_runtime_not_loaded">La parte che esegue i plugin è presente su questo telefono, ma non è stata caricata. Riavvia il telefono e riprova. Se continua a non caricarsi, invia una segnalazione da Impostazioni › Informazioni › Diagnostica, che spiega il motivo.</string>
+    <string name="core_plugins_error_runtime_not_started">Impossibile avviare il plugin. Apri di nuovo. Se ancora non si avvia, invia una segnalazione da Impostazioni › Informazioni › Diagnostica, che ne spiega il motivo.</string>
     <string name="core_plugins_error_script_failed">Lo script non è riuscito.</string>
     <string name="core_plugins_error_script_missing">Lo script per quel plugin è mancante.</string>
     <string name="core_plugins_error_turned_off">Quel plugin è disattivato.</string>

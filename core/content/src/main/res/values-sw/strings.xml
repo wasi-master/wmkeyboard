@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Programu imeacha kibandiko. Kibandiko hakina jina la faili ya picha.</string>
     <string name="core_content_sticker_repair_none_listed">Faili ya pakiti haijaorodhesha vibandiko vyovyote.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Programu imeacha \"%1$s\". Haikuweza kupakuliwa.</string>
     <string name="core_content_sticker_repair_not_saved">Programu imeacha \"%1$s\". Programu haiwezi kuihifadhi.</string>
     <string name="core_content_todo_reminder_done">Imekamilika</string>
     <string name="core_content_todo_reminder_title">Cha kufanya</string>

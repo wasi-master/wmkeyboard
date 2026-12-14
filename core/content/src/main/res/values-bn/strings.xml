@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">অ্যাপটি একটি স্টিকার ড্রপ করেছে। স্টিকারটির কোনো ইমেজ ফাইলের নাম নেই।</string>
     <string name="core_content_sticker_repair_none_listed">প্যাক ফাইলে কোনো স্টিকার তালিকাভুক্ত নেই।</string>
+    <string name="core_content_sticker_repair_not_downloaded">অ্যাপটি \"%1$s\" বাদ দিয়েছে। এটি ডাউনলোড করা যায়নি।</string>
     <string name="core_content_sticker_repair_not_saved">অ্যাপটি \"%1$s\" বাদ দিয়েছে। অ্যাপটি এটি সংরক্ষণ করতে পারছে না।</string>
     <string name="core_content_todo_reminder_done">সম্পন্ন</string>
     <string name="core_content_todo_reminder_title">করনীয় কাজ</string>

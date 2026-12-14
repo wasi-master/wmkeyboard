@@ -21,7 +21,6 @@
     <string name="core_settings_clip_shortcut_select_label">انتخاب</string>
     <string name="core_settings_clip_swipe_pin_left_label">کشیدن به چپ برای پین، به راست برای حذف</string>
     <string name="core_settings_clip_swipe_pin_off_label">حذف از هر دو جهت</string>
-    <string name="core_settings_clip_swipe_pin_right_label">سنجاق کردن به راست، حذف کردن به چپ</string>
     <string name="core_settings_clip_time_copied_label">زمان کپی‌شدن</string>
     <string name="core_settings_clip_time_expires_label">زمان باقی‌مانده</string>
     <string name="core_settings_clip_time_off_label">هیچکدام</string>

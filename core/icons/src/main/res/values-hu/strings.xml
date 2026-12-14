@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Caps lock</string>
     <string name="core_icons_slot_emoji_activities_label">Tevékenységek</string>
     <string name="core_icons_slot_emoji_animals_label">Állatok</string>
+    <string name="core_icons_slot_emoji_favourites_label">Kedvencek</string>
     <string name="core_icons_slot_emoji_flags_label">Zászlók</string>
     <string name="core_icons_slot_emoji_food_label">Étel</string>
     <string name="core_icons_slot_emoji_key_label">Emoji billentyű</string>

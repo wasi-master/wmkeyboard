@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Le plugin ayinayo umsebenzi we-transform().</string>
     <string name="core_plugins_error_not_installed">Leyo plugin ayifakiwe.</string>
     <string name="core_plugins_error_not_ready">Ama-plugin asalandiswa. Zama futhi emzuzwaneni.</string>
+    <string name="core_plugins_error_not_ready_progress">Ingxenye esebenzisa ama-plugin isayabheka, %1$s%% kuze kube manje. Zama futhi emzuzwaneni.</string>
     <string name="core_plugins_error_preview_unreadable">Ifayela alikwazanga ukufundwa.</string>
     <string name="core_plugins_error_provider_too_long">Impendulo yomlungiseleli yayinde kakhulu.</string>
     <string name="core_plugins_error_provider_unreadable">Impendulo ye-plugin ayizange ifundeke.</string>
     <string name="core_plugins_error_runtime_failed_online">Isikhathi sokusebenza se-plugin asizange silayishe phansi. Hlola ukuxhumeka, bese uzama futhi.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Ingxenye eqhuba ama-plugin isefonini, kodwa ayizange ilayishe. Qala kabusha ifoni bese uzama futhi. Uma ingasalayishi, thumela umbiko kusuka kuzilungiselelo › Mayelana › Ukuxilonga, okusho ukuthi kungani.</string>
+    <string name="core_plugins_error_runtime_not_started">I-plugin ayikwazanga ukuqaliswa. Vula futhi. Uma ingaqali, thumela umbiko ovela kokuthi Izilungiselelo › Mayelana › Izifo, osho ukuthi kungani.</string>
     <string name="core_plugins_error_script_failed">Umbhalo we-script wehlulekile.</string>
     <string name="core_plugins_error_script_missing">Umbhalo (script) waleyo plugin awukho.</string>
     <string name="core_plugins_error_turned_off">Leyo phulagini icishiwe.</string>

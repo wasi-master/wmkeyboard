@@ -21,7 +21,6 @@
     <string name="core_settings_clip_shortcut_select_label">પસંદ કરો</string>
     <string name="core_settings_clip_swipe_pin_left_label">ડાબે પિન, જમણે ડિલીટ</string>
     <string name="core_settings_clip_swipe_pin_off_label">બંને રીતે ડિલીટ કરો</string>
-    <string name="core_settings_clip_swipe_pin_right_label">જમણે પિન, ડાબે ડિલીટ</string>
     <string name="core_settings_clip_time_copied_label">કોપી કરવાનો સમય</string>
     <string name="core_settings_clip_time_expires_label">બાકી રહેલો સમય</string>
     <string name="core_settings_clip_time_off_label">કોઈ નહીં</string>

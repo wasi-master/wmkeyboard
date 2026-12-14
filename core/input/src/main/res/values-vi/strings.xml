@@ -103,7 +103,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, mô hình chuyển đổi kana-kanji thần kinh đang chạy. CC BY-SA 4.0, bởi Keita Miwa.</string>
     <string name="core_input_zenz_pack_title">mô hình zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Mô hình viết tay tiếng Nhật</string>
-    <string name="core_input_zinnia_pack_subtitle">Mô hình dự án Tegaki cho zinnia, trình nhận dạng chữ viết tay ngoại tuyến đọc tiếng Trung và tiếng Nhật ở những nơi ML Kit không làm được.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Mô hình chữ viết tay tiếng Trung giản thể</string>
     <string name="core_input_zinnia_zh_hant_pack_title">Mô hình viết tay tiếng Trung phồn thể</string>
 </resources>

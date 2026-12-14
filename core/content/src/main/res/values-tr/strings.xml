@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Uygulama bir çıkartmayı bıraktı. Çıkartma hiçbir resim dosyasını adlandırmıyor.</string>
     <string name="core_content_sticker_repair_none_listed">Paket dosyası hiçbir çıkartma listelemiyor.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Uygulama \"%1$s\" öğesini düşürdü. İndirilemedi.</string>
     <string name="core_content_sticker_repair_not_saved">Uygulama \"%1$s\" öğesini bıraktı. Uygulama bunu kaydedemiyor.</string>
     <string name="core_content_todo_reminder_done">Tamamlandı</string>
     <string name="core_content_todo_reminder_title">Yapılacaklar</string>

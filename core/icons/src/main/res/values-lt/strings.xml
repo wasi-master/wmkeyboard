@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Didžiųjų raidžių užraktas</string>
     <string name="core_icons_slot_emoji_activities_label">Veikla</string>
     <string name="core_icons_slot_emoji_animals_label">Gyvūnai</string>
+    <string name="core_icons_slot_emoji_favourites_label">Mėgstamiausi</string>
     <string name="core_icons_slot_emoji_flags_label">Vėliavos</string>
     <string name="core_icons_slot_emoji_food_label">Maistas</string>
     <string name="core_icons_slot_emoji_key_label">Jaustukų klavišas</string>

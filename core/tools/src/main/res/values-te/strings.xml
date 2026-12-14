@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">కొనసాగించు</string>
+    <string name="core_tools_ai_action_emoji_label">ఎమోజి</string>
     <string name="core_tools_ai_action_explain_label">వివరించండి</string>
     <string name="core_tools_ai_action_fix_grammar_label">వ్యాకరణాన్ని సరిచేయండి</string>
     <string name="core_tools_ai_action_formal_label">ఫార్మల్</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">అభ్యర్థన విఫలమైంది (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API కీ తిరస్కరించబడింది (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">రేట్ పరిమితి లేదా రోజువారీ కోటా ముగిసింది (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">వికీమీడియా కామన్స్ మరియు ఓపెన్‌వెర్స్ ప్రస్తుతం మీ నెట్‌వర్క్ నుండి మరిన్ని అభ్యర్థనలను స్వీకరించడం లేదు (HTTP %1$d). మొబైల్ నెట్‌వర్క్ లేదా VPN దాని చిరునామాను చాలా మంది వ్యక్తులతో పంచుకుంటుంది. కొన్ని నిమిషాల తర్వాత మళ్లీ ప్రయత్నించండి లేదా సెట్టింగ్‌లు › టూల్స్ › వెబ్ శోధనలో మరొక ప్రొవైడర్‌ను జోడించండి.</string>
     <string name="core_tools_error_photo_search_no_page">సెర్చ్ సైట్ ఫలితాల పేజీని పంపలేదు. అది ఫోటోలను తీసుకునే విధానాన్ని మార్చి ఉండవచ్చు. వేరే సైట్‌ను ప్రయత్నించండి.</string>
     <string name="core_tools_error_photo_search_no_server">కెమెరా టూల్ సెట్టింగ్‌లలో మీ సెర్చ్ సర్వర్ చిరునామాను నమోదు చేయండి</string>
     <string name="core_tools_error_photo_search_refused">సెర్చ్ సైట్ ఫోటోను అంగీకరించలేదు (HTTP %1$d)</string>

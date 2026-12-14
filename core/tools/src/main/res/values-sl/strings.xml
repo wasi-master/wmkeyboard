@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Nadaljuj</string>
+    <string name="core_tools_ai_action_emoji_label">Čustveni simboli</string>
     <string name="core_tools_ai_action_explain_label">Razloži</string>
     <string name="core_tools_ai_action_fix_grammar_label">Popravi slovnico</string>
     <string name="core_tools_ai_action_formal_label">Formalno</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Zahteva ni uspela (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">Ključ API je bil zavrnjen (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Omejitev hitrosti ali dnevna kvota je porabljena (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons in Openverse trenutno ne sprejemata več zahtev iz vašega omrežja (HTTP %1$d). Mobilno omrežje ali VPN si svoj naslov deli z mnogimi ljudmi. Poskusite znova čez nekaj minut ali dodajte drugega ponudnika v Nastavitve › Orodja › Spletno iskanje.</string>
     <string name="core_tools_error_photo_search_no_page">Spletno mesto za iskanje ni poslalo strani z rezultati. Morda je spremenilo način, kako obravnava fotografije. Poskusite z drugim mestom.</string>
     <string name="core_tools_error_photo_search_no_server">V nastavitvah orodja za kamero vnesite naslov svojega iskalnega strežnika</string>
     <string name="core_tools_error_photo_search_refused">Iskalno spletno mesto ni sprejelo fotografije (HTTP %1$d)</string>

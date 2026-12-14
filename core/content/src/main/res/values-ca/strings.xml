@@ -261,6 +261,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">L\'aplicació ha deixat caure un adhesiu. El nom de l\'adhesiu no correspon a cap fitxer d\'imatge.</string>
     <string name="core_content_sticker_repair_none_listed">El fitxer del paquet no llista cap adhesiu.</string>
+    <string name="core_content_sticker_repair_not_downloaded">L\'aplicació ha descartat \"%1$s\". No s\'ha pogut baixar.</string>
     <string name="core_content_sticker_repair_not_saved">L\'aplicació ha descartat \"%1$s\". L\'aplicació no el pot desar.</string>
     <string name="core_content_todo_reminder_done">Fet</string>
     <string name="core_content_todo_reminder_title">Tasques pendents</string>

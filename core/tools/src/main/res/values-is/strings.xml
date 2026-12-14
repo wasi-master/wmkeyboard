@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Halda áfram</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Útskýra</string>
     <string name="core_tools_ai_action_fix_grammar_label">Laga málfræði</string>
     <string name="core_tools_ai_action_formal_label">Formlegt</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Beiðnin mistókst (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API-lykillinn var hafnaður (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Takmörkunum eða daglegum kvóta er náð (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons og Openverse eru ekki að taka við fleiri beiðnum frá netkerfinu þínu eins og er (HTTP %1$d). Farsímanet eða VPN deilir vistfanginu sínu með mörgum. Reyndu aftur eftir nokkrar mínútur eða bættu við annarri veitu í Stillingar › Verkfæri › Vefleit.</string>
     <string name="core_tools_error_photo_search_no_page">Leitarsíðan sendi ekki niðurstöðusíðu. Hún gæti hafa breytt því hvernig hún tekur við myndum. Prófaðu aðra síðu.</string>
     <string name="core_tools_error_photo_search_no_server">Sláðu inn vistfang leitarþjónsins þíns í stillingum myndavélarverkfærisins</string>
     <string name="core_tools_error_photo_search_refused">Leitarsíðan samþykkti ekki myndina (HTTP %1$d)</string>

@@ -261,6 +261,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Sovellus pudotti tarran. Tarran nimi ei viittaa kuvatiedostoon.</string>
     <string name="core_content_sticker_repair_none_listed">Pakkaustiedosto ei listaa tarroja.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Sovellus hylkäsi kohteen \"%1$s\". Sitä ei voitu ladata.</string>
     <string name="core_content_sticker_repair_not_saved">Sovellus hylkäsi kohteen \"%1$s\". Sovellus ei voi tallentaa sitä.</string>
     <string name="core_content_todo_reminder_done">Valmis</string>
     <string name="core_content_todo_reminder_title">Tehtävät</string>

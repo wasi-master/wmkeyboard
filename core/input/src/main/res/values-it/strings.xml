@@ -103,7 +103,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, viene eseguita la conversione neurale del modello kana-kanji. CC BY-SA 4.0, di Keita Miwa.</string>
     <string name="core_input_zenz_pack_title">modello zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Modello di scrittura a mano giapponese</string>
-    <string name="core_input_zinnia_pack_subtitle">Il modello del progetto Tegaki per zinnia, il riconoscitore di grafia offline che legge cinese e giapponese dove quello di ML Kit non arriva.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Modello di scrittura a mano cinese semplificato</string>
     <string name="core_input_zinnia_zh_hant_pack_title">Modello di scrittura a mano in cinese tradizionale</string>
 </resources>

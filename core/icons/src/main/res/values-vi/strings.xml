@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Khóa viết hoa</string>
     <string name="core_icons_slot_emoji_activities_label">Hoạt động</string>
     <string name="core_icons_slot_emoji_animals_label">Động vật</string>
+    <string name="core_icons_slot_emoji_favourites_label">Ưa thích</string>
     <string name="core_icons_slot_emoji_flags_label">Cờ</string>
     <string name="core_icons_slot_emoji_food_label">Thực phẩm</string>
     <string name="core_icons_slot_emoji_key_label">Phím biểu tượng cảm xúc</string>

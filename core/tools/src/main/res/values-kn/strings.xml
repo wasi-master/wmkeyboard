@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">ಮುಂದುವರಿಸಿ</string>
+    <string name="core_tools_ai_action_emoji_label">ಎಮೋಜಿ</string>
     <string name="core_tools_ai_action_explain_label">ವಿವರಿಸಿ</string>
     <string name="core_tools_ai_action_fix_grammar_label">ವ್ಯಾಕರಣ ಸರಿಪಡಿಸಿ</string>
     <string name="core_tools_ai_action_formal_label">ಔಪಚಾರಿಕ</string>
@@ -353,6 +354,7 @@
     <string name="core_tools_error_http_failed">ವಿನಂತಿಯು ವಿಫಲವಾಗಿದೆ (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API ಕೀಯನ್ನು ತಿರಸ್ಕರಿಸಲಾಗಿದೆ (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">ದರದ ಮಿತಿ ಅಥವಾ ದೈನಂದಿನ ಕೋಟಾ ಮುಗಿದಿದೆ (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">ವಿಕಿಮೀಡಿಯಾ ಕಾಮನ್ಸ್ ಮತ್ತು ಓಪನ್‍ವರ್ಸ್ ಈ ಸಮಯದಲ್ಲಿ ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್‌ನಿಂದ ಹೆಚ್ಚಿನ ವಿನಂತಿಗಳನ್ನು ಸ್ವೀಕರಿಸುತ್ತಿಲ್ಲ (HTTP %1$d). ಮೊಬೈಲ್ ನೆಟ್‌ವರ್ಕ್ ಅಥವಾ ವಿಪಿಎನ್ ಹಲವು ಜನರೊಂದಿಗೆ ತನ್ನ ವಿಳಾಸವನ್ನು ಹಂಚಿಕೊಳ್ಳುತ್ತದೆ. ಕೆಲವು ನಿಮಿಷಗಳಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳು › ಪರಿಕರಗಳು › ವೆಬ್ ಹುಡುಕಾಟದಲ್ಲಿ ಮತ್ತೊಂದು ಒದಗಿಸುವವರನ್ನು ಸೇರಿಸಿ.</string>
     <string name="core_tools_error_photo_search_no_page">ಹುಡುಕಾಟ ಸೈಟ್ ಫಲಿತಾಂಶಗಳ ಪುಟವನ್ನು ಕಳುಹಿಸಿಲ್ಲ. ಅದು ಫೋಟೋಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳುವ ವಿಧಾನವನ್ನು ಬದಲಾಯಿಸಿರಬಹುದು. ಬೇರೆ ಸೈಟ್ ಅನ್ನು ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="core_tools_error_photo_search_no_server">ಕ್ಯಾಮೆರಾ ಟೂಲ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ನಿಮ್ಮ ಸರ್ಚ್ ಸರ್ವರ್‌ನ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ</string>
     <string name="core_tools_error_photo_search_refused">ಹುಡುಕಾಟ ಸೈಟ್ ಫೋಟೋವನ್ನು ಸ್ವೀಕರಿಸಿಲ್ಲ (HTTP %1$d)</string>

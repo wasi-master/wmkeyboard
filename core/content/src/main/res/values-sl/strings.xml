@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Aplikacija je opustila nalepko. Nalepka ne poimenuje nobene slikovne datoteke.</string>
     <string name="core_content_sticker_repair_none_listed">Datoteka paketa ne navaja nobenih nalepk.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Aplikacija je opustila \"%1$s\". Ni je bilo mogoče prenesti.</string>
     <string name="core_content_sticker_repair_not_saved">Aplikacija je opustila \"%1$s\". Aplikacija je ne more shraniti.</string>
     <string name="core_content_todo_reminder_done">Dokončano</string>
     <string name="core_content_todo_reminder_title">Opravilo</string>

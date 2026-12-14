@@ -21,7 +21,6 @@
     <string name="core_settings_clip_shortcut_select_label">Seleziona</string>
     <string name="core_settings_clip_swipe_pin_left_label">Sinistra per fissare, destra per eliminare</string>
     <string name="core_settings_clip_swipe_pin_off_label">Elimina in entrambe le direzioni</string>
-    <string name="core_settings_clip_swipe_pin_right_label">Fissa a destra, elimina a sinistra</string>
     <string name="core_settings_clip_time_copied_label">Tempo di copia</string>
     <string name="core_settings_clip_time_expires_label">Tempo rimanente</string>
     <string name="core_settings_clip_time_off_label">Nessuno</string>

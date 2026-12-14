@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">એપે એક સ્ટીકર કાઢી નાખ્યું છે. સ્ટીકરના નામમાં કોઈ ઇમેજ ફાઇલ નથી.</string>
     <string name="core_content_sticker_repair_none_listed">પેક ફાઇલમાં કોઈ સ્ટીકર સૂચિબદ્ધ નથી.</string>
+    <string name="core_content_sticker_repair_not_downloaded">ઍપ દ્વારા \"%1$s\" છોડી દેવાયું. તે ડાઉનલોડ થઈ શક્યું નથી.</string>
     <string name="core_content_sticker_repair_not_saved">એપે \"%1$s\" છોડી દીધું છે. એપ તેને સેવ કરી શકતી નથી.</string>
     <string name="core_content_todo_reminder_done">પૂર્ણ</string>
     <string name="core_content_todo_reminder_title">કરવા લાયક કામો (To-do)</string>

@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Caps lock</string>
     <string name="core_icons_slot_emoji_activities_label">활동</string>
     <string name="core_icons_slot_emoji_animals_label">동물</string>
+    <string name="core_icons_slot_emoji_favourites_label">즐겨찾기</string>
     <string name="core_icons_slot_emoji_flags_label">국기</string>
     <string name="core_icons_slot_emoji_food_label">음식</string>
     <string name="core_icons_slot_emoji_key_label">이모지 키</string>

@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">このプラグインにはtransform()関数がありません。</string>
     <string name="core_plugins_error_not_installed">そのプラグインはインストールされていません。</string>
     <string name="core_plugins_error_not_ready">プラグインはまだダウンロード中です。しばらくしてからもう一度お試しください。</string>
+    <string name="core_plugins_error_not_ready_progress">プラグインを実行するパーツをまだダウンロードしています (現在 %1$s%%)。しばらくしてからもう一度お試しください。</string>
     <string name="core_plugins_error_preview_unreadable">ファイルを読み込めませんでした。</string>
     <string name="core_plugins_error_provider_too_long">プラグインの応答が長すぎました。</string>
     <string name="core_plugins_error_provider_unreadable">プラグインからの応答を読み込めませんでした。</string>
     <string name="core_plugins_error_runtime_failed_online">プラグインのランタイムをダウンロードできませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="core_plugins_error_runtime_not_loaded">プラグインを実行するコンポーネントはこのスマートフォンに存在しますが、読み込みに失敗しました。スマートフォンを再起動して、もう一度お試しください。それでも読み込めない場合は、理由を示したレポートを [設定] › [情報] › [診断] から送信してください。</string>
+    <string name="core_plugins_error_runtime_not_started">プラグインを起動できませんでした。もう一度開いてください。それでも起動しない場合は、[設定] › [バージョン情報] › [診断] から理由が記載されたレポートを送信してください。</string>
     <string name="core_plugins_error_script_failed">スクリプトの実行に失敗しました。</string>
     <string name="core_plugins_error_script_missing">そのプラグインのスクリプトが見つかりません。</string>
     <string name="core_plugins_error_turned_off">そのプラグインはオフになっています。</string>

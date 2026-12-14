@@ -103,7 +103,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, கனா-காஞ்சி மாதிரி நரம்பியல் மாற்றம் இயங்குகிறது. CC BY-SA 4.0, கீதா மிவாவால்.</string>
     <string name="core_input_zenz_pack_title">சென்ஸ் மாதிரி</string>
     <string name="core_input_zinnia_ja_pack_title">ஜப்பானிய கையெழுத்து மாதிரி</string>
-    <string name="core_input_zinnia_pack_subtitle">Zinnia-விற்கான Tegaki திட்டத்தின் மாதிரி, இது ML Kit செய்யாத சீன மற்றும் ஜப்பானிய மொழிகளை வாசிக்கும் ஆஃப்லைன் கையெழுத்து அங்கீகரிப்பான்.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">எளிமைப்படுத்தப்பட்ட சீன கையெழுத்து மாதிரி</string>
     <string name="core_input_zinnia_zh_hant_pack_title">பாரம்பரிய சீன கையெழுத்து மாடல்</string>
 </resources>

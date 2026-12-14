@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">המשך</string>
+    <string name="core_tools_ai_action_emoji_label">אימוג\'י</string>
     <string name="core_tools_ai_action_explain_label">הסבר</string>
     <string name="core_tools_ai_action_fix_grammar_label">תיקון דקדוק</string>
     <string name="core_tools_ai_action_formal_label">רשמי</string>
@@ -355,6 +356,7 @@
     <string name="core_tools_error_http_failed">הבקשה נכשלה (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">מפתח ה-API נדחה (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">מגבלת הקצב או המכסה היומית נוצלו (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons ו-Openverse אינם מקבלים בקשות נוספות מהרשת שלך כרגע (HTTP %1$d). רשת סלולרית או VPN משתפים את הכתובת שלהם עם אנשים רבים. נסה שוב בעוד מספר דקות, או הוסף ספק אחר תחת הגדרות › כלים › חיפוש באינטרנט.</string>
     <string name="core_tools_error_photo_search_no_page">אתר החיפוש לא שלח דף תוצאות. ייתכן שהוא שינה את הדרך שבה הוא מקבל תמונות. נסה אתר אחר.</string>
     <string name="core_tools_error_photo_search_no_server">הזן את כתובת שרת החיפוש שלך בהגדרות כלי המצלמה</string>
     <string name="core_tools_error_photo_search_refused">אתר החיפוש לא קיבל את התמונה (HTTP %1$d)</string>

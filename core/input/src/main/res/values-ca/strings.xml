@@ -103,7 +103,6 @@
     <string name="core_input_zenz_pack_subtitle">S\'executa la conversió neuronal de zenz-v3.2-xsmall, el model kana-kanji. CC BY-SA 4.0, per Keita Miwa.</string>
     <string name="core_input_zenz_pack_title">model zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Model d\'escriptura a mà en japonès</string>
-    <string name="core_input_zinnia_pack_subtitle">El model del projecte Tegaki per a Zinnia, el reconeixedor d\'escriptura manual fora de línia que llegeix xinès i japonès on el de ML Kit no ho fa.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Model d\'escriptura a mà en xinès simplificat</string>
     <string name="core_input_zinnia_zh_hant_pack_title">Model d\'escriptura a mà en xinès tradicional</string>
 </resources>

@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Die App hat einen Sticker verworfen. Der Sticker benennt keine Bilddatei.</string>
     <string name="core_content_sticker_repair_none_listed">Die Paketdatei enthält keine Sticker.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Die App hat „%1$s“ verworfen. Es konnte nicht heruntergeladen werden.</string>
     <string name="core_content_sticker_repair_not_saved">Die App hat \"%1$s\" verworfen. Die App kann es nicht speichern.</string>
     <string name="core_content_todo_reminder_done">Erledigt</string>
     <string name="core_content_todo_reminder_title">Aufgaben</string>

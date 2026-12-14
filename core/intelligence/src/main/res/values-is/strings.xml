@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">Það er ekki nægilegt geymslupláss á tækinu þínu. Losaðu um u.þ.b. %1$s GB fyrst.</string>
     <string name="core_intel_llm_download_error_token_rejected">Hugging Face samþykkti ekki auðkennið. Athugaðu auðkennið og reyndu aftur.</string>
     <string name="core_intel_llm_download_error_truncated">Tengingin rofnaði meðan á niðurhali stóð. Ýttu á Halda áfram til að halda áfram.</string>
+    <string name="core_intel_llm_engine_error_died_loading">Android lokaði lyklaborðinu síðast þegar það hlaðaði þessu líkani, líklega vegna þess að minni símans þraut. Veldu minna líkan eða minna samhengisstærð. Spyrðu aftur til að prófa þetta líkan einu sinni enn.</string>
     <string name="core_intel_llm_engine_error_gpu">Líkanið bilaði á GPU. GPU-minni er mun minna en kerfisminni. Næsta tilraun notar CPU. Til að nota alltaf CPU, stilltu Compute á CPU í stillingum. Þú getur líka valið minna líkan.</string>
     <string name="core_intel_llm_engine_error_load">Gagnamódelið hlaðast ekki inn. Skráin er sennilega skemmd. Eyddu módeli í stillingum og halaðu því niður aftur.</string>
     <string name="core_intel_llm_engine_error_low_memory">Þetta líkan þarf um %1$s af minni og %2$s er laust. Lokaðu öðrum forritum eða veldu minna líkan.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Minnsta Gemma frá Google. Hún er hröð á öllum tækjum.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Nýjasta Gemma kynslóðin. Hún gefur hágæða niðurstöður á tækinu þínu.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Stærsta líkanið. Það skrifar best, en þarf öflugt tæki.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">4B Qwen3.5 líkan þjappað niður í 1,2 GB með þrígildum stuðlum. Hún les myndir, hugsar áður en hún svarar og kallar á verkfæri.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Lítið Gemma líkan frá fyrri kynslóð. Enginn Hugging Face lykill er nauðsynlegur fyrir þessa skrá.</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Líkan Liquid AI sem er smíðað fyrir síma. Það svarar hratt og skrifar vel miðað við stærð.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Minnsta líkan Liquid AI. Það er hratt á einföldu tæki og gott fyrir stuttar endurskrifanir.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Les myndir og skjáskot, einnig textann í þeim, og skrifar vel. Það þarf hágæðatæki.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Lítið og hratt. Það er gott fyrir fljótlegar endurskrifanir á einföldum tækjum.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Mjög lítið líkan sem getur lesið myndir. Það lýsir mynd, en misskilur oft texta á skjámyndum.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">LFM3 frá Liquid AI. Það hugsar áður en það svarar og kallar vel á verkfæri miðað við stærð. Þarfnast tækis í milliflokki.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">Endurþjálfun NVIDIA á Gemma 4 E4B til að fylgja fyrirmælum og nota verkfæri. Aðeins texti og krefst öflugs tækis.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">Litla Phi frá Microsoft. Það skrifar og rökstyður vel miðað við stærð sína, en það þarf öflugt tæki.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Almennt líkan sem passar enn á einföld tæki.</string>

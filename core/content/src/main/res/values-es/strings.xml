@@ -261,6 +261,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">La aplicación ha descartado un sticker. El sticker no nombra ningún archivo de imagen.</string>
     <string name="core_content_sticker_repair_none_listed">El archivo del paquete no enumera ninguna pegatina.</string>
+    <string name="core_content_sticker_repair_not_downloaded">La aplicación descartó \"%1$s\". No se pudo descargar.</string>
     <string name="core_content_sticker_repair_not_saved">La aplicación descartó \"%1$s\". No se puede guardar.</string>
     <string name="core_content_todo_reminder_done">Listo</string>
     <string name="core_content_todo_reminder_title">Tareas pendientes</string>

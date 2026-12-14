@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Αυτό το πρόσθετο δεν διαθέτει συνάρτηση transform().</string>
     <string name="core_plugins_error_not_installed">Αυτό το πρόσθετο δεν είναι εγκατεστημένο.</string>
     <string name="core_plugins_error_not_ready">Τα πρόσθετα εξακολουθούν να μεταφορτώνονται. Δοκιμάστε ξανά σε λίγο.</string>
+    <string name="core_plugins_error_not_ready_progress">Το τμήμα που εκτελεί τα πρόσθετα εξακολουθεί να πραγματοποιεί λήψη, %1$s%% μέχρι στιγμής. Δοκιμάστε ξανά σε λίγο.</string>
     <string name="core_plugins_error_preview_unreadable">Δεν ήταν δυνατή η ανάγνωση του αρχείου.</string>
     <string name="core_plugins_error_provider_too_long">Η απάντηση του πρόσθετου ήταν πολύ μεγάλη.</string>
     <string name="core_plugins_error_provider_unreadable">Δεν ήταν δυνατή η ανάγνωση της απάντησης του πρόσθετου.</string>
     <string name="core_plugins_error_runtime_failed_online">Η εκτέλεση του προσθέτου δεν πραγματοποίησε λήψη. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Το τμήμα που εκτελεί πρόσθετα βρίσκεται σε αυτό το τηλέφωνο, αλλά δεν φορτώθηκε. Επανεκκινήστε το τηλέφωνο και δοκιμάστε ξανά. Εάν εξακολουθεί να μην φορτώνεται, στείλτε μια αναφορά από τις Ρυθμίσεις › Σχετικά › Διαγνωστικά, η οποία εξηγεί τον λόγο.</string>
+    <string name="core_plugins_error_runtime_not_started">Δεν ήταν δυνατή η εκκίνηση του πρόσθετου. Ανοίξτε το ξανά. Εάν εξακολουθεί να μην ξεκινά, στείλτε μια αναφορά από τις Ρυθμίσεις › Σχετικά › Διαγνωστικά, η οποία εξηγεί τον λόγο.</string>
     <string name="core_plugins_error_script_failed">Το σενάριο απέτυχε.</string>
     <string name="core_plugins_error_script_missing">Το σενάριο για αυτό το πρόσθετο λείπει.</string>
     <string name="core_plugins_error_turned_off">Αυτό το πρόσθετο είναι απενεργοποιημένο.</string>

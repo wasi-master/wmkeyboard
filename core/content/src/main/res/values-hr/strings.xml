@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Aplikacija je odbacila naljepnicu. Naziv naljepnice ne sadrži datoteku slike.</string>
     <string name="core_content_sticker_repair_none_listed">Datoteka paketa ne navodi nijednu naljepnicu.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Aplikacija je odbacila \"%1$s\". Nije se moglo preuzeti.</string>
     <string name="core_content_sticker_repair_not_saved">Aplikacija je odbacila \"%1$s\". Aplikacija ga ne može spremiti.</string>
     <string name="core_content_todo_reminder_done">Gotovo</string>
     <string name="core_content_todo_reminder_title">Zadaće</string>

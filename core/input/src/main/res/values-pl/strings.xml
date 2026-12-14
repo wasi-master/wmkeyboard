@@ -103,7 +103,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, model konwersji kana-kanji Neural działa. CC BY-SA 4.0, autorstwa Keita Miwa.</string>
     <string name="core_input_zenz_pack_title">model zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Model pisma odręcznego japońskiego</string>
-    <string name="core_input_zinnia_pack_subtitle">Model projektu Tegaki dla zinnia, offline\'owego rozpoznawania pisma odręcznego, który odczytuje język chiński i japoński tam, gdzie ML Kit tego nie robi.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Model pisma ręcznego dla chińskiego uproszczonego</string>
     <string name="core_input_zinnia_zh_hant_pack_title">Model pisma odręcznego dla chińskiego tradycyjnego</string>
 </resources>

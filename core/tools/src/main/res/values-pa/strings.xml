@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">ਜਾਰੀ ਰੱਖੋ</string>
+    <string name="core_tools_ai_action_emoji_label">ਈਮੋਜੀ</string>
     <string name="core_tools_ai_action_explain_label">ਸਮਝਾਓ</string>
     <string name="core_tools_ai_action_fix_grammar_label">ਵਿਆਕਰਣ ਠੀਕ ਕਰੋ</string>
     <string name="core_tools_ai_action_formal_label">ਰਸਮੀ</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">ਬੇਨਤੀ ਅਸਫਲ ਰਹੀ (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API ਕੁੰਜੀ ਅਸਵੀਕਾਰ ਕਰ ਦਿੱਤੀ ਗਈ ਸੀ (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">ਰੇਟ ਲਿਮਿਟ ਜਾਂ ਰੋਜ਼ਾਨਾ ਕੋਟਾ ਖਤਮ ਹੋ ਗਿਆ ਹੈ (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons ਅਤੇ Openverse ਇਸ ਸਮੇਂ ਤੁਹਾਡੇ ਨੈੱਟਵਰਕ ਤੋਂ ਹੋਰ ਬੇਨਤੀਆਂ ਨਹੀਂ ਲੈ ਰਹੇ ਹਨ (HTTP %1$d)। ਇੱਕ ਮੋਬਾਈਲ ਨੈੱਟਵਰਕ ਜਾਂ VPN ਕਈ ਲੋਕਾਂ ਨਾਲ ਆਪਣਾ ਪਤਾ ਸਾਂਝਾ ਕਰਦਾ ਹੈ। ਕੁਝ ਮਿੰਟਾਂ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਸੈਟਿੰਗਾਂ › ਟੂਲਸ › ਵੈੱਬ ਖੋਜ ਵਿੱਚ ਕੋਈ ਹੋਰ ਪ੍ਰਦਾਤਾ ਸ਼ਾਮਲ ਕਰੋ।</string>
     <string name="core_tools_error_photo_search_no_page">ਖੋਜ ਸਾਈਟ ਨੇ ਨਤੀਜਾ ਪੰਨਾ ਨਹੀਂ ਭੇਜਿਆ। ਹੋ ਸਕਦਾ ਹੈ ਕਿ ਇਸਨੇ ਫੋਟੋਆਂ ਲੈਣ ਦਾ ਤਰੀਕਾ ਬਦਲ ਦਿੱਤਾ ਹੋਵੇ। ਕੋਈ ਵੱਖਰੀ ਸਾਈਟ ਅਜ਼ਮਾਓ।</string>
     <string name="core_tools_error_photo_search_no_server">ਕੈਮਰਾ ਟੂਲ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਆਪਣੇ ਖੋਜ ਸਰਵਰ ਦਾ ਪਤਾ ਦਰਜ ਕਰੋ</string>
     <string name="core_tools_error_photo_search_refused">ਖੋਜ ਸਾਈਟ ਨੇ ਫੋਟੋ ਸਵੀਕਾਰ ਨਹੀਂ ਕੀਤੀ (HTTP %1$d)</string>

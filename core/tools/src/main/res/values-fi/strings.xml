@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Jatka</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Selitä</string>
     <string name="core_tools_ai_action_fix_grammar_label">Korjaa kielioppi</string>
     <string name="core_tools_ai_action_formal_label">Muodollinen</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Pyyntö epäonnistui (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API-avain hylättiin (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Nopeusrajoitus tai päivittäinen kiintiö on käytetty loppuun (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons ja Openverse eivät ota vastaan enempää pyyntöjä verkostasi tällä hetkellä (HTTP %1$d). Mobiiliverkko tai VPN jakaa osoitteensa monien ihmisten kanssa. Yritä uudelleen muutaman minuutin kuluttua tai lisää toinen palveluntarjoaja kohdassa Asetukset › Työkalut › Verkkohaku.</string>
     <string name="core_tools_error_photo_search_no_page">Hakusivusto ei lähettänyt tulossivua. Se on saattanut muuttaa tapaa, jolla se käsittelee valokuvia. Kokeile toista sivustoa.</string>
     <string name="core_tools_error_photo_search_no_server">Syötä hakupalvelimesi osoite kameratyökalun asetuksiin</string>
     <string name="core_tools_error_photo_search_refused">Hakusivusto ei hyväksynyt kuvaa (HTTP %1$d)</string>

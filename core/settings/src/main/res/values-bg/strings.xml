@@ -21,7 +21,6 @@
     <string name="core_settings_clip_shortcut_select_label">Избиране</string>
     <string name="core_settings_clip_swipe_pin_left_label">Закачане наляво, изтриване надясно</string>
     <string name="core_settings_clip_swipe_pin_off_label">Изтриване и в двете посоки</string>
-    <string name="core_settings_clip_swipe_pin_right_label">Дясно закачане, ляво изтриване</string>
     <string name="core_settings_clip_time_copied_label">Време на копиране</string>
     <string name="core_settings_clip_time_expires_label">Оставащо време</string>
     <string name="core_settings_clip_time_off_label">Няма</string>

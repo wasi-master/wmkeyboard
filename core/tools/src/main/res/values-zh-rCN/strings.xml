@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">继续</string>
+    <string name="core_tools_ai_action_emoji_label">表情符号</string>
     <string name="core_tools_ai_action_explain_label">解释</string>
     <string name="core_tools_ai_action_fix_grammar_label">语法修正</string>
     <string name="core_tools_ai_action_formal_label">正式</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">请求失败 (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API 密钥被拒绝 (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">已达到速率限制或每日配额（HTTP %1$d）</string>
+    <string name="core_tools_error_images_rate_limit">维基媒体共享资源和 Openverse 目前不接受来自您网络的更多请求 (HTTP %1$d)。移动网络或 VPN 会与许多人共享其地址。请在几分钟后重试，或在“设置 › 工具 › 网页搜索”中添加其他提供商。</string>
     <string name="core_tools_error_photo_search_no_page">搜索网站未发送结果页面。它可能更改了接收照片的方式。请尝试其他网站。</string>
     <string name="core_tools_error_photo_search_no_server">请在相机工具设置中输入您的搜索服务器地址</string>
     <string name="core_tools_error_photo_search_refused">搜索网站未接受该照片 (HTTP %1$d)</string>

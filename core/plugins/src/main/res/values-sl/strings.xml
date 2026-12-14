@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Ta vstavek nima funkcije transform().</string>
     <string name="core_plugins_error_not_installed">Ta vtičnik ni nameščen.</string>
     <string name="core_plugins_error_not_ready">Vstavki se še prenašajo. Poskusite znova čez trenutek.</string>
+    <string name="core_plugins_error_not_ready_progress">Del, ki poganja vtičnike, se še vedno prenaša, doslej %1$s%%. Poskusite znova čez trenutek.</string>
     <string name="core_plugins_error_preview_unreadable">Datoteke ni bilo mogoče prebrati.</string>
     <string name="core_plugins_error_provider_too_long">Odgovor vtičnika je bil predolg.</string>
     <string name="core_plugins_error_provider_unreadable">Odgovora vtičnika ni bilo mogoče prebrati.</string>
     <string name="core_plugins_error_runtime_failed_online">Izvajalno okolje vtičnika ni bilo preneseno. Preverite povezavo in poskusite znova.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Del, ki zaganja vtičnike, je v tem telefonu, vendar se ni naložil. Znova zaženite telefon in poskusite znova. Če se še vedno ne naloži, pošljite poročilo iz Nastavitve › O telefonu › Diagnostika, ki pove zakaj.</string>
+    <string name="core_plugins_error_runtime_not_started">Vtičnika ni bilo mogoče zagnati. Odprite ga ponovno. Če se še vedno ne zažene, pošljite poročilo iz »Nastavitve › Vizitka › Diagnostika«, v katerem je naveden razlog.</string>
     <string name="core_plugins_error_script_failed">Skript ni uspel.</string>
     <string name="core_plugins_error_script_missing">Skript za ta vtičnik manjka.</string>
     <string name="core_plugins_error_turned_off">Ta vtičnik je izklopljen.</string>

@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">सुरू ठेवा</string>
+    <string name="core_tools_ai_action_emoji_label">इमोजी</string>
     <string name="core_tools_ai_action_explain_label">स्पष्टीकरण द्या</string>
     <string name="core_tools_ai_action_fix_grammar_label">व्याकरण दुरुस्त करा</string>
     <string name="core_tools_ai_action_formal_label">औपचारिक</string>
@@ -355,6 +356,7 @@
     <string name="core_tools_error_http_failed">विनंती अयशस्वी झाली (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API की नाकारली गेली (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">रेट लिमिट किंवा दैनंदिन कोटा संपला आहे (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">विकिमीडिया कॉमन्स आणि ओपनव्हर्स सध्या तुमच्या नेटवर्कवरून आणखी विनंत्या स्वीकारत नाहीत (HTTP %1$d). मोबाईल नेटवर्क किंवा VPN अनेकांसोबत पत्ता सामायिक करते. काही मिनिटांत पुन्हा प्रयत्न करा किंवा सेटिंग्ज › टूल्स › वेब शोध मध्ये दुसरा प्रदाता जोडा.</string>
     <string name="core_tools_error_photo_search_no_page">सर्च साइटने निकालांचे पेज पाठवले नाही. फोटो घेण्याची पद्धत कदाचित बदलली असेल. वेगळी साइट वापरून पहा.</string>
     <string name="core_tools_error_photo_search_no_server">कॅमेरा टूल सेटिंग्जमध्ये तुमच्या सर्च सर्व्हरचा पत्ता प्रविष्ट करा</string>
     <string name="core_tools_error_photo_search_refused">शोध साइटने फोटो स्वीकारला नाही (HTTP %1$d)</string>

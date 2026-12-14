@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Dette plugin har ingen transform()-funktion.</string>
     <string name="core_plugins_error_not_installed">Dette plugin er ikke installeret.</string>
     <string name="core_plugins_error_not_ready">Plugins downloades stadig. Prøv igen om et øjeblik.</string>
+    <string name="core_plugins_error_not_ready_progress">Den del, der kører plugins, downloader stadig, %1$s%% indtil videre. Prøv igen om et øjeblik.</string>
     <string name="core_plugins_error_preview_unreadable">Filen kunne ikke læses.</string>
     <string name="core_plugins_error_provider_too_long">Pluginlets svar var for langt.</string>
     <string name="core_plugins_error_provider_unreadable">Pluginnes svar kunne ikke læses.</string>
     <string name="core_plugins_error_runtime_failed_online">Plugin-kørselstiden blev ikke downloadet. Tjek forbindelsen, og prøv igen.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Den del, der kører plugins, er på denne telefon, men den blev ikke indlæst. Genstart telefonen, og prøv igen. Hvis den stadig ikke indlæser, skal du sende en rapport fra Indstillinger › Om › Diagnosticering, som fortæller hvorfor.</string>
+    <string name="core_plugins_error_runtime_not_started">Pluginnet kunne ikke startes. Åbn det igen. Hvis det stadig ikke starter, skal du sende en rapport fra Indstillinger › Om › Diagnosticering, som fortæller hvorfor.</string>
     <string name="core_plugins_error_script_failed">Scriptet fejlede.</string>
     <string name="core_plugins_error_script_missing">Scriptet til det plugin mangler.</string>
     <string name="core_plugins_error_turned_off">Det plugin er slået fra.</string>

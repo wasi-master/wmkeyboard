@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Συνέχεια</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Εξήγηση</string>
     <string name="core_tools_ai_action_fix_grammar_label">Διόρθωση γραμματικής</string>
     <string name="core_tools_ai_action_formal_label">Επίσημο</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Το αίτημα απέτυχε (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">Το κλειδί API απορρίφθηκε (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Το όριο ρυθμού ή το ημερήσιο όριο έχει εξαντληθεί (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Τα Wikimedia Commons και Openverse δεν δέχονται άλλα αιτήματα από το δίκτυό σας αυτή τη στιγμή (HTTP %1$d). Ένα κινητό δίκτυο ή ένα VPN μοιράζεται τη διεύθυνσή του με πολλούς χρήστες. Δοκιμάστε ξανά σε λίγα λεπτά ή προσθέστε έναν άλλο πάροχο στις Ρυθμίσεις › Εργαλεία › Αναζήτηση στον ιστό.</string>
     <string name="core_tools_error_photo_search_no_page">Ο ιστότοπος αναζήτησης δεν έστειλε σελίδα αποτελεσμάτων. Μπορεί να έχει αλλάξει ο τρόπος με τον οποίο δέχεται φωτογραφίες. Δοκιμάστε έναν διαφορετικό ιστότοπο.</string>
     <string name="core_tools_error_photo_search_no_server">Εισαγάγετε τη διεύθυνση του διακομιστή αναζήτησής σας στις ρυθμίσεις του εργαλείου κάμερας</string>
     <string name="core_tools_error_photo_search_refused">Ο ιστότοπος αναζήτησης δεν αποδέχτηκε τη φωτογραφία (HTTP %1$d)</string>

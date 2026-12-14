@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Этот плагин не имеет функции transform().</string>
     <string name="core_plugins_error_not_installed">Этот плагин не установлен.</string>
     <string name="core_plugins_error_not_ready">Плагины все еще загружаются. Попробуйте снова через минуту.</string>
+    <string name="core_plugins_error_not_ready_progress">Компонент для запуска плагинов все еще загружается, загружено %1$s%%. Попробуйте еще раз через минуту.</string>
     <string name="core_plugins_error_preview_unreadable">Не удалось прочитать файл.</string>
     <string name="core_plugins_error_provider_too_long">Ответ плагина был слишком длинным.</string>
     <string name="core_plugins_error_provider_unreadable">Не удалось прочитать ответ плагина.</string>
     <string name="core_plugins_error_runtime_failed_online">Среда выполнения плагина не загрузилась. Проверьте соединение и повторите попытку.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Компонент для запуска плагинов присутствует на телефоне, но не был загружен. Перезагрузите телефон и повторите попытку. Если он по-прежнему не загружается, отправьте отчет из меню «Настройки» › «О программе» › «Диагностика», где указана причина.</string>
+    <string name="core_plugins_error_runtime_not_started">Не удалось запустить плагин. Откройте его снова. Если он по-прежнему не запускается, отправьте отчет в разделе «Настройки» › «О программе» › «Диагностика», где указана причина.</string>
     <string name="core_plugins_error_script_failed">Скрипт не выполнен.</string>
     <string name="core_plugins_error_script_missing">Скрипт для этого плагина отсутствует.</string>
     <string name="core_plugins_error_turned_off">Этот плагин выключен.</string>

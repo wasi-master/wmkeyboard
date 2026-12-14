@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Caps lock</string>
     <string name="core_icons_slot_emoji_activities_label">กิจกรรม</string>
     <string name="core_icons_slot_emoji_animals_label">สัตว์</string>
+    <string name="core_icons_slot_emoji_favourites_label">รายการโปรด</string>
     <string name="core_icons_slot_emoji_flags_label">ธง</string>
     <string name="core_icons_slot_emoji_food_label">อาหาร</string>
     <string name="core_icons_slot_emoji_key_label">ปุ่มอีโมจิ</string>

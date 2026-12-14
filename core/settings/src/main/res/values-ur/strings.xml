@@ -21,7 +21,6 @@
     <string name="core_settings_clip_shortcut_select_label">منتخب کریں</string>
     <string name="core_settings_clip_swipe_pin_left_label">بائیں پن، دائیں حذف</string>
     <string name="core_settings_clip_swipe_pin_off_label">دونوں طریقے حذف کریں</string>
-    <string name="core_settings_clip_swipe_pin_right_label">دائیں پن، بائیں حذف</string>
     <string name="core_settings_clip_time_copied_label">کاپی کرنے کا وقت</string>
     <string name="core_settings_clip_time_expires_label">باقی وقت</string>
     <string name="core_settings_clip_time_off_label">کوئی نہیں</string>

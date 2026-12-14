@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Feststelltaste</string>
     <string name="core_icons_slot_emoji_activities_label">Aktivitäten</string>
     <string name="core_icons_slot_emoji_animals_label">Tiere</string>
+    <string name="core_icons_slot_emoji_favourites_label">Favoriten</string>
     <string name="core_icons_slot_emoji_flags_label">Flaggen</string>
     <string name="core_icons_slot_emoji_food_label">Essen</string>
     <string name="core_icons_slot_emoji_key_label">Emoji-Taste</string>

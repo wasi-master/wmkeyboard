@@ -3,4 +3,4 @@ tools/i18n/pull-play-translations.py rewrites this file on every pull, and reads
 the translations in the commit that last changed it as what Play sent. Anything
 different since is a person's, and is kept. Do not edit it by hand.
 
-0.6.8, versionCode 480 (vc480)
+0.6.9, versionCode 510 (vc510)

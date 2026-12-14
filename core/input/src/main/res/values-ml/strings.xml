@@ -103,7 +103,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, കാന-കഞ്ചി മോഡൽ ന്യൂറൽ പരിവർത്തനം പ്രവർത്തിക്കുന്നു. CC BY-SA 4.0, കെയ്ത മിവ.</string>
     <string name="core_input_zenz_pack_title">സെൻസ് മോഡൽ</string>
     <string name="core_input_zinnia_ja_pack_title">ജാപ്പനീസ് കൈയ്യെഴുത്ത് മോഡൽ</string>
-    <string name="core_input_zinnia_pack_subtitle">എംഎൽ കിറ്റ് (ML Kit) പിന്തുണയ്ക്കാത്ത ചൈനീസ്, ജാപ്പനീസ് ഭാഷകൾ തിരിച്ചറിയുന്ന ഓഫ്‌ലൈൻ കൈയക്ഷര തിരിച്ചറിയൽ സംവിധാനമായ സിനിയ (zinnia)-യ്ക്കായുള്ള ടെഗാക്കി പ്രോജക്റ്റിന്റെ മാതൃകയാണിത്.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">ലളിതമാക്കിയ ചൈനീസ് കൈയക്ഷര മോഡൽ</string>
     <string name="core_input_zinnia_zh_hant_pack_title">പരമ്പരാഗത ചൈനീസ് കൈയക്ഷര മോഡൽ</string>
 </resources>

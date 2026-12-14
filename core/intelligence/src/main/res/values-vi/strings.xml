@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">Thiết bị của bạn không đủ bộ nhớ. Hãy giải phóng khoảng %1$s GB trước.</string>
     <string name="core_intel_llm_download_error_token_rejected">Hugging Face không chấp nhận mã thông báo. Hãy kiểm tra mã thông báo và thử lại.</string>
     <string name="core_intel_llm_download_error_truncated">Kết nối bị gián đoạn trong quá trình tải xuống. Nhấn Tiếp tục để tải tiếp.</string>
+    <string name="core_intel_llm_engine_error_died_loading">Android đã đóng bàn phím lần trước khi tải mô hình này, rất có thể do điện thoại hết bộ nhớ. Hãy chọn một mô hình nhỏ hơn hoặc kích thước Ngữ cảnh nhỏ hơn. Hỏi lại để thử lại mô hình này.</string>
     <string name="core_intel_llm_engine_error_gpu">Mô hình bị lỗi trên GPU. Bộ nhớ GPU nhỏ hơn nhiều so với bộ nhớ hệ thống. Lần thử tiếp theo sẽ sử dụng CPU. Để luôn sử dụng CPU, hãy đặt Compute thành CPU trong cài đặt. Bạn cũng có thể chọn một mô hình nhỏ hơn.</string>
     <string name="core_intel_llm_engine_error_load">Không tải được mô hình. Tệp có thể đã bị hỏng. Hãy xóa mô hình trong phần cài đặt và tải xuống lại.</string>
     <string name="core_intel_llm_engine_error_low_memory">Mô hình này cần khoảng %1$s bộ nhớ và hiện còn trống %2$s. Hãy đóng các ứng dụng khác hoặc chọn mô hình nhỏ hơn.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Gemma nhỏ nhất từ Google. Nó hoạt động nhanh trên mọi thiết bị.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Thế hệ Gemma mới nhất. Mang lại chất lượng hàng đầu trên thiết bị của bạn.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Mô hình lớn nhất. Nó viết tốt nhất, nhưng cần một thiết bị mạnh mẽ.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">Qwen3.5 4B được nén vào 1,2 GB với trọng số bậc ba. Mô hình này có thể đọc hình ảnh, suy nghĩ trước khi trả lời và gọi công cụ.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Một mô hình Gemma nhỏ từ thế hệ trước. Không cần mã thông báo Hugging Face cho tệp này.</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Mô hình của Liquid AI được xây dựng cho điện thoại. Phản hồi nhanh và viết tốt so với kích thước.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Mô hình nhỏ nhất của Liquid AI. Nó hoạt động nhanh trên thiết bị cơ bản và phù hợp để viết lại ngắn.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Đọc hình ảnh và ảnh chụp màn hình, kể cả văn bản trong đó, và viết tốt. Cần có thiết bị cao cấp.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Nhỏ và nhanh. Phù hợp để viết lại nhanh trên thiết bị cơ bản.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Một mô hình rất nhỏ có thể đọc hình ảnh. Nó mô tả một bức ảnh, nhưng thường đọc sai văn bản trong ảnh chụp màn hình.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">LFM3 của Liquid AI. Nó suy nghĩ trước khi trả lời và gọi các công cụ tốt so với kích thước của nó. Cần một thiết bị tầm trung.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">Bản đào tạo lại của NVIDIA cho Gemma 4 E4B để tuân theo hướng dẫn và sử dụng công cụ. Chỉ hỗ trợ văn bản và cần thiết bị mạnh.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">Mô hình Phi nhỏ gọn của Microsoft. Mô hình này viết và suy luận rất tốt so với kích thước của mình, nhưng cần có một thiết bị mạnh mẽ.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Một mô hình đa năng vẫn phù hợp với thiết bị cơ bản.</string>

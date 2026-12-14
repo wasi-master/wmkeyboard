@@ -21,7 +21,6 @@
     <string name="core_settings_clip_shortcut_select_label">Velja</string>
     <string name="core_settings_clip_swipe_pin_left_label">Vinstri festir, hægri eyðir</string>
     <string name="core_settings_clip_swipe_pin_off_label">Eyða í báðar áttir</string>
-    <string name="core_settings_clip_swipe_pin_right_label">Hægri festir, vinstri eyðir</string>
     <string name="core_settings_clip_time_copied_label">Tími afritunar</string>
     <string name="core_settings_clip_time_expires_label">Tími eftir</string>
     <string name="core_settings_clip_time_off_label">Ekkert</string>

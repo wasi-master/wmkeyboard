@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">ดำเนินการต่อ</string>
+    <string name="core_tools_ai_action_emoji_label">อีโมจิ</string>
     <string name="core_tools_ai_action_explain_label">อธิบาย</string>
     <string name="core_tools_ai_action_fix_grammar_label">แก้ไขไวยากรณ์</string>
     <string name="core_tools_ai_action_formal_label">ทางการ</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">คำขอไม่สำเร็จ (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">คีย์ API ถูกปฏิเสธ (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">ถึงขีดจำกัดอัตราหรือโควตาประจำวันแล้ว (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons และ Openverse ไม่สามารถรับคำขอเพิ่มเติมจากเครือข่ายของคุณได้ในขณะนี้ (HTTP %1$d) เครือข่ายมือถือหรือ VPN แชร์ที่อยู่กับผู้คนจำนวนมาก ลองใหม่อีกครั้งในอีกสักครู่ หรือเพิ่มผู้ให้บริการรายอื่นใน การตั้งค่า › เครื่องมือ › การค้นหาเว็บ</string>
     <string name="core_tools_error_photo_search_no_page">เว็บไซต์ค้นหาไม่ได้ส่งหน้าผลลัพธ์กลับมา อาจมีการเปลี่ยนแปลงวิธีการรับรูปภาพ โปรดลองใช้เว็บไซต์อื่น</string>
     <string name="core_tools_error_photo_search_no_server">ป้อนที่อยู่ของเซิร์ฟเวอร์การค้นหาของคุณในการตั้งค่าเครื่องมือกล้อง</string>
     <string name="core_tools_error_photo_search_refused">เว็บไซต์ค้นหาไม่ยอมรับรูปภาพ (HTTP %1$d)</string>

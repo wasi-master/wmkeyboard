@@ -9,10 +9,12 @@
     <string name="core_plugins_error_no_render">ਇਸ ਪਲੱਗਇਨ ਵਿੱਚ ਕੋਈ render() ਫੰਕਸ਼ਨ ਨਹੀਂ ਹੈ।</string>
     <string name="core_plugins_error_no_transform">ਇس ਪਲੱਗਇਨ ਵਿੱਚ ਕੋਈ transform() ਫੰਕਸ਼ਨ ਨਹੀਂ ਹੈ।</string>
     <string name="core_plugins_error_not_installed">ਉਹ ਪਲੱਗਇਨ ਸਥਾਪਿਤ ਨਹੀਂ ਹੈ।</string>
+    <string name="core_plugins_error_not_ready_progress">ਪਲੱਗਇਨ ਚਲਾਉਣ ਵਾਲਾ ਹਿੱਸਾ ਅਜੇ ਵੀ ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ, ਹੁਣ ਤੱਕ %1$s%%। ਕੁਝ ਸਮੇਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="core_plugins_error_preview_unreadable">ਫ਼ਾਈਲ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ।</string>
     <string name="core_plugins_error_provider_too_long">ਪਲੱਗਇਨ ਦਾ ਜਵਾਬ ਬਹੁਤ ਲੰਮਾ ਸੀ।</string>
     <string name="core_plugins_error_provider_unreadable">ਪਲੱਗਇਨ ਦਾ ਜਵਾਬ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।</string>
     <string name="core_plugins_error_runtime_failed_online">ਪਲੱਗਇਨ ਰਨਟਾਈਮ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਇਆ। ਕਨੈਕਸ਼ਨ ਦੀ ਜਾਂਚ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="core_plugins_error_runtime_not_started">ਪਲੱਗਇਨ ਸ਼ੁਰੂ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਇਸਨੂੰ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ। ਜੇਕਰ ਇਹ ਫਿਰ ਵੀ ਸ਼ੁਰੂ ਨਹੀਂ ਹੁੰਦਾ ਹੈ, ਤਾਂ ਸੈਟਿੰਗਾਂ › ਬਾਰੇ › ਡਾਇਗਨੌਸਟਿਕਸ ਤੋਂ ਇੱਕ ਰਿਪੋਰਟ ਭੇਜੋ, ਜਿਸ ਵਿੱਚ ਦੱਸਿਆ ਗਿਆ ਹੋਵੇ ਕਿ ਕਿਉਂ।</string>
     <string name="core_plugins_error_script_failed">ਸਕ੍ਰਿਪਟ ਅਸਫਲ ਰਹੀ।</string>
     <string name="core_plugins_error_script_missing">ਉਸ ਪਲੱਗਇਨ ਲਈ ਸਕ੍ਰਿਪਟ ਗੁੰਮ ਹੈ।</string>
     <string name="core_plugins_error_turned_off">ਉਹ ਪਲੱਗਇਨ ਬੰਦ ਹੈ।</string>

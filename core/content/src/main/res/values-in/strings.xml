@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Aplikasi menjatuhkan stiker. Nama stiker tidak merujuk pada file gambar apa pun.</string>
     <string name="core_content_sticker_repair_none_listed">File paket tidak mencantumkan stiker apa pun.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Aplikasi melepaskan \"%1$s\". Tidak dapat diunduh.</string>
     <string name="core_content_sticker_repair_not_saved">Aplikasi menjatuhkan \"%1$s\". Aplikasi tidak dapat menyimpannya.</string>
     <string name="core_content_todo_reminder_done">Selesai</string>
     <string name="core_content_todo_reminder_title">Yang harus dilakukan</string>

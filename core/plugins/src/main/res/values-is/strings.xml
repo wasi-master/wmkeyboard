@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Þessi viðbót er ekki með transform() fall.</string>
     <string name="core_plugins_error_not_installed">Sú viðbót er ekki uppsett.</string>
     <string name="core_plugins_error_not_ready">Viðbætur eru enn að hlaðast niður. Reyndu aftur eftir smá stund.</string>
+    <string name="core_plugins_error_not_ready_progress">Hlutinn sem keyrir viðbætur er enn að hlaða niður, %1$s%% komið. Reyndu aftur eftir smá stund.</string>
     <string name="core_plugins_error_preview_unreadable">Ekki tókst að lesa skrána.</string>
     <string name="core_plugins_error_provider_too_long">Svar viðbótarinnar var of langt.</string>
     <string name="core_plugins_error_provider_unreadable">Ekki tókst að lesa svar viðbótarinnar.</string>
     <string name="core_plugins_error_runtime_failed_online">Ekki tókst að hlaða niður viðbótarkeyrsluumhverfinu. Athugaðu tenginguna og reyndu aftur.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Hlutinn sem keyrir viðbætur er í þessum síma, en hann hlaðst ekki inn. Endurræstu símann og reyndu aftur. Ef hann hleðst enn ekki inn skaltu senda skýrslu úr Stillingar › Um › Greining, sem segir hvers vegna.</string>
+    <string name="core_plugins_error_runtime_not_started">Ekki tókst að ræsa viðbótina. Opnaðu hana aftur. Ef hún ræsist enn ekki skaltu senda skýrslu úr Stillingar › Um › Greining, sem segir hvers vegna.</string>
     <string name="core_plugins_error_script_failed">Skriftan mistókst.</string>
     <string name="core_plugins_error_script_missing">Skriftan fyrir þá viðbót vantar.</string>
     <string name="core_plugins_error_turned_off">Þessi viðbót er slökkt.</string>

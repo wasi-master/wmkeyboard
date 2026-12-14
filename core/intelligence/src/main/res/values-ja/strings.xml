@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">デバイスのストレージ容量が不足しています。まず約%1$s GBの空き容量を確保してください。</string>
     <string name="core_intel_llm_download_error_token_rejected">Hugging Faceがトークンを拒否しました。トークンを確認して再試行してください。</string>
     <string name="core_intel_llm_download_error_truncated">ダウンロード中に接続が中断されました。「再開」を押して続けてください。</string>
+    <string name="core_intel_llm_engine_error_died_loading">Androidがこのモデルを前回読み込んだ際に、おそらくメモリ不足のためキーボードが強制終了しました。より小さいモデルか、より小さいコンテキストサイズを選択してください。もう一度このモデルを試すには、再度選択してください。</string>
     <string name="core_intel_llm_engine_error_gpu">GPUでモデルの実行に失敗しました。GPUメモリはシステムメモリよりもはるかに小さいためです。次回はCPUを使用します。常にCPUを使用するには、設定でComputeをCPUに設定してください。より小さなモデルを選択することもできます。</string>
     <string name="core_intel_llm_engine_error_load">モデルを読み込めませんでした。ファイルが破損している可能性があります。設定からモデルを削除し、再度ダウンロードしてください。</string>
     <string name="core_intel_llm_engine_error_low_memory">このモデルには約%1$sのメモリが必要ですが、空き容量は%2$sです。他のアプリを閉じるか、より小さなモデルを選択してください。</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Googleの最小のGemmaモデルです。すべてのデバイスで高速に動作します。</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">最新のGemma世代。デバイス上で最高品質のパフォーマンスを提供します。</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">最大規模のモデルです。最高の文章を作成しますが、強力なデバイスが必要です。</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">3値ウェイトにより1.2 GBに圧縮された4BのQwen3.5です。画像の読み取り、回答前の思考、ツールの呼び出しが可能です。</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">前世代の小型Gemmaモデル。このファイルにHugging Faceトークンは不要です。</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">スマートフォン向けに構築された Liquid AI のモデル。サイズに対して高速に回答し、優れた文章を作成します。</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI の最小モデル。低スペック端末でも高速に動作し、短い文章の書き換えに適しています。</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">写真やスクリーンショット、その中のテキストを読み取り、優れた文章を作成します。ハイエンドなデバイスが必要です。</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">小型で高速。基本的なデバイスでの簡単な書き換えに適しています。</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">画像を読み取ることができる非常に小さなモデルです。画像の説明は可能ですが、スクリーンショット内のテキストの読み取りには誤りが生じることがよくあります。</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">Liquid AIのLFM3。回答前に思考し、そのサイズにしては優れたツール呼び出し機能を持ちます。ミドルレンジのデバイスが必要です。</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">指示に従うこととツールの使用のためにNVIDIAが再トレーニングしたGemma 4 E4B。テキストのみで、高性能なデバイスが必要です。</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">Microsoft の小型 Phi です。サイズにしては優れた文章作成と推論を行えますが、高性能なデバイスが必要です。</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">基本的なデバイスでも動作する汎用モデルです。</string>

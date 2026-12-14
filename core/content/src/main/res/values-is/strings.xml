@@ -261,6 +261,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Forritið týndi límmiða. Límmiðinn vísar ekki í neina myndskrá.</string>
     <string name="core_content_sticker_repair_none_listed">Pakkskráin inniheldur enga límmiða.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Forritið fjarlægði „%1$s“. Ekki tókst að hlaða því niður.</string>
     <string name="core_content_sticker_repair_not_saved">Forritið sleppti \"%1$s\". Forritið getur ekki vistað það.</string>
     <string name="core_content_todo_reminder_done">Búið</string>
     <string name="core_content_todo_reminder_title">Verkefnalisti</string>

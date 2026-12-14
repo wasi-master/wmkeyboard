@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Programu-jalizi hii haina kitendakazi cha transform().</string>
     <string name="core_plugins_error_not_installed">Programu-jalizi hiyo haijasakinishwa.</string>
     <string name="core_plugins_error_not_ready">Programu-jalizi bado zinapakuliwa. Jaribu tena baada ya muda mfupi.</string>
+    <string name="core_plugins_error_not_ready_progress">Sehemu inayotumia programu jalizi bado inapakua, %1$s%% kufikia sasa. Jaribu tena baada ya muda mfupi.</string>
     <string name="core_plugins_error_preview_unreadable">Faili haikuweza kusomwa.</string>
     <string name="core_plugins_error_provider_too_long">Jibu la programu-jalizi lilikuwa refu sana.</string>
     <string name="core_plugins_error_provider_unreadable">Jibu la programu-jalizi halikuweza kusomeka.</string>
     <string name="core_plugins_error_runtime_failed_online">Muda wa kuendesha programu-jalizi haujapakua. Angalia muunganisho, kisha ujaribu tena.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Sehemu inayowezesha programu-jalizi iko kwenye simu hii, lakini haikupakia. Washa upya simu na ujaribu tena. Ikiwa bado haijapakia, tuma ripoti kutoka kwa Mipangilio › Kuhusu › Uchunguzi, inayoeleza sababu.</string>
+    <string name="core_plugins_error_runtime_not_started">Programu-jalizi haikuweza kuanzishwa. Ifungue tena. Ikiwa bado haijaanza, tuma ripoti kutoka Mipangilio › Kuhusu › Uchunguzi, inayoeleza sababu.</string>
     <string name="core_plugins_error_script_failed">Hati imeshindwa.</string>
     <string name="core_plugins_error_script_missing">Hati ya programu-jalizi hiyo haipo.</string>
     <string name="core_plugins_error_turned_off">Programu-jalizi hiyo imezimwa.</string>

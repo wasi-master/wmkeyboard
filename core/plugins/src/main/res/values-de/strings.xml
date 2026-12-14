@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Dieses Plugin hat keine transform()-Funktion.</string>
     <string name="core_plugins_error_not_installed">Dieses Plugin ist nicht installiert.</string>
     <string name="core_plugins_error_not_ready">Plugins werden noch heruntergeladen. Versuchen Sie es gleich noch einmal.</string>
+    <string name="core_plugins_error_not_ready_progress">Der Teil, der Plugins ausführt, wird noch heruntergeladen, bisher %1$s%%. Versuchen Sie es gleich noch einmal.</string>
     <string name="core_plugins_error_preview_unreadable">Die Datei konnte nicht gelesen werden.</string>
     <string name="core_plugins_error_provider_too_long">Die Antwort des Plugins war zu lang.</string>
     <string name="core_plugins_error_provider_unreadable">Die Antwort des Plugins konnte nicht gelesen werden.</string>
     <string name="core_plugins_error_runtime_failed_online">Die Plugin-Laufzeitumgebung wurde nicht heruntergeladen. Überprüfen Sie die Verbindung und versuchen Sie es erneut.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Der Teil, der Plugins ausführt, befindet sich auf diesem Telefon, wurde jedoch nicht geladen. Starten Sie das Telefon neu und versuchen Sie es erneut. Wenn er immer noch nicht geladen wird, senden Sie einen Bericht über Einstellungen › Über › Diagnose, der den Grund nennt.</string>
+    <string name="core_plugins_error_runtime_not_started">Das Plugin konnte nicht gestartet werden. Öffnen Sie es erneut. Wenn es immer noch nicht startet, senden Sie einen Bericht unter Einstellungen › Über › Diagnose, der den Grund nennt.</string>
     <string name="core_plugins_error_script_failed">Das Skript ist fehlgeschlagen.</string>
     <string name="core_plugins_error_script_missing">Das Skript für dieses Plugin fehlt.</string>
     <string name="core_plugins_error_turned_off">Dieses Plugin ist deaktiviert.</string>

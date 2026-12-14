@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">此插件没有 transform() 函数。</string>
     <string name="core_plugins_error_not_installed">该插件未安装。</string>
     <string name="core_plugins_error_not_ready">插件仍在下载中。请稍后重试。</string>
+    <string name="core_plugins_error_not_ready_progress">运行插件的部件仍在下载中，目前已完成 %1$s%%。请稍后重试。</string>
     <string name="core_plugins_error_preview_unreadable">无法读取该文件。</string>
     <string name="core_plugins_error_provider_too_long">插件的回答太长了。</string>
     <string name="core_plugins_error_provider_unreadable">无法读取插件的响应。</string>
     <string name="core_plugins_error_runtime_failed_online">插件运行时未下载。请检查连接，然后重试。</string>
+    <string name="core_plugins_error_runtime_not_loaded">运行插件的组件位于此手机上，但未加载。请重启手机并重试。如果仍然无法加载，请从“设置”›“关于”›“诊断”发送报告，其中会说明原因。</string>
+    <string name="core_plugins_error_runtime_not_started">插件无法启动。请重新打开。如果仍无法启动，请从“设置”›“关于”›“诊断”发送报告，其中会说明原因。</string>
     <string name="core_plugins_error_script_failed">脚本执行失败。</string>
     <string name="core_plugins_error_script_missing">该插件的脚本缺失。</string>
     <string name="core_plugins_error_turned_off">该插件已关闭。</string>

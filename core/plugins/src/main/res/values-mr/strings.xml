@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">या प्लगइनमध्ये transform() फंक्शन नाही.</string>
     <string name="core_plugins_error_not_installed">ते प्लगइन इंस्टॉल केलेले नाही.</string>
     <string name="core_plugins_error_not_ready">प्लगइन अद्याप डाउनलोड होत आहेत. थोड्या वेळाने पुन्हा प्रयत्न करा.</string>
+    <string name="core_plugins_error_not_ready_progress">प्लगइन्स चालवणारा भाग अजूनही डाउनलोड होत आहे, आतापर्यंत %1$s%%. थोड्या वेळाने पुन्हा प्रयत्न करा.</string>
     <string name="core_plugins_error_preview_unreadable">फाइल वाचता आली नाही.</string>
     <string name="core_plugins_error_provider_too_long">प्लगइनचे उत्तर खूप मोठे होते.</string>
     <string name="core_plugins_error_provider_unreadable">प्लगइनचे उत्तर वाचता आले नाही.</string>
     <string name="core_plugins_error_runtime_failed_online">प्लगइन रनटाइम डाउनलोड झाला नाही. कनेक्शन तपासा आणि नंतर पुन्हा प्रयत्न करा.</string>
+    <string name="core_plugins_error_runtime_not_loaded">प्लगइन चालवणारा भाग या फोनवर आहे, पण तो लोड झाला नाही. फोन रीस्टार्ट करा आणि पुन्हा प्रयत्न करा. तरीही तो लोड होत नसेल तर, सेटिंग्ज › माहिती › निदान मधून एक अहवाल पाठवा, ज्यामध्ये याचे कारण नमूद केले आहे.</string>
+    <string name="core_plugins_error_runtime_not_started">प्लगइन सुरू होऊ शकले नाही. ते पुन्हा उघडा. ते अद्याप सुरू न झाल्यास, सेटिंग्ज › विषयी › डायग्नोस्टिक्स मधून अहवाल पाठवा, ज्यामध्ये कारण नमूद केले आहे.</string>
     <string name="core_plugins_error_script_failed">स्क्रिप्ट अयशस्वी झाली.</string>
     <string name="core_plugins_error_script_missing">त्या प्लगइनसाठी स्क्रिप्ट गहाळ आहे.</string>
     <string name="core_plugins_error_turned_off">तो प्लगइन बंद आहे.</string>

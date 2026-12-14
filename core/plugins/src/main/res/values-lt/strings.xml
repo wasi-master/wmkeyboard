@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Šis papildinys neturi transform() funkcijos.</string>
     <string name="core_plugins_error_not_installed">Šis papildinys neįdiegtas.</string>
     <string name="core_plugins_error_not_ready">Papildiniai vis dar siunčiami. Bandykite dar kartą po akimirkos.</string>
+    <string name="core_plugins_error_not_ready_progress">Papildinius paleidžianti dalis vis dar siunčiama, jau atsisiųsta %1$s%%. Bandykite dar kartą po akimirkos.</string>
     <string name="core_plugins_error_preview_unreadable">Failo nepavyko perskaityti.</string>
     <string name="core_plugins_error_provider_too_long">Papildinio atsakymas buvo per ilgas.</string>
     <string name="core_plugins_error_provider_unreadable">Nepavyko perskaityti papildinio atsakymo.</string>
     <string name="core_plugins_error_runtime_failed_online">Papildinio vykdymo laikas neatsisiuntė. Patikrinkite ryšį ir bandykite dar kartą.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Papildinius paleidžianti dalis yra šiame telefone, bet ji nepasileido. Paleiskite telefoną iš naujo ir bandykite dar kartą. Jei vis tiek nepasileidžia, išsiųskite ataskaitą iš „Nustatymai“ › „Apie“ › „Diagnostika“, kurioje nurodyta priežastis.</string>
+    <string name="core_plugins_error_runtime_not_started">Papildinio nepavyko paleisti. Atidarykite jį iš naujo. Jei jis vis tiek nepasileidžia, nusiųskite ataskaitą per Nustatymai › Apie › Diagnostika, kurioje nurodyta priežastis.</string>
     <string name="core_plugins_error_script_failed">Scenarijus nepavyko.</string>
     <string name="core_plugins_error_script_missing">Trūksta šio papildinio scenarijaus.</string>
     <string name="core_plugins_error_turned_off">Tas papildinys išjungtas.</string>

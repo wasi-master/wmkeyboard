@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">应用丢失了一个贴纸。该贴纸未命名任何图像文件。</string>
     <string name="core_content_sticker_repair_none_listed">贴纸包文件中未列出任何贴纸。</string>
+    <string name="core_content_sticker_repair_not_downloaded">应用丢弃了“%1$s”。无法下载。</string>
     <string name="core_content_sticker_repair_not_saved">应用丢弃了“%1$s”。应用无法保存它。</string>
     <string name="core_content_todo_reminder_done">完成</string>
     <string name="core_content_todo_reminder_title">待办事项</string>

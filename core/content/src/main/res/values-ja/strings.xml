@@ -261,6 +261,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">アプリがステッカーをドロップしました。ステッカーは画像ファイルを指定していません。</string>
     <string name="core_content_sticker_repair_none_listed">パックファイルにステッカーがリストされていません。</string>
+    <string name="core_content_sticker_repair_not_downloaded">アプリが \"%1$s\" を削除しました。ダウンロードできませんでした。</string>
     <string name="core_content_sticker_repair_not_saved">アプリは \"%1$s\" を破棄しました。保存できません。</string>
     <string name="core_content_todo_reminder_done">完了</string>
     <string name="core_content_todo_reminder_title">ToDo</string>

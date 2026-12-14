@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Plugin ini tidak memiliki fungsi transform().</string>
     <string name="core_plugins_error_not_installed">Plugin tersebut tidak terpasang.</string>
     <string name="core_plugins_error_not_ready">Plugin masih diunduh. Coba lagi sebentar lagi.</string>
+    <string name="core_plugins_error_not_ready_progress">Bagian yang menjalankan plugin masih diunduh, baru %1$s%%. Coba lagi sebentar lagi.</string>
     <string name="core_plugins_error_preview_unreadable">Berkas tidak dapat dibaca.</string>
     <string name="core_plugins_error_provider_too_long">Jawaban pengaya terlalu panjang.</string>
     <string name="core_plugins_error_provider_unreadable">Jawaban plugin tidak dapat dibaca.</string>
     <string name="core_plugins_error_runtime_failed_online">Runtime plugin gagal diunduh. Periksa koneksi Anda, lalu coba lagi.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Bagian yang menjalankan plugin ada di ponsel ini, tetapi tidak dimuat. Mulai ulang ponsel dan coba lagi. Jika tetap tidak dimuat, kirim laporan dari Setelan › Tentang › Diagnostik, yang menjelaskan alasannya.</string>
+    <string name="core_plugins_error_runtime_not_started">Plugin tidak dapat dimulai. Buka lagi. Jika masih tidak dapat dimulai, kirimkan laporan dari Pengaturan › Tentang › Diagnostik, yang menjelaskan alasannya.</string>
     <string name="core_plugins_error_script_failed">Skrip gagal dijalankan.</string>
     <string name="core_plugins_error_script_missing">Skrip untuk plugin tersebut hilang.</string>
     <string name="core_plugins_error_turned_off">Plugin tersebut dimatikan.</string>

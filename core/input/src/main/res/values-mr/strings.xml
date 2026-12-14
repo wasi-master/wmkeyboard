@@ -102,7 +102,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, काना-कंजी मॉडेल न्यूरल रूपांतरण चालते. केइता मिवा द्वारे CC BY-SA 4.0.</string>
     <string name="core_input_zenz_pack_title">झेन्झ मॉडेल</string>
     <string name="core_input_zinnia_ja_pack_title">जपानी हस्तलेखन मॉडेल</string>
-    <string name="core_input_zinnia_pack_subtitle">झिनियासाठी टेगाकी प्रकल्पाचे मॉडेल, जे एक ऑफलाइन हस्तलेखन ओळखणारे साधन आहे आणि जिथे एमएल किट (ML Kit) काम करत नाही तिथे चिनी आणि जपानी भाषा वाचते.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">सरलीकृत चिनी हस्तलेखन मॉडेल</string>
     <string name="core_input_zinnia_zh_hant_pack_title">पारंपारिक चिनी हस्तलेखन मॉडेल</string>
 </resources>

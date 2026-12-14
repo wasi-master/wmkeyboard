@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Continuă</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Explică</string>
     <string name="core_tools_ai_action_fix_grammar_label">Corectează gramatica</string>
     <string name="core_tools_ai_action_formal_label">Formal</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Cererea a eșuat (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">Cheia API a fost respinsă (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Limita de rată sau cota zilnică a fost atinsă (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons și Openverse nu mai preiau cereri de la rețeaua dvs. momentan (HTTP %1$d). O rețea mobilă sau un VPN își împarte adresa cu mulți oameni. Încercați din nou în câteva minute sau adăugați un alt furnizor în Setări › Unelte › Căutare web.</string>
     <string name="core_tools_error_photo_search_no_page">Site-ul de căutare nu a trimis o pagină cu rezultate. Este posibil să-și fi schimbat modul în care preia fotografiile. Încearcă un alt site.</string>
     <string name="core_tools_error_photo_search_no_server">Introdu adresa serverului tău de căutare în setările instrumentului cameră</string>
     <string name="core_tools_error_photo_search_refused">Site-ul de căutare nu a acceptat fotografia (HTTP %1$d)</string>

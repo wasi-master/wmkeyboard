@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">Ayikho indawo eyanele yokugcina kudivayisi yakho. Khulula cishe u-%1$s GB kuqala.</string>
     <string name="core_intel_llm_download_error_token_rejected">I-Hugging Face ayizange iyamukele ithokheni. Hlola ithokheni bese uzama futhi.</string>
     <string name="core_intel_llm_download_error_truncated">Ukuxhumana kumile ngesikhathi sokulanda. Cindezela u-Resume ukuze uqhubeke.</string>
+    <string name="core_intel_llm_engine_error_died_loading">I-Android ivale ikhibhodi ngesikhathi sokugcina ilayisha le modeli, kungenzeka kakhulu ukuthi ifoni iphelelwe yinkumbulo. Khetha imodeli encane, noma usayizi womongo omncane. Bupha futhi ukuze uzame le modeli futhi.</string>
     <string name="core_intel_llm_engine_error_gpu">Imodeli yehlulekile ku-GPU. Inkumbulo ye-GPU incane kakhulu kunenkumbulo yesistimu. Ukuzama okulandelayo kuzosebenzisa i-CPU. Ukuze usebenzise i-CPU ngaso sonke isikhathi, setha i-Compute ku-CPU kuzilungiselelo. Ungaphinde ukhethe imodeli encane.</string>
     <string name="core_intel_llm_engine_error_load">Imodeli ayilayishanga. Ifayela cishe lonakele. Susa imodeli kuzilungiselelo bese uyilanda futhi.</string>
     <string name="core_intel_llm_engine_error_low_memory">Le modeli idinga cishe %1$s yememori, kanti %2$s ikhululekile. Vala ezinye izinhlelo zokusebenza, noma khetha imodeli encane.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">I-Gemma encane kunazo zonke evela ku-Google. Iyashesha kuwo wonke amadivayisi.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Isizukulwane esisha se-Gemma. Inikeza ikhwalithi ephezulu kudivayisi yakho.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Imodeli enkulu kunazo zonke. Ibhalela kahle kakhulu, kodwa idinga idivayisi enamandla.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">I-4B Qwen3.5 efakwe ku-1.2 GB enesisindo samathathu. Ifunda izithombe, icabanga ngaphambi kokuba iphendule futhi ibize amathuluzi.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">I-Gemma encane evela esizukulwaneni esedlule. Ayikho ithokheni ye-Hugging Face edingekayo kule fayela.</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Imodeli ye-Liquid AI eyakhelwe amafoni. Ipendula ngokushesha futhi ibhala kahle ngosayizi wayo.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Imodeli encane kakhulu ye-Liquid AI. Iyashesha kudivayisi eyisisekelo futhi ilungele ukubhala kabusha okufushane.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Kufunda izithombe nezithombe-skrini, umbhalo o kuzo futhi, futhi kubhala kahle. Kudinga idivayisi esezingeni eliphezulu.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Incane futhi iyashesha. Ilungele ukubhala kabusha okusheshayo kudivayisi eyisisekelo.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Imodeli encane kakhulu engakwazi ukufunda izithombe. Ichaza isithombe, kodwa ivame ukufunda kabi umbhalo osesithombeni-skrini.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">I-LFM3 yeLiquid AI. Cabanga ngaphambi kokuba aphendule futhi abize amathuluzi kahle ngobukhulu bawo. Idinga ucingo olusezingeni eliphakathi.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">Ukuqeqeshwa kabusha kwe-NVIDIA kwe-Gemma 4 E4B yokulandela imiyalelo nokusebenzisa amathuluzi. Umbhalo kuphela, futhi udinga idivayisi enamandla.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">I-Phi encane ka-Microsoft. Ibhala futhi iphikisane kahle ngosayizi wayo, kodwa idinga idivayisi enamandla.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Imodeli ejwayelekile esangena kudivayisi eyisisekelo.</string>

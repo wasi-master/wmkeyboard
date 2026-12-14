@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Verrouillage majuscule</string>
     <string name="core_icons_slot_emoji_activities_label">Activités</string>
     <string name="core_icons_slot_emoji_animals_label">Animaux</string>
+    <string name="core_icons_slot_emoji_favourites_label">Favoris</string>
     <string name="core_icons_slot_emoji_flags_label">Drapeaux</string>
     <string name="core_icons_slot_emoji_food_label">Nourriture</string>
     <string name="core_icons_slot_emoji_key_label">Touche émoji</string>

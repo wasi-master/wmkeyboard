@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Pokračovať</string>
+    <string name="core_tools_ai_action_emoji_label">Emodži</string>
     <string name="core_tools_ai_action_explain_label">Vysvetliť</string>
     <string name="core_tools_ai_action_fix_grammar_label">Opraviť gramatiku</string>
     <string name="core_tools_ai_action_formal_label">Formálne</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Požiadavka zlyhala (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">Kľúč API bol odmietnutý (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Limit rýchlosti alebo denná kvóta sú vyčerpané (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons a Openverse momentálne neprijímajú žiadne ďalšie požiadavky z v¡šej siete (HTTP %1$d). Mobilná sieť alebo VPN zdieľa svoju adresu s mnohými ľuďmi. Skúste to znova o niekoľko minúč alebo pridajte iného poskytovateľa v nastaveniach › Nástroje › Vyhľadávanie na webe.</string>
     <string name="core_tools_error_photo_search_no_page">Vyhľadávacia stránka neodoslala stránku s výsledkami. Možno zmenila spôsob, akým prijíma fotografie. Skúste inú stránku.</string>
     <string name="core_tools_error_photo_search_no_server">Zadajte adresu svojho vyhľadávacieho servera v nastaveniach nástroja fotoaparátu</string>
     <string name="core_tools_error_photo_search_refused">Vyhľadávacia stránka fotku neprijala (HTTP %1$d)</string>

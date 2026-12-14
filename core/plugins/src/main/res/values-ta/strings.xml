@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">இந்த செருகுநிரலில் transform() செயல்பாடு இல்லை.</string>
     <string name="core_plugins_error_not_installed">அந்த செருகுநிரல் நிறுவப்படவில்லை.</string>
     <string name="core_plugins_error_not_ready">செருகுநிரல்கள் இன்னும் பதிவிறக்கப்படுகின்றன. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="core_plugins_error_not_ready_progress">செருகுநிரல்களை இயக்கும் பகுதி இன்னும் பதிவிறங்கிக்கொண்டிருக்கிறது, இதுவரை %1$s%% முடிந்துள்ளது. சற்று நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.</string>
     <string name="core_plugins_error_preview_unreadable">கோப்பைப் படிக்க முடியவில்லை.</string>
     <string name="core_plugins_error_provider_too_long">செருகுநிரலின் பதில் மிக நீண்டதாக இருந்தது.</string>
     <string name="core_plugins_error_provider_unreadable">செருகுநிரலின் பதிலை வாசிக்க முடியவில்லை.</string>
     <string name="core_plugins_error_runtime_failed_online">செருகுநிரல் ரன்டைம் பதிவிறக்கம் செய்யப்படவில்லை. இணைப்பைச் சரிபார்த்து, மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="core_plugins_error_runtime_not_loaded">செருகுநிரல்களை இயக்கும் பகுதி இந்தப் போனில் உள்ளது, ஆனால் அது ஏற்றப்படவில்லை. போனை மறுதொடக்கம் செய்து மீண்டும் முயற்சிக்கவும். அப்படியும் ஏறவில்லை எனில், அமைப்புகள் › பற்றி › கண்டறிதல் (Settings › About › Diagnostics) என்பதிலிருந்து ஏன் என்று தெரிவிக்கும் அறிக்கையை அனுப்பவும்.</string>
+    <string name="core_plugins_error_runtime_not_started">செருகுநிரலைத் தொடங்க முடியவில்லை. அதை மீண்டும் திறக்கவும். அது இன்னும் தொடங்கவில்லை எனில், அமைப்புகள் › பற்றி › கண்டறிதல்கள் என்பதிலிருந்து ஒரு அறிக்கையை அனுப்பவும், அது ஏன் என்று கூறுகிறது.</string>
     <string name="core_plugins_error_script_failed">ஸ்கிரிப்ட் தோல்வியடைந்தது.</string>
     <string name="core_plugins_error_script_missing">அந்த செருகுநிரலுக்கான ஸ்கிரிப்ட் விடுபட்டுள்ளது.</string>
     <string name="core_plugins_error_turned_off">அந்த செருகுநிரல் அணைக்கப்பட்டுள்ளது.</string>

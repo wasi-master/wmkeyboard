@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">Es ist nicht genügend Speicherplatz auf Ihrem Gerät vorhanden. Geben Sie zuerst etwa %1$s GB frei.</string>
     <string name="core_intel_llm_download_error_token_rejected">Hugging Face hat das Token nicht akzeptiert. Überprüfe das Token und versuche es erneut.</string>
     <string name="core_intel_llm_download_error_truncated">Die Verbindung wurde während des Downloads unterbrochen. Drücken Sie Fortsetzen, um fortzufahren.</string>
+    <string name="core_intel_llm_engine_error_died_loading">Android hat die Tastatur beim letzten Laden dieses Modells geschlossen, höchstwahrscheinlich weil dem Telefon der Arbeitsspeicher ausgegangen ist. Wählen Sie ein kleineres Modell oder eine kleinere Kontextgröße. Fragen Sie erneut, um dieses Modell noch einmal zu versuchen.</string>
     <string name="core_intel_llm_engine_error_gpu">Das Modell ist auf der GPU fehlgeschlagen. Der GPU-Speicher ist viel kleiner als der Systemspeicher. Der nächste Versuch verwendet die CPU. Um immer die CPU zu verwenden, stelle in den Einstellungen „Berechnung“ auf „CPU“. Du kannst auch ein kleineres Modell auswählen.</string>
     <string name="core_intel_llm_engine_error_load">Das Modell wurde nicht geladen. Die Datei ist wahrscheinlich beschädigt. Lösche das Modell in den Einstellungen und lade es erneut herunter.</string>
     <string name="core_intel_llm_engine_error_low_memory">Dieses Modell benötigt etwa %1$s Arbeitsspeicher, aber es sind nur %2$s verfügbar. Schließen Sie andere Apps oder wählen Sie ein kleineres Modell.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Das kleinste Gemma von Google. Es ist auf allen Geräten schnell.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Die neueste Gemma-Generation. Sie bietet höchste Qualität auf Ihrem Gerät.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Das größte Modell. Es schreibt am besten, erfordert aber ein leistungsstarkes Gerät.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">Ein 4B Qwen3.5, das mit ternären Gewichten auf 1,2 GB komprimiert wurde. Es liest Bilder, denkt nach, bevor es antwortet, und ruft Tools auf.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Ein kleines Gemma der vorherigen Generation. Für diese Datei ist kein Hugging Face-Token erforderlich.</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Das für Handys entwickelte Modell von Liquid AI. Es antwortet schnell und schreibt für seine Größe gut.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Das kleinste Modell von Liquid AI. Es ist auf einem einfachen Gerät schnell und gut für kurze Überarbeitungen geeignet.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Liest Bilder und Screenshots sowie den darin enthaltenen Text und schreibt gut. Dafür ist ein High-End-Gerät erforderlich.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Klein und schnell. Gut geeignet für schnelle Korrekturen auf einem Basis-Gerät.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Ein sehr kleines Modell, das Bilder lesen kann. Es beschreibt ein Bild, liest aber oft den Text in einem Screenshot falsch.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">Liquid AIs LFM3. Es denkt nach, bevor es antwortet, und ruft Werkzeuge für seine Größe gut auf. Erfordert ein Mittelklassegerät.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIAs Weiterbildung von Gemma 4 E4B für das Befolgen von Anweisungen und die Nutzung von Werkzeugen. Nur Text, und es benötigt ein leistungsstarkes Gerät.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">Microsofts kleiner Phi. Er schreibt und argumentiert gut für seine Größe, benötigt aber ein leistungsstarkes Gerät.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Ein Allzweckmodell, das auch auf einem einfachen Gerät Platz findet.</string>

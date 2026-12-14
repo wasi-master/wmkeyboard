@@ -261,6 +261,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Uhlelo lokusebenza lulahle isitikha. Isitikha asisho ifayela lesithombe.</string>
     <string name="core_content_sticker_repair_none_listed">Ifayela lephakethe alibonisi zitikha.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Uhlelo lokusebenza lulahle \"%1$s\". Ayikwazanga ukulandwa.</string>
     <string name="core_content_sticker_repair_not_saved">Uhlelo lokusebenza lulahle \"%1$s\". Uhlelo lokusebenza alukwazi ukuligcina.</string>
     <string name="core_content_todo_reminder_done">Kwenziwe</string>
     <string name="core_content_todo_reminder_title">Okumele kwenziwe</string>

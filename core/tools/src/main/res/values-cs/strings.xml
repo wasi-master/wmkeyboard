@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Pokračovat</string>
+    <string name="core_tools_ai_action_emoji_label">Emodži</string>
     <string name="core_tools_ai_action_explain_label">Vysvětlit</string>
     <string name="core_tools_ai_action_fix_grammar_label">Opravit gramatiku</string>
     <string name="core_tools_ai_action_formal_label">Formální</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Požadavek selhal (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">Klíč API byl zamítnut (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Limit rychlosti nebo denní kvóta je vyčerpána (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Služby Wikimedia Commons a Openverse nyní nepřijímají další požadavky z vaší sítě (HTTP %1$d). Mobilní síť nebo VPN sdílí svou adresu s mnoha lidmi. Zkuste to za několik minut znovu nebo přidejte jiného poskytovatele v Nastavení › Nástroje › Vyhledávání na webu.</string>
     <string name="core_tools_error_photo_search_no_page">Vyhledávací stránka neodeslala stránku s výsledky. Možná změnila způsob, jakým přijímá fotky. Zkuste jinou stránku.</string>
     <string name="core_tools_error_photo_search_no_server">Zadejte adresu svého vyhledávacího serveru v nastavení nástroje fotoaparátu</string>
     <string name="core_tools_error_photo_search_refused">Vyhledávací server nepřijal fotografii (HTTP %1$d)</string>

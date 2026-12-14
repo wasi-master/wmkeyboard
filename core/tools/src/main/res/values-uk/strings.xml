@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Продовжити</string>
+    <string name="core_tools_ai_action_emoji_label">Емодзі</string>
     <string name="core_tools_ai_action_explain_label">Пояснити</string>
     <string name="core_tools_ai_action_fix_grammar_label">Виправити граматику</string>
     <string name="core_tools_ai_action_formal_label">Офіційний</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">Запит не вдався (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">Ключ API було відхилено (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Ліміт запитів або денна квота вичерпані (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons та Openverse зараз не приймають нові запити з вашої мережі (HTTP %1$d). Мобільна мережа або VPN ділиться своєю адресою з багатьма людьми. Спробуйте ще раз за кілька хвилин або додайте іншого постачальника в Налаштування › Інструменти › Пошук в інтернеті.</string>
     <string name="core_tools_error_photo_search_no_page">Сайт пошуку не надіслав сторінку результатів. Можливо, він змінив спосіб обробки фотографій. Спробуйте інший сайт.</string>
     <string name="core_tools_error_photo_search_no_server">Введіть адресу вашого пошукового сервера в налаштуваннях інструмента камери</string>
     <string name="core_tools_error_photo_search_refused">Сайт пошуку не прийняв фото (HTTP %1$d)</string>

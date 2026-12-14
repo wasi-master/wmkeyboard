@@ -102,7 +102,6 @@
     <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, le modèle kana-kanji sur lequel s\'exécute la conversion neuronale. CC BY-SA 4.0, par Keita Miwa.</string>
     <string name="core_input_zenz_pack_title">modèle zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Modèle d\'écriture manuscrite japonaise</string>
-    <string name="core_input_zinnia_pack_subtitle">Le modèle du projet Tegaki pour zinnia, le reconnaisseur d\'écriture manuscrite hors ligne qui lit le chinois et le japonais là où celui de ML Kit ne le fait pas.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Modèle d\'écriture manuscrite chinois simplifié</string>
     <string name="core_input_zinnia_zh_hant_pack_title">Modèle d\'écriture manuscrite chinoise traditionnelle</string>
 </resources>

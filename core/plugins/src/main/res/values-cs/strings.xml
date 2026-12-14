@@ -10,10 +10,13 @@
     <string name="core_plugins_error_no_transform">Tento plugin nemá žádnou funkci transform().</string>
     <string name="core_plugins_error_not_installed">Tento plugin není nainstalován.</string>
     <string name="core_plugins_error_not_ready">Plugins se stále stahují. Zkuste to za chvíli znovu.</string>
+    <string name="core_plugins_error_not_ready_progress">Část, která spouští pluginy, se stále stahuje, zatím %1$s%%. Zkuste to za chvíli znovu.</string>
     <string name="core_plugins_error_preview_unreadable">Soubor nelze přečíst.</string>
     <string name="core_plugins_error_provider_too_long">Odpověď doplňku byla příliš dlouhá.</string>
     <string name="core_plugins_error_provider_unreadable">Odpověď doplňku nebylo možné přečíst.</string>
     <string name="core_plugins_error_runtime_failed_online">Běhové prostředí modulu se nepodařilo stáhnout. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="core_plugins_error_runtime_not_loaded">Část, která spouští pluginy, je v tomto telefonu, ale nenačetla se. Restartujte telefon a zkuste to znovu. Pokud se stále nenačte, odešlete zprávu z Nastavení › O telefonu › Diagnostika, která uvádí důvod.</string>
+    <string name="core_plugins_error_runtime_not_started">Modul nelze spustit. Otevřete jej znovu. Pokud se stále nespustí, odešlete zprávu z Nastavení › O aplikaci › Diagnostika, kde je uvedeno proč.</string>
     <string name="core_plugins_error_script_failed">Skript selhal.</string>
     <string name="core_plugins_error_script_missing">Skript pro tento plugin chybí.</string>
     <string name="core_plugins_error_turned_off">Tento plugin je vypnutý.</string>

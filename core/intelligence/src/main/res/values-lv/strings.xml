@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">Ierīcē nav pietiekami daudz vietas. Vispirms atbrīvojiet aptuveni %1$s GB.</string>
     <string name="core_intel_llm_download_error_token_rejected">Hugging Face nepieņēma pilnvaru. Pārbaudiet pilnvaru un mēģiniet vēlreiz.</string>
     <string name="core_intel_llm_download_error_truncated">Lejupielādes laikā savienojums pārtrūka. Nospiediet \"Atsākt\", lai turpinātu.</string>
+    <string name="core_intel_llm_engine_error_died_loading">Android aizvēra tastatūru pēdējā reizē, kad tā ielādēja šo modeli, visticamāk, tāpēc, ka tālrunim beidzās atmiņa. Izvēlieties mazāku modeli vai mazāku konteksta lielumu. Atkārtojiet pieprasījumu, lai mēģinātu izmantot šo modeli vēlreiz.</string>
     <string name="core_intel_llm_engine_error_gpu">Modelis neizdevās GPU. GPU atmiņa ir daudz mazāka nekā sistēmas atmiņa. Nākamajā mēģinājumā tiks izmantots CPU. Lai vienmēr izmantotu CPU, iestatījumos iestatiet Compute uz CPU. Varat arī izvēlēties mazāku modeli.</string>
     <string name="core_intel_llm_engine_error_load">Modeli neizdevās ielādēt. Fails, iespējams, ir bojāts. Izdzēsiet modeli iestatījumos un lejupielādējiet to vēlreiz.</string>
     <string name="core_intel_llm_engine_error_low_memory">Šim modelim nepieciešams aptuveni %1$s atmiņas, un brīvs ir %2$s. Aizveriet citas lietotnes vai izvēlieties mazāku modeli.</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Mazākais Gemma no Google. Tas ir ātrs visās ierīcēs.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Jaunākā Gemma paaudze. Tā nodrošina visaugstāko kvalitāti jūsu ierīcē.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Lielākais modelis. Tas raksta vislabāk, bet tam ir nepieciešama jaudģa ierģce.</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">4B Qwen3.5, kas iekļauts 1,2 GB ar ternārajiem svariem. Tas nolasa attēlus, domā pirms atbildēšanas un izsauc rīkus.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Neliels Gemma modelis no iepriekšējās paaudzes. Šim failam nav nepieciešama Hugging Face marķieris (token).</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Liquid AI modelis, kas izveidots viedtālruņiem. Tas atbild ātri un savam izmēram raksta labi.</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI mazākais modelis. Tas darbojas ātri pamata ierīcē un ir labs īsām pārrakstīšanām.</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Nolasa attēlus un ekrānuzņēmumus, arī tajos esošo tekstu, un labi raksta. Tam nepieciešama augstākās klases ierīce.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Mazs un ātrs. Tas ir piemērots ātrai pārrakstīšanai pamata ierīcē.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Ļoti mazs modelis, kas prot lasīt attēlus. Tas apraksta attēlu, bet bieži nepareizi nolasa tekstu ekrānuzņēmumā.</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">Liquid AI LFM3. Tas pirms atbildēšanas domā un savam izmēram labi izsauc rīkus. Nepieciešama vidējās klases ierīce.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIA veikta Gemma 4 E4B pārkvalifikācija norādījumu izpildei un rīku izmantošanai. Tikai teksts, un ir nepieciešama jaudīga ierīce.</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">Microsoft mazais Phi. Tas labi raksta un spriež savam izmēram, taču tam ir nepieciešama jaudīga ierīce.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Vispārēja lietojuma modelis, kas joprojām ietilpst pamata ierīcē.</string>

@@ -21,7 +21,6 @@
     <string name="core_settings_clip_shortcut_select_label">Odaberi</string>
     <string name="core_settings_clip_swipe_pin_left_label">Lijevo prikvačuje, desno briše</string>
     <string name="core_settings_clip_swipe_pin_off_label">Oba smjera brišu</string>
-    <string name="core_settings_clip_swipe_pin_right_label">Desno prikvači, lijevo briše</string>
     <string name="core_settings_clip_time_copied_label">Vrijeme kopiranja</string>
     <string name="core_settings_clip_time_expires_label">Preostalo vrijeme</string>
     <string name="core_settings_clip_time_off_label">Ništa</string>

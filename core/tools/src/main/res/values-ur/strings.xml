@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">جاری رکھیں</string>
+    <string name="core_tools_ai_action_emoji_label">ایموجی</string>
     <string name="core_tools_ai_action_explain_label">وضاحت کریں</string>
     <string name="core_tools_ai_action_fix_grammar_label">گرائمر درست کریں</string>
     <string name="core_tools_ai_action_formal_label">رسمی</string>
@@ -355,6 +356,7 @@
     <string name="core_tools_error_http_failed">درخواست ناکام ہو گئی (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">API کلید مسترد کر دی گئی (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">ریٹ کی حد یا روزانہ کا کوٹہ ختم ہو چکا ہے (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">ویکی میڈیا کامنز اور اوپن ورس اس وقت آپ کے نیٹ ورک سے مزید درخواستیں قبول نہیں کر رہے ہیں (HTTP %1$d)۔ موبائل نیٹ ورک یا VPN بہت سے لوگوں کے ساتھ اپنا پتہ شیئر کرتا ہے۔ چند منٹوں میں دوبارہ کوشش کریں، یا ترتیبات › ٹولز › ویب تلاش میں کوئی دوسرا فراہم کنندہ شامل کریں۔</string>
     <string name="core_tools_error_photo_search_no_page">تلاش کی سائٹ نے نتائج کا صفحہ نہیں بھیجا۔ ہوسکتا ہے کہ اس نے تصویریں لینے کا طریقہ تبدیل کر لیا ہو۔ کسی دوسری سائٹ کو آزمائیں۔</string>
     <string name="core_tools_error_photo_search_no_server">کیمرہ ٹول کی ترتیبات میں اپنے سرچ سرور کا پتہ درج کریں</string>
     <string name="core_tools_error_photo_search_refused">تلاش کرنے والی سائٹ نے تصویر کو قبول نہیں کیا (HTTP %1$d)</string>

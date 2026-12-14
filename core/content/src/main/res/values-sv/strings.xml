@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Appen tappade bort ett klistermärke. Klistermärket namnger ingen bildfil.</string>
     <string name="core_content_sticker_repair_none_listed">Paketfilen listar inga klistermärken.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Appen tog bort \"%1$s\". Den kunde inte laddas ner.</string>
     <string name="core_content_sticker_repair_not_saved">Appen tappade \"%1$s\". Appen kan inte spara den.</string>
     <string name="core_content_todo_reminder_done">Klar</string>
     <string name="core_content_todo_reminder_title">Att göra</string>

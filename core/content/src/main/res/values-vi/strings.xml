@@ -261,6 +261,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Ứng dụng đã làm mất một nhãn dán. Nhãn dán này không có tên tệp hình ảnh.</string>
     <string name="core_content_sticker_repair_none_listed">Tệp gói không liệt kê nhãn dán nào.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Ứng dụng đã bỏ \"%1$s\". Không thể tải xuống.</string>
     <string name="core_content_sticker_repair_not_saved">Ứng dụng đã loại bỏ \"%1$s\". Ứng dụng không thể lưu tệp này.</string>
     <string name="core_content_todo_reminder_done">Hoàn tất</string>
     <string name="core_content_todo_reminder_title">Việc cần làm</string>

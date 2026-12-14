@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Rakendus eemaldas kleebise. Kleebise nimi ei viita ühelegi pildifailile.</string>
     <string name="core_content_sticker_repair_none_listed">Paketifailis pole kleebiseid loetletud.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Rakendus jättis vahele \"%1$s\". Seda ei saanud alla laadida.</string>
     <string name="core_content_sticker_repair_not_saved">Rakendus loobus \"%1$s\". Rakendus ei saa seda salvestada.</string>
     <string name="core_content_todo_reminder_done">Valmis</string>
     <string name="core_content_todo_reminder_title">Ülesanded</string>

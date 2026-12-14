@@ -16,6 +16,7 @@
     <string name="core_intel_llm_download_error_no_space">آپ کے آلے پر کافی اسٹوریج نہیں ہے۔ پہلے تقریباً %1$s جی بی خالی کریں۔</string>
     <string name="core_intel_llm_download_error_token_rejected">Hugging Face نے ٹوکن قبول نہیں کیا۔ ٹوکن چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="core_intel_llm_download_error_truncated">ڈاؤن لوڈ کے دوران کنکشن منقطع ہو گیا۔ جاری رکھنے کے لیے \'Resume\' دبائیں۔</string>
+    <string name="core_intel_llm_engine_error_died_loading">اینڈرائیڈ نے پچھلی بار اس ماڈل کو لوڈ کرتے وقت کی بورڈ بند کر دیا تھا، غالباً اس لیے کہ فون کی میموری ختم ہو گئی تھی۔ کوئی چھوٹا ماڈل یا چھوٹا کانٹیکسٹ سائز منتخب کریں۔ اس ماڈل کو ایک بار پھر آزمانے کے لیے دوبارہ پوچھیں۔</string>
     <string name="core_intel_llm_engine_error_gpu">ماڈل GPU پر ناکام ہو گیا۔ GPU میموری سسٹم میموری سے بہت چھوٹی ہے۔ اگلی کوشش CPU استعمال کرتی ہے۔ ہمیشہ CPU استعمال کرنے کے لیے، ترتیبات میں Compute کو CPU پر سیٹ کریں۔ آپ چھوٹا ماڈل بھی منتخب کر سکتے ہیں۔</string>
     <string name="core_intel_llm_engine_error_load">ماڈل لوڈ نہیں ہوا۔ فائل غالباً خراب ہے۔ ترتیبات میں ماڈل کو حذف کریں اور اسے دوبارہ ڈاؤن لوڈ کریں۔</string>
     <string name="core_intel_llm_engine_error_low_memory">اس ماڈل کو تقریباً %1$s میموری کی ضرورت ہے، اور %2$s خالی ہے۔ دوسری ایپس بند کریں، یا چھوٹا ماڈل منتخب کریں۔</string>
@@ -36,6 +37,7 @@
     <string name="core_intel_llm_model_gemma3_270m_subtitle">گوگل کا سب سے چھوٹا جیما۔ یہ تمام ڈیوائسز پر تیز ہے۔</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">نئی جیما جنریشن۔ یہ آپ کے آلے پر بہترین معیار فراہم کرتی ہے۔</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">سب سے بڑا ماڈل۔ یہ بہترین لکھتا ہے، لیکن اسے ایک طاقتور ڈیوائس کی ضرورت ہے۔</string>
+    <string name="core_intel_llm_model_gguf_bonsai2_4b_subtitle">ایک 4B Qwen3.5 جسے ٹرنری ویٹس کے ساتھ 1.2 GB میں سمویا گیا ہے۔ یہ تصاویر پڑھتا ہے، جواب دینے سے پہلے سوچتا ہے اور ٹولز کو کال کرتا ہے۔</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">پچھلی نسل کا ایک چھوٹا جیما۔ اس فائل کے لیے کسی ہگنگ فیس ٹوکن کی ضرورت نہیں ہے۔</string>
     <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">لیکویڈ اے آئی کا ماڈل فونز کے لیے بنایا گیا ہے۔ یہ تیزی سے جواب دیتا ہے اور اپنے سائز کے حساب سے اچھا لکھتا ہے۔</string>
     <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI کا سب سے چھوٹا ماڈل۔ یہ بنیادی ڈیوائس پر تیز ہے اور مختصر دوبارہ تحریر کے لیے اچھا ہے۔</string>
@@ -48,6 +50,7 @@
     <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">تصاویر اور اسکرین شاٹس کو پڑھتا ہے، ان میں موجود متن کو بھی، اور اچھا لکھتا ہے۔ اسے اعلیٰ درجے کے ڈیوائس کی ضرورت ہے۔</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">چھوٹا اور تیز۔ یہ بنیادی ڈیوائس پر فوری دوبارہ لکھنے کے لیے اچھا ہے۔</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">ایک بہت چھوٹا ماڈل جو تصاویر پڑھ سکتا ہے۔ یہ تصویر کی وضاحت کرتا ہے، لیکن اکثر اسکرین شاٹ میں موجود متن کو غلط پڑھتا ہے۔</string>
+    <string name="core_intel_llm_model_lfm3_17b_subtitle">لکوئڈ اے آئی کا LFM3۔ یہ جواب دینے سے پہلے سوچتا ہے اور اپنے سائز کے لحاظ سے ٹولز کا اچھا استعمال کرتا ہے۔ درمیانے درجے کے ڈیوائس کی ضرورت ہے۔</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">ہدایات پر عمل کرنے اور ٹولز کے استعمال کے لیے Gemma 4 E4B کی NVIDIA کی دوبارہ تربیت۔ صرف متن، اور اس کے لیے ایک طاقتور ڈیوائس کی ضرورت ہے۔</string>
     <string name="core_intel_llm_model_phi4_mini_subtitle">مائیکروسافٹ کا چھوٹا Phi۔ یہ اپنے سائز کے لحاظ سے اچھے سے لکھتا اور سوچتا ہے، لیکن اسے ایک طاقتور ڈیوائس کی ضرورت ہوتی ہے۔</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">ایک عمومی مقصد کا ماڈل جو بنیادی ڈیوائس پر بھی فٹ ہو جاتا ہے۔</string>

@@ -261,6 +261,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">L\'application a perdu un autocollant. Le nom de l\'autocollant ne correspond à aucun fichier image.</string>
     <string name="core_content_sticker_repair_none_listed">Le fichier du pack ne liste aucun autocollant.</string>
+    <string name="core_content_sticker_repair_not_downloaded">L\'application a abandonné \"%1$s\". Impossible de le télécharger.</string>
     <string name="core_content_sticker_repair_not_saved">L\'application a abandonné \"%1$s\". L\'application ne peut pas l\'enregistrer.</string>
     <string name="core_content_todo_reminder_done">Terminé</string>
     <string name="core_content_todo_reminder_title">À faire</string>

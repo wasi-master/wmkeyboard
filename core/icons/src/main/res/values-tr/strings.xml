@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Büyük harf kilidi</string>
     <string name="core_icons_slot_emoji_activities_label">Aktiviteler</string>
     <string name="core_icons_slot_emoji_animals_label">Hayvanlar</string>
+    <string name="core_icons_slot_emoji_favourites_label">Favoriler</string>
     <string name="core_icons_slot_emoji_flags_label">Bayraklar</string>
     <string name="core_icons_slot_emoji_food_label">Yiyecek</string>
     <string name="core_icons_slot_emoji_key_label">Emoji tuşu</string>

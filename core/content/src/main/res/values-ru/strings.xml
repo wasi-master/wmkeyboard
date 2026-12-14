@@ -261,6 +261,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Приложение удалило стикер. У стикера нет названия файла изображения.</string>
     <string name="core_content_sticker_repair_none_listed">Файл пакета не содержит стикеров.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Приложение удалило \"%1$s\". Не удалось загрузить.</string>
     <string name="core_content_sticker_repair_not_saved">Приложение отбросило \"%1$s\". Приложение не может его сохранить.</string>
     <string name="core_content_todo_reminder_done">Готово</string>
     <string name="core_content_todo_reminder_title">Задачи</string>

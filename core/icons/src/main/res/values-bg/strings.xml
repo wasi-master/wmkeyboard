@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Caps lock</string>
     <string name="core_icons_slot_emoji_activities_label">Дейности</string>
     <string name="core_icons_slot_emoji_animals_label">Животни</string>
+    <string name="core_icons_slot_emoji_favourites_label">Любими</string>
     <string name="core_icons_slot_emoji_flags_label">Знамена</string>
     <string name="core_icons_slot_emoji_food_label">Храна</string>
     <string name="core_icons_slot_emoji_key_label">Клавиш за емоджи</string>

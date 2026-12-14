@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">Η εφαρμογή απέρριψε ένα αυτοκόλλητο. Το αυτοκόλλητο δεν ονομάζει κανένα αρχείο εικόνας.</string>
     <string name="core_content_sticker_repair_none_listed">Το αρχείο του πακέτου δεν περιλαμβάνει αυτοκόλλητα.</string>
+    <string name="core_content_sticker_repair_not_downloaded">Η εφαρμογή απέρριψε το \"%1$s\". Δεν ήταν δυνατή η λήψη του.</string>
     <string name="core_content_sticker_repair_not_saved">Η εφαρμογή απέρριψε το \"%1$s\". Η εφαρμογή δεν μπορεί να το αποθηκεύσει.</string>
     <string name="core_content_todo_reminder_done">Ολοκληρώθηκε</string>
     <string name="core_content_todo_reminder_title">Εκκρεμότητες</string>

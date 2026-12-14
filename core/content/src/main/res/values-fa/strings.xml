@@ -262,6 +262,7 @@
     </plurals>
     <string name="core_content_sticker_repair_no_image_named">برنامه یک استیکر را حذف کرد. نام استیکر به هیچ فایل تصویری اشاره نمی‌کند.</string>
     <string name="core_content_sticker_repair_none_listed">فایل بسته هیچ استیکری را فهرست نمی‌کند.</string>
+    <string name="core_content_sticker_repair_not_downloaded">برنامه \"%1$s\" را حذف کرد. بارگیری آن امکان‌پذیر نبود.</string>
     <string name="core_content_sticker_repair_not_saved">برنامه \"%1$s\" را حذف کرد. برنامه نمی‌تواند آن را ذخیره کند.</string>
     <string name="core_content_todo_reminder_done">انجام شد</string>
     <string name="core_content_todo_reminder_title">کارها</string>

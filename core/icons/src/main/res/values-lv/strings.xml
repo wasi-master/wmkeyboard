@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">Lielo burtu slēdzis</string>
     <string name="core_icons_slot_emoji_activities_label">Aktivitātes</string>
     <string name="core_icons_slot_emoji_animals_label">Dzīvnieki</string>
+    <string name="core_icons_slot_emoji_favourites_label">Izlase</string>
     <string name="core_icons_slot_emoji_flags_label">Karogi</string>
     <string name="core_icons_slot_emoji_food_label">Ēdiens</string>
     <string name="core_icons_slot_emoji_key_label">Emocijzīmju taustiņš</string>

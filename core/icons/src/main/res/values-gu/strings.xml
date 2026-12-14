@@ -25,6 +25,7 @@
     <string name="core_icons_slot_caps_lock_label">કેપ્સ લોક</string>
     <string name="core_icons_slot_emoji_activities_label">પ્રવૃત્તિઓ</string>
     <string name="core_icons_slot_emoji_animals_label">પ્રાણીઓ</string>
+    <string name="core_icons_slot_emoji_favourites_label">મનપસંદ</string>
     <string name="core_icons_slot_emoji_flags_label">ધ્વજ</string>
     <string name="core_icons_slot_emoji_food_label">ખોરાક</string>
     <string name="core_icons_slot_emoji_key_label">ઇમોજી કી</string>

@@ -5,6 +5,7 @@
      either, and moves a change made here to that file. -->
 <resources>
     <string name="core_tools_ai_action_continue_label">Continuar</string>
+    <string name="core_tools_ai_action_emoji_label">Emoji</string>
     <string name="core_tools_ai_action_explain_label">Explicar</string>
     <string name="core_tools_ai_action_fix_grammar_label">Corregir gramática</string>
     <string name="core_tools_ai_action_formal_label">Formal</string>
@@ -356,6 +357,7 @@
     <string name="core_tools_error_http_failed">La solicitud falló (HTTP %1$d)</string>
     <string name="core_tools_error_http_key_rejected">La clave API fue rechazada (HTTP %1$d)</string>
     <string name="core_tools_error_http_rate_limit">Se ha agotado el límite de velocidad o la cuota diaria (HTTP %1$d)</string>
+    <string name="core_tools_error_images_rate_limit">Wikimedia Commons y Openverse no están aceptando más solicitudes de tu red en este momento (HTTP %1$d). Una red móvil o una VPN comparte su dirección con muchas personas. Vuelve a intentarlo en unos minutos o añade otro proveedor en Ajustes › Herramientas › Búsqueda web.</string>
     <string name="core_tools_error_photo_search_no_page">El sitio de búsqueda no envió una página de resultados. Es posible que haya cambiado la forma en que procesa las fotos. Prueba con otro sitio.</string>
     <string name="core_tools_error_photo_search_no_server">Introduce la dirección de tu servidor de búsqueda en la configuración de la herramienta de cámara</string>
     <string name="core_tools_error_photo_search_refused">El sitio de búsqueda no aceptó la foto (HTTP %1$d)</string>
