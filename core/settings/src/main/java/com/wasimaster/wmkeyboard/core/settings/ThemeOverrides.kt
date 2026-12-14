@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.settings
 
+import com.wasimaster.wmkeyboard.core.layout.LayoutAppearance
 import com.wasimaster.wmkeyboard.core.layout.PanelLayoutSpec
 import com.wasimaster.wmkeyboard.core.layout.resolveLayout
 import com.wasimaster.wmkeyboard.core.theme.DEFAULT_THEME_ID
@@ -310,6 +311,45 @@ fun ThemeSpec.sizePins(): ThemeSizePins = ThemeSizePins(
     sidePadLeft = sidePadLeftScale != null || sidePadScale != null,
     sidePadRight = sidePadRightScale != null || sidePadScale != null,
     toolbar = toolbarHeightDp != null,
+)
+
+/**
+ * The same question of a layout with sizes of its own ([LayoutAppearance]),
+ * which are laid over the theme's and the settings'. Null-safe, since most
+ * layouts have no appearance at all.
+ */
+fun LayoutAppearance?.sizePins(): ThemeSizePins = ThemeSizePins(
+    keyHeight = this?.keyHeightDp != null,
+    sidePadLeft = this?.sidePadLeftScale != null,
+    sidePadRight = this?.sidePadRightScale != null,
+)
+
+/** [ThemeSpec.withResizedSizes] for a layout's own sizes. */
+fun LayoutAppearance.withResizedSizes(
+    keyHeightDp: Int?,
+    sidePadLeftScale: Float?,
+    sidePadRightScale: Float?,
+): LayoutAppearance {
+    val pins = sizePins()
+    return copy(
+        keyHeightDp = keyHeightDp?.takeIf { pins.keyHeight } ?: this.keyHeightDp,
+        sidePadLeftScale = sidePadLeftScale?.takeIf { pins.sidePadLeft } ?: this.sidePadLeftScale,
+        sidePadRightScale = sidePadRightScale?.takeIf { pins.sidePadRight } ?: this.sidePadRightScale,
+    )
+}
+
+/** The layout's appearance without the sizes the resize tool sets, or null when that was all it said. */
+fun LayoutAppearance.withoutResizeSizes(): LayoutAppearance? =
+    copy(keyHeightDp = null, sidePadLeftScale = null, sidePadRightScale = null).takeUnless { it.isEmpty }
+
+/** The theme without the sizes the resize tool sets, so the settings decide them again. */
+fun ThemeSpec.withoutResizeSizes(): ThemeSpec = copy(
+    keyHeightDp = null,
+    numberRowHeightDp = numberRowHeightDp?.takeIf { it == 0 },
+    sidePadScale = null,
+    sidePadLeftScale = null,
+    sidePadRightScale = null,
+    toolbarHeightDp = null,
 )
 
 /**

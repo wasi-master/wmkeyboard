@@ -1,8 +1,12 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import com.wasimaster.wmkeyboard.core.layout.LayoutAppearance
+import com.wasimaster.wmkeyboard.core.layout.LayoutSpec
 import com.wasimaster.wmkeyboard.core.settings.ScreenVariant
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.SidePadScaleRange
+import com.wasimaster.wmkeyboard.core.settings.withResizedSizes
+import com.wasimaster.wmkeyboard.core.settings.withoutResizeSizes
 import androidx.compose.runtime.mutableStateOf
 import com.wasimaster.wmkeyboard.ime.SizingAction
 import org.junit.Assert.assertEquals
@@ -324,5 +328,40 @@ class ResizeMathTest {
         var landed: Int? = null
         resize.end { landed = it }
         assertEquals(-120, landed)
+    }
+
+    // ---- a layout with sizes of its own (#1690) ----
+
+    private val tallLayout = LayoutSpec(
+        id = "mine",
+        name = "Mine",
+        appearance = LayoutAppearance(fontScale = 0.9f, keyHeightDp = 60, sidePadLeftScale = 0.2f),
+    )
+
+    @Test
+    fun `the tool opens on the layout's own sizes, upright only`() {
+        val layouts = listOf(tallLayout)
+        assertEquals(tallLayout, layouts.resizeSizeLayout(ScreenVariant.PORTRAIT, "mine"))
+        assertNull(layouts.resizeSizeLayout(ScreenVariant.PORTRAIT, "other"))
+        assertNull(layouts.resizeSizeLayout(ScreenVariant.LANDSCAPE, "mine"))
+        val held = entry.heldBy(tallLayout.appearance)
+        assertEquals(60, held.keyHeightDp)
+        assertEquals(0.2f, held.sidePadLeft, 0f)
+        assertEquals("the layout sets no right padding", 0.05f, held.sidePadRight, 0f)
+    }
+
+    @Test
+    fun `Done changes the sizes the layout holds and adds none`() {
+        val next = tallLayout.appearance!!.withResizedSizes(keyHeightDp = 44, sidePadLeftScale = null, sidePadRightScale = 0.1f)
+        assertEquals(44, next.keyHeightDp)
+        assertEquals(0.2f, next.sidePadLeftScale)
+        assertNull(next.sidePadRightScale)
+        assertEquals(0.9f, next.fontScale)
+    }
+
+    @Test
+    fun `back to defaults leaves the layout's type alone`() {
+        assertEquals(LayoutAppearance(fontScale = 0.9f), tallLayout.appearance!!.withoutResizeSizes())
+        assertNull(LayoutAppearance(keyHeightDp = 60).withoutResizeSizes())
     }
 }

@@ -23447,7 +23447,35 @@ class SettingsRepository(private val context: Context) {
          * would go on covering; see [ThemeSizePins].
          */
         themeId: String? = null,
+        /**
+         * The custom layout on the board, when it has sizes of its own. Those
+         * win over the theme's and the settings', so upright they go into the
+         * layout for the same reason.
+         */
+        layoutId: String? = null,
     ) = editPrefs { prefs ->
+        val layoutPins = layoutId?.takeUnless { variant.isOverride }?.let { id ->
+            val layouts = prefs[CUSTOM_LAYOUTS]?.let { LayoutCodec.decodeList(it) }.orEmpty()
+            val layout = layouts.find { it.id == id } ?: return@let null
+            val appearance = layout.appearance ?: return@let null
+            val held = appearance.sizePins().takeIf { it.any } ?: return@let null
+            val next = appearance.withResizedSizes(
+                keyHeightDp = keyHeightDp?.coerceIn(KEY_HEIGHT_MIN_DP, KEY_HEIGHT_MAX_DP),
+                sidePadLeftScale = sidePadLeftScale?.coerceIn(SidePadScaleRange.start, SidePadScaleRange.endInclusive),
+                sidePadRightScale = sidePadRightScale?.coerceIn(SidePadScaleRange.start, SidePadScaleRange.endInclusive),
+            )
+            if (next != appearance) {
+                prefs[CUSTOM_LAYOUTS] = LayoutCodec.encodeList(
+                    layouts.map { if (it.id == id) it.copy(appearance = next) else it },
+                )
+            }
+            held
+        } ?: ThemeSizePins()
+        // What the layout holds is settled above; the theme and the settings
+        // see only the rest, so neither is changed behind it.
+        val keyHeight = keyHeightDp.takeUnless { layoutPins.keyHeight }
+        val padLeft = sidePadLeftScale.takeUnless { layoutPins.sidePadLeft }
+        val padRight = sidePadRightScale.takeUnless { layoutPins.sidePadRight }
         val pins = themeId?.takeUnless { variant.isOverride }?.let { id ->
             val themes = prefs.customThemes()
             val family = themes.findThemeFamily(id) ?: return@let null
@@ -23455,10 +23483,10 @@ class SettingsRepository(private val context: Context) {
             val held = member.sizePins().takeIf { it.any } ?: return@let null
             val next = family.replacingMember(id) {
                 it.withResizedSizes(
-                    keyHeightDp = keyHeightDp?.coerceIn(KEY_HEIGHT_MIN_DP, KEY_HEIGHT_MAX_DP),
+                    keyHeightDp = keyHeight?.coerceIn(KEY_HEIGHT_MIN_DP, KEY_HEIGHT_MAX_DP),
                     numberRowHeightDp = numberRowHeightDp?.coerceIn(KEY_HEIGHT_MIN_DP, KEY_HEIGHT_MAX_DP),
-                    sidePadLeftScale = sidePadLeftScale?.coerceIn(SidePadScaleRange.start, SidePadScaleRange.endInclusive),
-                    sidePadRightScale = sidePadRightScale?.coerceIn(SidePadScaleRange.start, SidePadScaleRange.endInclusive),
+                    sidePadLeftScale = padLeft?.coerceIn(SidePadScaleRange.start, SidePadScaleRange.endInclusive),
+                    sidePadRightScale = padRight?.coerceIn(SidePadScaleRange.start, SidePadScaleRange.endInclusive),
                     toolbarHeightDp = toolbarHeightDp?.coerceIn(ToolbarHeightRange),
                 )
             }
@@ -23470,11 +23498,11 @@ class SettingsRepository(private val context: Context) {
         writeResizeSizes(
             prefs = prefs,
             variant = variant,
-            keyHeightDp = keyHeightDp.takeUnless { pins.keyHeight },
+            keyHeightDp = keyHeight.takeUnless { pins.keyHeight },
             numberRowHeightDp = numberRowHeightDp.takeUnless { pins.numberRow },
             bottomPaddingDp = bottomPaddingDp,
-            sidePadLeftScale = sidePadLeftScale.takeUnless { pins.sidePadLeft },
-            sidePadRightScale = sidePadRightScale.takeUnless { pins.sidePadRight },
+            sidePadLeftScale = padLeft.takeUnless { pins.sidePadLeft },
+            sidePadRightScale = padRight.takeUnless { pins.sidePadRight },
             fullWidthBars = fullWidthBars,
             toolbarHeightDp = toolbarHeightDp.takeUnless { pins.toolbar },
         )
@@ -23526,7 +23554,13 @@ class SettingsRepository(private val context: Context) {
      * bars and the toolbar height. On the portrait base that is the shipped
      * defaults; on a screen shape of its own, the portrait values again.
      */
-    suspend fun resetResizeValues(variant: ScreenVariant) = editPrefs { prefs ->
+    suspend fun resetResizeValues(
+        variant: ScreenVariant,
+        /** The custom theme and layout whose own sizes cover the settings'; see [setVariantSizing]. */
+        themeId: String? = null,
+        layoutId: String? = null,
+    ) = editPrefs { prefs ->
+        if (!variant.isOverride) clearHeldSizes(prefs, themeId, layoutId)
         if (variant.isOverride) {
             prefs.remove(keyHeightKey(variant))
             prefs.remove(numberRowHeightKey(variant))
@@ -23543,6 +23577,29 @@ class SettingsRepository(private val context: Context) {
             prefs.remove(SIDE_PAD_RIGHT_SCALE)
             prefs.remove(FULL_WIDTH_BARS)
             prefs.remove(TOOLBAR_HEIGHT)
+        }
+    }
+
+    /**
+     * Takes the resize tool's sizes off the theme and the layout on the board:
+     * left there, they went on covering the settings the tool had just reset.
+     */
+    private fun clearHeldSizes(prefs: MutablePreferences, themeId: String?, layoutId: String?) {
+        if (themeId != null) {
+            val themes = prefs.customThemes()
+            val family = themes.findThemeFamily(themeId)
+            val next = family?.replacingMember(themeId) { it.withoutResizeSizes() }
+            if (next != null && next != family) {
+                prefs.putCustomThemes(themes.filter { it.id != next.id } + next)
+            }
+        }
+        if (layoutId != null) {
+            val layouts = prefs[CUSTOM_LAYOUTS]?.let { LayoutCodec.decodeList(it) }.orEmpty()
+            if (layouts.any { it.id == layoutId && it.appearance.sizePins().any }) {
+                prefs[CUSTOM_LAYOUTS] = LayoutCodec.encodeList(
+                    layouts.map { if (it.id == layoutId) it.copy(appearance = it.appearance?.withoutResizeSizes()) else it },
+                )
+            }
         }
     }
 

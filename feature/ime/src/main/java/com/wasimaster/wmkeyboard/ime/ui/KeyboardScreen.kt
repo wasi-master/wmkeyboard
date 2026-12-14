@@ -2424,12 +2424,14 @@ private fun KeyboardScreenFrame(
     val state = remember(rawState, shown) { rawState.withSettings(shown) }
     val autoBottomPadding = autoBottomPaddingDp(gestureBarAtBottom())
     val resizeSession = if (!rawState.resize) null else {
-        remember(rawState.settings, variant, resizePreview, autoBottomPadding, activeSpec) {
+        remember(rawState.settings, variant, resizePreview, autoBottomPadding, activeSpec, rawState.layoutId) {
             val values = rawState.settings.sizingValuesFor(variant)
             val scale = values.keyboardScale ?: 1f
             // A custom theme's own layout holding sizes upright (#1690): the
             // tool starts from them and Done writes them back into the theme.
             val sizeTheme = activeSpec.resizeSizeTheme(variant, rawState.settings.customThemes)
+            // And a layout with sizes of its own, which beat the theme's.
+            val sizeLayout = rawState.settings.customLayouts.resizeSizeLayout(variant, rawState.layoutId)
             val entry = ResizeValues(
                 keyHeightDp = values.keyHeightDp ?: rawState.settings.keyHeightDp,
                 numberRowHeightDp = values.numberRowHeightDp
@@ -2445,7 +2447,7 @@ private fun KeyboardScreenFrame(
                 // The height the bar is drawn at, theme and screen shape folded
                 // in, so the first drag starts from what is on screen (#1261).
                 toolbarHeightDp = settings.toolbarHeightDp,
-            ).heldBy(sizeTheme)
+            ).heldBy(sizeTheme).heldBy(sizeLayout?.appearance)
             // How much taller the keyboard could get from here: the frame
             // reserves this on entry so nothing under the finger moves during
             // a drag (see ResizeSession.headroomDp).
@@ -2490,9 +2492,9 @@ private fun KeyboardScreenFrame(
                 headroomDp = headroomDp,
                 preview = resizePreview,
                 onCommit = { result ->
-                    onSizingAction(resizeCommitAction(variant, entry, result, sizeTheme?.id))
+                    onSizingAction(resizeCommitAction(variant, entry, result, sizeTheme?.id, sizeLayout?.id))
                 },
-                onDefaults = { onSizingAction(SizingAction.ResizeDefaults(variant)) },
+                onDefaults = { onSizingAction(SizingAction.ResizeDefaults(variant, sizeTheme?.id, sizeLayout?.id)) },
                 // A theme's own toolbar height wins over the portrait value,
                 // so a drag there would be stored and never seen, unless Done
                 // can write it into the theme itself.

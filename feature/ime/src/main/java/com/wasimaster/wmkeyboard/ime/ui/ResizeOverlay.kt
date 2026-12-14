@@ -64,6 +64,8 @@ import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.debug.DebugLog
+import com.wasimaster.wmkeyboard.core.layout.LayoutAppearance
+import com.wasimaster.wmkeyboard.core.layout.LayoutSpec
 import com.wasimaster.wmkeyboard.core.settings.ScreenVariant
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.SidePadScaleRange
@@ -259,6 +261,8 @@ internal fun resizeCommitAction(
     result: ResizeValues?,
     /** [resizeSizeTheme]'s answer: where the sizes its layout holds are written. */
     themeId: String? = null,
+    /** [resizeSizeLayout]'s answer, the same for a layout's own sizes. */
+    layoutId: String? = null,
 ): SizingAction = if (result == null) {
     SizingAction.ResizeCancel
 } else {
@@ -272,8 +276,24 @@ internal fun resizeCommitAction(
         fullWidthBars = result.fullWidthBars.takeIf { it != entry.fullWidthBars },
         toolbarHeightDp = result.toolbarHeightDp.takeIf { it != entry.toolbarHeightDp },
         themeId = themeId,
+        layoutId = layoutId,
     )
 }
+
+/**
+ * The custom layout on the board when it has sizes of its own, or null. They
+ * are laid over the theme's and the settings', so a size Done wrote anywhere
+ * else sprang back to the layout's. Upright only, as [resizeSizeTheme].
+ */
+internal fun List<LayoutSpec>.resizeSizeLayout(variant: ScreenVariant, layoutId: String): LayoutSpec? =
+    if (variant.isOverride) null else find { it.id == layoutId && it.appearance.sizePins().any }
+
+/** [heldBy] for the sizes a layout holds. */
+internal fun ResizeValues.heldBy(layout: LayoutAppearance?): ResizeValues = if (layout == null) this else copy(
+    keyHeightDp = layout.keyHeightDp ?: keyHeightDp,
+    sidePadLeft = layout.sidePadLeftScale ?: sidePadLeft,
+    sidePadRight = layout.sidePadRightScale ?: sidePadRight,
+)
 
 /**
  * The custom theme whose own layout holds some of the tool's sizes on this

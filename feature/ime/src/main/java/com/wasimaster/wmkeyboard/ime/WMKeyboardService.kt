@@ -8908,13 +8908,14 @@ open class WMKeyboardService : InputMethodService() {
                         fullWidthBars = action.fullWidthBars,
                         toolbarHeightDp = action.toolbarHeightDp,
                         themeId = action.themeId,
+                        layoutId = action.layoutId,
                     )
                 }
                 _uiState.update { it.copy(resize = false) }
             }
             SizingAction.ResizeCancel -> _uiState.update { it.copy(resize = false) }
             is SizingAction.ResizeDefaults -> {
-                serviceScope.launch { settingsRepository.resetResizeValues(action.variant) }
+                serviceScope.launch { settingsRepository.resetResizeValues(action.variant, action.themeId, action.layoutId) }
                 _uiState.update { it.copy(resize = false) }
             }
         }

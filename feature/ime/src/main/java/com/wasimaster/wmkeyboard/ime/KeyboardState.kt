@@ -1697,13 +1697,20 @@ sealed interface SizingAction {
         val toolbarHeightDp: Int? = null,
         /** The custom theme whose own layout holds some of these sizes (#1690). */
         val themeId: String? = null,
+        /** The custom layout with sizes of its own, which beat the theme's. */
+        val layoutId: String? = null,
     ) : SizingAction
 
     /** Leave the inline resize tool without persisting anything. */
     data object ResizeCancel : SizingAction
 
     /** The inline resize tool's Defaults (#1415): forget its sizes for [variant] and leave. */
-    data class ResizeDefaults(val variant: ScreenVariant) : SizingAction
+    data class ResizeDefaults(
+        val variant: ScreenVariant,
+        /** Where else sizes are held, as on [ResizeCommit]. */
+        val themeId: String? = null,
+        val layoutId: String? = null,
+    ) : SizingAction
 }
 
 /** One change made from the password generator panel (all persisted). */
