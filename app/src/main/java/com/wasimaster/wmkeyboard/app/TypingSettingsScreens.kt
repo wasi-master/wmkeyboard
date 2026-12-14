@@ -3406,7 +3406,16 @@ internal fun TypingGlideSettings(
     // the list builder below is not composable.
     val pinned = themePin(settings) { it.gestureTrailWidthDp } != null ||
         themePin(settings) { it.gestureTrailOpacity } != null
+    val savedAway = powerSavingDrops(settings) { it.dropGlideTrail }
     SettingsGroup(stringResource(R.string.typing_group_glide_trail_title)) {
+        // Everything below goes on reading as if there were a trail, so the
+        // reason there is none comes first, with the way to it.
+        item(visible = savedAway && glideOn && swipeAction != LetterSwipeAction.SELECT_KEY) {
+            NavRow(
+                R.string.typing_trail_power_saving_title,
+                stringResource(R.string.typing_trail_power_saving_subtitle),
+            ) { onNavigate("tool/${ToolbarTool.POWER_SAVING.name}") }
+        }
         // A slide-to-select lights the key it is over and draws no trail.
         if (glideOn && swipeAction != LetterSwipeAction.SELECT_KEY) {
             // One choice over the three sliders under it (SETTINGS_REDESIGN.md

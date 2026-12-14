@@ -2964,6 +2964,7 @@ internal object SettingsRowIcons {
         put(R.string.files_tool_grid_title) { Icons.Outlined.GridView }
         put(R.string.files_tool_tap_previews_title) { Icons.Outlined.Preview }
         put(R.string.files_tool_thumbnails_title) { Icons.Outlined.PhotoLibrary }
+        put(R.string.typing_trail_power_saving_title) { Icons.Outlined.BatterySaver }
         put(R.string.notify_message_icon_title) { Icons.Outlined.ChatBubbleOutline }
         put(R.string.files_tool_folders_first_title) { Icons.Outlined.FolderOpen }
         put(R.string.files_tool_show_hidden_title) { Icons.Outlined.Visibility }

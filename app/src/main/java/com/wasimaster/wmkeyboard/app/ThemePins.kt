@@ -2,9 +2,20 @@ package com.wasimaster.wmkeyboard.app
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.power.PowerSaver
+import com.wasimaster.wmkeyboard.core.settings.DevicePowerState
+import com.wasimaster.wmkeyboard.core.settings.PowerSavingSettings
 import com.wasimaster.wmkeyboard.core.settings.activeThemeSpec
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.core.theme.themeName
@@ -40,4 +51,30 @@ internal fun themePin(settings: LiveSettings, pinned: (ThemeSpec) -> Any?): Disa
         route = themeEditRoute(spec.id),
         setting = resources.getResourceEntryName(R.string.theme_custom_layout_title),
     )
+}
+
+/**
+ * Whether power saving is in force right now and has [dropped] what a page is
+ * about. The keyboard leaves it out without touching the stored setting, so the
+ * page's own rows go on saying it is there; the page says otherwise with this.
+ * The battery is read while the screen is up, as the keyboard reads it.
+ */
+@Composable
+internal fun powerSavingDrops(settings: LiveSettings, dropped: (PowerSavingSettings) -> Boolean): Boolean {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var power by remember { mutableStateOf(DevicePowerState()) }
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            val saver = PowerSaver(context.applicationContext)
+            saver.start()
+            try {
+                saver.state.collect { power = it }
+            } finally {
+                saver.stop()
+            }
+        }
+    }
+    val saving = settings.watch { it.powerSaving }
+    return dropped(saving) && saving.appliesTo(power)
 }

@@ -1130,6 +1130,9 @@
 
     <!-- One choice over the three trail sliders below it. Each preset writes
          the width, the length and the opacity together; Off is opacity zero. -->
+    <!-- Only there while power saving keeps the trail off; opens the power saving settings. -->
+    <string name="typing_trail_power_saving_title">Power saving hides the trail</string>
+    <string name="typing_trail_power_saving_subtitle">Power saving is on, so the keyboard does not draw the line behind your finger. You can change what it turns off.</string>
     <string name="typing_trail_style_title">Trail style</string>
     <string name="typing_trail_style_subtitle">The line a glide draws behind your finger</string>
     <string name="typing_trail_style_info">A glide draws a line behind your finger so you can see the stroke. Thin, Normal and Bold set its width, how long it lingers and how solid it is together. Off draws no line at all, and the glide still types. The three sliders under More settings set each of those on its own.</string>
