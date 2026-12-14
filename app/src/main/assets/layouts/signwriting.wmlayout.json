@@ -1,0 +1,2417 @@
+{
+  "format": "wmkeyboard-layout",
+  "version": 1,
+  "layout": {
+    "id": "asset_signwriting",
+    "name": "SignWriting",
+    "langId": "signwriting",
+    "version": 2,
+    "layers": {
+      "letters": {
+        "rows": [
+          [
+            {
+              "label": "𝠀",
+              "longPress": [
+                "𝠁",
+                "𝠂",
+                "𝠃",
+                "𝠄",
+                "𝠅"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝠆",
+              "longPress": [
+                "𝠇",
+                "𝠈",
+                "𝠉",
+                "𝠊"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝠋",
+              "longPress": [
+                "𝠌",
+                "𝠍"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝠎",
+              "longPress": [
+                "𝠏",
+                "𝠐",
+                "𝠑",
+                "𝠒",
+                "𝠓",
+                "𝠔",
+                "𝠕"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝠖",
+              "longPress": [
+                "𝠗",
+                "𝠘",
+                "𝠙",
+                "𝠚",
+                "𝠛",
+                "𝠜",
+                "𝠝"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝠞",
+              "longPress": [
+                "𝠟",
+                "𝠠",
+                "𝠡",
+                "𝠢",
+                "𝠣",
+                "𝠤",
+                "𝠥",
+                "𝠦",
+                "𝠧"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝠨",
+              "longPress": [
+                "𝠩",
+                "𝠪",
+                "𝠫",
+                "𝠬"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝠭",
+              "longPress": [
+                "𝠮",
+                "𝠯",
+                "𝠰",
+                "𝠱",
+                "𝠲",
+                "𝠳",
+                "𝠴"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝠵",
+              "longPress": [
+                "𝠶",
+                "𝠷",
+                "𝠸",
+                "𝠹",
+                "𝠺",
+                "𝠻",
+                "𝠼"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝠽",
+              "longPress": [
+                "𝠾",
+                "𝠿",
+                "𝡀",
+                "𝡁",
+                "𝡂",
+                "𝡃"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            }
+          ],
+          [
+            {
+              "label": "𝡄",
+              "longPress": [
+                "𝡅",
+                "𝡆",
+                "𝡇",
+                "𝡈",
+                "𝡉",
+                "𝡊",
+                "𝡋"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝡌",
+              "longPress": [
+                "𝡍",
+                "𝡎",
+                "𝡏",
+                "𝡐",
+                "𝡑",
+                "𝡒"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝡓",
+              "longPress": [
+                "𝡔",
+                "𝡕",
+                "𝡖",
+                "𝡗",
+                "𝡘",
+                "𝡙"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝡚",
+              "longPress": [
+                "𝡛",
+                "𝡜",
+                "𝡝",
+                "𝡞",
+                "𝡟",
+                "𝡠",
+                "𝡡"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝡢",
+              "longPress": [
+                "𝡣",
+                "𝡤",
+                "𝡥"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝡦",
+              "longPress": [
+                "𝡧",
+                "𝡨",
+                "𝡩",
+                "𝡪",
+                "𝡫"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝡬",
+              "longPress": [
+                "𝡭",
+                "𝡮",
+                "𝡯",
+                "𝡰",
+                "𝡱",
+                "𝡲",
+                "𝡳",
+                "𝡴",
+                "𝡵"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝡶",
+              "longPress": [
+                "𝡷",
+                "𝡸",
+                "𝡹",
+                "𝡺",
+                "𝡻",
+                "𝡼"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝡽",
+              "longPress": [
+                "𝡾",
+                "𝡿",
+                "𝢀",
+                "𝢁",
+                "𝢂",
+                "𝢃",
+                "𝢄",
+                "𝢅"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝢆",
+              "longPress": [
+                "𝢇",
+                "𝢈",
+                "𝢉",
+                "𝢊",
+                "𝢋",
+                "𝢌",
+                "𝢍"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            }
+          ],
+          [
+            {
+              "label": "𝢎",
+              "longPress": [
+                "𝢏",
+                "𝢐",
+                "𝢑",
+                "𝢒",
+                "𝢓",
+                "𝢔",
+                "𝢕",
+                "𝢖",
+                "𝢗"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝢘",
+              "longPress": [
+                "𝢙",
+                "𝢚",
+                "𝢛",
+                "𝢜",
+                "𝢝",
+                "𝢞"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝢟",
+              "longPress": [
+                "𝢠",
+                "𝢡",
+                "𝢢",
+                "𝢣",
+                "𝢤",
+                "𝢥"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝢦",
+              "longPress": [
+                "𝢧",
+                "𝢨",
+                "𝢩",
+                "𝢪"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝢫",
+              "longPress": [
+                "𝢬",
+                "𝢭",
+                "𝢮",
+                "𝢯",
+                "𝢰"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝢱",
+              "longPress": [
+                "𝢲",
+                "𝢳",
+                "𝢴",
+                "𝢵",
+                "𝢶"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝢷",
+              "longPress": [
+                "𝢸",
+                "𝢹",
+                "𝢺",
+                "𝢻",
+                "𝢼",
+                "𝢽",
+                "𝢾",
+                "𝢿",
+                "𝣀",
+                "𝣁",
+                "𝣂",
+                "𝣃"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝣄",
+              "longPress": [
+                "𝣅",
+                "𝣆",
+                "𝣇"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝣈",
+              "longPress": [
+                "𝣉",
+                "𝣊",
+                "𝣋",
+                "𝣌",
+                "𝣍",
+                "𝣎",
+                "𝣏"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝣐",
+              "longPress": [
+                "𝣑",
+                "𝣒",
+                "𝣓",
+                "𝣔",
+                "𝣕",
+                "𝣖",
+                "𝣗",
+                "𝣘",
+                "𝣙",
+                "𝣚"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            }
+          ],
+          [
+            {
+              "label": "𝠀𝪛",
+              "output": "𝪛",
+              "width": 1.25,
+              "longPress": [
+                {
+                  "label": "𝠀𝪜",
+                  "text": "𝪜"
+                },
+                {
+                  "label": "𝠀𝪝",
+                  "text": "𝪝"
+                },
+                {
+                  "label": "𝠀𝪞",
+                  "text": "𝪞"
+                },
+                {
+                  "label": "𝠀𝪟",
+                  "text": "𝪟"
+                }
+              ],
+              "alternateColumns": 4,
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝠀𝪡",
+              "output": "𝪡",
+              "width": 1.25,
+              "longPress": [
+                {
+                  "label": "𝠀𝪢",
+                  "text": "𝪢"
+                },
+                {
+                  "label": "𝠀𝪣",
+                  "text": "𝪣"
+                },
+                {
+                  "label": "𝠀𝪤",
+                  "text": "𝪤"
+                },
+                {
+                  "label": "𝠀𝪥",
+                  "text": "𝪥"
+                },
+                {
+                  "label": "𝠀𝪦",
+                  "text": "𝪦"
+                },
+                {
+                  "label": "𝠀𝪧",
+                  "text": "𝪧"
+                },
+                {
+                  "label": "𝠀𝪨",
+                  "text": "𝪨"
+                },
+                {
+                  "label": "𝠀𝪩",
+                  "text": "𝪩"
+                },
+                {
+                  "label": "𝠀𝪪",
+                  "text": "𝪪"
+                },
+                {
+                  "label": "𝠀𝪫",
+                  "text": "𝪫"
+                },
+                {
+                  "label": "𝠀𝪬",
+                  "text": "𝪬"
+                },
+                {
+                  "label": "𝠀𝪭",
+                  "text": "𝪭"
+                },
+                {
+                  "label": "𝠀𝪮",
+                  "text": "𝪮"
+                },
+                {
+                  "label": "𝠀𝪯",
+                  "text": "𝪯"
+                }
+              ],
+              "alternateColumns": 7,
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝣛",
+              "longPress": [
+                "𝣜",
+                "𝣝",
+                "𝣞",
+                "𝣟",
+                "𝣠",
+                "𝣡",
+                "𝣢",
+                "𝣣",
+                "𝣤",
+                "𝣥"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝣦",
+              "longPress": [
+                "𝣧",
+                "𝣨",
+                "𝣩",
+                "𝣪",
+                "𝣫"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝣬",
+              "longPress": [
+                "𝣭",
+                "𝣮",
+                "𝣯",
+                "𝣰",
+                "𝣱",
+                "𝣲",
+                "𝣳",
+                "𝣴"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝣵",
+              "longPress": [
+                "𝣶",
+                "𝣷",
+                "𝣸",
+                "𝣹",
+                "𝣺",
+                "𝣻",
+                "𝣼"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝣽",
+              "longPress": [
+                "𝣾",
+                "𝣿",
+                "𝤀",
+                "𝤁",
+                "𝤂"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝤃",
+              "longPress": [
+                "𝤄"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "⌫",
+              "action": {
+                "type": "delete"
+              },
+              "width": 1.5
+            }
+          ],
+          [
+            {
+              "label": "?123",
+              "action": {
+                "type": "symbols"
+              },
+              "width": 1.25
+            },
+            {
+              "label": "𝤬",
+              "action": {
+                "type": "layer",
+                "layer": "movement"
+              },
+              "labelScale": 1.2
+            },
+            {
+              "label": "𝧿𝨖𝨾",
+              "action": {
+                "type": "layer",
+                "layer": "face"
+              },
+              "labelScale": 1.2
+            },
+            {
+              "label": "𝪅",
+              "action": {
+                "type": "layer",
+                "layer": "body"
+              },
+              "labelScale": 1.2
+            },
+            {
+              "label": "🌐",
+              "action": {
+                "type": "language_switch"
+              }
+            },
+            {
+              "label": " ",
+              "action": {
+                "type": "space"
+              },
+              "width": 2.5
+            },
+            {
+              "label": "𝪈",
+              "role": "Period",
+              "longPress": [
+                "𝪇",
+                "𝪉",
+                "𝪊",
+                "𝪋",
+                ".",
+                ",",
+                "?",
+                "!"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "⏎",
+              "action": {
+                "type": "enter"
+              },
+              "width": 1.25
+            }
+          ]
+        ],
+        "bottomRowAsLaidOut": true
+      },
+      "movement": {
+        "rows": [
+          [
+            {
+              "label": "𝤅",
+              "longPress": [
+                "𝤆",
+                "𝤇"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝤈",
+              "longPress": [
+                "𝤉",
+                "𝤊"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝤋",
+              "longPress": [
+                "𝤌",
+                "𝤍"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝤎",
+              "longPress": [
+                "𝤏",
+                "𝤐"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝤑",
+              "longPress": [
+                "𝤒",
+                "𝤓"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝤔",
+              "longPress": [
+                "𝤕"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝤖",
+              "longPress": [
+                "𝤗",
+                "𝤘",
+                "𝤙",
+                "𝤚"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝤛",
+              "longPress": [
+                "𝤜",
+                "𝤝",
+                "𝤞",
+                "𝤟",
+                "𝤠"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝤡",
+              "longPress": [
+                "𝤢",
+                "𝤣",
+                "𝤤",
+                "𝤥",
+                "𝤦",
+                "𝤧",
+                "𝤨",
+                "𝤩"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝤪",
+              "longPress": [
+                "𝤫",
+                "𝤬",
+                "𝤭"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            }
+          ],
+          [
+            {
+              "label": "𝤮",
+              "longPress": [
+                "𝤯",
+                "𝤰",
+                "𝤱",
+                "𝤲",
+                "𝤳",
+                "𝤴",
+                "𝤵",
+                "𝤶",
+                "𝤷"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝤸",
+              "longPress": [
+                "𝤹",
+                "𝤺",
+                "𝤻",
+                "𝤼",
+                "𝤽",
+                "𝤾"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝤿",
+              "longPress": [
+                "𝥀",
+                "𝥁",
+                "𝥂",
+                "𝥃",
+                "𝥄",
+                "𝥅",
+                "𝥆",
+                "𝥇",
+                "𝥈",
+                "𝥉",
+                "𝥊"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝥋",
+              "longPress": [
+                "𝥌",
+                "𝥍",
+                "𝥎",
+                "𝥏",
+                "𝥐",
+                "𝥑",
+                "𝥒",
+                "𝥓",
+                "𝥔"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝥕",
+              "longPress": [
+                "𝥖",
+                "𝥗",
+                "𝥘",
+                "𝥙",
+                "𝥚",
+                "𝥛",
+                "𝥜"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝥝",
+              "longPress": [
+                "𝥞",
+                "𝥟",
+                "𝥠",
+                "𝥡",
+                "𝥢",
+                "𝥣",
+                "𝥤"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝥥",
+              "longPress": [
+                "𝥦",
+                "𝥧",
+                "𝥨"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝥩",
+              "longPress": [
+                "𝥪",
+                "𝥫",
+                "𝥬",
+                "𝥭",
+                "𝥮",
+                "𝥯",
+                "𝥰",
+                "𝥱",
+                "𝥲"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝥳",
+              "longPress": [
+                "𝥴",
+                "𝥵",
+                "𝥶",
+                "𝥷",
+                "𝥸",
+                "𝥹",
+                "𝥺"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝥻",
+              "longPress": [
+                "𝥼",
+                "𝥽",
+                "𝥾",
+                "𝥿",
+                "𝦀"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            }
+          ],
+          [
+            {
+              "label": "𝦁",
+              "longPress": [
+                "𝦂",
+                "𝦃",
+                "𝦄",
+                "𝦅",
+                "𝦆",
+                "𝦇"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝦈",
+              "longPress": [
+                "𝦉",
+                "𝦊",
+                "𝦋"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝦌",
+              "longPress": [
+                "𝦍",
+                "𝦎",
+                "𝦏",
+                "𝦐",
+                "𝦑"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝦒",
+              "longPress": [
+                "𝦓",
+                "𝦔",
+                "𝦕",
+                "𝦖",
+                "𝦗",
+                "𝦘"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝦙",
+              "longPress": [
+                "𝦚",
+                "𝦛",
+                "𝦜",
+                "𝦝",
+                "𝦞",
+                "𝦟",
+                "𝦠",
+                "𝦡"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝦢",
+              "longPress": [
+                "𝦣",
+                "𝦤",
+                "𝦥"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝦦",
+              "longPress": [
+                "𝦧",
+                "𝦨",
+                "𝦩",
+                "𝦪",
+                "𝦫",
+                "𝦬",
+                "𝦭",
+                "𝦮",
+                "𝦯",
+                "𝦰"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝦱",
+              "longPress": [
+                "𝦲",
+                "𝦳",
+                "𝦴",
+                "𝦵",
+                "𝦶"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝦷",
+              "longPress": [
+                "𝦸",
+                "𝦹",
+                "𝦺",
+                "𝦻",
+                "𝦼",
+                "𝦽",
+                "𝦾",
+                "𝦿",
+                "𝧀",
+                "𝧁",
+                "𝧂",
+                "𝧃",
+                "𝧄",
+                "𝧅"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧆",
+              "longPress": [
+                "𝧇",
+                "𝧈",
+                "𝧉",
+                "𝧊",
+                "𝧋",
+                "𝧌",
+                "𝧍",
+                "𝧎",
+                "𝧏",
+                "𝧐",
+                "𝧑",
+                "𝧒",
+                "𝧓",
+                "𝧔"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            }
+          ],
+          [
+            {
+              "label": "𝠀𝪛",
+              "output": "𝪛",
+              "width": 1.25,
+              "longPress": [
+                {
+                  "label": "𝠀𝪜",
+                  "text": "𝪜"
+                },
+                {
+                  "label": "𝠀𝪝",
+                  "text": "𝪝"
+                },
+                {
+                  "label": "𝠀𝪞",
+                  "text": "𝪞"
+                },
+                {
+                  "label": "𝠀𝪟",
+                  "text": "𝪟"
+                }
+              ],
+              "alternateColumns": 4,
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝠀𝪡",
+              "output": "𝪡",
+              "width": 1.25,
+              "longPress": [
+                {
+                  "label": "𝠀𝪢",
+                  "text": "𝪢"
+                },
+                {
+                  "label": "𝠀𝪣",
+                  "text": "𝪣"
+                },
+                {
+                  "label": "𝠀𝪤",
+                  "text": "𝪤"
+                },
+                {
+                  "label": "𝠀𝪥",
+                  "text": "𝪥"
+                },
+                {
+                  "label": "𝠀𝪦",
+                  "text": "𝪦"
+                },
+                {
+                  "label": "𝠀𝪧",
+                  "text": "𝪧"
+                },
+                {
+                  "label": "𝠀𝪨",
+                  "text": "𝪨"
+                },
+                {
+                  "label": "𝠀𝪩",
+                  "text": "𝪩"
+                },
+                {
+                  "label": "𝠀𝪪",
+                  "text": "𝪪"
+                },
+                {
+                  "label": "𝠀𝪫",
+                  "text": "𝪫"
+                },
+                {
+                  "label": "𝠀𝪬",
+                  "text": "𝪬"
+                },
+                {
+                  "label": "𝠀𝪭",
+                  "text": "𝪭"
+                },
+                {
+                  "label": "𝠀𝪮",
+                  "text": "𝪮"
+                },
+                {
+                  "label": "𝠀𝪯",
+                  "text": "𝪯"
+                }
+              ],
+              "alternateColumns": 7,
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧕",
+              "longPress": [
+                "𝧖",
+                "𝧗",
+                "𝧘",
+                "𝧙",
+                "𝧚",
+                "𝧛",
+                "𝧜",
+                "𝧝",
+                "𝧞",
+                "𝧟",
+                "𝧠",
+                "𝧡",
+                "𝧢"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧣",
+              "longPress": [
+                "𝧤",
+                "𝧥",
+                "𝧦"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧧",
+              "longPress": [
+                "𝧨",
+                "𝧩",
+                "𝧪",
+                "𝧫",
+                "𝧬"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧭",
+              "longPress": [
+                "𝧮",
+                "𝧯",
+                "𝧰"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧱",
+              "longPress": [
+                "𝧲",
+                "𝧳",
+                "𝧴"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧵",
+              "longPress": [
+                "𝧶",
+                "𝧷",
+                "𝧸",
+                "𝧹",
+                "𝧺",
+                "𝧻",
+                "𝧼",
+                "𝧽",
+                "𝧾"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "⌫",
+              "action": {
+                "type": "delete"
+              },
+              "width": 1.5
+            }
+          ],
+          [
+            {
+              "label": "?123",
+              "action": {
+                "type": "symbols"
+              },
+              "width": 1.25
+            },
+            {
+              "label": "𝠀",
+              "action": {
+                "type": "letters"
+              },
+              "labelScale": 1.2
+            },
+            {
+              "label": "𝧿𝨖𝨾",
+              "action": {
+                "type": "layer",
+                "layer": "face"
+              },
+              "labelScale": 1.2
+            },
+            {
+              "label": "𝪅",
+              "action": {
+                "type": "layer",
+                "layer": "body"
+              },
+              "labelScale": 1.2
+            },
+            {
+              "label": "🌐",
+              "action": {
+                "type": "language_switch"
+              }
+            },
+            {
+              "label": " ",
+              "action": {
+                "type": "space"
+              },
+              "width": 2.5
+            },
+            {
+              "label": "𝪈",
+              "role": "Period",
+              "longPress": [
+                "𝪇",
+                "𝪉",
+                "𝪊",
+                "𝪋",
+                ".",
+                ",",
+                "?",
+                "!"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "⏎",
+              "action": {
+                "type": "enter"
+              },
+              "width": 1.25
+            }
+          ]
+        ],
+        "bottomRowAsLaidOut": true
+      },
+      "face": {
+        "rows": [
+          [
+            {
+              "label": "𝧿",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨀",
+              "output": "𝨀",
+              "longPress": [
+                {
+                  "label": "𝧿𝨁",
+                  "text": "𝨁"
+                },
+                {
+                  "label": "𝧿𝨂",
+                  "text": "𝨂"
+                },
+                {
+                  "label": "𝧿𝨃",
+                  "text": "𝨃"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨄",
+              "output": "𝨄",
+              "longPress": [
+                {
+                  "label": "𝧿𝨅",
+                  "text": "𝨅"
+                },
+                {
+                  "label": "𝧿𝨆",
+                  "text": "𝨆"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨇",
+              "output": "𝨇",
+              "longPress": [
+                {
+                  "label": "𝧿𝨈",
+                  "text": "𝨈"
+                },
+                {
+                  "label": "𝧿𝨉",
+                  "text": "𝨉"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨊",
+              "output": "𝨊",
+              "longPress": [
+                {
+                  "label": "𝧿𝨋",
+                  "text": "𝨋"
+                },
+                {
+                  "label": "𝧿𝨌",
+                  "text": "𝨌"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨍",
+              "output": "𝨍",
+              "longPress": [
+                {
+                  "label": "𝧿𝨎",
+                  "text": "𝨎"
+                },
+                {
+                  "label": "𝧿𝨏",
+                  "text": "𝨏"
+                },
+                {
+                  "label": "𝧿𝨐",
+                  "text": "𝨐"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨑",
+              "output": "𝨑",
+              "longPress": [
+                {
+                  "label": "𝧿𝨒",
+                  "text": "𝨒"
+                },
+                {
+                  "label": "𝧿𝨓",
+                  "text": "𝨓"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨔",
+              "output": "𝨔",
+              "longPress": [
+                {
+                  "label": "𝧿𝨕",
+                  "text": "𝨕"
+                },
+                {
+                  "label": "𝧿𝨖",
+                  "text": "𝨖"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨗",
+              "output": "𝨗",
+              "longPress": [
+                {
+                  "label": "𝧿𝨘",
+                  "text": "𝨘"
+                },
+                {
+                  "label": "𝧿𝨙",
+                  "text": "𝨙"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨚",
+              "output": "𝨚",
+              "longPress": [
+                {
+                  "label": "𝧿𝨛",
+                  "text": "𝨛"
+                },
+                {
+                  "label": "𝧿𝨜",
+                  "text": "𝨜"
+                },
+                {
+                  "label": "𝧿𝨝",
+                  "text": "𝨝"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            }
+          ],
+          [
+            {
+              "label": "𝧿𝨞",
+              "output": "𝨞",
+              "longPress": [
+                {
+                  "label": "𝧿𝨟",
+                  "text": "𝨟"
+                },
+                {
+                  "label": "𝧿𝨠",
+                  "text": "𝨠"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨡",
+              "output": "𝨡",
+              "longPress": [
+                {
+                  "label": "𝧿𝨢",
+                  "text": "𝨢"
+                },
+                {
+                  "label": "𝧿𝨣",
+                  "text": "𝨣"
+                },
+                {
+                  "label": "𝧿𝨤",
+                  "text": "𝨤"
+                },
+                {
+                  "label": "𝧿𝨥",
+                  "text": "𝨥"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨦",
+              "output": "𝨦",
+              "longPress": [
+                {
+                  "label": "𝧿𝨧",
+                  "text": "𝨧"
+                },
+                {
+                  "label": "𝧿𝨨",
+                  "text": "𝨨"
+                },
+                {
+                  "label": "𝧿𝨩",
+                  "text": "𝨩"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨪",
+              "output": "𝨪",
+              "longPress": [
+                {
+                  "label": "𝧿𝨫",
+                  "text": "𝨫"
+                },
+                {
+                  "label": "𝧿𝨬",
+                  "text": "𝨬"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨭",
+              "output": "𝨭",
+              "longPress": [
+                {
+                  "label": "𝧿𝨮",
+                  "text": "𝨮"
+                },
+                {
+                  "label": "𝧿𝨯",
+                  "text": "𝨯"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨰",
+              "output": "𝨰",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨱",
+              "output": "𝨱",
+              "longPress": [
+                {
+                  "label": "𝧿𝨲",
+                  "text": "𝨲"
+                },
+                {
+                  "label": "𝧿𝨳",
+                  "text": "𝨳"
+                },
+                {
+                  "label": "𝧿𝨴",
+                  "text": "𝨴"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨵",
+              "output": "𝨵",
+              "longPress": [
+                {
+                  "label": "𝧿𝨶",
+                  "text": "𝨶"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝨷",
+              "longPress": [
+                "𝨸"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝨹",
+              "longPress": [
+                "𝨺"
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            }
+          ],
+          [
+            {
+              "label": "𝧿𝨻",
+              "output": "𝨻",
+              "longPress": [
+                {
+                  "label": "𝧿𝨼",
+                  "text": "𝨼"
+                },
+                {
+                  "label": "𝧿𝨽",
+                  "text": "𝨽"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝨾",
+              "output": "𝨾",
+              "longPress": [
+                {
+                  "label": "𝧿𝨿",
+                  "text": "𝨿"
+                },
+                {
+                  "label": "𝧿𝩀",
+                  "text": "𝩀"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩁",
+              "output": "𝩁",
+              "longPress": [
+                {
+                  "label": "𝧿𝩂",
+                  "text": "𝩂"
+                },
+                {
+                  "label": "𝧿𝩃",
+                  "text": "𝩃"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩄",
+              "output": "𝩄",
+              "longPress": [
+                {
+                  "label": "𝧿𝩅",
+                  "text": "𝩅"
+                },
+                {
+                  "label": "𝧿𝩆",
+                  "text": "𝩆"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩇",
+              "output": "𝩇",
+              "longPress": [
+                {
+                  "label": "𝧿𝩈",
+                  "text": "𝩈"
+                },
+                {
+                  "label": "𝧿𝩉",
+                  "text": "𝩉"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩊",
+              "output": "𝩊",
+              "longPress": [
+                {
+                  "label": "𝧿𝩋",
+                  "text": "𝩋"
+                },
+                {
+                  "label": "𝧿𝩌",
+                  "text": "𝩌"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩍",
+              "output": "𝩍",
+              "longPress": [
+                {
+                  "label": "𝧿𝩎",
+                  "text": "𝩎"
+                },
+                {
+                  "label": "𝧿𝩏",
+                  "text": "𝩏"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩐",
+              "output": "𝩐",
+              "longPress": [
+                {
+                  "label": "𝧿𝩑",
+                  "text": "𝩑"
+                },
+                {
+                  "label": "𝧿𝩒",
+                  "text": "𝩒"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩓",
+              "output": "𝩓",
+              "longPress": [
+                {
+                  "label": "𝧿𝩔",
+                  "text": "𝩔"
+                },
+                {
+                  "label": "𝧿𝩕",
+                  "text": "𝩕"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩖",
+              "output": "𝩖",
+              "longPress": [
+                {
+                  "label": "𝧿𝩗",
+                  "text": "𝩗"
+                },
+                {
+                  "label": "𝧿𝩘",
+                  "text": "𝩘"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            }
+          ],
+          [
+            {
+              "label": "𝠀𝪛",
+              "output": "𝪛",
+              "width": 1.25,
+              "longPress": [
+                {
+                  "label": "𝠀𝪜",
+                  "text": "𝪜"
+                },
+                {
+                  "label": "𝠀𝪝",
+                  "text": "𝪝"
+                },
+                {
+                  "label": "𝠀𝪞",
+                  "text": "𝪞"
+                },
+                {
+                  "label": "𝠀𝪟",
+                  "text": "𝪟"
+                }
+              ],
+              "alternateColumns": 4,
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝠀𝪡",
+              "output": "𝪡",
+              "width": 1.25,
+              "longPress": [
+                {
+                  "label": "𝠀𝪢",
+                  "text": "𝪢"
+                },
+                {
+                  "label": "𝠀𝪣",
+                  "text": "𝪣"
+                },
+                {
+                  "label": "𝠀𝪤",
+                  "text": "𝪤"
+                },
+                {
+                  "label": "𝠀𝪥",
+                  "text": "𝪥"
+                },
+                {
+                  "label": "𝠀𝪦",
+                  "text": "𝪦"
+                },
+                {
+                  "label": "𝠀𝪧",
+                  "text": "𝪧"
+                },
+                {
+                  "label": "𝠀𝪨",
+                  "text": "𝪨"
+                },
+                {
+                  "label": "𝠀𝪩",
+                  "text": "𝪩"
+                },
+                {
+                  "label": "𝠀𝪪",
+                  "text": "𝪪"
+                },
+                {
+                  "label": "𝠀𝪫",
+                  "text": "𝪫"
+                },
+                {
+                  "label": "𝠀𝪬",
+                  "text": "𝪬"
+                },
+                {
+                  "label": "𝠀𝪭",
+                  "text": "𝪭"
+                },
+                {
+                  "label": "𝠀𝪮",
+                  "text": "𝪮"
+                },
+                {
+                  "label": "𝠀𝪯",
+                  "text": "𝪯"
+                }
+              ],
+              "alternateColumns": 7,
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩙",
+              "output": "𝩙",
+              "longPress": [
+                {
+                  "label": "𝧿𝩚",
+                  "text": "𝩚"
+                },
+                {
+                  "label": "𝧿𝩛",
+                  "text": "𝩛"
+                },
+                {
+                  "label": "𝧿𝩜",
+                  "text": "𝩜"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩝",
+              "output": "𝩝",
+              "longPress": [
+                {
+                  "label": "𝧿𝩞",
+                  "text": "𝩞"
+                },
+                {
+                  "label": "𝧿𝩟",
+                  "text": "𝩟"
+                },
+                {
+                  "label": "𝧿𝩠",
+                  "text": "𝩠"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩡",
+              "output": "𝩡",
+              "longPress": [
+                {
+                  "label": "𝧿𝩢",
+                  "text": "𝩢"
+                },
+                {
+                  "label": "𝧿𝩣",
+                  "text": "𝩣"
+                },
+                {
+                  "label": "𝧿𝩤",
+                  "text": "𝩤"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩥",
+              "output": "𝩥",
+              "longPress": [
+                {
+                  "label": "𝧿𝩦",
+                  "text": "𝩦"
+                },
+                {
+                  "label": "𝧿𝩧",
+                  "text": "𝩧"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩨",
+              "output": "𝩨",
+              "longPress": [
+                {
+                  "label": "𝧿𝩩",
+                  "text": "𝩩"
+                },
+                {
+                  "label": "𝧿𝩪",
+                  "text": "𝩪"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩫",
+              "output": "𝩫",
+              "longPress": [
+                {
+                  "label": "𝧿𝩬",
+                  "text": "𝩬"
+                }
+              ],
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "⌫",
+              "action": {
+                "type": "delete"
+              },
+              "width": 1.5
+            }
+          ],
+          [
+            {
+              "label": "?123",
+              "action": {
+                "type": "symbols"
+              },
+              "width": 1.25
+            },
+            {
+              "label": "𝠀",
+              "action": {
+                "type": "letters"
+              },
+              "labelScale": 1.2
+            },
+            {
+              "label": "𝤬",
+              "action": {
+                "type": "layer",
+                "layer": "movement"
+              },
+              "labelScale": 1.2
+            },
+            {
+              "label": "𝪅",
+              "action": {
+                "type": "layer",
+                "layer": "body"
+              },
+              "labelScale": 1.2
+            },
+            {
+              "label": "🌐",
+              "action": {
+                "type": "language_switch"
+              }
+            },
+            {
+              "label": " ",
+              "action": {
+                "type": "space"
+              },
+              "width": 2.5
+            },
+            {
+              "label": "𝪈",
+              "role": "Period",
+              "longPress": [
+                "𝪇",
+                "𝪉",
+                "𝪊",
+                "𝪋",
+                ".",
+                ",",
+                "?",
+                "!"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "⏎",
+              "action": {
+                "type": "enter"
+              },
+              "width": 1.25
+            }
+          ]
+        ],
+        "bottomRowAsLaidOut": true
+      },
+      "body": {
+        "rows": [
+          [
+            {
+              "label": "𝧿",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩭",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩮",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩯",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩰",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩱",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩲",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩳",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩴",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝩵",
+              "output": "𝩵",
+              "hideHint": true,
+              "labelScale": 1.4
+            }
+          ],
+          [
+            {
+              "label": "𝩶",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩷",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩸",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩹",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩺",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩻",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩼",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩽",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩾",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝩿",
+              "hideHint": true,
+              "labelScale": 1.4
+            }
+          ],
+          [
+            {
+              "label": "𝪀",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝪁",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝪂",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝪃",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝧿𝪄",
+              "output": "𝪄",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝪅",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝪆",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝪇",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝪈",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝪉",
+              "hideHint": true,
+              "labelScale": 1.4
+            }
+          ],
+          [
+            {
+              "label": "𝠀𝪛",
+              "output": "𝪛",
+              "width": 1.25,
+              "longPress": [
+                {
+                  "label": "𝠀𝪜",
+                  "text": "𝪜"
+                },
+                {
+                  "label": "𝠀𝪝",
+                  "text": "𝪝"
+                },
+                {
+                  "label": "𝠀𝪞",
+                  "text": "𝪞"
+                },
+                {
+                  "label": "𝠀𝪟",
+                  "text": "𝪟"
+                }
+              ],
+              "alternateColumns": 4,
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝠀𝪡",
+              "output": "𝪡",
+              "width": 1.25,
+              "longPress": [
+                {
+                  "label": "𝠀𝪢",
+                  "text": "𝪢"
+                },
+                {
+                  "label": "𝠀𝪣",
+                  "text": "𝪣"
+                },
+                {
+                  "label": "𝠀𝪤",
+                  "text": "𝪤"
+                },
+                {
+                  "label": "𝠀𝪥",
+                  "text": "𝪥"
+                },
+                {
+                  "label": "𝠀𝪦",
+                  "text": "𝪦"
+                },
+                {
+                  "label": "𝠀𝪧",
+                  "text": "𝪧"
+                },
+                {
+                  "label": "𝠀𝪨",
+                  "text": "𝪨"
+                },
+                {
+                  "label": "𝠀𝪩",
+                  "text": "𝪩"
+                },
+                {
+                  "label": "𝠀𝪪",
+                  "text": "𝪪"
+                },
+                {
+                  "label": "𝠀𝪫",
+                  "text": "𝪫"
+                },
+                {
+                  "label": "𝠀𝪬",
+                  "text": "𝪬"
+                },
+                {
+                  "label": "𝠀𝪭",
+                  "text": "𝪭"
+                },
+                {
+                  "label": "𝠀𝪮",
+                  "text": "𝪮"
+                },
+                {
+                  "label": "𝠀𝪯",
+                  "text": "𝪯"
+                }
+              ],
+              "alternateColumns": 7,
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝪊",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "𝪋",
+              "hideHint": true,
+              "labelScale": 1.4
+            },
+            {
+              "label": "?"
+            },
+            {
+              "label": "!"
+            },
+            {
+              "label": "("
+            },
+            {
+              "label": ")"
+            },
+            {
+              "label": "⌫",
+              "action": {
+                "type": "delete"
+              },
+              "width": 1.5
+            }
+          ],
+          [
+            {
+              "label": "?123",
+              "action": {
+                "type": "symbols"
+              },
+              "width": 1.25
+            },
+            {
+              "label": "𝠀",
+              "action": {
+                "type": "letters"
+              },
+              "labelScale": 1.2
+            },
+            {
+              "label": "𝤬",
+              "action": {
+                "type": "layer",
+                "layer": "movement"
+              },
+              "labelScale": 1.2
+            },
+            {
+              "label": "𝧿𝨖𝨾",
+              "action": {
+                "type": "layer",
+                "layer": "face"
+              },
+              "labelScale": 1.2
+            },
+            {
+              "label": "🌐",
+              "action": {
+                "type": "language_switch"
+              }
+            },
+            {
+              "label": " ",
+              "action": {
+                "type": "space"
+              },
+              "width": 2.5
+            },
+            {
+              "label": "𝪈",
+              "role": "Period",
+              "longPress": [
+                "𝪇",
+                "𝪉",
+                "𝪊",
+                "𝪋",
+                ".",
+                ",",
+                "?",
+                "!"
+              ],
+              "hideHint": true
+            },
+            {
+              "label": "⏎",
+              "action": {
+                "type": "enter"
+              },
+              "width": 1.25
+            }
+          ]
+        ],
+        "bottomRowAsLaidOut": true
+      }
+    }
+  }
+}

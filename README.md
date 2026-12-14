@@ -116,7 +116,7 @@ The features the keyboard has
 
 ### Languages
 
-- **1,555 languages, 4,175 layouts** from one data-driven registry: native scripts, InScript
+- **1,556 languages, 4,176 layouts** from one data-driven registry: native scripts, InScript
   variants, romanised entries, CJK, minority Cyrillic alphabets, and a dozen constructed ones. A
   fresh install starts in whatever your phone is already set to.
 - **Bangla, done properly.** Avro phonetic, Probhat with aspirates on shift, Jatiya, Khipro Classic and Dark,
@@ -124,7 +124,7 @@ The features the keyboard has
 - **CJK input** with composers for pinyin, jyutping, kana and hangul, plus Vietnamese Telex.
   RIME for Chinese, Mozc for Japanese and Chewing for Zhuyin are there as optional engines.
 - **Layouts you can edit**, build from JSON, or import from FlorisBoard, HeliBoard, FUTO, and Keyman.
-- **Odd ones too:** musical notation, braille chording, Morse, fancy-text alphabets, and a
+- **Odd ones too:** musical notation, braille chording, Morse, SignWriting, fancy-text alphabets, and a
   T9 keypad for languages that had one.
 
 [Languages overview](https://wmkeyboard.pages.dev/languages/overview/) · [Bengali](https://wmkeyboard.pages.dev/languages/bengali/) · [CJK](https://wmkeyboard.pages.dev/languages/cjk/) · [Custom layouts](https://wmkeyboard.pages.dev/languages/custom-layouts/)

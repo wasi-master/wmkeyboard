@@ -45,6 +45,7 @@
     <string name="ime_font_script_japanese_label">Japanese</string>
     <string name="ime_font_script_chinese_label">Chinese</string>
     <string name="ime_font_script_piqad_label">Klingon pIqaD</string>
+    <string name="ime_font_script_signwriting_label">SignWriting</string>
 
     <!--
       Scanner panel. The F-Droid build of the app leaves out the text

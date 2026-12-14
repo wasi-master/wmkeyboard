@@ -2117,6 +2117,18 @@ object LanguageRegistry {
             localeTag = "mul-Brai",
             layoutIds = listOf(AssetLayouts.BRAILLE_CHORD_ID),
         ),
+        // Sutton SignWriting, the notation sign languages are written in, so one
+        // entry serves all of them. The layout types the block's characters in
+        // plain order: where each sits in a sign is up to SignWriting software.
+        // "Sgnw" is the BCP-47 script subtag.
+        LanguageDef(
+            id = "signwriting",
+            displayName = "SignWriting",
+            englishName = "SignWriting (sign languages)",
+            script = ScriptId.SIGNWRITING,
+            localeTag = "mul-Sgnw",
+            layoutIds = listOf(AssetLayouts.SIGNWRITING_ID),
+        ),
         // Morse code, Gboard-style: dot/dash keys accumulate a sequence and the
         // decoded character commits after a pause. It types Latin text, so it
         // rides the Latin script (autocapitalize and shift-case behave), but

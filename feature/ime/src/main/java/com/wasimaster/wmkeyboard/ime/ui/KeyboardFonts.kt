@@ -420,16 +420,24 @@ object KeyboardFonts {
             emptyList(),
             automaticName = LayoutFonts.KLINGON_PIQAD.name,
         ),
+        ScriptFontChoices(
+            ScriptId.SIGNWRITING, R.string.ime_font_script_signwriting_label,
+            // A hand, filled and turned, a movement, and a face: head, eyes, mouth
+            "\uD836\uDC00 \uD836\uDC00\uD836\uDE9B\uD836\uDEA1 \uD836\uDD2A · \uD836\uDDFF\uD836\uDE16\uD836\uDE3E",
+            emptyList(),
+            automaticName = LayoutFonts.NOTO_SANS_SIGNWRITING.name,
+        ),
     )
 
     /**
-     * The default face of a script no phone font covers, fetched from the data
-     * repository the first time it is drawn ([LayoutFonts]) and installed into
-     * the font library under its name. Below every face the user, the layout
-     * or the theme picked, like the Noto default it stands in for.
+     * The default face of a script no phone font covers, fetched the first time
+     * it is drawn ([LayoutFonts]) and installed into the font library under its
+     * name. Below every face the user, the layout or the theme picked, like the
+     * Noto default it stands in for.
      */
     private val fetchedScriptFonts: Map<ScriptId, LayoutFonts.Entry> = mapOf(
         ScriptId.PIQAD to LayoutFonts.KLINGON_PIQAD,
+        ScriptId.SIGNWRITING to LayoutFonts.NOTO_SANS_SIGNWRITING,
     )
 
     private val scriptFontChoicesById: Map<ScriptId, ScriptFontChoices> =

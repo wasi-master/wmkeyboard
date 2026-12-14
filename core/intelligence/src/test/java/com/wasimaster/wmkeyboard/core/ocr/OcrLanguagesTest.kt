@@ -59,6 +59,7 @@ class OcrLanguagesTest {
     fun notationLayoutsGetNoPack() {
         assertNull(OcrLanguages.packFor(lang("ipa")))
         assertNull(OcrLanguages.packFor(lang("morse")))
+        assertNull(OcrLanguages.packFor(lang("signwriting")))
     }
 
     @Test

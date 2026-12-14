@@ -200,6 +200,15 @@ enum class ScriptId {
      * is why its default face is fetched (see `KeyboardFonts`).
      */
     PIQAD,
+
+    /**
+     * Sutton SignWriting (U+1D800..1DAAF), the notation sign languages are
+     * written in: hand shapes, movements, faces and body positions, with
+     * combining marks for features of the face and for a symbol's fill and
+     * rotation. Uncased, no composer. Like [PIQAD], its face is fetched, since
+     * phones don't carry one.
+     */
+    SIGNWRITING,
 }
 
 /** Which way the script runs. Drives the suggestion strip's layout direction. */
@@ -1726,6 +1735,17 @@ object ScriptRegistry {
             unicodeRange = 0xF8D0..0xF8FF,
             // The registry's pIqaD full stop, which the layout's period key types.
             fullStop = "\uF8FE",
+        ),
+        // SignWriting commits each symbol, fill and rotation as its own
+        // character, 1:1. [ScriptDef.fullStop] holds one UTF-16 unit and
+        // SignWriting's, U+1DA88, is two, so the layout's period key types it.
+        ScriptDef(
+            id = ScriptId.SIGNWRITING,
+            direction = TextDirection.LTR,
+            hasLetterCase = false,
+            composer = ComposerType.NONE,
+            fontHint = FontHint.GENERIC,
+            unicodeRange = 0x1D800..0x1DAAF,
         ),
     ).associateBy { it.id }
 

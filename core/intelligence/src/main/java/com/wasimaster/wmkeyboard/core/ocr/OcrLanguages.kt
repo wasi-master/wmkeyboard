@@ -68,7 +68,7 @@ object OcrLanguages {
      * but are not a language anyone prints, so they get no pack of their own
      * and the tool falls back to another enabled language.
      */
-    private val notText = setOf("ipa", "fancy", "music", "braille", "morse", "und")
+    private val notText = setOf("ipa", "fancy", "music", "braille", "signwriting", "morse", "und")
 
     fun downloadUrl(pack: String): String =
         "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/$SOURCE_TAG/$pack.traineddata"

@@ -261,6 +261,9 @@ object AssetLayouts {
     /** Six-key chorded braille: dot keys feed the service's chord engine. */
     const val BRAILLE_CHORD_ID = "asset_braille_chord"
 
+    /** Sutton SignWriting: four pages covering the block, from scripts/gen_signwriting_layout.py. */
+    const val SIGNWRITING_ID = "asset_signwriting"
+
     /** Morse code: dot/dash keys feed the service's timing engine. */
     const val MORSE_ID = "asset_morse"
 

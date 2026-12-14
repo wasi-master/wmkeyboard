@@ -43,7 +43,7 @@ object OmnilingualScriptMask {
         ScriptId.JAPANESE -> setOf(UnicodeScript.HIRAGANA, UnicodeScript.KATAKANA, UnicodeScript.HAN)
         ScriptId.IPA -> setOf(UnicodeScript.LATIN)
         ScriptId.CANADIAN_ABORIGINAL_SYLLABICS -> setOf(UnicodeScript.CANADIAN_ABORIGINAL)
-        ScriptId.MUSIC, ScriptId.BRAILLE, ScriptId.PIQAD -> null
+        ScriptId.MUSIC, ScriptId.BRAILLE, ScriptId.PIQAD, ScriptId.SIGNWRITING -> null
         else -> runCatching { UnicodeScript.valueOf(script.name) }.getOrNull()?.let(::setOf)
     }
 

@@ -540,7 +540,7 @@ export const PANEL_NAMES = ['EMOJI', 'GIF', 'STICKER', 'CLIPBOARD', 'TEXT_EDIT',
 export const SCRIPT_NAMES = [
 	'LATIN', 'BENGALI', 'ARABIC', 'HEBREW', 'ARMENIAN', 'GEORGIAN', 'DEVANAGARI', 'GURMUKHI', 'GUJARATI', 'ORIYA',
 	'TAMIL', 'TELUGU', 'KANNADA', 'MALAYALAM', 'SINHALA', 'THAI', 'LAO', 'KHMER', 'MYANMAR', 'ETHIOPIC', 'HANGUL', 'JAPANESE', 'HAN',
-	'PIQAD',
+	'PIQAD', 'SIGNWRITING',
 ];
 
 /** `StorageCategories` ids, the accepted values of `storage/{category}`. */

@@ -327,6 +327,7 @@
     <!-- "Noto Animated Emoji" is the name of the image set. Keep it as it is. -->
     <string name="about_pack_animated_emoji_used">The moving emoji that the press and hold popup sends, from Noto Animated Emoji</string>
     <string name="about_pack_noto_myanmar_used">The Burmese key font for phones set up for Zawgyi, downloaded when Unicode key font is turned on</string>
+    <string name="about_pack_noto_signwriting_used">The SignWriting key font, downloaded the first time the SignWriting layout is shown</string>
     <string name="about_pack_cedict_used">The Chinese Pinyin conversion dictionary</string>
     <!-- dictionary_oss is the name of the file inside mozc. -->
     <string name="about_pack_mozc_used">The Japanese kana to kanji conversion dictionary (dictionary_oss)</string>

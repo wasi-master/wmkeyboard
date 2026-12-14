@@ -22,8 +22,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
- * Default faces for scripts no phone font covers, fetched from the data
- * repository the first time the keyboard draws that script.
+ * Default faces for scripts no phone font covers, fetched the first time the
+ * keyboard draws that script: from the data repository, or from where its
+ * makers publish it ([Entry.directUrl]).
  *
  * The keyboard reaches one as `installed:<name>`, the same id an add-on font
  * is reached by, so once the file is in the [FontStore] nothing about it is
@@ -35,8 +36,8 @@ import kotlinx.coroutines.launch
  *
  * Today that is Klingon pIqaD, whose letters live in the Private Use Area
  * (the ConScript registry's U+F8D0–U+F8FF) and so in no system font at all,
- * and Noto Sans Myanmar for Burmese keys on a phone whose own Myanmar font may
- * be a Zawgyi one.
+ * Noto Sans SignWriting, which phones leave out, and Noto Sans Myanmar for
+ * Burmese keys on a phone whose own Myanmar font may be a Zawgyi one.
  * [Entry.sha256] pins each file, so a mirror [ServiceRepo.DATA] points at
  * cannot serve a different one.
  */
@@ -46,12 +47,14 @@ object LayoutFonts {
         val name: String,
         val author: String,
         val version: String,
-        /** Inside the data repository. */
-        val repoPath: String,
+        /** Inside the data repository; unused when [directUrl] is set. */
+        val repoPath: String = "",
         val sizeBytes: Long,
         val sha256: String,
+        /** The file at its makers', pinned to a commit, for a face the data repository has no copy of. */
+        val directUrl: String? = null,
     ) {
-        val url: String get() = ServiceEndpoints.repo(ServiceRepo.DATA).rawUrl(repoPath)
+        val url: String get() = directUrl ?: ServiceEndpoints.repo(ServiceRepo.DATA).rawUrl(repoPath)
     }
 
     /** Klingon pIqaD HaSta, SIL OFL 1.1, for the Klingon pIqaD layout. */
@@ -79,7 +82,24 @@ object LayoutFonts {
         sha256 = "fafce4db400bc0b214907ccdbfb0ad2f18a57bfefd08c8a571830b84088cf2fc",
     )
 
-    private val entries = listOf(KLINGON_PIQAD, NOTO_SANS_MYANMAR)
+    /**
+     * Noto Sans SignWriting, SIL OFL 1.1, for the SignWriting layout. Its
+     * OpenType rules are what turn a hand and its fill and rotation marks into
+     * one drawing, and set the features of a face on the head before them. The
+     * CFF build, half the size of the TrueType one.
+     */
+    val NOTO_SANS_SIGNWRITING = Entry(
+        name = "Noto Sans SignWriting",
+        author = "The Noto Project Authors",
+        version = "2.005",
+        sizeBytes = 2_780_224L,
+        sha256 = "64f52f62d29924eaae3171f379957e30aa5a25b4b9eea8d64ee5c9b3468ab501",
+        directUrl = "https://raw.githubusercontent.com/notofonts/notofonts.github.io/" +
+            "697036293e33348e51314b5faaf0ae280b42b25d/fonts/NotoSansSignWriting/unhinted/otf/" +
+            "NotoSansSignWriting-Regular.otf",
+    )
+
+    private val entries = listOf(KLINGON_PIQAD, NOTO_SANS_MYANMAR, NOTO_SANS_SIGNWRITING)
 
     /** The entry installed under [name], or null for a font this does not fetch. */
     fun byName(name: String): Entry? = entries.firstOrNull { it.name.equals(name, ignoreCase = true) }

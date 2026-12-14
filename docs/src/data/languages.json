@@ -1358,6 +1358,13 @@
   "keyman": false
  },
  {
+  "id": "signwriting",
+  "name": "SignWriting",
+  "english": "SignWriting (sign languages)",
+  "script": "Signwriting",
+  "keyman": false
+ },
+ {
   "id": "morse",
   "name": "· − · Morse code",
   "english": "Morse code",

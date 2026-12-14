@@ -33457,11 +33457,22 @@ internal fun AlternateCharacter(
     Text(
         text = text,
         modifier = modifier,
-        fontSize = fontSize,
+        fontSize = fontSize * alternateGlyphScale(text),
         fontFamily = LocalBoardFonts.current.popup,
         color = if (selected) kb.popupLitText() else kb.popupText,
     )
 }
+
+/**
+ * How much larger than a letter a popup draws [text]. SignWriting puts a whole
+ * hand or face in the space of one letter, and at a letter's size the fingers
+ * and mouths that tell two entries apart can't be made out.
+ */
+internal fun alternateGlyphScale(text: String): Float =
+    if (text.isNotEmpty() && text.codePointAt(0) in SignWritingBlock) SignWritingAlternateScale else 1f
+
+private val SignWritingBlock = 0x1D800..0x1DAAF
+private const val SignWritingAlternateScale = 1.7f
 
 /**
  * Draws an alternate bigger the closer the finger is aimed at it

@@ -152,6 +152,8 @@ class TabletExpansionCorpusTest {
                 "fa_gboard", "hi_devanagari",
                 // Klingon in pIqaD, which has no case.
                 "tlh_piqad",
+                // Four pages of SignWriting symbols: page keys, no shift key.
+                "signwriting",
                 // Handwriting pads are a drawing surface, not a key grid.
                 "ja_handwriting", "ko_handwriting", "zh_handwriting",
                 // Gboard+ Hebrew has no shift key (its shifted page is English).

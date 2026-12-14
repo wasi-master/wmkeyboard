@@ -956,6 +956,9 @@ class CurrentLayoutTest {
         assertEquals("\u25CC\u064E", visibleAlternate("\u064E"))
         assertEquals("ب\u064E", visibleAlternate("ب\u064E"))
         assertEquals("ZWNJ", visibleAlternate("\u200C"))
+        // A SignWriting hand draws larger than a letter in a popup.
+        assertEquals(1f, alternateGlyphScale("a"))
+        assertTrue(alternateGlyphScale("\uD836\uDC00") > 1f)
         assertEquals(listOf("LRI", "RLI", "FSI", "PDI"), listOf("\u2066", "\u2067", "\u2068", "\u2069").map(::visibleAlternate))
     }
 

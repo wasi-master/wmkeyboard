@@ -642,6 +642,32 @@ class AssetLayoutsTest {
         assertTrue(AssetLayouts.AR_LEGACY_ID in LanguageRegistry.byId("ar").layoutIds)
     }
 
+    /**
+     * SignWriting's symbols are spread over four pages and their popups, and the
+     * marks among them are drawn on a head or a hand, so a symbol left out would
+     * not show. The block has 672 characters.
+     */
+    @Test
+    fun `the SignWriting layout types every character of its block`() {
+        val file = layoutFiles.first { it.name == "signwriting.${LayoutFile.FILE_EXTENSION}" }
+        val layout = LayoutFile.decode(file.readText())!!.layout
+        val typed = layout.layers.values
+            .flatMap { it.rows.flatten() }
+            .filter { it.action == KeyAction.Text }
+            .flatMap { listOf(it.output ?: it.label) + it.longPress }
+            .toSet()
+        val gaps = (0x1DA8C..0x1DA9A) + 0x1DAA0
+        val block = (0x1D800..0x1DAAF) - gaps.toSet()
+        assertEquals(672, block.size)
+        assertEquals(
+            emptyList<String>(),
+            block.filter { String(Character.toChars(it)) !in typed }.map { "U+%X".format(it) },
+        )
+        assertEquals(ScriptId.SIGNWRITING, layout.script().id)
+        assertTrue(block.all { layout.script().contains(it) })
+        assertTrue(AssetLayouts.SIGNWRITING_ID in LanguageRegistry.byId("signwriting").layoutIds)
+    }
+
     @Test
     fun `asset layout ids are unique and never shadow a built-in`() {
         val builtInIds = BuiltInLayouts.all.mapTo(HashSet()) { it.id }

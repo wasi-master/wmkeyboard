@@ -1608,6 +1608,13 @@ private val dataPackAttributions: List<Attribution> = buildList {
         "https://github.com/notofonts/myanmar",
     ))
     add(Attribution(
+        "Noto Sans SignWriting",
+        R.string.about_pack_noto_signwriting_used,
+        "Copyright 2022 The Noto Project Authors",
+        "SIL Open Font License 1.1", "ofl-1.1.txt",
+        "https://github.com/notofonts/sign-writing",
+    ))
+    add(Attribution(
         "Noto Animated Emoji",
         R.string.about_pack_animated_emoji_used,
         "Copyright Google LLC",

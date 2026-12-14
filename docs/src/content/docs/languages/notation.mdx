@@ -1,6 +1,6 @@
 ---
-title: "Music, braille & Morse"
-description: "Four notation systems that live in the language catalogue but aren't languages: musical notation, chorded braille, Morse code, and IPA."
+title: "Music, braille, Morse & SignWriting"
+description: "Five notation systems that live in the language catalogue but aren't languages: musical notation, chorded braille, Morse code, IPA, and SignWriting."
 sidebar:
   order: 6
 ---
@@ -15,7 +15,7 @@ import morse from '../../../../../app/src/main/assets/layouts/morse.wmlayout.jso
 import ipa from '../../../../../app/src/main/assets/layouts/ipa.wmlayout.json';
 import Shot from '@components/Shot.astro';
 
-Four entries in the language catalogue are notation systems rather than spoken languages: musical notation, chorded braille, Morse code, and the International Phonetic Alphabet. Each behaves exactly like a language (its own layout, its own switch-ring slot, its own settings screen), but what you're typing is notation, not prose. [Fancy text](/languages/fancy-text/) is the one other entry that isn't a language, and it gets its own page.
+Five entries in the language catalogue are notation systems rather than spoken languages: musical notation, chorded braille, Morse code, the International Phonetic Alphabet, and SignWriting. Each behaves exactly like a language (its own layout, its own switch-ring slot, its own settings screen), but what you're typing is notation, not prose. [Fancy text](/languages/fancy-text/) is the one other entry that isn't a language, and it gets its own page.
 
 <PhoneFrame caption="Musical notation active in a text field: note durations, rests, and clefs on the key grid.">
   <Shot id="languages/notation-music-field" alt="Musical notation active in a text field: note durations, rests, and clefs on the key grid." />
@@ -41,7 +41,7 @@ Music notation is uncased, so there's no shift key, and it doesn't compose. Ever
   <Shot id="languages/notation-braille-chord" alt="Braille active: chording dots 1 and 4 together commits the letter c." />
 </PhoneFrame>
 
-**⠃⠗⠇ · Braille** works nothing like the other three: instead of one key per character, it's a six-key chord, the same layout a Perkins brailler uses. Two columns of three keys represent the six dots of a braille cell, and you press some combination of them together and lift together to spell one character:
+**⠃⠗⠇ · Braille** works nothing like the others: instead of one key per character, it's a six-key chord, the same layout a Perkins brailler uses. Two columns of three keys represent the six dots of a braille cell, and you press some combination of them together and lift together to spell one character:
 
 <LayoutExplorer layout={brailleChord} />
 
@@ -104,13 +104,38 @@ An <KeyCap>IPA</KeyCap> key on every non-main layer returns you to the consonant
 
 Unlike Music notation and Braille, IPA doesn't get a pinned font: it rides the Latin script's font, because Latin faces already carry the IPA Extensions block along with the spacing and combining modifier letters IPA needs. That means IPA text renders in whatever key font you've picked under Accessibility fonts, same as any Latin-script language.
 
+## SignWriting
+
+**SignWriting** is the notation sign languages are written in, from Valerie Sutton's system. The layout types all 672 characters of Unicode's Sutton SignWriting block, on four pages:
+
+![The four pages of the SignWriting layout: hand shapes, movement, the face, and the body.](@assets/screens/languages/notation-signwriting-pages.webp)
+
+| Page | What it has |
+|---|---|
+| Hand shapes | All 261 hands, grouped by the fingers that are up. This is the page the layout opens on. |
+| Movement | Contact marks, finger movement, the arrows for straight, curved and circling movement, and the dynamics marks |
+| Face | The head, then everything that goes on it: brows, eyes, gaze, cheeks, nose, mouth, tongue, teeth, hair |
+| Body | Shoulders, torso, limbs, location marks, and the five punctuation marks |
+
+The three keys after <KeyCap>?123</KeyCap> open the other pages. A key shows one symbol of its group, and holding it opens the rest, so the key with one raised finger holds the other index-finger hands.
+
+The first two keys of the row above change the symbol you just typed. The half-filled hand is **fill**, which says which side of the hand is shown: a tap types fill 2, and a hold has 3 to 6. The tilted hand is **rotation**, with 2 on a tap and 3 to 16 on a hold. Type the hand, then its fill, then its rotation, and the three draw as one hand. Fill 1 and rotation 1 are the symbol as it comes, so Unicode has no character for them. The marks of a face work the same way: type the head first, then its eyes and mouth. <KeyCap>⌫</KeyCap> takes back one mark at a time, so a wrong rotation doesn't cost you the hand.
+
+The key beside the spacebar types the SignWriting full stop and holds the comma, semicolon, colon and parenthesis, plus the ordinary marks.
+
+Few phones come with a font for SignWriting. The first time the layout is shown, the keyboard downloads **Noto Sans SignWriting** (2.8 MB, SIL Open Font License) and draws the keys in it from then on. It has a row of its own at <SettingsPath path="Appearance / Keyboard font / SignWriting font" />, where you can pick any other SignWriting font you import. The app you type into needs such a font too, or it shows boxes.
+
+:::note[Signs are typed in a line]
+Unicode has the symbols of SignWriting but not where each one sits in a sign, so what you type comes out one symbol after another. That is enough to name a handshape, a location or a mouth shape in class notes. To arrange symbols into a finished sign, use a SignWriting editor such as SignMaker.
+:::
+
 ## Options
 
 <SettingsPath path="Languages & layouts / Add language" />
 
-None of the four are enabled on a fresh install. What you start with is read off your phone's own language list (see [What ships](/languages/overview/#what-ships)), and no phone language maps to a notation. To add one, open **Languages**. Tap **Add language**. Search for it by name: "music", "braille", "morse", or "ipa" each find their entry directly. You can also scroll to their native-glyph names (♪, ⠃⠗⠇, · − ·, IPA). Tap an unadded entry and its one layout is enabled immediately, then its own language screen opens. That's the same generic screen every language gets, with a **Layouts** toggle (just the one here) and an **Also suggest from** picker for blending in another enabled language's suggestions.
+None of the five are enabled on a fresh install. What you start with is read off your phone's own language list (see [What ships](/languages/overview/#what-ships)), and no phone language maps to a notation. To add one, open **Languages**. Tap **Add language**. Search for it by name: "music", "braille", "morse", "ipa", or "signwriting" each find their entry directly. You can also scroll to their names in the list (♪, ⠃⠗⠇, · − ·, IPA, SignWriting). Tap an unadded entry and its one layout is enabled immediately, then its own language screen opens. That's the same generic screen every language gets, with a **Layouts** toggle (just the one here) and an **Also suggest from** picker for blending in another enabled language's suggestions.
 
-None of the four gets a **Numerals** group. That group only appears for a language whose own digits aren't `0-9`, and all four use plain Latin digits, so there is nothing to choose and the group isn't drawn.
+None of the five gets a **Numerals** group. That group only appears for a language whose own digits aren't `0-9`, and all five use plain Latin digits, so there is nothing to choose and the group isn't drawn.
 
 <PhoneFrame caption='Add language: searching "morse" finds Morse code in the full catalogue.'>
   <Shot id="languages/notation-add-language-search" alt="Add language: searching &quot;morse&quot; finds Morse code in the full catalogue." />
@@ -118,15 +143,15 @@ None of the four gets a **Numerals** group. That group only appears for a langua
 
 Once enabled, a notation layout takes a slot in the normal switch ring exactly like any language: cycle to it with the <KeyCap>🌐</KeyCap> key or a spacebar swipe. See [Switching languages](/languages/switching/) for how the cycle itself works. Nothing about it changes for a notation layout. For the language catalogue in general (search, numerals, "also suggest from," and everything else every language screen shares), see [Languages overview](/languages/overview/).
 
-There's no build restriction on any of the four: all ship as ordinary bundled layout assets in every build.
+There's no build restriction on any of the five: all ship as ordinary bundled layout assets in every build.
 
 ## Details & edge cases
 
-**None of the four bundle a dictionary, a downloadable wordlist, or an emoji-keyword pack.** Their language screen's Dictionaries section holds only the Custom dictionaries row, and there's no suggestion strip beyond Morse's own live-decode readout: you're typing symbols directly, not composing words for a language model to correct or predict.
+**None of the five bundle a dictionary, a downloadable wordlist, or an emoji-keyword pack.** Their language screen's Dictionaries section holds only the Custom dictionaries row, and there's no suggestion strip beyond Morse's own live-decode readout: you're typing symbols directly, not composing words for a language model to correct or predict.
 
-**They aren't grouped together anywhere in the app.** Music, braille, Morse, and IPA are four ordinary entries in the same flat, searchable language list as every spoken language. Settings has no dedicated "notation" category. This page groups them because they share a "notation, not prose" character, not because the app does.
+**They aren't grouped together anywhere in the app.** Music, braille, Morse, IPA, and SignWriting are five ordinary entries in the same flat, searchable language list as every spoken language. Settings has no dedicated "notation" category. This page groups them because they share a "notation, not prose" character, not because the app does.
 
-**Font pinning is the real distinguishing feature of Music and Braille.** Both exist as their own script chiefly so the keyboard can force a specific Google font (Noto Music, Noto Sans Symbols 2) that reliably covers their Unicode blocks. Most device fonts don't. IPA and Morse need no such pin because they draw from ranges the Latin font faces already cover.
+**Font pinning is the real distinguishing feature of Music, Braille and SignWriting.** All three exist as their own script chiefly so the keyboard can force a specific font (Noto Music, Noto Sans Symbols 2, Noto Sans SignWriting) that reliably covers their Unicode blocks. Most device fonts don't. IPA and Morse need no such pin because they draw from ranges the Latin font faces already cover.
 
 **Braille's chord has no tap-vs-long-press ambiguity on its dot keys**: pressing fires the dot on the down-stroke, not after the usual long-press timer. Holding a dot key does nothing extra, so digits come from the dots-3-4-5-6 number indicator or from the <KeyCap>?123</KeyCap> layer. Every other key on the braille layout (the bottom row) behaves normally.
 
