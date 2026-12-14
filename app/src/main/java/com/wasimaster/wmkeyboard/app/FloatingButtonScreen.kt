@@ -631,7 +631,11 @@ internal fun FloatingButtonSettingsScreen(
             ) { scope.launch { repository.setFloatingButtonHideInLandscape(it) } }
         }
         // Only the system buttons service runs while another keyboard is in use.
-        item(visible = ChannelFeatures.SYSTEM_BUTTONS && SystemButtonsService.canUseKeyboard, level = SettingLevel.ADVANCED) {
+        item(
+            visible = ChannelFeatures.SYSTEM_BUTTONS && SystemButtonsService.canUseKeyboard,
+            level = SettingLevel.ADVANCED,
+            waitsOnSetting = false,
+        ) {
             ToggleSetting(
                 R.string.floating_button_stay_away_title,
                 stringResource(

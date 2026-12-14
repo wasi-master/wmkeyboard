@@ -96,7 +96,7 @@ class StringFormatSafetyTest {
         /** Compose's own `stringResource`, or a `getString` with values for its placeholders. */
         val UNGUARDED = Regex(
             """androidx\.compose\.ui\.res\.(?:stringResource|pluralStringResource)\b|""" +
-                """\bgetString\(\s*R\.string\.\w+\s*,|^(?!\s*(?://|\*)).*\bgetQuantityString\(""",
+                """\bgetString\(\s*R\.string\.\w+\s*,(?!\s*\))|^(?!\s*(?://|\*)).*\bgetQuantityString\(""",
             RegexOption.MULTILINE,
         )
 
