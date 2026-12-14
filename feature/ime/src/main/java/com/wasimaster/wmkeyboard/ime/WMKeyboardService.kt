@@ -37497,7 +37497,12 @@ open class WMKeyboardService : InputMethodService() {
         }
 
         val engine = suggestionEngine ?: return
-        if (!state.settings.suggestions || state.secureField || state.stripSilenced) return
+        if (!state.settings.suggestions || state.secureField || state.stripSilenced) {
+            // A swipe's next words may still be over the keys, and nothing
+            // below will answer for the letters typed since.
+            if (state.octopus.isNotEmpty()) _uiState.update { it.copy(octopus = emptyMap()) }
+            return
+        }
 
         // Inline emoji search takes over the strip entirely: word suggestions
         // for ":smi" would be noise. A bare ":" shows nothing until there is

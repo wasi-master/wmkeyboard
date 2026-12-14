@@ -191,6 +191,25 @@ class OctopusEngineTest {
     }
 
     @Test
+    fun `a word past the ninth place still reaches its key`() {
+        // The first nine all carry on with the same letter, so one of them
+        // floats; the tenth has a key of its own and nothing else wants it.
+        val pool = listOf(
+            "hello", "hells", "helluva", "hellish", "hellion", "helling", "helled", "hellbent", "hellcat",
+            "help",
+        )
+        val floated = words("hel", limit = 6, pool = pool).associate { it.keyCodePoint.toChar() to it.word }
+        assertEquals(mapOf('l' to "hello", 'p' to "help"), floated)
+    }
+
+    @Test
+    fun `a next word past the ninth place still reaches its key`() {
+        val pool = List(9) { "the" + "abcdefghi"[it] } + "world"
+        val floated = words("", limit = 6, pool = pool).map { it.word }
+        assertEquals(listOf("thea", "world"), floated)
+    }
+
+    @Test
     fun `a correction deep in the list does not float`() {
         // A completion is a completion however far down it sits. A correction
         // that far down is the engine's next-best guess at what was meant, and

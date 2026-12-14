@@ -4851,15 +4851,6 @@ class SuggestionEngine(
         private const val PACK_COUNT_SCALE = 50
 
         /**
-         * How far below the board's best word a candidate may score and still
-         * float, in the beam's log-space units — about a fifty-fold frequency
-         * ratio. Without a floor, sparse mode always paints exactly as many
-         * words as it is allowed, two of them rubbish, and the board never goes
-         * quiet; the Z10 shows nothing when it knows nothing.
-         */
-        private const val OCTOPUS_SCORE_SPREAD = 4.0
-
-        /**
          * No octopus until this much has been typed. After a single letter the
          * completions are essentially the unigram list, so every key lights up
          * with a word that says nothing about what the user is writing.
@@ -5789,8 +5780,7 @@ class SuggestionEngine(
      *        for a Z10-sparse board and up to one per key
      * @param kinds which of [OctopusKind] the user allows on the keys
      * @param dense whether to fan the tries for keys the ranked candidates
-     *        left empty; also lifts the score floor, since filling the board is
-     *        the whole point of asking
+     *        left empty
      * @param pool the strip's own final words, best first — the candidates
      *        this hangs off keys before it considers any of its own
      * @param keyOf code point to the anchor code point of the key that types
@@ -5810,9 +5800,12 @@ class SuggestionEngine(
         perKey: Int = 1,
     ): List<OctopusWord> {
         if (limit <= 0 || kinds.isEmpty()) return emptyList()
-        // Dense mode means "fill the board", so the quietening floor that makes
-        // sparse mode feel like a Z10 would be working against it.
-        val spread = if (dense) Double.POSITIVE_INFINITY else OCTOPUS_SCORE_SPREAD
+        // No floor. The scores here are places in a list the engine has already
+        // ranked, so a floor on them is a cap on the place: it stopped at the
+        // ninth word, and a board whose first nine wanted the same few keys, or
+        // were corrections, went bare while good words sat tenth and after.
+        // [limit] and the length of the list are what keep a board quiet.
+        val spread = Double.POSITIVE_INFINITY
 
         if (composing.isEmpty()) {
             if (OctopusKind.NEXT_WORD !in kinds) return emptyList()
@@ -5832,8 +5825,7 @@ class SuggestionEngine(
         // With several letters to a key the buffer is anchor letters, so the
         // keys say how much of a word is typed. The readings as long as the
         // keys come out first: they have no next key, there are many of them,
-        // and their places pushed the words that do have one under the floor
-        // ([OCTOPUS_SCORE_SPREAD]) (#1572).
+        // and their places counted against the words that do have one (#1572).
         val ambiguous = keys?.isAmbiguous == true
         val offered = if (ambiguous) {
             pool.filter { octopusDivergence(composing, it, keys) < it.length }
@@ -5902,7 +5894,7 @@ class SuggestionEngine(
             .map { it.copy(word = matchCase(composing, displayForm(it.word))) }
     }
 
-    /** An order-ranked list as scored candidates, spaced to clear the floor. */
+    /** An order-ranked list as scored candidates. */
     private fun ranked(words: List<String>, kind: OctopusKind): List<OctopusCandidate> =
         words.mapIndexed { place, word ->
             OctopusCandidate(word, -place * OCTOPUS_STRIP_STEP, kind)
