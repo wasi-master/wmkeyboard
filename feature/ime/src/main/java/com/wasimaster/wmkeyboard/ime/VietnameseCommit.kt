@@ -41,7 +41,9 @@ internal class VietnameseCommit(
      * is left as it was written.
      *
      * With it off, only a fix the user taught for the word is made: their own
-     * pairs apply in every language (#1334).
+     * pairs apply in every language (#1334). The same goes for a word whose
+     * mark was taken back by pressing its key again ([markTakenBack]), whatever
+     * the switch says: `themee` is theme, and must not be made thêm again.
      */
     fun decide(engine: SuggestionEngine): SuggestionEngine.CorrectionDecision {
         if (VietnameseOrthography.isSlip(composed)) {
@@ -62,10 +64,17 @@ internal class VietnameseCommit(
             )
             if (!restoreMarks || slip.apply != null || slip.offer != null) return slip
         }
-        return if (restoreMarks) {
+        return if (restoreMarks && !markTakenBack()) {
             engine.decideCorrection(composed, timingMultiplier = timingMultiplier, previousWord = previousWord)
         } else {
             engine.decideTaughtFix(composed, previousWord)
         }
     }
+
+    /**
+     * Whether the word is plain because the user took a mark off it: there are
+     * more keys than letters, and no letter shows what the others did.
+     */
+    private fun markTakenBack(): Boolean =
+        typed.length > composed.length && !VietnameseOrthography.hasVietnameseMark(composed)
 }

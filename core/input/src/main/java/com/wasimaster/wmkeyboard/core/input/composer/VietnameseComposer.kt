@@ -34,12 +34,16 @@ internal enum class VTone(val combining: Char?) {
  * the user typed: a bare `w` stands for ư, and that ư is spelled with a u no
  * finger ever pressed. Undoing the mark on such a letter has to take the letter
  * with it, or the u is left behind spelling a word the user never wrote.
+ *
+ * [takenBack] marks the letter a repeated key typed when it took its own mark
+ * back off. The same key pressed yet again is that letter once more.
  */
 private class VLetter(
     var base: Char,
     var mark: VMark,
     val upper: Boolean,
     val synthesized: Boolean = false,
+    val takenBack: Boolean = false,
 )
 
 /**
@@ -410,7 +414,7 @@ internal object VietnameseEngine {
         if (between.any { it.lowercaseChar() !in TONE_KEYS && !isToneChar(it) }) return false
         last.target.mark = last.was
         distant.removeAt(distant.lastIndex)
-        letters.add(VLetter(lc, VMark.NONE, raw[index].isUpperCase()))
+        letters.add(VLetter(lc, VMark.NONE, raw[index].isUpperCase(), takenBack = true))
         return true
     }
 
@@ -672,6 +676,14 @@ internal object VietnameseEngine {
                 if (toneAllowed()) tone = direct
                 continue
             }
+            // A key that has taken its mark back stays a letter for as long as
+            // it is repeated, as in Unikey: `aaaa` is `aaa` and `passs` is
+            // `pass`, where starting over gave `aâ` and `pás`.
+            val before = letters.lastOrNull()
+            if (before != null && before.takenBack && before.base == lc) {
+                letters.add(VLetter(lc, VMark.NONE, upper, takenBack = true))
+                continue
+            }
             if (vni) {
                 // A digit that cannot do its job is a digit. Every branch here
                 // falls through to the literal append when there is nothing to
@@ -692,7 +704,7 @@ internal object VietnameseEngine {
                 }
                 if (again != null && tone == again) {
                     tone = VTone.NONE
-                    letters.add(VLetter(lc, VMark.NONE, upper))
+                    letters.add(VLetter(lc, VMark.NONE, upper, takenBack = true))
                     continue
                 }
                 val markAgain = when (lc) {
@@ -703,7 +715,7 @@ internal object VietnameseEngine {
                     else -> false
                 }
                 if (markAgain) {
-                    letters.add(VLetter(lc, VMark.NONE, upper))
+                    letters.add(VLetter(lc, VMark.NONE, upper, takenBack = true))
                     continue
                 }
                 when (lc) {
@@ -743,7 +755,7 @@ internal object VietnameseEngine {
                             // not a mark being placed, so the strict rule has no
                             // say in it — which is what leaves `has` for `hass`.
                             tone = VTone.NONE
-                            letters.add(VLetter(lc, VMark.NONE, upper))
+                            letters.add(VLetter(lc, VMark.NONE, upper, takenBack = true))
                         } else if (toneAllowed()) {
                             tone = t
                         } else {
@@ -812,7 +824,7 @@ internal object VietnameseEngine {
                         if (letters[uIdx].mark == VMark.HORN && letters[oIdx].mark == VMark.HORN) {
                             letters[uIdx].mark = VMark.NONE
                             letters[oIdx].mark = VMark.NONE
-                            letters.add(VLetter('w', VMark.NONE, upper))
+                            letters.add(VLetter('w', VMark.NONE, upper, takenBack = true))
                         } else if (letters[oIdx].mark == VMark.HORN) {
                             // The pair's first w horned the `o` alone, there
                             // being no coda in sight then; this one follows
@@ -821,7 +833,7 @@ internal object VietnameseEngine {
                             // is `quow`.
                             if (glide) {
                                 letters[oIdx].mark = VMark.NONE
-                                letters.add(VLetter('w', VMark.NONE, upper))
+                                letters.add(VLetter('w', VMark.NONE, upper, takenBack = true))
                             } else {
                                 letters[uIdx].mark = VMark.HORN
                             }
@@ -875,7 +887,7 @@ internal object VietnameseEngine {
                                 val replacementUpper = if (taken) letters[marked].upper else upper
                                 if (taken) letters.removeAt(marked)
                                 else letters[marked].mark = VMark.NONE
-                                letters.add(VLetter('w', VMark.NONE, replacementUpper))
+                                letters.add(VLetter('w', VMark.NONE, replacementUpper, takenBack = true))
                             }
                         } else if (openUaPair(letters)) {
                             // `muaw` is `mưa` (#1561), the way Unikey and
@@ -923,7 +935,7 @@ internal object VietnameseEngine {
                     if (last != null && last.base == lc) {
                         if (last.mark == VMark.CIRCUMFLEX) {
                             last.mark = VMark.NONE
-                            letters.add(VLetter(lc, VMark.NONE, upper))
+                            letters.add(VLetter(lc, VMark.NONE, upper, takenBack = true))
                         } else {
                             last.mark = VMark.CIRCUMFLEX
                         }
@@ -939,7 +951,7 @@ internal object VietnameseEngine {
                     if (last != null && last.base == 'd') {
                         if (last.mark == VMark.STROKE) {
                             last.mark = VMark.NONE
-                            letters.add(VLetter('d', VMark.NONE, upper))
+                            letters.add(VLetter('d', VMark.NONE, upper, takenBack = true))
                         } else {
                             last.mark = VMark.STROKE
                         }

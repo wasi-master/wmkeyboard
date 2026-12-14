@@ -114,6 +114,24 @@ class VietnameseComposerTest {
     }
 
     @Test
+    fun telexAMarkTakenBackStaysOffHoweverOftenTheKeyIsPressed() {
+        val c = VietnameseTelexComposer
+        assertEquals("theme", c.composeBuffer("themee"))
+        assertEquals("themee", c.composeBuffer("themeee"))
+        assertEquals("photo", c.composeBuffer("photoo"))
+        assertEquals("motor", c.composeBuffer("motoor"))
+        assertEquals("data", c.composeBuffer("dataa"))
+        assertEquals("pass", c.composeBuffer("passs"))
+        assertEquals("coff", c.composeBuffer("cofff"))
+        assertEquals("ddd", c.composeBuffer("dddd"))
+        assertEquals("roww", c.composeBuffer("rowww"))
+        assertEquals("xoong", c.composeBuffer("xooong"))
+        // Another mark key still does its own work.
+        assertEquals("a22", VietnameseVniComposer.composeBuffer("a222"))
+        assertEquals("a66", VietnameseVniComposer.composeBuffer("a666"))
+    }
+
+    @Test
     fun telexZTakesTheToneBackOff() {
         val c = VietnameseTelexComposer
         // `z` is Telex's tone-removal key — bamboo's `XoaDauThanh`. It takes
@@ -238,7 +256,7 @@ class VietnameseComposerTest {
         // alone.
         assertEquals("â", c.composeBuffer("aa"))
         assertEquals("aa", c.composeBuffer("aaa"))
-        assertEquals("aâ", c.composeBuffer("aaaa"))
+        assertEquals("aaa", c.composeBuffer("aaaa"))
         assertEquals("tông", c.composeBuffer("toong"))
         assertEquals("nghiêng", c.composeBuffer("nghieeng"))
         assertEquals("hello", c.composeBuffer("hello"))

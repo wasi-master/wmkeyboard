@@ -42,7 +42,7 @@ class VietnameseStrictTonesTest {
             assertEquals("đt", c.composeBuffer("ddt"))
             assertEquals("đh", c.composeBuffer("ddh"))
             assertEquals("đcd", c.composeBuffer("ddcd"))
-            assertEquals("dđ", c.composeBuffer("dddd"))
+            assertEquals("ddd", c.composeBuffer("dddd"))
         }
     }
 

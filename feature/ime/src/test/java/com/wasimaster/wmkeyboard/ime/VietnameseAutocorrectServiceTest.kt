@@ -266,6 +266,23 @@ class VietnameseAutocorrectServiceTest {
     }
 
     /**
+     * Pressing a mark's key again takes the mark off on purpose, so the list
+     * does not put it back however sure it is: `theme` is `thêm`, and one
+     * more `e` makes it theme.
+     */
+    @Test
+    fun `a mark the user took back is not restored`() {
+        val editor = RecordingEditor()
+        val service = keyboardOn(editor, extra = listOf("thêm"))
+
+        type(service, "themee")
+        assertEquals("theme", service.uiState.value.composingPreview)
+        space(service)
+
+        assertEquals("theme ", editor.text.toString())
+    }
+
+    /**
      * A marked word that no syllable is spelled like is a slip, not a choice.
      * Putting it right adds no mark anybody left out, so it needs autocorrect
      * and the list, and not Restore marks. `ngiêng` is one as well, which is
