@@ -49056,7 +49056,7 @@ open class WMKeyboardService : InputMethodService() {
         val before = ic.getTextBeforeCursor(VoiceCasing.CONTEXT_CHARS, 0)
         val beforeChar = before?.lastOrNull()
         val afterChar = ic.getTextAfterCursor(1, 0)?.firstOrNull()
-        voiceNeedsLeadingSpace = VoiceSpacing.needsLeadingSpace(beforeChar, afterChar)
+        voiceNeedsLeadingSpace = VoiceSpacing.needsLeadingSpace(beforeChar)
         voiceNeedsTrailingSpace = VoiceSpacing.needsTrailingSpace(beforeChar, afterChar)
         voiceSentenceStart = VoiceCasing.startsSentence(before)
     }
@@ -49547,7 +49547,7 @@ open class WMKeyboardService : InputMethodService() {
             val afterChar = tail.firstOrNull()
             VoiceSpacing.format(
                 cased,
-                VoiceSpacing.needsLeadingSpace(beforeChar, afterChar),
+                VoiceSpacing.needsLeadingSpace(beforeChar),
                 VoiceSpacing.needsTrailingSpace(beforeChar, afterChar),
             )
         }
