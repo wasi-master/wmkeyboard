@@ -51523,6 +51523,9 @@ open class WMKeyboardService : InputMethodService() {
 
     private var currencyJob: Job? = null
 
+    /** Whether [currencyJob] is also bringing the coins. */
+    private var currencyJobHasCrypto = false
+
     /** The fiat table on its own, so coins can be re-merged without refetching it. */
     private var fiatRates: CurrencyClient.Rates? = null
 
@@ -51565,7 +51568,13 @@ open class WMKeyboardService : InputMethodService() {
         // visible — whatever was last fetched stays on the panel and the chip
         // keeps converting with it.
         if (!dataSaverStatus.allows(MeteredFeature.CURRENCY_RATES)) return
+        // A chip waiting for its rates asks on every key and caret move. The
+        // fetch already on its way is the one that answers it: starting over
+        // each time meant that on a slow connection the rates never arrived
+        // while somebody typed, and the chip never came.
+        if (!force && currencyJob?.isActive == true && (!needCrypto || currencyJobHasCrypto)) return
         currencyJob?.cancel()
+        currencyJobHasCrypto = needCrypto
         // Only a fiat fetch with nothing cached blanks the panel: a coin
         // refresh must never take a working rate table off the screen.
         if (needFiat && ready == null) _uiState.update { it.copy(currency = CurrencyUi.Loading) }
@@ -51624,7 +51633,11 @@ open class WMKeyboardService : InputMethodService() {
             // worked out from pasted rates these have just replaced.
             val chip = _uiState.value.smart
             val outdated = wasPasted && pasted == null && chip?.kind == SmartSuggest.Kind.CURRENCY
-            if (chip?.pending == true || outdated) refreshSmartSuggestion()
+            // Not after a fetch that brought nothing, where the redraw would
+            // ask for the next one at once, over and over with no connection.
+            // The next key asks. A chip that waits for a tap asks nothing.
+            val answers = merged != null || !settings.rateSources.autoFetch
+            if ((chip?.pending == true && answers) || outdated) refreshSmartSuggestion()
         }
     }
 
