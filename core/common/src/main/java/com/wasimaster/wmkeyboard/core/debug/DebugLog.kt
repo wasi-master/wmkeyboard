@@ -55,6 +55,21 @@ object DebugLog {
     /** Crash records kept on disk; older ones are dropped as new ones land. */
     private const val CRASH_CAPACITY = 10
 
+    /**
+     * Lines of one stack trace kept, from its start and from its end. A
+     * StackOverflowError is over a thousand frames of the same few calls, and
+     * ten of those made a block the Diagnostics screen could not lay out. The
+     * end is kept because that is where the last "Caused by" is.
+     */
+    private const val TRACE_HEAD_LINES = 160
+    private const val TRACE_TAIL_LINES = 80
+
+    /** A line of a record longer than this is cut: an exception's message can quote a whole file. */
+    private const val MAX_LINE_CHARS = 1_000
+
+    /** The end of the crash file that is read back, for a file an older version let grow. */
+    private const val MAX_CRASH_READ = 400_000
+
     private const val CRASH_DIR = "debug"
     private const val CRASH_FILE = "crashes.log"
 
@@ -255,15 +270,15 @@ object DebugLog {
             appendLine("thread: $threadName")
             appendLine("version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) $flavorTag$channelTag")
             appendLine("android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) ${Build.MANUFACTURER} ${Build.MODEL}")
-            appendLine(error.stackTraceToString())
+            appendLine(shortened(error.stackTraceToString()))
             // What the app was doing on the way in is usually the whole story,
             // and the ring is about to die with the process.
             appendLine("recent:")
-            snapshot().takeLast(40).forEach { appendLine("  ${it.format()}") }
+            snapshot().takeLast(40).forEach { appendLine("  ${it.format().take(MAX_LINE_CHARS)}") }
         }
         val file = crashFile
         if (file != null) {
-            val existing = runCatching { file.readText() }.getOrDefault("")
+            val existing = crashes()
             val kept = (existing + record)
                 .split(CRASH_SEPARATOR)
                 .filter { it.isNotBlank() }
@@ -275,7 +290,27 @@ object DebugLog {
     }
 
     /** Crash records written since the last [clearCrashes], oldest first. */
-    fun crashes(): String = runCatching { crashFile?.readText().orEmpty() }.getOrDefault("")
+    fun crashes(): String = runCatching { crashFile?.let(::readEnd).orEmpty() }.getOrDefault("")
+
+    /** The last [MAX_CRASH_READ] bytes of [file], from the first whole record in them. */
+    private fun readEnd(file: File): String {
+        if (file.length() <= MAX_CRASH_READ) return file.readText()
+        val end = java.io.RandomAccessFile(file, "r").use { input ->
+            input.seek(input.length() - MAX_CRASH_READ)
+            ByteArray(MAX_CRASH_READ).also(input::readFully).decodeToString()
+        }
+        val record = end.indexOf(CRASH_SEPARATOR)
+        return if (record >= 0) end.substring(record) else end
+    }
+
+    /** [trace] with its middle and the ends of its longest lines left out; see [TRACE_HEAD_LINES]. */
+    internal fun shortened(trace: String): String {
+        val lines = trace.lineSequence().map { it.take(MAX_LINE_CHARS) }.toList()
+        val left = lines.size - TRACE_HEAD_LINES - TRACE_TAIL_LINES
+        if (left <= 0) return lines.joinToString("\n")
+        val middle = "\t... $left lines left out ..."
+        return (lines.take(TRACE_HEAD_LINES) + middle + lines.takeLast(TRACE_TAIL_LINES)).joinToString("\n")
+    }
 
     fun clearCrashes() {
         runCatching { crashFile?.delete() }
@@ -336,9 +371,16 @@ object DebugLog {
         val process = ProcessBuilder(
             "logcat", "-d", "-v", "time", "--pid=${android.os.Process.myPid()}",
         ).redirectErrorStream(true).start()
-        val text = process.inputStream.bufferedReader().use { it.readText() }
+        // Only the last lines are held: the buffer can be megabytes.
+        val last = ArrayDeque<String>(maxLines)
+        process.inputStream.bufferedReader().useLines { lines ->
+            for (line in lines) {
+                if (last.size >= maxLines) last.removeFirst()
+                last.addLast(line)
+            }
+        }
         process.waitFor()
-        text.lineSequence().toList().takeLast(maxLines).joinToString("\n")
+        last.joinToString("\n")
     }.getOrDefault("")
 
     private fun LogEntry.format(): String =

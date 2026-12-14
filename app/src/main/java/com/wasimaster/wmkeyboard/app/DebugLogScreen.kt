@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -326,7 +325,7 @@ private fun LogRow(entry: LogEntry, onCopy: (String) -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            entry.message,
+            entry.message.take(MAX_BLOCK_LINE),
             fontSize = 12.sp,
             fontFamily = FontFamily.Monospace,
             color = color,
@@ -334,19 +333,28 @@ private fun LogRow(entry: LogEntry, onCopy: (String) -> Unit) {
     }
 }
 
+/** Characters of one line a [LogBlock] draws. Holding the block copies the whole line. */
+private const val MAX_BLOCK_LINE = 1_000
+
 /**
- * A block of pre-formatted log text: monospaced, scrolling both ways, and
- * holding it puts [copyText] on the clipboard.
+ * A block of pre-formatted log text: monospaced, scrolling, and holding it puts
+ * [copyText] on the clipboard.
+ *
+ * Drawn a line at a time, with long lines wrapped. It used to be one text that
+ * scrolled both ways, which laid out every line of every crash record on the
+ * main thread at once: a phone with a few deep stack traces on file stopped
+ * right here, on the screen meant to report them (#1786).
  *
  * The long press is the same gesture a single log line above already answers
- * to. Selecting text inside a box that scrolls in both directions is a fight
- * on a phone, and the thing anyone actually wants is the whole block.
+ * to. Selecting text inside a box that scrolls is a fight on a phone, and the
+ * thing anyone actually wants is the whole block.
  */
 @Composable
 private fun LogBlock(text: String, copyText: String = text) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
-    Column(
+    val lines = remember(text) { text.trimEnd().lines() }
+    LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
             .height(240.dp)
@@ -362,16 +370,16 @@ private fun LogBlock(text: String, copyText: String = text) {
                     copyBlock(context, copyText)
                 },
             )
-            .padding(8.dp)
-            .verticalScroll(rememberScrollState()),
+            .padding(8.dp),
     ) {
-        Text(
-            text,
-            fontSize = 11.sp,
-            fontFamily = FontFamily.Monospace,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-        )
+        items(lines) { line ->
+            Text(
+                line.take(MAX_BLOCK_LINE),
+                fontSize = 11.sp,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
     }
 }
 

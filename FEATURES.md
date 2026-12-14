@@ -3647,6 +3647,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Nothing typed is ever logged — Call sites pass what happened, never what the user wrote.
   - Crash record in device-protected storage `RARE` — Last 10 crashes, so a crash on the lock screen is still recorded.
     - Record carries the last 40 ring entries — The ring dies with the process, so the run-up is inlined.
+    - Deep stack traces keep their first 160 and last 80 lines (#1786), and the screen draws a record line by line — ten StackOverflowErrors used to be laid out as one text.
     - Default handler chained — Android's handler is what actually ends the process; skipping it leaves a dead app on screen.
     - Crash screen in its own process — Diagnostic builds only; the crashing process is about to be killed.
   - Diagnostics export `uncommon` — Build, flavour, channel, device, crashes and session log as one shareable text blob.
