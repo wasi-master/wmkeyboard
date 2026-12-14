@@ -38,24 +38,29 @@ dependencyResolutionManagement {
     repositories {
         // The Google Home APIs SDK, unpacked under feature/ime/libs/googlehome/m2
         // (see the README there): only its two artifacts come from here.
+        // F-Droid's recipe deletes from this val to the brace that closes
+        // `run`: its scanner reads this file as text and refuses any repository
+        // it does not know, so every optional one belongs inside.
         val googleHomeM2 = rootDir.resolve("feature/ime/libs/googlehome/m2")
-        if (googleHomeM2.isDirectory) {
-            maven {
-                url = uri(googleHomeM2)
-                content {
-                    includeModule("com.google.android.gms", "play-services-home")
-                    includeModule("com.google.android.gms", "play-services-home-types")
+        run {
+            if (googleHomeM2.isDirectory) {
+                maven {
+                    url = uri(googleHomeM2)
+                    content {
+                        includeModule("com.google.android.gms", "play-services-home")
+                        includeModule("com.google.android.gms", "play-services-home-types")
+                    }
                 }
             }
-        }
-        if (onyxPen) {
-            maven {
-                url = uri("https://repo.boox.com/repository/maven-public/")
-                content {
-                    includeGroup("com.onyx.android.sdk")
-                    // Legacy runtime dependencies mirrored by Onyx's repository.
-                    includeModule("pub.devrel", "easypermissions")
-                    includeModule("com.tencent", "mmkv")
+            if (onyxPen) {
+                maven {
+                    url = uri("https://repo.boox.com/repository/maven-public/")
+                    content {
+                        includeGroup("com.onyx.android.sdk")
+                        // Legacy runtime dependencies mirrored by Onyx's repository.
+                        includeModule("pub.devrel", "easypermissions")
+                        includeModule("com.tencent", "mmkv")
+                    }
                 }
             }
         }
