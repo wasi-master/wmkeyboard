@@ -50,8 +50,10 @@ internal fun caseFormStep(s: String, up: Boolean): String {
  * same length as [s]. A word written there in mixed case (`iPhone`,
  * `YouTube`) or in capitals (`SMS`) keeps that spelling, so taking a sentence
  * through lowercase and back to Title Case gives its names back. Capitals
- * count only while the reference is not capitals throughout: in a shouted
- * sentence an acronym cannot be told from any other word. Null keeps nothing.
+ * count only while the reference is not capitals throughout, and not for a
+ * word among [SHOUTED_WORDS] or more in capitals one after another: in a
+ * shouted sentence ("HOW ARE YOU? I'm fine") an acronym cannot be told from
+ * any other word. Null keeps nothing.
  *
  * Keeps the length, as the other case forms do, so a caret can go back to the
  * same offset.
@@ -59,6 +61,7 @@ internal fun caseFormStep(s: String, up: Boolean): String {
 internal fun toTitleCase(s: String, reference: String? = null): String {
     val ref = reference?.takeIf { it.length == s.length }
     val capitalsMeanSomething = ref != null && ref != ref.uppercaseKeepingLength()
+    val shouted = if (ref != null && capitalsMeanSomething) shoutedSpans(ref) else emptyList()
     val out = StringBuilder(s.length)
     var i = 0
     while (i < s.length) {
@@ -67,19 +70,10 @@ internal fun toTitleCase(s: String, reference: String? = null): String {
             i++
             continue
         }
-        var end = i + 1
-        while (end < s.length) {
-            val c = s[end]
-            if (c.isTitleWordChar()) {
-                end++
-            } else if (c in WORD_APOSTROPHES && end + 1 < s.length && s[end + 1].isLetterOrDigit()) {
-                end += 2
-            } else {
-                break
-            }
-        }
+        val end = titleWordEnd(s, i)
         when {
-            ref != null && keepsOwnCase(ref, i, end, capitalsMeanSomething) -> out.append(ref, i, end)
+            ref != null && keepsOwnCase(ref, i, end, capitalsMeanSomething && shouted.none { i in it }) ->
+                out.append(ref, i, end)
             s[i].isDigit() -> out.append(ref ?: s, i, end)
             else -> {
                 out.append(s[i].titlecaseChar())
@@ -89,6 +83,62 @@ internal fun toTitleCase(s: String, reference: String? = null): String {
         i = end
     }
     return out.toString()
+}
+
+/** How many words in capitals in a row are a sentence being shouted rather than acronyms. */
+private const val SHOUTED_WORDS = 3
+
+/** Where the word of [s] that starts at [start] ends. */
+private fun titleWordEnd(s: String, start: Int): Int {
+    var end = start + 1
+    while (end < s.length) {
+        val c = s[end]
+        if (c.isTitleWordChar()) {
+            end++
+        } else if (c in WORD_APOSTROPHES && end + 1 < s.length && s[end + 1].isLetterOrDigit()) {
+            end += 2
+        } else {
+            break
+        }
+    }
+    return end
+}
+
+/**
+ * The stretches of [ref] with [SHOUTED_WORDS] or more words in capitals one
+ * after another. A one-letter capital ("I", "A") goes along with the words
+ * around it and counts for none.
+ */
+private fun shoutedSpans(ref: String): List<IntRange> {
+    val spans = mutableListOf<IntRange>()
+    var from = -1
+    var until = -1
+    var words = 0
+    fun close() {
+        if (words >= SHOUTED_WORDS) spans.add(from until until)
+        from = -1
+        words = 0
+    }
+    var i = 0
+    while (i < ref.length) {
+        if (!ref[i].isTitleWordChar()) {
+            i++
+            continue
+        }
+        val end = titleWordEnd(ref, i)
+        val word = ref.substring(i, end)
+        val letters = word.count(Char::isLetter)
+        if (word.any(Char::isLowerCase)) {
+            close()
+        } else if (letters > 0) {
+            if (from < 0) from = i
+            if (letters > 1) words++
+            until = end
+        }
+        i = end
+    }
+    close()
+    return spans
 }
 
 /** `'` and `’`, which join `don't` into one word when a letter follows. */
