@@ -3,6 +3,9 @@ package com.wasimaster.wmkeyboard.app
 import android.content.Context
 import android.net.Uri
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.fonts.FontStore
+import com.wasimaster.wmkeyboard.core.settings.ThemeFonts
+import com.wasimaster.wmkeyboard.core.settings.ThemeSetup
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.withPhotoOnShow
 import com.wasimaster.wmkeyboard.core.theme.ThemeCodec
@@ -79,8 +82,10 @@ internal class UnpackedTheme(val theme: ThemeSpec, val lostPictures: Int) {
     companion object {
         /** Blocking: call it off the main thread. */
         fun of(context: Context, parsed: ThemeSpec, id: String): UnpackedTheme {
-            val carried = parsed.embeddedImageCount()
-            val stored = parsed.withFreshIds(id).withExtractedImages(themeImagesDir(context))
+            // Its fonts join the Fonts screen first, so the pictures are what is left to count.
+            val spec = ThemeFonts.install(parsed, FontStore.get(context))
+            val carried = spec.embeddedImageCount()
+            val stored = spec.withFreshIds(id).withExtractedImages(themeImagesDir(context))
             val written = stored.localImagePaths().count { File(it).isFile }
             return UnpackedTheme(stored, (carried - written).coerceAtLeast(0))
         }
@@ -120,12 +125,13 @@ internal object ThemeExport {
 
     /**
      * [theme] written to [out] with its pictures inside, naming [openLook] as
-     * the look to switch to. Answers how many pictures could not be read.
+     * the look to switch to, and with [setup] the fonts, icons and shapes the
+     * settings add. Answers how many pictures could not be read.
      */
-    fun write(theme: ThemeSpec, openLook: Int, out: OutputStream): Int {
+    fun write(theme: ThemeSpec, openLook: Int, out: OutputStream, setup: ThemeSetup? = null): Int {
         val wanted = theme.localImagePaths().size
-        val packed = theme.withEmbeddedImages()
-        ThemeCodec.encodeFileTo(packed, out, openLook)
+        val packed = (setup?.filled(theme) ?: theme).withEmbeddedImages()
+        ThemeCodec.encodeFileTo(setup?.embedInto(packed) ?: packed, out, openLook)
         return (wanted - packed.embeddedImageCount()).coerceAtLeast(0)
     }
 
@@ -135,12 +141,12 @@ internal object ThemeExport {
      * than an import reads. All three used to pass without a word and show up
      * as a plain keyboard on the other phone (#1825). Blocking.
      */
-    fun toFile(context: Context, uri: Uri, theme: ThemeSpec, openLook: Int): String? {
+    fun toFile(context: Context, uri: Uri, theme: ThemeSpec, openLook: Int, setup: ThemeSetup? = null): String? {
         var bytes = 0L
         val lost = runCatching {
             context.contentResolver.requireOutputStream(uri).use { raw ->
                 val counted = Counting(raw.buffered())
-                val lost = write(theme, openLook, counted)
+                val lost = write(theme, openLook, counted, setup)
                 counted.flush()
                 bytes = counted.count
                 lost

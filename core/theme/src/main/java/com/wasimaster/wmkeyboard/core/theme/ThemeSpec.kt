@@ -694,8 +694,10 @@ data class ThemeSpec(
      * Key-label font, as a font id the font system already understands
      * (`serif`, `google:<Name>`, `installed:<id>`, …). Null follows the global
      * font setting. A font the device does not have falls back to the global
-     * setting rather than erroring: fonts travel as their own addon, listed as
-     * a dependency of the theme in a repo, never embedded in the theme file.
+     * setting rather than erroring: a font is an addon of its own, listed as a
+     * dependency of the theme in a repo. Only a file shared as a whole setup
+     * carries the font too (`ThemeFonts`), and the import installs it beside
+     * the theme rather than keeping it in here.
      * Per-script faces still win over this, so a display face never blanks a
      * non-Latin board — [scriptFontIds] is how a theme keeps its look on those
      * boards anyway.

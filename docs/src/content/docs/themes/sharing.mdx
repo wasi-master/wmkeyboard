@@ -27,6 +27,22 @@ What a card exports depends on how the gallery is drawing it. A grouped family c
 
 The exported file is the whole theme, written as plain JSON with no wrapper or format tag around it: colors, gradients and radii, but also the typeface, sound and key-texture choices the theme carries. Unlike a layout or settings export, a theme file identifies itself by its `.wmtheme.json` extension rather than by a marker inside. If the theme has a background image, the app reads that image off disk and embeds it as base64 instead of leaving behind a path that only exists on your device. The export is self-contained, so opening it on another phone doesn't mean re-picking the photo. A theme with no background image has empty image fields. There's no size limit on a local export, so a theme with a large background photo or GIF makes a correspondingly large file. An import reads files up to 64 MB (32 MB up to 0.6.9rc1), and pictures take up about a third more room in the file than on the phone. The app tells you after an export if the file is over that, or if one of the theme's pictures couldn't be read and isn't in the file.
 
+### Sharing your whole setup
+
+A theme leaves a lot to your settings unless you set it in the theme editor: the keyboard font, the icons, the key sound, the shape behind the tools. Your friend's phone then fills those in from their settings, and the theme looks different there.
+
+New in 0.6.9, exporting the theme you're using asks about that when there's anything to ask about. The dialog lists what the theme doesn't hold, and you pick **Whole setup** or **Theme only**. A whole setup puts these in the file:
+
+- The fonts your keyboard draws in, as the font files themselves, so the other phone needn't have them. A Google font goes by name. A font over 12 MB also goes by name only, and the dialog says so.
+- Every icon you changed under <SettingsPath path="Appearance / Icons" />, whether it came from a pack, from Your icons or from the built-in set, tool icons included.
+- The shapes, corners and text sizes you changed, the glide trail's width and opacity, and the key sound. A sound you installed goes by name.
+
+The keyboard's height and side margins stay out, since they fit your hand and your screen. So do settings that aren't about looks.
+
+On import the fonts join <SettingsPath path="Appearance / Keyboard font" /> and everything else goes into the theme, where the theme editor can change or remove it. The importer's own font and icon picks still win over the theme's, as with any theme. Versions before 0.6.9 read the file too, without the fonts.
+
+The same choice is a check box in [Share with everyone](/addons/community/#sending-a-theme), off to begin with. Send only fonts and icon packs you may pass on.
+
 ## Importing a theme
 
 There are three ways a theme gets imported, and they don't all behave the same way: two apply the theme immediately, one doesn't. The **Import a theme** row near the top of Keyboard themes opens a sheet with every source in one list. **Theme file** reads this app's own format and **Screenshot** reads a picture. Under **From another keyboard**, the eight entries **FlorisBoard**, **HeliBoard**, **FUTO**, **Multiling O**, **Kinetica**, **Clink**, **Kyng** and **Gboard** read someone else's format rather than this one. The other formats and the screenshot are covered separately below. In this page, a "button" for one of these sources is its entry in that sheet.

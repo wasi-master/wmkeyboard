@@ -27,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,6 +49,8 @@ import com.wasimaster.wmkeyboard.core.icons.IconPackFile
 import com.wasimaster.wmkeyboard.core.icons.IconPackStore
 import com.wasimaster.wmkeyboard.core.layout.LayoutFile
 import com.wasimaster.wmkeyboard.core.layout.LayoutSpec
+import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
+import com.wasimaster.wmkeyboard.core.settings.ThemeSetup
 import com.wasimaster.wmkeyboard.core.share.RemixCredit
 import com.wasimaster.wmkeyboard.core.snippets.Snippet
 import com.wasimaster.wmkeyboard.core.snippets.SnippetFile
@@ -69,20 +72,52 @@ import kotlinx.coroutines.withContext
 
 /** Opens the publish dialog for one custom theme. */
 @Composable
-internal fun PublishThemeDialog(theme: ThemeSpec, onDismiss: () -> Unit) {
+internal fun PublishThemeDialog(theme: ThemeSpec, settings: KeyboardSettings, onDismiss: () -> Unit) {
     // The credit goes in its own form field, and the installer writes the
     // community repository's own credit on the way back in.
     val spec = theme.copy(basedOn = null)
+    val context = LocalContext.current
+    // The fonts, icons and shapes the settings draw around the theme, offered
+    // when there are any. Null until read, and for a theme that is all there is.
+    val setup by produceState<ThemeSetup?>(null, theme.id) {
+        value = withContext(Dispatchers.IO) { ThemeSetups.of(context, spec, settings) }
+    }
+    var whole by rememberSaveable(theme.id) { mutableStateOf(false) }
     CommunityPublishDialog(
         kind = CommunitySubmission.Kind.THEME,
         defaultName = theme.name,
         credit = theme.basedOn,
         payload = { shrink ->
-            val embedded = spec.withEmbeddedImages()
+            val around = setup?.takeIf { whole }
+            val packed = (around?.filled(spec) ?: spec).withEmbeddedImages()
+            val embedded = around?.embedInto(packed) ?: packed
             ThemeCodec.encode(if (shrink) embedded.withSmallerBackgrounds() else embedded).toByteArray()
         },
         canShrink = true,
         onDismiss = onDismiss,
+        extra = {
+            setup?.let { found ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(value = whole, role = Role.Checkbox, onValueChange = { whole = it }),
+                ) {
+                    Checkbox(checked = whole, onCheckedChange = null)
+                    Text(
+                        stringResource(R.string.theme_setup_publish_label),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                if (whole) {
+                    Text(
+                        themeSetupSummary(found) + "\n\n" + stringResource(R.string.theme_setup_publish_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
     )
 }
 

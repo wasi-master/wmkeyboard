@@ -260,6 +260,21 @@
     </plurals>
     <!-- Follows an export message. %d is the largest theme file the app can import, in megabytes. -->
     <string name="theme_export_too_large">The file is larger than %d MB, the most the app can import. Use a smaller picture or a shorter GIF in the theme, then export it again.</string>
+    <!-- Asked before exporting the theme in use, when the keyboard also wears a font, icons or shapes that are settings of their own. -->
+    <string name="theme_setup_title">Share your whole setup?</string>
+    <string name="theme_setup_body">Your keyboard also uses things this theme does not hold. They can go in the file, so the keyboard looks the same on another phone:</string>
+    <string name="theme_setup_font_line">The font <xliff:g id="font_name" example="Bloxat">%1$s</xliff:g></string>
+    <string name="theme_setup_font_name_line">The name of the font <xliff:g id="font_name" example="Noto Sans CJK">%1$s</xliff:g>. The font itself is too large for the file.</string>
+    <plurals name="theme_setup_icons_line">
+        <item quantity="one">%d icon</item>
+        <item quantity="other">%d icons</item>
+    </plurals>
+    <string name="theme_setup_shapes_line">Your key sound, text sizes and the shapes of the tools and popups, where you changed them</string>
+    <string name="theme_setup_whole_action">Whole setup</string>
+    <string name="theme_setup_theme_action">Theme only</string>
+    <!-- Checkbox in the dialog that sends a theme to the community repository. -->
+    <string name="theme_setup_publish_label">Send my fonts, icons and shapes too</string>
+    <string name="theme_setup_publish_note">Only send a font or an icon pack you may pass on.</string>
     <!-- Shown when the picked theme file could not be opened, or is larger than the app reads. -->
     <string name="theme_import_unreadable_error">The app could not read that file. It may be larger than 64 MB, or no longer there.</string>
     <!-- Shown when the file is a theme from this app but is cut short or damaged. -->

@@ -368,7 +368,9 @@ object AddonInstaller {
         // any absolute path the file arrived with — a theme must never point
         // at a file outside our own storage. withFreshIds remints the
         // variants' ids too, for the same reason the parent's changes.
-        val stored = theme.withFreshIds(id).withExtractedImages(themeImagesDir(context))
+        // A shared setup carries its fonts too: they join the Fonts screen first.
+        val spec = ThemeFonts.install(theme, FontStore.get(context))
+        val stored = spec.withFreshIds(id).withExtractedImages(themeImagesDir(context))
             .let { if (credit != null) it.copy(basedOn = credit) else it }
         SettingsRepository(context).upsertCustomTheme(stored)
         // Added to the gallery, not worn: browsing a repository must not repaint

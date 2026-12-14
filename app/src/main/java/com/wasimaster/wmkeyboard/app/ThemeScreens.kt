@@ -240,6 +240,7 @@ import com.wasimaster.wmkeyboard.core.theme.PaletteStyle
 import com.wasimaster.wmkeyboard.core.theme.defaultOrbSpots
 import com.wasimaster.wmkeyboard.core.theme.paletteStyleSwatch
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
+import com.wasimaster.wmkeyboard.core.settings.ThemeSetup
 import com.wasimaster.wmkeyboard.core.settings.effectiveThemeId
 import com.wasimaster.wmkeyboard.core.settings.themeSelectionTarget
 import com.wasimaster.wmkeyboard.core.settings.CROP_FRAME_SUFFIX
@@ -1404,17 +1405,21 @@ fun ThemesScreen(
     // Export: pick a destination file, then write the pending theme's JSON
     // (with the background image embedded as base64) into it. The number is the look the card shows, for the import to open.
     var pendingExport by remember { mutableStateOf<Pair<ThemeSpec, Int>?>(null) }
+    // The fonts, icons and shapes that go in the same file, when asked for.
+    var pendingSetup by remember { mutableStateOf<ThemeSetup?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument(ThemeCodec.MIME_TYPE)
     ) { uri ->
         val (theme, openLook) = pendingExport ?: return@rememberLauncherForActivityResult
+        val setup = pendingSetup
         pendingExport = null
+        pendingSetup = null
         if (uri != null) {
             scope.launch {
                 withContext(Dispatchers.IO) {
                     val full = listOf(theme).withPhotosOnShow(repository).single()
-                    ThemeExport.toFile(context, uri, full, openLook)
+                    ThemeExport.toFile(context, uri, full, openLook, setup)
                 }?.let { message = it }
             }
         }
@@ -1877,10 +1882,36 @@ fun ThemesScreen(
     ) { uris -> importThemeFiles(uris) { uri, id, alone -> importGboardTheme(uri, id, alone) } }
     // The custom theme the community publish dialog is open for.
     var publishing by remember { mutableStateOf<ThemeSpec?>(null) }
-    publishing?.let { PublishThemeDialog(it) { publishing = null } }
-    fun export(theme: ThemeSpec, shownId: String) {
+    publishing?.let { PublishThemeDialog(it, settings.value) { publishing = null } }
+    fun saveExport(theme: ThemeSpec, shownId: String, setup: ThemeSetup?) {
         pendingExport = theme to theme.selfAndVariants().indexOfFirst { it.id == shownId }.coerceAtLeast(0)
+        pendingSetup = setup
         exportLauncher.launchPicker(context, "${theme.name.ifBlank { "theme" }}.${ThemeCodec.FILE_EXTENSION}")
+    }
+    // The theme in use, with what the settings draw around it: asked about
+    // before the file picker, since a theme file holds only the theme.
+    var asking by remember { mutableStateOf<Triple<ThemeSpec, String, ThemeSetup>?>(null) }
+    asking?.let { (theme, shownId, setup) ->
+        ThemeSetupDialog(
+            setup = setup,
+            onPick = { whole ->
+                asking = null
+                saveExport(theme, shownId, setup.takeIf { whole })
+            },
+            onDismiss = { asking = null },
+        )
+    }
+    fun export(theme: ThemeSpec, shownId: String) {
+        scope.launch {
+            val now = settings.value
+            val worn = if (now.autoTheme.enabled) now.effectiveThemeId(now.autoDarkSlotNow()) else now.keyboardThemeId
+            val setup = if (theme.selfAndVariants().any { it.id == worn }) {
+                withContext(Dispatchers.IO) { ThemeSetups.of(context, theme, now) }
+            } else {
+                null
+            }
+            if (setup == null) saveExport(theme, shownId, null) else asking = Triple(theme, shownId, setup)
+        }
     }
     fun duplicateAndEdit(base: ThemeSpec) {
         scope.launch {
@@ -7687,7 +7718,9 @@ private fun ThemeKeyIconsSection(
                 onClick = { pickingSet = true },
             )
         }
-        for (slot in IconSlots.inGroup(IconSlotGroup.KEY)) {
+        // The keys, then whatever else a shared setup's theme carries: a tool
+        // icon that came in the file has to be removable here too.
+        for (slot in IconSlots.all.filter { it.group == IconSlotGroup.KEY || it.id in keyIcons }) {
             item(key = slot.id) {
                 val path = keyIcons[slot.id]
                 val hidden = path != null && !ownsKeys &&
