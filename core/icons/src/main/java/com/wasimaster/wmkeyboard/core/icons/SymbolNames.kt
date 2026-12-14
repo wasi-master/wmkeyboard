@@ -305,6 +305,7 @@ object SymbolNames {
         "image",
         "image_search",
         "info",
+        "ink_eraser",
         "input",
         "insert_drive_file",
         "install_mobile",
@@ -936,6 +937,7 @@ object SymbolNames {
         "image" -> Icons.Outlined.Image
         "image_search" -> Icons.Outlined.ImageSearch
         "info" -> Icons.Outlined.Info
+        "ink_eraser" -> SymbolIcons.InkEraser
         "input" -> Icons.AutoMirrored.Outlined.Input
         "insert_drive_file" -> Icons.AutoMirrored.Outlined.InsertDriveFile
         "install_mobile" -> Icons.Outlined.InstallMobile

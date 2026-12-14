@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.icons.SymbolIcons
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.CropAspect
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.CropHandle
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.CropRect as CropWindow
@@ -101,7 +102,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import androidx.compose.material.icons.Icons
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoFixNormal
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.BorderStyle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Colorize
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Crop
@@ -585,7 +585,7 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
             ChoiceDetail(
                 icon = when (editorMode) {
                     EditorMode.CROP -> Icons.Outlined.Crop
-                    EditorMode.ERASE -> Icons.Outlined.AutoFixNormal
+                    EditorMode.ERASE -> SymbolIcons.InkEraser
                     EditorMode.RESTORE -> Icons.Outlined.Restore
                     EditorMode.COLOR -> Icons.Outlined.Colorize
                     EditorMode.BORDER -> Icons.Outlined.BorderStyle

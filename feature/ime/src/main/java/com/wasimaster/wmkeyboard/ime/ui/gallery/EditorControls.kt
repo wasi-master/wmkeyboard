@@ -43,13 +43,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wasimaster.wmkeyboard.core.icons.SymbolIcons
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.FormatAlignLeft
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AlignHorizontalCenter
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AlignHorizontalRight
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ArrowOutward
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoAwesome
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoFixNormal
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.BlurOn
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.WbTwilight
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Brush
@@ -305,7 +305,7 @@ private fun brushIcon(b: BrushKind): ImageVector = when (b) {
     BrushKind.MARKER -> Icons.Outlined.Highlight
     BrushKind.NEON -> Icons.Outlined.AutoAwesome
     BrushKind.ARROW -> Icons.Outlined.ArrowOutward
-    BrushKind.ERASER -> Icons.Outlined.AutoFixNormal
+    BrushKind.ERASER -> SymbolIcons.InkEraser
     BrushKind.BLUR -> Icons.Outlined.BlurOn
     BrushKind.PIXELATE -> Icons.Outlined.GridOn
 }

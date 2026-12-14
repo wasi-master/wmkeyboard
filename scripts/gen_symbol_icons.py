@@ -101,6 +101,8 @@ EXTRA = {
     "ShiftLockFilled": ("shift_lock", 1, False),
     "KeyboardPreviousLanguage": ("keyboard_previous_language", 0, False),
     "KeyboardKeys": ("keyboard_keys", 0, False),
+    # The eraser of the sticker and photo editors.
+    "InkEraser": ("ink_eraser", 0, False),
 }
 
 
