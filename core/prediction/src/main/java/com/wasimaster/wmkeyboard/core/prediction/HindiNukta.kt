@@ -13,7 +13,7 @@ package com.wasimaster.wmkeyboard.core.prediction
  * word that has it is Persian, Arabic or English and is said with an f, and
  * the native words said with ph are the ones listed.
  */
-internal object HindiNukta {
+object HindiNukta {
 
     private const val NUKTA = '़'
     private const val JA = 'ज'
