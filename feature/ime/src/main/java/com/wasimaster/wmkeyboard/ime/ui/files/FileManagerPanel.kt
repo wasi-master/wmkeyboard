@@ -1,8 +1,9 @@
 package com.wasimaster.wmkeyboard.ime.ui.files
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,10 +26,18 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -108,6 +117,9 @@ internal fun FileManagerPanel(
     // Read by the lists as they leave and come back; see ListScrolls.
     scrolls.covered = faceOpen
     ui.preview?.entry?.path?.let { scrolls.lastPreviewed = it }
+    val drag = remember { FileDrag() }
+    drag.ui = ui
+    var origin by remember { mutableStateOf(Offset.Zero) }
     val historyOpen = typing?.field == FilesTextField.SEARCH && typing.text.isBlank() && ui.query == null && !ui.filters.any
     PanelFocusTarget(
         panel = PanelMode.FILES,
@@ -129,7 +141,7 @@ internal fun FileManagerPanel(
     // A pick with no way in at all yet: what the grant is, and the picker that needs none.
     val noWayIn = ui.request != null && !ui.access && ui.trees.isEmpty()
 
-    androidx.compose.runtime.CompositionLocalProvider(LocalFilePlugins provides callbacks.plugins(), LocalListScrolls provides scrolls) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalFilePlugins provides callbacks.plugins(), LocalListScrolls provides scrolls, LocalFileDrag provides drag) {
         FullBleedTool(
             state = state,
             title = "",
@@ -157,7 +169,7 @@ internal fun FileManagerPanel(
                 }
             },
         ) {
-            Box(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
                 val info = ui.info
                 val preview = ui.preview
                 when {
@@ -183,7 +195,7 @@ internal fun FileManagerPanel(
                         } else {
                             Crumbs(ui, ui.pane, active = true, act)
                             Box(Modifier.weight(1f).fillMaxWidth()) {
-                                Listing(ui, ui.pane, active = true, compact = false, focusedRow = focusedRow, act = act)
+                                Listing(ui, ui.pane, index = 0, active = true, compact = false, focusedRow = focusedRow, act = act)
                             }
                         }
                         BottomBar(ui, act)
@@ -212,6 +224,7 @@ internal fun FileManagerPanel(
                     ui.clash?.let { ClashCard(it, Modifier.align(Alignment.Center), act) }
                 }
                 ConvertOverlay(ui.convert, act)
+                FileDragChip(drag, origin, Modifier.align(AbsoluteAlignment.TopLeft))
                 NoticeLine(ui.notice, ui.undo, Modifier.align(Alignment.TopCenter).padding(top = 8.dp), act)
             }
         }
@@ -293,7 +306,9 @@ private fun RowScope.TypingHeader(text: String, placeholder: String, pending: Bo
 /**
  * One of two lists side by side (8A). The active one is outlined in the
  * accent; a touch on the other makes it the active one first, then does
- * what it does.
+ * what it does. The touch is only watched for, on its way down to the list:
+ * a click handler here would take the lift, and the list would read its own
+ * tap as taken by something else, so no folder opened (#1846).
  */
 @Composable
 private fun PaneColumn(
@@ -306,21 +321,32 @@ private fun PaneColumn(
 ) {
     val kb = LocalKbTheme.current
     val active = index == ui.active
+    val drag = LocalFileDrag.current
+    val focus by rememberUpdatedState { act(FileAction.FocusPane(index)) }
     val paneAct: (FileAction) -> Unit = { action ->
-        if (!active) act(FileAction.FocusPane(index))
+        focus()
         act(action)
     }
+    DisposableEffect(drag, index) { onDispose { drag.panes.remove(index) } }
+    val dropHere = drag.target?.let { it.pane == index && it.row == null } == true
     val shape = RoundedCornerShape(12.dp)
     Column(
         modifier
             .fillMaxHeight()
             .clip(shape)
-            .border(1.5.dp, if (active) kb.accent.copy(alpha = 0.75f) else kb.secondaryText.copy(alpha = 0.22f), shape)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { act(FileAction.FocusPane(index)) },
+            .border(1.5.dp, if (active || dropHere) kb.accent.copy(alpha = 0.75f) else kb.secondaryText.copy(alpha = 0.22f), shape)
+            .then(if (dropHere) Modifier.background(kb.accent.copy(alpha = 0.10f)) else Modifier)
+            .onGloballyPositioned { drag.panes[index] = it.boundsInRoot() }
+            .pointerInput(index) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    focus()
+                }
+            },
     ) {
         Crumbs(ui, pane, active, paneAct)
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            Listing(ui, pane, active, compact = true, focusedRow = if (active) focusedRow else null, act = paneAct)
+            Listing(ui, pane, index, active, compact = true, focusedRow = if (active) focusedRow else null, act = paneAct)
         }
     }
 }

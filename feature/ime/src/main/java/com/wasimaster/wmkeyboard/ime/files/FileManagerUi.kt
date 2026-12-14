@@ -67,6 +67,8 @@ data class FileManagerUi(
     val selectedFolders: Set<String> = emptySet(),
     /** Bytes in the picked files (folders not counted), for the selection header. */
     val selectionBytes: Long = 0,
+    /** The list the selection was started in, so Copy to and Move to go to the other one whichever is active now. */
+    val selectionPane: Int = 0,
     /** A long press started it: a tap now picks anything, rather than opening a folder or taking a file. */
     val selecting: Boolean = false,
     /** What Copy or Move is carrying, until it is put down in a folder. */
@@ -104,9 +106,12 @@ data class FileManagerUi(
     val folder: String? get() = (view as? FileView.Folder)?.path
     val grid: Boolean get() = prefs.grid
 
-    /** With two lists, the folder the other one shows: where Copy and Move go. */
+    /** The list the picked files are in: the one the selection was started in, or the active one before there is any. */
+    val sourcePane: Int get() = (if (selection.isEmpty()) active else selectionPane).coerceIn(panes.indices)
+
+    /** With two lists, the folder the one without the picked files shows: where Copy and Move go. */
     val otherFolder: FileView.Folder?
-        get() = if (twoPanes) panes[1 - active.coerceIn(0, 1)].view as? FileView.Folder else null
+        get() = if (twoPanes) panes[1 - sourcePane.coerceIn(0, 1)].view as? FileView.Folder else null
 
     /** Whether Add can hand the selection over: files only, and no more than the tool takes. */
     val canPick: Boolean
@@ -372,6 +377,9 @@ sealed interface FileAction {
 
     /** A drag after a hold, over the list: everything from the held row to [to] is picked. */
     data class SelectRange(val from: Int, val to: Int) : FileAction
+
+    /** The picked files dragged onto a folder, or onto the other list: moved into [folder], called [label]. */
+    data class DropInto(val folder: String, val label: String) : FileAction
     data object SelectAll : FileAction
     data object InvertSelection : FileAction
     data class OpenFolder(val path: String) : FileAction

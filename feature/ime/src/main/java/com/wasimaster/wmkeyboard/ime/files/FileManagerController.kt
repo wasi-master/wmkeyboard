@@ -600,14 +600,14 @@ internal class FileManagerController(
             load(1)
         } else {
             loadJobs[1]?.cancel()
-            _state.update { it.copy(panes = listOf(it.pane), active = 0) }
+            _state.update { it.copy(panes = listOf(it.pane), active = 0, selectionPane = 0) }
         }
     }
 
     private fun swapPanes() {
         if (!_state.value.twoPanes) return
         host.haptic()
-        _state.update { it.copy(panes = it.panes.reversed(), active = 1 - it.active) }
+        _state.update { it.copy(panes = it.panes.reversed(), active = 1 - it.active, selectionPane = 1 - it.selectionPane.coerceIn(0, 1)) }
     }
 
     private fun focusPane(index: Int) {
@@ -622,6 +622,8 @@ internal class FileManagerController(
     private fun tap(entry: FileEntry) {
         val s = _state.value
         when {
+            // The list the picked files are going to: a folder there opens, so there is a folder to send them to.
+            s.selecting && s.twoPanes && entry.isDirectory && s.active != s.sourcePane -> openEntry(entry)
             s.selecting -> toggle(entry)
             entry.isDirectory -> openEntry(entry)
             // The tool on its own: a tap opens the file in the app for it (or
@@ -649,7 +651,12 @@ internal class FileManagerController(
             else -> s.selectedFolders + entry.path
         }
         _state.update {
-            it.copy(selection = next, selectedFolders = folders, selecting = it.selecting && next.isNotEmpty())
+            it.copy(
+                selection = next,
+                selectedFolders = folders,
+                selecting = it.selecting && next.isNotEmpty(),
+                selectionPane = it.sourcePane,
+            )
         }
         refreshSelectionBytes()
     }
@@ -675,7 +682,7 @@ internal class FileManagerController(
         host.haptic()
         val folders = s.entries.filter { it.isDirectory && it.path in next }.map { it.path }.toSet() +
             s.selectedFolders.filter { it in rangeBase }
-        _state.update { it.copy(selection = next, selectedFolders = folders, selecting = true) }
+        _state.update { it.copy(selection = next, selectedFolders = folders, selecting = true, selectionPane = it.sourcePane) }
         refreshSelectionBytes()
     }
 
@@ -689,6 +696,7 @@ internal class FileManagerController(
                 selection = it.selection + limited.map { e -> e.path },
                 selectedFolders = it.selectedFolders + limited.filter { e -> e.isDirectory }.map { e -> e.path },
                 selecting = true,
+                selectionPane = it.sourcePane,
             )
         }
         refreshSelectionBytes()
@@ -706,6 +714,7 @@ internal class FileManagerController(
                 selectedFolders = here.filter { e -> e.isDirectory && e.path in next }.map { e -> e.path }.toSet() +
                     it.selectedFolders.filter { p -> p !in herePaths },
                 selecting = next.isNotEmpty(),
+                selectionPane = it.sourcePane,
             )
         }
         refreshSelectionBytes()
@@ -930,9 +939,22 @@ internal class FileManagerController(
         val target = _state.value.otherFolder ?: return takeClip(move)
         val paths = _state.value.selection.toList()
         if (paths.isEmpty()) return
-        val origin = _state.value.folder
+        val origin = (_state.value.panes[_state.value.sourcePane].view as? FileView.Folder)?.path
         clearSelection()
         transfer(paths, target.path, move, origin, folderCrumbs(target, _state.value.volumes).lastOrNull()?.label.orEmpty())
+    }
+
+    /** The picked files dropped on a folder: a move, less whatever is there already (or is that folder). */
+    private fun dropInto(folder: String, label: String) {
+        val s = _state.value
+        val origin = (s.panes[s.sourcePane].view as? FileView.Folder)?.path
+        val paths = s.selection.filter { path ->
+            path != folder && if (DocFiles.isDoc(path)) origin != folder else File(path).parent != folder
+        }
+        if (paths.isEmpty()) return
+        host.haptic()
+        clearSelection()
+        transfer(paths, folder, move = true, origin = origin, label = label)
     }
 
     private fun paste() {
@@ -1691,6 +1713,7 @@ internal class FileManagerController(
             is FileAction.Tap -> tap(action.entry)
             is FileAction.Hold -> hold(action.entry)
             is FileAction.SelectRange -> selectRange(action.from, action.to)
+            is FileAction.DropInto -> dropInto(action.folder, action.label)
             FileAction.SelectAll -> selectAll()
             FileAction.InvertSelection -> invertSelection()
             is FileAction.OpenFolder -> openPath(action.path)
