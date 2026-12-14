@@ -995,12 +995,13 @@
     <string name="layout_editor_hold_as_laid_out_info">The keyboard usually adds entries to a popup: the press and hold shortcuts, accents, the letters of your other languages, your own hold symbols, and the marks on the full stop. Some settings also sort the entries. When this is on, the popup has only the entries you gave this key, in your order.\n\nThis turns on when you move or remove an entry that the keyboard added. Turn it off to let the keyboard add its entries again. The entries you kept stay in the key.\n\nAn email address or web address field still adds its own entries, such as .com, unless you put an ending such as .com in this popup yourself: then the popup keeps only the endings you gave it. To stop all of them, set Field adaptation to \"Exactly as laid out\". If the comma key opens emoji, the comma also stays in its popup.</string>
     <!-- Chip beside undo and redo that turns on picking several keys at once. -->
     <string name="layout_editor_multi_chip">Select several</string>
-    <string name="layout_editor_multi_caption">Press keys to pick them, and press one again to put it back. Keys side by side in one row move together, with the arrows or by dragging one of them.</string>
+    <string name="layout_editor_multi_caption">Press keys to pick them, and press one again to put it back. Keys side by side in one row move together, with the arrows or by dragging one of them, and two keys can be swapped.</string>
     <plurals name="layout_editor_multi_title">
         <item quantity="one"><xliff:g id="count" example="1">%d</xliff:g> key picked</item>
         <item quantity="other"><xliff:g id="count" example="4">%d</xliff:g> keys picked</item>
     </plurals>
     <string name="layout_editor_multi_done_desc">Stop picking several keys</string>
+    <string name="layout_editor_multi_swap_action">Swap them</string>
     <string name="layout_editor_multi_delete_action">Delete them</string>
     <string name="layout_editor_multi_move_caption">To move them together, pick keys that sit side by side in one row.</string>
     <string name="layout_editor_multi_section_look">For all of them</string>

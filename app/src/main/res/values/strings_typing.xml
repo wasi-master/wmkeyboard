@@ -1779,6 +1779,8 @@
     <string name="typing_key_swipe_add_subtitle">Pick a key, then what each swipe off it does</string>
     <string name="typing_key_swipe_key_title">Key to swipe from</string>
     <string name="typing_key_swipe_pad_hint">Tap a direction to choose what a short swipe that way does.</string>
+    <!-- Takes the swipes off the one key whose directions are open. -->
+    <string name="typing_key_swipe_clear_action">Remove this key\'s swipes</string>
     <string name="typing_key_swipe_preset_title">Add a preset</string>
     <string name="typing_key_swipe_preset_subtitle">Numbers, symbols, editing shortcuts or quick punctuation in one go</string>
     <string name="typing_key_swipe_preset_numbers">Numbers</string>

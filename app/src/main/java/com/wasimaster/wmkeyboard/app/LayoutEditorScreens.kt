@@ -3463,6 +3463,13 @@ internal fun KeyLayoutEditorScreen(
                     selectAfterEdit { multi = pasted.indices.mapTo(HashSet()) { KeyRef(last.row, last.col + 1 + it) } }
                 }
             },
+            // Two keys trade places, wherever in the layer each one sits.
+            onSwap = order.takeIf { it.size == 2 }?.let { (a, b) ->
+                {
+                    editDrawnRows(arranged.rowChanged(a.row) || arranged.rowChanged(b.row)) { swapKeysIn(it, a, b) }
+                    stepPushed = false
+                }
+            },
             onDelete = {
                 editDrawnRows(picked.any { arranged.rowChanged(it.row) }) { r ->
                     r.mapIndexed { i, row -> row.filterIndexed { c, _ -> KeyRef(i, c) !in picked } }
@@ -4457,6 +4464,27 @@ internal fun moveRunIn(rows: List<List<Key>>, run: KeyRun, target: KeyRef): List
     repeat(run.len) { out[run.row].removeAt(run.start) }
     out[target.row].addAll(target.col.coerceIn(0, out[target.row].size), keys)
     return out.map { it.toList() }
+}
+
+/**
+ * [rows] with the keys at [a] and [b] in each other's place. In one row they go
+ * whole, so a wide spacebar stays wide where it lands. Between two rows the
+ * width and the rows covered stay with the place, so both rows still fit.
+ */
+internal fun swapKeysIn(rows: List<List<Key>>, a: KeyRef, b: KeyRef): List<List<Key>> {
+    val first = rows.getOrNull(a.row)?.getOrNull(a.col) ?: return rows
+    val second = rows.getOrNull(b.row)?.getOrNull(b.col) ?: return rows
+    fun Key.inPlaceOf(other: Key): Key =
+        if (a.row == b.row) this else copy(width = other.width, rowSpan = other.rowSpan)
+    return rows.mapIndexed { r, row ->
+        row.mapIndexed { c, key ->
+            when (KeyRef(r, c)) {
+                a -> second.inPlaceOf(first)
+                b -> first.inPlaceOf(second)
+                else -> key
+            }
+        }
+    }
 }
 
 /**
@@ -7683,6 +7711,8 @@ private fun MultiKeySection(
     onMoveRow: (Int) -> Unit,
     onCopy: () -> Unit,
     onPaste: () -> Unit,
+    /** Null unless exactly two keys are picked. */
+    onSwap: (() -> Unit)?,
     onDelete: () -> Unit,
     onDone: () -> Unit,
     onChange: ((Key) -> Key) -> Unit,
@@ -7725,6 +7755,13 @@ private fun MultiKeySection(
             Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
             Text(stringResource(R.string.layout_editor_paste_key_action))
+        }
+        if (onSwap != null) {
+            TextButton(onClick = onSwap) {
+                Icon(Icons.Outlined.SwapHoriz, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(stringResource(R.string.layout_editor_multi_swap_action))
+            }
         }
         TextButton(onClick = onDelete) {
             Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))

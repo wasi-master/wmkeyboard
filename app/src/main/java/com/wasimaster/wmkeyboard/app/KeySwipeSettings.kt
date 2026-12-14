@@ -133,6 +133,10 @@ internal fun KeySwipeSettings(
                 layouts = layouts,
                 modes = modes,
                 onPick = { picking = it },
+                onClear = {
+                    editing = null
+                    scope.launch { repository.editKeySwipes { it - token } }
+                },
                 onDismiss = { editing = null },
             )
         } else {
@@ -183,6 +187,7 @@ private fun KeySwipeArmsDialog(
     layouts: List<LayoutSpec>,
     modes: List<KeyboardMode>,
     onPick: (FlickDirection) -> Unit,
+    onClear: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val nothing = stringResource(R.string.typing_finger_swipe_nothing_value)
@@ -250,6 +255,12 @@ private fun KeySwipeArmsDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(CommonR.string.common_done)) }
+        },
+        // This key alone; the group's own row takes the swipes off every key.
+        dismissButton = {
+            if (arms.isNotEmpty()) {
+                TextButton(onClick = onClear) { Text(stringResource(R.string.typing_key_swipe_clear_action)) }
+            }
         },
     )
 }
