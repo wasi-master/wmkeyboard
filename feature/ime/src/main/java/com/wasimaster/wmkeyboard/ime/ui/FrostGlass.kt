@@ -1155,9 +1155,15 @@ val LocalPopupBackdrop = staticCompositionLocalOf { PopupBackdrop() }
 /** Blur under an open glass popup, the same 8 dp FrostKeys uses. */
 private const val POPUP_BACKDROP_BLUR_DP = 8f
 
-/** Whether a glass popup can blur the board under it: Android 12+ (`RenderEffect`), motion allowed. */
-private fun KbTheme.popupBackdropBlurs(surface: FrostSurface): Boolean =
-    frost?.has(surface) == true && !reduceMotion && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+/**
+ * Whether a glass popup blurs the board under it: Android 12+ (`RenderEffect`),
+ * motion allowed, and the theme's Blur the keys behind popups on (#1855).
+ */
+private fun KbTheme.popupBackdropBlurs(surface: FrostSurface): Boolean {
+    val glass = frost ?: return false
+    return glass.has(surface) && glass.blurBehindPopups && !reduceMotion &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+}
 
 /** Counts this popup into [LocalPopupBackdrop] while [visible] and the theme makes [surface] glass. */
 @Composable

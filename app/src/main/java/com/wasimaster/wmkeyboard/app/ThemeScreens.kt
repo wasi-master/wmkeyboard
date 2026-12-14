@@ -335,6 +335,10 @@ import com.wasimaster.wmkeyboard.core.theme.withChangesOf
 import com.wasimaster.wmkeyboard.core.theme.popupOnKeyOrNull
 import com.wasimaster.wmkeyboard.core.theme.PopupHighlight
 import com.wasimaster.wmkeyboard.core.theme.popupHighlightShape
+import com.wasimaster.wmkeyboard.core.theme.DEFAULT_PRESSED_HIGHLIGHT_WIDTH_DP
+import com.wasimaster.wmkeyboard.core.theme.PRESSED_HIGHLIGHT_WIDTH_RANGE
+import com.wasimaster.wmkeyboard.core.theme.pressedKeyLook
+import com.wasimaster.wmkeyboard.core.theme.withPressedKey
 import com.wasimaster.wmkeyboard.core.theme.withPopupHighlight
 import com.wasimaster.wmkeyboard.core.theme.EFFECT_DURATION_RANGE
 import com.wasimaster.wmkeyboard.core.theme.EFFECT_GRAVITY_RANGE
@@ -1142,6 +1146,8 @@ internal fun KeyShapePickerDialog(
     // card with no outline is its text floating over the board. The key
     // shape picker is the one caller that passes true.
     offerNone: Boolean = false,
+    // What leaving it to [onAuto] is called, where it names no safe shape.
+    @StringRes autoLabel: Int = R.string.theme_shape_auto_safe_label,
 ) {
     val scroll = rememberScrollState()
     // Where the grid sits in the column and where the picked tile sits in the
@@ -1168,7 +1174,7 @@ internal fun KeyShapePickerDialog(
                         RadioButton(selected = selected == null, onClick = { onAuto() })
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            stringResource(R.string.theme_shape_auto_safe_label),
+                            stringResource(autoLabel),
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -3824,6 +3830,7 @@ private fun ThemeEditorContent(
     val hasOneHandedFill = look.watch { it.oneHandedPanelBackground != null }
     val hasKeyBorder = look.watch { it.keyBorderColor != null }
     val hasKeyShadow = look.watch { it.keyElevationDp > 0f }
+    val hasPressedHighlight = look.watch { it.pressedKeyLook?.highlight != null }
     val texturedSlots = look.watch { t -> KeyTextureSlot.entries.filter { it.pathIn(t) != null }.toSet() }
     val overrideIds = look.watch { it.keyOverrides.keys.sorted() }
     val decals = look.watch { it.decals }
@@ -5175,6 +5182,34 @@ private fun ThemeEditorContent(
                 look.watch { it.pressedKeyBackground }, fallback = look.watch { it.effectivePressed() },
                 onChange = { update { t -> t.copy(pressedKeyBackground = it) } },
             )
+        }
+        // The held key's shape, and what shows round it (#1855).
+        item(level = SettingLevel.STANDARD) {
+            PressedKeyShapeRow(
+                selected = look.watch { it.pressedKeyLook?.shapeKind },
+                keyShape = look.watch { it.keyShape },
+                radiusDp = look.watchWith { s, t -> t.keyCornerRadiusDp ?: s.keyCornerRadiusDp },
+            ) { kind -> update { t -> t.withPressedKey { it.copy(shape = kind?.name) } } }
+        }
+        item(level = SettingLevel.STANDARD) {
+            NullableColorRow(
+                R.string.theme_pressed_highlight_title,
+                look.watch { it.pressedKeyLook?.highlight },
+                fallback = look.watch { it.accent },
+                supportsAlpha = true,
+                info = stringResource(R.string.theme_pressed_highlight_body),
+                onChange = { color -> update { t -> t.withPressedKey { it.copy(highlight = color) } } },
+            )
+        }
+        item(visible = hasPressedHighlight, level = SettingLevel.STANDARD) {
+            SliderRow(
+                R.string.theme_pressed_highlight_width_title,
+                value = look.watch { it.pressedKeyLook?.highlightWidthDp ?: DEFAULT_PRESSED_HIGHLIGHT_WIDTH_DP },
+                range = PRESSED_HIGHLIGHT_WIDTH_RANGE,
+                display = { "%.1f dp".format(it) },
+            ) { width ->
+                update { t -> t.withPressedKey { it.copy(highlightWidthDp = (width * 10).roundToInt() / 10f) } }
+            }
         }
         // The labels while held (Telegram 7588): a pressed face far from the
         // key's own needs a label colour of its own, per class.
@@ -6920,7 +6955,17 @@ private fun ThemeGlassGroup(look: OpenLook, edits: ThemeEdits) {
                     info = stringResource(R.string.theme_glass_blur_strength_body),
                 ) { updateFrost { f -> f.copy(windowBlurRadiusDp = it.roundToInt()) } }
             }
-            item(visible = frost.windowBlur, level = SettingLevel.ADVANCED) {
+            // #1855: the popup over sharp keys, for someone who reads the key
+            // row while sliding over the alternates.
+            item(level = SettingLevel.STANDARD) {
+                ToggleSetting(
+                    R.string.theme_glass_popup_blur_title,
+                    stringResource(R.string.theme_glass_popup_blur_subtitle),
+                    checked = frost.blurBehindPopups,
+                    info = stringResource(R.string.theme_glass_popup_blur_info),
+                ) { on -> updateFrost { it.copy(blurBehindPopups = on) } }
+            }
+            item(visible = frost.windowBlur || !frost.blurBehindPopups, level = SettingLevel.ADVANCED) {
                 SliderRow(
                     R.string.theme_glass_fallback_title,
                     value = frost.fallbackOpacity,

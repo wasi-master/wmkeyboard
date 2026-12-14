@@ -458,6 +458,13 @@
     <string name="theme_enter_key_title">Enter key</string>
     <string name="theme_enter_key_icon_title">Enter key icon</string>
     <string name="theme_pressed_key_title">Pressed key</string>
+    <!-- Theme editor, Keys: the shape a key takes while a finger holds it, and
+         the ring of colour that shows round that shape. -->
+    <string name="theme_pressed_key_shape_title">Shape while pressed</string>
+    <string name="theme_pressed_key_shape_same">Same as the key</string>
+    <string name="theme_pressed_highlight_title">Highlight around a pressed key</string>
+    <string name="theme_pressed_highlight_body">While you hold a key, this color fills the key\'s usual shape and the pressed key is drawn a little smaller inside it, so the color shows all around. With Shape while pressed set to Pill, that is a pill with a rounded highlight around it.</string>
+    <string name="theme_pressed_highlight_width_title">Highlight width</string>
     <string name="theme_pressed_key_text_title">Pressed key text</string>
     <string name="theme_pressed_modifier_key_text_title">Pressed function key text</string>
     <string name="theme_pressed_enter_key_text_title">Pressed Enter icon</string>
@@ -627,7 +634,10 @@
     <string name="theme_glass_blur_strength_title">Blur strength</string>
     <string name="theme_glass_blur_strength_body">How far the system blurs the app behind the board, and the keys behind a popup or menu.</string>
     <string name="theme_glass_fallback_title">Board opacity without blur</string>
-    <string name="theme_glass_fallback_body">The least opaque the board is drawn when the phone cannot blur behind it: an older Android, battery saver, the floating keyboard. The keys were made over a blur, and this keeps them readable without one.</string>
+    <string name="theme_glass_fallback_body">The least opaque the board is drawn when the phone cannot blur behind it: an older Android, battery saver, the floating keyboard. The keys were made over a blur, and this keeps them readable without one. Glass popups and menus use it too while the keys behind them are not blurred.</string>
+    <string name="theme_glass_popup_blur_title">Blur the keys behind popups</string>
+    <string name="theme_glass_popup_blur_subtitle">The whole keyboard softens while a glass popup or menu is open over it. Android 12 and later</string>
+    <string name="theme_glass_popup_blur_info">Softens every key while a glass popup or menu is open, so the popup stands out over them. Turn this off to keep the keys sharp while you hold a key and slide over its popup. The popup is then drawn at least as opaque as Board opacity without blur, so you can still read it over the keys.</string>
     <string name="theme_glass_surfaces_label">Glass surfaces</string>
     <string name="theme_glass_surface_keys">Letter keys</string>
     <string name="theme_glass_surface_modifier_keys">Modifier keys</string>

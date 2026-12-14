@@ -1385,6 +1385,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Circle on chips — Draws a pill, so short and long labels get the same outline; a square chip is still a circle
     - Menu and card shapes — List popups and panel cards; auto-derive safely from popup/chip shape
     - Long-press highlight shape — Circle (the popup's own shape, as before), square, or border only; travels with the theme
+    - Held key's shape and highlight — A key takes another shape while held (a square that turns into a pill), with a ring of colour around it at a width you set; travels with the theme (#1855)
+    - Keys stay sharp behind glass popups `UNCOMMON` — Switch off the blur the whole keyboard takes while a glass popup or menu is open (#1855)
     - Safe container rule — Decorative shapes fall back to rounded on text surfaces unless explicitly set
   - Corner radii overrides — Key, popup and tool radii; null follows the global appearance sliders
     - Chip radius — Own override, defaults to a 12dp soft rectangle

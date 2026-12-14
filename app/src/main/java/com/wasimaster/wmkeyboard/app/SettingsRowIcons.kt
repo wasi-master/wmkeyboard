@@ -3091,6 +3091,10 @@ internal object SettingsRowIcons {
         put(R.string.theme_motion_wobble_title) { Icons.Outlined.Waves }
         put(R.string.theme_motion_scale_title) { Icons.Outlined.FormatSize }
         put(R.string.theme_popup_highlight_shape_title) { Icons.Outlined.Highlight }
+        put(R.string.theme_pressed_key_shape_title) { Icons.Outlined.Category }
+        put(R.string.theme_pressed_highlight_title) { Icons.Outlined.Highlight }
+        put(R.string.theme_pressed_highlight_width_title) { Icons.Outlined.LineWeight }
+        put(R.string.theme_glass_popup_blur_title) { Icons.Outlined.BlurOn }
 
         // ---- AI, search and reading tools ----
         put(R.string.toolai_ai_fallback_title) { Icons.Outlined.Autorenew }

@@ -30995,6 +30995,9 @@ internal fun KeyButton(
             ?.let { elevationFor(it, kb.keyElevation) }
             ?: kb.keyElevation
         ).takeIf { visual.background.alpha >= 1f && skinSlot == null } ?: 0.dp
+    // The theme's shape and highlight for a held key (#1855). A skin has its
+    // own art for a press, and a honeycomb tile keeps its place in the comb.
+    val heldLook = LocalPressedKey.current?.takeIf { skinSlot == null && visual.faceShape == null }
 
     // Outer box = full grid cell and the touch target; inner box = the
     // visible key, inset by the gap. Presses in the gap between keys land
@@ -31318,7 +31321,11 @@ internal fun KeyButton(
                     // The theme's shadow colour, where it has one; both halves
                     // of the platform shadow take it (Android 9 and up).
                     val shadow = kb.keyShadow ?: DefaultShadowColor
-                    Modifier.shadow(keyElevation, keyShape.forShadow(), clip = false, ambientColor = shadow, spotColor = shadow)
+                    if (heldLook != null) {
+                        Modifier.restingKeyShadow(keyElevation, keyShape, shadow, pressed)
+                    } else {
+                        Modifier.shadow(keyElevation, keyShape.forShadow(), clip = false, ambientColor = shadow, spotColor = shadow)
+                    }
                 } else {
                     Modifier
                 }
@@ -31427,6 +31434,21 @@ internal fun KeyButton(
                         hue = keyBounds.value.left / density / 2f,
                     )
                 }
+                val held = heldLook?.let {
+                    val shape = if (it.shape == null) {
+                        keyShape
+                    } else {
+                        kb.keyShape(keyGapH(settings).value, it.shape, visual.cornerRadiusDp)
+                    }
+                    PressedKeyPaint.of(
+                        it, shape, outline, size, layoutDirection, this,
+                        fill = visual.pressedBackground,
+                        textures = textures,
+                        overrideId = visual.overrideId,
+                        border = visual.borderColor ?: kb.keyBorder?.takeIf { faces && kb.keyBorderWidthDp > 0f },
+                        borderWidth = faceBorderWidthDp(visual, kb).dp,
+                    )
+                }
                 onDrawBehind {
                     val down = pressed.value
                     val halo = if (down) heldGlow else glowColor
@@ -31450,6 +31472,10 @@ internal fun KeyButton(
                                 CornerRadius(glowCorner + grow),
                             )
                         }
+                    }
+                    if (down && held != null) {
+                        held.draw(this)
+                        return@onDrawBehind
                     }
                     glass?.draw(this, down)
                     if (skin != null) {
@@ -31487,14 +31513,12 @@ internal fun KeyButton(
                 run {
                     val border = (visual.borderColor ?: kb.keyBorder?.takeIf { kb.keysHaveFaces })
                         ?.takeIf { skinSlot == null }
-                    val width = if (visual.borderColor != null) {
-                        maxOf(kb.keyBorderWidthDp, 1.5f)
-                    } else {
-                        kb.keyBorderWidthDp
-                    }
+                    val width = faceBorderWidthDp(visual, kb)
                     if (border != null && width > 0f && keyShape is HexFaceShape) {
                         // A honeycomb face draws its own (#1391).
                         Modifier.hexFaceBorder(width.dp, border, keyShape)
+                    } else if (border != null && width > 0f && heldLook != null) {
+                        Modifier.restingKeyBorder(width.dp, border, keyShape, pressed)
                     } else if (border != null && width > 0f) {
                         Modifier.border(width.dp, border, keyShape)
                     } else {

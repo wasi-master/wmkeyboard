@@ -148,6 +148,21 @@ data class FrostSpec(
      * while the picture is off the keys, like [pictureKeys].
      */
     val keyPicture: String? = null,
+    /**
+     * How a key looks while it is held: its shape and the highlight round it
+     * (#1855). Null is the press every theme had before, a change of colour
+     * only. Nothing to do with glass, and here for the same reason as
+     * [beforeImage]. Read and written through [pressedKeyLook] and
+     * [withPressedKey].
+     */
+    val pressedKey: PressedKeySpec? = null,
+    /**
+     * Whether the board softens while a glass popup or menu is open over it
+     * (#1855), so the popup reads as a pane over blurred keys. Off leaves the
+     * keys sharp, and the popup is drawn at least [fallbackOpacity] opaque to
+     * stay readable over them.
+     */
+    val blurBehindPopups: Boolean = true,
 ) {
     val glassStyle: FrostStyle
         get() = FrostStyle.entries.firstOrNull { it.name.equals(style, ignoreCase = true) } ?: FrostStyle.FROSTED
@@ -511,6 +526,7 @@ fun ThemeSpec.withPictureOnKeys(on: Boolean): ThemeSpec {
                     pictureKeys = null,
                     keyPicture = null,
                     popupHighlight = null,
+                    pressedKey = null,
                 ),
             )
         val popups = if (frost?.enabled == true) POPUP_SURFACES.filter { it in current.surfaces } else emptyList()
@@ -550,6 +566,8 @@ fun ThemeSpec.withPictureOnKeys(on: Boolean): ThemeSpec {
                 pictureKeys = current.pictureKeys,
                 keyPicture = current.keyPicture,
                 popupHighlight = current.popupHighlight,
+                pressedKey = current.pressedKey,
+                blurBehindPopups = current.blurBehindPopups,
             ) ?: current.withoutPictureDressing(),
             keyBackground = before?.key ?: keyBackground.restored(),
             modifierKeyBackground = before?.modifierKey ?: modifierKeyBackground.restored(),
@@ -632,6 +650,8 @@ fun ThemeSpec.dressedForGlass(preset: FrostPreset): ThemeSpec {
             pictureKeys = current.pictureKeys,
             keyPicture = current.keyPicture,
             popupHighlight = current.popupHighlight,
+            pressedKey = current.pressedKey,
+            blurBehindPopups = current.blurBehindPopups,
         ),
         keyBackground = keyBackground.atMost(preset.keyAlpha),
         modifierKeyBackground = modifierKeyBackground.atMost(preset.modifierAlpha),

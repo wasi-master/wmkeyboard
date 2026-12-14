@@ -685,6 +685,8 @@ data class KbFrost(
     val uncut: KbUncut? = null,
     /** The keys' own picture while the picture is on them, or null for the background image; see `FrostSpec.keyPicture`. */
     val keyPicture: String? = null,
+    /** The board softens under an open glass popup; see `FrostSpec.blurBehindPopups`. */
+    val blurBehindPopups: Boolean = true,
 ) {
     fun has(surface: FrostSurface): Boolean = surface in surfaces
 
@@ -1563,6 +1565,7 @@ internal fun resolveFrost(spec: FrostSpec, dark: Boolean): KbFrost? {
             )
         },
         keyPicture = spec.keyPicture?.takeIf { spec.cutout },
+        blurBehindPopups = spec.blurBehindPopups,
     )
 }
 
@@ -2090,6 +2093,8 @@ fun KeyboardThemeProvider(
     val fontTheme = remember(settings, darkSlot) { settings.activeThemeSpec(darkSlot) }
     // The long-press highlight's shape, from the same theme; see [LocalPopupHighlight].
     val popupHighlight = remember(fontTheme) { popupHighlightOf(fontTheme) }
+    // And the held key's shape and highlight; see [LocalPressedKey].
+    val pressedKey = remember(fontTheme) { pressedKeyOf(fontTheme) }
     val axesOf: (String, Boolean, FontRole) -> Map<String, Float> = remember(settings.fontAxes, fontTheme, scriptId) {
         { id, latinSide, role -> boardFontAxes(settings, fontTheme, scriptId, id, latinSide, role) }
     }
@@ -2308,6 +2313,7 @@ fun KeyboardThemeProvider(
             LocalScriptLabelFont provides scriptLabelFont,
             LocalBoardFonts provides boardFonts,
             LocalPopupHighlight provides popupHighlight,
+            LocalPressedKey provides pressedKey,
             content = content,
         )
     }
