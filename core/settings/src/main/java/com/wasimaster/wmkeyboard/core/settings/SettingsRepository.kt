@@ -25520,7 +25520,7 @@ class SettingsRepository(private val context: Context) {
                     parsed.cancel()
                 }
                 reader.join()
-            }
+            } }
             if (appVersion == null) {
                 ConfigImportResult.NotABackup
             } else {
