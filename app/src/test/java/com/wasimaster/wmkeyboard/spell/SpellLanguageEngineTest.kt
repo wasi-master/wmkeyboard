@@ -27,12 +27,16 @@ class SpellLanguageEngineTest {
     /** "eggyüt" for "együtt" is the kind of misspelling a counted list picks up. */
     private val words = listOf("számítógép" to 9_000, "egyelőre" to 8_000, "eggyüt" to 500, "együtt" to 20_000)
 
-    private fun hungarian(checker: WordChecker): SpellLanguage {
-        val lexicon = UserLexicon(null)
+    private fun hungarian(
+        checker: WordChecker,
+        lexicon: UserLexicon = UserLexicon(null),
+        androidWords: List<String> = emptyList(),
+    ): SpellLanguage {
         val engine = SuggestionEngine(PackedTrie.EMPTY, BengaliPhoneticIndex(emptyList()), lexicon).apply {
             englishSources = false
             customDictionary = PackedTrie.of(words)
             primaryLanguageId = "hu"
+            systemDictionary = PackedTrie.of(androidWords.map { it to 1 })
         }
         return SpellLanguage(engine, lexicon, checker, setOf(UnicodeScript.LATIN))
     }
@@ -60,6 +64,20 @@ class SpellLanguageEngineTest {
         val hu = hungarian(WordChecker.NONE)
         assertEquals(Speller.Verdict.RIGHT, hu.judge("eggyüt", enginesFirst = true))
         assertEquals(Speller.Verdict.WRONG, hu.judge("számítógéq", enginesFirst = true))
+    }
+
+    @Test
+    fun anAbbreviationInThePersonalDictionaryIsRightWithItsStopCutOff() {
+        val lexicon = UserLexicon(null).apply { addWord("p.m.") }
+        val hu = hungarian(WordChecker.NONE, lexicon, androidWords = listOf("stb.", "wasi"))
+        for (word in listOf("p.m", "P.M", "stb", "Wasi")) {
+            assertEquals(word, Speller.Verdict.RIGHT, hu.judge(word, enginesFirst = false))
+        }
+        // The user's words stand where a speller overrules the lists, too.
+        val strict = hungarian(SlowChecker(emptySet()), lexicon, androidWords = listOf("stb."))
+        assertEquals(Speller.Verdict.RIGHT, strict.judge("p.m", enginesFirst = true))
+        assertEquals(Speller.Verdict.RIGHT, strict.judge("stb", enginesFirst = true))
+        assertEquals(Speller.Verdict.WRONG, strict.judge("eggyüt", enginesFirst = true))
     }
 
     @Test

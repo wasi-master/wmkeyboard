@@ -114,6 +114,10 @@ class HarperSpellCheckerService : SpellCheckerService() {
         @Volatile
         private var options = SpellCheckerSettings()
 
+        /** Use the Android dictionary, the same setting the keyboard goes by. */
+        @Volatile
+        private var systemWords = true
+
         /**
          * Down until the stored settings have been read once. The host keeps
          * the first answers it gets, so a check that came earlier waits a
@@ -172,6 +176,7 @@ class HarperSpellCheckerService : SpellCheckerService() {
                     dialectOrdinal = ordinal
                     noSuggestionsUi = settings.spellCheckerNoSuggestions
                     options = settings.spellChecker
+                    systemWords = settings.suggestionStrip.useSystemDictionary
                     languageIds = if (settings.spellChecker.allLanguages) {
                         (listOf(langId) + settings.enabledLanguages.map { it.id }).distinct()
                     } else {
@@ -211,7 +216,7 @@ class HarperSpellCheckerService : SpellCheckerService() {
 
         private fun <T> withLanguages(block: (List<SpellLanguage>) -> T): T {
             settingsRead.await(SETTINGS_WAIT_MS, TimeUnit.MILLISECONDS)
-            return OpenSpellLanguages.use(context, languageIds, block)
+            return OpenSpellLanguages.use(context, languageIds, systemWords, block)
         }
 
         /**
@@ -269,7 +274,7 @@ class HarperSpellCheckerService : SpellCheckerService() {
         private fun checkWord(raw: String, languages: List<SpellLanguage>, limit: Int): SuggestionsInfo {
             val word = raw.trim().trim('\'', '’')
             if (!word.any(Char::isLetter) || word.any(Char::isDigit)) return SuggestionsInfo(0, EMPTY)
-            if (!isLongEnough(word, options.minWordLength)) return SuggestionsInfo(0, EMPTY)
+            if (!isLongEnough(word, options.minWordLength) || isDottedLetters(word)) return SuggestionsInfo(0, EMPTY)
             if (languages.isEmpty()) return SuggestionsInfo(0, EMPTY)
             // A word that is one of the user's contacts is spelled right by
             // definition: never flag a name the phone knows.

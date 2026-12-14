@@ -13,6 +13,7 @@ import com.wasimaster.wmkeyboard.core.prediction.HunspellRuntime
 import com.wasimaster.wmkeyboard.core.prediction.MappedTrie
 import com.wasimaster.wmkeyboard.core.prediction.PackedTrie
 import com.wasimaster.wmkeyboard.core.prediction.SuggestionEngine
+import com.wasimaster.wmkeyboard.core.prediction.SystemUserDictionary
 import com.wasimaster.wmkeyboard.core.prediction.UserLexicon
 import com.wasimaster.wmkeyboard.core.prediction.VoikkoRuntime
 import com.wasimaster.wmkeyboard.core.prediction.WordChecker
@@ -60,13 +61,19 @@ internal object OpenSpellLanguages {
 
     /**
      * Runs [block] with the languages [ids] that can be checked, in order.
-     * None of them is closed before it returns. Opens files: never on the
-     * main thread.
+     * With [systemWords], the words in Android's own dictionary are right in
+     * all of them. None of them is closed before it returns. Opens files:
+     * never on the main thread.
      */
-    fun <T> use(context: Context, ids: List<String>, block: (List<SpellLanguage>) -> T): T {
+    fun <T> use(
+        context: Context,
+        ids: List<String>,
+        systemWords: Boolean,
+        block: (List<SpellLanguage>) -> T,
+    ): T {
         val languages = synchronized(lock) {
             users++
-            ids.mapNotNull { id -> runCatching { opened(context, id) }.getOrNull() }
+            ids.mapNotNull { id -> runCatching { opened(context, id, systemWords) }.getOrNull() }
         }
         try {
             return block(languages)
@@ -85,17 +92,17 @@ internal object OpenSpellLanguages {
         synchronized(lock) { if (users == 0) closeAll() }
     }
 
-    private fun opened(context: Context, langId: String): SpellLanguage? {
+    private fun opened(context: Context, langId: String, systemWords: Boolean): SpellLanguage? {
         val now = SystemClock.elapsedRealtime()
         val held = open[langId]
         if (held != null && now - held.checkedAt < RECHECK_MS) return held.language
-        val signature = signatureOf(context, langId)
+        val signature = signatureOf(context, langId, systemWords)
         if (held != null && held.signature == signature) {
             held.checkedAt = now
             return held.language
         }
         if (held != null) retired += held
-        val (language, close) = openLanguage(context, langId)
+        val (language, close) = openLanguage(context, langId, systemWords)
         open[langId] = Opened(signature, language, close, now)
         return language
     }
@@ -129,11 +136,13 @@ internal object OpenSpellLanguages {
 
     /**
      * Everything a language is opened from, so a list or a speller added,
-     * replaced, switched off or deleted is noticed. Learned words are not in
+     * replaced, switched off or deleted is noticed. So are the words in
+     * Android's dictionary: "Add to dictionary" in the menu of a marked word
+     * puts the word there, and the mark has to go. Learned words are not in
      * it: they change with every sentence, and are read again when the
      * language is next opened.
      */
-    private fun signatureOf(context: Context, langId: String): String {
+    private fun signatureOf(context: Context, langId: String, systemWords: Boolean): String {
         if (!isUnlocked(context)) return LOCKED
         val filesDir = context.filesDir
         val lists = CustomDictionaries.lists(filesDir, langId) + DictionaryStore.downloadedFile(filesDir, langId)
@@ -144,11 +153,16 @@ internal object OpenSpellLanguages {
             HunspellRuntime.signatureOf(hunspellFiles(filesDir, langId)),
             DivvunRuntime.signatureOf(filesDir, langId),
             VoikkoRuntime.signatureOf(filesDir, langId),
+            if (systemWords) SystemUserDictionary.spellings(context).joinToString("\n") else "",
         ).joinToString("\n\n")
     }
 
     /** [langId] with what it was opened from to give back, or null when there is nothing to check it with. */
-    private fun openLanguage(context: Context, langId: String): Pair<SpellLanguage?, () -> Unit> {
+    private fun openLanguage(
+        context: Context,
+        langId: String,
+        systemWords: Boolean,
+    ): Pair<SpellLanguage?, () -> Unit> {
         val unlocked = isUnlocked(context)
         val own = ownWordList(context, langId, unlocked)
         val imported = if (unlocked) CustomDictionaries.trie(context.filesDir, langId) else PackedTrie.EMPTY
@@ -170,6 +184,7 @@ internal object OpenSpellLanguages {
             }
         }
         engine.primaryLanguageId = langId
+        if (systemWords && unlocked) engine.systemDictionary = SystemUserDictionary.words(context).source
         val sample = (own ?: imported).topWords(SCRIPT_SAMPLE_WORDS)
         val scripts = scriptsOf(sample).ifEmpty { registeredScripts(langId) }
         return SpellLanguage(engine, lexicon, checker, scripts) to close

@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.spell
 import com.wasimaster.wmkeyboard.core.prediction.SuggestionEngine
 import com.wasimaster.wmkeyboard.core.prediction.UserLexicon
 import com.wasimaster.wmkeyboard.core.prediction.WordChecker
+import com.wasimaster.wmkeyboard.core.prediction.WordKey
 import java.lang.Character.UnicodeScript
 
 /** One language the system spell checker asks about a word. */
@@ -59,11 +60,20 @@ class SpellLanguage(
     }
 
     private fun knows(word: String, enginesFirst: Boolean): Boolean {
+        // The full stop that ends an abbreviation is cut off before the word
+        // gets here, so "etc." in the dictionary has to answer for "etc".
+        if (isUsersOwn(word) || isUsersOwn("$word.")) return true
         if (hasChecker) {
             if (checker.acceptsWaiting(word)) return true
-            if (enginesFirst) return lexicon.contains(word.lowercase())
+            if (enginesFirst) return false
         }
         return synchronized(engine) { engine.isKnownWord(word) }
+    }
+
+    /** Whether the keyboard's personal dictionary or Android's holds [word]. */
+    private fun isUsersOwn(word: String): Boolean {
+        val key = WordKey.of(word)
+        return lexicon.contains(key) || engine.systemDictionary.contains(key)
     }
 
     override fun suggestions(word: String, limit: Int, enginesFirst: Boolean): List<String> {
@@ -123,5 +133,14 @@ fun spell(word: String, spellers: List<Speller>, limit: Int, enginesFirst: Boole
 /** Whether [word] is at least [minLength] letters long, counted as a reader counts them. */
 fun isLongEnough(word: String, minLength: Int): Boolean =
     minLength <= 1 || word.codePoints().toArray().count { Character.isLetter(it) } >= minLength
+
+/**
+ * Whether [word] is single letters with full stops between them: a.m, U.S, e.g.
+ * No word list is cut that way, so none can say one of these is wrong.
+ */
+fun isDottedLetters(word: String): Boolean {
+    val parts = word.removeSuffix(".").split('.')
+    return parts.size > 1 && parts.all { it.codePointCount(0, it.length) == 1 && Character.isLetter(it.codePointAt(0)) }
+}
 
 private const val SUGGESTING_LANGUAGES = 3

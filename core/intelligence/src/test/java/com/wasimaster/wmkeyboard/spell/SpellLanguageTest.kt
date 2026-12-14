@@ -58,6 +58,11 @@ class SpellLanguageTest {
         )
     }
 
+    @Test fun lettersWithStopsBetweenThemAreNoTypo() {
+        for (word in listOf("a.m", "p.m.", "U.S", "U.S.A", "e.g", "т.е")) assertTrue(word, isDottedLetters(word))
+        for (word in listOf("a", "a.", "etc.", "t.co", "a..m", "helo.wrld")) assertFalse(word, isDottedLetters(word))
+    }
+
     @Test fun shortWordsAreCountedInLetters() {
         assertTrue(isLongEnough("a", 1))
         assertFalse(isLongEnough("az", 3))
