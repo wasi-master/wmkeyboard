@@ -199,6 +199,10 @@
     <string name="floating_button_over_keyboard_title">Float over the keyboard</string>
     <string name="floating_button_over_keyboard_subtitle">Stay where you put it, even over the keys. Only the button takes a touch; the keys around it still type</string>
     <string name="floating_button_over_keyboard_info">The button stays where you put it, even when that place is over the keys. Only the button itself takes a touch, and the keys around it still type. With this off, the button moves up when the keyboard opens.</string>
+    <string name="floating_button_stay_away_title">Stay with other keyboards</string>
+    <string name="floating_button_stay_away_subtitle">Keep the button on screen after you switch to another keyboard</string>
+    <string name="floating_button_stay_away_subtitle_service">Needs the system buttons service on in Android\'s accessibility settings</string>
+    <string name="floating_button_stay_away_info">Android stops WM Keyboard when you pick another keyboard, and the button goes with it. With this on, the system buttons service draws the button instead. Opening the keyboard or a tool from it switches back to WM Keyboard first, then does what you pressed. The system buttons and opening an app work without switching.</string>
     <string name="floating_button_landscape_title">Hide in landscape</string>
     <string name="floating_button_landscape_subtitle">Keep games and videos clear of the button</string>
     <string name="floating_button_landscape_info">Hides the floating button while the phone is held sideways, so it does not cover a game or a video.</string>

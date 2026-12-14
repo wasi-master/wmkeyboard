@@ -995,6 +995,7 @@ internal object SettingsRowIcons {
         put(R.string.floating_button_while_typing_title) { Icons.Outlined.Keyboard }
         put(R.string.floating_button_over_keyboard_title) { Icons.Outlined.Layers }
         put(R.string.floating_button_landscape_title) { Icons.Outlined.ScreenRotation }
+        put(R.string.floating_button_stay_away_title) { Icons.Outlined.PushPin }
         put(R.string.floating_button_haptics_title) { Icons.Outlined.Vibration }
         put(R.string.floating_button_reset_position_title) { Icons.Outlined.Restore }
         put(R.string.layout_reset_sizing_title) { Icons.Outlined.Restore }

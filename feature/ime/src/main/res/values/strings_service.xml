@@ -346,6 +346,9 @@
     <string name="ime_floating_dismiss_target">Drop here to hide the button</string>
     <string name="ime_floating_menu_empty">The quick menu is empty. Add actions to it in the floating button settings.</string>
     <string name="ime_floating_button_hidden_toast">Floating button hidden until the keyboard next opens</string>
+    <!-- The button while another keyboard is in use (Stay with other keyboards). -->
+    <string name="ime_floating_away_hidden">Floating button hidden until you switch keyboards again</string>
+    <string name="ime_floating_away_failed">Android did not switch to WM Keyboard. Pick it in Android\'s keyboard list and try again.</string>
     <string name="ime_floating_button_hidden_open_toast">Floating button hidden until the keyboard closes</string>
     <!-- A slot that opens an app (#922), named here only when the app is gone. -->
     <string name="ime_floating_app_label">Open an app</string>

@@ -6235,6 +6235,15 @@ open class WMKeyboardService : InputMethodService() {
         KeyboardAutomation.host = automationHost
         // A tool full screen in the app's own window runs on this keyboard.
         com.wasimaster.wmkeyboard.ime.floating.ToolScreens.host = toolScreenHost
+        // What was pressed on the floating button while another keyboard was
+        // in use, which switched back to this one for it.
+        com.wasimaster.wmkeyboard.ime.floating.FloatingButtonAway.takePending()?.let { action ->
+            serviceScope.launch {
+                settingsRepository.settings.first()
+                delay(AWAY_ACTION_SETTLE_MS)
+                if (action != FloatingAction.Keyboard) onFloatingAction(action) else if (!windowOnScreen) summonKeyboard()
+            }
+        }
         // The tools the app lock stands in front of (#1811).
         ToolLock.opener = ::onToolUnlocked
         serviceScope.launch {
@@ -76908,6 +76917,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** How long the floating button's window gets to go before one. */
         private const val SCREENSHOT_SETTLE_MS = 120L
+
+        /** Room for the field to reach a keyboard just switched to, before what the floating button was pressed for. */
+        private const val AWAY_ACTION_SETTLE_MS = 600L
 
         /** How long after the press the floating button comes back, the picture taken by then. */
         private const val SCREENSHOT_RETURN_MS = 900L

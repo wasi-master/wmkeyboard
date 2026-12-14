@@ -14199,6 +14199,7 @@ class SettingsRepository(private val context: Context) {
         private val FLOATING_BUTTON_MENU_HOLD_FLOATS = booleanPreferencesKey("floating_button_menu_hold_floats")
         private val FLOATING_BUTTON_WHILE_TYPING = booleanPreferencesKey("floating_button_while_typing")
         private val FLOATING_BUTTON_HIDE_LANDSCAPE = booleanPreferencesKey("floating_button_hide_landscape")
+        private val FLOATING_BUTTON_STAY_AWAY = booleanPreferencesKey("floating_button_stay_away")
         private val FLOATING_BUTTON_HAPTICS = booleanPreferencesKey("floating_button_haptics")
         private val FLOATING_BUTTON_CATEGORIES = stringPreferencesKey("floating_button_categories")
         private val FLOATING_BUTTON_MENU_GAP = intPreferencesKey("floating_button_menu_gap")
@@ -23143,6 +23144,7 @@ class SettingsRepository(private val context: Context) {
             whileTyping = p[FLOATING_BUTTON_WHILE_TYPING] ?: d.whileTyping,
             overKeyboard = p[FLOATING_BUTTON_OVER_KEYBOARD] ?: d.overKeyboard,
             hideInLandscape = p[FLOATING_BUTTON_HIDE_LANDSCAPE] ?: d.hideInLandscape,
+            stayAway = p[FLOATING_BUTTON_STAY_AWAY] ?: d.stayAway,
             haptics = p[FLOATING_BUTTON_HAPTICS] ?: d.haptics,
             boxClosesOutside = p[FLOATING_BOX_CLOSE_OUTSIDE] ?: d.boxClosesOutside,
             boxGestures = p[FLOATING_BOX_GESTURES] ?: d.boxGestures,
@@ -23410,6 +23412,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setFloatingButtonHideInLandscape(value: Boolean) =
         editFloatingButton { it[FLOATING_BUTTON_HIDE_LANDSCAPE] = value }
+
+    suspend fun setFloatingButtonStayAway(value: Boolean) =
+        editFloatingButton { it[FLOATING_BUTTON_STAY_AWAY] = value }
 
     suspend fun setFloatingButtonHaptics(value: Boolean) =
         editFloatingButton { it[FLOATING_BUTTON_HAPTICS] = value }

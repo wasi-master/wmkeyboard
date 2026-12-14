@@ -22,6 +22,8 @@ import com.wasimaster.wmkeyboard.core.settings.SystemButton
  *
  *  * it presses one of those buttons, and only when the user presses the
  *    tool or the floating button action bound to it;
+ *  * with the floating button set to stay while another keyboard is in use,
+ *    a press on that button makes WM Keyboard the keyboard in use again;
  *  * it reads nothing: no window content, no window list, and its events are
  *    ignored (it subscribes to none);
  *  * it injects no input and keeps nothing.
@@ -57,10 +59,24 @@ class SystemButtonsService : AccessibilityService() {
          */
         @Volatile
         var current: SystemButtons? = null
-            internal set
+            internal set(value) {
+                field = value
+                onChanged?.invoke(value)
+            }
+
+        /**
+         * Told each time the buttons connect or go, for the floating button
+         * kept up while another keyboard is in use: nothing else of this app
+         * runs then. Set as the process starts.
+         */
+        @Volatile
+        var onChanged: ((SystemButtons?) -> Unit)? = null
 
         /** Android 9 is where the screenshot action arrived; before it the Screenshot tool has nothing to press. */
         val supported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+
+        /** Android 11 is where a service may switch the keyboard; see [SystemButtons.useKeyboard]. */
+        val canUseKeyboard: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
         /**
          * Whether the user has turned the service on in Settings › Accessibility,
@@ -74,6 +90,16 @@ class SystemButtonsService : AccessibilityService() {
 
 /** What [SystemButtonsService] does, for whichever service hosts it. */
 class SystemButtons internal constructor(private val host: AccessibilityService) {
+
+    /**
+     * Makes the keyboard with [id] the one in use (Android 11). False when
+     * the system refused it, or before that. Only ever WM Keyboard, and only
+     * on a press of the floating button kept up while another one is in use.
+     */
+    fun useKeyboard(id: String): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+        return runCatching { host.softKeyboardController.switchToInputMethod(id) }.getOrDefault(false)
+    }
 
     /** Presses Android's screenshot button. False when the system refused it, or before Android 9. */
     fun takeScreenshot(): Boolean {

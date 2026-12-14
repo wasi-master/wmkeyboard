@@ -156,6 +156,12 @@ data class SummonButtonSettings(
     val overKeyboard: Boolean = false,
     /** Leave landscape alone: games and videos, mostly. */
     val hideInLandscape: Boolean = false,
+    /**
+     * Stay on screen while another keyboard is in use, when none of this
+     * keyboard runs: drawn by the system buttons service, and a press brings
+     * WM Keyboard back. Needs that service and Android 11.
+     */
+    val stayAway: Boolean = false,
     /** A tick on a tap, a firmer one when the menu opens or a slot is picked. */
     val haptics: Boolean = true,
     /**

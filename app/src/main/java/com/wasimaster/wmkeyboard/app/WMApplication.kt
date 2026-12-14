@@ -251,6 +251,9 @@ open class WMApplication : Application() {
         // WM Keyboard on Android's voice input and assistant lists follows
         // their switches (#1142, #1143).
         SystemVoiceComponents.start(this, repository)
+        // The floating button kept up while another keyboard is in use: asked
+        // only once the system buttons service connects.
+        com.wasimaster.wmkeyboard.ime.floating.FloatingButtonAway.install(this, repository)
         // The clock tool's alarms and timers. Android drops every registered
         // wake-up at a reboot, and the app has no boot receiver on purpose:
         // the keyboard starts at boot anyway, and this puts them back then.

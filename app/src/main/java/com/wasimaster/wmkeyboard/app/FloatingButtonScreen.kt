@@ -630,6 +630,25 @@ internal fun FloatingButtonSettingsScreen(
                 info = stringResource(R.string.floating_button_landscape_info),
             ) { scope.launch { repository.setFloatingButtonHideInLandscape(it) } }
         }
+        // Only the system buttons service runs while another keyboard is in use.
+        item(visible = ChannelFeatures.SYSTEM_BUTTONS && SystemButtonsService.canUseKeyboard, level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.floating_button_stay_away_title,
+                stringResource(
+                    if (button.stayAway && !systemButtons) {
+                        R.string.floating_button_stay_away_subtitle_service
+                    } else {
+                        R.string.floating_button_stay_away_subtitle
+                    },
+                ),
+                button.stayAway,
+                default = defaults.stayAway,
+                info = stringResource(R.string.floating_button_stay_away_info),
+            ) { on ->
+                scope.launch { repository.setFloatingButtonStayAway(on) }
+                if (on && !systemButtons) askSystemButtons()
+            }
+        }
         item(level = SettingLevel.STANDARD) {
             ToggleSetting(
                 R.string.floating_button_haptics_title,
