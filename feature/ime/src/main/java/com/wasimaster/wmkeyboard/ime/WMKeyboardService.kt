@@ -73049,12 +73049,38 @@ open class WMKeyboardService : InputMethodService() {
      */
     private val panelBackPriority = android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY
 
+    /** When Back was last acted on, and whether it came as a key or through the callback. */
+    private var backHandledAt = 0L
+    private var backHandledByKey = false
+
+    /**
+     * Whether this Back is one just acted on, come in by the other of its two
+     * routes. A press belongs to one of them, the key or the Android 13+
+     * callback, depending on the app; taken from both it would do two steps at
+     * once, a search's keys down and the tool closed with them (Telegram
+     * 16815). Two real presses never come this close, nor by different routes.
+     */
+    private fun sameBackPress(byKey: Boolean): Boolean {
+        val now = SystemClock.uptimeMillis()
+        val same = byKey != backHandledByKey && now - backHandledAt < SAME_BACK_PRESS_MS
+        backHandledAt = now
+        backHandledByKey = byKey
+        val state = _uiState.value
+        DebugLog.d(
+            "ime",
+            "Back by ${if (byKey) "key" else "callback"}, panel ${state.panel}, " +
+                "keys under it ${captureKeysLowerable(state)}, first lowers them ${state.settings.toolbox.backLowersKeys}" +
+                if (same) ", already handled" else "",
+        )
+        return same
+    }
+
     private fun updatePanelBackCallback(backHasLayer: Boolean) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         val dispatcher = window?.window?.onBackInvokedDispatcher ?: return
         if (backHasLayer && panelBackCallback == null) {
             val callback = android.window.OnBackInvokedCallback {
-                if (!dismissTopLayer(fromBack = true)) onPinnedBack()
+                if (!sameBackPress(byKey = false) && !dismissTopLayer(fromBack = true)) onPinnedBack()
             }
             dispatcher.registerOnBackInvokedCallback(panelBackPriority, callback)
             panelBackCallback = callback
@@ -73452,7 +73478,7 @@ open class WMKeyboardService : InputMethodService() {
             armToolPicker()
         }
         if (keyCode == KeyEvent.KEYCODE_BACK && isInputViewShown && (backClosesLayer() || floatingMenuOpen.value)) {
-            dismissTopLayer(fromBack = true)
+            if (!sameBackPress(byKey = true)) dismissTopLayer(fromBack = true)
             return true
         }
         // Swallow the UP too, so the system never sees half a volume event.
@@ -77963,6 +77989,9 @@ private const val FIND_VERIFY_WINDOW = 400
  * to the old word's end is put back; see [WMKeyboardService.undoCaretSnapBack].
  */
 private const val CARET_SNAP_BACK_WINDOW_MS = 600L
+
+/** How close a Back by key and one by callback are the same press; see [WMKeyboardService.sameBackPress]. */
+private const val SAME_BACK_PRESS_MS = 120L
 
 /**
  * How long after a caret nudge a field drawing its step aside is taken for one
