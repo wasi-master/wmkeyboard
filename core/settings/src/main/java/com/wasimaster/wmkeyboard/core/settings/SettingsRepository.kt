@@ -25216,7 +25216,7 @@ class SettingsRepository(private val context: Context) {
             // another phone.
             val themes = prefs.customThemes().map { it.withEmbeddedImages() }
             if (themes.isNotEmpty()) {
-                runCatching { bundleJson.parseToJsonElement(ThemeCodec.encodeList(themes)) }
+                runCatching { ThemeCodec.encodeListToTree(themes) }
                     .getOrNull()
                     ?.let { out[ConfigBackup.Section.THEMES] = it }
             }
@@ -25503,7 +25503,7 @@ class SettingsRepository(private val context: Context) {
         fun names(paths: List<String>) = JsonObject(paths.associateWith { JsonNull })
         return when (section) {
             ConfigBackup.Section.SETTINGS -> SettingsBackup.encodeSettings(prefs, includeSecrets = true)
-            ConfigBackup.Section.THEMES -> bundleJson.parseToJsonElement(ThemeCodec.encodeList(prefs.customThemes()))
+            ConfigBackup.Section.THEMES -> ThemeCodec.encodeListToTree(prefs.customThemes())
             ConfigBackup.Section.DICTIONARY -> dictionaryForMerge()
             ConfigBackup.Section.CLIPBOARD -> readStore("clipboard/history.json")
             ConfigBackup.Section.SNIPPETS -> readStore("snippets/snippets.json")
@@ -25624,7 +25624,7 @@ class SettingsRepository(private val context: Context) {
         }
 
         (parsed.sections[ConfigBackup.Section.THEMES] as? JsonArray)?.let { array ->
-            val decoded = runCatching { ThemeCodec.decodeList(array.toString()) }.getOrNull()
+            val decoded = runCatching { ThemeCodec.decodeListFromTree(array) }.getOrNull()
             // Not `decoded` directly: a non-empty array that decodes to nothing
             // is a parse failure, and taking it at face value would replace
             // every custom theme with nothing and report success.

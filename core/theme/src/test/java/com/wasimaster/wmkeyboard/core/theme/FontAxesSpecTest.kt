@@ -36,6 +36,10 @@ class FontAxesSpecTest {
         assertEquals(theme.scriptFontAxes, back.scriptFontAxes)
         assertEquals(theme.fontMotions, back.fontMotions)
         assertEquals(mapOf("wght" to 900f), back.keyOverrides.getValue("ENTER").fontAxes)
+        // The tree a backup and a sync carry says the same as the text does (#1622).
+        val tree = ThemeCodec.encodeListToTree(listOf(theme))
+        assertEquals(ThemeCodec.encodeList(listOf(theme)), tree.toString())
+        assertEquals(listOf(back), ThemeCodec.decodeListFromTree(tree))
     }
 
     @Test

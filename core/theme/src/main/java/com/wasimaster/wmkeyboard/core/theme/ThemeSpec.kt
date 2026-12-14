@@ -14,6 +14,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
 import java.io.File
@@ -1323,6 +1324,18 @@ object ThemeCodec {
     @OptIn(ExperimentalSerializationApi::class)
     fun decodeListFrom(input: InputStream): List<ThemeSpec> =
         themeJson.decodeFromStream(ListSerializer(ThemeSpec.serializer()), input)
+
+    /**
+     * [encodeList] as the tree a backup or a sync holds, with no text in
+     * between: the tree shares the key art's strings with [themes], where the
+     * text copied every one of them, in one piece (#1622).
+     */
+    fun encodeListToTree(themes: List<ThemeSpec>): JsonElement =
+        themeJson.encodeToJsonElement(ListSerializer(ThemeSpec.serializer()), themes)
+
+    /** [decodeList] of a tree, sharing its strings. Throws on one that is not a list of themes. */
+    fun decodeListFromTree(tree: JsonElement): List<ThemeSpec> =
+        themeJson.decodeFromJsonElement(ListSerializer(ThemeSpec.serializer()), tree)
 
     fun decodeList(json: String): List<ThemeSpec> {
         // A blank value is what a user with no themes of their own has stored,
