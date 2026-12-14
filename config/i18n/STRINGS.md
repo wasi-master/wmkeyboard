@@ -222,6 +222,12 @@ Play's own words. The pull leaves a string alone where the APK was built from
 other English than the repo has now, and at the end lists the hand translations
 whose English has changed since, for someone to read again.
 
+Play translates a string once, when it first sees the name, and never again. So
+give a string a new name when its meaning changes: under the old one, Play's own
+builds go on showing the old sentence in 48 languages. A pull leaves such a
+translation out and lists the string in `tools/i18n/play-outdated.txt`. A
+corrected typo or a clearer wording can keep the name.
+
 Two things the settings search depends on, which a translation must not break:
 `SettingsSearch.kt` builds its index from the same resource ids the screens draw,
 and `SettingsHighlight` matches a row by resource id rather than by its words.

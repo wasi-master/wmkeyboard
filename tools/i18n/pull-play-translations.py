@@ -36,6 +36,13 @@ older APK translates older words, and up to 0.6.7 each pull put hundreds of
 settings back to what they said before they were changed. Where the English
 differs, or the APK has no translation, what the repo holds stays.
 
+Play translates a string once and never again. Between 0.6.8 and 0.6.9 the
+English of 65 strings changed, and all 48 languages still said what the old
+English said. Such a translation is left out too, and the string is listed in
+tools/i18n/play-outdated.txt so that later pulls leave it out as well, until
+Play's text for it changes. Only a string with a new name is translated anew, so
+an English text whose meaning changes should get one.
+
 Text that is not the language at all is left out: Gemini answers some strings
 with filler such as "555", or in another language's letters (see nonsense()).
 
@@ -49,7 +56,9 @@ tools/i18n/test_pull.py covers all of this without an APK.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html.entities
+import json
 import os
 import re
 import subprocess
@@ -89,6 +98,9 @@ PLAY_FILE = "strings.xml"
 # Rewritten by every pull, so its last commit is what the last pull left. A
 # "base <commit>" line names that commit outright instead.
 MARKER = "tools/i18n/last-pull.txt"
+# Strings Play still translates from words the app no longer says: a name and a
+# fingerprint of Play's translations, a line each. Rewritten by every pull.
+OUTDATED = "tools/i18n/play-outdated.txt"
 LOCALE_FILE = re.compile(r"^(.+)/src/main/res/values-([^/]+)/strings[^/]*\.xml$")
 ENGLISH_FILE = re.compile(r"^(.+)/src/main/res/values/strings[^/]*\.xml$")
 # One resource as it is written in the file, its indentation and newline too.
@@ -268,6 +280,19 @@ def last_pull() -> str:
         sys.exit(f"The last pull's commit {commit} is not in this history (a shallow "
                  "clone?). Without it a pull cannot tell what a person changed.")
     return commit
+
+
+def fingerprint(locales: dict) -> str:
+    """Names Play's translations of one string, whatever its English is."""
+    rows = sorted((locale, value) for locale, value in locales.items() if locale)
+    return hashlib.sha1(json.dumps(rows, sort_keys=True).encode("utf-8")).hexdigest()[:12]
+
+
+def read_outdated() -> dict:
+    """-> {key: the fingerprint its outdated translations had}"""
+    path = REPO / OUTDATED
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    return dict(m.groups() for m in (re.match(r"(\w+) ([0-9a-f]{12})$", line) for line in lines) if m)
 
 
 def refuse_uncommitted() -> None:
@@ -461,6 +486,9 @@ def main() -> int:
     unformatted = {node.get("name") for module in MODULES
                    for p in (REPO / module / "src/main/res/values").glob("strings*.xml")
                    for node in ET.parse(p).getroot() if node.get("formatted") == "false"}
+    english_then = _english(at_commit(last_pull(), ENGLISH_FILE))
+    listed = read_outdated()
+    outdated: dict = {}
     pulled = {}
     for path, text in at_commit(last_pull(), LOCALE_FILE).items():
         for name, raw in elements(text).items():
@@ -499,9 +527,25 @@ def main() -> int:
         if module is None:
             continue  # library string, or a key this build no longer declares
         default = locales.get("")
+        mark = fingerprint(locales)
         if default is not None and not _same_english(default, english.get((kind, key))):
             other_english.append(key)
+            if any(locales):
+                outdated[key] = mark  # so is the next pull's, if Play says the same then
             continue  # it translates other words; the repo keeps what it has
+        was = english_then.get((kind, key))
+        had = {locale: pulled.get((locale, (kind, key))) for locale in locales if locale}
+        if listed.get(key) == mark or (
+                was is not None and was != english.get((kind, key)) and any(had.values())
+                and all(old is None or same(old, _written(kind, key, locales[locale], default, unformatted))
+                        for locale, old in had.items())):
+            outdated[key] = mark
+            for locale in had:
+                held = present.get((module, locale), {})
+                if same(held.get((kind, key)),
+                        _written(kind, key, locales[locale], default, unformatted)):
+                    del held[(kind, key)]
+            continue
         for locale, value in locales.items():
             if not locale:
                 continue
@@ -587,6 +631,8 @@ def main() -> int:
         written.append(out)
     if not args.dry_run:
         (REPO / MARKER).write_text(MARKER_TEXT.format(apk=args.apk.name), encoding="utf-8")
+        (REPO / OUTDATED).write_text(
+            OUTDATED_TEXT + "".join(f"{k} {v}\n" for k, v in sorted(outdated.items())), encoding="utf-8")
 
     print(f"\n{total} translated resources across "
           f"{len({l for _, l in places})} locales, {kept} of them kept from before"
@@ -607,6 +653,8 @@ def main() -> int:
 
     report("translations that are not words of the language; they fall back to "
            "English, or keep what the repo had", garbled, 25)
+    report("strings Play translated from older English; give one a new name to "
+           "have it translated again", sorted(set(outdated) - set(other_english)), 15)
     report("strings whose English in the APK is not the repo's; what the repo "
            "had for them is kept", sorted(other_english), 15)
     if not args.locale:
@@ -893,6 +941,13 @@ def _element(kind, key, value, default, unformatted=frozenset()) -> str:
     return "\n".join(lines + ["    </plurals>"]) + "\n"
 
 
+def _written(kind, key, value, default, unformatted) -> str:
+    """[value] as a pull writes it, for comparing with what one wrote."""
+    value, _ = _decode_entities(default, value)
+    value, _ = _escape_percent(default, value)
+    return _element(kind, key, value, default, unformatted)
+
+
 HAND_HEADER = """<?xml version="1.0" encoding="utf-8"?>
 <!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
      never writes these keys into strings.xml beside this file, so a Play pull
@@ -916,6 +971,15 @@ the translations in the commit that last changed it as what Play sent. Anything
 different since is a person's, and is kept. Do not edit it by hand.
 
 {apk}
+"""
+
+
+OUTDATED_TEXT = """Strings whose English changed after Google Play translated them. Play never
+translates a string again, so what it has for these is of the older words, and a
+pull leaves it out. tools/i18n/pull-play-translations.py rewrites this file. The
+second word of a line stands for Play's translations: when they change, the
+string comes back by itself.
+
 """
 
 

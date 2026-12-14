@@ -55,7 +55,7 @@ class PullTest(unittest.TestCase):
 
     def commit(self, message):
         self.git("add", RES, "tools")
-        self.git("commit", "-q", "-m", message)
+        self.git("commit", "-q", "--allow-empty", "-m", message)
 
     def write(self, name, text):
         path = self.root / RES / name
@@ -116,6 +116,27 @@ class PullTest(unittest.TestCase):
         out = self.pull(a=("Apple", "Apfel"), b=("Bee", "Biene"), c=("Cat", "Katze"))
         self.assertIn("English in the APK is not the repo's", out)
         self.assertEqual({**self.strings(self.PLAY), **self.strings(self.HAND)}["a"], "Apfelkuchen")
+
+    def test_a_translation_of_older_english_is_left_out_for_good(self):
+        self.pull(a=("Apple", "Apfel"), b=("Bee", "Biene"), c=("Cat", "Katze"))
+        self.commit("a pull")
+        self.write("values/strings.xml", xml(a="Green apple", b="Bee", c="Cat"))
+        self.commit("other words")
+        for _ in range(2):
+            self.pull(a=("Green apple", "Apfel"), b=("Bee", "Biene"), c=("Cat", "Katze"))
+            self.assertEqual({"b": "Biene", "c": "Katze"}, self.strings("values-de/strings.xml"))
+            self.commit("a pull")
+        self.pull(a=("Green apple", "Grüner Apfel"), b=("Bee", "Biene"), c=("Cat", "Katze"))
+        self.assertEqual("Grüner Apfel", self.strings("values-de/strings.xml")["a"])
+
+    def test_a_translation_seen_with_older_english_is_left_out_later(self):
+        self.write("values/strings.xml", xml(a="Green apple", b="Bee", c="Cat"))
+        self.write("values-de/strings.xml", xml(b="Biene", c="Katze"))
+        self.commit("other words")
+        self.pull(a=("Apple", "Apfel"), b=("Bee", "Biene"))
+        self.commit("a pull of an older build")
+        self.pull(a=("Green apple", "Apfel"), b=("Bee", "Biene"))
+        self.assertNotIn("a", self.strings("values-de/strings.xml"))
 
     def test_what_play_lacks_stays(self):
         self.pull(a=("Apple", "Apfel"), b=("Bee", None))
