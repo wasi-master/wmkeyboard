@@ -17427,6 +17427,9 @@ private fun CaptureStrip(state: KeyboardUiState, capture: CaptureCallbacks) {
             clipActions != null && state.settings.clipboard.suggestRecent &&
                 it.kind.isTextual && !it.sensitive && it.text.isNotBlank()
         }
+        // The snippets to pick from, while the Snippets button has them up
+        // (#1847). Another box, or a letter, puts them away.
+        var snippetsOpen by remember(state.captureKey(), state.captureBuffer()) { mutableStateOf(false) }
         if (dictation && state.fieldVoiceSpeaks()) {
             FieldVoiceStatus(state.voice, capture.onVoice)
         } else if (clipActions != null && fieldClips.isNotEmpty()) {
@@ -17463,6 +17466,8 @@ private fun CaptureStrip(state: KeyboardUiState, capture: CaptureCallbacks) {
                     modifier = Modifier.size(18.dp),
                 )
             }
+        } else if (snippetsOpen) {
+            CaptureSnippetRow(state, onPick = { snippetsOpen = false; capture.onSnippet(it) }, onClose = { snippetsOpen = false })
         } else {
             if (clipActions != null && lastCopy != null) {
                 ClipboardSuggestionChip(
@@ -17494,6 +17499,18 @@ private fun CaptureStrip(state: KeyboardUiState, capture: CaptureCallbacks) {
         // The buttons take the size set for a field's buttons (#1153), but
         // never more than the strip's own height holds.
         val side = minOf(LocalKbTheme.current.fieldButtonDp, state.settings.toolbarHeightDp - 4).dp
+        for (tool in captureStripTools(state)) {
+            CaptureToolButton(tool, side, captureToolLit(tool, state, snippetsOpen)) {
+                when (tool) {
+                    ToolbarTool.SNIPPETS -> {
+                        // One row at a time: the copies make way for the snippets.
+                        if (!snippetsOpen && state.recentClipsOpen) capture.onTool(ToolbarTool.RECENT_COPIES)
+                        snippetsOpen = !snippetsOpen
+                    }
+                    else -> capture.onTool(tool)
+                }
+            }
+        }
         val undo = state.captureUndo
         if (undo != null && undo.key == state.captureKey() && undo.text == state.captureBuffer()) {
             if (undo.canUndo) CaptureUndoButton(redo = false, side) { capture.onSelectionAction(CaptureSelectionAction.UNDO) }
@@ -17530,6 +17547,106 @@ private fun ClipWriteStrip(state: KeyboardUiState, capture: CaptureCallbacks) {
         Modifier.fillMaxWidth().height(height),
         contentAlignment = Alignment.Center,
     ) { CaptureStrip(state, capture) }
+}
+
+/**
+ * The buttons kept beside the suggestions that have something to do in a box
+ * written in sentences (#1847), in the user's order: the clipboard and the
+ * snippets, and the tools that edit the text the box holds. The rest open a
+ * panel or change the app's field, which would put the box away. Clipboard
+ * and Recent copies open the same row here, so only the first is drawn.
+ */
+internal fun captureStripTools(state: KeyboardUiState): List<ToolbarTool> {
+    if (state.captureTarget()?.prose != true) return emptyList()
+    var copies = false
+    return stripShortcutTools(state).filter { tool ->
+        when (tool) {
+            ToolbarTool.CLIPBOARD, ToolbarTool.RECENT_COPIES ->
+                (!copies && state.clipboardItems.isNotEmpty()).also { if (it) copies = true }
+            ToolbarTool.SNIPPETS -> state.snippets.isNotEmpty() && ToolbarTool.SNIPPETS !in com.wasimaster.wmkeyboard.ime.lock.ToolLock.closed.value
+            else -> tool in CaptureEditTools
+        }
+    }
+}
+
+private fun captureToolLit(tool: ToolbarTool, state: KeyboardUiState, snippetsOpen: Boolean): Boolean = when (tool) {
+    ToolbarTool.SNIPPETS -> snippetsOpen
+    ToolbarTool.CLIPBOARD -> state.recentClipsOpen
+    else -> toolActive(tool, state)
+}
+
+/** The tools that work on the text of whichever box has the keys. */
+private val CaptureEditTools = setOf(
+    ToolbarTool.PASTE, ToolbarTool.COPY, ToolbarTool.CUT, ToolbarTool.CLEAR_FIELD,
+    ToolbarTool.SELECT_ALL, ToolbarTool.SELECT_MODE,
+    ToolbarTool.CURSOR_LEFT, ToolbarTool.CURSOR_RIGHT, ToolbarTool.CURSOR_UP, ToolbarTool.CURSOR_DOWN,
+    ToolbarTool.CURSOR_HOME, ToolbarTool.CURSOR_END, ToolbarTool.CURSOR_WORD_LEFT, ToolbarTool.CURSOR_WORD_RIGHT,
+    ToolbarTool.LANGUAGE, ToolbarTool.INCOGNITO, ToolbarTool.AUTOCORRECT,
+)
+
+/** One of [captureStripTools], drawn as the strip's own undo and microphone are. */
+@Composable
+private fun CaptureToolButton(tool: ToolbarTool, side: Dp, active: Boolean, onTap: () -> Unit) {
+    val kb = LocalKbTheme.current
+    val description = stringResource(toolLabelRes(tool))
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .padding(start = 2.dp, end = 4.dp)
+            .size(side)
+            .clip(CircleShape)
+            .frostGlass(kb, CircleShape, FrostSurface.CHIPS)
+            .background(kb.chip)
+            .clickable(onClickLabel = description) { onTap() },
+    ) {
+        SlotIcon(
+            IconSlots.forTool(tool),
+            contentDescription = description,
+            tint = if (active) kb.accent else kb.chipText,
+            modifier = Modifier.size(fieldButtonIcon(side)),
+        )
+    }
+}
+
+/** The snippets over a box's words (#1847): a tap puts one in at the caret. */
+@Composable
+private fun RowScope.CaptureSnippetRow(state: KeyboardUiState, onPick: (Snippet) -> Unit, onClose: () -> Unit) {
+    val kb = LocalKbTheme.current
+    // A picture cannot go into a box of text.
+    val snippets = remember(state.snippets) { state.snippets.filter { it.image == null } }
+    LazyRow(
+        modifier = Modifier.weight(1f).fillMaxHeight(),
+        contentPadding = PaddingValues(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        lazyRowItems(snippets, key = { it.id }) { snippet ->
+            Text(
+                snippet.label.ifBlank { snippet.trigger.orEmpty() }.ifBlank { snippet.text.replace('\n', ' ') },
+                color = kb.chipText,
+                fontSize = 14.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .widthIn(max = 200.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(kb.chip)
+                    .clickable { onPick(snippet) }
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+            )
+        }
+    }
+    Box(
+        modifier = Modifier.fillMaxHeight().clickable { onClose() }.padding(horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            Icons.Outlined.Close,
+            contentDescription = stringResource(R.string.ime_clip_chip_dismiss_desc),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+        )
+    }
 }
 
 /** The put-the-keys-down button at the end of a keyboard-owned field's strip (#961). */

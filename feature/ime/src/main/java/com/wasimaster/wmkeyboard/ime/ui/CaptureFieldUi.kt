@@ -137,6 +137,10 @@ data class CaptureCallbacks(
     val onKeysLower: () -> Unit = {},
     /** The clip row's tick (true, keep the clip) or its ✕ (false) (#1339). */
     val onClipWrite: (Boolean) -> Unit = {},
+    /** A snippet picked off the row the field's Snippets button opens (#1847). */
+    val onSnippet: (com.wasimaster.wmkeyboard.core.snippets.Snippet) -> Unit = {},
+    /** One of the buttons kept beside the suggestions, pressed on the field's strip (#1847). */
+    val onTool: (com.wasimaster.wmkeyboard.core.settings.ToolbarTool) -> Unit = {},
 )
 
 /**

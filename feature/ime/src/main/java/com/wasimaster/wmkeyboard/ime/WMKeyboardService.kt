@@ -16496,6 +16496,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!typesKeyCaps(state) && capturesComposingKey(state.composer, target, text, run)) {
             val keys = run?.keys.orEmpty()
             rewriteCaptureComposition(state, target, before, run, keys + bufferedKey(state, text, keys))
+            captureSnippetAsComposed(target)
             return true
         }
         captureSequenceUndo = null
@@ -16519,19 +16520,30 @@ open class WMKeyboardService : InputMethodService() {
         // A mark straight after the space hugs the mark before it: `?!`, `.)`,
         // the closing quote of `"hi."`.
         val fixed = if (insert == " " && run == null && state.typesIntoTranslate()) translateBoxCorrection(state, before) else null
-        val base = if (markSpace != null && insert.length == 1 && isAutoSpacedMark(insert[0])) {
+        // A snippet's trigger this key ends (#1847): the key lands after the
+        // expansion, unless the expansion keeps the caret for itself.
+        val snippet = captureSnippetAtWordEnd(target, before, insert)
+        if (snippet != null && snippet.parked) {
+            captureWrite(target, before, CaptureSnippets.applied(before, snippet))
+            return true
+        }
+        val base = if (snippet != null) {
+            CaptureSnippets.applied(before, snippet)
+        } else if (markSpace != null && insert.length == 1 && isAutoSpacedMark(insert[0])) {
             before.deletedBackward(1)
         } else if (run != null) {
             settledPhoneticRun(state, before, run)
         } else {
             fixed?.first ?: before
         }
+        if (snippet == null && captureSnippetAsTyped(state, target, before, base.typed(insert), insert)) return true
         var after = if (run == null) capturePairs(state, target, base, insert) ?: base.typed(insert) else base.typed(insert)
         // A sentence typed into a tool's field spaces after its marks the way
         // the app's field does (#880), stepping over a space already there.
         val spaced = target.prose && insert.length == 1 && !after.hasSelection && captureSpacesAfterMark(state, after, insert[0])
         if (spaced) after = if (after.text.startsWith(" ", after.at)) after.caretAt(after.at + 1) else after.typed(" ")
         if (!captureWrite(target, before, after)) return true
+        if (snippet != null) armCaptureSnippetUndo(before.at - snippet.consumed.length, snippet, after)
         if (fixed != null) {
             val written = _uiState.value.captureCaretText()
             val key = _uiState.value.captureKey()
@@ -16630,6 +16642,159 @@ open class WMKeyboardService : InputMethodService() {
             captureSequenceUndo = CaptureSequenceUndo(key, written.text, written.at, SequenceUndo(edit.text, restore, written.at))
         }
         return true
+    }
+
+    /**
+     * The snippet whose trigger [insert] ends in a box written in sentences
+     * (#1847), or null. Not over a selection, which the key replaces.
+     */
+    private fun captureSnippetAtWordEnd(target: CaptureTarget, before: CaretText, insert: String): CaptureSnippets.Hit? {
+        if (!target.prose || insert.length != 1 || before.hasSelection || !CaptureSnippets.endsWord(insert[0])) return null
+        if (!::snippetStore.isInitialized) return null
+        return CaptureSnippets.atWordEnd(
+            snippetStore,
+            before.text.substring(0, before.at),
+            context = { snippetContext(null, withSelection = false) },
+            isName = ::readsAsName,
+        )
+    }
+
+    /**
+     * A trigger [typed] finishes on its own last character: one ending in a
+     * symbol, or one set to expand at once. True when the box was written.
+     */
+    private fun captureSnippetAsTyped(
+        state: KeyboardUiState,
+        target: CaptureTarget,
+        before: CaretText,
+        typed: CaretText,
+        insert: String,
+    ): Boolean {
+        if (!target.prose || insert.length != 1 || typingMultitapStep || !::snippetStore.isInitialized) return false
+        // Letters a board guesses a word from are not a trigger yet, as in the app's field.
+        if (state.composer.phoneticLanguage != null || state.composer.isConversion ||
+            state.composer.completionLanguage != null || state.layouts.ambiguousKeys
+        ) {
+            return false
+        }
+        val hit = CaptureSnippets.asTyped(
+            snippetStore,
+            typed.text.substring(0, typed.at),
+            escape = state.settings.suggestionStrip.snippetEscape.firstOrNull(),
+            context = { snippetContext(null, withSelection = false) },
+        ) ?: return false
+        val after = CaptureSnippets.applied(typed, hit)
+        if (captureWrite(target, before, after)) armCaptureSnippetUndo(typed.at - hit.consumed.length, hit, after)
+        return true
+    }
+
+    /** [captureSnippetAsTyped] for a letter a composer took into its word (Hangul, Telex), once the box shows it. */
+    private fun captureSnippetAsComposed(target: CaptureTarget) {
+        val state = _uiState.value
+        val shown = state.captureCaretText() ?: return
+        if (shown.hasSelection || shown.at == 0) return
+        captureSnippetAsTyped(state, target, shown, shown, shown.text.substring(shown.at - 1, shown.at))
+    }
+
+    /**
+     * Enter as a box's own action, sending a message or adding a task, ends
+     * the word first, so a trigger typed last goes out expanded. False when
+     * the expansion wants its blanks filled in: the press is spent on it.
+     */
+    private fun captureSnippetBeforeEnter(): Boolean {
+        val state = _uiState.value
+        val target = state.captureTarget() ?: return true
+        val acts = when (target) {
+            CaptureTarget.AI_CHAT -> state.aiChat.renaming < 0 && state.settings.ai.chatEnterSends
+            CaptureTarget.AI_CUSTOM, CaptureTarget.AI_REPLY, CaptureTarget.KDE_COMPOSE, CaptureTarget.CLIP_WRITE,
+            CaptureTarget.TODO_TEXT, CaptureTarget.HA_ASSIST,
+            -> true
+            else -> false
+        }
+        val before = state.captureCaretText()?.takeIf { acts } ?: return true
+        val hit = captureSnippetAtWordEnd(target, before, " ") ?: return true
+        return !captureWrite(target, before, CaptureSnippets.applied(before, hit)) || !hit.parked
+    }
+
+    /** Lets the next backspace put the trigger back in place of [hit], which went in at [start] and left [after]. */
+    private fun armCaptureSnippetUndo(start: Int, hit: CaptureSnippets.Hit, after: CaretText) {
+        val key = _uiState.value.captureKey() ?: return
+        val written = _uiState.value.captureCaretText() ?: return
+        if (!hit.undoable || hit.parked || written.text != after.text || written.at != after.at) return
+        if (hit.text.length > SNIPPET_REVERT_MAX) return
+        val inserted = written.text.substring(start, written.at)
+        val restore = hit.consumed + inserted.substring(hit.text.length)
+        captureSequenceUndo = CaptureSequenceUndo(key, written.text, written.at, SequenceUndo(inserted, restore, written.at))
+    }
+
+    /** The chips a trigger that asks first put on a box's strip, by what each one reads, and the box they are about. */
+    private class CaptureSnippetChips(
+        val key: String?,
+        val caret: CaretText,
+        val consumed: String,
+        val byLabel: Map<String, SnippetCandidate>,
+    )
+
+    private var captureSnippetChips: CaptureSnippetChips? = null
+
+    /** [captureSnippetChips] read off the box as it stands, and the words of its chips. */
+    private fun captureSnippetOffer(target: CaptureTarget, caret: CaretText, key: String?): List<String> {
+        captureSnippetChips = null
+        if (!target.prose || caret.hasSelection || !::snippetStore.isInitialized || toolShut(ToolbarTool.SNIPPETS)) return emptyList()
+        val offer = CaptureSnippets.offer(snippetStore, caret.text.substring(0, caret.at)) {
+            snippetContext(null, withSelection = false)
+        } ?: return emptyList()
+        val byLabel = LinkedHashMap<String, SnippetCandidate>()
+        for (choice in offer.choices.take(CAPTURE_SNIPPET_CHIPS)) {
+            byLabel.putIfAbsent(choice.text.replace('\n', ' ').trim().ifEmpty { choice.label }, choice)
+        }
+        captureSnippetChips = CaptureSnippetChips(key, caret, offer.consumed, byLabel)
+        return byLabel.keys.toList()
+    }
+
+    /** A tap on one of [captureSnippetChips]: its text takes the trigger's place. False when [word] is an ordinary word. */
+    private fun captureSnippetChipPick(target: CaptureTarget, word: String): Boolean {
+        val chips = captureSnippetChips ?: return false
+        val state = _uiState.value
+        val before = state.captureCaretText() ?: return false
+        val choice = chips.byLabel[word] ?: return false
+        if (chips.key != state.captureKey() || chips.caret != before) return false
+        captureSnippetChips = null
+        val hit = CaptureSnippets.filled(chips.consumed, SnippetStore.Companion.Expanded(choice.text, choice.cursorOffset))
+        val after = CaptureSnippets.applied(before, hit)
+        if (captureWrite(target, before, after)) armCaptureSnippetUndo(before.at - hit.consumed.length, hit, after)
+        return true
+    }
+
+    /**
+     * A button on a box's own strip (#1847). The clipboard panel would put the
+     * box away, so its button brings the latest copies to the box instead.
+     */
+    private fun onCaptureTool(tool: ToolbarTool) {
+        if (tool == ToolbarTool.CLIPBOARD || tool == ToolbarTool.RECENT_COPIES) onRecentClipsToggle() else onToolTap(tool)
+    }
+
+    /**
+     * A snippet picked off the row the box's Snippets button opens (#1847):
+     * its text at the caret, in place of the selection, which `{selection}`
+     * can quote.
+     */
+    private fun onCaptureSnippet(snippet: Snippet) {
+        val state = _uiState.value
+        val target = state.captureTarget() ?: return
+        val before = state.captureCaretText() ?: return
+        if (toolShut(ToolbarTool.SNIPPETS)) return
+        vibrate()
+        val context = snippetContext(null, withSelection = false).copy(selection = before.selectedText.ifEmpty { null })
+        // As a tap in the snippets panel: a pattern's captures are blanks, with the caret in the first.
+        val expanded = if (snippet.trigger.isNullOrBlank() && !snippet.triggerPattern.isNullOrBlank()) {
+            val blank = SnippetMatcher.blankTemplate(snippet.text, context = context)
+            SnippetStore.Companion.Expanded(blank.text, blank.blankCaret)
+        } else {
+            SnippetStore.expandWithCursor(snippet.text, context = context)
+        }
+        val base = before.withoutSelection()
+        captureWrite(target, before, CaptureSnippets.applied(base, CaptureSnippets.filled("", expanded)))
     }
 
     /** A typing rule's undo in a keyboard-owned box, valid while the box still reads [text] with the caret at [at]. */
@@ -17027,10 +17192,13 @@ open class WMKeyboardService : InputMethodService() {
      * field's.
      */
     private fun captureEnter(): Boolean {
-        val state = _uiState.value
         // Unless a result of the clipboard's search was just put into the app
         // (#1178): that press is for what was put there.
-        if (clipSearchEnter.goesToApp(state)) return false
+        if (clipSearchEnter.goesToApp(_uiState.value)) return false
+        // A trigger typed right before it expands first (#1847), and what it
+        // left in the box is what the action below reads.
+        if (!captureSnippetBeforeEnter()) return true
+        val state = _uiState.value
         when (state.captureTarget() ?: return false) {
             // Enter is not part of a run, and letting it through would put a
             // newline in the field behind the panel.
@@ -18005,10 +18173,12 @@ open class WMKeyboardService : InputMethodService() {
         captureSuggestJob = serviceScope.launch {
             delay(CAPTURE_SUGGEST_DEBOUNCE_MS)
             val words = withContext(Dispatchers.Default) { ask() }
+            // A snippet that asks first goes in front of the words (#1847).
+            val offered = captureSnippetOffer(target, snapshot, key)
             _uiState.update { s ->
                 // Only for the buffer and the caret it was asked about.
                 if (s.captureKey() != key || s.captureCaretText() != snapshot) s
-                else s.copy(captureSuggestions = words)
+                else s.copy(captureSuggestions = offered + words.filter { it !in offered })
             }
         }
     }
@@ -18218,6 +18388,7 @@ open class WMKeyboardService : InputMethodService() {
             wordSpellEdit { it.copy(draft = word, cursor = word.length, anchor = word.length) }
             return
         }
+        if (captureSnippetChipPick(target, word)) return
         val before = state.captureCaretText() ?: return
         // A conversion pick commits the reading it covers and leaves the tail
         // composing, rather than replacing the "word" at the caret (#527).
@@ -52070,6 +52241,8 @@ open class WMKeyboardService : InputMethodService() {
             onKeysLower = ::onCaptureKeysLower,
             onEmojiQueryClear = ::onEmojiQueryClear,
             onClipWrite = ::onClipWriteDone,
+            onSnippet = ::onCaptureSnippet,
+            onTool = ::onCaptureTool,
         )
     }
 
@@ -76543,6 +76716,9 @@ open class WMKeyboardService : InputMethodService() {
          * and the app's own undo is the right tool.
          */
         private const val SNIPPET_REVERT_MAX = 256
+
+        /** The most texts of a snippet that asks first a box's strip offers, in front of the words. */
+        private const val CAPTURE_SNIPPET_CHIPS = 3
 
         /**
          * Characters that may sit between an offered pattern's span and the
