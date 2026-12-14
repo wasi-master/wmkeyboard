@@ -88,14 +88,31 @@ object AnimatedWebpToGif {
         scaledBitmap: Bitmap,
         onFrame: (IntArray, Int) -> Unit,
     ): Boolean {
-        val canvas = Canvas(canvasBitmap)
         val scaled = Canvas(scaledBitmap)
-        val clear = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
-        val replace = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC) }
         val smooth = Paint(Paint.FILTER_BITMAP_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC) }
         val whole = Rect(0, 0, canvasBitmap.width, canvasBitmap.height)
         val target = Rect(0, 0, scaledBitmap.width, scaledBitmap.height)
         val pixels = IntArray(scaledBitmap.width * scaledBitmap.height)
+        return play(animation, canvasBitmap) { durationMs ->
+            scaled.drawBitmap(canvasBitmap, whole, target, smooth)
+            scaledBitmap.getPixels(pixels, 0, scaledBitmap.width, 0, 0, scaledBitmap.width, scaledBitmap.height)
+            onFrame(pixels, durationMs)
+        }
+    }
+
+    /**
+     * Draws [animation] onto [canvasBitmap], which is its size, frame by frame,
+     * calling [onFrame] with how long each one shows while the bitmap holds
+     * it. False, part way through, when a frame does not decode.
+     */
+    internal fun play(
+        animation: AnimatedWebpReader.Animation,
+        canvasBitmap: Bitmap,
+        onFrame: (Int) -> Unit,
+    ): Boolean {
+        val canvas = Canvas(canvasBitmap)
+        val clear = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
+        val replace = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC) }
 
         canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
         var toClear: Rect? = null
@@ -106,10 +123,7 @@ object AnimatedWebpToGif {
             canvas.drawBitmap(still, null, at, if (frame.blend) null else replace)
             still.recycle()
             toClear = at.takeIf { frame.disposeToBackground }
-
-            scaled.drawBitmap(canvasBitmap, whole, target, smooth)
-            scaledBitmap.getPixels(pixels, 0, scaledBitmap.width, 0, 0, scaledBitmap.width, scaledBitmap.height)
-            onFrame(pixels, frame.durationMs)
+            onFrame(frame.durationMs)
         }
         return true
     }

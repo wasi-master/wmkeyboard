@@ -1806,7 +1806,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - WhatsApp's saved-sticker folder — Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Stickers picked with the folder picker (it carries a .nomedia, so the photo picker never sees it); every WebP becomes one pack, newest 200
     - Hand-picked files — The document picker opened in that folder, multi-select, into an existing or new pack
     - No emoji arrive — Neither source carries any; the packs read no network and keep no folder access
-    - Animated sources stored byte-for-byte — Android has no animated-WebP encoder; those are capped at 2 MB instead of 100 KB
+    - Animated sources stored byte-for-byte, capped at 2 MB instead of 100 KB; one sent to WhatsApp goes as a copy that meets its limits (512×512, 500 KB, 10 s), GIFs included
     - 12 MB source ceiling — Anything larger is refused before decoding starts
   - Pack management `RARE` — Create, rename, delete, export, reorder packs; per sticker: search words, reorder, move, delete.
     - Photo picker up to 30 at once — A single still image routes into the editor instead; a batch is added directly

@@ -295,6 +295,7 @@
     <!-- GIF is an image format. Keep it as it is. The keyboard shows this
          while it changes an animated sticker to a GIF file. It does that for
          an app that does not play an animated sticker as it is. -->
+    <string name="ime_service_converting_to_sticker_toast">The keyboard makes this into a sticker WhatsApp can take…</string>
     <string name="ime_service_converting_to_gif_toast">The keyboard sends this animated sticker as a GIF, so that it moves in this app…</string>
     <string name="ime_service_image_not_accepted_toast">This app does not accept images here. The keyboard copied the image. Paste it instead.</string>
     <string name="ime_service_folder_insert_toast">The keyboard cannot insert a folder. It typed the name and copied the folder for you to paste.</string>

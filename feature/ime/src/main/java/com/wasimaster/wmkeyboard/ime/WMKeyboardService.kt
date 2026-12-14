@@ -70990,6 +70990,20 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
 
+        // WhatsApp refuses an animated sticker over 500 KB, off its square or
+        // past ten seconds, and takes a GIF only as a GIF.
+        if (MediaMime.animatedGoesAsSticker(mimeType, sendMode, accepted) &&
+            commitWhatsAppAnimation(file, mimeType, editorInfo, refused)
+        ) {
+            return
+        }
+
+        // Telegram draws a still sticker past 800 pixels as a photo.
+        if (MediaMime.bigStickerIsPhoto(chosen, sendMode, accepted)) {
+            val small = smallStickerCopy(file)
+            if (small != null && tryCommit(small, MediaMime.WEBP)) return
+        }
+
         // WhatsApp and Messenger take a sticker only as a 512 square; one
         // kept in its own shape goes to them as a letterboxed copy, and as
         // itself everywhere else.
@@ -71175,6 +71189,75 @@ open class WMKeyboardService : InputMethodService() {
         }
         return true
     }
+
+    /**
+     * Sends an animated WebP or GIF to WhatsApp as the sticker it takes
+     * ([com.wasimaster.wmkeyboard.core.stickers.WhatsAppAnimation]). True when
+     * the send is in hand; false when [file] holds no animation or is a WebP
+     * WhatsApp takes as it stands, and the caller carries on.
+     *
+     * Made off the main thread and kept in the media cache, like the GIF of
+     * [commitAnimatedAsGif], and with the same check that the field is still
+     * the one it was sent to. One that cannot be made small enough goes as a
+     * GIF: "Couldn't share. Please try again." is all WhatsApp says otherwise.
+     */
+    private fun commitWhatsAppAnimation(
+        file: File,
+        mimeType: String,
+        editorInfo: EditorInfo?,
+        refused: (File) -> Unit,
+    ): Boolean {
+        if (editorInfo == null) return false
+        val webp = mimeType == MediaMime.WEBP
+        if (webp && (!isAnimatedWebp(file) || whatsAppTakes(file))) return false
+        val target = File(File(cacheDir, "media").apply { mkdirs() }, "${SentMediaFiles.stem(file)}_wa.webp")
+        fun asGif() {
+            if (webp) {
+                if (!commitAnimatedAsGif(file, currentInputEditorInfo, otherwise = null, refused = refused)) refused(file)
+            } else if (!tryCommit(file, MediaMime.GIF)) {
+                refused(file)
+            }
+        }
+        if (target.isFile && target.length() > 0L) {
+            if (!tryCommit(target, MediaMime.WHATSAPP_STICKER)) asGif()
+            return true
+        }
+        val sentToPackage = editorInfo.packageName
+        val sentToField = editorInfo.fieldId
+        Toast.makeText(this, getString(R.string.ime_service_converting_to_sticker_toast), Toast.LENGTH_SHORT).show()
+        gifConversionJob = serviceScope.launch {
+            val made = withContext(Dispatchers.Default) {
+                runCatching {
+                    val bytes = com.wasimaster.wmkeyboard.core.stickers.WhatsAppAnimation.convert(file.readBytes())
+                    bytes?.let { target.writeBytes(it) } != null
+                }.getOrElse {
+                    target.delete()
+                    false
+                }
+            }
+            val now = currentInputEditorInfo
+            val sameField = now != null && now.packageName == sentToPackage && now.fieldId == sentToField
+            when {
+                !sameField -> copyRefusedImage(file)
+                !made || !tryCommit(target, MediaMime.WHATSAPP_STICKER) -> asGif()
+            }
+        }
+        return true
+    }
+
+    /** Whether WhatsApp takes [file], an animated WebP, as it stands. A file over its limit is not even read. */
+    private fun whatsAppTakes(file: File): Boolean =
+        file.length() <= com.wasimaster.wmkeyboard.core.stickers.StickerImage.ANIMATED_TARGET_BYTES &&
+            runCatching { com.wasimaster.wmkeyboard.core.stickers.WhatsAppAnimation.fits(file.readBytes()) }.getOrDefault(false)
+
+    /** [file], a still sticker, small enough for Telegram to send as one; null when it already is, or is animated. */
+    private fun smallStickerCopy(file: File): File? = runCatching {
+        val target = File(File(cacheDir, "media").apply { mkdirs() }, "${SentMediaFiles.stem(file)}_small.webp")
+        if (target.isFile && target.length() > 0L) return@runCatching target
+        val bytes = StickerImage.smallCopy(file.readBytes()) ?: return@runCatching null
+        target.writeBytes(bytes)
+        target
+    }.getOrNull()
 
     /**
      * A small still sticker on its way to WhatsApp or Messenger, which take

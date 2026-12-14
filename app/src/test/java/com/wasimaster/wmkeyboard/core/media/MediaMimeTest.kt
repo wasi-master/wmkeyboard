@@ -92,6 +92,24 @@ class MediaMimeTest {
     }
 
     @Test
+    fun `only an app that names WhatsApp's type gets an animation made into a sticker`() {
+        val whatsApp = listOf("image/gif", "image/png", "image/webp.wasticker")
+        assertTrue(MediaMime.animatedGoesAsSticker(MediaMime.WEBP, MediaSendMode.STICKER, whatsApp))
+        assertTrue(MediaMime.animatedGoesAsSticker(MediaMime.GIF, MediaSendMode.STICKER, whatsApp))
+        assertFalse(MediaMime.animatedGoesAsSticker(MediaMime.GIF, MediaSendMode.IMAGE, whatsApp))
+        assertFalse(MediaMime.animatedGoesAsSticker(MediaMime.PNG, MediaSendMode.STICKER, whatsApp))
+        assertFalse(MediaMime.animatedGoesAsSticker(MediaMime.GIF, MediaSendMode.STICKER, listOf("image/*")))
+    }
+
+    @Test
+    fun `a big still sticker is made smaller for Telegram alone`() {
+        val telegram = listOf("image/gif", "image/*", "image/jpg", "image/png", "image/webp")
+        assertTrue(MediaMime.bigStickerIsPhoto(MediaMime.WEBP, MediaSendMode.STICKER, telegram))
+        assertFalse(MediaMime.bigStickerIsPhoto(MediaMime.WEBP, MediaSendMode.IMAGE, telegram))
+        assertFalse(MediaMime.bigStickerIsPhoto(MediaMime.WEBP, MediaSendMode.STICKER, listOf("image/gif", "image/webp")))
+    }
+
+    @Test
     fun `with no GIF on offer there is nothing to change to`() {
         assertFalse(MediaMime.animatedGoesAsGif(MediaMime.WEBP, fieldTakesGif = false))
         assertFalse(MediaMime.animatedGoesAsGif(null, fieldTakesGif = false))
