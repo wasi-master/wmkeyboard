@@ -39,6 +39,14 @@ that downloads at configure time (KleidiAI), the float16 kernels, transformer
 fusion, the tools and the converter. `MNN_INTERNAL` (model authentication and
 metrics logging) stays off.
 
+`build.sh` edits MNN's `cmake/KleidiAI.cmake` before it configures: MNN
+compiles its C++ around KleidiAI for CPUs with SVE, which put SVE instructions
+on the path every phone takes, and a Snapdragon with i8mm and no SVE crashed
+with SIGILL the first time a model was opened. The script also looks for such
+instructions in the objects and stops if it finds any. `nativeBuild()` says 2
+from that change on; `ImageGenNative` does not use an older library on a CPU it
+crashes on.
+
 ## Checking without a phone
 
 ```sh

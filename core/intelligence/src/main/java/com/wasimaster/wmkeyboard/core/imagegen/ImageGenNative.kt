@@ -1,9 +1,11 @@
 package com.wasimaster.wmkeyboard.core.imagegen
 
+import com.wasimaster.wmkeyboard.core.debug.DebugLog
 import com.wasimaster.wmkeyboard.core.modules.FeatureModules
 import com.wasimaster.wmkeyboard.core.modules.GatedLibrary
 import com.wasimaster.wmkeyboard.core.modules.ModuleState
 import kotlinx.coroutines.flow.StateFlow
+import java.io.File
 
 /**
  * JNI surface of libwmimagegen.so (native/imagegen-jni): MNN's CPU runtime,
@@ -25,8 +27,38 @@ object ImageGenNative {
     const val LIBRARY = "wmimagegen"
 
     private val library = GatedLibrary({ FeatureModules.imagegen }) {
-        runCatching { FeatureModules.loadLibrary(LIBRARY) }.isSuccess
+        runCatching { FeatureModules.loadLibrary(LIBRARY) }.isSuccess && runsHere()
     }
+
+    /**
+     * Whether the loaded library runs on this CPU. Its first build held SVE
+     * instructions in code every phone runs, so a CPU with i8mm and no SVE
+     * (the Snapdragon 8 Elite is one) died of SIGILL the moment a model was
+     * opened, and took the keyboard with it. Such a library counts as not
+     * there on such a CPU; [SVE_FREE_BUILD] and later run anywhere.
+     */
+    private fun runsHere(): Boolean {
+        val build = try {
+            nativeBuild()
+        } catch (_: UnsatisfiedLinkError) {
+            1
+        }
+        if (build >= SVE_FREE_BUILD) return true
+        val broken = runCatching { needsSveFreeBuild(File("/proc/cpuinfo").readLines()) }.getOrDefault(false)
+        if (broken) DebugLog.w("imagegen", "lib$LIBRARY.so build $build cannot run on this CPU: i8mm without SVE")
+        return !broken
+    }
+
+    /** Whether [cpuinfo] names a core with the int8 instructions and without SVE. */
+    internal fun needsSveFreeBuild(cpuinfo: List<String>): Boolean =
+        cpuinfo.filter { it.startsWith("Features") }
+            .map { it.substringAfter(':').trim().split(' ').toSet() }
+            .any { "i8mm" in it && "asimddp" in it && "sve" !in it }
+
+    private const val SVE_FREE_BUILD = 2
+
+    /** Which build of the library is loaded; builds before [SVE_FREE_BUILD] lack the function. */
+    private external fun nativeBuild(): Int
 
     val available: Boolean get() = library.available
 

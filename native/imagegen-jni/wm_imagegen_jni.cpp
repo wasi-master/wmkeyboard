@@ -145,4 +145,12 @@ Java_com_wasimaster_wmkeyboard_core_imagegen_ImageGenNative_nativeDescribe(JNIEn
     return env->NewStringUTF(json.c_str());
 }
 
+// Which build of this library it is, for ImageGenNative to tell a fixed one
+// from an older one still on the phone. 2: the C++ around KleidiAI runs on
+// CPUs without SVE (build.sh). Builds before that have no such function.
+JNIEXPORT jint JNICALL
+Java_com_wasimaster_wmkeyboard_core_imagegen_ImageGenNative_nativeBuild(JNIEnv*, jobject) {
+    return 2;
+}
+
 }  // extern "C"

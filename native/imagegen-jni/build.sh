@@ -69,6 +69,30 @@ if [ -z "$KLEIDIAI_SRC" ]; then
 fi
 [ -d "$KLEIDIAI_SRC/kai" ] || { echo "no KleidiAI source in $KLEIDIAI_SRC" >&2; exit 1; }
 
+# MNN compiles its C++ around KleidiAI, not just the kernels, for CPUs with
+# SVE (cmake/KleidiAI.cmake). That code runs on every phone, and clang put SVE
+# instructions into it: each Snapdragon with i8mm but no SVE, the 8 Elite for
+# one, died of SIGILL the first time a model was opened (Telegram 16770). The
+# C++ is compiled for the plain ABI instead, and the NEON kernels for what
+# they really use; the SME2 ones keep their flags, since they run in
+# streaming mode. Edits the checkout, once.
+KLEIDIAI_CMAKE=$SRC/cmake/KleidiAI.cmake
+if ! grep -q wmkb_glue "$KLEIDIAI_CMAKE"; then
+    python3 - "$KLEIDIAI_CMAKE" <<'PATCH'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+old = '"-fno-tree-vectorize;-march=armv8.2-a+i8mm+dotprod+sve+sve2+fp16")\n'
+if text.count(old) != 1:
+    sys.exit("KleidiAI.cmake is not the one this build knows; check its -march flags")
+new = old.replace("+sve+sve2", "") + """    set(wmkb_glue ${MNN_SOURCES_KLEIDIAI})
+    list(FILTER wmkb_glue INCLUDE REGEX "/source/backend/cpu/kleidiai/")
+    set_source_files_properties(${wmkb_glue} PROPERTIES COMPILE_OPTIONS "-fno-tree-vectorize")
+"""
+open(path, "w").write(text.replace(old, new))
+PATCH
+fi
+
 # Every path on the build machine is mapped out of the library (__FILE__ in
 # MNN's asserts, the NDK's libc++ headers), so two machines with the same NDK
 # build the same bytes.
@@ -119,6 +143,18 @@ build() {
         -DCMAKE_C_FLAGS="$MAP $SECTIONS" -DCMAKE_CXX_FLAGS="$MAP $SECTIONS" > "$mnn.log" 2>&1 \
         || { tail -40 "$mnn.log"; exit 1; }
     cmake --build "$mnn" --target MNN >> "$mnn.log" 2>&1 || { grep -m1 -B2 -A12 "error:\|Stack dump\|PLEASE submit" "$mnn.log"; tail -20 "$mnn.log"; exit 1; }
+    # No SVE in the C++ around the kernels, whatever MNN's flags say: see above.
+    if [ "$abi" = arm64-v8a ]; then
+        local glue seen=0
+        while IFS= read -r glue; do
+            seen=$((seen + 1))
+            if "$BIN/llvm-objdump" -d --mattr=+all --no-show-raw-insn "$glue" |
+                    grep -E '[^a-z0-9_.][zp][0-9]+\.[bhsdq]|addvl' > "$mnn.sve"; then
+                echo "SVE instructions in $glue:" >&2; head -5 "$mnn.sve" >&2; exit 1
+            fi
+        done < <(find "$mnn" -path '*/backend/cpu/kleidiai/*.cpp.o')
+        [ "$seen" -gt 0 ] || { echo "no KleidiAI objects found to check" >&2; exit 1; }
+    fi
     cmake -S "$HERE" -B "$out" -G Ninja "${android[@]}" \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_CXX_FLAGS="$MAP" \

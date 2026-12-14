@@ -1831,6 +1831,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Import a converted model `RARE` — a zip or the five files of a bundle from tools/imagegen/convert_sd.py (any SD 1.x/2.x checkpoint, LCM and one-step models too); checked in the generator's process for loadable networks and matching shapes
     - Picture filter imported too — `nsfw-vit-falconsai.mnn`, alone or among a model's files, only with its pinned size and SHA-256; while an imported model lacks it, the Model group offers the download, in the browser on the offline build
   - Native runtimes on their own gate — libwmimagegen (MNN 3.6.1, CPU only, every ABI) and libwmimagegen_qnn (arm64, opens Qualcomm's runtime by path); `imagegen` gate, `:feature:imagegen` on Play, MNN built from source on F-Droid
+    - CPUs with i8mm and no SVE (Snapdragon 8 Elite) — the library's first build crashed there (SVE in MNN's KleidiAI glue); build.sh compiles that glue for the plain ABI and checks the objects, and `ImageGenNative` leaves an older library alone on such a CPU
   - Entry points — Sticker packs › Create stickers, a pack's Create from a prompt, and the sparkle chip beside + in the keyboard's My stickers
 - **Sticker editor** `RARE` — Crop, background removal and border for one sticker, all on the 512×512 canvas.
   - Four modes `RARE` — Crop (drag/pinch, 6× max zoom), Erase, Restore, Border.
