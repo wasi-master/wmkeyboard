@@ -22,3 +22,12 @@ internal fun composingRegionOffCaret(
     candidatesEnd: Int,
 ): Boolean = candidatesStart >= 0 && candidatesEnd > candidatesStart &&
     (selStart != selEnd || selEnd != candidatesEnd)
+
+/**
+ * Whether [before], the text in front of the caret, is the word [text] with
+ * its own first [gap] letters left standing in front of it: "in" and "invis"
+ * as "ininvis". See [WMKeyboardService.undoDoubledWord].
+ */
+internal fun holdsWordTwice(before: String, text: String, gap: Int): Boolean =
+    gap in 1..text.length && before.length == gap + text.length &&
+        before.endsWith(text) && before.startsWith(text.substring(0, gap))

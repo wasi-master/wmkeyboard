@@ -12841,6 +12841,65 @@ open class WMKeyboardService : InputMethodService() {
     private var ownSpaceCaps = 0
 
     /**
+     * The buffer whose region [undoDoubledWord] is watching, and where that
+     * region starts in the field.
+     */
+    private var regionWord: StringBuilder? = null
+    private var regionWordStart = -1
+
+    /**
+     * Takes out the first copy of a word the field now holds twice over.
+     *
+     * An app can end a composition by itself (a restyle, a restart of the
+     * field) and say so late, which a slow phone makes later still. A letter
+     * typed before that report finds no region to replace, so the whole word
+     * goes in again at the caret: "in" and then "inv", "ininv", and from there
+     * "ininvisible" (Telegram 16680). The report that follows gives it away:
+     * the word being typed is the same one, and its region starts further on
+     * than it did, by as many letters as were left behind in front of it.
+     *
+     * Only with the field itself showing exactly that, the word's own first
+     * letters between the old start and the new one; anything else there is
+     * the app's text and stays. Returns true when it put the word right.
+     */
+    private fun undoDoubledWord(selStart: Int, selEnd: Int, candidatesStart: Int, candidatesEnd: Int): Boolean {
+        if (composing.isEmpty()) {
+            regionWord = null
+            return false
+        }
+        if (candidatesStart < 0 || selStart != selEnd || selEnd != candidatesEnd) return false
+        if (regionWord !== composing || candidatesStart <= regionWordStart) {
+            regionWord = composing
+            regionWordStart = candidatesStart
+            return false
+        }
+        val state = _uiState.value
+        if (state.composer.isConversion || stallGuard?.busy == true) return false
+        val text = composedPreview(state, composing.toString())
+        // An older echo than the last key: one of the next ones asks again.
+        if (candidatesEnd - candidatesStart != text.length) return false
+        val start = regionWordStart
+        val gap = candidatesStart - start
+        val ic = currentInputConnection ?: return false
+        val doubled = gap <= text.length && caretStillAt(ic, selStart) &&
+            holdsWordTwice(ic.getTextBeforeCursor(gap + text.length, 0)?.toString().orEmpty(), text, gap)
+        if (!doubled) {
+            // Text of the app's own went in ahead of the word: this is where it is now.
+            regionWordStart = candidatesStart
+            return false
+        }
+        DebugLog.w("ime", "a word went in twice after the app ended its composition; took the first $gap letters out")
+        ic.beginBatchEdit()
+        if (ic.setComposingRegion(start, candidatesEnd)) {
+            ic.setComposingText(text, 1)
+        } else {
+            regionWordStart = candidatesStart
+        }
+        ic.endBatchEdit()
+        return true
+    }
+
+    /**
      * Takes the rest of the word into the composition when the letters being
      * typed went on straight from the end of a word already in the field.
      *
@@ -13264,7 +13323,10 @@ open class WMKeyboardService : InputMethodService() {
                 )
             }
         }
-        if (!composingDropped && !composingReplaced) {
+        if (!composingDropped && !composingReplaced &&
+            // First, or the copy in front would be taken for a word being finished.
+            !undoDoubledWord(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        ) {
             absorbGluedWord(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         }
         // Partial dictation results are cumulative per utterance, so they
