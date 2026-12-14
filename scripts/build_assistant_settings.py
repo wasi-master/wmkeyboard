@@ -467,7 +467,7 @@ class Reader:
         if m:
             res = self.string_res(s, at, m.group(1))
         else:
-            m = re.match(r"^context\.getString\(([\w.]+), (?:" + shown + r"|(it)|(\x00))\)$", body)
+            m = re.match(r"^context\.(?:getString|safeString)\(([\w.]+), (?:" + shown + r"|(it)|(\x00))\)$", body)
             if m:
                 res = self.string_res(s, at, m.group(1))
         if not m or res is None:
