@@ -283,6 +283,17 @@ class AltCalendarsTest {
     }
 
     @Test
+    fun `hijri month spans keep paired months apart`() {
+        // May 2026 runs from Dhu al-Qi'dah into Dhu al-Hijjah 1447, September
+        // from Rabi' al-Awwal into Rabi' al-Thani 1448 and November from
+        // Jumada al-Awwal into Jumada al-Thani 1448: none sits in one month.
+        assertEquals("Dhu al-Qi'dah–Dhu al-Hijjah 1447", AltCalendars.monthSpan(AltCalendar.HIJRI, 2026, 5))
+        assertEquals("Rabi' I–Rabi' II 1448", AltCalendars.monthSpan(AltCalendar.HIJRI, 2026, 9))
+        assertEquals("Jumada I–Jumada II 1448", AltCalendars.monthSpan(AltCalendar.HIJRI, 2026, 11))
+        assertEquals("Ramadan–Shawwal 1447", AltCalendars.monthSpan(AltCalendar.HIJRI, 2026, 3))
+    }
+
+    @Test
     fun `stored ids survive a round trip and unknown ids fall back to none`() {
         for (calendar in AltCalendar.entries) {
             assertEquals(calendar, AltCalendar.fromId(calendar.id))
