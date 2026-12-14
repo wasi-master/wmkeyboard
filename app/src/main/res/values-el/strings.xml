@@ -4157,9 +4157,7 @@
     <string name="hardware_shortcuts_use_action">Χρήση αυτής της συντόμευσης</string>
     <string name="hardware_shortcuts_waiting_progress">Αναμονή για πλήκτρο…</string>
     <string name="hardware_sound_delete_desc">Διαγραφή %1$s</string>
-    <string name="hardware_sound_empty">Δεν έχετε εγκατεστημένους ήχους. Εγκαταστήστε ήχους από τα πρόσθετα ή εισαγάγετε το δικό σας αρχείο MP3.</string>
     <string name="hardware_sound_group_title">Ήχος πατήματος πλήκτρου</string>
-    <string name="hardware_sound_import_action">Εισαγωγή αρχείου ήχου (.mp3)</string>
     <string name="hardware_sound_key_info">Αναπαράγει έναν σύντομο ήχο κάθε φορά που πατάτε ένα πλήκτρο. Ο ίδιος ο ήχος, η έντασή του και το πού αναπαράγεται ρυθμίζονται παρακάτω.</string>
     <string name="hardware_sound_key_subtitle">Αναπαραγωγή ήχου σε κάθε πάτημα πλήκτρου</string>
     <string name="hardware_sound_key_title">Ήχος πλήκτρου</string>
@@ -4173,8 +4171,6 @@
     <string name="hardware_sound_output_speaker">Μόνο στο ηχείο του τηλεφώνου</string>
     <string name="hardware_sound_output_subtitle">Τα ακουστικά σημαίνουν ενσύρματα, USB ή Bluetooth</string>
     <string name="hardware_sound_output_title">Πού αναπαράγονται οι ήχοι</string>
-    <string name="hardware_sound_pack_empty">Δεν έχετε εγκατεστημένα πακέτα ήχων. Εγκαταστήστε πακέτα από τα πρόσθετα ή εισαγάγετε ένα αρχείο .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Εισαγωγή πακέτου ήχων (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Έχετε ήδη %1$d πακέτο ήχων. Διαγράψτε ένα πρώτα.</item>
         <item quantity="other">Έχετε ήδη %1$d πακέτα ήχων. Διαγράψτε ένα πρώτα.</item>
@@ -4190,7 +4186,6 @@
     <string name="hardware_sound_pack_release_subtitle">Αναπαραγωγή του δεύτερου ήχου όταν σηκώνετε το δάχτυλό σας, όπως ακριβώς κάνει ένα μηχανικό πληκτρολόγιο με διπλό κλικ.</string>
     <string name="hardware_sound_pack_release_title">Ήχος απελευθέρωσης πλήκτρου</string>
     <string name="hardware_sound_pack_style_label">Πακέτο ήχων</string>
-    <string name="hardware_sound_pack_title">Πακέτο ήχων</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d ηχογράφηση</item>
         <item quantity="other">%1$d ηχογραφήσεις</item>

@@ -4150,9 +4150,7 @@
     <string name="hardware_shortcuts_use_action">이 바로가기 사용</string>
     <string name="hardware_shortcuts_waiting_progress">키 대기 중…</string>
     <string name="hardware_sound_delete_desc">%1$s 삭제</string>
-    <string name="hardware_sound_empty">설치된 사운드가 없습니다. 애드온에서 사운드를 설치하거나 직접 MP3 파일을 가져오세요.</string>
     <string name="hardware_sound_group_title">키 누름 소리</string>
-    <string name="hardware_sound_import_action">사운드 파일 가져오기 (.mp3)</string>
     <string name="hardware_sound_key_info">키를 누를 때마다 짧은 사운드가 재생됩니다. 사운드 자체, 볼륨, 재생 위치는 아래 항목에서 설정합니다.</string>
     <string name="hardware_sound_key_subtitle">키를 누를 때마다 소리 재생</string>
     <string name="hardware_sound_key_title">키 소리</string>
@@ -4166,8 +4164,6 @@
     <string name="hardware_sound_output_speaker">휴대전화 스피커로만</string>
     <string name="hardware_sound_output_subtitle">헤드폰은 유선, USB 또는 블루투스를 의미합니다.</string>
     <string name="hardware_sound_output_title">소리 재생 위치</string>
-    <string name="hardware_sound_pack_empty">설치된 사운드 팩이 없습니다. 추가 기능에서 팩을 설치하거나 .wmsoundpack 파일을 가져오세요.</string>
-    <string name="hardware_sound_pack_import_action">사운드 팩 가져오기 (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">이미 %1$d개의 사운드 팩이 있습니다. 먼저 하나를 삭제하세요.</item>
         <item quantity="other">이미 %1$d개의 사운드 팩이 있습니다. 먼저 하나를 삭제하세요.</item>
@@ -4183,7 +4179,6 @@
     <string name="hardware_sound_pack_release_subtitle">기계식 키보드가 두 번 클릭되는 것처럼 손가락을 뗄 때 두 번째 소리를 재생합니다.</string>
     <string name="hardware_sound_pack_release_title">키 떼는 소리</string>
     <string name="hardware_sound_pack_style_label">사운드 팩</string>
-    <string name="hardware_sound_pack_title">사운드 팩</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">녹음 %1$d개</item>
         <item quantity="other">녹음 %1$d개</item>

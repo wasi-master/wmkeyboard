@@ -4150,9 +4150,7 @@
     <string name="hardware_shortcuts_use_action">ఈ షార్ట్‌కట్‌ను ఉపయోగించండి</string>
     <string name="hardware_shortcuts_waiting_progress">కీ కోసం వేచి ఉంది…</string>
     <string name="hardware_sound_delete_desc">%1$sని తొలగించండి</string>
-    <string name="hardware_sound_empty">మీ దగ్గర ఇన్‌స్టాల్ చేసిన శబ్దాలు ఏవీ లేవు. యాడ్-ఆన్‌ల నుండి శబ్దాలను ఇన్‌స్టాల్ చేయండి లేదా మీ స్వంత MP3 ఫైల్‌ను దిగుమతి చేసుకోండి.</string>
     <string name="hardware_sound_group_title">కీ ప్రెస్ సౌండ్</string>
-    <string name="hardware_sound_import_action">సౌండ్ ఫైల్‌ను (.mp3) దిగుమతి చేయి</string>
     <string name="hardware_sound_key_info">మీరు కీని నొక్కిన ప్రతిసారీ చిన్న శబ్దాన్ని ప్లే చేస్తుంది. శబ్దం స్వయంగా, దాని వాల్యూమ్ మరియు అది ఎక్కడ ప్లే అవుతుందో దిగువ వరుసలలో సెట్ చేయబడతాయి.</string>
     <string name="hardware_sound_key_subtitle">ప్రతి కీ ప్రెస్ చేసినప్పుడు శబ్దాన్ని ప్లే చేయండి</string>
     <string name="hardware_sound_key_title">కీ సౌండ్</string>
@@ -4166,8 +4164,6 @@
     <string name="hardware_sound_output_speaker">ఫోన్ స్పీకర్‌లో మాత్రమే</string>
     <string name="hardware_sound_output_subtitle">హెడ్‌ఫోన్‌లు అంటే వైర్డు, USB లేదా బ్లూటూత్</string>
     <string name="hardware_sound_output_title">శబ్దాలు ఎక్కడ ప్లే అవుతాయి</string>
-    <string name="hardware_sound_pack_empty">మీరు ఎటువంటి సౌండ్ ప్యాక్‌లను ఇన్‌స్టాల్ చేయలేదు. యాడ్-ఆన్‌ల నుండి ప్యాక్‌లను ఇన్‌స్టాల్ చేయండి లేదా .wmsoundpack ఫైల్‌ను దిగుమతి చేసుకోండి.</string>
-    <string name="hardware_sound_pack_import_action">సౌండ్ ప్యాక్‌ను దిగుమతి చేయండి (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">మీ దగ్గర ఇప్పటికే %1$d సౌండ్ ప్యాక్ ఉంది. ముందుగా ఒకదాన్ని తొలగించండి.</item>
         <item quantity="other">మీ దగ్గర ఇప్పటికే %1$d సౌండ్ ప్యాక్‌లు ఉన్నాయి. ముందుగా ఒకదాన్ని తొలగించండి.</item>
@@ -4183,7 +4179,6 @@
     <string name="hardware_sound_pack_release_subtitle">మెకానికల్ కీబోర్డ్ రెండుసార్లు క్లిక్ చేసినట్లుగా, మీరు మీ వేలిని పైకి లేపినప్పుడు రెండవ శబ్దాన్ని ప్లే చేయండి.</string>
     <string name="hardware_sound_pack_release_title">కీ విడుదల శబ్దం</string>
     <string name="hardware_sound_pack_style_label">సౌండ్ ప్యాక్</string>
-    <string name="hardware_sound_pack_title">సౌండ్ ప్యాక్</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d రికార్డింగ్</item>
         <item quantity="other">%1$d రికార్డింగ్‌లు</item>

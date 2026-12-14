@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Ezen parancsikon használata</string>
     <string name="hardware_shortcuts_waiting_progress">Várakozás egy billentyűre…</string>
     <string name="hardware_sound_delete_desc">%1$s törlése</string>
-    <string name="hardware_sound_empty">Nincsenek telepített hangok. Telepítsen hangokat a kiegészítőkből, vagy importálja saját MP3 fájlját.</string>
     <string name="hardware_sound_group_title">Billentyűleütési hang</string>
-    <string name="hardware_sound_import_action">Hangfájl importálása (.mp3)</string>
     <string name="hardware_sound_key_info">Rövid hangot játszik le minden egyes billentyűleütéskor. Magát a hangot, annak hangerőjét és a lejátszás helyét az alábbi sorokban lehet beállítani.</string>
     <string name="hardware_sound_key_subtitle">Hang lejátszása minden billentyűleütésnél</string>
     <string name="hardware_sound_key_title">Billentyűhang</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Csak a telefon hangszóróján</string>
     <string name="hardware_sound_output_subtitle">A fejhallgató vezetékes, USB-s vagy Bluetooth-os eszközt jelent</string>
     <string name="hardware_sound_output_title">Hol szóljanak a hangok</string>
-    <string name="hardware_sound_pack_empty">Nincsenek telepített hangcsomagok. Telepítsen csomagokat a Bővítményekből, vagy importáljon egy .wmsoundpack fájlt.</string>
-    <string name="hardware_sound_pack_import_action">Hangcsomag importálása (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Már van %1$d hangcsomagod. Előbb törölj egyet.</item>
         <item quantity="other">Már van %1$d hangcsomagod. Előbb törölj egyet.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Játssza le a második hangot, amikor felemeli az ujját, ahogy egy mechanikus billentyűzet kétszer kattan.</string>
     <string name="hardware_sound_pack_release_title">Billentyűfelengedési hang</string>
     <string name="hardware_sound_pack_style_label">Hangcsomag</string>
-    <string name="hardware_sound_pack_title">Hangcsomag</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d felvétel</item>
         <item quantity="other">%1$d felvétel</item>

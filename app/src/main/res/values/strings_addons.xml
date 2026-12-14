@@ -19,7 +19,7 @@
     <string name="addon_refresh_section_title">Checking for new addons</string>
     <string name="addon_auto_refresh_title">Check when you open this screen</string>
     <string name="addon_auto_refresh_subtitle">Fetch the list of each repository every visit</string>
-    <string name="addon_auto_refresh_info">A repository publishes a list of what it offers. The keyboard fetches that list each time that you open this screen, so a theme or a layout added since your last visit shows up without you doing anything. Each list is small, but the keyboard fetches one for every repository that you added. Turn this off to fetch nothing until you press Refresh. Refresh always fetches, whatever these two settings say, because pressing it is the request. This setting is on by default.</string>
+    <string name="addon_auto_refresh_info">A repository publishes a list of what it offers. The keyboard fetches that list each time that you open this screen, so a theme or a layout added since your last visit shows up without you doing anything. Each list is small, but the keyboard fetches one for every repository that you added. Turn this off to fetch nothing until you press Refresh. Refresh always fetches, whatever these two settings say, because pressing it is the request. The Themes page, the Emoji page and the list of key sounds show add-ons too. They follow this setting, and fetch a list only when the saved one is more than six hours old. This setting is on by default.</string>
     <string name="addon_refresh_unmetered_title">Only on Wi-Fi</string>
     <string name="addon_refresh_unmetered_subtitle">Skip the check when your connection costs data</string>
     <string name="addon_refresh_unmetered_info">The automatic check for add-on updates runs only on Wi-Fi or another connection that does not count data. On mobile data the check is skipped until such a connection is back. A check you start yourself always runs.</string>
@@ -35,6 +35,15 @@
          kind of add-on that screen is about, for example "Themes". -->
     <string name="addon_get_more_title">Download more</string>
     <string name="addon_get_more_subtitle">%1$s from the add-on repositories</string>
+    <!-- Under a list of add-ons shown on a settings page. %1$d is how many more there are. -->
+    <plurals name="addon_shelf_show_more_action">
+        <item quantity="one">Show %1$d more</item>
+        <item quantity="other">Show %1$d more</item>
+    </plurals>
+    <string name="addon_shelf_loading_progress">Reading the add-on repositories…</string>
+    <string name="addon_shelf_not_loaded">The lists of the add-on repositories are not on your device yet.</string>
+    <string name="addon_shelf_load_action">Download the lists</string>
+    <string name="addon_shelf_empty">You have all of these installed.</string>
     <string name="addon_repos_empty">No repositories yet. Add one with its address to see what it offers.</string>
     <!-- Button that opens the add-repository dialog, and the title of that dialog. -->
     <string name="addon_repo_add_action">Add repository</string>

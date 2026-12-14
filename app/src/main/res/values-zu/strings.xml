@@ -4154,9 +4154,7 @@
     <string name="hardware_shortcuts_use_action">Sebenzisa lesi sinqamuleli</string>
     <string name="hardware_shortcuts_waiting_progress">Ilindele ukhiye...</string>
     <string name="hardware_sound_delete_desc">Susa %1$s</string>
-    <string name="hardware_sound_empty">Awunayo imisindo efakiwe. Faka imisindo kusuka ku-Add-ons, noma ngenisa owakho umfayela we-MP3.</string>
     <string name="hardware_sound_group_title">Umsindo wokucindezela ukhiye</string>
-    <string name="hardware_sound_import_action">Ngenisa ifayela lomsindo (.mp3)</string>
     <string name="hardware_sound_key_info">" Idlala umsindo omfishane njalo uma ucindezela ukhiye. Umsindo uqobo, ivolumu yawo nokuthi udlalaphi kubekwa emigqeni engezansi."</string>
     <string name="hardware_sound_key_subtitle">Dlala umsindo ekucindezelweni kwekhi ngayinye</string>
     <string name="hardware_sound_key_title">Umsindo wokhiye</string>
@@ -4170,8 +4168,6 @@
     <string name="hardware_sound_output_speaker">Kwesipika sefoni kuphela</string>
     <string name="hardware_sound_output_subtitle">Ama-headphones asho ezintambo, i-USB noma i-Bluetooth</string>
     <string name="hardware_sound_output_title">Lapho imisindo idlala khona</string>
-    <string name="hardware_sound_pack_empty">Awunazo izipakethe zomsindo ezifakiwe. Faka izipakethe kusuka ku-Add-ons, noma ngenisa ifayela le-.wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Ngenisa iphakethe lomsindo (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Usuvele unayo %1$d iphakethe lomsindo. Susa elilodwa kuqala.</item>
         <item quantity="other">Usuvele unamaphakethe omsindo angu-%1$d. Susa elilodwa kuqala.</item>
@@ -4187,7 +4183,6 @@
     <string name="hardware_sound_pack_release_subtitle">Dlala umsindo wesibili uma uphakamisa umunwe wakho, ngendlela ikhibhodi yomshini echofoza ngayo kabili.</string>
     <string name="hardware_sound_pack_release_title">Umsindo wokukhishwa kokhiye</string>
     <string name="hardware_sound_pack_style_label">Iphakethe lomsindo</string>
-    <string name="hardware_sound_pack_title">Iphakethe lomsindo</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d ukuqopha</item>
         <item quantity="other">%1$d okuqoshiwe</item>

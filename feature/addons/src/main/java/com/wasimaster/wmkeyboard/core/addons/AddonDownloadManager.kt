@@ -257,7 +257,10 @@ object AddonDownloadManager {
      */
     fun fetchPayload(manifestUrl: String, entry: AddonEntry, cacheDir: File): File? {
         val url = AddonRepoCodec.resolveAsset(manifestUrl, entry.path) ?: return null
-        val target = File(previewDir(cacheDir), sanitise("${entry.type.name}_${entry.id}"))
+        // The version and the repository are in the name: an update has to play
+        // its own sound, and two repositories may both have a "cherry-blue".
+        val source = Integer.toHexString(url.hashCode())
+        val target = File(previewDir(cacheDir), sanitise("${entry.type.name}_${entry.id}_${entry.version}_$source"))
         // A preview the user already opened this session is on disk; refetching
         // tens of megabytes of sticker pack to show the same grid twice is
         // exactly the sort of thing a metered connection notices.

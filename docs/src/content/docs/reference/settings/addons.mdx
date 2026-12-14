@@ -23,7 +23,7 @@ Below that:
 
 - **Repositories**: one row per repository you've added. It shows the repository's name, or the raw URL if the manifest doesn't name itself. The subtitle carries the addon count and author, or says the app hasn't loaded it yet, or that it can't read it. An overflow menu (⋮) offers Refresh, Open the homepage (only if the manifest declares an `https://` one), and Remove. Tapping a loaded row opens its catalogue. A row with no manifest yet doesn't respond to taps.
 - **Installed**: only shown once you've installed at least one addon. Name, then "Type · version · repository name" underneath, tinted by type.
-- **Checking for new addons**: two switches over the fetch-every-visit behaviour, shown only once you have at least one repository. **Check when you open this screen** is on by default and fetches each repository's list on every visit. **Only on Wi-Fi** appears under it, off by default, and skips that check on a metered connection. Pulling the repository list down fetches every repository regardless of either switch, because making the gesture is the request.
+- **Checking for new addons**: two switches over the fetch-every-visit behaviour, shown only once you have at least one repository. **Check when you open this screen** is on by default and fetches each repository's list on every visit. **Only on Wi-Fi** appears under it, off by default, and skips that check on a metered connection. Keyboard themes, Emoji and the key sounds list addons in place and follow both switches, with a fetch only when the saved list is more than six hours old. Pulling the repository list down fetches every repository regardless of either switch, because making the gesture is the request.
 
 The first time you ever open this screen, it seeds the two repositories the app ships with: the sample addon repository and the Monkeytype key sounds. A marker records each address separately, so removing one keeps it gone while a repository added in a later version still reaches you. An empty repository list says there are no repositories yet, and invites you to add one by address.
 
@@ -64,7 +64,7 @@ For types with an obvious slot to fill, finishing an install shows a prompt aski
 | Font | 32 MB | No | Fonts → Installed fonts |
 | Emoji font | 32 MB | No | Emoji → Emoji font |
 | Sound | 4 MB | Yes | Key press → Sound style |
-| Sound pack | 16 MB | Yes | Key press → Sound pack |
+| Sound pack | 16 MB | Yes | Key press → Sound style |
 | Plugin | 1 MB | Yes (capabilities only) | Plugins → Allow plugins |
 | Vocabulary | 8 MB | Yes | Vocabulary packs → Installed packs |
 

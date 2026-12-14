@@ -4160,9 +4160,7 @@
     <string name="hardware_shortcuts_use_action">Použiť túto skratku</string>
     <string name="hardware_shortcuts_waiting_progress">Čaká sa na kláves...</string>
     <string name="hardware_sound_delete_desc">Odstrániť %1$s</string>
-    <string name="hardware_sound_empty">Nemáte nainštalované žiadne zvuky. Nainštalujte si zvuky z doplnkov alebo importujte vlastný súbor MP3.</string>
     <string name="hardware_sound_group_title">Zvuk stlačenia klávesy</string>
-    <string name="hardware_sound_import_action">Importovať zvukový súbor (.mp3)</string>
     <string name="hardware_sound_key_info">Prehrá krátky zvuk pri každom stlačení klávesu. Samotný zvuk, jeho hlasitosť a miesto prehrávania sa nastavujú v riadkoch nižšie.</string>
     <string name="hardware_sound_key_subtitle">Prehrať zvuk pri každom stlačení klávesy</string>
     <string name="hardware_sound_key_title">Zvuk klávesy</string>
@@ -4176,8 +4174,6 @@
     <string name="hardware_sound_output_speaker">Iba cez reproduktor telefónu</string>
     <string name="hardware_sound_output_subtitle">Slúchadlá znamenajú káblové, USB alebo Bluetooth</string>
     <string name="hardware_sound_output_title">Kde sa prehrávajú zvuky</string>
-    <string name="hardware_sound_pack_empty">Nemáte nainštalované žiadne balíky zvukov. Nainštalujte si balíky z doplnkov alebo importujte súbor .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Importovať balík zvukov (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Už máte %1$d balík zvukov. Najprv jeden odstráňte.</item>
         <item quantity="other">Už máte %1$d balíkov zvukov. Najprv jeden odstráňte.</item>
@@ -4193,7 +4189,6 @@
     <string name="hardware_sound_pack_release_subtitle">Prehrať druhý zvuk pri zdvihnutí prsta, tak ako mechanická klávesnica klikne dvakrát.</string>
     <string name="hardware_sound_pack_release_title">Zvuk uvoľnenia klávesu</string>
     <string name="hardware_sound_pack_style_label">Balík zvukov</string>
-    <string name="hardware_sound_pack_title">Balík zvukov</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d nahrávka</item>
         <item quantity="other">%1$d nahrávok</item>

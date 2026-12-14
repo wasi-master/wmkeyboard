@@ -4154,9 +4154,7 @@
     <string name="hardware_shortcuts_use_action">Kasuta seda otseteed</string>
     <string name="hardware_shortcuts_waiting_progress">Ootan klahvi…</string>
     <string name="hardware_sound_delete_desc">Kustuta %1$s</string>
-    <string name="hardware_sound_empty">Teil pole installitud helisid. Installige helid lisandmoodulitest või importige oma MP3-fail.</string>
     <string name="hardware_sound_group_title">Klahvivajutuse heli</string>
-    <string name="hardware_sound_import_action">Impordi helifail (.mp3)</string>
     <string name="hardware_sound_key_info">Mängib klahvivajutusel lühikese heli. Heli ise, selle helitugevus ja esituskoht määratakse allolevates ridades.</string>
     <string name="hardware_sound_key_subtitle">Esita heli iga klahvivajutusega</string>
     <string name="hardware_sound_key_title">Klahviheli</string>
@@ -4170,8 +4168,6 @@
     <string name="hardware_sound_output_speaker">Ainult telefoni kõlarist</string>
     <string name="hardware_sound_output_subtitle">Kõrvaklapid tähendab juhtmega, USB- või Bluetooth-seadet</string>
     <string name="hardware_sound_output_title">Kus helid mängivad</string>
-    <string name="hardware_sound_pack_empty">Sul pole installitud helipakette. Installi pakette lisandmoodulitest või impordi .wmsoundpack-fail.</string>
-    <string name="hardware_sound_pack_import_action">Impordi helipakett (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Sul on juba %1$d helipakett. Kustuta esmalt üks.</item>
         <item quantity="other">Sul on juba %1$d helipaketti. Kustuta esmalt üks.</item>
@@ -4187,7 +4183,6 @@
     <string name="hardware_sound_pack_release_subtitle">Esita teine heli, kui tõstate sõrme, nii nagu mehaaniline klaviatuur teeb kaks klõpsu.</string>
     <string name="hardware_sound_pack_release_title">Klahvi vabastamise heli</string>
     <string name="hardware_sound_pack_style_label">Helipakett</string>
-    <string name="hardware_sound_pack_title">Helipakett</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d salvestis</item>
         <item quantity="other">%1$d salvestist</item>

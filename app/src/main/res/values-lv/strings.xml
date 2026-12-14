@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Izmantot šo saīsni</string>
     <string name="hardware_shortcuts_waiting_progress">Gaida taustiņu…</string>
     <string name="hardware_sound_delete_desc">Dzēst %1$s</string>
-    <string name="hardware_sound_empty">Jums nav instalētu skaņu. Instalējiet skaņas no papildinājumiem vai importējiet savu MP3 failu.</string>
     <string name="hardware_sound_group_title">Taustiņa nospiešanas skaņa</string>
-    <string name="hardware_sound_import_action">Importēt skaņas failu (.mp3)</string>
     <string name="hardware_sound_key_info">Atskaņo īsu skaņu katru reizi, kad nospiežat taustiņu. Pati skaņa, tās skaļums un vieta, kur tā tiek atskaņota, tiek iestatīta zemāk redzamajās rindās.</string>
     <string name="hardware_sound_key_subtitle">Atskaņot skaņu pie katra taustiņa nospiešanas</string>
     <string name="hardware_sound_key_title">Taustiņu skaņa</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Tikai pa tālruņa skaļruni</string>
     <string name="hardware_sound_output_subtitle">Austiņas nozīmē vadu, USB vai Bluetooth</string>
     <string name="hardware_sound_output_title">Kur atskaņo skaņas</string>
-    <string name="hardware_sound_pack_empty">Jums nav instalētu skaņu paku. Instalējiet pakas no papildinājumiem vai importējiet .wmsoundpack failu.</string>
-    <string name="hardware_sound_pack_import_action">Importēt skaņu pakotni (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Jums jau ir %1$d skaņu pakotne. Vispirms izdzēsiet vienu.</item>
         <item quantity="other">Jums jau ir %1$d skaņu pakotnes. Vispirms izdzēsiet vienu.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Atskaņot otro skaņu, kad paceļat pirkstu, līdzīgi kā mehāniskā tastatūra klikšķina divreiz.</string>
     <string name="hardware_sound_pack_release_title">Taustiņa atlaišanas skaņa</string>
     <string name="hardware_sound_pack_style_label">Skaņas pakotne</string>
-    <string name="hardware_sound_pack_title">Skaņu pakotne</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d ieraksts</item>
         <item quantity="other">%1$d ieraksti</item>

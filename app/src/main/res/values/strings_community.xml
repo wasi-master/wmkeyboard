@@ -35,6 +35,8 @@
     <string name="community_publish_saved_body">On GitHub, drag <xliff:g id="file_name" example="Midnight.zip">%1$s</xliff:g> into the Addon box, then press Submit.</string>
     <string name="theme_community_title">Community themes</string>
     <string name="theme_community_subtitle">Themes other people made and shared</string>
+    <string name="theme_shelf_section_title">From the add-on repositories</string>
+    <string name="theme_shelf_section_info">Themes from the official and community repositories that you do not have yet. Press a theme to try it: the keyboard opens in that theme and you can type on it. Nothing is installed until you press Install.</string>
     <string name="layout_community_title">Community layouts</string>
     <string name="layout_community_subtitle">Layouts other people made and shared</string>
     <string name="layout_get_more_subtitle">From the add-on and community repositories</string>

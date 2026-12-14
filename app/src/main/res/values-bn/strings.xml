@@ -4152,9 +4152,7 @@
     <string name="hardware_shortcuts_use_action">এই শর্টকাটটি ব্যবহার করুন</string>
     <string name="hardware_shortcuts_waiting_progress">একটি কী-এর জন্য অপেক্ষা করা হচ্ছে…</string>
     <string name="hardware_sound_delete_desc">%1$s মুছুন</string>
-    <string name="hardware_sound_empty">আপনার কোনো সাউন্ড ইনস্টল করা নেই। অ্যাড-অন থেকে সাউন্ড ইনস্টল করুন, অথবা আপনার নিজের MP3 ফাইল ইম্পোর্ট করুন।</string>
     <string name="hardware_sound_group_title">কী প্রেস সাউন্ড</string>
-    <string name="hardware_sound_import_action">একটি সাউন্ড ফাইল (.mp3) ইম্পোর্ট করুন</string>
     <string name="hardware_sound_key_info">প্রতিবার আপনি একটি কি টিপলে একটি সংক্ষিপ্ত শব্দ বাজায়। শব্দটি নিজে, এর ভলিউম এবং এটি কোথায় বাজবে তা নীচের সারিগুলোতে সেট করা হয়েছে।</string>
     <string name="hardware_sound_key_subtitle">প্রতিটি কী প্রেসের সাথে শব্দ বাজান</string>
     <string name="hardware_sound_key_title">কী সাউন্ড</string>
@@ -4168,8 +4166,6 @@
     <string name="hardware_sound_output_speaker">শুধুমাত্র ফোনের স্পিকারে</string>
     <string name="hardware_sound_output_subtitle">হেডফোন মানে তারযুক্ত, ইউএসবি বা ব্লুটুথ</string>
     <string name="hardware_sound_output_title">কোথায় শব্দ বাজবে</string>
-    <string name="hardware_sound_pack_empty">আপনার কোনো সাউন্ড প্যাক ইনস্টল করা নেই। অ্যাড-অন থেকে প্যাক ইনস্টল করুন, অথবা একটি .wmsoundpack ফাইল ইম্পোর্ট করুন।</string>
-    <string name="hardware_sound_pack_import_action">একটি সাউন্ড প্যাক ইমপোর্ট করুন (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">আপনার কাছে ইতিমধ্যে %1$d সাউন্ড প্যাক আছে। প্রথমে একটি মুছে ফেলুন।</item>
         <item quantity="other">আপনার কাছে ইতিমধ্যে %1$d সাউন্ড প্যাক আছে। প্রথমে একটি মুছে ফেলুন।</item>
@@ -4185,7 +4181,6 @@
     <string name="hardware_sound_pack_release_subtitle">মেকানিক্যাল কিবোর্ডে যেমন দুবার ক্লিক হয়, আঙুল তোলার সময় দ্বিতীয় সাউন্ডটি বাজান।</string>
     <string name="hardware_sound_pack_release_title">কী রিলিজ সাউন্ড</string>
     <string name="hardware_sound_pack_style_label">সাউন্ড প্যাক</string>
-    <string name="hardware_sound_pack_title">সাউন্ড প্যাক</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$dটি রেকর্ডিং</item>
         <item quantity="other">%1$dটি রেকর্ডিং</item>

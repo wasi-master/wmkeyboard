@@ -93,8 +93,8 @@
     <string name="keypress_popup_max_duration_subtitle">A limit that hides a bubble left on screen by lag</string>
     <string name="keypress_popup_max_duration_info">The bubble normally disappears when you lift your finger. If the keyboard lags, most often as it inserts a new line, it can miss the release and the bubble stays on screen.\n\nThis is the hard limit on the life of the bubble, measured from the press. After this time the bubble always hides.\n\nUnlike the minimum, this is not about feel. It exists only to recover from a lost release, so keep it high unless you still see a bubble that stays.</string>
 
-    <string name="keypress_popup_on_key_title">Popup on key</string>
-    <string name="keypress_popup_on_key_subtitle">Grow the bubble upward from the pressed key itself</string>
+    <string name="keypress_popup_on_key_title">Popup grows out of the key</string>
+    <string name="keypress_popup_on_key_subtitle">The bubble rises from the key you press. Off, it floats above your finger</string>
     <string name="keypress_popup_on_key_info">On: the bubble sits on the key that you press and stretches upward. It is as wide as the key, with a large character near its top. This is the look of a stock keyboard.\n\nOff: a small bubble floats above your fingertip, with a gap.</string>
 
     <string name="keypress_popup_font_size_title">Popup font size</string>
@@ -103,13 +103,13 @@
 
     <string name="keypress_popup_height_title">Popup height</string>
     <string name="keypress_popup_height_subtitle">Height of the key preview bubble</string>
-    <!-- "Popup on key" is the title of the setting keypress_popup_on_key_title. -->
-    <string name="keypress_popup_height_info">This is the height of the character bubble. With \"Popup on key\" turned on, the keyboard measures it from the bottom of the key that you press. A bubble taller than the key goes above it and stays visible past your finger.\n\nEach of the two bubble styles keeps its own height, because a floating bubble starts above the key and needs less of it. Turn \"Popup on key\" on or off, and this slider shows the height of that style.</string>
+    <!-- "Popup grows out of the key" is the title of the setting keypress_popup_on_key_title. -->
+    <string name="keypress_popup_height_info">This is the height of the character bubble. With \"Popup grows out of the key\" turned on, the keyboard measures it from the bottom of the key that you press. A bubble taller than the key goes above it and stays visible past your finger.\n\nEach of the two bubble styles keeps its own height, because a floating bubble starts above the key and needs less of it. Turn \"Popup grows out of the key\" on or off, and this slider shows the height of that style.</string>
 
     <string name="keypress_popup_offset_y_title">Popup distance above key</string>
     <string name="keypress_popup_offset_y_subtitle">How far the floating bubble sits above the key</string>
-    <!-- "Popup on key" is the title of the setting keypress_popup_on_key_title. -->
-    <string name="keypress_popup_offset_y_info">The floating bubble sits above the key that you press. If your finger covers it, raise this distance until you can read it.\n\nThis applies only while \"Popup on key\" is off. The on-key bubble grows out of the key itself, so it has no distance to set. Use \"Popup height\" for that style.</string>
+    <!-- "Popup grows out of the key" is the title of the setting keypress_popup_on_key_title. -->
+    <string name="keypress_popup_offset_y_info">The floating bubble sits above the key that you press. If your finger covers it, raise this distance until you can read it.\n\nThis applies only while \"Popup grows out of the key\" is off. The on-key bubble grows out of the key itself, so it has no distance to set. Use \"Popup height\" for that style.</string>
 
     <string name="keypress_popup_offset_x_title">Popup sideways shift</string>
     <string name="keypress_popup_offset_x_subtitle">Move the floating bubble left or right of the key</string>

@@ -69,11 +69,11 @@ Six more toggles, visible only while Key press haptics is on, let you keep the b
 
 **Key sound** plays a click on every key press. Unlike haptics, it's off by default. Turning it on immediately previews whatever style is currently selected, so you hear what you're about to turn on.
 
-<PhoneFrame side caption="Sound style chips with the volume slider below.">
-  <Shot id="typing/keysound-style-chips" alt="Sound style chips with the volume slider below." />
+<PhoneFrame side caption="The volume slider, with the list of key sounds below it.">
+  <Shot id="typing/keysound-style-chips" alt="The volume slider, with the list of key sounds below it." />
 </PhoneFrame>
 
-**Sound style** offers seven options as chips:
+**Sound style** is one list of everything your keys can sound like. Press a row to pick that sound and hear it. Five sounds are built in:
 
 | Style | Source |
 | --- | --- |
@@ -82,12 +82,12 @@ Six more toggles, visible only while Key press haptics is on, let you keep the b
 | Pop | Built into WM Keyboard: a soft bubble pop, identical on every device |
 | Thock | Built into WM Keyboard: a deep mechanical bottom-out, identical on every device |
 | Chime | Built into WM Keyboard: a small bell ring, identical on every device |
-| Custom | A single sound file you've installed (see [Installing more key sounds](#installing-more-key-sounds)) |
-| Sound pack | An installed pack of many recordings, one picked per key press and, on some packs, another when you lift (see [Sound packs](#sound-packs)) |
 
 Click and Standard come from the device's own system sound pack, so they vary phone to phone the way the stock keyboard's clicks do. Pop, Thock and Chime are synthesized in-app and sound the same everywhere.
 
-All seven chips are on the settings screen. On the keyboard's own Sound & haptics panel, Custom and Sound pack appear only once one of them is already selected, since neither names a fixed waveform and there's no file picker on the keyboard. Pick them from the settings screen the first time.
+Below the five come the sounds and [sound packs](#sound-packs) you have installed, then the ones your addon repositories offer. Press one from a repository to hear it: the app fetches it to its cache and plays it at your **Sound volume**, and a sound pack plays its next recording on each press. Nothing changes on your keys until you press the arrow at the end of the row, which installs it.
+
+On the keyboard's own Sound & haptics panel, Custom and Sound pack appear only once one of them is already selected, since neither names a fixed waveform and there's no file picker on the keyboard. Pick an installed sound from the settings screen the first time.
 
 **Sound volume** (1%–200%) is relative to the system media volume rather than an absolute level. At 100% a sound plays as loud as its file. Past that it plays louder than the file, for sound files that were recorded too quietly; the loudest parts are softened rather than clipped. The boosted copy of a sound is made in the background the first time it's needed, so the first press or two after you pick a sound or raise the slider past 100% play at 100%. Up to 0.6.8 the slider stopped at 5%, and Samsung phones played Click and Standard equally loud at every setting, because their system sound player ignores the volume it's given. The keyboard now plays the phone's click file itself.
 
@@ -95,17 +95,19 @@ All seven chips are on the settings screen. On the keyboard's own Sound & haptic
 
 ### Installing more key sounds
 
-Pick the Custom chip to reveal your installed sound library and an **Import a sound file (.mp3)** button that also accepts `.ogg` and `.wav`. The file is converted as it comes in: the silence before the sound is cut, so the click lands with your finger, and only the first two seconds are kept. A longer file, a stereo MP3 especially, used to import and then never play, because Android's sound player refuses anything that big. A sound you haven't chosen falls back to the system click rather than staying silent, so a key press never goes unheard because a file went missing.
+**Import a sound**, at the top of the list, takes whatever you have. Choose **A file** for an `.mp3`, `.ogg` or `.wav`, or for a sound pack in a `.wmsoundpack` or `.zip`; the app looks inside the file to see which it is. Choose **A folder** for a folder of sound files, which becomes one sound pack.
+
+A single sound is converted as it comes in: the silence before the sound is cut, so the click lands with your finger, and only the first two seconds are kept. A longer file, a stereo MP3 especially, used to import and then never play, because Android's sound player refuses anything that big. If the file you chose goes missing, the keys fall back to the system click rather than staying silent.
 
 To remove a sound, tap the bin on its row or swipe the row away. Deleting the sound you're using also works, and the keys go back to the default **Click** style. The same goes for a sound pack.
 
-You can grow that library two ways: import a file directly here, or install a key sound addon from an addon repository. Both land in the same list. See [Installing addons](/addons/installing/) for the general install flow. A key sound addon lands under **Key press → Sound style** and, like themes and layouts, offers to switch to it right after install.
+The other way to add one is the arrow on a repository's sound further down the same list. The addon's own page installs it too, and offers to switch to it right after. See [Installing addons](/addons/installing/) for the general install flow.
 
 ## Sound packs
 
-<SettingsPath path="Key press / Key press sound / Sound pack" />
+<SettingsPath path="Key press / Key press sound / Sound style" />
 
-A **sound pack** is a key sound with more than one recording in it. Pick the Sound pack chip to reveal your installed packs and an **Import a sound pack (.wmsoundpack or LeanType .zip)** button.
+A **sound pack** is a key sound with more than one recording in it. Packs sit in the same **Sound style** list as single sounds, and **Import a sound** takes them too: a `.wmsoundpack`, a LeanType `.zip`, or a folder of recordings.
 
 Why it exists: a single file can't sound like a real keyboard, because a real keyboard never makes the same noise twice. A pack holds up to 32 recordings per key, and the keyboard picks one for each key press, so a run of the same letter doesn't come out as a loop. The row under each pack's name tells you how many recordings it holds.
 

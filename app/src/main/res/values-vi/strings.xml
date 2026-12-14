@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Sử dụng phím tắt này</string>
     <string name="hardware_shortcuts_waiting_progress">Đang chờ phím…</string>
     <string name="hardware_sound_delete_desc">Xóa %1$s</string>
-    <string name="hardware_sound_empty">Bạn chưa cài đặt âm thanh nào. Hãy cài đặt âm thanh từ Tiện ích bổ sung hoặc nhập tệp MP3 của riêng bạn.</string>
     <string name="hardware_sound_group_title">Âm thanh khi nhấn phím</string>
-    <string name="hardware_sound_import_action">Nhập tệp âm thanh (.mp3)</string>
     <string name="hardware_sound_key_info">Phát một âm thanh ngắn mỗi khi bạn nhấn một phím. Âm thanh, âm lượng và vị trí phát được cài đặt ở các hàng bên dưới.</string>
     <string name="hardware_sound_key_subtitle">Phát âm thanh mỗi khi nhấn phím</string>
     <string name="hardware_sound_key_title">Âm thanh phím</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Chỉ phát trên loa của điện thoại</string>
     <string name="hardware_sound_output_subtitle">Tai nghe có nghĩa là có dây, USB hoặc Bluetooth</string>
     <string name="hardware_sound_output_title">Nơi phát âm thanh</string>
-    <string name="hardware_sound_pack_empty">Bạn chưa cài đặt gói âm thanh nào. Hãy cài đặt các gói từ Tiện ích bổ sung hoặc nhập tệp .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Nhập gói âm thanh (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Bạn đã có %1$d gói âm thanh. Hãy xóa bớt một gói trước.</item>
         <item quantity="other">Bạn đã có %1$d gói âm thanh. Hãy xóa bớt một gói trước.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Phát âm thanh thứ hai khi bạn nhấc ngón tay lên, giống như cách bàn phím cơ kêu hai lần.</string>
     <string name="hardware_sound_pack_release_title">Âm thanh khi nhả phím</string>
     <string name="hardware_sound_pack_style_label">Gói âm thanh</string>
-    <string name="hardware_sound_pack_title">Gói âm thanh</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d bản ghi</item>
         <item quantity="other">%1$d bản ghi</item>

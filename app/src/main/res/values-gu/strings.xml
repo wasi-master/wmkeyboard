@@ -4127,9 +4127,7 @@
     <string name="hardware_shortcuts_use_action">આ શોર્ટકટનો ઉપયોગ કરો</string>
     <string name="hardware_shortcuts_waiting_progress">કીની રાહ જોઈ રહ્યા છીએ…</string>
     <string name="hardware_sound_delete_desc">%1$s ડિલીટ કરો</string>
-    <string name="hardware_sound_empty">તમારી પાસે કોઈ ઇન્સ્ટોલ કરેલા અવાજો નથી. ઍડ-ઓન્સમાંથી અવાજો ઇન્સ્ટોલ કરો અથવા તમારી પોતાની MP3 ફાઇલ આયાત કરો.</string>
     <string name="hardware_sound_group_title">કી પ્રેસ સાઉન્ડ</string>
-    <string name="hardware_sound_import_action">સાઉન્ડ ફાઇલ (.mp3) આયાત કરો</string>
     <string name="hardware_sound_key_info">જ્યારે પણ તમે કી દબાવો છો ત્યારે ટૂંકો અવાજ વગાડે છે. અવાજ પોતે, તેનો અવાજ અને તે ક્યાં વાગે છે તે નીચેની પંક્તિઓમાં સેટ કરેલ છે.</string>
     <string name="hardware_sound_key_subtitle">દરેક કી પ્રેસ પર અવાજ વગાડો</string>
     <string name="hardware_sound_key_title">કી સાઉન્ડ</string>
@@ -4143,8 +4141,6 @@
     <string name="hardware_sound_output_speaker">ફક્ત ફોનના સ્પીકર પર</string>
     <string name="hardware_sound_output_subtitle">હેડફોન એટલે વાયર્ડ, USB અથવા બ્લૂટૂથ</string>
     <string name="hardware_sound_output_title">અવાજો ક્યાં વાગે છે</string>
-    <string name="hardware_sound_pack_empty">તમારી પાસે કોઈ ઇન્સ્ટોલ કરેલ સાઉન્ડ પેક નથી. એડ-ઓન્સમાંથી પેક ઇન્સ્ટોલ કરો, અથવા .wmsoundpack ફાઇલ આયાત કરો.</string>
-    <string name="hardware_sound_pack_import_action">સાઉન્ડ પેક (.wmsoundpack) આયાત કરો</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">તમારી પાસે પહેલેથી જ %1$d સાઉન્ડ પેક છે. પહેલા એક ડિલીટ કરો.</item>
         <item quantity="other">તમારી પાસે પહેલેથી જ %1$d સાઉન્ડ પેક છે. પહેલા એક ડિલીટ કરો.</item>
@@ -4160,7 +4156,6 @@
     <string name="hardware_sound_pack_release_subtitle">જ્યારે તમે તમારી આંગળી ઉઠાવો ત્યારે બીજો અવાજ વગાડો, જેમ મિકેનિકલ કીબોર્ડ બે વાર ક્લિક કરે છે.</string>
     <string name="hardware_sound_pack_release_title">કી રિલીઝ સાઉન્ડ</string>
     <string name="hardware_sound_pack_style_label">સાઉન્ડ પેક</string>
-    <string name="hardware_sound_pack_title">સાઉન્ડ પેક</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d રેકોર્ડિંગ</item>
         <item quantity="other">%1$d રેકોર્ડિંગ્સ</item>

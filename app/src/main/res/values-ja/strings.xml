@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">このショートカットを使用</string>
     <string name="hardware_shortcuts_waiting_progress">キー入力待ち…</string>
     <string name="hardware_sound_delete_desc">%1$sを削除</string>
-    <string name="hardware_sound_empty">インストールされたサウンドはありません。アドオンからサウンドをインストールするか、独自のMP3ファイルをインポートしてください。</string>
     <string name="hardware_sound_group_title">キー入力音</string>
-    <string name="hardware_sound_import_action">サウンドファイルをインポート (.mp3)</string>
     <string name="hardware_sound_key_info">キーを押すたびに短いサウンドを再生します。サウンド自体、その音量、再生場所は下の行で設定します。</string>
     <string name="hardware_sound_key_subtitle">キーを押すたびに音を鳴らす</string>
     <string name="hardware_sound_key_title">キー音</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">スマートフォンのスピーカーのみ</string>
     <string name="hardware_sound_output_subtitle">ヘッドフォンとは、有線、USB、またはBluetooth接続のものを指します</string>
     <string name="hardware_sound_output_title">音声の再生場所</string>
-    <string name="hardware_sound_pack_empty">インストールされているサウンドパックはありません。アドオンからパックをインストールするか、.wmsoundpackファイルをインポートしてください。</string>
-    <string name="hardware_sound_pack_import_action">サウンドパックをインポート (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">すでに %1$d 個のサウンドパックがあります。先に一つ削除してください。</item>
         <item quantity="other">すでに %1$d 個のサウンドパックがあります。先に一つ削除してください。</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">メカニカルキーボードが2回クリックするように、指を離したときに2番目の音を再生します。</string>
     <string name="hardware_sound_pack_release_title">キーを離した時の音</string>
     <string name="hardware_sound_pack_style_label">サウンドパック</string>
-    <string name="hardware_sound_pack_title">サウンドパック</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d件の録音</item>
         <item quantity="other">%1$d件の録音</item>

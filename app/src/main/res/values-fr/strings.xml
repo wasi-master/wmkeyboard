@@ -4146,9 +4146,7 @@
     <string name="hardware_shortcuts_use_action">Utiliser ce raccourci</string>
     <string name="hardware_shortcuts_waiting_progress">En attente d\'une touche…</string>
     <string name="hardware_sound_delete_desc">Supprimer %1$s</string>
-    <string name="hardware_sound_empty">Vous n\'avez aucun son installé. Installez des sons depuis les modules complémentaires ou importez votre propre fichier MP3.</string>
     <string name="hardware_sound_group_title">Son de pression de touche</string>
-    <string name="hardware_sound_import_action">Importer un fichier audio (.mp3)</string>
     <string name="hardware_sound_key_info">Joue un son court à chaque pression sur une touche. Le son lui-même, son volume et l\'endroit où il est joué sont définis dans les lignes ci-dessous.</string>
     <string name="hardware_sound_key_subtitle">Jouer un son à chaque pression de touche</string>
     <string name="hardware_sound_key_title">Son de la touche</string>
@@ -4162,8 +4160,6 @@
     <string name="hardware_sound_output_speaker">Uniquement sur le haut-parleur du téléphone</string>
     <string name="hardware_sound_output_subtitle">Casque signifie filaire, USB ou Bluetooth</string>
     <string name="hardware_sound_output_title">Où les sons sont joués</string>
-    <string name="hardware_sound_pack_empty">Vous n\'avez aucun pack de sons installé. Installez des packs depuis les extensions ou importez un fichier .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Importer un pack de sons (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Vous avez déjà %1$d pack de sons. Supprimez-en un d\'abord.</item>
         <item quantity="other">Vous avez déjà %1$d packs de sons. Supprimez-en un d\'abord.</item>
@@ -4179,7 +4175,6 @@
     <string name="hardware_sound_pack_release_subtitle">Jouer le second son lorsque vous levez le doigt, comme le double clic d\'un clavier mécanique.</string>
     <string name="hardware_sound_pack_release_title">Son au relâchement de la touche</string>
     <string name="hardware_sound_pack_style_label">Pack de sons</string>
-    <string name="hardware_sound_pack_title">Pack de sons</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d enregistrement</item>
         <item quantity="other">%1$d enregistrements</item>

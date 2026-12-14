@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Usar este atalho</string>
     <string name="hardware_shortcuts_waiting_progress">À espera de uma tecla…</string>
     <string name="hardware_sound_delete_desc">Excluir %1$s</string>
-    <string name="hardware_sound_empty">Você não tem sons instalados. Instale sons a partir de Complementos ou importe seu próprio arquivo MP3.</string>
     <string name="hardware_sound_group_title">Som ao pressionar tecla</string>
-    <string name="hardware_sound_import_action">Importar um arquivo de som (.mp3)</string>
     <string name="hardware_sound_key_info">Reproduz um som curto toda vez que você pressiona uma tecla. O som em si, seu volume e onde ele toca são definidos nas linhas abaixo.</string>
     <string name="hardware_sound_key_subtitle">Reproduzir um som a cada pressionamento de tecla</string>
     <string name="hardware_sound_key_title">Som da tecla</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Apenas no alto-falante do telefone</string>
     <string name="hardware_sound_output_subtitle">Fones de ouvido significam com fio, USB ou Bluetooth</string>
     <string name="hardware_sound_output_title">Onde os sons são reproduzidos</string>
-    <string name="hardware_sound_pack_empty">Você não tem pacotes de som instalados. Instale pacotes a partir de Complementos ou importe um arquivo .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Importar um pacote de som (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Você já tem %1$d pacote de som. Exclua um primeiro.</item>
         <item quantity="other">Você já tem %1$d pacotes de som. Exclua um primeiro.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Reproduza o segundo som ao levantar o dedo, da mesma forma que um teclado mecânico clica duas vezes.</string>
     <string name="hardware_sound_pack_release_title">Som de libertação da tecla</string>
     <string name="hardware_sound_pack_style_label">Pacote de som</string>
-    <string name="hardware_sound_pack_title">Pacote de som</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d gravação</item>
         <item quantity="other">%1$d gravações</item>

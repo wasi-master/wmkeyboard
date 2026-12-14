@@ -4165,9 +4165,7 @@
     <string name="hardware_shortcuts_use_action">Використовувати цей ярлик</string>
     <string name="hardware_shortcuts_waiting_progress">Очікування натискання клавіші…</string>
     <string name="hardware_sound_delete_desc">Видалити %1$s</string>
-    <string name="hardware_sound_empty">У вас немає встановлених звуків. Встановіть звуки з доповнень або імпортуйте власний файл MP3.</string>
     <string name="hardware_sound_group_title">Звук натискання клавіш</string>
-    <string name="hardware_sound_import_action">Імпортувати звуковий файл (.mp3)</string>
     <string name="hardware_sound_key_info">Відтворює короткий звук щоразу, коли ви натискаєте клавішу. Сам звук, його гучність і місце відтворення налаштовуються в нижніх рядках.</string>
     <string name="hardware_sound_key_subtitle">Відтворювати звук при кожному натисканні клавіші</string>
     <string name="hardware_sound_key_title">Звук клавіш</string>
@@ -4181,8 +4179,6 @@
     <string name="hardware_sound_output_speaker">Лише через динамік телефону</string>
     <string name="hardware_sound_output_subtitle">Навушники означають дротові, USB або Bluetooth</string>
     <string name="hardware_sound_output_title">Де відтворюються звуки</string>
-    <string name="hardware_sound_pack_empty">У вас немає встановлених звукових пакетів. Встановіть пакети з розділу «Додатки» або імпортуйте файл .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Імпортувати звуковий пакет (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">У вас уже є %1$d звуковий пакет. Спочатку видаліть один.</item>
         <item quantity="other">У вас уже є %1$d звукових пакетів. Спочатку видаліть один.</item>
@@ -4198,7 +4194,6 @@
     <string name="hardware_sound_pack_release_subtitle">Відтворюйте другий звук, коли ви піднімаєте палець, подібно до того, як механічна клавіатура клацає двічі.</string>
     <string name="hardware_sound_pack_release_title">Звук відпускання клавіші</string>
     <string name="hardware_sound_pack_style_label">Звуковий пакет</string>
-    <string name="hardware_sound_pack_title">Пакет звуків</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d запис</item>
         <item quantity="other">%1$d записів</item>

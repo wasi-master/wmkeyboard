@@ -4157,9 +4157,7 @@
     <string name="hardware_shortcuts_use_action">Brug denne genvej</string>
     <string name="hardware_shortcuts_waiting_progress">Venter på en tast…</string>
     <string name="hardware_sound_delete_desc">Slet %1$s</string>
-    <string name="hardware_sound_empty">Du har ingen installerede lyde. Installer lyde fra Tilføjelser, eller importer din egen MP3-fil.</string>
     <string name="hardware_sound_group_title">Lyd ved tastetryk</string>
-    <string name="hardware_sound_import_action">Importer en lydfil (.mp3)</string>
     <string name="hardware_sound_key_info">Afspiller en kort lyd hver gang du trykker på en tast. Selve lyden, dens lydstyrke og hvor den afspilles, indstilles i rækkerne nedenfor.</string>
     <string name="hardware_sound_key_subtitle">Afspil en lyd ved hvert tastetryk</string>
     <string name="hardware_sound_key_title">Tastelyd</string>
@@ -4173,8 +4171,6 @@
     <string name="hardware_sound_output_speaker">Kun på telefonens højtaler</string>
     <string name="hardware_sound_output_subtitle">Hovedtelefoner betyder kablede, USB eller Bluetooth</string>
     <string name="hardware_sound_output_title">Hvor lyde afspilles</string>
-    <string name="hardware_sound_pack_empty">Du har ingen installerede lydpakker. Installer pakker fra Tilføjelser, eller importer en .wmsoundpack-fil.</string>
-    <string name="hardware_sound_pack_import_action">Importér en lydpakke (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Du har allerede %1$d lydpakke. Slet en først.</item>
         <item quantity="other">Du har allerede %1$d lydpakker. Slet en først.</item>
@@ -4190,7 +4186,6 @@
     <string name="hardware_sound_pack_release_subtitle">Afspil den anden lyd, når du løfter fingeren, ligesom et mekanisk tastatur klikker to gange.</string>
     <string name="hardware_sound_pack_release_title">Lyd ved tastetryk</string>
     <string name="hardware_sound_pack_style_label">Lydpakke</string>
-    <string name="hardware_sound_pack_title">Lydpakke</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d optagelse</item>
         <item quantity="other">%1$d optagelser</item>

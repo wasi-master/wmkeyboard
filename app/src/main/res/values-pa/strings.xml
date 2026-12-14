@@ -4117,9 +4117,7 @@
     <string name="hardware_shortcuts_use_action">ਇਸ ਸ਼ਾਰਟਕੱਟ ਦੀ ਵਰਤੋਂ ਕਰੋ</string>
     <string name="hardware_shortcuts_waiting_progress">ਕੁੰਜੀ ਦੀ ਉਡੀਕ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ…</string>
     <string name="hardware_sound_delete_desc">%1$s ਨੂੰ ਮਿਟਾਓ</string>
-    <string name="hardware_sound_empty">ਤੁਹਾਡੇ ਕੋਲ ਕੋਈ ਸਥਾਪਿਤ ਆਵਾਜ਼ਾਂ ਨਹੀਂ ਹਨ। ਐਡ-ਆਨ ਤੋਂ ਆਵਾਜ਼ਾਂ ਸਥਾਪਿਤ ਕਰੋ, ਜਾਂ ਆਪਣੀ ਖੁਦ ਦੀ MP3 ਫਾਈਲ ਆਯਾਤ ਕਰੋ।</string>
     <string name="hardware_sound_group_title">ਕੀ (key) ਦਬਾਉਣ ਦੀ ਆਵਾਜ਼</string>
-    <string name="hardware_sound_import_action">ਇੱਕ ਸਾਊਂਡ ਫ਼ਾਈਲ (.mp3) ਇੰਪੋਰਟ ਕਰੋ</string>
     <string name="hardware_sound_key_info">ਹਰ ਵਾਰ ਜਦੋਂ ਤੁਸੀਂ ਕੋਈ ਕੁੰਜੀ ਦਬਾਉਂਦੇ ਹੋ ਤਾਂ ਇੱਕ ਛੋਟੀ ਆਵਾਜ਼ ਚਲਾਉਂਦੀ ਹੈ। ਆਵਾਜ਼ ਆਪਣੇ ਆਪ ਵਿੱਚ, ਇਸਦੀ ਆਵਾਜ਼ ਅਤੇ ਇਹ ਕਿੱਥੇ ਵੱਜਦੀ ਹੈ ਹੇਠਾਂ ਦਿੱਤੀਆਂ ਕਤਾਰਾਂ ਵਿੱਚ ਸੈੱਟ ਕੀਤੀ ਜਾਂਦੀ ਹੈ।</string>
     <string name="hardware_sound_key_subtitle">ਹਰ ਕੁੰਜੀ ਦਬਾਉਣ \'ਤੇ ਆਵਾਜ਼ ਚਲਾਓ</string>
     <string name="hardware_sound_key_title">ਕੁੰਜੀ ਦੀ ਆਵਾਜ਼</string>
@@ -4132,8 +4130,6 @@
     <string name="hardware_sound_output_speaker">ਸਿਰਫ਼ ਫ਼ੋਨ ਦੇ ਸਪੀਕਰ \'ਤੇ</string>
     <string name="hardware_sound_output_subtitle">ਹੈੱਡਫੋਨ ਦਾ ਮਤਲਬ ਵਾਇਰਡ, USB ਜਾਂ ਬਲੂਟੁੱਥ ਹੈ</string>
     <string name="hardware_sound_output_title">ਆਵਾਜ਼ਾਂ ਕਿੱਥੇ ਚੱਲਦੀਆਂ ਹਨ</string>
-    <string name="hardware_sound_pack_empty">ਤੁਹਾਡੇ ਕੋਲ ਕੋਈ ਵੀ ਸਥਾਪਿਤ ਸਾਊਂਡ ਪੈਕ ਨਹੀਂ ਹੈ। ਐਡ-ਆਨ ਤੋਂ ਪੈਕ ਸਥਾਪਿਤ ਕਰੋ, ਜਾਂ .wmsoundpack ਫਾਈਲ ਇੰਪੋਰਟ ਕਰੋ।</string>
-    <string name="hardware_sound_pack_import_action">ਇੱਕ ਸਾਊਂਡ ਪੈਕ ਆਯਾਤ ਕਰੋ (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">ਤੁਹਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਹੀ %1$d ਸਾਊਂਡ ਪੈਕ ਹੈ। ਪਹਿਲਾਂ ਇੱਕ ਨੂੰ ਮਿਟਾਓ।</item>
         <item quantity="other">ਤੁਹਾਡੇ ਕੋਲ ਪਹਿਲਾਂ ਹੀ %1$d ਸਾਊਂਡ ਪੈਕ ਹਨ। ਪਹਿਲਾਂ ਇੱਕ ਨੂੰ ਮਿਟਾਓ।</item>
@@ -4149,7 +4145,6 @@
     <string name="hardware_sound_pack_release_subtitle">ਜਦੋਂ ਤੁਸੀਂ ਆਪਣੀ ਉਂਗਲ ਚੁੱਕਦੇ ਹੋ ਤਾਂ ਦੂਜੀ ਆਵਾਜ਼ ਚਲਾਓ, ਜਿਵੇਂ ਕਿ ਇੱਕ ਮਕੈਨੀਕਲ ਕੀਬੋਰਡ ਦੋ ਵਾਰ ਕਲਿੱਕ ਕਰਦਾ ਹੈ।</string>
     <string name="hardware_sound_pack_release_title">ਕੁੰਜੀ ਰਿਲੀਜ਼ ਆਵਾਜ਼</string>
     <string name="hardware_sound_pack_style_label">ਸਾਊਂਡ ਪੈਕ</string>
-    <string name="hardware_sound_pack_title">ਸਾਊਂਡ ਪੈਕ</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d ਰਿਕਾਰਡਿੰਗ</item>
         <item quantity="other">%1$d ਰਿਕਾਰਡਿੰਗਾਂ</item>

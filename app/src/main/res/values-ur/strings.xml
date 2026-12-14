@@ -4156,9 +4156,7 @@
     <string name="hardware_shortcuts_use_action">یہ شارٹ کٹ استعمال کریں</string>
     <string name="hardware_shortcuts_waiting_progress">کلید کا انتظار ہے...</string>
     <string name="hardware_sound_delete_desc">%1$s کو حذف کریں</string>
-    <string name="hardware_sound_empty">آپ کے پاس کوئی انسٹال شدہ آوازیں نہیں ہیں۔ ایڈ-آنس سے آوازیں انسٹال کریں، یا اپنی MP3 فائل درآمد کریں۔</string>
     <string name="hardware_sound_group_title">کلید دبانے کی آواز</string>
-    <string name="hardware_sound_import_action">ساؤنڈ فائل درآمد کریں (.mp3)</string>
     <string name="hardware_sound_key_info">ہر بار جب آپ کوئی کلید دباتे ہیں تو ایک چھوٹی سی آواز چلتی ہے۔ آواز خود، اس کی آواز اور یہ کہاں چلتی ہے نیچے دی گئی سطروں میں سیٹ کی جاتی ہے۔</string>
     <string name="hardware_sound_key_subtitle">ہر کلید دبانے پر آواز چلائیں</string>
     <string name="hardware_sound_key_title">کلید کی آواز</string>
@@ -4172,8 +4170,6 @@
     <string name="hardware_sound_output_speaker">صرف فون کے اسپیکر پر</string>
     <string name="hardware_sound_output_subtitle">ہیڈ فونز کا مطلب وائرڈ، USB یا بلوٹوتھ ہے</string>
     <string name="hardware_sound_output_title">آوازیں کہاں چلتی ہیں</string>
-    <string name="hardware_sound_pack_empty">آپ کے پاس کوئی انسٹال شدہ ساؤنڈ پیک نہیں ہے۔ ایڈ-آنس سے پیک انسٹال کریں، یا .wmsoundpack فائل درآمد کریں۔</string>
-    <string name="hardware_sound_pack_import_action">ساؤنڈ پیک درآمد کریں (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">آپ کے پاس پہلے سے %1$d ساؤنڈ پیک موجود ہے۔ پہلے ایک حذف کریں۔</item>
         <item quantity="other">آپ کے پاس پہلے سے %1$d ساؤنڈ پیکس موجود ہیں۔ پہلے ایک حذف کریں۔</item>
@@ -4189,7 +4185,6 @@
     <string name="hardware_sound_pack_release_subtitle">جب آپ اپنی انگلی اٹھائیں تو دوسری آواز چلائیں، جیسے مکینیکل کی بورڈ دو بار کلک کرتا ہے۔</string>
     <string name="hardware_sound_pack_release_title">کی ریلیز کی آواز</string>
     <string name="hardware_sound_pack_style_label">ساؤنڈ پیک</string>
-    <string name="hardware_sound_pack_title">ساؤنڈ پیک</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d ریکارڈنگ</item>
         <item quantity="other">%1$d ریکارڈنگز</item>

@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Gunakan pintasan ini</string>
     <string name="hardware_shortcuts_waiting_progress">Menunggu tombol…</string>
     <string name="hardware_sound_delete_desc">Hapus %1$s</string>
-    <string name="hardware_sound_empty">Anda tidak memiliki suara yang terinstal. Instal suara dari Add-on, atau impor file MP3 Anda sendiri.</string>
     <string name="hardware_sound_group_title">Suara tekan tombol</string>
-    <string name="hardware_sound_import_action">Impor file suara (.mp3)</string>
     <string name="hardware_sound_key_info">Memutar suara pendek setiap kali Anda menekan tombol. Suara itu sendiri, volumenya, dan tempat pemutarannya diatur di baris di bawah ini.</string>
     <string name="hardware_sound_key_subtitle">Putar suara pada setiap penekanan tombol</string>
     <string name="hardware_sound_key_title">Suara tombol</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Hanya di speaker ponsel</string>
     <string name="hardware_sound_output_subtitle">Headphone berarti kabel, USB, atau Bluetooth</string>
     <string name="hardware_sound_output_title">Tempat suara diputar</string>
-    <string name="hardware_sound_pack_empty">Anda tidak memiliki paket suara yang terinstal. Instal paket dari Add-on, atau impor file .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Impor paket suara (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Anda sudah memiliki %1$d paket suara. Hapus satu terlebih dahulu.</item>
         <item quantity="other">Anda sudah memiliki %1$d paket suara. Hapus satu terlebih dahulu.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Putar suara kedua saat Anda mengangkat jari, seperti bunyi klik ganda pada keyboard mekanis.</string>
     <string name="hardware_sound_pack_release_title">Suara pelepasan tombol</string>
     <string name="hardware_sound_pack_style_label">Paket suara</string>
-    <string name="hardware_sound_pack_title">Paket suara</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d rekaman</item>
         <item quantity="other">%1$d rekaman</item>

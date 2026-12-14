@@ -4154,9 +4154,7 @@
     <string name="hardware_shortcuts_use_action">Използвайте тази клавишна комбинация</string>
     <string name="hardware_shortcuts_waiting_progress">Изчакване за клавиш…</string>
     <string name="hardware_sound_delete_desc">Изтриване на %1$s</string>
-    <string name="hardware_sound_empty">Нямате инсталирани звуци. Инсталирайте звуци от „Добавки“ или импортирайте собствен MP3 файл.</string>
     <string name="hardware_sound_group_title">Звук при натискане на клавиш</string>
-    <string name="hardware_sound_import_action">Импортиране на звуков файл (.mp3)</string>
     <string name="hardware_sound_key_info">Възпроизвежда кратък звук всеки път, когато натиснете клавиш. Самият звук, неговата сила и къде се възпроизвежда се задават в редовете по-долу.</string>
     <string name="hardware_sound_key_subtitle">Възпроизвеждане на звук при всяко натискане на клавиш</string>
     <string name="hardware_sound_key_title">Звук при натискане на клавиш</string>
@@ -4170,8 +4168,6 @@
     <string name="hardware_sound_output_speaker">Само през високоговорителя на телефона</string>
     <string name="hardware_sound_output_subtitle">Слушалки означава жични, USB или Bluetooth</string>
     <string name="hardware_sound_output_title">Къде се възпроизвеждат звуците</string>
-    <string name="hardware_sound_pack_empty">Нямате инсталирани пакети със звуци. Инсталирайте пакети от „Добавки“ или импортирайте файл .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Импортиране на звуков пакет (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Вече имате %1$d звуков пакет. Първо изтрийте един.</item>
         <item quantity="other">Вече имате %1$d звукови пакета. Първо изтрийте един.</item>
@@ -4187,7 +4183,6 @@
     <string name="hardware_sound_pack_release_subtitle">Възпроизвеждайте втория звук, когато вдигнете пръста си, подобно на това как механичната клавиатура изщраква два пъти.</string>
     <string name="hardware_sound_pack_release_title">Звук при отпускане на клавиш</string>
     <string name="hardware_sound_pack_style_label">Звуков пакет</string>
-    <string name="hardware_sound_pack_title">Пакет със звуци</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d запис</item>
         <item quantity="other">%1$d записа</item>

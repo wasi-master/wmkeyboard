@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Usa questa scorciatoia</string>
     <string name="hardware_shortcuts_waiting_progress">In attesa di un tasto…</string>
     <string name="hardware_sound_delete_desc">Elimina %1$s</string>
-    <string name="hardware_sound_empty">Non hai suoni installati. Installa i suoni dai componenti aggiuntivi o importa il tuo file MP3.</string>
     <string name="hardware_sound_group_title">Suono pressione tasti</string>
-    <string name="hardware_sound_import_action">Importa un file audio (.mp3)</string>
     <string name="hardware_sound_key_info">Riproduce un breve suono ogni volta che premi un tasto. Il suono stesso, il suo volume e il punto in cui viene riprodotto sono impostati nelle righe sottostanti.</string>
     <string name="hardware_sound_key_subtitle">Riproduci un suono a ogni pressione di un tasto</string>
     <string name="hardware_sound_key_title">Suono tasti</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Solo dall\'altoparlante del telefono</string>
     <string name="hardware_sound_output_subtitle">Cuffie significa cablate, USB o Bluetooth</string>
     <string name="hardware_sound_output_title">Riproduzione dei suoni</string>
-    <string name="hardware_sound_pack_empty">Non hai pacchetti audio installati. Installa i pacchetti dai componenti aggiuntivi o importa un file .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Importa un pacchetto suoni (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Hai già %1$d pacchetto audio. Eliminalo prima.</item>
         <item quantity="other">Hai già %1$d pacchetti audio. Eliminalo prima.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Riproduci il secondo suono quando sollevi il dito, come fa una tastiera meccanica che clicca due volte.</string>
     <string name="hardware_sound_pack_release_title">Suono rilascio tasto</string>
     <string name="hardware_sound_pack_style_label">Pacchetto suoni</string>
-    <string name="hardware_sound_pack_title">Pacchetto suoni</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d registrazione</item>
         <item quantity="other">%1$d registrazioni</item>

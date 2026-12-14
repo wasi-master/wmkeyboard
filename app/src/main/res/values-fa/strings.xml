@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">از این میانبر استفاده کنید</string>
     <string name="hardware_shortcuts_waiting_progress">در انتظار فشردن کلید...</string>
     <string name="hardware_sound_delete_desc">حذف %1$s</string>
-    <string name="hardware_sound_empty">هیچ صدایی نصب نکرده‌اید. صداها را از بخش افزونه‌ها نصب کنید یا فایل MP3 خود را وارد کنید.</string>
     <string name="hardware_sound_group_title">صدای فشار کلید</string>
-    <string name="hardware_sound_import_action">وارد کردن یک فایل صوتی (.mp3)</string>
     <string name="hardware_sound_key_info">با هر بار فشردن کلید، صدای کوتاهی پخش می‌کند. خود صدا، میزان بلندی و محل پخش آن در ردیف‌های زیر تنظیم می‌شوند.</string>
     <string name="hardware_sound_key_subtitle">پخش صدا با هر بار فشردن کلید</string>
     <string name="hardware_sound_key_title">صدای کلید</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">فقط روی بلندگوی گوشی</string>
     <string name="hardware_sound_output_subtitle">هدفون به معنی سیمی، USB یا بلوتوث است</string>
     <string name="hardware_sound_output_title">محل پخش صداها</string>
-    <string name="hardware_sound_pack_empty">شما هیچ بسته صوتی نصب‌شده‌ای ندارید. بسته‌ها را از بخش افزودنی‌ها نصب کنید یا یک فایل .wmsoundpack وارد کنید.</string>
-    <string name="hardware_sound_pack_import_action">وارد کردن بسته صوتی (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">شما قبلاً %1$d بسته صوتی دارید. ابتدا یکی را حذف کنید.</item>
         <item quantity="other">شما قبلاً %1$d بسته صوتی دارید. ابتدا یکی را حذف کنید.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">صدای دوم را هنگام برداشتن انگشت پخش کنید، همان‌طور که صفحه‌کلید مکانیکی دو بار کلیک می‌کند.</string>
     <string name="hardware_sound_pack_release_title">صدای رهاسازی کلید</string>
     <string name="hardware_sound_pack_style_label">بسته صوتی</string>
-    <string name="hardware_sound_pack_title">بسته صوتی</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d ضبط</item>
         <item quantity="other">%1$d ضبط</item>

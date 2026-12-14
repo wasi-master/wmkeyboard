@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Käytä tätä pikanäppäintä</string>
     <string name="hardware_shortcuts_waiting_progress">Odotetaan näppäintä…</string>
     <string name="hardware_sound_delete_desc">Poista %1$s</string>
-    <string name="hardware_sound_empty">Sinulla ei ole asennettuja ääniä. Asenna ääniä lisäosista tai tuo oma MP3-tiedostosi.</string>
     <string name="hardware_sound_group_title">Näppäinpainalluksen ääni</string>
-    <string name="hardware_sound_import_action">Tuo äänitiedosto (.mp3)</string>
     <string name="hardware_sound_key_info">Toistaa lyhyen äänen aina, kun painat näppäintä. Itse ääni, sen äänenvoimakkuus ja toistopaikka määritetään alla olevilla riveillä.</string>
     <string name="hardware_sound_key_subtitle">Toista ääni jokaisella näppäinpainalluksella</string>
     <string name="hardware_sound_key_title">Näppäinääni</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Vain puhelimen kaiuttimesta</string>
     <string name="hardware_sound_output_subtitle">Kuulokkeet tarkoittavat langallisia, USB- tai Bluetooth-kuulokkeita</string>
     <string name="hardware_sound_output_title">Missä äänet toistetaan</string>
-    <string name="hardware_sound_pack_empty">Sinulla ei ole asennettuja äänipaketteja. Asenna paketteja Lisäosista tai tuo .wmsoundpack-tiedosto.</string>
-    <string name="hardware_sound_pack_import_action">Tuo äänipaketti (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Sinulla on jo %1$d äänipaketti. Poista yksi ensin.</item>
         <item quantity="other">Sinulla on jo %1$d äänipakettia. Poista yksi ensin.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Toista toinen ääni, kun nostat sormesi, samalla tavalla kuin mekaaninen näppäimistö napsahtaa kahdesti.</string>
     <string name="hardware_sound_pack_release_title">Näppäimen vapautusääni</string>
     <string name="hardware_sound_pack_style_label">Äänipaketti</string>
-    <string name="hardware_sound_pack_title">Äänipaketti</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d tallenne</item>
         <item quantity="other">%1$d tallennetta</item>

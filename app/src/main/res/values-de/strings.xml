@@ -4156,9 +4156,7 @@
     <string name="hardware_shortcuts_use_action">Diese Verknüpfung verwenden</string>
     <string name="hardware_shortcuts_waiting_progress">Warte auf eine Taste…</string>
     <string name="hardware_sound_delete_desc">%1$s löschen</string>
-    <string name="hardware_sound_empty">Sie haben keine Sounds installiert. Installieren Sie Sounds über Add-ons oder importieren Sie Ihre eigene MP3-Datei.</string>
     <string name="hardware_sound_group_title">Tastendruck-Sound</string>
-    <string name="hardware_sound_import_action">Tondatei importieren (.mp3)</string>
     <string name="hardware_sound_key_info">Gibt jedes Mal einen kurzen Ton wieder, wenn Sie eine Taste drücken. Der Ton selbst, seine Lautstärke und der Ort der Wiedergabe werden in den folgenden Zeilen eingestellt.</string>
     <string name="hardware_sound_key_subtitle">Bei jedem Tastendruck einen Ton abspielen</string>
     <string name="hardware_sound_key_title">Tastenton</string>
@@ -4172,8 +4170,6 @@
     <string name="hardware_sound_output_speaker">Nur über den Telefonlautsprecher</string>
     <string name="hardware_sound_output_subtitle">Kopfhörer bedeutet kabelgebunden, über USB oder Bluetooth</string>
     <string name="hardware_sound_output_title">Wo Töne wiedergegeben werden</string>
-    <string name="hardware_sound_pack_empty">Sie haben keine Soundpakete installiert. Installieren Sie Pakete über Add-ons oder importieren Sie eine .wmsoundpack-Datei.</string>
-    <string name="hardware_sound_pack_import_action">Sound-Paket importieren (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Du hast bereits %1$d Soundpaket. Lösche zuerst eines.</item>
         <item quantity="other">Du hast bereits %1$d Soundpakete. Lösche zuerst eines.</item>
@@ -4189,7 +4185,6 @@
     <string name="hardware_sound_pack_release_subtitle">Spielen Sie den zweiten Ton ab, wenn Sie Ihren Finger anheben, so wie eine mechanische Tastatur zweimal klickt.</string>
     <string name="hardware_sound_pack_release_title">Ton beim Loslassen der Taste</string>
     <string name="hardware_sound_pack_style_label">Soundpaket</string>
-    <string name="hardware_sound_pack_title">Soundpaket</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d Aufnahme</item>
         <item quantity="other">%1$d Aufnahmen</item>

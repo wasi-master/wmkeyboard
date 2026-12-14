@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Utilitza aquesta drecera</string>
     <string name="hardware_shortcuts_waiting_progress">Esperant una tecla…</string>
     <string name="hardware_sound_delete_desc">Suprimeix %1$s</string>
-    <string name="hardware_sound_empty">No tens sons instal·lats. Instal·la sons des dels complements o importa el teu propi fitxer MP3.</string>
     <string name="hardware_sound_group_title">So de premsada de tecla</string>
-    <string name="hardware_sound_import_action">Importa un fitxer de so (.mp3)</string>
     <string name="hardware_sound_key_info">Reprodueix un so breu cada vegada que premeu una tecla. El so en si, el seu volum i on es reprodueix s\'estableixen a les files següents.</string>
     <string name="hardware_sound_key_subtitle">Reprodueix un so en cada pulsació de tecla</string>
     <string name="hardware_sound_key_title">So de les tecles</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Només a l\'altaveu del telèfon</string>
     <string name="hardware_sound_output_subtitle">Auriculars significa amb cable, USB o Bluetooth</string>
     <string name="hardware_sound_output_title">On es reprodueixen els sons</string>
-    <string name="hardware_sound_pack_empty">No tens paquets de so instal·lats. Instal·la paquets des de Complements o importa un fitxer .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Importa un paquet de so (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Ja tens %1$d paquet de so. Esborra\'n un primer.</item>
         <item quantity="other">Ja tens %1$d paquets de so. Esborra\'n un primer.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Reprodueix el segon so quan aixequeu el dit, de la mateixa manera que un teclat mecànic fa clic dues vegades.</string>
     <string name="hardware_sound_pack_release_title">So d\'alliberament de tecla</string>
     <string name="hardware_sound_pack_style_label">Paquet de so</string>
-    <string name="hardware_sound_pack_title">Paquet de sons</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d enregistrament</item>
         <item quantity="other">%1$d enregistraments</item>

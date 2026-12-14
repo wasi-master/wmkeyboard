@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Tumia njia hii ya mkato</string>
     <string name="hardware_shortcuts_waiting_progress">Inasubiri ufunguo…</string>
     <string name="hardware_sound_delete_desc">Futa %1$s</string>
-    <string name="hardware_sound_empty">Huna sauti zilizosakinishwa. Sakinisha sauti kutoka kwa Viongezi, au leta faili yako ya MP3.</string>
     <string name="hardware_sound_group_title">Sauti ya kubonyeza kitufe</string>
-    <string name="hardware_sound_import_action">Ingiza faili ya sauti (.mp3)</string>
     <string name="hardware_sound_key_info">Inacheza sauti fupi kila unapobonyeza ufunguo. Sauti yenyewe, sauti yake na mahali inapocheza zimewekwa kwenye safu hapa chini.</string>
     <string name="hardware_sound_key_subtitle">Cheza sauti kwa kila mbonyezo wa ufunguo</string>
     <string name="hardware_sound_key_title">Sauti ya ufunguo</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Kwenye kipaza sauti cha simu pekee</string>
     <string name="hardware_sound_output_subtitle">Vipokea sauti vinamaanisha vya waya, USB au Bluetooth</string>
     <string name="hardware_sound_output_title">Mahali sauti zinapocheza</string>
-    <string name="hardware_sound_pack_empty">Huna vifurushi vya sauti vilivyosakinishwa. Sakinisha vifurushi kutoka kwa Viongezi, au leta faili ya .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Ingiza kifurushi cha sauti (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Tayari una kifurushi cha sauti %1$d. Futa kimoja kwanza.</item>
         <item quantity="other">Tayari una vifurushi vya sauti %1$d. Futa kimoja kwanza.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Cheza sauti ya pili unapoondoa kidole chako, kama vile kibodi ya mitambo inavyobofya mara mbili.</string>
     <string name="hardware_sound_pack_release_title">Sauti ya kuachia ufunguo</string>
     <string name="hardware_sound_pack_style_label">Kifurushi cha sauti</string>
-    <string name="hardware_sound_pack_title">Kifurushi cha sauti</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">rekodi %1$d</item>
         <item quantity="other">rekodi %1$d</item>

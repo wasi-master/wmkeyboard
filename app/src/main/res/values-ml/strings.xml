@@ -4137,9 +4137,7 @@
     <string name="hardware_shortcuts_use_action">ഈ കുറുക്കുവഴി ഉപയോഗിക്കുക</string>
     <string name="hardware_shortcuts_waiting_progress">ഒരു കീയ്ക്കായി കാത്തിരിക്കുന്നു…</string>
     <string name="hardware_sound_delete_desc">%1$s നീക്കം ചെയ്യുക</string>
-    <string name="hardware_sound_empty">നിങ്ങൾ ശബ്ദങ്ങളൊന്നും ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. ആഡ്-ഓണുകളിൽ നിന്ന് ശബ്ദങ്ങൾ ഇൻസ്റ്റാൾ ചെയ്യുക, അല്ലെങ്കിൽ നിങ്ങളുടെ സ്വന്തം MP3 ഫയൽ ഇമ്പോർട്ട് ചെയ്യുക.</string>
     <string name="hardware_sound_group_title">കീ അമർത്തുമ്പോഴുള്ള ശബ്ദം</string>
-    <string name="hardware_sound_import_action">ഒരു സൗണ്ട് ഫയൽ ഇമ്പോർട്ട് ചെയ്യുക (.mp3)</string>
     <string name="hardware_sound_key_info">നിങ്ങൾ ഒരു കീ അമർത്തുമ്പോഴെല്ലാം ഒരു ചെറിയ ശബ്ദം പ്ലേ ചെയ്യുന്നു. ശബ്ദം തന്നെ, അതിന്റെ വോളിയം, അത് എവിടെ പ്ലേ ചെയ്യുന്നു എന്നത് താഴെയുള്ള വരികളിൽ സജ്ജീകരിച്ചിരിക്കുന്നു.</string>
     <string name="hardware_sound_key_subtitle">ഓരോ കീ അമർത്തുമ്പോഴും ഒരു ശബ്ദം പ്ലേ ചെയ്യുക</string>
     <string name="hardware_sound_key_title">കീ സൗണ്ട്</string>
@@ -4153,8 +4151,6 @@
     <string name="hardware_sound_output_speaker">ഫോണിന്റെ സ്പീക്കറിൽ മാത്രം</string>
     <string name="hardware_sound_output_subtitle">ഹെഡ്‌ഫോണുകൾ എന്നാൽ വയർഡ്, യുഎസ്ബി അല്ലെങ്കിൽ ബ്ലൂടൂത്ത് എന്നാണ് അർത്ഥമാക്കുന്നത്</string>
     <string name="hardware_sound_output_title">ശബ്ദങ്ങൾ പ്ലേ ചെയ്യുന്നത് എവിടെയാണ്</string>
-    <string name="hardware_sound_pack_empty">നിങ്ങൾ സൗണ്ട് പാക്കുകളൊന്നും ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. ആഡ്-ഓണുകളിൽ നിന്ന് പാക്കുകൾ ഇൻസ്റ്റാൾ ചെയ്യുക, അല്ലെങ്കിൽ ഒരു .wmsoundpack ഫയൽ ഇംപോർട്ട് ചെയ്യുക.</string>
-    <string name="hardware_sound_pack_import_action">ഒരു സൗണ്ട് പാക്ക് ഇറക്കുമതി ചെയ്യുക (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">നിങ്ങളുടെ പക്കൽ ഇതിനകം %1$d സൗണ്ട് പാക്ക് ഉണ്ട്. ആദ്യം ഒന്ന് നീക്കം ചെയ്യുക.</item>
         <item quantity="other">നിങ്ങളുടെ പക്കൽ ഇതിനകം %1$d സൗണ്ട് പാക്കുകൾ ഉണ്ട്. ആദ്യം ഒന്ന് നീക്കം ചെയ്യുക.</item>
@@ -4170,7 +4166,6 @@
     <string name="hardware_sound_pack_release_subtitle">ഒരു മെക്കാനിക്കൽ കീബോർഡ് രണ്ട് തവണ ക്ലിക്ക് ചെയ്യുന്നത് പോലെ, വിരൽ ഉയർത്തുമ്പോൾ രണ്ടാമത്തെ ശബ്ദം പ്ലേ ചെയ്യുക.</string>
     <string name="hardware_sound_pack_release_title">കീ റിലീസ് ശബ്ദം</string>
     <string name="hardware_sound_pack_style_label">സൗണ്ട് പാക്ക്</string>
-    <string name="hardware_sound_pack_title">സൗണ്ട് പാക്ക്</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d റെക്കോർഡിംഗ്</item>
         <item quantity="other">%1$d റെക്കോർഡിംഗുകൾ</item>

@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">इस शॉर्टकट का उपयोग करें</string>
     <string name="hardware_shortcuts_waiting_progress">कुंजी की प्रतीक्षा की जा रही है...</string>
     <string name="hardware_sound_delete_desc">%1$s हटाएं</string>
-    <string name="hardware_sound_empty">आपके पास कोई इंस्टॉल की गई ध्वनि नहीं है। ऐड-ऑन से ध्वनियां इंस्टॉल करें, या अपनी खुद की MP3 फ़ाइल आयात करें।</string>
     <string name="hardware_sound_group_title">की प्रेस साउंड</string>
-    <string name="hardware_sound_import_action">ध्वनि फ़ाइल (.mp3) आयात करें</string>
     <string name="hardware_sound_key_info">हर बार कुंजी दबाने पर एक छोटी आवाज़ बजती है। आवाज़, उसकी आवाज़ का स्तर और वह कहाँ बजती है, यह नीचे दी गई पंक्तियों में सेट किया जाता है।</string>
     <string name="hardware_sound_key_subtitle">हर बार की दबाने पर ध्वनि बजाएं</string>
     <string name="hardware_sound_key_title">की साउंड</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">केवल फ़ोन के स्पीकर पर</string>
     <string name="hardware_sound_output_subtitle">हेडफ़ोन का मतलब वायर्ड, यूएसबी या ब्लूटूथ है</string>
     <string name="hardware_sound_output_title">ध्वनि कहाँ बजती है</string>
-    <string name="hardware_sound_pack_empty">आपके पास कोई इंस्टॉल किया हुआ साउंड पैक नहीं है। ऐड-ऑन से पैक इंस्टॉल करें, या .wmsoundpack फ़ाइल आयात करें।</string>
-    <string name="hardware_sound_pack_import_action">साउंड पैक (.wmsoundpack) आयात करें</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">आपके पास पहले से %1$d साउंड पैक है। पहले एक हटाएं।</item>
         <item quantity="other">आपके पास पहले से %1$d साउंड पैक हैं। पहले एक हटाएं।</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">जब आप अपनी उंगली उठाएं तो दूसरी ध्वनि बजाएं, जैसे कि मैकेनिकल कीबोर्ड दो बार क्लिक करता है।</string>
     <string name="hardware_sound_pack_release_title">की रिलीज़ साउंड</string>
     <string name="hardware_sound_pack_style_label">साउंड पैक</string>
-    <string name="hardware_sound_pack_title">साउंड पैक</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d रिकॉर्डिंग</item>
         <item quantity="other">%1$d रिकॉर्डिंग</item>

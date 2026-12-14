@@ -4153,9 +4153,7 @@
     <string name="hardware_shortcuts_use_action">Nota þennan flýtilykil</string>
     <string name="hardware_shortcuts_waiting_progress">Bíð eftir takka…</string>
     <string name="hardware_sound_delete_desc">Eyða %1$s</string>
-    <string name="hardware_sound_empty">Þú ert ekki með nein uppsett hljóð. Settu upp hljóð úr viðbótum eða flyttu inn þína eigin MP3-skrá.</string>
     <string name="hardware_sound_group_title">Hljóð við takkaborðsýn</string>
-    <string name="hardware_sound_import_action">Flytja inn hljóðskrá (.mp3)</string>
     <string name="hardware_sound_key_info">Spilar stutt hljóð í hvert sinn sem þú ýtir á takka. Hljóðið sjálft, hljóðstyrkur þess og hvar það spilast er stillt í röðunum hér að neðan.</string>
     <string name="hardware_sound_key_subtitle">Spila hljóð við hverja takkaýtingu</string>
     <string name="hardware_sound_key_title">Hljóð við hnappa</string>
@@ -4169,8 +4167,6 @@
     <string name="hardware_sound_output_speaker">Aðeins í hátalara símans</string>
     <string name="hardware_sound_output_subtitle">Heyrnartól þýðir með snúru, USB eða Bluetooth</string>
     <string name="hardware_sound_output_title">Hvar hljóð spilast</string>
-    <string name="hardware_sound_pack_empty">Þú ert ekki með neina uppsetta hljóðpakka. Settu upp pakka úr viðbótum, eða flyttu inn .wmsoundpack-skrá.</string>
-    <string name="hardware_sound_pack_import_action">Flytja inn hljóðpakka (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Þú ert nú þegar með %1$d hljóðpakka. Eyddu einum fyrst.</item>
         <item quantity="other">Þú ert nú þegar með %1$d hljóðpakka. Eyddu einum fyrst.</item>
@@ -4186,7 +4182,6 @@
     <string name="hardware_sound_pack_release_subtitle">Spilaðu seinna hljóðið þegar þú lyftir fingrinum, eins og vélrænt lyklaborð smellir tvisvar.</string>
     <string name="hardware_sound_pack_release_title">Hljóð við sleppingu takka</string>
     <string name="hardware_sound_pack_style_label">Hljóðpakki</string>
-    <string name="hardware_sound_pack_title">Hljóðpakki</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d upptaka</item>
         <item quantity="other">%1$d upptökur</item>

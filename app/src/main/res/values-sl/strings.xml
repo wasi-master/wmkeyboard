@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Uporabi to bližnjico</string>
     <string name="hardware_shortcuts_waiting_progress">Čakanje na tipko…</string>
     <string name="hardware_sound_delete_desc">Izbriši %1$s</string>
-    <string name="hardware_sound_empty">Nimate nameščenih zvokov. Namestite zvoke iz dodatkov ali uvozite svojo datoteko MP3.</string>
     <string name="hardware_sound_group_title">Zvok pritiska na tipko</string>
-    <string name="hardware_sound_import_action">Uvozi zvočno datoteko (.mp3)</string>
     <string name="hardware_sound_key_info">Predvaja kratek zvok ob vsakem pritisku tipke. Sam zvok, njegova glasnost in mesto predvajanja so nastavljeni v spodnjih vrsticah.</string>
     <string name="hardware_sound_key_subtitle">Predvajaj zvok ob vsakem pritisku tipke</string>
     <string name="hardware_sound_key_title">Zvok tipke</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Samo preko zvočnika telefona</string>
     <string name="hardware_sound_output_subtitle">S slušalkami so mišljene žične, USB ali Bluetooth slušalke</string>
     <string name="hardware_sound_output_title">Kje se predvajajo zvoki</string>
-    <string name="hardware_sound_pack_empty">Nimate nameščenih paketov zvokov. Namestite pakete iz dodatkov ali uvozite datoteko .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Uvozi paket zvokov (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Že imate %1$d zvočni paket. Najprej ga izbrišite.</item>
         <item quantity="other">Že imate %1$d zvočnih paketov. Najprej enega izbrišite.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Predvajaj drugi zvok, ko dvignete prst, tako kot mehanska tipkovnica klikne dvakrat.</string>
     <string name="hardware_sound_pack_release_title">Zvok ob sprostitvi tipke</string>
     <string name="hardware_sound_pack_style_label">Paket zvokov</string>
-    <string name="hardware_sound_pack_title">Zvočni paket</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d posnetek</item>
         <item quantity="other">%1$d posnetkov</item>

@@ -68,6 +68,16 @@
     <string name="theme_app_colors_reset_action">Reset</string>
 
     <!-- Themes screen: the automatic light and dark pair. -->
+    <!-- Content description of the eye on a theme card. %1$s is the theme name. -->
+    <string name="theme_try_desc">Preview <xliff:g id="theme_name" example="Night Owl">%1$s</xliff:g></string>
+    <string name="theme_try_use_action">Use this theme</string>
+    <!-- The two buttons put the theme in one half of Auto theme. -->
+    <string name="theme_try_light_action">Use in light mode</string>
+    <string name="theme_try_dark_action">Use in dark mode</string>
+    <!-- "Auto theme" is the title of the setting theme_auto_title. -->
+    <string name="theme_try_auto_off_body">Type on the keyboard to try the theme. Use in light mode and Use in dark mode turn on Auto theme, and the other mode keeps the theme you have now.</string>
+    <string name="theme_try_auto_on_body">Type on the keyboard to try the theme. Auto theme is on, so choose the mode that uses this theme.</string>
+
     <string name="theme_auto_section_title">Auto (light and dark)</string>
     <string name="theme_auto_section_body">The keyboard changes between a light theme and a dark theme on its own. While this is on, the theme tool on the keyboard shows only a preview. The schedule selects the active theme.</string>
     <string name="theme_auto_title">Auto theme</string>

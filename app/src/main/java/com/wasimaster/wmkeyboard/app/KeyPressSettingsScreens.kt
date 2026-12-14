@@ -1,25 +1,17 @@
 package com.wasimaster.wmkeyboard.app
 
-import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import android.content.Context
-import android.net.Uri
-import android.provider.DocumentsContract
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
-import com.wasimaster.wmkeyboard.core.addons.AddonType
 import com.wasimaster.wmkeyboard.core.settings.AlternateGroup
 import com.wasimaster.wmkeyboard.core.settings.DeleteSpeedUpRange
 import com.wasimaster.wmkeyboard.core.settings.KeyPreviewRadiusRange
@@ -42,9 +34,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,14 +48,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
-import com.wasimaster.wmkeyboard.feedback.R as FeedbackR
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -76,13 +64,10 @@ import com.wasimaster.wmkeyboard.core.feedback.HapticPlayer
 import com.wasimaster.wmkeyboard.core.feedback.KeySoundPlayer
 import com.wasimaster.wmkeyboard.core.settings.ShiftCapsLockMsRange
 import com.wasimaster.wmkeyboard.core.settings.DefaultCurrencyKeys
-import com.wasimaster.wmkeyboard.core.util.requireInputStream
 import com.wasimaster.wmkeyboard.core.settings.HapticStyle
 import com.wasimaster.wmkeyboard.core.settings.KeySoundOutput
 import com.wasimaster.wmkeyboard.core.settings.KeySoundStream
 import com.wasimaster.wmkeyboard.core.settings.KeySoundStyle
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import com.wasimaster.wmkeyboard.core.settings.DEFAULT_LONG_PRESS_LETTERS
 import com.wasimaster.wmkeyboard.core.layout.CornerHintSource
 import com.wasimaster.wmkeyboard.core.layout.ShiftHintMode
@@ -94,15 +79,9 @@ import com.wasimaster.wmkeyboard.core.settings.ACTION_POSITION_MAX
 import com.wasimaster.wmkeyboard.core.theme.popupOnKeyOrNull
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import kotlin.math.roundToInt
-import com.wasimaster.wmkeyboard.core.feedback.SoundFile
-import com.wasimaster.wmkeyboard.core.feedback.SoundImportResult
-import com.wasimaster.wmkeyboard.core.feedback.SoundPackFile
 import com.wasimaster.wmkeyboard.core.feedback.SoundPackImportResult
-import com.wasimaster.wmkeyboard.core.feedback.InstalledSoundPack
 import com.wasimaster.wmkeyboard.core.feedback.SoundPackStore
-import com.wasimaster.wmkeyboard.core.feedback.SoundStore
 import kotlinx.coroutines.launch
-import java.io.InputStream
 
 // ---- key press ----
 
@@ -127,6 +106,7 @@ internal fun KeySoundGroup(
     // rows read their own values below.
     val soundStyle = settings.watch { it.sound.style }
     val soundOn = settings.watch { it.sound.enabled }
+    val severalLayouts = settings.watch { it.enabledLayoutIds.size > 1 }
     // The previews on this screen play on the slider being picked here, not
     // on whatever the keyboard last used.
     val soundStream = settings.watch { it.sound.stream }
@@ -183,140 +163,6 @@ internal fun KeySoundGroup(
             }
         }
         item {
-            // A ControlSetting rather than a ChoiceSetting: each chip acts the
-            // moment it is tapped (it previews the sound, and Custom and Pack
-            // pick a sound as well as a style). The row keys its highlight on
-            // its own string resource — this is where the Sound addon's Use
-            // button lands — so the match holds in every language.
-            ControlSetting(
-                R.string.hardware_sound_style_title,
-                info = stringResource(R.string.hardware_sound_style_info),
-            ) {
-                // Custom is a segment like any other, so the styles read as one
-                // choice rather than five here and a sixth hidden in a list. It
-                // names a file rather than a fixed waveform, so it needs a sound
-                // installed before it can be picked — the list below is where that
-                // sound is chosen and where the "install one" note lives.
-                val soundStore = remember { SoundStore.get(context) }
-                val soundRevision by soundStore.revision.collectAsStateWithLifecycle()
-                val installedSounds = remember(soundRevision) { soundStore.sounds() }
-                // Sound pack is the same shape of chip and needs the same
-                // fallback: the pack list below only appears once the style is
-                // Pack, so a chip that switched the style without choosing a
-                // pack left every key on the system click until the user
-                // guessed that a second tap was owed.
-                val packStore = remember { SoundPackStore.get(context) }
-                val packRevision by packStore.revision.collectAsStateWithLifecycle()
-                val installedPacks = remember(packRevision) { packStore.packs() }
-                val selectedStyle = settings.watch { it.sound.style }
-                // Chips rather than a segmented row. Six equal segments across a
-                // phone leave ~55dp of label each, which truncated "Chime" to
-                // "Chim" and "Custom" to "Custo"; a segmented row set to scroll is
-                // worse still, since SegmentedButton has a wide minimum and only
-                // three and a half fit. Chips size to their own text, so every
-                // style keeps its real name, and the row scrolls only as far as it
-                // has to. Same control the addon type filter uses.
-                Row(
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    for (style in KeySoundStyle.entries) {
-                        FilterChip(
-                            selected = selectedStyle == style,
-                            onClick = {
-                                val sound = settings.value.sound
-                                scope.launch {
-                                    when (style) {
-                                        KeySoundStyle.CUSTOM -> {
-                                            // Falls back to the first installed
-                                            // sound when none has been chosen yet,
-                                            // so the chip always makes a sound.
-                                            // With nothing installed it still
-                                            // selects — the section it reveals is
-                                            // where a sound is imported, so a
-                                            // disabled chip would hide its own
-                                            // remedy.
-                                            val id = sound.customId
-                                                .takeIf { id -> installedSounds.any { it.id == id } }
-                                                ?: installedSounds.firstOrNull()?.id
-                                            if (id == null) {
-                                                repository.setKeySoundStyle(style)
-                                            } else {
-                                                repository.setKeySoundCustomId(id)
-                                                KeySoundPlayer.preview(
-                                                    context, style, sound.volume, id,
-                                                )
-                                            }
-                                        }
-                                        KeySoundStyle.PACK -> {
-                                            // Same, for packs. The whole keystroke
-                                            // previews, since a pack that recorded
-                                            // the key coming back up is only half
-                                            // itself on the way down.
-                                            val id = sound.packId
-                                                .takeIf { id -> installedPacks.any { it.id == id } }
-                                                ?: installedPacks.firstOrNull()?.id
-                                            if (id == null) {
-                                                repository.setKeySoundStyle(style)
-                                            } else {
-                                                repository.setKeySoundPackId(id)
-                                                KeySoundPlayer.previewStroke(
-                                                    context, style, sound.volume, id,
-                                                )
-                                            }
-                                        }
-                                        else -> {
-                                            repository.setKeySoundStyle(style)
-                                            // Sound the freshly picked style so the
-                                            // user hears the choice immediately.
-                                            KeySoundPlayer.preview(
-                                                context, style, sound.volume,
-                                            )
-                                        }
-                                    }
-                                }
-                            },
-                            label = {
-                                Text(
-                                    stringResource(
-                                        when (style) {
-                                            KeySoundStyle.CLICK ->
-                                                R.string.hardware_sound_style_click_label
-                                            KeySoundStyle.STANDARD ->
-                                                R.string.hardware_sound_style_standard_label
-                                            KeySoundStyle.POP ->
-                                                R.string.hardware_sound_style_pop_label
-                                            KeySoundStyle.THOCK ->
-                                                R.string.hardware_sound_style_thock_label
-                                            KeySoundStyle.CHIME ->
-                                                R.string.hardware_sound_style_chime_label
-                                            KeySoundStyle.CUSTOM -> CommonR.string.common_custom
-                                            KeySoundStyle.PACK ->
-                                                R.string.hardware_sound_pack_style_label
-                                        },
-                                    ),
-                                    maxLines = 1,
-                                )
-                            },
-                        )
-                    }
-                }
-            }
-        }
-        // Only under Custom. The sound library and its import button are what
-        // Custom *means*; showing them under Click is offering a choice that
-        // has no effect until the style changes too.
-        if (soundStyle == KeySoundStyle.CUSTOM) {
-            item { InstalledSoundSection(repository, settings, onNavigate) }
-        }
-        if (soundStyle == KeySoundStyle.PACK) {
-            item { InstalledSoundPackSection(repository, settings, onNavigate) }
-            item { KeyReleaseSoundToggle(repository, settings) }
-        }
-        item {
             SliderSetting(
                 R.string.hardware_sound_volume_title,
                 subtitle = stringResource(R.string.hardware_sound_volume_subtitle),
@@ -359,6 +205,13 @@ internal fun KeySoundGroup(
                 scope.launch { repository.setKeySoundPitchVariation(it) }
             }
         }
+        // Every sound in one list, the store's included (#1859), and
+        // last, so the sliders are not at the far end of it.
+        item { KeySoundList(repository, settings, onNavigate) }
+        if (soundStyle == KeySoundStyle.PACK) {
+            if (severalLayouts) item { PerLayoutSoundPackSection(repository, settings) }
+            item { KeyReleaseSoundToggle(repository, settings) }
+        }
     }
 }
 
@@ -373,148 +226,6 @@ private fun KeySoundSettings.previewId(): String = when (style) {
     else -> customId
 }
 
-/**
- * The installed key sounds — whatever came from an addon repository, plus
- * anything imported here — and the import button.
- *
- * Picking one also switches the style to [KeySoundStyle.CUSTOM]; choosing a
- * sound and then finding the keyboard still clicking would be baffling.
- */
-@Composable
-private fun InstalledSoundSection(
-    repository: SettingsRepository,
-    settings: LiveSettings,
-    onNavigate: (String) -> Unit,
-) {
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    val store = remember { SoundStore.get(context) }
-    val revision by store.revision.collectAsStateWithLifecycle()
-    val sounds = remember(revision) { store.sounds() }
-    var message by remember { mutableStateOf<String?>(null) }
-
-    val importLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.requireInputStream(uri).use {
-                        SoundFile.import(it, store, name = fontFileLabel(context, uri))
-                    }
-                }.getOrElse {
-                    SoundImportResult.Failed(FeedbackR.string.core_feedback_sound_import_read_error)
-                }
-            }
-            when (result) {
-                is SoundImportResult.Imported -> {
-                    repository.setKeySoundCustomId(result.sound.id)
-                    KeySoundPlayer.preview(
-                        context, KeySoundStyle.CUSTOM, settings.value.sound.volume, result.sound.id,
-                    )
-                }
-                is SoundImportResult.NotASound -> message = context.getString(result.messageRes)
-                SoundImportResult.TooManySounds ->
-                    message = context.resources.getQuantityString(
-                        R.plurals.hardware_sound_limit_error,
-                        SoundStore.MAX_SOUNDS,
-                        SoundStore.MAX_SOUNDS,
-                    )
-                // The refusal carries at most one argument, and "" means none.
-                is SoundImportResult.Failed -> message = if (result.messageArg.isEmpty()) {
-                    context.getString(result.messageRes)
-                } else {
-                    context.getString(result.messageRes, result.messageArg)
-                }
-            }
-        }
-    }
-
-    message?.let { text ->
-        AlertDialog(
-            onDismissRequest = { message = null },
-            text = { Text(text) },
-            confirmButton = {
-                TextButton(onClick = { message = null }) {
-                    Text(stringResource(CommonR.string.common_ok))
-                }
-            },
-        )
-    }
-
-    val selectedId = settings.watch { s -> s.sound.customId.takeIf { s.sound.style == KeySoundStyle.CUSTOM } }
-    Column(modifier = Modifier.padding(vertical = 4.dp)) {
-        if (sounds.isEmpty()) {
-            CaptionText(stringResource(R.string.hardware_sound_empty))
-        }
-        for (sound in sounds) key(sound.id) {
-            val selected = selectedId == sound.id
-            // The file goes first and the style last (#1773). This section is
-            // only composed under Custom, so moving the style off Custom ends
-            // the scope these run in: with the style changed first, the
-            // delete after it was cancelled and the selected sound never went.
-            // Back to the default style, since the sound it played is gone.
-            val deleteSound = {
-                scope.launch {
-                    withContext(Dispatchers.IO) { store.delete(sound.id) }
-                    // The pool keeps its decoded copy independently of the
-                    // file, so it has to be told too.
-                    KeySoundPlayer.forgetCustom(sound.id)
-                    if (selected) repository.setKeySoundStyle(SettingsDefaults.sound.style)
-                }
-                Unit
-            }
-            HighlightableItem(sound.id) {
-                WmRow(
-                    title = sound.name,
-                    supporting = sound.author.takeIf { it.isNotBlank() }?.let { { Text(it) } },
-                    swipeActions = listOf(
-                        deleteSwipeAction(
-                            stringResource(R.string.hardware_sound_delete_desc, sound.name),
-                            deleteSound,
-                        ),
-                    ),
-                    trailing = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (selected) {
-                                Icon(
-                                    Icons.Outlined.Check,
-                                    contentDescription = stringResource(
-                                        R.string.hardware_sound_selected_desc,
-                                    ),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                            IconButton(onClick = deleteSound) {
-                                Icon(
-                                    Icons.Outlined.Delete,
-                                    contentDescription = stringResource(
-                                        R.string.hardware_sound_delete_desc,
-                                        sound.name,
-                                    ),
-                                )
-                            }
-                        }
-                    },
-                    onClick = {
-                        scope.launch { repository.setKeySoundCustomId(sound.id) }
-                        KeySoundPlayer.preview(
-                            context, KeySoundStyle.CUSTOM, settings.value.sound.volume, sound.id,
-                        )
-                    },
-                )
-            }
-        }
-        // Beside the file importer: the store is the other way to get a sound,
-        // and it is the one that works when the user has no file to import.
-        if (!OfflineBuild.isThisBuild) AddonStoreRow(AddonType.Sound, onNavigate)
-        OutlinedButton(
-            onClick = { importLauncher.launch(SoundFile.IMPORT_MIME_TYPES) },
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        ) { Text(stringResource(R.string.hardware_sound_import_action)) }
-    }
-}
 /**
  * What importing a sound pack came to, in words.
  *
@@ -549,245 +260,6 @@ internal fun describeSoundPackImport(context: Context, result: SoundPackImportRe
 }
 
 /**
- * The installed sound packs, and the import button.
- *
- * A pack differs from a single sound in the one way worth showing on the row:
- * how many recordings it holds, and which key roles it recorded separately.
- * Tapping one plays a variant, so tapping twice actually demonstrates the
- * variation rather than repeating itself.
- *
- * There is no file-picker mime type worth narrowing to — a `.wmsoundpack` is a
- * ZIP, and providers report a custom extension as `application/octet-stream` as
- * often as not — so the importer's own list is used and the real check is the
- * manifest inside.
- */
-@Composable
-private fun InstalledSoundPackSection(
-    repository: SettingsRepository,
-    settings: LiveSettings,
-    onNavigate: (String) -> Unit,
-) {
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    val store = remember { SoundPackStore.get(context) }
-    val revision by store.revision.collectAsStateWithLifecycle()
-    val packs = remember(revision) { store.packs() }
-    var message by remember { mutableStateOf<String?>(null) }
-
-    val onImported: suspend (SoundPackImportResult) -> Unit = { result ->
-        if (result is SoundPackImportResult.Imported) {
-            repository.setKeySoundPackId(result.pack.id)
-            // Nothing is said on success here: the pack that was just
-            // selected plays itself, which says it better.
-            KeySoundPlayer.previewStroke(
-                context, KeySoundStyle.PACK, settings.value.sound.volume, result.pack.id,
-            )
-        } else {
-            message = describeSoundPackImport(context, result)
-        }
-    }
-    val importLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.requireInputStream(uri).use {
-                        SoundPackFile.import(it, store, fallbackName = fontFileLabel(context, uri))
-                    }
-                }.getOrElse { SoundPackImportResult.Failed }
-            }
-            onImported(result)
-        }
-    }
-    // A folder of sound files (#1774), such as Android's own KeypressStandard,
-    // KeypressDelete, KeypressReturn and KeypressSpacebar, read as one pack.
-    val folderLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocumentTree(),
-    ) { tree ->
-        if (tree == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                runCatching { importSoundPackFolder(context, tree, store) }
-                    .getOrElse { SoundPackImportResult.Failed }
-            }
-            onImported(result)
-        }
-    }
-
-    message?.let { text ->
-        AlertDialog(
-            onDismissRequest = { message = null },
-            text = { Text(text) },
-            confirmButton = {
-                TextButton(onClick = { message = null }) {
-                    Text(stringResource(CommonR.string.common_ok))
-                }
-            },
-        )
-    }
-
-    val selectedId = settings.watch { s -> s.sound.packId.takeIf { s.sound.style == KeySoundStyle.PACK } }
-    Column(modifier = Modifier.padding(vertical = 4.dp)) {
-        if (packs.isEmpty()) {
-            CaptionText(stringResource(R.string.hardware_sound_pack_empty))
-        }
-        for (pack in packs) key(pack.id) {
-            val selected = selectedId == pack.id
-            // Files first and the style last, as for a single sound (#1773):
-            // this section goes with the Pack style, and the scope with it.
-            val deletePack = {
-                scope.launch {
-                    withContext(Dispatchers.IO) { store.delete(pack.id) }
-                    // The pool keeps its decoded samples independently of
-                    // the files.
-                    KeySoundPlayer.forgetPack(pack.id)
-                    if (selected) repository.setKeySoundStyle(SettingsDefaults.sound.style)
-                }
-                Unit
-            }
-            HighlightableItem(pack.id) {
-                WmRow(
-                    title = pack.name,
-                    supporting = {
-                        val roles = pack.roles
-                        // Format-safe: Play's machine translation broke these
-                        // placeholders once and the row crashed the screen.
-                        val variants = formatSafePluralStringResource(
-                            R.plurals.hardware_sound_pack_variants,
-                            pack.variantCount,
-                            pack.variantCount,
-                        )
-                        val withRoles = if (roles.isEmpty()) {
-                            variants
-                        } else {
-                            formatSafeStringResource(
-                                R.string.hardware_sound_pack_variants_and_roles,
-                                variants,
-                                roles.joinToString(", "),
-                            )
-                        }
-                        // How many keys the pack recorded individually, which
-                        // is the one thing that tells a voice pack apart from a
-                        // switch pack at a glance.
-                        val counts = if (pack.keyCount > 0) {
-                            formatSafePluralStringResource(
-                                R.plurals.hardware_sound_pack_with_keys,
-                                pack.keyCount,
-                                withRoles,
-                                pack.keyCount,
-                            )
-                        } else {
-                            withRoles
-                        }
-                        // Appended rather than given its own line: it is one
-                        // more fact about the pack, and the row already has a
-                        // subtitle that reads as a list.
-                        Text(
-                            if (pack.hasRelease == true) {
-                                formatSafeStringResource(
-                                    R.string.hardware_sound_pack_with_release,
-                                    counts,
-                                )
-                            } else {
-                                counts
-                            },
-                        )
-                    },
-                    swipeActions = listOf(
-                        deleteSwipeAction(
-                            stringResource(R.string.hardware_sound_delete_desc, pack.name),
-                            deletePack,
-                        ),
-                    ),
-                    trailing = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (selected) {
-                                Icon(
-                                    Icons.Outlined.Check,
-                                    contentDescription = stringResource(
-                                        R.string.hardware_sound_selected_desc,
-                                    ),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                            IconButton(onClick = deletePack) {
-                                Icon(
-                                    Icons.Outlined.Delete,
-                                    contentDescription = stringResource(
-                                        R.string.hardware_sound_delete_desc,
-                                        pack.name,
-                                    ),
-                                )
-                            }
-                        }
-                    },
-                    onClick = {
-                        scope.launch { repository.setKeySoundPackId(pack.id) }
-                        // The whole keystroke, not just the way down: a pack
-                        // that recorded the switch returning is being judged on
-                        // both halves, and half of it is a different pack.
-                        KeySoundPlayer.previewStroke(
-                            context, KeySoundStyle.PACK, settings.value.sound.volume, pack.id,
-                        )
-                    },
-                )
-            }
-        }
-        PerLayoutSoundPackSection(repository, settings, packs)
-        if (!OfflineBuild.isThisBuild) AddonStoreRow(AddonType.SoundPack, onNavigate)
-        OutlinedButton(
-            onClick = { importLauncher.launch(SoundPackFile.IMPORT_MIME_TYPES) },
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
-        ) { Text(stringResource(R.string.hardware_sound_pack_import_action)) }
-        OutlinedButton(
-            onClick = { folderLauncher.launch(null) },
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        ) { Text(stringResource(R.string.hardware_sound_pack_import_folder_action)) }
-    }
-}
-
-/**
- * The files directly inside a picked folder, imported as one sound pack
- * (#1774). Read lazily, one at a time, by [SoundPackFile.importFolder], so a
- * folder with a film in it costs the cap and not the film.
- */
-private fun importSoundPackFolder(context: Context, tree: Uri, store: SoundPackStore): SoundPackImportResult {
-    val resolver = context.contentResolver
-    val treeId = DocumentsContract.getTreeDocumentId(tree)
-    val folderName = resolver.query(
-        DocumentsContract.buildDocumentUriUsingTree(tree, treeId),
-        arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME),
-        null,
-        null,
-        null,
-    )?.use { rows -> if (rows.moveToFirst() && !rows.isNull(0)) rows.getString(0) else null }
-        ?: tree.lastPathSegment.orEmpty().substringAfterLast('/').substringAfterLast(':')
-    val files = ArrayList<Pair<String, () -> InputStream?>>()
-    val projection = arrayOf(
-        DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-        DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-        DocumentsContract.Document.COLUMN_MIME_TYPE,
-    )
-    resolver.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, treeId), projection, null, null, null)
-        ?.use { rows ->
-            val id = rows.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
-            val name = rows.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
-            val mime = rows.getColumnIndex(DocumentsContract.Document.COLUMN_MIME_TYPE)
-            if (id < 0 || name < 0) return@use
-            while (rows.moveToNext()) {
-                val type = if (mime >= 0 && !rows.isNull(mime)) rows.getString(mime) else ""
-                if (type == DocumentsContract.Document.MIME_TYPE_DIR || rows.isNull(name)) continue
-                val uri = DocumentsContract.buildDocumentUriUsingTree(tree, rows.getString(id))
-                val open: () -> InputStream? = { resolver.openInputStream(uri) }
-                files.add(rows.getString(name) to open)
-            }
-        }
-    return SoundPackFile.importFolder(files, store, fallbackName = folderName)
-}
-
-/**
  * "A pack per layout": one row per enabled layout, naming the pack it plays
  * (issue #520).
  *
@@ -803,8 +275,11 @@ private fun importSoundPackFolder(context: Context, tree: Uri, store: SoundPackS
 private fun PerLayoutSoundPackSection(
     repository: SettingsRepository,
     settings: LiveSettings,
-    packs: List<InstalledSoundPack>,
 ) {
+    val context = LocalContext.current
+    val store = remember { SoundPackStore.get(context) }
+    val revision by store.revision.collectAsStateWithLifecycle()
+    val packs = remember(revision) { store.packs() }
     val layoutIds = settings.watch { it.enabledLayoutIds }
     if (packs.isEmpty() || layoutIds.size < 2) return
 

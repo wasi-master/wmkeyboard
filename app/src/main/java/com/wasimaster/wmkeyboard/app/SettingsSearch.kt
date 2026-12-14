@@ -3797,9 +3797,10 @@ private fun SearchStrings.sectionRows(): List<SettingsSearchEntry> {
         // The buttons that import something, so a search for the word finds each (#970).
         under(R.string.emojimix_import_file_action, 0, R.string.emojimix_row_title, "emoji/mixes"),
         under(R.string.fonts_import_action, 0, R.string.tooldetail_appearance_fonts_nav_title, "fonts"),
-        under(R.string.hardware_sound_import_action, 0, R.string.keypress_haptics_page_title, "keypress/haptics"),
-        under(R.string.hardware_sound_pack_import_action, 0, R.string.keypress_haptics_page_title, "keypress/haptics"),
-        under(R.string.hardware_sound_pack_import_folder_action, 0, R.string.keypress_haptics_page_title, "keypress/haptics"),
+        under(
+            R.string.hardware_sound_import_any_action, R.string.hardware_sound_import_file_desc,
+            R.string.keypress_haptics_page_title, "keypress/haptics",
+        ),
         under(R.string.customdict_import_action, 0, R.string.typing_custom_dictionaries_title, "customdictionaries"),
         under(R.string.customdict_emoji_import_action, 0, R.string.typing_custom_dictionaries_title, "customdictionaries"),
         under(R.string.backup_android_import_title, R.string.backup_android_import_subtitle, R.string.typing_personal_dictionary_title, "dictionary"),

@@ -4146,9 +4146,7 @@
     <string name="hardware_shortcuts_use_action">இந்த குறுக்குவழியைப் பயன்படுத்தவும்</string>
     <string name="hardware_shortcuts_waiting_progress">விசைக்காகக் காத்திருக்கிறது…</string>
     <string name="hardware_sound_delete_desc">%1$s-ஐ நீக்கு</string>
-    <string name="hardware_sound_empty">நீங்கள் எந்த ஒலிகளையும் நிறுவவில்லை. ஆட்-ஆன்களிலிருந்து ஒலிகளை நிறுவவும் அல்லது உங்கள் சொந்த MP3 கோப்பை இறக்குமதி செய்யவும்.</string>
     <string name="hardware_sound_group_title">விசை அழுத்த ஒலி</string>
-    <string name="hardware_sound_import_action">ஒலி கோப்பை இறக்குமதி செய்யவும் (.mp3)</string>
     <string name="hardware_sound_key_info">நீங்கள் விசையை அழுத்தும் போதெல்லாம் ஒரு சிறிய ஒலியை எழுப்புகிறது. ஒலியின் அளவு மற்றும் அது எங்கு ஒலிக்கிறது என்பது கீழே உள்ள வரிகளில் அமைக்கப்பட்டுள்ளது.</string>
     <string name="hardware_sound_key_subtitle">ஒவ்வொரு விசை அழுத்தத்தின் போதும் ஒலியை எழுப்பவும்</string>
     <string name="hardware_sound_key_title">விசை ஒலி</string>
@@ -4162,8 +4160,6 @@
     <string name="hardware_sound_output_speaker">தொலைபேசியின் ஸ்பீக்கரில் மட்டும்</string>
     <string name="hardware_sound_output_subtitle">ஹெட்ஃபோன்கள் என்பது கம்பி, USB அல்லது Bluetooth ஐக் குறிக்கும்</string>
     <string name="hardware_sound_output_title">ஒலிகள் எங்கு ஒலிக்கின்றன</string>
-    <string name="hardware_sound_pack_empty">நீங்கள் எந்த ஒலிப் பொதிகளையும் நிறுவவில்லை. ஆட்-ஆன்களிலிருந்து பொதிகளை நிறுவவும் அல்லது .wmsoundpack கோப்பை இறக்குமதி செய்யவும்.</string>
-    <string name="hardware_sound_pack_import_action">ஒலி தொகுப்பை இறக்குமதி செய்யவும் (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">உங்களிடம் ஏற்கனவே %1$d சவுண்ட் பேக் உள்ளது. முதலில் ஒன்றை நீக்கவும்.</item>
         <item quantity="other">உங்களிடம் ஏற்கனவே %1$d சவுண்ட் பேக்குகள் உள்ளன. முதலில் ஒன்றை நீக்கவும்.</item>
@@ -4179,7 +4175,6 @@
     <string name="hardware_sound_pack_release_subtitle">மெக்கானிக்கல் விசைப்பலகை இருமுறை கிளிக் செய்வது போல, உங்கள் விரலை உயர்த்தும்போது இரண்டாவது ஒலியை ஒலிக்கவும்.</string>
     <string name="hardware_sound_pack_release_title">விசை விடுவிப்பு ஒலி</string>
     <string name="hardware_sound_pack_style_label">சவுண்ட் பேக்</string>
-    <string name="hardware_sound_pack_title">சவுண்ட் பேக்</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d பதிவு</item>
         <item quantity="other">%1$d பதிவுகள்</item>

@@ -4139,9 +4139,7 @@
     <string name="hardware_shortcuts_use_action">השתמש בקיצור דרך זה</string>
     <string name="hardware_shortcuts_waiting_progress">ממתין למקש...</string>
     <string name="hardware_sound_delete_desc">מחק את %1$s</string>
-    <string name="hardware_sound_empty">אין לך צלילים מותקנים. התקן צלילים מתוך תוספות, או ייבא קובץ MP3 משלך.</string>
     <string name="hardware_sound_group_title">צליל לחיצה על מקש</string>
-    <string name="hardware_sound_import_action">ייבוא קובץ קול (.mp3)</string>
     <string name="hardware_sound_key_info">מנגן צליל קצר בכל פעם שאתה לוחץ על מקש. הצליל עצמו, עוצמת הקול שלו והמקום שבו הוא מנגן מוגדרים בשורות שלהלן.</string>
     <string name="hardware_sound_key_subtitle">השמע צליל בכל לחיצה על מקש</string>
     <string name="hardware_sound_key_title">צליל מקש</string>
@@ -4155,8 +4153,6 @@
     <string name="hardware_sound_output_speaker">רמקול הטלפון בלבד</string>
     <string name="hardware_sound_output_subtitle">אוזניות פירושו חוטיות, USB או בלוטות\'</string>
     <string name="hardware_sound_output_title">היכן יושמעו צלילים</string>
-    <string name="hardware_sound_pack_empty">אין לך חבילות צלילים מותקנות. התקן חבילות מתוך \'תוספים\', או ייבא קובץ .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">ייבוא חבילת צלילים (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">כבר יש לך %1$d חבילת צלילים. מחק אחת תחילה.</item>
         <item quantity="other">כבר יש לך %1$d חבילות צלילים. מחק אחת תחילה.</item>
@@ -4172,7 +4168,6 @@
     <string name="hardware_sound_pack_release_subtitle">השמע את הצליל השני כשאתה מרים את האצבע, בדומה לצליל של מקלדת מכנית שמשמיעה קליק כפול.</string>
     <string name="hardware_sound_pack_release_title">צליל שחרור מקש</string>
     <string name="hardware_sound_pack_style_label">חבילת צלילים</string>
-    <string name="hardware_sound_pack_title">חבילת צלילים</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d הקלטה</item>
         <item quantity="other">%1$d הקלטות</item>

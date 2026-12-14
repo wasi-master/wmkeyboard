@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Gebruik deze sneltoets</string>
     <string name="hardware_shortcuts_waiting_progress">Wachten op een toets…</string>
     <string name="hardware_sound_delete_desc">%1$s verwijderen</string>
-    <string name="hardware_sound_empty">Je hebt geen geïnstalleerde geluiden. Installeer geluiden via Add-ons of importeer je eigen MP3-bestand.</string>
     <string name="hardware_sound_group_title">Geluid bij toetsaanslag</string>
-    <string name="hardware_sound_import_action">Een geluidsbestand importeren (.mp3)</string>
     <string name="hardware_sound_key_info">Speelt een kort geluid af telkens wanneer je op een toets drukt. Het geluid zelf, het volume en waar het wordt afgespeeld, worden ingesteld in de rijen hieronder.</string>
     <string name="hardware_sound_key_subtitle">Speel een geluid af bij elke toetsaanslag</string>
     <string name="hardware_sound_key_title">Toetsgeluid</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Alleen via de luidspreker van de telefoon</string>
     <string name="hardware_sound_output_subtitle">Koptelefoon betekent bedraad, USB of Bluetooth</string>
     <string name="hardware_sound_output_title">Waar geluiden worden afgespeeld</string>
-    <string name="hardware_sound_pack_empty">Je hebt geen geluidspakketten geïnstalleerd. Installeer pakketten via Add-ons of importeer een .wmsoundpack-bestand.</string>
-    <string name="hardware_sound_pack_import_action">Een geluidspakket importeren (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Je hebt al %1$d geluidspakket. Verwijder er eerst een.</item>
         <item quantity="other">Je hebt al %1$d geluidspakketten. Verwijder er eerst een.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Speel het tweede geluid af wanneer je je vinger optilt, zoals een mechanisch toetsenbord twee keer klikt.</string>
     <string name="hardware_sound_pack_release_title">Geluid bij loslaten toets</string>
     <string name="hardware_sound_pack_style_label">Geluidspakket</string>
-    <string name="hardware_sound_pack_title">Geluidspakket</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d opname</item>
         <item quantity="other">%1$d opnames</item>

@@ -4156,9 +4156,7 @@
     <string name="hardware_shortcuts_use_action">Użyj tego skrótu</string>
     <string name="hardware_shortcuts_waiting_progress">Oczekiwanie na klawisz…</string>
     <string name="hardware_sound_delete_desc">Usuń %1$s</string>
-    <string name="hardware_sound_empty">Nie masz zainstalowanych żadnych dźwięków. Zainstaluj dźwięki z dodatków lub zaimportuj własny plik MP3.</string>
     <string name="hardware_sound_group_title">Dźwięk naciśnięcia klawisza</string>
-    <string name="hardware_sound_import_action">Importuj plik dźwiękowy (.mp3)</string>
     <string name="hardware_sound_key_info">Odtwarza krótki dźwięk po każdym naciśnięciu klawisza. Sam dźwięk, jego głośność i miejsce odtwarzania ustawia się w poniższych wierszach.</string>
     <string name="hardware_sound_key_subtitle">Odtwarzaj dźwięk przy każdym naciśnięciu klawisza</string>
     <string name="hardware_sound_key_title">Dźwięk klawisza</string>
@@ -4172,8 +4170,6 @@
     <string name="hardware_sound_output_speaker">Tylko w głośniku telefonu</string>
     <string name="hardware_sound_output_subtitle">Słuchawki oznaczają przewodowe, USB lub Bluetooth</string>
     <string name="hardware_sound_output_title">Gdzie odtwarzać dźwięki</string>
-    <string name="hardware_sound_pack_empty">Nie masz zainstalowanych żadnych pakietów dźwiękowych. Zainstaluj pakiety z dodatków lub zaimportuj plik .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Importuj pakiet dźwięków (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Masz już %1$d pakiet dźwięków. Najpierw usuń jeden.</item>
         <item quantity="other">Masz już %1$d pakietów dźwięków. Najpierw usuń jeden.</item>
@@ -4189,7 +4185,6 @@
     <string name="hardware_sound_pack_release_subtitle">Odtwórz drugi dźwięk po podniesieniu palca, tak jak klawiatura mechaniczna klika dwukrotnie.</string>
     <string name="hardware_sound_pack_release_title">Dźwięk zwolnienia klawisza</string>
     <string name="hardware_sound_pack_style_label">Pakiet dźwięków</string>
-    <string name="hardware_sound_pack_title">Pakiet dźwięków</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d nagranie</item>
         <item quantity="other">%1$d nagrań</item>

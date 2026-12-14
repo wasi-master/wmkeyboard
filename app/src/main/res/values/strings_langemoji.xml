@@ -228,6 +228,8 @@
     <!-- "Rows &amp; bars" is the name of another settings screen. -->
 
     <string name="langemoji_emoji_style_title">Emoji style</string>
+    <!-- Over the emoji fonts that can be installed, shown as cards. -->
+    <string name="langemoji_emoji_font_shelf_caption">More emoji fonts, from the add-on repositories. Press one for its page, or press the arrow to install it.</string>
     <string name="langemoji_emoji_font_title">Emoji font</string>
     <string name="langemoji_emoji_font_subtitle">How emoji look on the keyboard itself</string>
     <string name="langemoji_emoji_font_info">\"System\" uses the emoji pack of your device. On Samsung devices that is the Samsung set. \"Google\" downloads Noto Color Emoji, the standard Android look, one time through the system font provider, and keeps it on your device. \"Installed\" uses an emoji font from Addons, such as Twemoji or OpenMoji. \"Custom\" uses one emoji font file that you import below. The text that you send is always plain Unicode. Other apps and other devices draw it with their own emoji font.</string>

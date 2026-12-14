@@ -4124,9 +4124,7 @@
     <string name="hardware_shortcuts_use_action">ಈ ಶಾರ್ಟ್‌ಕಟ್ ಬಳಸಿ</string>
     <string name="hardware_shortcuts_waiting_progress">ಕೀಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…</string>
     <string name="hardware_sound_delete_desc">%1$s ಅನ್ನು ಅಳಿಸಿ</string>
-    <string name="hardware_sound_empty">ನೀವು ಯಾವುದೇ ಶಬ್ದಗಳನ್ನು ಸ್ಥಾಪಿಸಿಲ್ಲ. ಆಡ್-ಆನ್‌ಗಳಿಂದ ಶಬ್ದಗಳನ್ನು ಸ್ಥಾಪಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಸ್ವಂತ MP3 ಫೈಲ್ ಅನ್ನು ಆಮದು ಮಾಡಿಕೊಳ್ಳಿ.</string>
     <string name="hardware_sound_group_title">ಕೀ ಪ್ರೆಸ್ ಸೌಂಡ್</string>
-    <string name="hardware_sound_import_action">ಸೌಂಡ್ ಫೈಲ್ ಅನ್ನು ಆಮದು ಮಾಡಿ (.mp3)</string>
     <string name="hardware_sound_key_info">ನೀವು ಕೀ ಒತ್ತಿದಾಗಲೆಲ್ಲಾ ಸಣ್ಣ ಧ್ವನಿಯನ್ನು ಪ್ಲೇ ಮಾಡುತ್ತದೆ. ಧ್ವನಿ ಸ್ವತಃ, ಅದರ ಪ್ರಮಾಣ ಮತ್ತು ಅದು ಎಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತದೆ ಎಂಬುದನ್ನು ಕೆಳಗಿನ ಸಾಲುಗಳಲ್ಲಿ ಹೊಂದಿಸಲಾಗಿದೆ.</string>
     <string name="hardware_sound_key_subtitle">ಪ್ರತಿ ಕೀ ಪ್ರೆಸ್‌ನಲ್ಲಿ ಶಬ್ದವನ್ನು ಪ್ಲೇ ಮಾಡಿ</string>
     <string name="hardware_sound_key_title">ಕೀ ಸೌಂಡ್</string>
@@ -4140,8 +4138,6 @@
     <string name="hardware_sound_output_speaker">ಫೋನ್ ಸ್ಪೀಕರ್‌ನಲ್ಲಿ ಮಾತ್ರ</string>
     <string name="hardware_sound_output_subtitle">ಹೆಡ್‌ಫೋನ್‌ಗಳು ಎಂದರೆ ವೈರ್ಡ್, ಯುಎಸ್‌ಬಿ ಅಥವಾ ಬ್ಲೂಟೂತ್</string>
     <string name="hardware_sound_output_title">ಧ್ವನಿಗಳು ಎಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತವೆ</string>
-    <string name="hardware_sound_pack_empty">ನೀವು ಯಾವುದೇ ಸೌಂಡ್ ಪ್ಯಾಕ್‌ಗಳನ್ನು ಸ್ಥಾಪಿಸಿಲ್ಲ. ಆಡ್-ಆನ್‌ಗಳಿಂದ ಪ್ಯಾಕ್‌ಗಳನ್ನು ಸ್ಥಾಪಿಸಿ ಅಥವಾ .wmsoundpack ಫೈಲ್ ಅನ್ನು ಆಮದು ಮಾಡಿಕೊಳ್ಳಿ.</string>
-    <string name="hardware_sound_pack_import_action">ಸೌಂಡ್ ಪ್ಯಾಕ್ ಅನ್ನು ಆಮದು ಮಾಡಿ (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">ನೀವು ಈಗಾಗಲೇ %1$d ಸೌಂಡ್ ಪ್ಯಾಕ್ ಹೊಂದಿದ್ದೀರಿ. ಮೊದಲು ಒಂದನ್ನು ಅಳಿಸಿ.</item>
         <item quantity="other">ನೀವು ಈಗಾಗಲೇ %1$d ಸೌಂಡ್ ಪ್ಯಾಕ್‌ಗಳನ್ನು ಹೊಂದಿದ್ದೀರಿ. ಮೊದಲು ಒಂದನ್ನು ಅಳಿಸಿ.</item>
@@ -4157,7 +4153,6 @@
     <string name="hardware_sound_pack_release_subtitle">ಮೆಕ್ಯಾನಿಕಲ್ ಕೀಬೋರ್ಡ್ ಎರಡು ಬಾರಿ ಕ್ಲಿಕ್ ಮಾಡುವಂತೆ, ನೀವು ಬೆರಳನ್ನು ಮೇಲಕ್ಕೆತ್ತಿದಾಗ ಎರಡನೇ ಶಬ್ದವನ್ನು ಪ್ಲೇ ಮಾಡಿ.</string>
     <string name="hardware_sound_pack_release_title">ಕೀ ಬಿಡುಗಡೆಯ ಶಬ್ದ</string>
     <string name="hardware_sound_pack_style_label">ಸೌಂಡ್ ಪ್ಯಾಕ್</string>
-    <string name="hardware_sound_pack_title">ಸೌಂಡ್ ಪ್ಯಾಕ್</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d ರೆಕಾರ್ಡಿಂಗ್</item>
         <item quantity="other">%1$d ರೆಕಾರ್ಡಿಂಗ್‌ಗಳು</item>

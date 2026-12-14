@@ -400,6 +400,7 @@ import com.wasimaster.wmkeyboard.core.theme.gatheringLooks
 import com.wasimaster.wmkeyboard.core.theme.separatingLooks
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.UnfoldLess
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.UnfoldMore
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Visibility
 import com.wasimaster.wmkeyboard.core.theme.onColorFor
 import com.wasimaster.wmkeyboard.ime.ui.DEFAULT_POPUP_ELEVATION_DP
 import com.wasimaster.wmkeyboard.ime.ui.MAX_ELEVATION_DP
@@ -2273,6 +2274,8 @@ fun ThemesScreen(
         selected = selectedThemeId == DEFAULT_THEME_ID,
         onSelect = { scope.launch { repository.useTheme(settings.value, DEFAULT_THEME_ID) } },
     )
+    // The theme being tried on, from the eye on its card: (family, shown look).
+    var trying by remember { mutableStateOf<Pair<ThemeSpec, String>?>(null) }
     // A pencil tap on a family card asks what to copy: (family, shown look).
     var copyScopeFor by remember { mutableStateOf<Pair<ThemeSpec, ThemeSpec>?>(null) }
     if (customEntries.isNotEmpty()) {
@@ -2306,6 +2309,7 @@ fun ThemesScreen(
                                     theme = shown,
                                     selected = members.any { it.id == selectedThemeId },
                                     onSelect = { scope.launch { repository.useTheme(settings.value, shown.id) } },
+                                    onPreview = { trying = (if (grouped) entry else shown.copy(variants = emptyList())) to shown.id },
                                     onEdit = { onEditTheme(shown.id) },
                                     editRoute = themeEditRoute(shown.id),
                                     onExport = {
@@ -2385,6 +2389,7 @@ fun ThemesScreen(
                                 theme = shown,
                                 selected = members.any { it.id == selectedThemeId },
                                 onSelect = { scope.launch { repository.useTheme(settings.value, shown.id) } },
+                                onPreview = { trying = (if (grouped) entry else shown.copy(variants = emptyList())) to shown.id },
                                 // A family card asks whether the copy is of the shown
                                 // look or of the whole set; a lone card just copies.
                                 onEdit = {
@@ -2425,7 +2430,9 @@ fun ThemesScreen(
         }
     }
     // After the built-ins, where someone who has looked through everything the
-    // app ships with is standing.
+    // app ships with is standing: the themes other people made, to try on and
+    // install from here (#1859), then the door to the rest of the store.
+    ThemeShelf(settings, onNavigate)
     // One row for getting more (#43), as Layout & size has (#1318): the
     // community repository is one of the stores the add-on screen lists, so
     // a second row for it only split the same catalogue in two.
@@ -2435,6 +2442,10 @@ fun ThemesScreen(
         }
     }
     Spacer(Modifier.height(24.dp))
+
+    trying?.let { (family, shownId) ->
+        GalleryThemeTry(scope, repository, settings, family, shownId) { trying = null }
+    }
 
     bundleRead?.let { count ->
         AlertDialog(
@@ -3060,7 +3071,7 @@ private fun themeGalleryStyleDescRes(style: ThemeGalleryStyle): Int = when (styl
  * level to open.
  */
 @Composable
-private fun VariantSwatchRow(
+internal fun VariantSwatchRow(
     family: ThemeSpec,
     shownId: String,
     onPick: (ThemeSpec) -> Unit,
@@ -3164,6 +3175,8 @@ private fun ThemeCard(
     onEdit: (() -> Unit)?,
     onExport: (() -> Unit)?,
     onDelete: (() -> Unit)?,
+    /** Tries the theme on, to type in before choosing it (#1859); null draws no eye. */
+    onPreview: (() -> Unit)? = null,
     subtitle: String? = null,
     /** Opens the community publish dialog; null on built-ins, which are not the user's to publish. */
     onPublish: (() -> Unit)? = null,
@@ -3259,14 +3272,36 @@ private fun ThemeCard(
             )
             .padding(6.dp),
     ) {
-        ThemePreview(
-            theme,
-            modifier = if (editRoute == null) Modifier
-            else Modifier.wmSharedBounds(takeOffKey("preview", editRoute)),
-            // Drawn once and kept as a picture: the gallery is dozens of
-            // cards, and a glass or photo theme is a lot of work per card.
-            cached = true,
-        )
+        Box {
+            ThemePreview(
+                theme,
+                modifier = if (editRoute == null) Modifier
+                else Modifier.wmSharedBounds(takeOffKey("preview", editRoute)),
+                // Drawn once and kept as a picture: the gallery is dozens of
+                // cards, and a glass or photo theme is a lot of work per card.
+                cached = true,
+            )
+            // On the preview's own corner rather than in the row of buttons
+            // below, which is already as wide as a card on a narrow phone.
+            if (onPreview != null && !picks) {
+                IconButton(
+                    onClick = onPreview,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(4.dp)
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)),
+                ) {
+                    Icon(
+                        Icons.Outlined.Visibility,
+                        contentDescription = stringResource(R.string.theme_try_desc, displayName),
+                        modifier = Modifier.size(17.dp),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        }
         swatches?.invoke()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {

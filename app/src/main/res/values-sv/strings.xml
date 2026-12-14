@@ -4148,9 +4148,7 @@
     <string name="hardware_shortcuts_use_action">Använd denna genväg</string>
     <string name="hardware_shortcuts_waiting_progress">Väntar på en tangent…</string>
     <string name="hardware_sound_delete_desc">Radera %1$s</string>
-    <string name="hardware_sound_empty">Du har inga installerade ljud. Installera ljud från tillägg eller importera din egen MP3-fil.</string>
     <string name="hardware_sound_group_title">Ljud vid tangenttryck</string>
-    <string name="hardware_sound_import_action">Importera en ljudfil (.mp3)</string>
     <string name="hardware_sound_key_info">Spelar upp ett kort ljud varje gång du trycker på en tangent. Själva ljudet, dess volym och var det spelas upp ställs in på raderna nedan.</string>
     <string name="hardware_sound_key_subtitle">Spela ett ljud vid varje tangenttryckning</string>
     <string name="hardware_sound_key_title">Tangentljud</string>
@@ -4164,8 +4162,6 @@
     <string name="hardware_sound_output_speaker">Endast i telefonens högtalare</string>
     <string name="hardware_sound_output_subtitle">Hörlurar innebär trådbundna, USB eller Bluetooth</string>
     <string name="hardware_sound_output_title">Var ljud spelas upp</string>
-    <string name="hardware_sound_pack_empty">Du har inga installerade ljudpaket. Installera paket från tillägg eller importera en .wmsoundpack-fil.</string>
-    <string name="hardware_sound_pack_import_action">Importera ett ljudpaket (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Du har redan %1$d ljudpaket. Ta bort ett först.</item>
         <item quantity="other">Du har redan %1$d ljudpaket. Ta bort ett först.</item>
@@ -4181,7 +4177,6 @@
     <string name="hardware_sound_pack_release_subtitle">Spela det andra ljudet när du lyfter fingret, på samma sätt som ett mekaniskt tangentbord klickar två gånger.</string>
     <string name="hardware_sound_pack_release_title">Ljud vid tangentuppsläpp</string>
     <string name="hardware_sound_pack_style_label">Ljudpaket</string>
-    <string name="hardware_sound_pack_title">Ljudpaket</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d inspelning</item>
         <item quantity="other">%1$d inspelningar</item>

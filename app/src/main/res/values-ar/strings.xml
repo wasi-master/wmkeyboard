@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">استخدم هذا الاختصار</string>
     <string name="hardware_shortcuts_waiting_progress">في انتظار مفتاح...</string>
     <string name="hardware_sound_delete_desc">حذف %1$s</string>
-    <string name="hardware_sound_empty">ليس لديك أصوات مثبتة. قم بتثبيت أصوات من الإضافات، أو استورد ملف MP3 الخاص بك.</string>
     <string name="hardware_sound_group_title">صوت ضغط المفاتيح</string>
-    <string name="hardware_sound_import_action">استيراد ملف صوتي (.mp3)</string>
     <string name="hardware_sound_key_info">يصدر صوتاً قصيراً في كل مرة تضغط فيها على مفتاح. يتم تحديد الصوت نفسه ومستوى ومرتبة تشغيله في الصفوف أدناه.</string>
     <string name="hardware_sound_key_subtitle">تشغيل صوت عند كل ضغطة مفتاح</string>
     <string name="hardware_sound_key_title">صوت المفتاح</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">على مكبر صوت الهاتف فقط</string>
     <string name="hardware_sound_output_subtitle">سماعات الرأس تعني السلكية، عبر USB أو البلوتوث</string>
     <string name="hardware_sound_output_title">أماكن تشغيل الأصوات</string>
-    <string name="hardware_sound_pack_empty">ليس لديك حزم أصوات مثبتة. قم بتثبيت الحزم من الإضافات، أو استيراد ملف .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">استيراد حزمة صوت (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">لديك بالفعل حزمة صوتية واحدة (%1$d). احذف واحدة أولاً.</item>
         <item quantity="other">لديك بالفعل %1$d حزمة صوتية. احذف واحدة أولاً.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">شغل الصوت الثاني عند رفع إصبعك، تماماً كما تنقر لوحة المفاتيح الميكانيكية مرتين.</string>
     <string name="hardware_sound_pack_release_title">صوت تحرير المفتاح</string>
     <string name="hardware_sound_pack_style_label">حزمة الصوت</string>
-    <string name="hardware_sound_pack_title">حزمة الصوت</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d تسجيل</item>
         <item quantity="other">%1$d تسجيلات</item>

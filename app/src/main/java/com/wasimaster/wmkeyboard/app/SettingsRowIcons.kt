@@ -447,8 +447,7 @@ internal object SettingsRowIcons {
         put(R.string.import_hub_title) { Icons.Outlined.FileOpen }
         put(R.string.emojimix_import_file_action) { Icons.Outlined.FileOpen }
         put(R.string.fonts_import_action) { Icons.Outlined.FileOpen }
-        put(R.string.hardware_sound_import_action) { Icons.Outlined.FileOpen }
-        put(R.string.hardware_sound_pack_import_action) { Icons.Outlined.FileOpen }
+        put(R.string.hardware_sound_import_any_action) { Icons.Outlined.FileOpen }
         put(R.string.customdict_import_action) { Icons.Outlined.FileOpen }
         put(R.string.customdict_emoji_import_action) { Icons.Outlined.FileOpen }
         put(R.string.backup_android_import_title) { Icons.Outlined.FileOpen }
@@ -2980,7 +2979,6 @@ internal object SettingsRowIcons {
         put(R.string.langemoji_emoji_favourites_tab_title) { Icons.Outlined.Star }
         put(R.string.rows_snippet_offer_from_label) { Icons.Outlined.Abc }
         put(R.string.hardware_sound_pitch_title) { Icons.Outlined.GraphicEq }
-        put(R.string.hardware_sound_pack_import_folder_action) { Icons.Outlined.FolderOpen }
     }
 
     /** More of the same, outside the class initializer, which is near the size ART can run well. */

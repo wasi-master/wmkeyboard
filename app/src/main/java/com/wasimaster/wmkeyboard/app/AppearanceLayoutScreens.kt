@@ -249,6 +249,17 @@ internal fun AppearanceSettings(
                 onNavigate("appearance/keys")
             }
         }
+        // The same page Key press opens: how the bubble over a pressed key
+        // looks is as much a matter of looks as of presses (#1859).
+        item(level = SettingLevel.STANDARD) {
+            NavRow(
+                R.string.keypress_popup_group_title,
+                stringResource(R.string.keypress_popup_group_subtitle),
+                route = "keypress/popup",
+            ) {
+                onNavigate("keypress/popup")
+            }
+        }
         item(level = SettingLevel.STANDARD) {
             NavRow(
                 R.string.appearance_toolbar_section_title,

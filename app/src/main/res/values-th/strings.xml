@@ -4154,9 +4154,7 @@
     <string name="hardware_shortcuts_use_action">ใช้ทางลัดนี้</string>
     <string name="hardware_shortcuts_waiting_progress">กำลังรอปุ่ม…</string>
     <string name="hardware_sound_delete_desc">ลบ %1$s</string>
-    <string name="hardware_sound_empty">คุณไม่มีเสียงที่ติดตั้งไว้ ติดตั้งเสียงจากส่วนเสริม หรือนำเข้าไฟล์ MP3 ของคุณเอง</string>
     <string name="hardware_sound_group_title">เสียงกดแป้นพิมพ์</string>
-    <string name="hardware_sound_import_action">นำเข้าไฟล์เสียง (.mp3)</string>
     <string name="hardware_sound_key_info">เล่นเสียงสั้นๆ ทุกครั้งที่คุณกดแป้นพิมพ์ เสียง ระดับเสียง และตำแหน่งที่จะเล่นจะถูกกำหนดไว้ในแถวด้านล่างนี้</string>
     <string name="hardware_sound_key_subtitle">เล่นเสียงทุกครั้งที่กดปุ่ม</string>
     <string name="hardware_sound_key_title">เสียงปุ่ม</string>
@@ -4170,8 +4168,6 @@
     <string name="hardware_sound_output_speaker">เฉพาะบนลำโพงของโทรศัพท์เท่านั้น</string>
     <string name="hardware_sound_output_subtitle">หูฟังหมายถึงแบบมีสาย, USB หรือบลูทูธ</string>
     <string name="hardware_sound_output_title">ตำแหน่งที่จะเล่นเสียง</string>
-    <string name="hardware_sound_pack_empty">คุณยังไม่ได้ติดตั้งชุดเสียง ติดตั้งชุดเสียงจากส่วนเสริม หรือนำเข้าไฟล์ .wmsoundpack</string>
-    <string name="hardware_sound_pack_import_action">นำเข้าชุดเสียง (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">คุณมีชุดเสียง %1$d ชุดอยู่แล้ว โปรดลบออกหนึ่งชุดก่อน</item>
         <item quantity="other">คุณมีชุดเสียง %1$d ชุดอยู่แล้ว โปรดลบออกหนึ่งชุดก่อน</item>
@@ -4187,7 +4183,6 @@
     <string name="hardware_sound_pack_release_subtitle">เล่นเสียงที่สองเมื่อคุณยกนิ้วขึ้น เหมือนกับเสียงคลิกสองครั้งของคีย์บอร์ดแบบกลไก</string>
     <string name="hardware_sound_pack_release_title">เสียงเมื่อปล่อยปุ่ม</string>
     <string name="hardware_sound_pack_style_label">ชุดเสียง</string>
-    <string name="hardware_sound_pack_title">ชุดเสียง</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d รายการบันทึก</item>
         <item quantity="other">%1$d รายการบันทึก</item>

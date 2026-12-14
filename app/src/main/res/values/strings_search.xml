@@ -147,6 +147,7 @@
     <string name="search_kw_keypress_long_press_hints">secondary labels marks</string>
     <string name="search_kw_keypress_hint_source">secondary label uppercase thai lao arabic</string>
     <string name="search_kw_keypress_shift_hints">duplicate double twice letter label uppercase</string>
+    <string name="search_kw_keypress_popup_on_key">attached floating balloon stretch</string>
     <string name="search_kw_keypress_popup">preview flyout magnifier</string>
     <string name="search_kw_keypress_symbols_numpad">numpad keypad dialpad</string>
     <string name="search_kw_layout_symbols_page">swiftkey numpad keypad numbers digits layout</string>
@@ -167,7 +168,7 @@
     <string name="search_kw_langemoji_emoji_continuous">continuous vertical sections pages headers</string>
     <string name="search_kw_langemoji_emoji_favourites_tab">star pinned favorite favorites saved</string>
     <string name="search_kw_hardware_sound_pitch">shift random vary tone leantype click sound</string>
-    <string name="search_kw_hardware_sound_pack_import_folder">keypress keypressstandard keypressdelete keypressreturn keypressspacebar ogg pack directory</string>
+    <string name="search_kw_hardware_sound_import">folder directory custom keypress keypressstandard keypressdelete keypressreturn keypressspacebar</string>
     <string name="search_kw_langemoji_emoji_suggested_tab">suggestions predict context words matching recommended</string>
     <string name="search_kw_langemoji_panel_height">size expand bigger grow</string>
     <string name="search_kw_langemoji_emoji_skin_tone">fitzpatrick diversity complexion</string>

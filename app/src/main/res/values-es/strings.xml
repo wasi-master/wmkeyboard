@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Usar este atajo</string>
     <string name="hardware_shortcuts_waiting_progress">Esperando una tecla…</string>
     <string name="hardware_sound_delete_desc">Eliminar %1$s</string>
-    <string name="hardware_sound_empty">No tienes sonidos instalados. Instala sonidos desde Complementos o importa tu propio archivo MP3.</string>
     <string name="hardware_sound_group_title">Sonido al presionar teclas</string>
-    <string name="hardware_sound_import_action">Importar un archivo de sonido (.mp3)</string>
     <string name="hardware_sound_key_info">Reproduce un sonido breve cada vez que pulsas una tecla. El sonido en sí, su volumen y dónde se reproduce se configuran en las filas siguientes.</string>
     <string name="hardware_sound_key_subtitle">Reproducir un sonido al presionar cada tecla</string>
     <string name="hardware_sound_key_title">Sonido de tecla</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Solo en el altavoz del teléfono</string>
     <string name="hardware_sound_output_subtitle">Los auriculares significan con cable, USB o Bluetooth</string>
     <string name="hardware_sound_output_title">Dónde se reproducen los sonidos</string>
-    <string name="hardware_sound_pack_empty">No tienes paquetes de sonido instalados. Instala paquetes desde Complementos o importa un archivo .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Importar un paquete de sonido (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Ya tienes %1$d paquete de sonido. Elimina uno primero.</item>
         <item quantity="other">Ya tienes %1$d paquetes de sonido. Elimina uno primero.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Reproduce el segundo sonido al levantar el dedo, como cuando un teclado mecánico hace clic dos veces.</string>
     <string name="hardware_sound_pack_release_title">Sonido al soltar la tecla</string>
     <string name="hardware_sound_pack_style_label">Paquete de sonido</string>
-    <string name="hardware_sound_pack_title">Paquete de sonido</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d grabación</item>
         <item quantity="other">%1$d grabaciones</item>

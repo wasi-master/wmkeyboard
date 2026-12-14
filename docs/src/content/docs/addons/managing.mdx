@@ -20,7 +20,7 @@ An addon's version is compared to what the repository's manifest currently lists
 
 There's no background check and no push notification for updates. Status is only ever recomputed when you're actually looking:
 
-- **Opening the Addons screen** refreshes every added repository's manifest, once per visit, as long as **Check when you open this screen** is on (it is by default). **Only on Wi-Fi** under it, off by default, skips that check on a metered connection.
+- **Opening the Addons screen** refreshes every added repository's manifest, once per visit, as long as **Check when you open this screen** is on (it is by default). **Only on Wi-Fi** under it, off by default, skips that check on a metered connection. The pages that list addons in place (Keyboard themes, Emoji and the key sounds) follow the same two switches, and fetch a list only when the saved one is more than six hours old.
 - **Pulling the repository list down** refreshes all repositories at once, on demand rather than waiting for your next visit. A single repository's overflow menu (⋮) has its own **Refresh** that fetches only that one. Both ignore the two settings above, because making the request is the point.
 - **Opening a repository's catalogue or an addon's detail page** recomputes status against whatever manifest is already cached, with no network round trip. The one exception is a deep link into a repository you haven't added: there's nothing cached to read, so that page fetches the manifest to have anything to show.
 

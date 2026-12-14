@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.app
 
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
+import android.content.Context
 import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
@@ -35,7 +36,6 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Bolt
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Category
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CheckCircle
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Code
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Refresh
@@ -91,7 +91,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -107,6 +109,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.size.Dimension
 import com.wasimaster.wmkeyboard.BuildConfig
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
@@ -210,7 +214,7 @@ private const val NO_REPO = "-"
  * the wall scannable — and lets the filter chips, the cards and the detail page
  * agree on what a theme looks like.
  */
-private val AddonType.icon
+internal val AddonType.icon
     get() = when (this) {
         AddonType.Theme -> Icons.Outlined.Palette
         AddonType.Layout -> Icons.Outlined.Keyboard
@@ -269,7 +273,7 @@ internal fun addonFlightRoute(manifestUrl: String, addonId: String): String =
     "addon-page/$manifestUrl/$addonId"
 
 /** Version, size and author on one line — the same line on card and page. */
-private fun addonMetaLine(version: String, sizeBytes: Long?, author: String): String = buildString {
+internal fun addonMetaLine(version: String, sizeBytes: Long?, author: String): String = buildString {
     // A content hash (a Clink repository's only version) means nothing to read.
     if (version.isNotBlank() && !Semver.isContentVersion(version)) append("v$version")
     sizeBytes?.let {
@@ -340,7 +344,7 @@ internal fun rememberAddonHeading(manifestUrl: String, addonId: String): AddonHe
  * both unreadable untreated.
  */
 @Composable
-private fun tintFor(type: AddonType): Color {
+internal fun tintFor(type: AddonType): Color {
     val dark = MaterialTheme.colorScheme.surface.luminanceIsDark()
     return remember(type, dark) {
         if (dark) lerp(type.seed, Color.White, 0.28f) else lerp(type.seed, Color.Black, 0.3f)
@@ -416,6 +420,24 @@ internal fun CommunityAddonsRow(type: AddonType, onNavigate: (String) -> Unit) {
             onNavigate(if (added) addonRepoRoute(url, type) else addonsAddRoute(url))
         },
     )
+}
+
+/**
+ * Whether the repositories' lists may be fetched without being asked for: the
+ * add-on screen's own two switches, then data saving.
+ *
+ * Data saving is the third gate, and the same kind of thing: the store keeps
+ * its own switch for people who never open the data-saver screen, and either
+ * one holding is enough to skip the visit's fetch. Read off the repository
+ * rather than passed in, since the add-on screen is reached from a deep link as
+ * well as from settings and has no settings object.
+ */
+internal suspend fun addonListsMayRefresh(context: Context, store: AddonStore): Boolean {
+    if (!store.autoRefresh()) return false
+    val metered = isMeteredNow(context)
+    if (store.refreshUnmeteredOnly() && metered) return false
+    val dataSaver = SettingsRepository(context).settings.first().dataSaver
+    return !(dataSaver.appliesTo(DeviceNetworkState(metered = metered)) && dataSaver.addonRefresh.stopsBackgroundWork)
 }
 
 /** [AddonStoreRow] as a group of its own, for a screen that has nowhere to put it. */
@@ -516,21 +538,7 @@ internal fun AddonsScreen(
     // it without anyone having to pull the list down. Both gates are the
     // user's; a pull ignores them, because making the gesture is the ask.
     LaunchedEffect(Unit) {
-        if (!store.autoRefresh()) return@LaunchedEffect
-        if (store.refreshUnmeteredOnly() && isMeteredNow(context)) return@LaunchedEffect
-        // Data saving is the third gate, and the same kind of thing: the store
-        // keeps its own switch for people who never open the data-saver screen,
-        // and either one holding is enough to skip the visit's fetch. Read off
-        // the repository rather than passed in — this screen is reached from a
-        // deep link as well as from settings, so it has no settings object.
-        val dataSaver = SettingsRepository(context).settings.first().dataSaver
-        val network = DeviceNetworkState(metered = isMeteredNow(context))
-        if (dataSaver.appliesTo(network) &&
-            dataSaver.addonRefresh.stopsBackgroundWork
-        ) {
-            return@LaunchedEffect
-        }
-        refreshAll()
+        if (addonListsMayRefresh(context, store)) refreshAll()
     }
 
     // Resolved here rather than in the coroutine below: a background lambda is
@@ -725,7 +733,7 @@ internal fun AddonsScreen(
  * of these screens is ever composed at a time, so only one dialog appears.
  */
 @Composable
-private fun AddonApplyPrompt() {
+internal fun AddonApplyPrompt() {
     val context = LocalContext.current
     val pending by AddonDownloadManager.pendingApply.collectAsStateWithLifecycle()
     val ask = pending ?: return
@@ -793,7 +801,7 @@ private data class RequiresPrompt(
 )
 
 @Composable
-private fun RequiresAwareInstall(
+internal fun RequiresAwareInstall(
     store: AddonStore,
     manifestUrl: String,
     repo: AddonRepoInfo,
@@ -1339,18 +1347,35 @@ private const val MAX_PREVIEW_RATIO = 2.2f
 private const val DEFAULT_PREVIEW_RATIO = 4f / 3f
 
 /**
+ * A screenshot narrower than this is a whole phone screen. People share their
+ * themes and layouts from the keyboard, with one screenshot of it open over an
+ * app, so the keyboard is the foot of the picture and the rest is the app.
+ */
+private const val PHONE_SCREEN_RATIO = 0.75f
+
+/** The foot of a phone screen a card shows: about the lower 45%, the keyboard and its toolbar (#1859). */
+private const val KEYBOARD_CROP_RATIO = 1.05f
+
+/** Whether a phone screenshot of this add-on is a picture of the keyboard. */
+private val AddonType.shotIsKeyboard: Boolean
+    get() = this == AddonType.Theme || this == AddonType.Layout || this == AddonType.IconPack
+
+/**
  * One addon in the catalogue grid: its first screenshot (or its type's glyph
  * when it has none), then the name and the metadata under it.
  */
 @Composable
-private fun AddonCard(
+internal fun AddonCard(
     entry: AddonEntry,
     repo: AddonRepoInfo,
     manifestUrl: String,
+    /** False keeps the type's glyph up and fetches no picture yet, for a card not on the screen. */
+    loadPreview: Boolean = true,
     /** The download arrow / Update badge. Routed through [RequiresAwareInstall]. */
     onInstall: () -> Unit,
     onClick: () -> Unit,
 ) {
+    val context = LocalContext.current
     val states by AddonDownloadManager.states.collectAsStateWithLifecycle()
     val status = cardStatus(states, entry, repo.id)
     val tint = tintFor(entry.type)
@@ -1377,7 +1402,14 @@ private fun AddonCard(
         // the half of each that said what it was. Clamped at both ends so one
         // extreme picture can't own the whole column — past the clamp the image
         // letterboxes against the card's tint rather than being cut.
+        //
+        // A whole phone screen of a theme or a layout is the exception: two
+        // thirds of it are the app the keyboard was open over, and at half the
+        // screen's width the keys were too small to tell one theme from
+        // another. Only its foot is shown (#1859). The add-on's page still has
+        // the whole picture.
         var ratio by remember(preview) { mutableFloatStateOf(DEFAULT_PREVIEW_RATIO) }
+        var footOnly by remember(preview) { mutableStateOf(false) }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1386,17 +1418,35 @@ private fun AddonCard(
                 .background(tint.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center,
         ) {
-            if (preview != null) {
+            if (preview != null && loadPreview) {
+                // Asked for at the card's own width whatever its height. Left to
+                // the box it is drawn in, a tall screenshot was decoded to fit
+                // the first 4:3 box and then stretched, so it came out blurred.
+                val cardWidth = with(LocalDensity.current) {
+                    (LocalConfiguration.current.screenWidthDp.dp / 2).roundToPx().coerceAtLeast(1)
+                }
+                val request = remember(preview, cardWidth) {
+                    ImageRequest.Builder(context)
+                        .data(preview)
+                        .size(Dimension(cardWidth), Dimension.Undefined)
+                        .build()
+                }
                 AsyncImage(
-                    model = preview,
+                    model = request,
                     contentDescription = null,
                     imageLoader = rememberMediaImageLoader(),
-                    contentScale = ContentScale.Fit,
+                    contentScale = if (footOnly) ContentScale.Crop else ContentScale.Fit,
+                    alignment = if (footOnly) Alignment.BottomCenter else Alignment.Center,
                     onSuccess = { state ->
                         state.painter.intrinsicSize.takeIf { it.isSpecified }?.let { size ->
                             if (size.width > 0f && size.height > 0f) {
-                                ratio = (size.width / size.height)
-                                    .coerceIn(MIN_PREVIEW_RATIO, MAX_PREVIEW_RATIO)
+                                val shot = size.width / size.height
+                                footOnly = entry.type.shotIsKeyboard && shot < PHONE_SCREEN_RATIO
+                                ratio = if (footOnly) {
+                                    KEYBOARD_CROP_RATIO
+                                } else {
+                                    shot.coerceIn(MIN_PREVIEW_RATIO, MAX_PREVIEW_RATIO)
+                                }
                             }
                         }
                     },
@@ -1460,7 +1510,7 @@ private fun AddonCard(
  * installed, which means at least one language is. A failure shows only when
  * nothing is installed, since the page is where the per-language detail lives.
  */
-private fun cardStatus(
+internal fun cardStatus(
     states: Map<String, AddonDownloadManager.AddonStatus>,
     entry: AddonEntry,
     repoId: String,
@@ -1473,7 +1523,7 @@ private fun cardStatus(
         ?: AddonDownloadManager.AddonStatus.NotInstalled
 }
 
-private val AddonDownloadManager.AddonStatus.isBusy: Boolean
+internal val AddonDownloadManager.AddonStatus.isBusy: Boolean
     get() = this is AddonDownloadManager.AddonStatus.Downloading ||
         this == AddonDownloadManager.AddonStatus.Verifying ||
         this == AddonDownloadManager.AddonStatus.Installing
@@ -1504,7 +1554,7 @@ private fun localeLabel(locale: String): String {
  * pale illustration is invisible.
  */
 @Composable
-private fun StatusBadge(
+internal fun StatusBadge(
     status: AddonDownloadManager.AddonStatus,
     hasPreview: Boolean,
     onInstall: () -> Unit,
@@ -1541,12 +1591,16 @@ private fun StatusBadge(
         AddonDownloadManager.AddonStatus.Verifying,
         AddonDownloadManager.AddonStatus.Installing,
         -> scrim { CircularProgressIndicator(modifier = Modifier.size(20.dp)) }
+        // A press tries again: on a settings page there is no page of the
+        // add-on's own to go and do that from.
         is AddonDownloadManager.AddonStatus.Failed -> scrim {
-            Icon(
-                Icons.Outlined.Close,
-                contentDescription = stringResource(R.string.addon_status_failed_desc),
-                tint = MaterialTheme.colorScheme.error,
-            )
+            IconButton(onClick = onInstall, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    Icons.Outlined.Refresh,
+                    contentDescription = stringResource(R.string.addon_status_failed_desc),
+                    tint = MaterialTheme.colorScheme.error,
+                )
+            }
         }
         AddonDownloadManager.AddonStatus.NotInstalled -> scrim {
             IconButton(onClick = onInstall, modifier = Modifier.size(32.dp)) {
@@ -1585,8 +1639,9 @@ private val AddonType.settingsRoute: String
         AddonType.IconPack -> "icons"
         AddonType.Font -> "fonts"
         AddonType.EmojiFont -> "emoji"
-        AddonType.Sound -> "keypress"
-        AddonType.SoundPack -> "keypress"
+        // The page under Key press that has the list of sounds, not Key press
+        // itself, which is only a page of doors.
+        AddonType.Sound, AddonType.SoundPack -> "keypress/haptics"
         AddonType.Plugin -> "plugins"
         AddonType.Vocabulary -> "vocab/packs"
         AddonType.Unknown -> "home"
@@ -1621,7 +1676,7 @@ private val AddonType.settingsAnchor: Int
         AddonType.Font -> R.string.fonts_installed_header
         AddonType.EmojiFont -> R.string.langemoji_emoji_font_title
         AddonType.Sound -> R.string.hardware_sound_style_title
-        AddonType.SoundPack -> R.string.hardware_sound_pack_title
+        AddonType.SoundPack -> R.string.hardware_sound_style_title
         // The master switch, not the installed list: someone sent here has
         // almost always come from "plugins are off".
         AddonType.Plugin -> R.string.plugins_allow_title
@@ -3205,10 +3260,12 @@ private fun DictionaryPreview(shown: AddonPreviewContent.Dictionary) {
  */
 /** Shared with the file-import dialog, which previews a sound pack the same way. */
 internal object AddonSoundPreview {
-    fun play(file: java.io.File) {
+    /** [volume] is a share of the media volume, 1 being all of it. */
+    fun play(file: java.io.File, volume: Float = 1f) {
         runCatching {
             android.media.MediaPlayer().apply {
                 setDataSource(file.absolutePath)
+                volume.coerceIn(0f, 1f).let { setVolume(it, it) }
                 setOnCompletionListener { it.release() }
                 setOnErrorListener { player, _, _ -> player.release(); true }
                 prepare()

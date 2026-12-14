@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Bu kısayolu kullan</string>
     <string name="hardware_shortcuts_waiting_progress">Bir tuş bekleniyor…</string>
     <string name="hardware_sound_delete_desc">%1$s sil</string>
-    <string name="hardware_sound_empty">Yüklü sesiniz yok. Eklentilerden ses yükleyin veya kendi MP3 dosyanızı içe aktarın.</string>
     <string name="hardware_sound_group_title">Tuş sesi</string>
-    <string name="hardware_sound_import_action">Ses dosyası içe aktar (.mp3)</string>
     <string name="hardware_sound_key_info">Her tuşa bastığınızda kısa bir ses çalar. Sesin kendisi, ses düzeyi ve nerede çalacağı aşağıdaki satırlarda ayarlanır.</string>
     <string name="hardware_sound_key_subtitle">Her tuş basışında bir ses çal</string>
     <string name="hardware_sound_key_title">Tuş sesi</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Yalnızca telefonun hoparlöründe</string>
     <string name="hardware_sound_output_subtitle">Kulaklıklar kablolu, USB veya Bluetooth demektir</string>
     <string name="hardware_sound_output_title">Seslerin çalındığı yer</string>
-    <string name="hardware_sound_pack_empty">Yüklü ses paketiniz yok. Eklentilerden paketler yükleyin veya bir .wmsoundpack dosyası içe aktarın.</string>
-    <string name="hardware_sound_pack_import_action">Ses paketi içe aktar (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Zaten %1$d ses paketiniz var. Önce birini silin.</item>
         <item quantity="other">Zaten %1$d ses paketiniz var. Önce birini silin.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Mekanik bir klavyenin iki kez tıklaması gibi, parmağınızı kaldırdığınızda ikinci sesi çalın.</string>
     <string name="hardware_sound_pack_release_title">Tuş bırakma sesi</string>
     <string name="hardware_sound_pack_style_label">Ses paketi</string>
-    <string name="hardware_sound_pack_title">Ses paketi</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d kayıt</item>
         <item quantity="other">%1$d kayıt</item>

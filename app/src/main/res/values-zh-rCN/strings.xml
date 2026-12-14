@@ -4155,9 +4155,7 @@
     <string name="hardware_shortcuts_use_action">使用此快捷方式</string>
     <string name="hardware_shortcuts_waiting_progress">等待按键中……</string>
     <string name="hardware_sound_delete_desc">删除 %1$s</string>
-    <string name="hardware_sound_empty">您没有安装任何声音。请从“附加组件”中安装声音，或导入您自己的 MP3 文件。</string>
     <string name="hardware_sound_group_title">按键音</string>
-    <string name="hardware_sound_import_action">导入声音文件 (.mp3)</string>
     <string name="hardware_sound_key_info">每次按键时播放简短的声音。声音本身、音量以及播放位置均可在下方进行设置。</string>
     <string name="hardware_sound_key_subtitle">每次按键时播放声音</string>
     <string name="hardware_sound_key_title">按键音</string>
@@ -4171,8 +4169,6 @@
     <string name="hardware_sound_output_speaker">仅通过手机扬声器</string>
     <string name="hardware_sound_output_subtitle">耳机指有线耳机、USB 耳机或蓝牙耳机</string>
     <string name="hardware_sound_output_title">声音播放位置</string>
-    <string name="hardware_sound_pack_empty">您没有安装任何音效包。请从“插件”中安装，或导入 .wmsoundpack 文件。</string>
-    <string name="hardware_sound_pack_import_action">导入音效包 (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">您已拥有 %1$d 个声音包。请先删除一个。</item>
         <item quantity="other">您已拥有 %1$d 个声音包。请先删除一个。</item>
@@ -4188,7 +4184,6 @@
     <string name="hardware_sound_pack_release_subtitle">在抬起手指时播放第二个声音，模拟机械键盘的双重点击感。</string>
     <string name="hardware_sound_pack_release_title">按键释放音</string>
     <string name="hardware_sound_pack_style_label">音效包</string>
-    <string name="hardware_sound_pack_title">音效包</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d 条录音</item>
         <item quantity="other">%1$d 条录音</item>

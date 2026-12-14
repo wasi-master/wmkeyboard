@@ -4,6 +4,7 @@ import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.StringRes
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -406,7 +407,9 @@ internal fun EmojiSettings(
         }
         // Straight after the picker, because "Installed" is the option that
         // needs a font to have arrived from somewhere first.
-        item(visible = !OfflineBuild.isThisBuild, level = SettingLevel.STANDARD, waitsOnSetting = false) { AddonStoreRow(AddonType.EmojiFont, onNavigate) }
+        item(visible = !OfflineBuild.isThisBuild, level = SettingLevel.STANDARD, waitsOnSetting = false) {
+            EmojiFontShelf(onNavigate)
+        }
         item(level = SettingLevel.STANDARD) {
             // The phone is always the one to blame here: an emoji the chosen
             // font is missing is drawn in the phone's own emoji font instead,
@@ -781,6 +784,28 @@ private fun InstalledEmojiFontList(repository: SettingsRepository, settings: Liv
         modifier = Modifier.padding(horizontal = 16.dp),
     ) { Text(stringResource(R.string.langemoji_emoji_fonts_add_action)) }
     Spacer(Modifier.height(8.dp))
+}
+
+private val EMOJI_FONT_SHELF = setOf(AddonType.EmojiFont)
+
+/**
+ * The emoji fonts of the add-on store, as cards (#1859): each one's picture is
+ * a sample of its emoji, which is all there is to choose by. A press opens the
+ * font's page, where one that comes in several styles has them all.
+ */
+@Composable
+private fun EmojiFontShelf(onNavigate: (String) -> Unit) {
+    val shelf = rememberAddonShelf(EMOJI_FONT_SHELF)
+    Column {
+        if (shelf.addons.isNotEmpty()) CaptionText(stringResource(R.string.langemoji_emoji_font_shelf_caption))
+        AddonShelfCards(
+            shelf,
+            modifier = Modifier.padding(horizontal = 12.dp),
+            onInstall = rememberShelfInstaller(),
+            onOpen = { onNavigate(addonDetailRoute(it.manifestUrl, it.entry.id)) },
+        )
+        AddonStoreRow(AddonType.EmojiFont, onNavigate)
+    }
 }
 
 /**

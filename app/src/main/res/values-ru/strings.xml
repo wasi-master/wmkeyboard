@@ -4162,9 +4162,7 @@
     <string name="hardware_shortcuts_use_action">Использовать это сочетание клавиш</string>
     <string name="hardware_shortcuts_waiting_progress">Ожидание нажатия клавиши…</string>
     <string name="hardware_sound_delete_desc">Удалить %1$s</string>
-    <string name="hardware_sound_empty">У вас нет установленных звуков. Установите звуки из дополнений или импортируйте свой собственный MP3-файл.</string>
     <string name="hardware_sound_group_title">Звук нажатия клавиш</string>
-    <string name="hardware_sound_import_action">Импортировать звуковой файл (.mp3)</string>
     <string name="hardware_sound_key_info">Воспроизводит короткий звук при каждом нажатии клавиши. Сам звук, его громкость и место воспроизведения настраиваются в строках ниже.</string>
     <string name="hardware_sound_key_subtitle">Воспроизводить звук при каждом нажатии клавиши</string>
     <string name="hardware_sound_key_title">Звук клавиш</string>
@@ -4178,8 +4176,6 @@
     <string name="hardware_sound_output_speaker">Только через динамик телефона</string>
     <string name="hardware_sound_output_subtitle">Под наушниками подразумеваются проводные, USB или Bluetooth</string>
     <string name="hardware_sound_output_title">Где воспроизводятся звуки</string>
-    <string name="hardware_sound_pack_empty">У вас нет установленных звуковых пакетов. Установите пакеты из раздела «Дополнения» или импортируйте файл .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Импортировать звуковой пакет (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">У вас уже есть %1$d звуковой пакет. Сначала удалите один.</item>
         <item quantity="other">У вас уже есть %1$d звуковых пакетов. Сначала удалите один.</item>
@@ -4195,7 +4191,6 @@
     <string name="hardware_sound_pack_release_subtitle">Воспроизводить второй звук при отпускании пальца, подобно двойному щелчку механической клавиатуры.</string>
     <string name="hardware_sound_pack_release_title">Звук отпускания клавиши</string>
     <string name="hardware_sound_pack_style_label">Набор звуков</string>
-    <string name="hardware_sound_pack_title">Набор звуков</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d запись</item>
         <item quantity="other">%1$d записей</item>

@@ -4158,9 +4158,7 @@
     <string name="hardware_shortcuts_use_action">Naudoti šį spartųjį klavišą</string>
     <string name="hardware_shortcuts_waiting_progress">Laukiama klavišo…</string>
     <string name="hardware_sound_delete_desc">Ištrinti %1$s</string>
-    <string name="hardware_sound_empty">Neturite įdiegtų garsų. Įdiekite garsus iš priedų arba importuokite savo MP3 failą.</string>
     <string name="hardware_sound_group_title">Klavišų paspaudimo garsas</string>
-    <string name="hardware_sound_import_action">Importuoti garso failą (.mp3)</string>
     <string name="hardware_sound_key_info">Groja trumpą garsą kiekvieną kartą paspaudus klavišą. Pats garsas, jo garsumas ir vieta, kurioje jis groja, nustatomi toliau pateiktose eilutėse.</string>
     <string name="hardware_sound_key_subtitle">Leisti garsą kiekvieną kartą paspaudus klavišą</string>
     <string name="hardware_sound_key_title">Klavišo garsas</string>
@@ -4174,8 +4172,6 @@
     <string name="hardware_sound_output_speaker">Tik per telefono garsiakalbį</string>
     <string name="hardware_sound_output_subtitle">Ausinės reiškia laidines, USB arba „Bluetooth“</string>
     <string name="hardware_sound_output_title">Kur groja garsai</string>
-    <string name="hardware_sound_pack_empty">Neturite įdiegtų garso paketų. Įdiekite paketus iš priedų arba importuokite .wmsoundpack failą.</string>
-    <string name="hardware_sound_pack_import_action">Importuoti garso paketą (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Jūs jau turite %1$d garso paketą. Pirmiausia vieną ištrinkite.</item>
         <item quantity="other">Jūs jau turite %1$d garso paketų. Pirmiausia vieną ištrinkite.</item>
@@ -4191,7 +4187,6 @@
     <string name="hardware_sound_pack_release_subtitle">Atkurkite antrą garsą, kai pakeliate pirštą, taip, kaip mechaninė klaviatūra spragteli du kartus.</string>
     <string name="hardware_sound_pack_release_title">Klavišo atleidimo garsas</string>
     <string name="hardware_sound_pack_style_label">Garso paketas</string>
-    <string name="hardware_sound_pack_title">Garso paketas</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d įrašas</item>
         <item quantity="other">%1$d įrašai</item>

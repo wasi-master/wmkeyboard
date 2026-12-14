@@ -4154,9 +4154,7 @@
     <string name="hardware_shortcuts_use_action">Folosește această scurtătură</string>
     <string name="hardware_shortcuts_waiting_progress">Se așteaptă o tastă…</string>
     <string name="hardware_sound_delete_desc">Șterge %1$s</string>
-    <string name="hardware_sound_empty">Nu ai sunete instalate. Instalează sunete din Suplimente sau importă propriul fișier MP3.</string>
     <string name="hardware_sound_group_title">Sunet la apăsarea tastelor</string>
-    <string name="hardware_sound_import_action">Importă un fișier audio (.mp3)</string>
     <string name="hardware_sound_key_info">Redă un sunet scurt de fiecare dată când apăsați o tastă. Sunetul în sine, volumul acestuia și locul în care este redat sunt setate în rândurile de mai jos.</string>
     <string name="hardware_sound_key_subtitle">Redați un sunet la fiecare apăsare de tastă</string>
     <string name="hardware_sound_key_title">Sunet tastă</string>
@@ -4170,8 +4168,6 @@
     <string name="hardware_sound_output_speaker">Doar în difuzorul telefonului</string>
     <string name="hardware_sound_output_subtitle">Căștile înseamnă cu fir, USB sau Bluetooth</string>
     <string name="hardware_sound_output_title">Unde se redau sunetele</string>
-    <string name="hardware_sound_pack_empty">Nu aveți pachete de sunet instalate. Instalați pachete din Suplimente sau importați un fișier .wmsoundpack.</string>
-    <string name="hardware_sound_pack_import_action">Importă un pachet de sunete (.wmsoundpack)</string>
     <plurals name="hardware_sound_pack_limit_error">
         <item quantity="one">Ai deja %1$d pachet de sunete. Șterge unul mai întâi.</item>
         <item quantity="other">Ai deja %1$d pachete de sunete. Șterge unul mai întâi.</item>
@@ -4187,7 +4183,6 @@
     <string name="hardware_sound_pack_release_subtitle">Redați al doilea sunet când ridicați degetul, așa cum o tastatură mecanică face clic de două ori.</string>
     <string name="hardware_sound_pack_release_title">Sunet la eliberarea tastei</string>
     <string name="hardware_sound_pack_style_label">Pachet de sunete</string>
-    <string name="hardware_sound_pack_title">Pachet de sunete</string>
     <plurals name="hardware_sound_pack_variants">
         <item quantity="one">%1$d înregistrare</item>
         <item quantity="other">%1$d înregistrări</item>
