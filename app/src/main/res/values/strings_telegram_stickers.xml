@@ -45,6 +45,8 @@
     <string name="import_telegram_added_title">You have this set</string>
     <!-- %1$s is the name of the user's pack. -->
     <string name="import_telegram_added_subtitle">Press to open %1$s</string>
+    <!-- Under "Add N stickers": the stickers of the set the user's pack does not have. %1$s is that pack. -->
+    <string name="import_telegram_missing_subtitle">%1$s does not have these. They go to its end.</string>
     <!-- Progress of an import. Counts of stickers, as in "Downloading 3 of 40". -->
     <string name="import_telegram_downloading" tools:ignore="PluralsCandidate">Downloading %1$d of %2$d</string>
     <string name="import_telegram_adding" tools:ignore="PluralsCandidate">Adding %1$d of %2$d</string>

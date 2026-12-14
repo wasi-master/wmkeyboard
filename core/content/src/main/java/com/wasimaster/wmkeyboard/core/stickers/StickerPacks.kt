@@ -36,6 +36,12 @@ data class CustomSticker(
     /** width/height, for grid cell sizing. Static stickers are always 1f. */
     val aspectRatio: Float = 1f,
     val addedAt: Long = 0L,
+    /**
+     * What the place its pack came from calls it, or blank: a Telegram
+     * sticker's `file_unique_id`. How a set opened again knows which of its
+     * stickers the pack already has.
+     */
+    val origin: String = "",
 )
 
 /** A user-created sticker pack: a name and an ordered list of stickers. */

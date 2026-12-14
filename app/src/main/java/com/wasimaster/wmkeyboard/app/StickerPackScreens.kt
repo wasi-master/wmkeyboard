@@ -1041,12 +1041,13 @@ internal fun StickerPackScreen(
 /** What came of an import, as the one message the screen shows for it. */
 internal fun StickerImportResult.describe(context: Context): String = when (this) {
     is StickerImportResult.Imported -> buildString {
+        val count = added ?: pack.stickers.size
         append(
             context.resources.getQuantityString(
-                R.plurals.import_stickers_done,
-                pack.stickers.size,
+                if (added == null) R.plurals.import_stickers_done else R.plurals.import_stickers_added_to,
+                count,
                 pack.name,
-                pack.stickers.size,
+                count,
             ),
         )
         if (repairs.isNotEmpty()) {

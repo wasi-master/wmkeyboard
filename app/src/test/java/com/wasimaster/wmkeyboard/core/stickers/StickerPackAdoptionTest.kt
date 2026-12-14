@@ -69,6 +69,41 @@ class StickerPackAdoptionTest {
     }
 
     @Test
+    fun `the stickers a first import missed go into the pack it made`() {
+        val store = StickerPackStore(temp.root)
+        fun one(id: String, bytes: ByteArray?) =
+            StickerPackAdoption.Incoming(label = id, emojis = listOf("😀"), origin = id, read = { bytes })
+        val first = StickerPackAdoption.adopt(
+            store = store,
+            name = "Set",
+            incoming = listOf(one("a", byteArrayOf(1)), one("b", null)),
+            normalize = passthrough,
+        ) as StickerImportResult.Imported
+        val set = listOf("a" to "😀", "b" to "😀")
+        assertEquals(setOf(1), StickerPackAdoption.missingFrom(first.pack, set))
+
+        val second = StickerPackAdoption.addTo(
+            store = store,
+            packId = first.pack.id,
+            incoming = listOf(one("b", byteArrayOf(2))),
+            normalize = passthrough,
+        ) as StickerImportResult.Imported
+        assertEquals(1, second.added)
+        assertEquals(listOf("a", "b"), second.pack.stickers.map { it.origin })
+        assertTrue(StickerPackAdoption.missingFrom(second.pack, set).isEmpty())
+        assertEquals(1, store.packs().size)
+    }
+
+    @Test
+    fun `a pack from before stickers kept their origin is matched by emoji in order`() {
+        fun old(id: String, emoji: String) =
+            CustomSticker(id = id, fileName = "$id.webp", mime = "image/webp", keywords = listOf(emoji))
+        val pack = StickerPack(id = "p", name = "P", stickers = listOf(old("1", "😀"), old("2", "😎")))
+        val set = listOf("a" to "😀", "b" to "😀", "c" to "😎", "d" to "😭")
+        assertEquals(setOf(1, 3), StickerPackAdoption.missingFrom(pack, set))
+    }
+
+    @Test
     fun `a source with no usable picture at all leaves no pack and no directory behind`() {
         val store = StickerPackStore(temp.root)
         val result = StickerPackAdoption.adopt(

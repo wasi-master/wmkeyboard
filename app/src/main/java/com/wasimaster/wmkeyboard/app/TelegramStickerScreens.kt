@@ -52,6 +52,7 @@ import com.wasimaster.wmkeyboard.core.notify.BackgroundTasks
 import com.wasimaster.wmkeyboard.core.notify.TaskState
 import com.wasimaster.wmkeyboard.core.stickers.StickerImportResult
 import com.wasimaster.wmkeyboard.core.stickers.StickerPack
+import com.wasimaster.wmkeyboard.core.stickers.StickerPackAdoption
 import com.wasimaster.wmkeyboard.core.stickers.StickerPackStore
 import com.wasimaster.wmkeyboard.core.stickers.telegram.TelegramSticker
 import com.wasimaster.wmkeyboard.core.stickers.telegram.TelegramStickerFormat
@@ -277,9 +278,23 @@ internal fun TelegramPackScreen(
     val mine = remember(revision) {
         store.packs().firstOrNull { it.source == StickerPack.telegramSource(setName) }
     }
+    // What the user's copy of the set does not have: the stickers an import
+    // could not download, the ones left unticked, and the ones Telegram has
+    // got since.
+    val missing = remember(mine, load) {
+        val set = (load as? SetLoad.Loaded)?.set
+        val pack = mine
+        if (set == null || pack == null) {
+            emptySet<String>()
+        } else {
+            StickerPackAdoption.missingFrom(pack, set.stickers.map { it.uniqueId to it.emoji })
+                .mapTo(HashSet()) { set.stickers[it].uniqueId }
+        }
+    }
     // The stickers ticked for adding (#965), by unique id: all of them once
     // the set loads, and only those are downloaded and converted.
     var chosen by remember { mutableStateOf<Set<String>>(emptySet()) }
+    LaunchedEffect(missing) { if (mine != null) chosen = missing }
 
     val notFound = stringResource(R.string.import_telegram_error_not_found)
     val badToken = stringResource(R.string.import_telegram_error_bad_token)
@@ -326,6 +341,7 @@ internal fun TelegramPackScreen(
         val app = context.applicationContext
         val fallbackName = context.getString(ContentR.string.core_content_sticker_pack_imported_label)
         val only = chosen
+        val into = mine?.id
         startTask(
             taskKey,
             context.getString(R.string.import_stickers_task_title, set.title.ifBlank { setName }),
@@ -334,7 +350,7 @@ internal fun TelegramPackScreen(
             report.update(0, only.size.toLong(), app.getString(R.string.import_telegram_downloading, 0, only.size))
             try {
                 val result = TelegramStickerDownloads.import(
-                    store, token, set, fallbackName, cacheDir, only,
+                    store, token, set, fallbackName, cacheDir, only, into,
                 ) { phase, done, total ->
                     val line = when (phase) {
                         TelegramStickerDownloads.Phase.DOWNLOADING -> R.string.import_telegram_downloading
@@ -377,6 +393,7 @@ internal fun TelegramPackScreen(
             token = token,
             cacheDir = cacheDir,
             mine = mine,
+            missing = missing,
             progress = progress,
             chosen = chosen,
             onChosenChange = { chosen = it },
@@ -421,6 +438,7 @@ private fun LoadedSet(
     token: String,
     cacheDir: File,
     mine: StickerPack?,
+    missing: Set<String>,
     progress: TaskState.Running?,
     chosen: Set<String>,
     onChosenChange: (Set<String>) -> Unit,
@@ -428,8 +446,9 @@ private fun LoadedSet(
     onOpenMine: () -> Unit,
 ) {
     val count = set.stickers.size
-    // Ticking is for a set that is not in yet and not on its way in.
-    val picking = mine == null && progress == null
+    // Ticking is for what is not in yet and not on its way in.
+    val pickable = if (mine == null) set.stickers.mapTo(HashSet()) { it.uniqueId } else missing
+    val picking = progress == null && pickable.isNotEmpty()
     val moving = set.stickers.any { it.format != TelegramStickerFormat.STATIC }
     SettingsGroup(set.title.ifBlank { stringResource(R.string.import_telegram_untitled) }) {
         item {
@@ -472,13 +491,25 @@ private fun LoadedSet(
                 )
             }
         }
+        if (mine != null && picking) {
+            item {
+                WmRow(
+                    title = pluralStringResource(R.plurals.import_stickers_add_chosen, chosen.size, chosen.size),
+                    subtitle = stringResource(R.string.import_telegram_missing_subtitle, mine.name),
+                    icon = Icons.Outlined.Add,
+                    accent = routeAccent("sticker_packs"),
+                    enabled = chosen.isNotEmpty(),
+                    onClick = onAdd,
+                )
+            }
+        }
     }
 
-    if (picking && count > 0) {
+    if (picking) {
         StickerPickBar(
             chosen = chosen.size,
-            total = count,
-            onAll = { onChosenChange(set.stickers.mapTo(HashSet()) { it.uniqueId }) },
+            total = pickable.size,
+            onAll = { onChosenChange(pickable) },
             onNone = { onChosenChange(emptySet()) },
             modifier = Modifier.padding(start = 16.dp, end = 8.dp),
         )
@@ -499,9 +530,10 @@ private fun LoadedSet(
             val preview by produceState<SetPreview?>(null, set.name, sticker.uniqueId) {
                 value = withContext(Dispatchers.IO) { runCatching { preview(token, set.name, sticker, cacheDir) }.getOrNull() }
             }
+            val tickable = picking && sticker.uniqueId in pickable
             StickerPickCell(
-                checked = if (picking) sticker.uniqueId in chosen else null,
-                onClick = if (picking) ({ onChosenChange(chosen.withToggled(sticker.uniqueId)) }) else null,
+                checked = if (tickable) sticker.uniqueId in chosen else null,
+                onClick = if (tickable) ({ onChosenChange(chosen.withToggled(sticker.uniqueId)) }) else null,
             ) {
                 val label = sticker.emoji.ifBlank { unnamed }
                 when (val shown = preview) {

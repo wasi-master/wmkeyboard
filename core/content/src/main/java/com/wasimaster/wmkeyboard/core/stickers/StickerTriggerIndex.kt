@@ -87,8 +87,12 @@ class StickerTriggerIndex private constructor(
         /** Longest trigger indexed. Shorter than [LOOKBEHIND], so a match never starts at a cut. */
         const val MAX_TRIGGER_LENGTH = 48
 
-        /** Most stickers one match offers. */
-        const val MAX_HITS = 24
+        /**
+         * Most stickers one match offers. The tray is a row that scrolls and
+         * only makes the pictures on screen, so this is no more than a stop:
+         * every sticker of a few full packs under one emoji is under it.
+         */
+        const val MAX_HITS = 1000
 
         val EMPTY = StickerTriggerIndex(emptyMap(), IntArray(0))
 

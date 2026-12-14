@@ -135,8 +135,10 @@ class StickerTriggerIndexTest {
     }
 
     @Test
-    fun `hits are capped`() {
-        val many = (1..40).map { sticker("s$it", "", "cat") }.toTypedArray()
+    fun `every sticker of a full pack is offered, and only a runaway number is cut`() {
+        val full = Array(StickerPackStore.MAX_STICKERS_PER_PACK) { sticker("s$it", "", "cat") }
+        assertEquals(full.size, index(*full).match("cat")!!.hits.size)
+        val many = Array(StickerTriggerIndex.MAX_HITS + 40) { sticker("s$it", "", "cat") }
         assertEquals(StickerTriggerIndex.MAX_HITS, index(*many).match("cat")!!.hits.size)
     }
 }

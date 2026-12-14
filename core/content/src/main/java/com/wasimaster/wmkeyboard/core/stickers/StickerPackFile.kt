@@ -16,7 +16,12 @@ sealed interface StickerImportResult {
      * [repairs] says what the reader had to drop on the way in. Each line
      * arrives unresolved, so the dialog calls [ContentText.resolve] on it.
      */
-    data class Imported(val pack: StickerPack, val repairs: List<ContentText>) : StickerImportResult
+    data class Imported(
+        val pack: StickerPack,
+        val repairs: List<ContentText>,
+        /** How many went into a pack that was there already, or null when [pack] is new. */
+        val added: Int? = null,
+    ) : StickerImportResult
 
     /** No manifest, or a manifest for something else entirely. */
     data object NotAStickerPack : StickerImportResult

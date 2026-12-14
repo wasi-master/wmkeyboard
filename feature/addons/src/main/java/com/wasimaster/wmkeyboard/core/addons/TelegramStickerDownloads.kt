@@ -234,6 +234,9 @@ object TelegramStickerDownloads {
      * a note saying so; one Telegram has no file for is dropped as missing.
      * Throws [IOException] when not one sticker could be fetched and the
      * network is why.
+     *
+     * [into] is the pack an earlier import of the set made: the stickers go to
+     * the end of it instead of into a new one.
      */
     @Throws(IOException::class)
     suspend fun import(
@@ -243,6 +246,7 @@ object TelegramStickerDownloads {
         defaultName: String,
         cacheDir: File,
         only: Set<String>? = null,
+        into: String? = null,
         onProgress: (phase: Phase, done: Int, total: Int) -> Unit,
     ): StickerImportResult = withContext(Dispatchers.IO) {
         // Numbered before the cut, so a repair note names a sticker by its
@@ -259,12 +263,21 @@ object TelegramStickerDownloads {
             StickerPackAdoption.Incoming(
                 label = label,
                 emojis = listOfNotNull(sticker.emoji.takeIf { it.isNotBlank() }),
+                origin = sticker.uniqueId,
                 problem = if (sticker.uniqueId in fetched.failed) {
                     ContentText(ContentR.string.core_content_sticker_repair_not_downloaded, args = listOf(label))
                 } else {
                     null
                 },
                 read = { fetched.files[sticker.uniqueId]?.takeIf { it.isFile }?.readBytes() },
+            )
+        }
+        if (into != null) {
+            return@withContext StickerPackAdoption.addTo(
+                store = store,
+                packId = into,
+                incoming = incoming,
+                onProgress = { done, total -> onProgress(Phase.ADDING, done, total) },
             )
         }
         StickerPackAdoption.adopt(

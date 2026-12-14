@@ -205,6 +205,11 @@
         <item quantity="one">The app imported %1$s with %2$d sticker.</item>
         <item quantity="other">The app imported %1$s with %2$d stickers.</item>
     </plurals>
+    <!-- %1$s is the name of a pack the user already has. %2$d is how many stickers went into it. -->
+    <plurals name="import_stickers_added_to">
+        <item quantity="one">The app added %2$d sticker to %1$s.</item>
+        <item quantity="other">The app added %2$d stickers to %1$s.</item>
+    </plurals>
     <string name="import_not_a_sticker_pack">That file is not a WM Keyboard sticker pack.</string>
     <string name="import_stickers_none_read">The app cannot read any sticker in that pack.</string>
     <!-- %1$d is the largest number of sticker packs that the app keeps. -->

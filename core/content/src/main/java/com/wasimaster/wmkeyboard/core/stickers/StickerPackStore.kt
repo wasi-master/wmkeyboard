@@ -398,6 +398,7 @@ class StickerPackStore(private var baseDir: File?) {
         keywords: List<String> = emptyList(),
         now: Long = System.currentTimeMillis(),
         original: ByteArray? = null,
+        origin: String = "",
     ): StickerAddResult {
         val index = packs.indexOfFirst { it.id == packId }
         if (index < 0) return StickerAddResult.PackMissing
@@ -430,6 +431,7 @@ class StickerPackStore(private var baseDir: File?) {
             animated = processed.animated,
             aspectRatio = processed.aspectRatio,
             addedAt = now,
+            origin = origin,
         )
         packs[index] = packs[index].copy(stickers = packs[index].stickers + sticker)
         save()
