@@ -33,10 +33,10 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class RomanizedDictation(private val openAsset: (String) -> InputStream) {
 
-    /** By scheme language: the converter over its spelling maps, once loaded. */
+    /** By spoken language: the converter over its scheme's spelling maps, once loaded. */
     private val loaded = ConcurrentHashMap<String, RomanizedConverter>()
 
-    /** By scheme language: the converter with no maps, for before they are loaded. */
+    /** By spoken language: the converter with no maps, for before they are loaded. */
     private val bare = ConcurrentHashMap<String, RomanizedConverter>()
 
     /**
@@ -45,9 +45,9 @@ class RomanizedDictation(private val openAsset: (String) -> InputStream) {
      */
     fun prepare(romanizedIds: Collection<String>) {
         for (id in romanizedIds) {
-            val scheme = RomanizedSpeech.spokenAs(id)?.let(::schemeFor) ?: continue
-            loaded.getOrPut(scheme.languageId) { RomanizedConverter(scheme, load(scheme), PhoneticIndex.EMPTY) }
-                .prepare()
+            val native = RomanizedSpeech.spokenAs(id) ?: continue
+            val scheme = schemeFor(native) ?: continue
+            loaded.getOrPut(native) { converter(native, scheme, load(scheme)) }.prepare()
         }
     }
 
@@ -73,7 +73,7 @@ class RomanizedDictation(private val openAsset: (String) -> InputStream) {
             out = when (native) {
                 SINHALA -> SinhalaRomanizer.romanize(out)
                 RUSSIAN -> CyrillicRomanizer.romanize(out)
-                else -> schemeFor(native)?.let { converterFor(it).toRoman(out, bestOf(readings[native])) } ?: out
+                else -> converterFor(native)?.toRoman(out, bestOf(readings[native])) ?: out
             }
         }
         return if (out == text) text else finish(text, out)
@@ -98,17 +98,22 @@ class RomanizedDictation(private val openAsset: (String) -> InputStream) {
     fun unmapped(text: String, romanizedIds: Collection<String>): Map<String, List<String>> = buildMap {
         for (id in romanizedIds) {
             val native = RomanizedSpeech.spokenAs(id) ?: continue
-            val scheme = schemeFor(native) ?: continue
-            converterFor(scheme).unmapped(text)
+            val converter = converterFor(native) ?: continue
+            converter.unmapped(text)
                 .filter { it.length >= MODEL_MIN_LETTERS }
                 .takeIf { it.isNotEmpty() }
                 ?.let { put(native, it) }
         }
     }
 
-    private fun converterFor(scheme: PhoneticScheme): RomanizedConverter =
-        loaded[scheme.languageId]
-            ?: bare.getOrPut(scheme.languageId) { RomanizedConverter(scheme, SpellingMap.EMPTY, PhoneticIndex.EMPTY) }
+    private fun converterFor(native: String): RomanizedConverter? {
+        val scheme = schemeFor(native) ?: return null
+        return loaded[native] ?: bare.getOrPut(native) { converter(native, scheme, SpellingMap.EMPTY) }
+    }
+
+    /** Nepali reads Hindi's maps, but says जिन्दगी with a j, so only Hindi gets its nuktas back. */
+    private fun converter(native: String, scheme: PhoneticScheme, maps: SpellingMap) =
+        RomanizedConverter(scheme, maps, PhoneticIndex.EMPTY, restoreNukta = native == HINDI)
 
     /** The scheme's maps, or none when an asset will not open: the romanizer still works without them. */
     private fun load(scheme: PhoneticScheme): SpellingMap {
@@ -153,6 +158,7 @@ class RomanizedDictation(private val openAsset: (String) -> InputStream) {
         const val SINHALA = "si"
         const val RUSSIAN = "ru"
         const val NEPALI = "ne"
+        const val HINDI = "hi"
 
         val PUNCTUATION = mapOf('।' to ".", '॥' to ".", '۔' to ".", '،' to ",", '؟' to "?", '؛' to ";")
 

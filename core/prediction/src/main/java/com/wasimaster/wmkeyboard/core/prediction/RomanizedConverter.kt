@@ -23,11 +23,16 @@ import com.wasimaster.wmkeyboard.core.transliteration.PhoneticIndex
  * goes through the scheme's romanizer. The inverted map
  * is built once, lazily, on whichever thread first asks; the service asks
  * from a background one.
+ *
+ * [restoreNukta] reads Hindi's bare ज and फ as the z and f they are said as
+ * where the word has one ([HindiNukta]). Off for Nepali, which borrows Hindi's
+ * maps and says these words with a j.
  */
 class RomanizedConverter(
     private val scheme: PhoneticScheme,
     private val spellings: SpellingMap,
     private val phonetic: PhoneticIndex,
+    private val restoreNukta: Boolean = scheme.languageId == "hi",
 ) {
 
     /** [text] with every Latin word in the scheme's script, or null when nothing changed. */
@@ -69,7 +74,7 @@ class RomanizedConverter(
                     var j = i
                     while (j < norm.length && scheme.isNative(norm[j])) j++
                     val word = norm.substring(i, j)
-                    out.append(inverted.value[word] ?: respelled[word] ?: scheme.romanizeWord(word))
+                    out.append(inverted.value[word] ?: dotted(word) ?: respelled[word] ?: scheme.romanizeWord(word))
                     changed = true
                     i = j
                 }
@@ -97,13 +102,20 @@ class RomanizedConverter(
                 var j = i
                 while (j < norm.length && scheme.isNative(norm[j])) j++
                 val word = norm.substring(i, j)
-                if (word !in inverted.value) out += word
+                if (word !in inverted.value && dotted(word) == null) out += word
                 i = j
             } else {
                 i++
             }
         }
         return out
+    }
+
+    /** [word] spelled with the z or f its missing nukta hides (जिंदगी is zindagi), or null when it hides none. */
+    private fun dotted(word: String): String? {
+        if (!restoreNukta) return null
+        val whole = HindiNukta.restored(word)
+        return if (whole == word) null else inverted.value[whole] ?: scheme.romanizeWord(whole)
     }
 
     /**

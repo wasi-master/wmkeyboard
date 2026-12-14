@@ -12,6 +12,8 @@ class RomanizedDictationTest {
     private val assets = mapOf(
         "dictionaries/en_ta.tsv" to "meeting\tமீட்டிங்\n",
         "dictionaries/ta_rom.tsv" to "romba\tரொம்ப\n",
+        "dictionaries/en_hi.tsv" to "phone\tफ़ोन\n",
+        "dictionaries/hi_rom.tsv" to "zindagi\tज़िंदगी\njindagi\tज़िंदगी\nzaroorat\tज़रूरत\njarurat\tज़रूरत\n",
     )
 
     private val dictation = RomanizedDictation { name ->
@@ -68,5 +70,28 @@ class RomanizedDictationTest {
     fun `digits come out in ascii and a sinhala stop stays a stop`() {
         assertEquals("Mama 4 ta enawaa.", dictation.romanize("මම 4 ට එනවා.", listOf("si_rom")))
         assertEquals("Privet, 5", dictation.romanize("Привет, 5", listOf("ru_rom")))
+    }
+
+    @Test
+    fun `hindi heard without its nuktas is still written with z and f`() {
+        dictation.prepare(listOf("hi_rom"))
+        // Google's recogniser leaves the dot out: जिंदगी, not ज़िंदगी (#1621).
+        assertEquals("Zindagi zaroorat", dictation.romanize("जिंदगी जरूरत", listOf("hi_rom")))
+        assertEquals("Phone saaf", dictation.romanize("फोन साफ", listOf("hi_rom")))
+        // A long one is not asked of the model either: its z is known.
+        assertEquals(emptyMap<String, List<String>>(), dictation.unmapped("जिम्मेदारी", listOf("hi_rom")))
+        // Nepali says it with a j, and shares the maps.
+        assertEquals("Jaruri", dictation.romanize("जरुरी", listOf("ne_rom")))
+    }
+
+    @Test
+    fun `a native j or ph keeps its letter`() {
+        for (word in listOf("जाना", "जीवन", "गुजरात", "राजीव", "मेजर", "फिर", "सफल", "विस्फोट", "ज़रूर", "काम")) {
+            assertEquals(word, HindiNukta.restored(word))
+        }
+        assertEquals("मज़ेदार", HindiNukta.restored("मजेदार"))
+        assertEquals("फ़र्ज़", HindiNukta.restored("फर्ज"))
+        assertEquals("सज़ा", HindiNukta.restored("सजा"))
+        assertEquals("सजाना", HindiNukta.restored("सजाना"))
     }
 }
