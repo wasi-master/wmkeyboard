@@ -10021,9 +10021,9 @@ data class ClipboardSettings(
      * An abc / space / enter row along the bottom of the clipboard panel
      * (#615), the way the emoji panel ends: paste a link and press Go, or
      * paste several clips with a space or a line between them, without going
-     * back to the keys each time. Like the emoji panel's switch placement it
-     * reaches only the shipped panel; one the user laid out is drawn as laid
-     * out. Off by default, since it takes a row from the history.
+     * back to the keys each time. It goes under a panel the user laid out
+     * too, unless that one has any of these keys already. Off by default,
+     * since it takes a row from the history.
      */
     val keyRow: Boolean = false,
     /**

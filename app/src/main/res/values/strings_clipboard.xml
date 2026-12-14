@@ -160,7 +160,7 @@
     <string name="clipboard_over_keys_height_none">Compact</string>
     <string name="clipboard_key_row_title">ABC, space and enter keys</string>
     <string name="clipboard_key_row_subtitle">A row of keys along the bottom of the clipboard panel</string>
-    <string name="clipboard_key_row_info">Paste a link and press enter to go to it, or paste more clips with a space or a new line between them, without going back to the keyboard. ABC goes back to the letters. If you changed the panel layout, this setting does nothing: add the keys in the layout editor instead. The row is not shown while the clipboard is stacked over the keys. This setting is off by default.</string>
+    <string name="clipboard_key_row_info">Paste a link and press enter to go to it, or paste more clips with a space or a new line between them, without going back to the keyboard. ABC goes back to the letters. The row goes under your own panel layout too, unless the layout already has an ABC, space or enter key. The row is not shown while the clipboard is stacked over the keys. This setting is off by default.</string>
     <!-- What a screen reader says for the picture in the full-screen viewer of a clipboard image. -->
     <string name="clipboard_image_viewer_desc">Copied image</string>
     <string name="clipboard_pinned_last_subtitle">List pinned clips at the end of the panel instead of the top</string>
