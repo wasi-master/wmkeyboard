@@ -136,6 +136,36 @@ internal fun ImeBackFirst() {
     }
 }
 
+/**
+ * Dark status and navigation bar icons over a [light] page, white ones over a
+ * dark page (#1859).
+ *
+ * From Android 15 the window runs under both bars and they are see-through,
+ * so the icons stand on the page itself. The window theme never says which
+ * kind it wants, and the default is white: on a light page the clock, the
+ * battery, every notification icon and the navigation buttons were invisible.
+ * The page's own colours decide, since the app's theme mode can differ from
+ * the phone's. Before 15 the bars have a dark colour of their own, where
+ * white is right. A see-through window (the sheets) is left alone: what is
+ * under the status bar there is the app behind it.
+ */
+@Composable
+internal fun SystemBarIcons(light: Boolean) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+    val activity = LocalContext.current.findActivity() ?: return
+    LaunchedEffect(activity, light) {
+        val style = activity.theme.obtainStyledAttributes(intArrayOf(android.R.attr.windowIsTranslucent))
+        val seeThrough = style.getBoolean(0, false)
+        style.recycle()
+        if (seeThrough) return@LaunchedEffect
+        val window = activity.window
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
+        }
+    }
+}
+
 internal object SoftInputResize {
     private class Held(val before: Int, var count: Int)
 

@@ -772,6 +772,7 @@ private fun AppTheme(
         // scheme keeps its character everywhere the user can actually see it.
         if (themeMode == ThemeMode.AMOLED) base.amoled() else base
     }
+    SystemBarIcons(light = !dark)
     // Every settings surface draws tool icons, so the user's icon set is
     // provided here rather than per screen — the Tools list and the keyboard
     // must not disagree about what a tool looks like.
