@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.plugins
 
 import androidx.annotation.Keep
+import com.wasimaster.wmkeyboard.core.debug.DebugLog
 import com.wasimaster.wmkeyboard.core.modules.FeatureModules
 import com.wasimaster.wmkeyboard.core.modules.GatedLibrary
 import com.wasimaster.wmkeyboard.core.modules.ModuleFailure
@@ -31,7 +32,9 @@ object PythonNative {
     const val LIBRARY = "wm_python_jni"
 
     private val library = GatedLibrary({ FeatureModules.plugins }) {
-        runCatching { load() }.isSuccess
+        runCatching { load() }
+            .onFailure { DebugLog.w("plugins", "the plugin runtime did not load: ${it.javaClass.simpleName}: ${it.message}") }
+            .isSuccess
     }
 
     /** Whether the library is loaded; tries to load it when the module is here. */
@@ -55,10 +58,23 @@ object PythonNative {
     /**
      * What a plugin says while the runtime is not here: still downloading,
      * or why it is not, as Play or the download gave it, never "downloading"
-     * for a fetch that failed (Telegram 12443).
+     * for a fetch that failed (Telegram 12443), nor for a runtime that is on
+     * the phone and will not load, which no wait changes (Telegram 16399).
      */
     fun notReady(): PluginText {
-        val state = asked?.takeIf { !FeatureModules.plugins.installed } ?: moduleState.value
+        val now = moduleState.value
+        if (now == ModuleState.Installed) {
+            return PluginText.of(
+                if (available) R.string.core_plugins_error_runtime_not_started else R.string.core_plugins_error_runtime_not_loaded,
+            )
+        }
+        // What the last request was retrying, while its retry has no answer
+        // yet; a retry that failed since says so itself.
+        val state = asked?.takeIf { now !is ModuleState.Missing && it is ModuleState.Missing && it.failed } ?: now
+        if (state is ModuleState.Installing && state.totalBytes > 0 && state.bytes > 0) {
+            val percent = (state.bytes * 100 / state.totalBytes).coerceIn(0, 100)
+            return PluginText.of(R.string.core_plugins_error_not_ready_progress, percent.toString())
+        }
         val message = ModuleFailure.notHere(state, R.string.core_plugins_error_not_ready, R.string.core_plugins_error_runtime_failed_online)
         return if (message.arg.isEmpty()) PluginText.of(message.res) else PluginText.of(message.res, message.arg)
     }

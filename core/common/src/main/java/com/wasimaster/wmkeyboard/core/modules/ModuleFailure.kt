@@ -29,6 +29,9 @@ enum class LibraryFault {
     /** Data saving held the download back. */
     DATA_SAVING,
 
+    /** The phone was online, and the server did not answer: blocked or filtered on this network, more often than down. */
+    UNREACHABLE,
+
     /** This build does not carry the library and cannot fetch it. */
     NOT_IN_BUILD,
 }
@@ -170,6 +173,8 @@ object ModuleFailure {
             LibraryFault.WRONG_FILE -> Message(R.string.common_module_failed_wrong_file)
             LibraryFault.NO_SPACE -> Message(R.string.common_module_failed_no_space)
             LibraryFault.DATA_SAVING -> Message(R.string.common_module_failed_data_saving)
+            LibraryFault.UNREACHABLE ->
+                missing.faultHost?.let { Message(R.string.common_module_failed_unreachable, it) } ?: Message(online)
             LibraryFault.NOT_IN_BUILD -> Message(R.string.common_module_failed_not_in_build)
         }
     }

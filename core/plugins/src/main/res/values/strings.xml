@@ -175,6 +175,12 @@
     <string name="core_plugins_error_provider_too_long">The plugin\'s answer was too long.</string>
     <string name="core_plugins_error_provider_unreadable">The plugin\'s answer could not be read.</string>
     <string name="core_plugins_error_not_ready">Plugins are still downloading. Try again in a moment.</string>
+    <!-- %1$s: how much of it has arrived, a percentage without the sign, such as 40. -->
+    <string name="core_plugins_error_not_ready_progress">The part that runs plugins is still downloading, %1$s%% so far. Try again in a moment.</string>
+    <!-- The part that runs plugins is downloaded, and Android would not load it. -->
+    <string name="core_plugins_error_runtime_not_loaded">The part that runs plugins is on this phone, but it did not load. Restart the phone and try again. If it still does not load, send a report from Settings › About › Diagnostics, which says why.</string>
+    <!-- The part that runs plugins loaded, and would not open this plugin. -->
+    <string name="core_plugins_error_runtime_not_started">The plugin could not be started. Open it again. If it still does not start, send a report from Settings › About › Diagnostics, which says why.</string>
     <!-- The plugin runtime's download failed and the connection is the likely reason. -->
     <string name="core_plugins_error_runtime_failed_online">The plugin runtime did not download. Check the connection, then try again.</string>
     <string name="core_plugins_stopped_unexpected">This plugin stopped unexpectedly.</string>

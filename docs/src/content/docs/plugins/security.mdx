@@ -183,7 +183,9 @@ The interpreter is a feature library rather than part of the APK. It is
 fetched when plugins are first turned on, or the editor first opened. A Play
 install gets it from Google Play. Every other build gets it from the project's
 data repository and checks it against the checksum the app was built with
-before loading it.
+before loading it. Until it is there, a plugin's panel says how much has
+arrived, or why it didn't: a server that can't be reached, no space, or an
+interpreter that is on the phone and won't load.
 
 For plugins alone, a **SHA-256 is mandatory**. For every other addon type a
 missing checksum only means "unverified". The app will not install code it

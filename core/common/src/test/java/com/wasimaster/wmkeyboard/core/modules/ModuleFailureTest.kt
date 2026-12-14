@@ -55,6 +55,15 @@ class ModuleFailureTest {
         }
     }
 
+    @Test fun aServerThatDidNotAnswerIsNamed() {
+        val state = ModuleState.Missing(failed = true, fault = LibraryFault.UNREACHABLE, faultHost = "github.com")
+        assertEquals(
+            ModuleFailure.Message(R.string.common_module_failed_unreachable, "github.com"),
+            ModuleFailure.message(state, online),
+        )
+        assertEquals(ModuleFailure.Message(online), ModuleFailure.message(state.copy(faultHost = null), online))
+    }
+
     @Test fun appNotOwnedIsNeverRetriedAsIfItMightPass() {
         assertTrue(ModuleFailure.playWillRefuseAgain(-15))
         assertFalse(ModuleFailure.playRetrySoon(-15))

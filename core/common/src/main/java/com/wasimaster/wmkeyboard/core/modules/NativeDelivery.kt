@@ -1,6 +1,8 @@
 package com.wasimaster.wmkeyboard.core.modules
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.system.Os
 import com.wasimaster.wmkeyboard.core.debug.DebugLog
 import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
@@ -14,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
+import java.io.IOException
 
 /**
  * Native delivery for the builds Play Feature Delivery does not reach: the
@@ -93,7 +96,7 @@ object NativeDelivery {
         this.dlopen = dlopen
         synchronized(gates) {
             for ((name, gatePins) in mine.groupBy { it.gate }) {
-                gates[name] = DownloadedModuleGate(name, gatePins, nativeStore, scope)
+                gates[name] = DownloadedModuleGate(name, gatePins, nativeStore, scope) { online(app) }
             }
         }
         // Every FeatureModules gate the pins name. The others (llm and
@@ -102,7 +105,13 @@ object NativeDelivery {
         for (name in FeatureModules.names) gate(name)?.let { FeatureModules.set(name, it) }
         FeatureModules.loadLibrary = { name ->
             val file = fileFor(name)
-            if (file != null) System.load(file.path) else System.loadLibrary(name)
+            try {
+                if (file != null) System.load(file.path) else System.loadLibrary(name)
+            } catch (e: UnsatisfiedLinkError) {
+                // The callers only keep that it failed; the linker's reason is what a report needs.
+                DebugLog.w(TAG, "lib$name.so (${file?.length() ?: "from the APK"}) did not load: ${e.message}")
+                throw e
+            }
         }
         active = true
         // A library a previous build pinned and this one does not is dead weight.
@@ -250,6 +259,16 @@ object NativeDelivery {
     }
 
     /**
+     * Whether Android found the internet on the network in use. False when it
+     * cannot say, so a failure then reads as the connection's, as before.
+     */
+    private fun online(context: Context): Boolean = runCatching {
+        val manager = context.getSystemService(ConnectivityManager::class.java)
+        manager?.getNetworkCapabilities(manager.activeNetwork)
+            ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+    }.getOrDefault(false)
+
+    /**
      * `arm64` → `arm64-v8a`: the ABI this process loads its own libraries for.
      * The directory is unset under Robolectric, which then reads as the first
      * supported ABI.
@@ -273,6 +292,8 @@ class DownloadedModuleGate(
     private val pins: List<NativePin>,
     private val store: NativeStore,
     private val scope: CoroutineScope,
+    /** Whether the phone has working internet, asked when a download failed on its connection. */
+    private val online: () -> Boolean = { false },
 ) : ModuleGate {
 
     private val mutable = MutableStateFlow<ModuleState>(current())
@@ -324,8 +345,10 @@ class DownloadedModuleGate(
         mutable.value = ModuleState.Installing(0, total)
         job = scope.launch {
             var done = 0L
+            var fetching: NativePin? = null
             mutable.value = try {
                 for (pin in todo) {
+                    fetching = pin
                     NativeDownloader.fetch(pin, store) { bytes -> mutable.value = ModuleState.Installing(done + bytes, total) }
                     done += pin.size
                 }
@@ -335,7 +358,18 @@ class DownloadedModuleGate(
             } catch (@Suppress("TooGenericExceptionCaught") t: Throwable) {
                 DebugLog.w("NativeDelivery", "fetching $name failed: ${t.javaClass.simpleName}: ${t.message}")
                 val fault = ModuleFailure.faultOf(t)
-                ModuleState.Missing(failed = true, fault = fault?.first, faultCode = fault?.second)
+                // Online, and still no answer from that one server: GitHub
+                // and its storage are blocked or throttled on some networks,
+                // and "check the connection" sent people looking at Wi-Fi
+                // that was fine.
+                val host = fetching?.takeIf { fault == null && t is IOException && online() }
+                    ?.let(NativeDelivery::publishedUrl)?.substringAfter("://")?.substringBefore('/')
+                ModuleState.Missing(
+                    failed = true,
+                    fault = fault?.first ?: LibraryFault.UNREACHABLE.takeIf { host != null },
+                    faultCode = fault?.second,
+                    faultHost = host,
+                )
             }
         }
     }

@@ -41,6 +41,7 @@ sealed interface ModuleState {
      * than the connection; [faultCode] the HTTP status that came with it.
      * Without them every failure read "check the connection", which sent
      * people round in circles when the server or the file was the trouble.
+     * [faultHost] is the server it could not reach ([LibraryFault.UNREACHABLE]).
      */
     data class Missing(
         val failed: Boolean = false,
@@ -49,6 +50,7 @@ sealed interface ModuleState {
         val error: Int? = null,
         val fault: LibraryFault? = null,
         val faultCode: Int? = null,
+        val faultHost: String? = null,
     ) : ModuleState
 
     /** On its way from Play. Both figures are 0 before Play reports any. */

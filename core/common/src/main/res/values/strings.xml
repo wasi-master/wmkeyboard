@@ -123,6 +123,8 @@
     <string name="common_module_failed_not_on_server">The part this needs is not on the server for this version (HTTP %1$s), so trying again will not help. Update the app, and report it if the newest version does the same.</string>
     <!-- %1$s: the HTTP status, such as 503. -->
     <string name="common_module_failed_server">The download server answered with an error (HTTP %1$s). Try again in a while. If you set a GitHub mirror in Settings › Privacy › Downloads, try without it.</string>
+    <!-- %1$s: the server's name, such as github.com. Shown only when Android says the phone has working internet. -->
+    <string name="common_module_failed_unreachable">The phone is online, but %1$s, where the part this needs is kept, did not answer. Some networks and countries block or slow it. Try another network or a VPN, or set a GitHub mirror in Settings › Privacy › Downloads, then try again.</string>
     <string name="common_module_failed_wrong_file">The part this needs downloaded, but it was not the expected file, so it was deleted. Try again. If it repeats, clear the GitHub mirror in Settings › Privacy › Downloads, or try another network.</string>
     <string name="common_module_failed_data_saving">Data saving held back the download of the part this needs. Switch to Wi-Fi or turn data saving off, then try again.</string>
     <string name="common_module_failed_not_in_build">This build does not include the part this needs, and cannot download it.</string>

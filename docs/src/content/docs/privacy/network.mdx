@@ -358,6 +358,10 @@ proxy. Two forms work:
 - A template with `{url}` where the GitHub address goes, such as
   `https://proxy.example/fetch?u={url}`.
 
+When a feature library doesn't arrive although the phone is online, the message
+names the server that didn't answer, so you can tell a blocked server from a bad
+connection.
+
 Every download from `github.com`, `raw.githubusercontent.com` and GitHub's
 release file hosts then tries the proxy first, and GitHub for whatever the
 proxy didn't deliver. A proxy sees which files you fetch. It can't swap a file
