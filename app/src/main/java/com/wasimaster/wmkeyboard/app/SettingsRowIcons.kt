@@ -2410,6 +2410,9 @@ internal object SettingsRowIcons {
         put(R.string.clock_sort_zones_title) { Icons.AutoMirrored.Outlined.Sort }
         put(R.string.clock_zones_grid_title) { Icons.Outlined.GridView }
         put(R.string.clock_insert_format_title) { Icons.Outlined.TextFields }
+        put(R.string.clock_own_formats_title) { Icons.Outlined.EditNote }
+        put(R.string.clock_all_format_title) { Icons.Outlined.Public }
+        put(R.string.clock_all_relative_title) { Icons.Outlined.HourglassEmpty }
         put(R.string.clock_alarm_sound_title) { Icons.Outlined.Alarm }
         put(R.string.clock_timer_sound_title) { Icons.Outlined.Timer }
         put(R.string.clock_channel_sound_title) { Icons.AutoMirrored.Outlined.VolumeUp }

@@ -27,7 +27,14 @@ data class ClockConfig(
     val sortZonesByTime: Boolean = false,
     /** The world clocks two to a row, smaller, rather than one card each (#970). */
     val zonesGrid: Boolean = false,
+    /** An [InsertFormat] by its id, or one of [customFormats] as it is written. */
     val insertFormat: String = InsertFormat.TIME_PLACE.id,
+    /** The user's own formats, as [ClockTemplate] reads them. */
+    val customFormats: List<String> = emptyList(),
+    /** What Insert all clocks and the planner write for each place; empty writes the one line. */
+    val allClocksFormat: String = "",
+    /** Those two end with how far off the moment is. */
+    val allClocksRelative: Boolean = false,
     /** The [DiscordStyle.code] the Discord format types. */
     val discordStyle: String = "F",
     val workStartMinutes: Int = 9 * 60,
@@ -88,7 +95,30 @@ data class ClockConfig(
          * surprise. Negative so no reading of it as minutes can mean anything.
          */
         const val UPCOMING_ALWAYS = -1
+
+        /** The most formats of their own a person keeps. */
+        const val MAX_CUSTOM_FORMATS = 20
     }
+
+    /**
+     * [old] among [customFormats] rewritten as [new], or dropped when that is
+     * null, and whatever was using it with it. A null [old] adds [new].
+     */
+    fun withCustomFormat(old: String?, new: String?): ClockConfig {
+        val list = customFormats.toMutableList()
+        val index = if (old == null) -1 else list.indexOf(old)
+        when {
+            index >= 0 && new != null -> list[index] = new
+            index >= 0 -> list.removeAt(index)
+            new != null && list.size < MAX_CUSTOM_FORMATS -> list.add(new)
+        }
+        return copy(
+            customFormats = list.distinct(),
+            insertFormat = if (old != null && insertFormat == old) new ?: InsertFormat.TIME_PLACE.id else insertFormat,
+            allClocksFormat = if (old != null && allClocksFormat == old) new.orEmpty() else allClocksFormat,
+        )
+    }
+
     val pomodoro: PomodoroPlan
         get() = PomodoroPlan(focusMinutes, shortBreakMinutes, longBreakMinutes, longBreakEvery)
 

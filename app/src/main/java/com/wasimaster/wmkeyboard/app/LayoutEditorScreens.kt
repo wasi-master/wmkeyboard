@@ -7019,6 +7019,7 @@ internal fun KeyEditSheet(
     var pickingAction by remember { mutableStateOf(false) }
     // Which tool this key opens, when the picker put a tool action on it.
     var pickingTool by remember { mutableStateOf(false) }
+    val toolStep = rememberKeyToolStep()
     // Which secondary layout it shows, when the picker put a layout action on it.
     var pickingLayout by remember { mutableStateOf(false) }
     // Which keyboard mode it toggles, for a mode action.
@@ -7165,7 +7166,7 @@ internal fun KeyEditSheet(
                 NavRow(
                     title = R.string.layout_editor_tool_row_title,
                     subtitle = stringResource(R.string.layout_editor_tool_row_subtitle),
-                    value = toolAction.custom?.let { customButtonName(it) } ?: stringResource(toolTitle(toolAction.tool)),
+                    value = toolAction.custom?.let { customButtonName(it) } ?: keyToolName(toolAction),
                 ) { pickingTool = true }
             }
         }
@@ -7478,8 +7479,10 @@ internal fun KeyEditSheet(
                 if (action is KeyAction.Field) pickingField = true
             },
             onPickTool = { tool ->
-                onChange { it.withEditedAction(KeyAction.Tool(tool), key.action !is KeyAction.Tool) }
                 pickingAction = false
+                toolStep.finish(tool, key.action) { action, _ ->
+                    onChange { it.withEditedAction(action, key.action !is KeyAction.Tool) }
+                }
             },
             onDismiss = { pickingAction = false },
         )
@@ -7602,7 +7605,9 @@ internal fun KeyEditSheet(
             onDismiss = { pickingTool = false },
             onPick = { picked ->
                 pickingTool = false
-                picked?.let { tool -> onChange { it.copy(action = KeyAction.Tool(tool)) } }
+                picked?.let { tool ->
+                    toolStep.finish(tool, key.action) { action, _ -> onChange { it.copy(action = action) } }
+                }
             },
             // One of the user's custom buttons on the key (#1300).
             customCurrent = (key.action as? KeyAction.Tool)?.custom,
@@ -7874,6 +7879,7 @@ private fun FlickFields(
     var pickingReturnAt by remember(ref) { mutableStateOf<FlickDirection?>(null) }
     var pickingReturnEditAt by remember(ref) { mutableStateOf<FlickDirection?>(null) }
     var pickingReturnToolAt by remember(ref) { mutableStateOf<FlickDirection?>(null) }
+    val toolStep = rememberKeyToolStep()
     if (!open) {
         WmRow(
             title = stringResource(R.string.layout_editor_flick_add_action),
@@ -8099,7 +8105,7 @@ private fun FlickFields(
             },
             onPickTool = { tool ->
                 picking = null
-                finishArm(direction, KeyAction.Tool(tool))
+                toolStep.finish(tool, key.flickActions[direction]?.action) { action, _ -> finishArm(direction, action) }
             },
             onDismiss = { picking = null },
         )
@@ -8131,7 +8137,7 @@ private fun FlickFields(
             },
             onPickTool = { tool ->
                 pickingReturnAt = null
-                setReturn(direction, KeyAction.Tool(tool))
+                toolStep.finish(tool, key.flickReturn[direction]?.action) { action, _ -> setReturn(direction, action) }
             },
             onDismiss = { pickingReturnAt = null },
         )
@@ -8154,7 +8160,9 @@ private fun FlickFields(
             onDismiss = { pickingReturnToolAt = null },
             onPick = { picked ->
                 pickingReturnToolAt = null
-                picked?.let { tool -> setReturn(direction, KeyAction.Tool(tool)) }
+                picked?.let { tool ->
+                    toolStep.finish(tool, key.flickReturn[direction]?.action) { action, _ -> setReturn(direction, action) }
+                }
             },
             customCurrent = (key.flickReturn[direction]?.action as? KeyAction.Tool)?.custom,
             onPickCustom = { id ->
@@ -8194,7 +8202,9 @@ private fun FlickFields(
             onDismiss = { pickingToolAt = null },
             onPick = { picked ->
                 pickingToolAt = null
-                picked?.let { tool -> finishArm(direction, KeyAction.Tool(tool)) }
+                picked?.let { tool ->
+                    toolStep.finish(tool, key.flickActions[direction]?.action) { action, _ -> finishArm(direction, action) }
+                }
             },
             // A flick that runs one of the user's custom buttons (#1300).
             customCurrent = (key.flickActions[direction]?.action as? KeyAction.Tool)?.custom,
@@ -8680,6 +8690,7 @@ internal fun ActionAlternatesRows(
     var editing by remember { mutableStateOf<Int?>(null) }
     // Where a tool, just chosen as an action, has to land.
     var pickingToolAt by remember { mutableStateOf<Int?>(null) }
+    val toolStep = rememberKeyToolStep()
     // Same for a secondary layout.
     var pickingLayoutAt by remember { mutableStateOf<Int?>(null) }
     // Same for a keyboard mode.
@@ -8748,15 +8759,18 @@ internal fun ActionAlternatesRows(
                 if (action is KeyAction.SwitchInputMethod) pickingImeAt = landsAt
             },
             onPickTool = { tool ->
-                val action = KeyAction.Tool(tool)
-                onChange(
-                    if (index in alternates.indices) {
-                        alternates.mapIndexed { i, a -> if (i == index) a.copy(action = action) else a }
-                    } else {
-                        alternates + KeyAlternate(action)
-                    },
-                )
                 editing = null
+                toolStep.finish(tool, alternates.getOrNull(index)?.action) { action, label ->
+                    onChange(
+                        if (index in alternates.indices) {
+                            alternates.mapIndexed { i, a ->
+                                if (i == index) a.copy(action = action, label = label(a.label)) else a
+                            }
+                        } else {
+                            alternates + KeyAlternate(action, label = label(""))
+                        },
+                    )
+                }
             },
             onDismiss = { editing = null },
         )
@@ -8871,11 +8885,13 @@ internal fun ActionAlternatesRows(
             onPick = { picked ->
                 pickingToolAt = null
                 picked?.let { tool ->
-                    onChange(
-                        alternates.mapIndexed { i, a ->
-                            if (i == index) a.copy(action = KeyAction.Tool(tool)) else a
-                        },
-                    )
+                    toolStep.finish(tool, alternates.getOrNull(index)?.action) { action, label ->
+                        onChange(
+                            alternates.mapIndexed { i, a ->
+                                if (i == index) a.copy(action = action, label = label(a.label)) else a
+                            },
+                        )
+                    }
                 }
             },
             // A long-press alternate that runs one of the user's custom buttons (#1300).
@@ -8916,7 +8932,7 @@ internal fun actionAlternateName(
 ): String {
     val action = alternate.action
     if (action is KeyAction.Tool) {
-        return action.custom?.let { customButtonName(it) } ?: stringResource(toolTitle(action.tool))
+        return action.custom?.let { customButtonName(it) } ?: keyToolName(action)
     }
     if (action is KeyAction.Layout) {
         return secondaryLayouts.firstOrNull { it.id == action.id }?.name

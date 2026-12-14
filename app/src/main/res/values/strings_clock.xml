@@ -69,6 +69,31 @@
     <string name="clock_insert_format_title">Default format</string>
     <string name="clock_insert_format_subtitle">A hold on your own clock types this one at once, and a hold on a city offers it first</string>
     <string name="clock_insert_format_info">The format in which a time is typed into your text. A hold on your own clock types the time in this format at once. A hold on a city shows this format first in its list.</string>
+    <!-- The user's own time formats, written with words in braces such as {city} and {time}. -->
+    <string name="clock_own_formats_title">Your own formats</string>
+    <string name="clock_own_formats_subtitle">Write how a time is typed, such as {time} in {city}</string>
+    <string name="clock_own_formats_empty">None yet. Add one, and it shows with the other formats when you type a time, and in the list of a key\'s time formats.</string>
+    <string name="clock_own_format_title">Time format</string>
+    <string name="clock_own_format_hint">Write your text, and tap a button below for each part that changes</string>
+    <string name="clock_own_format_patterns">For a date or time in a pattern of your own, write {date:d MMMM yyyy} or {hijri:d MMMM y}. Type \\n for a new line.</string>
+    <string name="clock_token_city">City</string>
+    <string name="clock_token_weekday">Weekday</string>
+    <string name="clock_token_time_12">12-hour time</string>
+    <string name="clock_token_time_24">24-hour time</string>
+    <string name="clock_token_offset">Offset from UTC</string>
+    <string name="clock_all_format_title">Format for all clocks</string>
+    <string name="clock_all_format_subtitle">What Insert all clocks and the planner type for each city</string>
+    <string name="clock_all_format_info">Insert all clocks and the planner\'s Insert type every city at once. They use one line with an equals sign between the cities, or a format of your own, once for each city. End your format with \\n to give each city its own line.</string>
+    <string name="clock_all_format_line">One line</string>
+    <string name="clock_all_relative_title">How far off, at the end</string>
+    <string name="clock_all_relative_subtitle">End a planned time with how long until it, such as (in 3 hours)</string>
+    <string name="clock_all_relative_info">Adds how far off the time is after the cities when the planner types a time. The time now gets nothing after it.</string>
+    <!-- Which format a key of a layout types the time in. -->
+    <string name="clock_key_format_title">Time format</string>
+    <string name="clock_key_format_default">The Clock tool\'s default</string>
+    <string name="clock_key_format_default_subtitle">Follows Default format on the Clock tool\'s page</string>
+    <string name="clock_key_format_write">Write your own</string>
+    <string name="clock_key_format_write_subtitle">It joins the Clock tool\'s list of formats too</string>
     <string name="clock_alarms_group">Alarms and timers</string>
     <string name="clock_alarms_info">These apply to every alarm. An alarm can have its own sound and snooze length, set in its editor, and can be kept from vibrating.</string>
     <string name="clock_alarm_sound_title">Alarm sound</string>

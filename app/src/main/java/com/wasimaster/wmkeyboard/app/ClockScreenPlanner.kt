@@ -177,7 +177,15 @@ internal fun PlannerSection(config: ClockConfig, hour24: Boolean) {
     ) {
         FilledTonalButton(onClick = { plan.best?.let { picked = it } }) { Text(stringResource(ImeR.string.ime_clock_best_time)) }
         OutlinedButton(onClick = {
-            copy(context, ClockFormats.conversionLine(at, names.zip(zones), hour24))
+            val away = { t: Long ->
+                android.text.format.DateUtils.getRelativeTimeSpanString(
+                    t, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS,
+                ).toString()
+            }
+            copy(
+                context,
+                ClockFormats.everyClock(config.allClocksFormat, config.allClocksRelative, at, names.zip(zones), hour24, away),
+            )
         }) { Text(stringResource(R.string.clock_copy_times)) }
         OutlinedButton(onClick = {
             copy(context, ClockFormats.discord(at, DiscordStyle.of(config.discordStyle) ?: DiscordStyle.LONG_DATE_TIME))

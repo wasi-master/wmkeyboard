@@ -9,7 +9,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -41,6 +43,9 @@ internal fun ClockToolSettings(onNavigate: (String) -> Unit) {
     val config by ClockPrefs.state(context).collectAsState()
     val defaults = remember { ClockConfig() }
     fun set(change: (ClockConfig) -> ClockConfig) = ClockPrefs.update(context, change)
+    val ownFormats = config.customFormats.map { it to clockTemplateLabel(it) }
+    var editingFormats by remember { mutableStateOf(false) }
+    if (editingFormats) ClockFormatsDialog { editingFormats = false }
 
     SettingsGroup {
         item {
@@ -118,11 +123,37 @@ internal fun ClockToolSettings(onNavigate: (String) -> Unit) {
             ChoiceSetting(
                 title = R.string.clock_insert_format_title,
                 subtitle = stringResource(R.string.clock_insert_format_subtitle),
-                options = InsertFormat.entries.map { it.id to stringResource(insertFormatLabel(it)) },
+                options = InsertFormat.entries.map { it.id to stringResource(insertFormatLabel(it)) } + ownFormats,
                 selected = config.insertFormat,
                 default = defaults.insertFormat,
                 info = stringResource(R.string.clock_insert_format_info),
             ) { v -> set { it.copy(insertFormat = v) } }
+        }
+        item(level = SettingLevel.STANDARD) {
+            NavRow(
+                R.string.clock_own_formats_title,
+                subtitle = stringResource(R.string.clock_own_formats_subtitle),
+                value = config.customFormats.size.takeIf { it > 0 }?.toString(),
+            ) { editingFormats = true }
+        }
+        item(visible = ownFormats.isNotEmpty(), level = SettingLevel.STANDARD) {
+            ChoiceSetting(
+                title = R.string.clock_all_format_title,
+                subtitle = stringResource(R.string.clock_all_format_subtitle),
+                options = listOf("" to stringResource(R.string.clock_all_format_line)) + ownFormats,
+                selected = config.allClocksFormat,
+                default = defaults.allClocksFormat,
+                info = stringResource(R.string.clock_all_format_info),
+            ) { v -> set { it.copy(allClocksFormat = v) } }
+        }
+        item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.clock_all_relative_title,
+                stringResource(R.string.clock_all_relative_subtitle),
+                config.allClocksRelative,
+                default = defaults.allClocksRelative,
+                info = stringResource(R.string.clock_all_relative_info),
+            ) { v -> set { it.copy(allClocksRelative = v) } }
         }
     }
 

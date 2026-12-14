@@ -16,6 +16,7 @@ import com.wasimaster.wmkeyboard.core.clock.ClockPrefs
 import com.wasimaster.wmkeyboard.core.clock.ClockSounds
 import com.wasimaster.wmkeyboard.core.clock.ClockStore
 import com.wasimaster.wmkeyboard.core.clock.ClockTab
+import com.wasimaster.wmkeyboard.core.clock.ClockTemplate
 import com.wasimaster.wmkeyboard.core.clock.DateMath
 import com.wasimaster.wmkeyboard.core.clock.HistoryEntry
 import com.wasimaster.wmkeyboard.core.clock.HistoryKind
@@ -275,6 +276,14 @@ internal class ClockController(
                 insertText(formatFor(action.zoneId, action.format, action.at ?: insertAt(action.zoneId, now)))
                 _state.update { it.copy(insertZone = null, insertWhen = null) }
             }
+            is ClockAction.InsertOwn -> {
+                insertText(ownFormat(action.zoneId, action.template, insertAt(action.zoneId, now)))
+                _state.update { it.copy(insertZone = null, insertWhen = null) }
+            }
+            is ClockAction.SetDefaultOwn -> {
+                haptic()
+                ClockPrefs.update(app) { it.copy(insertFormat = action.template) }
+            }
             is ClockAction.InsertDiscord -> {
                 insertText(ClockFormats.discord(insertAt(action.zoneId, now), action.style))
                 _state.update { it.copy(insertZone = null, insertWhen = null) }
@@ -284,7 +293,16 @@ internal class ClockController(
                 ClockPrefs.update(app) { it.copy(insertFormat = InsertFormat.DISCORD.id, discordStyle = action.style.code.toString()) }
             }
             is ClockAction.SetInsertWhen -> _state.update { it.copy(insertWhen = action.at) }
-            is ClockAction.InsertDefault -> insertText(formatFor(action.zoneId, _state.value.insertFormat, now))
+            is ClockAction.InsertDefault -> {
+                val own = _state.value.ownDefault
+                insertText(
+                    if (own != null) {
+                        ownFormat(action.zoneId, own, now)
+                    } else {
+                        formatFor(action.zoneId, _state.value.insertFormat, now)
+                    },
+                )
+            }
             is ClockAction.SetDefaultFormat -> {
                 haptic()
                 ClockPrefs.update(app) { it.copy(insertFormat = action.format.id) }
@@ -626,6 +644,20 @@ internal class ClockController(
             discordStyle = _state.value.discordStyle,
         )
 
+    /** One of the user's own formats for [zoneId]'s clock. */
+    private fun ownFormat(zoneId: String, template: String, at: Long): String =
+        ClockTemplate.render(template, at, zoneFor(zoneId), _state.value.hour24, placeName(zoneId), ::relativeTo)
+
+    /** "now" within the minute, else Android's own "in 3 hours". */
+    private fun relativeTo(at: Long): String {
+        val now = System.currentTimeMillis()
+        return if (kotlin.math.abs(at - now) < DateUtils.MINUTE_IN_MILLIS) {
+            context.getString(R.string.ime_clock_relative_now)
+        } else {
+            DateUtils.getRelativeTimeSpanString(at, now, DateUtils.MINUTE_IN_MILLIS).toString()
+        }
+    }
+
     /** The moment the insert sheet picked on [zoneId]'s clock, or [now]. */
     private fun insertAt(zoneId: String, now: Long): Long =
         _state.value.insertWhen?.let { w -> ClockFormats.atLocal(now, zoneFor(zoneId), w.dayOffset, w.hour, w.minute) } ?: now
@@ -634,7 +666,10 @@ internal class ClockController(
     private fun conversionLine(at: Long): String {
         val places = listOf(placeName("") to TimeZone.getDefault()) +
             _state.value.config.shownZones(at).map { placeName(it.zoneId) to TimeZone.getTimeZone(it.zoneId) }
-        return ClockFormats.conversionLine(at, places, _state.value.hour24)
+        val config = _state.value.config
+        return ClockFormats.everyClock(
+            config.allClocksFormat, config.allClocksRelative, at, places, _state.value.hour24, ::relativeTo,
+        )
     }
 
     fun plannerDay(now: Long): PlannerDay {

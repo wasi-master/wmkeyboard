@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.clock.ClockFormats
+import com.wasimaster.wmkeyboard.core.clock.ClockTemplate
 import com.wasimaster.wmkeyboard.core.clock.DiscordStyle
 import com.wasimaster.wmkeyboard.core.clock.IcuZoneNames
 import com.wasimaster.wmkeyboard.core.clock.InsertFormat
@@ -528,7 +529,7 @@ private fun ZoneMenuChips(zone: WorldZone, ui: ClockUi, act: (ClockAction) -> Un
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PillButton(
-            stringResource(formatLabel(ui.insertFormat)),
+            stringResource(if (ui.ownDefault != null) R.string.ime_clock_format_own else formatLabel(ui.insertFormat)),
             icon = Icons.Outlined.ContentPaste,
             primary = true,
             height = 30.dp,
@@ -619,9 +620,21 @@ private fun InsertSheet(zoneId: String, now: Long, ui: ClockUi, act: (ClockActio
                 FormatChip(
                     label = stringResource(formatLabel(format)),
                     text = text,
-                    selected = format == ui.insertFormat,
+                    selected = ui.ownDefault == null && format == ui.insertFormat,
                     onClick = { act(ClockAction.Insert(zoneId, format)) },
                     onLongClick = { act(ClockAction.SetDefaultFormat(format)) },
+                )
+            }
+            ui.config.customFormats.forEach { template ->
+                val text = remember(template, tick, zoneId, ui.hour24, place) {
+                    ClockTemplate.render(template, at, tz, ui.hour24, place, relative).trim().replace('\n', ' ')
+                }
+                FormatChip(
+                    label = stringResource(R.string.ime_clock_format_own),
+                    text = text,
+                    selected = template == ui.ownDefault,
+                    onClick = { act(ClockAction.InsertOwn(zoneId, template)) },
+                    onLongClick = { act(ClockAction.SetDefaultOwn(template)) },
                 )
             }
         }
@@ -644,7 +657,7 @@ private fun InsertSheet(zoneId: String, now: Long, ui: ClockUi, act: (ClockActio
                 FormatChip(
                     label = stringResource(discordLabel(style)) + " · :" + style.code,
                     text = text,
-                    selected = ui.insertFormat == InsertFormat.DISCORD && style == ui.discordStyle,
+                    selected = ui.ownDefault == null && ui.insertFormat == InsertFormat.DISCORD && style == ui.discordStyle,
                     onClick = { act(ClockAction.InsertDiscord(zoneId, style)) },
                     onLongClick = { act(ClockAction.SetDefaultDiscord(style)) },
                 )

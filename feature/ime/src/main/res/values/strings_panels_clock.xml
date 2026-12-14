@@ -53,6 +53,8 @@
     <string name="ime_clock_format_relative">Relative</string>
     <string name="ime_clock_format_discord">Discord</string>
     <string name="ime_clock_format_unix">Unix time</string>
+    <!-- A time format the user wrote, such as "{time} in {city}". -->
+    <string name="ime_clock_format_own">Your own</string>
     <string name="ime_clock_when_now">Now</string>
     <string name="ime_clock_when_pick">Another time</string>
     <string name="ime_clock_discord_header">Discord shows these in each reader\'s own time zone</string>

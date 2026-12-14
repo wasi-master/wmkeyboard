@@ -54,7 +54,7 @@ class LayoutJsonSchemaDriftTest {
         // Not a property of its own: it is the labels of the three above.
         assertEquals(null, key.property("textLabels"))
         assertTrue("shift" in LayoutJsonSchema.action.variants)
-        assertEquals(listOf("tool", "custom"), LayoutJsonSchema.action.variants.getValue("tool").properties.map { it.name })
+        assertEquals(listOf("tool", "custom", "format"), LayoutJsonSchema.action.variants.getValue("tool").properties.map { it.name })
         assertEquals(
             listOf("left", "up", "right", "down", "up_left", "up_right", "down_left", "down_right"),
             ((key.property("flick")!!.shape as MapShape).key as EnumShape).values,

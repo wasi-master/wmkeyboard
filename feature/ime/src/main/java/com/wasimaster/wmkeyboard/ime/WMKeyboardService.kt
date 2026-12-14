@@ -15322,7 +15322,13 @@ open class WMKeyboardService : InputMethodService() {
             is KeyAction.Tool -> (key.action as KeyAction.Tool).let { bound ->
                 // One of the user's own buttons (#1300), else the tool.
                 val custom = bound.custom
-                if (custom != null) onCustomButtonTap(custom) else runToolFromKey(bound.tool)
+                val format = bound.format
+                when {
+                    custom != null -> onCustomButtonTap(custom)
+                    // A timestamp in a format of this key's own (#1852).
+                    bound.tool == ToolbarTool.TIMESTAMP && format != null -> insertTimestamp(format)
+                    else -> runToolFromKey(bound.tool)
+                }
             }
             // One of the user's secondary layouts, shown over the letters the
             // way ?123 shows the symbols; a second press takes it down again.
@@ -26976,23 +26982,32 @@ open class WMKeyboardService : InputMethodService() {
      * sheet is set to, on the phone's own time zone. "Relative" would only
      * ever say "now", so it types the date and time instead. Inserted as a
      * block, so the first Backspace takes it back whole.
+     *
+     * [keyFormat] is a key's own format (#1852) in place of the tool's. Its
+     * day and month names are in the language being typed, since a key sits on
+     * one language's layout: the Arabic board's key writes the date in Arabic.
      */
-    private fun insertTimestamp() {
+    private fun insertTimestamp(keyFormat: String? = null) {
         val config = com.wasimaster.wmkeyboard.core.clock.ClockPrefs.get(this)
-        val format = com.wasimaster.wmkeyboard.core.clock.InsertFormat.of(config.insertFormat)
-            ?.takeIf { it != com.wasimaster.wmkeyboard.core.clock.InsertFormat.RELATIVE }
-            ?: com.wasimaster.wmkeyboard.core.clock.InsertFormat.DATE_TIME
+        val choice = (keyFormat ?: config.insertFormat)
+            .takeIf { it != com.wasimaster.wmkeyboard.core.clock.InsertFormat.RELATIVE.id }
+            ?: com.wasimaster.wmkeyboard.core.clock.InsertFormat.DATE_TIME.id
         val zone = TimeZone.getDefault()
-        val text = com.wasimaster.wmkeyboard.core.clock.ClockFormats.format(
-            format,
+        val phone = Locale.getDefault()
+        val typing = Locale.forLanguageTag(_uiState.value.language.localeTag)
+        val text = com.wasimaster.wmkeyboard.core.clock.ClockFormats.typed(
+            choice,
             System.currentTimeMillis(),
             zone,
             hour24 = config.hour24 ?: android.text.format.DateFormat.is24HourFormat(this),
             place = zone.id.substringAfterLast('/').replace('_', ' '),
-            relative = { "" },
+            relative = { getString(R.string.ime_clock_relative_now) },
+            // The phone's own when it is the same language, for its country's digits and date order.
+            locale = if (keyFormat == null || typing.language.isEmpty() || typing.language == phone.language) phone else typing,
             discordStyle = com.wasimaster.wmkeyboard.core.clock.DiscordStyle.of(config.discordStyle)
                 ?: com.wasimaster.wmkeyboard.core.clock.DiscordStyle.LONG_DATE_TIME,
         )
+        if (text.isEmpty()) return
         commitPastedToField(text)
     }
 

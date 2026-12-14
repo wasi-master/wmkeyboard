@@ -295,6 +295,48 @@ class ClockLogicTest {
     }
 
     @Test
+    fun ownFormatsFillTheirTokens() {
+        val t = at(kolkata, 2026, 12, 14, 13, 51)
+        fun say(template: String, locale: java.util.Locale = java.util.Locale.US) =
+            ClockFormats.typed(template, t, kolkata, true, "Kolkata", { "in 3 hours" }, locale)
+        assertEquals("Monday, December 14, 2026", say("{date}"))
+        assertEquals("13:51 in Kolkata. ", say("{time} in {city}. "))
+        assertEquals("Kolkata: 1:51 PM\n", say("{city}: {time12}\\n"))
+        assertEquals("14/12/26 in 3 hours", say("{date:dd/MM/yy} {relative}"))
+        assertEquals("UTC+5:30 {nope}", say("{offset} {nope}"))
+        // An id is not a template, and one nobody knows still types a time.
+        assertFalse(ClockTemplate.isTemplate(InsertFormat.DATE_LONG.id))
+        assertFalse(ClockTemplate.isTemplate("{nope}"))
+        assertEquals(say(InsertFormat.DATE_TIME.id), say("from_a_newer_build"))
+    }
+
+    @Test
+    fun everyClockInAFormatOfItsOwn() {
+        val t = at(london, 2026, 10, 14, 15, 0)
+        val places = listOf("London" to london, "Kolkata" to kolkata)
+        fun say(template: String, relative: Boolean, now: Long) =
+            ClockFormats.everyClock(template, relative, t, places, true, { "in 3 hours" }, java.util.Locale.US, now)
+        assertEquals("London: 15:00\nKolkata: 19:30", say("{city}: {time}\\n", false, t))
+        assertEquals("15:00 in London. 19:30 in Kolkata.", say("{time} in {city}. ", false, t))
+        assertEquals("15:00 London = 19:30 Kolkata (in 3 hours)", say("", true, t - 3 * 3_600_000L))
+        // The time now is not off at all.
+        assertEquals("15:00 London = 19:30 Kolkata", say("", true, t))
+    }
+
+    @Test
+    fun anOwnFormatTakesItsUsesAlong() {
+        val config = ClockConfig().withCustomFormat(null, "{time}").copy(insertFormat = "{time}", allClocksFormat = "{time}")
+        val changed = config.withCustomFormat("{time}", "{time12}")
+        assertEquals(listOf("{time12}"), changed.customFormats)
+        assertEquals("{time12}", changed.insertFormat)
+        assertEquals("{time12}", changed.allClocksFormat)
+        val gone = changed.withCustomFormat("{time12}", null)
+        assertEquals(emptyList<String>(), gone.customFormats)
+        assertEquals(InsertFormat.TIME_PLACE.id, gone.insertFormat)
+        assertEquals("", gone.allClocksFormat)
+    }
+
+    @Test
     fun dayShiftAndDelta() {
         val t = at(london, 2026, 10, 14, 22, 0)
         assertEquals(1, ClockFormats.dayShift(t, kolkata, london))

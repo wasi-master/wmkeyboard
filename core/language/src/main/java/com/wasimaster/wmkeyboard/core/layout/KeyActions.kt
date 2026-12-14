@@ -209,6 +209,14 @@ sealed interface KeyAction {
          * key for a build that has never heard of custom buttons.
          */
         val custom: String? = null,
+        /**
+         * What the Timestamp tool types from this key (#1852): one of the
+         * clock's formats by its id (`date_long`, `hijri`, …) or a template of
+         * the author's own, such as `{time12}`. Kept on the key, so a layout
+         * can have a key for each and takes them along when it is shared.
+         * Null types the clock's default format; no other tool reads it.
+         */
+        val format: String? = null,
     ) : KeyAction
 
     /**

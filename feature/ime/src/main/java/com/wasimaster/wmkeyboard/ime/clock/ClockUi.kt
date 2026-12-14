@@ -4,6 +4,7 @@ import com.wasimaster.wmkeyboard.core.clock.Alarm
 import com.wasimaster.wmkeyboard.core.clock.ClockConfig
 import com.wasimaster.wmkeyboard.core.clock.ClockData
 import com.wasimaster.wmkeyboard.core.clock.ClockTab
+import com.wasimaster.wmkeyboard.core.clock.ClockTemplate
 import com.wasimaster.wmkeyboard.core.clock.DateMath
 import com.wasimaster.wmkeyboard.core.clock.DiscordStyle
 import com.wasimaster.wmkeyboard.core.clock.HistoryEntry
@@ -57,6 +58,9 @@ data class ClockUi(
     val hour24: Boolean get() = config.is24(systemHour24)
 
     val insertFormat: InsertFormat get() = InsertFormat.of(config.insertFormat) ?: InsertFormat.TIME_PLACE
+
+    /** The default format when it is one of the user's own, which [insertFormat] cannot name. */
+    val ownDefault: String? get() = config.insertFormat.takeIf(ClockTemplate::isTemplate)
 
     val discordStyle: DiscordStyle get() = DiscordStyle.of(config.discordStyle) ?: DiscordStyle.LONG_DATE_TIME
 }
@@ -160,6 +164,12 @@ sealed interface ClockAction {
     data class Insert(val zoneId: String, val format: InsertFormat, val at: Long? = null) : ClockAction
     data class InsertDefault(val zoneId: String) : ClockAction
     data class SetDefaultFormat(val format: InsertFormat) : ClockAction
+
+    /** Types one of the user's own formats ([ClockTemplate]). */
+    data class InsertOwn(val zoneId: String, val template: String) : ClockAction
+
+    /** Makes one of the user's own formats the default. */
+    data class SetDefaultOwn(val template: String) : ClockAction
     data class InsertDiscord(val zoneId: String, val style: DiscordStyle) : ClockAction
 
     /** Makes [style] the Discord style and Discord the default format. */

@@ -5,6 +5,7 @@ sidebar:
   order: 15.7
 ---
 
+import KeyCap from '@components/KeyCap.astro';
 import SettingsPath from '@components/SettingsPath.astro';
 
 The **Clock** tool is a full clock app that lives in the keyboard. It keeps the time in the cities you care about, rings alarms and timers, runs a stopwatch, finds a meeting time that suits people in several time zones, counts days between dates, and keeps a history of all of it. And because it sits on a keyboard, every time it shows can go into the text you are writing, in the form you pick.
@@ -60,9 +61,33 @@ Every chip types the time now unless you pick another. **Another time** above th
 
 Hold a chip to make it the default. Holding a Discord chip makes Discord the default in that style. After that, holding your own clock types the default straight away, without opening the chips, and the default is the first chip when you hold a city. **Insert all clocks**, the round button beside **Add a city**, types one line with every clock: `14:05 London = 9:05 New York = 18:35 Kolkata`. A city whose date is different from yours gets its weekday, so nobody turns up a day early.
 
+### Formats of your own
+
+*New in 0.6.9.* When none of the formats fit, write one under <SettingsPath path="Tools / Clock / Your own formats" />. Tap **Add** and write the text, with a word in braces for each part that changes; the buttons under the field put them in for you, and the line under the field shows what the format types now. `{time} in {city}. ` gives `14:05 in Tokyo. `.
+
+| Write | And it types |
+|---|---|
+| `{time}` | The time, 12-hour or 24-hour as **Hour format** says |
+| `{time12}`, `{time24}` | The time, always 12-hour or always 24-hour |
+| `{city}` | The name on the clock, your own if you renamed it |
+| `{date}` | `Monday, December 14, 2026` |
+| `{shortdate}` | `Mon, Dec 14` |
+| `{weekday}` | `Monday` |
+| `{hijri}` | `Rajab 5, 1448 AH` |
+| `{offset}` | `UTC+9` |
+| `{relative}` | `in 3 hours`, or `now` |
+| `{iso}`, `{unix}` | As in the table above |
+| `{date:pattern}`, `{hijri:pattern}` | A date in a [pattern](/tools/snippets/#template-variables) you write, such as `{date:d MMMM yyyy}` |
+
+Type `\n` for a new line. Your formats follow the others in the row of chips, where a hold makes one the default, and they're in the **Default format** list too. Changing a format in the list changes it wherever the Clock tool uses it.
+
+**Format for all clocks** gives **Insert all clocks** and the planner's **Insert** one of your formats in place of the usual line. It's typed once for each city, so `{city}: {time}\n` writes a list with a city to a line. **How far off, at the end** adds `(in 3 hours)` after the last city when the planner types a time that isn't now.
+
 ### The Timestamp tool
 
 **Timestamp** is a separate tool that types the time now in one tap, with no panel to open. It uses the default format you set by holding a chip, in your phone's own time zone, so a format you picked for logs or Discord is one tap away from the toolbar, a key or a swipe. While the default is Relative it types the date and time instead, since "now" says nothing. The first **Backspace** after it takes the whole timestamp back, the same as after a paste. It's off until you add it from **Tools**, and it lives in the Utilities group beside the Clock.
+
+In your own layout, a key or an entry of its press and hold popup can have a format to itself, so <KeyCap>d</KeyCap> can type the full date, <KeyCap>h</KeyCap> the Hijri date and <KeyCap>t</KeyCap> the 12-hour time. New in 0.6.9. In the [layout editor](/languages/custom-layouts/#editing-a-key), tap the key, then **Add an action** under **Press and hold**, search for **Timestamp**, and pick the format, or write one. Such a key writes its day and month names in the language of the layout it's on: on an Arabic layout, ت can type today's date in Arabic. The format is saved in the layout, so it goes along when you share it.
 
 ## Alarms
 
@@ -174,6 +199,9 @@ A timer stopped within its first five seconds, or a stopwatch reset before five 
 | **Sort cities by time** | Lists the world clocks earliest time first, and the move buttons go | Off |
 | **Cities in a grid** | The city tiles two to a row under your own clock instead of on a sideways carousel. A city's chips and the ways to type its time open under its row | Off |
 | **Default format** | What a hold on your own clock types, and the first button when you hold a city | Time and place |
+| **Your own formats** | [Formats you write](#formats-of-your-own), such as `{time} in {city}` | None |
+| **Format for all clocks** *(shown once you have a format of your own)* | What **Insert all clocks** and the planner type for each city | One line |
+| **How far off, at the end** | Ends a time the planner types with how long until it | Off |
 | **Sound and vibration** | Play Store build only: opens Android's settings for the alarm notification, which plays the ring there | |
 | **Alarm sound** | Any sound from Android's picker, or silent (vibrate only). Not in the Play Store build | Default alarm sound |
 | **Timer sound** | The same, for timers. Not in the Play Store build | Same as alarms |
