@@ -71,7 +71,7 @@ class TranslateServerClientTest {
         assertEquals("hunyuan-mt", body["model"]!!.jsonPrimitive.content)
         val messages = body["messages"]!!.jsonArray
         assertEquals("system", messages[0].jsonObject["role"]!!.jsonPrimitive.content)
-        assertTrue(messages[0].jsonObject["content"]!!.jsonPrimitive.content.contains("French (fr)"))
+        assertTrue(messages[0].jsonObject["content"]!!.jsonPrimitive.content.contains("[fr]"))
         assertEquals("Hello", messages[1].jsonObject["content"]!!.jsonPrimitive.content)
         assertEquals(NetSource.TRANSLATE, NetLog.rows().first().source)
     }
@@ -106,10 +106,12 @@ class TranslateServerClientTest {
     @Test
     fun `the instruction names both languages when the source is picked`() {
         val auto = TranslateServerClient.systemPrompt("zh-CN", TranslateClient.AUTO)
-        assertTrue(auto.contains("into Chinese (Simplified) (zh-CN)"))
+        assertTrue(auto.contains("into Chinese (Simplified) [zh-CN]"))
         assertTrue(auto.contains("from the language it is written in"))
         val picked = TranslateServerClient.systemPrompt("en", "bn")
-        assertTrue(picked.contains("from Bengali (bn) into English (en)"))
+        assertTrue(picked.contains("from Bengali (বাংলা, Bengali script) [bn] into English [en]"))
+        val tigrinya = TranslateServerClient.systemPrompt("ti", TranslateClient.AUTO)
+        assertTrue(tigrinya.contains("into Tigrinya (ትግርኛ, Ethiopic script, not Amharic) [ti]"))
     }
 
     @Test
