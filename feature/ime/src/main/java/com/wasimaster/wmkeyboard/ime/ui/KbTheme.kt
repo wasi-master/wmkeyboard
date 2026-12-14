@@ -61,6 +61,7 @@ import com.wasimaster.wmkeyboard.core.layout.language
 import com.wasimaster.wmkeyboard.core.layout.resolveLayout
 import com.wasimaster.wmkeyboard.core.fonts.LayoutFonts
 import com.wasimaster.wmkeyboard.core.emoji.EmojiFontShaping
+import com.wasimaster.wmkeyboard.core.settings.AnimationSettings
 import com.wasimaster.wmkeyboard.core.settings.withRotation
 import com.wasimaster.wmkeyboard.core.settings.axesFor
 import com.wasimaster.wmkeyboard.core.theme.FontRole
@@ -617,10 +618,11 @@ internal fun KbTheme.withTrailColor(color: GlideTrailColor): KbTheme = when (col
 
 /**
  * The touch bloom as the keyboard draws it: off under reduce motion and power
- * saving (which sets it), since there is no still picture of a touch.
+ * saving (which sets it), since there is no still picture of a touch. The key
+ * motion picked under Appearance > Animations goes over the theme's.
  */
 internal val KbTheme.liveTouchBloom: KbTouchBloom?
-    get() = touchBloom?.takeIf { motion.themeEffects }
+    get() = withOwnKeyPress(touchBloom?.takeIf { motion.themeEffects }, motion.animations)
 
 /**
  * The font motion as the keyboard runs it: off under reduce motion and power
@@ -759,6 +761,8 @@ data class KbMotion(
      * stops them, through [KbTheme.boardEffectStill] and the nulled looks.
      */
     val themeEffects: Boolean = true,
+    /** The animations picked under Appearance > Animations (#1860). All off here is off everywhere. */
+    val animations: AnimationSettings = AnimationSettings(),
 ) {
     companion object {
         /** Everything still. */
@@ -787,6 +791,7 @@ data class KbMotion(
                     languageSwitch = settings.accessibility.languageSwitchMotion,
                     autopilot = settings.layoutBehavior.autopilotAnimate,
                     toolResults = settings.accessibility.toolResultMotion,
+                    animations = settings.accessibility.animations,
                 )
             }
     }

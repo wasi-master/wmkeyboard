@@ -2314,6 +2314,8 @@ data class AccessibilitySettings(
      * [KeyboardSettings.reduceMotion] stills these as well, either way.
      */
     val themeMotion: Boolean = true,
+    /** The optional animations of Appearance > Animations (#1860); see [AnimationSettings]. */
+    val animations: AnimationSettings = AnimationSettings(),
 )
 
 /** How long, in seconds, [ToolbarBehavior.keepToolsSeconds] can be set to. */
@@ -17014,6 +17016,7 @@ class SettingsRepository(private val context: Context) {
             toolResultMotion = p[TOOL_RESULT_MOTION] ?: defaults.accessibility.toolResultMotion,
             themeEffectsWithReduceMotion = p[THEME_EFFECTS_WITH_REDUCE_MOTION]
                 ?: defaults.accessibility.themeEffectsWithReduceMotion,
+            animations = AnimationPrefs.read(p, defaults.accessibility.animations),
         )
 
     private fun readCorrection(p: Preferences, defaults: KeyboardSettings) =
@@ -26363,6 +26366,13 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setThemeEffectsWithReduceMotion(value: Boolean) =
         editPrefs { it[THEME_EFFECTS_WITH_REDUCE_MOTION] = value }
+
+    /**
+     * Changes one thing on Appearance > Animations. [change] sees what is
+     * stored now, so two quick picks never undo each other.
+     */
+    suspend fun updateAnimations(change: (AnimationSettings) -> AnimationSettings) =
+        editPrefs { AnimationPrefs.update(it, change) }
 
     suspend fun setNumberRow(value: Boolean) =
         editPrefs { it[NUMBER_ROW] = value }

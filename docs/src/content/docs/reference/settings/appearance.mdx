@@ -9,7 +9,7 @@ import PhoneFrame from '@components/PhoneFrame.astro';
 import SettingsPath from '@components/SettingsPath.astro';
 import Shot from '@components/Shot.astro';
 
-The Appearance screen is where the keyboard's look comes together. It's the hub for the theme, font and icon pickers, and for three pages of its own: Keys, which shapes the keys themselves, Toolbar, the bar above them, and Toolbox.
+The Appearance screen is where the keyboard's look comes together. It's the hub for the theme, font and icon pickers, and for four pages of its own: Keys, which shapes the keys themselves, Toolbar, the bar above them, Toolbox, and Animations.
 
 <PhoneFrame caption="The Appearance settings screen, showing Style, Keys, and Toolbar.">
 <Shot id="reference/settings/appearance-overview" alt="The Appearance settings screen, showing Style, Keys, and Toolbar." />
@@ -187,6 +187,37 @@ The toolbox is the grid of every tool behind the toolbar's grid button. It is a 
 | Search order before typing | Your order / Most used / Recently used / A to Z | Your order | How the toolbox search lists every tool before you type anything. Once you type, the names that start with what you typed come first. Only shown while Toolbox search is on. |
 | Press and hold the toolbox button | Default / Does nothing / any tool / your buttons | Default (opens this page) | What a hold on the toolbox button does, on the toolbar and beside the suggestions alike. By default it opens this page. Pick a tool to run that tool instead, one of your own buttons, or **Does nothing** for a hold that only buzzes. The same picker as a tool's [Press and hold on the toolbar](/tools/overview/#hold-a-tool-for-a-second-action). |
 | Reset toolbox *(shown only once something on this screen has moved)* | Button (confirms first) | n/a | Puts the grid layout, columns, paging, label size, the search button and its position, both orders and the toolbox button's hold back to their defaults. The order of the tools, and which tools are switched on, are not affected. |
+
+## Animations
+
+<SettingsPath path="Appearance / Animations" />
+
+Optional animations for the words you are offered, the keys, and what opens over them. Everything here is off until you pick it, except the way panels open, which starts on the motion panels have always had. Each choice is a small tile that plays its animation, at the speed you set. Tap a tile to pick it and see it play again.
+
+| Setting | Options | Default |
+|---|---|---|
+| Suggestions | Off, Soft wave, Bounce, Shrink pop, Zoom pop, Wobble, Slide wave | Off |
+| Key press | From the theme, Sink, Grow, Shrink, Rise, Tilt, Jelly, Pop, Squish, Fade | From the theme |
+| Key press strength *(shown only once a key press is picked)* | Slider, 10–100% | 50% |
+| Key popup | Off, Bounce, Zoom from a point, Slide, Fade | Off |
+| Keyboard opening | Off, Spring launch, Domino, Shockwave, Cascading rows, Split apart, Origami, Rain, Zoom, Slide, Fade | Off |
+| Letters, symbols and numbers | Off, Key wave, Key wave with zoom, From the middle, Split apart, Flip, Cascading rows, Sweeping rows, Zoom, Slide, Fade | Off |
+| Panels | Off, Grow, Slide, Zoom, Flip, Fade | Grow |
+| Animation speed | Slider, ×0.50–×2.00 | ×1.00 |
+
+**Suggestions** plays on a word of the suggestion strip when the word changes, each word a moment after the one before it. A word that stays the same holds still.
+
+**Key press** moves the key under your finger on every theme. A theme can also have a key motion of its own, under [Touch bloom](/themes/editor/#touch-bloom) in the theme editor. **From the theme** leaves it to that, and anything else replaces it, while the theme's light stays.
+
+**Key popup** is how the bubble over a pressed key opens. The bubble itself is turned on under [Key press](/reference/settings/keypress/#key-popup).
+
+**Keyboard opening** plays once each time the keyboard comes up. You don't have to wait for it: each key takes your tap at its own place while it is still on its way there.
+
+**Letters, symbols and numbers** plays when the keys change to another layer or another layout. Shift never plays it. If **Animate language switch** is on under [Accessibility](/reference/settings/accessibility/#motion), a change of language plays that one instead.
+
+**Panels** picks how emoji, the clipboard and the tools open and close. **Grow** opens a panel out of the button you tapped. **Off** is the same switch as **Animate panels** under Accessibility.
+
+**Reduce motion**, the phone's own **Remove animations** and the Animations switch of [power saving](/typing/power-saving/) stop all of these, and the tiles hold still while Reduce motion or Remove animations is on. Your choices are kept.
 
 ## Details & edge cases
 

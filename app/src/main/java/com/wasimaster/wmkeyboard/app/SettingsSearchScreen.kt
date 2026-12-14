@@ -43,6 +43,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Animation
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Assistant
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Dns
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VolunteerActivism
@@ -873,6 +874,7 @@ internal object SettingsRouteIcons {
         "languages" to { Icons.Outlined.Language },
         "appearance" to { Icons.Outlined.Palette },
         "appearance/keys" to { Icons.Outlined.RoundedCorner },
+        "appearance/animations" to { Icons.Outlined.Animation },
         "appearance/toolbar" to { Icons.Outlined.ViewDay },
         "appearance/toolbox" to { Icons.Outlined.Apps },
         "appearance/toolbox/arrange" to { Icons.Outlined.Reorder },

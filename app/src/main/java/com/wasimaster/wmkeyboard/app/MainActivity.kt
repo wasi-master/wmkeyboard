@@ -1825,6 +1825,15 @@ private fun SettingsNavGraph(
                 AppearanceKeysSettings(repository, settings)
             }
         }
+        composable(ANIMATIONS_ROUTE) {
+            SettingsScreen(
+                stringResource(R.string.animations_title),
+                { navController.popBackStack() },
+                route = ANIMATIONS_ROUTE,
+            ) {
+                AnimationsScreen(repository, settings)
+            }
+        }
         composable("appearance/toolbar") {
             SettingsScreen(
                 stringResource(R.string.appearance_toolbar_section_title),
@@ -2986,6 +2995,7 @@ private fun SettingsNavGraph(
                     onOpenLayout = { navController.navigate("layout") },
                     onOpenKeyPress = { navController.navigate("keypress") },
                     onOpenAppearance = { navController.navigate("appearance") },
+                    onOpenAnimations = { navController.navigate(ANIMATIONS_ROUTE) },
                 )
             }
         }

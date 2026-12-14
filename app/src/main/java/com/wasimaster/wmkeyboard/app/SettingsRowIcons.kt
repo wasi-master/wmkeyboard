@@ -3221,6 +3221,15 @@ internal object SettingsRowIcons {
         put(R.string.toolai_typing_tests_completed_title) { Icons.Outlined.MilitaryTech }
         put(R.string.toolai_typing_recent_average_title) { Icons.Outlined.Speed }
         put(R.string.typing_otp_redacted_title) { Icons.Outlined.Password }
+        put(R.string.animations_title) { Icons.Outlined.Animation }
+        put(R.string.animations_suggestions_title) { Icons.Outlined.Subtitles }
+        put(R.string.animations_key_press_title) { Icons.Outlined.TouchApp }
+        put(R.string.animations_key_press_strength_title) { Icons.Outlined.Tune }
+        put(R.string.animations_key_popup_title) { Icons.Outlined.Preview }
+        put(R.string.animations_opening_title) { Icons.Outlined.Keyboard }
+        put(R.string.animations_layers_title) { Icons.Outlined.SwapHoriz }
+        put(R.string.animations_panels_title) { Icons.Outlined.ViewStream }
+        put(R.string.animations_speed_title) { Icons.Outlined.Speed }
         put(R.string.keypress_hint_source_title) { Icons.Outlined.Subtitles }
         put(R.string.layout_editor_key_hint_source_title) { Icons.Outlined.Subtitles }
         put(R.string.layout_editor_hint_source_title) { Icons.Outlined.Subtitles }

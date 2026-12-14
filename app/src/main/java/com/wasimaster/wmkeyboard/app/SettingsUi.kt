@@ -395,6 +395,7 @@ internal val SettingsRouteColors: Map<String, Color> = mapOf(
     "languages" to Color(0xFF66BB6A),
     "appearance" to Color(0xFFEC407A),
     "appearance/keys" to Color(0xFFEC407A),
+    "appearance/animations" to Color(0xFFEC407A),
     "appearance/toolbar" to Color(0xFFEC407A),
     "appearance/toolbox" to Color(0xFFEC407A),
     "appearance/toolbox/arrange" to Color(0xFFEC407A),

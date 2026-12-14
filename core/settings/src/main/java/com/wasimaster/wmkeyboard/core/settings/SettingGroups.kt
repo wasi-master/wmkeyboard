@@ -58,6 +58,7 @@ enum class SettingGroup(val id: String, private vararg val starts: String) {
     /** The theme in use, fonts, icons and colours. The user's own themes are a part of their own. */
     APPEARANCE(
         "appearance",
+        "animation_",
         "app_colors_", "auto_theme_", "board_corner", "board_inverse_corner", "bold_key_labels", "color_vision_filter",
         "colored_tool_icons", "custom_bengali_font_name", "custom_font_name", "custom_script_font_names",
         "custom_themes", "dynamic_color", "font_axes", "font_scale", "high_contrast_keys", "hint_", "icon_",

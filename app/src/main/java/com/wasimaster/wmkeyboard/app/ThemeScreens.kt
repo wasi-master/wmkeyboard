@@ -10115,7 +10115,7 @@ private fun touchRingLabel(value: TouchRingMode): Int = when (value) {
     TouchRingMode.BOTH -> R.string.theme_glide_trail_ring_both_label
 }
 
-private fun keyPressMotionLabel(value: KeyPressMotion): Int = when (value) {
+internal fun keyPressMotionLabel(value: KeyPressMotion): Int = when (value) {
     KeyPressMotion.SINK -> R.string.theme_touch_bloom_motion_sink_label
     KeyPressMotion.GROW -> R.string.theme_touch_bloom_motion_grow_label
     KeyPressMotion.SHRINK -> R.string.theme_touch_bloom_motion_shrink_label

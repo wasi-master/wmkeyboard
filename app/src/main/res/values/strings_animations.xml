@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+           xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- Appearance > Animations: optional animations of the keyboard, each
+         picked from a grid of small moving previews. -->
+    <string name="animations_title">Animations</string>
+    <string name="animations_subtitle">How words, keys and panels move</string>
+
+    <!-- Shown while Reduce motion, or the phone's own setting, holds everything still. -->
+    <string name="animations_held_body">Reduce motion is on, so none of these play. Your choices are kept for when you turn it off.</string>
+    <string name="animations_held_system_body">Your phone is set to remove animations, so none of these play. Your choices are kept for when you change that.</string>
+    <string name="animations_held_turn_off">Turn off</string>
+
+    <string name="animations_typing_section_title">While you type</string>
+    <string name="animations_board_section_title">When the keyboard changes</string>
+
+    <string name="animations_suggestions_title">Suggestions</string>
+    <string name="animations_suggestions_subtitle">How a new word comes into the suggestion strip</string>
+    <string name="animations_suggestions_info">Plays on each word of the suggestion strip when it changes, one word a moment after the other. A word that stays the same holds still. You can tap a word while it moves.</string>
+    <!-- Three short words drawn in each small preview of a suggestion strip, separated by spaces. Keep them short. -->
+    <string name="animations_suggestions_sample">the new way</string>
+
+    <string name="animations_key_press_title">Key press</string>
+    <string name="animations_key_press_subtitle">How a key moves under your finger, on every theme</string>
+    <string name="animations_key_press_info">A theme can have a key motion of its own, in its Touch bloom section. Choose one here to use it on every theme in place of the theme\'s. With \"From the theme\", the keys move only if the theme says so. Sink also moves the keys around your finger.</string>
+    <string name="animations_key_press_from_theme">From the theme</string>
+    <string name="animations_key_press_strength_title">Key press strength</string>
+    <string name="animations_key_press_strength_subtitle">How far the key moves</string>
+
+    <string name="animations_key_popup_title">Key popup</string>
+    <string name="animations_key_popup_subtitle">How the bubble over a pressed key opens</string>
+    <string name="animations_key_popup_info">The bubble that shows the letter you pressed. It is turned on under Key press → Key popup. The animation is short, so a fast tap still shows the letter.</string>
+
+    <string name="animations_opening_title">Keyboard opening</string>
+    <string name="animations_opening_subtitle">How the keys come in when the keyboard opens</string>
+    <string name="animations_opening_info">Plays once each time the keyboard comes up. You can type before it ends: a key takes your tap at its own place, wherever it is drawn.</string>
+
+    <string name="animations_layers_title">Letters, symbols and numbers</string>
+    <string name="animations_layers_subtitle">How the keys change when you switch between them</string>
+    <string name="animations_layers_info">Plays when the keys change to symbols, numbers or another layout, and back. Shift does not play it. When \"Animate language switch\" is on under Accessibility, a change of language plays that animation and not this one.</string>
+
+    <string name="animations_panels_title">Panels</string>
+    <string name="animations_panels_subtitle">How emoji, the clipboard and the tools open over the keys</string>
+    <string name="animations_panels_info">\"Grow\" opens a panel out of the button you tapped and folds it back into the button when you close it. \"Off\" is the same as turning off \"Animate panels\" under Accessibility.</string>
+
+    <string name="animations_speed_title">Animation speed</string>
+    <string name="animations_speed_subtitle">For everything on this page but the key press, which follows your finger</string>
+
+    <!-- Names of the animations, each under its small moving preview. One or two words. -->
+    <string name="animations_wave_label">Soft wave</string>
+    <string name="animations_bounce_label">Bounce</string>
+    <string name="animations_shrink_pop_label">Shrink pop</string>
+    <string name="animations_zoom_pop_label">Zoom pop</string>
+    <string name="animations_wobble_label">Wobble</string>
+    <string name="animations_slide_wave_label">Slide wave</string>
+    <string name="animations_spring_label">Spring launch</string>
+    <string name="animations_domino_label">Domino</string>
+    <string name="animations_shockwave_label">Shockwave</string>
+    <string name="animations_rows_label">Cascading rows</string>
+    <string name="animations_curtain_label">Split apart</string>
+    <string name="animations_origami_label">Origami</string>
+    <string name="animations_rain_label">Rain</string>
+    <string name="animations_center_out_label">From the middle</string>
+    <string name="animations_flip_label">Flip</string>
+    <string name="animations_key_wave_label">Key wave</string>
+    <string name="animations_key_wave_zoom_label">Key wave with zoom</string>
+    <string name="animations_sweep_label">Sweeping rows</string>
+    <string name="animations_zoom_label">Zoom</string>
+    <string name="animations_slide_label">Slide</string>
+    <string name="animations_fade_label">Fade</string>
+    <string name="animations_grow_label">Grow</string>
+    <string name="animations_popup_zoom_label">Zoom from a point</string>
+
+    <!-- The row on the Accessibility screen that opens Appearance > Animations. -->
+    <string name="animations_accessibility_row_subtitle">Optional animations for suggestions, keys and the keyboard opening</string>
+</resources>

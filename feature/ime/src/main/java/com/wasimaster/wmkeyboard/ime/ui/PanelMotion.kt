@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
@@ -51,6 +52,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toOffset
+import com.wasimaster.wmkeyboard.core.settings.AnimationSettings
+import com.wasimaster.wmkeyboard.core.settings.PanelMotionStyle
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import kotlinx.coroutines.launch
 
@@ -228,7 +231,13 @@ internal class PanelSlotState {
         )
     }
 
-    fun begin(panel: PanelMode, animate: Boolean, origins: PanelOrigins, layers: Array<GraphicsLayer>): PanelChange {
+    fun begin(
+        panel: PanelMode,
+        animate: Boolean,
+        style: PanelMotionStyle,
+        origins: PanelOrigins,
+        layers: Array<GraphicsLayer>,
+    ): PanelChange {
         val previous = shown
         shown = panel
         // Taken whatever happens, so a stale press never carries over.
@@ -236,7 +245,9 @@ internal class PanelSlotState {
         val closing = panel == PanelMode.NONE
         if (previous == null || previous == panel || !animate) {
             openOrigin = if (closing) null else fresh
-            return PanelChange(this, panel, closing, origin = null, frozen = null, Offset.Zero, IntSize.Zero, grows = false)
+            return PanelChange(
+                this, panel, closing, origin = null, frozen = null, Offset.Zero, IntSize.Zero, grows = false, style,
+            )
         }
         // Closing folds into what opened the panel, not into the back button
         // the user just pressed.
@@ -251,11 +262,14 @@ internal class PanelSlotState {
             slot = this,
             panel = panel,
             closing = closing,
-            origin = origin,
+            // Only a panel that grows comes out of its opener; the other styles
+            // move as a whole, and their header with them.
+            origin = origin.takeIf { style == PanelMotionStyle.GROW },
             frozen = frozen,
             frozenAt = coords?.windowToLocal(Offset.Zero)?.let { -it } ?: Offset.Zero,
             frozenSize = coords?.size ?: IntSize.Zero,
             grows = !closing,
+            style = style,
         )
     }
 }
@@ -279,6 +293,8 @@ internal class PanelChange(
     val frozenAt: Offset,
     val frozenSize: IntSize,
     val grows: Boolean,
+    /** How it moves, kept for the length of the change. */
+    val style: PanelMotionStyle,
 ) {
     val enter = Animatable(if (grows) 0f else 1f)
     val leave = Animatable(if (frozen != null) 0f else 1f)
@@ -315,6 +331,10 @@ internal val LocalPanelChange = staticCompositionLocalOf<PanelChange?> { null }
  * their rectangles are read for glide and hit testing, and a scaled board would
  * hand those a board that is not where the finger is.
  *
+ * That is [PanelMotionStyle.GROW]. [look] may pick another way in (#1860),
+ * which moves the panel as a whole ([panelPose]) and takes it back out the same
+ * way on a close; everything above about the picture and the keys holds for it.
+ *
  * A Column, so every panel keeps the ColumnScope it was written against.
  * ModulateAlpha applies the fade to what is drawn rather than through an
  * offscreen buffer the size of the slot, which would clip anything a panel
@@ -325,28 +345,30 @@ internal fun PanelMotionSlot(
     panel: PanelMode,
     animate: Boolean,
     modifier: Modifier = Modifier,
+    look: AnimationSettings = DefaultPanelLook,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val origins = LocalPanelOrigins.current
     val slot = remember { PanelSlotState() }
     val first = rememberGraphicsLayer()
     val second = rememberGraphicsLayer()
-    val change = remember(panel) { slot.begin(panel, animate, origins, arrayOf(first, second)) }
+    val change = remember(panel) { slot.begin(panel, animate, look.panels, origins, arrayOf(first, second)) }
     LaunchedEffect(change) {
+        val speed = look.speed.coerceAtLeast(0.1f)
         if (change.leave.value < 1f) {
             launch {
                 change.leave.animateTo(
                     1f,
                     if (change.closing) {
-                        tween(PanelCloseMs, easing = EmphasizedAccelerate)
+                        tween((PanelCloseMs / speed).toInt(), easing = EmphasizedAccelerate)
                     } else {
-                        tween(PanelUnderFadeMs, easing = LinearEasing)
+                        tween((PanelUnderFadeMs / speed).toInt(), easing = LinearEasing)
                     },
                 )
             }
         }
         if (change.enter.value < 1f) {
-            change.enter.animateTo(1f, tween(PanelOpenMs, easing = EmphasizedDecelerate))
+            change.enter.animateTo(1f, tween((PanelOpenMs / speed).toInt(), easing = EmphasizedDecelerate))
         }
     }
     Column(
@@ -368,19 +390,10 @@ internal fun PanelMotionSlot(
             .graphicsLayer {
                 val p = change.enter.value
                 if (p >= 1f) return@graphicsLayer
-                compositingStrategy = CompositingStrategy.ModulateAlpha
-                val from = change.origin?.let { slot.toLocal(it.rect, size) }
-                val pivot = from?.center ?: Offset(size.width / 2f, 0f)
-                if (size.width > 0f && size.height > 0f) {
-                    transformOrigin = TransformOrigin(pivot.x / size.width, pivot.y / size.height)
-                }
-                val s = mix(if (from != null) PanelGrowScale else PanelFallbackScale, 1f, p)
-                scaleX = s
-                scaleY = s
-                alpha = p
-                if (from != null) {
-                    clip = true
-                    shape = RevealShape(from, p, PanelRevealCorner.toPx())
+                if (change.style == PanelMotionStyle.GROW) {
+                    panelGrow(change.origin?.let { slot.toLocal(it.rect, size) }, p)
+                } else {
+                    panelPose(change.style, p)
                 }
             }
             .onPlaced { slot.inner = it }
@@ -405,6 +418,26 @@ internal fun PanelMotionSlot(
     }
 }
 
+/** A panel [p] of the way out of the opener at [from], or with none on record, of a little under its full size. */
+internal fun GraphicsLayerScope.panelGrow(from: Rect?, p: Float) {
+    compositingStrategy = CompositingStrategy.ModulateAlpha
+    val pivot = from?.center ?: Offset(size.width / 2f, 0f)
+    if (size.width > 0f && size.height > 0f) {
+        transformOrigin = TransformOrigin(pivot.x / size.width, pivot.y / size.height)
+    }
+    val s = mix(if (from != null) PanelGrowScale else PanelFallbackScale, 1f, p)
+    scaleX = s
+    scaleY = s
+    alpha = p
+    if (from != null) {
+        clip = true
+        shape = RevealShape(from, p, PanelRevealCorner.toPx())
+    }
+}
+
+/** The way panels move with nothing picked, for a host that has no settings to ask. */
+private val DefaultPanelLook = AnimationSettings()
+
 /**
  * The picture of the old content, [t] of the way out: under a growing panel it
  * only fades; over the keys on a close it folds back into the panel's opener.
@@ -422,6 +455,26 @@ private fun DrawScope.drawFrozen(change: PanelChange, frozen: GraphicsLayer, t: 
             return@translate
         }
         val size = Size(change.frozenSize.width.toFloat(), change.frozenSize.height.toFloat())
+        when (change.style) {
+            PanelMotionStyle.GROW -> Unit
+            PanelMotionStyle.FADE -> {
+                drawLayer(frozen)
+                return@translate
+            }
+            PanelMotionStyle.SLIDE -> {
+                translate(0f, panelSlide(size, t)) { drawLayer(frozen) }
+                return@translate
+            }
+            PanelMotionStyle.ZOOM -> {
+                val by = panelZoom(t)
+                scale(by, by, Offset(size.width / 2f, size.height / 2f)) { drawLayer(frozen) }
+                return@translate
+            }
+            PanelMotionStyle.FLIP -> {
+                scale(panelTurn(t), 1f, Offset(0f, size.height / 2f)) { drawLayer(frozen) }
+                return@translate
+            }
+        }
         val from = change.origin?.rect?.let { window ->
             val local = window.translate(-change.frozenAt)
             Rect(
@@ -502,11 +555,11 @@ internal fun rememberPanelTitleMorph(): Modifier {
 private fun mix(start: Float, stop: Float, fraction: Float) = start + (stop - start) * fraction
 
 /** Material's emphasized easings: in fast and settle, or leave slowly then go. */
-private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+internal val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 private val EmphasizedAccelerate = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 
 /** How long a panel takes to grow in, and to fold away. */
-private const val PanelOpenMs = 190
+internal const val PanelOpenMs = 190
 private const val PanelCloseMs = 140
 
 /** How long the picture of the board under an arriving panel takes to go. */

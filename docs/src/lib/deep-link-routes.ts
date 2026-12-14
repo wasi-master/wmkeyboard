@@ -79,6 +79,7 @@ export const ROUTES: RouteSpec[] = [
 
 	{ pattern: 'appearance', label: 'Appearance', group: 'Appearance' },
 	{ pattern: 'appearance/keys', label: 'Keys', group: 'Appearance' },
+	{ pattern: 'appearance/animations', label: 'Animations', group: 'Appearance' },
 	{ pattern: 'appearance/toolbar', label: 'Toolbar', group: 'Appearance' },
 	{ pattern: 'appearance/toolbox', label: 'Toolbox', group: 'Appearance' },
 	{ pattern: 'appearance/toolbox/arrange', label: 'Arrange the toolbox', group: 'Appearance' },

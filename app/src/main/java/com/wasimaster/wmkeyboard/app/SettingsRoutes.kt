@@ -125,6 +125,7 @@ internal object SettingsRoutes {
         "hwshortcuts",
         "appearance",
         "appearance/keys",
+        "appearance/animations",
         "appearance/toolbar",
         "appearance/toolbox",
         "appearance/toolbox/arrange",

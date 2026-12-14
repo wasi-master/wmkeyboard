@@ -188,6 +188,7 @@ import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.core.tools.SolarCalculator
 import com.wasimaster.wmkeyboard.core.tools.LiveTypingSpeed
 import com.wasimaster.wmkeyboard.core.tools.TypingStatsMath
+import com.wasimaster.wmkeyboard.ime.ui.KeyboardArrivals
 import com.wasimaster.wmkeyboard.ime.ui.LiveWpmReadout
 import com.wasimaster.wmkeyboard.ime.ui.rtlMirrored
 import com.wasimaster.wmkeyboard.core.script.TextDirection
@@ -13798,6 +13799,8 @@ open class WMKeyboardService : InputMethodService() {
         // The keys now cover part of what was read (#1592).
         if (arriving) closeScreenTranslation()
         if (arriving) settleArrivalInsets()
+        // The keys' opening animation, where one is picked (#1860).
+        if (arriving) KeyboardArrivals.arrived()
         windowOnScreen = true
         KeyboardPassthrough.setKeyboardShown(true)
         KeyboardControls.setWindowShown(true)
@@ -20369,10 +20372,7 @@ open class WMKeyboardService : InputMethodService() {
         // for one stopped the cycle at Title — the second press armed shift
         // instead of going on to UPPER.
         if (_uiState.value.settings.textEditing.recapitalizeSelectionWithShift &&
-            (
-                !_uiState.value.shiftSelectsText || _uiState.value.shiftState == shiftFromRecase ||
-                    capsLockBesideSelection()
-                )
+            (!_uiState.value.shiftSelectsText || _uiState.value.shiftState == shiftFromRecase)
         ) {
             val target = _uiState.value.captureTarget()
             val caret = _uiState.value.captureCaretText()
@@ -20458,19 +20458,6 @@ open class WMKeyboardService : InputMethodService() {
                 shiftMidWord = next != ShiftState.OFF && (composing.isNotEmpty() || caretWord != null),
             )
         }
-    }
-
-    /**
-     * Whether caps lock is up over a selection it has nothing to do with: made
-     * by touch, so no caret key stretched it ([selectionAnchor]). The lock is
-     * what the selected line was typed with, "HOW ARE YOU?", and a press that
-     * only took it down looked like Title Case had no effect (#1621).
-     */
-    private fun capsLockBesideSelection(): Boolean {
-        val state = _uiState.value
-        if (state.shiftState != ShiftState.CAPS_LOCK || selectionAnchor >= 0) return false
-        if (state.captureTarget() != null || state.wordSpell != null) return false
-        return currentInputConnection?.let(::hasSelection) == true
     }
 
     /**

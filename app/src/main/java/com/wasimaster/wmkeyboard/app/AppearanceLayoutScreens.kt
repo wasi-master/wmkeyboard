@@ -278,6 +278,15 @@ internal fun AppearanceSettings(
                 onNavigate("appearance/toolbox")
             }
         }
+        item(level = SettingLevel.STANDARD) {
+            NavRow(
+                R.string.animations_title,
+                stringResource(R.string.animations_subtitle),
+                route = ANIMATIONS_ROUTE,
+            ) {
+                onNavigate(ANIMATIONS_ROUTE)
+            }
+        }
     }
 
 }

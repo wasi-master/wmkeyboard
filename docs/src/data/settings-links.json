@@ -42,6 +42,7 @@
   {"title":"Alternate keys","name":"keypress_alternates_group_title","route":"keypress/alternates","screens":["Key press"],"screen":true,"description":"Keys a long press offers"},
   {"title":"Timing","name":"keypress_timing_group_title","route":"keypress/timing","screens":["Key press"],"screen":true,"description":"Hold delay and key repeat"},
   {"title":"Keys","name":"appearance_keys_section_title","route":"appearance/keys","screens":["Appearance"],"screen":true,"description":"Corners, labels and hints"},
+  {"title":"Animations","name":"animations_title","route":"appearance/animations","screens":["Appearance"],"screen":true,"description":"How words, keys and panels move"},
   {"title":"Toolbar","name":"appearance_toolbar_section_title","route":"appearance/toolbar","screens":["Appearance"],"screen":true,"description":"The bar above the keys"},
   {"title":"Theme modes","name":"theme_modes_title","route":"themes/modes","screens":["Appearance","Keyboard themes"],"screen":true,"description":"Light or dark, Auto theme and app colors"},
   {"title":"Toolbox","name":"appearance_toolbox_section_title","route":"appearance/toolbox","screens":["Appearance"],"screen":true,"description":"The tool grid behind the toolbar"},

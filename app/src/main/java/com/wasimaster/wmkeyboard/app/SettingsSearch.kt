@@ -1244,6 +1244,23 @@ private fun SearchStrings.appearanceRows(): List<SettingsSearchEntry> {
     )
 }
 
+/** Rows on the appearance/animations page, in screen order. */
+private fun SearchStrings.animationRows(): List<SettingsSearchEntry> {
+    fun row(@StringRes title: Int, @StringRes subtitle: Int = 0) = entry(
+        title, subtitle, R.string.animations_title, "appearance/animations", screenParent = R.string.home_appearance_title,
+    )
+    return listOf(
+        row(R.string.animations_suggestions_title, R.string.animations_suggestions_subtitle),
+        row(R.string.animations_key_press_title, R.string.animations_key_press_subtitle),
+        row(R.string.animations_key_press_strength_title, R.string.animations_key_press_strength_subtitle),
+        row(R.string.animations_key_popup_title, R.string.animations_key_popup_subtitle),
+        row(R.string.animations_opening_title, R.string.animations_opening_subtitle),
+        row(R.string.animations_layers_title, R.string.animations_layers_subtitle),
+        row(R.string.animations_panels_title, R.string.animations_panels_subtitle),
+        row(R.string.animations_speed_title, R.string.animations_speed_subtitle),
+    )
+}
+
 /** Rows on the appearance/toolbar page, in screen order. */
 private fun SearchStrings.appearanceToolbarRows(): List<SettingsSearchEntry> {
     fun row(@StringRes title: Int, @StringRes subtitle: Int = 0, weight: EntryWeight = EntryWeight.NORMAL) = entry(
@@ -3746,6 +3763,10 @@ private fun SearchStrings.sectionRows(): List<SettingsSearchEntry> {
             R.string.home_appearance_title, "appearance/keys",
         ),
         under(
+            R.string.animations_title, R.string.animations_subtitle,
+            R.string.home_appearance_title, "appearance/animations",
+        ),
+        under(
             R.string.appearance_toolbar_section_title, R.string.appearance_toolbar_section_subtitle,
             R.string.home_appearance_title, "appearance/toolbar",
         ),
@@ -4276,6 +4297,7 @@ internal fun settingsSearchIndex(strings: SearchStrings): List<SettingsSearchEnt
         keypressPopupRows() +
         keypressShortcutsRows() +
         appearanceRows() +
+        animationRows() +
         appearanceToolbarRows() +
         appearanceToolboxRows() + photoRows() + layoutRows() +
         layoutSizeRows() +

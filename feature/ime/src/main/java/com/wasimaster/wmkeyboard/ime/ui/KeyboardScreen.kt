@@ -7723,7 +7723,7 @@ internal fun RowScope.LatinSuggestionChips(
                 val lineStyle = baseStyle.onLargeLine(line)
                 CachedTextLine(
                     text = label,
-                    modifier = Modifier
+                    modifier = suggestionMotion(suggestion, index)
                         .onLargeLine(line, fit.fontScale)
                         .padding(horizontal = textPadding + markRoom),
                     // The user's own colour on the word the commit will
@@ -18478,6 +18478,7 @@ private fun KeyboardBody(
         PanelMotionSlot(
             panel = shownPanel,
             animate = LocalKbTheme.current.motion.panels,
+            look = LocalKbTheme.current.motion.animations,
             modifier = if (shownPanel == PanelMode.NONE) Modifier else Modifier.leaveRoomBelow(roomBelow),
         ) {
         when (shownPanel) {
@@ -22395,6 +22396,8 @@ internal data class KeyPreview(
     val popupText: Color? = null,
     /** [KeyPreviewState.carrier] when the key was pressed. */
     val carriedFrom: Offset? = null,
+    /** Which press this is, counted by [KeyPreviewState], so the bubble opens anew for each. */
+    val press: Int = 0,
 ) {
     /** The key's centre in the compose root, as laid out. */
     val center: Offset get() = position + Offset(size.width / 2f, size.height / 2f)
@@ -22434,10 +22437,11 @@ internal class KeyPreviewState(
 
     private val shownAt = HashMap<Any, Long>()
     private val releasedAt = HashMap<Any, Long>()
+    private var presses = 0
 
     fun press(preview: KeyPreview) {
         drop(preview.token)
-        shown.add(if (carrier == null) preview else preview.copy(carriedFrom = carrier))
+        shown.add(preview.copy(carriedFrom = carrier ?: preview.carriedFrom, press = ++presses))
         shownAt[preview.token] = now()
         revision++
     }
@@ -22806,7 +22810,7 @@ private fun KeyPreviewBubble(
     // drawn in the keyboard's own window now, over the row above its key.
     // The next tap has to reach that row through it.
     Box(
-        modifier = Modifier
+        modifier = keyPopupMotion(preview.press)
             .shadow(elevationFor(kb.popupShapeKind, kb.popupElevation), shape, clip = false)
             .then(if (border != null) Modifier.border(border, shape) else Modifier)
             // Glass like the keys under it, for a glass theme.
@@ -25483,9 +25487,16 @@ private fun KeyRows(
                 }
             },
     ) {
-        KeyGridUnderlays(looks, kbTheme, state.settings, keyRects, shifted = state.shiftState != ShiftState.OFF)
-        // The glowing keys' light on their neighbours, for every key of the grid.
-        CompositionLocalProvider(LocalKeyGlowSpill provides looks.glowSpill) {
+        KeyGridUnderlays(
+            looks, kbTheme, state.settings, keyRects, shifted = state.shiftState != ShiftState.OFF,
+            layoutId = state.layoutId, mode = state.layoutMode,
+        )
+        // The glowing keys' light on their neighbours, for every key of the grid,
+        // and the motion the keys come in with.
+        CompositionLocalProvider(
+            LocalKeyGlowSpill provides looks.glowSpill,
+            LocalBoardMotion provides looks.boardMotion,
+        ) {
             // No spacing between cells: each key's touch target fills its whole
             // grid cell (gaps included) so a press landing between two keys
             // still hits the nearest one. The visual gap comes from per-key
@@ -25861,6 +25872,8 @@ private class KeyGridLooks(
     val trail: KbTrail,
     val trailSparks: TrailSparkField,
     val glideLightsKeys: Boolean,
+    /** How the keys come in as the board opens and changes layer; null while neither is picked. */
+    val boardMotion: BoardMotionState?,
 )
 
 /**
@@ -25970,6 +25983,7 @@ private fun rememberKeyGridLooks(
         trail = trailLook,
         trailSparks = trailSparks,
         glideLightsKeys = glideLightsKeys,
+        boardMotion = rememberBoardMotion(kbTheme.motion.animations),
     )
 }
 
@@ -26068,7 +26082,12 @@ private fun BoxScope.KeyGridUnderlays(
     settings: KeyboardSettings,
     keyRects: KeyRects,
     shifted: Boolean,
+    layoutId: String,
+    mode: LayoutMode,
 ) {
+    looks.boardMotion?.let {
+        BoardMotionDriver(it, layoutId, mode, kbTheme.motion.languageSwitch, Modifier.matchParentSize())
+    }
     // The theme's key lighting, the halo half: under the keys, so it shows
     // in the gaps the way a backlit keyboard's light leaks round its caps.
     looks.keyLighting?.let {
@@ -31098,6 +31117,7 @@ internal fun KeyButton(
     // The touch bloom's dip, when the theme has one that moves the keys. Off
     // the static theme local, so it costs the press path nothing.
     val dipBloom = kb.liveTouchBloom?.takeIf { it.dip > 0f }
+    val boardMotion = LocalBoardMotion.current
     // The theme's key textures. A static local, changing only on a theme
     // switch — reading it here adds nothing to the press path.
     val textures = LocalKeyTextures.current
@@ -31437,6 +31457,9 @@ internal fun KeyButton(
                 keyBounds.value = it.boundsInRoot()
                 faceProbe?.invoke(visual, it)
             }
+            // The board opening or changing layer, outside the dip so a key
+            // pressed on its way in still answers. Off adds nothing.
+            .boardMotion(boardMotion) { keyBounds.value }
             // The touch bloom's dip: the whole key, shadow included, sinks
             // under a finger nearby and springs back. Its transform is set in
             // the layer block, so it never recomposes or redraws the key.
