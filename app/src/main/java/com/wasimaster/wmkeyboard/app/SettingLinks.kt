@@ -7,7 +7,7 @@ import android.content.res.Resources
 import android.os.Build
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown

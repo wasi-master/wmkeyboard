@@ -1,7 +1,7 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
 import android.content.Context
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween

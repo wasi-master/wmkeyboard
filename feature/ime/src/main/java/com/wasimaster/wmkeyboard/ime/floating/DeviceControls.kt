@@ -14,7 +14,7 @@ import android.os.Vibrator
 import android.provider.Settings
 import android.telephony.TelephonyManager
 import android.view.KeyEvent
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import com.wasimaster.wmkeyboard.app.SpecialAccess
 import com.wasimaster.wmkeyboard.app.SpecialAccessActivity
 import com.wasimaster.wmkeyboard.core.settings.DeviceControl

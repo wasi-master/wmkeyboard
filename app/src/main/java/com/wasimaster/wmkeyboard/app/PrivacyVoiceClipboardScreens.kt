@@ -10,7 +10,7 @@ import android.content.pm.PackageManager
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Spacer

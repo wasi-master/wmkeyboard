@@ -2,7 +2,7 @@ package com.wasimaster.wmkeyboard.app.lock
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.ui.platform.LocalConfiguration

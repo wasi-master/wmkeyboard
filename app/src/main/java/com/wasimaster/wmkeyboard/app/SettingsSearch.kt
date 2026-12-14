@@ -3304,6 +3304,7 @@ private fun SearchStrings.otherRows(): List<SettingsSearchEntry> {
         notifications(R.string.notify_updates_title, R.string.notify_updates_subtitle),
         notifications(R.string.notify_backup_title, R.string.notify_backup_subtitle),
         notifications(R.string.notify_controls_title, R.string.notify_controls_subtitle),
+        notifications(R.string.notify_message_icon_title, R.string.notify_message_icon_subtitle),
         // Selection actions. The screen's own row is indexed as a section
         // above; these are the switches on it.
         selectionMacro(R.string.selection_macros_placement_title, R.string.selection_macros_placement_subtitle),

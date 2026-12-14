@@ -1,7 +1,7 @@
 package com.wasimaster.wmkeyboard.app.share
 
 import android.content.ComponentName
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text

@@ -2,7 +2,7 @@ package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
 import android.net.ConnectivityManager
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

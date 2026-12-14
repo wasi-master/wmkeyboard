@@ -27,7 +27,7 @@ import android.os.SystemClock
 import android.Manifest
 import androidx.annotation.StringRes
 import androidx.activity.compose.BackHandler
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition

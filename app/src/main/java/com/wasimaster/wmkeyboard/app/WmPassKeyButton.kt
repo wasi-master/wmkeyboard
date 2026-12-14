@@ -1,7 +1,7 @@
 package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.DropdownMenu

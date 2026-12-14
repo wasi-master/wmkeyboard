@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.settings.sink.ProfileLink
 import com.wasimaster.wmkeyboard.core.util.AppName

@@ -2,7 +2,7 @@ package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement

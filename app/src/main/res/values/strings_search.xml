@@ -148,6 +148,7 @@
     <string name="search_kw_keypress_hint_source">secondary label uppercase thai lao arabic</string>
     <string name="search_kw_keypress_shift_hints">duplicate double twice letter label uppercase</string>
     <string name="search_kw_keypress_popup_on_key">attached floating balloon stretch</string>
+    <string name="search_kw_notify_message_icon">toast snackbar logo popup</string>
     <string name="search_kw_keypress_popup">preview flyout magnifier</string>
     <string name="search_kw_keypress_symbols_numpad">numpad keypad dialpad</string>
     <string name="search_kw_layout_symbols_page">swiftkey numpad keypad numbers digits layout</string>

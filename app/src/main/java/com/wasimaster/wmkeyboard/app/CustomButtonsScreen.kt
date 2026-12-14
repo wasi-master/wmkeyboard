@@ -5,7 +5,7 @@ import com.wasimaster.wmkeyboard.core.settings.pluginIds
 import com.wasimaster.wmkeyboard.ime.ui.PluginIcon
 import com.wasimaster.wmkeyboard.ime.ui.toolColor
 import android.app.Activity
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image

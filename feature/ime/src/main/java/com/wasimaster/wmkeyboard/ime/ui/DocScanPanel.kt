@@ -3,7 +3,7 @@ package com.wasimaster.wmkeyboard.ime.ui
 import android.graphics.Bitmap
 import android.net.Uri
 import android.text.format.Formatter
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.camera.core.Camera
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView

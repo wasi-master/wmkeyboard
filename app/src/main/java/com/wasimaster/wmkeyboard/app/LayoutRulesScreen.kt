@@ -327,7 +327,7 @@ internal fun LayoutRulesScreen(repository: SettingsRepository, settings: LiveSet
                 viewingSet = null
                 val (mergedGroups, mergedRules) = copySequenceRuleSet(set, groups, rules)
                 save { it.copy(characterGroups = mergedGroups, sequenceRules = mergedRules, ruleSets = sets - set.id) }
-                android.widget.Toast.makeText(context, R.string.layout_rules_set_copied, android.widget.Toast.LENGTH_SHORT).show()
+                com.wasimaster.wmkeyboard.core.util.AppToast.makeText(context, R.string.layout_rules_set_copied, com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_SHORT).show()
             }
         }
     }

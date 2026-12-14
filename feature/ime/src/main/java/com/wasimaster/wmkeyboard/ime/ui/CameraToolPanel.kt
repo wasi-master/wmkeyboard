@@ -612,7 +612,7 @@ private fun CameraContent(
             }
             capturing = false
             if (loaded == null) {
-                android.widget.Toast.makeText(context, R.string.ime_camera_picture_error, android.widget.Toast.LENGTH_SHORT).show()
+                com.wasimaster.wmkeyboard.core.util.AppToast.makeText(context, R.string.ime_camera_picture_error, com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_SHORT).show()
                 if (!canShoot) onClose()
                 return@launch
             }

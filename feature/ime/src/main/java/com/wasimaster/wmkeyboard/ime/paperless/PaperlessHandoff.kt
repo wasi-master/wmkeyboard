@@ -1,7 +1,7 @@
 package com.wasimaster.wmkeyboard.ime.paperless
 
 import android.content.Context
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement

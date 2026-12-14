@@ -19,6 +19,7 @@ import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.notify.NotificationKind
 import com.wasimaster.wmkeyboard.core.notify.NotificationSwitches
 import com.wasimaster.wmkeyboard.core.notify.WmNotifications
+import com.wasimaster.wmkeyboard.core.util.AppToast
 import com.wasimaster.wmkeyboard.ime.KeyboardControls
 
 /**
@@ -156,6 +157,29 @@ internal fun NotificationSettingsScreen(settings: LiveSettings) {
                     KeyboardControls.post(context, settings.value.persistentKeyboard)
                 } else {
                     KeyboardControls.clear(context)
+                }
+            }
+        }
+    }
+
+    // Not a notification, but the other thing the app puts up on its own, and
+    // this is the page people look on for it (#1735). Before Android 12 there
+    // is no icon to take off.
+    if (AppToast.canHideIcon()) {
+        val icon = remember { mutableStateOf(AppToast.showsIcon(context)) }
+        val sample = stringResource(R.string.notify_message_sample)
+        SettingsGroup(stringResource(R.string.notify_messages_group)) {
+            item {
+                ToggleSetting(
+                    R.string.notify_message_icon_title,
+                    stringResource(R.string.notify_message_icon_subtitle),
+                    checked = icon.value,
+                    default = AppToast.DEFAULT_ICON,
+                    info = stringResource(R.string.notify_message_icon_info),
+                ) {
+                    icon.value = it
+                    AppToast.setIcon(context, it)
+                    AppToast.makeText(context, sample, AppToast.LENGTH_SHORT).show()
                 }
             }
         }

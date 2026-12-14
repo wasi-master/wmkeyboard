@@ -10,7 +10,7 @@ import android.content.IntentSender
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.core.content.pm.ShortcutManagerCompat
 import com.wasimaster.wmkeyboard.R
 

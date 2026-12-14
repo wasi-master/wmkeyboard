@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import android.text.format.DateUtils
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

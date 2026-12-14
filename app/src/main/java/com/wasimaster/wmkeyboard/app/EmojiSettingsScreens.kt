@@ -845,10 +845,10 @@ private fun rememberEmojiFontImport(repository: SettingsRepository): () -> Unit 
                         repository.setInstalledEmojiFont(result.font.id)
                         // The same file again is the font already listed (#1677).
                         if (result.alreadyInstalled) {
-                            android.widget.Toast.makeText(
+                            com.wasimaster.wmkeyboard.core.util.AppToast.makeText(
                                 context,
                                 context.getString(R.string.fonts_import_already_message, result.font.name),
-                                android.widget.Toast.LENGTH_LONG,
+                                com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_LONG,
                             ).show()
                         }
                     }

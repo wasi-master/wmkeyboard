@@ -2599,10 +2599,10 @@ private fun RedactedCodesRow(settings: LiveSettings, onUnblocked: () -> Unit) {
                     NotificationOtpCapture.clearRedacted(context)
                     onUnblocked()
                 }
-                android.widget.Toast.makeText(
+                com.wasimaster.wmkeyboard.core.util.AppToast.makeText(
                     context,
                     if (ok) R.string.typing_otp_redacted_unblocked else R.string.shell_access_result_failed,
-                    android.widget.Toast.LENGTH_LONG,
+                    com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_LONG,
                 ).show()
             }
         } else {
@@ -2610,7 +2610,7 @@ private fun RedactedCodesRow(settings: LiveSettings, onUnblocked: () -> Unit) {
                 "${context.packageName} RECEIVE_SENSITIVE_NOTIFICATIONS allow"
             context.getSystemService(android.content.ClipboardManager::class.java)
                 ?.setPrimaryClip(android.content.ClipData.newPlainText("adb", command))
-            android.widget.Toast.makeText(context, copied, android.widget.Toast.LENGTH_LONG).show()
+            com.wasimaster.wmkeyboard.core.util.AppToast.makeText(context, copied, com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_LONG).show()
         }
     }
 }

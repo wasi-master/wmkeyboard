@@ -8,7 +8,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.UserManager
 import android.text.TextUtils
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent

@@ -1352,14 +1352,14 @@ private fun SnippetGroup(
                 }.isSuccess
             }
             pickedIds = emptySet()
-            android.widget.Toast.makeText(
+            com.wasimaster.wmkeyboard.core.util.AppToast.makeText(
                 context,
                 if (ok) {
                     context.resources.getQuantityString(R.plurals.expander_saved_count, picked.size, picked.size)
                 } else {
                     context.getString(R.string.expander_export_error)
                 },
-                android.widget.Toast.LENGTH_LONG,
+                com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_LONG,
             ).show()
         }
     }
@@ -1940,10 +1940,10 @@ private fun SnippetEditorForm(
             if (name != null) {
                 image = name
             } else {
-                android.widget.Toast.makeText(
+                com.wasimaster.wmkeyboard.core.util.AppToast.makeText(
                     context,
                     R.string.rows_snippet_picture_failed,
-                    android.widget.Toast.LENGTH_LONG,
+                    com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_LONG,
                 ).show()
             }
         }

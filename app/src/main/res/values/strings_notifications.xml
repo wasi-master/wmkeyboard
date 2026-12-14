@@ -32,6 +32,14 @@
     <string name="notify_controls_subtitle">A permanent entry in the shade for bringing the keyboard back</string>
     <string name="notify_controls_info">Useful with Keep on screen: once the keyboard has gone down over a window with no text field in it, there is nothing left to tap to bring it back. This puts Show, Unpin and Switch keyboard in the shade instead. It stays there until you turn it off.</string>
 
+    <!-- The short messages that pop up at the foot of the screen for two seconds; Android calls them toasts. -->
+    <string name="notify_messages_group">Short messages</string>
+    <string name="notify_message_icon_title">App icon on messages</string>
+    <string name="notify_message_icon_subtitle">Shows the app icon beside the short messages at the bottom of the screen</string>
+    <string name="notify_message_icon_info">Since Android 12, Android adds the app icon to every short message of an app. If you turn this off, the app draws its messages itself, without the icon.\n\nA message still has the icon when the keyboard is closed and no screen of the app is open. Only Android can show a message then. This setting is on by default.</string>
+    <!-- Pops up after the switch above is pressed, so the change can be seen. -->
+    <string name="notify_message_sample">Messages look like this</string>
+
     <string name="notify_system_group">Android\'s own settings</string>
     <string name="notify_system_title">Notification settings</string>
     <string name="notify_system_subtitle">Sound, badges and how each kind behaves</string>

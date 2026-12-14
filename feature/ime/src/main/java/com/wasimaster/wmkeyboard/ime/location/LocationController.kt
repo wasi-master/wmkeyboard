@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.app.LocationPermissionActivity
 import com.wasimaster.wmkeyboard.core.location.GeoPoint

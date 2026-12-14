@@ -1,7 +1,7 @@
 package com.wasimaster.wmkeyboard.app
 
 import android.graphics.Bitmap
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts

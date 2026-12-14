@@ -75,7 +75,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import android.content.ClipData
 import android.content.ClipDescription
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
@@ -6031,6 +6031,8 @@ open class WMKeyboardService : InputMethodService() {
         super.onCreate()
         com.wasimaster.wmkeyboard.ime.files.FilePicks.panel = ::openFilePick
         com.wasimaster.wmkeyboard.ime.files.FilePicks.panelReady = ::filePanelReady
+        // Where a message without the app's icon is drawn (#1735).
+        Toast.keyboardWindow = { if (windowOnScreen) window?.window?.decorView?.windowToken else null }
         // First thing in the process: an IME that dies is replaced by another
         // keyboard without a word to the user, so the crash record has to be
         // armed before anything that could crash runs.
@@ -14177,6 +14179,7 @@ open class WMKeyboardService : InputMethodService() {
         hideGrace.cancel()
         com.wasimaster.wmkeyboard.ime.files.FilePicks.panel = null
         com.wasimaster.wmkeyboard.ime.files.FilePicks.panelReady = { false }
+        Toast.keyboardWindow = null
         holdMediaFocus(false)
         // The controls promise a keyboard to come back to; without one running
         // they are three buttons that do nothing.
@@ -54771,7 +54774,7 @@ open class WMKeyboardService : InputMethodService() {
                 return@launch
             }
             if (file == null) {
-                android.widget.Toast.makeText(this@WMKeyboardService, R.string.ime_screen_capture_failed, android.widget.Toast.LENGTH_SHORT).show()
+                com.wasimaster.wmkeyboard.core.util.AppToast.makeText(this@WMKeyboardService, R.string.ime_screen_capture_failed, com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_SHORT).show()
                 return@launch
             }
             when (target) {

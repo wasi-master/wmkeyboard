@@ -2,7 +2,7 @@ package com.wasimaster.wmkeyboard.app
 
 import android.content.ClipboardManager
 import android.content.Context
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme

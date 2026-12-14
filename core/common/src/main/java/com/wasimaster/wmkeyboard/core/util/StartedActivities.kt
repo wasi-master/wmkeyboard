@@ -40,6 +40,14 @@ object StartedActivities : Application.ActivityLifecycleCallbacks {
     var alive = 0
         private set
 
+    /**
+     * How many of this app's activities are in front and taking input. Android
+     * only draws a message an app made itself while there is one ([AppToast]).
+     */
+    @Volatile
+    var resumed = 0
+        private set
+
     private var installed = false
 
     /** What [releaseIfNoneStarted] runs, by a name each owner registers under once. */
@@ -121,9 +129,13 @@ object StartedActivities : Application.ActivityLifecycleCallbacks {
         handler.postDelayed(runReleases, RELEASE_DELAY_MS)
     }
 
-    override fun onActivityResumed(activity: Activity) = Unit
+    override fun onActivityResumed(activity: Activity) {
+        resumed++
+    }
 
-    override fun onActivityPaused(activity: Activity) = Unit
+    override fun onActivityPaused(activity: Activity) {
+        resumed = (resumed - 1).coerceAtLeast(0)
+    }
 
     override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
 }

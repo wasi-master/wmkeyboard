@@ -6,7 +6,7 @@ import com.wasimaster.wmkeyboard.core.settings.providerCredentials
 import android.content.Intent
 import android.text.format.DateUtils
 import android.text.format.Formatter
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat

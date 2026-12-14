@@ -379,10 +379,10 @@ object WmPassBridge {
         // Not on any store yet (#1227): the listing the button opened was not
         // there, so the button says so instead. Flip [RELEASED] with the release.
         if (!RELEASED) {
-            android.widget.Toast.makeText(
+            com.wasimaster.wmkeyboard.core.util.AppToast.makeText(
                 context,
                 com.wasimaster.wmkeyboard.ime.R.string.ime_wmpass_not_released,
-                android.widget.Toast.LENGTH_LONG,
+                com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_LONG,
             ).show()
             return
         }

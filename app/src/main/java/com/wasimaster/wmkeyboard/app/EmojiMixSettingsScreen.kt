@@ -374,7 +374,7 @@ private suspend fun importSource(
             is EmojiMixStore.Outcome.Failed -> context.getString(R.string.emojimix_import_failed, outcome.message)
             else -> context.getString(R.string.emojimix_nothing_found)
         }
-        android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_LONG).show()
+        com.wasimaster.wmkeyboard.core.util.AppToast.makeText(context, message, com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_LONG).show()
         return
     }
     val kind = if (outcome.pack) EmojiMixSourceKind.PACK else EmojiMixSourceKind.INDEX

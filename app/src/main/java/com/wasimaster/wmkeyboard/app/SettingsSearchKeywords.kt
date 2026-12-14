@@ -323,6 +323,7 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.typing_auto_close_brackets_title, R.string.search_kw_typing_auto_close_brackets)
     put(R.string.typing_continue_lists_title, R.string.search_kw_typing_continue_lists)
     put(R.string.typing_wrap_selection_title, R.string.search_kw_typing_wrap_selection)
+    put(R.string.notify_message_icon_title, R.string.search_kw_notify_message_icon)
     put(R.string.update_row_check_title, R.string.search_kw_update_row_check)
     put(R.string.tooldetail_sticker_suggest_title, R.string.search_kw_sticker_suggest)
     put(R.string.dynsticker_screen_title, R.string.search_kw_dynstickers)

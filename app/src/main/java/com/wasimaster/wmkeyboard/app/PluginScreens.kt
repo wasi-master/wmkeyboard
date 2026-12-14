@@ -627,7 +627,7 @@ private suspend fun openPluginCode(context: android.content.Context, store: Plug
     if (draftId != null) {
         onNavigate("plugin_ide/$draftId")
     } else {
-        android.widget.Toast.makeText(context, context.getString(R.string.plugin_ide_edit_error), android.widget.Toast.LENGTH_LONG).show()
+        com.wasimaster.wmkeyboard.core.util.AppToast.makeText(context, context.getString(R.string.plugin_ide_edit_error), com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_LONG).show()
     }
 }
 

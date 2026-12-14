@@ -17,7 +17,7 @@ import android.util.Log
 import android.util.Rational
 import android.util.Size
 import android.view.Surface
-import android.widget.Toast
+import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.annotation.StringRes
 import androidx.camera.core.Camera
 import androidx.camera.core.ImageCapture

@@ -124,7 +124,7 @@ object WmChromaBridge {
     /** Where WM Chroma is installed from: the Play app when there is one, else the web page. */
     fun openStore(context: Context) {
         if (!RELEASED) {
-            android.widget.Toast.makeText(context, com.wasimaster.wmkeyboard.ime.R.string.ime_wmchroma_not_released, android.widget.Toast.LENGTH_LONG).show()
+            com.wasimaster.wmkeyboard.core.util.AppToast.makeText(context, com.wasimaster.wmkeyboard.ime.R.string.ime_wmchroma_not_released, com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_LONG).show()
             return
         }
         val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${ChromaWire.APP_PACKAGE}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
