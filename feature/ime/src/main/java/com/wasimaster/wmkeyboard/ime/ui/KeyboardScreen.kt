@@ -17782,6 +17782,7 @@ internal fun captureStripTools(state: KeyboardUiState): List<ToolbarTool> {
     }
 }
 
+@Composable
 private fun captureToolLit(tool: ToolbarTool, state: KeyboardUiState, snippetsOpen: Boolean): Boolean = when (tool) {
     ToolbarTool.SNIPPETS -> snippetsOpen
     ToolbarTool.CLIPBOARD -> state.recentClipsOpen
