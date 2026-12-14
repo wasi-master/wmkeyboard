@@ -60,6 +60,20 @@ class CameraModesTest {
     }
 
     @Test
+    fun `a scanner taller than the photo camera has its rail the same way`() {
+        // The scanners reach up over the toolbar's row: 271 dp on the phone
+        // whose photo camera has 219.
+        assertEquals(
+            CameraRailPlace(upright = false, bottom = 68.dp),
+            cameraRailPlace(271.dp, 4, 68.dp, shortest = 219.dp),
+        )
+        assertEquals(
+            CameraRailPlace(upright = true, bottom = 68.dp),
+            cameraRailPlace(330.dp, 4, 68.dp, shortest = 280.dp),
+        )
+    }
+
+    @Test
     fun `the rail clears the stamp's line and stays on a very short panel`() {
         assertEquals(CameraRailPlace(upright = false, bottom = 109.dp), cameraRailPlace(300.dp, 4, 109.dp))
         // Lying down it is 40 dp tall.

@@ -3,10 +3,14 @@ package com.wasimaster.wmkeyboard.ime.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -173,7 +177,24 @@ internal fun CameraModeHost(
             BoxWithConstraints(Modifier.matchParentSize()) {
                 val stampLine = with(LocalDensity.current) { STAMP_LINE_SP.sp.toDp() } + StampPadding
                 val clear = if (needs.stamp > 0) StampBottom + stampLine + RailGap else RailBottomClearance
-                val place = cameraRailPlace(maxHeight, modes.size, clear)
+                // The photo camera stops at the keys, and the scanners reach up
+                // over the toolbar's row as well. Asked about its own height
+                // each time, the rail stood up on one and lay down on the
+                // other on the same phone (#1457), so the shorter of them
+                // answers for all four.
+                val photoHeight = keyRowsHeight(state).coerceAtMost(maxHeight)
+                val stamped = state.settings.camera.locationStamp && ToolbarTool.LOCATION in state.settings.enabledTools
+                val photoClear = if (stamped) {
+                    StampBottom + stampLine + RailGap
+                } else {
+                    RailBottomClearance
+                }
+                val place = cameraRailPlace(
+                    maxHeight,
+                    modes.size,
+                    clear,
+                    shortest = if (current == CameraMode.PHOTO) maxHeight else photoHeight - (photoClear - clear),
+                )
                 if (place.upright) {
                     Column(
                         modifier = Modifier
@@ -205,12 +226,50 @@ internal data class CameraRailPlace(val upright: Boolean, val bottom: Dp)
  * row and anything above that. Where the band between them is too short for
  * it standing up, it lies down on the bottom of the band, and on a panel too
  * short for even that it stays on the panel.
+ *
+ * [shortest] is the height the standing up is judged by, for a panel taller
+ * than another mode's: the rail goes the same way on all of them.
  */
-internal fun cameraRailPlace(height: Dp, count: Int, clear: Dp): CameraRailPlace {
+internal fun cameraRailPlace(height: Dp, count: Int, clear: Dp, shortest: Dp = height): CameraRailPlace {
     val tall = (ModeButton + RailGap) * count + RailGap
-    val upright = height - RailTopClearance - clear >= tall
+    val upright = shortest - RailTopClearance - clear >= tall
     val lying = ModeButton + RailGap * 2
     return CameraRailPlace(upright, if (upright) clear else clear.coerceAtMost(height - lying).coerceAtLeast(0.dp))
+}
+
+/**
+ * The scanners' buttons along the bottom of the viewfinder, laid out as the
+ * photo camera's are: the light at the [start], the [shutter] in the middle,
+ * and the picture button at the [end]. Each side keeps to its half, so a long
+ * name on one never reaches the shutter.
+ */
+@Composable
+internal fun BoxScope.ScannerControlRow(
+    start: @Composable RowScope.() -> Unit,
+    end: @Composable RowScope.() -> Unit,
+    shutter: @Composable () -> Unit = {},
+) {
+    Row(
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            modifier = Modifier.weight(1f).padding(end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            content = start,
+        )
+        Box(Modifier.size(54.dp), contentAlignment = Alignment.Center) { shutter() }
+        Row(
+            modifier = Modifier.weight(1f).padding(start = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            content = end,
+        )
+    }
 }
 
 private val ModeButton = 34.dp

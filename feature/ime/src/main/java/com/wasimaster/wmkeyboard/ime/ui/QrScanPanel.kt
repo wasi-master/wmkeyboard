@@ -498,20 +498,22 @@ private fun QrScanContent(
                 },
         )
 
-        if (zoomRatio > 1.05f) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 10.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.Black.copy(alpha = 0.45f))
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-            ) {
+        // What to do, along the top as on the other scanners, and the zoom under it.
+        Column(
+            modifier = Modifier.align(Alignment.TopCenter),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            HintPill(stringResource(R.string.ime_scanner_qr_hint), Modifier)
+            if (zoomRatio > 1.05f) {
                 Text(
                     stringResource(R.string.ime_scanner_qr_zoom_label, zoomRatio),
                     color = Color.White,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color.Black.copy(alpha = 0.45f))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
         }
@@ -522,61 +524,47 @@ private fun QrScanContent(
         val hasScans = keeping && remember(state.clipboardItems, scanTag) {
             state.clipboardItems.any { clip -> clip.tags.any { it.equals(scanTag, ignoreCase = true) } }
         }
-        Text(
-            stringResource(R.string.ime_scanner_qr_hint),
-            color = Color.White,
-            fontSize = 12.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                // Clear of the buttons in the corner.
-                .padding(start = if (hasScans) 108.dp else 60.dp, end = 60.dp, bottom = 10.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color.Black.copy(alpha = 0.35f))
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-        )
-        Row(
-            modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            CameraChipButton(
-                icon = Icons.Outlined.PhotoLibrary,
-                description = stringResource(R.string.ime_scanner_qr_picture_desc),
-                active = false,
-            ) {
-                feedback()
-                runCatching { FilePicks.open(context, FilePickRequest.QrPicture) }
-            }
-            if (hasScans) {
+        ScannerControlRow(
+            start = {
+                if (camera?.cameraInfo?.hasFlashUnit() == true) {
+                    CameraChipButton(
+                        icon = if (torchOn) Icons.Outlined.FlashlightOn else Icons.Outlined.FlashlightOff,
+                        description = stringResource(R.string.ime_scanner_torch_desc),
+                        active = torchOn,
+                    ) {
+                        feedback()
+                        torchOn = !torchOn
+                        camera?.cameraControl?.enableTorch(torchOn)
+                    }
+                }
+            },
+            end = {
                 CameraChipButton(
-                    icon = Icons.Outlined.History,
-                    description = stringResource(R.string.ime_scanner_qr_history_desc),
+                    icon = Icons.Outlined.PhotoLibrary,
+                    description = stringResource(R.string.ime_scanner_qr_picture_desc),
                     active = false,
                 ) {
                     feedback()
-                    scans.onOpen()
+                    runCatching { FilePicks.open(context, FilePickRequest.QrPicture) }
                 }
-            }
-        }
+                if (hasScans) {
+                    CameraChipButton(
+                        icon = Icons.Outlined.History,
+                        description = stringResource(R.string.ime_scanner_qr_history_desc),
+                        active = false,
+                    ) {
+                        feedback()
+                        scans.onOpen()
+                    }
+                }
+            },
+        )
         if (readingPicture) {
             Box(
                 modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)),
                 contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator(color = Color.White)
-            }
-        }
-        if (camera?.cameraInfo?.hasFlashUnit() == true) {
-            Box(modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) {
-                CameraChipButton(
-                    icon = if (torchOn) Icons.Outlined.FlashlightOn else Icons.Outlined.FlashlightOff,
-                    description = stringResource(R.string.ime_scanner_torch_desc),
-                    active = torchOn,
-                ) {
-                    feedback()
-                    torchOn = !torchOn
-                    camera?.cameraControl?.enableTorch(torchOn)
-                }
             }
         }
     }

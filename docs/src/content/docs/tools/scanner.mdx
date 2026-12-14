@@ -22,7 +22,7 @@ The three scanners are also modes of the [Camera tool](/tools/camera/#scanner-mo
 
 ## Scanning text (OCR)
 
-Open **Text scan (OCR)** from the toolbar or toolbox to replace the keyboard with a full-bleed camera view. It covers the toolbar row too, not only the key area. Point it at printed text and it recognizes words on-device. A torch toggle appears if your device has a flash.
+Open **Text scan (OCR)** from the toolbar or toolbox to replace the keyboard with a full-bleed camera view. It covers the toolbar row too, not only the key area. Point it at printed text and it recognizes words on-device. The buttons are where the [camera](/tools/camera/) has them: the shutter in the middle of the bottom row, a torch toggle on its left if your device has a flash, and the picture button on its right. The QR scanner and the document scanner in the keyboard use the same places.
 
 ### Which languages it reads
 
@@ -60,7 +60,7 @@ Tesseract reads each photo twice, once with a threshold set from each small area
 
 If your device has no camera, the panel shows a message instead of a blank viewfinder.
 
-To read a photo that's already on your phone, such as a screenshot, tap the picture button in the top-right corner of the camera view. The keyboard's [file manager](/tools/files/) opens, or Android's photo picker in the Play Store build, and the photo you choose is read in the language on the chip, then lands on the same chips as a capture. It is shown whole rather than cropped to the viewfinder.
+To read a photo that's already on your phone, such as a screenshot, tap the picture button to the right of the shutter. The keyboard's [file manager](/tools/files/) opens, or Android's photo picker in the Play Store build, and the photo you choose is read in the language on the chip, then lands on the same chips as a capture. It is shown whole rather than cropped to the viewfinder.
 
 To read what's on the screen itself, tap the screenshot button beside it. It's only there in the F-Droid and GitHub builds, with **Capture the screen** on under <SettingsPath path="Privacy / Permissions / Shizuku or root" /> and Shizuku or root ready. The keyboard captures everything above its own top edge, with no screen recording prompt, and reads it like a picture you picked. The capture takes a second or two, so the button turns into a spinner and the line over the viewfinder says **Capturing the screen…** until the picture is in. Back stays in the scanner.
 
@@ -76,7 +76,7 @@ A picture you copied can be read the same way, with no camera at all: press and 
 
 The first code it decodes freezes into a result card: the code on the left, and **Scan again**, **Copy**, **Share** and **Insert** stacked down the right. Buttons that don't fit the panel's height move into a second column beside the first. If the decoded value is a plain URL (`https://…`, `http://…`, or `www.…`), an **Open** button heads the stack. Anything else is text only, so a scanned value like a Wi-Fi network payload inserts as raw text rather than turning into a connect action. Pinch to zoom while scanning, and a small pill reads out the zoom ("1.2x" style) above roughly 1.05x. One particular link gets a little extra recognition on the result card, over on [Easter eggs](/reference/easter-eggs/#scan-the-inevitable-qr-code).
 
-To read a code that's already on your phone, such as a screenshot of a QR code, tap the picture button in the bottom-left corner of the camera view. The keyboard's [file manager](/tools/files/) opens, or Android's photo picker in the Play Store build, and the photo you choose is read the same way, on-device, landing on the same result card. When the picture holds no code, a short message says so and the camera view stays up.
+To read a code that's already on your phone, such as a screenshot of a QR code, tap the picture button at the bottom right of the camera view. The keyboard's [file manager](/tools/files/) opens, or Android's photo picker in the Play Store build, and the photo you choose is read the same way, on-device, landing on the same result card. When the picture holds no code, a short message says so and the camera view stays up.
 
 ### Codes you scanned before
 
@@ -153,7 +153,7 @@ WhatsApp turns each picture put into its message box into a send screen of its o
 
 The built-in scanner goes through three steps:
 
-1. **Capture.** The camera outlines the page it sees as you aim, and a line at the top says which page this will be. Press the shutter, or the photo button to pick a picture you already have. The light button turns on the flash as a torch. Once you've kept a page, **Done** with the page count sends what you have.
+1. **Capture.** The camera outlines the page it sees as you aim, and a line at the top says which page this will be. Press the shutter, or the photo button to pick a picture you already have. The light button turns on the flash as a torch. Once you've kept a page, **Done** with the page count, at the top right, sends what you have.
 2. **Corners.** The scanner places the four corners on the page it found. Drag any that missed; a magnifier shows the spot under your finger while you drag. When it finds no page, the corners start just inside the edges of the picture. The button beside the tick swaps between the corners it found and the whole picture. A red outline means the corners cross over each other, and the tick waits until they don't.
 3. **Page.** The flattened page, with four looks: **Original**, **Colour** (the default: paper turned white and shadows lifted, ink and coloured areas kept), **Grey**, and **Black and white**. The turn button rotates it a quarter turn at a time. **Add page** keeps it and goes back to the camera for the next one; **Send** (**Done** full screen) keeps it and sends every page.
 

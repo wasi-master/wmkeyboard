@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -608,25 +609,41 @@ private fun OcrContent(
             AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
         }
 
-        Text(
-            stringResource(
-                when {
-                    // The capture takes a second or two through Shizuku or root; say so where the eye is.
-                    state.capturingScreen -> R.string.ime_screen_capture_progress
-                    clipImage != null -> R.string.ime_scanner_ocr_image_hint
-                    else -> R.string.ime_scanner_ocr_hint
-                },
-            ),
-            color = Color.White,
-            fontSize = 12.sp,
-            textAlign = TextAlign.Center,
+        // The hint gets what the button that picks the reader leaves it, and
+        // wraps in that rather than running under anything.
+        Row(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 10.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color.Black.copy(alpha = 0.35f))
-                .padding(horizontal = 10.dp, vertical = 4.dp),
-        )
+                .fillMaxWidth()
+                .padding(start = 56.dp, end = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
+                HintPill(
+                    stringResource(
+                        when {
+                            // The capture takes a second or two through Shizuku or root; say so where the eye is.
+                            state.capturingScreen -> R.string.ime_screen_capture_progress
+                            clipImage != null -> R.string.ime_scanner_ocr_image_hint
+                            else -> R.string.ime_scanner_ocr_hint
+                        },
+                    ),
+                    Modifier,
+                    sides = 0.dp,
+                )
+            }
+            if (engine == OcrEngine.ONLINE) {
+                ProviderChooser(
+                    ProviderTool.OCR,
+                    state.settings,
+                    Modifier.padding(top = 10.dp),
+                    overPhoto = true,
+                )
+            } else {
+                // As wide as the back button, so the hint sits in the middle.
+                Spacer(Modifier.width(40.dp))
+            }
+        }
 
         Box(modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
             CameraChipButton(
@@ -638,72 +655,63 @@ private fun OcrContent(
                 onClose()
             }
         }
-        Row(
-            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            // A picture already on the phone instead of the camera (#869).
-            if (clipImage == null) {
-                CameraChipButton(
-                    icon = Icons.Outlined.PhotoLibrary,
-                    description = stringResource(R.string.ime_scanner_ocr_picture_desc),
-                    active = false,
-                ) {
-                    feedback()
-                    runCatching { FilePicks.open(context, FilePickRequest.OcrPicture) }
+        ScannerControlRow(
+            start = {
+                if (camera?.cameraInfo?.hasFlashUnit() == true) {
+                    CameraChipButton(
+                        icon = if (torchOn) Icons.Outlined.FlashlightOn else Icons.Outlined.FlashlightOff,
+                        description = stringResource(R.string.ime_scanner_torch_desc),
+                        active = torchOn,
+                    ) {
+                        feedback()
+                        torchOn = !torchOn
+                        camera?.cameraControl?.enableTorch(torchOn)
+                    }
                 }
-            }
-            // The screen above the keyboard, through Shizuku or root.
-            if (state.screenCapture) {
-                val capture = LocalScreenCapture.current
-                CameraChipButton(
-                    icon = Icons.Outlined.Screenshot,
-                    description = stringResource(R.string.ime_screen_capture_desc),
-                    active = false,
-                    busy = state.capturingScreen,
-                ) {
-                    capture(ScreenCaptureTarget.OCR)
+                nextLanguage?.let { OcrLanguageChip(ocrLanguage, it, Modifier.weight(1f, fill = false)) }
+            },
+            end = {
+                // A picture already on the phone instead of the camera (#869).
+                if (clipImage == null) {
+                    CameraChipButton(
+                        icon = Icons.Outlined.PhotoLibrary,
+                        description = stringResource(R.string.ime_scanner_ocr_picture_desc),
+                        active = false,
+                    ) {
+                        feedback()
+                        runCatching { FilePicks.open(context, FilePickRequest.OcrPicture) }
+                    }
                 }
-            }
-            if (camera?.cameraInfo?.hasFlashUnit() == true) {
-                CameraChipButton(
-                    icon = if (torchOn) Icons.Outlined.FlashlightOn else Icons.Outlined.FlashlightOff,
-                    description = stringResource(R.string.ime_scanner_torch_desc),
-                    active = torchOn,
-                ) {
-                    feedback()
-                    torchOn = !torchOn
-                    camera?.cameraControl?.enableTorch(torchOn)
+                // The screen above the keyboard, through Shizuku or root.
+                if (state.screenCapture) {
+                    val capture = LocalScreenCapture.current
+                    CameraChipButton(
+                        icon = Icons.Outlined.Screenshot,
+                        description = stringResource(R.string.ime_screen_capture_desc),
+                        active = false,
+                        busy = state.capturingScreen,
+                    ) {
+                        capture(ScreenCaptureTarget.OCR)
+                    }
                 }
-            }
-        }
-        // Shutter, same look as the camera tool's.
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 10.dp)
-                .size(54.dp)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.35f))
-                .padding(5.dp)
-                .clip(CircleShape)
-                .background(Color.White)
-                // Keyed on the language and pack: capture() reads both, and a
-                // Unit key would keep the first language's capture after the
-                // chip moved on.
-                .pointerInput(ocrLanguage, pack, packReady) { detectTapGestures { capture() } },
+            },
+            shutter = {
+                // Same look as the camera tool's.
+                Box(
+                    modifier = Modifier
+                        .size(54.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.35f))
+                        .padding(5.dp)
+                        .clip(CircleShape)
+                        .background(Color.White)
+                        // Keyed on the language and pack: capture() reads both, and a
+                        // Unit key would keep the first language's capture after the
+                        // chip moved on.
+                        .pointerInput(ocrLanguage, pack, packReady) { detectTapGestures { capture() } },
+                )
+            },
         )
-        nextLanguage?.let {
-            OcrLanguageChip(ocrLanguage, it, Modifier.align(Alignment.BottomStart).padding(12.dp))
-        }
-        if (engine == OcrEngine.ONLINE) {
-            ProviderChooser(
-                ProviderTool.OCR,
-                state.settings,
-                Modifier.align(Alignment.BottomEnd).padding(12.dp),
-                overPhoto = true,
-            )
-        }
     }
 }
 

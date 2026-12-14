@@ -57,6 +57,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -409,68 +410,69 @@ private fun DocCameraStage(
         // Which page this one will be, so a scan of several always says where it is.
         HintPill(stringResource(R.string.ime_docscan_page_number, pageCount + 1), Modifier.align(Alignment.TopCenter))
         BackChip(onClose, Modifier.align(Alignment.TopStart))
-        Row(
-            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            // A photo of a page already on the phone; needs no camera at all.
-            CameraChipButton(
-                icon = Icons.Outlined.PhotoLibrary,
-                description = stringResource(R.string.ime_docscan_pick_photo),
-                active = false,
-                onClick = onPick,
-            )
-            if (camera?.cameraInfo?.hasFlashUnit() == true) {
-                CameraChipButton(
-                    icon = if (torch) Icons.Outlined.FlashlightOn else Icons.Outlined.FlashlightOff,
-                    description = stringResource(R.string.ime_docscan_torch_desc),
-                    active = torch,
-                ) {
-                    feedback()
-                    torch = !torch
-                    camera?.cameraControl?.enableTorch(torch)
+        ScannerControlRow(
+            start = {
+                if (camera?.cameraInfo?.hasFlashUnit() == true) {
+                    CameraChipButton(
+                        icon = if (torch) Icons.Outlined.FlashlightOn else Icons.Outlined.FlashlightOff,
+                        description = stringResource(R.string.ime_docscan_torch_desc),
+                        active = torch,
+                    ) {
+                        feedback()
+                        torch = !torch
+                        camera?.cameraControl?.enableTorch(torch)
+                    }
                 }
-            }
-        }
-        if (permitted) {
-            // The shutter, the same as the text scanner's.
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 10.dp)
-                    .size(54.dp)
-                    .alpha(if (busy || camera == null) 0.5f else 1f)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.35f))
-                    .padding(5.dp)
-                    .clip(CircleShape)
-                    .background(Color.White)
-                    .pointerInput(busy, camera) {
-                        detectTapGestures {
-                            if (busy || camera == null) return@detectTapGestures
-                            feedback()
-                            scope.launch {
-                                val photo = runCatching {
-                                    val proxy = imageCapture.awaitCapture(context)
-                                    withContext(Dispatchers.Default) { proxy.use { p -> p.toFramedBitmap(mirror = false) } }
-                                }.getOrNull()
-                                if (photo != null) {
-                                    onPhoto(photo)
-                                } else {
-                                    Toast.makeText(context, R.string.ime_docscan_capture_error, Toast.LENGTH_SHORT).show()
+            },
+            end = {
+                // A photo of a page already on the phone; needs no camera at all.
+                CameraChipButton(
+                    icon = Icons.Outlined.PhotoLibrary,
+                    description = stringResource(R.string.ime_docscan_pick_photo),
+                    active = false,
+                    onClick = onPick,
+                )
+            },
+            shutter = {
+                if (permitted) {
+                    // The shutter, the same as the text scanner's.
+                    Box(
+                        modifier = Modifier
+                            .size(54.dp)
+                            .alpha(if (busy || camera == null) 0.5f else 1f)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.35f))
+                            .padding(5.dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .pointerInput(busy, camera) {
+                                detectTapGestures {
+                                    if (busy || camera == null) return@detectTapGestures
+                                    feedback()
+                                    scope.launch {
+                                        val photo = runCatching {
+                                            val proxy = imageCapture.awaitCapture(context)
+                                            withContext(Dispatchers.Default) { proxy.use { p -> p.toFramedBitmap(mirror = false) } }
+                                        }.getOrNull()
+                                        if (photo != null) {
+                                            onPhoto(photo)
+                                        } else {
+                                            Toast.makeText(context, R.string.ime_docscan_capture_error, Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
                                 }
-                            }
-                        }
-                    },
-            )
-        }
+                            },
+                    )
+                }
+            },
+        )
         if (pageCount > 0) {
             CaptureActionButton(
                 icon = Icons.Outlined.Check,
                 label = stringResource(R.string.ime_docscan_done_count, pageCount),
                 accent = true,
-                // Left of the rail's column, which sits over the right edge's middle.
-                modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp),
+                // Over the rail's column and clear of the row along the bottom.
+                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
                 onClick = onDone,
             )
         }
@@ -720,7 +722,7 @@ private fun BackChip(onClose: () -> Unit, modifier: Modifier) {
 
 /** A line of white text on a dark pill, over a photo. */
 @Composable
-private fun HintPill(text: String, modifier: Modifier) {
+internal fun HintPill(text: String, modifier: Modifier, sides: Dp = 56.dp) {
     Text(
         text,
         color = Color.White,
@@ -728,7 +730,7 @@ private fun HintPill(text: String, modifier: Modifier) {
         textAlign = TextAlign.Center,
         maxLines = 2,
         modifier = modifier
-            .padding(top = 10.dp, bottom = 6.dp, start = 56.dp, end = 56.dp)
+            .padding(top = 10.dp, bottom = 6.dp, start = sides, end = sides)
             .clip(RoundedCornerShape(10.dp))
             .background(Color.Black.copy(alpha = 0.45f))
             .padding(horizontal = 10.dp, vertical = 4.dp),
