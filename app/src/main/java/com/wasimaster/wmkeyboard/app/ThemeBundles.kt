@@ -120,13 +120,12 @@ internal object ThemeExport {
 
     /**
      * [theme] written to [out] with its pictures inside, naming [openLook] as
-     * the look to switch to, and with [setup] the fonts, icons and shapes the
-     * settings add. Answers how many pictures could not be read.
+     * the look to switch to. Answers how many pictures could not be read.
      */
-    fun write(theme: ThemeSpec, openLook: Int, out: OutputStream, setup: ThemeSetup? = null): Int {
+    fun write(theme: ThemeSpec, openLook: Int, out: OutputStream): Int {
         val wanted = theme.localImagePaths().size
-        val packed = (setup?.filled(theme) ?: theme).withEmbeddedImages()
-        ThemeCodec.encodeFileTo(setup?.embedInto(packed) ?: packed, out, openLook)
+        val packed = theme.withEmbeddedImages()
+        ThemeCodec.encodeFileTo(packed, out, openLook)
         return (wanted - packed.embeddedImageCount()).coerceAtLeast(0)
     }
 
