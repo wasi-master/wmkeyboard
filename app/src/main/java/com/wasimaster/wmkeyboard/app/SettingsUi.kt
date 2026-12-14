@@ -2796,7 +2796,8 @@ internal fun WmCollapsingTopBar(
                 Spacer(Modifier.weight(1f))
             } else {
                 BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                    Row(verticalAlignment = Alignment.CenterVertically) { quickActions(maxWidth) }
+                    val room = maxWidth
+                    Row(verticalAlignment = Alignment.CenterVertically) { quickActions(room) }
                 }
             }
             actions()

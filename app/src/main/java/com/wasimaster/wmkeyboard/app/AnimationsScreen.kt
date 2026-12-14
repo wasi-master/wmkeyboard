@@ -39,6 +39,7 @@ import com.wasimaster.wmkeyboard.core.settings.KeyPressStrengthRange
 import com.wasimaster.wmkeyboard.core.settings.LayerMotions
 import com.wasimaster.wmkeyboard.core.settings.OpeningMotions
 import com.wasimaster.wmkeyboard.core.settings.PanelMotionStyle
+import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.SuggestionMotion
 import com.wasimaster.wmkeyboard.core.settings.SystemMotion

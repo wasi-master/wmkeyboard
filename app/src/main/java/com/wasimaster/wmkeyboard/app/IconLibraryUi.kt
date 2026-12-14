@@ -269,7 +269,7 @@ internal fun LibraryIconMenu(icon: LibraryIcon, onDismiss: () -> Unit) {
     // The custom buttons wearing it, by name.
     val usedByButtons by remember(repository, icon.id) {
         repository.settings.map { s ->
-            s.customButtons.filter { it.icon == IconOverrides.librarySource(icon.id) }.map { CustomButtonFaces.name(context, it) }
+            s.toolbox.customButtons.filter { it.icon == IconOverrides.librarySource(icon.id) }.map { CustomButtonFaces.name(context, it) }
         }
     }.collectAsState(emptyList())
     fun commit() {

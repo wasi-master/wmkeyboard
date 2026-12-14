@@ -1644,6 +1644,7 @@ internal fun ClipboardChipsSettings(
     val suggestRecent = settings.watch { it.clipboard.suggestRecent }
     val tuckOn = settings.watch { it.clipboard.tuckExpiredChip }
     val detectEntities = settings.watch { it.clipboard.detectEntities }
+    val entityIcons = settings.watch { it.clipboard.entityIcons }
     // Every row here reads a clip as it is stored, and nothing is stored with
     // history off. The banner says so and offers the switch, where the old
     // group simply drew nothing.
@@ -1777,12 +1778,12 @@ internal fun ClipboardChipsSettings(
             ToggleSetting(
                 R.string.clipboard_entity_icons_title,
                 stringResource(R.string.clipboard_entity_icons_subtitle),
-                settings.watch { it.clipboard.entityIcons },
+                entityIcons,
                 info = stringResource(R.string.clipboard_entity_icons_info),
                 default = SettingsDefaults.clipboard.entityIcons,
             ) { scope.launch { repository.setClipboardEntityIcons(it) } }
         }
-        item(visible = detectEntities && settings.watch { it.clipboard.entityIcons }, level = SettingLevel.ADVANCED) {
+        item(visible = detectEntities && entityIcons, level = SettingLevel.ADVANCED) {
             ToggleSetting(
                 R.string.clipboard_entity_icons_keep_chips_title,
                 stringResource(R.string.clipboard_entity_icons_keep_chips_subtitle),
