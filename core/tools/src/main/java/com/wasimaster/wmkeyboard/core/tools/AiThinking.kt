@@ -23,19 +23,30 @@ object AiThinking {
      * reasoning terminated by `</think>`, with no opener ever emitted. For
      * those, everything before the close tag is reasoning.
      */
-    fun split(raw: String, implicitThink: Boolean = false): Split {
-        val close = raw.indexOf(CLOSE)
-        if (close != -1) {
-            val open = raw.indexOf(OPEN)
-            val head = if (open in 0 until close) raw.take(open) else ""
-            return Split(head + raw.substring(close + CLOSE.length), thinking = false)
-        }
-        val open = raw.indexOf(OPEN)
-        return when {
-            open != -1 -> Split(raw.take(open), thinking = true)
-            implicitThink -> Split("", thinking = true)
-            else -> Split(raw, thinking = false)
-        }
+    fun split(raw: String, implicitThink: Boolean = false): Split =
+        parts(raw, implicitThink).let { Split(it.output, it.thinking) }
+
+    /**
+     * One round of a run that calls tools, with the opener put back that its
+     * chat template wrote into the prompt: [round] as `<think>…</think>` when
+     * it closes a passage it never opened. Joined after an earlier round it
+     * is then still told apart from the answer; without it, every round
+     * after the first showed its reasoning, `</think>` and all (#1667).
+     *
+     * [open] says the round is known to start inside a passage, so that one
+     * still being written, with no tag yet to go by, counts as reasoning.
+     */
+    fun opened(round: String, open: Boolean = false): String {
+        val firstOpen = round.indexOf(OPEN)
+        val firstClose = round.indexOf(CLOSE)
+        val bare = if (firstClose >= 0) firstOpen < 0 || firstClose < firstOpen else open && firstOpen < 0
+        return if (bare) OPEN + round else round
+    }
+
+    /** Whether [round] closes a passage it never opened: its model's template opens one for it. */
+    fun startsOpen(round: String): Boolean {
+        val close = round.indexOf(CLOSE)
+        return close >= 0 && round.indexOf(OPEN).let { it < 0 || close < it }
     }
 
     /**
@@ -60,8 +71,8 @@ object AiThinking {
     /**
      * Every reasoning passage and the answer around them, apart (#882).
      *
-     * [split] and [reasoning] read the first passage only, which is all a
-     * single answer has. A chat answer built over several tool rounds is
+     * [reasoning] reads the first passage only, which is all a single
+     * answer has. A chat answer built over several tool rounds is
      * each round's text joined, and each round may reason before it writes,
      * so this walks them all: [Parts.reasoning] is every passage, oldest
      * first, and [Parts.output] the text with none of them left in it.

@@ -510,7 +510,12 @@ class AiToolRunner(
 
     private fun missing(call: AiToolCall, argument: String) = refused(
         call,
-        context.getString(R.string.ftools_ai_tool_missing_argument, argument),
+        // With what the argument is and the shape of the call: a model on the
+        // phone is given the tools' names and little more (#1667).
+        listOfNotNull(
+            context.getString(R.string.ftools_ai_tool_missing_argument, argument),
+            builtIns[call.name]?.let { AiToolProtocol.argumentHint(it.spec, argument) },
+        ).joinToString(" "),
         context.getString(R.string.ftools_ai_tool_reason_missing, argument),
     )
 

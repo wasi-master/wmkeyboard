@@ -107,11 +107,13 @@ object AiCalendarArgs {
 object AiClockArgs {
 
     /**
-     * A time of day as hour and minute: `07:30`, `7:30 pm`, `6pm`, `18.45`.
-     * Null for anything that is not one.
+     * A time of day as hour and minute: `07:30`, `7:30 pm`, `6pm`, `18.45`,
+     * `07:30:00`, and any of them as "at 6pm today" or "9 pm tonight", which
+     * is when an alarm that rings once rings anyway. Null for anything that is
+     * not one, another day included: the clock's alarm would lose it.
      */
     fun time(text: String): Pair<Int, Int>? {
-        val match = TIME.matchEntire(text.trim()) ?: return null
+        val match = TIME.matchEntire(text.trim().replace(TODAY, "")) ?: return null
         val (h, m, meridiem) = match.destructured
         var hour = h.toInt()
         val minute = m.takeIf { it.isNotEmpty() }?.toInt() ?: 0
@@ -187,7 +189,8 @@ object AiClockArgs {
     private const val WORKDAYS = 0b001_1111
     private const val WEEKEND = 0b110_0000
 
-    private val TIME by lazy { Regex("""(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?""", RegexOption.IGNORE_CASE) }
+    private val TODAY by lazy { Regex("""^(?:(?:today|tonight),?\s+)?(?:at\s+)?|,?\s*\b(?:today|tonight|this (?:morning|afternoon|evening))$""", RegexOption.IGNORE_CASE) }
+    private val TIME by lazy { Regex("""(\d{1,2})(?:[:.](\d{2})(?::\d{2})?)?\s*(a\.?m\.?|p\.?m\.?)?""", RegexOption.IGNORE_CASE) }
     private val COLONS by lazy { Regex("""\d{1,2}:\d{2}(?::\d{2})?""") }
     private val BARE by lazy { Regex("""\d+(?:\.\d+)?""") }
     private val PART by lazy { Regex("""(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)""") }

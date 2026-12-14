@@ -55,6 +55,12 @@ class AiToolArgsTest {
         assertEquals(0 to 15, AiClockArgs.time("12:15 a.m."))
         assertNull(AiClockArgs.time("6"))
         assertNull(AiClockArgs.time("25:00"))
+        // Today is when an alarm that rings once rings anyway; another day is not (#1667).
+        assertEquals(17 to 0, AiClockArgs.time("5pm today"))
+        assertEquals(21 to 0, AiClockArgs.time("at 9 p.m. tonight"))
+        assertEquals(17 to 0, AiClockArgs.time("Today at 17:00"))
+        assertEquals(7 to 30, AiClockArgs.time("07:30:00"))
+        assertNull(AiClockArgs.time("7am tomorrow"))
     }
 
     @Test

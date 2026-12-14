@@ -377,7 +377,7 @@ class AiToolLoopTest {
         assertEquals(AiToolLoop.NOT_RUN_UNREADABLE, results.first().error)
         assertEquals(AiTools.WEB_SEARCH, results.first().call.name)
         // The model was told, in the turn after its bad call.
-        assertTrue(AiToolProtocol.UNREADABLE_REPLY in turnsSeen[1].last().text)
+        assertTrue(AiToolProtocol.unreadableReply(AiTools.WEB_SEARCH, tools) in turnsSeen[1].last().text)
         assertEquals("Done!\n\nIt rained.", out.text)
     }
 
@@ -429,5 +429,94 @@ class AiToolLoopTest {
         )
         assertEquals(text, out.text)
         assertEquals(1, script.calls)
+    }
+
+    // ---- #1667: Qwen 3.5 2B setting an alarm ------------------------------
+
+    private val alarm = AiTools.builtIn(AiTools.SET_ALARM)!!.spec
+    private val place = AiTools.builtIn(AiTools.CURRENT_LOCATION)!!.spec
+
+    @Test
+    fun `the instructions show a real call and mark what may be left out`() {
+        val text = AiToolProtocol.instructions(listOf(place, alarm))
+        assertTrue("""{"name":"set_alarm","arguments":{"time":"…"}}""" in text)
+        assertTrue("set_alarm(time, label?, days?)" in text)
+        assertFalse("ARG" in text)
+    }
+
+    @Test
+    fun `an argument named after the example still reaches the tool`() {
+        val ran = ArrayList<AiToolCall>()
+        val script = Script(
+            AiClient.Completion("""<tool_call>{"name":"set_alarm","arguments":{"ARG":"5pm today"}}</tool_call>"""),
+            AiClient.Completion("It's set."),
+        )
+        AiToolLoop.run(
+            system = "S", turns = listOf(AiClient.ChatTurn(AiClient.ChatRole.USER, "q")),
+            tools = listOf(alarm), native = false,
+            executor = { call -> ran.add(call); AiToolResult(call, "ok") }, round = script,
+        )
+        assertEquals("5pm today", ran.single().argument("time"))
+    }
+
+    @Test
+    fun `arguments are put under the tool's own names only when it is certain`() {
+        fun fitted(arguments: String) = AiToolProtocol.fitted(AiToolCall("", AiTools.SET_ALARM, arguments), alarm).arguments
+        assertEquals("""{"time":"07:00"}""", fitted("""{"Time":"07:00"}"""))
+        assertEquals("""{"label":"Gym","time":"07:00"}""", fitted("""{"at":"07:00","label":"Gym"}"""))
+        assertEquals("""{"time":"07:00"}""", fitted("""{"ARG":{"time":"07:00"}}"""))
+        // Two it could be, or nothing missing: left as it was written.
+        assertEquals("""{"at":"07:00","on":"mon"}""", fitted("""{"at":"07:00","on":"mon"}"""))
+        assertEquals("""{"time":"07:00","date":"today"}""", fitted("""{"time":"07:00","date":"today"}"""))
+    }
+
+    @Test
+    fun `a call written as tags is read and hidden`() {
+        val text = "Setting it.\n<tool_call>\n<function=set_alarm>\n<parameter=time>\n17:00\n</parameter>\n" +
+            "<parameter=label>\nTea < lunch\n</parameter>\n</function>\n</tool_call>"
+        val reading = AiToolProtocol.read(text, listOf(alarm))
+        val call = reading.calls.single()
+        assertEquals("17:00", call.argument("time"))
+        assertEquals("Tea < lunch", call.argument("label"))
+        assertEquals("Setting it.", reading.text)
+        assertTrue(reading.unreadable.isEmpty())
+        // None of it is shown while it is still arriving.
+        for (end in text.indexOf('<')..text.length) {
+            assertEquals("Setting it.", AiMarkerToolFormat.visible(text.take(end), listOf(alarm)).trim())
+        }
+        val bare = AiToolProtocol.read("<tool_call>\n<function=current_location>\n</function>\n</tool_call>", listOf(place))
+        assertEquals("{}", bare.calls.single().arguments)
+    }
+
+    @Test
+    fun `a call that failed is not made again`() {
+        val call = """<tool_call>{"name":"current_location","arguments":{}}</tool_call>"""
+        val script = Script(AiClient.Completion(call), AiClient.Completion(call), AiClient.Completion("It is off."))
+        var ran = 0
+        val results = ArrayList<AiToolResult>()
+        AiToolLoop.run(
+            system = "S", turns = listOf(AiClient.ChatTurn(AiClient.ChatRole.USER, "q")),
+            tools = listOf(place), native = false,
+            executor = { asked -> ran++; AiToolResult(asked, "Location is off.", error = "off") },
+            onToolResult = results::add, round = script,
+        )
+        assertEquals(1, ran)
+        assertEquals(2, results.size)
+        assertTrue("already made this exact call" in results.last().content)
+        assertEquals("off", results.last().error)
+    }
+
+    @Test
+    fun `every round's reasoning stays out of the answer`() {
+        val script = Script(
+            AiClient.Completion("look first</think><tool_call>{\"name\":\"web_search\",\"arguments\":{\"query\":\"q\"}}</tool_call>"),
+            AiClient.Completion("found it</think>It rained."),
+        )
+        val out = AiToolLoop.run(
+            system = "S", turns = listOf(AiClient.ChatTurn(AiClient.ChatRole.USER, "q")),
+            tools = tools, native = false, executor = echo, round = script,
+        )
+        assertEquals("It rained.", AiThinking.stripped(out.text))
+        assertEquals("look first\n\nfound it", AiThinking.parts(out.text).reasoning)
     }
 }

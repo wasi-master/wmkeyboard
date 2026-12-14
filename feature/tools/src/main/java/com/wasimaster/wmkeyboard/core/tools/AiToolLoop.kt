@@ -78,6 +78,11 @@ object AiToolLoop {
         // that up" and then searches has written something the user should
         // keep seeing while the search runs.
         val answered = StringBuilder()
+        // Calls that failed, by name and arguments, with what came back.
+        val failed = HashMap<Pair<String, String>, AiToolResult>()
+        // The model's template opens its reasoning for it, so a round of its
+        // text starts inside a passage with no tag to say so.
+        var startsOpen = false
         var used = 0
         while (true) {
             val offered = if (used < maxRounds) tools else emptyList()
@@ -92,8 +97,13 @@ object AiToolLoop {
                 if (offered.isEmpty() && !native) system else prompt,
                 conversation,
                 offered,
-            ) { partial -> onPartial(streamed + if (native) partial else format.visible(partial, tools)) }
+            ) { partial ->
+                val shown = if (native) partial else format.visible(partial, tools)
+                // The first round is the caller's to read, as a run with no tools is.
+                onPartial(streamed + if (used == 0) shown else AiThinking.opened(shown, startsOpen))
+            }
 
+            startsOpen = startsOpen || AiThinking.startsOpen(completion.text)
             val turn = readTurn(completion, native, tools, used, format)
             val finished = completion.copy(text = join(prefix, turn.text), toolCalls = emptyList())
             if (!isActive()) return finished
@@ -117,14 +127,21 @@ object AiToolLoop {
             // tool it has heard of, in a sentinel above all, and an executor
             // that also knows a tool left out on purpose (the one that needs
             // the network, for an on-device run) would otherwise run it.
-            val names = offered.mapTo(HashSet()) { it.name }
-            val results = turn.calls.map { call ->
+            val specs = offered.associateBy { it.name }
+            val results = turn.calls.map { asked ->
+                val spec = specs[asked.name]
+                val call = if (spec == null) asked else AiToolProtocol.fitted(asked, spec)
                 onToolCall(call)
-                val result = if (call.name in names) {
-                    executor.run(call)
-                } else {
-                    AiToolResult(call, "", error = "No tool named ${call.name}.")
+                val key = call.name to call.arguments
+                val before = failed[key]
+                val result = when {
+                    spec == null -> AiToolResult(call, "", error = "No tool named ${call.name}.")
+                    // The same call again fails again, and a small model left
+                    // to it spends every round so (#1667).
+                    before != null -> before.copy(call = call, content = REPEATED + before.content)
+                    else -> executor.run(call)
                 }
+                if (before == null && result.error.isNotEmpty()) failed[key] = result
                 result.also(onToolResult)
             } + turn.unreadable.map { bad ->
                 // A call that was plainly meant but would not read (#1281).
@@ -133,7 +150,7 @@ object AiToolLoop {
                 // nothing ran, instead of an answer claiming it did.
                 val call = unreadableCall(bad)
                 onToolCall(call)
-                AiToolResult(call, AiToolProtocol.UNREADABLE_REPLY, error = NOT_RUN_UNREADABLE).also(onToolResult)
+                AiToolResult(call, AiToolProtocol.unreadableReply(bad.name, offered), error = NOT_RUN_UNREADABLE).also(onToolResult)
             }
             record(conversation, completion, turn, results, native)
             used++
@@ -166,17 +183,17 @@ object AiToolLoop {
     ): Turn {
         if (!native) {
             val reading = format.read(completion.text, tools)
-            return Turn(reading.text, reading.calls, reading.unreadable, fromText = true)
+            return Turn(AiThinking.opened(reading.text), reading.calls, reading.unreadable, fromText = true)
         }
         if (completion.toolCalls.isNotEmpty() || tools.isEmpty()) {
-            return Turn(completion.text, completion.toolCalls, emptyList(), fromText = false)
+            return Turn(AiThinking.opened(completion.text), completion.toolCalls, emptyList(), fromText = false)
         }
         val names = tools.mapTo(HashSet()) { it.name }
         val reading = AiToolProtocol.read(completion.text, tools)
         val calls = reading.calls.filter { it.name in names }
-        if (calls.isEmpty()) return Turn(completion.text, emptyList(), emptyList(), fromText = false)
+        if (calls.isEmpty()) return Turn(AiThinking.opened(completion.text), emptyList(), emptyList(), fromText = false)
         return Turn(
-            reading.text,
+            AiThinking.opened(reading.text),
             calls.mapIndexed { i, call -> call.copy(id = "text_call_${round}_$i") },
             emptyList(),
             fromText = true,
@@ -189,6 +206,10 @@ object AiToolLoop {
 
     /** The name a call that would not read is shown under when even its tool is unclear. */
     private const val UNREADABLE_NAME = "tool_call"
+
+    /** What a model that makes a failed call over again is told, before what came back the first time. */
+    private const val REPEATED = "You already made this exact call and it failed, so it was not made again. " +
+        "Change its arguments, or tell the user what went wrong. The answer was: "
 
     /** Why a call written in a form the reader could not make out did not run. */
     const val NOT_RUN_UNREADABLE = "Not run: the model wrote this call in a form the keyboard could not read."

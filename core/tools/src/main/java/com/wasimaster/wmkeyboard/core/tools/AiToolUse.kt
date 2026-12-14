@@ -845,11 +845,46 @@ object AiToolProtocol {
     /**
      * What a model is told when it wrote a call the reader could not make out
      * (#1281): that it did not run, the one shape to use instead, and not to
-     * pretend otherwise.
+     * pretend otherwise. [name] is the tool it seems to have meant, whose own
+     * call is then the shape shown.
      */
-    const val UNREADABLE_REPLY = "Your tool call could not be read, so it did not run. " +
-        "To call a tool, write exactly " + OPEN + """{"name":"TOOL","arguments":{"ARG":"VALUE"}}""" + CLOSE +
-        " and nothing else, or answer without it. Do not tell the user it ran."
+    fun unreadableReply(name: String, tools: List<AiToolSpec>): String =
+        "Your tool call could not be read, so it did not run. To call a tool, write exactly " +
+            example(tools.firstOrNull { it.name == name } ?: exampleTool(tools)) +
+            " and nothing else, or answer without it. Do not tell the user it ran."
+
+    /**
+     * A whole call to [tool], with its own required arguments and a blank for
+     * each value.
+     *
+     * A real tool and not `{"name":"TOOL","arguments":{"ARG":"VALUE"}}`: a
+     * small model copies what it is shown, and Qwen 3.5 2B called set_alarm
+     * with `{"ARG":"5pm today"}` ten times over (#1667).
+     */
+    private fun example(tool: AiToolSpec?): String {
+        if (tool == null) return OPEN + """{"name":"…","arguments":{}}""" + CLOSE
+        val arguments = requiredNames(tool).ifEmpty { parameterNames(tool).take(1) }
+            .joinToString(",") { "\"$it\":\"…\"" }
+        return OPEN + """{"name":"${tool.name}","arguments":{$arguments}}""" + CLOSE
+    }
+
+    /** The offered tool that shows the shape best: the first that has to be given something. */
+    private fun exampleTool(tools: List<AiToolSpec>): AiToolSpec? =
+        tools.firstOrNull { requiredNames(it).isNotEmpty() } ?: tools.firstOrNull()
+
+    /**
+     * What the model is told of one argument it left out of a call to
+     * [tool]: what the argument is, and the call again with it in. Only the
+     * tool's name and its arguments' names are in the system prompt, so this
+     * is where a model first reads that a time goes as HH:MM.
+     */
+    fun argumentHint(tool: AiToolSpec, argument: String): String {
+        val described = ((tool.parameters["properties"] as? JsonObject)?.get(argument) as? JsonObject)
+            ?.let { it["description"] as? JsonPrimitive }?.content.orEmpty()
+        val shape = "Its arguments are {" +
+            (requiredNames(tool).ifEmpty { listOf(argument) }).joinToString(",") { "\"$it\":\"…\"" } + "}."
+        return if (described.isEmpty()) shape else "\"$argument\" is: $described $shape"
+    }
 
     /**
      * What to append to the system prompt (or, for Brave, to the one user
@@ -868,12 +903,14 @@ object AiToolProtocol {
     fun instructions(tools: List<AiToolSpec>): String {
         if (tools.isEmpty()) return ""
         val list = tools.joinToString("\n") { tool ->
-            val args = tool.parameters["properties"]?.jsonObject?.keys.orEmpty().joinToString(", ")
+            val required = requiredNames(tool).toSet()
+            val args = parameterNames(tool).joinToString(", ") { if (it in required) it else "$it?" }
             "- ${tool.name}($args): ${tool.description}"
         }
         return "\n\nYou can call tools. To call one, write exactly this and nothing else:\n" +
-            OPEN + """{"name":"TOOL","arguments":{"ARG":"VALUE"}}""" + CLOSE + "\n" +
-            "The answer comes back as a message starting $RESULT_PREFIX, and you then " +
+            example(exampleTool(tools)) + "\n" +
+            "That one is an example: use the name of the tool you need, and the argument names listed for it " +
+            "below, where ? marks one you may leave out. The answer comes back as a message starting $RESULT_PREFIX, and you then " +
             "reply to the user normally. Call a tool whenever you need something you " +
             "do not already know — do not ask the user to narrow a request you could " +
             "look up as they wrote it. Never say a tool did something unless its " +
@@ -1114,6 +1151,7 @@ object AiToolProtocol {
             val body = skipSpace(text, start + tag.range.last + 1)
             if (body >= text.length) return needMore(final, text.length)
             val raw = tag.groupValues[1]
+            if (text[body] == '<') return readTagged(text, start, body, known.resolve(raw) ?: Known.clean(raw), final, known)
             return readArguments(text, start, body, known.resolve(raw) ?: Known.clean(raw), final, known)
         }
         if (!final && window.length < TAG_WINDOW && '>' !in window &&
@@ -1140,6 +1178,42 @@ object AiToolProtocol {
             }
             else -> Scan.Found(emptyList(), marker)
         }
+    }
+
+    /**
+     * The arguments of a `<function=NAME>` call written as tags, the form
+     * Qwen 3.5 and Qwen3-Coder were trained on:
+     *
+     *     <function=set_alarm>
+     *     <parameter=time>
+     *     17:00
+     *     </parameter>
+     *     </function>
+     *
+     * The first tag, a parameter or the closer of a call with none, is at
+     * [body]. A value runs to its closer, or, where the model left that out,
+     * to the next tag of the call.
+     */
+    @Suppress("LongParameterList")
+    private fun readTagged(text: CharSequence, start: Int, body: Int, name: String, final: Boolean, known: Known): Scan {
+        val rest = text.substring(body)
+        val close = FUNCTION_CLOSE.find(rest)
+        if (close == null && !final) return Scan.NeedMore
+        val inner = if (close == null) rest else rest.substring(0, close.range.first)
+        val end = if (close == null) text.length else skipClosing(text, body + close.range.last + 1, final) ?: return Scan.NeedMore
+        val spec = known.spec(name)
+        val arguments = LinkedHashMap<String, JsonElement>()
+        for (tag in PARAMETER_TAG.findAll(inner)) {
+            val from = tag.range.last + 1
+            val to = PARAMETER_END.find(inner, from)?.range?.first ?: inner.length
+            val key = tag.groupValues[1]
+            val value = inner.substring(from, to).trim()
+            val type = spec?.let { typeOf(it, key) }
+            arguments[key] = if (type == null || type == "string") JsonPrimitive(value) else valueOf(value)
+        }
+        // Something other than parameters between the tags is not a call we read.
+        if (arguments.isEmpty() && inner.isNotBlank()) return found(text, start, end, emptyList(), name)
+        return Scan.Found(listOf(AiToolCall(id = "", name = name, arguments = JsonObject(arguments).toString())), end)
     }
 
     /** The JSON after a marker: one call, a wrapper, or a list of them. */
@@ -1440,6 +1514,59 @@ object AiToolProtocol {
     private fun parameterNames(spec: AiToolSpec): List<String> =
         (spec.parameters["properties"] as? JsonObject)?.keys?.toList().orEmpty()
 
+    /** The JSON Schema type of one of [spec]'s arguments, or null when it names none. */
+    private fun typeOf(spec: AiToolSpec, argument: String): String? =
+        (((spec.parameters["properties"] as? JsonObject)?.get(argument) as? JsonObject)?.get("type") as? JsonPrimitive)?.content
+
+    private fun requiredNames(spec: AiToolSpec): List<String> =
+        (spec.parameters["required"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty()
+
+    /**
+     * [call] with its arguments under the names [tool] gives them.
+     *
+     * A small model gets the value right and the name wrong: `ARG` copied
+     * from an example, `Time` for `time`, `at` for it. A name that differs
+     * only in case or in its separators is put right. Then one unknown name
+     * takes the place of one missing argument, when nothing else it could be
+     * is left open: the only required one missing, or, for a name that is
+     * plainly a stand-in ([STAND_INS]), the first one not given. Anything
+     * less certain is left for the tool to refuse.
+     */
+    fun fitted(call: AiToolCall, tool: AiToolSpec): AiToolCall {
+        val names = parameterNames(tool)
+        if (names.isEmpty()) return call
+        val written = runCatching { Json.parseToJsonElement(call.arguments) as? JsonObject }.getOrNull() ?: return call
+        if (written.keys.all { it in names }) return call
+        // {"ARG":{"time":"17:00"}}: the arguments, one level too deep.
+        val inside = written.entries.singleOrNull()
+            ?.takeIf { Known.key(it.key) in STAND_INS }?.value as? JsonObject
+        val given = if (inside != null && inside.keys.any { it in names }) inside else written
+        val out = LinkedHashMap<String, JsonElement>()
+        val strays = ArrayList<String>()
+        for ((key, value) in given) {
+            val name = if (key in names) key else names.firstOrNull { Known.key(it) == Known.key(key) && it !in given }
+            if (name == null) strays += key
+            out[name ?: key] = value
+        }
+        val stray = strays.singleOrNull()
+        val value = stray?.let { out[it] } as? JsonPrimitive
+        if (stray != null && value != null && value !is JsonNull) {
+            val standIn = Known.key(stray) in STAND_INS
+            val missing = requiredNames(tool).filter { it !in out }
+            val only = missing.singleOrNull()
+            val target = when {
+                standIn && missing.size <= 1 -> only ?: names.firstOrNull { it !in out }
+                only != null && value.isString && typeOf(tool, only) == "string" -> only
+                else -> null
+            }
+            if (target != null) {
+                out.remove(stray)
+                out[target] = value
+            }
+        }
+        return call.copy(arguments = JsonObject(out).toString())
+    }
+
     /** The tool a span that would not parse seems to name, for the record; empty when unclear. */
     private fun guessName(raw: String): String =
         GUESSED_NAME.find(raw)?.groupValues?.get(1)?.let(Known::clean).orEmpty()
@@ -1591,6 +1718,11 @@ object AiToolProtocol {
     /** Llama 3.1's `<function=web_search>`, whose name is in the tag itself. */
     private val FUNCTION_TAG by lazy { Regex("""^<function=([A-Za-z_][\w.\-]*)>""", RegexOption.IGNORE_CASE) }
 
+    /** The end of a [readTagged] call; the outer marker's, when its own is missing. */
+    private val FUNCTION_CLOSE by lazy { Regex("""</\s*(?:function|tool_call)\s*>""", RegexOption.IGNORE_CASE) }
+    private val PARAMETER_TAG by lazy { Regex("""<parameter=([A-Za-z_][\w.\-]*)>""", RegexOption.IGNORE_CASE) }
+    private val PARAMETER_END by lazy { Regex("""</\s*parameter\s*>|<parameter=""", RegexOption.IGNORE_CASE) }
+
     /** `call:`, `json`, and the other labels templates put before the object. */
     private val FILLER by lazy { Regex("""^(?:call|json|arguments|args|function)\s*[:=]?""", RegexOption.IGNORE_CASE) }
 
@@ -1619,6 +1751,9 @@ object AiToolProtocol {
 
     /** Where its arguments may sit, most usual first. */
     private val ARGUMENT_KEYS = listOf("arguments", "parameters", "args", "input", "action_input", "params", "tool_input", "kwargs")
+
+    /** Names that stand for "the argument" in an example, and that a small model copies. */
+    private val STAND_INS = setOf("arg", "arg1", "args", "argument", "arguments", "param", "parameter", "value", "input")
 
     /** Fields of a call wrapper that are never arguments. */
     private val WRAPPER_KEYS = setOf("type", "id", "call_id")

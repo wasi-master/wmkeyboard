@@ -415,11 +415,14 @@ For those two the keyboard falls back to explaining the tools to the model in wo
 - a call inside a code block;
 - a bare `{"name": …, "arguments": …}` object, and the other wrappers models learnt, such as `"tool"` and `"args"`, or a list of calls;
 - a call written like a function, `web_search(query="rain")`, with the arguments named or in order;
+- the tags Qwen 3.5 was trained on, `<function=set_alarm><parameter=time>17:00</parameter></function>`;
 - JSON with single quotes, trailing commas or unquoted keys, and arguments written as a string instead of an object.
 
 Liquid AI's LFM2 and LFM2.5 models get their tools in the form they were trained on instead, in the chat, and the calls they write back, such as `[set_alarm(time="21:00")]`, are read in that form too. This goes by the GGUF file itself, so it works for one you imported as well. That list is longer. When it wouldn't fit in about half of the **Context size** along with your message, the tools' details are cut down, and after that the model gets the same explanation as every other model. The panel's actions always use that explanation.
 
 A call with no marker counts only when it names a tool the model was offered, so JSON you asked the model to write stays in the answer. Anything that reads as a call is hidden from the answer whether or not it parses, because machinery the model wrote for the keyboard is never yours to read.
+
+Small models also get the value right and its name wrong, and write `{"ARG": "5pm"}` for an alarm's `time`. When only one argument could be meant, the keyboard puts the value there. If a call leaves something out, the model is told what's missing and how to write it. A call that failed isn't made a second time with the same arguments in one answer.
 
 A call that plainly was one but still can't be read doesn't run, and it doesn't disappear either. It shows as a step that says it wasn't run, and the model is told its call failed and how to write it, so it can try again if it has lookups left. A call written after the last allowed lookup is recorded the same way. Either way you can see that nothing ran, and the model is told never to say a tool did something unless the tool's result says so.
 

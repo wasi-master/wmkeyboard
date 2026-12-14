@@ -117,4 +117,16 @@ class AiThinkingTest {
         assertEquals("", parts.output)
         assertTrue(parts.thinking)
     }
+
+    @Test
+    fun `a later round whose template opened its reasoning is told apart`() {
+        // #1667: Qwen 3.5 over two rounds, as the tool loop joins them.
+        val raw = AiThinking.opened("call it</think>") + "\n\n" + AiThinking.opened("it failed</think>It is off.")
+        assertEquals("It is off.", AiThinking.stripped(raw))
+        assertEquals("call it\n\nit failed", AiThinking.parts(raw).reasoning)
+        // While it is still being written there is no tag to go by.
+        assertTrue(AiThinking.parts(AiThinking.opened("hm", open = true)).thinking)
+        assertEquals("Yes.", AiThinking.opened("Yes."))
+        assertEquals("<think>a</think>b", AiThinking.opened("<think>a</think>b", open = true))
+    }
 }
