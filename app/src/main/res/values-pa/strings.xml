@@ -2452,7 +2452,6 @@
     <string name="custombuttons_edit_toolbar_on">ਟੂਲਬਾਰ ਦੇ ਟੂਲਜ਼ ਤੋਂ ਬਾਅਦ ਦਿਖਾਇਆ ਗਿਆ</string>
     <string name="custombuttons_full">ਸਾਰੇ %1$d ਬਟਨ ਬਣ ਚੁੱਕੇ ਹਨ। ਦੂਜਾ ਜੋੜਨ ਲਈ ਇੱਕ ਮਿਟਾਓ।</string>
     <string name="custombuttons_icon_no_packs">ਕੋਈ ਲਾਂਚਰ ਆਈਕਨ ਪੈਕ ਇੰਸਟਾਲ ਨਹੀਂ ਹੈ। ਕੋਈ ਇੱਕ ਇੰਸਟਾਲ ਕਰੋ, ਜਿਵੇਂ ਕਿ Arcticons, ਅਤੇ ਇਸਦੇ ਆਈਕਨ ਇੱਥੇ ਦਿਖਾਈ ਦੇਣਗੇ।</string>
-    <string name="custombuttons_icon_picker_title">ਇੱਕ ਆਈਕਨ ਪੈਕ ਤੋਂ ਆਈਕਨ</string>
     <string name="custombuttons_in_toolbox">ਟੂਲਬਾਕਸ ਵਿੱਚ</string>
     <string name="custombuttons_kind_page">ਸੈਟਿੰਗਾਂ ਪੰਨਾ</string>
     <string name="custombuttons_kind_plugin">ਪਲੱਗਇਨ</string>

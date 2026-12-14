@@ -2472,7 +2472,6 @@
     <string name="custombuttons_edit_toolbar_off">Visas i en rad överst i verktygslådan</string>
     <string name="custombuttons_full">Alla %1$d knappar har skapats. Ta bort en för att lägga till en till.</string>
     <string name="custombuttons_icon_no_packs">Inget ikonpaket för startprogram är installerat. Installera ett, till exempel Arcticons, så visas dess ikoner här.</string>
-    <string name="custombuttons_icon_picker_title">Ikon från ett ikonpaket</string>
     <string name="custombuttons_in_toolbox">i verktygslådan</string>
     <string name="custombuttons_kind_page">Inställningssida</string>
     <string name="custombuttons_kind_plugin">Tillägg</string>

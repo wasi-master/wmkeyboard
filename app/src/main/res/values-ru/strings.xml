@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Показывается после инструментов панели</string>
     <string name="custombuttons_full">Создано все %1$d кнопок. Удалите одну, чтобы добавить другую.</string>
     <string name="custombuttons_icon_no_packs">Не установлен ни один пакет значков лаунчера. Установите один из них, например Arcticons, и его значки появятся здесь.</string>
-    <string name="custombuttons_icon_picker_title">Значок из набора значков</string>
     <string name="custombuttons_in_toolbox">в панели инструментов</string>
     <string name="custombuttons_kind_page">Страница настроек</string>
     <string name="custombuttons_kind_plugin">Плагин</string>

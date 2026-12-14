@@ -2477,7 +2477,6 @@
     <string name="custombuttons_edit_toolbar_on">แสดงหลังจากเครื่องมือของแถบเครื่องมือ</string>
     <string name="custombuttons_full">สร้างปุ่มครบ %1$d ปุ่มแล้ว ลบออกหนึ่งปุ่มเพื่อเพิ่มปุ่มใหม่</string>
     <string name="custombuttons_icon_no_packs">ไม่ได้ติดตั้งชุดไอคอนตัวเรียกใช้งาน โปรดติดตั้งชุดไอคอน เช่น Arcticons แล้วไอคอนจะแสดงที่นี่</string>
-    <string name="custombuttons_icon_picker_title">ไอคอนจากชุดไอคอน</string>
     <string name="custombuttons_in_toolbox">ในกล่องเครื่องมือ</string>
     <string name="custombuttons_kind_page">หน้าการตั้งค่า</string>
     <string name="custombuttons_kind_plugin">ปลั๊กอิน</string>

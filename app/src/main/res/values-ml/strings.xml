@@ -2467,7 +2467,6 @@
     <string name="custombuttons_edit_toolbar_on">ടൂൾബാറിന്റെ ഉപകരണങ്ങൾക്ക് ശേഷം കാണിച്ചിരിക്കുന്നു</string>
     <string name="custombuttons_full">എല്ലാ %1$d ബട്ടണുകളും നിർമ്മിച്ചിരിക്കുന്നു. മറ്റൊന്ന് ചേർക്കാൻ ഒരെണ്ണം ഇല്ലാതാക്കുക.</string>
     <string name="custombuttons_icon_no_packs">ലോഞ്ചർ ഐക്കൺ പായ്ക്കുകളൊന്നും ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല. ആർക്റ്റിക്കോൺസ് പോലുള്ള ഒരെണ്ണം ഇൻസ്റ്റാൾ ചെയ്യുക, അതിന്റെ ഐക്കണുകൾ ഇവിടെ ദൃശ്യമാകും.</string>
-    <string name="custombuttons_icon_picker_title">ഒരു ഐക്കൺ പായ്ക്കിൽ നിന്നുള്ള ഐക്കൺ</string>
     <string name="custombuttons_in_toolbox">ടൂൾബോക്സിൽ</string>
     <string name="custombuttons_kind_page">ക്രമീകരണ പേജ്</string>
     <string name="custombuttons_kind_plugin">പ്ലഗിൻ</string>

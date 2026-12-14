@@ -2484,7 +2484,6 @@
     <string name="custombuttons_edit_toolbar_on">Відображається після інструментів панелі інструментів</string>
     <string name="custombuttons_full">Створено всі кнопок: %1$d. Видаліть одну, щоб додати іншу.</string>
     <string name="custombuttons_icon_no_packs">Не встановлено жодного пакета значків для запуску. Встановіть один із них, наприклад Arcticons, і його значки з\'являться тут.</string>
-    <string name="custombuttons_icon_picker_title">Значок із набору значків</string>
     <string name="custombuttons_in_toolbox">у панелі інструментів</string>
     <string name="custombuttons_kind_page">Сторінка налаштувань</string>
     <string name="custombuttons_kind_plugin">Плагін</string>

@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Rodoma po įrankių juostos įrankiais</string>
     <string name="custombuttons_full">Sukurti visi %1$d mygtukai. Norėdami pridėti naują, ištrinkite esamą.</string>
     <string name="custombuttons_icon_no_packs">Nėra įdiegtų paleidiklio piktogramų paketų. Įdiekite kurį nors, pvz., „Arcticons“, ir jo piktogramos bus rodomos čia.</string>
-    <string name="custombuttons_icon_picker_title">Piktograma iš piktogramų paketo</string>
     <string name="custombuttons_in_toolbox">įrankių dėžutėje</string>
     <string name="custombuttons_kind_page">Nustatymų puslapis</string>
     <string name="custombuttons_kind_plugin">Papildinys</string>

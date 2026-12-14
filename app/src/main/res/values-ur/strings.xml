@@ -2479,7 +2479,6 @@
     <string name="custombuttons_edit_toolbar_on">ٹول بار کے ٹولز کے بعد دکھایا گیا</string>
     <string name="custombuttons_full">تمام %1$d بٹن بن چکے ہیں۔ دوسرا شامل کرنے کے لیے ایک کو حذف کریں۔</string>
     <string name="custombuttons_icon_no_packs">کوئی لانچر آئیکن پیک انسٹال نہیں ہے۔ آرکٹیکنز جیسے کسی ایک کو انسٹال کریں، اور اس کے آئیکنز یہاں ظاہر ہوں گے۔</string>
-    <string name="custombuttons_icon_picker_title">آئیکن پیک سے آئیکن</string>
     <string name="custombuttons_in_toolbox">ٹول باکس میں</string>
     <string name="custombuttons_kind_page">ترتیبات کا صفحہ</string>
     <string name="custombuttons_kind_plugin">پلگ ان</string>

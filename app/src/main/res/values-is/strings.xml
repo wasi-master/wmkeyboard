@@ -2476,7 +2476,6 @@
     <string name="custombuttons_edit_toolbar_on">Sýnt á eftir verkfærum tækjastikunnar</string>
     <string name="custombuttons_full">Allir %1$d hnappar eru búnir til. Eyddu einum til að bæta við öðrum.</string>
     <string name="custombuttons_icon_no_packs">Ekkert táknmyndasett ræsiforrits er uppsett. Settu upp eitt, svo sem Arcticons, og táknmyndir þess birtast hér.</string>
-    <string name="custombuttons_icon_picker_title">Tákn úr táknapakka</string>
     <string name="custombuttons_in_toolbox">í tólakistu</string>
     <string name="custombuttons_kind_page">Stillingasíða</string>
     <string name="custombuttons_kind_plugin">Viðbót</string>

@@ -30074,9 +30074,10 @@ class SettingsRepository(private val context: Context) {
         }
 
     /**
-     * Puts every slot wearing library picture [id] back on its default, for
-     * when the picture is deleted. The keyboard would fall back anyway; this
-     * keeps the Icons screen from naming a picture that is gone.
+     * Puts every slot and custom button wearing library picture [id] back on
+     * its default, for when the picture is deleted. The keyboard would fall
+     * back anyway; this keeps the Icons screen from naming a picture that is
+     * gone.
      */
     suspend fun forgetLibraryIcon(id: String) =
         editPrefs { prefs ->
@@ -30084,6 +30085,11 @@ class SettingsRepository(private val context: Context) {
                 .filterValues { it != IconOverrides.librarySource(id) }
             if (kept.isEmpty()) prefs.remove(ICON_OVERRIDES)
             else prefs[ICON_OVERRIDES] = IconOverrides.encode(kept)
+            val buttons = decodeCustomButtons(prefs[CUSTOM_BUTTONS])
+            if (buttons.any { it.icon == IconOverrides.librarySource(id) }) {
+                val plain = buttons.map { if (it.icon == IconOverrides.librarySource(id)) it.copy(icon = "") else it }
+                encodeCustomButtons(plain)?.let { prefs[CUSTOM_BUTTONS] = it }
+            }
         }
 
     /**

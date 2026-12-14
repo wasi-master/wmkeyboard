@@ -2480,7 +2480,6 @@
     <string name="custombuttons_edit_toolbar_on">Vist efter værktøjslinjens værktøjer</string>
     <string name="custombuttons_full">Alle %1$d knapper er oprettet. Slet en for at tilføje en anden.</string>
     <string name="custombuttons_icon_no_packs">Ingen ikonpakke til startskærmen er installeret. Installer en, f.eks. Arcticons, og dens ikoner vises her.</string>
-    <string name="custombuttons_icon_picker_title">Ikon fra en ikonpakke</string>
     <string name="custombuttons_in_toolbox">i værktøjskassen</string>
     <string name="custombuttons_kind_page">Indstillingsside</string>
     <string name="custombuttons_kind_plugin">Plugin</string>

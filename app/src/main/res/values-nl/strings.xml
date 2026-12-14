@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Weergegeven na de hulpmiddelen van de werkbalk</string>
     <string name="custombuttons_full">Alle %1$d knoppen zijn gemaakt. Verwijder er één om een andere toe te voegen.</string>
     <string name="custombuttons_icon_no_packs">Er is geen launcher-pictogrammenpakket geïnstalleerd. Installeer er een, zoals Arcticons, en de pictogrammen verschijnen hier.</string>
-    <string name="custombuttons_icon_picker_title">Pictogram uit een pictogrampakket</string>
     <string name="custombuttons_in_toolbox">in de werkbalk</string>
     <string name="custombuttons_kind_page">Instellingenpagina</string>
     <string name="custombuttons_kind_plugin">Plug-in</string>

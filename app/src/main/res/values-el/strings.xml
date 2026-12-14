@@ -2480,7 +2480,6 @@
     <string name="custombuttons_edit_toolbar_on">Εμφάνιση μετά τα εργαλεία της γραμμής εργαλείων</string>
     <string name="custombuttons_full">Όλα τα %1$d κουμπιά έχουν δημιουργηθεί. Διαγράψτε ένα για να προσθέσετε άλλο.</string>
     <string name="custombuttons_icon_no_packs">Δεν είναι εγκατεστημένο κανένα πακέτο εικονιδίων εκκινητή. Εγκαταστήστε ένα, όπως το Arcticons, και τα εικονίδια του θα εμφανιστούν εδώ.</string>
-    <string name="custombuttons_icon_picker_title">Εικονίδιο από πακέτο εικονιδίων</string>
     <string name="custombuttons_in_toolbox">στην εργαλειοθήκη</string>
     <string name="custombuttons_kind_page">Σελίδα ρυθμίσεων</string>
     <string name="custombuttons_kind_plugin">Πρόσθετο</string>

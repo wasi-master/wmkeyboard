@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Araç çubuğu araçlarından sonra gösterilir</string>
     <string name="custombuttons_full">Tüm %1$d düğme oluşturuldu. Başka bir tane eklemek için birini silin.</string>
     <string name="custombuttons_icon_no_packs">Yüklenmiş başlatıcı simge paketi yok. Arcticons gibi bir tane yükleyin; simgeleri burada görünecektir.</string>
-    <string name="custombuttons_icon_picker_title">Simge paketinden simge</string>
     <string name="custombuttons_in_toolbox">araç kutusunda</string>
     <string name="custombuttons_kind_page">Ayarlar sayfası</string>
     <string name="custombuttons_kind_plugin">Eklenti</string>

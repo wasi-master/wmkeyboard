@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Mostrato dopo gli strumenti della barra</string>
     <string name="custombuttons_full">Tutti i %1$d pulsanti sono stati creati. Elimine uno per aggiungerne un altro.</string>
     <string name="custombuttons_icon_no_packs">Nessun pacchetto di icone di launcher installato. Installane uno, come Arcticons, e le sue icone compariranno qui.</string>
-    <string name="custombuttons_icon_picker_title">Icona da un pacchetto di icone</string>
     <string name="custombuttons_in_toolbox">nella casella degli strumenti</string>
     <string name="custombuttons_kind_page">Pagina delle impostazioni</string>
     <string name="custombuttons_kind_plugin">Plugin</string>

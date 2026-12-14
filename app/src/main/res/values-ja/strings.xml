@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">ツールバーのツールの後に表示</string>
     <string name="custombuttons_full">%1$d個のボタンがいっぱいです。別のボタンを追加するには、1つ削除してください。</string>
     <string name="custombuttons_icon_no_packs">ランチャーアイコンパックがインストールされていません。Arcticonsなどのパックをインストールすると、ここにアイコンが表示されます。</string>
-    <string name="custombuttons_icon_picker_title">アイコンパックからのアイコン</string>
     <string name="custombuttons_in_toolbox">ツールボックス内</string>
     <string name="custombuttons_kind_page">設定ページ</string>
     <string name="custombuttons_kind_plugin">プラグイン</string>

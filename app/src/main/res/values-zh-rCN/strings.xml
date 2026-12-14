@@ -2478,7 +2478,6 @@
     <string name="custombuttons_edit_toolbar_on">显示在工具栏的工具之后</string>
     <string name="custombuttons_full">已创建全部 %1$d 个按钮。请删除一个按钮以便添加新按钮。</string>
     <string name="custombuttons_icon_no_packs">未安装启动器图标包。请安装一个（例如 Arcticons），其图标将显示在此处。</string>
-    <string name="custombuttons_icon_picker_title">来自图标包的图标</string>
     <string name="custombuttons_in_toolbox">在工具箱中</string>
     <string name="custombuttons_kind_page">设置页</string>
     <string name="custombuttons_kind_plugin">插件</string>

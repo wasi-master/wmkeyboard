@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Prikazano nakon alata alatne trake</string>
     <string name="custombuttons_full">Izrađeno je svih %1$d gumba. Izbrišite jedan da biste dodali drugi.</string>
     <string name="custombuttons_icon_no_packs">Nema instaliranih paketa ikona pokretača. Instalirajte jedan, kao što je Arcticons, i njegove ikone će se pojaviti ovdje.</string>
-    <string name="custombuttons_icon_picker_title">Ikona iz paketa ikona</string>
     <string name="custombuttons_in_toolbox">u alatnoj traci</string>
     <string name="custombuttons_kind_page">Stranica postavki</string>
     <string name="custombuttons_kind_plugin">Dodatak</string>

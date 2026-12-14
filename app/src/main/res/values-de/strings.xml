@@ -2480,7 +2480,6 @@
     <string name="custombuttons_edit_toolbar_on">Wird nach den Werkzeugen der Symbolleiste angezeigt</string>
     <string name="custombuttons_full">Alle %1$d Tasten sind erstellt. Löschen Sie eine, um eine andere hinzuzufügen.</string>
     <string name="custombuttons_icon_no_packs">Es ist kein Launcher-Icon-Paket installiert. Installieren Sie eines, wie z. B. Arcticons, und dessen Icons erscheinen hier.</string>
-    <string name="custombuttons_icon_picker_title">Symbol aus einem Icon-Paket</string>
     <string name="custombuttons_in_toolbox">in der Werkzeugkiste</string>
     <string name="custombuttons_kind_page">Einstellungsseite</string>
     <string name="custombuttons_kind_plugin">Plugin</string>

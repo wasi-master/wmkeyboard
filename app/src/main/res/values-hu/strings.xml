@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Megjelenítve az eszköztár eszközei után</string>
     <string name="custombuttons_full">Mind a(z) %1$d gomb létrehozva. Töröljön egyet egy másik hozzáadásához.</string>
     <string name="custombuttons_icon_no_packs">Nincs indítóikon-csomag telepítve. Telepítsen egyet, például az Arcticons-t, és az ikonjai megjelennek itt.</string>
-    <string name="custombuttons_icon_picker_title">Ikon egy ikoncsomagból</string>
     <string name="custombuttons_in_toolbox">az eszköztárban</string>
     <string name="custombuttons_kind_page">Beállítások oldal</string>
     <string name="custombuttons_kind_plugin">Bővítmény</string>

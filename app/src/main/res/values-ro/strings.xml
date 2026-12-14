@@ -2480,7 +2480,6 @@
     <string name="custombuttons_edit_toolbar_on">Afișate după uneltele barei de instrumente</string>
     <string name="custombuttons_full">Toate cele %1$d butoane sunt create. Ștergeți unul pentru a adăuga altul.</string>
     <string name="custombuttons_icon_no_packs">Niciun pachet de pictograme pentru lansator nu este instalat. Instalați unul, cum ar fi Arcticons, și pictogramele sale vor apărea aici.</string>
-    <string name="custombuttons_icon_picker_title">Pictogramă dintr-un pachet de pictograme</string>
     <string name="custombuttons_in_toolbox">în trusa de unelte</string>
     <string name="custombuttons_kind_page">Pagina de setări</string>
     <string name="custombuttons_kind_plugin">Modul</string>

@@ -2477,7 +2477,6 @@
     <string name="custombuttons_edit_toolbar_on">టూల్‌బాక్స్ టూల్స్ తర్వాత చూపబడుతుంది</string>
     <string name="custombuttons_full">అన్ని %1$d బటన్‌లు తయారు చేయబడ్డాయి. మరొకదాన్ని జోడించడానికి దాన్ని తొలగించండి.</string>
     <string name="custombuttons_icon_no_packs">లాంచర్ ఐకాన్ ప్యాక్ ఏదీ ఇన్‌స్టాల్ చేయబడలేదు. ఆర్టికాన్స్ వంటి ఒకదాన్ని ఇన్‌స్టాల్ చేయండి, మరియు దాని ఐకాన్‌లు ఇక్కడ కనిపిస్తాయి.</string>
-    <string name="custombuttons_icon_picker_title">ఐకాన్ ప్యాక్ నుండి ఐకాన్</string>
     <string name="custombuttons_in_toolbox">టూల్‌బాక్స్‌లో</string>
     <string name="custombuttons_kind_page">సెట్టింగ్‌ల పేజీ</string>
     <string name="custombuttons_kind_plugin">ప్లగ్-ఇన్</string>

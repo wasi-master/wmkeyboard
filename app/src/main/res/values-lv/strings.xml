@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Rādīts pēc rīkjoslas rīkiem</string>
     <string name="custombuttons_full">Visas %1$d pogas ir izveidotas. Dzēsiet vienu, lai pievienotu citu.</string>
     <string name="custombuttons_icon_no_packs">Nav instalēta neviena palaidēja ikonu pakotne. Instalējiet kādu, piemēram, Arcticons, un tās ikonas parādīsies šeit.</string>
-    <string name="custombuttons_icon_picker_title">Ikona no ikonu pakas</string>
     <string name="custombuttons_in_toolbox">rīkjoslā</string>
     <string name="custombuttons_kind_page">Iestatījumu lapa</string>
     <string name="custombuttons_kind_plugin">Spraudnis</string>

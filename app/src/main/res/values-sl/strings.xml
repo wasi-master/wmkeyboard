@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Prikazano za orodji orodne vrstice</string>
     <string name="custombuttons_full">Ustvarjeni so vsi gumbi (%1$d). Če želite dodati novega, enega izbrišite.</string>
     <string name="custombuttons_icon_no_packs">Nameščen ni noben paket ikon za zaganjalnik. Namestite ga, na primer Arcticons, in njegove ikone se bodo prikazale tukaj.</string>
-    <string name="custombuttons_icon_picker_title">Ikona iz paketa ikon</string>
     <string name="custombuttons_in_toolbox">v orodjarni</string>
     <string name="custombuttons_kind_page">Stran z nastavitvami</string>
     <string name="custombuttons_kind_plugin">Vtičnik</string>

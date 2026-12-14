@@ -2468,7 +2468,6 @@
     <string name="custombuttons_edit_toolbar_on">מוצג אחרי הכלים של סרגל הכלים</string>
     <string name="custombuttons_full">כל %1$d הכפתורים נוצרו. מחק אחד כדי להוסיף אחר.</string>
     <string name="custombuttons_icon_no_packs">לא מותקנת ערכת סמלים של משגר. התקן אחת, כגון Arcticons, והסמלים שלה יופיעו כאן.</string>
-    <string name="custombuttons_icon_picker_title">סמל מחבילת סמלים</string>
     <string name="custombuttons_in_toolbox">בסרגלים</string>
     <string name="custombuttons_kind_page">דף הגדרות</string>
     <string name="custombuttons_kind_plugin">תוסף</string>

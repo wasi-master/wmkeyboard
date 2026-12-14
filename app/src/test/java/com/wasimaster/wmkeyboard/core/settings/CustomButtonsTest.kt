@@ -30,6 +30,18 @@ class CustomButtonsTest {
     }
 
     @Test
+    fun `a picked icon is a glyph, an own picture or a pack's, and nothing else`() {
+        val kept = listOf("b:Star", "u:0123456789abcdef", "s:com.donnnno.arcticons/mail")
+        for (icon in kept) {
+            assertEquals(icon, decodeCustomButtons(encodeCustomButtons(listOf(shortcut.copy(icon = icon)))).single().icon)
+        }
+        // A pack's slot and a tool's second look mean nothing on a button.
+        for (icon in listOf("p:pack", "v:text", "https://example.org/a.png")) {
+            assertEquals("", decodeCustomButtons(encodeCustomButtons(listOf(shortcut.copy(icon = icon)))).single().icon)
+        }
+    }
+
+    @Test
     fun `empty encodes as nothing and garbage decodes as nothing`() {
         assertNull(encodeCustomButtons(emptyList()))
         assertEquals(emptyList<CustomButton>(), decodeCustomButtons("not json"))

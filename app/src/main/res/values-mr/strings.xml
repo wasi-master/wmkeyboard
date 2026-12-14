@@ -2476,7 +2476,6 @@
     <string name="custombuttons_edit_toolbar_on">टूलबारच्या साधनांनंतर दर्शविले जाते</string>
     <string name="custombuttons_full">सर्व %1$d बटणे तयार आहेत. दुसरे जोडण्यासाठी एक हटवा.</string>
     <string name="custombuttons_icon_no_packs">कोणतेही लाँचर आयकॉन पॅक स्थापित केलेले नाही. आर्क्टिकन्स सारखे एक स्थापित करा आणि त्याचे चिन्ह येथे दिसतील.</string>
-    <string name="custombuttons_icon_picker_title">आयकॉन पॅकमधून आयकॉन</string>
     <string name="custombuttons_in_toolbox">टूलबॉक्समध्ये</string>
     <string name="custombuttons_kind_page">सेटिंग्ज पृष्ठ</string>
     <string name="custombuttons_kind_plugin">प्लगइन</string>

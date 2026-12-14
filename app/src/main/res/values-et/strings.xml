@@ -2477,7 +2477,6 @@
     <string name="custombuttons_edit_toolbar_on">Kuvatakse pärast tööriistariba tööriistu</string>
     <string name="custombuttons_full">Kõik %1$d nuppu on loodud. Kustuta üks, et lisada teine.</string>
     <string name="custombuttons_icon_no_packs">Käivitusprogrammi ikoonipaketti pole installitud. Installige mõni, näiteks Arcticons, ja selle ikoonid ilmuvad siia.</string>
-    <string name="custombuttons_icon_picker_title">Ikoon ikoonipaketist</string>
     <string name="custombuttons_in_toolbox">tööriistakastis</string>
     <string name="custombuttons_kind_page">Seadete leht</string>
     <string name="custombuttons_kind_plugin">Plugin</string>

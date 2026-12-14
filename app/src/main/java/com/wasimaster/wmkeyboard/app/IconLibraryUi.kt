@@ -62,6 +62,7 @@ import com.wasimaster.wmkeyboard.core.ui.ScrollRailBox
 import com.wasimaster.wmkeyboard.core.ui.rememberScrollRailState
 import com.wasimaster.wmkeyboard.core.util.requireInputStream
 import com.wasimaster.wmkeyboard.core.util.requireOutputStream
+import com.wasimaster.wmkeyboard.ime.ui.CustomButtonFaces
 import com.wasimaster.wmkeyboard.ime.ui.ResolvedIcon
 import com.wasimaster.wmkeyboard.ime.ui.rememberLibraryIcon
 import kotlinx.coroutines.Dispatchers
@@ -263,13 +264,19 @@ internal fun LibraryIconMenu(icon: LibraryIcon, onDismiss: () -> Unit) {
             s.icons.overrides.filterValues { it == IconOverrides.librarySource(icon.id) }.keys.sorted()
         }
     }.collectAsState(emptyList())
+    // The custom buttons wearing it, by name.
+    val usedByButtons by remember(repository, icon.id) {
+        repository.settings.map { s ->
+            s.customButtons.filter { it.icon == IconOverrides.librarySource(icon.id) }.map { CustomButtonFaces.name(context, it) }
+        }
+    }.collectAsState(emptyList())
     fun commit() {
         library.rename(icon.id, name)
         library.setKeepColours(icon.id, keep)
         library.setFit(icon.id, fit)
     }
     if (confirmDelete) {
-        val labels = usedBy.mapNotNull { IconSlots.byId(it) }.map { slotLabel(context, it) }
+        val labels = usedBy.mapNotNull { IconSlots.byId(it) }.map { slotLabel(context, it) } + usedByButtons
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.plugins_icons_library_delete_title, icon.name)) },

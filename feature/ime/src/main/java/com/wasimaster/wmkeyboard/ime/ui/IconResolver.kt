@@ -145,7 +145,7 @@ fun SlotIcon(
     if (resolved == null) {
         val shortcut = customPictureOfSlot(slot)
         if (shortcut != null) {
-            CustomShortcutPicture(shortcut, contentDescription, modifier, tint)
+            CustomShortcutPicture(shortcut, contentDescription, modifier, tint, brush)
             return
         }
     }

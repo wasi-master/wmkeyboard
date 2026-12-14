@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Näytetään työkalurivin työkalujen jälkeen</string>
     <string name="custombuttons_full">Kaikki %1$d painiketta on tehty. Poista yksi lisätäksesi uuden.</string>
     <string name="custombuttons_icon_no_packs">Käynnistysohjelman kuvakepakkausta ei ole asennettu. Asenna jokin, kuten Arcticons, niin sen kuvakkeet näkyvät täällä.</string>
-    <string name="custombuttons_icon_picker_title">Kuvake kuvakepaketista</string>
     <string name="custombuttons_in_toolbox">työkalupakissa</string>
     <string name="custombuttons_kind_page">Asetussivu</string>
     <string name="custombuttons_kind_plugin">Liitännäinen</string>

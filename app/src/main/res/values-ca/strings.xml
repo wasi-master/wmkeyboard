@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Es mostra després de les eines de la barra d\'eines</string>
     <string name="custombuttons_full">Tots els %1$d botons estan creats. Suprimiu-ne un per afegir-ne un altre.</string>
     <string name="custombuttons_icon_no_packs">No hi ha cap paquet d\'icones de llançador instal·lat. Instal·leu-ne un, com ara Arcticons, i les seves icones apareixeran aquí.</string>
-    <string name="custombuttons_icon_picker_title">Icona d\'un paquet d\'icones</string>
     <string name="custombuttons_in_toolbox">a la caixa d\'eines</string>
     <string name="custombuttons_kind_page">Pàgina de configuració</string>
     <string name="custombuttons_kind_plugin">Connector</string>

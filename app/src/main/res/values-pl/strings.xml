@@ -2479,7 +2479,6 @@
     <string name="custombuttons_edit_toolbar_on">Wyświetlane po narzędziach paska narzędzi</string>
     <string name="custombuttons_full">Utworzono wszystkie %1$d przyciski. Usuń jeden, aby dodać kolejny.</string>
     <string name="custombuttons_icon_no_packs">Nie zainstalowano żadnego pakietu ikon programu uruchamiającego. Zainstaluj jeden, na przykład Arcticons, a jego ikony pojawią się tutaj.</string>
-    <string name="custombuttons_icon_picker_title">Ikona z pakietu ikon</string>
     <string name="custombuttons_in_toolbox">w przyborniku</string>
     <string name="custombuttons_kind_page">Strona ustawień</string>
     <string name="custombuttons_kind_plugin">Wtyczka</string>

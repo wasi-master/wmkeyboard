@@ -74,6 +74,8 @@ import com.wasimaster.wmkeyboard.ime.ui.CustomButtonFaces
 import com.wasimaster.wmkeyboard.ime.ui.customPageIcon
 import com.wasimaster.wmkeyboard.ime.ui.customPageLabelRes
 import com.wasimaster.wmkeyboard.ime.ui.customToggleIcon
+import com.wasimaster.wmkeyboard.ime.ui.rememberCustomPicture
+import com.wasimaster.wmkeyboard.ime.ui.resolvedPainter
 import com.wasimaster.wmkeyboard.ime.ui.customTextName
 import com.wasimaster.wmkeyboard.ime.ui.customToggleLabelRes
 import kotlinx.coroutines.Dispatchers
@@ -373,17 +375,22 @@ private fun CustomButtonRow(
     )
 }
 
-/** A button's picture in a list: a shortcut's own, else the glyph the keyboard draws. */
+/** A button's picture in a list: a shortcut's own or the icon picked for it, else the glyph the keyboard draws. */
 @Composable
 private fun CustomButtonGlyph(button: CustomButton) {
-    val context = LocalContext.current
-    val px = (32 * context.resources.displayMetrics.density).toInt().coerceAtLeast(1)
-    val picture by produceState<ImageBitmap?>(null, button, px) {
-        value = withContext(Dispatchers.IO) { CustomButtonFaces.icon(context, button, px) }
+    val picture = rememberCustomPicture(button)
+    val painter = picture?.let { resolvedPainter(it) }
+    if (painter != null && picture?.monochrome == false) {
+        Image(painter, contentDescription = null, modifier = Modifier.size(32.dp))
+        return
     }
-    val shown = picture
-    if (shown != null) {
-        Image(shown, contentDescription = null, modifier = Modifier.size(32.dp))
+    if (painter != null) {
+        Icon(
+            painter,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(28.dp),
+        )
         return
     }
     Icon(
@@ -700,33 +707,23 @@ private fun EditCustomButtonDialog(
     var text by rememberSaveable(button.id) { mutableStateOf(button.target) }
     val isText = button.kind == CustomButtonKind.TEXT
     var pinned by rememberSaveable(button.id) { mutableStateOf(onToolbar) }
-    // An icon out of an installed icon pack (#1375), or blank for its own.
+    // The icon picked for it (#1375), or blank for its own.
     var icon by rememberSaveable(button.id) { mutableStateOf(button.icon) }
     var choosingIcon by remember { mutableStateOf(false) }
     val packs = rememberSystemIconPacks()
     if (choosingIcon) {
-        AlertDialog(
-            onDismissRequest = { choosingIcon = false },
-            title = { Text(stringResource(R.string.custombuttons_icon_picker_title)) },
-            text = {
-                if (packs.isEmpty()) {
-                    Text(stringResource(R.string.custombuttons_icon_no_packs))
-                } else {
-                    SystemPackIconGrid(
-                        packs = packs,
-                        selected = icon.ifEmpty { null },
-                        onPick = { source ->
-                            icon = source
-                            choosingIcon = false
-                        },
-                        // A shortcut's own app first, where the pack themes it.
-                        leadFor = button.packageName.ifEmpty { null },
-                    )
-                }
+        IconSourcePickerDialog(
+            title = stringResource(R.string.custombuttons_edit_icon),
+            selected = icon.ifEmpty { null },
+            installed = packs,
+            noneInstalled = stringResource(R.string.custombuttons_icon_no_packs),
+            onPick = { source ->
+                icon = source
+                choosingIcon = false
             },
-            confirmButton = {
-                TextButton(onClick = { choosingIcon = false }) { Text(stringResource(CommonR.string.common_cancel)) }
-            },
+            onDismiss = { choosingIcon = false },
+            // A shortcut's own app first, where the pack themes it.
+            leadFor = button.packageName.ifEmpty { null },
         )
     }
     val fallback = remember(button) { CustomButtonFaces.name(context, button.copy(label = "")) }
@@ -774,7 +771,7 @@ private fun EditCustomButtonDialog(
                             if (icon.isEmpty()) {
                                 stringResource(R.string.custombuttons_edit_icon_own)
                             } else {
-                                systemPackLabel(packs, icon)
+                                iconSourceLabel(context, packs, icon)
                                     ?.let { stringResource(R.string.custombuttons_edit_icon_from_pack, it) }
                                     ?: stringResource(R.string.custombuttons_edit_icon_own)
                             },
@@ -784,7 +781,7 @@ private fun EditCustomButtonDialog(
                     }
                     if (icon.isNotEmpty()) {
                         Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-                            ResolvedGlyph(rememberSystemPackIcon(icon))
+                            ResolvedGlyph(rememberSourceIcon(icon))
                         }
                         TextButton(onClick = { icon = "" }) { Text(stringResource(R.string.custombuttons_edit_icon_reset)) }
                     }

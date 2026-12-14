@@ -33,8 +33,6 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.wasimaster.wmkeyboard.core.settings.FloatingAction
@@ -54,6 +52,8 @@ import com.wasimaster.wmkeyboard.core.settings.tapFor
 import com.wasimaster.wmkeyboard.core.settings.tucks
 import com.wasimaster.wmkeyboard.ime.KeyboardViewLifecycleOwner
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.ui.ResolvedIcon
+import com.wasimaster.wmkeyboard.ime.ui.resolveSystemPackIcon
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -709,18 +709,14 @@ internal class FloatingButton(
         floatingActionName(context, action, keyboardUp, setting.categories)
 
     /** An app slot's own icon (#922), for a disc of [sizeDp]; null for the rest, or an app that is gone. */
-    private fun appIcon(action: FloatingAction, sizeDp: Int): ImageBitmap? = when (action) {
+    private fun appIcon(action: FloatingAction, sizeDp: Int): ResolvedIcon? = when (action) {
         is FloatingAction.App -> FloatingAppIcons.icon(context, action, dp(sizeDp.toFloat()))
-        // A shortcut button's own picture (#1213); a switch or a page has none.
+            ?.let { ResolvedIcon(bitmap = it, monochrome = false) }
+        // A shortcut button's own picture (#1213), or the icon picked for any button.
         is FloatingAction.Custom -> com.wasimaster.wmkeyboard.ime.ui.CustomButtonFaces.byId(action.id)
-            ?.let { com.wasimaster.wmkeyboard.ime.ui.CustomButtonFaces.icon(context, it, dp(sizeDp.toFloat())) }
+            ?.let { com.wasimaster.wmkeyboard.ime.ui.CustomButtonFaces.picture(context, it, dp(sizeDp.toFloat())) }
         // A category wearing an icon out of an installed icon pack (#1275).
-        is FloatingAction.Category -> setting.categoryOf(action)?.icon
-            ?.let(com.wasimaster.wmkeyboard.core.icons.SystemIconPacks::parseSource)
-            ?.let { (pkg, name) ->
-                com.wasimaster.wmkeyboard.core.icons.SystemIconPacks.drawable(context, pkg, name, dp(sizeDp.toFloat()))
-                    ?.asImageBitmap()
-            }
+        is FloatingAction.Category -> setting.categoryOf(action)?.icon?.let { resolveSystemPackIcon(context, it) }
         else -> null
     }
 

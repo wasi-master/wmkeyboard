@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">टूलबार के टूल के बाद दिखाया गया</string>
     <string name="custombuttons_full">All %1$d buttons are made. Delete one to add another.</string>
     <string name="custombuttons_icon_no_packs">कोई लॉन्चर आइकन पैक स्थापित नहीं है। Arcticons जैसा एक पैक स्थापित करें, और इसके आइकन यहाँ दिखाई देंगे।</string>
-    <string name="custombuttons_icon_picker_title">आइकन पैक से आइकन</string>
     <string name="custombuttons_in_toolbox">टूलबॉक्स में</string>
     <string name="custombuttons_kind_page">सेटिंग्स पृष्ठ</string>
     <string name="custombuttons_kind_plugin">प्लगइन</string>

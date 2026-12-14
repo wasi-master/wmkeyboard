@@ -78,6 +78,7 @@ import com.wasimaster.wmkeyboard.ime.ui.BuiltinIcons
 import com.wasimaster.wmkeyboard.ime.ui.IconDefaults
 import com.wasimaster.wmkeyboard.ime.ui.ResolvedIcon
 import com.wasimaster.wmkeyboard.ime.ui.SlotIcon
+import com.wasimaster.wmkeyboard.ime.ui.rememberLibraryIcon
 import com.wasimaster.wmkeyboard.ime.ui.resolvePackIcon
 import com.wasimaster.wmkeyboard.core.icons.SystemIconPack
 import kotlinx.coroutines.Dispatchers
@@ -823,6 +824,102 @@ private fun IconPickerDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(CommonR.string.common_cancel)) }
         },
     )
+}
+
+/**
+ * Picks an icon for something that is no icon slot, a custom button (#1375):
+ * the bundled glyphs, the user's own pictures, or a drawable out of an
+ * installed launcher icon pack. [selected] and what [onPick] gets are icon
+ * sources (`b:`, `u:`, `s:`, see [IconOverrides]). A slot's packs and looks have
+ * no place here: both are named after the slot.
+ *
+ * The Installed tab stays with no pack on the phone and shows [noneInstalled]
+ * there, since what to install is what people ask. [leadFor] is
+ * [SystemPackIconGrid]'s.
+ */
+@Composable
+internal fun IconSourcePickerDialog(
+    title: String,
+    selected: String?,
+    installed: List<SystemIconPack>,
+    noneInstalled: String,
+    onPick: (String) -> Unit,
+    onDismiss: () -> Unit,
+    leadFor: String? = null,
+) {
+    val context = LocalContext.current
+    var tab by remember {
+        mutableStateOf(
+            when {
+                IconOverrides.libraryIdOf(selected) != null -> PickerTab.YOURS
+                selected?.startsWith(IconOverrides.SYSTEM_PACK_PREFIX) == true -> PickerTab.INSTALLED
+                else -> PickerTab.BUILTIN
+            },
+        )
+    }
+    val pickLibrary = { id: String ->
+        IconLibrary.get(context).touch(id)
+        onPick(IconOverrides.librarySource(id))
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val tabs = listOf(PickerTab.BUILTIN, PickerTab.YOURS, PickerTab.INSTALLED)
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    tabs.forEachIndexed { index, entry ->
+                        SegmentedButton(
+                            selected = tab == entry,
+                            onClick = { tab = entry },
+                            shape = SegmentedButtonDefaults.itemShape(index, tabs.size),
+                            icon = {},
+                        ) { Text(stringResource(entry.labelRes), maxLines = 1) }
+                    }
+                }
+                when (tab) {
+                    PickerTab.YOURS -> LibraryIconPickerGrid(
+                        selectedId = IconOverrides.libraryIdOf(selected),
+                        onPick = { pickLibrary(it.id) },
+                        onAdded = { added -> added.firstOrNull()?.let { pickLibrary(it.id) } },
+                    )
+                    PickerTab.INSTALLED ->
+                        if (installed.isEmpty()) Text(noneInstalled) else SystemPackIconGrid(installed, selected, onPick, leadFor)
+                    PickerTab.BUILTIN, PickerTab.PACKS ->
+                        BuiltinTab(selected) { name -> onPick(IconOverrides.builtinSource(name)) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(CommonR.string.common_cancel)) }
+        },
+    )
+}
+
+/** The icon a `b:`, `u:` or `s:` [source] names, ready to draw; null while it loads and when it is gone. */
+@Composable
+internal fun rememberSourceIcon(source: String): ResolvedIcon? {
+    val libraryId = IconOverrides.libraryIdOf(source)
+    return when {
+        source.startsWith(IconOverrides.BUILTIN_PREFIX) -> remember(source) {
+            BuiltinIcons.byName(source.removePrefix(IconOverrides.BUILTIN_PREFIX))?.let { ResolvedIcon(vector = it) }
+        }
+        libraryId != null -> rememberLibraryIcon(libraryId)
+        else -> rememberSystemPackIcon(source)
+    }
+}
+
+/** Where a `b:`, `u:` or `s:` [source] comes from, for the row that names it; null when it is gone. */
+internal fun iconSourceLabel(context: Context, packs: List<SystemIconPack>, source: String): String? {
+    val libraryId = IconOverrides.libraryIdOf(source)
+    return when {
+        source.startsWith(IconOverrides.BUILTIN_PREFIX) ->
+            BuiltinIcons.byName(source.removePrefix(IconOverrides.BUILTIN_PREFIX))
+                ?.let { context.getString(R.string.plugins_icons_tab_builtin) }
+        libraryId != null ->
+            IconLibrary.get(context).icon(libraryId)?.let { context.getString(R.string.plugins_icons_tab_yours) }
+        else -> systemPackLabel(packs, source)
+    }
 }
 
 /** The bundled Material set, searchable, opening on the slot's current glyph. */

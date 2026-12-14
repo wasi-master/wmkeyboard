@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">يظهر بعد أدوات شريط الأدوات</string>
     <string name="custombuttons_full">تم إنشاء كل الأزرار بعدد %1$d. احذف زرًا واحدًا لإضافة زر آخر.</string>
     <string name="custombuttons_icon_no_packs">لم يتم تثبيت أي حزمة أيقونات للمشغل. قم بتثبيت حزمة، مثل Arcticons، وستظهر أيقوناتها هنا.</string>
-    <string name="custombuttons_icon_picker_title">أيقونة من حزمة أيقونات</string>
     <string name="custombuttons_in_toolbox">في صندوق الأدوات</string>
     <string name="custombuttons_kind_page">صفحة الإعدادات</string>
     <string name="custombuttons_kind_plugin">مكون إضافي</string>

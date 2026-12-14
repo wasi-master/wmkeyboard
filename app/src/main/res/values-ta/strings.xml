@@ -2478,7 +2478,6 @@
     <string name="custombuttons_edit_toolbar_on">கருவிப்பட்டையின் கருவிகளுக்குப் பிறகு காட்டப்படும்</string>
     <string name="custombuttons_full">அனைத்து %1$d பொத்தான்களும் உருவாக்கப்பட்டுள்ளன. இன்னொன்றைச் சேர்க்க ஒன்றை நீக்கவும்.</string>
     <string name="custombuttons_icon_no_packs">launcher ஐகான் பேக் எதுவும் நிறுவப்படவில்லை. Arcticons போன்ற ஒன்றை நிறுவவும், அதன் ஐகான்கள் இங்கே தோன்றும்.</string>
-    <string name="custombuttons_icon_picker_title">ஐகான் பேக்கிலிருந்து ஐகான்</string>
     <string name="custombuttons_in_toolbox">கருவிப்பெட்டியில்</string>
     <string name="custombuttons_kind_page">அமைப்புகள் பக்கம்</string>
     <string name="custombuttons_kind_plugin">செருகுநிரல்</string>

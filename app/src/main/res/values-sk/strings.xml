@@ -2482,7 +2482,6 @@
     <string name="custombuttons_edit_toolbar_on">Zobrazí sa za nástrojmi panela nástrojov</string>
     <string name="custombuttons_full">Všetkých %1$d tlačidiel je vytvorených. Ak chcete pridať ďalšie, jedno vymažte.</string>
     <string name="custombuttons_icon_no_packs">Nie je nainštalovaný žiadny balík ikon spúšťača. Nainštalujte si jeden, napríklad Arcticons, a jeho ikony sa zobrazia tu.</string>
-    <string name="custombuttons_icon_picker_title">Ikona z balíka ikon</string>
     <string name="custombuttons_in_toolbox">v sade nástrojov</string>
     <string name="custombuttons_kind_page">Stránka nastavení</string>
     <string name="custombuttons_kind_plugin">Zásuvný modul</string>

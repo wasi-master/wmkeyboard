@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.settings
 
+import com.wasimaster.wmkeyboard.core.icons.IconOverrides
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -50,10 +51,12 @@ data class CustomButton(
      */
     val onToolbar: Boolean = true,
     /**
-     * The icon it wears instead of its own (#1375): one out of a launcher
-     * icon pack installed on the phone, `s:<package>/<drawable>`, on the
-     * toolbar, in the toolbox and on the floating button alike. Blank wears
-     * the shortcut's picture, or the switch's or page's glyph.
+     * The icon it wears instead of its own (#1375), on the toolbar, in the
+     * toolbox and on the floating button alike, named as the Icons screen
+     * names one: a bundled glyph (`b:`), one of the user's own pictures
+     * (`u:`), or a drawable out of a launcher icon pack installed on the phone
+     * (`s:<package>/<drawable>`). Blank wears the shortcut's picture, or the
+     * switch's or page's glyph.
      */
     val icon: String = "",
 ) {
@@ -229,8 +232,13 @@ const val CUSTOM_BUTTON_LABEL_MAX = 40
 /** The longest text a [CustomButtonKind.TEXT] button types; a longer one is a snippet's job. */
 const val CUSTOM_BUTTON_TEXT_MAX = 2000
 
-/** What a [CustomButton.icon] out of an installed icon pack starts with; the icon library's `s:` source. */
-const val CUSTOM_ICON_PACK_PREFIX = "s:"
+/**
+ * The icon sources a [CustomButton.icon] can name. The other two,
+ * [IconOverrides.PACK_PREFIX] and [IconOverrides.VARIANT_PREFIX], follow a
+ * built-in tool's slot, and a button has none.
+ */
+private val CUSTOM_ICON_PREFIXES =
+    listOf(IconOverrides.BUILTIN_PREFIX, IconOverrides.LIBRARY_PREFIX, IconOverrides.SYSTEM_PACK_PREFIX)
 
 /** Where launcher-shortcut targets start; see [CustomButton.target]. */
 const val CUSTOM_LAUNCHER_SHORTCUT_PREFIX = "ls:"
@@ -341,8 +349,9 @@ fun decodeCustomButtons(raw: String?): List<CustomButton> {
                 label = obj["label"]?.jsonPrimitive?.contentOrNull.orEmpty(),
                 packageName = obj["pkg"]?.jsonPrimitive?.contentOrNull.orEmpty(),
                 onToolbar = obj["bar"]?.jsonPrimitive?.booleanOrNull ?: true,
-                // Only an installed pack's icon: nothing else is drawn from here.
-                icon = obj["icon"]?.jsonPrimitive?.contentOrNull?.takeIf { it.startsWith(CUSTOM_ICON_PACK_PREFIX) }.orEmpty(),
+                icon = obj["icon"]?.jsonPrimitive?.contentOrNull
+                    ?.takeIf { icon -> CUSTOM_ICON_PREFIXES.any { icon.startsWith(it) } }
+                    .orEmpty(),
             )
         }.getOrNull()
     }.normalizedCustomButtons()

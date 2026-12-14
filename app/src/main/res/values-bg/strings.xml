@@ -2477,7 +2477,6 @@
     <string name="custombuttons_edit_toolbar_on">Показва се след инструментите на лентата с инструменти</string>
     <string name="custombuttons_full">Всички %1$d бутона са създадени. Изтрийте един, за да добавите друг.</string>
     <string name="custombuttons_icon_no_packs">Няма инсталиран пакет с икони за стартер (launcher). Инсталирайте такъв, като например Arcticons, и неговите икони ще се появят тук.</string>
-    <string name="custombuttons_icon_picker_title">Икона от пакет с икони</string>
     <string name="custombuttons_in_toolbox">в лентата с инструменти</string>
     <string name="custombuttons_kind_page">Страница с настройки</string>
     <string name="custombuttons_kind_plugin">Приставка</string>

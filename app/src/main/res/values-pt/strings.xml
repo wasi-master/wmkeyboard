@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Exibido após as ferramentas da barra de ferramentas</string>
     <string name="custombuttons_full">Todos os %1$d botões foram criados. Exclua um para adicionar outro.</string>
     <string name="custombuttons_icon_no_packs">Nenhum pacote de ícones do iniciador está instalado. Instale um, como o Arcticons, e os ícones aparecerão aqui.</string>
-    <string name="custombuttons_icon_picker_title">Ícone de um pacote de ícones</string>
     <string name="custombuttons_in_toolbox">na caixa de ferramentas</string>
     <string name="custombuttons_kind_page">Página de configurações</string>
     <string name="custombuttons_kind_plugin">Plugin</string>

@@ -2475,7 +2475,6 @@
     <string name="custombuttons_edit_toolbar_on">도구 모음의 도구 뒤에 표시됨</string>
     <string name="custombuttons_full">%1$d개의 버튼이 모두 만들어졌습니다. 다른 버튼을 추가하려면 하나를 삭제하세요.</string>
     <string name="custombuttons_icon_no_packs">설치된 런처 아이콘 팩이 없습니다. Arcticons와 같은 아이콘 팩을 설치하면 여기에 아이콘이 표시됩니다.</string>
-    <string name="custombuttons_icon_picker_title">아이콘 팩의 아이콘</string>
     <string name="custombuttons_in_toolbox">도구 상자에서</string>
     <string name="custombuttons_kind_page">설정 페이지</string>
     <string name="custombuttons_kind_plugin">플러그인</string>

@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">نمایش پس از ابزارهای نوار ابزار</string>
     <string name="custombuttons_full">همه %1$d دکمه ساخته شده‌اند. برای افزودن یک دکمه دیگر، یکی را حذف کنید.</string>
     <string name="custombuttons_icon_no_packs">هیچ بسته آیکون لانچری نصب نشده است. یکی مانند Arcticons را نصب کنید تا آیکون‌های آن در اینجا ظاهر شوند.</string>
-    <string name="custombuttons_icon_picker_title">آیکون از یک بسته آیکون</string>
     <string name="custombuttons_in_toolbox">در جعبه ابزار</string>
     <string name="custombuttons_kind_page">صفحه تنظیمات</string>
     <string name="custombuttons_kind_plugin">افزونه</string>

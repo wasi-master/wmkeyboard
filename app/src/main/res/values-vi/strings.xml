@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Hiển thị sau các công cụ của thanh công cụ</string>
     <string name="custombuttons_full">Đã tạo đủ %1$d nút. Hãy xóa một nút để thêm nút khác.</string>
     <string name="custombuttons_icon_no_packs">Không có gói biểu tượng trình khởi chạy nào được cài đặt. Hãy cài đặt một gói, chẳng hạn như Arcticons, và các biểu tượng của gói đó sẽ xuất hiện ở đây.</string>
-    <string name="custombuttons_icon_picker_title">Biểu tượng từ gói biểu tượng</string>
     <string name="custombuttons_in_toolbox">trong hộp công cụ</string>
     <string name="custombuttons_kind_page">Trang cài đặt</string>
     <string name="custombuttons_kind_plugin">Plugin</string>

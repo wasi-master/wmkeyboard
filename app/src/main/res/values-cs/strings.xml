@@ -2483,7 +2483,6 @@
     <string name="custombuttons_edit_toolbar_on">Zobrazeno za nástroji panelu nástrojů</string>
     <string name="custombuttons_full">Všechna tlačítka (%1$d) jsou vytvořena. Chcete-li přidat další, jedno smažte.</string>
     <string name="custombuttons_icon_no_packs">Není nainstalován žádný balíček ikon spouštěče. Nainstalujte nějaký, například Arcticons, a jeho ikony se zobrazí zde.</string>
-    <string name="custombuttons_icon_picker_title">Ikona ze sady ikon</string>
     <string name="custombuttons_in_toolbox">v sadě nástrojů</string>
     <string name="custombuttons_kind_page">Stránka nastavení</string>
     <string name="custombuttons_kind_plugin">Modul</string>

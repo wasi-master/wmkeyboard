@@ -2474,7 +2474,6 @@
     <string name="custombuttons_edit_toolbar_on">Affiché après les outils de la barre d\'outils</string>
     <string name="custombuttons_full">Tous les %1$d boutons sont créés. Supprimez-en un pour en ajouter un autre.</string>
     <string name="custombuttons_icon_no_packs">Aucun pack d\'icônes de lanceur n\'est installé. Installez-en un, tel qu’Arcticons, et ses icônes apparaîtront ici.</string>
-    <string name="custombuttons_icon_picker_title">Icône d\'un pack d\'icônes</string>
     <string name="custombuttons_in_toolbox">dans la boîte à outils</string>
     <string name="custombuttons_kind_page">Page des paramètres</string>
     <string name="custombuttons_kind_plugin">Plugin</string>

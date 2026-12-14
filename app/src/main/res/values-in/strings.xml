@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">Ditampilkan setelah alat bilah alat</string>
     <string name="custombuttons_full">Semua %1$d tombol telah dibuat. Hapus satu untuk menambahkan yang lain.</string>
     <string name="custombuttons_icon_no_packs">Tidak ada paket ikon peluncur yang terinstal. Instal salah satu, seperti Arcticons, dan ikonnya akan muncul di sini.</string>
-    <string name="custombuttons_icon_picker_title">Ikon dari paket ikon</string>
     <string name="custombuttons_in_toolbox">di kotak alat</string>
     <string name="custombuttons_kind_page">Halaman pengaturan</string>
     <string name="custombuttons_kind_plugin">Plugin</string>

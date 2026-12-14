@@ -2481,7 +2481,6 @@
     <string name="custombuttons_edit_toolbar_on">টুলবারের টুলের পরে দেখানো হয়</string>
     <string name="custombuttons_full">সমস্ত %1$d টি বটন তৈরি করা হয়েছে। অন্য একটি যোগ করতে একটি মুছুন।</string>
     <string name="custombuttons_icon_no_packs">কোনো লঞ্চার আইকন প্যাক ইনস্টল করা নেই। আর্কটিকন্সের মতো একটি ইনস্টল করুন, এবং এর আইকনগুলো এখানে প্রদর্শিত হবে।</string>
-    <string name="custombuttons_icon_picker_title">আইকন প্যাক থেকে আইকন</string>
     <string name="custombuttons_in_toolbox">টুলবক্সে</string>
     <string name="custombuttons_kind_page">সেটিংস পৃষ্ঠা</string>
     <string name="custombuttons_kind_plugin">প্লাগইন</string>
