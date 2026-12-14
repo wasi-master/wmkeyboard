@@ -3,8 +3,6 @@ package com.wasimaster.wmkeyboard.app
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -143,7 +141,9 @@ internal fun MusicHistoryScreen(settings: LiveSettings) {
     val format = settings.watch { it.music.textFormat }
     val link = settings.watch { it.music.openLink }
     val time = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
-    Column(Modifier.verticalScroll(rememberScrollState())) {
+    // No scroll of its own: the page around it scrolls, and a scrolling column
+    // inside one is measured without a height, which Compose throws on.
+    Column {
         if (data.entries.isEmpty()) {
             Text(
                 stringResource(R.string.music_history_empty),

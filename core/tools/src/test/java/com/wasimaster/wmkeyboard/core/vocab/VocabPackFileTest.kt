@@ -93,6 +93,13 @@ class VocabPackFileTest {
     }
 
     @Test
+    fun `a stream past the size limit is not a pack`() {
+        val padding = " ".repeat(VocabPackFile.MAX_BYTES.toInt())
+        val text = """{"format":"wmkeyboard-vocab",$padding"words":[{"word":"abhor"}]}"""
+        assertNull(VocabPackFile.decode(ByteArrayInputStream(text.toByteArray())))
+    }
+
+    @Test
     fun `word cap holds`() {
         val many = (1..VocabPackFile.MAX_WORDS + 10).joinToString(",") { """{"word":"w$it"}""" }
         val decoded = VocabPackFile.decode("""{"format":"wmkeyboard-vocab","words":[$many]}""")!!

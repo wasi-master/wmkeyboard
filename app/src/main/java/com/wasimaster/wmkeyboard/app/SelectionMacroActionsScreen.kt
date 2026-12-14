@@ -519,7 +519,9 @@ internal fun SelectionMacroZonesScreen(
         item {
             ReorderableColumn(
                 zones,
-                label = { labels.getValue(it) },
+                // The column still draws a deleted zone for the frame before it
+                // takes up the new list, and that one has no label here any more.
+                label = { labels[it] ?: zoneLabel(it, locale) },
                 onReorder = { next -> scope.launch { repository.setSelectionMacroTimeZones(next) } },
                 onDelete = { id -> scope.launch { repository.setSelectionMacroTimeZones(zones - id) } },
                 keepLast = false,

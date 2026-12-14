@@ -1,12 +1,15 @@
 package com.wasimaster.wmkeyboard.core.vocab
 
-import java.io.ByteArrayOutputStream
+import java.io.FilterInputStream
+import java.io.IOException
 import java.io.InputStream
 import java.io.PushbackInputStream
 import java.util.Locale
 import java.util.zip.GZIPInputStream
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromStream
 
 @Serializable
 private data class VocabEnvelope(
@@ -96,9 +99,10 @@ object VocabPackFile {
         )
 
     /** Parses [text], or returns null when it is not a vocabulary pack at all. */
-    fun decode(text: String): VocabPack? {
-        val envelope = runCatching { json.decodeFromString<VocabEnvelope>(text) }.getOrNull()
-            ?: return null
+    fun decode(text: String): VocabPack? =
+        runCatching { json.decodeFromString<VocabEnvelope>(text) }.getOrNull()?.let(::packOf)
+
+    private fun packOf(envelope: VocabEnvelope): VocabPack? {
         if (envelope.format != FORMAT) return null
         val seen = HashSet<String>()
         val words = ArrayList<VocabWord>(envelope.words.size)
@@ -116,6 +120,7 @@ object VocabPackFile {
      * gzip — the hosted packs are, a file the app exported is not, and the
      * reader should not care which it was handed. Reads at most [MAX_BYTES].
      */
+    @OptIn(ExperimentalSerializationApi::class)
     fun decode(stream: InputStream): VocabPack? {
         val pushback = PushbackInputStream(stream, 2)
         val first = pushback.read()
@@ -128,19 +133,26 @@ object VocabPackFile {
         } else {
             pushback
         }
-        val bytes = ByteArrayOutputStream()
-        val buffer = ByteArray(16 * 1024)
-        var total = 0L
-        source.use { input ->
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                total += read
-                if (total > MAX_BYTES) return null
-                bytes.write(buffer, 0, read)
-            }
+        // Parsed as it is read. The whole file as bytes and then again as text
+        // was several times its size at once, and ran small phones out of memory.
+        return runCatching { Capped(source).use { json.decodeFromStream<VocabEnvelope>(it) } }
+            .getOrNull()
+            ?.let(::packOf)
+    }
+
+    /** [base], failing once it has given more than [MAX_BYTES]. */
+    private class Capped(base: InputStream) : FilterInputStream(base) {
+        private var left = MAX_BYTES
+
+        override fun read(): Int = super.read().also { if (it >= 0) count(1) }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int =
+            super.read(b, off, len).also { if (it > 0) count(it) }
+
+        private fun count(read: Int) {
+            left -= read
+            if (left < 0) throw IOException("vocabulary pack too large")
         }
-        return decode(bytes.toString(Charsets.UTF_8.name()))
     }
 
     /** The lemma as the index keys it: trimmed, lowercased, single-spaced. */

@@ -325,7 +325,7 @@ class VoiceInputEngine(private val context: Context) {
             stallCheck = check
             main.postDelayed(check, STALL_MS)
         }
-        session.setRecognitionListener(object : RecognitionListener {
+        val events = object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) = listener.onListening()
 
             override fun onBeginningOfSpeech() {}
@@ -448,17 +448,24 @@ class VoiceInputEngine(private val context: Context) {
             }
 
             override fun onEvent(eventType: Int, params: Bundle?) {}
-        })
+        }
+        session.setRecognitionListener(events)
         // The on-device recognizer is asked for the region it has the
         // language installed under; every other route gets the tag as asked.
         val tag = if (onDevice) onDeviceTags[ask.languageTag] ?: ask.languageTag else ask.languageTag
-        session.startListening(
-            if (ask.bare) {
-                bareRecognizerIntent(tag)
-            } else {
-                recognizerIntent(tag, ask.formatting, ask.bias, ask.alsoListenFor, ask.maskOffensive, ask.segmented)
-            },
-        )
+        val intent = if (ask.bare) {
+            bareRecognizerIntent(tag)
+        } else {
+            recognizerIntent(tag, ask.formatting, ask.bias, ask.alsoListenFor, ask.maskOffensive, ask.segmented)
+        }
+        try {
+            session.startListening(intent)
+        } catch (_: SecurityException) {
+            // A recognition service may be closed to other apps, and Android
+            // throws that here rather than reporting it. Posted, as a reported
+            // error would be, so the caller has its session before it hears.
+            main.post { events.onError(VoiceRoutes.ERROR_INSUFFICIENT_PERMISSIONS) }
+        }
     }
 
     /** The request with nothing but what every recognizer knows: free-form, the language, partials. */

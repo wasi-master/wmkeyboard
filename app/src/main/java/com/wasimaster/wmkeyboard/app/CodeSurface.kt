@@ -108,6 +108,13 @@ private val CONTENT_PAD = 10.dp
 private const val SCREEN_LINES_GUESS = 60
 private val FIELD_PAD = 10.dp
 private val CARET_PAD = 24.dp
+
+/**
+ * The widest the field is laid out, in pixels. Compose refuses a width past
+ * 262,142 px by throwing, which a minified file of some ten thousand characters
+ * on one line reached, and the editor closed the app. A longer line wraps here.
+ */
+private const val MAX_FIELD_WIDTH_PX = 200_000
 private val NUMBER_PAD = 10.dp
 
 /** The strip at the right of the gutter the fold chevrons sit in. */
@@ -657,6 +664,7 @@ internal fun CodeSurface(
         val viewport = frame.height
         val room = with(density) { frame.width.toDp() } - gutterWidth - FIELD_PAD - FIELD_PAD
         val contentWidth = maxOf(room, charWidth * (longest + if (folds.isEmpty()) 0 else FOLD_PLACEHOLDER.length) + CARET_PAD)
+            .coerceAtMost(with(density) { MAX_FIELD_WIDTH_PX.toDp() })
 
         Box(Modifier.width(gutterWidth).fillMaxHeight().background(colors.gutter))
         Box(Modifier.offset(x = gutterWidth).width(1.dp).fillMaxHeight().background(colors.border))

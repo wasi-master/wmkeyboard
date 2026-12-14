@@ -5684,7 +5684,7 @@ internal fun CachedTextLine(
         modifier
             .semantics { this.text = text }
             .layout { measurable, constraints ->
-                val result = measurer.measure(
+                fun measured(style: TextStyle) = measurer.measure(
                     text = text,
                     style = style,
                     overflow = overflow,
@@ -5694,6 +5694,16 @@ internal fun CachedTextLine(
                     layoutDirection = layoutDirection,
                     density = density,
                 )
+                // Before Android 15, Compose cuts letter-spaced text a second
+                // time by hand when its middle or start is left out, and for
+                // some words slices outside the text and throws, which closed
+                // the keyboard on each showing of the word. Without the
+                // spacing it takes no second cut.
+                val result = try {
+                    measured(style)
+                } catch (_: IndexOutOfBoundsException) {
+                    measured(style.copy(letterSpacing = 0.sp))
+                }
                 // Read here so a font still loading invalidates this layout
                 // when it lands; the cache never hands back a stale one.
                 result.multiParagraph.intrinsics.hasStaleResolvedFonts

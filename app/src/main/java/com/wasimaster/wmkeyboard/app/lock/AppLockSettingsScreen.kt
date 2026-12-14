@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.app.lock
 
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -119,7 +120,7 @@ internal fun AppLockSettingsScreen(repository: SettingsRepository) {
                     NavRow(
                         R.string.privacy_lock_enroll_title,
                         stringResource(R.string.privacy_lock_enroll_subtitle),
-                    ) { context.startActivity(enrolIntent()) }
+                    ) { openEnrolment(context) }
                 }
             }
         }
@@ -193,7 +194,7 @@ internal fun AppLockSettingsScreen(repository: SettingsRepository) {
         enabled = cfg.enabled,
         locked = cfg.lockedTargets,
         blocked = lockReason,
-        onSetUp = { if (status.canEnable) setEnabled(true) else context.startActivity(enrolIntent()) },
+        onSetUp = { if (status.canEnable) setEnabled(true) else openEnrolment(context) },
     ) { tool, checked ->
         scope.launch { repository.setAppLockTarget(LockableTools.idOf(tool), checked) }
     }
@@ -339,6 +340,16 @@ private fun relockOptions(): List<Pair<AppLockRelock, String>> = listOf(
     AppLockRelock.ON_LEAVE to stringResource(R.string.privacy_lock_relock_on_leave),
     AppLockRelock.UNTIL_APP_CLOSES to stringResource(R.string.privacy_lock_relock_session),
 )
+
+/**
+ * Opens [enrolIntent]. Some phones on Android 11 and later have no page behind
+ * the enrolment action, so the security settings stand in for it, and the
+ * settings' front page for those.
+ */
+private fun openEnrolment(context: Context) {
+    listOf(enrolIntent(), Intent(Settings.ACTION_SECURITY_SETTINGS), Intent(Settings.ACTION_SETTINGS))
+        .any { runCatching { context.startActivity(it) }.isSuccess }
+}
 
 /**
  * The system screen that adds a fingerprint.

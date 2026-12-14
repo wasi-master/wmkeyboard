@@ -736,6 +736,8 @@ internal fun ChartPage(state: KeyboardUiState, onInsert: (String) -> Unit) {
                         mem.chartText.replace('\n', ' ').ifEmpty { " " },
                         color = kb.keyText,
                         fontSize = 12.sp,
+                        // Letter spacing with a cut at the start crashes Compose before Android 15.
+                        letterSpacing = 0.sp,
                         maxLines = 1,
                         overflow = TextOverflow.StartEllipsis,
                         textAlign = TextAlign.End,

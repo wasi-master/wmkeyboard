@@ -129,6 +129,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.BuildConfig
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.aichat.AiChatConversation
@@ -1169,7 +1170,8 @@ private fun ChatFileChips(files: List<AiChatFile>, modifier: Modifier = Modifier
         items(files) { file ->
             AssistChip(
                 onClick = { onRemove?.invoke(file) },
-                label = { Text(file.name, maxLines = 1, overflow = TextOverflow.MiddleEllipsis) },
+                // Letter spacing with a cut in the middle can crash Compose before Android 15.
+                label = { Text(file.name, maxLines = 1, overflow = TextOverflow.MiddleEllipsis, letterSpacing = 0.sp) },
                 leadingIcon = { Icon(fileIcon(file), contentDescription = null, modifier = Modifier.size(18.dp)) },
                 trailingIcon = onRemove?.let {
                     {
