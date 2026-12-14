@@ -19076,7 +19076,13 @@ open class WMKeyboardService : InputMethodService() {
         // Only while a space is still the keyboard's to add: a mode switched
         // to automatic spaces off since the word was picked owes none (#1234).
         // A mark's held-back space (#1728) answers to the switch that typed it.
-        if (spaceOwed && composing.isEmpty() && (text.firstOrNull()?.isLetterOrDigit() == true || opensModeWord) &&
+        // That one also goes in front of a mark that opens something: `(` after
+        // `Hello.` starts the next words, where `)` or another `.` closes up.
+        val opensAfterMark = spaceOwedByMark && !unspacedKey && text.isNotBlank() &&
+            text.firstOrNull()?.isLetterOrDigit() != true &&
+            !swallowsAutoSpace(text, state.fieldKind) { quoteContext(ic) }
+        if (spaceOwed && composing.isEmpty() &&
+            (text.firstOrNull()?.isLetterOrDigit() == true || opensModeWord || opensAfterMark) &&
             (
                 state.settings.gesture.autoSpaceAfterGlide || state.settings.suggestionStrip.autoSpaceAfterSuggestion ||
                     spaceOwedByMark && state.settings.autoText.spaceAfterPunctuation
@@ -19438,6 +19444,15 @@ open class WMKeyboardService : InputMethodService() {
             deferredSpaceAfterMark = true
             // A space press straight after is habit, and is spent on that gap.
             pendingPunctuationSpace = true
+            armRevertGuard()
+            return
+        }
+        // "Wait for the next key before a space" (#1682) holds this one back
+        // too, so a message that ends in a full stop ends there. A space press
+        // is then the space itself, as it is after a picked word.
+        if (_uiState.value.spaceWaitsHere()) {
+            deferredWordSpace = true
+            deferredSpaceAfterMark = true
             armRevertGuard()
             return
         }
@@ -75728,6 +75743,12 @@ open class WMKeyboardService : InputMethodService() {
      * costs a second read and so waits for "Capitalize the parts of a word".
      */
     private fun capsAtCaret(ic: InputConnection, asked: Int): Int {
+        // A space held back behind a mark (#1682) goes in with the next letter,
+        // which starts its sentence all the same: asked as if it were there.
+        if (deferredWordSpace && deferredSpaceAfterMark && _uiState.value.spaceWaitsHere()) {
+            val line = "${ic.getTextBeforeCursor(QUOTE_CONTEXT_CHARS, 0) ?: ""} "
+            return android.text.TextUtils.getCapsMode(line, line.length, asked)
+        }
         val caps = ic.getCursorCapsMode(asked)
         val autoText = _uiState.value.settings.autoText
         val parts = autoText.capitalizeWords && autoText.capitalizeWordParts &&

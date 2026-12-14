@@ -1149,7 +1149,7 @@ internal fun TypingWritingSettings(
         // The address bar's space waits for the next key (#679).
         item(visible = spaceAfterPickOn, level = SettingLevel.ADVANCED) { AddressBarSpaceRow(repository, settings, scope) }
         // Every word's space waits for the next key (#1682).
-        item(visible = spaceAfterPickOn || spaceAfterGlideOn, level = SettingLevel.ADVANCED) {
+        item(visible = spaceAfterPickOn || spaceAfterGlideOn || autoSpaceOn, level = SettingLevel.ADVANCED) {
             NextKeySpaceRow(repository, settings, scope)
         }
     }
