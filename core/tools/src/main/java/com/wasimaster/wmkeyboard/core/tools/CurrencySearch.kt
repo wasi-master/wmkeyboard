@@ -41,8 +41,8 @@ class CurrencySearch(codes: Collection<String>, locale: Locale = Locale.getDefau
                 code == upper || code == exact -> 0
                 code.startsWith(upper) -> 1
                 words.all { word -> row.words.any { it.startsWith(word) } } -> 2
-                // A script written without spaces has the word anywhere in the name.
-                row.entry.name.contains(typed, ignoreCase = true) -> 3
+                // A script written without spaces (Thai onwards) has the word anywhere in the name.
+                typed.any { it >= '\u0E00' } && row.entry.name.contains(typed, ignoreCase = true) -> 3
                 else -> return@mapNotNull null
             }
             rank to row.entry
