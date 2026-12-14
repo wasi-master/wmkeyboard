@@ -33024,6 +33024,28 @@ private fun AlternateAction(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    Box(
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .then(modifier)
+            .alternatePadding(padding),
+        contentAlignment = Alignment.Center,
+    ) {
+        AlternateFace(
+            alternate = alternate,
+            iconSize = (20 * fontScale).dp,
+            fontSize = (18 * fontScale).sp,
+            tint = tint,
+        )
+    }
+}
+
+/**
+ * What [AlternateAction] draws, without its cell: an icon [iconSize] across, or
+ * the label. Also the face of a `?123` chord over its key ([ChordFaceLabel]).
+ */
+@Composable
+internal fun AlternateFace(alternate: KeyAlternate, iconSize: Dp, fontSize: TextUnit, tint: Color) {
     val action = alternate.action
     val tool = (action as? KeyAction.Tool)?.tool
     val editOp = (action as? KeyAction.Edit)?.op
@@ -33070,37 +33092,30 @@ private fun AlternateAction(
         // used to draw as text. Only where no slot answers, so an icon pack
         // still dresses an arrow or Tab entry the way it dresses the key.
         ?: action.takeIf { slot == null && faceLabel.isBlank() }?.let(KeyIcons::forAction)
-    Box(
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .then(modifier)
-            .alternatePadding(padding),
-        contentAlignment = Alignment.Center,
-    ) {
-        when {
-            namedIcon != null -> Icon(
-                namedIcon,
-                contentDescription = spoken.ifBlank { null },
-                tint = tint,
-                modifier = Modifier.size((20 * fontScale).dp),
-            )
-            slot != null -> SlotIcon(
-                slot,
-                contentDescription = spoken.ifBlank { null },
-                tint = tint,
-                modifier = Modifier.size((20 * fontScale).dp),
-            )
-            else -> Text(
-                // A space alternate has no icon slot and a label of " ", which
-                // draws as nothing; the open-box glyph is what keycap
-                // legends use for it.
-                text = alternate.drawnLabel().ifBlank { AlternateSpaceGlyph },
-                fontSize = (18 * fontScale).sp,
-                fontFamily = LocalBoardFonts.current.popup,
-                color = tint,
-                maxLines = 1,
-            )
-        }
+    when {
+        namedIcon != null -> Icon(
+            namedIcon,
+            contentDescription = spoken.ifBlank { null },
+            tint = tint,
+            modifier = Modifier.size(iconSize),
+        )
+        slot != null -> SlotIcon(
+            slot,
+            contentDescription = spoken.ifBlank { null },
+            tint = tint,
+            modifier = Modifier.size(iconSize),
+        )
+        else -> Text(
+            // A space alternate has no icon slot and a label of " ", which
+            // draws as nothing; the open-box glyph is what keycap
+            // legends use for it.
+            text = alternate.drawnLabel().ifBlank { AlternateSpaceGlyph },
+            fontSize = fontSize,
+            fontFamily = LocalBoardFonts.current.popup,
+            color = tint,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

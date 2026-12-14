@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -14,14 +13,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerId
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.KeyAlternate
 import com.wasimaster.wmkeyboard.core.layout.SymbolChord
-import com.wasimaster.wmkeyboard.core.layout.drawnLabel
 
 /**
  * How long `?123` has to have been down before a tap on another key is a chord
@@ -84,7 +81,7 @@ internal class ChordGate {
         private set
 
     /** The chord each bound key shows on its face while `?123` is held still, or null. */
-    val labels = mutableStateOf<Map<String, String>?>(null)
+    val labels = mutableStateOf<Map<String, KeyAlternate>?>(null)
 
     val active: Boolean get() = chords.isNotEmpty()
 
@@ -102,7 +99,7 @@ internal class ChordGate {
     /** `?123` has been held long enough to show what it would do; nothing if it is no longer down. */
     fun showLabels(id: PointerId) {
         if (trigger != id || fired) return
-        labels.value = chords.mapValues { (_, binding) -> binding.drawnLabel() }
+        labels.value = chords
     }
 
     /**
@@ -172,7 +169,7 @@ internal val LocalChordGate = staticCompositionLocalOf { ChordGate() }
 internal fun BoxScope.ChordFaceLabel(key: Key, background: Color, text: Color) {
     val labels = LocalChordGate.current.labels.value ?: return
     val token = SymbolChord.tokenOf(key) ?: return
-    val label = labels[token] ?: return
+    val binding = labels[token] ?: return
     Box(
         modifier = Modifier
             .align(Alignment.TopCenter)
@@ -180,6 +177,11 @@ internal fun BoxScope.ChordFaceLabel(key: Key, background: Color, text: Color) {
             .background(background, RoundedCornerShape(4.dp))
             .padding(horizontal = 3.dp),
     ) {
-        Text(label, color = text, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // An action with an icon has no label: drawn as text alone, a chord to
+        // a tool or the next language was an empty bar over the letter.
+        AlternateFace(binding, iconSize = ChordIconDp, fontSize = 9.sp, tint = text)
     }
 }
+
+/** An icon's size on a chord's label, as tall as the line of text it stands in for. */
+private val ChordIconDp = 13.dp
