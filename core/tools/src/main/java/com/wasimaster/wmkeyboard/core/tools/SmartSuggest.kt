@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.tools
 
+import com.wasimaster.wmkeyboard.core.phone.PhoneNumbers
 import com.wasimaster.wmkeyboard.core.settings.NumberGrouping
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.vocab.VocabIndex
@@ -1733,18 +1734,78 @@ object SmartSuggest {
         if (DATE_LIKE.matches(compact)) return false
         if (PADDED_PAIR.matches(compact)) return false
 
-        // "555-1234" is a phone number, "2024-25" a season and "2024-07" a
-        // month, far more often than subtractions. A lone dash between plain
-        // integers is a sum only when neither side is that shape — "12-4" is.
-        if (operators == "-") {
+        // Plain numbers with nothing but dashes between them are often not a
+        // subtraction at all.
+        if (operators.all { it == '-' }) {
             val parts = compact.split('-')
-            if (parts.size == 2 && parts.all { it.isNotEmpty() && it.all(Char::isDigit) } &&
-                parts.any { it.length >= 4 || it.length > 1 && it[0] == '0' }
-            ) {
-                return false
+            if (parts.all { it.isNotEmpty() && it.all(Char::isDigit) }) {
+                val spaced = SPACED_DASH.findAll(expression).count() == parts.size - 1
+                if (dashedNumbers(parts, spaced)) return false
             }
         }
         return true
+    }
+
+    /** A dash with a space on each side, the way a sum is spaced and a phone number is not. */
+    private val SPACED_DASH by lazy { Regex(" - ") }
+
+    /**
+     * Whether [parts], numbers joined by dashes, read as something other than
+     * a subtraction: a month (2024-07), a season (2024-25), a run of years
+     * (2020-2024) or a phone number (555-1234). Dashes typed with a space on
+     * each side ([spaced]) are a sum, the run of years aside.
+     */
+    private fun dashedNumbers(parts: List<String>, spaced: Boolean): Boolean {
+        if (parts.size == 2) {
+            val (left, right) = parts
+            if (parts.any { it.length > 1 && it[0] == '0' }) return true
+            if (isYear(left) && isYear(right) && left < right) return true
+            if (spaced) return false
+            if (isYear(left) && right.length <= 2) return true
+        } else if (spaced) {
+            return false
+        }
+        return dashedPhone(parts)
+    }
+
+    private fun isYear(digits: String): Boolean = digits.length == 4 && (digits.startsWith("19") || digits.startsWith("20"))
+
+    /**
+     * How a number is written without its area code in the countries that put
+     * one dash in it, by dial code: the digits before the dash and after it.
+     */
+    private val LOCAL_PHONE_SHAPES: Map<String, Set<Pair<Int, Int>>> = mapOf(
+        "1" to setOf(3 to 4),
+        "52" to setOf(3 to 4, 4 to 4),
+        "54" to setOf(3 to 4, 4 to 4),
+        "55" to setOf(4 to 4, 5 to 4),
+        "57" to setOf(3 to 4),
+        "58" to setOf(3 to 4),
+        "63" to setOf(3 to 4, 4 to 4),
+        "81" to setOf(3 to 4, 4 to 4),
+        "82" to setOf(3 to 4, 4 to 4),
+        "886" to setOf(3 to 4, 4 to 4),
+        "972" to setOf(3 to 4),
+    )
+
+    /** From this many digits a real number may well be written without its leading 0: India's 98765-43210. */
+    private const val PHONE_WITHOUT_TRUNK_DIGITS = 9
+
+    /**
+     * Whether dashed [parts] are a phone number where the phone is. 466-4565
+     * is one in the United States and a subtraction in Bangladesh, where no
+     * number is written that way, so the numbering plan of the phone's country
+     * decides. With no country to go by, four digits on either side are enough.
+     */
+    private fun dashedPhone(parts: List<String>): Boolean {
+        val longest = parts.maxOf { it.length }
+        if (parts.size == 2 && longest < 4) return false
+        val region = PhoneNumbers.defaultRegion
+        val plan = region?.let { PhoneNumbers.metadata()?.plan(it) } ?: return parts.size == 2
+        if (parts.size == 2 && (parts[0].length to parts[1].length) in LOCAL_PHONE_SHAPES[plan.countryCode].orEmpty()) return true
+        val digits = parts.sumOf { it.length }
+        return (plan.nationalPrefix.isEmpty() || digits >= PHONE_WITHOUT_TRUNK_DIGITS) &&
+            PhoneNumbers.isValid(parts.joinToString(""), region)
     }
 
     // ---- spoken arithmetic ----

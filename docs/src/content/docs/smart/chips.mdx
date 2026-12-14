@@ -257,7 +257,8 @@ An optional chip, off by default, that comes from your [AI provider](/tools/ai/#
 
 Each detector has guards against the shapes of text that look like a trigger but usually aren't:
 
-- **Dates** (`12/04`, `12/04/2025`, `2024-07`) never read as arithmetic. A zero-padded pair reads as a date. A lone `-` between two plain numbers is a sum (`12-4` offers `8`) unless either side has four digits or a leading zero, since `555-1234`, `2024-25` and `2024-07` are a phone number, a season and a month. Either way, an explicit `=` forces the answer.
+- **Dates** (`12/04`, `12/04/2025`, `2024-07`) never read as arithmetic. A zero-padded pair reads as a date. A lone `-` between two plain numbers is a sum (`12-4` offers `8`) unless it looks like a month (`2024-07`), a season (`2024-25`), a run of years (`2020-2024`) or a phone number. Either way, an explicit `=` forces the answer.
+- **Phone numbers** written with dashes aren't sums either. Since 0.6.9 the country your phone is in decides what counts as one: `466-4565` stays quiet in the United States, where local numbers are written that way, and offers `-4099` in Bangladesh, where they aren't. Put a space on each side of the dash, `466 - 4565`, and it's a sum everywhere.
 - **Order numbers and prices** don't turn into phone numbers. A leading `#`, `$`, `£`, or `€` rules a run of digits out.
 - **Years** don't turn into codes. A bare 4-digit value between 1900 and 2099 is rejected even next to a code-sounding word.
 - Google's `G-123456` SMS prefix is stripped before the code check, since it's branding rather than part of the code.

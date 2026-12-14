@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.tools
 
+import com.wasimaster.wmkeyboard.core.phone.PhoneMetadata
+import com.wasimaster.wmkeyboard.core.phone.PhoneNumbers
 import com.wasimaster.wmkeyboard.core.settings.NumberGrouping
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import org.junit.Assert.assertEquals
@@ -618,6 +620,35 @@ class SmartSuggestTest {
         assertEquals("8", hit("12-4")?.result)
         assertEquals("75", hit("100-25")?.result)
         assertNull(hit("2024-25"))
+    }
+
+    @Test
+    fun aSpacedDashIsASum() {
+        assertEquals("-4099", hit("466 - 4565")?.result)
+        assertEquals("1500", hit("2000 - 500")?.result)
+        assertNull("a run of years", hit("2020 - 2024"))
+        assertEquals("36", hit("2026 - 1990")?.result)
+    }
+
+    @Test
+    fun thePhonesCountryDecidesWhatIsAPhoneNumber() {
+        val asset = listOf("src/main/assets", "app/src/main/assets").map { java.io.File(it, PhoneMetadata.ASSET) }.first { it.exists() }
+        val table = PhoneMetadata.parse(asset.readText())
+        try {
+            PhoneNumbers.install(table, "BD")
+            assertEquals("-4099", hit("466-4565")?.result)
+            assertEquals("1200", hit("1500-300")?.result)
+            assertNull(hit("1711-123456"))
+            assertNull("a season", hit("2024-25"))
+            assertNull("a month", hit("2024-7"))
+            PhoneNumbers.install(table, "US")
+            assertNull(hit("466-4565"))
+            assertNull(hit("212-555-2368"))
+            assertEquals("1200", hit("1500-300")?.result)
+            assertEquals("-4099", hit("466 - 4565")?.result)
+        } finally {
+            PhoneNumbers.install(null, null)
+        }
     }
 
     @Test
