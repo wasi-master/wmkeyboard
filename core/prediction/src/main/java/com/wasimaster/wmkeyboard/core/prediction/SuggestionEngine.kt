@@ -9177,7 +9177,7 @@ class SuggestionEngine(
      * begun (#1311): كتاب offers كتابها and كتابهم, مدرستك offers مدرستكم
      * ([ArabicClitics.endings]). A stem and ending are a guess the lists can't
      * check, so only with a spell checker installed (Ayaspell for Arabic),
-     * and only the forms it accepts. At the stem's own score, less
+     * and only the forms it vouches for ([ArabicClitics.takes]). At the stem's own score, less
      * [ARABIC_PREFIX_DAMP] once some of the ending is typed and
      * [ARABIC_ENDING_DAMP] while none is, which keeps them behind the words
      * the lists complete to.
@@ -9188,7 +9188,7 @@ class SuggestionEngine(
         for (e in ArabicClitics.endings(lower)) {
             if (e.whole == lower) continue
             val stem = rankedDictionaryScore(e.stem, sources)
-            if (!stem.isFinite() || !wordChecker.accepts(e.whole)) continue
+            if (!stem.isFinite() || !ArabicClitics.takes(e, wordChecker::accepts)) continue
             val damp = if (e.typedEnding > 0) ARABIC_PREFIX_DAMP else ARABIC_ENDING_DAMP
             merged.merge(e.whole, stem - damp, ::maxOf)
         }

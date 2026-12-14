@@ -55,6 +55,20 @@ class ArabicCliticsTest {
         assertFalse(ArabicClitics.endings("و").isNotEmpty())
     }
 
+    @Test
+    fun `one ending the checker takes speaks for the others (#1311)`() {
+        // Ayaspell knows مقتنيات with هن and not with هما.
+        val checker = setOf("وبمقتنياتهن", "كتابه")::contains
+        val offered = ArabicClitics.endings("وبمقتنياته").filter { it.stem == "مقتنيات" && ArabicClitics.takes(it, checker) }
+            .map { it.whole }.toSet()
+        assertEquals(setOf("وبمقتنياتها", "وبمقتنياتهم", "وبمقتنياتهما", "وبمقتنياتهن"), offered)
+        // With no ending begun only what the checker takes is offered.
+        val bare = ArabicClitics.endings("وبمقتنيات").filter { ArabicClitics.takes(it, checker) }.map { it.whole }.toSet()
+        assertEquals(setOf("وبمقتنياتهن"), bare)
+        // A particle takes no ending, so none is made up for it.
+        assertTrue(ArabicClitics.endings("ثمه").none { ArabicClitics.takes(it, checker) })
+    }
+
     private val stems = setOf("مقتنيات", "مدرسة", "كتاب", "كتبوا", "مدرس")
 
     @Test

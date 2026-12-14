@@ -90,10 +90,29 @@ object ArabicClitics {
     /**
      * One reading of a typed word as stem plus ending: [whole] is the word to
      * offer, [stem] the stem as a word list holds it (without any prefix, and
-     * with its own final letter, ة or ى, where the ending changed it), and
-     * [typedEnding] how much of the ending was already typed.
+     * with its own final letter, ة or ى, where the ending changed it),
+     * [typedEnding] how much of the ending was already typed and [ending]
+     * the ending itself.
      */
-    data class Ending(val whole: String, val stem: String, val typedEnding: Int)
+    data class Ending(val whole: String, val stem: String, val typedEnding: Int, val ending: String)
+
+    /** The endings any noun or verb takes alike, so that one speaks for the rest. ني is a verb's alone. */
+    private val INTERCHANGEABLE = setOf("ها", "هم", "هما", "هن", "كم", "كما", "كن", "نا")
+
+    /**
+     * Whether [e] is a form to offer, going by a checker that [accepts] whole
+     * words (#1311). Ayaspell gives many stems only some of the endings, so
+     * وبمقتنياتهن was offered and وبمقتنياتهما never was. Once an ending has
+     * been begun, a stem the checker takes with one of the
+     * [INTERCHANGEABLE] ones is taken with all of them. A particle (ثم) takes
+     * none and gets none.
+     */
+    fun takes(e: Ending, accepts: (String) -> Boolean): Boolean {
+        if (accepts(e.whole)) return true
+        if (e.typedEnding == 0 || e.ending !in INTERCHANGEABLE) return false
+        val attached = e.whole.dropLast(e.ending.length)
+        return INTERCHANGEABLE.any { it != e.ending && accepts(attached + it) }
+    }
 
     /**
      * Every way [typed] reads as a stem followed by the start of a pronoun
@@ -121,7 +140,7 @@ object ArabicClitics {
                     .map { stemAsTyped.substring(it.length) }
                 for (stem in stems.distinct()) {
                     if (stem.length < MIN_STEM) continue
-                    for (e in enclitics) out += Ending(attached + e, stem, k)
+                    for (e in enclitics) out += Ending(attached + e, stem, k, e)
                 }
             }
         }
