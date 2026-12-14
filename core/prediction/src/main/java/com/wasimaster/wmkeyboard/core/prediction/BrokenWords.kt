@@ -12,7 +12,7 @@ package com.wasimaster.wmkeyboard.core.prediction
  * reason: the two words beside it are a pair that has been seen, or a tap low
  * on its key was aimed at the space bar.
  */
-internal object BrokenWords {
+object BrokenWords {
 
     /** Languages whose long words are mostly one word with endings on it. */
     val LANGUAGES = setOf("es", "fr", "it", "pt")
