@@ -69,9 +69,12 @@ class AppToast private constructor(
         it.duration = duration
     }
 
-    /** False when the window went away between asking for its token and using it. */
+    /** False when there is no drawing it here, and the system has to. */
     @RequiresApi(Build.VERSION_CODES.S)
     private fun overKeyboard(token: IBinder): Boolean {
+        // The panel is taken down on the main thread, which only the thread
+        // that put it up may do. Android's own toast takes any looper.
+        if (Looper.myLooper() != Looper.getMainLooper()) return false
         val windows = context.getSystemService(WindowManager::class.java) ?: return false
         removePanel()
         val view = messageView(context, text)
