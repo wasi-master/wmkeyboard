@@ -140,9 +140,15 @@ internal class PluginKeyboardServices(
         "field.info" -> fieldInfo()
         "field.insert", "field.replace" -> edit { ic -> ic.commitText(text(call).take(MAX_INSERT), 1) }
         "field.delete" -> edit { ic ->
+            // Counted the way Python counts, an emoji as one: counted as the
+            // field does, a delete of one took half an emoji (#1857).
+            val before = ((call.args["before"] as? JsonPrimitive)?.intOrNull ?: 1).coerceIn(0, MAX_DELETE)
+            val after = ((call.args["after"] as? JsonPrimitive)?.intOrNull ?: 0).coerceIn(0, MAX_DELETE)
+            val behind = if (before > 0) ic.getTextBeforeCursor(before * 2, 0) else ""
+            val ahead = if (after > 0) ic.getTextAfterCursor(after * 2, 0) else ""
             ic.deleteSurroundingText(
-                ((call.args["before"] as? JsonPrimitive)?.intOrNull ?: 1).coerceIn(0, MAX_DELETE),
-                ((call.args["after"] as? JsonPrimitive)?.intOrNull ?: 0).coerceIn(0, MAX_DELETE),
+                behind?.let { codePointChars(it, before, fromEnd = true) } ?: before,
+                ahead?.let { codePointChars(it, after, fromEnd = false) } ?: after,
             )
         }
         "field.move" -> edit { ic -> moveCursor(ic, (call.args["by"] as? JsonPrimitive)?.intOrNull ?: 0) }
@@ -396,7 +402,10 @@ internal class PluginKeyboardServices(
 
     private fun moveCursor(ic: InputConnection, by: Int) {
         val extracted = ic.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0) ?: return
-        val at = (extracted.startOffset + extracted.selectionEnd + by).coerceAtLeast(0)
+        val steps = kotlin.math.abs(by).coerceAtMost(MAX_DELETE)
+        val beside = if (by < 0) ic.getTextBeforeCursor(steps * 2, 0) else ic.getTextAfterCursor(steps * 2, 0)
+        val chars = beside?.let { codePointChars(it, steps, fromEnd = by < 0) } ?: steps
+        val at = (extracted.startOffset + extracted.selectionEnd + if (by < 0) -chars else chars).coerceAtLeast(0)
         ic.setSelection(at, at)
     }
 

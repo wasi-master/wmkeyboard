@@ -560,8 +560,8 @@ works in password fields or incognito.
 |---|---|
 | `field.insert(text)` | type at the cursor, replacing any selection |
 | `field.replace_selection(text)` | |
-| `field.delete(before=1, after=0)` | |
-| `field.move_cursor(by)` | |
+| `field.delete(before=1, after=0)` | counts as `len()` does, so 😀 is one |
+| `field.move_cursor(by)` | counts the same way |
 | `field.send()` | press the action key |
 | `field.insert_image(data, mime="image/png")` | |
 

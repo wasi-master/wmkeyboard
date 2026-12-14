@@ -21018,6 +21018,25 @@ open class WMKeyboardService : InputMethodService() {
         }
     }
 
+    /** The text the last backspace read in front of the caret, and when. */
+    private var lastDeleteRead = ""
+    private var lastDeleteReadMs = 0L
+
+    /**
+     * Whether [before], read for this backspace, is word for word what the one
+     * just before it read. That one took something away, so the app has not
+     * caught up yet, as a slow one does under a held Backspace. A long run of
+     * one emoji reads the same without being behind, which costs nothing: the
+     * key this leads to takes one emoji too.
+     */
+    private fun answersBehind(before: CharSequence): Boolean =
+        SystemClock.uptimeMillis() - lastDeleteReadMs < FIELD_CATCH_UP_MS && before.contentEquals(lastDeleteRead)
+
+    private fun noteFieldDelete(before: CharSequence?) {
+        lastDeleteRead = before?.toString().orEmpty()
+        lastDeleteReadMs = if (before == null) 0L else SystemClock.uptimeMillis()
+    }
+
     /**
      * One backspace against the real text field, regardless of any active
      * panel search: selection first, then gesture-word / autocorrect undo,
@@ -21473,7 +21492,7 @@ open class WMKeyboardService : InputMethodService() {
                 ) {
                     state.composer.deleteLength(composing).coerceIn(1, composing.length)
                 } else {
-                    1
+                    lastCodePointLength(before)
                 }
                 before.dropLast(length)
             }
@@ -21534,9 +21553,14 @@ open class WMKeyboardService : InputMethodService() {
                 sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
                 return
             }
-            // An editor that will not say what is behind the cursor still owes
-            // the press a delete, so an unknown answer is one code unit.
             val deleteLength = charDeleteLength(before ?: "").coerceAtLeast(1)
+            // An editor that will not say what is behind the cursor, or still
+            // answers with the text the last press already took from, leaves
+            // the length a guess, and a guess of one unit cut an emoji in half
+            // (#1857): the half left shows as \uFFFD, and as nothing at all in
+            // some apps. The key asks the app to take its own last character.
+            val guessed = before == null || answersBehind(before)
+            noteFieldDelete(before)
             revision?.expectDelete(deleteLength, 0)
             if (expectedSelStart >= 0) {
                 noteDeletedForLearning(expectedSelStart - deleteLength, expectedSelStart)
@@ -21546,8 +21570,8 @@ open class WMKeyboardService : InputMethodService() {
             // then picks how much goes, which is one grapheme, the same as
             // deleteLength unless this language deletes whole conjuncts; those
             // keep the direct delete so the setting still means what it says.
-            if (state.settings.textEditing.webBackspaceKeyEvents && isWebEditField() &&
-                state.language.id !in state.settings.conjunctBackspaceLanguages
+            if (guessed || (state.settings.textEditing.webBackspaceKeyEvents && isWebEditField() &&
+                state.language.id !in state.settings.conjunctBackspaceLanguages)
             ) {
                 sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
             } else {
@@ -22393,7 +22417,14 @@ open class WMKeyboardService : InputMethodService() {
         // The lookahead has to outrun the longest emoji ZWJ/tag sequence, the
         // same way backspace's lookback does.
         val after = ic.getTextAfterCursor(64, 0)
-        if (after.isNullOrEmpty()) return
+        // Won't say what is there: the key asks the app to take its own next
+        // character, as backspace does for the one before.
+        if (after == null) {
+            invalidateExpectedSelection()
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_FORWARD_DEL)
+            return
+        }
+        if (after.isEmpty()) return
         val forward = Graphemes.firstLength(after).coerceAtLeast(1)
         // Mirrored for the same reason backspace mirrors its own deletions:
         // a caret parked inside a word is being followed, and an edit the
@@ -39646,16 +39677,24 @@ open class WMKeyboardService : InputMethodService() {
      * Moves the caret [delta] characters by setting the selection (#505), with
      * one read and one selection change however many that is (#1474). False
      * when the field has not said where its caret is, so the arrow key path
-     * runs instead. Steps over a whole surrogate pair, so an emoji is one step
-     * and the caret never lands inside one; at either end of the text the
-     * steps left are spent on nothing, as an arrow's would be.
+     * runs instead. Steps over a whole emoji, however many characters it is
+     * made of, so the caret never lands inside one; at either end of the text
+     * the steps left are spent on nothing, as an arrow's would be.
+     *
+     * The offset is the one the editor last reported, and a report queued from
+     * before this drag's own last step would put it behind the text read here
+     * (#1857): the caret then jumped back and could stop in the middle of an
+     * emoji. Right after a step of its own, an offset that is not where that
+     * step left it is asked for again.
      */
     private fun moveCaretDirectly(ic: InputConnection, delta: Int): Boolean {
         if (expectedSelStart < 0 || expectedSelStart != expectedSelEnd) return false
         val steps = kotlin.math.abs(delta)
         if (steps == 0) return true
-        val from = expectedSelStart
-        val reach = (steps * 2).coerceAtMost(DIRECT_CARET_STEP_REACH)
+        val doubtful = directCaretAt >= 0 && directCaretAt != expectedSelStart &&
+            SystemClock.uptimeMillis() - directCaretMs < FIELD_CATCH_UP_MS
+        val from = if (doubtful) liveCollapsedCaret(ic) ?: expectedSelStart else expectedSelStart
+        val reach = (steps * 2 + SELECTION_STEP_REACH).coerceAtMost(DIRECT_CARET_STEP_REACH)
         val chars = if (delta < 0) {
             val before = ic.getTextBeforeCursor(reach, 0) ?: return false
             caretStepChars(before, steps, backward = true)
@@ -39668,8 +39707,14 @@ open class WMKeyboardService : InputMethodService() {
         if (!ic.setSelection(to, to)) return false
         expectedSelStart = to
         expectedSelEnd = to
+        directCaretAt = to
+        directCaretMs = SystemClock.uptimeMillis()
         return true
     }
+
+    /** Where [moveCaretDirectly] last put the caret, or -1, and when. */
+    private var directCaretAt = -1
+    private var directCaretMs = 0L
 
     /**
      * The shifted form of [moveCaretDirectly] (#613): the selection's moving
@@ -39684,16 +39729,18 @@ open class WMKeyboardService : InputMethodService() {
         if (start < 0 || end < start) return false
         val anchor = anchorFor(start, end, delta)
         val focus = if (anchor == start) end else start
-        // The character or two the moving end steps over: outside the
-        // selection when it grows, its own first or last when it shrinks.
+        // The text the moving end steps over: outside the selection when it
+        // grows, its own first or last part when it shrinks.
         val near = when {
-            delta < 0 && focus == start -> ic.getTextBeforeCursor(2, 0)
-            delta > 0 && focus == end -> ic.getTextAfterCursor(2, 0)
+            delta < 0 && focus == start -> ic.getTextBeforeCursor(SELECTION_STEP_REACH, 0)
+            delta > 0 && focus == end -> ic.getTextAfterCursor(SELECTION_STEP_REACH, 0)
             end - start > DIRECT_SELECTION_READ_CAP -> null
-            else -> ic.getSelectedText(0)?.let { if (delta < 0) it.takeLast(2) else it.take(2) }
+            else -> ic.getSelectedText(0)?.let {
+                if (delta < 0) it.takeLast(SELECTION_STEP_REACH) else it.take(SELECTION_STEP_REACH)
+            }
         } ?: return false
         if (near.isEmpty()) return true
-        val step = if (near.length == 2 && Character.isSurrogatePair(near[0], near[1])) 2 else 1
+        val step = caretStepChars(near, 1, backward = delta < 0)
         val to = (if (delta < 0) focus - step else focus + step).coerceAtLeast(0)
         return setStretchedSelection(ic, anchor, to)
     }
@@ -77364,6 +77411,9 @@ private const val DIRECT_CARET_EDGE_REACH = 10_000
 
 /** Most characters one direct caret move reads beside the caret: a drag's steps come in far fewer. */
 private const val DIRECT_CARET_STEP_REACH = 2_000
+
+/** How long after an edit of the keyboard's own an app may still answer with the text or caret from before it. */
+private const val FIELD_CATCH_UP_MS = 300L
 
 /**
  * The longest selection a direct shifted step reads to find the character

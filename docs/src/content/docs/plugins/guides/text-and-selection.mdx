@@ -50,7 +50,7 @@ directly:
 |---|---|
 | `field.insert(text)` | types `text` at the cursor, replacing any selection |
 | `field.replace_selection(text)` | replaces the selected text |
-| `field.delete(before=1, after=0)` | deletes characters around the cursor |
+| `field.delete(before=1, after=0)` | deletes characters around the cursor, counted as `len()` counts them, so 😀 is one |
 | `field.move_cursor(by)` | moves the cursor; negative goes back |
 | `field.send()` | presses the field's action key: Send, Search or Go |
 | `field.insert_image(data, mime="image/png")` | sends a picture to apps that take one |

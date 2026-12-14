@@ -536,6 +536,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Grapheme-correct deletion — 64-character lookback so multi-codepoint emoji go in one press
     - ZWJ and tag sequences — 👨‍👩‍👧, 👍🏽, ☠️ delete whole rather than shedding a piece per press
     - Surrogate pairs — Falls back to a 2-unit delete when no emoji cluster matched
+    - Slow or silent apps — When the app won't say what is in front of the caret, or still answers with the text from before the last press, the Backspace key itself is sent, so no emoji is cut in half (#1857)
     - Per-language conjunct deletion — Opt-in per language id: Bengali/Devanagari clusters delete as one unit instead of code point by code point
   - Word-swipe delete with acceleration `uncommon` — Drag left past slop: 72 dp for the first word, 56 dp for the next, -6 dp each after, floor 28 dp
     - Reversal re-anchors — Dragging right stops the run and resets the acceleration; it never un-deletes
