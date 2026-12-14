@@ -1451,7 +1451,7 @@ internal fun CurrencyPanel(
                 val searchable = state.panel == PanelMode.CURRENCY && !LocalInFloatingBox.current
                 val search = state.toolText.currencySearch?.takeIf { searchable }
                 if (search != null) {
-                    CurrencyResults(state, search, sections, callbacks.onCurrencyFound)
+                    CurrencyResults(state, search, currency.rates, callbacks.onCurrencyFound)
                     return@Column
                 }
                 val openSearch: ((Boolean) -> Unit)? = if (searchable) {
@@ -1636,6 +1636,9 @@ private fun codeSections(rates: CurrencyClient.Rates): List<CodeSection> {
     }
 }
 
+/** Every code in the order the picker lists them, which is the order its search answers in. */
+internal fun currencyPickerCodes(rates: CurrencyClient.Rates): List<String> = codeSections(rates).flatMap { it.codes }
+
 /** [code] if the table still carries it, else the first pinned code that it does. */
 private fun inTableOr(
     code: String,
@@ -1724,11 +1727,11 @@ private fun CurrencyChipRow(
 private fun CurrencyResults(
     state: KeyboardUiState,
     search: CurrencySearchEntry,
-    sections: List<CodeSection>,
+    rates: CurrencyClient.Rates,
     onPick: (String) -> Unit,
 ) {
     val kb = LocalKbTheme.current
-    val index = remember(sections) { CurrencySearch(sections.flatMap { it.codes }) }
+    val index = remember(rates) { CurrencySearch(currencyPickerCodes(rates)) }
     val found = remember(index, search.text) { index.find(search.text) }
     val current = if (search.forTo) state.settings.currencyTo else state.settings.currencyFrom
     if (found.isEmpty()) {

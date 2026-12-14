@@ -51965,7 +51965,7 @@ open class WMKeyboardService : InputMethodService() {
         val entry = state.toolText.currencySearch ?: return
         val rates = (state.currency as? CurrencyUi.Ready)?.rates
         if (entry.text.isBlank() || rates == null) return onCurrencySearch(null)
-        onCurrencyFound(CurrencySearch(rates.rates.keys).find(entry.text).firstOrNull()?.code ?: return)
+        onCurrencyFound(CurrencySearch(com.wasimaster.wmkeyboard.ime.ui.currencyPickerCodes(rates)).find(entry.text).firstOrNull()?.code ?: return)
     }
 
     /** Puts [code] on the side the search was opened for, and swaps the two when it is already on the other. */
