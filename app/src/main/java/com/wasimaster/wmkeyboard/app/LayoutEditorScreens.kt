@@ -287,7 +287,10 @@ import com.wasimaster.wmkeyboard.core.layout.shiftLabelReplacesIcon
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Preview
 import com.wasimaster.wmkeyboard.core.layout.ShiftHintMode
 import com.wasimaster.wmkeyboard.core.layout.blankCharacterName
+import com.wasimaster.wmkeyboard.core.layout.CornerHintSource
 import com.wasimaster.wmkeyboard.core.layout.cornerText
+import com.wasimaster.wmkeyboard.core.layout.drawsCorner
+import com.wasimaster.wmkeyboard.core.layout.shiftCorner
 import com.wasimaster.wmkeyboard.core.layout.invisibleCharacterName
 import com.wasimaster.wmkeyboard.core.layout.labelOf
 import com.wasimaster.wmkeyboard.core.layout.shiftDrawn
@@ -3141,7 +3144,7 @@ internal fun KeyLayoutEditorScreen(
                             },
                             rowHeightsDp = panelPreviewPair?.second,
                             // A panel's grid keeps its widths on the keyboard too.
-                            fillRows = panelKind == null && fillRows,
+                            fillRows = panelKind == null && (edited.watch { it.appearance?.fillRows } ?: fillRows),
                             // A press and hold is the popup's in the Popups view.
                             onKeyDragged = onKeyDragged.takeUnless { popups },
                             popup = popupTarget?.let { target ->
@@ -4147,6 +4150,7 @@ internal fun KeyLayoutEditorScreen(
                 display = { "${(it * 100).roundToInt()}%" },
             ) { value -> edit { s -> s.withSizing { it.copy(sidePadRightScale = value) } } }
         }
+        layoutFillRow(edited, ::edit)
         if (!secondary) item(level = SettingLevel.STANDARD) {
             // Layouts that type the same way: only the grid changes sideways.
             val current = settings.watch { it.customLayouts }
@@ -4192,20 +4196,7 @@ internal fun KeyLayoutEditorScreen(
                 info = stringResource(R.string.layout_editor_tablet_expand_info),
             ) { on -> edit { it.copy(tabletExpand = on) } }
         }
-        // Issue #1591: travels with a shared layout, so it looks right for
-        // whoever imports it. One layer of its own is a JSON field.
-        item(level = SettingLevel.ADVANCED) {
-            ChoiceSetting(
-                title = R.string.layout_editor_shift_hints_title,
-                subtitle = stringResource(R.string.layout_editor_shift_hints_subtitle),
-                options = listOf<Pair<ShiftHintMode?, String>>(
-                    null to stringResource(R.string.layout_editor_shift_hints_inherit),
-                ) + ShiftHintMode.entries.map { it to stringResource(shiftHintModeTitle(it)) },
-                selected = edited.watch { it.shiftCornerHintMode },
-                info = stringResource(R.string.keypress_shift_hints_info),
-                detail = { mode -> mode?.let { ChoiceDetail(stringResource(shiftHintModeDesc(it))) } },
-            ) { chosen -> edit { it.copy(shiftCornerHintMode = chosen) } }
-        }
+        layoutHintRows(edited, ::edit)
         item(level = SettingLevel.ADVANCED) {
             // The layout's own grid kind; a layer's own `grid` in the JSON still
             // beats it, which only the JSON can set.
@@ -5272,7 +5263,15 @@ internal fun EditorGrid(
                 val hintsOn = settings.watch { it.longPressHints }
                 val globalShiftHints = settings.watch { it.layoutBehavior.shiftHints }
                 val divided = settings.watch { it.layoutBehavior.dividedFlickKeys && (layout.flickHints ?: it.layoutBehavior.flickHints) }
-                val face = KeyFace(enter, spaceText, hintsOn, layout.shiftCornerHintMode ?: globalShiftHints, divided)
+                val globalSource = settings.watch { it.layoutBehavior.cornerHintSource }
+                val face = KeyFace(
+                    enter = enter,
+                    spaceText = spaceText,
+                    hintsOn = layout.cornerHints ?: hintsOn,
+                    shiftHints = layout.shiftCornerHintMode ?: globalShiftHints,
+                    hintSource = layout.cornerHintSource ?: globalSource,
+                    dividedFlicks = divided,
+                )
                 // The grid, and over it the two things a drag draws: the key in
                 // the air and the caret marking the gap it would fall into.
                 // Both are placed from coordinates the cells reported, less
@@ -6246,8 +6245,8 @@ internal fun EditorKeyCell(
         // The corner hint, by the keyboard's own rule (issue #769): an icon
         // hint, else the author's hint text, else the first alternate on a key
         // whose hold opens the popup. An up-right flick owns that corner.
-        val showHint = (face.hintsOn || key.forceHint) && !key.hideHint &&
-            key.flickArm(FlickDirection.UP_RIGHT) == null
+        val cornerFree = !key.hideHint && key.flickArm(FlickDirection.UP_RIGHT) == null
+        val showHint = (face.hintsOn || key.forceHint) && cornerFree
         // Enter's corner has the other thing it does, the line break an app's
         // Send takes or the Send that Shift takes, as on the keyboard.
         val enterHint = face.enter.hint?.takeIf { showHint && key.action == KeyAction.Enter }
@@ -6258,14 +6257,20 @@ internal fun EditorKeyCell(
             Modifier.align(Alignment.TopEnd)
         }
         val hintIcon = KeyIcons.byName(key.iconHint)?.takeIf { showHint && enterHint == null }
-        val hintText = if (!showHint || enterHint != null || hintIcon != null) {
+        val hintText = if (!cornerFree || enterHint != null || hintIcon != null) {
             null
         } else {
             // The shift view shows what Shift does to a hint it repeats (#1591).
-            key.cornerText(if (showShift) face.shiftHints else ShiftHintMode.KEEP, cased = showShift)?.let { corner ->
+            key.cornerText(
+                mode = if (showShift) face.shiftHints else ShiftHintMode.KEEP,
+                cased = showShift,
+                source = face.hintSource,
+            )?.let { corner ->
                 val text = corner.text
                 when {
+                    !key.drawsCorner(corner, face.hintsOn, face.hintSource) -> null
                     corner.authored -> text
+                    corner.fromShift -> blankCharacterName(text) ?: text
                     !key.opensAlternatesPopup() -> null
                     else -> key.labelOf(text) ?: blankCharacterName(text) ?: if (showShift) text.uppercase() else text
                 }
@@ -6448,6 +6453,8 @@ internal data class KeyFace(
     val spaceText: String? = null,
     val hintsOn: Boolean = false,
     val shiftHints: ShiftHintMode = ShiftHintMode.HIDE,
+    /** Where a corner hint its author did not write comes from (#1854). */
+    val hintSource: CornerHintSource = CornerHintSource.LONG_PRESS,
     /** A honeycomb key with a flick up is drawn in two halves (#1821). */
     val dividedFlicks: Boolean = false,
 )
@@ -7284,8 +7291,11 @@ internal fun KeyEditSheet(
                 IconPickRow(R.string.layout_editor_icon_hint_field_label, key.iconHint) { pickingIcon = true }
             }
             val hintable = key.hideHint || key.forceHint || key.iconHint != null || key.hint != null ||
-                (key.opensAlternatesPopup() && key.longPress.isNotEmpty())
+                (key.opensAlternatesPopup() && key.longPress.isNotEmpty()) || key.shiftCorner() != null
             if (hintable) item(level = SettingLevel.STANDARD) { HintRow(key, onChange) }
+            if (key.shiftCorner() != null || key.hintSource != null) item(level = SettingLevel.ADVANCED) {
+                HintSourceRow(key, onChange)
+            }
         }
     }
 
@@ -8966,7 +8976,8 @@ private fun HintRow(
 ) {
     val hasIconHint = key.iconHint != null || key.hint != null
     val hasCharHint = key.opensAlternatesPopup() && key.longPress.isNotEmpty()
-    if (!always && !key.hideHint && !key.forceHint && !hasIconHint && !hasCharHint) return
+    val hasShiftHint = key.shiftCorner() != null
+    if (!always && !key.hideHint && !key.forceHint && !hasIconHint && !hasCharHint && !hasShiftHint) return
     ChoiceSetting(
         title = R.string.layout_editor_hint_title,
         subtitle = stringResource(R.string.layout_editor_hint_subtitle),
@@ -8998,6 +9009,95 @@ private fun HintRow(
         onChange {
             it.copy(hideHint = mode == KeyHintMode.Never, forceHint = mode == KeyHintMode.Always)
         }
+    }
+}
+
+/**
+ * Where this one key's corner hint comes from (#1854): its press and hold
+ * character or its Shift one, or whichever the layout and the setting say.
+ */
+@Composable
+private fun HintSourceRow(key: Key, onChange: ((Key) -> Key) -> Unit) {
+    ChoiceSetting(
+        title = R.string.layout_editor_key_hint_source_title,
+        subtitle = stringResource(R.string.keypress_hint_source_subtitle),
+        info = stringResource(R.string.keypress_hint_source_info),
+        options = listOf<Pair<CornerHintSource?, String>>(
+            null to stringResource(R.string.layout_editor_key_hint_source_inherit),
+        ) + CornerHintSource.entries.map { it to stringResource(hintSourceTitle(it)) },
+        selected = key.hintSource,
+        default = null,
+        detail = { source -> source?.let { ChoiceDetail(stringResource(hintSourceDesc(it))) } },
+    ) { chosen -> onChange { it.copy(hintSource = chosen) } }
+}
+
+/**
+ * What this layout says about its corner hints: whether they are drawn and
+ * where they come from (#1854), and what one does that Shift repeats (#1591).
+ * They travel with a shared layout, so it looks right for whoever imports it.
+ * One layer's own answers are JSON fields.
+ */
+private fun SettingsGroupScope.layoutHintRows(
+    edited: OpenLayout,
+    edit: ((LayoutSpec) -> LayoutSpec) -> Unit,
+) {
+    item(level = SettingLevel.ADVANCED) {
+        val inherit = stringResource(R.string.layout_editor_shift_hints_inherit)
+        ChoiceSetting(
+            title = R.string.layout_editor_corner_hints_title,
+            subtitle = stringResource(R.string.layout_editor_corner_hints_subtitle),
+            options = listOf(
+                null to inherit,
+                true to stringResource(R.string.layout_editor_corner_hints_on),
+                false to stringResource(R.string.layout_editor_corner_hints_off),
+            ),
+            selected = edited.watch { it.cornerHints },
+            info = stringResource(R.string.layout_editor_corner_hints_info),
+        ) { chosen -> edit { it.copy(cornerHints = chosen) } }
+    }
+    item(level = SettingLevel.ADVANCED) {
+        ChoiceSetting(
+            title = R.string.layout_editor_hint_source_title,
+            subtitle = stringResource(R.string.layout_editor_shift_hints_subtitle),
+            options = listOf<Pair<CornerHintSource?, String>>(
+                null to stringResource(R.string.layout_editor_shift_hints_inherit),
+            ) + CornerHintSource.entries.map { it to stringResource(hintSourceTitle(it)) },
+            selected = edited.watch { it.cornerHintSource },
+            info = stringResource(R.string.keypress_hint_source_info),
+            detail = { source -> source?.let { ChoiceDetail(stringResource(hintSourceDesc(it))) } },
+        ) { chosen -> edit { it.copy(cornerHintSource = chosen) } }
+    }
+    item(level = SettingLevel.ADVANCED) {
+        ChoiceSetting(
+            title = R.string.layout_editor_shift_hints_title,
+            subtitle = stringResource(R.string.layout_editor_shift_hints_subtitle),
+            options = listOf<Pair<ShiftHintMode?, String>>(
+                null to stringResource(R.string.layout_editor_shift_hints_inherit),
+            ) + ShiftHintMode.entries.map { it to stringResource(shiftHintModeTitle(it)) },
+            selected = edited.watch { it.shiftCornerHintMode },
+            info = stringResource(R.string.keypress_shift_hints_info),
+            detail = { mode -> mode?.let { ChoiceDetail(stringResource(shiftHintModeDesc(it))) } },
+        ) { chosen -> edit { it.copy(shiftCornerHintMode = chosen) } }
+    }
+}
+
+/** Stretch short rows, for this layout only (#1839), beside its other sizes. */
+private fun SettingsGroupScope.layoutFillRow(
+    edited: OpenLayout,
+    edit: ((LayoutSpec) -> LayoutSpec) -> Unit,
+) {
+    item(level = SettingLevel.STANDARD) {
+        ChoiceSetting(
+            title = R.string.layout_editor_fill_rows_title,
+            subtitle = stringResource(R.string.layout_fill_rows_subtitle),
+            options = listOf(
+                null to stringResource(R.string.layout_editor_shift_hints_inherit),
+                true to stringResource(R.string.layout_editor_fill_rows_on),
+                false to stringResource(R.string.layout_editor_fill_rows_off),
+            ),
+            selected = edited.watch { it.appearance?.fillRows },
+            info = stringResource(R.string.layout_editor_fill_rows_info),
+        ) { chosen -> edit { spec -> spec.withSizing { it.copy(fillRows = chosen) } } }
     }
 }
 

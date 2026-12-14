@@ -398,6 +398,7 @@ export function layoutJsonSchema() {
 		KeyRole: parseEnum(src.actions, 'KeyRole'),
 		FlickDirection: parseEnum(src.keyboard, 'FlickDirection'),
 		ShiftHintMode: parseEnum(src.shiftHints, 'ShiftHintMode'),
+		CornerHintSource: parseEnum(src.shiftHints, 'CornerHintSource'),
 		InputMethodKind: parseEnum(src.inputMethod, 'InputMethodKind'),
 		ComposerType: parseEnum(src.script, 'ComposerType'),
 		ScriptId: parseEnum(src.script, 'ScriptId'),

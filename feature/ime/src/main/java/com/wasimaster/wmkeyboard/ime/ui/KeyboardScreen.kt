@@ -763,7 +763,10 @@ import com.wasimaster.wmkeyboard.core.layout.drawnFlickScale
 import com.wasimaster.wmkeyboard.core.layout.drawnLabelScale
 import com.wasimaster.wmkeyboard.core.layout.fallbackLabel
 import com.wasimaster.wmkeyboard.core.layout.shiftLabelReplacesIcon
+import com.wasimaster.wmkeyboard.core.layout.CornerHintSource
 import com.wasimaster.wmkeyboard.core.layout.ShiftHintMode
+import com.wasimaster.wmkeyboard.core.layout.drawsCorner
+import com.wasimaster.wmkeyboard.core.layout.shiftCorner
 import com.wasimaster.wmkeyboard.core.layout.withHoldOf
 import com.wasimaster.wmkeyboard.core.layout.cornerText
 import com.wasimaster.wmkeyboard.core.layout.shiftDrawn
@@ -4533,19 +4536,35 @@ private const val FullBleedReturnFadeMs = 260
  * it is both correct and one composition cheaper.
  */
 /**
- * These settings with the flick arms a layer asks for ([LayerSpec.flickHints],
- * #588), and what it has its corner hints do under Shift
- * ([LayerSpec.shiftCornerHintMode], #1591), standing in for the keyboard-wide
- * ones; the same object when the layer has no say or agrees, so a grid that
- * never sets them costs nothing.
+ * What one grid says about the small marks on its keys, each null where it has
+ * no say: its flick arms ([LayerSpec.flickHints], #588), what a corner does
+ * under Shift ([LayerSpec.shiftCornerHintMode], #1591), whether the corners
+ * are drawn at all and where they come from ([LayerSpec.cornerHints] and
+ * [LayerSpec.cornerHintSource], #1854).
  */
-internal fun KeyboardSettings.withLayerHints(flicks: Boolean?, shift: ShiftHintMode?): KeyboardSettings {
-    val arms = flicks ?: layoutBehavior.flickHints
-    val repeated = shift ?: layoutBehavior.shiftHints
-    return if (arms == layoutBehavior.flickHints && repeated == layoutBehavior.shiftHints) {
+internal data class LayerHints(
+    val flicks: Boolean?,
+    val shift: ShiftHintMode?,
+    val corners: Boolean? = null,
+    val source: CornerHintSource? = null,
+)
+
+/**
+ * These settings with a grid's own [hints] standing in for the keyboard-wide
+ * ones; the same object when the grid has no say or agrees, so one that never
+ * sets them costs nothing.
+ */
+internal fun KeyboardSettings.withLayerHints(hints: LayerHints): KeyboardSettings {
+    val behavior = layoutBehavior.copy(
+        flickHints = hints.flicks ?: layoutBehavior.flickHints,
+        shiftHints = hints.shift ?: layoutBehavior.shiftHints,
+        cornerHintSource = hints.source ?: layoutBehavior.cornerHintSource,
+    )
+    val corners = hints.corners ?: longPressHints
+    return if (behavior == layoutBehavior && corners == longPressHints) {
         this
     } else {
-        copy(layoutBehavior = layoutBehavior.copy(flickHints = arms, shiftHints = repeated))
+        copy(layoutBehavior = behavior, longPressHints = corners)
     }
 }
 
@@ -20542,18 +20561,33 @@ internal fun Key?.ownsSpaceStroke(): Boolean = this?.action == KeyAction.Space
  * their own: the spacebar's swipes, backspace's delete swipe (its hold is
  * spoken for, so [opensAlternatesPopup] refuses it), a flick key's arms,
  * and the modifier and mode keys whose drags chord and peek.
+ *
+ * On a board whose corners come from Shift ([source], #1854) a key with a Shift
+ * character of its own takes one too, popup or no popup.
  */
-internal fun Key.takesHintFlick(): Boolean =
-    longPress.isNotEmpty() && opensAlternatesPopup() && flick.isEmpty() &&
+internal fun Key.takesHintFlick(source: CornerHintSource = CornerHintSource.LONG_PRESS): Boolean =
+    ((longPress.isNotEmpty() && opensAlternatesPopup()) || cornersFromShift(source)) && flick.isEmpty() &&
         action != KeyAction.Space && !ownsDrag()
+
+/** Whether this key's corner is the character Shift types, on a board whose corners come from [source]. */
+private fun Key.cornersFromShift(source: CornerHintSource): Boolean =
+    (hintSource ?: source) == CornerHintSource.SHIFT && shiftCorner() != null
 
 /**
  * What a hint flick off this key types: the alternate in its corner, which is
  * the first one unless Shift moved the corner on past the character it put on
- * the key (#1591). A corner Shift emptied still types the first.
+ * the key (#1591). A corner Shift emptied still types the first. A corner that
+ * shows the Shift character (#1854) types what Shift types.
  */
-internal fun Key.hintFlickText(mode: ShiftHintMode, cased: Boolean): String =
-    copy(hint = null, hideHint = false).cornerText(mode, cased)?.text ?: longPress.first()
+internal fun Key.hintFlickText(
+    mode: ShiftHintMode,
+    cased: Boolean,
+    source: CornerHintSource = CornerHintSource.LONG_PRESS,
+): String {
+    val corner = copy(hint = null, hideHint = false).cornerText(mode, cased, source)
+    val ofShift = shiftTyped.takeIf { corner?.fromShift == true || longPress.isEmpty() }
+    return ofShift ?: corner?.text ?: longPress.firstOrNull() ?: (output ?: label)
+}
 
 /** [hintFlickText] for the keys of [layout], under the Shift the board is in. */
 private fun hintFlickTextUnder(state: KeyboardUiState, layout: KeyboardLayout): (Key) -> String {
@@ -20563,15 +20597,20 @@ private fun hintFlickTextUnder(state: KeyboardUiState, layout: KeyboardLayout): 
         layout.shiftCornerHintMode ?: state.settings.layoutBehavior.shiftHints
     }
     val cased = state.shiftCasesText()
-    return { key -> key.hintFlickText(mode, cased) }
+    val source = state.hintSourceOf(layout)
+    return { key -> key.hintFlickText(mode, cased, source) }
 }
+
+/** Where the corner hints of [layout] come from: its own answer, else the setting (#1854). */
+private fun KeyboardUiState.hintSourceOf(layout: KeyboardLayout): CornerHintSource =
+    layout.cornerHintSource ?: settings.layoutBehavior.cornerHintSource
 
 /**
  * The key a hint flick beginning at [point] would type from, with its cell, or
  * null when nothing there takes one. Root space, like [KeyRects.keyAt].
  */
-internal fun KeyRects.hintFlickTarget(point: Offset): Pair<Key, Rect>? {
-    val key = keyAt(point)?.takeIf { it.takesHintFlick() } ?: return null
+internal fun KeyRects.hintFlickTarget(point: Offset, source: CornerHintSource): Pair<Key, Rect>? {
+    val key = keyAt(point)?.takeIf { it.takesHintFlick(source) } ?: return null
     val cell = cellAt(point) ?: return null
     return key to cell
 }
@@ -21767,7 +21806,9 @@ internal fun keyVisual(
             ?.coerceIn(KEY_PRESSED_GLOW_STRENGTH_RANGE) ?: 1f,
         transliterationRoman = transliterationRoman(key, state),
         alternatesShifted = (key.longPress.isNotEmpty() || key.hint != null) && state.shiftCasesText(),
-        cornerShifted = (key.longPress.isNotEmpty() || key.hint != null) && state.shiftState != ShiftState.OFF,
+        // A key with a Shift label of its own redraws under Shift anyway.
+        cornerShifted = (key.longPress.isNotEmpty() || key.hint != null || key.shiftDrawn != null) &&
+            state.shiftState != ShiftState.OFF,
         flickShiftOn = key.hasFlicks() && state.shiftState != ShiftState.OFF,
         flickShiftCases = key.hasFlicks() && state.shiftCasesText(),
         iconSlot = when {
@@ -23131,6 +23172,7 @@ private fun KeyRows(
     val hintFlickLive = rememberUpdatedState(hintFlickOn)
     // What it types: what the corner shows, which Shift can change (#1591).
     val hintTextLive = rememberUpdatedState(hintFlickTextUnder(state, layout))
+    val hintSourceLive = rememberUpdatedState(state.hintSourceOf(layout))
     val capitalFlickLive = rememberUpdatedState(capitalFlickOn)
     // A drag off 🌐 onto one of the six shortcut letters runs its action. Read
     // live by the loops that must leave such a drag alone, so switching it
@@ -24023,7 +24065,7 @@ private fun KeyRows(
                             liveRects.value.keyAt(at + boxOrigin)?.let { strayTap.value(it, id) }
                         },
                         hintAt = { at ->
-                            if (hintFlickLive.value) liveRects.value.hintFlickTarget(at + boxOrigin) else null
+                            if (hintFlickLive.value) liveRects.value.hintFlickTarget(at + boxOrigin, hintSourceLive.value) else null
                         },
                         capitalAt = { at ->
                             if (capitalFlickLive.value) {
@@ -24112,7 +24154,7 @@ private fun KeyRows(
                     // at the down the way the octopus anchor is: the stroke is
                     // judged at the lift, but the key it began on cannot change.
                     val hintTarget = if (hintFlickOn) {
-                        liveRects.value.hintFlickTarget(down.position + boxOrigin)
+                        liveRects.value.hintFlickTarget(down.position + boxOrigin, hintSourceLive.value)
                     } else {
                         null
                     }
@@ -25085,7 +25127,7 @@ private fun KeyRows(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     val at = down.position + boxOrigin
-                    val hint = if (hintFlickOn) liveRects.value.hintFlickTarget(at) else null
+                    val hint = if (hintFlickOn) liveRects.value.hintFlickTarget(at, hintSourceLive.value) else null
                     val capital = if (capitalFlickOn) {
                         liveRects.value.capitalFlickTarget(at)?.takeUnless {
                             octopusFlickWanted &&
@@ -25336,10 +25378,12 @@ private fun KeyRows(
                     { coords -> spaceRect.value = coords.boundsInRoot() }
                 }
                 // A layer may show or hide its flick arms over the setting (#588).
-                // So may it say what a hint Shift repeats does (#1591).
-                val settings = remember(state.settings, layout.flickHints, layout.shiftCornerHintMode) {
-                    state.settings.withLayerHints(layout.flickHints, layout.shiftCornerHintMode)
-                }
+                // So may it say what a hint Shift repeats does (#1591), and
+                // whether and from where its corners are drawn (#1854).
+                val hints = LayerHints(
+                    layout.flickHints, layout.shiftCornerHintMode, layout.cornerHints, layout.cornerHintSource,
+                )
+                val settings = remember(state.settings, hints) { state.settings.withLayerHints(hints) }
                 val split = settings.splitKeyboard
                 val splitGapPercent = settings.splitGapPercent
                 // The focused field wants a keypad, which suppresses the preview
@@ -34365,15 +34409,21 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
             val corner = key.cornerText(
                 mode = if (visual.cornerShifted) settings.layoutBehavior.shiftHints else ShiftHintMode.KEEP,
                 cased = visual.alternatesShifted,
+                source = settings.layoutBehavior.cornerHintSource,
             )
-            val hint = corner?.takeUnless { it.authored }?.text?.let {
+            val cornerDrawn = corner != null &&
+                key.drawsCorner(corner, settings.longPressHints, settings.layoutBehavior.cornerHintSource)
+            val hint = corner?.takeUnless { it.authored || it.fromShift }?.text?.let {
                 key.labelOf(it) ?: blankCharacterName(it)
                     ?: shiftCased(it, visual.alternatesShifted)
             }
             // Issue #769: a hint the author wrote, in place of the first
             // alternate. Not cased or mirrored, and drawn on any key the way an
             // icon hint is: it is an annotation, not a preview of the hold.
-            val authoredHint = corner?.takeIf { it.authored }?.text
+            // The character Shift draws (#1854) is drawn the same way: it is
+            // the label Shift would put on the key, and no popup's.
+            val authoredHint = corner?.takeIf { it.authored || it.fromShift }?.text
+                ?.let { if (corner?.fromShift == true) blankCharacterName(it) ?: it else it }
             val showHints = settings.longPressHints || key.forceHint
             // A theme may name the hint colour outright (issue #72); otherwise
             // it is the label colour faded, so it follows a per-key override
@@ -34409,8 +34459,8 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
             KeyCornerHint(
                 transliterationRoman = if (key.hideHint) null else visual.transliterationRoman,
                 hintIcon = hintIcon.takeIf { showHints && !cornerTaken },
-                hint = authoredHint?.takeIf { showHints && !cornerTaken }
-                    ?: hint.takeIf { showHints && !cornerTaken && key.opensAlternatesPopup() },
+                hint = authoredHint?.takeIf { cornerDrawn && !cornerTaken }
+                    ?: hint.takeIf { cornerDrawn && !cornerTaken && key.opensAlternatesPopup() },
                 hintMask = hintMask,
                 hintColor = hintColor,
                 // The key's own hint size on top (#970), for the one hint a
@@ -40665,14 +40715,11 @@ private fun KeyboardSettings.applyLayoutSizing(sizing: LayoutAppearance?): Keybo
     return copy(
         keyHeightDp = sizing.keyHeightDp ?: keyHeightDp,
         keyGapScale = sizing.keyGapScale ?: keyGapScale,
-        layoutBehavior = if (sizing.sidePadLeftScale != null || sizing.sidePadRightScale != null) {
-            layoutBehavior.copy(
-                sidePadLeftScale = sizing.sidePadLeftScale ?: layoutBehavior.sidePadLeftScale,
-                sidePadRightScale = sizing.sidePadRightScale ?: layoutBehavior.sidePadRightScale,
-            )
-        } else {
-            layoutBehavior
-        },
+        layoutBehavior = layoutBehavior.copy(
+            sidePadLeftScale = sizing.sidePadLeftScale ?: layoutBehavior.sidePadLeftScale,
+            sidePadRightScale = sizing.sidePadRightScale ?: layoutBehavior.sidePadRightScale,
+            fillRows = sizing.fillRows ?: layoutBehavior.fillRows,
+        ),
     )
 }
 

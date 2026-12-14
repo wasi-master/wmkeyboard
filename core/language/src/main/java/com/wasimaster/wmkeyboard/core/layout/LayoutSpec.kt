@@ -230,6 +230,13 @@ data class LayerSpec(
      * Additive and defaulted, so no format-version bump.
      */
     val shiftCornerHintMode: ShiftHintMode? = null,
+    /**
+     * Whether this layer draws its corner hints (#1854), over the layout's
+     * [LayoutSpec.cornerHints]. Null follows the layout, then the setting.
+     */
+    val cornerHints: Boolean? = null,
+    /** This layer's own [LayoutSpec.cornerHintSource]. Null follows the layout, then the setting. */
+    val cornerHintSource: CornerHintSource? = null,
 )
 
 /**
@@ -274,15 +281,23 @@ data class LayoutAppearance(
     val keyGapScale: Float? = null,
     val sidePadLeftScale: Float? = null,
     val sidePadRightScale: Float? = null,
+    /**
+     * Whether this layout's short rows are widened to the board's width, over
+     * the global Stretch short rows (#1839): an Arabic board with a nine-key
+     * row can fill the width while QWERTY keeps its centred one. Null follows
+     * the setting.
+     */
+    val fillRows: Boolean? = null,
 ) {
     /** Whether this says anything at all; an all-null instance is stored as null. */
     val isEmpty: Boolean
         get() = fontId == null && fontScale == null && keyHeightDp == null && keyGapScale == null &&
-            sidePadLeftScale == null && sidePadRightScale == null
+            sidePadLeftScale == null && sidePadRightScale == null && fillRows == null
 
     /** Whether this sets any of the board's sizes. */
     val sizesBoard: Boolean
-        get() = keyHeightDp != null || keyGapScale != null || sidePadLeftScale != null || sidePadRightScale != null
+        get() = keyHeightDp != null || keyGapScale != null || sidePadLeftScale != null || sidePadRightScale != null ||
+            fillRows != null
 }
 
 /**
@@ -509,6 +524,23 @@ data class LayoutSpec(
      * [tabletExpand] gives.
      */
     val shiftCornerHintMode: ShiftHintMode? = null,
+    /**
+     * Whether this layout draws its corner hints, over the keyboard-wide Press
+     * and hold hints switch (#1854): a shared layout whose corners carry its
+     * Shift letters shows them for someone who turned the hints off, and one
+     * meant to look clean stays clean. Null follows the setting.
+     *
+     * Additive and defaulted, so no format-version bump, for the reason
+     * [tabletExpand] gives.
+     */
+    val cornerHints: Boolean? = null,
+    /**
+     * Where this layout's corner hints come from (#1854): the first press and
+     * hold character, or the character Shift draws. Null follows the setting;
+     * a layer ([LayerSpec.cornerHintSource]) or a key ([Key.hintSource]) may
+     * say otherwise.
+     */
+    val cornerHintSource: CornerHintSource? = null,
     /**
      * What the comma and full stop hold in email and web address fields, in
      * place of the keyboard's own `.com`, `/` and the rest (#1430). Null, every

@@ -3217,6 +3217,11 @@ internal object SettingsRowIcons {
         put(R.string.toolai_typing_tests_completed_title) { Icons.Outlined.MilitaryTech }
         put(R.string.toolai_typing_recent_average_title) { Icons.Outlined.Speed }
         put(R.string.typing_otp_redacted_title) { Icons.Outlined.Password }
+        put(R.string.keypress_hint_source_title) { Icons.Outlined.Subtitles }
+        put(R.string.layout_editor_key_hint_source_title) { Icons.Outlined.Subtitles }
+        put(R.string.layout_editor_hint_source_title) { Icons.Outlined.Subtitles }
+        put(R.string.layout_editor_corner_hints_title) { Icons.Outlined.Lightbulb }
+        put(R.string.layout_editor_fill_rows_title) { Icons.Outlined.ViewStream }
     }
 
     operator fun get(@StringRes id: Int): ImageVector? = map[id]?.invoke()

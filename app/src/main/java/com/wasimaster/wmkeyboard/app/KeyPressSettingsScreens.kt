@@ -84,6 +84,7 @@ import com.wasimaster.wmkeyboard.core.settings.KeySoundStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.wasimaster.wmkeyboard.core.settings.DEFAULT_LONG_PRESS_LETTERS
+import com.wasimaster.wmkeyboard.core.layout.CornerHintSource
 import com.wasimaster.wmkeyboard.core.layout.ShiftHintMode
 import com.wasimaster.wmkeyboard.core.layout.resolveLayoutName
 import com.wasimaster.wmkeyboard.core.settings.KeySoundSettings
@@ -2030,6 +2031,20 @@ internal fun KeyPressPopupSettings(
     }
 }
 
+/** What a [CornerHintSource] is called, here and in the layout editor. */
+@StringRes
+internal fun hintSourceTitle(source: CornerHintSource): Int = when (source) {
+    CornerHintSource.LONG_PRESS -> R.string.keypress_hint_source_hold
+    CornerHintSource.SHIFT -> R.string.keypress_hint_source_shift
+}
+
+/** What a [CornerHintSource] shows, under its name in the picker. */
+@StringRes
+internal fun hintSourceDesc(source: CornerHintSource): Int = when (source) {
+    CornerHintSource.LONG_PRESS -> R.string.keypress_hint_source_hold_desc
+    CornerHintSource.SHIFT -> R.string.keypress_hint_source_shift_desc
+}
+
 /** What a [ShiftHintMode] is called, here and in the layout editor. */
 @StringRes
 internal fun shiftHintModeTitle(mode: ShiftHintMode): Int = when (mode) {
@@ -2063,6 +2078,18 @@ internal fun KeyPressShortcutsSettings(
                 info = stringResource(R.string.keypress_long_press_hints_info),
                 default = SettingsDefaults.longPressHints,
             ) { scope.launch { repository.setLongPressHints(it) } }
+        }
+        item(level = SettingLevel.ADVANCED) {
+            // Issue #1854: a Thai key's Shift letter, drawn in its corner.
+            ChoiceSetting(
+                R.string.keypress_hint_source_title,
+                subtitle = stringResource(R.string.keypress_hint_source_subtitle),
+                info = stringResource(R.string.keypress_hint_source_info),
+                options = CornerHintSource.entries.map { it to stringResource(hintSourceTitle(it)) },
+                selected = settings.watch { it.layoutBehavior.cornerHintSource },
+                default = SettingsDefaults.layoutBehavior.cornerHintSource,
+                detail = { source -> ChoiceDetail(stringResource(hintSourceDesc(source))) },
+            ) { scope.launch { repository.setCornerHintSource(it) } }
         }
         item(level = SettingLevel.ADVANCED) {
             // Issue #1591: a key whose hold starts with its Shift character

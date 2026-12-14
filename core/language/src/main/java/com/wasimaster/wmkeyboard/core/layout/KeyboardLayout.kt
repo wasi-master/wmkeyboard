@@ -170,6 +170,12 @@ data class Key(
      */
     val hint: String? = null,
     /**
+     * Where this key's corner hint comes from when [hint] says nothing (#1854):
+     * the first press and hold character, or the one Shift draws. Null, the
+     * normal case, follows the layer, the layout and then the setting.
+     */
+    val hintSource: CornerHintSource? = null,
+    /**
      * Draws no corner hint on this key, whatever it would otherwise have shown —
      * the first long-press alternate, or an [iconHint].
      *
@@ -497,6 +503,7 @@ fun Key.asKanaVariantKey(): Key = copy(
     icon = null,
     iconHint = null,
     hint = null,
+    hintSource = null,
     flick = emptyMap(),
     flickShift = emptyMap(),
     flickActions = emptyMap(),
@@ -948,6 +955,10 @@ data class KeyboardLayout(
     val flickHints: Boolean? = null,
     /** The layer's [LayerSpec.shiftCornerHintMode], else the layout's; null follows the setting. */
     val shiftCornerHintMode: ShiftHintMode? = null,
+    /** The layer's [LayerSpec.cornerHints], else the layout's; null follows the setting. */
+    val cornerHints: Boolean? = null,
+    /** The layer's [LayerSpec.cornerHintSource], else the layout's; null follows the setting. */
+    val cornerHintSource: CornerHintSource? = null,
     /** [LayerSpec.keymanFrames], carried onto the grid on screen. */
     val keymanFrames: Map<String, KeymanTarget> = emptyMap(),
     /** [LayerSpec.direct], carried onto the grid on screen: its keys skip the composer. */

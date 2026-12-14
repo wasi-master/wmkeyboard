@@ -89,6 +89,13 @@ object LayoutJsonDocs {
         "LayoutSpec.shiftCornerHintMode" to
             "What a corner hint does while Shift shows the same character on the key: \"hide\" it, \"next_or_hide\" for the next " +
             "alternate, or \"keep\" it there twice. Leave it out to follow the keyboard's setting.",
+        "LayoutSpec.cornerHints" to
+            "Whether this layout's keys draw their corner hints, whatever the Press and hold hints setting says. Leave it out to " +
+            "follow the setting.",
+        "LayoutSpec.cornerHintSource" to
+            "Where the corner hints come from: \"long_press\" for the first press and hold character, or \"shift\" for the " +
+            "character Shift draws. A key whose Shift only makes a capital keeps its press and hold hint. Leave it out to " +
+            "follow the setting.",
         "LayoutSpec.ruleSets" to
             "Shared rule sets that ship with the app, by id, such as \"thai\" or \"arabic_hamza\". They run after this " +
             "layout's own rules.",
@@ -135,6 +142,8 @@ object LayoutJsonDocs {
         "LayerSpec.flickHints" to
             "Whether this layer's flick keys draw their arms on the key face. Leave it out to follow the keyboard's setting.",
         "LayerSpec.shiftCornerHintMode" to "This layer's own shiftCornerHintMode, over the layout's.",
+        "LayerSpec.cornerHints" to "This layer's own cornerHints, over the layout's.",
+        "LayerSpec.cornerHintSource" to "This layer's own cornerHintSource, over the layout's.",
         "LayerSpec.afterConsonant" to
             "On the letters layer of an Indic layout, the page of vowel signs to show after a consonant. Its keys show the " +
             "consonant with each sign, and a tap replaces the vowel sign already there.",
@@ -163,6 +172,8 @@ object LayoutJsonDocs {
         "LayoutAppearance.keyGapScale" to "Multiplies the spacing between keys, for this layout only. Leave it out to follow the setting.",
         "LayoutAppearance.sidePadLeftScale" to "Multiplies the padding on the left of the board, for this layout only. Leave it out to follow the setting.",
         "LayoutAppearance.sidePadRightScale" to "Multiplies the padding on the right of the board, for this layout only. Leave it out to follow the setting.",
+        "LayoutAppearance.fillRows" to
+            "Whether a row with fewer keys is widened to reach both edges, for this layout only. Leave it out to follow Stretch short rows.",
 
         "Key.label" to "What the key shows, and what it types unless output says something else.",
         "Key.output" to "What the key types, when that is not the label.",
@@ -199,6 +210,9 @@ object LayoutJsonDocs {
         "Key.hint" to
             "Text to draw as the corner hint, in place of the first alternate, such as ,?! on a full stop. It changes " +
             "only what the corner shows, not what a hold types. iconHint wins when both are set.",
+        "Key.hintSource" to
+            "Where this key's corner hint comes from when it has no hint: \"long_press\" or \"shift\". Leave it out to follow " +
+            "the layout's cornerHintSource.",
         "Key.iconBesideLabel" to "On the space bar, draws the icon before the language name instead of in its place.",
         "Key.hideHint" to "Draws no corner hint on this key, even when it has alternates.",
         "Key.forceHint" to "Draws this key's corner hint even when hints are off in the settings. hideHint wins when both are on.",

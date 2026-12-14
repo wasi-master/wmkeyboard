@@ -278,6 +278,15 @@
     <string name="keypress_long_press_hints_info">A small label in the top right corner of each key shows its first press and hold character. This is the digit, symbol or accent at the start of the popup. Keys that run a clipboard shortcut below show no hint.\n\nThe Enter key\'s corner glyph follows this too. In a chat or search field it shows the line break or the app\'s action, whichever the key is not doing, so turning this off also clears that corner.</string>
 
 
+    <!-- Where the small character in a key's corner comes from. -->
+    <string name="keypress_hint_source_title">Corner hint source</string>
+    <string name="keypress_hint_source_subtitle">Which character the corner of a key shows: the first one under a press and hold, or the one Shift types</string>
+    <string name="keypress_hint_source_info">On layouts such as Thai, Lao and Arabic, Shift puts another letter on most keys. Pick Shift to see those letters in the corners without pressing it.\n\nShift characters are drawn even while Press and hold hints is off, and so is a hint a layout wrote itself. With Press and hold hints on, a key whose Shift only makes a capital letter keeps its press and hold character.\n\nA swipe down for the corner hint types what the corner shows. A layout, or one key of it, can have its own answer in the layout editor.</string>
+    <string name="keypress_hint_source_hold">Press and hold</string>
+    <string name="keypress_hint_source_hold_desc">The first character in the key\'s popup</string>
+    <string name="keypress_hint_source_shift">Shift</string>
+    <string name="keypress_hint_source_shift_desc">The character the key types with Shift on</string>
+
     <!-- What a key's corner hint does while Shift is on and the key itself shows the same character. -->
     <string name="keypress_shift_hints_title">Repeated hint with Shift on</string>
     <string name="keypress_shift_hints_subtitle">What the corner shows when Shift puts the same character on the key</string>

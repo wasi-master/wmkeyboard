@@ -497,6 +497,10 @@
     <string name="layout_editor_size_key_gap_title">Key spacing on this layout</string>
     <string name="layout_editor_size_side_left_title">Left padding on this layout</string>
     <string name="layout_editor_size_side_right_title">Right padding on this layout</string>
+    <string name="layout_editor_fill_rows_title">Stretch short rows on this layout</string>
+    <string name="layout_editor_fill_rows_info">For this layout only, over Stretch short rows in Layout and size. Turn it on for a layout whose rows have different numbers of keys, and the others keep their centred rows. It goes with the layout when you share it.</string>
+    <string name="layout_editor_fill_rows_on">On</string>
+    <string name="layout_editor_fill_rows_off">Off</string>
     <string name="layout_editor_size_inherit">Same as everywhere (%1$s)</string>
     <string name="layout_editor_size_hint">Only this layout changes. The others keep the size from Layout and size, or from your theme.</string>
     <string name="layout_editor_size_reset">Same as everywhere</string>
@@ -679,6 +683,14 @@
 
     <!-- Keep a layer open across a close and reopen of the keyboard (issue #60). -->
     <string name="layout_editor_persist_title">Keep this layer open</string>
+    <string name="layout_editor_corner_hints_title">Corner hints in this layout</string>
+    <string name="layout_editor_corner_hints_subtitle">Whether the keys of this layout show the small character in their corners</string>
+    <string name="layout_editor_corner_hints_info">From settings follows Press and hold hints in Key press. Show draws them in this layout even while that is off, and Hide leaves them out even while it is on. A key with a Corner hint of its own, Always or Never, still has the last word.\n\nIt goes with the layout when you share it.</string>
+    <string name="layout_editor_corner_hints_on">Show</string>
+    <string name="layout_editor_corner_hints_off">Hide</string>
+    <string name="layout_editor_hint_source_title">Corner hint source, in this layout</string>
+    <string name="layout_editor_key_hint_source_title">Corner hint source, on this key</string>
+    <string name="layout_editor_key_hint_source_inherit">Same as the layout</string>
     <string name="layout_editor_shift_hints_title">Repeated hint with Shift on, in this layout</string>
     <string name="layout_editor_shift_hints_subtitle">For this layout only, over the keyboard-wide setting. It goes with the layout when you share it.</string>
     <string name="layout_editor_shift_hints_inherit">From settings</string>

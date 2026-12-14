@@ -126,6 +126,8 @@ internal fun KeyboardUiState.panelLayout(kind: PanelKind): PanelLayoutSpec {
                     rowHeights = number.rowHeights,
                     flickHints = number.flickHints,
                     shiftCornerHintMode = number.shiftCornerHintMode,
+                    cornerHints = number.cornerHints,
+                    cornerHintSource = number.cornerHintSource,
                 ),
                 appearance = number.appearance,
             )

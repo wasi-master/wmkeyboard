@@ -103,9 +103,10 @@ internal fun PanelLayoutGrid(
     gridWeight: Float? = null,
 ) {
     // The panel's own flick arms, over the setting (#588): the Numpad is a panel.
-    val settings = remember(state.settings, spec.grid.flickHints, spec.grid.shiftCornerHintMode) {
-        state.settings.withLayerHints(spec.grid.flickHints, spec.grid.shiftCornerHintMode)
-    }
+    val hints = LayerHints(
+        spec.grid.flickHints, spec.grid.shiftCornerHintMode, spec.grid.cornerHints, spec.grid.cornerHintSource,
+    )
+    val settings = remember(state.settings, hints) { state.settings.withLayerHints(hints) }
     if (spec.grid.rows.isEmpty()) return
 
     // One lambda for the grid's life, so every key sees the same value and a

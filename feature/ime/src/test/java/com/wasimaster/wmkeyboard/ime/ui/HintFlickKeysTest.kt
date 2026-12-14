@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
 import com.wasimaster.wmkeyboard.core.layout.ClipboardKeyAction
+import com.wasimaster.wmkeyboard.core.layout.CornerHintSource
 import com.wasimaster.wmkeyboard.core.layout.FlickDirection
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
@@ -33,6 +34,21 @@ class HintFlickKeysTest {
         assertEquals("ฎ", key.hintFlickText(ShiftHintMode.HIDE, cased = false))
         // An authored hint is only drawn, never typed.
         assertEquals("ฎ", key.copy(hint = "x").hintFlickText(ShiftHintMode.KEEP, cased = false))
+    }
+
+    @Test
+    fun `with corners from Shift the flick types the Shift character`() {
+        val shift = CornerHintSource.SHIFT
+        // Issue #1854: no popup at all, but a corner that says ฎ.
+        val key = Key(label = "ด", shiftLabel = "ฎ")
+        assertFalse(key.takesHintFlick())
+        assertTrue(key.takesHintFlick(shift))
+        assertEquals("ฎ", key.hintFlickText(ShiftHintMode.KEEP, cased = false, source = shift))
+        // Shift draws one thing and types another: the flick types.
+        val drawn = Key(label = "ة", shiftLabel = "‍ۃ", shiftText = "ۃ", longPress = listOf("ت"))
+        assertEquals("ۃ", drawn.hintFlickText(ShiftHintMode.KEEP, cased = false, source = shift))
+        assertEquals("ت", drawn.hintFlickText(ShiftHintMode.HIDE, cased = false, source = shift))
+        assertFalse(Key(label = "q").takesHintFlick(shift))
     }
 
     @Test
