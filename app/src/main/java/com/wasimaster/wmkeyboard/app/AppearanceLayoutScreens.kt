@@ -607,6 +607,18 @@ internal fun AppearanceToolbarSettings(
                     default = SettingsDefaults.toolbarBehavior.stripOnlyWithWords,
                 ) { scope.launch { repository.setToolbarStripOnlyWithWords(it) } }
             }
+            // The way back from here to the strip's own settings (#413), the
+            // other half of the door Suggestions has to this page.
+            item(level = SettingLevel.STANDARD) {
+                NavRow(
+                    title = R.string.appearance_strip_words_title,
+                    subtitle = stringResource(R.string.appearance_strip_words_subtitle),
+                    route = "typing/suggestions",
+                ) {
+                    SettingsHighlight.request(R.string.typing_suggestions_first_title)
+                    onNavigate("typing/suggestions")
+                }
+            }
             // The toolbox button before the pinned tools (#970) can go even
             // with none on the strip, for someone who has pinned all they use
             // (#1670). The strip's arrow can go any time too: a swipe up

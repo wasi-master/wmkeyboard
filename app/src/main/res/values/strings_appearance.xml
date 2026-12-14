@@ -92,6 +92,8 @@
     <string name="appearance_toolbar_show_strip_subtitle">Keep the suggestion row above the tools row</string>
     <string name="appearance_toolbar_strip_only_words_title">Hide the strip until there are words</string>
     <string name="appearance_toolbar_strip_only_words_subtitle">The tools row stays, and the suggestion row shows only while it has something to suggest</string>
+    <string name="appearance_strip_words_title">What the strip suggests</string>
+    <string name="appearance_strip_words_subtitle">Suggestion strip always visible and the rest of its settings, under Typing › Suggestions</string>
     <string name="appearance_toolbar_strip_only_words_info">The opposite of the shared strip, where the tools give way to the words. Here the tools row is always there, and the suggestion row above or below it folds away while it is empty: before you start typing, in a field with no suggestions, or with a tool open. The first word to suggest, or a chip such as a one-time code or the paste chip, brings it back. The keyboard gets one row taller when it shows and one row shorter when it goes.</string>
     <string name="appearance_toolbar_show_strip_info">Turn this off to remove the suggestion row and keep only the row of tools. The keyboard gets one row shorter. Useful if you have turned suggestions off and the row sits empty. Everything else that appears in that row goes too: the paste chip for your last copy, one-time codes, snippet offers and other chips. Voice typing\'s compact bar still shows there while you dictate.</string>
     <string name="appearance_toolbar_placement_always_desc">The tools keep a row of their own, always open</string>
