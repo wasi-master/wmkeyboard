@@ -88,6 +88,7 @@ class ShiftPressTest {
         // Shift and an arrow key have selected the word since.
         plant(service, "expectedSelStart", 0)
         plant(service, "expectedSelEnd", 4)
+        plant(service, "selectionAnchor", 0)
         service.onKey(shift)
 
         assertEquals("the selection was re-cased", emptyList<String>(), editor.commits)
