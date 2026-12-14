@@ -19242,24 +19242,7 @@ private fun KeyboardBody(
                         null
                     },
                 ) { UnitConverterPanel(state, onToolInsert, converter, onToolPrefillConsumed) }
-                PanelMode.CURRENCY -> FullBleedTool(
-                    state,
-                    if (converterTabsShown(state.settings)) "" else stringResource(R.string.ime_tool_currency),
-                    onClose = { onPanelChange(PanelMode.CURRENCY) },
-                    compact = state.captureHandedToApp,
-                    headerActions = if (converterTabsShown(state.settings)) {
-                        { ConverterTabs(PanelMode.CURRENCY, onPanelChange) }
-                    } else {
-                        null
-                    },
-                ) {
-                    CurrencyPanel(
-                        state = state,
-                        callbacks = converter,
-                        onInsert = onToolInsert,
-                        onPrefillConsumed = onToolPrefillConsumed,
-                    )
-                }
+                PanelMode.CURRENCY -> CurrencyTool(state, onPanelChange, converter, onToolInsert, onToolPrefillConsumed)
                 PanelMode.QR_GEN -> QrGeneratorPanel(state, onQrSend)
                 PanelMode.TEXT_REPEAT -> FullBleedTool(
                     state, title = "",

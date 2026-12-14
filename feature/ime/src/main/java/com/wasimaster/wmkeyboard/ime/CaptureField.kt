@@ -397,6 +397,9 @@ enum class CaptureTarget(
     /** The line being typed on the calculator's equation page (#1574), or the name one is saved under. */
     CALC_SHEET(takesWords = false),
     CONVERTER(takesWords = false),
+
+    /** The currency converter's search for a currency: filters as it is typed, Enter takes the first. */
+    CURRENCY_SEARCH(takesWords = true),
     WORD_SPELL(takesWords = true),
     EMOJI_SEARCH(takesWords = true),
     MEDIA_SEARCH(takesWords = true),
@@ -628,7 +631,8 @@ enum class CaptureTarget(
             this == CLIPBOARD_SEARCH || this == FIND_QUERY || this == SNIPPET_SEARCH ||
             this == NOTE_SEARCH || this == NOTE_TAG || this == CLOCK_SEARCH || this == TOOLBOX_SEARCH ||
             this == HA_SEARCH || this == KAOMOJI_SEARCH || this == KAOMOJI_TAG || this == UNICODE_SEARCH ||
-            this == WMPASS_SEARCH || this == GALLERY_SEARCH || this == BROWSER_URL || this == BROWSER_FIND
+            this == WMPASS_SEARCH || this == GALLERY_SEARCH || this == BROWSER_URL || this == BROWSER_FIND ||
+            this == CURRENCY_SEARCH
 
     /**
      * Whether a conversion picked here, the kanji a reading means, is

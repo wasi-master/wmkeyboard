@@ -274,6 +274,11 @@
     <string name="ime_units_swap_desc">Swap the units</string>
     <!-- Inserts the converted value at the cursor. -->
     <string name="ime_units_insert_action">Insert</string>
+    <string name="ime_currency_search_desc">Search for a currency</string>
+    <string name="ime_currency_search_from_hint">Convert from: code or name</string>
+    <string name="ime_currency_search_to_hint">Convert to: code or name</string>
+    <string name="ime_currency_search_close">Close search</string>
+    <string name="ime_currency_search_empty">No currency by that name in the rates</string>
     <string name="ime_currency_progress">Downloading the exchange rates…</string>
     <string name="ime_currency_swap_desc">Swap the currencies</string>
     <string name="ime_currency_refresh_desc">Update the exchange rates</string>

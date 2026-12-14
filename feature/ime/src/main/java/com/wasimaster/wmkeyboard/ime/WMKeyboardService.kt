@@ -754,6 +754,7 @@ import com.wasimaster.wmkeyboard.core.tools.AiPhase
 import com.wasimaster.wmkeyboard.core.tools.AiThinking
 import com.wasimaster.wmkeyboard.core.tools.CryptoCatalog
 import com.wasimaster.wmkeyboard.core.tools.CurrencyClient
+import com.wasimaster.wmkeyboard.core.tools.CurrencySearch
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import com.wasimaster.wmkeyboard.core.tools.PastedRates
 import com.wasimaster.wmkeyboard.core.tools.PastedRatesStore
@@ -12526,6 +12527,7 @@ open class WMKeyboardService : InputMethodService() {
                 toolText = it.toolText.copy(
                     kaomoji = if (restarting) it.kaomojiText else null,
                     snippetAsk = if (restarting) it.toolText.snippetAsk else null,
+                    currencySearch = if (restarting) it.toolText.currencySearch else null,
                 ),
                 // As does the dictionary in the floating box (#1265).
                 dictionarySearchActive = it.dictionarySearchActive &&
@@ -17392,6 +17394,7 @@ open class WMKeyboardService : InputMethodService() {
             CaptureTarget.CALC_SHEET -> calcSheetTool.on(CalcSheetAction.Enter)
             // The converters convert live; Enter has nothing to run.
             CaptureTarget.CONVERTER -> Unit
+            CaptureTarget.CURRENCY_SEARCH -> onCurrencySearchEnter()
             CaptureTarget.MEDIA_SEARCH ->
                 // QR builds its content as you type, so Enter adds a newline
                 // to the buffer (WiFi/vCard payloads span lines) rather than
@@ -18067,6 +18070,11 @@ open class WMKeyboardService : InputMethodService() {
                 scheduleLiveDictionaryLookup(text)
             }
             CaptureTarget.UNICODE_SEARCH -> updateQuery { it.copy(unicodeQuery = text) }
+            CaptureTarget.CURRENCY_SEARCH -> {
+                editToolText { it.copy(currencySearch = it.currencySearch?.copy(text = text.replace("\n", " "))) }
+                // The ring was on a row of the last results.
+                updateQuery { it }
+            }
             CaptureTarget.CLIPBOARD_SEARCH -> {
                 updateQuery { it.copy(clipboardQuery = text) }
                 queryMeaningClips(text)
@@ -45298,6 +45306,7 @@ open class WMKeyboardService : InputMethodService() {
                 snippetOffers = null,
                 dictionarySearchActive = false,
                 unicodeQuery = null,
+                toolText = it.toolText.copy(currencySearch = null),
                 clipboardSearchActive = false,
                 clipboardQuery = "",
                 // An edit belongs to the panel it was opened in.
@@ -51944,6 +51953,35 @@ open class WMKeyboardService : InputMethodService() {
         }
     }
 
+    /** The converter's search (Telegram 16493) opened for one side of the pair, or shut with null. */
+    fun onCurrencySearch(entry: CurrencySearchEntry?) {
+        vibrate()
+        _uiState.update { it.copy(toolText = it.toolText.copy(currencySearch = entry), panelFocus = null) }
+    }
+
+    /** Enter takes the first currency found, and with nothing typed shuts the search. */
+    private fun onCurrencySearchEnter() {
+        val state = _uiState.value
+        val entry = state.toolText.currencySearch ?: return
+        val rates = (state.currency as? CurrencyUi.Ready)?.rates
+        if (entry.text.isBlank() || rates == null) return onCurrencySearch(null)
+        onCurrencyFound(CurrencySearch(rates.rates.keys).find(entry.text).firstOrNull()?.code ?: return)
+    }
+
+    /** Puts [code] on the side the search was opened for, and swaps the two when it is already on the other. */
+    fun onCurrencyFound(code: String) {
+        val state = _uiState.value
+        val entry = state.toolText.currencySearch ?: return
+        val from = state.settings.currencyFrom
+        val to = state.settings.currencyTo
+        _uiState.update { it.copy(toolText = it.toolText.copy(currencySearch = null), panelFocus = null) }
+        if (entry.forTo) {
+            onCurrencyPairChange(if (code == from) to else from, code)
+        } else {
+            onCurrencyPairChange(code, if (code == to) from else to)
+        }
+    }
+
     /** True when either side of the saved pair is a coin. */
     private fun pairHasCoin(): Boolean {
         val settings = _uiState.value.settings
@@ -52645,6 +52683,8 @@ open class WMKeyboardService : InputMethodService() {
                 serviceScope.launch { settingsRepository.setUnitConvertLast(selection) }
             },
             onCurrencyPairChange = ::onCurrencyPairChange,
+            onCurrencySearch = ::onCurrencySearch,
+            onCurrencyFound = ::onCurrencyFound,
             onCurrencyRefresh = { refreshCurrencyRates(force = true) },
             onRatesPaste = ::pasteCurrencyRates,
             onRatesOpen = ::openRatesPage,

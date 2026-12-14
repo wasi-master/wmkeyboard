@@ -727,6 +727,15 @@ object SmartSuggest {
         Regex("""(?<![\w])([\p{L}]{0,2}[^\s\w])\s?($AMOUNT)\z""", RegexOption.IGNORE_CASE)
     }
 
+    /**
+     * The end of "1 USD to CAD", "$20 in euros", "5k bdt to $" (Telegram
+     * 16493): the currency to answer in, named the way [UNIT_TO_TAIL] lets a
+     * unit be. What stands before it is read as an amount on its own.
+     */
+    private val CURRENCY_ASKED by lazy {
+        Regex("""\s+(?:to|in|into|as)\s+([\p{L}]{2,8}|[\p{L}]{0,2}[^\s\w])\z""", RegexOption.IGNORE_CASE)
+    }
+
     /** How the trigger was typed, kept so the chip can echo it back. */
     private data class CurrencyMatch(
         val amount: Amount,
@@ -737,7 +746,20 @@ object SmartSuggest {
     )
 
     private fun detectCurrency(tail: String, ctx: Context): SmartHit? {
-        val m = run {
+        CURRENCY_ASKED.find(tail)?.let { asked ->
+            resolveCurrency(asked.groupValues[1], ctx)?.let { (target, _) ->
+                currencyHit(tail.substring(0, asked.range.first), ctx, target, asked.value.length)?.let { return it }
+            }
+        }
+        return currencyHit(tail, ctx)
+    }
+
+    /**
+     * The chip for the amount [tail] ends in: in [target] when the text went
+     * on to name one, in [asked] more characters, else in the pair's other side.
+     */
+    private fun currencyHit(tail: String, ctx: Context, target: String? = null, asked: Int = 0): SmartHit? {
+        val typed = run {
             CURRENCY_SUFFIX.find(tail)?.let { match ->
                 val parsed = parseAmount(match.groupValues[1]) ?: return null
                 return@run CurrencyMatch(
@@ -753,11 +775,13 @@ object SmartSuggest {
             }
             return null
         }
+        val m = typed.copy(span = typed.span + asked)
         val (from, scale) = resolveCurrency(m.token, ctx) ?: return null
         // "100000 sats" is a thousandth of a bitcoin: the token carries its
         // own scale, and everything downstream works in whole coins.
         val amount = m.amount.value * scale
-        val to = targetCurrency(from, ctx) ?: return null
+        val to = if (target != null) target.takeIf { it != from } else targetCurrency(from, ctx)
+        if (to == null) return null
         val fromCrypto = isCryptoCode(from, ctx)
         val toCrypto = isCryptoCode(to, ctx)
 
@@ -787,16 +811,30 @@ object SmartSuggest {
         // insert its name ("Taka") rather than the ISO code ("BDT"). Coins
         // keep their ticker, since their names shorten badly.
         val amountText = cryptoAware(converted, toCrypto, ctx)
-        val result = if (toCrypto) "$amountText $to" else labelled(amountText, to, ctx.currencyLabel)
+        val label = ctx.currencyLabel.takeUnless { it == CurrencyLabel.NAME && nameIsVague(from, to, asked = target != null) }
+            ?: CurrencyLabel.CODE
+        val result = if (toCrypto) "$amountText $to" else labelled(amountText, to, label)
         return SmartHit(
             kind = Kind.CURRENCY, query = query, result = result, insert = result,
             replaceSpan = m.span, tool = ToolbarTool.CURRENCY, prefill = prefill,
             tiers = if (toCrypto) {
                 cryptoTiers(m, fromLabel, to, converted, ctx)
             } else {
-                currencyTiers(m, from, to, converted, ctx.currencyDecimals, ctx.currencyLabel)
+                currencyTiers(m, from, to, converted, ctx.currencyDecimals, label)
             },
         )
+    }
+
+    /**
+     * True when [to]'s name would not say which currency it is: "1 USD" in
+     * Canadian dollars is not "1.37 Dollar". The saved pair's own name is
+     * known to whoever picked it, so it only counts against one named in the
+     * text ([asked]), or where both sides go by the same word.
+     */
+    private fun nameIsVague(from: String, to: String, asked: Boolean): Boolean {
+        val name = CurrencyClient.unitName(to)
+        return CurrencyClient.unitName(from) == name ||
+            asked && CurrencyClient.names.keys.any { it != to && CurrencyClient.unitName(it) == name }
     }
 
     /**
@@ -946,6 +984,9 @@ object SmartSuggest {
         if (token == upper && rates?.rates?.containsKey(upper) == true) return upper to 1.0
         return null
     }
+
+    /** The code a currency sign or an everyday word stands for ("$", "rmb", "quid"), or null. */
+    fun currencyNamed(word: String): String? = currencySymbols[word] ?: currencyWords[word.lowercase(Locale.ROOT)]
 
     private val currencySymbols: Map<String, String> = mapOf(
         "$" to "USD", "US$" to "USD", "C$" to "CAD", "A$" to "AUD", "S$" to "SGD",

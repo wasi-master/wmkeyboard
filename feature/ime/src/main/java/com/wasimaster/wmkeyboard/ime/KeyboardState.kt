@@ -5338,9 +5338,9 @@ data class KeyboardUiState(
     val calcTypingActive: Boolean
         get() = panel == PanelMode.CALCULATOR && unicodeQuery == null
 
-    /** Keystrokes belong to the converters' amount while either panel is up. */
+    /** Keystrokes belong to the converters' amount while either panel is up, and no currency is being searched for. */
     val converterTypingActive: Boolean
-        get() = panel == PanelMode.UNIT_CONVERT || panel == PanelMode.CURRENCY
+        get() = panel == PanelMode.UNIT_CONVERT || panel == PanelMode.CURRENCY && toolText.currencySearch == null
 
     /**
      * Whether keystrokes belong to the AI Custom-action instruction rather
@@ -5667,6 +5667,7 @@ data class KeyboardUiState(
         browserTypingActive -> (toolText.browser?.field ?: com.wasimaster.wmkeyboard.ime.browser.BrowserTextField.ADDRESS).captureTarget
         calcTypingActive -> if (toolText.calcSheet != null) CaptureTarget.CALC_SHEET else CaptureTarget.CALC
         converterTypingActive -> CaptureTarget.CONVERTER
+        panel == PanelMode.CURRENCY -> CaptureTarget.CURRENCY_SEARCH
         wordSpellActive -> CaptureTarget.WORD_SPELL
         clipEditActive -> CaptureTarget.CLIP_EDIT
         clipCombineActive -> when (clipCombine?.focused) {
@@ -5753,6 +5754,7 @@ data class KeyboardUiState(
         CaptureTarget.CALC -> calcExpression
         CaptureTarget.CALC_SHEET -> toolText.calcSheet?.text.orEmpty()
         CaptureTarget.CONVERTER -> converterValue
+        CaptureTarget.CURRENCY_SEARCH -> toolText.currencySearch?.text.orEmpty()
         CaptureTarget.WORD_SPELL -> wordSpell?.draft.orEmpty()
         CaptureTarget.EMOJI_SEARCH -> emojiQuery
         CaptureTarget.MEDIA_SEARCH -> mediaQuery
@@ -6231,4 +6233,9 @@ data class ToolTextEntries(
      * The rest of the tool's state is the controller's.
      */
     val browser: com.wasimaster.wmkeyboard.ime.browser.BrowserTextEntry? = null,
+    /** The currency converter's search while it is open. */
+    val currencySearch: CurrencySearchEntry? = null,
 )
+
+/** A currency being searched for, for the "To" side of the pair when [forTo], else for "From". */
+data class CurrencySearchEntry(val forTo: Boolean, val text: String = "")

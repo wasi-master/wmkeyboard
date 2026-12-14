@@ -53,6 +53,24 @@ class SmartSuggestTest {
     }
 
     @Test
+    fun theCurrencyToAnswerInCanBeNamed() {
+        for (typed in listOf("10 usd to eur", "10 USD in EUR", "$10 to euros", "10 dollars in €", "10usd as eur")) {
+            val h = hit("that is $typed")
+            assertEquals(typed, "9.00 Euro", h?.result)
+            assertEquals(typed, typed.length, h?.replaceSpan)
+            assertEquals(typed, ToolPrefill.Currency("USD", "EUR", "10"), h?.prefill)
+        }
+        // "Pound" and "Dollar" are several currencies, so the code says which.
+        assertEquals("8.00 GBP", hit("10 usd to gbp")?.result)
+        val cad = ctx.copy(rates = rates.copy(rates = rates.rates + ("CAD" to 1.4)))
+        assertEquals("1.40 CAD", hit("1 USD to CAD", cad)?.result)
+        assertEquals("1.40 CAD", hit("1 usd", cad.copy(currencyTo = "CAD"))?.result)
+        // Into itself, or into a word that is no currency, there is nothing to say.
+        assertNull(hit("10 usd to usd"))
+        assertNull(hit("10 usd to spend"))
+    }
+
+    @Test
     fun currencySymbolsMapToTheirCodes() {
         assertEquals("SmartSuggest should read € as EUR", "150 EUR", hit("150€")?.query)
         assertEquals("150 GBP", hit("£150")?.query)

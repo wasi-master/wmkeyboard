@@ -134,6 +134,8 @@ When the panel is short, for instance with the key rows back under it while the 
 
 The currency picker pins 15 common codes to the front of the list: USD, EUR, BDT, GBP, INR, JPY, CNY, AUD, CAD, SGD, AED, SAR, MYR, TRY, PKR. Everything else the current rate table has follows, sorted alphabetically.
 
+To get to one without scrolling, tap the magnifier at the end of the From or To row and type (new in 0.6.9). A code (`cad`), a name (`canadian`), a sign (`€`) or an everyday word (`rmb`, `quid`) finds it, and <KeyCap>Enter</KeyCap> takes the first in the list. Picking the currency that's already on the other side swaps the two. The search needs the keyboard's own keys, so the floating box doesn't have it.
+
 **Cryptocurrency** rides in the same panel. With coins on (they are by default) the picker grows a **Crypto** section between the pinned codes and the alphabetical tail. Picking a coin on either side converts against it exactly like a currency. Coin prices come from `api.coinbase.com`, with the jsDelivr `currency-api` behind it and CoinGecko as the other choice (the F-Droid edition starts from `currency-api` alone), and they're only fetched when you actually pick a coin or type a coin amount. Coin results keep far more of the number than the two decimals a currency gets, since a fraction of a bitcoin at two decimals is just `0.00`. In the panel that means up to twelve decimal places with the trailing zeros stripped. The inline strip chip settles for five significant digits instead, because it has a chip's worth of room.
 
 ### Rates without a connection
@@ -151,7 +153,7 @@ Pasted rates feed everything that converts money: the panel, currency chips, sum
 
 In builds that can go online, pasted rates only fill in when there's nothing newer. Rates fetched on the same day or later are always used instead, so a pasted table never holds back a fresh one. A currency chip that answers from pasted rates also starts a fetch if **Fetch rates as you type** is on, and waits half an hour after a failed one before it tries again.
 
-Both converters are also reachable inline. Typing `1 ft` or `150 usd` on the strip offers a [smart chip](/smart/chips/) with the converted amount, and the sliders icon at the end of the chip opens the matching panel with the category or pair already set. That inline mechanism is covered on the smart chips page, not here.
+Both converters are also reachable inline. Typing `1 ft`, `150 usd` or `1 usd to cad` on the strip offers a [smart chip](/smart/chips/) with the converted amount, and the sliders icon at the end of the chip opens the matching panel with the category or pair already set. That inline mechanism is covered on the smart chips page, not here.
 
 ### Options
 
