@@ -81,6 +81,19 @@ internal fun typedHeadStandsAlone(head: String?, merged: String?, isWord: (Strin
     !head.isNullOrEmpty() && merged != null && !merged.startsWith(head, ignoreCase = true) && isWord(head)
 
 /**
+ * The word a two-thumb word that ended on [shown], the start of a word or the
+ * letters under the gestures, goes in as when only words may: [shown] itself
+ * when it is one, else the first of the strip's [offered] that carries it on,
+ * else the first that is a word at all. Null when none is. A single letter
+ * counts as unfinished, since most lists hold every letter.
+ */
+internal fun wholeWordFor(shown: String, offered: List<String>, isWord: (String) -> Boolean): String? {
+    if (shown.length > 1 && isWord(shown)) return shown
+    val words = offered.filter { it.length > 1 && it.all(Char::isLetter) && isWord(it) }
+    return words.firstOrNull { it.startsWith(shown, ignoreCase = true) } ?: words.firstOrNull()
+}
+
+/**
  * The part of [word] a swipe from [start] to [end] drew, for the hand model
  * to measure it against (#741): the run of two or more letters whose first
  * key is nearest where the swipe began and whose last is nearest where it

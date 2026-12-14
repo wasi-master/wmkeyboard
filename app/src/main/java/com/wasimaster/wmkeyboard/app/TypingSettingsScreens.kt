@@ -2952,6 +2952,9 @@ internal fun TypingGlideSettings(
                         default = SettingsDefaults.gesture.twoThumbWordEnd,
                     )
                 }
+                item(visible = twoThumb, level = SettingLevel.ADVANCED) {
+                    TwoThumbWordsOnlyRow(repository, settings, scope)
+                }
                 // How long the thumbs have to stay off before an all-up word
                 // ends (#674, #676); only the all-up word end has a pause.
                 item(visible = twoThumb && twoThumbWordEnd == TwoThumbWordEnd.ALL_UP, level = SettingLevel.ADVANCED) {

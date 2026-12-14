@@ -2422,6 +2422,9 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var duetShownComplete = true
 
+    /** The word an unfinished reading goes in as, under Only known words; null when there is none. See [takeWholeDuet]. */
+    private var duetShownWhole: String? = null
+
     /**
      * A chip that splits the last swipe off a two-thumb word (#832): "car pet"
      * for a word that came out "carpet" because the next word's swipe began
@@ -21277,6 +21280,7 @@ open class WMKeyboardService : InputMethodService() {
             return null
         }
         if (duetShownGeneration != duetGeneration) settleDuet(ic)
+        takeWholeDuet(ic)
         if (!duetWord.active || composing.isEmpty()) return null
         return CommittedDuet(composing.toString(), duetWord.copy(), duetShift, duetReadings.toList())
     }
@@ -27285,6 +27289,7 @@ open class WMKeyboardService : InputMethodService() {
         // A word ended while its latest gesture is still being read: read it
         // now, so what is typed is the whole word and not the last reading.
         if (duetWord.active && duetShownGeneration != duetGeneration) settleDuet(ic)
+        takeWholeDuet(ic)
         if (autocorrect && duetWord.active) {
             return commitComposing(ic, autocorrect = false, fixApostrophes = fixApostrophes, expandPatterns = expandPatterns)
         }
@@ -43211,6 +43216,7 @@ open class WMKeyboardService : InputMethodService() {
         // Settled here rather than inside the commit, so the word and the
         // alternates kept below are the ones about to be typed.
         if (duetWord.active && duetShownGeneration != duetGeneration) settleDuet(ic)
+        takeWholeDuet(ic)
         val word = composing.toString()
         val alternates = duetShownAlternates
         // The split the word was offering stays on offer once it is typed (#832).
@@ -43270,9 +43276,15 @@ open class WMKeyboardService : InputMethodService() {
      * when the gestures so far finish none, it is instead the start of one they
      * fit, or failing that the letters under them — never nothing, so no
      * gesture is dropped from the screen or from the buffer before the word
-     * ends (#640).
+     * ends (#640). [whole] is the word such a start goes in as when the word
+     * ends there, under Only known words.
      */
-    private class DuetShown(val word: String, val alternates: List<String>, val complete: Boolean)
+    private class DuetShown(
+        val word: String,
+        val alternates: List<String>,
+        val complete: Boolean,
+        val whole: String? = null,
+    )
 
     /**
      * Reads the gestures. Null only when there is nothing to show at all.
@@ -43298,7 +43310,37 @@ open class WMKeyboardService : InputMethodService() {
         }
         reading.words.firstOrNull()?.let { return DuetShown(it, reading.words, complete = true) }
         val shown = duetPrefix(tokens, keys, keyWidthPx) ?: literal.takeIf { it.isNotEmpty() } ?: return null
-        return DuetShown(shown, emptyList(), complete = false)
+        return DuetShown(shown, emptyList(), complete = false, whole = wholeDuetWord(shown))
+    }
+
+    /**
+     * The word the unfinished reading [shown] leads to, for Only known words
+     * ([com.wasimaster.wmkeyboard.core.settings.GestureSettings.twoThumbWordsOnly]):
+     * the strip's best completion of it, or failing that the strip's nearest
+     * word. Null with the setting off, and on a layout that converts its
+     * letters, where the letters are a reading and not the word. Safe off the
+     * main thread, where [readDuet] runs it.
+     */
+    private fun wholeDuetWord(shown: String): String? {
+        val state = _uiState.value
+        val gesture = state.settings.gesture
+        if (!gesture.twoThumbGlide || !gesture.twoThumbWordsOnly) return null
+        if (state.composer.isTransliterating || state.composer.isConversion) return null
+        val engine = suggestionEngine ?: return null
+        return wholeWordFor(
+            shown, engine.suggest(shown, previousWord, previousWord2 = previousWord2), engine::isKnownWord,
+        )
+    }
+
+    /**
+     * The two-thumb word is ending on a reading that is no word yet: under
+     * Only known words the word it leads to takes its place, so what goes in
+     * is always a word. Its gestures still teach nothing ([DuetShown.complete]),
+     * since they did not spell it.
+     */
+    private fun takeWholeDuet(ic: InputConnection) {
+        val whole = duetShownWhole?.takeIf { duetWord.active && !duetShownComplete } ?: return
+        showDuet(ic, DuetShown(whole, emptyList(), complete = false), duetGeneration)
     }
 
     /** The start of a word [tokens] are on their way to, when they finish none yet (#640); safe off the main thread. */
@@ -43535,6 +43577,7 @@ open class WMKeyboardService : InputMethodService() {
         duetShownGeneration = generation
         duetShownAlternates = shown.alternates
         duetShownComplete = shown.complete
+        duetShownWhole = shown.whole
         composingCaseTrusted = duetShift == ShiftState.OFF
         updateComposingText(ic)
     }

@@ -4233,6 +4233,7 @@ private object AssistantRows20 : AssistantRows() {
         switch(29, "share_sheet_enabled", R.string.share_sheet_enabled_title),
         switch(30, "share_sheet_recents_enabled", R.string.share_sheet_recents_title),
         switch(31, "typing_stats_enabled", R.string.statistics_toggle_title),
+        switch(32, "gesture_two_thumb_words_only", R.string.typing_two_thumb_words_only_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
@@ -4268,6 +4269,7 @@ private object AssistantRows20 : AssistantRows() {
         29 -> s.share.enabled
         30 -> s.share.recentsEnabled
         31 -> s.typingStatsEnabled
+        32 -> s.gesture.twoThumbWordsOnly
         else -> Unit
     }
 
@@ -4305,6 +4307,7 @@ private object AssistantRows20 : AssistantRows() {
             29 -> r.setShareSheetEnabled(v as Boolean)
             30 -> r.setShareSheetRecentsEnabled(v as Boolean)
             31 -> r.setTypingStatsEnabled(v as Boolean)
+            32 -> r.setGestureTwoThumbWordsOnly(v as Boolean)
         }
     }
 }

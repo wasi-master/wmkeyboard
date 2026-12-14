@@ -2991,6 +2991,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_glide_hold_first_letter_title) { Icons.Outlined.TouchApp }
         put(R.string.typing_trail_color_title) { Icons.Outlined.Palette }
         put(R.string.typing_two_thumb_pinyin_pause_title) { Icons.Outlined.Translate }
+        put(R.string.typing_two_thumb_words_only_title) { Icons.Outlined.Spellcheck }
 
         // ---- QR and barcode scanner ----
         put(R.string.tooldetail_qr_scan_keep_title) { Icons.Outlined.History }

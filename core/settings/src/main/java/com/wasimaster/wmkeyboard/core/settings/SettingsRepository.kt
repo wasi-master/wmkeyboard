@@ -10907,6 +10907,13 @@ data class GestureSettings(
      */
     val twoThumbPausePinyin: Boolean = false,
     /**
+     * Whether a word built under [twoThumbGlide] that ends before its taps and
+     * swipes spell one goes in as the word they lead to, as Nintype does it.
+     * Off by default: the field keeps the start it shows, so a word the
+     * keyboard does not know can still be put together.
+     */
+    val twoThumbWordsOnly: Boolean = false,
+    /**
      * Two, three or four fingers swiped together across the keys run an
      * action instead of typing (issue #647). On by default: the swipe is
      * claimed only once every finger down has moved the same way, which a
@@ -17164,6 +17171,7 @@ class SettingsRepository(private val context: Context) {
             twoThumbRetractWindowSet = p[GESTURE_TWO_THUMB_RETRACT_MS] != null,
             twoThumbPauseBand = p[GESTURE_TWO_THUMB_PAUSE_BAND] ?: defaults.gesture.twoThumbPauseBand,
             twoThumbPausePinyin = TwoThumbPinyinPausePrefs.ends(p) ?: defaults.gesture.twoThumbPausePinyin,
+            twoThumbWordsOnly = TwoThumbWordsOnlyPrefs.only(p) ?: defaults.gesture.twoThumbWordsOnly,
             multiFingerSwipes = p[GESTURE_MULTI_FINGER] ?: defaults.gesture.multiFingerSwipes,
             fingerSwipes = p[GESTURE_FINGER_SWIPES]?.let(FingerSwipeCodec::decode)
                 ?: defaults.gesture.fingerSwipes,
@@ -27618,6 +27626,10 @@ class SettingsRepository(private val context: Context) {
     /** [GestureSettings.twoThumbPausePinyin]. */
     suspend fun setGestureTwoThumbPausePinyin(value: Boolean) =
         editPrefs { TwoThumbPinyinPausePrefs.setEnds(it, value) }
+
+    /** [GestureSettings.twoThumbWordsOnly]. */
+    suspend fun setGestureTwoThumbWordsOnly(value: Boolean) =
+        editPrefs { TwoThumbWordsOnlyPrefs.setOnly(it, value) }
 
     suspend fun setMultiFingerSwipes(value: Boolean) =
         editPrefs { it[GESTURE_MULTI_FINGER] = value }

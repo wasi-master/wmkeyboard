@@ -785,6 +785,7 @@ private fun SearchStrings.typingGlideRows(): List<SettingsSearchEntry> {
         row(R.string.typing_two_thumb_retract_title, R.string.typing_two_thumb_retract_subtitle),
         row(R.string.typing_two_thumb_pause_band_title, R.string.typing_two_thumb_pause_band_subtitle),
         row(R.string.typing_two_thumb_pinyin_pause_title, R.string.typing_two_thumb_pinyin_pause_subtitle),
+        row(R.string.typing_two_thumb_words_only_title, R.string.typing_two_thumb_words_only_subtitle),
         row(R.string.typing_two_thumb_backspace_title),
         row(R.string.typing_two_thumb_backspace_space_first_title, R.string.typing_two_thumb_backspace_space_first_subtitle),
         row(R.string.typing_two_thumb_backspace_join_first_title, R.string.typing_two_thumb_backspace_join_first_subtitle),
