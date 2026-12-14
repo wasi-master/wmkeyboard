@@ -645,7 +645,7 @@
     <string name="tooldetail_handwriting_auto_space_info">Puts a space between words that you write one after the other, so you do not press the spacebar between them. This setting is on by default.</string>
     <string name="tooldetail_handwriting_zinnia_title">Offline recogniser for Chinese and Japanese</string>
     <string name="tooldetail_handwriting_zinnia_subtitle">Read Chinese and Japanese with zinnia instead of Google ML Kit</string>
-    <string name="tooldetail_handwriting_zinnia_info">zinnia is a small open-source recogniser with models from the Tegaki project. It reads one character at a time and is less accurate than ML Kit, but needs nothing from Google. Builds without ML Kit, such as the F-Droid one, always use it. Simplified or Traditional Chinese follows the Traditional characters switch in Chinese settings.</string>
+    <string name="tooldetail_handwriting_zinnia_info">zinnia is a small open-source recogniser. Its models come from the Tegaki project\'s drawings. It reads one character at a time and is less accurate than ML Kit, but needs nothing from Google. Builds without ML Kit, such as the F-Droid one, always use it. Simplified or Traditional Chinese follows the Traditional characters switch in Chinese settings.</string>
     <string name="tooldetail_handwriting_pen_width_title">Pen thickness</string>
     <string name="tooldetail_handwriting_pen_width_info">How thick the line is that your finger draws on the handwriting canvas. It changes the look only, not how well the writing is read. The default is 4.</string>
     <string name="tooldetail_handwriting_pen_width_value">%1$d dp</string>

@@ -78,7 +78,7 @@
     <string name="core_input_zinnia_ja_pack_title">Japanese handwriting model</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Simplified Chinese handwriting model</string>
     <string name="core_input_zinnia_zh_hant_pack_title">Traditional Chinese handwriting model</string>
-    <string name="core_input_zinnia_pack_subtitle">The Tegaki project\'s model for zinnia, the offline handwriting recogniser that reads Chinese and Japanese where ML Kit\'s does not.</string>
+    <string name="core_input_zinnia_pack_subtitle">A model for zinnia, the offline handwriting recogniser that reads Chinese and Japanese where ML Kit\'s does not.</string>
 
     <!--
       Failure text for a CJK dictionary pack download. Each string replaces the

@@ -222,7 +222,7 @@ handwriting recogniser, at a pinned commit, four C++ files and CMake) into
 `core/intelligence/src/zinnia/jniLibs`. It is what reads Chinese and
 Japanese handwriting in this build, which has no ML Kit; the next entry's
 `scandelete` needs that path added, and the copy of the recipe here already
-has it. The models it reads (the Tegaki project's, LGPL 2.1) are not in the
+has it. The models it reads (the Tegaki project's and our own trained on its data, LGPL 2.1) are not in the
 APK or the library: they are CJK pack downloads from the data repository.
 
 From the release after 0.6.2 the script also builds `native/divvunspell-jni`
