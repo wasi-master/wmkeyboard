@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.settings
 
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import kotlinx.serialization.DeserializationStrategy
@@ -17,6 +18,8 @@ import kotlinx.serialization.encoding.decodeStructure
 import kotlinx.serialization.json.DecodeSequenceMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeToSequence
@@ -215,18 +218,23 @@ object ConfigBackup {
      * comes and written out before the next is built, so the heap holds one
      * section's tree at a time rather than the whole bundle's (#1080). A
      * section [build] answers null for is left out, as an empty store is.
+     *
+     * [files] are the files of a section [build] left out of it: they are
+     * written under its `files` key, name to base64, one at a time, so they
+     * never have to fit in the heap ([BackupFiles]).
      */
     suspend fun encodeSectionsTo(
         out: OutputStream,
         appVersion: Int,
         appVersionName: String,
         sections: Set<Section>,
+        files: (Section) -> Map<String, File> = { emptyMap() },
         build: suspend (Section) -> JsonElement?,
     ) {
         val writer = Writer(out, appVersion, appVersionName)
         for (section in Section.entries) {
             if (section !in sections) continue
-            build(section)?.let { writer.section(section, it) }
+            build(section)?.let { writer.section(section, it, files(section)) }
         }
         writer.finish()
     }
@@ -245,11 +253,38 @@ object ConfigBackup {
         }
 
         @OptIn(ExperimentalSerializationApi::class)
-        fun section(section: Section, element: JsonElement) {
+        fun section(section: Section, element: JsonElement, files: Map<String, File> = emptyMap()) {
             out.write((if (first) "\"" else ",\"").toByteArray(Charsets.UTF_8))
             out.write("${section.id}\":".toByteArray(Charsets.UTF_8))
-            json.encodeToStream(JsonElement.serializer(), element, out)
+            if (files.isEmpty() || element !is JsonObject) {
+                json.encodeToStream(JsonElement.serializer(), element, out)
+            } else {
+                withFiles(element, files)
+            }
             first = false
+        }
+
+        @OptIn(ExperimentalSerializationApi::class)
+        private fun withFiles(element: JsonObject, files: Map<String, File>) {
+            out.write("{".toByteArray(Charsets.UTF_8))
+            for ((key, value) in element) {
+                out.write("${JsonPrimitive(key)}:".toByteArray(Charsets.UTF_8))
+                json.encodeToStream(JsonElement.serializer(), value, out)
+                out.write(",".toByteArray(Charsets.UTF_8))
+            }
+            out.write("\"${BackupFiles.KEY}\":{".toByteArray(Charsets.UTF_8))
+            var firstFile = true
+            for ((path, file) in files) {
+                // One that is gone since it was listed is left out.
+                val input = runCatching { file.inputStream() }.getOrNull() ?: continue
+                input.use {
+                    out.write("${if (firstFile) "" else ","}${JsonPrimitive(path)}:\"".toByteArray(Charsets.UTF_8))
+                    BackupFiles.writeBase64(it, out)
+                    out.write("\"".toByteArray(Charsets.UTF_8))
+                }
+                firstFile = false
+            }
+            out.write("}}".toByteArray(Charsets.UTF_8))
         }
 
         fun finish() {
@@ -292,10 +327,18 @@ object ConfigBackup {
      * A file cut short throws partway, after earlier sections were handed
      * over: a caller that applies what it is given checks [isComplete] first.
      * The caller closes the stream.
+     *
+     * With [files], each entry of the `files` map of a section that has one
+     * ([BackupFiles.SECTIONS]) goes through it as it is read, and the section
+     * carries what it answers instead of the file itself.
      */
     @OptIn(ExperimentalSerializationApi::class)
-    fun readSections(input: InputStream, onSection: (Section, JsonElement) -> Unit): Int? =
-        parser.decodeToSequence(input, BundleReader(onSection), DecodeSequenceMode.WHITESPACE_SEPARATED)
+    fun readSections(
+        input: InputStream,
+        files: BackupFileValues? = null,
+        onSection: (Section, JsonElement) -> Unit,
+    ): Int? =
+        parser.decodeToSequence(input, BundleReader(files, onSection), DecodeSequenceMode.WHITESPACE_SEPARATED)
             .firstOrNull()
             ?.appVersion
 
@@ -307,6 +350,7 @@ object ConfigBackup {
      * that puts them first has its sections held until the end.
      */
     private class BundleReader(
+        private val files: BackupFileValues?,
         private val onSection: (Section, JsonElement) -> Unit,
     ) : DeserializationStrategy<Read?> {
         override val descriptor: SerialDescriptor = buildClassSerialDescriptor("wmkeyboard-config") {
@@ -336,7 +380,7 @@ object ConfigBackup {
                             decodeSerializableElement(
                                 descriptor,
                                 index,
-                                SectionsReader { section, element ->
+                                SectionsReader(files) { section, element ->
                                     when {
                                         // Not known yet: held, and handed over
                                         // once the rest of the root says it may be.
@@ -362,6 +406,7 @@ object ConfigBackup {
 
     /** The `sections` object, one key and value at a time. */
     private class SectionsReader(
+        private val files: BackupFileValues?,
         private val onSection: (Section, JsonElement) -> Unit,
     ) : DeserializationStrategy<Unit> {
         override val descriptor: SerialDescriptor = SECTIONS_DESCRIPTOR
@@ -373,12 +418,55 @@ object ConfigBackup {
                 if (keyIndex == CompositeDecoder.DECODE_DONE) break
                 val id = composite.decodeStringElement(descriptor, keyIndex)
                 val valueIndex = composite.decodeElementIndex(descriptor)
-                val element = composite.decodeSerializableElement(descriptor, valueIndex, JsonElement.serializer())
+                val section = byId[id]
+                val reader = if (files != null && section in BackupFiles.SECTIONS) {
+                    FileSectionReader(files)
+                } else {
+                    JsonElement.serializer()
+                }
+                val element = composite.decodeSerializableElement(descriptor, valueIndex, reader)
                 // A section this app has never heard of is dropped, not fatal.
-                byId[id]?.let { onSection(it, element) }
+                section?.let { onSection(it, element) }
             }
             composite.endStructure(descriptor)
         }
+    }
+
+    /** A section with files: an object read key by key, its `files` through [files] one at a time. */
+    private class FileSectionReader(private val files: BackupFileValues) : DeserializationStrategy<JsonElement> {
+        override val descriptor: SerialDescriptor = SECTIONS_DESCRIPTOR
+
+        override fun deserialize(decoder: Decoder): JsonElement = JsonObject(
+            decoder.entries(reader = { key -> if (key == BackupFiles.KEY) FilesReader(files) else JsonElement.serializer() }),
+        )
+    }
+
+    private class FilesReader(private val files: BackupFileValues) : DeserializationStrategy<JsonElement> {
+        override val descriptor: SerialDescriptor = SECTIONS_DESCRIPTOR
+
+        override fun deserialize(decoder: Decoder): JsonElement = JsonObject(
+            decoder.entries({ JsonElement.serializer() }) { path, value ->
+                (value as? JsonPrimitive)?.contentOrNull?.let { JsonPrimitive(files.keep(path, it)) } ?: JsonNull
+            },
+        )
+    }
+
+    /** An object's entries, each value read with what [reader] gives for its key and passed through [map] at once. */
+    private fun Decoder.entries(
+        reader: (String) -> DeserializationStrategy<JsonElement>,
+        map: (String, JsonElement) -> JsonElement = { _, value -> value },
+    ): Map<String, JsonElement> {
+        val out = LinkedHashMap<String, JsonElement>()
+        val composite = beginStructure(SECTIONS_DESCRIPTOR)
+        while (true) {
+            val keyIndex = composite.decodeElementIndex(SECTIONS_DESCRIPTOR)
+            if (keyIndex == CompositeDecoder.DECODE_DONE) break
+            val key = composite.decodeStringElement(SECTIONS_DESCRIPTOR, keyIndex)
+            val valueIndex = composite.decodeElementIndex(SECTIONS_DESCRIPTOR)
+            out[key] = map(key, composite.decodeSerializableElement(SECTIONS_DESCRIPTOR, valueIndex, reader(key)))
+        }
+        composite.endStructure(SECTIONS_DESCRIPTOR)
+        return out
     }
 
     private const val FORMAT_INDEX = 0

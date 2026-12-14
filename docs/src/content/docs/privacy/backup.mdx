@@ -267,12 +267,16 @@ due. The Wi-Fi toggle only appears while a ticked location needs a
 connection. A **Folder** is storage on your own device, so it backs up offline
 either way. Picking its folder opens on the folder the location already has, or
 on the last folder you picked for a backup location, not wherever your last
-import or export went. There is one ceiling you don't set, on how much
-of the phone's memory one backup may take: an eighth of what the app may use,
-and never under 16 MB. When the sticker packs, icon packs and imported word
-lists would push the file past it, an automatic run leaves out the largest of
-them first, one at a time, until the rest fits, and backs up everything else.
-The message after the run names what it left out. A manual export never does.
+import or export went. There is one ceiling you don't set, on how much the
+sticker packs, icon packs and imported word lists may add to a backup that goes
+to a server: an eighth of the memory the app may use, and never under 16 MB.
+Past it, an automatic run leaves out the largest of them first, one at a time,
+until the rest fits, and backs up everything else. The message after the run
+names what it left out. A **Folder** location and a manual export carry all your
+stickers and icons, however many there are (new in 0.6.9; up to 0.6.8 they had a
+ceiling as well). When a Folder and a server are both ticked and only the
+server's copy would be too large, the two get separate files. Word lists still
+count against the ceiling everywhere.
 
 Turning **Only while charging** off is worth knowing about for the opposite
 reason. A phone that's only ever charged in the car may never be plugged in

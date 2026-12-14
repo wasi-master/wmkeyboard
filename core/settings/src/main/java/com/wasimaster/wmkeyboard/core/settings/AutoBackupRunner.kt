@@ -81,8 +81,10 @@ object AutoBackupRunner {
      * How much embedded file data one export may carry: an eighth of the heap
      * this process may grow to, never under [MIN_EMBEDDED_BYTES]. The bundle is
      * written a section at a time and sealed a piece at a time (#1080), so
-     * what this bounds is the one section being built, which for stickers is
-     * a tree of base64 strings several times the files' size.
+     * what this bounds in memory is the one section being built, word lists
+     * or vocabulary. Stickers and icons never sit in memory
+     * ([BackupFiles]): for them it is only how much an upload to a server may
+     * carry on every run, and a folder on the phone has no such limit.
      */
     private fun maxEmbeddedBytes(): Long = maxOf(MIN_EMBEDDED_BYTES, Runtime.getRuntime().maxMemory() / 8)
 
@@ -113,18 +115,17 @@ object AutoBackupRunner {
     /**
      * The heavy sections a file export from the settings screen leaves out.
      *
-     * The same rule as the automatic backup's with twice the room: the export
-     * is written as it is encoded rather than built as a string first, and it
-     * runs while the user waits for it rather than inside a keyboard that is
-     * typing. Without any ceiling a large sticker collection made the export
-     * run out of memory and report only that the file could not be written
-     * (#693).
+     * Never the stickers or the icons, however many: they go from disk to the
+     * file one by one. Word lists and vocabulary are built in memory, so for
+     * them the automatic backup's rule holds with twice the room, as the
+     * export runs while the user waits for it rather than inside a keyboard
+     * that is typing (#693).
      */
     fun exportSectionsToDrop(
         repository: SettingsRepository,
         requested: Set<ConfigBackup.Section>,
     ): Set<ConfigBackup.Section> =
-        sectionsToDrop(requested, maxEmbeddedBytes() * 2) { repository.embeddedByteEstimate(setOf(it)) }
+        sectionsToDrop(requested - BackupFiles.SECTIONS, maxEmbeddedBytes() * 2) { repository.embeddedByteEstimate(setOf(it)) }
 
     /** Sections that carry whole files, and so are the ones worth dropping. */
     private val HEAVY_SECTIONS = setOf(
@@ -510,10 +511,21 @@ object AutoBackupRunner {
         // One bundle per distinct choice of contents, in the locations' order:
         // most installs have one, and it is built and checked once however
         // many places get it.
-        val plans: Map<Plan, List<BackupLocation>> = if (frequent) {
+        val chosen: Map<Plan, List<BackupLocation>> = if (frequent) {
             mapOf(Plan.frequent(settings) to targets)
         } else {
             targets.groupBy { Plan.of(settings, settings.contentsOf(it)) }
+        }
+        // A folder on the phone gets the stickers however many there are. A
+        // server's copy has a ceiling, so where that leaves something out the
+        // two are separate files.
+        val plans = chosen.flatMap { (plan, locations) ->
+            val (here, away) = locations.partition { it.type == BackupDestination.FOLDER }
+            if (here.isEmpty() || away.isEmpty() || dropped(repository, plan, away).isEmpty()) {
+                listOf(plan to locations)
+            } else {
+                listOf(plan to here, plan to away)
+            }
         }
         var firstName: String? = null
         val skipped = LinkedHashSet<ConfigBackup.Section>()
@@ -550,6 +562,17 @@ object AutoBackupRunner {
         return Outcome.Done(landed, skipped, failed)
     }
 
+    /** What a bundle of [plan] for [locations] has to leave out. */
+    private fun dropped(
+        repository: SettingsRepository,
+        plan: Plan,
+        locations: List<BackupLocation>,
+    ): Set<ConfigBackup.Section> {
+        val onPhone = locations.all { it.type == BackupDestination.FOLDER }
+        val bounded = if (onPhone) plan.sections - BackupFiles.SECTIONS else plan.sections
+        return sectionsToDrop(bounded, maxEmbeddedBytes()) { repository.embeddedByteEstimate(setOf(it)) }
+    }
+
     /**
      * Builds one bundle of [plan] and copies it to [locations]. The name it
      * got at the first location that took it and the sections it left out,
@@ -572,9 +595,7 @@ object AutoBackupRunner {
         // Drop the bulky sections before building anything, not after: the
         // failure being avoided is an allocation, so noticing it in the
         // finished string would be noticing it too late.
-        val skipped = sectionsToDrop(requested, maxEmbeddedBytes()) { section ->
-            repository.embeddedByteEstimate(setOf(section))
-        }
+        val skipped = dropped(repository, plan, locations)
         val sections = requested - skipped
         if (sections.isEmpty()) return null
 

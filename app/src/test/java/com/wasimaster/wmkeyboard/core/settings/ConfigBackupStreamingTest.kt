@@ -137,6 +137,54 @@ class ConfigBackupStreamingTest {
     }
 
     @Test
+    fun `files go into a section from disk and come out of it one at a time`() = runBlocking {
+        val dir = java.nio.file.Files.createTempDirectory("wmkb-files").toFile()
+        try {
+            // Longer than a piece, and no multiple of three.
+            val big = ByteArray(100_001) { (it * 7).toByte() }
+            val one = File(dir, "one").apply { writeBytes(big) }
+            val two = File(dir, "two").apply { writeBytes(byteArrayOf(1, 2)) }
+            val out = ByteArrayOutputStream()
+            ConfigBackup.encodeSectionsTo(
+                out,
+                1,
+                "",
+                setOf(ConfigBackup.Section.STICKERS, ConfigBackup.Section.EMOJI),
+                files = { section ->
+                    if (section == ConfigBackup.Section.STICKERS) {
+                        linkedMapOf("p/a.webp" to one, "p/gone.webp" to File(dir, "gone"), "p/b.webp" to two)
+                    } else {
+                        emptyMap()
+                    }
+                },
+            ) { section -> payload(section.id) }
+            val text = out.toString(Charsets.UTF_8.name())
+
+            assertTrue(ConfigBackup.isComplete(text.byteInputStream()))
+            // Read as it always was, the files are base64 beside the rest.
+            val plain = requireNotNull(ConfigBackup.decode(text)).sections.getValue(ConfigBackup.Section.STICKERS).jsonObject
+            val encoded = java.util.Base64.getEncoder().encodeToString(big)
+            assertEquals(encoded, plain.getValue("files").jsonObject.getValue("p/a.webp").jsonPrimitive.content)
+            assertEquals(setOf("p/a.webp", "p/b.webp"), plain.getValue("files").jsonObject.keys)
+
+            val aside = File(dir, "restore")
+            RestoredFiles(aside).use { files ->
+                val seen = LinkedHashMap<ConfigBackup.Section, kotlinx.serialization.json.JsonElement>()
+                ConfigBackup.readSections(text.byteInputStream(), files) { section, element -> seen[section] = element }
+                assertEquals(setOf(ConfigBackup.Section.STICKERS, ConfigBackup.Section.EMOJI), seen.keys)
+                val values = seen.getValue(ConfigBackup.Section.STICKERS).jsonObject.getValue("files").jsonObject
+                val back = requireNotNull(RestoredFiles.find(aside, values.getValue("p/a.webp").jsonPrimitive.content))
+                assertTrue(big.contentEquals(back.readBytes()))
+                assertEquals(null, RestoredFiles.find(aside, "wmkb-file:../one"))
+                assertEquals(null, RestoredFiles.find(aside, encoded))
+            }
+            assertTrue(aside.listFiles().orEmpty().isEmpty())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
     fun `a cut bundle is not complete, so nothing is restored from it`() {
         val text = ConfigBackup.encode(1, "", mapOf(ConfigBackup.Section.SETTINGS to payload("s".repeat(5_000))))
         assertFalse(ConfigBackup.isComplete(text.dropLast(3).byteInputStream()))

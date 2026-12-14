@@ -24399,25 +24399,79 @@ class SettingsRepository(private val context: Context) {
      */
     private fun stickerSection(): JsonElement? {
         val manifest = readStore(stickerManifestPath) ?: return null
-        val root = File(context.filesDir, StickerPackStore.DIR_NAME)
-        val files = buildJsonObject {
-            for (pack in StickerPackStore.get(context).packs()) {
-                for (sticker in pack.stickers) {
-                    val file = File(File(root, pack.id), sticker.fileName)
-                    if (!file.isFile) continue
-                    val bytes = runCatching { file.readBytes() }.getOrNull() ?: continue
-                    put(
-                        "${pack.id}/${sticker.fileName}",
-                        JsonPrimitive(Base64.encodeToString(bytes, Base64.NO_WRAP)),
-                    )
-                }
-            }
-        }
+        val files = embedded(stickerFiles())
         if (files.isEmpty()) return null
         return buildJsonObject {
             put("manifest", manifest)
             put("files", files)
         }
+    }
+
+    private fun stickerFiles(): Map<String, File> {
+        val root = File(context.filesDir, StickerPackStore.DIR_NAME)
+        val files = LinkedHashMap<String, File>()
+        for (pack in StickerPackStore.get(context).packs()) {
+            for (sticker in pack.stickers) {
+                val file = File(File(root, pack.id), sticker.fileName)
+                if (file.isFile) files["${pack.id}/${sticker.fileName}"] = file
+            }
+        }
+        return files
+    }
+
+    /** [files] as a section carries them, held whole: for sync, which compares sections. */
+    private fun embedded(files: Map<String, File>): JsonObject = buildJsonObject {
+        for ((path, file) in files) {
+            val bytes = runCatching { file.readBytes() }.getOrNull() ?: continue
+            put(path, JsonPrimitive(Base64.encodeToString(bytes, Base64.NO_WRAP)))
+        }
+    }
+
+    /** The files of one of [BackupFiles.SECTIONS], by the name each has in the bundle. */
+    private fun sectionFiles(section: ConfigBackup.Section): Map<String, File> = when (section) {
+        ConfigBackup.Section.STICKERS -> stickerFiles()
+        ConfigBackup.Section.ICONS -> iconFiles()
+        ConfigBackup.Section.DYNAMIC_STICKERS -> dynStickerFiles()
+        else -> emptyMap()
+    }
+
+    /** One of [BackupFiles.SECTIONS] without its [sectionFiles], which the writer puts in from disk. */
+    private fun sectionWithoutFiles(section: ConfigBackup.Section): JsonElement? = when (section) {
+        ConfigBackup.Section.STICKERS ->
+            readStore(stickerManifestPath)?.takeIf { stickerFiles().isNotEmpty() }
+                ?.let { JsonObject(mapOf("manifest" to it)) }
+        ConfigBackup.Section.ICONS -> {
+            val manifest = readStore(iconManifestPath)?.takeIf { iconFiles().isNotEmpty() }
+            JsonObject(
+                listOfNotNull(manifest?.let { "manifest" to it }, iconLibrarySection()?.let { "library" to it }).toMap(),
+            ).takeIf { it.isNotEmpty() }
+        }
+        ConfigBackup.Section.DYNAMIC_STICKERS ->
+            if (dynStickerFiles().isEmpty()) null else JsonObject(listOfNotNull(dynStickerState()?.let { "state" to it }).toMap())
+        else -> null
+    }
+
+    /** Where a restore keeps the files it is reading; see [RestoredFiles]. */
+    private val restoreDir: File get() = File(context.cacheDir, "restore")
+
+    /** The bytes an entry of a bundle's `files` holds: base64, or a file the restore has put aside. */
+    private fun fileBytes(value: JsonElement): ByteArray? {
+        val text = (value as? JsonPrimitive)?.contentOrNull ?: return null
+        RestoredFiles.find(restoreDir, text)?.let { return runCatching { it.readBytes() }.getOrNull() }
+        return runCatching { Base64.decode(text, Base64.DEFAULT) }.getOrNull()?.takeIf { it.isNotEmpty() }
+    }
+
+    /** Puts an entry of a bundle's `files` at [target], moving it when it is on disk already. */
+    private fun placeFile(value: JsonElement, target: File) {
+        val aside = (value as? JsonPrimitive)?.contentOrNull?.let { RestoredFiles.find(restoreDir, it) }
+        if (aside != null) {
+            target.parentFile?.mkdirs()
+            target.delete()
+            if (aside.renameTo(target)) return
+        }
+        val bytes = fileBytes(value) ?: return
+        target.parentFile?.mkdirs()
+        target.writeBytes(bytes)
     }
 
     /**
@@ -24445,11 +24499,7 @@ class SettingsRepository(private val context: Context) {
                 val target = File(packDir, name)
                 if (packDir.canonicalPath != "$rootPath${File.separator}$packId") continue
                 if (target.canonicalPath != "${packDir.canonicalPath}${File.separator}$name") continue
-                val bytes = (value as? JsonPrimitive)?.contentOrNull
-                    ?.let { runCatching { Base64.decode(it, Base64.DEFAULT) }.getOrNull() }
-                    ?: continue
-                target.parentFile?.mkdirs()
-                target.writeBytes(bytes)
+                placeFile(value, target)
             }
             File(root, "packs.json").writeText(manifest.toString())
             // Whatever the bundle claimed but couldn't deliver is dropped here.
@@ -24472,24 +24522,28 @@ class SettingsRepository(private val context: Context) {
      * switched off, starred, recent) as it is.
      */
     private fun dynStickerSection(): JsonElement? {
-        val dirs = ownDynStickerPackDirs()
-        if (dirs.isEmpty()) return null
-        val files = buildJsonObject {
-            for (dir in dirs) {
-                dir.walkTopDown().filter { it.isFile }.forEach { file ->
-                    val relative = file.relativeTo(dir).invariantSeparatorsPath
-                    val bytes = runCatching { file.readBytes() }.getOrNull() ?: return@forEach
-                    put("${dir.name}/$relative", JsonPrimitive(Base64.encodeToString(bytes, Base64.NO_WRAP)))
-                }
-            }
-        }
-        val stateFile = File(context.filesDir, "${com.wasimaster.wmkeyboard.core.stickers.dynamic.DynStickerStore.DIR_NAME}/state.json")
-        val state = stateFile.takeIf { it.isFile }?.let { runCatching { Json.parseToJsonElement(it.readText()) }.getOrNull() }
+        val files = dynStickerFiles()
+        if (files.isEmpty()) return null
         return buildJsonObject {
-            put("files", files)
-            state?.let { put("state", it) }
+            put("files", embedded(files))
+            dynStickerState()?.let { put("state", it) }
         }
     }
+
+    private fun dynStickerFiles(): Map<String, File> {
+        val files = LinkedHashMap<String, File>()
+        for (dir in ownDynStickerPackDirs()) {
+            dir.walkTopDown().filter { it.isFile }.forEach { file ->
+                files["${dir.name}/${file.relativeTo(dir).invariantSeparatorsPath}"] = file
+            }
+        }
+        return files
+    }
+
+    private fun dynStickerState(): JsonElement? =
+        File(context.filesDir, "${com.wasimaster.wmkeyboard.core.stickers.dynamic.DynStickerStore.DIR_NAME}/state.json")
+            .takeIf { it.isFile }
+            ?.let { runCatching { Json.parseToJsonElement(it.readText()) }.getOrNull() }
 
     /**
      * Puts a bundle's dynamic sticker packs back, replacing packs of the same
@@ -24509,11 +24563,7 @@ class SettingsRepository(private val context: Context) {
                 if (parts.size !in 2..DYN_STICKER_PATH_DEPTH || parts.any { !SAFE_STICKER_NAME.matches(it) }) continue
                 val target = File(root, parts.joinToString(File.separator))
                 if (!target.canonicalPath.startsWith(rootPath + File.separator + parts[0] + File.separator)) continue
-                val bytes = (value as? JsonPrimitive)?.contentOrNull
-                    ?.let { runCatching { Base64.decode(it, Base64.DEFAULT) }.getOrNull() }
-                    ?: continue
-                target.parentFile?.mkdirs()
-                target.writeBytes(bytes)
+                placeFile(value, target)
             }
             (section["state"] as? JsonObject)?.let { state ->
                 File(root.parentFile, "state.json").writeText(state.toString())
@@ -24686,29 +24736,27 @@ class SettingsRepository(private val context: Context) {
         val library = iconLibrarySection()
         val manifest = readStore(iconManifestPath)
             ?: return library?.let { buildJsonObject { put("library", it) } }
-        val store = IconPackStore.get(context)
-        val root = File(context.filesDir, IconPackStore.DIR_NAME)
-        val files = buildJsonObject {
-            for (pack in store.packs()) {
-                for (slot in pack.slots) {
-                    val file = store.fileFor(pack.id, slot) ?: continue
-                    if (!file.isFile) continue
-                    val bytes = runCatching { file.readBytes() }.getOrNull() ?: continue
-                    // The file's own name: a raster icon is `slot.png`, and
-                    // carried as `slot.svg` it would come back unreadable.
-                    put(
-                        "${pack.id}/${file.name}",
-                        JsonPrimitive(Base64.encodeToString(bytes, Base64.NO_WRAP)),
-                    )
-                }
-            }
-        }
+        val files = embedded(iconFiles())
         if (files.isEmpty()) return library?.let { buildJsonObject { put("library", it) } }
         return buildJsonObject {
             put("manifest", manifest)
             put("files", files)
             library?.let { put("library", it) }
         }
+    }
+
+    private fun iconFiles(): Map<String, File> {
+        val store = IconPackStore.get(context)
+        val files = LinkedHashMap<String, File>()
+        for (pack in store.packs()) {
+            for (slot in pack.slots) {
+                val file = store.fileFor(pack.id, slot)?.takeIf { it.isFile } ?: continue
+                // The file's own name: a raster icon is `slot.png`, and
+                // carried as `slot.svg` it would come back unreadable.
+                files["${pack.id}/${file.name}"] = file
+            }
+        }
+        return files
     }
 
     /**
@@ -24780,9 +24828,7 @@ class SettingsRepository(private val context: Context) {
                 if (parts.size != 2) continue
                 val (packId, name) = parts
                 if (!SAFE_ICON_NAME.matches(packId) || !SAFE_ICON_FILE.matches(name)) continue
-                val bytes = (value as? JsonPrimitive)?.contentOrNull
-                    ?.let { runCatching { Base64.decode(it, Base64.DEFAULT) }.getOrNull() }
-                    ?: continue
+                val bytes = fileBytes(value) ?: continue
                 // Backups before 0.6.6 named a raster icon `slot.svg`: give it
                 // back the extension its bytes say it is.
                 val raster = RasterIcons.formatOf(bytes)
@@ -25166,7 +25212,8 @@ class SettingsRepository(private val context: Context) {
      * [exportConfig] written straight to [out], never held whole as a string
      * (#693), and built one section at a time: each is encoded and let go of
      * before the next is read in, so the heap holds the largest section
-     * rather than all of them (#1080).
+     * rather than all of them (#1080). Stickers and icons go from disk to
+     * [out] a file at a time, so how many there are does not matter.
      */
     suspend fun exportConfigTo(
         out: java.io.OutputStream,
@@ -25178,8 +25225,12 @@ class SettingsRepository(private val context: Context) {
         /** Whether the caller encrypts the file; see [exportSections]. */
         encrypted: Boolean = false,
     ) {
-        ConfigBackup.encodeSectionsTo(out, appVersion, appVersionName, sections) { section ->
-            exportSections(setOf(section), includeSecrets, excludeKeys, encrypted)[section]
+        ConfigBackup.encodeSectionsTo(out, appVersion, appVersionName, sections, files = ::sectionFiles) { section ->
+            if (section in BackupFiles.SECTIONS) {
+                sectionWithoutFiles(section)
+            } else {
+                exportSections(setOf(section), includeSecrets, excludeKeys, encrypted)[section]
+            }
         }
     }
 
@@ -25420,12 +25471,14 @@ class SettingsRepository(private val context: Context) {
             val restored = ArrayList<ConfigBackup.Section>()
             var settingsFailed = false
             var appVersion: Int? = null
-            kotlinx.coroutines.coroutineScope {
+            // What a restore that was killed left there.
+            restoreDir.deleteRecursively()
+            RestoredFiles(restoreDir).use { files -> kotlinx.coroutines.coroutineScope {
                 val parsed = kotlinx.coroutines.channels.Channel<Pair<ConfigBackup.Section, JsonElement>>()
                 val reader = launch(Dispatchers.IO) {
                     try {
                         appVersion = open().buffered().use { input ->
-                            ConfigBackup.readSections(input) { section, element ->
+                            ConfigBackup.readSections(input, files) { section, element ->
                                 // Blocks the parser until the section before
                                 // is applied: one in hand, one being parsed.
                                 parsed.trySendBlocking(section to element).getOrThrow()
@@ -25471,7 +25524,7 @@ class SettingsRepository(private val context: Context) {
             val listed = ArrayList<SelectiveRestore.Listed>()
             runCancellable {
                 open().buffered().use { input ->
-                    ConfigBackup.readSections(input) { section, element ->
+                    ConfigBackup.readSections(input, BackupFileValues.NAMES_ONLY) { section, element ->
                         val count = describeConfig(ConfigBackup.Parsed(0, mapOf(section to element)))[section] ?: 0
                         val here = runCatching { hereForMerge(section, prefs) }.getOrNull()
                         listed += SelectiveRestore.list(section, element, count, here)
@@ -25571,7 +25624,7 @@ class SettingsRepository(private val context: Context) {
             val counts = LinkedHashMap<ConfigBackup.Section, Int>()
             var hasSecrets = false
             val appVersion = open().buffered().use { input ->
-                ConfigBackup.readSections(input) { section, element ->
+                ConfigBackup.readSections(input, BackupFileValues.NAMES_ONLY) { section, element ->
                     val one = ConfigBackup.Parsed(0, mapOf(section to element))
                     counts += describeConfig(one)
                     hasSecrets = hasSecrets || configContainsSecrets(one)
