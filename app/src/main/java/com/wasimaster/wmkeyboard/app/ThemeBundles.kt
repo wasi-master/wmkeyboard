@@ -3,6 +3,8 @@ package com.wasimaster.wmkeyboard.app
 import android.content.Context
 import android.net.Uri
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.settings.withPhotoOnShow
 import com.wasimaster.wmkeyboard.core.theme.ThemeCodec
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.core.theme.embeddedImageCount
@@ -16,6 +18,7 @@ import com.wasimaster.wmkeyboard.core.util.requireOutputStream
 import java.io.File
 import java.io.FilterOutputStream
 import java.io.OutputStream
+import kotlinx.coroutines.flow.first
 
 /**
  * A zip of theme files, as Export selected writes it ([PackBundle]), read for
@@ -103,17 +106,27 @@ internal fun StringBuilder.appendLostPictures(context: Context, lost: Int, messa
     if (lost > 0) append("\n\n").append(context.resources.getQuantityString(message, lost, lost))
 }
 
+/** Each theme with the photo the rotation shows on it, where it has none of its own; see [withPhotoOnShow]. */
+internal suspend fun List<ThemeSpec>.withPhotosOnShow(repository: SettingsRepository): List<ThemeSpec> {
+    val settings = repository.settings.first()
+    val states = repository.photoRotationStates.first()
+    return map { theme ->
+        theme.withPhotoOnShow(states, settings.photoBackground, settings.keyboardThemeId) { File(it).isFile }
+    }
+}
+
 /** Writing themes to files, and what there is to say about it afterwards. */
 internal object ThemeExport {
 
     /**
      * [theme] written to [out] with its pictures inside, naming [openLook] as
-     * the look to switch to. Answers how many pictures could not be read.
+     * the look to switch to, and with [setup] the fonts, icons and shapes the
+     * settings add. Answers how many pictures could not be read.
      */
-    fun write(theme: ThemeSpec, openLook: Int, out: OutputStream): Int {
+    fun write(theme: ThemeSpec, openLook: Int, out: OutputStream, setup: ThemeSetup? = null): Int {
         val wanted = theme.localImagePaths().size
-        val packed = theme.withEmbeddedImages()
-        ThemeCodec.encodeFileTo(packed, out, openLook)
+        val packed = (setup?.filled(theme) ?: theme).withEmbeddedImages()
+        ThemeCodec.encodeFileTo(setup?.embedInto(packed) ?: packed, out, openLook)
         return (wanted - packed.embeddedImageCount()).coerceAtLeast(0)
     }
 

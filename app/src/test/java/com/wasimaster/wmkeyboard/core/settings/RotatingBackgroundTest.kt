@@ -277,6 +277,32 @@ class RotatingBackgroundTest {
         )
     }
 
+    // ---- into a theme file --------------------------------------------
+
+    private val rotateAll = PhotoBackgroundSettings(rotateEnabled = true, scope = RotationScope.ALL_THEMES)
+
+    @Test
+    fun `an exported look without a picture takes the photo on show`() {
+        val theme = ThemeSpec(id = "a", name = "A", backgroundImageLandscape = "/wide.img")
+        val out = theme.withPhotoOnShow(mapOf("a" to rotating()), rotateAll, "a") { true }
+        assertEquals("/files/theme_photos/p1.img", out.backgroundImage)
+        assertEquals("/wide.img", out.backgroundImageLandscape)
+    }
+
+    @Test
+    fun `an exported look keeps the picture it was given`() {
+        val theme = ThemeSpec(id = "a", name = "A", backgroundImage = "/own.img")
+        assertEquals(theme, theme.withPhotoOnShow(mapOf("a" to rotating()), rotateAll, "a") { true })
+    }
+
+    @Test
+    fun `an exported look takes no photo that is gone or not on show`() {
+        val theme = ThemeSpec(id = "a", name = "A")
+        val states = mapOf("a" to rotating())
+        assertEquals(theme, theme.withPhotoOnShow(states, rotateAll, "a") { false })
+        assertEquals(theme, theme.withPhotoOnShow(states, rotateAll.copy(rotateEnabled = false), "a") { true })
+    }
+
     // ---- the stored map -----------------------------------------------
 
     @Test

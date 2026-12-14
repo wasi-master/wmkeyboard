@@ -163,6 +163,30 @@ fun ThemeSpec.withRotation(state: RotationState?, settings: PhotoBackgroundSetti
 }
 
 /**
+ * The family as its file should hold it: a look with no background of its own
+ * that the rotation is showing a photo on takes that photo along. Without it
+ * the file had the colours and no picture, and the theme came out plain on the
+ * other phone (#1825). A look with a picture of its own keeps that one, since
+ * that is what the user gave it. [fileExists] says whether a path can be read.
+ */
+fun ThemeSpec.withPhotoOnShow(
+    states: Map<String, RotationState>,
+    settings: PhotoBackgroundSettings,
+    activeThemeId: String,
+    fileExists: (String) -> Boolean,
+): ThemeSpec {
+    fun one(look: ThemeSpec): ThemeSpec {
+        if (look.backgroundImage?.let(fileExists) == true || !settings.rotates(look.id, activeThemeId)) return look
+        val state = states[look.id]?.takeIf { it.imagePath?.let(fileExists) == true } ?: return look
+        return look.withRotation(state, settings).copy(
+            backgroundImageLandscape = look.backgroundImageLandscape,
+            backgroundPhotoLandscape = look.backgroundPhotoLandscape,
+        )
+    }
+    return one(this).copy(variants = variants.map(::one))
+}
+
+/**
  * Every custom theme with its rotating photo in place. Themes that are not
  * rotating come back untouched, so this is a no-op for anyone not using the
  * feature.

@@ -1412,7 +1412,10 @@ fun ThemesScreen(
         pendingExport = null
         if (uri != null) {
             scope.launch {
-                withContext(Dispatchers.IO) { ThemeExport.toFile(context, uri, theme, openLook) }?.let { message = it }
+                withContext(Dispatchers.IO) {
+                    val full = listOf(theme).withPhotosOnShow(repository).single()
+                    ThemeExport.toFile(context, uri, full, openLook)
+                }?.let { message = it }
             }
         }
     }
@@ -1430,11 +1433,12 @@ fun ThemesScreen(
         scope.launch {
             var lost = 0
             val ok = withContext(Dispatchers.IO) {
+                val full = themes.withPhotosOnShow(repository)
                 runCatching {
                     context.contentResolver.requireOutputStream(uri).use { out ->
                         PackBundle.write(
                             out,
-                            themes.map { theme ->
+                            full.map { theme ->
                                 "${theme.name.ifBlank { "theme" }}.${ThemeCodec.FILE_EXTENSION}" to { stream: java.io.OutputStream ->
                                     lost += ThemeExport.write(theme, openLook = 0, out = stream)
                                 }
