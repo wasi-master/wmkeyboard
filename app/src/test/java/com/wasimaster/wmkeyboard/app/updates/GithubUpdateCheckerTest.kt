@@ -108,6 +108,22 @@ class GithubUpdateCheckerTest {
     }
 
     @Test
+    fun `an unchanged list that cannot be read back is asked for in full at once`() {
+        var etag: String? = "W/abc"
+        val unreadable = object : ReleaseCache {
+            override fun read(): String? = null
+            override fun write(body: String) = Unit
+            override fun exists() = true
+            override fun clear() = Unit
+        }
+        val fetcher = FakeFetcher(FetchResult.NotModified, FetchResult.Fresh(body(), "W/def"))
+        val outcome = check(GithubUpdateChecker(fetcher, unreadable), storedEtag = "W/abc", onEtag = { etag = it })
+        assertEquals(14, (outcome as CheckOutcome.Available).candidate.versionCode)
+        assertEquals(listOf("W/abc", null), fetcher.etagsSent)
+        assertEquals("W/def", etag)
+    }
+
+    @Test
     fun `being rate limited carries the time to wait`() {
         val outcome = check(
             GithubUpdateChecker(FakeFetcher(FetchResult.RateLimited(9_999L)), FakeCache()),

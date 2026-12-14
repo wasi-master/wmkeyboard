@@ -62,7 +62,9 @@ internal object ApkInstall {
         }
         val ours = signerHashes(installed)
         val theirs = signerHashes(archive)
-        if (ours.isEmpty() || theirs.isEmpty() || ours != theirs) {
+        // An empty set is "could not read it", not "someone else's key".
+        // Android compares the two itself when it installs.
+        if (ours.isNotEmpty() && theirs.isNotEmpty() && ours != theirs) {
             DebugLog.w(TAG, "release is signed with a different key than this install")
             return InstallPrecheck.Rejected(UpdateFailure.SIGNATURE_MISMATCH)
         }
@@ -170,11 +172,16 @@ internal object ApkInstall {
     // getPackageArchiveInfo takes plain int flags on every level this app
     // supports, and unlike getPackageInfo it was never deprecated in favour of
     // the PackageInfoFlags overload.
+    //
+    // Both flags on 9 and later. On Android 9 and 10 getPackageArchiveInfo
+    // reads an APK's certificates only when GET_SIGNATURES is among them, so
+    // with the newer flag alone every update looked unsigned there, was called
+    // a different key and deleted (#1877).
     @SuppressLint("PackageManagerGetSignatures")
     @Suppress("DEPRECATION")
     private fun signingFlags(): Int =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            PackageManager.GET_SIGNING_CERTIFICATES
+            PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
         } else {
             PackageManager.GET_SIGNATURES
         }
@@ -193,7 +200,7 @@ internal object ApkInstall {
                 // apkContentsSigners, not signingCertificateHistory: the
                 // question is who signed this file, not who ever signed a
                 // version of it.
-                info.signingInfo?.apkContentsSigners
+                info.signingInfo?.apkContentsSigners ?: info.signatures
             } else {
                 info.signatures
             }

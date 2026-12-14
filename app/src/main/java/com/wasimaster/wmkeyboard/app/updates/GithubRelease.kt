@@ -59,8 +59,7 @@ internal object GithubReleases {
      *
      * The list, not `/releases/latest`: that endpoint hides pre-releases, and
      * offering those is a setting. Five is enough to find the newest release
-     * that actually carries a file for this device, and small enough that the
-     * response stays a few kilobytes.
+     * that actually carries a file for this device.
      */
     const val LIST_URL = "https://api.github.com/repos/$REPO/releases?per_page=5"
 
@@ -102,8 +101,13 @@ internal object GithubReleases {
     /** Longest release-notes text worth showing. Anything past this is a mistake. */
     const val MAX_NOTES_CHARS = 16_384
 
-    /** Longest release list worth reading. Five releases are a few kilobytes. */
-    const val MAX_LIST_BYTES = 512L * 1024
+    /**
+     * Longest release list worth reading. Five releases came to 760 KB in
+     * December 2026: each carries some seventy files and its whole notes. At
+     * 512 KB the stored list was never read back, so every second check failed
+     * (#1877).
+     */
+    const val MAX_LIST_BYTES = 8L * 1024 * 1024
 }
 
 /** Turns GitHub's JSON into releases, or into nothing. */
