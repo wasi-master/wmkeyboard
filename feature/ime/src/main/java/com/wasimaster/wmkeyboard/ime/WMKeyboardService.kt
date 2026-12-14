@@ -37984,9 +37984,14 @@ open class WMKeyboardService : InputMethodService() {
             // Drop emoji the device can't draw, then apply the default skin tone
             // (filter first — the hidden set is keyed by the neutral base).
             val hidden = _uiState.value.hiddenEmoji
+            // The emoji just picked off the strip leads, for another tap
+            // (#1365). [nextWordStrip] has it too, but the pass a pick starts
+            // is this one, and it used to put up a row without it.
+            val again = if (typed.isEmpty()) repeatEmojiHere() else emptyList()
             val shownEmojis = emojis
                 .let { list -> if (hidden.isEmpty()) list else list.filterNot { it in hidden } }
                 .map { applyEmojiTone(it) }
+                .let { list -> if (again.isEmpty()) list else (again + list).distinct() }
             // Quick-punctuation rides the tail beside the word candidates, but
             // only when there are candidates to ride (otherwise the strip is
             // idle and flips to the toolbar) and no emoji prediction is actually
@@ -38096,8 +38101,9 @@ open class WMKeyboardService : InputMethodService() {
             val undo = undoChain.lastOrNull()?.typed?.takeIf { typed.isEmpty() }
             // Nothing typed after a sentence end or a line break: these are
             // openers, which rest behind the toolbar like the ones at the start
-            // of the field (#889).
-            val openers = typed.isEmpty() && previousWord == WordContext.SENTENCE_START
+            // of the field (#889). Not with an emoji kept for another tap: it
+            // stands alone in the field when it took the only word's place.
+            val openers = typed.isEmpty() && previousWord == WordContext.SENTENCE_START && again.isEmpty()
             val stripTyped = typed.takeIf { it.isNotEmpty() && !state.composer.isTransliterating }
             // Which of the words nothing knows (#1098). Between words the
             // strip predicts from what it has learned, so there is nothing
