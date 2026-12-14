@@ -13454,6 +13454,12 @@ data class SuggestionStripSettings(
      */
     val wordPairsOffLangs: Set<String> = emptySet(),
     /**
+     * Languages whose own words stay off the strip, which then offers only
+     * what the languages under "Also suggest from" have (#1685). Counts only
+     * while one of those is picked: see [secondariesOnlyFor].
+     */
+    val secondariesOnlyLangs: Set<String> = emptySet(),
+    /**
      * Next-word suggestions: the words the strip offers after a space, and
      * whether the punctuation marks ride beside them. One switch for what
      * [wordPairsOffLangs] and the punctuation row each do in part.
@@ -13695,6 +13701,10 @@ data class SuggestionStripSettings(
      * opposed to the user's imported lists alone. See [importedOnlyLangs].
      */
     fun shippedDictionaryEnabledFor(langId: String): Boolean = langId !in importedOnlyLangs
+
+    /** Whether the strip leaves out [langId]'s own words, [others] being the languages it also suggests from. */
+    fun secondariesOnlyFor(langId: String, others: List<String>?): Boolean =
+        langId in secondariesOnlyLangs && !others.isNullOrEmpty()
 
     /** Whether predictions read [langId]'s downloaded word-pair data. */
     fun wordPairsEnabledFor(langId: String): Boolean = langId !in wordPairsOffLangs
@@ -14483,6 +14493,7 @@ class SettingsRepository(private val context: Context) {
         private val RAW_KEYS_CHIP_OFF_LANGS = stringSetPreferencesKey("raw_keys_chip_off_langs")
         private val IMPORTED_ONLY_LANGS = stringSetPreferencesKey("imported_only_langs")
         private val WORD_PAIRS_OFF_LANGS = stringSetPreferencesKey("word_pairs_off_langs")
+        private val SECONDARIES_ONLY_LANGS = stringSetPreferencesKey("secondary_languages_only")
         private val NEXT_WORD_SUGGESTIONS = stringPreferencesKey("next_word_suggestions")
         private val NEXT_WORD_AMOUNT = stringPreferencesKey("next_word_amount")
         private val WORD_MENU_ITEMS = stringSetPreferencesKey("word_menu_items")
@@ -17860,6 +17871,8 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.suggestionStrip.importedOnlyLangs,
             wordPairsOffLangs = p[WORD_PAIRS_OFF_LANGS]
                 ?: defaults.suggestionStrip.wordPairsOffLangs,
+            secondariesOnlyLangs = p[SECONDARIES_ONLY_LANGS]
+                ?: defaults.suggestionStrip.secondariesOnlyLangs,
             nextWords = p[NEXT_WORD_SUGGESTIONS]
                 ?.let { runCatching { NextWordSuggestions.valueOf(it) }.getOrNull() }
                 ?: defaults.suggestionStrip.nextWords,
@@ -27337,6 +27350,13 @@ class SettingsRepository(private val context: Context) {
         editPrefs {
             val off = it[IMPORTED_ONLY_LANGS].orEmpty()
             it[IMPORTED_ONLY_LANGS] = if (enabled) off - langId else off + langId
+        }
+
+    /** Keeps [langId]'s own words off the strip, or lets them back on (#1685). */
+    suspend fun setSecondariesOnly(langId: String, only: Boolean) =
+        editPrefs {
+            val on = it[SECONDARIES_ONLY_LANGS].orEmpty()
+            it[SECONDARIES_ONLY_LANGS] = if (only) on + langId else on - langId
         }
 
     /** Turn one language's downloaded word-pair data on or off. */

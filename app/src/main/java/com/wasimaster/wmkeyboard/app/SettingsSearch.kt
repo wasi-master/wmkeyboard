@@ -1595,6 +1595,7 @@ private fun SearchStrings.languageRows(): List<SettingsSearchEntry> {
         row(R.string.languages_translit_hints_row_title),
         row(R.string.languages_phonetic_strip_fixed_title),
         row(R.string.languages_raw_keys_chip_title, R.string.languages_raw_keys_chip_subtitle),
+        row(R.string.languages_secondary_only_title, R.string.languages_secondary_only_subtitle),
         row(R.string.languages_khipro_semicolon_title, R.string.languages_khipro_semicolon_subtitle),
         row(R.string.languages_phonetic_strip_source_title, R.string.languages_phonetic_strip_source_subtitle),
         row(R.string.languages_phonetic_candidates_title, R.string.languages_phonetic_candidates_subtitle),

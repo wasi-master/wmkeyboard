@@ -201,6 +201,7 @@
     <string name="search_kw_languages_fancy_arrange">hide reorder styles fancy</string>
     <string name="search_kw_languages_translit_hints_row">transliteration phonetic romanized</string>
     <string name="search_kw_languages_phonetic_strip_fixed">avro ridmik suggestion strip order fixed pinned english typed word</string>
+    <string name="search_kw_languages_secondary_only">block hide stop suggestions from one language words vietnamese only english</string>
     <string name="search_kw_languages_raw_keys_chip">khipro raw input typed roman latin modifier suggestion</string>
     <string name="search_kw_languages_khipro_semicolon">semicolon dari danda separator spacebar move swap position left right bangla</string>
     <string name="search_kw_languages_phonetic_candidates">candidates dropdown suffix bar row suggestions bangla</string>

@@ -1677,6 +1677,19 @@ internal fun LanguageDetailScreen(
                     }
                 }
             }
+            // Only where the strip completes the letters typed: a phonetic
+            // layout's readings are this language's words, and what it types.
+            if (secondaries.isNotEmpty() && composers.any { it in SPELLING_COMPOSERS }) {
+                item(level = SettingLevel.STANDARD) {
+                    ToggleSetting(
+                        R.string.languages_secondary_only_title,
+                        stringResource(R.string.languages_secondary_only_subtitle),
+                        settings.watch { langId in it.suggestionStrip.secondariesOnlyLangs },
+                        info = stringResource(R.string.languages_secondary_only_info, lang.englishName),
+                        default = langId in SettingsDefaults.suggestionStrip.secondariesOnlyLangs,
+                    ) { scope.launch { repository.setSecondariesOnly(langId, it) } }
+                }
+            }
         }
         // English typed on this language's phonetic layout (Avro, Hindi
         // phonetic). Only with English picked just above: without it the rule
@@ -2025,6 +2038,12 @@ private val FLEX_FILLABLE_PACKS = setOf("cangjie", "stroke", "wubi")
  * on the next field focus). A pack with no hosting URL yet shows "Not available
  * yet" with its download disabled.
  */
+/** The composers that write the letters typed, whose strip completes them, rather than read them as another script. */
+private val SPELLING_COMPOSERS = setOf(
+    ComposerType.NONE, ComposerType.DEAD_KEY, ComposerType.INDIC_CLUSTER, ComposerType.HANGUL,
+    ComposerType.TELEX, ComposerType.VNI,
+)
+
 /** Languages whose packs convert nothing as you type, so the candidate rows have nothing to do. */
 private val NO_CONVERSION_LANGUAGES = setOf("ko", "braille", "he", "ar", "tr", "ru")
 

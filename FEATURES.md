@@ -871,6 +871,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Layouts toggles — One switch per layout; the last enabled layout across the whole set cannot be turned off
     - Numerals — Two buttons - the language's own digits or 0-9 - hidden for languages already on Latin digits
     - Also suggest from — Blend other enabled languages' words into this language's suggestions
+    - Leave this language's words off the strip — Only the other languages' words, for someone who wants English suggestions on a Vietnamese keyboard
     - Clusters — Conjunct-aware backspace, with a real sample cluster per script (ক্ষ, क्ष, ක්ෂ)
     - Spellings — Use-known-spellings toggle, shown only for languages with a spelling map (currently bn)
     - Dictionary / Emoji / CJK conversion groups — Word list, emoji keyword pack, n-gram pack downloads with a combined size prompt

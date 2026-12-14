@@ -1169,6 +1169,27 @@ class SuggestionEngine(
     var toneFormsFirst: Boolean = false
 
     /**
+     * Whether the strip leaves out the words of the language typed and offers
+     * only the ones its other languages have (#1685). The lists stay loaded,
+     * so what is typed still counts as a word and is left alone; only
+     * [suggest] answers differently.
+     */
+    @Volatile
+    var ownWordsHidden: Boolean = false
+
+    /** Whether [word], offered for [composing], is another language's, the user's own, or no word at all. */
+    private fun offeredWithoutOwn(word: String, composing: String): Boolean {
+        if (word.isEmpty() || word == composing || word.none(Char::isLetter)) return true
+        if (' ' in word) return word.split(' ').all { offeredWithoutOwn(it, composing) }
+        val lower = word.lowered()
+        if (languagesOwning(lower).any { it != primaryLanguageId }) return true
+        if (userLexicon.isAddedByHand(word) || contacts.contains(lower) || apps.contains(lower)) return true
+        // A reading of another language's phonetic scheme (मराठी for `marathi`).
+        return composing.isNotEmpty() && Character.UnicodeScript.of(word.codePointAt(0)) !=
+            Character.UnicodeScript.of(composing.codePointAt(0))
+    }
+
+    /**
      * The tone style Vietnamese words are offered in while Vietnamese is the
      * language typed ([VietnameseTones]): true for the old one (hòa), false
      * for the new one (hoà). Both spellings count as one word then. Null, the
@@ -4869,6 +4890,9 @@ class SuggestionEngine(
          */
         private const val OCTOPUS_CORRECTION_DEPTH = 5
 
+        /** How much deeper a list is asked for when [ownWordsHidden] cuts most of it. */
+        private const val OWN_WORDS_DEPTH = 6
+
         /** How many readings of an ambiguous buffer dense mode fans out from. */
         private const val OCTOPUS_AMBIGUOUS_HEADS = 3
 
@@ -4922,6 +4946,34 @@ class SuggestionEngine(
         completionLanguage: String? = null,
         spellSuggestions: Boolean = allowRerank,
     ): List<String> {
+        // A phonetic layout's readings and the words a set of keys spells are
+        // what a space commits, so those lists are never cut.
+        val cut = ownWordsHidden && completionLanguage == null && keys?.isAmbiguous != true &&
+            phoneticBackend(phoneticLanguage) == null
+        val ranked = suggestAll(
+            composing, previousWord, phoneticLanguage, if (cut) limit * OWN_WORDS_DEPTH else limit, touch,
+            previousWord2, recentWords, allowRerank, keys, previousWord3, phoneticSlots, completionLanguage,
+            spellSuggestions,
+        )
+        return if (cut) ranked.filter { offeredWithoutOwn(it, composing) }.take(limit) else ranked
+    }
+
+    /** [suggest] before [ownWordsHidden] has its say. */
+    private fun suggestAll(
+        composing: String,
+        previousWord: String?,
+        phoneticLanguage: String? = null,
+        limit: Int,
+        touch: List<TouchPoint?>? = null,
+        previousWord2: String? = null,
+        recentWords: List<String> = emptyList(),
+        allowRerank: Boolean = false,
+        keys: KeySets? = null,
+        previousWord3: String? = null,
+        phoneticSlots: Int = DEFAULT_PHONETIC_SLOTS,
+        completionLanguage: String? = null,
+        spellSuggestions: Boolean = allowRerank,
+    ): List<String> {
         if (composing.isEmpty()) {
             return nextWords(previousWord, previousWord2, limit, previousWord3)
         }
@@ -4930,7 +4982,7 @@ class SuggestionEngine(
         }
         phoneticBackend(phoneticLanguage)?.let { backend ->
             val latinCompletions = {
-                suggest(
+                suggestAll(
                     composing, previousWord, phoneticLanguage = null, limit = limit, touch = touch,
                     previousWord2 = previousWord2, recentWords = recentWords, keys = keys,
                     previousWord3 = previousWord3,

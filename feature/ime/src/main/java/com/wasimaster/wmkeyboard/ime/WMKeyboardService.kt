@@ -3901,6 +3901,10 @@ open class WMKeyboardService : InputMethodService() {
         settings.secondaryLanguages[langId].orEmpty()
             .filter { it != langId && PhoneticSchemes.forLanguage(it) != null }
 
+    /** Whether the strip leaves out [langId]'s own words while it is typed (#1685). */
+    private fun ownWordsHidden(settings: KeyboardSettings, langId: String): Boolean =
+        settings.suggestionStrip.secondariesOnlyFor(langId, settings.secondaryLanguages[langId])
+
     /**
      * Builds the backend of every phonetic language [extraPhoneticWanted]
      * names and hands them to the engine, with the romanization a swipe over
@@ -6856,6 +6860,7 @@ open class WMKeyboardService : InputMethodService() {
                 suggestionEngine?.autocorrectSplits = settings.suggestionStrip.autocorrectSplits
                 suggestionEngine?.stripSplits = settings.suggestionStrip.stripSplits
                 suggestionEngine?.toneFormsFirst = settings.vietnamese.formsFirst
+                suggestionEngine?.ownWordsHidden = ownWordsHidden(settings, _uiState.value.language.id)
                 suggestionEngine?.oldToneStyle = settings.vietnamese.oldToneStyle
                 suggestionEngine?.digitSlipCorrections = digitSlipsOn(settings)
                 suggestionEngine?.apostropheFixes = settings.autoText.apostrophe
@@ -7543,6 +7548,7 @@ open class WMKeyboardService : InputMethodService() {
                 val lang = _uiState.value.language
                 englishSources = lang.isEnglish
                 primaryLanguageId = lang.id
+                ownWordsHidden = ownWordsHidden(_uiState.value.settings, lang.id)
                 compoundLexiconFor = ::loadCompoundLexicon
                 importedHolds = { word -> importedLists.values.any { it.contains(word) } }
                 customDictionary = primaryWordLists(lang.id, customTries)
@@ -25871,6 +25877,7 @@ open class WMKeyboardService : InputMethodService() {
         // through its own transliteration path either way.
         engine.englishSources = lang.isEnglish
         engine.primaryLanguageId = lang.id
+        engine.ownWordsHidden = ownWordsHidden(settings, lang.id)
         // Imported word lists are per language, so the active one follows the
         // mode: a French list never reaches English.
         engine.customDictionary = primaryWordLists(lang.id, customDictionaries)
@@ -37994,7 +38001,9 @@ open class WMKeyboardService : InputMethodService() {
             // only when sure of every word (#1291). In the strip's last slot,
             // where it shows without taking the next word's place; at the end
             // of the list it was seldom drawn at all.
-            val completed = if (typed.isEmpty() && state.settings.suggestionStrip.phraseCompletion && state.allowsTypingIntelligence) {
+            val completed = if (typed.isEmpty() && state.settings.suggestionStrip.phraseCompletion && state.allowsTypingIntelligence &&
+                !engine.ownWordsHidden
+            ) {
                 val back1 = previousWord
                 val back2 = previousWord2
                 withContext(suggestionDispatcher) { engine.phraseCompletion(previousWord = back1, previousWord2 = back2) }

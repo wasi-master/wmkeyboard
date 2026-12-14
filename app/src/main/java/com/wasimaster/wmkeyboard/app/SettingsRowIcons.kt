@@ -2894,6 +2894,7 @@ internal object SettingsRowIcons {
 
         // ---- Layout and keys ----
         put(R.string.layout_number_row_hints_title) { Icons.Outlined.Tag }
+        put(R.string.languages_secondary_only_title) { Icons.Outlined.VisibilityOff }
         put(R.string.layout_editor_flick_icon_title) { Icons.Outlined.Image }
         put(R.string.layout_fill_rows_title) { Icons.Outlined.ViewStream }
         put(R.string.layout_letters_rows_title) { Icons.Outlined.CallToAction }

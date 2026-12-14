@@ -196,6 +196,7 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.languages_translit_hints_row_title, R.string.search_kw_languages_translit_hints_row)
     put(R.string.languages_phonetic_strip_fixed_title, R.string.search_kw_languages_phonetic_strip_fixed)
     put(R.string.languages_raw_keys_chip_title, R.string.search_kw_languages_raw_keys_chip)
+    put(R.string.languages_secondary_only_title, R.string.search_kw_languages_secondary_only)
     put(R.string.languages_khipro_semicolon_title, R.string.search_kw_languages_khipro_semicolon)
     put(R.string.languages_phonetic_candidates_title, R.string.search_kw_languages_phonetic_candidates)
     put(R.string.languages_neural_phonetic_title, R.string.search_kw_languages_neural_phonetic)

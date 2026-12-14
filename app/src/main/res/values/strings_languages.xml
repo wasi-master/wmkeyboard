@@ -449,6 +449,10 @@ The word you are typing shows as Unicode until you finish it. When the text box 
 With this on, the keyboard draws Burmese in its own copy of Noto Sans Myanmar, a Unicode font, whatever font the phone uses. The font is downloaded once from WM Keyboard\'s data repository (195 KB) the first time the keys need it. A Myanmar font you picked under Appearance still comes first.</string>
     <string name="languages_ansi_version_option">Version <xliff:g id="number" example="2">%1$d</xliff:g></string>
     <string name="languages_secondary_info">The keyboard offers words from these languages while you type <xliff:g id="language" example="Bengali">%1$s</xliff:g>. Autocorrect never changes them.</string>
+    <string name="languages_secondary_only_title">Leave this language\'s words off the strip</string>
+    <string name="languages_secondary_only_subtitle">Suggest only from the languages that are on above</string>
+    <!-- %1$s is the English name of the language this screen is about. -->
+    <string name="languages_secondary_only_info">With this on, the suggestion strip shows no <xliff:g id="language" example="Vietnamese">%1$s</xliff:g> words while you type <xliff:g id="language_again" example="Vietnamese">%1$s</xliff:g>, only words from the other languages that are on in this group. Words you added to your personal dictionary, contacts and app names still show. You can keep the <xliff:g id="language_third" example="Vietnamese">%1$s</xliff:g> word list: the keyboard uses it to know which words are spelled correctly, so it does not change them.</string>
     <!-- Toast after adding a romanized language pairs it with a same-script
          language. %1$s and %2$s are English names of the two languages. -->
     <string name="languages_auto_pair_toast"><xliff:g id="language_one" example="Bangla (Romanized)">%1$s</xliff:g> and <xliff:g id="language_two" example="English">%2$s</xliff:g> now suggest each other\'s words. You can change this on each language\'s page.</string>
