@@ -59,6 +59,16 @@ class CaseStepTest {
     }
 
     @Test
+    fun `a shouted stretch beside ordinary words is lowered too (#1621)`() {
+        val origin = "HOW ARE YOU? I'm fine"
+        assertEquals("How Are You? I'm Fine", toTitleCase(origin, origin))
+        assertEquals("How Are You? I'm Fine", recaseStep(origin, origin, firstPress = true, titleFirst = true))
+        assertEquals("How Are You?", recaseStep("HOW ARE YOU?", "HOW ARE YOU?", firstPress = true, titleFirst = true))
+        // Two in a row may still be two acronyms.
+        assertEquals("The NASA ESA Talks", toTitleCase("the NASA ESA talks", "the NASA ESA talks"))
+    }
+
+    @Test
     fun `Title Case keeps a capital written after an apostrophe or inside a name`() {
         // O'Neil is mixed case like iPhone: the capital past the apostrophe is
         // the user's, and the trip through lowercase gives it back.
