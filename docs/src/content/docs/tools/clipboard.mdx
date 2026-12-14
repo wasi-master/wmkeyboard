@@ -309,7 +309,7 @@ Turn on entity detection and the panel scans your recent clips for one-time code
 
 The ✕ at the end of the chips folds the strip away, and it stays away. A scissors button beside the search, with a count of the parts found, brings it back.
 
-With **Show the found parts as icons on each clip** on, the chips give way to icons on the clips themselves: a link, a pin, a phone, an envelope or a code icon at the end of each card's bottom row, for each kind found in it, with a small number when there's more than one. Press an icon to paste its part, or, when it counts more than one, to pick from the list. Every clip shows its own parts this way, not only the newest few the chip strip has room for.
+With **Show the found parts as icons on each clip** on, the chips give way to icons on the clips themselves: a link, a pin, a phone, an envelope or a code icon at the end of each card's bottom row, for each kind found in it, with a small number when there's more than one. Press an icon to paste its part, or, when it counts more than one, to pick from the list. Every clip shows its own parts this way, not only the newest few the chip strip has room for. To have both, turn on **Keep the chips above the history too**, which shows up under it (since 0.6.9).
 
 With **Copy picked parts to the clipboard** on, a part you pick, from a chip, an icon or **Extract**, is copied as a clip of its own instead of typed, ready to paste wherever you need it.
 
@@ -446,6 +446,7 @@ Two groups, Paste chip and Codes, numbers and links. While the history is off th
 - **Offer copied passwords in password fields**: off by default, shown only while "Suggest the last copy" is on. It changes a privacy rule, which is why you have to ask for it. With it on, a password field, and no other field, offers your newest copy that looks like a password or a code as a paste chip for five minutes after you copied it. The chip shows dots instead of the password, since the field hides what you type and the chip shouldn't undo that, and it disappears the moment you move to any other field. While it's up it takes the place of the password manager chip. It can only offer a copy the clipboard kept, so with **Passwords and codes** set to never save, there's nothing to offer.
 - **Detect codes, numbers and links**: enables the [entity chips](#pulling-codes-and-links-out-of-a-clip); on by default. Detection runs entirely on the device.
 - **Show the found parts as icons on each clip**: off by default, and only while detection is on. Icons with counts on each clip in place of the chip strip.
+- **Keep the chips above the history too**: off by default, and only shown while the icons are on. The chip strip stays above the history beside the icons on each clip.
 - **Copy picked parts to the clipboard**: off by default, and only while detection is on. A picked code, number or link is copied rather than typed.
 
 ### Rules and privacy

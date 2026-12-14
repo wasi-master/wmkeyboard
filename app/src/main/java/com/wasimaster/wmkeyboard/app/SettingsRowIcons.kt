@@ -2888,6 +2888,9 @@ internal object SettingsRowIcons {
 
     /** The last sections, kept out of the class initializer for the same reason. */
     private fun MutableMap<Int, () -> ImageVector>.putLateRows() {
+        // ---- Clipboard ----
+        put(R.string.clipboard_entity_icons_keep_chips_title) { Icons.Outlined.ViewAgenda }
+
         // ---- Layout and keys ----
         put(R.string.layout_number_row_hints_title) { Icons.Outlined.Tag }
         put(R.string.layout_editor_flick_icon_title) { Icons.Outlined.Image }

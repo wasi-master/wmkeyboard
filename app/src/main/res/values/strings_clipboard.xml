@@ -181,7 +181,10 @@
     <string name="clipboard_entities_subtitle">Take one-time codes, phone numbers and links out of your clips. Each one becomes its own chip</string>
     <string name="clipboard_entity_icons_title">Show the found parts as icons on each clip</string>
     <string name="clipboard_entity_icons_subtitle">In place of the chips above the history</string>
-    <string name="clipboard_entity_icons_info">Each clip shows a small icon for each kind of part found in it: a link, a phone number or a code. A number on the icon says how many there are. Press an icon to see the parts and pick one. The chips above the history go away while this is on. Press and hold a clip and press Extract to do the same from its menu.</string>
+    <string name="clipboard_entity_icons_info">Each clip shows a small icon for each kind of part found in it: a link, a phone number or a code. A number on the icon says how many there are. Press an icon to see the parts and pick one. The chips above the history go away while this is on, unless you turn on Keep the chips above the history too. Press and hold a clip and press Extract to do the same from its menu.</string>
+    <string name="clipboard_entity_icons_keep_chips_title">Keep the chips above the history too</string>
+    <string name="clipboard_entity_icons_keep_chips_subtitle">Show the chips and the icons at the same time</string>
+    <string name="clipboard_entity_icons_keep_chips_info">With this setting on, the links, numbers and codes found in your newest clips stay as chips above the history, and each clip still shows its icons. With it off, the icons take the place of the chips. The ✕ at the end of the chips still folds them away. This setting is off by default.</string>
     <string name="clipboard_entity_to_clipboard_title">Copy picked parts to the clipboard</string>
     <string name="clipboard_entity_to_clipboard_subtitle">A picked link, number or code becomes a clip, and is not typed</string>
     <string name="clipboard_entity_to_clipboard_info">A clip can hold a link, a phone number or a code, which the panel offers as a chip. With this on, a press on such a chip copies that part to the clipboard as a clip of its own. With this off, the part is typed into the text field. This setting is off by default.</string>

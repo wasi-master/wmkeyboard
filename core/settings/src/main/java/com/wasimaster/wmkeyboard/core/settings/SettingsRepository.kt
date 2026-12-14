@@ -9967,6 +9967,8 @@ data class ClipboardSettings(
      * while [detectEntities] is on.
      */
     val entityIcons: Boolean = false,
+    /** With [entityIcons] on, the strip of chips above the history stays as well (#1848). */
+    val entityIconsKeepChips: Boolean = false,
     /**
      * A fragment picked from a clip (a chip, or from Extract) goes onto the
      * clipboard as a clip of its own instead of into the text box (#472).
@@ -15003,6 +15005,7 @@ class SettingsRepository(private val context: Context) {
             booleanPreferencesKey("clipboard_clear_after_password_paste")
         private val CLIPBOARD_DETECT_ENTITIES = booleanPreferencesKey("clipboard_detect_entities")
         private val CLIPBOARD_ENTITY_ICONS = booleanPreferencesKey("clipboard_entity_icons")
+        private val CLIPBOARD_ENTITY_ICONS_KEEP_CHIPS = booleanPreferencesKey("clipboard_entity_icons_keep_chips")
         private val CLIPBOARD_ENTITY_TO_CLIPBOARD = booleanPreferencesKey("clipboard_entity_to_clipboard")
         private val CLIPBOARD_PHONE_FORMATS = stringSetPreferencesKey("clipboard_phone_formats")
         private val CLIPBOARD_FULL_BLEED = booleanPreferencesKey("clipboard_full_bleed")
@@ -17510,6 +17513,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.clipboard.clearAfterPasswordPaste,
             detectEntities = p[CLIPBOARD_DETECT_ENTITIES] ?: defaults.clipboard.detectEntities,
             entityIcons = p[CLIPBOARD_ENTITY_ICONS] ?: defaults.clipboard.entityIcons,
+            entityIconsKeepChips = p[CLIPBOARD_ENTITY_ICONS_KEEP_CHIPS] ?: defaults.clipboard.entityIconsKeepChips,
             entityToClipboard = p[CLIPBOARD_ENTITY_TO_CLIPBOARD] ?: defaults.clipboard.entityToClipboard,
             fragmentsOnStrip = p[CLIPBOARD_FRAGMENTS_ON_STRIP] ?: defaults.clipboard.fragmentsOnStrip,
             phoneFormats = p[CLIPBOARD_PHONE_FORMATS] ?: seededPhoneFormats(),
@@ -29115,6 +29119,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setClipboardEntityIcons(value: Boolean) =
         editPrefs { it[CLIPBOARD_ENTITY_ICONS] = value }
+
+    suspend fun setClipboardEntityIconsKeepChips(value: Boolean) =
+        editPrefs { it[CLIPBOARD_ENTITY_ICONS_KEEP_CHIPS] = value }
 
     suspend fun setClipboardEntityToClipboard(value: Boolean) =
         editPrefs { it[CLIPBOARD_ENTITY_TO_CLIPBOARD] = value }
