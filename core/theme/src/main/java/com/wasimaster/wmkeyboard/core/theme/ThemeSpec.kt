@@ -593,6 +593,13 @@ data class ThemeSpec(
     val clipboardChipBackground: Long? = null,
     /** Text and glyphs on that chip; null keeps [suggestionText]. */
     val clipboardChipText: Long? = null,
+    /**
+     * The round buttons on a clipboard card: pin, delete, and one per link or
+     * number found in the clip. Null keeps the key colour they always drew on.
+     */
+    val cardButtonBackground: Long? = null,
+    /** The icon on those buttons; null keeps [secondaryText]'s colour where it reads on the fill. */
+    val cardButtonIcon: Long? = null,
     // Chips (tool-panel buttons, style strips, plugin buttons)
     /** Text on an unselected chip; null derives from the modifier-key text. */
     val chipText: Long? = null,

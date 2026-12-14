@@ -40084,11 +40084,12 @@ internal fun ClipActionCircle(
     tint: Color,
     onClick: () -> Unit,
 ) = IconHint(description) {
+    val kb = LocalKbTheme.current
     Box(
         modifier = Modifier
             .size(30.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .background(kb.cardButtonFill())
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -40096,7 +40097,7 @@ internal fun ClipActionCircle(
             icon,
             contentDescription = description,
             modifier = Modifier.size(15.dp),
-            tint = tint,
+            tint = kb.cardButtonInk(tint),
         )
     }
 }

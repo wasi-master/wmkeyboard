@@ -3082,6 +3082,8 @@ internal object SettingsRowIcons {
 
         // ---- Themes ----
         put(R.string.theme_key_text_outline_title) { Icons.Outlined.FormatColorText }
+        put(R.string.theme_card_button_title) { Icons.Outlined.PushPin }
+        put(R.string.theme_card_button_icon_title) { Icons.Outlined.Palette }
         put(R.string.theme_pressed_key_text_title) { Icons.Outlined.FormatColorText }
         put(R.string.theme_pressed_modifier_key_text_title) { Icons.Outlined.FormatColorText }
         put(R.string.theme_pressed_enter_key_text_title) { Icons.AutoMirrored.Outlined.KeyboardReturn }

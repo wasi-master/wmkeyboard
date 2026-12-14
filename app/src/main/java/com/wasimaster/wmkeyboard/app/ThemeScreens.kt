@@ -5777,6 +5777,25 @@ private fun ThemeEditorContent(
                 onChange = { update { t -> t.copy(clipboardChipText = it) } },
             )
         }
+        // The pin and delete circles on a clip's card (Telegram 17037).
+        item(level = SettingLevel.ADVANCED) {
+            NullableColorRow(
+                R.string.theme_card_button_title,
+                look.watch { it.cardButtonBackground },
+                fallback = look.watch { it.keyBackground },
+                supportsAlpha = true,
+                info = stringResource(R.string.theme_card_button_body),
+                onChange = { update { t -> t.copy(cardButtonBackground = it) } },
+            )
+        }
+        item(level = SettingLevel.ADVANCED) {
+            NullableColorRow(
+                R.string.theme_card_button_icon_title,
+                look.watch { it.cardButtonIcon },
+                fallback = look.watch { it.secondaryText ?: it.suggestionText ?: it.keyText },
+                onChange = { update { t -> t.copy(cardButtonIcon = it) } },
+            )
+        }
     }
 
     SettingsGroup(

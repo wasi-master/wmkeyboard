@@ -565,6 +565,10 @@
     <string name="theme_clip_chip_background_title">Copied-text chip</string>
     <string name="theme_clip_chip_background_body">The chip on the suggestion strip that pastes what you just copied. Unset, it is a light tint of the accent colour.</string>
     <string name="theme_clip_chip_text_title">Copied-text chip text</string>
+    <!-- The small round pin and delete buttons on a clipboard card. -->
+    <string name="theme_card_button_title">Buttons on clips</string>
+    <string name="theme_card_button_body">The round buttons on a copied clip, such as pin and delete. Unset, they take the color of the keys.</string>
+    <string name="theme_card_button_icon_title">Icons on clip buttons</string>
 
     <!-- Theme editor: shadows, the popup selection and the one-handed rail. -->
     <string name="theme_key_elevation_title">Key shadow</string>

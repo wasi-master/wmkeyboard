@@ -360,6 +360,9 @@ data class KbTheme(
     val emojiSearchText: Color? = null,
     val clipChip: Color? = null,
     val clipChipText: Color? = null,
+    /** The round buttons on a clipboard card and their icons; null draws them as [cardButtonFill] and [cardButtonInk] say. */
+    val cardButton: Color? = null,
+    val cardButtonIcon: Color? = null,
     val keyRadiusDp: Int,
     /**
      * The function keys' and the action keys' (Enter, space) own corner
@@ -858,6 +861,30 @@ fun KbTheme.clipChipFill(): Color = clipChip ?: accent.copy(alpha = if (dark) 0.
 
 /** Text and glyphs on the recently-copied chip, and its outline's hue. */
 fun KbTheme.clipChipInk(): Color = clipChipText ?: accent
+
+/** The fill of the round buttons on a clipboard card: the theme's own, else the key colour laid on the board. */
+fun KbTheme.cardButtonFill(): Color = cardButton ?: key.compositeOver(board.copy(alpha = 1f))
+
+/**
+ * The icon on those buttons: the theme's own, else [ink], the colour it has
+ * by its job (the accent while pinned, the quieter text otherwise). The fill
+ * is a key's and the ink is the panel's, and nothing keeps the two apart: a
+ * theme with dark keys on a bright board drew black on near-black (Telegram
+ * 17037). An ink that cannot be told from the fill gives way to the keys' own
+ * text, and then to black or white.
+ */
+internal fun KbTheme.cardButtonInk(ink: Color): Color {
+    cardButtonIcon?.let { return it }
+    val fill = cardButtonFill().compositeOver(board.copy(alpha = 1f))
+    return when {
+        contrastRatio(ink.compositeOver(fill), fill) >= CardButtonMinContrast -> ink
+        contrastRatio(keyText.compositeOver(fill), fill) >= CardButtonMinContrast -> keyText
+        else -> maxContrastOn(fill)
+    }
+}
+
+/** The least an icon on a card's button may stand out from it. Low: only what cannot be seen is replaced. */
+private const val CardButtonMinContrast = 1.8f
 
 /**
  * The resolved outline of the list-menu popups — the language picker, the
@@ -1487,6 +1514,8 @@ private fun specKbTheme(spec: ThemeSpec, settings: KeyboardSettings): KbTheme {
         emojiSearchText = spec.emojiSearchText?.let(::colorOf),
         clipChip = spec.clipboardChipBackground?.let(::colorOf),
         clipChipText = spec.clipboardChipText?.let(::colorOf),
+        cardButton = spec.cardButtonBackground?.let(::colorOf),
+        cardButtonIcon = spec.cardButtonIcon?.let(::colorOf),
         keyRadiusDp = spec.keyCornerRadiusDp ?: settings.keyCornerRadiusDp,
         honeycomb = spec.honeycomb,
         honeycombPointed = spec.honeycombPointed,
@@ -1703,6 +1732,8 @@ private fun KbTheme.mapColors(f: (Color) -> Color): KbTheme = copy(
     emojiSearchText = emojiSearchText?.let(f),
     clipChip = clipChip?.let(f),
     clipChipText = clipChipText?.let(f),
+    cardButton = cardButton?.let(f),
+    cardButtonIcon = cardButtonIcon?.let(f),
     keyOverrides = if (keyOverrides.isEmpty()) {
         keyOverrides
     } else {
@@ -1816,6 +1847,8 @@ internal fun KbTheme.accessibilityAdjusted(settings: KeyboardSettings): KbTheme 
             emojiSearchText = null,
             clipChip = null,
             clipChipText = null,
+            cardButton = null,
+            cardButtonIcon = null,
         )
     }
 
@@ -2531,6 +2564,8 @@ private fun lerpKbTheme(a: KbTheme, b: KbTheme, t: Float): KbTheme {
         emojiSearchText = lerpOptional(a.emojiSearchText, b.emojiSearchText, t),
         clipChip = lerpOptional(a.clipChip, b.clipChip, t),
         clipChipText = lerpOptional(a.clipChipText, b.clipChipText, t),
+        cardButton = lerpOptional(a.cardButton, b.cardButton, t),
+        cardButtonIcon = lerpOptional(a.cardButtonIcon, b.cardButtonIcon, t),
         oneHandedPanel = lerp(a.oneHandedPanel, b.oneHandedPanel, t),
         oneHandedPanelIcon = lerp(a.oneHandedPanelIcon, b.oneHandedPanelIcon, t),
         keyRadiusDp = lerpI(a.keyRadiusDp, b.keyRadiusDp, t),
