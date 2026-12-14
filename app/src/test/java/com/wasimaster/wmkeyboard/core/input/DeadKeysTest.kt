@@ -65,9 +65,40 @@ class DeadKeysTest {
         assertEquals("q\u0302\u0301", DeadKeys.applyAll("\u0302\u0301", "q"))
         // A non-letter takes no accents.
         assertEquals("^´1", DeadKeys.applyAll("\u0302\u0301", "1"))
-        // One mark behaves as before.
-        assertEquals("~q", DeadKeys.applyAll("\u0303", "q"))
+        // One mark off a computer's keyboard is written out, as computers do.
+        assertEquals("~q", DeadKeys.applyAll("\u0303", "q", physical = true))
+        assertEquals("ñ", DeadKeys.applyAll("\u0303", "n", physical = true))
         assertEquals("^´", DeadKeys.standaloneAll("\u0302\u0301"))
+    }
+
+    @Test fun aLetterWithNoAccentedFormKeepsTheMark() {
+        // Russian stress and IPA, neither of which Unicode has whole letters for.
+        assertEquals("ю\u0301", DeadKeys.applyAll("\u0301", "ю"))
+        assertEquals("ɛ\u0301", DeadKeys.applyAll("\u0301", "ɛ"))
+        assertEquals("é", DeadKeys.applyAll("\u0301", "e"))
+        assertEquals("´1", DeadKeys.applyAll("\u0301", "1"))
+        assertEquals("´ ", DeadKeys.applyAll("\u0301", " "))
+    }
+
+    @Test fun aMarkOnADottedCircleGoesOnTheLetterBefore() {
+        assertEquals("\u0301", DeadKeys.marksForLetterBefore("\u25CC\u0301"))
+        assertEquals("\u0301", DeadKeys.marksForLetterBefore(DeadKeys.onLetterBefore(acute)))
+        assertEquals("\u0325\u0301", DeadKeys.marksForLetterBefore("\u25CC\u0325\u0301"))
+        assertNull(DeadKeys.marksForLetterBefore("\u25CC"))
+        assertNull(DeadKeys.marksForLetterBefore("\u0301"))
+        assertNull(DeadKeys.marksForLetterBefore("\u25CCa"))
+        assertFalse(DeadKeys.isDeadKey("\u25CC\u0301"))
+    }
+
+    @Test fun accentedLettersBelongToTheWord() {
+        assertTrue(DeadKeys.isAccentedLetter("ю\u0301", insideWord = false))
+        assertTrue(DeadKeys.isAccentedLetter("\u0301", insideWord = true))
+        assertFalse(DeadKeys.isAccentedLetter("\u0301", insideWord = false))
+        assertFalse(DeadKeys.isAccentedLetter("ю", insideWord = true))
+        assertFalse(DeadKeys.isAccentedLetter("ab", insideWord = true))
+        assertFalse(DeadKeys.isAccentedLetter("", insideWord = true))
+        assertTrue(DeadKeys.hasLooseAccent("лю\u0301бовь"))
+        assertFalse(DeadKeys.hasLooseAccent("élan"))
     }
 
     @Test fun physicalDeadKeysArmTheSameMarks() {

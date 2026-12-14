@@ -972,6 +972,9 @@
 
     <!-- The Popups view: a chip above the grid, beside the layers. -->
     <string name="layout_editor_popups_chip">Popups</string>
+    <!-- On a key that types one combining accent, such as the acute U+0301. -->
+    <string name="layout_editor_accent_before_title">Accent goes on the letter before</string>
+    <string name="layout_editor_accent_before_subtitle">You type the letter, then this key. Off, you press this key and then the letter.</string>
     <!-- A key's own press and hold characters for while Shift is on. -->
     <string name="layout_editor_shift_hold_label">Alternates with Shift on</string>
     <string name="layout_editor_shift_hold_hint">What the popup offers instead while Shift is on. Leave it blank for the same characters either way. The keyboard adds nothing to this list.</string>

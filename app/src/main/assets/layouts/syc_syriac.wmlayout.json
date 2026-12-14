@@ -37,7 +37,7 @@
             { "label": "⇧", "action": { "type": "shift" }, "width": 1.5 },
             { "label": "ܫ", "longPress": ["ܰ", "ܱ", "ܲ"] },
             { "label": "ܬ", "longPress": ["ܳ", "ܴ", "ܵ"] },
-            { "label": "◌̈", "output": "̈", "longPress": ["݀", "ܿ"] },
+            { "label": "◌̈", "longPress": ["݀", "ܿ"] },
             { "label": "◌݁", "output": "݁", "longPress": ["݂"] },
             { "label": "◌ܑ", "output": "ܑ" },
             { "label": "◌݃", "output": "݃", "longPress": ["݄", "݅", "݆"] },

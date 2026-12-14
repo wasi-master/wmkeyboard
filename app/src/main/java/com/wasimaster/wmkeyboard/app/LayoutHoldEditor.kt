@@ -38,6 +38,7 @@ import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardArrowDown
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardArrowUp
+import com.wasimaster.wmkeyboard.core.input.DeadKeys
 import com.wasimaster.wmkeyboard.core.layout.AlternateEntry
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
@@ -188,6 +189,21 @@ internal fun KeyPopupSheet(
             onChange = onChange,
         )
         shiftHold()
+    }
+}
+
+/** Which letter an accent key accents; see [DeadKeys.marksForLetterBefore]. Only on a key that types one accent. */
+internal fun SettingsGroupScope.accentPlacementRow(key: Key, onChange: ((Key) -> Key) -> Unit) {
+    if (key.action != KeyAction.Text) return
+    val typed = key.output ?: key.label
+    val before = DeadKeys.marksForLetterBefore(typed)
+    val mark = DeadKeys.markOf(before ?: typed) ?: return
+    item {
+        ToggleSetting(
+            R.string.layout_editor_accent_before_title,
+            stringResource(R.string.layout_editor_accent_before_subtitle),
+            before != null,
+        ) { on -> onChange { it.copy(output = if (on) DeadKeys.onLetterBefore(mark) else mark.toString()) } }
     }
 }
 

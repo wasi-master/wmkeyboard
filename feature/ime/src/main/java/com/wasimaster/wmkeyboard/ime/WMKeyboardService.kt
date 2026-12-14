@@ -3678,6 +3678,9 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var pendingDeadKey: String? = null
 
+    /** The armed accent came off a physical keyboard; see [DeadKeys.applyAll]. */
+    private var deadKeyFromHardware = false
+
     /** Word lists the user imported, one trie per language (empty when none). */
     private var customDictionaries: Map<String, WordSource> = emptyMap()
 
@@ -18535,10 +18538,18 @@ open class WMKeyboardService : InputMethodService() {
      * to whoever takes the letter after it, which is this keyboard (#1829).
      */
     private fun processTypedText(input: String, applyDeadKeys: Boolean, deadMark: Char? = null) {
+        // A key or a popup entry written ◌́ puts its accent on the letter
+        // before, where a bare one waits for the letter after.
+        val onLetterBefore = if (applyDeadKeys) DeadKeys.marksForLetterBefore(input) else null
+        if (onLetterBefore != null) {
+            typeArmedAccent()
+            processTypedText(onLetterBefore, applyDeadKeys = false)
+            return
+        }
         val armed = pendingDeadKey
         if (applyDeadKeys && armed != null && deadMark == null && !DeadKeys.isDeadKey(input)) {
             setPendingDeadKey(null)
-            val composed = DeadKeys.applyAll(armed, input)
+            val composed = DeadKeys.applyAll(armed, input, physical = deadKeyFromHardware)
             if (composed == DeadKeys.standaloneAll(armed) + input) {
                 // Nothing to compose: the accents and the letter go in one
                 // after another, as the keystrokes they are, so the `'` and
@@ -18616,6 +18627,7 @@ open class WMKeyboardService : InputMethodService() {
                 pressedMark != null -> {
                     // The same accent twice in a stack means nothing; skip it.
                     val stack = armedMark.orEmpty()
+                    deadKeyFromHardware = deadMark != null
                     setPendingDeadKey(if (pressedMark in stack) stack else stack + pressedMark)
                     // Nothing typed yet; the letter the accent lands on spends it.
                     deferredWordSpace = spaceOwed
@@ -18870,7 +18882,11 @@ open class WMKeyboardService : InputMethodService() {
         // A several-letter key on a board whose rules read the letters before
         // the next one (KaChaTaThaPa's క్ష): it joins the word like a letter.
         val spelledText = text.length > 1 && state.composer.buffersText(text, composing)
-        val isWordChar = singleWordChar || clusterContinuation || spelledText
+        // A letter whose accent Unicode keeps apart from it (Russian ю́, IPA ɛ́),
+        // or that accent on its own: part of the word, which it used to end.
+        val accentedLetter = !state.composer.isTransliterating && !state.composer.isClusterShaping &&
+            !state.layouts.ambiguousKeys && DeadKeys.isAccentedLetter(text, insideWord = composing.isNotEmpty())
+        val isWordChar = singleWordChar || clusterContinuation || spelledText || accentedLetter
         // Avro is a transliterating input method: its composing must run even
         // in password fields and with the strip off, or the roman keys commit
         // untransliterated and no Bengali is produced. English composing
@@ -27146,6 +27162,13 @@ open class WMKeyboardService : InputMethodService() {
         if (duetWord.active && duetShownGeneration != duetGeneration) settleDuet(ic)
         if (autocorrect && duetWord.active) {
             return commitComposing(ic, autocorrect = false, fixApostrophes = fixApostrophes, expandPatterns = expandPatterns)
+        }
+        // An accent put on by hand (замо́к) is not in the word list's spelling,
+        // and a correction to that would take it off again.
+        if (autocorrect && DeadKeys.hasLooseAccent(composing)) {
+            return commitComposing(
+                ic, autocorrect = false, fixApostrophes = fixApostrophes, expandPatterns = expandPatterns, listCapitals = listCapitals,
+            )
         }
         // Spent by whichever key ended this word; a commit that does not park
         // the caret must not leave a stale one behind for the next.
@@ -37281,7 +37304,7 @@ open class WMKeyboardService : InputMethodService() {
         // A space replaces a selection, and leaves the word as typed.
         if (expectedSelStart != expectedSelEnd) return true
         if (composer.isConversion || composer.spaceEndsMultitap || composer.buffersChar(' ', composing)) return true
-        if (typed.endsWith(COMPOUND_HYPHEN) || inlineEmojiQuery() != null) return true
+        if (typed.endsWith(COMPOUND_HYPHEN) || inlineEmojiQuery() != null || DeadKeys.hasLooseAccent(typed)) return true
         if (holdsModeWordChar(typed, state.settings.autoText.wordChars)) return true
         if (composer.phoneticLanguage != null && composer.isRomanBuffer &&
             PhoneticTail.of(typed, composer::composeBuffer).isNotEmpty()

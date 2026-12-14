@@ -684,7 +684,8 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
   - Chorded and timed input modes `RARE` — Braille and morse ride the same key dispatch as every other press
     - 6-dot braille — Perkins contract: dots gather on the way down, the cell commits when the last finger lifts; stolen pointers still count as lifts
     - Morse — Dot/dash keys with a commit timer; backspace edits the pending sequence
-  - Dead keys `uncommon` — Any key emitting a U+0300–U+036F combining mark is a dead key; fuses via NFC so every precomposed pair Unicode defines is reachable
+  - Dead keys `uncommon` — Any key emitting a U+0300–U+036F combining mark is a dead key; fuses via NFC so every precomposed pair Unicode defines is reachable, and a letter with no such pair (ю́, ɛ́) keeps the mark after it
+    - Accents on the letter before `RARE` — a key or popup entry written ◌́ puts its mark on the letter before the caret (DeadKeys.marksForLetterBefore); the IPA, Syriac, Coptic, Church Slavonic, Osage, Kuvi and Ibibio boards do
     - Spacing fallback — 13 spacing accents for a lone press; no-precomposed-pair falls back to accent-then-letter
   - Modifier latch keys `uncommon` — Ctrl/Alt/Meta keys: tap arms, double-tap locks, third tap clears
     - Modifiers sent as real key events — KEYCODE_CTRL_LEFT down/up pairs, because TextView reads modifier state off the key events not getMetaState()

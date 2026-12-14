@@ -633,44 +633,34 @@
           ],
           [
             {
-              "label": "◌̥",
-              "output": "̥"
+              "label": "◌̥"
             },
             {
-              "label": "◌̬",
-              "output": "̬"
+              "label": "◌̬"
             },
             {
-              "label": "◌̤",
-              "output": "̤"
+              "label": "◌̤"
             },
             {
-              "label": "◌̰",
-              "output": "̰"
+              "label": "◌̰"
             },
             {
-              "label": "◌̪",
-              "output": "̪"
+              "label": "◌̪"
             },
             {
-              "label": "◌̺",
-              "output": "̺"
+              "label": "◌̺"
             },
             {
-              "label": "◌̻",
-              "output": "̻"
+              "label": "◌̻"
             },
             {
-              "label": "◌̹",
-              "output": "̹"
+              "label": "◌̹"
             },
             {
-              "label": "◌̜",
-              "output": "̜"
+              "label": "◌̜"
             },
             {
-              "label": "◌̃",
-              "output": "̃"
+              "label": "◌̃"
             }
           ],
           [
@@ -691,22 +681,18 @@
               ]
             },
             {
-              "label": "◌̆",
-              "output": "̆"
+              "label": "◌̆"
             },
             {
-              "label": "◌̯",
-              "output": "̯"
+              "label": "◌̯"
             },
             {
-              "label": "◌̩",
-              "output": "̩"
+              "label": "◌̩"
             },
             {
               "label": "◌͡",
-              "output": "͡",
               "longPress": [
-                "͜"
+                "◌͜"
               ]
             },
             {

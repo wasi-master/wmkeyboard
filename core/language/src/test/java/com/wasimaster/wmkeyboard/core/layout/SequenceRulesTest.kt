@@ -303,6 +303,11 @@ class SequenceRulesTest {
         assertEquals("é", dk.run("´e").text)
         assertEquals("ñ", dk.run("~n").text)
         assertEquals("å", dk.run("°a").text)
+        assertEquals("ă", dk.run("˘a").text)
+        assertEquals("ż", dk.run("˙z").text)
+        assertEquals("ő", dk.run("˝o").text)
+        assertEquals("ę", dk.run("˛e").text)
+        assertEquals("ё", dk.run("¨е").text)
         assertEquals("~1", dk.run("~1").text)
     }
 

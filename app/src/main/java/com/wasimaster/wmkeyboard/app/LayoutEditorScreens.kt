@@ -7110,6 +7110,7 @@ internal fun KeyEditSheet(
                 enabled = !key.isAmbiguous(),
             ) { text -> onChange { it.copy(output = text.ifBlank { null }) } }
         }
+        accentPlacementRow(key, onChange)
         if (!isField && key.action == KeyAction.Text) item(level = SettingLevel.STANDARD) {
             LettersField(
                 key = key,

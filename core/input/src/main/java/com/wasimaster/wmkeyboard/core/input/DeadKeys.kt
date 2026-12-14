@@ -15,10 +15,10 @@ import java.text.Normalizer
  *
  * Combining happens through NFC normalization rather than a hand-written
  * table, so every precomposed pair Unicode defines is reachable: the Latin
- * accents, but also ǹ, ẍ, ṽ and the rest of the long tail. Pairs Unicode
- * has no single character for (there is no precomposed "q with tilde")
- * fall back to the spacing accent followed by the letter, which is what
- * the user would otherwise have typed by hand.
+ * accents, but also ǹ, ẍ, ṽ and the rest of the long tail. A letter Unicode
+ * has no single character for (ю́ with a stress mark, an IPA ɛ́) keeps the mark
+ * after it, which fonts draw as one letter. Anything that is not a letter gets
+ * the spacing accent in front of it.
  *
  * A physical keyboard's dead keys arm the same way (#1829). Android reports
  * those as a spacing accent with a flag on it, which [fromKeyCharacterMap]
@@ -28,6 +28,9 @@ object DeadKeys {
 
     private const val COMBINING_FIRST = '\u0300'
     private const val COMBINING_LAST = '\u036F'
+
+    /** The circle a mark is drawn on when it has no letter; see [marksForLetterBefore]. */
+    private const val DOTTED_CIRCLE = '\u25CC'
 
     /**
      * Spacing forms of the common accents, used when a mark is typed on its
@@ -91,6 +94,9 @@ object DeadKeys {
         '-' to '\u0335',
     )
 
+    /** The overlay behind [STROKED]. */
+    private const val STROKE = '\u0335'
+
     /** The US International layout's dead quotes: an accent on a vowel, themselves before anything else. */
     private const val TYPEWRITER_ACUTE = '\''
     private const val TYPEWRITER_DIAERESIS = '"'
@@ -121,6 +127,40 @@ object DeadKeys {
     /** True when [text] is a lone combining mark, i.e. a dead-key press. */
     fun isDeadKey(text: String): Boolean = markOf(text) != null
 
+    /**
+     * The marks of a key that types onto the letter *before* the caret: one
+     * whose text is written the way marks are drawn on their own, on a dotted
+     * circle (◌́). Null for any other text. An IPA or Syriac board is typed this
+     * way round, the letter and then its marks, and so is a Russian stress mark.
+     */
+    fun marksForLetterBefore(text: String): String? {
+        if (text.length < 2 || text[0] != DOTTED_CIRCLE) return null
+        return text.substring(1).takeIf { marks -> marks.all(::isMark) }
+    }
+
+    /** [mark] written to land on the letter before it; see [marksForLetterBefore]. */
+    fun onLetterBefore(mark: Char): String = "$DOTTED_CIRCLE$mark"
+
+    private fun isMark(c: Char): Boolean = when (Character.getType(c).toByte()) {
+        Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
+        else -> false
+    }
+
+    /**
+     * Whether [text] is a letter with accents Unicode keeps apart from it (ю́), or,
+     * with [insideWord], the accents alone: text that belongs to the word
+     * being typed although it is not one letter.
+     */
+    fun isAccentedLetter(text: String, insideWord: Boolean): Boolean {
+        val marks = if (text.firstOrNull()?.isLetter() == true) text.drop(1) else text.takeIf { insideWord } ?: return false
+        return marks.isNotEmpty() && hasOnlyAccents(marks)
+    }
+
+    private fun hasOnlyAccents(text: CharSequence): Boolean = text.all { it in COMBINING_FIRST..COMBINING_LAST }
+
+    /** Whether [word] has an accent standing apart from its letter. */
+    fun hasLooseAccent(word: CharSequence): Boolean = word.any { it in COMBINING_FIRST..COMBINING_LAST }
+
     /** The combining mark [text] arms, or null when it is not a dead key. */
     fun markOf(text: String): Char? =
         text.singleOrNull()?.takeIf { it in COMBINING_FIRST..COMBINING_LAST }
@@ -140,7 +180,7 @@ object DeadKeys {
      * character for that pair.
      */
     fun combine(base: Char, mark: Char): String? {
-        if (mark == '\u0335') return STROKED[base]
+        if (mark == STROKE) return STROKED[base]
         val composed = Normalizer.normalize("$base${composingMark(mark)}", Normalizer.Form.NFC)
         return composed.takeIf { it.length == 1 && it[0] != base }
     }
@@ -156,14 +196,21 @@ object DeadKeys {
     }
 
     /**
-     * What to output when several accents are armed, in the order they were
+     * What to output when the accents [marks] are armed, in the order they were
      * pressed, and the user types [text] (ˆ ´ a → ấ, ˛ ¯ o → ǭ). The letter
      * and its marks are NFC-composed, so Unicode's precomposed letter comes
      * out where one exists and the letter with its combining marks where not.
-     * One armed mark keeps [apply]'s fallback to the spacing accent.
+     *
+     * One mark off a [physical] keyboard keeps [apply]'s fallback to the
+     * spacing accent instead, as computers have it: the dead ` and ^ of a US
+     * International layout are how `code` and x^y are typed there. So does the
+     * stroke, which is drawn through a letter and has no loose form worth
+     * reading.
      */
-    fun applyAll(marks: String, text: String): String {
-        if (marks.length == 1) return apply(marks[0], text)
+    fun applyAll(marks: String, text: String, physical: Boolean = false): String {
+        if (marks.length == 1 && (physical || marks[0] !in COMBINING_FIRST..COMBINING_LAST || marks[0] == STROKE)) {
+            return apply(marks[0], text)
+        }
         val base = text.singleOrNull()
         if (base == null || !base.isLetter()) return marks.map(::standalone).joinToString("") + text
         val composing = marks.map(::composingMark).joinToString("")
