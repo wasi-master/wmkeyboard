@@ -40,7 +40,34 @@ class StringFormatSafetyTest {
         assertEquals("write a literal percent sign as %% in these", emptyList<String>(), offenders)
     }
 
+    /**
+     * A sentence that takes an argument says its numbers some other way than
+     * "160%%". Play translates strings of its own accord after an upload, and
+     * writes that as "160%": on 0.6.8 it threw on the page of every language,
+     * for a German, French, Russian or Arabic interface. Short values such as
+     * `%1$d%%` come back whole.
+     */
+    @Test
+    fun `no English sentence with an argument has a number in per cent`() {
+        val root = generateSequence(File("").absoluteFile) { it.parentFile }
+            .first { File(it, "settings.gradle.kts").isFile }
+        val offenders = root.walk()
+            .onEnter { it.name != "build" && it.name != "node_modules" && !it.name.startsWith(".") }
+            .filter { it.isFile && it.name.startsWith("strings") && it.extension == "xml" }
+            .filter { it.parentFile.name == "values" && it.path.contains("/src/main/res/") }
+            .flatMap { file ->
+                ENTRY.findAll(file.readText()).filter { match ->
+                    val text = match.groupValues[2].ifEmpty { match.groupValues[4] }
+                    FORMAT_ARGUMENT.containsMatchIn(text) && WRITTEN_PERCENT.containsMatchIn(text)
+                }.map { "${file.name}: ${NAME.find(it.groupValues[1])?.groupValues?.get(1) ?: "<plurals item>"}" }
+            }.toList()
+        assertEquals("say the number without a per cent sign in these", emptyList<String>(), offenders)
+    }
+
     private companion object {
+        /** A number written out, `160%%`, as against `%1$d%%`. */
+        val WRITTEN_PERCENT = Regex("""\d%%""")
+
         val ENTRY = Regex("""<string\b([^>]*)>(.*?)</string>|<item\b([^>]*)>(.*?)</item>""", RegexOption.DOT_MATCHES_ALL)
         val NAME = Regex("""name="([^"]+)"""")
 
