@@ -12758,6 +12758,7 @@ open class WMKeyboardService : InputMethodService() {
     private var snapBackFrom = -1
     private var snapBackTo = -1
     private var snapBackArmedAt = 0L
+    private var snapBackTries = 0
 
     /** Called where a tap in a web field ends a composition; see [undoCaretSnapBack]. */
     private fun armCaretSnapBackGuard(from: Int, to: Int) {
@@ -12765,6 +12766,16 @@ open class WMKeyboardService : InputMethodService() {
         snapBackFrom = from
         snapBackTo = to
         snapBackArmedAt = SystemClock.uptimeMillis()
+        snapBackTries = CARET_SNAP_BACK_TRIES
+    }
+
+    /**
+     * The same for a browser that ended the composition on the tap itself, so
+     * its report names no region: the word's end is then the caret it names as
+     * the old one, where typing leaves it (#1418, ViolentMonkey's editor).
+     */
+    private fun armCaretSnapBackAfterTap(oldSelStart: Int, oldSelEnd: Int, to: Int) {
+        if (oldSelStart > 0 && oldSelStart == oldSelEnd && isWebEditField()) armCaretSnapBackGuard(oldSelStart, to)
     }
 
     /**
@@ -12794,8 +12805,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         if (newSelStart != newSelEnd || newSelStart != from) return false
         val to = snapBackTo
-        snapBackFrom = -1
-        snapBackTo = -1
+        if (--snapBackTries <= 0 || composing.isNotEmpty()) snapBackFrom = -1
         if (composing.isNotEmpty()) return false
         val ic = currentInputConnection ?: return false
         DebugLog.d("ime", "caret snapped back to $from after a tap at $to; setting it again")
@@ -13253,6 +13263,8 @@ open class WMKeyboardService : InputMethodService() {
                 candidatesEnd >= 0 && isWebEditField()
             ) {
                 armCaretSnapBackGuard(from = candidatesEnd, to = newSelStart)
+            } else if (compositionVanished && newSelStart > 0) {
+                armCaretSnapBackAfterTap(oldSelStart, oldSelEnd, newSelStart)
             }
             PinyinLearning.interrupt()
             composing = StringBuilder()
@@ -13303,6 +13315,7 @@ open class WMKeyboardService : InputMethodService() {
             }
         }
         if (composingReplaced) {
+            armCaretSnapBackAfterTap(oldSelStart, oldSelEnd, newSelStart)
             // The buffer goes and the region behind it goes with it. The
             // editor reported none — that is the branch's own condition — but
             // an editor that restyles as you type is exactly the one that
@@ -78010,6 +78023,9 @@ private const val FIND_VERIFY_WINDOW = 400
  * to the old word's end is put back; see [WMKeyboardService.undoCaretSnapBack].
  */
 private const val CARET_SNAP_BACK_WINDOW_MS = 600L
+
+/** How often the tap's caret is set again for one tap. */
+private const val CARET_SNAP_BACK_TRIES = 2
 
 /** How close a Back by key and one by callback are the same press; see [WMKeyboardService.sameBackPress]. */
 private const val SAME_BACK_PRESS_MS = 120L
