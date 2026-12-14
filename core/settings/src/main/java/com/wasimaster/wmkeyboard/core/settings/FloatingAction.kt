@@ -253,6 +253,8 @@ val AppletTools: List<ToolbarTool> = listOf(
     ToolbarTool.WIKIPEDIA,
     ToolbarTool.WEB_SEARCH,
     ToolbarTool.BROWSER,
+    ToolbarTool.FILES,
+    ToolbarTool.REMOTE,
     ToolbarTool.PLUGINS,
 )
 

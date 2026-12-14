@@ -10047,8 +10047,14 @@ open class WMKeyboardService : InputMethodService() {
             val query = if (now.panel == PanelMode.NONE) now.mediaQuery else appletSearchHeld.orEmpty()
             translateCarry = TranslateCarry(query, now.translate, panel)
         }
+        holdFilesFor(panel)
         appletLeft(panel)
         if (tool != null) runToolFromFloatingButton(tool)
+    }
+
+    /** Files on its way from the keyboard, a box or the tool screen to another of them keeps its folders and its file. */
+    private fun holdFilesFor(panel: PanelMode) {
+        if (panel == PanelMode.FILES && filesToolDelegate.isInitialized()) filesTool.holdForMove()
     }
 
     /**
@@ -10230,6 +10236,8 @@ open class WMKeyboardService : InputMethodService() {
                 // Only built once the box shows the calendar.
                 calendar = lazy { calendarTool.callbacks },
                 browser = lazy { browserTool.callbacks },
+                files = lazy { filesTool.callbacks },
+                remote = lazy { remoteTool.callbacks },
                 onMediaPlayPause = ::onMediaPlayPause,
                 onMediaNext = ::onMediaNext,
                 onMediaPrevious = ::onMediaPrevious,
@@ -10384,6 +10392,8 @@ open class WMKeyboardService : InputMethodService() {
         ToolbarTool.WIKIPEDIA -> PanelMode.WIKIPEDIA
         ToolbarTool.WEB_SEARCH -> PanelMode.WEB_SEARCH
         ToolbarTool.BROWSER -> PanelMode.BROWSER
+        ToolbarTool.FILES -> PanelMode.FILES
+        ToolbarTool.REMOTE -> PanelMode.REMOTE
         else -> null
     }
 
@@ -10420,6 +10430,7 @@ open class WMKeyboardService : InputMethodService() {
         // A plugin running in the keyboard opens again in the box.
         val carriedPlugin = (_uiState.value.plugins as? PluginPanelUi.Running)?.plugin?.id
             ?.takeIf { panel == PanelMode.PLUGINS && _uiState.value.panel == PanelMode.PLUGINS }
+        holdFilesFor(panel)
         if (_uiState.value.panel == panel) onPanelChange(panel, haptic = false)
         val now = _uiState.value.applet
         // Already in a box: that box comes to the front and says so.
@@ -10503,6 +10514,11 @@ open class WMKeyboardService : InputMethodService() {
             }
             PanelMode.CALENDAR -> calendarTool.onPanelOpen(null)
             PanelMode.BROWSER -> browserTool.onPanelOpen()
+            PanelMode.FILES -> {
+                filesTool.startBrowse(locked = !userUnlocked || isDeviceLocked(), onScreen = onScreen)
+                filesTool.onPanelOpen()
+            }
+            PanelMode.REMOTE -> remoteTool.onPanelOpen()
             PanelMode.PLUGINS -> {
                 openPluginList()
                 carriedPlugin?.let(::onPluginOpen)
@@ -10538,6 +10554,16 @@ open class WMKeyboardService : InputMethodService() {
         override fun openScreen(tool: ToolbarTool): Boolean = openToolScreen(tool)
         override fun closeScreen(tool: ToolbarTool) = closeToolScreen(tool)
         override fun floatScreen(tool: ToolbarTool, tucked: Boolean): Boolean = floatToolScreen(tool, tucked)
+        override fun backOnScreen(tool: ToolbarTool): Boolean {
+            val now = _uiState.value
+            if (!now.applet.onScreen || now.appletPanel != appletPanelFor(tool)) return false
+            return when (tool) {
+                ToolbarTool.FILES -> filesTool.back()
+                ToolbarTool.BROWSER -> browserTool.backHasLayer.also { if (it) browserTool.onBack() }
+                ToolbarTool.CLOCK -> clockTool.backHasLayer.also { if (it) clockTool.onBack() }
+                else -> false
+            }
+        }
     }
 
     /** The callbacks of the tools that open on the tool screen and never in the box. */
@@ -10573,6 +10599,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         // The tool screen is one tool over the whole app: every box goes,
         // the one showing this tool handing it over (#1708).
+        holdFilesFor(panel)
         for (box in floatingBoxes.filter { it.panel != null }) {
             if (box.panel == panel) box.dismiss() else box.close()
         }
@@ -10592,6 +10619,8 @@ open class WMKeyboardService : InputMethodService() {
         val panel = com.wasimaster.wmkeyboard.ime.floating.ToolScreens.panelOf(tool) ?: return
         val now = _uiState.value
         if (now.appletPanel == panel && now.applet.onScreen) {
+            // A file opened in its app is a trip out and back.
+            if (panel == PanelMode.FILES) filesTool.holdForMove(byScreen = true)
             appletLeft(panel)
             LockableTools.lockOf(tool)?.let(ToolLock.gate::screenLeft)
         }
@@ -10657,6 +10686,11 @@ open class WMKeyboardService : InputMethodService() {
                 _uiState.update { it.copy(toolText = it.toolText.copy(calendar = null)) }
             }
             PanelMode.BROWSER -> browserTool.onPanelClose()
+            PanelMode.FILES -> {
+                filesTool.onPanelClose()
+                editToolText { it.copy(files = null) }
+            }
+            PanelMode.REMOTE -> remoteTool.onPanelClose()
             PanelMode.DICTIONARY -> _uiState.update { it.copy(dictionarySearchActive = false) }
             // The box was the plugin's only surface: its session ends, as leaving the panel ends it.
             PanelMode.PLUGINS -> if (_uiState.value.panel != PanelMode.PLUGINS) {
@@ -13981,8 +14015,9 @@ open class WMKeyboardService : InputMethodService() {
         // The typing test does not come back with the keyboard (UnparkedPanels),
         // so the layout its language chip picked goes with it (#1763).
         restoreTypingTestLayout()
-        // And a remote's connection to a TV, which the next field may never want.
-        if (remoteToolDelegate.isInitialized()) remoteTool.onPanelClose()
+        // And a remote's connection to a TV, which the next field may never
+        // want, unless the remote is in a box of its own over the app.
+        if (remoteToolDelegate.isInitialized() && !_uiState.value.boxShows(PanelMode.REMOTE)) remoteTool.onPanelClose()
         // Keys held for a two-thumb read were meant for the field now closing.
         keysBehindDuet.clear()
         // No finger outlives the window it was on (#743).
@@ -45560,7 +45595,9 @@ open class WMKeyboardService : InputMethodService() {
         // Leaving the panel stops a run: nobody is watching, and it costs data.
         if (_uiState.value.panel != PanelMode.SPEED_TEST && speedTestDelegate.isInitialized()) speedTest.onClose()
         // Nor does a remote stay connected to a TV once its pad is gone.
-        if (_uiState.value.panel != PanelMode.REMOTE && remoteToolDelegate.isInitialized()) remoteTool.onPanelClose()
+        if (_uiState.value.let { it.panel != PanelMode.REMOTE && !it.boxShows(PanelMode.REMOTE) } && remoteToolDelegate.isInitialized()) {
+            remoteTool.onPanelClose()
+        }
         if (_uiState.value.panel == PanelMode.HANDWRITING) {
             // Flush any half-typed word so handwriting appends after it.
             currentInputConnection?.let { commitComposing(it, autocorrect = false) }
@@ -62809,13 +62846,28 @@ open class WMKeyboardService : InputMethodService() {
                 // Through the gallery's own path: a FileProvider copy and a
                 // grant to the field's app, when the field takes the type.
                 override fun commitFile(file: File, mime: String) = commitGalleryFile(file, mime)
-                override fun insertText(text: String) = onToolTextInsert(text)
-                override fun secureField() = isSecretField(currentInputEditorInfo)
+                override fun hasField() = _uiState.value.panel == PanelMode.FILES || boxHasField
+                override fun copyFiles(files: List<Pair<File, String>>) = copyFilesOut(files)
+                override fun insertText(text: String) =
+                    if (_uiState.value.panel == PanelMode.FILES) onToolTextInsert(text) else onAppletInsert(text)
+                override fun secureField() = hasField() && isSecretField(currentInputEditorInfo)
                 override fun filePlugins() = filePluginsOrNull()
             },
         )
     }
     private val filesTool by filesToolDelegate
+
+    /** [files] onto the clipboard as one clip, each readable by the app it is pasted into: Files in a box with no field. */
+    private fun copyFilesOut(files: List<Pair<File, String>>): Boolean {
+        val uris = files.mapNotNull { (file, _) ->
+            runCatching { FileProvider.getUriForFile(this, clipboardFileProviderAuthority, file) }.getOrNull()
+        }
+        if (uris.isEmpty()) return false
+        val mimes = files.map { it.second }.distinct().toTypedArray()
+        val clip = ClipData(ClipDescription(files.first().first.name, mimes), ClipData.Item(uris.first()))
+        uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
+        return ClipboardWriteGate.writeClip(this, clip)
+    }
 
     // ---- Notes vault (#1211) ----
 
@@ -62859,6 +62911,11 @@ open class WMKeyboardService : InputMethodService() {
      * the keyguard it opens to say so and lists nothing.
      */
     private fun openFilesTool() {
+        // Out in a box, or on the tool screen: it comes into the keyboard as it stands.
+        if (_uiState.value.boxShows(PanelMode.FILES)) {
+            appletIntoKeyboard(PanelMode.FILES)
+            return
+        }
         val state = _uiState.value
         if (state.panel == PanelMode.FILES && filesTool.state.value.browsing) {
             onPanelChange(PanelMode.FILES)
@@ -62877,6 +62934,9 @@ open class WMKeyboardService : InputMethodService() {
     /** The file manager over the panel asking; false leaves the pick to Android's picker. */
     private fun openFilePick(request: com.wasimaster.wmkeyboard.ime.files.FilePickRequest): Boolean {
         if (!filePanelReady()) return false
+        // One manager: the Files in a box makes way for the pick, and keeps its folders for next time.
+        boxOf(PanelMode.FILES)?.close()
+        if (_uiState.value.boxShows(PanelMode.FILES)) appletLeft(PanelMode.FILES)
         filesTool.start(request, from = _uiState.value.panel)
         onPanelChange(PanelMode.FILES, haptic = false)
         return true
@@ -73353,7 +73413,7 @@ open class WMKeyboardService : InputMethodService() {
                 captureKeysLowerable(state) -> ({ lowerCaptureKeys() })
             // The file manager walks back out through its own layers and
             // folders, and last to the tool that opened it, never to the keys.
-            state.panel == PanelMode.FILES -> ({ filesTool.onBack() })
+            state.panel == PanelMode.FILES || state.filesTypingActive -> ({ filesTool.onBack() })
             // The notes vault walks back out through its box, its note and its
             // folders (#1211), and from its top to the notes it was opened from.
             state.panel == PanelMode.NOTES_VAULT -> ({

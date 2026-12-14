@@ -79,6 +79,7 @@ import com.wasimaster.wmkeyboard.ime.files.FilePane
 import com.wasimaster.wmkeyboard.ime.files.FileView
 import com.wasimaster.wmkeyboard.ime.files.fileCrumbs
 import com.wasimaster.wmkeyboard.ime.files.folderCrumbs
+import com.wasimaster.wmkeyboard.ime.ui.LocalInFloatingBox
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.maxContrastOn
 import kotlinx.coroutines.Job
@@ -299,7 +300,12 @@ private fun EntryGrid(
 
     Box(Modifier.fillMaxSize().onSizeChanged { heightPx = it.height }.onGloballyPositioned { rows.bounds = it.boundsInRoot() }) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
+            // A floating box and a full screen are of any width: as many as fit.
+            columns = if (grid && LocalInFloatingBox.current) {
+                GridCells.Adaptive(if (compact) 68.dp else 84.dp)
+            } else {
+                GridCells.Fixed(columns)
+            },
             state = state,
             contentPadding = if (grid) PaddingValues(horizontal = 8.dp, vertical = 4.dp) else PaddingValues(bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(if (grid) 8.dp else 0.dp),

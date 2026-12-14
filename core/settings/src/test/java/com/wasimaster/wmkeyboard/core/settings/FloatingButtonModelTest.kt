@@ -68,6 +68,8 @@ class FloatingButtonModelTest {
         // #1265: the clipboard and the search tools float; the AI chat and find and replace do not.
         assertTrue(ToolbarTool.CLIPBOARD.floats)
         assertTrue(ToolbarTool.WIKIPEDIA.floats)
+        assertTrue(ToolbarTool.FILES.floats)
+        assertTrue(ToolbarTool.REMOTE.floats)
         assertFalse(ToolbarTool.AI.floats)
         assertFalse(ToolbarTool.FIND_REPLACE.floats)
     }

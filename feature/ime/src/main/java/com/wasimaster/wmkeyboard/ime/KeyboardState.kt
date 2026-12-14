@@ -5515,7 +5515,7 @@ data class KeyboardUiState(
 
     /** Whether the file manager's box has the keys; panel *and* box, as [clockTypingActive]. */
     val filesTypingActive: Boolean
-        get() = panel == PanelMode.FILES && filesText != null
+        get() = toolUp(PanelMode.FILES) && filesText != null
 
     /** Whether the notes vault's box has the keys; panel *and* box, as [filesTypingActive]. */
     val vaultTypingActive: Boolean

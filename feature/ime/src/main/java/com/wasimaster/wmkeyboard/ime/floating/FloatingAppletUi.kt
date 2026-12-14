@@ -164,6 +164,8 @@ internal class AppletToolCallbacks(
     val clipboard: ClipboardFieldCallbacks,
     val calendar: Lazy<CalendarCallbacks>,
     val browser: Lazy<com.wasimaster.wmkeyboard.ime.browser.BrowserCallbacks>,
+    val files: Lazy<com.wasimaster.wmkeyboard.ime.files.FileManagerCallbacks>,
+    val remote: Lazy<com.wasimaster.wmkeyboard.ime.remote.RemoteCallbacks>,
     val onMediaPlayPause: () -> Unit,
     val onMediaNext: () -> Unit,
     val onMediaPrevious: () -> Unit,
@@ -696,6 +698,16 @@ internal fun AppletPanel(panel: PanelMode, state: KeyboardUiState, callbacks: Ap
         PanelMode.BROWSER -> com.wasimaster.wmkeyboard.ime.ui.browser.BrowserPanel(
             state = state,
             callbacks = callbacks.box.browser.value,
+            onClose = onClose,
+        )
+        PanelMode.FILES -> com.wasimaster.wmkeyboard.ime.ui.files.FileManagerPanel(
+            state = state,
+            callbacks = callbacks.box.files.value,
+            onClose = onClose,
+        )
+        PanelMode.REMOTE -> com.wasimaster.wmkeyboard.ime.ui.remote.RemotePanel(
+            state = state,
+            callbacks = callbacks.box.remote.value,
             onClose = onClose,
         )
         PanelMode.PLUGINS -> Column(Modifier.fillMaxSize()) {

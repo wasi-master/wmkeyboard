@@ -66,6 +66,7 @@ import com.wasimaster.wmkeyboard.ime.files.FilePane
 import com.wasimaster.wmkeyboard.ime.files.FileView
 import com.wasimaster.wmkeyboard.ime.files.FilesTextField
 import com.wasimaster.wmkeyboard.ime.ui.FullBleedTool
+import com.wasimaster.wmkeyboard.ime.ui.LocalInFloatingBox
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
 import com.wasimaster.wmkeyboard.ime.ui.PanelFocusTarget
 import com.wasimaster.wmkeyboard.ime.ui.ToolPanelChip
@@ -149,6 +150,8 @@ internal fun FileManagerPanel(
             extraHeight = if (ui.expanded || faceOpen) screen else 0.dp,
             compact = typing != null,
             compactHeight = if (typing?.field == FilesTextField.SEARCH) 300.dp else 240.dp,
+            // A pick goes back to the tool that asked, which is in the keyboard.
+            canFloat = ui.request == null,
             headerActions = {
                 when {
                     typing != null -> TypingHeader(
@@ -266,10 +269,13 @@ private fun RowScope.Header(ui: FileManagerUi, browsable: Boolean, act: (FileAct
     if (request != null) {
         HeaderButton(Icons.Outlined.FileOpen, stringResource(R.string.ime_files_system_picker_desc)) { act(FileAction.UseSystemPicker) }
     }
-    HeaderButton(
-        if (ui.expanded) Icons.Outlined.UnfoldLess else Icons.Outlined.UnfoldMore,
-        stringResource(if (ui.expanded) R.string.ime_files_collapse_desc else R.string.ime_files_expand_desc),
-    ) { act(FileAction.ToggleExpanded) }
+    // A floating box and the tool's own screen have their size already.
+    if (!LocalInFloatingBox.current) {
+        HeaderButton(
+            if (ui.expanded) Icons.Outlined.UnfoldLess else Icons.Outlined.UnfoldMore,
+            stringResource(if (ui.expanded) R.string.ime_files_collapse_desc else R.string.ime_files_expand_desc),
+        ) { act(FileAction.ToggleExpanded) }
+    }
     if (browsable) HeaderButton(Icons.Outlined.MoreVert, stringResource(R.string.ime_files_more_desc)) { onMore() }
 }
 

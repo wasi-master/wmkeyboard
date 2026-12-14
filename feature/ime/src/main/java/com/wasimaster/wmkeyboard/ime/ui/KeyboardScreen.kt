@@ -17338,6 +17338,9 @@ internal fun FullBleedTool(
     // [compactHeight]: its header, for a panel whose header is the field, and
     // more for one whose field is under the header (#1781).
     compactFloor: Dp = FullBleedHeaderHeight,
+    // Off while a tool that floats is busy with something only the keyboard's
+    // panel can finish, such as Files open to pick a file for another tool.
+    canFloat: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val kb = LocalKbTheme.current
@@ -17420,7 +17423,7 @@ internal fun FullBleedTool(
                 // Pops a tool that can float out into its box (#1240). Not in
                 // the box itself, whose tool's header this may be while the
                 // keyboard has a panel of its own.
-                floatingToolFor(state.panel)?.takeIf { !LocalInFloatingBox.current }?.let { tool ->
+                floatingToolFor(state.panel)?.takeIf { canFloat && !LocalInFloatingBox.current }?.let { tool ->
                     val float = LocalToolFloat.current
                     if (headerActions == null) Spacer(Modifier.weight(1f))
                     KitIconButton(
@@ -17465,6 +17468,8 @@ internal fun floatingToolFor(panel: PanelMode): ToolbarTool? = when (panel) {
     PanelMode.WIKIPEDIA -> ToolbarTool.WIKIPEDIA
     PanelMode.WEB_SEARCH -> ToolbarTool.WEB_SEARCH
     PanelMode.BROWSER -> ToolbarTool.BROWSER
+    PanelMode.FILES -> ToolbarTool.FILES
+    PanelMode.REMOTE -> ToolbarTool.REMOTE
     else -> null
 }
 

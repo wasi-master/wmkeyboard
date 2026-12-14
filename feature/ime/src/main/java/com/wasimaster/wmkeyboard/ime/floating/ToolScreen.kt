@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.ime.floating
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -134,6 +135,12 @@ object ToolScreens {
          * the screen (#1571).
          */
         fun floatScreen(tool: ToolbarTool, tucked: Boolean): Boolean
+
+        /**
+         * Back pressed on the screen: one step inside [tool], a folder up or
+         * a page back. False when there is none left, and the screen closes.
+         */
+        fun backOnScreen(tool: ToolbarTool): Boolean
     }
 
     private val _ready = MutableStateFlow(false)
@@ -217,6 +224,9 @@ fun ToolScreenContent(
     val state by host.state.collectAsState()
     val tool = session.tool
     val panel = ToolScreens.panelOf(tool) ?: return
+    // Only the tools with places to go back through take Back from Android,
+    // which otherwise shows its own preview of the page behind.
+    BackHandler(enabled = tool in StepBackTools) { if (!host.backOnScreen(tool)) onClose() }
     KeyboardThemeProvider(state.settings) {
         val colors = MaterialTheme.colorScheme
         val light = colors.surface.luminance() > 0.5f
@@ -356,6 +366,9 @@ private fun ScreenBody(panel: PanelMode, state: KeyboardUiState, host: ToolScree
         SelectionOverlay(selectionOverlay, Modifier.matchParentSize())
     }
 }
+
+/** The tools on screen whose own steps Back goes through first: folders, pages, the clock's searches. */
+private val StepBackTools = setOf(ToolbarTool.FILES, ToolbarTool.BROWSER, ToolbarTool.CLOCK)
 
 private val AppletToolNames: Set<String> = AppletTools.mapTo(HashSet()) { it.name }
 

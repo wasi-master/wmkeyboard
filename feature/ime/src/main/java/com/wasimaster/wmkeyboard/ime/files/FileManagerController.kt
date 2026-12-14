@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import com.wasimaster.wmkeyboard.app.AiChatPickActivity
 import com.wasimaster.wmkeyboard.app.ChannelFeatures
 import com.wasimaster.wmkeyboard.app.FilesPermissionActivity
@@ -103,6 +104,12 @@ internal class FileManagerController(
 
         /** [file] into the field as an attachment, when the field takes its type: true when it went. */
         fun commitFile(file: File, mime: String): Boolean
+
+        /** Whether there is a field to send into: not in a floating box with the keyboard down, nor full screen. */
+        fun hasField(): Boolean
+
+        /** [files] onto the clipboard, where there is no field to send them into. */
+        fun copyFiles(files: List<Pair<File, String>>): Boolean
         fun insertText(text: String)
 
         /** A password field: nothing from here is typed into it. */
@@ -137,6 +144,16 @@ internal class FileManagerController(
     /** Where the Files tool's lists were when it closed. */
     private var browseViews: List<FileView> = emptyList()
 
+    /** The tool as it was when it set off for a floating box, a full screen or the keyboard, and when; see [holdForMove]. */
+    private var held: FileManagerUi? = null
+    private var heldAt = 0L
+
+    /** [held] is the app's own screen gone out of sight, which takes it back however long it was away. */
+    private var heldByScreen = false
+
+    /** The file that was showing in [held], opened again once the folder behind it is read. */
+    private var heldPreview: PreviewUi? = null
+
     /** Where a drag-select started, and what was picked before it, so a drag back shrinks the range. */
     private var rangeAnchor: Int = -1
     private var rangeBase: Set<String> = emptySet()
@@ -152,11 +169,59 @@ internal class FileManagerController(
 
     /**
      * Opens as the Files tool, with no pick to make. [locked] while the
-     * keyguard is up, when the panel says to unlock and lists nothing.
+     * keyguard is up, when the panel says to unlock and lists nothing;
+     * [onScreen] full screen, in the app's own window.
      */
-    fun startBrowse(locked: Boolean) {
+    fun startBrowse(locked: Boolean, onScreen: Boolean = false) {
         returnPanel = PanelMode.NONE
-        reset(request = null, browsing = true, locked = locked, views = browseViews)
+        val moved = held?.takeIf {
+            !locked && if (heldByScreen) onScreen else SystemClock.uptimeMillis() - heldAt < MOVE_MS
+        }
+        held = null
+        if (moved == null) {
+            reset(request = null, browsing = true, locked = locked, views = browseViews)
+            return
+        }
+        heldPreview = moved.preview
+        pendingClash = null
+        _state.update {
+            it.copy(
+                request = null,
+                browsing = true,
+                locked = false,
+                panes = moved.panes,
+                active = moved.active,
+                selection = moved.selection,
+                selectedFolders = moved.selectedFolders,
+                selectionBytes = moved.selectionBytes,
+                selectionPane = moved.selectionPane,
+                selecting = moved.selecting,
+                confirmDelete = false,
+                confirmRemoveTree = null,
+                clash = null,
+                convert = null,
+                query = null,
+                searching = false,
+                filters = SearchFilters(),
+                preview = null,
+                info = null,
+                notice = null,
+            )
+        }
+    }
+
+    /**
+     * The tool is about to move: out of the keyboard into a floating box or
+     * the app's own screen, or back. The next [startBrowse] opens it with the
+     * folders, the picked files and the file that were showing. [byScreen]
+     * when the app's own screen went out of sight instead, for the app a file
+     * was opened in: it opens the same way when it is back in view.
+     */
+    fun holdForMove(byScreen: Boolean = false) {
+        if (!open || !_state.value.browsing) return
+        held = _state.value
+        heldByScreen = byScreen
+        heldAt = SystemClock.uptimeMillis()
     }
 
     private fun reset(request: FilePickRequest?, browsing: Boolean, locked: Boolean, views: List<FileView>) {
@@ -190,12 +255,15 @@ internal class FileManagerController(
         open = true
         refreshAccess()
         loadAll()
+        heldPreview?.let { showPreview(it.entry, it.index, it.count) }
+        heldPreview = null
         // So a file nothing here draws can be met with the plugin that would.
         scope.launch(Dispatchers.IO) { offers.refreshIfStale() }
     }
 
     fun onPanelClose() {
         open = false
+        returnJob?.cancel()
         endTextIfAny()
         loadJobs.forEachIndexed { i, job -> job?.cancel(); loadJobs[i] = null }
         searchJob?.cancel()
@@ -237,6 +305,26 @@ internal class FileManagerController(
         loadAll()
     }
 
+    private var returnJob: Job? = null
+
+    /**
+     * Watches for the answer given on a system screen. [onKeyboardShown] sees
+     * it in the keyboard; a floating box stays up over that screen and has no
+     * such moment, so it would go on asking for what it has.
+     */
+    private fun awaitAnswer(given: () -> Boolean) {
+        returnJob?.cancel()
+        returnJob = scope.launch {
+            repeat(ANSWER_CHECKS) {
+                delay(ANSWER_CHECK_MS)
+                if (withContext(Dispatchers.IO) { runCatching(given).getOrDefault(false) }) {
+                    onKeyboardShown()
+                    return@launch
+                }
+            }
+        }
+    }
+
     private fun refreshAccess() {
         _state.update {
             it.copy(
@@ -255,6 +343,11 @@ internal class FileManagerController(
      * a folder when there was none), and last the panel that asked (or the keys).
      */
     fun onBack() {
+        if (!back()) close()
+    }
+
+    /** [onBack] without the last step: false when there was nothing left to go back through. */
+    fun back(): Boolean {
         val s = _state.value
         val view = s.view
         when {
@@ -272,8 +365,9 @@ internal class FileManagerController(
             s.pane.history.isNotEmpty() -> goBack()
             view is FileView.Folder -> up(view)
             view != FileView.Places -> show(FileView.Places, remember = false)
-            else -> close()
+            else -> return false
         }
+        return true
     }
 
     private fun close() = host.returnTo(returnPanel)
@@ -806,11 +900,14 @@ internal class FileManagerController(
             Intent(app, FilesPermissionActivity::class.java)
         }
         runCatching { app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        awaitAnswer { FilePlaces.hasAccess(app) }
     }
 
     /** Android's folder picker; the folder is on the list by the time the keyboard is back. */
     private fun addTree() {
+        val before = _state.value.trees.size
         runCatching { app.startActivity(FileTreePickActivity.intent(app)) }
+        awaitAnswer { FileTrees.list(app).size > before }
     }
 
     private fun removeTree(tree: FileTree) {
@@ -1299,7 +1396,8 @@ internal class FileManagerController(
      * Each file into the field as an attachment, the way a sticker or a photo
      * from the gallery goes: a copy under `cache/media/files` that the field's
      * app is given a grant to, swept a day later. A field that takes no files
-     * says so, and nothing else happens.
+     * says so, and nothing else happens. With no field at all they go onto
+     * the clipboard, for the app's own Paste.
      */
     private fun send() {
         val files = targets()
@@ -1309,6 +1407,7 @@ internal class FileManagerController(
             val dir = File(MediaPrep.outputDir(app).parentFile, "files").apply { mkdirs() }
             var sent = 0
             var refused = 0
+            val copies = if (host.hasField()) null else ArrayList<Pair<File, String>>()
             files.forEachIndexed { i, entry ->
                 progress(FileOpProgress(i, files.size, entry.name))
                 val copy = File(dir, entry.name.ifEmpty { "file" }).let { FileOps.uniqueTarget(dir, it.name) }
@@ -1320,6 +1419,10 @@ internal class FileManagerController(
                     return@forEachIndexed
                 }
                 val mime = entry.mime.ifEmpty { FilePlaces.mimeOf(entry.name) ?: "application/octet-stream" }
+                if (copies != null) {
+                    copies += copy to mime
+                    return@forEachIndexed
+                }
                 val went = withContext(Dispatchers.Main) { host.commitFile(copy, mime) }
                 if (went) sent++ else {
                     copy.delete()
@@ -1327,7 +1430,11 @@ internal class FileManagerController(
                 }
             }
             withContext(Dispatchers.Main) {
-                if (sent > 0) {
+                if (copies != null) {
+                    val copied = copies.isNotEmpty() && host.copyFiles(copies)
+                    if (copied) clearSelection()
+                    if (copied) notice(FileNotice.Kind.COPIED, copies.size) else notice(FileNotice.Kind.FAILED, files.size)
+                } else if (sent > 0) {
                     clearSelection()
                     notice(FileNotice.Kind.SENT, sent)
                 } else if (refused > 0) {
@@ -1885,5 +1992,12 @@ internal class FileManagerController(
         private const val HISTORY_MAX = 30
         private const val CACHE_MAX = 32
         private const val DAY_MS = 24L * 60 * 60 * 1000
+
+        /** How long a move from one window to another may take: the keyboard may have to come up for it. */
+        private const val MOVE_MS = 10_000L
+
+        /** How often, and how many times, a system screen's answer is looked for ([awaitAnswer]): three minutes. */
+        private const val ANSWER_CHECK_MS = 1_000L
+        private const val ANSWER_CHECKS = 180
     }
 }
