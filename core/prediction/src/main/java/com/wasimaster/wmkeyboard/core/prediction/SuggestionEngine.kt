@@ -8231,6 +8231,10 @@ class SuggestionEngine(
      * about a word it does not have: German's `Gift` and `Art` are nouns, and
      * with German as a second language they must not capitalize the English
      * words typed on an English layout.
+     *
+     * The Vietnamese list is the exception. It is counted from web text, where
+     * a foreign word is mostly a name being quoted, so it has Hell and no
+     * hell. Another language of the mix that has the word spells it instead.
      */
     private fun listSpelling(key: String): String? {
         val spelling = listSpellingOf(key) ?: return null
@@ -8251,6 +8255,13 @@ class SuggestionEngine(
                 all[lang]?.let { DictionaryCapitals.spelling(it, key, TurkicCase.applies(lang)) }
                     ?: bundled[lang]?.let { DictionaryCapitals.spelling(it, key) }
             }
+        if (primaryLanguageId == VietnameseForms.LANGUAGE && !VietnameseForms.spellsVietnamese(key)) {
+            val others = if (mixLanguageIds().size > 1) languagesOwning(key) - VietnameseForms.LANGUAGE else emptySet()
+            if (others.isNotEmpty()) {
+                val spellings = others.map { spelled(it) }
+                return if (spellings.any { it == null }) null else spellings.first()
+            }
+        }
         spelled(primaryLanguageId.ifBlank { EN })?.let { return it }
         if (activeDictionary.contains(key) || customDictionary.contains(key)) return null
         for (secondary in secondaryDictionaries) {

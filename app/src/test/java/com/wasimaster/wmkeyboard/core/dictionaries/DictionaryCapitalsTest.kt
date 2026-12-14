@@ -102,6 +102,29 @@ class DictionaryCapitalsTest {
         assertEquals("frühstück", engine.shouldAutocorrect("fruhstuck"))
     }
 
+    /** The Vietnamese list quotes "Hell" as a name; English, also typed, has the word. */
+    @Test fun aForeignWordOfTheVietnameseListIsSpelledByTheLanguageItIsFrom() {
+        val (words, capitals) = fold("Hell", "London", "Hà", "Vaughan")
+        fun vietnamese(withEnglish: Boolean) =
+            SuggestionEngine(PackedTrie.EMPTY, BengaliPhoneticIndex(emptyList()), UserLexicon(null)).apply {
+                englishSources = false
+                primaryLanguageId = "vi"
+                customDictionary = PackedTrie.of(words.map { it!! to 100 })
+                dictionaryCapitals = mapOf("vi" to capitals!!, "en" to fold("London").second!!)
+                if (withEnglish) {
+                    secondaryDictionaries = listOf(
+                        SecondaryDictionary("en", PackedTrie.of(listOf("hell" to 100, "london" to 100))),
+                    )
+                }
+            }
+        val both = vietnamese(withEnglish = true)
+        assertEquals("hell", both.displayOf("hell"))
+        assertEquals("London", both.displayOf("london"))
+        assertEquals("Hà", both.displayOf("hà"))
+        assertEquals("English does not have it", "Vaughan", both.displayOf("vaughan"))
+        assertEquals("Hell", vietnamese(withEnglish = false).displayOf("hell"))
+    }
+
     /** #1341: an app on No automatic capitals gets none from the strip or the space bar either. */
     @Test fun anAppWithoutAutomaticCapitalsGetsNone() {
         val engine = engine().apply { automaticCapitals = false }
