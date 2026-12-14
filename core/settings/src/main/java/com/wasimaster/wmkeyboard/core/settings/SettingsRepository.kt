@@ -3103,6 +3103,18 @@ data class ToolboxSettings(
      * typed.
      */
     val calcPaper: Boolean = false,
+    /**
+     * The "+" at the end of the grid while tools are left out of it (#1475).
+     * Off takes it away for someone who left them out on purpose and needs no
+     * way back to them in the grid.
+     */
+    val addCell: Boolean = true,
+    /**
+     * A row of the buttons beside the suggestions inside the toolbox, to drag
+     * tools onto, along and off ([StripButtons]). Off by default: the row
+     * takes its height off the grid, and the list in Settings does the same.
+     */
+    val stripButtonsRow: Boolean = false,
 ) {
     /** The caption size to draw at, resolving 0 against the toolbar's setting. */
     fun labelSizeOr(toolbarLabelSize: Int): Int =
@@ -15745,6 +15757,8 @@ class SettingsRepository(private val context: Context) {
         private val TOOLBOX_SEARCH_AT_END = booleanPreferencesKey("toolbox_search_at_end")
         private val TOOLBOX_CONVERTER_TABS = booleanPreferencesKey("toolbox_converter_tabs")
         private val CALC_PAPER = booleanPreferencesKey("calc_paper")
+        private val TOOLBOX_ADD_CELL = booleanPreferencesKey("toolbox_add_cell")
+        private val TOOLBOX_STRIP_ROW = booleanPreferencesKey("toolbox_strip_row")
         private val CALC_SHEET = stringPreferencesKey("calc_sheet")
         private val TOOLBOX_SORT = stringPreferencesKey("toolbox_sort")
         private val TOOLBOX_SEARCH_SORT = stringPreferencesKey("toolbox_search_sort")
@@ -18459,6 +18473,8 @@ class SettingsRepository(private val context: Context) {
             customButtons = decodeCustomButtons(p[CUSTOM_BUTTONS]),
             converterTabs = p[TOOLBOX_CONVERTER_TABS] ?: defaults.toolbox.converterTabs,
             calcPaper = p[CALC_PAPER] ?: defaults.toolbox.calcPaper,
+            addCell = p[TOOLBOX_ADD_CELL] ?: defaults.toolbox.addCell,
+            stripButtonsRow = p[TOOLBOX_STRIP_ROW] ?: defaults.toolbox.stripButtonsRow,
         )
 
     private fun readSensorTools(p: Preferences, defaults: KeyboardSettings) =
@@ -21530,6 +21546,14 @@ class SettingsRepository(private val context: Context) {
     suspend fun setToolboxSearchAtEnd(value: Boolean) =
         editPrefs { it[TOOLBOX_SEARCH_AT_END] = value }
 
+    /** See [ToolboxSettings.addCell]. */
+    suspend fun setToolboxAddCell(value: Boolean) =
+        editPrefs { it[TOOLBOX_ADD_CELL] = value }
+
+    /** See [ToolboxSettings.stripButtonsRow]. */
+    suspend fun setToolboxStripRow(value: Boolean) =
+        editPrefs { it[TOOLBOX_STRIP_ROW] = value }
+
     suspend fun setToolboxConverterTabs(value: Boolean) =
         editPrefs { it[TOOLBOX_CONVERTER_TABS] = value }
 
@@ -21885,6 +21909,25 @@ class SettingsRepository(private val context: Context) {
     suspend fun setStripCustomAtEnd(id: String, atEnd: Boolean) = editPrefs { prefs ->
         val current = prefs[TOOLBAR_STRIP_END_CUSTOM]?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
         prefs[TOOLBAR_STRIP_END_CUSTOM] = (if (atEnd) current + id else current - id).joinToString(",")
+    }
+
+    /**
+     * The buttons beside the suggestions after a drag in the toolbox: both
+     * ends, tools and custom buttons, in one write. A side stored for a tool
+     * that is no button here, the English words switch among them, is kept.
+     */
+    suspend fun setStripButtons(buttons: StripButtons) = editPrefs { prefs ->
+        val before = readStripShortcuts(prefs) ?: SettingsDefaults.toolbarBehavior.stripShortcuts
+        val endTools = buttons.end.builtinTools()
+        val tools = (buttons.start.builtinTools() + endTools).distinct()
+        val keptSides = readStripEndTools(prefs).orEmpty() - before.toSet() - tools.toSet()
+        prefs[TOOLBAR_STRIP_SHORTCUTS] = tools.joinToString(",") { it.name }
+        prefs.remove(TOOLBAR_STRIP_SHORTCUT)
+        prefs[TOOLBAR_STRIP_END_TOOLS] = (keptSides + endTools).joinToString(",") { it.name }
+        val endCustom = buttons.end.mapNotNull { it.customButtonId }
+        val custom = (buttons.start.mapNotNull { it.customButtonId } + endCustom).distinct()
+        prefs[TOOLBAR_STRIP_CUSTOM] = custom.joinToString(",")
+        prefs[TOOLBAR_STRIP_END_CUSTOM] = endCustom.joinToString(",")
     }
 
     /**
@@ -26967,6 +27010,8 @@ class SettingsRepository(private val context: Context) {
         it.remove(TOOLBOX_SORT)
         it.remove(TOOLBOX_SEARCH_SORT)
         it.remove(TOOLBOX_BUTTON_HOLD)
+        it.remove(TOOLBOX_ADD_CELL)
+        it.remove(TOOLBOX_STRIP_ROW)
     }
 
     suspend fun setHoldToTalkMs(value: Int) = editPrefs {

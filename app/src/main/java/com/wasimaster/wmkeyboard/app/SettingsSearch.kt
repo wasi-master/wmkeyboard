@@ -1322,6 +1322,7 @@ private fun SearchStrings.appearanceToolbarRows(): List<SettingsSearchEntry> {
         row(R.string.appearance_strip_buttons_show_title, R.string.appearance_strip_buttons_show_subtitle),
         row(R.string.appearance_strip_buttons_add_title, R.string.appearance_strip_buttons_add_subtitle),
         row(R.string.langemoji_strip_toolbox_title, R.string.appearance_strip_buttons_toolbox_subtitle),
+        row(R.string.appearance_strip_buttons_drag_title, R.string.appearance_strip_buttons_drag_subtitle),
         row(R.string.langemoji_strip_own_size_title, R.string.langemoji_strip_own_size_subtitle),
         row(R.string.langemoji_strip_tool_width_title, R.string.langemoji_strip_tool_width_subtitle),
         row(R.string.langemoji_strip_icon_size_title, R.string.langemoji_strip_icon_size_subtitle),
@@ -1350,6 +1351,7 @@ private fun SearchStrings.appearanceToolboxRows(): List<SettingsSearchEntry> {
         row(R.string.appearance_toolbox_search_button_title, R.string.appearance_toolbox_search_button_subtitle),
         row(R.string.appearance_toolbox_search_at_end_title, R.string.appearance_toolbox_search_at_end_subtitle),
         row(R.string.appearance_toolbox_search_sort_title, R.string.appearance_toolbox_search_sort_subtitle),
+        row(R.string.appearance_toolbox_add_cell_title, R.string.appearance_toolbox_add_cell_subtitle),
         row(R.string.appearance_toolbox_hold_title, R.string.appearance_toolbox_hold_subtitle),
         row(R.string.appearance_toolbox_reset_title, R.string.appearance_toolbox_reset_subtitle),
     )

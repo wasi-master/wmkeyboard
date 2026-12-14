@@ -1379,6 +1379,16 @@ private fun StripButtonsSettings(repository: SettingsRepository, settings: LiveS
                 }
             }
         }
+        // The same buttons on the keyboard, in the toolbox, to drag tools onto.
+        item(visible = buttonsOn) {
+            ToggleSetting(
+                R.string.appearance_strip_buttons_drag_title,
+                stringResource(R.string.appearance_strip_buttons_drag_subtitle),
+                settings.watch { it.toolbox.stripButtonsRow },
+                info = stringResource(R.string.appearance_strip_buttons_drag_info),
+                default = SettingsDefaults.toolbox.stripButtonsRow,
+            ) { scope.launch { repository.setToolboxStripRow(it) } }
+        }
         // Their size, apart from the toolbar's tools (which the sliders above
         // size). Off, a tool on both looks the same in either spot.
         item(visible = buttonsOn, level = SettingLevel.ADVANCED) {
@@ -1622,6 +1632,15 @@ internal fun AppearanceToolboxSettings(
                 info = stringResource(R.string.appearance_toolbox_search_sort_info),
                 default = SettingsDefaults.toolbox.searchSort,
             ) { scope.launch { repository.setToolboxSearchSort(it) } }
+        }
+        item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.appearance_toolbox_add_cell_title,
+                stringResource(R.string.appearance_toolbox_add_cell_subtitle),
+                settings.watch { it.toolbox.addCell },
+                info = stringResource(R.string.appearance_toolbox_add_cell_info),
+                default = SettingsDefaults.toolbox.addCell,
+            ) { scope.launch { repository.setToolboxAddCell(it) } }
         }
         item(level = SettingLevel.STANDARD) { ToolboxHoldRow(repository, settings) }
         // Drawn only once something has actually moved, like the group reset on

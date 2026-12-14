@@ -57470,6 +57470,7 @@ open class WMKeyboardService : InputMethodService() {
         onPluginTool = ::onPluginToolTap,
         onPluginSettings = { id -> openRoute("plugin/$id") },
         onSecondRowChange = ::onSecondToolbarToolsChange,
+        onStripButtonsChange = ::onStripButtonsChange,
         onToolboxSettings = { openRoute("appearance/toolbox") },
         // The grid's "+" (#1475): the page that puts left-out tools back.
         onArrange = { openRoute("appearance/toolbox/arrange") },
@@ -73065,6 +73066,12 @@ open class WMKeyboardService : InputMethodService() {
     fun onSecondToolbarToolsChange(tools: List<com.wasimaster.wmkeyboard.core.settings.ToolKey>) {
         vibrate()
         serviceScope.launch { settingsRepository.setSecondToolbarTools(tools) }
+    }
+
+    /** The buttons beside the suggestions after a drag on their row in the toolbox. */
+    fun onStripButtonsChange(buttons: com.wasimaster.wmkeyboard.core.settings.StripButtons) {
+        vibrate()
+        serviceScope.launch { settingsRepository.setStripButtons(buttons) }
     }
 
     fun onToolboxOrderChange(order: List<com.wasimaster.wmkeyboard.core.settings.ToolKey>) {

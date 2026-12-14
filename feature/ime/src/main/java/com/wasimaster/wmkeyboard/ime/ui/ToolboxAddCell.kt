@@ -38,10 +38,10 @@ import com.wasimaster.wmkeyboard.ime.R
 /**
  * Whether the toolbox grid ends in the "+" (#1475): at its top level only,
  * with no search, open folder or drag ([busy]), and only while the grid leaves
- * out a tool it could show.
+ * out a tool it could show and the cell is not switched off.
  */
 internal fun toolboxAddCellShown(state: KeyboardUiState, busy: Boolean): Boolean =
-    !busy && toolboxLeavesToolsOut(state)
+    !busy && state.settings.toolbox.addCell && toolboxLeavesToolsOut(state)
 
 /**
  * Whether a tool is out of the toolbox grid only because it was hidden from

@@ -550,6 +550,7 @@ import com.wasimaster.wmkeyboard.core.settings.switchLayoutIds
 import com.wasimaster.wmkeyboard.core.settings.SpacebarDisplay
 import com.wasimaster.wmkeyboard.core.settings.SwitcherExtraStop
 import com.wasimaster.wmkeyboard.core.settings.TransliterationHintMode
+import com.wasimaster.wmkeyboard.core.settings.StripButtons
 import com.wasimaster.wmkeyboard.core.settings.SuggestionHotkeyMode
 import com.wasimaster.wmkeyboard.core.settings.FunctionKeyToolbarMode
 import com.wasimaster.wmkeyboard.core.settings.SuggestionOverflow
@@ -569,6 +570,7 @@ import com.wasimaster.wmkeyboard.core.settings.isSupported
 import com.wasimaster.wmkeyboard.core.settings.key
 import com.wasimaster.wmkeyboard.core.settings.shownWith
 import com.wasimaster.wmkeyboard.core.settings.customButtonById
+import com.wasimaster.wmkeyboard.core.settings.customButtonId
 import com.wasimaster.wmkeyboard.core.settings.ClipRecentChipsMax
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.History
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VerticalAlignTop
@@ -11198,6 +11200,24 @@ private class ToolDragController : AppCarry {
      */
     val secondCentres = CellCentres(vertical = false)
     /**
+     * The toolbox's row of the buttons beside the suggestions
+     * ([StripButtonsRow]): where its box is while it is on screen, what it
+     * stores and draws, and whether its ends are swapped for a right-to-left
+     * toolbar. A drop on it adds the tool there and leaves the copies on the
+     * toolbar and in the grid alone, as picking it in Settings does.
+     */
+    var stripRowBounds: Rect? = null
+    var stripCurrent: StripButtons = StripButtons(emptyList(), emptyList())
+    var stripShown: StripButtons = StripButtons(emptyList(), emptyList())
+    var stripRtl: Boolean = false
+    val stripCentres = CellCentres(vertical = false)
+    /** Where on that row the dragged tool would land, or null when off it. */
+    var stripSpot by mutableStateOf<StripButtons.Spot?>(null)
+        private set
+    /** Whether the tool in flight was picked up off that row. */
+    private var fromStrip = false
+    val draggingFromStrip: Boolean get() = fromStrip
+    /**
      * Width, in px, that the toolbar last gave one of its buttons.
      *
      * Not the same as the theme's tool width. The bar spreads its buttons over
@@ -11531,10 +11551,18 @@ private class ToolDragController : AppCarry {
     var onOrderPreview: (List<ToolKey>) -> Unit = {}
 
     /** Picks up [tool] at [at], pressed at [from], both in the touch's own coordinates (see [lift]). */
-    fun start(tool: ToolKey, fromBar: Boolean, at: Offset, fromSecondRow: Boolean = false, from: Offset = at) {
+    fun start(
+        tool: ToolKey,
+        fromBar: Boolean,
+        at: Offset,
+        fromSecondRow: Boolean = false,
+        from: Offset = at,
+        fromStripRow: Boolean = false,
+    ) {
         dragging = tool
         fromToolbar = fromBar
         fromSecond = fromSecondRow
+        fromStrip = fromStripRow
         lift = gapAt(from)
         position = at + lift
         retarget(position)
@@ -11545,6 +11573,7 @@ private class ToolDragController : AppCarry {
         draggingFolder = folder
         fromToolbar = false
         fromSecond = false
+        fromStrip = false
         // Off the toolbox, whose open panel leaves no gap.
         lift = Offset.Zero
         position = at
@@ -11566,25 +11595,32 @@ private class ToolDragController : AppCarry {
     private fun retarget(finger: Offset): Boolean {
         val at = laidOut(finger)
         val exit = folderExitAt(at)
+        // The row of the strip's buttons, inside the toolbox and right under
+        // the bar: its own box is its own, as the second row's is.
+        val strip = if (exit) null else stripSpotAt(at)
         // The bar's hit box reaches past its edges, and the second toolbar may
         // sit right against it: a finger inside the second row's own box is
         // the second row's, whatever the bar's margin says.
-        val onSecond = !exit && secondBounds?.contains(at) == true
+        val onSecond = !exit && strip == null && secondBounds?.contains(at) == true
         // The middle of a folder on the bar (#1562): the bar keeps the slot it
         // last previewed, so nothing moves under the finger while it is there.
-        val barFolder = if (exit || onSecond) null else barFolderAt(at)
+        val barFolder = if (exit || onSecond || strip != null) null else barFolderAt(at)
         val bar = when {
-            exit || onSecond -> null
+            exit || onSecond || strip != null -> null
             barFolder != null -> barSlot
             else -> slotAt(at)
         }
         val onBar = bar != null || barFolder != null
-        val second = if (exit || onBar) null else secondSlotAt(at)
-        val merge = if (exit || onBar || second != null) null else mergeAt(at)
-        val box = if (exit || onBar || second != null || merge != null) null else toolboxSlotAt(at)
+        val second = if (exit || onBar || strip != null) null else secondSlotAt(at)
+        // One of the strip's buttons taken to the grid only comes off the
+        // strip: its tool is in the grid already, at a place of its own.
+        val onRow = exit || onBar || second != null || strip != null || fromStrip
+        val merge = if (onRow) null else mergeAt(at)
+        val box = if (onRow || merge != null) null else toolboxSlotAt(at)
         val changed = bar != barSlot || second != secondSlot || box != boxSlot ||
-            merge?.key != boxMerge?.key || exit != overFolderExit || barFolder != barMerge
+            merge?.key != boxMerge?.key || exit != overFolderExit || barFolder != barMerge || strip != stripSpot
         barSlot = bar
+        stripSpot = strip
         barMerge = barFolder
         secondSlot = second
         boxSlot = box
@@ -11599,6 +11635,7 @@ private class ToolDragController : AppCarry {
         barSlot = null
         barMerge = null
         secondSlot = null
+        stripSpot = null
         boxSlot = null
         boxMerge = null
         overFolderExit = false
@@ -11615,6 +11652,7 @@ private class ToolDragController : AppCarry {
         val box = boxSlot
         val merge = boxMerge
         val exit = overFolderExit
+        val strip = stripSpot
         cancel()
         if (folder != null) {
             // A folder goes on the toolbar as a whole, at the slot it was let
@@ -11640,6 +11678,13 @@ private class ToolDragController : AppCarry {
             }
             return
         }
+        if (strip != null) {
+            toolbox.onStripButtonsChange(stripCurrent.with(tool, strip, stripShown))
+            return
+        }
+        // Let go anywhere else, one of the strip's buttons is off the strip,
+        // and on the toolbar or the second one if that is where it landed.
+        if (fromStrip) toolbox.onStripButtonsChange(stripCurrent.without(tool))
         val view = folderView
         if (exit) {
             toolbox.onTakeOut(tool)
@@ -11705,6 +11750,34 @@ private class ToolDragController : AppCarry {
             val centre = secondCentres[other] ?: return@count false
             if (secondRtl) centre > at.x else centre < at.x
         }
+    }
+
+    /**
+     * Where [at] is on the toolbox's row of the strip's buttons, or null when
+     * off it. Each end has half the row. The middle of a button already there
+     * is that button's place, for a tool from somewhere else: the drop takes
+     * it over ([ToolboxMergeZone], as a drop on a toolbox cell reads it).
+     */
+    private fun stripSpotAt(at: Offset): StripButtons.Spot? {
+        val row = stripRowBounds ?: return null
+        val tool = dragging?.takeIf { StripButtons.canHold(it) } ?: return null
+        if (!row.contains(at)) return null
+        val atEnd = (at.x > row.center.x) != stripRtl
+        val others = stripShown.side(atEnd) - tool
+        val over = if (fromStrip) {
+            null
+        } else {
+            others.firstOrNull { other ->
+                val span = stripCentres.span(other) ?: return@firstOrNull false
+                val width = span.endInclusive - span.start
+                width > 0f && (at.x - span.start) / width in ToolboxMergeZone
+            }
+        }
+        val slot = others.count { other ->
+            val centre = stripCentres[other] ?: return@count false
+            if (stripRtl) centre > at.x else centre < at.x
+        }
+        return StripButtons.Spot(atEnd, if (over != null) others.indexOf(over) else slot, over)
     }
 
     /** The second toolbar's stored list with [tool] at display slot [slot]; [barWith]'s rule. */
@@ -11907,7 +11980,7 @@ private class ToolDragController : AppCarry {
     private fun folderExitAt(at: Offset): Boolean {
         val view = folderView ?: return false
         val tool = dragging ?: return false
-        if (fromToolbar || fromSecond || tool !in view.tools) return false
+        if (fromToolbar || fromSecond || fromStrip || tool !in view.tools) return false
         return folderExitBounds?.contains(at) == true
     }
 }
@@ -12265,6 +12338,8 @@ private fun DraggableTool(
     holdDelayMs: Int = 0,
     /** Whether this is a second-toolbar button (#1217): a pick-up then comes off that row, not the bar. */
     fromSecondRow: Boolean = false,
+    /** Whether this is one of the strip's buttons on their row in the toolbox ([StripButtonsRow]). */
+    fromStripRow: Boolean = false,
     /**
      * Whether a hold that opens the settings page waits for the lift, as it
      * does in the toolbox grid, instead of opening while the finger is still
@@ -12509,7 +12584,10 @@ private fun DraggableTool(
                                         held = false
                                         drag.onTrackpadHold(false)
                                     }
-                                    drag.start(tool, fromToolbar && !fromSecondRow, rootPos, fromSecondRow, from = downRoot)
+                                    drag.start(
+                                        tool, fromToolbar && !fromSecondRow, rootPos, fromSecondRow,
+                                        from = downRoot, fromStripRow = fromStripRow,
+                                    )
                                 }
                                 // Nothing to move until the finger has travelled:
                                 // no drag has been started, and drag.move would
@@ -14148,6 +14226,131 @@ private fun SecondToolbarRow(
     }
 }
 
+/** The height of the toolbox's row of the buttons beside the suggestions. */
+private val StripButtonsRowHeight = 46.dp
+
+/**
+ * The buttons beside the suggestions inside the toolbox (Telegram 17061),
+ * switched on with [ToolboxSettings.stripButtonsRow]: the ones before the
+ * words at one end, the ones after them at the other, the way the strip has
+ * them. The strip itself is covered while the toolbox is open, so this is
+ * where a tool is dragged onto it: between two buttons to add it there, over
+ * the middle of one to take its place, along the row to move it, and off the
+ * row to take it off.
+ */
+@Composable
+private fun StripButtonsRow(
+    state: KeyboardUiState,
+    onToolTap: (ToolbarTool) -> Unit,
+    drag: ToolDragController,
+) {
+    val behavior = state.settings.toolbarBehavior
+    val stored = remember(behavior) { StripButtons.of(behavior) }
+    val customs = state.settings.toolbox.customButtons
+    // Only what the strip would draw (see [stripShortcutTools]).
+    val shown = stored.filter { button ->
+        val tool = button.tool
+        if (tool != null) {
+            isSupportedTool(tool) && isUsableTool(tool, state.settings)
+        } else {
+            customs.customButtonById(button.customButtonId)?.usable == true
+        }
+    }
+    val rtl = toolbarReadsRtl(state)
+    drag.stripCurrent = stored
+    drag.stripShown = shown
+    drag.stripRtl = rtl
+    // Gone from the screen, the row is no drop target.
+    DisposableEffect(drag) {
+        onDispose {
+            drag.stripRowBounds = null
+            drag.stripCentres.clear()
+        }
+    }
+    val kb = LocalKbTheme.current
+    CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 2.dp)
+                .height(StripButtonsRowHeight)
+                .onGloballyPositioned { drag.stripRowBounds = it.boundsInRoot() }
+                .border(1.dp, kb.toolbarIcon.copy(alpha = 0.25f), kb.toolShape()),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            StripButtonsEnd(atEnd = false, shown.start, state, onToolTap, drag, Modifier.weight(1f))
+            Text(
+                stringResource(R.string.ime_toolbox_strip_row_label),
+                color = kb.toolbarIcon.copy(alpha = 0.6f),
+                fontSize = 10.sp,
+                lineHeight = 12.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.width(72.dp),
+            )
+            StripButtonsEnd(atEnd = true, shown.end, state, onToolTap, drag, Modifier.weight(1f))
+        }
+    }
+}
+
+/** One end of [StripButtonsRow]: its buttons, packed against that end and scrolling once they outgrow it. */
+@Composable
+private fun StripButtonsEnd(
+    atEnd: Boolean,
+    buttons: List<ToolKey>,
+    state: KeyboardUiState,
+    onToolTap: (ToolbarTool) -> Unit,
+    drag: ToolDragController,
+    modifier: Modifier,
+) {
+    val motion = !state.settings.reduceMotion
+    val dragged = drag.dragging
+    val spot = drag.stripSpot
+    // The drop preview, as on the bar: the dragged tool's cell moves to the
+    // slot under the finger. Over a button it would replace nothing moves.
+    val display = when {
+        dragged == null || spot == null || spot.replaces != null -> buttons
+        // Carried over from this end, its cell stays, washed out, until the
+        // drop: the cell holds the gesture, and taking it away would end it.
+        spot.atEnd != atEnd -> if (drag.draggingFromStrip) buttons else buttons - dragged
+        else -> (buttons - dragged).toMutableList().apply { add(spot.slot.coerceIn(0, size), dragged) }
+    }
+    Row(
+        modifier = modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = if (atEnd) Arrangement.End else Arrangement.Start,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        for (button in display) {
+            key(button) {
+                DraggableTool(
+                    button,
+                    fromToolbar = false,
+                    enabled = true,
+                    drag = drag,
+                    onTap = { drag.tap(button, onToolTap) },
+                    holdDelayMs = state.settings.toolbarBehavior.holdDelayMs,
+                    fromStripRow = true,
+                    settingsOnLift = true,
+                ) { dragModifier ->
+                    ToolCircle(
+                        slot = toolKeySlot(button),
+                        description = toolLabel(button, state),
+                        // Lit while a drop would take its place.
+                        active = spot?.replaces == button,
+                        ghost = button == dragged && (drag.draggingFromStrip || spot != null),
+                        modifier = dragModifier
+                            .padding(horizontal = 2.dp)
+                            .onPlaced { drag.stripCentres.put(button, it) }
+                            .animatePlacement(enabled = motion, inRow = true) { drag.bodyCoords },
+                        interactive = false,
+                    ) {}
+                }
+            }
+        }
+    }
+}
+
 /** A second-toolbar button's place in the D-pad ring (#1217), apart from the same tool on the bar. */
 private data class SecondToolbarRingId(val tool: ToolKey)
 
@@ -15097,7 +15300,7 @@ private fun PinnedToolCell(
                 // off or is heading for.
                 ghost = tool == drag.dragging && when {
                     secondRow -> drag.draggingFromSecond || drag.secondSlot != null
-                    else -> !drag.draggingFromSecond || drag.barSlot != null
+                    else -> !drag.draggingFromSecond && !drag.draggingFromStrip || drag.barSlot != null
                 },
                 wide = true,
                 hint = hint,
@@ -15403,6 +15606,9 @@ private fun ToolboxPanel(
                 )
             }
         }
+        if (!searching && state.settings.toolbox.stripButtonsRow && state.settings.emojiToolbar) {
+            StripButtonsRow(state, onToolTap, drag)
+        }
         // Everything under the header rides the level transition above.
         Column(
             Modifier
@@ -15609,7 +15815,7 @@ private fun ToolboxPanel(
                     val box = drag.toolboxViewport
                     val at = drag.position
                     val side = when {
-                        box == null || at.y !in box.top..box.bottom -> 0
+                        box == null || at.y !in box.top..box.bottom || drag.stripSpot != null -> 0
                         at.x < box.left + edgePx -> -1
                         at.x > box.right - edgePx -> 1
                         else -> 0
@@ -16182,7 +16388,7 @@ private const val ToolboxAppearMaxDelayMs = 180L
 private fun Modifier.ghostMergeShrink(drag: ToolDragController): Modifier {
     val motion = LocalKbTheme.current.motion.any
     val scale by animateFloatAsState(
-        if (drag.boxMerge != null || drag.barMerge != null) 0.78f else 1f,
+        if (drag.boxMerge != null || drag.barMerge != null || drag.stripSpot?.replaces != null) 0.78f else 1f,
         animationSpec = if (motion) {
             spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
         } else {
@@ -25778,7 +25984,7 @@ private fun ToolDragGhost(tool: ToolKey, drag: ToolDragController, bodyOrigin: O
     // one gesture.
     val pillToolbox = state.panel == PanelMode.TOOLBOX &&
         state.settings.toolbox.layout == ToolboxLayout.PILLS
-    val asPill = pillToolbox && drag.barSlot == null && drag.secondSlot == null
+    val asPill = pillToolbox && drag.barSlot == null && drag.secondSlot == null && drag.stripSpot == null
     // As wide as the cell it is heading for, so the preview is the real
     // footprint; the cell size is whatever the grid last measured, and
     // a fallback covers the frame before it has.
@@ -30501,6 +30707,8 @@ data class ToolboxCallbacks(
     val onPluginSettings: (String) -> Unit = {},
     /** The second toolbar's tools after a drop on, off or along it (#1217). */
     val onSecondRowChange: (List<ToolKey>) -> Unit = {},
+    /** The buttons beside the suggestions after a drop on, off or along their row in the toolbox. */
+    val onStripButtonsChange: (StripButtons) -> Unit = {},
     /** The toolbox's own page in Settings: the toolbox button's hold by default (#1516). */
     val onToolboxSettings: () -> Unit = {},
     /** The grid's "+" (#1475): Arrange the toolbox in Settings. */

@@ -107,6 +107,9 @@
     <string name="appearance_strip_buttons_side_left">Left</string>
     <string name="appearance_strip_buttons_side_right">Right</string>
     <string name="appearance_strip_buttons_side_desc">Side of %1$s: %2$s</string>
+    <string name="appearance_strip_buttons_drag_title">Arrange them in the toolbox</string>
+    <string name="appearance_strip_buttons_drag_subtitle">A row of these buttons in the toolbox, to drag tools onto and off</string>
+    <string name="appearance_strip_buttons_drag_info">Puts a row of these buttons at the top of the toolbox. Press and hold a tool in the toolbox or on the toolbar, then drag it onto the left or right end of the row to add it there. Drop it on top of a button to replace that button. Drag a button along the row to move it, or off the row to remove it.</string>
     <string name="appearance_strip_buttons_toolbox_subtitle">A toolbox button among these buttons, so the toolbox is one press away while the suggestions show</string>
     <!-- #1217: a second row of tools, picked apart from the pinned ones. -->
     <string name="appearance_second_toolbar_section_title">Second toolbar</string>
@@ -252,6 +255,9 @@
     <string name="appearance_toolbox_paginate_title">Swipe the toolbox in pages</string>
     <string name="appearance_toolbox_paginate_subtitle">Fixed pages that you swipe sideways, and not one grid that scrolls</string>
     <string name="appearance_toolbox_paginate_info">When this is off, the toolbox is one grid that scrolls up and down. When it is on, the toolbox becomes pages that you swipe between. Dots below the grid show your position. Every tool then keeps the same place, so you can find it from memory. To move a tool to another page, drag it and hold it against the side edge of the toolbox until the page turns.</string>
+    <string name="appearance_toolbox_add_cell_title">Add tools button</string>
+    <string name="appearance_toolbox_add_cell_subtitle">A plus at the end of the toolbox while some tools are left out of it</string>
+    <string name="appearance_toolbox_add_cell_info">When you leave tools out of the toolbox, it ends in a plus named Add tools. The plus opens the page where you put those tools back. Turn this off to hide the plus. You can still put tools back under Arrange the toolbox.</string>
     <string name="appearance_toolbox_search_button_title">Toolbox search</string>
     <string name="appearance_toolbox_search_button_subtitle">A search button on the toolbar while the toolbox is open</string>
     <string name="appearance_toolbox_back_lowers_title">Back puts a tool\'s keys down first</string>

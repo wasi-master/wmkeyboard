@@ -859,6 +859,9 @@
          Arrange the toolbox in Settings, where tools left out of the grid
          are switched back on. -->
     <string name="ime_toolbox_add_label">Add tools</string>
+    <!-- In the middle of the toolbox's row of the buttons that sit beside the
+         word suggestions, where the words would be. Two short lines fit. -->
+    <string name="ime_toolbox_strip_row_label">Beside the suggestions</string>
     <!-- The second toolbar (#1217) with no tools on it yet. -->
     <string name="ime_second_toolbar_empty">Drag a tool here from the toolbox or the toolbar</string>
     <!-- The toolbox search (#687). Typed with the keyboard's own keys. -->

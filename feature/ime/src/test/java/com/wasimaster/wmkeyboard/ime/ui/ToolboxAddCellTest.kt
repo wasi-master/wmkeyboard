@@ -39,6 +39,13 @@ class ToolboxAddCellTest {
     }
 
     @Test
+    fun thePlusCanBeSwitchedOff() {
+        val s = state(hidden = setOf(ToolbarTool.COPY.key))
+        val off = s.copy(settings = s.settings.copy(toolbox = s.settings.toolbox.copy(addCell = false)))
+        assertFalse(toolboxAddCellShown(off, busy = false))
+    }
+
+    @Test
     fun notInASearchAFolderOrADrag() {
         val s = state(hidden = setOf(ToolbarTool.COPY.key))
         assertFalse(toolboxAddCellShown(s, busy = true))

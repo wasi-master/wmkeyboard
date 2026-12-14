@@ -3056,6 +3056,8 @@ internal object SettingsRowIcons {
         put(R.string.appearance_toolbar_keep_tools_minutes_title) { Icons.Outlined.Timer }
         put(R.string.appearance_toolbar_keep_tools_in_app_title) { Icons.Outlined.Replay }
         put(R.string.appearance_toolbar_tools_right_title) { Icons.Outlined.AlignHorizontalRight }
+        put(R.string.appearance_strip_buttons_drag_title) { Icons.Outlined.TouchApp }
+        put(R.string.appearance_toolbox_add_cell_title) { Icons.Outlined.Add }
 
         // ---- Clipboard ----
         put(R.string.clipboard_board_auto_title) { Icons.Outlined.Upload }
