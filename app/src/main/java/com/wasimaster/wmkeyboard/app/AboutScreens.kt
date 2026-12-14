@@ -36,6 +36,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCopy
@@ -63,8 +67,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.BuildConfig
@@ -2073,7 +2075,7 @@ internal fun AboutSettings(
                         versionTapToast?.cancel()
                         versionTapToast = Toast.makeText(
                             context,
-                            context.resources.getQuantityString(
+                            context.resources.safeQuantityString(
                                 R.plurals.egg_version_taps_body, left, left,
                             ),
                             Toast.LENGTH_SHORT,
@@ -2256,7 +2258,7 @@ internal fun AboutSettings(
                 if (!Support.email(context, bugReportSubject, Support.bugReport())) {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.about_no_email_app_error, Support.EMAIL),
+                        context.safeString(R.string.about_no_email_app_error, Support.EMAIL),
                         Toast.LENGTH_LONG,
                     ).show()
                 }

@@ -53,8 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -64,6 +62,10 @@ import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.lock.AppLockStatus
 import com.wasimaster.wmkeyboard.app.lock.AppLockTargets
 import com.wasimaster.wmkeyboard.app.lock.LocalAppLock
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Alarm
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
@@ -336,7 +338,7 @@ internal fun NotesListScreen(
             message = if (count == null) {
                 context.getString(R.string.notes_export_error)
             } else {
-                context.resources.getQuantityString(R.plurals.notes_exported_count, count, count)
+                context.resources.safeQuantityString(R.plurals.notes_exported_count, count, count)
             }
         }
     }
@@ -350,7 +352,7 @@ internal fun NotesListScreen(
             message = if (count == null) {
                 context.getString(R.string.notes_export_error)
             } else {
-                context.resources.getQuantityString(R.plurals.notes_exported_count, count, count)
+                context.resources.safeQuantityString(R.plurals.notes_exported_count, count, count)
             }
         }
     }
@@ -435,7 +437,7 @@ internal fun NotesListScreen(
                     val ids = selected.toList()
                     selected = emptySet()
                     snackbar?.undo(
-                        context.resources.getQuantityString(R.plurals.notes_trashed_count_snackbar, count, count),
+                        context.resources.safeQuantityString(R.plurals.notes_trashed_count_snackbar, count, count),
                         context.getString(CommonR.string.common_undo),
                     ) { scope.launch { state.mutate { s -> ids.forEach { s.restore(it) } } } }
                 },
@@ -459,7 +461,7 @@ internal fun NotesListScreen(
             onTrash = {
                 scope.launch { state.mutate { s -> s.trash(note.id) } }
                 snackbar?.undo(
-                    context.resources.getQuantityString(R.plurals.notes_trashed_count_snackbar, 1, 1),
+                    context.resources.safeQuantityString(R.plurals.notes_trashed_count_snackbar, 1, 1),
                     context.getString(CommonR.string.common_undo),
                 ) { scope.launch { state.mutate { s -> s.restore(note.id) } } }
             },
@@ -750,10 +752,10 @@ private suspend fun importNotes(context: android.content.Context, state: NotesSc
         }
     }
     val lines = buildList {
-        add(context.resources.getQuantityString(R.plurals.notes_imported_count, imported, imported))
-        if (duplicates > 0) add(context.resources.getQuantityString(R.plurals.notes_import_duplicates, duplicates, duplicates))
-        if (skipped > 0) add(context.resources.getQuantityString(R.plurals.notes_import_skipped, skipped, skipped))
-        if (split > 0) add(context.resources.getQuantityString(R.plurals.notes_import_split, split, split))
+        add(context.resources.safeQuantityString(R.plurals.notes_imported_count, imported, imported))
+        if (duplicates > 0) add(context.resources.safeQuantityString(R.plurals.notes_import_duplicates, duplicates, duplicates))
+        if (skipped > 0) add(context.resources.safeQuantityString(R.plurals.notes_import_skipped, skipped, skipped))
+        if (split > 0) add(context.resources.safeQuantityString(R.plurals.notes_import_split, split, split))
     }
     return lines.joinToString("\n")
 }
@@ -1182,7 +1184,7 @@ internal fun NotesTrashScreen(settings: LiveSettings) {
                             ) {
                                 scope.launch { state.mutate { s -> s.restore(note.id) } }
                                 snackbar?.undo(
-                                    context.getString(R.string.notes_restored_snackbar, note.displayTitle()),
+                                    context.safeString(R.string.notes_restored_snackbar, note.displayTitle()),
                                     context.getString(CommonR.string.common_undo),
                                 ) { scope.launch { state.mutate { s -> s.trash(note.id) } } }
                             },
@@ -1197,7 +1199,7 @@ internal fun NotesTrashScreen(settings: LiveSettings) {
                                 IconButton(onClick = {
                                     scope.launch { state.mutate { s -> s.restore(note.id) } }
                                     snackbar?.undo(
-                                        context.getString(R.string.notes_restored_snackbar, note.displayTitle()),
+                                        context.safeString(R.string.notes_restored_snackbar, note.displayTitle()),
                                         context.getString(CommonR.string.common_undo),
                                     ) { scope.launch { state.mutate { s -> s.trash(note.id) } } }
                                 }) { Icon(Icons.Outlined.Restore, contentDescription = stringResource(R.string.notes_restore_action)) }

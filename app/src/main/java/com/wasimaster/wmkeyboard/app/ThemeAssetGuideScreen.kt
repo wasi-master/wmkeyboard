@@ -2,6 +2,8 @@ package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
 import android.graphics.Bitmap
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,7 +38,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
@@ -285,12 +286,12 @@ private fun readme(
 ): String =
     buildString {
         appendLine(context.getString(R.string.theme_assets_readme_title))
-        appendLine(context.getString(R.string.theme_assets_readme_screen, presetName, board.density))
+        appendLine(context.safeString(R.string.theme_assets_readme_screen, presetName, board.density))
         appendLine()
         for (size in sizes) {
             appendLine(context.getString(slotTitleRes(size.slot, preset)))
-            appendLine("  " + context.getString(R.string.theme_assets_readme_on_screen, size.screenW, size.screenH))
-            appendLine("  " + context.getString(R.string.theme_assets_readme_template, size.templateW, size.templateH))
+            appendLine("  " + context.safeString(R.string.theme_assets_readme_on_screen, size.screenW, size.screenH))
+            appendLine("  " + context.safeString(R.string.theme_assets_readme_template, size.templateW, size.templateH))
             templateFileName(size.slot)?.let { appendLine("  $it") }
             appendLine("  " + context.getString(slotNoteRes(size.slot)))
             appendLine()

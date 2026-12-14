@@ -31,6 +31,7 @@ import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.TranslateEngine
 import com.wasimaster.wmkeyboard.core.snippets.SnippetStore
 import com.wasimaster.wmkeyboard.core.util.runCancellable
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.vocab.VocabIndexCache
 import com.wasimaster.wmkeyboard.core.vocab.VocabLanguages
 import com.wasimaster.wmkeyboard.tools.feature.R
@@ -225,7 +226,7 @@ class AiToolRunner(
                 call.name == AiTools.RENAME_CHAT && host?.canRenameChat == true -> renameChat(call, host)
                 else -> refused(
                     call,
-                    context.getString(R.string.ftools_ai_tool_unknown, call.name),
+                    context.safeString(R.string.ftools_ai_tool_unknown, call.name),
                     context.getString(R.string.ftools_ai_tool_reason_unknown),
                 )
             }
@@ -235,7 +236,7 @@ class AiToolRunner(
             // keep a retired generation going round the loop.
             if (failure is CancellationException) throw failure
             val reason = McpClient.message(context, failure)
-            refused(call, context.getString(R.string.ftools_ai_tool_failed, reason), reason, display)
+            refused(call, context.safeString(R.string.ftools_ai_tool_failed, reason), reason, display)
         }
     }
 
@@ -312,13 +313,13 @@ class AiToolRunner(
             append(outcome.text.ifBlank { context.getString(R.string.ftools_mcp_empty) })
             if (outcome.truncated) append("\n\n").append(context.getString(R.string.ftools_mcp_truncated))
             if (outcome.omitted.isNotEmpty()) {
-                append("\n\n").append(context.getString(R.string.ftools_mcp_omitted, outcome.omitted.joinToString(", ")))
+                append("\n\n").append(context.safeString(R.string.ftools_mcp_omitted, outcome.omitted.joinToString(", ")))
             }
         }
         if (outcome.isError) {
             return refused(
                 call,
-                context.getString(R.string.ftools_mcp_tool_error, content),
+                context.safeString(R.string.ftools_mcp_tool_error, content),
                 context.getString(R.string.ftools_mcp_reason_tool_error),
                 display,
             )
@@ -405,7 +406,7 @@ class AiToolRunner(
             put(key, buildJsonObject { asked.fields.forEach { put(it.name, "…") } })
         }.toString()
         val question = listOf(asked.message, fields).filter { it.isNotBlank() }.joinToString("\n")
-        return McpInputAnswer.Defer(context.getString(R.string.ftools_mcp_input_question, call.name, question, template))
+        return McpInputAnswer.Defer(context.safeString(R.string.ftools_mcp_input_question, call.name, question, template))
     }
 
     /** A completion the server asked the user's own AI for, after the user allowed it. */
@@ -449,7 +450,7 @@ class AiToolRunner(
         return when (approver?.approve(ask) ?: AiToolApproval.DENY) {
             AiToolApproval.ONCE, AiToolApproval.ALWAYS -> host.renameChat(title).fold(
                 onSuccess = { name -> AiToolResult(call, "Renamed the chat to \"$name\".") },
-                onFailure = { refused(call, context.getString(R.string.ftools_ai_tool_failed, it.message.orEmpty()), it.message.orEmpty()) },
+                onFailure = { refused(call, context.safeString(R.string.ftools_ai_tool_failed, it.message.orEmpty()), it.message.orEmpty()) },
             )
             AiToolApproval.DENY -> refused(
                 call,
@@ -494,7 +495,7 @@ class AiToolRunner(
         AiTools.REVERSE_IMAGE_SEARCH -> reverseImageSearch(call)
         else -> refused(
             call,
-            context.getString(R.string.ftools_ai_tool_unknown, call.name),
+            context.safeString(R.string.ftools_ai_tool_unknown, call.name),
             context.getString(R.string.ftools_ai_tool_reason_unknown),
         )
     }
@@ -513,15 +514,15 @@ class AiToolRunner(
         // With what the argument is and the shape of the call: a model on the
         // phone is given the tools' names and little more (#1667).
         listOfNotNull(
-            context.getString(R.string.ftools_ai_tool_missing_argument, argument),
+            context.safeString(R.string.ftools_ai_tool_missing_argument, argument),
             builtIns[call.name]?.let { AiToolProtocol.argumentHint(it.spec, argument) },
         ).joinToString(" "),
-        context.getString(R.string.ftools_ai_tool_reason_missing, argument),
+        context.safeString(R.string.ftools_ai_tool_reason_missing, argument),
     )
 
     private fun notFound(call: AiToolCall, what: String) = refused(
         call,
-        context.getString(R.string.ftools_ai_tool_not_found, what),
+        context.safeString(R.string.ftools_ai_tool_not_found, what),
         context.getString(R.string.ftools_ai_tool_reason_not_found),
     )
 
@@ -685,7 +686,7 @@ class AiToolRunner(
             DictionaryLookup.Result.NotFound -> notFound(call, word)
             DictionaryLookup.Result.Failed, DictionaryLookup.Result.NotOnDevice -> refused(
                 call,
-                context.getString(R.string.ftools_ai_tool_failed, context.getString(R.string.ftools_ai_tool_reason_dictionary_offline)),
+                context.safeString(R.string.ftools_ai_tool_failed, context.getString(R.string.ftools_ai_tool_reason_dictionary_offline)),
                 context.getString(R.string.ftools_ai_tool_reason_dictionary_offline),
             )
         }
@@ -734,8 +735,8 @@ class AiToolRunner(
 
     private fun unknownLanguage(call: AiToolCall, asked: String) = refused(
         call,
-        context.getString(R.string.ftools_ai_tool_unknown_language, asked),
-        context.getString(R.string.ftools_ai_tool_reason_unknown_language, asked),
+        context.safeString(R.string.ftools_ai_tool_unknown_language, asked),
+        context.safeString(R.string.ftools_ai_tool_reason_unknown_language, asked),
     )
 
     /** The currency tool's rate sources, with a coin fetched only when one is asked for. */
@@ -770,8 +771,8 @@ class AiToolRunner(
             if (code !in rates.rates) {
                 return refused(
                     call,
-                    context.getString(R.string.ftools_ai_tool_unknown_currency, code),
-                    context.getString(R.string.ftools_ai_tool_reason_unknown_currency, code),
+                    context.safeString(R.string.ftools_ai_tool_unknown_currency, code),
+                    context.safeString(R.string.ftools_ai_tool_reason_unknown_currency, code),
                 )
             }
         }
@@ -803,8 +804,8 @@ class AiToolRunner(
         if (category == null || to !in category.units) {
             return refused(
                 call,
-                context.getString(R.string.ftools_ai_tool_units_mismatch, from.symbol, to.symbol),
-                context.getString(R.string.ftools_ai_tool_reason_units_mismatch, from.symbol, to.symbol),
+                context.safeString(R.string.ftools_ai_tool_units_mismatch, from.symbol, to.symbol),
+                context.safeString(R.string.ftools_ai_tool_reason_units_mismatch, from.symbol, to.symbol),
             )
         }
         val result = UnitConvert.convert(value, from, to)
@@ -817,8 +818,8 @@ class AiToolRunner(
 
     private fun unknownUnit(call: AiToolCall, asked: String) = refused(
         call,
-        context.getString(R.string.ftools_ai_tool_unknown_unit, asked),
-        context.getString(R.string.ftools_ai_tool_reason_unknown_unit, asked),
+        context.safeString(R.string.ftools_ai_tool_unknown_unit, asked),
+        context.safeString(R.string.ftools_ai_tool_reason_unknown_unit, asked),
     )
 
     /** The calculator's own engine, with its degree and precision settings. */
@@ -834,17 +835,17 @@ class AiToolRunner(
             val reason = if (failure.detail.isEmpty()) {
                 context.getString(failure.messageRes)
             } else {
-                context.getString(failure.messageRes, failure.detail)
+                context.safeString(failure.messageRes, failure.detail)
             }
-            refused(call, context.getString(R.string.ftools_ai_tool_calc_failed, reason), reason)
+            refused(call, context.safeString(R.string.ftools_ai_tool_calc_failed, reason), reason)
         }
     }
 
     /** A refusal whose two texts are a model string and a user string, each taking [args]. */
     private fun refusedWith(call: AiToolCall, model: Int, user: Int, vararg args: Any) = refused(
         call,
-        context.getString(model, *args),
-        context.getString(user, *args),
+        context.safeString(model, *args),
+        context.safeString(user, *args),
     )
 
     private fun badDate(call: AiToolCall, text: String) =
@@ -1048,7 +1049,7 @@ class AiToolRunner(
             val list = found.joinToString("\n") { "[${it.id}] ${it.text}" }
             return refused(
                 call,
-                context.getString(R.string.ftools_ai_tool_memory_many_match, found.size) + "\n" + list,
+                context.safeString(R.string.ftools_ai_tool_memory_many_match, found.size) + "\n" + list,
                 context.getString(R.string.ftools_ai_tool_reason_memory_many_match),
             )
         }
@@ -1062,7 +1063,7 @@ class AiToolRunner(
             refusedWith(call, R.string.ftools_ai_tool_memory_secret, R.string.ftools_ai_tool_reason_memory_secret)
         AiMemoryOutcome.Reason.TOO_LONG -> refused(
             call,
-            context.getString(R.string.ftools_ai_tool_memory_too_long, AiMemoryText.MAX_CHARS),
+            context.safeString(R.string.ftools_ai_tool_memory_too_long, AiMemoryText.MAX_CHARS),
             context.getString(R.string.ftools_ai_tool_reason_memory_too_long),
         )
         AiMemoryOutcome.Reason.EMPTY ->
@@ -1071,7 +1072,7 @@ class AiToolRunner(
             refusedWith(call, R.string.ftools_ai_tool_memory_full, R.string.ftools_ai_tool_reason_memory_full)
         AiMemoryOutcome.Reason.NOT_FOUND -> refused(
             call,
-            context.getString(R.string.ftools_ai_tool_memory_no_such, id),
+            context.safeString(R.string.ftools_ai_tool_memory_no_such, id),
             context.getString(R.string.ftools_ai_tool_reason_memory_no_such),
         )
         AiMemoryOutcome.Reason.UNREADABLE ->

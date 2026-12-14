@@ -12,12 +12,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.plugins.PyApiEntry
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 
 /**
  * The API name at the caret, how it is called, and the first line of what it

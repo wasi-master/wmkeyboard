@@ -10,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Schedule
@@ -24,6 +23,8 @@ import com.wasimaster.wmkeyboard.core.settings.BackupLocation
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.sink.NearbyPeer
 import com.wasimaster.wmkeyboard.core.settings.sink.NearbySyncQueue
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.kdeconnect.KdeConnectHub
 import kotlinx.coroutines.launch
 
@@ -136,9 +137,9 @@ private fun phoneSyncStatus(context: Context, peer: NearbyPeer?, ticked: Boolean
         !ticked -> context.getString(R.string.phone_sync_status_off)
         peer == null || (peer.pendingHash.isEmpty() && peer.lastExchangeMs == 0L) ->
             context.getString(R.string.phone_sync_status_new)
-        peer.sentUnconfirmed -> context.getString(R.string.phone_sync_status_sent, ago(peer.sentAtMs))
-        peer.waiting -> context.getString(R.string.phone_sync_status_waiting, ago(peer.queuedAtMs))
+        peer.sentUnconfirmed -> context.safeString(R.string.phone_sync_status_sent, ago(peer.sentAtMs))
+        peer.waiting -> context.safeString(R.string.phone_sync_status_waiting, ago(peer.queuedAtMs))
         inReach -> context.getString(R.string.phone_sync_status_reachable)
-        else -> context.getString(R.string.phone_sync_status_done, ago(peer.lastExchangeMs.takeIf { it > 0L } ?: peer.queuedAtMs))
+        else -> context.safeString(R.string.phone_sync_status_done, ago(peer.lastExchangeMs.takeIf { it > 0L } ?: peer.queuedAtMs))
     }
 }

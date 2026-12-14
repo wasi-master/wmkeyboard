@@ -13,8 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.clock.ClockConfig
 import com.wasimaster.wmkeyboard.core.clock.ClockEngine
@@ -24,6 +22,9 @@ import com.wasimaster.wmkeyboard.core.clock.ClockSounds
 import com.wasimaster.wmkeyboard.core.clock.InsertFormat
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.notify.WmNotifications
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import kotlin.math.roundToInt
 import com.wasimaster.wmkeyboard.ime.R as ImeR
 
@@ -157,10 +158,10 @@ internal fun ClockToolSettings(onNavigate: (String) -> Unit) {
         }
     }
 
-    val minutes: (Float) -> String = { v -> context.resources.getQuantityString(R.plurals.clock_minutes_value, v.roundToInt(), v.roundToInt()) }
+    val minutes: (Float) -> String = { v -> context.resources.safeQuantityString(R.plurals.clock_minutes_value, v.roundToInt(), v.roundToInt()) }
     val seconds: (Float) -> String = { v ->
         val n = v.roundToInt()
-        if (n == 0) context.getString(R.string.clock_fade_off) else context.resources.getQuantityString(R.plurals.clock_seconds_value, n, n)
+        if (n == 0) context.getString(R.string.clock_fade_off) else context.resources.safeQuantityString(R.plurals.clock_seconds_value, n, n)
     }
 
     // Sound, vibration and fade-in are the ring service's to play. Where the
@@ -247,7 +248,7 @@ internal fun ClockToolSettings(onNavigate: (String) -> Unit) {
                     when (n) {
                         0 -> context.getString(R.string.clock_fade_off)
                         AUTO_SNOOZE_STOPS -> context.getString(R.string.clock_auto_snooze_forever)
-                        else -> context.resources.getQuantityString(R.plurals.clock_times_value, n, n)
+                        else -> context.resources.safeQuantityString(R.plurals.clock_times_value, n, n)
                     }
                 },
                 default = defaults.autoSnoozes.toFloat(),
@@ -344,7 +345,7 @@ internal fun ClockToolSettings(onNavigate: (String) -> Unit) {
                 value = config.longBreakEvery.toFloat(),
                 range = 2f..8f,
                 steps = wholeSteps(2f..8f),
-                display = { v -> context.resources.getQuantityString(R.plurals.clock_sessions_value, v.roundToInt(), v.roundToInt()) },
+                display = { v -> context.resources.safeQuantityString(R.plurals.clock_sessions_value, v.roundToInt(), v.roundToInt()) },
                 default = defaults.longBreakEvery.toFloat(),
                 info = stringResource(R.string.clock_long_every_info),
             ) { v -> set { it.copy(longBreakEvery = v.roundToInt()) } }

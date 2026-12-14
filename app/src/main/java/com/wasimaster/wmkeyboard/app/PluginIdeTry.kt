@@ -25,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,6 +36,8 @@ import com.wasimaster.wmkeyboard.core.plugins.PluginTryRunner
 import com.wasimaster.wmkeyboard.core.plugins.PluginWorkspace
 import com.wasimaster.wmkeyboard.core.plugins.PythonTooling
 import com.wasimaster.wmkeyboard.core.tools.PluginReplies
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -255,6 +256,6 @@ internal fun providerVerdict(context: Context, tool: String, reply: JsonElement,
     return when (found) {
         null -> context.getString(R.string.plugin_ide_try_returned)
         0 -> context.getString(R.string.plugin_ide_try_unread)
-        else -> context.resources.getQuantityString(R.plurals.plugin_ide_try_read, found, found)
+        else -> context.resources.safeQuantityString(R.plurals.plugin_ide_try_read, found, found)
     }
 }

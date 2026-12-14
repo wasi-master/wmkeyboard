@@ -39,12 +39,14 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.netlog.NetLog
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
@@ -111,15 +113,15 @@ internal suspend fun saveGboardPack(
     themes.forEachIndexed { index, theme ->
         saveGboardTheme(context, repository, theme, baseId = "custom_${stamp}_p$index")
     }
-    return context.resources.getQuantityString(R.plurals.import_gboard_done_pack, themes.size, themes.size)
+    return context.resources.safeQuantityString(R.plurals.import_gboard_done_pack, themes.size, themes.size)
 }
 
 /** What the result dialog says after one theme was saved. */
 internal fun gboardSavedMessage(context: Context, theme: GboardConverted): String =
     if (theme.looks.size >= 2) {
-        context.getString(R.string.import_gboard_done_family, theme.name, theme.looks.size)
+        context.safeString(R.string.import_gboard_done_family, theme.name, theme.looks.size)
     } else {
-        context.getString(R.string.import_gboard_done, theme.name)
+        context.safeString(R.string.import_gboard_done, theme.name)
     }
 
 /**
@@ -128,15 +130,15 @@ internal fun gboardSavedMessage(context: Context, theme: GboardConverted): Strin
  */
 private fun gboardLookName(context: Context, theme: GboardConverted, look: GboardLook): String = when {
     theme.looks.size < 2 -> theme.name
-    look.bordered -> context.getString(R.string.import_gboard_look_borders, theme.name)
-    else -> context.getString(R.string.import_gboard_look_flat, theme.name)
+    look.bordered -> context.safeString(R.string.import_gboard_look_borders, theme.name)
+    else -> context.safeString(R.string.import_gboard_look_flat, theme.name)
 }
 
 /** The confirm dialog's words for one theme: the rule count, and the looks. */
 internal fun gboardThemeBody(context: Context, theme: GboardConverted, author: String): String = buildString {
-    append(context.getString(R.string.import_gboard_body, theme.mappedRuleCount, theme.ruleCount))
+    append(context.safeString(R.string.import_gboard_body, theme.mappedRuleCount, theme.ruleCount))
     if (theme.looks.size >= 2) append("\n\n").append(context.getString(R.string.import_gboard_looks_body))
-    if (author.isNotBlank()) append("\n\n").append(context.getString(R.string.import_gboard_credit, author))
+    if (author.isNotBlank()) append("\n\n").append(context.safeString(R.string.import_gboard_credit, author))
 }
 
 /** One line of the "what will change" list. */

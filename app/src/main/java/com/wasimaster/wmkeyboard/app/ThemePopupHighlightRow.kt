@@ -1,9 +1,9 @@
 package com.wasimaster.wmkeyboard.app
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.theme.PopupHighlight
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 
 /**
  * The theme editor's Highlight shape row (Telegram 11089): circle, square or

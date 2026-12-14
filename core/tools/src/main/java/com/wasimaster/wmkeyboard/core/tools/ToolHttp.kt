@@ -10,6 +10,7 @@ import com.wasimaster.wmkeyboard.core.netlog.NetSource
 import com.wasimaster.wmkeyboard.core.netlog.NoInternetPermissionException
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import com.wasimaster.wmkeyboard.core.netlog.track
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.tools.R
 import java.io.File
 import java.io.IOException
@@ -668,7 +669,7 @@ object ToolHttp {
      * status when it did not.
      */
     fun friendlyMessage(context: Context, t: Throwable): String =
-        friendlyMessage(t) { res, arg -> if (arg == null) context.getString(res) else context.getString(res, arg) }
+        friendlyMessage(t) { res, arg -> if (arg == null) context.getString(res) else context.safeString(res, arg) }
 
     /**
      * [friendlyMessage] with the strings looked up by [text], which is given a

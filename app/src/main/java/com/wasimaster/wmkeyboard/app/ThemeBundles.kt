@@ -18,6 +18,8 @@ import com.wasimaster.wmkeyboard.core.theme.withExtractedImages
 import com.wasimaster.wmkeyboard.core.theme.withFreshIds
 import com.wasimaster.wmkeyboard.core.util.MAX_THEME_BYTES
 import com.wasimaster.wmkeyboard.core.util.requireOutputStream
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import java.io.File
 import java.io.FilterOutputStream
 import java.io.OutputStream
@@ -98,17 +100,17 @@ internal class UnpackedTheme(val theme: ThemeSpec, val lostPictures: Int) {
  * that stayed behind.
  */
 internal fun themeImportedMessage(context: Context, name: String, unpacked: UnpackedTheme): String = buildString {
-    append(context.getString(R.string.theme_import_done_message, name))
+    append(context.safeString(R.string.theme_import_done_message, name))
     val looks = unpacked.theme.selfAndVariants().size
     if (looks > 1) {
-        append(' ').append(context.resources.getQuantityString(R.plurals.theme_import_looks, looks, looks))
+        append(' ').append(context.resources.safeQuantityString(R.plurals.theme_import_looks, looks, looks))
     }
     appendLostPictures(context, unpacked.lostPictures, R.plurals.theme_import_lost_pictures)
 }
 
 /** The line about [lost] pictures, from [message], on a paragraph of its own; nothing when none were lost. */
 internal fun StringBuilder.appendLostPictures(context: Context, lost: Int, message: Int) {
-    if (lost > 0) append("\n\n").append(context.resources.getQuantityString(message, lost, lost))
+    if (lost > 0) append("\n\n").append(context.resources.safeQuantityString(message, lost, lost))
 }
 
 /** Each theme with the photo the rotation shows on it, where it has none of its own; see [withPhotoOnShow]. */
@@ -154,11 +156,11 @@ internal object ThemeExport {
         }.getOrNull() ?: return context.getString(R.string.pick_export_error)
         if (lost == 0 && bytes <= MAX_THEME_BYTES) return null
         return buildString {
-            append(context.resources.getQuantityString(R.plurals.pick_exported_message, 1, 1))
+            append(context.resources.safeQuantityString(R.plurals.pick_exported_message, 1, 1))
             appendLostPictures(context, lost, R.plurals.theme_export_lost_pictures)
             if (bytes > MAX_THEME_BYTES) {
                 append("\n\n").append(
-                    context.getString(R.string.theme_export_too_large, (MAX_THEME_BYTES / BYTES_PER_MB).toInt()),
+                    context.safeString(R.string.theme_export_too_large, (MAX_THEME_BYTES / BYTES_PER_MB).toInt()),
                 )
             }
         }

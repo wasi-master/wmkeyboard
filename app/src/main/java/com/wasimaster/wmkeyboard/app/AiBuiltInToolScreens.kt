@@ -22,7 +22,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.location.LocationAccess
@@ -38,6 +37,7 @@ import com.wasimaster.wmkeyboard.core.tools.AiBuiltInTool
 import com.wasimaster.wmkeyboard.core.tools.AiToolGroup
 import com.wasimaster.wmkeyboard.core.tools.AiTools
 import com.wasimaster.wmkeyboard.core.tools.McpToolPolicy
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import kotlinx.coroutines.launch
 
 /** The route of [AiBuiltInToolSettings]. */

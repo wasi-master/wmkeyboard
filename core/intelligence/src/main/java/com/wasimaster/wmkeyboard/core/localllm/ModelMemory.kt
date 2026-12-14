@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.localllm
 
 import android.app.ActivityManager
 import android.content.Context
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.intelligence.R
 import java.io.IOException
 
@@ -36,7 +37,7 @@ class ModelMemory(val available: Long, val total: Long) {
 
         /** [needed] does not fit in what [memory] allows. */
         fun tooLarge(context: Context, needed: Long, memory: ModelMemory) = RefusedException(
-            context.getString(
+            context.safeString(
                 R.string.core_intel_llm_engine_error_low_memory,
                 LocalLlmDownloadManager.formatBytes(needed),
                 LocalLlmDownloadManager.formatBytes(memory.available),

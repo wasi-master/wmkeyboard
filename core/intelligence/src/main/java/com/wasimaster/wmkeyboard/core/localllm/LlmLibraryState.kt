@@ -5,6 +5,7 @@ import android.text.format.Formatter
 import com.wasimaster.wmkeyboard.core.modules.ModuleFailure
 import com.wasimaster.wmkeyboard.core.modules.ModuleState
 import com.wasimaster.wmkeyboard.core.modules.NativeDelivery
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.intelligence.R
 import java.io.IOException
 
@@ -30,13 +31,13 @@ internal object LlmLibraryState {
     fun notHere(context: Context, before: ModuleState?, after: ModuleState?, waiting: Boolean, playError: Int?): IOException {
         val text = when {
             waiting -> context.getString(R.string.core_intel_llm_module_confirm)
-            playError != null -> context.getString(R.string.core_intel_llm_module_failed, playError)
+            playError != null -> context.safeString(R.string.core_intel_llm_module_failed, playError)
             NativeDelivery.active && before is ModuleState.Missing && before.failed -> {
                 val reason = ModuleFailure.message(before, R.string.core_intel_llm_library_failed_online)
-                val said = if (reason.arg.isEmpty()) context.getString(reason.res) else context.getString(reason.res, reason.arg)
+                val said = if (reason.arg.isEmpty()) context.getString(reason.res) else context.safeString(reason.res, reason.arg)
                 said + " " + context.getString(R.string.core_intel_llm_library_failed_where)
             }
-            after is ModuleState.Installing && after.totalBytes > 0L -> context.getString(
+            after is ModuleState.Installing && after.totalBytes > 0L -> context.safeString(
                 R.string.core_intel_llm_module_downloading_sized,
                 Formatter.formatShortFileSize(context, after.bytes),
                 Formatter.formatShortFileSize(context, after.totalBytes),

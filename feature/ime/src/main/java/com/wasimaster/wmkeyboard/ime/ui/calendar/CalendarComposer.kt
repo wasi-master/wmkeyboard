@@ -37,9 +37,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,6 +68,8 @@ import com.wasimaster.wmkeyboard.core.tools.calendar.Guest
 import com.wasimaster.wmkeyboard.core.tools.calendar.NthWeekday
 import com.wasimaster.wmkeyboard.core.tools.calendar.Recurrence
 import com.wasimaster.wmkeyboard.core.tools.calendar.RepeatEnd
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.calendar.CalendarAction
 import com.wasimaster.wmkeyboard.ime.calendar.CalendarError

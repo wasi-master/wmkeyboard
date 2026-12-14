@@ -14,6 +14,7 @@ import android.os.Vibrator
 import android.provider.Settings
 import android.telephony.TelephonyManager
 import android.view.KeyEvent
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import com.wasimaster.wmkeyboard.app.SpecialAccess
 import com.wasimaster.wmkeyboard.app.SpecialAccessActivity
@@ -74,7 +75,7 @@ object DeviceControls {
         // A switch that opens a page here, in a build that can reach Shizuku or root.
         val shellWouldSwitch = !itself && ShellFeatures.offered &&
             control in setOf(DeviceControl.WIFI, DeviceControl.MOBILE_DATA, DeviceControl.BLUETOOTH)
-        return if (shellWouldSwitch) context.getString(R.string.ime_floating_device_shell_hint, text) else text
+        return if (shellWouldSwitch) context.safeString(R.string.ime_floating_device_shell_hint, text) else text
     }
 
     /** The name of [control], on the button, in its menu and on the settings page. */
@@ -339,7 +340,7 @@ object DeviceControls {
 
     private fun switched(context: Context, control: DeviceControl, on: Boolean) {
         val name = context.getString(labelRes(control))
-        toast(context, context.getString(if (on) R.string.ime_floating_device_on else R.string.ime_floating_device_off, name))
+        toast(context, context.safeString(if (on) R.string.ime_floating_device_on else R.string.ime_floating_device_off, name))
     }
 
     private fun start(context: Context, intent: Intent): Boolean =

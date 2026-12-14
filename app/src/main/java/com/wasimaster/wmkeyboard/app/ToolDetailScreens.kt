@@ -37,6 +37,9 @@ import com.wasimaster.wmkeyboard.core.settings.PrivacyShadeSettings
 import com.wasimaster.wmkeyboard.core.settings.PrivacyShadeStyle
 import com.wasimaster.wmkeyboard.core.settings.LauncherOpenMode
 import com.wasimaster.wmkeyboard.core.settings.MAX_SEARCH_RESULTS
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.AppLaunchModes
 import com.wasimaster.wmkeyboard.ime.handwriting.onyx.OnyxInkSupport
 import com.wasimaster.wmkeyboard.core.accessibility.SystemButtonsService
@@ -108,8 +111,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.wasimaster.wmkeyboard.core.ui.toolAccentColorArgb
 import com.wasimaster.wmkeyboard.core.ui.toolAccentEndColorArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.providers.ProviderTool
@@ -5629,7 +5630,7 @@ private fun HandwritingModelManager(settings: LiveSettings) {
                 val urls = InkPackImports.packUrls(context, language.tag)
                 urls.mapIndexed { index, url ->
                     OfflineLink(
-                        context.getString(
+                        context.safeString(
                             R.string.offline_import_handwriting_link_label,
                             language.displayName, index + 1, urls.size,
                         ),
@@ -5727,7 +5728,7 @@ private fun HandwritingModelManager(settings: LiveSettings) {
                                         // than anyone waits on the screen.
                                         val notify = startDownload(
                                             DownloadKeys.handwriting(language.tag),
-                                            context.getString(
+                                            context.safeString(
                                                 CommonR.string.common_notify_download_handwriting,
                                                 language.displayName,
                                             ),

@@ -18,11 +18,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.plugins.PluginSnapshot
 import com.wasimaster.wmkeyboard.core.plugins.SnapshotReason
@@ -59,7 +60,7 @@ internal fun VersionsDialog(versions: List<PluginSnapshot>, onOpen: (PluginSnaps
                                 )
                                 Text(
                                     stringResource(reasonLabel(version.reason)) + "\n" +
-                                        context.resources.getQuantityString(R.plurals.plugin_ide_version_lines, version.lines, version.lines),
+                                        context.resources.safeQuantityString(R.plurals.plugin_ide_version_lines, version.lines, version.lines),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -117,7 +118,7 @@ internal fun VersionDiffDialog(version: PluginSnapshot, rows: List<DiffRow>?, on
                                 items(rows) { row ->
                                     when (row) {
                                         is DiffRow.Unchanged -> Text(
-                                            context.resources.getQuantityString(R.plurals.plugin_ide_version_unchanged_lines, row.count, row.count),
+                                            context.resources.safeQuantityString(R.plurals.plugin_ide_version_unchanged_lines, row.count, row.count),
                                             fontSize = 11.sp,
                                             fontStyle = FontStyle.Italic,
                                             color = colors.gutterText,

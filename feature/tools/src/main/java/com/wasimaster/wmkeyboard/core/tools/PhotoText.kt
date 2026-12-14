@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.core.netlog.NoInternetPermissionException
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.tools.feature.R
 import java.net.ConnectException
 import java.net.SocketTimeoutException
@@ -31,7 +32,7 @@ sealed interface PhotoText {
 /** Puts a [PhotoText] into words. Call this where the text is drawn. */
 fun PhotoText.resolve(context: Context): String = when (this) {
     is PhotoText.Literal -> text
-    is PhotoText.Resource -> if (arg1 == null) context.getString(textRes) else context.getString(textRes, arg1)
+    is PhotoText.Resource -> if (arg1 == null) context.getString(textRes) else context.safeString(textRes, arg1)
 }
 
 /**

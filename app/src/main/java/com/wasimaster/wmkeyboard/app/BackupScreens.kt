@@ -59,10 +59,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.wmpass.WmPassBridge
 import com.wasimaster.wmkeyboard.app.storage.DownloadsBundle
 import com.wasimaster.wmkeyboard.core.notify.BackgroundTasks
@@ -133,7 +136,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.res.pluralStringResource
 import com.wasimaster.wmkeyboard.core.settings.SyncMode
 import com.wasimaster.wmkeyboard.core.settings.SyncSettings
 import com.wasimaster.wmkeyboard.core.settings.activeLocations
@@ -230,7 +232,7 @@ private fun sectionCountPlural(section: ConfigBackup.Section): Int = when (secti
 }
 /** "3 themes", "1 snippet": the count line shown per section on import. */
 internal fun sectionSummary(context: Context, section: ConfigBackup.Section, count: Int): String =
-    context.resources.getQuantityString(sectionCountPlural(section), count, count)
+    context.resources.safeQuantityString(sectionCountPlural(section), count, count)
 
 /** A file picked for import, once we know which of the two formats it is. */
 private sealed interface PendingImport {
@@ -262,13 +264,13 @@ internal fun intervalAt(index: Float): Int =
 /** "Every 6 hours", "Every day", "Every 3 days". */
 internal fun backupIntervalLabel(context: Context, hours: Int): String =
     if (hours % 24 == 0) {
-        context.resources.getQuantityString(
+        context.resources.safeQuantityString(
             R.plurals.backup_auto_interval_days,
             hours / 24,
             hours / 24,
         )
     } else {
-        context.resources.getQuantityString(R.plurals.backup_auto_interval_hours, hours, hours)
+        context.resources.safeQuantityString(R.plurals.backup_auto_interval_hours, hours, hours)
     }
 /**
  * One sentence for a recorded failure, or null when the last run was fine.
@@ -457,9 +459,9 @@ private fun autoBackupOutcomeText(
         is AutoBackupRunner.Outcome.Done -> buildString {
             append(
                 if (outcome.skipped.isEmpty()) {
-                    context.getString(R.string.backup_auto_done, outcome.name)
+                    context.safeString(R.string.backup_auto_done, outcome.name)
                 } else {
-                    context.getString(
+                    context.safeString(
                         R.string.backup_auto_done_skipped,
                         outcome.name,
                         outcome.skipped.joinToString { sectionLabelLowercase(context, it) },
@@ -491,7 +493,7 @@ private fun syncOutcomeText(context: Context, outcome: SyncRunner.Outcome, auto:
                 context.getString(R.string.backup_sync_error_newer)
             outcome.tooBig.isNotEmpty() -> syncErrorText(context, outcome.tooBig, auto)
             outcome.applied == 0 -> context.getString(R.string.backup_sync_done_nothing)
-            else -> context.resources.getQuantityString(
+            else -> context.resources.safeQuantityString(
                 R.plurals.backup_sync_done_changes,
                 outcome.applied,
                 outcome.applied,
@@ -514,7 +516,7 @@ private fun syncErrorText(context: Context, reason: String, auto: AutoBackupSett
         context.getString(R.string.backup_sync_error_memory)
     } else if (SyncRunner.tooBigSections(reason) != null) {
         val names = SyncRunner.tooBigSections(reason).orEmpty().joinToString { sectionLabel(context, it) }
-        context.getString(R.string.backup_sync_error_too_big, names)
+        context.safeString(R.string.backup_sync_error_too_big, names)
     } else {
         val type = auto.sync.targets(auto.locations).firstOrNull()?.type ?: BackupDestination.FOLDER
         autoBackupErrorText(context, reason, type) ?: context.getString(R.string.backup_auto_error_io)
@@ -1178,7 +1180,7 @@ internal fun BackupSettings(
                 }
             }
             BackgroundTasks.Outcome(
-                app.resources.getQuantityString(R.plurals.backup_downloads_exported, done.files, done.files),
+                app.resources.safeQuantityString(R.plurals.backup_downloads_exported, done.files, done.files),
             )
         }
     }
@@ -1198,7 +1200,7 @@ internal fun BackupSettings(
                 }
             }
             BackgroundTasks.Outcome(
-                app.resources.getQuantityString(R.plurals.backup_downloads_imported, done.files, done.files, done.refused),
+                app.resources.safeQuantityString(R.plurals.backup_downloads_imported, done.files, done.files, done.refused),
             )
         }
     }
@@ -1268,7 +1270,7 @@ internal fun BackupSettings(
             written.exceptionOrNull()?.let { BackupLog.w("export to file failed", it) }
             val text = when {
                 written.isFailure -> app.getString(R.string.backup_export_write_error)
-                skipped.isNotEmpty() -> app.getString(
+                skipped.isNotEmpty() -> app.safeString(
                     R.string.backup_auto_done_skipped,
                     WMFileTypes.displayName(app, uri),
                     skipped.joinToString { sectionLabelLowercase(app, it) },
@@ -1404,7 +1406,7 @@ internal fun BackupSettings(
                     stringResource(
                         R.string.backup_hub_auto_summary,
                         backupIntervalLabel(context, intervalHours),
-                        context.resources.getQuantityString(R.plurals.backup_auto_keep_value, keep, keep),
+                        context.resources.safeQuantityString(R.plurals.backup_auto_keep_value, keep, keep),
                     )
                 } else {
                     stringResource(R.string.backup_hub_backup_off)
@@ -1565,7 +1567,7 @@ internal fun BackupSettings(
                     append(context.getString(R.string.backup_restore_nothing))
                 } else {
                     append(
-                        context.getString(
+                        context.safeString(
                             R.string.backup_restore_done,
                             restoredNames(context, result.restored, choice),
                         ),
@@ -1577,7 +1579,7 @@ internal fun BackupSettings(
                     if (missing > 0) {
                         append("\n\n")
                         append(
-                            context.resources.getQuantityString(
+                            context.resources.safeQuantityString(
                                 R.plurals.feature_libraries_after_restore,
                                 missing,
                                 missing,
@@ -1629,7 +1631,7 @@ internal fun BackupSettings(
                             for ((section, count) in counts) {
                                 append("\n")
                                 append(
-                                    context.getString(
+                                    context.safeString(
                                         R.string.backup_import_section_line,
                                         sectionLabel(context, section),
                                         sectionSummary(context, section, count),
@@ -1643,7 +1645,7 @@ internal fun BackupSettings(
                             if (missing.isNotEmpty()) {
                                 append("\n\n")
                                 append(
-                                    context.getString(
+                                    context.safeString(
                                         R.string.backup_import_missing,
                                         missing.joinToString { sectionLabelLowercase(context, it) },
                                     ),
@@ -1687,7 +1689,7 @@ internal fun BackupSettings(
                         buildString {
                             val entries = parsed?.entries?.size ?: 0
                             append(
-                                context.resources.getQuantityString(
+                                context.resources.safeQuantityString(
                                     R.plurals.backup_import_settings_overwrite,
                                     entries,
                                     entries,
@@ -1701,7 +1703,7 @@ internal fun BackupSettings(
                             if (skipped > 0) {
                                 append("\n\n")
                                 append(
-                                    context.resources.getQuantityString(
+                                    context.resources.safeQuantityString(
                                         R.plurals.backup_import_settings_skipped,
                                         skipped,
                                         skipped,
@@ -1717,7 +1719,7 @@ internal fun BackupSettings(
                         scope.launch {
                             message = when (val result = repository.importSettings(pending.text)) {
                                 is SettingsRepository.ImportResult.Applied ->
-                                    context.resources.getQuantityString(
+                                    context.resources.safeQuantityString(
                                         R.plurals.backup_restore_settings_count,
                                         result.settings,
                                         result.settings,
@@ -1926,7 +1928,7 @@ internal fun BackupAutoSettings(repository: SettingsRepository, settings: LiveSe
                 value = settings.watch { it.autoBackup.keep }.toFloat(),
                 range = AutoBackupKeepRange.first.toFloat()..AutoBackupKeepRange.last.toFloat(),
                 display = { kept ->
-                    context.resources.getQuantityString(
+                    context.resources.safeQuantityString(
                         R.plurals.backup_auto_keep_value,
                         kept.roundToInt(),
                         kept.roundToInt(),
@@ -2024,7 +2026,7 @@ internal fun BackupAutoSettings(repository: SettingsRepository, settings: LiveSe
                     value = settings.watch { it.autoBackup.frequent.keep }.toFloat(),
                     range = AutoBackupKeepRange.first.toFloat()..AutoBackupKeepRange.last.toFloat(),
                     display = { kept ->
-                        context.resources.getQuantityString(R.plurals.backup_auto_keep_value, kept.roundToInt(), kept.roundToInt())
+                        context.resources.safeQuantityString(R.plurals.backup_auto_keep_value, kept.roundToInt(), kept.roundToInt())
                     },
                     default = SettingsDefaults.autoBackup.frequent.keep.toFloat(),
                     info = stringResource(R.string.backup_frequent_keep_info),
@@ -2546,9 +2548,9 @@ private fun downloadsProgressText(context: Context, bytes: Long, total: Long, fi
     val done = android.text.format.Formatter.formatShortFileSize(context, bytes)
     return if (total > 0L) {
         val all = android.text.format.Formatter.formatShortFileSize(context, total)
-        context.resources.getQuantityString(R.plurals.backup_downloads_progress, files, done, all, files)
+        context.resources.safeQuantityString(R.plurals.backup_downloads_progress, files, done, all, files)
     } else {
-        context.resources.getQuantityString(R.plurals.backup_downloads_progress_unsized, files, done, files)
+        context.resources.safeQuantityString(R.plurals.backup_downloads_progress_unsized, files, done, files)
     }
 }
 

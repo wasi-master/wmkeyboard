@@ -34,9 +34,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import com.wasimaster.wmkeyboard.common.R
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 
 /**
  * One prominent disclosure: what the keyboard is about to ask Android for, what

@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -50,6 +49,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Calculate
 import com.wasimaster.wmkeyboard.core.tools.PeriodicTable
 import com.wasimaster.wmkeyboard.core.tools.PeriodicTable.Category
 import com.wasimaster.wmkeyboard.core.tools.PeriodicTable.Element
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.R
 
 private val CellMinWidth = 40.dp

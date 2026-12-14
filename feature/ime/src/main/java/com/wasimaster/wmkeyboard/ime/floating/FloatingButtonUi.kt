@@ -50,7 +50,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -106,6 +105,8 @@ import com.wasimaster.wmkeyboard.core.settings.FloatingCategory
 import com.wasimaster.wmkeyboard.core.settings.FloatingMenuAnimation
 import com.wasimaster.wmkeyboard.core.settings.SystemButton
 import com.wasimaster.wmkeyboard.core.settings.categoryById
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.ui.IconDefaults
 import com.wasimaster.wmkeyboard.ime.ui.ModeIcons
@@ -270,12 +271,12 @@ fun floatingActionName(
 ): String = when (action) {
     is FloatingAction.App -> FloatingAppIcons.label(context, action)
     // Told apart from the same tool opened in the keyboard (#1155).
-    is FloatingAction.Applet -> context.getString(
+    is FloatingAction.Applet -> context.safeString(
         R.string.ime_floating_applet_name,
         context.getString(toolLabelRes(action.tool)),
     )
     // Both names, so a pair reads as what it opens (#1140).
-    is FloatingAction.AppPair -> context.getString(
+    is FloatingAction.AppPair -> context.safeString(
         R.string.ime_floating_pair_name,
         FloatingAppIcons.label(context, action.first) ?: action.first,
         FloatingAppIcons.label(context, action.second) ?: action.second,

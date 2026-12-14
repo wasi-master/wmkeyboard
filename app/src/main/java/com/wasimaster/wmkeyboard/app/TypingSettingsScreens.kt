@@ -75,10 +75,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.otp.NotificationOtpCapture
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.dictionaries.PunctuationModelCatalog
 import com.wasimaster.wmkeyboard.core.dictionaries.PunctuationModelDownloadManager
@@ -1008,7 +1009,7 @@ internal fun TypingWritingSettings(
                 subtitle = stringResource(R.string.typing_double_space_window_subtitle),
                 value = settings.watch { it.textEditing.doubleSpaceWindowMs }.toFloat(),
                 range = 50f..800f,
-                display = { context.getString(R.string.keypress_value_ms, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_ms, it.toInt()) },
                 info = stringResource(R.string.typing_double_space_window_info),
                 default = SettingsDefaults.textEditing.doubleSpaceWindowMs.toFloat(),
             ) { scope.launch { repository.setDoubleSpaceWindowMs(it.toInt()) } }
@@ -1984,7 +1985,7 @@ internal fun TypingAutopilotSettings(
                     subtitle = stringResource(R.string.typing_autopilot_strength_subtitle),
                     value = settings.watch { it.layoutBehavior.autopilotStrength }.toFloat(),
                     range = 1f..20f,
-                    display = { context.getString(R.string.values_number, it.toInt()) },
+                    display = { context.safeString(R.string.values_number, it.toInt()) },
                     info = stringResource(R.string.typing_autopilot_strength_info),
                     default = SettingsDefaults.layoutBehavior.autopilotStrength.toFloat(),
                 ) { scope.launch { repository.setAutopilotStrength(it.toInt()) } }
@@ -2078,7 +2079,7 @@ internal fun TypingOctopusSettings(
                     value = settings.watch { it.octopus.density }.toFloat(),
                     range = OctopusSettings.MIN_DENSITY.toFloat()..
                         OctopusSettings.MAX_DENSITY.toFloat(),
-                    display = { context.getString(R.string.values_number, it.toInt()) },
+                    display = { context.safeString(R.string.values_number, it.toInt()) },
                     info = stringResource(R.string.typing_octopus_density_info),
                     default = SettingsDefaults.octopus.density.toFloat(),
                 ) { scope.launch { repository.setOctopusDensity(it.toInt()) } }
@@ -2180,7 +2181,7 @@ internal fun TypingOctopusSettings(
                     subtitle = stringResource(R.string.typing_octopus_stack_subtitle),
                     value = settings.watch { it.octopus.wordsPerKey },
                     range = OctopusSettings.WORDS_PER_KEY_RANGE.toList(),
-                    display = { context.getString(R.string.values_number, it) },
+                    display = { context.safeString(R.string.values_number, it) },
                     info = stringResource(R.string.typing_octopus_stack_info),
                     default = SettingsDefaults.octopus.wordsPerKey,
                 ) { scope.launch { repository.setOctopusWordsPerKey(it) } }
@@ -3687,7 +3688,7 @@ internal fun TypingSpacebarSettings(
                 subtitle = stringResource(R.string.typing_space_swipe_distance_subtitle),
                 value = settings.watch { it.textEditing.spaceSwipeDistanceDp }.toFloat(),
                 range = SpaceSwipeDistanceRange.first.toFloat()..SpaceSwipeDistanceRange.last.toFloat(),
-                display = { context.getString(R.string.typing_value_dp, it.roundToInt()) },
+                display = { context.safeString(R.string.typing_value_dp, it.roundToInt()) },
                 info = stringResource(R.string.typing_space_swipe_distance_info),
                 default = SettingsDefaults.textEditing.spaceSwipeDistanceDp.toFloat(),
             ) { scope.launch { repository.setSpaceSwipeDistanceDp(it.roundToInt()) } }
@@ -3741,7 +3742,7 @@ internal fun TypingSpacebarSettings(
                     value = settings.watch { it.textEditing.spaceCursorStepDp }.toFloat(),
                     // Down to 4 dp for the people who want it much faster (#970).
                     range = 4f..32f,
-                    display = { context.getString(R.string.typing_value_dp, it.toInt()) },
+                    display = { context.safeString(R.string.typing_value_dp, it.toInt()) },
                     info = stringResource(R.string.typing_space_cursor_step_info),
                     default = SettingsDefaults.textEditing.spaceCursorStepDp.toFloat(),
                 ) { scope.launch { repository.setSpaceCursorStepDp(it.toInt()) } }

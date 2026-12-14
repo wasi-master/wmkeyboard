@@ -3,6 +3,8 @@ package com.wasimaster.wmkeyboard.app
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import android.content.Intent
 import android.provider.Settings
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -36,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
@@ -240,7 +241,7 @@ internal fun LocationToolSettings(repository: SettingsRepository, settings: Live
                 adding = false
                 scope.launch {
                     repository.updateLocationPlaces { list ->
-                        val label = name.ifBlank { context.getString(R.string.location_place_default_name, list.size + 1) }
+                        val label = name.ifBlank { context.safeString(R.string.location_place_default_name, list.size + 1) }
                         (list + SavedPlace(SavedPlaces.newId(list), label, point)).takeLast(SavedPlaces.MAX)
                     }
                 }

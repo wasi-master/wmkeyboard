@@ -63,13 +63,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Constraints
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import kotlin.math.roundToInt
 import androidx.compose.foundation.isSystemInDarkTheme
 import com.wasimaster.wmkeyboard.core.settings.activeThemeSpec
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -393,7 +394,7 @@ private fun KeycapCatcherGame(settings: LiveSettings, onClose: () -> Unit, modif
                 if (nowLevel > level) {
                     level = nowLevel
                     world.popups += Popup(
-                        context.getString(R.string.egg_game_level_label, nowLevel),
+                        context.safeString(R.string.egg_game_level_label, nowLevel),
                         w / 2, h * 0.35f, 1.3f, big = true,
                     )
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)

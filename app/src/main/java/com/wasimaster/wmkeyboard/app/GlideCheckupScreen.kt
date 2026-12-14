@@ -25,7 +25,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.assistant.AssistantProposal
@@ -35,6 +34,7 @@ import com.wasimaster.wmkeyboard.app.assistant.AssistantSetting
 import com.wasimaster.wmkeyboard.app.assistant.CardShape
 import com.wasimaster.wmkeyboard.app.assistant.ChangeValues
 import com.wasimaster.wmkeyboard.app.assistant.shown
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.prediction.GlideCheckup
 import com.wasimaster.wmkeyboard.core.settings.GlideVocabulary

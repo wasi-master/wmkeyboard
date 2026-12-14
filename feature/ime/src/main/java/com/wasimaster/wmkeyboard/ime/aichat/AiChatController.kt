@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import com.wasimaster.wmkeyboard.config.BuildConfig
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.core.aichat.AiChatConversation
 import com.wasimaster.wmkeyboard.core.aicore.GeminiNano
@@ -971,7 +972,7 @@ object AiChatController {
             postNote(
                 seq,
                 if (total > 0) {
-                    context.getString(
+                    context.safeString(
                         R.string.ime_ai_nano_downloading_progress,
                         android.text.format.Formatter.formatShortFileSize(context, done),
                         android.text.format.Formatter.formatShortFileSize(context, total),

@@ -14,12 +14,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.calendar.invite.InviteFailure
 import com.wasimaster.wmkeyboard.ime.calendar.invite.MobilizonClient
 import com.wasimaster.wmkeyboard.ime.calendar.invite.PretixClient
@@ -176,7 +177,7 @@ internal fun InviteSettingsGroup(repository: SettingsRepository, settings: LiveS
                         val client = PretixClient(inv.pretixUrl, inv.pretixToken, inv.pretixOrganizer)
                         val got = withContext(Dispatchers.IO) { runCatching { client.check() } }
                         status = got.fold(
-                            onSuccess = { name -> context.getString(R.string.invite_pretix_check_ok, name) },
+                            onSuccess = { name -> context.safeString(R.string.invite_pretix_check_ok, name) },
                             onFailure = { e -> failureText(context, e, "Pretix") },
                         )
                         busy = false
@@ -191,9 +192,9 @@ internal fun InviteSettingsGroup(repository: SettingsRepository, settings: LiveS
 private fun failureText(context: android.content.Context, e: Throwable, service: String): String {
     val f = e as? InviteFailure
     return when (f?.kind) {
-        InviteFailure.Kind.BAD_ADDRESS -> context.getString(R.string.invite_fail_address, service)
-        InviteFailure.Kind.BAD_LOGIN, InviteFailure.Kind.SIGNED_OUT -> context.getString(R.string.invite_fail_login, service)
-        InviteFailure.Kind.REFUSED -> context.getString(R.string.invite_fail_refused, service)
-        else -> context.getString(R.string.invite_fail_other, service, (f?.message ?: e.message ?: e.javaClass.simpleName))
+        InviteFailure.Kind.BAD_ADDRESS -> context.safeString(R.string.invite_fail_address, service)
+        InviteFailure.Kind.BAD_LOGIN, InviteFailure.Kind.SIGNED_OUT -> context.safeString(R.string.invite_fail_login, service)
+        InviteFailure.Kind.REFUSED -> context.safeString(R.string.invite_fail_refused, service)
+        else -> context.safeString(R.string.invite_fail_other, service, (f?.message ?: e.message ?: e.javaClass.simpleName))
     }
 }

@@ -4,6 +4,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.icu.util.MeasureUnit
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -45,7 +47,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -299,7 +300,7 @@ internal fun DateMathsSection() {
                 stringResource(ImeR.string.ime_clock_tile_workdays) to "${kotlin.math.abs(d.workdays)} (${stringResource(ImeR.string.ime_clock_tile_mon_fri)})",
             ),
         )
-        val text = context.resources.getQuantityString(
+        val text = context.resources.safeQuantityString(
             ImeR.plurals.ime_clock_dates_between_text, days.toInt(),
             ClockFormats.longDate(a.startMillis(zone), zone),
             ClockFormats.longDate(b.startMillis(zone), zone),

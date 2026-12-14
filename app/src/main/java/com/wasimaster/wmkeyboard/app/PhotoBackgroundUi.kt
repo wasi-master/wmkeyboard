@@ -35,8 +35,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.ui.KeyboardBoardShape
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -142,9 +143,9 @@ internal fun PhotoTile(
     val description = remember(photo.key) {
         val photographer = photo.photographer.ifBlank { "" }
         if (photo.altText.isNotBlank()) {
-            context.getString(R.string.photo_tile_desc, photo.altText, photographer)
+            context.safeString(R.string.photo_tile_desc, photo.altText, photographer)
         } else {
-            context.getString(R.string.photo_tile_fallback_desc, photographer)
+            context.safeString(R.string.photo_tile_fallback_desc, photographer)
         }
     }
     Box(

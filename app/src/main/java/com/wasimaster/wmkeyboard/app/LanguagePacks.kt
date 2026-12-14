@@ -11,6 +11,7 @@ import com.wasimaster.wmkeyboard.core.endpoints.ServiceEndpoints
 import com.wasimaster.wmkeyboard.core.endpoints.ServiceRepo
 import com.wasimaster.wmkeyboard.core.input.composer.CjkDictCatalog
 import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
+import com.wasimaster.wmkeyboard.core.util.safeString
 
 /**
  * Language packs: one zip per folder of the data repository
@@ -54,7 +55,7 @@ internal object LanguagePacks {
     fun links(context: Context, langId: String): List<OfflineLink> {
         val name = LanguageRegistry.byId(langId).displayName
         val packs = foldersFor(langId).mapNotNull { folder ->
-            packUrl(folder)?.let { OfflineLink(context.getString(R.string.offline_import_language_pack_label, name), it) }
+            packUrl(folder)?.let { OfflineLink(context.safeString(R.string.offline_import_language_pack_label, name), it) }
         }.distinctBy { it.url }
         // The context model is its own file beside the pack (#1000), every size of it.
         val models = ContextModelCatalog.variantsFor(langId).map { OfflineLink(it.fileName, it.url()) }

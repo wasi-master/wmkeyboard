@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.localllm
 
 import android.content.Context
 import com.wasimaster.wmkeyboard.core.debug.DebugLog
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.intelligence.R
 import java.io.File
 
@@ -70,7 +71,7 @@ object NeuronMismatch {
     fun message(context: Context, key: String): String? {
         val line = runCatching { File(context.noBackupFilesDir, FILE).readText() }.getOrNull() ?: return null
         val found = decode(line, key) ?: return null
-        return context.getString(R.string.core_intel_llm_engine_error_npu_neuron, found.bytecode, found.runtime)
+        return context.safeString(R.string.core_intel_llm_engine_error_npu_neuron, found.bytecode, found.runtime)
     }
 
     /** One line: the verdict key, then the two versions, tab-separated. */

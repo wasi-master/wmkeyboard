@@ -3,6 +3,8 @@ package com.wasimaster.wmkeyboard.ime
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.core.settings.fiatRateProviders
 import com.wasimaster.wmkeyboard.core.settings.cryptoRateProviders
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.tools.AppNames as ChipAppNames
 import com.wasimaster.wmkeyboard.core.tools.NoRateProviderException
 import com.wasimaster.wmkeyboard.core.providers.ProviderTool
@@ -9867,7 +9869,7 @@ open class WMKeyboardService : InputMethodService() {
                 return@launch
             }
             if (found.isEmpty()) {
-                toast(getString(R.string.ime_homophones_none, character))
+                toast(safeString(R.string.ime_homophones_none, character))
                 return@launch
             }
             val shown = listOf(character) + found
@@ -11993,7 +11995,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!globeEmojiNoticed.add(state.layoutId)) return
         Toast.makeText(
             this,
-            getString(R.string.ime_service_globe_opens_emoji_toast, state.layoutName),
+            safeString(R.string.ime_service_globe_opens_emoji_toast, state.layoutName),
             Toast.LENGTH_LONG,
         ).show()
     }
@@ -12845,7 +12847,9 @@ open class WMKeyboardService : InputMethodService() {
      *
      * So for a moment after such a tap, a collapsed caret reported exactly at
      * the old word's end is taken for that redraw and the tap's caret is set
-     * again. Returns true when it did, and the update is not acted on.
+     * again, twice at most, since an editor can redraw once more for the caret
+     * it was just given. Returns true when it did, and the update is not acted
+     * on.
      */
     private fun undoCaretSnapBack(newSelStart: Int, newSelEnd: Int): Boolean {
         val from = snapBackFrom
@@ -17989,7 +17993,7 @@ open class WMKeyboardService : InputMethodService() {
             val now = SystemClock.uptimeMillis()
             if (captureFullToastAt == 0L || now - captureFullToastAt > CAPTURE_FULL_TOAST_MS) {
                 captureFullToastAt = now
-                toast(getString(R.string.ime_capture_full_toast, limit))
+                toast(safeString(R.string.ime_capture_full_toast, limit))
             }
             return null
         }
@@ -20043,7 +20047,7 @@ open class WMKeyboardService : InputMethodService() {
         Toast.makeText(
             this,
             if (active != null) {
-                getString(R.string.ime_service_fancy_on_style_toast, active.name)
+                safeString(R.string.ime_service_fancy_on_style_toast, active.name)
             } else {
                 getString(R.string.ime_service_fancy_on_toast)
             },
@@ -22194,7 +22198,7 @@ open class WMKeyboardService : InputMethodService() {
                                 handle.progress(
                                     done.toLong(),
                                     total.toLong(),
-                                    getString(R.string.khipro_glide_preparing_progress, done, total),
+                                    safeString(R.string.khipro_glide_preparing_progress, done, total),
                                 )
                             }
                         }
@@ -45929,14 +45933,14 @@ open class WMKeyboardService : InputMethodService() {
                     saveClipboardSoon()
                     _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
                 }
-                if (state.panel == PanelMode.KDE_CONNECT) kdeNotice(getString(R.string.ime_kde_notice_file_received, event.fileName))
+                if (state.panel == PanelMode.KDE_CONNECT) kdeNotice(safeString(R.string.ime_kde_notice_file_received, event.fileName))
             }
             is KdeEvent.Ping -> if (keyboardVisible) {
                 val text = event.message.ifBlank { getString(R.string.ime_kde_ping_default) }
                 if (state.panel == PanelMode.KDE_CONNECT) {
-                    kdeNotice(getString(R.string.ime_kde_notice_ping, event.deviceName, text))
+                    kdeNotice(safeString(R.string.ime_kde_notice_ping, event.deviceName, text))
                 } else {
-                    Toast.makeText(this, getString(R.string.ime_kde_notice_ping, event.deviceName, text), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, safeString(R.string.ime_kde_notice_ping, event.deviceName, text), Toast.LENGTH_SHORT).show()
                 }
             }
             is KdeEvent.LockResult -> if (state.panel == PanelMode.KDE_CONNECT) {
@@ -47049,7 +47053,7 @@ open class WMKeyboardService : InputMethodService() {
                 val name = runCatching { info.loadLabel(packageManager).toString() }.getOrDefault(info.packageName)
                 return VoiceLastResort(
                     VoiceLastResort.Kind.OTHER_KEYBOARD,
-                    getString(R.string.ime_voice_last_resort_keyboard, name),
+                    safeString(R.string.ime_voice_last_resort_keyboard, name),
                     info.id,
                     subtype.hashCode(),
                 )
@@ -47109,7 +47113,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun recognizerFailed(): String =
         voiceEngine.lastErrorCode.takeIf { it != 0 }
-            ?.let { getString(R.string.ime_service_voice_error_code, it) }
+            ?.let { safeString(R.string.ime_service_voice_error_code, it) }
             ?: getString(R.string.ime_service_voice_error_other)
 
     /**
@@ -48048,7 +48052,7 @@ open class WMKeyboardService : InputMethodService() {
                         // A WhisperException carries a resource id instead of a
                         // message, so its own message is null on purpose.
                         val text = if (e is WhisperException) {
-                            getString(e.messageRes, e.messageArg)
+                            safeString(e.messageRes, e.messageArg)
                         } else {
                             e.message ?: getString(R.string.ime_service_voice_transcribe_error)
                         }
@@ -48498,11 +48502,11 @@ open class WMKeyboardService : InputMethodService() {
     private fun voicePromptTooLongText(e: VoicePromptTooLong): String {
         val parts = e.parts
         val fix = when {
-            parts.prompt > e.limit -> getString(R.string.ime_voice_prompt_fix_prompt, e.limit)
+            parts.prompt > e.limit -> safeString(R.string.ime_voice_prompt_fix_prompt, e.limit)
             parts.personal >= parts.custom -> getString(R.string.ime_voice_prompt_fix_personal)
             else -> getString(R.string.ime_voice_prompt_fix_custom)
         }
-        return getString(
+        return safeString(
             R.string.ime_voice_prompt_too_long,
             parts.total, e.limit, parts.prompt, parts.custom, parts.personal,
         ) + "\n" + fix
@@ -50036,7 +50040,7 @@ open class WMKeyboardService : InputMethodService() {
         val notify = DownloadNotifications.start(
             this,
             DownloadKeys.voiceModel(tag),
-            getString(
+            safeString(
                 CommonR.string.common_notify_download_voice,
                 LanguageRegistry.byLocale(tag)?.displayName ?: tag,
             ),
@@ -50353,7 +50357,7 @@ open class WMKeyboardService : InputMethodService() {
         val notify = DownloadNotifications.start(
             this,
             DownloadKeys.handwriting(tag),
-            getString(
+            safeString(
                 CommonR.string.common_notify_download_handwriting,
                 HandwritingModels.displayName(tag),
             ),
@@ -50968,7 +50972,7 @@ open class WMKeyboardService : InputMethodService() {
         val text = if (pkg.isNullOrEmpty()) {
             getString(R.string.ime_service_incognito_field_toast)
         } else {
-            getString(R.string.ime_service_incognito_field_app_toast, appLabel(pkg))
+            safeString(R.string.ime_service_incognito_field_app_toast, appLabel(pkg))
         }
         Toast.makeText(this, text, Toast.LENGTH_LONG).show()
     }
@@ -51082,7 +51086,7 @@ open class WMKeyboardService : InputMethodService() {
         val message = when {
             language == null -> getString(R.string.ime_service_phonetic_english_needs_layout_toast)
             next && "en" !in state.settings.secondaryLanguages[language].orEmpty() ->
-                getString(R.string.ime_service_phonetic_english_needs_secondary_toast, state.language.displayName)
+                safeString(R.string.ime_service_phonetic_english_needs_secondary_toast, state.language.displayName)
             next -> getString(R.string.ime_service_phonetic_english_on_toast)
             else -> getString(R.string.ime_service_phonetic_english_off_toast)
         }
@@ -51111,7 +51115,7 @@ open class WMKeyboardService : InputMethodService() {
         Toast.makeText(
             this,
             if (next) {
-                getString(R.string.ime_service_ansi_on_toast, BijoyAnsi.Version.of(strip.bengaliAnsiVersion).number)
+                safeString(R.string.ime_service_ansi_on_toast, BijoyAnsi.Version.of(strip.bengaliAnsiVersion).number)
             } else {
                 getString(R.string.ime_service_ansi_off_toast)
             },
@@ -51136,7 +51140,7 @@ open class WMKeyboardService : InputMethodService() {
         val next = !strip.legacyFontOn
         Toast.makeText(
             this,
-            if (next) getString(R.string.ime_service_legacy_font_on_toast, legacyFontName(font)) else getString(R.string.ime_service_legacy_font_off_toast),
+            if (next) safeString(R.string.ime_service_legacy_font_on_toast, legacyFontName(font)) else getString(R.string.ime_service_legacy_font_off_toast),
             Toast.LENGTH_SHORT,
         ).show()
         serviceScope.launch { settingsRepository.setLegacyFontOn(next) }
@@ -51513,7 +51517,7 @@ open class WMKeyboardService : InputMethodService() {
                     }
                     WikiPlace.FILES -> ZimLibrary.search(this, query, alive).map { found ->
                         val description = found.matched
-                            ?.let { getString(R.string.ime_wiki_saved_redirect, it, found.source) }
+                            ?.let { safeString(R.string.ime_wiki_saved_redirect, it, found.source) }
                             ?: found.source
                         WikiTarget(found.title, "", description, found.article)
                     }
@@ -53203,7 +53207,7 @@ open class WMKeyboardService : InputMethodService() {
             // Until the Plugins screen's notice is dismissed: plugins the user
             // had here are gone, and the list should say why.
             store.retiredNames().isNotEmpty() ->
-                getString(R.string.ime_service_plugins_retired_notice, store.retiredNames().joinToString(", "))
+                safeString(R.string.ime_service_plugins_retired_notice, store.retiredNames().joinToString(", "))
             // Otherwise the empty state would read "No plugins yet" at someone
             // who has several and switched them all off.
             runnable.isEmpty() && store.plugins().any { it.panel } ->
@@ -54050,13 +54054,13 @@ open class WMKeyboardService : InputMethodService() {
         // personal-best keys; any other language is part of the score.
         val languageId = state.typingTest.languageId
         if (languageId != "en") {
-            config = getString(
+            config = safeString(
                 R.string.ime_service_typing_config_language,
                 config,
                 LanguageRegistry.byId(languageId).displayName,
             )
         }
-        return getString(
+        return safeString(
             R.string.ime_service_typing_result_text,
             result.wpm.roundToInt(),
             result.accuracy.roundToInt(),
@@ -56240,7 +56244,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!sent) {
             Toast.makeText(
                 this,
-                getString(R.string.ime_service_no_email_app_toast, Support.EMAIL),
+                safeString(R.string.ime_service_no_email_app_toast, Support.EMAIL),
                 Toast.LENGTH_LONG,
             ).show()
         }
@@ -56979,7 +56983,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!sent) {
             Toast.makeText(
                 this,
-                getString(R.string.ime_service_no_email_app_toast, Support.EMAIL),
+                safeString(R.string.ime_service_no_email_app_toast, Support.EMAIL),
                 Toast.LENGTH_LONG,
             ).show()
         }
@@ -59766,7 +59770,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!sent) {
             Toast.makeText(
                 this,
-                getString(R.string.ime_service_no_email_app_toast, Support.EMAIL),
+                safeString(R.string.ime_service_no_email_app_toast, Support.EMAIL),
                 Toast.LENGTH_LONG,
             ).show()
         }
@@ -60511,7 +60515,7 @@ open class WMKeyboardService : InputMethodService() {
                     missingModels = result.missing,
                 )
                 is OfflineTranslateResult.Unsupported -> base.copy(
-                    error = getString(
+                    error = safeString(
                         if (result.romanized) {
                             R.string.ime_translate_offline_romanized_error
                         } else {
@@ -60702,7 +60706,7 @@ open class WMKeyboardService : InputMethodService() {
             OfflineTranslation.downloadNotified(
                 context = this,
                 key = code,
-                title = getString(
+                title = safeString(
                     CommonR.string.common_notify_download_translate,
                     OfflineTranslation.label(code, TranslateClient::languageName, getString(R.string.ime_translate_bergamot_engine_name)),
                 ),
@@ -62559,7 +62563,7 @@ open class WMKeyboardService : InputMethodService() {
                 override fun closeMenu() = onMediaActionDismiss()
                 override fun haptic() = vibrate()
                 override fun toast(message: Int, pack: String) =
-                    this@WMKeyboardService.toast(if (pack.isBlank()) getString(message) else getString(message, pack))
+                    this@WMKeyboardService.toast(if (pack.isBlank()) getString(message) else safeString(message, pack))
                 override fun onStickerMoved(id: String, now: GifItem?) = requeueSticker(id, now)
                 override fun onPacksChanged() = ownStickersChanged()
             },
@@ -62837,7 +62841,7 @@ open class WMKeyboardService : InputMethodService() {
                             if (refused) {
                                 ctx.getString(R.string.ime_gallery_immich_upload_refused_body)
                             } else {
-                                ctx.resources.getQuantityString(R.plurals.ime_gallery_immich_upload_failed_body, failed, failed)
+                                ctx.resources.safeQuantityString(R.plurals.ime_gallery_immich_upload_failed_body, failed, failed)
                             },
                         )
                         setAutoCancel(true)
@@ -63753,7 +63757,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         val added = parts.map { noteStore.add(it) }
         if (added.size > 1) {
-            toast(resources.getQuantityString(R.plurals.ime_notes_saved_parts_toast, added.size, added.size, NoteStore.MAX_BODY_CHARS))
+            toast(resources.safeQuantityString(R.plurals.ime_notes_saved_parts_toast, added.size, added.size, NoteStore.MAX_BODY_CHARS))
         }
         return added
     }
@@ -64487,7 +64491,7 @@ open class WMKeyboardService : InputMethodService() {
                     if (count == null) {
                         toast(R.string.ime_notes_assist_deck_empty_toast)
                     } else {
-                        toast(resources.getQuantityString(R.plurals.ime_notes_assist_deck_made_toast, count, count, name))
+                        toast(resources.safeQuantityString(R.plurals.ime_notes_assist_deck_made_toast, count, count, name))
                     }
                 },
                 onFailure = { toast(it.message ?: getString(R.string.ime_notes_assist_deck_empty_toast)) },
@@ -66317,7 +66321,7 @@ open class WMKeyboardService : InputMethodService() {
             if (seq != findSeq || _uiState.value.panel != PanelMode.FIND_REPLACE) return@launch
             val matches = (result as? FindResult.Matches)?.ranges.orEmpty()
             val error = when (result) {
-                is FindResult.BadPattern -> getString(R.string.ime_find_regex_error, result.reason.lineSequence().first())
+                is FindResult.BadPattern -> safeString(R.string.ime_find_regex_error, result.reason.lineSequence().first())
                 FindResult.TimedOut -> getString(R.string.ime_find_timeout)
                 is FindResult.Matches -> if (origin == null) getString(R.string.ime_find_not_addressable) else null
             }
@@ -66979,7 +66983,7 @@ open class WMKeyboardService : InputMethodService() {
 
     /** A [ModuleFailure.Message] as text, its argument filled in. */
     private fun moduleText(message: ModuleFailure.Message): String =
-        if (message.arg.isEmpty()) getString(message.res) else getString(message.res, message.arg)
+        if (message.arg.isEmpty()) getString(message.res) else safeString(message.res, message.arg)
 
     private fun toast(@StringRes id: Int) {
         Toast.makeText(this, getString(id), Toast.LENGTH_SHORT).show()
@@ -69703,7 +69707,7 @@ open class WMKeyboardService : InputMethodService() {
         // it hidden; say so rather than look like the menu did nothing.
         val state = _uiState.value
         if (state.settings.suggestionSources.blacklistedByPatternOnly(trimmed, state.language.id)) {
-            toast(getString(R.string.ime_suggestion_pattern_still_hides, trimmed))
+            toast(safeString(R.string.ime_suggestion_pattern_still_hides, trimmed))
         }
     }
 
@@ -70040,7 +70044,7 @@ open class WMKeyboardService : InputMethodService() {
             if (variant == null) {
                 language
             } else {
-                getString(R.string.ime_word_card_pack_variant, language, getString(variant))
+                safeString(R.string.ime_word_card_pack_variant, language, getString(variant))
             }
         }
     }
@@ -70229,7 +70233,7 @@ open class WMKeyboardService : InputMethodService() {
             correctionMemory.save()
             correctionStats.save()
         }
-        toast(getString(R.string.ime_word_correct_saved, typed, fixed.trim()))
+        toast(safeString(R.string.ime_word_correct_saved, typed, fixed.trim()))
         refreshSuggestions()
     }
 
@@ -71231,7 +71235,7 @@ open class WMKeyboardService : InputMethodService() {
         // app's share screen from a query, never from a launch.
         val shared = (app != null && runCatching { startActivity(Intent(intent).setPackage(app)) }.isSuccess) ||
             shareVia(intent)
-        if (shared) toast(resources.getQuantityString(R.plurals.ime_gallery_notice_shared, 1, 1))
+        if (shared) toast(resources.safeQuantityString(R.plurals.ime_gallery_notice_shared, 1, 1))
         return shared
     }
 
@@ -71448,7 +71452,7 @@ open class WMKeyboardService : InputMethodService() {
             shareVia(intent)
         if (shared) {
             val plural = if (album) R.plurals.ime_docscan_pages_album else R.plurals.ime_docscan_pages_shared
-            Toast.makeText(this, resources.getQuantityString(plural, uris.size, uris.size), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, resources.safeQuantityString(plural, uris.size, uris.size), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -72047,7 +72051,7 @@ open class WMKeyboardService : InputMethodService() {
         saveClipboardSoon()
         _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
         val name = clip.clipboards.firstOrNull { it.id == shelf }?.name ?: getString(R.string.ime_clip_shelf_main)
-        toast(getString(R.string.ime_clip_moved_toast, name))
+        toast(safeString(R.string.ime_clip_moved_toast, name))
     }
 
     /**
@@ -72335,7 +72339,7 @@ open class WMKeyboardService : InputMethodService() {
         val shared = (app != null && runCatching { startActivity(Intent(intent).setPackage(app)) }.isSuccess) ||
             shareVia(intent)
         if (shared && app != null && uris.isNotEmpty()) {
-            toast(resources.getQuantityString(R.plurals.ime_gallery_notice_shared, uris.size, uris.size))
+            toast(resources.safeQuantityString(R.plurals.ime_gallery_notice_shared, uris.size, uris.size))
         }
     }
 
@@ -72694,7 +72698,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun clipTooLongToKeep(text: String): Boolean {
         val max = com.wasimaster.wmkeyboard.core.clipboard.effectiveMaxTextChars(clipboardStore.maxTextChars)
         if (text.trim().length <= max) return false
-        toast(getString(R.string.ime_clip_too_long_toast, max))
+        toast(safeString(R.string.ime_clip_too_long_toast, max))
         return true
     }
 
@@ -73041,7 +73045,7 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
         Toast.makeText(
             this,
-            resources.getQuantityString(R.plurals.ime_clip_tidied_toast, changed, changed),
+            resources.safeQuantityString(R.plurals.ime_clip_tidied_toast, changed, changed),
             Toast.LENGTH_SHORT,
         ).show()
     }
@@ -73069,7 +73073,7 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
         Toast.makeText(
             this,
-            resources.getQuantityString(R.plurals.ime_clip_zawgyi_converted_toast, changed, changed),
+            resources.safeQuantityString(R.plurals.ime_clip_zawgyi_converted_toast, changed, changed),
             Toast.LENGTH_SHORT,
         ).show()
     }
@@ -73215,7 +73219,7 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.settings.modeToolOrderHintSeen) return
         Toast.makeText(
             this,
-            getString(R.string.ime_service_mode_tool_order_toast, mode.name),
+            safeString(R.string.ime_service_mode_tool_order_toast, mode.name),
             Toast.LENGTH_LONG,
         ).show()
         serviceScope.launch { settingsRepository.setModeToolOrderHintSeen(true) }

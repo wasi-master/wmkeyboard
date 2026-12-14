@@ -244,7 +244,7 @@ internal fun NoteRichField(
                 )
                 if (text.isEmpty()) {
                     Text(
-                        text = if (toApp) androidx.compose.ui.res.stringResource(R.string.ime_capture_focus_app_hint) else placeholder,
+                        text = if (toApp) com.wasimaster.wmkeyboard.core.ui.stringResource(R.string.ime_capture_focus_app_hint) else placeholder,
                         color = placeholderColor,
                         fontSize = fontSize,
                         maxLines = 1,

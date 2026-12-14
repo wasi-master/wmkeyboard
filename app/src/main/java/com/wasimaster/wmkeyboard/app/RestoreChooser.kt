@@ -39,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
@@ -47,6 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ExpandLess
@@ -413,15 +415,15 @@ private fun partTitle(context: Context, part: Part): String =
 /** "12 snippets", and how many of them are ticked when some are not. */
 private fun partSize(context: Context, listed: SelectiveRestore.Listed, ticked: Int): String {
     val size = if (listed.part == Part.LAYOUTS) {
-        context.resources.getQuantityString(R.plurals.restore_choose_layouts_count, listed.count, listed.count)
+        context.resources.safeQuantityString(R.plurals.restore_choose_layouts_count, listed.count, listed.count)
     } else {
         sectionSummary(context, listed.part.section, listed.count)
     }
     val here = listed.items.count { it.onDevice }
     return listOfNotNull(
         size,
-        context.getString(R.string.restore_choose_here_count, here).takeIf { here > 0 },
-        context.getString(R.string.restore_choose_ticked_count, ticked, listed.items.size)
+        context.safeString(R.string.restore_choose_here_count, here).takeIf { here > 0 },
+        context.safeString(R.string.restore_choose_ticked_count, ticked, listed.items.size)
             .takeIf { ticked > 0 && ticked < listed.items.size },
     ).joinToString(" · ")
 }
@@ -435,7 +437,7 @@ private fun itemTitle(context: Context, part: Part, item: SelectiveRestore.Item)
 }
 
 private fun itemDetail(context: Context, part: Part, item: SelectiveRestore.Item): String? {
-    fun counted(plural: Int) = context.resources.getQuantityString(plural, item.count, item.count).takeIf { item.count > 0 }
+    fun counted(plural: Int) = context.resources.safeQuantityString(plural, item.count, item.count).takeIf { item.count > 0 }
     return listOfNotNull(
         when (part) {
             Part.LAYOUTS, Part.WORDLISTS -> item.detail.takeIf { it.isNotEmpty() }?.let { LanguageRegistry.byId(it).displayName }
@@ -451,7 +453,7 @@ private fun itemDetail(context: Context, part: Part, item: SelectiveRestore.Item
         when {
             part != Part.SETTINGS -> null
             item.different == 0 -> context.getString(R.string.restore_choose_settings_same)
-            else -> context.getString(R.string.restore_choose_settings_different, item.different)
+            else -> context.safeString(R.string.restore_choose_settings_different, item.different)
         },
         context.getString(R.string.restore_choose_here).takeIf { item.onDevice },
     ).joinToString(" · ").ifEmpty { null }

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.text.format.Formatter
 import androidx.core.app.NotificationCompat
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.notify.NotificationIds
 import com.wasimaster.wmkeyboard.core.notify.NotificationKind
@@ -59,7 +60,7 @@ internal object UpdateNotifications {
             setContentTitle(context.getString(R.string.update_notify_downloading_title))
             if (state.totalBytes > 0L) {
                 setContentText(
-                    context.getString(
+                    context.safeString(
                         CommonR.string.common_notify_download_progress,
                         Formatter.formatShortFileSize(context, state.bytesDownloaded),
                         Formatter.formatShortFileSize(context, state.totalBytes),

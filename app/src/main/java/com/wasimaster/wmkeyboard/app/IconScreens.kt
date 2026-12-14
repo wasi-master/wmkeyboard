@@ -53,8 +53,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.BuildConfig
 import com.wasimaster.wmkeyboard.R
@@ -72,8 +70,12 @@ import com.wasimaster.wmkeyboard.core.icons.RasterIcons
 import com.wasimaster.wmkeyboard.core.icons.SvgParser
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.core.util.requireInputStream
 import com.wasimaster.wmkeyboard.core.util.requireOutputStream
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.ui.BuiltinIcons
 import com.wasimaster.wmkeyboard.ime.ui.IconDefaults
 import com.wasimaster.wmkeyboard.ime.ui.ResolvedIcon
@@ -150,7 +152,7 @@ internal fun IconsScreen(
                 }.isSuccess
             }
             message = if (ok) {
-                context.getString(R.string.plugins_icons_export_done_message, pack.name)
+                context.safeString(R.string.plugins_icons_export_done_message, pack.name)
             } else {
                 context.getString(R.string.plugins_icons_export_failed_message)
             }
@@ -186,7 +188,7 @@ internal fun IconsScreen(
                 }.isSuccess
             }
             message = if (ok) {
-                context.resources.getQuantityString(R.plurals.pick_exported_message, picked.size, picked.size)
+                context.resources.safeQuantityString(R.plurals.pick_exported_message, picked.size, picked.size)
             } else {
                 context.getString(R.string.plugins_icons_export_failed_message)
             }
@@ -605,14 +607,14 @@ private fun describeSource(
         if (override.startsWith(IconOverrides.SYSTEM_PACK_PREFIX)) {
             // A pack that has since been uninstalled leaves the slot on its default.
             return systemPackLabel(systemPacks, override)
-                ?.let { context.getString(R.string.plugins_icons_source_from_pack, it) }
+                ?.let { context.safeString(R.string.plugins_icons_source_from_pack, it) }
                 ?: default
         }
         if (override.startsWith(IconOverrides.PACK_PREFIX)) {
             val packId = override.removePrefix(IconOverrides.PACK_PREFIX)
             val pack = store.pack(packId) ?: return default
             return if (slot.id in pack.slots) {
-                context.getString(R.string.plugins_icons_source_from_pack, pack.name)
+                context.safeString(R.string.plugins_icons_source_from_pack, pack.name)
             } else {
                 default
             }
@@ -620,7 +622,7 @@ private fun describeSource(
     }
     val active = store.pack(settings.icons.activePackId)
     if (active != null && slot.id in active.slots) {
-        return context.getString(R.string.plugins_icons_source_from_pack, active.name)
+        return context.safeString(R.string.plugins_icons_source_from_pack, active.name)
     }
     return default
 }
@@ -630,7 +632,7 @@ internal fun describeImport(context: Context, result: IconImportResult): String 
     is IconImportResult.Imported -> buildString {
         val count = result.pack.slots.size
         append(
-            context.resources.getQuantityString(
+            context.resources.safeQuantityString(
                 R.plurals.plugins_icons_import_done_message,
                 count,
                 result.pack.name,
@@ -649,7 +651,7 @@ internal fun describeImport(context: Context, result: IconImportResult): String 
     IconImportResult.NotAnIconPack ->
         context.getString(R.string.plugins_icons_import_not_a_pack_error)
 
-    IconImportResult.TooManyPacks -> context.resources.getQuantityString(
+    IconImportResult.TooManyPacks -> context.resources.safeQuantityString(
         R.plurals.plugins_icons_import_too_many_error,
         IconPackStore.MAX_PACKS,
         IconPackStore.MAX_PACKS,

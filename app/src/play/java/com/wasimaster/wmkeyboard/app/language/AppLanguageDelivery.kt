@@ -9,6 +9,7 @@ import com.google.android.play.core.splitinstall.SplitInstallManagerFactory
 import com.google.android.play.core.splitinstall.SplitInstallRequest
 import com.google.android.play.core.splitinstall.SplitInstallStateUpdatedListener
 import com.google.android.play.core.splitinstall.model.SplitInstallSessionStatus
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.debug.DebugLog
 import com.wasimaster.wmkeyboard.core.modules.ModuleFailure
@@ -57,7 +58,7 @@ fun fetchAppLanguage(activity: Activity, tag: String?, onReady: () -> Unit) {
     val refused = { code: Int ->
         DebugLog.w(TAG, "language $tag: Play refused the install, error $code")
         val reason = ModuleFailure.message(ModuleState.Missing(failed = true, error = code), CommonR.string.common_error_network)
-        val text = if (reason.arg.isEmpty()) activity.getString(reason.res) else activity.getString(reason.res, reason.arg)
+        val text = if (reason.arg.isEmpty()) activity.getString(reason.res) else activity.safeString(reason.res, reason.arg)
         if (!activity.isFinishing) Toast.makeText(activity, text, Toast.LENGTH_LONG).show()
         finish()
     }

@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.icons.SystemIconPack
@@ -32,6 +31,7 @@ import com.wasimaster.wmkeyboard.core.icons.SystemIconPacks
 import com.wasimaster.wmkeyboard.core.icons.SystemPackIndex
 import com.wasimaster.wmkeyboard.core.ui.ScrollRailBox
 import com.wasimaster.wmkeyboard.core.ui.rememberScrollRailState
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.ui.ResolvedIcon
 import com.wasimaster.wmkeyboard.ime.ui.resolveSystemPackIcon
 import kotlinx.coroutines.Dispatchers

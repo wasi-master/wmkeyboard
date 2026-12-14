@@ -18,7 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
@@ -41,6 +40,8 @@ import com.wasimaster.wmkeyboard.core.plugins.PyHostShape
 import com.wasimaster.wmkeyboard.core.plugins.PyHover
 import com.wasimaster.wmkeyboard.core.plugins.PySignature
 import com.wasimaster.wmkeyboard.core.plugins.PythonTooling
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 
 /**
  * What the strip under the code explains: the call being typed, the name at
@@ -156,16 +157,16 @@ internal fun FixStrip(diagnostic: CodeDiagnostic, colors: CodeColors, onFix: () 
 
 /** What pressing Fix does, as the button says it. */
 internal fun fixLabel(context: Context, fix: PyFix): String = when (fix) {
-    is PyFix.Replace -> context.getString(R.string.plugin_ide_fix_replace, fix.text.trim('"', '\''))
+    is PyFix.Replace -> context.safeString(R.string.plugin_ide_fix_replace, fix.text.trim('"', '\''))
     is PyFix.Insert -> context.getString(
         if (fix.text.trimStart().startsWith("@")) R.string.plugin_ide_fix_stub else R.string.plugin_ide_fix_import,
     )
-    is PyFix.Permission -> context.getString(R.string.plugin_ide_fix_permission, fix.wire)
-    is PyFix.Host -> context.getString(R.string.plugin_ide_fix_host, fix.host)
+    is PyFix.Permission -> context.safeString(R.string.plugin_ide_fix_permission, fix.wire)
+    is PyFix.Host -> context.safeString(R.string.plugin_ide_fix_host, fix.host)
     is PyFix.Provider -> context.getString(R.string.plugin_ide_fix_provider)
     is PyFix.Action -> context.getString(R.string.plugin_ide_fix_action)
-    is PyFix.Keyword -> context.getString(R.string.plugin_ide_fix_keyword, fix.word)
-    is PyFix.Setting -> context.getString(R.string.plugin_ide_fix_setting, fix.key)
+    is PyFix.Keyword -> context.safeString(R.string.plugin_ide_fix_keyword, fix.word)
+    is PyFix.Setting -> context.safeString(R.string.plugin_ide_fix_setting, fix.key)
 }
 
 /**

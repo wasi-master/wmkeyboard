@@ -9,6 +9,7 @@ import com.wasimaster.wmkeyboard.core.notify.NotificationKind
 import com.wasimaster.wmkeyboard.core.notify.WmNotifications
 import com.wasimaster.wmkeyboard.core.settings.sink.BackupLog
 import com.wasimaster.wmkeyboard.core.settings.sink.SafFolderSink
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.settings.R
 import java.io.File
 import kotlinx.coroutines.CancellationException
@@ -155,7 +156,7 @@ object AutomationExport {
     private fun notify(context: Context) {
         WmNotifications.post(context, NotificationKind.BACKUP, NotificationIds.AUTOMATION_EXPORT) {
             setContentTitle(context.getString(R.string.core_settings_notify_export_title))
-            val body = context.getString(R.string.core_settings_notify_export_body, FILE_NAME)
+            val body = context.safeString(R.string.core_settings_notify_export_body, FILE_NAME)
             setContentText(body)
             setStyle(NotificationCompat.BigTextStyle().bigText(body))
             setAutoCancel(true)

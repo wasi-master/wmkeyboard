@@ -2,6 +2,9 @@ package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
 import android.net.ConnectivityManager
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -42,8 +45,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
@@ -354,7 +355,7 @@ internal fun AddLanguageScreen(
                 val (a, b) = pairs.first()
                 Toast.makeText(
                     context,
-                    context.getString(
+                    context.safeString(
                         R.string.languages_auto_pair_toast,
                         LanguageRegistry.byId(a).englishName,
                         LanguageRegistry.byId(b).englishName,
@@ -576,7 +577,7 @@ internal fun startLanguageDataDownload(
         WordlistDownloadManager.start(filesDir, entry, size)
         notify?.invoke(
             entry.id,
-            context.getString(
+            context.safeString(
                 R.string.notify_download_wordlist,
                 LanguageRegistry.byId(entry.languageId).displayName,
             ),
@@ -587,7 +588,7 @@ internal fun startLanguageDataDownload(
         EmojiDictDownloadManager.start(filesDir, entry)
         notify?.invoke(
             entry.languageId,
-            context.getString(
+            context.safeString(
                 R.string.notify_download_emoji_names,
                 LanguageRegistry.byId(entry.languageId).displayName,
             ),
@@ -1038,7 +1039,7 @@ private fun LayoutsGroup(
                 borrowLayout(scope, repository, settings, lang, picked) { name ->
                     Toast.makeText(
                         context,
-                        context.getString(R.string.languages_borrow_layout_done, name),
+                        context.safeString(R.string.languages_borrow_layout_done, name),
                         Toast.LENGTH_SHORT,
                     ).show()
                 }
@@ -2081,12 +2082,12 @@ private fun CjkDictPackManager(
             }
             flexBusy = false
             flexMessage = when (result) {
-                is FlexLanguagePack.Result.Imported -> context.getString(
+                is FlexLanguagePack.Result.Imported -> context.safeString(
                     R.string.languages_cjk_flex_import_done,
                     result.schema,
                     result.rows,
                 )
-                is FlexLanguagePack.Result.NoUsableTable -> context.getString(
+                is FlexLanguagePack.Result.NoUsableTable -> context.safeString(
                     R.string.languages_cjk_flex_import_unusable,
                     result.schemas.joinToString(", "),
                 )
@@ -2867,7 +2868,7 @@ private fun KhiproSpecsGroup() {
                 if (date == null || state.checking || !InternetPermission.granted) return@NavRow
                 scope.launch {
                     val message = when (val outcome = withContext(Dispatchers.IO) { KhiproSpecs.refresh() }) {
-                        is KhiproSpecs.Outcome.Installed -> context.getString(
+                        is KhiproSpecs.Outcome.Installed -> context.safeString(
                             R.string.languages_khipro_specs_installed,
                             khiproRevisionDate(outcome.revision),
                         )

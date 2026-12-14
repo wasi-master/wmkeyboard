@@ -3,6 +3,8 @@ package com.wasimaster.wmkeyboard.app
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Reorder
@@ -66,7 +67,7 @@ internal fun ClipboardShelvesGroup(
                 if (count == null) {
                     app.getString(R.string.clipboard_named_import_failed)
                 } else {
-                    app.resources.getQuantityString(R.plurals.clipboard_named_import_done, count, count, name)
+                    app.resources.safeQuantityString(R.plurals.clipboard_named_import_done, count, count, name)
                 },
                 Toast.LENGTH_LONG,
             ).show()

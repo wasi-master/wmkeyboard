@@ -38,8 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,6 +47,8 @@ import com.wasimaster.wmkeyboard.core.send.SendInstance
 import com.wasimaster.wmkeyboard.core.send.SendInstances
 import com.wasimaster.wmkeyboard.core.send.SendReceived
 import com.wasimaster.wmkeyboard.core.send.SendUpload
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.send.BrowserUi
 import com.wasimaster.wmkeyboard.ime.send.DirectUi

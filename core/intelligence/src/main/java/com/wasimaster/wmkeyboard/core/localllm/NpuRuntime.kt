@@ -5,6 +5,7 @@ import com.wasimaster.wmkeyboard.core.modules.FeatureModules
 import com.wasimaster.wmkeyboard.core.modules.ModuleFailure
 import com.wasimaster.wmkeyboard.core.modules.ModuleState
 import com.wasimaster.wmkeyboard.core.modules.NativeDelivery
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.intelligence.R
 import java.io.File
 import java.io.InputStream
@@ -65,7 +66,7 @@ object NpuRuntime {
             (gate.state.value as? ModuleState.Missing)?.takeIf { it.failed || it.consent != null }
         } ?: return null
         val reason = ModuleFailure.message(failed, R.string.core_intel_npu_runtime_failed_online)
-        val said = if (reason.arg.isEmpty()) context.getString(reason.res) else context.getString(reason.res, reason.arg)
+        val said = if (reason.arg.isEmpty()) context.getString(reason.res) else context.safeString(reason.res, reason.arg)
         return said + " " + context.getString(R.string.core_intel_llm_engine_error_npu_standard_hint)
     }
 

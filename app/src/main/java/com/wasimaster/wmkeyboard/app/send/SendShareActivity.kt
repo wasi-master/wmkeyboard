@@ -53,8 +53,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.Image
@@ -80,6 +78,9 @@ import com.wasimaster.wmkeyboard.core.settings.SendSettings
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.tools.QrCodeGen
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.kdeconnect.KdeConnectHub
 import com.wasimaster.wmkeyboard.ime.send.copySendLink
 import kotlinx.coroutines.Dispatchers
@@ -263,7 +264,7 @@ class SendShareActivity : ComponentActivity() {
                                         copySendLink(context, upload.url)
                                         stage = Stage.DONE
                                     } catch (e: SendException) {
-                                        error = getString(
+                                        error = safeString(
                                             R.string.send_share_failed,
                                             getString(
                                                 when (e.error) {

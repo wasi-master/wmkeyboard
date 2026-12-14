@@ -3,13 +3,13 @@ package com.wasimaster.wmkeyboard.app
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.endpoints.ServiceEndpoint
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.tools.calendar.OnThisDayClient
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import java.text.Collator
 import java.util.Locale
 import kotlinx.coroutines.launch

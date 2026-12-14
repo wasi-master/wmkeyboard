@@ -31,10 +31,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.addons.AddonDownloadManager
 import com.wasimaster.wmkeyboard.core.addons.AddonPreviewContent
@@ -244,7 +247,7 @@ private fun InstalledSoundRow(
 @Composable
 private fun soundPackDetail(pack: InstalledSoundPack): String {
     val roles = pack.roles
-    val variants = formatSafePluralStringResource(
+    val variants = pluralStringResource(
         R.plurals.hardware_sound_pack_variants,
         pack.variantCount,
         pack.variantCount,
@@ -252,17 +255,17 @@ private fun soundPackDetail(pack: InstalledSoundPack): String {
     val withRoles = if (roles.isEmpty()) {
         variants
     } else {
-        formatSafeStringResource(R.string.hardware_sound_pack_variants_and_roles, variants, roles.joinToString(", "))
+        stringResource(R.string.hardware_sound_pack_variants_and_roles, variants, roles.joinToString(", "))
     }
     // How many keys the pack recorded individually, which is the one thing
     // that tells a voice pack apart from a switch pack at a glance.
     val counts = if (pack.keyCount > 0) {
-        formatSafePluralStringResource(R.plurals.hardware_sound_pack_with_keys, pack.keyCount, withRoles, pack.keyCount)
+        pluralStringResource(R.plurals.hardware_sound_pack_with_keys, pack.keyCount, withRoles, pack.keyCount)
     } else {
         withRoles
     }
     return if (pack.hasRelease == true) {
-        formatSafeStringResource(R.string.hardware_sound_pack_with_release, counts)
+        stringResource(R.string.hardware_sound_pack_with_release, counts)
     } else {
         counts
     }
@@ -515,7 +518,7 @@ private fun importKeySoundFile(context: Context, uri: Uri): ImportedKeySound {
 private fun describeSoundImport(context: Context, result: SoundImportResult): String? = when (result) {
     is SoundImportResult.Imported -> null
     is SoundImportResult.NotASound -> context.getString(result.messageRes)
-    SoundImportResult.TooManySounds -> context.resources.getQuantityString(
+    SoundImportResult.TooManySounds -> context.resources.safeQuantityString(
         R.plurals.hardware_sound_limit_error,
         SoundStore.MAX_SOUNDS,
         SoundStore.MAX_SOUNDS,
@@ -524,7 +527,7 @@ private fun describeSoundImport(context: Context, result: SoundImportResult): St
     is SoundImportResult.Failed -> if (result.messageArg.isEmpty()) {
         context.getString(result.messageRes)
     } else {
-        context.getString(result.messageRes, result.messageArg)
+        context.safeString(result.messageRes, result.messageArg)
     }
 }
 

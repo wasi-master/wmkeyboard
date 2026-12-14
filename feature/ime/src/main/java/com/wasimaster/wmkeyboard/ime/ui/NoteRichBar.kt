@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -56,6 +55,7 @@ import com.wasimaster.wmkeyboard.core.notes.rich.NoteRichEdits
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteRichPalette
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteTableOp
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteUnderline
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.NoteEdit
 import com.wasimaster.wmkeyboard.ime.NoteBlocks

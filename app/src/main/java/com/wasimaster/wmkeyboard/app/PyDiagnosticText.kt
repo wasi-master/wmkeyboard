@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.app
 import android.content.Context
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.util.safeString
 
 /**
  * The sentence for each problem the Python tooling can find, by its code, from
@@ -115,5 +116,5 @@ internal fun CodeDiagnostic.message(context: Context): String = when {
     note != null -> note.format(context.resources)
     messageRes == 0 -> ""
     arg1 == null && arg2 == null -> context.getString(messageRes)
-    else -> context.getString(messageRes, wordsFor(context, arg1), wordsFor(context, arg2))
+    else -> context.safeString(messageRes, wordsFor(context, arg1), wordsFor(context, arg2))
 }

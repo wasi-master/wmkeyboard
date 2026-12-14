@@ -44,6 +44,7 @@ import com.wasimaster.wmkeyboard.core.settings.sink.NearbySyncQueue
 import com.wasimaster.wmkeyboard.core.settings.sync.SyncNaming
 import com.wasimaster.wmkeyboard.core.settings.sync.SyncRunner
 import com.wasimaster.wmkeyboard.core.settings.sync.SyncScheduler
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -539,7 +540,7 @@ object KdeConnectHub {
             }
             is KdeEvent.Ping -> if (!keyboardUp) notifyText(
                 context,
-                context.getString(R.string.ime_kde_notify_ping_title, event.deviceName),
+                context.safeString(R.string.ime_kde_notify_ping_title, event.deviceName),
                 event.message.ifBlank { context.getString(R.string.ime_kde_ping_default) },
             )
             else -> Unit
@@ -661,8 +662,8 @@ object KdeConnectHub {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         WmNotifications.post(context, NotificationKind.CONNECT, NotificationIds.CONNECT_PAIR) {
-            setContentTitle(context.getString(R.string.ime_kde_notify_pair_title, event.deviceName))
-            setContentText(context.getString(R.string.ime_kde_notify_pair_body, event.verificationKey))
+            setContentTitle(context.safeString(R.string.ime_kde_notify_pair_title, event.deviceName))
+            setContentText(context.safeString(R.string.ime_kde_notify_pair_body, event.verificationKey))
             setAutoCancel(true)
             // The request itself lapses; a notification that outlives it offers a button that does nothing.
             setTimeoutAfter(PAIR_NOTIFICATION_MS)
@@ -677,7 +678,7 @@ object KdeConnectHub {
             .setDataAndType(uri, KdeReceivedFiles.mimeOf(event.fileName) ?: "*/*")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         WmNotifications.post(context, NotificationKind.CONNECT, NotificationIds.CONNECT_EVENT) {
-            setContentTitle(context.getString(R.string.ime_kde_notify_file_title, event.deviceName))
+            setContentTitle(context.safeString(R.string.ime_kde_notify_file_title, event.deviceName))
             setContentText(event.fileName)
             setAutoCancel(true)
             setContentIntent(
@@ -695,10 +696,10 @@ object KdeConnectHub {
         val forever = untilMs == KdeClipboardPause.FOREVER
         val time = if (forever) "" else android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(untilMs))
         val body = when {
-            deviceName != null && forever -> context.getString(R.string.ime_kde_notify_paused_device_forever, deviceName)
-            deviceName != null -> context.getString(R.string.ime_kde_notify_paused_device_until, deviceName, time)
+            deviceName != null && forever -> context.safeString(R.string.ime_kde_notify_paused_device_forever, deviceName)
+            deviceName != null -> context.safeString(R.string.ime_kde_notify_paused_device_until, deviceName, time)
             forever -> context.getString(R.string.ime_kde_notify_paused_all_forever)
-            else -> context.getString(R.string.ime_kde_notify_paused_all_until, time)
+            else -> context.safeString(R.string.ime_kde_notify_paused_all_until, time)
         }
         val resume = PendingIntent.getBroadcast(
             context, 5,

@@ -19,6 +19,7 @@ import com.wasimaster.wmkeyboard.core.smarthome.HomeHttpException
 import com.wasimaster.wmkeyboard.core.smarthome.smartthings.SmartThingsAuth
 import com.wasimaster.wmkeyboard.core.smarthome.smartthings.SmartThingsBackend
 import com.wasimaster.wmkeyboard.core.smarthome.smartthings.SmartThingsMapping
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.homeassistant.HomeBackends
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -97,7 +98,7 @@ object SmartThingsSignIn {
                 repository.setHaEnabled(true)
                 _status.value = Status.SignedIn(location ?: "SmartThings")
             } catch (e: HomeHttpException) {
-                _status.value = Status.Failed(app.getString(com.wasimaster.wmkeyboard.R.string.ha_sign_in_refused, e.status))
+                _status.value = Status.Failed(app.safeString(com.wasimaster.wmkeyboard.R.string.ha_sign_in_refused, e.status))
             } catch (e: IOException) {
                 _status.value = Status.Failed(e.message ?: app.getString(com.wasimaster.wmkeyboard.R.string.ha_sign_in_unreachable))
             }

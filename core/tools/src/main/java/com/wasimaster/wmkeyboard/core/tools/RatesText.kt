@@ -3,6 +3,8 @@ package com.wasimaster.wmkeyboard.core.tools
 import android.content.Context
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.tools.R
 import java.text.DateFormat
 import java.util.Calendar
@@ -15,7 +17,7 @@ object RatesText {
     fun problem(context: Context, refused: RatesImport.Result.Refused): String {
         val res = messageOf(refused.problem)
         return if (refused.problem == RatesImport.Problem.OTHER_BASE) {
-            context.getString(res, refused.base.orEmpty())
+            context.safeString(res, refused.base.orEmpty())
         } else {
             context.getString(res)
         }
@@ -29,7 +31,7 @@ object RatesText {
             set(day.year, day.month - 1, day.day)
         }.time
         val written = DateFormat.getDateInstance(DateFormat.MEDIUM).format(date)
-        val line = context.getString(
+        val line = context.safeString(
             if (rates.dated) R.string.core_tools_rates_pasted_dated else R.string.core_tools_rates_pasted_undated,
             written,
         )
@@ -37,9 +39,9 @@ object RatesText {
         val age = if (days == 0) {
             context.getString(R.string.core_tools_rates_age_today)
         } else {
-            context.resources.getQuantityString(R.plurals.core_tools_rates_age_days, days, days)
+            context.resources.safeQuantityString(R.plurals.core_tools_rates_age_days, days, days)
         }
-        return context.getString(R.string.core_tools_rates_with_age, line, age)
+        return context.safeString(R.string.core_tools_rates_with_age, line, age)
     }
 
     /** "Rates downloaded 5 minutes ago". */
@@ -49,7 +51,7 @@ object RatesText {
         } else {
             DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(fetchedAt))
         }
-        return context.getString(R.string.core_tools_rates_fetched, ago)
+        return context.safeString(R.string.core_tools_rates_fetched, ago)
     }
 
     /** The name of a page's source, the one its provider row has. */

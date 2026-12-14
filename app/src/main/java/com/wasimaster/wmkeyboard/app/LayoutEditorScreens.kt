@@ -33,6 +33,10 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
@@ -113,7 +117,6 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FileUpload
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Share
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.BuildConfig
 import com.wasimaster.wmkeyboard.R
@@ -217,7 +220,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -674,7 +676,7 @@ internal fun KeyLayoutsScreen(
             // Reported either way. The theme export swallows its failures, and
             // the exported file may be the only copy of an hour's work.
             message = if (ok) {
-                context.getString(R.string.layout_editor_export_done_message, layout.name)
+                context.safeString(R.string.layout_editor_export_done_message, layout.name)
             } else {
                 context.getString(R.string.layout_editor_export_error)
             }
@@ -699,7 +701,7 @@ internal fun KeyLayoutsScreen(
                 }
             }.isSuccess
             message = if (ok) {
-                context.resources.getQuantityString(R.plurals.layout_editor_bundle_done_message, bundle.size, bundle.size)
+                context.resources.safeQuantityString(R.plurals.layout_editor_bundle_done_message, bundle.size, bundle.size)
             } else {
                 context.getString(R.string.layout_editor_export_error)
             }
@@ -788,7 +790,7 @@ internal fun KeyLayoutsScreen(
     fun duplicateAndEdit(base: LayoutSpec) {
         scope.launch {
             val id = "custom_${System.currentTimeMillis()}"
-            val name = context.getString(R.string.layout_editor_duplicate_name_format, base.name)
+            val name = context.safeString(R.string.layout_editor_duplicate_name_format, base.name)
             repository.upsertCustomLayout(base.copy(id = id, name = name))
             openEditor(id)
         }
@@ -1245,7 +1247,7 @@ internal fun LayoutImportsGroup(
                 }
             }.isSuccess
             message = if (ok) {
-                context.resources.getQuantityString(R.plurals.layout_editor_bundle_done_message, bundle.size, bundle.size)
+                context.resources.safeQuantityString(R.plurals.layout_editor_bundle_done_message, bundle.size, bundle.size)
             } else {
                 context.getString(R.string.layout_editor_export_error)
             }
@@ -1274,7 +1276,7 @@ internal fun LayoutImportsGroup(
                 }
             }
             if (failed.isNotEmpty()) {
-                message = context.getString(R.string.pick_import_failed_files, failed.joinToString(", "))
+                message = context.safeString(R.string.pick_import_failed_files, failed.joinToString(", "))
             }
             if (read.isNotEmpty()) confirmBundle = read
         }
@@ -1516,7 +1518,7 @@ internal fun LayoutImportsGroup(
                         if (turnOn) {
                             repository.setEnabledLayoutIds((settings.value.enabledLayoutIds + id).distinct())
                         }
-                        message = context.getString(
+                        message = context.safeString(
                             if (turnOn) R.string.layout_editor_import_done_on_message
                             else R.string.layout_editor_import_done_message,
                             name,
@@ -1576,7 +1578,7 @@ internal fun LayoutImportsGroup(
                             val languages = ids.filterNot { it.second }.map { it.first }
                             repository.setEnabledLayoutIds((settings.value.enabledLayoutIds + languages).distinct())
                         }
-                        message = context.resources.getQuantityString(
+                        message = context.resources.safeQuantityString(
                             R.plurals.layout_editor_bundle_imported_message, bundle.size, bundle.size,
                         )
                     }
@@ -1647,7 +1649,7 @@ internal fun LayoutImportsGroup(
                                 converted.withLanguage(converted.guessedLangId).copy(id = "custom_${stamp}_$index"),
                             )
                         }
-                        message = context.resources.getQuantityString(
+                        message = context.resources.safeQuantityString(
                             R.plurals.import_multiling_layouts_done,
                             layouts.size,
                             layouts.size,
@@ -1728,7 +1730,7 @@ internal fun LayoutImportsGroup(
                         // conversion, for the reason its own comment gives.
                         repository.upsertCustomLayout(converted.withLanguage(langId).copy(id = id))
                         message =
-                            context.getString(R.string.layout_editor_import_done_message, name)
+                            context.safeString(R.string.layout_editor_import_done_message, name)
                     }
                     confirmForeign = null
                 }) { Text(stringResource(CommonR.string.common_import)) }
@@ -1799,7 +1801,7 @@ internal fun LayoutImportsGroup(
                         if (turnOn) {
                             repository.setEnabledLayoutIds((settings.value.enabledLayoutIds + id).distinct())
                         }
-                        message = context.getString(
+                        message = context.safeString(
                             if (turnOn) R.string.layout_editor_import_done_on_message
                             else R.string.layout_editor_import_done_message,
                             layout.name,
@@ -2081,14 +2083,14 @@ internal fun layoutSummary(resources: Resources, layout: LayoutSpec, enabled: Bo
             baseModeTitle(layout),
         )
     }
-    parts += resources.getQuantityString(
+    parts += resources.safeQuantityString(
         R.plurals.layout_editor_row_count,
         letters.size,
         letters.size,
     )
-    parts += resources.getQuantityString(R.plurals.layout_editor_key_count, keyTotal, keyTotal)
+    parts += resources.safeQuantityString(R.plurals.layout_editor_key_count, keyTotal, keyTotal)
     if (extras > 0 && !layout.secondary) {
-        parts += resources.getQuantityString(
+        parts += resources.safeQuantityString(
             R.plurals.layout_editor_custom_layer_count,
             extras,
             extras,
@@ -2956,7 +2958,7 @@ internal fun KeyLayoutEditorScreen(
     fun copyKeys(keys: List<Key>) {
         val text = KeyFile.encode(keys, BuildConfig.VERSION_CODE)
         message = if (putOnClipboard(context, keyClipLabel, text)) {
-            context.resources.getQuantityString(R.plurals.layout_editor_copy_keys_done, keys.size, keys.size)
+            context.resources.safeQuantityString(R.plurals.layout_editor_copy_keys_done, keys.size, keys.size)
         } else {
             copyFailed
         }
@@ -4765,8 +4767,8 @@ private fun clipboardText(context: Context): String? = runCatching {
 
 /** How a row reads in the reorder dialog: its number and how many keys it holds. */
 internal fun rowReorderLabel(context: Context, number: Int, keyCount: Int): String {
-    val name = context.getString(R.string.layout_editor_row_number, number)
-    val keys = context.resources.getQuantityString(
+    val name = context.safeString(R.string.layout_editor_row_number, number)
+    val keys = context.resources.safeQuantityString(
         R.plurals.layout_editor_key_count,
         keyCount,
         keyCount,

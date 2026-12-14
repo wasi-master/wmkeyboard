@@ -47,9 +47,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import androidx.compose.ui.unit.dp
 import android.provider.OpenableColumns
@@ -142,21 +144,21 @@ internal fun CustomDictionarySettings(
         val res = context.resources
         message = when {
             written.total == 0 -> context.getString(R.string.customdict_import_empty_error)
-            written.pairs == 0 && written.shortcuts == 0 -> res.getQuantityString(
+            written.pairs == 0 && written.shortcuts == 0 -> res.safeQuantityString(
                 R.plurals.customdict_import_added_words,
                 written.words,
                 written.words,
                 languageLabel(langId),
             )
-            else -> context.getString(
+            else -> context.safeString(
                 R.string.customdict_import_added_parts,
                 listOfNotNull(
                     written.words.takeIf { it > 0 }
-                        ?.let { res.getQuantityString(R.plurals.customdict_word_count, it, it) },
+                        ?.let { res.safeQuantityString(R.plurals.customdict_word_count, it, it) },
                     written.pairs.takeIf { it > 0 }
-                        ?.let { res.getQuantityString(R.plurals.customdict_pair_count, it, it) },
+                        ?.let { res.safeQuantityString(R.plurals.customdict_pair_count, it, it) },
                     written.shortcuts.takeIf { it > 0 }
-                        ?.let { res.getQuantityString(R.plurals.customdict_shortcut_count, it, it) },
+                        ?.let { res.safeQuantityString(R.plurals.customdict_shortcut_count, it, it) },
                 ).joinToString(", "),
                 languageLabel(langId),
             )
@@ -175,7 +177,7 @@ internal fun CustomDictionarySettings(
         CustomDictionaries.Refusal.MissingAff -> context.getString(R.string.customdict_import_missing_aff_error)
         CustomDictionaries.Refusal.MissingDic -> context.getString(R.string.customdict_import_missing_dic_error)
         is CustomDictionaries.Refusal.UnsupportedVersion ->
-            context.getString(R.string.customdict_import_unsupported_error, reason.version)
+            context.safeString(R.string.customdict_import_unsupported_error, reason.version)
     }
 
     // What was picked is read before anything is written. Words alone import
@@ -772,7 +774,7 @@ internal fun EmojiKeywordSettings(
             result == -2 -> context.getString(R.string.customdict_url_scheme_error)
             result == -1 -> context.getString(R.string.customdict_import_too_large_error)
             result == 0 -> context.getString(R.string.customdict_emoji_import_empty_error)
-            else -> context.resources.getQuantityString(
+            else -> context.resources.safeQuantityString(
                 R.plurals.customdict_emoji_import_added,
                 result,
                 result,

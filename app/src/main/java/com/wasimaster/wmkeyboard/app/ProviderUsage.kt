@@ -2,6 +2,9 @@ package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
 import android.text.format.DateUtils
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.runtime.Composable
@@ -12,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DataUsage
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.QueryStats
@@ -142,7 +144,7 @@ internal fun ProviderUsageGroup(row: ResolvedProvider, tool: ProviderTool, onNav
 internal fun estimateLine(context: Context, key: String, left: Long): String {
     val number = NumberFormat.getIntegerInstance()
     val free = ServiceUsage.FREE_MONTHLY[key] ?: left
-    return context.getString(R.string.providers_usage_estimate, number.format(left), number.format(free))
+    return context.safeString(R.string.providers_usage_estimate, number.format(left), number.format(free))
 }
 
 /** The overview of every paid or limited service (#1382), from the keyboard's credit readout too. */
@@ -222,7 +224,7 @@ internal fun ProviderCreditsScreen(settings: LiveSettings, onNavigate: (String) 
                     val lines = listOfNotNull(
                         record.reported?.let { reportedLine(context, it) },
                         estimate?.let { estimateLine(context, credit.key, it) },
-                        context.getString(R.string.providers_credits_counted, countedLine(context, record)),
+                        context.safeString(R.string.providers_credits_counted, countedLine(context, record)),
                         if (credit.row.usesBuiltInKey) context.getString(R.string.providers_usage_shared_key) else null,
                     )
                     NavRow(
@@ -241,12 +243,12 @@ internal fun countedLine(context: Context, record: ServiceUsage.Record): String 
     if (record.requests == 0L) return context.getString(R.string.providers_usage_none)
     val number = NumberFormat.getIntegerInstance()
     val parts = buildList {
-        add(context.resources.getQuantityString(R.plurals.providers_usage_requests, record.requests.toInt(), number.format(record.requests)))
+        add(context.resources.safeQuantityString(R.plurals.providers_usage_requests, record.requests.toInt(), number.format(record.requests)))
         if (record.credits > 0) {
-            add(context.resources.getQuantityString(R.plurals.providers_usage_credits, record.credits.toInt(), number.format(record.credits)))
+            add(context.resources.safeQuantityString(R.plurals.providers_usage_credits, record.credits.toInt(), number.format(record.credits)))
         }
         if (record.inputTokens > 0 || record.outputTokens > 0) {
-            add(context.getString(R.string.providers_usage_tokens, number.format(record.inputTokens), number.format(record.outputTokens)))
+            add(context.safeString(R.string.providers_usage_tokens, number.format(record.inputTokens), number.format(record.outputTokens)))
         }
     }
     return parts.joinToString(" · ")
@@ -273,13 +275,13 @@ internal fun reportedLine(context: Context, reported: ServiceUsage.Reported): St
     val limit = reported.limit
     val used = reported.used
     val main = when {
-        remaining != null && limit != null -> context.getString(R.string.providers_usage_left_of, amount(remaining), amount(limit), unit)
-        remaining != null -> context.getString(R.string.providers_usage_left, amount(remaining), unit)
-        used != null -> context.getString(R.string.providers_usage_used, amount(used), unit)
+        remaining != null && limit != null -> context.safeString(R.string.providers_usage_left_of, amount(remaining), amount(limit), unit)
+        remaining != null -> context.safeString(R.string.providers_usage_left, amount(remaining), unit)
+        used != null -> context.safeString(R.string.providers_usage_used, amount(used), unit)
         // Brave's prepaid plans: no monthly cap, and the balance is not in the headers (#1385).
         reported.uncapped -> return listOfNotNull(
             context.getString(R.string.providers_usage_uncapped),
-            context.getString(
+            context.safeString(
                 R.string.providers_usage_seen,
                 DateUtils.getRelativeTimeSpanString(reported.atMs, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString(),
             ),
@@ -290,14 +292,14 @@ internal fun reportedLine(context: Context, reported: ServiceUsage.Reported): St
         ServiceUsage.Window.MINUTE -> context.getString(R.string.providers_usage_window_minute)
         ServiceUsage.Window.MONTH -> context.getString(R.string.providers_usage_window_month)
         ServiceUsage.Window.PLAN -> reported.plan.takeIf { it.isNotBlank() }
-            ?.let { context.getString(R.string.providers_usage_window_plan_named, it) }
+            ?.let { context.safeString(R.string.providers_usage_window_plan_named, it) }
             ?: context.getString(R.string.providers_usage_window_plan)
         ServiceUsage.Window.UNKNOWN -> null
     }
     val reset = reported.resetAtMs.takeIf { it > System.currentTimeMillis() }?.let {
-        context.getString(R.string.providers_usage_resets, DateUtils.getRelativeTimeSpanString(it).toString())
+        context.safeString(R.string.providers_usage_resets, DateUtils.getRelativeTimeSpanString(it).toString())
     }
-    val seen = context.getString(
+    val seen = context.safeString(
         R.string.providers_usage_seen,
         DateUtils.getRelativeTimeSpanString(reported.atMs, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString(),
     )

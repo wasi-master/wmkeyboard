@@ -11,6 +11,7 @@ import com.wasimaster.wmkeyboard.core.localllm.NpuSupport
 import com.wasimaster.wmkeyboard.core.modules.FeatureModules
 import com.wasimaster.wmkeyboard.core.modules.FeatureModules.awaitInstalled
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -83,7 +84,7 @@ object Upscaler {
         } catch (e: CancellationException) {
             throw e
         } catch (e: ImageGenDownloads.FailedException) {
-            emit(Event.Failed(context.getString(e.messageRes, e.messageArg)))
+            emit(Event.Failed(context.safeString(e.messageRes, e.messageArg)))
             return@flow
         } catch (e: IOException) {
             emit(Event.Failed(e.message ?: e.javaClass.simpleName))

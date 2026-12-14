@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.config.BuildConfig
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.tools.feature.R
 import java.io.BufferedReader
 import java.io.IOException
@@ -295,7 +296,7 @@ object McpClient {
         is McpException -> if (failure.detail.isEmpty()) {
             context.getString(failure.messageRes)
         } else {
-            context.getString(failure.messageRes, failure.detail)
+            context.safeString(failure.messageRes, failure.detail)
         }
         else -> ToolHttp.friendlyMessage(context, failure)
     }

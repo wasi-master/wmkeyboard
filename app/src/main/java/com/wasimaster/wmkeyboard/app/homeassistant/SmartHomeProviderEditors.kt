@@ -32,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
@@ -51,6 +50,8 @@ import com.wasimaster.wmkeyboard.core.smarthome.hue.HueApi
 import com.wasimaster.wmkeyboard.core.smarthome.hue.HueBridgeInfo
 import com.wasimaster.wmkeyboard.core.smarthome.hue.HueUrl
 import com.wasimaster.wmkeyboard.core.smarthome.tuya.TuyaRegions
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.homeassistant.HaAndroidMdns
 import com.wasimaster.wmkeyboard.ime.homeassistant.HomeBackends
 import com.wasimaster.wmkeyboard.ime.homeassistant.HueAndroidMdns
@@ -202,8 +203,8 @@ private fun HomeAssistantExtras(
                     result = null
                     scope.launch {
                         result = HaSignIn.test(context, draft).fold(
-                            onSuccess = { true to context.getString(R.string.ha_test_ok, it.name) },
-                            onFailure = { f -> false to context.getString(R.string.ha_test_failed, (f as? HaHttpException)?.let { "HTTP ${it.status}" } ?: f.message.orEmpty()) },
+                            onSuccess = { true to context.safeString(R.string.ha_test_ok, it.name) },
+                            onFailure = { f -> false to context.safeString(R.string.ha_test_failed, (f as? HaHttpException)?.let { "HTTP ${it.status}" } ?: f.message.orEmpty()) },
                         )
                         busy = false
                     }
@@ -236,9 +237,9 @@ private fun HomeAssistantExtras(
                         result = HaSignIn.useToken(context, repository, draft.copy(url = draft.url.trim()), token, isNew).fold(
                             onSuccess = {
                                 token = ""
-                                true to context.getString(R.string.ha_token_ok, it)
+                                true to context.safeString(R.string.ha_token_ok, it)
                             },
-                            onFailure = { f -> false to context.getString(R.string.ha_token_failed, (f as? HaHttpException)?.let { "HTTP ${it.status}" } ?: f.message.orEmpty()) },
+                            onFailure = { f -> false to context.safeString(R.string.ha_token_failed, (f as? HaHttpException)?.let { "HTTP ${it.status}" } ?: f.message.orEmpty()) },
                         )
                         busy = false
                         if (result?.first == true) onDismiss()
@@ -305,9 +306,9 @@ private fun SmartThingsExtras(
                     result = SmartThingsSignIn.useToken(repository, draft, token, isNew).fold(
                         onSuccess = {
                             token = ""
-                            true to context.getString(R.string.ha_token_ok, it)
+                            true to context.safeString(R.string.ha_token_ok, it)
                         },
-                        onFailure = { f -> false to context.getString(R.string.ha_token_failed, f.message.orEmpty()) },
+                        onFailure = { f -> false to context.safeString(R.string.ha_token_failed, f.message.orEmpty()) },
                     )
                     busy = false
                     if (result?.first == true) onDismiss()
@@ -376,7 +377,7 @@ private fun HueExtras(draft: ProviderCredential, onDraft: (ProviderCredential) -
                 scope.launch {
                     val base = HueUrl.base(draft.url)
                     if (base == null) {
-                        result = false to context.getString(R.string.hue_pair_failed, "")
+                        result = false to context.safeString(R.string.hue_pair_failed, "")
                         pairing = false
                         return@launch
                     }
@@ -402,7 +403,7 @@ private fun HueExtras(draft: ProviderCredential, onDraft: (ProviderCredential) -
                         )
                         result = true to context.getString(R.string.hue_pair_ok)
                     } else {
-                        result = false to (failure?.message?.let { context.getString(R.string.hue_pair_failed, it) } ?: context.getString(R.string.hue_pair_no_button))
+                        result = false to (failure?.message?.let { context.safeString(R.string.hue_pair_failed, it) } ?: context.getString(R.string.hue_pair_no_button))
                     }
                     pairing = false
                 }

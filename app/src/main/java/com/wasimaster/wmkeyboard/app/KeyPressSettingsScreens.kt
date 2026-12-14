@@ -50,9 +50,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
@@ -233,7 +235,7 @@ private fun KeySoundSettings.previewId(): String = when (style) {
  * good one; the section below stays quiet on success and plays the pack instead.
  */
 internal fun describeSoundPackImport(context: Context, result: SoundPackImportResult): String = when (result) {
-    is SoundPackImportResult.Imported -> context.resources.getQuantityString(
+    is SoundPackImportResult.Imported -> context.resources.safeQuantityString(
         R.plurals.import_sound_pack_done,
         result.pack.sampleCount,
         result.pack.name,
@@ -243,7 +245,7 @@ internal fun describeSoundPackImport(context: Context, result: SoundPackImportRe
     SoundPackImportResult.NotASoundPack ->
         context.getString(R.string.hardware_sound_pack_not_a_pack_error)
 
-    SoundPackImportResult.TooManyPacks -> context.resources.getQuantityString(
+    SoundPackImportResult.TooManyPacks -> context.resources.safeQuantityString(
         R.plurals.hardware_sound_pack_limit_error,
         SoundPackStore.MAX_PACKS,
         SoundPackStore.MAX_PACKS,
@@ -253,7 +255,7 @@ internal fun describeSoundPackImport(context: Context, result: SoundPackImportRe
     is SoundPackImportResult.Rejected -> if (result.messageArg.isEmpty()) {
         context.getString(result.messageRes)
     } else {
-        context.getString(result.messageRes, result.messageArg)
+        context.safeString(result.messageRes, result.messageArg)
     }
 
     SoundPackImportResult.Failed -> context.getString(R.string.hardware_sound_pack_read_error)
@@ -553,7 +555,7 @@ internal fun KeyPressDeleteSettings(
                         subtitle = stringResource(R.string.typing_backspace_step_subtitle),
                         value = settings.watch { it.textEditing.backspaceWordStepDp }.toFloat(),
                         range = 32f..120f,
-                        display = { context.getString(R.string.typing_value_dp, it.toInt()) },
+                        display = { context.safeString(R.string.typing_value_dp, it.toInt()) },
                         info = stringResource(R.string.typing_backspace_step_info),
                         default = SettingsDefaults.textEditing.backspaceWordStepDp.toFloat(),
                     ) { scope.launch { repository.setBackspaceWordStepDp(it.toInt()) } }
@@ -565,7 +567,7 @@ internal fun KeyPressDeleteSettings(
                         subtitle = stringResource(R.string.typing_backspace_char_step_subtitle),
                         value = settings.watch { it.textEditing.backspaceCharStepDp }.toFloat(),
                         range = 8f..48f,
-                        display = { context.getString(R.string.typing_value_dp, it.toInt()) },
+                        display = { context.safeString(R.string.typing_value_dp, it.toInt()) },
                         info = stringResource(R.string.typing_backspace_char_step_info),
                         default = SettingsDefaults.textEditing.backspaceCharStepDp.toFloat(),
                     ) { scope.launch { repository.setBackspaceCharStepDp(it.toInt()) } }
@@ -682,7 +684,7 @@ internal fun KeyPressAlternatesSettings(
                 subtitle = stringResource(R.string.keypress_alternates_size_subtitle),
                 value = settings.watch { it.popup.alternatesFontScale },
                 range = 0.7f..3.2f,
-                display = { context.getString(R.string.keypress_value_multiplier, it) },
+                display = { context.safeString(R.string.keypress_value_multiplier, it) },
                 info = stringResource(R.string.keypress_alternates_size_info),
                 default = SettingsDefaults.popup.alternatesFontScale,
             ) { scope.launch { repository.setAlternatesFontScale(it) } }
@@ -693,7 +695,7 @@ internal fun KeyPressAlternatesSettings(
                 subtitle = stringResource(R.string.keypress_alternates_padding_subtitle),
                 value = settings.watch { it.popup.alternatesPaddingDp }.toFloat(),
                 range = 0f..32f,
-                display = { context.getString(R.string.keypress_value_dp, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_dp, it.toInt()) },
                 info = stringResource(R.string.keypress_alternates_padding_info),
                 default = SettingsDefaults.popup.alternatesPaddingDp.toFloat(),
             ) { scope.launch { repository.setAlternatesPaddingDp(it.toInt()) } }
@@ -838,7 +840,7 @@ internal fun KeyPressTimingSettings(
                 // key as a held press, and 800 ms ran out before a TalkBack
                 // user had heard which key they were on.
                 range = 100f..3000f,
-                display = { context.getString(R.string.keypress_value_ms, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_ms, it.toInt()) },
                 info = stringResource(R.string.keypress_long_press_delay_info),
                 default = SettingsDefaults.longPressDelayMs.toFloat(),
             ) { scope.launch { repository.setLongPressDelayMs(it.toInt()) } }
@@ -849,7 +851,7 @@ internal fun KeyPressTimingSettings(
                 subtitle = stringResource(R.string.keypress_multitap_timeout_subtitle),
                 value = settings.watch { it.layoutBehavior.multitapTimeoutMs }.toFloat(),
                 range = 300f..3000f,
-                display = { context.getString(R.string.keypress_value_ms, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_ms, it.toInt()) },
                 info = stringResource(R.string.keypress_multitap_timeout_info),
                 default = SettingsDefaults.layoutBehavior.multitapTimeoutMs.toFloat(),
             ) { scope.launch { repository.setMultitapTimeoutMs(it.toInt()) } }
@@ -860,7 +862,7 @@ internal fun KeyPressTimingSettings(
                 subtitle = stringResource(R.string.keypress_repeat_start_subtitle),
                 value = settings.watch { it.keyRepeat.startDelayMs }.toFloat(),
                 range = 150f..3000f,
-                display = { context.getString(R.string.keypress_value_ms, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_ms, it.toInt()) },
                 info = stringResource(R.string.keypress_repeat_start_info),
                 default = SettingsDefaults.keyRepeat.startDelayMs.toFloat(),
             ) { scope.launch { repository.setKeyRepeatStartDelayMs(it.toInt()) } }
@@ -871,7 +873,7 @@ internal fun KeyPressTimingSettings(
                 subtitle = stringResource(R.string.keypress_delete_repeat_subtitle),
                 value = settings.watch { it.keyRepeat.deleteMs }.toFloat(),
                 range = 20f..200f,
-                display = { context.getString(R.string.keypress_value_ms, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_ms, it.toInt()) },
                 info = stringResource(R.string.keypress_delete_repeat_info),
                 default = SettingsDefaults.keyRepeat.deleteMs.toFloat(),
             ) { scope.launch { repository.setDeleteRepeatIntervalMs(it.toInt()) } }
@@ -891,7 +893,7 @@ internal fun KeyPressTimingSettings(
                 subtitle = stringResource(R.string.keypress_letters_first_subtitle),
                 value = settings.watch { it.keyRepeat.lettersFirstMs }.toFloat(),
                 range = 0f..5000f,
-                display = { context.getString(R.string.keypress_value_ms, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_ms, it.toInt()) },
                 info = stringResource(R.string.keypress_letters_first_info),
                 default = SettingsDefaults.keyRepeat.lettersFirstMs.toFloat(),
             ) { scope.launch { repository.setDeleteLettersFirstMs(it.toInt()) } }
@@ -940,7 +942,7 @@ internal fun KeyPressTimingSettings(
                 subtitle = stringResource(R.string.keypress_word_delete_repeat_subtitle),
                 value = settings.watch { it.keyRepeat.wordDeleteMs }.toFloat(),
                 range = 60f..500f,
-                display = { context.getString(R.string.keypress_value_ms, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_ms, it.toInt()) },
                 info = stringResource(R.string.keypress_word_delete_repeat_info),
                 default = SettingsDefaults.keyRepeat.wordDeleteMs.toFloat(),
             ) { scope.launch { repository.setWordDeleteRepeatIntervalMs(it.toInt()) } }
@@ -966,7 +968,7 @@ internal fun KeyPressTimingSettings(
                 subtitle = stringResource(R.string.keypress_space_repeat_subtitle),
                 value = settings.watch { it.keyRepeat.spaceMs }.toFloat(),
                 range = 20f..200f,
-                display = { context.getString(R.string.keypress_value_ms, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_ms, it.toInt()) },
                 info = stringResource(R.string.keypress_space_repeat_info),
                 default = SettingsDefaults.keyRepeat.spaceMs.toFloat(),
             ) { scope.launch { repository.setSpaceRepeatIntervalMs(it.toInt()) } }
@@ -977,7 +979,7 @@ internal fun KeyPressTimingSettings(
                 subtitle = stringResource(R.string.keypress_custom_repeat_subtitle),
                 value = settings.watch { it.keyRepeat.customKeyMs }.toFloat(),
                 range = 20f..200f,
-                display = { context.getString(R.string.keypress_value_ms, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_ms, it.toInt()) },
                 info = stringResource(R.string.keypress_custom_repeat_info),
                 default = SettingsDefaults.keyRepeat.customKeyMs.toFloat(),
             ) { scope.launch { repository.setCustomKeyRepeatIntervalMs(it.toInt()) } }
@@ -997,7 +999,7 @@ internal fun KeyPressTimingSettings(
                 subtitle = stringResource(R.string.keypress_caps_lock_subtitle),
                 value = settings.watch { it.layoutBehavior.shiftCapsLockMs }.toFloat(),
                 range = ShiftCapsLockMsRange.first.toFloat()..ShiftCapsLockMsRange.last.toFloat(),
-                display = { context.getString(R.string.keypress_value_ms, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_ms, it.toInt()) },
                 info = stringResource(R.string.keypress_caps_lock_info),
                 default = SettingsDefaults.layoutBehavior.shiftCapsLockMs.toFloat(),
             ) { scope.launch { repository.setShiftCapsLockMs(it.toInt()) } }
@@ -1079,7 +1081,7 @@ internal fun KeyPressHapticsSettings(
                 subtitle = stringResource(R.string.keypress_haptic_strength_subtitle),
                 value = settings.watch { it.haptics.strengthMs }.toFloat(),
                 range = 5f..60f,
-                display = { context.getString(R.string.keypress_value_ms, it.roundToInt()) },
+                display = { context.safeString(R.string.keypress_value_ms, it.roundToInt()) },
                 info = stringResource(R.string.keypress_haptic_strength_info),
                 default = SettingsDefaults.haptics.strengthMs.toFloat(),
                 // Debounced inside the player, so dragging previews smoothly.
@@ -1098,7 +1100,7 @@ internal fun KeyPressHapticsSettings(
                 value = settings.watch { it.haptics.amplitude }.toFloat(),
                 range = 1f..255f,
                 display = {
-                    context.getString(R.string.keypress_value_percent, it.roundToInt() * 100 / 255)
+                    context.safeString(R.string.keypress_value_percent, it.roundToInt() * 100 / 255)
                 },
                 info = stringResource(R.string.keypress_haptic_intensity_info),
                 default = SettingsDefaults.haptics.amplitude.toFloat(),
@@ -1293,7 +1295,7 @@ internal fun KeyPressPopupSettings(
                 subtitle = stringResource(R.string.keypress_popup_min_duration_subtitle),
                 value = settings.watch { it.popup.minDurationMs }.toFloat(),
                 range = 0f..300f,
-                display = { context.getString(R.string.keypress_value_ms, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_ms, it.toInt()) },
                 info = stringResource(R.string.keypress_popup_min_duration_info),
                 default = SettingsDefaults.popup.minDurationMs.toFloat(),
             ) { scope.launch { repository.setKeyPopupMinDurationMs(it.toInt()) } }
@@ -1326,7 +1328,7 @@ internal fun KeyPressPopupSettings(
                 subtitle = stringResource(R.string.keypress_popup_font_size_subtitle),
                 value = settings.watch { it.popup.fontScale },
                 range = 0.7f..1.6f,
-                display = { context.getString(R.string.keypress_value_multiplier, it) },
+                display = { context.safeString(R.string.keypress_value_multiplier, it) },
                 info = stringResource(R.string.keypress_popup_font_size_info),
                 default = SettingsDefaults.popup.fontScale,
             ) { scope.launch { repository.setPopupFontScale(it) } }
@@ -1343,7 +1345,7 @@ internal fun KeyPressPopupSettings(
                 subtitle = pin?.text ?: stringResource(R.string.keypress_popup_height_subtitle),
                 value = settings.watch { it.popup.heightDp }.toFloat(),
                 range = 32f..160f,
-                display = { context.getString(R.string.keypress_value_dp, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_dp, it.toInt()) },
                 info = stringResource(R.string.keypress_popup_height_info),
                 enabled = pin == null,
                 disabledReason = pin,
@@ -1362,7 +1364,7 @@ internal fun KeyPressPopupSettings(
                 subtitle = stringResource(R.string.keypress_popup_offset_y_subtitle),
                 value = settings.watch { it.popup.floatingOffsetYDp }.toFloat(),
                 range = 0f..96f,
-                display = { context.getString(R.string.keypress_value_dp, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_dp, it.toInt()) },
                 info = stringResource(R.string.keypress_popup_offset_y_info),
                 default = SettingsDefaults.popup.floatingOffsetYDp.toFloat(),
             ) { scope.launch { repository.setKeyPopupFloatingOffsetYDp(it.toInt()) } }
@@ -1373,7 +1375,7 @@ internal fun KeyPressPopupSettings(
                 subtitle = stringResource(R.string.keypress_popup_offset_x_subtitle),
                 value = settings.watch { it.popup.floatingOffsetXDp }.toFloat(),
                 range = -64f..64f,
-                display = { context.getString(R.string.keypress_value_dp, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_dp, it.toInt()) },
                 info = stringResource(R.string.keypress_popup_offset_x_info),
                 default = SettingsDefaults.popup.floatingOffsetXDp.toFloat(),
             ) { scope.launch { repository.setKeyPopupFloatingOffsetXDp(it.toInt()) } }
@@ -1395,7 +1397,7 @@ internal fun KeyPressPopupSettings(
                 subtitle = stringResource(R.string.keypress_popup_radius_subtitle),
                 value = settings.watch { it.popup.cornerRadiusDp }.toFloat(),
                 range = 0f..40f,
-                display = { context.getString(R.string.keypress_value_dp, it.toInt()) },
+                display = { context.safeString(R.string.keypress_value_dp, it.toInt()) },
                 info = stringResource(R.string.keypress_popup_radius_info),
                 default = SettingsDefaults.popup.cornerRadiusDp.toFloat(),
             ) { scope.launch { repository.setKeyPopupCornerRadiusDp(it.toInt()) } }
@@ -1420,7 +1422,7 @@ internal fun KeyPressPopupSettings(
                 subtitle = stringResource(R.string.keypress_preview_width_subtitle),
                 value = settings.watch { it.popup.previewWidthScale },
                 range = KeyPreviewWidthScaleRange,
-                display = { context.getString(R.string.keypress_value_multiplier, it) },
+                display = { context.safeString(R.string.keypress_value_multiplier, it) },
                 info = stringResource(R.string.keypress_preview_width_info),
                 default = SettingsDefaults.popup.previewWidthScale,
             ) { scope.launch { repository.setKeyPreviewWidthScale(it) } }
@@ -1435,7 +1437,7 @@ internal fun KeyPressPopupSettings(
                     if (it < 0f) {
                         context.getString(R.string.keypress_preview_radius_follow)
                     } else {
-                        context.getString(R.string.keypress_value_dp, it.toInt())
+                        context.safeString(R.string.keypress_value_dp, it.toInt())
                     }
                 },
                 info = stringResource(R.string.keypress_preview_radius_info),

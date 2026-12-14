@@ -9,6 +9,7 @@ import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.TranslateEngine
 import com.wasimaster.wmkeyboard.core.tools.TranslateClient
 import com.wasimaster.wmkeyboard.core.util.runCancellable
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -139,7 +140,7 @@ internal class ScreenTranslation(
 
     /** Puts a message on the bar, which closes by itself after a while. */
     private suspend fun say(message: Int, vararg arguments: Any) {
-        overlay.finish(context.getString(message, *arguments))
+        overlay.finish(context.safeString(message, *arguments))
         closeLater()
     }
 

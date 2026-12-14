@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.app.LocationPermissionActivity
@@ -467,7 +468,7 @@ internal class LocationController(
             var saved: SavedPlace? = null
             repository.updateLocationPlaces { places ->
                 val name = label?.trim()?.ifBlank { null }
-                    ?: context.getString(R.string.ime_location_place_default_name, places.size + 1)
+                    ?: context.safeString(R.string.ime_location_place_default_name, places.size + 1)
                 val place = SavedPlace(SavedPlaces.newId(places), name, point)
                 saved = place
                 (places + place).takeLast(SavedPlaces.MAX)
@@ -611,7 +612,7 @@ internal class LocationController(
             var saved: SavedPlace? = null
             repository.updateLocationPlaces { places ->
                 val name = address?.substringBefore(',')?.trim()?.ifBlank { null }
-                    ?: context.getString(R.string.ime_location_place_default_name, places.size + 1)
+                    ?: context.safeString(R.string.ime_location_place_default_name, places.size + 1)
                 val place = SavedPlace(SavedPlaces.newId(places), name, fix.point, address.orEmpty())
                 saved = place
                 (places + place).takeLast(SavedPlaces.MAX)
@@ -716,7 +717,7 @@ internal class LocationController(
     }
 
     private fun toast(@StringRes res: Int, vararg args: Any) {
-        Toast.makeText(context, context.getString(res, *args), Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.safeString(res, *args), Toast.LENGTH_SHORT).show()
     }
 
     companion object {

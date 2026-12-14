@@ -29,9 +29,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.modules.FeatureModules
 import com.wasimaster.wmkeyboard.core.modules.ModuleState
@@ -111,7 +112,7 @@ internal fun TranslateModelManager(settings: LiveSettings) {
         OnDeviceTranslator.downloadNotified(
             context = context.applicationContext,
             code = code,
-            title = context.getString(
+            title = context.safeString(
                 CommonR.string.common_notify_download_translate,
                 TranslateClient.languageName(code),
             ),
@@ -212,7 +213,7 @@ internal fun BergamotModelManager(settings: LiveSettings) {
         OfflineTranslation.downloadNotified(
             context = context.applicationContext,
             key = key,
-            title = context.getString(CommonR.string.common_notify_download_translate, label(key)),
+            title = context.safeString(CommonR.string.common_notify_download_translate, label(key)),
         )
     }
     val ask: (String) -> Unit = { key ->
@@ -354,7 +355,7 @@ internal fun NllbModelManager(settings: LiveSettings) {
         NllbTranslator.downloadNotified(
             context = context.applicationContext,
             key = key,
-            title = context.getString(CommonR.string.common_notify_download_translate, label(key)),
+            title = context.safeString(CommonR.string.common_notify_download_translate, label(key)),
         )
     }
     val ask: (String) -> Unit = { key ->

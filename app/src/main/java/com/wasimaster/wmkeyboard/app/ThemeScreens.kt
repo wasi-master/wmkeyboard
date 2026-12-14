@@ -3,6 +3,10 @@ package com.wasimaster.wmkeyboard.app
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import com.wasimaster.wmkeyboard.core.fonts.FontFile
 import com.wasimaster.wmkeyboard.core.fonts.FontImportResult
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.content.R as ContentR
 import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.ColorScheme
@@ -199,8 +203,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -1344,10 +1346,10 @@ private fun themeBatchSummary(
     lostPictures: Int = 0,
 ): String =
     buildString {
-        append(context.resources.getQuantityString(R.plurals.theme_import_batch_saved, saved, saved))
+        append(context.resources.safeQuantityString(R.plurals.theme_import_batch_saved, saved, saved))
         if (failed.isNotEmpty()) {
             append("\n\n").append(
-                context.resources.getQuantityString(
+                context.resources.safeQuantityString(
                     R.plurals.theme_import_batch_failed,
                     failed.size,
                     failed.size,
@@ -1454,7 +1456,7 @@ fun ThemesScreen(
             }
             message = if (ok) {
                 buildString {
-                    append(context.resources.getQuantityString(R.plurals.pick_exported_message, themes.size, themes.size))
+                    append(context.resources.safeQuantityString(R.plurals.pick_exported_message, themes.size, themes.size))
                     appendLostPictures(context, lost, R.plurals.theme_export_lost_pictures)
                 }
             } else {
@@ -1621,13 +1623,13 @@ fun ThemesScreen(
         return ThemeFileOutcome(
             1,
             if (stored.size >= 2) {
-                context.getString(
+                context.safeString(
                     R.string.import_floris_done_family,
                     themeFamilyName(context, entry),
                     stored.size,
                 )
             } else {
-                context.resources.getQuantityString(
+                context.resources.safeQuantityString(
                     R.plurals.import_floris_done,
                     stored.size,
                     stored.size,
@@ -1675,7 +1677,7 @@ fun ThemesScreen(
             1,
             buildString {
                 append(
-                    context.getString(
+                    context.safeString(
                         R.string.import_heli_done,
                         stored.name,
                         result.coloursUsed,
@@ -1705,7 +1707,7 @@ fun ThemesScreen(
             is KyngShareCode.Result.Converted -> {
                 repository.upsertCustomTheme(result.theme)
                 buildString {
-                    append(context.getString(R.string.import_kyng_done, result.theme.name))
+                    append(context.safeString(R.string.import_kyng_done, result.theme.name))
                     if (result.catalogParts.isNotEmpty()) {
                         append("\n\n").append(context.getString(R.string.import_kyng_catalog_parts))
                     }
@@ -1747,7 +1749,7 @@ fun ThemesScreen(
             1,
             buildString {
                 append(
-                    context.getString(
+                    context.safeString(
                         R.string.import_heli_done,
                         stored.name,
                         result.coloursUsed,
@@ -1795,7 +1797,7 @@ fun ThemesScreen(
         return ThemeFileOutcome(
             1,
             buildString {
-                append(context.getString(R.string.import_kinetica_done, stored.familyName ?: stored.name))
+                append(context.safeString(R.string.import_kinetica_done, stored.familyName ?: stored.name))
                 if (result.dropped.isNotEmpty()) {
                     append("\n\n").append(context.getString(R.string.import_repairs_pending_title))
                     for (line in result.dropped) append("\n• ").append(kineticaDroppedLine(context, line))
@@ -1828,7 +1830,7 @@ fun ThemesScreen(
         return ThemeFileOutcome(
             1,
             buildString {
-                append(context.getString(R.string.import_clink_done, stored.familyName ?: stored.name))
+                append(context.safeString(R.string.import_clink_done, stored.familyName ?: stored.name))
                 if (result.dropped.isNotEmpty()) {
                     append("\n\n").append(context.getString(R.string.import_repairs_pending_title))
                     for (line in result.dropped) append("\n• ").append(clinkDroppedLine(context, line))
@@ -1916,7 +1918,7 @@ fun ThemesScreen(
     fun duplicateAndEdit(base: ThemeSpec) {
         scope.launch {
             val id = "custom_${System.currentTimeMillis()}"
-            val copyName = context.getString(R.string.theme_duplicate_name, base.name)
+            val copyName = context.safeString(R.string.theme_duplicate_name, base.name)
             // The copy is of one look alone: carrying the variants over
             // as-is would smuggle built-in (or another device's) ids into
             // the custom store, where they must never exist.
@@ -1934,7 +1936,7 @@ fun ThemesScreen(
             // in the custom store" rule holds for every look. The looks keep
             // their names; the copy marker goes on the group label, which is
             // what the card shows.
-            val groupName = context.getString(
+            val groupName = context.safeString(
                 R.string.theme_duplicate_name,
                 themeFamilyName(context, entry),
             )
@@ -2083,7 +2085,7 @@ fun ThemesScreen(
                         val label = if (grouped) themeFamilyName(context, first) else themeName(context, first)
                         regroup(
                             customs.gatheringLooks(pickedLooks, label),
-                            context.resources.getQuantityString(
+                            context.resources.safeQuantityString(
                                 R.plurals.theme_grouped_snackbar, pickedCards.size, pickedCards.size, label,
                             ),
                         )
@@ -2098,12 +2100,12 @@ fun ThemesScreen(
                             val label = themeFamilyName(context, family)
                             val name = themeName(context, look)
                             if (name.contains(label, ignoreCase = true)) name
-                            else context.getString(R.string.theme_ungrouped_look_name, label, name)
+                            else context.safeString(R.string.theme_ungrouped_look_name, label, name)
                         }
                         val count = split?.after?.size ?: 0
                         regroup(
                             split,
-                            context.resources.getQuantityString(R.plurals.theme_ungrouped_snackbar, count, count),
+                            context.resources.safeQuantityString(R.plurals.theme_ungrouped_snackbar, count, count),
                         )
                     }
                 } else {
@@ -2168,7 +2170,7 @@ fun ThemesScreen(
                     pickedIds = emptySet()
                     deleteThemes(
                         doomed,
-                        context.resources.getQuantityString(R.plurals.theme_bulk_deleted_snackbar, doomed.size, doomed.size),
+                        context.resources.safeQuantityString(R.plurals.theme_bulk_deleted_snackbar, doomed.size, doomed.size),
                     )
                 }) { Text(stringResource(CommonR.string.common_delete)) }
             },
@@ -2365,7 +2367,7 @@ fun ThemesScreen(
                                         val deletedName = if (isFamily && grouped) themeFamilyName(context, entry) else themeName(context, shown)
                                         deleteThemes(
                                             listOf(entry),
-                                            context.getString(R.string.theme_deleted_snackbar, deletedName),
+                                            context.safeString(R.string.theme_deleted_snackbar, deletedName),
                                         )
                                     },
                                     picking = picking,
@@ -4578,7 +4580,7 @@ private fun ThemeEditorContent(
                                 // as long as any member points at it.
                                 val fresh = theme.copy(
                                     id = vid,
-                                    name = context.getString(
+                                    name = context.safeString(
                                         R.string.theme_duplicate_name,
                                         theme.name,
                                     ),
@@ -7990,19 +7992,19 @@ internal fun ThemeFontPickerDialog(
             }
             // The same file again is the font already listed (#1677).
             if (failure == null && already != null) {
-                Toast.makeText(context, context.getString(R.string.fonts_import_already_message, already), Toast.LENGTH_LONG).show()
+                Toast.makeText(context, context.safeString(R.string.fonts_import_already_message, already), Toast.LENGTH_LONG).show()
             }
             when (val result = failure) {
                 null, is FontImportResult.Imported -> Unit
                 is FontImportResult.NotAFont -> Toast.makeText(context, result.messageRes, Toast.LENGTH_LONG).show()
                 FontImportResult.TooManyFonts -> Toast.makeText(
                     context,
-                    context.resources.getQuantityString(R.plurals.fonts_import_limit_message, FontStore.MAX_FONTS, FontStore.MAX_FONTS),
+                    context.resources.safeQuantityString(R.plurals.fonts_import_limit_message, FontStore.MAX_FONTS, FontStore.MAX_FONTS),
                     Toast.LENGTH_LONG,
                 ).show()
                 is FontImportResult.Failed -> Toast.makeText(
                     context,
-                    context.getString(result.messageRes, *result.messageArgs.toTypedArray()),
+                    context.safeString(result.messageRes, *result.messageArgs.toTypedArray()),
                     Toast.LENGTH_LONG,
                 ).show()
             }

@@ -6,6 +6,9 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.CalendarContract
 import android.text.format.DateUtils
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,8 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -578,7 +579,7 @@ private fun StudyDeckDialog(
                             runCatching { VocabPacks.write(context.filesDir, pack, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME) }.isSuccess
                         }
                         if (ok) {
-                            made = context.resources.getQuantityString(R.plurals.notes_assist_deck_made, pack.words.size, pack.words.size, pack.meta.name)
+                            made = context.resources.safeQuantityString(R.plurals.notes_assist_deck_made, pack.words.size, pack.words.size, pack.meta.name)
                         } else {
                             error = context.getString(R.string.notes_assist_deck_error)
                         }

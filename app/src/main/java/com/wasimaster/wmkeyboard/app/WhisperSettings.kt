@@ -49,13 +49,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.modules.offersGithubBuild
 import com.wasimaster.wmkeyboard.app.modules.openGithubReleases
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.script.LanguageDef
 import com.wasimaster.wmkeyboard.core.settings.MeteredDecision
@@ -137,7 +138,7 @@ internal fun WhisperModelManager(repository: SettingsRepository, settings: LiveS
         // 400 MB transfer on the screen that started it.
         notifyDownload(
             model.id,
-            context.getString(R.string.notify_download_voice_model, model.displayName),
+            context.safeString(R.string.notify_download_voice_model, model.displayName),
             DownloadProgressFlows.whisper(context, model.id),
         )
     }
@@ -350,7 +351,7 @@ internal fun WhisperModelManager(repository: SettingsRepository, settings: LiveS
                 // A whisper.cpp model is one file; a LiteRT graph needs its vocab.
                 if (!model.ggml && vocabSeen.add(model.vocabFile)) {
                     OfflineLink(
-                        context.getString(R.string.offline_import_whisper_vocab_label, model.vocabFile),
+                        context.safeString(R.string.offline_import_whisper_vocab_label, model.vocabFile),
                         WhisperCatalog.downloadUrl(model.vocabRepo, model.vocabFile, model.revision),
                     )
                 } else {

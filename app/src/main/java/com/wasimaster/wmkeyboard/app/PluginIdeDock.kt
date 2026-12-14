@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -59,6 +58,8 @@ import com.wasimaster.wmkeyboard.core.plugins.PluginStorage
 import com.wasimaster.wmkeyboard.core.plugins.PluginTargets
 import com.wasimaster.wmkeyboard.core.plugins.PythonSession
 import com.wasimaster.wmkeyboard.core.plugins.PythonTooling
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import java.text.NumberFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -193,7 +194,7 @@ internal fun EventsPane(targets: PluginTargets, earlier: List<PluginEvent>, onSe
         if (earlier.isNotEmpty()) {
             val context = LocalContext.current
             TextButton(onClick = { earlier.forEach(onSend) }) {
-                Text(context.resources.getQuantityString(R.plurals.plugin_ide_event_replay, earlier.size, earlier.size))
+                Text(context.resources.safeQuantityString(R.plurals.plugin_ide_event_replay, earlier.size, earlier.size))
             }
         }
         HorizontalDivider()

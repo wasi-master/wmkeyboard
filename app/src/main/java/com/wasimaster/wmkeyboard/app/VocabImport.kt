@@ -18,10 +18,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
 import com.wasimaster.wmkeyboard.core.util.requireInputStream
@@ -117,7 +118,7 @@ private fun saveVocabFiles(context: Context, pick: VocabPick, chosen: String): P
     if (!pick.single) return imported to bulkImportSummary(context, imported, failed)
     return imported to when (val result = last) {
         is VocabPacks.ImportResult.Imported ->
-            context.resources.getQuantityString(R.plurals.vocab_import_done, result.wordCount, result.wordCount)
+            context.resources.safeQuantityString(R.plurals.vocab_import_done, result.wordCount, result.wordCount)
         VocabPacks.ImportResult.TooLarge -> context.getString(R.string.vocab_import_too_large_error)
         VocabPacks.ImportResult.Empty -> context.getString(R.string.vocab_import_empty_error)
         VocabPacks.ImportResult.NotAPack, null -> context.getString(R.string.vocab_import_error)

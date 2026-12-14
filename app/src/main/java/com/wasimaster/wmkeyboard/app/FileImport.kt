@@ -1,5 +1,9 @@
 package com.wasimaster.wmkeyboard.app
 
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.vocab.VocabImportLanguage
 import com.wasimaster.wmkeyboard.core.vocab.VocabPacks
 import com.wasimaster.wmkeyboard.core.vocab.VocabPackFile
@@ -57,8 +61,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -1818,7 +1820,7 @@ private fun keymanProposal(
                     store.invalidate(contents.keyboardId)
                 }
             }
-            context.getString(R.string.import_done_name, contents.name)
+            context.safeString(R.string.import_done_name, contents.name)
         },
     )
 }
@@ -1851,7 +1853,7 @@ private fun multilingProposal(
                 repository.upsertCustomLayout(
                     single.withLanguage(langId).copy(id = "custom_${System.currentTimeMillis()}"),
                 )
-                context.getString(R.string.import_done_name, single.layout.name)
+                context.safeString(R.string.import_done_name, single.layout.name)
             },
         )
     }
@@ -1860,7 +1862,7 @@ private fun multilingProposal(
         titleRes = R.string.import_multiling_title,
         body = buildString {
             if (count > 0) {
-                append(context.resources.getQuantityString(R.plurals.import_multiling_layouts_body, count, count))
+                append(context.resources.safeQuantityString(R.plurals.import_multiling_layouts_body, count, count))
             }
             if (state.theme != null) {
                 if (isNotEmpty()) append("\n\n")
@@ -1882,7 +1884,7 @@ private fun multilingProposal(
             }
             buildString {
                 if (count > 0) {
-                    append(context.resources.getQuantityString(R.plurals.import_multiling_layouts_done, count, count))
+                    append(context.resources.safeQuantityString(R.plurals.import_multiling_layouts_done, count, count))
                 }
                 if (state.theme != null) {
                     if (isNotEmpty()) append("\n\n")
@@ -1919,14 +1921,14 @@ private fun desktopProposal(
                 repository.upsertCustomLayout(
                     single.withLanguage(langId).copy(id = "custom_${System.currentTimeMillis()}"),
                 )
-                context.getString(R.string.import_done_name, single.layout.name)
+                context.safeString(R.string.import_done_name, single.layout.name)
             },
         )
     }
     val count = layouts.size
     return ImportProposal(
         titleRes = R.string.import_desktop_title,
-        body = context.resources.getQuantityString(R.plurals.import_desktop_layouts_body, count, count) +
+        body = context.resources.safeQuantityString(R.plurals.import_desktop_layouts_body, count, count) +
             layouts.joinToString(separator = "\n", prefix = "\n\n") { "• ${it.layout.name}" },
         apply = {
             // One stamp for the batch with the position after it, as for a
@@ -1937,7 +1939,7 @@ private fun desktopProposal(
                     converted.withLanguage(converted.guessedLangId).copy(id = "custom_${stamp}_$index"),
                 )
             }
-            context.resources.getQuantityString(R.plurals.import_multiling_layouts_done, count, count)
+            context.resources.safeQuantityString(R.plurals.import_multiling_layouts_done, count, count)
         },
     )
 }
@@ -1967,14 +1969,14 @@ private fun keyboard3Proposal(
                 repository.upsertCustomLayout(
                     single.withLanguage(langId).copy(id = "custom_${System.currentTimeMillis()}"),
                 )
-                context.getString(R.string.import_done_name, single.layout.name)
+                context.safeString(R.string.import_done_name, single.layout.name)
             },
         )
     }
     val count = layouts.size
     return ImportProposal(
         titleRes = R.string.import_keyboard3_title,
-        body = context.resources.getQuantityString(R.plurals.import_keyboard3_layouts_body, count, count) +
+        body = context.resources.safeQuantityString(R.plurals.import_keyboard3_layouts_body, count, count) +
             layouts.joinToString(separator = "\n", prefix = "\n\n") { "• ${it.layout.name}" },
         apply = {
             // One stamp for the batch with the position after it: the loop is
@@ -1985,7 +1987,7 @@ private fun keyboard3Proposal(
                     converted.withLanguage(converted.guessedLangId).copy(id = "custom_${stamp}_$index"),
                 )
             }
-            context.resources.getQuantityString(R.plurals.import_multiling_layouts_done, count, count)
+            context.resources.safeQuantityString(R.plurals.import_multiling_layouts_done, count, count)
         },
     )
 }
@@ -2018,16 +2020,16 @@ private fun fontProposal(
             when (result) {
                 is FontImportResult.Imported -> {
                     if (emoji) repository.setInstalledEmojiFont(result.font.id)
-                    context.getString(
+                    context.safeString(
                         if (result.alreadyInstalled) R.string.fonts_import_already_message else R.string.import_done_name,
                         result.font.name,
                     )
                 }
                 is FontImportResult.NotAFont -> context.getString(result.messageRes)
-                FontImportResult.TooManyFonts -> context.resources.getQuantityString(
+                FontImportResult.TooManyFonts -> context.resources.safeQuantityString(
                     R.plurals.fonts_import_limit_message, FontStore.MAX_FONTS, FontStore.MAX_FONTS,
                 )
-                is FontImportResult.Failed -> context.getString(result.messageRes, *result.messageArgs.toTypedArray())
+                is FontImportResult.Failed -> context.safeString(result.messageRes, *result.messageArgs.toTypedArray())
             }
         },
     )
@@ -2055,16 +2057,16 @@ private fun keySoundProposal(
             when (result) {
                 is SoundImportResult.Imported -> {
                     repository.setKeySoundCustomId(result.sound.id)
-                    context.getString(R.string.import_done_name, result.sound.name)
+                    context.safeString(R.string.import_done_name, result.sound.name)
                 }
                 is SoundImportResult.NotASound -> context.getString(result.messageRes)
-                SoundImportResult.TooManySounds -> context.resources.getQuantityString(
+                SoundImportResult.TooManySounds -> context.resources.safeQuantityString(
                     R.plurals.hardware_sound_limit_error, SoundStore.MAX_SOUNDS, SoundStore.MAX_SOUNDS,
                 )
                 is SoundImportResult.Failed -> if (result.messageArg.isEmpty()) {
                     context.getString(result.messageRes)
                 } else {
-                    context.getString(result.messageRes, result.messageArg)
+                    context.safeString(result.messageRes, result.messageArg)
                 }
             }
         },
@@ -2086,7 +2088,7 @@ private fun dictionariesProposal(
     return ImportProposal(
         titleRes = R.string.import_name_title,
         titleArg = found.first().description ?: found.first().name,
-        body = context.resources.getQuantityString(R.plurals.import_dictionary_body, words, words),
+        body = context.resources.safeQuantityString(R.plurals.import_dictionary_body, words, words),
         language = guessFileLanguage(found.firstNotNullOfOrNull { it.locale }),
         applyWithLanguage = { langId ->
             val written = withContext(Dispatchers.IO) {
@@ -2095,7 +2097,7 @@ private fun dictionariesProposal(
                 }
             }
             repository.bumpCustomDictVersion()
-            context.resources.getQuantityString(
+            context.resources.safeQuantityString(
                 R.plurals.customdict_import_added_words, written, written, LanguageRegistry.byId(langId).displayName,
             )
         },
@@ -2131,7 +2133,7 @@ private fun vocabProposal(
             runCatching { VocabPacks.save(context.filesDir, plan.languageOf(0, chosen), read) }.getOrNull()
         }
         when (result) {
-            is VocabPacks.ImportResult.Imported -> context.resources.getQuantityString(
+            is VocabPacks.ImportResult.Imported -> context.resources.safeQuantityString(
                 R.plurals.import_vocab_done, result.wordCount, result.wordCount,
             )
             else -> context.getString(R.string.import_vocab_error)
@@ -2211,7 +2213,7 @@ private fun proposalFor(
                 repository.upsertCustomLayout(
                     state.layout.layout.copy(id = "custom_${System.currentTimeMillis()}"),
                 )
-                context.getString(R.string.import_done_name, state.layout.layout.name)
+                context.safeString(R.string.import_done_name, state.layout.layout.name)
             },
         )
 
@@ -2230,7 +2232,7 @@ private fun proposalFor(
                     state.converted.withLanguage(langId)
                         .copy(id = "custom_${System.currentTimeMillis()}"),
                 )
-                context.getString(R.string.import_done_name, state.converted.layout.name)
+                context.safeString(R.string.import_done_name, state.converted.layout.name)
             },
         )
 
@@ -2245,7 +2247,7 @@ private fun proposalFor(
                     state.converted.withLanguage(langId)
                         .copy(id = "custom_${System.currentTimeMillis()}"),
                 )
-                context.getString(R.string.import_done_name, state.converted.layout.name)
+                context.safeString(R.string.import_done_name, state.converted.layout.name)
             },
         )
 
@@ -2260,7 +2262,7 @@ private fun proposalFor(
                     state.converted.withLanguage(langId)
                         .copy(id = "custom_${System.currentTimeMillis()}"),
                 )
-                context.getString(R.string.import_done_name, state.converted.layout.name)
+                context.safeString(R.string.import_done_name, state.converted.layout.name)
             },
         )
 
@@ -2283,7 +2285,7 @@ private fun proposalFor(
 
         is WMFileTypes.Opened.FlorisLanguagePack -> ImportProposal(
             titleRes = R.string.import_flex_language_title,
-            body = context.getString(
+            body = context.safeString(
                 R.string.import_flex_language_body,
                 state.schemas.joinToString(", ").ifEmpty { "?" },
             ),
@@ -2299,9 +2301,9 @@ private fun proposalFor(
                 CjkDictDownloadManager.refresh(context.filesDir)
                 when (result) {
                     is FlexLanguagePack.Result.Imported ->
-                        context.getString(R.string.languages_cjk_flex_import_done, result.schema, result.rows)
+                        context.safeString(R.string.languages_cjk_flex_import_done, result.schema, result.rows)
                     is FlexLanguagePack.Result.NoUsableTable ->
-                        context.getString(R.string.languages_cjk_flex_import_unusable, result.schemas.joinToString(", "))
+                        context.safeString(R.string.languages_cjk_flex_import_unusable, result.schemas.joinToString(", "))
                     FlexLanguagePack.Result.NotALanguagePack ->
                         context.getString(R.string.languages_cjk_flex_import_not_a_pack)
                     FlexLanguagePack.Result.Unreadable ->
@@ -2322,7 +2324,7 @@ private fun proposalFor(
                     // does: a converted theme is the thing worth looking at first.
                     val stored = result.theme.copy(id = "custom_${System.currentTimeMillis()}")
                     repository.upsertCustomTheme(stored)
-                    context.getString(R.string.import_heli_done, stored.name, result.coloursUsed, result.coloursRead)
+                    context.safeString(R.string.import_heli_done, stored.name, result.coloursUsed, result.coloursRead)
                 },
             )
         }
@@ -2339,7 +2341,7 @@ private fun proposalFor(
                     // light-and-dark pair is a family, so its variant needs an id too.
                     val stored = result.theme.withFreshIds("custom_${System.currentTimeMillis()}")
                     repository.upsertCustomTheme(stored)
-                    context.getString(R.string.import_clink_done, stored.familyName ?: stored.name)
+                    context.safeString(R.string.import_clink_done, stored.familyName ?: stored.name)
                 },
             )
         }
@@ -2355,7 +2357,7 @@ private fun proposalFor(
                     state.converted.withLanguage(langId)
                         .copy(id = "custom_${System.currentTimeMillis()}"),
                 )
-                context.getString(R.string.import_done_name, state.converted.layout.name)
+                context.safeString(R.string.import_done_name, state.converted.layout.name)
             },
         )
 
@@ -2369,14 +2371,14 @@ private fun proposalFor(
                 },
                 body = buildString {
                     append(
-                        context.resources.getQuantityString(
+                        context.resources.safeQuantityString(
                             R.plurals.langemoji_kaomoji_import_faces, preview.faces.size, preview.faces.size,
                         ),
                     )
                     if (preview.images.isNotEmpty()) {
                         append("\n\n")
                         append(
-                            context.resources.getQuantityString(
+                            context.resources.safeQuantityString(
                                 R.plurals.langemoji_kaomoji_import_images, preview.images.size, preview.images.size,
                             ),
                         )
@@ -2395,7 +2397,7 @@ private fun proposalFor(
 
         is WMFileTypes.Opened.DoublePinyinScheme -> ImportProposal(
             titleRes = R.string.import_double_pinyin_title,
-            body = context.getString(
+            body = context.safeString(
                 R.string.import_double_pinyin_body,
                 state.name ?: WMFileTypes.displayName(context, uri),
             ),
@@ -2423,7 +2425,7 @@ private fun proposalFor(
                         context.getString(R.string.layout_editor_im_failed)
                     } else {
                         repository.upsertCustomLayout(layout)
-                        context.getString(R.string.layout_editor_import_done_message, layout.name)
+                        context.safeString(R.string.layout_editor_import_done_message, layout.name)
                     }
                 },
             )
@@ -2447,7 +2449,7 @@ private fun proposalFor(
                 when {
                     count == EmojiKeywordPacks.TOO_LARGE -> context.getString(R.string.customdict_import_too_large_error)
                     count <= 0 -> context.getString(R.string.customdict_emoji_import_empty_error)
-                    else -> context.resources.getQuantityString(
+                    else -> context.resources.safeQuantityString(
                         R.plurals.customdict_emoji_import_added, count, count, LanguageRegistry.byId(langId).displayName,
                     )
                 }
@@ -2491,7 +2493,7 @@ private fun proposalFor(
                     }
                 }
                 if (copied) {
-                    context.getString(R.string.import_language_model_done, name)
+                    context.safeString(R.string.import_language_model_done, name)
                 } else {
                     context.getString(R.string.import_language_model_error)
                 }
@@ -2550,7 +2552,7 @@ private fun proposalFor(
             titleRes = R.string.import_settings_title,
             body = buildString {
                 append(
-                    context.resources.getQuantityString(
+                    context.resources.safeQuantityString(
                         R.plurals.import_settings_overwrite,
                         state.parsed.entries.size,
                         state.parsed.entries.size,
@@ -2562,7 +2564,7 @@ private fun proposalFor(
                 if (state.parsed.skipped > 0) {
                     append("\n\n")
                     append(
-                        context.resources.getQuantityString(
+                        context.resources.safeQuantityString(
                             R.plurals.import_settings_skipped,
                             state.parsed.skipped,
                             state.parsed.skipped,
@@ -2574,7 +2576,7 @@ private fun proposalFor(
                 when (val result = repository.importSettings(state.text)) {
                     is SettingsRepository.ImportResult.Applied -> {
                         onImported()
-                        context.resources.getQuantityString(
+                        context.resources.safeQuantityString(
                             R.plurals.import_settings_restored,
                             result.settings,
                             result.settings,
@@ -2609,7 +2611,7 @@ private fun proposalFor(
                     // The adds are in-memory only; save() is what writes the file.
                     store.save()
                 }
-                context.resources.getQuantityString(
+                context.resources.safeQuantityString(
                     R.plurals.import_snippets_done,
                     state.snippets.snippets.size,
                     state.snippets.snippets.size,
@@ -2624,7 +2626,7 @@ private fun proposalFor(
                 ImportProposal(
                     titlePluralRes = R.plurals.import_vocab_title,
                     titleQuantity = state.pack.words.size,
-                    body = context.getString(R.string.import_vocab_body, state.pack.meta.name.ifBlank { name }),
+                    body = context.safeString(R.string.import_vocab_body, state.pack.meta.name.ifBlank { name }),
                 ),
             )
         }
@@ -2669,7 +2671,7 @@ private fun proposalFor(
                     // does; none of them is switched to.
                     repository.replaceCustomThemes(emptyList(), themes)
                     buildString {
-                        append(context.resources.getQuantityString(R.plurals.pick_import_summary, themes.size, themes.size))
+                        append(context.resources.safeQuantityString(R.plurals.pick_import_summary, themes.size, themes.size))
                         appendLostPictures(context, read.lostPictures, R.plurals.theme_import_lost_pictures)
                     }
                 }
@@ -2723,7 +2725,7 @@ private fun proposalFor(
             // opened, and a heading saying it is not a WM Keyboard file read as
             // a dead end sitting above a button that is not one.
             titleRes = R.string.import_text_title,
-            body = context.getString(R.string.import_text_body, WMFileTypes.displayName(context, uri)),
+            body = context.safeString(R.string.import_text_body, WMFileTypes.displayName(context, uri)),
             confirmLabelRes = R.string.import_open_editor_action,
             open = { FileEditorActivity.start(context, uri) },
         )
@@ -2783,7 +2785,7 @@ private fun foreignSnippetsProposal(
     return ImportProposal(
         titlePluralRes = R.plurals.import_snippets_title,
         titleQuantity = parsed.snippets.size,
-        body = context.getString(
+        body = context.safeString(
             when {
                 plain -> R.string.import_snippet_text_body
                 table -> R.string.import_csv_body
@@ -2808,7 +2810,7 @@ private fun foreignSnippetsProposal(
                 // The adds are in-memory only; save() is what writes the file.
                 store.save()
             }
-            context.resources.getQuantityString(
+            context.resources.safeQuantityString(
                 R.plurals.import_snippets_done,
                 parsed.snippets.size,
                 parsed.snippets.size,
@@ -2848,12 +2850,12 @@ private fun gboardDictionaryProposal(
         titleRes = R.string.import_gboard_dictionary_title,
         body = buildString {
             if (words.isNotEmpty()) {
-                append(res.getQuantityString(R.plurals.import_gboard_dictionary_words, words.size, words.size))
+                append(res.safeQuantityString(R.plurals.import_gboard_dictionary_words, words.size, words.size))
             }
             if (snippets.isNotEmpty()) {
                 if (isNotEmpty()) append("\n\n")
                 append(
-                    res.getQuantityString(
+                    res.safeQuantityString(
                         R.plurals.import_gboard_dictionary_shortcuts,
                         snippets.size,
                         snippets.size,
@@ -2863,7 +2865,7 @@ private fun gboardDictionaryProposal(
             }
             if (readings.isNotEmpty()) {
                 if (isNotEmpty()) append("\n\n")
-                append(res.getQuantityString(R.plurals.import_gboard_dictionary_readings, readings.size, readings.size))
+                append(res.safeQuantityString(R.plurals.import_gboard_dictionary_readings, readings.size, readings.size))
             }
         },
         repairs = converted.notes.map { it.resolve(context) },
@@ -2912,15 +2914,15 @@ private fun gboardDictionaryProposal(
             }
             buildString {
                 if (words.isNotEmpty()) {
-                    append(res.getQuantityString(R.plurals.import_gboard_dictionary_words_done, words.size, words.size))
+                    append(res.safeQuantityString(R.plurals.import_gboard_dictionary_words_done, words.size, words.size))
                 }
                 if (snippets.isNotEmpty()) {
                     if (isNotEmpty()) append("\n\n")
-                    append(res.getQuantityString(R.plurals.import_snippets_done, snippets.size, snippets.size))
+                    append(res.safeQuantityString(R.plurals.import_snippets_done, snippets.size, snippets.size))
                 }
                 if (readings.isNotEmpty()) {
                     if (isNotEmpty()) append("\n\n")
-                    append(res.getQuantityString(R.plurals.import_gboard_dictionary_readings_done, readingsAdded, readingsAdded))
+                    append(res.safeQuantityString(R.plurals.import_gboard_dictionary_readings_done, readingsAdded, readingsAdded))
                 }
             }
         },
@@ -2949,7 +2951,7 @@ private fun florisProposal(
         titleRes = R.string.import_floris_title,
         body = buildString {
             append(
-                context.getString(
+                context.safeString(
                     R.string.import_floris_body,
                     result.mappedRuleCount,
                     result.ruleCount,
@@ -2959,7 +2961,7 @@ private fun florisProposal(
             if (credit != null || result.license.isNotBlank()) {
                 append("\n\n")
                 append(
-                    context.getString(
+                    context.safeString(
                         R.string.import_floris_credit,
                         credit ?: context.getString(R.string.import_floris_credit_unknown),
                         result.license.ifBlank { context.getString(R.string.import_floris_credit_unknown) },
@@ -2990,13 +2992,13 @@ private fun florisProposal(
             val entry = groupAsFamily(stored, result.title)
             repository.upsertCustomTheme(entry)
             if (stored.size >= 2) {
-                context.getString(
+                context.safeString(
                     R.string.import_floris_done_family,
                     themeFamilyName(context, entry),
                     stored.size,
                 )
             } else {
-                context.resources.getQuantityString(
+                context.resources.safeQuantityString(
                     R.plurals.import_floris_done,
                     stored.size,
                     stored.size,
@@ -3027,7 +3029,7 @@ private fun futoThemeProposal(
     body = buildString {
         append(context.getString(R.string.import_futo_theme_body))
         if (result.author.isNotBlank()) {
-            append("\n\n").append(context.getString(R.string.import_futo_theme_credit, result.author))
+            append("\n\n").append(context.safeString(R.string.import_futo_theme_credit, result.author))
         }
     },
     repairs = result.dropped.map { futoThemeDroppedLine(context, it) },
@@ -3053,7 +3055,7 @@ internal suspend fun saveFutoTheme(
     }
     repository.upsertCustomTheme(stored)
     return buildString {
-        append(context.getString(R.string.import_futo_theme_done, stored.name))
+        append(context.safeString(R.string.import_futo_theme_done, stored.name))
         if (result.dropped.isNotEmpty()) {
             append("\n\n").append(context.getString(R.string.import_repairs_title))
             for (line in result.dropped) append("\n• ").append(futoThemeDroppedLine(context, line))
@@ -3111,11 +3113,11 @@ private fun gboardProposal(
         titleRes = R.string.import_name_title,
         titleArg = result.packName.ifBlank { context.getString(R.string.import_gboard_pack_fallback_title) },
         body = buildString {
-            append(context.resources.getQuantityString(R.plurals.import_gboard_pack_file_body, count, count))
+            append(context.resources.safeQuantityString(R.plurals.import_gboard_pack_file_body, count, count))
             if (result.skipped > 0) {
                 append("\n\n")
                 append(
-                    context.resources.getQuantityString(
+                    context.resources.safeQuantityString(
                         R.plurals.import_gboard_pack_skipped,
                         result.skipped,
                         result.skipped,
@@ -3123,7 +3125,7 @@ private fun gboardProposal(
                 )
             }
             if (result.packAuthor.isNotBlank()) {
-                append("\n\n").append(context.getString(R.string.import_gboard_credit, result.packAuthor))
+                append("\n\n").append(context.safeString(R.string.import_gboard_credit, result.packAuthor))
             }
         },
         repairs = result.themes.flatMap { it.dropped }.distinct().map { gboardDroppedLine(context, it) },
@@ -3208,14 +3210,14 @@ private fun florisDroppedLine(
     val named = result.unknownElements.take(MAX_NAMED_ELEMENTS).joinToString(", ")
     val rest = result.unknownElements.size - MAX_NAMED_ELEMENTS
     return if (rest > 0) {
-        context.resources.getQuantityString(
+        context.resources.safeQuantityString(
             R.plurals.import_floris_dropped_unknown_named_more,
             rest,
             named,
             rest,
         )
     } else {
-        context.getString(R.string.import_floris_dropped_unknown_named, named)
+        context.safeString(R.string.import_floris_dropped_unknown_named, named)
     }
 }
 
@@ -3331,13 +3333,13 @@ private fun pluginProposal(context: android.content.Context, plugin: PluginPacka
             append("\n\n")
             append(
                 if (manifest.manifest.author.isNotBlank()) {
-                    context.getString(
+                    context.safeString(
                         R.string.import_plugin_version_by_author,
                         manifest.manifest.pluginVersion,
                         manifest.manifest.author,
                     )
                 } else {
-                    context.getString(
+                    context.safeString(
                         R.string.import_plugin_version,
                         manifest.manifest.pluginVersion,
                     )
@@ -3357,15 +3359,15 @@ private fun pluginProposal(context: android.content.Context, plugin: PluginPacka
             when (result) {
                 is PluginImportResult.Imported ->
                     if (result.replaced) {
-                        context.getString(R.string.import_plugin_updated, result.plugin.name)
+                        context.safeString(R.string.import_plugin_updated, result.plugin.name)
                     } else {
-                        context.getString(R.string.import_plugin_installed, result.plugin.name)
+                        context.safeString(R.string.import_plugin_installed, result.plugin.name)
                     }
 
                 is PluginImportResult.Rejected -> result.reasonText.resolve(context)
                 PluginImportResult.NotAPlugin -> context.getString(R.string.import_not_a_plugin)
                 PluginImportResult.TooManyPlugins ->
-                    context.resources.getQuantityString(
+                    context.resources.safeQuantityString(
                         R.plurals.import_plugin_too_many,
                         PluginStore.MAX_PLUGINS,
                         PluginStore.MAX_PLUGINS,
@@ -3398,7 +3400,7 @@ private fun configProposal(
         for ((section, count) in counts) {
             append("\n")
             append(
-                context.getString(
+                context.safeString(
                     R.string.import_backup_section_line,
                     sectionLabel(context, section),
                     sectionSummary(context, section, count),
@@ -3429,7 +3431,7 @@ private fun restoredMessage(
         if (result.restored.isEmpty()) {
             append(context.getString(R.string.import_backup_nothing))
         } else {
-            append(context.getString(R.string.import_backup_restored, restoredNames(context, result.restored, choice)))
+            append(context.safeString(R.string.import_backup_restored, restoredNames(context, result.restored, choice)))
         }
         if (result.settingsFailed) {
             append("\n\n")
@@ -3523,7 +3525,7 @@ internal fun describeForKeyboard(
             R.string.foreign_backup_section_settings to backup.settings.size,
         ).filter { it.second > 0 }.map { (res, n) -> "${context.getString(res)}: $n" }
         return com.wasimaster.wmkeyboard.ime.files.ImportableFiles.Found(
-            title = context.getString(R.string.foreign_backup_title, keyboardName(context, backup.keyboard)),
+            title = context.safeString(R.string.foreign_backup_title, keyboardName(context, backup.keyboard)),
             body = context.getString(R.string.foreign_backup_intro),
             notes = parts,
             visual = null,
@@ -3546,8 +3548,8 @@ internal fun describeForKeyboard(
     if (!proposal.actionable && !ownDialog) return null
     val title = when {
         proposal.titlePluralRes != 0 ->
-            context.resources.getQuantityString(proposal.titlePluralRes, proposal.titleQuantity, proposal.titleQuantity)
-        proposal.titleArg != null -> context.getString(proposal.titleRes, proposal.titleArg)
+            context.resources.safeQuantityString(proposal.titlePluralRes, proposal.titleQuantity, proposal.titleQuantity)
+        proposal.titleArg != null -> context.safeString(proposal.titleRes, proposal.titleArg)
         else -> context.getString(proposal.titleRes)
     }
     return com.wasimaster.wmkeyboard.ime.files.ImportableFiles.Found(

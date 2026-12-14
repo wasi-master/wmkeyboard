@@ -1,6 +1,8 @@
 package com.wasimaster.wmkeyboard.core.tools
 
 import android.content.Context
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.tools.R
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -596,8 +598,8 @@ fun typingConfigLabel(
     duration: Int,
     wordCount: Int,
 ): String = when (mode) {
-    TypingTestMode.TIME -> context.getString(R.string.core_tools_typing_config_seconds, duration)
-    TypingTestMode.WORDS -> context.resources.getQuantityString(
+    TypingTestMode.TIME -> context.safeString(R.string.core_tools_typing_config_seconds, duration)
+    TypingTestMode.WORDS -> context.resources.safeQuantityString(
         R.plurals.core_tools_typing_config_words,
         wordCount,
         wordCount,

@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.app
 
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.launcher.LauncherShizukuRow
@@ -57,7 +58,7 @@ internal fun ShellFeaturesGroup(repository: SettingsRepository) {
         val text = when {
             result == true -> context.getString(R.string.shell_access_result_done)
             // Android's own words, where it gave any (#1628).
-            result == false && refusal != null -> context.getString(R.string.shell_access_result_refused, refusal)
+            result == false && refusal != null -> context.safeString(R.string.shell_access_result_refused, refusal)
             result == false -> context.getString(R.string.shell_access_result_failed)
             // A door is open, so "allow the keyboard first" is not it: Shizuku
             // or Sui said yes and then never ran the command.
@@ -129,7 +130,7 @@ internal fun ShellFeaturesGroup(repository: SettingsRepository) {
                         version++
                         Toast.makeText(
                             context,
-                            context.getString(R.string.shell_access_result_partial, outcome.granted, outcome.asked),
+                            context.safeString(R.string.shell_access_result_partial, outcome.granted, outcome.asked),
                             Toast.LENGTH_LONG,
                         ).show()
                     } else {

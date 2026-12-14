@@ -3,6 +3,8 @@ package com.wasimaster.wmkeyboard.core.layout
 import android.content.res.Resources
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.language.R
 
 /**
@@ -65,19 +67,19 @@ data class LayoutMessage(
         val a = args
         if (pluralsRes != 0) {
             return when (a.size) {
-                0 -> resources.getQuantityString(pluralsRes, quantity)
-                1 -> resources.getQuantityString(pluralsRes, quantity, a[0])
-                2 -> resources.getQuantityString(pluralsRes, quantity, a[0], a[1])
-                3 -> resources.getQuantityString(pluralsRes, quantity, a[0], a[1], a[2])
-                else -> resources.getQuantityString(pluralsRes, quantity, a[0], a[1], a[2], a[3])
+                0 -> resources.safeQuantityString(pluralsRes, quantity)
+                1 -> resources.safeQuantityString(pluralsRes, quantity, a[0])
+                2 -> resources.safeQuantityString(pluralsRes, quantity, a[0], a[1])
+                3 -> resources.safeQuantityString(pluralsRes, quantity, a[0], a[1], a[2])
+                else -> resources.safeQuantityString(pluralsRes, quantity, a[0], a[1], a[2], a[3])
             }
         }
         return when (a.size) {
             0 -> resources.getString(stringRes)
-            1 -> resources.getString(stringRes, a[0])
-            2 -> resources.getString(stringRes, a[0], a[1])
-            3 -> resources.getString(stringRes, a[0], a[1], a[2])
-            else -> resources.getString(stringRes, a[0], a[1], a[2], a[3])
+            1 -> resources.safeString(stringRes, a[0])
+            2 -> resources.safeString(stringRes, a[0], a[1])
+            3 -> resources.safeString(stringRes, a[0], a[1], a[2])
+            else -> resources.safeString(stringRes, a[0], a[1], a[2], a[3])
         }
     }
 }

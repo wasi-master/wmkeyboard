@@ -21,6 +21,7 @@ import com.wasimaster.wmkeyboard.core.plugins.PluginConverters
 import com.wasimaster.wmkeyboard.core.plugins.PluginConverters.Reply
 import com.wasimaster.wmkeyboard.core.plugins.PluginProviderRef
 import com.wasimaster.wmkeyboard.core.plugins.PluginProviderRunner
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -187,7 +188,7 @@ internal class FileConverts(private val app: Context, private val plugins: FileP
 
     private fun decode(entry: FileEntry, maxEdge: Int): Bitmap =
         uriOf(entry)?.let { MediaPrep.decode(app, it, maxEdge) }
-            ?: throw Failed(app.getString(R.string.ime_files_convert_not_picture, entry.name))
+            ?: throw Failed(app.safeString(R.string.ime_files_convert_not_picture, entry.name))
 
     // ---- Recipes -------------------------------------------------------------
 
@@ -224,7 +225,7 @@ internal class FileConverts(private val app: Context, private val plugins: FileP
         }
         try {
             val ok = out.outputStream().use { picture.compress(format, recipe.quality, it) }
-            if (!ok) throw Failed(app.getString(R.string.ime_files_convert_not_picture, entry.name))
+            if (!ok) throw Failed(app.safeString(R.string.ime_files_convert_not_picture, entry.name))
         } finally {
             picture.recycle()
         }

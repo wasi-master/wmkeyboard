@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.wasimaster.wmkeyboard.R
@@ -34,6 +33,9 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Settings
 import com.wasimaster.wmkeyboard.core.media.hasNotificationAccess
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.ToolUsage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -143,11 +145,11 @@ private fun appDetails(context: Context) =
 /** "3 days ago · 42 times", or that it never ran. */
 private fun useLine(context: Context, use: ToolUsage.Use?): String {
     if (use == null || use.count == 0) return context.getString(R.string.tool_dashboard_never_used)
-    val times = context.resources.getQuantityString(R.plurals.tool_dashboard_times, use.count, use.count)
+    val times = context.resources.safeQuantityString(R.plurals.tool_dashboard_times, use.count, use.count)
     val last = use.lastMs?.let {
         DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
     }
-    return if (last == null) times else context.getString(R.string.tool_dashboard_last_used, last, times)
+    return if (last == null) times else context.safeString(R.string.tool_dashboard_last_used, last, times)
 }
 
 /** The whole dashboard: every permission with the tools that use it, then every tool. */

@@ -29,10 +29,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.notify.BackgroundTasks
 import com.wasimaster.wmkeyboard.core.notify.TaskState
@@ -172,10 +174,10 @@ internal fun WhatsAppStickersScreen(onNavigate: (String) -> Unit) {
         val total = minOf(wanted.size, StickerPackStore.MAX_STICKERS_PER_PACK)
         startTask(
             WHATSAPP_FOLDER_TASK,
-            context.getString(R.string.import_stickers_task_title, folderPackName),
+            context.safeString(R.string.import_stickers_task_title, folderPackName),
             StickerImportResult.Failed.describe(context),
         ) { report ->
-            report.update(0, total.toLong(), app.getString(R.string.import_whatsapp_adding, 0, total))
+            report.update(0, total.toLong(), app.safeString(R.string.import_whatsapp_adding, 0, total))
             val result = runCatching {
                 StickerPackAdoption.adopt(
                     store = store,
@@ -193,7 +195,7 @@ internal fun WhatsAppStickersScreen(onNavigate: (String) -> Unit) {
                     },
                     source = StickerPack.whatsappSource(),
                     onProgress = { done, all ->
-                        report.update(done.toLong(), all.toLong(), app.getString(R.string.import_whatsapp_adding, done, all))
+                        report.update(done.toLong(), all.toLong(), app.safeString(R.string.import_whatsapp_adding, done, all))
                     },
                 )
             }.getOrDefault(StickerImportResult.Failed)
@@ -327,7 +329,7 @@ internal fun WhatsAppStickersScreen(onNavigate: (String) -> Unit) {
                 val uris = picked
                 if (created == null) {
                     picked = null
-                    message = context.resources.getQuantityString(
+                    message = context.resources.safeQuantityString(
                         R.plurals.import_sticker_packs_full,
                         StickerPackStore.MAX_PACKS,
                         StickerPackStore.MAX_PACKS,

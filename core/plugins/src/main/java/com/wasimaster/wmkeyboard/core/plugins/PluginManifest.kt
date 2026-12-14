@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.plugins
 
 import android.content.Context
 import androidx.annotation.StringRes
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.plugins.R
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -63,8 +64,8 @@ fun PluginText.resolve(context: Context): String = when (this) {
     is PluginText.Script -> text
     is PluginText.Resource -> when {
         arg1 == null -> context.getString(textRes)
-        arg2 == null -> context.getString(textRes, arg1)
-        else -> context.getString(textRes, arg1, arg2)
+        arg2 == null -> context.safeString(textRes, arg1)
+        else -> context.safeString(textRes, arg1, arg2)
     }
 }
 

@@ -19,9 +19,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
@@ -226,7 +227,7 @@ internal fun DictCcGroup() {
             }
             reading = null
             message = result.fold(
-                onSuccess = { context.getString(R.string.tooldetail_dictcc_done, it.name, it.headwords) },
+                onSuccess = { context.safeString(R.string.tooldetail_dictcc_done, it.name, it.headwords) },
                 onFailure = {
                     context.getString(
                         if (it is DictCc.NotDictCcException) R.string.tooldetail_dictcc_not_a_list else R.string.tooldetail_dictcc_failed,

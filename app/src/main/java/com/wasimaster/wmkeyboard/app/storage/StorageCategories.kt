@@ -89,6 +89,7 @@ import com.wasimaster.wmkeyboard.core.stickers.StickerPackStore
 import com.wasimaster.wmkeyboard.core.tools.PhotoBackgroundManager
 import com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks
 import com.wasimaster.wmkeyboard.core.tools.yomichan.YomichanDictionaries
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.vocab.VocabDownloadManager
 import com.wasimaster.wmkeyboard.core.vocab.VocabPacks
 import com.wasimaster.wmkeyboard.core.voice.StrongDenoise
@@ -1778,7 +1779,7 @@ internal object StorageCategories {
         val model = name.substringBefore(".litertlm").substringBefore(".task")
         return StorageItem(
             id = file.absolutePath,
-            label = if (kind == 0) name else env.context.getString(kind, model),
+            label = if (kind == 0) name else env.context.safeString(kind, model),
             detail = name.takeIf { kind != 0 },
             bytes = diskUsage(file, env.roots.blockSize),
             files = listOf(file),
@@ -1937,7 +1938,7 @@ internal object StorageCategories {
         val protected = file.absolutePath.startsWith(env.roots.deDataDir.absolutePath) &&
             env.roots.deDataDir.absolutePath != env.roots.dataDir.absolutePath
         return if (protected) {
-            env.context.getString(R.string.storage_file_direct_boot_detail, name)
+            env.context.safeString(R.string.storage_file_direct_boot_detail, name)
         } else {
             name
         }

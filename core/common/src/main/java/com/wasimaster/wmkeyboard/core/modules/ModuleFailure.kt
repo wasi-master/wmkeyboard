@@ -7,6 +7,7 @@ import com.wasimaster.wmkeyboard.common.R
 import com.wasimaster.wmkeyboard.core.download.DownloadException
 import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
+import com.wasimaster.wmkeyboard.core.util.safeString
 
 /**
  * Why a download of a feature library failed, when the connection was not
@@ -186,7 +187,7 @@ object ModuleFailure {
         @StringRes online: Int = R.string.common_module_failed_online,
     ): String {
         val said = message(state, online)
-        return if (said.arg.isEmpty()) context.getString(said.res) else context.getString(said.res, said.arg)
+        return if (said.arg.isEmpty()) context.getString(said.res) else context.safeString(said.res, said.arg)
     }
 
     private val HTTP_STATUS = Regex("""HTTP (\d{3})""")

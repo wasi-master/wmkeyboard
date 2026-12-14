@@ -44,7 +44,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -72,6 +71,7 @@ import com.wasimaster.wmkeyboard.core.notes.rich.NoteOutline
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteRichEdits
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteTable
 import com.wasimaster.wmkeyboard.core.settings.NoteStickyHeadings
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.ui.FOLD_ARROW_ROOM
 import com.wasimaster.wmkeyboard.ime.ui.NoteFoldState
 import com.wasimaster.wmkeyboard.ime.ui.NoteFoldView

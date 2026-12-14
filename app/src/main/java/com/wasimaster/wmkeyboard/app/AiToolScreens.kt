@@ -40,8 +40,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -1275,7 +1276,7 @@ private fun ImportFromWmTranslate(repository: SettingsRepository) {
                             got.isEmpty() -> res.getString(R.string.toolai_ai_actions_import_wmtranslate_none)
                             else -> {
                                 got.forEach { repository.upsertAiAction(it) }
-                                res.getQuantityString(R.plurals.toolai_ai_actions_imported, got.size, got.size)
+                                res.safeQuantityString(R.plurals.toolai_ai_actions_imported, got.size, got.size)
                             }
                         }
                     }

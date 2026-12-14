@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.text.format.Formatter
 import androidx.core.app.NotificationCompat
 import com.wasimaster.wmkeyboard.common.R
+import com.wasimaster.wmkeyboard.core.util.safeString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -174,7 +175,7 @@ object DownloadNotifications {
      */
     fun stepText(context: Context, library: Boolean, bytes: Long, total: Long): String {
         val readout = if (total > 0L) {
-            context.getString(
+            context.safeString(
                 R.string.common_notify_download_progress,
                 Formatter.formatShortFileSize(context, bytes),
                 Formatter.formatShortFileSize(context, total),
@@ -182,7 +183,7 @@ object DownloadNotifications {
         } else {
             Formatter.formatShortFileSize(context, bytes)
         }
-        return context.getString(
+        return context.safeString(
             if (library) R.string.common_notify_download_step_library else R.string.common_notify_download_step_model,
             readout,
         )
@@ -258,7 +259,7 @@ object DownloadNotifications {
                 if (progress.text != null) {
                     progress.text
                 } else if (known) {
-                    context.getString(
+                    context.safeString(
                         R.string.common_notify_download_progress,
                         Formatter.formatShortFileSize(context, progress.bytes),
                         Formatter.formatShortFileSize(context, progress.total),
@@ -288,7 +289,7 @@ object DownloadNotifications {
 
     private fun postFailed(context: Context, id: Int, title: String, reason: String?) {
         WmNotifications.post(context, NotificationKind.DOWNLOADS, id) {
-            setContentTitle(context.getString(R.string.common_notify_download_failed, title))
+            setContentTitle(context.safeString(R.string.common_notify_download_failed, title))
             reason?.let {
                 setContentText(it)
                 setStyle(NotificationCompat.BigTextStyle().bigText(it))

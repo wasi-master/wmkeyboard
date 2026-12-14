@@ -34,6 +34,8 @@ import com.wasimaster.wmkeyboard.core.translate.BergamotTranslator
 import com.wasimaster.wmkeyboard.core.translate.NllbTranslator
 import com.wasimaster.wmkeyboard.core.translate.OfflineModelState
 import com.wasimaster.wmkeyboard.core.translate.OnDeviceTranslator
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.vocab.VocabPacks
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtCatalog
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtDownloadManager
@@ -79,8 +81,8 @@ internal data class ProviderSummary(val parts: List<SummaryPart>, val problem: B
     /** The line in words. */
     fun resolve(context: Context): String = parts.joinToString(context.getString(R.string.providers_tag_separator)) { part ->
         when (part) {
-            is SummaryPart.Phrase -> context.getString(part.res, *part.args.toTypedArray())
-            is SummaryPart.Counted -> context.resources.getQuantityString(part.res, part.count, part.count)
+            is SummaryPart.Phrase -> context.safeString(part.res, *part.args.toTypedArray())
+            is SummaryPart.Counted -> context.resources.safeQuantityString(part.res, part.count, part.count)
             is SummaryPart.Literal -> part.text
             is SummaryPart.Size -> Formatter.formatShortFileSize(context, part.bytes)
         }

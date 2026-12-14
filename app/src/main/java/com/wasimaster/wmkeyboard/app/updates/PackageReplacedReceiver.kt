@@ -10,6 +10,7 @@ import com.wasimaster.wmkeyboard.app.MainActivity
 import com.wasimaster.wmkeyboard.core.notify.NotificationIds
 import com.wasimaster.wmkeyboard.core.notify.NotificationKind
 import com.wasimaster.wmkeyboard.core.notify.WmNotifications
+import com.wasimaster.wmkeyboard.core.util.safeString
 
 /**
  * Says that the app has been updated, once, in the shade.
@@ -33,7 +34,7 @@ class PackageReplacedReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         WmNotifications.post(app, NotificationKind.UPDATES, NotificationIds.UPDATED) {
             setContentTitle(
-                app.getString(R.string.update_notify_updated_title, BuildConfig.VERSION_NAME),
+                app.safeString(R.string.update_notify_updated_title, BuildConfig.VERSION_NAME),
             )
             setContentText(app.getString(R.string.update_notify_updated_body))
             setAutoCancel(true)

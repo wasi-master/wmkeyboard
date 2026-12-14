@@ -101,6 +101,10 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import androidx.compose.foundation.lazy.items as lazyRowItems
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -322,8 +326,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.semantics.text
@@ -1443,7 +1445,7 @@ internal data class SpokenLabel(
 ) {
     fun resolve(resources: Resources): String = when {
         textRes == 0 -> text
-        argRes != 0 -> resources.getString(textRes, resources.getString(argRes))
+        argRes != 0 -> resources.safeString(textRes, resources.getString(argRes))
         else -> resources.getString(textRes)
     }
 }
@@ -10740,7 +10742,7 @@ private fun modeSummary(resources: Resources, mode: KeyboardMode): String {
         } else {
             R.plurals.ime_mode_summary_pinned_tools
         }
-        parts += resources.getQuantityString(plural, it.size, it.size)
+        parts += resources.safeQuantityString(plural, it.size, it.size)
     }
     mode.symbolRowEnabled?.let {
         parts += resources.getString(
@@ -10748,13 +10750,13 @@ private fun modeSummary(resources: Resources, mode: KeyboardMode): String {
         )
     }
     if (mode.apps.isNotEmpty()) {
-        parts += resources.getQuantityString(
+        parts += resources.safeQuantityString(
             R.plurals.ime_mode_summary_apps, mode.apps.size, mode.apps.size,
         )
     }
     if (mode.fieldKinds.isNotEmpty()) {
         // FieldKind has no name of its own yet, so the enum names stand in.
-        parts += resources.getString(
+        parts += resources.safeString(
             R.string.ime_mode_summary_fields,
             mode.fieldKinds.joinToString(", ") { it.name.lowercase() },
         )

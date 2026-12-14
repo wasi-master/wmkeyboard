@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.EggPrefs
@@ -20,6 +19,7 @@ import com.wasimaster.wmkeyboard.app.SettingsGroup
 import com.wasimaster.wmkeyboard.app.chartEntrance
 import com.wasimaster.wmkeyboard.app.rememberChartEntrance
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Gamepad
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import java.text.NumberFormat
 
 /** The game's lifetime figures, read once per visit: the game and this screen are never open together. */

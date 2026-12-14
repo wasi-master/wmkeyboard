@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -87,6 +86,7 @@ import com.wasimaster.wmkeyboard.core.media.gallery.edit.PhotoEditRenderer
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.PhotoFilter
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.TextAlign
 import com.wasimaster.wmkeyboard.core.media.gallery.edit.TextStyle
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.core.upscale.UpscaleModels
 import com.wasimaster.wmkeyboard.core.upscale.UpscaleTiles
 import com.wasimaster.wmkeyboard.common.R as CommonR

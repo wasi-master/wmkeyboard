@@ -21,7 +21,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.addons.KeymanRuleDownloader
@@ -29,6 +28,8 @@ import com.wasimaster.wmkeyboard.core.notify.DownloadKeys
 import com.wasimaster.wmkeyboard.core.keyman.KeymanRuleStore
 import com.wasimaster.wmkeyboard.core.notify.DownloadNotifications
 import com.wasimaster.wmkeyboard.core.layout.KeymanBinding
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -149,7 +150,7 @@ internal class KeymanRulesState internal constructor(
         // makes a Keyman layout type the wrong letters with no explanation.
         val notify = startDownload.value(
             DownloadKeys.keymanRules(binding.keyboardId),
-            context.getString(R.string.notify_download_keyman_rules, layoutName),
+            context.safeString(R.string.notify_download_keyman_rules, layoutName),
         )
         scope.launch {
             val outcome = KeymanRuleDownloader.fetch(

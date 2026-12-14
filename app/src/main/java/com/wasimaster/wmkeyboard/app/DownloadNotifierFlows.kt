@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.app
 import android.content.Context
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.addons.AddonDownloadManager
 import com.wasimaster.wmkeyboard.core.addons.resolve
@@ -203,5 +204,5 @@ internal object DownloadProgressFlows {
 
     /** The failure sentence, in the shape every one of these managers carries it. */
     private fun Context.reason(@StringRes messageRes: Int, messageArg: String): String =
-        if (messageArg.isEmpty()) getString(messageRes) else getString(messageRes, messageArg)
+        if (messageArg.isEmpty()) getString(messageRes) else safeString(messageRes, messageArg)
 }

@@ -22,6 +22,7 @@ import com.wasimaster.wmkeyboard.core.media.videogif.VideoInfo
 import com.wasimaster.wmkeyboard.core.notify.BackgroundTasks
 import com.wasimaster.wmkeyboard.core.perf.DeviceMemory
 import com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks
+import com.wasimaster.wmkeyboard.core.util.safeString
 import java.io.IOException
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CancellationException
@@ -125,7 +126,7 @@ internal object VideoGifs {
         val check = stopCheck(currentCoroutineContext(), lent)
         val reason = try {
             val pack = add(app, video, plan, name, report, check)
-            return BackgroundTasks.Outcome(app.getString(R.string.video_gif_done, pack))
+            return BackgroundTasks.Outcome(app.safeString(R.string.video_gif_done, pack))
         } catch (e: VideoGifException) {
             failed(e.reason, e)
         } catch (e: IOException) {

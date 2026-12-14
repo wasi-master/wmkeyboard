@@ -2,6 +2,9 @@ package com.wasimaster.wmkeyboard.app
 
 import com.wasimaster.wmkeyboard.core.settings.FloatMotionRange
 import com.wasimaster.wmkeyboard.core.settings.FullBleedExtraHeightRange
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import kotlin.math.roundToInt
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SmartButton
-import androidx.compose.ui.res.pluralStringResource
 import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Search
@@ -46,7 +48,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.wasimaster.wmkeyboard.core.ui.DisabledReason
 import com.wasimaster.wmkeyboard.core.ui.ToolPaint
 import com.wasimaster.wmkeyboard.core.ui.toolAccentPaint
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.R
@@ -696,7 +697,7 @@ internal fun ToolsSettings(
             if (ms.roundToInt() == 0) {
                 floatContext.getString(R.string.tools_float_motion_off)
             } else {
-                floatContext.getString(R.string.tools_float_motion_value, ms.roundToInt())
+                floatContext.safeString(R.string.tools_float_motion_value, ms.roundToInt())
             }
         },
         info = stringResource(R.string.tools_float_motion_info),

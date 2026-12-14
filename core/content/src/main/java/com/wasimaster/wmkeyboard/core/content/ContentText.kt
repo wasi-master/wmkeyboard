@@ -3,6 +3,8 @@ package com.wasimaster.wmkeyboard.core.content
 import android.content.Context
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 
 /**
  * One line of user-facing text a file reader in this module produces, as a
@@ -42,15 +44,15 @@ data class ContentText(
         val a = args
         if (pluralsRes != 0) {
             return when (a.size) {
-                0 -> context.resources.getQuantityString(pluralsRes, quantity)
-                1 -> context.resources.getQuantityString(pluralsRes, quantity, a[0])
-                else -> context.resources.getQuantityString(pluralsRes, quantity, a[0], a[1])
+                0 -> context.resources.safeQuantityString(pluralsRes, quantity)
+                1 -> context.resources.safeQuantityString(pluralsRes, quantity, a[0])
+                else -> context.resources.safeQuantityString(pluralsRes, quantity, a[0], a[1])
             }
         }
         return when (a.size) {
             0 -> context.getString(stringRes)
-            1 -> context.getString(stringRes, a[0])
-            else -> context.getString(stringRes, a[0], a[1])
+            1 -> context.safeString(stringRes, a[0])
+            else -> context.safeString(stringRes, a[0], a[1])
         }
     }
 }

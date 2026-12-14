@@ -30,13 +30,14 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.tools.MathNotation
 import com.wasimaster.wmkeyboard.core.tools.MathPaper
@@ -126,7 +127,7 @@ private fun rememberPaper(text: String, caret: Int, names: MathNotation.Names, s
 internal fun spokenMath(text: String, names: MathNotation.Names = NoNames): String {
     val context = LocalContext.current
     return remember(text, names, context) {
-        MathPaper.spoken(MathNotation.parse(text, names)) { id, args -> context.getString(id, *args.toTypedArray()) }
+        MathPaper.spoken(MathNotation.parse(text, names)) { id, args -> context.safeString(id, *args.toTypedArray()) }
     }
 }
 

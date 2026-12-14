@@ -19,6 +19,8 @@ import com.wasimaster.wmkeyboard.core.notify.NotificationIds
 import com.wasimaster.wmkeyboard.core.notify.NotificationKind
 import com.wasimaster.wmkeyboard.core.notify.NotificationSubChannel
 import com.wasimaster.wmkeyboard.core.notify.WmNotifications
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.tools.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
 
@@ -189,7 +191,7 @@ object ClockNotifications {
             val time = if (ClockFormats.dayKey(at, zone) == ClockFormats.dayKey(now, zone)) {
                 ClockFormats.time(at, zone, hour24)
             } else {
-                context.getString(
+                context.safeString(
                     R.string.core_tools_clock_day_time,
                     ClockFormats.weekday(at, zone),
                     ClockFormats.time(at, zone, hour24),
@@ -202,7 +204,7 @@ object ClockNotifications {
                 setGroup(if (snoozed) GROUP_SNOOZED else GROUP_ALARMS)
                 setContentTitle(title)
                 setContentText(
-                    context.getString(
+                    context.safeString(
                         if (snoozed) R.string.core_tools_clock_snoozed_until else R.string.core_tools_clock_coming_at,
                         time,
                     ),
@@ -228,8 +230,8 @@ object ClockNotifications {
         WmNotifications.post(context, NotificationKind.CLOCK, NotificationIds.forMissedAlarm(ring.ref), NotificationSubChannel.CLOCK_MISSED) {
             setSmallIcon(R.drawable.core_tools_ic_alarm_off)
             setGroup(GROUP_MISSED)
-            setContentTitle(context.getString(R.string.core_tools_clock_missed_title, title))
-            setContentText(context.getString(R.string.core_tools_clock_missed_at, time))
+            setContentTitle(context.safeString(R.string.core_tools_clock_missed_title, title))
+            setContentText(context.safeString(R.string.core_tools_clock_missed_at, time))
             setAutoCancel(true)
             setContentIntent(openClock(context, "history"))
         }
@@ -250,7 +252,7 @@ object ClockNotifications {
             setSilent(true)
             setContentIntent(openClock(context, "timers"))
             if (t.paused) {
-                setContentText(context.getString(R.string.core_tools_clock_paused_left, ClockFormats.countdown(t.pausedRemainingMs)))
+                setContentText(context.safeString(R.string.core_tools_clock_paused_left, ClockFormats.countdown(t.pausedRemainingMs)))
                 setProgress(PROGRESS_MAX, (t.progressAt(now) * PROGRESS_MAX).toInt(), false)
                 addAction(0, context.getString(R.string.core_tools_clock_resume), action(context, ClockReceiver.ACTION_TIMER_RESUME, t.id))
             } else {
@@ -277,7 +279,7 @@ object ClockNotifications {
             setSilent(true)
             setContentIntent(openClock(context, "stopwatch"))
             if (s.laps.isNotEmpty()) {
-                setSubText(context.resources.getQuantityString(R.plurals.core_tools_clock_laps, s.laps.size, s.laps.size))
+                setSubText(context.resources.safeQuantityString(R.plurals.core_tools_clock_laps, s.laps.size, s.laps.size))
             }
             if (s.running) {
                 setShowWhen(true)
@@ -317,7 +319,7 @@ object ClockNotifications {
             .setSmallIcon(if (first?.kind == RingKind.TIMER) R.drawable.core_tools_ic_timer else R.drawable.core_tools_ic_alarm)
             .setContentTitle(title)
             .setContentText(
-                if (more > 0) context.resources.getQuantityString(R.plurals.core_tools_clock_ring_more, more, text, more) else text,
+                if (more > 0) context.resources.safeQuantityString(R.plurals.core_tools_clock_ring_more, more, text, more) else text,
             )
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)

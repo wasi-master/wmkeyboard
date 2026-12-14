@@ -76,10 +76,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
@@ -1150,12 +1152,12 @@ private fun modeBindingsSummary(mode: KeyboardMode): String {
     val resources = LocalContext.current.resources
     val parts = mutableListOf<String>()
     if (mode.apps.isNotEmpty()) {
-        parts += resources.getQuantityString(
+        parts += resources.safeQuantityString(
             R.plurals.rows_mode_bindings_apps, mode.apps.size, mode.apps.size,
         )
     }
     if (mode.fieldKinds.isNotEmpty()) {
-        parts += resources.getString(
+        parts += resources.safeString(
             R.string.rows_mode_bindings_fields,
             mode.fieldKinds.joinToString(", ") {
                 resources.getString(modeFieldLowercaseLabel(it))
@@ -1163,7 +1165,7 @@ private fun modeBindingsSummary(mode: KeyboardMode): String {
         )
     }
     if (mode.hints.isNotEmpty()) {
-        parts += resources.getQuantityString(
+        parts += resources.safeQuantityString(
             R.plurals.rows_mode_bindings_hints, mode.hints.size, mode.hints.size,
         )
     }
@@ -1175,7 +1177,7 @@ private fun modeBindingsSummary(mode: KeyboardMode): String {
     return if (parts.isEmpty()) {
         resources.getString(R.string.rows_mode_bindings_manual)
     } else {
-        resources.getString(R.string.rows_mode_bindings_auto, parts.joinToString(" + "))
+        resources.safeString(R.string.rows_mode_bindings_auto, parts.joinToString(" + "))
     }
 }
 @Composable

@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.text.format.Formatter
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -23,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.R
@@ -199,7 +200,7 @@ internal suspend fun googleLibraryUses(context: Context, settings: KeyboardSetti
                     }
                     .map { it.nameWithoutExtension }
             if (liteRtModels.isNotEmpty()) {
-                add(context.getString(R.string.privacy_google_libraries_use_llm, liteRtModels.joinToString()))
+                add(context.safeString(R.string.privacy_google_libraries_use_llm, liteRtModels.joinToString()))
             }
             val nanoPicked = settings.ai.localModelId == GeminiNano.MODEL_ID ||
                 runCatching { settings.aiRows().any { it.model == GeminiNano.MODEL_ID } }.getOrDefault(false)
@@ -209,7 +210,7 @@ internal suspend fun googleLibraryUses(context: Context, settings: KeyboardSetti
                 .filter { !it.ggml && WhisperStore.isDownloaded(filesDir, it) }
                 .map { it.displayName }
             if (whisper.isNotEmpty()) {
-                add(context.getString(R.string.privacy_google_libraries_use_whisper, whisper.joinToString()))
+                add(context.safeString(R.string.privacy_google_libraries_use_whisper, whisper.joinToString()))
             }
             if (settings.semanticSearch.enabled ||
                 SemanticModels.isDownloaded(context.noBackupFilesDir, SemanticModels.Pack.TEXT)
@@ -221,7 +222,7 @@ internal suspend fun googleLibraryUses(context: Context, settings: KeyboardSetti
                 OfflineTranslateLanguages.PIVOT
             if (translations.isNotEmpty()) {
                 val names = translations.sorted().joinToString { Locale.forLanguageTag(it).displayName }
-                add(context.getString(R.string.privacy_google_libraries_use_translate, names))
+                add(context.safeString(R.string.privacy_google_libraries_use_translate, names))
             }
             // ML Kit's handwriting models: Mobile Data Download keeps them here.
             if (File(filesDir, INK_MODELS_DIR).walkTopDown().any { it.isFile }) {
@@ -237,7 +238,7 @@ internal suspend fun googleLibraryUses(context: Context, settings: KeyboardSetti
                 .all { PaddleOcrModel.file(filesDir, it).isFile }
             if (paddleOnLiteRt) {
                 val bytes = PaddleOcrModel.parts(PaddleOcrModel.Runtime.MNN).sumOf { it.bytes }
-                add(context.getString(R.string.privacy_google_libraries_use_paddle, Formatter.formatShortFileSize(context, bytes)))
+                add(context.safeString(R.string.privacy_google_libraries_use_paddle, Formatter.formatShortFileSize(context, bytes)))
             }
             if (settings.autoBackup.enabled && settings.autoBackup.destination == BackupDestination.DRIVE) {
                 add(context.getString(R.string.privacy_google_libraries_use_drive))

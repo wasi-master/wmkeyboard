@@ -44,8 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,6 +52,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.wasimaster.wmkeyboard.core.ui.DisabledReason
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ExpandLess
@@ -253,7 +255,7 @@ internal fun TodoListScreen(repository: SettingsRepository, settings: LiveSettin
                         val gone = state.mutate { it.clearDone() }
                         changed()
                         snackbar?.undo(
-                            context.resources.getQuantityString(R.plurals.todo_cleared_snackbar, gone.size, gone.size),
+                            context.resources.safeQuantityString(R.plurals.todo_cleared_snackbar, gone.size, gone.size),
                             context.getString(CommonR.string.common_undo),
                         ) {
                             scope.launch {
@@ -602,7 +604,7 @@ internal fun TodoToolSettings(
                         message = if (removed == 0) {
                             context.getString(R.string.tooldetail_todo_remove_copies_none)
                         } else {
-                            context.resources.getQuantityString(R.plurals.tooldetail_todo_removed_copies, removed, removed)
+                            context.resources.safeQuantityString(R.plurals.tooldetail_todo_removed_copies, removed, removed)
                         }
                     }
                 }
@@ -631,7 +633,7 @@ internal fun TodoToolSettings(
                         message = if (added == 0) {
                             context.getString(R.string.tooldetail_todo_imported_none)
                         } else {
-                            context.resources.getQuantityString(R.plurals.tooldetail_todo_imported, added, added)
+                            context.resources.safeQuantityString(R.plurals.tooldetail_todo_imported, added, added)
                         }
                     }
                 }
@@ -772,10 +774,10 @@ private suspend fun runTodoSync(context: android.content.Context, state: TodoScr
 
 private fun syncMessage(context: android.content.Context, result: TodoSyncResult?): String? = when (result) {
     null -> null
-    is TodoSyncResult.Done -> context.getString(R.string.tooldetail_todo_sync_done, result.pulled, result.pushed, result.removed)
+    is TodoSyncResult.Done -> context.safeString(R.string.tooldetail_todo_sync_done, result.pulled, result.pushed, result.removed)
     TodoSyncResult.NoList -> context.getString(R.string.tooldetail_todo_sync_no_list)
     TodoSyncResult.NoPermission -> context.getString(R.string.tooldetail_todo_sync_no_permission)
-    is TodoSyncResult.Failed -> context.getString(R.string.tooldetail_todo_sync_failed, result.message)
+    is TodoSyncResult.Failed -> context.safeString(R.string.tooldetail_todo_sync_failed, result.message)
 }
 
 /**

@@ -67,13 +67,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.drive.driveAuthorizer
 import com.wasimaster.wmkeyboard.app.oauth.BackupOAuth
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.settings.AutoBackupRunner
 import com.wasimaster.wmkeyboard.core.settings.AutoBackupScheduler
@@ -304,7 +305,7 @@ internal fun LocationsGroup(
         when {
             place == null -> onMessage(context.getString(R.string.wmpass_place_from_unknown))
             place.type !in offered -> onMessage(
-                context.getString(R.string.wmpass_place_from_unavailable, destinationName(context, place.type)),
+                context.safeString(R.string.wmpass_place_from_unavailable, destinationName(context, place.type)),
             )
             else -> {
                 editingIsNew = true

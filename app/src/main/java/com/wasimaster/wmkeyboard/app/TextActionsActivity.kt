@@ -12,6 +12,8 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.CalendarContract
 import android.provider.ContactsContract
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -69,7 +71,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.R
@@ -383,14 +384,14 @@ private fun TextActionsScreen(
         val from = translation.detectedSource
         if (translation.text.trim() == source.trim()) {
             val target = TranslateClient.languageName(current.translateTargetLang)
-            throw IOException(context.getString(R.string.text_actions_already_in, target))
+            throw IOException(context.safeString(R.string.text_actions_already_in, target))
         }
         push(
             translation.text,
             if (from.isBlank()) {
                 context.getString(R.string.text_actions_translated)
             } else {
-                context.getString(R.string.text_actions_translated_from, TranslateClient.languageName(from))
+                context.safeString(R.string.text_actions_translated_from, TranslateClient.languageName(from))
             },
         )
     }
@@ -868,7 +869,7 @@ private class TranslateSetupException(message: String) : IOException(message)
  */
 private suspend fun translateText(context: Context, settings: KeyboardSettings, text: String): Translation {
     if (text.length > TranslateClient.MAX_CHARS) {
-        throw IOException(context.getString(R.string.text_actions_translate_too_long, TranslateClient.MAX_CHARS))
+        throw IOException(context.safeString(R.string.text_actions_translate_too_long, TranslateClient.MAX_CHARS))
     }
     val target = settings.translateTargetLang
     val engine = if (OfflineTranslation.available) settings.translate.engine else TranslateEngine.ONLINE
@@ -916,9 +917,9 @@ private fun offlineFailure(context: Context, result: OfflineTranslateResult): IO
         TranslateSetupException(context.getString(R.string.text_actions_translate_setup))
     is OfflineTranslateResult.Unsupported -> IOException(
         if (result.romanized) {
-            context.getString(ImeR.string.ime_translate_offline_romanized_error, TranslateClient.languageName(result.language))
+            context.safeString(ImeR.string.ime_translate_offline_romanized_error, TranslateClient.languageName(result.language))
         } else {
-            context.getString(ImeR.string.ime_translate_offline_unsupported_error, TranslateClient.languageName(result.language))
+            context.safeString(ImeR.string.ime_translate_offline_unsupported_error, TranslateClient.languageName(result.language))
         },
     )
     OfflineTranslateResult.Undetermined -> IOException(context.getString(R.string.text_actions_translate_undetermined))

@@ -50,10 +50,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.localllm.GgufFile
 import com.wasimaster.wmkeyboard.core.localllm.GgufQuant
@@ -157,7 +158,7 @@ internal fun LocalLlmModelManager(repository: SettingsRepository, settings: Live
         LocalLlmDownloadManager.start(filesDir, model, settings.value.ai.hfToken, target)
         notifyDownload(
             model.id,
-            context.getString(R.string.notify_download_ai_model, model.displayName),
+            context.safeString(R.string.notify_download_ai_model, model.displayName),
             DownloadProgressFlows.localLlm(context, model.id),
         )
     }
@@ -1066,7 +1067,7 @@ private fun importModel(context: Context, uri: android.net.Uri) {
     val dir = LocalLlmStore.customDir(context.filesDir).apply { mkdirs() }
     val free = android.os.StatFs(dir.path).availableBytes
     require(size < 0 || free > size + 64L * 1024 * 1024) {
-        context.getString(R.string.models_llm_import_error_no_space, formatBytes(size))
+        context.safeString(R.string.models_llm_import_error_no_space, formatBytes(size))
     }
     val part = File(dir, "$fileName.part")
     try {

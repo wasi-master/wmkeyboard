@@ -9,6 +9,7 @@ import android.os.Looper
 import android.provider.CalendarContract
 import android.text.format.DateUtils
 import androidx.core.content.ContextCompat
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.settings.CalendarSaveMode
 import com.wasimaster.wmkeyboard.core.settings.CalendarToolSettings
@@ -1201,7 +1202,7 @@ internal class CalendarController(
         val shown = _state.value.onThisDay ?: return
         val source = shown.found?.sourceUrl ?: return
         insertText(
-            app.getString(
+            app.safeString(
                 R.string.ime_calendar_otd_insert,
                 CalendarText.dayMonth(shown.date),
                 CalendarText.pastYear(app, event.year),

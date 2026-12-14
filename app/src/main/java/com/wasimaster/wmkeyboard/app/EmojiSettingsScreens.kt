@@ -32,8 +32,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -847,19 +849,19 @@ private fun rememberEmojiFontImport(repository: SettingsRepository): () -> Unit 
                         if (result.alreadyInstalled) {
                             com.wasimaster.wmkeyboard.core.util.AppToast.makeText(
                                 context,
-                                context.getString(R.string.fonts_import_already_message, result.font.name),
+                                context.safeString(R.string.fonts_import_already_message, result.font.name),
                                 com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_LONG,
                             ).show()
                         }
                     }
                     is FontImportResult.NotAFont -> importError = context.getString(result.messageRes)
-                    FontImportResult.TooManyFonts -> importError = context.resources.getQuantityString(
+                    FontImportResult.TooManyFonts -> importError = context.resources.safeQuantityString(
                         R.plurals.fonts_import_limit_message,
                         FontStore.MAX_FONTS,
                         FontStore.MAX_FONTS,
                     )
                     is FontImportResult.Failed -> importError =
-                        context.getString(result.messageRes, *result.messageArgs.toTypedArray())
+                        context.safeString(result.messageRes, *result.messageArgs.toTypedArray())
                 }
             }
         }

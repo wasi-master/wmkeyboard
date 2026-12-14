@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavBackStackEntry
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.EntryWeight
@@ -15,6 +14,7 @@ import com.wasimaster.wmkeyboard.app.LocalRowLinkKey
 import com.wasimaster.wmkeyboard.app.SettingLinks
 import com.wasimaster.wmkeyboard.app.SettingsSearchEntry
 import com.wasimaster.wmkeyboard.app.currentLinkRoute
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import kotlin.math.abs
 
 /**

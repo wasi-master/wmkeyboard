@@ -47,13 +47,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.wasimaster.wmkeyboard.BuildConfig
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.addons.AddonType
 import com.wasimaster.wmkeyboard.core.icons.SymbolIcons
@@ -144,7 +146,7 @@ internal fun StickerPacksScreen(onNavigate: (String) -> Unit) {
         val app = context.applicationContext
         startTask(
             STICKER_EXPORT_TASK,
-            context.getString(R.string.import_sticker_pack_saving, pack.name),
+            context.safeString(R.string.import_sticker_pack_saving, pack.name),
             writeError,
         ) { _ ->
             app.contentResolver.requireOutputStream(uri).use { out ->
@@ -155,7 +157,7 @@ internal fun StickerPacksScreen(onNavigate: (String) -> Unit) {
                     appVersionName = BuildConfig.VERSION_NAME,
                 ) { store.fileFor(pack.id, it) }
             }
-            BackgroundTasks.Outcome(app.getString(R.string.import_sticker_pack_saved, pack.name))
+            BackgroundTasks.Outcome(app.safeString(R.string.import_sticker_pack_saved, pack.name))
         }
     }
 
@@ -171,11 +173,11 @@ internal fun StickerPacksScreen(onNavigate: (String) -> Unit) {
         val total = picked.size
         startTask(
             STICKER_EXPORT_TASK,
-            context.resources.getQuantityString(R.plurals.import_sticker_packs_saving, total, total),
+            context.resources.safeQuantityString(R.plurals.import_sticker_packs_saving, total, total),
             writeError,
         ) { report ->
             val packsLine = { done: Int ->
-                app.resources.getQuantityString(R.plurals.import_sticker_packs_progress, total, done, total)
+                app.resources.safeQuantityString(R.plurals.import_sticker_packs_progress, total, done, total)
             }
             report.update(0, total.toLong(), packsLine(0))
             app.contentResolver.requireOutputStream(uri).use { out ->
@@ -194,7 +196,7 @@ internal fun StickerPacksScreen(onNavigate: (String) -> Unit) {
                     },
                 )
             }
-            BackgroundTasks.Outcome(app.resources.getQuantityString(R.plurals.pick_exported_message, total, total))
+            BackgroundTasks.Outcome(app.resources.safeQuantityString(R.plurals.pick_exported_message, total, total))
         }
     }
 
@@ -226,7 +228,7 @@ internal fun StickerPacksScreen(onNavigate: (String) -> Unit) {
                     report.update(
                         files.toLong(),
                         total.toLong(),
-                        app.resources.getQuantityString(R.plurals.import_sticker_packs_read, packs, packs),
+                        app.resources.safeQuantityString(R.plurals.import_sticker_packs_read, packs, packs),
                     )
                 }
                 BackgroundTasks.Outcome(
@@ -421,7 +423,7 @@ internal fun StickerPacksScreen(onNavigate: (String) -> Unit) {
                 suggesting = null
                 pickedIds = emptySet()
                 revision++
-                message = context.resources.getQuantityString(R.plurals.import_sticker_ai_saved, count, count)
+                message = context.resources.safeQuantityString(R.plurals.import_sticker_ai_saved, count, count)
             },
         )
     }
@@ -437,7 +439,7 @@ internal fun StickerPacksScreen(onNavigate: (String) -> Unit) {
                 revision++
                 newPackName = null
                 if (created == null) {
-                    message = context.resources.getQuantityString(
+                    message = context.resources.safeQuantityString(
                         R.plurals.import_sticker_packs_full,
                         StickerPackStore.MAX_PACKS,
                         StickerPackStore.MAX_PACKS,
@@ -953,7 +955,7 @@ internal fun StickerPackScreen(
                 suggesting = null
                 picked = emptySet()
                 revision++
-                message = context.resources.getQuantityString(R.plurals.import_sticker_ai_saved, count, count)
+                message = context.resources.safeQuantityString(R.plurals.import_sticker_ai_saved, count, count)
             },
         )
     }
@@ -1043,7 +1045,7 @@ internal fun StickerImportResult.describe(context: Context): String = when (this
     is StickerImportResult.Imported -> buildString {
         val count = added ?: pack.stickers.size
         append(
-            context.resources.getQuantityString(
+            context.resources.safeQuantityString(
                 if (added == null) R.plurals.import_stickers_done else R.plurals.import_stickers_added_to,
                 count,
                 pack.name,
@@ -1064,7 +1066,7 @@ internal fun StickerImportResult.describe(context: Context): String = when (this
         for (line in repairs.take(MAX_SHOWN_REPAIRS)) append("\n• ${line.resolve(context)}")
         appendMoreRepairs(context, repairs.size - MAX_SHOWN_REPAIRS)
     }
-    StickerImportResult.TooManyPacks -> context.resources.getQuantityString(
+    StickerImportResult.TooManyPacks -> context.resources.safeQuantityString(
         R.plurals.import_stickers_too_many,
         StickerPackStore.MAX_PACKS,
         StickerPackStore.MAX_PACKS,
@@ -1075,7 +1077,7 @@ internal fun StickerImportResult.describe(context: Context): String = when (this
 private fun StringBuilder.appendMoreRepairs(context: Context, extra: Int) {
     if (extra <= 0) return
     append("\n• ")
-    append(context.resources.getQuantityString(R.plurals.import_repairs_more, extra, extra))
+    append(context.resources.safeQuantityString(R.plurals.import_repairs_more, extra, extra))
 }
 
 /** How many photos one trip through the picker may add. */
@@ -1144,13 +1146,13 @@ internal data class AddOutcome(
             if (added == 0) {
                 context.getString(R.string.import_stickers_none_added)
             } else {
-                context.resources.getQuantityString(R.plurals.import_stickers_added, added, added)
+                context.resources.safeQuantityString(R.plurals.import_stickers_added, added, added)
             },
         )
         if (tooLarge > 0) {
             append(" ")
             append(
-                context.resources.getQuantityString(
+                context.resources.safeQuantityString(
                     R.plurals.import_stickers_too_large,
                     tooLarge,
                     tooLarge,
@@ -1160,7 +1162,7 @@ internal data class AddOutcome(
         if (unreadable > 0) {
             append(" ")
             append(
-                context.resources.getQuantityString(
+                context.resources.safeQuantityString(
                     R.plurals.import_stickers_unreadable,
                     unreadable,
                     unreadable,

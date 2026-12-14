@@ -17,7 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -25,6 +24,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.plugins.PyRenameProblem
 import com.wasimaster.wmkeyboard.core.plugins.PythonTooling
@@ -104,7 +105,7 @@ internal fun RenameDialog(plan: RenamePlan, onDismiss: () -> Unit, onRename: (St
                 supportingText = {
                     Text(
                         problem?.let { stringResource(it.messageRes) }
-                            ?: context.resources.getQuantityString(R.plurals.plugin_ide_rename_count, plan.spans.size, plan.spans.size),
+                            ?: context.resources.safeQuantityString(R.plurals.plugin_ide_rename_count, plan.spans.size, plan.spans.size),
                     )
                 },
                 textStyle = TextStyle(fontFamily = CodeFontFamily),

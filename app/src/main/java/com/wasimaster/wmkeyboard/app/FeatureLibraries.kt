@@ -16,7 +16,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.modules.DownloadedModuleGate
 import com.wasimaster.wmkeyboard.core.modules.ModuleFailure
@@ -26,6 +25,8 @@ import com.wasimaster.wmkeyboard.core.modules.NativeDelivery
 import com.wasimaster.wmkeyboard.core.modules.NativePin
 import com.wasimaster.wmkeyboard.core.modules.NativeSource
 import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 
 /**
@@ -244,9 +245,9 @@ internal fun nativeLibraryLinks(context: Context, pins: List<NativePin>): List<O
         val size = Formatter.formatShortFileSize(context, group.sumOf { it.size })
         val names = group.joinToString(", ") { it.name }
         val label = if (group.first().source is NativeSource.Maven) {
-            context.getString(R.string.offline_import_native_archive_label, names, NativeDelivery.publishedName(group.first()), size)
+            context.safeString(R.string.offline_import_native_archive_label, names, NativeDelivery.publishedName(group.first()), size)
         } else {
-            context.getString(R.string.offline_import_native_label, names, size)
+            context.safeString(R.string.offline_import_native_label, names, size)
         }
         OfflineLink(label, url)
     }

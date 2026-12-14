@@ -33,6 +33,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -64,7 +66,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
@@ -1406,7 +1407,7 @@ internal fun ProviderEditorSheet(
                                 testResult = if (failure == null) {
                                     true to context.getString(R.string.providers_test_ok)
                                 } else {
-                                    false to context.getString(
+                                    false to context.safeString(
                                         R.string.providers_test_failed,
                                         ToolHttp.friendlyMessage(context, failure),
                                     )

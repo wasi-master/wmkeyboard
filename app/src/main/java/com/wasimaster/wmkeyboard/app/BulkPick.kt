@@ -15,10 +15,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
@@ -89,9 +91,9 @@ internal fun PickBar(
  * the names of the files (or packs inside a zip) that did not.
  */
 internal fun bulkImportSummary(context: Context, imported: Int, failed: List<String>): String {
-    val head = context.resources.getQuantityString(R.plurals.pick_import_summary, imported, imported)
+    val head = context.resources.safeQuantityString(R.plurals.pick_import_summary, imported, imported)
     if (failed.isEmpty()) return head
-    return head + "\n\n" + context.getString(R.string.pick_import_failed_files, failed.joinToString(", "))
+    return head + "\n\n" + context.safeString(R.string.pick_import_failed_files, failed.joinToString(", "))
 }
 
 /** [picked] with [id] flipped: the long press and, while picking, the tap. */

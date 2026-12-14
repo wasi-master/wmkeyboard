@@ -4,9 +4,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdePairCode
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 
 /**
  * Asks before a `wmkeyboard://pair` link pairs this phone (#702).

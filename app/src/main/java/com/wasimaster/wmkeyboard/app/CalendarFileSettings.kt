@@ -2,6 +2,9 @@ package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
 import android.net.Uri
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.clickable
@@ -31,8 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
@@ -98,7 +99,7 @@ internal fun CalendarFilesGroup() {
                 if (count == null) {
                     context.getString(R.string.tooldetail_calendar_export_failed)
                 } else {
-                    context.resources.getQuantityString(R.plurals.tooldetail_calendar_exported, count, count)
+                    context.resources.safeQuantityString(R.plurals.tooldetail_calendar_exported, count, count)
                 },
             )
         }
@@ -175,9 +176,9 @@ internal fun CalendarFilesGroup() {
                 val res = context.resources
                 toast(
                     buildList {
-                        add(res.getQuantityString(R.plurals.tooldetail_calendar_imported, result.added, result.added))
-                        if (result.already > 0) add(res.getQuantityString(R.plurals.tooldetail_calendar_import_already, result.already, result.already))
-                        if (result.failed > 0) add(res.getQuantityString(R.plurals.tooldetail_calendar_import_failed, result.failed, result.failed))
+                        add(res.safeQuantityString(R.plurals.tooldetail_calendar_imported, result.added, result.added))
+                        if (result.already > 0) add(res.safeQuantityString(R.plurals.tooldetail_calendar_import_already, result.already, result.already))
+                        if (result.failed > 0) add(res.safeQuantityString(R.plurals.tooldetail_calendar_import_failed, result.failed, result.failed))
                     }.joinToString(" "),
                 )
             }

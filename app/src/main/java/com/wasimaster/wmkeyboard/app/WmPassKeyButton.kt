@@ -1,6 +1,8 @@
 package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
@@ -16,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.wasimaster.wmkeyboard.R
@@ -91,8 +92,8 @@ internal fun WmPassKeyButton(
                         toast(
                             context,
                             when (saved) {
-                                WmPassBridge.Saved.CREATED -> context.getString(R.string.wmpass_key_saved_info, title)
-                                WmPassBridge.Saved.UPDATED -> context.getString(R.string.wmpass_key_updated_info, title)
+                                WmPassBridge.Saved.CREATED -> context.safeString(R.string.wmpass_key_saved_info, title)
+                                WmPassBridge.Saved.UPDATED -> context.safeString(R.string.wmpass_key_updated_info, title)
                                 null -> context.getString(R.string.wmpass_key_save_error)
                             },
                         )

@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.app
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import android.graphics.Canvas as AndroidCanvas
 import android.graphics.Color as AndroidColor
 import android.graphics.Paint
@@ -68,7 +69,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp

@@ -10,11 +10,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.grammar.LanguageToolServer
 import com.wasimaster.wmkeyboard.core.providers.ProviderCredential
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 
 /**
  * The two LanguageTool options the provider editor's plain fields cannot

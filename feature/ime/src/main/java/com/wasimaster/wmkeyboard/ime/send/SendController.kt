@@ -7,6 +7,8 @@ import android.net.Network
 import android.net.Uri
 import android.os.SystemClock
 import com.wasimaster.wmkeyboard.app.SendPickActivity
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.files.FilePickRequest
 import com.wasimaster.wmkeyboard.ime.files.FilePicks
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdeEvent
@@ -744,7 +746,7 @@ internal class SendController(
         )
         val files = draft.files.map { f -> SendFile(f.name, f.size, f.type) { openDraft(f) } }
         val total = Ece.encryptedSize(draft.totalSize)
-        val name = if (files.size == 1) files[0].name else app.resources.getQuantityString(R.plurals.ime_send_archive_name, files.size, files.size)
+        val name = if (files.size == 1) files[0].name else app.resources.safeQuantityString(R.plurals.ime_send_archive_name, files.size, files.size)
         _state.update {
             it.copy(link = LinkStage.Uploading(0, total, SystemClock.elapsedRealtime(), files.size, name), sheet = null, dataAsk = false)
         }
@@ -1591,7 +1593,7 @@ internal class SendController(
     private fun notifyProgress(name: String, done: Long, total: Long, receiving: Boolean = false) {
         val id = if (receiving) NotificationIds.SEND_RECEIVE else NotificationIds.SEND_UPLOAD
         WmNotifications.post(app, NotificationKind.SEND, id) {
-            setContentTitle(app.getString(if (receiving) R.string.ime_send_notify_receiving else R.string.ime_send_notify_uploading, name))
+            setContentTitle(app.safeString(if (receiving) R.string.ime_send_notify_receiving else R.string.ime_send_notify_uploading, name))
             setOnlyAlertOnce(true)
             setOngoing(true)
             if (total > 0) setProgress(PROGRESS_MAX, (done * PROGRESS_MAX / total).toInt().coerceIn(0, PROGRESS_MAX), false)
@@ -1606,7 +1608,7 @@ internal class SendController(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         WmNotifications.post(app, NotificationKind.SEND, NotificationIds.SEND_UPLOAD) {
-            setContentTitle(app.getString(R.string.ime_send_notify_done_title, upload.name))
+            setContentTitle(app.safeString(R.string.ime_send_notify_done_title, upload.name))
             setContentText(
                 app.getString(
                     if (delivered == SendDelivered.COPIED) R.string.ime_send_notify_done_copied else R.string.ime_send_notify_done_body,
@@ -1623,7 +1625,7 @@ internal class SendController(
 
     private fun notifyFailed(name: String) {
         WmNotifications.post(app, NotificationKind.SEND, NotificationIds.SEND_UPLOAD) {
-            setContentTitle(app.getString(R.string.ime_send_notify_failed_title, name))
+            setContentTitle(app.safeString(R.string.ime_send_notify_failed_title, name))
             setContentText(app.getString(R.string.ime_send_notify_failed_body))
             setAutoCancel(true)
             setOngoing(false)
@@ -1641,8 +1643,8 @@ internal class SendController(
         )
         WmNotifications.post(app, NotificationKind.SEND, NotificationIds.SEND_RECEIVE) {
             setContentTitle(
-                if (saved.size == 1) app.getString(R.string.ime_send_notify_received_title, first.name)
-                else app.resources.getQuantityString(R.plurals.ime_send_notify_received_many, saved.size, saved.size),
+                if (saved.size == 1) app.safeString(R.string.ime_send_notify_received_title, first.name)
+                else app.resources.safeQuantityString(R.plurals.ime_send_notify_received_many, saved.size, saved.size),
             )
             setContentText(app.getString(R.string.ime_send_notify_received_body))
             setAutoCancel(true)

@@ -18,6 +18,7 @@ import com.wasimaster.wmkeyboard.core.providers.ProviderTool
 import com.wasimaster.wmkeyboard.core.settings.ProviderEdits
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.providerCredential
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.homeassistant.ToolHaHttp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -125,7 +126,7 @@ object HaSignIn {
                 repository.setHaEnabled(true)
                 _status.value = Status.SignedIn(instance?.name ?: credential.name.ifBlank { "Home" })
             } catch (e: HaHttpException) {
-                _status.value = Status.Failed(app.getString(com.wasimaster.wmkeyboard.R.string.ha_sign_in_refused, e.status))
+                _status.value = Status.Failed(app.safeString(com.wasimaster.wmkeyboard.R.string.ha_sign_in_refused, e.status))
             } catch (e: IOException) {
                 _status.value = Status.Failed(e.message ?: app.getString(com.wasimaster.wmkeyboard.R.string.ha_sign_in_unreachable))
             }

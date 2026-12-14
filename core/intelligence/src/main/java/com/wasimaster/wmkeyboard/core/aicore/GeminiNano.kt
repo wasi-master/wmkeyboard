@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import com.wasimaster.wmkeyboard.config.BuildConfig
 import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.intelligence.R
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -301,7 +302,7 @@ object GeminiNano {
             GeminiNanoException.NOT_SUPPORTED,
             GeminiNanoException.AICORE_INCOMPATIBLE,
             -> context.getString(R.string.core_intel_nano_error_unavailable)
-            else -> context.getString(R.string.core_intel_nano_error_other, e.code)
+            else -> context.safeString(R.string.core_intel_nano_error_other, e.code)
         }
         return GeminiNanoException(e.code, e.retryDelayMs, text, e)
     }

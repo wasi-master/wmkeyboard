@@ -26,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.wasimaster.wmkeyboard.R
@@ -42,6 +41,9 @@ import com.wasimaster.wmkeyboard.core.settings.GallerySettings
 import com.wasimaster.wmkeyboard.core.settings.GalleryTapAction
 import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.gallery.immich.ImmichClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -186,7 +188,7 @@ internal fun GalleryToolSettings(repository: SettingsRepository, settings: LiveS
                     value = if (hidden.isEmpty()) {
                         stringResource(R.string.gallery_folders_all)
                     } else {
-                        context.resources.getQuantityString(R.plurals.gallery_folders_hidden, hidden.size, hidden.size)
+                        context.resources.safeQuantityString(R.plurals.gallery_folders_hidden, hidden.size, hidden.size)
                     },
                 ) { picking = true }
                 if (picking) {
@@ -402,13 +404,13 @@ private fun ImmichSettingsGroup(settings: LiveSettings, update: ((GallerySetting
                         } else {
                             withContext(Dispatchers.IO) {
                                 runCatching { client.me() }.fold(
-                                    onSuccess = { me -> context.getString(R.string.gallery_immich_check_ok, me.name.ifBlank { me.email }) },
+                                    onSuccess = { me -> context.safeString(R.string.gallery_immich_check_ok, me.name.ifBlank { me.email }) },
                                     onFailure = { e ->
                                         val failure = e as? ImmichClient.Failure
                                         if (failure?.refused == true) {
-                                            context.getString(R.string.gallery_immich_check_refused, failure.code)
+                                            context.safeString(R.string.gallery_immich_check_refused, failure.code)
                                         } else {
-                                            context.getString(R.string.gallery_immich_check_failed, e.message ?: e.javaClass.simpleName)
+                                            context.safeString(R.string.gallery_immich_check_failed, e.message ?: e.javaClass.simpleName)
                                         }
                                     },
                                 )

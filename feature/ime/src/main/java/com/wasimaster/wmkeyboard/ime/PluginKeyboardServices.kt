@@ -45,6 +45,7 @@ import com.wasimaster.wmkeyboard.core.todo.TodoTask
 import com.wasimaster.wmkeyboard.core.tools.DeviceCalendar
 import com.wasimaster.wmkeyboard.core.tools.AiClient
 import com.wasimaster.wmkeyboard.core.tools.AiThinking
+import com.wasimaster.wmkeyboard.core.util.safeString
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
@@ -306,7 +307,7 @@ internal class PluginKeyboardServices(
             com.wasimaster.wmkeyboard.core.clock.ClockActions.addAlarm(data, template).second
         }
         val shown = android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(at))
-        onMain { toast(context.getString(R.string.ime_plugin_clock_alarm_set, call.plugin.displayName, shown)) }
+        onMain { toast(context.safeString(R.string.ime_plugin_clock_alarm_set, call.plugin.displayName, shown)) }
         return JsonNull
     }
 
@@ -321,7 +322,7 @@ internal class PluginKeyboardServices(
             com.wasimaster.wmkeyboard.core.clock.ClockActions.startTimer(data, label, ms, now).second
         }
         val shown = android.text.format.DateUtils.formatElapsedTime(ms / 1000)
-        onMain { toast(context.getString(R.string.ime_plugin_clock_timer_set, call.plugin.displayName, shown)) }
+        onMain { toast(context.safeString(R.string.ime_plugin_clock_timer_set, call.plugin.displayName, shown)) }
         return JsonNull
     }
 

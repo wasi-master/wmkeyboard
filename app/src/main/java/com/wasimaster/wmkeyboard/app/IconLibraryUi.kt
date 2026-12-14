@@ -41,7 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.BuildConfig
 import com.wasimaster.wmkeyboard.R
@@ -60,8 +59,11 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FileUpload
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.ui.ScrollRailBox
 import com.wasimaster.wmkeyboard.core.ui.rememberScrollRailState
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.core.util.requireInputStream
 import com.wasimaster.wmkeyboard.core.util.requireOutputStream
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.ui.CustomButtonFaces
 import com.wasimaster.wmkeyboard.ime.ui.ResolvedIcon
 import com.wasimaster.wmkeyboard.ime.ui.rememberLibraryIcon
@@ -123,12 +125,12 @@ internal fun rememberLibraryImport(onAdded: (List<LibraryIcon>) -> Unit): () -> 
             }
             if (added.isNotEmpty()) onAdded(added)
             message = when {
-                full -> context.resources.getQuantityString(
+                full -> context.resources.safeQuantityString(
                     R.plurals.plugins_icons_library_full,
                     IconLibrary.MAX_ICONS,
                     IconLibrary.MAX_ICONS,
                 )
-                rejected.isNotEmpty() -> context.getString(
+                rejected.isNotEmpty() -> context.safeString(
                     R.string.plugins_icons_library_rejected,
                     rejected.joinToString(", "),
                     ICON_FILE_CAP / 1024,
@@ -434,7 +436,7 @@ internal fun IconLibraryScreen(settings: LiveSettings) {
                 }.isSuccess
             }
             message = if (ok) {
-                context.getString(R.string.plugins_icons_export_done_message, packName)
+                context.safeString(R.string.plugins_icons_export_done_message, packName)
             } else {
                 context.getString(R.string.plugins_icons_export_failed_message)
             }

@@ -12,6 +12,8 @@ import com.wasimaster.wmkeyboard.core.todo.TodoStore
 import com.wasimaster.wmkeyboard.core.todo.TodoSyncResult
 import com.wasimaster.wmkeyboard.core.todo.TodoTask
 import com.wasimaster.wmkeyboard.core.directboot.DirectBoot
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -471,7 +473,7 @@ internal class TodoController(
                 if (plan.steps.isEmpty()) return
                 change { s -> for (step in plan.steps) s.add(stepText(step), parentId = taskId) }
                 _state.update { it.copy(expanded = it.expanded + taskId) }
-                markApplied(part, app.resources.getQuantityString(com.wasimaster.wmkeyboard.ime.R.plurals.ime_todo_ai_steps_added, plan.steps.size, plan.steps.size))
+                markApplied(part, app.resources.safeQuantityString(com.wasimaster.wmkeyboard.ime.R.plurals.ime_todo_ai_steps_added, plan.steps.size, plan.steps.size))
             }
             TodoAiPart.REWRITE -> {
                 val words = plan.rewrite ?: return
@@ -492,7 +494,7 @@ internal class TodoController(
                         com.wasimaster.wmkeyboard.core.clock.ClockActions.startPomodoro(it, rhythm, label, System.currentTimeMillis())
                     }
                 }
-                markApplied(part, app.getString(com.wasimaster.wmkeyboard.ime.R.string.ime_todo_ai_pomodoro_done, rhythm.focusMinutes, label))
+                markApplied(part, app.safeString(com.wasimaster.wmkeyboard.ime.R.string.ime_todo_ai_pomodoro_done, rhythm.focusMinutes, label))
             }
         }
     }
@@ -507,7 +509,7 @@ internal class TodoController(
     /** A step's words with its estimate after them, so the list keeps what the plan said. */
     private fun stepText(step: com.wasimaster.wmkeyboard.core.tools.TodoAiStep): String {
         val minutes = step.minutes ?: return step.text
-        return app.getString(com.wasimaster.wmkeyboard.ime.R.string.ime_todo_ai_step_with_minutes, step.text, minutes)
+        return app.safeString(com.wasimaster.wmkeyboard.ime.R.string.ime_todo_ai_step_with_minutes, step.text, minutes)
     }
 
     /**
@@ -547,8 +549,8 @@ internal class TodoController(
             }
         }
         val line = when {
-            failure != null -> app.getString(com.wasimaster.wmkeyboard.ime.R.string.ime_todo_ai_calendar_failed, failure)
-            direct -> app.resources.getQuantityString(com.wasimaster.wmkeyboard.ime.R.plurals.ime_todo_ai_calendar_added, calls.size, calls.size)
+            failure != null -> app.safeString(com.wasimaster.wmkeyboard.ime.R.string.ime_todo_ai_calendar_failed, failure)
+            direct -> app.resources.safeQuantityString(com.wasimaster.wmkeyboard.ime.R.plurals.ime_todo_ai_calendar_added, calls.size, calls.size)
             else -> app.getString(com.wasimaster.wmkeyboard.ime.R.string.ime_todo_ai_calendar_opened)
         }
         return line to (failure == null)

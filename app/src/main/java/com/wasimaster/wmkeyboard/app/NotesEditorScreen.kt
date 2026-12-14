@@ -50,8 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -60,6 +58,9 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.lock.LocalAppLock
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Fingerprint
@@ -207,7 +208,7 @@ private fun NoteEditorForm(
     // An edit past what a note holds is refused whole, never cut (#1588).
     val fits: (Int, Int) -> Boolean = { before, after ->
         val refused = CaptureLimits.refuses(before, after, NoteStore.MAX_BODY_CHARS)
-        if (refused) message = context.getString(R.string.notes_full_message, NoteStore.MAX_BODY_CHARS)
+        if (refused) message = context.safeString(R.string.notes_full_message, NoteStore.MAX_BODY_CHARS)
         !refused
     }
     val richController = remember { NoteRichController(fits) }

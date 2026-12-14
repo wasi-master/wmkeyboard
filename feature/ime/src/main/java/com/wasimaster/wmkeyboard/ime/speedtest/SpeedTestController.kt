@@ -21,6 +21,7 @@ import com.wasimaster.wmkeyboard.core.tools.speedtest.SpeedTestMath
 import com.wasimaster.wmkeyboard.core.tools.speedtest.SpeedTestPhase
 import com.wasimaster.wmkeyboard.core.tools.speedtest.SpeedTestResult
 import com.wasimaster.wmkeyboard.core.tools.speedtest.SpeedTestServer
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.ProviderPicks
 import com.wasimaster.wmkeyboard.ime.R
@@ -254,9 +255,9 @@ class SpeedTestController(
                 if (t.phase == SpeedTestPhase.UPLOAD) R.string.ime_speed_phase_upload else R.string.ime_speed_phase_download,
             )
             return when (val status = t.status) {
-                null -> context.getString(R.string.ime_speed_phase_failed, phase)
-                HTTP_TOO_MANY -> context.getString(R.string.ime_speed_rate_limited, server.label)
-                else -> context.getString(R.string.ime_speed_http_error, server.label, status, phase)
+                null -> context.safeString(R.string.ime_speed_phase_failed, phase)
+                HTTP_TOO_MANY -> context.safeString(R.string.ime_speed_rate_limited, server.label)
+                else -> context.safeString(R.string.ime_speed_http_error, server.label, status, phase)
             }
         }
         return t.localizedMessage?.takeIf { m -> m.isNotBlank() && m.length < 120 }

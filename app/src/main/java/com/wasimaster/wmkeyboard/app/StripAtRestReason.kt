@@ -1,11 +1,11 @@
 package com.wasimaster.wmkeyboard.app
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.settings.ToolbarBehavior
 import com.wasimaster.wmkeyboard.core.settings.ToolbarPlacement
 import com.wasimaster.wmkeyboard.core.ui.DisabledReason
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 
 /** Why "Suggestion strip always visible" makes no difference; see [stripAtRestBlock]. */
 internal enum class StripAtRestBlock {

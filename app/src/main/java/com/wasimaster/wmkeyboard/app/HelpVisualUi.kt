@@ -62,7 +62,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -72,6 +71,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.helpvisuals.HelpFrame
 import com.wasimaster.wmkeyboard.core.helpvisuals.HelpTheme
@@ -306,7 +307,7 @@ private fun OfflineNote(theme: HelpTheme, control: HelpPicturesControl, asking: 
             result = when {
                 added == null -> wrong
                 added == 0 -> none
-                else -> context.resources.getQuantityString(R.plurals.help_pictures_imported, added, added)
+                else -> context.resources.safeQuantityString(R.plurals.help_pictures_imported, added, added)
             }
             if (added != null && control.mode != HelpPictures.ALL) control.change(HelpPictures.ALL)
         }

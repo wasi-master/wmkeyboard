@@ -3,6 +3,8 @@ package com.wasimaster.wmkeyboard.ime.docscan
 import android.Manifest
 import android.graphics.Bitmap
 import android.text.format.Formatter
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -59,7 +61,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -239,7 +240,7 @@ private fun Scanner(onDone: (List<File>) -> Unit, onCancel: () -> Unit) {
             title = { Text(stringResource(R.string.ime_docscan_discard_title)) },
             text = {
                 Text(
-                    context.resources.getQuantityString(R.plurals.ime_docscan_discard_body, pages.size, pages.size),
+                    context.resources.safeQuantityString(R.plurals.ime_docscan_discard_body, pages.size, pages.size),
                 )
             },
             confirmButton = {

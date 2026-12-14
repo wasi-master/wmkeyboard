@@ -13,7 +13,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.core.ui.DisabledReason
 import com.wasimaster.wmkeyboard.R
@@ -29,6 +28,9 @@ import com.wasimaster.wmkeyboard.core.settings.LocationContents
 import com.wasimaster.wmkeyboard.core.settings.LocationSchedule
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.needsNetwork
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -44,10 +46,10 @@ internal const val BACKUP_LOCATION_ROUTE = "backup/location/{id}"
 internal fun backupLocationRoute(id: String): String = "backup/location/$id"
 
 /** "Every day, 5 kept" for a schedule, as the hub's summary says it. */
-internal fun scheduleSummary(context: Context, intervalHours: Int, keep: Int): String = context.getString(
+internal fun scheduleSummary(context: Context, intervalHours: Int, keep: Int): String = context.safeString(
     R.string.backup_hub_auto_summary,
     backupIntervalLabel(context, intervalHours),
-    context.resources.getQuantityString(R.plurals.backup_auto_keep_value, keep, keep),
+    context.resources.safeQuantityString(R.plurals.backup_auto_keep_value, keep, keep),
 )
 
 /**
@@ -168,7 +170,7 @@ internal fun BackupLocationSettings(repository: SettingsRepository, settings: Li
                     value = ownSchedule.keep.toFloat(),
                     range = AutoBackupKeepRange.first.toFloat()..AutoBackupKeepRange.last.toFloat(),
                     display = { kept ->
-                        context.resources.getQuantityString(R.plurals.backup_auto_keep_value, kept.roundToInt(), kept.roundToInt())
+                        context.resources.safeQuantityString(R.plurals.backup_auto_keep_value, kept.roundToInt(), kept.roundToInt())
                     },
                     default = shared.keep.toFloat(),
                     info = stringResource(R.string.backup_auto_keep_info),

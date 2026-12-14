@@ -20,10 +20,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Mic
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.voice.MicCapture
 import com.wasimaster.wmkeyboard.core.voice.VoiceMics
 import com.wasimaster.wmkeyboard.core.voice.WhisperRecorder
@@ -85,10 +86,10 @@ internal fun VoiceMicTestRow(settings: LiveSettings) {
             level = 0f
             val verdict = MicTestVerdict.of(clip)
             val text = when (verdict.kind) {
-                MicTestVerdict.Kind.CLIPPING -> res.getString(R.string.voice_mic_test_clipping, verdict.peakDb)
+                MicTestVerdict.Kind.CLIPPING -> res.safeString(R.string.voice_mic_test_clipping, verdict.peakDb)
                 MicTestVerdict.Kind.SILENT -> res.getString(R.string.voice_mic_test_silent)
-                MicTestVerdict.Kind.QUIET -> res.getString(R.string.voice_mic_test_quiet, verdict.speechDb)
-                MicTestVerdict.Kind.GOOD -> res.getString(R.string.voice_mic_test_good, verdict.speechDb, verdict.peakDb)
+                MicTestVerdict.Kind.QUIET -> res.safeString(R.string.voice_mic_test_quiet, verdict.speechDb)
+                MicTestVerdict.Kind.GOOD -> res.safeString(R.string.voice_mic_test_good, verdict.speechDb, verdict.peakDb)
             }
             result = if (rec.sourceUsed != capture.source) "$text $fellBack" else text
         }

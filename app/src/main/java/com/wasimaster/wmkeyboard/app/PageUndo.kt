@@ -10,7 +10,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.R
@@ -18,6 +17,8 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.History
 import com.wasimaster.wmkeyboard.core.settings.SettingsHistory
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.undoable
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import kotlinx.coroutines.launch
 
 /** The settings store, for the furniture every screen's frame draws. Null outside the nav host. */
@@ -59,7 +60,7 @@ internal fun PageUndoButton() {
             scope.launch {
                 val result = repository.undoSettingsOnPage(page, since)
                 if (result !is SettingsRepository.HistoryResult.Applied) return@launch
-                val text = context.resources.getQuantityString(R.plurals.restore_undo_done, result.count, result.count)
+                val text = context.resources.safeQuantityString(R.plurals.restore_undo_done, result.count, result.count)
                 val undo = history.batches.value.firstOrNull()
                 if (snackbar != null && undo != null && undo.kind == SettingsHistory.Kind.UNDO) {
                     snackbar.undo(text, redo) { scope.launch { repository.undoSettingsBatch(undo.id) } }
@@ -69,7 +70,7 @@ internal fun PageUndoButton() {
     ) {
         Icon(
             Icons.Outlined.History,
-            contentDescription = context.resources.getQuantityString(R.plurals.restore_page_undo_desc, count, count),
+            contentDescription = context.resources.safeQuantityString(R.plurals.restore_page_undo_desc, count, count),
         )
     }
 }

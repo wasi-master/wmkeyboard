@@ -78,10 +78,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import androidx.compose.ui.unit.dp
@@ -308,7 +309,7 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
             val message = if (written == null) {
                 context.getString(R.string.backup_dictionary_export_failed)
             } else {
-                context.resources.getQuantityString(R.plurals.backup_dictionary_export_done, written, written)
+                context.resources.safeQuantityString(R.plurals.backup_dictionary_export_done, written, written)
             }
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
@@ -927,7 +928,7 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
                         val written = withContext(Dispatchers.IO) { SystemUserDictionary.addAll(context, chosen) }
                         Toast.makeText(
                             context,
-                            context.resources.getQuantityString(R.plurals.backup_android_exported_toast, written, written),
+                            context.resources.safeQuantityString(R.plurals.backup_android_exported_toast, written, written),
                             Toast.LENGTH_SHORT,
                         ).show()
                     }
@@ -1883,10 +1884,10 @@ internal fun BlacklistSettings(repository: SettingsRepository, settings: LiveSet
             val already = parsed.entries.size - added + parsed.duplicates
             val res = context.resources
             val message = buildList {
-                add(res.getQuantityString(R.plurals.backup_blacklist_import_added_toast, added, added))
-                if (already > 0) add(res.getQuantityString(R.plurals.backup_blacklist_import_duplicates_toast, already, already))
+                add(res.safeQuantityString(R.plurals.backup_blacklist_import_added_toast, added, added))
+                if (already > 0) add(res.safeQuantityString(R.plurals.backup_blacklist_import_duplicates_toast, already, already))
                 val refused = parsed.rejected.size
-                if (refused > 0) add(res.getQuantityString(R.plurals.backup_blacklist_import_refused_toast, refused, refused))
+                if (refused > 0) add(res.safeQuantityString(R.plurals.backup_blacklist_import_refused_toast, refused, refused))
             }.joinToString(" ")
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }

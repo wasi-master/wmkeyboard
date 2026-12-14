@@ -35,13 +35,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.wasimaster.wmkeyboard.BuildConfig
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.addons.CommunitySubmission
 import com.wasimaster.wmkeyboard.core.icons.IconPack
@@ -361,14 +362,14 @@ private fun CommunityPublishDialog(
         scope.launch {
             val file = withContext(Dispatchers.Default) { runCatching { payload(shrink) }.getOrNull() }
             if (file == null) {
-                error = context.getString(R.string.community_publish_failed, kindLabel)
+                error = context.safeString(R.string.community_publish_failed, kindLabel)
                 step = PublishStep.FORM
                 return@launch
             }
             // Past this the repository cannot take it at all: for stickers,
             // what one GitHub attachment carries.
             if (file.size > kind.maxBytes) {
-                error = context.getString(
+                error = context.safeString(
                     R.string.community_publish_too_big,
                     kindLabel,
                     android.text.format.Formatter.formatShortFileSize(context, kind.maxBytes),

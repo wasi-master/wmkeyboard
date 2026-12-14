@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,6 +46,9 @@ import com.wasimaster.wmkeyboard.core.settings.DeviceForm
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.aichat.AiChatController
 import com.wasimaster.wmkeyboard.ime.aichat.AskAiContext
 import com.wasimaster.wmkeyboard.ime.aichat.AskAiLaunch
@@ -159,7 +161,7 @@ class AskAiActivity : FragmentActivity() {
             return Ask(
                 attachment = AskAiContext.selectedText(selected, app),
                 label = selected.trim().length.let {
-                    resources.getQuantityString(R.plurals.ask_ai_attachment_selection, it, it)
+                    resources.safeQuantityString(R.plurals.ask_ai_attachment_selection, it, it)
                 },
                 screenMissing = false,
             )
@@ -172,7 +174,7 @@ class AskAiActivity : FragmentActivity() {
                 label = if (app.isBlank()) {
                     getString(R.string.ask_ai_attachment_screen_unnamed)
                 } else {
-                    getString(R.string.ask_ai_attachment_screen, app)
+                    safeString(R.string.ask_ai_attachment_screen, app)
                 },
                 screenMissing = false,
             )

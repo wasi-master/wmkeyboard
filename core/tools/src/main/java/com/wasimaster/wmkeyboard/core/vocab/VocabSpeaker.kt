@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import com.wasimaster.wmkeyboard.tools.R
 import com.wasimaster.wmkeyboard.core.tools.DictEntry
@@ -174,7 +175,7 @@ class VocabSpeaker(context: Context) {
     private fun noVoice(locale: Locale) {
         val name = locale.getDisplayLanguage(Locale.getDefault()).ifEmpty { locale.language }
         Handler(Looper.getMainLooper()).post {
-            Toast.makeText(appContext, appContext.getString(R.string.core_tools_speak_no_voice, name), Toast.LENGTH_LONG).show()
+            Toast.makeText(appContext, appContext.safeString(R.string.core_tools_speak_no_voice, name), Toast.LENGTH_LONG).show()
         }
     }
 

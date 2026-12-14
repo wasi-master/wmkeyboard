@@ -1,6 +1,9 @@
 package com.wasimaster.wmkeyboard.ime.paperless
 
 import android.content.Context
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -34,8 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.app.DocScanPages
 import com.wasimaster.wmkeyboard.core.settings.PaperlessAfterScan
@@ -84,7 +85,7 @@ object PaperlessHandoff {
         if (choice != null) {
             val queued = withContext(Dispatchers.IO) { runCatching { PaperlessQueue.enqueue(context, pages, choice) }.getOrDefault(0) }
             val text = if (queued > 0) {
-                context.resources.getQuantityString(R.plurals.ime_paperless_queued, queued, queued)
+                context.resources.safeQuantityString(R.plurals.ime_paperless_queued, queued, queued)
             } else {
                 context.getString(R.string.ime_paperless_queue_failed)
             }

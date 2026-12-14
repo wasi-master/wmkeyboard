@@ -56,9 +56,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoAwesome
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
@@ -227,16 +228,16 @@ internal fun StickerGeneratorScreen(
                     imported = ImageGenImport.installed(context)
                     modelId = result.model.id
                     prefs.edit().putString(KEY_MODEL, modelId).apply()
-                    notice = context.getString(R.string.stickergen_import_ok, result.model.name)
+                    notice = context.safeString(R.string.stickergen_import_ok, result.model.name)
                     null
                 }
                 ImageGenImport.Result.Filter -> {
                     notice = context.getString(R.string.stickergen_filter_ok)
                     null
                 }
-                is ImageGenImport.Result.Missing -> context.getString(R.string.stickergen_import_missing, result.files.joinToString(", "))
-                is ImageGenImport.Result.Invalid -> context.getString(R.string.stickergen_import_invalid, result.reason)
-                is ImageGenImport.Result.Failed -> context.getString(R.string.stickergen_import_failed, result.message)
+                is ImageGenImport.Result.Missing -> context.safeString(R.string.stickergen_import_missing, result.files.joinToString(", "))
+                is ImageGenImport.Result.Invalid -> context.safeString(R.string.stickergen_import_invalid, result.reason)
+                is ImageGenImport.Result.Failed -> context.safeString(R.string.stickergen_import_failed, result.message)
             }
         }
     }
@@ -356,7 +357,7 @@ internal fun StickerGeneratorScreen(
                 status = if (onPhone) {
                     context.getString(R.string.stickergen_status_starting)
                 } else {
-                    context.getString(R.string.stickergen_status_asking, name)
+                    context.safeString(R.string.stickergen_status_asking, name)
                 }
                 var drawn = false
                 var failed: String? = null
@@ -364,13 +365,13 @@ internal fun StickerGeneratorScreen(
                     when (event) {
                         ImageGenEvent.Loading -> status = context.getString(R.string.stickergen_status_loading)
                         is ImageGenEvent.Waiting -> status = if (event.seconds > 0) {
-                            context.getString(R.string.stickergen_status_queue_time, name, event.position, event.seconds)
+                            context.safeString(R.string.stickergen_status_queue_time, name, event.position, event.seconds)
                         } else {
-                            context.getString(R.string.stickergen_status_queue, name, event.position)
+                            context.safeString(R.string.stickergen_status_queue, name, event.position)
                         }
                         is ImageGenEvent.Progress -> {
                             progress = (event.variant + event.step.toFloat() / event.steps) / count
-                            status = context.getString(R.string.stickergen_status_drawing, event.variant + 1, count)
+                            status = context.safeString(R.string.stickergen_status_drawing, event.variant + 1, count)
                             val preview = event.preview?.let { withContext(Dispatchers.IO) { decode(it) } }
                             if (preview != null && event.variant in results.indices) results[event.variant] = Result.Preview(preview)
                         }
@@ -401,12 +402,12 @@ internal fun StickerGeneratorScreen(
                 // Places nothing ever filled (a cancel, a failure) go.
                 results.removeAll { it == Result.Pending }
                 if (drawn) break
-                failed?.let { failures += if (usable.size > 1) context.getString(R.string.stickergen_failed_named, name, it) else it }
+                failed?.let { failures += if (usable.size > 1) context.safeString(R.string.stickergen_failed_named, name, it) else it }
             }
             status = null
             progress = 0f
             if (results.isEmpty() && failures.isNotEmpty()) {
-                message = context.getString(R.string.stickergen_failed, failures.joinToString("\n"))
+                message = context.safeString(R.string.stickergen_failed, failures.joinToString("\n"))
             }
         }
         job = launched
@@ -1046,14 +1047,14 @@ private fun modelSubtitle(context: Context, model: ImageGenModels.Catalog, state
         },
     )
     return when (state) {
-        ImageGenDownloads.Status.Downloaded -> context.getString(R.string.stickergen_model_ready, what)
-        is ImageGenDownloads.Status.Downloading -> context.getString(
+        ImageGenDownloads.Status.Downloaded -> context.safeString(R.string.stickergen_model_ready, what)
+        is ImageGenDownloads.Status.Downloading -> context.safeString(
             R.string.stickergen_model_downloading,
             Formatter.formatShortFileSize(context, state.bytes),
             Formatter.formatShortFileSize(context, state.total),
         )
-        is ImageGenDownloads.Status.Failed -> context.getString(state.messageRes, state.messageArg)
-        ImageGenDownloads.Status.NotDownloaded -> context.getString(R.string.stickergen_model_not_downloaded, what, size)
+        is ImageGenDownloads.Status.Failed -> context.safeString(state.messageRes, state.messageArg)
+        ImageGenDownloads.Status.NotDownloaded -> context.safeString(R.string.stickergen_model_not_downloaded, what, size)
     }
 }
 

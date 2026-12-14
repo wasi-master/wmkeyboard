@@ -19,6 +19,7 @@ import com.wasimaster.wmkeyboard.core.tools.AiClient
 import com.wasimaster.wmkeyboard.core.tools.AiThinking
 import com.wasimaster.wmkeyboard.core.tools.AiToolLoop
 import com.wasimaster.wmkeyboard.core.tools.ToolHttp
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.aichat.AiChatController
 import com.wasimaster.wmkeyboard.ime.aichat.AiChatController.ModelChoice
 import java.io.IOException
@@ -216,7 +217,7 @@ internal object SettingsAssistantSession {
         override fun decision(settings: KeyboardSettings, choice: ModelChoice) =
             AiChatController.cloudAiDecision(app, settings, choice)
 
-        override fun text(res: Int, arg: Any?): String = if (arg == null) app.getString(res) else app.getString(res, arg)
+        override fun text(res: Int, arg: Any?): String = if (arg == null) app.getString(res) else app.safeString(res, arg)
 
         override fun answer(choice: ModelChoice, settings: () -> KeyboardSettings, index: List<SettingsSearchEntry>, seq: Int) =
             SettingsAssistantSession.run(app, choice, settings, index, seq, settingsSearchVocabulary(resources), preset)
@@ -538,7 +539,7 @@ internal object SettingsAssistantSession {
             GeminiNano.prepareBlocking(context, live) { done, total ->
                 if (live()) {
                     _partial.value = if (total > 0) {
-                        context.getString(
+                        context.safeString(
                             com.wasimaster.wmkeyboard.ime.R.string.ime_ai_nano_downloading_progress,
                             android.text.format.Formatter.formatShortFileSize(context, done),
                             android.text.format.Formatter.formatShortFileSize(context, total),

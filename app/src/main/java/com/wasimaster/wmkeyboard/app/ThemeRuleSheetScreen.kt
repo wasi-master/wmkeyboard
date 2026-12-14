@@ -28,11 +28,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowBack
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Redo
@@ -179,12 +180,12 @@ internal fun ThemeRuleSheetScreen(
 internal fun ruleSheetIssueLine(context: android.content.Context, issue: RuleSheetIssue): String = when (issue.kind) {
     RuleSheetIssue.Kind.UNREADABLE -> context.getString(R.string.theme_rule_sheet_issue_unreadable)
     RuleSheetIssue.Kind.TOO_LONG -> context.getString(R.string.theme_rule_sheet_issue_too_long)
-    RuleSheetIssue.Kind.ELEMENT -> context.getString(R.string.theme_rule_sheet_issue_element, issue.rule)
-    RuleSheetIssue.Kind.STATE -> context.getString(R.string.theme_rule_sheet_issue_state, issue.rule)
-    RuleSheetIssue.Kind.ATTRIBUTE -> context.getString(R.string.theme_rule_sheet_issue_attribute, issue.rule)
-    RuleSheetIssue.Kind.KEY -> context.getString(R.string.theme_rule_sheet_issue_key, issue.rule)
+    RuleSheetIssue.Kind.ELEMENT -> context.safeString(R.string.theme_rule_sheet_issue_element, issue.rule)
+    RuleSheetIssue.Kind.STATE -> context.safeString(R.string.theme_rule_sheet_issue_state, issue.rule)
+    RuleSheetIssue.Kind.ATTRIBUTE -> context.safeString(R.string.theme_rule_sheet_issue_attribute, issue.rule)
+    RuleSheetIssue.Kind.KEY -> context.safeString(R.string.theme_rule_sheet_issue_key, issue.rule)
     RuleSheetIssue.Kind.PROPERTY ->
-        context.getString(R.string.theme_rule_sheet_issue_property, issue.rule, issue.properties.joinToString(", "))
+        context.safeString(R.string.theme_rule_sheet_issue_property, issue.rule, issue.properties.joinToString(", "))
 }
 
 /** Whether [text] holds no rule at all: blank, or an empty object. */

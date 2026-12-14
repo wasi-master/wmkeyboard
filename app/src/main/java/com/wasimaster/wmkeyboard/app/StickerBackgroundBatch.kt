@@ -2,6 +2,9 @@ package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
 import android.graphics.Bitmap
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -37,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
@@ -346,7 +348,7 @@ private suspend fun removeBackgrounds(
     val counts = IntArray(Outcome.entries.size)
     val total = ids.size
     ids.forEachIndexed { index, id ->
-        progress.update(index.toLong(), total.toLong(), res.getString(R.string.import_stickers_bg_progress, index + 1, total))
+        progress.update(index.toLong(), total.toLong(), res.safeString(R.string.import_stickers_bg_progress, index + 1, total))
         // Read again each time: a sticker deleted or moved meanwhile is skipped, not resurrected.
         val sticker = store.pack(packId)?.stickers?.firstOrNull { it.id == id } ?: return@forEachIndexed
         val outcome = withContext(Dispatchers.Default) {
@@ -357,15 +359,15 @@ private suspend fun removeBackgrounds(
     progress.update(total.toLong(), total.toLong())
     val done = counts[Outcome.DONE.ordinal]
     val parts = buildList {
-        add(res.getQuantityString(R.plurals.import_stickers_bg_done, done, done))
+        add(res.safeQuantityString(R.plurals.import_stickers_bg_done, done, done))
         counts[Outcome.ANIMATED.ordinal].takeIf { it > 0 }?.let {
-            add(res.getQuantityString(R.plurals.import_stickers_bg_skipped_animated, it, it))
+            add(res.safeQuantityString(R.plurals.import_stickers_bg_skipped_animated, it, it))
         }
         counts[Outcome.NOTHING_FOUND.ordinal].takeIf { it > 0 }?.let {
-            add(res.getQuantityString(R.plurals.import_stickers_bg_skipped_none, it, it))
+            add(res.safeQuantityString(R.plurals.import_stickers_bg_skipped_none, it, it))
         }
         counts[Outcome.FAILED.ordinal].takeIf { it > 0 }?.let {
-            add(res.getQuantityString(R.plurals.import_stickers_bg_failed, it, it))
+            add(res.safeQuantityString(R.plurals.import_stickers_bg_failed, it, it))
         }
     }
     return BackgroundTasks.Outcome(parts.joinToString(" "), ok = counts[Outcome.FAILED.ordinal] == 0)

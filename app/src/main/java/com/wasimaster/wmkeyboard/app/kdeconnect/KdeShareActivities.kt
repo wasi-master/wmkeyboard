@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.TextView
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
@@ -114,7 +115,7 @@ abstract class KdeSendActivity : ComponentActivity() {
             val view = super.getView(position, convertView, parent) as TextView
             val device = getItem(position) ?: return view
             val ready = isEnabled(position)
-            view.text = if (ready) device.name else getString(R.string.kdeconnect_share_choose_waiting, device.name)
+            view.text = if (ready) device.name else safeString(R.string.kdeconnect_share_choose_waiting, device.name)
             view.isEnabled = ready
             view.alpha = if (ready) 1f else 0.5f
             return view
@@ -126,12 +127,12 @@ abstract class KdeSendActivity : ComponentActivity() {
             val queued = KdeConnectHub.send(this@KdeSendActivity, device.id, uris, text)
             if (uris.isNotEmpty() && queued == 0) return@launch done(getString(R.string.kdeconnect_share_unreadable))
             if (queued > 0) {
-                progress(getString(R.string.kdeconnect_share_sending, device.name))
+                progress(safeString(R.string.kdeconnect_share_sending, device.name))
                 // Queued a moment ago: give the engine a beat to list them.
                 delay(300)
                 while (KdeConnectHub.activeOutgoing(device.id) > 0) delay(250)
             }
-            done(getString(R.string.kdeconnect_share_sent, device.name))
+            done(safeString(R.string.kdeconnect_share_sent, device.name))
         }
     }
 

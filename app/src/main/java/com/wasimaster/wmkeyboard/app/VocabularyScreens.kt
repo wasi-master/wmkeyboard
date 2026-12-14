@@ -83,8 +83,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -111,7 +109,11 @@ import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.settings.VocabularySettings
 import com.wasimaster.wmkeyboard.core.tools.TypingStatsMath
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.core.util.requireOutputStream
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.vocab.FieldVisibility
 import com.wasimaster.wmkeyboard.core.vocab.VocabAccent
 import com.wasimaster.wmkeyboard.core.vocab.VocabAudioSource
@@ -1084,7 +1086,7 @@ internal fun VocabPacksScreen(
                     }
                     when (change) {
                         VocabPacks.LanguageChange.DONE -> revision++
-                        VocabPacks.LanguageChange.TAKEN -> message = context.getString(
+                        VocabPacks.LanguageChange.TAKEN -> message = context.safeString(
                             R.string.vocab_pack_language_taken_error,
                             LanguageRegistry.byId(langId).displayName,
                             item.pack.name,
@@ -1316,7 +1318,7 @@ internal fun VocabListsScreen(
             }
             pickedFiles = emptySet()
             message = if (ok) {
-                context.resources.getQuantityString(R.plurals.vocab_lists_exported, picked.size, picked.size)
+                context.resources.safeQuantityString(R.plurals.vocab_lists_exported, picked.size, picked.size)
             } else {
                 context.getString(R.string.vocab_list_export_error)
             }
@@ -1639,7 +1641,7 @@ internal fun VocabListEditorScreen(
                 bulk = false
                 val existing = current.words.map { it.word }.toSet()
                 val fresh = words.filter { it.word !in existing }
-                message = context.getString(R.string.vocab_bulk_done, fresh.size, fresh.count { it.senses.isNotEmpty() })
+                message = context.safeString(R.string.vocab_bulk_done, fresh.size, fresh.count { it.senses.isNotEmpty() })
                 if (fresh.isNotEmpty()) save(current.copy(words = current.words + fresh))
             },
         )

@@ -45,6 +45,9 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OutlinedFlag
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentPaste
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PhotoCamera
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PhotoLibrary
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.aichat.AiChatFiles
 import com.wasimaster.wmkeyboard.ime.aichat.AiChatImages
 import com.wasimaster.wmkeyboard.ime.ui.fileIcon
@@ -124,8 +127,6 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.BuildConfig
@@ -1246,7 +1247,7 @@ private fun reportFor(
         if (!sent) {
             Toast.makeText(
                 context,
-                context.getString(R.string.about_no_email_app_error, Support.EMAIL),
+                context.safeString(R.string.about_no_email_app_error, Support.EMAIL),
                 Toast.LENGTH_LONG,
             ).show()
         }

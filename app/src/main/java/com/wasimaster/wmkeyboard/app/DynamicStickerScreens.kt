@@ -3,6 +3,9 @@ package com.wasimaster.wmkeyboard.app
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -50,8 +53,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -289,7 +290,7 @@ internal fun DynamicStickersScreen(
                 R.string.dynsticker_max_words_title,
                 value = settings.watch { it.gif.dynamic.maxWords }.toFloat(),
                 range = DynMaxWordsRange.first.toFloat()..DynMaxWordsRange.last.toFloat(),
-                display = { n -> context.resources.getQuantityString(R.plurals.dynsticker_words, n.roundToInt(), n.roundToInt()) },
+                display = { n -> context.resources.safeQuantityString(R.plurals.dynsticker_words, n.roundToInt(), n.roundToInt()) },
                 default = SettingsDefaults.gif.dynamic.maxWords.toFloat(),
                 steps = DynMaxWordsRange.last - DynMaxWordsRange.first - 1,
                 info = stringResource(R.string.dynsticker_max_words_info),
@@ -627,7 +628,7 @@ internal fun importDynamicStickerFile(context: Context, store: DynStickerStore, 
 }
 
 internal fun dynImportMessage(context: Context, result: DynStickerStore.ImportResult): String = when (result) {
-    is DynStickerStore.ImportResult.Imported -> context.resources.getQuantityString(
+    is DynStickerStore.ImportResult.Imported -> context.resources.safeQuantityString(
         R.plurals.dynsticker_imported, result.templates, result.templates, result.pack.name,
     )
     DynStickerStore.ImportResult.NoTemplates -> context.getString(R.string.dynsticker_import_none)

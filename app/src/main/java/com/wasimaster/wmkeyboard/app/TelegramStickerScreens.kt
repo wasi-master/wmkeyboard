@@ -31,13 +31,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import coil3.compose.AsyncImage
 import com.wasimaster.wmkeyboard.BuildConfig
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.content.R as ContentR
 import com.wasimaster.wmkeyboard.core.addons.ImportLink
@@ -344,10 +345,10 @@ internal fun TelegramPackScreen(
         val into = mine?.id
         startTask(
             taskKey,
-            context.getString(R.string.import_stickers_task_title, set.title.ifBlank { setName }),
+            context.safeString(R.string.import_stickers_task_title, set.title.ifBlank { setName }),
             StickerImportResult.Failed.describe(context),
         ) { report ->
-            report.update(0, only.size.toLong(), app.getString(R.string.import_telegram_downloading, 0, only.size))
+            report.update(0, only.size.toLong(), app.safeString(R.string.import_telegram_downloading, 0, only.size))
             try {
                 val result = TelegramStickerDownloads.import(
                     store, token, set, fallbackName, cacheDir, only, into,
@@ -356,7 +357,7 @@ internal fun TelegramPackScreen(
                         TelegramStickerDownloads.Phase.DOWNLOADING -> R.string.import_telegram_downloading
                         TelegramStickerDownloads.Phase.ADDING -> R.string.import_telegram_adding
                     }
-                    report.update(done.toLong(), total.toLong(), app.getString(line, done, total))
+                    report.update(done.toLong(), total.toLong(), app.safeString(line, done, total))
                 }
                 BackgroundTasks.Outcome(result.describe(app), ok = result is StickerImportResult.Imported)
             } catch (e: IOException) {

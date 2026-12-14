@@ -31,6 +31,8 @@ import com.wasimaster.wmkeyboard.core.clock.ZoneEntry
 import com.wasimaster.wmkeyboard.core.clock.ZoneCatalog
 import com.wasimaster.wmkeyboard.core.notify.WmNotifications
 import com.wasimaster.wmkeyboard.core.script.DeviceLocales
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -684,17 +686,17 @@ internal class ClockController(
 
     private fun lapsText(total: Long, laps: List<Long>): String = buildString {
         laps.forEachIndexed { i, ms ->
-            appendLine(context.getString(R.string.ime_clock_lap_line, i + 1, ClockFormats.stopwatch(ms)))
+            appendLine(context.safeString(R.string.ime_clock_lap_line, i + 1, ClockFormats.stopwatch(ms)))
         }
-        append(context.getString(R.string.ime_clock_total_line, ClockFormats.stopwatch(total)))
+        append(context.safeString(R.string.ime_clock_total_line, ClockFormats.stopwatch(total)))
     }
 
     private fun countdownText(title: String, target: Long, now: Long): String {
         val days = (LocalDay.of(target, TimeZone.getDefault()).epochDay - LocalDay.of(now, TimeZone.getDefault()).epochDay).toInt()
         return when {
-            days > 0 -> context.resources.getQuantityString(R.plurals.ime_clock_countdown_until, days, days, title)
-            days < 0 -> context.resources.getQuantityString(R.plurals.ime_clock_countdown_since, -days, -days, title)
-            else -> context.getString(R.string.ime_clock_countdown_today, title)
+            days > 0 -> context.resources.safeQuantityString(R.plurals.ime_clock_countdown_until, days, days, title)
+            days < 0 -> context.resources.safeQuantityString(R.plurals.ime_clock_countdown_since, -days, -days, title)
+            else -> context.safeString(R.string.ime_clock_countdown_today, title)
         }
     }
 
@@ -707,7 +709,7 @@ internal class ClockController(
                 val from = d.from ?: t
                 val to = d.to ?: t
                 val dist = DateMath.between(from, to)
-                context.resources.getQuantityString(
+                context.resources.safeQuantityString(
                     R.plurals.ime_clock_dates_between_text, kotlin.math.abs(dist.days).toInt(),
                     ClockFormats.longDate(from.startMillis(zone), zone),
                     ClockFormats.longDate(to.startMillis(zone), zone),

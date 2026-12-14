@@ -10,6 +10,7 @@ import android.content.IntentSender
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.core.content.pm.ShortcutManagerCompat
 import com.wasimaster.wmkeyboard.R
@@ -24,7 +25,7 @@ class ShortcutPinnedReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val name = intent.getStringExtra(EXTRA_NAME) ?: return
-        Toast.makeText(context, context.getString(R.string.home_shortcut_added, name), Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.safeString(R.string.home_shortcut_added, name), Toast.LENGTH_SHORT).show()
     }
 
     companion object {

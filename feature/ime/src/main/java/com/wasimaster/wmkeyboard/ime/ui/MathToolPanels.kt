@@ -48,7 +48,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -68,6 +67,7 @@ import com.wasimaster.wmkeyboard.core.tools.MathConstants
 import com.wasimaster.wmkeyboard.core.tools.MathFormulas
 import com.wasimaster.wmkeyboard.core.tools.MathPaper
 import com.wasimaster.wmkeyboard.core.tools.MathSheet
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.ime.CaptureTarget
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState

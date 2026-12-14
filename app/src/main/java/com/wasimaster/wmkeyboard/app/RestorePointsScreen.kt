@@ -25,12 +25,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.BuildConfig
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Edit
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.History
@@ -82,7 +84,7 @@ internal fun RestorePointsSettings(repository: SettingsRepository, settings: Liv
     fun report(result: HistoryResult) {
         when (result) {
             is HistoryResult.Applied -> {
-                val text = context.resources.getQuantityString(R.plurals.restore_undo_done, result.count, result.count)
+                val text = context.resources.safeQuantityString(R.plurals.restore_undo_done, result.count, result.count)
                 val undo = history.batches.value.firstOrNull()
                 if (snackbar != null && undo != null && undo.kind == SettingsHistory.Kind.UNDO) {
                     snackbar.undo(text, redoLabel) { scope.launch { repository.undoSettingsBatch(undo.id) } }
@@ -221,7 +223,7 @@ internal fun RestorePointsSettings(repository: SettingsRepository, settings: Liv
             saving = false
             scope.launch {
                 val point = repository.createRestorePoint(name, BuildConfig.VERSION_NAME)
-                message = context.resources.getQuantityString(R.plurals.restore_point_saved, point.count, point.count)
+                message = context.resources.safeQuantityString(R.plurals.restore_point_saved, point.count, point.count)
             }
         }
     }
@@ -259,7 +261,7 @@ internal fun RestorePointsSettings(repository: SettingsRepository, settings: Liv
         restoring = null
         message = when (result) {
             is HistoryResult.Applied ->
-                context.resources.getQuantityString(R.plurals.restore_point_restored, result.count, result.count)
+                context.resources.safeQuantityString(R.plurals.restore_point_restored, result.count, result.count)
             HistoryResult.NothingToDo -> context.getString(R.string.restore_point_same)
             HistoryResult.Missing -> context.getString(R.string.restore_point_missing)
             HistoryResult.RolledBack -> context.getString(R.string.restore_rolled_back)
@@ -425,13 +427,13 @@ private fun dateTime(at: Long): String =
 
 internal fun pointName(context: Context, point: SettingsHistory.RestorePoint): String = point.name ?: when (point.kind) {
     SettingsHistory.PointKind.BEFORE_RESTORE ->
-        context.getString(R.string.restore_point_before_restore, point.label.orEmpty())
+        context.safeString(R.string.restore_point_before_restore, point.label.orEmpty())
     SettingsHistory.PointKind.MANUAL -> dateTime(point.at)
 }
 
 private fun pointSubtitle(context: Context, point: SettingsHistory.RestorePoint): String {
-    val count = context.resources.getQuantityString(R.plurals.restore_point_count, point.count, point.count)
-    return context.getString(R.string.restore_point_subtitle, dateTime(point.at), count)
+    val count = context.resources.safeQuantityString(R.plurals.restore_point_count, point.count, point.count)
+    return context.safeString(R.string.restore_point_subtitle, dateTime(point.at), count)
 }
 
 /**
@@ -445,21 +447,21 @@ private fun batchSummary(context: Context, batch: SettingsHistory.Batch): String
     val count = batch.changes.size
     val rowTitle = if (count == 1) rowTitle(context, batch.row) else null
     return when {
-        rowTitle != null && batch.kind == SettingsHistory.Kind.EDIT -> context.getString(
+        rowTitle != null && batch.kind == SettingsHistory.Kind.EDIT -> context.safeString(
             R.string.restore_batch_one,
             rowTitle,
             valueText(context, batch.changes[0].after),
         )
         batch.kind == SettingsHistory.Kind.RESTORE ->
-            context.getString(R.string.restore_batch_restored, batch.label.orEmpty())
+            context.safeString(R.string.restore_batch_restored, batch.label.orEmpty())
         batch.kind == SettingsHistory.Kind.UNDO ->
-            context.resources.getQuantityString(R.plurals.restore_batch_undo, count, count)
-        count == 1 -> context.getString(
+            context.resources.safeQuantityString(R.plurals.restore_batch_undo, count, count)
+        count == 1 -> context.safeString(
             R.string.restore_batch_one,
             settingName(batch.changes[0].key),
             valueText(context, batch.changes[0].after),
         )
-        else -> context.resources.getQuantityString(
+        else -> context.resources.safeQuantityString(
             R.plurals.restore_batch_many, count, count, settingName(batch.changes[0].key),
         )
     }
@@ -467,7 +469,7 @@ private fun batchSummary(context: Context, batch: SettingsHistory.Batch): String
 
 private fun batchSubtitle(context: Context, batch: SettingsHistory.Batch): String {
     val time = relativeTime(batch.at)
-    return if (batch.undone) context.getString(R.string.restore_batch_undone, time) else time
+    return if (batch.undone) context.safeString(R.string.restore_batch_undone, time) else time
 }
 
 /** The title of the row [name] names ([SettingsHistory.Batch.row]), or null when this build has none. */
@@ -492,11 +494,11 @@ private fun valueText(context: Context, entry: SettingsBackup.Entry?): String {
         is Float -> "%.2f".format(value).trimEnd('0').trimEnd('.', ',')
         is Double -> "%.2f".format(value).trimEnd('0').trimEnd('.', ',')
         is Int, is Long -> "%d".format(value)
-        is Set<*> -> context.resources.getQuantityString(R.plurals.restore_value_items, value.size, value.size)
+        is Set<*> -> context.resources.safeQuantityString(R.plurals.restore_value_items, value.size, value.size)
         is String -> when {
             value.isEmpty() -> context.getString(R.string.restore_value_empty)
             value.length > VALUE_PREVIEW_CHARS || value.contains('\n') ->
-                context.resources.getQuantityString(R.plurals.restore_value_text, value.length, value.length)
+                context.resources.safeQuantityString(R.plurals.restore_value_text, value.length, value.length)
             else -> "“$value”"
         }
         else -> value.toString()

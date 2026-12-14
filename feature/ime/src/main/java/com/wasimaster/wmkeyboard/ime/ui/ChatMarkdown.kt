@@ -39,6 +39,7 @@ import coil3.compose.AsyncImage
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Image
 import com.wasimaster.wmkeyboard.core.plugins.PluginSyntax.Kind
 import com.wasimaster.wmkeyboard.core.tools.CodeHighlight
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import java.io.File
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CheckBox
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CheckBoxOutlineBlank
@@ -62,7 +63,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString

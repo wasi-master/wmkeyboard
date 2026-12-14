@@ -10,6 +10,7 @@ import com.wasimaster.wmkeyboard.app.LanguagePackDownloads
 import com.wasimaster.wmkeyboard.app.matchAvailable
 import com.wasimaster.wmkeyboard.core.modules.LanguagePackResources
 import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
+import com.wasimaster.wmkeyboard.core.util.safeString
 import kotlinx.coroutines.launch
 
 /**
@@ -38,7 +39,7 @@ fun fetchAppLanguage(activity: Activity, chosen: String?, onReady: () -> Unit) {
     }
     // The offline build takes packs only as imports: name the file to get.
     if (!InternetPermission.granted) {
-        val message = activity.getString(R.string.app_language_pack_import, LanguagePackDownloads.fileName(tag))
+        val message = activity.safeString(R.string.app_language_pack_import, LanguagePackDownloads.fileName(tag))
         Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
         onReady()
         return

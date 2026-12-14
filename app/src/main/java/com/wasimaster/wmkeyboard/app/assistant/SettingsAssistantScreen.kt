@@ -75,7 +75,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -90,6 +89,8 @@ import com.wasimaster.wmkeyboard.app.WmIconTile
 import com.wasimaster.wmkeyboard.app.listItemMotion
 import com.wasimaster.wmkeyboard.app.settingsSearchIndex
 import com.wasimaster.wmkeyboard.app.themePin
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowBack
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Send
@@ -188,7 +189,7 @@ internal fun SettingsAssistantScreen(
             settings = { settings.value },
             index = index,
             noProvider = noProvider,
-            failure = { reason -> context.getString(R.string.settings_assistant_failed, reason) },
+            failure = { reason -> context.safeString(R.string.settings_assistant_failed, reason) },
             preset = preset,
         )
         // What was being typed stays there when something else was tapped.

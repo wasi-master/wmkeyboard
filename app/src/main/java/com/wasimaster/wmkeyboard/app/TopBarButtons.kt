@@ -1,6 +1,9 @@
 package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.combinedClickable
@@ -32,8 +35,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -420,7 +421,7 @@ private fun RestorePointMenu(repository: SettingsRepository, expanded: Boolean, 
             restoring = null
             val text = when (result) {
                 is HistoryResult.Applied ->
-                    context.resources.getQuantityString(R.plurals.restore_point_restored, result.count, result.count)
+                    context.resources.safeQuantityString(R.plurals.restore_point_restored, result.count, result.count)
                 HistoryResult.NothingToDo -> context.getString(R.string.restore_point_same)
                 HistoryResult.Missing -> context.getString(R.string.restore_point_missing)
                 HistoryResult.RolledBack -> context.getString(R.string.restore_rolled_back)
@@ -528,7 +529,7 @@ internal class HistoryActions(
     private fun report(result: HistoryResult, batch: SettingsHistory.Batch?, offerRedo: Boolean) {
         val text = when (result) {
             is HistoryResult.Applied ->
-                context.resources.getQuantityString(R.plurals.restore_undo_done, result.count, result.count)
+                context.resources.safeQuantityString(R.plurals.restore_undo_done, result.count, result.count)
             HistoryResult.NothingToDo -> context.getString(R.string.restore_nothing_to_undo)
             HistoryResult.Missing -> context.getString(R.string.restore_point_missing)
             HistoryResult.RolledBack -> context.getString(R.string.restore_rolled_back)

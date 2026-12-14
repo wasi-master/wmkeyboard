@@ -4,6 +4,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.text.format.DateUtils
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.annotation.StringRes
 import androidx.activity.compose.BackHandler
@@ -110,7 +112,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -591,19 +592,19 @@ internal fun PluginIdeScreen(draftId: String, onBack: () -> Unit, reduceMotion: 
     val formatNow: () -> Unit = { language.format(editor.text)?.let(editor::replace) }
     val openFile: (String) -> Unit = openFile@{ path ->
         if (path != PluginIdeState.ENTRY && !PluginWorkspace.isTextFile(path)) {
-            scope.launch { snackbar.showSnackbar(context.getString(R.string.plugin_ide_files_picture_message, path)) }
+            scope.launch { snackbar.showSnackbar(context.safeString(R.string.plugin_ide_files_picture_message, path)) }
             return@openFile
         }
         if (!ide.open(path, editor.text, textPath)) {
-            scope.launch { snackbar.showSnackbar(context.getString(R.string.plugin_ide_files_open_failed_error, path)) }
+            scope.launch { snackbar.showSnackbar(context.safeString(R.string.plugin_ide_files_open_failed_error, path)) }
         }
     }
     val fileChangeError: (FileChange) -> String? = { change ->
         when (change) {
             FileChange.Done -> null
             FileChange.BadName -> context.getString(R.string.plugin_ide_files_name_invalid)
-            is FileChange.Taken -> context.getString(R.string.plugin_ide_files_name_taken, change.path)
-            FileChange.Full -> context.getString(R.string.plugin_ide_files_too_many, PluginWorkspace.MAX_FILES)
+            is FileChange.Taken -> context.safeString(R.string.plugin_ide_files_name_taken, change.path)
+            FileChange.Full -> context.safeString(R.string.plugin_ide_files_too_many, PluginWorkspace.MAX_FILES)
             FileChange.Failed -> context.getString(R.string.plugin_ide_files_failed_error)
         }
     }
@@ -1175,7 +1176,7 @@ internal fun PluginIdeScreen(draftId: String, onBack: () -> Unit, reduceMotion: 
             onDismiss = { newFileOpen = false },
             onConfirm = { name ->
                 fileError = if (ide.manifest.apiVersion < PluginManifestCodec.PACKAGE_API) {
-                    context.getString(
+                    context.safeString(
                         R.string.plugin_ide_files_needs_api,
                         ide.manifest.entry.ifBlank { PluginManifestCodec.DEFAULT_ENTRY },
                         PluginManifestCodec.PACKAGE_API,
@@ -1301,7 +1302,7 @@ private const val MAX_TEXT_SIZE = 22
 private const val LINE_HEIGHT_RATIO = 22f / 14f
 
 private fun publishMessage(context: Context, outcome: PublishOutcome): String = when (outcome) {
-    is PublishOutcome.Published -> context.getString(
+    is PublishOutcome.Published -> context.safeString(
         if (outcome.replaced) R.string.plugin_ide_updated_message else R.string.plugin_ide_published_message,
         outcome.version,
     )

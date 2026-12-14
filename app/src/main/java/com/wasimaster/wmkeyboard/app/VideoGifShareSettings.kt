@@ -2,11 +2,11 @@ package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.VideoGifSharePrefs
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.core.util.VideoGifShareAlias
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

@@ -25,9 +25,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
 import com.wasimaster.wmkeyboard.core.input.composer.CjkDictDownloadManager
@@ -132,7 +133,7 @@ internal fun RimeEngineGroup(
                     }
                     val name = uri.lastPathSegment?.substringAfterLast('/')?.substringAfterLast(':') ?: "schemas"
                     val imported = RimeStore.import(filesDir, staged, name)
-                    context.getString(R.string.languages_rime_import_done, imported.schemas.joinToString(", ").ifEmpty { imported.name })
+                    context.safeString(R.string.languages_rime_import_done, imported.schemas.joinToString(", ").ifEmpty { imported.name })
                 } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                     context.getString(R.string.languages_rime_import_failed)
                 } finally {

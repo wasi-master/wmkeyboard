@@ -52,10 +52,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.core.settings.BottomRowHeightRange
@@ -698,7 +699,7 @@ internal fun AppearanceToolbarSettings(
                         if (ms == 0) {
                             context.getString(R.string.appearance_toolbar_hold_delay_system)
                         } else {
-                            context.getString(R.string.keypress_value_ms, ms)
+                            context.safeString(R.string.keypress_value_ms, ms)
                         }
                     },
                     info = stringResource(R.string.appearance_toolbar_hold_delay_info),

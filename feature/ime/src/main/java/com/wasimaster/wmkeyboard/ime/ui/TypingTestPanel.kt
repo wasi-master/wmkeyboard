@@ -73,8 +73,6 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -97,6 +95,9 @@ import com.wasimaster.wmkeyboard.core.tools.compareWord
 import com.wasimaster.wmkeyboard.core.tools.lastClusterStart
 import com.wasimaster.wmkeyboard.core.tools.typingConfigKey
 import com.wasimaster.wmkeyboard.core.tools.typingConfigLabel
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.TypingTestAction
@@ -1069,5 +1070,5 @@ internal fun typingHeaderBest(
 ): String? {
     val key = typingConfigKey(options.mode, options.duration, options.wordCount, languageId)
     val best = TypingBests.decode(options.bests)[key] ?: return null
-    return context.getString(R.string.ime_typing_best_info, best.roundToInt())
+    return context.safeString(R.string.ime_typing_best_info, best.roundToInt())
 }

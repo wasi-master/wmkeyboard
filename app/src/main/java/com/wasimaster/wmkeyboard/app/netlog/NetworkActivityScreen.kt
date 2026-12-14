@@ -6,6 +6,9 @@ import com.wasimaster.wmkeyboard.core.settings.providerCredentials
 import android.content.Intent
 import android.text.format.DateUtils
 import android.text.format.Formatter
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.core.util.AppToast as Toast
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.RepeatMode
@@ -66,8 +69,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
@@ -355,7 +356,7 @@ private fun HeroCard(
                     period = period,
                     colorOf = { looks.getValue(it).accent },
                     modifier = Modifier.padding(top = 16.dp).clearAndSetSemantics {
-                        contentDescription = context.getString(R.string.netlog_chart_desc, periodName, requests, size)
+                        contentDescription = context.safeString(R.string.netlog_chart_desc, periodName, requests, size)
                     },
                 )
                 Row(

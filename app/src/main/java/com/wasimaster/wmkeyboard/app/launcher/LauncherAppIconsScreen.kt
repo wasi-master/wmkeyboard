@@ -25,8 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.wasimaster.wmkeyboard.R
@@ -41,6 +39,8 @@ import com.wasimaster.wmkeyboard.app.WmRow
 import com.wasimaster.wmkeyboard.app.rememberSystemIconPacksOrNull
 import com.wasimaster.wmkeyboard.app.rememberSystemPackIcon
 import com.wasimaster.wmkeyboard.app.systemPackLabel
+import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
+import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.icons.SystemIconPack
 import com.wasimaster.wmkeyboard.core.icons.SystemIconPacks
