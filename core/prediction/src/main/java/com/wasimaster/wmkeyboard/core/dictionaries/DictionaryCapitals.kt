@@ -128,6 +128,13 @@ object DictionaryCapitals {
         return fold(words, words.size).capitals
     }
 
+    /**
+     * The shapes the first [count] of [words], a list that writes capitals,
+     * have for the words [holds] says another list has.
+     */
+    fun lent(words: Array<String?>, count: Int, turkic: Boolean = false, holds: (String) -> Boolean): Map<String, Int> =
+        shapesOf(words, count, turkic).filterKeys(holds)
+
     /** [shapes] as the trie `caps.wmdict` holds, or null when none is a capital. */
     fun trieOf(shapes: Map<String, Int>): PackedTrie? {
         val kept = shapes.filterValues { it > 0 }

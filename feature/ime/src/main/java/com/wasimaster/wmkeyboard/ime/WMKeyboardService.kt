@@ -7741,6 +7741,12 @@ open class WMKeyboardService : InputMethodService() {
                 DictionaryCatalog.DictionarySize.LARGE,
                 metered = metered,
             )
+            // A counted list from before 0.6.8 has no capitals of its own (#481).
+            WordlistDownloadManager.lendCapitals(
+                filesDir,
+                languages + languages.flatMap { settings.secondaryLanguages[it].orEmpty() },
+                metered = metered,
+            )
         }
     }
 

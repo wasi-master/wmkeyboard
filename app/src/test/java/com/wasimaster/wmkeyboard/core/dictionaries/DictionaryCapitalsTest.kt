@@ -50,12 +50,13 @@ class DictionaryCapitalsTest {
 
     @Test fun aCountedListTakesTheCuratedListsCapitals() {
         val curated = arrayOf<String?>("Haus", "Zeit", "Essen", "essen", "Zypern")
-        val lent = DictionaryCapitals.shapesOf(curated, curated.size)
         val own = arrayOf<String?>("haus", "zeit", "essen", "McDonald")
         val ownShapes = DictionaryCapitals.shapesOf(own, own.size)
         val list = PackedTrie.of(own.map { it!! to 10 })
 
-        val capitals = DictionaryCapitals.trieOf(lent.filterKeys(list::contains) + ownShapes)!!
+        val lent = DictionaryCapitals.lent(curated, curated.size) { list.contains(it) }
+
+        val capitals = DictionaryCapitals.trieOf(lent + ownShapes)!!
 
         assertEquals("Haus", DictionaryCapitals.spelling(capitals, "haus"))
         assertEquals("Zeit", DictionaryCapitals.spelling(capitals, "zeit"))

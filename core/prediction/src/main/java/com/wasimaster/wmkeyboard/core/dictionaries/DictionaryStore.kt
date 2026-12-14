@@ -26,6 +26,7 @@ object DictionaryStore {
 
     private const val FILE_NAME = "main.wmdict"
     private const val CAPITALS_NAME = "caps.wmdict"
+    private const val CAPITALS_LENT_NAME = "caps.lent"
     private const val SPELLINGS_NAME = "spellings.wmdict"
     private const val PHONETIC_NAME = "phonetic.wmpi"
     private const val COMPOUNDS_NAME = "compounds.wmdict"
@@ -49,6 +50,19 @@ object DictionaryStore {
      */
     fun capitalsFile(filesDir: File, langId: String): File =
         File(File(root(filesDir), langId), CAPITALS_NAME)
+
+    /**
+     * Whether [langId]'s counted list has been through the capitals of the
+     * language's AOSP list, whatever that gave it
+     * ([WordlistDownloadManager.lendCapitals]).
+     */
+    fun capitalsLent(filesDir: File, langId: String): Boolean =
+        File(File(root(filesDir), langId), CAPITALS_LENT_NAME).exists()
+
+    fun markCapitalsLent(filesDir: File, langId: String, lent: Boolean) {
+        val marker = File(File(root(filesDir), langId), CAPITALS_LENT_NAME)
+        runCatching { if (lent) marker.createNewFile() else marker.delete() }
+    }
 
     /**
      * Every cased spelling of [langId]'s downloaded list, kept as written (see
@@ -115,6 +129,7 @@ object DictionaryStore {
         File(dir, FILE_NAME).delete()
         File(dir, "$FILE_NAME.part").delete()
         File(dir, CAPITALS_NAME).delete()
+        File(dir, CAPITALS_LENT_NAME).delete()
         File(dir, SPELLINGS_NAME).delete()
         File(dir, PHONETIC_NAME).delete()
         File(dir, "$PHONETIC_NAME.part").delete()
@@ -185,7 +200,9 @@ object DictionaryStore {
             val file = downloadedFile(filesDir, langId)
             var h = acc * 31 + langId.hashCode()
             h = h * 31 + file.length().toInt()
-            h * 31 + file.lastModified().toInt()
+            h = h * 31 + file.lastModified().toInt()
+            // Its capitals can arrive after it ([WordlistDownloadManager.lendCapitals]).
+            h * 31 + capitalsFile(filesDir, langId).length().toInt()
         }
 
     /**

@@ -147,6 +147,9 @@ object WordlistDownloadManager {
     /** Name of the marker a user's Delete leaves, so [ensure] does not undo it. */
     private const val DECLINED_NAME = "declined"
 
+    /** What [lendCapitals] runs under, so a download asked for meanwhile waits its turn. */
+    private const val LENDING_PREFIX = "capitals:"
+
     private val _states = MutableStateFlow<Map<String, DownloadStatus>>(emptyMap())
 
     /** Entry id -> status for every catalog entry touched so far. */
@@ -389,19 +392,12 @@ object WordlistDownloadManager {
         val turkic = TurkicCase.applies(langId)
         val own = DictionaryCapitals.shapesOf(list.words, list.count, turkic)
         val trie = PackedTrie.of(list.words, list.frequencies, list.count)
-        val lent = cased?.let { DictionaryCapitals.shapesOf(it.words, it.count, turkic) }
-            .orEmpty()
-            .filterKeys(trie::contains)
+        val lent = cased?.let { DictionaryCapitals.lent(it.words, it.count, turkic, trie::contains) }.orEmpty()
         val capitals = DictionaryCapitals.trieOf(lent + own)
         part.outputStream().use { PackedTrieCodec.write(trie, it) }
-        val file = DictionaryStore.capitalsFile(filesDir, langId)
-        // Empty when the list has no capitals: the file is also the mark that
-        // this list is keyed in lower case, which [foldCapitals] reads.
-        // Renamed into place, never written over: the keyboard may have the
-        // old one mapped, and a mapped file cut short under its reader faults.
-        val scratch = File(file.path + ".part")
-        scratch.outputStream().use { out -> capitals?.let { PackedTrieCodec.write(it, out) } }
-        if (!scratch.renameTo(file)) scratch.delete()
+        writeCapitals(filesDir, langId, capitals)
+        // Says [lendCapitals] has nothing left to fetch for this list.
+        DictionaryStore.markCapitalsLent(filesDir, langId, lent = cased != null)
         val spellingsFile = DictionaryStore.spellingsFile(filesDir, langId)
         if (spellings == null) {
             spellingsFile.delete()
@@ -411,6 +407,72 @@ object WordlistDownloadManager {
             if (!spellingsScratch.renameTo(spellingsFile)) spellingsScratch.delete()
         }
         return trie
+    }
+
+    /**
+     * Puts [capitals] beside [langId]'s list. Empty when the list has none:
+     * the file is also the mark that the list is keyed in lower case, which
+     * [foldCapitals] reads. Renamed into place, never written over: the
+     * keyboard may have the old one mapped, and a mapped file cut short under
+     * its reader faults.
+     */
+    private fun writeCapitals(filesDir: File, langId: String, capitals: PackedTrie?) {
+        val file = DictionaryStore.capitalsFile(filesDir, langId)
+        val scratch = File(file.path + ".part")
+        scratch.outputStream().use { out -> capitals?.let { PackedTrieCodec.write(it, out) } }
+        if (!scratch.renameTo(file)) scratch.delete()
+    }
+
+    /**
+     * Gives the counted lists already on the device the capitals a download
+     * of them brings along today ([fetchCasedList]): one from 0.6.7 or before,
+     * or one whose second fetch failed, wrote every German noun in lower case
+     * until it was downloaded again by hand (#481). Only the AOSP list is
+     * fetched, about a megabyte, and the words on disk stay as they are.
+     *
+     * Asked beside [ensure], under the same setting. One list at a time, and
+     * never while something else downloads: the next call finds the rest.
+     */
+    fun lendCapitals(filesDir: File, langIds: Collection<String>, metered: Boolean = false) {
+        for (langId in langIds.distinct()) {
+            val capitals = DictionaryStore.capitalsFile(filesDir, langId)
+            // Absent: [foldCapitals] has not been through yet.
+            if (!capitals.exists() || capitals.length() > 0 || DictionaryStore.capitalsLent(filesDir, langId)) continue
+            if (!DictionaryStore.isDownloaded(filesDir, langId)) continue
+            // No source on record: a list from before there were two.
+            val entry = DictionaryCatalog.byId(DictionaryStore.sourceEntryId(filesDir, langId) ?: langId) ?: continue
+            val cased = casedEntry(entry) ?: continue
+            if (metered && cased.approxGzBytes > DictionaryCatalog.METERED_LIST_BYTES) continue
+            val jobId = LENDING_PREFIX + langId
+            synchronized(lock) {
+                if (activeId != null || jobId in givenUp) return@synchronized
+                activeId = jobId
+                activeJob = scope.launch { lend(filesDir, entry, cased, jobId) }
+            }
+        }
+    }
+
+    private suspend fun lend(filesDir: File, entry: DictionaryEntry, cased: DictionaryEntry, jobId: String) {
+        val langId = entry.languageId
+        try {
+            val spelled = fetchEntries(cased, Int.MAX_VALUE, DictionaryStore.partFile(filesDir, langId), statusId = null)
+            // Deleted meanwhile: nothing to lend to.
+            val list = MappedTrie.open(DictionaryStore.downloadedFile(filesDir, langId)) ?: return
+            val shapes = DictionaryCapitals.lent(spelled.words, spelled.count, TurkicCase.applies(langId), list::contains)
+            writeCapitals(filesDir, langId, DictionaryCapitals.trieOf(shapes))
+            DictionaryStore.markCapitalsLent(filesDir, langId, lent = true)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            synchronized(lock) { givenUp += jobId }
+        } catch (_: OutOfMemoryError) {
+            synchronized(lock) { givenUp += jobId }
+        } finally {
+            synchronized(lock) {
+                activeId = null
+                beginNext()
+            }
+        }
     }
 
     /**
@@ -671,10 +733,7 @@ object WordlistDownloadManager {
      * cannot be fetched, the list that was asked for installs without it.
      */
     private suspend fun fetchCasedList(entry: DictionaryEntry, part: File): Wordlist? {
-        if (entry.source != WordlistSource.FREQUENCY) return null
-        val curated = DictionaryCatalog.forLanguage(entry.languageId).filter { it.source == WordlistSource.AOSP }
-        // The same region's where there is one (Portuguese, English).
-        val cased = curated.firstOrNull { it.variantRes == entry.variantRes } ?: curated.firstOrNull() ?: return null
+        val cased = casedEntry(entry) ?: return null
         return try {
             fetchEntries(cased, Int.MAX_VALUE, part, statusId = entry.id)
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -684,17 +743,25 @@ object WordlistDownloadManager {
         }
     }
 
+    /** The AOSP list that has the capitals the counted list [entry] lacks. */
+    private fun casedEntry(entry: DictionaryEntry): DictionaryEntry? {
+        if (entry.source != WordlistSource.FREQUENCY) return null
+        val curated = DictionaryCatalog.forLanguage(entry.languageId).filter { it.source == WordlistSource.AOSP }
+        // The same region's where there is one (Portuguese, English).
+        return curated.firstOrNull { it.variantRes == entry.variantRes } ?: curated.firstOrNull()
+    }
+
     /**
      * Streams the remote gzip list and returns its first [wordCap] usable
      * entries, aborting the transfer once the cap is hit. A flat list, one
      * with no frequencies to be sorted by, comes back whole. Progress goes to
-     * [statusId]'s row.
+     * [statusId]'s row, or nowhere when it is null.
      */
     private suspend fun fetchEntries(
         entry: DictionaryEntry,
         wordCap: Int,
         part: File,
-        statusId: String = entry.id,
+        statusId: String? = entry.id,
     ): Wordlist {
         part.parentFile?.mkdirs()
         val free = StatFs(part.parentFile!!.path).availableBytes
@@ -732,7 +799,7 @@ object WordlistDownloadManager {
                     val now = System.currentTimeMillis()
                     if (now - lastUpdate >= PROGRESS_INTERVAL_MS) {
                         lastUpdate = now
-                        set(statusId, DownloadStatus.Downloading(counting.bytesRead, total))
+                        if (statusId != null) set(statusId, DownloadStatus.Downloading(counting.bytesRead, total))
                     }
                 }
             }
