@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.app
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import com.wasimaster.wmkeyboard.core.fonts.FontFile
 import com.wasimaster.wmkeyboard.core.fonts.FontImportResult
+import com.wasimaster.wmkeyboard.core.theme.pictureFileTag
 import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.core.util.safeQuantityString
@@ -8946,7 +8947,7 @@ private fun importKeyOverrideTexture(
     overrideId: String,
     uri: android.net.Uri,
 ): String? {
-    val tag = "keytex_" + overrideId.filter { it.isLetterOrDigit() }.ifEmpty { "k" }
+    val tag = "keytex_" + pictureFileTag(overrideId)
     return importThemeImage(context, "${themeId}_$tag", uri)
 }
 

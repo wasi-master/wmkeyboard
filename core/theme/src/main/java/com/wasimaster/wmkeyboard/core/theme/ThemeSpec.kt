@@ -1481,16 +1481,25 @@ fun ThemeSpec.withEmbeddedImages(): ThemeSpec {
 }
 
 /**
+ * [id], a key's or an icon slot's, as a piece of a file name. Letters and
+ * digits stay; anything else becomes its code between underscores, so `,` is
+ * `_2c_`. Two ids never share a name: the comma and the full stop once both
+ * came out as `k`, and the last of them written was the K key's picture too.
+ */
+fun pictureFileTag(id: String): String = buildString {
+    for (c in id) {
+        if (c.isLetterOrDigit()) append(c) else append('_').append(c.code.toString(radix = 16)).append('_')
+    }
+}
+
+/**
  * The key overrides [withExtractedImages] points at the files it writes.
  * Split out, with [extractedKeyIcons], to keep that method inside its dex
  * budget.
  */
 private fun ThemeSpec.extractedKeyOverrides(write: (String, String?) -> String?): Map<String, KeyOverride> =
     keyOverrides.mapValues { (key, override) ->
-        // The map key is a letter or an action name, so it is safe in a
-        // filename once the non-word characters are out of it — the only
-        // ids that carry any are hand-written ones.
-        val tag = key.filter { it.isLetterOrDigit() }.ifEmpty { "k" }
+        val tag = pictureFileTag(key)
         override.copy(
             texture = write(
                 "${id}_keytex_$tag.img",
@@ -1515,7 +1524,7 @@ private fun ThemeSpec.extractedKeyIcons(write: (String, String?) -> String?): Ma
         .filter { it.startsWith(ASSET_KEY_ICON_PREFIX) }
         .mapNotNull { key ->
             val slot = key.removePrefix(ASSET_KEY_ICON_PREFIX)
-            val tag = slot.filter { it.isLetterOrDigit() }.ifEmpty { "i" }
+            val tag = pictureFileTag(slot)
             write("${id}_keyicon_$tag.img", assets[key])?.let { slot to it }
         }
     return if (extracted.isEmpty()) keyIcons else extracted.toMap()

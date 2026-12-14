@@ -131,6 +131,14 @@ class KeyOverrideStylesTest {
     }
 
     @Test
+    fun `no two keys write their pictures to the same file`() {
+        val ids = listOf("k", "i", ",", ".", "?", "2c", "ENTER", "EDIT_LEFT", "EDITLEFT", "key.enter", "keyenter")
+        assertEquals(ids.size, ids.map(::pictureFileTag).toSet().size)
+        assertEquals("k", pictureFileTag("k"))
+        assertEquals("_2c_", pictureFileTag(","))
+    }
+
+    @Test
     fun `a reseed keeps every single-key style`() {
         val reseeded = styled().reseeded(0xFF3366AA, dark = false)
         assertEquals(styled().keyOverrides, reseeded.keyOverrides)
