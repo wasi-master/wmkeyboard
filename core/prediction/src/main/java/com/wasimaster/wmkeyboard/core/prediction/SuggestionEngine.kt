@@ -713,7 +713,10 @@ class SuggestionEngine(
             correctionStats.penalty(taps.typed, text) == CorrectionStats.Penalty.NONE
         val apply = found.getOrNull(0)?.let(::readingCase)?.takeIf(::usable)
         val text = apply ?: found.getOrNull(1)?.let(::readingCase)?.takeIf(::usable) ?: return null
-        return Revision(wrong, matchCase(wrong, text), followers, sure = apply != null)
+        // A word left whole at the space is not broken up here either.
+        val broken = apply != null && ' ' in apply && judgedWords.size == 1 &&
+            (writesCompounds() || breaksUp(taps.typed, apply, taps.points))
+        return Revision(wrong, matchCase(wrong, text), followers, sure = apply != null && !broken)
     }
 
     /**
@@ -10034,7 +10037,8 @@ class SuggestionEngine(
         // spaces put back they came out as *hier hergestellt* and, a letter
         // changed on the way, *zweihundert achtundzwanzig*. In a compounding
         // language a reading that splits the buffer is offered, not applied.
-        if (apply != null && ' ' in apply && writesCompounds()) {
+        // So is one that breaks up a long word with nothing to show for it.
+        if (apply != null && ' ' in apply && (writesCompounds() || breaksUp(lower, apply, points))) {
             offer = apply
             apply = null
         }
@@ -10228,6 +10232,25 @@ class SuggestionEngine(
      * more often than two words with the space left out.
      */
     private fun writesCompounds(): Boolean = baseLanguage(primaryLanguageId) in COMPOUNDING_LANGUAGES
+
+    /**
+     * Whether [reading] breaks the long word [typed] into pieces nothing
+     * vouches for ([BrokenWords]), [points] being its taps as [pointsOf] has
+     * them. Only in the languages that build their long words from endings.
+     */
+    private fun breaksUp(typed: String, reading: String, points: FloatArray?): Boolean {
+        if (baseLanguage(primaryLanguageId) !in BrokenWords.LANGUAGES) return false
+        return BrokenWords.isBroken(
+            typed,
+            reading,
+            knownPair = { left, right -> knownPhrase(left.lowered(), right.lowered()) },
+            barTap = { at ->
+                val y = points?.getOrNull(at * 2 + 1)
+                val center = touchModelField?.center(typed[at])
+                y != null && center != null && typed[at] in spaceAdjacentKeys && y - center.y >= SPACE_SLIP_MIN_DROP
+            },
+        )
+    }
 
     /** A reading that spends slips and a real edit together. */
     private fun mixesSlips(c: FuzzyBeamSearch.ScoredCandidate): Boolean = c.slips > 0 && c.edits > c.slips
