@@ -35,6 +35,7 @@
 
     <!-- Screen reader label for the hold on the Undo button. -->
     <string name="top_bar_undo_more_desc">More ways to undo</string>
+    <string name="top_bar_more_desc">More buttons</string>
     <string name="top_bar_nothing_to_redo">There is nothing to redo.</string>
     <string name="top_bar_recent_pages_empty">No pages visited yet</string>
     <!-- Screen reader label of the What's new button while the new settings bar is up. -->

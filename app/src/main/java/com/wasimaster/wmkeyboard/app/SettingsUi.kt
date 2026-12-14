@@ -2627,6 +2627,12 @@ internal fun WmCollapsingTopBar(
     subtitleMaxLines: Int = 1,
     badge: (@Composable () -> Unit)? = null,
     badgeInBar: Boolean = false,
+    /**
+     * Buttons that take whatever room [actions] leaves in the bar, told how
+     * much that is: the user's quick buttons, which fold the ones that do not
+     * fit behind a menu rather than push search off the screen (#1690).
+     */
+    quickActions: (@Composable (Dp) -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val density = LocalDensity.current
@@ -2783,7 +2789,15 @@ internal fun WmCollapsingTopBar(
                     )
                 }
             }
-            Spacer(Modifier.weight(1f))
+            // The weighted child is measured last, so it gets what the rest of
+            // the bar did not need.
+            if (quickActions == null) {
+                Spacer(Modifier.weight(1f))
+            } else {
+                BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    Row(verticalAlignment = Alignment.CenterVertically) { quickActions(maxWidth) }
+                }
+            }
             actions()
         }
         val pose = HeadingPose(
@@ -2811,11 +2825,15 @@ internal fun WmCollapsingTopBar(
         // pose, and for the icon lane in the expanded one, so a long title
         // ellipsises instead of sliding under either. The collapsed budget is
         // measured before the shrink, hence the divide.
-        val titleMax = minOf(
-            barWidth - startXDp - TitleInset,
-            (barWidth - CollapsedFurnitureWidth - topBarExtraWidth - if (keepIcon) barIconLane else 0.dp) /
-                collapsedScale,
-        ).coerceAtLeast(0.dp)
+        //
+        // With the bar full of quick buttons there is no collapsed room at all.
+        // The heading keeps its own width then and fades out as it folds away,
+        // rather than being squeezed to nothing in both poses (#1690).
+        val headingMax = barWidth - startXDp - TitleInset
+        val barMax = (barWidth - CollapsedFurnitureWidth - topBarExtraWidth - if (keepIcon) barIconLane else 0.dp) /
+            collapsedScale
+        val titleInBar = barMax >= MinBarTitleWidth
+        val titleMax = (if (titleInBar) minOf(headingMax, barMax) else headingMax).coerceAtLeast(0.dp)
         Box(
             modifier = Modifier
                 .align(pose.alignment)
@@ -2829,6 +2847,7 @@ internal fun WmCollapsingTopBar(
                     val s = lerp(1f, collapsedScale, pose.fraction)
                     scaleX = s
                     scaleY = s
+                    if (!titleInBar) alpha = (1f - pose.fraction * 2f).coerceIn(0f, 1f)
                     // The anchor both poses share: the centred title keeps its
                     // middle, every other one its left edge.
                     transformOrigin = pose.origin
@@ -3278,12 +3297,12 @@ private fun WmScreenFrame(
                                 subtitleMaxLines = subtitleMaxLines,
                                 badge = badge,
                                 badgeInBar = badgeInBar,
+                                // The user's quick buttons first (#1579).
+                                quickActions = { room -> TopBarQuickButtons(route, room) },
                                 actions = {
                                     // Ahead of the screen's own, so an overflow
-                                    // menu keeps the bar's last place (#898).
-                                    // The user's quick buttons first (#1579),
-                                    // then search, if they kept it.
-                                    TopBarQuickButtons(route)
+                                    // menu keeps the bar's last place (#898):
+                                    // search, if they kept it, then the star.
                                     if (TopBarButton.SEARCH in LocalTopBarButtons.current) SettingsSearchButton(route)
                                     FavouritesButton(crumbTitle ?: title)
                                     // Shows only once this visit changed something (#1242).
@@ -3418,6 +3437,9 @@ private fun SettingsSearchButton(route: String?) {
         Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.home_search_desc))
     }
 }
+
+/** The narrowest a title is worth showing in the collapsed bar. */
+private val MinBarTitleWidth = 56.dp
 
 /** The settings search screen's route. */
 private const val SearchRoute = "search"
