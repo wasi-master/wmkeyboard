@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_addons_type_dictionary_label">నిఘంటువులు</string>
     <string name="core_addons_type_dictionary_singular_label">నిఘంటువు</string>
+    <string name="core_addons_type_dynamic_stickers_label">డైనమిక్ స్టిక్కర్లు</string>
+    <string name="core_addons_type_dynamic_stickers_singular_label">డైనమిక్ స్టిక్కర్ ప్యాక్</string>
     <string name="core_addons_type_emoji_font_label">ఎమోజి ఫాంట్‌లు</string>
     <string name="core_addons_type_emoji_font_singular_label">ఎమోజి ఫాంట్</string>
     <string name="core_addons_type_emoji_keywords_label">ఎమోజి కీవర్డ్స్</string>

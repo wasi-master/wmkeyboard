@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">De tekens die de AltGr-toets op een computer typt, staan op indrukken en vasthouden van dezelfde toetsen.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">De letterslaag had geen verwijder-toets. De app heeft er een toegevoegd.</string>
     <string name="core_lang_repair_enter_key_added">De letterlaag had geen enter-toets. De app heeft er een toegevoegd.</string>
     <string name="core_lang_repair_field_key_deleted">De app heeft een paneelcomponent verwijderd uit de %1$s-laag. Componenten werken alleen in een paneellay-out.</string>
+    <string name="core_lang_repair_group_bad_name">De tekengroep %1$s heeft een naam met andere tekens dan letters, cijfers, _ en -. De app heeft deze verwijderd.</string>
+    <string name="core_lang_repair_group_empty">De tekengroep %1$s bevatte geen tekens. De app heeft deze verwijderd.</string>
+    <string name="core_lang_repair_group_trimmed">De tekengroep %1$s had %2$d tekens. De app behoudt de eerste %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">De indeling had %1$d tekengroepen. De app behoudt de eerste %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Een toets in de %1$s-laag staat voor %2$s. De app heeft ervoor gezorgd dat deze %3$s typt.</string>
     <string name="core_lang_repair_key_letters_dropped">Een toets in de %1$s-laag gaf %2$s op als de letters waarvoor deze staat. Dat zijn geen letters, dus de app heeft er een gewone toets van gemaakt.</string>
     <string name="core_lang_repair_key_span_clamped">Een toets in de %1$s-laag besloeg %2$d rijen. De app heeft dit aangepast naar %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Een rij in de %1$s-laag had %2$d toets. De app behoudt de eerste %3$d.</item>
         <item quantity="other">Een rij in de %1$s-laag had %2$d toetsen. De app behoudt de eerste %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Sommige extra rijpagina\'s op de %1$s-laag zijn verwijderd. Hun rij is verdwenen, heeft een hoge toets of de pagina had geen toetsen.</string>
     <string name="core_lang_repair_row_scaled">Een rij in de %1$s-laag was %2$s eenheden breed. De app heeft de toetsen kleiner gemaakt zodat de rij past.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">De %1$s-laag had %2$d rij. De app behoudt de eerste %3$d.</item>
         <item quantity="other">De %1$s-laag had %2$d rijen. De app behoudt de eerste %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Typregel %1$d heeft %2$s, wat geen groep benoemt. De app heeft de regel verwijderd.</string>
+    <string name="core_lang_repair_rule_empty">Typregel %1$d had geen patroon. De app heeft deze verwijderd.</string>
+    <string name="core_lang_repair_rule_no_slot">Typregel %1$d schrijft %2$s terug, wat niet overeenkomt met het patroon. De app heeft de regel verwijderd.</string>
+    <string name="core_lang_repair_rule_set_unknown">Deze versie van de app heeft geen regelset genaamd %1$s. De app heeft deze uit de lay-out verwijderd.</string>
+    <string name="core_lang_repair_rule_too_long">Typregel %1$d kwam overeen met meer dan %2$d tekens. De app heeft deze verwijderd.</string>
+    <string name="core_lang_repair_rule_uneven_map">Typregel %1$d koppelt %2$s, en de eerste groep heeft minder tekens dan de tweede. De app heeft de regel verwijderd.</string>
+    <string name="core_lang_repair_rule_unknown_group">Typregel %1$d gebruikt de groep %2$s, die niet in de lay-out voorkomt. De app heeft de regel verwijderd.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">De lay-out had %1$d typregel. De app behoudt de eerste %2$d.</item>
+        <item quantity="other">De lay-out had %1$d typregels. De app behoudt de eerste %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">De letterlaag had geen spatiebalk. De app heeft er een toegevoegd.</string>
     <string name="core_lang_repair_unknown_key_deleted">De app heeft een toets in de %1$s-laag verwijderd. De actie \"%2$s\" is onbekend.</string>

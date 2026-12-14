@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data 的字符和短语，约 4.5 MB。酷音输入法引擎使用此数据进行转换；内置引擎不使用它。</string>
+    <string name="core_input_chewing_pack_title">注音词典</string>
     <string name="core_input_cjk_download_error_checksum">下载的文件已损坏。校验和不匹配。请重新下载。</string>
     <string name="core_input_cjk_download_error_http">服务器返回了 HTTP 状态码 %1$s。</string>
     <string name="core_input_cjk_download_error_network">下载失败。请检查您的网络连接并重试。</string>
@@ -64,6 +68,10 @@
         <item quantity="one">应用已将其读取为包含 %1$d 条词条的 .cin 表。输入代码，然后从建议栏中选择字符。</item>
         <item quantity="other">应用已将其读取为包含 %1$d 条词条的 .cin 表。输入代码，然后从建议栏中选择字符。</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">应用将其读取为带有 %1$d 条规则的 jquery.ime 输入法。按键会随着您的输入写入文本。</item>
+        <item quantity="other">应用将其读取为带有 %1$d 条规则的 jquery.ime 输入法。按键会随着您的输入写入文本。</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">应用已将其读取为包含 %1$d 条规则的 m17n 输入法。按键会在您输入时写入文本。</item>
         <item quantity="other">应用已将其读取为包含 %1$d 条规则的 m17n 输入法。按键会在您输入时写入文本。</item>
@@ -76,6 +84,8 @@
         <item quantity="one">应用已将其识别为包含 %1$d 条词条的 Rime 码表。输入代码，然后从建议栏中选择字符。</item>
         <item quantity="other">应用已将其识别为包含 %1$d 条词条的 Rime 码表。输入代码，然后从建议栏中选择字符。</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc 词典，包含来自 Mozc UT 词典的大约两百万个更多词汇。当选择“扩展”时，Mozc 引擎会使用此词典进行转换。</string>
+    <string name="core_input_mozc_extended_pack_title">Mozc 扩展词典</string>
     <string name="core_input_mozc_pack_subtitle">Mozc 自带的系统词典，包含连接代价、分词器和建议过滤器。Mozc 引擎使用此词典进行转换；内置引擎不使用它。</string>
     <string name="core_input_mozc_pack_title">Mozc 词典</string>
     <string name="core_input_rime_pack_base_subtitle">每个 RIME 方案都会使用的标点符号、符号、词频表以及简繁转换。随第一个方案一起下载。</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">粤拼 (Jyutping)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME 自带的拼音方案，包含用于反查的笔画方案。</string>
     <string name="core_input_rime_pack_luna_pinyin_title">朙月拼音</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall，运行假名汉字模型神经转换。CC BY-SA 4.0，作者为 Keita Miwa。</string>
+    <string name="core_input_zenz_pack_title">zenz 模型</string>
     <string name="core_input_zinnia_ja_pack_title">日文手写模型</string>
     <string name="core_input_zinnia_pack_subtitle">Tegaki 项目的 zinnia 模型，这是一款离线手写识别器，可读取 ML Kit 无法识别的中文和日文。</string>
     <string name="core_input_zinnia_zh_hans_pack_title">简体中文手写模型</string>

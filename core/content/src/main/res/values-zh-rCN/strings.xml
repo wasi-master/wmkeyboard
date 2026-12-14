@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">你的检测</string>
+    <string name="core_content_clip_entity_custom_tag">匹配</string>
     <string name="core_content_clip_entity_email_label">电子邮件地址</string>
     <string name="core_content_clip_entity_email_tag">电子邮件</string>
     <string name="core_content_clip_entity_otp_label">一次性验证码</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">等宽</string>
     <string name="core_content_selection_macro_chat_strike">删除线</string>
     <string name="core_content_selection_macro_colour">颜色</string>
+    <string name="core_content_selection_macro_convert_script">转换文字</string>
     <string name="core_content_selection_macro_copy">复制</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">数字</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">分享</string>
     <string name="core_content_selection_macro_sms">短信</string>
     <string name="core_content_selection_macro_snippet">代码片段</string>
+    <string name="core_content_selection_macro_stats">计数</string>
     <string name="core_content_selection_macro_strip_trackers">移除追踪器</string>
     <string name="core_content_selection_macro_switch_script">切换脚本</string>
     <string name="core_content_selection_macro_time_zones">时区</string>
@@ -207,6 +213,7 @@
         <item quantity="one">应用移除了 1 个键盘无法监视的触发器。其片段保留在列表中。</item>
         <item quantity="other">应用移除了 %1$d 个键盘无法监视的触发器。它们的片段保留在列表中。</item>
     </plurals>
+    <string name="core_content_snippet_text_bad_header">"以 === 开头，但不是完整的 === 触发 === 行。若要以 === 开头编写文本行，请改写为 \\===\n      "</string>
     <string name="core_content_snippet_text_bad_pattern">无法使用此模式：%1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s 不能是 %2$s</string>
     <string name="core_content_snippet_text_before_header">第一个 === 触发 === 行之前的文本。以一个触发器开始区块，或以 # 开始行</string>

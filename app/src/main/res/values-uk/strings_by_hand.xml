@@ -11,4 +11,5 @@
     <string name="search_kw_translate_server">openai сумісний selfhosted хостинг локальний llm ai модель ollama llama studio vllm localai чат завершення mozhi simplytranslate lingva translite libretranslate</string>
     <string name="spell_checker_name">Клавіатура WM</string>
     <string name="tooldetail_media_klipy_label">Ключ API KLIPY</string>
+    <string name="restore_point_subtitle">%1$s · %2$s</string>
 </resources>

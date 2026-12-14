@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Bæta við</string>
     <string name="common_auto">Sjálfvirkt</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Setja upp</string>
     <string name="common_installing">Set upp…</string>
     <string name="common_loading">Hleður…</string>
+    <string name="common_module_failed_data_saving">Gagnasparnaður hélt aftur af niðurhali á þeim hluta sem þetta þarfnast. Skiptu yfir í þráðlaust net eða slökktu á gagnasparnaði og reyndu aftur.</string>
+    <string name="common_module_failed_github_action">GitHub útgáfur</string>
+    <string name="common_module_failed_no_space">Síminn varð laus við pláss þegar hann sótti hlutann sem þetta þarfnast. Losaðu um pláss og reyndu aftur.</string>
+    <string name="common_module_failed_not_in_build">Þessi útgáfa inniheldur ekki hlutinn sem þetta þarfnast og getur ekki hlaðið honum niður.</string>
+    <string name="common_module_failed_not_on_server">Hlutinn sem þetta þarfnast er ekki á netþjóninum fyrir þessa útgáfu (HTTP %1$s), þannig að það mun ekki hjálpa að reyna aftur. Uppfærðu forritið og tilkynntu það ef nýjasta útgáfan gerir það sama.</string>
+    <string name="common_module_failed_online">Hlutinn sem þetta þarfnast náði ekki að hlaðast niður. Athugaðu tenginguna og reyndu aftur.</string>
+    <string name="common_module_failed_play">Google Play gat ekki hlaðið niður þeim hluta sem þetta þarfnast (villa %1$s). Reyndu aftur síðar; ef þetta heldur áfram að mistakast hleður GitHub útgáfan niður án Play.</string>
+    <string name="common_module_failed_play_busy">Google Play er upptekið við annað niðurhal fyrir WM-lyklaborðið (villa %1$s). Reyndu aftur þegar því lýkur; Stillingar › Um › Geymsla › Play Store einingar sýna hvað það hefur.</string>
+    <string name="common_module_failed_play_confirm">Google Play vill fá samþykki þitt áður en það hleður niður þeim hluta sem þetta þarfnast. Opnaðu stillingar WM Keyboard og það mun biðja um það.</string>
+    <string name="common_module_failed_play_denied">Google Play hafnaði niðurhalinu héðan (villa %1$s). Opnaðu stillingar WM lyklaborðsins og reyndu aftur þaðan sem Play leyfir það.</string>
+    <string name="common_module_failed_play_module">Google Play er ekki með afrit af þeim hluta sem þetta þarf fyrir þessa útgáfu í þessum síma (villa %1$s), þannig að það hjálpar ekki að reyna aftur. Uppfærðu WM lyklaborðið frá Play Store eða settu upp GitHub útgáfuna.</string>
+    <string name="common_module_failed_play_not_owned">Google Play neitaði að setja upp þann hluta sem þetta þarf í þessum síma (villa %1$s). Þetta gerist á sumum símum, jafnvel þegar WM Keyboard kom úr Play Store, og það er ekki eitthvað sem appið getur lagað. GitHub útgáfa af WM Keyboard halar þessum hlutum niður sjálf, án Play. Android gæti beðið þig um að fjarlægja þetta afrit áður en þあなたはsetur það upp, sem eyðir gögnunum þínum, svo taktu öryggisafrit fyrst í Aðgerðir og endurheimt. Fáðu það á https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Play Store vantar í þennan síma, er slökkt á því eða það er of gamalt til að hlaða niður nauðsynlegum hluta (villa %1$s). Uppfærðu Play Store forritið og skráðu þig inn, eða settu upp GitHub útgáfuna sem þarfnast ekki Play.</string>
+    <string name="common_module_failed_server">Niðurhalsþjónninn svaraði með villu (HTTP %1$s). Reyndu aftur eftir stund. Ef þú settir upp GitHub spegil í Stillingar › Persónuvernd › Niðurhal, prófaðu þá án hans.</string>
+    <string name="common_module_failed_wrong_file">Hlutinn sem þetta þarf var hlaðið niður, en þetta var ekki búist við skrá, þannig að henni var eytt. Reyndu aftur. Ef þetta endurtekur sig skaltu hreinsa GitHub-spegilinn í Stillingar › Persónuvernd › Niðurhal, eða prófa annað net.</string>
     <string name="common_more">Meira</string>
     <string name="common_next">Næsta</string>
     <string name="common_none">Ekkert</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Niðurhal</string>
     <string name="common_notify_channel_keyboard_body">Varanleg færsla í skugganum til að sýna lyklaborðið og losa það. Aðeins á meðan þú kveikir á því.</string>
     <string name="common_notify_channel_keyboard_title">Lyklaborðsstýringar</string>
+    <string name="common_notify_channel_missed_body">Vekjaraklukka sem hringdi án þess að einhver væri til að svara henni. Hún er áfram þar til þú strýkur henni í burtu.</string>
+    <string name="common_notify_channel_missed_title">Vantar vekjara</string>
     <string name="common_notify_channel_send_body">Upphleðsla eða niðurhal í Send files tólinu lauk á meðan lyklaborðið var falið, með tengli til að afrita og skrá sem tæki í nágrenninu sendi.</string>
     <string name="common_notify_channel_send_title">Senda og taka á móti skrám</string>
+    <string name="common_notify_channel_snoozed_body">Vekjaraklukka sem þú frestaðir, með tímanum sem hún hringir aftur og hnappi sem hættir við frestunina.</string>
+    <string name="common_notify_channel_snoozed_title">Blundar vekjaraklukkur</string>
     <string name="common_notify_channel_stopwatch_body">Skeiðklukkan á meðan hún keyrir eða er gerð hlé á, með hnöppum fyrir hringi, hlé og endurstillingu.</string>
     <string name="common_notify_channel_stopwatch_title">Skeiðklukka</string>
     <string name="common_notify_channel_updates_body">Ný útgáfa til uppsetningar, uppfærsla sem bíður eftir að þú ýtir á setja upp, og staðfesting þegar hún hefur verið sett upp.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Aðgengisþjónusta fyrir skiptiskjá</string>
     <string name="common_special_access_system_buttons_body">Android leyfir öðru forriti að taka skjáskot, fara til baka, eða opna nýleg forrit, forritaskúffuna, tilkynningaspjaldið eða fljótlegar stillingar eingöngu í gegnum aðgengisþjónustu. Með þessa þjónustu virka skjáskotsækið og fljótandi takkinn ýta á þessa kerfistakkar fyrir þig, sömu og leiðsögn Android og skuggi hafa. Skjáskot er vistað þar sem öll skjáskot fara. Þjónustan gerir ekki neitt á öðrum tímum. Hún les ekki skjáinn, fylgist ekki með því sem þú skrifar og geymir ekkert. Aðgengisskjár Android varar við öllu sem þjónusta sem þessi gæti gert. Þessi ýtir aðeins á kerfistakka þegar þú biður um það.</string>
     <string name="common_special_access_system_buttons_title">Aðgengisþjónusta fyrir kerfishnappa</string>
+    <string name="common_special_access_touch_mouse_body">Músarstilling snertiborðstækisins teiknar bendil yfir forritið og smellir þar sem hann bendir. Android leyfir öðru forriti að snerta skjáinn fyrir þig eingöngu í gegnum aðgengisþjónustu, nema Shizuku eða root sé uppsett fyrir lyklaborðið. Með þessa þjónustu virka verður smellur, skrun eða dráttur á snertiborðinu að smelli, stráki eða haldinni snertingu við bendilinn og þjónustan gerir ekki neitt á öðrum tímum. Hún les ekki skjáinn, fylgist ekki með því sem þú skrifar og geymir ekkert: lyklaborðið veit þegar hvar eigin bendill er. Aðgengisskjár Android varar við öllu sem þjónusta eins og þessi gæti gert. Þessi snertir aðeins skjáinn þar sem þú bendir, þegar þú smellir.</string>
+    <string name="common_special_access_touch_mouse_title">Aðgengisþjónusta fyrir snertimús</string>
     <string name="common_special_access_usage_body">Með notkunaraðgangi skráir lyklaborðið hvaða forrit var í forgrunni þegar þú afritaðir eitthvað. Það sýnir það forrit þegar þú ýtir á og heldur inni klippiborðinu. Lyklaborðið les forgrunnsforritið aðeins í því augnabliki sem afritað er. Það les ekki feril þinn eða hversu lengi þú notar forrit. Lyklaborðið geymir svarið með klippunni, eingöngu á tækinu þínu. Ekkert um forritanotkun þína fer úr tækinu. Stillingin er valfrjáls. Hún verður áfram slökkt þar til þú kveikir á henni.</string>
     <string name="common_special_access_usage_title">Aðgangur að notkun fyrir forrit sem nota úrklippuspjald</string>
     <string name="common_type_setting_value_desc">Sláðu inn gildi fyrir %1$s</string>

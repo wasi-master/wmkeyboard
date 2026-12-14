@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">افزودن</string>
     <string name="common_auto">خودکار</string>
@@ -46,6 +48,21 @@
     <string name="common_install">نصب</string>
     <string name="common_installing">در حال نصب...</string>
     <string name="common_loading">در حال بارگذاری...</string>
+    <string name="common_module_failed_data_saving">ذخیره‌سازی داده مانع بارگیری بخش مورد نیاز برای این کار شد. به وای‌فای متصل شوید یا ذخیره‌سازی داده را خاموش کنید، سپس دوباره امتحان کنید.</string>
+    <string name="common_module_failed_github_action">انتشارهای گیت‌هاب</string>
+    <string name="common_module_failed_no_space">حافظه تلفن هنگام دانلود بخش مورد نیاز پر شد. مقداری فضا خالی کنید و دوباره امتحان کنید.</string>
+    <string name="common_module_failed_not_in_build">این نسخه شامل بخش مورد نیاز برای این کار نیست و نمی‌تواند آن را بارگیری کند.</string>
+    <string name="common_module_failed_not_on_server">بخش مورد نیاز برای این نسخه روی سرور موجود نیست (خطای HTTP %1$s)، بنابراین تلاش مجدد کمکی نخواهد کرد. برنامه را به‌روزرسانی کنید و اگر جدیدترین نسخه نیز همین کار را کرد، آن را گزارش دهید.</string>
+    <string name="common_module_failed_online">بخشی که این نیاز دارد بارگیری نشد. اتصال را بررسی کنید و دوباره امتحان کنید.</string>
+    <string name="common_module_failed_play">گوگل‌پلی نتوانست بخش مورد نیاز این را دانلود کند (خطای %1$s). بعداً دوباره امتحان کنید؛ اگر همچنان با شکست مواجه شد، نسخه گیت‌هاب آن را بدون پلی دانلود می‌کند.</string>
+    <string name="common_module_failed_play_busy">گوگل‌پلی در حال بارگیری دیگری برای صفحه کلید WM است (خطای %1$s). پس از اتمام مجدد تلاش کنید؛ مسیر تنظیمات › درباره › حافظه ذخیره‌سازی › ماژول‌های فروشگاه‌پلی نشان می‌دهد چه چیزی دارد.</string>
+    <string name="common_module_failed_play_confirm">Google Play قبل از دانلود بخش مورد نیاز، تأیید شما را می‌خواهد. تنظیمات صفحه کلید WM را باز کنید تا درخواست کند.</string>
+    <string name="common_module_failed_play_denied">گوگل‌پلی بارگیری را از این مکان رد کرد (خطای %1$s). تنظیمات صفحه کلید WM را باز کنید و دوباره از آنجا که پلی اجازه می‌دهد، تلاش کنید.</string>
+    <string name="common_module_failed_play_module">Google Play هیچ کپی‌ای از بخشی که این نسخه برای این گوشی نیاز دارد ندارد (خطای %1$s)، بنابراین تلاش مجدد کمکی نخواهد کرد. صفحه کلید WM را از فروشگاه Play به‌روزرسانی کنید یا نسخه ساخت GitHub را نصب کنید.</string>
+    <string name="common_module_failed_play_not_owned">گوگل‌پلی از نصب بخش مورد نیاز این برنامه روی این گوشی خودداری کرد (خطای %1$s). این اتفاق در برخی گوشی‌ها رخ می‌دهد، حتی زمانی که صفحه‌کلید WM از پلی‌استور نصب شده باشد، و این چیزی نیست که برنامه بتواند آن را اصلاح کند. نسخه منتشر شده صفحه‌کلید WM در گیت‌هاب این بخش‌ها را خودش و بدون گوگل‌پلی بارگیری می‌کند. اندروید ممکن است از شما بخواهد قبل از نصب، این نسخه را حذف نصب کنید که این کار داده‌های شما را پاک می‌کند، بنابراین ابتدا در بخش پشتیبان‌گیری و بازیابی، نسخه پشتیبان تهیه کنید. آن را از https://github.com/wasi-master/wmkeyboard/releases دریافت کنید</string>
+    <string name="common_module_failed_play_store_old">فروشگاه پلی در این تلفن وجود ندارد، خاموش است یا برای دانلود بخش مورد نیاز خیلی قدیمی است (خطای %1$s). برنامه فروشگاه پلی را به‌روزرسانی کنید و وارد شوید، یا نسخه گیت‌هاب را نصب کنید که نیازی به پلی استور ندارد.</string>
+    <string name="common_module_failed_server">سرور دانلود با یک خطا پاسخ داد (خطای HTTP %1$s). مدتی دیگر دوباره تلاش کنید. اگر آینه‌ای از گیت‌هاب در تنظیمات › حریم خصوصی › دانلودها تنظیم کرده‌اید، بدون آن تلاش کنید.</string>
+    <string name="common_module_failed_wrong_file">بخشی که این مورد نیاز دارد بارگیری شد، اما فایل مورد انتظار نبود، بنابراین حذف شد. دوباره امتحان کنید. اگر تکرار شد، آینه‌ی گیت‌هاب را در تنظیمات › حریم خصوصی › بارگیری‌ها پاک کنید، یا شبکه دیگری را امتحان کنید.</string>
     <string name="common_more">بیشتر</string>
     <string name="common_next">بعدی</string>
     <string name="common_none">هیچ‌کدام</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">دانلودها</string>
     <string name="common_notify_channel_keyboard_body">یک ورودی دائمی در سایه برای نمایش صفحه‌کلید و جدا کردن آن. فقط زمانی که آن را روشن می‌کنید.</string>
     <string name="common_notify_channel_keyboard_title">کنترل‌های صفحه‌کلید</string>
+    <string name="common_notify_channel_missed_body">زنگ هشداری که به صدا درآمده و کسی نبوده که پاسخ دهد. تا زمانی که آن را نکشید، باقی می‌ماند.</string>
+    <string name="common_notify_channel_missed_title">هشدارهای از دست رفته</string>
     <string name="common_notify_channel_send_body">آپلود یا دانلودی از ابزار ارسال فایل زمانی که صفحه‌کلید مخفی بود به پایان رسید، همراه با پیوند جهت کپی کردن و فایلی که یک دستگاه در نزدیکی ارسال کرده است.</string>
     <string name="common_notify_channel_send_title">ارسال و دریافت فایل‌ها</string>
+    <string name="common_notify_channel_snoozed_body">زنگ هشداری که به تعویق انداخته‌اید، به همراه زمانی که دوباره زنگ می‌زند و دکمه‌ای که تعویق را پایان می‌دهد.</string>
+    <string name="common_notify_channel_snoozed_title">زنگ‌های به تعویق افتاده</string>
     <string name="common_notify_channel_stopwatch_body">کرنومتر در حال اجرا یا متوقف شده، با دکمه‌هایی برای ثبت دور، توقف موقت و بازنشانی.</string>
     <string name="common_notify_channel_stopwatch_title">کرنومتر</string>
     <string name="common_notify_channel_updates_body">یک نسخه جدید برای نصب، یک به‌روزرسانی که منتظر است تا دکمه نصب را بزنید، و تأییدیه پس از نصب.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">سرویس دسترسی‌پذیری برای صفحه تقسیم‌شده</string>
     <string name="common_special_access_system_buttons_body">اندروید به برنامه دیگری اجازه می‌دهد تا از طریق سرویس دسترسی، اسکرین‌شات بگیرد، به عقب بازگردد، یا برنامه‌های اخیر، کشوی برنامه‌ها، سایه اعلان‌ها یا تنظیمات سریع را باز کند. با روشن بودن این سرویس، ابزار اسکرین‌شات و دکمه شناور، دکمه‌های سیستمی را برای شما فشار می‌دهند؛ همان دکمه‌هایی که ناوبری و سایه خود اندروید دارند. اسکرین‌شات در جایی که تمام اسکرین‌شات‌ها ذخیره می‌شوند، ذخیره می‌گردد. این سرویس در هیچ زمان دیگری کاری انجام نمی‌دهد. صفحه را نمی‌خواند، آنچه را که تایپ می‌کنید تماشا نمی‌کند و چیزی را نگه نمی‌دارد. صفحه دسترسی اندروید در مورد هر کاری که چنین سرویسی می‌تواند انجام دهد هشدار می‌دهد. این یکی فقط زمانی که از آن بخواهید یک دکمه سیستم را فشار می‌دهد.</string>
     <string name="common_special_access_system_buttons_title">سرویس دسترسی‌پذیری برای دکمه‌های سیستم</string>
+    <string name="common_special_access_touch_mouse_body">حالت ماوس ابزار صفحه لمسی یک نشانگر روی برنامه می‌کشد و در جایی که اشاره می‌کند کلیک می‌کند. اندروید به برنامه دیگری اجازه می‌دهد تنها از طریق یک سرویس دسترس‌پذیری صفحه را برای شما لمس کند، مگر اینکه Shizuku یا روت برای صفحه کلید تنظیم شده باشد. با روشن بودن این سرویس، کلیک، اسکرول یا کشیدن روی صفحه لمسی به ضربه، کشیدن سریع یا لمس نگه داشته شده در محل نشانگر تبدیل می‌شود و سرویس در هیچ زمان دیگری کاری انجام نمی‌دهد. صفحه را نمی‌خواند، آنچه را که تایپ می‌کنید تماشا نمی‌کند و چیزی را نگه نمی‌دارد: صفحه کلید از قبل می‌داند نشانگر خودش کجاست. صفحه دسترس‌پذیری اندروید درباره هر کاری که سرویسی مانند این می‌تواند انجام دهد هشدار می‌دهد. این یکی فقط هنگامی که کلیک می‌کنید، صفحه را در جایی که اشاره می‌کنید لمس می‌کند.</string>
+    <string name="common_special_access_touch_mouse_title">سرویس دسترسی‌پذیری برای ماوس لمسی</string>
     <string name="common_special_access_usage_body">با دسترسی به استفاده، صفحه‌کلید ثبت می‌کند که هنگام کپی کردن چیزی، کدام برنامه در پیش‌زمینه بوده است. وقتی کلیپ را فشار داده و نگه می‌دارید، آن برنامه را نشان می‌دهد. صفحه‌کلید فقط در لحظه کپی، برنامه پیش‌زمینه را می‌خواند. این برنامه تاریخچه یا زمان استفاده شما در یک برنامه را نمی‌خواند. صفحه‌کلید پاسخ را همراه با کلیپ، فقط روی دستگاه شما نگه می‌دارد. هیچ اطلاعاتی درباره استفاده شما از برنامه‌ها از دستگاهتان خارج نمی‌شود. این تنظیم اختیاری است و تا زمانی که آن را روشن نکنید، خاموش می‌ماند.</string>
     <string name="common_special_access_usage_title">دسترسی به استفاده برای برنامه‌های منبع کلیپ‌بورد</string>
     <string name="common_type_setting_value_desc">مقداری برای %1$s تایپ کنید</string>

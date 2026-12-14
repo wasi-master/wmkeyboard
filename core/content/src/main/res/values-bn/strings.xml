@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">আপনার সনাক্তকরণ</string>
+    <string name="core_content_clip_entity_custom_tag">মিল</string>
     <string name="core_content_clip_entity_email_label">ইমেল ঠিকানা</string>
     <string name="core_content_clip_entity_email_tag">ইমেল</string>
     <string name="core_content_clip_entity_otp_label">ওয়ান-টাইম কোড</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">মোনো</string>
     <string name="core_content_selection_macro_chat_strike">স্ট্রাইক</string>
     <string name="core_content_selection_macro_colour">রঙ</string>
+    <string name="core_content_selection_macro_convert_script">স্ক্রিপ্ট রূপান্তর করুন</string>
     <string name="core_content_selection_macro_copy">কপি করুন</string>
     <string name="core_content_selection_macro_deepl_write">DeepL রাইট</string>
     <string name="core_content_selection_macro_digits_latin">সংখ্যাসমূহ</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">শেয়ার করুন</string>
     <string name="core_content_selection_macro_sms">মেসেজ</string>
     <string name="core_content_selection_macro_snippet">স্নিপেট</string>
+    <string name="core_content_selection_macro_stats">গণনা</string>
     <string name="core_content_selection_macro_strip_trackers">ট্র্যাকারগুলি সরান</string>
     <string name="core_content_selection_macro_switch_script">স্ক্রিপ্ট পরিবর্তন করুন</string>
     <string name="core_content_selection_macro_time_zones">জোনস</string>

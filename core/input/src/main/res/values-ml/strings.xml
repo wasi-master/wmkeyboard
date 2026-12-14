@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data-യുടെ അക്ഷരങ്ങളും ശൈലികളും, ഏകദേശം 4.5 MB. ച്യൂയിംഗ് എഞ്ചിൻ ഇതിനൊപ്പം കൺവെർട്ട് ചെയ്യുന്നു; ബിൽറ്റ്-ഇൻ എഞ്ചിൻ ഇത് ഉപയോഗിക്കുന്നില്ല.</string>
+    <string name="core_input_chewing_pack_title">ചൂയിംഗ് നിഘണ്ടു</string>
     <string name="core_input_cjk_download_error_checksum">ഡൗൺലോഡ് ചെയ്ത ഫയൽ കേടായിരിക്കുന്നു. അതിന്റെ ചെക്ക്സം പൊരുത്തപ്പെടുന്നില്ല. ഡൗൺലോഡ് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="core_input_cjk_download_error_http">സെർവർ HTTP സ്റ്റാറ്റസ് %1$s നൽകി.</string>
     <string name="core_input_cjk_download_error_network">ഡൗൺലോഡ് പരാജയപ്പെട്ടു. നിങ്ങളുടെ കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">ആപ്പ് ഇതൊരു .cin ടേബിളായി വായിച്ചു, അതിൽ %1$d എൻട്രി ഉണ്ട്. ഒരു കോഡ് ടൈപ്പ് ചെയ്ത്, നിർദ്ദേശ ബാറിൽ നിന്ന് അക്ഷരം തിരഞ്ഞെടുക്കുക.</item>
         <item quantity="other">ആപ്പ് ഇതൊരു .cin ടേബിളായി വായിച്ചു, അതിൽ %1$d എൻട്രികൾ ഉണ്ട്. ഒരു കോഡ് ടൈപ്പ് ചെയ്ത്, നിർദ്ദേശ ബാറിൽ നിന്ന് അക്ഷരം തിരഞ്ഞെടുക്കുക.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">ആപ്പ് ഇതിനെ %1$d നിയമമുള്ള ഒരു jquery.ime ഇൻപുട്ട് രീതിയായി വായിച്ചു. നിങ്ങൾ ടൈപ്പ് ചെയ്യുമ്പോൾ കീകൾ ടെക്സ്റ്റ് എഴുതുന്നു.</item>
+        <item quantity="other">ആപ്പ് ഇതിനെ %1$d നിയമങ്ങളുള്ള ഒരു jquery.ime ഇൻപുട്ട് രീതിയായി വായിച്ചു. നിങ്ങൾ ടൈപ്പ് ചെയ്യുമ്പോൾ കീകൾ ടെക്സ്റ്റ് എഴുതുന്നു.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">ആപ്പ് ഇതിനെ %1$d റൂളുള്ള ഒരു m17n ഇൻപുട്ട് രീതിയായി വായിച്ചു. നിങ്ങൾ ടൈപ്പ് ചെയ്യുമ്പോൾ കീകൾ ടെക്സ്റ്റ് എഴുതുന്നു.</item>
         <item quantity="other">ആപ്പ് ഇതിനെ %1$d റൂളുകളുള്ള ഒരു m17n ഇൻപുട്ട് രീതിയായി വായിച്ചു. നിങ്ങൾ ടൈപ്പ് ചെയ്യുമ്പോൾ കീകൾ ടെക്സ്റ്റ് എഴുതുന്നു.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">ആപ്പ് ഇതിനെ %1$d എൻട്രിയുള്ള ഒരു Rime കോഡ് ടേബിളായി വായിച്ചു. ഒരു കോഡ് ടൈപ്പ് ചെയ്യുക, തുടർന്ന് നിർദ്ദേശ സ്ട്രിപ്പിൽ നിന്ന് അക്ഷരം തിരഞ്ഞെടുക്കുക.</item>
         <item quantity="other">ആപ്പ് ഇതിനെ %1$d എൻട്രികളുള്ള ഒരു Rime കോഡ് ടേബിളായി വായിച്ചു. ഒരു കോഡ് ടൈപ്പ് ചെയ്യുക, തുടർന്ന് നിർദ്ദേശ സ്ട്രിപ്പിൽ നിന്ന് അക്ഷരം തിരഞ്ഞെടുക്കുക.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc UT നിഘണ്ടുകളിൽ നിന്നുള്ള ഏകദേശം ഇരുപത് ലക്ഷം അധിക വാക്കുകളുള്ള Mozc-ന്റെ നിഘണ്ടു. എക്സ്റ്റൻഡഡ് തിരഞ്ഞെടുക്കുമ്പോൾ Mozc എഞ്ചിൻ ഇതുപയോഗിച്ച് പരിവർത്തനം ചെയ്യുന്നു.</string>
+    <string name="core_input_mozc_extended_pack_title">മോസ്ക് വിപുലീകരിച്ച നിഘണ്ടു</string>
     <string name="core_input_mozc_pack_subtitle">മോസ്കിന്റെ സ്വന്തം സിസ്റ്റം നിഘണ്ടു, അതിന്റെ കണക്ഷൻ ചെലവുകൾ, സെഗ്‌മെന്റർ, നിർദ്ദേശ ഫിൽട്ടർ എന്നിവയോടൊപ്പം. മോസ്ക് എൻജിൻ ഇത് ഉപയോഗിച്ചാണ് പരിവർത്തനം ചെയ്യുന്നത്; ഇൻ-ബിൽറ്റ് എൻജിൻ ഇത് ഉപയോഗിക്കുന്നില്ല.</string>
     <string name="core_input_mozc_pack_title">മോസ്ക് നിഘണ്ടു</string>
     <string name="core_input_rime_pack_base_subtitle">ഓരോ RIME സ്‌കീമും ഉപയോഗിക്കുന്ന വിരാമചിഹ്നങ്ങൾ, ചിഹ്നങ്ങൾ, വാക്ക്-ആവൃത്തി പട്ടിക, ലളിതവും പരമ്പരാഗതവുമായ പരിവർത്തനം എന്നിവ ഇതിൽ ഉൾപ്പെടുന്നു. ആദ്യത്തെ സ്‌കീമിനൊപ്പം ഡൗൺലോഡ് ചെയ്യപ്പെടുന്നു.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">ജ്യുത്പിംഗ് (Jyutping - 粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME-ന്റെ സ്വന്തം പിൻയിൻ സ്കീമ, സ്ട്രോക്ക് സ്കീമ ഉപയോഗിച്ച് ഇത് അക്ഷരങ്ങൾ തിരയുന്നു.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">ലൂണ പിൻയിൻ (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, കാന-കഞ്ചി മോഡൽ ന്യൂറൽ പരിവർത്തനം പ്രവർത്തിക്കുന്നു. CC BY-SA 4.0, കെയ്ത മിവ.</string>
+    <string name="core_input_zenz_pack_title">സെൻസ് മോഡൽ</string>
     <string name="core_input_zinnia_ja_pack_title">ജാപ്പനീസ് കൈയ്യെഴുത്ത് മോഡൽ</string>
     <string name="core_input_zinnia_pack_subtitle">എംഎൽ കിറ്റ് (ML Kit) പിന്തുണയ്ക്കാത്ത ചൈനീസ്, ജാപ്പനീസ് ഭാഷകൾ തിരിച്ചറിയുന്ന ഓഫ്‌ലൈൻ കൈയക്ഷര തിരിച്ചറിയൽ സംവിധാനമായ സിനിയ (zinnia)-യ്ക്കായുള്ള ടെഗാക്കി പ്രോജക്റ്റിന്റെ മാതൃകയാണിത്.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">ലളിതമാക്കിയ ചൈനീസ് കൈയക്ഷര മോഡൽ</string>

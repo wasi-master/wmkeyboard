@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Afegeix</string>
     <string name="common_auto">Automàtic</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Instal·lar</string>
     <string name="common_installing">S\'està instal·lant...</string>
     <string name="common_loading">S\'està carregant...</string>
+    <string name="common_module_failed_data_saving">L\'estalvi de dades ha bloquejat la descàrrega de la part necessària. Canvieu a Wi-Fi o desactiveu l\'estalvi de dades i torneu-ho a provar.</string>
+    <string name="common_module_failed_github_action">Versions de GitHub</string>
+    <string name="common_module_failed_no_space">El telèfon s\'ha quedat sense espai en baixar la part que necessita això. Allibereu una mica d\'espai i torneu-ho a provar.</string>
+    <string name="common_module_failed_not_in_build">Aquesta compilació no inclou la part necessària i no la pot descarregar.</string>
+    <string name="common_module_failed_not_on_server">La peça que necessita no es troba al servidor per a aquesta versió (HTTP %1$s), de manera que tornar-ho a provar no servirà de res. Actualitzeu l\'aplicació i informeu-ne si la versió més recent fa el mateix.</string>
+    <string name="common_module_failed_online">La part necessària no s\'ha pogut descarregar. Comproveu la connexió i torneu-ho a provar.</string>
+    <string name="common_module_failed_play">Google Play no ha pogut descarregar la part necessària (error %1$s). Torneu-ho a provar més tard; si continua fallant, la compilació de GitHub el descarregarà sense Play.</string>
+    <string name="common_module_failed_play_busy">Google Play està ocupat amb una altra descàrrega per a WM Keyboard (error %1$s). Torneu-ho a provar un cop hagi acabat; Configuració › Quant a › Emmagatzematge › Els mòduls de Play Store mostren el que té.</string>
+    <string name="common_module_failed_play_confirm">Google Play vol la vostra conformitat abans de baixar la part que això necessita. Obriu la configuració del teclat WM i us ho demanarà.</string>
+    <string name="common_module_failed_play_denied">Google Play ha rebutjat la descàrrega des d\'aquí (error %1$s). Obriu la configuració del teclat WM i torneu-ho a provar des d\'allí, on Play ho permet.</string>
+    <string name="common_module_failed_play_module">Google Play no té cap còpia de la part necessària per a aquesta versió en aquest telèfon (error %1$s), de manera que tornar-ho a provar no servirà de res. Actualitzeu WM Keyboard des de Play Store o instal·leu la compilació de GitHub.</string>
+    <string name="common_module_failed_play_not_owned">Google Play s\'ha negat a instal·lar la part que això necessita en aquest telèfon (error %1$s). Això passa en alguns telèfons, fins i tot quan WM Keyboard prové de la Play Store, i no és una cosa que l\'aplicació pugui solucionar. La versió de GitHub de WM Keyboard descarrega aquestes parts per si mateixa, sense Play. És possible que Android us demani que desinstal·leu aquesta còpia abans d\'instal·lar-la, la qual cosa suprimeix les vostres dades, així que feu una còpia de seguretat primer a Còpia de seguretat i restauració. Aconseguiu-ho a https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Falta la Play Store en aquest telèfon, està desactivada o és massa antiga per descarregar la part que això necessita (error %1$s). Actualitza l\'aplicació Play Store i inicia sessió, o instal·la la versió de GitHub, que no necessita Google Play.</string>
+    <string name="common_module_failed_server">El servidor de descàrrega ha respost amb un error (HTTP %1$s). Torna-ho a provar d\'aquí a una estona. Si has configurat un mirall de GitHub a Configuració › Privadesa › Descàrregues, prova-ho sense.</string>
+    <string name="common_module_failed_wrong_file">La part que això necessita s\'ha descarregat, però no era el fitxer esperat, així que s\'ha esborrat. Torneu-ho a provar. Si es repeteix, esborreu el mirall de GitHub a Configuració › Privadesa › Descàrregues, o proveu una altra xarxa.</string>
     <string name="common_more">Més</string>
     <string name="common_next">Següent</string>
     <string name="common_none">Cap</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Descàrregues</string>
     <string name="common_notify_channel_keyboard_body">Una entrada permanent a la cortina de notificacions per mostrar el teclat i desancorar-lo. Només mentre estigui activat.</string>
     <string name="common_notify_channel_keyboard_title">Controls del teclat</string>
+    <string name="common_notify_channel_missed_body">Una alarma que ha sonat sense ningú per respondre-hi. Es manté fins que la feu lliscar.</string>
+    <string name="common_notify_channel_missed_title">Alarmes perdudes</string>
     <string name="common_notify_channel_send_body">Una càrrega o descàrrega de l\'eina Envia fitxers ha finalitzat mentre el teclat estava ocult, amb l\'enllaç per copiar i un fitxer que ha enviat un dispositiu proper.</string>
     <string name="common_notify_channel_send_title">Enviament i recepció de fitxers</string>
+    <string name="common_notify_channel_snoozed_body">Una alarma que heu ajornat, amb l\'hora en què tornarà a sonar i un botó que finalitza l\'ajornament.</string>
+    <string name="common_notify_channel_snoozed_title">Alarmes ajornades</string>
     <string name="common_notify_channel_stopwatch_body">El cronòmetre mentre s\'executa o està en pausa, amb botons per a voltes, pausa i reinici.</string>
     <string name="common_notify_channel_stopwatch_title">Cronòmetre</string>
     <string name="common_notify_channel_updates_body">Una versió nova per instal·lar, una actualització esperant que premis instal·lar i confirmació un cop instal·lada.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Servei d\'accessibilitat per a pantalla dividida</string>
     <string name="common_special_access_system_buttons_body">Android permet que una altra aplicació faci una captura de pantalla, torni enrere o obri aplicacions recents, el calaix d\'aplicacions, la cortina de notificacions o la configuració ràpida només a través d\'un servei d\'accessibilitat. Amb aquest servei activat, l\'eina de captura de pantalla i el botó flotant prenen aquests botons del sistema per a vosaltres, els mateixos que tenen la navegació i la cortina pròpies d\'Android. Una captura de pantalla es desa a on va cada captura de pantalla. El servei no fa res en cap altre moment. No llegeix la pantalla, no observa el que escriviu i no guarda res. La pantalla d\'accessibilitat d\'Android adverteix sobre tot el que podria fer un servei com aquest. Aquest només prem un botó del sistema quan li ho demaneu.</string>
     <string name="common_special_access_system_buttons_title">Servei d\'accessibilitat per als botons del sistema</string>
+    <string name="common_special_access_touch_mouse_body">El mode de ratolí de l\'eina del tàctil dibuixa un punter sobre l\'aplicació i fa clic allà on apunta. Android permet que una altra aplicació toque la pantalla per a tu només a través d\'un servei d\'accessibilitat, tret que Shizuku o l\'accés root estiguen configurats per al teclat. Amb aquest servei activat, un clic, un desplaçament o una arrossegada al tàctil es converteix en un toc, un lliscament o un toc mantingut al punter, i el servei no fa res en cap altre moment. No llegeix la pantalla, no observa el que escrius i no guarda res: el teclat ja sap on és el seu propi punter. La pantalla d\'accessibilitat d\'Android adverteix sobre tot el que un servei com aquest podria fer. Aquest només toca la pantalla on apuntes, quan fas clic.</string>
+    <string name="common_special_access_touch_mouse_title">Servei d\'accessibilitat per al ratolí tàctil</string>
     <string name="common_special_access_usage_body">Amb l\'accés d\'ús, el teclat registra quina aplicació estava en primer pla quan has copiat alguna cosa. Mostra aquesta aplicació quan mantens premut el clip. El teclat llegeix l\'aplicació en primer pla només en el moment de copiar. No llegeix el teu historial ni el temps que passes en una aplicació. El teclat manté la resposta amb el clip, només al teu dispositiu. Res sobre l\'ús de les teves aplicacions surt del dispositiu. L\'ajust és opcional. Roman desactivat fins que l\'activis.</string>
     <string name="common_special_access_usage_title">Accés d\'ús per a aplicacions d\'origen del porta-retalls</string>
     <string name="common_type_setting_value_desc">Escriviu un valor per a %1$s</string>

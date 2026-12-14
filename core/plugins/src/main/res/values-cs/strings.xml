@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Tento plugin již tuto akci nemá.</string>
+    <string name="core_plugins_error_no_preview">Tento plugin nedokáže zobrazit tento soubor.</string>
     <string name="core_plugins_error_no_render">Tento plugin nemá funkci render().</string>
     <string name="core_plugins_error_no_transform">Tento plugin nemá žádnou funkci transform().</string>
     <string name="core_plugins_error_not_installed">Tento plugin není nainstalován.</string>
     <string name="core_plugins_error_not_ready">Plugins se stále stahují. Zkuste to za chvíli znovu.</string>
+    <string name="core_plugins_error_preview_unreadable">Soubor nelze přečíst.</string>
+    <string name="core_plugins_error_provider_too_long">Odpověď doplňku byla příliš dlouhá.</string>
+    <string name="core_plugins_error_provider_unreadable">Odpověď doplňku nebylo možné přečíst.</string>
+    <string name="core_plugins_error_runtime_failed_online">Běhové prostředí modulu se nepodařilo stáhnout. Zkontrolujte připojení a zkuste to znovu.</string>
     <string name="core_plugins_error_script_failed">Skript selhal.</string>
     <string name="core_plugins_error_script_missing">Skript pro tento plugin chybí.</string>
     <string name="core_plugins_error_turned_off">Tento plugin je vypnutý.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Tento doplněk se může připojit k serveru, který zadáte do jeho nastavení, pokud je tento server ve vaší místní síti: adresa jako 192.168.1.20, jednoslovný název nebo název končící na .local, .lan nebo .home.arpa. Může zde používat nezabezpečený http a na nezabezpečeném http může kdokoli v této síti číst odesílaná data, včetně heslel a tokenů.</string>
     <string name="core_plugins_permission_network_warning">Tento plugin může odesílat data na uvedené webové stránky a tyto stránky mohou vidět vaši IP adresu. Může tam odeslat cokoliv, co pluginu poskytnete.</string>
     <string name="core_plugins_permission_notifications_label">Zobrazovat oznámení</string>
+    <string name="core_plugins_permission_previews_label">Přečíst soubor, který s ním otevřete ve správci souborů klávesnice, aby se dal zobrazit</string>
     <string name="core_plugins_permission_reminders_label">Zobrazovat připomenutí v časech, které v něm nastavíte</string>
     <string name="core_plugins_permission_scan_label">Otevřít čtečku QR kódů a textu klávesnice</string>
     <string name="core_plugins_permission_selection_label">Změnit vybraný text po klepnutí na některou z jeho akcí</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">„%1$s“ přidává akce pro vybraný text, ale nežádá o povolení k jeho změně.</string>
     <string name="core_plugins_reject_archive_too_large">„%1$s“ je větší než %2$d kB.</string>
     <string name="core_plugins_reject_bad_action_id">„%1$s“ obsahuje akci, jejíž ID chybí, opakuje se nebo není platné. ID akce může obsahovat až 32 malých písmen, čísel, pomlček a podtržítek.</string>
+    <string name="core_plugins_reject_bad_converter">„%1$s“ nabízí převaděč souborů bez typů souborů, které zpracovává, přípony, kterou vytváří, nebo s možnostmi, které nejsou přepínači ani volbami.</string>
     <string name="core_plugins_reject_bad_encoding">„%1$s“ obsahuje skript, který není platným textem v kódování UTF-8.</string>
     <string name="core_plugins_reject_bad_host">„%2$s“ uvádí webovou stránku, kterou tato verze klávesnice WM nemůže povolit: „%1$s“. Webové stránky mají názvy jako api.example.com nebo *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Tento plugin má neplatné ID. ID musí mít délku 3 až 64 znaků. ID může obsahovat malá písmena, číslice, tečky, pomlčky a podtržítka.</string>
     <string name="core_plugins_reject_bad_locale">„%1$s“ obsahuje překladový soubor, který klávesnice nedokáže přečíst: %2$s. Každý soubor ve složce locales/ musí být jazykovou značkou, například bn.json nebo pt-BR.json, obsahující JSON objekt textu o velikosti nejvýše 64 KB.</string>
     <string name="core_plugins_reject_bad_module">„%1$s“ obsahuje soubor, který tato verze klávesnice WM Keyboard nemůže načíst.</string>
+    <string name="core_plugins_reject_bad_preview">„%1$s“ uvádí náhled souboru bez ID nebo typů souborů, opakuje některý z nich nebo jich uvádí více než 16.</string>
+    <string name="core_plugins_reject_bad_provider">„%1$s“ nabízí poskytovatele pro seznam, který tato verze nezná, opakuje se nebo jich nabízí více než osm.</string>
     <string name="core_plugins_reject_bad_setting">„%1$s“ obsahuje nastavení, které postrádá klávesu nebo štítek, opakuje klávesu nebo používá typ, který tato verze nedokáže vykreslit.</string>
+    <string name="core_plugins_reject_bad_syntax">„%1$s“ přidává zvýraznění syntaxe, které tato verze nedokáže přečíst: gramatiku bez typů souborů, výraz, který se nekompiluje, nebo více než 16.</string>
     <string name="core_plugins_reject_bad_tool">„%1$s“ obsahuje klíčové slovo nástroje, které není platné. Klíčové slovo může obsahovat až 16 malých písmen a čísel.</string>
     <string name="core_plugins_reject_empty_script">„%1$s“ má prázdný skript.</string>
     <string name="core_plugins_reject_lua">„%1$s“ je napsán v jazyce Lua, který klávesnice WM již nespouští. Hledejte jeho verzi v jazyce Python.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">„%1$s“ neuvádí, o jakou verzi se jedná.</string>
     <string name="core_plugins_reject_nothing_to_show">„%1$s“ nemá žádný panel ani akce, takže nemá co dělat.</string>
     <string name="core_plugins_reject_permission_needs_api_5">„%2$s“ vyžaduje „%1$s“, což mohou používat pouze moduly plug-in napsané pro rozhraní API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">„%1$s“ zobrazuje náhledy souborů, ale nevyžaduje oprávnění k náhledům.</string>
+    <string name="core_plugins_reject_previews_permission_unused">„%1$s“ požaduje oprávnění k náhledům, ale neuvádí žádné náhledy souborů.</string>
     <string name="core_plugins_reject_script_too_large">„%1$s“ má skript větší než %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">Doplněk „%1$s“ požaduje změnu vybraného textu, ale nepřidává žádné akce.</string>
     <string name="core_plugins_reject_too_many_actions">„%1$s“ přidává více než 16 akcí.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Výkres obsahuje tvar, který aplikace nedokáže vykreslit.</string>
     <string name="core_plugins_ui_repair_no_type">Widget neuvedl, jakého je typu.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Seznam widgetů obsahoval něco, co není widget.</string>
+    <string name="core_plugins_ui_repair_preview_only">„%1$s“ funguje pouze v náhledu souboru.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Panel karet neměl žádné stránky.</string>
     <string name="core_plugins_ui_repair_text_budget">Tento plugin se pokusil vykreslit příliš mnoho textu. Aplikace část vynechala.</string>
     <string name="core_plugins_ui_repair_text_shortened">Některý text byl příliš dlouhý na vykreslení. Aplikace jej zkrátila.</string>
     <string name="core_plugins_ui_repair_too_deep">Některé widgety byly vnořeny příliš hluboko, aby je bylo možné vykreslit.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Tabulka měla více sloupců než zobrazených %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_options">Zobrazeno je pouze prvních %1$d možností.</string>
     <string name="core_plugins_ui_repair_too_many_points">Graf měl příliš mnoho bodů. Vykresleno je pouze prvních %1$d.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Tabulka měla více řádků, než je zobrazeno: %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_series">Graf obsahoval příliš mnoho čar. Vykresleno je pouze prvních %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Kresba měla příliš mnoho tvarů. Vykresleno je pouze prvních %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Zobrazeny jsou pouze první %1$d karty.</string>

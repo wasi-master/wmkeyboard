@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-datas tecken och fraser, cirka 4,5 MB. Chewing-motorn konverterar med detta; den inbyggda motorn använder det inte.</string>
+    <string name="core_input_chewing_pack_title">Chewing-ordbok</string>
     <string name="core_input_cjk_download_error_checksum">Den nedladdade filen är skadad. Dess kontrollsumma stämmer inte. Försök ladda ner igen.</string>
     <string name="core_input_cjk_download_error_http">Servern returnerade HTTP-status %1$s.</string>
     <string name="core_input_cjk_download_error_network">Nedladdningen fungerade inte. Kontrollera din anslutning och försök igen.</string>
@@ -24,7 +28,6 @@
     <string name="core_input_cjk_pack_jyutping_subtitle">En tabell med Jyutping-läsningar till Hanzi-tecken, 163 000 poster. Tangentbordet behöver detta paket för kantonesisk konvertering.</string>
     <string name="core_input_cjk_pack_jyutping_title">Kantonesisk Jyutping-ordbok</string>
     <string name="core_input_cjk_pack_kiwi_subtitle">Vad Fixa avstånd läser koreanska med. Tar cirka 100 MB när den har packats upp.</string>
-    <string name="core_input_cjk_pack_kiwi_title">Modell för korrigering av mellanslag</string>
     <string name="core_input_cjk_pack_louis_subtitle">Liblouis översättningstabeller för inmatning av sammandragen punktskrift.</string>
     <string name="core_input_cjk_pack_louis_title">Tabeller för sammandragen braille</string>
     <string name="core_input_cjk_pack_nikud_subtitle">Phonikud, för att lägga till niqqud till markerad hebreisk text.</string>
@@ -64,6 +67,10 @@
         <item quantity="one">Appen läste detta som en .cin-tabell med %1$d post. Skriv en kod och välj sedan tecknet från förslagsfältet.</item>
         <item quantity="other">Appen läste detta som en .cin-tabell med %1$d poster. Skriv en kod och välj sedan tecknet från förslagsfältet.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Appen läste detta som en jquery.ime-inmatningsmetod med %1$d regel. Tangenterna skriver texten allt eftersom du skriver.</item>
+        <item quantity="other">Appen läste detta som en jquery.ime-inmatningsmetod med %1$d regler. Tangenterna skriver texten allt eftersom du skriver.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Appen läste in detta som en m17n-inmatningsmetod med %1$d regel. Tangenterna skriver texten medan du skriver.</item>
         <item quantity="other">Appen läste in detta som en m17n-inmatningsmetod med %1$d regler. Tangenterna skriver texten medan du skriver.</item>
@@ -76,6 +83,8 @@
         <item quantity="one">Appen läste detta som en Rime-kodtabell med %1$d post. Skriv en kod och välj sedan tecknet från förslagsfältet.</item>
         <item quantity="other">Appen läste detta som en Rime-kodtabell med %1$d poster. Skriv en kod och välj sedan tecknet från förslagsfältet.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozcs ordbok med cirka två miljoner fler ord från Mozc UT-ordböckerna. Mozc-motorn konverterar med denna när Utökad är vald.</string>
+    <string name="core_input_mozc_extended_pack_title">Mozc utökad ordlista</string>
     <string name="core_input_mozc_pack_subtitle">Mozcs egen systemordbok, med dess anslutningskostnader, segmenterare och förslagsfilter. Mozc-motorn konverterar med denna; den inbyggda motorn använder den inte.</string>
     <string name="core_input_mozc_pack_title">Mozc-ordbok</string>
     <string name="core_input_rime_pack_base_subtitle">Skiljetecken, symboler, ordfrekvenstabellen samt konvertering mellan förenklad och traditionell kinesiska som varje RIME-schema använder. Laddas ner med det första schemat.</string>
@@ -90,6 +99,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME:s eget Pinyin-schema, med stroke-schemat som det slår upp tecken med.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, kana-kanji-modellen Neural conversion körs. CC BY-SA 4.0, av Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">zenz-modell</string>
     <string name="core_input_zinnia_ja_pack_title">Japansk handskriftsmodell</string>
     <string name="core_input_zinnia_pack_subtitle">Tegaki-projektets modell för zinnia, den offline-handskriftsigenkännare som läser kinesiska och japanska där ML Kit inte gör det.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Modell för förenklad kinesisk handskrift</string>

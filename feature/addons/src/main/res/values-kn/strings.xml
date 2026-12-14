@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">ಇದರೊಂದಿಗೆ ಈಗ ಎಮೋಜಿಯನ್ನು ಸೆಳೆಯಬೇಕೇ?</string>
     <string name="faddons_apply_icon_pack_question">ಇದರ ಐಕಾನ್‌ಗಳನ್ನು ಈಗ ಕೀಬೋರ್ಡ್‌ನಲ್ಲಿ ಬಳಸಬೇಕೆ?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">ಈ ಆಡ್-ಆನ್ ಅದರ ಪ್ರಕಾರಕ್ಕೆ %1$d MB ಮಿತಿಗಿಂತ ದೊಡ್ಡದಾಗಿದೆ.</string>
     <string name="faddons_error_no_words">ಅಪ್ಲಿಕೇಶನ್ ಆ ಫೈಲ್‌ನಿಂದ ಯಾವುದೇ ಪದಗಳನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="faddons_error_not_a_plugin">ಆ ಫೈಲ್ WM ಕೀಬೋರ್ಡ್ ಪ್ಲಗಿನ್ ಅಲ್ಲ.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d ಟೆಂಪ್ಲೇಟ್ ಅನ್ನು ಬಿಡಲಾಗಿದೆ. ಅದರ ಫೈಲ್ ಪ್ಯಾಕ್‌ನಿಂದ ಕಾಣೆಯಾಗಿದೆ ಅಥವಾ ಪಠ್ಯ ಲೇಯರ್ ಹೊಂದಿಲ್ಲ.</item>
+        <item quantity="other">%1$d ಟೆಂಪ್ಲೇಟ್‌ಗಳನ್ನು ಬಿಡಲಾಗಿದೆ. ಅವುಗಳ ಫೈಲ್‌ಗಳು ಪ್ಯಾಕ್‌ನಿಂದ ಕಾಣೆಯಾಗಿವೆ ಅಥವಾ ಪಠ್ಯ ಲೇಯರ್ ಹೊಂದಿಲ್ಲ.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">ಈ ನಿಘಂಟು ಯಾವ ಭಾಷೆಗಾಗಿ ಎಂದು ಹೇಳುವುದಿಲ್ಲ.</string>
     <string name="faddons_install_error_dictionary_not_saved">ಅಪ್ಲಿಕೇಶನ್ ನಿಘಂಟನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="faddons_install_error_dyn_pack_failed">ಅಪ್ಲಿಕೇಶನ್ ಡೈನಾಮಿಕ್ ಸ್ಟಿಕ್ಕರ್ ಪ್ಯಾಕ್ ಅನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="faddons_install_error_icon_pack_unreadable">ಅಪ್ಲಿಕೇಶನ್ ಐಕಾನ್ ಪ್ಯಾಕ್ ಅನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="faddons_install_error_keywords_no_language">ಈ ಪ್ಯಾಕ್ ಯಾವ ಭಾಷೆಗಾಗಿ ಎಂದು ಹೇಳುವುದಿಲ್ಲ.</string>
     <string name="faddons_install_error_keywords_not_saved">ಅಪ್ಲಿಕೇಶನ್ ಕೀವರ್ಡ್ ಪ್ಯಾಕ್ ಅನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="faddons_install_error_keywords_too_large">ಆ ಕೀವರ್ಡ್ ಪ್ಯಾಕ್ ಆಮದು ಮಾಡಿಕೊಳ್ಳಲು ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ.</string>
+    <string name="faddons_install_error_no_dyn_templates">ಆ ಫೈಲ್‌ನಲ್ಲಿ ಯಾವುದೇ ಡೈನಾಮಿಕ್ ಸ್ಟಿಕ್ಕರ್ ಟೆಂಪ್ಲೇಟ್‌ಗಳಿಲ್ಲ. ಟೆಂಪ್ಲೇಟ್ ಎನ್ನುವುದು ಪಠ್ಯ ಪದರದೊಂದಿಗೆ ಲಾಟೀ ಅನಿಮೇಷನ್ ಆಗಿದೆ.</string>
     <string name="faddons_install_error_no_keywords">ಆ ಫೈಲ್‌ನಿಂದ ಯಾವುದೇ ಎಮೋಜಿ ಕೀವರ್ಡ್‌ಗಳನ್ನು ಓದಲು ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="faddons_install_error_no_stickers">ಆಪ್ ಆ ಪ್ಯಾಕ್‌ನಿಂದ ಯಾವುದೇ ಸ್ಟಿಕ್ಕರ್‌ಗಳನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. %1$s</string>
     <string name="faddons_install_error_not_a_layout">ಆ ಫೈಲ್ WM ಕೀಬೋರ್ಡ್ ಲೇಔಟ್ ಅಲ್ಲ.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">ಆ ಸ್ನಿಪ್ಪೆಟ್ ಪ್ಯಾಕ್ ಖಾಲಿಯಾಗಿದೆ.</string>
     <string name="faddons_install_error_sound_pack_read">ಅಪ್ಲಿಕೇಶನ್ ಈ ಸೌಂಡ್ ಪ್ಯಾಕ್ ಅನ್ನು ಓದಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">ಅಪ್ಲಿಕೇಶನ್ ಸ್ಟಿಕ್ಕರ್ ಪ್ಯಾಕ್ ಅನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">ನೀವು ಡೈನಾಮಿಕ್ ಸ್ಟಿಕ್ಕರ್ ಪ್ಯಾಕ್‌ಗಳ ಗರಿಷ್ಠ ಸಂಖ್ಯೆಯನ್ನು ತಲುಪಿದ್ದೀರಿ.</string>
     <string name="faddons_install_error_too_many_fonts">ನೀವು ಗರಿಷ್ಠ ಸಂಖ್ಯೆಯ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದ ಫಾಂಟ್‌ಗಳನ್ನು ತಲುಪಿದ್ದೀರಿ.</string>
     <string name="faddons_install_error_too_many_icon_packs">ನೀವು ಗರಿಷ್ಠ ಸಂಖ್ಯೆಯ ಐಕಾನ್ ಪ್ಯಾಕ್‌ಗಳನ್ನು ತಲುಪಿದ್ದೀರಿ.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">ಆ ಪ್ಯಾಕ್‌ನಿಂದ ಯಾವುದೇ ಪದಗಳನ್ನು ಓದಲು ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="faddons_install_error_vocab_not_a_pack">ಆ ಫೈಲ್ ಶಬ್ದಕೋಶದ ಪ್ಯಾಕ್ ಅಲ್ಲ.</string>
     <string name="faddons_install_error_vocab_too_large">ಈ ಶಬ್ದಕೋಶದ ಪ್ಯಾಕ್ ಅಪ್ಲಿಕೇಶನ್ ಸ್ವೀಕರಿಸುವುದಕ್ಕಿಂತ ದೊಡ್ಡದಾಗಿದೆ.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">ಆ ಫೈಲ್ ಡೈನಮಿಕ್ ಸ್ಟಿಕ್ಕರ್ ಪ್ಯಾಕ್ ಅಲ್ಲ.</string>
     <string name="faddons_preview_error_no_preview">ಆ್ಯಪ್ ಈ ಆಡ್-ಆನ್ ಅನ್ನು ಪ್ರಿವ್ಯೂ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="faddons_preview_error_not_espanso_pack">ಆ ಫೈಲ್ ಎಸ್ಪಾನ್ಸೊ ಪ್ಯಾಕೇಜ್ ಅಥವಾ ಮ್ಯಾಚ್ ಫೈಲ್ ಅಲ್ಲ.</string>
     <string name="faddons_preview_error_not_keyword_pack">ಆ ಫೈಲ್ ಎಮೋಜಿ ಕೀವರ್ಡ್ ಪ್ಯಾಕ್ ಅಲ್ಲ.</string>

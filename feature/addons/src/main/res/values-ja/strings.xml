@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">今すぐ絵文字フォントを適用しますか？</string>
     <string name="faddons_apply_icon_pack_question">今すぐキーボードでこのアイコンパックを使用しますか？</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">このアドオンは、そのタイプの制限である %1$d MB を超えています。</string>
     <string name="faddons_error_no_words">そのファイルから単語を読み取ることができませんでした。</string>
     <string name="faddons_error_not_a_plugin">そのファイルはWMキーボードプラグインではありません。</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d 個のテンプレートが除外されました。パック内にファイルが見つからないか、テキストレイヤーがありません。</item>
+        <item quantity="other">%1$d 個のテンプレートが除外されました。パック内にファイルが見つからないか、テキストレイヤーがありません。</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">この辞書には、対象となる言語が指定されていません。</string>
     <string name="faddons_install_error_dictionary_not_saved">辞書を保存できませんでした。</string>
+    <string name="faddons_install_error_dyn_pack_failed">アプリが〼ぎづきステッカーパックを保存できませんでした。</string>
     <string name="faddons_install_error_icon_pack_unreadable">アプリがアイコンパックを読み取れませんでした。</string>
     <string name="faddons_install_error_keywords_no_language">このパックには、どの言語用であるかの指定がありません。</string>
     <string name="faddons_install_error_keywords_not_saved">キーワードパックを保存できませんでした。</string>
     <string name="faddons_install_error_keywords_too_large">そのキーワードパックはサイズが大きすぎるためインポートできません。</string>
+    <string name="faddons_install_error_no_dyn_templates">そのファイルには動的ステッカーのテンプレートが含まれていません。テンプレートとは、テキストレイヤーを持つ Lottie アニメーションです。</string>
     <string name="faddons_install_error_no_keywords">そのファイルから絵文字キーワードを読み取ることができませんでした。</string>
     <string name="faddons_install_error_no_stickers">そのパックからステッカーを読み込めませんでした。%1$s</string>
     <string name="faddons_install_error_not_a_layout">そのファイルはWMキーボードレイアウトではありません。</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">そのスニペットパックは空です。</string>
     <string name="faddons_install_error_sound_pack_read">このサウンドパックを読み込めません。</string>
     <string name="faddons_install_error_sticker_pack_unreadable">アプリがステッカーパックを読み取れませんでした。</string>
+    <string name="faddons_install_error_too_many_dyn_packs">動的ステッカーパックの最大数に達しました。</string>
     <string name="faddons_install_error_too_many_fonts">インストール可能なフォント数の上限に達しました。</string>
     <string name="faddons_install_error_too_many_icon_packs">アイコンパックの最大数に達しました。</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">そのパックから単語を読み取ることができませんでした。</string>
     <string name="faddons_install_error_vocab_not_a_pack">そのファイルは語彙パックではありません。</string>
     <string name="faddons_install_error_vocab_too_large">この語彙パックは、アプリが許容するサイズを超えています。</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">そのファイルはダイナミックステッカーパックではありません。</string>
     <string name="faddons_preview_error_no_preview">アプリはこのアドオンをプレビューできません。</string>
     <string name="faddons_preview_error_not_espanso_pack">そのファイルはEspansoパッケージまたは一致ファイルではありません。</string>
     <string name="faddons_preview_error_not_keyword_pack">そのファイルは絵文字キーワードパックではありません。</string>

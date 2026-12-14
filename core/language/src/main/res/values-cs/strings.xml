@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Znaky, které klávesa AltGr píše na počítači, se píší při stisknutí a podržení stejných kláves.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Vrstva s písmeny neobsahovala klávesu pro odstranění. Aplikace ji přidala.</string>
     <string name="core_lang_repair_enter_key_added">Vrstva písmen neměla klávesu Enter. Aplikace ji přidala.</string>
     <string name="core_lang_repair_field_key_deleted">Aplikace smazala komponentu panelu z vrstvy %1$s. Komponenty fungují pouze v rozvržení panelu.</string>
+    <string name="core_lang_repair_group_bad_name">Skupina znaků %1$s obsahuje název se znaky jinými než písmena, číslice, _ a -. Aplikace ji odstranila.</string>
+    <string name="core_lang_repair_group_empty">Skupina znaků %1$s neobsahovala žádné znaky. Aplikace ji odstranila.</string>
+    <string name="core_lang_repair_group_trimmed">Skupina znaků %1$s měla %2$d znaků. Aplikace ponechává prvních %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Rozvržení mělo %1$d skupin znaků. Aplikace ponechá prvních %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Klávesa ve vrstvě %1$s zastupuje %2$s. Aplikace ji nastavila na psaní %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Klávesa ve vrstvě %1$s uváděla %2$s jako písmena, která zastupuje. Nejedná se o písmena, takže aplikace z ní udělala běžnou klávesu.</string>
     <string name="core_lang_repair_key_span_clamped">Klávesa ve vrstvě %1$s pokrývala %2$d řádků. Aplikace ji nastavila na %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Řádek ve vrstvě %1$s obsahoval %2$d klávesu. Aplikace ponechá prvních %3$d.</item>
         <item quantity="other">Řádek ve vrstvě %1$s obsahoval %2$d kláves. Aplikace ponechá prvních %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Některé stránky řádků navíc na vrstvě %1$s byly odstraněny. Jejich řádek je pryč, má vysokou klávesu nebo stránka neměla žádné klávesy.</string>
     <string name="core_lang_repair_row_scaled">Řádek ve vrstvě %1$s byl široký %2$s jednotek. Aplikace zmenšila klávesy, aby se řádek vešel.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Vrstva %1$s měla %2$d řádek. Aplikace ponechá prvních %3$d.</item>
         <item quantity="other">Vrstva %1$s měla %2$d řádků. Aplikace ponechá prvních %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Pravidlo psaní %1$d obsahuje %2$s, což neoznačuje skupinu. Aplikace pravidlo odstranila.</string>
+    <string name="core_lang_repair_rule_empty">Pravidlo psaní %1$d nemělo žádný vzor. Aplikace ho odstranila.</string>
+    <string name="core_lang_repair_rule_no_slot">Pravidlo psaní %1$d zapíše %2$s, což jeho vzor neodpovídá. Aplikace pravidlo odstranila.</string>
+    <string name="core_lang_repair_rule_set_unknown">Tato verze aplikace neobsahuje sadu pravidel s názvem %1$s. Aplikace ji odstranila z rozvržení.</string>
+    <string name="core_lang_repair_rule_too_long">Pravidlo psaní %1$d odpovídalo více než %2$d znakům. Aplikace jej odstranila.</string>
+    <string name="core_lang_repair_rule_uneven_map">Pravidlo psaní %1$d mapuje %2$s a první skupina má méně znaků než druhá. Aplikace pravidlo odstranila.</string>
+    <string name="core_lang_repair_rule_unknown_group">Pravidlo psaní %1$d používá skupinu %2$s, kterou rozložení nemá. Aplikace pravidlo odstranila.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Rozvržení mělo %1$d pravidlo psaní. Aplikace ponechá první %2$d.</item>
+        <item quantity="other">Rozvržení mělo %1$d pravidel psaní. Aplikace ponechá první %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Vrstvě písmen chyběla klávesa mezerníku. Aplikace ji přidala.</string>
     <string name="core_lang_repair_unknown_key_deleted">Aplikace smazala klávesu ve vrstvě %1$s. Její akce „%2$s“ není známá.</string>

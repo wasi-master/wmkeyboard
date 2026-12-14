@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">ปลั๊กอินนั้นไม่มีการดำเนินการดังกล่าวอีกต่อไป</string>
+    <string name="core_plugins_error_no_preview">ปลั๊กอินนี้ไม่สามารถแสดงไฟล์นี้ได้</string>
     <string name="core_plugins_error_no_render">ปลั๊กอินนี้ไม่มีฟังก์ชัน render()</string>
     <string name="core_plugins_error_no_transform">ปลั๊กอินนี้ไม่มีฟังก์ชัน transform()</string>
     <string name="core_plugins_error_not_installed">ปลั๊กอินนั้นยังไม่ได้ติดตั้ง</string>
     <string name="core_plugins_error_not_ready">ปลั๊กอินกำลังดาวน์โหลด โปรดลองอีกครั้งในสักครู่</string>
+    <string name="core_plugins_error_preview_unreadable">ไม่สามารถอ่านไฟล์ได้</string>
+    <string name="core_plugins_error_provider_too_long">คำตอบของปลั๊กอินยาวเกินไป</string>
+    <string name="core_plugins_error_provider_unreadable">ไม่สามารถอ่านคำตอบของปลั๊กอินได้</string>
+    <string name="core_plugins_error_runtime_failed_online">รันไทม์ของปลั๊กอินไม่ดาวน์โหลด โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="core_plugins_error_script_failed">สคริปต์ล้มเหลว</string>
     <string name="core_plugins_error_script_missing">สคริปต์สำหรับปลั๊กอินนั้นหายไป</string>
     <string name="core_plugins_error_turned_off">ปลั๊กอินนั้นถูกปิดใช้งานอยู่</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">ปลั๊กอินนี้สามารถเชื่อมต่อกับเซิร์ฟเวอร์ที่คุณพิมพ์ลงในการตั้งค่าเมื่อเซิร์ฟเวอร์นั้นอยู่ในเครือข่ายภายในของคุณ เช่น ที่อยู่ 192.168.1.20 ชื่อคำเดียว หรือชื่อที่ลงท้ายด้วย .local, .lan หรือ .home.arpa ปลั๊กอินสามารถใช้ http ธรรมดาที่นั่นได้ และบน http ธรรมดานั้น ใครก็ตามในเครือข่ายเดียวกันสามารถอ่านสิ่งที่ส่งได้ รวมถึงรหัสผ่านและโทเค็นด้วย</string>
     <string name="core_plugins_permission_network_warning">ปลั๊กอินนี้สามารถส่งข้อมูลไปยังเว็บไซต์ที่แสดงรายการไว้ และเว็บไซต์เหล่านั้นสามารถมองเห็นที่อยู่ IP ของคุณได้ ทุกสิ่งที่คุณให้กับปลั๊กอินจะถูกส่งไปที่นั่น</string>
     <string name="core_plugins_permission_notifications_label">แสดงการแจ้งเตือน</string>
+    <string name="core_plugins_permission_previews_label">อ่านไฟล์ที่คุณเปิดด้วยเครื่องมือจัดการไฟล์ของแป้นพิมพ์ เพื่อแสดงตัวอย่างไฟล์</string>
     <string name="core_plugins_permission_reminders_label">แสดงการแจ้งเตือนตามเวลาที่คุณตั้งไว้</string>
     <string name="core_plugins_permission_scan_label">เปิดเครื่องมือสแกนคิวอาร์โค้ดและข้อความของแป้นพิมพ์</string>
     <string name="core_plugins_permission_selection_label">เปลี่ยนข้อความที่คุณเลือกเมื่อคุณแตะการกระทำอย่างใดอย่างหนึ่ง</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s” เพิ่มการกระทำสำหรับข้อความที่เลือก แต่ไม่ได้ขออนุญาตเพื่อเปลี่ยนแปลง</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” มีขนาดใหญ่กว่า %2$d KB</string>
     <string name="core_plugins_reject_bad_action_id">\"%1$s\" มีการกระทำที่มีรหัสสูญหาย ซ้ำกัน หรือไม่ถูกต้อง รหัสการกระทำประกอบด้วยตัวอักษรพิมพ์เล็ก ตัวเลข ขีดกลาง และขีดล่าง ไม่เกิน 32 ตัว</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” เสนอตัวแปลงไฟล์ที่ไม่มีประเภทไฟล์ที่รองรับ นามสกุลไฟล์ที่สร้าง หรือมีตัวเลือกที่ไม่ใช่สวิตช์หรือตัวเลือก</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s” มีสคริปต์ที่ไม่ใช่ข้อความ UTF-8 ที่ถูกต้อง</string>
     <string name="core_plugins_reject_bad_host">“%2$s” ระบุเว็บไซต์ที่ WM Keyboard เวอร์ชันนี้ไม่อนุญาต: “%1$s” เว็บไซต์คือชื่ออย่าง api.example.com หรือ *.example.com</string>
     <string name="core_plugins_reject_bad_id">ปลั๊กอินนี้มีรหัสที่ไม่ถูกต้อง รหัสต้องมีความยาว 3 ถึง 64 ตัวอักษร และประกอบด้วยตัวอักษรพิมพ์เล็ก ตัวเลข จุด ขีดกลาง และขีดล่างเท่านั้น</string>
     <string name="core_plugins_reject_bad_locale">‘%1$s’ มีไฟล์แปลที่แคพเกอร์อ่านไม่ออก: %2$s ไฟล์ต่างใน locales/ ต้องเป็นแท็กละเยอร์เฉณียละอียดเฉลียเช่น bn.json หรือ pt-BR.json ซึ่งถืออลเจ็คเจอฟ์เคซร์ปลองข้อความ ไม่เกิน 64 KB</string>
     <string name="core_plugins_reject_bad_module">“%1$s” มีไฟล์ที่ WM Keyboard เวอร์ชันนี้ไม่สามารถโหลดได้</string>
+    <string name="core_plugins_reject_bad_preview">“%1$s” แสดงตัวอย่างไฟล์ที่ไม่มี ID หรือประเภทไฟล์ มีการทำซ้ำ หรือแสดงรายการมากกว่า 16 รายการ</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s” เสนอผู้ให้บริการสำหรับรายการที่เวอร์ชันนี้ไม่รู้จัก ทำซ้ำ หรือเสนอมากกว่าแปดรายการ</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” มีการตั้งค่าที่ไม่มีคีย์หรือป้ายกำกับ มีคีย์ซ้ำ หรือมีประเภทที่เวอร์ชันนี้ไม่สามารถแสดงได้</string>
+    <string name="core_plugins_reject_bad_syntax">\"%1$s\" เพิ่มการเน้นไวยากรณ์ที่เวอร์ชันนี้ไม่สามารถอ่านได้: ไวยากรณ์ที่ไม่มีประเภทไฟล์ นิพจน์ที่ไม่คอมไพล์ หรือมีมากกว่า 16 รายการ</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” มีคีย์เวิร์ดเครื่องมือที่ไม่ถูกต้อง คีย์เวิร์ดประกอบด้วยตัวอักษรพิมพ์เล็กและตัวเลขไม่เกิน 16 ตัว</string>
     <string name="core_plugins_reject_empty_script">“%1$s” มีสคริปต์ที่ว่างเปล่า</string>
     <string name="core_plugins_reject_lua">“%1$s” เขียนด้วยภาษา Lua ซึ่ง WM Keyboard ไม่รองรับแล้ว โปรดค้นหาเวอร์ชัน Python</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” ไม่ได้ระบุว่าเป็นเวอร์ชันใด</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” ไม่มีแผงควบคุมและไม่มีการดำเนินการใดๆ จึงไม่มีสิ่งที่ต้องทำ</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” ขอสิทธิ์ “%1$s” ซึ่งใช้ได้เฉพาะปลั๊กอินที่เขียนขึ้นสำหรับ API 5 เท่านั้น</string>
+    <string name="core_plugins_reject_previews_need_permission">\"%1$s\" แสดงตัวอย่างไฟล์แต่ไม่ได้ขอสิทธิ์การเข้าถึงตัวอย่าง</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s” ขอสิทธิ์ดูตัวอย่างแต่ไม่มีรายการดูตัวอย่างไฟล์</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” มีสคริปต์ขนาดใหญ่กว่า %2$d KB</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” ขอเปลี่ยนข้อความที่คุณเลือกแต่ไม่ได้เพิ่มการดำเนินการใดๆ</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” เพิ่มการกระทำมากกว่า 16 รายการ</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">ภาพวาดมีรูปร่างที่แอปไม่สามารถวาดได้</string>
     <string name="core_plugins_ui_repair_no_type">วิดเจ็ตไม่ได้ระบุประเภทของตัวเอง</string>
     <string name="core_plugins_ui_repair_not_a_widget">รายการวิดเจ็ตมีบางอย่างที่ไม่ใช่วิดเจ็ตอยู่</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s” ใช้ได้เฉพาะในการแสดงตัวอย่างไฟล์เท่านั้น</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">แถบแท็บไม่มีหน้า</string>
     <string name="core_plugins_ui_repair_text_budget">ปลั๊กอินนี้พยายามวาดข้อความมากเกินไป แอปจึงละเว้นบางส่วน</string>
     <string name="core_plugins_ui_repair_text_shortened">ข้อความบางส่วนยาวเกินกว่าที่จะแสดงผลได้ แอปจึงย่อข้อความให้สั้นลง</string>
     <string name="core_plugins_ui_repair_too_deep">วิดเจ็ตบางรายการซ้อนกันลึกเกินกว่าจะแสดงผลได้</string>
+    <string name="core_plugins_ui_repair_too_many_columns">ตารางมีคอลัมน์มากกว่า %1$d คอลัมน์ที่แสดง</string>
     <string name="core_plugins_ui_repair_too_many_options">แสดงเฉพาะตัวเลือก %1$d รายการแรกเท่านั้น</string>
     <string name="core_plugins_ui_repair_too_many_points">แผนภูมิมีจุดมากเกินไป แสดงผลเฉพาะ %1$d จุดแรกเท่านั้น</string>
+    <string name="core_plugins_ui_repair_too_many_rows">ตารางมีจำนวนแถวมากกว่า %1$d แถวที่แสดง</string>
     <string name="core_plugins_ui_repair_too_many_series">แผนภูมิมีเส้นมากเกินไป วาดเฉพาะ %1$d เส้นแรกเท่านั้น</string>
     <string name="core_plugins_ui_repair_too_many_shapes">ภาพวาดมีรูปทรงมากเกินไป จะวาดเฉพาะ %1$d รูปแรกเท่านั้น</string>
     <string name="core_plugins_ui_repair_too_many_tabs">แสดงเฉพาะแท็บ %1$d แรกเท่านั้น</string>

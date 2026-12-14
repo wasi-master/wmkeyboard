@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">Kleebisegeneraatori mootorit ei õnnestunud alla laadida. Kontrolli ühendust ja proovi uuesti.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool ei aktsepteerinud kasutajanime ja API-võtit (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">Mudelil sai mälu otsa või see ebaõnnestus. Vali väiksem mudel.</string>
     <string name="core_intel_llm_engine_error_npu">Mudelil tekkis NPU-s tõrge. Järgmisel katsel kasutatakse GPU-d või protsessorit. Pikk tekst võib olla mudeli NPU-versiooni jaoks liiga mahukas.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Sinu telefonis on ainult selle mudeli NPU-versioon ja seda saab käivitada ainult NPU. Määra arvutusüksuseks NPU või laadi seadetes alla mudeli standardversioon.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">Selle mudeli NPU-versioon ei käivitunud teie telefonis. See loodi MediaTecki Neuroni %1$s jaoks ja selle telefoni NPU käivitab Neuroni %2$s, seega ei saa see siinses NPU-s töötada. Mudeli kasutamiseks GPU-s või CPU-s laadige seadetes alla selle standardversioon.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">Selle mudeli NPU-versioon ei käivitunud sinu telefonis. Mudeli kasutamiseks GPU-l või CPU-l laadi seadetes alla selle standardversioon.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">Klaviatuuri NPU-osa ei ole valmis. Kui see laadib alla, proovi hetke pärast uuesti. GPU või CPU kasutamiseks laadi seadetes alla mudeli standardversioon.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">GPU või CPU kasutamiseks laadige nüüd seadetes alla mudeli standardversioon.</string>
     <string name="core_intel_llm_engine_error_template">Selle mudeli vestlusmalli ei õnnestunud lugeda. Proovi mõnda teist mudeli GGUF-faili.</string>
     <string name="core_intel_llm_engine_error_too_long">Tekst on selle mudeli jaoks liiga pikk. Kasutage lühemat teksti või suurendage seadetes konteksti suurust.</string>
     <string name="core_intel_llm_engine_error_vision">See mudel ei oska pilte lugeda. Gemma 4 oskab.</string>
+    <string name="core_intel_llm_litert_unavailable">See järk käitab ainult GGUF-mudeleid. Valige seadmesisese tehisintellekti alt GGUF-mudel.</string>
     <string name="core_intel_llm_llama_missing">See versioon ei saa käivitada GGUF-mudeleid: llama.cpp osa on puudu.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">Väike mudel, mis on koolitatud DeepSeek R1 arutluskäigu põhjal. See mõtleb enne vastamist, mis teeb selle kiirete ümberkirjutuste jaoks aeglaseks.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">Väike Gemma eelmisest põlvkonnast. Sellel on hea kvaliteet ja 4K märgiline kontekst.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Google\'i väikseim Gemma. See on kiire kõigis seadmetes.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Uusim Gemma põlvkond. See tagab teie seadmes tipptasemel kvaliteedi.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Suurim mudel. See kirjutab kõige paremini, kuid vajab võimsat seadet.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Väike Gemma eelmisest põlvkonnast. Selle faili jaoks pole Hugging Face\'i luba vaja.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Liquid AI mudel, mis on loodud telefonide jaoks. See vastab kiiresti ja kirjutab oma suuruse kohta hästi.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI väikseim mudel. See on lihtsal seadmel kiire ja sobib lühikesteks ümberkirjutusteks.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Meta väike Llama. See kirjutab selges inglise keeles ja järgib hästi juhiseid.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">Väike mudel, mis loeb pilte, ka ekraanipiltidel olevat teksti. Selle pildilugeja on eraldi suur allalaadimine.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mistrali väike mudel. See kirjutab hästi Euroopa keeltes ja suudab lugeda pilte. See vajab võimekat seadet.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Loeb hästi pilte ja ekraanipilte, ka neis olevat teksti. See vajab tippseadet. Selle litsents lubab ainult teadustööd.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">Hiljutine keskmise suurusega mudel, mis mõtleb enne vastamist. Vajab keskklassi seadet.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">Väiksem Qwen3-VL. See loeb pilte ja ekraanipilte keskmise hinnaklassiga seadmes.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Loeb pilte ja ekraanipilte, samuti neil olevat teksti ning kirjutab hästi. Vajab võimekat seadet.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Väike ja kiire. Sobib hästi kiireteks ümberkirjutusteks lihtsamates seadmetes.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Väga väike mudel, mis oskab pilte lugeda. See kirjeldab pilti, kuid loeb ekraanitõmmistel olevat teksti sageli valesti.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIA ümberõpe mudelile Gemma 4 E4B juhiste järgimiseks ja tööriistade kasutamiseks. Ainult tekst ja see vajab võimsat seadet.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">Microsofti väike Phi. See kirjutab ja põhjendab oma suuruse kohta hästi, kuid vajab võimsat seadet.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Üldotstarbeline mudel, mis mahub endiselt lihtsasse seadmesse.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">Selgelt nutikam kui alla 1B mudelid. See vajab keskklassi seadet.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">Hiljutine väike mudel. Kvaliteet on oma suuruse kohta kõrge.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Väga väike ja kiire. See sobib hästi kiireteks ümberkirjutusteks, kuid arutlusvõime on piiratud.</string>
     <string name="core_intel_llm_module_confirm">Google Play soovib teie nõusolekut enne klaviatuuri tehisintellekti osa allalaadimist. Ava WM Keyboardi seaded ja see esitab päringu.</string>
     <string name="core_intel_llm_module_downloading">Klaviatuuri tehisintellekti osa laaditakse alla Google Playst. Proovige hetke pärast uuesti.</string>
+    <string name="core_intel_llm_module_downloading_sized">Klaviatuuri tehisintellekti komponent laadib alla: %1$s / %2$s. Proovi uuesti, kui see on lõpetatud.</string>
+    <string name="core_intel_llm_module_failed">Google Play ei saanud klaviatuuri AI-osa alla laadida (viga %1$d). Kontrollige ühendust ja vaba ruumi ning proovige uuesti. GitHubi järk sisaldab seda ilma Playta.</string>
     <string name="core_intel_llm_module_restart">AI-osa installimine on lõpetatud. Selle kasutamiseks sulgege ja avage klaviatuur uuesti.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-bitine, kõige lihtsama paigutusega. See on 4-bitine fail, mida Snapdragon NPU saab käivitada. Protsessoril või graafikaprotsessoril kirjutab see veidi halvemini kui Q4_K_M, mis on umbes sama suur.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, Liquid AI poolt selle vormingu jaoks treenitud, nii et see säilitab rohkem mudeli kvaliteedist kui tavaline Q4_0. See on 4-bitine fail, mida Snapdragon NPU saab käivitada.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-bitine, rohkem detaile on säilitatud seal, kus see on kõige olulisem. Parim kvaliteet oma suuruse kohta protsessoril ja graafikakaardil ning tavapärane valik. Arvutusüksuse (NPU) kasutamisel töötab see protsessoril.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-bitine, algsele mudelile lähedane. Umbes kaks korda suurem kui 4-bitine fail ja protsessoril aeglasem. Snapdragon NPU suudab seda käitada.</string>
     <string name="core_intel_llm_tier_experimental_label">Eksperimentaalne</string>
     <string name="core_intel_llm_tier_recommended_label">Soovitatav</string>
     <string name="core_intel_llm_tier_untested_label">Testimata</string>
+    <string name="core_intel_nano_error_background">Gemini Nano vastab ainult siis, kui WM Keyboardi ekraan on ees avatud. Püsige sellel ekraanil, kuni vastus on valmis.</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano on hõivatud. Proovige hetke pärast uuesti.</string>
+    <string name="core_intel_nano_error_other">Gemini Nano ei saanud vastata (AICore viga %1$d).</string>
+    <string name="core_intel_nano_error_quota">Android on praegu piiranud seda, kui palju Gemini Nano sellele rakendusele vastab. Proovige hiljem uuesti.</string>
+    <string name="core_intel_nano_error_space">Gemini Nano allalaadimiseks pole piisavalt vaba ruumi.</string>
+    <string name="core_intel_nano_error_too_large">See sõnum on Gemini Nano jaoks liiga pikk. Lühenda seda või alusta uut vestlust.</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano pole selles telefonis saadaval.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano vajab uuemat Androidi AICore\'i. Värskenda Play Poest AICore\'i ja proovi uuesti.</string>
+    <string name="core_intel_npu_runtime_failed_online">Klaviatuuri NPU osa ei laaditud alla. Kontrolli ühendust ja proovi uuesti.</string>
     <string name="core_intel_ocr_download_error_http">GitHubi server ei saatnud faili. Veakood on HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">Ühendus katkes allalaadimise ajal. Proovige uuesti.</string>
     <string name="core_intel_ocr_download_error_mismatch">Allalaaditud fail ei ole see, mida oodati. Proovige uuesti.</string>

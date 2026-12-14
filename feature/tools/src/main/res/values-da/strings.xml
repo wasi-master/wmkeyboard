@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI-udbyderen afsluttede svaret med en fejl</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" er ikke en af: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" er ikke et sprog, som oversætteren kender. Brug en sprogkode som en, bn eller fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" er ikke en enhed, som konverteren kender.</string>
     <string name="ftools_ai_tool_weather_no_place">Intet sted blev angivet, og brugeren har ikke gemt et i vejrværktøjet. Spørg brugeren, hvilket sted de mener.</string>
+    <string name="ftools_mcp_auth_no_pkce">Denne servers log ind-tjeneste tilbyder ikke den sikre login (PKCE), som tastaturet har brug for.</string>
+    <string name="ftools_mcp_auth_no_registration">Denne servers login-tjeneste accepterer kun apps, der er registreret på forhånd. Hvis den udsteder tokens eller nøgler, kan du tilføje en som et header i stedet.</string>
+    <string name="ftools_mcp_auth_no_server">Denne server beder om et login, men dens logintjeneste kunne ikke findes.</string>
+    <string name="ftools_mcp_auth_not_needed">Denne server bad ikke om et login. Hvis den kræver et token eller en nøgle, skal du tilføje det som en header.</string>
+    <string name="ftools_mcp_confirm_title">Serveren spørger</string>
     <string name="ftools_mcp_declined">Brugeren tillod ikke dette kald. Kald ikke dette værktøj igen i dette svar. Svar uden det, og sig hvad du ikke kunne gøre.</string>
     <string name="ftools_mcp_empty">Værktøjet kørte og sendte intet tilbage.</string>
+    <string name="ftools_mcp_error_needs_input">Serveren bad om mere input, og tastaturet kan ikke give det endnu.</string>
     <string name="ftools_mcp_error_no_version">Denne server bruger en nyere version af MCP, end tastaturet kender.</string>
     <string name="ftools_mcp_error_not_mcp">Denne adresse svarede ikke som en MCP-server. Tjek adressen og typen.</string>
     <string name="ftools_mcp_error_server">Serveren sendte en fejl: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Denne server kræver, at du logger ind, og tastaturet kan ikke gøre det endnu. Hvis serveren udsteder tokens eller nøgler, skal du tilføje en som en header.</string>
+    <string name="ftools_mcp_input_question">Værktøjet %1$s behøver mere fra brugeren, før det kan afsluttes.\n\n      %2$s\n\n      Spørg brugeren om dette i dit svar, og udfyld det ikke selv. Når de har svaret, skal du kalde %1$s igen med de samme argumenter plus \"_mcp_input\": %3$s, med deres svar i stedet for værdierne. Hvis de siger nej, skal du skrive \"decline\" i stedet for objektet.</string>
     <string name="ftools_mcp_omitted">[værktøjet sendte også indhold tilbage, som du ikke kan læse her: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Åbn en side for serveren</string>
     <string name="ftools_mcp_reason_declined">Du gav ikke tilladelse</string>
     <string name="ftools_mcp_reason_stopped">Stoppet før det blev kørt</string>
     <string name="ftools_mcp_reason_tool_error">Værktøjet rapporterede en fejl</string>
+    <string name="ftools_mcp_sampling_title">Serveren beder din AI om at skrive</string>
     <string name="ftools_mcp_stopped">Opkaldet blev annulleret, før det blev kørt.</string>
     <string name="ftools_mcp_tool_error">Værktøjet rapporterede en fejl: %1$s</string>
     <string name="ftools_mcp_truncated">[svaret fortsætter efter dette punkt og blev afkortet]</string>

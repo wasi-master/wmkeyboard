@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Dieses Plugin hat diese Aktion nicht mehr.</string>
+    <string name="core_plugins_error_no_preview">Dieses Plugin kann diese Datei nicht anzeigen.</string>
     <string name="core_plugins_error_no_render">Dieses Plugin hat keine render()-Funktion.</string>
     <string name="core_plugins_error_no_transform">Dieses Plugin hat keine transform()-Funktion.</string>
     <string name="core_plugins_error_not_installed">Dieses Plugin ist nicht installiert.</string>
     <string name="core_plugins_error_not_ready">Plugins werden noch heruntergeladen. Versuchen Sie es gleich noch einmal.</string>
+    <string name="core_plugins_error_preview_unreadable">Die Datei konnte nicht gelesen werden.</string>
+    <string name="core_plugins_error_provider_too_long">Die Antwort des Plugins war zu lang.</string>
+    <string name="core_plugins_error_provider_unreadable">Die Antwort des Plugins konnte nicht gelesen werden.</string>
+    <string name="core_plugins_error_runtime_failed_online">Die Plugin-Laufzeitumgebung wurde nicht heruntergeladen. Überprüfen Sie die Verbindung und versuchen Sie es erneut.</string>
     <string name="core_plugins_error_script_failed">Das Skript ist fehlgeschlagen.</string>
     <string name="core_plugins_error_script_missing">Das Skript für dieses Plugin fehlt.</string>
     <string name="core_plugins_error_turned_off">Dieses Plugin ist deaktiviert.</string>
@@ -33,25 +40,29 @@
     <string name="core_plugins_permission_network_local_warning">Dieses Plugin kann eine Verbindung zu dem Server herstellen, den Sie in seinen Einstellungen eingeben, wenn sich dieser Server in Ihrem lokalen Netzwerk befindet: eine Adresse wie 192.168.1.20, ein einwörtriger Name oder ein Name, der auf .local, .lan oder .home.arpa endet. Es kann dort unverschlüsseltes HTTP verwenden, und bei unverschlüsseltem HTTP kann jeder andere in diesem Netzwerk mitlesen, was gesendet wird, einschließlich Passwörtern und Token.</string>
     <string name="core_plugins_permission_network_warning">Dieses Plugin kann Daten an die von ihm aufgelisteten Websites senden, und diese Websites können deine IP-Adresse sehen. Alles, was du dem Plugin gibst, kann dorthin gesendet werden.</string>
     <string name="core_plugins_permission_notifications_label">Benachrichtigungen anzeigen</string>
+    <string name="core_plugins_permission_previews_label">Eine Datei lesen, die Sie damit im Dateimanager der Tastatur öffnen, um sie anzuzeigen</string>
     <string name="core_plugins_permission_reminders_label">Erinnerungen zu den von dir festgelegten Zeiten anzeigen</string>
     <string name="core_plugins_permission_scan_label">QR-Code- und Textscanner der Tastatur öffnen</string>
     <string name="core_plugins_permission_selection_label">Ausgewählten Text ändern, wenn Sie auf eine seiner Aktionen tippen</string>
     <string name="core_plugins_permission_sensors_label">Bewegungs- und Lichtsensoren lesen, während das Panel geöffnet ist</string>
     <string name="core_plugins_permission_share_label">Text teilen und Links öffnen nach Bestätigung</string>
     <string name="core_plugins_permission_storage_label">Daten auf Ihrem Gerät speichern</string>
-    <string name="core_plugins_permission_todo_label">Deine To-Do-Liste lesen und ändern</string>
     <string name="core_plugins_permission_todo_warning">Dieses Plugin kann jede Aufgabe in der Aufgabenliste der Tastatur lesen sowie Aufgaben hinzufügen, abhaken, ändern und löschen.</string>
     <string name="core_plugins_reject_action_input">„%1$s“ enthält eine Aktion, die Text anfordert, den diese Version von WM Keyboard nicht bereitstellen kann.</string>
     <string name="core_plugins_reject_action_no_name">„%1$s“ hat eine Aktion ohne Namen.</string>
     <string name="core_plugins_reject_actions_need_selection">„%1$s“ fügt Aktionen für ausgewählten Text hinzu, bittet jedoch nicht um Erlaubnis, diesen zu ändern.</string>
     <string name="core_plugins_reject_archive_too_large">„%1$s“ ist größer als %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">„%1$s“ enthält eine Aktion, deren ID fehlt, wiederholt wird oder ungültig ist. Eine Aktions-ID besteht aus bis zu 32 Kleinbuchstaben, Ziffern, Bindestrichen und Unterstrichen.</string>
+    <string name="core_plugins_reject_bad_converter">„%1$s“ bietet einen Dateikonverter an, ohne die Dateitypen, die er verarbeitet, die Erweiterung, die er erstellt, oder mit Optionen, die keine Schalter oder Auswahlmöglichkeiten sind.</string>
     <string name="core_plugins_reject_bad_encoding">„%1$s“ enthält ein Skript, das kein gültiger UTF-8-Text ist.</string>
     <string name="core_plugins_reject_bad_host">„%2$s“ führt eine Website auf, die diese Version von WM Keyboard nicht zulassen kann: „%1$s“. Websites sind Namen wie api.example.com oder *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Dieses Plugin hat eine ungültige ID. Eine ID ist 3 bis 64 Zeichen lang. Eine ID kann Kleinbuchstaben, Zahlen, Punkte, Bindestriche und Unterstriche enthalten.</string>
     <string name="core_plugins_reject_bad_locale">„%1$s“ hat eine Übersetzungsdatei, die die Tastatur nicht lesen kann: %2$s. Jede Datei unter locales/ muss ein Sprach-Tag wie bn.json oder pt-BR.json sein und ein JSON-Objekt mit Text mit maximal 64 KB enthalten.</string>
     <string name="core_plugins_reject_bad_module">„%1$s“ enthält eine Datei, die diese Version von WM Keyboard nicht laden kann.</string>
+    <string name="core_plugins_reject_bad_preview">„%1$s“ listet eine Dateivorschau ohne ID oder Dateitypen auf, wiederholt einen oder listet mehr als 16 auf.</string>
+    <string name="core_plugins_reject_bad_provider">„%1$s“ bietet einen Anbieter für eine Liste an, die diese Version nicht kennt, wiederholt einen oder bietet mehr als acht an.</string>
     <string name="core_plugins_reject_bad_setting">„%1$s“ hat eine Einstellung, bei der der Schlüssel oder das Label fehlt, ein Schlüssel doppelt vorkommt oder die einen Typ hat, den diese Version nicht darstellen kann.</string>
+    <string name="core_plugins_reject_bad_syntax">„%1$s“ fügt Syntaxhervorhebung hinzu, die diese Version nicht lesen kann: eine Grammatik ohne Dateitypen, einen Ausdruck, der nicht kompiliert, oder mehr als 16.</string>
     <string name="core_plugins_reject_bad_tool">„%1$s“ enthält ein ungültiges Schlüsselwort für ein Werkzeug. Ein Schlüsselwort besteht aus maximal 16 Kleinbuchstaben und Ziffern.</string>
     <string name="core_plugins_reject_empty_script">„%1$s“ hat ein leeres Skript.</string>
     <string name="core_plugins_reject_lua">„%1$s“ ist in Lua geschrieben, was die WM Keyboard nicht mehr ausführt. Suchen Sie nach der Python-Version.</string>
@@ -62,6 +73,8 @@
     <string name="core_plugins_reject_no_version">„%1$s“ gibt keine Version an.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” hat kein Panel und keine Aktionen, daher gibt es nichts zu tun.</string>
     <string name="core_plugins_reject_permission_needs_api_5">„%2$s“ bittet um „%1$s“, was nur von Plugins genutzt werden kann, die für API 5 geschrieben wurden.</string>
+    <string name="core_plugins_reject_previews_need_permission">„%1$s“ zeigt Dateivorschauen an, fordert jedoch keine Berechtigung für Vorschauen an.</string>
+    <string name="core_plugins_reject_previews_permission_unused">„%1$s“ fordert die Berechtigung für Vorschauen an, listet jedoch keine Dateivorschauen auf.</string>
     <string name="core_plugins_reject_script_too_large">„%1$s“ hat ein Skript, das größer als %2$d KB ist.</string>
     <string name="core_plugins_reject_selection_without_actions">„%1$s“ bittet darum, den von Ihnen ausgewählten Text zu ändern, fügt jedoch keine Aktionen hinzu.</string>
     <string name="core_plugins_reject_too_many_actions">„%1$s“ fügt mehr als 16 Aktionen hinzu.</string>
@@ -96,12 +109,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Eine Zeichnung enthielt eine Form, die die App nicht zeichnen kann.</string>
     <string name="core_plugins_ui_repair_no_type">Ein Widget hat keinen Typ angegeben.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Eine Widget-Liste enthielt etwas, das kein Widget ist.</string>
+    <string name="core_plugins_ui_repair_preview_only">„%1$s“ funktioniert nur in einer Dateivorschau.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Eine Tableiste hatte keine Seiten.</string>
     <string name="core_plugins_ui_repair_text_budget">Dieses Plugin wollte zu viel Text zeichnen. Die App hat einiges weggelassen.</string>
     <string name="core_plugins_ui_repair_text_shortened">Einige Texte waren zu lang zum Zeichnen. Die App hat sie gekürzt.</string>
     <string name="core_plugins_ui_repair_too_deep">Einige Widgets waren zu tief verschachtelt, um sie zu zeichnen.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Eine Tabelle hatte mehr Spalten als die angezeigten %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_options">Es werden nur die ersten %1$d Optionen angezeigt.</string>
     <string name="core_plugins_ui_repair_too_many_points">Ein Diagramm hatte zu viele Punkte. Es werden nur die ersten %1$d gezeichnet.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Eine Tabelle hatte mehr Zeilen als die angezeigten %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_series">Ein Diagramm hatte zu viele Linien. Nur die ersten %1$d werden gezeichnet.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Eine Zeichnung hatte zu viele Formen. Nur die ersten %1$d werden gezeichnet.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Nur die ersten %1$d Tabs werden angezeigt.</string>

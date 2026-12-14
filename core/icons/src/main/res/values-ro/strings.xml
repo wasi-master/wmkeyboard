@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_icons_group_emoji_tabs_title">File emoji</string>
     <string name="core_icons_group_keys_title">Taste</string>
     <string name="core_icons_group_toolbar_title">Bară de instrumente</string>
     <string name="core_icons_group_tools_title">Instrumente</string>
     <string name="core_icons_pack_imported_label">Pictograme importate</string>
+    <string name="core_icons_pack_mine_label">Pictogramele mele</string>
     <plurals name="core_icons_repair_files_ignored">
         <item quantity="one">Aplicația a ignorat %1$d fișier. Această versiune nu are nicio pictogramă pentru el: %2$s</item>
         <item quantity="other">Aplicația a ignorat %1$d fișiere. Această versiune nu are nicio pictogramă pentru ele: %2$s</item>
@@ -32,6 +35,7 @@
     <string name="core_icons_slot_emoji_recent_label">Recente</string>
     <string name="core_icons_slot_emoji_shortcut_label">Comandă rapidă emoji</string>
     <string name="core_icons_slot_emoji_smileys_label">Fețe zâmbitoare</string>
+    <string name="core_icons_slot_emoji_suggested_label">Sugerate</string>
     <string name="core_icons_slot_emoji_symbols_label">Simboluri</string>
     <string name="core_icons_slot_emoji_travel_label">Călătorii</string>
     <string name="core_icons_slot_enter_done_label">Enter: gata</string>
@@ -56,5 +60,4 @@
     <string name="core_icons_slot_tab_label">Tasta Tab</string>
     <string name="core_icons_slot_toolbox_label">Cutie cu instrumente</string>
     <string name="core_icons_slot_toolbox_search_label">Căutare în setul de instrumente</string>
-    <string name="core_icons_pack_mine_label">Pictogramele mele</string>
 </resources>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">ارورہ</string>
     <string name="core_theme_builtin_berry_label">بیری</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">قطرہ</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">آربس ڈارک</string>
     <string name="core_theme_builtin_droplet_orbs_label">دائرے</string>
+    <string name="core_theme_builtin_expressive_dark_label">اظہار خیال والا گہرا</string>
+    <string name="core_theme_builtin_expressive_label">اظہار خیال والا</string>
     <string name="core_theme_builtin_facet_label">فیسیٹ</string>
     <string name="core_theme_builtin_forest_label">جنگل</string>
     <string name="core_theme_builtin_frost_label">فراسٹ</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">نرم</string>
     <string name="core_theme_builtin_sunset_drift_label">غروب آفتاب کا بہاؤ</string>
     <string name="core_theme_builtin_sunset_label">غروب آفتاب</string>
+    <string name="core_theme_builtin_swell_label">سویل</string>
     <string name="core_theme_clink_dropped_effect">کلنک میں اس تھیم کا بیک گراؤنڈ متحرک ہوتا ہے۔ یہ کی بورڈ بیک گراؤنڈ کو ساکت رکھتا ہے۔</string>
     <string name="core_theme_clink_dropped_material">کلنک اس تھیم کو اپنی فنش کے ساتھ بناتا ہے، جیسے کہ دھات، کپڑا، گلیز یا ابھرے ہوئے کیپ۔ یہاں کلیدوں کے رنگ ایک سادہ سطح پر ہیں۔</string>
     <string name="core_theme_clink_dropped_pictures">تھیم کلنک میں ایک تصویر استعمال کرتا ہے، لیکن کلنک تھیم فائل میں اس کی تصاویر نہیں ہوتی ہیں۔ تھیم ایڈیٹر میں ایک شامل کریں۔</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">بلاک</string>
     <string name="core_theme_family_dot_matrix_label">ڈاٹ میٹرکس</string>
     <string name="core_theme_family_droplet_label">قطرہ</string>
+    <string name="core_theme_family_expressive_label">تاثراتی</string>
     <string name="core_theme_family_frost_label">فراسٹ</string>
     <string name="core_theme_family_gradient_label">گریڈینٹس</string>
     <string name="core_theme_family_ocean_label">نائٹ فال</string>

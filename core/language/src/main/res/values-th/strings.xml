@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">อักขระที่ปุ่ม AltGr พิมพ์บนคอมพิวเตอร์จะพิมพ์ได้โดยการกดปุ่มเดียวกันค้างไว้</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">เลเยอร์ตัวอักษรไม่มีปุ่มลบ แอปจึงเพิ่มปุ่มลบให้</string>
     <string name="core_lang_repair_enter_key_added">เลเยอร์ตัวอักษรไม่มีปุ่ม Enter แอปจึงเพิ่มให้หนึ่งปุ่ม</string>
     <string name="core_lang_repair_field_key_deleted">แอปได้ลบส่วนประกอบแผงออกจากเลเยอร์ %1$s แล้ว ส่วนประกอบจะทำงานได้ในเลย์เอาต์แผงเท่านั้น</string>
+    <string name="core_lang_repair_group_bad_name">กลุ่มอักขระ %1$s มีชื่อที่มีอักขระอื่นที่ไม่ใช่ตัวอักษร ตัวเลข _ และ - แอปจึงลบออกแล้ว</string>
+    <string name="core_lang_repair_group_empty">กลุ่มอักษร %1$s ไม่มีตัวอักษร แอปจึงนำออกแล้ว</string>
+    <string name="core_lang_repair_group_trimmed">กลุ่มอักขระ %1$s มีอักขระ %2$d ตัว แอปจะเก็บไว้ %3$d ตัวแรก</string>
+    <string name="core_lang_repair_groups_trimmed">เค้าโครงมีกลุ่มตัวอักษร %1$d กลุ่ม แอปจะเก็บไว้ %2$d กลุ่มแรก</string>
     <string name="core_lang_repair_key_letters_anchored">ปุ่มในเลเยอร์ %1$s หมายถึง %2$s แอปทำให้พิมพ์เป็น %3$s</string>
     <string name="core_lang_repair_key_letters_dropped">คีย์ในเลเยอร์ %1$s ระบุ %2$s เป็นตัวอักษรที่คีย์นั้นแทน ซึ่งไม่ใช่ตัวอักษร แอปจึงเปลี่ยนให้เป็นคีย์ปกติ</string>
     <string name="core_lang_repair_key_span_clamped">ปุ่มในเลเยอร์ %1$s ครอบคลุม %2$d แถว แอปได้ปรับให้ครอบคลุม %3$d แถว</string>
@@ -164,10 +170,22 @@
         <item quantity="one">แถวในเลเยอร์ %1$s มี %2$d ปุ่ม แอปจะเก็บไว้เฉพาะ %3$d ปุ่มแรก</item>
         <item quantity="other">แถวในเลเยอร์ %1$s มี %2$d ปุ่ม แอปจะเก็บไว้เฉพาะ %3$d ปุ่มแรก</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">หน้าแถวพิเศษบางหน้าบนเลเยอร์ %1$s ถูกนำออกแล้ว แถวของพวกมันหายไป มีคีย์สูง หรือหน้าดังกล่าวไม่มีคีย์</string>
     <string name="core_lang_repair_row_scaled">แถวในเลเยอร์ %1$s มีความกว้าง %2$s หน่วย แอปได้ปรับขนาดปุ่มให้เล็กลงเพื่อให้แถวพอดี</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">เลเยอร์ %1$s มี %2$d แถว แอปจะเก็บไว้ %3$d แถวแรก</item>
         <item quantity="other">เลเยอร์ %1$s มี %2$d แถว แอปจะเก็บไว้ %3$d แถวแรก</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">กฎการพิมพ์ %1$d มี %2$s ซึ่งไม่ได้ตั้งชื่อกลุ่ม แอปได้นำกฎนี้ออกแล้ว</string>
+    <string name="core_lang_repair_rule_empty">กฎการพิมพ์ %1$d ไม่มีรูปแบบ แอปได้ทำการลบออกแล้ว</string>
+    <string name="core_lang_repair_rule_no_slot">กฎการพิมพ์ %1$d เขียนกลับเป็น %2$s ซึ่งแพตเทิร์นไม่ตรงกัน แอปจึงได้ลบกฎนี้ออก</string>
+    <string name="core_lang_repair_rule_set_unknown">แอพเวร์ชันนี้ไม่มีชุดกฎที่ชื่อ %1$s แอพจิงเนียรถออกจากเส้นทาง</string>
+    <string name="core_lang_repair_rule_too_long">กฎการพิมพ์ %1$dตรงกับอักขระมากกว่า %2$dตัว แอปจึงลบออกแล้ว</string>
+    <string name="core_lang_repair_rule_uneven_map">กฎการพิมพ์ %1$d แม็ป %2$s และกลุ่มแรกมีอักขระน้อยกว่ากลุ่มที่สอง แอปได้ลบกฎดังกล่าวแล้ว</string>
+    <string name="core_lang_repair_rule_unknown_group">กฎการพิมพ์ %1$d ใช้กลุ่ม %2$s ซึ่งไม่มีอยู่ในเลย์เอาต์ แอปจึงได้ลบกฎดังกล่าวออก</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">เค้าโครงมีกฎการพิมพ์ %1$d กฎ แอปจะเก็บกฎ %2$d แรกไว้</item>
+        <item quantity="other">เค้าโครงมีกฎการพิมพ์ %1$d กฎ แอปจะเก็บกฎ %2$d แรกไว้</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">เลเยอร์ตัวอักษรไม่มีแป้นเว้นวรรค แอปได้เพิ่มให้แล้ว</string>
     <string name="core_lang_repair_unknown_key_deleted">แอปได้ลบปุ่มในเลเยอร์ %1$s ออก เนื่องจากไม่รู้จักการทำงาน \"%2$s\"</string>

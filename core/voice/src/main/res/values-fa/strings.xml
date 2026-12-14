@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">سرور Hugging Face فایل را ارسال نکرد. کد خطا HTTP %1$s است.</string>
     <string name="core_voice_download_interrupted_error">اتصال در حین دانلود قطع شد. دوباره تلاش کنید تا از همان‌جایی که متوقف شده ادامه یابد.</string>
     <string name="core_voice_download_space_error">فضای ذخیره‌سازی کافی روی دستگاه شما وجود ندارد. ابتدا باید حدود %1$s مگابایت فضا آزاد کنید.</string>
+    <string name="core_voice_library_failed_online">بخش تایپ صوتی آفلاین صفحه کلید بارگیری نشد. اتصال را بررسی کنید و دوباره امتحان کنید.</string>
     <string name="core_voice_model_base_eu_body">این مدل از زبانی که در آن تایپ می‌کنید استفاده می‌کند، مشابه مدل ۴۰ زبانه. این مدل فقط زبان‌های اروپایی را پوشش می‌دهد، بنابراین حجم دانلود آن کمتر است.</string>
     <string name="core_voice_model_base_multi_body">این مدل تعادلی بین دقت و سرعت ایجاد می‌کند. این مدل تمام زبان‌هایی که Whisper می‌شناسد را پوشش می‌دهد. اگر مدل کوچک (Small) خیلی کند است، این را انتخاب کنید.</string>
     <string name="core_voice_model_base_world_body">این مدل به جای حدس زدن، از زبانی که در آن تایپ می‌کنید استفاده می‌کند. عبارات کوتاه بسیار قابل‌اعتمادتر می‌شوند. زمانی که لیست آن شامل زبان‌های شماست، آن را انتخاب کنید.</string>

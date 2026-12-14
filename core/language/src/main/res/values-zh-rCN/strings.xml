@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">长按相同按键即可输入电脑上 AltGr 键对应的字符。</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">字母层没有删除键。应用已添加了一个。</string>
     <string name="core_lang_repair_enter_key_added">字母层没有回车键。应用已添加了一个。</string>
     <string name="core_lang_repair_field_key_deleted">应用已从 %1$s 层中删除了一个面板组件。组件仅在面板布局中有效。</string>
+    <string name="core_lang_repair_group_bad_name">字符组 %1$s 的名称包含除字母、数字、_ 和 - 以外的字符。应用已将其移除。</string>
+    <string name="core_lang_repair_group_empty">字符组 %1$s 不包含任何字符。应用已将其移除。</string>
+    <string name="core_lang_repair_group_trimmed">字符组 %1$s 包含 %2$d 个字符。应用保留了前 %3$d 个。</string>
+    <string name="core_lang_repair_groups_trimmed">该布局有 %1$d 个字符组。应用保留了前 %2$d 个。</string>
     <string name="core_lang_repair_key_letters_anchored">%1$s 层中的一个键代表 %2$s。应用已将其设置为输入 %3$s。</string>
     <string name="core_lang_repair_key_letters_dropped">%1$s 层中的某个按键将 %2$s 列为其代表的字母。由于这些并非字母，应用已将其恢复为普通按键。</string>
     <string name="core_lang_repair_key_span_clamped">%1$s 层中的一个按键覆盖了 %2$d 行。应用已将其调整为覆盖 %3$d 行。</string>
@@ -164,10 +170,22 @@
         <item quantity="one">%1$s 层中的某一行有 %2$d 个按键。应用保留了前 %3$d 个。</item>
         <item quantity="other">%1$s 层中的某一行有 %2$d 个按键。应用保留了前 %3$d 个。</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">%1$s 层上的一些额外行页面已被移除。它们的行已消失、具有高按键，或者页面没有按键。</string>
     <string name="core_lang_repair_row_scaled">%1$s 层中的某一行宽度为 %2$s 个单位。应用已缩小按键以使该行能够适配。</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s 层有 %2$d 行。应用保留前 %3$d 行。</item>
         <item quantity="other">%1$s 层有 %2$d 行。应用保留前 %3$d 行。</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">键入规则 %1$d 包含 %2$s，该名称未指向任何组。应用已删除该规则。</string>
+    <string name="core_lang_repair_rule_empty">拼写规则 %1$d 没有模式。应用已将其移除。</string>
+    <string name="core_lang_repair_rule_no_slot">输入规则 %1$d 写回了 %2$s，与其模式不匹配。应用已删除该规则。</string>
+    <string name="core_lang_repair_rule_set_unknown">此版本的应用没有名为 %1$s 的规则集。应用已将其从布局中移除。</string>
+    <string name="core_lang_repair_rule_too_long">输入规则 %1$d 匹配了超过 %2$d 个字符。应用已将其移除。</string>
+    <string name="core_lang_repair_rule_uneven_map">输入规则 %1$d 映射了 %2$s，并且第一组中的字符数少于第二组。应用已移除该规则。</string>
+    <string name="core_lang_repair_rule_unknown_group">键入规则 %1$d 使用了布局中不存在的群组 %2$s。应用已移除该规则。</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">布局有 %1$d 条输入规则。应用保留前 %2$d 条。</item>
+        <item quantity="other">布局有 %1$d 条输入规则。应用保留前 %2$d 条。</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">字母层没有空格键。应用已为您添加了一个。</string>
     <string name="core_lang_repair_unknown_key_deleted">应用删除了 %1$s 层中的一个键。其操作“%2$s”未知。</string>

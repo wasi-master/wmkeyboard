@@ -7,4 +7,5 @@
     <string name="ime_gif_need_key_body">GIF-verktøyet trenger en API-nøkkel fra KLIPY eller GIPHY. Begge nøklene er gratis. Legg til en nøkkel i innstillingene for dette verktøyet.</string>
     <string name="ime_sticker_need_key_body">Klistremerkeverktøyet trenger en API-nøkkel fra KLIPY eller GIPHY. Begge nøklene er gratis. Legg til en nøkkel i innstillingene for dette verktøyet.</string>
     <string name="ime_sticker_no_packs_empty">Ingen klistremerkepakker ennå. Lag en pakke i innstillingene. Du kan også trykke og holde på et klistremerke fra KLIPY eller GIPHY for å lagre det her.</string>
+    <string name="ime_wmpass_prompt_failed">WM Pass startet ikke opplåsningen. Oppdater WM Pass eller åpne den.</string>
 </resources>

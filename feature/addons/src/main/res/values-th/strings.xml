@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">ต้องการวาดอีโมจิด้วยสิ่งนี้เลยไหม?</string>
     <string name="faddons_apply_icon_pack_question">ใช้ไอคอนของชุดนี้บนคีย์บอร์ดตอนนี้เลยไหม?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">ส่วนเสริมนี้มีขนาดใหญ่กว่าขีดจำกัด %1$d MB สำหรับประเภทนี้</string>
     <string name="faddons_error_no_words">แอปไม่สามารถอ่านคำใดๆ จากไฟล์นั้นได้</string>
     <string name="faddons_error_not_a_plugin">ไฟล์นั้นไม่ใช่ปลั๊กอินของ WM Keyboard</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">ละเว้นแม่แบบ %1$d รายการ ไฟล์หายไปจากแพ็กหรือไม่มีเลเยอร์ข้อความ</item>
+        <item quantity="other">ละเว้นแม่แบบ %1$d รายการ ไฟล์หายไปจากแพ็กหรือไม่มีเลเยอร์ข้อความ</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">พจนานุกรมนี้ไม่ได้ระบุว่าใช้สำหรับภาษาใด</string>
     <string name="faddons_install_error_dictionary_not_saved">แอปไม่สามารถบันทึกพจนานุกรมได้</string>
+    <string name="faddons_install_error_dyn_pack_failed">แอปไม่สามารถบันทึกชุดสติกเกอร์ไดนามิกได้</string>
     <string name="faddons_install_error_icon_pack_unreadable">แอปไม่สามารถอ่านชุดไอคอนได้</string>
     <string name="faddons_install_error_keywords_no_language">ชุดข้อมูลนี้ไม่ได้ระบุว่าใช้สำหรับภาษาใด</string>
     <string name="faddons_install_error_keywords_not_saved">แอปไม่สามารถบันทึกชุดคำหลักได้</string>
     <string name="faddons_install_error_keywords_too_large">ชุดคำหลักนั้นมีขนาดใหญ่เกินกว่าจะนำเข้าได้</string>
+    <string name="faddons_install_error_no_dyn_templates">ไฟล์นั้นไม่มีแม่แบบสติ๊กเกอร์ไดนามิก แม่แบบคือแอนิเมชัน Lottie ที่มีเลเยอร์ข้อความ</string>
     <string name="faddons_install_error_no_keywords">แอปไม่สามารถอ่านคำหลักอีโมจิจากไฟล์นั้นได้</string>
     <string name="faddons_install_error_no_stickers">แอปไม่สามารถอ่านสติกเกอร์จากชุดดังกล่าวได้ %1$s</string>
     <string name="faddons_install_error_not_a_layout">ไฟล์นั้นไม่ใช่เค้าโครงแป้นพิมพ์ WM</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">ชุดสนิปเป็ตนั้นว่างเปล่า</string>
     <string name="faddons_install_error_sound_pack_read">แอปไม่สามารถอ่านชุดเสียงนี้ได้</string>
     <string name="faddons_install_error_sticker_pack_unreadable">แอปไม่สามารถอ่านชุดสติกเกอร์ได้</string>
+    <string name="faddons_install_error_too_many_dyn_packs">คุณถึงขีดจำกัดจำนวนชุดสติกเกอร์แบบไดนามิกสูงสุดแล้ว</string>
     <string name="faddons_install_error_too_many_fonts">คุณติดตั้งฟอนต์ครบจำนวนสูงสุดแล้ว</string>
     <string name="faddons_install_error_too_many_icon_packs">คุณถึงจำนวนสูงสุดของชุดไอคอนที่ติดตั้งได้แล้ว</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">แอปไม่สามารถอ่านคำศัพท์ใดๆ จากชุดคำศัพท์นั้นได้</string>
     <string name="faddons_install_error_vocab_not_a_pack">ไฟล์นั้นไม่ใช่ชุดคำศัพท์</string>
     <string name="faddons_install_error_vocab_too_large">ชุดคำศัพท์นี้มีขนาดใหญ่เกินกว่าที่แอปจะรองรับ</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">ไฟล์นั้นไม่ใช่ชุดสติกเกอร์แบบไดนามิก</string>
     <string name="faddons_preview_error_no_preview">แอปไม่สามารถแสดงตัวอย่างส่วนเสริมนี้ได้</string>
     <string name="faddons_preview_error_not_espanso_pack">ไฟล์นั้นไม่ใช่แพ็คเกจ Espanso หรือไฟล์จับคู่</string>
     <string name="faddons_preview_error_not_keyword_pack">ไฟล์นั้นไม่ใช่ชุดคำหลักสำหรับอีโมจิ</string>

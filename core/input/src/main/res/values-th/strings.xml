@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">ตัวอักษรและวลีของ libchewing-data ขนาดประมาณ 4.5 MB เอ็นจิ้น Chewing ใช้สิ่งนี้ในการแปลง ส่วนเอ็นจิ้นในตัวไม่ได้ใช้งาน</string>
+    <string name="core_input_chewing_pack_title">พจนานุกรมชิวจีน</string>
     <string name="core_input_cjk_download_error_checksum">ไฟล์ที่ดาวน์โหลดเสียหาย เช็คซัมไม่ตรงกัน โปรดลองดาวน์โหลดอีกครั้ง</string>
     <string name="core_input_cjk_download_error_http">เซิร์ฟเวอร์ส่งคืนสถานะ HTTP %1$s</string>
     <string name="core_input_cjk_download_error_network">การดาวน์โหลดไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อของคุณแล้วลองใหม่อีกครั้ง</string>
@@ -64,6 +68,10 @@
         <item quantity="one">แอปอ่านไฟล์นี้เป็นตาราง .cin ที่มี %1$d รายการ พิมพ์รหัสแล้วเลือกตัวอักษรจากแถบคำแนะนำ</item>
         <item quantity="other">แอปอ่านไฟล์นี้เป็นตาราง .cin ที่มี %1$d รายการ พิมพ์รหัสแล้วเลือกตัวอักษรจากแถบคำแนะนำ</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">แอปอ่านสิ่งนี้เป็นวิธีป้อนข้อมูลแบบ jquery.ime ที่มีกฎ %1$d ข้อ ปุ่มต่างๆ จะเขียนข้อความตามที่คุณพิมพ์</item>
+        <item quantity="other">แอปอ่านสิ่งนี้เป็นวิธีป้อนข้อมูลแบบ jquery.ime ที่มีกฎ %1$d ข้อ ปุ่มต่างๆ จะเขียนข้อความตามที่คุณพิมพ์</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">แอปอ่านสิ่งนี้เป็นวิธีการป้อนข้อมูล m17n ที่มี %1$d กฎ ปุ่มต่างๆ จะเขียนข้อความตามที่คุณพิมพ์</item>
         <item quantity="other">แอปอ่านสิ่งนี้เป็นวิธีการป้อนข้อมูล m17n ที่มี %1$d กฎ ปุ่มต่างๆ จะเขียนข้อความตามที่คุณพิมพ์</item>
@@ -76,6 +84,8 @@
         <item quantity="one">แอปอ่านข้อมูลนี้เป็นตารางรหัส Rime ที่มี %1$d รายการ พิมพ์รหัสแล้วเลือกตัวอักษรจากแถบคำแนะนำ</item>
         <item quantity="other">แอปอ่านข้อมูลนี้เป็นตารางรหัส Rime ที่มี %1$d รายการ พิมพ์รหัสแล้วเลือกตัวอักษรจากแถบคำแนะนำ</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">พจนานุกรมของ Mozc ที่มีคำเพิ่มขึ้นอีกประมาณสองล้านคำจากพจนานุกรม Mozc UT เครื่องมือ Mozc จะแปลงด้วยสิ่งนี้เมื่อเลือกแบบขยาย</string>
+    <string name="core_input_mozc_extended_pack_title">พจนานุกรม Mozc แบบขยาย</string>
     <string name="core_input_mozc_pack_subtitle">พจนานุกรมระบบของ Mozc เอง พร้อมด้วยค่าการเชื่อมต่อ ตัวตัดคำ และตัวกรองคำแนะนำ โปรแกรม Mozc ใช้สิ่งนี้ในการแปลงคำ แต่โปรแกรมในตัวไม่ได้ใช้งาน</string>
     <string name="core_input_mozc_pack_title">พจนานุกรม Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">เครื่องหมายวรรคตอน สัญลักษณ์ ตารางความถี่ของคำ และการแปลงภาษาจีนตัวย่อและตัวเต็มที่ RIME schema ทุกตัวใช้ โดยดาวน์โหลดพร้อมกับ schema ตัวแรก</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">รูปแบบพินอินของ RIME เอง ซึ่งใช้ร่วมกับรูปแบบการเขียนเพื่อค้นหาตัวอักษร</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall ซึ่งเป็นโมเดลการแปลงคานะเป็นคันจิด้วยระบบประสาทกำลังทำงาน CC BY-SA 4.0 โดย Keita Miwa</string>
+    <string name="core_input_zenz_pack_title">โมเดล zenz</string>
     <string name="core_input_zinnia_ja_pack_title">รูปแบบลายมือภาษาญี่ปุ่น</string>
     <string name="core_input_zinnia_pack_subtitle">โมเดลจากโปรเจกต์ Tegaki สำหรับ Zinnia ซึ่งเป็นเครื่องมือจดจำลายมือแบบออฟไลน์ที่อ่านภาษาจีนและญี่ปุ่นได้ในกรณีที่ ML Kit อ่านไม่ได้</string>
     <string name="core_input_zinnia_zh_hans_pack_title">โมเดลลายมือภาษาจีนตัวย่อ</string>

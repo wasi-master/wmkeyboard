@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Der Hugging Face-Server hat die Datei nicht gesendet. Der Fehlercode ist HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Die Verbindung wurde während des Downloads unterbrochen. Versuchen Sie es erneut, um dort fortzufahren, wo er gestoppt wurde.</string>
     <string name="core_voice_download_space_error">Es ist nicht genügend Speicherplatz auf Ihrem Gerät vorhanden. Sie müssen zuerst etwa %1$s MB freigeben.</string>
+    <string name="core_voice_library_failed_online">Die Offline-Spracheingabekomponente der Tastatur wurde nicht heruntergeladen. Überprüfen Sie die Verbindung und versuchen Sie es erneut.</string>
     <string name="core_voice_model_base_eu_body">Dieses Modell verwendet die Sprache, in der Sie tippen, genau wie das 40-Sprachen-Modell. Es deckt nur europäische Sprachen ab, daher ist der Download kleiner.</string>
     <string name="core_voice_model_base_multi_body">Dieses Modell gleicht Genauigkeit und Geschwindigkeit aus. Es deckt jede Sprache ab, die Whisper kennt. Wähle es aus, wenn das kleine Modell zu langsam ist.</string>
     <string name="core_voice_model_base_world_body">Dieses Modell verwendet die Sprache, in der Sie tippen, anstatt zu raten. Kurze Sätze werden viel zuverlässiger. Wählen Sie es aus, wenn seine Liste Ihre Sprachen enthält.</string>

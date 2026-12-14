@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">Lipdukų generatoriaus variklis neatsisiuntė. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="core_intel_languagetool_error_account">„LanguageTool“ nepriėmė vartotojo vardo ir API rakto (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">Modeliui pritrūko atminties arba įvyko klaida. Pasirinkite mažesnį modelį.</string>
     <string name="core_intel_llm_engine_error_npu">Modelis nepavyko naudojant NPU. Kitą kartą bus naudojamas GPU arba CPU. Ilgas tekstas gali būti per sudėtingas NPU modelio versijai.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Jūsų telefone yra tik NPU šio modelio versija, ir jį gali paleisti tik NPU. Nustatykite skaičiavimą į NPU arba nustatymuose atsisiųskite standartinę modelio versiją.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">Šio modelio NPU versija telefone nepasileido. Ji skirta „MediaTek“ „Neuron %1$s“, o šio telefono NPU naudoja „Neuron %2$s“, todėl čia NPU ji veikti negali. Norėdami naudoti modelį GPU arba CPU, nustatymuose atsisiųskite jo standartinę versiją.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">Šio modelio NPU versija nepasileido jūsų telefone. Norėdami naudoti modelį per GPU arba CPU, atsisiųskite standartinę jo versiją nustatymuose.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">Klaviatūros NPU dalis neparuošta. Jei vyksta atsisiuntimas, bandykite dar kartą vėliau. Norėdami naudoti GPU arba CPU dabar, nustatymuose atsisiųskite standartinę modelio versiją.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">Jei norite dabar naudoti GPU arba CPU, nustatymuose atsisiųskite standartinę modelio versiją.</string>
     <string name="core_intel_llm_engine_error_template">Nepavyko perskaityti šio modelio pokalbio šablono. Išbandykite kitą modelio GGUF failą.</string>
     <string name="core_intel_llm_engine_error_too_long">Tekstas per ilgas šiam modeliui. Naudokite trumpesnį tekstą arba padidinkite konteksto dydį nustatymuose.</string>
     <string name="core_intel_llm_engine_error_vision">Šis modelis negali skaityti paveikslėlių. „Gemma 4“ gali.</string>
+    <string name="core_intel_llm_litert_unavailable">Ši laida veikia tik su GGUF modeliais. Pasirinkite GGUF modelį skiltyje „DI įrenginyje“.</string>
     <string name="core_intel_llm_llama_missing">Ši versija negali paleisti GGUF modelių: trūksta „llama.cpp“ dalies.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">Nedidelis modelis, apmokytas pagal „DeepSeek R1“ mąstymą. Jis mąsto prieš atsakydamas, todėl lėtai atlieka greitus perrašymus.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">Nedidelis „Gemma“ modelis iš ankstesnės kartos. Pasižymi gera kokybe ir 4K žetonų kontekstu.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Mažiausias „Gemma“ modelis iš „Google“. Jis veikia greitai visuose įrenginiuose.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Naujausia „Gemma“ karta. Užtikrina aukščiausią kokybę jūsų įrenginyje.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Didžiausias modelis. Jis rašo geriausiai, bet jam reikia galingo įrenginio.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Nedidelė „Gemma“ iš ankstesnės kartos. Šiam failui nereikia „Hugging Face“ prieigos rakto.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">„Liquid AI“ modelis, sukurtas telefonams. Jis atsako greitai ir rašo gerai pagal savo dydį.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Mažiausias „Liquid AI“ modelis. Jis veikia greitai pagrindiniame įrenginyje ir tinka trumpam perrašymui.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Mažas „Meta“ „Llama“ modelis. Jis rašo aiškia anglų kalba ir gerai laikosi nurodymų.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">Nedidelis modelis, skaitantis nuotraukas, taip pat ir tekstą ekrano kopijose. Jo nuotraukų skaitytuvas yra didelis atskiras atsisiuntimas.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mažas „Mistral“ modelis. Jis gerai rašo Europos kalbomis ir gali skaityti paveikslėlius. Tam reikia aukštos klasės įrenginio.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Gerai nuskaito nuotraukas ir ekrano kopijas, taip pat jose esantį tekstą. Reikalingas galingas įrenginys. Licencija leidžia naudoti tik moksliniams tyrimams.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">Naujas vidutinio dydžio modelis, kuris apgalvoja atsakymą prieš jį pateikdamas. Jam reikalingas vidutinės klasės įrenginys.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">Mažesnis Qwen3-VL. Jis skaito nuotraukas ir ekrano kopijas vidutinio galingumo įrenginyje.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Skaito nuotraukas ir ekrano kopijas, taip pat jose esantį tekstą ir rašo gerai. Reikalingas aukštos klasės įrenginys.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Mažas ir greitas. Puikiai tinka greitam perrašymui pagrindiniame įrenginyje.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Labai mažas modelis, galintis skaityti paveikslėlius. Jis aprašo paveikslėlį, bet dažnai neteisingai nuskaito tekstą ekrano kopijoje.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">„NVIDIA“ atliktas „Gemma 4 E4B“ pritaikymas instrukcijų vykdymui ir įrankių naudojimui. Tik tekstas, reikalingas galingas įrenginys.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">„Microsoft“ mažasis „Phi“. Jis gerai rašo ir mąsto pagal savo dydį, tačiau jam reikia galingo įrenginio.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Bendrosios paskirties modelis, kuris vis dar telpa pagrindiniame įrenginyje.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">Akivaizdžiai protingesnis už mažesnius nei 1B modelius. Reikalingas vidutinės klasės įrenginys.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">Naujas nedidelis modelis. Kokybė yra aukšta, atsižvelgiant į jo dydį.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Labai mažas ir greitas. Tinka greitam perrašymui, tačiau argumentavimo galimybės ribotos.</string>
     <string name="core_intel_llm_module_confirm">„Google Play“ nori jūsų sutikimo prieš atsisiųsdama dirbtinio intelekto klaviatūros dalį. Atidarykite „WM Keyboard“ nustatymus ir ji paklaus.</string>
     <string name="core_intel_llm_module_downloading">Klaviatūros AI dalis atsisiunčiama iš „Google Play“. Bandykite dar kartą po akimirkos.</string>
+    <string name="core_intel_llm_module_downloading_sized">Atsisiunčiama dirbtinio intelekto klaviatūros dalis: %1$s iš %2$s. Bandykite dar kartą, kai bus baigta.</string>
+    <string name="core_intel_llm_module_failed">„Google Play“ nepavyko atsisiųsti klaviatūros dirbtinio intelekto dalies (klaida %1$d). Patikrinkite ryšį ir laisvą vietą, tada bandykite dar kartą. „GitHub“ sąrankoje ji pateikiama be „Play“.</string>
     <string name="core_intel_llm_module_restart">DI komponentas ką tik baigtas diegti. Uždarykite ir iš naujo atidarykite klaviatūrą, kad galėtumėte ja naudotis.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4 bitų, paprasčiausio išdėstymo. Tai 4 bitų failas, kurį gali vykdyti „Snapdragon NPU“. Procesoriuje arba vaizdo plokštėje jis veikia šiek tiek prasčiau nei „Q4_K_M“, kuris yra maždaug tokio paties dydžio.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, kurį šiam formatui išmokė „Liquid AI“, todėl jis išlaiko daugiau modelio kokybės nei paprastas Q4_0. Tai 4 bitų failas, kurį gali paleisti „Snapdragon NPU“.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4 bitų, su daugiau detalių, išsaugotų ten, kur tai svarbiausia. Geriausia kokybė pagal savo dydį procesoriuje ir vaizdo plokštėje bei įprastas pasirinkimas. Naudojant skaičiavimą NPU, jis veikia procesoriuje.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8 bitų, artimas pradiniam modeliui. Maždaug dvigubai didesnis už 4 bitų failą ir lėtesnis procesoriuje. Jį gali paleisti „Snapdragon NPU“.</string>
     <string name="core_intel_llm_tier_experimental_label">Eksperimentinis</string>
     <string name="core_intel_llm_tier_recommended_label">Rekomenduojama</string>
     <string name="core_intel_llm_tier_untested_label">Neišbandyta</string>
+    <string name="core_intel_nano_error_background">„Gemini Nano“ atsako tik tada, kai priekyje atidarytas „WM Keyboard“ ekranas. Palaukite šiame ekrane, kol atsakymas bus baigtas.</string>
+    <string name="core_intel_nano_error_busy">„Gemini Nano“ užimta. Bandykite dar kartą po akimirkos.</string>
+    <string name="core_intel_nano_error_other">„Gemini Nano“ negalėjo atsakyti (AICore klaida %1$d).</string>
+    <string name="core_intel_nano_error_quota">„Android“ kol kas apribojo, kiek kartų „Gemini Nano“ gali atsakyti šiai programai. Bandykite dar kartą vėliau.</string>
+    <string name="core_intel_nano_error_space">Nėra pakankamai laisvos vietos „Gemini Nano“ atsisiųsti.</string>
+    <string name="core_intel_nano_error_too_large">Šis pranešimas per ilgas „Gemini Nano“. Sutrumpinkite jį arba pradėkite naują pokalbį.</string>
+    <string name="core_intel_nano_error_unavailable">„Gemini Nano“ šiame telefone nepasiekiama.</string>
+    <string name="core_intel_nano_error_update">„Gemini Nano“ reikia naujesnės „Android AICore“ versijos. Atnaujinkite „AICore“ iš „Play“ parduotuvės ir bandykite dar kartą.</string>
+    <string name="core_intel_npu_runtime_failed_online">Klaviatūros NPU dalis neatsisiuntė. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="core_intel_ocr_download_error_http">„GitHub“ serveris neatsiuntė failo. Klaidos kodas yra HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">Atsisiuntimo metu ryšys nutrūko. Bandykite dar kartą.</string>
     <string name="core_intel_ocr_download_error_mismatch">Atsisiųstas failas nėra tas, kurio tikėtasi. Bandykite dar kartą.</string>

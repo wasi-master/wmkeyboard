@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">Mtoa huduma wa AI amemaliza jibu kwa hitilafu</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" si mojawapo ya: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" si lugha inayotambulika na mtafsiri. Tumia msimbo wa lugha kama vile en, bn au fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" si kipimo kinachotambulika na kigeuzi.</string>
     <string name="ftools_ai_tool_weather_no_place">Hakuna mahali palipotolewa, na mtumiaji hajawahifadhi mahali popote katika zana ya hali ya hewa. Muulize mtumiaji anamaanisha mahali gani.</string>
+    <string name="ftools_mcp_auth_no_pkce">Huduma ya kuingia ya seva hii haitoi kuingia salama (PKCE) ambako kibodi inahitaji.</string>
+    <string name="ftools_mcp_auth_no_registration">Huduma ya kuingia ya seva hii inachukua tu programu zilizosajiliwa nayo mapema. Ikiwa inatoa tokeni au funguo, ongeza moja kama kichwa badala yake.</string>
+    <string name="ftools_mcp_auth_no_server">Seva hii inaomba kuingia, lakini huduma yake ya kuingia haikuweza kupatikana.</string>
+    <string name="ftools_mcp_auth_not_needed">Seva hii haikuomba kuingia. Ikiwa inataka ishara au ufunguo, ioneshe kama kichwa.</string>
+    <string name="ftools_mcp_confirm_title">Seva inauliza</string>
     <string name="ftools_mcp_declined">Mtumiaji hakuruhusu simu hii. Usipige simu hii tena katika jibu hili. Jibu bila hiyo, na useme kile ambacho hukuweza kufanya.</string>
     <string name="ftools_mcp_empty">Zana ilifanya kazi na haikurejesha chochote.</string>
+    <string name="ftools_mcp_error_needs_input">Seva iliomba maelezo zaidi, na kibodi haiwezi kuyatoa bado.</string>
     <string name="ftools_mcp_error_no_version">Seva hii inatumia toleo jipya zaidi la MCP kuliko kibodi inavyojua.</string>
     <string name="ftools_mcp_error_not_mcp">Anwani hii haikujibu kama seva ya MCP. Angalia anwani na aina yake.</string>
     <string name="ftools_mcp_error_server">Seva imetuma hitilafu: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Seva hii inahitaji uingie, na kibodi haiwezi kufanya hivyo bado. Ikiwa seva inatoa tokeni au funguo, ongeza moja kama kichwa.</string>
+    <string name="ftools_mcp_input_question">Zana %1$s inahitaji maelezo zaidi kutoka kwa mtumiaji kabla haijamaliza.\n\n      %2$s\n\n      Uliza mtumiaji haya katika jibu lako, na usijaze wewe mwenyewe. Mara tu wanapojibu, piga simu %1$s tena na hoja zilezile pamoja na \"_mcp_input\": %3$s, na majibu yao badala ya maadili. Wakisema hapana, weka \"kataa\" badala ya kitu hicho.</string>
     <string name="ftools_mcp_omitted">[zana pia ilituma maudhui ambayo huwezi kuyasoma hapa: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Fungua ukurasa wa seva</string>
     <string name="ftools_mcp_reason_declined">Hukuruhusu</string>
     <string name="ftools_mcp_reason_stopped">Imesimamishwa kabla haijaanza</string>
     <string name="ftools_mcp_reason_tool_error">Zana imeripoti hitilafu</string>
+    <string name="ftools_mcp_sampling_title">Seva inaomba AI yako iandike</string>
     <string name="ftools_mcp_stopped">Simu ilighairiwa kabla haijaanza.</string>
     <string name="ftools_mcp_tool_error">Zana imeripoti hitilafu: %1$s</string>
     <string name="ftools_mcp_truncated">[jibu linaendelea kupita hatua hii na lilikatwa]</string>

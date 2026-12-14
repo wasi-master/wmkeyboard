@@ -11,4 +11,5 @@
     <string name="search_kw_translate_server">openai kompatibilis saját üzemeltetésű helyi llm ai modell ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
     <string name="spell_checker_name">WM Billentyűzet</string>
     <string name="tooldetail_media_klipy_label">KLIPY API-kulcs</string>
+    <string name="layout_symbols_page_info">A Normál elrendezés egy számjegysort helyez el két szimbólumsor felett. A Számmező a számjegyeket jobbra helyezi el, mint egy telefon billentyűzetén, a gyakori szimbólumokkal a keskeny oszlopokban mellette, ahogy a SwiftKey is rendezi a szimbólumoldalát. A számmező oldalon a {&amp;= kulcs nyitja meg a második szimbólumoldalt. Egy elrendezés, amely saját szimbólumoldallal rendelkezik, megtartja azt. A számsor és az 1234 kulcs nem jelenik meg a számmező oldal felett, mivel az már minden számjegyet tartalmaz.</string>
 </resources>

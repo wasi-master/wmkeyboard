@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">Ponudnik umetne inteligence je odgovor zaključil z napako</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" ni eden od: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" ni jezik, ki ga prevajalnik pozna. Uporabite jezikovno kodo, kot je en, bn ali fr.</string>
     <string name="ftools_ai_tool_unknown_unit">»%1$s« ni enota, ki bi jo pretvornik poznal.</string>
     <string name="ftools_ai_tool_weather_no_place">Kraj ni bil naveden, uporabnik pa ga ni shranil v orodju za vreme. Vprašajte uporabnika, kateri kraj ima v mislih.</string>
+    <string name="ftools_mcp_auth_no_pkce">Storitev prijave tega strežnika ne ponuja varne prijave (PKCE), ki jo tipkovnica potrebuje.</string>
+    <string name="ftools_mcp_auth_no_registration">Storitev prijave tega strežnika sprejema samo aplikacije, ki so bile vnaprej registrirane pri njem. Če izdaja žetone ali ključe, namesto tega dodajte enega kot glavo.</string>
+    <string name="ftools_mcp_auth_no_server">Ta strežnik zahteva prijavo, vendar ni mogoče najti njegove storitve za prijavo.</string>
+    <string name="ftools_mcp_auth_not_needed">Ta strežnik ni zahteval prijave. Če želi žeton ali ključ, ga dodajte kot glavo.</string>
+    <string name="ftools_mcp_confirm_title">StreŽnik sprašuje</string>
     <string name="ftools_mcp_declined">Uporabnik ni dovolil tega klica. Tega orodja v tem odgovoru ne kličite več. Odgovorite brez njega in povejte, česa niste mogli storiti.</string>
     <string name="ftools_mcp_empty">Orodje se je izvedlo, vendar ni vrnilo nobenega rezultata.</string>
+    <string name="ftools_mcp_error_needs_input">Strežnik je zahteval več vnosa, tipkovnica pa ga še ne more podati.</string>
     <string name="ftools_mcp_error_no_version">Ta strežnik uporablja novejšo različico MCP, kot jo pozna tipkovnica.</string>
     <string name="ftools_mcp_error_not_mcp">Ta naslov se ni odzval kot strežnik MCP. Preverite naslov in vrsto.</string>
     <string name="ftools_mcp_error_server">Strežnik je poslal napako: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Ta strežnik zahteva prijavo, česar tipkovnica še ne zmore. Če strežnik izdaja žetone ali ključe, dodajte enega kot glavo.</string>
+    <string name="ftools_mcp_input_question">Orodje %1$s potrebuje več informacij od uporabnika, preden lahko zaključi delo.\n\n      %2$s\n\n      To zahtevajte od uporabnika v svojem odgovoru in tega ne izpolnjujte sami. Ko odgovorijo, znova pokličite %1$s z istimi argumenti ter \"_mcp_input\": %3$s, pri čemer so njihovi odgovori na mestu vrednosti. Če zavrnejo, vstavite \"decline\" namesto predmeta.</string>
     <string name="ftools_mcp_omitted">[orodje je poslalo nazaj tudi vsebino, ki je tukaj ne morete prebrati: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Odprite stran za strežnik</string>
     <string name="ftools_mcp_reason_declined">Niste dovolili</string>
     <string name="ftools_mcp_reason_stopped">Ustavljeno pred zagonom</string>
     <string name="ftools_mcp_reason_tool_error">Orodje je sporočilo napako</string>
+    <string name="ftools_mcp_sampling_title">Strežnik prosi vašo umetno inteligenco za pisanje</string>
     <string name="ftools_mcp_stopped">Klic je bil preklican, preden se je izvedel.</string>
     <string name="ftools_mcp_tool_error">Orodje je javilo napako: %1$s</string>
     <string name="ftools_mcp_truncated">[odgovor se nadaljuje za to točko in je bil odrezan]</string>

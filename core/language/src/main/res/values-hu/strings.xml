@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Azok a karakterek, amelyeket a számítógépen az AltGr billentyű ír be, ugyanazon billentyűk hosszan tartó lenyomásával érhetők el.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">A betűk rétegén nem volt törlés gomb. Az alkalmazás hozzáadott egyet.</string>
     <string name="core_lang_repair_enter_key_added">A betűrétegnek nem volt Enter billentyűje. Az alkalmazás hozzáadott egyet.</string>
     <string name="core_lang_repair_field_key_deleted">Az alkalmazás törölt egy panelkomponenst a(z) %1$s rétegről. A komponensek csak panel elrendezésben működnek.</string>
+    <string name="core_lang_repair_group_bad_name">A(z) %1$s karaktercsoport nevében betűktől, számjegyektől, _ és - karakterektől eltérő karakterek szerepelnek. Az alkalmazás eltávolította.</string>
+    <string name="core_lang_repair_group_empty">A(z) %1$s karaktercsoport nem tartalmazott karaktereket. Az alkalmazás eltávolította.</string>
+    <string name="core_lang_repair_group_trimmed">A(z) %1$s karaktercsoport %2$d karaktert tartalmazott. Az alkalmazás az első %3$d karaktert tartja meg.</string>
+    <string name="core_lang_repair_groups_trimmed">Az elrendezésnek %1$d karaktercsoportja volt. Az alkalmazás megtartja az első %2$d-ot.</string>
     <string name="core_lang_repair_key_letters_anchored">A(z) %1$s réteg egyik billentyűje a(z) %2$s karaktert jelöli. Az alkalmazás beállította, hogy %3$s karaktert írjon.</string>
     <string name="core_lang_repair_key_letters_dropped">A(z) %1$s réteg egyik billentyűje %2$s-t sorolta fel a betűk helyett. Ezek nem betűk, ezért az alkalmazás normál billentyűvé tette.</string>
     <string name="core_lang_repair_key_span_clamped">A(z) %1$s réteg egyik billentyűje %2$d sort fedett le. Az alkalmazás módosította, hogy %3$d sort fedjen le.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">A(z) %1$s réteg egyik sora %2$d billentyűt tartalmazott. Az alkalmazás megtartja az első %3$d-t.</item>
         <item quantity="other">A(z) %1$s réteg egyik sora %2$d billentyűt tartalmazott. Az alkalmazás megtartja az első %3$d-t.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Néhány extra soroldal el lett távolítva a(z) %1$s rétegről. A soruk eltűnt, magas billentyűvel rendelkezik, vagy az oldalon nem voltak billentyűk.</string>
     <string name="core_lang_repair_row_scaled">A %1$s réteg egyik sora %2$s egység széles volt. Az alkalmazás kisebbre vette a billentyűket, hogy a sor beférjen.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">A(z) %1$s rétegnek %2$d sora volt. Az alkalmazás az első %3$d-t tartja meg.</item>
         <item quantity="other">A(z) %1$s rétegnek %2$d sora volt. Az alkalmazás az első %3$d-t tartja meg.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">A(z) %1$d gépelési szabály %2$s elemet tartalmaz, amely nem nevez meg csoportot. Az alkalmazás eltávolította a szabályt.</string>
+    <string name="core_lang_repair_rule_empty">A(z) %1$d. gépelési szabálynak nem volt mintája. Az alkalmazás eltávolította.</string>
+    <string name="core_lang_repair_rule_no_slot">A(z) %1$d gépelési szabály %2$s értéket ír vissza, amely nem illeszkedik a mintájához. Az alkalmazás eltávolította a szabályt.</string>
+    <string name="core_lang_repair_rule_set_unknown">Az alkalmazásnak ebben a verziójában nincs %1$s nevű szabállykészlet. Az alkalmazás eltávolította a elrendezésből.</string>
+    <string name="core_lang_repair_rule_too_long">A(z) %1$d. gépelési szabály több mint %2$d karakterre illeszkedett. Az alkalmazás eltávolította.</string>
+    <string name="core_lang_repair_rule_uneven_map">A(z) %1$d. gépelési szabály a következőt képezi le: %2$s, és az első csoportban kevesebb karakter van, mint a másodikban. Az alkalmazás eltávolította a szabályt.</string>
+    <string name="core_lang_repair_rule_unknown_group">A(z) %1$d. gépelési szabály a(z) %2$s csoportot használja, amellyel a kiosztás nem rendelkezik. Az alkalmazás eltávolította a szabályt.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Az elrendezésnek %1$d gépelési szabálya volt. Az alkalmazás az első %2$d-ot tartja meg.</item>
+        <item quantity="other">Az elrendezésnek %1$d gépelési szabálya volt. Az alkalmazás az első %2$d-ot tartja meg.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">A betűk rétegén nem volt szóköz billentyű. Az alkalmazás hozzáadott egyet.</string>
     <string name="core_lang_repair_unknown_key_deleted">Az alkalmazás törölt egy billentyűt a(z) %1$s rétegből. A(z) „%2$s” művelete ismeretlen.</string>

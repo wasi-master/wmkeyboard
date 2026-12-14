@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Символы и фразы libchewing-data, около 4.5 МБ. Механизм Chewing преобразует с их помощью; встроенный механизм их не использует.</string>
+    <string name="core_input_chewing_pack_title">Словарь Чевинг</string>
     <string name="core_input_cjk_download_error_checksum">Загруженный файл поврежден. Его контрольная сумма не совпадает. Попробуйте загрузить снова.</string>
     <string name="core_input_cjk_download_error_http">Сервер вернул статус HTTP %1$s.</string>
     <string name="core_input_cjk_download_error_network">Не удалось выполнить загрузку. Проверьте подключение и повторите попытку.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Приложение распознало это как таблицу .cin с %1$d записью. Введите код, затем выберите символ из строки подсказок.</item>
         <item quantity="other">Приложение распознало это как таблицу .cin с %1$d записями. Введите код, затем выберите символ из строки подсказок.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Приложение распознало это как метод ввода jquery.ime с %1$d правилом. Клавиши вводят текст по мере набора.</item>
+        <item quantity="other">Приложение распознало это как метод ввода jquery.ime с %1$d правилами. Клавиши вводят текст по мере набора.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Приложение распознало это как метод ввода m17n с %1$d правилом. Клавиши записывают текст по мере ввода.</item>
         <item quantity="other">Приложение распознало это как метод ввода m17n с %1$d правилами. Клавиши записывают текст по мере ввода.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Приложение распознало это как таблицу кодов Rime с %1$d записью. Введите код, затем выберите символ из строки подсказок.</item>
         <item quantity="other">Приложение распознало это как таблицу кодов Rime с %1$d записями. Введите код, затем выберите символ из строки подсказок.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Словарь Mozc, содержащий примерно на два миллиона слов больше из словарей Mozc UT. Модификатор Mozc выполняет преобразование с его помощью, когда выбрано «Расширенный».</string>
+    <string name="core_input_mozc_extended_pack_title">Расширенный словарь Mozc</string>
     <string name="core_input_mozc_pack_subtitle">Собственный системный словарь Mozc с его стоимостью соединений, сегментатором и фильтром предложений. Движок Mozc выполняет преобразование с его помощью; встроенный движок его не использует.</string>
     <string name="core_input_mozc_pack_title">Словарь Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">Пунктуация, символы, таблица частотности слов и конвертер между упрощенным и традиционным китайским, которые использует каждая схема RIME. Загружается с первой схемой.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Ютпхин (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">Собственная схема Pinyin от RIME, использующаяся со схемой штрихов для поиска символов.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, выполняется нейронное преобразование модели кана-кандзи. CC BY-SA 4.0, автор: Кейта Мива.</string>
+    <string name="core_input_zenz_pack_title">модель zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Модель японского рукописного ввода</string>
     <string name="core_input_zinnia_pack_subtitle">Модель проекта Tegaki для zinnia — автономного распознавателя рукописного ввода, который понимает китайский и японский языки там, где не справляется ML Kit.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Модель рукописного ввода для упрощенного китайского</string>

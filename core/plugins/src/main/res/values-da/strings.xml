@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Det plugin har ikke længere den handling.</string>
+    <string name="core_plugins_error_no_preview">Dette plugin kan ikke vise denne fil.</string>
     <string name="core_plugins_error_no_render">Dette plugin har ingen render()-funktion.</string>
     <string name="core_plugins_error_no_transform">Dette plugin har ingen transform()-funktion.</string>
     <string name="core_plugins_error_not_installed">Dette plugin er ikke installeret.</string>
     <string name="core_plugins_error_not_ready">Plugins downloades stadig. Prøv igen om et øjeblik.</string>
+    <string name="core_plugins_error_preview_unreadable">Filen kunne ikke læses.</string>
+    <string name="core_plugins_error_provider_too_long">Pluginlets svar var for langt.</string>
+    <string name="core_plugins_error_provider_unreadable">Pluginnes svar kunne ikke læses.</string>
+    <string name="core_plugins_error_runtime_failed_online">Plugin-kørselstiden blev ikke downloadet. Tjek forbindelsen, og prøv igen.</string>
     <string name="core_plugins_error_script_failed">Scriptet fejlede.</string>
     <string name="core_plugins_error_script_missing">Scriptet til det plugin mangler.</string>
     <string name="core_plugins_error_turned_off">Det plugin er slået fra.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Dette plugin kan oprette forbindelse til den server, du indtaster i dets indstillinger, når den server er på dit lokale netværk: en adresse som 192.168.1.20, et et-ords navn eller et navn, der ender på .local, .lan eller .home.arpa. Det kan bruge almindelig http der, og på almindelig http kan alle andre på det netværk læse, hvad der sendes, herunder adgangskoder og tokens.</string>
     <string name="core_plugins_permission_network_warning">Dette plugin kan sende data til de websteder, det lister, og disse websteder kan se din IP-adresse. Alt, hvad du giver pluginnet, kan det sende dertil.</string>
     <string name="core_plugins_permission_notifications_label">Vis notifikationer</string>
+    <string name="core_plugins_permission_previews_label">Læs en fil, du åbner med den i tastaturets filhåndtering, for at vise den</string>
     <string name="core_plugins_permission_reminders_label">Vis påmindelser på tidspunkter, du selv indstiller</string>
     <string name="core_plugins_permission_scan_label">Åbn tastaturets QR-kode- og tekstscannere</string>
     <string name="core_plugins_permission_selection_label">Ændr tekst, du vælger, når du trykker på en af dens handlinger</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s” tilføjer handlinger for markeret tekst, men beder ikke om tilladelse til at ændre den.</string>
     <string name="core_plugins_reject_archive_too_large">\"%1$s\" er større end %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s” har en handling, hvis id mangler, er gentaget eller er ugyldigt. Et handlings-id består af op til 32 små bogstaver, tal, bindestreger og understregninger.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” tilbyder en filkonverterer uden de filtyper, den tager, den filtypenavn, den danner, eller med indstillinger, der ikke er kontakter eller valg.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s” har et script, der ikke er gyldig UTF-8-tekst.</string>
     <string name="core_plugins_reject_bad_host">“%2$s” lister et websted, som denne version af WM Keyboard ikke kan tillade: “%1$s”. Websteder er navne som api.example.com eller *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Dette plugin har et id, der ikke er gyldigt. Et id er 3 til 64 tegn langt. Et id kan indeholde små bogstaver, tal, prikker, bindestreger og understregninger.</string>
     <string name="core_plugins_reject_bad_locale">\"%1$s\" har en oversættelsesfil, som tastaturet ikke kan læse: %2$s. Hver fil under locales/ skal være et sprogmærke såsom bn.json eller pt-BR.json, der indeholder et JSON-objekt med tekst på højst 64 KB.</string>
     <string name="core_plugins_reject_bad_module">“%1$s” har en fil, som denne version af WM Keyboard ikke kan indlæse.</string>
+    <string name="core_plugins_reject_bad_preview">\"%1$s\" viser en filfortrinsvisning uden et id eller filtyper, gentager en eller viser mere end 16.</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s” tilbyder en udbyder til en liste, som denne version ikke kender, gentager en eller tilbyder mere end otte.</string>
     <string name="core_plugins_reject_bad_setting">\"%1$s\" har en indstilling, hvor nøglen eller etiketten mangler, en nøgle gentages, eller som har en type, denne version ikke kan vise.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” tilføjer syntaksfarvning, som denne version ikke kan læse: en grammatik uden filtyper, et udtryk der ikke kompilerer, eller mere end 16.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” har et værktøjsnøgleord, der ikke er gyldigt. Et nøgleord består af op til 16 små bogstaver og tal.</string>
     <string name="core_plugins_reject_empty_script">“%1$s” har et tomt script.</string>
     <string name="core_plugins_reject_lua">“%1$s” er skrevet i Lua, som WM Keyboard ikke længere kører. Se efter dens Python-version.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” angiver ikke, hvilken version det er.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” har intet panel og ingen handlinger, så den har intet at gøre.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” anmoder om “%1$s”, som kun plugins skrevet til API 5 kan bruge.</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s” viser filforhåndsvisninger, men anmoder ikke om tilladelse til forhåndsvisninger.</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s” anmoder om tilladelse til forhåndsvisninger, men viser ingen filforhåndsvisninger.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” har et script, der er større end %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” anmoder om at ændre den tekst, du vælger, men tilføjer ingen handlinger.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” tilføjer mere end 16 handlinger.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">En tegning havde en form, som appen ikke kan tegne.</string>
     <string name="core_plugins_ui_repair_no_type">En widget angav ikke, hvilken type den er.</string>
     <string name="core_plugins_ui_repair_not_a_widget">En widget-liste indeholdt noget, der ikke er en widget.</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s” virker kun i en filforhåndsvisning.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">En fanebjælke havde ingen sider.</string>
     <string name="core_plugins_ui_repair_text_budget">Dette plugin bad om at tegne for meget tekst. Appen udelod noget af det.</string>
     <string name="core_plugins_ui_repair_text_shortened">Noget tekst var for lang til at blive tegnet. Appen forkortede den.</string>
     <string name="core_plugins_ui_repair_too_deep">Nogle widgets var indlejret for dybt til at kunne tegnes.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">En tabel havde flere kolonner end de %1$d viste.</string>
     <string name="core_plugins_ui_repair_too_many_options">Kun de første %1$d indstillinger vises.</string>
     <string name="core_plugins_ui_repair_too_many_points">Et diagram havde for mange punkter. Kun de første %1$d tegnes.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">En tabel havde flere rækker end de %1$d viste.</string>
     <string name="core_plugins_ui_repair_too_many_series">Et diagram havde for mange linjer. Kun de første %1$d tegnes.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">En tegning havde for mange figurer. Kun de første %1$d er tegnet.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Kun de første %1$d faner vises.</string>

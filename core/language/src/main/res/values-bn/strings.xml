@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">কম্পিউটারে AltGr কী যে ক্যারেক্টারগুলো টাইপ করে, সেগুলো একই কী প্রেস এবং হোল্ড করে পাওয়া যায়।</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">অক্ষরের লেয়ারে কোনো ডিলিট কি ছিল না। অ্যাপটি একটি যোগ করেছে।</string>
     <string name="core_lang_repair_enter_key_added">অক্ষরের লেয়ারে কোনো এন্টার কী ছিল না। অ্যাপটি একটি যোগ করেছে।</string>
     <string name="core_lang_repair_field_key_deleted">অ্যাপটি %1$s লেয়ার থেকে একটি প্যানেল কম্পোনেন্ট মুছে ফেলেছে। কম্পোনেন্টগুলো শুধুমাত্র প্যানেল লেআউটে কাজ করে।</string>
+    <string name="core_lang_repair_group_bad_name">%1$s ক্যারেক্টার গ্রুপে এমন নাম রয়েছে যাতে অক্ষর, অঙ্ক, _ এবং - ছাড়া অন্যান্য ক্যারেক্টার রয়েছে। অ্যাপটি এটি সরিয়ে দিয়েছে।</string>
+    <string name="core_lang_repair_group_empty">%1$s অক্ষর গ্রুপটিতে কোনো অক্ষর ছিল না। অ্যাপটি এটি সরিয়ে দিয়েছে।</string>
+    <string name="core_lang_repair_group_trimmed">%1$s অক্ষর গ্রুপটিতে %2$dটি অক্ষর ছিল। অ্যাপটি প্রথম %3$dটি রেখে দেয়।</string>
+    <string name="core_lang_repair_groups_trimmed">লেআউটটিতে %1$d টি অক্ষরের গ্রুপ ছিল। অ্যাপটি প্রথম %2$d টি রাখে।</string>
     <string name="core_lang_repair_key_letters_anchored">%1$s লেয়ারের একটি কি %2$s এর জন্য কাজ করে। অ্যাপটি এটিকে %3$s টাইপ করতে বাধ্য করেছে।</string>
     <string name="core_lang_repair_key_letters_dropped">%1$s লেয়ারের একটি কি (key) %2$s-কে তার প্রতিনিধিত্বকারী অক্ষর হিসেবে তালিকাভুক্ত করেছে। সেগুলো অক্ষর নয়, তাই অ্যাপ এটিকে একটি সাধারণ কি হিসেবে তৈরি করেছে।</string>
     <string name="core_lang_repair_key_span_clamped">%1$s লেয়ারের একটি কী %2$d সারি জুড়ে ছিল। অ্যাপটি সেটিকে %3$d সারি জুড়ে করেছে।</string>
@@ -164,10 +170,22 @@
         <item quantity="one">%1$s লেয়ারের একটি সারিতে %2$dটি কী ছিল। অ্যাপটি প্রথম %3$dটি রাখে।</item>
         <item quantity="other">%1$s লেয়ারের একটি সারিতে %2$dটি কী ছিল। অ্যাপটি প্রথম %3$dটি রাখে।</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">%1$s স্তরের কিছু অতিরিক্ত সারির পৃষ্ঠা মুছে ফেলা হয়েছে। তাদের সারিটি চলে গেছে, একটি দীর্ঘ কি রয়েছে, অথবা পৃষ্ঠাটিতে কোনো কি ছিল না।</string>
     <string name="core_lang_repair_row_scaled">%1$s লেয়ারের একটি সারি %2$s ইউনিট চওড়া ছিল। সারিটি ফিট করার জন্য অ্যাপটি কি (key) গুলো ছোট করেছে।</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s লেয়ারে %2$dটি সারি ছিল। অ্যাপটি প্রথম %3$dটি রাখে।</item>
         <item quantity="other">%1$s লেয়ারে %2$dটি সারি ছিল। অ্যাপটি প্রথম %3$dটি রাখে।</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">টাইপিং নিয়ম %1$d-এ %2$s আছে, যা কোনো গ্রুপের নাম নয়। অ্যাপটি নিয়মটি সরিয়ে দিয়েছে।</string>
+    <string name="core_lang_repair_rule_empty">টাইপিং নিয়ম %1$d এর কোনো প্যাটার্ন ছিল না। অ্যাপটি এটি সরিয়ে দিয়েছে।</string>
+    <string name="core_lang_repair_rule_no_slot">টাইপিং নিয়ম %1$d %2$s লেখে, যার প্যাটার্ন মিলছে না। অ্যাপটি নিয়মটি সরিয়ে দিয়েছে।</string>
+    <string name="core_lang_repair_rule_set_unknown">অ্যাপটির এই সংস্করণে %1$s নামের কোনো নিয়মের সেট নেই। অ্যাপটি এটি লেআউট থেকে সরিয়ে দিয়েছে।</string>
+    <string name="core_lang_repair_rule_too_long">টাইপিং নিয়ম %1$d %2$d টির বেশি অক্ষরের সাথে মিলে গেছে। অ্যাপটি এটি সরিয়ে দিয়েছে।</string>
+    <string name="core_lang_repair_rule_uneven_map">টাইপিং নিয়ম %1$d %2$s ম্যাপ করে, এবং প্রথম গ্রুপে দ্বিতীয়টির চেয়ে কম অক্ষর রয়েছে। অ্যাপটি নিয়মটি সরিয়ে দিয়েছে।</string>
+    <string name="core_lang_repair_rule_unknown_group">টাইপিং নিয়ম %1$d %2$s গ্রুপটি ব্যবহার করে, যা লেআউটে নেই। অ্যাপটি নিয়মটি সরিয়ে দিয়েছে।</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">লেআউটটিতে %1$d টাইপিং নিয়ম ছিল। অ্যাপটি প্রথম %2$dটি রাখছে।</item>
+        <item quantity="other">লেআউটটিতে %1$d টাইপিং নিয়ম ছিল। অ্যাপটি প্রথম %2$dটি রাখছে।</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">লেটার লেয়ারে কোনো স্পেস কি ছিল না। অ্যাপটি একটি যোগ করেছে।</string>
     <string name="core_lang_repair_unknown_key_deleted">অ্যাপটি %1$s লেয়ারের একটি কী মুছে ফেলেছে। এর অ্যাকশন \"%2$s\" অজানা।</string>

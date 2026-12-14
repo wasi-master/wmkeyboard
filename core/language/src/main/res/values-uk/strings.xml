@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Символи, які клавіша AltGr вводить на комп\'ютері, вводяться шляхом натискання й утримання тих самих клавіш.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">На шарі літер не було клавіші видалення. Додаток додав її.</string>
     <string name="core_lang_repair_enter_key_added">На шарі літер не було клавіші Enter. Програма додала її.</string>
     <string name="core_lang_repair_field_key_deleted">Програма видалила компонент панелі з шару %1$s. Компоненти працюють лише в макеті панелі.</string>
+    <string name="core_lang_repair_group_bad_name">Група символів %1$s містить ім\'я з символами, відмінними від літер, цифр, _ та -. Додаток видалив її.</string>
+    <string name="core_lang_repair_group_empty">Група символів %1$s не містила символів. Додаток видалив її.</string>
+    <string name="core_lang_repair_group_trimmed">Група символів %1$s містила %2$d символів. Додаток залишає перші %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Макет містив %1$d груп символів. Додаток залишає перші %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Клавіша в шарі %1$s означає %2$s. Додаток зробив її типу %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Клавіша в шарі %1$s містила %2$s як літери, які вона позначає. Це не літери, тому програма зробила її звичайною клавішею.</string>
     <string name="core_lang_repair_key_span_clamped">Клавіша в шарі %1$s охоплювала %2$d рядків. Програма змінила її на %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Рядок у шарі %1$s мав %2$d клавішу. Додаток зберігає перші %3$d.</item>
         <item quantity="other">Рядок у шарі %1$s мав %2$d клавіш. Додаток зберігає перші %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Деякі додаткові сторінки рядків на шарі %1$s було видалено. Їхній рядок зник, має високу клавішу або на сторінці не було клавіш.</string>
     <string name="core_lang_repair_row_scaled">Рядок у шарі %1$s мав ширину %2$s одиниць. Додаток зменшив клавіші, щоб рядок помістився.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Шар %1$s мав %2$d рядок. Додаток залишає перші %3$d.</item>
         <item quantity="other">Шар %1$s мав %2$d рядків. Додаток залишає перші %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Правило введення %1$d містить %2$s, яке не називає групу. Додаток видалив правило.</string>
+    <string name="core_lang_repair_rule_empty">Правило введення %1$d не мало шаблону. Додаток видалив його.</string>
+    <string name="core_lang_repair_rule_no_slot">Правило введення %1$d записує %2$s, чому його шаблон не відповідає. Додаток видалив правило.</string>
+    <string name="core_lang_repair_rule_set_unknown">У цій версії додатка немає набору правил із назвою %1$s. Додаток видалив його з макета.</string>
+    <string name="core_lang_repair_rule_too_long">Правило введення %1$d збіглося з більш ніж %2$d символами. Додаток видалив його.</string>
+    <string name="core_lang_repair_rule_uneven_map">Правило введення %1$d зіставляє %2$s, і перша група містить менше символів, ніж друга. Додаток видалив правило.</string>
+    <string name="core_lang_repair_rule_unknown_group">Правило введення %1$d використовує групу %2$s, якої немає в розкладці. Додаток видалив це правило.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">У макеті було %1$d правило введення. Додаток залишає перші %2$d.</item>
+        <item quantity="other">У макеті було %1$d правил введення. Додаток залишає перші %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">У шарі літер не було клавіші пробілу. Додаток додав її.</string>
     <string name="core_lang_repair_unknown_key_deleted">Додаток видалив клавішу в шарі %1$s. Її дія \"%2$s\" невідома.</string>

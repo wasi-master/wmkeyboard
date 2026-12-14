@@ -416,6 +416,8 @@ def esc(value: str, backslashes: bool = False) -> str:
     holds one of its own; otherwise one is Play's copy of an escape."""
     if backslashes:
         value = value.replace("\\", r"\\")
+    else:
+        value = re.sub(r"\\(?=['\"])", "", value)
     out = (value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
                 .replace("'", r"\'").replace('"', r"\"")
                 .replace("\n", r"\n").replace("\t", r"\t"))

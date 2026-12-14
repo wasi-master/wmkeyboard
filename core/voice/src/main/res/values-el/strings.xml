@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Ο διακομιστής Hugging Face δεν έστειλε το αρχείο. Ο κωδικός σφάλματος είναι HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Η σύνδεση διακόπηκε κατά τη λήψη. Προσπαθήστε ξανά για να συνεχίσετε από εκεί που σταμάτησε.</string>
     <string name="core_voice_download_space_error">Δεν υπάρχει αρκετός αποθηκευτικός χώρος στη συσκευή σας. Πρέπει πρώτα να ελευθερώσετε περίπου %1$s MB.</string>
+    <string name="core_voice_library_failed_online">Το τμήμα φωνητικής πληκτρολόγησης εκτός σύνδεσης του πληκτρολογίου δεν πραγματοποίησε λήψη. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.</string>
     <string name="core_voice_model_base_eu_body">Αυτό το μοντέλο χρησιμοποιεί τη γλώσσα στην οποία πληκτρολογείτε, την ίδια με το μοντέλο 40 γλωσσών. Καλύπτει μόνο τις ευρωπαϊκές γλώσσες, επομένως η λήψη είναι μικρότερη.</string>
     <string name="core_voice_model_base_multi_body">Αυτό το μοντέλο εξισορροπεί την ακρίβεια και την ταχύτητα. Καλύπτει κάθε γλώσσα που αναγνωρίζει το Whisper. Επιλέξτε το αν το μικρό μοντέλο είναι πολύ αργό.</string>
     <string name="core_voice_model_base_world_body">Αυτό το μοντέλο χρησιμοποιεί τη γλώσσα που πληκτρολογείτε αντί για πρόβλεψη. Οι σύντομες φράσεις γίνονται πολύ πιο αξιόπιστες. Επιλέξτε το όταν η λίστα του περιλαμβάνει τις γλώσσες σας.</string>

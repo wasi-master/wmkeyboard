@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Caracterele și expresiile libchewing-data, aproximativ 4,5 MB. Motorul Chewing le folosește pentru conversie; motorul încorporat nu le folosește.</string>
+    <string name="core_input_chewing_pack_title">Dicționar Chewing</string>
     <string name="core_input_cjk_download_error_checksum">Fișierul descărcat este deteriorat. Suma de control nu se potrivește. Încearcă descărcarea din nou.</string>
     <string name="core_input_cjk_download_error_http">Serverul a returnat starea HTTP %1$s.</string>
     <string name="core_input_cjk_download_error_network">Descărcarea nu a funcționat. Verifică conexiunea și încearcă din nou.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Aplicația a citit acest lucru ca un tabel .cin cu %1$d intrare. Tastați un cod, apoi alegeți caracterul din bara de sugestii.</item>
         <item quantity="other">Aplicația a citit acest lucru ca un tabel .cin cu %1$d intrări. Tastați un cod, apoi alegeți caracterul din bara de sugestii.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Aplicația a citit aceasta ca pe o metodă de introducere jquery.ime cu %1$d regulă. Tastele scriu textul pe măsură ce tastați.</item>
+        <item quantity="other">Aplicația a citit aceasta ca pe o metodă de introducere jquery.ime cu %1$d reguli. Tastele scriu textul pe măsură ce tastați.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Aplicația a citit acest lucru ca o metodă de introducere m17n cu %1$d regulă. Tastele scriu textul pe măsură ce tastați.</item>
         <item quantity="other">Aplicația a citit acest lucru ca o metodă de introducere m17n cu %1$d reguli. Tastele scriu textul pe măsură ce tastați.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Aplicația a citit acest lucru ca un tabel de coduri Rime cu %1$d intrare. Tastați un cod, apoi alegeți caracterul din bara de sugestii.</item>
         <item quantity="other">Aplicația a citit acest lucru ca un tabel de coduri Rime cu %1$d intrări. Tastați un cod, apoi alegeți caracterul din bara de sugestii.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Dicționarul lui Mozc cu încă aproximativ două milioane de cuvinte din dicționarele Mozc UT. Motorul Mozc face conversia cu acesta atunci când este selectat Extins.</string>
+    <string name="core_input_mozc_extended_pack_title">Dicționar extins Mozc</string>
     <string name="core_input_mozc_pack_subtitle">Dicționarul de sistem propriu Mozc, cu costurile sale de conexiune, segmentator și filtru de sugestii. Motorul Mozc convertește cu acesta; motorul integrat nu îl folosește.</string>
     <string name="core_input_mozc_pack_title">Dicționar Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">Punctuația, simbolurile, tabelul de frecvență a cuvintelor și conversia simplificată și tradițională pe care o folosește fiecare schemă RIME. Descărcat cu prima schemă.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">Propria schemă Pinyin a RIME, împreună cu schema de trăsături după care caută caracterele.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, se execută conversia neuronală a modelului kana-kanji. CC BY-SA 4.0, de Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">modelul zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Model de scriere de mână japoneză</string>
     <string name="core_input_zinnia_pack_subtitle">Modelul proiectului Tegaki pentru zinnia, recunoscătorul de scriere de mână offline care citește chineza și japoneza acolo unde ML Kit nu o face.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Model de scriere de mână pentru chineza simplificată</string>

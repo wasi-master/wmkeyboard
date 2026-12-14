@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Acel plugin nu mai are acea acțiune.</string>
+    <string name="core_plugins_error_no_preview">Acest modul de extensie nu poate afișa acest fișier.</string>
     <string name="core_plugins_error_no_render">Acest plugin nu are o funcție render().</string>
     <string name="core_plugins_error_no_transform">Acest plugin nu are nicio funcție transform().</string>
     <string name="core_plugins_error_not_installed">Acel plugin nu este instalat.</string>
     <string name="core_plugins_error_not_ready">Modulele se descarcă încă. Încearcă din nou într-un moment.</string>
+    <string name="core_plugins_error_preview_unreadable">Fișierul nu a putut fi citit.</string>
+    <string name="core_plugins_error_provider_too_long">Răspunsul modulului plugin a fost prea lung.</string>
+    <string name="core_plugins_error_provider_unreadable">Răspunsul pluginului nu a putut fi citit.</string>
+    <string name="core_plugins_error_runtime_failed_online">Mediul de execuție al pluginului nu s-a descărcat. Verificați conexiunea și încercați din nou.</string>
     <string name="core_plugins_error_script_failed">Scriptul a eșuat.</string>
     <string name="core_plugins_error_script_missing">Scriptul pentru acel plugin lipsește.</string>
     <string name="core_plugins_error_turned_off">Acel plugin este oprit.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Acest modul se poate conecta la serverul introdus în setări atunci când acesta se află în rețea locală: o adresă precum 192.168.1.20, un nume dintr-un cuvânt sau un nume care se termină în .local, .lan sau .home.arpa. Acolo poate folosi http simplu, iar pe http simplu oricine din acea rețea poate citi ce se trimite, inclusiv parole și tokenuri.</string>
     <string name="core_plugins_permission_network_warning">Acest plugin poate trimite date către site-urile web pe care le listează, iar acele site-uri web vă pot vedea adresa IP. Orice dați pluginului, acesta îl poate trimite acolo.</string>
     <string name="core_plugins_permission_notifications_label">Afișează notificări</string>
+    <string name="core_plugins_permission_previews_label">Citește un fișier pe care îl deschideți cu acesta în managerul de fișiere al tastaturii, pentru a-l afișa</string>
     <string name="core_plugins_permission_reminders_label">Afișează mementouri la orele setate de tine</string>
     <string name="core_plugins_permission_scan_label">Deschide scanerele de coduri QR și text ale tastaturii</string>
     <string name="core_plugins_permission_selection_label">Modificați textul pe care îl selectați, atunci când atingeți una dintre acțiunile sale</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">„%1$s” adaugă acțiuni pentru textul selectat, dar nu cere permisiunea de a-l modifica.</string>
     <string name="core_plugins_reject_archive_too_large">„%1$s” este mai mare de %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">„%1$s” are o acțiune al cărei ID lipsește, este repetat sau nu este valid. Un ID de acțiune are cel mult 32 de litere mici, cifre, cratime și caractere de subliniere.</string>
+    <string name="core_plugins_reject_bad_converter">„%1$s” oferă un convertor de fișiere fără tipurile de fișiere pe care le acceptă, extensia pe care o generează sau cu opțiuni care nu sunt comutatoare sau opțiuni.</string>
     <string name="core_plugins_reject_bad_encoding">„%1$s” are un script care nu este text UTF-8 valid.</string>
     <string name="core_plugins_reject_bad_host">„%2$s” listează un site web pe care această versiune de WM Keyboard nu îl poate permite: „%1$s”. Site-urile web sunt nume precum api.example.com sau *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Acest plugin are un ID nevalid. Un ID trebuie să aibă între 3 și 64 de caractere. Un ID poate conține litere mici, cifre, puncte, cratime și caractere de subliniere.</string>
     <string name="core_plugins_reject_bad_locale">„%1$s” are un fișier de traducere pe care tastatura nu îl poate citi: %2$s. Fiecare fișier din subordinea locales/ trebuie să fie o etichetă de limbă, cum ar fi bn.json sau pt-BR.json, care să conțină un obiect JSON de text de cel mult 64 KB.</string>
     <string name="core_plugins_reject_bad_module">„%1$s” are un fișier pe care această versiune de WM Keyboard nu îl poate încărca.</string>
+    <string name="core_plugins_reject_bad_preview">„%1$s” listează o previzualizare de fișier fără un ID sau tipuri de fișiere, repetă unul sau listează mai mult de 16.</string>
+    <string name="core_plugins_reject_bad_provider">„%1$s” oferă un furnizor pentru o listă pe care această versiune nu o cunoaște, repetă unul sau oferă mai mult de opt.</string>
     <string name="core_plugins_reject_bad_setting">„%1$s” are o setare căreia îi lipsește cheia sau eticheta, repetă o cheie sau are un tip pe care această versiune nu îl poate reda.</string>
+    <string name="core_plugins_reject_bad_syntax">„%1$s” adaugă colorare de sintaxă pe care această versiune nu o poate citi: o gramatică fără tipuri de fișiere, o expresie care nu se compilează sau mai mult de 16.</string>
     <string name="core_plugins_reject_bad_tool">„%1$s” are un cuvânt cheie pentru unealtă care nu este valid. Un cuvânt cheie are până la 16 litere mici și numere.</string>
     <string name="core_plugins_reject_empty_script">„%1$s” are un script gol.</string>
     <string name="core_plugins_reject_lua">„%1$s” este scris în Lua, pe care tastatura WM nu mai rulează. Caută versiunea sa în Python.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">„%1$s” nu specifică ce versiune este.</string>
     <string name="core_plugins_reject_nothing_to_show">„%1$s” nu are niciun panou și nicio acțiune, așa că nu are nimic de făcut.</string>
     <string name="core_plugins_reject_permission_needs_api_5">„%2$s” solicită „%1$s”, care poate fi utilizat doar de pluginuri scrise pentru API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">„%1$s” afișează previzualizări de fișiere, dar nu solicită permisiunea pentru previzualizări.</string>
+    <string name="core_plugins_reject_previews_permission_unused">„%1$s” solicită permisiunea pentru previzualizări, dar nu listează nicio previzualizare de fișier.</string>
     <string name="core_plugins_reject_script_too_large">„%1$s” are un script mai mare de %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">„%1$s” solicită modificarea textului selectat, dar nu adaugă nicio acțiune.</string>
     <string name="core_plugins_reject_too_many_actions">„%1$s” adaugă mai mult de 16 acțiuni.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Un desen avea o formă pe care aplicația nu o poate desena.</string>
     <string name="core_plugins_ui_repair_no_type">Un widget nu a specificat ce tip este.</string>
     <string name="core_plugins_ui_repair_not_a_widget">O listă de widgeturi conținea ceva ce nu este un widget.</string>
+    <string name="core_plugins_ui_repair_preview_only">„%1$s” funcționează numai într-o previzualizare de fișier.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">O bandă de file nu avea pagini.</string>
     <string name="core_plugins_ui_repair_text_budget">Acest plugin a solicitat afișarea prea multui text. Aplicația a omis o parte din acesta.</string>
     <string name="core_plugins_ui_repair_text_shortened">Un text a fost prea lung pentru a fi afișat. Aplicația l-a scurtat.</string>
     <string name="core_plugins_ui_repair_too_deep">Unele widgeturi au fost imbricate prea adânc pentru a fi afișate.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Un tabel a avut mai multe coloane decât cele %1$d afișate.</string>
     <string name="core_plugins_ui_repair_too_many_options">Sunt afișate doar primele %1$d opțiuni.</string>
     <string name="core_plugins_ui_repair_too_many_points">Un grafic avea prea multe puncte. Numai primele %1$d sunt desenate.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Un tabel a avut mai multe rânduri decât cele %1$d afișate.</string>
     <string name="core_plugins_ui_repair_too_many_series">Un grafic avea prea multe linii. Doar primele %1$d sunt desenate.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Un desen a avut prea multe forme. Doar primele %1$d sunt desenate.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Sunt afișate doar primele %1$d file.</string>

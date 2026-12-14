@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">Oma tunnistuksesi</string>
+    <string name="core_content_clip_entity_custom_tag">VASTAAVUUS</string>
     <string name="core_content_clip_entity_email_label">Sähköpostiosoite</string>
     <string name="core_content_clip_entity_email_tag">SÄHKÖPOSTI</string>
     <string name="core_content_clip_entity_otp_label">Kertakäyttökoodi</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">Tasavälinen</string>
     <string name="core_content_selection_macro_chat_strike">Yliviivaa</string>
     <string name="core_content_selection_macro_colour">Väri</string>
+    <string name="core_content_selection_macro_convert_script">Muunna kirjoitusjärjestelmä</string>
     <string name="core_content_selection_macro_copy">Kopioi</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">Numerot</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">Jaa</string>
     <string name="core_content_selection_macro_sms">Viesti</string>
     <string name="core_content_selection_macro_snippet">Katkelma</string>
+    <string name="core_content_selection_macro_stats">Määrä</string>
     <string name="core_content_selection_macro_strip_trackers">Poista seuranta</string>
     <string name="core_content_selection_macro_switch_script">Vaihda skriptiä</string>
     <string name="core_content_selection_macro_time_zones">Aikavyöhykkeet</string>

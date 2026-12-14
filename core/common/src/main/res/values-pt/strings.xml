@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Adicionar</string>
     <string name="common_auto">Automático</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Instalar</string>
     <string name="common_installing">Instalando...</string>
     <string name="common_loading">A carregar…</string>
+    <string name="common_module_failed_data_saving">A economia de dados impediu o descarregamento da parte necessária. Mude para Wi-Fi ou desative a economia de dados e tente novamente.</string>
+    <string name="common_module_failed_github_action">Versões do GitHub</string>
+    <string name="common_module_failed_no_space">O telefone ficou sem espaço ao baixar a parte necessária. Libere espaço e tente novamente.</string>
+    <string name="common_module_failed_not_in_build">Esta versão não inclui a parte necessária para isso e não pode baixá-la.</string>
+    <string name="common_module_failed_not_on_server">A peça necessária não está no servidor para esta versão (HTTP %1$s), portanto, tentar novamente não ajudará. Atualize o aplicativo e relate o problema se a versão mais recente fizer o mesmo.</string>
+    <string name="common_module_failed_online">A peça necessária não foi baixada. Verifique a conexão e tente novamente.</string>
+    <string name="common_module_failed_play">O Google Play não pôde baixar a parte necessária (erro %1$s). Tente novamente mais tarde; se continuar falhando, a versão do GitHub faz o download sem o Play.</string>
+    <string name="common_module_failed_play_busy">O Google Play está ocupado com outro download para o WM Keyboard (erro %1$s). Tente novamente quando terminar; Definições › Sobre › Armazenamento › Módulos da Play Store mostra o que está a ser transferido.</string>
+    <string name="common_module_failed_play_confirm">O Google Play precisa da sua autorização antes de baixar a parte necessária. Abra as configurações do teclado WM e ele solicitará.</string>
+    <string name="common_module_failed_play_denied">O Google Play recusou o download daqui (erro %1$s). Abra as configurações do WM Keyboard e tente novamente a partir daí, onde o Play permite.</string>
+    <string name="common_module_failed_play_module">O Google Play não tem uma cópia da peça necessária para esta versão neste telefone (erro %1$s), portanto, tentar novamente não ajudará. Atualize o WM Keyboard na Play Store ou instale a versão do GitHub.</string>
+    <string name="common_module_failed_play_not_owned">O Google Play recusou-se a instalar a parte necessária neste telefone (erro %1$s). Isso acontece em alguns telefones, mesmo quando o WM Keyboard veio da Play Store, e não é algo que o aplicativo possa corrigir. A versão do GitHub do WM Keyboard baixa essas partes diretamente, sem o Play. O Android pode pedir para você desinstalar esta cópia antes de instalá-la, o que apagará seus dados; portanto, faça backup primeiro em Backup e restauração. Obtenha em https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">A Play Store neste telefone está ausente, desativada ou muito antiga para baixar a parte necessária (erro %1$s). Atualize o aplicativo Play Store e faça login, ou instale a compilação do GitHub, que não precisa da Play.</string>
+    <string name="common_module_failed_server">O servidor de download respondeu com um erro (HTTP %1$s). Tente novamente em instantes. Se você definiu um espelho do GitHub em Configurações › Privacidade › Downloads, tente sem ele.</string>
+    <string name="common_module_failed_wrong_file">A parte necessária foi baixada, mas não era o arquivo esperado, então foi excluída. Tente novamente. Se o problema se repetir, limpe o espelho do GitHub em Configurações › Privacidade › Downloads ou tente outra rede.</string>
     <string name="common_more">Mais</string>
     <string name="common_next">Próximo</string>
     <string name="common_none">Nenhum</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Downloads</string>
     <string name="common_notify_channel_keyboard_body">Uma entrada permanente na aba de notificações para mostrar o teclado e desafixá-lo. Apenas enquanto você o mantiver ativado.</string>
     <string name="common_notify_channel_keyboard_title">Controles do teclado</string>
+    <string name="common_notify_channel_missed_body">Um alarme que tocou sem ninguém para o atender. Fica visível até que o descarte.</string>
+    <string name="common_notify_channel_missed_title">Alarmes perdidos</string>
     <string name="common_notify_channel_send_body">Um upload ou download da ferramenta Enviar arquivos foi concluído enquanto o teclado estava oculto, com o link para copiar e um arquivo que um dispositivo próximo enviou.</string>
     <string name="common_notify_channel_send_title">Enviando e recebendo arquivos</string>
+    <string name="common_notify_channel_snoozed_body">Um alarme que adadiu, com a hora em que toca novamente e um botão que termina a pausa.</string>
+    <string name="common_notify_channel_snoozed_title">Alarmes adiados</string>
     <string name="common_notify_channel_stopwatch_body">O cronómetro enquanto corre ou está em pausa, com botões para voltas, pausa e reinicialização.</string>
     <string name="common_notify_channel_stopwatch_title">Cronómetro</string>
     <string name="common_notify_channel_updates_body">Uma nova versão para instalar, uma atualização aguardando você pressionar instalar e confirmação após a instalação.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Serviço de acessibilidade para tela dividida</string>
     <string name="common_special_access_system_buttons_body">O Android permite que outro aplicativo tire uma captura de tela, volte, abra aplicativos recentes, a gaveta de aplicativos, a aba de notificações ou as configurações rápidas apenas por meio de um serviço de acessibilidade. Com este serviço ativado, a ferramenta de captura de tela e o botão flutuante pressionam esses botões do sistema para você, os mesmos que a navegação e a aba do próprio Android possuem. Uma captura de tela é salva onde todas as capturas de tela vão. O serviço não faz nada a mais em nenhum outro momento. Ele não lê a tela, não observa o que você digita e não guarda nada. A tela de acessibilidade do Android avisa sobre tudo o que um serviço como este pode fazer. Este aqui apenas pressiona um botão do sistema quando você solicita.</string>
     <string name="common_special_access_system_buttons_title">Serviço de acessibilidade para botões do sistema</string>
+    <string name="common_special_access_touch_mouse_body">O modo de mouse da ferramenta Touchpad desenha um ponteiro sobre o aplicativo e clica onde ele aponta. O Android permite que outro aplicativo toque na tela para você apenas por meio de um serviço de acessibilidade, a menos que o Shizuku ou o root esteja configurado para o teclado. Com esse serviço ativado, um clique, uma rolagem ou um arrasto no touchpad torna-se um toque, um deslize ou um toque mantido no ponteiro, e o serviço não faz nada a mais em nenhum outro momento. Ele não lê a tela, não observa o que você digita e não guarda nada: o teclado já sabe onde fica seu próprio ponteiro. A tela de acessibilidade do Android avisa sobre tudo o que um serviço como este pode fazer. Este apenas toca na tela onde você aponta, quando você clica.</string>
+    <string name="common_special_access_touch_mouse_title">Serviço de acessibilidade para o mouse de toque</string>
     <string name="common_special_access_usage_body">Com o acesso de utilização, o teclado regista qual a aplicação que estava em primeiro plano quando copiou algo. Mostra essa aplicação quando pressiona e mantém premido o clipe. O teclado lê a aplicação em primeiro plano apenas no momento da cópia. Não lê o seu histórico nem o seu tempo numa aplicação. O teclado mantém a resposta com o clipe, apenas no seu dispositivo. Nada sobre a sua utilização de aplicações sai do seu dispositivo. A definição é opcional. Permanece desativada até que a ative.</string>
     <string name="common_special_access_usage_title">Acesso de utilização para aplicações de origem da área de transferência</string>
     <string name="common_type_setting_value_desc">Digite um valor para %1$s</string>

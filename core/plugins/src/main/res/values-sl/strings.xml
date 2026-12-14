@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Ta vtičnik nim več tistega dejanja.</string>
+    <string name="core_plugins_error_no_preview">Ta vtičnik ne more prikazati te datoteke.</string>
     <string name="core_plugins_error_no_render">Ta vtičnik nima funkcije render().</string>
     <string name="core_plugins_error_no_transform">Ta vstavek nima funkcije transform().</string>
     <string name="core_plugins_error_not_installed">Ta vtičnik ni nameščen.</string>
     <string name="core_plugins_error_not_ready">Vstavki se še prenašajo. Poskusite znova čez trenutek.</string>
+    <string name="core_plugins_error_preview_unreadable">Datoteke ni bilo mogoče prebrati.</string>
+    <string name="core_plugins_error_provider_too_long">Odgovor vtičnika je bil predolg.</string>
+    <string name="core_plugins_error_provider_unreadable">Odgovora vtičnika ni bilo mogoče prebrati.</string>
+    <string name="core_plugins_error_runtime_failed_online">Izvajalno okolje vtičnika ni bilo preneseno. Preverite povezavo in poskusite znova.</string>
     <string name="core_plugins_error_script_failed">Skript ni uspel.</string>
     <string name="core_plugins_error_script_missing">Skript za ta vtičnik manjka.</string>
     <string name="core_plugins_error_turned_off">Ta vtičnik je izklopljen.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Ta vtičnik se lahko poveže s strežnikom, ki ga vnesete v njegove nastavitve, ko je ta strežnik v vašem lokalnem omrežju: naslov kot je 192.168.1.20, enobesedno ime ali ime, ki se konča z .local, .lan ali .home.arpa. Tam lahko uporablja navaden http, prek navadnega http pa lahko kdorkoli v tem omrežju prebere, kar je poslano, vključno z gesli in žetoni.</string>
     <string name="core_plugins_permission_network_warning">Ta vtičnik lahko pošilja podatke na spletna mesta z njegovega seznama, ta spletna mesta pa lahko vidijo vaš naslov IP. Vse, kar daste vtičniku, lahko pošlje tja.</string>
     <string name="core_plugins_permission_notifications_label">Pokaži obvestila</string>
+    <string name="core_plugins_permission_previews_label">Prebere datoteko, ki jo odprete z njim v upravitelju datotek tipkovnice, da jo prikaže</string>
     <string name="core_plugins_permission_reminders_label">Prikaži opomnike ob časih, ki jih nastavite v njem</string>
     <string name="core_plugins_permission_scan_label">Odprite bralnike kod QR in besedila tipkovnice</string>
     <string name="core_plugins_permission_selection_label">Spremenite izbrano besedilo, ko se dotaknete enega od dejanj zanj</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">»%1$s« dodaja dejanja za izbrano besedilo, vendar ne zahteva dovoljenja za njegovo spreminjanje.</string>
     <string name="core_plugins_reject_archive_too_large">»%1$s« je večji od %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">»%1$s« vsebuje dejanje z manjkajočim, podvojenim ali neveljavnim ID-jem. ID dejanja obsega do 32 malih črk, številk, pomišljajev in podčrtajev.</string>
+    <string name="core_plugins_reject_bad_converter">„%1$s“ ponuja pretvornik datotek brez vrst datotek, ki jih podpira, pripone, ki jo ustvari, ali z možnostmi, ki niso stikala ali izbire.</string>
     <string name="core_plugins_reject_bad_encoding">»%1$s« vsebuje skript, ki ni veljavno besedilo UTF-8.</string>
     <string name="core_plugins_reject_bad_host">»%2$s« navaja spletno mesto, ki ga ta različica tipkovnice WM Keyboard ne more dovoliti: »%1$s«. Spletna mesta so imena, kot sta api.example.com ali *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Ta vtičnik ima neveljaven ID. ID mora biti dolg od 3 do 64 znakov. ID lahko vsebuje male črke, številke, pike, pomišljaje in podčrtaje.</string>
     <string name="core_plugins_reject_bad_locale">»%1$s« ima prevajalno datoteko, ki je tipkovnica ne more prebrati: %2$s. Vsaka datoteka v mapi locales/ mora biti jezikovna oznaka, kot je bn.json ali pt-BR.json, ki vsebuje predmet JSON z besedilom, velikim največ 64 KB.</string>
     <string name="core_plugins_reject_bad_module">»%1$s« vsebuje datoteko, ki je ta različica tipkovnice WM ne more naložiti.</string>
+    <string name="core_plugins_reject_bad_preview">»%1$s« navaja predogled datoteke brez ID-ja ali vrst datotek, podvaja enega ali jih navaja več kot 16.</string>
+    <string name="core_plugins_reject_bad_provider">»%1$s« ponuja ponudnika za seznam, ki ga ta različica ne pozna, ponavlja enega ali jih ponuja več kot osem.</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” ima nastavitev, ki ji manjka ključ ali oznaka, ponavlja ključ ali pa ima vrsto, ki je ta različica nemore prikazati.</string>
+    <string name="core_plugins_reject_bad_syntax">»%1$s« dodaja barvanje skladnje, ki ga ta različica ne more prebrati: slovnico brez vrst datotek, izraz, ki se ne prevede, ali več kot 16.</string>
     <string name="core_plugins_reject_bad_tool">»%1$s« ima ključno besedo orodja, ki ni veljavna. Ključna beseda obsega do 16 malih črk in številk.</string>
     <string name="core_plugins_reject_empty_script">»%1$s« ima prazen skript.</string>
     <string name="core_plugins_reject_lua">“%1$s” je napisan v jeziku Lua, ki ga tipkovnica WM Keyboard več ne poganja. Poiščite njegovo različico v Pythonu.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">»%1$s« ne navaja, katera različica je to.</string>
     <string name="core_plugins_reject_nothing_to_show">»%1$s« nima plošče in dejanj, zato zanj ni dela.</string>
     <string name="core_plugins_reject_permission_needs_api_5">»%2$s« zahteva »%1$s«, kar lahko uporabljajo samo vtičniki, napisani za API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s” prikazuje predogled datotek, vendar ne zahteva dovoljenja za predogled.</string>
+    <string name="core_plugins_reject_previews_permission_unused">»%1$s« zahteva dovoljenje za predoglede, vendar ne navaja nobenih predogledov datotek.</string>
     <string name="core_plugins_reject_script_too_large">»%1$s« ima skript, večji od %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” zahteva spremembo izbranega besedila, vendar ne doda nobenih dejanj.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” dodaja več kot 16 dejanj.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Risba je vsebovala obliko, ki je aplikacija ne more narisati.</string>
     <string name="core_plugins_ui_repair_no_type">Gradnik ni navedel, kakšne vrste je.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Seznam gradnikov je vseboval nekaj, kar ni gradnik.</string>
+    <string name="core_plugins_ui_repair_preview_only">„%1$s“ deluje samo v predogledu datoteke.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Trak z zavihki ni imel strani.</string>
     <string name="core_plugins_ui_repair_text_budget">Ta vtičnik je zahteval izris preveč besedila. Aplikacija je nekaj izpustila.</string>
     <string name="core_plugins_ui_repair_text_shortened">Nekatero besedilo je bilo predolgo za izris. Aplikacija ga je skrajšala.</string>
     <string name="core_plugins_ui_repair_too_deep">Nekateri gradniki so bili ugnezdeni pregloboko, da bi jih bilo mogoče izrisati.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Tabela je imela več stolpcev kot prikazanih %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_options">Prikazanih je samo prvih %1$d možnosti.</string>
     <string name="core_plugins_ui_repair_too_many_points">Grafikon je imel preveč točk. Narisanih je samo prvih %1$d.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Tabela je imela več vrstic kot prikazanih %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_series">Grafikon je imel preveč črt. Narisanih je samo prvih %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Risba je imela preveč oblik. Narisanih je samo prvih %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Prikazanih je le prvih %1$d zavihkov.</string>

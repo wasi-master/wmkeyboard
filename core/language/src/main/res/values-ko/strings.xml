@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">컴퓨터에서 AltGr 키로 입력하는 문자는 동일한 키를 길게 누르면 입력됩니다.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">문자 레이어에 삭제 키가 없어서 앱이 추가했습니다.</string>
     <string name="core_lang_repair_enter_key_added">문자 레이어에 엔터 키가 없습니다. 앱이 자동으로 추가했습니다.</string>
     <string name="core_lang_repair_field_key_deleted">앱이 %1$s 레이어에서 패널 구성 요소를 삭제했습니다. 구성 요소는 패널 레이아웃에서만 작동합니다.</string>
+    <string name="core_lang_repair_group_bad_name">문자 그룹 %1$s의 이름에 문자, 숫자, _, - 이외의 문자가 포함되어 있습니다. 앱에서 이를 제거했습니다.</string>
+    <string name="core_lang_repair_group_empty">문자 그룹 %1$s에 문자가 없습니다. 앱에서 이를 제거했습니다.</string>
+    <string name="core_lang_repair_group_trimmed">문자 그룹 %1$s에는 %2$d개의 문자가 있었습니다. 앱에서 처음 %3$d개를 유지합니다.</string>
+    <string name="core_lang_repair_groups_trimmed">레이아웃에 %1$d개의 문자 그룹이 있습니다. 앱에서 처음 %2$d개를 유지합니다.</string>
     <string name="core_lang_repair_key_letters_anchored">%1$s 레이어의 키는 %2$s를 나타냅니다. 앱이 이를 %3$s로 입력하도록 만들었습니다.</string>
     <string name="core_lang_repair_key_letters_dropped">%1$s 레이어의 키가 %2$s을(를) 나타내는 문자로 나열되었습니다. 이는 문자가 아니므로 앱에서 일반 키로 설정했습니다.</string>
     <string name="core_lang_repair_key_span_clamped">%1$s 레이어의 키가 %2$d개의 행을 차지했습니다. 앱이 이를 %3$d개로 조정했습니다.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">%1$s 레이어의 행에 키가 %2$d개 있었습니다. 앱이 처음 %3$d개를 유지합니다.</item>
         <item quantity="other">%1$s 레이어의 행에 키가 %2$d개 있었습니다. 앱이 처음 %3$d개를 유지합니다.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">%1$s 레이어의 일부 추가 행 페이지가 제거되었습니다. 해당 행이 사라졌거나, 키가 크거나, 페이지에 키가 없습니다.</string>
     <string name="core_lang_repair_row_scaled">%1$s 레이어의 행 너비가 %2$s 단위였습니다. 행이 맞도록 키 크기를 줄였습니다.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s 레이어에 %2$d개의 행이 있었습니다. 앱에서 처음 %3$d개를 유지합니다.</item>
         <item quantity="other">%1$s 레이어에 %2$d개의 행이 있었습니다. 앱에서 처음 %3$d개를 유지합니다.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">입력 규칙 %1$d에 그룹을 지정하지 않는 %2$s이(가) 포함되어 있습니다. 앱에서 규칙을 제거했습니다.</string>
+    <string name="core_lang_repair_rule_empty">입력 규칙 %1$d에 패턴이 없습니다. 앱에서 삭제했습니다.</string>
+    <string name="core_lang_repair_rule_no_slot">입력 규칙 %1$d이(가) 패턴과 일치하지 않는 %2$s을(를) 기록합니다. 앱이 규칙을 제거했습니다.</string>
+    <string name="core_lang_repair_rule_set_unknown">이 앱 버전에는 %1$s라는 규칙 세트가 없습니다. 앱에서 레이아웃을 제거했습니다.</string>
+    <string name="core_lang_repair_rule_too_long">입력 규칙 %1$d이(가) %2$d자를 초과하여 일치했습니다. 앱에서 이를 제거했습니다.</string>
+    <string name="core_lang_repair_rule_uneven_map">입력 규칙 %1$d이(가) %2$s을(를) 매핑하며, 첫 번째 그룹에 두 번째 그룹보다 적은 문자가 있습니다. 앱이 규칙을 삭제했습니다.</string>
+    <string name="core_lang_repair_rule_unknown_group">입력 규칙 %1$d이(가) 레이아웃에 없는 %2$s 그룹을 사용하고 있습니다. 앱에서 해당 규칙을 제거했습니다.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">레이아웃에 타이핑 규칙이 %1$d개 있었습니다. 앱에서 처음 %2$d개를 유지합니다.</item>
+        <item quantity="other">레이아웃에 타이핑 규칙이 %1$d개 있었습니다. 앱에서 처음 %2$d개를 유지합니다.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">문자 레이어에 스페이스 키가 없었습니다. 앱이 하나를 추가했습니다.</string>
     <string name="core_lang_repair_unknown_key_deleted">앱이 %1$s 레이어의 키를 삭제했습니다. 해당 작업 \"%2$s\"을(를) 알 수 없습니다.</string>

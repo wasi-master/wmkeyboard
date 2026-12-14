@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">ആ പ്ലഗിനിൽ ഇപ്പോൾ ആ പ്രവർത്തനം ലഭ്യമല്ല.</string>
     <string name="core_plugins_error_no_render">ഈ പ്ലഗിന്നിന് render() ഫംഗ്‌ഷൻ ഇല്ല.</string>
     <string name="core_plugins_error_no_transform">ഈ പ്ലഗിനിൽ transform() ഫംഗ്ഷൻ ഇല്ല.</string>
     <string name="core_plugins_error_not_installed">ആ പ്ലഗിൻ ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല.</string>
     <string name="core_plugins_error_not_ready">പ്ലഗിനുകൾ ഇപ്പോഴും ഡൗൺലോഡ് ചെയ്യപ്പെടുന്നു. കുറച്ചു കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="core_plugins_error_preview_unreadable">ഫയൽ വായിക്കാനായില്ല.</string>
+    <string name="core_plugins_error_provider_too_long">പ്ലഗിന്റെ ഉത്തരം വളരെ നീളമുള്ളതായിരുന്നു.</string>
+    <string name="core_plugins_error_provider_unreadable">പ്ലഗിന്റെ മറുപടി വായിക്കാനായില്ല.</string>
+    <string name="core_plugins_error_runtime_failed_online">പ്ലഗിൻ റൺടൈം ഡൗൺലോഡ് ആയില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="core_plugins_error_script_failed">സ്ക്രിപ്റ്റ് പരാജയപ്പെട്ടു.</string>
     <string name="core_plugins_error_script_missing">ആ പ്ലഗിനിനായുള്ള സ്ക്രിപ്റ്റ് കാണാനില്ല.</string>
     <string name="core_plugins_error_turned_off">ആ പ്ലഗിൻ ഓഫാക്കിയിരിക്കുന്നു.</string>
@@ -33,6 +39,7 @@
     <string name="core_plugins_permission_network_local_warning">ഈ പ്ലഗിൻ അതിന്റെ ക്രമീകരണങ്ങളിൽ നിങ്ങൾ ടൈപ്പ് ചെയ്യുന്ന സെർവർ നിങ്ങളുടെ ലോക്കൽ നെറ്റ്‌വർക്കിലായിരിക്കുമ്പോൾ അതിലേക്ക് കണക്റ്റുചെയ്യാനാകും: 192.168.1.20 പോലെയുള്ള ഒരു വിലാസം, ഒറ്റവാക്കിലുള്ള പേര്, അല്ലെങ്കിൽ .local, .lan അല്ലെങ്കിൽ .home.arpa എന്നിവയിൽ അവസാനിക്കുന്ന പേര്. ഇതിന് അവിടെ പ്ലെയിൻ http ഉപയോഗിക്കാം, പ്ലെയിൻ http-ൽ ആ നെറ്റ്‌വർക്കിലുള്ള മറ്റാർക്കും പാസ്‌വേഡുകളും ടോക്കണുകളും ഉൾപ്പെടെ അയക്കുന്നത് വായിക്കാൻ കഴിയും.</string>
     <string name="core_plugins_permission_network_warning">ഈ പ്ലഗിൻ ലിസ്റ്റ് ചെയ്തിരിക്കുന്ന വെബ്‌സൈറ്റുകളിലേക്ക് ഡാറ്റ അയക്കാൻ കഴിയും, ആ വെബ്‌സൈറ്റുകൾക്ക് നിങ്ങളുടെ IP വിലാസം കാണാൻ കഴിയും. നിങ്ങൾ പ്ലഗിന് നൽകുന്ന എന്തും അതിലേക്ക് അയക്കാൻ കഴിയും.</string>
     <string name="core_plugins_permission_notifications_label">അറിയിപ്പുകൾ കാണിക്കുക</string>
+    <string name="core_plugins_permission_previews_label">കീബോർഡിന്റെ ഫയൽ മാനേജറിൽ കാണിക്കാൻ, നിങ്ങൾ അത് ഉപയോഗിച്ച് തുറക്കുന്ന ഒരു ഫയൽ വായിക്കുക</string>
     <string name="core_plugins_permission_reminders_label">നിങ്ങൾ സജ്ജമാക്കിയ സമയങ്ങളിൽ ഓർമ്മപ്പെടുത്തലുകൾ കാണിക്കുക</string>
     <string name="core_plugins_permission_scan_label">കീബോർഡിന്റെ QR കോഡും ടെക്സ്റ്റ് സ്കാനറുകളും തുറക്കുക</string>
     <string name="core_plugins_permission_selection_label">അതിന്റെ പ്രവർത്തനങ്ങളിൽ ഒന്നിൽ ടാപ്പുചെയ്യുമ്പോൾ, നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന വാചകം മാറ്റുക</string>
@@ -46,11 +53,15 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s” തിരഞ്ഞെടുത്ത വാചകത്തിനായി പ്രവർത്തനങ്ങൾ ചേർക്കുന്നു എന്നാൽ അത് മാറ്റാൻ അനുവാദം ചോദിക്കുന്നില്ല.</string>
     <string name="core_plugins_reject_archive_too_large">\"%1$s\" എന്നത് %2$d KB-യേക്കാൾ വലുതാണ്.</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s”-ന് ഐഡി നഷ്ടപ്പെട്ടതോ ആവർത്തിച്ചതോ അല്ലാത്തതോ ആയ ഒരു പ്രവർത്തനമുണ്ട്. ഒരു പ്രവർത്തന ഐഡിയിൽ 32 ചെറിയ ഇംഗ്ലീഷ് അക്ഷരങ്ങൾ, നമ്പറുകൾ, ഹൈഫനുകൾ, അണ്ടർസ്കോറുകൾ എന്നിവ ഉണ്ടാകാം.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” സ്വീകരിക്കുന്ന ഫയൽ തരങ്ങളോ അത് ഉണ്ടാക്കുന്ന എക്സ്റ്റൻഷനോ ഇല്ലാത്തതോ, അല്ലെങ്കിൽ സ്വിച്ചുകളോ ചോയ്സുകളോ അല്ലാത്ത ഓപ്ഷനുകളുള്ളതോ ആയ ഒരു ഫയൽ കൺവെർട്ടർ വാഗ്ദാനം ചെയ്യുന്നു.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s”-ൽ സാധുവായ UTF-8 ടെക്സ്റ്റ് അല്ലാത്ത ഒരു സ്ക്രിപ്റ്റ് ഉണ്ട്.</string>
     <string name="core_plugins_reject_bad_host">WM കീബോർഡിന്റെ ഈ പതിപ്പിന് അനുവദിക്കാൻ കഴിയാത്ത ഒരു വെബ്സൈറ്റ് “%2$s” പട്ടികപ്പെടുത്തുന്നു: “%1$s”. വെബ്സൈറ്റുകൾ api.example.com അല്ലെങ്കിൽ *.example.com പോലുള്ള പേരുകളാണ്.</string>
     <string name="core_plugins_reject_bad_id">ഈ പ്ലഗിന്നിന്റെ ഐഡി സാധുവല്ല. ഒരു ഐഡിക്ക് 3 മുതൽ 64 വരെ അക്ഷരങ്ങൾ ഉണ്ടായിരിക്കണം. ഐഡിയിൽ ചെറിയ അക്ഷരങ്ങൾ, അക്കങ്ങൾ, ഡോട്ടുകൾ, ഡാഷുകൾ, അണ്ടർസ്കോറുകൾ എന്നിവ ഉൾപ്പെടാം.</string>
     <string name="core_plugins_reject_bad_module">“%1$s”-ൽ WM കീബോർഡിന്റെ ഈ പതിപ്പിന് ലോഡ് ചെയ്യാൻ കഴിയാത്ത ഒരു ഫയൽ ഉണ്ട്.</string>
+    <string name="core_plugins_reject_bad_preview">“%1$s” ഐഡിയോ ഫയൽ തരംകളോ ഇല്ലാത്ത ഒരു ഫയൽ പ്രിവ്യൂ പട്ടികപ്പെടുത്തുന്നു, അല്ലെങ്കിൽ ഒരെണ്ണം ആവർത്തിക്കുന്നു, അല്ലെങ്കിൽ 16-ൽ കൂടുതൽ പട്ടികപ്പെടുത്തുന്നു.</string>
+    <string name="core_plugins_reject_bad_provider">ഈ പതിപ്പിന് അറിയാത്ത ഒരു ലിസ്റ്റിനായി \"%1$s\" ഒരു ദാതാവിനെ വാഗ്ദാനം ചെയ്യുന്നു, ഒരെണ്ണം ആവർത്തിക്കുന്നു, അല്ലെങ്കിൽ എട്ടിൽ കൂടുതൽ വാഗ്ദാനം ചെയ്യുന്നു.</string>
     <string name="core_plugins_reject_bad_setting">“%1$s”-ൽ കീയോ ലേബലോ ഇല്ലാത്ത, കീ ആവർത്തിക്കുന്ന അല്ലെങ്കിൽ ഈ പതിപ്പിന് പിന്തുണയ്ക്കാനാവാത്ത തരത്തിലുള്ള ഒരു ക്രമീകരണമുണ്ട്.</string>
+    <string name="core_plugins_reject_bad_syntax">\"%1$s\" ഈ പതിപ്പിന് വായിക്കാൻ കഴിയാത്ത സിന്റാക്സ് കളറിംഗ് ചേർക്കുന്നു: ഫയൽ തരങ്ങളില്ലാത്ത വ്യാകരണം, കമ്പ്യൈൽ ചെയ്യാത്ത എക്സ്പ്രഷൻ, അല്ലെങ്കിൽ 16-ൽ കൂടുതൽ.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s”-ന് സാധുതയില്ലാത്ത ഒരു ടൂൾ കീവേഡുണ്ട്. കീവേഡ് 16 ചെറിയ അക്ഷരങ്ങളും സംഖ്യകളും വരെയുള്ളതാകാം.</string>
     <string name="core_plugins_reject_empty_script">“%1$s”-ൽ സ്ക്രിപ്റ്റ് ഒന്നുമില്ല.</string>
     <string name="core_plugins_reject_lua">“%1$s” ലുവാ (Lua) ഭാഷയിലാണ് എഴുതിയിരിക്കുന്നത്, ഇത് ഡബ്ല്യുഎം കീബോർഡ് (WM Keyboard) ഇനി പ്രവർത്തിപ്പിക്കില്ല. ഇതിന്റെ പൈത്തൺ പതിപ്പിനായി നോക്കുക.</string>
@@ -61,6 +72,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” ഏത് പതിപ്പാണെന്ന് പറയുന്നില്ല.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s”-ന് പാനലോ പ്രവൃത്തികളോ ഇല്ല, അതിനാൽ ഇതിന് ചെയ്യാൻ ഒന്നുമില്ല.</string>
     <string name="core_plugins_reject_permission_needs_api_5">API 5-നായി എഴുതിയ പ്ലഗിനുകൾക്ക് മാത്രമേ ഉപയോഗിക്കാൻ കഴിയൂ ആയ \"%1$s\", \"%2$s\" ആവശ്യപ്പെടുന്നു.</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s” ഫയൽ പ്രിവ്യൂകൾ കാണിക്കുന്നു എന്നാൽ പ്രിവ്യൂ അനുമതി ചോദിക്കുന്നില്ല.</string>
+    <string name="core_plugins_reject_previews_permission_unused">\"%1$s\" പ്രിവ്യൂ അനുമതി ചോദിക്കുന്നു എന്നാൽ ഫയൽ പ്രിവ്യൂകളൊന്നും ലിസ്റ്റ് ചെയ്യുന്നില്ല.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s”-ന് %2$d KB-യിൽ കൂടുതൽ വലുപ്പമുള്ള സ്ക്രിപ്റ്റ് ഉണ്ട്.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” തിരഞ്ഞെടുക്കുന്ന വാചകം മാറ്റാൻ ആവശ്യപ്പെടുന്നു എന്നാൽ യാതൊരു പ്രവർത്തനങ്ങളും ചേർക്കുന്നില്ല.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” 16-ൽ കൂടുതൽ പ്രവർത്തനങ്ങൾ ചേർക്കുന്നു.</string>
@@ -95,12 +108,14 @@
     <string name="core_plugins_ui_repair_bad_shape">ഒരു ഡ്രോയിംഗിന് ആപ്പിന് വരയ്ക്കാൻ കഴിയാത്ത ഒരു ആകൃതി ഉണ്ടായിരുന്നു.</string>
     <string name="core_plugins_ui_repair_no_type">ഒരു വിജറ്റ് അത് ഏത് തരമാണെന്ന് വ്യക്തമാക്കിയിട്ടില്ല.</string>
     <string name="core_plugins_ui_repair_not_a_widget">ഒരു വിജറ്റ് ലിസ്റ്റിൽ വിജറ്റ് അല്ലാത്ത എന്തോ ഒന്ന് ഉൾപ്പെട്ടിരുന്നു.</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s” ഫയൽ പ്രിവ്യൂവിൽ മാത്രമേ പ്രവർത്തിക്കൂ.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">ഒരു ടാബ് സ്ട്രിപ്പിൽ പേജുകളില്ലായിരുന്നു.</string>
     <string name="core_plugins_ui_repair_text_budget">ഈ പ്ലഗിൻ വളരെയധികം ടെക്സ്റ്റ് വരയ്ക്കാൻ ആവശ്യപ്പെട്ടു. ആപ്പ് ചിലത് ഒഴിവാക്കി.</string>
     <string name="core_plugins_ui_repair_text_shortened">ചില ടെക്സ്റ്റ് വരയ്ക്കാൻ വളരെ വലുതായിരുന്നു. ആപ്പ് അത് ചുരുക്കി.</string>
     <string name="core_plugins_ui_repair_too_deep">ചില വിജറ്റുകൾ വരയ്ക്കാൻ കഴിയാത്തത്ര ആഴത്തിൽ ഉൾച്ചേർത്തിരുന്നു.</string>
     <string name="core_plugins_ui_repair_too_many_options">ആദ്യത്തെ %1$d ഓപ്ഷനുകൾ മാത്രമേ കാണിക്കുന്നുള്ളൂ.</string>
     <string name="core_plugins_ui_repair_too_many_points">ഒരു ചാർട്ടിൽ വളരെധികം പോയിന്റുകൾ ഉണ്ടായിരുന്നു. ആദ്യത്തെ %1$d എണ്ണം മാത്രമേ വരച്ചിട്ടുള്ളൂ.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">കാണിച്ചിരിക്കുന്ന %1$d വരികളേക്കാൾ കൂടുതൽ വരികൾ ഒരു പട്ടികയിലുണ്ടായിരുന്നു.</string>
     <string name="core_plugins_ui_repair_too_many_series">ഒരു ചാർട്ടിൽ വളരെധികം വരികളുണ്ട്. ആദ്യത്തെ %1$d എണ്ണം മാത്രമാണ് വരച്ചിരിക്കുന്നത്.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">ഒരു ഡ്രോയിംഗിൽ വളരെയധികം ആകൃതികൾ ഉണ്ട്. ആദ്യത്തെ %1$d എണ്ണം മാത്രമാണ് വരച്ചിരിക്കുന്നത്.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">ആദ്യത്തെ %1$d ടാബുകൾ മാത്രമേ കാണിക്കൂ.</string>

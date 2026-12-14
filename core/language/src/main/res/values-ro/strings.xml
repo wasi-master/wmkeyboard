@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Caracterele pe care tasta AltGr le introduce pe un computer sunt disponibile prin apăsarea și menținerea acelorași taste.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Stratul de litere nu avea o tastă de ștergere. Aplicația a adăugat una.</string>
     <string name="core_lang_repair_enter_key_added">Stratul de litere nu avea o tastă Enter. Aplicația a adăugat una.</string>
     <string name="core_lang_repair_field_key_deleted">Aplicația a șters o componentă de panou din stratul %1$s. Componentele funcționează doar într-un aspect de panou.</string>
+    <string name="core_lang_repair_group_bad_name">Grupul de caractere %1$s are un nume care conține alte caractere decât litere, cifre, _ și -. Aplicația l-a eliminat.</string>
+    <string name="core_lang_repair_group_empty">Grupul de caractere %1$s nu conținea niciun caracter. Aplicația l-a eliminat.</string>
+    <string name="core_lang_repair_group_trimmed">Grupul de caractere %1$s a avut %2$d caractere. Aplicația păstrează primele %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Aranjamentul avea %1$d grupuri de caractere. Aplicația păstrează primele %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">O tastă din stratul %1$s reprezintă %2$s. Aplicația a făcut-o să scrie %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">O tastă din stratul %1$s a listat %2$s ca fiind literele pe care le reprezintă. Acelea nu sunt litere, așa că aplicația a transformat-o într-o tastă obișnuită.</string>
     <string name="core_lang_repair_key_span_clamped">O tastă din stratul %1$s acoperea %2$d rânduri. Aplicația a făcut-o să acopere %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Un rând din stratul %1$s avea %2$d tastă. Aplicația păstrează primele %3$d.</item>
         <item quantity="other">Un rând din stratul %1$s avea %2$d taste. Aplicația păstrează primele %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Unele pagini de rând suplimentare de pe stratul %1$s au fost eliminate. Rândul lor a dispărut, are o tastă înaltă sau pagina nu avea taste.</string>
     <string name="core_lang_repair_row_scaled">Un rând din stratul %1$s avea o lățime de %2$s unități. Aplicația a micșorat tastele pentru ca rândul să se potrivească.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Stratul %1$s avea %2$d rând. Aplicația păstrează primele %3$d.</item>
         <item quantity="other">Stratul %1$s avea %2$d rânduri. Aplicația păstrează primele %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Regula de tastare %1$d are %2$s, care nu denumește un grup. Aplicația a eliminat regula.</string>
+    <string name="core_lang_repair_rule_empty">Regula de tastare %1$d nu avea niciun șablon. Aplicația a eliminat-o.</string>
+    <string name="core_lang_repair_rule_no_slot">Regula de scriere %1$d scrie înapoi %2$s, care nu se potrivește cu modelul său. Aplicația a eliminat regula.</string>
+    <string name="core_lang_repair_rule_set_unknown">Această versiune a aplicației nu are niciun set de reguli numit %1$s. Aplicația l-a scos din aspect.</string>
+    <string name="core_lang_repair_rule_too_long">Regula de scriere %1$d s-a potrivit cu mai mult de %2$d caractere. Aplicația a eliminat-o.</string>
+    <string name="core_lang_repair_rule_uneven_map">Regula de tastare %1$d mapează %2$s, iar primul grup are mai puțin caractere decât al doilea. Aplicația a eliminat regula.</string>
+    <string name="core_lang_repair_rule_unknown_group">Regula de scriere %1$d folosește grupul %2$s, pe care aspectul nu îl are. Aplicația a eliminat regula.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Aspectul avea %1$d regulă de tastare. Aplicația păstrează primele %2$d.</item>
+        <item quantity="other">Aspectul avea %1$d reguli de tastare. Aplicația păstrează primele %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Stratul de litere nu avea o tastă spațiu. Aplicația a adăugat una.</string>
     <string name="core_lang_repair_unknown_key_deleted">Aplicația a șters o tastă din stratul %1$s. Acțiunea sa \"%2$s\" nu este cunoscută.</string>

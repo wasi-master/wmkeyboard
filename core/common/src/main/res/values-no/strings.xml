@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Legg til</string>
     <string name="common_auto">Automatisk</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Installer</string>
     <string name="common_installing">Installerer...</string>
     <string name="common_loading">Laster inn…</string>
+    <string name="common_module_failed_data_saving">Dataparing holdt tilbake nedlastingen av delen dette trenger. Bytt til Wi-Fi eller slå av datalagring, og prøv igjen.</string>
+    <string name="common_module_failed_github_action">GitHub-utgivelser</string>
+    <string name="common_module_failed_no_space">Telefonen gikk tom for plass under nedlasting av delen dette krever. Frigjør litt plass og prøv igjen.</string>
+    <string name="common_module_failed_not_in_build">Denne byggeversjonen inkluderer ikke delen dette trenger, og kan ikke laste den ned.</string>
+    <string name="common_module_failed_not_on_server">Delen dette trenger er ikke på serveren for denne versjonen (HTTP %1$s), så å prøve igjen vil ikke hjelpe. Oppdater appen, og rapporter det hvis den nyeste versjonen gjør det samme.</string>
+    <string name="common_module_failed_online">Delen dette trenger ble ikke lastet ned. Sjekk tilkoblingen og prøv igjen.</string>
+    <string name="common_module_failed_play">Google Play kunne ikke laste ned delen dette krever (feil %1$s). Prøv igjen senere; hvis det fortsetter å feile, laster GitHub-versjonen ned uten Play.</string>
+    <string name="common_module_failed_play_busy">Google Play er opptatt med en annen nedlasting for WM-tastatur (feil %1$s). Prøv igjen når den er ferdig; Innstillinger › Om › Lagring › Play Store-moduler viser hva den har.</string>
+    <string name="common_module_failed_play_confirm">Google Play vil ha din godkjennelse før den laster ned delen dette krever. Åpne innstillingene for WM-tastaturet, så vil det spørre.</string>
+    <string name="common_module_failed_play_denied">Google Play nektet nedlasting herfra (feil %1$s). Åpne innstillingene for WM Keyboard og prøv igjen derfra, der Play tillater det.</string>
+    <string name="common_module_failed_play_module">Google Play har ingen kopi av delen dette trenger for denne versjonen på denne telefonen (feil %1$s), så å prøve igjen vil ikke hjelpe. Oppdater WM Keyboard fra Play Store eller installer GitHub-bygget.</string>
+    <string name="common_module_failed_play_not_owned">Google Play nektet å installere delen dette trenger på denne telefonen (feil %1$s). Dette skjer på noen telefoner, selv når WM-tastaturet kom fra Play-butikken, og det er ikke noe appen kan fikse. GitHub-utgivelsen av WM-tastaturet laster ned disse delene selv, uten Play. Android kan be deg om å avinstallere denne kopien før du installerer den, noe som sletter dataene dine, så ta sikkerhetskopi først i Sikkerhetskopi og gjenoppretting. Hent den på https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Play-butikken på denne telefonen mangler, er slått av eller er for gammel til å laste ned delen dette trenger (feil %1$s). Oppdater Play-butikk-appen og logg på, eller installer GitHub-versjonen, som ikke trenger Play.</string>
+    <string name="common_module_failed_server">Nedlastingsserveren svarte med en feil (HTTP %1$s). Prøv igjen om en stund. Hvis du har satt et GitHub-speil i Innstillinger › Personvern › Nedlastinger, kan du prøve uten det.</string>
+    <string name="common_module_failed_wrong_file">Delen dette trenger ble lastet ned, men det var ikke den forventede filen, så den ble slettet. Prøv igjen. Hvis det gjentar seg, tøm GitHub-speilet i Innstillinger › Personvern › Nedlastinger, eller prøv et annet nettverk.</string>
     <string name="common_more">Mer</string>
     <string name="common_next">Neste</string>
     <string name="common_none">Ingen</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Nedlastinger</string>
     <string name="common_notify_channel_keyboard_body">En permanent oppføring i varslingsfeltet for å vise tastaturet og løsne det. Kun mens du har det aktivert.</string>
     <string name="common_notify_channel_keyboard_title">Tastaturkontroller</string>
+    <string name="common_notify_channel_missed_body">En alarm som ringte uten at noen var der for å svare på den. Den forblir til du drar den vekk.</string>
+    <string name="common_notify_channel_missed_title">Taptte alarmer</string>
     <string name="common_notify_channel_send_body">En opplasting eller nedlasting i Send-filer-verktøyet ble fullført mens tastaturet var skjult, med lenken som skal kopieres, og en fil en enhet i nærheten sendte.</string>
     <string name="common_notify_channel_send_title">Sende og motta filer</string>
+    <string name="common_notify_channel_snoozed_body">En alarm du har utsatt, med klokkeslettet den ringere igjen og en knapp som avslutter utsettelsen.</string>
+    <string name="common_notify_channel_snoozed_title">Utsett alarmer</string>
     <string name="common_notify_channel_stopwatch_body">Stoppeklokken mens den kjører eller er satt på pause, med knapper for runder, pause og tilbakestilling.</string>
     <string name="common_notify_channel_stopwatch_title">Stoppeklokke</string>
     <string name="common_notify_channel_updates_body">En ny versjon som skal installeres, en oppdatering som venter på at du trykker installer, og bekreftelse når en er installert.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Tilgjengelighetstjeneste for delt skjerm</string>
     <string name="common_special_access_system_buttons_body">Android lar en annen app ta et skjermbilde, gå tilbake, eller åpne nylige apper, app-skuffen, varslingsfeltet eller hurtiginnstillinger kun gjennom en tilgjengelighetstjeneste. Med denne tjenesten på, trykker Skjermbilde-verktøyet og den flytende knappen på disse systemknappene for deg, de samme som Androids egen navigasjon og varslingsfelt har. Et skjermbilde lagres der alle skjermbilder havner. Tjenesten gjør ingenting på noen annen tid. Den leser ikke skjermen, ser ikke på hva du skriver og beholder ingenting. Androids tilgjengelighetsskjerm advarer om alt en tjeneste som dette kan gjøre. Denne trykker bare på en systemknapp når du ber den om det.</string>
     <string name="common_special_access_system_buttons_title">Tilgjengelighetstjeneste for systemknapper</string>
+    <string name="common_special_access_touch_mouse_body">Pekeplatens musmodus tegner en peker over appen og klikker der den peker. Android tillater at en annen app berører skjermen for deg bare gjennom en tilgjengelighetstjeneste, med mindre Shizuku eller root er satt opp for tastaturet. Med denne tjenesten på blir et klikk, en rulling eller et drag på pekeplaten til et trykk, en sveip eller et holdt trykk ved pekeren, og tjenesten gjør ingenting på noen annen tid. Den leser ikke skjermen, ser ikke på hva du skriver og beholder ingenting: tastaturets egen peker er allerede kjent. Androids tilgjengelighetsskjerm advarer om alt en slik tjeneste kan gjøre. Denne berører bare skjermen der du peker, når du klikker.</string>
+    <string name="common_special_access_touch_mouse_title">Tilgjengelighetstjeneste for berøringsmusen</string>
     <string name="common_special_access_usage_body">Med brukstilgang registrerer tastaturet hvilken app som var i forgrunnen da du kopierte noe. Den viser den appen når du trykker og holder på utklippet. Tastaturet leser forgrunnsappen kun i det øyeblikket du kopierer. Den leser ikke historikken din eller tiden du bruker i en app. Tastaturet beholder svaret sammen med utklippet, kun på enheten din. Ingenting om appbruken din forlater enheten. Innstillingen er valgfri. Den forblir av til du slår den på.</string>
     <string name="common_special_access_usage_title">Brukstilgang for apper som bruker utklippstavlen</string>
     <string name="common_type_setting_value_desc">Skriv inn en verdi for %1$s</string>

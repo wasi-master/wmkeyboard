@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">הזיהוי שלך</string>
+    <string name="core_content_clip_entity_custom_tag">התאמה</string>
     <string name="core_content_clip_entity_email_label">כתובת דוא\"ל</string>
     <string name="core_content_clip_entity_email_tag">אימייל</string>
     <string name="core_content_clip_entity_otp_label">קוד חד-פעמי</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">מונו</string>
     <string name="core_content_selection_macro_chat_strike">קו חוצה</string>
     <string name="core_content_selection_macro_colour">צבע</string>
+    <string name="core_content_selection_macro_convert_script">המר תסריט</string>
     <string name="core_content_selection_macro_copy">העתק</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">ספרות</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">שיתוף</string>
     <string name="core_content_selection_macro_sms">הודעה</string>
     <string name="core_content_selection_macro_snippet">קטע קוד</string>
+    <string name="core_content_selection_macro_stats">ספירה</string>
     <string name="core_content_selection_macro_strip_trackers">הסר עוקבים</string>
     <string name="core_content_selection_macro_switch_script">החלפת כתב</string>
     <string name="core_content_selection_macro_time_zones">אזורי זמן</string>

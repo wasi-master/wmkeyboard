@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">त्याच्यासह आता इमोजी काढायचे आहेत का?</string>
     <string name="faddons_apply_icon_pack_question">आता कीबोर्डवर त्याचे आयकॉन वापरावेत का?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">हे ॲड-ऑन त्याच्या प्रकारासाठी असलेल्या %1$d MB च्या मर्यादेपेक्षा मोठे आहे.</string>
     <string name="faddons_error_no_words">ॲप त्या फाईलमधून कोणतेही शब्द वाचू शकले नाही.</string>
     <string name="faddons_error_not_a_plugin">ती फाईल WM कीबोर्ड प्लगइन नाही.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d टेम्पलेट वगळण्यात आले. पॅकमधून त्याची फाइल गहाळ आहे किंवा त्यात मजकूर स्तर नाही.</item>
+        <item quantity="other">%1$d टेम्पलेट्स वगळण्यात आली. पॅकमधून त्यांच्या फाइल्स गहाळ आहेत किंवा त्यात मजकूर स्तर नाही.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">हा शब्दकोश कोणत्या भाषेसाठी आहे हे सांगत नाही.</string>
     <string name="faddons_install_error_dictionary_not_saved">ॲप शब्दकोश सेव्ह करू शकले नाही.</string>
+    <string name="faddons_install_error_dyn_pack_failed">ॲप डायनॅमिक स्टिकर पॅक सेव्ह करू शकले नाही.</string>
     <string name="faddons_install_error_icon_pack_unreadable">ॲप आयकॉन पॅक वाचू शकले नाही.</string>
     <string name="faddons_install_error_keywords_no_language">हे पॅक कोणत्या भाषेसाठी आहे हे सांगत नाही.</string>
     <string name="faddons_install_error_keywords_not_saved">ॲप कीवर्ड पॅक जतन करू शकले नाही.</string>
     <string name="faddons_install_error_keywords_too_large">तो कीवर्ड पॅक इम्पोर्ट करण्यासाठी खूप मोठा आहे.</string>
+    <string name="faddons_install_error_no_dyn_templates">त्या फाइलमध्ये कोणतेही डायनॅमिक स्टिकर टेम्पलेट्स नाहीत. टेम्पलेट म्हणजे मजकूर लेयरसह लॉटी ॲनिमेशन.</string>
     <string name="faddons_install_error_no_keywords">ॲप त्या फाईलमधून कोणतेही इमोजी कीवर्ड वाचू शकले नाही.</string>
     <string name="faddons_install_error_no_stickers">ॲप त्या पॅकमधून कोणतेही स्टिकर्स वाचू शकले नाही. %1$s</string>
     <string name="faddons_install_error_not_a_layout">ती फाईल WM कीबोर्ड लेआउट नाही.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">ते स्निपेट पॅक रिकामे आहे.</string>
     <string name="faddons_install_error_sound_pack_read">ॲप हे साऊंड पॅक वाचू शकत नाही.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">ॲप स्टिकर पॅक वाचू शकले नाही.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">तुम्ही डायनॅमिक स्टिकर पॅकच्या कमाल मर्यादेपर्यंत पोहोचला आहात.</string>
     <string name="faddons_install_error_too_many_fonts">तुम्ही इन्स्टॉल केलेल्या फॉन्टची कमाल मर्यादा गाठली आहे.</string>
     <string name="faddons_install_error_too_many_icon_packs">तुम्ही आयकॉन पॅकची कमाल संख्या गाठली आहे.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">ॲप त्या पॅकमधून कोणतेही शब्द वाचू शकले नाही.</string>
     <string name="faddons_install_error_vocab_not_a_pack">ती फाईल शब्दसंग्रह पॅक नाही.</string>
     <string name="faddons_install_error_vocab_too_large">हा शब्दसंग्रह पॅक ॲप स्वीकारू शकेल त्यापेक्षा मोठा आहे.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">ती फाइल डायनॅमिक स्टिकर पॅक नाही.</string>
     <string name="faddons_preview_error_no_preview">ॲप या ॲड-ऑनचे पूर्वावलोकन करू शकत नाही.</string>
     <string name="faddons_preview_error_not_espanso_pack">ती फाईल Espanso पॅकेज किंवा मॅच फाईल नाही.</string>
     <string name="faddons_preview_error_not_keyword_pack">ती फाईल इमोजी कीवर्ड पॅक नाही.</string>

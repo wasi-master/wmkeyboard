@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">Провайдер ИИ завершил ответ с ошибкой</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" не является одним из: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">«%1$s» — это язык, который переводчик не знает. Используйте код языка, например en, bn или fr.</string>
     <string name="ftools_ai_tool_unknown_unit">«%1$s» — это неизвестная единица измерения для конвертера.</string>
     <string name="ftools_ai_tool_weather_no_place">Местоположение не указано, и пользователь не сохранил его в инструменте погоды. Спросите пользователя, какое место он имеет в виду.</string>
+    <string name="ftools_mcp_auth_no_pkce">Служба входа этого сервера не поддерживает безопасный вход (PKCE), необходимый клавиатуре.</string>
+    <string name="ftools_mcp_auth_no_registration">Служба входа этого сервера принимает только предварительно зарегистрированные в ней приложения. Если она выдает токены или ключи, добавьте их в качестве заголовка.</string>
+    <string name="ftools_mcp_auth_no_server">Этот сервер запрашивает вход, но служба входа не найдена.</string>
+    <string name="ftools_mcp_auth_not_needed">Этот сервер не запрашивал вход. Если ему нужен токен или ключ, добавьте его в заголовки.</string>
+    <string name="ftools_mcp_confirm_title">Сервер спрашивает</string>
     <string name="ftools_mcp_declined">Пользователь не разрешил этот вызов. Не вызывайте этот инструмент снова в этом ответе. Ответьте без него и скажите, что вы не смогли сделать.</string>
     <string name="ftools_mcp_empty">Инструмент выполнился и ничего не вернул.</string>
+    <string name="ftools_mcp_error_needs_input">Сервер запросил дополнительные данные, но клавиатура пока не может их предоставить.</string>
     <string name="ftools_mcp_error_no_version">Этот сервер использует более новую версию MCP, чем известна клавиатуре.</string>
     <string name="ftools_mcp_error_not_mcp">Этот адрес не ответил как MCP-сервер. Проверьте адрес и тип.</string>
     <string name="ftools_mcp_error_server">Сервер отправил ошибку: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Этот сервер требует входа в систему, а клавиатура пока не умеет этого делать. Если сервер выдает токены или ключи, добавьте один из них в качестве заголовка.</string>
+    <string name="ftools_mcp_input_question">Инструменту %1$s требуется дополнительная информация от пользователя, прежде чем он сможет завершить работу.\n\n      %2$s\n\n      Запросите это у пользователя в своем ответе и не заполняйте поле самостоятельно. Как только он ответит, вызовите %1$s снова с теми же аргументами плюс «_mcp_input»: %3$s, подставив его ответы вместо значений. Если пользователь откажется, подставьте «decline» вместо объекта.</string>
     <string name="ftools_mcp_omitted">[инструмент также отправил содержимое, которое вы не можете прочитать здесь: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Открыть страницу для сервера</string>
     <string name="ftools_mcp_reason_declined">Вы не дали разрешение</string>
     <string name="ftools_mcp_reason_stopped">Остановлено до запуска</string>
     <string name="ftools_mcp_reason_tool_error">Инструмент сообщил об ошибке</string>
+    <string name="ftools_mcp_sampling_title">Сервер просит ваш ИИ написать</string>
     <string name="ftools_mcp_stopped">Вызов был отменен до его выполнения.</string>
     <string name="ftools_mcp_tool_error">Инструмент сообщил об ошибке: %1$s</string>
     <string name="ftools_mcp_truncated">[ответ продолжается после этой точки и был обрезан]</string>

@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">Din oppdagelse</string>
+    <string name="core_content_clip_entity_custom_tag">TREFF</string>
     <string name="core_content_clip_entity_email_label">E-postadresse</string>
     <string name="core_content_clip_entity_email_tag">E-POST</string>
     <string name="core_content_clip_entity_otp_label">Engangskode</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">Mono</string>
     <string name="core_content_selection_macro_chat_strike">Gjennomstreking</string>
     <string name="core_content_selection_macro_colour">Farge</string>
+    <string name="core_content_selection_macro_convert_script">Konverter skript</string>
     <string name="core_content_selection_macro_copy">Kopier</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">Siffer</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">Del</string>
     <string name="core_content_selection_macro_sms">Melding</string>
     <string name="core_content_selection_macro_snippet">Utklipp</string>
+    <string name="core_content_selection_macro_stats">Antall</string>
     <string name="core_content_selection_macro_strip_trackers">Fjern sporere</string>
     <string name="core_content_selection_macro_switch_script">Bytt skript</string>
     <string name="core_content_selection_macro_time_zones">Tidssoner</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Добавить</string>
     <string name="common_auto">Автоматически</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Установить</string>
     <string name="common_installing">Установка…</string>
     <string name="common_loading">Загрузка…</string>
+    <string name="common_module_failed_data_saving">Режим экономии трафика приостановил загрузку необходимой части. Переключитесь на Wi-Fi или отключите экономию трафика, а затем повторите попытку.</string>
+    <string name="common_module_failed_github_action">Релизы GitHub</string>
+    <string name="common_module_failed_no_space">На телефоне закончилось место для загрузки необходимого компонента. Освободите место и повторите попытку.</string>
+    <string name="common_module_failed_not_in_build">Эта сборка не содержит нужного компонента и не может его загрузить.</string>
+    <string name="common_module_failed_not_on_server">Необходимый компонент отсутствует на сервере для данной версии (HTTP %1$s), поэтому повторная попытка не поможет. Обновите приложение и сообщите об ошибке, если самая новая версия ведет себя так же.</string>
+    <string name="common_module_failed_online">Необходимый компонент не был загружен. Проверьте соединение и повторите попытку.</string>
+    <string name="common_module_failed_play">Google Play не смог загрузить необходимый компонент (ошибка %1$s). Повторите попытку позже; если ошибка повторяется, сборка с GitHub загружает его без Google Play.</string>
+    <string name="common_module_failed_play_busy">Google Play занят другой загрузкой для WM Keyboard (ошибка %1$s). Повторите попытку после ее завершения; в разделе «Настройки › О программе › Память › Модули Play Маркета» показано, что у него есть.</string>
+    <string name="common_module_failed_play_confirm">Google Play требует вашего подтверждения перед загрузкой необходимого компонента. Откройте настройки WM Keyboard, и запрос появится снова.</string>
+    <string name="common_module_failed_play_denied">Google Play отклонил загрузку (ошибка %1$s). Откройте настройки клавиатуры WM и повторите попытку там, где Play это разрешает.</string>
+    <string name="common_module_failed_play_module">В Google Play нет копии части, необходимой для этой версии на этом телефоне (ошибка %1$s), поэтому повторная попытка не поможет. Обновите клавиатуру WM из Play Store или установите сборку с GitHub.</string>
+    <string name="common_module_failed_play_not_owned">Google Play отказался устанавливать компонент, необходимый для этого, на данный телефон (ошибка %1$s). Это случается на некоторых телефонах, даже если WM Keyboard была установлена из Play Store, и приложение не может это исправить. Релиз WM Keyboard на GitHub скачивает эти компоненты самостоятельно, без Google Play. Android может попросить вас удалить эту копию перед установкой, что приведет к удалению ваших данных, поэтому сначала сделайте резервную копию в разделе «Резервное копирование и восстановление». Получить можно по адресу https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Play Маркет на этом телефоне отсутствует, отключен или слишком устарел для загрузки необходимого компонента (ошибка %1$s). Обновите приложение Play Маркет и войдите в систему или установите сборку с GitHub, для которой Play не нужен.</string>
+    <string name="common_module_failed_server">Сервер загрузки вернул ошибку (HTTP %1$s). Повторите попытку позже. Если вы установили зеркало GitHub в разделе «Настройки» › «Конфиденциальность» › «Загрузки», попробуйте отключить его.</string>
+    <string name="common_module_failed_wrong_file">Требуемый компонент был загружен, но это был не тот файл, поэтому он был удален. Попробуйте еще раз. Если ошибка повторяется, очистите зеркало GitHub в меню «Настройки» › «Конфиденциальность» › «Загрузки» или попробуйте другую сеть.</string>
     <string name="common_more">Еще</string>
     <string name="common_next">Далее</string>
     <string name="common_none">Нет</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Загрузки</string>
     <string name="common_notify_channel_keyboard_body">Постоянная запись в шторке для отображения клавиатуры и её открепления. Только пока она включена.</string>
     <string name="common_notify_channel_keyboard_title">Управление с клавиатуры</string>
+    <string name="common_notify_channel_missed_body">Будильник, который прозвенел, но на него никто не ответил. Он останется, пока вы его не смахнете.</string>
+    <string name="common_notify_channel_missed_title">Пропущенные будильники</string>
     <string name="common_notify_channel_send_body">Загрузка или выгрузка инструмента Send files завершена, пока клавиатура была скрыта; содержит ссылку для копирования и файл, отправленный устройством поблизости.</string>
     <string name="common_notify_channel_send_title">Отправка и получение файлов</string>
+    <string name="common_notify_channel_snoozed_body">Отложенный вами будильник с указанием времени повторного звонка и кнопкой завершения отсрочки.</string>
+    <string name="common_notify_channel_snoozed_title">Отложенные будильники</string>
     <string name="common_notify_channel_stopwatch_body">Секундомер во время работы или паузы, с кнопками для кругов, паузы и сброса.</string>
     <string name="common_notify_channel_stopwatch_title">Секундомер</string>
     <string name="common_notify_channel_updates_body">Новая версия для установки, ожидающее обновление и подтверждение после установки.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Служба специальный возможностей для разделенного экрана</string>
     <string name="common_special_access_system_buttons_body">Android позволяет другому приложению делать скриншот, возвращаться назад или открывать недавние приложения, панель приложений, шторку уведомлений или быстрые настройки только через службу специальных возможностей. Когда эта служба включена, инструмент создания скриншотов и плавающая кнопка нажимают эти системные кнопки за вас — те же самые, которые есть в собственной навигации и шторке Android. Скриншот сохраняется туда же, куда и любой другой. Служба ничего не делает в остальное время. Она не читает экран, не следит за тем, что вы печатаете, и ничего не сохраняет. Экран специальных возможностей Android предупреждает обо всем, что может сделать такая служба. Эта служба лишь нажимает системную кнопку, когда вы ее об этом просите.</string>
     <string name="common_special_access_system_buttons_title">Служба специаранных возможностей для системных кнопок</string>
+    <string name="common_special_access_touch_mouse_body">Режим мыши инструмента «Тачпад» отображает указатель поверх приложения и выполняет нажатие в точке его расположения. Android позволяет другому приложению касаться экрана за вас только через службу специальных возможностей, если для клавиатуры не настроены Shizuku или root-права. При включенной службе щелчок, прокрутка или перетаскивание на тачпаде преобразуются в касание, свайп или удержание в точке указателя, а в остальное время служба не выполняет никаких действий. Она не считывает содержимое экрана, не отслеживает вводимый текст и ничего не сохраняет: клавиатура уже знает, где находится собственный указатель. Экран специальных возможностей Android предупреждает обо всех возможных действиях подобной службы. Эта служба касается экрана только в месте указания при совершении клика.</string>
+    <string name="common_special_access_touch_mouse_title">Служба специального доступа для сенсорной мыши</string>
     <string name="common_special_access_usage_body">При наличии доступа к использованию клавиатура записывает, какое приложение было открыто в момент копирования текста. Она показывает это приложение, когда вы нажимаете и удерживаете фрагмент. Клавиатура считывает активное приложение только в момент копирования. Она не читает вашу историю или время, проведенное в приложении. Клавиатура сохраняет ответ вместе с фрагментом только на вашем устройстве. Информация об использовании приложений не покидает ваше устройство. Эта настройка является необязательной. Она остается выключенной, пока вы её не включите.</string>
     <string name="common_special_access_usage_title">Доступ к использованию для приложений-источников буфера обмена</string>
     <string name="common_type_setting_value_desc">Введите значение для %1$s</string>

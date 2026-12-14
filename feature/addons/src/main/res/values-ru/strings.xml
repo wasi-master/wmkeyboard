@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Использовать этот шрифт для эмодзи сейчас?</string>
     <string name="faddons_apply_icon_pack_question">Использовать эти значки на клавиатуре сейчас?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Этот аддон превышает лимит в %1$d МБ для своего типа.</string>
     <string name="faddons_error_no_words">Приложение не смогло прочитать ни одного слова из этого файла.</string>
     <string name="faddons_error_not_a_plugin">Этот файл не является плагином для WM Keyboard.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">Пропущен %1$d шаблон. Его файл отсутствует в наборе или не содержит текстового слоя.</item>
+        <item quantity="other">Пропущено шаблонов: %1$d. Их файлы отсутствуют в наборе или не содержат текстового слоя.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">В этом словаре не указано, для какого языка он предназначен.</string>
     <string name="faddons_install_error_dictionary_not_saved">Приложение не смогло сохранить словарь.</string>
+    <string name="faddons_install_error_dyn_pack_failed">Приложению не удалось сохранить набор динамических стикеров.</string>
     <string name="faddons_install_error_icon_pack_unreadable">Приложение не смогло прочитать пакет значков.</string>
     <string name="faddons_install_error_keywords_no_language">В этом пакете не указано, для какого он языка.</string>
     <string name="faddons_install_error_keywords_not_saved">Приложению не удалось сохранить пакет ключевых слов.</string>
     <string name="faddons_install_error_keywords_too_large">Этот пакет ключевых слов слишком велик для импорта.</string>
+    <string name="faddons_install_error_no_dyn_templates">В этом файле нет шаблонов динамических стикеров. Шаблон — это анимация Lottie со слоем текста.</string>
     <string name="faddons_install_error_no_keywords">Приложению не удалось прочитать ключевые слова эмодзи из этого файла.</string>
     <string name="faddons_install_error_no_stickers">Приложению не удалось прочитать стикеры из этого набора. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Этот файл не является раскладкой клавиатуры WM.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Этот пакет фрагментов пуст.</string>
     <string name="faddons_install_error_sound_pack_read">Приложение не может прочитать этот звуковой пакет.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">Приложение не смогло прочитать набор стикеров.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Достигнуто максимальное количество наборов динамических стикеров.</string>
     <string name="faddons_install_error_too_many_fonts">Вы достигли максимального количества установленных шрифтов.</string>
     <string name="faddons_install_error_too_many_icon_packs">Вы достигли максимального количества наборов значков.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">Приложению не удалось прочитать ни одного слова из этого пакета.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Этот файл не является словарем.</string>
     <string name="faddons_install_error_vocab_too_large">Этот набор слов больше, чем допустимо в приложении.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Этот файл не является набором динамических стикеров.</string>
     <string name="faddons_preview_error_no_preview">Приложение не может отобразить предварительный просмотр этого дополнения.</string>
     <string name="faddons_preview_error_not_espanso_pack">Этот файл не является пакетом или файлом соответствий Espanso.</string>
     <string name="faddons_preview_error_not_keyword_pack">Этот файл не является пакетом ключевых слов для эмодзи.</string>

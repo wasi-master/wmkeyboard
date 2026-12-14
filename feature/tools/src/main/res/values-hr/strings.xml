@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI pružatelj usluge završio je odgovor s pogreškom</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" nije jedna od: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">„%1$s” nije jezik koji prevoditelj poznaje. Koristite jezični kod kao što je en, bn ili fr.</string>
     <string name="ftools_ai_tool_unknown_unit">„%1$s” nije jedinica koju pretvarač poznaje.</string>
     <string name="ftools_ai_tool_weather_no_place">Nije navedeno mjesto, a korisnik ga nije spremio u alatu za vremensku prognozu. Pitajte korisnika na koje mjesto misli.</string>
+    <string name="ftools_mcp_auth_no_pkce">Usluga prijave ovog poslužitelja ne nudi sigurnu prijavu (PKCE) koja je potrebna tipkovnici.</string>
+    <string name="ftools_mcp_auth_no_registration">Usluga prijave ovog poslužitelja prihvaća samo aplikacije koje su s njim unaprijed registrirane. Ako izdaje tokene ili ključeve, umjesto toga dodajte jedan kao zaglavlje.</string>
+    <string name="ftools_mcp_auth_no_server">Ovaj poslužitelj traži prijavu, ali njegova usluga prijave nije pronađena.</string>
+    <string name="ftools_mcp_auth_not_needed">Ovaj poslužitelj nije zatražio prijavu. Ako želi token ili ključ, dodajte ga kao zaglavlje.</string>
+    <string name="ftools_mcp_confirm_title">Poslužitelj pita</string>
     <string name="ftools_mcp_declined">Korisnik nije dopustio ovaj poziv. Nemojte ponovno pozivati ovaj alat u ovom odgovoru. Odgovorite bez njega i recite što niste mogli učiniti.</string>
     <string name="ftools_mcp_empty">Alat je pokrenut i nije vratio ništa.</string>
+    <string name="ftools_mcp_error_needs_input">Poslužitelj je tražio dodatni unos, a tipkovnica ga još ne može dati.</string>
     <string name="ftools_mcp_error_no_version">Ovaj poslužitelj koristi noviju verziju MCP-a od one koju tipkovnica podržava.</string>
     <string name="ftools_mcp_error_not_mcp">Ova adresa nije odgovorila kao MCP poslužitelj. Provjerite adresu i tip.</string>
     <string name="ftools_mcp_error_server">Poslužitelj je poslao pogrešku: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Ovaj poslužitelj zahtijeva prijavu, a tipkovnica to još ne može učiniti. Ako poslužitelj izdaje tokene ili ključeve, dodajte jedan kao zaglavlje.</string>
+    <string name="ftools_mcp_input_question">Alat %1$s treba više informacija od korisnika prije nego što može završiti.\n\n      %2$s\n\n      Zatražite to od korisnika u svom odgovoru i nemojte to sami ispunjavati. Kada odgovore, ponovno pozovite %1$s s istim argumentima plus \"_mcp_input\": %3$s, s njihovim odgovorima umjesto vrijednosti. Ako kažu ne, stavite \"decline\" umjesto objekta.</string>
     <string name="ftools_mcp_omitted">[alat je također poslao natrag sadržaj koji ovdje ne možete pročitati: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Otvorite stranicu za poslužitelj</string>
     <string name="ftools_mcp_reason_declined">Niste dopustili</string>
     <string name="ftools_mcp_reason_stopped">Zaustavljeno prije pokretanja</string>
     <string name="ftools_mcp_reason_tool_error">Alat je prijavio pogrešku</string>
+    <string name="ftools_mcp_sampling_title">Poslužitelj traži od vašeg AI-ja da piše</string>
     <string name="ftools_mcp_stopped">Poziv je otkazan prije pokretanja.</string>
     <string name="ftools_mcp_tool_error">Alat je prijavio pogrešku: %1$s</string>
     <string name="ftools_mcp_truncated">[odgovor se nastavlja dalje od ove točke i bio je skraćen]</string>

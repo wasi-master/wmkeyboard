@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_settings_ai_provider_compatible_label">ఇతర సేవ</string>
     <string name="core_settings_ai_provider_on_device_label">మీ పరికరంలో</string>
@@ -60,6 +62,8 @@
     <string name="core_settings_glide_lookahead_confident_label">ఖచ్చితంగా ఉన్నప్పుడు</string>
     <string name="core_settings_glide_lookahead_eager_label">ఈగర్</string>
     <string name="core_settings_glide_lookahead_off_label">ఆఫ్</string>
+    <string name="core_settings_glide_pause_letters_alternates_label">అక్షరాలను ఎక్కువసేపు నొక్కి ఉంచండి</string>
+    <string name="core_settings_glide_pause_letters_flicks_label">అక్షరాలను ఫ్లిక్ చేయండి</string>
     <string name="core_settings_glide_picker_any_doubt_label">ఏదైనా సందేహం</string>
     <string name="core_settings_glide_picker_close_calls_label">క్లోజ్ కాల్స్</string>
     <string name="core_settings_glide_picker_every_pause_label">ప్రతి విరామం</string>

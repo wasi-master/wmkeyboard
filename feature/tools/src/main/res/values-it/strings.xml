@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">Il provider AI ha terminato la risposta con un errore</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" non è una delle seguenti opzioni: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" non è una lingua conosciuta dal traduttore. Usa un codice lingua come en, bn o fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" non è un\'unità di misura riconosciuta dal convertitore.</string>
     <string name="ftools_ai_tool_weather_no_place">Non è stata specificata alcuna località e l\'utente non ne ha salvata nessuna nello strumento meteo. Chiedi all\'utente a quale località si riferisce.</string>
+    <string name="ftools_mcp_auth_no_pkce">Il servizio di accesso di questo server non offre l\'accesso sicuro (PKCE) richiesto dalla tastiera.</string>
+    <string name="ftools_mcp_auth_no_registration">Il servizio di accesso di questo server accetta solo app registrate in anticipo. Se fornisce token o chiavi, aggiungine una come intestazione.</string>
+    <string name="ftools_mcp_auth_no_server">Questo server richiede l\'accesso, ma non è stato possibile trovare il relativo servizio.</string>
+    <string name="ftools_mcp_auth_not_needed">Questo server non ha richiesto l\'accesso. Se richiede un token o una chiave, aggiungilo come intestazione.</string>
+    <string name="ftools_mcp_confirm_title">Il server chiede</string>
     <string name="ftools_mcp_declined">L\'utente non ha autorizzato questa chiamata. Non richiamare questo strumento in questa risposta. Rispondi senza di esso e spiega cosa non sei riuscito a fare.</string>
     <string name="ftools_mcp_empty">Lo strumento è stato eseguito e non ha restituito nulla.</string>
+    <string name="ftools_mcp_error_needs_input">Il server ha richiesto ulteriori input, ma la tastiera non può ancora fornirli.</string>
     <string name="ftools_mcp_error_no_version">Questo server utilizza una versione di MCP più recente di quella supportata dalla tastiera.</string>
     <string name="ftools_mcp_error_not_mcp">Questo indirizzo non ha risposto come un server MCP. Controlla l\'indirizzo e il tipo.</string>
     <string name="ftools_mcp_error_server">Il server ha inviato un errore: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Questo server richiede l\'accesso, operazione che la tastiera non può ancora eseguire. Se il server fornisce token o chiavi, aggiungine uno come intestazione.</string>
+    <string name="ftools_mcp_input_question">Lo strumento %1$s richiede ulteriori informazioni dall\'utente prima di poter completare l\'operazione.\n\n      %2$s\n\n      Chiedi all\'utente queste informazioni nella tua risposta e non compilarle tu stesso. Una volta che avranno risposto, richiama %1$s con gli stessi argomenti più \"_mcp_input\": %3$s, inserendo le loro risposte al posto dei valori. Se dicono di no, inserisci \"decline\" al posto dell\'oggetto.</string>
     <string name="ftools_mcp_omitted">[lo strumento ha anche inviato contenuti che non puoi leggere qui: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Apri una pagina per il server</string>
     <string name="ftools_mcp_reason_declined">Non hai dato il consenso</string>
     <string name="ftools_mcp_reason_stopped">Arrestato prima dell\'esecuzione</string>
     <string name="ftools_mcp_reason_tool_error">Lo strumento ha segnalato un errore</string>
+    <string name="ftools_mcp_sampling_title">Il server chiede alla tua IA di scrivere</string>
     <string name="ftools_mcp_stopped">La chiamata è stata annullata prima dell\'esecuzione.</string>
     <string name="ftools_mcp_tool_error">Lo strumento ha segnalato un errore: %1$s</string>
     <string name="ftools_mcp_truncated">[la risposta continua oltre questo punto ed è stata tagliata]</string>

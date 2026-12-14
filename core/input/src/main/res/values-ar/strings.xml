@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">أحرف وعبارات libchewing-data، حوالي 4.5 ميغابايت. يقوم محرك Chewing بالتحويل باستخدام هذا؛ ولا يستخدمه المحرك المدمج.</string>
+    <string name="core_input_chewing_pack_title">قاموس Chewing</string>
     <string name="core_input_cjk_download_error_checksum">الملف الذي تم تنزيله تالف. مجموع التحقق لا يتطابق. حاول التنزيل مرة أخرى.</string>
     <string name="core_input_cjk_download_error_http">أرجع الخادم حالة HTTP %1$s.</string>
     <string name="core_input_cjk_download_error_network">فشل التنزيل. تحقق من اتصالك وحاول مرة أخرى.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">قرأ التطبيق هذا كجدول .cin يحتوي على %1$d إدخال. اكتب رمزًا، ثم اختر الحرف من شريط الاقتراحات.</item>
         <item quantity="other">قرأ التطبيق هذا كجدول .cin يحتوي على %1$d إدخالات. اكتب رمزًا، ثم اختر الحرف من شريط الاقتراحات.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">قراءة التطبيق هذا كطريقة إدخال jquery.ime مع قاعدة %1$d. تكتب المفاتيح النص أثناء الكتابة.</item>
+        <item quantity="other">قرأ التطبيق هذا كطريقة إدخال jquery.ime مع %1$d قواعد. تكتب المفاتيح النص أثناء الكتابة.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">قرأ التطبيق هذا كطريقة إدخال m17n بقاعدة واحدة %1$d. تكتب المفاتيح النص أثناء الكتابة.</item>
         <item quantity="other">قرأ التطبيق هذا كطريقة إدخال m17n بـ %1$d قواعد. تكتب المفاتيح النص أثناء الكتابة.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">قرأ التطبيق هذا كجدول رموز Rime مع %1$d إدخال. اكتب رمزًا، ثم اختر الحرف من شريط الاقتراحات.</item>
         <item quantity="other">قرأ التطبيق هذا كجدول رموز Rime مع %1$d إدخالات. اكتب رمزًا، ثم اختر الحرف من شريط الاقتراحات.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">قاموس Mozc يضم حوالي مليوني كلمة إضافية من قواميس Mozc UT. يقوم محرك Mozc بالتحويل باستخدام هذا القاموس عند اختيار الوضع الموسع.</string>
+    <string name="core_input_mozc_extended_pack_title">قواميس Mozc الموسعة</string>
     <string name="core_input_mozc_pack_subtitle">قاموس النظام الخاص بـ Mozc، مع تكاليف الاتصال ومجزئ الجمل وفلتر الاقتراحات الخاص به. يقوم محرك Mozc بالتحويل باستخدام هذا؛ أما المحرك المدمج فلا يستخدمه.</string>
     <string name="core_input_mozc_pack_title">قاموس Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">علامات الترقيم، والرموز، وجدول تكرار الكلمات، والتحويل بين الصينية المبسطة والتقليدية التي يستخدمها كل مخطط RIME. يتم تنزيلها مع المخطط الأول.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">مخطط Pinyin الخاص بـ RIME، والذي يبحث من خلاله عن الحروف باستخدام مخطط الضربات.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall، نموذج التحويل العصبي للـ كانا-كانجي يعمل. CC BY-SA 4.0، بواسطة كيتا ميوا.</string>
+    <string name="core_input_zenz_pack_title">نموذج zenz</string>
     <string name="core_input_zinnia_ja_pack_title">نموذج الكتابة اليدوية باليابانية</string>
     <string name="core_input_zinnia_pack_subtitle">نموذج مشروع Tegaki لـ zinnia، أداة التعرف على الكتابة اليدوية دون اتصال التي تقرأ الصينية واليابانية حيث لا تستطيع أداة ML Kit القيام بذلك.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">نموذج الكتابة اليدوية بالصينية المبسطة</string>

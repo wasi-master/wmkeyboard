@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">Poskytovateľ AI ukončil odpoveď chybou</string>
     <string name="ftools_ai_tool_bad_choice">„%1$s“ nie je jednou z možností: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">„%1$s“ nie je jazyk, ktorý prekladač pozná. Použite kód jazyka, napríklad en, bn alebo fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" nie je jednotka, ktorú konvertor pozná.</string>
     <string name="ftools_ai_tool_weather_no_place">Nebolo zadané žiadne miesto a používateľ si v nástroji počasia žiadne neuložil. Spýtajte sa používateľa, ktorú lokalitu má na mysli.</string>
+    <string name="ftools_mcp_auth_no_pkce">Prihlasovacia služba tohto servera neponúka bezpečné prihlásenie (PKCE), ktoré klávesnica vyžaduje.</string>
+    <string name="ftools_mcp_auth_no_registration">Prihlasovacia služba tohto servera akceptuje iba aplikácie, ktoré sú u nej vopred zaregistrované. Ak vydáva tokeny alebo kľúče, pridajte namiesto toho jeden ako hlavičku.</string>
+    <string name="ftools_mcp_auth_no_server">Tento server vyžaduje prihlâsenie, avšak jeho službu prihlâsenia sa nepodarilo nájsť.</string>
+    <string name="ftools_mcp_auth_not_needed">Tento server nevyžadoval prihlásenie. Ak vyžaduje token alebo kľúč, pridajte ho ako hlavičku.</string>
+    <string name="ftools_mcp_confirm_title">Server sa pýta</string>
     <string name="ftools_mcp_declined">Používateľ nepovolil toto volanie. Nevolajte tento nástroj znova v tejto odpovedi. Odpovedzte bez neho a uveďte, čo ste nemohli urobiť.</string>
     <string name="ftools_mcp_empty">Nástroj bol spustený, ale nevrátil žiadny výsledok.</string>
+    <string name="ftools_mcp_error_needs_input">Server požiadal o ďalší vstup a klávesnica ho zatiaľ nemôže poskytnúť.</string>
     <string name="ftools_mcp_error_no_version">Tento server používa novšiu verziu MCP, než akú klávesnica pozná.</string>
     <string name="ftools_mcp_error_not_mcp">Táto adresa neodpovedala ako server MCP. Skontrolujte adresu a typ.</string>
     <string name="ftools_mcp_error_server">Server odoslal chybu: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Tento server vyžaduje prihlásenie a klávesnica to zatiaľ nedokáže. Ak server vydáva tokeny alebo kľúče, pridajte jeden ako hlavičku.</string>
+    <string name="ftools_mcp_input_question">Nástroj %1$s potrebuje od používateľa ďalšie informácie, kým môže byť dokončený.\n\n      %2$s\n\n      Spýtajte sa na to používateľa vo svojej odpovedi a nevypĺňajte to sami. Keď odpovedia, znova zavolajte %1$s s tými istými argumentmi plus „_mcp_input“: %3$s, pričom ich odpovede nahradia hodnoty. Ak povedia nie, namiesto objektu uveďte „decline“.</string>
     <string name="ftools_mcp_omitted">[nástroj tiež poslal späť obsah, ktorý tu nemôžete prečítať: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Otvoriť stránku pre server</string>
     <string name="ftools_mcp_reason_declined">Nepovolili ste to</string>
     <string name="ftools_mcp_reason_stopped">Zastavené pred spustením</string>
     <string name="ftools_mcp_reason_tool_error">Nástroj nahlásil chybu</string>
+    <string name="ftools_mcp_sampling_title">Server žiada vašu AI, aby písala</string>
     <string name="ftools_mcp_stopped">Hovor bol zrušený predtým, ako prebehol.</string>
     <string name="ftools_mcp_tool_error">Nástroj nahlásil chybu: %1$s</string>
     <string name="ftools_mcp_truncated">[odpoveď pokračuje za týmto bodom a bola skrátená]</string>

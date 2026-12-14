@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_icons_group_emoji_tabs_title">Вкладки эмодзи</string>
     <string name="core_icons_group_keys_title">Клавиши</string>
     <string name="core_icons_group_toolbar_title">Панель инструментов</string>
     <string name="core_icons_group_tools_title">Инструменты</string>
     <string name="core_icons_pack_imported_label">Импортированные значки</string>
+    <string name="core_icons_pack_mine_label">Мои значки</string>
     <plurals name="core_icons_repair_files_ignored">
         <item quantity="one">Приложение проигнорировало %1$d файл. В этой версии для него нет значка: %2$s</item>
         <item quantity="other">Приложение проигнорировало %1$d файлов. В этой версии для них нет значков: %2$s</item>
@@ -32,6 +35,7 @@
     <string name="core_icons_slot_emoji_recent_label">Недавние</string>
     <string name="core_icons_slot_emoji_shortcut_label">Ярлык эмодзи</string>
     <string name="core_icons_slot_emoji_smileys_label">Смайлики</string>
+    <string name="core_icons_slot_emoji_suggested_label">Рекомендуемые</string>
     <string name="core_icons_slot_emoji_symbols_label">Символы</string>
     <string name="core_icons_slot_emoji_travel_label">Путешествия</string>
     <string name="core_icons_slot_enter_done_label">Ввод: готово</string>
@@ -56,5 +60,4 @@
     <string name="core_icons_slot_tab_label">Клавиша Tab</string>
     <string name="core_icons_slot_toolbox_label">Панель инструментов</string>
     <string name="core_icons_slot_toolbox_search_label">Поиск по инструментам</string>
-    <string name="core_icons_pack_mine_label">Мои значки</string>
 </resources>

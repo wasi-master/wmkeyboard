@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">దీనితో ఇప్పుడు ఎమోజీని గీయాలా?</string>
     <string name="faddons_apply_icon_pack_question">ఇప్పుడు కీబోర్డ్‌లో దాని చిహ్నాలను ఉపయోగించాలా?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">ఈ యాడ్-ఆన్ దాని రకానికి సంబంధించిన %1$d MB పరిమితి కంటే పెద్దదిగా ఉంది.</string>
     <string name="faddons_error_no_words">యాప్ ఆ ఫైల్ నుండి ఏ పదాలను చదవలేకపోయింది.</string>
     <string name="faddons_error_not_a_plugin">ఆ ఫైల్ WM కీబోర్డ్ ప్లగిన్ కాదు.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d టెంప్లేట్ వదిలివేయబడింది. ప్యాక్‌లో దాని ఫైల్ లేదు లేదా టెక్స్ట్ లేయర్ లేదు.</item>
+        <item quantity="other">%1$d టెంప్లేట్లు వదిలివేయబడ్డాయి. ప్యాక్‌లో వాటి ఫైళ్లు లేవు లేదా టెక్స్ట్ లేయర్ లేదు.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">ఈ నిఘంటువు ఏ భాషకు సంబంధించినదో చెప్పడం లేదు.</string>
     <string name="faddons_install_error_dictionary_not_saved">యాప్ నిఘంటువును సేవ్ చేయలేకపోయింది.</string>
+    <string name="faddons_install_error_dyn_pack_failed">యాప్ డైనమిక్ స్టిక్కర్ ప్యాక్‌ని సేవ్ చేయలేకపోయింది.</string>
     <string name="faddons_install_error_icon_pack_unreadable">యాప్ ఐకాన్ ప్యాక్‌ను చదవలేకపోయింది.</string>
     <string name="faddons_install_error_keywords_no_language">ఈ ప్యాక్ ఏ భాష కోసం ఉందో చెప్పడం లేదు.</string>
     <string name="faddons_install_error_keywords_not_saved">యాప్ కీవర్డ్ ప్యాక్‌ను సేవ్ చేయలేకపోయింది.</string>
     <string name="faddons_install_error_keywords_too_large">ఆ కీవర్డ్ ప్యాక్ దిగుమతి చేసుకోవడానికి చాలా పెద్దదిగా ఉంది.</string>
+    <string name="faddons_install_error_no_dyn_templates">ఆ ఫైల్‌లో ఎలాంటి డైనమిక్ స్టిక్కర్ టెంప్లేట్లు లేవు. టెంప్లేట్ అనేది టెక్స్ట్ లేయర్‌తో కూడిన Lottie యానిమేషన్.</string>
     <string name="faddons_install_error_no_keywords">ఆ ఫైల్ నుండి యాప్ ఎమోజీ కీవర్డ్‌లను చదవలేకపోయింది.</string>
     <string name="faddons_install_error_no_stickers">ఆ ప్యాక్ నుండి యాప్ ఎలాంటి స్టిక్కర్లను చదవలేకపోయింది. %1$s</string>
     <string name="faddons_install_error_not_a_layout">ఆ ఫైల్ WM కీబోర్డ్ లేఅవుట్ కాదు.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">ఆ స్నిప్పెట్ ప్యాక్ ఖాళీగా ఉంది.</string>
     <string name="faddons_install_error_sound_pack_read">ఈ సౌండ్ ప్యాక్‌ను యాప్ చదవలేదు.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">యాప్ స్టిక్కర్ ప్యాక్‌ను చదవలేకపోయింది.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">మీరు గరిష్ట సంఖ్యలోని డైనమిక్ స్టిక్కర్ ప్యాక్‌లను చేరుకున్నారు.</string>
     <string name="faddons_install_error_too_many_fonts">మీరు ఇన్‌స్టాల్ చేసిన ఫాంట్‌ల గరిష్ట సంఖ్యను చేరుకున్నారు.</string>
     <string name="faddons_install_error_too_many_icon_packs">మీరు గరిష్ట సంఖ్యలో ఐకాన్ ప్యాక్‌లను చేరుకున్నారు.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">ఆ ప్యాక్ నుండి యాప్ ఎటువంటి పదాలను చదవలేకపోయింది.</string>
     <string name="faddons_install_error_vocab_not_a_pack">ఆ ఫైల్ పదజాలం ప్యాక్ కాదు.</string>
     <string name="faddons_install_error_vocab_too_large">ఈ పదజాలం ప్యాక్ యాప్ అనుమతించే దానికంటే పెద్దదిగా ఉంది.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">ఆ ఫైల్ డైనమిక్ స్టిక్కర్ ప్యాక్ కాదు.</string>
     <string name="faddons_preview_error_no_preview">యాప్ ఈ యాడ్-ఆన్‌ను ప్రివ్యూ చేయలేదు.</string>
     <string name="faddons_preview_error_not_espanso_pack">ఆ ఫైల్ ఎస్పన్సో ప్యాకేజీ లేదా మ్యాచ్ ఫైల్ కాదు.</string>
     <string name="faddons_preview_error_not_keyword_pack">ఆ ఫైల్ ఎమోజి కీవర్డ్ ప్యాక్ కాదు.</string>

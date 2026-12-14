@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data ची अक्षरे आणि वाक्ये, सुमारे 4.5 MB. चेविंग इंजिन यासह रूपांतरित करते; अंगभूत इंजिन याचा वापर करत नाही.</string>
+    <string name="core_input_chewing_pack_title">चुइंग शब्दकोश</string>
     <string name="core_input_cjk_download_error_checksum">डाउनलोड केलेली फाइल खराब झाली आहे. तिचा चेकसम जुळत नाही. पुन्हा डाउनलोड करण्याचा प्रयत्न करा.</string>
     <string name="core_input_cjk_download_error_http">सर्व्हरने HTTP स्टेटस %1$s परत केले.</string>
     <string name="core_input_cjk_download_error_network">डाउनलोड कार्य करत नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.</string>
@@ -63,6 +67,10 @@
         <item quantity="one">ॲपने हे %1$d एन्ट्री असलेल्या .cin टेबल म्हणून वाचले आहे. कोड टाइप करा, त्यानंतर सूचना पट्टीमधून अक्षर निवडा.</item>
         <item quantity="other">ॲपने हे %1$d एन्ट्रीज असलेल्या .cin टेबल म्हणून वाचले आहे. कोड टाइप करा, त्यानंतर सूचना पट्टीमधून अक्षर निवडा.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">ॲपने हे %1$d नियमासह jquery.ime इनपुट पद्धत म्हणून वाचले. तुम्ही टाईप करताच की मजकूर लिहितात.</item>
+        <item quantity="other">ॲपने हे %1$d नियमांसह jquery.ime इनपुट पद्धत म्हणून वाचले. तुम्ही टाईप करताच की मजकूर लिहितात.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">ॲपने याला %1$d नियमासह m17n इनपुट पद्धत म्हणून वाचले आहे. तुम्ही टाईप करताच कीज मजकूर लिहितात.</item>
         <item quantity="other">ॲपने याला %1$d नियमांसह m17n इनपुट पद्धत म्हणून वाचले आहे. तुम्ही टाईप करताच कीज मजकूर लिहितात.</item>
@@ -75,6 +83,8 @@
         <item quantity="one">ॲपने हे %1$d एन्ट्री असलेल्या Rime कोड टेबल म्हणून वाचले आहे. कोड टाईप करा, त्यानंतर सूचना पट्टीमधून कॅरेक्टर निवडा.</item>
         <item quantity="other">ॲपने हे %1$d एन्ट्रीज असलेल्या Rime कोड टेबल म्हणून वाचले आहे. कोड टाईप करा, त्यानंतर सूचना पट्टीमधून कॅरेक्टर निवडा.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc UT शब्दकोषांमधून सुमारे दोन दशलक्ष अधिक शब्दांसह Mozc चा शब्दकोश. \'विस्तृत\' (Extended) निवडल्यास Mozc इंजिन याद्वारे रूपांतरित करते.</string>
+    <string name="core_input_mozc_extended_pack_title">मोज्क विस्तृत शब्दकोश</string>
     <string name="core_input_mozc_pack_subtitle">Mozc चा स्वतःचा सिस्टम शब्दकोश, त्याच्या कनेक्शन कॉस्ट, सेगमेंटर आणि सजेशन फिल्टरसह. Mozc इंजिन याद्वारे रूपांतरित करते; इन-बिल्ट इंजिन याचा वापर करत नाही.</string>
     <string name="core_input_mozc_pack_title">मोज़क शब्दकोश</string>
     <string name="core_input_rime_pack_base_subtitle">विरामचिन्हे, चिन्हे, शब्द-वारंवारता तक्ता आणि प्रत्येक RIME स्कीमा वापरणारे सरलीकृत आणि पारंपारिक रूपांतरण. पहिल्या स्कीमासह डाउनलोड केले.</string>
@@ -89,6 +99,8 @@
     <string name="core_input_rime_pack_jyutping_title">ज्यूपिंग (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME ची स्वतःची पिनयिन (Pinyin) योजना, स्ट्रोक योजनेसह ती अक्षरे शोधते.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">लुना पिनयिन (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, काना-कंजी मॉडेल न्यूरल रूपांतरण चालते. केइता मिवा द्वारे CC BY-SA 4.0.</string>
+    <string name="core_input_zenz_pack_title">झेन्झ मॉडेल</string>
     <string name="core_input_zinnia_ja_pack_title">जपानी हस्तलेखन मॉडेल</string>
     <string name="core_input_zinnia_pack_subtitle">झिनियासाठी टेगाकी प्रकल्पाचे मॉडेल, जे एक ऑफलाइन हस्तलेखन ओळखणारे साधन आहे आणि जिथे एमएल किट (ML Kit) काम करत नाही तिथे चिनी आणि जपानी भाषा वाचते.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">सरलीकृत चिनी हस्तलेखन मॉडेल</string>

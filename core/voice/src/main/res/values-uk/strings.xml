@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Сервер Hugging Face не надіслав файл. Код помилки: HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">З\'єднання перервалося під час завантаження. Спробуйте ще раз, щоб продовжити з того місця, де воно зупинилося.</string>
     <string name="core_voice_download_space_error">На вашому пристрої недостатньо пам\'яті. Спочатку потрібно звільнити близько %1$s МБ.</string>
+    <string name="core_voice_library_failed_online">Автономну частину голосового введення клавіатури не вдалося завантажити. Перевірте підключення та спробуйте знову.</string>
     <string name="core_voice_model_base_eu_body">Ця модель використовує мову, якою ви друкуєте, так само як і модель на 40 мов. Вона охоплює лише європейські мови, тому завантаження менше.</string>
     <string name="core_voice_model_base_multi_body">Ця модель збалансовує точність і швидкість. Вона охоплює кожну мову, яку знає Whisper. Виберіть її, якщо модель Small працює занадто повільно.</string>
     <string name="core_voice_model_base_world_body">Ця модель використовує мову, якою ви друкуєте, замість того, щоб вгадувати. Короткі фрази стають набагато надійнішими. Виберіть її, коли в її списку є ваші мови.</string>

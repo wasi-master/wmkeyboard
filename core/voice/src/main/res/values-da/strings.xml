@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Hugging Face-serveren sendte ikke filen. Fejlkoden er HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Forbindelsen blev afbrudt under download. Prøv igen for at fortsætte, hvor den stoppede.</string>
     <string name="core_voice_download_space_error">Der er ikke nok lagerplads på din enhed. Du skal frigøre ca. %1$s MB først.</string>
+    <string name="core_voice_library_failed_online">Den offline stemmeskrivningsdel af tastaturet blev ikke downloadet. Tjek forbindelsen, og prøv igen.</string>
     <string name="core_voice_model_base_eu_body">Denne model bruger det sprog, du skriver på, ligesom 40-sprogsmodellen. Den dækker kun de europæiske sprog, så downloaden er mindre.</string>
     <string name="core_voice_model_base_multi_body">Denne model balancerer nøjagtighed og hastighed. Den dækker alle sprog, som Whisper kender. Vælg den, hvis Small-modellen er for langsom.</string>
     <string name="core_voice_model_base_world_body">Denne model bruger det sprog, du skriver på, i stedet for at gætte. Korte sætninger bliver meget mere pålidelige. Vælg den, når dens liste indeholder dine sprog.</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Dodaj</string>
     <string name="common_auto">Automatycznie</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Zainstaluj</string>
     <string name="common_installing">Instalowanie…</string>
     <string name="common_loading">Ładowanie…</string>
+    <string name="common_module_failed_data_saving">Oszczędzanie danych wstrzymało pobieranie wymaganej części. Przełącz na sieć Wi-Fi lub wyłącz oszczędzanie danych, a następnie spróbuj ponownie.</string>
+    <string name="common_module_failed_github_action">Wydania GitHub</string>
+    <string name="common_module_failed_no_space">W telefonie zabrakło miejsca na pobranie potrzebnej części. Zwolnij trochę miejsca, a następnie spróbuj ponownie.</string>
+    <string name="common_module_failed_not_in_build">Ta kompilacja nie zawiera części, której to wymaga, i nie może jej pobrać.</string>
+    <string name="common_module_failed_not_on_server">Potrzebna część nie znajduje się na serwerze dla tej wersji (HTTP %1$s), więc ponowna próba nie pomoże. Zaktualizuj aplikację i zgłoś problem, jeśli najnowsza wersja zachowuje się tak samo.</string>
+    <string name="common_module_failed_online">Wymagana do tego część nie pobrała się. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="common_module_failed_play">Sklep Google Play nie mógł pobrać wymaganej części (błąd %1$s). Spróbuj ponownie później; jeśli błąd będzie się powtarzał, wersja z GitHub pobiera ją bez Sklepu.</string>
+    <string name="common_module_failed_play_busy">Sklep Google Play jest zajęty innym pobieraniem dla klawiatury WM (błąd %1$s). Spróbuj ponownie, gdy się skończy; sekcja Ustawienia › Informacje › Pamięć › Moduły Sklepu Play pokazuje, co pobiera.</string>
+    <string name="common_module_failed_play_confirm">Usługa Google Play wymaga Twojej zgody przed pobraniem elementu, którego to wymaga. Otwórz ustawienia klawiatury WM, a wyświetli się prośba.</string>
+    <string name="common_module_failed_play_denied">Sklep Google Play odrzucił pobieranie stąd (błąd %1$s). Otwórz ustawienia klawiatury WM i spróbuj ponownie stamtąd, gdzie Play na to pozwala.</string>
+    <string name="common_module_failed_play_module">Sklep Google Play nie ma kopii elementu potrzebnego dla tej wersji na tym telefonie (błąd %1$s), więc ponowna próba nie pomoże. Zaktualizuj klawiaturę WM ze Sklepu Play lub zainstaluj wersję z GitHub.</string>
+    <string name="common_module_failed_play_not_owned">Sklep Google Play odmówił zainstalowania części, której to wymaga, na tym telefonie (błąd %1$s). Dzieje się tak na niektórych telefonach, nawet gdy klawiatura WM pochodzi ze Sklepu Play, i aplikacja nie może tego naprawić. Wydanie klawiatury WM w serwisie GitHub pobiera te części samodzielnie, bez Sklepu. Android może poprosić Cię o odinstalowanie tej kopii przed jej zainstalowaniem, co spowoduje usunięcie Twoich danych, więc najpierw wykonaj kopię zapasową w sekcji Kopia zapasowa i przywracanie. Pobierz ją ze strony https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Sklep Play w tym telefonie jest niedostępny, wyłączony lub zbyt stary, aby pobrać wymagany element (błąd %1$s). Zaktualizuj aplikację Sklep Play i zaloguj się lub zainstaluj kompilację z GitHub, która nie wymaga Sklepu Play.</string>
+    <string name="common_module_failed_server">Serwer pobierania odpowiedział błędem (HTTP %1$s). Spróbuj ponownie za jakiś czas. Jeśli ustawiono serwer lustrzany GitHub w Ustawienia › Prywatność › Pobieranie, spróbuj bez niego.</string>
+    <string name="common_module_failed_wrong_file">Część, której to wymaga, została pobrana, ale nie była oczekiwanym plikiem, więc została usunięta. Spróbuj ponownie. Jeśli problem się powtórzy, wyczyść serwer lustrzany GitHub w sekcji Ustawienia › Prywatność › Pobrane lub spróbuj użyć innej sieci.</string>
     <string name="common_more">Więcej</string>
     <string name="common_next">Dalej</string>
     <string name="common_none">Brak</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Pobieranie</string>
     <string name="common_notify_channel_keyboard_body">Stały wpis w panelu powiadomień do wyświetlania klawiatury i jej odpinania. Tylko gdy jest włączona.</string>
     <string name="common_notify_channel_keyboard_title">Sterowanie klawiaturą</string>
+    <string name="common_notify_channel_missed_body">Alarm, który zadzwonił, ale nikt go nie odebrał. Pozostaje, dopóki go nie odrzucisz.</string>
+    <string name="common_notify_channel_missed_title">Nieodebrane alarmy</string>
     <string name="common_notify_channel_send_body">Przesyłanie lub pobieranie narzędzia Send files zakończyło się, gdy klawiatura była ukryta, wraz z linkiem do skopiowania i plikiem wysłanym przez urządzenie w pobliżu.</string>
     <string name="common_notify_channel_send_title">Wysyłanie i odbieranie plików</string>
+    <string name="common_notify_channel_snoozed_body">Odłożony budzik z czasem ponownego dzwonienia i przyciskiem kończącym drzemkę.</string>
+    <string name="common_notify_channel_snoozed_title">Odroczone alarmy</string>
     <string name="common_notify_channel_stopwatch_body">Stoper podczas działania lub wstrzymania, z przyciskami okrążeń, wstrzymywania i resetowania.</string>
     <string name="common_notify_channel_stopwatch_title">Stoper</string>
     <string name="common_notify_channel_updates_body">Nowa wersja do zainstalowania, aktualizacja czekająca na naciśnięcie przycisku instalacji oraz potwierdzenie po zainstalowaniu.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Usługa ułatwień dostępu dla podzielonego ekranu</string>
     <string name="common_special_access_system_buttons_body">System Android pozwala innej aplikacji na robienie zrzutów ekranu, powrót, otwieranie ostatnich aplikacji, szuflady aplikacji, panelu powiadomień lub szybkich ustawień wyłącznie za pośrednictwem usługi ułatwień dostępu. Gdy ta usługa jest włączona, narzędzie do zrzutów ekranu i przycisk pływający wciskają te przyciski systemowe w Twoim imieniu – dokładnie te same, z których korzysta nawigacja i panel systemu Android. Zrzut ekranu jest zapisywany tam, gdzie trafiają wszystkie zrzuty ekranu. Usługa nie wykonuje żadnych innych czynności. Nie odczytuje ekranu, nie monitoruje wpisywanego tekstu i niczego nie przechowuje. Ekran ułatwień dostępu systemu Android ostrzega o wszystkim, co taka usługa mogłaby zrobić. Ta usługa naciska przycisk systemowy wyłącznie na Twoją prośbę.</string>
     <string name="common_special_access_system_buttons_title">Usługa ułatwień dostępu dla przycisków systemowych</string>
+    <string name="common_special_access_touch_mouse_body">Tryb myszy narzędzia Panel dotykowy rysuje wskaźnik nad aplikacją i klika w miejscu, na które wskazuje. System Android pozwala innej aplikacji dotykać ekranu w Twoim imieniu tylko za pośrednictwem usługi ułatwień dostępu, chyba że dla klawiatury skonfigurowano Shizuku lub uprawnienia root. Przy włączonej usłudze kliknięcie, przewinięcie lub przeciągnięcie na panelu dotykowym staje się stuknięciem, przesunięciem lub przytrzymaniem dotyku w miejscu wskaźnika, a usługa nie robi nic w żadnym innym czasie. Nie odczytuje ekranu, nie obserwuje tego, co piszesz, i niczego nie przechowuje: klawiatura wie już, gdzie znajduje się jej własny wskaźnik. Ekran ułatwień dostępu systemu Android ostrzega przed wszystkim, co taka usługa może zrobić. Ta konkretna usługa dotyka ekranu tylko w wskazanym miejscu, gdy klikniesz.</string>
+    <string name="common_special_access_touch_mouse_title">Usługa ułatwień dostępu dla myszy dotykowej</string>
     <string name="common_special_access_usage_body">Dzięki dostępowi do użycia klawiatura rejestruje, która aplikacja była na pierwszym planie podczas kopiowania. Pokazuje tę aplikację po naciśnięciu i przytrzymaniu schowka. Klawiatura odczytuje aktywną aplikację tylko w momencie kopiowania. Nie odczytuje historii ani czasu spędzonego w aplikacji. Klawiatura przechowuje odpowiedź wraz ze schowkiem tylko na Twoim urządzeniu. Żadne informacje o użyciu aplikacji nie opuszczają urządzenia. To ustawienie jest opcjonalne. Pozostaje wyłączone, dopóki go nie włączysz.</string>
     <string name="common_special_access_usage_title">Dostęp do użycia dla aplikacji źródłowych schowka</string>
     <string name="common_type_setting_value_desc">Wpisz wartość dla %1$s</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Thêm</string>
     <string name="common_auto">Tự động</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Cài đặt</string>
     <string name="common_installing">Đang cài đặt…</string>
     <string name="common_loading">Đang tải…</string>
+    <string name="common_module_failed_data_saving">Tính năng tiết kiệm dữ liệu đã chặn quá trình tải xuống phần cần thiết này. Hãy chuyển sang Wi-Fi hoặc tắt tính năng tiết kiệm dữ liệu rồi thử lại.</string>
+    <string name="common_module_failed_github_action">Bản phát hành GitHub</string>
+    <string name="common_module_failed_no_space">Điện thoại đã hết dung lượng khi tải xuống phần cần thiết cho việc này. Hãy giải phóng dung lượng rồi thử lại.</string>
+    <string name="common_module_failed_not_in_build">Bản dựng này không bao gồm phần cần thiết này và không thể tải xuống.</string>
+    <string name="common_module_failed_not_on_server">Thành phần cần thiết này không có trên máy chủ dành cho phiên bản này (HTTP %1$s), vì vậy thử lại cũng sẽ không có ích gì. Hãy cập nhật ứng dụng và báo cáo nếu phiên bản mới nhất vẫn gặp tình trạng tương tự.</string>
+    <string name="common_module_failed_online">Phần cần thiết này không tải xuống được. Hãy kiểm tra kết nối rồi thử lại.</string>
+    <string name="common_module_failed_play">Google Play không thể tải xuống phần cần thiết này (lỗi %1$s). Thử lại sau; nếu tiếp tục lỗi, bản dựng GitHub sẽ tải xuống mà không cần Play.</string>
+    <string name="common_module_failed_play_busy">Google Play đang bận tải xuống một mục khác cho WM Keyboard (lỗi %1$s). Hãy thử lại sau khi hoàn tất; mục Cài đặt › Giới thiệu › Bộ nhớ › Các mô-đun Cửa hàng Play sẽ hiển thị những gì đang có.</string>
+    <string name="common_module_failed_play_confirm">Google Play cần bạn đồng ý trước khi tải xuống phần cần thiết này. Hãy mở cài đặt của Bàn phím WM và ứng dụng sẽ hỏi.</string>
+    <string name="common_module_failed_play_denied">Google Play đã từ chối quá trình tải xuống từ đây (lỗi %1$s). Hãy mở phần cài đặt của Bàn phím WM và thử lại từ đó, nơi Google Play cho phép.</string>
+    <string name="common_module_failed_play_module">Google Play không có bản sao của phần cần thiết cho phiên bản này trên điện thoại này (lỗi %1$s), vì vậy việc thử lại sẽ không có ích gì. Cập nhật Bàn phím WM từ Play Store hoặc cài đặt bản dựng GitHub.</string>
+    <string name="common_module_failed_play_not_owned">Google Play từ chối cài đặt phần cần thiết này trên điện thoại này (lỗi %1$s). Điều này xảy ra trên một số điện thoại, ngay cả khi Bàn phím WM được tải từ Cửa hàng Play và ứng dụng không thể khắc phục được. Bản phát hành GitHub của Bàn phím WM tự động tải xuống các phần này mà không cần Play. Android có thể yêu cầu bạn gỡ cài đặt bản sao này trước khi cài đặt, việc này sẽ xóa dữ liệu của bạn, vì vậy hãy sao lưu trước trong mục Sao lưu và khôi phục. Tải tại https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Cửa hàng Play trên điện thoại này bị thiếu, đã tắt hoặc quá cũ để tải xuống phần cần thiết này (lỗi %1$s). Hãy cập nhật ứng dụng Cửa hàng Play và đăng nhập, hoặc cài đặt bản dựng GitHub, vốn không cần Cửa hàng Play.</string>
+    <string name="common_module_failed_server">Máy chủ tải xuống phản hồi lỗi (HTTP %1$s). Vui lòng thử lại sau. Nếu bạn đã đặt máy chủ nhân bản GitHub trong Cài đặt › Quyền riêng tư › Tải xuống, hãy thử tắt tính năng này.</string>
+    <string name="common_module_failed_wrong_file">Phần cần thiết này đã được tải xuống, nhưng không phải là tệp dự kiến, nên nó đã bị xóa. Hãy thử lại. Nếu tình trạng này lặp lại, hãy xóa bộ đệm ẩn GitHub trong Cài đặt › Quyền riêng tư › Tải xuống, hoặc thử mạng khác.</string>
     <string name="common_more">Thêm</string>
     <string name="common_next">Tiếp theo</string>
     <string name="common_none">Không có</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Tải xuống</string>
     <string name="common_notify_channel_keyboard_body">Một mục vĩnh viễn trong bóng thông báo để hiển thị bàn phím và bỏ ghim nó. Chỉ khi bạn bật nó lên.</string>
     <string name="common_notify_channel_keyboard_title">Điều khiển bàn phím</string>
+    <string name="common_notify_channel_missed_body">Một báo thức đã reo mà không có ai trả lời. Báo thức này sẽ hiển thị cho đến khi bạn vuốt bỏ nó.</string>
+    <string name="common_notify_channel_missed_title">Báo thức đã bỏ lỡ</string>
     <string name="common_notify_channel_send_body">Một quá trình tải lên hoặc tải xuống của công cụ Gửi tệp đã hoàn tất trong khi bàn phím bị ẩn, kèm theo liên kết để sao chép và một tệp mà thiết bị gần đó đã gửi.</string>
     <string name="common_notify_channel_send_title">Đang gửi và nhận tệp</string>
+    <string name="common_notify_channel_snoozed_body">Một báo thức bạn đã tạm hoãn, kèm theo thời gian đổ chuông lại và một nút kết thúc việc tạm hoãn.</string>
+    <string name="common_notify_channel_snoozed_title">Báo thức đã tạm hoãn</string>
     <string name="common_notify_channel_stopwatch_body">Đồng hồ bấm giờ khi đang chạy hoặc tạm dừng, có các nút để bấm vòng, tạm dừng và đặt lại.</string>
     <string name="common_notify_channel_stopwatch_title">Đồng hồ bấm giờ</string>
     <string name="common_notify_channel_updates_body">Một phiên bản mới để cài đặt, một bản cập nhật đang chờ bạn nhấn cài đặt và xác nhận sau khi một phiên bản được cài đặt.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Dịch vụ trợ năng cho chế độ chia đôi màn hình</string>
     <string name="common_special_access_system_buttons_body">Android cho phép một ứng dụng khác chụp ảnh màn hình, quay lại, hoặc mở ứng dụng gần đây, ngăn kéo ứng dụng, bảng thông báo hoặc cài đặt nhanh chỉ thông qua dịch vụ trợ năng. Khi bật dịch vụ này, công cụ Chụp màn hình và nút nổi sẽ nhấn các nút hệ thống đó thay cho bạn, giống như thanh điều hướng và bảng thông báo của riêng Android. Ảnh chụp màn hình được lưu vào nơi lưu trữ của mọi ảnh chụp màn hình. Dịch vụ không làm gì khác vào bất kỳ thời điểm nào khác. Dịch vụ không đọc màn hình, không theo dõi những gì bạn gõ và không giữ lại gì cả. Màn hình trợ năng của Android cảnh báo về mọi thứ mà một dịch vụ như thế này có thể làm. Dịch vụ này chỉ nhấn nút hệ thống khi bạn yêu cầu.</string>
     <string name="common_special_access_system_buttons_title">Dịch vụ trợ năng cho các nút hệ thống</string>
+    <string name="common_special_access_touch_mouse_body">Chế độ chuột của công cụ Trackpad vẽ một con trỏ lên ứng dụng và nhấp vào vị trí con trỏ đó. Android chỉ cho phép một ứng dụng khác chạm vào màn hình thay cho bạn thông qua dịch vụ trợ năng, trừ khi Shizuku hoặc root đã được thiết lập cho bàn phím. Khi bật dịch vụ này, thao tác nhấp, cuộn hoặc kéo trên bàn di chuột sẽ trở thành thao tác chạm, vuốt hoặc giữ chạm tại vị trí con trỏ, và dịch vụ này không thực hiện hành động nào khác vào thời điểm khác. Dịch vụ không đọc màn hình, không theo dõi nội dung bạn gõ và không lưu giữ gì cả: bàn phím đã biết con trỏ của chính nó ở đâu. Màn hình trợ năng của Android cảnh báo về mọi thứ mà một dịch vụ như thế này có thể làm. Dịch vụ này chỉ chạm vào màn hình tại vị trí bạn trỏ tới, khi bạn nhấp.</string>
+    <string name="common_special_access_touch_mouse_title">Dịch vụ trợ năng cho chuột cảm ứng</string>
     <string name="common_special_access_usage_body">Với quyền truy cập sử dụng, bàn phím sẽ ghi lại ứng dụng nào đang ở phía trước khi bạn sao chép nội dung. Nó hiển thị ứng dụng đó khi bạn nhấn và giữ clip. Bàn phím chỉ đọc ứng dụng phía trước tại thời điểm sao chép. Nó không đọc lịch sử hoặc thời gian bạn sử dụng ứng dụng. Bàn phím giữ câu trả lời cùng với clip, chỉ trên thiết bị của bạn. Không có thông tin nào về việc sử dụng ứng dụng của bạn rời khỏi thiết bị. Cài đặt này là tùy chọn. Nó vẫn tắt cho đến khi bạn bật lên.</string>
     <string name="common_special_access_usage_title">Quyền truy cập sử dụng cho các ứng dụng nguồn khay nhớ tạm</string>
     <string name="common_type_setting_value_desc">Nhập giá trị cho %1$s</string>

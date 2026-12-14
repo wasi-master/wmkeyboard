@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">사용자 감지</string>
+    <string name="core_content_clip_entity_custom_tag">일치</string>
     <string name="core_content_clip_entity_email_label">이메일 주소</string>
     <string name="core_content_clip_entity_email_tag">이메일</string>
     <string name="core_content_clip_entity_otp_label">일회용 코드</string>
@@ -130,6 +134,7 @@
     <string name="core_content_selection_macro_chat_mono">고정폭</string>
     <string name="core_content_selection_macro_chat_strike">취소선</string>
     <string name="core_content_selection_macro_colour">색상</string>
+    <string name="core_content_selection_macro_convert_script">문자 변환</string>
     <string name="core_content_selection_macro_copy">복사</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">숫자</string>
@@ -160,6 +165,7 @@
     <string name="core_content_selection_macro_share">공유</string>
     <string name="core_content_selection_macro_sms">메시지</string>
     <string name="core_content_selection_macro_snippet">스니펫</string>
+    <string name="core_content_selection_macro_stats">개수</string>
     <string name="core_content_selection_macro_strip_trackers">추적기 제거</string>
     <string name="core_content_selection_macro_switch_script">스크립트 전환</string>
     <string name="core_content_selection_macro_time_zones">영역</string>
@@ -206,6 +212,7 @@
         <item quantity="one">앱이 키보드에서 감시할 수 없는 트리거 %1$d개를 제거했습니다. 스니펫은 목록에 유지됩니다.</item>
         <item quantity="other">앱이 키보드에서 감시할 수 없는 트리거 %1$d개를 제거했습니다. 스니펫은 목록에 유지됩니다.</item>
     </plurals>
+    <string name="core_content_snippet_text_bad_header">===2로 시작하지만 전체 === 트리거 === 줄이 아닙니다. ===로 텍스트 줄을 시작하려면 대신 \\2===2을(를) 작성하세요</string>
     <string name="core_content_snippet_text_bad_pattern">이 패턴을 사용할 수 없습니다: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s은(는) %2$s일 수 없습니다</string>
     <string name="core_content_snippet_text_before_header">첫 번째 === 트리거 === 줄 앞의 텍스트입니다. 블록을 하나로 시작하거나 줄을 #으로 시작하세요.</string>

@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_icons_group_emoji_tabs_title">Schede emoji</string>
     <string name="core_icons_group_keys_title">Tasti</string>
     <string name="core_icons_group_toolbar_title">Barra degli strumenti</string>
     <string name="core_icons_group_tools_title">Strumenti</string>
     <string name="core_icons_pack_imported_label">Icone importate</string>
+    <string name="core_icons_pack_mine_label">Le mie icone</string>
     <plurals name="core_icons_repair_files_ignored">
         <item quantity="one">L\'app ha ignorato %1$d file. Questa versione non ha un\'icona per esso: %2$s</item>
         <item quantity="other">L\'app ha ignorato %1$d file. Questa versione non ha un\'icona per essi: %2$s</item>
@@ -32,6 +35,7 @@
     <string name="core_icons_slot_emoji_recent_label">Recenti</string>
     <string name="core_icons_slot_emoji_shortcut_label">Scorciatoia emoji</string>
     <string name="core_icons_slot_emoji_smileys_label">Faccine</string>
+    <string name="core_icons_slot_emoji_suggested_label">Consigliato</string>
     <string name="core_icons_slot_emoji_symbols_label">Simboli</string>
     <string name="core_icons_slot_emoji_travel_label">Viaggi</string>
     <string name="core_icons_slot_enter_done_label">Invio: fatto</string>
@@ -56,5 +60,4 @@
     <string name="core_icons_slot_tab_label">Tasto Tab</string>
     <string name="core_icons_slot_toolbox_label">Cassetta degli attrezzi</string>
     <string name="core_icons_slot_toolbox_search_label">Ricerca nella casella degli strumenti</string>
-    <string name="core_icons_pack_mine_label">Le mie icone</string>
 </resources>

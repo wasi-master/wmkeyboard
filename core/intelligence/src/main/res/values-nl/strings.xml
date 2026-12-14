@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">De engine van de stickergenerator is niet gedownload. Controleer de verbinding en probeer het opnieuw.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool heeft de gebruikersnaam en API-sleutel niet geaccepteerd (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">Het model heeft onvoldoende geheugen of is mislukt. Selecteer een kleiner model.</string>
     <string name="core_intel_llm_engine_error_npu">Het model is mislukt op de NPU. De volgende poging gebruikt de GPU of de CPU. Een lange tekst kan te veel zijn voor de NPU-build van een model.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Alleen de NPU-build van dit model staat op je telefoon, en alleen de NPU kan deze uitvoeren. Stel Compute in op NPU, of download de standaard build van het model in de instellingen.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">De NPU-build van dit model is niet gestart op je telefoon. Het is gemaakt voor MediaTek\'s Neuron %1$s, en de NPU van deze telefoon draait op Neuron %2$s, dus het kan hier niet op de NPU worden uitgevoerd. Om het model op de GPU of CPU te gebruiken, download je de standaardbuild in de instellingen.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">De NPU-build van dit model is niet gestart op je telefoon. Om het model op de GPU of CPU te gebruiken, download je de standaard build in de instellingen.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">Het NPU-gedeelte van het toetsenbord is niet gereed. Als het wordt gedownload, probeer het dan over een moment opnieuw. Om nu de GPU of CPU te gebruiken, downloadt u de standaardversie van het model in de instellingen.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">Download de standaardversie van het model in de instellingen om nu de GPU of de CPU te gebruiken.</string>
     <string name="core_intel_llm_engine_error_template">Het chattemplate van dit model kon niet worden gelezen. Probeer een ander GGUF-bestand van het model.</string>
     <string name="core_intel_llm_engine_error_too_long">De tekst is te lang voor dit model. Gebruik een kortere tekst of verhoog de contextgrootte in de instellingen.</string>
     <string name="core_intel_llm_engine_error_vision">Dit model kan geen afbeeldingen lezen. Gemma 4 kan dat wel.</string>
+    <string name="core_intel_llm_litert_unavailable">Deze build voert alleen GGUF-modellen uit. Kies een GGUF-model onder On-device AI.</string>
     <string name="core_intel_llm_llama_missing">Deze build kan geen GGUF-modellen uitvoeren: het llama.cpp-onderdeel ontbreekt.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">Een klein model getraind op de redenering van DeepSeek R1. Het denkt na voordat het antwoordt, wat het traag maakt voor snelle herschrijvingen.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">Een kleine Gemma van de vorige generatie. Het heeft een goede kwaliteit en een context van 4K tokens.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">De kleinste Gemma van Google. Het is snel op alle apparaten.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">De nieuwste Gemma-generatie. Het geeft topkwaliteit op je apparaat.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Het grootste model. Het schrijft het beste, maar vereist een krachtig apparaat.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Een kleine Gemma van de vorige generatie. Voor dit bestand is geen Hugging Face-token nodig.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Liquid AI\'s model gebouwd voor telefoons. Het antwoordt snel en schrijft goed voor zijn formaat.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI\'s kleinste model. Het is snel op een eenvoudig apparaat en goed voor korte herschrijvingen.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Meta\'s kleine Llama. Het schrijft helder Engels en volgt instructies goed op.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">Een klein model dat foto\'s leest, en ook de tekst in screenshots. De fotoleazer is een apart groot downloadbestand.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Het kleine model van Mistral. Het schrijft goed in Europese talen en kan afbeeldingen lezen. Het vereist een high-end apparaat.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Leest afbeeldingen en screenshots goed, inclusief de tekst erin. Vereist een high-end apparaat. De licentie staat alleen onderzoekgebruik toe.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">Een recent middelgroot model dat nadenkt voordat het antwoordt. Het heeft een apparaat uit het middensegment nodig.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">Een kleinere Qwen3-VL. Leest afbeeldingen en schermafbeeldingen op een apparaat uit het middensegment.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Leest foto\'s en screenshots, inclusief de tekst daarin, en schrijft goed. Hiervoor is een high-end apparaat vereist.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Klein en snel. Het is geschikt voor snelle tekstaanpassingen op een basisapparaat.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Een heel klein model dat afbeeldingen kan lezen. Het beschrijft een afbeelding, maar leest vaak de tekst in een screenshot verkeerd.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIA\'s hertraining van Gemma 4 E4B voor het opvolgen van instructies en het gebruiken van tools. Alleen tekst en vereist een krachtig apparaat.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">Microsofts kleine Phi. Schrijft en redeneert goed voor zijn grootte, maar heeft een krachtig apparaat nodig.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Een model voor algemeen gebruik dat nog steeds op een basisapparaat past.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">Duidelijk slimmer dan de modellen onder 1B. Het vereist een apparaat uit het middensegment.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">Een recent klein model. De kwaliteit is hoog voor het formaat.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Zeer klein en snel. Het is goed voor snelle herschrijvingen, maar het redeneervermogen is beperkt.</string>
     <string name="core_intel_llm_module_confirm">Google Play wil akkoord voordat het het AI-onderdeel van het toetsenbord downloadt. Open de instellingen van WM Keyboard en het zal vragen.</string>
     <string name="core_intel_llm_module_downloading">Het AI-onderdeel van het toetsenbord wordt gedownload van Google Play. Probeer het over een moment opnieuw.</string>
+    <string name="core_intel_llm_module_downloading_sized">Het AI-gedeelte van het toetsenbord wordt gedownload: %1$s van %2$s. Probeer het opnieuw wanneer het klaar is.</string>
+    <string name="core_intel_llm_module_failed">Google Play kan het AI-gedeelte van het toetsenbord niet downloaden (fout %1$d). Controleer de verbinding en de vrije ruimte en probeer het opnieuw. De GitHub-build bevat deze zonder Play.</string>
     <string name="core_intel_llm_module_restart">Het AI-onderdeel is klaar met installeren. Sluit het toetsenbord en open het opnieuw om het te gebruiken.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-bits, in de eenvoudigste indeling. Dit is het 4-bits bestand dat een Snapdragon NPU kan uitvoeren. Op de CPU of GPU presteert het iets minder dan Q4_K_M, dat ongeveer dezelfde grootte heeft.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, getraind door Liquid AI voor dit formaat, zodat het meer van de modelkwaliteit behoudt dan een gewone Q4_0. Het is het 4-bits bestand dat een Snapdragon NPU kan draaien.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-bits, waarbij meer detail behouden blijft waar het er het meest toe doet. De beste kwaliteit voor zijn grootte op de CPU en GPU, en de gebruikelijke keuze. Met Compute op NPU draait het op de CPU.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-bits, dichtbij het originele model. Ongeveer tweemaal zo groot als een 4-bits bestand en langzamer op de CPU. Een Snapdragon NPU kan dit uitvoeren.</string>
     <string name="core_intel_llm_tier_experimental_label">Experimenteel</string>
     <string name="core_intel_llm_tier_recommended_label">Aanbevolen</string>
     <string name="core_intel_llm_tier_untested_label">Niet getest</string>
+    <string name="core_intel_nano_error_background">Gemini Nano antwoordt alleen terwijl een WM Keyboard-scherm ervoor open staat. Blijf op dit scherm tot het antwoord klaar is.</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano is bezig. Probeer het over een ogenblik opnieuw.</string>
+    <string name="core_intel_nano_error_other">Gemini Nano kon niet antwoorden (AICore-fout %1$d).</string>
+    <string name="core_intel_nano_error_quota">Android heeft het aantal antwoorden van Gemini Nano voor deze app tijdelijk beperkt. Probeer het later opnieuw.</string>
+    <string name="core_intel_nano_error_space">Er is niet genoeg vrije ruimte om Gemini Nano te downloaden.</string>
+    <string name="core_intel_nano_error_too_large">Dit bericht is te lang voor Gemini Nano. Kort het in of start een nieuwe chat.</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano is niet beschikbaar op deze telefoon.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano vereist een nieuwere versie van Android AICore. Update AICore vanuit de Play Store en probeer het opnieuw.</string>
+    <string name="core_intel_npu_runtime_failed_online">Het NPU-onderdeel van het toetsenbord is niet gedownload. Controleer de verbinding en probeer het opnieuw.</string>
     <string name="core_intel_ocr_download_error_http">De GitHub-server heeft het bestand niet verzonden. De foutcode is HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">De verbinding werd verbroken tijdens het downloaden. Probeer het opnieuw.</string>
     <string name="core_intel_ocr_download_error_mismatch">Het gedownloade bestand is niet het verwachte bestand. Probeer het opnieuw.</string>

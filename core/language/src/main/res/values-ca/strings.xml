@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Els caràcters que escriu la tecla AltGr en un ordinador s\'obtenen prement i mantenint premudes les mateixes tecles.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">La capa de lletres no tenia cap tecla d\'esborrar. L\'aplicació n\'ha afegit una.</string>
     <string name="core_lang_repair_enter_key_added">La capa de lletres no tenia cap tecla d\'intro. L\'aplicació n\'ha afegit una.</string>
     <string name="core_lang_repair_field_key_deleted">L\'aplicació ha suprimit un component del tauler de la capa %1$s. Els components només funcionen en un disseny de tauler.</string>
+    <string name="core_lang_repair_group_bad_name">El grup de caràcters %1$s té un nom amb caràcters diferents de lletres, dígits, _ i -. L\'aplicació l\'ha eliminat.</string>
+    <string name="core_lang_repair_group_empty">El grup de caràcters %1$s no tenia caràcters. L\'aplicació l\'ha eliminat.</string>
+    <string name="core_lang_repair_group_trimmed">El grup de caràcters %1$s tenia %2$d caràcters. L\'aplicació manté els primers %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">La disposició tenia %1$d grups de caràcters. L\'aplicació manté els primers %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Una tecla a la capa %1$s representa %2$s. L\'aplicació ha fet que escrigui %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Una tecla a la capa %1$s indicava %2$s com les lletres que representa. Com que no són lletres, l\'aplicació l\'ha convertit en una tecla normal.</string>
     <string name="core_lang_repair_key_span_clamped">Una tecla a la capa %1$s cobria %2$d files. L\'aplicació ha fet que en cobreixi %3$d.</string>
@@ -164,10 +170,21 @@
         <item quantity="one">Una fila a la capa %1$s tenia %2$d tecla. L\'aplicació manté la primera %3$d.</item>
         <item quantity="other">Una fila a la capa %1$s tenia %2$d tecles. L\'aplicació manté les primeres %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">S\'han eliminat algunes pàgines de fila addicionals a la capa %1$s. La seva fila ha desaparegut, té una tecla alta o la pàgina no tenia tecles.</string>
     <string name="core_lang_repair_row_scaled">Una fila a la capa %1$s tenia %2$s unitats d\'amplada. L\'aplicació ha fet les tecles més petites perquè la fila hi càpiga.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">La capa %1$s tenia %2$d fila. L\'aplicació manté la primera %3$d.</item>
         <item quantity="other">La capa %1$s tenia %2$d files. L\'aplicació manté les primeres %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">La regla d\'escriptura %1$d té %2$s, que no nomena cap grup. L\'aplicació ha eliminat la regla.</string>
+    <string name="core_lang_repair_rule_empty">La regla d\'escriptura %1$d no tenia cap patró. L\'aplicació l\'ha eliminada.</string>
+    <string name="core_lang_repair_rule_no_slot">La regla d\'escriptura %1$d escriu %2$s, que no coincideix amb el seu patró. L\'aplicació ha eliminat la regla.</string>
+    <string name="core_lang_repair_rule_set_unknown">Aquesta versió de l\'aplicació no té cap conjunt de regles anomenat %1$s. L\'aplicació l\'ha tret del disseny.</string>
+    <string name="core_lang_repair_rule_uneven_map">La regla d\'escriptura %1$d assigna %2$s, i el primer grup té menys caràcters que el segon. L\'aplicació ha eliminat la regla.</string>
+    <string name="core_lang_repair_rule_unknown_group">La regla d\'escriptura %1$d utilitza el grup %2$s, que el disseny no té. L\'aplicació ha eliminat la regla.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">El disseny tenia %1$d regla d\'escriptura. L\'aplicació manté les primeres %2$d.</item>
+        <item quantity="other">El disseny tenia %1$d regles d\'escriptura. L\'aplicació manté les primeres %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">La capa de lletres no tenia tecla d\'espai. L\'aplicació n\'ha afegit una.</string>
     <string name="core_lang_repair_unknown_key_deleted">L\'aplicació ha suprimit una tecla a la capa %1$s. La seva acció \"%2$s\" és desconeguda.</string>

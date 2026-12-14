@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Знаците, които клавишът AltGr въвежда на компютър, са налични при продължително натискане на същите клавиши.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Слоят с букви нямаше клавиш за изтриване. Приложението добави такъв.</string>
     <string name="core_lang_repair_enter_key_added">Слоят с букви нямаше клавиш Enter. Приложението добави такъв.</string>
     <string name="core_lang_repair_field_key_deleted">Приложението изтри компонент на панела от слоя %1$s. Компонентите работят само в оформление на панел.</string>
+    <string name="core_lang_repair_group_bad_name">Групата знаци %1$s има име, съдържащо знаци, различни от букви, цифри, _ и -. Приложението я премахна.</string>
+    <string name="core_lang_repair_group_empty">Групата знаци %1$s нямаше знаци. Приложението я премахна.</string>
+    <string name="core_lang_repair_group_trimmed">Групата символи %1$s съдържаше %2$d символа. Приложението запазва първите %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Оформлението съдържаше %1$d групи знаци. Приложението запазва първите %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Клавиш в слоя %1$s съответства на %2$s. Приложението го накара да изписва %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Клавиш в слоя %1$s посочва %2$s като буквите, които представлява. Това не са букви, затова приложението го направи обикновен клавиш.</string>
     <string name="core_lang_repair_key_span_clamped">Клавиш в слоя %1$s покриваше %2$d реда. Приложението го накара да покрива %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Ред в слоя %1$s имаше %2$d клавиш. Приложението запазва първите %3$d.</item>
         <item quantity="other">Ред в слоя %1$s имаше %2$d клавиша. Приложението запазва първите %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Някои допълнителни страници с редове на слоя %1$s бяха премахнати. Техният ред е изчезнал, има висок клавиш или страницата няма клавиши.</string>
     <string name="core_lang_repair_row_scaled">Ред в слоя %1$s беше с ширина %2$s единици. Приложението намали клавишите, така че редът да се събере.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Слоят %1$s имаше %2$d ред. Приложението запазва първите %3$d.</item>
         <item quantity="other">Слоят %1$s имаше %2$d реда. Приложението запазва първите %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Правилото за въвеждане %1$d съдържа %2$s, което не наименува група. Приложението премахна правилото.</string>
+    <string name="core_lang_repair_rule_empty">Правилото за писане %1$d нямаше шаблон. Приложението го премахна.</string>
+    <string name="core_lang_repair_rule_no_slot">Правилото за писане %1$d връща %2$s, което не съвпада с неговия шаблон. Приложението премахна правилото.</string>
+    <string name="core_lang_repair_rule_set_unknown">Тази версия на приложението няма набор от правила с име %1$s. Приложението го премахна от оформлението.</string>
+    <string name="core_lang_repair_rule_too_long">Правилото за въвеждане %1$d съвпадна с повече от %2$d знака. Приложението го премахна.</string>
+    <string name="core_lang_repair_rule_uneven_map">Правилото за писане %1$d съпоставя %2$s, а първата група има по-малко знаци от втората. Приложението премахна правилото.</string>
+    <string name="core_lang_repair_rule_unknown_group">Правилото за въвеждане %1$d използва групата %2$s, която оформлението няма. Приложението премахна правилото.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Оформлението имаше %1$d правило за писане. Приложението запазва първото %2$d.</item>
+        <item quantity="other">Оформлението имаше %1$d правила за писане. Приложението запазва първите %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Слоят с букви нямаше клавиш за интервал. Приложението добави такъв.</string>
     <string name="core_lang_repair_unknown_key_deleted">Приложението изтри клавиш в слоя %1$s. Действието му „%2$s“ е неизвестно.</string>

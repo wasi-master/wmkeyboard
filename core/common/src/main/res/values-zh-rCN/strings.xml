@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">添加</string>
     <string name="common_auto">自动</string>
@@ -46,6 +48,21 @@
     <string name="common_install">安装</string>
     <string name="common_installing">正在安装…</string>
     <string name="common_loading">正在加载…</string>
+    <string name="common_module_failed_data_saving">省电/数据保护模式阻止了此项所需的下载。请切换到 Wi-Fi 或关闭数据保护模式，然后重试。</string>
+    <string name="common_module_failed_github_action">GitHub 发布</string>
+    <string name="common_module_failed_no_space">手机空间不足，无法下载所需组件。请释放一些空间，然后重试。</string>
+    <string name="common_module_failed_not_in_build">此构建不包含此功能所需的部分，且无法下载。</string>
+    <string name="common_module_failed_not_on_server">此版本所需的部件不在服务器上（HTTP %1$s），因此重试也无济于事。请更新应用，若最新版本依然如此，请进行反馈。</string>
+    <string name="common_module_failed_online">未能下载所需组件。请检查网络连接，然后重试。</string>
+    <string name="common_module_failed_play">Google Play 无法下载此项所需的部分（错误 %1$s）。请稍后重试；如果持续失败，GitHub 构建版本无需 Play 即可下载它。</string>
+    <string name="common_module_failed_play_busy">Google Play 正在忙于 WM 键盘的另一个下载（错误 %1$s）。完成后请重试；“设置” › “关于” › “存储” › “Play 商店模块”会显示其当前的下载内容。</string>
+    <string name="common_module_failed_play_confirm">Google Play 需要你的同意才能下载此功能所需的部分。打开 WM Keyboard 的设置，它将进行请求。</string>
+    <string name="common_module_failed_play_denied">Google Play 拒绝从此处下载（错误 %1$s）。请打开 WM 键盘的设置，并从 Play 允许的位置重试。</string>
+    <string name="common_module_failed_play_module">Google Play 没有此手机上此版本所需的部件副本（错误 %1$s），因此重试无济于事。请从 Play 商店更新 WM 键盘，或安装 GitHub 构建版本。</string>
+    <string name="common_module_failed_play_not_owned">Google Play 拒绝在此手机上安装此功能所需的部分（错误 %1$s）。某些手机会出现这种情况，即使 WM Keyboard 来自 Play 商店，这也是应用程序无法修复的问题。WM Keyboard 的 GitHub 版本会自行下载这些部件，而无需通过 Play。Android 可能会要求你在安装前卸载此副本，这会删除你的数据，因此请先在“备份与恢复”中进行备份。请访问 https://github.com/wasi-master/wmkeyboard/releases 获取</string>
+    <string name="common_module_failed_play_store_old">此手机上的应用商店缺失、已关闭或版本过旧，无法下载此功能所需的组件（错误 %1$s）。请更新应用商店并登录，或者安装无需应用商店的 GitHub 构建版本。</string>
+    <string name="common_module_failed_server">下载服务器返回错误 (HTTP %1$s)。请稍后重试。如果您在“设置 › 隐私 › 下载”中设置了 GitHub 镜像，请尝试关闭它。</string>
+    <string name="common_module_failed_wrong_file">此功能所需的部件已下载，但不是预期的文件，因此已被删除。请重试。如果重复出现，请在“设置 › 隐私 › 下载”中清除 GitHub 镜像，或尝试其他网络。</string>
     <string name="common_more">更多</string>
     <string name="common_next">下一步</string>
     <string name="common_none">无</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">下载</string>
     <string name="common_notify_channel_keyboard_body">通知栏中的常驻条目，用于显示键盘并取消固定。仅在您开启该功能时显示。</string>
     <string name="common_notify_channel_keyboard_title">键盘控制</string>
+    <string name="common_notify_channel_missed_body">一个响铃后无人应答的闹钟。它将一直保留，直到您滑动清除。</string>
+    <string name="common_notify_channel_missed_title">未接听的闹钟</string>
     <string name="common_notify_channel_send_body">当键盘隐藏时，Send 文件工具已完成上传或下载，包含复制链接以及附近设备发送的文件。</string>
     <string name="common_notify_channel_send_title">发送和接收文件</string>
+    <string name="common_notify_channel_snoozed_body">您已小睡的闹钟，显示再次响铃的时间和一个结束小睡的按钮。</string>
+    <string name="common_notify_channel_snoozed_title">已小睡的闹钟</string>
     <string name="common_notify_channel_stopwatch_body">秒表运行或暂停时显示，带有计圈、暂停和重置按钮。</string>
     <string name="common_notify_channel_stopwatch_title">秒表</string>
     <string name="common_notify_channel_updates_body">有新版本可供安装，有更新等待您点击安装，以及安装完成后的确认信息。</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">分屏无障碍服务</string>
     <string name="common_special_access_system_buttons_body">Android 允许另一个应用仅通过辅助功能服务截屏、返回或打开最近使用的应用、应用抽屉、通知栏或快速设置。开启此服务后，截屏工具和悬浮按钮会为您按下这些系统按钮，这与 Android 自身的导航栏和通知栏相同。截屏会保存在所有截屏的默认位置。该服务在其他任何时候都不会执行任何操作。它不会读取屏幕、不会监视您输入的内容且不会保留任何数据。Android 的辅助功能屏幕会警告此类服务可能执行的所有操作。本服务仅在您要求时按下系统按钮。</string>
     <string name="common_special_access_system_buttons_title">系统按钮的无障碍服务</string>
+    <string name="common_special_access_touch_mouse_body">触控板工具的鼠标模式会在应用上方显示一个指针，并在其指向的位置点击。除非已为键盘设置 Shizuku 或 root 权限，否则 Android 仅允许其他应用通过无障碍服务代您触摸屏幕。开启此服务后，在触控板上的点击、滚动或拖动将变为指针处的轻触、滑动或按住触摸，服务在其他任何时间都不会执行任何操作。它不会读取屏幕，不会监视您输入的内容，也不会保留任何数据：键盘已经知道其自身指针的位置。Android 的无障碍屏幕会警告此类服务可能执行的所有操作。此服务仅在您点击时，在您指向的位置触摸屏幕。</string>
+    <string name="common_special_access_touch_mouse_title">触控鼠标的无障碍服务</string>
     <string name="common_special_access_usage_body">开启使用情况访问权限后，键盘会记录您在复制内容时处于前台的应用程序。当您按住剪贴板内容时，它会显示该应用程序。键盘仅在复制瞬间读取前台应用程序。它不会读取您的历史记录或您在应用程序中的使用时长。键盘会将答案与剪贴板内容一起保留，且仅保存在您的设备上。关于您应用程序使用情况的任何信息都不会离开您的设备。此设置是可选的。在您开启之前，它将保持关闭状态。</string>
     <string name="common_special_access_usage_title">剪贴板来源应用的使用情况访问权限</string>
     <string name="common_type_setting_value_desc">为 %1$s 输入一个值</string>

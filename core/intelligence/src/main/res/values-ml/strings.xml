@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">സ്റ്റിക്കർ ജനറേറ്ററിന്റെ എഞ്ചിൻ ഡൗൺലോഡ് ആയില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool ഉപയോക്തൃനാമവും API കീയും അംഗീകരിച്ചില്ല (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">മോഡലിന്റെ മെമ്മറി തീർന്നുപോയി, അല്ലെങ്കിൽ അത് പരാജയപ്പെട്ടു. ചെറിയൊരു മോഡൽ തിരഞ്ഞെടുക്കുക.</string>
     <string name="core_intel_llm_engine_error_npu">NPU-ൽ മോഡൽ പ്രവർത്തിച്ചില്ല. അടുത്ത തവണ GPU അല്ലെങ്കിൽ CPU ഉപയോഗിക്കും. ദൈർഘ്യമേറിയ ടെക്‌സ്റ്റുകൾ ഒരു മോഡലിന്റെ NPU ബിൽഡിന് താങ്ങാൻ കഴിഞ്ഞെന്ന് വരില്ല.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">ഈ മോഡലിന്റെ എൻപിയു(NPU) ബിൽഡ് മാത്രമാണ് നിങ്ങളുടെ ഫോണിലുള്ളത്, എൻപിയു വഴി മാത്രമേ ഇത് പ്രവർത്തിപ്പിക്കാനാവൂ. കമ്പ്യൂട്ട് എൻപിയുവിലേക്ക് മാറ്റുക, അല്ലെങ്കിൽ ക്രമീകരണങ്ങളിൽ നിന്ന് ഈ മോഡലിന്റെ സ്റ്റാൻഡേർഡ് ബിൽഡ് ഡൗൺലോഡ് ചെയ്യുക.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">ഈ മോഡലിന്റെ NPU ബിൽഡ് നിങ്ങളുടെ ഫോണിൽ ആരംഭിച്ചില്ല. ഇത് MediaTek-ന്റെ Neuron %1$s-നായി നിർമ്മിച്ചതാണ്, കൂടാതെ ഈ ഫോണിന്റെ NPU Neuron %2$s പ്രവർത്തിപ്പിക്കുന്നു, അതിനാൽ ഇതിന് ഇവിടെ NPU-ൽ പ്രവർത്തിക്കാൻ കഴിയില്ല. GPU-വിലോ CPU-വിലോ മോഡൽ ഉപയോഗിക്കുന്നതിന്, ക്രമീകരണങ്ങളിൽ ഇതിന്റെ സ്റ്റാൻഡേർഡ് ബിൽഡ് ഡൗൺലോഡ് ചെയ്യുക.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">ഈ മോഡലിന്റെ NPU ബിൽഡ് നിങ്ങളുടെ ഫോണിൽ ആരംഭിച്ചില്ല. GPU അല്ലെങ്കിൽ CPU-യിൽ ഈ മോഡൽ ഉപയോഗിക്കുന്നതിനായി, ക്രമീകരണങ്ങളിൽ നിന്ന് ഇതിന്റെ സ്റ്റാൻഡേർഡ് ബിൽഡ് ഡൗൺലോഡ് ചെയ്യുക.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">കീബോർഡിന്റെ NPU ഭാഗം തയ്യാറല്ല. ഇത് ഡൗൺലോഡ് ചെയ്യുകയാണെങ്കിൽ, അല്പസമയത്തിന് ശേഷം വീണ്ടും ശ്രമിക്കുക. ഇപ്പോൾ GPU അല്ലെങ്കിൽ CPU ഉപയോഗിക്കുന്നതിന്, ക്രമീകരണങ്ങളിൽ മോഡലിന്റെ സാധാരണ പതിപ്പ് ഡൗൺലോഡ് ചെയ്യുക.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">ഇപ്പോൾ GPU അല്ലെങ്കിൽ CPU ഉപയോഗിക്കുന്നതിന്, ക്രമീകരണങ്ങളിൽ മോഡലിന്റെ സ്റ്റാൻഡേർഡ് ബിൽഡ് ഡൗൺലോഡ് ചെയ്യുക.</string>
     <string name="core_intel_llm_engine_error_template">ഈ മോഡലിന്റെ ചാറ്റ് ടെംപ്ലേറ്റ് വായിക്കാൻ കഴിഞ്ഞില്ല. ഈ മോഡലിന്റെ മറ്റൊരു GGUF ഫയൽ പരീക്ഷിച്ചു നോക്കൂ.</string>
     <string name="core_intel_llm_engine_error_too_long">ഈ മോഡലിന് ടെക്സ്റ്റ് വളരെ വലുതാണ്. ചെറിയ ടെക്സ്റ്റ് ഉപയോഗിക്കുക, അല്ലെങ്കിൽ ക്രമീകരണങ്ങളിൽ (Settings) കോണ്ടക്സ്റ്റ് സൈസ് (Context size) വർദ്ധിപ്പിക്കുക.</string>
     <string name="core_intel_llm_engine_error_vision">ഈ മോഡലിന് ചിത്രങ്ങൾ വായിക്കാൻ കഴിയില്ല. ജെമ്മ 4-ന് (Gemma 4) അതിന് കഴിയും.</string>
+    <string name="core_intel_llm_litert_unavailable">ഈ ബിൽഡ് GGUF മോഡലുകൾ മാത്രം പ്രവർത്തിപ്പിക്കുന്നു. ഡിവൈസിലെ AI എന്നതിന് കീഴിൽ ഒരു GGUF മോഡൽ തിരഞ്ഞെടുക്കുക.</string>
     <string name="core_intel_llm_llama_missing">ഈ ബിൽഡിന് GGUF മോഡലുകൾ പ്രവർത്തിപ്പിക്കാൻ കഴിയില്ല: llama.cpp ഭാഗം ലഭ്യമല്ല.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">ഡീപ്സീക്ക് ആർ1-ന്റെ റീസണിംഗിൽ പരിശീലിപ്പിച്ച ഒരു ചെറിയ മോഡൽ. ഇത് ഉത്തരം നൽകുന്നതിന് മുമ്പ് ചിന്തിക്കുന്നു, ഇത് പെട്ടെന്നുള്ള തിരുത്തലുകൾക്ക് ഇതിനെ മന്ദഗതിയിലാക്കുന്നു.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">മുൻ തലമുറയിൽ നിന്നുള്ള ഒരു ചെറിയ ജെമ്മ (Gemma). ഇതിന് മികച്ച നിലവാരവും 4K ടോക്കണുകളുടെ സന്ദർഭവും ഉണ്ട്.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">ഗൂഗിളിൽ നിന്നുള്ള ഏറ്റവും ചെറിയ ജെമ്മ. എല്ലാ ഉപകരണങ്ങളിലും ഇത് വേഗത്തിൽ പ്രവർത്തിക്കുന്നു.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">ഏറ്റവും പുതിയ ജെമ്മ തലമുറ. ഇത് നിങ്ങളുടെ ഉപകരണത്തിൽ മികച്ച നിലവാരം നൽകുന്നു.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">ഏറ്റവും വലിയ മോഡൽ. ഇത് മികച്ച രീതിയിൽ എഴുതുന്നു, എന്നാൽ ഇതിന് ശക്തമായ ഒരു ഉപകരണം ആവശ്യമാണ്.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">മുൻ തലമുറയിൽ നിന്നുള്ള ഒരു ചെറിയ ജെമ്മ മോഡൽ. ഈ ഫയലിന് ഹഗ്ഗിംഗ് ഫേസ് ടോക്കൺ ആവശ്യമില്ല.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">ഫോണുകൾക്കായി നിർമ്മിച്ച ലിക്വിഡ് AI-യുടെ മോഡൽ. ഇതിന്റെ വലിപ്പത്തിന് അനുസരിച്ച് വേഗത്തിൽ ഉത്തരം നൽകുകയും നന്നായി എഴുതുകയും ചെയ്യുന്നു.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI-യുടെ ഏറ്റവും ചെറിയ മോഡൽ. ഇത് ഒരു അടിസ്ഥാന ഉപകരണത്തിൽ വേഗതയുള്ളതും ഹ്രസ്വമായ തിരുഷെഴുത്തുകൾക്ക് നല്ലതുമാണ്.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">മെറ്റയുടെ ചെറിയ Llama. ഇത് വ്യക്തമായ ഇംഗ്ലീഷ് എഴുതുകയും നിർദ്ദേശങ്ങൾ നന്നായി പാലിക്കുകയും ചെയ്യുന്നു.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">ചിത്രങ്ങളും സ്ക്രീൻഷോട്ടുകളിലെ വാക്യങ്ങളും വായിക്കുന്ന ഒരു ചെറിയ മോഡൽ. ഇതിന്റെ ചിത്ര રીડർ സ്വന്തമായി ഒരു വലിയ ഡൗൺലോഡ് ആണ്.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mistral-ന്റെ ചെറിയ മോഡൽ. ഇത് യൂറോപ്യൻ ഭാഷകളിൽ നന്നായി എഴുതുകയും ചിത്രങ്ങൾ വായിക്കുകയും ചെയ്യും. ഇതിന് ഉയർന്ന നിലവാരമുള്ള ഉപകരണം ആവശ്യമാണ്.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">ചിത്രങ്ങളും സ്ക്രീൻഷോട്ടുകളും അവയിലെ വാചകങ്ങളും നന്നായി വായിക്കുന്നു. ഇതിന് ഉയർന്ന നിലവാരമുള്ള ഉപകരണം ആവശ്യമാണ്. ഇതിന്റെ ലൈസൻസ് ഗവേഷണ ആവശ്യങ്ങൾക്ക് മാത്രമേ അനുവദിക്കൂ.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">ഉത്തരം നൽകുന്നതിന് മുൻപ് ചിന്തിക്കുന്ന സമീപകാലത്തെ ഇടത്തരം വലിപ്പമുള്ള മോഡൽ. ഇതിന് ഒരു ഇടത്തരം ശേഷിയുള്ള ഉപകരണം ആവശ്യമാണ്.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">ചെറിയൊരു Qwen3-VL. മിഡ്-റേഞ്ച് ഉപകരണത്തിൽ ഇത് ചിത്രങ്ങളും സ്ക്രീൻഷോട്ടുകളും വായിക്കുന്നു.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">ചിത്രങ്ങളും സ്ക്രീൻഷോട്ടുകളും, അവയിലെ വാചകങ്ങളും വായിക്കുന്നു, ഒപ്പം നന്നായി എഴുതുകയും ചെയ്യുന്നു. ഇതിന് ഉയർന്ന നിലവാരമുള്ള ഉപകരണം ആവശ്യമാണ്.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">ചെറുതും വേഗതയേറിയതും. അടിസ്ഥാനപരമായ ഉപകരണങ്ങളിൽ വേഗത്തിൽ മാറ്റിയെഴുതാൻ ഇത് അനുയോജ്യമാണ്.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">ചിത്രങ്ങൾ വായിക്കാൻ കഴിയുന്ന വളരെ ചെറിയൊരു മോഡൽ. ഇത് ഒരു ചിത്രത്തെ വിവരിക്കുന്നു, എന്നാൽ പലപ്പോഴും സ്ക്രീൻഷോട്ടിലെ വാചകം തെറ്റായി വായിക്കാറുണ്ട്.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">നിർദ്ദേശങ്ങൾ പാലിക്കുന്നതിനും ടൂളുകൾ ഉപയോഗിക്കുന്നതിനുമായി ജെമ്മ 4 E4B-യുടെ എൻവിഡിയയുടെ പുനഃപരിശീലനം. വാചകം മാത്രം, ഇതിന് ശക്തമായ ഒരു ഉപകരണം ആവശ്യമാണ്.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">മൈക്രോസോഫ്റ്റിന്റെ ചെറിയ ഫൈ. ഇതിന്റെ വലിപ്പത്തിന് അനുസരിച്ച് ഇത് നന്നായി എഴുതുകയും ചിന്തിക്കുകയും ചെയ്യുന്നു, പക്ഷേ ഇതിന് ശക്തമായ ഒരു ഉപകരണം ആവശ്യമാണ്.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">അടിസ്ഥാന ഉപകരണങ്ങളിലും പ്രവർത്തിക്കുന്ന ഒരു പൊതു ആവശ്യത്തിനുള്ള മോഡൽ.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">1B-ൽ താഴെയുള്ള മോഡലുകളേക്കാൾ വ്യക്തമായി മികച്ചതാണ്. ഇതിന് മിഡ്-റേഞ്ച് ഉപകരണം ആവശ്യമാണ്.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">സമീപകാലത്തെ ഒരു ചെറിയ മോഡൽ. അതിന്റെ വലുപ്പത്തിന് അനുസരിച്ച് ഉയർന്ന നിലവാരമുള്ളതാണ്.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">വളരെ ചെറുതും വേഗതയേറിയതും. പെട്ടെന്നുള്ള തിരുത്തിയെഴുത്തുകൾക്ക് ഇത് നല്ലതാണ്, എന്നാൽ ഇതിന്റെ യുക്തി പരിമിതമാണ്.</string>
     <string name="core_intel_llm_module_confirm">കീബോർഡിന്റെ AI ഭാഗം ഡൗൺലോഡ് ചെയ്യുന്നതിന് മുമ്പ് ഗൂഗിൾ പ്ലേയ്ക്ക് നിങ്ങളുടെ അനുമതി ആവശ്യമാണ്. WM കീബോർഡിന്റെ ക്രമീകരണങ്ങൾ തുറക്കുക, അത് ചോദിക്കും.</string>
     <string name="core_intel_llm_module_downloading">കീബോർഡിന്റെ AI ഭാഗം Google Play-യിൽ നിന്ന് ഡൗൺലോഡ് ചെയ്യുന്നു. അല്പസമയത്തിന് ശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="core_intel_llm_module_downloading_sized">കീബോർഡിന്റെ AI ഭാഗം ഡൗൺലോഡ് ചെയ്യപ്പെടുന്നു: %%2$ൽ %1$s. പൂർത്തിയാകുമ്പോൾ വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="core_intel_llm_module_failed">കീബോർഡിൻ്റെ AI ഭാഗം Google Play-ക്ക് ഡൗൺലോഡ് ചെയ്യാനായില്ല (%1$d പിഴവ്). കണക്ഷനും ലഭ്യമായ സ്ഥലവും പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക. GitHub ബിൽഡിൽ Play ഇല്ലാതെ ഇത് ഉൾപ്പെടുത്തിയിട്ടുണ്ട്.</string>
     <string name="core_intel_llm_module_restart">AI ഭാഗം ഇൻസ്റ്റാൾ ചെയ്തു കഴിഞ്ഞു. അത് ഉപയോഗിക്കാൻ കീബോർഡ് അടച്ച് വീണ്ടും തുറക്കുക.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-ബിറ്റ്, ലളിതമായ ലേഔട്ടിൽ. ഒരു സ്നാപ്ഡ്രാഗൺ NPU-ന് പ്രവർത്തിപ്പിക്കാൻ കഴിയുന്ന 4-ബിറ്റ് ഫയലാണിത്. CPU അല്ലെങ്കിൽ GPU-ൽ ഇത് Q4_K_M-നേക്കാൾ അൽപ്പം മോശമായി എഴുതുന്നു, അതിന് ഒരേ വലുപ്പമാണ് ഉള്ളത്.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, ഈ ഫോർമാറ്റിനായി ലിക്വിഡ് എഐ പരിശീലിപ്പിച്ചതാണ്, അതിനാൽ ഒരു സാധാരണ Q4_0-നേക്കാൾ മോഡലിന്റെ ഗുണനിലവാരം ഇത് കൂടുതൽ നിലനിർത്തുന്നു. സ്നാപ്ഡ്രാഗൺ എൻപിയുവിന് പ്രവർത്തിപ്പിക്കാൻ കഴിയുന്ന 4-ബിറ്റ് ഫയലാണിത്.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-ബിറ്റ്, ഏറ്റവും പ്രധാപ്പപ്പെട്ട ഇടങ്ങളിൽ കൂടുതൽ വിശദാംശങ്ങൾ നിലനിർത്തിയിരിക്കുന്നു. സിപിയുവിലും ജിപിയുവിലും അതിന്റെ വലിപ്പത്തിന് ഏറ്റവും മികച്ച ഗുണനിലവാരം നൽകുന്നു, കൂടാതെ സാധാരണയായി തിരഞ്ഞെടുക്കുന്നതുമാണ്. NPU-ലെ കമ്പ്യൂട്ട് ഉപയോഗിച്ച് ഇത് സിപിയുവിൽ പ്രവർത്തിക്കുന്നു.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-ബിറ്റ്, യഥാർത്ഥ മോഡലിനോട് അടുത്തത്. 4-ബിറ്റ് ഫയലിന്റെ ഇരട്ടി വലിപ്പമുണ്ട്, CPU-ൽ മന്ദഗതിയിലുമാണ്. സ്നാപ്ഡ്രാഗൺ NPU-വിന് ഇത് പ്രവർത്തിപ്പിക്കാൻ കഴിയും.</string>
     <string name="core_intel_llm_tier_experimental_label">പരീക്ഷണാത്മകം</string>
     <string name="core_intel_llm_tier_recommended_label">ശുപാർശ ചെയ്യുന്നത്</string>
     <string name="core_intel_llm_tier_untested_label">പരിശോധിക്കാത്തത്</string>
+    <string name="core_intel_nano_error_background">മുന്നിൽ ഒരു WM കീബോർഡ് സ്ക്രീൻ തുറന്നിരിക്കുമ്പോൾ മാത്രമേ ജെമിനി നാനോ മറുപടി നൽകൂ. ഉത്തരം പൂർത്തിയാകുന്നതുവരെ ഈ സ്ക്രീനിൽ തുടരുക.</string>
+    <string name="core_intel_nano_error_busy">ജെമിനി നാനോ തിരക്കിലാണ്. ഒരു നിമിഷത്തിനുള്ളിൽ വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="core_intel_nano_error_other">ജെമിനി നാനോയ്ക്ക് മറുപടി നൽകാൻ കഴിഞ്ഞില്ല (AICore പിശക് %1$d).</string>
+    <string name="core_intel_nano_error_quota">ജെമിനി നാനോയ്ക്ക് ഈ ആപ്പിന് ഇപ്പോൾ മറുപടി നൽകാൻ കഴിയുന്ന പരിധി ആൻഡ്രോയിഡ് നിജപ്പെടുത്തിയിട്ടുണ്ട്. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="core_intel_nano_error_space">ജെമിനി നാനോ ഡൗൺലോഡ് ചെയ്യാൻ ആവശ്യത്തിന് സൗജന്യ ഇടമില്ല.</string>
+    <string name="core_intel_nano_error_too_large">ജെമിനി നാനോയ്ക്ക് ഈ സന്ദേശം വളരെ വലുതാണ്. ഇത് ചുരുക്കുകയോ പുതിയ ചാറ്റ് ആരംഭിക്കുകയോ ചെയ്യുക.</string>
+    <string name="core_intel_nano_error_unavailable">ഈ ഫോണിൽ ജെമിനി നാനോ ലഭ്യമല്ല.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano-യ്ക്ക് പുതിയ Android AICore ആവശ്യമാണ്. Play Store-ൽ നിന്ന് AICore അപ്‌ഡേറ്റ് ചെയ്‌ത് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="core_intel_npu_runtime_failed_online">കീബോർഡിന്റെ NPU ഭാഗം ഡൗൺലോഡ് ആയില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="core_intel_ocr_download_error_http">ഗിറ്റ്ഹബ് സെർവർ ഫയൽ അയച്ചില്ല. പിശക് കോഡ് HTTP %1$s ആണ്.</string>
     <string name="core_intel_ocr_download_error_interrupted">ഡൗൺലോഡ് ചെയ്യുന്നതിനിടെ കണക്ഷൻ തടസ്സപ്പെട്ടു. വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="core_intel_ocr_download_error_mismatch">ഡൗൺലോഡ് ചെയ്ത ഫയൽ പ്രതീക്ഷിച്ചതല്ല. വീണ്ടും ശ്രമിക്കുക.</string>

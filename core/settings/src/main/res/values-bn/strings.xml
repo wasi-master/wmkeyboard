@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_settings_ai_provider_compatible_label">অন্যান্য পরিষেবা</string>
     <string name="core_settings_ai_provider_on_device_label">আপনার ডিভাইসে</string>
@@ -60,6 +62,8 @@
     <string name="core_settings_glide_lookahead_confident_label">নিশ্চিত হলে</string>
     <string name="core_settings_glide_lookahead_eager_label">আগ্রহী</string>
     <string name="core_settings_glide_lookahead_off_label">বন্ধ</string>
+    <string name="core_settings_glide_pause_letters_alternates_label">দীর্ঘক্ষণ চেপে ধরা অক্ষর</string>
+    <string name="core_settings_glide_pause_letters_flicks_label">অক্ষর ফ্লিক করুন</string>
     <string name="core_settings_glide_picker_any_doubt_label">কোনো সন্দেহ</string>
     <string name="core_settings_glide_picker_close_calls_label">ক্লোজ কল</string>
     <string name="core_settings_glide_picker_every_pause_label">প্রতিটি বিরতিতে</string>

@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">เซิร์ฟเวอร์ Hugging Face ไม่ได้ส่งไฟล์ รหัสข้อผิดพลาดคือ HTTP %1$s</string>
     <string name="core_voice_download_interrupted_error">การเชื่อมต่อหยุดชะงักระหว่างการดาวน์โหลด โปรดลองใหม่อีกครั้งเพื่อดำเนินการต่อจากจุดที่ค้างไว้</string>
     <string name="core_voice_download_space_error">พื้นที่จัดเก็บข้อมูลในอุปกรณ์ของคุณไม่เพียงพอ คุณต้องเพิ่มพื้นที่ว่างประมาณ %1$s MB ก่อน</string>
+    <string name="core_voice_library_failed_online">ไม่สามารถดาวน์โหลดส่วนการพิมพ์ด้วยเสียงแบบออฟไลน์ของแป้นพิมพ์ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองใหม่อีกครั้ง</string>
     <string name="core_voice_model_base_eu_body">โมเดลนี้ใช้ภาษาที่คุณพิมพ์ เช่นเดียวกับโมเดลภาษา 40 ภาษา ครอบคลุมเฉพาะภาษาในยุโรป ดังนั้นขนาดการดาวน์โหลดจึงเล็กลง</string>
     <string name="core_voice_model_base_multi_body">โมเดลนี้สร้างสมดุลระหว่างความแม่นยำและความเร็ว ครอบคลุมทุกภาษาที่ Whisper รู้จัก เลือกโมเดลนี้หากโมเดลขนาดเล็กทำงานช้าเกินไป</string>
     <string name="core_voice_model_base_world_body">โมเดลนี้ใช้ภาษาที่คุณพิมพ์แทนการคาดเดา วลีสั้นๆ จะมีความแม่นยำมากขึ้น เลือกโมเดลนี้เมื่อรายการแสดงภาษาของคุณ</string>

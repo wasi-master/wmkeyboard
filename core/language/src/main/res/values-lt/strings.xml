@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Simboliai, kuriuos kompiuteryje įveda „AltGr“ klavišas, yra pasiekiami paspaudus ir palaikius tuos pačius klavišus.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Raidžių sluoksnyje nebuvo trynimo klavišo. Programa jį pridėjo.</string>
     <string name="core_lang_repair_enter_key_added">Raidžių sluoksnyje nebuvo „Enter“ klavišo. Programa jį pridėjo.</string>
     <string name="core_lang_repair_field_key_deleted">Programa ištrynė skydelio komponentą iš %1$s sluoksnio. Komponentai veikia tik skydelio išdėstyme.</string>
+    <string name="core_lang_repair_group_bad_name">Simbolių grupės %1$s pavadinime yra simbolių, kurie nėra raidės, skaitmenys, _ ir -. Programėlė ją pašalino.</string>
+    <string name="core_lang_repair_group_empty">Simbolių grupėje %1$s nebuvo simbolių. Programėlė ją pašalino.</string>
+    <string name="core_lang_repair_group_trimmed">Simbolių grupė %1$s turėjo %2$d simbolių. Programėlė išsaugo pirmuosius %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Išdėstymas turėjo %1$d simbolių grupes. Programėlė palieka pirmuosius %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">%1$s sluoksnio klavišas reiškia %2$s. Programa privertė jį rašyti %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Klavišas %1$s sluoksnyje nurodė %2$s kaip raides, kurias jis atitinka. Tai nėra raidės, todėl programėlė pavertė jį paprastu klavišu.</string>
     <string name="core_lang_repair_key_span_clamped">Klavišas %1$s sluoksnyje užėmė %2$d eilučių. Programa nustatė, kad jis užimtų %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">%1$s sluoksnio eilutėje buvo %2$d klavišas. Programa palieka pirmuosius %3$d.</item>
         <item quantity="other">%1$s sluoksnio eilutėje buvo %2$d klavišai. Programa palieka pirmuosius %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Kai kurie papildomi eilučių puslapiai sluoksnyje „%1$s“ buvo pašalinti. Jų eilutė dingo, turi aukštą klavišą arba puslapis neturėjo klavišų.</string>
     <string name="core_lang_repair_row_scaled">%1$s sluoksnio eilutė buvo %2$s vienetų pločio. Programėlė sumažino klavišus, kad eilutė tilptų.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s sluoksnyje buvo %2$d eilutė. Programa palieka pirmąsias %3$d.</item>
         <item quantity="other">%1$s sluoksnyje buvo %2$d eilučių. Programa palieka pirmąsias %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Įvesties taisyklėje %1$d yra %2$s, kuri nenurodo grupės. Programėlė pašalino taisyklę.</string>
+    <string name="core_lang_repair_rule_empty">Spausdinimo taisyklė %1$d neturėjo šablono. Programėlė ją pašalino.</string>
+    <string name="core_lang_repair_rule_no_slot">Rašymo taisyklė %1$d įrašo %2$s, kurios neatitinka jos šablonas. Programėlė pašalino taisyklę.</string>
+    <string name="core_lang_repair_rule_set_unknown">Šioje programėlės versijoje nėra taisyklių rinkinio, vadinamo %1$s. Programėlė jį pašalino iš maketo.</string>
+    <string name="core_lang_repair_rule_too_long">Rinkimo taisyklė %1$d atitiko daugiau nei %2$d simbolių. Programėlė ją pašalino.</string>
+    <string name="core_lang_repair_rule_uneven_map">Rašymo taisyklė %1$d susieja %2$s, o pirmoje grupėje yra mažiau simbolių nei antrojoje. Programėlė pašalino taisyklę.</string>
+    <string name="core_lang_repair_rule_unknown_group">Rašymo taisyklė %1$d naudoja grupę %2$s, kurios išdėstymas neturi. Programėlė pašalino taisyklę.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Makete buvo %1$d rašybos taisyklė. Programėlė palieka pirmąsias %2$d.</item>
+        <item quantity="other">Makete buvo %1$d rašybos taisyklių. Programėlė palieka pirmąsias %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Raidžių sluoksnyje nebuvo tarpo klavišo. Programa jį pridėjo.</string>
     <string name="core_lang_repair_unknown_key_deleted">Programa ištrynė klavišą %1$s sluoksnyje. Jo veiksmas „%2$s“ nežinomas.</string>

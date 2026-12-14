@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">あなたの検出</string>
+    <string name="core_content_clip_entity_custom_tag">一致</string>
     <string name="core_content_clip_entity_email_label">メールアドレス</string>
     <string name="core_content_clip_entity_email_tag">メール</string>
     <string name="core_content_clip_entity_otp_label">ワンタイムコード</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">等幅</string>
     <string name="core_content_selection_macro_chat_strike">取り消し線</string>
     <string name="core_content_selection_macro_colour">色</string>
+    <string name="core_content_selection_macro_convert_script">スクリプトを変換</string>
     <string name="core_content_selection_macro_copy">コピー</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">数字</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">共有</string>
     <string name="core_content_selection_macro_sms">メッセージ</string>
     <string name="core_content_selection_macro_snippet">スニペット</string>
+    <string name="core_content_selection_macro_stats">カウント</string>
     <string name="core_content_selection_macro_strip_trackers">トラッカーを削除</string>
     <string name="core_content_selection_macro_switch_script">スクリプトを切り替える</string>
     <string name="core_content_selection_macro_time_zones">タイムゾーン</string>

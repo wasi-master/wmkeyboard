@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Strežnik Hugging Face ni poslal datoteke. Koda napake je HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Povezava je bila med prenosom prekinjena. Poskusite znova, da nadaljujete tam, kjer se je ustavilo.</string>
     <string name="core_voice_download_space_error">V vaši napravi ni dovolj prostora za shranjevanje. Najprej morate sprostiti približno %1$s MB.</string>
+    <string name="core_voice_library_failed_online">Del tipkovnice za glasovno tipkanje brez povezave ni bil prenesen. Preverite povezavo in poskusite znova.</string>
     <string name="core_voice_model_base_eu_body">Ta model uporablja jezik, v katerem tipkate, enako kot model za 40 jezikov. Zajema le evropske jezike, zato je prenos manjši.</string>
     <string name="core_voice_model_base_multi_body">Ta model uravnoteži natančnost in hitrost. Pokriva vse jezike, ki jih pozna Whisper. Izberite ga, če je model Small prepočasen.</string>
     <string name="core_voice_model_base_world_body">Ta model uporablja jezik, v katerem tipkate, namesto ugibanja. Kratke fraze postanejo veliko bolj zanesljive. Izberite ga, ko je na seznamu vaš jezik.</string>

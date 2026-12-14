@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Додати</string>
     <string name="common_auto">Автоматично</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Встановити</string>
     <string name="common_installing">Встановлення…</string>
     <string name="common_loading">Завантаження…</string>
+    <string name="common_module_failed_data_saving">Економія трафіку зупинила завантаження необхідної частини. Перемкніться на Wi-Fi або вимкніть економію трафіку та повторіть спробу.</string>
+    <string name="common_module_failed_github_action">Випуски GitHub</string>
+    <string name="common_module_failed_no_space">На телефоні недостатньо місця для завантаження необхідної частини. Звільніть трохи місця та спробуйте знову.</string>
+    <string name="common_module_failed_not_in_build">Ця збірка не містить необхідної для цього частини та не може її завантажити.</string>
+    <string name="common_module_failed_not_on_server">Потрібна частина відсутня на сервері для цієї версії (HTTP %1$s), тому повторна спроба не допоможе. Оновіть додаток і повідомте про це, якщо найновіша версія робить те саме.</string>
+    <string name="common_module_failed_online">Необхідний компонент не завантажено. Перевірте підключення та спробуйте знову.</string>
+    <string name="common_module_failed_play">Google Play не зміг завантажити необхідну частину (помилка %1$s). Спробуйте пізніше; якщо помилка повторюється, збірка з GitHub завантажує її без Play.</string>
+    <string name="common_module_failed_play_busy">Google Play зайнятий іншим завантаженням для WM Keyboard (помилка %1$s). Спробуйте ще раз, коли він завершиться; в розділі «Параметри › Про пристрій › Сховище › Модулі Play Store» показано, що він має.</string>
+    <string name="common_module_failed_play_confirm">Google Play хоче вашого дозволу перед завантаженням потрібного компонента. Відкрийте налаштування клавіатури WM, і вона запитає.</string>
+    <string name="common_module_failed_play_denied">Google Play відхилив завантаження звідси (помилка %1$s). Відкрийте налаштування клавіатури WM Keyboard і повторіть спробу там, де Play це дозволяє.</string>
+    <string name="common_module_failed_play_module">У Google Play немає копії частини, необхідної для цієї версії на цьому телефоні (помилка %1$s), тому повторна спроба не допоможе. Оновіть WM Keyboard з магазину Play Store або встановіть збірку з GitHub.</string>
+    <string name="common_module_failed_play_not_owned">Google Play відмовився встановлювати частину, необхідну для цього на цьому телефоні (помилка %1$s). Це трапляється на деяких телефонах, навіть якщо WM Keyboard завантажено з Play Store, і додаток не може це виправити. Випуск WM Keyboard на GitHub завантажує ці частини самостійно, без Play. Android може попросити вас видалити цю копію перед встановленням, що призведе до видалення ваших даних, тому спочатку зробіть резервну копію в меню \"Резервне копіювання та відновлення\". Отримайте її на https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Додаток Play Store на цьому телефоні відсутній, вимкнений або занадто застарілий для завантаження необхідного компонента (помилка %1$s). Оновіть додаток Play Store та увійдіть у систему, або встановіть збірку з GitHub, яка не потребує Play.</string>
+    <string name="common_module_failed_server">Сервер завантаження відповів помилкою (HTTP %1$s). Спробуйте ще раз згодом. Якщо ви встановили дзеркало GitHub у розділі «Параметри» › «Конфіденційність» › «Завантаження», спробуйте без нього.</string>
+    <string name="common_module_failed_wrong_file">Необхідний для цього компонент завантажився, але це був не той файл, якого очікували, тому його було видалено. Спробуйте ще раз. Якщо це повториться, очистьте дзеркало GitHub у розділі «Налаштування» › «Конфіденційність» › «Завантаження» або спробуйте іншу мережу.</string>
     <string name="common_more">Більше</string>
     <string name="common_next">Далі</string>
     <string name="common_none">Немає</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Завантаження</string>
     <string name="common_notify_channel_keyboard_body">Постійний запис у шторці для відображення клавіатури та її відкріплення. Тільки коли ви її вмикаєте.</string>
     <string name="common_notify_channel_keyboard_title">Керування клавіатурою</string>
+    <string name="common_notify_channel_missed_body">Будильник, який спрацював, але ніхто на нього не відповів. Він залишається, доки ви його не скинете.</string>
+    <string name="common_notify_channel_missed_title">Пропущені нагадування</string>
     <string name="common_notify_channel_send_body">Завантаження файлів або відправлення за допомогою інструменту передачі завершилося, поки клавіатура була прихована. Додано посилання для копіювання та файл, надісланий з пристрою поруч.</string>
     <string name="common_notify_channel_send_title">Надсилання та отримання файлів</string>
+    <string name="common_notify_channel_snoozed_body">Відкладений вами будильник із зазначенням часу його наступного спрацьовування та кнопкою завершення відкладення.</string>
+    <string name="common_notify_channel_snoozed_title">Відкладені нагадування</string>
     <string name="common_notify_channel_stopwatch_body">Секундомір під час роботи або паузи, з кнопками для кіл, пауз і скидання.</string>
     <string name="common_notify_channel_stopwatch_title">Секундомір</string>
     <string name="common_notify_channel_updates_body">Нова версія для встановлення, оновлення, що чекає на ваше натискання кнопки встановлення, і підтвердження після того, як його буде встановлено.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Служба спеціальних можливостей для розділеного екрана</string>
     <string name="common_special_access_system_buttons_body">Android дозволяє іншій програмі робити знімок екрана, повертатися назад або відкривати недавні програми, шухляду додатків, панель сповіщень чи швидкі налаштування лише через службу спеціальних можливостей. Коли цю службу ввімкнено, інструмент знімка екрана та плавна кнопка натискають ці системні кнопки за вас, такі ж самі, як і власна навігація та панель Android. Знімок екрана зберігається туди, куди потрапляє будь-який знімок екрана. Служба не робить нічого в будь-який інший час. Вона не читає екран, не стежить за тим, що ви вводите, і нічого не зберігає. Екран спеціальних можливостей Android попереджає про все, що може зробити подібна служба. Ця лише натискає системну кнопку, коли ви її про це попросите.</string>
     <string name="common_special_access_system_buttons_title">Служба спеціальних можливостей для системних кнопок</string>
+    <string name="common_special_access_touch_mouse_body">Режим миші інструмента тачпеда малює вказівник над додатком і натискає там, куди він вказує. Android дозволяє іншому додатку торкатися екрана за вас лише через службу спеціальних можливостей, якщо для клавіатури не налаштовано Shizuku або root. Коли цю службу ввімкнено, клік, прокручування або перетягування на тачпаді перетворюється на торкання, проведення або утримане торкання на вказівнику, а служба нічого не робить в інший час. Вона не читає екран, не стежить за тим, що ви вводите, і нічого не зберігає: клавіатура вже знає, де її власний вказівник. Екран спеціальних можливостей Android попереджає про все, що може зробити така служба. Ця служба лише торкається екрана там, куди ви вказуєте, коли ви натискаєте.</string>
+    <string name="common_special_access_touch_mouse_title">Служба спеціальних можливостей для сенсорної миші</string>
     <string name="common_special_access_usage_body">Завдяки доступу до використання клавіатура записує, який додаток був відкритий, коли ви щось копіювали. Вона показує цей додаток, коли ви натискаєте і утримуєте кліп. Клавіатура зчитує активний додаток лише в момент копіювання. Вона не зчитує вашу історію або час, проведений у додатку. Клавіатура зберігає відповідь разом із кліпом лише на вашому пристрої. Жодна інформація про використання додатків не залишає ваш пристрій. Це налаштування є необов\'язковим. Воно залишається вимкненим, доки ви його не ввімкнете.</string>
     <string name="common_special_access_usage_title">Доступ до використання для додатків-джерел буфера обміну</string>
     <string name="common_type_setting_value_desc">Введіть значення для %1$s</string>

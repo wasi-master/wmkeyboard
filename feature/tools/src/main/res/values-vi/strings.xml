@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">Nhà cung cấp AI đã kết thúc phản hồi với một lỗi</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" không nằm trong danh sách: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" không phải là ngôn ngữ mà trình dịch biết. Hãy sử dụng mã ngôn ngữ như en, bn hoặc fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" không phải là đơn vị mà bộ chuyển đổi nhận biết.</string>
     <string name="ftools_ai_tool_weather_no_place">Không có địa điểm nào được cung cấp và người dùng chưa lưu địa điểm nào trong công cụ thời tiết. Hãy hỏi người dùng địa điểm họ muốn nói đến.</string>
+    <string name="ftools_mcp_auth_no_pkce">Dịch vụ đăng nhập của máy chủ này không cung cấp tính năng đăng nhập bảo mật (PKCE) mà bàn phím cần.</string>
+    <string name="ftools_mcp_auth_no_registration">Dịch vụ đăng nhập của máy chủ này chỉ chấp nhận các ứng dụng đã được đăng ký trước với máy chủ đó. Nếu máy chủ cung cấp mã thông báo hoặc khóa, hãy thêm một mã làm tiêu đề thay thế.</string>
+    <string name="ftools_mcp_auth_no_server">Máy chủ này yêu cầu đăng nhập, nhưng không tìm thấy dịch vụ đăng nhập của máy chủ đó.</string>
+    <string name="ftools_mcp_auth_not_needed">Máy chủ này không yêu cầu đăng nhập. Nếu máy chủ yêu cầu mã thông báo hoặc khóa, hãy thêm nó làm tiêu đề.</string>
+    <string name="ftools_mcp_confirm_title">Máy chủ hỏi</string>
     <string name="ftools_mcp_declined">Người dùng không cho phép cuộc gọi này. Không gọi lại công cụ này trong câu trả lời này. Hãy trả lời mà không cần nó và cho biết những gì bạn không thể thực hiện.</string>
     <string name="ftools_mcp_empty">Công cụ đã chạy nhưng không trả về kết quả nào.</string>
+    <string name="ftools_mcp_error_needs_input">Máy chủ yêu cầu thêm thông tin đầu vào và bàn phím chưa thể cung cấp.</string>
     <string name="ftools_mcp_error_no_version">Máy chủ này sử dụng phiên bản MCP mới hơn phiên bản mà bàn phím nhận biết.</string>
     <string name="ftools_mcp_error_not_mcp">Địa chỉ này không phản hồi như một máy chủ MCP. Kiểm tra địa chỉ và loại.</string>
     <string name="ftools_mcp_error_server">Máy chủ đã gửi một lỗi: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Máy chủ này yêu cầu bạn đăng nhập và bàn phím chưa thể thực hiện việc đó. Nếu máy chủ cung cấp mã thông báo hoặc khóa, hãy thêm một khóa dưới dạng tiêu đề.</string>
+    <string name="ftools_mcp_input_question">Công cụ %1$s cần thêm thông tin từ người dùng trước khi có thể hoàn thành.\n\n      %2$s\n\n      Hỏi người dùng điều này trong câu trả lời của bạn và đừng tự điền vào. Sau khi họ trả lời, hãy gọi lại %1$s với các đối số tương tự cộng với \"_mcp_input\": %3$s, với câu trả lời của họ thay thế cho các giá trị. Nếu họ nói không, hãy đặt \"decline\" thay cho đối tượng.</string>
     <string name="ftools_mcp_omitted">[công cụ cũng đã gửi lại nội dung bạn không thể đọc ở đây: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Mở một trang cho máy chủ</string>
     <string name="ftools_mcp_reason_declined">Bạn đã không cho phép</string>
     <string name="ftools_mcp_reason_stopped">Đã dừng trước khi chạy</string>
     <string name="ftools_mcp_reason_tool_error">Công cụ đã báo cáo lỗi</string>
+    <string name="ftools_mcp_sampling_title">Máy chủ yêu cầu AI của bạn viết</string>
     <string name="ftools_mcp_stopped">Cuộc gọi đã bị hủy trước khi thực hiện.</string>
     <string name="ftools_mcp_tool_error">Công cụ đã báo lỗi: %1$s</string>
     <string name="ftools_mcp_truncated">[câu trả lời tiếp tục sau điểm này và đã bị cắt]</string>

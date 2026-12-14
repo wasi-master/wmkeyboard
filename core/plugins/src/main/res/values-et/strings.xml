@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Sellel pluginal pole enam seda toimingut.</string>
+    <string name="core_plugins_error_no_preview">See plugin ei saa seda faili kuvada.</string>
     <string name="core_plugins_error_no_render">Sellel pistikprogrammil pole render() funktsiooni.</string>
     <string name="core_plugins_error_no_transform">Sellel pistikprogrammil puudub funktsioon transform().</string>
     <string name="core_plugins_error_not_installed">See plugin pole installitud.</string>
     <string name="core_plugins_error_not_ready">Pluginad alles laadivad alla. Proovi hetke pärast uuesti.</string>
+    <string name="core_plugins_error_preview_unreadable">Faili lugemine ebaõnnestus.</string>
+    <string name="core_plugins_error_provider_too_long">Plugina vastus oli liiga pikk.</string>
+    <string name="core_plugins_error_provider_unreadable">Pistikprogrammi vastust ei saanud lugeda.</string>
+    <string name="core_plugins_error_runtime_failed_online">Pistikprogrammi käituskeskkond ei laadinud alla. Kontrollige ühendust ja proovige uuesti.</string>
     <string name="core_plugins_error_script_failed">Skript nurjus.</string>
     <string name="core_plugins_error_script_missing">Selle pistikprogrammi skript puudub.</string>
     <string name="core_plugins_error_turned_off">See pistikprogramm on välja lülitatud.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">See plugin saab luua ühenduse serveriga, mille sisestate selle sätetesse, kui see server on teie kohalikus võrgus: aadress nagu 192.168.1.20, ühesõnaline nimi või nimi, mis lõpeb .local, .lan või .home.arpa-ga. See võib seal kasutada tavalist http-d ja tavalise http korral saab iga teine ​​selle võrgu kasutaja lugeda saadetavat teavet, sealhulgas paroole ja lubasid.</string>
     <string name="core_plugins_permission_network_warning">See plugin saab saata andmeid loetletud veebisaitidele ja need veebisaidid näevad teie IP-aadressi. Kõik, mida te pluginale annate, saab sinna saata.</string>
     <string name="core_plugins_permission_notifications_label">Kuva märguandeid</string>
+    <string name="core_plugins_permission_previews_label">Faili lugemine, mille avate sellega klaviatuuri failihalduris, et seda kuvada</string>
     <string name="core_plugins_permission_reminders_label">Kuva meeldetuletusi sinu määratud aegadel</string>
     <string name="core_plugins_permission_scan_label">Ava klaviatuuri QR-koodi ja teksti skannerid</string>
     <string name="core_plugins_permission_selection_label">Muuda valitud teksti, kui puudutad mõnda selle toimingutest</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">„%1$s“ lisab valitud tekstile toiminguid, kuid ei küsi luba selle muutmiseks.</string>
     <string name="core_plugins_reject_archive_too_large">„%1$s“ on suurem kui %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">„%1$s“ sisaldab toimingut, mille ID puudub, kordub või ei kehti. Toimingu ID võib koosneda kuni 32 väiketähest, numbrist, sidekriipsust ja alakriipsust.</string>
+    <string name="core_plugins_reject_bad_converter">„%1$s“ pakub failimuundurit ilma failitüüpideta, mida see võtab, laiendust, mida see loob, või valikutega, mis ei ole lüitid või valikud.</string>
     <string name="core_plugins_reject_bad_encoding">„%1$s“ sisaldab skripti, mis ei ole kehtiv UTF-8 tekst.</string>
     <string name="core_plugins_reject_bad_host">„%2$s“ loetleb veebisaidi, mida see WM Keyboardi versioon ei saa lubada: „%1$s“. Veebisaidid on nimed nagu api.example.com või *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Sellel pistikprogrammil on kehtetu ID. ID peab olema 3 kuni 64 tähemärki pikk. ID võib sisaldada väiketähti, numbreid, punkte, sidekriipse ja allkriipse.</string>
     <string name="core_plugins_reject_bad_locale">“%1$s” sisaldab tõlkefaili, mida klaviatuur ei saa lugeda: %2$s. Iga fail kaustas locales/ peab olema keelemärgis, nagu bn.json või pt-BR.json, mis sisaldab teksti JSON-objekti, suurusega kuni 64 KB.</string>
     <string name="core_plugins_reject_bad_module">„%1$s“ sisaldab faili, mida WM Keyboardi see versioon ei saa laadida.</string>
+    <string name="core_plugins_reject_bad_preview">„%1$s“ loetleb faili eelvaate ilma ID või failitüüpideta, kordab mõnda või loetleb rohkem kui 16.</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s” pakub teenusepakkujat loendi jaoks, mida see versioon ei tunne, kordab ühte või pakub rohkem kui kaheksat.</string>
     <string name="core_plugins_reject_bad_setting">Seadmel „%1$s“ on seadistus, millel puudub võti või silt, mis kordab võtit või millel on tüüp, mida see versioon ei saa kuvada.</string>
+    <string name="core_plugins_reject_bad_syntax">„%1$s“ lisab süntaksi värvimise, mida see versioon ei suuda lugeda: grammatika ilma failitüübita, avaldis, mis ei kompileeru, või rohkem kui 16.</string>
     <string name="core_plugins_reject_bad_tool">„%1$s“ sisaldab vigast tööriista märksõna. Märksõna koosneb kuni 16 väiketähest ja numbrist.</string>
     <string name="core_plugins_reject_empty_script">„%1$s“ skript on tühi.</string>
     <string name="core_plugins_reject_lua">„%1$s“ on kirjutatud Lua keeles, mida WM Keyboard enam ei käivita. Otsi selle Pythoni versiooni.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">„%1$s“ ei ütle, mis versioon see on.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” ei oma paneeli ega tegevusi, seega pole tal midagi teha.</string>
     <string name="core_plugins_reject_permission_needs_api_5">„%2$s“ küsib luba „%1$s“, mida saavad kasutada ainult API 5 jaoks kirjutatud pluginad.</string>
+    <string name="core_plugins_reject_previews_need_permission">„%1$s“ kuvab failide eelvaateid, kuid ei küsi eelvaadete luba.</string>
+    <string name="core_plugins_reject_previews_permission_unused">„%1$s“ küsib eelvaadete luba, kuid ei loetle ühtegi faili eelvaadet.</string>
     <string name="core_plugins_reject_script_too_large">„%1$s“ skript on suurem kui %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">„%1$s“ soovib muuta valitud teksti, kuid ei lisa ühtegi toimingut.</string>
     <string name="core_plugins_reject_too_many_actions">„%1$s“ lisab rohkem kui 16 toimingut.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Joonisel oli kuju, mida rakendus ei saa joonistada.</string>
     <string name="core_plugins_ui_repair_no_type">Vidin ei täpsustanud oma tüüpi.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Vidinate loend sisaldas midagi, mis pole vidin.</string>
+    <string name="core_plugins_ui_repair_preview_only">„%1$s“ töötab ainult faili eelvaates.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Vahekaardiribal polnud lehti.</string>
     <string name="core_plugins_ui_repair_text_budget">See pistikprogramm palus joonistada liiga palju teksti. Rakendus jättis osa sellest välja.</string>
     <string name="core_plugins_ui_repair_text_shortened">Mõni tekst oli kuvamiseks liiga pikk. Rakendus lühendas seda.</string>
     <string name="core_plugins_ui_repair_too_deep">Mõned vidinad olid kuvamiseks liiga sügavale pesastatud.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Tabelil oli rohkem veerge kui näidatud %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_options">Kuvatakse ainult esimesed %1$d valikut.</string>
     <string name="core_plugins_ui_repair_too_many_points">Diagrammil oli liiga palju punkte. Joonistatakse ainult esimesed %1$d.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Tabelis oli rohkem ridu kui näidatud %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_series">Diagrammil oli liiga palju jooni. Joonistatud on ainult esimesed %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Joonisel oli liiga palju kujundeid. Joonistatakse ainult esimesed %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Kuvatakse ainult esimesed %1$d vahekaarti.</string>

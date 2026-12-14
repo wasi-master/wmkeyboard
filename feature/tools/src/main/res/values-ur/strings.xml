@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI فراہم کنندہ نے جواب ایک خرابی کے ساتھ ختم کیا</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" ان میں سے نہیں ہے: %2$s۔</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" ایسی زبان نہیں ہے جسے مترجم جانتا ہو۔ en، bn یا fr جیسا زبان کا کوڈ استعمال کریں۔</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" کنورٹر کے لیے کوئی معلوم یونٹ نہیں ہے۔</string>
     <string name="ftools_ai_tool_weather_no_place">کوئی جگہ نہیں دی گئی، اور صارف نے موسم کے ٹول میں کوئی جگہ محفوظ نہیں کی ہے۔ صارف سے پوچھیں کہ ان کی مراد کون سی جگہ ہے۔</string>
+    <string name="ftools_mcp_auth_no_pkce">اس سرور کی سائن ان سروس وہ محفوظ سائن ان (PKCE) پیش نہیں کرتی جس کی کی بورڈ کو ضرورت ہے۔</string>
+    <string name="ftools_mcp_auth_no_registration">اس سرور کی سائن ان سروس صرف اس کے ساتھ پہلے سے رجسٹرڈ ایپس کو قبول کرتی ہے۔ اگر یہ ٹوکن یا کیز جاری کرتا ہے، تو اس کے بجائے ایک کو ہیڈر کے طور پر شامل کریں۔</string>
+    <string name="ftools_mcp_auth_no_server">یہ سرور سائن ان کے لیے کہتا ہے، لیکن اس کی سائن ان سروس نہیں مل سکی۔</string>
+    <string name="ftools_mcp_auth_not_needed">اس سرور نے سائن ان نہیں مانگا۔ اگر یہ ٹوکن یا کلید چاہتا ہے، تو اسے بطور ہیڈر شامل کریں۔</string>
+    <string name="ftools_mcp_confirm_title">سرور پوچھتا ہے</string>
     <string name="ftools_mcp_declined">صارف نے اس کال کی اجازت نہیں دی۔ اس جواب میں اس ٹول کو دوبارہ کال نہ کریں۔ اس کے بغیر جواب دیں، اور بتائیں کہ آپ کیا نہیں کر سکے۔</string>
     <string name="ftools_mcp_empty">ٹول چلا اور کچھ واپس نہیں بھیجا۔</string>
+    <string name="ftools_mcp_error_needs_input">سرور نے مزید ان پٹ مانگا ہے، اور کی بورڈ ابھی اسے نہیں دے سکتا۔</string>
     <string name="ftools_mcp_error_no_version">یہ سرور MCP کا ایک نیا ورژن استعمال کر رہا ہے جو کی بورڈ نہیں جانتا۔</string>
     <string name="ftools_mcp_error_not_mcp">اس پتے نے MCP سرور کی طرح جواب نہیں دیا۔ پتے اور قسم کو چیک کریں۔</string>
     <string name="ftools_mcp_error_server">سرور نے ایک خرابی بھیجی: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">اس سرور کو آپ کے سائن ان کرنے کی ضرورت ہے، اور کی بورڈ ابھی ایسا نہیں کر سکتا۔ اگر سرور ٹوکن یا کیز دیتا ہے، تو ایک کو ہیڈر کے طور پر شامل کریں۔</string>
+    <string name="ftools_mcp_input_question">ختم کرنے سے پہلے ٹूल %1$s کو صارف سے مزید معلومات کی ضرورت ہے۔\n\n      %2$s\n\n      اپنے جواب میں صارف سے اس بارے میں پوچھیں، اور اسے خود پُر نہ کریں۔ ایک بار جب وہ جواب دے دیں، تو اسی آرگیومنٹس کے ساتھ دوبارہ %1$s کو کال کریں اور \"_mcp_input\": %3$s شامل کریں، جس میں اقدار کی جگہ ان کے جوابات ہوں۔ اگر وہ انکار کریں، تو آब्جیکٹ کی جگہ \"decline\" درج کریں۔</string>
     <string name="ftools_mcp_omitted">[ٹول نے ایسا مواد بھی واپس بھیجا جسے آپ یہاں نہیں پڑھ سکتے: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">سرور کے لیے ایک صفحہ کھولیں</string>
     <string name="ftools_mcp_reason_declined">آپ نے اس کی اجازت نہیں دی</string>
     <string name="ftools_mcp_reason_stopped">چلنے سے پہلے رک گیا</string>
     <string name="ftools_mcp_reason_tool_error">ٹول نے ایک خرابی کی اطلاع دی</string>
+    <string name="ftools_mcp_sampling_title">سرور آپ کے AI سے لکھنے کو کہتا ہے</string>
     <string name="ftools_mcp_stopped">کال چلنے سے پہلے ہی منسوخ کر دی گئی تھی۔</string>
     <string name="ftools_mcp_tool_error">ٹول نے ایک خرابی کی اطلاع دی: %1$s</string>
     <string name="ftools_mcp_truncated">[جواب اس مقام سے آگے جاری ہے اور اسے کاٹ دیا گیا تھا]</string>

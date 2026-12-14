@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Hugging Face netþjónninn sendi ekki skrána. Villukóðinn er HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Tengingin rofnaði meðan á niðurhali stóð. Reyndu aftur til að halda áfram þar sem frá var horfið.</string>
     <string name="core_voice_download_space_error">Ekki er nægt geymslupláss á tækinu þínu. Þú verður að losa um u.þ.b. %1$s MB fyrst.</string>
+    <string name="core_voice_library_failed_online">Raddritunarhluti lyklaborðsins án nettengingar náði ekki að hlaðast niður. Athugaðu tenginguna og reyndu aftur.</string>
     <string name="core_voice_model_base_eu_body">Þetta líkan notar tungumálið sem þú skrifar á, sama og 40 tungumála líkanið. Það nær aðeins yfir evrópsk tungumál, svo niðurhalið er minna.</string>
     <string name="core_voice_model_base_multi_body">Þetta líkan jafnar nákvæmni og hraða. Það nær yfir öll tungumál sem Whisper þekkir. Veldu það ef litla líkanið er of hægt.</string>
     <string name="core_voice_model_base_world_body">Þetta líkan notar tungumálið sem þú skrifar á í stað þess að giska. Stuttar setningar verða mun áreiðanlegri. Veldu það þegar listinn inniheldur tungumálin þín.</string>

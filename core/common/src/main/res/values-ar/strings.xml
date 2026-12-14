@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">إضافة</string>
     <string name="common_auto">تلقائي</string>
@@ -46,6 +48,21 @@
     <string name="common_install">تثبيت</string>
     <string name="common_installing">جاري التثبيت...</string>
     <string name="common_loading">جاري التحميل...</string>
+    <string name="common_module_failed_data_saving">أدى توفير البيانات إلى إيقاف تنزيل الجزء المطلوب لهذا الغرض. انتقل إلى شبكة Wi-Fi أو أوقف تشغيل توفير البيانات، ثم حاول مرة أخرى.</string>
+    <string name="common_module_failed_github_action">إصدارات GitHub</string>
+    <string name="common_module_failed_no_space">نفدت مساحة الهاتف عند تنزيل الجزء الذي يحتاجه هذا. وفر بعض المساحة ثم حاول مرة أخرى.</string>
+    <string name="common_module_failed_not_in_build">هذا الإصدار لا يتضمن الجزء الذي يحتاجه هذا العنصر، ولا يمكن تنزيله.</string>
+    <string name="common_module_failed_not_on_server">الجزء المطلوب غير متوفر على الخادم لهذا الإصدار (HTTP %1$s)، لذا لن تنجح إعادة المحاولة. قم بتحديث التطبيق، وأبلغ عن المشكلة إذا واجهتك في أحدث إصدار.</string>
+    <string name="common_module_failed_online">لم يتم تنزيل الجزء المطلوب. تحقق من الاتصال ثم حاول مرة أخرى.</string>
+    <string name="common_module_failed_play">تعذر على Google Play تنزيل الجزء الذي يحتاجه هذا (خطأ %1$s). حاول مرة أخرى لاحقاً؛ وإذا استمر الفشل، يقوم إصدار GitHub بتنزيله بدون متجر Play.</string>
+    <string name="common_module_failed_play_busy">متجر Google Play مشغول بعملية تنزيل أخرى للوحة مفاتيح WM (الخطأ %1$s). حاول مرة أخرى بمجرد انتهائها؛ يوضح قسم الإعدادات › حول › التخزين › وحدات متجر Play ما يحتويه.</string>
+    <string name="common_module_failed_play_confirm">يريد متجر جوجل بلاي موافقتك قبل تنزيل الجزء الذي يحتاجه هذا العنصر. افتح إعدادات لوحة مفاتيح WM وسيطلب ذلك.</string>
+    <string name="common_module_failed_play_denied">رفض متجر Google Play التنزيل من هنا (الخطأ %1$s). افتح إعدادات لوحة مفاتيح WM وحاول مرة أخرى من هناك، حيث يسمح متجر Play بذلك.</string>
+    <string name="common_module_failed_play_module">لا يوجد لدى Google Play نسخة من الجزء الذي تحتاجه هذه الإصدار على هذا الهاتف (الخطأ %1$s)، لذا فإن المحاولة مرة أخرى لن تفيد. قم بتحديث لوحة مفاتيح WM من متجر Play، أو قم بتثبيت إصدار GitHub.</string>
+    <string name="common_module_failed_play_not_owned">رفض متجر Google Play تثبيت الجزء المطلوب لهذا الغرض على هذا الهاتف (الخطأ %1$s). يحدث هذا في بعض الهواتف، حتى عندما تم الحصول على لوحة مفاتيح WM من متجر Play، وهذا ليس شيئاً يمكن للتطبيق إصلاحه. يقوم إصدار GitHub من لوحة مفاتيح WM بتنزيل هذه الأجزاء بنفسه، بدون متجر Play. قد يطلب منك نظام Android إلغاء تثبيت هذه النسخة قبل تثبيتها، مما يؤدي إلى حذف بياناتك، لذا يرجى النسخ الاحتياطي أولاً في قسم النسخ الاحتياطي والاستعادة. احصل عليها من https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">متجر Play غير موجود على هذا الهاتف، أو مطفأ، أو قديم جداً لتنزيل الجزء المطلوب (الخطأ %1$s). يرجى تحديث تطبيق متجر Play وتسجيل الدخول، أو تثبيت إصدار GitHub الذي لا يحتاج إلى Play.</string>
+    <string name="common_module_failed_server">استجاب خادم التنزيل بخطأ (HTTP %1$s). حاول مرة أخرى بعد فترة. إذا قمت تعيين مرآة GitHub في الإعدادات › الخصوصية › التنزيلات، فحاول بدونها.</string>
+    <string name="common_module_failed_wrong_file">الجزء الذي يحتاجه هذا العنصر تم تنزيله، لكنه لم يكن الملف المتوقع، لذلك تم حذفه. حاول مرة أخرى. إذا تكرر الأمر، فقم بمسح مرآة GitHub في الإعدادات › الخصوصية › التنزيلات، أو جرب شبكة أخرى.</string>
     <string name="common_more">المزيد</string>
     <string name="common_next">التالي</string>
     <string name="common_none">لا شيء</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">التنزيلات</string>
     <string name="common_notify_channel_keyboard_body">إدخال دائم في شريط الإشعارات لإظهار لوحة المفاتيح وإلغاء تثبيتها. فقط أثناء تفعيلها.</string>
     <string name="common_notify_channel_keyboard_title">عناصر تحكم لوحة المفاتيح</string>
+    <string name="common_notify_channel_missed_body">منبه رن ولم يكن هناك أحد للإجابة عليه. يبقى حتى تقوم بسحبه لإزالته.</string>
+    <string name="common_notify_channel_missed_title">التنبيهات الفائتة</string>
     <string name="common_notify_channel_send_body">اكتمل تحميل أو تنزيل أداة إرسال الملفات أثناء إخفاء لوحة المفاتيح، مع رابط للنسخ، وملف أرسله جهاز قريب.</string>
     <string name="common_notify_channel_send_title">إرسال واستقبال الملفات</string>
+    <string name="common_notify_channel_snoozed_body">منبه قمت بغفوتة، مع وقت رنينه مرة أخرى وزر لإنهاء الغفوة.</string>
+    <string name="common_notify_channel_snoozed_title">التنبيهات المؤجلة</string>
     <string name="common_notify_channel_stopwatch_body">ساعة التوقيت أثناء تشغيلها أو إيقافها مؤقتاً، مع أزرار للدورات، الإيقاف المؤقت وإعادة الضبط.</string>
     <string name="common_notify_channel_stopwatch_title">ساعة التوقف</string>
     <string name="common_notify_channel_updates_body">إصدار جديد للتثبيت، وتحديث ينتظر منك الضغط على تثبيت، وتأكيد بمجرد تثبيت أحدهما.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">خدمة إمكانية الوصول للشاشة المقسمة</string>
     <string name="common_special_access_system_buttons_body">يسمح نظام أندرويد لتطبيق آخر بالتقاط صورة للشاشة، أو الرجوع للخلف، أو فتح التطبيقات الحديثة، أو درج التطبيقات، أو لوحة الإشعارات، أو الإعدادات السريعة فقط من خلال خدمة إمكانية الوصول. مع تشغيل هذه الخدمة، تقوم أداة لقطة الشاشة والزر العائم بالضغط على أزرار النظام هذه نيابة عنك، وهي نفس الأزرار الموجودة في التنقل ولوحة الإشعارات الخاصة بنظام أندرويد. يتم حفظ لقطة الشاشة في المكان الذي تُحفظ فيه كل لقطة شاشة. لا تقومان الخدمة بأي شيء في أي وقت آخر. فهي لا تقرأ الشاشة، ولا تراقب ما تكتبه ولا تحتفظ بأي شيء. تحذر شاشة إمكانية الوصول في أندرويد من كل ما يمكن أن تفعله خدمة كهذه. وهذه الخدمة تضغط فقط على زر النظام عندما تطلب منها ذلك.</string>
     <string name="common_special_access_system_buttons_title">اآلـــــة الوصول لأزرار النظام</string>
+    <string name="common_special_access_touch_mouse_body">يرسم وضع الماوس لأداة لوحة اللمس مؤشراً فوق التطبيق وينقر في المكان الذي تشير إليه. يتيح نظام أندرويد لتطبيق آخر لمس الشاشة نيابة عنك فقط من خلال خدمة إمكانية الوصول، ما لم يتم إعداد Shizuku أو root للوحة المفاتيح. مع تشغيل هذه الخدمة، تصبح النقر أو التمرير أو السحب على لوحة اللمس نقرة أو تمريرة سريعة أو لمسة معلقة عند المؤشر، ولا تقوم الخدمة بشيء في أي وقت آخر. فهي لا تقرأ الشاشة، ولا تراقَب ما تكتبه ولا تحتفظ بشيء: لوحة المفاتيح تعرف مسبقاً مكان مؤشرها الخاص. تحذر شاشة إمكانية الوصول في أندرويد من كل ما يمكن أن تفعلة خدمة كهذه. وهذه الخدمة تلمس الشاشة فقط حيث تشير، عندما تنقر.</string>
+    <string name="common_special_access_touch_mouse_title">خدمة إمكانية الوصول لماوس اللمس</string>
     <string name="common_special_access_usage_body">مع الوصول إلى الاستخدام، تسجل لوحة المفاتيح التطبيق الذي كان في المقدمة عند نسخ شيء ما. وتظهر ذلك التطبيق عند الضغط مع الاستمرار على القصاصة. تقرأ لوحة المفاتيح التطبيق الأمامي فقط في لحظة النسخ. وهي لا تقرأ سجلك أو وقتك في أي تطبيق. تحتفظ لوحة المفاتيح بالإجابة مع القصاصة على جهازك فقط. لا يغادر أي شيء يتعلق باستخدام التطبيق جهازك. الإعداد اختياري ويظل متوقفًا عن التشغيل حتى تقوم بتفعيله.</string>
     <string name="common_special_access_usage_title">إذن الوصول إلى الاستخدام لتطبيقات مصدر الحافظة</string>
     <string name="common_type_setting_value_desc">اكتب قيمة لـ %1$s</string>

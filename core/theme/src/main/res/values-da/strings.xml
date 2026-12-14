@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">Aurora</string>
     <string name="core_theme_builtin_berry_label">Bær</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">Vanddråbe</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">Kugler mørk</string>
     <string name="core_theme_builtin_droplet_orbs_label">Kugler</string>
+    <string name="core_theme_builtin_expressive_dark_label">Udtryksfuld mørk</string>
+    <string name="core_theme_builtin_expressive_label">Udtryksfuld</string>
     <string name="core_theme_builtin_facet_label">Facet</string>
     <string name="core_theme_builtin_forest_label">Skov</string>
     <string name="core_theme_builtin_frost_label">Frost</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">Blød</string>
     <string name="core_theme_builtin_sunset_drift_label">Solnedgangsdrift</string>
     <string name="core_theme_builtin_sunset_label">Solnedgang</string>
+    <string name="core_theme_builtin_swell_label">Swell</string>
     <string name="core_theme_clink_dropped_effect">Temaet har en bevægelig baggrund i Clink. Dette tastatur viser baggrunden stille.</string>
     <string name="core_theme_clink_dropped_material">Clink gengiver dette tema med sin egen finish, f.eks. metal, stof, glasur eller ophøjede tastaturknapper. Her har tasterne deres farver på en jævn overflade.</string>
     <string name="core_theme_clink_dropped_pictures">Temaet bruger et billede i Clink, men en Clink-temafil indeholder ikke billederne. Tilføj et i tema-editoren.</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">Blokke</string>
     <string name="core_theme_family_dot_matrix_label">Punktmatrix</string>
     <string name="core_theme_family_droplet_label">Dråbe</string>
+    <string name="core_theme_family_expressive_label">Udtryksfuld</string>
     <string name="core_theme_family_frost_label">Frost</string>
     <string name="core_theme_family_gradient_label">Gradienter</string>
     <string name="core_theme_family_ocean_label">Skumring</string>

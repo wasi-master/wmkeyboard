@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Lisa</string>
     <string name="common_auto">Automaatne</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Installi</string>
     <string name="common_installing">Installimine...</string>
     <string name="common_loading">Laadimine...</string>
+    <string name="common_module_failed_data_saving">Andmesalvestus hoidis selleks vajaliku osa allalaadimist tagasi. Lülituge Wi-Fi-le või lülitage andmesalvestus välja ja proovige uuesti.</string>
+    <string name="common_module_failed_github_action">GitHubi väljalasked</string>
+    <string name="common_module_failed_no_space">Selleks vajaliku osa allalaadimiseks sai telefonis ruum otsa. Vabastage ruumi ja proovige uuesti.</string>
+    <string name="common_module_failed_not_in_build">See järg ei sisalda selleks vajalikku osa ja seda ei saa alla laadida.</string>
+    <string name="common_module_failed_not_on_server">Selleks vajalik osa pole selle versiooni jaoks serveris (HTTP %1$s), seega uuesti proovimine ei aita. Värskendage rakendust ja andke teada, kui uusim versioon teeb sama.</string>
+    <string name="common_module_failed_online">Vajalikku osa ei saanud alla laadida. Kontrollige ühendust ja proovige uuesti.</string>
+    <string name="common_module_failed_play">Google Play ei saanud selleks vajalikku osa alla laadida (viga %1$s). Proovige hiljem uuesti; kui see ikka ebaõnnestub, laadib GitHubi versioon selle alla ilma Playta.</string>
+    <string name="common_module_failed_play_busy">Google Play on hõivatud WM-klaviatuuri teise allalaadimisega (viga %1$s). Proovige uuesti, kui see on lõpetatud; jaotis Seaded › Teave › Salvestusruum › Play poe moodulid näitab, mis seal on.</string>
+    <string name="common_module_failed_play_confirm">Google Play soovib teie nõusolekut enne selleks vajaliku osa allalaadimist. Avage WM-klaviatuuri seaded ja see küsib seda.</string>
+    <string name="common_module_failed_play_denied">Google Play keeldus siit allalaadimisest (tõrge %1$s). Avage WM Keyboardi seaded ja proovige uuesti sealt, kus Play seda lubab.</string>
+    <string name="common_module_failed_play_module">Google Playl puudub selle telefoni jaoks vajalik koopia selle versiooni osast (viga %1$s), seega uuesti proovimine ei aita. Värskendage WM Keyboardi Play poest või installige GitHubi järk.</string>
+    <string name="common_module_failed_play_not_owned">Google Play keeldus selleks vajalikku osa sellesse telefoni installimast (viga %1$s). Seda juhtub mõnel telefonil isegi siis, kui WM Klaviatuur pärineb Play Poest, ja rakenduse abil ei saa seda parandada. WM Klaviatuuri GitHubi väljalase laadib need osad alla ise, ilma Play Store\'ita. Android võib paluda teil selle koopia enne installimist desinstallida, mis kustutab teie andmed, nii et tehke esmalt varukoopia jaotises Varundamine ja taastamine. Hankige see aadressilt https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Sellel telefonil puudub Play poe rakendus, see on välja lülitatud või liiga vana selleks vajaliku osa allalaadimiseks (viga %1$s). Värskendage Play poe rakendust ja logige sisse või installige GitHubi versioon, mis ei vaja Playd.</string>
+    <string name="common_module_failed_server">Allalaadimisserver vastas veaga (HTTP %1$s). Proovi natukese aja pärast uuesti. Kui määrasid seadetes (Seaded › Privaatsus › Allalaadimised) GitHubi peegelserveri, proovi ilma selleta.</string>
+    <string name="common_module_failed_wrong_file">Selleks vajalik osa laaditi alla, kuid see polnud oodatud fail, mistõttu see kustutati. Proovi uuesti. Kui see kordub, tühjenda GitHubi peegel asukohas Seaded › Privaatsus › Allalaadimised või proovi teist võrku.</string>
     <string name="common_more">Veel</string>
     <string name="common_next">Järgmine</string>
     <string name="common_none">Puudub</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Allalaadimised</string>
     <string name="common_notify_channel_keyboard_body">Püsiv kirje teavitusribal klaviatuuri kuvamiseks ja lahtikinnitamiseks. Ainult siis, kui lülitate selle sisse.</string>
     <string name="common_notify_channel_keyboard_title">Klaviatuuri juhtnupud</string>
+    <string name="common_notify_channel_missed_body">Äratus, mis helises ilma, et keegi oleks sellele vastanud. See jääb püsima, kuni te selle ära pühite.</string>
+    <string name="common_notify_channel_missed_title">Vahelejäänud äratused</string>
     <string name="common_notify_channel_send_body">Send-failitööriista üles- või allalaadimine lõpetati ajal, mil klaviatuur oli peidetud, koos lingiga kopeerimiseks ja lähedalasuva seadme saadetud failiga.</string>
     <string name="common_notify_channel_send_title">Failide saatmine ja vastuvõtmine</string>
+    <string name="common_notify_channel_snoozed_body">Edasilükatud äratus, koos uue helisemise aja ja nupuga, mis lõpetab edasilükkamise.</string>
+    <string name="common_notify_channel_snoozed_title">Edasilükatud äratused</string>
     <string name="common_notify_channel_stopwatch_body">Stopper teotab vei on pausil, nuppudega ringiaegade, peatamise ja lähtetamise jaoks.</string>
     <string name="common_notify_channel_stopwatch_title">Stopper</string>
     <string name="common_notify_channel_updates_body">Uus versioon installimiseks, värskendus, mis ootab teie installimiskäsku, ja kinnitus pärast installimist.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Ekraani poolitamise hõlbustusfunktsioon</string>
     <string name="common_special_access_system_buttons_body">Android võimaldab teisel rakendusel teha ekraanipilti, minna tagasi või avada hiljutised rakendused, rakenduste sahtli, teavitusriba või kiirseaded ainult juurdepääsetavusteenuse kaudu. Selle teenuse sisselülitamisel vajutavad ekraanipildi tööriist ja ujuv nupp neid süsteeminuppe teie eest – samu, mida kasutavad Androidi oma navigeerimine ja riba. Ekraanipilt salvestatakse sinna, kuhu ikka. Teenus ei tee muul ajal midagi. See ei loe ekraani, ei vaata, mida te sisestate, ega salvesta midagi. Androidi juurdepääsetavuse kuva hoiatab kõigi toimingute eest, mida selline teenus teha saaks. See konkreetne teenus vajutab süsteeminuppu ainult siis, kui te seda palute.</string>
     <string name="common_special_access_system_buttons_title">Süsteminuppude juurdepääsuteenus</string>
+    <string name="common_special_access_touch_mouse_body">Puuteplaadi tööriista hiirerežiim joonistab rakenduse kohale kursori ja teeb hiirekliki selle osutuspunktis. Android lubab teisel rakendusel ekraani puudutada ainult juurdepääsetavusteenuse kaudu, välja arvatud juhul, kui klaviatuuri jaoks on seadistatud Shizuku või root. Selle teenuse sisselülitamisel muutub puuteplaadil tehtud klõps, kerimine või lohistamine puutepunktis koputuseks, libistamiseks või all hoitud puuteks ja teenus ei tee muul ajal midagi. See ei loe ekraani, ei vaata, mida kirjutate, ega salvesta midagi: klaviatuur teab juba ise, kus selle oma kursor asub. Androidi juurdepääsetavuse kuva hoiatab kõigi toimingute eest, mida selline teenus teha saab. See puudutab ekraani ainult seal, kuhu te osutate, kui te klõpsate.</string>
+    <string name="common_special_access_touch_mouse_title">Puutehiire juurdepääsetavusteenus</string>
     <string name="common_special_access_usage_body">Kasutusõigusega salvestab klaviatuur, milline rakendus oli millegi kopeerimisel esiplaanil. See näitab seda rakendust, kui vajutate ja hoiate lõikepuhvrit. Klaviatuur loeb esiplaanil olevat rakendust ainult kopeerimise hetkel. See ei loe teie ajalugu ega rakenduses veedetud aega. Klaviatuur hoiab vastust koos lõikega ainult teie seadmes. Midagi teie rakenduse kasutamise kohta ei lahku teie seadmest. Seade on valikuline. See jääb väljalülitatuks, kuni te selle sisse lülitate.</string>
     <string name="common_special_access_usage_title">Kasutusõigus lõikelaua allikarakenduste jaoks</string>
     <string name="common_type_setting_value_desc">Sisesta väärtus %1$s jaoks</string>

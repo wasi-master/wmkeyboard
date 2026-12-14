@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Herufi ambazo ufunguo wa AltGr huandika kwenye kompyuta hupatikana kwa kubonyeza na kushikilia funguo zilezile.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Safu ya herufi haikuwa na kitufe cha kufuta. Programu imeongeza kimoja.</string>
     <string name="core_lang_repair_enter_key_added">Safu ya herufi haikuwa na ufunguo wa kuingiza (enter). Programu imeongeza mmoja.</string>
     <string name="core_lang_repair_field_key_deleted">Programu ilifuta kijenzi cha paneli kutoka kwa safu ya %1$s. Vijenzi hufanya kazi tu katika mpangilio wa paneli.</string>
+    <string name="core_lang_repair_group_bad_name">Kundi la herufi %1$s lina jina lenye herufi zingine kando na herufi, nambari, _ na -. Programu imeliondoa.</string>
+    <string name="core_lang_repair_group_empty">Kundi la herufi %1$s halikuwa na herufi. Programu iliondoa.</string>
+    <string name="core_lang_repair_group_trimmed">Kikundi cha herufi %1$s kilikuwa na herufi %2$d. Programu inaweka %3$d za kwanza.</string>
+    <string name="core_lang_repair_groups_trimmed">Mpangilio ulikuwa na vikundi %1$d vya herufi. Programu inahifadhi %2$d ya kwanza.</string>
     <string name="core_lang_repair_key_letters_anchored">Ufunguo katika safu ya %1$s unawakilisha %2$s. Programu imefanya uandike %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Kitufe katika safu ya %1$s kiliorodhesha %2$s kama herufi kinazowakilisha. Hizo si herufi, kwa hivyo programu imekifanya kuwa kitufe cha kawaida.</string>
     <string name="core_lang_repair_key_span_clamped">Kitufe katika safu ya %1$s kilichukua safu mlalo %2$d. Programu imekifanya kichukue %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Safu katika safu ya %1$s ilikuwa na ufunguo %2$d. Programu huhifadhi %3$d ya kwanza.</item>
         <item quantity="other">Safu katika safu ya %1$s ilikuwa na funguo %2$d. Programu huhifadhi %3$d ya kwanza.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Kurasa zingine za ziada za safu kwenye tabaka la %1$s zimeondolewa. Safu yao imetoweka, ina ufunguo mrefu, au ukurasa haukuwa na funguo zozote.</string>
     <string name="core_lang_repair_row_scaled">Safu katika safu ya %1$s ilikuwa na upana wa vitengo %2$s. Programu imefanya funguo kuwa ndogo ili safu hiyo iweze kutoshea.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Tabaka la %1$s lilikuwa na safu %2$d. Programu huhifadhi %3$d ya kwanza.</item>
         <item quantity="other">Tabaka la %1$s lilikuwa na safu %2$d. Programu huhifadhi %3$d ya kwanza.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Sheria ya kuandika %1$d ina %2$s, ambayo haitaji kundi. Programu imeondoa sheria hiyo.</string>
+    <string name="core_lang_repair_rule_empty">Sheria ya kuandika %1$d haikuwa na muundo. Programu iliiondoa.</string>
+    <string name="core_lang_repair_rule_no_slot">Sheria ya uandishi %1$d inaandika %2$s, ambayo muundo wake haulandani. Programu imeondoa sheria hiyo.</string>
+    <string name="core_lang_repair_rule_set_unknown">Toleo hili la programu halina seti ya sheria inayoitwa %1$s. Programu iliiondoa kwenye mpangilio.</string>
+    <string name="core_lang_repair_rule_too_long">Sheria ya kuandika %1$d imelingana na zaidi ya herufi %2$d. Programu imeiondoa.</string>
+    <string name="core_lang_repair_rule_uneven_map">Sheria ya uandishi %1$d inaweka ramani %2$s, na kikundi cha kwanza kina herufi chache kuliko cha pili. Programu iliondoa sheria hiyo.</string>
+    <string name="core_lang_repair_rule_unknown_group">Sheria ya kuandika %1$d inatumia kikundi %2$s, ambacho mpangilio hauna. Programu imeondoa sheria hiyo.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Mpangilio ulikuwa na sheria ya kuandika %1$d. Programu inatunza %2$d ya kwanza.</item>
+        <item quantity="other">Mpangilio ulikuwa na sheria za kuandika %1$d. Programu inatunza %2$d za kwanza.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Safu ya herufi haikuwa na kitufe cha nafasi. Programu imeongeza kimoja.</string>
     <string name="core_lang_repair_unknown_key_deleted">Programu imefuta ufunguo katika safu ya %1$s. Kitendo chake \"%2$s\" hakijulikani.</string>

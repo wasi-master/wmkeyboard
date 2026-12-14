@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">A matricagenerátor motorja nem töltődött le. Ellenőrizze a kapcsolatot, majd próbálja újra.</string>
     <string name="core_intel_languagetool_error_account">A LanguageTool nem fogadta el a felhasználónevet és az API-kulcsot (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">A modell memóriája elfogyott, vagy hiba történt. Válassz egy kisebb modellt.</string>
     <string name="core_intel_llm_engine_error_npu">A modell futtatása sikertelen az NPU-n. A következő kísérlet a GPU-t vagy a CPU-t használja. Hosszú szöveg túl nagy lehet a modell NPU-verziójának.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Csak a modell NPU-verziója van a telefonján, és csak az NPU tudja futtatni. Állítsa a számítást NPU-ra, vagy töltse le a modell szabványos verzióját a beállításokban.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">Ennek a modellnek az NPU-ra szánt változata nem indult el a telefonján. A MediaTek Neuron %1$s verziójához készült, és ennek a telefonnak az NPU-ja a Neuron %2$s verzióját futtatja, így itt nem tud futni az NPU-n. Ha a modellt a GPU-n vagy a CPU-n szeretné használni, töltse le a standard verzióját a beállításokban.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">A modell NPU-verziója nem indult el a telefonján. A modell GPU-n vagy CPU-n való használatához töltse le a szabványos verziót a beállításokban.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">A billentyűzet NPU része nem áll készen. Ha éppen töltődik, próbálja újra egy pillanat múlva. A GPU vagy CPU használatához töltse le a modell standard buildjét a beállításokban.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">A GPU vagy CPU használatához most töltsd le a modell standard verzióját a beállításokban.</string>
     <string name="core_intel_llm_engine_error_template">A modell csevegősablonja nem olvasható. Próbálj meg egy másik GGUF fájlt a modellhez.</string>
     <string name="core_intel_llm_engine_error_too_long">A szöveg túl hosszú ehhez a modellhez. Használjon rövidebb szöveget, vagy növelje a környezet méretét a beállításokban.</string>
     <string name="core_intel_llm_engine_error_vision">Ez a modell nem tud képeket olvasni. A Gemma 4 igen.</string>
+    <string name="core_intel_llm_litert_unavailable">Ez a verzió csak GGUF-modelleket futtat. Válasszon egy GGUF-modellt az Eszközön belüli mesterséges intelligencia alatt.</string>
     <string name="core_intel_llm_llama_missing">Ez a build nem tud GGUF modelleket futtatni: a llama.cpp rész hiányzik.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">Egy kis modell, amelyet a DeepSeek R1 következtetésein tanítottak. Gondolkodik a válaszadás előtt, ami lelassítja a gyors átírásoknál.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">Egy kis Gemma az előző generációból. Jó minőségű, és 4K tokenes kontextussal rendelkezik.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">A legkisebb Gemma a Google-től. Minden eszközön gyors.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">A legújabb Gemma generáció. Kiváló minőséget biztosít az eszközödön.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">A legnagyobb modell. Ez ír a legjobban, de nagy teljesítményű eszköz szükséges hozzá.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Egy kis Gemma az előző generációból. Ehhez a fájlhoz nincs szükség Hugging Face tokenre.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">A Liquid AI telefonokhoz készült modellje. Gyorsan válaszol, és méretéhez képest jól ír.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">A Liquid AI legkisebb modellje. Gyorsan fut az egyszerű eszközökön is, és jól használható rövid átírásokhoz.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">A Meta kisméretű Llama modellje. Világos angol nyelven ír és jól követi az utasításokat.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">Egy kis modell, amely képeket és képernyőképeken lévő szövegeket is olvas. A képolvasója önmagában egy nagy letöltés.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">A Mistral kicsi modellje. Jól ír európai nyelveken és képes olvasni a képeket. Csúcskategóriás eszközt igényel.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Jól olvassa a képeket és képernyőképeket, valamint a rajtuk lévő szöveget is. Csúcskategóriás eszközt igényel. Licencje csak kutatási célú felhasználást tesz lehetővé.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">Egy nemrég megjelent közepes méretű modell, amely válaszadás előtt gondolkodik. Középkategóriás eszköz szükséges hozzá.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">Egy kisebb Qwen3-VL. Képeket és képernyőképeket olvas középkategóriás eszközön.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Képeket és képernyőképeket, valamint a bennük lévő szöveget is olvassa, és jól ír. Magas kategóriájú eszközt igényel.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Kicsi és gyors. Alapvető eszközökön történő gyors átírásra alkalmas.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Egy nagyon kicsi modell, amely képes képeket olvasni. Leírja a képet, de gyakran félreolvassa a képernyőképen lévő szöveget.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">A Gemma 4 E4B NVIDIA általi továbbfejlesztése az utasítások követésére és eszközök használatára. Csak szöveges, és erős eszközt igényel.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">A Microsoft kis Phi-je. Méretéhez képest jól ír és következtet, de erős eszköz szükséges hozzá.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Egy általános célú modell, amely még elfér egy alapvető eszközön.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">Egyértelműen okosabb, mint az 1B alatti modellek. Középkategóriás eszköz szükséges hozzá.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">Egy új, kisméretű modell. Méretéhez képest kiváló minőségű.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Nagyon kicsi és gyors. Jó gyors átírásokhoz, de a következtetési képessége korlátozott.</string>
     <string name="core_intel_llm_module_confirm">A Google Play jóváhagyását kéri a billentyűzet mesterséges intelligencia összetevőjének letöltése előtt. Nyissa meg a WM Keyboard beállításait, és kérni fogja.</string>
     <string name="core_intel_llm_module_downloading">A billentyűzet AI-összetevőjének letöltése folyamatban a Google Playről. Próbálja meg újra egy pillanat múlva.</string>
+    <string name="core_intel_llm_module_downloading_sized">A billentyűzet AI része letöltés alatt áll: %1$s / %2$s. Próbálja újra, amint elkészül.</string>
+    <string name="core_intel_llm_module_failed">A Google Play nem tudta letölteni a billentyűzet AI részét (%1$d hiba). Ellenőrizze a kapcsolatot és a szabad helyet, majd próbálja újra. A GitHub build Play nélkül is tartalmazza.</string>
     <string name="core_intel_llm_module_restart">Az AI-modul telepítése befejeződött. Zárja be és nyissa meg újra a billentyűzetet a használatához.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4 bites, a legegyszerűbb elrendezésben. Ez a 4 bites fájl, amelyet egy Snapdragon NPU futtatni tud. CPU-n vagy GPU-n valamivel rosszabbul teljesít, mint a Q4_K_M, amely nagyjából ugyanolyan méretű.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, a Liquid AI által ehhez a formátumhoz tanítva, így többet őriz meg a modell minőségéből, mint egy sima Q4_0. Ez a 4 bites fájl, amelyet a Snapdragon NPU futtatni tud.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4 bites, több részlet megőrzésével ott, ahol a leginkább számít. A legjobb minőség a méretéhez képest CPU-n és GPU-n, és a szokásos választás. NPU számítással a CPU-n fut.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8 bites, közel áll az eredeti modellhez. Körülbelül kétszer akkora, mint egy 4 bites fájl, és lassabb a CPU-n. Egy Snapdragon NPU képes futtatni.</string>
     <string name="core_intel_llm_tier_experimental_label">Kísérleti</string>
     <string name="core_intel_llm_tier_recommended_label">Ajánlott</string>
     <string name="core_intel_llm_tier_untested_label">Nem tesztelt</string>
+    <string name="core_intel_nano_error_background">A Gemini Nano csak akkor válaszol, ha egy WM Keyboard képernyő van nyitva előtérben. Maradj ezen a képernyőn, amíg a válasz meg nem érkezik.</string>
+    <string name="core_intel_nano_error_busy">A Gemini Nano elfoglalt. Próbálja újra egy pillanat múlva.</string>
+    <string name="core_intel_nano_error_other">A Gemini Nano nem tudott válaszolni (AICore hiba: %1$d).</string>
+    <string name="core_intel_nano_error_quota">Az Android jelenleg korlátozta, hogy a Gemini Nano hányszor válaszolhat ennek az alkalmazásnak. Próbálja meg később.</string>
+    <string name="core_intel_nano_error_space">Nincs elég szabad hely a Gemini Nano letöltéséhez.</string>
+    <string name="core_intel_nano_error_too_large">Ez az üzenet túl hosszú a Gemini Nano számára. Rövidítse le, vagy indítson új csevegést.</string>
+    <string name="core_intel_nano_error_unavailable">A Gemini Nano nem érhető el ezen a telefonon.</string>
+    <string name="core_intel_nano_error_update">A Gemini Nano újabb Android AICore-t igényel. Frissítsd az AICore-t a Play Áruházból, majd próbáld újra.</string>
+    <string name="core_intel_npu_runtime_failed_online">A billentyűzet NPU összetevője nem töltődött le. Ellenőrizze az internetkapcsolatot, majd próbálja újra.</string>
     <string name="core_intel_ocr_download_error_http">A GitHub szerver nem küldte el a fájlt. A hibakód: HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">A kapcsolat megszakadt a letöltés közben. Próbálja újra.</string>
     <string name="core_intel_ocr_download_error_mismatch">A letöltött fájl nem a várt fájl. Próbáld újra.</string>

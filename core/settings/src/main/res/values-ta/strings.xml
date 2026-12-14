@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_settings_ai_provider_compatible_label">பிற சேவை</string>
     <string name="core_settings_ai_provider_on_device_label">உங்கள் சாதனத்தில்</string>
@@ -60,6 +62,8 @@
     <string name="core_settings_glide_lookahead_confident_label">உறுதியாக இருக்கும்போது</string>
     <string name="core_settings_glide_lookahead_eager_label">ஆர்வமுள்ள</string>
     <string name="core_settings_glide_lookahead_off_label">ஆஃப்</string>
+    <string name="core_settings_glide_pause_letters_alternates_label">நீண்ட நேரம் அழுத்தும் எழுத்துக்கள்</string>
+    <string name="core_settings_glide_pause_letters_flicks_label">எழுத்துகளைத் தட்டவும்</string>
     <string name="core_settings_glide_picker_any_doubt_label">ஏதேனும் சந்தேகம்</string>
     <string name="core_settings_glide_picker_close_calls_label">நெருக்கமான அழைப்புகள்</string>
     <string name="core_settings_glide_picker_every_pause_label">ஒவ்வொரு இடைநிறுத்தத்திலும்</string>

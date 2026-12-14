@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Programu-jalizi hiyo haina hatua hiyo tena.</string>
+    <string name="core_plugins_error_no_preview">Programu-jalizi hii haiwezi kuonyesha faili hii.</string>
     <string name="core_plugins_error_no_render">Programu-jalizi hii haina kitendaji cha render().</string>
     <string name="core_plugins_error_no_transform">Programu-jalizi hii haina kitendakazi cha transform().</string>
     <string name="core_plugins_error_not_installed">Programu-jalizi hiyo haijasakinishwa.</string>
     <string name="core_plugins_error_not_ready">Programu-jalizi bado zinapakuliwa. Jaribu tena baada ya muda mfupi.</string>
+    <string name="core_plugins_error_preview_unreadable">Faili haikuweza kusomwa.</string>
+    <string name="core_plugins_error_provider_too_long">Jibu la programu-jalizi lilikuwa refu sana.</string>
+    <string name="core_plugins_error_provider_unreadable">Jibu la programu-jalizi halikuweza kusomeka.</string>
+    <string name="core_plugins_error_runtime_failed_online">Muda wa kuendesha programu-jalizi haujapakua. Angalia muunganisho, kisha ujaribu tena.</string>
     <string name="core_plugins_error_script_failed">Hati imeshindwa.</string>
     <string name="core_plugins_error_script_missing">Hati ya programu-jalizi hiyo haipo.</string>
     <string name="core_plugins_error_turned_off">Programu-jalizi hiyo imezimwa.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Programu-jalizi hii inaweza kuunganisha kwenye seva unayoandika katika mipangilio yake wakati seva hiyo iko kwenye mtandao wako wa ndani: anwani kama 192.168.1.20, jina la neno moja, au jina linaloisha na .local, .lan au .home.arpa. Inaweza kutumia http ya kawaida huko, na kwenye http ya kawaida mtu mwingine yeyote kwenye mtandao huo anaweza kusoma kinachotumwa, ikiwa ni pamoja na nywila na ishara.</string>
     <string name="core_plugins_permission_network_warning">Programu-jalizi hii inaweza kutuma data kwenye tovuti inazorodhesha, na tovuti hizo zinaweza kuona anwani yako ya IP. Chochote unachompa programu-jalizi, inaweza kukituma huko.</string>
     <string name="core_plugins_permission_notifications_label">Onyesha arifa</string>
+    <string name="core_plugins_permission_previews_label">Soma faili unayofungua nayo katika kidhibiti faili cha kibodi, ili kuionyesha</string>
     <string name="core_plugins_permission_reminders_label">Onyesha vikumbusho kwa nyakati ulizoweka ndani yake</string>
     <string name="core_plugins_permission_scan_label">Fungua skana ya msimbo wa QR na maandishi ya kibodi</string>
     <string name="core_plugins_permission_selection_label">Badilisha maandishi unayochagua, unapogonga mojawapo ya vitendo vyake</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s” inaongeza vitendo kwa maandishi yaliyochaguliwa lakini haiombi ruhusa ya kuyabadilisha.</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” ni kubwa kuliko %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s” ina kitendo ambacho kitambulisho chake kinakosekana, kimerudiwa, au si sahihi. Kitambulisho cha kitendo kina hadi herufi ndogo 32, nambari, vistari, na mistari ya chini.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” inatoa kigeuzi cha faili bila aina za faili inazochukua, kiendelezi kinachotengeneza, au ikiwa na chaguo ambazo sio swichi au machaguo.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s” ina hati ambayo si maandishi halali ya UTF-8.</string>
     <string name="core_plugins_reject_bad_host">“%2$s” inaorodhesha tovuti ambayo toleo hili la Kibodi ya WM haliwezi kuruhusu: “%1$s”. Tovuti ni majina kama vile api.example.com au *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Programu-jalizi hii ina kitambulisho kisicho sahihi. Kitambulisho kina urefu wa herufi 3 hadi 64. Kitambulisho kinaweza kuwa na herufi ndogo, namba, nukta, vistari na mistari ya chini.</string>
     <string name="core_plugins_reject_bad_locale">“%1$s” ina faili la tafsiri ambalo kibodi haiwezi kusoma: %2$s. Kila faili chini ya locales/ lazima liwe na lebo ya lugha kama vile bn.json au pt-BR.json, lenye kifaa cha maandishi cha JSON, kisichozidi KB 64.</string>
     <string name="core_plugins_reject_bad_module">“%1$s” ina faili ambalo toleo hili la Kibodi ya WM haliwezi kulipakia.</string>
+    <string name="core_plugins_reject_bad_preview">“%1$s” inaorodhesha hakikisho la faili bila kitambulisho au aina za faili, inarudia moja, au inaorodhesha zaidi ya 16.</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s” inatoa mtoa huduma kwa orodha ambayo toleo hili halijui, linarudia moja, au inatoa zaidi ya nane.</string>
     <string name="core_plugins_reject_bad_setting">\"%1$s\" ina mpangilio ambao unakosa ufunguo au lebo yake, unarudia ufunguo, au una aina ambayo toleo hili haliwezi kuchora.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” inaongeza rangi ya sintaksia ambayo toleo hili haliwezi kusoma: sarufi isiyo na aina za faili, usemi usiojikusanya, au zaidi ya 16.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” ina neno kuu la zana ambalo si sahihi. Neno kuu lina hadi herufi ndogo 16 za alfabeti na nambari.</string>
     <string name="core_plugins_reject_empty_script">“%1$s” ina hati tupu.</string>
     <string name="core_plugins_reject_lua">“%1$s” imeandikwa kwa Lua, ambayo Kibodi ya WM haitumii tena. Tafuta toleo lake la Python.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” haisemi ni toleo gani.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” haina paneli wala vitendo, kwa hiyo hakuna cha kufanya.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” inaomba “%1$s”, ambayo programu jalizi zilizoandikwa kwa ajili ya API 5 pekee ndizo zinazoweza kutumia.</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s” inaonyesha hakikisho za faili lakini haiombi ruhusa ya hakikisho.</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s” inaomba ruhusa ya hakikisho lakini haijaorodhesha hakikisho la faili.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” ina hati kubwa kuliko %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” inaomba kubadilisha maandishi uliyochagua lakini haiongezei vitendo vyovyote.</string>
     <string name="core_plugins_reject_too_many_actions">\"%1$s\" inaongeza zaidi ya vitendo 16.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Mchoro ulikuwa na umbo ambalo programu haiwezi kuchora.</string>
     <string name="core_plugins_ui_repair_no_type">Wijeti haikusema ni ya aina gani.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Orodha ya wijeti ilikuwa na kitu ambacho si wijeti.</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s” inafanya kazi tu kwenye hakikisho la faili.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Utepe wa kichupo haukuwa na kurasa.</string>
     <string name="core_plugins_ui_repair_text_budget">Programu jalizi hii iliomba kuchora maandishi mengi sana. Programu imeacha baadhi.</string>
     <string name="core_plugins_ui_repair_text_shortened">Maandishi fulani yalikuwa marefu sana kuchorwa. Programu imeyafupisha.</string>
     <string name="core_plugins_ui_repair_too_deep">Wijeti zingine zilikuwa zimeingizwa ndani sana ili kuchorwa.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Jedwali lilikuwa na nguzo nyingi kuliko %1$d zilizoonyeshwa.</string>
     <string name="core_plugins_ui_repair_too_many_options">Chaguo %1$d za kwanza pekee ndizo zinazoonyeshwa.</string>
     <string name="core_plugins_ui_repair_too_many_points">Chati ilikuwa na pointi nyingi sana. Ni %1$d za kwanza pekee ndizo zilizochorwa.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Jedwali lilikuwa na mistari mingi zaidi kuliko %1$d iliyoonyeshwa.</string>
     <string name="core_plugins_ui_repair_too_many_series">Chati ilikuwa na mistari mingi sana. Ni %1$d ya kwanza pekee ndiyo imechorwa.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Mchoro ulikuwa na maumbo mengi sana. Ni maumbo ya kwanza %1$d pekee yaliyochorwa.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Tabu %1$d za kwanza pekee ndizo zinazoonyeshwa.</string>

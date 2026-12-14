@@ -7,4 +7,6 @@
     <string name="ime_gif_need_key_body">Lo strumento GIF necessita di una chiave API da KLIPY o GIPHY. Entrambe le chiavi sono gratuite. Aggiungi una chiave nelle impostazioni di questo strumento.</string>
     <string name="ime_sticker_need_key_body">Lo strumento adesivi necessita di una chiave API da KLIPY o GIPHY. Entrambe le chiavi sono gratuite. Aggiungi una chiave nelle impostazioni per questo strumento.</string>
     <string name="ime_sticker_no_packs_empty">Nessun pacchetto di adesivi ancora. Crea un pacchetto nelle impostazioni. Puoi anche tenere premuto un adesivo da KLIPY o GIPHY per salvarlo qui.</string>
+    <string name="ime_clip_paste_next_toast">Questo clip verrà incollato successivamente</string>
+    <string name="ime_word_correct_saved">\"‘%1$s’\" verrà corretto in \"‘%2$s’\"</string>
 </resources>

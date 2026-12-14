@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <plurals name="core_lang_foreign_k3_reorder_dropped">
+        <item quantity="one">L\'application a omis %1$d règle qui place les signes dans leur ordre d\'écriture. Ce clavier inscrit les signes dans l\'ordre où vous les tapez.</item>
+        <item quantity="other">L\'application a omis %1$d règles qui placent les signes dans leur ordre d\'écriture. Ce clavier inscrit les signes dans l\'ordre où vous les tapez.</item>
+    </plurals>
+</resources>

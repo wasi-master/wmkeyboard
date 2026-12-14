@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_feedback_pack_reject_newer_format">इस पैक को साउंड पैक फॉर्मेट %1$s की आवश्यकता है। ऐप अपडेट करें।</string>
     <string name="core_feedback_pack_reject_no_samples">इस पैक में ऐसी कोई ध्वनि नहीं है जिसे ऐप चला सके।</string>

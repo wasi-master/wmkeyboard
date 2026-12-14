@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Ajouter</string>
     <string name="common_auto">Automatique</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Installer</string>
     <string name="common_installing">Installation en cours…</string>
     <string name="common_loading">Chargement…</string>
+    <string name="common_module_failed_data_saving">L\'économie de données a empêché le téléchargement de la partie nécessaire. Passez au Wi-Fi ou désactivez l\'économie de données, puis réessayez.</string>
+    <string name="common_module_failed_github_action">Versions GitHub</string>
+    <string name="common_module_failed_no_space">Le téléphone n\'a plus d\'espace pour télécharger la partie nécessaire. Libérez de l\'espace, puis réessayez.</string>
+    <string name="common_module_failed_not_in_build">Cette version n\'inclut pas la partie nécessaire et ne peut pas la télécharger.</string>
+    <string name="common_module_failed_not_on_server">L\'élément requis n\'est pas sur le serveur pour cette version (HTTP %1$s), réessayer ne servira donc à rien. Mettez l\'application à jour et signalez le problème si la dernière version fait la même chose.</string>
+    <string name="common_module_failed_online">L\'élément nécessaire n\'a pas été téléchargé. Vérifiez la connexion, puis réessayez.</string>
+    <string name="common_module_failed_play">Google Play n\'a pas pu télécharger la partie nécessaire (erreur %1$s). Réessayez plus tard ; si l\'échec persiste, la version GitHub la télécharge sans Play.</string>
+    <string name="common_module_failed_play_busy">Google Play est occupé par un autre téléchargement pour WM Keyboard (erreur %1$s). Réessayez une fois le téléchargement terminé ; Paramètres › À propos › Stockage › Modules du Play Store indique ce qu\'il contient.</string>
+    <string name="common_module_failed_play_confirm">Google Play requiert votre accord avant de télécharger le composant nécessaire. Ouvrez les paramètres du clavier WM pour autoriser le téléchargement.</string>
+    <string name="common_module_failed_play_denied">Google Play a refusé le téléchargement depuis ici (erreur %1$s). Ouvrez les paramètres de WM Keyboard et réessayez depuis cet endroit, où Play l\'autorise.</string>
+    <string name="common_module_failed_play_module">Google Play ne possède pas de copie de la partie nécessaire pour cette version sur ce téléphone (erreur %1$s), réessayer ne servira donc à rien. Mettez à jour WM Keyboard depuis le Play Store ou installez la version GitHub.</string>
+    <string name="common_module_failed_play_not_owned">Google Play a refusé d\'installer le composant requis sur ce téléphone (erreur %1$s). Cela se produit sur certains téléphones, même lorsque WM Keyboard provient du Play Store, et l\'application ne peut pas y remédier. La version GitHub de WM Keyboard télécharge elle-même ces composants sans Play. Android peut vous demander de désinstaller cette copie avant de l\'installer, ce qui supprime vos données, alors effectuez d\'abord une sauvegarde dans Sauvegarde et restauration. Téléchargez-le sur https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Le Play Store est absent de ce téléphone, désactivé ou trop ancien pour télécharger l\'élément requis (erreur %1$s). Mettez à jour l\'application Play Store et connectez-vous, ou installez la version GitHub qui ne nécessite pas Play.</string>
+    <string name="common_module_failed_server">Le serveur de téléchargement a répondu par une erreur (HTTP %1$s). Réessayez plus tard. Si vous avez défini un miroir GitHub dans Paramètres › Confidentialité › Téléchargements, essayez de le désactiver.</string>
+    <string name="common_module_failed_wrong_file">L\'élément nécessaire a été téléchargé, mais il ne s\'agissait pas du fichier attendu, il a donc été supprimé. Réessayez. Si le problème persiste, videz le miroir GitHub dans Paramètres › Confidentialité › Téléchargements, ou essayez un autre réseau.</string>
     <string name="common_more">Plus</string>
     <string name="common_next">Suivant</string>
     <string name="common_none">Aucun</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Téléchargements</string>
     <string name="common_notify_channel_keyboard_body">Une entrée permanente dans la zone de notification pour afficher le clavier et le détacher. Uniquement lorsque vous l\'activez.</string>
     <string name="common_notify_channel_keyboard_title">Contrôles du clavier</string>
+    <string name="common_notify_channel_missed_body">Une alarme a sonné sans que personne ne réponde. Elle reste affichée tant que vous ne la balayez pas.</string>
+    <string name="common_notify_channel_missed_title">Alarmes manquées</string>
     <string name="common_notify_channel_send_body">Un transfert de fichier envoyé s\'est terminé alors que le clavier était masqué, incluant le lien à copier et un fichier envoyé par un appareil à proximité.</string>
     <string name="common_notify_channel_send_title">Envoi et réception de fichiers</string>
+    <string name="common_notify_channel_snoozed_body">Une alarme que vous avez mise en sourdine, avec l\'heure de sa prochaine sonnerie et un bouton pour l\'arrêter.</string>
+    <string name="common_notify_channel_snoozed_title">Alarmes reportées</string>
     <string name="common_notify_channel_stopwatch_body">Le chronomètre lorsqu\'il fonctionne ou est en pause, avec des boutons pour les tours, la pause et la réinitialisation.</string>
     <string name="common_notify_channel_stopwatch_title">Chronomètre</string>
     <string name="common_notify_channel_updates_body">Une nouvelle version à installer, une mise à jour en attente d\'installation, et une confirmation une fois qu\'une mise à jour est installée.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Service d\'accessibilité pour l\'écran partagé</string>
     <string name="common_special_access_system_buttons_body">Android permet à une autre application de faire une capture d\'écran, de revenir en arrière ou d\'ouvrir les applications récentes, le tiroir d\'applications, le panneau de notifications ou les paramètres rapides uniquement via un service d\'accessibilité. Avec ce service activé, l\'outil de capture d\'écran et le bouton flottant appuient sur ces boutons système pour vous, les mêmes que possèdent la navigation et le panneau d\'Android. Une capture d\'écran est enregistrée là où toutes les captures d\'écran vont. Le service ne fait rien à aucun autre moment. Il ne lit pas l\'écran, ne surveille pas ce que vous tapez et ne conserve rien. L\'écran d\'accessibilité d\'Android prévient de tout ce qu\'un service de ce type pourrait faire. Celui-ci appuie uniquement sur un bouton système lorsque vous le lui demandez.</string>
     <string name="common_special_access_system_buttons_title">Service d\'accessibilité pour les boutons système</string>
+    <string name="common_special_access_touch_mouse_body">Le mode souris de l\'outil Pavé tactile dessine un pointeur sur l\'application et clique là où il pointe. Android permet à une autre application de toucher l\'écran pour vous uniquement via un service d\'accessibilité, à moins que Shizuku ou root ne soit configuré pour le clavier. Avec ce service activé, un clic, un défilement ou un glissement sur le pavé tactile devient un appui, un balayage ou un appui maintenu au niveau du pointeur, et le service ne fait rien à aucun autre moment. Il ne lit pas l\'écran, ne surveille pas ce que vous tapez et ne conserve rien : le clavier sait déjà où se trouve son propre pointeur. L\'écran d\'accessibilité d\'Android met en garde contre tout ce qu\'un tel service pourrait faire. Celui-ci touche uniquement l\'écran là où vous pointez, lorsque vous cliquez.</string>
+    <string name="common_special_access_touch_mouse_title">Service d\'accessibilité pour la souris tactile</string>
     <string name="common_special_access_usage_body">Avec l\'accès aux données d\'utilisation, le clavier enregistre quelle application était au premier plan lorsque vous avez copié quelque chose. Il affiche cette application lorsque vous appuyez longuement sur le clip. Le clavier ne lit l\'application au premier plan qu\'au moment de la copie. Il ne lit pas votre historique ni le temps passé dans une application. Le clavier conserve la réponse avec le clip, uniquement sur votre appareil. Rien concernant votre utilisation des applications ne quitte votre appareil. Ce paramètre est facultatif. Il reste désactivé jusqu\'à ce que vous l\'activiez.</string>
     <string name="common_special_access_usage_title">Accès aux données d\'utilisation pour les applications sources du presse-papiers</string>
     <string name="common_type_setting_value_desc">Saisissez une valeur pour %1$s</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">Vél límmiðagerðarinnar náðist ekki að hlaða niður. Athugaðu tenginguna og reyndu aftur.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool samþykkti ekki notandanafnið og API-lykilinn (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">Gerðin kláraði minnið eða hún bilaði. Veldu minni gerð.</string>
     <string name="core_intel_llm_engine_error_npu">Líkanið mistókst á NPU. Næsta tilraun notar GPU eða CPU. Langur texti getur verið of mikið fyrir NPU-útgáfu líkans.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Aðeins NPU-útgáfa þessa líkans er í símanum þínum, og aðeins NPU getur keyrt hana. Stilltu Compute á NPU, eða halaðu niður staðlaðri útgáfu líkansins í stillingum.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">NPU útgáfa þessa líkans fór ekki í gang í símanum þínum. Hún var gerð fyrir Neuron %1$s frá MediaTek og NPU þessa síma keyrir Neuron %2$s, svo hún getur ekki keyrt á NPU hér. Til að nota líkanið á GPU eða CPU skaltu hlaða niður staðlaðri útgáfu þess í stillingum.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">NPU-smíð þessa módels ræstist ekki í símanum þínum. Til að nota módel á GPU eða CPU, hlaðið niður staðalsmíð þess í stillingum.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">NPU-hluti lyklaborðsins er ekki tilbúinn. Ef verið er að hlaða honum niður, reyndu aftur eftir stutta stund. Til að nota GPU eða CPU núna skaltu hlaða niður stöðluðu útgáfunni af líkaninu í stillingum.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">Til að nota GPU eða CPU núna skaltu hlaða niður stöðluðu útgáfu líkansins í Stillingum.</string>
     <string name="core_intel_llm_engine_error_template">Ekki tókst að lesa spjallsniðmát þessa líkans. Prófaðu aðra GGUF-skrá af líkaninu.</string>
     <string name="core_intel_llm_engine_error_too_long">Textinn er of langur fyrir þetta líkan. Notaðu styttri texta, eða hækkaðu Context size í stillingum.</string>
     <string name="core_intel_llm_engine_error_vision">Þetta líkan getur ekki lesið myndir. Gemma 4 getur það.</string>
+    <string name="core_intel_llm_litert_unavailable">Þessi útgáfa keyrir aðeins GGUF-líkön. Veldu GGUF-líkan undir Gervigreind í tæki.</string>
     <string name="core_intel_llm_llama_missing">Þessi útgáfa getur ekki keyrt GGUF-líkön: llama.cpp hlutinn vantar.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">Lítið líkan þjálfað á röksemdafærslu DeepSeek R1. Það hugsar áður en það svarar, sem gerir það hægvirkt við skjótar endurskrifanir.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">Lítil Gemma frá fyrri kynslóð. Hún hefur góð gæði og 4K tákna samhengi.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Minnsta Gemma frá Google. Hún er hröð á öllum tækjum.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Nýjasta Gemma kynslóðin. Hún gefur hágæða niðurstöður á tækinu þínu.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Stærsta líkanið. Það skrifar best, en þarf öflugt tæki.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Lítið Gemma líkan frá fyrri kynslóð. Enginn Hugging Face lykill er nauðsynlegur fyrir þessa skrá.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Líkan Liquid AI sem er smíðað fyrir síma. Það svarar hratt og skrifar vel miðað við stærð.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Minnsta líkan Liquid AI. Það er hratt á einföldu tæki og gott fyrir stuttar endurskrifanir.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Lítið Llama frá Meta. Það skrifar skýra ensku og fylgir leiðbeiningum vel.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">Lítið líkan sem les myndir, textann á skjámyndum líka. Myndalesari þess er stórt niðurhal út af fyrir sig.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Lítið líkan Mistral. Það skrifar vel á evrópskum tungumálum og getur lesið myndir. Það þarf öflugt tæki.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Les myndir og skjámyndir vel, líka textann í þeim. Þarf öflugt tæki. Leyfið leyfir aðeins rannsóknarnotkun.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">Nýlegt meðalstórt líkan sem hugsar áður en það svarar. Þarf meðal-öflugt tæki.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">Minni Qwen3-VL. Það les myndir og skjáskot á miðlungs tæki.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Les myndir og skjáskot, einnig textann í þeim, og skrifar vel. Það þarf hágæðatæki.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Lítið og hratt. Það er gott fyrir fljótlegar endurskrifanir á einföldum tækjum.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Mjög lítið líkan sem getur lesið myndir. Það lýsir mynd, en misskilur oft texta á skjámyndum.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">Endurþjálfun NVIDIA á Gemma 4 E4B til að fylgja fyrirmælum og nota verkfæri. Aðeins texti og krefst öflugs tækis.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">Litla Phi frá Microsoft. Það skrifar og rökstyður vel miðað við stærð sína, en það þarf öflugt tæki.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Almennt líkan sem passar enn á einföld tæki.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">Greinilega snjallari en gerðir undir 1B. Þarfnast tækis í milliflokki.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">Nýleg lítið líkan. Gæðin eru mikil miðað við stærð.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Mjög lítið og hratt. Það er gott fyrir fljótlegar endurskrifanir, en rökhugsunin er takmörkuð.</string>
     <string name="core_intel_llm_module_confirm">Google Play vill fá samþykki þitt áður en það halar niður gervigreindarhluta lyklaborðsins. Opnaðu stillingar WM lyklaborðsins og það mun biðja um það.</string>
     <string name="core_intel_llm_module_downloading">AI-hluti lyklaborðsins er að hlaðast niður frá Google Play. Reyndu aftur eftir augnablik.</string>
+    <string name="core_intel_llm_module_downloading_sized">Gervigreindarhluti lyklaborðsins er í niðurhali: %1$s af %2$s. Reyndu aftur þegar því lýkur.</string>
+    <string name="core_intel_llm_module_failed">Google Play gat ekki hlaðið niður gervigreindarhluta lyklaborðsins (villa %1$d). Athugaðu tenginguna og laust pláss og reyndu aftur. GitHub útgáfan er með hann innbyggðan án Play.</string>
     <string name="core_intel_llm_module_restart">Uppsetningu á gervigreindarhlutanum er lokið. Lokaðu og opnaðu lyklaborðið aftur til að nota hann.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-bita, í einfaldasta skipulagi. Það er 4-bita skráin sem Snapdragon NPU getur keyrt. Á örgjörva eða skjákorti skrifar það aðeins verr en Q4_K_M, sem er um það bil sömu stærðar.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, þjálfað af Liquid AI fyrir þetta snið, þannig að það heldur meiri gæðum líkansins en venjulegt Q4_0. Þetta er 4 bita skráin sem Snapdragon NPU getur keyrt.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4 bita, með meiri smáatriðum þar sem það skiptir mestu máli. Besta gæðin miðað við stærð á örgjörva og skjákorti, og vanalegt val. Með útreikningum á NPU keyrir það á örgjörvanum.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-bita, nálægt upprunalegu líkani. Um það bil tvöfalt stærri en 4-bita skrá, og hægari á örgjörva. Snapdragon NPU getur keyrt hana.</string>
     <string name="core_intel_llm_tier_experimental_label">Tilraunakennt</string>
     <string name="core_intel_llm_tier_recommended_label">Mælt með</string>
     <string name="core_intel_llm_tier_untested_label">Óprófað</string>
+    <string name="core_intel_nano_error_background">Gemini Nano svarar aðeins á meðan WM Keyboard skjárinn er opinn fyrir framan. Vertu á þessum skjá þar til svarið er tilbúið.</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano er upptekinn. Reyndu aftur eftir smá stund.</string>
+    <string name="core_intel_nano_error_other">Gemini Nano gat ekki svarað (AICore villa %1$d).</string>
+    <string name="core_intel_nano_error_quota">Android hefur takmarkað hversu mikið Gemini Nano svarar þessu forriti í bili. Reyndu aftur síðar.</string>
+    <string name="core_intel_nano_error_space">Það er ekki nægilegt laust pláss til að hlaða niður Gemini Nano.</string>
+    <string name="core_intel_nano_error_too_large">Þessi skilaboð eru of löng fyrir Gemini Nano. Styttu það eða byrjaðu nýtt spjall.</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano er ekki í boði í þessum síma.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano þarfnast nýrra Android AICore. Uppfærðu AICore í Play Store og reyndu aftur.</string>
+    <string name="core_intel_npu_runtime_failed_online">NPU-hluti lyklaborðsins náði ekki að hlaðast niður. Athugaðu tenginguna og reyndu aftur.</string>
     <string name="core_intel_ocr_download_error_http">GitHub netþjónninn sendi ekki skrána. Villukóðinn er HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">Tengingin rofnaði meðan á niðurhali stóð. Reyndu aftur.</string>
     <string name="core_intel_ocr_download_error_mismatch">Skráin sem var sótt er ekki sú sem búist var við. Reyndu aftur.</string>

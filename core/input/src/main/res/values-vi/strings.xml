@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Ký tự và cụm từ của libchewing-data, khoảng 4.5 MB. Bộ gõ Chewing dùng dữ liệu này để chuyển đổi; bộ gõ tích hợp sẵn không sử dụng nó.</string>
+    <string name="core_input_chewing_pack_title">Từ điển Chewing</string>
     <string name="core_input_cjk_download_error_checksum">Tệp đã tải xuống bị hỏng. Tổng kiểm tra không khớp. Hãy thử tải xuống lại.</string>
     <string name="core_input_cjk_download_error_http">Máy chủ trả về trạng thái HTTP %1$s.</string>
     <string name="core_input_cjk_download_error_network">Tải xuống không thành công. Kiểm tra kết nối của bạn và thử lại.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Ứng dụng đã đọc tệp này dưới dạng bảng .cin với %1$d mục nhập. Nhập một mã, sau đó chọn ký tự từ dải gợi ý.</item>
         <item quantity="other">Ứng dụng đã đọc tệp này dưới dạng bảng .cin với %1$d mục nhập. Nhập một mã, sau đó chọn ký tự từ dải gợi ý.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Ứng dụng nhận diện đây là phương pháp nhập liệu jquery.ime với %1$d quy tắc. Các phím sẽ viết văn bản khi bạn gõ.</item>
+        <item quantity="other">Ứng dụng nhận diện đây là phương pháp nhập liệu jquery.ime với %1$d quy tắc. Các phím sẽ viết văn bản khi bạn gõ.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Ứng dụng đã đọc nội dung này dưới dạng phương thức nhập liệu m17n với %1$d quy tắc. Các phím sẽ viết văn bản khi bạn nhập.</item>
         <item quantity="other">Ứng dụng đã đọc nội dung này dưới dạng phương thức nhập liệu m17n với %1$d quy tắc. Các phím sẽ viết văn bản khi bạn nhập.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Ứng dụng đã đọc đây là bảng mã Rime với %1$d mục nhập. Nhập mã, sau đó chọn ký tự từ thanh gợi ý.</item>
         <item quantity="other">Ứng dụng đã đọc đây là bảng mã Rime với %1$d mục nhập. Nhập mã, sau đó chọn ký tự từ thanh gợi ý.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Từ điển của Mozc với khoảng hai triệu từ bổ sung từ các từ điển Mozc UT. Công cụ Mozc sẽ chuyển đổi bằng từ điển này khi chọn chế độ Mở rộng.</string>
+    <string name="core_input_mozc_extended_pack_title">Từ điển mở rộng Mozc</string>
     <string name="core_input_mozc_pack_subtitle">Từ điển hệ thống của riêng Mozc, bao gồm các chi phí kết nối, bộ phân đoạn và bộ lọc gợi ý. Công cụ Mozc chuyển đổi bằng bộ dữ liệu này; công cụ tích hợp sẵn không sử dụng nó.</string>
     <string name="core_input_mozc_pack_title">Từ điển Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">Dấu câu, ký hiệu, bảng tần suất từ và chuyển đổi Giản thể/Phồn thể mà mọi lược đồ RIME đều sử dụng. Được tải xuống cùng với lược đồ đầu tiên.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">Lược đồ Pinyin riêng của RIME, cùng với lược đồ nét để tra cứu ký tự.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, mô hình chuyển đổi kana-kanji thần kinh đang chạy. CC BY-SA 4.0, bởi Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">mô hình zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Mô hình viết tay tiếng Nhật</string>
     <string name="core_input_zinnia_pack_subtitle">Mô hình dự án Tegaki cho zinnia, trình nhận dạng chữ viết tay ngoại tuyến đọc tiếng Trung và tiếng Nhật ở những nơi ML Kit không làm được.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Mô hình chữ viết tay tiếng Trung giản thể</string>

@@ -11,4 +11,11 @@
     <string name="search_kw_translate_server">openai kompatibel selvhostet hostet lokal llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
     <string name="spell_checker_name">WM Keyboard</string>
     <string name="tooldetail_media_klipy_label">KLIPY API-nøgle</string>
+    <string name="backup_profile_not_linked">Ikke linket nu. Den anden profil er læst, eller WM-tastaturet synkroniserer ikke derigennem via Anden profil.</string>
+    <string name="send_pairdrop_subtitle">Send til og modtag fra PairDrop-sider på det samme netværk</string>
+    <string name="settings_depth_reveal_page_body">Du er på %1$s, hvilket udelader nogle af disse. Du kan se dem, fordi du kom direkte hertil, og de skjules igen, når du forlader siden. Du kan ændre dette når som helst under Om ‰ App.</string>
+    <string name="share_sheet_pins_order_title">R&amp;aeligkkefælge for fastgjorte apps</string>
+    <string name="toolai_ai_builtin_search_clipboard_subtitle">Finder de klip i din udklipsholderhistorik, som har samme betydning som det, modellen spørger om. Adgangskoder og koder forbliver udenfor. Kræver Søg efter betydning.</string>
+    <string name="typing_one_finger_right_title">Svejæk til højre</string>
+    <string name="voice_auto_punctuation_not_in_build">Denne build har ikke ONNX Runtime, så diktering forbliver som motoren skrev det</string>
 </resources>

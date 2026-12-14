@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Dodaj</string>
     <string name="common_auto">Samodejno</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Namesti</string>
     <string name="common_installing">Nameščanje...</string>
     <string name="common_loading">Nalaganje...</string>
+    <string name="common_module_failed_data_saving">Varčevanje s podatki je preprečilo prenos dela, ki ga to potrebuje. Vklopite Wi-Fi ali izklopite varčevanje s podatki ter poskusite znova.</string>
+    <string name="common_module_failed_github_action">Izdaje GitHub</string>
+    <string name="common_module_failed_no_space">V telefonu je zmanjkalo prostora za prenos dela, ki je potrebno za to. Sprostite nekaj prostora in poskusite znova.</string>
+    <string name="common_module_failed_not_in_build">Ta gradnja ne vključuje dela, ki je potreben za to, in ga ni mogoče prenesti.</string>
+    <string name="common_module_failed_not_on_server">Del, ki je potreben za to, ni na strežniku za to različico (HTTP %1$s), zato ponovni poskus ne bo pomagal. Posodobite aplikacijo in poročajte, če najnovejša različica deluje enako.</string>
+    <string name="common_module_failed_online">Del, ki ga to potrebuje, ni bilo mogoče prenesti. Preverite povezavo in poskusite znova.</string>
+    <string name="common_module_failed_play">Trgovina Google Play ni mogla prenest potrebnih delov (napaka %1$s). Poskusite znova pozneje; če se napaka ponavlja, gradnja z GitHuba prenese datoteke brez storitve Play.</string>
+    <string name="common_module_failed_play_busy">Google Play je zaseden z drugim prenosom za WM Keyboard (napaka %1$s). Poskusite znova, ko se konča; Nastavitve › O telefonu › Shramba › Moduli Trgovine Play prikazuje, kaj ima.</string>
+    <string name="common_module_failed_play_confirm">Google Play želi vaše potrditev, preden prenese del, ki ga to potrebuje. Odprite nastavitve tipkovnice WM in to bo zahtevalo potrditev.</string>
+    <string name="common_module_failed_play_denied">Google Play je zavrnil prenos od tod (napaka %1$s). Odprite nastavitve tipkovnice WM in poskusite znova od tam, kjer Play to dovoljuje.</string>
+    <string name="common_module_failed_play_module">Google Play nimajo kopije dela, ki ga to potrebuje za to različico v tem telefonu (napaka %1$s), zato ponovni poskus ne bo pomagal. Posodobite tipkovnico WM v trgovini Play ali namestite gradnjo GitHub.</string>
+    <string name="common_module_failed_play_not_owned">Google Play je zavrnil namestitev dela, ki ga to potrebuje v tem telefonu (napaka %1$s). To se zgodi na nekaterih telefonih, tudi ko je tipkovnica WM Keyboard nameščena iz Trgovine Play, in aplikacija tega ne more odpraviti. Izdaja WM Keyboard na GitHubu si te dele prenese sama, brez Trgovine Play. Android bo morda zahteval, da pred namestitvijo odstranite to kopijo, kar izbriše vaše podatke, zato najprej ustvarite varnostno kopijo v razdelku Varnostno kopiranje in obnova. Prenesite jo s spletnega mesta https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Trgovina Play v tem telefonu manjka, je izklopljena ali preveč zastarela za prenos zahtevanega dela (napaka %1$s). Posodobite aplikacijo Trgovina Play in se prijavite ali namestite gradnjo s Huba GitHub, ki ne potrebuje storitev Play.</string>
+    <string name="common_module_failed_server">Strežnik za prenos se je odzval z napako (HTTP %1$s). Poskusite znova čez nekaj časa. Če ste v nastavitvah › Zasebnost › Prenosi nastavili ogledalo GitHub, poskusite brez njega.</string>
+    <string name="common_module_failed_wrong_file">Del, ki je potreben za to, je bil prenesen, vendar to ni bila pričakovana datoteka, zato je bil izbrisan. Poskusite znova. Če se ponovi, počistite zrcalni strežnik GitHub v Nastavitve › Zasebnost › Prenosi ali poskusite z drugim omrežjem.</string>
     <string name="common_more">Več</string>
     <string name="common_next">Naprej</string>
     <string name="common_none">Brez</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Prenosi</string>
     <string name="common_notify_channel_keyboard_body">Trajni vnos v obvestilih za prikaz tipkovnice in njeno odpenjanje. Samo ko jo vklopite.</string>
     <string name="common_notify_channel_keyboard_title">Kontrolniki tipkovnice</string>
+    <string name="common_notify_channel_missed_body">Alarmi, ki so zvonili, pa jih ni nihče prevzel. Ostanejo, dokler jih ne podrsate stran.</string>
+    <string name="common_notify_channel_missed_title">Zamujeni alarmi</string>
     <string name="common_notify_channel_send_body">Nalaganje ali prenos, ki ga je orodje za pošiljanje datotek končalo, ko je bila tipkovnica skrita, s povezavo za kopiranje in datoteko, ki jo je poslala bližnja naprava.</string>
     <string name="common_notify_channel_send_title">Pošiljanje in prejemanje datotek</string>
+    <string name="common_notify_channel_snoozed_body">Zamikani alarm s časom ponovnega zvonjenja in gumbom za prekinitev zamika.</string>
+    <string name="common_notify_channel_snoozed_title">Zamikani alarmi</string>
     <string name="common_notify_channel_stopwatch_body">Štoparica med delovanjem ali v pavzi, z gumbi za kroge, pavzo in ponastavitev.</string>
     <string name="common_notify_channel_stopwatch_title">Štoparica</string>
     <string name="common_notify_channel_updates_body">Nova različica za namestitev, posodobitev, ki čaka, da pritisnete namestitev, in potrditev, ko je ena nameščena.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Dostopnostna storitev za razdeljen zaslon</string>
     <string name="common_special_access_system_buttons_body">Android omogoča drugi aplikaciji zajem zaslona, vrnitev nazaj ali odpiranje nedavnih aplikacij, predala z aplikacijami, zaslona z obvestili ali hitrih nastavitev samo prek storitve dostopnosti. Z vklopljeno storitvijo orodje za zajem zaslona in plavajoči gumb pritisneta te sistemske gumbe namesto vas, enake tistim, ki jih imata Androidova lastna navigacija in zaslon z obvestili. Posnetek zaslona je shranjen tam, kamor gredo vsi posnetki zaslona. Storitev ob drugem času ne počne ničesar. Ne bere zaslona, ne opazuje, kaj tipkate, in ničesar ne hrani. Zaslon za dostopnost v sistemu Android opozarja na vse, kar bi taka storitev lahko storila. Ta pritisne sistemski gumb samo takrat, ko to zahtevate.</string>
     <string name="common_special_access_system_buttons_title">Dostopnostna storitev za sistemske gumbe</string>
+    <string name="common_special_access_touch_mouse_body">Mišji način orodja Sledilna ploščica nariše kazalec čez aplikacijo in klikne tam, kamor kaže. Android dovoljuje drugi aplikaciji dotikanje zaslona v vašem imenu samo prek storitve dostopnosti, razen če je za tipkovnico nastavljen Shizuku ali root. S vklopljeno storitvijo postane klik, pomik ali vlečenje na sledilni ploščici tap, poteg ali pritisnjen dotik na mestu kazalca, storitev pa ob vseh drugih časih ne počne ničesar. Ne bere zaslona, ne opazuje, kaj tipkate, in ne shranjuje ničesar: tipkovnica že ve, kje je njen lasten kazalec. Zaslon dostopnosti v sistemu Android opozarja na vse, kar bi takšna storitev lahko naredila. Ta se dotakne zaslona samo tam, kamor kažete, ko kliknete.</string>
+    <string name="common_special_access_touch_mouse_title">Dostopnostna storitev za miško na dotik</string>
     <string name="common_special_access_usage_body">Z dovoljenjem za dostop do uporabe tipkovnica zabeleži, katera aplikacija je bila v ospredju, ko ste nekaj kopirali. Pokaže to aplikacijo, ko pritisnete in pridržite posnetek. Tipkovnica bere aplikacijo v ospredju samo v trenutku kopiranja. Ne bere vaše zgodovine ali časa, ki ga preživite v aplikaciji. Tipkovnica hrani odgovor skupaj s posnetkom, samo na vaši napravi. Ničesar glede vaše uporabe aplikacij ne zapusti vaše naprave. Nastavitev je neobvezna. Ostane izklopljena, dokler je ne vklopite.</string>
     <string name="common_special_access_usage_title">Dostop do uporabe za izvorne aplikacije odložišča</string>
     <string name="common_type_setting_value_desc">Vnesite vrednost za %1$s</string>

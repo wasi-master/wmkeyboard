@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_icons_group_emoji_tabs_title">Emoji-faner</string>
     <string name="core_icons_group_keys_title">Taster</string>
     <string name="core_icons_group_toolbar_title">Verktøylinje</string>
     <string name="core_icons_group_tools_title">Verktøy</string>
     <string name="core_icons_pack_imported_label">Importerte ikoner</string>
+    <string name="core_icons_pack_mine_label">Mine ikoner</string>
     <plurals name="core_icons_repair_files_ignored">
         <item quantity="one">Appen ignorerte %1$d fil. Denne versjonen har ikke noe ikon for den: %2$s</item>
         <item quantity="other">Appen ignorerte %1$d filer. Denne versjonen har ikke noe ikon for dem: %2$s</item>
@@ -32,6 +35,7 @@
     <string name="core_icons_slot_emoji_recent_label">Nylige</string>
     <string name="core_icons_slot_emoji_shortcut_label">Emoji-snarvei</string>
     <string name="core_icons_slot_emoji_smileys_label">Smilefjes</string>
+    <string name="core_icons_slot_emoji_suggested_label">Foreslått</string>
     <string name="core_icons_slot_emoji_symbols_label">Symboler</string>
     <string name="core_icons_slot_emoji_travel_label">Reise</string>
     <string name="core_icons_slot_enter_done_label">Enter: ferdig</string>
@@ -56,5 +60,4 @@
     <string name="core_icons_slot_tab_label">Tab-tast</string>
     <string name="core_icons_slot_toolbox_label">Verktøykasse</string>
     <string name="core_icons_slot_toolbox_search_label">Verktøykassesøk</string>
-    <string name="core_icons_pack_mine_label">Mine ikoner</string>
 </resources>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AIプロバイダーがエラーで応答を終了しました</string>
     <string name="ftools_ai_tool_bad_choice">「%1$s」は次のいずれでもありません: %2$s</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\"は翻訳機が対応していない言語です。en、bn、frのような言語コードを使用してください。</string>
     <string name="ftools_ai_tool_unknown_unit">「%1$s」は変換ツールが認識できない単位です。</string>
     <string name="ftools_ai_tool_weather_no_place">場所が指定されておらず、天気ツールにも保存されていません。場所を確認してください。</string>
+    <string name="ftools_mcp_auth_no_pkce">このサーバーのサインインサービスは、キーボードに必要な安全なサインイン（PKCE）に対応していません。</string>
+    <string name="ftools_mcp_auth_no_registration">このサーバーのサインインサービスは、事前に登録されたアプリのみを受け付けます。トークンやキーを発行する場合は、代わりにヘッダーとして追加してください。</string>
+    <string name="ftools_mcp_auth_no_server">このサーバーはサインインを要求していますが、そのサインインサービスが見つかりませんでした。</string>
+    <string name="ftools_mcp_auth_not_needed">このサーバーはサインインを要求しませんでした。トークンやキーが必要な場合は、ヘッダーとして追加してください。</string>
+    <string name="ftools_mcp_confirm_title">サーバーからのリクエスト</string>
     <string name="ftools_mcp_declined">ユーザーはこの呼び出しを許可しませんでした。この回答で再度このツールを呼び出さないでください。ツールなしで回答し、実行できなかった内容を伝えてください。</string>
     <string name="ftools_mcp_empty">ツールは実行されましたが、何も返されませんでした。</string>
+    <string name="ftools_mcp_error_needs_input">サーバーがさらなる入力を要求していますが、キーボードからはまだ入力できません。</string>
     <string name="ftools_mcp_error_no_version">このサーバーは、キーボードが対応しているものより新しいバージョンのMCPを使用しています。</string>
     <string name="ftools_mcp_error_not_mcp">このアドレスはMCPサーバーとして応答しませんでした。アドレスとタイプを確認してください。</string>
     <string name="ftools_mcp_error_server">サーバーがエラーを返しました: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">このサーバーにはサインインが必要ですが、キーボードからはまだ実行できません。サーバーがトークンやキーを発行する場合は、ヘッダーとして追加してください。</string>
+    <string name="ftools_mcp_input_question">ツール %1$s を完了する前に、ユーザーからの詳細情報が必要です。\n\n      %2$s\n\n      回答でこれをユーザーに尋ね、自分で記入しないでください。回答が得られたら、同じ引数に値の代わりにユーザーの回答を置き換えた \"%3$s\" という \"_mcp_input\" を追加して、%1$s を再度呼び出してください。もし拒否された場合は、オブジェクトの代わりに \"decline\" を入力してください。</string>
     <string name="ftools_mcp_omitted">[ツールが、ここには表示できないコンテンツを返信しました: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">サーバーのページを開く</string>
     <string name="ftools_mcp_reason_declined">許可されていません</string>
     <string name="ftools_mcp_reason_stopped">実行前に停止しました</string>
     <string name="ftools_mcp_reason_tool_error">ツールがエラーを報告しました</string>
+    <string name="ftools_mcp_sampling_title">サーバーがAIに執筆を依頼します</string>
     <string name="ftools_mcp_stopped">実行前に通話がキャンセルされました。</string>
     <string name="ftools_mcp_tool_error">ツールがエラーを報告しました: %1$s</string>
     <string name="ftools_mcp_truncated">[回答はこれ以降も続いていますが、切り詰められました]</string>

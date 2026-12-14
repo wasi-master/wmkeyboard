@@ -11,4 +11,5 @@
     <string name="search_kw_translate_server">openai kompatibilan samostalno hostiran lokalni llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
     <string name="spell_checker_name">WM tipkovnica</string>
     <string name="tooldetail_media_klipy_label">KLIPY API ključ</string>
+    <string name="expander_source_text_body">Datoteka .txt s blokovima okidačča ===, kako piše Uredi kao tekst.</string>
 </resources>

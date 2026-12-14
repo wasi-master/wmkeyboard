@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">کیا اب اس کے ساتھ ایموجی ڈرا کریں؟</string>
     <string name="faddons_apply_icon_pack_question">کیا اس کے آئیکنز ابھی کی بورڈ پر استعمال کریں؟</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">یہ ایڈ آن اپنی قسم کے لیے %1$d MB کی حد سے بڑا ہے۔</string>
     <string name="faddons_error_no_words">ایپ اس فائل سے کوئی لفظ نہیں پڑھ سکی۔</string>
     <string name="faddons_error_not_a_plugin">یہ فائل WM کی بورڈ پلگ ان نہیں ہے۔</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d ٹیمپلیٹ چھوڑ دیا گیا تھا۔ اس کی فائل پیک سے غائب ہے یا اس کی کوئی ٹیکسٹ لیئر نہیں ہے۔</item>
+        <item quantity="other">%1$d ٹیمپلیٹس چھوڑ دیے گئے تھے۔ ان کی فائلیں پیک سے غائب ہیں یا ان کی کوئی ٹیکسٹ لیئر نہیں ہے۔</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">یہ لغت یہ نہیں بتاتی کہ یہ کس زبان کے لیے ہے۔</string>
     <string name="faddons_install_error_dictionary_not_saved">ایپ لغت کو محفوظ نہیں کر سکی۔</string>
+    <string name="faddons_install_error_dyn_pack_failed">ایپ ڈائنامک اسٹیکر پیک کو محفوظ نہیں کر سکی۔</string>
     <string name="faddons_install_error_icon_pack_unreadable">ایپ آئیکن پیک کو پڑھ نہیں سکی۔</string>
     <string name="faddons_install_error_keywords_no_language">یہ پیک یہ نہیں بتاتا کہ یہ کس زبان کے لیے ہے۔</string>
     <string name="faddons_install_error_keywords_not_saved">ایپ کلیدی الفاظ کا پیک محفوظ نہیں کر سکی۔</string>
     <string name="faddons_install_error_keywords_too_large">وہ کی ورڈ پیک درآمد کرنے کے لیے بہت بڑا ہے۔</string>
+    <string name="faddons_install_error_no_dyn_templates">اس فائل میں کوئی متحرک اسٹیکر ٹیمپلیٹ موجود نہیں ہے۔ ٹیمپلیٹ متن کی تہہ کے ساتھ ایک لوٹی اینیمیشن ہے۔</string>
     <string name="faddons_install_error_no_keywords">ایپ اس فائل سے کوئی ایموجی کی ورڈز نہیں پڑھ سکی۔</string>
     <string name="faddons_install_error_no_stickers">ایپ اس پیک سے کوئی اسٹیکر نہیں پڑھ سکی۔ %1$s</string>
     <string name="faddons_install_error_not_a_layout">یہ فائل WM کی بورڈ لے آؤٹ نہیں ہے۔</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">وہ اسنیپٹ پیک خالی ہے۔</string>
     <string name="faddons_install_error_sound_pack_read">ایپ اس ساؤنڈ پیک کو پڑھ نہیں سکتی۔</string>
     <string name="faddons_install_error_sticker_pack_unreadable">ایپ اسٹیکر پیک کو پڑھ نہیں سکی۔</string>
+    <string name="faddons_install_error_too_many_dyn_packs">آپ متحرک اسٹیکر پیک کی زیادہ سے زیادہ تعداد تک پہنچ چکے ہیں۔</string>
     <string name="faddons_install_error_too_many_fonts">آپ انسٹال کردہ فونٹس کی زیادہ سے زیادہ تعداد تک پہنچ چکے ہیں۔</string>
     <string name="faddons_install_error_too_many_icon_packs">آپ آئیکن پیک کی زیادہ سے زیادہ تعداد تک پہنچ چکے ہیں۔</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">ایپ اس پیک سے کوئی الفاظ نہیں پڑھ سکی۔</string>
     <string name="faddons_install_error_vocab_not_a_pack">وہ فائل الفاظ کا پیک نہیں ہے۔</string>
     <string name="faddons_install_error_vocab_too_large">یہ وکیبلری پیک ایپ کی قبول کردہ حد سے بڑا ہے۔</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">وہ فائل ڈائنامک اسٹیکر پیک نہیں ہے۔</string>
     <string name="faddons_preview_error_no_preview">ایپ اس ایڈ آن کا پیش نظارہ نہیں دکھا سکتی۔</string>
     <string name="faddons_preview_error_not_espanso_pack">وہ فائل Espanso پیکیج یا میچ فائل نہیں ہے۔</string>
     <string name="faddons_preview_error_not_keyword_pack">یہ فائل ایموجی کی ورڈ پیک نہیں ہے۔</string>

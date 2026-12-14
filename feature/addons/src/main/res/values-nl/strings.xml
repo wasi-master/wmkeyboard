@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Emoji\'s nu hiermee tekenen?</string>
     <string name="faddons_apply_icon_pack_question">De iconen nu op het toetsenbord gebruiken?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Deze add-on is groter dan de limiet van %1$d MB voor dit type.</string>
     <string name="faddons_error_no_words">De app kon geen woorden uit dat bestand lezen.</string>
     <string name="faddons_error_not_a_plugin">Dat bestand is geen WM Toetsenbord-plugin.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d sjabloon is weggelaten. Het bestand ontbreekt in het pakket of heeft geen tekstlaag.</item>
+        <item quantity="other">%1$d sjablonen zijn weggelaten. Hun bestanden ontbreken in het pakket of hebben geen tekstlaag.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">Dit woordenboek geeft niet aan voor welke taal het is.</string>
     <string name="faddons_install_error_dictionary_not_saved">De app kon het woordenboek niet opslaan.</string>
+    <string name="faddons_install_error_dyn_pack_failed">De app kon het dynamische stickerpakket niet opslaan.</string>
     <string name="faddons_install_error_icon_pack_unreadable">De app kon het iconenpakket niet lezen.</string>
     <string name="faddons_install_error_keywords_no_language">Dit pakket geeft niet aan voor welke taal het is.</string>
     <string name="faddons_install_error_keywords_not_saved">De app kon het trefwoordenpakket niet opslaan.</string>
     <string name="faddons_install_error_keywords_too_large">Dat trefwoordenpakket is te groot om te importeren.</string>
+    <string name="faddons_install_error_no_dyn_templates">Dat bestand bevat geen dynamische stickertsjablonen. Een sjabloon is een Lottie-animatie met een tekstlaag.</string>
     <string name="faddons_install_error_no_keywords">De app kon geen emojitrefwoorden uit dat bestand lezen.</string>
     <string name="faddons_install_error_no_stickers">De app kon geen stickers uit dat pakket lezen. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Dat bestand is geen WM-toetsenbordindeling.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Dat snippet-pakket is leeg.</string>
     <string name="faddons_install_error_sound_pack_read">De app kan dit geluidspakket niet lezen.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">De app kon het stickerpakket niet lezen.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Je hebt het maximum aantal dynamische stickerpakketten bereikt.</string>
     <string name="faddons_install_error_too_many_fonts">Je hebt het maximum aantal geïnstalleerde lettertypes bereikt.</string>
     <string name="faddons_install_error_too_many_icon_packs">Je hebt het maximale aantal icoonpakketten bereikt.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">De app kon geen woorden uit dat pakket lezen.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Dat bestand is geen woordenboekpakket.</string>
     <string name="faddons_install_error_vocab_too_large">Dit vocabulairepakket is groter dan de app toestaat.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Dat bestand is geen dynamisch stickerpakket.</string>
     <string name="faddons_preview_error_no_preview">De app kan geen voorbeeld van deze add-on tonen.</string>
     <string name="faddons_preview_error_not_espanso_pack">Dat bestand is geen Espanso-pakket of match-bestand.</string>
     <string name="faddons_preview_error_not_keyword_pack">Dat bestand is geen emoji-trefwoordenpakket.</string>

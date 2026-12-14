@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Hozzáadás</string>
     <string name="common_auto">Automatikus</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Telepítés</string>
     <string name="common_installing">Telepítés…</string>
     <string name="common_loading">Betöltés…</string>
+    <string name="common_module_failed_data_saving">Az adatspórolás megakadályozta az ehhez szükséges rész letöltését. Váltson Wi-Fi-re, vagy kapcsolja ki az adatspórolást, majd próbálja újra.</string>
+    <string name="common_module_failed_github_action">GitHub kiadások</string>
+    <string name="common_module_failed_no_space">A telefonon elfogyott a hely az ehhez szükséges rész letöltéséhez. Szabadítson fel helyet, majd próbálja újra.</string>
+    <string name="common_module_failed_not_in_build">Ez a build nem tartalmazza a ehhez szükséges alkatrészt, és nem tudja letölteni.</string>
+    <string name="common_module_failed_not_on_server">Az ehhez szükséges alkatrész nem található a kiszolgálón ehhez a verzióhoz (HTTP %1$s), így az újbóli próbálkozás nem segít. Frissítse az alkalmazást, és jelentse, ha a legújabb verzió is ugyanezt teszi.</string>
+    <string name="common_module_failed_online">A ehhez szükséges rész nem töltődött le. Ellenőrizze a kapcsolatot, majd próbálja újra.</string>
+    <string name="common_module_failed_play">A Google Play nem tudta letölteni a szükséges részt (%1$s hiba). Próbáld újra később; ha továbbra sem sikerül, a GitHub-verzió Play nélkül is letölti.</string>
+    <string name="common_module_failed_play_busy">A Google Play elfoglalt egy másik letöltéssel a WM Keyboard számára (%1$s hiba). Próbálja újra, ha véget ért; a Beállítások › Névjegy › Tárhely › Play Áruház modulok menüpont mutatja, hogy mi van ott.</string>
+    <string name="common_module_failed_play_confirm">A Google Play jóváhagyását kéri, mielőtt letöltené a szükséges alkatrészt. Nyisd meg a WM Billentyűzet beállításait, és kérni fogja.</string>
+    <string name="common_module_failed_play_denied">A Google Play elutasította a letöltést innen (%1$s hiba). Nyissa meg a WM Billentyűzet beállításait, és próbálja meg újra onnan, ahol a Play engedélyezi.</string>
+    <string name="common_module_failed_play_module">A Google Play nem rendelkezik a telefon ezen verziójához szükséges rész másolatával (%1$s hiba), így az újrapróbálkozás nem segít. Frissítsd a WM billentyűzetet a Play Áruházból, vagy telepítsd a GitHub-verziót.</string>
+    <string name="common_module_failed_play_not_owned">A Google Play elutasította az ehhez szükséges összetevő telepítését ezen a telefonon (%1$s hiba). Ez néhány telefonon előfordul, még akkor is, ha a WM Keyboard a Play Áruházból származik, és ezt az alkalmazás nem tudja kijavítani. A WM Keyboard GitHub kiadása saját maga tölti le ezeket az összetevőket a Play Áruház nélkül. Előfordulhat, hogy az Android arra kéri, hogy távolítsa el ennek a példánynak a telepítését a feltelepítés előtt, ami törli az adatait, ezért először készítsen biztonsági mentést a Biztonsági mentés és visszaállítás menüpontban. Letölthető innen: https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Ezen a telefonon a Play Áruház hiányzik, ki van kapcsolva, vagy túl régi az alkatrész letöltéséhez (%1$s hiba). Frissítse a Play Áruház alkalmazást, jelentkezzen be, vagy telepítse a GitHub-verziót, amelyhez nem kell a Play.</string>
+    <string name="common_module_failed_server">A letöltési szerver hibával válaszolt (HTTP %1$s). Próbálja újra egy idő múlva. Ha beállított egy GitHub tükröt a Beállítások › Adatvédelem › Letöltések menüpontban, próbálja meg anélkül.</string>
+    <string name="common_module_failed_wrong_file">A szükséges összetevő letöltődött, de nem a várt fájl érkezett, ezért törölve lett. Próbálja újra. Ha a hiba megismétlődik, törölje a GitHub tükröt a Beállítások › Adatvédelem › Letöltések menüpontban, vagy próbáljon meg másik hálózatot.</string>
     <string name="common_more">Több</string>
     <string name="common_next">Következő</string>
     <string name="common_none">Nincs</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Letöltések</string>
     <string name="common_notify_channel_keyboard_body">Egy állandó bejegyzés az értesítési területen a billentyűzet megjelenítéséhez és rögzítésének feloldásához. Csak akkor, ha bekapcsolja.</string>
     <string name="common_notify_channel_keyboard_title">Billentyűzetvezérlők</string>
+    <string name="common_notify_channel_missed_body">Egy riasztás, amely megszólalt, de senki sem válaszolt rá. Addig marad, amíg el nem legyinti.</string>
+    <string name="common_notify_channel_missed_title">Kihagyott ébresztések</string>
     <string name="common_notify_channel_send_body">A fájlküldő eszköz egy feltöltése vagy letöltése befejeződött, miközben a billentyűzet rejtve volt, a másolandó linkkel és egy közeli eszköz által küldött fájllal együtt.</string>
     <string name="common_notify_channel_send_title">Fájlok küldése és fogadása</string>
+    <string name="common_notify_channel_snoozed_body">Egy elhalasztott ébresztés, az újbóli csörgés idejével és a szundi leállítására szolgáló gombbal.</string>
+    <string name="common_notify_channel_snoozed_title">Szundi ébresztők</string>
     <string name="common_notify_channel_stopwatch_body">A stopperóra futás vagy szüneteltetés közben, körök, szüneteltetés és alaphelyzetbe állítás gombjaival.</string>
     <string name="common_notify_channel_stopwatch_title">Stopper</string>
     <string name="common_notify_channel_updates_body">Egy új telepítendő verzió, egy frissítés, amely arra vár, hogy megnyomja a telepítést, és megerősítés, miután egy telepítve lett.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Kisegítő lehetőségek szolgáltatás a megosztott képernyőhöz</string>
     <string name="common_special_access_system_buttons_body">Az Android csak akadálymentesítési szolgáltatáson keresztül engedi meg egy másik alkalmazásnak, hogy képernyőképet készítsen, visszalépjen, vagy megnyissa a legutóbbi alkalmazásokat, az alkalmazásfiókot, az értesítési sárnyékot vagy a gyorsbeállításokat. Bekapcsolt szolgáltatás esetén a Képernyőkép eszköz és a lebegő gomb megnyomja Ön helyett ezeket a rendszergombokat, ugyanazokat, amiket az Android saját navigációja és sárnyéka használ. A képernyőkép oda mentődik, ahová minden más képernyőkép. A szolgáltatás semmilyen más alkalommal nem csinál semmit. Nem olvassa a képernyőt, nem figyeli, hogy mit gépel, és nem őriz meg semmit. Az Android akadálymentesítési képernyője figyelmeztet mindenre, amire egy ilyen szolgáltatás képes lehet. Ez a szolgáltatás csak akkor nyom meg egy rendszergombot, amikor Ön arra kéri.</string>
     <string name="common_special_access_system_buttons_title">Kisegítő lehetőségek szolgáltatás a rendszergombokhoz</string>
+    <string name="common_special_access_touch_mouse_body">A Érintőtábla eszköz egér üzemmódja egy mutatót rajzol az alkalmazásra, és arra a pontra kattint, ahová mutat. Az Android csak akadálymentesítési szolgáltatáson keresztül engedi, hogy egy másik alkalmazás érintse meg a képernyőt az Ön nevében, kivéve, ha a Shizuku vagy a root be van állítva a billentyűzethez. Ha ez a szolgáltatás be van kapcsolva, az érintőtáblán végzett kattintás, görgetés vagy húzás koppintássá, csúsztatássá vagy nyomva tartott érintéssé válik a mutatónál, és a szolgáltatás egyébként semmit sem csinál. Nem olvassa a képernyőt, nem figyeli, hogy mit gépel, és semmit sem őriz meg: a billentyűzet már tudja, hol van a saját mutatója. Az Android akadálymentesítési képernyője figyelmeztet minden olyan dologra, amit egy ilyen szolgáltatás tehet. Ez a szolgáltatás csak ott érinti meg a képernyőt, ahová mutat, amikor rákattint.</string>
+    <string name="common_special_access_touch_mouse_title">Kisegítő lehetőségek szolgáltatás az érintőegérhez</string>
     <string name="common_special_access_usage_body">A használati hozzáféréssel a billentyűzet rögzíti, melyik alkalmazás volt előtérben, amikor valamit másolt. Megmutatja az alkalmazást, amikor lenyomva tartja a vágólap elemet. A billentyűzet csak a másolás pillanatában olvassa az előtérben lévő alkalmazást. Nem olvassa az előzményeket vagy az alkalmazásban töltött időt. A billentyűzet a választ a vágólappal együtt tárolja, kizárólag az eszközön. Az alkalmazáshasználattal kapcsolatos információk nem hagyják el az eszközt. A beállítás opcionális. Kikapcsolva marad, amíg Ön be nem kapcsolja.</string>
     <string name="common_special_access_usage_title">Használati hozzáférés a vágólap-forrásalkalmazásokhoz</string>
     <string name="common_type_setting_value_desc">Adja meg az értéket a következőhöz: %1$s</string>

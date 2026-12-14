@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Disegnare le emoji con questo font ora?</string>
     <string name="faddons_apply_icon_pack_question">Usare le sue icone sulla tastiera ora?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Questo componente aggiuntivo è più grande del limite di %1$d MB per il suo tipo.</string>
     <string name="faddons_error_no_words">L\'app non è riuscita a leggere alcuna parola da quel file.</string>
     <string name="faddons_error_not_a_plugin">Quel file non è un plugin per la tastiera WM.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">È stato escluso %1$d modello. Il suo file manca dal pacchetto o non ha alcun livello di testo.</item>
+        <item quantity="other">Sono stati esclusi %1$d modelli. I loro file mancano dal pacchetto o non hanno alcun livello di testo.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">Questo dizionario non specifica per quale lingua è destinato.</string>
     <string name="faddons_install_error_dictionary_not_saved">L\'app non è riuscita a salvare il dizionario.</string>
+    <string name="faddons_install_error_dyn_pack_failed">L\'app non è riuscita a salvare il pacchetto di sticker dinamici.</string>
     <string name="faddons_install_error_icon_pack_unreadable">L\'app non è riuscita a leggere il pacchetto di icone.</string>
     <string name="faddons_install_error_keywords_no_language">Questo pacchetto non specifica per quale lingua è destinato.</string>
     <string name="faddons_install_error_keywords_not_saved">L\'app non è riuscita a salvare il pacchetto di parole chiave.</string>
     <string name="faddons_install_error_keywords_too_large">Il pacchetto di parole chiave è troppo grande per essere importato.</string>
+    <string name="faddons_install_error_no_dyn_templates">Quel file non contiene modelli di adesivi dinamici. Un modello è un\'animazione Lottie con un livello di testo.</string>
     <string name="faddons_install_error_no_keywords">L\'app non è riuscita a leggere alcuna parola chiave emoji da quel file.</string>
     <string name="faddons_install_error_no_stickers">L\'app non è riuscita a leggere alcuno sticker da quel pacchetto. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Quel file non è un layout di tastiera WM.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Quel pacchetto di snippet è vuoto.</string>
     <string name="faddons_install_error_sound_pack_read">L\'app non può leggere questo pacchetto suoni.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">L\'app non è riuscita a leggere il pacchetto di adesivi.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Hai raggiunto il numero massimo di pacchetti di sticker dinamici.</string>
     <string name="faddons_install_error_too_many_fonts">Hai raggiunto il numero massimo di font installati.</string>
     <string name="faddons_install_error_too_many_icon_packs">Hai raggiunto il numero massimo di pacchetti di icone.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">L\'app non è riuscita a leggere alcuna parola da quel pacchetto.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Quel file non è un pacchetto vocabolario.</string>
     <string name="faddons_install_error_vocab_too_large">Questo pacchetto di vocabolario è più grande di quanto consentito dall\'app.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Quel file non è un pacchetto di sticker dinamici.</string>
     <string name="faddons_preview_error_no_preview">L\'app non può visualizzare l\'anteprima di questo componente aggiuntivo.</string>
     <string name="faddons_preview_error_not_espanso_pack">Quel file non è un pacchetto Espanso o un file di corrispondenze.</string>
     <string name="faddons_preview_error_not_keyword_pack">Quel file non è un pacchetto di parole chiave emoji.</string>

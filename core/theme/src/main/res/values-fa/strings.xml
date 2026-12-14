@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">شفق قطبی</string>
     <string name="core_theme_builtin_berry_label">توت</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">قطره</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">کره‌های تیره</string>
     <string name="core_theme_builtin_droplet_orbs_label">گوی‌ها</string>
+    <string name="core_theme_builtin_expressive_dark_label">تاریک گویا</string>
+    <string name="core_theme_builtin_expressive_label">بیانگر</string>
     <string name="core_theme_builtin_facet_label">وجه</string>
     <string name="core_theme_builtin_forest_label">جنگلی</string>
     <string name="core_theme_builtin_frost_label">یخ‌زده</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">نرم</string>
     <string name="core_theme_builtin_sunset_drift_label">غروب متحرک</string>
     <string name="core_theme_builtin_sunset_label">غروب</string>
+    <string name="core_theme_builtin_swell_label">برجستگی</string>
     <string name="core_theme_clink_dropped_effect">این پوسته در Clink پس‌زمینه‌ای متحرک دارد. این صفحه کلید پس‌زمینه را به صورت ثابت ترسیم می‌کند.</string>
     <string name="core_theme_clink_dropped_material">Clink این پوسته را با پرداخت مخصوص به خود مانند فلز، پارچه، لعاب یا کلیدهای برجسته ترسیم می‌کند. در اینجا کلیدها رنگ‌های خود را روی یک سطح ساده دارند.</string>
     <string name="core_theme_clink_dropped_pictures">این پوسته از یک تصویر در Clink استفاده می‌کند، اما یک پرونده پوسته‌ی Clink شامل تصاویر آن نمی‌شود. یکی را در ویرایشگر پوسته اضافه کنید.</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">بلوک‌ها</string>
     <string name="core_theme_family_dot_matrix_label">ماتریس نقطه‌ای</string>
     <string name="core_theme_family_droplet_label">قطره</string>
+    <string name="core_theme_family_expressive_label">بیان‌گر</string>
     <string name="core_theme_family_frost_label">یخ‌زده (Frost)</string>
     <string name="core_theme_family_gradient_label">گرادیان‌ها</string>
     <string name="core_theme_family_ocean_label">گرگ‌ومیش</string>

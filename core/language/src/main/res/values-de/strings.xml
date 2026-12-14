@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Die Zeichen, die die AltGr-Taste auf einem Computer eingibt, werden durch Drücken und Halten derselben Tasten erzeugt.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Die Buchstabenebene hatte keine Löschtaste. Die App hat eine hinzugefügt.</string>
     <string name="core_lang_repair_enter_key_added">Die Buchstabenebene hatte keine Eingabetaste. Die App hat eine hinzugefügt.</string>
     <string name="core_lang_repair_field_key_deleted">Die App hat eine Panel-Komponente aus der %1$s-Ebene gelöscht. Komponenten funktionieren nur in einem Panel-Layout.</string>
+    <string name="core_lang_repair_group_bad_name">Die Zeichengruppe %1$s enthält einen Namen mit anderen Zeichen als Buchstaben, Ziffern, _ und -. Die App hat sie entfernt.</string>
+    <string name="core_lang_repair_group_empty">Die Zeichengruppe %1$s enthielt keine Zeichen. Die App hat sie entfernt.</string>
+    <string name="core_lang_repair_group_trimmed">Die Zeichengruppe %1$s hatte %2$d Zeichen. Die App behält die ersten %3$d bei.</string>
+    <string name="core_lang_repair_groups_trimmed">Das Layout hatte %1$d Zeichengruppen. Die App behält die ersten %2$d bei.</string>
     <string name="core_lang_repair_key_letters_anchored">Eine Taste in der %1$s-Ebene steht für %2$s. Die App hat sie so eingestellt, dass sie %3$s tippt.</string>
     <string name="core_lang_repair_key_letters_dropped">Eine Taste in der Ebene %1$s gab %2$s als Buchstaben an, für die sie steht. Da dies keine Buchstaben sind, hat die App daraus eine gewöhnliche Taste gemacht.</string>
     <string name="core_lang_repair_key_span_clamped">Eine Taste in der %1$s-Ebene deckte %2$d Zeilen ab. Die App hat sie auf %3$d angepasst.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Eine Zeile in der %1$s-Ebene hatte %2$d Taste. Die App behält die ersten %3$d.</item>
         <item quantity="other">Eine Zeile in der %1$s-Ebene hatte %2$d Tasten. Die App behält die ersten %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Einige zusätzliche Zeilenseiten auf der Ebene %1$s wurden entfernt. Ihre Zeile ist verschwunden, hat einen zu hohen Schlüssel oder die Seite hatte keine Schlüssel.</string>
     <string name="core_lang_repair_row_scaled">Eine Zeile in der %1$s-Ebene war %2$s Einheiten breit. Die App hat die Tasten verkleinert, damit die Zeile passt.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Die %1$s-Ebene hatte %2$d Zeile. Die App behält die ersten %3$d.</item>
         <item quantity="other">Die %1$s-Ebene hatte %2$d Zeilen. Die App behält die ersten %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Tippregel %1$d hat %2$s, was keine Gruppe benennt. Die App hat die Regel entfernt.</string>
+    <string name="core_lang_repair_rule_empty">Schreibregel %1$d hatte kein Muster. Die App hat sie entfernt.</string>
+    <string name="core_lang_repair_rule_no_slot">Tippregel %1$d schreibt %2$s zurück, was nicht zu ihrem Muster passt. Die App hat die Regel entfernt.</string>
+    <string name="core_lang_repair_rule_set_unknown">Diese Version der App hat keinen Regelsatz namens %1$s. Die App hat ihn aus dem Layout entfernt.</string>
+    <string name="core_lang_repair_rule_too_long">Tippregel %1$d stimmte mit mehr als %2$d Zeichen überein. Die App hat sie entfernt.</string>
+    <string name="core_lang_repair_rule_uneven_map">Tippregel %1$d ordnet %2$s zu, und die erste Gruppe hat weniger Zeichen als die zweite. Die App hat die Regel entfernt.</string>
+    <string name="core_lang_repair_rule_unknown_group">Die Tippregel %1$d verwendet die Gruppe %2$s, die im Layout nicht vorhanden ist. Die App hat die Regel entfernt.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Das Layout hatte %1$d Eingaberegel. Die App behält die erste %2$d bei.</item>
+        <item quantity="other">Das Layout hatte %1$d Eingaberegeln. Die App behält die ersten %2$d bei.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Die Buchstabenebene hatte keine Leertaste. Die App hat eine hinzugefügt.</string>
     <string name="core_lang_repair_unknown_key_deleted">Die App hat eine Taste in der %1$s-Ebene gelöscht. Ihre Aktion „%2$s“ ist unbekannt.</string>

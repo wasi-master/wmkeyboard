@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Znaki in fraze libchewing-data, približno 4,5 MB. Chewing pogon pretvarja z njimi; vgrajeni pogon jih ne uporablja.</string>
+    <string name="core_input_chewing_pack_title">Slovar Chewing</string>
     <string name="core_input_cjk_download_error_checksum">Prenesena datoteka je poškodovana. Njena kontrolna vsota se ne ujema. Poskusite znova prenesti.</string>
     <string name="core_input_cjk_download_error_http">Strežnik je vrnil status HTTP %1$s.</string>
     <string name="core_input_cjk_download_error_network">Prenos ni uspel. Preverite povezavo in poskusite znova.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Aplikacija je to prebrala kot tabelo .cin z %1$d vnosom. Vnesite kodo in nato izberite znak iz vrstice s predlogi.</item>
         <item quantity="other">Aplikacija je to prebrala kot tabelo .cin z %1$d vnosi. Vnesite kodo in nato izberite znak iz vrstice s predlogi.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Aplikacija je to prebrala kot vnosno metodo jquery.ime z %1$d pravilom. Tipke pišejo besedilo med tipkanjem.</item>
+        <item quantity="other">Aplikacija je to prebrala kot vnosno metodo jquery.ime s %1$d pravili. Tipke pišejo besedilo med tipkanjem.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Aplikacija je to prebrala kot vnosno metodo m17n z %1$d pravilom. Tipke pišejo besedilo, ko tipkate.</item>
         <item quantity="other">Aplikacija je to prebrala kot vnosno metodo m17n z %1$d pravili. Tipke pišejo besedilo, ko tipkate.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Aplikacija je to prebrala kot kodno tabelo Rime z %1$d vnosom. Vtipkajte kodo, nato izberite znak iz vrstice s predlogi.</item>
         <item quantity="other">Aplikacija je to prebrala kot kodno tabelo Rime z %1$d vnosi. Vtipkajte kodo, nato izberite znak iz vrstice s predlogi.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Slovar Mozc s približno dvema milijonoma dodatnih besed iz slovarjev Mozc UT. Pogon Mozc se pri pretvarjanju opira na to, ko je izbrana razširjena možnost.</string>
+    <string name="core_input_mozc_extended_pack_title">Razširjeni slovar Mozc</string>
     <string name="core_input_mozc_pack_subtitle">Mozcov lasten sistemski slovar s stroški povezave, segmentatorjem in filtrom predlogov. Mehanizem Mozc pretvarja s tem; vgrajen mehanizem ga ne uporablja.</string>
     <string name="core_input_mozc_pack_title">Slovar Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">Ločila, simboli, tabela pogostosti besed ter pretvorba v poenostavljeno in tradicionalno pisavo, ki jo uporablja vsaka shema RIME. Preneseno s prvo shemo.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME-ova lastna shema Pinyin, s shemo potez, po kateri išče znake.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, model kana-kanji se izvaja z nevronsko pretvorbo. CC BY-SA 4.0, avtor Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">model zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Model za japonsko rokopisno pisanje</string>
     <string name="core_input_zinnia_pack_subtitle">Model projekta Tegaki za zinnia, prepoznavalnik rokopisa brez povezave, ki bere kitajščino in japonščino, kjer ML Kit tega ne zmore.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Model za rokopis v poenostavljeni kitajščini</string>

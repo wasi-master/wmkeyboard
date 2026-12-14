@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">Aurore</string>
     <string name="core_theme_builtin_berry_label">Baie</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">Gouttelette</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">Orbes sombres</string>
     <string name="core_theme_builtin_droplet_orbs_label">Orbes</string>
+    <string name="core_theme_builtin_expressive_dark_label">Sombre expressif</string>
+    <string name="core_theme_builtin_expressive_label">Expressif</string>
     <string name="core_theme_builtin_facet_label">Facet</string>
     <string name="core_theme_builtin_forest_label">Forêt</string>
     <string name="core_theme_builtin_frost_label">Givre</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">Doux</string>
     <string name="core_theme_builtin_sunset_drift_label">Dérive du coucher de soleil</string>
     <string name="core_theme_builtin_sunset_label">Coucher de soleil</string>
+    <string name="core_theme_builtin_swell_label">Swell</string>
     <string name="core_theme_clink_dropped_effect">Le thème possède un arrière-plan animé dans Clink. Ce clavier dessine l\'arrière-plan de manière fixe.</string>
     <string name="core_theme_clink_dropped_material">Clink dessine ce thème avec une finition qui lui est propre, telle que du métal, du tissu, de l\'émail ou des touches en relief. Ici, les touches affichent ses couleurs sur une surface plane.</string>
     <string name="core_theme_clink_dropped_pictures">Le thème utilise une image dans Clink, mais un fichier de thème Clink ne contient pas ses images. Ajoutez-en une dans l\'éditeur de thèmes.</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">Blocs</string>
     <string name="core_theme_family_dot_matrix_label">Matrice de points</string>
     <string name="core_theme_family_droplet_label">Gouttelette</string>
+    <string name="core_theme_family_expressive_label">Expressif</string>
     <string name="core_theme_family_frost_label">Givre</string>
     <string name="core_theme_family_gradient_label">Dégradés</string>
     <string name="core_theme_family_ocean_label">Crépuscule</string>

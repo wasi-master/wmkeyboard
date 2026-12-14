@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">该插件不再具有此操作。</string>
+    <string name="core_plugins_error_no_preview">此插件无法显示该文件。</string>
     <string name="core_plugins_error_no_render">此插件没有 render() 函数。</string>
     <string name="core_plugins_error_no_transform">此插件没有 transform() 函数。</string>
     <string name="core_plugins_error_not_installed">该插件未安装。</string>
     <string name="core_plugins_error_not_ready">插件仍在下载中。请稍后重试。</string>
+    <string name="core_plugins_error_preview_unreadable">无法读取该文件。</string>
+    <string name="core_plugins_error_provider_too_long">插件的回答太长了。</string>
+    <string name="core_plugins_error_provider_unreadable">无法读取插件的响应。</string>
+    <string name="core_plugins_error_runtime_failed_online">插件运行时未下载。请检查连接，然后重试。</string>
     <string name="core_plugins_error_script_failed">脚本执行失败。</string>
     <string name="core_plugins_error_script_missing">该插件的脚本缺失。</string>
     <string name="core_plugins_error_turned_off">该插件已关闭。</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">当该服务器位于您的本地网络时，此插件可以连接到您在其设置中输入的服务器：例如地址 192.168.1.20、一个单词的名称，或者以 .local、.lan 或 .home.arpa 结尾的名称。它可以在该处使用纯 http，而在纯 http 下，该网络上的其他人可以读取发送的内容，包括密码和令牌。</string>
     <string name="core_plugins_permission_network_warning">此插件可以将数据发送到它列出的网站，这些网站可以看到您的 IP 地址。您提供给插件的任何内容，它都可以发送到那里。</string>
     <string name="core_plugins_permission_notifications_label">显示通知</string>
+    <string name="core_plugins_permission_previews_label">读取您在键盘文件管理器中用它打开的文件以进行显示</string>
     <string name="core_plugins_permission_reminders_label">在您设置的时间显示提醒</string>
     <string name="core_plugins_permission_scan_label">打开键盘的二维码和文本扫描器</string>
     <string name="core_plugins_permission_selection_label">当您点击所选文本的操作时，更改您选中的文本</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s”为所选文本添加操作，但不会请求更改它的权限。</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s”大于 %2$d KB。</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s”包含一个缺失、重复或无效ID的操作。操作ID最多可包含32个小写字母、数字、破折号和下划线。</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s”提供的文件转换器未包含其支持的文件类型、生成的扩展名，或者包含非开关或选择项的选项。</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s”包含无效的 UTF-8 文本脚本。</string>
     <string name="core_plugins_reject_bad_host">“%2$s”列出了此版本 WM 键盘不允许的网站：“%1$s”。网站名称类似于 api.example.com 或 *.example.com。</string>
     <string name="core_plugins_reject_bad_id">此插件的 ID 无效。ID 长度应为 3 到 64 个字符。ID 可以包含小写字母、数字、点、连字符和下划线。</string>
     <string name="core_plugins_reject_bad_locale">“%1$s”包含键盘无法读取的翻译文件：%2$s。locales/ 下的每个文件必须是语言标记（例如 bn.json 或 pt-BR.json），其中包含大小最大为 64 KB 的文本 JSON 对象。</string>
     <string name="core_plugins_reject_bad_module">“%1$s”包含此版本的 WM 键盘无法加载的文件。</string>
+    <string name="core_plugins_reject_bad_preview">“%1$s”列出的文件预览缺少 ID 或文件类型、重复了某个项，或者列出了超过 16 个。</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s”提供了此版本未知的列表提供程序、重复提供程序，或者提供了超过八个提供程序。</string>
     <string name="core_plugins_reject_bad_setting">“%1$s”包含缺少键或标签的设置、重复的键，或者包含当前版本无法呈现的类型。</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s”添加了当前版本无法读取的语法着色：没有文件类型的语法、无法编译的表达式，或者多于 16 个。</string>
     <string name="core_plugins_reject_bad_tool">“%1$s”包含无效的工具关键词。关键词最多由 16 个小写字母和数字组成。</string>
     <string name="core_plugins_reject_empty_script">“%1$s”的脚本为空。</string>
     <string name="core_plugins_reject_lua">“%1$s”是用 Lua 编写的，WM 键盘不再运行该语言。请查找其 Python 版本。</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s”未说明其版本。</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s”没有面板也没有操作，因此没有什么可执行的。</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s”请求获取“%1$s”，该权限仅限为 API 5 编写的插件使用。</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s”显示文件预览，但未请求预览权限。</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s”请求了预览权限，但未列出任何文件预览。</string>
     <string name="core_plugins_reject_script_too_large">“%1$s”包含的脚本大于 %2$d KB。</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s”请求更改您所选的文本，但未添加任何操作。</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s”添加的操作超过了 16 个。</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">某张图画包含应用无法绘制的形状。</string>
     <string name="core_plugins_ui_repair_no_type">某个小部件未说明其类型。</string>
     <string name="core_plugins_ui_repair_not_a_widget">小部件列表中包含非小部件的内容。</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s”仅在文件预览中有效。</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">标签栏中没有页面。</string>
     <string name="core_plugins_ui_repair_text_budget">此插件请求绘制的文本过多。应用已省略部分内容。</string>
     <string name="core_plugins_ui_repair_text_shortened">部分文本过长无法显示，应用已将其缩短。</string>
     <string name="core_plugins_ui_repair_too_deep">某些小部件嵌套过深，无法绘制。</string>
+    <string name="core_plugins_ui_repair_too_many_columns">某个表格的列数多于显示的 %1$d 列。</string>
     <string name="core_plugins_ui_repair_too_many_options">仅显示前 %1$d 个选项。</string>
     <string name="core_plugins_ui_repair_too_many_points">图表包含的点过多。仅绘制前 %1$d 个点。</string>
+    <string name="core_plugins_ui_repair_too_many_rows">表格的行数超过了显示的 %1$d 行。</string>
     <string name="core_plugins_ui_repair_too_many_series">图表包含的线条过多。仅绘制前 %1$d 条。</string>
     <string name="core_plugins_ui_repair_too_many_shapes">图形包含的形状过多。仅绘制前 %1$d 个。</string>
     <string name="core_plugins_ui_repair_too_many_tabs">仅显示前 %1$d 个标签页。</string>

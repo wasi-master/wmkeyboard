@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Máy chủ Hugging Face không gửi tệp. Mã lỗi là HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Kết nối bị gián đoạn trong quá trình tải xuống. Hãy thử lại để tiếp tục từ nơi đã dừng.</string>
     <string name="core_voice_download_space_error">Thiết bị của bạn không đủ dung lượng lưu trữ. Bạn phải giải phóng khoảng %1$s MB trước.</string>
+    <string name="core_voice_library_failed_online">Không thể tải xuống thành phần nhập văn bản bằng giọng nói ngoại tuyến của bàn phím. Hãy kiểm tra kết nối rồi thử lại.</string>
     <string name="core_voice_model_base_eu_body">Mô hình này sử dụng ngôn ngữ bạn nhập, giống như mô hình 40 ngôn ngữ. Nó chỉ bao gồm các ngôn ngữ châu Âu nên dung lượng tải xuống nhỏ hơn.</string>
     <string name="core_voice_model_base_multi_body">Mô hình này cân bằng giữa độ chính xác và tốc độ. Nó bao phủ mọi ngôn ngữ mà Whisper biết. Hãy chọn nó nếu mô hình Nhỏ quá chậm.</string>
     <string name="core_voice_model_base_world_body">Mô hình này sử dụng ngôn ngữ bạn nhập thay vì dự đoán. Các cụm từ ngắn trở nên đáng tin cậy hơn nhiều. Hãy chọn nó khi danh sách hiển thị ngôn ngữ của bạn.</string>

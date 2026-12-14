@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">ઉમેરો</string>
     <string name="common_auto">સ્વચાલિત</string>
@@ -46,6 +48,21 @@
     <string name="common_install">ઇન્સ્ટોલ કરો</string>
     <string name="common_installing">ઇન્સ્ટોલ કરી રહ્યા છીએ...</string>
     <string name="common_loading">લોડ થઈ રહ્યું છે…</string>
+    <string name="common_module_failed_data_saving">ડેટા સેવિંગે આના માટે જરૂરી ભાગનું ડાઉનલોડ અટકાવી દીધું છે. Wi-Fi પર સ્વિચ કરો અથવા ડેટા સેવિંગ બંધ કરો, પછી ફરી પ્રયાસ કરો.</string>
+    <string name="common_module_failed_github_action">GitHub રિલીઝ</string>
+    <string name="common_module_failed_no_space">આના માટે જરૂરી ભાગ ડાઉનલોડ કરતી વખતે ફોનમાં જગ્યા ખૂટી ગઈ. થોડી જગ્યા ખાલી કરો અને પછી ફરી પ્રયાસ કરો.</string>
+    <string name="common_module_failed_not_in_build">આ બિલ્ડમાં આને જરૂરી ભાગ શામેલ નથી, અને તેને ડાઉનલોડ કરી શકતું નથી.</string>
+    <string name="common_module_failed_not_on_server">આના માટે જરૂરી ભાગ આ સંસ્કરણ માટે સર્વર પર નથી (HTTP %1$s), તેથી ફરી પ્રયાસ કરવાથી મદદ મળશે નહીં. ઍપ અપડેટ કરો અને જો નવીનતમ સંસ્કરણ પણ આવું જ કરે તો તેની જાણ કરો.</string>
+    <string name="common_module_failed_online">આના માટે જરૂરી ભાગ ડાઉનલોડ થયો નથી. કનેક્શન તપાસો અને પછી ફરી પ્રયાસ કરો.</string>
+    <string name="common_module_failed_play">Google Play આ માટે જરૂરી ભાગ ડાઉનલોડ કરી શક્યું નથી (ભૂલ %1$s). થોડા સમય પછી ફરી પ્રયાસ કરો; જો તે નિષ્ફળ જવાનું ચાલુ રાખે, તો GitHub બિલ્ડ તેને Play વિના ડાઉનલોડ કરે છે.</string>
+    <string name="common_module_failed_play_busy">WM કીબોર્ડ માટે Google Play અન્ય ડાઉનલોડમાં વ્યસ્ત છે (ભૂલ %1$s). તે પૂરું થાય એટલે ફરી પ્રયાસ કરો; સેટિંગ્સ › વિશે › સ્ટોરેજ › પ્લે સ્ટોર મોડ્યુલ્સ બતાવે છે કે તેમાં શું છે.</string>
+    <string name="common_module_failed_play_confirm">આને જેના ભાગની જરૂર છે તે ડાઉનલોડ કરતા પહેલા Google Play તમારી મંજૂરી માંગે છે. WM કીબોર્ડની સેટિંગ્સ ખોલો અને તે પૂછશે.</string>
+    <string name="common_module_failed_play_denied">ગૂગલ પ્લેએ અહીંથી ડાઉનલોડ કરવાનો ઇનકાર કર્યો (ભૂલ %1$s). WM કીબોર્ડનું સેટિંગ ખોલો અને ત્યાંથી ફરી પ્રયાસ કરો, જ્યાં પ્લે તેને મંજૂરી આપે છે.</string>
+    <string name="common_module_failed_play_module">Google Play પાસે આ ફોન પરના આ સંસ્કરણ માટે આના માટે જરૂરી ભાગની કૉપિ નથી (ભૂલ %1$s), તેથી ફરીથી પ્રયાસ કરવાથી મદદ મળશે નહીં. પ્લે સ્ટોરથી WM કીબોર્ડ અપડેટ કરો અથવા GitHub બિલ્ડ ઇન્સ્ટોલ કરો.</string>
+    <string name="common_module_failed_play_not_owned">Google Playએ આ ફોન પર આ માટે જરૂરી ભાગ ઇન્સ્ટોલ કરવાનો ઇનકાર કર્યો (ભૂલ %1$s). આ કેટલાક ફોનમાં થાય છે, ભલે WM Keyboard પ્લે સ્ટોર પરથી આવ્યું હોય, અને ઍપ તેને સુધારી શકતી નથી. WM Keyboardનું GitHub રિલીઝ પ્લે વગર આ ભાગો જાતે જ ડાઉનલોડ કરે છે. Android કદાચ તમે આ નકલ ઇન્સ્ટોલ કરો તે પહેલાં તેને અનઇન્સ્ટોલ કરવાનું કહેશે, જે તમારા ડેટાને કાઢી નાખે છે, તેથી પહેલાં \'બેકઅપ અને પુનઃસ્થાપિત કરો\' (Backup &amp; restore) માં બેકઅપ લો. તેને https://github.com/wasi-master/wmkeyboard/releases પરથી મેળવો</string>
+    <string name="common_module_failed_play_store_old">આ ફોન પર પ્લે સ્ટોર ખૂટે છે, બંધ છે અથવા આ ભાગને ડાઉનલોડ કરવા માટે ખૂબ જૂનો છે (ભૂલ %1$s). પ્લે સ્ટોર એપ્લિકેશન અપડેટ કરો અને સાઇન ઇન કરો, અથવા ગિટહબ બિલ્ડ ઇન્સ્ટોલ કરો, જેને પ્લેની જરૂર નથી.</string>
+    <string name="common_module_failed_server">ડાઉનલોડ સર્વરે ભૂલ સાથે જવાબ આપ્યો (HTTP %1$s). થોડીવારમાં ફરી પ્રયાસ કરો. જો તમે સેટિંગ્સ › ગોપનીયતા › ડાઉનલોડ્સમાં ગિટહબ મિરર સેટ કર્યો હોય, તો તેના વગર પ્રયાસ કરો.</string>
+    <string name="common_module_failed_wrong_file">આના માટે જરૂરી ભાગ ડાઉનલોડ થયો, પરંતુ તે અપેક્ષિત ફાઇલ ન હતી, તેથી તેને કાઢી નાખવામાં આવી. ફરી પ્રયાસ કરો. જો તે પુનરાવર્તિત થાય, તો સેટિંગ્સ › ગોપનીયતા › ડાઉનલોડ્સ માં GitHub મિરર સાફ કરો, અથવા અન્ય નેટવર્કનો પ્રયાસ કરો.</string>
     <string name="common_more">વધુ</string>
     <string name="common_next">આગળ</string>
     <string name="common_none">કોઈ નહીં</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">ડાઉનલોડ્સ</string>
     <string name="common_notify_channel_keyboard_body">કીબોર્ડ બતાવવા અને તેને અનપિન કરવા માટે શેડમાં એક કાયમી એન્ટ્રી. ફક્ત જ્યારે તમે તેને ચાલુ કરો ત્યારે જ.</string>
     <string name="common_notify_channel_keyboard_title">કીબોર્ડ નિયંત્રણો</string>
+    <string name="common_notify_channel_missed_body">એક એલાર્મ જે રણક્યો પણ જવાબ આપવા માટે કોઈ નહોતું. જ્યાં સુધી તમે તેને સ્વાઇપ કરીને દૂર ન કરો ત્યાં સુધી તે રહે છે.</string>
+    <string name="common_notify_channel_missed_title">ચૂકી ગયેલા એલાર્મ</string>
     <string name="common_notify_channel_send_body">જ્યારે કીબોર્ડ છુપાયેલું હતું ત્યારે સેન્ડ ફાઇલ્સ ટૂલ દ્વારા અપલોડ અથવા ડાઉનલોડ પૂર્ણ થયું, કોપી કરવા માટેની લિંક સાથે, અને નજીકના ઉપકરણ દ્વારા મોકલેલી ફાઇલ સાથે.</string>
     <string name="common_notify_channel_send_title">ફાઇલો મોકલવી અને પ્રાપ્ત કરવી</string>
+    <string name="common_notify_channel_snoozed_body">તમે સ્નૂઝ કરેલ એલાર્મ, તે ફરીથી વાગે તે સમય અને સ્નૂઝ સમાપ્ત કરતું બટન.</string>
+    <string name="common_notify_channel_snoozed_title">સ્નૂઝ કરેલ અલાર્મ</string>
     <string name="common_notify_channel_stopwatch_body">સ્ટોપવૉચ જ્યારે તે ચાલે છે અથવા અટકાવાયેલ છે, લેપ, અટકાવવા અને રીસેટ કરવા માટેના બટનો સાથે.</string>
     <string name="common_notify_channel_stopwatch_title">સ્ટોપવોચ</string>
     <string name="common_notify_channel_updates_body">ઇન્સ્ટોલ કરવા માટે એક નવું સંસ્કરણ, તમારા ઇન્સ્ટોલ દબાવવાની રાહ જોતું અપડેટ, અને એકવાર ઇન્સ્ટોલ થઈ ગયા પછી પુષ્ટિ.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">સ્પ્લિટ સ્ક્રીન માટે એક્સેસિબિલિટી સેવા</string>
     <string name="common_special_access_system_buttons_body">Android એક્સેસિબિલિટી સેવિસ દ્વારા જ કોઈ અન્ય ઍપને સ્ક્રીનશૉટ લેવા, પાછા જવા અથવા તાજેતરની ઍપ, ઍપ ડ્રાવર, નૉટિફિકેશન શેડ કે ઝડપી સેટિંગ્સ ખોલવાની મંજૂરી આપે છે. આ સેવા ચાલુ હોવાથી, સ્ક્રીનશૉટ ટૂલ અને ફ્લોટિંગ બટન તમારા માટે તે સિસ્ટમ બટન દબાવે છે, જે Android ના પોતાના નવિગેશન અને શેડ જેવા જ છે. સ્ક્રીનશૉટ ત્યાં સેવ થાય છે જ્યાં દરેક સ્ક્રીનશૉટ સેવ થાય છે. આ સેવા અન્ય કોઈ પણ સમયે કશું કરતી નથી. તે સ્ક્રીન વાંચતી નથી, તમે શું ટાઇપ કરો છો તે જોતી નથી અને કશું સાચવતી નથી. Android ની એક્સેસિબિલિટી સ્ક્રીન આવી સેવા જે કરી શકે તે બધી બાબતો વિશે ચેતવણી આપે છે. જ્યારે તમે કહો ત્યારે જ આ સિસ્ટમ બટન દબાવે છે.</string>
     <string name="common_special_access_system_buttons_title">સિસ્ટમ બટનો માટે ઍક્સેસિબિલિટી સેવા</string>
+    <string name="common_special_access_touch_mouse_body">ટ્રેકપેડ ટૂલનો માઉસ મોડ એપ્લિકેશન પર પોઇન્ટર દોરે છે અને તે જ્યાં પોઇન્ટ કરે છે ત્યાં ક્લિક કરે છે. એન્ડ્રોઇડ એક્સેસિબિલિટી સર્વિસ દ્વારા જ કોઈ અન્ય એપ્લિકેશનને તમારા માટે સ્ક્રીનને સ્પર્શ કરવા દે છે, સિવાય કે કીબોર્ડ માટે શિઝુકુ અથવા રૂટ સેટ કરેલ હોય. આ સેવા ચાલુ હોવાથી, ટ્રેકપેડ પર ક્લિક, સ્ક્રોલ અથવા ખેંચવું એ પોઇન્ટર પર ટેપ, સ્વાઇપ અથવા પકડી રાખેલા સ્પર્શમાં ફેરવાય છે, અને સેવા અન્ય કોઈપણ સમયે કંઈ કરતી નથી. તે સ્ક્રીન વાંચતી નથી, તમે શું ટાઇપ કરો છો તેનું નિરીક્ષણ કરતી નથી અને કંઈપણ રાખતી નથી: કીબોર્ડ પહેલેથી જ જાણે છે કે તેનું પોતાનું પોઇન્ટર ક્યાં છે. એન્ડ્રોઇડની એક્સેસિબિલિટી સ્ક્રીન આવી સેવા કરી શકે તેવી દરેક બાબત વિશે ચેતવણી આપે છે. આ એક માત્ર ત્યારે જ સ્ક્રીનને સ્પર્શ કરે છે જ્યાં તમે નિર્દેશ કરો છો, જ્યારે તમે ક્લિક કરો છો.</string>
+    <string name="common_special_access_touch_mouse_title">ટચ માઉસ માટે એક્સેસિબિલિટી સેવા</string>
     <string name="common_special_access_usage_body">યુસેજ એક્સેસ સાથે, જ્યારે તમે કંઈક કોપી કરો છો ત્યારે કીબોર્ડ રેકોર્ડ કરે છે કે કઈ એપ સામે હતી. જ્યારે તમે ક્લિપને દબાવી રાખો છો ત્યારે તે તે એપ બતાવે છે. કીબોર્ડ ફક્ત કોપી કરતી વખતે જ ફ્રન્ટ એપને વાંચે છે. તે તમારો ઇતિહાસ કે તમે એપમાં કેટલો સમય વિતાવ્યો તે વાંચતું નથી. કીબોર્ડ જવાબને ક્લિપ સાથે ફક્ત તમારા ઉપકરણ પર જ રાખે છે. તમારી એપ વપરાશ વિશે કંઈપણ તમારા ઉપકરણની બહાર જતું નથી. આ સેટિંગ વૈકલ્પિક છે. જ્યાં સુધી તમે તેને ચાલુ ન કરો ત્યાં સુધી તે બંધ રહે છે.</string>
     <string name="common_special_access_usage_title">ક્લિપબોર્ડ સ્ત્રોત એપ્લિકેશન્સ માટે વપરાશની ઍક્સેસ</string>
     <string name="common_type_setting_value_desc">%1$s માટે એક કિંમત ટાઇપ કરો</string>

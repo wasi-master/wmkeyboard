@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data の文字とフレーズ、約 4.5 MB。Chewing エンジンはこれを使用して変換を行います。内蔵エンジンはこれを使用しません。</string>
+    <string name="core_input_chewing_pack_title">Chewing辞書</string>
     <string name="core_input_cjk_download_error_checksum">ダウンロードしたファイルが破損しています。チェックサムが一致しません。もう一度ダウンロードしてください。</string>
     <string name="core_input_cjk_download_error_http">サーバーがHTTPステータス %1$s を返しました。</string>
     <string name="core_input_cjk_download_error_network">ダウンロードに失敗しました。接続を確認して再試行してください。</string>
@@ -64,6 +68,10 @@
         <item quantity="one">アプリはこれを %1$d 個のエントリを持つ .cin テーブルとして読み込みました。コードを入力し、候補ストリップから文字を選択してください。</item>
         <item quantity="other">アプリはこれを %1$d 個のエントリを持つ .cin テーブルとして読み込みました。コードを入力し、候補ストリップから文字を選択してください。</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">アプリはこれを %1$d 個のルールを持つ jquery.ime 入力メソッドとして読み取りました。入力したとおりにキーがテキストを記述します。</item>
+        <item quantity="other">アプリはこれを %1$d 個のルールを持つ jquery.ime 入力メソッドとして読み取りました。入力したとおりにキーがテキストを記述します。</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">アプリはこれを%1$d個のルールを持つm17n入力メソッドとして読み取りました。キーを入力するとテキストが書き込まれます。</item>
         <item quantity="other">アプリはこれを%1$d個のルールを持つm17n入力メソッドとして読み取りました。キーを入力するとテキストが書き込まれます。</item>
@@ -76,6 +84,8 @@
         <item quantity="one">アプリはこのRimeコードテーブルを%1$d件のエントリとして読み取りました。コードを入力し、候補ストリップから文字を選択してください。</item>
         <item quantity="other">アプリはこのRimeコードテーブルを%1$d件のエントリとして読み取りました。コードを入力し、候補ストリップから文字を選択してください。</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc UT辞書からの約200万語以上の単語を追加したMozcの辞書です。「拡張」が選択されている場合、Mozcエンジンはこの辞書を使用して変換を行います。</string>
+    <string name="core_input_mozc_extended_pack_title">Mozc 拡張辞書</string>
     <string name="core_input_mozc_pack_subtitle">接続コスト、セグメンター、サジェストフィルターを含むMozc独自のシステム辞書です。Mozcエンジンはこれを使用して変換を行いますが、組み込みエンジンは使用しません。</string>
     <string name="core_input_mozc_pack_title">Mozc辞書</string>
     <string name="core_input_rime_pack_base_subtitle">すべてのRIMEスキーマで使用される句読点、記号、単語頻度テーブル、および簡体字・繁体字変換です。最初のスキーマと一緒にダウンロードされます。</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">粤拼（Jyutping）</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME独自のピンインスキーマ。ストローク（画数）スキーマを使用して文字を検索します。</string>
     <string name="core_input_rime_pack_luna_pinyin_title">朙月拼音 (Luna Pinyin)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall、かな漢字変換モデルによるニューラル変換を実行します。CC BY-SA 4.0、Keita Miwa作。</string>
+    <string name="core_input_zenz_pack_title">zenzモデル</string>
     <string name="core_input_zinnia_ja_pack_title">日本語手書き入力モデル</string>
     <string name="core_input_zinnia_pack_subtitle">TegakiプロジェクトのZinnia用モデル。ML Kitが対応していない中国語や日本語を読み取るオフライン手書き認識エンジンです。</string>
     <string name="core_input_zinnia_zh_hans_pack_title">簡体字中国語手書き認識モデル</string>

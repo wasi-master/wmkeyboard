@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">آن افزونه دیگر آن عمل را ندارد.</string>
+    <string name="core_plugins_error_no_preview">این افزونه نمی‌تواند این فایل را نمایش دهد.</string>
     <string name="core_plugins_error_no_render">این افزونه تابع render() ندارد.</string>
     <string name="core_plugins_error_no_transform">این افزونه تابع transform() ندارد.</string>
     <string name="core_plugins_error_not_installed">آن افزونه نصب نشده است.</string>
     <string name="core_plugins_error_not_ready">افزونه‌ها هنوز در حال بارگیری هستند. لطفاً لحظه‌ای دیگر دوباره تلاش کنید.</string>
+    <string name="core_plugins_error_preview_unreadable">فایل قابل خواندن نیست.</string>
+    <string name="core_plugins_error_provider_too_long">پاسخ افزونه خیلی طولانی بود.</string>
+    <string name="core_plugins_error_provider_unreadable">پاسخ افزونه قابل خواندن نبود.</string>
+    <string name="core_plugins_error_runtime_failed_online">زمان اجرایی افزونه بارگیری نشد. اتصال را بررسی کنید و دوباره امتحان کنید.</string>
     <string name="core_plugins_error_script_failed">اسکریپت با شکست مواجه شد.</string>
     <string name="core_plugins_error_script_missing">اسکریپت مربوط به آن افزونه موجود نیست.</string>
     <string name="core_plugins_error_turned_off">این افزونه خاموش است.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">این افزونه می‌تواند هنگامی که سرور در شبکه محلی شما قرار دارد، به سروری که در تنظیمات آن تایپ می‌کنید متصل شود: آدرسی مانند 192.168.1.20، نامی تک‌کلمه‌ای، یا نامی که به .local، .lan یا .home.arpa ختم می‌شود. این افزونه می‌تواند در آنجا از http ساده استفاده کند، و در http ساده هر شخص دیگری در آن شبکه می‌تواند اطلاعات ارسالی از جمله رمزهای عبور و توکن‌ها را بخواند.</string>
     <string name="core_plugins_permission_network_warning">این افزونه می‌تواند داده‌ها را به وب‌سایت‌هایی که فهرست می‌کند ارسال کند و آن وب‌سایت‌ها می‌توانند آدرس IP شما را ببینند. هر چیزی که به افزونه بدهید، می‌تواند به آنجا ارسال کند.</string>
     <string name="core_plugins_permission_notifications_label">نمایش اعلان‌ها</string>
+    <string name="core_plugins_permission_previews_label">خواندن فایلی که با آن در مدیر فایل صفحه کلید باز می کنید، برای نمایش آن</string>
     <string name="core_plugins_permission_reminders_label">نمایش یادآورها در زمان‌هایی که تنظیم کرده‌اید</string>
     <string name="core_plugins_permission_scan_label">باز کردن اسکنرهای کد QR و متن صفحه کلید</string>
     <string name="core_plugins_permission_selection_label">هنگامی که روی یکی از عملکردهای متن انتخابی ضربه می‌زنید، آن را تغییر دهید</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">«%1$s» اقداماتی را برای متن انتخابی اضافه می‌کند اما اجازه تغییر آن را درخواست نمی‌کند.</string>
     <string name="core_plugins_reject_archive_too_large">«%1$s» بزرگتر از %2$d کیلوبایت است.</string>
     <string name="core_plugins_reject_bad_action_id">«%1$s» دارای کنشی است که شناسه آن مفقود، تکراری یا نامعتبر است. شناسه کنش حداکثر شامل ۳۲ حرف کوچک، اعداد، خط فاصله و زیرخط است.</string>
+    <string name="core_plugins_reject_bad_converter">«%1$s» یک مبدل فایل ارائه می دهد که فاقد انواع فایل های مورد نیاز، پسوند ایجاد شده یا گزینه هایی به عنوان سویچ یا انتخاب است.</string>
     <string name="core_plugins_reject_bad_encoding">«%1$s» دارای اسکریپتی است که متن UTF-8 معتبر نیست.</string>
     <string name="core_plugins_reject_bad_host">«%2$s» وب‌سایتی را فهرست می‌کند که این نسخه از صفحه‌کلید WM نمی‌تواند آن را مجاز بداند: «%1$s». وب‌سایت‌ها نام‌هایی مانند api.example.com یا *.example.com هستند.</string>
     <string name="core_plugins_reject_bad_id">این افزونه دارای شناسه‌ای است که معتبر نیست. شناسه باید بین ۳ تا ۶۴ کاراکتر باشد. شناسه می‌تواند شامل حروف کوچک، اعداد، نقطه، خط تیره و زیرخط باشد.</string>
     <string name="core_plugins_reject_bad_locale">«%1$s» دارای یک فایل ترجمه است که صفحه کلید نمی‌تواند بخواند: %2$s. هر فایل تحت locales/ باید یک برچسب زبان مانند bn.json یا pt-BR.json باشد که حاوی یک شیء JSON از متن، حداکثر ۶۴ کیلوبایت باشد.</string>
     <string name="core_plugins_reject_bad_module">«%1$s» فایلی دارد که این نسخه از صفحه‌کلید WM نمی‌تواند آن را بارگیری کند.</string>
+    <string name="core_plugins_reject_bad_preview">«%1$s» پیش‌نمایش فایلی را بدون شناسه یا انواع فایل فهرست کرده، یکی را تکرار کرده یا بیش از ۱۶ مورد را فهرست کرده است.</string>
+    <string name="core_plugins_reject_bad_provider">«%1$s» ارائه‌دهنده‌ای را برای فهرستی ارائه می‌کند که این نسخه نمی‌شناسد، یکی را تکرار می‌کند یا بیش از هتا مورد ارائه می‌کند.</string>
     <string name="core_plugins_reject_bad_setting">«%1$s» تنظیمی دارد که کلید یا برچسب آن گم شده است، کلیدی را تکرار می‌کند، یا نوعی دارد که این نسخه نمی‌تواند آن را نمایش دهد.</string>
+    <string name="core_plugins_reject_bad_syntax">«%1$s» رنگ‌بندی نحوی را اضافه می‌کند که این نسخه نمی‌تواند آن را بخواند: دستوری بدون انواعی از فایل‌ها، عبارتی که کامپایل نمی‌شود، یا بیشتر از ۱۶.</string>
     <string name="core_plugins_reject_bad_tool">«%1$s» دارای کلمه کلیدی ابزار نامعتبر است. یک کلمه کلیدی حداکثر شامل ۱۶ حرف کوچک و عدد است.</string>
     <string name="core_plugins_reject_empty_script">«%1$s» دارای اسکریپت خالی است.</string>
     <string name="core_plugins_reject_lua">«%1$s» به زبان Lua نوشته شده است که کیبورد WM دیگر آن را اجرا نمی‌کند. به دنبال نسخه پایتون آن باشید.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">«%1$s» مشخص نمی‌کند که چه نسخه‌ای است.</string>
     <string name="core_plugins_reject_nothing_to_show">«%1$s» هیچ پنل و اکشنی ندارد، بنابراین کاری برای انجام دادن ندارد.</string>
     <string name="core_plugins_reject_permission_needs_api_5">«%2$s» درخواست «%1$s» را دارد، که فقط افزونه‌های نوشته‌شده برای API 5 می‌توانند از آن استفاده کنند.</string>
+    <string name="core_plugins_reject_previews_need_permission">«%1$s» پیش‌نمایش فایل‌ها را نشان می‌دهد اما اجازه دسترسی به پیش‌نمایش‌ها را درخواست نمی‌کند.</string>
+    <string name="core_plugins_reject_previews_permission_unused">«%1$s» مجوز پیش‌نمایش را درخواست می‌کند اما هیچ پیش‌نمایش فایلی را فهرست نمی‌کند.</string>
     <string name="core_plugins_reject_script_too_large">اسکریپت «%1$s» بزرگتر از %2$d کیلوبایت است.</string>
     <string name="core_plugins_reject_selection_without_actions">«%1$s» درخواست تغییر متن انتخابی شما را دارد اما هیچ عملی را اضافه نمی‌کند.</string>
     <string name="core_plugins_reject_too_many_actions">«%1$s» بیش از ۱۶ اقدام اضافه می‌کند.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">یک طراحی دارای شکلی بود که برنامه نمی‌تواند آن را رسم کند.</string>
     <string name="core_plugins_ui_repair_no_type">یک ویجت نوع خود را مشخص نکرده است.</string>
     <string name="core_plugins_ui_repair_not_a_widget">یک فهرست ویجت حاوی چیزی بود که ویجت نیست.</string>
+    <string name="core_plugins_ui_repair_preview_only">«%1$s» فقط در پیش‌نمایش فایل کار می‌کند.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">یک نوار برگه هیچ صفحه‌ای نداشت.</string>
     <string name="core_plugins_ui_repair_text_budget">این افزونه درخواست نمایش متن بیش از حد مجاز را داشت. برنامه بخشی از آن را حذف کرد.</string>
     <string name="core_plugins_ui_repair_text_shortened">برخی از متن‌ها برای نمایش بیش از حد طولانی بودند. برنامه آن‌ها را کوتاه کرد.</string>
     <string name="core_plugins_ui_repair_too_deep">برخی از ویجت‌ها برای ترسیم بیش از حد تو در تو بودند.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">یک جدول ستون‌های بیشتری از %1$d نشان داده شده داشت.</string>
     <string name="core_plugins_ui_repair_too_many_options">فقط %1$d گزینه اول نشان داده شده‌اند.</string>
     <string name="core_plugins_ui_repair_too_many_points">یک نمودار نقاط بیش از حد داشت. فقط %1$d مورد اول رسم شده‌اند.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">یک جدول ردیف‌های بیشتری نسبت به %1$d مورد نشان داده شده داشت.</string>
     <string name="core_plugins_ui_repair_too_many_series">یک نمودار خطوط زیادی داشت. فقط %1$d خط اول رسم شده‌اند.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">یک طرح دارای اشکال زیادی بود. فقط %1$d مورد اول ترسیم شده‌اند.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">فقط %1$d زبانه اول نمایش داده می‌شوند.</string>

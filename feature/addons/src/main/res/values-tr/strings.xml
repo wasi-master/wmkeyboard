@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Emoji\'leri şimdi bununla çizeyim mi?</string>
     <string name="faddons_apply_icon_pack_question">Simgelerini şimdi klavyede kullanılsın mı?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Bu eklenti, türü için belirlenen %1$d MB sınırından daha büyük.</string>
     <string name="faddons_error_no_words">Uygulama bu dosyadan herhangi bir kelime okuyamadı.</string>
     <string name="faddons_error_not_a_plugin">Bu dosya bir WM Klavye eklentisi değildir.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d şablon hariç tutuldu. Dosyası pakette eksik veya metin katmanı yok.</item>
+        <item quantity="other">%1$d şablon hariç tutuldu. Dosyaları pakette eksik veya metin katmanı yok.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">Bu sözlük hangi dil için olduğunu belirtmiyor.</string>
     <string name="faddons_install_error_dictionary_not_saved">Uygulama sözlüğü kaydedemedi.</string>
+    <string name="faddons_install_error_dyn_pack_failed">Uygulama dinamik çıkartma paketini kaydedemedi.</string>
     <string name="faddons_install_error_icon_pack_unreadable">Uygulama simge paketini okuyamadı.</string>
     <string name="faddons_install_error_keywords_no_language">Bu paket hangi dil için olduğunu belirtmiyor.</string>
     <string name="faddons_install_error_keywords_not_saved">Uygulama anahtar kelime paketini kaydedemedi.</string>
     <string name="faddons_install_error_keywords_too_large">Bu anahtar kelime paketi içe aktarılmak için çok büyük.</string>
+    <string name="faddons_install_error_no_dyn_templates">Bu dosyada dinamik çıkartma şablonu yok. Şablon, metin katmanına sahip bir Lottie animasyonudur.</string>
     <string name="faddons_install_error_no_keywords">Uygulama, o dosyadan herhangi bir emoji anahtar kelimesi okuyamadı.</string>
     <string name="faddons_install_error_no_stickers">Uygulama bu paketten herhangi bir çıkartma okuyamadı. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Bu dosya bir WM Klavye düzeni değil.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Bu snippet paketi boş.</string>
     <string name="faddons_install_error_sound_pack_read">Uygulama bu ses paketini okuyamıyor.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">Uygulama çıkartma paketini okuyamadı.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Maksimum dinamik çıkartma paketi sayısına ulaştınız.</string>
     <string name="faddons_install_error_too_many_fonts">Maksimum yüklü yazı tipi sayısına ulaştınız.</string>
     <string name="faddons_install_error_too_many_icon_packs">Maksimum simge paketi sayısına ulaştınız.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">Uygulama, bu paketten herhangi bir kelime okuyamadı.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Bu dosya bir kelime bilgisi paketi değil.</string>
     <string name="faddons_install_error_vocab_too_large">Bu kelime hazinesi paketi uygulamanın kabul ettiğinden daha büyük.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Bu dosya dinamik bir çıkartma paketi değil.</string>
     <string name="faddons_preview_error_no_preview">Uygulama bu eklentiyi önizleyemiyor.</string>
     <string name="faddons_preview_error_not_espanso_pack">Bu dosya bir Espanso paketi veya eşleşme dosyası değil.</string>
     <string name="faddons_preview_error_not_keyword_pack">Bu dosya bir emoji anahtar kelime paketi değil.</string>

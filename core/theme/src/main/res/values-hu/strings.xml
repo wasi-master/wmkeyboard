@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">Aurora</string>
     <string name="core_theme_builtin_berry_label">Bogyó</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">Csepp</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">Sötét gömbök</string>
     <string name="core_theme_builtin_droplet_orbs_label">Gömbök</string>
+    <string name="core_theme_builtin_expressive_dark_label">Kifejező sötét</string>
+    <string name="core_theme_builtin_expressive_label">Kifejező</string>
     <string name="core_theme_builtin_facet_label">Facet</string>
     <string name="core_theme_builtin_forest_label">Erdő</string>
     <string name="core_theme_builtin_frost_label">Fagy</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">Lágy</string>
     <string name="core_theme_builtin_sunset_drift_label">Naplemente sodrás</string>
     <string name="core_theme_builtin_sunset_label">Naplemente</string>
+    <string name="core_theme_builtin_swell_label">Hullám</string>
     <string name="core_theme_clink_dropped_effect">A témának mozgó háttere van a Clinkben. Ez a billentyűzet álló háttérrel rajzolja ki.</string>
     <string name="core_theme_clink_dropped_material">A Clink saját felülettel rajzolja ki ezt a témát, például fémmel, szövettel, mázzal vagy domború billentyűsapkákkal. Itt a gombok színei sima felületen jelennek meg.</string>
     <string name="core_theme_clink_dropped_pictures">A téma képet használ a Clinkben, de egy Clink témafájl nem tartalmazza a képeit. Adj hozzá egyet a témaszerkesztőben.</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">Blokkok</string>
     <string name="core_theme_family_dot_matrix_label">Pontmátrix</string>
     <string name="core_theme_family_droplet_label">Csepp</string>
+    <string name="core_theme_family_expressive_label">Kifejező</string>
     <string name="core_theme_family_frost_label">Fagy</string>
     <string name="core_theme_family_gradient_label">Színátmenetek</string>
     <string name="core_theme_family_ocean_label">Éjszaka</string>

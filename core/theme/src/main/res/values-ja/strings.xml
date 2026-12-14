@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">オーロラ</string>
     <string name="core_theme_builtin_berry_label">ベリー</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">ドロップレット</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">オーブ（ダーク）</string>
     <string name="core_theme_builtin_droplet_orbs_label">オーブ</string>
+    <string name="core_theme_builtin_expressive_dark_label">エクスプレッシブダーク</string>
+    <string name="core_theme_builtin_expressive_label">エクスプレッシブ</string>
     <string name="core_theme_builtin_facet_label">ファセット</string>
     <string name="core_theme_builtin_forest_label">フォレスト</string>
     <string name="core_theme_builtin_frost_label">フロスト</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">ソフト</string>
     <string name="core_theme_builtin_sunset_drift_label">サンセット・ドリフト</string>
     <string name="core_theme_builtin_sunset_label">サンセット</string>
+    <string name="core_theme_builtin_swell_label">うねり</string>
     <string name="core_theme_clink_dropped_effect">このテーマにはClink内で動く背景があります。このキーボードでは背景は静止画として描画されます。</string>
     <string name="core_theme_clink_dropped_material">Clinkでは、金属、布、釉薬、立体的なキートップなどの独自の仕上げでこのテーマを描画します。ここではプレーンな表面にキーの色が適用されます。</string>
     <string name="core_theme_clink_dropped_pictures">このテーマはClink内で画像を使用していますが、Clinkのテーマファイルには画像が含まれていません。テーマエディタで画像を追加してください。</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">ブロック</string>
     <string name="core_theme_family_dot_matrix_label">ドットマトリクス</string>
     <string name="core_theme_family_droplet_label">ドロップレット</string>
+    <string name="core_theme_family_expressive_label">表現豊か</string>
     <string name="core_theme_family_frost_label">フロスト</string>
     <string name="core_theme_family_gradient_label">グラデーション</string>
     <string name="core_theme_family_ocean_label">Nightfall</string>

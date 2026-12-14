@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Šis papildinys nebeturi šio veiksmo.</string>
+    <string name="core_plugins_error_no_preview">Šis papildinys negali parodyti šio failo.</string>
     <string name="core_plugins_error_no_render">Šis papildinys neturi render() funkcijos.</string>
     <string name="core_plugins_error_no_transform">Šis papildinys neturi transform() funkcijos.</string>
     <string name="core_plugins_error_not_installed">Šis papildinys neįdiegtas.</string>
     <string name="core_plugins_error_not_ready">Papildiniai vis dar siunčiami. Bandykite dar kartą po akimirkos.</string>
+    <string name="core_plugins_error_preview_unreadable">Failo nepavyko perskaityti.</string>
+    <string name="core_plugins_error_provider_too_long">Papildinio atsakymas buvo per ilgas.</string>
+    <string name="core_plugins_error_provider_unreadable">Nepavyko perskaityti papildinio atsakymo.</string>
+    <string name="core_plugins_error_runtime_failed_online">Papildinio vykdymo laikas neatsisiuntė. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="core_plugins_error_script_failed">Scenarijus nepavyko.</string>
     <string name="core_plugins_error_script_missing">Trūksta šio papildinio scenarijaus.</string>
     <string name="core_plugins_error_turned_off">Tas papildinys išjungtas.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Šis įskiepis gali prisijungti prie serverio, kurį įvedėte jo nustatymuose, kai tas serveris yra jūsų vietiniame tinklaveike: tokį adresą kaip 192.168.1.20, vieno žodžio pavadinimą arba pavadinimą, kuris baigiasi .local, .lan arba .home.arpa. Ten jis gali naudoti nešifruotą http ryšį, o naudojant nešifruotą http bet kas tame tinkle gali perskaityti tai, kas siunčiama, įskaitant slaptažodžius ir prieigos raktus.</string>
     <string name="core_plugins_permission_network_warning">Šis papildinys gali siųsti duomenis į nurodytas svetaines, o šios svetainės galimatyti jūsų IP adresą. Bet ką, ką perduodate papildiniui, jis gali ten išsiųsti.</string>
     <string name="core_plugins_permission_notifications_label">Rodyti pranešimus</string>
+    <string name="core_plugins_permission_previews_label">Skaityti failą, kurį atidarote su juo klaviatūros failų tvarkytuvėje, kad jį parodytumėte</string>
     <string name="core_plugins_permission_reminders_label">Rodyti priminimus jūsų nustatytu laiku</string>
     <string name="core_plugins_permission_scan_label">Atidaryti klaviatūros QR kodų ir teksto skaitytuvus</string>
     <string name="core_plugins_permission_selection_label">Pakeisti pasirinktą tekstą, kai bakstelėjate vieną iš jo veiksmų</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">„%1$s“ prideda veiksmų pasirinktam tekstui, bet neprašo leidimo jo keisti.</string>
     <string name="core_plugins_reject_archive_too_large">„%1$s“ yra didesnis nei %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">„%1$s“ turi veiksmą, kurio ID trūksta, jis kartojasi arba yra netinkamas. Veiksmo ID sudaro iki 32 mažųjų raidžių, skaičių, brūkšnelių ir apatinių brūkšnelių.</string>
+    <string name="core_plugins_reject_bad_converter">„%1$s“ siūlo failų keitiklį be jam tinkamų failų tipų, be jo sukuriamo plėtinio arba su parinktimis, kurios nėra jungikliai ar pasirinkimai.</string>
     <string name="core_plugins_reject_bad_encoding">„%1$s“ turi scenarijų, kuris nėra tinkamas UTF-8 tekstas.</string>
     <string name="core_plugins_reject_bad_host">„%2$s“ nurodo svetainę, kurios ši „WM Keyboard“ versija leisti negali: „%1$s“. Svetainių pavadinimai yra tokie kaip api.example.com arba *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Šio įskiepio ID netinkamas. ID turi būti nuo 3 iki 64 simbolių ilgio. ID gali sudaryti mažosios raidės, skaičiai, taškai, brūkšneliai ir apatiniai brūkšniai.</string>
     <string name="core_plugins_reject_bad_locale">„%1$s“ turi vertimo failą, kurio klaviatūraitė negali perskaityti: %2$s. Kiekvienas failas kataloge locales/ turi buti kalbos žyma, pvz., bn.json arba pt-BR.json, kurioje yra teksto JSON objektas, ne didesnis kaip 64 KB.</string>
     <string name="core_plugins_reject_bad_module">„%1$s“ turi failą, kurio ši „WM Keyboard“ versija negali įkelti.</string>
+    <string name="core_plugins_reject_bad_preview">„%1$s“ nurodo failo peržiūrą be ID arba failų tipų, kartoja vieną arba nurodo daugiau nei 16.</string>
+    <string name="core_plugins_reject_bad_provider">„%1$s“ siūlo teikėją sąrašui, kurio ši versija nežino, kartoja jį arba siūlo daugiau nei aštuonis.</string>
     <string name="core_plugins_reject_bad_setting">„%1$s“ nustatyme trūksta rakto arba etiketės, kartojasi raktas arba jo tipas yra toks, kurio ši versija negali atvaizduoti.</string>
+    <string name="core_plugins_reject_bad_syntax">„%1$s“ prideda sintaksės spalvinimą, kurio ši versija negali perskaityti: gramatiką be failų tipų, išraišką, kuri nesusikompiliuoja, arba daugiau nei 16.</string>
     <string name="core_plugins_reject_bad_tool">„%1$s“ turi negaliojantį įrankio raktažodį. Raktažodį sudaro iki 16 mažųjų raidžių ir skaitmenų.</string>
     <string name="core_plugins_reject_empty_script">„%1$s“ turi tuščią scenarijų.</string>
     <string name="core_plugins_reject_lua">„%1$s“ parašyta Lua kalba, kurios WM klaviatūra nebevykdo. Ieškokite Python versijos.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">„%1$s“ nenurodo, kokia tai versija.</string>
     <string name="core_plugins_reject_nothing_to_show">„%1$s“ neturi skydelio ir jokių veiksmų, todėl nėra ką daryti.</string>
     <string name="core_plugins_reject_permission_needs_api_5">„%2$s“ prašo „%1$s“, kurį gali naudoti tik papildiniai, parašyti API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">„%1$s“ rodo failų peržiūras, bet neprašo leidimo rodyti peržiūras.</string>
+    <string name="core_plugins_reject_previews_permission_unused">„%1$s“ prašo peržiūrų leidimo, bet nenurodo jokių failų peržiūrų.</string>
     <string name="core_plugins_reject_script_too_large">„%1$s“ scenarijus yra didesnis nei %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">„%1$s“ prašo pakeisti pasirinktą tekstą, tačiau neprideda jokių veiksmų.</string>
     <string name="core_plugins_reject_too_many_actions">„%1$s“ prideda daugiau nei 16 veiksmų.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Brėžinys turėjo formą, kurios programėlė negali nupiešti.</string>
     <string name="core_plugins_ui_repair_no_type">Valdiklis nenurodė savo tipo.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Valdiklių sąraše buvo kažkas, kas nėra valdiklis.</string>
+    <string name="core_plugins_ui_repair_preview_only">„%1$s“ veikia tik failo peržiūroje.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Skirtukų juostoje nebuvo puslapių.</string>
     <string name="core_plugins_ui_repair_text_budget">Šis papildinys paprašė nubrėžti per daug teksto. Programa dalį praleido.</string>
     <string name="core_plugins_ui_repair_text_shortened">Kai kurie tekstai buvo per ilgi, kad būtų atvaizduoti. Programėlė juos sutrumpino.</string>
     <string name="core_plugins_ui_repair_too_deep">Kai kurie valdikliai buvo per giliai įdėti, kad būtų atvaizduoti.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Lentelėje buvo daugiau stulpelių nei rodomi %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_options">Rodomos tik pirmosios %1$d parinktys.</string>
     <string name="core_plugins_ui_repair_too_many_points">Diagramoje buvo per daug taškų. Nubraižyti tik pirmieji %1$d.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Lentelėje buvo daugiau eilučių nei rodomos %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_series">Diagramoje buvo per daug linijų. Nubraižytos tik pirmosios %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Piešinyje buvo per daug figūrų. Nupieštos tik pirmosios %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Rodomi tik pirmieji %1$d skirtukai.</string>

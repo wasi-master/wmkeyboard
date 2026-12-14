@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Ese complemento ya no tiene esa acción.</string>
+    <string name="core_plugins_error_no_preview">Este complemento no puede mostrar este archivo.</string>
     <string name="core_plugins_error_no_render">Este plugin no tiene una función render().</string>
     <string name="core_plugins_error_no_transform">Este complemento no tiene función transform().</string>
     <string name="core_plugins_error_not_installed">Ese complemento no está instalado.</string>
     <string name="core_plugins_error_not_ready">Los complementos aún se están descargando. Vuelve a intentarlo en un momento.</string>
+    <string name="core_plugins_error_preview_unreadable">No se pudo leer el archivo.</string>
+    <string name="core_plugins_error_provider_too_long">La respuesta del complemento fue demasiado larga.</string>
+    <string name="core_plugins_error_provider_unreadable">No se pudo leer la respuesta del complemento.</string>
+    <string name="core_plugins_error_runtime_failed_online">El entorno de ejecución del complemento no se ha descargado. Comprueba la conexión y vuelve a intentarlo.</string>
     <string name="core_plugins_error_script_failed">El script falló.</string>
     <string name="core_plugins_error_script_missing">Falta el script para ese complemento.</string>
     <string name="core_plugins_error_turned_off">Ese complemento está desactivado.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Este complemento puede conectarse al servidor que escriba en su configuración cuando ese servidor esté en su red local: una dirección como 192.168.1.20, un nombre de una sola palabra o un nombre que termine en .local, .lan o .home.arpa. Puede usar http sin cifrar allí, y en http sin cifrar cualquier otra persona en esa red puede leer lo que se envía, incluidas contraseñas y tokens.</string>
     <string name="core_plugins_permission_network_warning">Este complemento puede enviar datos a los sitios web que enumera, y esos sitios web pueden ver tu dirección IP. Cualquier cosa que le des al complemento, este puede enviarla allí.</string>
     <string name="core_plugins_permission_notifications_label">Mostrar notificaciones</string>
+    <string name="core_plugins_permission_previews_label">Leer un archivo que abras con él en el administrador de archivos del teclado para mostrarlo</string>
     <string name="core_plugins_permission_reminders_label">Mostrar recordatorios en los momentos que establezcas</string>
     <string name="core_plugins_permission_scan_label">Abrir los escáneres de códigos QR y texto del teclado</string>
     <string name="core_plugins_permission_selection_label">Cambiar el texto seleccionado al tocar una de sus acciones</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s” añade acciones para el texto seleccionado pero no pide permiso para cambiarlo.</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” es mayor de %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s” tiene una acción cuyo id falta, está repetido o no es válido. Un id de acción puede tener hasta 32 letras minúsculas, números, guiones y guiones bajos.</string>
+    <string name="core_plugins_reject_bad_converter">«%1$s» ofrece un conversor de archivos sin los tipos de archivo que acepta, la extensión que genera o con opciones que no son interruptores ni elecciones.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s” contiene un script que no es un texto UTF-8 válido.</string>
     <string name="core_plugins_reject_bad_host">“%2$s” enumera un sitio web que esta versión de WM Keyboard no puede permitir: “%1$s”. Los sitios web son nombres como api.example.com o *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Este plugin tiene un ID no válido. Un ID debe tener entre 3 y 64 caracteres. Un ID puede contener letras minúsculas, números, puntos, guiones y guiones bajos.</string>
     <string name="core_plugins_reject_bad_locale">“%1$s” tiene un archivo de traducción que el teclado no puede leer: %2$s. Cada archivo en locales/ debe ser una etiqueta de idioma como bn.json o pt-BR.json, que contenga un objeto JSON de texto, de como máximo 64 KB.</string>
     <string name="core_plugins_reject_bad_module">“%1$s” tiene un archivo que esta versión de WM Keyboard no puede cargar.</string>
+    <string name="core_plugins_reject_bad_preview">«%1$s» enumera una vista previa de archivo sin un identificador ni tipos de archivo, repite uno o enumera más de 16.</string>
+    <string name="core_plugins_reject_bad_provider">«%1$s» ofrece un proveedor para una lista que esta versión no conoce, repite uno o ofrece más de ocho.</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” tiene una configuración a la que le falta su clave o etiqueta, repite una clave o tiene un tipo que esta versión no puede mostrar.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” añade coloración de sintaxis que esta versión no puede leer: una gramática sin tipos de archivo, una expresión que no compila o más de 16.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” tiene una palabra clave de herramienta que no es válida. Una palabra clave consta de hasta 16 letras minúsculas y números.</string>
     <string name="core_plugins_reject_empty_script">“%1$s” tiene un script vacío.</string>
     <string name="core_plugins_reject_lua">“%1$s” está escrito en Lua, el cual WM Keyboard ya no ejecuta. Busca su versión en Python.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” no indica qué versión es.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” no tiene panel ni acciones, por lo que no hay nada que pueda hacer.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” solicita “%1$s”, que solo pueden usar los complementos escritos para la API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">«%1$s» muestra vistas previas de archivos pero no solicita el permiso para ello.</string>
+    <string name="core_plugins_reject_previews_permission_unused">\"%1$s\" solicita el permiso de vistas previas pero no enumera ninguna vista previa de archivo.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” tiene un script mayor a %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” solicita cambiar el texto seleccionado pero no añade ninguna acción.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” añade más de 16 acciones.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Un dibujo tenía una forma que la aplicación no puede dibujar.</string>
     <string name="core_plugins_ui_repair_no_type">Un widget no especificó qué tipo es.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Una lista de widgets contenía algo que no es un widget.</string>
+    <string name="core_plugins_ui_repair_preview_only">«%1$s» solo funciona en una vista previa de archivo.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Una barra de pestañas no tenía páginas.</string>
     <string name="core_plugins_ui_repair_text_budget">Este plugin pidió dibujar demasiado texto. La aplicación omitió parte.</string>
     <string name="core_plugins_ui_repair_text_shortened">Parte del texto era demasiado largo para mostrarse. La aplicación lo ha acortado.</string>
     <string name="core_plugins_ui_repair_too_deep">Algunos widgets estaban anidados demasiado profundamente para dibujarlos.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Una tabla tenía más columnas que las %1$d mostradas.</string>
     <string name="core_plugins_ui_repair_too_many_options">Solo se muestran las primeras %1$d opciones.</string>
     <string name="core_plugins_ui_repair_too_many_points">Un gráfico tenía demasiados puntos. Solo se dibujan los primeros %1$d.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Una tabla tenía más filas que las %1$d mostradas.</string>
     <string name="core_plugins_ui_repair_too_many_series">Un gráfico tenía demasiadas líneas. Solo se dibujan las primeras %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Un dibujo tenía demasiadas formas. Solo se dibujan las primeras %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Solo se muestran las primeras %1$d pestañas.</string>

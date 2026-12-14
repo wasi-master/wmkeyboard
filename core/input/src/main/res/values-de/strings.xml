@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Zeichen und Phrasen von libchewing-data, ca. 4,5 MB. Die Chewing-Engine konvertiert damit; die integrierte Engine verwendet dies nicht.</string>
+    <string name="core_input_chewing_pack_title">Chewing-Wörterbuch</string>
     <string name="core_input_cjk_download_error_checksum">Die heruntergeladene Datei ist beschädigt. Die Prüfsumme stimmt nicht überein. Versuche den Download erneut.</string>
     <string name="core_input_cjk_download_error_http">Der Server gab den HTTP-Status %1$s zurück.</string>
     <string name="core_input_cjk_download_error_network">Der Download hat nicht funktioniert. Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Die App hat dies als .cin-Tabelle mit %1$d Eintrag gelesen. Geben Sie einen Code ein und wählen Sie dann das Zeichen aus der Vorschlagsleiste.</item>
         <item quantity="other">Die App hat dies als .cin-Tabelle mit %1$d Einträgen gelesen. Geben Sie einen Code ein und wählen Sie dann das Zeichen aus der Vorschlagsleiste.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Die App hat dies als jquery.ime-Eingabemethode mit %1$d Regel gelesen. Die Tasten schreiben den Text beim Tippen.</item>
+        <item quantity="other">Die App hat dies als jquery.ime-Eingabemethode mit %1$d Regeln gelesen. Die Tasten schreiben den Text beim Tippen.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Die App hat dies als m17n-Eingabemethode mit %1$d Regel gelesen. Die Tasten schreiben den Text während der Eingabe.</item>
         <item quantity="other">Die App hat dies als m17n-Eingabemethode mit %1$d Regeln gelesen. Die Tasten schreiben den Text während der Eingabe.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Die App hat dies als Rime-Codetabelle mit %1$d Eintrag gelesen. Gib einen Code ein und wähle dann das Zeichen aus der Vorschlagsleiste.</item>
         <item quantity="other">Die App hat dies als Rime-Codetabelle mit %1$d Einträgen gelesen. Gib einen Code ein und wähle dann das Zeichen aus der Vorschlagsleiste.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozcs Wörterbuch mit etwa zwei Millionen weiteren Wörtern aus den Mozc-UT-Wörterbüchern. Die Mozc-Engine konvertiert damit, wenn „Erweitert“ ausgewählt ist.</string>
+    <string name="core_input_mozc_extended_pack_title">Erweitertes Mozc-Wörterbuch</string>
     <string name="core_input_mozc_pack_subtitle">Mozcs eigenes Systemwörterbuch mit seinen Verbindungskosten, Segmentierer und Vorschlagsfilter. Die Mozc-Engine konvertiert damit; die integrierte Engine verwendet es nicht.</string>
     <string name="core_input_mozc_pack_title">Mozc-Wörterbuch</string>
     <string name="core_input_rime_pack_base_subtitle">Interpunktion, Symbole, die Worthäufigkeitstabelle sowie die Konvertierung zwischen vereinfachtem und traditionellem Chinesisch, die jedes RIME-Schema verwendet. Wird mit dem ersten Schema heruntergeladen.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">Das Pinyin-Schema von RIME, mit dem das Strichfolge-Schema nach Schriftzeichen sucht.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, das Kana-Kanji-Modell der neuronalen Konvertierung läuft. CC BY-SA 4.0, von Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">zenz-Modell</string>
     <string name="core_input_zinnia_ja_pack_title">Japanisches Handschrifterkennungsmodell</string>
     <string name="core_input_zinnia_pack_subtitle">Das Modell des Tegaki-Projekts für Zinnia, die Offline-Handschrifterkennung, die Chinesisch und Japanisch liest, wo ML Kit dies nicht tut.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Modell für vereinfachte chinesische Handschrift</string>

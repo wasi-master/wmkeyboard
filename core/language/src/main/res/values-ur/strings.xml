@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">وہ حروف جو کمپیوٹر پر AltGr کلید ٹائپ کرتی ہے، انہی کلیدوں کو دبائے رکھنے پر ٹائپ ہوتے ہیں۔</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">حروف کی تہہ میں ڈیلیٹ کی کلید نہیں تھی۔ ایپ نے ایک شامل کر دی ہے۔</string>
     <string name="core_lang_repair_enter_key_added">حروف کی تہہ میں کوئی انٹر کلید نہیں تھی۔ ایپ نے ایک شامل کر دی ہے۔</string>
     <string name="core_lang_repair_field_key_deleted">ایپ نے %1$s لیئر سے ایک پینل جزو حذف کر دیا ہے۔ اجزاء صرف پینل لے آؤٹ میں کام کرتے ہیں۔</string>
+    <string name="core_lang_repair_group_bad_name">کردار کے گروپ %1$s کے نام میں حروف، ہندسوں، _ اور - کے علاوہ دیگر حروف ہیں۔ ایپ نے اسے ہٹا دیا۔</string>
+    <string name="core_lang_repair_group_empty">حرف کے گروپ %1$s میں کوئی حرف نہیں تھا۔ ایپ نے اسے ہٹا دیا۔</string>
+    <string name="core_lang_repair_group_trimmed">کردار کے گروپ %1$s میں %2$d کردار تھے۔ ایپ پہلے %3$d رکھتی ہے۔</string>
+    <string name="core_lang_repair_groups_trimmed">لے آؤٹ میں %1$d کیریکٹر گروپس تھے۔ ایپ پہلے %2$d رکھتی ہے۔</string>
     <string name="core_lang_repair_key_letters_anchored">%1$s لیئر میں ایک کلید %2$s کے لیے ہے۔ ایپ نے اسے %3$s ٹائپ کرنے کے لیے بنایا ہے۔</string>
     <string name="core_lang_repair_key_letters_dropped">%1$s لیئر میں ایک کلید نے %2$s کو ان حروف کے طور پر درج کیا جن کی وہ نمائندگی کرتی ہے۔ وہ حروف نہیں ہیں، اس لیے ایپ نے اسے ایک عام کلید بنا دیا ہے۔</string>
     <string name="core_lang_repair_key_span_clamped">%1$s لیئر میں ایک کلید %2$d قطاروں پر محیط تھی۔ ایپ نے اسے %3$d پر محیط کر دیا۔</string>
@@ -164,10 +170,22 @@
         <item quantity="one">%1$s لیئر کی ایک قطار میں %2$d کلید تھی۔ ایپ پہلی %3$d کو رکھتی ہے۔</item>
         <item quantity="other">%1$s لیئر کی ایک قطار میں %2$d کلیدیں تھیں۔ ایپ پہلی %3$d کو رکھتی ہے۔</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">%1$s پرت پر کچھ اضافی قطار کے صفحات ہٹا دیے گئے۔ ان کی قطار جا چکی ہے، لمبی کلید ہے، یا صفحے پر کوئی کلید نہیں تھی۔</string>
     <string name="core_lang_repair_row_scaled">%1$s لیئر میں ایک قطار %2$s یونٹ چوڑی تھی۔ ایپ نے کلیدوں کو چھوٹا کر دیا تاکہ قطار فٹ ہو سکے۔</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s لیئر میں %2$d قطار تھی۔ ایپ پہلی %3$d کو برقرار رکھتی ہے۔</item>
         <item quantity="other">%1$s لیئر میں %2$d قطاریں تھیں۔ ایپ پہلی %3$d کو برقرار رکھتی ہے۔</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">ٹائپنگ رول %1$d میں %2$s ہے، جو کسی گروپ کا نام نہیں بتاتا۔ ایپ نے رول کو ہٹا دیا۔</string>
+    <string name="core_lang_repair_rule_empty">ٹائپنگ کے قاعدہ %1$d کا کوئی پیٹرن نہیں تھا۔ ایپ نے اسے ہٹا دیا۔</string>
+    <string name="core_lang_repair_rule_no_slot">ٹائپنگ کا اصول %1$d %2$s واپس لکھتا ہے، جس کا پیٹرن میل نہیں کھاتا۔ ایپ نے اس اصول کو ہٹا دیا۔</string>
+    <string name="core_lang_repair_rule_set_unknown">ایپ کے اس ورژن میں %1$s نامی کوئی رول سیٹ موجود نہیں ہے۔ ایپ نے اسے لے آؤٹ سے ہٹا دیا۔</string>
+    <string name="core_lang_repair_rule_too_long">ٹائپنگ رول %1$d %2$d سے زیادہ حروف سے مطابقت رکھتا ہے۔ ایپ نے اسے ہٹا دیا ہے۔</string>
+    <string name="core_lang_repair_rule_uneven_map">ٹائپنگ رول %1$d نقشے %2$s, اور پہلے گروپ میں دوسرے کے مقابلے میں کم حروف ہیں۔ ایپ نے رول ہٹا دیا۔</string>
+    <string name="core_lang_repair_rule_unknown_group">ٹائپنگ رول %1$d گروپ %2$s استعمال کرتا ہے، جو لے آؤٹ میں موجود نہیں ہے۔ ایپ نے رول ہٹا دیا ہے۔</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">لے آؤٹ میں %1$d ٹائپنگ رول تھا۔ ایپ پہلے %2$d کو رکھتی ہے۔</item>
+        <item quantity="other">لے آؤٹ میں %1$d ٹائپنگ رولز تھے۔ ایپ پہلے %2$d کو رکھتی ہے۔</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">حروف کی تہہ میں اسپیس کی (space key) نہیں تھی۔ ایپ نے ایک شامل کر دی ہے۔</string>
     <string name="core_lang_repair_unknown_key_deleted">ایپ نے %1$s تہہ میں ایک کی حذف کر دی ہے۔ اس کا عمل \"%2$s\" معلوم نہیں ہے۔</string>

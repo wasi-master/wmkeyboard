@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Lägg till</string>
     <string name="common_auto">Automatisk</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Installera</string>
     <string name="common_installing">Installerar…</string>
     <string name="common_loading">Läser in…</string>
+    <string name="common_module_failed_data_saving">Datasparande höll tillbaka nedladdningen av den del som detta kräver. Byt till Wi-Fi eller stäng av datasparande och försök igen.</string>
+    <string name="common_module_failed_github_action">GitHub-releaser</string>
+    <string name="common_module_failed_no_space">Telefonen fick slut på utrymme när den laddade ner den här komponenten. Frigör utrymme och försök igen.</string>
+    <string name="common_module_failed_not_in_build">Den här versionen saknar den del som detta kräver och kan inte ladda ned den.</string>
+    <string name="common_module_failed_not_on_server">Delen som detta behöver finns inte på servern för den här versionen (HTTP %1$s), så det hjälper inte att försöka igen. Uppdatera appen och rapportera det om den senaste versionen gör samma sak.</string>
+    <string name="common_module_failed_online">Delen som krävs laddades inte ned. Kontrollera anslutningen och försök igen.</string>
+    <string name="common_module_failed_play">Google Play kunde inte ladda ner den del som detta krävs (fel %1$s). Försök igen senare; om det fortsätter att misslyckas laddar GitHub-bygget ner den utan Play.</string>
+    <string name="common_module_failed_play_busy">Google Play är upptagen med en annan hämtning för WM Keyboard (fel %1$s). Försök igen när den är klar; Inställningar › Om › Lagring › Play Butik-moduler visar vad den har.</string>
+    <string name="common_module_failed_play_confirm">Google Play vill ha ditt godkännande innan den laddar ner delen som detta kräver. Öppna WM Keyboards inställningar så kommer den att fråga.</string>
+    <string name="common_module_failed_play_denied">Google Play nekade nedladdningen härifrån (fel %1$s). Öppna WM Keyboards inställningar och försök igen därifrån, där Play tillåter det.</string>
+    <string name="common_module_failed_play_module">Google Play har ingen kopia av den del som detta behöver för den här versionen på den här telefonen (fel %1$s), så att försöka igen hjälper inte. Uppdatera WM Keyboard från Play Store eller installera GitHub-bygget.</string>
+    <string name="common_module_failed_play_not_owned">Google Play vägrade att installera den del som detta behöver på den här telefonen (fel %1$s). Detta händer på vissa telefoner, även när WM Keyboard kom från Play Store, och det är inget som appen kan åtgärda. GitHub-versionen av WM Keyboard laddar ner dessa delar själv, utan Play. Android kan be dig att avinstallera denna kopia innan du installerar den, vilket raderar dina data, så gör en säkerhetskopia först under Säkerhetskopiering och återställning. Hämta den på https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Play Butiken på den här telefonen saknas, är avstängd eller för gammal för att ladda ner den del som detta behöver (fel %1$s). Uppdatera Play Butik-appen och logga in, eller installera GitHub-byggandet, som inte behöver Play.</string>
+    <string name="common_module_failed_server">Nedladdningsservern svarade med ett fel (HTTP %1$s). Försök igen om en stund. Om du har ställt in en GitHub-spegel i Inställningar › Integritet › Nedladdningar, kan du prova utan den.</string>
+    <string name="common_module_failed_wrong_file">Den del som detta behöver laddades ner, men det var inte den förväntade filen, så den raderades. Försök igen. Om det upprepas, rensa GitHub-spegeln i Inställningar › Sekretess › Nedladdningar, eller prova ett annat nätverk.</string>
     <string name="common_more">Mer</string>
     <string name="common_next">Nästa</string>
     <string name="common_none">Ingen</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Nedladdningar</string>
     <string name="common_notify_channel_keyboard_body">En permanent post i aviseringsfältet för att visa tangentbordet och frigöra det. Endast när du har aktiverat det.</string>
     <string name="common_notify_channel_keyboard_title">Tangentbordskontroller</string>
+    <string name="common_notify_channel_missed_body">Ett alarm som ringde utan att någon fanns där för att svara. Det ligger kvar tills du sveper bort det.</string>
+    <string name="common_notify_channel_missed_title">Missade larm</string>
     <string name="common_notify_channel_send_body">En upp- eller nedladdning som verktyget Skicka filer slutförde medan tangentbordet var dolt, med länken att kopiera och en fil som en enhet i närheten skickade.</string>
     <string name="common_notify_channel_send_title">Skicka och ta emot filer</string>
+    <string name="common_notify_channel_snoozed_body">Ett larm som du har skjutit upp, med den tid det ringer igen och en knapp som avslutar uppskjutningen.</string>
+    <string name="common_notify_channel_snoozed_title">Pusade larm</string>
     <string name="common_notify_channel_stopwatch_body">Stoppur medan det körs eller är pausat, med knappar för varv, paus och återställning.</string>
     <string name="common_notify_channel_stopwatch_title">Tidtagarur</string>
     <string name="common_notify_channel_updates_body">En ny version att installera, en uppdatering som väntar på att du ska trycka på installera, och bekräftelse när en har installerats.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Tillgänglighetstjänst för delad skärm</string>
     <string name="common_special_access_system_buttons_body">Android låter en annan app ta en skärmdump, gå tillbaka eller öppna senaste appar, app-lådan, meddelandefältet eller snabbinställningarna endast via en tillgänglighetstjänst. När denna tjänst är på aktiverar Skärmdumpsverktyget och den flytande knappen dessa systemknappar åt dig, samma knappar som finns i Androids egen navigering och skärm. En skärmdump sparas där alla skärmdupar sparas. Tjänsten gör ingenting vid någon annan tidpunkt. Den läser inte skärmen, bevakar inte vad du skriver och sparar ingenting. Androids skärm för tillgänglighet varnar för allt som en tjänst som denna kan göra. Den här trycker bara på en systemknapp när du ber den om det.</string>
     <string name="common_special_access_system_buttons_title">Tillgänglighetstjänst för systemknappar</string>
+    <string name="common_special_access_touch_mouse_body">Pekplattans musläge ritar ut en pekare över appen och klickar där den pekar. Android tillåter endast en annan app att röra vid skärmen för din räkning via en tillgänglighetstjänst, såvida inte Shizuku eller root är konfigurerat för tangentbordet. När denna tjänst är aktiverad blir ett klick, en rullning eller en dragning på pekplattan ett tryck, en svepning eller ett hållande tryck vid pekaren, och tjänsten gör ingenting vid någon annan tidpunkt. Den läser inte av skärmen, övervakar inte vad du skriver och sparar ingenting: tangentbordet vet redan var dess egen pekare är. Androids skärm för tillgänglighet varnar för allt som en sådan här tjänst kan göra. Den här rör bara vid skärmen där du pekar, när du klickar.</string>
+    <string name="common_special_access_touch_mouse_title">Tillgänglighetstjänst för pekmusen</string>
     <string name="common_special_access_usage_body">Med användningsåtkomst registrerar tangentbordet vilken app som var i förgrunden när du kopierade något. Den visar den appen när du trycker och håller kvar på urklippet. Tangentbordet läser förgrundsappar endast vid kopieringstillfället. Den läser inte din historik eller din tid i en app. Tangentbordet sparar svaret med urklippet, endast på din enhet. Ingenting om din appanvändning lämnar din enhet. Inställningen är valfri. Den förblir avstängd tills du slår på den.</string>
     <string name="common_special_access_usage_title">Användningsåtkomst för appar med urklippskälla</string>
     <string name="common_type_setting_value_desc">Ange ett värde för %1$s</string>

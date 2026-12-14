@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Šim spraudnim vairs nav šīs darbības.</string>
+    <string name="core_plugins_error_no_preview">Šis spraudnis nevar parādīt šo failu.</string>
     <string name="core_plugins_error_no_render">Šim spraudnim nav render() funkcijas.</string>
     <string name="core_plugins_error_no_transform">Šim spraudnim nav transform() funkcijas.</string>
     <string name="core_plugins_error_not_installed">Šis spraudnis nav instalēts.</string>
     <string name="core_plugins_error_not_ready">Spraudņi joprojām tiek lejupielādēti. Mēģiniet vēlreiz pēc brīža.</string>
+    <string name="core_plugins_error_preview_unreadable">Failu nevarēja nolasīt.</string>
+    <string name="core_plugins_error_provider_too_long">Spraudņa atbilde bija pārāk gara.</string>
+    <string name="core_plugins_error_provider_unreadable">Spraudņa atbildi nevarēja nolasīt.</string>
+    <string name="core_plugins_error_runtime_failed_online">Spraudņa izpildlaiks netika lejupielādēts. Pārbaudiet savienojumu un mēģiniet vēlreiz.</string>
     <string name="core_plugins_error_script_failed">Skripts neizdevās.</string>
     <string name="core_plugins_error_script_missing">Šī spraudņa skripts trūkst.</string>
     <string name="core_plugins_error_turned_off">Šis spraudnis ir izslēgts.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Šis spraudnis var izveidot savienojumu ar serveri, kuru ievadāt tā iestatījumos, kad šis serveris atrodas jūsu vietējā tīklā: tāda adrese kā 192.168.1.20, viena vārda nosaukums vai nosaukums, kas beidzas ar .local, .lan vai .home.arpa. Tajā var izmantot vienkāršu http, un ar vienkāršu http jebkurš cits šajā tīklā var izlasīt sūtīto, ieskaitot paroles un pilnvaras.</string>
     <string name="core_plugins_permission_network_warning">Šis spraudnis var nosūtīt datus uz tā norādītajām tīmekļa vietnēm, un šīs vietnes var redzēt jūsu IP adresi. Jebko, ko jūs dodat spraudnim, tas tur var nosūtīt.</string>
     <string name="core_plugins_permission_notifications_label">Rādīt paziņojumus</string>
+    <string name="core_plugins_permission_previews_label">Nolasīt failu, ko atverat ar to tastatūras failu pārvaldniekā, lai to parādītu</string>
     <string name="core_plugins_permission_reminders_label">Rādīt atgādinājumus jūsu iestatītajos laikos</string>
     <string name="core_plugins_permission_scan_label">Atvērt tastatūras QR kodu un teksta skenerus</string>
     <string name="core_plugins_permission_selection_label">Mainīt atlasīto tekstu, kad pieskaraties kādai no tā darbībām</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s” pievieno darbības atlasītajam tekstam, bet neprasa atļauju to mainīt.</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” ir lielāks par %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s” ir darbība, kuras ID trūkst, tas atkārtojas vai nav derīgs. Darbības ID sastāv no ne vairāk kā 32 mazajiem burtiem, cipariem, domuzīmēm un apakšsvītrām.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” piedāvā failu pārveidotāju bez failu tipiem, ko tas pieņem, paplašinājuma, ko tas izveido, vai ar opcijām, kas nav slēdži vai izvēles.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s” satur skriptu, kas nav derīgs UTF-8 teksts.</string>
     <string name="core_plugins_reject_bad_host">“%2$s” norāda vietni, ko šī WM Keyboard versija nevar atļaut: “%1$s”. Vietnes ir tādi nosaukumi kā api.example.com vai *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Šim spraudnim ir nederīgs ID. ID garumam jābūt no 3 līdz 64 rakstzīmēm. ID var saturēt mazos burtus, ciparus, punktus, domuzīmes un pasvītrojumus.</string>
     <string name="core_plugins_reject_bad_locale">“%1$s” ir tulkojuma fails, ko tastatūra nevar nolasīt: %2$s. Katram failam mapē locales/ ir jābūt valodas tagam, piemēram, bn.json vai pt-BR.json, kurā ir JSON teksta objekts, ne lielāks par 64 KB.</string>
     <string name="core_plugins_reject_bad_module">Failam “%1$s” ir datne, kuru šī WM Keyboard versija nevar ielādēt.</string>
+    <string name="core_plugins_reject_bad_preview">„%1$s“ norāda faila priekšskatījumu bez ID vai failu tipiem, atkārto vienu vai norāda vairāk par 16.</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s” piedāvā nodrošinātāju sarakstam, ko šī versija neatpazīst, atkārto to vai piedāvā vairāk nekā astoņus.</string>
     <string name="core_plugins_reject_bad_setting">Iestatījumam \"%1$s\" trūkst tā atslēgas vai etiķetes, tas atkārto atslēgu vai tam ir tips, ko šī versija nevar attēlot.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” pievieno sintakses krāsojumu, ko šī versija nevar nolasīt: gramatiku bez failu tipiem, izteiksmi, kas netiek kompilēta, vai vairāk nekā 16.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” ir rīka atslēgvārds, kas nav derīgs. Atslēgvārds ir līdz 16 mazajiem burtiem un cipariem.</string>
     <string name="core_plugins_reject_empty_script">“%1$s” ir tukšs skripts.</string>
     <string name="core_plugins_reject_lua">“%1$s” ir uzrakstīts Lua valodā, kuru WM tastatūra vairs nepalaiž. Meklējiet tā Python versiju.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” nenorāda, kura versija tā ir.</string>
     <string name="core_plugins_reject_nothing_to_show">Lokalizācijai “%1$s” nav paneļa un darbību, tāpēc tai nav ko darīt.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” pieprasa “%1$s”, ko var izmantot tikai spraudņi, kas rakstīti API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s” rāda failu priekšskatījumus, bet neprasa atļauju priekšskatījumiem.</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s” lasa priekšskatījumu atļauju, bet nenorāda nevienu faila priekšskatījumu.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” skripts ir lielāks par %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” lūdz mainīt atlasīto tekstu, bet nepievieno nekādas darbības.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” pievieno vairāk nekā 16 darbības.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Zīmējumā bija forma, kuru lietotne nespēj attēlot.</string>
     <string name="core_plugins_ui_repair_no_type">Logrīks nenorādīja, kāda veida tas ir.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Logrīku sarakstā bija kaut kas tāds, kas nav logrīks.</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s” darbojas tikai faila priekšskatījumā.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Cilņu joslā nebija lapu.</string>
     <string name="core_plugins_ui_repair_text_budget">Šis spraudnis mēģināja uzzīmēt pārāk daudz teksta. Lietotne daļu izlaida.</string>
     <string name="core_plugins_ui_repair_text_shortened">Daļa teksta bija pārāk gara, lai to attēlotu. Lietotne to saīsināja.</string>
     <string name="core_plugins_ui_repair_too_deep">Daži logrīki bija ievietoti pārāk dziļi, lai tos uzzīmētu.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Tabulā bija vairāk kolonnu nekā parādītās %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_options">Tiek rādītas tikai pirmās %1$d opcijas.</string>
     <string name="core_plugins_ui_repair_too_many_points">Diagrammā bija pārāk daudz punktu. Ir uzzīmēti tikai pirmie %1$d.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Tabulā bija vairāk rindu nekā parādītās %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_series">Diagrammā bija pārāk daudz līniju. Ir uzzīmētas tikai pirmās %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Zīmējumā bija pārāk daudz formu. Ir uzzīmētas tikai pirmās %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Tiek rādītas tikai pirmās %1$d cilnes.</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">O provedor de IA encerrou a resposta com um erro</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" não é um de: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" não é um idioma que o tradutor conhece. Use um código de idioma como en, bn ou fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" não é uma unidade que o conversor conheça.</string>
     <string name="ftools_ai_tool_weather_no_place">Nenhum local foi fornecido e o usuário não salvou um na ferramenta de clima. Pergunte ao usuário a qual local ele se refere.</string>
+    <string name="ftools_mcp_auth_no_pkce">O serviço de login deste servidor não oferece o login seguro (PKCE) que o teclado precisa.</string>
+    <string name="ftools_mcp_auth_no_registration">O serviço de login deste servidor aceita apenas aplicativos registrados antecipadamente nele. Se ele emitir tokens ou chaves, adicione um como cabeçalho.</string>
+    <string name="ftools_mcp_auth_no_server">Este servidor pede login, mas o serviço de login não pôde ser encontrado.</string>
+    <string name="ftools_mcp_auth_not_needed">Este servidor não pediu início de sessão. Se quiser um token ou chave, adicione-o como cabeçalho.</string>
+    <string name="ftools_mcp_confirm_title">O servidor pergunta</string>
     <string name="ftools_mcp_declined">O usuário não permitiu esta chamada. Não chame esta ferramenta novamente nesta resposta. Responda sem ela e diga o que você não pôde fazer.</string>
     <string name="ftools_mcp_empty">A ferramenta foi executada e não retornou nada.</string>
+    <string name="ftools_mcp_error_needs_input">O servidor solicitou mais informações e o teclado ainda não consegue fornecê-las.</string>
     <string name="ftools_mcp_error_no_version">Este servidor usa uma versão do MCP mais recente do que a que o teclado conhece.</string>
     <string name="ftools_mcp_error_not_mcp">Este endereço não respondeu como um servidor MCP. Verifique o endereço e o tipo.</string>
     <string name="ftools_mcp_error_server">O servidor enviou um erro: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Este servidor exige que você faça login, e o teclado ainda não consegue fazer isso. Se o servidor fornecer tokens ou chaves, adicione um como cabeçalho.</string>
+    <string name="ftools_mcp_input_question">A ferramenta %1$s precisa de mais informações do utilizador antes de poder terminar.\n\n      %2$s\n\n      Peça isto ao utilizador na sua resposta e não o preencha você mesmo. Assim que responderem, chame %1$s novamente com os mesmos argumentos mais \"_mcp_input\": %3$s, colocando as respostas deles no lugar dos valores. Se disserem que não, coloque \"decline\" em vez do objeto.</string>
     <string name="ftools_mcp_omitted">[a ferramenta também enviou de volta conteúdo que você não pode ler aqui: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Abrir uma página para o servidor</string>
     <string name="ftools_mcp_reason_declined">Você não permitiu</string>
     <string name="ftools_mcp_reason_stopped">Parado antes de ser executado</string>
     <string name="ftools_mcp_reason_tool_error">A ferramenta relatou um erro</string>
+    <string name="ftools_mcp_sampling_title">O servidor pede para sua IA escrever</string>
     <string name="ftools_mcp_stopped">A chamada foi cancelada antes de ser executada.</string>
     <string name="ftools_mcp_tool_error">A ferramenta reportou um erro: %1$s</string>
     <string name="ftools_mcp_truncated">[a resposta continua após este ponto e foi cortada]</string>

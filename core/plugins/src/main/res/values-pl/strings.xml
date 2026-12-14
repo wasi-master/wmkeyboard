@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Ta wtyczka nie ma już tego działania.</string>
+    <string name="core_plugins_error_no_preview">Ta wtyczka nie może wyświetlić tego pliku.</string>
     <string name="core_plugins_error_no_render">Ta wtyczka nie posiada funkcji render().</string>
     <string name="core_plugins_error_no_transform">Ta wtyczka nie posiada funkcji transform().</string>
     <string name="core_plugins_error_not_installed">Ta wtyczka nie jest zainstalowana.</string>
     <string name="core_plugins_error_not_ready">Wtyczki nadal się pobierają. Spróbuj ponownie za chwilę.</string>
+    <string name="core_plugins_error_preview_unreadable">Nie można odczytać pliku.</string>
+    <string name="core_plugins_error_provider_too_long">Odpowiedź wtyczki była za długa.</string>
+    <string name="core_plugins_error_provider_unreadable">Nie udało się odczytać odpowiedzi wtyczki.</string>
+    <string name="core_plugins_error_runtime_failed_online">Środowisko wykonawcze wtyczki nie pobrało się. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="core_plugins_error_script_failed">Skrypt nie powiódł się.</string>
     <string name="core_plugins_error_script_missing">Brakuje skryptu dla tej wtyczki.</string>
     <string name="core_plugins_error_turned_off">Ta wtyczka jest wyłączona.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Ta wtyczka może łączyć się z serwerem wpisanym w jej ustawieniach, gdy znajduje się on w sieci lokalnej: z adresem takim jak 192.168.1.20, nazwą jednowyrazową lub nazwą kończącą się na .local, .lan lub .home.arpa. Może tam używać zwykłego protokołu http, a w przypadku zwykłego http każdy w tej sieci może odczytać przesyłane dane, w tym hasła i tokeny.</string>
     <string name="core_plugins_permission_network_warning">Ta wtyczka może wysyłać dane do wymienionych witryn, a te witryny mogą zobaczyć Twój adres IP. Wszystko, co podasz wtyczce, może zostać tam wysłane.</string>
     <string name="core_plugins_permission_notifications_label">Pokaż powiadomienia</string>
+    <string name="core_plugins_permission_previews_label">Odczyt pliku otwieranego w menedżerze plików klawiatury w celu jego wyświetlenia</string>
     <string name="core_plugins_permission_reminders_label">Pokazuj przypomnienia w ustawionych czasach</string>
     <string name="core_plugins_permission_scan_label">Otwórz skanery kodów QR i tekstu klawiatury</string>
     <string name="core_plugins_permission_selection_label">Zmień zaznaczony tekst po dotknięciu jednej z jego akcji</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">„%1$s” dodaje działania dla zaznaczonego tekstu, ale nie prosi o pozwolenie na jego zmianę.</string>
     <string name="core_plugins_reject_archive_too_large">„%1$s” jest większy niż %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">„%1$s” ma akcję, której identyfikator jest nieobecny, powtórzony lub nieprawidłowy. Identyfikator akcji składa się z maksymalnie 32 małych liter, cyfr, myślników i podkreśleń.</string>
+    <string name="core_plugins_reject_bad_converter">„%1$s” oferuje konwerter plików bez obsługiwanych typów plików, tworzonego rozszerzenia lub z opcjami, które nie są przełącznikami ani wyborami.</string>
     <string name="core_plugins_reject_bad_encoding">„%1$s” zawiera skrypt, który nie jest poprawnym tekstem UTF-8.</string>
     <string name="core_plugins_reject_bad_host">„%2$s” zawiera witrynę, której ta wersja klawiatury WM nie może zezwolić: „%1$s”. Nazwy witryn wyglądają tak: api.example.com lub *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Ta wtyczka ma nieprawidłowy identyfikator. Identyfikator musi mieć od 3 do 64 znaków. Może zawierać małe litery, cyfry, kropki, myślniki i podkreślniki.</string>
     <string name="core_plugins_reject_bad_locale">„%1$s” ma plik tłumaczenia, którego klawiatura nie może odczytać: %2$s. Każdy plik w katalogu locales/ musi być znacznikiem języka, takim jak bn.json lub pt-BR.json, zawierającym obiekt JSON z tekstem o rozmiarze co najwyżej 64 KB.</string>
     <string name="core_plugins_reject_bad_module">„%1$s” zawiera plik, którego ta wersja klawiatury WM nie może załadować.</string>
+    <string name="core_plugins_reject_bad_preview">„%1$s” zawiera podgląd pliku bez identyfikatora lub typów plików, powtarza jeden z nich lub zawiera ich więcej niż 16.</string>
+    <string name="core_plugins_reject_bad_provider">„%1$s” oferuje dostawcę listy, której ta wersja nie zna, powtarza jednego lub oferuje ich więcej niż osiem.</string>
     <string name="core_plugins_reject_bad_setting">„%1$s” zawiera ustawienie, któremu brakuje klucza lub etykiety, powtarza klucz lub ma typ, którego ta wersja nie może obsłużyć.</string>
+    <string name="core_plugins_reject_bad_syntax">„%1$s” dodaje kolorowanie składni, którego ta wersja nie może odczytać: gramatykę bez typów plików, wyrażenie, które się nie kompiluje, lub więcej niż 16.</string>
     <string name="core_plugins_reject_bad_tool">„%1$s” ma nieprawidłowe słowo kluczowe narzędzia. Słowo kluczowe składa się z maksymalnie 16 małych liter i cyfr.</string>
     <string name="core_plugins_reject_empty_script">„%1$s” ma pusty skrypt.</string>
     <string name="core_plugins_reject_lua">“%1$s” jest napisanym w języku Lua, którego WM Keyboard już nie uruchamia. Poszukaj wersji w języku Python.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">„%1$s” nie określa swojej wersji.</string>
     <string name="core_plugins_reject_nothing_to_show">„%1$s” nie ma panelu ani żadnych akcji, więc nie ma nic do zrobienia.</string>
     <string name="core_plugins_reject_permission_needs_api_5">„%2$s” prosi o „%1$s”, z czego mogą korzystać tylko wtyczki napisane dla interfejsu API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">„%1$s” pokazuje podglądy plików, ale nie prosi o uprawnienie do podglądu.</string>
+    <string name="core_plugins_reject_previews_permission_unused">„%1$s” żąda uprawnienia do podglądu, ale nie zawiera żadnych podglądów plików.</string>
     <string name="core_plugins_reject_script_too_large">„%1$s” posiada skrypt większy niż %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">„%1$s” prosi o zmianę zaznaczonego tekstu, ale nie dodaje żadnych akcji.</string>
     <string name="core_plugins_reject_too_many_actions">„%1$s” dodaje więcej niż 16 akcji.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Rysunek zawierał kształt, którego aplikacja nie potrafi narysować.</string>
     <string name="core_plugins_ui_repair_no_type">Widżet nie określił swojego typu.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Lista widżetów zawierała element, który nie jest widżetem.</string>
+    <string name="core_plugins_ui_repair_preview_only">„%1$s” działa tylko w podglądzie pliku.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Pasek kart nie zawierał żadnych stron.</string>
     <string name="core_plugins_ui_repair_text_budget">Ta wtyczka próbowała wyświetlić zbyt dużo tekstu. Aplikacja pominęła część z nich.</string>
     <string name="core_plugins_ui_repair_text_shortened">Niektóre teksty były zbyt długie, aby je wyświetlić. Aplikacja je skróciła.</string>
     <string name="core_plugins_ui_repair_too_deep">Niektóre widżety były zbyt głęboko zagnieżdżone, aby je narysować.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Tabela miała więcej kolumn niż pokazane %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_options">Wyświetlono tylko pierwsze %1$d opcje.</string>
     <string name="core_plugins_ui_repair_too_many_points">Wykres miał zbyt wiele punktów. Narysowano tylko pierwsze %1$d.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Tabela miała więcej wierszy niż wyświetlone %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_series">Wykres miał zbyt wiele linii. Narysowano tylko pierwsze %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Rysunek zawierał zbyt wiele kształtów. Wyświetlono tylko pierwsze %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Wyświetlono tylko pierwsze %1$d kart.</string>

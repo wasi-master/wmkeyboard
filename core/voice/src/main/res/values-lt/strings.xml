@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">„Hugging Face“ serveris neatsiuntė failo. Klaidos kodas yra HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Atsisiuntimo metu ryšys nutrūko. Bandykite dar kartą, kad tęstumėte nuo ten, kur sustojo.</string>
     <string name="core_voice_download_space_error">Jūsų įrenginyje nepakanka vietos. Pirmiausia turite atlaisvinti apie %1$s MB.</string>
+    <string name="core_voice_library_failed_online">Nepavyko atsisiųsti neprisijungus veikiančios klaviatūros balso įvesties dalies. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="core_voice_model_base_eu_body">Šis modelis naudoja kalbą, kuria rašote, kaip ir 40 kalbų modelis. Jis apima tik Europos kalbas, todėl atsisiuntimo dydis yra mažesnis.</string>
     <string name="core_voice_model_base_multi_body">Šis modelis subalansuoja tikslumą ir greitį. Jis apima visas „Whisper“ žinomas kalbas. Pasirinkite jį, jei mažas modelis veikia per lėtai.</string>
     <string name="core_voice_model_base_world_body">Šis modelis naudoja kalbą, kuria rašote, o ne spėlioja. Trumpos frazės tampa daug patikimesnės. Pasirinkite jį, kai sąraše bus jūsų kalbos.</string>

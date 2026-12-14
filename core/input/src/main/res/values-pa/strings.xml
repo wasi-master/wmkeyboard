@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data ਦੇ ਅੱਖਰ ਅਤੇ ਵਾਕਾਂਸ਼, ਲਗਭਗ 4.5 MB। ਚਿਊਇੰਗ ਇੰਜਣ ਇਸ ਨਾਲ ਕਨਵਰਟ ਕਰਦਾ ਹੈ; ਬਿਲਟ-ਇਨ ਇੰਜਣ ਇਸਦੀ ਵਰਤੋਂ ਨਹੀਂ ਕਰਦਾ ਹੈ।</string>
+    <string name="core_input_chewing_pack_title">ਚਿਊਇੰਗ ਡਿਕਸ਼ਨਰੀ</string>
     <string name="core_input_cjk_download_error_checksum">ਡਾਊਨਲੋਡ ਕੀਤੀ ਫਾਈਲ ਖਰਾਬ ਹੈ। ਇਸਦਾ ਚੈੱਕਸਮ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ। ਡਾਊਨਲੋਡ ਨੂੰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="core_input_cjk_download_error_http">ਸਰਵਰ ਨੇ HTTP ਸਥਿਤੀ %1$s ਵਾਪਸ ਕੀਤੀ।</string>
     <string name="core_input_cjk_download_error_network">ਡਾਊਨਲੋਡ ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ ਹੈ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਚੈੱਕ ਕਰੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
@@ -64,6 +68,10 @@
         <item quantity="one">ਐਪ ਨੇ ਇਸਨੂੰ %1$d ਐਂਟਰੀ ਵਾਲੇ .cin ਟੇਬਲ ਵਜੋਂ ਪੜ੍ਹਿਆ। ਇੱਕ ਕੋਡ ਟਾਈਪ ਕਰੋ, ਫਿਰ ਸੁਝਾਅ ਪੱਟੀ ਵਿੱਚੋਂ ਅੱਖਰ ਚੁਣੋ।</item>
         <item quantity="other">ਐਪ ਨੇ ਇਸਨੂੰ %1$d ਐਂਟਰੀਆਂ ਵਾਲੇ .cin ਟੇਬਲ ਵਜੋਂ ਪੜ੍ਹਿਆ। ਇੱਕ ਕੋਡ ਟਾਈਪ ਕਰੋ, ਫਿਰ ਸੁਝਾਅ ਪੱਟੀ ਵਿੱਚੋਂ ਅੱਖਰ ਚੁਣੋ।</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">ਐਪ ਨੇ ਇਸਨੂੰ %1$d ਨਿਯਮ ਨਾਲ jquery.ime ਇਨਪੁਟ ਵਿਧੀ ਵਜੋਂ ਪੜ੍ਹਿਆ ਹੈ। ਜਦੋਂ ਤੁਸੀਂ ਟਾਈਪ ਕਰਦੇ ਹੋ ਤਾਂ ਕੁੰਜੀਆਂ ਲਿਖਤ ਨੂੰ ਲਿਖਦੀਆਂ ਹਨ।</item>
+        <item quantity="other">ਐਪ ਨੇ ਇਸਨੂੰ %1$d ਨਿਯਮਾਂ ਨਾਲ jquery.ime ਇਨਪੁਟ ਵਿਧੀ ਵਜੋਂ ਪੜ੍ਹਿਆ ਹੈ। ਜਦੋਂ ਤੁਸੀਂ ਟਾਈਪ ਕਰਦੇ ਹੋ ਤਾਂ ਕੁੰਜੀਆਂ ਲਿਖਤ ਨੂੰ ਲਿਖਦੀਆਂ ਹਨ।</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">ਐਪ ਨੇ ਇਸਨੂੰ %1$d ਨਿਯਮ ਦੇ ਨਾਲ ਇੱਕ m17n ਇਨਪੁਟ ਵਿਧੀ ਵਜੋਂ ਪੜ੍ਹਿਆ ਹੈ। ਜਿਵੇਂ ਤੁਸੀਂ ਟਾਈਪ ਕਰਦੇ ਹੋ, ਕੁੰਜੀਆਂ ਟੈਕਸਟ ਲਿਖਦੀਆਂ ਹਨ।</item>
         <item quantity="other">ਐਪ ਨੇ ਇਸਨੂੰ %1$d ਨਿਯਮਾਂ ਦੇ ਨਾਲ ਇੱਕ m17n ਇਨਪੁਟ ਵਿਧੀ ਵਜੋਂ ਪੜ੍ਹਿਆ ਹੈ। ਜਿਵੇਂ ਤੁਸੀਂ ਟਾਈਪ ਕਰਦੇ ਹੋ, ਕੁੰਜੀਆਂ ਟੈਕਸਟ ਲਿਖਦੀਆਂ ਹਨ।</item>
@@ -76,6 +84,8 @@
         <item quantity="one">ਐਪ ਨੇ ਇਸਨੂੰ %1$d ਐਂਟਰੀ ਵਾਲੀ Rime ਕੋਡ ਟੇਬਲ ਵਜੋਂ ਪੜ੍ਹਿਆ ਹੈ। ਇੱਕ ਕੋਡ ਟਾਈਪ ਕਰੋ, ਫਿਰ ਸੁਝਾਅ ਪੱਟੀ ਵਿੱਚੋਂ ਅੱਖਰ ਚੁਣੋ।</item>
         <item quantity="other">ਐਪ ਨੇ ਇਸਨੂੰ %1$d ਐਂਟਰੀਆਂ ਵਾਲੀ Rime ਕੋਡ ਟੇਬਲ ਵਜੋਂ ਪੜ੍ਹਿਆ ਹੈ। ਇੱਕ ਕੋਡ ਟਾਈਪ ਕਰੋ, ਫਿਰ ਸੁਝਾਅ ਪੱਟੀ ਵਿੱਚੋਂ ਅੱਖਰ ਚੁਣੋ।</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">ਮੋਜ਼ਕ ਯੂ.ਟੀ. ਡਿਕਸ਼ਨਰੀਆਂ ਦੇ ਲਗਭਗ ਦੋ ਮਿਲੀਅਨ ਹੋਰ ਸ਼ਬਦਾਂ ਨਾਲ ਮੋਜ਼ਕ ਦੀ ਡਿਕਸ਼ਨਰੀ। ਜਦੋਂ ਐਕਸਟੈਂਡਡ ਚੁਣਿਆ ਜਾਂਦਾ ਹੈ ਤਾਂ ਮੋਜ਼ਕ ਇੰਜਣ ਇਸ ਨਾਲ ਕਨਵਰਟ ਕਰਦਾ ਹੈ।</string>
+    <string name="core_input_mozc_extended_pack_title">Mozc ਵਿਸਤ੍ਰਿਤ ਸ਼ਬਦਕੋਸ਼</string>
     <string name="core_input_mozc_pack_subtitle">Mozc ਦਾ ਆਪਣਾ ਸਿਸਟਮ ਡਿਕਸ਼ਨਰੀ, ਇਸਦੀਆਂ ਕਨੈਕਸ਼ਨ ਲਾਗਤਾਂ, ਸੈਗਮੈਂਟਰ ਅਤੇ ਸੁਝਾਅ ਫਿਲਟਰ ਦੇ ਨਾਲ। Mozc ਇੰਜਣ ਇਸ ਨਾਲ ਕਨਵਰਟ ਕਰਦਾ ਹੈ; ਬਿਲਟ-ਇਨ ਇੰਜਣ ਇਸਦੀ ਵਰਤੋਂ ਨਹੀਂ ਕਰਦਾ।</string>
     <string name="core_input_mozc_pack_title">Mozc ਡਿਕਸ਼ਨਰੀ</string>
     <string name="core_input_rime_pack_base_subtitle">ਵਿਰਾਮ-ਚਿੰਨ੍ਹ, ਚਿੰਨ੍ਹ, ਸ਼ਬਦ-ਆਵਿਰਤੀ ਸਾਰਣੀ ਅਤੇ ਸਰਲੀਕ੍ਰਿਤ ਅਤੇ ਪਰੰਪਰਾਗਤ ਰੂਪਾਂਤਰਣ ਜੋ ਹਰ RIME ਸਕੀਮ ਵਰਤਦੀ ਹੈ। ਪਹਿਲੀ ਸਕੀਮ ਨਾਲ ਡਾਊਨਲੋਡ ਕੀਤਾ ਗਿਆ।</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME ਦੀ ਆਪਣੀ ਪਿਨਯਿਨ ਸਕੀਮ, ਸਟ੍ਰੋਕ ਸਕੀਮ ਦੇ ਨਾਲ ਇਹ ਅੱਖਰਾਂ ਨੂੰ ਲੱਭਦੀ ਹੈ।</string>
     <string name="core_input_rime_pack_luna_pinyin_title">ਲੂਨਾ ਪਿਨਯਿਨ (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, kana-kanji ਮਾਡਲ ਨਿਊਰਲ ਤਬਦੀਲੀ ਚੱਲ ਰਹੀ ਹੈ। CC BY-SA 4.0, ਕੇਤਾ ਮਿਵਾ ਦੁਆਰਾ।</string>
+    <string name="core_input_zenz_pack_title">zenz ਮਾਡਲ</string>
     <string name="core_input_zinnia_ja_pack_title">ਜਾਪਾਨੀ ਹੱਥ-ਲਿਖਤ ਮਾਡਲ</string>
     <string name="core_input_zinnia_pack_subtitle">zinnia ਲਈ Tegaki ਪ੍ਰੋਜੈਕਟ ਦਾ ਮਾਡਲ, ਔਫਲਾਈਨ ਹੱਥ ਲਿਖਤ ਪਛਾਣਕਰਤਾ ਜੋ ਚੀਨੀ ਅਤੇ ਜਾਪਾਨੀ ਪੜ੍ਹਦਾ ਹੈ ਜਿੱਥੇ ML Kit ਨਹੀਂ ਪੜ੍ਹ ਸਕਦਾ।</string>
     <string name="core_input_zinnia_zh_hans_pack_title">ਸਰਲੀਕ੍ਰਿਤ ਚੀਨੀ ਹੱਥ-ਲਿਖਤ ਮਾਡਲ</string>

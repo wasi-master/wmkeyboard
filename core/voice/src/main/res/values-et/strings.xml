@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Hugging Face\'i server ei saatnud faili. Veakood on HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Ühendus katkes allalaadimise ajal. Proovige uuesti, et jätkata kohast, kus see pooleli jäi.</string>
     <string name="core_voice_download_space_error">Teie seadmes pole piisavalt salvestusruumi. Peate esmalt vabastama umbes %1$s MB.</string>
+    <string name="core_voice_library_failed_online">Klaviatuuri võrguühenduseta häälsisestuse osa ei laaditud alla. Kontrollige ühendust ja proovige uuesti.</string>
     <string name="core_voice_model_base_eu_body">See mudel kasutab keelt, milles kirjutad, täpselt nagu 40 keele mudel. See hõlmab ainult Euroopa keeli, seega on allalaaditav fail väiksem.</string>
     <string name="core_voice_model_base_multi_body">See mudel tasakaalustab täpsuse ja kiiruse. See hõlmab kõiki keeli, mida Whisper tunneb. Vali see, kui väike mudel on liiga aeglane.</string>
     <string name="core_voice_model_base_world_body">See mudel kasutab oletamise asemel keelt, milles kirjutad. Lühikesed fraasid muutuvad palju usaldusväärsemaks. Vali see, kui selle loendis on sinu keeled.</string>

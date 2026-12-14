@@ -11,4 +11,26 @@
     <string name="search_kw_translate_server">openai kompatibel självhostad hostad lokal llm ai modell ollama llama studio vllm localai chattkompletteringar mozhi simplytranslate lingva translite libretranslate</string>
     <string name="spell_checker_name">WM-tangentbord</string>
     <string name="tooldetail_media_klipy_label">KLIPY API-nyckel</string>
+    <string name="about_bundled_kiwi_used">Korrektur för koreanska mellanslag, när den har laddats ner</string>
+    <string name="appearance_long_words_info">Ett ord som inte ryms på sin plats i förslagslinjen kan smalna av, bli mindre, göra båda delarna eller korta av med en ellips direkt. Att smalna av först gör att ett långt ord förblir lika högt som orden bredvid det. Knappar i tillägg anpassar sina etiketter på samma sätt. Medan Rulla förslagen är på behåller orden sin naturliga storlek och det här gör ingen skillnad i linjen. Den här inställningen är Smalna av och krymp som standard.</string>
+    <string name="backup_auto_dest_qnap_desc">En delad mapp på din QNAP NAS. Kräver dess adress och ditt QTS-konto</string>
+    <string name="backup_downloads_import_subtitle">Från en zip-fil som sparats här. Starta om tangentbordet efteråt</string>
+    <string name="backup_nas_two_step_title">Tvåstegsverifiering</string>
+    <string name="backup_nfs_ports_hint">0 frågai servern. Ändra detta endast om servern saknar portmappare.</string>
+    <string name="backup_pcloud_region_us">Förenta staterna</string>
+    <string name="clock_pin_local_subtitle">Din telefons egen tid före städerna</string>
+    <string name="custombuttons_edit_toolbar_on">Visas efter verktygsfältets verktyg</string>
+    <string name="feedback_shake_title">Skaka för att skicka feedback</string>
+    <string name="layout_number_row_hints_subtitle">De små symbolerna i hörna på siffertangenterna. Av döljer dem endast på den raden</string>
+    <string name="modes_group_subtitle">Räknas som en app i listan, inklusive appar som installeras senare</string>
+    <string name="plugins_risky_subtitle">Låt tilläggsprogram använda internet, din AI-modell, texten du skriver, urklipp, din plats eller dina filer når du slår på det för ett tillägg</string>
+    <string name="storage_lib_opus">Gör dikteringsljudet mindre innan det skickas till en transkriberingsserver</string>
+    <string name="storage_lib_speech">whisper.cpp och Whistle röstinmatning samt brusreducering för diktering</string>
+    <string name="theme_color_palette_secondary">Sekundär</string>
+    <string name="toolai_strip_suggest_after_word_title">Fråga efter att ett ord har slutat</string>
+    <string name="typing_count_raise_desc">Öka numret</string>
+    <string name="typing_next_word_amount_info">Färre gissningar enbart från det du har skrivit tidigare, dina kontakter och kontextmodellen, så att fältet förblir tyst tills det har lärt sig dina fraser. Normal lägger till ordpar som har laddats ner för språket och de inbyggda engelska paren. Mer behåller dessutom de gissningarna på fältet når du börjar skriva så kallat nästa ord, så att ett troligt ord finns en tryckning bort efter dess första bokstav.</string>
+    <string name="voice_sherpa_custom_languages">Språkkoder, som tr eller en, de</string>
+    <string name="voice_suppress_symbols_title">Dölj symboler</string>
+    <string name="wmpass_place_share_empty">Inga platser för kopior här ännu. Lägg till en under Säkerhetskopiering och återställning först.</string>
 </resources>

@@ -11,4 +11,13 @@
     <string name="search_kw_translate_server">openai compatibil găzduit local llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
     <string name="spell_checker_name">Tastatură WM</string>
     <string name="tooldetail_media_klipy_label">Cheie API KLIPY</string>
+    <string name="appearance_strip_buttons_add_subtitle">Trageși pentru a schimba ordinea. Apăsași Stînga sau Dreapta pentru a muta un buton la celșlalt capăt</string>
+    <string name="egg_game_close_desc">Închide jocul</string>
+    <string name="files_tool_two_panes_title">Două liste una lîngă alta</string>
+    <string name="floating_button_pill_length_subtitle">Cât de înaltă este linia și cât de mare este zona care preia atingerea</string>
+    <string name="hardware_sound_stream_title">Volumul urmează</string>
+    <string name="keypress_alternates_page_subtitle">Tastarea lungă oferă</string>
+    <string name="langemoji_emoji_gender_woman">👩 Femeie</string>
+    <string name="layout_number_row_hints_title">Sugestii pe rșndul de numere</string>
+    <string name="layout_one_handed_layout_subtitle">Aspectul de utilizat cînd este activat modul cu o singură mînă</string>
 </resources>

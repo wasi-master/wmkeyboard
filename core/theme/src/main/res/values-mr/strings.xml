@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">ऑरोरा</string>
     <string name="core_theme_builtin_berry_label">बेरी</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">थेंब</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">ऑर्ब्स गडद</string>
     <string name="core_theme_builtin_droplet_orbs_label">ऑर्ब्स</string>
+    <string name="core_theme_builtin_expressive_dark_label">एक्सप्रेसिव्ह गडद</string>
+    <string name="core_theme_builtin_expressive_label">अभिव्यक्तीप्रधान</string>
     <string name="core_theme_builtin_facet_label">फॅसेट</string>
     <string name="core_theme_builtin_forest_label">फॉरेस्ट</string>
     <string name="core_theme_builtin_frost_label">फ्रॉस्ट</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">मऊ</string>
     <string name="core_theme_builtin_sunset_drift_label">सनसेट ड्रिफ्ट</string>
     <string name="core_theme_builtin_sunset_label">सूर्यास्त</string>
+    <string name="core_theme_builtin_swell_label">स्वेल</string>
     <string name="core_theme_clink_dropped_effect">क्लिंकमध्ये थीमची हलणारी पार्श्वभूमी आहे. हा कीबोर्ड पार्श्वभूमी स्थिर ठेवतो.</string>
     <string name="core_theme_clink_dropped_material">क्लिंक ही थीम स्वतःच्या फिनिशसह काढते, जसे की धातू, कापड, ग्लेज किंवा उठवलेले की कॅप्स. येथे कीज साध्या पृष्ठभागावर त्याचे रंग आहेत.</string>
     <string name="core_theme_clink_dropped_pictures">थीम क्लिंकमध्ये चित्र वापरते, परंतु क्लिंक थीम फाईलमध्ये त्याची चित्रे नसतात. थीम एडिटरमध्ये एक जोडा.</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">ब्लॉक्स</string>
     <string name="core_theme_family_dot_matrix_label">डॉट मॅट्रिक्स</string>
     <string name="core_theme_family_droplet_label">पाण्याचा थेंब</string>
+    <string name="core_theme_family_expressive_label">अभिव्यक्तीपूर्ण</string>
     <string name="core_theme_family_frost_label">फ्रॉस्ट</string>
     <string name="core_theme_family_gradient_label">ग्रेडियंट्स</string>
     <string name="core_theme_family_ocean_label">नाईटफॉल</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">ಸ್ಟಿಕರ್ ಜನರೇಟರ್‌ನ ಇಂಜಿನ್ ಡೌನ್‌ಲೋಡ್ ಆಗಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool ಬಳಕೆದಾರಹೆಸರು ಮತ್ತು API ಕೀಯನ್ನು ಸ್ವೀಕರಿಸಿಲ್ಲ (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">ಮಾದರಿಯು ಮೆಮೊರಿಯಿಂದ ಹೊರಗುಳಿದಿದೆ ಅಥವಾ ಅದು ವಿಫಲವಾಗಿದೆ. ಸಣ್ಣ ಮಾದರಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.</string>
     <string name="core_intel_llm_engine_error_npu">NPU ನಲ್ಲಿ ಮಾದರಿಯು ವಿಫಲವಾಗಿದೆ. ಮುಂದಿನ ಪ್ರಯತ್ನದಲ್ಲಿ GPU ಅಥವಾ CPU ಬಳಸಲಾಗುತ್ತದೆ. ದೀರ್ಘ ಪಠ್ಯವು ಮಾದರಿಯ NPU ಬಿಲ್ಡ್‌ಗೆ ತುಂಬಾ ಹೆಚ್ಚಾಗಬಹುದು.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">ಈ ಮಾದರಿಯ NPU ಬಿಲ್ಡ್ ಮಾತ್ರ ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿದೆ ಮತ್ತು ಇದನ್ನು NPU ಮಾತ್ರ ರನ್ ಮಾಡಬಹುದು. ಕಂಪ್ಯೂಟ್ ಅನ್ನು NPU ಗೆ ಹೊಂದಿಸಿ, ಅಥವಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಮಾದರಿಯ ಸ್ಟ್ಯಾಂಡರ್ಡ್ ಬಿಲ್ಡ್ ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">ಈ ಮಾದರಿಯ NPU ಬಿಲ್ಡ್ ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಪ್ರಾರಂಭವಾಗಿಲ್ಲ. ಇದನ್ನು MediaTek ನ ನ್ಯೂರಾನ್ %1$s ಗಾಗಿ ತಯಾರಿಸಲಾಗಿದೆ, ಮತ್ತು ಈ ಫೋನ್‌ನ NPU ನ್ಯೂರಾನ್ %2$s ಅನ್ನು ಚಾಲನೆ ಮಾಡುತ್ತದೆ, ಆದ್ದರಿಂದ ಇದು ಇಲ್ಲಿ NPU ನಲ್ಲಿ ಚಾಲನೆಗೊಳ್ಳಲು ಸಾಧ್ಯವಿಲ್ಲ. GPU ಅಥವಾ CPU ನಲ್ಲಿ ಮಾದರಿಯನ್ನು ಬಳಸಲು, ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅದರ ಪ್ರಮಾಣಿತ ಬಿಲ್ಡ್ ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">ಈ ಮಾದರಿಯ NPU ಬಿಲ್ಡ್ ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ. GPU ಅಥವಾ CPU ನಲ್ಲಿ ಮಾದರಿಯನ್ನು ಬಳಸಲು, ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅದರ ಸ್ಟ್ಯಾಂಡರ್ಡ್ ಬಿಲ್ಡ್ ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">ಕೀಬೋರ್ಡ್‌ನ NPU ಭಾಗವು ಸಿದ್ಧವಾಗಿಲ್ಲ. ಇದು ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದ್ದರೆ, ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. GPU ಅಥವಾ CPU ಅನ್ನು ಈಗ ಬಳಸಲು, ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಮಾದರಿಯ ಪ್ರಮಾಣಿತ ಬಿಲ್ಡ್ ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">ಈಗ GPU ಅಥವಾ CPU ಅನ್ನು ಬಳಸಲು, ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಮಾದರಿಯ ಪ್ರಮಾಣಿತ ಬಿಲ್ಡ್ ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.</string>
     <string name="core_intel_llm_engine_error_template">ಈ ಮಾದರಿಯ ಚಾಟ್ ಟೆಂಪ್ಲೇಟ್ ಅನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮಾದರಿಯ ಮತ್ತೊಂದು GGUF ಫೈಲ್ ಅನ್ನು ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="core_intel_llm_engine_error_too_long">ಈ ಮಾದರಿಗೆ ಪಠ್ಯವು ತುಂಬಾ ಉದ್ದವಾಗಿದೆ. ಚಿಕ್ಕ ಪಠ್ಯವನ್ನು ಬಳಸಿ, ಅಥವಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಸಂದರ್ಭದ ಗಾತ್ರವನ್ನು ಹೆಚ್ಚಿಸಿ.</string>
     <string name="core_intel_llm_engine_error_vision">ಈ ಮಾದರಿಯು ಚಿತ್ರಗಳನ್ನು ಓದಲು ಸಾಧ್ಯವಿಲ್ಲ. ಗೆಮ್ಮಾ 4 ಓದಬಲ್ಲದು.</string>
+    <string name="core_intel_llm_litert_unavailable">ಈ ಬಿಲ್ಡ್ GGUF ಮಾದರಿಗಳನ್ನು ಮಾತ್ರ ರನ್ ಮಾಡುತ್ತದೆ. ಆನ್-ಡಿವೈಸ್ AI ಅಡಿಯಲ್ಲಿ GGUF ಮಾದರಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.</string>
     <string name="core_intel_llm_llama_missing">ಈ ಬಿಲ್ಡ್ GGUF ಮಾದರಿಗಳನ್ನು ರನ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ: llama.cpp ಭಾಗವು ಕಾಣೆಯಾಗಿದೆ.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">DeepSeek R1 ನ ತಾರ್ಕಿಕತೆಯ ಮೇಲೆ ತರಬೇತಿ ಪಡೆದ ಸಣ್ಣ ಮಾದರಿ. ಇದು ಉತ್ತರಿಸುವ ಮೊದಲು ಯೋಚಿಸುತ್ತದೆ, ಇದು ತ್ವರಿತ ಮರುಬರಹಗಳಿಗೆ ನಿಧಾನವಾಗುವಂತೆ ಮಾಡುತ್ತದೆ.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">ಹಿಂದಿನ ಪೀಳಿಗೆಯ ಸಣ್ಣ ಗೆಮ್ಮಾ ಮಾಡೆಲ್. ಇದು ಉತ್ತಮ ಗುಣಮಟ್ಟವನ್ನು ಹೊಂದಿದೆ ಮತ್ತು 4K ಟೋಕನ್‌ಗಳ ಸಂದರ್ಭವನ್ನು ಹೊಂದಿದೆ.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">ಗೂಗಲ್‌ನಿಂದ ಚಿಕ್ಕದಾದ ಜೆಮ್ಮಾ. ಇದು ಎಲ್ಲಾ ಸಾಧನಗಳಲ್ಲಿ ವೇಗವಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">ಅತ್ಯಂತ ಹೊಸ ಜೆಮ್ಮಾ ಪೀಳಿಗೆ. ಇದು ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಉನ್ನತ ಗುಣಮಟ್ಟವನ್ನು ನೀಡುತ್ತದೆ.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">ಅತಿದೊಡ್ಡ ಮಾದರಿ. ಇದು ಅತ್ಯುತ್ತಮವಾಗಿ ಬರೆಯುತ್ತದೆ, ಆದರೆ ಇದಕ್ಕೆ ಶಕ್ತಿಯುತ ಸಾಧನದ ಅಗತ್ಯವಿದೆ.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">ಹಿಂದಿನ ಪೀಳಿಗೆಯ ಸಣ್ಣ ಗೆಮ್ಮಾ ಮಾದರಿ. ಈ ಫೈಲ್‌ಗಾಗಿ ಯಾವುದೇ ಹಗ್ಗಿಂಗ್ ಫೇಸ್ ಟೋಕನ್ ಅಗತ್ಯವಿಲ್ಲ.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">ಫೋನ್‌ಗಳಿಗಾಗಿ ನಿರ್ಮಿಸಲಾದ ಲಿಕ್ವಿಡ್ AI ನ ಮಾದರಿ. ಇದು ತ್ವರಿತವಾಗಿ ಉತ್ತರಿಸುತ್ತದೆ ಮತ್ತು ಅದರ ಗಾತ್ರಕ್ಕೆ ತಕ್ಕಂತೆ ಚೆನ್ನಾಗಿ ಬರೆಯುತ್ತದೆ.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI ಯ ಅತ್ಯಂತ ಸಣ್ಣ ಮಾದರಿ. ಇದು ಮೂಲಭೂತ ಸಾಧನದಲ್ಲಿ ವೇಗವಾಗಿರುತ್ತದೆ ಮತ್ತು ಸಣ್ಣ ಪುನರ್ಬರಹಗಳಿಗೆ ಒಳ್ಳೆಯದು.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Meta ದ ಸಣ್ಣ Llama ಮಾದರಿ. ಇದು ಸ್ಪಷ್ಟವಾದ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಬರೆಯುತ್ತದೆ ಮತ್ತು ಸೂಚನೆಗಳನ್ನು ಚೆನ್ನಾಗಿ ಅನುಸರಿಸುತ್ತದೆ.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">ಚಿತ್ರಗಳನ್ನು ಓದುವ ಒಂದು ಸಣ್ಣ ಮಾದರಿ, ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳಲ್ಲಿನ ಪಠ್ಯವನ್ನೂ ಸಹ. ಇದರ ಚಿತ್ರ ರೀಡರ್ ತನ್ನದೇ ಆದ ದೊಡ್ಡ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mistral ನ ಸಣ್ಣ ಮಾದರಿ. ಇದು ಯುರೋಪಿಯನ್ ಭಾಷೆಗಳಲ್ಲಿ ಚೆನ್ನಾಗಿ ಬರೆಯುತ್ತದೆ ಮತ್ತು ಚಿತ್ರಗಳನ್ನು ಓದಬಲ್ಲದು. ಇದಕ್ಕೆ ಉನ್ನತಮಟ್ಟದ ಸಾಧನದ ಅಗತ್ಯವಿದೆ.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">ಚಿತ್ರಗಳು ಮತ್ತು ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳನ್ನು, ಅವುಗಳಲ್ಲಿರುವ ಪಠ್ಯವನ್ನೂ ಚೆನ್ನಾಗಿ ಓದುತ್ತದೆ. ಇದಕ್ಕೆ ಉನ್ನತ ಮಟ್ಟದ ಸಾಧನದ ಅಗತ್ಯವಿದೆ. ಇದರ ಪರವಾನಗಿಯು ಸಂಶೋಧನಾ ಬಳಕೆಗೆ ಮಾತ್ರ ಅವಕಾಶ ನೀಡುತ್ತದೆ.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">ಉತ್ತರಿಸುವ ಮುನ್ನ ಯೋಚಿಸುವ ಇತ್ತೀಚಿನ ಮಧ್ಯಮ ಗಾತ್ರದ ಮಾದರಿ. ಇದಕ್ಕೆ ಮಧ್ಯಮ ಶ್ರೇಣಿಯ ಸಾಧನದ ಅಗತ್ಯವಿದೆ.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">ಚಿಕ್ಕದಾದ Qwen3-VL. ಇದು ಮಧ್ಯಮ ಶ್ರೇಣಿಯ ಸಾಧನದಲ್ಲಿ ಚಿತ್ರಗಳು ಮತ್ತು ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳನ್ನು ಓದುತ್ತದೆ.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">ಚಿತ್ರಗಳು ಮತ್ತು ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ಗಳನ್ನು ಓದುತ್ತದೆ, ಅದರಲ್ಲಿರುವ ಪಠ್ಯವನ್ನು ಸಹ ಓದುತ್ತದೆ ಮತ್ತು ಚೆನ್ನಾಗಿ ಬರೆಯುತ್ತದೆ. ಇದಕ್ಕೆ ಉನ್ನತ ಮಟ್ಟದ ಸಾಧನದ ಅಗತ್ಯವಿದೆ.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">ಚಿಕ್ಕದು ಮತ್ತು ವೇಗವಾದುದು. ಇದು ಮೂಲಭೂತ ಸಾಧನಗಳಲ್ಲಿ ತ್ವರಿತವಾಗಿ ಮರುಬರೆಯಲು ಉತ್ತಮವಾಗಿದೆ.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">ಚಿತ್ರಗಳನ್ನು ಓದಬಲ್ಲ ಅತ್ಯಂತ ಸಣ್ಣ ಮಾಡೆಲ್. ಇದು ಚಿತ್ರವನ್ನು ವಿವರಿಸುತ್ತದೆ, ಆದರೆ ಸ್ಕ್ರೀನ್‌ಶಾಟ್‌ನಲ್ಲಿರುವ ಪಠ್ಯವನ್ನು ಆಗಾಗ್ಗೆ ತಪ್ಪಾಗಿ ಓದುತ್ತದೆ.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">ಸೂಚನೆಗಳನ್ನು ಅನುಸರಿಸಲು ಮತ್ತು ಪರಿಕರಗಳನ್ನು ಬಳಸಲು ಜೆಮ್ಮಾ 4 E4B ನ NVIDIA ಮರುತರಬೇತಿ. ಪಠ್ಯ ಮಾತ್ರ, ಮತ್ತು ಇದಕ್ಕೆ ಶಕ್ತಿಶಾಲಿ ಸಾಧನದ ಅಗತ್ಯವಿದೆ.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">ಮೈಕ್ರೋಸಾಫ್ಟ್‌ನ ಸಣ್ಣ ಫಿ. ಇದು ಅದರ ಗಾತ್ರಕ್ಕೆ ತಕ್ಕಂತೆ ಚೆನ್ನಾಗಿ ಬರೆಯುತ್ತದೆ ಮತ್ತು ತರ್ಕಿಸುತ್ತದೆ, ಆದರೆ ಇದಕ್ಕೆ ಶಕ್ತಿಶಾಲಿ ಸಾಧನದ ಅಗತ್ಯವಿದೆ.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">ಮೂಲ ಸಾಧನದಲ್ಲಿಯೂ ಹೊಂದಿಕೊಳ್ಳುವ ಸಾಮಾನ್ಯ ಉದ್ದೇಶದ ಮಾದರಿ.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">1B ಗಿಂತ ಕಡಿಮೆ ಇರುವ ಮಾದರಿಗಳಿಗಿಂತ ಸ್ಪಷ್ಟವಾಗಿ ಬುದ್ಧಿವಂತವಾಗಿದೆ. ಇದಕ್ಕೆ ಮಧ್ಯಮ ಶ್ರೇಣಿಯ ಸಾಧನದ ಅಗತ್ಯವಿದೆ.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">ಇತ್ತೀಚಿನ ಸಣ್ಣ ಮಾದರಿ. ಅದರ ಗಾತ್ರಕ್ಕೆ ಅನುಗುಣವಾಗಿ ಗುಣಮಟ್ಟವು ಹೆಚ್ಚಾಗಿದೆ.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">ತುಂಬಾ ಚಿಕ್ಕದು ಮತ್ತು ವೇಗವಾದದ್ದು. ಇದು ತ್ವರಿತ ಮರುಬರಹಗಳಿಗೆ ಒಳ್ಳೆಯದು, ಆದರೆ ತಾರ್ಕಿಕ ಸಾಮರ್ಥ್ಯ ಸೀಮಿತವಾಗಿದೆ.</string>
     <string name="core_intel_llm_module_confirm">Google Play ಕೀಬೋರ್ಡ್‌ನ AI ಭಾಗವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ ಅನುಮೋದನೆ ಬಯಸುತ್ತದೆ. WM ಕೀಬೋರ್ಡ್‌ನ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ ಮತ್ತು ಅದು ಕೇಳುತ್ತದೆ.</string>
     <string name="core_intel_llm_module_downloading">ಕೀಬೋರ್ಡ್‌ನ AI ಭಾಗವು Google Play ನಿಂದ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="core_intel_llm_module_downloading_sized">ಕೀಬೋರ್ಡ್‌ನ AI ಭಾಗವು ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ: %2$s ರಲ್ಲಿ %1$s. ಇದು ಮುಗಿದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="core_intel_llm_module_failed">Google Play ಕೀಬೋರ್ಡ್‌ನ AI ಭಾಗವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ (ದೋಷ %1$d). ಸಂಪರ್ಕ ಮತ್ತು ಮುಕ್ತ ಸ್ಥಳವನ್ನು ಪರಿಶೀಲಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. GitHub ನಿರ್ಮಾಣವು Play ಇಲ್ಲದೆ ಅದನ್ನು ಸಾಗಿಸುತ್ತದೆ.</string>
     <string name="core_intel_llm_module_restart">AI ಭಾಗವು ಇದೀಗ ಸ್ಥಾಪನೆಯಾಗಿದೆ. ಅದನ್ನು ಬಳಸಲು ಕೀಬೋರ್ಡ್ ಅನ್ನು ಮುಚ್ಚಿ ಮತ್ತು ಮರುಪ್ರಾರಂಭಿಸಿ.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-ಬಿಟ್, ಸರಳವಾದ ಲೇಔಟ್‌ನಲ್ಲಿ. ಇದು ಸ್ನಾಪ್‌ಡ್ರಾಗನ್ NPU ರನ್ ಮಾಡಬಹುದಾದ 4-ಬಿಟ್ ಫೈಲ್ ಆಗಿದೆ. CPU ಅಥವಾ GPU ನಲ್ಲಿ ಇದು Q4_K_M ಗಿಂತ ಸ್ವಲ್ಪ ಕೆಟ್ಟದಾಗಿ ಬರೆಯುತ್ತದೆ, ಇದು ಸರಿಸುಮಾರು ಅದೇ ಗಾತ್ರದಲ್ಲಿದೆ.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">ಈ ಫಾರ್ಮ್ಯಾಟ್‌ಗಾಗಿ ಲಿಕ್ವಿಡ್ AI ನಿಂದ ತರಬೇತಿ ಪಡೆದ Q4_0, ಆದ್ದರಿಂದ ಇದು ಸಾಮಾನ್ಯ Q4_0 ಗಿಂತ ಮಾದರಿಯ ಹೆಚ್ಚಿನ ಗುಣಮಟ್ಟವನ್ನು ಇರಿಸಿಕೊಳ್ಳುತ್ತದೆ. ಇದು ಸ್ನಾಪ್‌ಡ್ರಾಗನ್ NPU ರನ್ ಮಾಡಬಹುದಾದ 4-ಬಿಟ್ ಫೈಲ್ ಆಗಿದೆ.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-ಬಿಟ್, ಹೆಚ್ಚು ಪ್ರಾಮುಖ್ಯತೆ ಇರುವಲ್ಲಿ ಹೆಚ್ಚಿನ ವಿವರಗಳನ್ನು ಉಳಿಸಿಕೊಳ್ಳಲಾಗಿದೆ. CPU ಮತ್ತು GPU ನಲ್ಲಿ ಅದರ ಗಾತ್ರಕ್ಕೆ ಅತ್ಯುತ್ತಮ ಗುಣಮಟ್ಟ, ಮತ್ತು ಸಾಮಾನ್ಯ ಆಯ್ಕೆ. NPU ನಲ್ಲಿ ಕಂಪ್ಯೂಟ್ ನೊಂದಿಗೆ ಇದು CPU ನಲ್ಲಿ ಚಲಿಸುತ್ತದೆ.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-ಬಿಟ್, ಮೂಲ ಮಾದರಿಗೆ ಹತ್ತಿರದಲ್ಲಿದೆ. 4-ಬಿಟ್ ಫೈಲ್‌ನ ಗಾತ್ರಕ್ಕಿಂತ ಸುಮಾರು ಎರಡು ಪಟ್ಟು ದೊಡ್ಡದಾಗಿದೆ ಮತ್ತು CPU ನಲ್ಲಿ ನಿಧಾನವಾಗಿರುತ್ತದೆ. ಸ್ನಾಪ್‌ಡ್ರಾಗನ್ NPU ಇದನ್ನು ರನ್ ಮಾಡಬಹುದು.</string>
     <string name="core_intel_llm_tier_experimental_label">ಪ್ರಾಯೋಗಿಕ</string>
     <string name="core_intel_llm_tier_recommended_label">ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ</string>
     <string name="core_intel_llm_tier_untested_label">ಪರೀಕ್ಷಿಸದ</string>
+    <string name="core_intel_nano_error_background">ಜೆಮಿನಿ ನಾನೊ WM ಕೀಬೋರ್ಡ್ ಪರದೆಯು ಮುಂಭಾಗದಲ್ಲಿ ತೆರೆದಿರುವಾಗ ಮಾತ್ರ ಉತ್ತರಿಸುತ್ತದೆ. ಉತ್ತರ ಮುಗಿಯುವವರೆಗೆ ಈ ಪರದೆಯಲ್ಲೇ ಇರಿ.</string>
+    <string name="core_intel_nano_error_busy">ಜೆಮಿನಿ ನ್ಯಾನೋ ಬ್ಯುಸಿಯಾಗಿದೆ. ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="core_intel_nano_error_other">ಜೆಮಿನಿ ನಾನೊ ಉತ್ತರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ (AICore ದೋಷ %1$d).</string>
+    <string name="core_intel_nano_error_quota">ಪ್ರಸ್ತುತ ಜೆಮಿನಿ ನಾನೋ ಈ ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಎಷ್ಟು ಉತ್ತರ ನೀಡಬಹುದು ಎಂಬುದನ್ನು ಆಂಡ್ರಾಯ್ಡ್ ಮಿತಿಗೊಳಿಸಿದೆ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="core_intel_nano_error_space">ಜೆಮಿನಿ ನಾನೊ ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಕಷ್ಟು ಖಾಲಿ ಜಾಗವಿಲ್ಲ.</string>
+    <string name="core_intel_nano_error_too_large">" ಜೆಮಿನಿ ನ್ಯಾನೋಗೆ ಈ ಸಂದೇಶವು ತುಂಬಾ ಉದ್ದವಾಗಿದೆ. ಇದನ್ನು ಸಂಕ್ಷಿಪ್ತಗೊಳಿಸಿ ಅಥವಾ ಹೊಸ ಚಾಟ್ ಅನ್ನು ಪ್ರಾರಂಭಿಸಿ."</string>
+    <string name="core_intel_nano_error_unavailable">ಈ ಫೋನ್‌ನಲ್ಲಿ ಜೆಮಿನಿ ನ್ಯಾನೋ ಲಭ್ಯವಿಲ್ಲ.</string>
+    <string name="core_intel_nano_error_update">ಜೆಮಿನಿ ನ್ಯಾನೋಗೆ ಹೊಸ ಆಂಡ್ರಾಯ್ಡ್ AICore ಅಗತ್ಯವಿದೆ. ಪ್ಲೇ ಸ್ಟೋರ್‌ನಿಂದ AICore ಅನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="core_intel_npu_runtime_failed_online">ಕೀಬೋರ್ಡ್‌ನ NPU ಭಾಗವು ಡೌನ್‌ಲೋಡ್ ಆಗಿಲ್ಲ. ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="core_intel_ocr_download_error_http">GitHub ಸರ್ವರ್ ಫೈಲ್ ಅನ್ನು ಕಳುಹಿಸಿಲ್ಲ. ದೋಷ ಕೋಡ್ HTTP %1$s ಆಗಿದೆ.</string>
     <string name="core_intel_ocr_download_error_interrupted">ಡೌನ್‌ಲೋಡ್ ಮಾಡುವಾಗ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="core_intel_ocr_download_error_mismatch">ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಫೈಲ್ ನಿರೀಕ್ಷಿತವಾದುದಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>

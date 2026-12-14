@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">Injini ya jenereta ya vibandiko haikupakua. Angalia muunganisho, kisha ujaribu tena.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool haikukubali jina la mtumiaji na ufunguo wa API (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">Mfano uliishiwa na kumbukumbu, au umeshindwa. Chagua mfano mdogo zaidi.</string>
     <string name="core_intel_llm_engine_error_npu">Muundo umeshindwa kwenye NPU. Jaribio linalofuata litatumia GPU au CPU. Maandishi marefu yanaweza kuwa mengi sana kwa ajili ya muundo wa NPU.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Muundo wa NPU pekee wa mfumo huu uko kwenye simu yako, na NPU pekee ndiyo inayoweza kuuendesha. Weka Kompyuta iwe NPU, au pakua muundo wa kawaida wa mfumo huu katika mipangilio.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">Toleo la NPU la mtindo huu halikuanza kwenye simu yako. Ilitengenezwa kwa Neuron %1$s ya MediaTek, na NPU ya simu hii inaendesha Neuron %2$s, kwa hivyo haiwezi kuendeshwa kwenye NPU hapa. Ili kutumia modeli kwenye GPU au CPU, pakua toleo lake la kawaida katika mipangilio.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">Muundo wa NPU wa modeli hii haukuanza kwenye simu yako. Ili kutumia modeli hii kwenye GPU au CPU, pakua toleo lake la kawaida katika mipangilio.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">Sehemu ya NPU ya kibodi haijawa tayari. Ikiwa inapakua, jaribu tena baada ya muda mfupi. Ili kutumia GPU au CPU sasa, pakua toleo la kawaida la modeli katika mipangilio.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">Ili kutumia GPU au CPU sasa, pakua toleo la kawaida la mfumo katika mipangilio.</string>
     <string name="core_intel_llm_engine_error_template">Kiolezo cha gumzo cha mfano huu hakikuweza kusomwa. Jaribu faili nyingine ya GGUF ya mfano huu.</string>
     <string name="core_intel_llm_engine_error_too_long">Maandishi ni marefu mno kwa mfumo huu. Tumia maandishi mafupi, au ongeza saizi ya Muktadha kwenye mipangilio.</string>
     <string name="core_intel_llm_engine_error_vision">Muundo huu hauwezi kusoma picha. Gemma 4 inaweza.</string>
+    <string name="core_intel_llm_litert_unavailable">Toleo hili linaendesha miundo ya GGUF pekee. Chagua muundo wa GGUF chini ya AI Kwenye Kifaa.</string>
     <string name="core_intel_llm_llama_missing">Toleo hili haliwezi kuendesha mifano ya GGUF: sehemu ya llama.cpp haipo.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">Mfano mdogo uliotolewa mafunzo juu ya hoja za DeepSeek R1. Inafikiri kabla ya kujibu, jambo ambalo linaifanya kuwa polepole kwa uandishi mpya wa haraka.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">Gemma ndogo kutoka kizazi kilichopita. Ina ubora mzuri na muktadha wa tokeni 4K.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Gemma ndogo zaidi kutoka Google. Ni ya haraka kwenye vifaa vyote.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Kizazi kipya zaidi cha Gemma. Inatoa ubora wa juu kwenye kifaa chako.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Mfano mkubwa zaidi. Huandika vizuri zaidi, lakini unahitaji kifaa chenye nguvu.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Gemma ndogo kutoka kizazi kilichopita. Hakuna tokeni ya Hugging Face inayohitajika kwa faili hii.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Modeli ya Liquid AI iliyoundwa kwa ajili ya simu. Inajibu kwa haraka na kuandika vizuri kwa saizi yake.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Modeli ndogo zaidi ya Liquid AI. Inaenda haraka kwenye kifaa cha kawaida na ni nzuri kwa uandishi mpya mfupi.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Llama ndogo ya Meta. Inaandika Kiingereza sanifu na inafuata maagizo vizuri.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">Modeli ndogo inayosoma picha, na maandishi katika picha za skrini pia. Kisoma picha chake kina ukubwa mkubwa wa upakuaji pekee.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Modeli ndogo ya Mistral. Inaandika vizuri katika lugha za Ulaya na inaweza kusoma picha. Inahitaji kifaa cha hali ya juu.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Inasoma picha na picha za skrini vizuri, pamoja na maandishi yaliyomo. Inahitaji kifaa cha hali ya juu. Leseni yake inaruhusu matumizi ya utafiti pekee.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">Modeli ya hivi karibuni ya ukubwa wa kati inayofikiri kabla ya kujibu. Inahitaji kifaa cha kiwango cha kati.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">Qwen3-VL ndogo zaidi. Inasoma picha na picha za skrini kwenye kifaa cha kiwango cha kati.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Inasoma picha na picha za skrini, maandishi yaliyomo ndani yake pia, na kuandika vizuri. Inahitaji kifaa cha hali ya juu.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Ndogo na ya haraka. Inafaa kwa kufanya marekebisho ya haraka kwenye kifaa cha msingi.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Mfano mdogo sana unaoweza kusoma picha. Unaelezea picha, lakini mara nyingi husoma vibaya maandishi yaliyo kwenye picha ya skrini.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">Mafunzo upya ya NVIDIA ya Gemma 4 E4B kwa ajili ya kufuata maagizo na kutumia zana. Maandishi pekee, na inahitaji kifaa chenye nguvu.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">Phi ndogo ya Microsoft. Inaandika na kufikiri vyema kwa ukubwa wake, lakini inahitaji kifaa chenye nguvu.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Muundo wa madhumuni ya jumla ambao bado unafaa kwenye kifaa cha msingi.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">Ina akili zaidi kuliko miundo iliyo chini ya 1B. Inahitaji kifaa cha kiwango cha kati.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">Muundo mdogo wa hivi karibuni. Ubora ni wa juu kwa ukubwa wake.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Ndogo sana na ya haraka. Ni nzuri kwa marekebisho ya haraka, lakini hoja ni ndogo.</string>
     <string name="core_intel_llm_module_confirm">Google Play inataka idhini yako kabla ya kupakua sehemu ya AI ya kibodi. Fungua mipangilio ya WM Keyboard na itaomba.</string>
     <string name="core_intel_llm_module_downloading">Sehemu ya AI ya kibodi inapakua kutoka Google Play. Jaribu tena baada ya muda mfupi.</string>
+    <string name="core_intel_llm_module_downloading_sized">Sehemu ya AI ya kinanda inapakua: %1$s kati ya %2$s. Jaribu tena ikimaliza.</string>
+    <string name="core_intel_llm_module_failed">Google Play haikuweza kupakua sehemu ya AI ya kibodi (kosa %1$d). Angalia muunganisho na nafasi huru, kisha jaribu tena. Toleo la GitHub linaibeba bila Play.</string>
     <string name="core_intel_llm_module_restart">Sehemu ya AI imemaliza kusakinishwa. Funga na ufungue tena kibodi ili kuitumia.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-bit, katika mpangilio rahisi zaidi. Ni faili ya 4-bit ambayo Snapdragon NPU inaweza kuendesha. Kwenye CPU au GPU inaandika vibaya kidogo kuliko Q4_K_M, ambayo iko karibu na ukubwa sawa.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, imefunzwa na Liquid AI kwa ajili ya muundo huu, kwa hiyo inahifadhi ubora mwingi zaidi wa modeli kuliko Q4_0 ya kawaida. Hii ni faili ya biti 4 ambayo NPU ya Snapdragon inaweza kuiendesha.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-bit, yenye maelezo zaidi yaliyohifadhiwa mahali inapohitajika zaidi. Ubora bora kwa ukubwa wake kwenye CPU na GPU, na chaguo la kawaida. Na Compute kwenye NPU inaendesha kwenye CPU.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-bit, karibu na mtindo wa asili. Takriban mara mbili ya ukubwa wa faili ya 4-bit, na ni polepole kwenye CPU. Snapdragon NPU inaweza kuiendesha.</string>
     <string name="core_intel_llm_tier_experimental_label">Jaribio</string>
     <string name="core_intel_llm_tier_recommended_label">Inayopendekezwa</string>
     <string name="core_intel_llm_tier_untested_label">Haijajaribiwa</string>
+    <string name="core_intel_nano_error_background">Gemini Nano inajibu tu wakati skrini ya Kibodi ya WM iko wazi mbele. Kaa kwenye skrini hii hadi jibu likamilike.</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano ina shughuli nyingi. Jaribu tena baada ya muda mfupi.</string>
+    <string name="core_intel_nano_error_other">Gemini Nano haikuweza kujibu (kosa la AICore %1$d).</string>
+    <string name="core_intel_nano_error_quota">Android imeweka kikomo cha majibu ya Gemini Nano kwa programu hii kwa sasa. Jaribu tena baadaye.</string>
+    <string name="core_intel_nano_error_space">Hakuna nafasi ya kutosha ya bure ya kupakua Gemini Nano.</string>
+    <string name="core_intel_nano_error_too_large">Ujumbe huu ni mrefu sana kwa Gemini Nano. Ifupishe au anza mazungumzo mapya.</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano haipatikani kwenye simu hii.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano inahitaji Android AICore mpya zaidi. Sasisha AICore kutoka Play Store na ujaribu tena.</string>
+    <string name="core_intel_npu_runtime_failed_online">Sehemu ya NPU ya kibodi haikupakuliwa. Angalia muunganisho, kisha ujaribu tena.</string>
     <string name="core_intel_ocr_download_error_http">Seva ya GitHub haikutuma faili. Msimbo wa hitilafu ni HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">Muunganisho umesimama wakati wa kupakua. Jaribu tena.</string>
     <string name="core_intel_ocr_download_error_mismatch">Faili iliyopakuliwa si ile inayotarajiwa. Jaribu tena.</string>

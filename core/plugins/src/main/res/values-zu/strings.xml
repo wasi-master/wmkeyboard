@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Lelo phulagini alisaneso senzo.</string>
+    <string name="core_plugins_error_no_preview">Le plugin ayikwazi ukukhombisa le fayela.</string>
     <string name="core_plugins_error_no_render">Le plugin ayi ayina umsebenzi we-render().</string>
     <string name="core_plugins_error_no_transform">Le plugin ayinayo umsebenzi we-transform().</string>
     <string name="core_plugins_error_not_installed">Leyo plugin ayifakiwe.</string>
     <string name="core_plugins_error_not_ready">Ama-plugin asalandiswa. Zama futhi emzuzwaneni.</string>
+    <string name="core_plugins_error_preview_unreadable">Ifayela alikwazanga ukufundwa.</string>
+    <string name="core_plugins_error_provider_too_long">Impendulo yomlungiseleli yayinde kakhulu.</string>
+    <string name="core_plugins_error_provider_unreadable">Impendulo ye-plugin ayizange ifundeke.</string>
+    <string name="core_plugins_error_runtime_failed_online">Isikhathi sokusebenza se-plugin asizange silayishe phansi. Hlola ukuxhumeka, bese uzama futhi.</string>
     <string name="core_plugins_error_script_failed">Umbhalo we-script wehlulekile.</string>
     <string name="core_plugins_error_script_missing">Umbhalo (script) waleyo plugin awukho.</string>
     <string name="core_plugins_error_turned_off">Leyo phulagini icishiwe.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Le plugin ingaxhuma kuseva oyithayipha kuzilungiselelo zayo lapho leyo seva isenethiwekhi yakho yendawo: ikheli elifana no-192.168.1.20, igama elinegama elilodwa, noma igama eliphelela ku-.local, .lan noma .home.arpa. Ingasebenzisa i-http evamile lapho, futhi ku-http evamile noma ubani kuleyo nethiwekhi angafunda okuthunyelwa, okuhlanganisa namagama-mfihlo namathokheni.</string>
     <string name="core_plugins_permission_network_warning">Lesi siphazamisi singathumela idatha kumawebhusayithi esiwabhale ohlwini, futhi lawo mawebhusayithi angabona ikheli lakho le-IP. Noma yini oyinika isiphazamisi, ingayithumela lapho.</string>
     <string name="core_plugins_permission_notifications_label">Khombisa izaziso</string>
+    <string name="core_plugins_permission_previews_label">Funda ifayela olivula ngalo kumphathi wamafayela wekhibhodi, ukuze ulikhombise</string>
     <string name="core_plugins_permission_reminders_label">Bonisa izikhumbuzo ngezikhathi ozibekile kuso</string>
     <string name="core_plugins_permission_scan_label">Vula ikhodi ye-QR yekhibhodi nezithwebuli zombhalo</string>
     <string name="core_plugins_permission_selection_label">Shintsha umbhalo owukhethile, uma uthepha esinye sezenzo zawo</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s” yengeza izenzo zombhalo okhethiwe kodwa ayiceli imvume yokuyishintsha.</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” inkulu kune-%2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">\"%1$s\" inesenzo okungekho i-id yaso, ephindaphindiwe, noma engekho emthethweni. I-id yesenzo kufika ezinhlamwini ezingama-32 ezincane, izinombolo, imigqa ephakathi kanye nemigqa engezansi.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” inikela ngoguquleli lwefayela ngaphandle kwezinhlobo zefayela elithathayo, isandiso esenzayo, noma ngezinketho ezingezona izishintshi noma izinqumo.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s” ineskripthi esingeyona umbhalo we-UTF-8 ovumelekile.</string>
     <string name="core_plugins_reject_bad_host">“%2$s” ibala iwebhusayithi le nguquko ye-WM Keyboard engeke yayithengela: “%1$s”. Amawebhusayithi angamagama afana no-api.example.com noma *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Le plugin in-id engeyona evumelekile. I-id inobude obungama-3 kuye kwangama-64. I-id ingaqukatha izinhlamvu ezincane, izinombolo, amachashazi, imigqa, kanye nokudwetshelwa.</string>
     <string name="core_plugins_reject_bad_locale">“%1$s” inefayela lokuhumusha ikhibhodi engenakuyifunda: %2$s. Ifayela ngalinye ngaphansi kwe-locales/ kumele libe ilebula yolimi efana ne-bn.json noma i-pt-BR.json, ebambe into ye-JSON yombhalo, okungenani engama-64 KB.</string>
     <string name="core_plugins_reject_bad_module">“%1$s” inefayela le nguqulo ye-WM Keyboard engenakulayishwa.</string>
+    <string name="core_plugins_reject_bad_preview">“%1$s” ibhala ukubuka kuqala kwefayela ngaphandle kwe-id noma izinhlobo zefayela, iphinda eyodwa, noma ibhala ezingaphezu kuka-16.</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s” inikeza umhlinzeki wohlu lolu hlobo olungolwaziyo, oluphindayo, noma olunikeza ngaphezulu kwesishiyagalombili.</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” inokulungiselelwa okushoda ukhiye noma ilebula yayo, iphindaphinda ukhiye, noma inohlobo le nguqulo engakwazi ukuludweba.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” yengeza umbala wesixazululo le nguqulo engeke ikwazi ukuwuqonda: igrama engenazo izinhlobo zamafayela, inkulumo engahlanganiseki, noma ezingaphezu kwangu-16.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” inegama elingukhiye lethuluzi elingasebenzi. Igama elingukhiye linezinhlamvu ezingezansi ezingafika ku-16 nezinombolo.</string>
     <string name="core_plugins_reject_empty_script">“%1$s” inombhalo ongenalutho.</string>
     <string name="core_plugins_reject_lua">“%1$s” ibhalwe nge-Lua, engabe isasebenza ku-WM Keyboard. Funayo inguqulo yayo ye-Python.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” ayisho ukuthi iyiphi inguqulo eyiyo.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” ayinayo iphaneli futhi ayinayo imisebenzi, ngakho akukho lutho okufanele ikwenze.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” icela “%1$s”, okungasetshenziswa kuphela ama-plugin abhalelwe i-API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s” ikhombisa ukubuka kuqala kwamafayela kodwa ayiceli imvume yokubuka kuqala.</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s” icela imvume yokubuka kuqala kodwa ayifaki ohlwini ukubuka kuqala kwefayela.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” inombhalo omkhulu kune-%2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">I-\"%1$s\" icela ukushintsha umbhalo owukhethile kodwa ayengezi noma yiziphi izenzo.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” yengeza izenzo ezingaphezu kwangu-16.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Umdwebo wawunesimo esingenakudwetshwa yinhlelo.</string>
     <string name="core_plugins_ui_repair_no_type">Iwijethi ayishongo ukuthi hlobo luni.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Uhlu lwama-widget luqukethe okuthile okungewona i-widget.</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s” isebenza kuphela ekubukeni kuqala kwefayela.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Umugqa wamathebhu wawungenamakhasi.</string>
     <string name="core_plugins_ui_repair_text_budget">Le plugin icele ukudweba umbhalo omningi kakhulu. Uhlelo lokusebenza lushiye eminye.</string>
     <string name="core_plugins_ui_repair_text_shortened">Umbhalo othile ubumude kakhulu ukuba ungadwetshwa. Uhlelo lokusebenza luwufushanisile.</string>
     <string name="core_plugins_ui_repair_too_deep">Amanye amawijethi abekwe ngokujula kakhulu ukuze adwetshwe.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Itheybula belinamakholomu amaningi kune-%1$d ezibonisiwe.</string>
     <string name="core_plugins_ui_repair_too_many_options">Kukhombisa kuphela izinketho %1$d zokuqala.</string>
     <string name="core_plugins_ui_repair_too_many_points">Ishadi belinamaphuzu amaningi kakhulu. Kuphela %1$d yokuqala edwetshiwe.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Ithebula lalinezinhla eziningi kunezi-%1$d ezibonisiwe.</string>
     <string name="core_plugins_ui_repair_too_many_series">Ishadi belinemigqa eminingi kakhulu. Kuvele %1$d yokuqala kuphela.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Umdwebo ube nobujamo obuningi kakhulu. Izimo zokuqala ezingu-%1$d kuphela ezidwetshiwe.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Amathebhu okuqala angu-%1$d kuphela aboniswayo.</string>

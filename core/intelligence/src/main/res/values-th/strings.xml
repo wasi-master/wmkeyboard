@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">เอนจินสำหรับสร้างสติกเกอร์ไม่สามารถดาวน์โหลดได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองใหม่อีกครั้ง</string>
     <string name="core_intel_languagetool_error_account">LanguageTool ไม่ยอมรับชื่อผู้ใช้และคีย์ API (HTTP %1$d)</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">โมเดลหน่วยความจำไม่เพียงพอหรือเกิดข้อผิดพลาด โปรดเลือกโมเดลที่เล็กลง</string>
     <string name="core_intel_llm_engine_error_npu">โมเดลทำงานบน NPU ล้มเหลว การลองครั้งถัดไปจะใช้ GPU หรือ CPU แทน ข้อความยาวอาจเกินขีดความสามารถของโมเดลรุ่นที่สร้างมาสำหรับ NPU</string>
     <string name="core_intel_llm_engine_error_npu_build_only">มีเพียงรุ่น NPU ของโมเดลนี้ในโทรศัพท์ของคุณ และมีเพียง NPU เท่านั้นที่สามารถเรียกใช้งานได้ โปรดตั้งค่าการคำนวณเป็น NPU หรือดาวน์โหลดรุ่นมาตรฐานของโมเดลในการตั้งค่า</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">บิลด์ NPU ของโมเดลนี้ไม่เริ่มต้นบนโทรศัพท์ของคุณ สร้างขึ้นสำหรับ Neuron %1$s ของ MediaTek แต่ NPU ของโทรศัพท์เครื่องนี้ใช้ Neuron %2$s จึงไม่สามารถทำงานบน NPU ที่นี่ได้ หากต้องการใช้โมเดลบน GPU หรือ CPU ให้ดาวน์โหลดบิลด์มาตรฐานในการตั้งค่า</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">บิลด์ NPU ของโมเดลนี้ไม่เริ่มทำงานบนโทรศัพท์ของคุณ หากต้องการใช้โมเดลบน GPU หรือ CPU ให้ดาวน์โหลดบิลด์มาตรฐานในการตั้งค่า</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">ส่วน NPU ของคีย์บอร์ดยังไม่พร้อมใช้งาน หากกำลังดาวน์โหลด โปรดลองใหม่อีกครั้งในภายหลัง หากต้องการใช้ GPU หรือ CPU ในตอนนี้ ให้ดาวน์โหลดโมเดลรุ่นมาตรฐานในการตั้งค่า</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">หากต้องการใช้ GPU หรือ CPU ในตอนนี้ ให้ดาวน์โหลดรุ่นมาตรฐานของโมเดลในการตั้งค่า</string>
     <string name="core_intel_llm_engine_error_template">ไม่สามารถอ่านเทมเพลตแชทของโมเดลนี้ได้ โปรดลองใช้ไฟล์ GGUF อื่นของโมเดลนี้</string>
     <string name="core_intel_llm_engine_error_too_long">ข้อความยาวเกินไปสำหรับโมเดลนี้ โปรดใช้ข้อความที่สั้นลง หรือเพิ่มขนาดบริบทในการตั้งค่า</string>
     <string name="core_intel_llm_engine_error_vision">โมเดลนี้ไม่สามารถอ่านรูปภาพได้ แต่ Gemma 4 ทำได้</string>
+    <string name="core_intel_llm_litert_unavailable">รุ่นนี้ใช้งานได้กับรุ่น GGUF เท่านั้น เลือกโมเดล GGUF ภายใต้ AI บนอุปกรณ์</string>
     <string name="core_intel_llm_llama_missing">รุ่นนี้ไม่สามารถรันโมเดล GGUF ได้: ขาดส่วนประกอบของ llama.cpp</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">โมเดลขนาดเล็กที่ฝึกฝนจากกระบวนการคิดของ DeepSeek R1 โดยจะคิดก่อนตอบ ซึ่งทำให้การเขียนใหม่แบบรวดเร็วทำงานช้าลง</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">Gemma ขนาดเล็กจากรุ่นก่อนหน้า มีคุณภาพดีและรองรับบริบทได้ 4K โทเค็น</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Gemma รุ่นที่เล็กที่สุดจาก Google ทำงานได้รวดเร็วบนทุกอุปกรณ์</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Gemma รุ่นใหม่ล่าสุด ให้คุณภาพระดับสูงสุดบนอุปกรณ์ของคุณ</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">โมเดลที่ใหญ่ที่สุด เขียนได้ดีที่สุด แต่ต้องใช้อุปกรณ์ที่มีประสิทธิภาพสูง</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Gemma ขนาดเล็กจากรุ่นก่อนหน้า ไม่จำเป็นต้องใช้โทเค็น Hugging Face สำหรับไฟล์นี้</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">โมเดลของ Liquid AI ที่สร้างขึ้นสำหรับโทรศัพท์ ให้คำตอบที่รวดเร็วและเขียนได้ดีเมื่อเทียบกับขนาดของมัน</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">โมเดลที่เล็กที่สุดของ Liquid AI ทำงานได้รวดเร็วบนอุปกรณ์พื้นฐานและเหมาะสำหรับการเขียนใหม่สั้นๆ</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Llama ขนาดเล็กจาก Meta ที่สามารถเขียนภาษาอังกฤษได้ชัดเจนและทำตามคำแนะนำได้เป็นอย่างดี</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">โมเดลขนาดเล็กที่อ่านรูปภาพได้ รวมถึงข้อความในภาพหน้าจอด้วย ตัวอ่านรูปภาพนี้มีขนาดดาวน์โหลดที่ค่อนข้างใหญ่ในตัว</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">โมเดลขนาดเล็กของ Mistral เขียนภาษาในยุโรปได้ดีและสามารถอ่านรูปภาพได้ ต้องการอุปกรณ์ระดับไฮเอนด์</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">อ่านรูปภาพและภาพหน้าจอได้ดี รวมถึงข้อความในนั้นด้วย จำเป็นต้องใช้อุปกรณ์ระดับไฮเอนด์ ใบอนุญาตอนุญาตให้ใช้เพื่อการวิจัยเท่านั้น</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">โมเดลขนาดกลางรุ่นใหม่ที่คิดก่อนตอบ จำเป็นต้องใช้อุปกรณ์ระดับกลาง</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">Qwen3-VL ขนาดเล็กกว่า อ่านรูปภาพและภาพหน้าจอบนอุปกรณ์ระดับกลาง</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">อ่านรูปภาพและภาพหน้าจอ รวมถึงข้อความในนั้น และเขียนได้ดี จำเป็นต้องใช้ ุปกรณ์ระดับไฮเอนด์</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">ขนาดเล็กและรวดเร็ว เหมาะสำหรับการเขียนใหม่แบบรวดเร็วบนอุปกรณ์พื้นฐาน</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">โมเดลขนาดเล็กมากที่สามารถอ่านรูปภาพได้ สามารถบรรยายรูปภาพได้ แต่อาจอ่านข้อความในภาพแคปหน้าจอผิดพลาดบ่อยครั้ง</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">การฝึกอบรม Gemma 4 E4B ของ NVIDIA ใหม่สำหรับการปฏิบัติตามคำสั่งและการใช้เครื่องมือ รองรับเฉพาะข้อความและต้องใช้อุปกรณ์ที่มีประสิทธิภาพสูง</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">Phi รุ่นเล็กของ Microsoft เขียนและใช้เหตุผลได้ดีเมื่อเทียบกับขนาด แต่ต้องใช้อุปกรณ์ที่มีประสิทธิภาพสูง</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">โมเดลอเนกประสงค์ที่ยังคงใช้งานได้บนอุปกรณ์พื้นฐาน</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">ฉลาดกว่าโมเดลที่ต่ำกว่า 1B อย่างเห็นได้ชัด จำเป็นต้องใช้อุปกรณ์ระดับกลาง</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">โมเดลขนาดเล็กตัวใหม่ล่าสุด ให้คุณภาพสูงเมื่อเทียบกับขนาด</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">ขนาดเล็กและรวดเร็วมาก เหมาะสำหรับการเขียนใหม่แบบรวดเร็ว แต่การใช้เหตุผลมีจำกัด</string>
     <string name="core_intel_llm_module_confirm">Google Play ต้องการการยืนยันจากคุณก่อนที่จะดาวน์เลอดส่วนประกอบ AI ของแป้นพิมช์ เพิงการตั้งคำตอนะนำ WM Keyboard แล้วระบบจะถาม</string>
     <string name="core_intel_llm_module_downloading">ส่วน AI ของคีย์บอร์ดกำลังดาวน์โหลดจาก Google Play โปรดลองใหม่อีกครั้งในภายหลัง</string>
+    <string name="core_intel_llm_module_downloading_sized">ส่วน AI ของแป้นพิมพ์กำลังดาวน์โหลด: %1$s จาก %2$s ลองอีกครั้งเมื่อดาวน์โหลดเสร็จ</string>
+    <string name="core_intel_llm_module_failed">Google Play ไม่สามารถดาวน์โหลดส่วน AI ของแป้นพิมพ์ได้ (ข้อผิดพลาด %1$d) โปรดตรวจสอบการเชื่อมต่อและพื้นที่ว่าง จากนั้นลองอีกครั้ง บิวด์ GitHub มีฟังก์ชันนี้มาให้โดยไม่ต้องพึ่งพา Play</string>
     <string name="core_intel_llm_module_restart">ส่วน AI ติดตั้งเสร็จเรียบร้อยแล้ว ปิดและเปิดแป้นพิมพ์ใหม่เพื่อใช้งาน</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4 บิต ในเค้าโครงที่ง่ายที่สุด นี่คือไฟล์ 4 บิตที่ Snapdragon NPU สามารถทำงานได้ บน CPU หรือ GPU จะทำงานแย่กว่า Q4_K_M เล็กน้อยซึ่งมีขนาดพอๆ กัน</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0 ซึ่งฝึกฝนโดย Liquid AI สำหรับรูปแบบนี้ จึงคงคุณภาพของโมเดลไว้ได้มากกว่า Q4_0 ทั่วไป เป็นไฟล์ 4 บิตที่ Snapdragon NPU สามารถรันได้</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4 บิต พร้อมคงรายละเอียดไว้ในส่วนที่สำคัญที่สุด มอบคุณภาพที่ดีที่สุดตามขนาดบน CPU และ GPU และเป็นตัวเลือกทั่วไป สำหรับการประมวลผลบน NPU ระบบจะรันบน CPU แทน</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8 บิต ใกล้เคียงกับโมเดลเดิม ขนาดประมาณสองเท่าของไฟล์ 4 บิต และทำงานช้ากว่าบน CPU NPU ของ Snapdragon สามารถใช้งานได้</string>
     <string name="core_intel_llm_tier_experimental_label">ทดลอง</string>
     <string name="core_intel_llm_tier_recommended_label">แนะนำ</string>
     <string name="core_intel_llm_tier_untested_label">ยังไม่ได้ทดสอบ</string>
+    <string name="core_intel_nano_error_background">Gemini Nano จะตอบกลับเฉพาะในขณะที่หน้าจอคีย์บอร์ด WM เปิดอยู่ด้านหน้าเท่านั้น โปรดอยู่บนหน้านี้จนกว่าการตอบกลับจะเสร็จสิ้น</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano กำลังยุ่ง ลองใหม่อีกครั้งในครู่</string>
+    <string name="core_intel_nano_error_other">Gemini Nano ไม่สามารถตอบได้ (ข้อผิดพลาด AICore %1$d)</string>
+    <string name="core_intel_nano_error_quota">Android ได้จำกัดการตอบคำถามของ Gemini Nano สำหรับแอปนี้ชั่วคราว ลองอีกครั้งภายหลัง</string>
+    <string name="core_intel_nano_error_space">มีพื้นที่ว่างไม่เพียงพอที่จะดาวน์โหลด Gemini Nano</string>
+    <string name="core_intel_nano_error_too_large">ข้อความนี้ยาวเกินไปสำหรับ Gemini Nano โปรดทำให้สั้นลงหรือเริ่มแชทใหม่</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano ไม่พร้อมใช้งานบนโทรศัพท์เครื่องนี้</string>
+    <string name="core_intel_nano_error_update">Gemini Nano ต้องการ Android AICore ที่ใหม่กว่า โปรดอัปเดต AICore จาก Play Store แล้วลองอีกครั้ง</string>
+    <string name="core_intel_npu_runtime_failed_online">ส่วน NPU ของแป้นพิมพ์ดาวน์โหลดไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="core_intel_ocr_download_error_http">เซิร์ฟเวอร์ GitHub ไม่ได้ส่งไฟล์ รหัสข้อผิดพลาดคือ HTTP %1$s</string>
     <string name="core_intel_ocr_download_error_interrupted">การเชื่อมต่อถูกขัดจังหวะระหว่างการดาวน์โหลด โปรดลองใหม่อีกครั้ง</string>
     <string name="core_intel_ocr_download_error_mismatch">ไฟล์ที่ดาวน์โหลดไม่ตรงกับที่คาดไว้ โปรดลองอีกครั้ง</string>

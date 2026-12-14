@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Tegnene som AltGr-tasten skriver på en datamaskin, er tilgjengelige ved å trykke og holde inne de samme tastene.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Bokstavlaget hadde ingen slettetast. Appen la til en.</string>
     <string name="core_lang_repair_enter_key_added">Bokstavlaget hadde ingen enter-tast. Appen la til en.</string>
     <string name="core_lang_repair_field_key_deleted">Appen slettet en panelkomponent fra %1$s-laget. Komponenter fungerer bare i et paneloppsett.</string>
+    <string name="core_lang_repair_group_bad_name">Tegngruppen %1$s har eit namn med andre teikn enn bokstavar, siffer, _ og -. Appen fjerna han.</string>
+    <string name="core_lang_repair_group_empty">Tegngruppen %1$s hadde ingen tegn. Appen fjernet den.</string>
+    <string name="core_lang_repair_group_trimmed">Tegngruppen %1$s hadde %2$d tegn. Appen beholder de første %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Oppsettet hadde %1$d tegnrupper. Appen beholder de første %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">En tast i %1$s-laget står for %2$s. Appen fikk den til å skrive %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">En tast i %1$s-laget oppga %2$s som bokstavene den representerer. Dette er ikke bokstaver, så appen gjorde den om til en vanlig tast.</string>
     <string name="core_lang_repair_key_span_clamped">En tast i %1$s-laget dekket %2$d rader. Appen fikk den til å dekke %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">En rad i %1$s-laget hadde %2$d tast. Appen beholder den første %3$d.</item>
         <item quantity="other">En rad i %1$s-laget hadde %2$d taster. Appen beholder de første %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Noen ekstra radsider på %1$s-laget ble fjernet. Raden deres er borte, har en høy tast, eller så hadde siden ingen taster.</string>
     <string name="core_lang_repair_row_scaled">En rad i %1$s-laget var %2$s enheter bred. Appen gjorde tastene mindre slik at raden får plass.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s-laget hadde %2$d rad. Appen beholder de første %3$d.</item>
         <item quantity="other">%1$s-laget hadde %2$d rader. Appen beholder de første %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Skriveregel %1$d har %2$s, som ikke navngir en gruppe. Appen fjernet regelen.</string>
+    <string name="core_lang_repair_rule_empty">Skrivemønster %1$d hadde ingen mønster. Appen fjernet det.</string>
+    <string name="core_lang_repair_rule_no_slot">Skriveregel %1$d skriver tilbake %2$s, som mønsteret ikke samsvarer med. Appen fjernet regelen.</string>
+    <string name="core_lang_repair_rule_set_unknown">Denne versjonen av appen har ingen regelsett som heter %1$s. Appen fjernet det fra oppsettet.</string>
+    <string name="core_lang_repair_rule_too_long">Skriveregel %1$d matchet mer enn %2$d tegn. Appen fjernet den.</string>
+    <string name="core_lang_repair_rule_uneven_map">Skrivetabell %1$d tilordner %2$s, og den første gruppen har færre tegn enn den andre. Appen fjernet regelen.</string>
+    <string name="core_lang_repair_rule_unknown_group">Skrivetregel %1$d bruker gruppen %2$s, som oppsettet ikke har. Appen fjernet regelen.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Oppsettet hadde %1$d skrivereael. Appen beholder de første %2$d.</item>
+        <item quantity="other">Oppsettet hadde %1$d skriveregler. Appen beholder de første %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Bokstavlaget hadde ingen mellomromstast. Appen la til en.</string>
     <string name="core_lang_repair_unknown_key_deleted">Appen slettet en tast i %1$s-laget. Handlingen \"%2$s\" er ukjent.</string>

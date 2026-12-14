@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Hugging Face ਸਰਵਰ ਨੇ ਫਾਈਲ ਨਹੀਂ ਭੇਜੀ। ਗਲਤੀ ਕੋਡ HTTP %1$s ਹੈ।</string>
     <string name="core_voice_download_interrupted_error">ਡਾਊਨਲੋਡ ਦੌਰਾਨ ਕਨੈਕਸ਼ਨ ਰੁਕ ਗਿਆ ਸੀ। ਜਿੱਥੋਂ ਰੁਕਿਆ ਸੀ ਉੱਥੋਂ ਜਾਰੀ ਰੱਖਣ ਲਈ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="core_voice_download_space_error">ਤੁਹਾਡੀ ਡਿਵਾਈਸ \'ਤੇ ਲੋੜੀਂਦੀ ਸਟੋਰੇਜ ਨਹੀਂ ਹੈ। ਤੁਹਾਨੂੰ ਪਹਿਲਾਂ ਲਗਭਗ %1$s MB ਖਾਲੀ ਕਰਨੀ ਪਵੇਗੀ।</string>
+    <string name="core_voice_library_failed_online">ਕੀਬੋਰਡ ਦਾ ਔਫਲਾਈਨ ਵੌਇਸ ਟਾਈਪਿੰਗ ਹਿੱਸਾ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਇਆ। ਕਨੈਕਸ਼ਨ ਦੀ ਜਾਂਚ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="core_voice_model_base_eu_body">ਇਹ ਮਾਡਲ ਉਸ ਭਾਸ਼ਾ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ ਜਿਸ ਵਿੱਚ ਤੁਸੀਂ ਟਾਈਪ ਕਰਦੇ ਹੋ, 40 ਭਾਸ਼ਾ ਮਾਡਲ ਵਾਂਗ ਹੀ। ਇਹ ਸਿਰਫ਼ ਯੂਰਪੀਅਨ ਭਾਸ਼ਾਵਾਂ ਨੂੰ ਕਵਰ ਕਰਦਾ ਹੈ, ਇਸ ਲਈ ਡਾਊਨਲੋਡ ਛੋਟਾ ਹੈ।</string>
     <string name="core_voice_model_base_multi_body">ਇਹ ਮਾਡਲ ਸ਼ੁੱਧਤਾ ਅਤੇ ਗਤੀ ਵਿੱਚ ਸੰਤੁਲਨ ਬਣਾਉਂਦਾ ਹੈ। ਇਹ ਹਰ ਉਸ ਭਾਸ਼ਾ ਨੂੰ ਕਵਰ ਕਰਦਾ ਹੈ ਜੋ ਵਿਸਪਰ (Whisper) ਜਾਣਦਾ ਹੈ। ਜੇਕਰ ਛੋਟਾ (Small) ਮਾਡਲ ਬਹੁਤ ਹੌਲੀ ਹੈ ਤਾਂ ਇਸਨੂੰ ਚੁਣੋ।</string>
     <string name="core_voice_model_base_world_body">ਇਹ ਮਾਡਲ ਅੰਦਾਜ਼ਾ ਲਗਾਉਣ ਦੀ ਬਜਾਏ ਤੁਹਾਡੇ ਦੁਆਰਾ ਟਾਈਪ ਕੀਤੀ ਭਾਸ਼ਾ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ। ਛੋਟੇ ਵਾਕਾਂਸ਼ ਬਹੁਤ ਜ਼ਿਆਦਾ ਭਰੋਸੇਯੋਗ ਬਣ ਜਾਂਦੇ ਹਨ। ਇਸਨੂੰ ਉਦੋਂ ਚੁਣੋ ਜਦੋਂ ਇਸਦੀ ਸੂਚੀ ਵਿੱਚ ਤੁਹਾਡੀਆਂ ਭਾਸ਼ਾਵਾਂ ਹੋਣ।</string>

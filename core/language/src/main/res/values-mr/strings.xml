@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">संगणकावर AltGr की जी अक्षरे टाइप करते, तीच अक्षरे त्याच की दाबून धरल्यास टाइप होतात.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">अक्षरांच्या लेयरमध्ये डिलीट की नव्हती. ॲपने ती जोडली आहे.</string>
     <string name="core_lang_repair_enter_key_added">अक्षरांच्या लेयरमध्ये एंटर की नव्हती. ॲपने ती जोडली आहे.</string>
     <string name="core_lang_repair_field_key_deleted">ॲपने %1$s लेयरमधून एक पॅनेल घटक हटवला आहे. घटक फक्त पॅनेल लेआउटमध्येच काम करतात.</string>
+    <string name="core_lang_repair_group_bad_name">अक्षर गट %1$s च्या नावामध्ये अक्षरे, अंक, _ आणि - व्यतिरिक्त इतर अक्षरे आहेत. ॲपने ते काढून टाकले.</string>
+    <string name="core_lang_repair_group_empty">अक्षर गट %1$s मध्ये कोणतीही अक्षरे नव्हती. ॲपने ते काढून टाकले.</string>
+    <string name="core_lang_repair_group_trimmed">%1$s वर्ण गटात %2$d वर्ण होते. ॲप पहिले %3$d वर्ण ठेवते.</string>
+    <string name="core_lang_repair_groups_trimmed">लेआउटमध्ये %1$d वर्ण गट होते. ॲप पहिले %2$d ठेवत आहे.</string>
     <string name="core_lang_repair_key_letters_anchored">%1$s लेयरमधील एक की %2$s साठी आहे. ॲपने तिला %3$s टाईप करायला लावले.</string>
     <string name="core_lang_repair_key_letters_dropped">%1$s लेयरमधील एका की ने %2$s ला ती दर्शवणारी अक्षरे म्हणून सूचीबद्ध केले आहे. ती अक्षरे नसल्यामुळे, ॲपने त्याला सामान्य की बनवले आहे.</string>
     <string name="core_lang_repair_key_span_clamped">%1$s लेयरमधील एका की ने %2$d ओळी व्यापल्या होत्या. ॲपने ती %3$d व्यापण्यासाठी केली.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">%1$s लेयरमधील एका ओळीत %2$d की होती. ॲप पहिली %3$d की ठेवते.</item>
         <item quantity="other">%1$s लेयरमधील एका ओळीत %2$d की होत्या. ॲप पहिल्या %3$d की ठेवते.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">%1$s लेयरवरील काही अतिरिक्त ओळीची पाने काढली गेली आहेत. त्यांची ओळ निघून गेली आहे, एक मोठी कि आहे किंवा पानावर कोणतीही कि नव्हती.</string>
     <string name="core_lang_repair_row_scaled">%1$s लेयरमधील एक ओळ %2$s युनिट्स रुंद होती. ॲपने कीज लहान केल्या जेणेकरून ओळ फिट होईल.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s लेयरमध्ये %2$d ओळ होती. ॲप पहिली %3$d ओळ ठेवते.</item>
         <item quantity="other">%1$s लेयरमध्ये %2$d ओळी होत्या. ॲप पहिल्या %3$d ओळी ठेवते.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">टाइपिंग नियम %1$d मध्ये %2$s आहे, ज्याचे नाव गट नाही. ॲपने नियम काढून टाकला.</string>
+    <string name="core_lang_repair_rule_empty">टायपिंग नियम %1$d कडे कोणतीही नमुना नव्हती. ॲपने ते काढून टाकले.</string>
+    <string name="core_lang_repair_rule_no_slot">टाइपिंग नियम %1$d ने %2$s परत लिहिला, जो त्याच्या पॅटर्नशी जुळत नाही. ॲपने नियम काढून टाकला.</string>
+    <string name="core_lang_repair_rule_set_unknown">अॅपच्या या आवृत्तीमध्ये %1$s नावाचा कोणताही नियम संच नाही. अॅपने तो लेआउटमधून काढून टाकला आहे.</string>
+    <string name="core_lang_repair_rule_too_long">टाइपिंग नियम %1$d ने %2$d पेक्षा जास्त वर्णांशी जुळवले. ॲपमधून तो काढला गेला आहे.</string>
+    <string name="core_lang_repair_rule_uneven_map">टायपिंग नियम %1$d ने %2$s मॅप केले आहे, आणि पहिल्या समूहात दुसऱ्यापेक्षा कमी अक्षरे आहेत. ॲपने नियम काढून टाकला आहे.</string>
+    <string name="core_lang_repair_rule_unknown_group">टायपिंग नियम %1$d हा गट %2$s वापरतो, जो लेआउटमध्ये नाही. ॲपने हा नियम काढून टाकला आहे.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">लेआउटमध्ये %1$d टायपिंग नियम होता. ॲप पहिले %2$d ठेवत आहे.</item>
+        <item quantity="other">लेआउटमध्ये %1$d टायपिंग नियम होते. ॲप पहिले %2$d ठेवत आहे.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">अक्षरांच्या लेयरमध्ये स्पेस की नव्हती. ॲपने एक जोडली आहे.</string>
     <string name="core_lang_repair_unknown_key_deleted">ॲपने %1$s लेयरमधील एक की हटवली आहे. तिची क्रिया \"%2$s\" ज्ञात नाही.</string>

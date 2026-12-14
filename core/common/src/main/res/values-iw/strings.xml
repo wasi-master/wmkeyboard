@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">הוסף</string>
     <string name="common_auto">אוטומטי</string>
@@ -46,6 +48,21 @@
     <string name="common_install">התקן</string>
     <string name="common_installing">מתקין...</string>
     <string name="common_loading">טוען...</string>
+    <string name="common_module_failed_data_saving">חיסכון בנתונים עיכב את הורדת החלק הדרוש. עבור ל-Wi-Fi או כבה את חיסכון הנתונים, ואז נסה שוב.</string>
+    <string name="common_module_failed_github_action">מהדורות GitHub</string>
+    <string name="common_module_failed_no_space">נגמר המקום בטלפון בעת הורדת הרכיב הנדרש לכך. פנה מקום ונסה שוב.</string>
+    <string name="common_module_failed_not_in_build">גירסה זו אינה כוללת את הרכיב הנדרש ואינה יכולה להוריד אותו.</string>
+    <string name="common_module_failed_not_on_server">החלק שדרוש לכך אינו נמצא בשרת עבור גרסה זו (HTTP %1$s), לכן ניסיון חוזר לא יעזור. עדכן את האפליקציה, ודווח על כך אם הגרסה החדשה ביותר עושה את אותו הדבר.</string>
+    <string name="common_module_failed_online">החלק הנדרש לכך לא ירד. בדוק את חיבור הרשת ונסה שוב.</string>
+    <string name="common_module_failed_play">Google Play לא הצליח להוריד את הרכיב הנדרש (שגיאה %1$s). נסה שוב מאוחר יותר; אם התקלה נמשכת, גרסת ה-GitHub מורידה אותו ללא Play.</string>
+    <string name="common_module_failed_play_busy">Google Play עסוק בהורדה אחרת עבור מקלדת WM (שגיאה %1$s). נסה שוב ברגע שהוא יסתיים; הגדרות › אודות › אחסון › מודולי חנות Play מציגים מה יש לו.</string>
+    <string name="common_module_failed_play_confirm">Google Play רוצה את האישור שלך לפני שהוא מוריד את החלק שזה דורש. פתח את ההגדרות של מקלדת WM והיא תבקש זאת.</string>
+    <string name="common_module_failed_play_denied">Google Play סירב להורדה מכאן (שגיאה %1$s). פתח את הגדרות המקלדת של WM ונסה שוב משם, במקום שבו Play מתיר זאת.</string>
+    <string name="common_module_failed_play_module">ל-Google Play אין עותק של החלק הדרוש לגרסה זו בטלפון זה (שגיאה %1$s), ולכן ניסיון חוזר לא יעזור. עדכן את מקלדת WM מחנות Play, או התקן את גרסת GitHub.</string>
+    <string name="common_module_failed_play_not_owned">Google Play סירבה להתקין את החלק הנדרש עבור זה בטלפון זה (שגיאה %1$s). זה קורה בחלק מהטלפונים, גם כאשר מקלדת WM הגיעה מחנות Play, וזה לא משהו שהאפליקציה יכולה לתקן. גרסת GitHub של מקלדת WM מורידה חלקים אלה בעצמה, ללא Play. ייתכן שאנדרואיד תבקש ממך להסיר את ההתקנה של עותק זה לפני שתתקין אותו, מה שמוחק את הנתונים שלך, לכן בצע גיבוי תחילה ב\"גיבוי ושחזור\". קבל זאת בכתובת https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">חנות Play בטלפון זה חסרה, כבויה או ישנה מדי מכדי להוריד את החלק הנדרש (שגיאה %1$s). עדכן את אפליקציית חנות Play והתחבר, או התקן את גרסת GitHub, שאינה דורשת Play.</string>
+    <string name="common_module_failed_server">שרת ההורדות החזיר שגיאה (HTTP %1$s). נסה שוב בעוד זמן מה. אם הגדרת מראה (mirror) של GitHub תחת הגדרות › פרטיות › הורדות, נסה בלעדיו.</string>
+    <string name="common_module_failed_wrong_file">החלק הזה דורש הורדה, אך הוא לא היה הקובץ הצפוי, ולכן הוא נמחק. נסה/י שוב. אם זה חוזר על עצמו, נקה/י את מראה GitHub תחת הגדרות › פרטיות › הורדות, או נסה/י רשת אחרת.</string>
     <string name="common_more">עוד</string>
     <string name="common_next">הבא</string>
     <string name="common_none">ללא</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">הורדות</string>
     <string name="common_notify_channel_keyboard_body">ערך קבוע בווילון ההתראות להצגת המקלדת וביטול הנעילה שלה. רק בזמן שהיא מופעלת.</string>
     <string name="common_notify_channel_keyboard_title">בקרות מקלדת</string>
+    <string name="common_notify_channel_missed_body">התראה שצלצלה ולא היה אף אחד שיענה עליה. היא נשארת עד שתחליק אותה הצידה.</string>
+    <string name="common_notify_channel_missed_title">התראות שהוחמצו</string>
     <string name="common_notify_channel_send_body">העלאה או הורדה של כלי שליחת הקבצים הסתיימה בזמן שהמקלדת הייתה מוסתרת, עם הקישור להעתקה וקובץ שנשלח ממכשיר קרוב.</string>
     <string name="common_notify_channel_send_title">שליחה וקבלה של קבצים</string>
+    <string name="common_notify_channel_snoozed_body">התראה שהושתקה, כולל השעה שבה היא תצלצל שוב וכפתור לביטול ההשתקה.</string>
+    <string name="common_notify_channel_snoozed_title">התרעות מושתקות</string>
     <string name="common_notify_channel_stopwatch_body">שעון העצר בזמן ריצה או השהיה, עם לחצנים להקפות, השהיה ואיפוס.</string>
     <string name="common_notify_channel_stopwatch_title">סטופר</string>
     <string name="common_notify_channel_updates_body">גרסה חדשה להתקנה, עדכון שמחכה שתלחץ על התקן, ואישור ברגע שאחד מותקן.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">שירות נגישות למסך מפוצל</string>
     <string name="common_special_access_system_buttons_body">אנדרואיד מאפשרת לאפליקציה אחרת לצלם מסך, לחזור אחורה, או לפתוח אפליקציות אחרונות, מגירת האפליקציות, צללית ההתראות או הגדרות מהירות רק באמצעות שירות נגישות. כשהשירות הזה פועל, כלי צילום המסך וכפתור הצף לוחצים על כפתורי המערכת האלה עבורך, בדיוק כמו הניווט והצללית המובנים של אנדרואיד. צילום מסך נשמר במקום שבו נשמר כל צילום מסך. השירות אינו עושה דבר באף זמן אחר. הוא אינו קורא את המסך, אינו צופה במה שאתה מקליד ואינו שומר דבר. מסך הנגישות של אנדרואיד מזהיר מפני כל מה ששירות כזה יכול לעשות. זה לוחץ על כפתור מערכת רק כאשר אתה מבקש זאת.</string>
     <string name="common_special_access_system_buttons_title">שירות נגישות לכפתורי המערכת</string>
+    <string name="common_special_access_touch_mouse_body">מצב העכבר של כלי משטח המגע מצייר מצביע מעל האפליקציה ולוחץ היכן שהוא מצביע. אנדרואיד מאפשר לאפליקציה אחרת לגעת במסך עבורך רק באמצעות שירות נגישות, אלא אם Shizuku או root מוגדרים עבור המקלדת. עם שירות זה פעיל, לחיצה, גלילה או גרירה על משטח המגע הופכות להקשה, החלקה או מגע מוחזק במצביע, והשירות אינו עושה דבר בשום זמן אחר. הוא אינו קורא את המסך, אינו צופה במה שאתה מקליד ושומר כלום: המקלדת כבר יודעת היכן נמצא המצביע שלה. מסך הנגישות של אנדרואיד מזהיר מפני כל דבר ששירות כזה יכול לעשות. זה רק נוגע במסך במקום שאתה מצביע, כאשר אתה לוחץ.</string>
+    <string name="common_special_access_touch_mouse_title">שירות נגישות לעכבר המגע</string>
     <string name="common_special_access_usage_body">עם גישה לשימוש, המקלדת מתעדת איזו אפליקציה הייתה בחזית כשביצעת העתקה. היא מציגה את האפליקציה הזו כשאתה לוחץ לחיצה ארוכה על הקטע. המקלדת קוראת את האפליקציה הקדמית רק ברגע ההעתקה. היא לא קוראת את ההיסטוריה שלך או את הזמן שבילית באפליקציה. המקלדת שומרת את התשובה עם הקטע, במכשיר שלך בלבד. שום דבר לגבי השימוש באפליקציות שלך לא עוזב את המכשיר. ההגדרה היא אופציונלית. היא נשארת כבויה עד שתפעיל אותה.</string>
     <string name="common_special_access_usage_title">גישת שימוש עבור אפליקציות מקור של לוח הגזירים</string>
     <string name="common_type_setting_value_desc">הקלד ערך עבור %1$s</string>

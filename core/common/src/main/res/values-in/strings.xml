@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Tambah</string>
     <string name="common_auto">Otomatis</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Instal</string>
     <string name="common_installing">Menginstal…</string>
     <string name="common_loading">Memuat…</string>
+    <string name="common_module_failed_data_saving">Penghematan data menahan unduhan komponen yang diperlukan ini. Beralihlah ke Wi-Fi atau matikan penghematan data, lalu coba lagi.</string>
+    <string name="common_module_failed_github_action">Rilis GitHub</string>
+    <string name="common_module_failed_no_space">Ponsel kehabisan ruang saat mengunduh bagian yang diperlukan ini. Kosongkan beberapa ruang, lalu coba lagi.</string>
+    <string name="common_module_failed_not_in_build">Build ini tidak menyertakan komponen yang diperlukan, dan tidak dapat mengunduhnya.</string>
+    <string name="common_module_failed_not_on_server">Bagian yang diperlukan ini tidak ada di server untuk versi ini (HTTP %1$s), jadi mencoba lagi tidak akan membantu. Perbarui aplikasi, dan laporkan jika versi terbaru mengalami hal yang sama.</string>
+    <string name="common_module_failed_online">Bagian yang dibutuhkan ini gagal diunduh. Periksa koneksi, lalu coba lagi.</string>
+    <string name="common_module_failed_play">Google Play tidak dapat mengunduh bagian yang diperlukan ini (kesalahan %1$s). Coba lagi nanti; jika terus gagal, build GitHub mengunduhnya tanpa Play.</string>
+    <string name="common_module_failed_play_busy">Google Play sedang sibuk dengan unduhan lain untuk WM Keyboard (kesalahan %1$s). Coba lagi setelah selesai; Pengaturan › Tentang › Penyimpanan › Modul Play Store menampilkan isinya.</string>
+    <string name="common_module_failed_play_confirm">Google Play memerlukan persetujuan Anda sebelum mengunduh bagian yang diperlukan ini. Buka pengaturan WM Keyboard dan aplikasi akan memintanya.</string>
+    <string name="common_module_failed_play_denied">Google Play menolak unduhan dari sini (galat %1$s). Buka setelan Keyboard WM dan coba lagi dari sana, di mana Play mengizinkannya.</string>
+    <string name="common_module_failed_play_module">Google Play tidak memiliki salinan bagian yang diperlukan untuk versi ini di ponsel ini (kesalahan %1$s), sehingga mencoba lagi tidak akan membantu. Perbarui WM Keyboard dari Play Store, atau instal build GitHub.</string>
+    <string name="common_module_failed_play_not_owned">Google Play menolak untuk menginstal bagian yang diperlukan ini di ponsel ini (kesalahan %1$s). Ini terjadi pada beberapa ponsel, bahkan ketika WM Keyboard berasal dari Play Store, dan ini bukanlah sesuatu yang dapat diperbaiki oleh aplikasi. Rilis GitHub dari WM Keyboard mengunduh bagian-bagian ini sendiri, tanpa Play. Android mungkin meminta Anda untuk menghapus instalasi salinan ini sebelum Anda menginstalnya, yang akan menghapus data Anda, jadi buat cadangan terlebih dapat di Cadangkan &amp; pulihkan. Dapatkan di https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Play Store di ponsel ini tidak ada, dinonaktifkan, atau terlalu lama untuk mengunduh komponen yang diperlukan ini (galat %1$s). Perbarui aplikasi Play Store dan masuk, atau instal versi build GitHub, yang tidak memerlukan Play.</string>
+    <string name="common_module_failed_server">Server unduhan merespons dengan galat (HTTP %1$s). Coba lagi beberapa saat. Jika Anda menyetel cermin GitHub di Pengaturan › Privasi › Unduhan, coba tanpa itu.</string>
+    <string name="common_module_failed_wrong_file">Bagian yang diperlukan ini telah diunduh, tetapi bukan file yang diharapkan, sehingga telah dihapus. Coba lagi. Jika berulang, bersihkan cermin GitHub di Pengaturan › Privasi › Unduhan, atau coba jaringan lain.</string>
     <string name="common_more">Lainnya</string>
     <string name="common_next">Berikutnya</string>
     <string name="common_none">Tidak ada</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Unduhan</string>
     <string name="common_notify_channel_keyboard_body">Entri permanen di bayangan untuk menampilkan papan ketik dan melepas sematannya. Hanya saat Anda mengaktifkannya.</string>
     <string name="common_notify_channel_keyboard_title">Kontrol papan ketik</string>
+    <string name="common_notify_channel_missed_body">Alarm berdering tanpa ada yang menjawabnya. Alarm ini akan tetap ada sampai Anda mengusapnya.</string>
+    <string name="common_notify_channel_missed_title">Alarm terlewat</string>
     <string name="common_notify_channel_send_body">Unggahan atau unduhan alat Kirim file selesai saat papan ketik disembunyikan, dengan tautan untuk disalin, dan file yang dikirim perangkat terdekat.</string>
     <string name="common_notify_channel_send_title">Mengirim dan menerima file</string>
+    <string name="common_notify_channel_snoozed_body">Alarm yang Anda tunda, beserta waktu berdering kembali dan tombol untuk menghentikan penundaan.</string>
+    <string name="common_notify_channel_snoozed_title">Alarm yang ditunda</string>
     <string name="common_notify_channel_stopwatch_body">Jam henti saat berjalan atau dijeda, dengan tombol untuk putaran, menjeda, dan menyetel ulang.</string>
     <string name="common_notify_channel_stopwatch_title">Stopwatch</string>
     <string name="common_notify_channel_updates_body">Versi baru untuk diinstal, pembaruan yang menunggu Anda menekan instal, dan konfirmasi setelah satu terinstal.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Layanan aksesibilitas untuk layar terpisah</string>
     <string name="common_special_access_system_buttons_body">Android mengizinkan aplikasi lain mengambil screenshot, kembali, atau membuka aplikasi terbaru, laci aplikasi, bayangan notifikasi, atau setelan cepat hanya melalui layanan aksesibilitas. Dengan layanan ini aktif, alat Screenshot dan tombol mengambang menekan tombol sistem tersebut untuk Anda, sama seperti navigasi dan bayangan bawaan Android. Screenshot akan disimpan di tempat penyimpanan screenshot biasa. Layanan ini tidak melakukan apa pun di waktu lain. Layanan ini tidak membaca layar, tidak memantau apa yang Anda ketik, dan tidak menyimpan apa pun. Layanan aksesibilitas Android memperingatkan tentang semua hal yang dapat dilakukan oleh layanan seperti ini. Layanan ini hanya menekan tombol sistem saat Anda memintanya.</string>
     <string name="common_special_access_system_buttons_title">Layanan aksesibilitas untuk tombol sistem</string>
+    <string name="common_special_access_touch_mouse_body">Mode tetikus pada alat Trackpad menggambar penunjuk di atas aplikasi dan mengeklik pada titik yang ditunjuk. Android mengizinkan aplikasi lain menyentuh layar untuk Anda hanya melalui layanan aksesibilitas, kecuali Shizuku atau root telah diatur untuk papan tik. Dengan layanan ini aktif, klik, guliran, atau seretan pada trackpad akan menjadi ketukan, usapan, atau sentuhan tertahan di penunjuk, dan layanan tidak melakukan apa pun pada waktu lainnya. Layanan ini tidak membaca layar, tidak mengawasi apa yang Anda ketik, dan tidak menyimpan apa pun: papan tik sudah tahu di mana penunjuknya berada. Layanan aksesibilitas Android memperingatkan tentang segala hal yang dapat dilakukan oleh layanan seperti ini. Layanan ini hanya menyentuh layar di tempat yang Anda tunjuk, saat Anda mengeklik.</string>
+    <string name="common_special_access_touch_mouse_title">Layanan aksesibilitas untuk tetikus sentuh</string>
     <string name="common_special_access_usage_body">Dengan akses penggunaan, keyboard mencatat aplikasi mana yang sedang terbuka saat Anda menyalin sesuatu. Keyboard akan menampilkan aplikasi tersebut saat Anda menekan dan menahan klip. Keyboard hanya membaca aplikasi yang sedang terbuka pada saat penyalinan. Keyboard tidak membaca riwayat atau waktu Anda di suatu aplikasi. Keyboard menyimpan jawaban tersebut bersama klip, hanya di perangkat Anda. Tidak ada informasi tentang penggunaan aplikasi Anda yang keluar dari perangkat. Pengaturan ini bersifat opsional. Pengaturan ini tetap nonaktif sampai Anda mengaktifkannya.</string>
     <string name="common_special_access_usage_title">Akses penggunaan untuk aplikasi sumber papan klip</string>
     <string name="common_type_setting_value_desc">Ketik nilai untuk %1$s</string>

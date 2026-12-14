@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Izinhlamvu nemisho ye-libchewing-data, cishe u-4.5 MB. Injini ye-Chewing iguqula ngale; injini eyakhelwe ngaphakathi ayiyisebenzisi.</string>
+    <string name="core_input_chewing_pack_title">Isichazamazwi sesiChewing</string>
     <string name="core_input_cjk_download_error_checksum">Ifayela elilandiwe lonakele. I-checksum yalo ayihambisani. Zama ukulanda futhi.</string>
     <string name="core_input_cjk_download_error_http">Iseva ibuyise isimo se-HTTP %1$s.</string>
     <string name="core_input_cjk_download_error_network">Ukulanda akusebenzanga. Hlola uxhumano lwakho bese uzama futhi.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Uhlelo lokusebenza lufunde lokhu njengetafula le-.cin elinokufakiwe oku-%1$d. Thayipha ikhodi, bese ukhetha uhlamvu emgqeni weziphakamiso.</item>
         <item quantity="other">Uhlelo lokusebenza lufunde lokhu njengetafula le-.cin elinokufakiwe oku-%1$d. Thayipha ikhodi, bese ukhetha uhlamvu emgqeni weziphakamiso.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Uhlelo lokusebenza lufunde lokhu njengendlela yokufaka ye-jquery.ime enomthetho ongu-%1$d. Okiyi babhala umbhalo njengoba uthayipha.</item>
+        <item quantity="other">Uhlelo lokusebenza lufunde lokhu njengendlela yokufaka ye-jquery.ime enemithetho engu-%1$d. Okiyi babhala umbhalo njengoba uthayipha.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Uhlelo lokusebenza lufunde lokhu njengendlela yokufaka ye-m17n enomthetho ongu-%1$d. Okhiye babhala umbhalo njengoba uthayipha.</item>
         <item quantity="other">Uhlelo lokusebenza lufunde lokhu njengendlela yokufaka ye-m17n enemithetho engu-%1$d. Okhiye babhala umbhalo njengoba uthayipha.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Uhlelo lokusebenza lufunde lokhu njengetafula lekhodi ye-Rime elinokufakiwe okungu-%1$d. Thayipha ikhodi, bese ukhetha uhlamvu emugqeni wesiphakamiso.</item>
         <item quantity="other">Uhlelo lokusebenza lufunde lokhu njengetafula lekhodi ye-Rime elinokufakiwe okungu-%1$d. Thayipha ikhodi, bese ukhetha uhlamvu emugqeni wesiphakamiso.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Isichazamazwi sika-Mozc esinamagama angaba yizigidi ezimbili ezengeziwe avela ezichazamazweni ze-Mozc UT. Injini ka-Mozc iguqula ngale ngenkathi kukhethwa okwandisiwe.</string>
+    <string name="core_input_mozc_extended_pack_title">Isichazamazwi esandisiwe se-Mozc</string>
     <string name="core_input_mozc_pack_subtitle">Isichazamazwi sohlelo uMozc uqobo, esinezindleko zaso zokuxhuma, isihlukanisi namahluzo eziphakamiso. Injini ka-Mozc iguqulela ngayo; injini eyakhelwe ngaphakathi ayisebenzisi.</string>
     <string name="core_input_mozc_pack_title">Isichazamazwi se-Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">Izimpawu zokuloba, izimpawu, ithebula lemvamisa yamagama kanye nokuguqulwa okwenziwe lula nokwendabuko okusetshenziswa yizo zonke izikimu ze-RIME. Kulandwe nesikimu sokuqala.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">I-schema se-Pinyin se-RIME, ne-schema sokushaywa esibheka ngaso izinhlamvu.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">I-Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, isibonelo se-kana-kanji ukuguqulwa kwe-Neural kuyasebenza. CC BY-SA 4.0, ngu-Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">imodeli yase-zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Imodeli yokubhala ngesandla yesi-Japanese</string>
     <string name="core_input_zinnia_pack_subtitle">Imodeli yephrojekthi ye-Tegaki ye-zinnia, isitholi sokubhala ngesandla esingaxhunyiwe ku-inthanethi esifunda isiShayina nesiJapane lapho i-ML Kit ingakwazi khona.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Imodeli yokubhala ngesandla yesiShayina esenziwe lula</string>

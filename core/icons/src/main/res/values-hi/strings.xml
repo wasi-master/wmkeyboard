@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_icons_group_emoji_tabs_title">इमोजी टैब</string>
     <string name="core_icons_group_keys_title">कुंजियाँ</string>
     <string name="core_icons_group_toolbar_title">टूलबार</string>
     <string name="core_icons_group_tools_title">टूल्स</string>
     <string name="core_icons_pack_imported_label">आयातित आइकन</string>
+    <string name="core_icons_pack_mine_label">मेरे आइकन</string>
     <plurals name="core_icons_repair_files_ignored">
         <item quantity="one">ऐप ने %1$d फ़ाइल को अनदेखा कर दिया। इस संस्करण में इसके लिए कोई आइकन नहीं है: %2$s</item>
         <item quantity="other">ऐप ने %1$d फ़ाइलों को अनदेखा कर दिया। इस संस्करण में उनके लिए कोई आइकन नहीं है: %2$s</item>
@@ -32,6 +35,7 @@
     <string name="core_icons_slot_emoji_recent_label">हालिया</string>
     <string name="core_icons_slot_emoji_shortcut_label">इमोजी शॉर्टकट</string>
     <string name="core_icons_slot_emoji_smileys_label">स्माइली</string>
+    <string name="core_icons_slot_emoji_suggested_label">सुझाए गए</string>
     <string name="core_icons_slot_emoji_symbols_label">प्रतीक</string>
     <string name="core_icons_slot_emoji_travel_label">यात्रा</string>
     <string name="core_icons_slot_enter_done_label">एंटर: हो गया</string>
@@ -56,5 +60,4 @@
     <string name="core_icons_slot_tab_label">टैब की (Tab key)</string>
     <string name="core_icons_slot_toolbox_label">टूलबॉक्स</string>
     <string name="core_icons_slot_toolbox_search_label">टूलबॉक्स खोज</string>
-    <string name="core_icons_pack_mine_label">मेरे आइकन</string>
 </resources>

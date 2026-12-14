@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Pridať</string>
     <string name="common_auto">Automaticky</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Inštalovať</string>
     <string name="common_installing">Inštaluje sa…</string>
     <string name="common_loading">Načítava sa…</string>
+    <string name="common_module_failed_data_saving">Úspora dát pozastavila preberanie časti, ktorú to vyžaduje. Prepnite na Wi-Fi alebo vypnite úsporu dát a skúste to znova.</string>
+    <string name="common_module_failed_github_action">Vydania GitHub</string>
+    <string name="common_module_failed_no_space">V telefóne nie je dostatok miesta na stiahnutie tejto súčasti. Uvoľnite miesto a skúste to znova.</string>
+    <string name="common_module_failed_not_in_build">Táto verzia zostavy neobsahuje časť, ktorú to vyžaduje, a nemôže ju stiahnuť.</string>
+    <string name="common_module_failed_not_on_server">Časť, ktorú to vyžaduje, sa pre túto verziu nenachádza na serveri (HTTP %1$s), takže opätovný pokus nepomôže. Aktualizujte aplikáciu a ak to najnovšia verzia robí tiež, nahláste to.</string>
+    <string name="common_module_failed_online">Požadovanú časť sa nepodarilo stiahnuť. Skontrolujte pripojenie a skúste to znova.</string>
+    <string name="common_module_failed_play">Služba Google Play nemohla stiahnuť časť, ktorú to vyžaduje (chyba %1$s). Skúste to znova neskôr; ak problém pretrváva, zostava z GitHubu ju stiahne bez služby Play.</string>
+    <string name="common_module_failed_play_busy">Služba Google Play práve sťahuje inú súčasť pre WM Keyboard (chyba %1$s). Skúste to znova, keď sa sťahovanie dokončí; v časti Nastavenia › O aplikácii › Úložisko › Moduly Obchodu Play uvidíte, čo už má.</string>
+    <string name="common_module_failed_play_confirm">Služba Google Play vyžaduje váš súhlas pred stiahnutím časti, ktorú to vyžaduje. Otvorte nastavenia klávesnice WM Keyboard a tá sa vás opýta.</string>
+    <string name="common_module_failed_play_denied">Služba Google Play odmietla stiahnutie odtiaľto (chyba %1$s). Otvorte nastavenia klávesnice WM a skúste to znova odtiaľ, kde to Play povoľuje.</string>
+    <string name="common_module_failed_play_module">Služba Google Play nemá kópiu časti, ktorú to potrebuje pre túto verziu v tomto telefóne (chyba %1$s), takže opätovný pokus nepomôže. Aktualizujte klávesnicu WM z Obchodu Play alebo nainštalujte zostavu z GitHubu.</string>
+    <string name="common_module_failed_play_not_owned">Služba Google Play odmietla nainštalovať časť, ktorú to potrebuje v tomto telefóne (chyba %1$s). Toto sa stáva na niektorých telefónoch, dokonca aj keď WM Klávesnica pochádza z Obchodu Play, a aplikácia to nedokáže vyriešiť. Verzia WM Klávesnice na GitHub stahuje tieto časti sama, bez Play. Android vás môže požiadať o odinštalovanie tejto kópie pred jej inštaláciou, čo vymaže vaše dáta, preto si najskôr vytvorte zálohu v Zálohovanie a obnovenie. Získajte ju na https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Obchod Play v tomto telefóne chýba, je vypnutý alebo príliš starý na stiahnutie časti, ktorú to vyžaduje (chyba %1$s). Aktualizujte aplikáciu Obchod Play a prihláste sa, alebo nainštalujte zostavu GitHub, ktorá Obchod Play nepotrebuje.</string>
+    <string name="common_module_failed_server">Server na sťahovanie odpovedal chybou (HTTP %1$s). Skúste to o chvíľu znova. Ak ste v Nastaveniach › Súkromie › Sťahovanie nastavili zrkadlo GitHub, skúste to bez neho.</string>
+    <string name="common_module_failed_wrong_file">Časť, ktorú to potrebuje, sa stiahla, ale nešlo o očakávaný súbor, takže bola vymazaná. Skúste to znova. Ak sa to opakuje, vymažte zrkadlo GitHub v Nastavenia › Súkromie › Prevzaté súbory alebo skúste inú sieť.</string>
     <string name="common_more">Viac</string>
     <string name="common_next">Ďalej</string>
     <string name="common_none">Žiadne</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Sťahovanie</string>
     <string name="common_notify_channel_keyboard_body">Trvalý záznam v tieni na zobrazenie klávesnice a jej odopnutie. Len keď ju zapnete.</string>
     <string name="common_notify_channel_keyboard_title">Ovládacie prvky klávesnice</string>
+    <string name="common_notify_channel_missed_body">Budík, ktorý zvonil a nikto ho neodpovedal. Zostane, kým ho neodsuniete.</string>
+    <string name="common_notify_channel_missed_title">Zmeškané budíky</string>
     <string name="common_notify_channel_send_body">Nahrávanie alebo sťahovanie nástroja Send files bolo dokončené, kým bola klávesnica skrytá, s odkazom na skopírovanie a súborom, ktorý odoslalo zariadenie v blízkosti.</string>
     <string name="common_notify_channel_send_title">Odosielanie a prijímanie súborov</string>
+    <string name="common_notify_channel_snoozed_body">Budík, ktorý ste odložili, s časom, kedy znova zazvoní, a tlačidlom, ktoré ukončí odloženie.</string>
+    <string name="common_notify_channel_snoozed_title">Odložené budíky</string>
     <string name="common_notify_channel_stopwatch_body">Stopky počas chodu alebo pozastavenia, s tlačidlami pre kolá, pozastavenie a resetovanie.</string>
     <string name="common_notify_channel_stopwatch_title">Stopky</string>
     <string name="common_notify_channel_updates_body">Nová verzia na inštaláciu, aktualizácia čakajúca na vaše potvrdenie inštalácie a potvrdenie po dokončení inštalácie.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Služba zjednodušenia ovládania pre rozdelenú obrazovku</string>
     <string name="common_special_access_system_buttons_body">Android umožňuje inej aplikácii urobiť snímku obrazovky, vrátiť sa späť alebo otvoriť nedávne aplikácie, ponuku aplikácií, tieň oznámení alebo rýchle nastavenia iba prostredníctvom služby uľahčenia prístupu. S touto zapnutou službou nástroj na snímky obrazovky a plávajúce tlačidlo stláčajú tieto systémové tlačidlá za vás, presne tie isté, aké má vlastná navigácia a tieň systému Android. Snímka obrazovky sa uloží tam, kam patrí každá snímka obrazovky. Služba nerobí nič iné. Nečíta obrazovku, nesleduje, čo píšete, a nič neuchováva. Obrazovka uľahčenia prístupu systému Android varuje pred všetkým, čo takáto služba môže urobiť. Táto služba stlačí systémové tlačidlo iba vtedy, keď o to požiadate.</string>
     <string name="common_special_access_system_buttons_title">Služba zjednodušenia ovládania pre systémové tlačidlá</string>
+    <string name="common_special_access_touch_mouse_body">Režim myši v nástroji Trackpad kreslí kurzor nad aplikáciou a kliká tam, kam ukazuje. Systém Android umožňuje inej aplikácii dotknúť sa obrazovky za vás iba prostredníctvom služby zjednodušenia ovládania, pokiaľ pre klávesnicu nie je nastavený Shizuku alebo root. Keď je táto služba zapnutá, kliknutie, posunutie alebo potiahnutie na trackpade sa stane ťuknutím, prejdením prstom alebo podržaním dotyku na kurzore a služba v žiadnom inom čase nič nerobí. Nenačítava obrazovku, nesleduje, čo píše, a nič neuchováva: klávesnica už vie, kde je jej vlastný kurzor. Obrazovka zjednodušenia ovládania v systéme Android varuje pred všetkým, čo by takáto služba mohla urobiť. Táto sa obrazovky dotýka iba tam, kam ukážete, keď kliknete.</string>
+    <string name="common_special_access_touch_mouse_title">Služba zjednodušenia ovládania pre dotykovú myš</string>
     <string name="common_special_access_usage_body">Vďaka prístupu k používaniu klávesnica zaznamenáva, ktorá aplikácia bola v popredí, keď ste niečo skopírovali. Keď stlačíte a podržíte klip, zobrazí túto aplikáciu. Klávesnica číta aplikáciu v popredí iba v momente kopírovania. Nečíta vašu históriu ani čas strávený v aplikácii. Klávesnica uchováva odpoveď spolu s klipom iba vo vašom zariadení. Nič o používaní vašej aplikácie neopustí vaše zariadenie. Toto nastavenie je voliteľné. Zostáva vypnuté, kým ho nezapnete.</string>
     <string name="common_special_access_usage_title">Prístup k používaniu pre aplikácie zdrojov schránky</string>
     <string name="common_type_setting_value_desc">Zadajte hodnotu pre %1$s</string>

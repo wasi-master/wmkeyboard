@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">ಹಗ್ಗಿಂಗ್ ಫೇಸ್ ಸರ್ವರ್ ಫೈಲ್ ಅನ್ನು ಕಳುಹಿಸಿಲ್ಲ. ದೋಷ ಕೋಡ್ HTTP %1$s ಆಗಿದೆ.</string>
     <string name="core_voice_download_interrupted_error">ಡೌನ್‌ಲೋಡ್ ಮಾಡುವಾಗ ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ. ಅದು ನಿಂತಿದ್ದ ಸ್ಥಳದಿಂದ ಮುಂದುವರಿಸಲು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="core_voice_download_space_error">ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಸಾಕಷ್ಟು ಸಂಗ್ರಹಣೆಯಿಲ್ಲ. ನೀವು ಮೊದಲು ಸುಮಾರು %1$s MB ಅನ್ನು ಖಾಲಿ ಮಾಡಬೇಕು.</string>
+    <string name="core_voice_library_failed_online">ಕೀಬೋರ್ಡ್‌ನ ಆಫ್‌ಲೈನ್ ಧ್ವನಿ ಟೈಪಿಂಗ್ ಭಾಗವು ಡೌನ್‌ಲೋಡ್ ಆಗಿಲ್ಲ. ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="core_voice_model_base_eu_body">ಈ ಮಾದರಿಯು ನೀವು ಟೈಪ್ ಮಾಡುವ ಭಾಷೆಯನ್ನು ಬಳಸುತ್ತದೆ, ಇದು 40 ಭಾಷೆಯ ಮಾದರಿಯಂತೆಯೇ ಇರುತ್ತದೆ. ಇದು ಯುರೋಪಿಯನ್ ಭಾಷೆಗಳನ್ನು ಮಾತ್ರ ಒಳಗೊಂಡಿದೆ, ಆದ್ದರಿಂದ ಡೌನ್‌ಲೋಡ್ ಚಿಕ್ಕದಾಗಿದೆ.</string>
     <string name="core_voice_model_base_multi_body">ಈ ಮಾದರಿಯು ನಿಖರತೆ ಮತ್ತು ವೇಗವನ್ನು ಸಮತೋಲನಗೊಳಿಸುತ್ತದೆ. ಇದು ವಿಸ್ಪರ್ (Whisper) ಗೆ ತಿಳಿದಿರುವ ಪ್ರತಿಯೊಂದು ಭಾಷೆಯನ್ನು ಒಳಗೊಂಡಿದೆ. ಸ್ಮಾಲ್ (Small) ಮಾದರಿಯು ತುಂಬಾ ನಿಧಾನವಾಗಿದ್ದರೆ ಇದನ್ನು ಆಯ್ಕೆಮಾಡಿ.</string>
     <string name="core_voice_model_base_world_body">ಈ ಮಾದರಿಯು ಊಹೆಯ ಬದಲಿಗೆ ನೀವು ಟೈಪ್ ಮಾಡುವ ಭಾಷೆಯನ್ನು ಬಳಸುತ್ತದೆ. ಸಣ್ಣ ನುಡಿಗಟ್ಟುಗಳು ಹೆಚ್ಚು ವಿಶ್ವಾಸಾರ್ಹವಾಗುತ್ತವೆ. ಅದರ ಪಟ್ಟಿಯಲ್ಲಿ ನಿಮ್ಮ ಭಾಷೆಗಳಿದ್ದಾಗ ಅದನ್ನು ಆಯ್ಕೆಮಾಡಿ.</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">ஸ்டிக்கர் ஜெனரேட்டரின் எஞ்சின் பதிவிறக்கம் செய்யப்படவில்லை. இணைப்பைச் சரிபார்த்து, மீண்டும் முயற்சிக்கவும்.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool பயனர் பெயர் மற்றும் API கீயை ஏற்கவில்லை (HTTP %1$d).</string>
@@ -20,33 +22,58 @@
     <string name="core_intel_llm_engine_error_memory">மாதிரியின் நினைவகம் தீர்ந்துவிட்டது அல்லது அது தோல்வியடைந்தது. சிறிய மாதிரியைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="core_intel_llm_engine_error_npu">மாதிரி NPU-வில் தோல்வியடைந்தது. அடுத்த முயற்சியில் GPU அல்லது CPU பயன்படுத்தப்படும். நீண்ட உரை ஒரு மாதிரியின் NPU உருவாக்கத்திற்கு அதிகமாக இருக்கலாம்.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">இந்த மாதிரியின் NPU உருவாக்கம் மட்டுமே உங்கள் தொலைபேசியில் உள்ளது, மேலும் NPU-ஆல் மட்டுமே இதை இயக்க முடியும். கணக்கீட்டை (Compute) NPU-க்கு அமைக்கவும் அல்லது அமைப்புகளில் மாதிரியின் நிலையான உருவாக்கத்தைப் பதிவிறக்கவும்.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">இந்த மாதிரியின் NPU உருவாக்கம் உங்கள் தொலைபேசியில் தொடங்கவில்லை. இது MediaTek-இன் Neuron %1$s-க்காக உருவாக்கப்பட்டது, மேலும் இந்தத் தொலைபேசியின் NPU ஆனது Neuron %2$s-ஐ இயக்குகிறது, எனவே இதை இங்குள்ள NPU-வில் இயக்க முடியாது. GPU அல்லது CPU-வில் இந்த மாதிரியைப் பயன்படுத்த, அமைப்புகளில் அதன் நிலையான உருவாக்கத்தைப் பதிவிறக்கவும்.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">இந்த மாதிரியின் NPU உருவாக்கமானது உங்கள் தொலைபேசியில் தொடங்கவில்லை. GPU அல்லது CPU-வில் மாதிரியைப் பயன்படுத்த, அமைப்புகளில் அதன் நிலையான உருவாக்கத்தைப் பதிவிறக்கவும்.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">விசைப்பலகையின் NPU பகுதி தயாராக இல்லை. அது பதிவிறக்கம் செய்யப்படுகிறதென்றால், சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும். GPU அல்லது CPU-வைப் பயன்படுத்த, அமைப்புகளில் மாதிரியின் தரமான உருவாக்கத்தைப் பதிவிறக்கவும்.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">GPU அல்லது CPU ஐ இப்போது பயன்படுத்த, அமைப்புகளில் மாதிரியின் நிலையான உருவாக்கத்தைப் பதிவிறக்கவும்.</string>
     <string name="core_intel_llm_engine_error_template">இந்த மாடலின் அரட்டை டெம்ப்ளேட்டைப் படிக்க முடியவில்லை. மாடலின் மற்றொரு GGUF கோப்பை முயற்சிக்கவும்.</string>
     <string name="core_intel_llm_engine_error_too_long">இந்த மாதிரிக்கு உரை மிக நீளமாக உள்ளது. குறுகிய உரையைப் பயன்படுத்தவும் அல்லது அமைப்புகளில் சூழல் அளவை (Context size) அதிகரிக்கவும்.</string>
     <string name="core_intel_llm_engine_error_vision">இந்த மாடலால் படங்களை வாசிக்க முடியாது. ஜெம்மா 4 (Gemma 4) வாசிக்கும்.</string>
+    <string name="core_intel_llm_litert_unavailable">இந்த உருவாக்கமானது GGUF மாதிரிகளை மட்டுமே இயக்குகிறது. சாதனத்திலுள்ள AI இன் கீழ் GGUF மாதிரியைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="core_intel_llm_llama_missing">இந்த உருவாக்கத்தால் GGUF மாதிரிகளை இயக்க முடியாது: llama.cpp பகுதி விடுபட்டுள்ளது.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">DeepSeek R1 இன் பகுப்பாய்வின் அடிப்படையில் பயிற்சி பெற்ற ஒரு சிறிய மாதிரி. பதிலளிப்பதற்கு முன்பு இது சிந்திக்கும், இதனால் விரைவான திருத்தங்களுக்கு இது மெதுவாக இருக்கும்.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">முந்தைய தலைமுறையைச் சேர்ந்த ஒரு சிறிய ஜெம்மா. இது நல்ல தரம் மற்றும் 4K டோக்கன்களின் சூழலைக் கொண்டுள்ளது.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">கூகுளின் மிகச்சிறிய ஜெம்மா (Gemma). இது அனைத்து சாதனங்களிலும் வேகமாகச் செயல்படும்.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">புதிய ஜெம்மா தலைமுறை. இது உங்கள் சாதனத்தில் உயர்தரத்தை வழங்குகிறது.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">மிகப்பெரிய மாதிரி. இது சிறப்பாக எழுதும், ஆனால் இதற்கு சக்திவாய்ந்த சாதனம் தேவை.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">முந்தைய தலைமுறையைச் சேர்ந்த ஒரு சிறிய ஜெம்மா. இந்த கோப்பிற்கு ஹக்கிங் ஃபேஸ் டோக்கன் தேவையில்லை.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">தொலைபேசிகளுக்காக உருவாக்கப்பட்ட Liquid AI இன் மாதிரி. இது விரைவாகப் பதிலளிக்கிறது மற்றும் அதன் அளவுக்கு நன்றாக எழுதுகிறது.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI-ன் சிறிய மாதிரி. இது அடிப்படை சாதனத்தில் வேகமானது மற்றும் குறுகிய மறுஎழுதுதல்களுக்கு நல்லது.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Meta-ன் சிறிய வகை Llama மாடல். இது தெளிவான ஆங்கிலத்தில் எழுதவும் கட்டளைகளை நன்கு பின்பற்றவும் கூடியது.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">படங்களையும், ஸ்கிரீன்ஷாட்களில் உள்ள உரையையும் படிக்கக்கூடிய ஒரு சிறிய மாதிரி. இதன் பட வாசிப்பி தனியாகப் பெரிய பதிவிறக்கத்தைக் கொண்டது.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mistral இன் சிறிய மாதிரி. இது ஐரோப்பிய மொழிகளில் நன்றாக எழுதுகிறது மற்றும் படங்களைப் படிக்க முடியும். இதற்கு உயர்நிலை சாதனம் தேவை.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">படங்கள் மற்றும் ஸ்கிரீன்ஷாட்களை, அவற்றில் உள்ள உரையையும் நன்றாக வாசிக்கும். இதற்கு உயர்தர சாதனம் தேவை. இதன் உரிமம் ஆராய்ச்சி பயன்பாட்டிற்கு மட்டுமே அனுமதிக்கிறது.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">பதில் அளிக்கும் முன் சிந்திக்கும் ஒரு நவீன நடுத்தர அளவு மாதிரி. இதற்கு நடுத்தர வகைச் சாதனம் தேவை.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">சிறிய Qwen3-VL. இது நடுத்தர சாதனத்தில் படங்களையும் ஸ்கிரீன் ஷாட்டுகளையும் படிக்கும்.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">படங்கள் மற்றும் ஸ்கிரீன்ஷாட்கள், அவற்றில் உள்ள உரையையும் படித்து, நன்றாக எழுதுகிறது. இதற்கு உயர்நிலை சாதனம் தேவை.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">சிறியது மற்றும் வேகமானது. அடிப்படை சாதனத்தில் விரைவான மாற்றங்களுக்கு இது சிறந்தது.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">படங்களைப் படிக்கக்கூடிய மிகச்சிறிய மாதிரி. இது ஒரு படத்தை விவரிக்கிறது, ஆனால் பெரும்பாலும் ஸ்கிரீன்ஷாட்டில் உள்ள உரையை தவறாகப் படிக்கிறது.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIA இன் ஜெம்மா 4 E4B இன் மறுபயிற்சி, வழிமுறைகளைப் பின்பற்றுவதற்கும் கருவிகளைப் பயன்படுத்துவதற்கும். உரை மட்டும், இதற்கு சக்திவாய்ந்த சாதனம் தேவை.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">மைக்ரோசாஃப்ட்டின் சிறிய Phi. இது அதன் அளவுக்கு நன்றாக எழுதுகிறது மற்றும் சிந்திக்கிறது, ஆனால் இதற்கு சக்திவாய்ந்த சாதனம் தேவை.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">அடிப்படை சாதனத்திலும் இயங்கக்கூடிய பொதுவான பயன்பாட்டு மாதிரி.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">1B-க்கும் குறைவான மாடல்களை விட தெளிவாக புத்திசாலித்தனமானது. இதற்கு நடுத்தர ரக சாதனம் தேவை.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">சமீபத்திய சிறிய மாடல். அதன் அளவிற்கு தரம் அதிகமாக உள்ளது.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">மிகவும் சிறியது மற்றும் வேகமானது. இது விரைவான மாற்றங்களுக்கு நல்லது, ஆனால் பகுத்தறிவு குறைவாகவே உள்ளது.</string>
     <string name="core_intel_llm_module_confirm">விசைப்பலகையின் AI பகுதியைப் பதிவிறக்குவதற்கு முன்பு Google Play உங்கள் ஒப்புதலை விரும்புகிறது. WM விசைப்பலகையின் அமைப்புகளைத் திறக்கவும், அது கேட்கும்.</string>
     <string name="core_intel_llm_module_downloading">விசைப்பலகையின் AI பகுதி Google Play-யிலிருந்து பதிவிறக்கம் செய்யப்படுகிறது. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="core_intel_llm_module_downloading_sized">விசைப்பலகையின் AI பகுதி பதிவிறக்கப்படுகிறது: %1$s இல் %2$s. இது முடிந்ததும் மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="core_intel_llm_module_failed">Google Play ஆல் விசைப்பலகையின் AI பகுதியைப் பதிவிறக்க முடியவில்லை (பிழை %1$d). இணைப்பு மற்றும் காலி இடத்தைச் சரிபார்த்துவிட்டு, மீண்டும் முயற்சிக்கவும். GitHub பதிப்பு Play இல்லாமல் அதை வழங்குகிறது.</string>
     <string name="core_intel_llm_module_restart">AI பகுதி நிறுவுதல் முடிந்தது. விசைப்பலகையைப் பயன்படுத்த அதை மூடிவிட்டு மீண்டும் திறக்கவும்.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-பிட், எளிமையான தளவமைப்பில். இது ஒரு ஸ்னாப்டிராகன் NPU இயக்கக்கூடிய 4-பிட் கோப்பாகும். CPU அல்லது GPU இல் இது Q4_K_M ஐ விட சற்று மோசமாக எழுதுகிறது, இது தோராயமாக அதே அளவாகும்.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-பிட், எங்கு மிகவும் தேவையோ அங்கு கூடுதல் விவரங்கள் தக்கவைக்கப்படும். CPU மற்றும் GPU-வில் இதன் அளவுக்கு ஏற்ற சிறந்த தரம் மற்றும் வழக்கமான தேர்வு. NPU கம்ப்யூட்டுடன் இது CPU-வில் இயங்கும்.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-பிட், அசல் மாதிரியை ஒத்தது. 4-பிட் கோப்பின் அளவை விட இரண்டு மடங்கு பெரியது, மேலும் CPU-வில் மெதுவானது. ஸ்னாப்டிராகன் NPU இதை இயக்க முடியும்.</string>
     <string name="core_intel_llm_tier_experimental_label">சோதனைமுறை</string>
     <string name="core_intel_llm_tier_recommended_label">பரிந்துரைக்கப்பட்டது</string>
     <string name="core_intel_llm_tier_untested_label">சோதிக்கப்படாதது</string>
+    <string name="core_intel_nano_error_background">WM கீபோர்டு திரை முன்பக்கத்தில் திறந்திருக்கும் போது மட்டுமே ஜெமினி நானோ பதிலளிக்கும். பதில் முடியும் வரை இந்தத் திரையிலேயே இருக்கவும்.</string>
+    <string name="core_intel_nano_error_busy">ஜெமினி நானோ பிஸியாக உள்ளது. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="core_intel_nano_error_other">ஜெமினி நானோவால் பதிலளிக்க முடியவில்லை (AICore பிழை %1$d).</string>
+    <string name="core_intel_nano_error_quota">ஜெமினி நானோ இந்த செயலிக்கு வழங்கும் பதில்களின் எண்ணிக்கையை ஆண்ட்ராய்டு தற்போது வரம்பிட்டுள்ளது. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="core_intel_nano_error_space">ஜெமினி நானோவைப் பதிவிறக்க போதுமான இலவச இடம் இல்லை.</string>
+    <string name="core_intel_nano_error_too_large">இந்தச் செய்தி ஜெமினி நானோவுக்கு மிகவும் நீளமானது. அதைச் சுருக்கவும் அல்லது புதிய அரட்டையைத் தொடங்கவும்.</string>
+    <string name="core_intel_nano_error_unavailable">ஜெமினி நானோ இந்த போனில் கிடைக்கவில்லை.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano-க்கு புதிய Android AICore தேவைப்படுகிறது. Play Store இலிருந்து AICore-ஐப் புதுப்பித்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="core_intel_npu_runtime_failed_online">விசப்பலகையின் NPU பகுதி பதிவிறக்கப்படவில்லை. இணைப்பைச் சரிபார்த்து, மீண்டும் முயற்சிக்கவும்.</string>
     <string name="core_intel_ocr_download_error_http">GitHub சேவையகம் கோப்பை அனுப்பவில்லை. பிழை குறியீடு HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">பதிவிறக்கத்தின்போது இணைப்பு துண்டிக்கப்பட்டது. மீண்டும் முயற்சிக்கவும்.</string>
     <string name="core_intel_ocr_download_error_mismatch">பதிவிறக்கம் செய்யப்பட்ட கோப்பு எதிர்பார்க்கப்பட்டதல்ல. மீண்டும் முயற்சிக்கவும்.</string>

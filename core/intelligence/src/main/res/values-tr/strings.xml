@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">Çıkartma oluşturucunun motoru indirilemedi. Bağlantıyı kontrol edin ve tekrar deneyin.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool, kullanıcı adını ve API anahtarını kabul etmedi (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">Modelin belleği tükendi veya bir hata oluştu. Daha küçük bir model seçin.</string>
     <string name="core_intel_llm_engine_error_npu">Model NPU üzerinde başarısız oldu. Bir sonraki deneme GPU veya CPU kullanacak. Uzun bir metin, modelin NPU yapısı için çok fazla olabilir.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Telefonunuzda bu modelin yalnızca NPU sürümü var ve sadece NPU bunu çalıştırabilir. Hesaplamayı NPU olarak ayarlayın veya ayarlardan modelin standart sürümünü indirin.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">Bu modelin NPU derlemesi telefonunuzda başlatılamadı. MediaTek\'in Neuron %1$s sürümü için yapılmıştır ve bu telefonun NPU\'su Neuron %2$s çalıştırmaktadır, bu nedenle buradaki NPU\'da çalışamaz. Modeli GPU veya CPU üzerinde kullanmak için ayarlarından standart derlemesini indirin.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">Bu modelin NPU yapısı telefonunuzda başlamadı. Modeli GPU veya CPU üzerinde kullanmak için ayarlardan standart yapısını indirin.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">Klavyenin NPU kısmı hazır değil. İndiriliyorsa, birazdan tekrar deneyin. GPU veya CPU\'yu şimdi kullanmak için ayarlardan modelin standart derlemesini indirin.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">GPU veya CPU\'yu şimdi kullanmak için ayarlardan modelin standart derlemesini indirin.</string>
     <string name="core_intel_llm_engine_error_template">Bu modelin sohbet şablonu okunamadı. Modelin başka bir GGUF dosyasını deneyin.</string>
     <string name="core_intel_llm_engine_error_too_long">Metin bu model için çok uzun. Daha kısa bir metin kullanın veya ayarlardan Bağlam boyutunu artırın.</string>
     <string name="core_intel_llm_engine_error_vision">Bu model resimleri okuyamıyor. Gemma 4 okuyabilir.</string>
+    <string name="core_intel_llm_litert_unavailable">Bu derleme yalnızca GGUF modellerini çalıştırır. Cihaz İçi Yapay Zeka altında bir GGUF modeli seçin.</string>
     <string name="core_intel_llm_llama_missing">Bu sürüm GGUF modellerini çalıştıramaz: llama.cpp parçası eksik.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">DeepSeek R1\'in akıl yürütmesi üzerinde eğitilmiş küçük bir model. Cevap vermeden önce düşünür, bu da hızlı yeniden yazımlar için yavaş çalışmasına neden olur.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">Önceki nesilden küçük bir Gemma. İyi bir kaliteye ve 4K token\'lık bir bağlama sahiptir.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Google\'dan en küçük Gemma. Tüm cihazlarda hızlı çalışır.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">En yeni Gemma nesli. Cihazınızda en yüksek kaliteyi sunar.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">En büyük model. En iyi yazan modeldir ancak güçlü bir cihaz gerektirir.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Önceki nesilden küçük bir Gemma. Bu dosya için Hugging Face belirteci gerekmez.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Liquid AI\'ın telefonlar için geliştirdiği model. Boyutuna göre hızlı yanıt verir ve iyi yazar.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI\'ın en küçük modeli. Temel bir cihazda hızlıdır ve kısa yeniden yazımlar için uygundur.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Meta\'nın küçük Llama modeli. Net bir İngilizce ile yazar ve talimatları iyi takip eder.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">Resimleri ve ekran görüntülerindeki metinleri okuyabilen küçük bir model. Resim okuyucusu tek başına büyük bir indirmedir.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mistral\'in küçük modeli. Avrupa dillerinde iyi yazar ve resimleri okuyabilir. Üst düzey bir cihaz gerektirir.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Resimleri, ekran görüntülerini ve bunlardaki metinleri iyi okur. Üst düzey bir cihaz gerektirir. Lisansı yalnızca araştırma amaçlı kullanıma izin verir.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">Cevap vermeden önce düşünen, yeni nesil orta ölçekli bir model. Orta seviye bir cihaz gerektirir.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">Daha küçük bir Qwen3-VL. Orta sınıf bir cihazda resimleri ve ekran görüntülerini okur.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Resimleri, ekran görüntülerini ve bunlardaki metinleri okur, ayrıca iyi yazar. Üst düzey bir cihaz gerektirir.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Küçük ve hızlı. Temel bir cihazda hızlı yeniden yazmalar için iyidir.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Resimleri okuyabilen çok küçük bir model. Bir resmi tanımlar ancak ekran görüntüsündeki metni genellikle yanlış okur.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIA\'nın yönergeleri izleme ve araçları kullanma amacıyla Gemma 4 E4B\'yi yeniden eğitmesi. Yalnızca metin içerir ve güçlü bir cihaz gerektirir.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">Microsoft\'un küçük Phi modeli. Boyutuna göre iyi yazar ve akıl yürütür, ancak güçlü bir cihaza ihtiyaç duyar.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Temel bir cihaza sığabilen genel amaçlı bir model.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">1B altındaki modellerden belirgin şekilde daha akıllı. Orta seviye bir cihaz gerektirir.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">Yakın zamanda çıkmış küçük bir model. Boyutuna göre kalitesi yüksektir.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Çok küçük ve hızlı. Hızlı yeniden yazmalar için iyidir, ancak muhakeme yeteneği sınırlıdır.</string>
     <string name="core_intel_llm_module_confirm">Google Play, klavyenin yapay zeka parçasını indirmeden önce onayınızı istiyor. WM Klavye ayarlarını açın ve bu sorulacaktır.</string>
     <string name="core_intel_llm_module_downloading">Klavyenin yapay zeka kısmı Google Play\'den indiriliyor. Birazdan tekrar deneyin.</string>
+    <string name="core_intel_llm_module_downloading_sized">Klavyenin yapay zeka bileşeni indiriliyor: %1$s / %2$s. İşlem bittiğinde tekrar deneyin.</string>
+    <string name="core_intel_llm_module_failed">Google Play klavyenin yapay zeka bölümünü indiremedi (hata %1$d). Bağlantıyı ve boş alanı kontrol edip tekrar deneyin. GitHub derlemesi bunu Play olmadan içerir.</string>
     <string name="core_intel_llm_module_restart">Yapay zeka bölümünün kurulumu tamamlandı. Kullanmak için klavyeyi kapatıp tekrar açın.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: En basit düzende 4 bit. Snapdragon NPU\'nun çalıştırabileceği 4 bitlik dosyadır. CPU veya GPU üzerinde, hemen hemen aynı boyuttaki Q4_K_M\'den biraz daha kötü yazar.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, bu format için Liquid AI tarafından eğitilmiştir, bu nedenle normal bir Q4_0\'dan daha fazla model kalitesini korur. Snapdragon NPU\'nun çalıştırabileceği 4 bitlik dosyadır.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: En çok önem taşıyan yerde daha fazla ayrıntı tutulmuş 4 bit. CPU ve GPU\'da boyutuna göre en iyi kalite ve olağan seçim. NPU\'da Hesaplama ile CPU\'da çalışır.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-bit, orijinal modele yakın. 4-bit dosya boyutunun yaklaşık iki katı ve işlemcide daha yavaş. Bir Snapdragon NPU çalıştırabilir.</string>
     <string name="core_intel_llm_tier_experimental_label">Deneysel</string>
     <string name="core_intel_llm_tier_recommended_label">Önerilen</string>
     <string name="core_intel_llm_tier_untested_label">Test edilmemiş</string>
+    <string name="core_intel_nano_error_background">Gemini Nano yalnızca ön tarafta bir WM Klavye ekranı açıkken yanıt verir. Cevap tamamlanana kadar bu ekranda kalın.</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano meşgul. Birazdan tekrar deneyin.</string>
+    <string name="core_intel_nano_error_other">Gemini Nano yanıt veremedi (AICore hatası %1$d).</string>
+    <string name="core_intel_nano_error_quota">Android şimdilik Gemini Nano\'nun bu uygulamaya yanıt verme miktarını sınırladı. Daha sonra tekrar deneyin.</string>
+    <string name="core_intel_nano_error_space">Gemini Nano\'yu indirmek için yeterli boş alan yok.</string>
+    <string name="core_intel_nano_error_too_large">Bu mesaj Gemini Nano için çok uzun. Kısaltın veya yeni bir sohbet başlatın.</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano bu telefonda kullanılamıyor.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano daha yeni bir Android AICore gerektirir. Play Store\'dan AICore\'u güncelleyin ve tekrar deneyin.</string>
+    <string name="core_intel_npu_runtime_failed_online">Klavyenin NPU bileşeni indirilemedi. Bağlantıyı kontrol edip tekrar deneyin.</string>
     <string name="core_intel_ocr_download_error_http">GitHub sunucusu dosyayı göndermedi. Hata kodu: HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">İndirme sırasında bağlantı kesildi. Tekrar deneyin.</string>
     <string name="core_intel_ocr_download_error_mismatch">İndirilen dosya beklenen dosya değil. Tekrar deneyin.</string>

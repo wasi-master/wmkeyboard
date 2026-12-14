@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">Uzlīmju ģeneratora dzinis netika lejupielādēts. Pārbaudiet savienojumu un mēģiniet vēlreiz.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool nepieņēma lietotājvārdu un API atslēgu (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">Modelim beidzās atmiņa vai radās kļūda. Izvēlieties mazāku modeli.</string>
     <string name="core_intel_llm_engine_error_npu">Modelis neizdevās NPU. Nākamais mēģinājums izmantos GPU vai CPU. Garš teksts var būt par smagu modeļa NPU versijai.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Jūsu tālrunī ir tikai šī modeļa NPU versija, un tikai NPU var to palaist. Iestatiet skaitļošanu uz NPU vai lejupielādējiet modeļa standarta versiju iestatījumos.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">Šī modeļa NPU versija jūsu tālrunī nepatika. Tas tika izveidots MediaTek Neuron %1$s, un šī tālruņa NPU izmanto Neuron %2$s, tāpēc tas šeit nevar darboties ar NPU. Lai izmantotu modeli GPU vai CPU, iestatījumos lejupielādējiet tā standarta versiju.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">Šī modeļa NPU kompilācija jūsu tālrunī netika palaista. Lai izmantotu modeli GPU vai CPU, lejupielādējiet tā standarta kompilāciju iestatījumos.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">Tastatūras NPU daļa nav gatava. Ja notiek lejupielāde, mēģiniet vēlreiz pēc brīža. Lai tagad izmantotu GPU vai CPU, iestatījumos lejupielādējiet modeļa standarta versiju.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">Lai tagad izmantotu GPU vai CPU, iestatījumos lejupielādējiet modeļa standarta versiju.</string>
     <string name="core_intel_llm_engine_error_template">Šī modeļa tērzēšanas veidni nevarēja nolasīt. Izmēģiniet citu modeļa GGUF failu.</string>
     <string name="core_intel_llm_engine_error_too_long">Teksts ir pārāk garš šim modelim. Izmantojiet īsāku tekstu vai palieliniet konteksta lielumu iestatījumos.</string>
     <string name="core_intel_llm_engine_error_vision">Šis modelis neprot lasīt attēlus. Gemma 4 prot.</string>
+    <string name="core_intel_llm_litert_unavailable">Šī versija darbojas tikai ar GGUF modeļiem. Izvēlieties GGUF modeli sadaļā Ierīces MI.</string>
     <string name="core_intel_llm_llama_missing">Šī versija nevar palaist GGUF modeļus: trūkst llama.cpp daļas.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">Neliels modelis, kas apmācģts, pamatojoties uz DeepSeek R1 spriedumiem. Tas domā pirms atbildes sniegšanas, tāpēc tas nav piemērots ātrai teksta pārrakstīšanai.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">Neliels Gemma modelis no iepriekšējās paaudzes. Tam ir laba kvalitāte un 4K žetonu konteksts.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Mazākais Gemma no Google. Tas ir ātrs visās ierīcēs.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Jaunākā Gemma paaudze. Tā nodrošina visaugstāko kvalitāti jūsu ierīcē.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Lielākais modelis. Tas raksta vislabāk, bet tam ir nepieciešama jaudģa ierģce.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Neliels Gemma modelis no iepriekšējās paaudzes. Šim failam nav nepieciešama Hugging Face marķieris (token).</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Liquid AI modelis, kas izveidots viedtālruņiem. Tas atbild ātri un savam izmēram raksta labi.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI mazākais modelis. Tas darbojas ātri pamata ierīcē un ir labs īsām pārrakstīšanām.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Meta mazais Llama. Tas raksta skaidrā angļu valodā un labi izpilda norādījumus.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">Neliels modelis, kas lasa attēlus, arī tekstu ekrānuzņēmumos. Tā attēlu lasītājs ir atsevišķs liels lejupielādes fails.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mistral mazais modelis. Tas labi raksta Eiropas valodās un spēj lasīt attēlus. Tam ir nepieciešama augstas klases ierīce.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Labi nolasa attēlus un ekrānuzņēmumus, arī tajos esošo tekstu. Nepieciešama augstas veiktspējas ierīce. Tā licence atļauj tikai pētniecības izmantošanu.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">Nesen izlaists vidēja izmēra modelis, kas pirms atbildēšanas padomā. Tam nepieciešama vidējas klases ierīce.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">Mazāks Qwen3-VL. Tas nolasa attēlus un ekrānuzņēmumus vidējas klases ierīcē.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Nolasa attēlus un ekrānuzņēmumus, arī tajos esošo tekstu, un labi raksta. Tam nepieciešama augstākās klases ierīce.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Mazs un ātrs. Tas ir piemērots ātrai pārrakstīšanai pamata ierīcē.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Ļoti mazs modelis, kas prot lasīt attēlus. Tas apraksta attēlu, bet bieži nepareizi nolasa tekstu ekrānuzņēmumā.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIA veikta Gemma 4 E4B pārkvalifikācija norādījumu izpildei un rīku izmantošanai. Tikai teksts, un ir nepieciešama jaudīga ierīce.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">Microsoft mazais Phi. Tas labi raksta un spriež savam izmēram, taču tam ir nepieciešama jaudīga ierīce.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Vispārēja lietojuma modelis, kas joprojām ietilpst pamata ierīcē.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">Nepārprotami gudrāks par modeļiem, kas mazāki par 1B. Tam nepieciešama vidējas klases ierīce.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">Nesen izlaists neliels modelis. Kvalitāte ir augsta, ņemot vērā tā izmēru.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Ļoti mazs un ātrs. Tas ir labs ātrai pārrakstīšanai, taču spriešanas spējas ir ierobežotas.</string>
     <string name="core_intel_llm_module_confirm">Google Play vēlas jūsu piekrišanu, pirms tas lejupielādē tastatūras AI daļu. Atveriet WM tastatūras iestatījumus, un tā jautās.</string>
     <string name="core_intel_llm_module_downloading">Tastatūras AI daļa tiek lejupielādēta no Google Play. Mēģiniet vēlreiz pēc brīža.</string>
+    <string name="core_intel_llm_module_downloading_sized">Tiek lejupielādēta tastatūras mākslīgā intelekta daļa: %1$s no %2$s. Mēģiniet vēlreiz, kad tas būs pabeigts.</string>
+    <string name="core_intel_llm_module_failed">Google Play nevarēja lejupielādēt tastatūras AI daļu (kļūda %1$d). Pārbaudiet savienojumu un brīvo vietu, pēc tam mēģiniet vēlreiz. GitHub versijā šī daļa ir iekļauta bez Play.</string>
     <string name="core_intel_llm_module_restart">AI daļas instalēšana ir pabeigta. Aizveriet un atveriet tastatūru, lai to izmantotu.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4 bitu, vienkāršākajā izkārtojumā. Tas ir 4 bitu fails, ko Snapdragon NPU var darbināt. CPU vai GPU tas raksta nedaudz sliktāk nekā Q4_K_M, kas ir aptuveni tāda paša izmēra.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, ko šim formātam apmācījis Liquid AI, tāpēc tas saglabā vairāk modeļa kvalitātes nekā parasts Q4_0. Tas ir 4 bitu fails, ko var darbināt Snapdragon NPU.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4 bitu, ar vairāk saglabātām detaļām tur, kur tas ir vissvarīgāk. Labākā kvalitāte attiecībā pret izmēru CPU un GPU, un parastā izvēle. Ar skaitļošanu uz NPU tas darbojas CPU.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8 bitu, tuvu oriģinālajam modelim. Apmēram divreiz lielāks par 4 bitu failu un lēnāks centrālajā procesorā. Snapdragon NPU var to darbināt.</string>
     <string name="core_intel_llm_tier_experimental_label">Eksperimentāls</string>
     <string name="core_intel_llm_tier_recommended_label">Ieteicams</string>
     <string name="core_intel_llm_tier_untested_label">Nepārbaudīts</string>
+    <string name="core_intel_nano_error_background">Gemini Nano atbild tikai tad, ja priekšplānā ir atvērts WM Keyboard ekrāns. Palieciet šajā ekrānā, līdz atbilde ir gatava.</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano ir aizņemts. Mēģiniet vēlreiz pēc brīža.</string>
+    <string name="core_intel_nano_error_other">Gemini Nano nevarēja atbildēt (AICore kļūda %1$d).</string>
+    <string name="core_intel_nano_error_quota">Android pagaidām ir ierobežojis to, cik bieži Gemini Nano atbild šai lietotnei. Mēģiniet vēlāk vēlreiz.</string>
+    <string name="core_intel_nano_error_space">Nav pietiekami daudz brīvas vietas, lai lejupielādētu Gemini Nano.</string>
+    <string name="core_intel_nano_error_too_large">Šis ziņojums ir pārāk garš priekš Gemini Nano. Saīsiniet to vai sāciet jaunu tērzēšanu.</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano nav pieejams šajā tālrunī.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano ir nepieciešama jaunāka Android AICore versija. Atjauniniet AICore no veikala Play Store un mēģiniet vēlreiz.</string>
+    <string name="core_intel_npu_runtime_failed_online">Tastatūras NPU daļa netika lejupielādēta. Pārbaudiet savienojumu un mēģiniet vēlreiz.</string>
     <string name="core_intel_ocr_download_error_http">GitHub serveris nenosūtīja failu. Kļūdas kods ir HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">Lejupielādes laikā savienojums tika pārtraukts. Mēģiniet vēlreiz.</string>
     <string name="core_intel_ocr_download_error_mismatch">Lejupielādētais fails nav tas, kas tika gaidīts. Mēģiniet vēlreiz.</string>

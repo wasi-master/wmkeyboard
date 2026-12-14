@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">لم يرسل خادم Hugging Face الملف. رمز الخطأ هو HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">توقف الاتصال أثناء التنزيل. حاول مجددًا للمتابعة من حيث توقف.</string>
     <string name="core_voice_download_space_error">لا توجد مساحة تخزين كافية على جهازك. يجب عليك توفير حوالي %1$s ميجابايت أولاً.</string>
+    <string name="core_voice_library_failed_online">فشل تنزيل جزء الكتابة الصوتية بلا إنترنت الخاص لوحة المفاتيح. تحقق من الاتصال ثم حاول مرة أخرى.</string>
     <string name="core_voice_model_base_eu_body">يستخدم هذا النموذج اللغة التي تكتب بها، تماماً مثل نموذج الـ 40 لغة. وهو يغطي اللغات الأوروبية فقط، لذا فإن حجم التنزيل أصغر.</string>
     <string name="core_voice_model_base_multi_body">يوازن هذا النموذج بين الدقة والسرعة. وهو يغطي كل لغة يعرفها Whisper. اختره إذا كان النموذج الصغير بطيئاً جداً.</string>
     <string name="core_voice_model_base_world_body">يستخدم هذا النموذج اللغة التي تكتب بها بدلاً من التخمين. تصبح العبارات القصيرة أكثر موثوقية بكثير. حدده عندما تحتوي قائمته على لغاتك.</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">De tecken som AltGr-tangenten skriver på en dator nås genom att trycka och hålla ned samma tangenter.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Bokstavslagret saknade en raderingstangent. Appen lade till en.</string>
     <string name="core_lang_repair_enter_key_added">Bokstavslagret hade ingen returtangent. Appen lade till en.</string>
     <string name="core_lang_repair_field_key_deleted">Appen tog bort en panelkomponent från lagret %1$s. Komponenter fungerar endast i en panellayout.</string>
+    <string name="core_lang_repair_group_bad_name">Teckengruppen %1$s har ett namn med andra tecken än bokstäver, siffror, _ och -. Appen tog bort den.</string>
+    <string name="core_lang_repair_group_empty">Teckengruppen %1$s hade inga tecken. Appen tog bort den.</string>
+    <string name="core_lang_repair_group_trimmed">Teckengruppen %1$s hade %2$d tecken. Appen behåller de första %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Layouten hade %1$d teckengrupper. Appen behåller de första %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">En tangent i %1$s-lagret står för %2$s. Appen fick den att skriva %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">En tangent i lagret %1$s listade %2$s som de bokstäver den representerar. Det är inte bokstäver, så appen gjorde det till en vanlig tangent.</string>
     <string name="core_lang_repair_key_span_clamped">En nyckel i lagret %1$s täckte %2$d rader. Appen fick den att täcka %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">En rad i %1$s-lagret hade %2$d tangent. Appen behåller de första %3$d.</item>
         <item quantity="other">En rad i %1$s-lagret hade %2$d tangenter. Appen behåller de första %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Vissa extra radsidor på lagret %1$s togs bort. Deras rad är borta, har en hög tangent eller så saknade sidan tangenter.</string>
     <string name="core_lang_repair_row_scaled">En rad i %1$s-lagret var %2$s enheter bred. Appen gjorde tangenterna mindre så att raden får plats.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Lagret %1$s hade %2$d rad. Appen behåller de första %3$d.</item>
         <item quantity="other">Lagret %1$s hade %2$d rader. Appen behåller de första %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Skrivregeln %1$d har %2$s, vilket inte namnger en grupp. Appen tog bort regeln.</string>
+    <string name="core_lang_repair_rule_empty">Skrivningsregeln %1$d saknade mönster. Appen tog bort den.</string>
+    <string name="core_lang_repair_rule_no_slot">Skrivregel %1$d skriver tillbaka %2$s, vilket dess mönster inte matchar. Appen tog bort regeln.</string>
+    <string name="core_lang_repair_rule_set_unknown">Den här versionen av appen har ingen regeluppsättning som heter %1$s. Appen tog bort den från layouten.</string>
+    <string name="core_lang_repair_rule_too_long">Skrivregel %1$d matchade fler än %2$d tecken. Appen tog bort den.</string>
+    <string name="core_lang_repair_rule_uneven_map">Skrivregel %1$d mappar %2$s, och den första gruppen har färre tecken än den andra. Appen tog bort regeln.</string>
+    <string name="core_lang_repair_rule_unknown_group">Skrivregeln %1$d använder gruppen %2$s, som layouten saknar. Appen tog bort regeln.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Layouten hade %1$d skrivregel. Appen behåller de första %2$d.</item>
+        <item quantity="other">Layouten hade %1$d skrivregler. Appen behåller de första %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Bokstavslagret saknade mellanslagstangent. Appen lade till en.</string>
     <string name="core_lang_repair_unknown_key_deleted">Appen tog bort en tangent i %1$s-lagret. Dess åtgärd \"%2$s\" är okänd.</string>

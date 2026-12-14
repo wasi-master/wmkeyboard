@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Engeza</string>
     <string name="common_auto">Okuzenzakalelayo</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Faka</string>
     <string name="common_installing">Iyafaka...</string>
     <string name="common_loading">Iyalayisha...</string>
+    <string name="common_module_failed_data_saving">Ukulondolozwa kwedatha kuvimbe ukulandwa kwengxenye edingeka lokhu. Shintshela ku-Wi-Fi noma ucishe ukulondolozwa kwedatha, bese uzama futhi.</string>
+    <string name="common_module_failed_github_action">Okukhishwe yi-GitHub</string>
+    <string name="common_module_failed_no_space">Ifoni iphelelwe isikhala ngenkathi ilanda ingxenye edingekayo. Khulula isikhala, bese uzama futhi.</string>
+    <string name="common_module_failed_not_in_build">Lokhu kwakhiwa akufaki ingxenye edingwa yilokhu, futhi ngeke kukwazi ukuyilanda.</string>
+    <string name="common_module_failed_not_on_server">Ingxenye edingeka la ayikho kuseva yale nguqulo (HTTP %1$s), ngakho ukuzama futhi ngeke kusize. Buyekeza uhlelo lokusebenza, bese ubika uma inguqulo entsha yenza okufanayo.</string>
+    <string name="common_module_failed_online">Ingxenye edingeka kulokhu ayizange ilande. Hlola uxhumano, bese uzama futhi.</string>
+    <string name="common_module_failed_play">I-Google Play ayikwazanga ukulanda ingxenye edingwa yilezi (iphutha %1$s). Zama futhi kamuva; uma kuqhubeka kwehluleka, ukwakhiwa kwe-GitHub kuyayilanda ngaphandle kwe-Play.</string>
+    <string name="common_module_failed_play_busy">I-Google Play imatasatasa ngokunye ukulanda kwe-WM Keyboard (iphutha %1$s). Zama futhi uma isiqedile; Izilungiselelo › Mayelana › Isitoreji › Amamojula e-Play Store abonisa lokho enakho.</string>
+    <string name="common_module_failed_play_confirm">I-Google Play ifuna imvume yakho ngaphambi kokuba ilande ingxenye edingeka lokhu. Vula izilungiselelo ze-WM Keyboard futhi izobuza.</string>
+    <string name="common_module_failed_play_denied">I-Google Play inqabe ukulanda kusuka lapha (iphutha %1$s). Vula izilungiselelo ze-WM Keyboard bese uzama futhi ukusuka lapho, lapho i-Play ikuvumela khona.</string>
+    <string name="common_module_failed_play_module">I-Google Play ayinaso ikhophi yengxenye edingeka yile nguqulo kule foni (iphutha %1$s), ngakho ukuzama futhi ngeke kusize. Buyekeza i-WM Keyboard ku-Play Store, noma ufake ukwakhiwa kwe-GitHub.</string>
+    <string name="common_module_failed_play_not_owned">I-Google Play inqabe ukufaka ingxenye edingwa yilokhu kule foni (iphutha %1$s). Lokhu kwenzeka kwezinye izingcingo, ngisho nalapho i-WM Keyboard ivela ku-Play Store, futhi akulona uhlobo olungaluvula uhlelo lokusebenza. Ukukhishwa kwe-GitHub kwe-GitHub kwe-WM Keyboard kulanda lezi zingxenye ngokwayo, ngaphandle kwe-Play. I-Android ingase ikucele ukuthi ukhiphe le khophi ngaphambi kokuthi uyifake, esusa idatha yakho, ngakho yenza ikhophi yasenqolobaneni kuqala kokuthi Isipele nokubuyisela. Ithole ku-https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">I-Play Store kule foni ayikho, icishiwe noma indala kakhulu ukulanda ingxenye edingeka lokhu (iphutha %1$s). Vuselela uhlelo lokusebenza lwe-Play Store bese ungena, noma ufake ukwakhiwa kwe-GitHub, okungadingi i-Play.</string>
+    <string name="common_module_failed_server">Iseva yokulanda iphendule ngephutha (HTTP %1$s). Zama futhi ngemuva kwesikhathi. Uma ubeke isibuko se-GitHub kokuthi Izilungiselelo › Ubumfihlo › Okulandwayo, zama ngaphandle kwakho.</string>
+    <string name="common_module_failed_wrong_file">Ingxenye edingeka lokhu ikhishiwe, kodwa akuyona ifayela elilindelekile, ngakho isusiwe. Zama futhi. Uma kuphinda, susa isibuko se-GitHub kokuthi Izilungiselelo › Ubumfihlo › Okulandiwe, noma uzame enye inethiwekhi.</string>
     <string name="common_more">Okuningi</string>
     <string name="common_next">Okulandelayo</string>
     <string name="common_none">Akukho</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Okulandiwe</string>
     <string name="common_notify_channel_keyboard_body">Okufakiwe okuphakade emthunzini wokubonisa ikhibhodi nokuyikhipha. Kuphela ngenkathi uyivula.</string>
     <string name="common_notify_channel_keyboard_title">Izilawuli zekhibhodi</string>
+    <string name="common_notify_channel_missed_body">I-alamu ekhale ngaphandle komuntu okhona ozoyiphendula. Ihlala kuze kube yilapho uyiswayipha.</string>
+    <string name="common_notify_channel_missed_title">Ama-alamu aphuthelwe</string>
     <string name="common_notify_channel_send_body">Ukulayisha noma ukulanda kuthuluzi lokuthumela amafayela kuqede ngenkathi ikhibhodi ifihliwe, ngesixhumanisi sokukopisha, nefayela elithunyelwe yidivayisi eseduze.</string>
     <string name="common_notify_channel_send_title">Ukuthumela nokwamukela amafayela</string>
+    <string name="common_notify_channel_snoozed_body">I-alamu oyimisile kancane, nesikhathi ekhala ngaso futhi kanye nenkinobho eqeda ukuyimisa kancane.</string>
+    <string name="common_notify_channel_snoozed_title">Ama-alamu asetshenziswe isikhashana</string>
     <string name="common_notify_channel_stopwatch_body">Isitophuwashi ngenkathi sisebenza noma simisiwe, enezinkinobho zamalophu, ukumisa isikhashana kanye nokusetha kabusha.</string>
     <string name="common_notify_channel_stopwatch_title">Isitophuwashi</string>
     <string name="common_notify_channel_updates_body">Inguqulo entsha ongayifaka, isibuyekezo esilinde ukuthi ucindezele ukufaka, kanye nesiqinisekiso uma esisodwa sesifakiwe.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Insizakalo yokufinyeleleka yesikrini esihlukanisiwe</string>
     <string name="common_special_access_system_buttons_body">I-Android ivumela enye uhlelo lokusebenza ukuba luthathe isithombe sesikrini, luyele emuva, noma luvule izinhlelo zokusebenza zakamuva, umdwebo wezinhlelo zokusebenza, umthunzi wesaziso noma izilungiselelo ezisheshayo kuphela ngensiza yokufinyeleleka. Nalolu sevisi lusebenza, Ithuluzi lesithombe sesikrini kanye nenkinobho entantayo icindezela lezo zinkinobho zesistimu kuwe, ezifanayo ukuzulazula kwe-Android nomthunzi onakho. Isithombe sesikrini silondolozwa lapho yonke isithombe sesikrini siya khona. Isevisi ayenzi lutho ngesinye isikhathi. Ayifundi isikrini, ayibuki okuthayiphayo futhi ayigcini lutho. Isikrini sokufinyeleleka se-Android siyaxwayisa ngakho konke isevisi enje engakwenza. Lena icindezela kuphela inkinobho yesistimu uma uyicela ukuba yenze njalo.</string>
     <string name="common_special_access_system_buttons_title">Isevisi yokufinyelela yezinkinobho zesistimu</string>
+    <string name="common_special_access_touch_mouse_body">Imodi yegundane yethuluzi le-Trackpad idweba isikhombi phezu kohlelo lokusebenza bese ichofoza lapho ikhomba khona. I-Android ivumela olunye uhlelo lokusebenza ukuthi luthinte isikrini sakho kuphela ngesevisi yokufinyeleleka, ngaphandle uma i-Shizuku noma i-root imisiwe kukhibhodi. Ngalolu hlelo lusebenza, ukuchofoza, ukuskrola noma ukuhudula ku-trackpad kuba ukuthepha, ukuswayipha noma ukuthinta okubanjisiwe esikhombini, futhi isevisi ayenzi lutho nganoma yisiphi esinye isikhathi. Ayifundi isikrini, ayibuki okuthayiphayo futhi ayigcini lutho: ikhibhodi isivele iyazi ukuthi isikhombi sayo siphi. Isikrini sokufinyeleleka se-Android siyaxwayisa ngazo zonke izinto isevisi enje engazenza. Leli lithinta kuphela isikrini lapho ukhomba khona, uma uchofoza.</string>
+    <string name="common_special_access_touch_mouse_title">Isevisi yokufinyelela yegundane lokuthinta</string>
     <string name="common_special_access_usage_body">Ngokufinyelela kokusetshenziswa, ikhibhodi irekhoda ukuthi yiluphi uhlelo lokusebenza olwalungaphambili lapho ukopisha okuthile. Ibonisa lolo hlelo lokusebenza uma ucindezela ubambe isiqeshana. Ikhibhodi ifunda uhlelo lokusebenza olungaphambili kuphela ngesikhathi sokukopisha. Ayifundi umlando wakho noma isikhathi sakho kuhlelo lokusebenza. Ikhibhodi igcina impendulo nesiqeshana, kudivayisi yakho kuphela. Akukho okumayelana nokusetshenziswa kohlelo lwakho lokusebenza okuphuma kudivayisi yakho. Lesi silungiselelo singokuzikhethela. Sihlala sivaliwe uze usivule.</string>
     <string name="common_special_access_usage_title">Ukufinyelela kokusetshenziswa kwezinhlelo zokusebenza zomthombo webhodi lokunamathisela</string>
     <string name="common_type_setting_value_desc">Thayipha inani le-%1$s</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Los caracteres que la tecla AltGr escribe en un ordenador se obtienen al mantener pulsadas las mismas teclas.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">La capa de letras no tenía tecla de borrar. La aplicación añadió una.</string>
     <string name="core_lang_repair_enter_key_added">La capa de letras no tenía tecla de intro. La aplicación añadió una.</string>
     <string name="core_lang_repair_field_key_deleted">La aplicación eliminó un componente de panel de la capa %1$s. Los componentes solo funcionan en un diseño de panel.</string>
+    <string name="core_lang_repair_group_bad_name">El grupo de caracteres %1$s tiene un nombre con caracteres distintos de letras, dígitos, _ y -. La aplicación lo ha eliminado.</string>
+    <string name="core_lang_repair_group_empty">El grupo de caracteres %1$s no tenía caracteres. La aplicación lo ha eliminado.</string>
+    <string name="core_lang_repair_group_trimmed">El grupo de caracteres %1$s tenía %2$d caracteres. La aplicación conserva los primeros %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">La distribución tenía %1$d grupos de caracteres. La aplicación conserva los primeros %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Una tecla en la capa %1$s representa %2$s. La aplicación hizo que escribiera %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Una tecla en la capa %1$s enumeró %2$s como las letras que representa. Esas no son letras, por lo que la aplicación la convirtió en una tecla normal.</string>
     <string name="core_lang_repair_key_span_clamped">Una tecla en la capa %1$s cubría %2$d filas. La aplicación hizo que cubriera %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Una fila en la capa %1$s tenía %2$d tecla. La aplicación mantiene la primera %3$d.</item>
         <item quantity="other">Una fila en la capa %1$s tenía %2$d teclas. La aplicación mantiene las primeras %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Se eliminaron algunas páginas de filas adicionales en la capa %1$s. Su fila ya no existe, tiene una tecla alta o la página no tenía teclas.</string>
     <string name="core_lang_repair_row_scaled">Una fila en la capa %1$s tenía %2$s unidades de ancho. La aplicación hizo las teclas más pequeñas para que la fila encaje.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">La capa %1$s tenía %2$d fila. La aplicación mantiene las primeras %3$d.</item>
         <item quantity="other">La capa %1$s tenía %2$d filas. La aplicación mantiene las primeras %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">La regla de escritura %1$d tiene %2$s, que no nombra a ningún grupo. La aplicación eliminó la regla.</string>
+    <string name="core_lang_repair_rule_empty">La regla de escritura %1$d no tenía patrón. La aplicación la eliminó.</string>
+    <string name="core_lang_repair_rule_no_slot">La regla de escritura %1$d escribe %2$s, con lo que su patrón no coincide. La aplicación ha eliminado la regla.</string>
+    <string name="core_lang_repair_rule_set_unknown">Esta versión de la aplicación no tiene ningún conjunto de reglas llamado %1$s. La aplicación lo ha eliminado del diseño.</string>
+    <string name="core_lang_repair_rule_too_long">La regla de escritura %1$d coincidió con más de %2$d caracteres. La aplicación la ha eliminado.</string>
+    <string name="core_lang_repair_rule_uneven_map">La regla de escritura %1$d asigna %2$s, y el primer grupo tiene menos caracteres que el segundo. La aplicación eliminó la regla.</string>
+    <string name="core_lang_repair_rule_unknown_group">La regla de escritura %1$d usa el grupo %2$s, que el diseño no tiene. La aplicación eliminó la regla.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">El diseño tenía %1$d regla de escritura. La aplicación conserva las primeras %2$d.</item>
+        <item quantity="other">El diseño tenía %1$d reglas de escritura. La aplicación conserva las primeras %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">La capa de letras no tenía una tecla de espacio. La aplicación añadió una.</string>
     <string name="core_lang_repair_unknown_key_deleted">La aplicación eliminó una tecla en la capa %1$s. Su acción \"%2$s\" es desconocida.</string>

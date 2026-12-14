@@ -7,4 +7,5 @@
     <string name="ime_gif_need_key_body">Instrumentul GIF are nevoie de o cheie API de la KLIPY sau GIPHY. Ambele chei sunt gratuite. Adaugă o cheie în setările pentru acest instrument.</string>
     <string name="ime_sticker_need_key_body">Instrumentul de stickere are nevoie de o cheie API de la KLIPY sau GIPHY. Ambele chei sunt gratuite. Adaugă o cheie în setările pentru acest instrument.</string>
     <string name="ime_sticker_no_packs_empty">Încă nu există pachete de stickere. Creează un pachet în setări. De asemenea, poți apăsa lung pe un sticker din KLIPY sau GIPHY pentru a-l salva aici.</string>
+    <string name="ime_notes_assist_remind_chip">Reamintește-mi: %1$s · %2$s</string>
 </resources>

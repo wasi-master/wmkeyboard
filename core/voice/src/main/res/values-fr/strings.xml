@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Le serveur Hugging Face n\'a pas envoyé le fichier. Le code d\'erreur est HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">La connexion a été interrompue pendant le téléchargement. Réessayez pour reprendre là où il s\'est arrêté.</string>
     <string name="core_voice_download_space_error">Il n\'y a pas assez d\'espace de stockage sur votre appareil. Vous devez d\'abord libérer environ %1$s Mo.</string>
+    <string name="core_voice_library_failed_online">La partie de saisie vocale hors ligne du clavier n\'a pas pu être téléchargée. Vérifiez la connexion, puis réessayez.</string>
     <string name="core_voice_model_base_eu_body">Ce modèle utilise la langue dans laquelle vous tapez, tout comme le modèle à 40 langues. Il ne couvre que les langues européennes, le téléchargement est donc plus léger.</string>
     <string name="core_voice_model_base_multi_body">Ce modèle équilibre précision et vitesse. Il couvre toutes les langues connues de Whisper. Sélectionnez-le si le modèle Small est trop lent.</string>
     <string name="core_voice_model_base_world_body">Ce modèle utilise la langue dans laquelle vous tapez au lieu d\'une estimation. Les phrases courtes deviennent beaucoup plus fiables. Sélectionnez-le lorsque sa liste contient vos langues.</string>
@@ -42,7 +45,6 @@
     <string name="core_voice_whisper_model_load_error">Le modèle vocal n\'a pas pu être chargé. Le fichier est peut-être endommagé. Supprimez le modèle dans les paramètres et téléchargez-le à nouveau.</string>
     <string name="core_voice_whisper_module_downloading">Le composant de saisie vocale hors ligne du clavier est en cours de téléchargement depuis Google Play. Réessayez dans un instant.</string>
     <string name="core_voice_whisper_module_restart">La saisie vocale hors ligne vient de terminer son installation. Fermez et rouvrez le clavier pour l\'utiliser.</string>
-    <string name="core_voice_whisper_runtime_load_error">La bibliothèque vocale LiteRT n\'a pas chargé, le fichier du modèle n\'est donc pas en cause. Choisissez un modèle Whisper dont le nom ne contient pas LiteRT.</string>
     <string name="core_voice_whisper_transcribe_error">La saisie vocale n\'a pas fonctionné. Réessayez ou sélectionnez un modèle plus petit.</string>
     <string name="core_voice_whistle_checksum_error">Le modèle téléchargé est endommagé. Téléchargez-le à nouveau.</string>
 </resources>

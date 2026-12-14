@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">Der KI-Anbieter hat die Antwort mit einem Fehler beendet</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" ist keine der folgenden Optionen: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" ist keine Sprache, die der Übersetzer kennt. Verwenden Sie einen Sprachcode wie en, bn oder fr.</string>
     <string name="ftools_ai_tool_unknown_unit">„%1$s“ ist keine Einheit, die der Konverter kennt.</string>
     <string name="ftools_ai_tool_weather_no_place">Es wurde kein Ort angegeben und der Nutzer hat im Wetter-Tool keinen gespeichert. Fragen Sie den Nutzer nach dem gewünschten Ort.</string>
+    <string name="ftools_mcp_auth_no_pkce">Der Anmeldedienst dieses Servers bietet nicht die sichere Anmeldung (PKCE), die die Tastatur benötigt.</string>
+    <string name="ftools_mcp_auth_no_registration">Der Anmeldedienst dieses Servers akzeptiert nur Apps, die dort im Voraus registriert wurden. Wenn er Token oder Schlüssel ausgibt, füge stattdessen einen als Header hinzu.</string>
+    <string name="ftools_mcp_auth_no_server">Dieser Server fordert eine Anmeldung an, aber sein Anmeldedienst konnte nicht gefunden werden.</string>
+    <string name="ftools_mcp_auth_not_needed">Dieser Server hat nicht nach einer Anmeldung gefragt. Wenn er ein Token oder einen Schlüssel benötigt, fügen Sie diesen als Header hinzu.</string>
+    <string name="ftools_mcp_confirm_title">Der Server fragt</string>
     <string name="ftools_mcp_declined">Der Benutzer hat diesen Aufruf nicht zugelassen. Rufen Sie dieses Tool in dieser Antwort nicht erneut auf. Antworten Sie ohne es und geben Sie an, was Sie nicht tun konnten.</string>
     <string name="ftools_mcp_empty">Das Tool wurde ausgeführt und hat nichts zurückgegeben.</string>
+    <string name="ftools_mcp_error_needs_input">Der Server hat nach mehr Eingaben gefragt, und die Tastatur kann diese noch nicht bereitstellen.</string>
     <string name="ftools_mcp_error_no_version">Dieser Server verwendet eine neuere MCP-Version, als die Tastatur unterstützt.</string>
     <string name="ftools_mcp_error_not_mcp">Diese Adresse hat nicht wie ein MCP-Server geantwortet. Überprüfen Sie die Adresse und den Typ.</string>
     <string name="ftools_mcp_error_server">Der Server hat einen Fehler gesendet: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Dieser Server erfordert eine Anmeldung, was die Tastatur noch nicht kann. Wenn der Server Token oder Schlüssel ausgibt, fügen Sie einen als Header hinzu.</string>
+    <string name="ftools_mcp_input_question">Das Werkzeug %1$s benötigt weitere Informationen vom Benutzer, bevor es abgeschlossen werden kann.\n\n      %2$s\n\n      Fragen Sie den Benutzer in Ihrer Antwort danach und füllen Sie es nicht selbst aus. Sobald sie geantwortet haben, rufen Sie %1$s erneut mit denselben Argumenten plus „_mcp_input“: %3$s auf, wobei deren Antworten anstelle der Werte stehen. Wenn sie nein sagen, setzen Sie „decline“ anstelle des Objekts ein.</string>
     <string name="ftools_mcp_omitted">[das Tool hat auch Inhalte zurückgesendet, die Sie hier nicht lesen können: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Eine Seite für den Server öffnen</string>
     <string name="ftools_mcp_reason_declined">Sie haben es nicht zugelassen</string>
     <string name="ftools_mcp_reason_stopped">Gestoppt, bevor es ausgeführt wurde</string>
     <string name="ftools_mcp_reason_tool_error">Das Tool hat einen Fehler gemeldet</string>
+    <string name="ftools_mcp_sampling_title">Der Server bittet deine KI zu schreiben</string>
     <string name="ftools_mcp_stopped">Der Aufruf wurde vor der Ausführung abgebrochen.</string>
     <string name="ftools_mcp_tool_error">Das Tool meldete einen Fehler: %1$s</string>
     <string name="ftools_mcp_truncated">[die Antwort geht über diesen Punkt hinaus weiter und wurde abgeschnitten]</string>

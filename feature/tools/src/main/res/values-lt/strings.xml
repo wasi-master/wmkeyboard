@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">DI teikėjas užbaigė atsakymą su klaida</string>
     <string name="ftools_ai_tool_bad_choice">„%1$s“ nėra vienas iš: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">„%1$s“ nėra kalba, kurią vertėjas atpažįsta. Naudokite kalbos kodą, pvz., en, bn arba fr.</string>
     <string name="ftools_ai_tool_unknown_unit">„%1$s“ nėra keitikliui žinomas vienetas.</string>
     <string name="ftools_ai_tool_weather_no_place">Vieta nenurodyta, o vartotojas jos neišsaugojo orų įrankyje. Paklauskite vartotojo, kokią vietą jis turi omenyje.</string>
+    <string name="ftools_mcp_auth_no_pkce">Šio serverio prisijungimo paslauga nesiūlo saugaus prisijungimo (PKCE), kurio reikia klaviatūrai.</string>
+    <string name="ftools_mcp_auth_no_registration">Šio serverio prisijungimo paslauga priima tik iš anksto joje užregistruotas programas. Jei ji išduoda prieigos raktus arba slaptažodžius, vietoj to pridėkite vieną kaip antraštę.</string>
+    <string name="ftools_mcp_auth_no_server">Šis serveris prašo prisijungti, tačiau nepavyko rasti jo prisijungimo paslaugos.</string>
+    <string name="ftools_mcp_auth_not_needed">Šis serveris neprašė prisijungti. Jei jam reikia prieigos rakto arba rakto, pridėkite jį kaip antraštę.</string>
+    <string name="ftools_mcp_confirm_title">Serveris klausia</string>
     <string name="ftools_mcp_declined">Vartotojas neleido atlikti šio skambučio. Daugiau nebekvieskite šio įrankio šiame atsakyme. Atsakykite be jo ir pasakykite, ko negalėjote padaryti.</string>
     <string name="ftools_mcp_empty">Įrankis buvo paleistas ir nieko negrąžino.</string>
+    <string name="ftools_mcp_error_needs_input">Serveris paprašė papildomos įvesties, o klaviatūra jos dar negali suteikti.</string>
     <string name="ftools_mcp_error_no_version">Šis serveris naudoja naujesnę MCP versiją, nei atpažįsta klaviatūra.</string>
     <string name="ftools_mcp_error_not_mcp">Šis adresas neatsakė kaip MCP serveris. Patikrinkite adresą ir tipą.</string>
     <string name="ftools_mcp_error_server">Serveris atsiuntė klaidą: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Šiam serveriui reikia, kad prisijungtumėte, o klaviatūra to dar negali padaryti. Jei serveris išduoda prieigos raktus ar raktus, pridėkite vieną kaip antraštę.</string>
+    <string name="ftools_mcp_input_question">Įrankiui %1$s reikia daugiau informacijos iš vartotojo, kad jis galėtų baigti darbą.\n\n      %2$s\n\n      Paklauskite vartotojo apie tai savo atsakyme ir neužpildykite patys. Kai jie atsakys, dar kartą iškvieskite %1$s su tais pačiais argumentais plius „_mcp_input“: %3$s, jų atsakymus įstatydami į reikšmių vietą. Jei jie atsisako, vietoje objekto įrašykite „decline“.</string>
     <string name="ftools_mcp_omitted">[įrankis taip pat atsiuntė turinį, kurio čia negalite perskaityti: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Atidaryti serverio puslapį</string>
     <string name="ftools_mcp_reason_declined">Jūs neleidote</string>
     <string name="ftools_mcp_reason_stopped">Sustabdyta prieš paleidžiant</string>
     <string name="ftools_mcp_reason_tool_error">Įrankis pranešė apie klaidą</string>
+    <string name="ftools_mcp_sampling_title">Serveris prašo jūsų AI parašyti</string>
     <string name="ftools_mcp_stopped">Iškvietimas buvo atšauktas prieš jam įvykstant.</string>
     <string name="ftools_mcp_tool_error">Įrankis pranešė apie klaidą: %1$s</string>
     <string name="ftools_mcp_truncated">[atsakymas tęsiasi už šio taško ir buvo nukirptas]</string>

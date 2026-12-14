@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">స్టిక్కర్ జనరేటర్ ఇంజిన్ డౌన్‌లోడ్ కాలేదు. కనెక్షన్‌ని తనిఖీ చేసి, మళ్ళీ ప్రయత్నించండి.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool వినియోగదారు పేరు మరియు API కీని అంగీకరించలేదు (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">మోడల్ మెమరీ అయిపోయింది లేదా విఫలమైంది. చిన్న మోడల్‌ను ఎంచుకోండి.</string>
     <string name="core_intel_llm_engine_error_npu">NPUలో మోడల్ విఫలమైంది. తదుపరి ప్రయత్నం GPU లేదా CPUని ఉపయోగిస్తుంది. సుదీర్ఘ పాఠ్యం మోడల్ యొక్క NPU నిర్మాణానికి చాలా ఎక్కువ కావచ్చు.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">ఈ మోడల్ యొక్క NPU బిల్డ్ మాత్రమే మీ ఫోన్‌లో ఉంది మరియు NPU మాత్రమే దీన్ని రన్ చేయగలదు. కంప్యూట్‌ను NPUకి సెట్ చేయండి లేదా సెట్టింగ్‌లలో మోడల్ యొక్క స్టాండర్డ్ బిల్డ్‌ను డౌన్‌లోడ్ చేయండి.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">ఈ మోడల్ యొక్క NPU బిల్డ్ మీ ఫోన్‌లో ప్రారంభించబడలేదు. ఇది మీడియాటెక్ న్యురాన్ %1$s కోసం తయారు చేయబడింది మరియు ఈ ఫోన్ NPU న్యురాన్ %2$sను రన్ చేస్తుంది, కాబట్టి ఇది ఇక్కడ NPUలో రన్ కాలేదు. GPU లేదా CPUలో మోడల్‌ని ఉపయోగించడానికి, సెట్టింగ్‌లలో దాని స్టాండర్డ్ బిల్డ్‌ని డౌన్‌లోడ్ చేయండి.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">ఈ మోడల్ యొక్క NPU బిల్డ్ మీ ఫోన్‌లో ప్రారంభం కాలేదు. GPU లేదా CPUలో మోడల్‌ను ఉపయోగించడానికి, సెట్టింగ్‌లలో దాని స్టాండర్డ్ బిల్డ్‌ను డౌన్‌లోడ్ చేయండి.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">కీబోర్డ్ యొక్క NPU భాగం సిద్ధంగా లేదు. ఇది డౌన్‌లోడ్ అవుతుంటే, కాసేపటి తర్వాత మళ్లీ ప్రయత్నించండి. ఇప్పుడు GPU లేదా CPUని ఉపయోగించడానికి, సెట్టింగ్‌లలో మోడల్ యొక్క ప్రామాణిక బిల్డ్‌ను డౌన్‌లోడ్ చేయండి.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">ఇప్పుడు GPU లేదా CPUని ఉపయోగించడానికి, సెట్టింగ్‌లలో మోడల్ యొక్క ప్రామాణిక నిర్మాణాన్ని డౌన్‌లోడ్ చేయండి.</string>
     <string name="core_intel_llm_engine_error_template">ఈ మోడల్ యొక్క చాట్ టెంప్లేట్‌ను చదవలేము. ఆ మోడల్ యొక్క మరొక GGUF ఫైల్‌ని ప్రయత్నించండి.</string>
     <string name="core_intel_llm_engine_error_too_long">ఈ మోడల్‌కు టెక్స్ట్ చాలా పొడవుగా ఉంది. తక్కువ పొడవున్న టెక్స్ట్‌ని ఉపయోగించండి లేదా సెట్టింగ్‌లలో కాంటెక్స్ట్ పరిమాణాన్ని పెంచండి.</string>
     <string name="core_intel_llm_engine_error_vision">ఈ మోడల్ చిత్రాలను చదవలేదు. జెమ్మా 4 చదవగలదు.</string>
+    <string name="core_intel_llm_litert_unavailable">ఈ బిల్డ్ GGUF మోడళ్లను మాత్రమే రన్ చేస్తుంది. ఆన్-డివైస్ AI కింద GGUF మోడల్‌ని ఎంచుకోండి.</string>
     <string name="core_intel_llm_llama_missing">ఈ బిల్డ్ GGUF మోడళ్లను రన్ చేయలేదు: llama.cpp భాగం లేదు.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">డీప్‌సీక్ R1 తార్కికంపై శిక్షణ పొందిన చిన్న మోడల్. ఇది సమాధానం ఇచ్చే ముందు ఆలోచిస్తుంది, ఇది త్వరిత రీరైట్‌ల కోసం నెమ్మదిగా చేస్తుంది.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">మునుపటి తరం నుండి వచ్చిన చిన్న జెమ్మా. ఇది మంచి నాణ్యతను మరియు 4K టోకెన్ల సందర్భాన్ని కలిగి ఉంది.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">గూగుల్ నుండి అతి చిన్న గెమ్మా. ఇది అన్ని పరికరాల్లో వేగంగా పనిచేస్తుంది.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">అత్యంత కొత్త జెమ్మా జనరేషన్. ఇది మీ పరికరంలో అత్యుత్తమ నాణ్యతను అందిస్తుంది.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">అతిపెద్ద మోడల్. ఇది ఉత్తమంగా వ్రాస్తుంది, కానీ దీనికి శక్తివంతమైన పరికరం అవసరం.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">మునుపటి తరం నుండి వచ్చిన చిన్న గెమ్మా. ఈ ఫైల్ కోసం హగ్గింగ్ ఫేస్ టోకెన్ అవసరం లేదు.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">ఫోన్‌ల కోసం రూపొందించబడిన లిక్విడ్ AI మోడల్. ఇది త్వరగా సమాధానం ఇస్తుంది మరియు దాని పరిమాణానికి తగినట్లుగా బాగా వ్రాస్తుంది.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">లిక్విడ్ AI యొక్క అతి చిన్న మోడల్. ఇది ప్రాథమిక పరికరంలో వేగంగా ఉంటుంది మరియు చిన్న రీరైట్‌లకు బాగుంటుంది.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">మెటా యొక్క చిన్న లామా. ఇది స్పష్టమైన ఇంగ్లీష్ వ్రాస్తుంది మరియు సూచనలను బాగా అనుసరిస్తుంది.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">చిత్రాలను చదివే ఒక చిన్న మోడల్, స్క్రీన్‌షాట్‌లలోని టెక్స్ట్‌ను కూడా. దీని పిక్చర్ రీడర్ దాని స్వంత పెద్ద డౌన్‌లోడ్.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mistral యొక్క చిన్న మోడల్. ఇది యూరోపియన్ భాషలలో బాగా వ్రాస్తుంది మరియు చిత్రాలను చదవగలదు. దీనికి హై-ఎండ్ డివైజ్ అవసరం.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">చిత్రాలు మరియు స్క్రీన్‌షాట్‌లను, వాటిలోని టెక్స్ట్‌ను కూడా బాగా చదువుతుంది. దీనికి హై-ఎండ్ పరికరం అవసరం. దీని లైసెన్స్ పరిశోధన వినియోగానికి మాత్రమే అనుమతిస్తుంది.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">సమాధానం చెప్పే ముందు ఆలోచించే ఇటీవలి మధ్యస్థ పరిమాణ నమూనా. దీనికి మధ్యస్థ పరికర అవసరం.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">చిన్న Qwen3-VL. ఇది మధ్యస్థ పరికరంలో చిత్రాలు మరియు స్క్రీన్‌షాట్‌లను చదువుతుంది.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">చిత్రాలు మరియు స్క్రీన్‌షాట్‌లను చదువుతుంది, వాటిలోని వచనాన్ని కూడా చదువుతుంది మరియు బాగా వ్రాస్తుంది. దీనికి హై-ఎండ్ పరికరం అవసరం.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">చిన్నది మరియు వేగవంతమైనది. ప్రాథమిక పరికరంలో త్వరిత మార్పులకు ఇది మంచిది.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">చిత్రాలను చదవగల చాలా చిన్న మోడల్. ఇది చిత్రాన్ని వివరిస్తుంది, కానీ తరచుగా స్క్రీన్‌షాట్‌లోని వచనాన్ని తప్పుగా చదువుతుంది.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">సూచనలను అనుసరించడం మరియు సాధనాలను ఉపయోగించడం కోసం జెమ్మా 4 E4B యొక్క NVIDIA యొక్క రీట్రైనింగ్. టెక్స్ట్ మాత్రమే, మరియు దీనికి శక్తివంతమైన పరికరం అవసరం.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">మైక్రోసాఫ్ట్ చిన్న ఫై (Phi). ఇది తన పరిమాణానికి తగినట్లుగా బాగా వ్రాస్తుంది మరియు తార్కికంగా ఆలోచిస్తుంది, కానీ దీనికి శక్తివంతమైన పరికరం అవసరం.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">సాధారణ పరికరాల్లో కూడా పనిచేసే ఒక సాధారణ ప్రయోజన మోడల్.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">1B కంటే తక్కువ ఉన్న మోడల్స్ కంటే ఇది స్పష్టంగా తెలివైనది. దీనికి మిడ్-రేంజ్ పరికరం అవసరం.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">ఇది ఇటీవలి చిన్న మోడల్. దీని పరిమాణానికి తగినట్లుగా నాణ్యత ఎక్కువగా ఉంటుంది.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">చాలా చిన్నది మరియు వేగవంతమైనది. ఇది త్వరితగతిన తిరిగి రాయడానికి బాగుంటుంది, కానీ దీని విశ్లేషణా సామర్థ్యం పరిమితం.</string>
     <string name="core_intel_llm_module_confirm">కీబోర్డ్ యొక్క AI భాగాన్ని డౌన్‌లోడ్ చేయడానికి ముందు Google Play మీ సమ్మతిని కోరుకుంటోంది. WM కీబోర్డ్ సెట్టింగ్‌లను తెరవండి మరియు అది అడుగుతుంది.</string>
     <string name="core_intel_llm_module_downloading">కీబోర్డ్ యొక్క AI భాగం గూగుల్ ప్లే నుండి డౌన్‌లోడ్ అవుతోంది. కాసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.</string>
+    <string name="core_intel_llm_module_downloading_sized">కీబోర్డ్ యొక్క AI భాగం డౌన్‌లోడ్ అవుతోంది: %2$s లో %1$s. అది పూర్తయిన తర్వాత మళ్లీ ప్రయత్నించండి.</string>
+    <string name="core_intel_llm_module_failed">Google Play కీబోర్డ్ యొక్క AI భాగాన్ని డౌన్‌లోడ్ చేయలేకపోయింది (లోపం %1$d). కనెక్షన్ మరియు ఖాళీ స్థలాన్ని తనిఖీ చేసి, మళ్లీ ప్రయత్నించండి. GitHub బిల్డ్ దీన్ని ప్లే లేకుండా తీసుకువెళుతుంది.</string>
     <string name="core_intel_llm_module_restart">AI భాగం ఇన్‌స్టాల్ అవ్వడం పూర్తయింది. దీన్ని ఉపయోగించడానికి కీబోర్డ్‌ను మూసివేసి మళ్లీ తెరవండి.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: సరళమైన లేఅవుట్‌లో 4-బిట్. ఇది స్నాప్‌డ్రాగన్ NPU రన్ చేయగల 4-బిట్ ఫైల్. CPU లేదా GPUలో ఇది Q4_K_M కంటే కొద్దిగా తక్కువగా పని చేస్తుంది, ఇది దాదాపు అదే పరిమాణంలో ఉంటుంది.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">సాధారణ Q4_0 కంటే మోడల్ నాణ్యతను ఎక్కువగా ఉంచడానికి ఈ ఫార్మాట్ కోసం లిక్విడ్ AI ద్వారా శిక్షణ పొందిన Q4_0. ఇది స్నాప్‌డ్రాగన్ NPU రన్ చేయగల 4-బిట్ ఫైల్.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-బిట్, చాలా ముఖ్యమైన చోట ఎక్కువ వివరాలు ఉంచబడతాయి. CPU మరియు GPUలో దాని పరిమాణానికి తగిన అత్యుత్తమ నాణ్యత, మరియు సాధారణ ఎంపిక. NPUలో కంప్యూట్‌తో ఇది CPUపై రన్ అవుతుంది.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-బిట్, అసలు మోడల్‌కి దగ్గరగా ఉంటుంది. 4-బిట్ ఫైల్ కంటే సుమారు రెట్టింపు పరిమాణం ఉంటుంది మరియు CPUలో నెమ్మదిగా ఉంటుంది. స్నాప్‌డ్రాగన్ NPU దీన్ని రన్ చేయగలదు.</string>
     <string name="core_intel_llm_tier_experimental_label">ప్రయోగాత్మక</string>
     <string name="core_intel_llm_tier_recommended_label">సిఫార్సు చేయబడింది</string>
     <string name="core_intel_llm_tier_untested_label">పరీక్షించబడలేదు</string>
+    <string name="core_intel_nano_error_background">WM కీబోర్డ్ స్క్రీన్ ముందు తెరిచి ఉన్నప్పుడు మాత్రమే జెమిని నానో సమాధానం ఇస్తుంది. సమాధానం పూర్తయ్యే వరకు ఈ స్క్రీన్‌పైనే ఉండండి.</string>
+    <string name="core_intel_nano_error_busy">జెమిని నానో బిజీగా ఉంది. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి.</string>
+    <string name="core_intel_nano_error_other">జెమిని నానో సమాధానం ఇవ్వలేకపోయింది (AICore లోపం %1$d).</string>
+    <string name="core_intel_nano_error_quota">జెమిని నానో ఈ యాప్‌కి ఎంత సమాధానం ఇవ్వగలదో ఆండ్రాయిడ్ ప్రస్తుతానికి పరిమితం చేసింది. తర్వాత మళ్లీ ప్రయత్నించండి.</string>
+    <string name="core_intel_nano_error_space">జెమిని నానోను డౌన్‌లోడ్ చేయడానికి తగినంత ఉచిత స్థలం లేదు.</string>
+    <string name="core_intel_nano_error_too_large">జెమిని నానోకి ఈ సందేశం చాలా పెద్దది. దాన్ని తగ్గించండి లేదా కొత్త చాట్‌ని ప్రారంభించండి.</string>
+    <string name="core_intel_nano_error_unavailable">ఈ ఫోన్‌లో జెమిని నానో అందుబాటులో లేదు.</string>
+    <string name="core_intel_nano_error_update">జెమిని నానోకు కొత్త ఆండ్రాయిడ్ AICore అవసరం. ప్లే స్టోర్ నుండి AICoreని అప్‌డేట్ చేసి, మళ్లీ ప్రయత్నించండి.</string>
+    <string name="core_intel_npu_runtime_failed_online">కీబోర్డ్ యొక్క NPU భాగం డౌన్‌లోడ్ కాలేదు. కనెక్షన్‌ని తనిఖీ చేసి, ఆపై మళ్లీ ప్రయత్నించండి.</string>
     <string name="core_intel_ocr_download_error_http">GitHub సర్వర్ ఫైల్‌ను పంపలేదు. ఎర్రర్ కోడ్ HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">డౌన్‌లోడ్ సమయంలో కనెక్షన్ ఆగిపోయింది. మళ్ళీ ప్రయత్నించండి.</string>
     <string name="core_intel_ocr_download_error_mismatch">డౌన్‌లోడ్ చేసిన ఫైల్ ఆశించినది కాదు. మళ్ళీ ప్రయత్నించండి.</string>

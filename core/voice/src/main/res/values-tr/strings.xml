@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Hugging Face sunucusu dosyayı göndermedi. Hata kodu: HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">İndirme sırasında bağlantı kesildi. Kaldığı yerden devam etmek için tekrar deneyin.</string>
     <string name="core_voice_download_space_error">Cihazınızda yeterli depolama alanı yok. Önce yaklaşık %1$s MB boşaltmanız gerekiyor.</string>
+    <string name="core_voice_library_failed_online">Klavyenin çevrimdışı sesle yazma parçası indirilemedi. Bağlantıyı kontrol edin ve tekrar deneyin.</string>
     <string name="core_voice_model_base_eu_body">Bu model, 40 dil modeliyle aynı şekilde, yazdığınız dili kullanır. Yalnızca Avrupa dillerini kapsar, bu nedenle indirme boyutu daha küçüktür.</string>
     <string name="core_voice_model_base_multi_body">Bu model doğruluk ve hız arasında denge kurar. Whisper\'ın bildiği her dili kapsar. Küçük model çok yavaşsa bunu seçin.</string>
     <string name="core_voice_model_base_world_body">Bu model, tahmin yerine yazdığınız dili kullanır. Kısa ifadeler çok daha güvenilir hale gelir. Listesinde dilleriniz olduğunda bunu seçin.</string>

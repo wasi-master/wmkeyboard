@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_tag">പൊരുത്തം (MATCH)</string>
     <string name="core_content_clip_entity_email_label">ഇമെയിൽ വിലാസം</string>
     <string name="core_content_clip_entity_email_tag">ഇമെയിൽ</string>
     <string name="core_content_clip_entity_otp_label">ഒറ്റത്തവണ ഉപയോഗിക്കാവുന്ന കോഡ് (OTP)</string>
@@ -131,6 +134,7 @@
     <string name="core_content_selection_macro_chat_mono">മോണോ</string>
     <string name="core_content_selection_macro_chat_strike">സ്ട്രൈക്ക്</string>
     <string name="core_content_selection_macro_colour">നിറം</string>
+    <string name="core_content_selection_macro_convert_script">സ്ക്രിപ്റ്റ് പരിവർത്തനം ചെയ്യുക</string>
     <string name="core_content_selection_macro_copy">പകർത്തുക</string>
     <string name="core_content_selection_macro_deepl_write">DeepL റൈറ്റ്</string>
     <string name="core_content_selection_macro_digits_latin">അക്കങ്ങൾ</string>
@@ -161,6 +165,7 @@
     <string name="core_content_selection_macro_share">പങ്കിടുക</string>
     <string name="core_content_selection_macro_sms">സന്ദേശം</string>
     <string name="core_content_selection_macro_snippet">സ്നിപ്പെറ്റ്</string>
+    <string name="core_content_selection_macro_stats">എണ്ണം</string>
     <string name="core_content_selection_macro_strip_trackers">ട്രാക്കറുകൾ നീക്കം ചെയ്യുക</string>
     <string name="core_content_selection_macro_switch_script">സ്ക്രിപ്റ്റ് മാറ്റുക</string>
     <string name="core_content_selection_macro_time_zones">സോണുകൾ</string>
@@ -207,6 +212,7 @@
         <item quantity="one">കീബോർഡിന് നിരീക്ഷിക്കാൻ കഴിയാത്ത %1$d ട്രിഗർ ആപ്പ് നീക്കം ചെയ്തു. അതിന്റെ സ്നിപ്പറ്റ് ലിസ്റ്റിൽ തുടരുന്നു.</item>
         <item quantity="other">കീബോർഡിന് നിരീക്ഷിക്കാൻ കഴിയാത്ത %1$d ട്രിഗറുകൾ ആപ്പ് നീക്കം ചെയ്തു. അവയുടെ സ്നിപ്പറ്റുകൾ ലിസ്റ്റിൽ തുടരുന്നു.</item>
     </plurals>
+    <string name="core_content_snippet_text_bad_header">===-ൽ ആരംഭിക്കുന്നു എന്നാൽ മൊത്തത്തിലുള്ള === ട്രിഗർ === വരി അല്ല. === ഉപയോഗിച്ച് ഒരു വാചക വരി ആരംഭിക്കാൻ, പകരം \\==use എഴുതുക</string>
     <string name="core_content_snippet_text_bad_pattern">ഈ പാറ്റേൺ ഉപയോഗിക്കാൻ കഴിയില്ല: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s എന്നത് %2$s ആകാൻ കഴിയില്ല</string>
     <string name="core_content_snippet_text_before_header">ആദ്യത്തെ === ട്രിഗർ === വരിക്ക് മുമ്പുള്ള വാചകം. ഒന്നിൽ ഒരു ബ്ലോക്ക് ആരംഭിക്കുക, അല്ലെങ്കിൽ # ഉപയോഗിച്ച് വരി ആരംഭിക്കുക</string>

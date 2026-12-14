@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">Okutholile</string>
+    <string name="core_content_clip_entity_custom_tag">QOPHA</string>
     <string name="core_content_clip_entity_email_label">Ikheli le-imeyili</string>
     <string name="core_content_clip_entity_email_tag">I-EMAIL</string>
     <string name="core_content_clip_entity_otp_label">Ikhodi yesikhathi esisodwa</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">Mono</string>
     <string name="core_content_selection_macro_chat_strike">Strike</string>
     <string name="core_content_selection_macro_colour">Umbala</string>
+    <string name="core_content_selection_macro_convert_script">Guqula umbhalo</string>
     <string name="core_content_selection_macro_copy">Kopisha</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">Izinombolo</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">Yabelana</string>
     <string name="core_content_selection_macro_sms">Umlayezo</string>
     <string name="core_content_selection_macro_snippet">Isiqeshana</string>
+    <string name="core_content_selection_macro_stats">Bala</string>
     <string name="core_content_selection_macro_strip_trackers">Susa abalandeli</string>
     <string name="core_content_selection_macro_switch_script">Shintsha umbhalo</string>
     <string name="core_content_selection_macro_time_zones">Izindawo zesikhathi</string>
@@ -207,6 +213,7 @@
         <item quantity="one">Uhlelo lokusebenza lususe i-trigger engu-%1$d ikhibhodi engakwazi ukuyibheka. Isiqeshana sayo sihlala ohlwini.</item>
         <item quantity="other">Uhlelo lokusebenza lususe ama-trigger angu-%1$d ikhibhodi engakwazi ukuwabheka. Iziqeshana zazo zihlala ohlwini.</item>
     </plurals>
+    <string name="core_content_snippet_text_bad_header">Kuqala ngo-=== kodwa akuyona ulayini womculo ogcwele ka-===. Ukuqala ulayini wombhalo ngo-===, bhala u-\\3 esikhundleni salokho</string>
     <string name="core_content_snippet_text_bad_pattern">Iphethini ayikwazi ukusetshenziswa: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s akukwazi ukuba ngu-%2$s</string>
     <string name="core_content_snippet_text_before_header">Umbhalo ngaphambi komugqa wokuqala === wenqaba ===. Qala ibhulokhi ngelilodwa, noma uqale umugqa ngo-#</string>

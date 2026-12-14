@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">அரோரா</string>
     <string name="core_theme_builtin_berry_label">பெர்ரி</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">துளி</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">கோளங்கள் இருண்டவை</string>
     <string name="core_theme_builtin_droplet_orbs_label">கோளங்கள்</string>
+    <string name="core_theme_builtin_expressive_dark_label">வெளிப்படையான இருண்டது</string>
+    <string name="core_theme_builtin_expressive_label">வெளிப்படையானது</string>
     <string name="core_theme_builtin_facet_label">Facet</string>
     <string name="core_theme_builtin_forest_label">காடு</string>
     <string name="core_theme_builtin_frost_label">ஃப்ரோஸ்ட்</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">மென்மையான</string>
     <string name="core_theme_builtin_sunset_drift_label">சன்செட் டிரிஃப்ட்</string>
     <string name="core_theme_builtin_sunset_label">சூரிய அஸ்தமனம்</string>
+    <string name="core_theme_builtin_swell_label">ஸ்வெல்</string>
     <string name="core_theme_clink_dropped_effect">இந்த தீம் கிளிங்கில் இயங்கும் பின்னணியைக் கொண்டுள்ளது. இந்த விசைப்பலகை பின்னணியை நிலையாக வரைகிறது.</string>
     <string name="core_theme_clink_dropped_material">கிளிங்க் இந்த தீமை உலோகம், துணி, பளபளப்பு அல்லது உயர்த்தப்பட்ட விசைத் தொப்பிகள் போன்ற சொந்த பூச்சுடன் வரைகிறது. இங்கே விசைகள் சாதாரண மேற்பரப்பில் அதன் வண்ணங்களைக் கொண்டுள்ளன.</string>
     <string name="core_theme_clink_dropped_pictures">தீம் கிளிங்கில் ஒரு படத்தைப் பயன்படுத்துகிறது, ஆனால் கிளிங்க் தீம் கோப்பு அதன் படங்களைக் கொண்டிருக்கவில்லை. தீம் எடிட்டரில் ஒன்றைச் சேர்க்கவும்.</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">தொகுதிகள்</string>
     <string name="core_theme_family_dot_matrix_label">டாட் மேட்ரிக்ஸ்</string>
     <string name="core_theme_family_droplet_label">துளி</string>
+    <string name="core_theme_family_expressive_label">வெளிப்படையானது</string>
     <string name="core_theme_family_frost_label">ஃப்ரோஸ்ட்</string>
     <string name="core_theme_family_gradient_label">கிரேடியண்டுகள்</string>
     <string name="core_theme_family_ocean_label">நைட்ஃபால்</string>

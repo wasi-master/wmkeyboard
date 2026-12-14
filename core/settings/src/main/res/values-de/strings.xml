@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_settings_ai_provider_compatible_label">Anderer Dienst</string>
     <string name="core_settings_ai_provider_on_device_label">Auf Ihrem Gerät</string>
@@ -60,6 +62,8 @@
     <string name="core_settings_glide_lookahead_confident_label">Wenn sicher</string>
     <string name="core_settings_glide_lookahead_eager_label">Eifrig</string>
     <string name="core_settings_glide_lookahead_off_label">Aus</string>
+    <string name="core_settings_glide_pause_letters_alternates_label">Buchstaben lang drücken</string>
+    <string name="core_settings_glide_pause_letters_flicks_label">Buchstaben schnipsen</string>
     <string name="core_settings_glide_picker_any_doubt_label">Jeder Zweifel</string>
     <string name="core_settings_glide_picker_close_calls_label">Knappe Ergebnisse</string>
     <string name="core_settings_glide_picker_every_pause_label">Jede Pause</string>

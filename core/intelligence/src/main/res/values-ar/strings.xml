@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">لم يتم تنزيل محرك إنشاء الملصقات. تحقق من الاتصال، ثم حاول مرة أخرى.</string>
     <string name="core_intel_languagetool_error_account">لم يقبل LanguageTool اسم المستخدم ومفتاح API (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">نفدت ذاكرة النموذج، أو حدث خطأ. اختر نموذجاً أصغر.</string>
     <string name="core_intel_llm_engine_error_npu">فشل النموذج على وحدة المعالجة العصبية (NPU). ستستخدم المحاولة التالية وحدة معالجة الرسومات (GPU) أو وحدة المعالجة المركزية (CPU). قد يكون النص الطويل أكبر من قدرة إصدار النموذج المخصص لـ NPU.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">يوجد فقط إصدار NPU لهذا النموذج على هاتفك، ولا يمكن تشغيله إلا بواسطة NPU. اضبط الحساب على NPU، أو قم بتنزيل الإصدار القياسي للنموذج من الإعدادات.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">لم يبدأ إصدار وحدة المعالجة العصبي (NPU) لهذا النموذج على هاتفك. لقد تم صنعه لنظام Neuron %1$s من MediaTek، ووحدة المعالجة العصبية في هذا الهاتف تشغل Neuron %2$s، لذا لا يمكن تشغيله على وحدة المعالجة العصبية هنا. لاستخدام النموذج على وحدة معالجة الرسومات أو وحدة المعالجة المركزية، قم بتنزيل إصداره القياسي في الإعدادات.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">لم يبدأ إصدار NPU لهذا النموذج على هاتفك. لاستخدام النموذج على وحدة معالجة الرسومات (GPU) أو وحدة المعالجة المركزية (CPU)، قم بتنزيل إصداره القياسي من الإعدادات.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">جزء NPU الخاص بلوحة المفاتيح غير جاهز. إذا كان قيد التنزيل، حاول مرة أخرى بعد قليل. لاستخدام GPU أو CPU الآن، قم بتنزيل الإصدار القياسي من النموذج في الإعدادات.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">استخدم وحدة معالجة الرسومات أو وحدة المعالجة المركزية الآن، وحمل الإصدار القياسي للنموذج من الإعدادات.</string>
     <string name="core_intel_llm_engine_error_template">تعذر قراءة قالب الدردشة الخاص بهذا النموذج. جرب ملف GGUF آخر للنموذج.</string>
     <string name="core_intel_llm_engine_error_too_long">النص طويل جدًا بالنسبة لهذا النموذج. استخدم نصًا أقصر، أو قم بزيادة حجم السياق في الإعدادات.</string>
     <string name="core_intel_llm_engine_error_vision">هذا النموذج لا يمكنه قراءة الصور. Gemma 4 يمكنه ذلك.</string>
+    <string name="core_intel_llm_litert_unavailable">يقوم هذا الإصدار بتشغيل نماذج GGUF فقط. اختر نموذج GGUF ضمن الذكاء الاصطناعي على الجهاز.</string>
     <string name="core_intel_llm_llama_missing">هذا الإصدار لا يمكنه تشغيل نماذج GGUF: جزء llama.cpp مفقود.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">نموذج صغير مدرب على الاستدلال لـ DeepSeek R1. يفكر قبل أن يجيب، مما يجعله بطيئاً في عمليات إعادة الصياغة السريعة.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">نموذج Gemma صغير من الجيل السابق. يتمتع بجودة جيدة وسياق يبلغ 4 آلاف رمز.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">أصغر نموذج Gemma من Google. إنه سريع على جميع الأجهزة.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">أحدث جيل من Gemma. يمنحك جودة عالية على جهازك.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">النموذج الأكبر. يكتب بشكل أفضل، لكنه يحتاج إلى جهاز قوي.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">نموذج Gemma صغير من الجيل السابق. لا يلزم وجود رمز Hugging Face لهذا الملف.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">نموذج Liquid AI المصمم للهواتف. يجيب بسرعة ويكتب بشكل جيد مقارنة بحجمه.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">أصغر نموذج لشركة Liquid AI. إنه سريع على جهاز أساسي وجيد لإعادة الصياغة القصيرة.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">نموذج Llama الصغير من Meta. يكتب لغة إنجليزية واضحة ويتبع التعليمات بشكل جيد.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">نموذج صغير يقرأ الصور والنصوص الموجودة في لقطات الشاشة أيضاً. قارئ الصور الخاص به يحتاج إلى تنزيل كبير بمفرده.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">نموذج Mistral الصغير. يكتب بشكل جيد باللغات الأوروبية ويمكنه قراءة الصور. يتطلب جهازا عالي الأداء.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">يقرأ الصور ولقطات الشاشة بشكل جيد، وكذلك النص الموجود فيها. يحتاج إلى جهاز عالي الأداء. ترخيصه يسمح بالاستخدام البحثي فقط.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">نموذج حديث متوسط الحجم يفكر قبل الإجابة. يحتاج إلى جهاز متوسط الأداء.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">نموذج Qwen3-VL أصغر حجماً. يقرأ الصور ولقطات الشاشة على الأجهزة متوسطة الفئة.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">يقرأ الصور ولقطات الشاشة والنص الموجود فيها أيضاً، ويكتابة بشكل جيد. يحتاج إلى جهاز عالي الأداء.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">صغير وسريع. إنه جيد لإعادة الكتابة السريعة على جهاز أساسي.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">نموذج صغير جداً يمكنه قراءة الصور. يصف الصورة، لكنه غالباً ما يسيء قراءة النص الموجود في لقطة الشاشة.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">إعادة تدريب NVIDIA لنموذج Gemma 4 E4B لمتابعة التعليمات واستخدام الأدوات. للنصوص فقط، ويتطلب جهازاً قوياً.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">نموذج Phi الصغير من Microsoft. يكتب ويفكر بشكل جيد بالنسبة لحجمه، لكنه يحتاج إلى جهاز قوي.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">نموذج متعدد الأغراض يناسب الأجهزة الأساسية.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">أذكى بوضوح من النماذج الأقل من 1 مليار. يتطلب جهازاً متوسط الأداء.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">نموذج صغير حديث. الجودة عالية بالنسبة لحجمه.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">صغير جداً وسريع. إنه جيد لإعادة الصياغة السريعة، لكن قدراته على الاستنتاج محدودة.</string>
     <string name="core_intel_llm_module_confirm">تريد Google Play موافقتك قبل تنزيل جزء الذكاء الاصطناعي الخاص بلوحة المفاتيح. افتح إعدادات لوحة مفاتيح WM وسيطلب ذلك.</string>
     <string name="core_intel_llm_module_downloading">جاري تنزيل جزء الذكاء الاصطناعي للوحة المفاتيح من متجر Google Play. حاول مجدداً بعد قليل.</string>
+    <string name="core_intel_llm_module_downloading_sized">جاري تنزيل جزء الذكاء الاصطناعي الخاص باللوحة: %1$s من %2$s. حاول مرة أخرى عند الانتهاء.</string>
+    <string name="core_intel_llm_module_failed">تعذر على Google Play تنزيل جزء الذكاء الاصطناعي من لوحة المفاتيح (الخطأ %1$d). تحقق من الاتصال والمساحة الفارغة، ثم حاول مرة أخرى. يتضمن إصدار GitHub هذا الجزء بدون متجر Play.</string>
     <string name="core_intel_llm_module_restart">انتهى تثبيت جزء الذكاء الاصطناعي. أغلق لوحة المفاتيح وأعد فتحها لاستخدامها.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4 بت، في أبسط تنسيق. وهو ملف 4 بت يمكن لـ Snapdragon NPU تشغيله. على وحدة المعالجة المركزية (CPU) أو وحدة معالجة الرسومات (GPU)، يقدم أداءً أسوأ قليلاً من Q4_K_M، وهو بنفس الحجم تقريباً.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0، تم تدريبه بواسطة Liquid AI لهذا التنسيق، لذلك فهو يحتفظ بجودة النموذج بشكل أكبر مقارنة بـ Q4_0 العادي. إنه ملف 4-bit الذي يمكن لوحدة NPU في Snapdragon تشغيله.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4 بت، مع الاحتفاظ بمزيد من التفاصيل في المكان الأكثر أهمية. أفضل جودة للحجم على وحدة المعالجة المركزية (CPU) وحد وحدة معالجة الرسومات (GPU)، وهو الخيار المعتاد. مع الحساب على وحدة المعالجة العصبية (NPU)، يتم تشغيله على وحدة المعالجة المركزية.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8 بت، قريب من النموذج الأصلي. بحجم يبلغ حوالي ضعف حجم ملف 4 بت، وأبطأ على وحدة المعالجة المركزية. يمكن لوحدة معالجة العصبي Snapdragon تشغيله.</string>
     <string name="core_intel_llm_tier_experimental_label">تجريبي</string>
     <string name="core_intel_llm_tier_recommended_label">موصى به</string>
     <string name="core_intel_llm_tier_untested_label">غير مختبر</string>
+    <string name="core_intel_nano_error_background">يجيب Gemini Nano فقط بينما تكون شاشة لوحة مفاتيح WM مفتوحة في المقدمة. ابق على هذه الشاشة حتى اكتمال الإجابة.</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano مشغول. حاول مرة أخرى بعد قليل.</string>
+    <string name="core_intel_nano_error_other">تعذر على Gemini Nano الرد (خطأ AICore %1$d).</string>
+    <string name="core_intel_nano_error_quota">لقد حد نظام Android من عدد مرات رد Gemini Nano على هذا التطبيق في الوقت الحالي. حاول مرة أخرى لاحقاً.</string>
+    <string name="core_intel_nano_error_space">لا توجد مساحة خالية كافية لتنزيل Gemini Nano.</string>
+    <string name="core_intel_nano_error_too_large">هذه الرسالة طويلة جدًا بالنسبة لـ Gemini Nano. اختصرها أو ابدأ دردشة جديدة.</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano غير متوفر على هذا الهاتف.</string>
+    <string name="core_intel_nano_error_update">يحتاج Gemini Nano إلى إصدار أحدث من Android AICore. قم بتحديث AICore من متجر Play وحاول مرة أخرى.</string>
+    <string name="core_intel_npu_runtime_failed_online">فشل تنزيل جزء وحدة المعالجة العصبية (NPU) للوحة المفاتيح. تحقق من الاتصال، ثم حاول مرة أخرى.</string>
     <string name="core_intel_ocr_download_error_http">لم يرسل خادم GitHub الملف. رمز الخطأ هو HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">توقف الاتصال أثناء التنزيل. حاول مجدداً.</string>
     <string name="core_intel_ocr_download_error_mismatch">الملف الذي تم تنزيله ليس هو الملف المتوقع. حاول مجدداً.</string>

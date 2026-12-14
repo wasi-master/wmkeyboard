@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI-palveluntarjoaja lopetti vastauksen virheeseen</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" ei ole yksi seuraavista: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" ei ole kieli, jota kääntäjä osaa. Käytä kielikoodia, kuten en, bn tai fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" ei ole muuntimen tuntema yksikkö.</string>
     <string name="ftools_ai_tool_weather_no_place">Paikkaa ei annettu, eikä käyttäjä ole tallentanut sellaista säätyökaluun. Kysy käyttäjältä, mitä paikkaa hän tarkoittaa.</string>
+    <string name="ftools_mcp_auth_no_pkce">Tämän palvelimen kirjautumispalvelu ei tarjoa näppäimistön tarvitsemaa suojattua kirjautumistapaa (PKCE).</string>
+    <string name="ftools_mcp_auth_no_registration">Tämän palvelimen kirjautumispalvelu hyväksyy vain etukäteen rekisteröidyt sovellukset. Jos se jakaa tunnuksia tai avaimia, lisää sen sijaan yksi otsikkona.</string>
+    <string name="ftools_mcp_auth_no_server">Tämä palvelin pyytää kirjautumista, mutta sen kirjautumispalvelua ei löytynyt.</string>
+    <string name="ftools_mcp_auth_not_needed">Tämä palvelin ei pyytänyt sisäänkirjautumista. Jos se haluaa tunnuksen tai avaimen, lisää se otsikkona.</string>
+    <string name="ftools_mcp_confirm_title">Palvelin kysyy</string>
     <string name="ftools_mcp_declined">Käyttäjä ei sallinut tätä kutsua. Älä kutsu tätä työkalua uudelleen tässä vastauksessa. Vastaa ilman sitä ja kerro, mitä et voinut tehdä.</string>
     <string name="ftools_mcp_empty">Työkalu suoritettiin, mutta se ei palauttanut mitään.</string>
+    <string name="ftools_mcp_error_needs_input">Palvelin pyysi lisätietoja, eikä näppäimistö voi antaa niitä vielä.</string>
     <string name="ftools_mcp_error_no_version">Tämä palvelin käyttää uudempaa MCP-versiota kuin näppäimistö tuntee.</string>
     <string name="ftools_mcp_error_not_mcp">Tämä osoite ei vastannut MCP-palvelimena. Tarkista osoite ja tyyppi.</string>
     <string name="ftools_mcp_error_server">Palvelin lähetti virheen: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Tämä palvelin vaatii kirjautumisen, eikä näppäimistö pysty siihen vielä. Jos palvelin antaa tokeneita tai avaimia, lisää yksi otsikkona.</string>
+    <string name="ftools_mcp_input_question">Työkalu %1$s tarvitsee käyttäjältä lisätietoja ennen kuin se voi valmistua.\n\n      %2$s\n\n      Pyydä näitä käyttäjältä vastauksessasi äläkä täytä niitä itse. Kun he ovat vastanneet, kutsu työkalua %1$s uudelleen samoilla argumenteilla sekä \"_mcp_input\": %3$s, korvaten arvot heidän vastauksillaan. Jos he kieltäytyvät, kirjoita \"decline\" objektin tilalle.</string>
     <string name="ftools_mcp_omitted">[työkalu lähetti takaisin myös sisältöä, jota et voi lukea tässä: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Avaa palvelimen sivu</string>
     <string name="ftools_mcp_reason_declined">Et sallinut sitä</string>
     <string name="ftools_mcp_reason_stopped">Pysäytetty ennen suoritusta</string>
     <string name="ftools_mcp_reason_tool_error">Työkalu ilmoitti virheestä</string>
+    <string name="ftools_mcp_sampling_title">Palvelin pyytää tekoälyäsi kirjoittamaan</string>
     <string name="ftools_mcp_stopped">Puhelu peruttiin ennen kuin se alkoi.</string>
     <string name="ftools_mcp_tool_error">Työkalu ilmoitti virheestä: %1$s</string>
     <string name="ftools_mcp_truncated">[vastaus jatkuu tästä eteenpäin ja se katkaistiin]</string>

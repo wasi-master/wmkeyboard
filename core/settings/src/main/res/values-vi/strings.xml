@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_settings_ai_provider_compatible_label">Dịch vụ khác</string>
     <string name="core_settings_ai_provider_on_device_label">Trên thiết bị của bạn</string>
@@ -60,6 +62,8 @@
     <string name="core_settings_glide_lookahead_confident_label">Khi chắc chắn</string>
     <string name="core_settings_glide_lookahead_eager_label">Nhanh nhạy</string>
     <string name="core_settings_glide_lookahead_off_label">Tắt</string>
+    <string name="core_settings_glide_pause_letters_alternates_label">Nhấn và giữ các chữ cái</string>
+    <string name="core_settings_glide_pause_letters_flicks_label">Vuốt chữ cái</string>
     <string name="core_settings_glide_picker_any_doubt_label">Bất kỳ nghi ngờ nào</string>
     <string name="core_settings_glide_picker_close_calls_label">Các lần suýt trúng</string>
     <string name="core_settings_glide_picker_every_pause_label">Mỗi lần tạm dừng</string>

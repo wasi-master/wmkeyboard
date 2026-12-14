@@ -7,4 +7,5 @@
     <string name="ime_gif_need_key_body">A ferramenta de GIF precisa de uma chave de API do KLIPY ou GIPHY. Ambas as chaves são gratuitas. Adicione uma chave nas configurações desta ferramenta.</string>
     <string name="ime_sticker_need_key_body">A ferramenta de figurinhas precisa de uma chave de API do KLIPY ou GIPHY. Ambas as chaves são gratuitas. Adicione uma chave nas configurações desta ferramenta.</string>
     <string name="ime_sticker_no_packs_empty">Ainda não há pacotes de figurinhas. Crie um pacote nas configurações. Você também pode pressionar e segurar uma figurinha do KLIPY ou GIPHY para salvá-la aqui.</string>
+    <string name="ime_invite_open_page">Abrir página</string>
 </resources>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_settings_ai_provider_compatible_label">기타 서비스</string>
     <string name="core_settings_ai_provider_on_device_label">기기 내</string>
@@ -60,6 +62,8 @@
     <string name="core_settings_glide_lookahead_confident_label">확실할 때</string>
     <string name="core_settings_glide_lookahead_eager_label">적극적</string>
     <string name="core_settings_glide_lookahead_off_label">끄기</string>
+    <string name="core_settings_glide_pause_letters_alternates_label">글자 길게 누르기</string>
+    <string name="core_settings_glide_pause_letters_flicks_label">글자 플릭</string>
     <string name="core_settings_glide_picker_any_doubt_label">의심스러운 경우</string>
     <string name="core_settings_glide_picker_close_calls_label">아슬아슬할 때</string>
     <string name="core_settings_glide_picker_every_pause_label">일시 중지할 때마다</string>

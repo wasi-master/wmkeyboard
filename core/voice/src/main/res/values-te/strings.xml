@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">హగ్గింగ్ ఫేస్ సర్వర్ ఫైల్‌ను పంపలేదు. ఎర్రర్ కోడ్ HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">డౌన్‌లోడ్ సమయంలో కనెక్షన్ ఆగిపోయింది. అది ఎక్కడ ఆగిందో అక్కడి నుండి కొనసాగించడానికి మళ్ళీ ప్రయత్నించండి.</string>
     <string name="core_voice_download_space_error">మీ పరికరంలో తగినంత నిల్వ లేదు. మీరు ముందుగా సుమారు %1$s MB ఖాళీ చేయాలి.</string>
+    <string name="core_voice_library_failed_online">కీబోర్డ్ యొక్క ఆఫ్‌లైన్ వాయిస్ టైపింగ్ భాగం డౌన్‌లోడ్ కాలేదు. కనెక్షన్‌ని తనిఖీ చేసి, మళ్లీ ప్రయత్నించండి.</string>
     <string name="core_voice_model_base_eu_body">ఈ మోడల్ మీరు టైప్ చేసే భాషను ఉపయోగిస్తుంది, ఇది 40 భాషల మోడల్ లాగానే ఉంటుంది. ఇది కేవలం యూరోపియన్ భాషలను మాత్రమే కవర్ చేస్తుంది, కాబట్టి డౌన్‌లోడ్ పరిమాణం తక్కువగా ఉంటుంది.</string>
     <string name="core_voice_model_base_multi_body">ఈ మోడల్ ఖచ్చితత్వాన్ని మరియు వేగాన్ని సమతుల్యం చేస్తుంది. ఇది విస్పర్‌కు తెలిసిన ప్రతి భాషను కవర్ చేస్తుంది. స్మాల్ మోడల్ చాలా నెమ్మదిగా ఉంటే దీన్ని ఎంచుకోండి.</string>
     <string name="core_voice_model_base_world_body">ఈ మోడల్ ఊహలకు బదులుగా మీరు టైప్ చేసే భాషను ఉపయోగిస్తుంది. చిన్న పదబంధాలు మరింత నమ్మదగినవిగా మారతాయి. దీని జాబితాలో మీ భాషలు ఉన్నప్పుడు దీన్ని ఎంచుకోండి.</string>

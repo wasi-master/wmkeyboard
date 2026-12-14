@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">추가</string>
     <string name="common_auto">자동</string>
@@ -46,6 +48,21 @@
     <string name="common_install">설치</string>
     <string name="common_installing">설치 중…</string>
     <string name="common_loading">로드 중…</string>
+    <string name="common_module_failed_data_saving">데이터 절약 모드로 인해 이 작업에 필요한 부분의 다운로드가 중단되었습니다. Wi-Fi로 전환하거나 데이터 절약 모드를 끄고 다시 시도하세요.</string>
+    <string name="common_module_failed_github_action">GitHub 릴리스</string>
+    <string name="common_module_failed_no_space">필요한 파츠를 다운로드할 공간이 부족합니다. 공간을 확보한 후 다시 시도하세요.</string>
+    <string name="common_module_failed_not_in_build">이 빌드에는 필요한 부품이 포함되어 있지 않아 다운로드할 수 없습니다.</string>
+    <string name="common_module_failed_not_on_server">필요한 항목이 현재 버전의 서버에 없습니다(HTTP %1$s). 따라서 다시 시도해도 소용이 없습니다. 앱을 업데이트하고, 최신 버전에서도 동일한 문제가 발생하면 신고해 주세요.</string>
+    <string name="common_module_failed_online">필요한 모듈을 다운로드하지 못했습니다. 연결을 확인한 후 다시 시도하세요.</string>
+    <string name="common_module_failed_play">Google Play에서 이 기능에 필요한 요소를 다운로드할 수 없습니다(오류 %1$s). 나중에 다시 시도하세요. 계속 실패하는 경우 GitHub 빌드를 사용하면 Play 없이 다운로드할 수 있습니다.</string>
+    <string name="common_module_failed_play_busy">Google Play에서 WM Keyboard의 다른 다운로드를 진행 중입니다(오류 %1$s). 완료되면 다시 시도하세요. 설정 › 정보 › 저장 공간 › Play 스토어 모듈에서 현재 상태를 확인할 수 있습니다.</string>
+    <string name="common_module_failed_play_confirm">이 기능에 필요한 부분을 다운로드하기 전에 Google Play의 승인이 필요합니다. WM 키보드 설정을 열면 요청하게 됩니다.</string>
+    <string name="common_module_failed_play_denied">Google Play에서 이 위치에서의 다운로드를 거부했습니다(오류 %1$s). WM Keyboard 설정을 열고 Play가 허용하는 해당 설정에서 다시 시도하세요.</string>
+    <string name="common_module_failed_play_module">Google Play에 이 휴대폰의 이 버전에 필요한 부품의 복사본이 없으므로(오류 %1$s), 다시 시도해도 소용이 없습니다. Play 스토어에서 WM 키보드를 업데이트하거나 GitHub 빌드를 설치하세요.</string>
+    <string name="common_module_failed_play_not_owned">Google Play에서 이 휴대전화에 필요한 구성 요소 설치를 거부했습니다(오류 %1$s). 이는 WM 키보드가 Play 스토어에서 다운로드된 경우에도 일부 휴대전화에서 발생하며 앱에서 해결할 수 없습니다. WM 키보드의 GitHub 릴리스는 Play 없이 이러한 구성 요소를 직접 다운로드합니다. 설치하기 전에 이 복사본을 제거하라는 메시지가 안드로이드에 표시될 수 있으며, 이 경우 데이터가 삭제되므로 먼저 \'백업 및 복원\'에서 백업하세요. https://github.com/wasi-master/wmkeyboard/releases 에서 받으세요.</string>
+    <string name="common_module_failed_play_store_old">이 휴대전화의 Play 스토어가 없거나, 꺼져 있거나, 이 기능에 필요한 요소를 다운로드하기에는 너무 오래되었습니다(오류 %1$s). Play 스토어 앱을 업데이트하고 로그인하거나, Play 스토어가 필요 없는 GitHub 빌드를 설치하세요.</string>
+    <string name="common_module_failed_server">다운로드 서버가 오류로 응답했습니다(HTTP %1$s). 잠시 후 다시 시도하세요. 설정 › 개인정보 보호 › 다운로드에서 GitHub 미러를 설정한 경우, 미러 없이 시도해 보세요.</string>
+    <string name="common_module_failed_wrong_file">필요한 파트가 다운로드되었으나 예상된 파일이 아니어서 삭제되었습니다. 다시 시도하세요. 문제가 반복되면 설정 › 개인정보 보호 › 다운로드에서 GitHub 미러를 지우거나 다른 네트워크를 시도해 보세요.</string>
     <string name="common_more">더 보기</string>
     <string name="common_next">다음</string>
     <string name="common_none">없음</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">다운로드</string>
     <string name="common_notify_channel_keyboard_body">키보드를 표시하고 고정을 해제하기 위한 알림창의 영구 항목입니다. 켜져 있는 동안에만 표시됩니다.</string>
     <string name="common_notify_channel_keyboard_title">키보드 제어</string>
+    <string name="common_notify_channel_missed_body">아무도 응답하지 않아 울렸던 알람입니다. 스와이프하여 지울 때까지 유지됩니다.</string>
+    <string name="common_notify_channel_missed_title">놓친 알람</string>
     <string name="common_notify_channel_send_body">키보드가 숨겨진 상태에서 파일 전송 도구의 업로드 또는 다운로드가 완료되었으며, 복사할 링크와 근처 기기에서 보낸 파일이 있습니다.</string>
     <string name="common_notify_channel_send_title">파일 보내기 및 받기</string>
+    <string name="common_notify_channel_snoozed_body">다시 알림이 설정된 알람입니다. 다시 울리는 시간과 다시 알림을 종료하는 버튼이 표시됩니다.</string>
+    <string name="common_notify_channel_snoozed_title">알림이 미뤄진 알람</string>
     <string name="common_notify_channel_stopwatch_body">랩, 일시 정지 및 초기화 버튼이 포함된, 실행 중이거나 일시 정지된 스톱워치입니다.</string>
     <string name="common_notify_channel_stopwatch_title">스톱워치</string>
     <string name="common_notify_channel_updates_body">설치할 새 버전, 설치를 기다리는 업데이트, 설치 완료 시 확인 알림을 제공합니다.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">분할 화면 접근성 서비스</string>
     <string name="common_special_access_system_buttons_body">Android는 접근성 서비스를 통해서만 다른 앱이 스크린샷 촬영, 뒤로 가기, 최근 앱, 앱 서랍, 알림창 또는 빠른 설정 열기를 수행하도록 허용합니다. 이 서비스가 켜져 있으면 스크린샷 도구와 플로팅 버튼이 Android 자체 탐색 및 알림창과 동일하게 이러한 시스템 버튼을 대신 눌러줍니다. 스크린샷은 일반적인 스크린샷 저장 위치에 저장됩니다. 서비스는 그 외의 다른 작업은 전혀 수행하지 않습니다. 화면을 읽지 않으며, 입력하는 내용을 확인하지 않고 아무것도 보관하지 않습니다. Android의 접근성 화면에서는 이와 같은 서비스가 수행할 수 있는 모든 작업에 대해 경고합니다. 이 서비스는 사용자가 요청할 때만 시스템 버튼을 누릅니다.</string>
     <string name="common_special_access_system_buttons_title">시스템 버튼용 접근성 서비스</string>
+    <string name="common_special_access_touch_mouse_body">트랙패드 도구의 마우스 모드는 앱 위에 포인터를 그리고 가리키는 곳을 클릭합니다. Android는 키보드에 Shizuku 또는 root가 설정되어 있지 않은 경우 접근성 서비스를 통해서만 다른 앱이 화면을 터치하도록 허용합니다. 이 서비스가 켜져 있으면 트랙패드의 클릭, 스크롤 또는 드래그가 포인터에서의 탭, 스와이프 또는 길게 터치로 변환되며, 그 외의 경우에는 서비스가 아무것도 하지 않습니다. 화면을 읽거나 입력 내용을 감시하지 않으며 아무것도 저장하지 않습니다. 키보드는 이미 자체 포인터가 있는 위치를 알고 있습니다. Android의 접근성 화면은 이와 같은 서비스가 수행할 수 있는 모든 작업에 대해 경고합니다. 이 서비스는 클릭할 때 가리키는 곳만 화면을 터치합니다.</string>
+    <string name="common_special_access_touch_mouse_title">터치 마우스 접근성 서비스</string>
     <string name="common_special_access_usage_body">사용 권한을 허용하면 키보드가 복사 시점에 어떤 앱이 활성화되어 있었는지 기록합니다. 클립을 길게 누르면 해당 앱이 표시됩니다. 키보드는 복사하는 순간에만 전면 앱을 읽습니다. 기록이나 앱 사용 시간은 읽지 않습니다. 키보드는 해당 답변을 클립과 함께 기기에만 보관합니다. 앱 사용에 관한 정보는 기기 밖으로 나가지 않습니다. 이 설정은 선택 사항이며 직접 켜기 전까지는 꺼져 있습니다.</string>
     <string name="common_special_access_usage_title">클립보드 소스 앱에 대한 사용 권한</string>
     <string name="common_type_setting_value_desc">%1$s에 대한 값을 입력하세요</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">ਅਰੋਰਾ</string>
     <string name="core_theme_builtin_berry_label">ਬੇਰੀ</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">ਬੂੰਦ</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">ਗਲ਼ੀਆਂ ਘੱਣ ਗਵੱਣੀਆਂ</string>
     <string name="core_theme_builtin_droplet_orbs_label">ਗੋਲੇ</string>
+    <string name="core_theme_builtin_expressive_dark_label">ਭਾਵਪੂਰਤ ਗੂੜ੍ਹਾ</string>
+    <string name="core_theme_builtin_expressive_label">ਪ੍ਰਗਟਾਵੇ ਭਰਪੂਰ (Expressive)</string>
     <string name="core_theme_builtin_facet_label">ਫੈਸੇਟ</string>
     <string name="core_theme_builtin_forest_label">ਜੰਗਲ</string>
     <string name="core_theme_builtin_frost_label">ਫ੍ਰੌਸਟ</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">ਨਰਮ</string>
     <string name="core_theme_builtin_sunset_drift_label">ਸਨਸੈੱਟ ਡ੍ਰਿਫਟ</string>
     <string name="core_theme_builtin_sunset_label">ਸੂਰਜ ਡੁੱਬਣਾ</string>
+    <string name="core_theme_builtin_swell_label">ਸਵੈਲ</string>
     <string name="core_theme_clink_dropped_effect">ਕਲਿੰਕ ਵਿੱਚ ਇਸ ਥੀਮ ਦਾ ਬੈਕਗ੍ਰਾਊਂਡ ਚੱਲਦਾ ਹੈ। ਇਹ ਕੀਬੋਰਡ ਬੈਕਗ੍ਰਾਊਂਡ ਨੂੰ ਸਥਿਰ ਰੱਖਦਾ ਹੈ।</string>
     <string name="core_theme_clink_dropped_material">ਕਲਿੰਕ ਇਸ ਥੀਮ ਨੂੰ ਆਪਣੇ ਖੁਦ ਦੇ ਫਿਨਿਸ਼ ਨਾਲ ਖਿੱਚਦਾ ਹੈ, ਜਿਵੇਂ ਕਿ ਧਾਤੂ, ਕੱਪੜਾ, ਗਲੇਜ਼ ਜਾਂ ਉੱਠੇ ਹੋਏ ਕੁੰਜੀ ਕੈਪਸ। ਇੱਥੇ ਕੁੰਜੀਆਂ ਦੇ ਰੰਗ ਸਾਦੀ ਸਤਹ \'ਤੇ ਹਨ।</string>
     <string name="core_theme_clink_dropped_pictures">ਕਲਿੰਕ ਵਿੱਚ ਥੀਮ ਇੱਕ ਤਸਵੀਰ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ, ਪਰ ਕਲਿੰਕ ਥੀਮ ਫ਼ਾਈਲ ਵਿੱਚ ਇਸਦੀਆਂ ਤਸਵੀਰਾਂ ਨਹੀਂ ਹੁੰਦੀਆਂ। ਥੀਮ ਸੰਪਾਦਕ ਵਿੱਚ ਇੱਕ ਜੋੜੋ।</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">ਬਲਾਕ</string>
     <string name="core_theme_family_dot_matrix_label">ਡੌਟ ਮੈਟਰਿਕਸ</string>
     <string name="core_theme_family_droplet_label">ਡ੍ਰੌਪਲੈਟ</string>
+    <string name="core_theme_family_expressive_label">ਭਾਵਪੂਰਤ</string>
     <string name="core_theme_family_frost_label">ਫ੍ਰੌਸਟ</string>
     <string name="core_theme_family_gradient_label">ਗਰੇਡੀਐਂਟ</string>
     <string name="core_theme_family_ocean_label">ਨਾਈਟਫਾਲ</string>

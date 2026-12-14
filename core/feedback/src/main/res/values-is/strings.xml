@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_feedback_pack_reject_newer_format">Þessi pakki þarf hljóðpakkasnið %1$s. Uppfærðu forritið.</string>
     <string name="core_feedback_pack_reject_no_samples">Þessi pakki inniheldur engin hljóð sem forritið getur spilað.</string>

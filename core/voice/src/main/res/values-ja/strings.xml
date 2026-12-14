@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Hugging Faceサーバーからファイルが送信されませんでした。エラーコード: HTTP %1$s</string>
     <string name="core_voice_download_interrupted_error">ダウンロード中に接続が中断されました。もう一度やり直して、中断したところから再開してください。</string>
     <string name="core_voice_download_space_error">デバイスのストレージ容量が不足しています。まず約 %1$s MBの空き容量を確保してください。</string>
+    <string name="core_voice_library_failed_online">キーボードのオフライン音声入力パーツをダウンロードできませんでした。接続を確認して、もう一度お試しください。</string>
     <string name="core_voice_model_base_eu_body">このモデルは、40言語モデルと同じく、入力した言語を使用します。ヨーロッパ言語のみを対象としているため、ダウンロードサイズが小さくなっています。</string>
     <string name="core_voice_model_base_multi_body">このモデルは精度と速度のバランスが取れています。Whisperが対応するすべての言語をカバーします。Smallモデルが遅すぎる場合に選択してください。</string>
     <string name="core_voice_model_base_world_body">このモデルは推測ではなく、入力した言語を使用します。短いフレーズの認識精度が大幅に向上します。リストに自分の言語が含まれている場合に選択してください。</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Pridėti</string>
     <string name="common_auto">Automatinis</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Įdiegti</string>
     <string name="common_installing">Diegiama...</string>
     <string name="common_loading">Įkeliama...</string>
+    <string name="common_module_failed_data_saving">Duomenų taupymo režimas sulaikė šiam veiksmui reikalingos dalies atsisiuntimą. Perjunkite į „Wi-Fi“ arba išjunkite duomenų taupymą ir bandykite dar kartą.</string>
+    <string name="common_module_failed_github_action">„GitHub“ laidos</string>
+    <string name="common_module_failed_no_space">Telefonui pritrūko vietos atsisiųsti tam reikalingą dalį. Atlaisvinkite vietos ir bandykite dar kartą.</string>
+    <string name="common_module_failed_not_in_build">Šioje versijoje nėra reikiamos dalies ir jos atsisiųsti negalima.</string>
+    <string name="common_module_failed_not_on_server">Šiai versijai reikalingos dalies nėra serveryje (HTTP %1$s), todėl bandymas iš naujo nepadės. Atnaujinkite programėlę ir praneškite, jei naujausia versija elgiasi taip pat.</string>
+    <string name="common_module_failed_online">Šiai operacijai reikalinga dalis neatsisiuntė. Patikrinkite ryšį ir bandykite dar kartą.</string>
+    <string name="common_module_failed_play">„Google Play“ nepavyko atsisiųsti tam reikalingos dalies (klaida %1$s). Bandykite vėliau; jei klaida kartojasi, „GitHub“ versija ją atsisiunčia nenaudodama „Play“.</string>
+    <string name="common_module_failed_play_busy">„Google Play“ užimta kitu „WM Keyboard“ atsisiuntimu (klaida %1$s). Bandykite dar kartą, kai jis bus baigtas; skiltyje „Nustatymai“ › „Apie“ › „Saugykla“ › „Play parduotuvės moduliai“ rodoma, ką ji turi.</string>
+    <string name="common_module_failed_play_confirm">„Google Play“ nori jūsų patvirtinimo prieš atsisiųsdama tam reikalingą dalį. Atidarykite „WM Keyboard“ nustatymus ir ji paklaus.</string>
+    <string name="common_module_failed_play_denied">„Google Play“ atsisakė atsisiųsti iš čia (klaida %1$s). Atidarykite „WM Keyboard“ nustatymus ir bandykite dar kartą iš ten, kur „Play“ tai leidžia.</string>
+    <string name="common_module_failed_play_module">„Google Play“ neturi šiam telefonui ir šiai versijai reikalingos dalies kopijos (klaida %1$s), todėl pakartotinis bandymas nepadės. Atnaujinkite „WM Keyboard“ iš „Play“ parduotuvės arba įdiekite „GitHub“ versiją.</string>
+    <string name="common_module_failed_play_not_owned">„Google Play“ atsisakė įdiegti dalį, kurios tam reikia šiame telefone (klaida %1$s). Taip pasitaiko kai kuriuose telefonuose, net kai „WM Keyboard“ atsisiųsta iš „Play“ parduotuvės, ir programėlė to ištaisyti negali. „GitHub“ „WM Keyboard“ laida pati atsisiunčia šias dalis be „Play“. „Android“ gali paprašyti pašalinti šią kopiją prieš diegiant naują, o tai ištrina jūsų duomenis, todėl pirmiausia pasidarykite atsarginę kopiją skiltyje „Atsarginė kopija ir atkūrimas“. Ją rasite adresu https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Šiame telefone „Play“ parduotuvės nėra, ji išjungta arba per sena, kad atsisiųstų reikiamą dalį (klaida %1$s). Atnaujinkite „Play“ parduotuvės programą ir prisijunkite arba įdiekite „GitHub“ versiją, kuriai nereikia „Play“.</string>
+    <string name="common_module_failed_server">Atsisiuntimo serveris atsakė klaida (HTTP %1$s). Bandykite dar kartą po kurio laiko. Jei nustatymuose nustatėte „GitHub“ veidrodinį serverį dalyje Nustatymai › Privatumas › Atsisiuntimai, pabandykite be jo.</string>
+    <string name="common_module_failed_wrong_file">Šiam veiksmui reikalinga dalis buvo atsisiųsta, tačiau tai nebuvo tikėtinas failas, todėl jis buvo ištrintas. Bandykite dar kartą. Jei tai kartojasi, išvalykite „GitHub“ veidrodinį serverį skiltyje Nustatymai › Privatumas › Atsisiuntimai arba išbandykite kitą tinklą.</string>
     <string name="common_more">Daugiau</string>
     <string name="common_next">Kitas</string>
     <string name="common_none">Nėra</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Atsisiuntimai</string>
     <string name="common_notify_channel_keyboard_body">Nuolatinis įrašas skydelyje, skirtas klaviatūrai rodyti ir atsegti. Tik tada, kai ją įjungiate.</string>
     <string name="common_notify_channel_keyboard_title">Klaviatūros valdikliai</string>
+    <string name="common_notify_channel_missed_body">Skambėjęs žadintuvas, į kurį niekas neatsiliepė. Jis liks tol, kol jį nubrauksite.</string>
+    <string name="common_notify_channel_missed_title">Praleisti žadintuvai</string>
     <string name="common_notify_channel_send_body">Failų siuntimo įrankis baigė įkėlimą arba atsisiuntimą, kol klaviatūra buvo paslėpta; pateikiama nuoroda kopijavimui ir netoliese esančio įrenginio atsiųstas failas.</string>
     <string name="common_notify_channel_send_title">Failų siuntimas ir gavimas</string>
+    <string name="common_notify_channel_snoozed_body">Atidėtas žadintuvas su laiku, kada jis vėl suskambės, ir mygtuku, kuris baigia atidėjimą.</string>
+    <string name="common_notify_channel_snoozed_title">Atidėti žadintuvai</string>
     <string name="common_notify_channel_stopwatch_body">Chronometras jam veikiant arba esant pristabdytam, su ratų, pristabdymo ir nustatymo iš naujo mygtukais.</string>
     <string name="common_notify_channel_stopwatch_title">Chronometras</string>
     <string name="common_notify_channel_updates_body">Nauja versija, kurią reikia įdiegti, laukiantis naujinimas, kurį reikia įdiegti, ir patvirtinimas, kai vienas iš jų bus įdiegtas.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Pritaikymo neįgaliesiems paslauga padalytam ekranui</string>
     <string name="common_special_access_system_buttons_body">„Android“ leidžia kitai programai daryti ekrano kopiją, grįžti atgal arba atidaryti naujausias programas, programų stalčių, pranešimų skydelį ar greituosius nustatymus tik per pritaikymo neįgaliesiems paslaugą. Įjungus šią paslaugą, ekrano kopijos įrankis ir plaukiojantis mygtukas paspaudžia šiuos sistemos mygtukus už jus – tuos pačius, kuriuos turi pati „Android“ naršymo ir užsklandos sistema. Ekrano kopija išsaugoma ten, kur patenka visos ekrano kopijos. Paslauga jokiu kitu metu nieko nedaro. Ji neskaito ekrano, stebi jūsų spausdinamą tekstą ir nieko neišsaugo. „Android“ pritaikymo neįgaliesiems ekranas įspėja apie viską, ką tokia paslauga galėtų padaryti. Ši paslauga sistemos mygtuką paspaudžia tik tada, kai to paprašote.</string>
     <string name="common_special_access_system_buttons_title">Pritaikymo neįgaliesiems paslauga sisteminiams mygtukams</string>
+    <string name="common_special_access_touch_mouse_body">Jutiklinio kilimėlio įrankio pelės režimas nubrėžia žymeklį virš programos ir spustelėja ten, kur jis rodo. „Android“ leidžia kitai programai liesti ekraną už jus tik per pritaikymo neįgaliesiems paslaugą, nebent klaviatūrai nustatytas „Shizuku“ arba root teises. Įjungus šią paslaugą, paspaudimas, slinkimas ar vilkimas jutikliniame kilimėlyje virsta bakstelėjimu, braukimu ar palaikymu žymeklio vietoje, o kitu metu paslauga nieko nedaro. Ji neskaito ekrano, neseka to, ką rašote, ir nieko nesaugo: klaviatūra jau žino, kur yra jos paties žymeklis. „Android“ pritaikymo neįgaliesiems ekranas įspėja apie viską, ką tokia paslauga galėtų padaryti. Ši paslauga liečia ekraną tik ten, kur nurodote, kai spustelėjate.</string>
+    <string name="common_special_access_touch_mouse_title">Jutiklinio pelės žymeklio pritaikymo neįgaliesiems paslauga</string>
     <string name="common_special_access_usage_body">Naudojant prieigą, klaviatūra įrašo, kuri programa buvo atidaryta, kai ką nors nukopijavote. Ji parodo tą programą, kai paspaudžiate ir palaikote iškarpą. Klaviatūra nuskaito priekinę programą tik kopijavimo momentu. Ji neskaito jūsų istorijos ar laiko, praleisto programoje. Klaviatūra išsaugo atsakymą kartu su iškarpa tik jūsų įrenginyje. Niekas apie jūsų programų naudojimą nepalieka jūsų įrenginio. Šis nustatymas yra neprivalomas. Jis išlieka išjungtas, kol jį įjungsite.</string>
     <string name="common_special_access_usage_title">Naudojimo prieiga iškarpinės šaltinio programoms</string>
     <string name="common_type_setting_value_desc">Įveskite %1$s reikšmę</string>

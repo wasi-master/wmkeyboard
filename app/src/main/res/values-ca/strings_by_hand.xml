@@ -11,4 +11,7 @@
     <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
     <string name="spell_checker_name">Teclat WM</string>
     <string name="tooldetail_media_klipy_label">Clau API de KLIPY</string>
+    <string name="invite_mobilizon_url_title">Instància de Mobilizon</string>
+    <string name="launcherappicons_source_own">La seva pròpria drecera</string>
+    <string name="typing_glide_loop_strength_subtitle">Com és que un cercle en una tecla compta per a l\'ortografia singular</string>
 </resources>

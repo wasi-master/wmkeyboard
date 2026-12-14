@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Os caracteres que a tecla AltGr digita em um computador estão disponíveis ao pressionar e segurar as mesmas teclas.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -149,6 +151,10 @@
     <string name="core_lang_repair_delete_key_added">A camada de letras não tinha tecla de exclusão. O aplicativo adicionou uma.</string>
     <string name="core_lang_repair_enter_key_added">A camada de letras não tinha uma tecla Enter. O aplicativo adicionou uma.</string>
     <string name="core_lang_repair_field_key_deleted">O aplicativo excluiu um componente de painel da camada %1$s. Componentes só funcionam em um layout de painel.</string>
+    <string name="core_lang_repair_group_bad_name">O grupo de caracteres %1$s tem um nome com caracteres diferentes de letras, dígitos, _ e -. O aplicativo o removeu.</string>
+    <string name="core_lang_repair_group_empty">O grupo de caracteres %1$s não tinha caracteres. O aplicativo o removeu.</string>
+    <string name="core_lang_repair_group_trimmed">O grupo de caracteres %1$s tinha %2$d caracteres. O aplicativo mantém os primeiros %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">O esquema tinha %1$d grupos de caracteres. A aplicação mantém os primeiros %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Uma tecla na camada %1$s representa %2$s. O aplicativo fez com que ela digitasse %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Uma tecla na camada %1$s listou %2$s como as letras que ela representa. Essas não são letras, então o aplicativo a tornou uma tecla comum.</string>
     <string name="core_lang_repair_key_span_clamped">Uma tecla na camada %1$s cobria %2$d linhas. O aplicativo a fez cobrir %3$d.</string>
@@ -160,10 +166,22 @@
         <item quantity="one">Uma linha na camada %1$s tinha %2$d tecla. O aplicativo mantém a primeira %3$d.</item>
         <item quantity="other">Uma linha na camada %1$s tinha %2$d teclas. O aplicativo mantém as primeiras %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Algumas páginas de linhas extras na camada %1$s foram removidas. A linha delas desapareceu, tem uma tecla alta ou a página não continha teclas.</string>
     <string name="core_lang_repair_row_scaled">Uma linha na camada %1$s tinha %2$s unidades de largura. A aplicação tornou as teclas mais pequenas para que a linha caiba.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">A camada %1$s tinha %2$d linha. O aplicativo mantém as primeiras %3$d.</item>
         <item quantity="other">A camada %1$s tinha %2$d linhas. O aplicativo mantém as primeiras %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">A regra de escrita %1$d tem %2$s, que não nomeia um grupo. A aplicação removeu a regra.</string>
+    <string name="core_lang_repair_rule_empty">A regra de digitação %1$d não tinha padrão. O aplicativo a removeu.</string>
+    <string name="core_lang_repair_rule_no_slot">A regra de digitação %1$d escreve %2$s, o qual o seu padrão não corresponde. O aplicativo removeu a regra.</string>
+    <string name="core_lang_repair_rule_set_unknown">Esta versão do aplicativo não possui um conjunto de regras chamado %1$s. O aplicativo o removeu do layout.</string>
+    <string name="core_lang_repair_rule_too_long">A regra de digitação %1$d correspondeu a mais de %2$d caracteres. O aplicativo a removeu.</string>
+    <string name="core_lang_repair_rule_uneven_map">A regra de digitação %1$d mapeia %2$s, e o primeiro grupo tem menos caracteres que o segundo. O aplicativo removeu a regra.</string>
+    <string name="core_lang_repair_rule_unknown_group">A regra de digitação %1$d usa o grupo %2$s, que o layout não possui. O aplicativo removeu a regra.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">O layout tinha %1$d regra de digitação. O aplicativo mantém as primeiras %2$d.</item>
+        <item quantity="other">O layout tinha %1$d regras de digitação. O aplicativo mantém as primeiras %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">A camada de letras não tinha uma tecla de espaço. O aplicativo adicionou uma.</string>
     <string name="core_lang_repair_unknown_key_deleted">O aplicativo excluiu uma tecla na camada %1$s. Sua ação \"%2$s\" é desconhecida.</string>

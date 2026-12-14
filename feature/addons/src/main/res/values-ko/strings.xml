@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">지금 이 글꼴로 이모지를 그릴까요?</string>
     <string name="faddons_apply_icon_pack_question">지금 키보드에서 해당 아이콘을 사용할까요?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">이 애드온은 해당 유형의 제한 용량인 %1$d MB보다 큽니다.</string>
     <string name="faddons_error_no_words">앱이 해당 파일에서 단어를 읽을 수 없습니다.</string>
     <string name="faddons_error_not_a_plugin">해당 파일은 WM Keyboard 플러그인이 아닙니다.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d개의 템플릿이 제외되었습니다. 팩에 파일이 없거나 텍스트 레이어가 없습니다.</item>
+        <item quantity="other">%1$d개의 템플릿이 제외되었습니다. 팩에 파일이 없거나 텍스트 레이어가 없습니다.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">이 사전은 어떤 언어용인지 명시되어 있지 않습니다.</string>
     <string name="faddons_install_error_dictionary_not_saved">앱이 사전을 저장할 수 없습니다.</string>
+    <string name="faddons_install_error_dyn_pack_failed">앱이 동적 스티커 팩을 저장하지 못했습니다.</string>
     <string name="faddons_install_error_icon_pack_unreadable">앱이 아이콘 팩을 읽을 수 없습니다.</string>
     <string name="faddons_install_error_keywords_no_language">이 팩은 어떤 언어용인지 명시되어 있지 않습니다.</string>
     <string name="faddons_install_error_keywords_not_saved">앱이 키워드 팩을 저장할 수 없습니다.</string>
     <string name="faddons_install_error_keywords_too_large">해당 키워드 팩이 너무 커서 가져올 수 없습니다.</string>
+    <string name="faddons_install_error_no_dyn_templates">해당 파일에 동적 스티커 템플릿이 없습니다. 템플릿은 텍스트 레이어가 포함된 Lottie 애니메이션입니다.</string>
     <string name="faddons_install_error_no_keywords">앱이 해당 파일에서 이모지 키워드를 읽을 수 없습니다.</string>
     <string name="faddons_install_error_no_stickers">앱이 해당 팩에서 스티커를 읽을 수 없습니다. %1$s</string>
     <string name="faddons_install_error_not_a_layout">해당 파일은 WM 키보드 레이아웃이 아닙니다.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">해당 스니펫 팩이 비어 있습니다.</string>
     <string name="faddons_install_error_sound_pack_read">앱이 이 사운드 팩을 읽을 수 없습니다.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">앱에서 스티커 팩을 읽을 수 없습니다.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">동적 스티커 팩의 최대 개수에 도달했습니다.</string>
     <string name="faddons_install_error_too_many_fonts">설치된 폰트의 최대 개수에 도달했습니다.</string>
     <string name="faddons_install_error_too_many_icon_packs">아이콘 팩 최대 개수에 도달했습니다.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">해당 팩에서 단어를 읽어올 수 없습니다.</string>
     <string name="faddons_install_error_vocab_not_a_pack">해당 파일은 어휘 팩이 아닙니다.</string>
     <string name="faddons_install_error_vocab_too_large">이 어휘 팩은 앱에서 허용하는 크기보다 큽니다.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">해당 파일은 동적 스티커 팩이 아닙니다.</string>
     <string name="faddons_preview_error_no_preview">앱에서 이 애드온을 미리 볼 수 없습니다.</string>
     <string name="faddons_preview_error_not_espanso_pack">해당 파일은 Espanso 패키지 또는 매치 파일이 아닙니다.</string>
     <string name="faddons_preview_error_not_keyword_pack">해당 파일은 이모지 키워드 팩이 아닙니다.</string>

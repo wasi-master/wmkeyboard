@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">এখন এটি দিয়ে ইমোজি আঁকবেন?</string>
     <string name="faddons_apply_icon_pack_question">এখন কিবোর্ডে এর আইকনগুলো ব্যবহার করবেন?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">এই অ্যাড-অনটি তার ধরনের জন্য নির্ধারিত %1$d মেগাবাইটের সীমা অতিক্রম করেছে।</string>
     <string name="faddons_error_no_words">অ্যাপটি সেই ফাইল থেকে কোনো শব্দ পড়তে পারেনি।</string>
     <string name="faddons_error_not_a_plugin">ফাইলটি কোনো ডাব্লিউএম কীবোর্ড প্লাগইন নয়।</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$dটি টেমপ্লেট বাদ দেওয়া হয়েছিল। প্যাকটিতে এর ফাইল অনুপস্থিত রয়েছে বা কোনো টেক্সট লেয়ার নেই।</item>
+        <item quantity="other">%1$dটি টেমপ্লেট বাদ দেওয়া হয়েছিল। প্যাকটিতে সেগুলির ফাইল অনুপস্থিত রয়েছে বা কোনো টেক্সট লেয়ার নেই।</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">এই অভিধানটি কোন ভাষার জন্য তা উল্লেখ করা নেই।</string>
     <string name="faddons_install_error_dictionary_not_saved">অ্যাপটি ডিকশনারিটি সংরক্ষণ করতে পারেনি।</string>
+    <string name="faddons_install_error_dyn_pack_failed">অ্যাপটি গতিশীল স্টিকার প্যাক সংরক্ষণ করতে পারেনি।</string>
     <string name="faddons_install_error_icon_pack_unreadable">অ্যাপটি আইকন প্যাকটি পড়তে পারেনি।</string>
     <string name="faddons_install_error_keywords_no_language">এই প্যাকটি বলে না যে এটি কোন ভাষার জন্য।</string>
     <string name="faddons_install_error_keywords_not_saved">অ্যাপটি কিউওয়ার্ড প্যাকটি সংরক্ষণ করতে পারেনি।</string>
     <string name="faddons_install_error_keywords_too_large">সেই কিওয়ার্ড প্যাকটি ইমপোর্ট করার জন্য খুব বড়।</string>
+    <string name="faddons_install_error_no_dyn_templates">ওই ফাইলে কোনো ডাইনামিক স্টিকার টেমপ্লেট নেই। একটি টেমপ্লেট হলো একটি টেক্সট লেয়ার সহ একটি লটি অ্যানিমেশন।</string>
     <string name="faddons_install_error_no_keywords">অ্যাপটি সেই ফাইল থেকে কোনো ইমোজি কিওয়ার্ড পড়তে পারেনি।</string>
     <string name="faddons_install_error_no_stickers">অ্যাপটি সেই প্যাক থেকে কোনো স্টিকার পড়তে পারেনি। %1$s</string>
     <string name="faddons_install_error_not_a_layout">ফাইলটি কোনো WM কিবোর্ড লেআউট নয়।</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">সেই স্নিপেট প্যাকটি খালি।</string>
     <string name="faddons_install_error_sound_pack_read">অ্যাপটি এই সাউন্ড প্যাকটি পড়তে পারে না।</string>
     <string name="faddons_install_error_sticker_pack_unreadable">অ্যাপটি স্টিকার প্যাকটি পড়তে পারেনি।</string>
+    <string name="faddons_install_error_too_many_dyn_packs">আপনি ডায়নামিক স্টিকার প্যাকের সর্বোচ্চ সীমাতে পৌঁছে গেছেন।</string>
     <string name="faddons_install_error_too_many_fonts">আপনি ইনস্টল করা ফন্টের সর্বোচ্চ সীমায় পৌঁছে গেছেন।</string>
     <string name="faddons_install_error_too_many_icon_packs">আপনি আইকন প্যাকের সর্বোচ্চ সংখ্যায় পৌঁছেছেন।</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">অ্যাপটি সেই প্যাক থেকে কোনো শব্দ পড়তে পারেনি।</string>
     <string name="faddons_install_error_vocab_not_a_pack">ফাইলটি কোনো ভোকাবুলারি প্যাক নয়।</string>
     <string name="faddons_install_error_vocab_too_large">এই ভোকাবুলারি প্যাকটি অ্যাপের গ্রহণযোগ্য সীমার চেয়ে বড়।</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">ফাইলটি কোনো ডাইনামিক স্টিকার প্যাক নয়।</string>
     <string name="faddons_preview_error_no_preview">অ্যাপটি এই অ্যাড-অনটির পূর্বরূপ দেখাতে পারে না।</string>
     <string name="faddons_preview_error_not_espanso_pack">ফাইলটি কোনো Espanso প্যাকেজ বা ম্যাচ ফাইল নয়।</string>
     <string name="faddons_preview_error_not_keyword_pack">সেই ফাইলটি কোনো ইমোজি কিওয়ার্ড প্যাক নয়।</string>

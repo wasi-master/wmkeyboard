@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Izinhlamvu ezithayishwa ukhiye we-AltGr kukhompyutha zitholakala ngokucindezela nokubamba okhiye abafanayo.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -149,6 +151,10 @@
     <string name="core_lang_repair_delete_key_added">Ungqimba lwezinhlamvu lwalungenaso isikhi sokususa. Uhlelo lokusebenza lungeze esisodwa.</string>
     <string name="core_lang_repair_enter_key_added">Ungqimba lwezinhlamvu lwalungenaso isihluthulelo sokungena (enter key). Uhlelo lokusebenza lungeze esisodwa.</string>
     <string name="core_lang_repair_field_key_deleted">Uhlelo lokusebenza lususe ingxenye yephaneli kusendlalelo se-%1$s. Izingxenye zisebenza kuphela kusakhiwo sephaneli.</string>
+    <string name="core_lang_repair_group_bad_name">Iqembu lezinhlamvu %1$s linegama elinezinhlamvu ezingezona izinhlamvu, izinombolo, _ kanye -. Uhlelo lokusebenza lulisusile.</string>
+    <string name="core_lang_repair_group_empty">Iqoqo lezinhlamvu %1$s belingenazo izinhlamvu. Uhlelo lokusebenza lulisusile.</string>
+    <string name="core_lang_repair_group_trimmed">Iqembu lezinhlamvu %1$s belinezinhlamvu ezingu-%2$d. Uhlelo lokusebenza lugcina ekuqaleni ezingu-%3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Isakhiwo sasingamaqembu ezinhlamvu angu-%1$d. Uhlelo lokusebenza lugcina ezokuqala ezingu-%2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Ukhiye kusendlalelo se-%1$s umela u-%2$s. Uhlelo lokusebenza lwenze ukuthi lube uhlobo lwe-%3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Ukhiye kusendlalelo %1$s ufake %2$s njengezinhlamvu ezimele wona. Lezo akuzona izinhlamvu, ngakho uhlelo lwenze ukuthi ube ukhiye ojwayelekile.</string>
     <string name="core_lang_repair_key_span_clamped">Ukhiye kusendlalelo sika-%1$s uhlanganise imigqa engu-%2$d. Uhlelo lokusebenza lwenze ukuthi luhlanganise engu-%3$d.</string>
@@ -160,10 +166,22 @@
         <item quantity="one">Ulayini kusendlalelo se-%1$s wawunokhiye ongu-%2$d. Uhlelo lokusebenza lugcina owokuqala ongu-%3$d.</item>
         <item quantity="other">Ulayini kusendlalelo se-%1$s wawunokhiye abangu-%2$d. Uhlelo lokusebenza lugcina abangu-%3$d bokuqala.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Amanye amakhasi emizila engeziwe kungqimba lwe-%1$s asusiwe. Umugqa wawo awusekho, unokhiye omude, noma ikhasi lalingenazo izinkinobho.</string>
     <string name="core_lang_repair_row_scaled">Ulayini kusendlalelo sika-%1$s wawubanzi ngamayunithi angu-%2$s. Uhlelo lokusebenza lwenze okhiye baba bancane ukuze ulayini ulingane.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Ungqimba lwe-%1$s belunomugqa ongu-%2$d. Uhlelo lokusebenza lugcina owokuqala ongu-%3$d.</item>
         <item quantity="other">Ungqimba lwe-%1$s belunemigqa engu-%2$d. Uhlelo lokusebenza lugcina eyokuqala engu-%3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Umthetho wokuthayipha %1$d une-%2$s, ongaliqambi iqembu. Uhlelo lokusebenza lususile umthetho.</string>
+    <string name="core_lang_repair_rule_empty">Umthetho wokuthayipha %1$d awunalo iphethini. Uhlelo lokusebenza lulisusile.</string>
+    <string name="core_lang_repair_rule_no_slot">Umthetho wokuthayipha %1$d ubhala emuva %2$s, okungafani neephethini yayo. Uhlelo lokusebenza lususile lo mthetho.</string>
+    <string name="core_lang_repair_rule_set_unknown">Le nguqulo yohlelo lokusebenza ayinayo imithetho ebizwa nge-%1$s. Uhlelo lokusebenza luyikhiphile ekwakhiweni.</string>
+    <string name="core_lang_repair_rule_too_long">Umthetho wokuthayipha %1$d uhambisana nezinhlamvu ezingaphezu kuka-%2$d. Uhlelo lokusebenza lukuqothulile lokho.</string>
+    <string name="core_lang_repair_rule_uneven_map">Umthetho wokuthayipha %1$d uhlela %2$s, futhi iqembu lokuqala linezinhlamvu ezimbalwa kunesibili. Uhlelo lokusebenza lususile lo mthetho.</string>
+    <string name="core_lang_repair_rule_unknown_group">Umthetho wokuthayipha %1$d usebenzisa iqembu %2$s, elingekho kusakhiwo. Uhlelo lokusebenza lususile umthetho.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Isakhiwo sasiyithende elilodwa lokuthayipha. Uhlelo lokusebenza lugcina elokuqala %2$d.</item>
+        <item quantity="other">Isakhiwo sasingemithetho yokuthayipha engu-%1$d. Uhlelo lokusebenza lugcina eyokuqala %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Ungqimba lwezinhlamvu lwalungenaso isikhala. Uhlelo lokusebenza lungeze esisodwa.</string>
     <string name="core_lang_repair_unknown_key_deleted">Uhlelo lokusebenza lususe ukhiye kusendlalelo sika-%1$s. Isenzo sawo esithi \"%2$s\" asaziwa.</string>

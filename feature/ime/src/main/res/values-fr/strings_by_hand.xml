@@ -7,4 +7,10 @@
     <string name="ime_gif_need_key_body">L\'outil GIF nécessite une clé API de KLIPY ou GIPHY. Les deux clés sont gratuites. Ajoutez une clé dans les paramètres de cet outil.</string>
     <string name="ime_sticker_need_key_body">L\'outil d\'autocollants nécessite une clé API de KLIPY ou GIPHY. Les deux clés sont gratuites. Ajoutez une clé dans les paramètres de cet outil.</string>
     <string name="ime_sticker_no_packs_empty">Aucun pack d\'autocollants pour le moment. Créez un pack dans les paramètres. Vous pouvez également appuyer longuement sur un autocollant de KLIPY ou GIPHY pour l\'enregistrer ici.</string>
+    <string name="ime_applet_copied">Copié</string>
+    <string name="ime_board_notice_sent">Envoyé au tableau</string>
+    <string name="ime_kde_notify_paused_device_forever">Avec %1$s, jusqu\'à ce que vous repreniez</string>
+    <string name="ime_symbols_unicode_search_hint">Un nom ou un code : flèche, U+2192</string>
+    <string name="ime_todo_chip_done_desc">Terminé</string>
+    <string name="ime_translate_offline_import_body">Cette version hors ligne ne peut pas télécharger. Pour traduire cela, récupérez ces éléments sur un autre appareil et importez-les : %1$s. Ouvrez Paramètres › Outils › Traduction › Fournisseurs › Sur l\'appareil (Traductions Firefox).</string>
 </resources>

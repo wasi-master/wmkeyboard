@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">Доставчикът на AI завърши отговора с грешка</string>
     <string name="ftools_ai_tool_bad_choice">„%1$s“ не е сред: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">„%1$s“ не е език, който преводачът познава. Използвайте езиков код като en, bn или fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" не е единица, която конверторът разпознава.</string>
     <string name="ftools_ai_tool_weather_no_place">Не е посочено място и потребителят не е запазил такова в инструмента за времето. Попитайте потребителя кое място има предвид.</string>
+    <string name="ftools_mcp_auth_no_pkce">Услугата за влизане на този сървър не предлага сигурното влизане (PKCE), от което се нуждае клавиатурата.</string>
+    <string name="ftools_mcp_auth_no_registration">Услугата за вход на този сървър приема само предварително регистрирани в нея приложения. Ако тя издава токени или ключове, вместо това добавете такъв като заглавка.</string>
+    <string name="ftools_mcp_auth_no_server">Този сървър изисква влязане в профил, но услугата за влязане не беше намерена.</string>
+    <string name="ftools_mcp_auth_not_needed">Този сървър не поиска влизане. Ако изисква токен или ключ, добавете го като заглавка.</string>
+    <string name="ftools_mcp_confirm_title">Сървърът пита</string>
     <string name="ftools_mcp_declined">Потребителят не разреши това извикване. Не извиквайте този инструмент отново в този отговор. Отговорете без него и кажете какво не сте могли да направите.</string>
     <string name="ftools_mcp_empty">Инструментът се изпълни и не върна нищо.</string>
+    <string name="ftools_mcp_error_needs_input">Сървърът поиска допълнително въвеждане, но клавиатурата все още не може да го предостави.</string>
     <string name="ftools_mcp_error_no_version">Този сървър използва по-нова версия на MCP, отколкото клавиатурата разпознава.</string>
     <string name="ftools_mcp_error_not_mcp">Този адрес не отговори като MCP сървър. Проверете адреса и типа.</string>
     <string name="ftools_mcp_error_server">Сървърът изпрати грешка: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Този сървър изисква влизане, което клавиатурата все още не поддържа. Ако сървърът предоставя токени или ключове, добавете един като заглавна част.</string>
+    <string name="ftools_mcp_input_question">Инструментът %1$s се нуждае от допълнителна информация от потребителя, преди да може да завърши.\n\n      %2$s\n\n      Попитайте потребителя за това в отговора си и не го попълвайте сами. След като отговорят, извикайте %1$s отново със същите аргументи плюс „_mcp_input“: %3$s, като поставите техните отговори на мястото на стойностите. Ако кажат не, поставете „decline“ на мястото на обекта.</string>
     <string name="ftools_mcp_omitted">[инструментът също върна съдържание, което не можете да прочетете тук: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Отваряне на страница за сървъра</string>
     <string name="ftools_mcp_reason_declined">Не сте го разрешили</string>
     <string name="ftools_mcp_reason_stopped">Спряно преди изпълнение</string>
     <string name="ftools_mcp_reason_tool_error">Инструментът съобщи за грешка</string>
+    <string name="ftools_mcp_sampling_title">Сървърът моли вашия AI да пише</string>
     <string name="ftools_mcp_stopped">Извикването беше отменено, преди да се изпълни.</string>
     <string name="ftools_mcp_tool_error">Инструментът съобщи за грешка: %1$s</string>
     <string name="ftools_mcp_truncated">[отговорът продължава след тази точка и беше отрязан]</string>

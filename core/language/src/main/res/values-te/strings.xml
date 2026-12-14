@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">కంప్యూటర్‌లో AltGr కీ టైప్ చేసే అక్షరాలు అదే కీలను నొక్కి పట్టుకోవడం ద్వారా వస్తాయి.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">అక్షరాల లేయర్‌లో డిలీట్ కీ లేదు. యాప్ ఒకదాన్ని జోడించింది.</string>
     <string name="core_lang_repair_enter_key_added">అక్షరాల లేయర్‌లో ఎంటర్ కీ లేదు. యాప్ ఒకదాన్ని జోడించింది.</string>
     <string name="core_lang_repair_field_key_deleted">%1$s లేయర్ నుండి ఒక ప్యానెల్ కాంపోనెంట్‌ను యాప్ తొలగించింది. కాంపోనెంట్‌లు ప్యానెల్ లేఅవుట్‌లో మాత్రమే పనిచేస్తాయి.</string>
+    <string name="core_lang_repair_group_bad_name">%1$s క్యారెక్టర్ గ్రూప్‌లో అక్షరాలు, అంకెలు, _ మరియు - కాకుండా ఇతర క్యారెక్టర్లు ఉన్న పేరు ఉంది. యాప్ దాన్ని తొలగించింది.</string>
+    <string name="core_lang_repair_group_empty">%1$s అక్షర సమూహంలో అక్షరాలు లేవు. యాప్ దానిని తీసివేసింది.</string>
+    <string name="core_lang_repair_group_trimmed">అక్షర సమూహం %1$s లో %2$d అక్షరాలు ఉన్నాయి. యాప్ మొదటి %3$d ని ఉంచుతుంది.</string>
+    <string name="core_lang_repair_groups_trimmed">లేఅవుట్‌లో %1$d క్యారెక్టర్ గ్రూప్‌లు ఉన్నాయి. యాప్ మొదటి %2$d ని ఉంచుతుంది.</string>
     <string name="core_lang_repair_key_letters_anchored">%1$s లేయర్‌లోని కీ %2$sని సూచిస్తుంది. యాప్ దానిని %3$s రకంగా మార్చింది.</string>
     <string name="core_lang_repair_key_letters_dropped">%1$s లేయర్‌లోని ఒక కీ %2$sను అది సూచించే అక్షరాలుగా జాబితా చేసింది. అవి అక్షరాలు కావు, కాబట్టి యాప్ దీన్ని సాధారణ కీగా మార్చింది.</string>
     <string name="core_lang_repair_key_span_clamped">%1$s లేయర్‌లోని ఒక కీ %2$d వరుసలను కవర్ చేసింది. యాప్ దానిని %3$d వరుసలను కవర్ చేసేలా చేసింది.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">%1$s లేయర్‌లోని ఒక అడ్డు వరుసలో %2$d కీ ఉంది. యాప్ మొదటి %3$d కీలను ఉంచుతుంది.</item>
         <item quantity="other">%1$s లేయర్‌లోని ఒక అడ్డు వరుసలో %2$d కీలు ఉన్నాయి. యాప్ మొదటి %3$d కీలను ఉంచుతుంది.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">%1$s లేయర్‌లోని కొన్ని అదనపు అడ్డు వరుస పేజీలు తీసివేయబడ్డాయి. వాటి అడ్డు వరుస తొలగించబడింది, పెద్ద కీని కలిగి ఉంది లేదా పేజీలో కీలు లేవు.</string>
     <string name="core_lang_repair_row_scaled">%1$s లేయర్‌లోని ఒక అడ్డు వరుస %2$s యూనిట్ల వెడల్పుతో ఉంది. అడ్డు వరుస సరిపోయేలా యాప్ కీలను చిన్నదిగా చేసింది.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s పొరలో %2$d అడ్డు వరుస ఉంది. యాప్ మొదటి %3$d అడ్డు వరుసలను ఉంచుతుంది.</item>
         <item quantity="other">%1$s పొరలో %2$d అడ్డు వరుసలు ఉన్నాయి. యాప్ మొదటి %3$d అడ్డు వరుసలను ఉంచుతుంది.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">టైపింగ్ నిబంధన %1$d లో %2$s ఉంది, ఇది ఏ సమూహానికి పేరు పెట్టలేదు. యాప్ ఈ నిబంధనను తీసివేసింది.</string>
+    <string name="core_lang_repair_rule_empty">టైపింగ్ నియమం %1$dకి నమూనా లేదు. యాప్ దాన్ని తీసివేసింది.</string>
+    <string name="core_lang_repair_rule_no_slot">టైపింగ్ నిబంధన %1$d %2$sని వెనక్కి రాస్తుంది, దాని నమూనా దీనికి సరిపోలదు. యాప్ నిబంధనను తొలగించింది.</string>
+    <string name="core_lang_repair_rule_set_unknown">యాప్ యొక్క ఈ వెర్షన్‌లో %1$s అనే రూల్ సెట్ లేదు. యాప్ దీన్ని లేఅవుట్ నుండి తీసివేసింది.</string>
+    <string name="core_lang_repair_rule_too_long">టైపింగ్ నియమం %1$d అనునది %2$d అక్షరాల కంటే ఎక్కువగా సరిపోలింది. యాప్ దీన్ని తీసివేసింది.</string>
+    <string name="core_lang_repair_rule_uneven_map">టైపింగ్ నియమం %1$d %2$s ని మ్యాప్ చేస్తుంది మరియు మొదటి సమూహంలో రెండవ దాని కంటే తక్కువ అక్షరాలు ఉన్నాయి. యాప్ ఈ నియమాన్ని తీసివేసింది.</string>
+    <string name="core_lang_repair_rule_unknown_group">టైపింగ్ రూల్ %1$d అనేది లేఅవుట్‌లో లేని %2$s గ్రూప్‌ను ఉపయోగిస్తుంది. యాప్ రూల్‌ను తీసివేసింది.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">లేఅవుట్‌లో %1$d టైపింగ్ రూల్ ఉంది. యాప్ మొదటి %2$d ని ఉంచుతుంది.</item>
+        <item quantity="other">లేఅవుట్‌లో %1$d టైపింగ్ రూల్స్ ఉన్నాయి. యాప్ మొదటి %2$d ని ఉంచుతుంది.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">అక్షరాల లేయర్‌లో స్పేస్ కీ లేదు. యాప్ ఒకదాన్ని జోడించింది.</string>
     <string name="core_lang_repair_unknown_key_deleted">%1$s లేయర్‌లో యాప్ ఒక కీని తొలగించింది. దాని చర్య \"%2$s\" తెలియదు.</string>

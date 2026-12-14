@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Les caractères que la touche AltGr saisit sur un ordinateur sont obtenus par un appui long sur les mêmes touches.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -149,6 +151,10 @@
     <string name="core_lang_repair_delete_key_added">La couche de lettres n\'avait pas de touche de suppression. L\'application en a ajouté une.</string>
     <string name="core_lang_repair_enter_key_added">La couche de lettres n\'avait pas de touche Entrée. L\'application en a ajouté une.</string>
     <string name="core_lang_repair_field_key_deleted">L\'application a supprimé un composant de panneau de la couche %1$s. Les composants ne fonctionnent que dans une disposition de panneau.</string>
+    <string name="core_lang_repair_group_bad_name">Le groupe de caractères %1$s a un nom contenant des caractères autres que des lettres, des chiffres, _ et -. L\'application l\'a supprimé.</string>
+    <string name="core_lang_repair_group_empty">Le groupe de caractères %1$s ne contenait aucun caractère. L\'application l\'a supprimé.</string>
+    <string name="core_lang_repair_group_trimmed">Le groupe de caractères %1$s comportait %2$d caractères. L\'application conserve les %3$d premiers.</string>
+    <string name="core_lang_repair_groups_trimmed">La disposition comportait %1$d groupes de caractères. L\'application conserve les %2$d premiers.</string>
     <string name="core_lang_repair_key_letters_anchored">Une touche dans la couche %1$s représente %2$s. L\'application l\'a fait taper %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Une touche dans la couche %1$s liste %2$s comme les lettres qu\'elle représente. Ce ne sont pas des lettres, donc l\'application en a fait une touche ordinaire.</string>
     <string name="core_lang_repair_key_span_clamped">Une touche de la couche %1$s couvrait %2$d lignes. L\'application l\'a ajustée pour qu\'elle en couvre %3$d.</string>
@@ -160,10 +166,22 @@
         <item quantity="one">Une ligne dans la couche %1$s contenait %2$d touche. L\'application conserve la première %3$d.</item>
         <item quantity="other">Une ligne dans la couche %1$s contenait %2$d touches. L\'application conserve les %3$d premières.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Certaines pages de rangées supplémentaires sur la couche %1$s ont été supprimées. Leur rangée a disparu, possède une touche haute, ou la page ne contenait aucune touche.</string>
     <string name="core_lang_repair_row_scaled">Une ligne dans la couche %1$s mesurait %2$s unités de large. L\'application a réduit la taille des touches pour que la ligne s\'adapte.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">La couche %1$s contenait %2$d ligne. L\'application conserve les %3$d premières.</item>
         <item quantity="other">La couche %1$s contenait %2$d lignes. L\'application conserve les %3$d premières.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">La règle de frappe %1$d contient %2$s, qui ne nomme pas de groupe. L\'application a supprimé la règle.</string>
+    <string name="core_lang_repair_rule_empty">La règle de saisie %1$d n\'avait pas de motif. L\'application l\'a supprimée.</string>
+    <string name="core_lang_repair_rule_no_slot">La règle de frappe %1$d écrit %2$s, ce que son motif ne correspond pas. L\'application a supprimé la règle.</string>
+    <string name="core_lang_repair_rule_set_unknown">Cette version de l\'application ne contient aucun ensemble de règles nommé %1$s. L\'application l\'a retiré de la disposition.</string>
+    <string name="core_lang_repair_rule_too_long">La règle de saisie %1$d correspond à plus de %2$d caractères. L\'application l\'a supprimée.</string>
+    <string name="core_lang_repair_rule_uneven_map">La règle de saisie %1$d associe %2$s, et le premier groupe comporte moins de caractères que le second. L\'application a supprimé la règle.</string>
+    <string name="core_lang_repair_rule_unknown_group">La règle de saisie %1$d utilise le groupe %2$s, que la disposition ne possède pas. L\'application a supprimé la règle.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">La disposition comportait %1$d règle de frappe. L\'application conserve les %2$d premières.</item>
+        <item quantity="other">La disposition comportait %1$d règles de frappe. L\'application conserve les %2$d premières.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">La couche de lettres n\'avait pas de touche espace. L\'application en a ajouté une.</string>
     <string name="core_lang_repair_unknown_key_deleted">L\'application a supprimé une touche dans la couche %1$s. Son action \"%2$s\" est inconnue.</string>

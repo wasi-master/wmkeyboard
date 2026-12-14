@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Οι χαρακτήρες που πληκτρολογεί το πλήκτρο AltGr σε έναν υπολογιστή βρίσκονται στο παρατεταμένο πάτημα των ίδιων πλήκτρων.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Το επίπεδο γραμμάτων δεν είχε πλήκτρο διαγραφής. Η εφαρμογή πρόσθεσε ένα.</string>
     <string name="core_lang_repair_enter_key_added">Το επίπεδο γραμμάτων δεν είχε πλήκτρο enter. Η εφαρμογή πρόσθεσε ένα.</string>
     <string name="core_lang_repair_field_key_deleted">Η εφαρμογή διέγραψε ένα στοιχείο πίνακα από το επίπεδο %1$s. Τα στοιχεία λειτουργούν μόνο σε διάταξη πίνακα.</string>
+    <string name="core_lang_repair_group_bad_name">Η ομάδα χαρακτήρων %1$s έχει όνομα με χαρακτήρες εκτός από γράμματα, ψηφία, _ και -. Η εφαρμογή την αφαίρεσε.</string>
+    <string name="core_lang_repair_group_empty">Η ομάδα χαρακτήρων %1$s δεν είχε χαρακτήρες. Η εφαρμογή την αφαίρεσε.</string>
+    <string name="core_lang_repair_group_trimmed">Η ομάδα χαρακτήρων %1$s είχε %2$d χαρακτήρες. Η εφαρμογή διατηρεί τους πρώτους %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Η διάταξη είχε %1$d ομάδες χαρακτήρων. Η εφαρμογή διατηρεί τις πρώτες %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Ένα πλήκτρο στο επίπεδο %1$s αντιστοιχεί στο %2$s. Η εφαρμογή το έκανε να πληκτρολογεί %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Ένα πλήκτρο στο επίπεδο %1$s ανέφερε το %2$s ως τα γράμματα που αντιπροσωπεύει. Αυτά δεν είναι γράμματα, οπότε η εφαρμογή το μετέτρεψε σε κανονικό πλήκτρο.</string>
     <string name="core_lang_repair_key_span_clamped">Ένα πλήκτρο στο επίπεδο %1$s κάλυπτε %2$d σειρές. Η εφαρμογή το έκανε να καλύπτει %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Μια σειρά στο επίπεδο %1$s είχε %2$d πλήκτρο. Η εφαρμογή διατηρεί τα πρώτα %3$d.</item>
         <item quantity="other">Μια σειρά στο επίπεδο %1$s είχε %2$d πλήκτρα. Η εφαρμογή διατηρεί τα πρώτα %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Ορισμένες επιπλέον σελίδες γραμμών στο επίπεδο %1$s αφαιρέθηκαν. Η γραμμή τους έχει χαθεί, έχει ψηλό πλήκτρο ή η σελίδα δεν είχε πλήκτρα.</string>
     <string name="core_lang_repair_row_scaled">Μια σειρά στο επίπεδο %1$s είχε πλάτος %2$s μονάδες. Η εφαρμογή έκανε τα πλήκτρα μικρότερα ώστε να χωράει η σειρά.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Το επίπεδο %1$s είχε %2$d σειρά. Η εφαρμογή διατηρεί την πρώτη %3$d.</item>
         <item quantity="other">Το επίπεδο %1$s είχε %2$d σειρές. Η εφαρμογή διατηρεί τις πρώτες %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Ο κανόνας πληκτρολόγησης %1$d έχει %2$s, ο οποίος δεν ονομάζει κάποια ομάδα. Η εφαρμογή αφαίρεσε τον κανόνα.</string>
+    <string name="core_lang_repair_rule_empty">Ο κανόνας πληκτρολόγησης %1$d δεν είχε μοτίβο. Η εφαρμογή τον αφαίρεσε.</string>
+    <string name="core_lang_repair_rule_no_slot">Ο κανόνας πληκτρολόγησης %1$d γράφει πίσω %2$s, το οποίο δεν ταιριάζει με το μοτίβο του. Η εφαρμογή αφαίρεσε τον κανόνα.</string>
+    <string name="core_lang_repair_rule_set_unknown">Αυτή η έκδοση της εφαρμογής δεν διαθέτει σύνολο κανόνων που να ονομάζεται %1$s. Η εφαρμογή το αφαίρεσε από τη διάταξη.</string>
+    <string name="core_lang_repair_rule_too_long">Ο κανόνας πληκτρολόγησης %1$d ταιριάζει με περισσότερους από %2$d χαρακτήρες. Η εφαρμογή τον αφαίρεσε.</string>
+    <string name="core_lang_repair_rule_uneven_map">Ο κανόνας πληκτρολόγησης %1$d αντιστοιχίζει το %2$s και η πρώτη ομάδα έχει λιγότερους χαρακτήρες από τη δεύτερη. Η εφαρμογή αφαίρεσε τον κανόνα.</string>
+    <string name="core_lang_repair_rule_unknown_group">Ο κανόνας πληκτρολόγησης %1$d χρησιμοποιεί την ομάδα %2$s, την οποία δεν διαθέτει η διάταξη. Η εφαρμογή αφαίρεσε τον κανόνα.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Η διάταξη είχε %1$d κανόνα πληκτρολόγησης. Η εφαρμογή διατηρεί τους πρώτους %2$d.</item>
+        <item quantity="other">Η διάταξη είχε %1$d κανόνες πληκτρολόγησης. Η εφαρμογή διατηρεί τους πρώτους %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Το επίπεδο γραμμάτων δεν είχε πλήκτρο διαστήματος. Η εφαρμογή πρόσθεσε ένα.</string>
     <string name="core_lang_repair_unknown_key_deleted">Η εφαρμογή διέγραψε ένα πλήκτρο στο επίπεδο %1$s. Η ενέργειά του \"%2$s\" δεν είναι γνωστή.</string>

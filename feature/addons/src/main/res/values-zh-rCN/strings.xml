@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">现在用它绘制表情符号吗？</string>
     <string name="faddons_apply_icon_pack_question">现在在键盘上使用其图标吗？</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">此附加组件的大小超过了其类型 %1$d MB 的限制。</string>
     <string name="faddons_error_no_words">应用无法从该文件中读取任何单词。</string>
     <string name="faddons_error_not_a_plugin">该文件不是 WM 键盘插件。</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">有 %1$d 个模板被忽略。其文件在数据包中缺失或没有文字图层。</item>
+        <item quantity="other">有 %1$d 个模板被忽略。其文件在数据包中缺失或没有文字图层。</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">此词典未说明其对应的语言。</string>
     <string name="faddons_install_error_dictionary_not_saved">应用无法保存词典。</string>
+    <string name="faddons_install_error_dyn_pack_failed">应用无法保存动态贴纸包。</string>
     <string name="faddons_install_error_icon_pack_unreadable">应用无法读取该图标包。</string>
     <string name="faddons_install_error_keywords_no_language">此包未说明其适用的语言。</string>
     <string name="faddons_install_error_keywords_not_saved">应用无法保存关键词包。</string>
     <string name="faddons_install_error_keywords_too_large">该关键词包太大，无法导入。</string>
+    <string name="faddons_install_error_no_dyn_templates">该文件中没有动态贴纸模板。模板是包含文本图层的 Lottie 动画。</string>
     <string name="faddons_install_error_no_keywords">应用无法从该文件中读取任何表情符号关键词。</string>
     <string name="faddons_install_error_no_stickers">应用无法从该包中读取任何贴纸。%1$s</string>
     <string name="faddons_install_error_not_a_layout">该文件不是 WM 键盘布局。</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">该片段包为空。</string>
     <string name="faddons_install_error_sound_pack_read">应用无法读取此音效包。</string>
     <string name="faddons_install_error_sticker_pack_unreadable">应用无法读取该贴纸包。</string>
+    <string name="faddons_install_error_too_many_dyn_packs">您已达到动态贴纸包数量的上限。</string>
     <string name="faddons_install_error_too_many_fonts">您已达到安装字体的最大数量。</string>
     <string name="faddons_install_error_too_many_icon_packs">您已达到图标包的最大数量限制。</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">应用无法从该词库中读取任何单词。</string>
     <string name="faddons_install_error_vocab_not_a_pack">该文件不是词汇包。</string>
     <string name="faddons_install_error_vocab_too_large">此词汇包超过了应用允许的大小。</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">该文件不是动态贴纸包。</string>
     <string name="faddons_preview_error_no_preview">应用无法预览此插件。</string>
     <string name="faddons_preview_error_not_espanso_pack">该文件不是 Espanso 包或匹配文件。</string>
     <string name="faddons_preview_error_not_keyword_pack">该文件不是表情符号关键词包。</string>

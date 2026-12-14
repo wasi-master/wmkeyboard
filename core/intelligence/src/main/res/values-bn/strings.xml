@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">স্টিকার জেনারেটরের ইঞ্জিন ডাউনলোড হয়নি। কানেকশন চেক করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="core_intel_languagetool_error_account">LanguageTool ব্যবহারকারীর নাম এবং API কী গ্রহণ করেনি (HTTP %1$d)।</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">মডেলটির মেমরি শেষ হয়ে গেছে, অথবা এটি ব্যর্থ হয়েছে। একটি ছোট মডেল নির্বাচন করুন।</string>
     <string name="core_intel_llm_engine_error_npu">মডেলটি NPU-তে ব্যর্থ হয়েছে। পরবর্তী প্রচেষ্টায় GPU বা CPU ব্যবহার করা হবে। একটি দীর্ঘ টেক্সট মডেলের NPU বিল্ডের জন্য খুব বেশি হতে পারে।</string>
     <string name="core_intel_llm_engine_error_npu_build_only">আপনার ফোনে এই মডেলের শুধুমাত্র এনপিইউ (NPU) বিল্ডটি আছে এবং শুধুমাত্র এনপিইউ এটি চালাতে পারে। কম্পিউট সেটিংসে এনপিইউ সেট করুন অথবা সেটিংস থেকে মডেলের স্ট্যান্ডার্ড বিল্ডটি ডাউনলোড করুন।</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">এই মডেলের এনপিইউ বিল্ড আপনার ফোনে শুরু হয়নি। এটি MediaTek-এর Neuron %1$s-এর জন্য তৈরি করা হয়েছে এবং এই ফোনের এনপিইউ Neuron %2$s চালায়, তাই এটি এখানে এনপিইউ-তে চলতে পারে না। জিপিইউ বা সিপিইউ-তে মডেলটি ব্যবহার করতে, সেটিংসে এর স্ট্যান্ডার্ড বিল্ড ডাউনলোড করুন।</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">এই মডেলের NPU বিল্ড আপনার ফোনে শুরু হয়নি। GPU বা CPU-তে মডেলটি ব্যবহার করতে, সেটিংস থেকে এর স্ট্যান্ডার্ড বিল্ড ডাউনলোড করুন।</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">কীবোর্ডের NPU অংশটি প্রস্তুত নয়। যদি এটি ডাউনলোড হতে থাকে, তবে কিছুক্ষণ পর আবার চেষ্টা করুন। এখন GPU বা CPU ব্যবহার করতে, সেটিংসে মডেলের স্ট্যান্ডার্ড বিল্ডটি ডাউনলোড করুন।</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">জিপিইউ বা সিপিইউ ব্যবহার করতে, সেটিংস থেকে মডেলের স্ট্যান্ডার্ড বিল্ড ডাউনলোড করুন।</string>
     <string name="core_intel_llm_engine_error_template">এই মডেলের চ্যাট টেমপ্লেটটি পড়া যায়নি। মডেলের অন্য কোনো GGUF ফাইল ব্যবহার করে দেখুন।</string>
     <string name="core_intel_llm_engine_error_too_long">এই মডেলের জন্য টেক্সটটি খুব দীর্ঘ। ছোট টেক্সট ব্যবহার করুন অথবা সেটিংসে কনটেক্সট সাইজ বাড়ান।</string>
     <string name="core_intel_llm_engine_error_vision">এই মডেলটি ছবি পড়তে পারে না। জেম্মা ৪ পারে।</string>
+    <string name="core_intel_llm_litert_unavailable">এই বিল্ডটি শুধুমাত্র GGUF মডেল চালায়। অন-ডিভাইস AI-এর অধীনে একটি GGUF মডেল বেছে নিন।</string>
     <string name="core_intel_llm_llama_missing">এই বিল্ডটি GGUF মডেল চালাতে পারে না: llama.cpp অংশটি অনুপস্থিত।</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">ডিপসিক আর১ (DeepSeek R1)-এর রিজনার বা যুক্তির ওপর প্রশিক্ষিত একটি ছোট মডেল। এটি উত্তর দেওয়ার আগে চিন্তা করে, যার কারণে এটি দ্রুত রিরাইট করার জন্য ধীরগতির হতে পারে।</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">পূর্ববর্তী প্রজন্মের একটি ছোট জেম্মা। এটি ভালো মানের এবং ৪কে টোকেনের কনটেক্সট সাপোর্ট করে।</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">গুগলের সবচেয়ে ছোট জেম্মা। এটি সব ডিভাইসে দ্রুত কাজ করে।</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">সবচেয়ে নতুন জেম্মা জেনারেশন। এটি আপনার ডিভাইসে সেরা মানের পারফরম্যান্স দেয়।</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">সবচেয়ে বড় মডেল। এটি সবচেয়ে ভালো লেখে, কিন্তু এর জন্য একটি শক্তিশালী ডিভাইস প্রয়োজন।</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">পূর্ববর্তী প্রজন্মের একটি ছোট Gemma। এই ফাইলের জন্য কোনো Hugging Face টোকেনের প্রয়োজন নেই।</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">ফোনের জন্য তৈরি লিকুইড এআই-এর মডেল। এটি দ্রুত উত্তর দেয় এবং এর আকার অনুযায়ী ভালো লেখে।</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI-এর সবচেয়ে ছোট মডেল। এটি একটি সাধারণ ডিভাইসে দ্রুত কাজ করে এবং ছোটখাটো পুনর্লিখনের জন্য ভালো।</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">মেটার ছোট লামা। এটি পরিষ্কার ইংরেজি লেখে এবং নির্দেশাবলী ভালোভাবে অনুসরণ করে।</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">ছোট একটি মডেল যা ছবি এবং স্ক্রীনশটের টেক্স্ট পওয়ার করতে পারে।</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mistral-এর ছোট মডেল। এটি ইউরোপীয় ভাষায় ভালো লেখে এবং ছবি পড়তে পারে। এটির জন্য একটি হাই-এন্ড ডিভাইস প্রয়োজন।</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">ছবি এবং স্ক্রিনশট ভালোভাবে পড়তে পারে, এমনকি সেগুলোর ভেতরের লেখাও। এর জন্য একটি উচ্চ-ক্ষমতাসম্পন্ন ডিভাইস প্রয়োজন। এর লাইসেন্স শুধুমাত্র গবেষণার কাজে ব্যবহারের অনুমতি দেয়।</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">একটি সাম্প্রতিক মাঝারি আকারের মডেল যা উত্তর দেওয়ার আগে চিন্তা করে। এটি চালানোর জন্য একটি মাঝারি মানের ডিভাইস প্রয়োজন।</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">একটি ছোট Qwen3-VL। এটি মাঝারি মানের ডিভাইসে ছবি এবং স্ক্রিনশট পড়তে পারে।</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">ছবি এবং স্ক্রিনশট পড়ে, সেগুলোর ভেতরের পাঠ্যও পড়ে, এবং ভালোভাবে লেখে। এর জন্য একটি হাই-এন্ড ডিভাইসের প্রয়োজন।</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">ছোট এবং দ্রুত। এটি সাধারণ ডিভাইসে দ্রুত রিরাইট করার জন্য ভালো।</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">একটি খুব ছোট মডেল যা ছবি পড়তে পারে। এটি একটি ছবির বর্ণনা দেয়, তবে প্রায়শই স্ক্রিনশটের টেক্সট ভুল পড়ে।</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">নির্দেশনা অনুসরণ এবং টুল ব্যবহারের জন্য Gemma 4 E4B-এর এনভিডিয়ার রিট্রেনিং। শুধুমাত্র পাঠ্য, এবং এর জন্য একটি শক্তিশালী ডিভাইস প্রয়োজন।</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">মাইক্রোসফটের ছোট ফাই। এটি এর আকারের জন্য ভাল লেখে এবং যুক্তি দেখায়, তবে এটি একটি শক্তিশালী ডিভাইসের প্রয়োজন।</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">একটি সাধারণ-উদ্দেশ্যের মডেল যা একটি সাধারণ ডিভাইসেও চলে।</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">এটি 1B-এর নিচের মডেলগুলোর চেয়ে স্পষ্টতই স্মার্ট। এর জন্য একটি মিড-রেঞ্জ ডিভাইসের প্রয়োজন।</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">একটি সাম্প্রতিক ছোট মডেল। এর আকারের তুলনায় গুণমান বেশ ভালো।</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">খুব ছোট এবং দ্রুত। এটি দ্রুত রিরাইটের জন্য ভালো, কিন্তু রিজনিং সীমিত।</string>
     <string name="core_intel_llm_module_confirm">কীবোর্ডের এআই অংশ ডাউনলোড করার আগে গুগল প্লে আপনার সম্মতি চায়। ডব্লিউএম কীবোর্ডের সেটিংস খুলুন এবং এটি জানতে চাইবে।</string>
     <string name="core_intel_llm_module_downloading">কিবোর্ডের এআই অংশটি গুগল প্লে থেকে ডাউনলোড হচ্ছে। কিছুক্ষণ পর আবার চেষ্টা করুন।</string>
+    <string name="core_intel_llm_module_downloading_sized">কিবোর্ডের এআই অংশটি ডাউনলোড হচ্ছে: %1$s এর মধ্যে %2$s। এটি শেষ হলে আবার চেষ্টা করুন।</string>
+    <string name="core_intel_llm_module_failed">গুগল প্লে কিবোর্ডের এআই অংশটি ডাউনলোড করতে পারেনি (ত্রুটি %1$d)। সংযোগ এবং ফাঁকা জায়গা পরীক্ষা করে, আবার চেষ্টা করুন। গিটহাব বিল্ডে প্লে ছাড়াই এটি থাকে।</string>
     <string name="core_intel_llm_module_restart">এআই অংশটি ইনস্টল করা শেষ হয়েছে। এটি ব্যবহার করতে কিবোর্ডটি বন্ধ করে আবার খুলুন।</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: ৪-বিট, সবচেয়ে সহজ লেআউটে। এটি ৪-বিট ফাইল যা একটি স্ন্যাপড্রাগন NPU চালাতে পারে। CPU বা GPU-তে এটি Q4_K_M-এর চেয়ে একটু খারাপ লেখে, যা প্রায় একই আকারের।</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, এই বিন্যাসের জন্য লিকুইড এআই দ্বারা প্রশিক্ষিত, তাই এটি সাধারণ Q4_0-এর চেয়ে মডেলের গুণমান বেশি ধরে রাখে। এটি স্ন্যাপড্রাগন এনপিইউ চালাতে পারে এমন ৪-বিট ফাইল।</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: ৪-বিট, যেখানে সবচেয়ে গুরুত্বপূর্ণ সেখানে আরও বিস্তারিত রাখা হয়েছে। সিপিইউ এবং জিপিউ-তে এর আকারের জন্য সেরা গুণমান এবং স্বাভাবিক পছন্দ। এনপিইউ-তে কম্পিউট সহ এটি সিপিইউ-তে চলে।</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: ৮-বিট, আসল মডেলের কাছাকাছি। ৪-বিট ফাইলের আকারের প্রায় দ্বিগুণ এবং সিপিইউ-তে ধীরগতির। একটি স্ন্যাপড্রাগন এনপিইউ এটি চালাতে পারে।</string>
     <string name="core_intel_llm_tier_experimental_label">পরীক্ষামূলক</string>
     <string name="core_intel_llm_tier_recommended_label">প্রস্তাবিত</string>
     <string name="core_intel_llm_tier_untested_label">পরীক্ষা করা হয়নি</string>
+    <string name="core_intel_nano_error_background">Gemini Nano শুধুমাত্র তখনই উত্তর দেয় যখন সামনে একটি WM কিবোর্ড স্ক্রিন খোলা থাকে। উত্তর সম্পূর্ণ না হওয়া পর্যন্ত এই স্ক্রিনেই থাকুন।</string>
+    <string name="core_intel_nano_error_busy">জেমিনি ন্যানো ব্যস্ত আছে। একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="core_intel_nano_error_other">Gemini Nano উত্তর দিতে পারেনি (AICore ত্রুটি %1$d)।</string>
+    <string name="core_intel_nano_error_quota">অ্যান্ড্রয়েড আপাতত এই অ্যাপের জন্য জেমিনি ন্যানোর উত্তরের সীমা সীমিত করেছে। পরে আবার চেষ্টা করুন।</string>
+    <string name="core_intel_nano_error_space">Gemini Nano ডাউনলোড করার জন্য পর্যাপ্ত ফাঁকা জায়গা নেই।</string>
+    <string name="core_intel_nano_error_too_large">জেমিনি ন্যানোর জন্য এই বার্তাটি অনেক বড়। এটিকে ছোট করুন অথবা নতুন চ্যাট শুরু করুন।</string>
+    <string name="core_intel_nano_error_unavailable">জেমিনি ন্যানো (Gemini Nano) এই ফোনে উপলব্ধ নেই।</string>
+    <string name="core_intel_nano_error_update">Gemini Nano-এর জন্য একটি নতুন অ্যান্ড্রয়েড AICore প্রয়োজন। প্লে স্টোর থেকে AICore আপডেট করুন এবং আবার চেষ্টা করুন।</string>
+    <string name="core_intel_npu_runtime_failed_online">কিবোর্ডের এনপিইউ অংশটি ডাউনলোড হয়নি। সংযোগ পরীক্ষা করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="core_intel_ocr_download_error_http">GitHub সার্ভার ফাইলটি পাঠায়নি। ত্রুটি কোডটি হলো HTTP %1$s।</string>
     <string name="core_intel_ocr_download_error_interrupted">ডাউনলোডের সময় সংযোগ বিচ্ছিন্ন হয়েছে। আবার চেষ্টা করুন।</string>
     <string name="core_intel_ocr_download_error_mismatch">ডাউনলোড করা ফাইলটি প্রত্যাশিত ফাইল নয়। আবার চেষ্টা করুন।</string>

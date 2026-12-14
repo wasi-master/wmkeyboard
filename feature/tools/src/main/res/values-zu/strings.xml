@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">Umhlinzeki we-AI uqede impendulo ngephutha</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" akuyona eyodwa yalezi: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" akulona ulimi umhumushi alwaziyo. Sebenzisa ikhodi yolimi efana ne-en, bn noma fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" akuyona iyunithi eyaziwa isiguquli.</string>
     <string name="ftools_ai_tool_weather_no_place">Ayikho indawo enikeziwe, futhi umsebenzisi akazange alondoloze eyodwa kuthuluzi lesimo sezulu. Buza umsebenzisi ukuthi iyiphi indawo ayishoyo.</string>
+    <string name="ftools_mcp_auth_no_pkce">Insizakalo yokungena yalesi sevula ayinikezi ukungena okuphephile (i-PKCE) okudingwa yikhibhodi.</string>
+    <string name="ftools_mcp_auth_no_registration">Insizakalo yokungena yalesi seva ithatha kuphela izinhlelo zokusebenza ezibhaliswe kuso kusenesikhathi. Uma ikhipha amathokheni noma okhiye, engeza eyodwa njengekhanda esikhundleni salokho.</string>
+    <string name="ftools_mcp_auth_no_server">Leli seva licela ukungena ngemvume, kodwa isevisi yalo yokungena ngemvume ayitholakalanga.</string>
+    <string name="ftools_mcp_auth_not_needed">Le seva ayicelanga ukungena ngemvume. Uma ifuna ithokheni noma ukhiye, yingeze njengekhanda.</string>
+    <string name="ftools_mcp_confirm_title">Iseva iyabuza</string>
     <string name="ftools_mcp_declined">Umsebenzisi akazange avumele lokhu kushaya. Ungaphinde ushayele leli thuluzi kule mpendulo. Phendula ngaphandle kwalo, futhi usho lokho obungakwazi ukukwenza.</string>
     <string name="ftools_mcp_empty">Ithuluzi lisebenze kodwa alibuyisanga lutho.</string>
+    <string name="ftools_mcp_error_needs_input">Iseva icele okwengeziwe okufakiwe, futhi ikhibhodi ayikakwazi ukukunikela okwamanje.</string>
     <string name="ftools_mcp_error_no_version">Le seva isebenzisa inguqulo entsha ye-MCP kunaleyo eyaziwa yikhibhodi.</string>
     <string name="ftools_mcp_error_not_mcp">Leli kheli aliphendulanga njengeseva ye-MCP. Hlola ikheli nohlobo.</string>
     <string name="ftools_mcp_error_server">Iseva ithumele iphutha: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Le seva idinga ukuthi ungene ngemvume, futhi ikhibhodi ayikakwazi ukukwenza lokho. Uma iseva ikhipha amathokheni noma okhiye, engeza eyodwa njengenhloko.</string>
+    <string name="ftools_mcp_input_question">Ithuluzi %1$s lidinga okuningi kumsebenzisi ngaphambi kokuba liqedwe.\n\n      %2$s\n\n      Cela lokhu kumsebenzisi empendulweni yakho, futhi ungakugcwalisi ngokwakho. Uma sebephendulile, shayela u-%1$s futhi ngezimpikiswano ezifanayo kanye \"ne-_mcp_input\": %3$s, nezimpendulo zabo esikhundleni samagugu. Uma besho ukuthi cha, faka \"decline\" esikhundleni sentwana.</string>
     <string name="ftools_mcp_omitted">[ithuluzi liphinde lathumela okuqukethwe ongeke ukufunde lapha: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Vula ikhasi leseva</string>
     <string name="ftools_mcp_reason_declined">Awukuvumelanga</string>
     <string name="ftools_mcp_reason_stopped">Imisiwe ngaphambi kokuba isebenze</string>
     <string name="ftools_mcp_reason_tool_error">Ithuluzi libike iphutha</string>
+    <string name="ftools_mcp_sampling_title">Iseva icela i-AI yakho ukuthi ibhale</string>
     <string name="ftools_mcp_stopped">Ucingo lukhanseliwe ngaphambi kokuba luqale.</string>
     <string name="ftools_mcp_tool_error">Ithuluzi libike iphutha: %1$s</string>
     <string name="ftools_mcp_truncated">[impendulo iyaqhubeka ngale kwaleli phuzu futhi inqunywe]</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">അറോറ</string>
     <string name="core_theme_builtin_berry_label">ബെറി</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">ജലത്തുള്ളി</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">ഓർബ്സ് ഇരുണ്ടത്</string>
     <string name="core_theme_builtin_droplet_orbs_label">ഓർബ്സ്</string>
+    <string name="core_theme_builtin_expressive_dark_label">എക്സ്പ്രസീവ് ഡാർക്ക്</string>
+    <string name="core_theme_builtin_expressive_label">എക്സ്പ്രസീവ്</string>
     <string name="core_theme_builtin_facet_label">ഫാസെറ്റ്</string>
     <string name="core_theme_builtin_forest_label">ഫോറസ്റ്റ്</string>
     <string name="core_theme_builtin_frost_label">ഫ്രോസ്റ്റ്</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">സോഫ്റ്റ്</string>
     <string name="core_theme_builtin_sunset_drift_label">സൺസെറ്റ് ഡ്രിഫ്റ്റ്</string>
     <string name="core_theme_builtin_sunset_label">സൺസെറ്റ്</string>
+    <string name="core_theme_builtin_swell_label">സ്വെൽ</string>
     <string name="core_theme_clink_dropped_effect">ക്ലിങ്കിൽ തീമിന് ചലിക്കുന്ന പശ്ചാത്തലമുണ്ട്. ഈ കീബോർഡ് പശ്ചാത്തലം നിശ്ചലമായി വരയ്ക്കുന്നു.</string>
     <string name="core_theme_clink_dropped_material">ലോഹം, തുണി, ഗ്ലേസ് അല്ലെങ്കിൽ ഉയർന്ന കീ ക്യാപുകൾ പോലെയുള്ള സ്വന്തം ഫിനിഷോടെയാണ് ക്ലിങ്ക് ഈ തീം വരയ്ക്കുന്നത്. ഇവിടെ കീകൾ ഒരു ലളിതമായ ഉപരിതലത്തിൽ അതിന്റെ നിറങ്ങളിലാണ്.</string>
     <string name="core_theme_clink_dropped_pictures">തീം ക്ലിങ്കിൽ ഒരു ചിത്രം ഉപയോഗിക്കുന്നു, എന്നാൽ ഒരു ക്ലിങ്ക് തീം ഫയലിൽ അതിന്റെ ചിത്രങ്ങൾ അടങ്ങിയിട്ടില്ല. തീം എഡിറ്ററിൽ ഒരെണ്ണം ചേർക്കുക.</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">ബ്ലോക്കുകൾ</string>
     <string name="core_theme_family_dot_matrix_label">ഡോട്ട് മാട്രിക്സ്</string>
     <string name="core_theme_family_droplet_label">ഡ്രോപ്ലെറ്റ്</string>
+    <string name="core_theme_family_expressive_label">എക്സ്പ്രസീവ്</string>
     <string name="core_theme_family_frost_label">ഫ്രോസ്റ്റ്</string>
     <string name="core_theme_family_gradient_label">ഗ്രേഡിയന്റുകൾ</string>
     <string name="core_theme_family_ocean_label">നൈറ്റ്‌ഫോൾ</string>

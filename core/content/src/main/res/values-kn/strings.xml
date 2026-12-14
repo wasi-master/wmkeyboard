@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">ನಿಮ್ಮ ಪತ್ತೆ</string>
+    <string name="core_content_clip_entity_custom_tag">ಹೊಂದಿಕೆ</string>
     <string name="core_content_clip_entity_email_label">ಇಮೇಲ್ ವಿಳಾಸ</string>
     <string name="core_content_clip_entity_email_tag">ಇಮೇಲ್</string>
     <string name="core_content_clip_entity_otp_label">ಒನ್-ಟೈಮ್ ಕೋಡ್</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">ಮೋನೋ</string>
     <string name="core_content_selection_macro_chat_strike">ಸ್ಟ್ರೈಕ್</string>
     <string name="core_content_selection_macro_colour">ಬಣ್ಣ</string>
+    <string name="core_content_selection_macro_convert_script">ಸ್ಕ್ರಿಪ್ಟ್ ಪರಿವರ್ತಿಸಿ</string>
     <string name="core_content_selection_macro_copy">ನಕಲಿಸಿ</string>
     <string name="core_content_selection_macro_deepl_write">DeepL ರೈಟ್</string>
     <string name="core_content_selection_macro_digits_latin">ಅಂಕೆಗಳು</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">ಹಂಚಿಕೊಳ್ಳಿ</string>
     <string name="core_content_selection_macro_sms">ಸಂದೇಶ</string>
     <string name="core_content_selection_macro_snippet">ಸ್ನಿಪೆಟ್</string>
+    <string name="core_content_selection_macro_stats">ಎಣಿಕೆ</string>
     <string name="core_content_selection_macro_strip_trackers">ಟ್ರ್ಯಾಕರ್‌ಗಳನ್ನು ತೆಗೆದುಹಾಕಿ</string>
     <string name="core_content_selection_macro_switch_script">ಸ್ಕ್ರಿಪ್ಟ್ ಬದಲಿಸಿ</string>
     <string name="core_content_selection_macro_time_zones">ವಲಯಗಳು</string>
@@ -207,6 +213,7 @@
         <item quantity="one">ಅಪ್ಲಿಕೇಶನ್ ಕೀಬೋರ್ಡ್ ವೀಕ್ಷಿಸಲು ಸಾಧ್ಯವಾಗದ %1$d ಟ್ರಿಗರ್ ಅನ್ನು ತೆಗೆದುಹಾಕಿದೆ. ಅದರ ಸ್ನಿಪ್ಪೆಟ್ ಪಟ್ಟಿಯಲ್ಲಿ ಉಳಿದಿದೆ.</item>
         <item quantity="other">ಅಪ್ಲಿಕೇಶನ್ ಕೀಬೋರ್ಡ್ ವೀಕ್ಷಿಸಲು ಸಾಧ್ಯವಾಗದ %1$d ಟ್ರಿಗರ್‌ಗಳನ್ನು ತೆಗೆದುಹಾಕಿದೆ. ಅವುಗಳ ಸ್ನಿಪ್ಪೆಟ್‌ಗಳು ಪಟ್ಟಿಯಲ್ಲಿ ಉಳಿದಿವೆ.</item>
     </plurals>
+    <string name="core_content_snippet_text_bad_header">==_ನೊಂದಿಗೆ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ ಆದರೆ ಸಂಪೂರ್ಣ ==_ ಟ್ರಿಗರ್ ==_ ಸಾಲು ಅಲ್ಲ. ==_ ನೊಂದಿಗೆ ಪಠ್ಯದ ಸಾಲನ್ನು ಪ್ರಾರಂಭಿಸಲು, ಬದಲಿಗೆ \\==_ ಅನ್ನು ಬರೆಯಿರಿ</string>
     <string name="core_content_snippet_text_bad_pattern">ಮಾದರಿಯನ್ನು ಬಳಸಲಾಗುವುದಿಲ್ಲ: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s %2$s ಆಗಲು ಸಾಧ್ಯವಿಲ್ಲ</string>
     <string name="core_content_snippet_text_before_header">ಮೊದಲ === ಟ್ರಿಗ್ಗರ್ === ಸಾಲಿನ ಮೊದಲು ಪಠ್ಯ. ಒಂದರೊಂದಿಗೆ ಬ್ಲಾಕ್ ಅನ್ನು ಪ್ರಾರಂಭಿಸಿ ಅಥವಾ ಸಾಲನ್ನು # ನಿಂದ ಪ್ರಾರಂಭಿಸಿ</string>

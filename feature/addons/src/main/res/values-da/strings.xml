@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Tegn emoji med den nu?</string>
     <string name="faddons_apply_icon_pack_question">Brug dens ikoner på tastaturet nu?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Denne tilføjelse er større end grænsen på %1$d MB for dens type.</string>
     <string name="faddons_error_no_words">Appen kunne ikke læse nogen ord fra den fil.</string>
     <string name="faddons_error_not_a_plugin">Denne fil er ikke et WM Keyboard-plugin.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d skabelon blev udeladt. Dens fil mangler i pakken eller har intet tekstlag.</item>
+        <item quantity="other">%1$d skabeloner blev udeladt. Deres filer mangler i pakken eller har intet tekstlag.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">Denne ordbog angiver ikke, hvilket sprog den er til.</string>
     <string name="faddons_install_error_dictionary_not_saved">Appen kunne ikke gemme ordbogen.</string>
+    <string name="faddons_install_error_dyn_pack_failed">Appen kunne ikke gemme den dynamiske klistermærkepakke.</string>
     <string name="faddons_install_error_icon_pack_unreadable">Appen kunne ikke læse ikonpakken.</string>
     <string name="faddons_install_error_keywords_no_language">Denne pakke angiver ikke, hvilket sprog den er til.</string>
     <string name="faddons_install_error_keywords_not_saved">Appen kunne ikke gemme nøgleordspakken.</string>
     <string name="faddons_install_error_keywords_too_large">Den nøgleordspakke er for stor til at importere.</string>
+    <string name="faddons_install_error_no_dyn_templates">Filen indeholder ingen dynamiske klistermærkeskabeloner. En skabelon er en Lottie-animation med et tekstdokument.</string>
     <string name="faddons_install_error_no_keywords">Appen kunne ikke læse nogen emoji-nøgleord fra den fil.</string>
     <string name="faddons_install_error_no_stickers">Appen kunne ikke læse nogen klistermærker fra den pakke. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Denne fil er ikke et WM-tastaturlayout.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Den snippet-pakke er tom.</string>
     <string name="faddons_install_error_sound_pack_read">Appen kan ikke læse denne lydpakke.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">Appen kunne ikke læse klistermærkepakken.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Du har nået det maksimale antal dynamiske klistermærkepakker.</string>
     <string name="faddons_install_error_too_many_fonts">Du har nået det maksimale antal installerede skrifttyper.</string>
     <string name="faddons_install_error_too_many_icon_packs">Du har nået det maksimale antal ikonpakker.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">Appen kunne ikke læse nogen ord fra den pakke.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Den fil er ikke en ordforrådspakke.</string>
     <string name="faddons_install_error_vocab_too_large">Denne ordforrådspakke er større, end appen accepterer.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Denne fil er ikke en dynamisk klistermærkepakke.</string>
     <string name="faddons_preview_error_no_preview">Appen kan ikke forhåndsvise dette tilføjelsesprogram.</string>
     <string name="faddons_preview_error_not_espanso_pack">Denne fil er ikke en Espanso-pakke eller match-fil.</string>
     <string name="faddons_preview_error_not_keyword_pack">Denne fil er ikke en emoji-nøgleordspakke.</string>

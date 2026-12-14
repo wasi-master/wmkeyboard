@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">Die Engine des Sticker-Generators konnte nicht heruntergeladen werden. Überprüfen Sie die Verbindung und versuchen Sie es dann erneut.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool hat den Benutzernamen und API-Schlüssel nicht akzeptiert (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">Dem Modell ging der Speicher aus oder es ist fehlgeschlagen. Wählen Sie ein kleineres Modell.</string>
     <string name="core_intel_llm_engine_error_npu">Das Modell ist auf der NPU fehlgeschlagen. Der nächste Versuch verwendet die GPU oder die CPU. Ein langer Text kann für den NPU-Build eines Modells zu viel sein.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Nur der NPU-Build dieses Modells befindet sich auf deinem Telefon, und nur die NPU kann es ausführen. Stelle die Berechnung auf NPU um oder lade den Standard-Build des Modells in den Einstellungen herunter.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">Die NPU-Version dieses Modells wurde auf deinem Telefon nicht gestartet. Sie wurde für MediaTeks Neuron %1$s erstellt, und die NPU dieses Telefons führt Neuron %2$s aus, sodass sie hier nicht auf der NPU ausgeführt werden kann. Um das Modell auf der GPU oder CPU zu verwenden, lade die Standardversion in den Einstellungen herunter.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">Der NPU-Build dieses Modells wurde auf Ihrem Telefon nicht gestartet. Um das Modell auf der GPU oder CPU zu verwenden, laden Sie in den Einstellungen den Standard-Build herunter.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">Der NPU-Teil der Tastatur ist nicht bereit. Wenn er gerade heruntergeladen wird, versuchen Sie es in einem Moment erneut. Um jetzt die GPU oder CPU zu verwenden, laden Sie den Standard-Build des Modells in den Einstellungen herunter.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">Um jetzt die GPU oder CPU zu verwenden, laden Sie den Standard-Build des Modells in den Einstellungen herunter.</string>
     <string name="core_intel_llm_engine_error_template">Die Chat-Vorlage dieses Modells konnte nicht gelesen werden. Versuchen Sie eine andere GGUF-Datei des Modells.</string>
     <string name="core_intel_llm_engine_error_too_long">Der Text ist zu lang für dieses Modell. Verwenden Sie einen kürzeren Text oder erhöhen Sie die Kontextgröße in den Einstellungen.</string>
     <string name="core_intel_llm_engine_error_vision">Dieses Modell kann keine Bilder lesen. Gemma 4 kann das.</string>
+    <string name="core_intel_llm_litert_unavailable">Diese Version führt nur GGUF-Modelle aus. Wählen Sie ein GGUF-Modell unter On-Device-KI aus.</string>
     <string name="core_intel_llm_llama_missing">Dieser Build kann keine GGUF-Modelle ausführen: Der llama.cpp-Teil fehlt.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">Ein kleines Modell, das auf den Überlegungen von DeepSeek R1 trainiert wurde. Es denkt vor der Antwort nach, was es bei schnellen Textanpassungen langsam macht.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">Ein kleines Gemma-Modell der vorherigen Generation. Es bietet gute Qualität und einen Kontext von 4K-Token.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Das kleinste Gemma von Google. Es ist auf allen Geräten schnell.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Die neueste Gemma-Generation. Sie bietet höchste Qualität auf Ihrem Gerät.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Das größte Modell. Es schreibt am besten, erfordert aber ein leistungsstarkes Gerät.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Ein kleines Gemma der vorherigen Generation. Für diese Datei ist kein Hugging Face-Token erforderlich.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Das für Handys entwickelte Modell von Liquid AI. Es antwortet schnell und schreibt für seine Größe gut.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Das kleinste Modell von Liquid AI. Es ist auf einem einfachen Gerät schnell und gut für kurze Überarbeitungen geeignet.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Metas kleines Llama. Es schreibt klares Englisch und befolgt Anweisungen gut.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">Ein kleines Modell, das Bilder und auch den Text in Screenshots lesen kann. Der Bildleser ist ein eigenständiger, großer Download.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mistrals kleines Modell. Es schreibt gut in europäischen Sprachen und kann Bilder lesen. Es benötigt ein High-End-Gerät.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Liest Bilder und Screenshots gut, auch den Text darin. Es benötigt ein High-End-Gerät. Die Lizenz erlaubt nur die Nutzung zu Forschungszwecken.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">Ein aktuelles mittelgroßes Modell, das nachdenkt, bevor es antwortet. Es benötigt ein Mittelklasse-Gerät.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">Ein kleineres Qwen3-VL. Es liest Bilder und Screenshots auf Geräten der Mittelklasse.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Liest Bilder und Screenshots sowie den darin enthaltenen Text und schreibt gut. Dafür ist ein High-End-Gerät erforderlich.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Klein und schnell. Gut geeignet für schnelle Korrekturen auf einem Basis-Gerät.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Ein sehr kleines Modell, das Bilder lesen kann. Es beschreibt ein Bild, liest aber oft den Text in einem Screenshot falsch.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIAs Weiterbildung von Gemma 4 E4B für das Befolgen von Anweisungen und die Nutzung von Werkzeugen. Nur Text, und es benötigt ein leistungsstarkes Gerät.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">Microsofts kleiner Phi. Er schreibt und argumentiert gut für seine Größe, benötigt aber ein leistungsstarkes Gerät.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Ein Allzweckmodell, das auch auf einem einfachen Gerät Platz findet.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">Deutlich intelligenter als Modelle unter 1B. Erfordert ein Mittelklasse-Gerät.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">Ein aktuelles kleines Modell. Die Qualität ist für seine Größe hoch.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Sehr klein und schnell. Gut für schnelle Umschreibungen geeignet, aber die Schlussfolgerungsfähigkeit ist begrenzt.</string>
     <string name="core_intel_llm_module_confirm">Google Play benötigt deine Bestätigung, bevor die KI-Komponente der Tastatur heruntergeladen wird. Öffne die Einstellungen von WM Keyboard, um die Anfrage zu starten.</string>
     <string name="core_intel_llm_module_downloading">Der KI-Teil der Tastatur wird von Google Play heruntergeladen. Versuchen Sie es in einem Moment erneut.</string>
+    <string name="core_intel_llm_module_downloading_sized">Der KI-Teil der Tastatur wird heruntergeladen: %1$s von %2$s. Versuchen Sie es erneut, wenn der Download abgeschlossen ist.</string>
+    <string name="core_intel_llm_module_failed">Google Play konnte den KI-Teil der Tastatur nicht herunterladen (Fehler %1$d). Überprüfen Sie die Verbindung und den freien Speicherplatz und versuchen Sie es dann erneut. Der GitHub-Build enthält diesen ohne Play.</string>
     <string name="core_intel_llm_module_restart">Die KI-Komponente wurde gerade installiert. Schließen Sie die Tastatur und öffnen Sie sie erneut, um sie zu verwenden.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-Bit im einfachsten Layout. Dies ist die 4-Bit-Datei, die eine Snapdragon-NPU ausführen kann. Auf der CPU oder GPU schreibt sie sich etwas schlechter als Q4_K_M, das etwa dieselbe Größe hat.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, trainiert von Liquid AI für dieses Format, wodurch es mehr von der Qualität des Modells behält als ein einfaches Q4_0. Es ist die 4-Bit-Datei, die eine Snapdragon-NPU ausführen kann.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-Bit, wobei dort mehr Detail beibehalten wird, wo es am wichtigsten ist. Die beste Qualität für ihre Größe auf CPU und GPU und die übliche Wahl. Bei Compute on NPU läuft sie auf der CPU.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-bit, nahe am Originalmodell. Etwa doppelt so groß wie eine 4-bit-Datei und langsamer auf der CPU. Eine Snapdragon-NPU kann sie ausführen.</string>
     <string name="core_intel_llm_tier_experimental_label">Experimentell</string>
     <string name="core_intel_llm_tier_recommended_label">Empfohlen</string>
     <string name="core_intel_llm_tier_untested_label">Ungetestet</string>
+    <string name="core_intel_nano_error_background">Gemini Nano antwortet nur, während ein WM Keyboard-Bildschirm im Vordergrund geöffnet ist. Bleiben Sie auf diesem Bildschirm, bis die Antwort fertig ist.</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano ist beschäftigt. Versuchen Sie es gleich noch einmal.</string>
+    <string name="core_intel_nano_error_other">Gemini Nano konnte nicht antworten (AICore-Fehler %1$d).</string>
+    <string name="core_intel_nano_error_quota">Android hat die Anzahl der Antworten von Gemini Nano für diese App vorerst begrenzt. Versuche es später noch einmal.</string>
+    <string name="core_intel_nano_error_space">Es ist nicht genügend freier Speicherplatz vorhanden, um Gemini Nano herunterzuladen.</string>
+    <string name="core_intel_nano_error_too_large">Diese Nachricht ist zu lang für Gemini Nano. Kürze sie oder starte einen neuen Chat.</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano ist auf diesem Telefon nicht verfügbar.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano benötigt ein neueres Android AICore. Aktualisieren Sie AICore aus dem Play Store und versuchen Sie es erneut.</string>
+    <string name="core_intel_npu_runtime_failed_online">Der NPU-Teil der Tastatur wurde nicht heruntergeladen. Überprüfe die Verbindung und versuche es erneut.</string>
     <string name="core_intel_ocr_download_error_http">Der GitHub-Server hat die Datei nicht gesendet. Der Fehlercode ist HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">Die Verbindung wurde während des Downloads unterbrochen. Versuchen Sie es erneut.</string>
     <string name="core_intel_ocr_download_error_mismatch">Die heruntergeladene Datei ist nicht die erwartete. Versuchen Sie es erneut.</string>

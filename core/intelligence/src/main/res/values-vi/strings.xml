@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">Công cụ tạo nhãn dán không tải xuống được. Kiểm tra kết nối rồi thử lại.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool không chấp nhận tên người dùng và khóa API (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">Mô hình đã hết bộ nhớ hoặc gặp lỗi. Hãy chọn một mô hình nhỏ hơn.</string>
     <string name="core_intel_llm_engine_error_npu">Mô hình đã thất bại trên NPU. Lần thử tiếp theo sẽ sử dụng GPU hoặc CPU. Văn bản dài có thể quá tải đối với bản dựng NPU của mô hình.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Chỉ bản dựng NPU của mô hình này có trên điện thoại của bạn và chỉ NPU mới có thể chạy được. Hãy đặt Compute thành NPU hoặc tải xuống bản dựng tiêu chuẩn của mô hình trong phần cài đặt.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">Bản dựng NPU của mô hình này không khởi chạy trên điện thoại của bạn. Mô hình này được tạo cho Neuron %1$s của MediaTek, và NPU của điện thoại này chạy Neuron %2$s, do đó mô hình không thể chạy trên NPU tại đây. Để sử dụng mô hình trên GPU hoặc CPU, hãy tải xuống bản dựng tiêu chuẩn trong phần cài đặt.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">Bản dựng NPU của mô hình này không khởi chạy trên điện thoại của bạn. Để sử dụng mô hình trên GPU hoặc CPU, hãy tải xuống bản dựng tiêu chuẩn của nó trong phần cài đặt.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">Phần NPU của bàn phím chưa sẵn sàng. Nếu đang tải xuống, hãy thử lại sau một lát. Để sử dụng GPU hoặc CPU ngay bây giờ, hãy tải xuống bản dựng tiêu chuẩn của mô hình trong phần cài đặt.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">Để sử dụng GPU hoặc CPU ngay bây giờ, hãy tải xuống bản dựng tiêu chuẩn của mô hình trong phần cài đặt.</string>
     <string name="core_intel_llm_engine_error_template">Không thể đọc mẫu trò chuyện của mô hình này. Hãy thử một tệp GGUF khác của mô hình.</string>
     <string name="core_intel_llm_engine_error_too_long">Văn bản quá dài đối với mô hình này. Hãy sử dụng văn bản ngắn hơn hoặc tăng kích thước Ngữ cảnh trong cài đặt.</string>
     <string name="core_intel_llm_engine_error_vision">Mô hình này không thể đọc hình ảnh. Gemma 4 có thể.</string>
+    <string name="core_intel_llm_litert_unavailable">Bản dựng này chỉ chạy các mô hình GGUF. Hãy chọn một mô hình GGUF trong mục AI trên thiết bị.</string>
     <string name="core_intel_llm_llama_missing">Bản dựng này không thể chạy các mô hình GGUF: thiếu thành phần llama.cpp.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">Một mô hình nhỏ được đào tạo dựa trên khả năng suy luận của DeepSeek R1. Nó suy nghĩ trước khi trả lời, điều này khiến nó chậm khi viết lại nhanh.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">Một mô hình Gemma nhỏ từ thế hệ trước. Nó có chất lượng tốt và ngữ cảnh 4K token.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Gemma nhỏ nhất từ Google. Nó hoạt động nhanh trên mọi thiết bị.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Thế hệ Gemma mới nhất. Mang lại chất lượng hàng đầu trên thiết bị của bạn.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Mô hình lớn nhất. Nó viết tốt nhất, nhưng cần một thiết bị mạnh mẽ.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Một mô hình Gemma nhỏ từ thế hệ trước. Không cần mã thông báo Hugging Face cho tệp này.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Mô hình của Liquid AI được xây dựng cho điện thoại. Phản hồi nhanh và viết tốt so với kích thước.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Mô hình nhỏ nhất của Liquid AI. Nó hoạt động nhanh trên thiết bị cơ bản và phù hợp để viết lại ngắn.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Mô hình Llama nhỏ của Meta. Nó viết tiếng Anh rõ ràng và tuân thủ hướng dẫn tốt.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">Một mô hình nhỏ có khả năng đọc ảnh, kể cả văn bản trong ảnh chụp màn hình. Trình đọc ảnh của mô hình này có dung lượng tải xuống khá lớn.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mô hình nhỏ của Mistral. Nó viết tốt bằng các ngôn ngữ châu Âu và có thể đọc hình ảnh. Nó yêu cầu một thiết bị cao cấp.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Đọc tốt hình ảnh và ảnh chụp màn hình, cả văn bản trong đó. Cần thiết bị cao cấp. Giấy phép chỉ cho phép sử dụng cho mục đích nghiên cứu.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">Một mô hình cỡ trung gần đây suy nghĩ trước khi trả lời. Nó cần một thiết bị tầm trung.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">Một mô hình Qwen3-VL nhỏ hơn. Nó có thể đọc hình ảnh và ảnh chụp màn hình trên thiết bị tầm trung.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Đọc hình ảnh và ảnh chụp màn hình, kể cả văn bản trong đó, và viết tốt. Cần có thiết bị cao cấp.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Nhỏ và nhanh. Phù hợp để viết lại nhanh trên thiết bị cơ bản.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Một mô hình rất nhỏ có thể đọc hình ảnh. Nó mô tả một bức ảnh, nhưng thường đọc sai văn bản trong ảnh chụp màn hình.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">Bản đào tạo lại của NVIDIA cho Gemma 4 E4B để tuân theo hướng dẫn và sử dụng công cụ. Chỉ hỗ trợ văn bản và cần thiết bị mạnh.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">Mô hình Phi nhỏ gọn của Microsoft. Mô hình này viết và suy luận rất tốt so với kích thước của mình, nhưng cần có một thiết bị mạnh mẽ.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Một mô hình đa năng vẫn phù hợp với thiết bị cơ bản.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">Thông minh hơn rõ rệt so với các mô hình dưới 1B. Nó cần một thiết bị tầm trung.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">Một mô hình nhỏ gần đây. Chất lượng cao so với kích thước của nó.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Rất nhỏ và nhanh. Nó tốt cho việc viết lại nhanh, nhưng khả năng suy luận bị hạn chế.</string>
     <string name="core_intel_llm_module_confirm">Google Play cần sự cho phép của bạn trước khi tải xuống thành phần AI của bàn phím. Hãy mở cài đặt của WM Keyboard và ứng dụng sẽ hỏi.</string>
     <string name="core_intel_llm_module_downloading">Thành phần AI của bàn phím đang được tải xuống từ Google Play. Vui lòng thử lại sau một lát.</string>
+    <string name="core_intel_llm_module_downloading_sized">Đang tải xuống phần AI của bàn phím: %1$s / %2$s. Thử lại khi quá trình hoàn tất.</string>
+    <string name="core_intel_llm_module_failed">Google Play không thể tải xuống phần AI của bàn phím (lỗi %1$d). Hãy kiểm tra kết nối và dung lượng trống rồi thử lại. Bản dựng trên GitHub đã tích hợp sẵn phần này mà không cần Play.</string>
     <string name="core_intel_llm_module_restart">Phần AI vừa cài đặt xong. Hãy đóng và mở lại bàn phím để sử dụng.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-bit, ở bố cục đơn giản nhất. Đây là tệp 4-bit mà NPU Snapdragon có thể chạy. Trên CPU hoặc GPU, nó ghi kém hơn một chút so với Q4_K_M, có kích thước tương đương.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, được huấn luyện bởi Liquid AI cho định dạng này, do đó giữ lại chất lượng mô hình tốt hơn so với Q4_0 thông thường. Đây là tệp 4-bit mà NPU Snapdragon có thể chạy.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-bit, giữ lại nhiều chi tiết hơn ở những nơi quan trọng nhất. Chất lượng tốt nhất so với kích thước trên CPU và GPU, và là lựa chọn thông thường. Với Compute trên NPU, nó chạy trên CPU.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-bit, gần giống với mô hình gốc. Kích thước bằng khoảng gấp đôi tệp 4-bit, và chạy chậm hơn trên CPU. NPU Snapdragon có thể chạy tệp này.</string>
     <string name="core_intel_llm_tier_experimental_label">Thử nghiệm</string>
     <string name="core_intel_llm_tier_recommended_label">Được đề xuất</string>
     <string name="core_intel_llm_tier_untested_label">Chưa được kiểm thử</string>
+    <string name="core_intel_nano_error_background">Gemini Nano chỉ trả lời khi màn hình Bàn phím WM đang mở ở phía trước. Hãy giữ màn hình này cho đến khi có câu trả lời.</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano đang bận. Vui lòng thử lại sau giây lát.</string>
+    <string name="core_intel_nano_error_other">Gemini Nano không thể trả lời (lỗi AICore %1$d).</string>
+    <string name="core_intel_nano_error_quota">Android đã giới hạn số lượng câu trả lời của Gemini Nano cho ứng dụng này trong lúc này. Hãy thử lại sau.</string>
+    <string name="core_intel_nano_error_space">Không đủ dung lượng trống để tải xuống Gemini Nano.</string>
+    <string name="core_intel_nano_error_too_large">Tin nhắn này quá dài đối với Gemini Nano. Vui lòng rút ngắn lại hoặc bắt đầu một cuộc trò chuyện mới.</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano không khả dụng trên điện thoại này.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano cần phiên bản Android AICore mới hơn. Hãy cập nhật AICore từ Play Store và thử lại.</string>
+    <string name="core_intel_npu_runtime_failed_online">Không tải được phần NPU của bàn phím. Hãy kiểm tra kết nối rồi thử lại.</string>
     <string name="core_intel_ocr_download_error_http">Máy chủ GitHub không gửi tệp. Mã lỗi là HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">Kết nối đã dừng trong khi tải xuống. Hãy thử lại.</string>
     <string name="core_intel_ocr_download_error_mismatch">Tệp đã tải xuống không phải là tệp dự kiến. Hãy thử lại.</string>

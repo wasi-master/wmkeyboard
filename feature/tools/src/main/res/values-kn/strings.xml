@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI ಒದಗಿಸುವವರು ದೋಷದೊಂದಿಗೆ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಕೊನೆಗೊಳಿಸಿದ್ದಾರೆ</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" ಎಂಬುದು ಇವುಗಳಲ್ಲಿ ಒಂದಲ್ಲ: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" ಎಂಬುದು ಅನುವಾದಕರಿಗೆ ತಿಳಿದಿರುವ ಭಾಷೆಯಲ್ಲ. en, bn ಅಥವಾ fr ನಂತಹ ಭಾಷಾ ಕೋಡ್ ಅನ್ನು ಬಳಸಿ.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" ಪರಿವರ್ತಕಕ್ಕೆ ತಿಳಿದಿರುವ ಘಟಕವಲ್ಲ.</string>
     <string name="ftools_ai_tool_weather_no_place">ಯಾವುದೇ ಸ್ಥಳವನ್ನು ನೀಡಲಾಗಿಲ್ಲ, ಮತ್ತು ಬಳಕೆದಾರರು ಹವಾಮಾನ ಟೂಲ್‌ನಲ್ಲಿ ಒಂದನ್ನು ಉಳಿಸಿಲ್ಲ. ಬಳಕೆದಾರರಿಗೆ ಯಾವ ಸ್ಥಳದ ಬಗ್ಗೆ ಮಾತನಾಡುತ್ತಿದ್ದಾರೆ ಎಂದು ಕೇಳಿ.</string>
+    <string name="ftools_mcp_auth_no_pkce">ಈ ಸರ್ವರ್‌ನ ಸೈನ್-ಇನ್ ಸೇವೆಯು ಕೀಬೋರ್ಡ್‌ಗೆ ಅಗತ್ಯವಿರುವ ಸುರಕ್ಷಿತ ಸೈನ್-ಇನ್ (PKCE) ಅನ್ನು ಒದಗಿಸುವುದಿಲ್ಲ.</string>
+    <string name="ftools_mcp_auth_no_registration">ಈ ಸರ್ವರ್‌ನ ಸೈನ್-ಇನ್ ಸೇವೆಯು ಅದರೊಂದಿಗೆ ಮುಂಚಿತವಾಗಿ ನೋಂದಾಯಿಸಲಾದ ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಮಾತ್ರ ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ. ಇದು ಟೋಕನ್‌ಗಳು ಅಥವಾ ಕೀಗಳನ್ನು ನೀಡಿದರೆ, ಬದಲಿಗೆ ಹೆಡರ್ ಆಗಿ ಒಂದನ್ನು ಸೇರಿಸಿ.</string>
+    <string name="ftools_mcp_auth_no_server">ಈ ಸರ್ವರ್ ಸೈನ್-ಇನ್ ಗಾಗಿ ಕೇಳುತ್ತದೆ, ಆದರೆ ಅದರ ಸೈನ್-ಇನ್ ಸೇವೆಯನ್ನು ಕಂಡುಹಿಡಿಯಲಾಗಿಲ್ಲ.</string>
+    <string name="ftools_mcp_auth_not_needed">ಈ ಸರ್ವರ್ ಸೈನ್-ಇನ್ ಕೇಳಿಲ್ಲ. ಅದಕ್ಕೆ ಟೋಕನ್ ಅಥವಾ ಕೀ ಬೇಕಾದರೆ, ಅದನ್ನು ಹೆಡರ್ ಆಗಿ ಸೇರಿಸಿ.</string>
+    <string name="ftools_mcp_confirm_title">ಸರ್ವರ್ ಕೇಳುತ್ತದೆ</string>
     <string name="ftools_mcp_declined">ಬಳಕೆದಾರರು ಈ ಕರೆಯನ್ನು ಅನುಮತಿಸಲಿಲ್ಲ. ಈ ಉತ್ತರದಲ್ಲಿ ಈ ಉಪಕರಣವನ್ನು ಮತ್ತೆ ಕರೆಯಬೇಡಿ. ಇಲ್ಲದೆ ಉತ್ತರಿಸಿ ಮತ್ತು ನೀವು ಏನು ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ ಎಂಬುದನ್ನು ತಿಳಿಸಿ.</string>
     <string name="ftools_mcp_empty">ಉಪಕರಣವು ಚಲಿಸಿದೆ ಮತ್ತು ಏನನ್ನೂ ಹಿಂತಿರುಗಿಸಲಿಲ್ಲ.</string>
+    <string name="ftools_mcp_error_needs_input">ಸರ್ವರ್ ಹೆಚ್ಚಿನ ಇನ್‌ಪುಟ್ ಕೇಳಿದೆ, ಮತ್ತು ಕೀಬೋರ್ಡ್ ಅದನ್ನು ಇನ್ನೂ ನೀಡಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="ftools_mcp_error_no_version">ಈ ಸರ್ವರ್ ಕೀಬೋರ್ಡ್‌ಗೆ ತಿಳಿದಿರುವುದಕ್ಕಿಂತ ಹೊಸ ಆವೃತ್ತಿಯ MCP ಅನ್ನು ಬಳಸುತ್ತಿದೆ.</string>
     <string name="ftools_mcp_error_not_mcp">ಈ ವಿಳಾಸವು MCP ಸರ್ವರ್‌ನಂತೆ ಉತ್ತರಿಸಲಿಲ್ಲ. ವಿಳಾಸ ಮತ್ತು ಪ್ರಕಾರವನ್ನು ಪರಿಶೀಲಿಸಿ.</string>
     <string name="ftools_mcp_error_server">ಸರ್ವರ್ ದೋಷವನ್ನು ಕಳುಹಿಸಿದೆ: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">ಈ ಸರ್ವರ್‌ಗೆ ನೀವು ಸೈನ್ ಇನ್ ಆಗುವ ಅಗತ್ಯವಿದೆ, ಮತ್ತು ಕೀಬೋರ್ಡ್ ಇನ್ನೂ ಅದನ್ನು ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ಸರ್ವರ್ ಟೋಕನ್‌ಗಳು ಅಥವಾ ಕೀಗಳನ್ನು ನೀಡಿದರೆ, ಒಂದನ್ನು ಹೆಡರ್ ಆಗಿ ಸೇರಿಸಿ.</string>
+    <string name="ftools_mcp_input_question">ಉಪಕರಣ %1$s ಮುಗಿಯುವ ಮೊದಲು ಬಳಕೆದಾರರಿಂದ ಹೆಚ್ಚಿನ ಅಗತ್ಯವಿದೆ.\n\n      %2$s\n\n      ನಿಮ್ಮ ಉತ್ತರದೊಂದಿಗೆ ಬಳಕೆದಾರರನ್ನು ಇದರ ಬಗ್ಗೆ ಕೇಳಿ, ಮತ್ತು ಅದನ್ನು ನೀವೇ ಭರ್ತಿ ಮಾಡಬೇಡಿ. ಒಮ್ಮೆ ಅವರು ಉತ್ತರಿಸಿದ ನಂತರ, ಅದೇ ವಾದಗಳೊಂದಿಗೆ ಮತ್ತೆ %1$s ಅನ್ನು ಕರೆ ಮಾಡಿ \"_mcp_input\": %3$s, ಮೌಲ್ಯಗಳ ಸ್ಥಳದಲ್ಲಿ ಅವರ ಉತ್ತರಗಳೊಂದಿಗೆ. ಅವರು ಇಲ್ಲ ಎಂದು ಹೇಳಿದರೆ, ವಸ್ತುವಿನ ಸ್ಥಳದಲ್ಲಿ \"decline\" ಎಂದು ಹಾಕಿ.</string>
     <string name="ftools_mcp_omitted">[ಟೂಲ್ ನೀವು ಇಲ್ಲಿ ಓದಲು ಸಾಧ್ಯವಾಗದ ವಿಷಯವನ್ನು ಸಹ ಹಿಂತಿರುಗಿಸಿದೆ: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">ಸರ್ವರ್ ಗಾಗಿ ಪುಟವನ್ನು ತೆರೆಯಿರಿ</string>
     <string name="ftools_mcp_reason_declined">ನೀವು ಅದನ್ನು ಅನುಮತಿಸಲಿಲ್ಲ</string>
     <string name="ftools_mcp_reason_stopped">ಚಾಲನೆಯಾಗುವ ಮುನ್ನವೇ ನಿಲ್ಲಿಸಲಾಗಿದೆ</string>
     <string name="ftools_mcp_reason_tool_error">ಉಪಕರಣವು ದೋಷವನ್ನು ವರದಿ ಮಾಡಿದೆ</string>
+    <string name="ftools_mcp_sampling_title">ಸರ್ವರ್ ನಿಮ್ಮ AI ಅನ್ನು ಬರೆಯಲು ಕೇಳುತ್ತದೆ</string>
     <string name="ftools_mcp_stopped">ಕರೆ ನಡೆಯುವ ಮೊದಲೇ ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.</string>
     <string name="ftools_mcp_tool_error">ಉಪಕರಣವು ದೋಷವನ್ನು ವರದಿ ಮಾಡಿದೆ: %1$s</string>
     <string name="ftools_mcp_truncated">[ಉತ್ತರವು ಈ ಹಂತವನ್ನು ಮೀರಿ ಮುಂದುವರಿಯುತ್ತದೆ ಮತ್ತು ಅದನ್ನು ಕತ್ತರಿಸಲಾಗಿದೆ]</string>

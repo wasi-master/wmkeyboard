@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Tilføj</string>
     <string name="common_auto">Automatisk</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Installer</string>
     <string name="common_installing">Installerer…</string>
     <string name="common_loading">Indlæser…</string>
+    <string name="common_module_failed_data_saving">Databesparelse holdt downloaden af den del, dette kræver, tilbage. Skift til Wi-Fi eller slå databesparelse fra, og prøv igen.</string>
+    <string name="common_module_failed_github_action">GitHub-udgivelser</string>
+    <string name="common_module_failed_no_space">Telefonen løb tør for plads under download af denne del. Frigør noget plads, og prøv igen.</string>
+    <string name="common_module_failed_not_in_build">Denne version indeholder ikke den del, der kræves til dette, og kan ikke downloade den.</string>
+    <string name="common_module_failed_not_on_server">Den del, der er brug for, findes ikke på serveren til denne version (HTTP %1$s), så det hjælper ikke at prøve igen. Opdater appen, og rapporter det, hvis den nyeste version gør det samme.</string>
+    <string name="common_module_failed_online">Den del, dette kræver, blev ikke downloadet. Tjek forbindelsen, og prøv igen.</string>
+    <string name="common_module_failed_play">Google Play kunne ikke downloade den del, som dette kræver (fejl %1$s). Prøv igen senere; hvis det bliver ved med at mislykkes, downloader GitHub-bygget den uden Play.</string>
+    <string name="common_module_failed_play_busy">Google Play har travlt med en anden download til WM-tastatur (fejl %1$s). Prøv igen, når den er færdig; Indstillinger › Om › Lagerplads › Play Butik-moduler viser, hvad den har.</string>
+    <string name="common_module_failed_play_confirm">Google Play vil have dit samtykke, før den downloader den del, dette kræver. Åbn WM Keyboards indstillinger, og den vil spørge.</string>
+    <string name="common_module_failed_play_denied">Google Play nægtede download herfra (fejl %1$s). Åbn WM Keyboards indstillinger, og prøv igen derfra, hvor Play tillader det.</string>
+    <string name="common_module_failed_play_module">Google Play har ingen kopi af den del, som denne har brug for til denne version på denne telefon (fejl %1$s), så det hjælper ikke at prøve igen. Opdater WM Keyboard fra Play Butik, eller installer GitHub-buildet.</string>
+    <string name="common_module_failed_play_not_owned">Google Play nægtede at installere den del, som dette behøver på denne telefon (fejl %1$s). Dette sker på nogle telefoner, selv når WM-tastaturet kom fra Play Butik, og det er ikke noget, appen kan løse. GitHub-udgivelsen af WM-tastaturet downloader disse dele selv, uden Play. Android vil muligvis bede dig om at afinstallere denne kopi, før du installerer den, hvilket sletter dine data, så lav en sikkerhedskopi først under Sikkerhedskopi og gendannelse. Hent den på https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Play Butik mangler på denne telefon, er slået fra eller er for gammel til at downloade den nødvendige del (fejl %1$s). Opdater Play Butik-appen og log ind, eller installer GitHub-buildet, som ikke behøver Play.</string>
+    <string name="common_module_failed_server">Downloadserveren svarede med en fejl (HTTP %1$s). Prøv igen om lidt. Hvis du har indstillet et GitHub-spejl under Indstillinger › Privatliv › Downloads, kan du prøve uden det.</string>
+    <string name="common_module_failed_wrong_file">Den del, dette kræver, blev downloadet, men det var ikke den forventede fil, så den blev slettet. Prøv igen. Hvis det gentager sig, kan du rydde GitHub-spejlet under Indstillinger › Privatliv › Downloads eller prøve et andet netværk.</string>
     <string name="common_more">Mere</string>
     <string name="common_next">Næste</string>
     <string name="common_none">Ingen</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Downloads</string>
     <string name="common_notify_channel_keyboard_body">En permanent post i meddelelsesområdet til at vise tastaturet og frigøre det. Kun mens du har det slået til.</string>
     <string name="common_notify_channel_keyboard_title">Tastaturkontroller</string>
+    <string name="common_notify_channel_missed_body">En alarm, der ringede, uden at nogen var der til at besvare den. Den bliver ved med at være der, indtil du swiper den væk.</string>
+    <string name="common_notify_channel_missed_title">Ubesvarede alarmer</string>
     <string name="common_notify_channel_send_body">En upload eller download, som Send filer-værktøjet afsluttede, mens tastaturet var skjult, med linket til at kopiere og en fil, som en enhed i nærheden sendte.</string>
     <string name="common_notify_channel_send_title">Sender og modtager filer</string>
+    <string name="common_notify_channel_snoozed_body">En alarm, du har udsat, med tidspunktet for, hvornår den ringer igen, og en knap, der afslutter udsættelsen.</string>
+    <string name="common_notify_channel_snoozed_title">Udsatte alarmer</string>
     <string name="common_notify_channel_stopwatch_body">Stopuret, mens det kører eller er sat på pause, med knapper til omgange, pause og nulstilling.</string>
     <string name="common_notify_channel_stopwatch_title">Stopur</string>
     <string name="common_notify_channel_updates_body">En ny version der skal installeres, en opdatering der venter på at du trykker installer, og bekræftelse når en er installeret.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Tilgængelighedstjeneste til delt skærm</string>
     <string name="common_special_access_system_buttons_body">Android giver en anden app mulighed for at tage et skærmbillede, gå tilbage eller åbne seneste apps, appskuffen, meddelelsespanelet eller hurtigindstillinger udelukkende via en tilgængelighedstjeneste. Når denne tjeneste er slået til, trykker skærmbilledværktøjet og den flydende knap på disse systemknapper for dig, præcis som Androids egen navigation og panel gør det. Et skærmbillede gemmes, hvor alle skærmbilleder gemmes. Tjenesten foretager sig intet på andre tidspunkter. Den læser ikke skærmen, overvåger ikke, hvad du skriver, og gemmer ingenting. Androids tilgængelighedsskærm advarer om alt, hvad en tjeneste som denne kan gøre. Denne trykker kun på en systemknap, når du beder den om det.</string>
     <string name="common_special_access_system_buttons_title">Tilgængelighedstjeneste til systemknapper</string>
+    <string name="common_special_access_touch_mouse_body">Pegepladeværktøjets musetilstand tegner en markør over appen og klikker, hvor den peger. Android tillader kun en anden app at berøre skærmen for dig via en tilgængelighedstjeneste, medmindre Shizuku eller root er sat op til tastaturet. Med denne tjeneste slået til bliver et klik, en rullebevægelse eller et træk på pegepladen til et tryk, et stryg eller et holdt tryk ved markøren, og tjenesten gør intet på noget andet tidspunkt. Den læser ikke skærmen, ser ikke med i, hvad du skriver, og gemmer intet: tastaturet ved allerede, hvor dets egen markør er. Androids tilgængelighedsskærm advarer om alt, hvad en tjeneste som denne kan gøre. Denne rører kun skærmen, hvor du peger, når du klikker.</string>
+    <string name="common_special_access_touch_mouse_title">Tilgængelighedstjeneste til berøringsmusen</string>
     <string name="common_special_access_usage_body">Med brugsadgang registrerer tastaturet, hvilken app der var i forgrunden, da du kopierede noget. Den viser den app, når du trykker og holder på klippet. Tastaturet læser kun forgrunds-appen i det øjeblik, der kopieres. Den læser ikke din historik eller din tid i en app. Tastaturet gemmer svaret sammen med klippet, kun på din enhed. Intet om din app-brug forlader din enhed. Indstillingen er valgfri. Den forbliver slået fra, indtil du slår den til.</string>
     <string name="common_special_access_usage_title">Brugsadgang for apps til udklipsholderkilder</string>
     <string name="common_type_setting_value_desc">Indtast en værdi for %1$s</string>

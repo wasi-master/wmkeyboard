@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">તેની સાથે અત્યારે ઇમોજી દોરવા છે?</string>
     <string name="faddons_apply_icon_pack_question">શું અત્યારે કીબોર્ડ પર તેના આઇકનનો ઉપયોગ કરવો છે?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">આ એડ-ઓન તેના પ્રકાર માટે %1$d MB ની મર્યાદા કરતા મોટું છે.</string>
     <string name="faddons_error_no_words">એપ્લિકેશન તે ફાઇલમાંથી કોઈ શબ્દો વાંચી શકી નથી.</string>
     <string name="faddons_error_not_a_plugin">તે ફાઇલ WM કીબોર્ડ પ્લગિન નથી.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d નમૂનો બાકી રહ્યો હતો. તેની ફાઇલ પેકમાંથી ખૂટે છે અથવા તેમાં કોઈ ટેક્સ્ટ લેયર નથી.</item>
+        <item quantity="other">%1$d નમૂનાઓ બાકી રહ્યા હતા. તેમની ફાઇલો પેકમાંથી ખૂટે છે અથવા તેમાં કોઈ ટેક્સ્ટ લેયર નથી.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">આ ડિક્શનરી જણાવતી નથી કે તે કઈ ભાષા માટે છે.</string>
     <string name="faddons_install_error_dictionary_not_saved">એપ ડિક્શનરી સેવ કરી શકી નથી.</string>
+    <string name="faddons_install_error_dyn_pack_failed">એપ ડાયનેમિક સ્ટિકર પેક સાચવી શકી નહીં.</string>
     <string name="faddons_install_error_icon_pack_unreadable">એપ્લિકેશન આઇકન પેક વાંચી શકી નથી.</string>
     <string name="faddons_install_error_keywords_no_language">આ પેક તે કઈ ભાષા માટે છે તે જણાવતું નથી.</string>
     <string name="faddons_install_error_keywords_not_saved">એપ કીવર્ડ પેક સાચવી શકી નથી.</string>
     <string name="faddons_install_error_keywords_too_large">તે કીવર્ડ પેક આયાત કરવા માટે ખૂબ મોટું છે.</string>
+    <string name="faddons_install_error_no_dyn_templates">તે ફાઇલમાં કોઈ ડાયનેમિક સ્ટીકર ટેમ્પ્લેટ્સ નથી. ટેમ્પ્લેટ એ લખાણ સ્તર સાથેનું Lottie એનિમેશન છે.</string>
     <string name="faddons_install_error_no_keywords">એપ તે ફાઇલમાંથી કોઈ ઇમોજી કીવર્ડ્સ વાંચી શકી નથી.</string>
     <string name="faddons_install_error_no_stickers">એપ તે પેકમાંથી કોઈ પણ સ્ટીકર વાંચી શકી નથી. %1$s</string>
     <string name="faddons_install_error_not_a_layout">તે ફાઇલ WM કીબોર્ડ લેઆઉટ નથી.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">તે સ્નિપેટ પેક ખાલી છે.</string>
     <string name="faddons_install_error_sound_pack_read">એપ આ સાઉન્ડ પેક વાંચી શકતી નથી.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">એપ સ્ટીકર પેક વાંચી શકી નથી.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">તમે ડાયનેમિક સ્ટિકર પેક્સની મહત્તમ મર્યાદા સુધી પહોંચી ગયા છો.</string>
     <string name="faddons_install_error_too_many_fonts">તમે ઇન્સ્ટોલ કરેલા ફોન્ટ્સની મહત્તમ સંખ્યા સુધી પહોંચી ગયા છો.</string>
     <string name="faddons_install_error_too_many_icon_packs">તમે આઇકન પેકની મહત્તમ સંખ્યા સુધી પહોંચી ગયા છો.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">એપ તે પેકમાંથી કોઈ શબ્દો વાંચી શકી નથી.</string>
     <string name="faddons_install_error_vocab_not_a_pack">તે ફાઇલ શબ્દભંડોળ પેક નથી.</string>
     <string name="faddons_install_error_vocab_too_large">આ શબ્દભંડોળ પેક એપ દ્વારા સ્વીકાર્ય મર્યાદા કરતા મોટું છે.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">તે ફાઇલ ડાયનેમિક સ્ટિકર પેક નથી.</string>
     <string name="faddons_preview_error_no_preview">એપ આ એડ-ઓનનું પ્રિવ્યૂ જોઈ શકતી નથી.</string>
     <string name="faddons_preview_error_not_espanso_pack">તે ફાઇલ Espanso પેકેજ અથવા મેચ ફાઇલ નથી.</string>
     <string name="faddons_preview_error_not_keyword_pack">તે ફાઇલ ઇમોજી કીવર્ડ પેક નથી.</string>

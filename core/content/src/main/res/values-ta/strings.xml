@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">உங்கள் கண்டறிதல்</string>
+    <string name="core_content_clip_entity_custom_tag">பொருந்தும்</string>
     <string name="core_content_clip_entity_email_label">மின்னஞ்சல் முகவரி</string>
     <string name="core_content_clip_entity_email_tag">மின்னஞ்சல்</string>
     <string name="core_content_clip_entity_otp_label">ஒருமுறை பயன்படுத்தும் குறியீடு</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">மோனோ</string>
     <string name="core_content_selection_macro_chat_strike">அடித்தல் (Strike)</string>
     <string name="core_content_selection_macro_colour">நிறம்</string>
+    <string name="core_content_selection_macro_convert_script">ஸ்கிரிப்டை மாற்று</string>
     <string name="core_content_selection_macro_copy">நகலெடு</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">எண்கள்</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">பகிரவும்</string>
     <string name="core_content_selection_macro_sms">செய்தி</string>
     <string name="core_content_selection_macro_snippet">துணுக்கு</string>
+    <string name="core_content_selection_macro_stats">எண்ணிக்கை</string>
     <string name="core_content_selection_macro_strip_trackers">கண்காணிப்பான்களை நீக்கவும்</string>
     <string name="core_content_selection_macro_switch_script">எழுத்துருவை மாற்று</string>
     <string name="core_content_selection_macro_time_zones">மண்டலங்கள்</string>

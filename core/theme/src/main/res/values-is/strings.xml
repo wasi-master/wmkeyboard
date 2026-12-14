@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">Aurora</string>
     <string name="core_theme_builtin_berry_label">Ber</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">Vatnsdriti</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">Kúlur myrkar</string>
     <string name="core_theme_builtin_droplet_orbs_label">Kúlur</string>
+    <string name="core_theme_builtin_expressive_dark_label">Tjáningarríkt myrkur</string>
+    <string name="core_theme_builtin_expressive_label">Tjáningarfullt</string>
     <string name="core_theme_builtin_facet_label">Fleti</string>
     <string name="core_theme_builtin_forest_label">Skógur</string>
     <string name="core_theme_builtin_frost_label">Frost</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">Mjúkt</string>
     <string name="core_theme_builtin_sunset_drift_label">Sólarlagsreik</string>
     <string name="core_theme_builtin_sunset_label">Sólarlag</string>
+    <string name="core_theme_builtin_swell_label">Alda</string>
     <string name="core_theme_clink_dropped_effect">Þemað er með hreyfiuppruna í Clink. Þetta lyklaborð teiknar bakgrunninn kyrrstæðan.</string>
     <string name="core_theme_clink_dropped_material">Clink teiknar þetta þema með sínu eigin áferðarsniði, svo sem málmi, klút, glerungi eða hækkuðum lyklahnöppum. Hér eru takkarnir með sína liti á sléttu yfirborði.</string>
     <string name="core_theme_clink_dropped_pictures">Þemað notar mynd í Clink, en Clink-þemaskrá inniheldur ekki myndirnar sínar. Bættu við einni í þemaritlinum.</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">Kubbar</string>
     <string name="core_theme_family_dot_matrix_label">Punktabylgja</string>
     <string name="core_theme_family_droplet_label">Vatnsdropi</string>
+    <string name="core_theme_family_expressive_label">Tjáningarríkt</string>
     <string name="core_theme_family_frost_label">Frost</string>
     <string name="core_theme_family_gradient_label">Litstiglar</string>
     <string name="core_theme_family_ocean_label">Rökkur</string>

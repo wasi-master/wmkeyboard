@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data ના અક્ષરો અને શબ્દસમૂહો, લગભગ 4.5 MB. Chewing એન્જિન આની સાથે રૂપાંતર કરે છે; બિલ્ટ-ઇન એન્જિન તેનો ઉપયોગ કરતું નથી.</string>
+    <string name="core_input_chewing_pack_title">ચ્યુઇંગ શબ્દકોશ</string>
     <string name="core_input_cjk_download_error_checksum">ડાઉનલોડ કરેલી ફાઇલ ક્ષતિગ્રસ્ત છે. તેનો ચેકસમ મેળ ખાતો નથી. ફરીથી ડાઉનલોડ કરવાનો પ્રયાસ કરો.</string>
     <string name="core_input_cjk_download_error_http">સર્વરે HTTP સ્ટેટસ %1$s પરત કર્યું છે.</string>
     <string name="core_input_cjk_download_error_network">ડાઉનલોડ કામ કરતું નથી. તમારું કનેક્શન તપાસો અને ફરી પ્રયાસ કરો.</string>
@@ -63,6 +67,10 @@
         <item quantity="one">એપે આને %1$d એન્ટ્રી સાથેની .cin ટેબલ તરીકે વાંચ્યું છે. કોડ ટાઈપ કરો, પછી સૂચન પટ્ટીમાંથી અક્ષર પસંદ કરો.</item>
         <item quantity="other">એપે આને %1$d એન્ટ્રીઓ સાથેની .cin ટેબલ તરીકે વાંચ્યું છે. કોડ ટાઈપ કરો, પછી સૂચન પટ્ટીમાંથી અક્ષર પસંદ કરો.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">એપ દ્વારા આને %1$d નિયમ સાથે jquery.ime ઇનપુટ પદ્ધતિ તરીકે વાંચવામાં આવ્યું છે. તમે જેમ ટાઈપ કરો છો તેમ કીઝ લખાણ લખે છે.</item>
+        <item quantity="other">એપ દ્વારા આને %1$d નિયમો સાથે jquery.ime ઇનપુટ પદ્ધતિ તરીકે વાંચવામાં આવ્યું છે. તમે જેમ ટાઈપ કરો છો તેમ કીઝ લખાણ લખે છે.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">એપે આને %1$d નિયમ સાથે m17n ઇનપુટ પદ્ધતિ તરીકે વાંચ્યું છે. તમે ટાઇપ કરો તેમ કી લખાણ લખે છે.</item>
         <item quantity="other">એપે આને %1$d નિયમો સાથે m17n ઇનપુટ પદ્ધતિ તરીકે વાંચ્યું છે. તમે ટાઇપ કરો તેમ કી લખાણ લખે છે.</item>
@@ -75,6 +83,8 @@
         <item quantity="one">એપે આને %1$d એન્ટ્રી સાથે Rime કોડ ટેબલ તરીકે વાંચ્યું છે. એક કોડ ટાઈપ કરો, પછી સૂચન પટ્ટીમાંથી અક્ષર પસંદ કરો.</item>
         <item quantity="other">એપે આને %1$d એન્ટ્રીઓ સાથે Rime કોડ ટેબલ તરીકે વાંચ્યું છે. એક કોડ ટાઈપ કરો, પછી સૂચન પટ્ટીમાંથી અક્ષર પસંદ કરો.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc UT શબ્દકોશમાંથી લગભગ બે મિલિયન વધુ શબ્દો સાથેનો Mozc નો શબ્દકોશ. જ્યારે એક્સ્ટેન્ડેડ પસંદ કરવામાં આવે ત્યારે Mozc એન્જિન આની સાથે કન્વર્ટ કરે છે.</string>
+    <string name="core_input_mozc_extended_pack_title">મોઝ્ક વિસ્તૃત શબ્દકોશ</string>
     <string name="core_input_mozc_pack_subtitle">Mozc નું પોતાનું સિસ્ટમ ડિક્શનરી, તેના કનેક્શન ખર્ચ, સેગમેન્ટર અને સૂચન ફિલ્ટર સાથે. Mozc એન્જિન આનો ઉપયોગ કરીને રૂપાંતર કરે છે; ઇન-બિલ્ટ એન્જિન તેનો ઉપયોગ કરતું નથી.</string>
     <string name="core_input_mozc_pack_title">Mozc ડિક્શનરી</string>
     <string name="core_input_rime_pack_base_subtitle">વિરામચિહ્નો, પ્રતીકો, શબ્દ-આવર્તન કોષ્ટક અને સરળ અને પરંપરાગત રૂપાંતરણ જે દરેક RIME સ્કીમા વાપરે છે. પ્રથમ સ્કીમા સાથે ડાઉનલોડ કરેલ.</string>
@@ -89,6 +99,8 @@
     <string name="core_input_rime_pack_jyutping_title">જ્યુટપિંગ (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME ની પોતાની પિનયિન સ્કીમા, સ્ટ્રોક સ્કીમા સાથે તે અક્ષરો શોધી કાઢે છે.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">લુના પિનયિન (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, કાના-કાંજી મોડેલ ન્યુરલ રૂપાંતરણ ચાલે છે. CC BY-SA 4.0, કેતા મિવા દ્વારા.</string>
+    <string name="core_input_zenz_pack_title">ઝેન્ઝ મોડેલ</string>
     <string name="core_input_zinnia_ja_pack_title">જાપાનીઝ હસ્તલેખન મોડેલ</string>
     <string name="core_input_zinnia_pack_subtitle">ઝિનિયા માટે તેગાકી પ્રોજેક્ટનું મોડલ, જે ઓફલાઇન હસ્તલેખન ઓળખનાર છે અને ચીની તથા જાપાનીઝ ભાષા વાંચે છે, જ્યાં ML કિટ કામ નથી કરતી.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">સરળ ચાઇનીઝ હસ્તલેખન મોડેલ</string>

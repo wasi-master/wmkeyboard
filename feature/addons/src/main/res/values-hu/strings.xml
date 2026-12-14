@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Rajzolja az emojikat ezzel most?</string>
     <string name="faddons_apply_icon_pack_question">Használja az ikonjait a billentyűzeten most?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Ez a kiegészítő nagyobb, mint a típusára vonatkozó %1$d MB-os korlát.</string>
     <string name="faddons_error_no_words">Az alkalmazás nem tudott szavakat olvasni abból a fájlból.</string>
     <string name="faddons_error_not_a_plugin">Ez a fájl nem WM billentyűzet-bővítmény.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d sablon kimaradt. A fájlja hiányzik a csomagból, vagy nincs szövegrétege.</item>
+        <item quantity="other">%1$d sablon kimaradt. A fájljaik hiányoznak a csomagból, vagy nincs szövegrétegük.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">Ez a szótár nem jelzi, hogy melyik nyelvhez tartozik.</string>
     <string name="faddons_install_error_dictionary_not_saved">Az alkalmazás nem tudta elmenteni a szótárat.</string>
+    <string name="faddons_install_error_dyn_pack_failed">Az alkalmazás nem tudta elmenteni a dinamikus matrica-csomagot.</string>
     <string name="faddons_install_error_icon_pack_unreadable">Az alkalmazás nem tudta beolvasni az ikoncsomagot.</string>
     <string name="faddons_install_error_keywords_no_language">Ez a csomag nem jelöli meg, hogy melyik nyelvhez tartozik.</string>
     <string name="faddons_install_error_keywords_not_saved">Az alkalmazás nem tudta elmenteni a kulcsszócsomagot.</string>
     <string name="faddons_install_error_keywords_too_large">Ez a kulcsszócsomag túl nagy az importáláshoz.</string>
+    <string name="faddons_install_error_no_dyn_templates">Ez a fájl nem tartalmaz dinamikus matricasablonokat. A sablon egy Lottie-animáció szövegréteggel.</string>
     <string name="faddons_install_error_no_keywords">Az alkalmazás nem tudott emoji-kulcsszavakat olvasni abból a fájlból.</string>
     <string name="faddons_install_error_no_stickers">Az alkalmazás nem tudott matricákat olvasni abból a csomagból. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Ez a fájl nem egy WM billentyűzetkiosztás.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Ez a kódrészletcsomag üres.</string>
     <string name="faddons_install_error_sound_pack_read">Az alkalmazás nem tudja olvasni ezt a hangcsomagot.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">Az alkalmazás nem tudta beolvasni a matricacsomagot.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Elérte a dinamikus matricacsomagok maximális számát.</string>
     <string name="faddons_install_error_too_many_fonts">Elérte a telepített betűtípusok maximális számát.</string>
     <string name="faddons_install_error_too_many_icon_packs">Elérte az ikoncsomagok maximális számát.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">Az alkalmazás nem tudott egyetlen szót sem kiolvasni abból a csomagból.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Ez a fájl nem szókincs-csomag.</string>
     <string name="faddons_install_error_vocab_too_large">Ez a szókincs-csomag nagyobb, mint amit az alkalmazás elfogad.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Ez a fájl nem dinamikus matricacsomag.</string>
     <string name="faddons_preview_error_no_preview">Az alkalmazás nem tud előnézetet mutatni erről a kiegészítőről.</string>
     <string name="faddons_preview_error_not_espanso_pack">Ez a fájl nem Espanso csomag vagy egyezésfájl.</string>
     <string name="faddons_preview_error_not_keyword_pack">Ez a fájl nem egy hangulatjel-kulcsszócsomag.</string>

@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">לתוסף הזה אין יותר את הפעולה הזו.</string>
+    <string name="core_plugins_error_no_preview">תוסף זה אינו יכול להציג קובץ זה.</string>
     <string name="core_plugins_error_no_render">לתוסף זה אין פונקציית render().</string>
     <string name="core_plugins_error_no_transform">לתוסף זה אין פונקציית transform().</string>
     <string name="core_plugins_error_not_installed">התוסף הזה לא מותקן.</string>
     <string name="core_plugins_error_not_ready">התוספים עדיין מורדים. נסה שוב בעוד רגע.</string>
+    <string name="core_plugins_error_preview_unreadable">לא היה ניתן לקרוא את הקובץ.</string>
+    <string name="core_plugins_error_provider_too_long">התשובה של התוסף הייתה ארוכה מדי.</string>
+    <string name="core_plugins_error_provider_unreadable">לא ניתן לקרוא את התשובה של התוסף.</string>
+    <string name="core_plugins_error_runtime_failed_online">סביבת הריצה של התוסף לא ירדה. בדוק את חיבור האינטרנט ונסה שוב.</string>
     <string name="core_plugins_error_script_failed">הסקריפט נכשל.</string>
     <string name="core_plugins_error_script_missing">הסקריפט עבור תוסף זה חסר.</string>
     <string name="core_plugins_error_turned_off">התוסף הזה כבוי.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">תוסף זה יכול להתחבר לשרת שאתה מקיש בהגדרות שלו כאשר השרת הזה נמצא ברשת המקומית שלך: כתובת כמו 192.168.1.20, שם בן מילה אחת, או שם המתיים ב-.local, .lan או .home.arpa. הוא יכול להשתמש ב-http רגיל שם, ועל http רגיל כל אחד אחר ברשת יכול לקרוא את מה שנשלח, כולל סיסמאות ואסימונים.</string>
     <string name="core_plugins_permission_network_warning">תוסף זה יכול לשלוח נתונים לאתרים שהוא מציג, ואותם אתרים יכולים לראות את כתובת ה-IP שלך. כל דבר שתיתן לתוסף, הוא יכול לשלוח לשם.</string>
     <string name="core_plugins_permission_notifications_label">הצג התראות</string>
+    <string name="core_plugins_permission_previews_label">קרא קובץ שאתה פותח איתו במנהל הקבצים של המקלדת, כדי להציג אותו</string>
     <string name="core_plugins_permission_reminders_label">הצג תזכורות בזמנים שתגדיר בו</string>
     <string name="core_plugins_permission_scan_label">פתח את סורקי קוד ה־QR והטקסט של המקלדת</string>
     <string name="core_plugins_permission_selection_label">שנה טקסט שאתה בוחר, בעת הקשה על אחת מהפעולות שלו</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s” מוסיף פעולות לטקסט נבחר אך אינו מבקש רשות לשנות אותו.</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” גדול מ-%2$d קילו-בייט.</string>
     <string name="core_plugins_reject_bad_action_id">ל-\"%1$s\" יש פעולה שמזהה שלה חסר, מופיע פעמיים או אינו חוקי. מזהה פעולה מכיל עד 32 אותיות קטנות באנגלית, מספרים, מקפים וקוים תחתונים.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” מציע ממיר קבצים ללא סוגי הקבצים שהוא לוקח, הסיומת שהוא מייצר, או עם אפשרויות שאינן מתגים או אפשרויות בחירה.</string>
     <string name="core_plugins_reject_bad_encoding">ל-\"%1$s\" יש סקריפט שאינו טקסט UTF-8 חוקי.</string>
     <string name="core_plugins_reject_bad_host">“%2$s” מציג אתר אינטרנט שגרסה זו של מקלדת WM אינה יכולה לאפשר: “%1$s”. אתרי אינטרנט הם שמות כמו api.example.com או *.example.com.</string>
     <string name="core_plugins_reject_bad_id">לתוסף זה יש מזהה שאינו תקין. מזהה חייב להיות באורך של 3 עד 64 תווים. מזהה יכול להכיל אותיות קטנות, מספרים, נקודות, מקפים וקווים תחתונים.</string>
     <string name="core_plugins_reject_bad_locale">ל-\"%1$s\" יש קובץ תרגום שהמקלדת אינה יכולה לקרוא: %2$s. כל קובץ תחת locales/ חייב להיות תגית שפה כגון bn.json או pt-BR.json, המכילה אובייקט JSON של טקסט, בגודל של עד 64 קילו-בייט.</string>
     <string name="core_plugins_reject_bad_module">ל-“%1$s” יש קובץ שגרסת מקלדת WM זו אינה יכולה לטעון.</string>
+    <string name="core_plugins_reject_bad_preview">\"%1$s\" ממספר תצוגה מקדימה של קובץ ללא מזהה או סוגי קבצים, חוזר על אחד מהם, או ממספר יותר מ-16.</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s” מציע ספק עבור רשימה שגרסה זו אינה מכירה, חוזר על אחד, או מציע יותר משמונה.</string>
     <string name="core_plugins_reject_bad_setting">לסדרת %1$s יש הגדרה שחסר לה המפתח או התווית, חוזרת על מפתח, או שיש לה סוג שגרסה זו אינה יכולה להציג.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” מוסיף צביעת תחביר שגרסה זו אינה יכולה לקרוא: דקדוק ללא סוגי קבצים, ביטוי שאינו מתקמפל, או יותר מ-16.</string>
     <string name="core_plugins_reject_bad_tool">ל-“%1$s” יש מילת מפתח של כלי שאינה חוקית. מילת מפתח מכילה עד 16 אותיות קטנות באנגלית ומספרים.</string>
     <string name="core_plugins_reject_empty_script">ל-\"%1$s\" יש סקריפט ריק.</string>
     <string name="core_plugins_reject_lua">“%1$s” כתוב ב-Lua, ש-WM Keyboard אינו מריץ עוד. חפש את גרסת ה-Python שלו.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” לא מציין איזו גרסה זו.</string>
     <string name="core_plugins_reject_nothing_to_show">ל-“%1$s” אין לוח בקרה ואין פעולות, ולכן אין לו מה לעשות.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” מבקש את “%1$s”, שבו יכולים להשתמש רק תוספים שנכתבו עבור API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">״%1$s״ מציג תצוגות מקדימות של קבצים אך אינו מבקש הרשאה לתצוגה מקדימה.</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s” מבקש הרשאת תצוגות מקדימות אך אינו מפרט תצוגות מקדימות של קבצים.</string>
     <string name="core_plugins_reject_script_too_large">ל-\"%1$s\" יש סקריפט גדול מ-%2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” מבקש לשנות את הטקסט שתבחר אך אינו מוסיף פעולות כלשהן.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” מוסיף יותר מ-16 פעולות.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">לציור הייתה צורה שהאפליקציה אינה יכולה לצייר.</string>
     <string name="core_plugins_ui_repair_no_type">ווידג\'ט לא ציין איזה סוג הוא.</string>
     <string name="core_plugins_ui_repair_not_a_widget">רשימת ווידג\'טים הכילה משהו שאינו ווידג\'ט.</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s” עובד רק בתצוגה מקדימה של קובץ.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">לשורת כרטיסיות לא היו דפים.</string>
     <string name="core_plugins_ui_repair_text_budget">תוסף זה ביקש לצייר יותר מדי טקסט. האפליקציה השמיטה חלק ממנו.</string>
     <string name="core_plugins_ui_repair_text_shortened">טקסט מסוים היה ארוך מדי להצגה. האפליקציה קיצרה אותו.</string>
     <string name="core_plugins_ui_repair_too_deep">חלק מהווידג\'טים היו מקוננים עמוק מדי מכדי להציג אותם.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">בטבלה היו יותר עמודות מה-%1$d שמוצגות.</string>
     <string name="core_plugins_ui_repair_too_many_options">רק %1$d האפשרויות הראשונות מוצגות.</string>
     <string name="core_plugins_ui_repair_too_many_points">בתרשים היו יותר מדי נקודות. רק %1$d הראשונות מוצגות.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">בטבלה היו יותר שורות מה-%1$d המוצגות.</string>
     <string name="core_plugins_ui_repair_too_many_series">בגרף היו יותר מדי קווים. רק %1$d הראשונים מצוירים.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">בציור היו יותר מדי צורות. רק %1$d הראשונות מוצגות.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">רק %1$d הכרטיסיות הראשונות מוצגות.</string>

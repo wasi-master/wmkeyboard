@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Aquest connector ja no té aquesta acció.</string>
+    <string name="core_plugins_error_no_preview">Aquest connector no pot mostrar aquest fitxer.</string>
     <string name="core_plugins_error_no_render">Aquest connector no té cap funció render().</string>
     <string name="core_plugins_error_no_transform">Aquest connector no té cap funció transform().</string>
     <string name="core_plugins_error_not_installed">Aquest connector no està instal·lat.</string>
     <string name="core_plugins_error_not_ready">Els complements encara s\'estan baixant. Torneu-ho a provar d\'aquí a un moment.</string>
+    <string name="core_plugins_error_preview_unreadable">No s\'ha pogut llegir el fitxer.</string>
+    <string name="core_plugins_error_provider_too_long">La resposta del connector era massa llarga.</string>
+    <string name="core_plugins_error_provider_unreadable">No s\'ha pogut llegir la resposta del complement.</string>
+    <string name="core_plugins_error_runtime_failed_online">L\'entorn d\'execució del connector no s\'ha pogut descarregar. Comproveu la connexió i torneu-ho a provar.</string>
     <string name="core_plugins_error_script_failed">L\'script ha fallat.</string>
     <string name="core_plugins_error_script_missing">Falta l\'script per a aquest connector.</string>
     <string name="core_plugins_error_turned_off">Aquest connector està desactivat.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Aquest complement es pot connectar al servidor que introduïu a la seva configuració quan aquest servidor és a la vostra xarxa local: una adreça com 192.168.1.20, un nom d\'una sola paraula o un nom que acabi en .local, .lan o .home.arpa. Pot utilitzar http pla allà, i en http pla qualsevol altre d\'aquesta xarxa pot llegir el que s\'envia, incloses les contrasenyes i els testimonis.</string>
     <string name="core_plugins_permission_network_warning">Aquest connector pot enviar dades als llocs web que llista, i aquests llocs web poden veure la vostra adreça IP. Qualsevol cosa que doneu al connector, la pot enviar allà.</string>
     <string name="core_plugins_permission_notifications_label">Mostra notificacions</string>
+    <string name="core_plugins_permission_previews_label">Llegir un fitxer que obris amb ell al gestor de fitxers del teclat per mostrar-lo</string>
     <string name="core_plugins_permission_reminders_label">Mostra recordatoris a les hores que hagis establert</string>
     <string name="core_plugins_permission_scan_label">Obre els escàners de codis QR i text del teclat</string>
     <string name="core_plugins_permission_selection_label">Canvia el text que seleccioneu quan toqueu una de les seves accions</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s” afegeix accions per al text seleccionat però no demana permís per modificar-lo.</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” és més gran de %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s” té una acció l\'identificador de la qual falta, està repetit o no és vàlid. Un identificador d\'acció consta de fins a 32 lletres minúscules, números, guions i guions baixos.</string>
+    <string name="core_plugins_reject_bad_converter">«%1$s» ofereix un conversor de fitxers sense els tipus de fitxer que accepta, l\'extensió que crea o amb opcions que no són commutadors o opcions.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s” té un script que no és un text UTF-8 vàlid.</string>
     <string name="core_plugins_reject_bad_host">«%2$s» llista un lloc web que aquesta versió de WM Keyboard no pot permetre: «%1$s». Els llocs web són noms com api.example.com o *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Aquest connector té un identificador que no és vàlid. Un identificador té entre 3 i 64 caràcters. Un identificador pot contenir lletres minúscules, números, punts, guions i guions baixos.</string>
     <string name="core_plugins_reject_bad_locale">\"%1$s\" té un fitxer de traducció que el teclat no pot llegir: %2$s. Cada fitxer sota locales/ ha de ser una etiqueta d\'idioma com ara bn.json o pt-BR.json, que contingui un objecte JSON de text, de com a màxim 64 KB.</string>
     <string name="core_plugins_reject_bad_module">«%1$s» conté un fitxer que aquesta versió de WM Keyboard no pot carregar.</string>
+    <string name="core_plugins_reject_bad_preview">«%1$s» llista una vista prèvia de fitxer sense un identificador o tipus de fitxer, en repeteix un o en llista més de 16.</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s” ofereix un proveïdor per a una llista que aquesta versió no reconeix, en repeteix un o n\'ofereix més de vuit.</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” té un paràmetre al qual li falta la clau o l\'etiqueta, repeteix una clau o té un tipus que aquesta versió no pot representar.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” afegeix unacoloració de sintaxi que aquesta versió no pot llegir: una gramàtica sense tipus de fitxer, una expressió que no es compila o més de 16.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” té una paraula clau d\'eina que no és vàlida. Una paraula clau pot tenir fins a 16 lletres minúscules i números.</string>
     <string name="core_plugins_reject_empty_script">“%1$s” té un script buit.</string>
     <string name="core_plugins_reject_lua">“%1$s” està escrit en Lua, un llenguatge que el teclat WM ja no executa. Busqueu-ne la versió en Python.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">«%1$s» no indica quina versió és.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” no té cap panell ni cap acció, de manera que no té res a fer.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” sol·licita “%1$s”, que només poden utilitzar els connectors escrits per a l\'API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">«%1$s» mostra visualitzacions prèvies de fitxers però no demana el permís per a visualitzacions prèvies.</string>
+    <string name="core_plugins_reject_previews_permission_unused">«%1$s» demana el permís de visualitzacions prèvies, però no llista cap visualització prèvia de fitxer.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” té un script més gran de %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">\"%1$s\" demana canviar el text que seleccioneu, però no afegeix cap acció.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” afegeix més de 16 accions.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Un dibuix tenia una forma que l\'aplicació no pot dibuixar.</string>
     <string name="core_plugins_ui_repair_no_type">Un giny no ha especificat quin tipus és.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Una llista de ginys contenia alguna cosa que no és un giny.</string>
+    <string name="core_plugins_ui_repair_preview_only">«%1$s» només funciona en una vista prèvia de fitxer.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Una pestanya no tenia pàgines.</string>
     <string name="core_plugins_ui_repair_text_budget">Aquest connector ha intentat dibuixar massa text. L\'aplicació n\'ha omès una part.</string>
     <string name="core_plugins_ui_repair_text_shortened">Alguna part del text era massa llarga per dibuixar-la. L\'aplicació l\'ha escurçat.</string>
     <string name="core_plugins_ui_repair_too_deep">Alguns ginys estaven imbricats massa profundament per dibuixar-los.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Una taula tenia més columnes que les %1$d mostrades.</string>
     <string name="core_plugins_ui_repair_too_many_options">Només es mostren les primeres %1$d opcions.</string>
     <string name="core_plugins_ui_repair_too_many_points">Un gràfic tenia massa punts. Només es dibuixen els primers %1$d.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Una taula tenia més files que les %1$d mostrades.</string>
     <string name="core_plugins_ui_repair_too_many_series">Un gràfic tenia massa línies. Només es dibuixen les primeres %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Un dibuix tenia massa formes. Només es dibuixen les primeres %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Només es mostren les primeres %1$d pestanyes.</string>

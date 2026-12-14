@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data के वर्ण और वाक्यांश, लगभग 4.5 एमबी। च्यूइंग इंजन इसके साथ कनवर्ट करता है; अंतर्निहित इंजन इसका उपयोग नहीं करता है।</string>
+    <string name="core_input_chewing_pack_title">चुइंग शब्दकोश</string>
     <string name="core_input_cjk_download_error_checksum">डाउनलोड की गई फ़ाइल क्षतिग्रस्त है। इसका चेकसम मेल नहीं खाता है। डाउनलोड को फिर से प्रयास करें।</string>
     <string name="core_input_cjk_download_error_http">सर्वर ने HTTP स्थिति %1$s लौटाई।</string>
     <string name="core_input_cjk_download_error_network">डाउनलोड काम नहीं कर रहा है। अपना कनेक्शन जांचें और पुनः प्रयास करें।</string>
@@ -64,6 +68,10 @@
         <item quantity="one">ऐप ने इसे %1$d प्रविष्टि वाली .cin तालिका के रूप में पढ़ा। एक कोड टाइप करें, फिर सुझाव पट्टी से वर्ण चुनें।</item>
         <item quantity="other">ऐप ने इसे %1$d प्रविष्टियों वाली .cin तालिका के रूप में पढ़ा। एक कोड टाइप करें, फिर सुझाव पट्टी से वर्ण चुनें।</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">ऐप ने इसे %1$d नियम के साथ एक jquery.ime इनपुट विधि के रूप में पढ़ा। जैसे ही आप टाइप करते हैं कुंजियाँ टेक्स्ट लिखती हैं।</item>
+        <item quantity="other">ऐप ने इसे %1$d नियमों के साथ एक jquery.ime इनपुट विधि के रूप में पढ़ा। जैसे ही आप टाइप करते हैं कुंजियाँ टेक्स्ट लिखती हैं।</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">ऐप ने इसे %1$d नियम के साथ m17n इनपुट विधि के रूप में पढ़ा। कुंजियाँ टाइप करते ही टेक्स्ट लिख देती हैं।</item>
         <item quantity="other">ऐप ने इसे %1$d नियमों के साथ m17n इनपुट विधि के रूप में पढ़ा। कुंजियाँ टाइप करते ही टेक्स्ट लिख देती हैं।</item>
@@ -76,6 +84,8 @@
         <item quantity="one">ऐप ने इसे %1$d प्रविष्टि के साथ एक राइम कोड टेबल के रूप में पढ़ा। एक कोड टाइप करें, फिर सुझाव पट्टी से अक्षर चुनें।</item>
         <item quantity="other">ऐप ने इसे %1$d प्रविष्टियों के साथ एक राइम कोड टेबल के रूप में पढ़ा। एक कोड टाइप करें, फिर सुझाव पट्टी से अक्षर चुनें。</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc UT डिक्शनरी के लगभग बीस लाख और शब्दों के साथ Mozc की डिक्शनरी। जब एक्सटेंडेड चुना जाता है, तो Mozc इंजन इसके साथ कनवर्ट करता है।</string>
+    <string name="core_input_mozc_extended_pack_title">मोज़्क विस्तृत शब्दकोश</string>
     <string name="core_input_mozc_pack_subtitle">Mozc का अपना सिस्टम शब्दकोश, इसकी कनेक्शन लागत, सेगमेंट और सुझाव फ़िल्टर के साथ। Mozc इंजन इसके साथ रूपांतरित करता है; इन-बिल्ट इंजन इसका उपयोग नहीं करता है।</string>
     <string name="core_input_mozc_pack_title">मोज़ैक (Mozc) शब्दकोश</string>
     <string name="core_input_rime_pack_base_subtitle">विराम चिह्न, प्रतीक, शब्द-आवृत्ति तालिका और सरलीकृत और पारंपरिक रूपांतरण जिसका उपयोग हर RIME स्कीमा करता है। पहले स्कीमा के साथ डाउनलोड किया गया।</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME का अपना पिनयिन स्कीमा, स्ट्रोक स्कीमा के साथ जिससे यह अक्षरों को खोजता है।</string>
     <string name="core_input_rime_pack_luna_pinyin_title">लूना पिनयिन (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, काना-कांजी मॉडल न्यूरल रूपांतरण चलता है। CC BY-SA 4.0, केइता मिवा द्वारा।</string>
+    <string name="core_input_zenz_pack_title">ज़ेन्ज़ मॉडल</string>
     <string name="core_input_zinnia_ja_pack_title">जापानी हस्तलेखन मॉडल</string>
     <string name="core_input_zinnia_pack_subtitle">zinnia के लिए Tegaki प्रोजेक्ट का मॉडल, ऑफ़लाइन हस्तलेखन पहचानकर्ता जो चीनी और जापानी पढ़ता है, जहां ML Kit नहीं पढ़ पाता।</string>
     <string name="core_input_zinnia_zh_hans_pack_title">सरलीकृत चीनी हस्तलेखन मॉडल</string>

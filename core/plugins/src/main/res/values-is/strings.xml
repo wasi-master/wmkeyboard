@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Sú viðbót hefur ekki lengur þessa aðgerð.</string>
+    <string name="core_plugins_error_no_preview">Þessi íforrit getur ekki sýnt þessa skrá.</string>
     <string name="core_plugins_error_no_render">Þessi viðbót hefur enga render() virkni.</string>
     <string name="core_plugins_error_no_transform">Þessi viðbót er ekki með transform() fall.</string>
     <string name="core_plugins_error_not_installed">Sú viðbót er ekki uppsett.</string>
     <string name="core_plugins_error_not_ready">Viðbætur eru enn að hlaðast niður. Reyndu aftur eftir smá stund.</string>
+    <string name="core_plugins_error_preview_unreadable">Ekki tókst að lesa skrána.</string>
+    <string name="core_plugins_error_provider_too_long">Svar viðbótarinnar var of langt.</string>
+    <string name="core_plugins_error_provider_unreadable">Ekki tókst að lesa svar viðbótarinnar.</string>
+    <string name="core_plugins_error_runtime_failed_online">Ekki tókst að hlaða niður viðbótarkeyrsluumhverfinu. Athugaðu tenginguna og reyndu aftur.</string>
     <string name="core_plugins_error_script_failed">Skriftan mistókst.</string>
     <string name="core_plugins_error_script_missing">Skriftan fyrir þá viðbót vantar.</string>
     <string name="core_plugins_error_turned_off">Þessi viðbót er slökkt.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Þessi viðbót getur tengst þjóninum sem þú skrifar inn ístillingar hennar þegar sá þjónn er á staðarnetinu þínu: vistfang eins og 192.168.1.20, eins orðs nafn, eða nafn sem endar á .local, .lan eða .home.arpa. Hún getur notað ódulkóðað http þar, og á ódulkóðaðri http getur hver sem er á því neti lesið það sem sent er, þar á meðal lykilorð og auðkenni.</string>
     <string name="core_plugins_permission_network_warning">Þessi viðbót getur sent gögn á vefsíðurnar sem hún tilgreinir og þær vefsíður geta séð IP-töluna þína. Allt sem þú gefur viðbótinni getur hún sent þangað.</string>
     <string name="core_plugins_permission_notifications_label">Sýna tilkynningar</string>
+    <string name="core_plugins_permission_previews_label">Lesa skrá sem þú opnar með henni í skráarstjóra lyklaborðsins til að sýna hana</string>
     <string name="core_plugins_permission_reminders_label">Sýna áminningar á þeim tímum sem þú stillir</string>
     <string name="core_plugins_permission_scan_label">Opna QR-kóða og textaskanna lyklaborðsins</string>
     <string name="core_plugins_permission_selection_label">Breyttu texta sem þú velur, þegar þú ýtir á eina af aðgerðum hans</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">„%1$s“ bætir við aðgerðum fyrir valinn texta en biður ekki um leyfi til að breyta honum.</string>
     <string name="core_plugins_reject_archive_too_large">„%1$s“ er stærra en %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">„%1$s“ er með aðgerð þar sem auðkenni vantar, er endurtekið eða er ekki gilt. Auðkenni aðgerðar er allt að 32 lágstafir, tölustafir, bandstrik og undirstrik.</string>
+    <string name="core_plugins_reject_bad_converter">„%1$s“ býður upp á skráarbreyti án þeirra skráartegunda sem hann tekur, viðskiptunnar sem hann býr til, eða með valkostum sem eru ekki rofar eða val.</string>
     <string name="core_plugins_reject_bad_encoding">„%1$s“ er með forskrift sem er ekki gildur UTF-8 texti.</string>
     <string name="core_plugins_reject_bad_host">„%2$s“ skráir vefsvæði sem þessi útgáfa af WM Keyboard getur ekki leyft: „%1$s“. Vefsvæði eru nöfn eins og api.example.com eða *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Þessi viðbót er með ógilt auðkenni. Auðkenni er 3 til 64 stafir að lengd. Auðkenni getur innihaldið lágstafi, tölustafi, punkta, bandstrik og undirstrik.</string>
     <string name="core_plugins_reject_bad_locale">„%1$s“ er með þýðingarskrá sem lyklaborðið getur ekki lesið: %2$s. Hver skrá undir locales/ verður að vera tungumálamerki eins og bn.json eða pt-BR.json, sem heldur JSON hlut af texta, mest 64 KB.</string>
     <string name="core_plugins_reject_bad_module">„%1$s“ er með skrá sem þessi útgáfa af WM lyklaborðinu getur ekki hlaðið inn.</string>
+    <string name="core_plugins_reject_bad_preview">„%1$s“ listar forskrift skráar án auðkennis eða skráartegunda, endurtekur eina, eða listar fleiri en 16.</string>
+    <string name="core_plugins_reject_bad_provider">„%1$s“ býður upp á veitu fyrir lista sem þessi útgáfa þekkir ekki, endurtekur eina, eða býður upp á fleiri en átta.</string>
     <string name="core_plugins_reject_bad_setting">„%1$s“ er með stillingu sem vantar lykil eða merki fyrir, endurtekur lykil eða er með gerð sem þessi útgáfa ræður ekki við að teikna.</string>
+    <string name="core_plugins_reject_bad_syntax">„%1$s“ bætir við málfræðilitun sem þessi útgáfa getur ekki lesið: málfræði án skráartegunda, segð sem þýðist ekki, eða fleiri en 16.</string>
     <string name="core_plugins_reject_bad_tool">„%1$s“ er með ógilt leitarorð fyrir tól. Lykilorð er allt að 16 lágstafir og tölustafir.</string>
     <string name="core_plugins_reject_empty_script">„%1$s“ er með tómt skrift.</string>
     <string name="core_plugins_reject_lua">„%1$s“ er skrifað í Lua, sem WM Keyboard keyrir ekki lengur. Leitaðu að Python útgáfunni.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">„%1$s“ segir ekki til um hvaða útgáfa það er.</string>
     <string name="core_plugins_reject_nothing_to_show">„%1$s“ er með engan stjórnborð og engar aðgerðir, þannig að það er ekkert fyrir það að gera.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” biður um “%1$s”, sem aðeins viðbætur skrifaðar fyrir API 5 geta notað.</string>
+    <string name="core_plugins_reject_previews_need_permission">„%1$s“ sýnir skráaforsýningar en biður ekki um heimild fyrir forsíningum.</string>
+    <string name="core_plugins_reject_previews_permission_unused">„%1$s“ biður um heimild fyrir forsýnum en tilgreinir engar forsýningar á skrám.</string>
     <string name="core_plugins_reject_script_too_large">„%1$s“ er með forskrift sem er stærri en %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">„%1$s“ biður um að breyta texta sem þú valdir en bætir við engum aðgerðum.</string>
     <string name="core_plugins_reject_too_many_actions">„%1$s“ bætir við fleiri en 16 aðgerðum.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Teikning var með form sem forritið getur ekki teiknað.</string>
     <string name="core_plugins_ui_repair_no_type">Græja tilgreindi ekki hvers konar hún er.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Græjulisti innihélt eitthvað sem er ekki græja.</string>
+    <string name="core_plugins_ui_repair_preview_only">„%1$s“ virkar aðeins í skráasýn.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Flipastika hafði engar síður.</string>
     <string name="core_plugins_ui_repair_text_budget">Þessi viðbót bað um að teikna of mikinn texta. Forritið sleppti einhverju.</string>
     <string name="core_plugins_ui_repair_text_shortened">Sumur texti var of langur til að teikna. Forritið stytti hann.</string>
     <string name="core_plugins_ui_repair_too_deep">Sumir smáforritahlutar voru of djúpt innbyggðir til að hægt væri að teikna þá.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Tafla var með fleiri dálka en %1$d sem birtast.</string>
     <string name="core_plugins_ui_repair_too_many_options">Aðeins fyrstu %1$d valkostirnir eru sýndir.</string>
     <string name="core_plugins_ui_repair_too_many_points">Myndrit hafði of marga punkta. Aðeins fyrstu %1$d eru teiknaðir.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Tafla hafði fleiri raðir en %1$d sýndar.</string>
     <string name="core_plugins_ui_repair_too_many_series">Graf var með of margar línur. Aðeins fyrstu %1$d eru teiknaðar.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Teikning var með of mörg form. Aðeins fyrstu %1$d eru teiknuð.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Aðeins fyrstu %1$d fliparnir eru sýndir.</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">I caratteri digitati dal tasto AltGr su un computer si ottengono premendo e tenendo premuti gli stessi tasti.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Il livello delle lettere non aveva un tasto di eliminazione. L\'app ne ha aggiunto uno.</string>
     <string name="core_lang_repair_enter_key_added">Il livello delle lettere non aveva un tasto invio. L\'app ne ha aggiunto uno.</string>
     <string name="core_lang_repair_field_key_deleted">L\'app ha eliminato un componente del pannello dal livello %1$s. I componenti funzionano solo in un layout a pannello.</string>
+    <string name="core_lang_repair_group_bad_name">Il gruppo di caratteri %1$s ha un nome contenente caratteri diversi da lettere, cifre, _ e -. L\'app lo ha rimosso.</string>
+    <string name="core_lang_repair_group_empty">Il gruppo di caratteri %1$s non conteneva caratteri. L\'app lo ha rimosso.</string>
+    <string name="core_lang_repair_group_trimmed">Il gruppo di caratteri %1$s conteneva %2$d caratteri. L\'app mantiene i primi %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Il layout conteneva %1$d gruppi di caratteri. L\'app conserva i primi %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Un tasto nel livello %1$s sta per %2$s. L\'app lo ha reso di tipo %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Un tasto nel livello %1$s elencava %2$s come lettere che rappresenta. Non essendo lettere, l\'app lo ha trasformato in un tasto normale.</string>
     <string name="core_lang_repair_key_span_clamped">Un tasto nel livello %1$s copriva %2$d righe. L\'app lo ha fatto coprire %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Una riga nel livello %1$s aveva %2$d tasto. L\'app mantiene il primo %3$d.</item>
         <item quantity="other">Una riga nel livello %1$s aveva %2$d tasti. L\'app mantiene i primi %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Alcune pagine di righe extra sul livello %1$s sono state rimosse. La loro riga è scomparsa, ha una chiave alta o la pagina non aveva chiavi.</string>
     <string name="core_lang_repair_row_scaled">Una riga nel livello %1$s era larga %2$s unità. L\'app ha rimpicciolito i tasti affinché la riga si adattasse.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Il livello %1$s aveva %2$d riga. L\'app mantiene la prima %3$d.</item>
         <item quantity="other">Il livello %1$s aveva %2$d righe. L\'app mantiene le prime %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">La regola di digitazione %1$d ha %2$s, che non indica un gruppo. L\'app ha rimosso la regola.</string>
+    <string name="core_lang_repair_rule_empty">La regola di digitazione %1$d non aveva alcun pattern. L\'app l\'ha rimossa.</string>
+    <string name="core_lang_repair_rule_no_slot">La regola di digitazione %1$d riscrive %2$s, a cui il suo modello non corrisponde. L\'app ha rimosso la regola.</string>
+    <string name="core_lang_repair_rule_set_unknown">Questa versione dell\'app non include un set di regole denominato %1$s. L\'app lo ha rimosso dal layout.</string>
+    <string name="core_lang_repair_rule_too_long">La regola di digitazione %1$d corrisponde a più di %2$d caratteri. L\'app l\'ha rimossa.</string>
+    <string name="core_lang_repair_rule_uneven_map">La regola di digitazione %1$d mappa %2$s e il primo gruppo ha meno caratteri del secondo. L\'app ha rimosso la regola.</string>
+    <string name="core_lang_repair_rule_unknown_group">La regola di digitazione %1$d utilizza il gruppo %2$s, che non è presente nel layout. L\'applicazione ha rimosso la regola.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Il layout conteneva %1$d regola di digitazione. L\'app mantiene le prime %2$d.</item>
+        <item quantity="other">Il layout conteneva %1$d regole di digitazione. L\'app mantiene le prime %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Il livello delle lettere non aveva il tasto spazio. L\'app ne ha aggiunto uno.</string>
     <string name="core_lang_repair_unknown_key_deleted">L\'app ha eliminato una chiave nel livello %1$s. La sua azione \"%2$s\" non è nota.</string>

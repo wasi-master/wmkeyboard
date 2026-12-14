@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_icons_group_emoji_tabs_title">Emocijzīmju cilnes</string>
     <string name="core_icons_group_keys_title">Taustiņi</string>
     <string name="core_icons_group_toolbar_title">Rīkjosla</string>
     <string name="core_icons_group_tools_title">Rīki</string>
     <string name="core_icons_pack_imported_label">Importētās ikonas</string>
+    <string name="core_icons_pack_mine_label">Manas ikonas</string>
     <plurals name="core_icons_repair_files_ignored">
         <item quantity="one">Lietotne ignorēja %1$d failu. Šajā versijā tam nav ikonas: %2$s</item>
         <item quantity="other">Lietotne ignorēja %1$d failus. Šajā versijā tiem nav ikonas: %2$s</item>
@@ -32,6 +35,7 @@
     <string name="core_icons_slot_emoji_recent_label">Nesenie</string>
     <string name="core_icons_slot_emoji_shortcut_label">Emocijzīmju saīsne</string>
     <string name="core_icons_slot_emoji_smileys_label">Smaidiņi</string>
+    <string name="core_icons_slot_emoji_suggested_label">Ieteiktie</string>
     <string name="core_icons_slot_emoji_symbols_label">Simboli</string>
     <string name="core_icons_slot_emoji_travel_label">Ceļojumi</string>
     <string name="core_icons_slot_enter_done_label">Enter: pabeigts</string>
@@ -56,5 +60,4 @@
     <string name="core_icons_slot_tab_label">Tab taustiņš</string>
     <string name="core_icons_slot_toolbox_label">Rīkjosla</string>
     <string name="core_icons_slot_toolbox_search_label">Rīkjoslas meklēšana</string>
-    <string name="core_icons_pack_mine_label">Manas ikonas</string>
 </resources>

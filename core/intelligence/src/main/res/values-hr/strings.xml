@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">Motor generatora naljepnica nije preuzet. Provjerite vezu, a zatim pokušajte ponovno.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool nije prihvatio korisničko ime i API ključ (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">Modelu je ponestalo memorije ili nije uspio. Odaberite manji model.</string>
     <string name="core_intel_llm_engine_error_npu">Model nije uspio na NPU-u. Sljedeći pokušaj koristit će GPU ili CPU. Dugačak tekst može biti prevelik za NPU izvedbu modela.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Na vašem telefonu nalazi se samo NPU verzija ovog modela, a pokrenuti ga može samo NPU. Postavite Compute na NPU ili preuzmite standardnu verziju modela u postavkama.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">NPU verzija ovog modela nije se pokrenula na vašem telefonu. Izrađena je za MediaTekov Neuron %1$s, a NPU ovog telefona pokreće Neuron %2$s, tako da se ne može izvoditi na NPU-u ovdje. Da biste koristili model na GPU-u ili CPU-u, preuzmite njegovu standardnu verziju u postavkama.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">NPU verzija ovog modela nije se pokrenula na vašem telefonu. Da biste koristili model na GPU-u ili CPU-u, preuzmite njegovu standardnu verziju u postavkama.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">NPU dio tipkovnice nije spreman. Ako se preuzima, pokušajte ponovno za trenutak. Da biste sada koristili GPU ili CPU, preuzmite standardnu verziju modela u postavkama.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">Za korištenje GPU-a ili CPU-a sada, preuzmite standardnu verziju modela u postavkama.</string>
     <string name="core_intel_llm_engine_error_template">Predložak za razgovor ovog modela nije mogao biti pročitan. Isprobajte drugu GGUF datoteku modela.</string>
     <string name="core_intel_llm_engine_error_too_long">Tekst je predugačak za ovaj model. Koristite kraći tekst ili povećajte veličinu konteksta u postavkama.</string>
     <string name="core_intel_llm_engine_error_vision">Ovaj model ne može čitati slike. Gemma 4 može.</string>
+    <string name="core_intel_llm_litert_unavailable">Ova verzija pokreće samo GGUF modele. Odaberite GGUF model u odjeljku AI na uređaju.</string>
     <string name="core_intel_llm_llama_missing">Ova verzija ne može pokrenuti GGUF modele: nedostaje dio llama.cpp.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">Mali model treniran na zaključivanju modela DeepSeek R1. Razmišlja prije nego što odgovori, što ga čini sporijim za brze ispravke.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">Mala Gemma iz prethodne generacije. Ima dobru kvalitetu i kontekst od 4K tokena.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Najmanji Gemma iz Googlea. Brz je na svim uređajima.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Najnovija generacija Gemma. Pruža vrhunsku kvalitetu na vašem uređaju.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Najveći model. Najbolje piše, ali treba snažan uređaj.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Mala Gemma iz prethodne generacije. Za ovu datoteku nije potreban Hugging Face token.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Model tvrtke Liquid AI napravljen za telefone. Odgovara brzo i dobro piše s obzirom na svoju veličinu.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Najmanji model tvrtke Liquid AI. Brz je na osnovnim uređajima i dobar za kraća prepisivanja.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Metin mali Llama. Piše jasan engleski i dobro slijedi upute.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">Mali model koji čita slike, uključujući tekst na snimkama zaslona. Čitač slika zasebno je veliko preuzimanje.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mistralov mali model. Dobro piše na europskim jezicima i može čitati slike. Zahtijeva uređaj više klase.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Dobro čita slike i snimke zaslona, kao i tekst u njima. Zahtijeva uređaj visokih performansi. Licenca omogućuje isključivo istraživačku upotrebu.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">Nedavni model srednje veličine koji razmišlja prije nego što odgovori. Potreban mu je uređaj srednjeg ranga.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">Manji model Qwen3-VL. Čita slike i snimke zaslona na uređajima srednjeg ranga.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Čita slike i snimke zaslona, kao i tekst u njima, te dobro piše. Potreban mu je vrhunski uređaj.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Mali i brz. Dobar je za brza prepisivanja na osnovnom uređaju.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Vrlo mali model koji može čitati slike. Opisuje sliku, ali često pogrešno čita tekst na snimci zaslona.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIA-ino ponovno treniranje modela Gemma 4 E4B za praćenje uputa i korištenje alata. Samo tekst, i potreban mu je moćan uređaj.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">Microsoftov mali Phi. Dobro piše i razmišlja za svoju veličinu, ali mu je potreban snažan uređaj.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Model opće namjene koji još uvijek stane na osnovni uređaj.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">Jasno pametniji od modela ispod 1B. Potreban je uređaj srednjeg ranga.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">Nedavni mali model. Kvaliteta je visoka za njegovu veličinu.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Vrlo malen i brz. Dobar je za brze izmjene, ali je zaključivanje ograničeno.</string>
     <string name="core_intel_llm_module_confirm">Google Play želi vašu potvrdu prije nego što preuzme dio tipkovnice s umjetnom inteligencijom. Otvorite postavke WM tipkovnice i ona će zatražiti potvrdu.</string>
     <string name="core_intel_llm_module_downloading">AI dio tipkovnice se preuzima s Google Playa. Pokušajte ponovno za trenutak.</string>
+    <string name="core_intel_llm_module_downloading_sized">AI dio tipkovnice se preuzima: %1$s od %2$s. Pokušajte ponovno kada završi.</string>
+    <string name="core_intel_llm_module_failed">Google Play nije mogao preuzeti AI dio tipkovnice (pogreška %1$d). Provjerite vezu i slobodan prostor, pa pokušajte ponovno. Izdanje za GitHub ga sadrži bez Playa.</string>
     <string name="core_intel_llm_module_restart">AI dio je upravo završio s instalacijom. Zatvorite i ponovno otvorite tipkovnicu da biste je koristili.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-bitni, u najjednostavnijem rasporedu. To je 4-bitna datoteka koju Snapdragon NPU može pokrenuti. Na CPU-u ili GPU-u piše malo lošije od Q4_K_M, koji je otprilike iste veličine.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, koji je za ovaj format obučio Liquid AI, tako da zadržava više kvalitete modela nego obični Q4_0. To je 4-bitna datoteka koju Snapdragon NPU može pokrenuti.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-bitno, s više detalja sačuvanih tamo gdje je najpotrebnije. Najbolja kvaliteta za svoju veličinu na CPU-u i GPU-u, i uobičajeni izbor. S izračunom na NPU-u radi na CPU-u.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-bitni, blizak izvornom modelu. Otprilike dvostruko veći od 4-bitne datoteke i sporiji na CPU-u. Snapdragon NPU ga može pokrenuti.</string>
     <string name="core_intel_llm_tier_experimental_label">Eksperimentalno</string>
     <string name="core_intel_llm_tier_recommended_label">Preporučeno</string>
     <string name="core_intel_llm_tier_untested_label">Netestirano</string>
+    <string name="core_intel_nano_error_background">Gemini Nano odgovara samo dok je zaslon WM tipkovnice otvoren sprijeda. Ostanite na ovom zaslonu dok odgovor ne bude gotov.</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano je zauzet. Pokušajte ponovno za trenutak.</string>
+    <string name="core_intel_nano_error_other">Gemini Nano nije mogao odgovoriti (AICore pogreška %1$d).</string>
+    <string name="core_intel_nano_error_quota">Android je za sada ograničio koliko Gemini Nano odgovara ovoj aplikaciji. Pokušajte ponovno kasnije.</string>
+    <string name="core_intel_nano_error_space">Nema dovoljno slobodnog prostora za preuzimanje modela Gemini Nano.</string>
+    <string name="core_intel_nano_error_too_large">Ova je poruka predugačka za Gemini Nano. Skratite je ili započnite novi razgovor.</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano nije dostupan na ovom telefonu.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano zahtijeva noviji Android AICore. Ažurirajte AICore iz Trgovine Play i pokušajte ponovno.</string>
+    <string name="core_intel_npu_runtime_failed_online">NPU dio tipkovnice se nije preuzeo. Provjerite vezu i pokušajte ponovo.</string>
     <string name="core_intel_ocr_download_error_http">GitHub poslužitelj nije poslao datoteku. Kod pogreške je HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">Veza je prekinuta tijekom preuzimanja. Pokušajte ponovno.</string>
     <string name="core_intel_ocr_download_error_mismatch">Preuzeta datoteka nije ona očekivana. Pokušajte ponovno.</string>

@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data এর অক্ষর এবং বাক্যাংশ, প্রায় ৪.৫ মেগাবাইট। চিউইং ইঞ্জিন এটি দিয়ে রূপান্তর করে; বিল্ট-ইন ইঞ্জিন এটি ব্যবহার করে না।</string>
+    <string name="core_input_chewing_pack_title">Chewing অভিধান</string>
     <string name="core_input_cjk_download_error_checksum">ডাউনলোড করা ফাইলটি ক্ষতিগ্রস্ত। এর চেকসাম মিলছে না। আবার ডাউনলোড করার চেষ্টা করুন।</string>
     <string name="core_input_cjk_download_error_http">সার্ভার HTTP স্ট্যাটাস %1$s ফেরত দিয়েছে।</string>
     <string name="core_input_cjk_download_error_network">ডাউনলোড কাজ করেনি। আপনার সংযোগ পরীক্ষা করুন এবং আবার চেষ্টা করুন।</string>
@@ -64,6 +68,10 @@
         <item quantity="one">অ্যাপটি এটিকে %1$dটি এন্ট্রি সহ একটি .cin টেবিল হিসেবে পড়েছে। একটি কোড টাইপ করুন, তারপর সাজেশন স্ট্রিপ থেকে অক্ষরটি বেছে নিন।</item>
         <item quantity="other">অ্যাপটি এটিকে %1$dটি এন্ট্রি সহ একটি .cin টেবিল হিসেবে পড়েছে। একটি কোড টাইপ করুন, তারপর সাজেশন স্ট্রিপ থেকে অক্ষরটি বেছে নিন।</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">অ্যাপটি এটিকে %1$d নিয়ম সহ একটি jquery.ime ইনপুট পদ্ধতি হিসেবে পড়েছে। আপনি টাইপ করার সাথে সাথে কীগুলি লেখা লিখে দেয়।</item>
+        <item quantity="other">অ্যাপটি এটিকে %1$d নিয়মগুলি সহ একটি jquery.ime ইনপুট পদ্ধতি হিসেবে পড়েছে। আপনি টাইপ করার সাথে সাথে কীগুলি লেখা লিখে দেয়।</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">অ্যাপটি এটিকে %1$dটি নিয়মসহ একটি m17n ইনপুট মেথড হিসেবে পড়েছে। আপনি টাইপ করার সাথে সাথে কীগুলো টেক্সট লিখে ফেলে।</item>
         <item quantity="other">অ্যাপটি এটিকে %1$dটি নিয়মসহ একটি m17n ইনপুট মেথড হিসেবে পড়েছে। আপনি টাইপ করার সাথে সাথে কীগুলো টেক্সট লিখে ফেলে।</item>
@@ -76,6 +84,8 @@
         <item quantity="one">অ্যাপটি এটিকে %1$d এন্ট্রি সহ একটি Rime কোড টেবিল হিসেবে পড়েছে। একটি কোড টাইপ করুন, তারপর সাজেশন স্ট্রিপ থেকে অক্ষরটি বেছে নিন।</item>
         <item quantity="other">অ্যাপটি এটিকে %1$d এন্ট্রি সহ একটি Rime কোড টেবিল হিসেবে পড়েছে। একটি কোড টাইপ করুন, তারপর সাজেশন স্ট্রিপ থেকে অক্ষরটি বেছে নিন।</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc UT অভিধানগুলি থেকে প্রায় দুই মিলিয়ন অতিরিক্ত শব্দ সহ Mozc-এর অভিধান। এক্সটেন্ডেড বেছে নেওয়া হলে Mozc ইঞ্জিন এটি দিয়ে রূপান্তর করে।</string>
+    <string name="core_input_mozc_extended_pack_title">মোজক এক্সটেন্ডেড ডিকশনারি</string>
     <string name="core_input_mozc_pack_subtitle">মোজক (Mozc)-এর নিজস্ব সিস্টেম ডিকশনারি, এর কানেকশন কস্ট, সেগমেন্টার এবং সাজেশন ফিল্টারসহ। মোজক ইঞ্জিন এটি দিয়ে কনভার্ট করে; বিল্ট-ইন ইঞ্জিন এটি ব্যবহার করে না।</string>
     <string name="core_input_mozc_pack_title">Mozc অভিধান</string>
     <string name="core_input_rime_pack_base_subtitle">বিরামচিহ্ন, প্রতীক, শব্দ-ফ্রিকোয়েন্সি টেবিল এবং সরলীকৃত ও ঐতিহ্যবাহী রূপান্তর যা প্রতিটি RIME স্কিমা ব্যবহার করে। প্রথম স্কিমার সাথে ডাউনলোড করা হয়েছে।</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">জুটিং (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME-এর নিজস্ব পিনয়িন স্কিমা, স্ট্রোক স্কিমার সাথে এটি অক্ষর খুঁজে বের করে।</string>
     <string name="core_input_rime_pack_luna_pinyin_title">লুনা পিনয়িন (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, কানা-কানজি মডেল নিউরাল রূপান্তর চলে। সিসি বাই-এসএ ৪.০, কেইতা মিওয়া দ্বারা।</string>
+    <string name="core_input_zenz_pack_title">জেন্জ মডেল</string>
     <string name="core_input_zinnia_ja_pack_title">জাপানি হস্তলিপি মডেল</string>
     <string name="core_input_zinnia_pack_subtitle">জিনিয়া (zinnia)-এর জন্য তেগাকি (Tegaki) প্রজেক্টের মডেল, এটি একটি অফলাইন হস্তাক্ষর শনাক্তকারী যা চীনা ও জাপানি ভাষা পড়তে পারে যেখানে এমএল কিট (ML Kit) পারে না।</string>
     <string name="core_input_zinnia_zh_hans_pack_title">সরলীকৃত চীনা হাতের লেখার মডেল</string>

@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data\'s tegn og fraser, ca. 4,5 MB. Chewing-motoren konverterer med dette; den indbyggede motor bruger det ikke.</string>
+    <string name="core_input_chewing_pack_title">Chewing-ordbog</string>
     <string name="core_input_cjk_download_error_checksum">Den downloadede fil er beskadiget. Dens kontrolsum stemmer ikke overens. Prøv at downloade igen.</string>
     <string name="core_input_cjk_download_error_http">Serveren returnerede HTTP-status %1$s.</string>
     <string name="core_input_cjk_download_error_network">Downloaden virkede ikke. Tjek din forbindelse og prøv igen.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Appen læste dette som en .cin-tabel med %1$d post. Indtast en kode, og vælg derefter tegnet fra forslagsfeltet.</item>
         <item quantity="other">Appen læste dette som en .cin-tabel med %1$d poster. Indtast en kode, og vælg derefter tegnet fra forslagsfeltet.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Appen læste dette som en jquery.ime-indtastningsmetode med %1$d regel. Tasterne skriver teksten, mens du skriver.</item>
+        <item quantity="other">Appen læste dette som en jquery.ime-indtastningsmetode med %1$d regler. Tasterne skriver teksten, mens du skriver.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Appen læste dette som en m17n-inputmetode med %1$d regel. Tasterne skriver teksten, mens du skriver.</item>
         <item quantity="other">Appen læste dette som en m17n-inputmetode med %1$d regler. Tasterne skriver teksten, mens du skriver.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Appen læste dette som en Rime-kodetabel med %1$d post. Indtast en kode, og vælg derefter tegnet fra forslagsstriben.</item>
         <item quantity="other">Appen læste dette som en Rime-kodetabel med %1$d poster. Indtast en kode, og vælg derefter tegnet fra forslagsstriben.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozcs ordbog med omkring to millioner flere ord fra Mozc UT-ordbøgerne. Mozc-motoren konverterer med denne, når Extended er valgt.</string>
+    <string name="core_input_mozc_extended_pack_title">Udvidet Mozc-ordbog</string>
     <string name="core_input_mozc_pack_subtitle">Mozcs egen systemordbog med dens forbindelsesomkostninger, segmentering og forslagsfilter. Mozc-motoren konverterer med denne; den indbyggede motor bruger den ikke.</string>
     <string name="core_input_mozc_pack_title">Mozc-ordbog</string>
     <string name="core_input_rime_pack_base_subtitle">Tegnsætning, symboler, ord-frekvenstabellen og konvertering mellem forenklet og traditionelt kinesisk, som alle RIME-skemaer bruger. Downloades med det første skema.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME\'s eget Pinyin-skema, med stregskemaet som det bruger til at slå tegn op med.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, kana-kanji-modellen Neural konvertering kører. CC BY-SA 4.0, af Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">zenz-model</string>
     <string name="core_input_zinnia_ja_pack_title">Japansk håndskriftsmodel</string>
     <string name="core_input_zinnia_pack_subtitle">Tegaki-projektets model til Zinnia, den offline håndskriftsgenkendelse, der læser kinesisk og japansk, hvor ML Kit ikke gør.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Model til forenklet kinesisk håndskrift</string>

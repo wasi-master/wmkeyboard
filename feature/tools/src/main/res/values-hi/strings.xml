@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI प्रदाता ने एक त्रुटि के साथ प्रतिक्रिया समाप्त कर दी</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" इनमें से नहीं है: %2$s।</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" ऐसी भाषा नहीं है जिसे अनुवादक जानता हो। en, bn या fr जैसे भाषा कोड का उपयोग करें।</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" कनवर्टर के लिए एक ज्ञात इकाई नहीं है।</string>
     <string name="ftools_ai_tool_weather_no_place">कोई जगह नहीं दी गई थी, और उपयोगकर्ता ने मौसम टूल में कोई जगह नहीं सहेजी है। उपयोगकर्ता से पूछें कि उनका मतलब किस जगह से है।</string>
+    <string name="ftools_mcp_auth_no_pkce">इस सर्वर की साइन-इन सेवा वह सुरक्षित साइन-इन (PKCE) प्रदान नहीं करती जिसकी कीबोर्ड को आवश्यकता है।</string>
+    <string name="ftools_mcp_auth_no_registration">इस सर्वर की साइन-इन सेवा केवल इसके साथ पहले से पंजीकृत ऐप्स को ही स्वीकार करती है। यदि यह टोकन या कुंजियाँ देता है, तो इसके बजाय एक को हेडर के रूप में जोड़ें।</string>
+    <string name="ftools_mcp_auth_no_server">यह सर्वर साइन-इन के लिए कहता है, लेकिन इसकी साइन-इन सेवा नहीं मिल सकी।</string>
+    <string name="ftools_mcp_auth_not_needed">इस सर्वर ने साइन-इन के लिए नहीं कहा। यदि इसे टोकन या कुंजी चाहिए, तो इसे हेडर के रूप में जोड़ें।</string>
+    <string name="ftools_mcp_confirm_title">सर्वर पूछता है</string>
     <string name="ftools_mcp_declined">उपयोगकर्ता ने इस कॉल की अनुमति नहीं दी। इस उत्तर में इस टूल को दोबारा कॉल न करें। इसके बिना उत्तर दें, और बताएं कि आप क्या नहीं कर सके।</string>
     <string name="ftools_mcp_empty">टूल चला और उसने कुछ भी वापस नहीं भेजा।</string>
+    <string name="ftools_mcp_error_needs_input">सर्वर ने अधिक इनपुट मांगा है, और कीबोर्ड अभी इसे देने में सक्षम नहीं है।</string>
     <string name="ftools_mcp_error_no_version">यह सर्वर MCP के उस वर्शन का उपयोग करता है जिसे कीबोर्ड नहीं पहचानता है।</string>
     <string name="ftools_mcp_error_not_mcp">इस पते ने MCP सर्वर की तरह उत्तर नहीं दिया। पता और प्रकार जांचें।</string>
     <string name="ftools_mcp_error_server">सर्वर ने एक त्रुटि भेजी: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">इस सर्वर के लिए आपको साइन इन करने की आवश्यकता है, और कीबोर्ड अभी ऐसा नहीं कर सकता है। यदि सर्वर टोकन या कुंजियाँ देता है, तो एक को हेडर के रूप में जोड़ें।</string>
+    <string name="ftools_mcp_input_question">समाप्त होने से पहले टूल %1$s को उपयोगकर्ता से अधिक जानकारी चाहिए।\n\n      %2$s\n\n      अपने उत्तर में उपयोगकर्ता से इसके बारे में पूछें, और इसे स्वयं न भरें। एक बार जब वे उत्तर दे दें, तो समान तर्कों के साथ फिर से %1$s को कॉल करें, साथ ही मानों के स्थान पर उनके उत्तरों के साथ \"_m_input\": %3$s जोड़ें। यदि वे मना करते हैं, तो ऑब्जेक्ट के स्थान पर \"अस्वीकार\" दर्ज करें।</string>
     <string name="ftools_mcp_omitted">[टूल ने ऐसी सामग्री भी वापस भेजी है जिसे आप यहाँ नहीं पढ़ सकते: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">सर्वर के लिए एक पेज खोलें</string>
     <string name="ftools_mcp_reason_declined">आपने इसकी अनुमति नहीं दी</string>
     <string name="ftools_mcp_reason_stopped">चलने से पहले रुक गया</string>
     <string name="ftools_mcp_reason_tool_error">टूल ने एक त्रुटि की सूचना दी</string>
+    <string name="ftools_mcp_sampling_title">सर्वर आपकी AI को लिखने के लिए कहता है</string>
     <string name="ftools_mcp_stopped">कॉल चलने से पहले ही रद्द कर दी गई थी।</string>
     <string name="ftools_mcp_tool_error">टूल ने एक त्रुटि की सूचना दी: %1$s</string>
     <string name="ftools_mcp_truncated">[उत्तर इस बिंदु से आगे जारी है और इसे काट दिया गया था]</string>

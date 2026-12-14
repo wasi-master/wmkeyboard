@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Karakter yang diketik tombol AltGr di komputer ada pada tekan dan tahan tombol yang sama.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Lapisan huruf tidak memiliki tombol hapus. Aplikasi telah menambahkannya.</string>
     <string name="core_lang_repair_enter_key_added">Lapisan huruf tidak memiliki tombol enter. Aplikasi telah menambahkannya.</string>
     <string name="core_lang_repair_field_key_deleted">Aplikasi menghapus komponen panel dari lapisan %1$s. Komponen hanya berfungsi dalam tata letak panel.</string>
+    <string name="core_lang_repair_group_bad_name">Grup karakter %1$s memiliki nama dengan karakter selain huruf, angka, _ dan -. Aplikasi menghapusnya.</string>
+    <string name="core_lang_repair_group_empty">Grup karakter %1$s tidak memiliki karakter. Aplikasi menghapusnya.</string>
+    <string name="core_lang_repair_group_trimmed">Grup karakter %1$s memiliki %2$d karakter. Aplikasi mempertahankan %3$d karakter pertama.</string>
+    <string name="core_lang_repair_groups_trimmed">Tata letak memiliki %1$d grup karakter. Aplikasi menyimpan %2$d yang pertama.</string>
     <string name="core_lang_repair_key_letters_anchored">Tombol di layer %1$s mewakili %2$s. Aplikasi membuatnya mengetik %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Sebuah tombol di lapisan %1$s mencantumkan %2$s sebagai huruf yang diwakilinya. Itu bukan huruf, jadi aplikasi menjadikannya tombol biasa.</string>
     <string name="core_lang_repair_key_span_clamped">Sebuah tombol di lapisan %1$s mencakup %2$d baris. Aplikasi telah mengubahnya menjadi mencakup %3$d baris.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Satu baris di lapisan %1$s memiliki %2$d tombol. Aplikasi menyimpan %3$d yang pertama.</item>
         <item quantity="other">Satu baris di lapisan %1$s memiliki %2$d tombol. Aplikasi menyimpan %3$d yang pertama.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Beberapa halaman baris tambahan pada lapisan %1$s telah dihapus. Barisnya sudah hilang, memiliki tombol tinggi, atau halaman tidak memiliki tombol.</string>
     <string name="core_lang_repair_row_scaled">Baris di lapisan %1$s memiliki lebar %2$s unit. Aplikasi memperkecil tombol agar baris tersebut pas.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Lapisan %1$s memiliki %2$d baris. Aplikasi menyimpan %3$d yang pertama.</item>
         <item quantity="other">Lapisan %1$s memiliki %2$d baris. Aplikasi menyimpan %3$d yang pertama.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Aturan pengetikan %1$d memiliki %2$s, yang tidak menyebutkan sebuah grup. Aplikasi telah menghapus aturan tersebut.</string>
+    <string name="core_lang_repair_rule_empty">Aturan pengetikan %1$d tidak memiliki pola. Aplikasi telah menghapusnya.</string>
+    <string name="core_lang_repair_rule_no_slot">Aturan pengetikan %1$d menuliskan kembali %2$s, yang polanya tidak cocok. Aplikasi menghapus aturan tersebut.</string>
+    <string name="core_lang_repair_rule_set_unknown">Versi aplikasi ini tidak memiliki kumpulan aturan bernama %1$s. Aplikasi telah menghapusnya dari tata letak.</string>
+    <string name="core_lang_repair_rule_too_long">Aturan pengetikan %1$d cocok dengan lebih dari %2$d karakter. Aplikasi menghapusnya.</string>
+    <string name="core_lang_repair_rule_uneven_map">Aturan pengetikan %1$d memetakan %2$s, dan kelompok pertama memiliki karakter lebih sedikit daripada yang kedua. Aplikasi menghapus aturan tersebut.</string>
+    <string name="core_lang_repair_rule_unknown_group">Aturan pengetikan %1$d menggunakan grup %2$s yang tidak dimiliki tata letak. Aplikasi telah menghapus aturan tersebut.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Tata letak memiliki %1$d aturan pengetikan. Aplikasi menyimpan %2$d yang pertama.</item>
+        <item quantity="other">Tata letak memiliki %1$d aturan pengetikan. Aplikasi menyimpan %2$d yang pertama.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Lapisan huruf tidak memiliki tombol spasi. Aplikasi telah menambahkannya.</string>
     <string name="core_lang_repair_unknown_key_deleted">Aplikasi menghapus kunci di lapisan %1$s. Aksinya \"%2$s\" tidak diketahui.</string>

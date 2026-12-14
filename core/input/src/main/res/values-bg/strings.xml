@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Знаците и фразите на libchewing-data, около 4.5 MB. Моторът Chewing конвертира с това; вграденият мотор не го използва.</string>
+    <string name="core_input_chewing_pack_title">Речник Chewing</string>
     <string name="core_input_cjk_download_error_checksum">Изтегленият файл е повреден. Контролната му сума не съвпада. Опитайте изтеглянето отново.</string>
     <string name="core_input_cjk_download_error_http">Сървърът върна HTTP статус %1$s.</string>
     <string name="core_input_cjk_download_error_network">Изтеглянето не бе успешно. Проверете връзката си и опитайте отново.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Приложението прочете това като .cin таблица с %1$d запис. Въведете код и след това изберете символа от лентата с предложения.</item>
         <item quantity="other">Приложението прочете това като .cin таблица с %1$d записа. Въведете код и след това изберете символа от лентата с предложения.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Приложението разчете това като метод за въвеждане jquery.ime с %1$d правило. Клавишите изписват текста докато пишете.</item>
+        <item quantity="other">Приложението разчете това като метод за въвеждане jquery.ime с %1$d правила. Клавишите изписват текста докато пишете.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Приложението разчете това като m17n метод за въвеждане с %1$d правило. Клавишите изписват текста, докато пишете.</item>
         <item quantity="other">Приложението разчете това като m17n метод за въвеждане с %1$d правила. Клавишите изписват текста, докато пишете.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Приложението прочете това като таблица с кодове Rime с %1$d запис. Въведете код, след което изберете знака от лентата с предложения.</item>
         <item quantity="other">Приложението прочете това като таблица с кодове Rime с %1$d записа. Въведете код, след което изберете знака от лентата с предложения.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Речникът на Mozc с около два милиона повече думи от речниците на Mozc UT. Двигателят на Mozc прави преобразуване с този речник, когато е избрано Разширено.</string>
+    <string name="core_input_mozc_extended_pack_title">Разширен речник Mozc</string>
     <string name="core_input_mozc_pack_subtitle">Собственият системен речник на Mozc, с неговите разходи за свързване, сегментатор и филтър за предложения. Механизмът Mozc конвертира с това; вграденият механизъм не го използва.</string>
     <string name="core_input_mozc_pack_title">Речник Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">Пунктуация, символи, таблица с честота на думите и преобразуване между опростен и традиционен китайски, използвани от всяка RIME схема. Изтегля се с първата схема.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">Собствената схема за Пинин на RIME, със схемата за черти, по която търси йероглифи.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, изпълнява се моделът за невронно преобразуване кана-канджи. CC BY-SA 4.0, от Кейта Мива.</string>
+    <string name="core_input_zenz_pack_title">zenz модел</string>
     <string name="core_input_zinnia_ja_pack_title">Модел за японски ръкописен текст</string>
     <string name="core_input_zinnia_pack_subtitle">Моделът на проекта Tegaki за zinnia, офлайн разпознавателят на ръкописен текст, който чете китайски и японски там, където този на ML Kit не го прави.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Модел за ръкописно въвеждане на опростен китайски</string>

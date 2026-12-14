@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Lisää</string>
     <string name="common_auto">Automaattinen</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Asenna</string>
     <string name="common_installing">Asennetaan…</string>
     <string name="common_loading">Ladataan…</string>
+    <string name="common_module_failed_data_saving">Datan säästötoiminto esti tarvittavan osan lataamisen. Siirry Wi-Fi-verkkoon tai poista datan säästö käytöstä ja yritä uudelleen.</string>
+    <string name="common_module_failed_github_action">GitHub-julkaisut</string>
+    <string name="common_module_failed_no_space">Puhelimesta loppui tila tämän tarvitseman osan lataamiseen. Vapauta tilaa ja yritä uudelleen.</string>
+    <string name="common_module_failed_not_in_build">Tämä koontiversio ei sisällä osaa, jota tämä tarvitse, eikä voi ladata sitä.</string>
+    <string name="common_module_failed_not_on_server">Osa, jota tämä tarvitsee, ei ole tämän version palvelimella (HTTP %1$s), joten uudelleen yrittäminen ei auta. Päivitä sovellus ja ilmoita asiasta, jos uusin versio tekee saman.</string>
+    <string name="common_module_failed_online">Osa, jota tämä tarvitsee, ei latautunut. Tarkista yhteys ja yritä uudelleen.</string>
+    <string name="common_module_failed_play">Google Play ei voinut ladata tämän tarvitsemaa osaa (virhe %1$s). Yritä myöhemmin uudelleen; jos se epäonnistuu edelleen, GitHub-koontiversio lataa sen ilman Play-palvelua.</string>
+    <string name="common_module_failed_play_busy">Google Play on varattu toisella WM Keyboardin latauksella (virhe %1$s). Yritä uudelleen, kun se on valmis; Asetukset › Tietoja › Tallennustila › Play Kaupan moduulit näyttävät, mitä siellä on.</string>
+    <string name="common_module_failed_play_confirm">Google Play vaatii vahvistuksesi ennen tämän tarvitseman osan lataamista. Avaa WM Keyboardin asetukset, niin se kysyy sitä.</string>
+    <string name="common_module_failed_play_denied">Google Play eväsi latauksen täältä (virhe %1$s). Avaa WM Keyboardin asetukset ja yritä uudelleen sieltä, missä Play sallii sen.</string>
+    <string name="common_module_failed_play_module">Google Playlla ei ole kopiota osasta, jota tämä tarvitsee tälle versiolle tällä puhelimella (virhe %1$s), joten uudelleen yrittäminen ei auta. Päivitä WM Keyboard Play Kaupasta tai asenna GitHub-versio.</string>
+    <string name="common_module_failed_play_not_owned">Google Play kieltäytyi asentamasta tämän vaatimaa osaa tähän puhelimeen (virhe %1$s). Tätä ilmenee joissakin puhelimissa, vaikka WM Keyboard olisi hankittu Play Kaupasta, eikä sovellus voi tehdä tälle mitään. WM Keyboardin GitHub-julkaisu lataa nämä osat itse ilman Play-kauppaa. Android saattaa pyytää sinua poistamaan tämän kopion ennen uuden asentamista, mikä poistaa tietosi, joten tee varmuuskopio ensin kohdassa Varmuuskopiointi ja palautus. Hanki se osoitteesta https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Tämän puhelimen Play Kauppa puuttuu, on poistettu käytöstä tai on liian vanha tämän osan lataamiseen (virhe %1$s). Päivitä Play Kauppa -sovellus ja kirjaudu sisään, tai asenna GitHub-versio, joka ei vaadi Playta.</string>
+    <string name="common_module_failed_server">Latauspalvelin vastasi virheellä (HTTP %1$s). Yritä hetken päästä uudelleen. Jos olet asettanut GitHub-peilin kohdassa Asetukset › Yksityisyys › Lataukset, kokeile ilman sitä.</string>
+    <string name="common_module_failed_wrong_file">Tämän tarvitsema osa ladattiin, mutta se ei ollut odotettu tiedosto, joten se poistettiin. Yritä uudelleen. Jos tämä toistuu, tyhjennä GitHub-peilipalvelin kohdassa Asetukset › Yksityisyys › Lataukset, tai kokeile toista verkkoa.</string>
     <string name="common_more">Lisää</string>
     <string name="common_next">Seuraava</string>
     <string name="common_none">Ei mitään</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Lataukset</string>
     <string name="common_notify_channel_keyboard_body">Pysyvä ilmoitus varjostimessa näppäimistön näyttämistä ja irrottamista varten. Vain kun se on käytössä.</string>
     <string name="common_notify_channel_keyboard_title">Näppäimistön hallinta</string>
+    <string name="common_notify_channel_missed_body">Hälytys, joka soi ilman, että kukaan vastasi siihen. Se pysyy, kunnes pyyhkäiset sen pois.</string>
+    <string name="common_notify_channel_missed_title">Ohitetut hälytykset</string>
     <string name="common_notify_channel_send_body">Lähetä tiedostoja -työkalun lataus tai lähetys valmistui näppäimistön ollessa piilotettuna, sisältäen kopioitavan linkin ja tiedoston, jonka lähellä oleva laite lähetti.</string>
     <string name="common_notify_channel_send_title">Tiedostojen lähettäminen ja vastaanottaminen</string>
+    <string name="common_notify_channel_snoozed_body">Torkutettu hälytys, uudelleensoitttoaika ja painike, joka lopettaa torkun.</string>
+    <string name="common_notify_channel_snoozed_title">Torkutetut hälytykset</string>
     <string name="common_notify_channel_stopwatch_body">Sekuntikello käynnissä tai tauolla kierros-, tauko- ja nollauspainikkeilla.</string>
     <string name="common_notify_channel_stopwatch_title">Sekuntikello</string>
     <string name="common_notify_channel_updates_body">Uusi versio asennettavaksi, päivitys odottaa asennusta ja vahvistus, kun päivitys on asennettu.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Jaetun ruudun esteettömyyspalvelu</string>
     <string name="common_special_access_system_buttons_body">Android sallii toisen sovelluksen ottaa kuvakaappauksen, palata takaisin tai avata viimeisimmät sovellukset, sovellusvalikon, ilmoitusvarjon tai pika-asetukset vain esteettömyyspalvelun kautta. Kun tämä palvelu on päällä, kuvakaappaustyökalu ja kelluva painike painavat näitä järjestelmäpainikkeita puolestasi – samoja, joita Androidin oma navigaatio ja varjo käyttävät. Kuvakaappaus tallennetaan sinne, minne kaikki kuvakaappaukset menevät. Palvelu ei tee mitään muulloin. Se ei lue näyttöä, ei tarkkaile kirjoittamistasi eikä tallenna mitään. Androidin esteettömyysnäyttö varoittaa kaikesta, mitä tällainen palvelu voisi tehdä. Tämä palvelu painaa vain järjestelmäpainiketta, kun pyydät sitä.</string>
     <string name="common_special_access_system_buttons_title">Järjestelmäpainikkeiden esteettömyyspalvelu</string>
+    <string name="common_special_access_touch_mouse_body">Kosketuslevytyökalun hiuritila piirtää osoittimen sovelluksen päälle ja napsauttaa sen osoittamaa kohtaa. Android sallii toisen sovelluksen koskettaa näyttöä puolestasi vain helppokäyttöpalvelun kautta, ellei näppäimistölle ole määritetty Shizukua tai pääkäyttäjäoikeuksia (root). Tämän palvelun ollessa päällä kosketuslevyllä tehty napsautus, vieritys tai veto muuttuu napautukseksi, pyyhkäisyksi tai pitkäksi kosketukseksi osoittimen kohdalla, eikä palvelu tee mitään muuta. Se ei lue näyttöä, ei seuraa kirjoitustasi eikä tallenna mitään: näppäimistö tietää jo, missä sen oma osoitin on. Androidin helppokäyttöisyysnäyttö varoittaa kaikesta, mitä tämän kaltainen palvelu voisi tehdä. Tämä palvelu koskettaa näyttöä vain osoittamassasi kohdassa napsauttaessasi.</string>
+    <string name="common_special_access_touch_mouse_title">Kosketushiiren esteettömyyspalvelu</string>
     <string name="common_special_access_usage_body">Käyttöoikeuden avulla näppäimistö tallentaa, mikä sovellus oli etualalla, kun kopioit jotain. Se näyttää kyseisen sovelluksen, kun painat leikettä pitkään. Näppäimistö lukee etualalla olevan sovelluksen vain kopiointihetkellä. Se ei lue historiaasi tai sovelluksessa viettämääsi aikaa. Näppäimistö säilyttää vastauksen leikkeen mukana vain laitteellasi. Mitään sovelluksen käyttöön liittyvää tietoa ei poistu laitteeltasi. Asetus on valinnainen. Se pysyy pois päältä, kunnes kytket sen päälle.</string>
     <string name="common_special_access_usage_title">Käyttöoikeus leikepöydän lähdesovelluksille</string>
     <string name="common_type_setting_value_desc">Kirjoita arvo kohteelle %1$s</string>

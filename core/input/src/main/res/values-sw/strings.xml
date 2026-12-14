@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Herufi na misemo ya libchewing-data, takriban MB 4.5. Injini ya Chewing hubadilisha kwa kutumia hii; injini iliyojengewa ndani haitumii.</string>
+    <string name="core_input_chewing_pack_title">Kamusi ya Chewing</string>
     <string name="core_input_cjk_download_error_checksum">Faili iliyopakuliwa imeharibika. Cheki-sumu yake hailingani. Jaribu kupakua tena.</string>
     <string name="core_input_cjk_download_error_http">Seva imerejesha hali ya HTTP %1$s.</string>
     <string name="core_input_cjk_download_error_network">Upakuaji haukufanikiwa. Angalia muunganisho wako na ujaribu tena.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Programu imesoma hii kama jedwali la .cin lenye ingizo %1$d. Chapa msimbo, kisha chagua herufi kutoka kwenye utepe wa mapendekezo.</item>
         <item quantity="other">Programu imesoma hii kama jedwali la .cin lenye maingizo %1$d. Chapa msimbo, kisha chagua herufi kutoka kwenye utepe wa mapendekezo.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Programu ilisoma hii kama njia ya uingizaji ya jquery.ime yenye sheria %1$d. Vitufe huandika maandishi unapoandika.</item>
+        <item quantity="other">Programu ilisoma hii kama njia ya uingizaji ya jquery.ime yenye sheria %1$d. Vitufe huandika maandishi unapoandika.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Programu imesoma hii kama mbinu ya uingizaji ya m17n yenye kanuni %1$d. Funguo huandika maandishi unapoandika.</item>
         <item quantity="other">Programu imesoma hii kama mbinu ya uingizaji ya m17n yenye kanuni %1$d. Funguo huandika maandishi unapoandika.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Programu imesoma hii kama jedwali la msimbo wa Rime lenye ingizo %1$d. Chapa msimbo, kisha chagua mhusika kutoka kwenye mwambaa wa mapendekezo.</item>
         <item quantity="other">Programu imesoma hii kama jedwali la msimbo wa Rime lenye maingizo %1$d. Chapa msimbo, kisha chagua mhusika kutoka kwenye mwambaa wa mapendekezo.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Kamusi ya Mozc yenye maneno mengine karibu milioni mbili kutoka kwa kamusi za Mozc UT. Injini ya Mozc hubadilisha na hii wakati Extended imechaguliwa.</string>
+    <string name="core_input_mozc_extended_pack_title">Kamusi iliyopanuliwa ya Mozc</string>
     <string name="core_input_mozc_pack_subtitle">Kamusi ya mfumo ya Mozc yenyewe, ikiwa na gharama zake za muunganisho, kigawanyaji na kichujio cha mapendekezo. Injini ya Mozc hubadilisha na hii; injini iliyojengewa ndani haitumii.</string>
     <string name="core_input_mozc_pack_title">Kamusi ya Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">Alama za uakifishaji, alama, jedwali la marudio ya maneno na ubadilishaji wa Kilugha Rahisi na cha Jadi ambao kila mpango wa RIME hutumia. Imepakuliwa na mpango wa kwanza.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">Mpango wa Pinyin wa RIME wenyewe, pamoja na mpango wa viboko unaotumika kutafuta vibambo.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, mtindo wa kana-kanji wa ubadilishaji wa Neural unafanya kazi. CC BY-SA 4.0, na Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">mfano wa zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Mfumo wa uandishi wa mkono wa Kijapani</string>
     <string name="core_input_zinnia_pack_subtitle">Mfano wa mradi wa Tegaki kwa ajili ya zinnia, kitambulishi cha maandishi kwa mkono cha nje ya mtandao ambacho kinasoma Kichina na Kijapani ambapo ML Kit haifanyi hivyo.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Modeli ya mwandiko wa Kichina Kilichorahisishwa</string>

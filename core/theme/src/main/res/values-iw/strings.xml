@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">אורורה</string>
     <string name="core_theme_builtin_berry_label">ברי</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">טיפה</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">כדורים כהים</string>
     <string name="core_theme_builtin_droplet_orbs_label">כדורים</string>
+    <string name="core_theme_builtin_expressive_dark_label">כהה אקספרסיבי</string>
+    <string name="core_theme_builtin_expressive_label">הבעתי</string>
     <string name="core_theme_builtin_facet_label">Facet</string>
     <string name="core_theme_builtin_forest_label">יער</string>
     <string name="core_theme_builtin_frost_label">כפור</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">רך</string>
     <string name="core_theme_builtin_sunset_drift_label">סחף שקיעה</string>
     <string name="core_theme_builtin_sunset_label">שקיעה</string>
+    <string name="core_theme_builtin_swell_label">Swell</string>
     <string name="core_theme_clink_dropped_effect">לעיצוב יש רקע נא ב-Clink. מקלדת זו מציירת את הרקע כמו שהוא.</string>
     <string name="core_theme_clink_dropped_material">Clink מצייר את העיצוב הזה עם גמירה משלו, כמו מותג, בד, זגוגית או מקשים מורמם. כאן למקשים יש את הצבעים שלהם על משטח חלק.</string>
     <string name="core_theme_clink_dropped_pictures">העיצוב משתמש בתמונה ב-Clink, אך קובץ עיצוב של Clink אינו מכולל את התמונות שלו. הוסף אחת בעורך העיצובים.</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">בלוקים</string>
     <string name="core_theme_family_dot_matrix_label">מטריצת נקודות</string>
     <string name="core_theme_family_droplet_label">טיפה</string>
+    <string name="core_theme_family_expressive_label">הבעתי</string>
     <string name="core_theme_family_frost_label">כפור</string>
     <string name="core_theme_family_gradient_label">מעברי צבע</string>
     <string name="core_theme_family_ocean_label">דמדומים</string>

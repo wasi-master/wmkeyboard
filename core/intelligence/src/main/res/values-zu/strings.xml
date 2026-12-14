@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">Injini yomkhiqizi wezitikha ayizange ilande. Hlola uxhumano, bese uzama futhi.</string>
     <string name="core_intel_languagetool_error_account">I-LanguageTool ayizange yamukele igama lomsebenzisi nokhiye we-API (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">Imodeli iphelelwe yinkumbulo, noma yehlulekile. Khetha imodeli encane.</string>
     <string name="core_intel_llm_engine_error_npu">Imodeli yehlulekile ku-NPU. Zama okulandelayo usebenzisa i-GPU noma i-CPU. Umbhalo omude ungase ube mkhulu kakhulu okwakhiwe kwi-NPU yemodeli.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Ukwakhiwa kwe-NPU kuphela kwale modeli okusefonini yakho, futhi i-NPU kuphela engayisebenzisa. Setha i-Compute ku-NPU, noma landa ukwakhiwa okujwayelekile kwemodeli kuzilungiselelo.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">Ukwakhiwa kwe-NPU kule modeli akuzange kuqale efonini yakho. Yenzelwe i-Neuron %1$s ka-MediaTek, futhi i-NPU yale foni isebenzisa i-Neuron %2$s, ngakho ayikwazi ukusebenza ku-NPU lapha. Ukusebenzisa imodeli ku-GPU noma ku-CPU, landa ukwakhiwa kwayo okujwayelekile kuzilungiselelo.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">I-NPU build yalolu hlelo ayizange iqale ocingweni lwakho. Ukuze usebenzise uhlelo ku-GPU noma ku-CPU, landa i-standard build yalo kuzilungiselelo.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">Ingxenye ye-NPU yekhibhodi ayilungile. Uma ilanda, zama futhi ngesikhashana. Ukuze usebenzise i-GPU noma i-CPU manje, landa ukwakhiwa okujwayelekile kwemodeli kuzilungiselelo.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">Ukuze usebenzise i-GPU noma i-CPU manje, landa ukwakhiwa okujwayelekile kwemodeli kuzilungiselelo.</string>
     <string name="core_intel_llm_engine_error_template">Ithempulethi yengxoxo yale modeli ayikwazanga ukufundwa. Zama elinye ifayela le-GGUF lemodeli.</string>
     <string name="core_intel_llm_engine_error_too_long">Umbhalo mude kakhulu kule modeli. Sebenzisa umbhalo omfushane, noma wandise usayizi womongo kuzilungiselelo.</string>
     <string name="core_intel_llm_engine_error_vision">Le modeli ayikwazi ukufunda izithombe. I-Gemma 4 iyakwazi.</string>
+    <string name="core_intel_llm_litert_unavailable">Lokhu kwakha kusebenzisa amamodeli e-GGUF kuphela. Khetha imodeli ye-GGUF ngaphansi kwe-AI Esesigungwini.</string>
     <string name="core_intel_llm_llama_missing">Lokhu kwakhiwa akukwazi ukusebenzisa amamodeli we-GGUF: ingxenye ye-llama.cpp ilahlekile.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">Imodeli encane eqeqeshelwe ukucabanga kwe-DeepSeek R1. Icabanga ngaphambi kokuba iphendule, okwenza ihambe kancane ekulungiseni okusheshayo.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">IGemma encane evela esizukulwaneni esedlule. Inekhwalithi enhle kanye nomongo wamathokheni angu-4K.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">I-Gemma encane kunazo zonke evela ku-Google. Iyashesha kuwo wonke amadivayisi.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Isizukulwane esisha se-Gemma. Inikeza ikhwalithi ephezulu kudivayisi yakho.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Imodeli enkulu kunazo zonke. Ibhalela kahle kakhulu, kodwa idinga idivayisi enamandla.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">I-Gemma encane evela esizukulwaneni esedlule. Ayikho ithokheni ye-Hugging Face edingekayo kule fayela.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Imodeli ye-Liquid AI eyakhelwe amafoni. Ipendula ngokushesha futhi ibhala kahle ngosayizi wayo.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Imodeli encane kakhulu ye-Liquid AI. Iyashesha kudivayisi eyisisekelo futhi ilungele ukubhala kabusha okufushane.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">I-Llama encane yakwa-Meta. Ibhalela isiNgisi esicacile futhi ilandela imiyalelo kahle.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">Imodeli encane efunda izithombe, nombhalo ezithombeni zesikrini futhi. Umfundi wayo wezithombe kungukulanda okukhulu kwayo.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Imodeli encane ka-Mistral. Ibhala kahle ngezilimi zaseYurophu futhi ingafunda izithombe. Idinga idivayisi esezingeni eliphezulu.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Ifunda izithombe nezithombe-skrini kahle, kanye nombhalo okuzo. Idinga idivayisi esezingeni eliphezulu. Ilayisense yayo ivumela ukusetshenziswa kocwaningo kuphela.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">Imodeli yosayizi ophakathi nendawo ecabanga ngaphambi kokuphendula. Idinga idivayisi esezingeni eliphakathi.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">I-Qwen3-VL encane. Ifunda izithombe nezithombe-skrini kudivayisi ephakathi nendawo.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Kufunda izithombe nezithombe-skrini, umbhalo o kuzo futhi, futhi kubhala kahle. Kudinga idivayisi esezingeni eliphezulu.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Incane futhi iyashesha. Ilungele ukubhala kabusha okusheshayo kudivayisi eyisisekelo.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Imodeli encane kakhulu engakwazi ukufunda izithombe. Ichaza isithombe, kodwa ivame ukufunda kabi umbhalo osesithombeni-skrini.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">Ukuqeqeshwa kabusha kwe-NVIDIA kwe-Gemma 4 E4B yokulandela imiyalelo nokusebenzisa amathuluzi. Umbhalo kuphela, futhi udinga idivayisi enamandla.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">I-Phi encane ka-Microsoft. Ibhala futhi iphikisane kahle ngosayizi wayo, kodwa idinga idivayisi enamandla.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Imodeli ejwayelekile esangena kudivayisi eyisisekelo.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">Ihlakaniphe ngokusobala kunezinhlobo ezingaphansi kuka-1B. Idinga idivayisi esezingeni eliphakathi.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">Imodeli encane yakamuva. Izinga liphezulu kakhulu ngosayizi wayo.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Incane kakhulu futhi iyashesha. Ilungele ukubhala kabusha ngokushesha, kodwa ukucabanga kwayo kulinganiselwe.</string>
     <string name="core_intel_llm_module_confirm">I-Google Play ifuna imvume yakho ngaphambi kokuba ilande ingxenye yobuhlakani bokufakelwa yekhibhodi. Vula izilungiselelo ze-WM Keyboard futhi izocela.</string>
     <string name="core_intel_llm_module_downloading">Ingxenye ye-AI yekhibhodi ilanda kusuka ku-Google Play. Zama futhi ngomzuzu.</string>
+    <string name="core_intel_llm_module_downloading_sized">Ingxenye ye-AI yekhibhodi iyalanda: %1$s kwe-%2$s. Zama futhi uma isiqedile.</string>
+    <string name="core_intel_llm_module_failed">I-Google Play ayikwazanga ukulanda ingxenye ye-AI yekhibhodi (iphutha %1$d). Hlola uxhumano nesikhala esikhululekile, bese uzama futhi. Ukwakhiwa kwe-GitHub kukuphatha ngaphandle kwe-Play.</string>
     <string name="core_intel_llm_module_restart">Ingxenye ye-AI isiqedile ukufakwa. Vala bese uvula kabusha ikhibhodi ukuze uyisebenzise.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-bit, ngohlelo olulula kakhulu. Ifayela le-4-bit i-Snapdragon NPU engasebenza ngalo. Ku-CPU noma ku-GPU ibhala kancane kancane kune-Q4_K_M, enobukhulu obufanayo.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">I-Q4_0, eqeqeshwe yi-Liquid AI ngale fomethi, ukuze igcine ikhwalithi eningi yemodeli kune-Q4_0 evamile. Ifayela le-4-bit i-Snapdragon NPU engalisebenzisa.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-bit, enemininingwane eyengeziwe egcinwe lapho kubaluleke kakhulu khona. Izinga elingcono kakhulu losayizi walo ku-CPU ne-GPU, kanye nokukhetha okuvamile. Nge-Compute on NPU isebenza ku-CPU.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-bit, iseduze nemodeli yoqobo. Cishe kabili usayizi wefayela le-4-bit, futhi yehamba kancane ku-CPU. I-Snapdragon NPU ingayisebenzisa.</string>
     <string name="core_intel_llm_tier_experimental_label">Okokuhlola</string>
     <string name="core_intel_llm_tier_recommended_label">Kunconyiwe</string>
     <string name="core_intel_llm_tier_untested_label">Akukahlolwa</string>
+    <string name="core_intel_nano_error_background">I-Gemini Nano iphendula kuphela ngenkathi isikrini sekhibhodi ye-WM sivuliwe phambi kwayo. Hlala kulesi sikrini kuze kuqedwe impendulo.</string>
+    <string name="core_intel_nano_error_busy">I-Gemini Nano imatasa. Zama futhi maduze.</string>
+    <string name="core_intel_nano_error_other">I-Gemini Nano ayikwazanga ukuphendula (iphutha le-AICore %1$d).</string>
+    <string name="core_intel_nano_error_quota">I-Android inqume ukuthi i-Gemini Nano iphendula lolu hlelo lokusebenza kangakanani okwamanje. Zama futhi kamuva.</string>
+    <string name="core_intel_nano_error_space">Ayikho indawo eyanele yamahhala yokulanda i-Gemini Nano.</string>
+    <string name="core_intel_nano_error_too_large">Le miumyalezo inde kakhulu ku-Gemini Nano. Yififtise noma uqale ingxoxo entsha.</string>
+    <string name="core_intel_nano_error_unavailable">I-Gemini Nano ayitholakali kulo makhalekhukhwini.</string>
+    <string name="core_intel_nano_error_update">I-Gemini Nano idinga i-Android AICore entsha. Buyekeza i-AICore ku-Play Store bese uzama futhi.</string>
+    <string name="core_intel_npu_runtime_failed_online">Ingxenye ye-NPU yekhibhodi ayizange ilande. Hlola uxhumano, bese uzama futhi.</string>
     <string name="core_intel_ocr_download_error_http">Iseva ye-GitHub ayithumelanga ifayela. Ikhodi yephutha ithi HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">Ukuxhumana kume ngesikhathi sokulanda. Zama futhi.</string>
     <string name="core_intel_ocr_download_error_mismatch">Ifayela elilandiwe akulona elilindelekile. Zama futhi.</string>

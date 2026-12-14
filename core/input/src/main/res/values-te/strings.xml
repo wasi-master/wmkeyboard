@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data యొక్క అక్షరాలు మరియు పదబంధాలు, దాదాపు 4.5 MB. చూయింగ్ ఇంజిన్ దీనితో మారుస్తుంది; అంతర్నిర్మిత ఇంజిన్ దీన్ని ఉపయోగించదు.</string>
+    <string name="core_input_chewing_pack_title">చూయింగ్ డిక్షనరీ</string>
     <string name="core_input_cjk_download_error_checksum">డౌన్‌లోడ్ చేసిన ఫైల్ పాడైపోయింది. దాని చెక్‌సమ్ సరిపోలడం లేదు. మళ్ళీ డౌన్‌లోడ్ చేయడానికి ప్రయత్నించండి.</string>
     <string name="core_input_cjk_download_error_http">సర్వర్ HTTP స్థితి %1$sని అందించింది.</string>
     <string name="core_input_cjk_download_error_network">డౌన్‌లోడ్ పని చేయలేదు. మీ కనెక్షన్‌ని తనిఖీ చేసి మళ్ళీ ప్రయత్నించండి.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">యాప్ దీన్ని %1$d ఎంట్రీతో .cin టేబుల్‌గా చదివింది. కోడ్‌ను టైప్ చేసి, ఆపై సూచన స్ట్రిప్ నుండి అక్షరాన్ని ఎంచుకోండి.</item>
         <item quantity="other">యాప్ దీన్ని %1$d ఎంట్రీలతో .cin టేబుల్‌గా చదివింది. కోడ్‌ను టైప్ చేసి, ఆపై సూచన స్ట్రిప్ నుండి అక్షరాన్ని ఎంచుకోండి.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">యాప్ దీన్ని %1$d నియమంతో jquery.ime ఇన్‌పుట్ పద్ధతిగా చదివింది. కీలు మీరు టైప్ చేసిన విధంగా వచనాన్ని వ్రాస్తాయి.</item>
+        <item quantity="other">యాప్ దీన్ని %1$d నియమాలతో jquery.ime ఇన్‌పుట్ పద్ధతిగా చదివింది. కీలు మీరు టైప్ చేసిన విధంగా వచనాన్ని వ్రాస్తాయి.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">యాప్ దీనిని %1$d నియమంతో m17n ఇన్‌పుట్ పద్ధతిగా చదివింది. మీరు టైప్ చేస్తున్నప్పుడు కీలు టెక్స్ట్‌ను రాస్తాయి.</item>
         <item quantity="other">యాప్ దీనిని %1$d నియమాలతో m17n ఇన్‌పుట్ పద్ధతిగా చదివింది. మీరు టైప్ చేస్తున్నప్పుడు కీలు టెక్స్ట్‌ను రాస్తాయి.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">యాప్ దీన్ని %1$d ఎంట్రీతో Rime కోడ్ టేబుల్‌గా చదివింది. కోడ్‌ను టైప్ చేసి, ఆపై సూచనల స్ట్రిప్ నుండి అక్షరాన్ని ఎంచుకోండి.</item>
         <item quantity="other">యాప్ దీన్ని %1$d ఎంట్రీలతో Rime కోడ్ టేబుల్‌గా చదివింది. కోడ్‌ను టైప్ చేసి, ఆపై సూచనల స్ట్రిప్ నుండి అక్షరాన్ని ఎంచుకోండి.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc UT నిఘంటువుల నుండి దాదాపు రెండు మిలియన్ల ఎక్కువ పదాలతో Mozc యొక్క నిఘంటువు. ఎక్స్‌టెండెడ్ ఎంచుకున్నప్పుడు Mozc ఇంజిన్ దీనితో మారుస్తుంది.</string>
+    <string name="core_input_mozc_extended_pack_title">Mozc విస్తరించిన నిఘంటువు</string>
     <string name="core_input_mozc_pack_subtitle">Mozc యొక్క స్వంత సిస్టమ్ డిక్షనరీ, దాని కనెక్షన్ ఖర్చులు, సెగ్మెంటర్ మరియు సలహా ఫిల్టర్‌తో. Mozc ఇంజిన్ దీనితో మారుస్తుంది; ఇన్‌బిల్ట్ ఇంజిన్ దీనిని ఉపయోగించదు.</string>
     <string name="core_input_mozc_pack_title">Mozc డిక్షనరీ</string>
     <string name="core_input_rime_pack_base_subtitle">ప్రతి RIME స్కీమా ఉపయోగించే విరామ చిహ్నాలు, చిహ్నాలు, పద-ఫ్రీక్వెన్సీ పట్టిక మరియు సరళీకృత మరియు సాంప్రదాయ మార్పిడి. మొదటి స్కీమాతో డౌన్‌లోడ్ చేయబడింది.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">జ్యుట్‌పింగ్ (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME యొక్క స్వంత పిన్యిన్ స్కీమా, ఇది స్ట్రోక్ స్కీమాతో అక్షరాలను వెతుకుతుంది.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">లూనా పిన్యిన్ (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, కనా-కన్జీ మోడల్ న్యూరల్ మార్పిడి రన్ అవుతుంది. CC BY-SA 4.0, కేటా మివా ద్వారా.</string>
+    <string name="core_input_zenz_pack_title">జెన్జ్ మోడల్</string>
     <string name="core_input_zinnia_ja_pack_title">జపనీస్ చేతివ్రాత మోడల్</string>
     <string name="core_input_zinnia_pack_subtitle">జినియా (zinnia) కోసం తెగాకి ప్రాజెక్ట్ మోడల్, ఇది ML కిట్ చదవలేని చైనీస్ మరియు జపనీస్ భాషలను చదవగల ఆఫ్‌లైన్ హ్యాండ్‌రైటింగ్ రికగ్నైజర్.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">సరళీకృత చైనీస్ హ్యాండ్‌రైటింగ్ మోడల్</string>

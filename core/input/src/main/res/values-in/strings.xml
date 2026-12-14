@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Karakter dan frasa libchewing-data, sekitar 4,5 MB. Mesin Chewing melakukan konversi dengan ini; mesin bawaan tidak menggunakannya.</string>
+    <string name="core_input_chewing_pack_title">Kamus Chewing</string>
     <string name="core_input_cjk_download_error_checksum">File yang diunduh rusak. Checksum-nya tidak cocok. Coba unduh lagi.</string>
     <string name="core_input_cjk_download_error_http">Server mengembalikan status HTTP %1$s.</string>
     <string name="core_input_cjk_download_error_network">Unduhan tidak berhasil. Periksa koneksi Anda dan coba lagi.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Aplikasi membaca ini sebagai tabel .cin dengan %1$d entri. Ketik kode, lalu pilih karakter dari bilah saran.</item>
         <item quantity="other">Aplikasi membaca ini sebagai tabel .cin dengan %1$d entri. Ketik kode, lalu pilih karakter dari bilah saran.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Aplikasi membaca ini sebagai metode input jquery.ime dengan %1$d aturan. Tombol menulis teks saat Anda mengetik.</item>
+        <item quantity="other">Aplikasi membaca ini sebagai metode input jquery.ime dengan %1$d aturan. Tombol menulis teks saat Anda mengetik.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Aplikasi membaca ini sebagai metode input m17n dengan %1$d aturan. Tombol-tombol menulis teks saat Anda mengetik.</item>
         <item quantity="other">Aplikasi membaca ini sebagai metode input m17n dengan %1$d aturan. Tombol-tombol menulis teks saat Anda mengetik.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Aplikasi membaca ini sebagai tabel kode Rime dengan %1$d entri. Ketik kode, lalu pilih karakter dari strip saran.</item>
         <item quantity="other">Aplikasi membaca ini sebagai tabel kode Rime dengan %1$d entri. Ketik kode, lalu pilih karakter dari strip saran.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Kamus Mozc dengan sekitar dua juta kata lagi dari kamus Mozc UT. Mesin Mozc mengonversi dengan ini ketika Diperluas dipilih.</string>
+    <string name="core_input_mozc_extended_pack_title">Kamus ekstensif Mozc</string>
     <string name="core_input_mozc_pack_subtitle">Kamus sistem Mozc sendiri, beserta biaya koneksi, segmenter, dan filter sarannya. Mesin Mozc melakukan konversi menggunakan kamus ini; mesin bawaan tidak menggunakannya.</string>
     <string name="core_input_mozc_pack_title">Kamus Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">Tanda baca, simbol, tabel frekuensi kata, serta konversi Sederhana dan Tradisional yang digunakan oleh setiap skema RIME. Diunduh bersama skema pertama.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">Skema Pinyin milik RIME, dengan skema guratan yang digunakannya untuk mencari karakter.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, konversi Neural model kana-kanji berjalan. CC BY-SA 4.0, oleh Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">model zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Model tulisan tangan Jepang</string>
     <string name="core_input_zinnia_pack_subtitle">Model proyek Tegaki untuk zinnia, pengenal tulisan tangan offline yang membaca bahasa Mandarin dan Jepang di mana ML Kit tidak bisa.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Model tulisan tangan bahasa Mandarin Sederhana</string>

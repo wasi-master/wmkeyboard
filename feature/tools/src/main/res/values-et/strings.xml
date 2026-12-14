@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI-teenuse pakkuja lõpetas vastuse veaga</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" ei ole üks järgmistest: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">„%1$s“ ei ole keel, mida tõlkija tunneb. Kasutage keelekoodi, näiteks en, bn või fr.</string>
     <string name="ftools_ai_tool_unknown_unit">„%1$s“ ei ole muundurile teadaolev ühik.</string>
     <string name="ftools_ai_tool_weather_no_place">Kohta ei antud ja kasutaja pole ilmatööriistas ühtegi salvestanud. Küsi kasutajalt, millist kohta ta silmas peab.</string>
+    <string name="ftools_mcp_auth_no_pkce">Selle serveri sisselogimisteenus ei paku turvalist sisselogimist (PKCE), mida klaviatuur vajab.</string>
+    <string name="ftools_mcp_auth_no_registration">Selle serveri sisselogimisteenus aktsepteerib ainult eelnevalt registreeritud rakendusi. Kui see annab välja loa- või juurdepääsuvõtmeid, lisage selle asemel päis.</string>
+    <string name="ftools_mcp_auth_no_server">See server küsib sisselogimist, kuid selle sisselogimisteenust ei leitud.</string>
+    <string name="ftools_mcp_auth_not_needed">See server ei palunud sisselogimist. Kui see soovib luba või võtit, lisage see päisena.</string>
+    <string name="ftools_mcp_confirm_title">Server küsib</string>
     <string name="ftools_mcp_declined">Kasutaja ei lubanud seda kõnet. Ärge kutsuge seda tööriista selles vastuses uuesti. Vastake ilma selleta ja öelge, mida te ei saanud teha.</string>
     <string name="ftools_mcp_empty">Tööriist käivitus ja ei saatnud midagi tagasi.</string>
+    <string name="ftools_mcp_error_needs_input">Server küsis lisasisendit ja klaviatuur ei saa seda veel anda.</string>
     <string name="ftools_mcp_error_no_version">See server kasutab uuemat MCP versiooni, kui klaviatuur tunneb.</string>
     <string name="ftools_mcp_error_not_mcp">See aadress ei vastanud MCP-serverina. Kontrolli aadressi ja tüüpi.</string>
     <string name="ftools_mcp_error_server">Server saatis vea: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">See server nõuab sisselogimist ja klaviatuur ei saa seda veel teha. Kui server väljastab žetoone või võtmeid, lisage üks päisena.</string>
+    <string name="ftools_mcp_input_question">Tööriist %1$s vajab enne lõpetamist kasutajalt lisateavet.\n\n      %2$s\n\n      Küsi seda kasutajalt oma vastuses ja ära täida seda ise. Kui nad on vastanud, helista uuesti tööriistale %1$s samade argumentidega, millele on lisatud „_mcp_input“: %3$s, kus väärtuste asemel on nende vastused. Kui nad ütlevad ei, pane objekti asemel „decline“.</string>
     <string name="ftools_mcp_omitted">[tööriist saatis tagasi ka sisu, mida siin lugeda ei saa: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Ava serveri leht</string>
     <string name="ftools_mcp_reason_declined">Te ei andnud selleks luba</string>
     <string name="ftools_mcp_reason_stopped">Peatatud enne käivitamist</string>
     <string name="ftools_mcp_reason_tool_error">Tööriist teatas veast</string>
+    <string name="ftools_mcp_sampling_title">Server palub teie tehisintellektil kirjutada</string>
     <string name="ftools_mcp_stopped">Kõne tühistati enne selle käivitamist.</string>
     <string name="ftools_mcp_tool_error">Tööriist teatas veast: %1$s</string>
     <string name="ftools_mcp_truncated">[vastus jätkub pärast seda punkti ja see lõigati ära]</string>

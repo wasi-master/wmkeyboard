@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Ekle</string>
     <string name="common_auto">Otomatik</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Yükle</string>
     <string name="common_installing">Yükleniyor…</string>
     <string name="common_loading">Yükleniyor…</string>
+    <string name="common_module_failed_data_saving">Veri tasarrufu, bunun gerektirdiği kısmın indirilmesini engelledi. Wi-Fi\'ye geçin veya veri tasarrufunu kapatıp tekrar deneyin.</string>
+    <string name="common_module_failed_github_action">GitHub sürümleri</string>
+    <string name="common_module_failed_no_space">Telefon, bu işlem için gereken parçayı indirirken yetersiz alana ulaştı. Biraz yer açın ve tekrar deneyin.</string>
+    <string name="common_module_failed_not_in_build">Bu derleme, bunun gerektirdiği parçayı içermiyor ve indiremiyor.</string>
+    <string name="common_module_failed_not_on_server">Bunun ihtiyaç duyduğu parça bu sürüm için sunucuda yok (HTTP %1$s), bu yüzden tekrar denemek yardımcı olmayacaktır. Uygulamayı güncelleyin ve en yeni sürüm de aynı şeyi yaparsa bildirin.</string>
+    <string name="common_module_failed_online">Bunun için gereken parça indirilemedi. Bağlantıyı kontrol edin ve tekrar deneyin.</string>
+    <string name="common_module_failed_play">Google Play bunun gerektirdiği parçayı indiremedi (hata %1$s). Daha sonra tekrar deneyin; hata vermeye devam ederse GitHub derlemesi Play olmadan indirir.</string>
+    <string name="common_module_failed_play_busy">Google Play, WM Klavye için başka bir indirme işlemiyle meşgul (hata %1$s). İşlem bittiğinde tekrar deneyin; Ayarlar › Hakkında › Depolama › Play Store modülleri bölümü ne indirdiğini gösterir.</string>
+    <string name="common_module_failed_play_confirm">Google Play, bunun ihtiyaç duyduğu parçayı indirmeden önce onayınızı istiyor. WM Klavyenin ayarlarını açın ve soracaktır.</string>
+    <string name="common_module_failed_play_denied">Google Play buradan indirmeyi reddetti (hata %1$s). WM Klavye ayarlarını açın ve Play\'in izin verdiği yerden tekrar deneyin.</string>
+    <string name="common_module_failed_play_module">Google Play, bu telefondaki bu sürüm için gereken parçanın bir kopyasına sahip değil (hata %1$s), bu yüzden tekrar denemek yardımcı olmayacaktır. WM Klavye\'yi Play Store\'dan güncelleyin veya GitHub derlemesini yükleyin.</string>
+    <string name="common_module_failed_play_not_owned">Google Play, bu telefonun ihtiyaç duyduğu parçanın yüklenmesini reddetti (%1$s hatası). Bu, WM Keyboard Play Store\'dan indirilmiş olsa bile bazı telefonlarda olur ve uygulamanın düzeltebileceği bir şey değildir. WM Keyboard\'un GitHub sürümü, Play olmadan bu parçaları kendi indirir. Android, yüklemeden önce bu kopyayı kaldırmanızı isteyebilir; bu da verilerinizi siler, bu nedenle önce Yedekle ve geri yükle kısmından yedekleyin. Şuradan edinin: https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Bu telefondaki Play Store eksik, kapalı veya bunun gerektirdiği parçayı indirmek için çok eski (hata %1$s). Play Store uygulamasını güncelleyin ve oturum açın veya Play gerektirmeyen GitHub derlemesini yükleyin.</string>
+    <string name="common_module_failed_server">İndirme sunucusu bir hata ile yanıt verdi (HTTP %1$s). Bir süre sonra tekrar deneyin. Ayarlar › Gizlilik › İndirmeler kısmında bir GitHub aynası ayarladıysanız, aynasız deneyin.</string>
+    <string name="common_module_failed_wrong_file">Bunun ihtiyaç duyduğu parça indirildi ancak beklenen dosya değildi, bu yüzden silindi. Tekrar deneyin. Tekrarlanırsa, Ayarlar › Gizlilik › İndirmeler bölümünden GitHub yansımasını temizleyin veya başka bir ağ deneyin.</string>
     <string name="common_more">Daha fazla</string>
     <string name="common_next">İleri</string>
     <string name="common_none">Hiçbiri</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">İndirilenler</string>
     <string name="common_notify_channel_keyboard_body">Klavyeyi göstermek ve sabitlemesini kaldırmak için bildirim panelinde kalıcı bir giriş. Sadece siz açtığınızda görünür.</string>
     <string name="common_notify_channel_keyboard_title">Klavye kontrolleri</string>
+    <string name="common_notify_channel_missed_body">Kimse cevap vermeden çalan bir alarm. Siz kaydırıp kapatana kadar kalır.</string>
+    <string name="common_notify_channel_missed_title">Kaçırılan alarmlar</string>
     <string name="common_notify_channel_send_body">Dosya Gönderme aracı, klavye gizliyken bir yükleme veya indirme işlemini tamamladı; kopyalanacak bağlantı ve yakındaki bir cihazın gönderdiği bir dosya mevcut.</string>
     <string name="common_notify_channel_send_title">Dosya gönderip alma</string>
+    <string name="common_notify_channel_snoozed_body">Ertelediğiniz bir alarm, tekrar çalacağı saat ve ertelemeyi sonlandıran bir düğme.</string>
+    <string name="common_notify_channel_snoozed_title">Ertelenen alarmlar</string>
     <string name="common_notify_channel_stopwatch_body">Tur sayımı, duraklatma ve sıfırlama düğmeleriyle, çalışırken veya duraklatılmış durumdayken kronometre.</string>
     <string name="common_notify_channel_stopwatch_title">Kronometre</string>
     <string name="common_notify_channel_updates_body">Yüklenecek yeni bir sürüm, yükle düğmesine basmanızı bekleyen bir güncelleme ve biri yüklendiğinde onay bildirimi.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Bölünmüş ekran için erişilebilirlik hizmeti</string>
     <string name="common_special_access_system_buttons_body">Android, başka bir uygulamanın yalnızca bir erişilebilirlik hizmeti aracılığıyla ekran görüntüsü almasına, geri gitmesine, son kullanılan uygulamaları, uygulama çekmecesini, bildirim panelini veya hızlı ayarları açmasına izin verir. Bu hizmet açıkken, Ekran Görüntüsü aracı ve yüzen düğme, Android\'in kendi gezinme ve bildirim çubuğundakilerle aynı olan bu sistem düğmelerine sizin için basar. Bir ekran görüntüsü, her ekran görüntüsünün gittiği yere kaydedilir. Hizmet başka hiçbir zamanda hiçbir şey yapmaz. Ekranı okumaz, ne yazdığınızı izlemez ve hiçbir şey saklamaz. Android\'in erişilebilirlik ekranı, böyle bir hizmetin yapabileceği her şey hakkında uyarıda bulunur. Bu hizmet yalnızca siz istediğinizde bir sistem düğmesine basar.</string>
     <string name="common_special_access_system_buttons_title">Sistem düğmeleri için erişilebilirlik hizmeti</string>
+    <string name="common_special_access_touch_mouse_body">İzleme Dörtgeni aracının fare modu, uygulama üzerinde bir imleç çizer ve gösterdiği yeri tıklatır. Android, klavye için Shizuku veya root ayarlanmadığı sürece, başka bir uygulamanın ekranınıza yalnızca bir erişilebilirlik hizmeti aracılığıyla dokunmasına izin verir. Bu hizmet açıkken izleme dörtgeninde yapılan bir tıklama, kaydırma veya sürükleme işlemi imleçte bir dokunma, kaydırma veya basılı tutma işlemine dönüşür ve hizmet başka hiçbir zaman hiçbir şey yapmaz. Ekranı okumaz, ne yazdığınızı izlemez ve hiçbir şey saklamaz: klavye kendi imlecinin nerede olduğunu zaten bilir. Android\'in erişilebilirlik ekranı, böyle bir hizmetin yapabileceği her şey konusunda uyarır. Bu hizmet ise yalnızca tıkladığınızda, işaret ettiğiniz yere dokunur.</string>
+    <string name="common_special_access_touch_mouse_title">Dokunmatik fare için erişilebilirlik hizmeti</string>
     <string name="common_special_access_usage_body">Kullanım erişimi ile klavye, bir şeyi kopyaladığınızda hangi uygulamanın ön planda olduğunu kaydeder. Klibe basılı tuttuğunuzda o uygulamayı gösterir. Klavye, ön plandaki uygulamayı yalnızca kopyalama anında okur. Geçmişinizi veya bir uygulamada geçirdiğiniz süreyi okumaz. Klavye, yanıtı yalnızca cihazınızdaki kliple birlikte tutar. Uygulama kullanımınızla ilgili hiçbir şey cihazınızdan çıkmaz. Ayar isteğe bağlıdır. Siz açana kadar kapalı kalır.</string>
     <string name="common_special_access_usage_title">Pano kaynak uygulamaları için kullanım erişimi</string>
     <string name="common_type_setting_value_desc">%1$s için bir değer girin</string>

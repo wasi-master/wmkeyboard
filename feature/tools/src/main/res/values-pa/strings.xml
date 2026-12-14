@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI ਪ੍ਰਦਾਤਾ ਨੇ ਇੱਕ ਗਲਤੀ ਨਾਲ ਜਵਾਬ ਖਤਮ ਕੀਤਾ</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਨਹੀਂ ਹੈ: %2$s।</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" ਉਹ ਭਾਸ਼ਾ ਨਹੀਂ ਹੈ ਜੋ ਅਨੁਵਾਦਕ ਜਾਣਦਾ ਹੈ। en, bn ਜਾਂ fr ਵਰਗਾ ਭਾਸ਼ਾ ਕੋਡ ਵਰਤੋ।</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" ਇੱਕ ਅਜਿਹੀ ਇਕਾਈ ਨਹੀਂ ਹੈ ਜਿਸ ਬਾਰੇ ਕਨਵਰਟਰ ਜਾਣਦਾ ਹੈ।</string>
     <string name="ftools_ai_tool_weather_no_place">ਕੋਈ ਥਾਂ ਨਹੀਂ ਦਿੱਤੀ ਗਈ, ਅਤੇ ਉਪਭੋਗਤਾ ਨੇ ਮੌਸਮ ਟੂਲ ਵਿੱਚ ਕੋਈ ਥਾਂ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕੀਤੀ ਹੈ। ਉਪਭੋਗਤਾ ਨੂੰ ਪੁੱਛੋ ਕਿ ਉਹ ਕਿਹੜੀ ਥਾਂ ਦੀ ਗੱਲ ਕਰ ਰਿਹਾ ਹੈ।</string>
+    <string name="ftools_mcp_auth_no_pkce">ਇਸ ਸਰਵਰ ਦੀ ਸਾਈਨ-ਇਨ ਸੇਵਾ ਉਹ ਸੁਰੱਖਿਅਤ ਸਾਈਨ-ਇਨ (PKCE) ਪੇਸ਼ ਨਹੀਂ ਕਰਦੀ ਹੈ ਜਿਸ ਦੀ ਕੀਬੋਰਡ ਨੂੰ ਲੋੜ ਹੈ।</string>
+    <string name="ftools_mcp_auth_no_registration">ਇਸ ਸਰਵਰ ਦੀ ਸਾਇਨ-ਇਨ ਸੇਵਾ ਸਿਰਫ ਉਨਾਂ ਏਪਾਂ ਨੂੰ ਲਂਦੀ ਹੈ ਜੋ ਇਸ ਨਲ ਬਾਂਦੀ ਰਜਿਸਾਰ ਹਨ੤ ਜੇ ਇਹ ਟੋਕੱਨ ਜਾਂ ਕੀ ਦਿੰਦਾ ਹੈ, ਤਾਂ ਇਸਦੀ ਜਗਹ ਹੈਡਰ ਵਜਿਵੋ ਇੱਕ ਜੋੜੋ੤</string>
+    <string name="ftools_mcp_auth_no_server">ਇਹ ਸਰਵਰ ਸਾਈਨ-ਇਨ ਲਈ ਕਹਿੰਦਾ ਹੈ, ਪਰ ਇਸਦੀ ਸਾਈਨ-ਇਨ ਸੇਵਾ ਨਹੀਂ ਮਿਲ ਸਕੀ।</string>
+    <string name="ftools_mcp_auth_not_needed">ਇਸ ਸਰਵਰ ਨੇ ਸਾਈਨ-ਇਨ ਲਈ ਨਹੀਂ ਕਿਹਾ। ਜੇ ਇਸ ਨੂੰ ਟੋਕਨ ਜਾਂ ਕੁੰਜੀ ਚਾਹੀਦੀ ਹੈ, ਤਾਂ ਇਸ ਨੂੰ ਹੈਡਰ ਵਜੋਂ ਸ਼ਾਮਲ ਕਰੋ।</string>
+    <string name="ftools_mcp_confirm_title">ਸਰਵਰ ਪੁੱਛਦਾ ਹੈ</string>
     <string name="ftools_mcp_declined">ਉਪਭੋਗਤਾ ਨੇ ਇਸ ਕਾਲ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ। ਇਸ ਜਵਾਬ ਵਿੱਚ ਇਸ ਟੂਲ ਨੂੰ ਦੁਬਾਰਾ ਕਾਲ ਨਾ ਕਰੋ। ਇਸ ਤੋਂ ਬਿਨਾਂ ਜਵਾਬ ਦਿਓ, ਅਤੇ ਦੱਸੋ ਕਿ ਤੁਸੀਂ ਕੀ ਨਹੀਂ ਕਰ ਸਕੇ।</string>
     <string name="ftools_mcp_empty">ਟੂਲ ਚੱਲਿਆ ਅਤੇ ਵਾਪਸ ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ।</string>
+    <string name="ftools_mcp_error_needs_input">ਸਰਵਰ ਨੇ ਹੋਰ ਇਨਪੁਟ ਮੰਗਿਆ ਹੈ, ਅਤੇ ਕੀਬੋਰਡ ਅਜੇ ਇਹ ਨਹੀਂ ਦੇ ਸਕਦਾ।</string>
     <string name="ftools_mcp_error_no_version">ਇਹ ਸਰਵਰ MCP ਦੇ ਇੱਕ ਨਵੇਂ ਵਰਜਨ ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ ਜਿਸ ਬਾਰੇ ਕੀਬੋਰਡ ਨੂੰ ਜਾਣਕਾਰੀ ਨਹੀਂ ਹੈ।</string>
     <string name="ftools_mcp_error_not_mcp">ਇਸ ਪਤੇ ਨੇ MCP ਸਰਵਰ ਵਾਂਗ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ। ਪਤਾ ਅਤੇ ਕਿਸਮ ਦੀ ਜਾਂਚ ਕਰੋ।</string>
     <string name="ftools_mcp_error_server">ਸਰਵਰ ਨੇ ਇੱਕ ਗਲਤੀ ਭੇਜੀ: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">ਇਸ ਸਰਵਰ ਲਈ ਤੁਹਾਨੂੰ ਸਾਈਨ ਇਨ ਕਰਨ ਦੀ ਲੋੜ ਹੈ, ਅਤੇ ਕੀਬੋਰਡ ਅਜੇ ਅਜਿਹਾ ਨਹੀਂ ਕਰ ਸਕਦਾ। ਜੇਕਰ ਸਰਵਰ ਟੋਕਨ ਜਾਂ ਕੁੰਜੀਆਂ ਦਿੰਦਾ ਹੈ, ਤਾਂ ਇੱਕ ਨੂੰ ਹੈਡਰ ਵਜੋਂ ਸ਼ਾਮਲ ਕਰੋ।</string>
+    <string name="ftools_mcp_input_question">ਟੂਲ %1$s ਨੂੰ ਖਤਮ ਹੋਣ ਤੋਂ ਪਹਿਲਾਂ ਉਪਭੋਗਤਾ ਤੋਂ ਹੋਰ ਜਾਣਕਾਰੀ ਦੀ ਲੋੜ ਹੈ।\n\n      %2$s\n\n      ਆਪਣੇ ਜਵਾਬ ਵਿੱਚ ਉਪਭੋਗਤਾ ਨੂੰ ਇਸ ਬਾਰੇ ਪੁੱਛੋ, ਅਤੇ ਇਸਨੂੰ ਆਪਣੇ ਆਪ ਨਾ ਭਰੋ। ਇੱਕ ਵਾਰ ਜਦੋਂ ਉਹ ਜਵਾਬ ਦੇ ਦੇਣ, ਤਾਂ ਉਸੇ ਆਰਗੂਮੈਂਟਸ ਨਾਲ %1$s ਨੂੰ ਦੁਬਾਰਾ ਕਾਲ ਕਰੋ ਅਤੇ ਨਾਲ ਹੀ \"_mcp_input\": %3$s ਸ਼ਾਮਲ ਕਰੋ, ਜਿਸ ਵਿੱਚ ਮੁੱਲਾਂ ਦੀ ਥਾਂ \'ਤੇ ਉਹਨਾਂ ਦੇ ਜਵਾਬ ਹੋਣ। ਜੇ ਉਹ ਨਾ ਕਹਿੰਦੇ ਹਨ, ਤਾਂ ਆਬਜੈਕਟ ਦੀ ਥਾਂ \'ਤੇ \"decline\" ਰੱਖੋ।</string>
     <string name="ftools_mcp_omitted">[ਟੂਲ ਨੇ ਅਜਿਹੀ ਸਮੱਗਰੀ ਵੀ ਵਾਪਸ ਭੇਜੀ ਹੈ ਜੋ ਤੁਸੀਂ ਇੱਥੇ ਨਹੀਂ ਪੜ੍ਹ ਸਕਦੇ: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">ਸਰਵਰ ਲਈ ਇੱਕ ਪੰਨਾ ਖੋਲ੍ਹੋ</string>
     <string name="ftools_mcp_reason_declined">ਤੁਸੀਂ ਇਸਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ</string>
     <string name="ftools_mcp_reason_stopped">ਚੱਲਣ ਤੋਂ ਪਹਿਲਾਂ ਰੁਕ ਗਿਆ</string>
     <string name="ftools_mcp_reason_tool_error">ਟੂਲ ਨੇ ਇੱਕ ਗਲਤੀ ਦੀ ਰਿਪੋਰਟ ਕੀਤੀ</string>
+    <string name="ftools_mcp_sampling_title">ਸਰਵਰ ਤੁਹਾਡੇ AI ਨੂੰ ਲਿਖਣ ਲਈ ਕਹਿੰਦਾ ਹੈ</string>
     <string name="ftools_mcp_stopped">ਕਾਲ ਚੱਲਣ ਤੋਂ ਪਹਿਲਾਂ ਰੱਦ ਕਰ ਦਿੱਤੀ ਗਈ ਸੀ।</string>
     <string name="ftools_mcp_tool_error">ਟੂਲ ਨੇ ਇੱਕ ਗਲਤੀ ਦੀ ਰਿਪੋਰਟ ਕੀਤੀ: %1$s</string>
     <string name="ftools_mcp_truncated">[ਜਵਾਬ ਇਸ ਬਿੰਦੂ ਤੋਂ ਅੱਗੇ ਜਾਰੀ ਹੈ ਅਤੇ ਕੱਟ ਦਿੱਤਾ ਗਿਆ ਸੀ]</string>

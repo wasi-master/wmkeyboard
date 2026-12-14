@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">شامل کریں</string>
     <string name="common_auto">خودکار</string>
@@ -46,6 +48,21 @@
     <string name="common_install">انسٹال کریں</string>
     <string name="common_installing">انسٹال ہو رہا ہے...</string>
     <string name="common_loading">لوڈ ہو رہا ہے...</string>
+    <string name="common_module_failed_data_saving">ڈیکری کی بچت نے اس کے اس حصے کی ڈاؤنلوڈکو روک دیا ہے۔</string>
+    <string name="common_module_failed_github_action">گِٹ ہب ریلیزز</string>
+    <string name="common_module_failed_no_space">اس کے لیے درکار حصہ ڈاؤن لوڈ کرتے وقت فون میں جگہ ختم ہو گئی۔ کچھ جگہ خالی کریں، پھر دوبارہ کوشش کریں۔</string>
+    <string name="common_module_failed_not_in_build">اس بلڈ میں وہ حصہ شامل نہیں ہے جس کی اسے ضرورت ہے، اور یہ اسے ڈاؤن لوڈ نہیں کر سکتا۔</string>
+    <string name="common_module_failed_not_on_server">جس حصے کی ضرورت ہے وہ اس ورژن کے لیے سرور پر موجود نہیں ہے (HTTP %1$s)، اس لیے دوبارہ کوشش کرنے سے مدد نہیں ملے گی۔ ایپ کو اپ ڈیٹ کریں، اور اگر تازہ ترین ورژن بھی ایسا ہی کرے تو اس کی اطلاع دیں۔</string>
+    <string name="common_module_failed_online">اس کے لیے درکار حصہ ڈاؤن لوڈ نہیں ہو سکا۔ کنکشن چیک کریں، پھر دوبارہ کوشش کریں۔</string>
+    <string name="common_module_failed_play">گوگل پلے اس کے لیے درکار حصہ ڈاؤن لوڈ نہیں کر سکا (خرابی %1$s)۔ بعد میں دوبارہ کوشش کریں؛ اگر یہ ناکام ہوتا رہا، تو گিট ہب بلڈ اسے پلے کے بغیر ڈاؤن لوڈ کر لیتا ہے۔</string>
+    <string name="common_module_failed_play_busy">Google Play WM کی بورڈ کے لیے کسی اور ڈاؤن لوڈ میں مصروف ہے (خرابی %1$s)۔ مکمل ہونے پر دوبارہ کوشش کریں؛ ترتیبات › کے بارے میں › اسٹوریج › پلے اسٹور ماڈیولز میں دکھاتا ہے کہ اس کے پاس کیا ہے۔</string>
+    <string name="common_module_failed_play_confirm">Google Play ڈائن لوڈ کرنے سے پہلے اپنا آک ڈالتا ہے۔ WM کیبورڎ کی سیٹںگز کھولیں اور وہ پوچھے گا۔</string>
+    <string name="common_module_failed_play_denied">گوگل پلے نے یہاں سے ڈاؤن لوڈ کرنے سے انکار کر دیا (خرابی %1$s)۔ WM کی بورڈ کی سیٹنگز کھولیں اور وہاں سے دوبارہ کوشش کریں، جہاں پلے اس کی اجازت دیتا ہے۔</string>
+    <string name="common_module_failed_play_module">اس فون کے اس ورژن کے لیے Google Play کے پاس اس کی ضرورت کا کوئی حصہ نہیں ہے (خرابی %1$s)، لہذا دوبارہ کوشش کرنے سے کوئی مدد نہیں ملے گی۔ پلے اسٹور سے WM کی بورڈ کو اپ ڈیٹ کریں، یا GitHub بلڈ انسٹال کریں۔</string>
+    <string name="common_module_failed_play_not_owned">گوگل پلے نے اس فون پر اس کے لیے درکار حصہ انسٹال کرنے سے انکار کر دیا (خرابی %1$s)۔ یہ کچھ فونز پر ہوتا ہے، یہاں تک کہ جب WM کی بورڈ پلے اسٹور سے آیا ہو، اور یہ کوئی ایسی چیز نہیں ہے جسے ایپ ٹھیک کر سکے۔ WM کی بورڈ کا گিট ہب ریلیز ان حصوں کو خود ہی ڈاؤن لوڈ کرتا ہے، پلے کے بغیر۔ اینڈرائیڈ آپ کو اسے انسٹال کرنے سے پہلے اس کاپی کو ان انسٹال کرنے کے لیے کہہ سکتا ہے، جس سے آپ کا ڈیٹا حذف ہو جاتا ہے، اس لیے پہلے بیک اپ اور بحالی میں بیک اپ لیں۔ اسے https://github.com/wasi-master/wmkeyboard/releases پر حاصل کریں</string>
+    <string name="common_module_failed_play_store_old">اس فون پر پلے اسٹور غائب ہے، بند ہے یا اس چیز کو ڈاؤن لوڈ کرنے کے لیے بہت پرانا ہے جس کی اس کو ضرورت ہے (خرابی %1$s)۔ پلے اسٹور ایپ کو اپ ڈیٹ کریں اور سائن ان کریں، یا گিট ہب (GitHub) بلڈ انسٹال کریں، جسے پلے کی ضرورت نہیں ہے۔</string>
+    <string name="common_module_failed_server">ڈاؤن لوڈ سرور نے ایک خرابی کے ساتھ جواب دیا (HTTP %1$s)۔ کچھ دیر بعد دوبارہ کوشش کریں۔ اگر آپ نے ترتیبات › رازداری › ڈاؤن لوڈز میں گٹ ہب مرر سیٹ کیا ہے، تو اس کے بغیر کوشش کریں۔</string>
+    <string name="common_module_failed_wrong_file">اس کے لیے درکار حصہ ڈاؤن لوڈ ہو گیا تھا، لیکن یہ متوقع فائل نہیں تھی، اس لیے اسے حذف کر دیا گیا۔ دوبارہ کوشش کریں۔ اگر یہ دہرایا جائے تو، سیٹنگز › پرائیویسی › ڈاؤن لوڈز میں گিট ہب مرر کو صاف کریں، یا کوئی اور نیٹ ورک آزمائیں۔</string>
     <string name="common_more">مزید</string>
     <string name="common_next">اگلا</string>
     <string name="common_none">کوئی نہیں</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">ڈاؤن لوڈز</string>
     <string name="common_notify_channel_keyboard_body">کی بورڈ دکھانے اور اسے ان پن کرنے کے لیے شیڈ میں ایک مستقل اندراج۔ صرف تب جب آپ اسے آن کرتے ہیں۔</string>
     <string name="common_notify_channel_keyboard_title">کی بورڈ کنٹرولز</string>
+    <string name="common_notify_channel_missed_body">ایک الرٹ جو بجا لیکن اس کا جواب دینے والا کوئی نہیں تھا۔ یہ اس وقت تک موجود رہتا ہے جب تک آپ اسے سوائپ کر کے ہٹا نہ دیں۔</string>
+    <string name="common_notify_channel_missed_title">چھوٹے ہوئے الارم</string>
     <string name="common_notify_channel_send_body">کی بورڈ کے چھپے ہونے کے دوران فائلیں بھیجنے والے ٹول کی اپ لوڈ یا ڈاؤن لوڈ مکمل ہو گئی، کاپی کرنے کے لیے لنک کے ساتھ، اور قریبی ڈیوائس کی بھیجی گئی فائل کے ساتھ۔</string>
     <string name="common_notify_channel_send_title">فائلیں بھیجنا اور وصول کرنا</string>
+    <string name="common_notify_channel_snoozed_body">ایک المارم جسے آپ نے سنوز کیا تھا، اس وقت کے ساتھ جب یہ دوبارہ بجتا ہے اور ایک بٹن جو سنوز کو ختم کرتا ہے۔</string>
+    <string name="common_notify_channel_snoozed_title">موخر کردہ الارم</string>
     <string name="common_notify_channel_stopwatch_body">اسٹاپ واچ جب یہ چل رہی ہو یا روکی گئی ہو، لیپس، روکنے اور ری سیٹ کرنے کے بٹنوں کے ساتھ۔</string>
     <string name="common_notify_channel_stopwatch_title">اسٹاپرواچ</string>
     <string name="common_notify_channel_updates_body">انسٹال کرنے کے لیے ایک نیا ورژن، ایک اپ ڈیٹ جو آپ کے انسٹال دبانے کا منتظر ہے، اور ایک بار انسٹال ہونے کے بعد تصدیق۔</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">اسپلٹ اسکرین کے لیے رسائی کی خدمت</string>
     <string name="common_special_access_system_buttons_body">Android صرف رسائی کی سروس کے ذریعے کسی دوسری ایپ کو اسکرین شاٹ لینے، واپس جانے، یا حالیہ ایپس، ایپ دراز، نوٹیفیکیشن شیڈ یا فوری ترتیبات کھولنے کی اجازت دیتا ہے۔ اس سروس کے آن ہونے کے ساتھ، اسکرین شاٹ ٹول اور فلوٹنگ بٹن آپ کے لیے وہ سسٹم بٹن دباتے ہیں، وہی جو Android کے اپنے نیویگیشن اور شیڈ میں ہوتے ہیں۔ اسکرین شاٹ وہاں محفوظ ہوجاتا ہے جہاں ہر اسکرین شاٹ جاتا ہے۔ سروس کسی دوسرے وقت کچھ نہیں کرتی۔ یہ اسکرین نہیں پڑھتی، آپ جو ٹائپ کرتے ہیں اسے نہیں دیکھتی اور کچھ نہیں رکھتی۔ Android کی ایکسیسبیلٹی اسکرین ہر اس چیز کے بارے میں خبردار کرتی ہے جو اس طرح کی سروس کر سکتی ہے۔ یہ سروس صرف اس وقت سسٹم کا بٹن دباتی ہے جب آپ اس سے کہتے ہیں۔</string>
     <string name="common_special_access_system_buttons_title">سسٹم کے بٹنوں کے لیے رسائی کی سروس</string>
+    <string name="common_special_access_touch_mouse_body">ٹریک پیڈ ٹول کا ماؤس موڈ ایپ پر ایک پوائنٹر ڈرا کرتا ہے اور جہاں یہ اشارہ کرتا ہے وہاں کلک کرتا ہے۔ اینڈرائیڈ آپ کو کی بورڈ کے لیے شیزुकু (Shizuku) یا روٹ سیٹ اپ کیے بغیر صرف ایکسیسبیلٹی سروس کے ذریعے آپ کے لیے اسکرین کو چھونے کی اجازت دیتا ہے۔ اس سروس کے آن ہونے پر، ٹریک پیڈ پر کلک، اسکرول یا ڈریگ پوائنٹر پر ایک نل، سوائپ یا ہولڈ ٹچ بن جاتا ہے، اور سروس کسی دوسرے وقت کچھ نہیں کرتی ہے۔ یہ اسکرین کو نہیں پڑھتی، آپ کی ٹائپنگ کو نہیں دیکھتی اور کچھ نہیں رکھتی: کی بورڈ پہلے ہی جانتا ہے کہ اس کا اپنا پوائنٹر کہاں ہے۔ اینڈرائیڈ کی ایکسیسبیلٹی اسکرین اس ہر چیز کے بارے میں خبردار کرتی ہے جو اس طرح کی سروس کر سکتی ہے۔ یہ ایک صرف اسکرین کو چھوتی ہے جہاں آپ اشارہ کرتے ہیں، جب آپ کلک کرتے ہیں۔</string>
+    <string name="common_special_access_touch_mouse_title">ٹچ ماؤس کے لیے ایکسیسبیلٹی سروس</string>
     <string name="common_special_access_usage_body">استعمال تک رسائی کے ساتھ، کی بورڈ ریکارڈ کرتا ہے کہ جب آپ نے کچھ کاپی کیا تو کون سی ایپ سامنے تھی۔ جب آپ کلپ کو دبا کر رکھتے ہیں تو یہ وہ ایپ دکھاتا ہے۔ کی بورڈ صرف کاپی کرنے کے لمحے میں سامنے والی ایپ کو پڑھتا ہے۔ یہ آپ کی ہسٹری یا کسی ایپ میں آپ کے وقت کو نہیں پڑھتا ہے۔ کی بورڈ جواب کو کلپ کے ساتھ، صرف آپ کے آلے پر رکھتا ہے۔ آپ کے ایپ کے استعمال کے بارے میں کچھ بھی آپ کے آلے سے باہر نہیں جاتا ہے۔ یہ ترتیب اختیاری ہے۔ جب تک آپ اسے آن نہیں کرتے یہ آف رہتی ہے۔</string>
     <string name="common_special_access_usage_title">کلپ بورڈ سورس ایپس کے لیے استعمال تک رسائی</string>
     <string name="common_type_setting_value_desc">%1$s کے لیے ایک قدر ٹائپ کریں</string>

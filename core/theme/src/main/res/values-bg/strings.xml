@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">Aurora</string>
     <string name="core_theme_builtin_berry_label">Berry</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">Капка</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">Тъмни кълба</string>
     <string name="core_theme_builtin_droplet_orbs_label">Кълба</string>
+    <string name="core_theme_builtin_expressive_dark_label">Изразително тъмно</string>
+    <string name="core_theme_builtin_expressive_label">Изразителен</string>
     <string name="core_theme_builtin_facet_label">Аспект</string>
     <string name="core_theme_builtin_forest_label">Гора</string>
     <string name="core_theme_builtin_frost_label">Скреж</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">Мека</string>
     <string name="core_theme_builtin_sunset_drift_label">Залез</string>
     <string name="core_theme_builtin_sunset_label">Залез</string>
+    <string name="core_theme_builtin_swell_label">Вълна</string>
     <string name="core_theme_clink_dropped_effect">Темата има движещ се фон в Clink. Тази клавиатура изчертава фона неподвижен.</string>
     <string name="core_theme_clink_dropped_material">Clink изчертава тази тема със собствено покритие, като метал, плат, глазура или релефни капачки на клавишите. Тук клавишите са с нейните цветове върху обикновена повърхност.</string>
     <string name="core_theme_clink_dropped_pictures">Темата използва картина в Clink, но файлът с тема на Clink не съдържа нейните картини. Добавете такава в редактора на теми.</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">Блокове</string>
     <string name="core_theme_family_dot_matrix_label">Точкова матрица</string>
     <string name="core_theme_family_droplet_label">Капка</string>
+    <string name="core_theme_family_expressive_label">Изразителен</string>
     <string name="core_theme_family_frost_label">Скреж</string>
     <string name="core_theme_family_gradient_label">Градиенти</string>
     <string name="core_theme_family_ocean_label">Здрач</string>

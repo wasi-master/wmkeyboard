@@ -7,4 +7,7 @@
     <string name="ime_gif_need_key_body">GIF-værktøjet kræver en API-nøgle fra KLIPY eller GIPHY. Begge nøgler er gratis. Tilføj en nøgle i indstillingerne for dette værktøj.</string>
     <string name="ime_sticker_need_key_body">Klistermærkeværktøjet kræver en API-nøgle fra KLIPY eller GIPHY. Begge nøgler er gratis. Tilføj en nøgle i indstillingerne for dette værktøj.</string>
     <string name="ime_sticker_no_packs_empty">Ingen klistermærkepakker endnu. Lav en pakke i indstillingerne. Du kan også trykke og holde på et klistermærke fra KLIPY eller GIPHY for at gemme det her.</string>
+    <string name="ime_homophones_none_before">Skriv først et kinesisk eller japansk tegn</string>
+    <string name="ime_send_dest_nearby_off_sub">slæet fra i indstillinger</string>
+    <string name="ime_speed_look_hint">%1$s · stryg for at se igen</string>
 </resources>

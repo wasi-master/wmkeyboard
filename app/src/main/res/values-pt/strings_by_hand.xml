@@ -11,4 +11,5 @@
     <string name="search_kw_translate_server">openai compatível auto-hospedado hospedado local llm modelo ia ollama llama studio vllm localai conclusões de chat mozhi simplytranslate lingva translite libretranslate</string>
     <string name="spell_checker_name">Teclado WM</string>
     <string name="tooldetail_media_klipy_label">Chave da API KLIPY</string>
+    <string name="languages_glide_group">Digitação por deslize</string>
 </resources>

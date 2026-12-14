@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Bu eklenti artık bu eyleme sahip değil.</string>
+    <string name="core_plugins_error_no_preview">Bu eklenti bu dosyayı gösteremez.</string>
     <string name="core_plugins_error_no_render">Bu eklentinin render() işlevi yok.</string>
     <string name="core_plugins_error_no_transform">Bu eklentinin transform() fonksiyonu yok.</string>
     <string name="core_plugins_error_not_installed">Bu eklenti yüklü değil.</string>
     <string name="core_plugins_error_not_ready">Eklentiler hala indiriliyor. Birazdan tekrar deneyin.</string>
+    <string name="core_plugins_error_preview_unreadable">Dosya okunamadı.</string>
+    <string name="core_plugins_error_provider_too_long">Eklentinin yanıtı çok uzundu.</string>
+    <string name="core_plugins_error_provider_unreadable">Eklentinin yanıtı okunamadı.</string>
+    <string name="core_plugins_error_runtime_failed_online">Eklenti çalışma zamanı indirilemedi. Bağlantıyı kontrol edin ve tekrar deneyin.</string>
     <string name="core_plugins_error_script_failed">Komut dosyası başarısız oldu.</string>
     <string name="core_plugins_error_script_missing">Bu eklenti için komut dosyası eksik.</string>
     <string name="core_plugins_error_turned_off">Bu eklenti kapalı.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Bu eklenti, yerel ağınızda olduğunda ayarlarında yazdığınız sunucuya bağlanabilir: 192.168.1.20 gibi bir adres, tek kelimelik bir ad veya .local, .lan ya da .home.arpa ile biten bir ad. Orada düz http kullanabilir ve düz http üzerinde o ağdaki herkes şifreler ve belirteçler dahil olmak üzere gönderilenleri okuyabilir.</string>
     <string name="core_plugins_permission_network_warning">Bu eklenti, listelediği web sitelerine veri gönderebilir ve bu web siteleri IP adresinizi görebilir. Eklentiye verdiğiniz her şeyi oraya gönderebilir.</string>
     <string name="core_plugins_permission_notifications_label">Bildirimleri göster</string>
+    <string name="core_plugins_permission_previews_label">Göstermek için, klavyenin dosya yöneticisinde onunla açtığınız bir dosyayı okuyun</string>
     <string name="core_plugins_permission_reminders_label">Hatırlatıcıları belirlediğiniz zamanlarda göster</string>
     <string name="core_plugins_permission_scan_label">Klavyenin QR kod ve metin tarayıcılarını aç</string>
     <string name="core_plugins_permission_selection_label">Eylemlerinden birine dokunduğunuzda seçtiğiniz metni değiştirin</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s”, seçilen metin için eylemler ekler ancak bunu değiştirmek için izin istemez.</string>
     <string name="core_plugins_reject_archive_too_large">\"%1$s\", %2$d KB boyutundan büyük.</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s”, kimliği eksik, yinelenen veya geçerli olmayan bir eyleme sahip. Bir eylem kimliği en fazla 32 küçük harf, rakam, tire ve alt çizgi içerebilir.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s”, aldığı dosya türleri, oluşturduğu uzantı olmadan veya anahtar ya da seçenek olmayan seçeneklerle bir dosya dönüştürücü sunuyor.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s”, geçerli bir UTF-8 metni olmayan bir betiğe sahip.</string>
     <string name="core_plugins_reject_bad_host">\"%2$s\", WM Klavye\'nin bu sürümünün izin veremediği bir web sitesi listeliyor: \"%1$s\". Web siteleri api.example.com veya *.example.com gibi adlardır.</string>
     <string name="core_plugins_reject_bad_id">Bu eklentinin kimliği geçerli değil. Kimlik 3 ila 64 karakter uzunluğundadır. Kimlik küçük harfler, sayılar, noktalar, tireler ve alt çizgiler içerebilir.</string>
     <string name="core_plugins_reject_bad_locale">“%1$s”, klavyenin okuyamadığı bir çeviri dosyasına sahip: %2$s. Locales/ altındaki her dosya, en fazla 64 KB boyutunda bir metin JSON nesnesi barındıran bn.json veya pt-BR.json gibi bir dil etiketli olmalıdır.</string>
     <string name="core_plugins_reject_bad_module">“%1$s”, WM Klavyenin bu sürümünün yükleyemeyeceği bir dosyaya sahip.</string>
+    <string name="core_plugins_reject_bad_preview">“%1$s” bir dosya önizlemesini kimlik veya dosya türleri olmadan listeliyor, birini yineliyor veya 16\'dan fazlasını listeliyor.</string>
+    <string name="core_plugins_reject_bad_provider">\"%1$s\", bu sürümün bilmediği bir liste için sağlayıcı sunuyor, birini yineliyor veya sekizden fazlasını sunuyor.</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” ögesinin anahtari veya etiketi eksik olan, bir anahtari tekrarlayan veya bu surumun cizemecegi bir ture sahip bir ayari var.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s”, bu sürümün okuyamadığı sözdizimi renklendirmesi ekliyor: dosya türleri olmayan bir dilbilgisi, derlenmeyen bir ifade veya 16\'dan fazla.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” geçerli olmayan bir araç anahtar kelimesine sahip. Anahtar kelime en fazla 16 küçük harf ve rakamdan oluşabilir.</string>
     <string name="core_plugins_reject_empty_script">“%1$s” boş bir betiğe sahip.</string>
     <string name="core_plugins_reject_lua">“%1$s”, WM Keyboard\'un artık çalıştırmadığı Lua dilinde yazılmış. Python sürümünü arayın.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” hangi sürüm olduğunu belirtmiyor.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” öğesinin paneli ve eylemi yok, dolayısıyla yapabileceği hiçbir şey yok.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s”, yalnızca API 5 için yazılmış eklentilerin kullanabileceği “%1$s” iznini istiyor.</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s” dosya önizlemelerini gösteriyor ancak önizleme izni istemiyor.</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s”, önizleme izni istiyor ancak dosya önizlemesi listelemiyor.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s”, %2$d KB\'den daha büyük bir betiğe sahip.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s”, seçtiğiniz metni değiştirmeyi istiyor ancak herhangi bir eylem eklemiyor.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” 16\'dan fazla eylem ekliyor.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Bir çizimde uygulamanın çizemediği bir şekil vardı.</string>
     <string name="core_plugins_ui_repair_no_type">Bir araç, ne tür olduğunu belirtmedi.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Bir araç listesi, araç olmayan bir şey içeriyordu.</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s” yalnızca dosya önizlemesinde çalışır.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Bir sekme şeridinde sayfa yoktu.</string>
     <string name="core_plugins_ui_repair_text_budget">Bu eklenti çok fazla metin çizmeye çalıştı. Uygulama bazılarını dışarıda bıraktı.</string>
     <string name="core_plugins_ui_repair_text_shortened">Bazı metinler çizilemeyecek kadar uzundu. Uygulama bunu kısalttı.</string>
     <string name="core_plugins_ui_repair_too_deep">Bazı araçlar çizilemeyecek kadar derine yerleştirilmiş.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Bir tabloda gösterilen %1$d adetten daha fazla sütun vardı.</string>
     <string name="core_plugins_ui_repair_too_many_options">Yalnızca ilk %1$d seçenek gösterilir.</string>
     <string name="core_plugins_ui_repair_too_many_points">Bir grafikte çok fazla nokta vardı. Yalnızca ilk %1$d tanesi çizildi.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Bir tabloda gösterilen %1$d adetten daha fazla satır vardı.</string>
     <string name="core_plugins_ui_repair_too_many_series">Bir grafikte çok fazla çizgi vardı. Yalnızca ilk %1$d tanesi çizildi.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Bir çizimde çok fazla şekil vardı. Yalnızca ilk %1$d tanesi çizildi.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Sadece ilk %1$d sekme gösteriliyor.</string>

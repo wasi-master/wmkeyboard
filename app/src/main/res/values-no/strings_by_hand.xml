@@ -11,4 +11,6 @@
     <string name="search_kw_translate_server">openai kompatibel selvhostet hostet lokal llm ai modell ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
     <string name="spell_checker_name">WM-tastatur</string>
     <string name="tooldetail_media_klipy_label">KLIPY API-nøkkel</string>
+    <string name="accessibility_theme_effects_subtitle">La temaets bevegelsesbakgrunn, tastelys og berøringseffekt spilles av mens Reduser bevegelse er på</string>
+    <string name="typing_glide_backspace_undo_two_thumb_current_subtitle">For vanlige glidninger, og for tommelskriving når tommel-tilbake-sletting er på Gjeldende oppførsel</string>
 </resources>

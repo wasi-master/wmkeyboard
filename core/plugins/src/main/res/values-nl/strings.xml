@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Die plug-in heeft die actie niet meer.</string>
+    <string name="core_plugins_error_no_preview">Deze plug-in kan dit bestand niet weergeven.</string>
     <string name="core_plugins_error_no_render">Deze plugin heeft geen render()-functie.</string>
     <string name="core_plugins_error_no_transform">Deze plugin heeft geen transform()-functie.</string>
     <string name="core_plugins_error_not_installed">Die plug-in is niet geïnstalleerd.</string>
     <string name="core_plugins_error_not_ready">Plugins worden nog gedownload. Probeer het zo meteen opnieuw.</string>
+    <string name="core_plugins_error_preview_unreadable">Het bestand kon niet worden gelezen.</string>
+    <string name="core_plugins_error_provider_too_long">Het antwoord van de plug-in was te lang.</string>
+    <string name="core_plugins_error_provider_unreadable">Het antwoord van de plug-in kon niet worden gelezen.</string>
+    <string name="core_plugins_error_runtime_failed_online">De plug-in-runtime is niet gedownload. Controleer de verbinding en probeer het opnieuw.</string>
     <string name="core_plugins_error_script_failed">Het script is mislukt.</string>
     <string name="core_plugins_error_script_missing">Het script voor die plugin ontbreekt.</string>
     <string name="core_plugins_error_turned_off">Die plug-in is uitgeschakeld.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Deze plug-in kan verbinding maken met de server die u in de instellingen invoert wanneer die server zich op uw lokale netwerk bevindt: een adres zoals 192.168.1.20, een naam van één woord of een naam die eindigt op .local, .lan of .home.arpa. Deze kan daar platte http gebruiken, en via platte http kan iedereen op dat netwerk lezen wat er wordt verzonden, inclusief wachtwoorden en tokens.</string>
     <string name="core_plugins_permission_network_warning">Deze plug-in kan gegevens verzenden naar de websites die hij vermeldt, en die websites kunnen je IP-adres zien. Alles wat je aan de plug-in geeft, kan erheen worden gestuurd.</string>
     <string name="core_plugins_permission_notifications_label">Meldingen weergeven</string>
+    <string name="core_plugins_permission_previews_label">Een bestand lezen dat je ermee opent in de bestandsbeheerder van het toetsenbord, om het weer te geven</string>
     <string name="core_plugins_permission_reminders_label">Toon herinneringen op tijden die je erin hebt ingesteld</string>
     <string name="core_plugins_permission_scan_label">Open de QR-code- en tekstscanners van het toetsenbord</string>
     <string name="core_plugins_permission_selection_label">Wijzig de geselecteerde tekst wanneer je op een van de acties tikt</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">\"%1$s\" voegt acties toe voor geselecteerde tekst, maar vraagt geen toestemming om deze te wijzigen.</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” is groter dan %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">‘%1$s’ heeft een actie waarvan de id ontbreekt, herhaald is of niet geldig is. Een actie-id bestaat uit maximaal 32 kleine letters, cijfers, streepjes en underscores.</string>
+    <string name="core_plugins_reject_bad_converter">\"%1$s\" biedt een bestandsconverter zonder de bestandstypes die deze verwerkt, de extensie die deze aanmaakt, of met opties die geen schakelaars of keuzes zijn.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s” bevat een script dat geen geldige UTF-8-tekst is.</string>
     <string name="core_plugins_reject_bad_host">“%2$s” vermeldt een website die deze versie van WM Keyboard niet kan toestaan: “%1$s”. Websites zijn namen zoals api.example.com of *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Deze plugin heeft een id die niet geldig is. Een id is 3 tot 64 tekens lang. Een id kan kleine letters, cijfers, punten, koppeltekens en underscores bevatten.</string>
     <string name="core_plugins_reject_bad_locale">‘%1$s’ heeft een vertalingsbestand dat het toetsenbord niet kan lezen: %2$s. Elk bestand onder locales/ moet een taaltag zijn, zoals bn.json of pt-BR.json, die een JSON-object met tekst van maximaal 64 KB bevat.</string>
     <string name="core_plugins_reject_bad_module">“%1$s” bevat een bestand dat deze versie van WM Keyboard niet kan laden.</string>
+    <string name="core_plugins_reject_bad_preview">\"%1$s\" vermeldt een bestandvoorbeeld zonder id of bestandstypen, herhaalt er een of vermeldt er meer dan 16.</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s” biedt een provider voor een lijst die deze versie niet herkent, herhaalt er één of biedt er meer dan acht.</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” heeft een instelling waarvan de sleutel of het label ontbreekt, een sleutel herhaalt, of een type heeft dat deze versie niet kan weergeven.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” voegt syntaxiskleuring toe die deze versie niet kan lezen: een grammatica zonder bestandstypen, een expressie die niet compileert, of meer dan 16.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” heeft een trefwoord voor een tool dat niet geldig is. Een trefwoord bestaat uit maximaal 16 kleine letters en cijfers.</string>
     <string name="core_plugins_reject_empty_script">“%1$s” heeft een leeg script.</string>
     <string name="core_plugins_reject_lua">“%1$s” is geschreven in Lua, wat WM Keyboard niet langer uitvoert. Zoek naar de Python-versie.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” geeft niet aan welke versie het is.</string>
     <string name="core_plugins_reject_nothing_to_show">\"%1$s\" heeft geen paneel en geen acties, dus er is niets te doen.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” vraagt om “%1$s”, wat alleen gebruikt kan worden door plug-ins die zijn geschreven voor API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s” toont bestandsvoorvertoningen, maar vraagt niet om de machtiging voor voorvertoningen.</string>
+    <string name="core_plugins_reject_previews_permission_unused">‘%1$s’ vraagt om toestemming voor voorbeelden, maar vermeldt geen bestandvoorbeelden.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” heeft een script dat groter is dan %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">\'%1$s\' vraagt om geselecteerde tekst te wijzigen, maar voegt geen acties toe.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” voegt meer dan 16 acties toe.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Een tekening bevat een vorm die de app niet kan weergeven.</string>
     <string name="core_plugins_ui_repair_no_type">Een widget gaf niet aan wat voor soort het is.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Een widgetlijst bevatte iets dat geen widget is.</string>
+    <string name="core_plugins_ui_repair_preview_only">\"%1$s\" werkt alleen in een bestandsvoorbeeld.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Een tabbladbalk had geen pagina\'s.</string>
     <string name="core_plugins_ui_repair_text_budget">Deze plugin probeerde te veel tekst te tekenen. De app heeft een deel weggelaten.</string>
     <string name="core_plugins_ui_repair_text_shortened">Sommige tekst was te lang om weer te geven. De app heeft deze ingekort.</string>
     <string name="core_plugins_ui_repair_too_deep">Sommige widgets waren te diep genest om te tekenen.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Een tabel had meer kolommen dan de %1$d getoonde.</string>
     <string name="core_plugins_ui_repair_too_many_options">Alleen de eerste %1$d opties worden getoond.</string>
     <string name="core_plugins_ui_repair_too_many_points">Een grafiek had te veel punten. Alleen de eerste %1$d worden getekend.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Een tabel had meer rijen dan de getoonde %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_series">Een grafiek had te veel lijnen. Alleen de eerste %1$d zijn getekend.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Een tekening had te veel vormen. Alleen de eerste %1$d worden getekend.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Alleen de eerste %1$d tabbladen worden getoond.</string>

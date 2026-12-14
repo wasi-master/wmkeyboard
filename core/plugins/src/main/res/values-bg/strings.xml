@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Тази приставка вече няма това действие.</string>
+    <string name="core_plugins_error_no_preview">Тази приставка не може да покаже този файл.</string>
     <string name="core_plugins_error_no_render">Този плъгин няма функция render().</string>
     <string name="core_plugins_error_no_transform">Тази приставка няма функция transform().</string>
     <string name="core_plugins_error_not_installed">Тази добавка не е инсталирана.</string>
     <string name="core_plugins_error_not_ready">Приставките все още се изтеглят. Опитайте отново след малко.</string>
+    <string name="core_plugins_error_preview_unreadable">Файлът не можа да бъде прочетен.</string>
+    <string name="core_plugins_error_provider_too_long">Отговорът на приставката беше твърде дълъг.</string>
+    <string name="core_plugins_error_provider_unreadable">Отговорът на плъгина не можа да бъде прочетен.</string>
+    <string name="core_plugins_error_runtime_failed_online">Средата за изпълнение на плъгини не се изтегли. Проверете връзката и опитайте отново.</string>
     <string name="core_plugins_error_script_failed">Скриптът се провали.</string>
     <string name="core_plugins_error_script_missing">Скриптът за тази добавка липсва.</string>
     <string name="core_plugins_error_turned_off">Тази добавка е изключена.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Тази приставка може да се свърже със сървъра, който въвеждате в нейните настройки, когато този сървър е във вашата локална мрежа: адрес като 192.168.1.20, име от една дума или име, завършващо на .local, .lan или .home.arpa. Тя може да използва обикновен http там, и при обикновен http всеки друг в тази мрежа може да прочете изпратеното, включително пароли и токени.</string>
     <string name="core_plugins_permission_network_warning">Тази приставка може да изпраща данни към уеб сайтовете, които изброява, и тези уеб сайтове могат да виждат Вашия IP адрес. Всичко, което предоставите на приставката, може да бъде изпратено там.</string>
     <string name="core_plugins_permission_notifications_label">Показване на известия</string>
+    <string name="core_plugins_permission_previews_label">Прочитане на файл, който отваряте с него в мениджъра на файлове на клавиатурата, за да го покажете</string>
     <string name="core_plugins_permission_reminders_label">Показване на напомняния в зададени от вас часове</string>
     <string name="core_plugins_permission_scan_label">Отваряне на скенерите за QR кодове и текст на клавиатурата</string>
     <string name="core_plugins_permission_selection_label">Промяна на текста, който изберете, когато докоснете едно от действията му</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">„%1$s“ добавя действия за избран текст, но не иска разрешение за промяната му.</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” е по-голям от %2$d КБ.</string>
     <string name="core_plugins_reject_bad_action_id">„%1$s“ има действие, чието ID липсва, повтаря се или не е валидно. Идентификаторът на действие е до 32 малки букви, числа, тирета и долни черти.</string>
+    <string name="core_plugins_reject_bad_converter">„%1$s“ предлага конвертор на файлове без файловите типове, които приема, разширението, което прави, или с опции, които не са превключватели или избори.</string>
     <string name="core_plugins_reject_bad_encoding">„%1$s“ съдържа скрипт, който не е валиден UTF-8 текст.</string>
     <string name="core_plugins_reject_bad_host">„%2$s“ изброява уебсайт, който тази версия на WM Keyboard не може да позволи: „%1$s“. Уебсайтовете са имена като api.example.com или *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Този плъгин има невалиден идентификатор. Идентификаторът трябва да бъде с дължина от 3 до 64 знака. Може да съдържа малки букви, цифри, точки, тирета и долни черти.</string>
     <string name="core_plugins_reject_bad_locale">“%1$s” има файл с превод, който клавиатурата не може да прочете: %2$s. Всеки файл в locales/ трябва да бъде етикет на език като bn.json или pt-BR.json, съдържащ JSON обект с текст до 64 КБ.</string>
     <string name="core_plugins_reject_bad_module">„%1$s“ съдържа файл, който тази версия на WM Keyboard не може да зареди.</string>
+    <string name="core_plugins_reject_bad_preview">„%1$s“ изброява визуализация на файл без идентификатор или типове файлове, повтаря такъв или изброява повече от 16.</string>
+    <string name="core_plugins_reject_bad_provider">„%1$s“ предлага доставчик за списък, който тази версия не познава, повтаря такъв или предлага повече от осем.</string>
     <string name="core_plugins_reject_bad_setting">„%1$s“ има настройка, на която липсва ключ или етикет, повтаря ключ или има тип, който тази версия не може да изчертае.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” добавя оцветяване на синтаксиса, което тази версия не може да прочете: граматика без файлови типове, израз, който не се компилира, или повече от 16.</string>
     <string name="core_plugins_reject_bad_tool">„%1$s“ има ключова дума за инструмент, която не е валидна. Една ключова дума съдържа до 16 малки букви и цифри.</string>
     <string name="core_plugins_reject_empty_script">„%1$s“ има празен скрипт.</string>
     <string name="core_plugins_reject_lua">„%1$s“ е написан на Lua, която WM Keyboard вече не изпълнява. Потърсете неговата версия на Python.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">„%1$s“ не посочва коя версия е.</string>
     <string name="core_plugins_reject_nothing_to_show">„%1$s“ няма панел и действия, така че няма какво да прави.</string>
     <string name="core_plugins_reject_permission_needs_api_5">„%2$s“ изисква „%1$s“, което може да се използва само от приставки, написани за API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">„%1$s“ показва визуализации на файлове, но не изисква разрешение за визуализации.</string>
+    <string name="core_plugins_reject_previews_permission_unused">„%1$s“ изисква разрешение за прегледи, но не посочва прегледи на файлове.</string>
     <string name="core_plugins_reject_script_too_large">„%1$s“ има скрипт, по-голям от %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">„%1$s“ иска да промени текста, който избирате, но не добавя никакви действия.</string>
     <string name="core_plugins_reject_too_many_actions">„%1$s“ добавя повече от 16 действия.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Чертежът съдържаше форма, която приложението не може да начертае.</string>
     <string name="core_plugins_ui_repair_no_type">Уиджетът не е посочил какъв вид е.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Списък с джаджи съдържаше нещо, което не е джаджа.</string>
+    <string name="core_plugins_ui_repair_preview_only">„%1$s“ работи само в преглед на файл.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Лентата с раздели нямаше страници.</string>
     <string name="core_plugins_ui_repair_text_budget">Тази добавка се опита да изчертае твърде много текст. Приложението пропусна част от него.</string>
     <string name="core_plugins_ui_repair_text_shortened">Някои текстове бяха твърде дълги за изчертаване. Приложението ги съкрати.</string>
     <string name="core_plugins_ui_repair_too_deep">Някои уиджети бяха вложени твърде дълбоко, за да бъдат изобразени.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Една таблица имаше повече колони от показаните %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_options">Показват се само първите %1$d опции.</string>
     <string name="core_plugins_ui_repair_too_many_points">Графиката имаше твърде много точки. Начертани са само първите %1$d.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Една таблица имаше повече редове от показаните %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_series">Графиката имаше твърде много линии. Начертани са само първите %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Чертежът съдържа твърде много фигури. Начертани са само първите %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Показани са само първите %1$d раздела.</string>

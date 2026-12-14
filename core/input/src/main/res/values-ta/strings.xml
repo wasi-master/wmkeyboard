@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data இன் எழுத்துக்கள் மற்றும் சொற்றொடர்கள், தோராயமாக 4.5 எம்பி. சியூயிங் எஞ்சின் இதனுடன் மாற்றுகிறது; உள்ளமைக்கப்பட்ட எஞ்சின் இதைப் பயன்படுத்துவதில்லை.</string>
+    <string name="core_input_chewing_pack_title">மெல்லும் அகராதி</string>
     <string name="core_input_cjk_download_error_checksum">பதிவிறக்கம் செய்யப்பட்ட கோப்பு சேதமடைந்துள்ளது. அதன் செக்சம் பொருந்தவில்லை. பதிவிறக்கத்தை மீண்டும் முயற்சிக்கவும்.</string>
     <string name="core_input_cjk_download_error_http">சர்வர் HTTP நிலை %1$s ஐத் திருப்பியளித்தது.</string>
     <string name="core_input_cjk_download_error_network">பதிவிறக்கம் வேலை செய்யவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">இந்த ஆப்ஸ் இதை %1$d உள்ளீட்டைக் கொண்ட .cin அட்டவணையாகப் படித்தது. ஒரு குறியீட்டைத் தட்டச்சு செய்து, பரிந்துரைப் பட்டியில் இருந்து எழுத்தைத் தேர்ந்தெடுக்கவும்.</item>
         <item quantity="other">இந்த ஆப்ஸ் இதை %1$d உள்ளீடுகளைக் கொண்ட .cin அட்டவணையாகப் படித்தது. ஒரு குறியீட்டைத் தட்டச்சு செய்து, பரிந்துரைப் பட்டியில் இருந்து எழுத்தைத் தேர்ந்தெடுக்கவும்.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">செயலி இதை %1$d விதி கொண்ட jquery.ime உள்ளீட்டு முறையாகப் படித்தது. நீங்கள் தட்டச்சு செய்யும் போது விசைகள் உரையை எழுதும்.</item>
+        <item quantity="other">செயலி இதை %1$d விதிகளுடன் கூடிய jquery.ime உள்ளீட்டு முறையாகப் படித்தது. நீங்கள் தட்டச்சு செய்யும் போது விசைகள் உரையை எழுதும்.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">இந்தச் செயலி இதை %1$d விதியுடன் கூடிய m17n உள்ளீட்டு முறையாகப் படித்தது. நீங்கள் டைப் செய்யும் போது விசைகள் உரையை எழுதும்.</item>
         <item quantity="other">இந்தச் செயலி இதை %1$d விதிகளுடன் கூடிய m17n உள்ளீட்டு முறையாகப் படித்தது. நீங்கள் டைப் செய்யும் போது விசைகள் உரையை எழுதும்.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">இந்த ஆப்ஸ் இதை %1$d உள்ளீட்டைக் கொண்ட Rime குறியீடு அட்டவணையாகப் படித்தது. ஒரு குறியீட்டைத் தட்டச்சு செய்து, பரிந்துரைக்கப்பட்ட பட்டியலில் இருந்து எழுத்தைத் தேர்ந்தெடுக்கவும்.</item>
         <item quantity="other">இந்த ஆப்ஸ் இதை %1$d உள்ளீடுகளைக் கொண்ட Rime குறியீடு அட்டவணையாகப் படித்தது. ஒரு குறியீட்டைத் தட்டச்சு செய்து, பரிந்துரைக்கப்பட்ட பட்டியலில் இருந்து எழுத்தைத் தேர்ந்தெடுக்கவும்.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc UT அகராதிகளிலிருந்து தோராயமாக இரண்டு மில்லியன் கூடுதல் சொற்களைக் கொண்ட Mozc இன் அகராதி. நீட்டிக்கப்பட்டது (Extended) தேர்ந்தெடுக்கப்படும்போது Mozc இயந்திரம் இதன் மூலம் மாற்றுகிறது.</string>
+    <string name="core_input_mozc_extended_pack_title">Mozc நீட்டிக்கப்பட்ட அகராதி</string>
     <string name="core_input_mozc_pack_subtitle">Mozc-ன் சொந்த கணினி அகராதி, அதன் இணைப்புச் செலவுகள், பிரிப்பான் மற்றும் பரிந்துரை வடிப்பானுடன். Mozc இன்ஜின் இதைக் கொண்டு மாற்றுகிறது; உள்ளமைக்கப்பட்ட இன்ஜின் இதைப் பயன்படுத்துவதில்லை.</string>
     <string name="core_input_mozc_pack_title">Mozc அகராதி</string>
     <string name="core_input_rime_pack_base_subtitle">ஒவ்வொரு RIME ஸ்கீமாவும் பயன்படுத்தும் நிறுத்தற்குறிகள், குறியீடுகள், சொல்-அதிர்வெண் அட்டவணை மற்றும் எளிமைப்படுத்தப்பட்ட மற்றும் பாரம்பரிய மாற்றங்கள். முதல் ஸ்கீமாவுடன் பதிவிறக்கம் செய்யப்பட்டது.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">ஜியுட்பிங் (Jyutping - 粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME-ன் சொந்த பின்யின் (Pinyin) ஸ்கீமா, இது ஸ்ட்ரோக் ஸ்கீமாவுடன் இணைந்து எழுத்துகளைத் தேடுகிறது.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, கனா-காஞ்சி மாதிரி நரம்பியல் மாற்றம் இயங்குகிறது. CC BY-SA 4.0, கீதா மிவாவால்.</string>
+    <string name="core_input_zenz_pack_title">சென்ஸ் மாதிரி</string>
     <string name="core_input_zinnia_ja_pack_title">ஜப்பானிய கையெழுத்து மாதிரி</string>
     <string name="core_input_zinnia_pack_subtitle">Zinnia-விற்கான Tegaki திட்டத்தின் மாதிரி, இது ML Kit செய்யாத சீன மற்றும் ஜப்பானிய மொழிகளை வாசிக்கும் ஆஃப்லைன் கையெழுத்து அங்கீகரிப்பான்.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">எளிமைப்படுத்தப்பட்ட சீன கையெழுத்து மாதிரி</string>

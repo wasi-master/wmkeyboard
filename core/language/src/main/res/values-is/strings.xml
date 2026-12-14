@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Stafirnir sem AltGr-lykillinn skrifar á tölvu eru við að halda inni sömu lyklum.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Stafalagið var ekki með eyðingarlykil. Forritið bætti einum við.</string>
     <string name="core_lang_repair_enter_key_added">Stafalagið var ekki með færslulykil (enter). Forritið bætti honum við.</string>
     <string name="core_lang_repair_field_key_deleted">Forritið eyddi spjaldhluta úr %1$s-laginu. Hlutir virka aðeins í spjaldskipulagi.</string>
+    <string name="core_lang_repair_group_bad_name">Stafahópurinn %1$s inniheldur stafina aðra en bókstafi, tölustafi, _ og -. Forritið fjarlægði hann.</string>
+    <string name="core_lang_repair_group_empty">Stafahópurinn %1$s hafði enga stafi. Forritið fjarlægði hann.</string>
+    <string name="core_lang_repair_group_trimmed">Stafahópurinn %1$s innihélt %2$d stafi. Forritið heldur fyrstu %3$d stöfunum.</string>
+    <string name="core_lang_repair_groups_trimmed">Útlitið hafði %1$d stafatengi. Forritið heldur fyrstu %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Lykill í %1$s laginu stendur fyrir %2$s. Forritið lét hann skrifa %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Lykill í %1$s laginu tilgreindi %2$s sem bókstafi sem hann stendur fyrir. Þetta eru ekki bókstafir, svo forritið gerði hann að venjulegum lykli.</string>
     <string name="core_lang_repair_key_span_clamped">Lykill í %1$s laginu náði yfir %2$d raðir. Forritið breytti því í %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Röð í %1$s laginu var með %2$d lykil. Forritið heldur fyrstu %3$d.</item>
         <item quantity="other">Röð í %1$s laginu var með %2$d lykla. Forritið heldur fyrstu %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Sumar auka raðsíður á %1$s laginu voru fjarlægðar. Röðin þeirra er farin, er með háan lykil, eða síðan hafði enga lykla.</string>
     <string name="core_lang_repair_row_scaled">Röð í %1$s laginu var %2$s einingar á breidd. Forritið minnkaði lyklana svo röðin passi.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s lagið var með %2$d röð. Forritið heldur fyrstu %3$d.</item>
         <item quantity="other">%1$s lagið var með %2$d raðir. Forritið heldur fyrstu %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Innsláttarregla %1$d er með %2$s, sem nefnir ekki hóp. Forritið fjarlægði regluna.</string>
+    <string name="core_lang_repair_rule_empty">Innsláttarregla %1$d var án mynstrs. Forritið fjarlægði hana.</string>
+    <string name="core_lang_repair_rule_no_slot">Innsláttarregla %1$d skrifar til baka %2$s sem mynstur hennar passa ekki við. Forritið fjarlægði regluna.</string>
+    <string name="core_lang_repair_rule_set_unknown">Þessi útgáfa af appinu hefur enga reglusamstæðu sem heitir %1$s. Appið tók það af útlitinu.</string>
+    <string name="core_lang_repair_rule_too_long">Innsláttarregla %1$d passaði við fleiri en %2$d stafi. Forritið fjarlægði hana.</string>
+    <string name="core_lang_repair_rule_uneven_map">Innsláttarregla %1$d vörpuðu %2$s, og fyrsti hópurinn hefur færri stafi en sá síðari. Appið fjarlægði regluna.</string>
+    <string name="core_lang_repair_rule_unknown_group">Innsláttarregla %1$d notar hópinn %2$s sem skipulagið hefur ekki. Forritiðfjarlægði regluna.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Útlitssniðið var með %1$d ritunarreglu. Forritið heldur þeim fyrstu %2$d.</item>
+        <item quantity="other">Útlitssniðið var með %1$d ritunarreglum. Forritið heldur þeim fyrstu %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Stafalagurinn var án bilsláttar. Forritið bætti honum við.</string>
     <string name="core_lang_repair_unknown_key_deleted">Forritið eyddi takka í %1$s laginu. Aðgerðin \"%2$s\" er óþekkt.</string>

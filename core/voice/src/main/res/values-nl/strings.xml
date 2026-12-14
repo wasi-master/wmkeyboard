@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">De Hugging Face-server heeft het bestand niet verzonden. De foutcode is HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">De verbinding werd verbroken tijdens het downloaden. Probeer het opnieuw om verder te gaan waar het stopte.</string>
     <string name="core_voice_download_space_error">Er is onvoldoende opslagruimte op uw apparaat. U moet eerst ongeveer %1$s MB vrijmaken.</string>
+    <string name="core_voice_library_failed_online">Het offline spraaktypengedeelte van het toetsenbord is niet gedownload. Controleer de verbinding en probeer het opnieuw.</string>
     <string name="core_voice_model_base_eu_body">Dit model gebruikt de taal waarin je typt, hetzelfde als het model voor 40 talen. Het bevat alleen Europese talen, waardoor de download kleiner is.</string>
     <string name="core_voice_model_base_multi_body">Dit model biedt een balans tussen nauwkeurigheid en snelheid. Het ondersteunt alle talen die Whisper kent. Selecteer dit model als het \'Small\'-model te traag is.</string>
     <string name="core_voice_model_base_world_body">Dit model gebruikt de taal waarin je typt in plaats van een gok. Korte zinnen worden veel betrouwbaarder. Selecteer dit model wanneer de lijst jouw talen bevat.</string>

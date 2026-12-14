@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">De AI-provider heeft de reactie beëindigd met een fout</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" is niet een van: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" is geen taal die de vertaler kent. Gebruik een taalcode zoals en, bn of fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" is geen bekende eenheid voor de converter.</string>
     <string name="ftools_ai_tool_weather_no_place">Er is geen locatie opgegeven en de gebruiker heeft er geen opgeslagen in de weer-tool. Vraag de gebruiker welke locatie wordt bedoeld.</string>
+    <string name="ftools_mcp_auth_no_pkce">De inlogservice van deze server biedt niet de beveiligde inlogmethode (PKCE) die het toetsenbord nodig heeft.</string>
+    <string name="ftools_mcp_auth_no_registration">De inlogservice van deze server accepteert alleen vooraf geregistreerde apps. Als deze tokens of sleutels verstrekt, voeg er dan in plaats daarvan een toe als header.</string>
+    <string name="ftools_mcp_auth_no_server">Deze server vraagt om een aanmelding, maar de aanmeldingsservice kon niet worden gevonden.</string>
+    <string name="ftools_mcp_auth_not_needed">Deze server heeft niet om inloggen gevraagd. Als er een token of sleutel vereist is, voeg deze dan toe als header.</string>
+    <string name="ftools_mcp_confirm_title">De server vraagt</string>
     <string name="ftools_mcp_declined">De gebruiker heeft deze aanroep niet toegestaan. Roep deze tool niet opnieuw aan in dit antwoord. Antwoord zonder de tool en zeg wat je niet kon doen.</string>
     <string name="ftools_mcp_empty">De tool is uitgevoerd en heeft niets teruggestuurd.</string>
+    <string name="ftools_mcp_error_needs_input">De server vroeg om meer invoer, en het toetsenbord kan dit nog niet geven.</string>
     <string name="ftools_mcp_error_no_version">Deze server gebruikt een nieuwere versie van MCP dan het toetsenbord kent.</string>
     <string name="ftools_mcp_error_not_mcp">Dit adres antwoordde niet als een MCP-server. Controleer het adres en het type.</string>
     <string name="ftools_mcp_error_server">De server stuurde een foutmelding: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Deze server vereist dat je inlogt, en het toetsenbord kan dat nog niet. Als de server tokens of sleutels uitgeeft, voeg er dan een toe als header.</string>
+    <string name="ftools_mcp_input_question">Het hulpmiddel %1$s heeft meer informatie van de gebruiker nodig voordat het kan worden voltooid.\n\n      %2$s\n\n      Vraag hiernaar in je antwoord en vul dit niet zelf in. Zodra ze hebben geantwoord, roep je %1$s opnieuw aan met dezelfde argumenten plus \"_mcp_input\": %3$s, met hun antwoorden in plaats van de waarden. Als ze nee zeggen, zet dan \"decline\" in plaats van het object.</string>
     <string name="ftools_mcp_omitted">[de tool stuurde ook inhoud terug die je hier niet kunt lezen: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Open een pagina voor de server</string>
     <string name="ftools_mcp_reason_declined">Je hebt het niet toegestaan</string>
     <string name="ftools_mcp_reason_stopped">Gestopt voordat het werd uitgevoerd</string>
     <string name="ftools_mcp_reason_tool_error">De tool rapporteerde een fout</string>
+    <string name="ftools_mcp_sampling_title">De server vraagt je AI om te schrijven</string>
     <string name="ftools_mcp_stopped">De aanroep werd geannuleerd voordat deze werd uitgevoerd.</string>
     <string name="ftools_mcp_tool_error">De tool rapporteerde een fout: %1$s</string>
     <string name="ftools_mcp_truncated">[het antwoord gaat verder voorbij dit punt en is afgekapt]</string>

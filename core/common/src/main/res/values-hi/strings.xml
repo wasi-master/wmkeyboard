@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">जोड़ें</string>
     <string name="common_auto">स्वचालित</string>
@@ -46,6 +48,21 @@
     <string name="common_install">इंस्टॉल करें</string>
     <string name="common_installing">इंस्टॉल हो रहा है…</string>
     <string name="common_loading">लोड हो रहा है…</string>
+    <string name="common_module_failed_data_saving">डेटा बचत ने इसके लिए आवश्यक भाग को डाउनलोड करने से रोक दिया। वाई-फाई पर स्विच करें या डेटा बचत बंद करें, फिर पुनः प्रयास करें।</string>
+    <string name="common_module_failed_github_action">GitHub रिलीज़</string>
+    <string name="common_module_failed_no_space">इसके लिए आवश्यक भाग को डाउनलोड करते समय फोन की मेमोरी भर गई। कुछ जगह खाली करें, फिर दोबारा कोशिश करें।</string>
+    <string name="common_module_failed_not_in_build">इस बिल्ड में वह भाग शामिल नहीं है जिसकी इसे आवश्यकता है, और इसे डाउनलोड नहीं किया जा सकता है।</string>
+    <string name="common_module_failed_not_on_server">इसके लिए आवश्यक भाग इस संस्करण के लिए सर्वर पर नहीं है (HTTP %1$s), इसलिए दोबारा कोशिश करने से मदद नहीं मिलेगी. ऐप को अपडेट करें, और यदि नवीनतम संस्करण भी ऐसा ही करता है तो इसकी रिपोर्ट करें.</string>
+    <string name="common_module_failed_online">इसके लिए ज़रूरी हिस्सा डाउनलोड नहीं हुआ। कनेक्शन जाँचें और फिर से कोशिश करें।</string>
+    <string name="common_module_failed_play">Google Play इसके लिए आवश्यक भाग डाउनलोड नहीं कर सका (त्रुटि %1$s)। बाद में पुनः प्रयास करें; यदि यह विफल होता रहता है, तो GitHub बिल्ड इसे Play के बिना डाउनलोड करता है।</string>
+    <string name="common_module_failed_play_busy">Google Play WM कीबोर्ड के लिए किसी अन्य डाउनलोड में व्यस्त है (त्रुटि %1$s)। इसके समाप्त होने पर पुनः प्रयास करें; सेटिंग्स › के बारे में › स्टोरेज › Play स्टोर मॉड्यूल दिखाता है कि इसमें क्या है।</string>
+    <string name="common_module_failed_play_confirm">Google Play इसके लिए ज़रूरी हिस्सा डाउनलोड करने से पहले आपकी अनुमति चाहता है। WM Keyboard की सेटिंग खोलें और यह पूछेगा।</string>
+    <string name="common_module_failed_play_denied">Google Play ने यहाँ से डाउनलोड करने से इनकार कर दिया (त्रुटि %1$s)। WM कीबोर्ड की सेटिंग खोलें और वहीं से दोबारा प्रयास करें, जहाँ Play इसकी अनुमति देता है।</string>
+    <string name="common_module_failed_play_module">Google Play के पास इस फोन पर इस संस्करण के लिए आवश्यक भाग की कोई प्रति नहीं है (त्रुटि %1$s), इसलिए दोबारा प्रयास करने से मदद नहीं मिलेगी। Play Store से WM कीबोर्ड अपडेट करें, या GitHub बिल्ड इंस्टॉल करें।</string>
+    <string name="common_module_failed_play_not_owned">Google Play ने इस फोन पर इसके लिए आवश्यक हिस्से को स्थापित करने से इनकार कर दिया (त्रुटि %1$s)। ऐसा कुछ फोन पर होता है, तब भी जब WM Keyboard Play Store से आया हो, और यह कुछ ऐसा नहीं है जिसे ऐप ठीक कर सकता है। WM Keyboard की GitHub रिलीज़ इन हिस्सों को Play के बिना खुद डाउनलोड करती है। Android आपको इसे स्थापित करने से पहले इस प्रति को अनइंस्टॉल करने के लिए कह सकता है, जिससे आपका डेटा हट जाता है, इसलिए पहले बैकअप और पुनर्स्थापना में बैकअप लें। इसे https://github.com/wasi-master/wmkeyboard/releases पर प्राप्त करें</string>
+    <string name="common_module_failed_play_store_old">इस फ़ोन पर प्ले स्टोर गायब है, बंद है या इसके लिए आवश्यक भाग को डाउनलोड करने के लिए बहुत पुराना है (त्रुटि %1$s)। प्ले स्टोर ऐप को अपडेट करें और साइन इन करें, या गिटहब बिल्ड इंस्टॉल करें, जिसे किसी प्ले की आवश्यकता नहीं है।</string>
+    <string name="common_module_failed_server">डाउनलोड सर्वर ने त्रुटि के साथ उत्तर दिया (HTTP %1$s)। कुछ देर बाद पुनः प्रयास करें। यदि आपने सेटिंग्स › गोपनीयता › डाउनलोड में गिटहब मिरर सेट किया है, तो इसके बिना प्रयास करें।</string>
+    <string name="common_module_failed_wrong_file">इसके लिए आवश्यक भाग डाउनलोड हो गया था, लेकिन यह अपेक्षित फ़ाइल नहीं थी, इसलिए इसे हटा दिया गया। पुनः प्रयास करें। यदि यह दोबारा हो, तो सेटिंग्स › गोपनीयता › डाउनलोड में GitHub मिरर को साफ़ करें, या किसी अन्य नेटवर्क का प्रयास करें।</string>
     <string name="common_more">अधिक</string>
     <string name="common_next">अगला</string>
     <string name="common_none">कोई नहीं</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">डाउनलोड</string>
     <string name="common_notify_channel_keyboard_body">कीबोर्ड दिखाने और उसे अनपिन करने के लिए शेड में एक स्थायी प्रविष्टि। केवल तब जब आप इसे चालू करते हैं।</string>
     <string name="common_notify_channel_keyboard_title">कीबोर्ड नियंत्रण</string>
+    <string name="common_notify_channel_missed_body">एक अलार्म जो बिना किसी के उत्तर देने के बजा। यह तब तक रहता है जब तक आप इसे स्वाइप नहीं कर देते।</string>
+    <string name="common_notify_channel_missed_title">छूटे हुए अलार्म</string>
     <string name="common_notify_channel_send_body">कीबोर्ड छिपा होने के दौरान सेंड फाइल्स टूल द्वारा अपलोड या डाउनलोड पूरा हो गया, कॉपी करने के लिए लिंक और पास के किसी डिवाइस द्वारा भेजी गई फ़ाइल के साथ।</string>
     <string name="common_notify_channel_send_title">फ़ाइलें भेजना और प्राप्त करना</string>
+    <string name="common_notify_channel_snoozed_body">आपके द्वारा स्नूज़ किया गया एक अलार्म, उस समय के साथ जब यह फिर से बजता है और एक बटन जो स्नूज़ को समाप्त करता है।</string>
+    <string name="common_notify_channel_snoozed_title">स्नूज़ किए गए अलार्म</string>
     <string name="common_notify_channel_stopwatch_body">स्टॉपवॉच जब यह चलती है या रुकी होती है, लैप, रोकने और रीसेट करने के बटनों के साथ।</string>
     <string name="common_notify_channel_stopwatch_title">स्टॉपवॉच</string>
     <string name="common_notify_channel_updates_body">इंस्टॉल करने के लिए एक नया संस्करण, आपके इंस्टॉल दबाने की प्रतीक्षा में एक अपडेट, और एक बार इंस्टॉल हो जाने पर पुष्टि।</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">स्प्लिट स्क्रीन के लिए एक्सेसिबिलिटी सेवा</string>
     <string name="common_special_access_system_buttons_body">एंड्रॉइड किसी दूसरे ऐप को केवल एक्सेसिबिलिटी सर्विस के ज़रिए स्क्रीनशॉट लेने, वापस जाने या हाल के ऐप्स, ऐप ड्रॉअर, नोटिफिकेशन शेड या त्वरित सेटिंग खोलने की अनुमति देता है। इस सर्विस के चालू होने पर, स्क्रीनशॉट टूल और फ़्लोटिंग बटन आपके लिए उन सिस्टम बटन को दबाते हैं, वही जो एंड्रॉइड के अपने नेविगेशन और शेड में हैं। स्क्रीनशॉट वहीं सेव होता है जहाँ हर स्क्रीनशॉट जाता है। यह सर्विस किसी अन्य समय कुछ नहीं करती है। यह स्क्रीन को नहीं पढ़ती है, आप क्या टाइप करते हैं यह नहीं देखती है और कुछ भी नहीं रखती है। एंड्रॉइड की एक्सेसिबिलिटी स्क्रीन ऐसी सर्विस द्वारा की जा सकने वाली हर चीज़ के बारे में चेतावनी देती है। यह केवल आपके पूछने पर सिस्टम बटन दबाती है।</string>
     <string name="common_special_access_system_buttons_title">सिस्टम बटन के लिए एक्सेसिबिलिटी सेवा</string>
+    <string name="common_special_access_touch_mouse_body">ट्रैकपैड टूल का माउस मोड ऐप पर एक पॉइंटर खींचता है और जहां यह इंगित करता है वहां क्लिक करता है। एंड्रॉइड किसी अन्य ऐप को केवल एक्सेसिबिलिटी सेवा के माध्यम से आपके लिए स्क्रीन को छूने देता है, जब तक कि कीबोर्ड के लिए शिज़ुकु या रूट सेट न किया गया हो। इस सेवा के चालू होने पर, ट्रैकपैड पर एक क्लिक, स्क्रॉल या ड्रैग पॉइंटर पर एक टैप, स्वाइप या होल्ड टच बन जाता है, और सेवा किसी अन्य समय कुछ नहीं करती है। यह स्क्रीन को नहीं पढ़ता है, आप क्या टाइप करते हैं यह नहीं देखता है और कुछ भी नहीं रखता है: कीबोर्ड पहले से ही जानता है कि उसका अपना पॉइंटर कहाँ है। एंड्रॉइड की एक्सेसिबिलिटी स्क्रीन इस तरह की सेवा द्वारा की जा सकने वाली हर चीज़ के बारे में चेतावनी देती है। यह केवल उस जगह स्क्रीन को छूता है जहाँ आप इशारा करते हैं, जब आप क्लिक करते हैं।</string>
+    <string name="common_special_access_touch_mouse_title">टच माउस के लिए एक्सेसिबिलिटी सेवा</string>
     <string name="common_special_access_usage_body">उपयोग एक्सेस के साथ, कीबोर्ड यह रिकॉर्ड करता है कि कुछ कॉपी करते समय कौन सा ऐप सामने था। क्लिप को दबाकर रखने पर यह उस ऐप को दिखाता है। कीबोर्ड केवल कॉपी करने के समय ही सामने वाले ऐप को पढ़ता है। यह आपके इतिहास या किसी ऐप में बिताए गए समय को नहीं पढ़ता है। कीबोर्ड क्लिप के साथ उत्तर को केवल आपके डिवाइस पर रखता है। आपके ऐप उपयोग के बारे में कुछ भी आपके डिवाइस से बाहर नहीं जाता है। यह सेटिंग वैकल्पिक है। जब तक आप इसे चालू नहीं करते, यह बंद रहती है।</string>
     <string name="common_special_access_usage_title">क्लिपबोर्ड स्रोत ऐप्स के लिए उपयोग एक्सेस</string>
     <string name="common_type_setting_value_desc">%1$s के लिए एक मान टाइप करें</string>

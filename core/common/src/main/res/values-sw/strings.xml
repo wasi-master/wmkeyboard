@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Ongeza</string>
     <string name="common_auto">Kiotomatiki</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Sakinisha</string>
     <string name="common_installing">Inasakinisha…</string>
     <string name="common_loading">Inapakia...</string>
+    <string name="common_module_failed_data_saving">Kuhifadhi data kuzuia upakuaji wa sehemu ambayo hii inahitaji. Badilisha hadi Wi-Fi au uzime uhifadhi wa data, kisha ujaribu tena.</string>
+    <string name="common_module_failed_github_action">Matoleo ya GitHub</string>
+    <string name="common_module_failed_no_space">Simu haikuwa na nafasi ya kutosha ya kupakua sehemu hii inayohitaji. Punguza nafasi, kisha jaribu tena.</string>
+    <string name="common_module_failed_not_in_build">Toleo hili halina sehemu inayohitajika, na haliwezi kuipakua.</string>
+    <string name="common_module_failed_not_on_server">Sehemu inayohitajika haipo kwenye seva kwa toleo hili (HTTP %1$s), kwa hiyo kujaribu tena hakutasaidia. Sasisha programu, na uripoti ikiwa toleo jipya zaidi litafanya vivyo hivyo.</string>
+    <string name="common_module_failed_online">Sehemu inayohitajika haikupakuliwa. Angalia muunganisho, kisha jaribu tena.</string>
+    <string name="common_module_failed_play">Google Play haikuweza kupakua sehemu hii inayohitaji (kosa %1$s). Jaribu tena baadaye; ikiwa itaendelea kushindwa, toleo la GitHub linakipakua bila Play.</string>
+    <string name="common_module_failed_play_busy">Google Play ina shughuli nyingine ya upakuaji kwa ajili ya Kibodi ya WM (hitilafu %1$s). Jaribu tena baada ya kukamilisha; Mipangilio › Kuhusu › Uhifadhi › Moduli za Duka la Play zinaonyesha kilichomo.</string>
+    <string name="common_module_failed_play_confirm">Google Play inahitaji idhini yako kabla ya kupakua sehemu inayohitajika. Fungua mipangilio ya Kibodi ya WM na itaomba.</string>
+    <string name="common_module_failed_play_denied">Google Play imekataa upakuaji kutoka hapa (kosa %1$s). Fungua mipangilio ya Kibodi ya WM na ujaribu tena kutoka huko, ambapo Play inaruhusu.</string>
+    <string name="common_module_failed_play_module">Google Play haina nakala ya sehemu hii inayohitajika kwa toleo hili kwenye simu hii (kosa %1$s), kwa hivyo kujaribu tena hakutasaidia. Sasisha Kibodi ya WM kutoka Play Store, au sakinisha toleo la GitHub.</string>
+    <string name="common_module_failed_play_not_owned">Google Play ilikataa kusakinisha sehemu hii inayohitajika kwenye simu hii (hitilafu %1$s). Hii hutokea kwenye simu zingine, hata wakati Kibodi ya WM ilitoka Duka la Google Play, na si kitu ambacho programu inaweza kurekebisha. Toleo la GitHub la Kibodi ya WM linapakua sehemu hizi lenyewe, bila Play. Android inaweza kukuomba uiondoe nakala hii kabla ya kuisakinisha, ambayo inafuta data yako, kwa hivyo hifadhi nakala kwanza katika Hifadhi nakala na urejeshe. Ipate kwenye https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Duka la Google Play kwenye simu hii halipo, limezimwa au ni kongwe sana kupakua sehemu inayohitajika hii (hitilafu %1$s). Sasisha programu ya Duka la Google Play na uingie, au usakinishe toleo la GitHub, ambalo halihitaji Google Play.</string>
+    <string name="common_module_failed_server">Seva ya upakuaji ilijibu kwa hitilafu (HTTP %1$s). Jaribu tena baada ya muda. Ikiwa uliweka kioo cha GitHub katika Mipangilio › Faragha › Vipakuliwa, jaribu bila hicho.</string>
+    <string name="common_module_failed_wrong_file">Sehemu hii inahitaji kupakuliwa, lakini haikuwa faili inayotarajiwa, kwa hivyo ilifutwa. Jaribu tena. Ikitokea tena, futa kioo cha GitHub katika Mipangilio › Faragha › Vipakuliwa, au jaribu mtandao mwingine.</string>
     <string name="common_more">Zaidi</string>
     <string name="common_next">Inayofuata</string>
     <string name="common_none">Hakuna</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Vipakuliwa</string>
     <string name="common_notify_channel_keyboard_body">Ingizo la kudumu kwenye kivuli kwa ajili ya kuonyesha kibodi na kuiondoa kwenye pini. Wakati tu unapoiwasha.</string>
     <string name="common_notify_channel_keyboard_title">Vidhibiti vya kibodi</string>
+    <string name="common_notify_channel_missed_body">Kengele iliyolia bila mtu yeyote wa kujibu. Inabaki hadi pale utakapoisugua ili kuiondoa.</string>
+    <string name="common_notify_channel_missed_title">Kengele zilizokosa</string>
     <string name="common_notify_channel_send_body">Upakiaji au upakuaji ambao zana ya kutuma faili ilimaliza wakati kibodi ilikuwa imefichwa, pamoja na kiungo cha kunakili, na faili iliyotumwa na kifaa kilicho karibu.</string>
     <string name="common_notify_channel_send_title">Kutuma na kupokea faili</string>
+    <string name="common_notify_channel_snoozed_body">Kengele uliyoisimamisha kwa muda, pamoja na wakati itakapolia tena na kitufe kinachomaliza kusimamishwa.</string>
+    <string name="common_notify_channel_snoozed_title">Kengele zilizosimamishwa kwa muda</string>
     <string name="common_notify_channel_stopwatch_body">Kipima muda kinapoendesha au kusitishwa, kikiwa na vitufe vya mizunguko, kusitisha na kuweka upya.</string>
     <string name="common_notify_channel_stopwatch_title">Kipima muda</string>
     <string name="common_notify_channel_updates_body">Toleo jipya la kusakinisha, sasisho linalokusubiri ubonyeze kusakinisha, na uthibitisho mara moja likishasakinishwa.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Huduma ya ufikivu ya skrini iliyogawanyika</string>
     <string name="common_special_access_system_buttons_body">Android inaruhusu programu nyingine kuchukua picha ya skrini, kurudi nyuma, au kufungua programu za hivi karibuni, droo ya programu, kivuli cha arifa au mipangilio ya haraka kupitia huduma ya ufikivu pekee. Huduma hii ikiwa imewashwa, zana ya Picha ya Skrini na kitufe kinachoelea hubonyeza vitufe hivyo vya mfumo kwa ajili yako, vile vile ambavyo urambazaji na kivuli cha Android chenyewe vinao. Picha ya skrini inahifadhiwa mahali ambapo kila picha ya skrini huenda. Huduma haifanyi chochote wakati mwingine wowote. Haisomi skrini, haitazami unachoandika na haihifadhi chochote. Skrini ya ufikivu ya Android inaonya kuhusu kila kitu ambacho huduma kama hii inaweza kufanya. Hii inabonyesha tu kitufe cha mfumo unapoiomba.</string>
     <string name="common_special_access_system_buttons_title">Huduma ya ufikivu kwa ajili ya vitufe vya mfumo</string>
+    <string name="common_special_access_touch_mouse_body">Hali ya kipanya ya zana ya Trackpad huchora kielekezi juu ya programu na kubofya inakoelekeza. Android huruhusu programu nyingine kugusa skrini kwa ajili yako kupitia huduma ya ufikivu pekee, isipokuwa kama Shizuku au mzizi umewekwa kwa ajili ya kibodi. Huduma hii ikiwa imewashwa, kubofya, kusogeza au kuburuta kwenye trackpad huwa kugusa, kutelezesha kidole au kugusa kwa kushikiliwa kwenye kielekezi, na huduma haifanyi chochote wakati mwingine wowote. Haisomi skrini, haitazami unachoandika na haihifadhi chochote: kibodi tayari inajua kielekezi chake kiko wapi. Skrini ya ufikivu ya Android inaonya kuhusu kila kitu ambacho huduma kama hii inaweza kufanya. Hii inagusa tu skrini unakoelekeza, unapobofya.</string>
+    <string name="common_special_access_touch_mouse_title">Huduma ya ufikivu kwa ajili ya kipanya cha kugusa</string>
     <string name="common_special_access_usage_body">Kwa ufikiaji wa matumizi, kibodi hurekodi ni programu ipi iliyokuwa mbele uliponakili kitu. Inaonyesha programu hiyo unapobonyeza na kushikilia klipu. Kibodi husoma programu ya mbele wakati wa kunakili pekee. Haisomi historia yako au muda wako katika programu. Kibodi huweka jibu na klipu, kwenye kifaa chako pekee. Hakuna chochote kuhusu matumizi ya programu yako kinachoondoka kwenye kifaa chako. Mpangilio huu ni wa hiari. Inabaki imezimwa hadi utakapoiwasha.</string>
     <string name="common_special_access_usage_title">Ufikiaji wa matumizi kwa programu za chanzo cha ubao wa kunakili</string>
     <string name="common_type_setting_value_desc">Andika thamani ya %1$s</string>

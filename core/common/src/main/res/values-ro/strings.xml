@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Adaugă</string>
     <string name="common_auto">Automat</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Instalează</string>
     <string name="common_installing">Se instalează…</string>
     <string name="common_loading">Se încarcă…</string>
+    <string name="common_module_failed_data_saving">Economisirea datelor a blocat descărcarea părții necesare pentru aceasta. Comutați la Wi-Fi sau dezactivați economisirea datelor, apoi încercați din nou.</string>
+    <string name="common_module_failed_github_action">Lansări GitHub</string>
+    <string name="common_module_failed_no_space">Telefonului nu i-a mai rămas spațiu pentru a descărca componenta necesară. Eliberați puțin spațiu și încercați din nou.</string>
+    <string name="common_module_failed_not_in_build">Această versiune nu include partea de care este nevoie și nu o poate descărca.</string>
+    <string name="common_module_failed_not_on_server">Partea de care este nevoie nu se află pe server pentru această versiune (HTTP %1$s), așa că încercarea din nou nu va ajuta. Actualizează aplicația și raportează dacă cea mai nouă versiune face la fel.</string>
+    <string name="common_module_failed_online">Componenta necesară nu s-a descărcat. Verificați conexiunea și încercați din nou.</string>
+    <string name="common_module_failed_play">Google Play nu a putut descărca componenta necesară (eroare %1$s). Încearcă din nou mai târziu; dacă eroarea persistă, versiunea de pe GitHub o va descărca fără Google Play.</string>
+    <string name="common_module_failed_play_busy">Google Play este ocupat cu o altă descărcare pentru WM Keyboard (eroare %1$s). Încearcă din nou după ce se termină; Setări › Despre › Stocare › Module Magazin Play arată ce conține.</string>
+    <string name="common_module_failed_play_confirm">Google Play cere confirmarea ta înainte de a descărca componenta necesară. Deschide setările tastaturii WM și va apărea solicitarea.</string>
+    <string name="common_module_failed_play_denied">Google Play a refuzat descărcarea de aici (eroare %1$s). Deschideți setările tastaturii WM și încercați din nou de acolo, unde Play permite acest lucru.</string>
+    <string name="common_module_failed_play_module">Google Play nu are nicio copie a părții necesare pentru această versiune pe acest telefon (eroare %1$s), așa că încercarea din nou nu va ajuta. Actualizați WM Keyboard din Play Store sau instalați versiunea de pe GitHub.</string>
+    <string name="common_module_failed_play_not_owned">Google Play a refuzat instalarea componentei necesare pe acest telefon (eroare %1$s). Acest lucru se întâmplă pe unele telefoane, chiar și atunci când tastatura WM provine din Magazinul Play, și nu este ceva ce aplicația poate remedia. Lansarea GitHub a tastaturii WM descarcă singură aceste componente, fără Play. Este posibil ca Android să vă ceară să dezinstalați această copie înainte de a o instala, ceea ce vă va șterge datele, așa că faceți mai întâi o copie de rezervă în Backup și restaurare. O puteți obține la https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Magazinul Play de pe acest telefon lipsește, este dezactivat sau este prea vechi pentru a descărca componenta necesară (eroare %1$s). Actualizați aplicația Magazin Play și conectați-vă sau instalați versiunea de pe GitHub, care nu necesită servicii Play.</string>
+    <string name="common_module_failed_server">Serverul de descărcare a răspuns cu o eroare (HTTP %1$s). Încercați din nou mai târziu. Dacă ați setat o oglindă GitHub în Setări › Confidențialitate › Descărcări, încercați fără aceasta.</string>
+    <string name="common_module_failed_wrong_file">Partea de care este nevoie a fost descărcată, dar nu a fost fișierul așteptat, așa că a fost ștearsă. Încercați din nou. Dacă se repetă, ștergeți oglinda GitHub din Setări › Confidențialitate › Descărcări sau încercați altă rețea.</string>
     <string name="common_more">Mai mult</string>
     <string name="common_next">Următorul</string>
     <string name="common_none">Niciunul</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Descărcări</string>
     <string name="common_notify_channel_keyboard_body">O intrare permanentă în zona de notificări pentru a afișa tastatura și a o debloca. Doar în timp ce o pornești.</string>
     <string name="common_notify_channel_keyboard_title">Controale tastatură</string>
+    <string name="common_notify_channel_missed_body">O alarmă care a sunat fără ca nimeni să fie acolo să o răspundă. Rămâne până când o ștergi cu o glisare.</string>
+    <string name="common_notify_channel_missed_title">Alarme ratate</string>
     <string name="common_notify_channel_send_body">O încărcare sau o descărcare a instrumentului de trimitere a fișierelor s-a finalizat în timp ce tastatura era ascunsă, cu linkul de copiat și un fișier trimis de un dispozitiv din apropiere.</string>
     <string name="common_notify_channel_send_title">Trimiterea și primirea fișierelor</string>
+    <string name="common_notify_channel_snoozed_body">O alarmă pe care ai amânat-o, cu ora la care sună din nou și un buton care pune capăt amânării.</string>
+    <string name="common_notify_channel_snoozed_title">Alarme amânate</string>
     <string name="common_notify_channel_stopwatch_body">Cronometrul în timp ce rulează sau este pus pe pauză, cu butoane pentru tururi, pauză și resetare.</string>
     <string name="common_notify_channel_stopwatch_title">Cronometru</string>
     <string name="common_notify_channel_updates_body">O versiune nouă de instalat, o actualizare care așteaptă să apeși pe instalare și confirmare odată ce una este instalată.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Serviciu de accesibilitate pentru ecran divizat</string>
     <string name="common_special_access_system_buttons_body">Android permite unei alte aplicații să facă o captură de ecran, să dea înapoi sau să deschidă aplicațiile recente, sertarul de aplicații, panoul de notificări sau setările rapide numai printr-un serviciu de accesibilitate. Cu acest serviciu activat, instrumentul Captură de ecran și butonul plutitor apasă acele butoane de sistem pentru dvs., aceleași pe care le au propria navigație și panou din Android. O captură de ecran este salvată unde ajunge orice captură de ecran. Serviciul nu face nimic în orice alt moment. Nu citește ecranul, nu urmărește ce tastați și nu păstrează nimic. Ecranul de accesibilitate Android avertizează despre tot ce ar putea face un astfel de serviciu. Acesta apasă doar un buton de sistem când îi cereți acest lucru.</string>
     <string name="common_special_access_system_buttons_title">Serviciu de accesibilitate pentru butoanele de sistem</string>
+    <string name="common_special_access_touch_mouse_body">Modul mouse al uneltei Touchpad desenează un cursor peste aplicație și face clic acolo unde indică acesta. Android permite altei aplicații să atingă ecranul pentru tine doar printr-un serviciu de accesibilitate, cu excepția cazului în care Shizuku sau root sunt configurate pentru tastatură. Cu acest serviciu activat, un clic, o defilare sau o tragere pe touchpad devine o atingere, o glisare sau o atingere menținută la cursor, iar serviciul nu face nimic în alt moment. Nu citește ecranul, nu urmărește ce tastezi și nu păstrează nimic: tastatura știe deja unde se află propriul cursor. Ecranul de accesibilitate al Android avertizează despre tot ceea ce un astfel de serviciu ar putea face. Acesta atinge ecranul doar acolo unde arăți, atunci când dai clic.</string>
+    <string name="common_special_access_touch_mouse_title">Serviciu de accesibilitate pentru mouse-ul tactil</string>
     <string name="common_special_access_usage_body">Cu acces la utilizare, tastatura înregistrează ce aplicație era în prim-plan când ați copiat ceva. Aceasta arată acea aplicație când apăsați și mențineți apăsat pe clip. Tastatura citește aplicația din prim-plan doar în momentul copierii. Nu vă citește istoricul sau timpul petrecut într-o aplicație. Tastatura păstrează răspunsul cu clipul, doar pe dispozitivul dvs. Nimic despre utilizarea aplicației nu părăsește dispozitivul. Setarea este opțională. Rămâne oprită până când o activați.</string>
     <string name="common_special_access_usage_title">Acces la utilizare pentru aplicațiile sursă ale clipboard-ului</string>
     <string name="common_type_setting_value_desc">Introduceți o valoare pentru %1$s</string>

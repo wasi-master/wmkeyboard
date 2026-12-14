@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">コンピュータでAltGrキーを使って入力する文字は、同じキーを長押しすることで入力できます。</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">文字レイヤーに削除キーがありませんでした。アプリが追加しました。</string>
     <string name="core_lang_repair_enter_key_added">文字レイヤーにEnterキーがありませんでした。アプリが追加しました。</string>
     <string name="core_lang_repair_field_key_deleted">アプリが %1$s レイヤーからパネルコンポーネントを削除しました。コンポーネントはパネルレイアウトでのみ機能します。</string>
+    <string name="core_lang_repair_group_bad_name">文字グループ %1$s の名前に、文字、数字、_、- 以外の文字が含まれています。アプリによって削除されました。</string>
+    <string name="core_lang_repair_group_empty">文字グループ %1$s に文字が含まれていませんでした。アプリによって削除されました。</string>
+    <string name="core_lang_repair_group_trimmed">文字グループ %1$s には %2$d 文字が含まれていました。アプリは最初の %3$d 文字を保持します。</string>
+    <string name="core_lang_repair_groups_trimmed">レイアウトには %1$d 個の文字グループがありました。アプリは最初の %2$d 個を保持します。</string>
     <string name="core_lang_repair_key_letters_anchored">%1$sレイヤーのキーは%2$sを表します。アプリによって%3$sタイプに設定されました。</string>
     <string name="core_lang_repair_key_letters_dropped">%1$s レイヤーのキーに、文字として %2$s が指定されていました。これらは文字ではないため、アプリは通常のキーとして扱いました。</string>
     <string name="core_lang_repair_key_span_clamped">%1$sレイヤーのキーが%2$d行をカバーしていました。アプリはこれを%3$d行に修正しました。</string>
@@ -164,10 +170,22 @@
         <item quantity="one">%1$sレイヤーの行に%2$d個のキーがありました。最初の%3$d個を保持します。</item>
         <item quantity="other">%1$sレイヤーの行に%2$d個のキーがありました。最初の%3$d個を保持します。</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">%1$s レイヤー上の余分な行ページの一部が削除されました。その行が存在しないか、背の高いキーがあるか、またはページにキーがありませんでした。</string>
     <string name="core_lang_repair_row_scaled">%1$sレイヤーの行の幅が%2$sユニットでした。行が収まるようにキーを小さくしました。</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$sレイヤーには%2$d行ありました。アプリは最初の%3$d行を保持します。</item>
         <item quantity="other">%1$sレイヤーには%2$d行ありました。アプリは最初の%3$d行を保持します。</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">入力規則 %1$d にはグループ名を持たない %2$s が含まれています。アプリはルールを削除しました。</string>
+    <string name="core_lang_repair_rule_empty">タイピングルール %1$d にパターンがありませんでした。アプリによって削除されました。</string>
+    <string name="core_lang_repair_rule_no_slot">タイピングルール %1$d は %2$s を書き戻しますが、そのパターンと一致しません。アプリはルールを削除しました。</string>
+    <string name="core_lang_repair_rule_set_unknown">このバージョンのアプリには「%1$s」というルールセットがありません。アプリはそれをレイアウトから削除しました。</string>
+    <string name="core_lang_repair_rule_too_long">タイピングルール %1$d が %2$d 文字以上と一致しました。アプリによって削除されました。</string>
+    <string name="core_lang_repair_rule_uneven_map">入力規則 %1$d は %2$s にマッピングされていますが、最初のグループの文字数が2番目のグループよりも少なくなっています。アプリはこの規則を削除しました。</string>
+    <string name="core_lang_repair_rule_unknown_group">タイピングルール %1$d はレイアウトに存在しないグループ %2$s を使用しています。アプリはルールを削除しました。</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">レイアウトには%1$d個の入力ルールがありました。アプリは最初の%2$d個を保持します。</item>
+        <item quantity="other">レイアウトには%1$d個の入力ルールがありました。アプリは最初の%2$d個を保持します。</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">文字レイヤーにスペースキーがありませんでした。アプリが自動的に追加しました。</string>
     <string name="core_lang_repair_unknown_key_deleted">アプリは %1$s レイヤーのキーを削除しました。そのアクション \"%2$s\" は不明です。</string>

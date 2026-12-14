@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">Ваше виявлення</string>
+    <string name="core_content_clip_entity_custom_tag">ЗБІГ</string>
     <string name="core_content_clip_entity_email_label">Адреса електронної пошти</string>
     <string name="core_content_clip_entity_email_tag">ЕЛ. ПОШТА</string>
     <string name="core_content_clip_entity_otp_label">Одноразовий код</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">Моноширинний</string>
     <string name="core_content_selection_macro_chat_strike">Закреслений</string>
     <string name="core_content_selection_macro_colour">Колір</string>
+    <string name="core_content_selection_macro_convert_script">Конвертувати скрипт</string>
     <string name="core_content_selection_macro_copy">Копіювати</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">Цифри</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">Поділитися</string>
     <string name="core_content_selection_macro_sms">Повідомлення</string>
     <string name="core_content_selection_macro_snippet">Фрагмент</string>
+    <string name="core_content_selection_macro_stats">Кількість</string>
     <string name="core_content_selection_macro_strip_trackers">Видалити трекери</string>
     <string name="core_content_selection_macro_switch_script">Змінити алфавіт</string>
     <string name="core_content_selection_macro_time_zones">Зони</string>

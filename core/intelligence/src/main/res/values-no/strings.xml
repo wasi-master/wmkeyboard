@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">Klistremerkegeneratorens motor ble ikke lastet ned. Sjekk tilkoblingen og prøv igjen.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool godtok ikke brukernavnet og API-nøkkelen (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">Modellen gikk tom for minne, eller den feilet. Velg en mindre modell.</string>
     <string name="core_intel_llm_engine_error_npu">Modellen feilet på NPU-en. Neste forsøk bruker GPU-en eller CPU-en. En lang tekst kan bli for mye for NPU-versjonen av en modell.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Bare NPU-bygget av denne modellen er på telefonen din, og bare NPU-en kan kjøre den. Sett Compute til NPU, eller last ned standardbygget av modellen i innstillingene.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">NPU-versjonen av denne modellen startet ikke på telefonen din. Den ble laget for MediaTeks Neuron %1$s, og denne telefonens NPU kjører Neuron %2$s, så den kan ikke kjøre på NPU-en her. For å bruke modellen på GPU-en eller CPU-en, last ned standardversjonen i innstillingene.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">NPU-versjonen av denne modellen startet ikke på telefonen din. For å bruke modellen på GPU eller CPU, last ned standardversjonen i innstillingene.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">NPU-delen av tastaturet er ikke klar. Hvis den laster ned, prøv igjen om et øyeblikk. For å bruke GPU eller CPU nå, last ned standardversjonen av modellen i innstillingene.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">For å bruke GPU-en eller CPU-en nå, last ned standardversjonen av modellen i innstillingene.</string>
     <string name="core_intel_llm_engine_error_template">Modellens chattemal kunne ikke leses. Prøv en annen GGUF-fil av modellen.</string>
     <string name="core_intel_llm_engine_error_too_long">Teksten er for lang for denne modellen. Bruk en kortere tekst, eller øk kontekststørrelsen i innstillingene.</string>
     <string name="core_intel_llm_engine_error_vision">Denne modellen kan ikke lese bilder. Gemma 4 kan.</string>
+    <string name="core_intel_llm_litert_unavailable">Denne bygget kjører bare GGUF-modeller. Velg en GGUF-modell under On-device AI.</string>
     <string name="core_intel_llm_llama_missing">Denne versjonen kan ikke kjøre GGUF-modeller: llama.cpp-delen mangler.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">En liten modell opplært på DeepSeek R1s resonnement. Den tenker før den svarer, noe som gjør den treig for raske omskrivinger.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">En liten Gemma fra forrige generasjon. Den har god kvalitet og en kontekst på 4K-tokens.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Den minste Gemma fra Google. Den er rask på alle enheter.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Den nyeste Gemma-generasjonen. Den gir topp kvalitet på enheten din.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Den største modellen. Den skriver best, men trenger en kraftig enhet.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">En liten Gemma fra forrige generasjon. Ingen Hugging Face-token er nødvendig for denne filen.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Liquid AIs modell bygget for telefoner. Den svarer raskt og skriver godt for sin størrelse.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AIs minste modell. Den er rask på en enkel enhet og god for korte omskrivninger.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Metas lille Llama. Den skriver klar engelsk og følger instruksjoner godt.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">En liten modell som leser bilder, teksten i skjermbilder også. Bildeleseren dens er en stor nedlasting i seg selv.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mistrals lille modell. Den skriver godt på europeiske språk og kan lese bilder. Den krever en enhet i sjiktet for avanserte enheter.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Leser bilder og skjermbilder godt, også teksten i dem. Den krever en avansert enhet. Lisensen tillater kun forskningsbruk.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">En nyere modell i mellomklassen som tenker før den svarer. Krever en enhet i mellomsjiktet.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">En mindre Qwen3-VL. Den leser bilder og skjermbilder på en enhet i mellomklassen.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Leser bilder og skjermbilder, inkludert teksten i dem, og skriver godt. Den krever en avansert enhet.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Liten og rask. Den er god for raske omskrivinger på en enkel enhet.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">En veldig liten modell som kan lese bilder. Den beskriver et bilde, men leser ofte feil tekst i et skjermbilde.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIAs omtrening av Gemma 4 E4B for å følge instruksjoner og bruke verktøy. Kun tekst, og krever en kraftig enhet.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">Microsofts lille Phi. Den skriver og resonnerer godt for størrelsen, men den trenger en kraftig enhet.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">En generell modell som fortsatt får plass på en enkel enhet.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">Helt klart smartere enn modellene under 1B. Den krever en enhet i mellomklassen.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">En nyere liten modell. Kvaliteten er høy for størrelsen.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Veldig liten og rask. Den er god for raske omskrivinger, men resonneringsevnen er begrenset.</string>
     <string name="core_intel_llm_module_confirm">Google Play vil ha din tillatelse før den laster ned KI-delen av tastaturet. Åpne innstillingene for WM-tastaturet, så vil den spørre.</string>
     <string name="core_intel_llm_module_downloading">AI-delen av tastaturet lastes ned fra Google Play. Prøv igjen om et øyeblikk.</string>
+    <string name="core_intel_llm_module_downloading_sized">AI-delen av tastaturet lastes ned: %1$s av %2$s. Prøv igjen når den er ferdig.</string>
+    <string name="core_intel_llm_module_failed">Google Play kunne ikke laste ned AI-delen av tastaturet (feil %1$d). Sjekk tilkoblingen og ledig plass, og prøv igjen. GitHub-versjonen inneholder den uten Play.</string>
     <string name="core_intel_llm_module_restart">AI-delen er ferdig installert. Lukk og åpne tastaturet på nytt for å bruke den.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-biters, i enkleste oppsett. Det er 4-biters filen en Snapdragon NPU kan kjøre. På CPU-en eller GPU-en skriver den litt dårligere enn Q4_K_M, som er omtrent like stor.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, trent av Liquid AI for dette formatet, slik at den beholder mer av modellens kvalitet enn en vanlig Q4_0. Det er 4-biters filen en Snapdragon NPU kan kjøre.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-bitars, med meir detalj behaldt der det betyr mest. Den beste kvaliteten for storleiken på CPU og GPU, og det vanlege valet. Med utrekning på NPU køyrer han på CPU-en.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-biters, nær den opprinnelige modellen. Omtrent dobbelt så stor som en 4-biters fil, og tregere på CPU-en. En Snapdragon NPU kan kjøre den.</string>
     <string name="core_intel_llm_tier_experimental_label">Eksperimentell</string>
     <string name="core_intel_llm_tier_recommended_label">Anbefalt</string>
     <string name="core_intel_llm_tier_untested_label">Utestet</string>
+    <string name="core_intel_nano_error_background">Gemini Nano svarer bare mens en WM-tastaturskjerm er åpen foran. Bli på denne skjermen til svaret er ferdig.</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano er opptatt. Prøv igjen om et øyeblikk.</string>
+    <string name="core_intel_nano_error_other">Gemini Nano kunne ikke svare (AICore-feil %1$d).</string>
+    <string name="core_intel_nano_error_quota">Android har begrenset hvor mye Gemini Nano kan svare denne appen for øyeblikket. Prøv igjen senere.</string>
+    <string name="core_intel_nano_error_space">Det er ikke nok ledig plass til å laste ned Gemini Nano.</string>
+    <string name="core_intel_nano_error_too_large">Denne meldingen er for lang for Gemini Nano. Forkort den eller start en ny chat.</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano er ikke tilgjengelig på denne telefonen.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano trenger en nyere Android AICore. Oppdater AICore fra Play-butikken, og prøv på nytt.</string>
+    <string name="core_intel_npu_runtime_failed_online">NPU-delen av tastaturet ble ikke lastet ned. Sjekk tilkoblingen og prøv igjen.</string>
     <string name="core_intel_ocr_download_error_http">GitHub-serveren sendte ikke filen. Feilkoden er HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">Tilkoblingen stoppet under nedlastingen. Prøv igjen.</string>
     <string name="core_intel_ocr_download_error_mismatch">Den nedlastede filen er ikke den forventede. Prøv igjen.</string>

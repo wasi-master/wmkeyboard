@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Server Hugging Face neodoslal súbor. Kód chyby je HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Počas sťahovania došlo k prerušeniu pripojenia. Skúste to znova a pokračujte tam, kde sa sťahovanie zastavilo.</string>
     <string name="core_voice_download_space_error">V zariadení nie je dostatok úložného priestoru. Najprv musíte uvoľniť približne %1$s MB.</string>
+    <string name="core_voice_library_failed_online">Časť klávesnice pre hlasové písanie offline sa stiahla neúspešne. Skontrolujte pripojenie a skúste to znova.</string>
     <string name="core_voice_model_base_eu_body">Tento model používa jazyk, v ktorom píšete, rovnako ako 40-jazykový model. Zahŕňa iba európske jazyky, takže sťahovanie je menšie.</string>
     <string name="core_voice_model_base_multi_body">Tento model vyvažuje presnosť a rýchlosť. Pokrýva každý jazyk, ktorý Whisper pozná. Vyberte ho, ak je malý model príliš pomalý.</string>
     <string name="core_voice_model_base_world_body">Tento model používa jazyk, v ktorom píšete, namiesto odhadu. Krátke frázy sa stávajú oveľa spoľahlivejšími. Vyberte ho, keď jeho zoznam obsahuje vaše jazyky.</string>

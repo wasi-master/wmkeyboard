@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">해당 플러그인에 더 이상 그 작업이 존재하지 않습니다.</string>
+    <string name="core_plugins_error_no_preview">이 플러그인에서는 이 파일을 표시할 수 없습니다.</string>
     <string name="core_plugins_error_no_render">이 플러그인에는 render() 함수가 없습니다.</string>
     <string name="core_plugins_error_no_transform">이 플러그인에는 transform() 함수가 없습니다.</string>
     <string name="core_plugins_error_not_installed">해당 플러그인이 설치되지 않았습니다.</string>
     <string name="core_plugins_error_not_ready">플러그인을 다운로드하는 중입니다. 잠시 후 다시 시도하세요.</string>
+    <string name="core_plugins_error_preview_unreadable">파일을 읽을 수 없습니다.</string>
+    <string name="core_plugins_error_provider_too_long">플러그인의 응답이 너무 깁니다.</string>
+    <string name="core_plugins_error_provider_unreadable">플러그인의 응답을 읽을 수 없습니다.</string>
+    <string name="core_plugins_error_runtime_failed_online">플러그인 런타임을 다운로드하지 못했습니다. 연결을 확인한 후 다시 시도하세요.</string>
     <string name="core_plugins_error_script_failed">스크립트가 실패했습니다.</string>
     <string name="core_plugins_error_script_missing">해당 플러그인의 스크립트가 없습니다.</string>
     <string name="core_plugins_error_turned_off">해당 플러그인이 꺼져 있습니다.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">이 플러그인은 해당 서버가 로컬 네트워크(예: 192.168.1.20과 같은 주소, 한 단어로 된 이름, 또는 .local, .lan, .home.arpa로 끝나는 이름)에 있을 때 설정에 입력한 서버에 연결할 수 있습니다. 로컬 네트워크에서는 일반 http를 사용할 수 있으며, 일반 http를 사용할 경우 비밀번호 및 토큰을 포함하여 전송되는 내용을 해당 네트워크의 다른 누군가가 읽을 수 있습니다.</string>
     <string name="core_plugins_permission_network_warning">이 플러그인은 나열된 웹사이트로 데이터를 보낼 수 있으며, 해당 웹사이트에서 귀하의 IP 주소를 볼 수 있습니다. 플러그인에 제공하는 모든 데이터를 그곳으로 보낼 수 있습니다.</string>
     <string name="core_plugins_permission_notifications_label">알림 표시</string>
+    <string name="core_plugins_permission_previews_label">표시하기 위해 키보드의 파일 관리자에서 열어본 파일을 읽습니다</string>
     <string name="core_plugins_permission_reminders_label">설정한 시간에 알림 표시</string>
     <string name="core_plugins_permission_scan_label">키보드의 QR 코드 및 텍스트 스캐너 열기</string>
     <string name="core_plugins_permission_selection_label">작업 중 하나를 탭할 때 선택한 텍스트 변경</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s”(은)는 선택한 텍스트에 대한 작업을 추가하지만 변경 권한을 요청하지 않습니다.</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s”이(가) %2$d KB보다 큽니다.</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s”에 ID가 누락되었거나 중복되었거나 유효하지 않은 작업이 있습니다. 작업 ID는 최대 32자의 소문자, 숫자, 대시, 밑줄로 구성됩니다.</string>
+    <string name="core_plugins_reject_bad_converter">\"%1$s\"은(는) 지원하는 파일 형식, 생성하는 확장자 정보가 없거나, 스위치 또는 선택 항목이 아닌 옵션을 가진 파일 변환기를 제공합니다.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s”에 유효하지 않은 UTF-8 텍스트 스크립트가 포함되어 있습니다.</string>
     <string name="core_plugins_reject_bad_host">“%2$s”에 이 WM 키보드 버전에서 허용할 수 없는 웹사이트 “%1$s”이(가) 나열되어 있습니다. 웹사이트는 api.example.com 또는 *.example.com과 같은 이름입니다.</string>
     <string name="core_plugins_reject_bad_id">이 플러그인의 ID가 유효하지 않습니다. ID는 3~64자여야 합니다. ID에는 소문자, 숫자, 점, 대시 및 밑줄을 사용할 수 있습니다.</string>
     <string name="core_plugins_reject_bad_locale">\"%1$s\"에 키보드가 읽을 수 없는 번역 파일이 있습니다: %2$s. locales/ 아래의 각 파일은 bn.json 또는 pt-BR.json과 같은 언어 태그여야 하며, 최대 64KB 크기의 텍스트 JSON 개체를 담고 있어야 합니다.</string>
     <string name="core_plugins_reject_bad_module">“%1$s”에 이 버전의 WM 키보드가 로드할 수 없는 파일이 있습니다.</string>
+    <string name="core_plugins_reject_bad_preview">\"—%1$s—\" 해당 목록에 ID 또는 파일 유형이 없고, 중복되거나 16개를 초과합니다.</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s”이(가) 이 버전에서 알 수 없는 목록의 제공업체를 제공하거나, 중복 제공하거나, 8개를 초과하여 제공합니다.</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” 설정에 키 또는 레이블이 누락되었거나, 키가 중복되었거나, 이 버전에서 표시할 수 없는 형식이 있습니다.</string>
+    <string name="core_plugins_reject_bad_syntax">\"%1$s\"에 이 버전에서 읽을 수 없는 구문 색상 지정이 추가되었습니다. 파일 형식이 없는 문법, 컴파일되지 않는 표현식 또는 16개 초과의 항목이 포함되어 있습니다.</string>
     <string name="core_plugins_reject_bad_tool">\"%1$s\"에 유효하지 않은 도구 키워드가 있습니다. 키워드는 16자 이하의 소문자와 숫자로 구성되어야 합니다.</string>
     <string name="core_plugins_reject_empty_script">“%1$s”에 빈 스크립트가 있습니다.</string>
     <string name="core_plugins_reject_lua">\"%1$s\"은(는) WM Keyboard에서 더 이상 실행되지 않는 Lua로 작성되었습니다. Python 버전을 찾으세요.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s”은(는) 버전을 명시하지 않았습니다.</string>
     <string name="core_plugins_reject_nothing_to_show">‘%1$s’느니 더바이브르하너다</string>
     <string name="core_plugins_reject_permission_needs_api_5">\"%2$s\"이(가) \"API 5용으로 작성된 플러그인만 사용할 수 있는 \"%1$s\"을(를) 요청합니다.</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s”은(는) 파일 미리보기를 표시하지만 미리보기 권한을 요청하지 않습니다.</string>
+    <string name="core_plugins_reject_previews_permission_unused">\"%1$s\"(이)가 미리보기 권한을 요청하지만 파일 미리보기가 나열되지 않았습니다.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s”의 스크립트가 %2$d KB보다 큽니다.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s”은(는) 선택한 텍스트를 변경하도록 요청하지만 추가하는 작업이 없습니다.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s”은(는) 16개가 넘는 작업을 추가합니다.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">그림에 앱이 그릴 수 없는 모양이 포함되어 있습니다.</string>
     <string name="core_plugins_ui_repair_no_type">위젯이 어떤 종류인지 명시하지 않았습니다.</string>
     <string name="core_plugins_ui_repair_not_a_widget">위젯 목록에 위젯이 아닌 항목이 포함되어 있습니다.</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s”은(는) 파일 미리보기에서만 작동합니다.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">탭 스트립에 페이지가 없습니다.</string>
     <string name="core_plugins_ui_repair_text_budget">이 플러그인이 너무 많은 텍스트를 그리려고 했습니다. 앱에서 일부를 생략했습니다.</string>
     <string name="core_plugins_ui_repair_text_shortened">일부 텍스트가 너무 길어 표시할 수 없습니다. 앱이 텍스트를 줄였습니다.</string>
     <string name="core_plugins_ui_repair_too_deep">일부 위젯이 너무 깊게 중첩되어 그릴 수 없습니다.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">표에 표시된 %1$d개보다 더 많은 열이 있습니다.</string>
     <string name="core_plugins_ui_repair_too_many_options">처음 %1$d개의 옵션만 표시됩니다.</string>
     <string name="core_plugins_ui_repair_too_many_points">차트에 너무 많은 포인트가 있습니다. 처음 %1$d개만 그려집니다.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">표에 표시된 %1$d개보다 더 많은 행이 있습니다.</string>
     <string name="core_plugins_ui_repair_too_many_series">차트에 선이 너무 많습니다. 처음 %1$d개만 그려집니다.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">도면에 너무 많은 도형이 있습니다. 처음 %1$d개만 그려집니다.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">처음 %1$d개의 탭만 표시됩니다.</string>

@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data rakstzīmes un frāzes, aptuveni 4.5 MB. Chewing dzinējs veic konvertēšanu ar to; iebūvētais dzinējs to neizmanto.</string>
+    <string name="core_input_chewing_pack_title">Košļāšanas vārdnīca</string>
     <string name="core_input_cjk_download_error_checksum">Lejupielādētais fails ir bojāts. Tā kontrolsumma nesakrīt. Mēģiniet lejupielādēt vēlreiz.</string>
     <string name="core_input_cjk_download_error_http">Serveris atgrieza HTTP statusu %1$s.</string>
     <string name="core_input_cjk_download_error_network">Lejupielāde neizdevās. Pārbaudiet savienojumu un mēģiniet vēlreiz.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Lietotne nolasīja šo kā .cin tabulu ar %1$d ierakstu. Ievadiet kodu, pēc tam izvēlieties rakstzīmi no ieteikumu joslas.</item>
         <item quantity="other">Lietotne nolasīja šo kā .cin tabulu ar %1$d ierakstiem. Ievadiet kodu, pēc tam izvēlieties rakstzīmi no ieteikumu joslas.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Lietotne to nolasīja kā jquery.ime ievades metodi ar %1$d likumu. Taustiņi raksta teksts rakstīšanas laikā.</item>
+        <item quantity="other">Lietotne to nolasīja kā jquery.ime ievades metodi ar %1$d likumiem. Taustiņi raksta teksts rakstīšanas laikā.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Lietotne to nolasīja kā m17n ievades metodi ar %1$d kārtulu. Taustiņi raksta tekstu, kamēr jūs rakstāt.</item>
         <item quantity="other">Lietotne to nolasīja kā m17n ievades metodi ar %1$d kārtulām. Taustiņi raksta tekstu, kamēr jūs rakstāt.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Lietotne to nolasīja kā Rime kodu tabulu ar %1$d ierakstu. Ievadiet kodu, pēc tam izvēlieties rakstzīmi no ieteikumu joslas.</item>
         <item quantity="other">Lietotne to nolasīja kā Rime kodu tabulu ar %1$d ierakstiem. Ievadiet kodu, pēc tam izvēlieties rakstzīmi no ieteikumu joslas.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc vārdnīca ar aptuveni diviem miljoniem papildu vārdu no Mozc UT vārdnīcām. Kad ir atlasīta paplašinātā versija, Mozc dzinulis veic konvertēšanu, izmantojot šo vārdnīcu.</string>
+    <string name="core_input_mozc_extended_pack_title">Mozc paplašinātā vārdnīca</string>
     <string name="core_input_mozc_pack_subtitle">Mozc sistēmas vārdnīca ar tās savienojuma izmaksām, segmentētāju un ieteikumu filtru. Mozc dzinis konvertē ar šo; iebūvētais dzinis to neizmanto.</string>
     <string name="core_input_mozc_pack_title">Mozc vārdnīca</string>
     <string name="core_input_rime_pack_base_subtitle">Pieturzīmes, simboli, vārdu biežuma tabula un vienkāršotā un tradicionālā konvertācija, ko izmanto katra RIME shēma. Lejupielādēts ar pirmo shēmu.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME paša Piņjiņa shēma ar vilcienu shēmu, pēc kuras tas meklē rakstzīmes.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, kana-kanji modelis Neironu konvertēšana darbojas. CC BY-SA 4.0, autors Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">zenz modelis</string>
     <string name="core_input_zinnia_ja_pack_title">Japāņu rokraksta modelis</string>
     <string name="core_input_zinnia_pack_subtitle">Tegaki projekta modelis zinnia — bezsaistes rokraksta atpazīšanas rīks, kas nolasa ķīniešu un japāņu valodu tur, kur ML Kit to nespēj.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Vienkāršotās ķīniešu valodas rokraksta modelis</string>

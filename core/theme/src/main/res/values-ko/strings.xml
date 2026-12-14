@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">오로라</string>
     <string name="core_theme_builtin_berry_label">베리</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">물방울</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">구슬 다크</string>
     <string name="core_theme_builtin_droplet_orbs_label">구슬</string>
+    <string name="core_theme_builtin_expressive_dark_label">익스프레시브 다크</string>
+    <string name="core_theme_builtin_expressive_label">익스프레시브</string>
     <string name="core_theme_builtin_facet_label">면(Facet)</string>
     <string name="core_theme_builtin_forest_label">숲</string>
     <string name="core_theme_builtin_frost_label">프로스트</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">소프트</string>
     <string name="core_theme_builtin_sunset_drift_label">선셋 드리프트</string>
     <string name="core_theme_builtin_sunset_label">일몰</string>
+    <string name="core_theme_builtin_swell_label">스웰</string>
     <string name="core_theme_clink_dropped_effect">Clink에서는 이 테마에 움직이는 배경이 있습니다. 이 키보드는 배경을 정지 상태로 표시합니다.</string>
     <string name="core_theme_clink_dropped_material">Clink는 금속, 천, 유약 또는 돌출된 키 캡과 같은 고유한 마감 처리로 이 테마를 그립니다. 여기서는 일반 표면에 키의 색상이 적용됩니다.</string>
     <string name="core_theme_clink_dropped_pictures">Clink에서는 테마에 사진을 사용하지만, Clink 테마 파일에는 사진이 포함되어 있지 않습니다. 테마 편집기에서 사진을 추가하세요.</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">블록</string>
     <string name="core_theme_family_dot_matrix_label">도트 매트릭스</string>
     <string name="core_theme_family_droplet_label">물방울</string>
+    <string name="core_theme_family_expressive_label">익스프레시브</string>
     <string name="core_theme_family_frost_label">프로스트</string>
     <string name="core_theme_family_gradient_label">그라데이션</string>
     <string name="core_theme_family_ocean_label">나이트폴</string>

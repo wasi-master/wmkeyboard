@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Tekens en zinnen van libchewing-data, ongeveer 4,5 MB. De Chewing-engine converteert hiermee; de ingebouwde engine gebruikt dit niet.</string>
+    <string name="core_input_chewing_pack_title">Chewing-woordenboek</string>
     <string name="core_input_cjk_download_error_checksum">Het gedownloade bestand is beschadigd. De checksum komt niet overeen. Probeer de download opnieuw.</string>
     <string name="core_input_cjk_download_error_http">De server gaf HTTP-status %1$s terug.</string>
     <string name="core_input_cjk_download_error_network">De download is mislukt. Controleer je verbinding en probeer het opnieuw.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">De app las dit als een .cin-tabel met %1$d invoer. Typ een code en kies vervolgens het teken uit de suggestiebalk.</item>
         <item quantity="other">De app las dit als een .cin-tabel met %1$d invoeren. Typ een code en kies vervolgens het teken uit de suggestiebalk.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">De app las dit als een jquery.ime invoermethode met %1$d regel. De toetsen schrijven de tekst terwijl je typet.</item>
+        <item quantity="other">De app las dit als een jquery.ime invoermethode met %1$d regels. De toetsen schrijven de tekst terwijl je typet.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">De app las dit als een m17n-invoermethode met %1$d regel. De toetsen schrijven de tekst terwijl je typt.</item>
         <item quantity="other">De app las dit als een m17n-invoermethode met %1$d regels. De toetsen schrijven de tekst terwijl je typt.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">De app las dit als een Rime-codetabel met %1$d item. Typ een code en kies vervolgens het teken uit de suggestiebalk.</item>
         <item quantity="other">De app las dit als een Rime-codetabel met %1$d items. Typ een code en kies vervolgens het teken uit de suggestiebalk.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc\'s woordenboek met ongeveer twee miljoen extra woorden uit de Mozc UT-woordenboeken. De Mozc-engine converteert hiermee wanneer Uitgebreid is geselecteerd.</string>
+    <string name="core_input_mozc_extended_pack_title">Uitgebreid Mozc-woordenboek</string>
     <string name="core_input_mozc_pack_subtitle">Mozc\'s eigen systeemwoordenboek, met zijn verbindingskosten, segmenter en suggestiefilter. De Mozc-engine converteert hiermee; de ingebouwde engine gebruikt dit niet.</string>
     <string name="core_input_mozc_pack_title">Mozc-woordenboek</string>
     <string name="core_input_rime_pack_base_subtitle">Interpunctie, symbolen, de woordfrequentietabel en de conversie tussen Vereenvoudigd en Traditioneel Chinees die elk RIME-schema gebruikt. Gedownload met het eerste schema.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME\'s eigen Pinyin-schema, met het streekschema waarmee het tekens opzoekt.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, het kana-kanji model Neurale conversie wordt uitgevoerd. CC BY-SA 4.0, door Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">zenz-model</string>
     <string name="core_input_zinnia_ja_pack_title">Japans handschriftmodel</string>
     <string name="core_input_zinnia_pack_subtitle">Het model van het Tegaki-project voor zinnia, de offline handschriftherkenner die Chinees en Japans leest waar die van ML Kit dat niet doet.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Handschriftmodel voor Vereenvoudigd Chinees</string>

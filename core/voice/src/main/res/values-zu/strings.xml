@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Iseva ye-Hugging Face ayithumelanga ifayela. Ikhodi yephutha ithi HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Uxhumano lumile phakathi nokulanda. Zama futhi ukuze uqhubeke lapho kume khona.</string>
     <string name="core_voice_download_space_error">Ayikho indawo eyanele kudivayisi yakho. Kufanele ukhulule cishe u-%1$s MB kuqala.</string>
+    <string name="core_voice_library_failed_online">Ingxenye yokuthayipha ngezwi engaxhunyiwe ku-inthanethi yekhibhodi ayizange ilande. Hlola uxhumano, bese uzama futhi.</string>
     <string name="core_voice_model_base_eu_body">Le modeli isebenzisa ulimi oluthayiphayo, olufana nemodeli yezilimi ezingama-40. Ihlanganisa izilimi zaseYurophu kuphela, ngakho ukulanda kuncane.</string>
     <string name="core_voice_model_base_multi_body">Le modeli ilinganisa ukunemba nesivinini. Ihlanganisa zonke izilimi ezaziwa yi-Whisper. Yikhethe uma imodeli encane ihamba kancane kakhulu.</string>
     <string name="core_voice_model_base_world_body">Le modeli isebenzisa ulimi oluthayiphayo esikhundleni sokuqagela. Imishwana emifushane iba ethembeke kakhulu. Yikhethe uma uhlu lwayo lunolimi lwakho.</string>

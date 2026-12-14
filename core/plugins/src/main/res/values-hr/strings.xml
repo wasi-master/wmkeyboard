@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Taj dodatak više nema tu radnju.</string>
+    <string name="core_plugins_error_no_preview">Ovaj dodatak ne može prikazati ovu datoteku.</string>
     <string name="core_plugins_error_no_render">Ovaj dodatak nema funkciju render().</string>
     <string name="core_plugins_error_no_transform">Ovaj dodatak nema funkciju transform().</string>
     <string name="core_plugins_error_not_installed">Taj dodatak nije instaliran.</string>
     <string name="core_plugins_error_not_ready">Dodaci se još preuzimaju. Pokušajte ponovno za trenutak.</string>
+    <string name="core_plugins_error_preview_unreadable">Datoteku nije bilo moguće pročitati.</string>
+    <string name="core_plugins_error_provider_too_long">Odgovor dodatka bio je predug.</string>
+    <string name="core_plugins_error_provider_unreadable">Odgovor dodatka nije se mogao pročitati.</string>
+    <string name="core_plugins_error_runtime_failed_online">Izvođenje dodataka se nije preuzelo. Provjerite vezu i pokušajte ponovno.</string>
     <string name="core_plugins_error_script_failed">Skripta nije uspjela.</string>
     <string name="core_plugins_error_script_missing">Skripta za taj dodatak nedostaje.</string>
     <string name="core_plugins_error_turned_off">Taj dodatak je isključen.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Ovaj dodatak se može povezati s poslužiteljem koji unesete u njegove postavke kada je taj poslužitelj na vašoj lokalnoj mreži: adresa poput 192.168.1.20, jednoriječni naziv ili naziv koji završava s .local, .lan ili .home.arpa. Tamo može koristiti običan http, a na običnom httpu bilo tko drugi na toj mreži može pročitati ono što se šalje, uključujući lozinke i tokene.</string>
     <string name="core_plugins_permission_network_warning">Ovaj dodatak može slati podatke web-mjestima koja navodi, a ta web-mjesta mogu vidjeti vašu IP adresu. Sve što date dodatku, on može poslati tamo.</string>
     <string name="core_plugins_permission_notifications_label">Prikaži obavijesti</string>
+    <string name="core_plugins_permission_previews_label">Pročitaj datoteku koju otvorite s njom u upravitelju datoteka tipkovnice, kako biste je prikazali</string>
     <string name="core_plugins_permission_reminders_label">Prikaži podsjetnike u vrijeme koje ste postavili</string>
     <string name="core_plugins_permission_scan_label">Otvorite skenere QR koda i teksta na tipkovnici</string>
     <string name="core_plugins_permission_selection_label">Promijeni tekst koji odabereš kada dotakneš neku od njegovih radnji</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">„%1$s” dodaje radnje za odabrani tekst, ali ne traži dopuštenje za njegovu izmjenu.</string>
     <string name="core_plugins_reject_archive_too_large">„%1$s” je veći od %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s” ima radnju čiji ID nedostaje, ponavlja se ili nije valjan. ID radnje sastoji se od najviše 32 mala slova, broja, crtice i donje crte.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” nudi pretvarač datoteka bez vrsta datoteka koje prihvaća, ekstenzije koju stvara ili s opcijama koje nisu prekidači ili izbori.</string>
     <string name="core_plugins_reject_bad_encoding">„%1$s” ima skriptu koja nije važeći UTF-8 tekst.</string>
     <string name="core_plugins_reject_bad_host">„%2$s” navodi web-mjesto koje ova verzija WM tipkovnice ne može dopustiti: „%1$s”. Web-mjesta su imena poput api.example.com ili *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Ovaj dodatak ima nevaljan ID. ID mora biti dugačak od 3 do 64 znaka. ID može sadržavati mala slova, brojeve, točke, crtice i podvlake.</string>
     <string name="core_plugins_reject_bad_locale">„%1$s” ima datoteku prijevoda koju tipkovnica ne može pročitati: %2$s. Svaka datoteka u mapi locales/ mora biti jezična oznaka poput bn.json ili pt-BR.json, koja sadrži JSON objekt s tekstom veličine najviše 64 KB.</string>
     <string name="core_plugins_reject_bad_module">„%1$s” sadrži datoteku koju ova verzija tipkovnice WM Keyboard ne može učitati.</string>
+    <string name="core_plugins_reject_bad_preview">„%1$s” navodi pretpregled datoteke bez ID-a ili vrsta datoteka, ponavlja jednu ili navodi više od 16.</string>
+    <string name="core_plugins_reject_bad_provider">\"%1$s\" nudi davatelja za popis koji ova verzija ne poznaje, ponavlja ga ili nudi više od osam.</string>
     <string name="core_plugins_reject_bad_setting">„%1$s” ima postavku kojoj nedostaje ključ ili oznaka, ponavlja ključ ili ima vrstu koju ova verzija ne može nacrtati.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” dodaje bojanje sintakse koje ova verzija ne može pročitati: gramatiku bez vrsta datoteka, izraz koji se ne kompajlira ili više od 16.</string>
     <string name="core_plugins_reject_bad_tool">„%1$s” ima ključnu riječ alata koja nije valjana. Ključna riječ ima do 16 malih slova i brojeva.</string>
     <string name="core_plugins_reject_empty_script">„%1$s” ima praznu skriptu.</string>
     <string name="core_plugins_reject_lua">\"%1$s\" je napisan u Lua jeziku, koji WM Keyboard više ne pokreće. Potražite njegovu Python verziju.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” ne navodi koja je to verzija.</string>
     <string name="core_plugins_reject_nothing_to_show">„%1$s” nema ploču ni radnje, tako da nema što raditi.</string>
     <string name="core_plugins_reject_permission_needs_api_5">„%2$s” traži „%1$s”, što mogu koristiti samo dodaci napisani za API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">„%1$s” prikazuje pretpregledatelje datoteka, ali ne traži dopuštenje za pretpreglede.</string>
+    <string name="core_plugins_reject_previews_permission_unused">„%1$s” traži dopuštenje za pretpreglede, ali ne navodi pretpreglede datoteka.</string>
     <string name="core_plugins_reject_script_too_large">„%1$s” ima skriptu veću od %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” traži promjenu odabranog teksta, ali ne dodaje nikakve radnje.</string>
     <string name="core_plugins_reject_too_many_actions">\"%1$s\" dodaje više od 16 radnji.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Crtež je imao oblik koji aplikacija ne može nacrtati.</string>
     <string name="core_plugins_ui_repair_no_type">Widget nije naveo o kojoj se vrsti radi.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Popis widgeta sadržavao je nešto što nije widget.</string>
+    <string name="core_plugins_ui_repair_preview_only">„%1$s” radi samo u pretpregledu datoteke.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Traka kartica nije imala stranica.</string>
     <string name="core_plugins_ui_repair_text_budget">Ovaj dodatak je zatražio iscrtavanje previše teksta. Aplikacija je izostavila dio.</string>
     <string name="core_plugins_ui_repair_text_shortened">Neki tekst je bio predugačak za prikaz. Aplikacija ga je skratila.</string>
     <string name="core_plugins_ui_repair_too_deep">Neki su widgeti bili preduboko ugniježđeni za iscrtavanje.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Tablica je imala više stupaca od prikazanih %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_options">Prikazano je samo prvih %1$d opcija.</string>
     <string name="core_plugins_ui_repair_too_many_points">Grafikon je imao previše točaka. Nacrtane su samo prve %1$d.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Tablica je imala više redaka nego što je prikazano (%1$d).</string>
     <string name="core_plugins_ui_repair_too_many_series">Grafikon je imao previše linija. Isiscrtano je samo prvih %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Crtež je imao previše oblika. Nacrtano je samo prvih %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Prikazane su samo prve %1$d kartice.</string>

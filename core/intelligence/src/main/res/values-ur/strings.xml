@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">اسٹیکر جنریٹر کا انجن ڈاؤن لوڈ نہیں ہوا۔ کنکشن چیک کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="core_intel_languagetool_error_account">LanguageTool نے صارف نام اور API کلید (HTTP %1$d) کو قبول نہیں کیا۔</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">ماڈل کی میموری ختم ہو گئی، یا یہ ناکام ہو گیا۔ ایک چھوٹا ماڈل منتخب کریں۔</string>
     <string name="core_intel_llm_engine_error_npu">ماڈل NPU پر ناکام ہو گیا۔ اگلی کوشش میں GPU یا CPU استعمال ہوگا۔ لمبا متن ماڈل کی NPU بلڈ کے لیے بہت زیادہ ہو سکتا ہے۔</string>
     <string name="core_intel_llm_engine_error_npu_build_only">اس ماڈل کا صرف NPU بلڈ آپ کے فون پر ہے، اور صرف NPU ہی اسے چلا سکتا ہے۔ کمپیوٹ کو NPU پر سیٹ کریں، یا ترتیبات میں ماڈل کا معیاری بلڈ ڈاؤن لوڈ کریں۔</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">اس ماڈل کا NPU بلڈ آپ کے فون پر شروع نہیں ہوا۔ اسے MediaTek کے Neuron %1$s کے لیے بنایا گیا تھا، اور اس فون کا NPU Neuron %2$s چلاتਾ ہے، اس لیے یہ یہاں NPU پر نہیں چل سکتا۔ ماڈل کو GPU یا CPU پر استعمال کرنے کے لیے، ترتیبات میں اس کا معیاری بلڈ ڈاؤن لوڈ کریں۔</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">اس ماڈل کا NPU بلڈ آپ کے فون پر شروع نہیں ہوا۔ ماڈل کو GPU یا CPU پر استعمال کرنے کے لیے، ترتیبات میں اس کا معیاری بلڈ ڈاؤن لوڈ کریں۔</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">کی بورڈ کا NPU حصہ تیار نہیں ہے۔ اگر یہ ڈاؤن لوڈ ہو رہا ہے، تو تھوڑی دیر میں دوبارہ کوشش کریں۔ ابھی GPU یا CPU استعمال کرنے کے لیے، ترتیبات میں ماڈل کا معیاری ورژن ڈاؤن لوڈ کریں۔</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">ابھی GPU یا CPU استعمال کرنے کے لیے، سیٹنگز میں ماڈل کا معیاری بلڈ ڈاؤن لوڈ کریں۔</string>
     <string name="core_intel_llm_engine_error_template">اس ماڈل کا چیٹ ٹیمپلیٹ پڑھا نہیں جا سکا۔ ماڈل کی کوئی دوسری GGUF فائل آزمائیں۔</string>
     <string name="core_intel_llm_engine_error_too_long">متن اس ماڈل کے لیے بہت طویل ہے۔ چھوٹا متن استعمال کریں، یا ترتیبات میں سیاق و سباق کا سائز بڑھائیں۔</string>
     <string name="core_intel_llm_engine_error_vision">یہ ماڈل تصاویر نہیں پڑھ سکتا۔ جیما 4 پڑھ سکتا ہے۔</string>
+    <string name="core_intel_llm_litert_unavailable">یہ بلڈ صرف GGUF ماڈلز چلاتا ہے۔ آن ڈیوائس AI کے تحت کوئی GGUF ماڈل منتخب کریں۔</string>
     <string name="core_intel_llm_llama_missing">یہ بلڈ GGUF ماڈلز نہیں چلا سکتا: llama.cpp کا حصہ غائب ہے۔</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">DeepSeek R1 کی استدلال کی صلاحیت پر تربیت یافتہ ایک چھوٹا ماڈل۔ یہ جواب دینے سے پہلے سوچتا ہے، جو اسے تیزی سے دوبارہ لکھنے کے لیے سست بناتا ہے۔</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">پچھلی نسل کا ایک چھوٹا جیما (Gemma)۔ اس کا معیار اچھا ہے اور اس میں 4K ٹوکنز کا سیاق و سباق ہے۔</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">گوگل کا سب سے چھوٹا جیما۔ یہ تمام ڈیوائسز پر تیز ہے۔</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">نئی جیما جنریشن۔ یہ آپ کے آلے پر بہترین معیار فراہم کرتی ہے۔</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">سب سے بڑا ماڈل۔ یہ بہترین لکھتا ہے، لیکن اسے ایک طاقتور ڈیوائس کی ضرورت ہے۔</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">پچھلی نسل کا ایک چھوٹا جیما۔ اس فائل کے لیے کسی ہگنگ فیس ٹوکن کی ضرورت نہیں ہے۔</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">لیکویڈ اے آئی کا ماڈل فونز کے لیے بنایا گیا ہے۔ یہ تیزی سے جواب دیتا ہے اور اپنے سائز کے حساب سے اچھا لکھتا ہے۔</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI کا سب سے چھوٹا ماڈل۔ یہ بنیادی ڈیوائس پر تیز ہے اور مختصر دوبارہ تحریر کے لیے اچھا ہے۔</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">میٹا کا چھوٹا Llama۔ یہ واضح انگریزی لکھتا ہے اور ہدایات پر اچھی طرح عمل کرتا ہے۔</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">ایک چھوٹا ماڈل جو تصویریں پڑھتا ہے، اسکرین شاٹس میں موجود متن کو بھی۔ اس کا تصویر پڑھنے والا الگ سے ایک بڑی ڈاؤن لوڈ ہے۔</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">مسٹرول کا چھوٹا ماڈل۔ یہ یورپی زبانوں میں اچھا لکھتا ہے اور تصاویر پڑھ سکتا ہے۔ اسے اعلیٰ درجے کے آلے کی ضرورت ہے۔</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">تصویروں اور اسکرین شاٹس کو اچھی طرح پڑھتا ہے، ان میں موجود متن کو بھی۔ اسے ہائی اینڈ ڈیوائس کی ضرورت ہے۔ اس کا لائسنس صرف تحقیقی استعمال کی اجازت دیتا ہے۔</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">ایک جدید درمیانے درجے کا ماڈل جو جواب دینے سے پہلے سوچتا ہے۔ اسے درمیانے درجے کے ڈیوائس کی ضرورت ہے۔</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">ایک چھوہا Qwen3-VL۔ یہ میڈ-رینج ڈیوائس پر تصاویر اور سکریں شاٹ پڑھتا ہے۔</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">تصاویر اور اسکرین شاٹس کو پڑھتا ہے، ان میں موجود متن کو بھی، اور اچھا لکھتا ہے۔ اسے اعلیٰ درجے کے ڈیوائس کی ضرورت ہے۔</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">چھوٹا اور تیز۔ یہ بنیادی ڈیوائس پر فوری دوبارہ لکھنے کے لیے اچھا ہے۔</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">ایک بہت چھوٹا ماڈل جو تصاویر پڑھ سکتا ہے۔ یہ تصویر کی وضاحت کرتا ہے، لیکن اکثر اسکرین شاٹ میں موجود متن کو غلط پڑھتا ہے۔</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">ہدایات پر عمل کرنے اور ٹولز کے استعمال کے لیے Gemma 4 E4B کی NVIDIA کی دوبارہ تربیت۔ صرف متن، اور اس کے لیے ایک طاقتور ڈیوائس کی ضرورت ہے۔</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">مائیکروسافٹ کا چھوٹا Phi۔ یہ اپنے سائز کے لحاظ سے اچھے سے لکھتا اور سوچتا ہے، لیکن اسے ایک طاقتور ڈیوائس کی ضرورت ہوتی ہے۔</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">ایک عمومی مقصد کا ماڈل جو بنیادی ڈیوائس پر بھی فٹ ہو جاتا ہے۔</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">1B سے کم ماڈلز سے واضح طور پر زیادہ ہوشیار۔ اسے درمیانی رینج کے ڈیوائس کی ضرورت ہے۔</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">ایک حالیہ چھوٹا ماڈل۔ اس کے سائز کے لحاظ سے معیار اعلیٰ ہے۔</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">بہت چھوٹا اور تیز۔ یہ فوری دوبارہ لکھنے کے لیے اچھا ہے، لیکن استدلال محدود ہے۔</string>
     <string name="core_intel_llm_module_confirm">گوگل پلے کی بورڈ کا AI حصہ ڈاؤن لوڈ کرنے سے پہلے آپ کی اجازت چاہتا ہے۔ WM کی بورڈ کی سیٹنگز کھولیں اور یہ پوچھے گا۔</string>
     <string name="core_intel_llm_module_downloading">کی بورڈ کا AI حصہ گوگل پلے سے ڈاؤن لوڈ ہو رہا ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔</string>
+    <string name="core_intel_llm_module_downloading_sized">کی بورڈ کا AI حصہ ڈاؤن لوڈ ہو رہا ہے: %2$s میں سے %1$s۔ مکمل ہونے پر دوبارہ کوشش کریں۔</string>
+    <string name="core_intel_llm_module_failed">گوگل پلے کی بورڈ کا AI حصہ ڈاؤن لوڈ نہیں کر سکا (خرابی %1$d)۔ کنکشن اور خالی جگہ چیک کریں، پھر دوبارہ کوشش کریں۔ GitHub بلڈ اسے پلے کے بغیر لے جاتا ہے۔</string>
     <string name="core_intel_llm_module_restart">AI حصہ انسٹال ہو چکا ہے۔ اسے استعمال کرنے کے لیے کی بورڈ کو بند کر کے دوبارہ کھولیں۔</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-بٹ، آسان ترین لے آؤٹ میں۔ یہ 4-بٹ فائل ہے جسے Snapdragon NPU چلا سکتا ہے۔ CPU یا GPU پر یہ Q4_K_M سے تھوڑا بدتر لکھتا ہے، جو کہ تقریباً اتنے ہی سائز کا ہے۔</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0، اس فارمیٹ کے لیے لیکویڈ AI کی طرف سے تربیت یافتہ ہے، لہذا یہ سادہ Q4_0 کے مقابلے میں ماڈل کا زیادہ معیار برقرار رکھتا ہے۔ یہ 4-বিট فائل ہے جسے اسنیپ ڈریگن NPU چلا سکتا ہے۔</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-bit، جہاں اہم تفصیلات کو محفوظ رکھا گیا ہے۔ CPU اور GPU پر اس کے سائز کے لحاظ سے بہترین معیار، اور عام انتخاب۔ NPU پر کمپیوٹ کے ساتھ یہ CPU پر چلتا ہے۔</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-बिट, اصل ماڈل کے قریب۔ 4-बिट فائل کے سائز سے تقریباً دوگنا، اور CPU پر سست۔ اسنیپ ڈراگن این پی یو اسے چلا سکتا ہے۔</string>
     <string name="core_intel_llm_tier_experimental_label">تجرباتی</string>
     <string name="core_intel_llm_tier_recommended_label">تجویز کردہ</string>
     <string name="core_intel_llm_tier_untested_label">غیر آزمودہ</string>
+    <string name="core_intel_nano_error_background">جیمنی نینو صرف اس وقت جواب دیتا ہے جب سامنے WM کی بورڈ کی سکرین کھلی ہو۔ اس سکرین پر رہیں جب تک جواب پورا نہ ہو جائے۔</string>
+    <string name="core_intel_nano_error_busy">جیمنی نینو مصروف ہے۔ کچھ دیر میں دوبارہ کوشش کریں۔</string>
+    <string name="core_intel_nano_error_other">Gemini Nano جواب نہیں دے سکا (AICore خرابی %1$d)۔</string>
+    <string name="core_intel_nano_error_quota">اینڈرائیڈ نے فی الحال اس ایپ کے لیے جেমینی نینو کے جوابات محدود کر دیے ہیں۔ بعد میں دوبارہ کوشش کریں۔</string>
+    <string name="core_intel_nano_error_space">جیمنی نینو (Gemini Nano) کو ڈاؤن لوڈ کرنے کے لیے کافی خالی جگہ نہیں ہے۔</string>
+    <string name="core_intel_nano_error_too_large">یہ پیغام جمنا نینو (Gemini Nano) کے لیے بہت طویل ہے۔ اسے مختصر کریں یا نئی چیٹ شروع کریں۔</string>
+    <string name="core_intel_nano_error_unavailable">اس فون پر جیمنی نینو دستیاب نہیں ہے۔</string>
+    <string name="core_intel_nano_error_update">جیمنی نینو کو ایک نئے اینڈرائیڈ AICore کی ضرورت ہے۔ پلے اسٹور سے AICore کو اپ ڈیٹ کریں اور دوبارہ کوشش کریں۔</string>
+    <string name="core_intel_npu_runtime_failed_online">کی بورڈ کا NPU حصہ ڈاؤن لوڈ نہیں ہو سکا۔ کنکشن چیک کریں اور پھر کوشش کریں۔</string>
     <string name="core_intel_ocr_download_error_http">GitHub سرور نے فائل نہیں بھیجی۔ ایرر کوڈ HTTP %1$s ہے۔</string>
     <string name="core_intel_ocr_download_error_interrupted">ڈاؤن لوڈ کے دوران کنکشن رک گیا۔ دوبارہ کوشش کریں۔</string>
     <string name="core_intel_ocr_download_error_mismatch">ڈاؤن لوڈ کردہ فائل متوقع فائل نہیں ہے۔ دوبارہ کوشش کریں۔</string>

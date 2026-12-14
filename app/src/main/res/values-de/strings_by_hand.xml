@@ -11,4 +11,19 @@
     <string name="search_kw_translate_server">openai kompatibles selbstgehostetes lokales llm ai modell ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
     <string name="spell_checker_name">WM Tastatur</string>
     <string name="tooldetail_media_klipy_label">KLIPY API-Schlüssel</string>
+    <string name="backup_auto_dest_icloud_desc">Ein Ordner in deinem iCloud Drive. Melde dich mit deiner Apple-ID und einem Code von deinem Apple-Gerät an</string>
+    <string name="expander_folder_bulk_done_snackbar">Die Snippets in %1$s wurden geändert</string>
+    <string name="import_sticker_ai_row_pack">Für jeden Sticker in diesem Pack. Du wählst, welche behalten werden.</string>
+    <string name="languages_legacy_font_subtitle">Eine Schaltfläche auf der Leiste schreibt Text für eine Schriftart vor Unicode, sodass हिन्दी in Kruti Dev als fgUnh ausgegeben wird</string>
+    <string name="lookup_settings_keep_recordings_title">Aufnahmen für die Offline-Nutzung behalten</string>
+    <string name="modes_group_subtitle">Zählt wie eine App in der Liste, einschließlich später installierter Apps</string>
+    <string name="notes_assist_no_app">Auf diesem Telefon gibt es keine App, die das öffnen kann</string>
+    <string name="notes_assist_remind_chip">Erinnern an: %1$s · %2$s</string>
+    <string name="stickergen_licence_body_npu">Das Telefon lädt die Build von Stable Diffusion 1.5 von Qualcomm AI Hub für diesen Chip (%1$s mit dem Bildfilter) von Qualcomm sowie die NPU-Runtime von Qualcomm herunter. Die Gewichte unterliegen der CreativeML OpenRAIL-M-Lizenz, die die Verwendung des Modells für illegale, schädliche oder täuschende Inhalte verbietet, und die Runtime unterliegt der Lizenz von Qualcomm. Sie akzeptieren beide, um sie zu nutzen.</string>
+    <string name="tooldetail_notes_assist_subtitle">Überschriften, Zusammenfassungen, Wichtiges und Erinnerungen für deine Notizen und angehefteten Clips, lokal auf diesem Telefon berechnet</string>
+    <string name="tooldetail_translate_hint_replaces_subtitle">Ein Tippen auf den Chip für „Guten Morgen“ auf Spanisch fügt den spanischen Text anstelle der Wörter ein, ohne die Übersetzung zu öffnen. Die Übersetzen-Schaltfläche des Chips öffnet sie nach wie vor</string>
+    <string name="typing_two_thumb_backspace_space_first_subtitle">Das erste Drücken entfernt nur das Leerzeichen, das die Tastatur nach dem Wort hinzugefügt hat</string>
+    <string name="typing_undo_delete_chip_subtitle">Nach dem Löschen fügt ein Chip den Text wieder ein und löscht ihn danach erneut</string>
+    <string name="typing_undone_memory_off">„Meine Rückgängig-Aktionen merken“ ist deaktiviert, daher ignoriert die Tastatur diese Liste, bis du sie aktivierst.</string>
+    <string name="wmpass_place_share_empty">Hier gibt es noch keine Orte für Kopien. Füge zuerst einen unter Sichern &amp; Wiederherstellen hinzu.</string>
 </resources>

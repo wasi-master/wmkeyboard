@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">Furnizorul AI a încheiat răspunsul cu o eroare</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" nu este una dintre: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">„%1$s” nu este o limbă pe care traducătorul o cunoaște. Folosește un cod de limbă precum en, bn sau fr.</string>
     <string name="ftools_ai_tool_unknown_unit">„%1$s” nu este o unitate de măsură cunoscută de convertor.</string>
     <string name="ftools_ai_tool_weather_no_place">Nu a fost specificată nicio locație, iar utilizatorul nu a salvat una în instrumentul meteo. Întreabă utilizatorul la ce locație se referă.</string>
+    <string name="ftools_mcp_auth_no_pkce">Serviciul de conectare al acestui server nu oferă autentificarea securizată (PKCE) de care are nevoie tastatura.</string>
+    <string name="ftools_mcp_auth_no_registration">Serviciul de autentificare al acestui server acceptă numai aplicații înregistrate în prealabil. Dacă oferă jetoane sau chei, adăugați-le mai degrabă ca antet (header).</string>
+    <string name="ftools_mcp_auth_no_server">Acest server solicită o autentificare, dar serviciul său de autentificare nu a putut fi găsit.</string>
+    <string name="ftools_mcp_auth_not_needed">Acest server nu a cerut o autentificare. Dacă doriți un token sau o cheie, adăugați-o ca antet.</string>
+    <string name="ftools_mcp_confirm_title">Serverul solicită</string>
     <string name="ftools_mcp_declined">Utilizatorul nu a permis acest apel. Nu mai apelați acest instrument din nou în acest răspuns. Răspundeți fără el și spuneți ce nu ați putut face.</string>
     <string name="ftools_mcp_empty">Instrumentul a rulat și nu a trimis nimic înapoi.</string>
+    <string name="ftools_mcp_error_needs_input">Serverul a cerut mai multe date de intrare, iar tastatura nu le poate oferi încă.</string>
     <string name="ftools_mcp_error_no_version">Acest server utilizează o versiune de MCP mai nouă decât cea recunoscută de tastatură.</string>
     <string name="ftools_mcp_error_not_mcp">Această adresă nu a răspuns ca un server MCP. Verifică adresa și tipul.</string>
     <string name="ftools_mcp_error_server">Serverul a trimis o eroare: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Acest server necesită autentificare, iar tastatura nu poate face acest lucru încă. Dacă serverul oferă token-uri sau chei, adăugați unul ca antet.</string>
+    <string name="ftools_mcp_input_question">Instrumentul %1$s are nevoie de mai multe informații de la utilizator înainte de a putea finaliza.\n\n      %2$s\n\n      Întrebați utilizatorul despre acest lucru în răspunsul dvs. și nu îl completați singur. Odată ce a răspuns, apelați din nou %1$s cu aceleași argumente plus \"_mcp_input\": %3$s, cu răspunsurile lor în locul valorilor. Dacă spun nu, puneți \"decline\" în locul obiectului.</string>
     <string name="ftools_mcp_omitted">[instrumentul a trimis înapoi și conținut pe care nu îl puteți citi aici: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Deschide o pagină pentru server</string>
     <string name="ftools_mcp_reason_declined">Nu ai permis acest lucru</string>
     <string name="ftools_mcp_reason_stopped">Oprit înainte de a rula</string>
     <string name="ftools_mcp_reason_tool_error">Instrumentul a raportat o eroare</string>
+    <string name="ftools_mcp_sampling_title">Serverul îi cere AI-ului dvs. să scrie</string>
     <string name="ftools_mcp_stopped">Apelul a fost anulat înainte de a fi executat.</string>
     <string name="ftools_mcp_tool_error">Instrumentul a raportat o eroare: %1$s</string>
     <string name="ftools_mcp_truncated">[răspunsul continuă dincolo de acest punct și a fost tăiat]</string>

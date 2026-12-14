@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Plugin tersebut tidak lagi memiliki tindakan itu.</string>
+    <string name="core_plugins_error_no_preview">Plugin ini tidak dapat menampilkan file ini.</string>
     <string name="core_plugins_error_no_render">Plugin ini tidak memiliki fungsi render().</string>
     <string name="core_plugins_error_no_transform">Plugin ini tidak memiliki fungsi transform().</string>
     <string name="core_plugins_error_not_installed">Plugin tersebut tidak terpasang.</string>
     <string name="core_plugins_error_not_ready">Plugin masih diunduh. Coba lagi sebentar lagi.</string>
+    <string name="core_plugins_error_preview_unreadable">Berkas tidak dapat dibaca.</string>
+    <string name="core_plugins_error_provider_too_long">Jawaban pengaya terlalu panjang.</string>
+    <string name="core_plugins_error_provider_unreadable">Jawaban plugin tidak dapat dibaca.</string>
+    <string name="core_plugins_error_runtime_failed_online">Runtime plugin gagal diunduh. Periksa koneksi Anda, lalu coba lagi.</string>
     <string name="core_plugins_error_script_failed">Skrip gagal dijalankan.</string>
     <string name="core_plugins_error_script_missing">Skrip untuk plugin tersebut hilang.</string>
     <string name="core_plugins_error_turned_off">Plugin tersebut dimatikan.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Plugin ini dapat terhubung ke server yang Anda ketikkan ke dalam pengaturannya saat server tersebut berada di jaringan lokal Anda: alamat seperti 192.168.1.20, nama satu kata, atau nama yang diakhiri dengan .local, .lan, atau .home.arpa. Plugin ini dapat menggunakan http biasa di sana, dan pada http biasa orang lain di jaringan tersebut dapat membaca apa yang dikirim, termasuk kata sandi dan token.</string>
     <string name="core_plugins_permission_network_warning">Plugin ini dapat mengirim data ke situs web yang dicantumkannya, dan situs web tersebut dapat melihat alamat IP Anda. Apa pun yang Anda berikan kepada plugin, dapat dikirimkan ke sana.</string>
     <string name="core_plugins_permission_notifications_label">Tampilkan notifikasi</string>
+    <string name="core_plugins_permission_previews_label">Membaca file yang Anda buka dengannya di pengelola file keyboard, untuk menampilkannya</string>
     <string name="core_plugins_permission_reminders_label">Tampilkan pengingat pada waktu yang Anda atur di dalamnya</string>
     <string name="core_plugins_permission_scan_label">Buka pemindai kode QR dan teks pada papan ketik</string>
     <string name="core_plugins_permission_selection_label">Ubah teks yang Anda pilih, saat Anda mengetuk salah satu tindakannya</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">\"%1$s\" menambahkan tindakan untuk teks yang dipilih tetapi tidak meminta izin untuk mengubahnya.</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” lebih besar dari %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s” memiliki tindakan yang id-nya hilang, berulang, atau tidak valid. Id tindakan terdiri dari maksimal 32 huruf kecil, angka, tanda hubung, dan garis bawah.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” menawarkan pengonversi file tanpa jenis file yang diterimanya, ekstensi yang dibuatnya, atau dengan opsi yang bukan berupa tombol alih atau pilihan.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s” memiliki skrip yang bukan teks UTF-8 yang valid.</string>
     <string name="core_plugins_reject_bad_host">“%2$s” mencantumkan situs web yang tidak dapat diizinkan oleh versi WM Keyboard ini: “%1$s”. Situs web adalah nama seperti api.example.com atau *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Plugin ini memiliki id yang tidak valid. Id harus sepanjang 3 hingga 64 karakter. Id dapat berisi huruf kecil, angka, titik, tanda hubung, dan garis bawah.</string>
     <string name="core_plugins_reject_bad_locale">“%1$s” memiliki file terjemahan yang tidak dapat dibaca oleh keyboard: %2$s. Setiap file di bawah locales/ harus berupa tag bahasa seperti bn.json atau pt-BR.json, yang berisi objek JSON teks, maksimal 64 KB.</string>
     <string name="core_plugins_reject_bad_module">“%1$s” memiliki file yang tidak dapat dimuat oleh versi WM Keyboard ini.</string>
+    <string name="core_plugins_reject_bad_preview">\"%1$s\" mencantumkan pratinjau file tanpa id atau jenis file, mengulang salah satunya, atau mencantumkan lebih dari 16.</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s” menawarkan penyedia untuk daftar yang tidak dikenali versi ini, mengulangi daftar, atau menawarkan lebih dari delapan.</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” memiliki pengaturan yang kunci atau labelnya hilang, mengulangi kunci, atau memiliki jenis yang tidak dapat dirender oleh versi ini.</string>
+    <string name="core_plugins_reject_bad_syntax">\"%1$s\" menambahkan pewarnaan sintaksis yang tidak dapat dibaca versi ini: tata bahasa tanpa jenis file, ekspresi yang tidak dikompilasi, atau lebih dari 16.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” memiliki kata kunci alat yang tidak valid. Kata kunci terdiri dari maksimal 16 huruf kecil dan angka.</string>
     <string name="core_plugins_reject_empty_script">“%1$s” memiliki skrip kosong.</string>
     <string name="core_plugins_reject_lua">“%1$s” ditulis dalam Lua, yang tidak lagi dijalankan oleh WM Keyboard. Cari versi Python-nya.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” tidak menyebutkan versinya.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” tidak memiliki panel dan tidak ada tindakan, jadi tidak ada yang dapat dilakukannya.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” meminta “%1$s”, yang hanya dapat digunakan oleh plugin yang ditulis untuk API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s” menampilkan pratinjau file tetapi tidak meminta izin pratinjau.</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s” meminta izin pratinjau tetapi tidak mencantumkan pratinjau file.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” memiliki skrip yang lebih besar dari %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">\"%1$s\" meminta untuk mengubah teks yang Anda pilih tetapi tidak menambahkan tindakan apa pun.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” menambahkan lebih dari 16 aksi.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Sebuah gambar memiliki bentuk yang tidak dapat digambar oleh aplikasi.</string>
     <string name="core_plugins_ui_repair_no_type">Widget tidak menyebutkan jenisnya.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Daftar widget berisi sesuatu yang bukan widget.</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s” hanya berfungsi dalam pratinjau file.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Strip tab tidak memiliki halaman.</string>
     <string name="core_plugins_ui_repair_text_budget">Plugin ini meminta untuk menggambar terlalu banyak teks. Aplikasi melewatkan sebagian teks.</string>
     <string name="core_plugins_ui_repair_text_shortened">Beberapa teks terlalu panjang untuk ditampilkan. Aplikasi telah menyingkatnya.</string>
     <string name="core_plugins_ui_repair_too_deep">Beberapa widget terlalu dalam untuk digambar.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Sebuah tabel memiliki kolom lebih banyak daripada %1$d yang ditampilkan.</string>
     <string name="core_plugins_ui_repair_too_many_options">Hanya %1$d opsi pertama yang ditampilkan.</string>
     <string name="core_plugins_ui_repair_too_many_points">Sebuah diagram memiliki terlalu banyak titik. Hanya %1$d yang pertama yang digambar.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Tabel memiliki lebih banyak baris daripada %1$d yang ditampilkan.</string>
     <string name="core_plugins_ui_repair_too_many_series">Sebuah diagram memiliki terlalu banyak garis. Hanya %1$d yang pertama yang digambar.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Sebuah gambar memiliki terlalu banyak bentuk. Hanya %1$d yang pertama yang digambar.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Hanya %1$d tab pertama yang ditampilkan.</string>

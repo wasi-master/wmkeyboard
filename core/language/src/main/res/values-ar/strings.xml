@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">الأحرف التي يكتبها مفتاح AltGr على الكمبيوتر موجودة عند الضغط المطول على نفس المفاتيح.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">طبقة الأحرف لم تكن تحتوي على مفتاح حذف. أضاف التطبيق واحداً.</string>
     <string name="core_lang_repair_enter_key_added">لم تكن طبقة الحروف تحتوي على مفتاح إدخال. أضاف التطبيق واحداً.</string>
     <string name="core_lang_repair_field_key_deleted">حذف التطبيق مكون لوحة من الطبقة %1$s. المكونات تعمل فقط في تخطيط اللوحة.</string>
+    <string name="core_lang_repair_group_bad_name">يحتوي اسم مجموعة الأحرف %1$s على أحرف أخرى غير الحروف والأرقام و_ و-. وقد قام التطبيق بإزالته.</string>
+    <string name="core_lang_repair_group_empty">مجموعة الأحرف %1$s لم تكن تحتوي على أي أحرف. وقد قامت التطبيقة بإزالتها.</string>
+    <string name="core_lang_repair_group_trimmed">مجموعة الأحرف %1$s تحتوي على %2$d حرفاً. يحتفظ التطبيق بـ %3$d الأولى.</string>
+    <string name="core_lang_repair_groups_trimmed">كان التخطيط يحتوي على %1$d مجموعة أحرف. يحتفظ التطبيق بـ %2$d الأولى.</string>
     <string name="core_lang_repair_key_letters_anchored">المفتاح في طبقة %1$s يمثل %2$s. قام التطبيق بجعله يكتب %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">أدرج مفتاح في طبقة %1$s الحرف %2$s كحرف يمثله. هذه ليست أحرفاً، لذا جعلها التطبيق مفتاحاً عادياً.</string>
     <string name="core_lang_repair_key_span_clamped">مفتاح في طبقة %1$s غطى %2$d صفوف. جعله التطبيق يغطي %3$d.</string>
@@ -164,10 +170,21 @@
         <item quantity="one">كان هناك صف في طبقة %1$s يحتوي على %2$d مفتاح. يحتفظ التطبيق بأول %3$d.</item>
         <item quantity="other">كان هناك صف في طبقة %1$s يحتوي على %2$d مفاتيح. يحتفظ التطبيق بأول %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">تمت إزالة بعض صفحات الصفوف الإضافية على الطبقة %1$s. صفها غير موجود أو به مفتاح طويل أو لم تكن الصفحة تحتوي على مفاتيح.</string>
     <string name="core_lang_repair_row_scaled">كان عرض صف في طبقة %1$s يساوي %2$s وحدة. قام التطبيق بتصغير المفاتيح ليتناسب الصف.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">كانت طبقة %1$s تحتوي على %2$d صف. يحتفظ التطبيق بأول %3$d.</item>
         <item quantity="other">كانت طبقة %1$s تحتوي على %2$d صفوف. يحتفظ التطبيق بأول %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">قواعد الكتابة %1$d تحتوي على %2$s، والتي لا تحدد اسماً لمجموعة. قام التطبيق بإزالة القاعدة.</string>
+    <string name="core_lang_repair_rule_empty">قواعد الكتابة %1$d لم تكن تحتوي على نمط. قامت التطبيق بإزالته.</string>
+    <string name="core_lang_repair_rule_no_slot">قاعدة الكتابة %1$d تكتب %2$s، والذي لا يتطابق مع نمطها. أزال التطبيق القاعدة.</string>
+    <string name="core_lang_repair_rule_set_unknown">هذا الإصدار من التطبيق ليس لديه مجموعة قواعد تسمى %1$s. أزالها التطبيق من التخطيط.</string>
+    <string name="core_lang_repair_rule_uneven_map">قاعدة الكتابة %1$d تعين %2$s، والمجموعة الأولى تحتوي على أحرف أقل من الثانية. قامت التطبيق بإزالة القاعدة.</string>
+    <string name="core_lang_repair_rule_unknown_group">قاعدة الكتابة %1$d تستخدم المجموعة %2$s، والتي لا يتضمنها التخطيط. قام التطبيق بإزالة القاعدة.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">تضمن التخطيط قاعدة كتابة واحدة (%1$d). يحتفظ التطبيق بالقاعدة الأولى (%2$d).</item>
+        <item quantity="other">تضمن التخطيط قواعد كتابة (%1$d). يحتفظ التطبيق بأول %2$d قواعد.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">لم تكن طبقة الحروف تحتوي على مفتاح مسافة. أضاف التطبيق واحداً.</string>
     <string name="core_lang_repair_unknown_key_deleted">حذف التطبيق مفتاحاً في طبقة %1$s. إجراء \"%2$s\" الخاص به غير معروف.</string>

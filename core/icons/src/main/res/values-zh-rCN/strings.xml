@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_icons_group_emoji_tabs_title">Emoji 标签页</string>
     <string name="core_icons_group_keys_title">按键</string>
     <string name="core_icons_group_toolbar_title">工具栏</string>
     <string name="core_icons_group_tools_title">工具</string>
     <string name="core_icons_pack_imported_label">已导入的图标</string>
+    <string name="core_icons_pack_mine_label">我的图标</string>
     <plurals name="core_icons_repair_files_ignored">
         <item quantity="one">应用忽略了 %1$d 个文件。此版本没有对应的图标：%2$s</item>
         <item quantity="other">应用忽略了 %1$d 个文件。此版本没有对应的图标：%2$s</item>
@@ -32,6 +35,7 @@
     <string name="core_icons_slot_emoji_recent_label">最近使用</string>
     <string name="core_icons_slot_emoji_shortcut_label">表情符号快捷方式</string>
     <string name="core_icons_slot_emoji_smileys_label">表情符号</string>
+    <string name="core_icons_slot_emoji_suggested_label">建议</string>
     <string name="core_icons_slot_emoji_symbols_label">符号</string>
     <string name="core_icons_slot_emoji_travel_label">旅行</string>
     <string name="core_icons_slot_enter_done_label">回车：完成</string>
@@ -56,5 +60,4 @@
     <string name="core_icons_slot_tab_label">Tab 键</string>
     <string name="core_icons_slot_toolbox_label">工具箱</string>
     <string name="core_icons_slot_toolbox_search_label">工具箱搜索</string>
-    <string name="core_icons_pack_mine_label">我的图标</string>
 </resources>

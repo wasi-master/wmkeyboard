@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">התווים והביטויים של libchewing-data, בערך 4.5 מגה-בייט. מנוע Chewing מבצע המרה באמצעות נתונים אלו; המנוע המובנה אינו משתמש בהם.</string>
+    <string name="core_input_chewing_pack_title">מילון Chewing</string>
     <string name="core_input_cjk_download_error_checksum">הקובץ שהורד פגום. בדיקת היתירות (checksum) אינה תואמת. נסה להוריד שוב.</string>
     <string name="core_input_cjk_download_error_http">השרת החזיר סטטוס HTTP %1$s.</string>
     <string name="core_input_cjk_download_error_network">ההורדה נכשלה. בדוק את החיבור שלך ונסה שוב.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">האפליקציה קראה זאת כטבלת .cin עם %1$d ערך. הקלד קוד, ואז בחר את התו מפס ההצעות.</item>
         <item quantity="other">האפליקציה קראה זאת כטבלת .cin עם %1$d ערכים. הקלד קוד, ואז בחר את התו מפס ההצעות.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">האפליקציה זיהתה זאת כשיטת קלט jquery.ime עם כלל %1$d אחד. המקשים כותבים את הטקסט תוך כדי הקלדה.</item>
+        <item quantity="other">האפליקציה זיהתה זאת כשיטת קלט jquery.ime עם %1$d כללים. המקשים כותבים את הטקסט תוך כדי הקלדה.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">האפליקציה קראה זאת כשיטת קלט m17n עם כלל אחד (%1$d). המקשים כותבים את הטקסט בזמן ההקלדה.</item>
         <item quantity="other">האפליקציה קראה זאת כשיטת קלט m17n עם %1$d כללים. המקשים כותבים את הטקסט בזמן ההקלדה.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">האפליקציה זיהתה זאת כטבלת קוד Rime עם ערך %1$d. הקלד קוד, ולאחר מכן בחר את התו מרצועת ההצעות.</item>
         <item quantity="other">האפליקציה זיהתה זאת כטבלת קוד Rime עם %1$d ערכים. הקלד קוד, ולאחר מכן בחר את התו מרצועת ההצעות.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">המילון של Mozc עם כמיליון מילים נוספות ממילוני ה-UT של Mozc. מנוע Mozc ממיר בעזרת זה כאשר מוגדר \"מורחב\".</string>
+    <string name="core_input_mozc_extended_pack_title">מילון Mozc מורחב</string>
     <string name="core_input_mozc_pack_subtitle">מילון המערכת של Mozc, עם עלויות החיבור, המקטע ומסנן ההצעות שלו. מנוע Mozc מבצע המרה בעזרתו; המנוע המובנה אינו משתמש בו.</string>
     <string name="core_input_mozc_pack_title">מילון Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">סימני פיסוק, סמלים, טבלת תדירות המילים והמרת סינית פשוטה ומסורתית שבהם משתמש כל סכימת RIME. מורד עם הסכימה הראשונה.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">סכימת הפין-יין של RIME, עם סכימת המשיכות שדרכה הוא מחפש תווים.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, מודל קאנה-קאנג\'י המרת נוירון פועלת. CC BY-SA 4.0, מאת קייטה מיווה.</string>
+    <string name="core_input_zenz_pack_title">מודל zenz</string>
     <string name="core_input_zinnia_ja_pack_title">מודל כתב יד ליפנית</string>
     <string name="core_input_zinnia_pack_subtitle">המודל של פרויקט Tegaki עבור zinnia, מזהה כתב היד הלא מקוון שקורא סינית ויפנית במקומות שבהם ML Kit לא מצליח.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">מודל כתב יד סינית מפושטת</string>

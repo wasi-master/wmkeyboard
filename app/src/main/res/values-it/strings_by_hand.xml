@@ -11,4 +11,7 @@
     <string name="search_kw_translate_server">openai compatibile selfhosted ospitato locale llm ai modello ollama llama studio vllm localai chat completamenti mozhi simplytranslate lingva translite libretranslate</string>
     <string name="spell_checker_name">Tastiera WM</string>
     <string name="tooldetail_media_klipy_label">Chiave API KLIPY</string>
+    <string name="py_diag_bad_number">‘%1$s’ non è un numero che Python può leggere.</string>
+    <string name="py_diag_syntax_expected">‘%1$s’ non è previsto qui. Previsto %2$s.</string>
+    <string name="voice_input_error_busy">Il Riconoscitore Vocale è occupato. Riprova tra poco.</string>
 </resources>

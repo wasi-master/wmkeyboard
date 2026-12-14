@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-datan merkit ja lauseet, noin 4,5 Mt. Chewing-moottori muuntaa näillä; sisäänrakennettu moottori ei käytä niitä.</string>
+    <string name="core_input_chewing_pack_title">Chewing-sanakirja</string>
     <string name="core_input_cjk_download_error_checksum">Ladattu tiedosto on vioittunut. Sen tarkistussumma ei täsmää. Yritä lataamista uudelleen.</string>
     <string name="core_input_cjk_download_error_http">Palvelin palautti HTTP-tilan %1$s.</string>
     <string name="core_input_cjk_download_error_network">Lataus ei onnistunut. Tarkista yhteytesi ja yritä uudelleen.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Sovellus luki tämän .cin-taulukkona, jossa on %1$d merkintä. Kirjoita koodi ja valitse sitten merkki ehdotuspalkista.</item>
         <item quantity="other">Sovellus luki tämän .cin-taulukkona, jossa on %1$d merkintää. Kirjoita koodi ja valitse sitten merkki ehdotuspalkista.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Sovellus luki tämän jquery.ime-syöttötapana, jossa on %1$d sääntö. Näppäimet kirjoittavat tekstin kirjoittaessasi.</item>
+        <item quantity="other">Sovellus luki tämän jquery.ime-syöttötapana, jossa on %1$d sääntöä. Näppäimet kirjoittavat tekstin kirjoittaessasi.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Sovellus tunnisti tämän m17n-syöttötavaksi, jossa on %1$d sääntö. Näppäimet kirjoittavat tekstiä sitä mukaa kun kirjoitat.</item>
         <item quantity="other">Sovellus tunnisti tämän m17n-syöttötavaksi, jossa on %1$d sääntöä. Näppäimet kirjoittavat tekstiä sitä mukaa kun kirjoitat.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Sovellus luki tämän Rime-kooditaulukkona, jossa on %1$d merkintä. Kirjoita koodi ja valitse sitten merkki ehdotuspalkista.</item>
         <item quantity="other">Sovellus luki tämän Rime-kooditaulukkona, jossa on %1$d merkintää. Kirjoita koodi ja valitse sitten merkki ehdotuspalkista.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozcin sanakirja, jossa on noin kaksi miljoonaa sanaa lisää Mozc UT -sanakirjoista. Mozc-moottori muuntaa tällä, kun Extended on valittuna.</string>
+    <string name="core_input_mozc_extended_pack_title">Mozcin laajennettu sanakirja</string>
     <string name="core_input_mozc_pack_subtitle">Mozcin oma järjestelmäsanakirja, sen yhteyskustannuksilla, segmentoijalla ja ehdotussuodattimella. Mozc-moottori muuntaa tällä; sisäänrakennettu moottori ei käytä sitä.</string>
     <string name="core_input_mozc_pack_title">Mozc-sanakirja</string>
     <string name="core_input_rime_pack_base_subtitle">Välimerkit, symbolit, sanataajuustaulukko sekä yksinkertaistettu ja perinteinen muunnos, joita jokainen RIME-skeema käyttää. Ladataan ensimmäisen skeeman mukana.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIMEn oma Pinyin-skeema, jolla se etsii merkkejä stroke-skeeman avulla.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, kana-kanji-malli Neural-muunnos käynnissä. CC BY-SA 4.0, Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">zenz-malli</string>
     <string name="core_input_zinnia_ja_pack_title">Japanin käsinkirjoitusmalli</string>
     <string name="core_input_zinnia_pack_subtitle">Tegaki-projektin malli zinniolle, offline-käsialantunnistimelle, joka lukee kiinaa ja japania siellä missä ML Kit ei pysty.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Yksinkertaistetun kiinan käsialamalli</string>

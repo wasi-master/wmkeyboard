@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">A Hugging Face szerver nem küldte el a fájlt. A hibakód: HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">A kapcsolat megszakadt a letöltés közben. Próbálja újra, hogy onnan folytassa, ahol abbahagyta.</string>
     <string name="core_voice_download_space_error">Nincs elég tárhely az eszközön. Először körülbelül %1$s MB-ot kell felszabadítania.</string>
+    <string name="core_voice_library_failed_online">A billentyűzet offline hangalapú gépelési része nem töltődött le. Ellenőrizze a kapcsolatot, majd próbálja újra.</string>
     <string name="core_voice_model_base_eu_body">Ez a modell azt a nyelvet használja, amelyen gépelsz, ugyanúgy, mint a 40 nyelvű modell. Csak az európai nyelveket fedi le, így a letöltés kisebb.</string>
     <string name="core_voice_model_base_multi_body">Ez a modell egyensúlyt teremt a pontosság és a sebesség között. Lefedi a Whisper által ismert összes nyelvet. Válaszd ezt, ha a Small modell túl lassú.</string>
     <string name="core_voice_model_base_world_body">Ez a modell a beírt nyelvet használja találgatás helyett. A rövid kifejezések sokkal megbízhatóbbak lesznek. Akkor válassza, ha a listája tartalmazza az Ön nyelveit.</string>

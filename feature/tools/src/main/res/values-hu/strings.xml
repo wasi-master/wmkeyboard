@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">Az AI-szolgáltató hibával zárta a választ</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" nem egy a következők közül: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">A(z) „%1$s” nem olyan nyelv, amelyet a fordító ismer. Használjon nyelvkódot, például en, bn vagy fr.</string>
     <string name="ftools_ai_tool_unknown_unit">A(z) „%1$s” nem ismert mértékegység a konverter számára.</string>
     <string name="ftools_ai_tool_weather_no_place">Nem lett megadva helyszín, és a felhasználó sem mentett el egyet az időjárás-eszközben. Kérdezd meg a felhasználót, melyik helyre gondolt.</string>
+    <string name="ftools_mcp_auth_no_pkce">Ennek a szervernek a bejelentkezési szolgáltatása nem kínálja a billentyűzethez szükséges biztonságos bejelentkezést (PKCE).</string>
+    <string name="ftools_mcp_auth_no_registration">Ennek a kiszolgálónak a bejelentkezési szolgáltatása csak az előre regisztrált alkalmazásokat fogadja el. Ha tokeneket vagy kulcsokat ad ki, vegyen fel inkább egyet fejlécként.</string>
+    <string name="ftools_mcp_auth_no_server">Ez a szerver bejelentkezést kér, de a bejelentkezési szolgáltatása nem található.</string>
+    <string name="ftools_mcp_auth_not_needed">Ez a szerver nem kért bejelentkezést. Ha tokent vagy kulcsot szeretne, adja hozzá fejlécként.</string>
+    <string name="ftools_mcp_confirm_title">A szerver kérdezi</string>
     <string name="ftools_mcp_declined">A felhasználó nem engedélyezte ezt a hívást. Ne hívja meg újra ezt az eszközt ebben a válaszban. Válaszoljon nélküle, és mondja el, mit nem tudott megtenni.</string>
     <string name="ftools_mcp_empty">Az eszköz lefutott, de nem küldött vissza semmit.</string>
+    <string name="ftools_mcp_error_needs_input">A kiszolgáló további bevitelt kért, de a billentyűzet még nem tudja megadni.</string>
     <string name="ftools_mcp_error_no_version">Ez a szerver az MCP újabb verzióját használja, mint amit a billentyűzet ismer.</string>
     <string name="ftools_mcp_error_not_mcp">Ez a cím nem MCP-kiszolgálóként válaszolt. Ellenőrizze a címet és a típust.</string>
     <string name="ftools_mcp_error_server">A szerver hibát küldött: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Ehhez a szerverhez be kell jelentkeznie, amit a billentyűzet még nem tud megtenni. Ha a szerver tokeneket vagy kulcsokat ad ki, adjon hozzá egyet fejléc formájában.</string>
+    <string name="ftools_mcp_input_question">A(z) %1$s eszköznek további adatokra van szüksége a felhasználótól, mielőtt befejezhetné a munkát.\n\n      %2$s\n\n      Kérje be ezt a felhasználótól a válaszában, és ne töltse ki saját maga. Miután válaszoltak, hívja meg újra a(z) %1$s eszközt ugyanazokkal az argumentumokkal, kiegészítve a \"_mcp_input\": %3$s paraméterrel, a válaszaikat az értékek helyére illesztve. Ha nemet mondanak, írja a „decline” szót az objektum helyére.</string>
     <string name="ftools_mcp_omitted">[az eszköz olyan tartalmat is visszaküldött, amelyet itt nem tud elolvasni: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Oldal megnyitása a szerverhez</string>
     <string name="ftools_mcp_reason_declined">Nem engedélyezte</string>
     <string name="ftools_mcp_reason_stopped">Leállítva futtatás előtt</string>
     <string name="ftools_mcp_reason_tool_error">Az eszköz hibát jelentett</string>
+    <string name="ftools_mcp_sampling_title">A szerver felkéri a mesterséges intelligenciát az írásra</string>
     <string name="ftools_mcp_stopped">A hívás a futtatás előtt megszakadt.</string>
     <string name="ftools_mcp_tool_error">Az eszköz hibát jelzett: %1$s</string>
     <string name="ftools_mcp_truncated">[a válasz ezen a ponton túl folytatódik, és le lett vágva]</string>

@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data ನ ಅಕ್ಷರಗಳು ಮತ್ತು ನುಡಿಗಟ್ಟುಗಳು, ಸುಮಾರು 4.5 MB. ಚೀವಿಂಗ್ ಎಂಜಿನ್ ಇದರೊಂದಿಗೆ ಪರಿವರ್ತಿಸುತ್ತದೆ; ಅಂತರ್ನಿರ್ಮಿತ ಎಂಜಿನ್ ಇದನ್ನು ಬಳಸುವುದಿಲ್ಲ.</string>
+    <string name="core_input_chewing_pack_title">ಚೂಯಿಂಗ್ ನಿಘಂಟು</string>
     <string name="core_input_cjk_download_error_checksum">ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಫೈಲ್ ಹಾನಿಗೊಳಗಾಗಿದೆ. ಅದರ ಚೆಕ್‌ಸಮ್ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ. ಡೌನ್‌ಲೋಡ್ ಅನ್ನು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="core_input_cjk_download_error_http">ಸರ್ವರ್ HTTP ಸ್ಥಿತಿ %1$s ಅನ್ನು ಹಿಂತಿರುಗಿಸಿದೆ.</string>
     <string name="core_input_cjk_download_error_network">ಡೌನ್‌ಲೋಡ್ ಕೆಲಸ ಮಾಡಲಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">ಅಪ್ಲಿಕೇಶನ್ ಇದನ್ನು %1$d ನಮೂದನ್ನು ಹೊಂದಿರುವ .cin ಟೇಬಲ್ ಎಂದು ಓದಿದೆ. ಕೋಡ್ ಟೈಪ್ ಮಾಡಿ, ನಂತರ ಸಲಹೆ ಪಟ್ಟಿಯಿಂದ ಅಕ್ಷರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.</item>
         <item quantity="other">ಅಪ್ಲಿಕೇಶನ್ ಇದನ್ನು %1$d ನಮೂದುಗಳನ್ನು ಹೊಂದಿರುವ .cin ಟೇಬಲ್ ಎಂದು ಓದಿದೆ. ಕೋಡ್ ಟೈಪ್ ಮಾಡಿ, ನಂತರ ಸಲಹೆ ಪಟ್ಟಿಯಿಂದ ಅಕ್ಷರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">ಅಪ್ಲಿಕೇಶನ್ ಇದನ್ನು %1$d ನಿಯಮದೊಂದಿಗೆ jquery.ime ಇನ್‌ಪುಟ್ ವಿಧಾನವಾಗಿ ಓದಿದೆ. ನೀವು ಟೈಪ್ ಮಾಡಿದಂತೆ ಕೀಗಳು ಪಠ್ಯವನ್ನು ಬರೆಯುತ್ತವೆ.</item>
+        <item quantity="other">ಅಪ್ಲಿಕೇಶನ್ ಇದನ್ನು %1$d ನಿಯಮಗಳೊಂದಿಗೆ jquery.ime ಇನ್‌ಪುಟ್ ವಿಧಾನವಾಗಿ ಓದಿದೆ. ನೀವು ಟೈಪ್ ಮಾಡಿದಂತೆ ಕೀಗಳು ಪಠ್ಯವನ್ನು ಬರೆಯುತ್ತವೆ.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">ಆ್ಯಪ್ ಇದನ್ನು %1$d ನಿಯಮದೊಂದಿಗೆ m17n ಇನ್‌ಪುಟ್ ಮೆಥಡ್ ಎಂದು ಓದಿದೆ. ನೀವು ಟೈಪ್ ಮಾಡುವಾಗ ಕೀಗಳು ಪಠ್ಯವನ್ನು ಬರೆಯುತ್ತವೆ.</item>
         <item quantity="other">ಆ್ಯಪ್ ಇದನ್ನು %1$d ನಿಯಮಗಳೊಂದಿಗೆ m17n ಇನ್‌ಪುಟ್ ಮೆಥಡ್ ಎಂದು ಓದಿದೆ. ನೀವು ಟೈಪ್ ಮಾಡುವಾಗ ಕೀಗಳು ಪಠ್ಯವನ್ನು ಬರೆಯುತ್ತವೆ.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">ಅಪ್ಲಿಕೇಶನ್ ಇದನ್ನು %1$d ನಮೂದಿನೊಂದಿಗೆ Rime ಕೋಡ್ ಟೇಬಲ್ ಎಂದು ಓದಿದೆ. ಕೋಡ್ ಅನ್ನು ಟೈಪ್ ಮಾಡಿ, ನಂತರ ಸಲಹೆ ಸ್ಟ್ರಿಪ್‌ನಿಂದ ಅಕ್ಷರವನ್ನು ಆರಿಸಿ.</item>
         <item quantity="other">ಅಪ್ಲಿಕೇಶನ್ ಇದನ್ನು %1$d ನಮೂದುಗಳೊಂದಿಗೆ Rime ಕೋಡ್ ಟೇಬಲ್ ಎಂದು ಓದಿದೆ. ಕೋಡ್ ಅನ್ನು ಟೈಪ್ ಮಾಡಿ, ನಂತರ ಸಲಹೆ ಸ್ಟ್ರಿಪ್‌ನಿಂದ ಅಕ್ಷರವನ್ನು ಆರಿಸಿ.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc UT ನಿಘಂಟುಗಳಿಂದ ಸುಮಾರು ಎರಡು ಮಿಲಿಯನ್ ಹೆಚ್ಚಿನ ಪದಗಳನ್ನು ಹೊಂದಿರುವ Mozc ನ ನಿಘಂಟು. ವಿಸ್ತೃತವನ್ನು ಆಯ್ಕೆಮಾಡಿದಾಗ Mozc ಎಂಜಿನ್ ಇದರೊಂದಿಗೆ ಪರಿವರ್ತಿಸುತ್ತದೆ.</string>
+    <string name="core_input_mozc_extended_pack_title">ಮೊಜ್ಕ್ ವಿಸ್ತೃತ ನಿಘಂಟು</string>
     <string name="core_input_mozc_pack_subtitle">Mozc ನ ಸ್ವಂತ ಸಿಸ್ಟಮ್ ನಿಘಂಟು, ಅದರ ಸಂಪರ್ಕ ವೆಚ್ಚಗಳು, ಸೆಗ್ಮೆಂಟರ್ ಮತ್ತು ಸಲಹೆ ಫಿಲ್ಟರ್‌ನೊಂದಿಗೆ. Mozc ಎಂಜಿನ್ ಇದರೊಂದಿಗೆ ಪರಿವರ್ತಿಸುತ್ತದೆ; ಅಂತರ್ನಿರ್ಮಿತ ಎಂಜಿನ್ ಇದನ್ನು ಬಳಸುವುದಿಲ್ಲ.</string>
     <string name="core_input_mozc_pack_title">Mozc ನಿಘಂಟು</string>
     <string name="core_input_rime_pack_base_subtitle">ವಿರಾಮಚಿಹ್ನೆಗಳು, ಚಿಹ್ನೆಗಳು, ಪದ-ಆವರ್ತನ ಕೋಷ್ಟಕ ಮತ್ತು ಪ್ರತಿಯೊಂದು RIME ಸ್ಕೀಮಾ ಬಳಸುವ ಸರಳೀಕೃತ ಮತ್ತು ಸಾಂಪ್ರದಾಯಿಕ ಪರಿವರ್ತನೆ. ಮೊದಲ ಸ್ಕೀಮಾದೊಂದಿಗೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">ಜ್ಯುಟ್‌ಪಿಂಗ್ (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME ನ ಸ್ವಂತ ಪಿನ್ಯಿನ್ ಸ್ಕೀಮಾ, ಸ್ಟ್ರೋಕ್ ಸ್ಕೀಮಾದೊಂದಿಗೆ ಇದು ಅಕ್ಷರಗಳನ್ನು ಹುಡುಕುತ್ತದೆ.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, ಕಾನಾ-ಕಂಜಿ ಮಾದರಿ ನರಗಳ ಪರಿವರ್ತನೆ ಚಾಲನೆಯಲ್ಲಿದೆ. CC BY-SA 4.0, ಕೀಟಾ ಮಿವಾ.</string>
+    <string name="core_input_zenz_pack_title">zenz ಮಾದರಿ</string>
     <string name="core_input_zinnia_ja_pack_title">ಜಪಾನೀಸ್ ಕೈಬರಹದ ಮಾಡೆಲ್</string>
     <string name="core_input_zinnia_pack_subtitle">Zinnia ಗಾಗಿ Tegaki ಯೋಜನೆಯ ಮಾದರಿ, ಇದು ML ಕಿಟ್ ಓದದ ಚೈನೀಸ್ ಮತ್ತು ಜಪಾನೀಸ್ ಭಾಷೆಗಳನ್ನು ಓದುವ ಆಫ್‌ಲೈನ್ ಕೈಬರಹ ಗುರುತಿಸುವ ಸಾಧನವಾಗಿದೆ.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">ಸರಳೀಕೃತ ಚೈನೀಸ್ ಕೈಬರಹದ ಮಾದರಿ</string>

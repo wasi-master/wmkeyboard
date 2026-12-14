@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Bir bilgisayarda AltGr tuşunun yazdığı karakterler, aynı tuşlara basılı tutulduğunda yazılır.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Harfler katmanında silme tuşu yoktu. Uygulama bir tane ekledi.</string>
     <string name="core_lang_repair_enter_key_added">Harfler katmanında enter tuşu yoktu. Uygulama bir tane ekledi.</string>
     <string name="core_lang_repair_field_key_deleted">Uygulama, %1$s katmanından bir panel bileşenini sildi. Bileşenler yalnızca bir panel düzeninde çalışır.</string>
+    <string name="core_lang_repair_group_bad_name">%1$s karakter grubu, harfler, rakamlar, _ ve - dışındaki karakterleri içeren bir ada sahip. Uygulama bunu kaldırdı.</string>
+    <string name="core_lang_repair_group_empty">%1$s karakter grubunda karakter yoktu. Uygulama grubu kaldırdı.</string>
+    <string name="core_lang_repair_group_trimmed">%1$s karakter grubunda %2$d karakter vardı. Uygulama ilk %3$d tanesini tutuyor.</string>
+    <string name="core_lang_repair_groups_trimmed">Düzen %1$d karakter grubuna sahipti. Uygulama ilk %2$d tanesini tutuyor.</string>
     <string name="core_lang_repair_key_letters_anchored">%1$s katmanındaki bir tuş %2$s anlamına gelir. Uygulama bunu %3$s olarak yazdı.</string>
     <string name="core_lang_repair_key_letters_dropped">%1$s katmanındaki bir tuş, temsil ettiği harfler olarak %2$s listeledi. Bunlar harf olmadığı için uygulama onu sıradan bir tuş haline getirdi.</string>
     <string name="core_lang_repair_key_span_clamped">%1$s katmanındaki bir tuş %2$d satırı kapsıyordu. Uygulama bunu %3$d satır olacak şekilde ayarladı.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">%1$s katmanındaki bir satırda %2$d tuş vardı. Uygulama ilk %3$d tanesini tutar.</item>
         <item quantity="other">%1$s katmanındaki bir satırda %2$d tuş vardı. Uygulama ilk %3$d tanesini tutar.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">%1$s katmanındaki bazı fazladan satır sayfaları kaldırıldı. Satırları silinmiş, uzun bir tuşa sahip veya sayfanın tuşu yoktu.</string>
     <string name="core_lang_repair_row_scaled">%1$s katmanındaki bir satır %2$s birim genişliğindeydi. Uygulama, satırın sığması için tuşları küçülttü.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s katmanında %2$d satır vardı. Uygulama ilk %3$d tanesini tutuyor.</item>
         <item quantity="other">%1$s katmanında %2$d satır vardı. Uygulama ilk %3$d tanesini tutuyor.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">%1$d yazma kuralı, bir grubu adlandırmayan %2$s öğesini içeriyor. Uygulama kuralı kaldırdı.</string>
+    <string name="core_lang_repair_rule_empty">%1$d yazma kuralının deseni yoktu. Uygulama bunu kaldırdı.</string>
+    <string name="core_lang_repair_rule_no_slot">%1$d yazma kuralı, deseni uyuşmayan %2$s değerini geri yazıyor. Uygulama kuralı kaldırdı.</string>
+    <string name="core_lang_repair_rule_set_unknown">Uygulamanın bu sürümünde %1$s adlı bir kural seti yok. Uygulama bunu düzenden kaldırdı.</string>
+    <string name="core_lang_repair_rule_too_long">%1$d yazma kuralı %2$d karakterden fazlasıyla eşleşti. Uygulama bunu kaldırdı.</string>
+    <string name="core_lang_repair_rule_uneven_map">%1$d yazım kuralı %2$s ile eşleşiyor ve ilk grup ikinciden daha az karakter içeriyor. Uygulama kuralı kaldırdı.</string>
+    <string name="core_lang_repair_rule_unknown_group">%1$d yazma kuralı, düzenin sahip olmadığı %2$s grubunu kullanıyor. Uygulama kuralı kaldırdı.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Düzenin %1$d yazma kuralı vardı. Uygulama ilk %2$d tanesini tutuyor.</item>
+        <item quantity="other">Düzenin %1$d yazma kuralı vardı. Uygulama ilk %2$d tanesini tutuyor.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Harfler katmanında boşluk tuşu yoktu. Uygulama bir tane ekledi.</string>
     <string name="core_lang_repair_unknown_key_deleted">Uygulama, %1$s katmanındaki bir tuşu sildi. \"%2$s\" eylemi bilinmiyor.</string>

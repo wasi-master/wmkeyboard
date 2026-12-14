@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Seva ya Hugging Face haikutuma faili. Msimbo wa hitilafu ni HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Muunganisho ulikatika wakati wa upakuaji. Jaribu tena ili uendelee kutoka pale ulipoishia.</string>
     <string name="core_voice_download_space_error">Hakuna nafasi ya kutosha ya kuhifadhi kwenye kifaa chako. Lazima uweke nafasi ya takriban %1$s MB kwanza.</string>
+    <string name="core_voice_library_failed_online">Sehemu ya kuandika kwa sauti nje ya mtandao ya kibodi haikupakuliwa. Angalia muunganisho, kisha jaribu tena.</string>
     <string name="core_voice_model_base_eu_body">Muundo huu unatumia lugha unayoandika, sawa na muundo wa lugha 40. Unashughulikia lugha za Ulaya pekee, kwa hivyo upakuaji ni mdogo.</string>
     <string name="core_voice_model_base_multi_body">Muundo huu unasawazisha usahihi na kasi. Unashughulikia kila lugha inayojulikana na Whisper. Chagua huu ikiwa muundo mdogo ni wa polepole sana.</string>
     <string name="core_voice_model_base_world_body">Muundo huu unatumia lugha unayoandika badala ya kubahatisha. Misemo mifupi inakuwa ya kutegemewa zaidi. Iteue wakati orodha yake ina lugha zako.</string>

@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">Ваше обнаружение</string>
+    <string name="core_content_clip_entity_custom_tag">СОВПАДЕНИЕ</string>
     <string name="core_content_clip_entity_email_label">Адрес электронной почты</string>
     <string name="core_content_clip_entity_email_tag">ЭЛ. ПОЧТА</string>
     <string name="core_content_clip_entity_otp_label">Одноразовый код</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">Моноширинный</string>
     <string name="core_content_selection_macro_chat_strike">Зачеркнутый</string>
     <string name="core_content_selection_macro_colour">Цвет</string>
+    <string name="core_content_selection_macro_convert_script">Конвертировать скрипт</string>
     <string name="core_content_selection_macro_copy">Копировать</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">Цифры</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">Поделиться</string>
     <string name="core_content_selection_macro_sms">Сообщение</string>
     <string name="core_content_selection_macro_snippet">Фрагмент</string>
+    <string name="core_content_selection_macro_stats">Количество</string>
     <string name="core_content_selection_macro_strip_trackers">Удалить трекеры</string>
     <string name="core_content_selection_macro_switch_script">Переключить алфавит</string>
     <string name="core_content_selection_macro_time_zones">Часовые пояса</string>

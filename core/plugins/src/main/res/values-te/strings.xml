@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">ఆ ప్లగిన్ ఇకపై ఆ చర్యను కలిగి ఉండదు.</string>
+    <string name="core_plugins_error_no_preview">ఈ ప్లగిన్ ఈ ఫైల్‌ను చూపించలేదు.</string>
     <string name="core_plugins_error_no_render">ఈ ప్లగిన్‌కు render() ఫంక్షన్ లేదు.</string>
     <string name="core_plugins_error_no_transform">ఈ ప్లగిన్‌లో transform() ఫంక్షన్ లేదు.</string>
     <string name="core_plugins_error_not_installed">ఆ ప్లగిన్ ఇన్‌స్టాల్ చేయబడలేదు.</string>
     <string name="core_plugins_error_not_ready">ప్లగిన్‌లు ఇంకా డౌన్‌లోడ్ అవుతున్నాయి. కొద్దిసేపు తరువాత ప్రయత్నించండి.</string>
+    <string name="core_plugins_error_preview_unreadable">ఫైల్‌ను చదవలేకపోయింది.</string>
+    <string name="core_plugins_error_provider_too_long">ప్లగిన్ సమాధానం చాలా పొడవుగా ఉంది.</string>
+    <string name="core_plugins_error_provider_unreadable">ప్లగిన్ సమాధానాన్ని చదవలేకపోయింది.</string>
+    <string name="core_plugins_error_runtime_failed_online">ప్లగిన్ రన్‌టైమ్ డౌన్‌లోడ్ కాలేదు. కనెక్షన్‌ని తనిఖీ చేసి, మళ్లీ ప్రయత్నించండి.</string>
     <string name="core_plugins_error_script_failed">స్క్రిప్ట్ విఫలమైంది.</string>
     <string name="core_plugins_error_script_missing">ఆ ప్లగిన్ కోసం స్క్రిప్ట్ లేదు.</string>
     <string name="core_plugins_error_turned_off">ఆ ప్లగిన్ ఆఫ్ చేయబడింది.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">ఈ ప్లగిన్ దాని సెట్టింగ్‌లలో మీరు టైప్ చేసిన సర్వర్ మీ స్థానిక నెట్‌వర్క్‌లో ఉన్నప్పుడు ఆ సర్వర్‌కి కనెక్ట్ కావచ్చు: 192.168.1.20 వంటి చిరునామా, ఒక పదపు పేరు లేదా .local, .lan లేదా .home.arpaతో ముగిసే పేరు. ఇది అక్కడ సాధారణ httpని ఉపయోగించగలదు మరియు సాధారణ httpలో ఆ నెట్‌వర్క్‌లోని ఎవరైనా పాస్‌వర్డ్‌లు మరియు టోకెన్‌లతో సహా ఏమి పంపారో చదవగలరు.</string>
     <string name="core_plugins_permission_network_warning">ఈ ప్లగిన్ అది జాబితా చేసే వెబ్‌సైట్‌లకు డేటాను పంపగలదు మరియు ఆ వెబ్‌సైట్‌లు మీ IP చిరునామాను చూడగలవు. మీరు ప్లగిన్‌కు ఇచ్చే ఏదైనా, అది అక్కడికి పంపగలదు.</string>
     <string name="core_plugins_permission_notifications_label">నోటిఫికేషన్లను చూపు</string>
+    <string name="core_plugins_permission_previews_label">కీబోర్డ్ ఫైల్ మేనేజర్‌లో మీరు దానితో తెరిచిన ఫైల్‌ను చూపించడానికి చదవండి</string>
     <string name="core_plugins_permission_reminders_label">మీరు సెట్ చేసిన సమయాల్లో రిమైండర్‌లను చూపండి</string>
     <string name="core_plugins_permission_scan_label">కీబోర్డ్ QR కోడ్ మరియు టెక్స్ట్ స్కాన్నర్‌లను తెరవండి</string>
     <string name="core_plugins_permission_selection_label">మీరు ఎంచుకున్న చర్యలలో దేనినైనా నొక్కినప్పుడు, మీరు ఎంచుకున్న వచనాన్ని మార్చండి</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s” ఎంచుకున్న టెక్స్ట్ కోసం చర్యలను జోడిస్తుంది కానీ దాన్ని మార్చడానికి అనుమతి కోరదు.</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” %2$d KB కంటే పెద్దదిగా ఉంది.</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s” యొక్క ఐడీ లేరు, పునరావృతమైంది లేదా చెల్లదు. యాక్షన్ ఐడీ అనేది గరిష్టంగా 32 చిన్న అక్షరాలు, సంఖ్యలు, డాష్‌లు మరియు అండర్‌స్కోర్‌లను కలిగి ఉంటుంది.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” ఫైల్ రకాలు లేకుండా, అది సృష్టించే ఎక్స్‌టెన్షన్‌తో లేదా స్విచ్‌లు లేదా ఎంపికలు కాని ఆప్షన్‌లతో ఫైల్ కన్వర్టర్‌ను అందిస్తుంది.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s”లో చెల్లుబాటు కాని UTF-8 వచన స్క్రిప్ట్ ఉంది.</string>
     <string name="core_plugins_reject_bad_host">“%2$s” WM కీబోర్డ్ యొక్క ఈ వెర్షన్ అనుమతించలేని వెబ్‌సైట్‌ను జాబితా చేస్తుంది: “%1$s”. వెబ్‌సైట్‌లు api.example.com లేదా *.example.com వంటి పేర్లను కలిగి ఉంటాయి.</string>
     <string name="core_plugins_reject_bad_id">ఈ ప్లగిన్ ఐడి చెల్లుబాటు కాదు. ఐడి 3 నుండి 64 అక్షరాల పొడవు ఉండాలి. ఐడిలో చిన్న అక్షరాలు, సంఖ్యలు, చుక్కలు, డాష్‌లు మరియు అండర్‌స్కోర్‌లు ఉండవచ్చు.</string>
     <string name="core_plugins_reject_bad_locale">“%1$s” కీబోర్డ్ చదవలేని అనువాద ఫైల్‌ను కలిగి ఉంది: %2$s. locales/ క్రింద ఉన్న ప్రతి ఫైల్ bn.json లేదా pt-BR.json వంటి భాషా ట్యాగ్‌ అయి ఉండాలి, ఇది గరిష్టంగా 64 KB ఉండే టెక్స్ట్ యొక్క JSON ఆబ్జెక్ట్‌ను కలిగి ఉంటుంది.</string>
     <string name="core_plugins_reject_bad_module">WM కీబోర్డ్ యొక్క ఈ వెర్షన్ లోడ్ చేయలేని ఫైల్‌ను “%1$s” కలిగి ఉంది.</string>
+    <string name="core_plugins_reject_bad_preview">“%1$s” ఐడి లేదా ఫైల్ రకాలు లేకుండా ఫైల్ ప్రివ్యూను జాబితా చేస్తుంది, ఒకదాన్ని పునరావృతం చేస్తుంది లేదా 16 కంటే ఎక్కువ జాబితా చేస్తుంది.</string>
+    <string name="core_plugins_reject_bad_provider">\"%1$s\" ఈ వెర్షన్‌కు తెలియని జాబితా కోసం ప్రొవైడర్‌ను అందిస్తుంది, ఒకదాన్ని పునరావృతం చేస్తుంది లేదా ఎనిమిది కంటే ఎక్కువ అందిస్తుంది.</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” దాని కీ లేదా లేబుల్ లేని సెట్టింగ్‌ని కలిగి ఉంది, కీని పునరావృతం చేస్తుంది లేదా ఈ వెర్షన్ డ్రా చేయలేని రకాన్ని కలిగి ఉంది.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” ఈ సంస్కరణ చదవలేని సింటాక్స్ కలరింగ్‌ని జోడిస్తుంది: ఫైల్ రకాలు లేని గ్రామర్, కంపైల్ చేయని ఎక్స్‌ప్రెషన్ లేదా 16 కంటే ఎక్కువ.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” చెల్లని టూల్ కీవర్డ్‌ని కలిగి ఉంది. కీవర్డ్ గరిష్టంగా 16 చిన్న అక్షరాలు మరియు సంఖ్యలను కలిగి ఉంటుంది.</string>
     <string name="core_plugins_reject_empty_script">“%1$s” ఖాళీ స్క్రిప్ట్‌ను కలిగి ఉంది.</string>
     <string name="core_plugins_reject_lua">“%1$s” లూవాలో వ్రాయబడింది, WM కీబోర్డ్ దీన్ని ఇకపై రన్ చేయదు. దీని పైథాన్ వెర్షన్ కోసం వెతకండి.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” ఏ వెర్షన్ అనేది చెప్పడం లేదు.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s”కి ప్యానెల్ మరియు చర్యలు ఏవీ లేవు, కాబట్టి అది చేయడానికి ఏమీ లేదు.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” “%1$s”ని కోరుతుంది, దీన్ని API 5 కోసం వ్రాసిన ప్లగిన్‌లు మాత్రమే ఉపయోగించగలవు.</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s” ఫైల్ ప్రివ్యూలను చూపుతుంది కానీ ప్రివ్యూల అనుమతిని అడగదు.</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s” ప్రివ్యూల అనుమతిని కోరుతుంది కానీ ఫైల్ ప్రివ్యూలను ఏవీ జాబితా చేయదు.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” స్క్రిప్ట్ %2$d KB కంటే పెద్దదిగా ఉంది.</string>
     <string name="core_plugins_reject_selection_without_actions">మీరు ఎంచుకున్న వచనాన్ని మార్చమని \"%1$s\" అడుగుతుంది కానీ ఎలాంటి చర్యలను జోడించదు.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” 16 కంటే ఎక్కువ చర్యలను జోడిస్తుంది.</string>
@@ -96,10 +110,12 @@
     <string name="core_plugins_ui_repair_bad_shape">ఒక డ్రాయింగ్‌లో యాప్ గీయలేని ఆకారం ఉంది.</string>
     <string name="core_plugins_ui_repair_no_type">ఒక విడ్జెట్ అది ఏ రకమైనదో చెప్పలేదు.</string>
     <string name="core_plugins_ui_repair_not_a_widget">విడ్జెట్ జాబితాలో విడ్జెట్ కానిది ఏదో ఉంది.</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s” ఫైల్ ప్రివ్యూలో మాత్రమే పనిచేస్తుంది.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">ట్యాబ్ స్ట్రిప్‌లో పేజీలు లేవు.</string>
     <string name="core_plugins_ui_repair_text_budget">ఈ ప్లగిన్ చాలా ఎక్కువ వచనాన్ని డ్రా చేయమని అడిగింది. యాప్ కొన్నింటిని వదిలివేసింది.</string>
     <string name="core_plugins_ui_repair_text_shortened">కొంత టెక్స్ట్ డ్రా చేయడానికి చాలా పొడవుగా ఉంది. యాప్ దాన్ని కుదించింది.</string>
     <string name="core_plugins_ui_repair_too_deep">కొన్ని విడ్జెట్‌లు డ్రా చేయడానికి వీలులేనంత లోతుగా ఉన్నాయి.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">చూపిన %1$d కంటే ఒక టేబుల్‌లో ఎక్కువ కాలమ్‌లు ఉన్నాయి.</string>
     <string name="core_plugins_ui_repair_too_many_options">మొదటి %1$d ఎంపికలు మాత్రమే చూపబడ్డాయి.</string>
     <string name="core_plugins_ui_repair_too_many_points">ఒక చార్ట్‌లో చాలా ఎక్కువ పాయింట్లు ఉన్నాయి. మొదటి %1$d మాత్రమే గీయబడ్డాయి.</string>
     <string name="core_plugins_ui_repair_too_many_series">చార్ట్‌లో చాలా లైన్లు ఉన్నాయి. మొదటి %1$d మాత్రమే గీయబడ్డాయి.</string>

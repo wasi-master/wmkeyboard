@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">Generátor nálepiek sa nepodarilo stiahnuť. Skontrolujte pripojenie a skúste to znova.</string>
     <string name="core_intel_languagetool_error_account">Služba LanguageTool neprijala používateľské meno a kľúč API (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">Modelu došla pamäť alebo zlyhal. Vyberte menší model.</string>
     <string name="core_intel_llm_engine_error_npu">Model na NPU zlyhal. Ďalší pokus použije GPU alebo CPU. Dlhý text môže byť pre NPU zostavenie modelu príliš veľa.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">Vo vašom telefóne je len zostava NPU tohto modelu a spustiť ju môže iba NPU. Nastavte výpočty (Compute) na NPU alebo si v nastaveniach stiahnite štandardnú zostavu modelu.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">Zostava NPU tohto modelu sa vo vašom telefóne nespustila. Bola vytvorená pre Neuron %1$s od MediaTek a NPU tohto telefónu používa Neuron %2$s, takže tu nemôže bežať na NPU. Ak chcete model používať na GPU alebo CPU, stiahnite si jeho štandardnú zostavu v nastaveniach.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">Verzia tohto modelu pre NPU sa vo vašom telefóne nespustila. Ak chcete model používať v grafickom alebo hlavnom procesore (GPU alebo CPU), stiahnite si v nastaveniach jeho štandardnú verziu.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">NPU časť klávesnice nie je pripravená. Ak sa sťahuje, skúste to o chvíľu znova. Ak chcete teraz použiť GPU alebo CPU, stiahnite si štandardnú verziu modelu v nastaveniach.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">Ak chcete teraz použiť GPU alebo CPU, stiahnite si štandardnú verziu modelu v nastaveniach.</string>
     <string name="core_intel_llm_engine_error_template">Šablónu chatu tohto modelu sa nepodarilo prečítať. Skúste iný súbor GGUF daného modelu.</string>
     <string name="core_intel_llm_engine_error_too_long">Text je pre tento model príliš dlhý. Použite kratší text alebo zvýšte veľkosť kontextu v nastaveniach.</string>
     <string name="core_intel_llm_engine_error_vision">Tento model nedokáže čítať obrázky. Gemma 4 to dokáže.</string>
+    <string name="core_intel_llm_litert_unavailable">Toto zostavenie spúšťa iba modely GGUF. Vyberte model GGUF v časti AI v zariadení.</string>
     <string name="core_intel_llm_llama_missing">Táto verzia nedokáže spustiť modely GGUF: chýba súčasť llama.cpp.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">Malý model natrénovaný na uvažovaní DeepSeek R1. Pred odpoveďou premýšľa, čo ho robí pomalým pri rýchlych úpravách.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">Malý model Gemma z predchádzajúcej generácie. Má dobrú kvalitu a kontext 4K tokenov.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Najmenší model Gemma od Googlu. Je rýchly na všetkých zariadeniach.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">Najnovšia generácia Gemma. Poskytuje špičkovú kvalitu priamo vo vašom zariadení.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">Najväčší model. Píše najlepšie, ale vyžaduje výkonné zariadenie.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">Malý model Gemma z predchádzajúcej generácie. Pre tento súbor nie je potrebný token Hugging Face.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Model od Liquid AI vytvorený pre telefóny. Odpovedá rýchlo a na svoju veľkosť píše dobre.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Najmenší model od Liquid AI. Je rýchly na základnom zariadení a vhodný na krátke prepisy.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Malý Llama od Meta. Píše jasnou angličtinou a dobre nasleduje pokyny.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">Malý model, ktorý číta obrázky a tiež text na snímkach obrazovky. Samotná čítačka obrázkov vyžaduje veľké sťahovanie.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Malý model od spoločnosti Mistral. Píše dobre v európskych jazykoch a dokáže čítať obrázky. Vyžaduje špičkové zariadenie.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">Dobre číta obrázky a snímky obrazovky, aj text v nich. Vyžaduje si výkonné zariadenie. Jeho licencia povoľuje iba výskumné použitie.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">Novší stredne veľký model, ktorý pred odpoveďou premýšľa. Vyžaduje zariadenie strednej triedy.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">Menší model Qwen3-VL. Dokáže čítať obrázky a snímky obrazovky na zariadení strednej triedy.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">Číta obrázky a snímky obrazovky, vrátane textu v nich, a dobre píše. Vyžaduje špičkové zariadenie.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">Malý a rýchly. Je vhodný na rýchle prepisy na základnom zariadení.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">Veľmi malý model, ktorý dokáže čítať obrázky. Opisuje obrázok, ale často nesprávne prečíta text na snímke obrazovky.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">Opätovné trénovanie modelu Gemma 4 E4B od spoločnosti NVIDIA na dodržiavanie pokynov a používanie nástrojov. Iba text a vyžaduje výkonné zariadenie.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">Malý model Phi od Microsoftu. Na svoju veľkosť píše a uvažuje dobre, ale vyžaduje výkonné zariadenie.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">Všeobecný model, ktorý sa stále zmestí na základné zariadenie.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">Jasne inteligentnejší ako modely pod 1B. Vyžaduje zariadenie strednej triedy.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">Nedávny malý model. Kvalita je na svoju veľkosť vysoká.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">Veľmi malý a rýchly. Je dobrý na rýchle prepísanie, ale uvažovanie je obmedzené.</string>
     <string name="core_intel_llm_module_confirm">Služba Google Play vyžaduje váš súhlas pred stiahnutím časti umelej inteligencie pre klávesnicu. Otvorte nastavenia klávesnice WM Keyboard a zobrazí sa výzva.</string>
     <string name="core_intel_llm_module_downloading">AI časť klávesnice sa sťahuje z Google Play. Skúste to o chvíľu znova.</string>
+    <string name="core_intel_llm_module_downloading_sized">AI časť klávesnice sa sťahuje: %1$s z %2$s. Skúste to znova, keď sa sťahovanie dokončí.</string>
+    <string name="core_intel_llm_module_failed">Služba Google Play nemohla stiahnuť časť klávesnice s umelou inteligenciou (chyba %1$d). Skontrolujte pripojenie a voľné miesto a skúste to znova. Zostava z GitHubu ju obsahuje bez služby Play.</string>
     <string name="core_intel_llm_module_restart">Inštalácia súčasti AI bola práve dokončená. Ak ju chcete používať, zatvorte a znova otvorte klávesnicu.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-bitové, v najjednoduchšom usporiadaní. Je to 4-bitový súbor, ktorý dokáže spustiť Snapdragon NPU. Na procesore alebo grafickej karte funguje o niečo horšie ako Q4_K_M, ktoré má približne rovnakú veľkosť.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, natrénovaný spoločnosťou Liquid AI pre tento formát, takže si zachováva viac kvality modelu ako obyčajný Q4_0. Ide o 4-bitový súbor, ktorý dokáže spustiť Snapdragon NPU.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-bitové, s väčším množstvom zachovaných detailov tam, kde na tom najviac záleží. Najlepšia kvalita vzhľadom na veľkosť na procesore a grafickej karte a bežná voľba. Pri výpočtoch pomocou NPU beží na procesore.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-bitové, blízke pôvodnému modelu. Približne dvakrát väčšie ako 4-bitový súbor a pomalšie na CPU. NPU Snapdragon ho dokáže spustiť.</string>
     <string name="core_intel_llm_tier_experimental_label">Experimentálne</string>
     <string name="core_intel_llm_tier_recommended_label">Odporúčané</string>
     <string name="core_intel_llm_tier_untested_label">Netestované</string>
+    <string name="core_intel_nano_error_background">Gemini Nano odpovedá iba vtedy, keď je obrazovka klávesnice WM otvorená v popredí. Zostaňte na tejto obrazovke, kým sa odpoveď dokončí.</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano je zaneprázdnený. Skúste to znova o chvíľu.</string>
+    <string name="core_intel_nano_error_other">Gemini Nano nedokázalo odpovedať (chyba AICore %1$d).</string>
+    <string name="core_intel_nano_error_quota">Systém Android momentálne obmedzil počet odpovedí Gemini Nano pre túto aplikáciu. Skúste to neskôr.</string>
+    <string name="core_intel_nano_error_space">Nie je dostatok voľného miesta na stiahnutie modelu Gemini Nano.</string>
+    <string name="core_intel_nano_error_too_large">Táto správa je pre Gemini Nano príliš dlhá. Skráťte ju alebo začnite nový chat.</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano nie je k dispozícii v tomto telefóne.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano vyžaduje novší Android AICore. Aktualizujte AICore v Obchode Play a skúste to znova.</string>
+    <string name="core_intel_npu_runtime_failed_online">Časť NPU klávesnice sa stiahla neúspešne. Skontrolujte pripojenie a skúste to znova.</string>
     <string name="core_intel_ocr_download_error_http">Server GitHub neodoslal súbor. Kód chyby je HTTP %1$s.</string>
     <string name="core_intel_ocr_download_error_interrupted">Počas sťahovania bolo spojenie prerušené. Skúste to znova.</string>
     <string name="core_intel_ocr_download_error_mismatch">Stiahnutý súbor nie je očakávaný. Skúste to znova.</string>

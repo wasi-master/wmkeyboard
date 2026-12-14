@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Znaki i zwroty z libchewing-data, około 4,5 MB. Silnik Chewing konwertuje za ich pomocą; wbudowany silnik z nich nie korzysta.</string>
+    <string name="core_input_chewing_pack_title">Słownik Chewing</string>
     <string name="core_input_cjk_download_error_checksum">Pobrany plik jest uszkodzony. Jego suma kontrolna nie zgadza się. Spróbuj pobrać ponownie.</string>
     <string name="core_input_cjk_download_error_http">Serwer zwrócił kod stanu HTTP %1$s.</string>
     <string name="core_input_cjk_download_error_network">Pobieranie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Aplikacja odczytała to jako tabelę .cin z %1$d wpisem. Wpisz kod, a następnie wybierz znak z paska sugestii.</item>
         <item quantity="other">Aplikacja odczytała to jako tabelę .cin z %1$d wpisami. Wpisz kod, a następnie wybierz znak z paska sugestii.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Aplikacja odczytała to jako metodę wprowadzania jquery.ime z %1$d regułą. Klawisze wpisują tekst podczas pisania.</item>
+        <item quantity="other">Aplikacja odczytała to jako metodę wprowadzania jquery.ime z %1$d regułami. Klawisze wpisują tekst podczas pisania.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Aplikacja odczytała to jako metodę wprowadzania m17n z %1$d regułą. Klawisze wpisują tekst podczas pisania.</item>
         <item quantity="other">Aplikacja odczytała to jako metodę wprowadzania m17n z %1$d regułami. Klawisze wpisują tekst podczas pisania.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Aplikacja odczytała to jako tabelę kodów Rime z %1$d wpisem. Wpisz kod, a następnie wybierz znak z paska sugestii.</item>
         <item quantity="other">Aplikacja odczytała to jako tabelę kodów Rime z %1$d wpisami. Wpisz kod, a następnie wybierz znak z paska sugestii.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Słownik Mozc z około dwoma milionami dodatkowych słów ze słowników Mozc UT. Silnik Mozc używa go do konwersji, gdy wybrano opcję Rozszerzony.</string>
+    <string name="core_input_mozc_extended_pack_title">Rozszerzony słownik Mozc</string>
     <string name="core_input_mozc_pack_subtitle">Własny słownik systemowy Mozc wraz z kosztami połączeń, segmentatorem i filtrem sugestii. Silnik Mozc konwertuje za jego pomocą; wbudowany silnik go nie używa.</string>
     <string name="core_input_mozc_pack_title">Słownik Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">Interpunkcja, symbole, tabela częstotliwości słów oraz konwersja uproszczona i tradycyjna, których używa każdy schemat RIME. Pobierane z pierwszym schematem.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">Własny schemat Pinyin dla RIME, wraz ze schematem kresek do wyszukiwania znaków.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, model konwersji kana-kanji Neural działa. CC BY-SA 4.0, autorstwa Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">model zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Model pisma odręcznego japońskiego</string>
     <string name="core_input_zinnia_pack_subtitle">Model projektu Tegaki dla zinnia, offline\'owego rozpoznawania pisma odręcznego, który odczytuje język chiński i japoński tam, gdzie ML Kit tego nie robi.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Model pisma ręcznego dla chińskiego uproszczonego</string>

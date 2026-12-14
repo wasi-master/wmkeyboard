@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">שרת Hugging Face לא שלח את הקובץ. קוד השגיאה הוא HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">החיבור הופסק במהלך ההורדה. נסה שוב כדי להמשיך מהמקום שבו הוא נעצר.</string>
     <string name="core_voice_download_space_error">אין מספיק שטח אחסון במכשיר שלך. עליך לפנות כ-%1$s מ\"ב תחילה.</string>
+    <string name="core_voice_library_failed_online">רכיב הקלדת הקול הלא-מקוון של המקלדת לא ירד. בדוק את החיבור ולאחר מכן נסה שוב.</string>
     <string name="core_voice_model_base_eu_body">מודל זה משתמש בשפה שבה אתה מקליד, בדומה למודל 40 השפות. הוא מכסה רק שפות אירופאיות, לכן ההורדה קטנה יותר.</string>
     <string name="core_voice_model_base_multi_body">מודל זה מאזן בין דיוק למהירות. הוא מכסה כל שפה ש-Whisper מכיר. בחר בו אם המודל הקטן איטי מדי.</string>
     <string name="core_voice_model_base_world_body">מודל זה משתמש בשפה שבה אתה מקליד במקום לנחש. ביטויים קצרים הופכים לאמינים הרבה יותר. בחר בו כאשר הרשימה שלו כוללת את השפות שלך.</string>

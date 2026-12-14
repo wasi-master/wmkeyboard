@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Teikna emoji með því núna?</string>
     <string name="faddons_apply_icon_pack_question">Nota táknmyndirnar á lyklaborðinu núna?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Þessi viðbót er stærri en %1$d MB mörkin fyrir þessa tegund.</string>
     <string name="faddons_error_no_words">Forritið gat ekki lesið nein orð úr þeirri skrá.</string>
     <string name="faddons_error_not_a_plugin">Sú skrá er ekki WM lyklaborðsviðbót.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d sniðmát var skildu eftir. Skrá þess vantar í pakkan eða hefur ekkert textalag.</item>
+        <item quantity="other">%1$d sniðmát voru skildu eftir. Skrár þeirra vantar í pakkan eða hafa ekkert textalag.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">Þessi orðabók tilgreinir ekki hvaða tungumáli hún tilheyrir.</string>
     <string name="faddons_install_error_dictionary_not_saved">Forritið gat ekki vistað orðabókina.</string>
+    <string name="faddons_install_error_dyn_pack_failed">Forritið gat ekki vistað kraftmikla límmiðapakkan.</string>
     <string name="faddons_install_error_icon_pack_unreadable">Forritið gat ekki lesið táknmyndapakkann.</string>
     <string name="faddons_install_error_keywords_no_language">Þessi pakki segir ekki til um hvaða tungumál hann er fyrir.</string>
     <string name="faddons_install_error_keywords_not_saved">Forritið gat ekki vistað lykilorðapakkann.</string>
     <string name="faddons_install_error_keywords_too_large">Þessi leitarorðapakki er of stór til að flytja inn.</string>
+    <string name="faddons_install_error_no_dyn_templates">Sú skrá inniheldur engin virk límmiðasniðmát. Sniðmát er Lottie-hreyfimynd með textalagi.</string>
     <string name="faddons_install_error_no_keywords">Forritið gat ekki lesið nein emoji-leitarorð úr þeirri skrá.</string>
     <string name="faddons_install_error_no_stickers">Forritið gat ekki lesið neina límmiða úr þeim pakka. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Skráin er ekki WM lyklaborðsuppsetning.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Þessi bútapakki er tómur.</string>
     <string name="faddons_install_error_sound_pack_read">Forritið getur ekki lesið þennan hljóðpakka.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">Forritið gat ekki lesið límmiðapakkann.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Þú hefur náð hámarksfjölda kvikra límmiðapaka.</string>
     <string name="faddons_install_error_too_many_fonts">Þú hefur náð hámarksfjölda uppsettra leturgerða.</string>
     <string name="faddons_install_error_too_many_icon_packs">Þú hefur náð hámarksfjölda táknmyndapakka.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">Forritið gat ekki lesið nein orð úr þeim pakka.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Sú skrá er ekki orðaforðapakki.</string>
     <string name="faddons_install_error_vocab_too_large">Þessi orðaforðapakki er stærri en forritið leyfir.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Sú skrá er ekki virkur límmiðapakki.</string>
     <string name="faddons_preview_error_no_preview">Forritið getur ekki forskoðað þessa viðbót.</string>
     <string name="faddons_preview_error_not_espanso_pack">Skráin er ekki Espanso pakki eða samsvörunarskrá.</string>
     <string name="faddons_preview_error_not_keyword_pack">Sú skrá er ekki emoji-lykilorðapakki.</string>

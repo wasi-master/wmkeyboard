@@ -7,4 +7,11 @@
     <string name="ime_gif_need_key_body">GIF-verktyget behöver en API-nyckel från KLIPY eller GIPHY. Båda nycklarna är gratis. Lägg till en nyckel i inställningarna för detta verktyg.</string>
     <string name="ime_sticker_need_key_body">Klistermärkesverktyget behöver en API-nyckel från KLIPY eller GIPHY. Båda nycklarna är gratis. Lägg till en nyckel i inställningarna för detta verktyg.</string>
     <string name="ime_sticker_no_packs_empty">Inga klistermärkepaket än. Skapa ett paket i inställningarna. Du kan också trycka och hålla ned ett klistermärke från KLIPY eller GIPHY för att spara det här.</string>
+    <string name="ime_clock_tile_all_at_work">alla på arbetet</string>
+    <string name="ime_files_title_many">Välj filer</string>
+    <string name="ime_files_title_one">Välj en fil</string>
+    <string name="ime_plugin_action_settings">Inställningar och behörigheter</string>
+    <string name="ime_send_source_field">Fält</string>
+    <string name="ime_translate_offline_build_error">Den här offline-versionen kan inte översätta på den här telefonen: dess ena motor, Firefox Translations, behöver en 64-bitars telefon med Android 9 eller senare. Installera standardversionen för att översätta.</string>
+    <string name="ime_wmpass_password">Lösenord</string>
 </resources>

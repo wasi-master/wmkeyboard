@@ -150,6 +150,10 @@ class PullTest(unittest.TestCase):
         self.assertEqual(self.strings(self.PLAY)["a"], r"Sechs Ziffern: \\d{6}")
         self.assertEqual(self.strings(self.PLAY)["b"], r"Für \\\\nas")
 
+    def test_an_apostrophe_play_escaped_is_escaped_once(self):
+        self.pull(a=("Apple", "GIF\\'s"), b=("Bee", "Biene"), c=("Cat", "Katze"))
+        self.assertEqual(self.strings(self.PLAY)["a"], r"GIF\'s")
+
     def test_a_string_that_moved_module_keeps_its_translation(self):
         self.write("values/strings.xml", xml(a="Apple", b="Bee"))
         self.write(self.PLAY, xml(a="Apfel", b="Biene", c="Hauskatze"))

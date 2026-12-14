@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Piešti jaustukus su juo dabar?</string>
     <string name="faddons_apply_icon_pack_question">Naudoti šio pakuotės piktogramas klaviatūroje dabar?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Šis priedas yra didesnis nei %1$d MB limitas jo tipui.</string>
     <string name="faddons_error_no_words">Programai nepavyko nuskaityti jokių žodžių iš to failo.</string>
     <string name="faddons_error_not_a_plugin">Šis failas nėra „WM Keyboard“ papildinys.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d šablonas buvo praleistas. Jo failo trūksta rinkinyje arba jis neturi teksto sluoksnio.</item>
+        <item quantity="other">%1$d šablonai buvo praleisti. Jų failų trūksta rinkinyje arba jie neturi teksto sluoksnio.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">Šiame žodyne nenurodyta, kuriai kalbai jis skirtas.</string>
     <string name="faddons_install_error_dictionary_not_saved">Programai nepavyko išsaugoti žodyno.</string>
+    <string name="faddons_install_error_dyn_pack_failed">Programėlė negalėjo išsaugoti dinaminio lipdukų paketo.</string>
     <string name="faddons_install_error_icon_pack_unreadable">Programa negalėjo nuskaityti piktogramų paketo.</string>
     <string name="faddons_install_error_keywords_no_language">Šiame rinkinyje nenurodyta, kuriai kalbai jis skirtas.</string>
     <string name="faddons_install_error_keywords_not_saved">Programai nepavyko išsaugoti raktažodžių paketo.</string>
     <string name="faddons_install_error_keywords_too_large">Šis raktažodžių paketas yra per didelis importuoti.</string>
+    <string name="faddons_install_error_no_dyn_templates">Šiame faile nėra jokių dinamines lipdukų šablonų. Šablonas yra „Lottie“ animacija su teksto sluoksniu.</string>
     <string name="faddons_install_error_no_keywords">Programa negalėjo nuskaityti jokių jaustukų raktažodžių iš to failo.</string>
     <string name="faddons_install_error_no_stickers">Programai nepavyko nuskaityti jokių lipdukų iš to paketo. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Šis failas nėra „WM Keyboard“ išdėstymas.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Tas fragmentų rinkinys yra tuščias.</string>
     <string name="faddons_install_error_sound_pack_read">Programa negali nuskaityti šio garso paketo.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">Programėlė negalėjo nuskaityti lipdukų paketo.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Pasiekėte maksimalų dinaminių lipdukų paketų skaičių.</string>
     <string name="faddons_install_error_too_many_fonts">Pasiekėte maksimalų įdiegtų šriftų skaičių.</string>
     <string name="faddons_install_error_too_many_icon_packs">Pasiekėte maksimalų piktogramų paketų skaičių.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">Programai nepavyko nuskaityti jokių žodžių iš to paketo.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Šis failas nėra žodyno paketas.</string>
     <string name="faddons_install_error_vocab_too_large">Šis žodyno paketas yra didesnis nei leidžia programėlė.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Šis failas nėra dinaminis lipdukų paketas.</string>
     <string name="faddons_preview_error_no_preview">Programa negali peržiūrėti šio priedo.</string>
     <string name="faddons_preview_error_not_espanso_pack">Šis failas nėra „Espanso“ paketas ar atitikmenų failas.</string>
     <string name="faddons_preview_error_not_keyword_pack">Šis failas nėra jaustukų raktinių žodžių paketas.</string>

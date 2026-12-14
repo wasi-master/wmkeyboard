@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data의 문자 및 어구, 약 4.5MB. Chewing 엔진은 이를 사용하여 변환하며, 내장 엔진은 이를 사용하지 않습니다.</string>
+    <string name="core_input_chewing_pack_title">Chewing 사전</string>
     <string name="core_input_cjk_download_error_checksum">다운로드한 파일이 손상되었습니다. 체크섬이 일치하지 않습니다. 다시 다운로드해 보세요.</string>
     <string name="core_input_cjk_download_error_http">서버가 HTTP 상태 %1$s을(를) 반환했습니다.</string>
     <string name="core_input_cjk_download_error_network">다운로드에 실패했습니다. 네트워크 연결을 확인하고 다시 시도하세요.</string>
@@ -61,6 +65,10 @@
         <item quantity="one">앱이 이를 %1$d개의 항목이 포함된 .cin 테이블로 읽었습니다. 코드를 입력한 다음 제안 스트립에서 문자를 선택하세요.</item>
         <item quantity="other">앱이 이를 %1$d개의 항목이 포함된 .cin 테이블로 읽었습니다. 코드를 입력한 다음 제안 스트립에서 문자를 선택하세요.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">앱이 이를 %1$d개의 규칙을 가진 jquery.ime 입력기로 인식했습니다. 키를 누르면 입력하는 대로 텍스트가 작성됩니다.</item>
+        <item quantity="other">앱이 이를 %1$d개의 규칙을 가진 jquery.ime 입력기로 인식했습니다. 키를 누르면 입력하는 대로 텍스트가 작성됩니다.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">앱이 이를 %1$d개의 규칙을 가진 m17n 입력 방식으로 읽었습니다. 키를 누르면 입력한 대로 텍스트가 작성됩니다.</item>
         <item quantity="other">앱이 이를 %1$d개의 규칙을 가진 m17n 입력 방식으로 읽었습니다. 키를 누르면 입력한 대로 텍스트가 작성됩니다.</item>
@@ -73,6 +81,8 @@
         <item quantity="one">앱이 이를 %1$d개의 항목이 있는 Rime 코드 테이블로 읽었습니다. 코드를 입력한 다음 제안 스트립에서 문자를 선택하세요.</item>
         <item quantity="other">앱이 이를 %1$d개의 항목이 있는 Rime 코드 테이블로 읽었습니다. 코드를 입력한 다음 제안 스트립에서 문자를 선택하세요.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc UT 사전의 약 200만 개 단어가 추가된 Mozc 사전입니다. \'확장\'이 선택되면 Mozc 엔진이 이를 사용하여 변환합니다.</string>
+    <string name="core_input_mozc_extended_pack_title">Mozc 확장 사전</string>
     <string name="core_input_mozc_pack_subtitle">연결 비용, 세그먼터 및 제안 필터가 포함된 Mozc 자체 시스템 사전입니다. Mozc 엔진은 이를 사용하여 변환하며, 내장 엔진은 이를 사용하지 않습니다.</string>
     <string name="core_input_mozc_pack_title">Mozc 사전</string>
     <string name="core_input_rime_pack_base_subtitle">모든 RIME 스키마에서 사용하는 문장 부호, 기호, 단어 빈도 표, 간체 및 번체 변환입니다. 첫 번째 스키마와 함께 다운로드됩니다.</string>
@@ -87,6 +97,8 @@
     <string name="core_input_rime_pack_jyutping_title">월병(Jyutping/粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME 자체의 병음 스키마이며, 획순 스키마를 통해 문자를 조회합니다.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">루나 병음(朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, 가나-한자 모델 신경망 변환 실행. Keita Miwa 제공, CC BY-SA 4.0 라이선스.</string>
+    <string name="core_input_zenz_pack_title">zenz 모델</string>
     <string name="core_input_zinnia_ja_pack_title">일본어 필기 인식 모델</string>
     <string name="core_input_zinnia_pack_subtitle">ML Kit이 지원하지 않는 중국어와 일본어를 읽을 수 있는 오프라인 필기 인식기인 zinnia용 Tegaki 프로젝트 모델입니다.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">간체 중국어 필기 인식 모델</string>

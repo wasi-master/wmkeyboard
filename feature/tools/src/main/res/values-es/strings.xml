@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">El proveedor de IA finalizó la respuesta con un error</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" no es una de las opciones: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" no es un idioma que el traductor conozca. Usa un código de idioma como en, bn o fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" no es una unidad que el conversor reconozca.</string>
     <string name="ftools_ai_tool_weather_no_place">No se indicó ningún lugar, y el usuario no ha guardado ninguno en la herramienta del tiempo. Pregunta al usuario a qué lugar se refiere.</string>
+    <string name="ftools_mcp_auth_no_pkce">El servicio de inicio de sesión de este servidor no ofrece el inicio de sesión seguro (PKCE) que el teclado necesita.</string>
+    <string name="ftools_mcp_auth_no_registration">El servicio de inicio de sesión de este servidor solo acepta aplicaciones registradas previamente con él. Si proporciona tokens o claves, agregue uno como encabezado en su lugar.</string>
+    <string name="ftools_mcp_auth_no_server">Este servidor requiere iniciar sesión, pero no se pudo encontrar su servicio de inicio de sesión.</string>
+    <string name="ftools_mcp_auth_not_needed">Este servidor no solicitó un inicio de sesión. Si requiere un token o clave, agréguelo como cabecera.</string>
+    <string name="ftools_mcp_confirm_title">El servidor pregunta</string>
     <string name="ftools_mcp_declined">El usuario no permitió esta llamada. No vuelvas a llamar a esta herramienta en esta respuesta. Responde sin ella y explica lo que no pudiste hacer.</string>
     <string name="ftools_mcp_empty">La herramienta se ejecutó y no envió nada de vuelta.</string>
+    <string name="ftools_mcp_error_needs_input">El servidor solicitó más información y el teclado aún no puede proporcionarla.</string>
     <string name="ftools_mcp_error_no_version">Este servidor utiliza una versión de MCP más reciente de la que conoce el teclado.</string>
     <string name="ftools_mcp_error_not_mcp">Esta dirección no respondió como un servidor MCP. Verifica la dirección y el tipo.</string>
     <string name="ftools_mcp_error_server">El servidor envió un error: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Este servidor requiere que inicies sesión, y el teclado aún no puede hacerlo. Si el servidor proporciona tokens o claves, añade uno como encabezado.</string>
+    <string name="ftools_mcp_input_question">La herramienta %1$s necesita más información del usuario antes de poder terminar.\n\n      %2$s\n\n      Pídele esto al usuario en tu respuesta y no lo rellenes tú mismo. Una vez que hayan respondido, llama a %1$s de nuevo con los mismos argumentos más \"_mcp_input\": %3$s, con sus respuestas en lugar de los valores. Si dicen que no, pon \"decline\" en lugar del objeto.</string>
     <string name="ftools_mcp_omitted">[la herramienta también devolvió contenido que no puedes leer aquí: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Abrir una página para el servidor</string>
     <string name="ftools_mcp_reason_declined">No lo permitiste</string>
     <string name="ftools_mcp_reason_stopped">Detenido antes de ejecutarse</string>
     <string name="ftools_mcp_reason_tool_error">La herramienta informó de un error</string>
+    <string name="ftools_mcp_sampling_title">El servidor le pide a tu IA que escriba</string>
     <string name="ftools_mcp_stopped">La llamada fue cancelada antes de ejecutarse.</string>
     <string name="ftools_mcp_tool_error">La herramienta informó de un error: %1$s</string>
     <string name="ftools_mcp_truncated">[la respuesta continúa más allá de este punto y fue cortada]</string>

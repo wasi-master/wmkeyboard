@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">Jūsu noteiktais</string>
+    <string name="core_content_clip_entity_custom_tag">ATBILSTĪBA</string>
     <string name="core_content_clip_entity_email_label">E-pasta adrese</string>
     <string name="core_content_clip_entity_email_tag">E-PASTS</string>
     <string name="core_content_clip_entity_otp_label">Vienreizējs kods</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">Mono</string>
     <string name="core_content_selection_macro_chat_strike">Pārsvītrot</string>
     <string name="core_content_selection_macro_colour">Krāsa</string>
+    <string name="core_content_selection_macro_convert_script">Konvertēt skriptu</string>
     <string name="core_content_selection_macro_copy">Kopēt</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">Cipari</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">Kopīgot</string>
     <string name="core_content_selection_macro_sms">Ziņa</string>
     <string name="core_content_selection_macro_snippet">Kopums</string>
+    <string name="core_content_selection_macro_stats">Skaits</string>
     <string name="core_content_selection_macro_strip_trackers">Noņemt izsekotājus</string>
     <string name="core_content_selection_macro_switch_script">Mainīt skriptu</string>
     <string name="core_content_selection_macro_time_zones">Zonas</string>

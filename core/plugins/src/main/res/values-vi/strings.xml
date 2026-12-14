@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Plugin đó không còn hành động đó nữa.</string>
+    <string name="core_plugins_error_no_preview">Plugin này không thể hiển thị tệp này.</string>
     <string name="core_plugins_error_no_render">Plugin này không có hàm render().</string>
     <string name="core_plugins_error_no_transform">Phần bổ trợ này không có hàm transform().</string>
     <string name="core_plugins_error_not_installed">Plugin đó chưa được cài đặt.</string>
     <string name="core_plugins_error_not_ready">Plugin vẫn đang tải xuống. Vui lòng thử lại sau giây lát.</string>
+    <string name="core_plugins_error_preview_unreadable">Không thể đọc được tệp.</string>
+    <string name="core_plugins_error_provider_too_long">Phản hồi của tiện ích bổ sung quá dài.</string>
+    <string name="core_plugins_error_provider_unreadable">Không thể đọc phản hồi của plugin.</string>
+    <string name="core_plugins_error_runtime_failed_online">Không tải xuống được thời gian chạy của trình bổ trợ. Kiểm tra kết nối rồi thử lại.</string>
     <string name="core_plugins_error_script_failed">Tập lệnh đã thất bại.</string>
     <string name="core_plugins_error_script_missing">Tập lệnh cho plugin đó bị thiếu.</string>
     <string name="core_plugins_error_turned_off">Plugin đó đã bị tắt.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Plugin này có thể kết nối vốn máy chủ bạn nhập vào cài đặt của nó khi máy chủ đó ở tràn mạng nội bộ của bạn: một đềa chỉ như 192.168.1.20, tàn một từ, hoặc tàn kết thúc bằng .local, .lan hoặc .home.arpa. Nó có thể sợ dụng http thuần túy ở đó, và tràn http thuần túy bất kỳ ai khác tràn mạng đó có thể đọc những gì được gởi, bao gồm mật khẩu và mã token.</string>
     <string name="core_plugins_permission_network_warning">Plugin này có thể gửi dữ liệu đến các trang web mà nó liệt kê và các trang web đó có thể nhìn thấy địa chỉ IP của bạn. Bất cứ thứ gì bạn cung cấp cho plugin đều có thể được gửi đến đó.</string>
     <string name="core_plugins_permission_notifications_label">Hiển thị thông báo</string>
+    <string name="core_plugins_permission_previews_label">Đọc tệp bạn mở bằng tệp đó trong trình quản lý tệp của bàn phím, để hiển thị tệp đó</string>
     <string name="core_plugins_permission_reminders_label">Hiển thị lời nhắc vào thời điểm bạn đã đặt</string>
     <string name="core_plugins_permission_scan_label">Mở máy quét mã QR và văn bản của bàn phím</string>
     <string name="core_plugins_permission_selection_label">Thay đổi văn bản bạn chọn khi bạn nhấn vào một trong các hành động của văn bản đó</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s” thêm các hành động cho văn bản được chọn nhưng không hỏi quyền thay đổi văn bản đó.</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” lớn hơn %2$d KB.</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s” có một hành động có id bị thiếu, bị lặp lại hoặc không hợp lệ. Id hành động bao gồm tối đa 32 chữ cái thường, số, dấu gạch ngang và dấu gạch dưới.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” cung cấp trình chuyển đổi tệp không có các loại tệp hỗ trợ, phần mở rộng tạo ra hoặc có các tùy chọn không phải là công tắc hoặc lựa chọn.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s” có một tập lệnh không phải là văn bản UTF-8 hợp lệ.</string>
     <string name="core_plugins_reject_bad_host">“%2$s” liệt kê một trang web mà phiên bản WM Keyboard này không cho phép: “%1$s”. Trang web có tên dạng api.example.com hoặc *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Plugin này có id không hợp lệ. Id phải dài từ 3 đến 64 ký tự. Id có thể chứa các chữ cái thường, số, dấu chấm, dấu gạch ngang và dấu gạch dưới.</string>
     <string name="core_plugins_reject_bad_locale">“%1$s” có một tệp dịch mà bàn phím không thể đọc: %2$s. Mỗi tệp trong thư mục locales/ phải là một thẻ ngôn ngữ như bn.json hoặc pt-BR.json, chứa một đối tượng JSON văn bản, tối đa 64 KB.</string>
     <string name="core_plugins_reject_bad_module">“%1$s” có một tệp mà phiên bản Bàn phím WM này không thể tải.</string>
+    <string name="core_plugins_reject_bad_preview">“%1$s” liệt kê bản xem trước tệp không có ID hoặc loại tệp, lặp lại một tệp hoặc liệt kê nhiều hơn 16 tệp.</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s” cung cấp một nhà cung cấp cho một danh sách mà phiên bản này không nhận ra, lặp lại một nhà cung cấp hoặc cung cấp nhiều hơn tám.</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” có một cài đặt bị thiếu khóa hoặc nhãn, lặp lại một khóa hoặc có kiểu dữ liệu mà phiên bản này không thể hiển thị.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” thêm màu sắc cú pháp mà phiên bản này không thể đọc: một ngữ pháp không có loại tệp, một biểu thức không thể biên dịch hoặc có nhiều hơn 16.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” có một từ khóa công cụ không hợp lệ. Một từ khóa có tối đa 16 chữ cái thường và số.</string>
     <string name="core_plugins_reject_empty_script">“%1$s” có tập lệnh trống.</string>
     <string name="core_plugins_reject_lua">“%1$s” được viết bằng Lua, ngôn ngữ mà Bàn phím WM không còn hỗ trợ chạy. Hãy tìm phiên bản Python của nó.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” không cho biết phiên bản nào.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” không có bảng điều khiển và không có hành động nào, vì vậy không có gì để nó thực hiện.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” yêu cầu “%1$s”, thứ mà chỉ các plugin được viết cho API 5 mới có thể sử dụng.</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s” hiển thị bản xem trước tệp nhưng không yêu cầu quyền xem trước.</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s” yêu cầu quyền xem trước nhưng không liệt kê bản xem trước tệp nào.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” có tập lệnh lớn hơn %2$d KB.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” yêu cầu thay đổi văn bản bạn đã chọn nhưng không thêm bất kỳ hành động nào.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” thêm hơn 16 hành động.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Bản vẽ có một hình dạng mà ứng dụng không thể vẽ được.</string>
     <string name="core_plugins_ui_repair_no_type">Một tiện ích không xác định được loại của nó.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Danh sách tiện ích con chứa một mục không phải là tiện ích con.</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s” chỉ hoạt động trong bản xem trước tệp.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Một dải tab không có trang nào.</string>
     <string name="core_plugins_ui_repair_text_budget">Plugin này yêu cầu vẽ quá nhiều văn bản. Ứng dụng đã bỏ bớt một số phần.</string>
     <string name="core_plugins_ui_repair_text_shortened">Một số văn bản quá dài để hiển thị. Ứng dụng đã rút ngắn nó.</string>
     <string name="core_plugins_ui_repair_too_deep">Một số tiện ích được lồng quá sâu để hiển thị.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Một bảng có nhiều cột hơn %1$d cột hiển thị.</string>
     <string name="core_plugins_ui_repair_too_many_options">Chỉ hiển thị %1$d tùy chọn đầu tiên.</string>
     <string name="core_plugins_ui_repair_too_many_points">Biểu đồ có quá nhiều điểm. Chỉ %1$d điểm đầu tiên được vẽ.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Một bảng có nhiều hàng hơn %1$d hàng hiển thị.</string>
     <string name="core_plugins_ui_repair_too_many_series">Biểu đồ có quá nhiều đường. Chỉ hiển thị %1$d đường đầu tiên.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Một bản vẽ có quá nhiều hình. Chỉ có %1$d hình đầu tiên được vẽ.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Chỉ hiển thị %1$d thẻ đầu tiên.</string>

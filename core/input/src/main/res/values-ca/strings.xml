@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Caràcters i frases de libchewing-data, uns 4,5 MB. El motor Chewing fa la conversió amb això; el motor integrat no l\'utilitza.</string>
+    <string name="core_input_chewing_pack_title">Diccionari Chewing</string>
     <string name="core_input_cjk_download_error_checksum">El fitxer descarregat està malmès. La suma de verificació no coincideix. Torna a provar la descàrrega.</string>
     <string name="core_input_cjk_download_error_http">El servidor ha retornat l\'estat HTTP %1$s.</string>
     <string name="core_input_cjk_download_error_network">La descàrrega no ha funcionat. Comprova la teva connexió i torna-ho a provar.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">L\'aplicació ha llegit això com una taula .cin amb %1$d entrada. Escriviu un codi i, a continuació, trieu el caràcter de la franja de suggeriments.</item>
         <item quantity="other">L\'aplicació ha llegit això com una taula .cin amb %1$d entrades. Escriviu un codi i, a continuació, trieu el caràcter de la franja de suggeriments.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">L\'aplicació ha llegit això com a un mètode d\'entrada jquery.ime amb %1$d regla. Les tecles escriuen el text a mesura que escrius.</item>
+        <item quantity="other">L\'aplicació ha llegit això com a un mètode d\'entrada jquery.ime amb %1$d regles. Les tecles escriuen el text a mesura que escrius.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">L\'aplicació ha llegit això com un mètode d\'entrada m17n amb %1$d regla. Les tecles escriuen el text a mesura que escriviu.</item>
         <item quantity="other">L\'aplicació ha llegit això com un mètode d\'entrada m17n amb %1$d regles. Les tecles escriuen el text a mesura que escriviu.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">L\'aplicació ha llegit això com una taula de codis Rime amb %1$d entrada. Escriviu un codi i, a continuació, trieu el caràcter de la barra de suggeriments.</item>
         <item quantity="other">L\'aplicació ha llegit això com una taula de codis Rime amb %1$d entrades. Escriviu un codi i, a continuació, trieu el caràcter de la barra de suggeriments.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">El diccionari de Mozc amb uns dos milions de paraules més dels diccionaris Mozc UT. El motor Mozc ho converteix amb això quan se selecciona Ampliat.</string>
+    <string name="core_input_mozc_extended_pack_title">Diccionari estès de Mozc</string>
     <string name="core_input_mozc_pack_subtitle">El diccionari del sistema propi de Mozc, amb els seus costos de connexió, segmentador i filtre de suggeriments. El motor Mozc converteix amb això; el motor integrat no l\'utilitza.</string>
     <string name="core_input_mozc_pack_title">Diccionari Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">Puntuació, símbols, la taula de freqüència de paraules i la conversió al xinès simplificat i tradicional que fa servir cada esquema RIME. Es descarrega amb el primer esquema.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">L\'esquema Pinyin propi de RIME, amb l\'esquema de traços amb què busca caràcters.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">S\'executa la conversió neuronal de zenz-v3.2-xsmall, el model kana-kanji. CC BY-SA 4.0, per Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">model zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Model d\'escriptura a mà en japonès</string>
     <string name="core_input_zinnia_pack_subtitle">El model del projecte Tegaki per a Zinnia, el reconeixedor d\'escriptura manual fora de línia que llegeix xinès i japonès on el de ML Kit no ho fa.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Model d\'escriptura a mà en xinès simplificat</string>

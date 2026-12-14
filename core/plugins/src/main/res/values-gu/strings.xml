@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">તે પ્લગઇનમાં હવે તે ક્રિયા નથી.</string>
+    <string name="core_plugins_error_no_preview">આ પ્લગઇન આ ફાઇલ બતાવી શકતું નથી.</string>
     <string name="core_plugins_error_no_render">આ પ્લગિનમાં render() ફંક્શન નથી.</string>
     <string name="core_plugins_error_no_transform">આ પ્લગઇનમાં કોઈ transform() ફંક્શન નથી.</string>
     <string name="core_plugins_error_not_installed">તે પ્લગઇન ઇન્સ્ટોલ કરેલ નથી.</string>
     <string name="core_plugins_error_not_ready">પ્લગઇન્સ હજુ પણ ડાઉનલોડ થઈ રહ્યા છે. થોડીવાર પછી ફરી પ્રયાસ કરો.</string>
+    <string name="core_plugins_error_preview_unreadable">ફાઇલ વાંચી શકાઈ નથી.</string>
+    <string name="core_plugins_error_provider_too_long">પ્લગઇનનો જવાબ ખૂબ લાંબો હતો.</string>
+    <string name="core_plugins_error_provider_unreadable">પ્લગઇનનો જવાબ વાંચી શકાયો નથી.</string>
+    <string name="core_plugins_error_runtime_failed_online">પ્લગઇન રનટાઇમ ડાઉનલોડ થયો નથી. કનેક્શન તપાસો, પછી ફરી પ્રયાસ કરો.</string>
     <string name="core_plugins_error_script_failed">સ્ક્રિપ્ટ નિષ્ફળ ગઈ.</string>
     <string name="core_plugins_error_script_missing">તે પ્લગિન માટેની સ્ક્રિપ્ટ ખૂટે છે.</string>
     <string name="core_plugins_error_turned_off">તે પ્લગિન બંધ છે.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">આ પ્લગઇન તેની સેટિંગ્સમાં તમે ટાઇપ કરો છો તે સર્વર સાથે કનેક્ટ થઈ શકે છે જ્યારે તે સર્વર તમારા લોકલ નેટવર્ક પર હોય: 192.168.1.20 જેવા સરનામાં, એક શબ્દનું નામ, અથવા .local, .lan અથવા .home.arpa માં સમાપ્ત થતું નામ. તે ત્યાં સાદા http નો ઉપયોગ કરી શકે છે, અને સાદા http પર તે નેટવર્ક પરની અન્ય કોઈ પણ વ્યક્તિ મોકલેલ વસ્તુઓ વાંચી શકે છે, જેમાં પાસવર્ડ અને ટોકન્સ સામેલ છે.</string>
     <string name="core_plugins_permission_network_warning">આ પ્લગઇન તે સૂચિબદ્ધ કરેલી વેબસાઇટ્સ પર ડેટા મોકલી શકે છે, અને તે વેબસાઇટ્સ તમારું IP સરનામું જોઈ શકે છે. તમે પ્લગઇનને જે પણ આપો છો, તે ત્યાં મોકલી શકે છે.</string>
     <string name="core_plugins_permission_notifications_label">સૂચનાઓ બતાવો</string>
+    <string name="core_plugins_permission_previews_label">કીબોર્ડના ફાઇલ મેનેજરમાં તમે તેની સાથે ખોલેલી ફાઇલ તેને પ્રદર્શિત કરવા માટે વાંચો</string>
     <string name="core_plugins_permission_reminders_label">તમે સેટ કરેલા સમયે રીમાઇન્ડર્સ બતાવો</string>
     <string name="core_plugins_permission_scan_label">કીબોર્ડના QR કોડ અને ટેક્સ્ટ સ્કેનર્સ ખોલો</string>
     <string name="core_plugins_permission_selection_label">જ્યારે તમે તેની કોઈ ક્રિયા પર ટેપ કરો ત્યારે તમે પસંદ કરેલ લખાણ બદલો</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s” પસંદ કરેલ લખાણ માટે ક્રિયાઓ ઉમેરે છે પરંતુ તેને બદલવાની પરવાનગી માંગતું નથી.</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” %2$d KB કરતાં મોટું છે.</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s” પાસે એક ક્રિયા છે જેની આઈડી ખૂટે છે, પુનરાવર્તિત છે અથવા માન્ય નથી. ક્રિયા આઈડીમાં 32 સુધીના નાના અક્ષરો, નંબર્સ, ડેશ અને અંડરસ્કોર હોઈ શકે છે.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” ફાઇલ કન્વર્ટર ઓફર કરે છે જેમાં તે જે ફાઇલ પ્રકારો લે છે, તે એક્સ્ટેંશન જે તે બનાવે છે, અથવા એવા વિકલ્પો સાથે જે સ્વીચો અથવા પસંદગીઓ નથી.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s” માં એવી સ્ક્રિપ્ટ છે જે માન્ય UTF-8 ટેક્સ્ટ નથી.</string>
     <string name="core_plugins_reject_bad_host">“%2$s” એક વેબસાઇટ સૂચિબદ્ધ કરે છે જે WM કીબોર્ડનું આ સંસ્કરણ મંજૂરી આપી શકતું નથી: “%1$s”. વેબસાઇટ્સ api.example.com અથવા *.example.com જેવા નામો છે.</string>
     <string name="core_plugins_reject_bad_id">આ પ્લગિન પાસે એવું ID છે જે માન્ય નથી. ID 3 થી 64 અક્ષરો લાંબુ હોય છે. ID માં નાના અક્ષરો, નંબરો, ટપકાં, ડેશ અને અન્ડરસ્કોર હોઈ શકે છે.</string>
     <string name="core_plugins_reject_bad_locale">“%1$s” પાસે એક અનુવાદ ફાઇલ છે જે કીબોર્ડ વાંચી શકતું નથી: %2$s. locales/ હેઠળની દરેક ફાઇલ bn.json અથવા pt-BR.json જેવી ભાષા ટૅગ હોવી જોઈએ, જેમાં ટેક્સ્ટનો JSON ઑબ્જેક્ટ હોય, વધુમાં વધુ 64 KB.</string>
     <string name="core_plugins_reject_bad_module">“%1$s” પાસે એક ફાઇલ છે જેને WM કીબોર્ડનું આ સંસ્કરણ લોડ કરી શકતું નથી.</string>
+    <string name="core_plugins_reject_bad_preview">“%1$s” આઈડી અથવા ફાઇલ પ્રકાર વગર ફાઇલ પૂર્વાવલોકનની સૂચિ આપે છે, એક પુનરાવર્તન કરે છે, અથવા 16 થી વધુ સૂચિબદ્ધ કરે છે.</string>
+    <string name="core_plugins_reject_bad_provider">\"%1$s\" એવી સૂચિ માટે પ્રદાતા પ્રદાન કરે છે જે આ સંસ્કરણ જાણતું નથી, એક પુનરાવર્તિત કરે છે, અથવા આઠ કરતા વધુ પ્રદાન કરે છે.</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” પાસે એવી સેટિંગ છે કે જેમાં તેની કી અથવા લેબલ ખૂટે છે, કીનું પુનરાવર્તન કરે છે, અથવા એવો પ્રકાર ધરાવે છે જે આ સંસ્કરણ દોરી શકતું નથી.</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” સિન્ટેક્સ કલરિંગ ઉમેરે છે જે આ સંસ્કરણ વાંચી શકતું નથી: ફાઇલ પ્રકારો વગરનું વ્યાકરણ, એક અભિવ્યક્તિ જે કમ્પાઈલ થતી નથી, અથવા 16 કરતા વધુ.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” પાસે એક ટૂલ કીવર્ડ છે જે માન્ય નથી. કીવર્ડ 16 નાના અક્ષરો અને નંબરો સુધીનો હોય છે.</string>
     <string name="core_plugins_reject_empty_script">“%1$s” પાસે ખાલી સ્ક્રિપ્ટ છે.</string>
     <string name="core_plugins_reject_lua">“%1$s” લુઆ (Lua) માં લખાયેલ છે, જે WM કીબોર્ડ હવે ચલાવતું નથી. તેનું પાયથોન (Python) સંસ્કરણ શોધો.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” જણાવતું નથી કે તે કયું વર્ઝન છે.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” પાસે કોઈ પૅનલ નથી અને કોઈ ક્રિયાઓ નથી, તેથી તેના માટે કરવા જેવું કંઈ નથી.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” “%1$s” માટે પૂછે છે, જેનો ઉપયોગ ફક્ત API 5 માટે લખાયેલ પ્લગઇન્સ જ કરી શકે છે.</string>
+    <string name="core_plugins_reject_previews_need_permission">\"%1$s\" ફાઇલ પૂર્વાવલોકન બતાવે છે પરંતુ પૂર્વાવલોકનની પરવાનગી માંગતી નથી.</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s” પૂર્વાવલોકનોની પરવાનગી માંગે છે પરંતુ કોઈ ફાઇલ પૂર્વાવલોકનો સૂચિબદ્ધ કરતું નથી.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” પાસે %2$d KB કરતા મોટી સ્ક્રિપ્ટ છે.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” તમે પસંદ કરેલ લખાણને બદલવા માટે કહે છે પરંતુ કોઈ ક્રિયાઓ ઉમેરતું નથી.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” 16 કરતાં વધુ ક્રિયાઓ ઉમેરે છે.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">ડ્રોઇંગમાં એક આકાર હતો જે ઍપ ડ્રો કરી શકતી નથી.</string>
     <string name="core_plugins_ui_repair_no_type">વિજેટે તે કયા પ્રકારનું છે તે જણાવ્યું નથી.</string>
     <string name="core_plugins_ui_repair_not_a_widget">વિજેટ લિસ્ટમાં એવી વસ્તુ હતી જે વિજેટ નથી.</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s” માત્ર ફાઇલ પ્રીવ્યૂમાં જ કામ કરે છે.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">ટેબ સ્ટ્રીપમાં કોઈ પેજ નહોતા.</string>
     <string name="core_plugins_ui_repair_text_budget">આ પ્લગિને ખૂબ વધારે ટેક્સ્ટ દોરવાનું કહ્યું. એપ દ્વારા થોડું બાકાત રાખવામાં આવ્યું છે.</string>
     <string name="core_plugins_ui_repair_text_shortened">કેટલુંક લખાણ દોરવા માટે ખૂબ લાંબું હતું. એપ તેને ટૂંકું કર્યું છે.</string>
     <string name="core_plugins_ui_repair_too_deep">કેટલાક વિજેટ્સ દોરવા માટે ખૂબ ઊંડા હતા.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">કોષ્ટકમાં દર્શાવેલ %1$d કરતાં વધુ કૉલમ્સ હતા.</string>
     <string name="core_plugins_ui_repair_too_many_options">ફક્ત પ્રથમ %1$d વિકલ્પો જ દર્શાવવામાં આવ્યા છે.</string>
     <string name="core_plugins_ui_repair_too_many_points">ચાર્ટમાં ઘણા બધા બિંદુઓ હતા. માત્ર પ્રથમ %1$d દોરવામાં આવ્યા છે.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">એક ટેબલમાં દર્શાવેલ %1$d કરતાં વધુ પંક્તિઓ હતી.</string>
     <string name="core_plugins_ui_repair_too_many_series">ચાર્ટમાં ઘણી બધી લીટીઓ છે. માત્ર પ્રથમ %1$d દોરવામાં આવી છે.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">ડ્રોઇંગમાં ઘણા બધા આકારો હતા. માત્ર પહેલા %1$d દોરવામાં આવ્યા છે.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">માત્ર પ્રથમ %1$d ટેબ્સ બતાવવામાં આવી છે.</string>

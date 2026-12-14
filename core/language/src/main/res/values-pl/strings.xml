@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Znaki wpisywane przez klawisz AltGr na komputerze znajdują się pod naciśnięciem i przytrzymaniem tych samych klawiszy.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Warstwa liter nie miała klawisza usuwania. Aplikacja dodała go.</string>
     <string name="core_lang_repair_enter_key_added">Warstwa liter nie miała klawisza Enter. Aplikacja dodała go automatycznie.</string>
     <string name="core_lang_repair_field_key_deleted">Aplikacja usunęła składnik panelu z warstwy %1$s. Składniki działają tylko w układzie panelu.</string>
+    <string name="core_lang_repair_group_bad_name">Grupa znaków %1$s zawiera nazwę ze znakami innymi niż litery, cyfry, _ oraz -. Aplikacja ją usunęła.</string>
+    <string name="core_lang_repair_group_empty">Grupa znaków %1$s nie zawierała żadnych znaków. Aplikacja ją usunęła.</string>
+    <string name="core_lang_repair_group_trimmed">Grupa znaków %1$s miała %2$d znaków. Aplikacja zachowuje pierwsze %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Układ zawierał %1$d grup znaków. Aplikacja zachowuje pierwsze %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Klawisz w warstwie %1$s odpowiada za %2$s. Aplikacja sprawiła, że wpisuje %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Klawisz w warstwie %1$s zawierał %2$s jako litery, które reprezentuje. Nie są to litery, więc aplikacja zmieniła go na zwykły klawisz.</string>
     <string name="core_lang_repair_key_span_clamped">Klawisz w warstwie %1$s zajmował %2$d wierszy. Aplikacja ustawiła go na %3$d.</string>
@@ -164,10 +170,24 @@
         <item quantity="one">Wiersz w warstwie %1$s zawierał %2$d klawisz. Aplikacja zachowuje pierwsze %3$d.</item>
         <item quantity="other">Wiersz w warstwie %1$s zawierał %2$d klawiszy. Aplikacja zachowuje pierwsze %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Usunięto niektóre dodatkowe strony wierszy na warstwie %1$s. Ich wiersz zniknął, ma długi klucz lub strona nie miała żadnych kluczy.</string>
     <string name="core_lang_repair_row_scaled">Wiersz w warstwie %1$s miał szerokość %2$s jednostek. Aplikacja zmniejszyła klawisze, aby wiersz się zmieścił.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Warstwa %1$s miała %2$d wiersz. Aplikacja zachowuje pierwsze %3$d.</item>
         <item quantity="other">Warstwa %1$s miała %2$d wierszy. Aplikacja zachowuje pierwsze %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Reguła pisania %1$d zawiera %2$s, co nie wskazuje żadnej grupy. Aplikacja usunęła tę regułę.</string>
+    <string name="core_lang_repair_rule_empty">Reguła pisania %1$d nie miała wzorca. Aplikacja ją usunęła.</string>
+    <string name="core_lang_repair_rule_no_slot">Reguła pisania %1$d zapisuje %2$s, co nie pasuje do jej wzorca. Aplikacja usunęła tę regułę.</string>
+    <string name="core_lang_repair_rule_set_unknown">Ta wersja aplikacji nie ma zestawu reguł o nazwie %1$s. Aplikacja usunęła go z układu.</string>
+    <string name="core_lang_repair_rule_too_long">Reguła pisania %1$d pasowała do więcej niż %2$d znaków. Aplikacja ją usunęła.</string>
+    <string name="core_lang_repair_rule_uneven_map">Reguła pisania %1$d mapuje %2$s, a pierwsza grupa ma mniej znaków niż druga. Aplikacja usunęła regułę.</string>
+    <string name="core_lang_repair_rule_unknown_group">Reguła pisania %1$d używa grupy %2$s, której układ nie posiada. Aplikacja usunęła tę regułę.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Układ miał %1$d regułę pisania. Aplikacja zachowuje pierwszą %2$d.</item>
+        <item quantity="few">Układ miał %1$d reguły pisania. Aplikacja zachowuje pierwsze %2$d.</item>
+        <item quantity="many">Układ miał %1$d reguł pisania. Aplikacja zachowuje pierwsze %2$d.</item>
+        <item quantity="other">Układ miał %1$d reguły pisania. Aplikacja zachowuje pierwsze %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Warstwa liter nie miała klawisza spacji. Aplikacja dodała jeden.</string>
     <string name="core_lang_repair_unknown_key_deleted">Aplikacja usunęła klawisz w warstwie %1$s. Jego akcja „%2$s” jest nieznana.</string>

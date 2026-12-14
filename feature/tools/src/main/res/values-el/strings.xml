@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">Ο πάροχος AI τερμάτισε την απόκριση με σφάλμα</string>
     <string name="ftools_ai_tool_bad_choice">Το \"%1$s\" δεν είναι ένα από τα: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">Η γλώσσα \"%1$s\" δεν είναι αναγνωρίσιμη από τον μεταφραστή. Χρησιμοποιήστε έναν κωδικό γλώσσας όπως en, bn ή fr.</string>
     <string name="ftools_ai_tool_unknown_unit">Το \"%1$s\" δεν είναι μονάδα που αναγνωρίζει ο μετατροπέας.</string>
     <string name="ftools_ai_tool_weather_no_place">Δεν δόθηκε τοποθεσία και ο χρήστης δεν έχει αποθηκεύσει καμία στο εργαλείο καιρού. Ρωτήστε τον χρήστη για ποια τοποθεσία αναφέρεται.</string>
+    <string name="ftools_mcp_auth_no_pkce">Η υπηρεσία σύνδεσης αυτού του διακομιστή δεν προσφέρει την ασφαλή σύνδεση (PKCE) που χρειάζεται το πληκτρολόγιο.</string>
+    <string name="ftools_mcp_auth_no_registration">Η υπηρεσία σύνδεσης αυτού του διακομιστή δέχεται μόνο εφαρμογές που έχουν εγγραφεί σε αυτόν εκ των προτέρων. Εάν εκδίδει διακριτικά ή κλειδιά, προσθέστε ένα ως κεφαλίδα.</string>
+    <string name="ftools_mcp_auth_no_server">Αυτός ο διακομιστής ζητά σύνδεση, αλλά δεν ήταν δυνατή η εύρεση της υπηρεσίας σύνδεσής του.</string>
+    <string name="ftools_mcp_auth_not_needed">Αυτός ο διακομιστής δεν ζήτησε σύνδεση. Εάν θέλει διακριτικό ή κλειδί, προσθέστε το ως επικεφαλίδα.</string>
+    <string name="ftools_mcp_confirm_title">Ο διακομιστής ζητάει</string>
     <string name="ftools_mcp_declined">Ο χρήστης δεν επέτρεψε αυτήν την κλήση. Μην καλέσετε ξανά αυτό το εργαλείο σε αυτήν την απάντηση. Απαντήστε χωρίς αυτό και πείτε τι δεν μπορέσατε να κάνετε.</string>
     <string name="ftools_mcp_empty">Το εργαλείο εκτελέστηκε και δεν έστειλε τίποτα πίσω.</string>
+    <string name="ftools_mcp_error_needs_input">Ο διακομιστής ζήτησε περισσότερα δεδομένα εισόδου και το πληκτρολόγιο δεν μπορεί να τα δώσει ακόμα.</string>
     <string name="ftools_mcp_error_no_version">Αυτός ο διακομιστής χρησιμοποιεί νεότερη έκδοση του MCP από αυτή που αναγνωρίζει το πληκτρολόγιο.</string>
     <string name="ftools_mcp_error_not_mcp">Αυτή η διεύθυνση δεν απάντησε σαν διακομιστής MCP. Ελέγξτε τη διεύθυνση και τον τύπο.</string>
     <string name="ftools_mcp_error_server">Ο διακομιστής έστειλε σφάλμα: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Αυτός ο διακομιστής απαιτεί σύνδεση, και το πληκτρολόγιο δεν μπορεί να το κάνει ακόμα. Αν ο διακομιστής παρέχει διακριτικά ή κλειδιά, προσθέστε ένα ως κεφαλίδα.</string>
+    <string name="ftools_mcp_input_question">Το εργαλείο %1$s χρειάζεται περισσότερες πληροφορίες από τον χρήστη προτού μπορέσει να ολοκληρωθεί.\n\n      %2$s\n\n      Ζητήστε το από τον χρήστη στην απάντησή σας και μην το συμπληρώσετε μόνοι σας. Μόλις απαντήσουν, καλέστε ξανά το %1$s με τα ίδια ορίσματα συν «_mcp_input»: %3$s, με τις απαντήσεις τους στη θέση των τιμών. Εάν πουν όχι, βάλτε «decline» στη θέση του αντικειμένου.</string>
     <string name="ftools_mcp_omitted">[το εργαλείο έστειλε επίσης πίσω περιεχόμενο που δεν μπορείτε να διαβάσετε εδώ: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Άνοιγμα σελίδας για τον διακομιστή</string>
     <string name="ftools_mcp_reason_declined">Δεν το επιτρέψατε</string>
     <string name="ftools_mcp_reason_stopped">Διακόπηκε πριν την εκτέλεση</string>
     <string name="ftools_mcp_reason_tool_error">Το εργαλείο ανέφερε σφάλμα</string>
+    <string name="ftools_mcp_sampling_title">Ο διακομιστής ζητά από το AI σας να γράψει</string>
     <string name="ftools_mcp_stopped">Η κλήση ακυρώθηκε πριν εκτελεστεί.</string>
     <string name="ftools_mcp_tool_error">Το εργαλείο ανέφερε σφάλμα: %1$s</string>
     <string name="ftools_mcp_truncated">[η απάντηση συνεχίζεται πέρα από αυτό το σημείο και περικόπηκε]</string>

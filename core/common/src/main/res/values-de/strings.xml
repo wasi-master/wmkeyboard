@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Hinzufügen</string>
     <string name="common_auto">Automatisch</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Installieren</string>
     <string name="common_installing">Installiere…</string>
     <string name="common_loading">Wird geladen…</string>
+    <string name="common_module_failed_data_saving">Der Datensparmodus hat den Download des dafür benötigten Teils verhindert. Wechseln Sie zu WLAN oder schalten Sie den Datensparmodus aus und versuchen Sie es erneut.</string>
+    <string name="common_module_failed_github_action">GitHub-Releases</string>
+    <string name="common_module_failed_no_space">Auf dem Telefon ist nicht genügend Speicherplatz vorhanden, um das dafür benötigte Teil herunterzuladen. Machen Sie etwas Speicherplatz frei und versuchen Sie es erneut.</string>
+    <string name="common_module_failed_not_in_build">Dieser Build enthält nicht den dafür erforderlichen Teil und kann ihn nicht herunterladen.</string>
+    <string name="common_module_failed_not_on_server">Das dafür benötigte Teil ist für diese Version nicht auf dem Server (HTTP %1$s), daher hilft ein erneuter Versuch nicht. Aktualisieren Sie die App und melden Sie es, wenn die neueste Version dasselbe tut.</string>
+    <string name="common_module_failed_online">Das hierfür benötigte Modul wurde nicht heruntergeladen. Überprüfen Sie die Verbindung und versuchen Sie es erneut.</string>
+    <string name="common_module_failed_play">Google Play konnte das dafür benötigte Teil nicht herunterladen (Fehler %1$s). Versuche es später erneut; falls es weiterhin fehlschlägt, lädt der GitHub-Build es ohne Play herunter.</string>
+    <string name="common_module_failed_play_busy">Google Play ist mit einem anderen Download für WM Keyboard beschäftigt (Fehler %1$s). Versuchen Sie es erneut, sobald dieser abgeschlossen ist; unter Einstellungen › Über › Speicher › Play Store-Module wird angezeigt, was vorhanden ist.</string>
+    <string name="common_module_failed_play_confirm">Google Play benötigt deine Bestätigung, bevor der benötigte Teil heruntergeladen werden kann. Öffne die Einstellungen der WM-Tastatur, dort wird danach gefragt.</string>
+    <string name="common_module_failed_play_denied">Google Play hat den Download von hier verweigert (Fehler %1$s). Öffnen Sie die Einstellungen von WM Keyboard und versuchen Sie es von dort aus erneut, wo Play es erlaubt.</string>
+    <string name="common_module_failed_play_module">Google Play hat keine Kopie des Teils, das dies für diese Version auf diesem Telefon benötigt (Fehler %1$s), sodass ein erneuter Versuch nicht hilft. Aktualisieren Sie WM Keyboard aus dem Play Store oder installieren Sie den GitHub-Build.</string>
+    <string name="common_module_failed_play_not_owned">Google Play hat sich geweigert, das dafür benötigte Teil auf diesem Telefon zu installieren (Fehler %1$s). Dies kommt auf einigen Telefonen vor, selbst wenn WM Keyboard aus dem Play Store stammt, und kann von der App nicht behoben werden. Das GitHub-Release von WM Keyboard lädt diese Teile selbst herunter, ohne Play. Android fordert dich möglicherweise auf, diese Kopie vor der Installation zu deinstallieren, wodurch deine Daten gelöscht werden. Erstelle daher vorher ein Backup unter „Sichern &amp; Wiederherstellen“. Erhältlich unter https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Der Play Store auf diesem Telefon fehlt, ist deaktiviert oder zu alt, um die benötigte Komponente herunterzuladen (Fehler %1$s). Aktualisiere die Play-Store-App und melde dich an, oder installiere den GitHub-Build, der kein Play benötigt.</string>
+    <string name="common_module_failed_server">Der Download-Server hat mit einem Fehler geantwortet (HTTP %1$s). Versuchen Sie es in Kürze noch einmal. Wenn Sie in den Einstellungen unter „Datenschutz“ › „Downloads“ einen GitHub-Mirror festgelegt haben, versuchen Sie es ohne diesen.</string>
+    <string name="common_module_failed_wrong_file">Das dafür benötigte Teil wurde heruntergeladen, war aber nicht die erwartete Datei und wurde daher gelöscht. Versuchen Sie es erneut. Wenn dies wiederholt auftritt, löschen Sie den GitHub-Spiegel unter Einstellungen › Datenschutz › Downloads oder versuchen Sie ein anderes Netzwerk.</string>
     <string name="common_more">Mehr</string>
     <string name="common_next">Weiter</string>
     <string name="common_none">Keine</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Downloads</string>
     <string name="common_notify_channel_keyboard_body">Ein permanenter Eintrag in der Benachrichtigungsleiste zum Anzeigen und Lösen der Tastatur. Nur solange diese aktiviert ist.</string>
     <string name="common_notify_channel_keyboard_title">Tastatursteuerung</string>
+    <string name="common_notify_channel_missed_body">Ein Alarm, der geklingelt hat, ohne dass jemand da war, um ihn anzunehmen. Er bleibt, bis du ihn wegwischst.</string>
+    <string name="common_notify_channel_missed_title">Verpasste Alarme</string>
     <string name="common_notify_channel_send_body">Ein Upload oder Download des Datei-Senden-Tools wurde abgeschlossen, während die Tastatur ausgeblendet war, zusammen mit dem Link zum Kopieren und einer Datei, die ein Gerät in der Nähe gesendet hat.</string>
     <string name="common_notify_channel_send_title">Dateien senden und empfangen</string>
+    <string name="common_notify_channel_snoozed_body">Ein von Ihnen in den Schlummermodus versetzter Wecker mit der Uhrzeit, zu der er erneut klingelt, und einer Schaltfläche zum Beenden des Schlummermodus.</string>
+    <string name="common_notify_channel_snoozed_title">Schlummernde Alarme</string>
     <string name="common_notify_channel_stopwatch_body">Die Stoppuhr, während sie läuft oder pausiert ist, mit Schaltflächen für Runden, Pausieren und Zurücksetzen.</string>
     <string name="common_notify_channel_stopwatch_title">Stoppuhr</string>
     <string name="common_notify_channel_updates_body">Eine neue Version zur Installation, ein Update, das darauf wartet, dass Sie auf Installieren drücken, und eine Bestätigung, sobald eines installiert wurde.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Bedienungshilfe für den geteilten Bildschirm</string>
     <string name="common_special_access_system_buttons_body">Android erlaubt es einer anderen App nur über einen Bedienungshilfe-Dienst, einen Screenshot zu erstellen, zurückzugehen oder aktuelle Apps, die App-Übersicht, das Benachrichtigungsfeld oder die Schnelleinstellungen zu öffnen. Wenn dieser Dienst eingeschaltet ist, drücken das Screenshot-Tool und der Schwebe-Button diese Systemtasten für Sie, genau dieselben, die von Androids eigener Navigation und Benachrichtigungsleiste genutzt werden. Ein Screenshot wird dort gespeichert, wo jeder Screenshot landet. Zu allen anderen Zeiten tut der Dienst nichts. Er liest nicht den Bildschirm aus, beobachtet nicht, was Sie tippen, und speichert nichts. Der Bedienungshilfe-Bildschirm von Android warnt vor allem, was ein Dienst dieser Art tun könnte. Dieser Dienst drückt lediglich eine Systemtaste, wenn Sie ihn darum bitten.</string>
     <string name="common_special_access_system_buttons_title">Bedienungshilfe-Dienst für Systemtasten</string>
+    <string name="common_special_access_touch_mouse_body">Der Mausmodus des Trackpad-Werkzeugs zeichnet einen Zeiger über die App und klickt auf die Stelle, auf die er zeigt. Android lässt eine andere App den Bildschirm nur über einen Eingabehilfendienst für Sie berühren, es sei denn, Shizuku oder Root ist für die Tastatur eingerichtet. Wenn dieser Dienst aktiviert ist, wird ein Klick, ein Bildlauf oder ein Ziehen auf dem Trackpad in einen Tipp, einen Wisch oder eine gehaltene Berührung am Zeiger umgewandelt, und der Dienst tut zu keinem anderen Zeitpunkt etwas. Er liest den Bildschirm nicht aus, beobachtet nicht, was Sie eingeben, und speichert nichts: Die Tastatur weiß bereits, wo sich ihr eigener Zeiger befindet. Der Eingabehilfen-Bildschirm von Android warnt vor allem, was ein solcher Dienst tun könnte. Dieser berührt den Bildschirm nur dort, wo Sie hinzeigen, wenn Sie klicken.</string>
+    <string name="common_special_access_touch_mouse_title">Bedienungshilfe für die Touch-Maus</string>
     <string name="common_special_access_usage_body">Mit dem Nutzungszugriff zeichnet die Tastatur auf, welche App im Vordergrund war, als du etwas kopiert hast. Sie zeigt diese App an, wenn du den Clip gedrückt hältst. Die Tastatur liest die Vordergrund-App nur im Moment des Kopierens. Sie liest weder deinen Verlauf noch deine Zeit in einer App. Die Tastatur speichert die Antwort zusammen mit dem Clip nur auf deinem Gerät. Nichts über deine App-Nutzung verlässt dein Gerät. Die Einstellung ist optional. Sie bleibt deaktiviert, bis du sie einschaltest.</string>
     <string name="common_special_access_usage_title">Nutzungszugriff für Zwischenablage-Quell-Apps</string>
     <string name="common_type_setting_value_desc">Einen Wert für %1$s eingeben</string>

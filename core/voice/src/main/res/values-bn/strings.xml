@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Hugging Face সার্ভার ফাইলটি পাঠায়নি। ত্রুটি কোডটি হলো HTTP %1$s।</string>
     <string name="core_voice_download_interrupted_error">ডাউনলোডের সময় সংযোগ বিচ্ছিন্ন হয়েছে। যেখানে থেমেছিল সেখান থেকে চালিয়ে যেতে আবার চেষ্টা করুন।</string>
     <string name="core_voice_download_space_error">আপনার ডিভাইসে পর্যাপ্ত স্টোরেজ নেই। আপনাকে প্রথমে প্রায় %1$s এমবি খালি করতে হবে।</string>
+    <string name="core_voice_library_failed_online">ਕিবোর্ডের অফলাইন ভয়েস টাইপিং অংশটি ডাউনলোড হয়নি। সংযোগটি পরীক্ষা করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="core_voice_model_base_eu_body">এই মডেলটি আপনার টাইপ করা ভাষাতেই কাজ করে, যা ৪০টি ভাষার মডেলের মতোই। এটি শুধুমাত্র ইউরোপীয় ভাষাগুলো কভার করে, তাই এর ডাউনলোড সাইজ ছোট।</string>
     <string name="core_voice_model_base_multi_body">এই মডেলটি নির্ভুলতা এবং গতির মধ্যে ভারসাম্য বজায় রাখে। এটি হুইস্পার (Whisper) জানা প্রতিটি ভাষা কভার করে। যদি স্মল মডেলটি খুব ধীরগতির হয় তবে এটি নির্বাচন করুন।</string>
     <string name="core_voice_model_base_world_body">এই মডেলটি অনুমানের পরিবর্তে আপনার টাইপ করা ভাষা ব্যবহার করে। ছোট বাক্যাংশগুলো অনেক বেশি নির্ভরযোগ্য হয়ে ওঠে। যখন এর তালিকায় আপনার ভাষা থাকবে তখন এটি নির্বাচন করুন।</string>

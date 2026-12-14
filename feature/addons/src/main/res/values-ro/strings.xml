@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Desenezi emoji-uri cu el acum?</string>
     <string name="faddons_apply_icon_pack_question">Folosiți pictogramele sale pe tastatură acum?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Acest add-on este mai mare decât limita de %1$d MB pentru tipul său.</string>
     <string name="faddons_error_no_words">Aplicația nu a putut citi niciun cuvânt din acel fișier.</string>
     <string name="faddons_error_not_a_plugin">Acel fișier nu este un plugin WM Keyboard.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d șablon a fost omis. Fișierul său lipsește din pachet sau nu are un strat de text.</item>
+        <item quantity="other">%1$d șabloane au fost omise. Fișierele lor lipsesc din pachet sau nu au un strat de text.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">Acest dicționar nu specifică limba pentru care este destinat.</string>
     <string name="faddons_install_error_dictionary_not_saved">Aplicația nu a putut salva dicționarul.</string>
+    <string name="faddons_install_error_dyn_pack_failed">Aplicația nu a putut salva pachetul de stickere dinamice.</string>
     <string name="faddons_install_error_icon_pack_unreadable">Aplicația nu a putut citi pachetul de pictograme.</string>
     <string name="faddons_install_error_keywords_no_language">Acest pachet nu specifică limba pentru care este destinat.</string>
     <string name="faddons_install_error_keywords_not_saved">Aplicația nu a putut salva pachetul de cuvinte cheie.</string>
     <string name="faddons_install_error_keywords_too_large">Acel pachet de cuvinte cheie este prea mare pentru a fi importat.</string>
+    <string name="faddons_install_error_no_dyn_templates">Fișierul nu conține șabloane dinamice de stickere. Un șablon este o animație Lottie cu un strat de text.</string>
     <string name="faddons_install_error_no_keywords">Aplicația nu a putut citi niciun cuvânt cheie emoji din acel fișier.</string>
     <string name="faddons_install_error_no_stickers">Aplicația nu a putut citi niciun sticker din acel pachet. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Fișierul respectiv nu este un layout de tastatură WM.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Pachetul de fragmente este gol.</string>
     <string name="faddons_install_error_sound_pack_read">Aplicația nu poate citi acest pachet de sunete.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">Aplicația nu a putut citi pachetul de stickere.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Ai atins numărul maxim de pachete de autocolante dinamice.</string>
     <string name="faddons_install_error_too_many_fonts">Ați atins numărul maxim de fonturi instalate.</string>
     <string name="faddons_install_error_too_many_icon_packs">Ai atins numărul maxim de pachete de pictograme.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">Aplicația nu a putut citi niciun cuvânt din acel pachet.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Acel fișier nu este un pachet de vocabular.</string>
     <string name="faddons_install_error_vocab_too_large">Acest pachet de vocabular este mai mare decât acceptă aplicația.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Fișierul respectiv nu este un pachet de abțibilduri dinamice.</string>
     <string name="faddons_preview_error_no_preview">Aplicația nu poate previzualiza acest add-on.</string>
     <string name="faddons_preview_error_not_espanso_pack">Fișierul respectiv nu este un pachet Espanso sau un fișier de potrivire.</string>
     <string name="faddons_preview_error_not_keyword_pack">Acel fișier nu este un pachet de cuvinte cheie pentru emoji.</string>

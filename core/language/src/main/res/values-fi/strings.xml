@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Merkit, jotka AltGr-näppäin kirjoittaa tietokoneella, löytyvät painamalla ja pitämällä samoja näppäimiä.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Kirjaintasossa ei ollut poistonäppäintä. Sovellus lisäsi sellaisen.</string>
     <string name="core_lang_repair_enter_key_added">Kirjaintasossa ei ollut rivinvaihtonäppäintä. Sovellus lisäsi sellaisen.</string>
     <string name="core_lang_repair_field_key_deleted">Sovellus poisti paneelikomponentin %1$s-tasosta. Komponentit toimivat vain paneeliasettelussa.</string>
+    <string name="core_lang_repair_group_bad_name">Merkkiryhmän %1$s nimessä on muita merkkejä kuin kirjaimia, numeroita, _ ja -. Sovellus poisti sen.</string>
+    <string name="core_lang_repair_group_empty">Merkkiryhmässä %1$s ei ollut merkkejä. Sovellus poisti sen.</string>
+    <string name="core_lang_repair_group_trimmed">Merkkiryhmässä %1$s oli %2$d merkkiä. Sovellus pitää ensimmäiset %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Asettelussa oli %1$d merkkiryhmää. Sovellus pitää ensimmäiset %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Näppäin %1$s-tasolla tarkoittaa %2$s. Sovellus sai sen kirjoittamaan %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Näppäin %1$s-tasossa listasi %2$s kirjaimiksi, joita se edustaa. Nämä eivät ole kirjaimia, joten sovellus teki siitä tavallisen näppäimen.</string>
     <string name="core_lang_repair_key_span_clamped">Näppäin %1$s-tasossa peitti %2$d riviä. Sovellus muutti sen peittämään %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">%1$s-tasolla rivillä oli %2$d näppäin. Sovellus säilyttää ensimmäiset %3$d.</item>
         <item quantity="other">%1$s-tasolla rivillä oli %2$d näppäintä. Sovellus säilyttää ensimmäiset %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Jotkut ylimääräiset rivisivut %1$s-kerroksessa poistettiin. Niiden rivi on poissa, siinä on korkea avain tai sivulla ei ollut avaimia.</string>
     <string name="core_lang_repair_row_scaled">Rivi %1$s-tasossa oli %2$s yksikköä leveä. Sovellus pienensi näppäimiä, jotta rivi mahtuu.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s-kerroksessa oli %2$d rivi. Sovellus säilyttää ensimmäiset %3$d.</item>
         <item quantity="other">%1$s-kerroksessa oli %2$d riviä. Sovellus säilyttää ensimmäiset %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Kirjoitussäännössä %1$d on %2$s, joka ei nimeä ryhmää. Sovellus poisti säännön.</string>
+    <string name="core_lang_repair_rule_empty">Kirjoitussäännöllä %1$d ei ollut kaavaa. Sovellus poisti sen.</string>
+    <string name="core_lang_repair_rule_no_slot">Kirjoitussääntö %1$d kirjoittaa takaisin arvon %2$s, jota sen malli ei vastaa. Sovellus poisti säännön.</string>
+    <string name="core_lang_repair_rule_set_unknown">Tällä sovelluksen versiolla ei ole sääntöjoukkoa nimeltä %1$s. Sovellus poisti sen asettelusta.</string>
+    <string name="core_lang_repair_rule_too_long">Kirjoitussääntö %1$d täsmäsi yli %2$d merkin kanssa. Sovellus poisti sen.</string>
+    <string name="core_lang_repair_rule_uneven_map">Kirjoitussääntö %1$d vastaa kohteeseen %2$s, ja ensimmäisessä ryhmässä on vähemmän merkkejä kuin toisessa. Sovellus poisti säännön.</string>
+    <string name="core_lang_repair_rule_unknown_group">Kirjoitussääntö %1$d käyttää ryhmää %2$s, jota asettelussa ei ole. Sovellus poisti säännön.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Asettelussa oli %1$d kirjoitussääntö. Sovellus pitää ensimmäiset %2$d.</item>
+        <item quantity="other">Asettelussa oli %1$d kirjoitussääntöä. Sovellus pitää ensimmäiset %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Kirjaintasossa ei ollut välilyöntinäppäintä. Sovellus lisäsi sellaisen.</string>
     <string name="core_lang_repair_unknown_key_deleted">Sovellus poisti näppäimen %1$s-tasosta. Sen toiminto \"%2$s\" ei ole tunnettu.</string>

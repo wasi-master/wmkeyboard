@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">Kyseisellä lisäosalla ei enää ole kyseistä toimintoa.</string>
+    <string name="core_plugins_error_no_preview">Tämä liitännäinen ei voi näyttää tätä tiedostoa.</string>
     <string name="core_plugins_error_no_render">Tällä liitännäisellä ei ole render()-funktiota.</string>
     <string name="core_plugins_error_no_transform">Tällä liitännäisellä ei ole transform()-funktiota.</string>
     <string name="core_plugins_error_not_installed">Kyseistä liitännäistä ei ole asennettu.</string>
     <string name="core_plugins_error_not_ready">Lisäosia ladataan vielä. Yritä hetken kuluttua uudelleen.</string>
+    <string name="core_plugins_error_preview_unreadable">Tiedostoa ei voitu lukea.</string>
+    <string name="core_plugins_error_provider_too_long">Lisäosan vastaus oli liian pitkä.</string>
+    <string name="core_plugins_error_provider_unreadable">Lisäosan vastausta ei voitu lukea.</string>
+    <string name="core_plugins_error_runtime_failed_online">Lisäosan suoritusympäristöä ei voitu ladata. Tarkista yhteys ja yritä uudelleen.</string>
     <string name="core_plugins_error_script_failed">Skripti epäonnistui.</string>
     <string name="core_plugins_error_script_missing">Kyseisen liitännäisen komentosarja puuttuu.</string>
     <string name="core_plugins_error_turned_off">Kyseinen liitännäinen on pois päältä.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Tämä liitännäinen voi muodostaa yhteyden sen asetuksiin kirjoittamaasi palvelimeen, kun kyseinen palvelin on paikallisverkossasi: osoitteeseen, kuten 192.168.1.20, yksisanainen nimi tai nimi, joka päättyy .local, .lan tai .home.arpa. Se voi käyttää siellä salaamatonta http-protokollaa, ja salaamattoman http-protokollan kautta kuka tahansa kyseisen verkon käyttäjä voi lukea lähetettäviä tietoja, mukaan lukien salasanat ja tunnukset.</string>
     <string name="core_plugins_permission_network_warning">Tämä liitännäinen voi lähettää tietoja luettelemilleen verkkosivustoille, ja kyseiset sivustot voivat nähdä IP-osoitteesi. Liitännäinen voi lähettää sinne mitä tahansa sille annat.</string>
     <string name="core_plugins_permission_notifications_label">Näytä ilmoitukset</string>
+    <string name="core_plugins_permission_previews_label">Lue tiedosto, jonka avaat näppäimistön tiedostonhallinnassa, näyttääksesi sen</string>
     <string name="core_plugins_permission_reminders_label">Näytä muistutukset asettaminasi aikoina</string>
     <string name="core_plugins_permission_scan_label">Avaa näppäimistön QR-koodin ja tekstin skannerit</string>
     <string name="core_plugins_permission_selection_label">Muuta valitsemaasi tekstiä, kun napautat jotakin sen toiminnoista</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">\"%1$s\" lisää toimintoja valitulle tekstille, mutta ei pyydä lupaa sen muuttamiseen.</string>
     <string name="core_plugins_reject_archive_too_large">”%1$s” on suurempi kuin %2$d kt.</string>
     <string name="core_plugins_reject_bad_action_id">Kohteella ”%1$s” on toiminto, jonka tunnus puuttuu, toistuu tai ei kelpaa. Toiminnon tunnus koostuu enintään 32 pienestä kirjaimesta, numerosta, viivasta ja alaviivasta.</string>
+    <string name="core_plugins_reject_bad_converter">\"%1$s\" tarjoaa tiedostomuuntimen ilman sen käsittelemiä tiedostotyyppejä, sen luomaa tunnusta tai asetuksilla, jotka eivät ole kytkimiä tai valintoja.</string>
     <string name="core_plugins_reject_bad_encoding">”%1$s” sisältää skriptin, joka ei ole kelvollista UTF-8-tekstiä.</string>
     <string name="core_plugins_reject_bad_host">‒%2$s– listaa verkkosivuston, jota tm WM Keyboardin versio ei voi sallia: ‒%1$s–. Verkkosivustot ovat nimi kuten api.example.com tai *.example.com.</string>
     <string name="core_plugins_reject_bad_id">Tämän liitännäisen tunnus ei ole kelvollinen. Tunnuksen on oltava 3–64 merkkiä pitkä. Tunnus voi sisältää pieniä kirjaimia, numeroita, pisteitä, viivoja ja alaviivoja.</string>
     <string name="core_plugins_reject_bad_locale">Kohteella \"%1$s\" on käännöstiedosto, jota näppäimistö ei voi lukea: %2$s. Jokaisen locales/-kansion alla olevan tiedoston on oltava kielitunniste, kuten bn.json tai pt-BR.json, joka sisältää tekstin JSON-objektin, enintään 64 kt.</string>
     <string name="core_plugins_reject_bad_module">Kohteessa ”%1$s” on tiedosto, jota tämä WM Keyboardin versio ei voi ladata.</string>
+    <string name="core_plugins_reject_bad_preview">“%1$s” luettelee tiedoston esikatselun ilman tunnusta tai tiedostotyyppejä, toistaa jonkin tai luettelee yli 16.</string>
+    <string name="core_plugins_reject_bad_provider">\"%1$s\" tarjoaa palveluntarjoajan sellaiselle luettelolle, jota tämä versio ei tunne, toistaa yhden tai tarjoaa enemmän kuin kahdeksan.</string>
     <string name="core_plugins_reject_bad_setting">Kohteella ”%1$s” on asetus, jolta puuttuu avain tai nimi, jonka avain toistuu tai jolla on tyyppi, jota tämä versio ei voi piirtää.</string>
+    <string name="core_plugins_reject_bad_syntax">\"%1$s\" lisää syntaksivärityksen, jota tämä versio ei voi lukea: kielioppi ilman tiedostotyyppejä, lauseke, joka ei käänny, tai enemmän kuin 16.</string>
     <string name="core_plugins_reject_bad_tool">Kohteella ”%1$s” on virheellinen työkalun avainsana. Avainsana voi sisältää enintään 16 pientä kirjainta ja numeroa.</string>
     <string name="core_plugins_reject_empty_script">”%1$s” sisältää tyhjän skriptin.</string>
     <string name="core_plugins_reject_lua">“%1$s” on kirjoitettu Lualla, jota WM Keyboard ei enää suorita. Etsi sen Python-versio.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">”%1$s” ei kerro, mikä versio se on.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” ei sisällä paneelia tai toimintoja, joten sillä ei ole mitään tehtävää.</string>
     <string name="core_plugins_reject_permission_needs_api_5">”%2$s” pyytää lupaa ”%1$s”, jota voivat käyttää vain API 5:lle kirjoitetut liitännäiset.</string>
+    <string name="core_plugins_reject_previews_need_permission">”%1$s” näyttää tiedostojen esikatselut, mutta ei pyydä esikatseluoikeutta.</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s” pyytää esikatseluoikeutta, mutta ei luettele tiedostoesikatseluja.</string>
     <string name="core_plugins_reject_script_too_large">”%1$s” sisältää skriptin, joka on suurempi kuin %2$d kt.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” pyytää muuttamaan valitsemaasi tekstiä, mutta ei lisää mitään toimintoja.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” lisää enemmän kuin 16 toimintoa.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Piirroksessa oli muoto, jota sovellus ei voi piirtää.</string>
     <string name="core_plugins_ui_repair_no_type">Widget ei kertonut, mikä se on.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Widget-luettelo sisälsi jotain, mikä ei ole widget.</string>
+    <string name="core_plugins_ui_repair_preview_only">%1$s toimii vain tiedoston esikatselussa.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Välilehtipalkissa ei ollut sivuja.</string>
     <string name="core_plugins_ui_repair_text_budget">Tämä laajennus yritti piirtää liikaa tekstiä. Sovellus jätti osan pois.</string>
     <string name="core_plugins_ui_repair_text_shortened">Jotkin tekstit olivat liian pitkiä piirrettäväksi. Sovellus lyhensi niitä.</string>
     <string name="core_plugins_ui_repair_too_deep">Jotkin widgetit olivat liian syvällä piirrettäväksi.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">Taulukossa oli enemmän sarakkeita kuin näytetyt %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_options">Vain ensimmäiset %1$d vaihtoehtoa näytetään.</string>
     <string name="core_plugins_ui_repair_too_many_points">Kaaviossa oli liian monta pistettä. Vain ensimmäiset %1$d piirretään.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">Taulukossa oli enemmän rivejä kuin näytetyt %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_series">Kaaviossa oli liian monta viivaa. Vain ensimmäiset %1$d on piirretty.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Piirroksessa oli liikaa muotoja. Vain ensimmäiset %1$d piirretään.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Vain ensimmäiset %1$d välilehteä näytetään.</string>

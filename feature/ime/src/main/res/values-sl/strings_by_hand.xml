@@ -7,4 +7,5 @@
     <string name="ime_gif_need_key_body">Orodje GIF potrebuje ključ API od KLIPY ali GIPHY. Oba ključa sta brezplačna. Dodajte ključ v nastavitvah za to orodje.</string>
     <string name="ime_sticker_need_key_body">Orodje za nalepke potrebuje ključ API od KLIPY ali GIPHY. Oba ključa sta brezplačna. Dodajte ključ v nastavitvah za to orodje.</string>
     <string name="ime_sticker_no_packs_empty">Še ni paketov nalepk. Ustvarite paket v nastavitvah. Prav tako lahko pritisnete in pridržite nalepko iz KLIPY ali GIPHY, da jo shranite tukaj.</string>
+    <string name="ime_invite_error_bad_token">%1$s ni sprejel \'API\'-žetona.</string>
 </resources>

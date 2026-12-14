@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data simboliai ir frazės, apie 4,5 MB. Chewing variklis konvertuoja naudodamas tai; integruotas variklis to nenaudoja.</string>
+    <string name="core_input_chewing_pack_title">Chewing žodynas</string>
     <string name="core_input_cjk_download_error_checksum">Atsisiųstas failas sugadintas. Jo kontrolinė suma nesutampa. Bandykite atsisiųsti dar kartą.</string>
     <string name="core_input_cjk_download_error_http">Serveris grąžino HTTP būseną %1$s.</string>
     <string name="core_input_cjk_download_error_network">Atsisiųsti nepavyko. Patikrinkite ryšį ir bandykite dar kartą.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Programa tai atpažino kaip .cin lentelę su %1$d įrašu. Įveskite kodą, tada pasirinkite simbolį iš pasiūlymų juostos.</item>
         <item quantity="other">Programa tai atpažino kaip .cin lentelę su %1$d įrašais. Įveskite kodą, tada pasirinkite simbolį iš pasiūlymų juostos.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Programa tai suprato kaip „jquery.ime“ įvesties metodą su %1$d taisykle. Klavišai įrašo tekstą jums renkant.</item>
+        <item quantity="other">Programa tai suprato kaip „jquery.ime“ įvesties metodą su %1$d taisyklėmis. Klavišai įrašo tekstą jums renkant.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Programa tai atpažino kaip m17n įvesties metodą su %1$d taisykle. Klavišai rašo tekstą jums spausdinant.</item>
         <item quantity="other">Programa tai atpažino kaip m17n įvesties metodą su %1$d taisyklėmis. Klavišai rašo tekstą jums spausdinant.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Programa atpažino tai kaip „Rime“ kodų lentelę su %1$d įrašu. Įveskite kodą, tada pasirinkite simbolį iš pasiūlymų juostos.</item>
         <item quantity="other">Programa atpažino tai kaip „Rime“ kodų lentelę su %1$d įrašais. Įveskite kodą, tada pasirinkite simbolį iš pasiūlymų juostos.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">„Mozc“ žodynas su maždaug dviem milijonais papildomų žodžių iš „Mozc UT“ žodynų. Pasirinkus išplėstinį režimą, „Mozc“ variklis verčia naudodamas šį žodyną.</string>
+    <string name="core_input_mozc_extended_pack_title">Išplėstinis „Mozc“ žodynas</string>
     <string name="core_input_mozc_pack_subtitle">Paties „Mozc“ sistemos žodynas su jungties kainomis, segmentatoriumi ir pasiūlymų filtru. „Mozc“ variklis naudoja šį konverterį, o įdiegtas variklis – ne.</string>
     <string name="core_input_mozc_pack_title">Mozc žodynas</string>
     <string name="core_input_rime_pack_base_subtitle">Skyrybos ženklai, simboliai, žodžių dažnumo lentelė bei supaprastinto ir tradicinio konvertavimo funkcijos, kurias naudoja kiekviena RIME schema. Atsisiunčiama su pirmąja schema.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">„RIME“ originali „Pinyin“ schema kartu su brūkšnių schema, pagal kurią ieškomi rašmenys.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">„Luna Pinyin“ (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, kana-kanji modelis. Vyksta neuroninis konvertavimas. CC BY-SA 4.0, autorius Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">zenz modelis</string>
     <string name="core_input_zinnia_ja_pack_title">Japonų kalbos rašysenos modelis</string>
     <string name="core_input_zinnia_pack_subtitle">„Tegaki“ projekto modelis, skirtas „zinnia“ – neprisijungus veikiančiam rankraščių atpažinimo įrankiui, kuris skaito kinų ir japonų kalbas ten, kur „ML Kit“ to neatpažįsta.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Supaprastintos kinų kalbos rašysenos modelis</string>

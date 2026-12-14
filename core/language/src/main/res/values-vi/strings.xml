@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Các ký tự mà phím AltGr gõ trên máy tính nằm ở thao tác nhấn và giữ các phím tương tự.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Lớp chữ cái không có phím xóa. Ứng dụng đã thêm một phím.</string>
     <string name="core_lang_repair_enter_key_added">Lớp chữ cái không có phím enter. Ứng dụng đã thêm một phím.</string>
     <string name="core_lang_repair_field_key_deleted">Ứng dụng đã xóa một thành phần bảng điều khiển khỏi lớp %1$s. Các thành phần chỉ hoạt động trong bố cục bảng điều khiển.</string>
+    <string name="core_lang_repair_group_bad_name">Nhóm ký tự %1$s có tên chứa các ký tự khác ngoài chữ cái, chữ số, _ và -. Ứng dụng đã xóa nhóm này.</string>
+    <string name="core_lang_repair_group_empty">Nhóm ký tự %1$s không có ký tự nào. Ứng dụng đã xóa nhóm này.</string>
+    <string name="core_lang_repair_group_trimmed">Nhóm ký tự %1$s có %2$d ký tự. Ứng dụng giữ lại %3$d ký tự đầu tiên.</string>
+    <string name="core_lang_repair_groups_trimmed">Bố cục có %1$d nhóm ký tự. Ứng dụng giữ lại %2$d nhóm đầu tiên.</string>
     <string name="core_lang_repair_key_letters_anchored">Một phím trong lớp %1$s đại diện cho %2$s. Ứng dụng đã đặt nó thành kiểu %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Một phím trong lớp %1$s đã liệt kê %2$s là các chữ cái mà nó đại diện. Đó không phải là chữ cái, vì vậy ứng dụng đã biến nó thành một phím thông thường.</string>
     <string name="core_lang_repair_key_span_clamped">Một phím trong lớp %1$s đã bao phủ %2$d hàng. Ứng dụng đã điều chỉnh nó bao phủ %3$d hàng.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Một hàng trong lớp %1$s có %2$d phím. Ứng dụng giữ lại %3$d phím đầu tiên.</item>
         <item quantity="other">Một hàng trong lớp %1$s có %2$d phím. Ứng dụng giữ lại %3$d phím đầu tiên.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Một số trang hàng bổ sung trên lớp %1$s đã bị xóa. Hàng của chúng đã biến mất, có phím cao hoặc trang không có phím nào.</string>
     <string name="core_lang_repair_row_scaled">Một hàng trong lớp %1$s rộng %2$s đơn vị. Ứng dụng đã thu nhỏ các phím để hàng đó vừa vặn.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Lớp %1$s có %2$d hàng. Ứng dụng giữ lại %3$d hàng đầu tiên.</item>
         <item quantity="other">Lớp %1$s có %2$d hàng. Ứng dụng giữ lại %3$d hàng đầu tiên.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Quy tắc gõ %1$d có %2$s, không đặt tên cho một nhóm. Ứng dụng đã xóa quy tắc này.</string>
+    <string name="core_lang_repair_rule_empty">Quy tắc gõ %1$d không có mẫu. Ứng dụng đã xóa nó.</string>
+    <string name="core_lang_repair_rule_no_slot">Quy tắc gõ %1$d ghi lại %2$s, nhưng mẫu của nó không khớp. Ứng dụng đã xóa quy tắc này.</string>
+    <string name="core_lang_repair_rule_set_unknown">Phiên bản ứng dụng này không có bộ quy tắc nào tên là %1$s. Ứng dụng đã gỡ nó khỏi bố cục.</string>
+    <string name="core_lang_repair_rule_too_long">Quy tắc gõ %1$d khớp với hơn %2$d ký tự. Ứng dụng đã xóa nó.</string>
+    <string name="core_lang_repair_rule_uneven_map">Quy tắc gõ %1$d ánh xạ %2$s và nhóm đầu tiên có ít ký tự hơn nhóm thứ hai. Ứng dụng đã xóa quy tắc này.</string>
+    <string name="core_lang_repair_rule_unknown_group">Quy tắc gõ %1$d sử dụng nhóm %2$s, mà bố cục không có. Ứng dụng đã xóa quy tắc này.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Bố cục có %1$d quy tắc gõ. Ứng dụng giữ lại %2$d quy tắc đầu tiên.</item>
+        <item quantity="other">Bố cục có %1$d quy tắc gõ. Ứng dụng giữ lại %2$d quy tắc đầu tiên.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Lớp chữ cái không có phím cách. Ứng dụng đã thêm một phím.</string>
     <string name="core_lang_repair_unknown_key_deleted">Ứng dụng đã xóa một khóa trong lớp %1$s. Hành động \"%2$s\" của nó không được xác định.</string>

@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_icons_group_emoji_tabs_title">이모지 탭</string>
     <string name="core_icons_group_keys_title">키</string>
     <string name="core_icons_group_toolbar_title">도구 모음</string>
     <string name="core_icons_group_tools_title">도구</string>
     <string name="core_icons_pack_imported_label">가져온 아이콘</string>
+    <string name="core_icons_pack_mine_label">내 아이콘</string>
     <plurals name="core_icons_repair_files_ignored">
         <item quantity="one">앱이 파일 %1$d개를 무시했습니다. 이 버전에는 해당 아이콘이 없습니다: %2$s</item>
         <item quantity="other">앱이 파일 %1$d개를 무시했습니다. 이 버전에는 해당 아이콘이 없습니다: %2$s</item>
@@ -32,6 +35,7 @@
     <string name="core_icons_slot_emoji_recent_label">최근 항목</string>
     <string name="core_icons_slot_emoji_shortcut_label">이모지 바로가기</string>
     <string name="core_icons_slot_emoji_smileys_label">스마일리</string>
+    <string name="core_icons_slot_emoji_suggested_label">추천됨</string>
     <string name="core_icons_slot_emoji_symbols_label">기호</string>
     <string name="core_icons_slot_emoji_travel_label">여행</string>
     <string name="core_icons_slot_enter_done_label">Enter: 완료</string>
@@ -56,5 +60,4 @@
     <string name="core_icons_slot_tab_label">탭 키</string>
     <string name="core_icons_slot_toolbox_label">도구 상자</string>
     <string name="core_icons_slot_toolbox_search_label">도구 상자 검색</string>
-    <string name="core_icons_pack_mine_label">내 아이콘</string>
 </resources>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">ارائه‌دهنده هوش مصنوعی پاسخ را با خطا پایان داد</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" یکی از موارد زیر نیست: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" زبانی نیست که مترجم آن را بشناسد. از یک کد زبان مانند en، bn یا fr استفاده کنید.</string>
     <string name="ftools_ai_tool_unknown_unit">«%1$s» واحدی نیست که مبدل بشناسد.</string>
     <string name="ftools_ai_tool_weather_no_place">مکانی داده نشده است و کاربر مکانی را در ابزار آب‌وهوا ذخیره نکرده است. از کاربر بپرسید منظورش کدام مکان است.</string>
+    <string name="ftools_mcp_auth_no_pkce">سرویس ورود این سرور از ورود امن (PKCE) که صفحه کلید به آن نیاز دارد، پشتیبانی نمی‌کند.</string>
+    <string name="ftools_mcp_auth_no_registration">سرویس ورود این سرور تنها برنامه‌هایی را می‌پذیرد که از قبل در آن ثبت‌نام کرده باشند. اگر توکن یا کلیدی ارائه می‌دهد، به جای آن یکی را به عنوان سرآیند اضافه کنید.</string>
+    <string name="ftools_mcp_auth_no_server">این سرور درخواست ورود به سیستم می کند، اما سرویس ورود به سیستم آن پیدا نشد.</string>
+    <string name="ftools_mcp_auth_not_needed">این سرور درخواست ورود به سیستم نکرده است. اگر به توکن یا کلید نیاز دارد، آن را به عنوان یک هدر اضافه کنید.</string>
+    <string name="ftools_mcp_confirm_title">سرور می‌پرسد</string>
     <string name="ftools_mcp_declined">کاربر اجازه این فراخوانی را نداد. دوباره این ابزار را در این پاسخ فراخوانی نکنید. بدون آن پاسخ دهید و بگویید چه کاری را نتوانستید انجام دهید.</string>
     <string name="ftools_mcp_empty">ابزار اجرا شد و چیزی برنگرداند.</string>
+    <string name="ftools_mcp_error_needs_input">سرور درخواست ورودی بیشتری کرد و صفحه‌کلید هنوز نمی‌تواند آن را ارائه دهد.</string>
     <string name="ftools_mcp_error_no_version">این سرور از نسخه جدیدتری از MCP نسبت به آنچه کیبورد می‌شناسد، استفاده می‌کند.</string>
     <string name="ftools_mcp_error_not_mcp">این آدرس مانند یک سرور MCP پاسخ نداد. آدرس و نوع آن را بررسی کنید.</string>
     <string name="ftools_mcp_error_server">سرور خطایی ارسال کرد: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">این سرور نیاز دارد که وارد شوید و صفحه‌کلید هنوز نمی‌تواند این کار را انجام دهد. اگر سرور توکن یا کلید ارائه می‌دهد، یکی را به عنوان سربرگ اضافه کنید.</string>
+    <string name="ftools_mcp_input_question">ابزار %1$s پیش از اتمام به اطلاعات بیشتری از کاربر نیاز دارد.\n\n      %2$s\n\n      این را در پاسخ خود از کاربر بخواهید و خودتان آن را پر نکنید. پس از پاسخگویی آن‌ها، %1$s را دوباره با همان آرگومان‌ها به‌علاوه \"_mcp_input\": %3$s و با جایگزین کردن پاسخ‌های آن‌ها به‌جای مقادیر، فراخوانی کنید. اگر گفتند خیر، عبارت \"decline\" را به‌جای شیء قرار دهید.</string>
     <string name="ftools_mcp_omitted">[ابزار همچنین محتوایی را بازگرداند که نمی‌توانید در اینجا بخوانید: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">باز کردن یک صفحه برای سرور</string>
     <string name="ftools_mcp_reason_declined">شما اجازه ندادید</string>
     <string name="ftools_mcp_reason_stopped">قبل از اجرا متوقف شد</string>
     <string name="ftools_mcp_reason_tool_error">ابزار یک خطا گزارش کرد</string>
+    <string name="ftools_mcp_sampling_title">سرور از هوش مصنوعی شما می‌خواهد بنویسد</string>
     <string name="ftools_mcp_stopped">تماس قبل از اجرا لغو شد.</string>
     <string name="ftools_mcp_tool_error">ابزار خطایی گزارش کرد: %1$s</string>
     <string name="ftools_mcp_truncated">[پاسخ از این نقطه ادامه دارد و قطع شده است]</string>

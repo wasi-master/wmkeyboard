@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">El servidor de Hugging Face no ha enviat el fitxer. El codi d\'error és HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">La connexió s\'ha aturat durant la descàrrega. Torneu-ho a provar per continuar des d\'on s\'ha aturat.</string>
     <string name="core_voice_download_space_error">No hi ha prou espai d\'emmagatzematge al dispositiu. Primer has d\'alliberar uns %1$s MB.</string>
+    <string name="core_voice_library_failed_online">No s\'ha pogut descarregar la part d\'escriptura per veu fora de línia del teclat. Comproveu la connexió i torneu-ho a provar.</string>
     <string name="core_voice_model_base_eu_body">Aquest model utilitza l\'idioma en què escriviu, igual que el model de 40 idiomes. Només cobreix els idiomes europeus, per la qual cosa la descàrrega és més petita.</string>
     <string name="core_voice_model_base_multi_body">Aquest model equilibra precisió i velocitat. Cobreix tots els idiomes que coneix Whisper. Selecciona\'l si el model petit és massa lent.</string>
     <string name="core_voice_model_base_world_body">Aquest model utilitza l\'idioma en què escrius en lloc d\'una suposició. Les frases curtes es tornen molt més fiables. Selecciona\'l quan la seva llista contingui els teus idiomes.</string>

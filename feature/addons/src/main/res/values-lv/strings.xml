@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Zīmēt emocijzīmes ar to tagad?</string>
     <string name="faddons_apply_icon_pack_question">Vai izmantot tās ikonas tastatūrā tagad?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Šis papildinājums ir lielāks par tā tipam noteikto %1$d MB ierobežojumu.</string>
     <string name="faddons_error_no_words">Lietotne no šī faila nevarēja nolasīt nevienu vārdu.</string>
     <string name="faddons_error_not_a_plugin">Šis fails nav WM tastatūras spraudnis.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">Tika izlaista %1$d veidne. Tās fails nav pamatpakotnē vai tajā nav teksta slāņa.</item>
+        <item quantity="other">Tika izlaistas %1$d veidnes. To faili nav pamatpakotnē vai tajos nav teksta slāņa.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">Šajā vārdnīcā nav norādīta valoda, kurai tā paredzēta.</string>
     <string name="faddons_install_error_dictionary_not_saved">Lietotne nevarēja saglabāt vārdnīcu.</string>
+    <string name="faddons_install_error_dyn_pack_failed">Lietotne nevarēja saglabāt dinamisku uzlīmju pakotni.</string>
     <string name="faddons_install_error_icon_pack_unreadable">Lietotne nevarēja nolasīt ikonu pakotni.</string>
     <string name="faddons_install_error_keywords_no_language">Šī pakotne nenorāda, kurai valodai tā paredzēta.</string>
     <string name="faddons_install_error_keywords_not_saved">Lietotne nevarēja saglabāt atslēgvārdu pakotni.</string>
     <string name="faddons_install_error_keywords_too_large">Šī atslēgvārdu pakotne ir pārāk liela importēšanai.</string>
+    <string name="faddons_install_error_no_dyn_templates">Šajā failā nav dinamisku uzlīmju veidņu. Veidne ir Lottie animācija ar teksta slāni.</string>
     <string name="faddons_install_error_no_keywords">Lietotne no šī faila nevarēja nolasīt nevienu emocijzīmju atslēgvārdu.</string>
     <string name="faddons_install_error_no_stickers">Lietotne nevarēja nolasīt nevienu uzlīmi no šīs pakas. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Šis fails nav WM tastatūras izkārtojums.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Šī fragmentu pakotne ir tukša.</string>
     <string name="faddons_install_error_sound_pack_read">Lietotne nevar nolasīt šo skaņu pakotni.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">Lietotne nevarēja nolasīt uzlīmju paku.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Esat sasniedzis maksimālo dinamisko uzlīmju paku skaitu.</string>
     <string name="faddons_install_error_too_many_fonts">Esat sasniedzis maksimālo instalēto fontu skaitu.</string>
     <string name="faddons_install_error_too_many_icon_packs">Esat sasniedzis maksimālo ikonu paku skaitu.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">Lietotne nevarēja nolasīt nevienu vārdu no šīs pakotnes.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Šis fails nav vārdu krājuma pakotne.</string>
     <string name="faddons_install_error_vocab_too_large">Šī vārdu krājuma pakotne ir lielāka, nekā lietotne pieņem.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Šis fails nav dinamisko uzlīmju pakotne.</string>
     <string name="faddons_preview_error_no_preview">Lietotne nevar priekšskatīt šo papildinājumu.</string>
     <string name="faddons_preview_error_not_espanso_pack">Šis fails nav Espanso pakotne vai atbilstības fails.</string>
     <string name="faddons_preview_error_not_keyword_pack">Šis fails nav emocijzīmju atslēgvārdu pakotne.</string>

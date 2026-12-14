@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">کاراکترها و عبارت‌های libchewing-data، حدود ۴.۵ مگابایت. موتور Chewing با این کار تبدیل را انجام می‌دهد؛ موتور داخلی از آن استفاده نمی‌کند.</string>
+    <string name="core_input_chewing_pack_title">فرهنگ لغت چوئینگ</string>
     <string name="core_input_cjk_download_error_checksum">فایل دانلود شده آسیب دیده است. مجموع بررسی (checksum) آن مطابقت ندارد. دانلود را دوباره امتحان کنید.</string>
     <string name="core_input_cjk_download_error_http">سرور وضعیت HTTP %1$s را بازگرداند.</string>
     <string name="core_input_cjk_download_error_network">دانلود کار نکرد. اتصال خود را بررسی کنید و دوباره امتحان کنید.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">برنامه این را به عنوان یک جدول .cin با %1$d ورودی خواند. یک کد تایپ کنید، سپس کاراکتر را از نوار پیشنهاد انتخاب کنید.</item>
         <item quantity="other">برنامه این را به عنوان یک جدول .cin با %1$d ورودی خواند. یک کد تایپ کنید، سپس کاراکتر را از نوار پیشنهاد انتخاب کنید.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">برنامه این را به عنوان یک روش ورودی jquery.ime با %1$d قانون خواند. کلیدها متن را با تایپ شما می‌نویسند.</item>
+        <item quantity="other">برنامه این را به عنوان یک روش ورودی jquery.ime با %1$d قانون خواند. کلیدها متن را با تایپ شما می‌نویسند.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">برنامه این را به عنوان یک روش ورودی m17n با %1$d قانون خواند. کلیدها متن را هنگام تایپ شما می‌نویسند.</item>
         <item quantity="other">برنامه این را به عنوان یک روش ورودی m17n با %1$d قانون خواند. کلیدها متن را هنگام تایپ شما می‌نویسند.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">برنامه این را به عنوان یک جدول کد Rime با %1$d ورودی خواند. یک کد تایپ کنید، سپس کاراکتر را از نوار پیشنهاد انتخاب کنید.</item>
         <item quantity="other">برنامه این را به عنوان یک جدول کد Rime با %1$d ورودی خواند. یک کد تایپ کنید، سپس کاراکتر را از نوار پیشنهاد انتخاب کنید.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">فرهنگ لغت Mozc با حدود دو میلیون کلمه بیشتر از فرهنگ لغت‌های Mozc UT. موتور Mozc هنگام انتخاب Extended با این تبدیل می‌کند.</string>
+    <string name="core_input_mozc_extended_pack_title">فرهنگ لغت توسعه‌یافته Mozc</string>
     <string name="core_input_mozc_pack_subtitle">فرهنگ لغت سیستمی اختصاصی Mozc، با هزینه‌های اتصال، بخش‌بندی‌کننده و فیلتر پیشنهادات آن. موتور Mozc با این تبدیل می‌کند؛ موتور داخلی از آن استفاده نمی‌کند.</string>
     <string name="core_input_mozc_pack_title">فرهنگ لغت Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">نشانه‌گذاری‌ها، نمادها، جدول فراوانی کلمات و تبدیل چینی ساده و سنتی که هر طرح RIME از آن استفاده می‌کند. با اولین طرح دانلود می‌شود.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">طرح پین‌یین اختصاصی RIME، که با طرح ضرب قلم کاراکترها را جستجو می‌کند.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">لونا پین‌یین (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">مدل تبدیل کانا-کانجی zenz-v3.2-xsmall، تبدیل عصبی اجرا می‌شود. CC BY-SA 4.0، توسط کیتا میوا.</string>
+    <string name="core_input_zenz_pack_title">مدل zenz</string>
     <string name="core_input_zinnia_ja_pack_title">مدل دست‌نویس ژاپنی</string>
     <string name="core_input_zinnia_pack_subtitle">مدل پروژه Tegaki برای zinnia، تشخیص‌دهنده دست‌نویس آفلاین که چینی و ژاپنی را در جایی که ML Kit نمی‌تواند، می‌خواند.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">مدل دست‌نویس چینی ساده‌شده</string>

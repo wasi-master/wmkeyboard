@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Želite zdaj z njo izrisati emojije?</string>
     <string name="faddons_apply_icon_pack_question">Želite zdaj uporabiti njene ikone na tipkovnici?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Ta dodatek je večji od omejitve %1$d MB za svojo vrsto.</string>
     <string name="faddons_error_no_words">Aplikacija iz te datoteke ni mogla prebrati nobene besede.</string>
     <string name="faddons_error_not_a_plugin">Ta datoteka ni vtičnik za WM Keyboard.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d predloga je bila izpuščena. Njena datoteka manjka v paketu ali pa nima besedilne plasti.</item>
+        <item quantity="other">%1$d predlog je bilo izpuščenih. Njihove datoteke manjkajo v paketu ali pa nimajo besedilne plasti.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">Ta slovar ne navaja, za kateri jezik je namenjen.</string>
     <string name="faddons_install_error_dictionary_not_saved">Aplikacija ni mogla shraniti slovarja.</string>
+    <string name="faddons_install_error_dyn_pack_failed">Aplikacija ni mogla shraniti dinamičnega paketa nalepk.</string>
     <string name="faddons_install_error_icon_pack_unreadable">Aplikacija ni mogla prebrati paketa ikon.</string>
     <string name="faddons_install_error_keywords_no_language">Ta paket ne navaja, za kateri jezik je namenjen.</string>
     <string name="faddons_install_error_keywords_not_saved">Aplikacija ni mogla shraniti paketa ključnih besed.</string>
     <string name="faddons_install_error_keywords_too_large">Ta paket ključnih besed je prevelik za uvoz.</string>
+    <string name="faddons_install_error_no_dyn_templates">Ta datoteka ne vsebuje predlog dinamičnih nalepk. Predloga je animacija Lottie s plastjo besedila.</string>
     <string name="faddons_install_error_no_keywords">Aplikacija iz te datoteke ni mogla prebrati nobenih ključnih besed za emojije.</string>
     <string name="faddons_install_error_no_stickers">Aplikacija ni mogla prebrati nobenih nalepk iz tega paketa. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Ta datoteka ni razpored tipkovnice WM.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Ta paket izrezkov je prazen.</string>
     <string name="faddons_install_error_sound_pack_read">Aplikacija ne more prebrati tega zvočnega paketa.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">Aplikacija ni mogla prebrati paketa nalepk.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Dosegli ste največje število paketov dinamičnih nalepk.</string>
     <string name="faddons_install_error_too_many_fonts">Dosegli ste največje število nameščenih pisav.</string>
     <string name="faddons_install_error_too_many_icon_packs">Dosegli ste največje število paketov ikon.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">Aplikacija iz tega paketa ni mogla prebrati nobene besede.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Ta datoteka ni paket besedišča.</string>
     <string name="faddons_install_error_vocab_too_large">Ta paket besedišča je večji, kot ga aplikacija sprejme.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Ta datoteka ni dinamični paket nalepk.</string>
     <string name="faddons_preview_error_no_preview">Aplikacija ne more predogledati tega dodatka.</string>
     <string name="faddons_preview_error_not_espanso_pack">Ta datoteka ni paket Espanso ali datoteka z ujemanjem.</string>
     <string name="faddons_preview_error_not_keyword_pack">Ta datoteka ni paket ključnih besed za emojije.</string>

@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Hugging Face سرور نے فائل نہیں بھیجی۔ ایرر کوڈ HTTP %1$s ہے۔</string>
     <string name="core_voice_download_interrupted_error">ڈاؤن لوڈ کے دوران کنکشن رک گیا۔ جہاں سے رکا تھا وہاں سے جاری رکھنے کے لیے دوبارہ کوشش کریں۔</string>
     <string name="core_voice_download_space_error">آپ کے آلے پر کافی اسٹوریج نہیں ہے۔ آپ کو پہلے تقریباً %1$s MB خالی کرنا ہوگا۔</string>
+    <string name="core_voice_library_failed_online">کی بورڈ کا آف لائن وائس ٹائپنگ والا حصہ ڈاؤن لوڈ نہیں ہوا۔ کنکشن چیک کریں اور پھر دوبارہ کوشش کریں۔</string>
     <string name="core_voice_model_base_eu_body">یہ ماڈل وہی زبان استعمال کرتا ہے جس میں آپ ٹائپ کرتے ہیں، بالکل 40 زبانوں والے ماڈل کی طرح۔ یہ صرف یورپی زبانوں کا احاطہ کرتا ہے، اس لیے ڈاؤن لوڈ کا سائز چھوٹا ہے۔</string>
     <string name="core_voice_model_base_multi_body">یہ ماڈل درستگی اور رفتار میں توازن رکھتا ہے۔ یہ ہر اس زبان کا احاطہ کرتا ہے جسے وِسپر (Whisper) جانتا ہے۔ اگر چھوٹا ماڈل بہت سست ہے تو اسے منتخب کریں۔</string>
     <string name="core_voice_model_base_world_body">یہ ماڈل اندازہ لگانے کے بجائے اس زبان کا استعمال کرتا ہے جس میں آپ ٹائپ کرتے ہیں۔ مختصر جملے بہت زیادہ قابل اعتماد ہو جاتے ہیں۔ جب اس کی فہرست میں آپ کی زبانیں موجود ہوں تو اسے منتخب کریں۔</string>

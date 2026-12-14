@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Hugging Face serveris nesūtīja failu. Kļūdas kods ir HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Savienojums tika pārtraukts lejupielādes laikā. Mēģiniet vēlreiz, lai turpinātu no vietas, kur tas apstājās.</string>
     <string name="core_voice_download_space_error">Jūsu ierīcē nav pietiekami daudz vietas. Vispirms jāatbrīvo aptuveni %1$s MB.</string>
+    <string name="core_voice_library_failed_online">Klaviatūras bezsaistes balss ievades daļa netika lejupielādēta. Pārbaudiet savienojumu un mēģiniet vēlreiz.</string>
     <string name="core_voice_model_base_eu_body">Šis modelis izmanto valodu, kurā rakstāt, tāpat kā 40 valodu modelis. Tas aptver tikai Eiropas valodas, tāpēc lejupielāde ir mazāka.</string>
     <string name="core_voice_model_base_multi_body">Šis modelis līdzsvaro precizitāti un ātrumu. Tas aptver visas valodas, kuras atpazīst Whisper. Izvēlieties to, ja mazais (Small) modelis ir pārāk lēns.</string>
     <string name="core_voice_model_base_world_body">Šis modelis izmanto valodu, kurā rakstāt, nevis minējumu. Īsas frāzes kļūst daudz uzticamākas. Atlasiet to, kad sarakstā ir jūsu valodas.</string>

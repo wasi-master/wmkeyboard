@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Hugging Face சர்வர் கோப்பை அனுப்பவில்லை. பிழைக் குறியீடு HTTP %1$s ஆகும்.</string>
     <string name="core_voice_download_interrupted_error">பதிவிறக்கத்தின் போது இணைப்பு துண்டிக்கப்பட்டது. நின்ற இடத்திலிருந்து தொடர மீண்டும் முயற்சிக்கவும்.</string>
     <string name="core_voice_download_space_error">உங்கள் சாதனத்தில் போதிய சேமிப்பிடம் இல்லை. முதலில் சுமார் %1$s MB-ஐ காலி செய்ய வேண்டும்.</string>
+    <string name="core_voice_library_failed_online">விசைப்பலகையின் ஆஃப்லைன் குரல் தட்டச்சுப் பகுதி பதிவிறக்கப்படவில்லை. இணைப்பைச் சரிபார்த்துவிட்டு மீண்டும் முயற்சிக்கவும்.</string>
     <string name="core_voice_model_base_eu_body">இந்த மாதிரி நீங்கள் தட்டச்சு செய்யும் மொழியைப் பயன்படுத்துகிறது, இது 40 மொழி மாதிரியைப் போன்றது. இது ஐரோப்பிய மொழிகளை மட்டுமே உள்ளடக்கியது, எனவே பதிவிறக்கம் சிறியது.</string>
     <string name="core_voice_model_base_multi_body">இந்த மாடல் துல்லியம் மற்றும் வேகத்தை சமநிலைப்படுத்துகிறது. விஸ்பர் (Whisper) அறிந்த அனைத்து மொழிகளையும் இது உள்ளடக்கியது. ஸ்மால் (Small) மாடல் மிகவும் மெதுவாக இருந்தால் இதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="core_voice_model_base_world_body">இந்த மாதிரி யூகத்திற்குப் பதிலாக நீங்கள் தட்டச்சு செய்யும் மொழியைப் பயன்படுத்துகிறது. குறுகிய சொற்றொடர்கள் மிகவும் நம்பகமானதாக மாறும். அதன் பட்டியலில் உங்கள் மொழிகள் இருக்கும்போது அதைத் தேர்ந்தெடுக்கவும்.</string>

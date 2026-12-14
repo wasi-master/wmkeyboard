@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">যোগ করুন</string>
     <string name="common_auto">স্বয়ংক্রিয়</string>
@@ -46,6 +48,21 @@
     <string name="common_install">ইনস্টল করুন</string>
     <string name="common_installing">ইনস্টল হচ্ছে…</string>
     <string name="common_loading">লোড হচ্ছে...</string>
+    <string name="common_module_failed_data_saving">ডেটা সেভিংয়ের কারণে এর জন্য প্রয়োজনীয় অংশটি ডাউনলোড আটকে গেছে। ওয়াই-ফাই-এ স্যুইচ করুন বা ডেটা সেভিং বন্ধ করুন, তারপর আবার চেষ্টা করুন।</string>
+    <string name="common_module_failed_github_action">গিটহাব রিলিজ</string>
+    <string name="common_module_failed_no_space">এর জন্য প্রয়োজনীয় অংশটি ডাউনলোড করার মতো পর্যাপ্ত জায়গা ফোনে নেই। কিছু জায়গা খালি করুন, তারপর আবার চেষ্টা করুন।</string>
+    <string name="common_module_failed_not_in_build">এই বিল্ডটিতে প্রয়োজনীয় অংশটি নেই এবং এটি ডাউনলোড করা যাবে না।</string>
+    <string name="common_module_failed_not_on_server">এর জন্য প্রয়োজনীয় অংশটি এই সংস্করণের জন্য সার্ভারে নেই (HTTP %1$s), তাই আবার চেষ্টা করা সাহায্য করবে না। অ্যাপটি আপডেট করুন এবং নতুন সংস্করণেও একই সমস্যা হলে তা রিপোর্ট করুন।</string>
+    <string name="common_module_failed_online">এর জন্য প্রয়োজনীয় অংশটি ডাউনলোড হয়নি। সংযোগটি পরীক্ষা করুন, তারপর আবার চেষ্টা করুন।</string>
+    <string name="common_module_failed_play">Google Play এটির জন্য প্রয়োজনীয় অংশটি ডাউনলোড করতে পারেনি (ত্রুটি %1$s)। পরে আবার চেষ্টা করুন; যদি এটি ব্যর্থ হতেই থাকে, তবে GitHub বিল্ড এটি Play ছাড়াই ডাউনলোড করে।</string>
+    <string name="common_module_failed_play_busy">Google Play WM Keyboard-এর অন্য একটি ডাউনলোড নিয়ে ব্যস্ত রয়েছে (ত্রুটি %1$s)। এটি শেষ হওয়ার পরে আবার চেষ্টা করুন; সেটিংস › সম্পর্কে › স্টোরেজ › প্লে স্টোর মডিউল দেখায় এতে কী রয়েছে।</string>
+    <string name="common_module_failed_play_confirm">এর জন্য প্রয়োজনীয় অংশ ডাউনলোডের আগে গুগল প্লে আপনার সম্মতি চায়। WM Keyboard-এর সেটিংস খুলুন এবং এটি জানতে চাইবে।</string>
+    <string name="common_module_failed_play_denied">Google Play এ এখান থেকে ডাউনলোড করতে অস্বীকৃতি জানিয়েছে (ত্রুটি %1$s)। WM Keyboard এর সেটিংস খুলুন এবং যেখান থেকে Play অনুমতি দেয় সেখান থেকে আবার চেষ্টা করুন।</string>
+    <string name="common_module_failed_play_module">Google Play-এর কাছে এই ফোনের এই সংস্করণের জন্য প্রয়োজনীয় অংশের কোনো অনুলিপি নেই (ত্রুটি %1$s), তাই আবার চেষ্টা করা সাহায্য করবে না। Play Store থেকে WM কীবোর্ড আপডেট করুন, অথবা GitHub বিল্ড ইনস্টল করুন।</string>
+    <string name="common_module_failed_play_not_owned">গুগল প্লে এই ফোনের জন্য প্রয়োজনীয় অংশটি ইনস্টল করতে অস্বীকৃতি জানিয়েছে (ত্রুটি %1$s)। WM কীবোর্ড প্লে স্টোর থেকে ডাউনলোড করা হলেও কিছু ফোনে এটি ঘটে এবং এটি অ্যাপের মাধ্যমে সমাধান করা সম্ভব নয়। WM কীবোর্ডের GitHub রিলিজ প্লে স্টোর ছাড়াই এই অংশগুলি নিজে ডাউনলোড করে। ইনস্টল করার আগে অ্যান্ড্রয়েড এই কপিটি আনইনস্টল করতে বলতে পারে, যা আপনার ডেটা মুছে ফেলতে পারে, তাই ব্যাকআপ ও রিস্টোর (Backup &amp; restore) থেকে আগে ব্যাকআপ নিন। এটি এখানে পান: https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">এই ফোনে প্লে স্টোর অনুপস্থিত, বন্ধ বা এর জন্য প্রয়োজনীয় অংশ ডাউনলোড করার জন্য খুব পুরানো (ত্রুটি %1$s)। প্লে স্টোর অ্যাপ আপডেট করুন এবং সাইন ইন করুন, অথবা GitHub বিল্ড ইনস্টল করুন, যার কোনো প্লের প্রয়োজন নেই।</string>
+    <string name="common_module_failed_server">ডাউনলোড সার্ভার একটি ত্রুটি সহ সাড়া দিয়েছে (HTTP %1$s)। কিছুক্ষণ পরে আবার চেষ্টা করুন। আপনি যদি সেটিংস › গোপনীয়তা › ডাউনলোড-এ একটি GitHub মিরর সেট করে থাকেন, তবে এটি ছাড়া চেষ্টা করুন।</string>
+    <string name="common_module_failed_wrong_file">এর জন্য প্রয়োজনীয় অংশটি ডাউনলোড করা হয়েছে, কিন্তু এটি প্রত্যাশিত ফাইল ছিল না, তাই এটি মুছে ফেলা হয়েছে। আবার চেষ্টা করুন। যদি এটি পুনরাবৃত্তি হয়, তবে সেটিংস › গোপনীয়তা › ডাউনলোড-এ GitHub মিরর সাফ করুন, অথবা অন্য নেটওয়ার্ক চেষ্টা করুন।</string>
     <string name="common_more">আরও</string>
     <string name="common_next">পরবর্তী</string>
     <string name="common_none">কোনটিই নয়</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">ডাউনলোড</string>
     <string name="common_notify_channel_keyboard_body">কীবোর্ড দেখানো এবং আনপিন করার জন্য শেডে একটি স্থায়ী এন্ট্রি। শুধুমাত্র যখন আপনি এটি চালু করবেন।</string>
     <string name="common_notify_channel_keyboard_title">কীবোর্ড কন্ট্রোল</string>
+    <string name="common_notify_channel_missed_body">একটি অ্যালার্ম যা বেজেছিল কিন্তু উত্তর দেওয়ার কেউ ছিল না। আপনি এটি সরিয়ে না দেওয়া পর্যন্ত এটি থেকে যায়।</string>
+    <string name="common_notify_channel_missed_title">মিসড অ্যালার্ম</string>
     <string name="common_notify_channel_send_body">কিবোর্ড লুকানো থাকা অবস্থায় সেন্ড ফাইল টুল-এর একটি আপলোড বা ডাউনলোড সম্পন্ন হয়েছে, কপি করার লিঙ্ক এবং কাছাকাছি কোনো ডিভাইসের পাঠানো ফাইল সহ।</string>
     <string name="common_notify_channel_send_title">ফাইল পাঠানো এবং গ্রহণ করা</string>
+    <string name="common_notify_channel_snoozed_body">আপনার স্ন্যুজ করা একটি অ্যালার্ম, এটি আবার কখন বাজবে সেই সময় এবং স্ন্যুজ বন্ধ করার একটি বোতাম সহ।</string>
+    <string name="common_notify_channel_snoozed_title">স্নুজ করা অ্যালার্ম</string>
     <string name="common_notify_channel_stopwatch_body">স্টপওয়াচ যখন চলে বা বিরতিতে থাকে, ল্যাপ, বিরতি এবং রিসেট করার বোতাম সহ।</string>
     <string name="common_notify_channel_stopwatch_title">স্টপওয়াচ</string>
     <string name="common_notify_channel_updates_body">ইনস্টল করার জন্য একটি নতুন সংস্করণ, আপনার ইনস্টল বোতাম চাপার অপেক্ষায় থাকা একটি আপডেট এবং ইনস্টল হয়ে গেলে নিশ্চিতকরণ বার্তা।</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">বিভক্ত স্ক্রিনের জন্য অ্যাক্সেসিবিলিটি পরিষেবা</string>
     <string name="common_special_access_system_buttons_body">অ্যান্ড্রয়েড অন্য কোনো অ্যাপকে শুধুমাত্র একটি অ্যাক্সেসিবিলিটি পরিষেবার মাধ্যমে স্ক্রিনশট নিতে, ব্যাকে যেতে, বা সাম্প্রতিক অ্যাপ, অ্যাপ ড্রয়ার, নোটিফিকেশন শেড বা কুইক সেটিংস খুলতে দেয়। এই পরিষেবাটি চালু থাকলে, স্ক্রিনশট টুল এবং ভাসমান বোতামটি আপনার জন্য সেই সিস্টেম বোতামগুলো টিপে দেয়, যেগুলো অ্যান্ড্রয়েডের নিজস্ব নেভিগেশন এবং শেডে থাকে। স্ক্রিনশট যেখানে সংরক্ষিত হয় সেখানেই একটি স্ক্রিনশট সংরক্ষিত হয়। পরিষেবাটি অন্য কোনো সময়ে কিছুই করে না। এটি স্ক্রিন পড়ে না, আপনি কী টাইপ করেন তা দেখে না এবং কিছুই রাখে না। অ্যান্ড্রয়েডের অ্যাক্সেসিবিলিটি স্ক্রিন এই ধরনের পরিষেবা যা করতে পারে সে সম্পর্কে সতর্ক করে। এটি শুধুমাত্র আপনি যখন অনুরোধ করেন তখনই একটি সিস্টেম বোতাম টিপে।</string>
     <string name="common_special_access_system_buttons_title">সিস্টেম বোতামের জন্য অ্যাক্সেসিবিলিটি পরিষেবা</string>
+    <string name="common_special_access_touch_mouse_body">ট্র্যাকপ্যাড টুলের মাউস মোড অ্যাপের উপর একটি পয়েন্টার আঁকে এবং যেখানে এটি নির্দেশ করে সেখানে ক্লিক করে। কীবোর্ডের জন্য শিযুকু বা রুট সেট আপ করা না থাকলে অ্যান্ড্রয়েড শুধুমাত্র একটি অ্যাক্সেসযোগ্যতা পরিষেবার মাধ্যমে অন্য কোনো অ্যাপকে আপনার হয়ে স্ক্রিন স্পর্শ করতে দেয়। এই পরিষেবাটি চালু থাকলে, ট্র্যাকপ্যাডে একটি ক্লিক, স্ক্রোল বা ড্রাগ পয়েন্টারে একটি ট্যাপ, সোয়াইপ বা হোল্ড টাচে পরিণত হয় এবং পরিষেবাটি অন্য কোনো সময়ে কিছু করে না। এটি স্ক্রিন পড়ে না, আপনি কী টাইপ করছেন তা দেখে না এবং কিছুই রাখে না: কীবোর্ড ইতিমধ্যেই জানে যে এর নিজস্ব পয়েন্টার কোথায় আছে। অ্যান্ড্রয়েডের অ্যাক্সেসযোগ্যতা স্ক্রিন এই ধরনের পরিষেবা যা করতে পারে সে সম্পর্কে সতর্ক করে। এটি শুধুমাত্র আপনি যেখানে নির্দেশ করেন, ক্লিক করার সময় স্ক্রিন স্পর্শ করে।</string>
+    <string name="common_special_access_touch_mouse_title">টাচ মাউসের জন্য অ্যাক্সেসিবিলিটি পরিষেবা</string>
     <string name="common_special_access_usage_body">ব্যবহারের অ্যাক্সেস সহ, কীবোর্ড রেকর্ড করে যে আপনি কিছু কপি করার সময় কোন অ্যাপটি সামনে ছিল। আপনি যখন ক্লিপটি চেপে ধরে রাখেন তখন এটি সেই অ্যাপটি দেখায়। কীবোর্ড শুধুমাত্র কপি করার মুহূর্তে সামনের অ্যাপটি পড়ে। এটি আপনার ইতিহাস বা কোনো অ্যাপে আপনার সময় পড়ে না। কীবোর্ড উত্তরটি ক্লিপের সাথে শুধুমাত্র আপনার ডিভাইসে রাখে। আপনার অ্যাপ ব্যবহার সম্পর্কে কিছুই আপনার ডিভাইস থেকে বাইরে যায় না। সেটিংটি ঐচ্ছিক। আপনি এটি চালু না করা পর্যন্ত এটি বন্ধ থাকে।</string>
     <string name="common_special_access_usage_title">ক্লিপবোর্ড সোর্স অ্যাপের জন্য ব্যবহারের অ্যাক্সেস</string>
     <string name="common_type_setting_value_desc">%1$s-এর জন্য একটি মান টাইপ করুন</string>

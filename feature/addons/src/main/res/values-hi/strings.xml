@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">क्या अभी इसके साथ इमोजी ड्रा करें?</string>
     <string name="faddons_apply_icon_pack_question">क्या अब कीबोर्ड पर इसके आइकन का उपयोग करें?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">यह ऐड-ऑन अपने प्रकार के लिए %1$d MB की सीमा से बड़ा है।</string>
     <string name="faddons_error_no_words">ऐप उस फ़ाइल से कोई भी शब्द नहीं पढ़ सका।</string>
     <string name="faddons_error_not_a_plugin">वह फ़ाइल WM कीबोर्ड प्लगइन नहीं है।</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d टेम्पलेट छोड़ दिया गया। इसकी फ़ाइल पैक से गायब है या इसमें कोई टेक्स्ट लेयर नहीं है।</item>
+        <item quantity="other">%1$d टेम्पलेट छोड़ दिए गए। उनकी फ़ाइलें पैक से गायब हैं या उनमें कोई टेक्स्ट लेयर नहीं है।</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">यह शब्दकोश यह नहीं बताता कि यह किस भाषा के लिए है।</string>
     <string name="faddons_install_error_dictionary_not_saved">ऐप शब्दकोश को सहेज नहीं सका।</string>
+    <string name="faddons_install_error_dyn_pack_failed">ऐप गतिशील स्टिकर पैक को सहेज नहीं सका।</string>
     <string name="faddons_install_error_icon_pack_unreadable">ऐप आइकन पैक को पढ़ नहीं सका।</string>
     <string name="faddons_install_error_keywords_no_language">यह पैक यह नहीं बताता कि यह किस भाषा के लिए है।</string>
     <string name="faddons_install_error_keywords_not_saved">ऐप कीवर्ड पैक को सहेज नहीं सका।</string>
     <string name="faddons_install_error_keywords_too_large">वह कीवर्ड पैक आयात करने के लिए बहुत बड़ा है।</string>
+    <string name="faddons_install_error_no_dyn_templates">उस फ़ाइल में कोई गतिशील स्टिकर टेम्पलेट नहीं है। एक टेम्पलेट टेक्स्ट लेयर के साथ एक लॉटी एनीमेशन है।</string>
     <string name="faddons_install_error_no_keywords">ऐप उस फ़ाइल से कोई भी इमोजी कीवर्ड नहीं पढ़ सका।</string>
     <string name="faddons_install_error_no_stickers">ऐप उस पैक से कोई भी स्टिकर नहीं पढ़ सका। %1$s</string>
     <string name="faddons_install_error_not_a_layout">वह फ़ाइल WM कीबोर्ड लेआउट नहीं है।</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">वह स्निपेट पैक खाली है।</string>
     <string name="faddons_install_error_sound_pack_read">ऐप इस साउंड पैक को पढ़ नहीं सकता है।</string>
     <string name="faddons_install_error_sticker_pack_unreadable">ऐप स्टिकर पैक को पढ़ नहीं सका।</string>
+    <string name="faddons_install_error_too_many_dyn_packs">आप डायनेमिक स्टिकर पैक की अधिकतम संख्या तक पहुँच चुके हैं।</string>
     <string name="faddons_install_error_too_many_fonts">आप इंस्टॉल किए गए फ़ॉन्ट की अधिकतम संख्या तक पहुँच गए हैं।</string>
     <string name="faddons_install_error_too_many_icon_packs">आप आइकन पैक की अधिकतम संख्या तक पहुँच गए हैं।</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">ऐप उस पैक से कोई भी शब्द नहीं पढ़ सका।</string>
     <string name="faddons_install_error_vocab_not_a_pack">वह फ़ाइल शब्दावली पैक नहीं है।</string>
     <string name="faddons_install_error_vocab_too_large">यह शब्दावली पैक ऐप द्वारा स्वीकार किए जाने वाले आकार से बड़ा है।</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">यह फ़ाइल एक गतिशील स्टिकर पैक नहीं है।</string>
     <string name="faddons_preview_error_no_preview">ऐप इस ऐड-ऑन का पूर्वावलोकन नहीं कर सकता।</string>
     <string name="faddons_preview_error_not_espanso_pack">वह फ़ाइल Espanso पैकेज या मैच फ़ाइल नहीं है।</string>
     <string name="faddons_preview_error_not_keyword_pack">वह फ़ाइल इमोजी कीवर्ड पैक नहीं है।</string>

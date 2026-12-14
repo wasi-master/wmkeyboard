@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">کاراکترهایی که کلید AltGr در رایانه تایپ می‌کند، با فشردن و نگه داشتن همان کلیدها در دسترس هستند.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">لایه حروف کلید حذف نداشت. برنامه یکی اضافه کرد.</string>
     <string name="core_lang_repair_enter_key_added">لایه حروف کلید اینتر نداشت. برنامه یکی اضافه کرد.</string>
     <string name="core_lang_repair_field_key_deleted">برنامه یک مؤلفه پنل را از لایه %1$s حذف کرد. مؤلفه‌ها فقط در طرح‌بندی پنل کار می‌کنند.</string>
+    <string name="core_lang_repair_group_bad_name">گروه کاراکتر %1$s دارای نامی با کاراکترهایی غیر از حروف، ارقام، _ و - است. برنامه آن را حذف کرد.</string>
+    <string name="core_lang_repair_group_empty">گروه نویسه %1$s هیچ نویسه‌ای نداشت. برنامه آن را حذف کرد.</string>
+    <string name="core_lang_repair_group_trimmed">گروه نویسه %1$s دارای %2$d نویسه بود. برنامه %3$d مورد اول را نگه می‌دارد.</string>
+    <string name="core_lang_repair_groups_trimmed">طرح‌بندی دارای %1$d گروه نویسه بود. برنامه %2$d مورد اول را نگه می‌دارد.</string>
     <string name="core_lang_repair_key_letters_anchored">یک کلید در لایه %1$s نشان‌دهنده %2$s است. برنامه آن را به %3$s تبدیل کرد.</string>
     <string name="core_lang_repair_key_letters_dropped">یک کلید در لایه %1$s، %2$s را به عنوان حروف نشان‌دهنده خود فهرست کرده است. این‌ها حرف نیستند، بنابراین برنامه آن را به یک کلید معمولی تبدیل کرد.</string>
     <string name="core_lang_repair_key_span_clamped">یک کلید در لایه %1$s، %2$d ردیف را پوشش می‌داد. برنامه آن را به %3$d ردیف تغییر داد.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">یک ردیف در لایه %1$s دارای %2$d کلید بود. برنامه %3$d کلید اول را نگه می‌دارد.</item>
         <item quantity="other">یک ردیف در لایه %1$s دارای %2$d کلید بود. برنامه %3$d کلید اول را نگه می‌دارد.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">برخی از صفحات ردیف اضافی در لایه %1$s حذف شدند. ردیف آن‌ها رفته است، یک کلید بلند دارد، یا صفحه هیچ کلیدی نداشت.</string>
     <string name="core_lang_repair_row_scaled">طول یک ردیف در لایه %1$s برابر با %2$s واحد بود. برنامه اندازه‌ کلیدها را کوچک‌تر کرد تا ردیف در آن جای بگیرد.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">لایه %1$s دارای %2$d ردیف بود. برنامه %3$d ردیف اول را نگه می‌دارد.</item>
         <item quantity="other">لایه %1$s دارای %2$d ردیف بود. برنامه %3$d ردیف اول را نگه می‌دارد.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">قاعده تایپ %1$d دارای %2$s است که نام هیچ گروهی نیست. برنامه این قاعده را حذف کرد.</string>
+    <string name="core_lang_repair_rule_empty">قانون تایپ %1$d هیچ الگویی نداشت. برنامه آن را حذف کرد.</string>
+    <string name="core_lang_repair_rule_no_slot">قانون تایپ %1$d عبارت %2$s را می‌نویسد که الگوی آن مطابقت ندارد. برنامه این قانون را حذف کرد.</string>
+    <string name="core_lang_repair_rule_set_unknown">این نسخه از برنامه هیچ مجموعه قوانینی به نام %1$s ندارد. برنامه آن را از طرح خارج کرد.</string>
+    <string name="core_lang_repair_rule_too_long">قاعده تایپ %1$d با بیش از %2$d کاراکتر مطابقت داشت. برنامه آن را حذف کرد.</string>
+    <string name="core_lang_repair_rule_uneven_map">قانون تایپ %1$d به %2$s نگاشت می‌شود، و گروه اول کاراکترهای کمتری نسبت به گروه دوم دارد. برنامه این قانون را حذف کرد.</string>
+    <string name="core_lang_repair_rule_unknown_group">قانون تایپ %1$d از گروه %2$s استفاده می‌کند که چیدمان آن را ندارد. برنامه این قانون را حذف کرد.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">طرح‌بندی دارای %1$d قانون تایپ بود. برنامه %2$d مورد اول را نگه می‌دارد.</item>
+        <item quantity="other">طرح‌بندی دارای %1$d قانون تایپ بود. برنامه %2$d مورد اول را نگه می‌دارد.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">لایه حروف کلید فاصله نداشت. برنامه یکی اضافه کرد.</string>
     <string name="core_lang_repair_unknown_key_deleted">برنامه یک کلید را در لایه %1$s حذف کرد. عملکرد آن \"%2$s\" ناشناخته است.</string>

@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Serverul Hugging Face nu a trimis fișierul. Codul de eroare este HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Conexiunea s-a întrerupt în timpul descărcării. Încearcă din nou pentru a continua de unde s-a oprit.</string>
     <string name="core_voice_download_space_error">Nu există suficient spațiu de stocare pe dispozitiv. Trebuie să eliberezi aproximativ %1$s MB mai întâi.</string>
+    <string name="core_voice_library_failed_online">Partea de tastare vocală offline a tastaturii nu s-a descărcat. Verifică conexiunea și încearcă din nou.</string>
     <string name="core_voice_model_base_eu_body">Acest model folosește limba în care tastați, la fel ca modelul de 40 de limbi. Acoperă doar limbile europene, deci descărcarea este mai mică.</string>
     <string name="core_voice_model_base_multi_body">Acest model echilibrează acuratețea și viteza. Acoperă fiecare limbă pe care o cunoaște Whisper. Selectați-l dacă modelul Mic este prea lent.</string>
     <string name="core_voice_model_base_world_body">Acest model folosește limba în care tastezi în loc de o presupunere. Frazele scurte devin mult mai fiabile. Selectează-l când lista sa conține limbile tale.</string>

@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_addons_type_dictionary_label">Ordbøger</string>
     <string name="core_addons_type_dictionary_singular_label">Ordbog</string>
+    <string name="core_addons_type_dynamic_stickers_label">Dynamiske klistermærker</string>
+    <string name="core_addons_type_dynamic_stickers_singular_label">Dynamisk klistermærkepakke</string>
     <string name="core_addons_type_emoji_font_label">Emoji-skrifttyper</string>
     <string name="core_addons_type_emoji_font_singular_label">Emoji-skrifttype</string>
     <string name="core_addons_type_emoji_keywords_label">Emoji-søgeord</string>

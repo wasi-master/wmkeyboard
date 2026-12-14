@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_theme_builtin_aurora_label">Aurora</string>
     <string name="core_theme_builtin_berry_label">Quả mọng</string>
@@ -18,6 +20,8 @@
     <string name="core_theme_builtin_droplet_label">Giọt nước</string>
     <string name="core_theme_builtin_droplet_orbs_dark_label">Quả cầu tối</string>
     <string name="core_theme_builtin_droplet_orbs_label">Hình cầu</string>
+    <string name="core_theme_builtin_expressive_dark_label">Tối biểu cảm</string>
+    <string name="core_theme_builtin_expressive_label">Biểu cảm</string>
     <string name="core_theme_builtin_facet_label">Khía cạnh</string>
     <string name="core_theme_builtin_forest_label">Rừng</string>
     <string name="core_theme_builtin_frost_label">Băng giá</string>
@@ -37,6 +41,7 @@
     <string name="core_theme_builtin_soft_label">Mềm</string>
     <string name="core_theme_builtin_sunset_drift_label">Hoàng hôn trôi</string>
     <string name="core_theme_builtin_sunset_label">Hoàng hôn</string>
+    <string name="core_theme_builtin_swell_label">Swell</string>
     <string name="core_theme_clink_dropped_effect">Chủ đề này có hình nền động trong Clink. Bàn phím này hiển thị hình nền tĩnh.</string>
     <string name="core_theme_clink_dropped_material">Clink vẽ chủ đề này với lớp hoàn thiện riêng, chẳng hạn như kim loại, vải, men hoặc nắp phím nổi. Ở đây, các phím có màu sắc của nó trên bề mặt phẳng.</string>
     <string name="core_theme_clink_dropped_pictures">Chủ đề sử dụng hình ảnh trong Clink, nhưng tệp chủ đề Clink không chứa hình ảnh của nó. Hãy thêm hình ảnh trong trình chỉnh sửa chủ đề.</string>
@@ -44,6 +49,7 @@
     <string name="core_theme_family_blocks_label">Khối</string>
     <string name="core_theme_family_dot_matrix_label">Ma trận điểm</string>
     <string name="core_theme_family_droplet_label">Giọt nước</string>
+    <string name="core_theme_family_expressive_label">Biểu cảm</string>
     <string name="core_theme_family_frost_label">Frost</string>
     <string name="core_theme_family_gradient_label">Độ dốc màu</string>
     <string name="core_theme_family_ocean_label">Nightfall</string>

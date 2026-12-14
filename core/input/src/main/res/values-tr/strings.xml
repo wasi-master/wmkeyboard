@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data karakterleri ve ifadeleri, yaklaşık 4,5 MB. Chewing motoru bunlarla dönüştürme yapar; yerleşik motor bunu kullanmaz.</string>
+    <string name="core_input_chewing_pack_title">Chewing sözlüğü</string>
     <string name="core_input_cjk_download_error_checksum">İndirilen dosya hasarlı. Sağlama toplamı eşleşmiyor. İndirmeyi tekrar deneyin.</string>
     <string name="core_input_cjk_download_error_http">Sunucu %1$s HTTP durum kodunu döndürdü.</string>
     <string name="core_input_cjk_download_error_network">İndirme başarısız oldu. Bağlantınızı kontrol edin ve tekrar deneyin.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Uygulama bunu %1$d girişli bir .cin tablosu olarak okudu. Bir kod yazın, ardından öneri şeridinden karakteri seçin.</item>
         <item quantity="other">Uygulama bunu %1$d girişli bir .cin tablosu olarak okudu. Bir kod yazın, ardından öneri şeridinden karakteri seçin.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Uygulama bunu %1$d kuralına sahip bir jquery.ime giriş yöntemi olarak okudu. Tuşlar siz yazdıkça metni yazar.</item>
+        <item quantity="other">Uygulama bunu %1$d kuralına sahip bir jquery.ime giriş yöntemi olarak okudu. Tuşlar siz yazdıkça metni yazar.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Uygulama bunu %1$d kurala sahip bir m17n giriş yöntemi olarak okudu. Tuşlar, siz yazdıkça metni yazar.</item>
         <item quantity="other">Uygulama bunu %1$d kurala sahip bir m17n giriş yöntemi olarak okudu. Tuşlar, siz yazdıkça metni yazar.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Uygulama bunu %1$d girişli bir Rime kod tablosu olarak okudu. Bir kod yazın, ardından öneri şeridinden karakteri seçin.</item>
         <item quantity="other">Uygulama bunu %1$d girişli bir Rime kod tablosu olarak okudu. Bir kod yazın, ardından öneri şeridinden karakteri seçin.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozc UT sözlüklerinden yaklaşık iki milyon daha fazla kelime içeren Mozc sözlüğü. Gelişmiş seçildiğinde Mozc motoru bununla dönüştürme yapar.</string>
+    <string name="core_input_mozc_extended_pack_title">Mozc genişletilmiş sözlük</string>
     <string name="core_input_mozc_pack_subtitle">Mozc\'un kendi sistem sözlüğü; bağlantı maliyetleri, bölümleyici ve öneri filtresi ile birlikte. Mozc motoru bununla dönüştürür; yerleşik motor bunu kullanmaz.</string>
     <string name="core_input_mozc_pack_title">Mozc sözlüğü</string>
     <string name="core_input_rime_pack_base_subtitle">Her RIME şemasının kullandığı noktalama işaretleri, semboller, kelime frekans tablosu ve Basitleştirilmiş ve Geleneksel dönüştürme. İlk şema ile indirilir.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME\'ın kendi Pinyin şeması, karakterleri aradığı vuruş şeması ile birlikte.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, kana-kanji modeli Nöral dönüşüm çalışıyor. CC BY-SA 4.0, Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">zenz modeli</string>
     <string name="core_input_zinnia_ja_pack_title">Japonca el yazısı modeli</string>
     <string name="core_input_zinnia_pack_subtitle">ML Kit\'in okuyamadığı Çince ve Japoncayı okuyan çevrimdışı el yazısı tanıyıcı zinnia için Tegaki projesinin modeli.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Basitleştirilmiş Çince el yazısı modeli</string>

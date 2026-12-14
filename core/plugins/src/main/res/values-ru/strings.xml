@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">У этого плагина больше нет такого действия.</string>
+    <string name="core_plugins_error_no_preview">Этот плагин не может отобразить этот файл.</string>
     <string name="core_plugins_error_no_render">У этого плагина нет функции render().</string>
     <string name="core_plugins_error_no_transform">Этот плагин не имеет функции transform().</string>
     <string name="core_plugins_error_not_installed">Этот плагин не установлен.</string>
     <string name="core_plugins_error_not_ready">Плагины все еще загружаются. Попробуйте снова через минуту.</string>
+    <string name="core_plugins_error_preview_unreadable">Не удалось прочитать файл.</string>
+    <string name="core_plugins_error_provider_too_long">Ответ плагина был слишком длинным.</string>
+    <string name="core_plugins_error_provider_unreadable">Не удалось прочитать ответ плагина.</string>
+    <string name="core_plugins_error_runtime_failed_online">Среда выполнения плагина не загрузилась. Проверьте соединение и повторите попытку.</string>
     <string name="core_plugins_error_script_failed">Скрипт не выполнен.</string>
     <string name="core_plugins_error_script_missing">Скрипт для этого плагина отсутствует.</string>
     <string name="core_plugins_error_turned_off">Этот плагин выключен.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">Этот плагин может подключаться к серверу, указанному в его настройках, если этот сервер находится в вашей локальной сети: по адресу вроде 192.168.1.20, однословному имени или имени, заканчивающемуся на .local, .lan или .home.arpa. Он может использовать незащищенный http, и в этом случае любой другой пользователь в этой сети сможет прочитать пересылаемые данные, включая пароли и токены.</string>
     <string name="core_plugins_permission_network_warning">Этот плагин может отправлять данные на указанные им веб-сайты, и эти сайты могут видеть ваш IP-адрес. Всё, что вы передаете плагину, может быть отправлено туда.</string>
     <string name="core_plugins_permission_notifications_label">Показывать уведомления</string>
+    <string name="core_plugins_permission_previews_label">Чтение файла, открытого в файловом менеджере клавиатуры, для его отображения</string>
     <string name="core_plugins_permission_reminders_label">Показывать напоминания в установленное вами время</string>
     <string name="core_plugins_permission_scan_label">Открыть сканеры QR-кодов и текста клавиатуры</string>
     <string name="core_plugins_permission_selection_label">Изменять выбранный текст при нажатии на одно из действий</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">«%1$s» добавляет действия для выделенного текста, но не запрашивает разрешение на его изменение.</string>
     <string name="core_plugins_reject_archive_too_large">«%1$s» превышает %2$d КБ.</string>
     <string name="core_plugins_reject_bad_action_id">«%1$s» содержит действие, чей идентификатор отсутствует, повторяется или недействителен. Идентификатор действия состоит не более чем из 32 строчных букв, цифр, дефисов и знаков подчеркивания.</string>
+    <string name="core_plugins_reject_bad_converter">«%1$s» предлагает конвертер файлов без указания поддерживаемых типов файлов, создаваемого расширения или с опциями, которые не являются переключателями или вариантами выбора.</string>
     <string name="core_plugins_reject_bad_encoding">«%1$s» содержит скрипт, который не является допустимым текстом UTF-8.</string>
     <string name="core_plugins_reject_bad_host">«%2$s» содержит веб-сайт, который эта версия WM Keyboard не может разрешить: «%1$s». Веб-сайты имеют вид api.example.com или *.example.com.</string>
     <string name="core_plugins_reject_bad_id">У этого плагина неверный идентификатор. Идентификатор должен содержать от 3 до 64 символов. Он может состоять из строчных букв, цифр, точек, дефисов и символов подчеркивания.</string>
     <string name="core_plugins_reject_bad_locale">Файл перевода «%1$s», который клавиатура не может прочитать: %2$s. Каждый файл в каталоге locales/ должен быть языковым тегом, например bn.json или pt-BR.json, и содержать JSON-объект с текстом размером не более 64 КБ.</string>
     <string name="core_plugins_reject_bad_module">«%1$s» содержит файл, который эта версия WM Keyboard не может загрузить.</string>
+    <string name="core_plugins_reject_bad_preview">В «%1$s» указан предварительный просмотр файла без идентификатора или типов файлов, повторяется один элемент или указано более 16.</string>
+    <string name="core_plugins_reject_bad_provider">«%1$s» предлагает поставщика списка, неизвестного этой версии, повторяет список или предлагает более восьми.</string>
     <string name="core_plugins_reject_bad_setting">В настройке «%1$s» отсутствует ключ или метка, повторяется ключ или используется тип, который эта версия не может отобразить.</string>
+    <string name="core_plugins_reject_bad_syntax">«%1$s» добавляет подсветку синтаксиса, которую эта версия не может прочитать: грамматику без типов файлов, некомпилируемое выражение или их количество больше 16.</string>
     <string name="core_plugins_reject_bad_tool">«%1$s» содержит недопустимое ключевое слово инструмента. Ключевое слово состоит максимум из 16 строчных букв и цифр.</string>
     <string name="core_plugins_reject_empty_script">Скрипт «%1$s» пуст.</string>
     <string name="core_plugins_reject_lua">«%1$s» написан на Lua, который WM Keyboard больше не запускает. Ищите его версию на Python.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">«%1$s» не указывает, какая это версия.</string>
     <string name="core_plugins_reject_nothing_to_show">У «%1$s» нет панели и действий, поэтому выполнять нечего.</string>
     <string name="core_plugins_reject_permission_needs_api_5">«%2$s» запрашивает разрешение «%1$s», которое могут использовать только плагины, написанные для API 5.</string>
+    <string name="core_plugins_reject_previews_need_permission">«%1$s» показывает превью файлов, но не запрашивает разрешение на предварительный просмотр.</string>
+    <string name="core_plugins_reject_previews_permission_unused">«%1$s» запрашивает разрешение на предварительный просмотр, но не содержит предварительных просмотров файлов.</string>
     <string name="core_plugins_reject_script_too_large">Скрипт «%1$s» превышает %2$d КБ.</string>
     <string name="core_plugins_reject_selection_without_actions">«%1$s» запрашивает изменение выделенного текста, но не добавляет никаких действий.</string>
     <string name="core_plugins_reject_too_many_actions">«%1$s» добавляет более 16 действий.</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">Рисунок содержал форму, которую приложение не может нарисовать.</string>
     <string name="core_plugins_ui_repair_no_type">Виджет не указал свой тип.</string>
     <string name="core_plugins_ui_repair_not_a_widget">Список виджетов содержал элемент, который не является виджетом.</string>
+    <string name="core_plugins_ui_repair_preview_only">«%1$s» работает только в предварительном просмотре файла.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">Вкладка не содержала страниц.</string>
     <string name="core_plugins_ui_repair_text_budget">Этот плагин попытался вывести слишком много текста. Приложение пропустило часть из него.</string>
     <string name="core_plugins_ui_repair_text_shortened">Некоторый текст был слишком длинным для отображения. Приложение сократило его.</string>
     <string name="core_plugins_ui_repair_too_deep">Некоторые виджеты были вложены слишком глубоко для отрисовки.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">В таблице было больше столбцов, чем показанные %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_options">Отображаются только первые %1$d параметров.</string>
     <string name="core_plugins_ui_repair_too_many_points">На графике слишком много точек. Отображаются только первые %1$d.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">В таблице было больше строк, чем показано: %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_series">На графике слишком много линий. Отображаются только первые %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">Рисунок содержит слишком много фигур. Отображаются только первые %1$d.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">Показаны только первые %1$d вкладок.</string>

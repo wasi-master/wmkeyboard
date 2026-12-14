@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translations a person wrote or checked. tools/i18n/pull-play-translations.py
+     never writes these keys into strings.xml beside this file, so a Play pull
+     keeps them. A key here must not also be in that strings.xml: a resource
+     declared twice fails the build. -->
+<resources>
+    <string name="core_tools_provider_bfl_desc">Les modèles FLUX de leurs concepteurs. Nécessite une clé bfl.ai.</string>
+    <string name="core_tools_provider_mwmbl_desc">Un moteur de recherche gratuit et non lucratif avec son propre index. Pas de clé. Résultats Web uniquement, pas d\'images.</string>
+</resources>

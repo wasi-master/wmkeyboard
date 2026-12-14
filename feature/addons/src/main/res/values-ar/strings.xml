@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">هل تريد رسم الرموز التعبيرية بها الآن؟</string>
     <string name="faddons_apply_icon_pack_question">هل تريد استخدام أيقوناتها على لوحة المفاتيح الآن؟</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">هذه الإضافة أكبر من الحد المسموح به وهو %1$d ميجابايت لنوعها.</string>
     <string name="faddons_error_no_words">لم يتمكن التطبيق من قراءة أي كلمات من ذلك الملف.</string>
     <string name="faddons_error_not_a_plugin">هذا الملف ليس إضافة للوحة مفاتيح WM.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">تم استبعاد قالب واحد (%1$d). ملفه مفقود من الحزمة أو ليس له طبقة نصية.</item>
+        <item quantity="other">تم استبعاد %1$d من القوالب. ملفاتها مفقودة من الحزمة أو ليس لها طبقة نصية.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">لا يحدد هذا القاموس اللغة التي يدعمها.</string>
     <string name="faddons_install_error_dictionary_not_saved">لم يتمكن التطبيق من حفظ القاموس.</string>
+    <string name="faddons_install_error_dyn_pack_failed">تعذر على التطبيق حفظ حزمة الملصقات الديناميكية.</string>
     <string name="faddons_install_error_icon_pack_unreadable">لم يتمكن التطبيق من قراءة حزمة الأيقونات.</string>
     <string name="faddons_install_error_keywords_no_language">هذه الحزمة لا تحدد اللغة المخصصة لها.</string>
     <string name="faddons_install_error_keywords_not_saved">تعذر على التطبيق حفظ حزمة الكلمات الرئيسية.</string>
     <string name="faddons_install_error_keywords_too_large">حزمة الكلمات المفتاحية هذه كبيرة جداً ولا يمكن استيرادها.</string>
+    <string name="faddons_install_error_no_dyn_templates">هذا الملف لا يحتوي على قوالب ملصقات ديناميكية. القالب هو رسوم متحركة بتقنية Lottie مع طبقة نصية.</string>
     <string name="faddons_install_error_no_keywords">لم يتمكن التطبيق من قراءة أي كلمات مفتاحية للرموز التعبيرية من ذلك الملف.</string>
     <string name="faddons_install_error_no_stickers">لم يتمكن التطبيق من قراءة أي ملصقات من تلك الحزمة. %1$s</string>
     <string name="faddons_install_error_not_a_layout">هذا الملف ليس تخطيط لوحة مفاتيح WM.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">حزمة المقتطفات تلك فارغة.</string>
     <string name="faddons_install_error_sound_pack_read">لا يمكن للتطبيق قراءة حزمة الصوت هذه.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">لم يتمكن التطبيق من قراءة حزمة الملصقات.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">لقد وصلت إلى الحد الأقصى لعدد حزم الملصقات الديناميكية.</string>
     <string name="faddons_install_error_too_many_fonts">لقد وصلت إلى الحد الأقصى لعدد الخطوط المثبتة.</string>
     <string name="faddons_install_error_too_many_icon_packs">لقد وصلت إلى الحد الأقصى لعدد حزم الأيقونات.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">لم يتمكن التطبيق من قراءة أي كلمات من تلك الحزمة.</string>
     <string name="faddons_install_error_vocab_not_a_pack">هذا الملف ليس حزمة مفردات.</string>
     <string name="faddons_install_error_vocab_too_large">حزمة المفردات هذه أكبر مما يقبله التطبيق.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">هذا الملف ليس حزمة ملصقات ديناميكية.</string>
     <string name="faddons_preview_error_no_preview">لا يمكن للتطبيق معاينة هذه الإضافة.</string>
     <string name="faddons_preview_error_not_espanso_pack">هذا الملف ليس حزمة Espanso أو ملف مطابقة.</string>
     <string name="faddons_preview_error_not_keyword_pack">هذا الملف ليس حزمة كلمات مفتاحية للرموز التعبيرية.</string>

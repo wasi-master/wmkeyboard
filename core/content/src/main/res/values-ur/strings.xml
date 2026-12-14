@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">آپ کی شناخت</string>
+    <string name="core_content_clip_entity_custom_tag">ملاپ</string>
     <string name="core_content_clip_entity_email_label">ای میل پتہ</string>
     <string name="core_content_clip_entity_email_tag">ای میل</string>
     <string name="core_content_clip_entity_otp_label">ایک بار استعمال ہونے والا کوڈ</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">مونو</string>
     <string name="core_content_selection_macro_chat_strike">اسٹرائیک</string>
     <string name="core_content_selection_macro_colour">رنگ</string>
+    <string name="core_content_selection_macro_convert_script">اسکرپٹ تبدیل کریں</string>
     <string name="core_content_selection_macro_copy">کاپی کریں</string>
     <string name="core_content_selection_macro_deepl_write">DeepL رائٹ</string>
     <string name="core_content_selection_macro_digits_latin">ہندسے</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">شیئر کریں</string>
     <string name="core_content_selection_macro_sms">پیغام</string>
     <string name="core_content_selection_macro_snippet">اسنیپیٹ</string>
+    <string name="core_content_selection_macro_stats">شمار</string>
     <string name="core_content_selection_macro_strip_trackers">ٹریکرز ہٹائیں</string>
     <string name="core_content_selection_macro_switch_script">اسکرپٹ تبدیل کریں</string>
     <string name="core_content_selection_macro_time_zones">زونز</string>
@@ -207,6 +213,7 @@
         <item quantity="one">ایپ نے %1$d ٹرگر ہٹا دیا ہے جس پر کی بورڈ نظر نہیں رکھ سکتا۔ اس کا اسنیپٹ فہرست میں موجود ہے۔</item>
         <item quantity="other">ایپ نے %1$d ٹرگرز ہٹا دیے ہیں جن پر کی بورڈ نظر نہیں رکھ سکتا۔ ان کے اسنیپٹس فہرست میں موجود ہیں۔</item>
     </plurals>
+    <string name="core_content_snippet_text_bad_header">ٵـ ٵـ ٵـ</string>
     <string name="core_content_snippet_text_bad_pattern">یہ پیٹرن استعمال نہیں کیا جا سکتا: %1$s</string>
     <string name="core_content_snippet_text_bad_value">%1$s %2$s نہیں ہو سکتا</string>
     <string name="core_content_snippet_text_before_header">پہلے === ٹرिガー === لائن سے پہلے کا متن۔ ایک کے ساتھ بلاک شروع کریں، یا # کے ساتھ لائن شروع کریں</string>

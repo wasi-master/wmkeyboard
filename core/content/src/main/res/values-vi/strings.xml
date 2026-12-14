@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">Phát hiện của bạn</string>
+    <string name="core_content_clip_entity_custom_tag">KHỚP</string>
     <string name="core_content_clip_entity_email_label">Địa chỉ email</string>
     <string name="core_content_clip_entity_email_tag">EMAIL</string>
     <string name="core_content_clip_entity_otp_label">Mã dùng một lần</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">Đơn cách</string>
     <string name="core_content_selection_macro_chat_strike">Gạch ngang</string>
     <string name="core_content_selection_macro_colour">Màu sắc</string>
+    <string name="core_content_selection_macro_convert_script">Chuyển đổi chữ viết</string>
     <string name="core_content_selection_macro_copy">Sao chép</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">Chữ số</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">Chia sẻ</string>
     <string name="core_content_selection_macro_sms">Tin nhắn</string>
     <string name="core_content_selection_macro_snippet">Đoạn trích</string>
+    <string name="core_content_selection_macro_stats">Số lượng</string>
     <string name="core_content_selection_macro_strip_trackers">Xóa trình theo dõi</string>
     <string name="core_content_selection_macro_switch_script">Chuyển đổi tập lệnh</string>
     <string name="core_content_selection_macro_time_zones">Múi giờ</string>

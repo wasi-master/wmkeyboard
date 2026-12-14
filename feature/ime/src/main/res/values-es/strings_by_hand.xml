@@ -7,4 +7,6 @@
     <string name="ime_gif_need_key_body">La herramienta GIF necesita una clave API de KLIPY o GIPHY. Ambas claves son gratuitas. Añade una clave en la configuración de esta herramienta.</string>
     <string name="ime_sticker_need_key_body">La herramienta de stickers necesita una clave API de KLIPY o GIPHY. Ambas claves son gratuitas. Añade una clave en los ajustes de esta herramienta.</string>
     <string name="ime_sticker_no_packs_empty">Aún no hay paquetes de stickers. Crea un paquete en los ajustes. También puedes mantener presionado un sticker de KLIPY o GIPHY para guardarlo aquí.</string>
+    <string name="ime_launcher_floating_fell_back">Este teléfono no tiene ventana flotante que el teclado pueda abrir, por lo que se abrió normalmente</string>
+    <string name="ime_wmpass_unlock_failed">WM Pass no respondió. Actualízalo o ábrelo para desbloquear.</string>
 </resources>

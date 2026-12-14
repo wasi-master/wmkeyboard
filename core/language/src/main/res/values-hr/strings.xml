@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Znakovi koje AltGr tipka upisuje na računalu nalaze se na pritisku i držanju istih tipki.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Sloj sa slovima nije imao tipku za brisanje. Aplikacija ju je dodala.</string>
     <string name="core_lang_repair_enter_key_added">Sloj slova nije imao tipku Enter. Aplikacija ju je dodala.</string>
     <string name="core_lang_repair_field_key_deleted">Aplikacija je izbrisala komponentu ploče iz sloja %1$s. Komponente rade samo u rasporedu ploče.</string>
+    <string name="core_lang_repair_group_bad_name">Grupa znakova %1$s ima naziv sa znakovima koji nisu slova, znamenke, _ i -. Aplikacija ju je uklonila.</string>
+    <string name="core_lang_repair_group_empty">Grupa znakova %1$s nije imala znakove. Aplikacija ju je uklonila.</string>
+    <string name="core_lang_repair_group_trimmed">Grupa znakova %1$s imala je %2$d znakova. Aplikacija zadržava prvih %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Raspored je imao %1$d grupa znakova. Aplikacija zadržava prvih %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Tipka u %1$s sloju označava %2$s. Aplikacija ju je postavila na %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Tipka u sloju %1$s navela je %2$s kao slova koja predstavlja. To nisu slova, pa je aplikacija pretvorila tipku u običnu.</string>
     <string name="core_lang_repair_key_span_clamped">Tipka u sloju %1$s pokrivala je %2$d redaka. Aplikacija ju je postavila da pokriva %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Redak u sloju %1$s imao je %2$d tipku. Aplikacija zadržava prvu %3$d.</item>
         <item quantity="other">Redak u sloju %1$s imao je %2$d tipki. Aplikacija zadržava prve %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Neke dodatne stranice redaka na sloju %1$s su uklonjene. Njihov redak je nestao, ima višu tipku ili stranica nije imala tipki.</string>
     <string name="core_lang_repair_row_scaled">Redak u sloju %1$s bio je širok %2$s jedinica. Aplikacija je smanjila tipke kako bi redak stao.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Sloj %1$s imao je %2$d redak. Aplikacija zadržava prva %3$d.</item>
         <item quantity="other">Sloj %1$s imao je %2$d redaka. Aplikacija zadržava prva %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Pravilo tipkanja %1$d ima %2$s, što ne imenuje grupu. Aplikacija je uklonila pravilo.</string>
+    <string name="core_lang_repair_rule_empty">Pravilo tipkanja %1$d nije imalo uzorak. Aplikacija ga je uklonila.</string>
+    <string name="core_lang_repair_rule_no_slot">Pravilo pisanja %1$d vraća %2$s, što ne odgovara njegovom uzorku. Aplikacija je uklonila pravilo.</string>
+    <string name="core_lang_repair_rule_set_unknown">Ova verzija aplikacije nema skup pravila pod nazivom %1$s. Aplikacija ga je uklonila iz izgleda.</string>
+    <string name="core_lang_repair_rule_too_long">Pravilo tipkanja %1$d podudaralo se s više od %2$d znakova. Aplikacija ga je uklonila.</string>
+    <string name="core_lang_repair_rule_uneven_map">Pravilo tipkanja %1$d preslikava %2$s, a prva grupa ima manje znakova od druge. Aplikacija je uklonila pravilo.</string>
+    <string name="core_lang_repair_rule_unknown_group">Pravilo tipkanja %1$d koristi grupu %2$s, koju raspored nema. Aplikacija je uklonila pravilo.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Raspored je imao %1$d pravilo pisanja. Aplikacija zadržava prvih %2$d.</item>
+        <item quantity="other">Raspored je imao %1$d pravila pisanja. Aplikacija zadržava prvih %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Sloj sa slovima nije imao tipku za razmak. Aplikacija ju je dodala.</string>
     <string name="core_lang_repair_unknown_key_deleted">Aplikacija je izbrisala tipku u sloju %1$s. Njezina radnja \"%2$s\" nije poznata.</string>

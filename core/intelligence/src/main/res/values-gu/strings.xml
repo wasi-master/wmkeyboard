@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">સ્ટીકર જનરેટરનું એન્જિન ડાઉનલોડ થયું નથી. કનેક્શન તપાસો, અને પછી ફરી પ્રયાસ કરો.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool એ વપરાશકર્તા નામ અને API કી (HTTP %1$d) સ્વીકારી નથી.</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">મોડેલની મેમરી સમાપ્ત થઈ ગઈ છે, અથવા તે નિષ્ફળ ગયું છે. નાનું મોડેલ પસંદ કરો.</string>
     <string name="core_intel_llm_engine_error_npu">મોડેલ NPU પર નિષ્ફળ ગયું. આગામી પ્રયાસમાં GPU અથવા CPU નો ઉપયોગ કરવામાં આવશે. મોડેલના NPU બિલ્ડ માટે લાંબો ટેક્સ્ટ ખૂબ મોટો હોઈ શકે છે.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">તમારા ફોન પર આ મોડેલનું માત્ર NPU બિલ્ડ છે, અને તેને માત્ર NPU જ ચલાવી શકે છે. કમ્પ્યુટને NPU પર સેટ કરો, અથવા સેટિંગ્સમાં મોડેલનું સ્ટાન્ડર્ડ બિલ્ડ ડાઉનલોડ કરો.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">આ મોડેલનું NPU બિલ્ડ તમારા ફોન પર શરૂ થયું નથી. તે MediaTek ના Neuron %1$s માટે બનાવવામાં આવ્યું હતું, અને આ ફોનનું NPU Neuron %2$s ચલાવે છે, તેથી તે અહીં NPU પર ચાલી શકતું નથી. GPU અથવા CPU પર મોડેલનો ઉપયોગ કરવા માટે, સેટિંગ્સમાં તેનું પ્રમાણભૂત બિલ્ડ ડાઉનલોડ કરો.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">આ મોડેલનું NPU બિલ્ડ તમારા ફોન પર શરૂ થયું નથી. GPU અથવા CPU પર મોડેલનો ઉપયોગ કરવા માટે, સેટિંગ્સમાં તેનું સ્ટાન્ડર્ડ બિલ્ડ ડાઉનલોડ કરો.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">કીબોર્ડનો NPU ભાગ તૈયાર નથી. જો તે ડાઉનલોડ થઈ રહ્યું હોય, તો થોડીવારમાં ફરી પ્રયાસ કરો. GPU અથવા CPU નો ઉપયોગ કરવા માટે, સેટિંગ્સમાં મોડેલનું પ્રમાણભૂત બિલ્ડ ડાઉનલોડ કરો.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">GPU અથવા CPU નો ઉપયોગ કરવા માટે, સેટિંગ્સમાં મોડેલનું પ્રમાણભૂત બિલ્ડ ડાઉનલોડ કરો.</string>
     <string name="core_intel_llm_engine_error_template">આ મોડેલનું ચેટ ટેમ્પલેટ વાંચી શકાયું નથી. મોડેલની બીજી GGUF ફાઇલ અજમાવો.</string>
     <string name="core_intel_llm_engine_error_too_long">આ મોડેલ માટે લખાણ ખૂબ લાંબું છે. ટૂંકું લખાણ વાપરો, અથવા સેટિંગ્સમાં સંદર્ભનું કદ વધારો.</string>
     <string name="core_intel_llm_engine_error_vision">આ મોડેલ ચિત્રો વાંચી શકતું નથી. Gemma 4 વાંચી શકે છે.</string>
+    <string name="core_intel_llm_litert_unavailable">આ બિલ્ડ માત્ર GGUF મોડેલ્સ ચલાવે છે. ઑન-ડિવાઇસ AI હેઠળ GGUF મોડેલ પસંદ કરો.</string>
     <string name="core_intel_llm_llama_missing">આ બિલ્ડ GGUF મોડેલો ચલાવી શકતું નથી: llama.cpp ભાગ ખૂટે છે.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">DeepSeek R1 ની તર્કશક્તિ પર તાલીમ પામેલું એક નાનું મોડેલ. તે જવાબ આપતા પહેલા વિચારે છે, જે તેને ઝડપી પુનઃલેખન માટે ધીમું બનાવે છે.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">અગાઉની પેઢીનું એક નાનું ગેમા. તે સારી ગુણવત્તા અને 4K ટોકન્સના સંદર્ભ સાથે આવે છે.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">Google તરફથી સૌથી નાનું Gemma. તે બધા ઉપકરણો પર ઝડપી છે.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">સૌથી નવી ગેમા જનરેશન. તે તમારા ઉપકરણ પર શ્રેષ્ઠ ગુણવત્તા આપે છે.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">સૌથી મોટું મોડેલ. તે શ્રેષ્ઠ રીતે લખે છે, પરંતુ તેને શક્તિશાળી ઉપકરણની જરૂર છે.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">અગાઉની પેઢીમાંથી એક નાનું ગેમ્મા. આ ફાઇલ માટે કોઈ હગિંગ ફેસ ટોકનની જરૂર નથી.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">ફોન માટે બનેલ લિક્વિડ AI નું મોડેલ. તે ઝડપથી જવાબ આપે છે અને તેના કદ માટે સારી રીતે લખે છે.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI નું સૌથી નાનું મોડેલ. તે મૂળભૂત ઉપકરણ પર ઝડપી છે અને ટૂંકા પુનઃલેખન માટે સારું છે.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Meta નું નાનું Llama. તે સ્પષ્ટ અંગ્રેજી લખે છે અને સૂચનાઓનું સારી રીતે પાલન કરે છે.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">એક નાનું મૉડેલ જે ચિત્રો વાંચે છે, સ્ક્રીનશૉટ્સમાં ટેક્સ્ટ પણ વાંચે છે. તેનું ચિત્ર રીડર તેનું પોતાનું મોટું ડાઉનલોડ છે.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">માઇસ્ટ્રલનું નાનું મોડેલ. તે યુરોપિયન ભાષાઓમાં સારી રીતે લખે છે અને ચિત્રો વાંચી શકે છે. તેને ઉચ્ચ-અંતિમ ઉપકરણની જરૂર છે.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">ચિત્રો અને સ્ક્રીનશોટ સારી રીતે વાંચે છે, તેમાં રહેલું લખાણ પણ. તેને હાઇ-એન્ડ ઉપકરણની જરૂર છે. તેનું લાઇસન્સ ફક્ત સંશોધન માટે ઉપયોગ કરવાની મંજૂરી આપે છે.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">એક તાજેતરનું મધ્યમ કદનું મોડેલ જે જવાબ આપતા પહેલા વિચારે છે. તેને મધ્યમ-શ્રેણીના ઉપકરણની જરૂર છે.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">એક નાનું Qwen3-VL. તે મિડ-રેન્જ ઉપકરણ પર ચિત્રો અને સ્ક્રીનશૉટ્સ વાંચે છે.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">ચિત્રો અને સ્ક્રીનશૉટ્સ તેમજ તેમાં રહેલા ટેક્સ્ટને વાંચે છે અને સરસ રીતે લખે છે. તેને ઉચ્ચ-ક્ષમતાવાળા ઉપકરણની જરૂર છે.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">નાનું અને ઝડપી. તે બેઝિક ડિવાઇસ પર ઝડપી ફેરફારો માટે સારું છે.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">ખૂબ જ નાનું મોડેલ જે ચિત્રો વાંચી શકે છે. તે ચિત્રનું વર્ણન કરે છે, પરંતુ ઘણીવાર સ્ક્રીનશોટમાં ટેક્સ્ટને ખોટી રીતે વાંચે છે.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">સૂચનોનું પાલન કરવા અને સાધનોનો ઉપયોગ કરવા માટે NVIDIA દ્વારા Gemma 4 E4Bનું પુનઃપ્રશિક્ષણ. ફક્ત લખાણ, અને તેના માટે એક શક્તિશાળી ઉપકરણની જરૂર છે.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">માઈક્રોસોફ્ટનું નાનું ફી. તે તેના કદ માટે સારી રીતે લખે છે અને તર્ક આપે છે, પરંતુ તેને શક્તિશાળી ઉપકરણની જરૂર છે.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">એક સામાન્ય હેતુનું મોડેલ જે હજુ પણ મૂળભૂત ઉપકરણ પર ફિટ થઈ શકે છે.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">1B થી નીચેના મોડેલો કરતા સ્પષ્ટપણે સ્માર્ટ. તેને મિડ-રેન્જ ઉપકરણની જરૂર છે.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">એક તાજેતરનું નાનું મોડેલ. તેના કદ માટે ગુણવત્તા ઉચ્ચ છે.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">ખૂબ નાનું અને ઝડપી. તે ઝડપી પુનઃલેખન માટે સારું છે, પરંતુ તર્ક મર્યાદિત છે.</string>
     <string name="core_intel_llm_module_confirm">Google Play કીબોર્ડનો AI ભાગ ડાઉનલોડ કરતા પહેલા તમારી મંજૂરી માંગે છે. WM કીબોર્ડની સેટિંગ્સ ખોલો અને તે પૂછશે.</string>
     <string name="core_intel_llm_module_downloading">કીબોર્ડનો AI ભાગ Google Play પરથી ડાઉનલોડ થઈ રહ્યો છે. થોડીવારમાં ફરી પ્રયાસ કરો.</string>
+    <string name="core_intel_llm_module_downloading_sized">કીબોર્ડનો AI ભાગ ડાઉનલોડ થઈ રહ્યો છે: %2$s માંથી %1$s. જ્યારે તે સમાપ્ત થાય ત્યારે ફરી પ્રયાસ કરો.</string>
+    <string name="core_intel_llm_module_failed">Google Play કીબોર્ડનો AI ભાગ ડાઉનલોડ કરી શક્યું નથી (ભૂલ %1$d). કનેક્શન અને ખાલી જગ્યા તપાસો, પછી ફરી પ્રયાસ કરો. GitHub બિલ્ડ તેને Play વિના વહન કરે છે.</string>
     <string name="core_intel_llm_module_restart">AI ભાગ ઇન્સ્ટોલ થઈ ગયો છે. તેનો ઉપયોગ કરવા માટે કીબોર્ડ બંધ કરીને ફરીથી ખોલો.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: 4-બિટ, સૌથી સરળ લેઆઉટમાં. તે 4-બિટ ફાઇલ છે જે સ્નેપડ્રેગન NPU ચલાવી શકે છે. CPU અથવા GPU પર તે Q4_K_M કરતાં થોડું ખરાબ લખે છે, જે લગભગ સમાન કદનું છે.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0, આ ફોર્મેટ માટે લિક્વિડ એઆઈ (Liquid AI) દ્વારા પ્રશિક્ષિત છે, જેથી તે સાદા Q4_0 કરતાં મોડેલની વધુ ગુણવત્તા જાળવી રાખે છે. આ 4-બિટ ફાઇલ છે જેને સ્નેપડ્રેગન NPU ચલાવી શકે છે.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4-બિટ, જ્યાં સૌથી વધુ મહત્વનું છે ત્યાં વધુ વિગતો રાખવામાં આવી છે. CPU અને GPU પર તેના કદ માટે શ્રેષ્ઠ ગુણવત્તા, અને સામાન્ય પસંદગી. NPU પર કમ્પ્યુટ સાથે તે CPU પર ચાલે છે.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8-બિટ, મૂળ મોડેલની નજીક. 4-બિટ ફાઇલ કરતા કદમાં લગભગ બમણી અને CPU પર ધીમી. Snapdragon NPU તેને ચલાવી શકે છે.</string>
     <string name="core_intel_llm_tier_experimental_label">પ્રાયોગિક</string>
     <string name="core_intel_llm_tier_recommended_label">ભલામણ કરેલ</string>
     <string name="core_intel_llm_tier_untested_label">અપરીક્ષિત</string>
+    <string name="core_intel_nano_error_background">જેમિની નેનો ફક્ત ત્યારે જ જવાબ આપે છે જ્યારે WM કીબોર્ડ સ્ક્રીન સામે ખુલ્લી હોય. જ્યાં સુધી જવાબ પૂર્ણ ન થાય ત્યાં સુધી આ સ્ક્રીન પર જ રહો.</string>
+    <string name="core_intel_nano_error_busy">જેમિની નેનો વ્યસ્ત છે. થોડીવાર પછી ફરી પ્રયત્ન કરો.</string>
+    <string name="core_intel_nano_error_other">Gemini Nano જવાબ આપી શક્યું નથી (AICore ભૂલ %1$d).</string>
+    <string name="core_intel_nano_error_quota">Android એ મર્યાદિત કર્યું છે કે Gemini Nano આ એપ્લિકેશનને હમણાં માટે કેટલો જવાબ આપે છે. પછીથી ફરી પ્રયાસ કરો.</string>
+    <string name="core_intel_nano_error_space">Gemini Nano ડાઉનલોડ કરવા માટે પૂરતી ખાલી જગ્યા નથી.</string>
+    <string name="core_intel_nano_error_too_large">આ સંદેશ જેમિની નેનો માટે ખૂબ લાંબો છે. તેને ટૂંકો કરો અથવા નવી ચેટ શરૂ કરો.</string>
+    <string name="core_intel_nano_error_unavailable">જેમિની નેનો આ ફોન પર ઉપલબ્ધ નથી.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano ને નવા Android AICore ની જરૂર છે. Play Store થી AICore અપડેટ કરો અને ફરી પ્રયાસ કરો.</string>
+    <string name="core_intel_npu_runtime_failed_online">કીબોર્ડનો NPU ભાગ ડાઉનલોડ થયો નથી. કનેક્શન તપાસો, પછી ફરી પ્રયાસ કરો.</string>
     <string name="core_intel_ocr_download_error_http">GitHub સર્વરે ફાઇલ મોકલી નથી. ભૂલ કોડ HTTP %1$s છે.</string>
     <string name="core_intel_ocr_download_error_interrupted">ડાઉનલોડ દરમિયાન કનેક્શન અટકી ગયું હતું. ફરી પ્રયાસ કરો.</string>
     <string name="core_intel_ocr_download_error_mismatch">ડાઉનલોડ કરેલી ફાઇલ અપેક્ષિત નથી. ફરી પ્રયાસ કરો.</string>

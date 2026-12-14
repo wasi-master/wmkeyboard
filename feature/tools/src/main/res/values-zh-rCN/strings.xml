@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI 提供商返回了错误响应</string>
     <string name="ftools_ai_tool_bad_choice">“%1$s”不在下列选项中：%2$s。</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">“%1$s”不是翻译器支持的语言。请使用语言代码，例如 en、bn 或 fr。</string>
     <string name="ftools_ai_tool_unknown_unit">“%1$s”是转换器无法识别的单位。</string>
     <string name="ftools_ai_tool_weather_no_place">未提供地点，且用户在天气工具中未保存地点。请询问用户指的是哪个地点。</string>
+    <string name="ftools_mcp_auth_no_pkce">此服务器的登录服务不提供键盘所需的安全登录 (PKCE) 功能。</string>
+    <string name="ftools_mcp_auth_no_registration">此服务器的登录服务仅接受预先在其处注册的应用。如果它发放令牌或密钥，请改用标头（Header）添加。</string>
+    <string name="ftools_mcp_auth_no_server">此服务器要求登录，但未找到其登录服务。</string>
+    <string name="ftools_mcp_auth_not_needed">此服务器未要求登录。如果它需要令牌或密钥，请将其添加为请求标头。</string>
+    <string name="ftools_mcp_confirm_title">服务器请求</string>
     <string name="ftools_mcp_declined">用户未允许此调用。请勿在此回答中再次调用此工具。请在不使用该工具的情况下回答，并说明您无法完成的操作。</string>
     <string name="ftools_mcp_empty">工具已运行，但未返回任何结果。</string>
+    <string name="ftools_mcp_error_needs_input">服务器请求更多输入，但键盘目前无法提供。</string>
     <string name="ftools_mcp_error_no_version">该服务器使用的 MCP 版本比输入法所知的版本更新。</string>
     <string name="ftools_mcp_error_not_mcp">此地址未以 MCP 服务器方式响应。请检查地址和类型。</string>
     <string name="ftools_mcp_error_server">服务器发送了错误：%1$s</string>
+    <string name="ftools_mcp_error_sign_in">此服务器需要您登录，但键盘目前无法执行此操作。如果服务器提供令牌或密钥，请将其添加为标头。</string>
+    <string name="ftools_mcp_input_question">工具 %1$s 需要用户提供更多信息才能完成。\n\n      %2$s\n\n      请在您的回答中向用户索取此信息，不要自行填写。等他们回答后，再次调用 %1$s，传入相同的参数以及带有其回答的 \"_mcp_input\": %3$s（用他们的回答替换对应值）。如果他们拒绝，请用 \"decline\" 替换该对象。</string>
     <string name="ftools_mcp_omitted">[该工具还发送了您在此处无法读取的内容：%1$s]</string>
+    <string name="ftools_mcp_open_page_title">打开服务器页面</string>
     <string name="ftools_mcp_reason_declined">您未授权</string>
     <string name="ftools_mcp_reason_stopped">在运行前已停止</string>
     <string name="ftools_mcp_reason_tool_error">工具报告了一个错误</string>
+    <string name="ftools_mcp_sampling_title">服务器要求您的 AI 编写</string>
     <string name="ftools_mcp_stopped">通话在运行前已取消。</string>
     <string name="ftools_mcp_tool_error">该工具报告了一个错误：%1$s</string>
     <string name="ftools_mcp_truncated">[回答在此处之后继续，已被截断]</string>

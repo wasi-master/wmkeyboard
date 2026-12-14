@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_icons_group_emoji_tabs_title">इमोजी टॅब</string>
     <string name="core_icons_group_keys_title">कीज</string>
     <string name="core_icons_group_toolbar_title">टूलबार</string>
     <string name="core_icons_group_tools_title">टूल्स</string>
     <string name="core_icons_pack_imported_label">आयात केलेले आयकॉन्स</string>
+    <string name="core_icons_pack_mine_label">माझे आयकॉन्स</string>
     <plurals name="core_icons_repair_files_ignored">
         <item quantity="one">ॲपने %1$d फाईल दुर्लक्षित केली. या आवृत्तीमध्ये त्यासाठी कोणतेही आयकॉन नाही: %2$s</item>
         <item quantity="other">ॲपने %1$d फाईल्स दुर्लक्षित केल्या. या आवृत्तीमध्ये त्यांच्यासाठी कोणतेही आयकॉन नाही: %2$s</item>
@@ -32,6 +35,7 @@
     <string name="core_icons_slot_emoji_recent_label">अलीकडील</string>
     <string name="core_icons_slot_emoji_shortcut_label">इमोजी शॉर्टकट</string>
     <string name="core_icons_slot_emoji_smileys_label">स्माइलीज</string>
+    <string name="core_icons_slot_emoji_suggested_label">सुचवलेले</string>
     <string name="core_icons_slot_emoji_symbols_label">चिन्हे</string>
     <string name="core_icons_slot_emoji_travel_label">प्रवास</string>
     <string name="core_icons_slot_enter_done_label">एंटर: पूर्ण</string>
@@ -56,5 +60,4 @@
     <string name="core_icons_slot_tab_label">टॅब की</string>
     <string name="core_icons_slot_toolbox_label">टूलबॉक्स</string>
     <string name="core_icons_slot_toolbox_search_label">टूलबॉक्स शोध</string>
-    <string name="core_icons_pack_mine_label">माझे आयकॉन्स</string>
 </resources>

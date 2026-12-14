@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Να σχεδιάζονται τα emoji με αυτό τώρα;</string>
     <string name="faddons_apply_icon_pack_question">Χρήση των εικονιδίων του στο πληκτρολόγιο τώρα;</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Αυτό το πρόσθετο είναι μεγαλύτερο από το όριο των %1$d MB για τον τύπο του.</string>
     <string name="faddons_error_no_words">Η εφαρμογή δεν μπόρεσε να διαβάσει καμία λέξη από αυτό το αρχείο.</string>
     <string name="faddons_error_not_a_plugin">Αυτό το αρχείο δεν είναι πρόσθετο του WM Keyboard.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">Απομακρύνθηκε %1$d πρότυπο. Το αρχείο του λείπει από το πακέτο ή δεν διαθέτει επίπεδο κειμένου.</item>
+        <item quantity="other">Απομακρύνθηκαν %1$d πρότυπα. Τα αρχεία τους λείπουν από το πακέτο ή δεν διαθέτουν επίπεδο κειμένου.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">Αυτό το λεξικό δεν αναφέρει για ποια γλώσσα προορίζεται.</string>
     <string name="faddons_install_error_dictionary_not_saved">Η εφαρμογή δεν μπόρεσε να αποθηκεύσει το λεξικό.</string>
+    <string name="faddons_install_error_dyn_pack_failed">Η εφαρμογή δεν μπόρεσε να αποθηκεύσει το πακέτο δυναμικών αυτοκόλλητων.</string>
     <string name="faddons_install_error_icon_pack_unreadable">Η εφαρμογή δεν μπόρεσε να διαβάσει το πακέτο εικονιδίων.</string>
     <string name="faddons_install_error_keywords_no_language">Αυτό το πακέτο δεν αναφέρει για ποια γλώσσα προορίζεται.</string>
     <string name="faddons_install_error_keywords_not_saved">Η εφαρμογή δεν μπόρεσε να αποθηκεύσει το πακέτο λέξεων-κλειδιών.</string>
     <string name="faddons_install_error_keywords_too_large">Αυτό το πακέτο λέξεων-κλειδιών είναι πολύ μεγάλο για εισαγωγή.</string>
+    <string name="faddons_install_error_no_dyn_templates">Αυτό το αρχείο δεν περιέχει πρότυπα δυναμικών αυτοκόλλητων. Ένα πρότυπο είναι ένα animation Lottie με ένα επίπεδο κειμένου.</string>
     <string name="faddons_install_error_no_keywords">Η εφαρμογή δεν μπόρεσε να διαβάσει λέξεις-κλειδιά emoji από αυτό το αρχείο.</string>
     <string name="faddons_install_error_no_stickers">Η εφαρμογή δεν μπόρεσε να διαβάσει κανένα αυτοκόλλητο από αυτό το πακέτο. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Αυτό το αρχείο δεν είναι διάταξη πληκτρολογίου WM.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Αυτό το πακέτο αποσπασμάτων είναι άδειο.</string>
     <string name="faddons_install_error_sound_pack_read">Η εφαρμογή δεν μπορεί να διαβάσει αυτό το πακέτο ήχων.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">Η εφαρμογή δεν μπόρεσε να διαβάσει το πακέτο αυτοκόλλητων.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Έχετε φτάσει τον μέγιστο αριθμό πακέτων δυναμικών αυτοκόλλητων.</string>
     <string name="faddons_install_error_too_many_fonts">Έχετε φτάσει τον μέγιστο αριθμό εγκατεστημένων γραμματοσειρών.</string>
     <string name="faddons_install_error_too_many_icon_packs">Έχετε φτάσει τον μέγιστο αριθμό πακέτων εικονιδίων.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">Η εφαρμογή δεν μπόρεσε να διαβάσει καμία λέξη από αυτό το πακέτο.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Αυτό το αρχείο δεν είναι πακέτο λεξιλογίου.</string>
     <string name="faddons_install_error_vocab_too_large">Αυτό το πακέτο λεξιλογίου είναι μεγαλύτερο από όσο επιτρέπει η εφαρμογή.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Αυτό το αρχείο δεν είναι δυναμικό πακέτο αυτοκόλλητων.</string>
     <string name="faddons_preview_error_no_preview">Η εφαρμογή δεν μπορεί να κάνει προεπισκόπηση αυτού του πρόσθετου.</string>
     <string name="faddons_preview_error_not_espanso_pack">Αυτό το αρχείο δεν είναι πακέτο Espanso ή αρχείο αντιστοίχισης.</string>
     <string name="faddons_preview_error_not_keyword_pack">Αυτό το αρχείο δεν είναι πακέτο λέξεων-κλειδιών emoji.</string>

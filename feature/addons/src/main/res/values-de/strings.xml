@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Emoji jetzt damit zeichnen?</string>
     <string name="faddons_apply_icon_pack_question">Dessen Symbole jetzt auf der Tastatur verwenden?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Dieses Add-on ist größer als das Limit von %1$d MB für seinen Typ.</string>
     <string name="faddons_error_no_words">Die App konnte keine Wörter aus dieser Datei lesen.</string>
     <string name="faddons_error_not_a_plugin">Diese Datei ist kein WM Keyboard-Plugin.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d Vorlage wurde ausgelassen. Ihre Datei fehlt im Paket oder hat keine Textebene.</item>
+        <item quantity="other">%1$d Vorlagen wurden ausgelassen. Ihre Dateien fehlen im Paket oder haben keine Textebene.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">Dieses Wörterbuch gibt nicht an, für welche Sprache es bestimmt ist.</string>
     <string name="faddons_install_error_dictionary_not_saved">Die App konnte das Wörterbuch nicht speichern.</string>
+    <string name="faddons_install_error_dyn_pack_failed">Die App konnte das Paket mit dynamischen Stickern nicht speichern.</string>
     <string name="faddons_install_error_icon_pack_unreadable">Die App konnte das Icon-Paket nicht lesen.</string>
     <string name="faddons_install_error_keywords_no_language">Dieses Paket gibt nicht an, für welche Sprache es bestimmt ist.</string>
     <string name="faddons_install_error_keywords_not_saved">Die App konnte das Schlüsselwortpaket nicht speichern.</string>
     <string name="faddons_install_error_keywords_too_large">Dieses Schlüsselwortpaket ist zu groß für den Import.</string>
+    <string name="faddons_install_error_no_dyn_templates">Diese Datei enthält keine dynamischen Stickervorlagen. Eine Vorlage ist eine Lottie-Animation mit einer Textebene.</string>
     <string name="faddons_install_error_no_keywords">Die App konnte keine Emoji-Schlüsselwörter aus dieser Datei lesen.</string>
     <string name="faddons_install_error_no_stickers">Die App konnte keine Sticker aus diesem Paket lesen. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Diese Datei ist kein WM-Tastaturlayout.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Dieses Snippet-Paket ist leer.</string>
     <string name="faddons_install_error_sound_pack_read">Die App kann dieses Soundpaket nicht lesen.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">Die App konnte das Sticker-Paket nicht lesen.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Du hast die maximale Anzahl an dynamischen Sticker-Paketen erreicht.</string>
     <string name="faddons_install_error_too_many_fonts">Du hast die maximale Anzahl an installierten Schriftarten erreicht.</string>
     <string name="faddons_install_error_too_many_icon_packs">Du hast die maximale Anzahl an Icon-Paketen erreicht.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">Die App konnte keine Wörter aus diesem Paket lesen.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Diese Datei ist kein Vokabelpaket.</string>
     <string name="faddons_install_error_vocab_too_large">Dieses Vokabelpaket ist größer, als die App zulässt.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Diese Datei ist kein dynamisches Sticker-Paket.</string>
     <string name="faddons_preview_error_no_preview">Die App kann dieses Add-on nicht in der Vorschau anzeigen.</string>
     <string name="faddons_preview_error_not_espanso_pack">Diese Datei ist kein Espanso-Paket oder eine Match-Datei.</string>
     <string name="faddons_preview_error_not_keyword_pack">Diese Datei ist kein Emoji-Schlüsselwort-Paket.</string>

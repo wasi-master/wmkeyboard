@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Hugging Face -palvelin ei lähettänyt tiedostoa. Virhekoodi on HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Yhteys katkesi latauksen aikana. Yritä uudelleen jatkaaksesi siitä, mihin se jäi.</string>
     <string name="core_voice_download_space_error">Laitteellasi ei ole tarpeeksi tallennustilaa. Sinun on vapautettava ensin noin %1$s Mt.</string>
+    <string name="core_voice_library_failed_online">Näppäimistön offline-puhesyötteen osaa ei ladattu. Tarkista yhteys ja yritä uudelleen.</string>
     <string name="core_voice_model_base_eu_body">Tämä malli käyttää kieltä, jolla kirjoitat, samalla tavalla kuin 40 kielen malli. Se kattaa vain eurooppalaiset kielet, joten lataus on pienempi.</string>
     <string name="core_voice_model_base_multi_body">Tämä malli tasapainottaa tarkkuuden ja nopeuden. Se kattaa jokaisen kielen, jonka Whisper tuntee. Valitse tämä, jos Small-malli on liian hidas.</string>
     <string name="core_voice_model_base_world_body">Tämä malli käyttää kirjoittamaasi kieltä arvaamisen sijaan. Lyhyet ilmaisut muuttuvat paljon luotettavammiksi. Valitse tämä, kun luettelossa on kielesi.</string>

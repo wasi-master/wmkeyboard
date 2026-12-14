@@ -11,4 +11,5 @@
     <string name="search_kw_translate_server">openai kompatibilný self-hosted lokálny llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
     <string name="spell_checker_name">Klávesnica WM</string>
     <string name="tooldetail_media_klipy_label">Kľúč API KLIPY</string>
+    <string name="resources_cpu_total">%1$s z času procesora v %2$s spustených</string>
 </resources>

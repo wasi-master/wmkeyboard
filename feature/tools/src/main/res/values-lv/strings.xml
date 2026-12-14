@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI pakalpojumu sniedzējs pabeidza atbildi ar kļūdu</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" nav viena no: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" nav valoda, ko tulkotājs atpazīst. Izmantojiet valodas kodu, piemēram, en, lv vai fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" nav pārveidotājam zināma mērvienība.</string>
     <string name="ftools_ai_tool_weather_no_place">Nav norādīta vieta, un lietotājs to nav saglabājis laika apstākļu rīkā. Jautājiet lietotājam, kuru vietu viņš domā.</string>
+    <string name="ftools_mcp_auth_no_pkce">Šī servera pieteikšanās pakalpojums nepiedāvā drošu pieteikšanos (PKCE), kāda nepieciešama tastatūrai.</string>
+    <string name="ftools_mcp_auth_no_registration">Šī servera pieteikšanās pakalpojums pieņem tikai iepriekš reģistrētas lietotnes. Ja tas izsniedz pilnvaras vai atslēgas, tā vietā pievienojiet vienu kā galveni.</string>
+    <string name="ftools_mcp_auth_no_server">Šis serveris pieprasa pieteikšanos, taču tā pieteikšanās pakalpojums nav atrasts.</string>
+    <string name="ftools_mcp_auth_not_needed">Šis serveris nepieprasīja pieteikšanos. Ja tam ir nepieciešams marķieris vai atslēga, pievienojiet to kā galveni.</string>
+    <string name="ftools_mcp_confirm_title">Serveris jautā</string>
     <string name="ftools_mcp_declined">Lietotājs neatļāva šo zvanu. Neizsauciet šo rīku vēlreiz šajā atbildē. Atbildiet bez tā un pasakiet, ko nevarējāt izdarīt.</string>
     <string name="ftools_mcp_empty">Rīks tika izpildīts un neko neatgrieza.</string>
+    <string name="ftools_mcp_error_needs_input">Serveris pieprasīja papildu ievadi, un tastatūra to vēl nevar sniegt.</string>
     <string name="ftools_mcp_error_no_version">Šis serveris izmanto jaunāku MCP versiju, nekā tastatūra atpazīst.</string>
     <string name="ftools_mcp_error_not_mcp">Šī adrese neatbildēja kā MCP serveris. Pārbaudiet adresi un veidu.</string>
     <string name="ftools_mcp_error_server">Serveris nosūtīja kļūdu: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Šim serverim ir nepieciešams, lai jūs pierakstītos, un tastatūra to vēl nevar izdarīt. Ja serveris izsniedz marķierus vai atslēgas, pievienojiet vienu kā galveni.</string>
+    <string name="ftools_mcp_input_question">Rīkam %1$s pirms pabeigšanas ir nepieciešams vairāk informācijas no lietotāja.\n\n      %2$s\n\n      Jautājiet to lietotājam savā atbildē un neaizpildiet to pats. Kad viņi ir atbildējuši, vēlreiz izsauciet %1$s ar tiem pašiem argumentiem, pievienojot \"_mcp_input\": %3$s, un ievietojiet viņu atbildes vērtību vietā. Ja viņi atsakās, objekta vietā ierakstiet \"decline\".</string>
     <string name="ftools_mcp_omitted">[rīks arī nosūtīja atpakaļ saturu, ko šeit nevarat izlasīt: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Atvērt servera lapu</string>
     <string name="ftools_mcp_reason_declined">Jūs to neatļāvāt</string>
     <string name="ftools_mcp_reason_stopped">Apturēts pirms palaišanas</string>
     <string name="ftools_mcp_reason_tool_error">Rīks ziņoja par kļūdu</string>
+    <string name="ftools_mcp_sampling_title">Serveris lūdz jūsu AI uzrakstīt</string>
     <string name="ftools_mcp_stopped">Zvans tika atcelts pirms tā izpildes.</string>
     <string name="ftools_mcp_tool_error">Rīks ziņoja par kļūdu: %1$s</string>
     <string name="ftools_mcp_truncated">[atbilde turpinās aiz šīs vietas un tika nogriezta]</string>

@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">اس پلگ ان میں اب وہ عمل موجود نہیں ہے۔</string>
+    <string name="core_plugins_error_no_preview">یہ پلگ ان اس فائل کو نہیں دکھا سکتا۔</string>
     <string name="core_plugins_error_no_render">اس پلگ ان میں کوئی render() فنکشن نہیں ہے۔</string>
     <string name="core_plugins_error_no_transform">اس پلگ ان میں transform() فنکشن نہیں ہے۔</string>
     <string name="core_plugins_error_not_installed">وہ پلگ ان انسٹال نہیں ہے۔</string>
     <string name="core_plugins_error_not_ready">پلگ انز ابھی بھی ڈاؤن لوڈ ہو رہے ہیں۔ تھوڑی دیر میں دوبارہ کوشش کریں۔</string>
+    <string name="core_plugins_error_preview_unreadable">فائل نہیں پڑھی جا سکی۔</string>
+    <string name="core_plugins_error_provider_too_long">پلگ ان کا جواب بہت طویل تھا۔</string>
+    <string name="core_plugins_error_provider_unreadable">پلگ ان کا جواب پڑھا نہیں جا سکا۔</string>
+    <string name="core_plugins_error_runtime_failed_online">پلگ ان رن ٹائم ڈاؤن لوڈ نہیں ہوا۔ کنکشن چیک کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="core_plugins_error_script_failed">اسکرپٹ ناکام ہو گیا۔</string>
     <string name="core_plugins_error_script_missing">اس پلگ ان کے لیے اسکرپٹ غائب ہے۔</string>
     <string name="core_plugins_error_turned_off">وہ پلگ ان بند ہے۔</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">یہ پلگ ان اس سرور سے جڑ سکتا ہے جسے آپ اس کی سیٹنگز میں ٹائپ کرتے ہیں جب وہ سرور آپ کے لوکل نیٹ ورک پر ہو: جیسے 192.168.1.20 جیسا پتہ، ایک لفظ کا نام، یا .local، .lan یا .home.arpa پر ختم ہونے والا نام۔ یہ وہاں سادہ http استعمال کر سکتا ہے، اور سادہ http پر اس نیٹ ورک پر کوئی اور بھی پڑھ سکتا ہے کہ کیا بھیجا جا رہا ہے، بشمول پاس ورڈز اور ٹوکنز کے۔</string>
     <string name="core_plugins_permission_network_warning">یہ پلگ ان ان ویب سائٹس پر ڈیٹا بھیج سکتا ہے جو درج ہیں، اور وہ ویب سائٹس آپ کا آئی پی ایڈریس دیکھ سکتی ہیں۔ آپ پلگ ان کو جو بھی دیں گے، وہ وہاں بھیج سکتا ہے۔</string>
     <string name="core_plugins_permission_notifications_label">نوٹفکیشنز دکھائیں</string>
+    <string name="core_plugins_permission_previews_label">کی بورڈ کے فائل مینیجر میں اس کے ساتھ کھولی گئی فائل کو پڑھیں، تاکہ اسے دکھایا جا سکے</string>
     <string name="core_plugins_permission_reminders_label">آپ کے مقرر کردہ اوقات پر یاد دہانیاں دکھائیں</string>
     <string name="core_plugins_permission_scan_label">کی بورڈ کا QR کوڈ اور ٹیکسٹ اسکینر کھولیں</string>
     <string name="core_plugins_permission_selection_label">جب آپ اس کے اقدامات میں سے کسی ایک کو تھپتھپاتے ہیں تو اپنے منتخب کردہ متن کو تبدیل کریں</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">\"%1$s\" منتخب کردہ متن کے لیے اقدامات شامل کرتا ہے لیکن اسے تبدیل کرنے کی اجازت طلب نہیں کرتا ہے۔</string>
     <string name="core_plugins_reject_archive_too_large">“%1$s” %2$d کلو بائٹس سے بڑا ہے۔</string>
     <string name="core_plugins_reject_bad_action_id">“%1$s” میں ایک ایسا عمل موجود ہے جس کی آئی ڈی غائب ہے، دہرائی گئی ہے، یا درست نہیں ہے۔ ایک عمل کی آئی ڈی زیادہ سے زیادہ 32 چھوٹے حروف، نمبرز، ڈیش اور انڈر اسکور پر مشتمل ہوتی ہے۔</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” ایک فائل کنورٹر پیش کرتا ہے جس میں وہ فائل کی قسمیں نہیں ہیں جو یہ لیتا ہے، وہ ایکسٹینشن جو یہ بناتا ہے، یا ایسے اختیارات کے ساتھ جو سوئچ یا انتخاب نہیں ہیں۔</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s” میں ایک اسکرپٹ ہے جو درست UTF-8 متن نہیں ہے۔</string>
     <string name="core_plugins_reject_bad_host">“%2$s” ایک ایسی ویب سائٹ کی فہرست دیتا ہے جسے ڈبلیو ایم کی بورڈ کا یہ ورژن اجازت نہیں دے سکتا: “%1$s”۔ ویب سائٹس api.example.com یا *.example.com جیسے نام ہیں۔</string>
     <string name="core_plugins_reject_bad_id">اس پلگ ان کی ایک آئی ڈی ہے جو درست نہیں ہے۔ ایک آئی ڈی 3 سے 64 حروف لمبی ہوتی ہے۔ ایک آئی ڈی میں چھوٹے حروف، نمبر، نقطے، ڈیش اور انڈر سکور ہو سکتے ہیں۔</string>
     <string name="core_plugins_reject_bad_locale">“%1$s” میں ایک ترجمہ فائل ہے جسے کی بورڈ پڑھ نہیں سکتا: %2$s۔ locales/ کے تحت ہر فائل ایک زبان کا ٹیگ ہونی چاہئے جیسے bn.json یا pt-BR.json، جو زیادہ سے زیادہ 64 KB متن کا ایک JSON آبجیکٹ رکھتی ہو۔</string>
     <string name="core_plugins_reject_bad_module">“%1$s” میں ایک ایسی فائل ہے جسے WM کی بورڈ کا یہ ورژن لوڈ نہیں کر سکتا۔</string>
+    <string name="core_plugins_reject_bad_preview">“%1$s” ایک فائل کا پیش منظر بغیر شناخت یا فائل کی اقسام کے درج کرتا ہے، کسی کو دہراتا ہے، یا 16 سے زیادہ درج کرتا ہے۔</string>
+    <string name="core_plugins_reject_bad_provider">\"%1$s\" ایک ایسی فہرست کے لیے فراہم کنندہ پیش کرتا ہے جو اس ورژن کو معلوم نہیں ہے، کسی ایک کو دہراتا ہے، یا آٹھ سے زیادہ پیش کرتا ہے۔</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” میں ایک ایسی ترتیب ہے جس کی کلید یا لیبل غائب ہے، کوئی کلید دہرائی گئی ہے، یا اس کی قسم ایسی ہے جسے یہ ورژن ڈرا نہیں کر سکتا۔</string>
+    <string name="core_plugins_reject_bad_syntax">“%1$s” سنٹیکس کلرنگ شامل کرتا ہے جسے یہ ورژن نہیں پڑھ سکتا: بغیر فائل کی اقسام کے گرائمر، ایک اظہار جو کمپائل نہیں ہوتا، یا 16 سے زیادہ۔</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” کا ٹول کی ورڈ درست نہیں ہے۔ کی ورڈ زیادہ سے زیادہ 16 چھوٹے حروف اور نمبروں پر مشتمل ہوتا ہے۔</string>
     <string name="core_plugins_reject_empty_script">“%1$s” میں ایک خالی اسکرپٹ ہے۔</string>
     <string name="core_plugins_reject_lua">“%1$s” Lua میں لکھا گیا ہے، جسے WM کی بورڈ مزید نہیں چلاتا۔ اس کا پائتھون ورژن تلاش کریں۔</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” یہ نہیں بتاتا کہ اس کا ورژن کیا ہے۔</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” کا کوئی پینل اور کوئی عمل نہیں ہے، اس لیے اس کے کرنے کے لیے کچھ نہیں ہے۔</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” “%1$s” کا مطالبہ کرتا ہے، جسے صرف API 5 کے لیے لکھے گئے پلگ ان استعمال کر سکتے ہیں۔</string>
+    <string name="core_plugins_reject_previews_need_permission">\"%1$s\" فائل کے پیش نظارہ دکھاتا ہے لیکن پیش نظارہ کی اجازت نہیں مانگتا۔</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s” پیش نظارہ کی اجازت مانگتا ہے لیکن کوئی فائل پیش نظارہ درج نہیں کرتا ہے۔</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” کی اسکرپٹ %2$d KB سے بڑی ہے۔</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” آپ کے منتخب کردہ متن کو تبدیل کرنے کا کہتا ہے لیکن کوئی عمل شامل نہیں کرتا۔</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” 16 سے زیادہ کارروائیاں شامل کرتا ہے۔</string>
@@ -96,12 +110,15 @@
     <string name="core_plugins_ui_repair_bad_shape">ایک ڈرائنگ میں ایسی شکل تھی جسے ایپ ڈرا نہیں سکتی۔</string>
     <string name="core_plugins_ui_repair_no_type">ایک ویجیٹ نے یہ نہیں بتایا کہ وہ کس قسم کا ہے۔</string>
     <string name="core_plugins_ui_repair_not_a_widget">ایک ویجیٹ لسٹ میں ایسی چیز شامل تھی جو ویجیٹ نہیں ہے۔</string>
+    <string name="core_plugins_ui_repair_preview_only">“%1$s” صرف فائل کے پیش منظر میں کام کرتا ہے۔</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">ٹیب سٹرپ میں کوئی صفحہ نہیں تھا۔</string>
     <string name="core_plugins_ui_repair_text_budget">اس پلگ ان نے بہت زیادہ متن دکھانے کی درخواست کی۔ ایپ نے کچھ حصہ چھوڑ دیا ہے۔</string>
     <string name="core_plugins_ui_repair_text_shortened">کچھ ٹیکسٹ ڈرا کرنے کے لیے بہت لمبا تھا۔ ایپ نے اسے مختصر کر دیا۔</string>
     <string name="core_plugins_ui_repair_too_deep">کچھ ویجٹ ڈرا کرنے کے لیے بہت گہرائی میں تھے۔</string>
+    <string name="core_plugins_ui_repair_too_many_columns">ایک جدول میں دکھائی گئی %1$d سے زیادہ کالم تھے۔</string>
     <string name="core_plugins_ui_repair_too_many_options">صرف پہلی %1$d اختیارات دکھائی جا رہی ہیں۔</string>
     <string name="core_plugins_ui_repair_too_many_points">ایک چارٹ میں بہت زیادہ پوائنٹس تھے۔ صرف پہلے %1$d کھینچے گئے ہیں۔</string>
+    <string name="core_plugins_ui_repair_too_many_rows">ایک جدول میں دکھائی گئی %1$d سے زیادہ قطاریں تھیں۔</string>
     <string name="core_plugins_ui_repair_too_many_series">ایک چارٹ میں بہت زیادہ لکیریں تھیں۔ صرف پہلے %1$d ڈرا کیے گئے ہیں۔</string>
     <string name="core_plugins_ui_repair_too_many_shapes">ایک ڈرائنگ میں بہت زیادہ اشکال تھیں۔ صرف پہلے %1$d ڈرا کیے گئے ہیں۔</string>
     <string name="core_plugins_ui_repair_too_many_tabs">صرف پہلے %1$d ٹیبز دکھائے گئے ہیں۔</string>

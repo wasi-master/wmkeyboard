@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Märgid, mida AltGr-klahv arvutis trükib, on samade klahvide all hoidmisel.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Tähtede kihil polnud kustutusklahvi. Rakendus lisas ühe.</string>
     <string name="core_lang_repair_enter_key_added">Tähtede kihil polnud sisestusklahvi. Rakendus lisas ühe.</string>
     <string name="core_lang_repair_field_key_deleted">Rakendus kustutas paneelikomponendi kihist %1$s. Komponendid töötavad ainult paneelipaigutuses.</string>
+    <string name="core_lang_repair_group_bad_name">Märgigrupi %1$s nimes on märke, mis pole tähed, numbrid, _ ega -. Rakendus eemaldas selle.</string>
+    <string name="core_lang_repair_group_empty">Märgigrupis %1$s polnud märke. Rakendus eemaldas selle.</string>
+    <string name="core_lang_repair_group_trimmed">Märgigrupis %1$s oli %2$d märki. Rakendus jätab alles esimesed %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Paigutus sisaldas %1$d märgirühma. Rakendus säilitab esimesed %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Klahv kihis %1$s tähistab %2$s. Rakendus määras selle tüübiks %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Klahv kihis %1$s loetles %2$s tähtedena, mida see tähistab. Need ei ole tähed, seega muutis rakendus selle tavaliseks klahviks.</string>
     <string name="core_lang_repair_key_span_clamped">Klahv kihis %1$s kattis %2$d rida. Rakendus muutis selle katma %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Real %1$s kihis oli %2$d klahv. Rakendus jätab alles esimesed %3$d.</item>
         <item quantity="other">Real %1$s kihis oli %2$d klahvi. Rakendus jätab alles esimesed %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Mõned lisaridade lehed kihil %1$s eemaldati. Nende rida on kadunud, sellel on kõrge võti või lehel polnud võtmeid.</string>
     <string name="core_lang_repair_row_scaled">Rida %1$s kihis oli %2$s ühikut lai. Rakendus muutis klahvid väiksemaks, et rida ära mahuks.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">Kihis %1$s oli %2$d rida. Rakendus jätab alles esimesed %3$d.</item>
         <item quantity="other">Kihis %1$s oli %2$d rida. Rakendus jätab alles esimesed %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Sisestusreeglil %1$d on %2$s, mis ei nimeta rühma. Rakendus eemaldas reegli.</string>
+    <string name="core_lang_repair_rule_empty">Tippimisreeglil %1$d polnud mustrit. Rakendus eemaldas selle.</string>
+    <string name="core_lang_repair_rule_no_slot">Kirjutamisreegel %1$d kirjutab tagasi %2$s, millega selle muster ei kattu. Rakendus eemaldas reegli.</string>
+    <string name="core_lang_repair_rule_set_unknown">Sellel rakenduse versioonil pole reegistikku nimega %1$s. Rakendus eemaldas selle paigutusest.</string>
+    <string name="core_lang_repair_rule_too_long">Sisestusreegel %1$d vastas enamale kui %2$d märgile. Rakendus eemaldas selle.</string>
+    <string name="core_lang_repair_rule_uneven_map">Sisestusreegel %1$d kaardistab %2$s ja esimeses grupis on vähem märke kui teises. Rakendus eemaldas reegli.</string>
+    <string name="core_lang_repair_rule_unknown_group">Sisestusreegel %1$d kasutab rühma %2$s, mida paigutusel pole. Rakendus eemaldas reegli.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Paigutusel oli %1$d kirjutusreegel. Rakendus säilitab esimese %2$d.</item>
+        <item quantity="other">Paigutusel oli %1$d kirjutusreeglit. Rakendus säilitab esimesed %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Tähtede kihil polnud tühikuklahvi. Rakendus lisas ühe.</string>
     <string name="core_lang_repair_unknown_key_deleted">Rakendus kustutas klahvi %1$s kihis. Selle toiming \"%2$s\" pole teada.</string>

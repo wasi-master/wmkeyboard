@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <plurals name="core_keyman_diagonal_flicks_dropped">
         <item quantity="one">ആപ്പ് %1$d ഡയഗണൽ ഫ്ലിക്ക് നീക്കം ചെയ്തു. ഈ കീബോർഡ് മുകളിലേക്കും താഴേക്കും ഇടത്തോട്ടും വലത്തോട്ടുമുള്ള ഫ്ലിക്കുകളെ മാത്രമേ പിന്തുണയ്ക്കുന്നുള്ളൂ.</item>

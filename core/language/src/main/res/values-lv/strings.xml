@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">Rakstzīmes, kuras datorā ievada AltGr taustiņš, ir pieejamas, nospiežot un turot tos pašus taustiņus.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">Burtu slānī nebija dzēšanas taustiņa. Lietotne to pievienoja.</string>
     <string name="core_lang_repair_enter_key_added">Burtu slānī nebija ievadīšanas taustiņa. Lietotne to pievienoja.</string>
     <string name="core_lang_repair_field_key_deleted">Lietotne izdzēsa paneļa komponentu no %1$s slāņa. Komponenti darbojas tikai paneļa izkārtojumā.</string>
+    <string name="core_lang_repair_group_bad_name">Rakstzīmju grupas %1$s nosaukumā ir citas rakstzīmju zīmes, nevis burti, cipari, _ un -. Lietotne to noņēma.</string>
+    <string name="core_lang_repair_group_empty">Rakstzīmju grupā %1$s nebija nevienas rakstzīmes. Lietotne to noņēma.</string>
+    <string name="core_lang_repair_group_trimmed">Rakstzīmju grupā %1$s bija %2$d rakstzīmes. Lietotne saglabā pirmās %3$d.</string>
+    <string name="core_lang_repair_groups_trimmed">Izkārtojumā bija %1$d rakstzīmju grupas. Lietotne saglabā pirmās %2$d.</string>
     <string name="core_lang_repair_key_letters_anchored">Taustiņš %1$s slānī apzīmē %2$s. Lietotne to lika ievadīt kā %3$s.</string>
     <string name="core_lang_repair_key_letters_dropped">Taustiņš %1$s slānī norādīja %2$s kā burtus, ko tas apzīmē. Tie nav burti, tāpēc lietotne to padarīja par parastu taustiņu.</string>
     <string name="core_lang_repair_key_span_clamped">Taustiņš %1$s slānī aizņēma %2$d rindas. Lietotne lika tam aizņemt %3$d.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">Rindā %1$s slānī bija %2$d taustiņš. Lietotne patur pirmos %3$d.</item>
         <item quantity="other">Rindā %1$s slānī bija %2$d taustiņi. Lietotne patur pirmos %3$d.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">Dažas papildu rindu lapas %1$s slānī tika noņemtas. To rinda ir pazudusi, tai ir gara atslēga vai lapā nebija atslēgu.</string>
     <string name="core_lang_repair_row_scaled">Rinda %1$s slānī bija %2$s vienības plata. Lietotne padarīja taustiņus mazākus, lai rinda ietilptu.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s slānī bija %2$d rinda. Lietotne patur pirmās %3$d.</item>
         <item quantity="other">%1$s slānī bija %2$d rindas. Lietotne patur pirmās %3$d.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">Rakstīšanas kārtai %1$d ir %2$s, kas nenosauc grupu. Lietotne noņēma kārtu.</string>
+    <string name="core_lang_repair_rule_empty">Rakstīšanas kārtulai %1$d nebija neviena šablona. Lietotne to noņēma.</string>
+    <string name="core_lang_repair_rule_no_slot">Rakstīšanas kārtula %1$d atgriež %2$s, kam tās šablons neatbilst. Lietotne noņēma kārtulu.</string>
+    <string name="core_lang_repair_rule_set_unknown">Šai lietotnes versijai nav noteikumu kopas ar nosaukumu %1$s. Lietotne to noņēma no izkārtojuma.</string>
+    <string name="core_lang_repair_rule_too_long">Rakstīšanas kārtai %1$d atbilst vairāk nekā %2$d rakstzīmes. Lietotne to noņēma.</string>
+    <string name="core_lang_repair_rule_uneven_map">Rakstīšanas kārtula %1$d kartē %2$s, un pirmajā grupā ir mazāk rakstzīmju nekā otrajā. Lietotne noņēma kārtulu.</string>
+    <string name="core_lang_repair_rule_unknown_group">Rakstīšanas kārtula %1$d izmanto grupu %2$s, kuras izkārtojumam nav. Lietotne noņēma kārtulu.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">Izkārtojumam bija %1$d rakstīšanas noteikums. Lietotne saglabā pirmos %2$d.</item>
+        <item quantity="other">Izkārtojumam bija %1$d rakstīšanas noteikumi. Lietotne saglabā pirmos %2$d.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">Burtu slānī nebija atstarpes taustiņa. Lietotne to pievienoja.</string>
     <string name="core_lang_repair_unknown_key_deleted">Lietotne izdzēsa taustiņu %1$s slānī. Tā darbība \"%2$s\" nav zināma.</string>

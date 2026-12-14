@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">இப்போது அதைக் கொண்டு ஈமோஜியை வரையவா?</string>
     <string name="faddons_apply_icon_pack_question">அதன் ஐகான்களை இப்போது விசைப்பலகையில் பயன்படுத்தவா?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">இந்த ஆட்-ஆன் அதன் வகைக்கு அனுமதிக்கப்பட்ட %1$d MB வரம்பை விட பெரியது.</string>
     <string name="faddons_error_no_words">அந்தக் கோப்பிலிருந்து எந்தச் சொற்களையும் ஆப்ஸால் படிக்க முடியவில்லை.</string>
     <string name="faddons_error_not_a_plugin">அந்தக் கோப்பு WM விசைப்பலகை செருகுநிரல் (plugin) அல்ல.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d டெம்ப்ளேட் விடப்பட்டது. அதன் கோப்பு தொகுப்பில் இல்லை அல்லது உரை அடுக்கு இல்லை.</item>
+        <item quantity="other">%1$d டெம்ப்ளேட்டுகள் விடப்பட்டன. அவற்றின் கோப்புகள் தொகுப்பில் இல்லை அல்லது உரை அடுக்கு இல்லை.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">இந்த அகராதி எந்த மொழிக்கானது என்று குறிப்பிடவில்லை.</string>
     <string name="faddons_install_error_dictionary_not_saved">இந்த ஆப்ஸால் அகராதியைச் சேமிக்க முடியவில்லை.</string>
+    <string name="faddons_install_error_dyn_pack_failed">பயன்பாடு டைனமிக் ஸ்டிக்கர் தொகுப்பை சேமிக்க முடியவில்லை.</string>
     <string name="faddons_install_error_icon_pack_unreadable">பயன்பாட்டால் ஐகான் பேக்கை வாசிக்க முடியவில்லை.</string>
     <string name="faddons_install_error_keywords_no_language">இந்த பேக் எந்த மொழிக்கானது என்று குறிப்பிடவில்லை.</string>
     <string name="faddons_install_error_keywords_not_saved">பயன்பாட்டால் முக்கிய வார்த்தை பேக்கைச் சேமிக்க முடியவில்லை.</string>
     <string name="faddons_install_error_keywords_too_large">அந்த முக்கியச்சொல் பேக் இறக்குமதி செய்ய முடியாத அளவுக்குப் பெரியது.</string>
+    <string name="faddons_install_error_no_dyn_templates">அந்தக் கோப்பில் dinamik ஸ்டிக்கர் வார்ப்புருக்கள் எதுவும் இல்லை. வார்ப்புரு என்பது உரை அடுக்கைக் கொண்ட Lottie அனிமேஷன் ஆகும்.</string>
     <string name="faddons_install_error_no_keywords">அந்தக் கோப்பிலிருந்து எந்த ஈமோஜி முக்கியச் சொற்களையும் பயன்பாட்டால் படிக்க முடியவில்லை.</string>
     <string name="faddons_install_error_no_stickers">அந்தப் பொதியிலிருந்து எந்த ஸ்டிக்கர்களையும் ஆப்ஸால் படிக்க முடியவில்லை. %1$s</string>
     <string name="faddons_install_error_not_a_layout">அந்தக் கோப்பு WM விசைப்பலகை அமைப்பல்ல.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">அந்த ஸ்னிப்பெட் பேக் காலியாக உள்ளது.</string>
     <string name="faddons_install_error_sound_pack_read">இந்த ஒலித் தொகுப்பை ஆப்ஸால் படிக்க முடியவில்லை.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">பயன்பாட்டால் ஸ்டிக்கர் பேக்கை வாசிக்க முடியவில்லை.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">நீங்கள் டைனமிக் ஸ்டிக்கர் பேக்குகளின் அதிகபட்ச எண்ணிக்கையை அடைந்துவிட்டீர்கள்.</string>
     <string name="faddons_install_error_too_many_fonts">நீங்கள் நிறுவக்கூடிய எழுத்துருக்களின் அதிகபட்ச எண்ணிக்கையை அடைந்துவிட்டீர்கள்.</string>
     <string name="faddons_install_error_too_many_icon_packs">நீங்கள் அதிகபட்ச எண்ணிக்கையிலான ஐகான் பேக்குகளை அடைந்துவிட்டீர்கள்.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">அந்தப் பொதியிலிருந்து எந்தச் சொற்களையும் செயலியால் படிக்க முடியவில்லை.</string>
     <string name="faddons_install_error_vocab_not_a_pack">அந்தக் கோப்பு சொற்களஞ்சியத் தொகுப்பு அல்ல.</string>
     <string name="faddons_install_error_vocab_too_large">இந்தச் சொற்களஞ்சியத் தொகுப்பு செயலி ஏற்கும் அளவை விடப் பெரியது.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">அந்தக் கோப்பு ஒரு டைனமிக் ஸ்டிக்கர் பேக் அல்ல.</string>
     <string name="faddons_preview_error_no_preview">இந்த ஆட்-ஆனை ஆப்ஸால் முன்னோட்டம் பார்க்க முடியாது.</string>
     <string name="faddons_preview_error_not_espanso_pack">அந்தக் கோப்பு Espanso பேக்கேஜ் அல்லது மேட்ச் கோப்பு அல்ல.</string>
     <string name="faddons_preview_error_not_keyword_pack">அந்தக் கோப்பு ஈமோஜி முக்கியச்சொல் தொகுப்பு அல்ல.</string>

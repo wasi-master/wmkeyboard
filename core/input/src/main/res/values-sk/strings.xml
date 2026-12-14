@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Znaky a frázy z balíka libchewing-data, približne 4,5 MB. Engine Chewing ich používa na konverziu; vstavaný engine ich nepoužíva.</string>
+    <string name="core_input_chewing_pack_title">Slovník Chewing</string>
     <string name="core_input_cjk_download_error_checksum">Stiahnutý súbor je poškodený. Jeho kontrolný súčet sa nezhoduje. Skúste stiahnutie znova.</string>
     <string name="core_input_cjk_download_error_http">Server vrátil stav HTTP %1$s.</string>
     <string name="core_input_cjk_download_error_network">Sťahovanie nefungovalo. Skontrolujte pripojenie a skúste to znova.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Aplikácia to prečítala ako tabuľku .cin s %1$d záznamom. Zadajte kód a potom vyberte znak z panela návrhov.</item>
         <item quantity="other">Aplikácia to prečítala ako tabuľku .cin s %1$d záznamami. Zadajte kód a potom vyberte znak z panela návrhov.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Aplikácia to číta ako metódu vstupu jquery.ime s %1$d pravidlom. Klávesy píšu text počas písania.</item>
+        <item quantity="other">Aplikácia to číta ako metódu vstupu jquery.ime s %1$d pravidlami. Klávesy píšu text počas písania.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Aplikácia toto načítala ako metódu vstupu m17n s %1$d pravidlom. Klávesy píšu text tak, ako píšete.</item>
         <item quantity="other">Aplikácia toto načítala ako metódu vstupu m17n s %1$d pravidlami. Klávesy píšu text tak, ako píšete.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Aplikácia to načítala ako kódovú tabuľku Rime s %1$d záznamom. Zadajte kód a potom vyberte znak z lišty návrhov.</item>
         <item quantity="other">Aplikácia to načítala ako kódovú tabuľku Rime s %1$d záznamami. Zadajte kód a potom vyberte znak z lišty návrhov.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Slovník Mozc s približne dvoma miliónmi ďalších slov zo slovníkov Mozc UT. Engine Mozc ho používa na konverziu, keď je zvolené Rozšírené.</string>
+    <string name="core_input_mozc_extended_pack_title">Rozšírený slovník Mozc</string>
     <string name="core_input_mozc_pack_subtitle">Vlastný systémový slovník Mozc s nákladmi na pripojenie, segmentátorom a filtrom návrhov. Engine Mozc konvertuje pomocou tohto; vstavaný engine ho nepoužíva.</string>
     <string name="core_input_mozc_pack_title">Slovník Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">Interpunkcia, symboly, tabuľka frekvencie slov a konverzia medzi zjednodušenou a tradičnou čínštinou, ktorú využíva každá schéma RIME. Stiahne sa s prvou schémou.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">Vlastná schéma Pinyin od RIME so schémou ťahov na vyhľadávanie znakov.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, model kana-kanji, na ktorom beží neurónový prevod. CC BY-SA 4.0, autor Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">model zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Model japonského rukopisu</string>
     <string name="core_input_zinnia_pack_subtitle">Model projektu Tegaki pre Zinnia, offline nástroj na rozpoznávanie rukopisu, ktorý číta čínštinu a japončinu tam, kde ML Kit nie.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Model rukopisu pre zjednodušenú čínštinu</string>

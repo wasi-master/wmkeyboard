@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">ਕੰਪਿਊਟਰ \'ਤੇ AltGr ਕੁੰਜੀ ਜੋ ਅੱਖਰ ਟਾਈਪ ਕਰਦੀ ਹੈ, ਉਹ ਉਸੇ ਕੁੰਜੀ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖਣ ਨਾਲ ਮਿਲਦੇ ਹਨ।</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -149,6 +151,10 @@
     <string name="core_lang_repair_delete_key_added">ਅੱਖਰਾਂ ਦੀ ਪਰਤ ਵਿੱਚ ਕੋਈ ਡਿਲੀਟ ਕੁੰਜੀ ਨਹੀਂ ਸੀ। ਐਪ ਨੇ ਇੱਕ ਸ਼ਾਮਲ ਕੀਤੀ ਹੈ।</string>
     <string name="core_lang_repair_enter_key_added">ਅੱਖਰਾਂ ਦੀ ਪਰਤ ਵਿੱਚ ਕੋਈ ਐਂਟਰ ਕੁੰਜੀ ਨਹੀਂ ਸੀ। ਐਪ ਨੇ ਇੱਕ ਜੋੜ ਦਿੱਤੀ ਹੈ।</string>
     <string name="core_lang_repair_field_key_deleted">ਐਪ ਨੇ %1$s ਲੇਅਰ ਤੋਂ ਇੱਕ ਪੈਨਲ ਕੰਪੋਨੈਂਟ ਨੂੰ ਮਿਟਾ ਦਿੱਤਾ ਹੈ। ਕੰਪੋਨੈਂਟ ਸਿਰਫ਼ ਪੈਨਲ ਲੇਆਉਟ ਵਿੱਚ ਹੀ ਕੰਮ ਕਰਦੇ ਹਨ।</string>
+    <string name="core_lang_repair_group_bad_name">ਅੱਖਰ ਸਮੂਹ %1$s ਦੇ ਨਾਮ ਵਿੱਚ ਅੱਖਰਾਂ, ਅੰਕਾਂ, _ ਅਤੇ - ਤੋਂ ਇਲਾਵਾ ਹੋਰ ਅੱਖਰ ਹਨ। ਐਪ ਨੇ ਇਸਨੂੰ ਹਟਾ ਦਿੱਤਾ ਹੈ।</string>
+    <string name="core_lang_repair_group_empty">ਅੱਖਰ ਸਮੂਹ %1$s ਵਿੱਚ ਕੋਈ ਅੱਖਰ ਨਹੀਂ ਸੀ। ਐਪ ਨੇ ਇਸਨੂੰ ਹਟਾ ਦਿੱਤਾ ਹੈ।</string>
+    <string name="core_lang_repair_group_trimmed">ਅੱਖਰ ਸਮੂਹ %1$s ਵਿੱਚ %2$d ਅੱਖਰ ਸਨ। ਐਪ ਪਹਿਲੇ %3$d ਨੂੰ ਰੱਖਦੀ ਹੈ।</string>
+    <string name="core_lang_repair_groups_trimmed">ਖਾਕੇ ਵਿੱਚ %1$d ਅੱਖਰ ਸਮੂਹ ਸਨ। ਐਪ ਪਹਿਲੇ %2$d ਰੱਖਦਾ ਹੈ।</string>
     <string name="core_lang_repair_key_letters_anchored">%1$s ਲੇਅਰ ਵਿੱਚ ਇੱਕ ਕੁੰਜੀ %2$s ਲਈ ਹੈ। ਐਪ ਨੇ ਇਸਨੂੰ %3$s ਟਾਈਪ ਕਰਨ ਲਈ ਬਣਾਇਆ ਹੈ।</string>
     <string name="core_lang_repair_key_letters_dropped">%1$s ਲੇਅਰ ਵਿੱਚ ਇੱਕ ਕੁੰਜੀ ਨੇ %2$s ਨੂੰ ਉਹਨਾਂ ਅੱਖਰਾਂ ਵਜੋਂ ਸੂਚੀਬੱਧ ਕੀਤਾ ਹੈ ਜਿਨ੍ਹਾਂ ਲਈ ਇਹ ਖੜ੍ਹਾ ਹੈ। ਉਹ ਅੱਖਰ ਨਹੀਂ ਹਨ, ਇਸ ਲਈ ਐਪ ਨੇ ਇਸਨੂੰ ਇੱਕ ਆਮ ਕੁੰਜੀ ਬਣਾ ਦਿੱਤਾ ਹੈ।</string>
     <string name="core_lang_repair_key_span_clamped">%1$s ਲੇਅਰ ਵਿੱਚ ਇੱਕ ਕੁੰਜੀ ਨੇ %2$d ਕਤਾਰਾਂ ਨੂੰ ਕਵਰ ਕੀਤਾ। ਐਪ ਨੇ ਇਸਨੂੰ %3$d ਕਤਾਰਾਂ ਤੱਕ ਸੀਮਤ ਕਰ ਦਿੱਤਾ ਹੈ।</string>
@@ -160,10 +166,22 @@
         <item quantity="one">%1$s ਲੇਅਰ ਵਿੱਚ ਇੱਕ ਕਤਾਰ ਵਿੱਚ %2$d ਕੁੰਜੀ ਸੀ। ਐਪ ਪਹਿਲੀ %3$d ਰੱਖਦੀ ਹੈ।</item>
         <item quantity="other">%1$s ਲੇਅਰ ਵਿੱਚ ਇੱਕ ਕਤਾਰ ਵਿੱਚ %2$d ਕੁੰਜੀਆਂ ਸਨ। ਐਪ ਪਹਿਲੀ %3$d ਰੱਖਦੀ ਹੈ।</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">%1$s ਲੇਅਰ \'ਤੇ ਕੁਝ ਵਾਧੂ ਕਤਾਰ ਪੰਨੇ ਹਟਾ ਦਿੱਤੇ ਗਏ ਸਨ। ਉਹਨਾਂ ਦੀ ਕਤਾਰ ਚਲੀ ਗਈ ਹੈ, ਇੱਕ ਲੰਬੀ ਕੁੰਜੀ ਹੈ, ਜਾਂ ਪੰਨੇ \'ਤੇ ਕੋਈ ਕੁੰਜੀਆਂ ਨਹੀਂ ਸਨ।</string>
     <string name="core_lang_repair_row_scaled">%1$s ਲੇਅਰ ਵਿੱਚ ਇੱਕ ਕਤਾਰ %2$s ਯੂਨਿਟ ਚੌੜੀ ਸੀ। ਐਪ ਨੇ ਕੁੰਜੀਆਂ ਨੂੰ ਛੋਟਾ ਕਰ ਦਿੱਤਾ ਹੈ ਤਾਂ ਜੋ ਕਤਾਰ ਫਿੱਟ ਹੋ ਸਕੇ।</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s ਲੇਅਰ ਵਿੱਚ %2$d ਕਤਾਰ ਸੀ। ਐਪ ਪਹਿਲੀ %3$d ਰੱਖਦੀ ਹੈ।</item>
         <item quantity="other">%1$s ਲੇਅਰ ਵਿੱਚ %2$d ਕਤਾਰਾਂ ਸਨ। ਐਪ ਪਹਿਲੀ %3$d ਰੱਖਦੀ ਹੈ।</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">ਟਾਈਪਿੰਗ ਨਿਯਮ %1$d ਵਿੱਚ %2$s ਹੈ, ਜੋ ਕਿਸੇ ਗਰੁੱਪ ਦਾ ਨਾਮ ਨਹੀਂ ਦਿੰਦਾ। ਐਪ ਨੇ ਨਿਯਮ ਹਟਾ ਦਿੱਤਾ ਹੈ।</string>
+    <string name="core_lang_repair_rule_empty">ਟਾਈਪਿੰਗ ਨਿਯਮ %1$d ਦਾ ਕੋਈ ਪੈਟਰਨ ਨਹੀਂ ਸੀ। ਐਪ ਨੇ ਇਸਨੂੰ ਹਟਾ ਦਿੱਤਾ ਹੈ।</string>
+    <string name="core_lang_repair_rule_no_slot">ਟਾਈਪਿੰਗ ਨਿਯਮ %1$d %2$s ਵਾਪਸ ਲਿਖਦਾ ਹੈ, ਜਿਸਦਾ ਪੈਟਰਨ ਮੇל ਨਹੀਂ ਖਾਂਦਾ। ਐਪ ਨੇ ਨਿਯਮ ਹਟਾ ਦਿੱਤਾ ਹੈ।</string>
+    <string name="core_lang_repair_rule_set_unknown">ਐਪ ਦੇ ਇਸ ਸੰਸਕਰਣ ਵਿੱਚ %1$s ਨਾਮਕ ਕੋਈ ਨਿਯਮ ਸੈੱਟ ਨਹੀਂ ਹੈ। ਐਪ ਨੇ ਇਸਨੂੰ ਲੇਆਉਟ ਤੋਂ ਹਟਾ ਦਿੱਤਾ ਹੈ।</string>
+    <string name="core_lang_repair_rule_too_long">ਟਾਈਪਿੰਗ ਨਿਯਮ %1$d %2$d ਤੋਂ ਵੱਧ ਅੱਖਰਾਂ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਹੈ। ਐਪ ਨੇ ਇਸਨੂੰ ਹਟਾ ਦਿੱਤਾ।</string>
+    <string name="core_lang_repair_rule_uneven_map">ਟਾਈਪਿੰਗ ਨਿਯਮ %1$d %2$s ਮੈਪ ਕਰਦਾ ਹੈ, ਅਤੇ ਪਹਿਲੇ ਸਮੂਹ ਵਿੱਚ ਦੂਜੇ ਨਾਲੋਂ ਘੱਟ ਅੱਖਰ ਹਨ। ਐਪ ਨੇ ਨਿਯਮ ਹਟਾ ਦਿੱਤਾ।</string>
+    <string name="core_lang_repair_rule_unknown_group">ਟਾਈਪਿੰਗ ਨਿਯਮ %1$d ਗਰੁੱਪ %2$s ਦੀ ਵਰਤੋਂ ਕਰਦਾ ਹੈ, ਜੋ ਲੇਆਉਟ ਵਿੱਚ ਨਹੀਂ ਹੈ। ਐਪ ਨੇ ਨਿਯਮ ਹਟਾ ਦਿੱਤਾ ਹੈ।</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">ਖਾਕੇ ਵਿੱਚ %1$d ਟਾਈਪਿੰਗ ਨਿਯਮ ਸੀ। ਐਪ ਪਹਿਲੇ %2$d ਰੱਖਦੀ ਹੈ।</item>
+        <item quantity="other">ਖਾਕੇ ਵਿੱਚ %1$d ਟਾਈਪਿੰਗ ਨਿਯਮ ਸਨ। ਐਪ ਪਹਿਲੇ %2$d ਰੱਖਦੀ ਹੈ।</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">ਅੱਖਰਾਂ ਦੀ ਪਰਤ ਵਿੱਚ ਕੋਈ ਸਪੇਸ ਕੁੰਜੀ ਨਹੀਂ ਸੀ। ਐਪ ਨੇ ਇੱਕ ਜੋੜ ਦਿੱਤੀ ਹੈ।</string>
     <string name="core_lang_repair_unknown_key_deleted">ਐਪ ਨੇ %1$s ਲੇਅਰ ਵਿੱਚ ਇੱਕ ਕੁੰਜੀ ਮਿਟਾ ਦਿੱਤੀ ਹੈ। ਇਸਦੀ ਕਾਰਵਾਈ \"%2$s\" ਅਣਜਾਣ ਹੈ।</string>

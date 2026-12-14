@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_icons_group_emoji_tabs_title">Vichupo vya emoji</string>
     <string name="core_icons_group_keys_title">Funguo</string>
     <string name="core_icons_group_toolbar_title">Upau wa zana</string>
     <string name="core_icons_group_tools_title">Zana</string>
     <string name="core_icons_pack_imported_label">Ikoni zilizoingizwa</string>
+    <string name="core_icons_pack_mine_label">Ikoni zangu</string>
     <plurals name="core_icons_repair_files_ignored">
         <item quantity="one">Programu imepuuza faili %1$d. Toleo hili halina ikoni yake: %2$s</item>
         <item quantity="other">Programu imepuuza faili %1$d. Toleo hili halina ikoni zake: %2$s</item>
@@ -32,6 +35,7 @@
     <string name="core_icons_slot_emoji_recent_label">Hivi karibuni</string>
     <string name="core_icons_slot_emoji_shortcut_label">Njia ya mkato ya emoji</string>
     <string name="core_icons_slot_emoji_smileys_label">Vikaragosi</string>
+    <string name="core_icons_slot_emoji_suggested_label">Inayopendekezwa</string>
     <string name="core_icons_slot_emoji_symbols_label">Alama</string>
     <string name="core_icons_slot_emoji_travel_label">Usafiri</string>
     <string name="core_icons_slot_enter_done_label">Ingiza: imekamilika</string>
@@ -56,5 +60,4 @@
     <string name="core_icons_slot_tab_label">Ufunguo wa Tab</string>
     <string name="core_icons_slot_toolbox_label">Sanduku la zana</string>
     <string name="core_icons_slot_toolbox_search_label">Utafutaji wa kisanduku cha zana</string>
-    <string name="core_icons_pack_mine_label">Ikoni zangu</string>
 </resources>

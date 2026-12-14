@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">Serwer Hugging Face nie wysłał pliku. Kod błędu to HTTP %1$s.</string>
     <string name="core_voice_download_interrupted_error">Połączenie zostało przerwane podczas pobierania. Spróbuj ponownie, aby kontynuować od miejsca, w którym zostało przerwane.</string>
     <string name="core_voice_download_space_error">Na urządzeniu nie ma wystarczającej ilości miejsca. Musisz najpierw zwolnić około %1$s MB.</string>
+    <string name="core_voice_library_failed_online">Nie udało się pobrać komponentu pisania głosowego offline klawiatury. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="core_voice_model_base_eu_body">Ten model używa języka, w którym piszesz, tak samo jak model 40-językowy. Obejmuje tylko języki europejskie, więc pobierany plik jest mniejszy.</string>
     <string name="core_voice_model_base_multi_body">Ten model równoważy dokładność i szybkość. Obsługuje każdy język znany Whisperowi. Wybierz go, jeśli model Small jest zbyt wolny.</string>
     <string name="core_voice_model_base_world_body">Ten model używa języka, w którym piszesz, zamiast zgadywać. Krótkie frazy stają się znacznie bardziej niezawodne. Wybierz go, gdy na liście znajdą się Twoje języki.</string>

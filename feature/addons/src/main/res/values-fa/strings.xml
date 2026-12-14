@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">آیا اکنون ایموجی‌ها را با آن ترسیم کنید؟</string>
     <string name="faddons_apply_icon_pack_question">آیا اکنون از آیکون‌های آن در صفحه‌کلید استفاده شود؟</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">این افزونه از محدودیت %1$d مگابایتی برای نوع خود بزرگتر است.</string>
     <string name="faddons_error_no_words">برنامه نتوانست هیچ کلمه‌ای را از آن فایل بخواند.</string>
     <string name="faddons_error_not_a_plugin">این فایل یک افزونه صفحه‌کلید WM نیست.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d قالب کنار گذاشته شد. فایل آن در بسته وجود ندارد یا لایه متنی ندارد.</item>
+        <item quantity="other">%1$d قالب کنار گذاشته شدند. فایل‌های آن‌ها در بسته وجود ندارد یا لایه متنی ندارند.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">این فرهنگ لغت مشخص نمی‌کند که برای چه زبانی است.</string>
     <string name="faddons_install_error_dictionary_not_saved">برنامه نتوانست فرهنگ لغت را ذخیره کند.</string>
+    <string name="faddons_install_error_dyn_pack_failed">برنامه نتوانست بسته استیکر پویا را ذخیره کند.</string>
     <string name="faddons_install_error_icon_pack_unreadable">برنامه نتوانست بسته آیکون را بخواند.</string>
     <string name="faddons_install_error_keywords_no_language">این بسته مشخص نمی‌کند که برای کدام زبان است.</string>
     <string name="faddons_install_error_keywords_not_saved">برنامه نتوانست بسته کلمات کلیدی را ذخیره کند.</string>
     <string name="faddons_install_error_keywords_too_large">آن بسته کلمات کلیدی برای وارد کردن خیلی بزرگ است.</string>
+    <string name="faddons_install_error_no_dyn_templates">آن فایل حاوی هیچ قالب استیکر پویایی نیست. یک قالب، یک انیمیشن Lottie با یک لایه متنی است.</string>
     <string name="faddons_install_error_no_keywords">برنامه نتوانست هیچ کلمه کلیدی ایموجی از آن فایل بخواند.</string>
     <string name="faddons_install_error_no_stickers">برنامه نتوانست هیچ استیکری از آن بسته بخواند. %1$s</string>
     <string name="faddons_install_error_not_a_layout">آن فایل یک طرح‌بندی کیبورد WM نیست.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">آن بسته قطعه‌کد خالی است.</string>
     <string name="faddons_install_error_sound_pack_read">برنامه نمی‌تواند این بسته صوتی را بخواند.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">برنامه نتوانست بسته استیکر را بخواند.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">شما به حداکثر تعداد بسته‌های استیکر پویا رسیده‌اید.</string>
     <string name="faddons_install_error_too_many_fonts">شما به حداکثر تعداد فونت‌های نصب‌شده رسیده‌اید.</string>
     <string name="faddons_install_error_too_many_icon_packs">شما به حداکثر تعداد بسته‌های آیکون رسیده‌اید.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">برنامه نتوانست هیچ کلمه‌ای را از آن بسته بخواند.</string>
     <string name="faddons_install_error_vocab_not_a_pack">این فایل یک بسته واژگان نیست.</string>
     <string name="faddons_install_error_vocab_too_large">این بسته واژگان بزرگتر از حد مجاز برنامه است.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">آن فایل یک بسته استیکر پویا نیست.</string>
     <string name="faddons_preview_error_no_preview">برنامه نمی‌تواند پیش‌نمایشی از این افزونه ارائه دهد.</string>
     <string name="faddons_preview_error_not_espanso_pack">آن فایل یک بسته Espanso یا فایل تطبیق نیست.</string>
     <string name="faddons_preview_error_not_keyword_pack">آن فایل یک بسته کلمات کلیدی ایموجی نیست.</string>

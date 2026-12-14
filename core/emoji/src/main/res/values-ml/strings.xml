@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_emoji_dict_error_empty">ആ ഇമോജി കീവേഡ് ലിസ്റ്റ് ശൂന്യമാണ് അല്ലെങ്കിൽ വായിക്കാൻ കഴിയാത്തതാണ്.</string>
     <string name="core_emoji_dict_error_http">സെർവർ ഫയൽ അയച്ചില്ല. പിശക് കോഡ് HTTP %1$s ആണ്.</string>

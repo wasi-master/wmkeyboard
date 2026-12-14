@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">موتور تولید استیکر دانلود نشد. اتصال را بررسی کنید و دوباره تلاش کنید.</string>
     <string name="core_intel_languagetool_error_account">LanguageTool نام کاربری و کلید API را نپذیرفت (HTTP %1$d).</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">حافظه مدل تمام شده یا با خطا مواجه شده است. مدل کوچک‌تری انتخاب کنید.</string>
     <string name="core_intel_llm_engine_error_npu">مدل در NPU با شکست مواجه شد. تلاش بعدی از GPU یا CPU استفاده می‌کند. متن طولانی ممکن است برای ساختار NPU یک مدل بیش از حد باشد.</string>
     <string name="core_intel_llm_engine_error_npu_build_only">فقط نسخه NPU این مدل روی گوشی شما موجود است و فقط NPU می‌تواند آن را اجرا کند. پردازش را روی NPU تنظیم کنید یا نسخه استاندارد مدل را در تنظیمات دانلود کنید.</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">نسخه NPU این مدل روی گوشی شما شروع به کار نکرد. این برای Neuron %1$s مدیا‌تک ساخته شده است، و NPU این گوشی Neuron %2$s را اجرا می‌کند، بنابراین نمی‌تواند در اینجا روی NPU اجرا شود. برای استفاده از مدل روی GPU یا CPU، نسخه استاندارد آن را در تنظیمات بارگیری کنید.</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">نسخه NPU این مدل روی گوشی شما اجرا نشد. برای استفاده از مدل روی GPU یا CPU، نسخه استاندارد آن را در تنظیمات دانلود کنید.</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">بخش NPU صفحه‌کلید آماده نیست. اگر در حال دانلود است، لحظه‌ای دیگر دوباره امتحان کنید. برای استفاده از GPU یا CPU در حال حاضر، نسخه استاندارد مدل را در تنظیمات دانلود کنید.</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">برای استفاده از GPU یا CPU در حال حاضر، نسخه استاندارد مدل را در تنظیمات دانلود کنید.</string>
     <string name="core_intel_llm_engine_error_template">قالب چت این مدل قابل خواندن نبود. یک فایل GGUF دیگر از مدل را امتحان کنید.</string>
     <string name="core_intel_llm_engine_error_too_long">متن برای این مدل بیش از حد طولانی است. از متن کوتاه‌تری استفاده کنید یا اندازه زمینه (Context) را در تنظیمات افزایش دهید.</string>
     <string name="core_intel_llm_engine_error_vision">این مدل نمی‌تواند تصاویر را بخواند. مدل Gemma 4 می‌تواند.</string>
+    <string name="core_intel_llm_litert_unavailable">این نسخه فقط مدل‌های GGUF را اجرا می‌کند. یک مدل GGUF را در بخش هوش مصنوعی روی دستگاه انتخاب کنید.</string>
     <string name="core_intel_llm_llama_missing">این نسخه نمی‌تواند مدل‌های GGUF را اجرا کند: بخش llama.cpp موجود نیست.</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">مدل کوچکی که روی استدلال DeepSeek R1 آموزش دیده است. پیش از پاسخ‌دهی فکر می‌کند که باعث کند شدن آن در بازنویسی‌های سریع می‌شود.</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">یک مدل کوچک Gemma از نسل قبلی. کیفیت خوبی دارد و دارای زمینه ۴ هزار توکن است.</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">کوچک‌ترین مدل Gemma از گوگل. این مدل در همه دستگاه‌ها سریع است.</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">جدیدترین نسل Gemma. این مدل کیفیت بالایی را روی دستگاه شما ارائه می‌دهد.</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">بزرگترین مدل. بهترین عملکرد نوشتاری را دارد، اما به دستگاهی قدرتمند نیاز دارد.</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">یک Gemma کوچک از نسل قبلی. برای این فایل نیازی به توکن Hugging Face نیست.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">مدل Liquid AI که برای گوشی‌ها ساخته شده است. این مدل سریع پاسخ می‌دهد و با توجه به اندازه‌اش، خوب می‌نویسد.</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">کوچک‌ترین مدل Liquid AI. روی دستگاه‌های ساده سریع است و برای بازنویسی‌های کوتاه مناسب است.</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">مدل کوچک Llama از متا. انگلیسی را واضح می‌نویسد و دستورات را به خوبی دنبال می‌کند.</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">مدلی کوچک که تصاویر و متن موجود در نمایشصفحه‌ها را نیز می‌خواند. کارخوان تصکیر آن حجم دانلود سگنالی دارد.</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">مدل کوچک Mistral. این مدل به زبان‌های اروپایی به خوبی می‌نویسد و می‌تواند تصاویر را بخواند. به یک دستگاه رده‌بالا نیاز دارد.</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">تصاویر و اسکرین‌شات‌ها و همچنین متن موجود در آن‌ها را به خوبی می‌خواند. به دستگاهی قدرتمند نیاز دارد. مجوز آن فقط اجازه استفاده تحقیقاتی را می‌دهد.</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">یک مدل میان‌رده جدید که قبل از پاسخ دادن فکر می‌کند. به دستگاهی با قدرت متوسط نیاز دارد.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">یک مدل کوچک‌تر Qwen3-VL. تصاویر و اسکرین‌شات‌ها را روی یک دستگاه میان‌رده می‌خواند.</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">تصاویر و اسکرین‌شات‌ها و متن داخل آن‌ها را می‌خواند و به خوبی می‌نویسد. به یک دستگاه رده‌بالا نیاز دارد.</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">کوچک و سریع. برای بازنویسی‌های سریع در یک دستگاه پایه مناسب است.</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">مدل بسیار کوچکی که می‌تواند تصاویر را بخواند. این مدل تصویر را توصیف می‌کند، اما اغلب متن‌های موجود در تصاویر صفحه را اشتباه می‌خواند.</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">آموزش مجدد Gemma 4 E4B انویدیا برای پیروی از دستورالعمل‌ها و استفاده از ابزارها. فقط متنی است و به یک دستگاه قدرتمند نیاز دارد.</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">مدل کوچک Phi مایکروسافت. با توجه به اندازه‌اش به خوبی می‌نویسد و استدلال می‌کند، اما به یک دستگاه قدرتمند نیاز دارد.</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">یک مدل همه‌منظوره که همچنان روی یک دستگاه پایه جا می‌شود.</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">به وضوح هوشمندتر از مدل‌های زیر 1 میلیارد پارامتر است. به دستگاهی با قدرت متوسط نیاز دارد.</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">یک مدل کوچک جدید. کیفیت آن نسبت به اندازه‌اش بالاست.</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">بسیار کوچک و سریع. برای بازنویسی‌های سریع خوب است، اما قدرت استدلال محدودی دارد.</string>
     <string name="core_intel_llm_module_confirm">گوگل‌پلی پیش از دانلود بخش هوش مصنوعی صفحه‌کلید، تاییدیه شما را می‌خواهد. تنظیمات صفحه‌کلید WM را باز کنید تا درخواست کند.</string>
     <string name="core_intel_llm_module_downloading">بخش هوش مصنوعی صفحه‌کلید در حال دانلود از گوگل پلی است. لحظاتی دیگر دوباره تلاش کنید.</string>
+    <string name="core_intel_llm_module_downloading_sized">بخش هوش مصنوعی صفحه‌کلید در حال بارگیری است: %1$s از %2$s. پس از اتمام دوباره امتحان کنید.</string>
+    <string name="core_intel_llm_module_failed">گوگل‌پلی نتوانست بخش هوش مصنوعی صفحه کلید را دانلود کند (خطای %1$d). اتصال و فضای خالی را بررسی کنید، سپس دوباره امتحان کنید. نسخه گیت‌هاب آن را بدون پلی به همراه دارد.</string>
     <string name="core_intel_llm_module_restart">نصب بخش هوش مصنوعی به پایان رسید. برای استفاده از آن، صفحه‌کلید را ببندید و دوباره باز کنید.</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0: ۴ بیتی، در ساده‌ترین قالب‌بندی. این فایل ۴ بیتی است که یک NPU اسنپ‌دراگون می‌تواند اجرا کند. روی پردازنده مرکزی یا گرافیکی عملکردی کمی ضعیف‌تر از Q4_K_M دارد که اندازه‌ای تقریباً مشابه دارد.</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0، آموزش‌داده‌شده توسط Liquid AI برای این قالب، به طوری که کیفیت مدل را بیشتر از یک Q4_0 ساده حفظ می‌کند. این فایل ۴ بیتی است که یک NPU اسنپدراگون می‌تواند اجرا کند.</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M: 4 بیتی، با حفظ جزئیات بیشتر در جایی که بیشترین اهمیت را دارد. بهترین کیفیت به نسبت اندازه روی CPU و GPU و انتخاب معمول. با پردازش روی NPU روی CPU اجرا می شود.</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0: 8 بیتی، نزدیک به مدل اصلی. تقریباً دو برابر اندازه یک پرونده 4 بیتی و کندتر روی پردازنده مرکزی. یک واحد پردازش عصبی (NPU) اسنپ‌دراگون می‌تواند آن را اجرا کند.</string>
     <string name="core_intel_llm_tier_experimental_label">آزمایشی</string>
     <string name="core_intel_llm_tier_recommended_label">پیشنهادی</string>
     <string name="core_intel_llm_tier_untested_label">آزمایش‌نشده</string>
+    <string name="core_intel_nano_error_background">Gemini Nano فقط زمانی پاسخ می‌دهد که صفحه کلید WM در جلو باز باشد. تا زمان اتمام پاسخ در همین صفحه بمانید.</string>
+    <string name="core_intel_nano_error_busy">جمینای نانو مشغول است. لحظاتی دیگر دوباره تلاش کنید.</string>
+    <string name="core_intel_nano_error_other">هوش مصنوعی جمنای نانو نتوانست پاسخ دهد (خطای AICore مقدار %1$d).</string>
+    <string name="core_intel_nano_error_quota">اندروید در حال حاضر پاسخ‌های جمینای نانو را به این برنامه محدود کرده است. بعداً دوباره امتحان کنید.</string>
+    <string name="core_intel_nano_error_space">فضای آزاد کافی برای بارگیری Gemini Nano وجود ندارد.</string>
+    <string name="core_intel_nano_error_too_large">این پیام برای جمنای نانو خیلی طولانی است. آن را کوتاه کنید یا یک چت جدید شروع کنید.</string>
+    <string name="core_intel_nano_error_unavailable">جِمینی نانو در این گوشی در دسترس نیست.</string>
+    <string name="core_intel_nano_error_update">Gemini Nano به نسخه جدیدتری از Android AICore نیاز دارد. AICore را از فروشگاه پلی به‌روزرسانی کنید و دوباره امتحان کنید.</string>
+    <string name="core_intel_npu_runtime_failed_online">بخش NPU صفحه کلید دانلود نشد. اتصال را بررسی کنید و دوباره امتحان کنید.</string>
     <string name="core_intel_ocr_download_error_http">سرور GitHub فایل را ارسال نکرد. کد خطای HTTP %1$s است.</string>
     <string name="core_intel_ocr_download_error_interrupted">اتصال در حین بارگیری قطع شد. دوباره تلاش کنید.</string>
     <string name="core_intel_ocr_download_error_mismatch">فایل دانلود شده فایل مورد انتظار نیست. دوباره تلاش کنید.</string>

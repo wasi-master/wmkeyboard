@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">ਕੀ ਇਸ ਨਾਲ ਹੁਣ ਇਮੋਜੀ ਬਣਾਉਣੇ ਹਨ?</string>
     <string name="faddons_apply_icon_pack_question">ਕੀ ਹੁਣ ਕੀਬੋਰਡ \'ਤੇ ਇਸਦੇ ਆਈਕਨਾਂ ਦੀ ਵਰਤੋਂ ਕਰਨੀ ਹੈ?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">ਇਹ ਐਡ-ਆਨ ਇਸਦੀ ਕਿਸਮ ਲਈ %1$d MB ਦੀ ਸੀਮਾ ਤੋਂ ਵੱਡਾ ਹੈ।</string>
     <string name="faddons_error_no_words">ਐਪ ਉਸ ਫਾਈਲ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਸ਼ਬਦ ਨਹੀਂ ਪੜ੍ਹ ਸਕੀ।</string>
     <string name="faddons_error_not_a_plugin">ਉਹ ਫਾਈਲ ਇੱਕ WM ਕੀਬੋਰਡ ਪਲੱਗਇਨ ਨਹੀਂ ਹੈ।</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d ਟੈਂਪਲੇਟ ਛੱਡ ਦਿੱਤਾ ਗਿਆ ਸੀ। ਇਸਦੀ ਫ਼ਾਈਲ ਪੈਕ ਵਿੱਚੋਂ ਗਾਇਬ ਹੈ ਜਾਂ ਇਸ ਵਿੱਚ ਕੋਈ ਟੈਕਸਟ ਪਰਤ ਨਹੀਂ ਹੈ।</item>
+        <item quantity="other">%1$d ਟੈਂਪਲੇਟ ਛੱਡ ਦਿੱਤੇ ਗਏ ਸਨ। ਉਹਨਾਂ ਦੀਆਂ ਫ਼ਾਈਲਾਂ ਪੈਕ ਵਿੱਚੋਂ ਗਾਇਬ ਹਨ ਜਾਂ ਉਹਨਾਂ ਵਿੱਚ ਕੋਈ ਟੈਕਸਟ ਪਰਤ ਨਹੀਂ ਹੈ।</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">ਇਹ ਡਿਕਸ਼ਨਰੀ ਇਹ ਨਹੀਂ ਦੱਸਦੀ ਕਿ ਇਹ ਕਿਸ ਭਾਸ਼ਾ ਲਈ ਹੈ।</string>
     <string name="faddons_install_error_dictionary_not_saved">ਐਪ ਡਿਕਸ਼ਨਰੀ ਨੂੰ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕਰ ਸਕੀ।</string>
+    <string name="faddons_install_error_dyn_pack_failed">ਐਪ ਡਾਇਨਾਮਿਕ ਸਟਿੱਕਰ ਪੈਕ ਨੂੰ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕਰ ਸਕੀ।</string>
     <string name="faddons_install_error_icon_pack_unreadable">ਐਪ ਆਈਕਨ ਪੈਕ ਨੂੰ ਪੜ੍ਹ ਨਹੀਂ ਸਕੀ।</string>
     <string name="faddons_install_error_keywords_no_language">ਇਹ ਪੈਕ ਇਹ ਨਹੀਂ ਦੱਸਦਾ ਕਿ ਇਹ ਕਿਸ ਭਾਸ਼ਾ ਲਈ ਹੈ।</string>
     <string name="faddons_install_error_keywords_not_saved">ਐਪ ਕੀਵਰਡ ਪੈਕ ਨੂੰ ਸੁਰੱਖਿਅਤ ਨਹੀਂ ਕਰ ਸਕੀ।</string>
     <string name="faddons_install_error_keywords_too_large">ਉਹ ਕੀਵਰਡ ਪੈਕ ਆਯਾਤ ਕਰਨ ਲਈ ਬਹੁਤ ਵੱਡਾ ਹੈ।</string>
+    <string name="faddons_install_error_no_dyn_templates">ਉਸ ਫ਼ਾਈਲ ਵਿੱਚ ਕੋਈ ਡਾਇਨਾਮਿਕ ਸਟਿੱਕਰ ਟੈਂਪਲੇਟ ਨਹੀਂ ਹਨ। ਇੱਕ ਟੈਂਪਲੇਟ ਟੈਕਸਟ ਲੇਅਰ ਵਾਲੀ ਇੱਕ Lottie ਐਨੀਮੇਸ਼ਨ ਹੈ।</string>
     <string name="faddons_install_error_no_keywords">ਐਪ ਉਸ ਫਾਈਲ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਇਮੋਜੀ ਕੀਵਰਡ ਨਹੀਂ ਪੜ੍ਹ ਸਕੀ।</string>
     <string name="faddons_install_error_no_stickers">ਐਪ ਉਸ ਪੈਕ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਸਟਿੱਕਰ ਨਹੀਂ ਪੜ੍ਹ ਸਕੀ। %1$s</string>
     <string name="faddons_install_error_not_a_layout">ਉਹ ਫਾਈਲ WM ਕੀਬੋਰਡ ਲੇਆਉਟ ਨਹੀਂ ਹੈ।</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">ਉਹ ਸਨਿੱਪਟ ਪੈਕ ਖਾਲੀ ਹੈ।</string>
     <string name="faddons_install_error_sound_pack_read">ਐਪ ਇਸ ਸਾਊਂਡ ਪੈਕ ਨੂੰ ਪੜ੍ਹ ਨਹੀਂ ਸਕਦੀ।</string>
     <string name="faddons_install_error_sticker_pack_unreadable">ਐਪ ਸਟਿੱਕਰ ਪੈਕ ਨੂੰ ਪੜ੍ਹ ਨਹੀਂ ਸਕੀ।</string>
+    <string name="faddons_install_error_too_many_dyn_packs">ਤੁਸੀਂ ਡਾਇਨਾਮਿਕ ਸਟਿੱਕਰ ਪੈਕ ਦੀ ਵੱਧ ਤੋਂ ਵੱਧ ਸੰਖਿਆ \'ਤੇ ਪਹੁੰਚ ਗਏ ਹੋ।</string>
     <string name="faddons_install_error_too_many_fonts">ਤੁਸੀਂ ਸਥਾਪਿਤ ਕੀਤੇ ਗਏ ਫੌਂਟਾਂ ਦੀ ਅਧਿਕਤਮ ਗਿਣਤੀ ਤੱਕ ਪਹੁੰਚ ਗਏ ਹੋ।</string>
     <string name="faddons_install_error_too_many_icon_packs">ਤੁਸੀਂ ਆਈਕਨ ਪੈਕ ਦੀ ਅਧਿਕਤਮ ਗਿਣਤੀ ਤੱਕ ਪਹੁੰਚ ਗਏ ਹੋ।</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">ਐਪ ਉਸ ਪੈਕ ਵਿੱਚੋਂ ਕੋਈ ਵੀ ਸ਼ਬਦ ਨਹੀਂ ਪੜ੍ਹ ਸਕੀ।</string>
     <string name="faddons_install_error_vocab_not_a_pack">ਉਹ ਫਾਈਲ ਇੱਕ ਸ਼ਬਦਾਵਲੀ ਪੈਕ ਨਹੀਂ ਹੈ।</string>
     <string name="faddons_install_error_vocab_too_large">ਇਹ ਸ਼ਬਦਾਵਲੀ ਪੈਕ ਐਪ ਦੁਆਰਾ ਸਵੀਕਾਰ ਕੀਤੇ ਜਾਣ ਨਾਲੋਂ ਵੱਡਾ ਹੈ।</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">ਉਹ ਫ਼ਾਈਲ ਇੱਕ ਡਾਇਨਾਮਿਕ ਸਟਿੱਕਰ ਪੈਕ ਨਹੀਂ ਹੈ।</string>
     <string name="faddons_preview_error_no_preview">ਐਪ ਇਸ ਐਡ-ਆਨ ਦਾ ਪੂਰਵਦਰਸ਼ਨ ਨਹੀਂ ਕਰ ਸਕਦੀ।</string>
     <string name="faddons_preview_error_not_espanso_pack">ਉਹ ਫਾਈਲ ਕੋਈ Espanso ਪੈਕੇਜ ਜਾਂ ਮੈਚ ਫਾਈਲ ਨਹੀਂ ਹੈ।</string>
     <string name="faddons_preview_error_not_keyword_pack">ਉਹ ਫਾਈਲ ਇਮੋਜੀ ਕੀਵਰਡ ਪੈਕ ਨਹੀਂ ਹੈ।</string>

@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">Caractères et expressions de libchewing-data, environ 4,5 Mo. Le moteur Chewing effectue la conversion avec ceci ; le moteur intégré ne l\'utilise pas.</string>
+    <string name="core_input_chewing_pack_title">Dictionnaire Chewing</string>
     <string name="core_input_cjk_download_error_checksum">Le fichier téléchargé est endommagé. Sa somme de contrôle ne correspond pas. Réessayez le téléchargement.</string>
     <string name="core_input_cjk_download_error_http">Le serveur a renvoyé le statut HTTP %1$s.</string>
     <string name="core_input_cjk_download_error_network">Le téléchargement a échoué. Vérifiez votre connexion et réessayez.</string>
@@ -27,7 +31,6 @@
     <string name="core_input_cjk_pack_kiwi_title">Modèle de correction d\'espacement</string>
     <string name="core_input_cjk_pack_louis_subtitle">Tables de traduction de Liblouis, pour la saisie en braille contracté.</string>
     <string name="core_input_cjk_pack_louis_title">Tables de braille abrégé</string>
-    <string name="core_input_cjk_pack_nikud_subtitle">Phonikud, pour ajouter le niqqud au texte hébreu sélectionné.</string>
     <string name="core_input_cjk_pack_nikud_title">Modèle de niqqud</string>
     <string name="core_input_cjk_pack_pinyin_ngrams_subtitle">Quels mots suivent lesquels, comptés à partir de textes web et d\'actualités en chinois. Livré avec le dictionnaire Pinyin. Avec lui, des initiales comme wbxh donnent 我不喜欢 en premier et non deux mots sans rapport.</string>
     <string name="core_input_cjk_pack_pinyin_ngrams_title">Paires de mots chinois</string>
@@ -64,6 +67,10 @@
         <item quantity="one">L\'application a lu ceci comme une table .cin avec %1$d entrée. Tapez un code, puis choisissez le caractère dans la barre de suggestion.</item>
         <item quantity="other">L\'application a lu ceci comme une table .cin avec %1$d entrées. Tapez un code, puis choisissez le caractère dans la barre de suggestion.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">L\'application a interprété ceci comme une méthode de saisie jquery.ime avec %1$d règle. Les touches écrivent le texte au fur et à mesure de votre frappe.</item>
+        <item quantity="other">L\'application a interprété ceci comme une méthode de saisie jquery.ime avec %1$d règles. Les touches écrivent le texte au fur et à mesure de votre frappe.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">L\'application a détecté ceci comme une méthode de saisie m17n avec %1$d règle. Les touches saisissent le texte au fur et à mesure que vous tapez.</item>
         <item quantity="other">L\'application a détecté ceci comme une méthode de saisie m17n avec %1$d règles. Les touches saisissent le texte au fur et à mesure que vous tapez.</item>
@@ -76,6 +83,8 @@
         <item quantity="one">L\'application a lu ceci comme une table de codes Rime avec %1$d entrée. Tapez un code, puis choisissez le caractère dans la barre de suggestions.</item>
         <item quantity="other">L\'application a lu ceci comme une table de codes Rime avec %1$d entrées. Tapez un code, puis choisissez le caractère dans la barre de suggestions.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Dictionnaire de Mozc avec environ deux millions de mots supplémentaires provenant des dictionnaires Mozc UT. Le moteur Mozc effectue la conversion avec ceci lorsque l\'option Étendu est sélectionnée.</string>
+    <string name="core_input_mozc_extended_pack_title">Dictionnaire étendu Mozc</string>
     <string name="core_input_mozc_pack_subtitle">Le propre dictionnaire système de Mozc, avec ses coûts de connexion, son segmenteur et son filtre de suggestion. Le moteur Mozc effectue la conversion avec cet élément, contrairement au moteur intégré.</string>
     <string name="core_input_mozc_pack_title">Dictionnaire Mozc</string>
     <string name="core_input_rime_pack_base_subtitle">Ponctuation, symboles, table de fréquence des mots et conversion simplifié/traditionnel que chaque schéma RIME utilise. Téléchargé avec le premier schéma.</string>
@@ -90,6 +99,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">Le propre schéma Pinyin de RIME, avec le schéma de traits qu\'il utilise pour rechercher les caractères.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, le modèle kana-kanji sur lequel s\'exécute la conversion neuronale. CC BY-SA 4.0, par Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">modèle zenz</string>
     <string name="core_input_zinnia_ja_pack_title">Modèle d\'écriture manuscrite japonaise</string>
     <string name="core_input_zinnia_pack_subtitle">Le modèle du projet Tegaki pour zinnia, le reconnaisseur d\'écriture manuscrite hors ligne qui lit le chinois et le japonais là où celui de ML Kit ne le fait pas.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Modèle d\'écriture manuscrite chinois simplifié</string>

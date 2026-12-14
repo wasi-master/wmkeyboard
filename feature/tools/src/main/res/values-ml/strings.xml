@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI ദാതാവ് ഒരു പിശകോടെ പ്രതികരണം അവസാനിപ്പിച്ചു</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" എന്നത് ഇതിൽ ഒന്നല്ല: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" എന്നത് വിവർത്തകന് അറിയാത്ത ഒരു ഭാഷയാണ്. en, bn അല്ലെങ്കിൽ fr പോലുള്ള ഒരു ഭാഷാ കോഡ് ഉപയോഗിക്കുക.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" എന്നത് കൺവെർട്ടറിന് അറിയാത്ത ഒരു യൂണിറ്റാണ്.</string>
     <string name="ftools_ai_tool_weather_no_place">സ്ഥലം നൽകിയിട്ടില്ല, കാലാവസ്ഥാ ടൂളിൽ ഉപയോക്താവ് ഒരു സ്ഥലം സേവ് ചെയ്തിട്ടുമില്ല. ഏത് സ്ഥലത്തെക്കുറിച്ചാണ് ഉദ്ദേശിക്കുന്നതെന്ന് ഉപയോക്താവിനോട് ചോദിക്കുക.</string>
+    <string name="ftools_mcp_auth_no_pkce">ഈ സെർവറിന്റെ സൈൻ-ഇൻ സേവനം കീബോർഡിന് ആവശ്യമായ സുരക്ഷിതമായ സൈൻ-ഇൻ (PKCE) നൽകുന്നില്ല.</string>
+    <string name="ftools_mcp_auth_no_registration">ഈ സർവറിന്റെ സൈൻ-ഇൻ സേവനം മുൻകൂട്ടി രജിസ്റ്റർ ചെയ്ത ആപ്പുകൾ മാത്രമേ സ്വീകരിക്കുകയുള്ളൂ. ഇത് ടോക്കണുകളോ കീയോ നൽകുകയാണെങ്കിൽ, പകരം ഒരു ഹെഡർ ആയി ചേർക്കുക.</string>
+    <string name="ftools_mcp_auth_no_server">ഈ സെർവർ സൈൻ-ഇൻ ആവശ്യപ്പെടുന്നു, എന്നാൽ ഇതിന്റെ സൈൻ-ഇൻ സേവനം കണ്ടെത്താനായില്ല.</string>
+    <string name="ftools_mcp_auth_not_needed">ഈ സെർവർ സൈൻ-ഇൻ ആവശ്യപ്പെട്ടില്ല. ഇതിന് ടോക്കണോ കീയോ ആവശ്യമുണ്ടെങ്കിൽ, അത് ഒരു ഹെഡറായി ചേർക്കുക.</string>
+    <string name="ftools_mcp_confirm_title">സെർവർ ചോദിക്കുന്നു</string>
     <string name="ftools_mcp_declined">ഉപയോക്താവ് ഈ കോൾ അനുവദിച്ചില്ല. ഈ ഉത്തരത്തിൽ ഈ ടൂൾ വീണ്ടും വിളിക്കരുത്. അത് കൂടാതെ ഉത്തരം നൽകുകയും, നിങ്ങൾക്ക് എന്ത് ചെയ്യാൻ കഴിഞ്ഞില്ലെന്ന് പറയുകയും ചെയ്യുക.</string>
     <string name="ftools_mcp_empty">ടൂൾ പ്രവർത്തിച്ചു, പക്ഷേ ഒന്നും തിരികെ ലഭിച്ചില്ല.</string>
+    <string name="ftools_mcp_error_needs_input">സെർവർ കൂടുതൽ വിവരങ്ങൾ ആവശ്യപ്പെട്ടിട്ടുണ്ട്, എന്നാൽ കീബോർഡിന് അത് ഇതുവരെ നൽകാൻ സാധിക്കില്ല.</string>
     <string name="ftools_mcp_error_no_version">ഈ സെർവർ കീബോർഡിന് അറിയാവുന്നതിനേക്കാൾ പുതിയ പതിപ്പിലുള്ള MCP ആണ് ഉപയോഗിക്കുന്നത്.</string>
     <string name="ftools_mcp_error_not_mcp">ഈ വിലാസം ഒരു MCP സെർവറായി പ്രതികരിച്ചില്ല. വിലാസവും തരവും പരിശോധിക്കുക.</string>
     <string name="ftools_mcp_error_server">സെർവർ ഒരു പിശക് അയച്ചു: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">ഈ സെർവറിലേക്ക് നിങ്ങൾ സൈൻ ഇൻ ചെയ്യേണ്ടതുണ്ട്, കീബോർഡിന് അത് ഇതുവരെ ചെയ്യാൻ കഴിയില്ല. സെർവർ ടോക്കണുകളോ കീകളോ നൽകുന്നുണ്ടെങ്കിൽ, ഒന്നായി ഒരു ഹെഡർ ചേർക്കുക.</string>
+    <string name="ftools_mcp_input_question">%1$s ടൂൾ പൂർത്തിയാക്കുന്നതിന് മുമ്പ് ഉപയോക്താവിൽ നിന്ന് കൂടുതൽ വിവരങ്ങൾ ആവശ്യമുണ്ട്.\n\n      %2$s\n\n      നിങ്ങളുടെ ഉത്തരത്തിൽ ഉപയോക്താവിനോട് ഇത് ആവശ്യപ്പെടുക, അത് സ്വയം പൂരിപ്പിക്കരുത്. അവർ മറുപടി നൽകിക്കഴിഞ്ഞാൽ, അതേ ആർഗ്യുമെന്റുകളും ഒപ്പം \"_mcp_input\": %3$s ചേർത്ത് വീണ്ടും %1$s വിളിക്കുക, മൂല്യങ്ങൾക്ക് പകരം അവരുടെ ഉത്തരങ്ങൾ നൽകുക. അവർ ഇല്ല എന്ന് പറയുകയാണെങ്കിൽ, ഒബ്ജക്റ്റിന് പകരം \"decline\" എന്ന് നൽകുക.</string>
     <string name="ftools_mcp_omitted">[നിങ്ങൾക്ക് ഇവിടെ വായിക്കാൻ കഴിയാത്ത ഉള്ളടക്കവും ടൂൾ തിരികെ അയച്ചു: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">സെർവറിനായി ഒരു പേജ് തുറക്കുക</string>
     <string name="ftools_mcp_reason_declined">നിങ്ങൾ അത് അനുവദിച്ചില്ല</string>
     <string name="ftools_mcp_reason_stopped">പ്രവർത്തിക്കുന്നതിന് മുമ്പ് നിർത്തി</string>
     <string name="ftools_mcp_reason_tool_error">ടൂൾ ഒരു പിശക് റിപ്പോർട്ട് ചെയ്തു</string>
+    <string name="ftools_mcp_sampling_title">സെർവർ നിങ്ങളുടെ AI-യോട് എഴുതാൻ ആവശ്യപ്പെടുന്നു</string>
     <string name="ftools_mcp_stopped">കോൾ പ്രവർത്തിക്കുന്നതിന് മുമ്പ് റദ്ദാക്കി.</string>
     <string name="ftools_mcp_tool_error">ടൂൾ ഒരു പിശക് റിപ്പോർട്ട് ചെയ്തു: %1$s</string>
     <string name="ftools_mcp_truncated">[ഉത്തരം ഈ പോയിന്റിന് അപ്പുറം തുടരുന്നു, അത് മുറിച്ചുമാറ്റി]</string>

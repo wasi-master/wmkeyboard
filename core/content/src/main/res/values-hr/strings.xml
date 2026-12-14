@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">Vaše otkrivanje</string>
+    <string name="core_content_clip_entity_custom_tag">PODUDARANJE</string>
     <string name="core_content_clip_entity_email_label">Adresa e-pošte</string>
     <string name="core_content_clip_entity_email_tag">E-POŠTA</string>
     <string name="core_content_clip_entity_otp_label">Jednokratni kod</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">Mono</string>
     <string name="core_content_selection_macro_chat_strike">Precrtano</string>
     <string name="core_content_selection_macro_colour">Boja</string>
+    <string name="core_content_selection_macro_convert_script">Pretvori skriptu</string>
     <string name="core_content_selection_macro_copy">Kopiraj</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">Znamenke</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">Dijeli</string>
     <string name="core_content_selection_macro_sms">Poruka</string>
     <string name="core_content_selection_macro_snippet">Isječak</string>
+    <string name="core_content_selection_macro_stats">Broj</string>
     <string name="core_content_selection_macro_strip_trackers">Ukloni pratilice</string>
     <string name="core_content_selection_macro_switch_script">Promijeni pismo</string>
     <string name="core_content_selection_macro_time_zones">Zone</string>

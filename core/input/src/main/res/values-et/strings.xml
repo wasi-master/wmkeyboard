@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_input_chewing_pack_subtitle">libchewing-data tähemärgid ja fraasid, umbes 4.5 MB. Chewingi mootor teisendab sellega; sisseehitatud mootor seda ei kasuta.</string>
+    <string name="core_input_chewing_pack_title">Mälukaardi sõnastik</string>
     <string name="core_input_cjk_download_error_checksum">Allalaaditud fail on rikutud. Selle kontrollsumma ei klapi. Proovige uuesti alla laadida.</string>
     <string name="core_input_cjk_download_error_http">Server tagastas HTTP-oleku %1$s.</string>
     <string name="core_input_cjk_download_error_network">Allalaadimine ebaõnnestus. Kontrollige oma ühendust ja proovige uuesti.</string>
@@ -64,6 +68,10 @@
         <item quantity="one">Rakendus luges seda kui .cin-tabelit, milles on %1$d kirje. Sisestage kood ja valige seejärel soovitusribalt märk.</item>
         <item quantity="other">Rakendus luges seda kui .cin-tabelit, milles on %1$d kirjet. Sisestage kood ja valige seejärel soovitusribalt märk.</item>
     </plurals>
+    <plurals name="core_input_im_summary_jquery">
+        <item quantity="one">Rakendus luges selle jquery.ime sisestusmeetodiks %1$d reegliga. Klahvid kirjutavad teksti tippimise ajal.</item>
+        <item quantity="other">Rakendus luges selle jquery.ime sisestusmeetodiks %1$d reegliga. Klahvid kirjutavad teksti tippimise ajal.</item>
+    </plurals>
     <plurals name="core_input_im_summary_m17n">
         <item quantity="one">Rakendus luges seda kui m17n-sisestusmeetodit %1$d reegliga. Klahvid kirjutavad teksti tippimise ajal.</item>
         <item quantity="other">Rakendus luges seda kui m17n-sisestusmeetodit %1$d reegliga. Klahvid kirjutavad teksti tippimise ajal.</item>
@@ -76,6 +84,8 @@
         <item quantity="one">Rakendus luges seda kui Rime kooditabelit, milles on %1$d kirje. Sisestage kood ja valige seejärel märk soovituste ribalt.</item>
         <item quantity="other">Rakendus luges seda kui Rime kooditabelit, milles on %1$d kirjet. Sisestage kood ja valige seejärel märk soovituste ribalt.</item>
     </plurals>
+    <string name="core_input_mozc_extended_pack_subtitle">Mozci sõnastik umbes kahe miljoni lisasõnaga Mozc UT sõnastikest. Mozci mootor teisendab sellega, kui valitud on Laiendatud.</string>
+    <string name="core_input_mozc_extended_pack_title">Mozci laiendatud sõnastik</string>
     <string name="core_input_mozc_pack_subtitle">Mozci enda süsteemne sõnastik koos ühenduskulude, segmenteerija ja soovituste filtriga. Mozci mootor teisendab sellega; sisseehitatud mootor seda ei kasuta.</string>
     <string name="core_input_mozc_pack_title">Mozc sõnastik</string>
     <string name="core_input_rime_pack_base_subtitle">Kirjavahemärgid, sümbolid, sõnasagedustabel ning lihtsustatud ja traditsioonilise hiina keele teisendused, mida iga RIME skeem kasutab. Laaditakse alla esimese skeemiga.</string>
@@ -90,6 +100,8 @@
     <string name="core_input_rime_pack_jyutping_title">Jyutping (粵拼)</string>
     <string name="core_input_rime_pack_luna_pinyin_subtitle">RIME-i enda pinyini skeem, koos torkeskeemiga, millega see otsib üles märke.</string>
     <string name="core_input_rime_pack_luna_pinyin_title">Luna Pinyin (朙月拼音)</string>
+    <string name="core_input_zenz_pack_subtitle">zenz-v3.2-xsmall, kana-kanji mudeli närviteisendus töötab. CC BY-SA 4.0, autor Keita Miwa.</string>
+    <string name="core_input_zenz_pack_title">zenz mudel</string>
     <string name="core_input_zinnia_ja_pack_title">Jaapani käekirja mudel</string>
     <string name="core_input_zinnia_pack_subtitle">Tegaki projekti mudel zinnia jaoks – võrguühenduseta käekirjatuvastaja, mis loeb hiina ja jaapani keelt seal, kus ML Kit seda ei tee.</string>
     <string name="core_input_zinnia_zh_hans_pack_title">Lihtsustatud hiina keele käekirjamudel</string>

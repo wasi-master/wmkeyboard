@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
+    <string name="core_content_clip_entity_custom_label">आपका पता लगाना</string>
+    <string name="core_content_clip_entity_custom_tag">मिलान</string>
     <string name="core_content_clip_entity_email_label">ईमेल पता</string>
     <string name="core_content_clip_entity_email_tag">ईमेल</string>
     <string name="core_content_clip_entity_otp_label">वन-टाइम कोड</string>
@@ -131,6 +135,7 @@
     <string name="core_content_selection_macro_chat_mono">मोनो</string>
     <string name="core_content_selection_macro_chat_strike">स्ट्राइक</string>
     <string name="core_content_selection_macro_colour">रंग</string>
+    <string name="core_content_selection_macro_convert_script">लिपि बदलें</string>
     <string name="core_content_selection_macro_copy">कॉपी करें</string>
     <string name="core_content_selection_macro_deepl_write">DeepL Write</string>
     <string name="core_content_selection_macro_digits_latin">अंक</string>
@@ -161,6 +166,7 @@
     <string name="core_content_selection_macro_share">साझा करें</string>
     <string name="core_content_selection_macro_sms">संदेश</string>
     <string name="core_content_selection_macro_snippet">स्निपेट</string>
+    <string name="core_content_selection_macro_stats">गिनती</string>
     <string name="core_content_selection_macro_strip_trackers">ट्रैकर्स हटाएं</string>
     <string name="core_content_selection_macro_switch_script">स्क्रिप्ट बदलें</string>
     <string name="core_content_selection_macro_time_zones">ज़ोन</string>

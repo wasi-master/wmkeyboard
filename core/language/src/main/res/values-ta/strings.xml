@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">கணினியில் AltGr விசை தட்டச்சு செய்யும் எழுத்துக்கள் அதே விசைகளை அழுத்திப் பிடிப்பதன் மூலம் கிடைக்கும்.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">எழுத்துகள் அடுக்கில் நீக்கு விசை இல்லை. பயன்பாடு ஒன்றைச் சேர்த்தது.</string>
     <string name="core_lang_repair_enter_key_added">எழுத்துகள் அடுக்கில் என்டர் விசை இல்லை. ஆப்ஸ் ஒன்றைச் சேர்த்தது.</string>
     <string name="core_lang_repair_field_key_deleted">%1$s அடுக்கிலிருந்து ஒரு பேனல் கூறுகளை ஆப்ஸ் நீக்கியது. கூறுகள் பேனல் தளவமைப்பில் மட்டுமே செயல்படும்.</string>
+    <string name="core_lang_repair_group_bad_name">எழுத்து குழு %1$s ஆனது எழுத்துகள், இலக்கங்கள், _ மற்றும் - தவிர பிற எழுத்துகளைக் கொண்ட பெயரைக் கொண்டுள்ளது. பயன்பாடு அதை அகற்றியது.</string>
+    <string name="core_lang_repair_group_empty">எழுத்து குழு %1$s இல் எழுத்துகள் இல்லை. பயன்பாடு அதை அகற்றியது.</string>
+    <string name="core_lang_repair_group_trimmed">எழுத்து குழு %1$s இல் %2$d எழுத்துக்கள் இருந்தன. பயன்பாடு முதல் %3$d ஐ வைத்திருக்கிறது.</string>
+    <string name="core_lang_repair_groups_trimmed">தளவமைப்பில் %1$d எழுத்துக் குழுக்கள் இருந்தன. பயன்பாடு முதல் %2$d ஐ வைத்திருக்கிறது.</string>
     <string name="core_lang_repair_key_letters_anchored">%1$s அடுக்கில் உள்ள ஒரு விசை %2$s-ஐக் குறிக்கிறது. ஆப்ஸ் அதை %3$s எனத் தட்டச்சு செய்ய வைத்தது.</string>
     <string name="core_lang_repair_key_letters_dropped">%1$s லேயரில் உள்ள ஒரு கீ, %2$s என்பதை அது குறிக்கும் எழுத்துகளாகப் பட்டியலிட்டுள்ளது. அவை எழுத்துகள் அல்ல என்பதால், ஆப்ஸ் அதை ஒரு சாதாரண கீயாக மாற்றியது.</string>
     <string name="core_lang_repair_key_span_clamped">%1$s லேயரில் உள்ள ஒரு விசை %2$d வரிசைகளை உள்ளடக்கியது. ஆப்ஸ் அதை %3$d ஆக மாற்றியது.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">%1$s அடுக்கில் உள்ள ஒரு வரிசையில் %2$d விசை இருந்தது. ஆப்ஸ் முதல் %3$d விசைகளை வைத்திருக்கிறது.</item>
         <item quantity="other">%1$s அடுக்கில் உள்ள ஒரு வரிசையில் %2$d விசைகள் இருந்தன. ஆப்ஸ் முதல் %3$d விசைகளை வைத்திருக்கிறது.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">%1$s அடுக்கில் உள்ள சில கூடுதல் வரிசைப் பக்கங்கள் அகற்றப்பட்டன. அவற்றின் வரிசை போய்விட்டது, உயரமான விசையைக் கொண்டுள்ளது, அல்லது பக்கத்தில் விசைகள் இல்லை.</string>
     <string name="core_lang_repair_row_scaled">%1$s லேயரில் உள்ள ஒரு வரிசை %2$s அலகுகள் அகலமாக இருந்தது. வரிசை பொருந்துவதற்காக ஆப் விசைகளைச் சிறியதாக்கியது.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s லேயரில் %2$d வரிசை இருந்தது. ஆப்ஸ் முதல் %3$d வரியை மட்டும் வைத்திருக்கிறது.</item>
         <item quantity="other">%1$s லேயரில் %2$d வரிசைகள் இருந்தன. ஆப்ஸ் முதல் %3$d வரிசைகளை மட்டும் வைத்திருக்கிறது.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">தட்டச்சு விதி %1$d இல் %2$s உள்ளது, இது எந்தக் குழுவையும் பெயரிடவில்லை. ஆப்ஸ் இந்த விதியை நீக்கியது.</string>
+    <string name="core_lang_repair_rule_empty">தட்டச்சு விதி %1$d இல் மாதிரி எதுவும் இல்லை. செயலி அதை நீக்கிவிட்டது.</string>
+    <string name="core_lang_repair_rule_no_slot">தட்டச்சு விதி %1$d %2$s ஐ மீண்டும் எழுதுகிறது, அதன் மாதிரி பொருந்தவில்லை. செயலி விதியை அகற்றியது.</string>
+    <string name="core_lang_repair_rule_set_unknown">இந்தப் பயன்பாட்டின் பதிப்பில் %1$s என்ற விதித் தொகுதி இல்லை. பயன்பாடு அதை லேஅவுட்டிலிருந்து அகற்றியது.</string>
+    <string name="core_lang_repair_rule_too_long">தட்டச்சு விதி %1$d ஆனது %2$d க்கும் மேற்பட்ட எழுத்துக்களைப் பொருத்தியுள்ளது. ஆப்ஸ் அதை அகற்றிவிட்டது.</string>
+    <string name="core_lang_repair_rule_uneven_map">தட்டச்சு விதி %1$d %2$s-ஐ மேப் செய்கிறது, மேலும் முதல் குழுவில் இரண்டாவது குழுவை விட குறைவான எழுத்துக்கள் உள்ளன. செயலி இந்த விதியை நீக்கியுள்ளது.</string>
+    <string name="core_lang_repair_rule_unknown_group">தட்டச்சு விதி %1$d ஆனது தளவமைப்பில் இல்லாத %2$s குழுவைப் பயன்படுத்துகிறது. செயலி இந்த விதியை நீக்கியது.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">தளஅமைப்பில் %1$d தட்டச்சு விதி இருந்தது. ஆப்ஸ் முதல் %2$d-ஐ வைத்திருக்கிறது.</item>
+        <item quantity="other">தளஅமைப்பில் %1$d தட்டச்சு விதிகள் இருந்தன. ஆப்ஸ் முதல் %2$d-ஐ வைத்திருக்கிறது.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">எழுத்துக்கள் அடுக்கில் ஸ்பேஸ் கீ இல்லை. ஆப் அதைச் சேர்த்துள்ளது.</string>
     <string name="core_lang_repair_unknown_key_deleted">%1$s லேயரில் உள்ள ஒரு கீயை ஆப் நீக்கிவிட்டது. அதன் செயல் \"%2$s\" அறியப்படவில்லை.</string>

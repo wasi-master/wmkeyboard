@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_plugins_error_action_missing">ಆ ಪ್ಲಗಿನ್‌ನಲ್ಲಿ ಆ ಕ್ರಿಯೆಯು ಇನ್ನು ಮುಂದೆ ಇಲ್ಲ.</string>
+    <string name="core_plugins_error_no_preview">ಈ ಪ್ಲಗಿನ್ ಈ ಫೈಲ್ ಅನ್ನು ತೋರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="core_plugins_error_no_render">ಈ ಪ್ಲಗಿನ್ ಯಾವುದೇ render() ಕಾರ್ಯವನ್ನು ಹೊಂದಿಲ್ಲ.</string>
     <string name="core_plugins_error_no_transform">ಈ ಪ್ಲಗಿನ್ ಯಾವುದೇ transform() ಕಾರ್ಯವನ್ನು ಹೊಂದಿಲ್ಲ.</string>
     <string name="core_plugins_error_not_installed">ಆ ಪ್ಲಗಿನ್ ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿಲ್ಲ.</string>
     <string name="core_plugins_error_not_ready">ಪ್ಲಗ್‌ಇನ್‌ಗಳು ಇನ್ನೂ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿವೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="core_plugins_error_preview_unreadable">ಫೈಲ್ ಅನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="core_plugins_error_provider_too_long">ಪ್ಲಗಿನ್‌ನ ಉತ್ತರವು ತುಂಬಾ ದೀರ್ಘವಾಗಿದೆ.</string>
+    <string name="core_plugins_error_provider_unreadable">ಪ್ಲಗಿನ್‌ನ ಉತ್ತರವನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="core_plugins_error_runtime_failed_online">ಪ್ಲಗಿನ್ ರನ್‌ಟೈಮ್ ಡೌನ್‌ಲೋಡ್ ಆಗಿಲ್ಲ. ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="core_plugins_error_script_failed">ಸ್ಕ್ರಿಪ್ಟ್ ವಿಫಲವಾಗಿದೆ.</string>
     <string name="core_plugins_error_script_missing">ಆ ಪ್ಲಗಿನ್‌ಗಾಗಿ ಸ್ಕ್ರಿಪ್ಟ್ ಕಾಣೆಯಾಗಿದೆ.</string>
     <string name="core_plugins_error_turned_off">ಆ ಪ್ಲಗಿನ್ ಅನ್ನು ಆಫ್ ಮಾಡಲಾಗಿದೆ.</string>
@@ -33,6 +40,7 @@
     <string name="core_plugins_permission_network_local_warning">ಈ ಪ್ಲಗಿನ್ ನಿಮ್ಮ ಸ್ಥಳೀಯ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿರುವ ಸರ್ವರ್‌ಗೆ ಸಂಪರ್ಕಿಸಬಹುದು: 192.168.1.20 ನಂತಹ ವಿಳಾಸ, ಒಂದು ಪದದ ಹೆಸರು ಅಥವಾ .local, .lan ಅಥವಾ .home.arpa ನಲ್ಲಿ ಕೊನೆಗೊಳ್ಳುವ ಹೆಸರು. ಇದು ಅಲ್ಲಿ ಪ್ಲೇನ್ http ಅನ್ನು ಬಳಸಬಹುದು, ಮತ್ತು ಪ್ಲೇನ್ http ನಲ್ಲಿ ಆ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿರುವ ಬೇರೆ ಯಾರಾದರೂ ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಮತ್ತು ಟೋಕನ್‌ಗಳು ಸೇರಿದಂತೆ ಕಳುಹಿಸಿದ್ದನ್ನು ಓದಬಹುದು.</string>
     <string name="core_plugins_permission_network_warning">ಈ ಪ್ಲಗಿನ್ ಇದು ಪಟ್ಟಿ ಮಾಡುವ ವೆಬ್‌ಸೈಟ್‌ಗಳಿಗೆ ಡೇಟಾವನ್ನು ಕಳುಹಿಸಬಹುದು ಮತ್ತು ಆ ವೆಬ್‌ಸೈಟ್‌ಗಳು ನಿಮ್ಮ IP ವಿಳಾಸವನ್ನು ನೋಡಬಹುದು. ನೀವು ಪ್ಲಗಿನ್‌ಗೆ ಏನು ನೀಡುತ್ತೀರೋ, ಅದನ್ನು ಅದು ಅಲ್ಲಿಗೆ ಕಳುಹಿಸಬಹುದು.</string>
     <string name="core_plugins_permission_notifications_label">ಅಧಿಸೂಚನೆಗಳನ್ನು ತೋರಿಸಿ</string>
+    <string name="core_plugins_permission_previews_label">ಅದನ್ನು ತೋರಿಸಲು ಕೀಬೋರ್ಡ್‌ನ ಫೈಲ್ ಮ್ಯಾನೇಜರ್‌ನಲ್ಲಿ ನೀವು ಅದರೊಂದಿಗೆ ತೆರೆಯುವ ಫೈಲ್ ಅನ್ನು ಓದಿ</string>
     <string name="core_plugins_permission_reminders_label">ನೀವು ನಿಗದಿಪಡಿಸಿದ ಸಮಯದಲ್ಲಿ ಜ್ಞಾಪನೆಗಳನ್ನು ತೋರಿಸಿ</string>
     <string name="core_plugins_permission_scan_label">ಕೀಬೋರ್ಡ್‌ನ QR ಕೋಡ್ ಮತ್ತು ಪಠ್ಯ ಸ್ಕ್ಯಾನರ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
     <string name="core_plugins_permission_selection_label">ಅದರ ಕ್ರಿಯೆಗಳಲ್ಲಿ ಒಂದನ್ನು ನೀವು ಟ್ಯಾಪ್ ಮಾಡಿದಾಗ, ನೀವು ಆಯ್ಕೆ ಮಾಡುವ ಪಠ್ಯವನ್ನು ಬದಲಾಯಿಸಿ</string>
@@ -46,12 +54,16 @@
     <string name="core_plugins_reject_actions_need_selection">“%1$s” ಆಯ್ಕೆಮಾಡಿದ ಪಠ್ಯಕ್ಕಾಗಿ ಕ್ರಿಯೆಗಳನ್ನು ಸೇರಿಸುತ್ತದೆ ಆದರೆ ಅದನ್ನು ಬದಲಾಯಿಸಲು ಅನುಮತಿಯನ್ನು ಕೇಳುವುದಿಲ್ಲ.</string>
     <string name="core_plugins_reject_archive_too_large">\"%1$s\" ಇದು %2$d KB ಗಿಂತ ದೊಡ್ಡದಾಗಿದೆ.</string>
     <string name="core_plugins_reject_bad_action_id">\"%1$s\" ಕ್ರಿಯೆಯ ಐಡಿ ಕಾಣೆಯಾಗಿದೆ, ಪುನರಾವರ್ತನೆಯಾಗಿದೆ ಅಥವಾ ಮಾನ್ಯವಾಗಿಲ್ಲ. ಕ್ರಿಯೆಯ ಐಡಿಯು 32 ವರೆಗಿನ ಲೋವರ್‌ಕೇಸ್ ಅಕ್ಷರಗಳು, ಸಂಖ್ಯೆಗಳು, ಡ್ಯಾಶ್‌ಗಳು ಮತ್ತು ಅಂಡರ್‌ಸ್ಕೋರ್‌ಗಳನ್ನು ಹೊಂದಿರುತ್ತದೆ.</string>
+    <string name="core_plugins_reject_bad_converter">“%1$s” ಇದು ತೆಗೆದುಕೊಳ್ಳುವ ಫೈಲ್ ಪ್ರಕಾರಗಳಿಲ್ಲದೆ, ಅದು ಮಾಡುವ ವಿಸ್ತರಣೆಯಿಲ್ಲದೆ ಅಥವಾ ಸ್ವಿಚ್‌ಗಳು ಅಥವಾ ಆಯ್ಕೆಗಳಲ್ಲದ ಆಯ್ಕೆಗಳೊಂದಿಗೆ ಫೈಲ್ ಪರಿವರ್ತಕವನ್ನು ನೀಡುತ್ತದೆ.</string>
     <string name="core_plugins_reject_bad_encoding">“%1$s” ಮಾನ್ಯವಾದ UTF-8 ಪಠ್ಯವಲ್ಲದ ಸ್ಕ್ರಿಪ್ಟ್ ಅನ್ನು ಹೊಂದಿದೆ.</string>
     <string name="core_plugins_reject_bad_host">“%2$s” WM ಕೀಬೋರ್ಡ್‌ನ ಈ ಆವೃತ್ತಿಯು ಅನುಮತಿಸಲು ಸಾಧ್ಯವಿಲ್ಲದ ವೆಬ್‌ಸೈಟ್ ಅನ್ನು ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ: “%1$s”. ವೆಬ್‌ಸೈಟ್‌ಗಳು api.example.com ಅಥವಾ *.example.com ನಂತಹ ಹೆಸರುಗಳಾಗಿವೆ.</string>
     <string name="core_plugins_reject_bad_id">ಈ ಪ್ಲಗಿನ್ ಮಾನ್ಯವಲ್ಲದ ಐಡಿಯನ್ನು ಹೊಂದಿದೆ. ಐಡಿಯು 3 ರಿಂದ 64 ಅಕ್ಷರಗಳ ಉದ್ದವಿರಬೇಕು. ಐಡಿಯು ಸಣ್ಣ ಅಕ್ಷರಗಳು, ಸಂಖ್ಯೆಗಳು, ಚುಕ್ಕೆಗಳು, ಡ್ಯಾಶ್‌ಗಳು ಮತ್ತು ಅಂಡರ್‌ಸ್ಕೋರ್‌ಗಳನ್ನು ಹೊಂದಿರಬಹುದು.</string>
     <string name="core_plugins_reject_bad_locale">“%1$s” ಕೀಬೋರ್ಡ್ ಓದಲು ಸಾಧ್ಯವಾಗದ ಅನುವಾದ ಫೈಲ್ ಅನ್ನು ಹೊಂದಿದೆ: %2$s. locales/ ಅಡಿಯಲ್ಲಿರುವ ಪ್ರತಿಯೊಂದು ಫೈಲ್ bn.json ಅಥವಾ pt-BR.json ನಂತಹ ಭಾಷಾ ಟ್ಯಾಗ್ ಆಗಿರಬೇಕು, ಇದು ಗರಿಷ್ಠ 64 KB ಪಠ್ಯದ JSON ಆಬ್ಜೆಕ್ಟ್ ಅನ್ನು ಹೊಂದಿದೆ.</string>
     <string name="core_plugins_reject_bad_module">“%1$s” WM ಕೀಬೋರ್ಡ್‌ನ ಈ ಆವೃತ್ತಿಯು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗದ ಫೈಲ್ ಅನ್ನು ಹೊಂದಿದೆ.</string>
+    <string name="core_plugins_reject_bad_preview">“%1$s” ಐಡಿ ಅಥವಾ ಫೈಲ್ ಪ್ರಕಾರಗಳಿಲ್ಲದೆ ಫೈಲ್ ಮುನ್ನೋಟವನ್ನು ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ, ಒಂದನ್ನು ಪುನರಾವರ್ತಿಸುತ್ತದೆ ಅಥವಾ 16 ಕ್ಕಿಂತ ಹೆಚ್ಚು ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ.</string>
+    <string name="core_plugins_reject_bad_provider">“%1$s” ಈ ಆವೃತ್ತಿಗೆ ತಿಳಿದಿಲ್ಲದ ಪಟ್ಟಿಗಾಗಿ ಒದಗಿಸುವವರನ್ನು ನೀಡುತ್ತದೆ, ಒಂದನ್ನು ಪುನರಾವರ್ತಿಸುತ್ತದೆ ಅಥವಾ ಎಂಟಕ್ಕಿಂತ ಹೆಚ್ಚು ನೀಡುತ್ತದೆ.</string>
     <string name="core_plugins_reject_bad_setting">“%1$s” ಅದರ ಕೀ ಅಥವಾ ಲೇಬಲ್ ಅನ್ನು ಹೊಂದಿಲ್ಲದ ಸೆಟ್ಟಿಂಗ್ ಅನ್ನು ಹೊಂದಿದೆ, ಕೀಯನ್ನು ಪುನರಾವರ್ತಿಸುತ್ತದೆ ಅಥವಾ ಈ ಆವೃತ್ತಿಯು ಚಿತ್ರಿಸಲು ಸಾಧ್ಯವಾಗದ ಪ್ರಕಾರವನ್ನು ಹೊಂದಿದೆ.</string>
+    <string name="core_plugins_reject_bad_syntax">\"%1$s\" ಈ ಆವೃತ್ತಿಗೆ ಓದಲು ಸಾಧ್ಯವಾಗದ ಸಿಂಟ್ಯಾಕ್ಸ್ ಬಣ್ಣವನ್ನು ಸೇರಿಸುತ್ತದೆ: ಫೈಲ್ ಪ್ರಕಾರಗಳಿಲ್ಲದ ವ್ಯಾಕರಣ, ಕಂಪೈಲ್ ಆಗದ ಅಭಿವ್ಯಕ್ತಿ, ಅಥವಾ 16 ಕ್ಕಿಂತ ಹೆಚ್ಚು.</string>
     <string name="core_plugins_reject_bad_tool">“%1$s” ಇದು ಮಾನ್ಯವಲ್ಲದ ಟೂಲ್ ಕೀವರ್ಡ್ ಅನ್ನು ಹೊಂದಿದೆ. ಕೀವರ್ಡ್ 16 ಸಣ್ಣ ಅಕ್ಷರಗಳು ಮತ್ತು ಸಂಖ್ಯೆಗಳನ್ನು ಒಳಗೊಂಡಿರಬಹುದು.</string>
     <string name="core_plugins_reject_empty_script">“%1$s” ಖಾಲಿ ಸ್ಕ್ರಿಪ್ಟ್ ಅನ್ನು ಹೊಂದಿದೆ.</string>
     <string name="core_plugins_reject_lua">“%1$s” Lua ನಿಂದ ಬರೆಯಲ್ಪಟ್ಟಿದೆ, ಅದನ್ನು WM ಕೀಬೋರ್ಡ್ ಇನ್ನು ಮುಂದೆ ಚಾಲನೆ ಮಾಡುವುದಿಲ್ಲ. ಇದರ ಪೈಥಾನ್ ಆವೃತ್ತಿಯನ್ನು ಹುಡುಕಿ.</string>
@@ -62,6 +74,8 @@
     <string name="core_plugins_reject_no_version">“%1$s” ಇದು ಯಾವ ಆವೃತ್ತಿಯೆಂದು ಹೇಳುತ್ತಿಲ್ಲ.</string>
     <string name="core_plugins_reject_nothing_to_show">“%1$s” ಯಾವುದೇ ಪ್ಯಾನೆಲ್ ಮತ್ತು ಯಾವುದೇ ಕ್ರಿಯೆಗಳನ್ನು ಹೊಂದಿಲ್ಲ, ಆದ್ದರಿಂದ ಇದು ಮಾಡಲು ಏನೂ ಇಲ್ಲ.</string>
     <string name="core_plugins_reject_permission_needs_api_5">“%2$s” ಯು “%1$s” ಅನ್ನು ಕೇಳುತ್ತದೆ, ಇದನ್ನು API 5 ಗಾಗಿ ಬರೆಯಲಾದ ಪ್ಲಗಿನ್‌ಗಳು ಮಾತ್ರ ಬಳಸಬಹುದು.</string>
+    <string name="core_plugins_reject_previews_need_permission">“%1$s” ಫೈಲ್ ಮುನ್ನೋಟಗಳನ್ನು ತೋರಿಸುತ್ತದೆ ಆದರೆ ಮುನ್ನೋಟಗಳ ಅನುಮತಿಯನ್ನು ಕೇಳುವುದಿಲ್ಲ.</string>
+    <string name="core_plugins_reject_previews_permission_unused">“%1$s” ಪೂರ್ವವೀಕ್ಷಣೆಗಳ ಅನುಮತಿಯನ್ನು ಕೇಳುತ್ತದೆ ಆದರೆ ಯಾವುದೇ ಫೈಲ್ ಪೂರ್ವವೀಕ್ಷಣೆಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡುವುದಿಲ್ಲ.</string>
     <string name="core_plugins_reject_script_too_large">“%1$s” ಸ್ಕ್ರಿಪ್ಟ್ %2$d KB ಗಿಂತ ದೊಡ್ಡದಾಗಿದೆ.</string>
     <string name="core_plugins_reject_selection_without_actions">“%1$s” ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ಪಠ್ಯವನ್ನು ಬದಲಾಯಿಸಲು ಕೇಳುತ್ತದೆ ಆದರೆ ಯಾವುದೇ ಕ್ರಿಯೆಗಳನ್ನು ಸೇರಿಸುವುದಿಲ್ಲ.</string>
     <string name="core_plugins_reject_too_many_actions">“%1$s” 16 ಕ್ಕಿಂತ ಹೆಚ್ಚು ಕ್ರಿಯೆಗಳನ್ನು ಸೇರಿಸುತ್ತದೆ.</string>
@@ -95,12 +109,15 @@
     <string name="core_plugins_ui_repair_bad_image">ಚಿತ್ರವನ್ನು ಸೆಳೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಚಿತ್ರಗಳು ಪ್ಲಗಿನ್‌ನ ಸ್ವಂತ ಫೈಲ್‌ಗಳು, https ವಿಳಾಸಗಳು ಅಥವಾ ಬೈಟ್‌ಗಳಿಂದ ಬರುತ್ತವೆ.</string>
     <string name="core_plugins_ui_repair_no_type">ವಿಜೆಟ್ ಅದು ಯಾವ ರೀತಿಯದ್ದು ಎಂದು ಹೇಳಿಲ್ಲ.</string>
     <string name="core_plugins_ui_repair_not_a_widget">ವಿಜೆಟ್ ಪಟ್ಟಿಯು ವಿಜೆಟ್ ಅಲ್ಲದ ಯಾವುದನ್ನೋ ಒಳಗೊಂಡಿದೆ.</string>
+    <string name="core_plugins_ui_repair_preview_only">\"%1$s\" ಫೈಲ್ ಪೂರ್ವವೀಕ್ಷಣೆಯಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.</string>
     <string name="core_plugins_ui_repair_tabs_no_pages">ಟ್ಯಾಬ್ ಸ್ಟ್ರಿಪ್‌ನಲ್ಲಿ ಯಾವುದೇ ಪುಟಗಳಿಲ್ಲ.</string>
     <string name="core_plugins_ui_repair_text_budget">ಈ ಪ್ಲಗಿನ್ ತುಂಬಾ ಹೆಚ್ಚು ಪಠ್ಯವನ್ನು ಸೆಳೆಯಲು ಕೇಳಿದೆ. ಅಪ್ಲಿಕೇಶನ್ ಕೆಲವನ್ನು ಬಿಟ್ಟುಬಿಟ್ಟಿದೆ.</string>
     <string name="core_plugins_ui_repair_text_shortened">ಕೆಲವು ಪಠ್ಯವು ತುಂಬಾ ಉದ್ದವಾಗಿದ್ದರಿಂದ ಅದನ್ನು ತೋರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಆ್ಯಪ್ ಅದನ್ನು ಚಿಕ್ಕದಾಗಿಸಿದೆ.</string>
     <string name="core_plugins_ui_repair_too_deep">ಕೆಲವು ವಿಜೆಟ್‌ಗಳು ತುಂಬಾ ಆಳವಾಗಿ ನೆಸ್ಟ್ ಆಗಿದ್ದರಿಂದ ಅವುಗಳನ್ನು ಪ್ರದರ್ಶಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="core_plugins_ui_repair_too_many_columns">ಕೋಷ್ಟಕವು ತೋರಿಸಿರುವ %1$d ಕ್ಕಿಂತ ಹೆಚ್ಚು ಕಾಲಮ್‌ಗಳನ್ನು ಹೊಂದಿದೆ.</string>
     <string name="core_plugins_ui_repair_too_many_options">ಮೊದಲ %1$d ಆಯ್ಕೆಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.</string>
     <string name="core_plugins_ui_repair_too_many_points">ಚಾರ್ಟ್‌ನಲ್ಲಿ ಬಹಳಷ್ಟು ಬಿಂದುಗಳಿವೆ. ಮೊದಲ %1$d ಮಾತ್ರ ಚಿತ್ರಿಸಲಾಗಿದೆ.</string>
+    <string name="core_plugins_ui_repair_too_many_rows">ಕೋಷ್ಟಕವು ತೋರಿಸಲಾದ %1$d ಗಿಂತ ಹೆಚ್ಚಿನ ಸಾಲುಗಳನ್ನು ಹೊಂದಿದೆ.</string>
     <string name="core_plugins_ui_repair_too_many_series">ಚಾರ್ಟ್ ತುಂಬಾ ಸಾಲುಗಳನ್ನು ಹೊಂದಿದೆ. ಮೊದಲ %1$d ಅನ್ನು ಮಾತ್ರ ಚಿತ್ರಿಸಲಾಗಿದೆ.</string>
     <string name="core_plugins_ui_repair_too_many_shapes">ಒಂದು ಡ್ರಾಯಿಂಗ್‌ನಲ್ಲಿ ತುಂಬಾ ಆಕಾರಗಳಿವೆ. ಮೊದಲ %1$d ಮಾತ್ರ ಡ್ರಾ ಮಾಡಲಾಗಿದೆ.</string>
     <string name="core_plugins_ui_repair_too_many_tabs">ಮೊದಲ %1$d ಟ್ಯಾಬ್‌ಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸಲಾಗಿದೆ.</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">أنهى مزود الذكاء الاصطناعي الاستجابة بخطأ</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" ليس واحداً من: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" ليست لغة يعرفها المترجم. استخدم رمز لغة مثل en أو bn أو fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" ليست وحدة يعرفها المحول.</string>
     <string name="ftools_ai_tool_weather_no_place">لم يتم تحديد مكان، ولم يحفظ المستخدم أي مكان في أداة الطقس. اسأل المستخدم عن المكان الذي يقصده.</string>
+    <string name="ftools_mcp_auth_no_pkce">خدمة تسجيل الدخول لهذا الخادم لا توفر تسجيل الدخول الآمن (PKCE) الذي تحتاجه لوحة المفاتيح.</string>
+    <string name="ftools_mcp_auth_no_registration">خدمة تسجيل الدخول لهذا الخادم تقبل التطبيقات المسجلة مسبقًا فقط. إذا كانت تمنح الرموز أو المفاتيح، أضف واحدًا كرأس (header) بدلاً من ذلك.</string>
+    <string name="ftools_mcp_auth_no_server">يطلب هذا الخادم تسجيل الدخول، ولكن تعذر العثور على خدمة تسجيل الدخول الخاصة به.</string>
+    <string name="ftools_mcp_auth_not_needed">لم يطلب هذا الخادم تسجيل الدخول. إذا كان يتطلب رمزاً أو مفتاحاً، فيرجى إضافته كرأس ترويسة.</string>
+    <string name="ftools_mcp_confirm_title">الخادم يطلب</string>
     <string name="ftools_mcp_declined">لم يسمح المستخدم بهذا الاستدعاء. لا تستدعِ هذه الأداة مرة أخرى في هذه الإجابة. أجب بدونها، واذكر ما لم تتمكن من فعله.</string>
     <string name="ftools_mcp_empty">تم تشغيل الأداة ولم ترسل أي شيء.</string>
+    <string name="ftools_mcp_error_needs_input">طلب الخادم مزيداً من المدخلات، ولا يمكن للوحة المفاتيح تقديمها بعد.</string>
     <string name="ftools_mcp_error_no_version">يستخدم هذا الخادم إصداراً من MCP أحدث مما تعرفه لوحة المفاتيح.</string>
     <string name="ftools_mcp_error_not_mcp">لم يستجب هذا العنوان كخادم MCP. تحقق من العنوان والنوع.</string>
     <string name="ftools_mcp_error_server">أرسل الخادم خطأ: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">يتطلب هذا الخادم تسجيل الدخول، ولا يمكن للوحة المفاتيح القيام بذلك بعد. إذا كان الخادم يصدر رموزاً أو مفاتيح، فأضف واحداً منها كرأس.</string>
+    <string name="ftools_mcp_input_question">الأداة %1$s تحتاج إلى مزيد من المعلومات من المستخدم قبل أن تتمكن من الانتهاء.\n\n      %2$s\n\n      اطلب هذا من المستخدم في إجابتك، ولا تقم بملئه بنفسك. بمجرد أن يجيبوا، اتصل بـ %1$s مرة أخرى مع نفس الوسائط بالإضافة إلى \"_mcp_input\": %3$s، مع إجاباتهم بدلاً من القيم. إذا قالوا لا، ضع \"decline\" بدلاً من الكائن.</string>
     <string name="ftools_mcp_omitted">[أرسلت الأداة أيضاً محتوى لا يمكنك قراءته هنا: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">فتح صفحة للخادم</string>
     <string name="ftools_mcp_reason_declined">لم تسمح بذلك</string>
     <string name="ftools_mcp_reason_stopped">توقف قبل أن يبدأ</string>
     <string name="ftools_mcp_reason_tool_error">أبلغت الأداة عن خطأ</string>
+    <string name="ftools_mcp_sampling_title">يطلب الخادم من ذكائك الاصطناعي الكتابة</string>
     <string name="ftools_mcp_stopped">تم إلغاء الطلب قبل تشغيله.</string>
     <string name="ftools_mcp_tool_error">أبلغت الأداة عن خطأ: %1$s</string>
     <string name="ftools_mcp_truncated">[تستمر الإجابة بعد هذه النقطة وتم قصها]</string>

@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_voice_download_http_error">हगिंग फेस सर्व्हरने फाईल पाठवली नाही. एरर कोड HTTP %1$s आहे.</string>
     <string name="core_voice_download_interrupted_error">डाउनलोड दरम्यान कनेक्शन थांबले. जिथून थांबले होते तिथून सुरू ठेवण्यासाठी पुन्हा प्रयत्न करा.</string>
     <string name="core_voice_download_space_error">तुमच्या डिव्हाइसवर पुरेशी स्टोरेज नाही. तुम्हाला आधी सुमारे %1$s MB मोकळी करावी लागेल.</string>
+    <string name="core_voice_library_failed_online">कीबोर्डचा ऑफलाइन व्हॉइस टायपिंग भाग डाउनलोड झाला नाही. कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.</string>
     <string name="core_voice_model_base_eu_body">हे मॉडेल तुम्ही ज्या भाषेत टाईप करता तीच भाषा वापरते, ४० भाषांच्या मॉडेलप्रमाणेच. यात फक्त युरोपियन भाषांचा समावेश आहे, त्यामुळे डाउनलोड आकार लहान आहे.</string>
     <string name="core_voice_model_base_multi_body">हे मॉडेल अचूकता आणि गती यांचा समतोल राखते. हे व्हिस्परला माहित असलेल्या प्रत्येक भाषेला कव्हर करते. जर स्मॉल मॉडेल खूप धीमे असेल तर हे निवडा.</string>
     <string name="core_voice_model_base_world_body">हे मॉडेल अंदाजाऐवजी तुम्ही टाईप करता ती भाषा वापरते. लहान वाक्ये अधिक विश्वासार्ह होतात. जेव्हा याच्या यादीत तुमची भाषा असेल तेव्हा ती निवडा.</string>

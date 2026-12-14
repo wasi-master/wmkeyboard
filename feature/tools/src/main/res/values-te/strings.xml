@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI ప్రొవైడర్ ప్రతిస్పందనను ఎర్రర్‌తో ముగించింది</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" అనేది వీటిలో ఒకటి కాదు: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" అనేది ట్రాన్స్‌లేటర్‌కు తెలియని భాష. en, bn లేదా fr వంటి భాషా కోడ్‌ను ఉపయోగించండి.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" అనేది కన్వర్టర్‌కు తెలిసిన యూనిట్ కాదు.</string>
     <string name="ftools_ai_tool_weather_no_place">ఏ ప్రదేశం ఇవ్వబడలేదు మరియు వినియోగదారు వాతావరణ సాధనంలో దేనినీ సేవ్ చేయలేదు. వినియోగదారు ఏ ప్రదేశం గురించి మాట్లాడుతున్నారో అడగండి.</string>
+    <string name="ftools_mcp_auth_no_pkce">కీబోర్డ్‌కు అవసరమైన సురక్షిత సైన్-ఇన్ (PKCE)ని ఈ సర్వర్ సైన్-ఇన్ సేవ అందించదు.</string>
+    <string name="ftools_mcp_auth_no_registration">ఈ సర్వర్ సైన్-ఇన్ సేవ ముందుగా దానితో నమోదు చేయబడిన యాప్‌లను మాత్రమే తీసుకుంటుంది. ఇది టోకెన్‌లు లేదా కీలను ఇస్తే, బదులుగా హెడర్‌గా ఒకదాన్ని జోడించండి.</string>
+    <string name="ftools_mcp_auth_no_server">ఈ సర్వర్ సైన్-ఇన్‌ని అడుగుతుంది, కానీ దాని సైన్-ఇన్ సేవ కనుగొనబడలేదు.</string>
+    <string name="ftools_mcp_auth_not_needed">ఈ సర్వర్ సైన్-ఇన్ కోరలేదు. దీనికి టోకెన్ లేదా కీ కావాలంటే, దాన్ని హెడర్‌గా జోడించండి.</string>
+    <string name="ftools_mcp_confirm_title">సర్వర్ అడుగుతోంది</string>
     <string name="ftools_mcp_declined">వినియోగదారు ఈ కాల్‌ను అనుమతించలేదు. ఈ సమాధానంలో ఈ సాధనాన్ని మళ్ళీ పిలవకండి. దాని లేకుండా సమాధానం ఇవ్వండి మరియు మీరు ఏమి చేయలేకపోయారో చెప్పండి.</string>
     <string name="ftools_mcp_empty">టూల్ రన్ అయ్యింది కానీ ఏమీ తిరిగి పంపలేదు.</string>
+    <string name="ftools_mcp_error_needs_input">సర్వర్ మరిన్ని ఇన్‌పుట్‌లను కోరింది, మరియు కీబోర్డ్ ఇంకా వాటిని ఇవ్వలేదు.</string>
     <string name="ftools_mcp_error_no_version">ఈ సర్వర్ కీబోర్డ్‌కు తెలిసిన దానికంటే కొత్త వెర్షన్ MCPని ఉపయోగిస్తోంది.</string>
     <string name="ftools_mcp_error_not_mcp">ఈ చిరునామా MCP సర్వర్ లాగా స్పందించలేదు. చిరునామా మరియు రకాన్ని తనిఖీ చేయండి.</string>
     <string name="ftools_mcp_error_server">సర్వర్ ఒక లోపాన్ని పంపింది: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">ఈ సర్వర్‌కు మీరు సైన్ ఇన్ అవ్వాలి, మరియు కీబోర్డ్ ఇంకా అలా చేయలేదు. సర్వర్ టోకెన్‌లు లేదా కీలను ఇస్తే, ఒకదాన్ని హెడర్‌గా జోడించండి.</string>
+    <string name="ftools_mcp_input_question">%1$s సాధనం ముగించడానికి ముందు వినియోగదారు నుండి మరిన్ని వివరాలు అవసరం.\n\n      %2$s\n\n      మీ సమాధానంలో దీన్ని వినియోగదారుని అడగండి మరియు మీరే దాన్ని పూరించవద్దు. వారు సమాధానం ఇచ్చిన తర్వాత, విలువలకు బదులుగా వారి సమాధానాలతో కూడిన అదే వాదనలతో పాటు \"_mcp_input\": %3$sతో %1$sని మళ్లీ కాల్ చేయండి. ఒకవేళ వారు వద్దు అంటే, ఆబ్జెక్ట్‌కు బదులుగా \"decline\" అని పెట్టండి.</string>
     <string name="ftools_mcp_omitted">[ఈ టూల్ మీరు ఇక్కడ చదవలేని కంటెంట్‌ను కూడా పంపింది: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">సర్వర్ కోసం ఒక పేజీని తెరవండి</string>
     <string name="ftools_mcp_reason_declined">మీరు దీనిని అనుమతించలేదు</string>
     <string name="ftools_mcp_reason_stopped">రన్ అవ్వకముందే ఆగిపోయింది</string>
     <string name="ftools_mcp_reason_tool_error">టూల్ ఒక లోపాన్ని నివేదించింది</string>
+    <string name="ftools_mcp_sampling_title">సర్వర్ మీ AIని వ్రాయమని అడుగుతుంది</string>
     <string name="ftools_mcp_stopped">కాల్ రన్ అవ్వకముందే రద్దు చేయబడింది.</string>
     <string name="ftools_mcp_tool_error">టూల్ ఒక లోపాన్ని నివేదించింది: %1$s</string>
     <string name="ftools_mcp_truncated">[సమాధానం ఈ పాయింట్ దాటి కొనసాగుతుంది మరియు కత్తిరించబడింది]</string>

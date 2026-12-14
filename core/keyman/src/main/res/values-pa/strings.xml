@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <plurals name="core_keyman_diagonal_flicks_dropped">
         <item quantity="one">ਐਪ ਨੇ %1$d ਡਾਇਗਨਲ ਫਲਿੱਕ ਹਟਾ ਦਿੱਤਾ ਹੈ। ਇਹ ਕੀਬੋਰਡ ਸਿਰਫ਼ ਉੱਪਰ, ਹੇਠਾਂ, ਖੱਬੇ ਅਤੇ ਸੱਜੇ ਫਲਿੱਕ ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੈ।</item>

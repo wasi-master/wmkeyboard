@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_lang_foreign_desktop_altgr_on_hold">ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ AltGr ಕೀ ಟೈಪ್ ಮಾಡುವ ಅಕ್ಷರಗಳು ಅದೇ ಕೀಗಳನ್ನು ಒತ್ತಿ ಹಿಡಿದಾಗ ಬರುತ್ತವೆ.</string>
     <plurals name="core_lang_foreign_desktop_dead_keys">
@@ -153,6 +155,10 @@
     <string name="core_lang_repair_delete_key_added">ಅಕ್ಷರಗಳ ಲೇಯರ್‌ನಲ್ಲಿ ಡಿಲೀಟ್ ಕೀ ಇರಲಿಲ್ಲ. ಆಪ್ ಒಂದನ್ನು ಸೇರಿಸಿದೆ.</string>
     <string name="core_lang_repair_enter_key_added">ಅಕ್ಷರಗಳ ಲೇಯರ್‌ನಲ್ಲಿ ಎಂಟರ್ ಕೀ ಇರಲಿಲ್ಲ. ಆ್ಯಪ್ ಒಂದನ್ನು ಸೇರಿಸಿದೆ.</string>
     <string name="core_lang_repair_field_key_deleted">ಆ್ಯಪ್ %1$s ಲೇಯರ್‌ನಿಂದ ಪ್ಯಾನಲ್ ಘಟಕವನ್ನು ಅಳಿಸಿದೆ. ಘಟಕಗಳು ಪ್ಯಾನಲ್ ಲೇಔಟ್‌ನಲ್ಲಿ ಮಾತ್ರ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತವೆ.</string>
+    <string name="core_lang_repair_group_bad_name">%1$s ಅಕ್ಷರ ಗುಂಪಿನಲ್ಲಿ ಅಕ್ಷರಗಳು, ಅಂಕಿಗಳು, _ ಮತ್ತು - ಹೊರತುಪಡಿಸಿ ಇತರ ಅಕ್ಷರಗಳನ್ನು ಒಳಗೊಂಡಿರುವ ಹೆಸರಿದೆ. ಅಪ್ಲಿಕೇಶನ್ ಅದನ್ನು ತೆಗೆದುಹಾಕಿದೆ.</string>
+    <string name="core_lang_repair_group_empty">%1$s ಅಕ್ಷರ ಗುಂಪಿನಲ್ಲಿ ಯಾವುದೇ ಅಕ್ಷರಗಳಿಲ್ಲ. ಅಪ್ಲಿಕೇಶನ್ ಅದನ್ನು ತೆಗೆದುಹಾಕಿದೆ.</string>
+    <string name="core_lang_repair_group_trimmed">%1$s ಅಕ್ಷರ ಗುಂಪು %2$d ಅಕ್ಷರಗಳನ್ನು ಹೊಂದಿದೆ. ಆ್ಯಪ್ ಮೊದಲ %3$d ಅನ್ನು ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ.</string>
+    <string name="core_lang_repair_groups_trimmed">ಲೇಔಟ್ %1$d ಅಕ್ಷರ ಗುಂಪುಗಳನ್ನು ಹೊಂದಿದೆ. ಅಪ್ಲಿಕೇಶನ್ ಮೊದಲ %2$d ಅನ್ನು ಇರಿಸಿಕೊಳ್ಳುತ್ತದೆ.</string>
     <string name="core_lang_repair_key_letters_anchored">%1$s ಲೇಯರ್‌ನಲ್ಲಿರುವ ಕೀ %2$s ಅನ್ನು ಸೂಚಿಸುತ್ತದೆ. ಆ್ಯಪ್ ಅದನ್ನು %3$s ಎಂದು ಟೈಪ್ ಮಾಡುವಂತೆ ಮಾಡಿದೆ.</string>
     <string name="core_lang_repair_key_letters_dropped">%1$s ಲೇಯರ್‌ನಲ್ಲಿರುವ ಕೀಲಿಯು %2$s ಅನ್ನು ಅದು ಪ್ರತಿನಿಧಿಸುವ ಅಕ್ಷರಗಳೆಂದು ಪಟ್ಟಿ ಮಾಡಿದೆ. ಅವು ಅಕ್ಷರಗಳಲ್ಲ, ಆದ್ದರಿಂದ ಅಪ್ಲಿಕೇಶನ್ ಅದನ್ನು ಸಾಮಾನ್ಯ ಕೀಲಿಯನ್ನಾಗಿ ಮಾಡಿದೆ.</string>
     <string name="core_lang_repair_key_span_clamped">%1$s ಲೇಯರ್‌ನಲ್ಲಿರುವ ಕೀಲಿಯು %2$d ಸಾಲುಗಳನ್ನು ಆವರಿಸಿದೆ. ಅಪ್ಲಿಕೇಶನ್ ಅದನ್ನು %3$d ಸಾಲುಗಳನ್ನು ಆವರಿಸುವಂತೆ ಮಾಡಿದೆ.</string>
@@ -164,10 +170,22 @@
         <item quantity="one">%1$s ಪದರದ ಒಂದು ಸಾಲಿನಲ್ಲಿ %2$d ಕೀ ಇತ್ತು. ಅಪ್ಲಿಕೇಶನ್ ಮೊದಲ %3$d ಅನ್ನು ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ.</item>
         <item quantity="other">%1$s ಪದರದ ಒಂದು ಸಾಲಿನಲ್ಲಿ %2$d ಕೀಗಳಿದ್ದವು. ಅಪ್ಲಿಕೇಶನ್ ಮೊದಲ %3$d ಅನ್ನು ಉಳಿಸಿಕೊಳ್ಳುತ್ತದೆ.</item>
     </plurals>
+    <string name="core_lang_repair_row_pages_dropped">%1$s ಪದರದ ಕೆಲವು ಹೆಚ್ಚುವರಿ ಸಾಲಿನ ಪುಟಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ಅವುಗಳ ಸಾಲು ಹೋಗಿದೆ, ಎತ್ತರದ ಕೀಯನ್ನು ಹೊಂದಿದೆ ಅಥವಾ ಪುಟದಲ್ಲಿ ಯಾವುದೇ ಕೀಲಿಗಳಿಲ್ಲ.</string>
     <string name="core_lang_repair_row_scaled">%1$s ಲೇಯರ್‌ನಲ್ಲಿನ ಒಂದು ಸಾಲು %2$s ಯೂನಿಟ್‌ಗಳಷ್ಟು ಅಗಲವಾಗಿತ್ತು. ಸಾಲು ಹೊಂದಿಕೊಳ್ಳುವಂತೆ ಅಪ್ಲಿಕೇಶನ್ ಕೀಗಳನ್ನು ಚಿಕ್ಕದಾಗಿಸಿದೆ.</string>
     <plurals name="core_lang_repair_rows_trimmed">
         <item quantity="one">%1$s ಲೇಯರ್ %2$d ಸಾಲನ್ನು ಹೊಂದಿತ್ತು. ಅಪ್ಲಿಕೇಶನ್ ಮೊದಲ %3$d ಅನ್ನು ಇರಿಸುತ್ತದೆ.</item>
         <item quantity="other">%1$s ಲೇಯರ್ %2$d ಸಾಲುಗಳನ್ನು ಹೊಂದಿತ್ತು. ಅಪ್ಲಿಕೇಶನ್ ಮೊದಲ %3$d ಅನ್ನು ಇರಿಸುತ್ತದೆ.</item>
+    </plurals>
+    <string name="core_lang_repair_rule_bad_placeholder">ಟೈಪಿಂಗ್ ನಿಯಮ %1$d ಇದು %2$s ಅನ್ನು ಹೊಂದಿದೆ, ಇದು ಯಾವುದೇ ಗುಂಪನ್ನು ಹೆಸರಿಸುವುದಿಲ್ಲ. ಅಪ್ಲಿಕೇಶನ್ ಈ ನಿಯಮವನ್ನು ತೆಗೆದುಹಾಕಿದೆ.</string>
+    <string name="core_lang_repair_rule_empty">ಟೈಪಿಂಗ್ ನಿಯಮ %1$d ಯಾವುದೇ ಮಾದರಿಯನ್ನು ಹೊಂದಿಲ್ಲ. ಅಪ್ಲಿಕೇಶನ್ ಅದನ್ನು ತೆಗೆದುಹಾಕಿದೆ.</string>
+    <string name="core_lang_repair_rule_no_slot">ಟೈಪಿಂಗ್ ನಿಯಮ %1$d ಯು %2$s ಅನ್ನು ಮರುಬರೆಯುತ್ತದೆ, ಆದರೆ ಅದರ ಪ್ಯಾಟರ್ನ್ ಅದಕ್ಕೆ ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ. ಅಪ್ಲಿಕೇಶನ್ ಈ ನಿಯಮವನ್ನು ತೆಗೆದುಹಾಕಿದೆ.</string>
+    <string name="core_lang_repair_rule_set_unknown">ಆ್ಯಪ್‌ನ ಈ ಆವೃತ್ತಿಯು %1$s ಎಂಬ ಯಾವುದೇ ನಿಯಮ ಸಮೂಹವನ್ನು ಹೊಂದಿಲ್ಲ. ಆ್ಯಪ್ ಅದನ್ನು ಲೇಔಟ್‌ನಿಂದ ತೆಗೆದುಹಾಕಿದೆ.</string>
+    <string name="core_lang_repair_rule_too_long">ಟೈಪಿಂಗ್ ನಿಯಮ %1$d %2$d ಕ್ಕಿಂತ ಹೆಚ್ಚು ಅಕ್ಷರಗಳನ್ನು ಹೊಂದಿದೆ. ಅಪ್ಲಿಕೇಶನ್ ಅದನ್ನು ತೆಗೆದುಹಾಕಿದೆ.</string>
+    <string name="core_lang_repair_rule_uneven_map">ಟೈಪಿಂಗ್ ನಿಯಮ %1$d %2$s ಅನ್ನು ಮ್ಯಾಪ್ ಮಾಡುತ್ತದೆ, ಮತ್ತು ಮೊದಲ ಗುಂಪು ಎರಡನೆಯದಕ್ಕಿಂತ ಕಡಿಮೆ ಅಕ್ಷರಗಳನ್ನು ಹೊಂದಿದೆ. ಅಪ್ಲಿಕೇಶನ್ ನಿಯಮವನ್ನು ತೆಗೆದುಹಾಕಿದೆ.</string>
+    <string name="core_lang_repair_rule_unknown_group">ಟೈಪಿಂಗ್ ನಿಯಮ %1$d ಯು %2$s ಗುಂಪನ್ನು ಬಳಸುತ್ತದೆ, ಇದು ಲೇಔಟ್‌ನಲ್ಲಿ ಇಲ್ಲ. ಅಪ್ಲಿಕೇಶನ್ ನಿಯಮವನ್ನು ತೆಗೆದುಹಾಕಿದೆ.</string>
+    <plurals name="core_lang_repair_rules_trimmed">
+        <item quantity="one">ಲೇಔಟ್ %1$d ಟೈಪಿಂಗ್ ನಿಯಮವನ್ನು ಹೊಂದಿದೆ. ಅಪ್ಲಿಕೇಶನ್ ಮೊದಲ %2$d ಅನ್ನು ಇರಿಸಿಕೊಳ್ಳುತ್ತದೆ.</item>
+        <item quantity="other">ಲೇಔಟ್ %1$d ಟೈಪಿಂಗ್ ನಿಯಮಗಳನ್ನು ಹೊಂದಿದೆ. ಅಪ್ಲಿಕೇಶನ್ ಮೊದಲ %2$d ಅನ್ನು ಇರಿಸಿಕೊಳ್ಳುತ್ತದೆ.</item>
     </plurals>
     <string name="core_lang_repair_space_key_added">ಅಕ್ಷರಗಳ ಲೇಯರ್‌ನಲ್ಲಿ ಸ್ಪೇಸ್ ಕೀ ಇರಲಿಲ್ಲ. ಆ್ಯಪ್ ಒಂದನ್ನು ಸೇರಿಸಿದೆ.</string>
     <string name="core_lang_repair_unknown_key_deleted">ಆ್ಯಪ್ %1$s ಲೇಯರ್‌ನಲ್ಲಿರುವ ಕೀಲಿಯನ್ನು ಅಳಿಸಿದೆ. ಅದರ ಕ್ರಿಯೆ \"%2$s\" ತಿಳಿದಿಲ್ಲ.</string>

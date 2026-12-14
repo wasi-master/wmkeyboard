@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI வழங்குநர் பிழையுடன் பதிலை முடித்துவிட்டார்</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" என்பது இவற்றில் ஒன்று அல்ல: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" என்பது மொழிபெயர்ப்பாளருக்குத் தெரியாத மொழி. en, bn அல்லது fr போன்ற மொழி குறியீட்டைப் பயன்படுத்தவும்.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" என்பது கன்வெர்ட்டருக்குத் தெரியாத அலகு.</string>
     <string name="ftools_ai_tool_weather_no_place">எந்த இடமும் குறிப்பிடப்படவில்லை, மேலும் பயனர் வானிலை கருவியில் எதையும் சேமிக்கவில்லை. பயனர் எந்த இடத்தைக் குறிப்பிடுகிறார் என்று கேட்கவும்.</string>
+    <string name="ftools_mcp_auth_no_pkce">இந்தச் சேவையகத்தின் உள்நுழைவுச் சேவை, விசைப்பலகைக்குத் தேவையான பாதுகாப்பான உள்நுழைவை (PKCE) வழங்கவில்லை.</string>
+    <string name="ftools_mcp_auth_no_registration">இந்தச் சேவையகத்தின் உள்நுழைவுச் சேவை அதனுடன் முன்கூட்டியே பதிவுசெய்யப்பட்ட செயலிகளை மட்டுமே ஏற்கும். இது டோக்கன்கள் அல்லது விசைகளைக் கொடுத்தால், அதற்குப் பதிலாக ஒரு தலைப்பாக ஒன்றைச் சேர்க்கவும்.</string>
+    <string name="ftools_mcp_auth_no_server">இந்தச் சேவையகம் உள்நுழைவைக் கேட்கிறது, ஆனால் அதற்கான உள்நுழைவுச் சேவையைக் கண்டறிய முடியவில்லை.</string>
+    <string name="ftools_mcp_auth_not_needed">இந்தச் சர்வர் உள்நுழைவைக் கேட்கவில்லை. அதற்கு டோக்கன் அல்லது கீ தேவைப்பட்டால், அதை ஒரு தலைப்பாக (header) சேர்க்கவும்.</string>
+    <string name="ftools_mcp_confirm_title">சேவையகம் கேட்கிறது</string>
     <string name="ftools_mcp_declined">பயனர் இந்த அழைப்பை அனுமதிக்கவில்லை. இந்த பதிலில் மீண்டும் இந்தக் கருவியை அழைக்க வேண்டாம். அதைத் தவிர்த்துப் பதிலளிக்கவும், உங்களால் எதைச் செய்ய முடியவில்லை என்பதைக் குறிப்பிடவும்.</string>
     <string name="ftools_mcp_empty">கருவி இயங்கியது, ஆனால் எதையும் திருப்பி அனுப்பவில்லை.</string>
+    <string name="ftools_mcp_error_needs_input">சர்வர் கூடுதல் உள்ளீட்டைக் கேட்டது, கீபோர்டால் அதை இன்னும் வழங்க முடியவில்லை.</string>
     <string name="ftools_mcp_error_no_version">இந்தச் சேவையகம் விசைப்பலகைக்குத் தெரிந்ததை விட புதிய பதிப்பிலான MCP-ஐப் பயன்படுத்துகிறது.</string>
     <string name="ftools_mcp_error_not_mcp">இந்த முகவரி MCP சர்வர் போல பதிலளிக்கவில்லை. முகவரியையும் வகையையும் சரிபார்க்கவும்.</string>
     <string name="ftools_mcp_error_server">சர்வர் பிழையை அனுப்பியது: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">இந்தச் சேவையகத்திற்கு நீங்கள் உள்நுழைய வேண்டும், விசைப்பலகையால் இன்னும் அதைச் செய்ய முடியாது. சேவையகம் டோக்கன்கள் அல்லது சாவிகளை வழங்கினால், அதை தலைப்பாக (header) சேர்க்கவும்.</string>
+    <string name="ftools_mcp_input_question">கருவி %1$s முடிப்பதற்கு முன்பு பயனரிடமிருந்து கூடுதல் தகவல் தேவைப்படுகிறது.\n\n      %2$s\n\n      உங்கள் பதிலில் இதைக் பயனரிடம் கேளுங்கள், நீங்களாகவே அதை நிரப்ப வேண்டாம். அவர்கள் பதிலளித்ததும், அதே வாதங்கள் மற்றும் மதிப்பீடுகளுக்குப் பதிலாக அவர்களின் பதில்களுடன் \"%3$s\" என்ற ம_உள்ளீடுடன் %1$s ஐ மீண்டும் அழைக்கவும். அவர்கள் வேண்டாம் என்று சொன்னால், பொருளுக்குப் பதிலாக \"மறு\" என்பதை வைக்கவும்.</string>
     <string name="ftools_mcp_omitted">[இந்தக் கருவி நீங்கள் இங்கே படிக்க முடியாத உள்ளடக்கத்தையும் திருப்பி அனுப்பியது: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">சேவையகத்திற்காக ஒரு பக்கத்தைத் திறக்கவும்</string>
     <string name="ftools_mcp_reason_declined">நீங்கள் இதை அனுமதிக்கவில்லை</string>
     <string name="ftools_mcp_reason_stopped">இயங்குவதற்கு முன்பே நிறுத்தப்பட்டது</string>
     <string name="ftools_mcp_reason_tool_error">கருவி ஒரு பிழையைப் புகாரளித்தது</string>
+    <string name="ftools_mcp_sampling_title">எழுத உங்கள் AI-யிடம் சர்வர் கேட்கிறது</string>
     <string name="ftools_mcp_stopped">அழைப்பு இயங்குவதற்கு முன்பே ரத்து செய்யப்பட்டது.</string>
     <string name="ftools_mcp_tool_error">கருவி ஒரு பிழையைப் புகாரளித்தது: %1$s</string>
     <string name="ftools_mcp_truncated">[பதில் இந்த இடத்தைத் தாண்டித் தொடர்கிறது மற்றும் துண்டிக்கப்பட்டது]</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_intel_imagegen_module_error">贴纸生成引擎下载失败。请检查连接，然后重试。</string>
     <string name="core_intel_languagetool_error_account">LanguageTool 未接受该用户名和 API 密钥 (HTTP %1$d)。</string>
@@ -20,33 +22,59 @@
     <string name="core_intel_llm_engine_error_memory">模型内存不足或运行失败。请选择较小的模型。</string>
     <string name="core_intel_llm_engine_error_npu">模型在 NPU 上运行失败。下次尝试将使用 GPU 或 CPU。对于模型的 NPU 版本，过长的文本可能会导致运行失败。</string>
     <string name="core_intel_llm_engine_error_npu_build_only">您的手机上仅有此模型的 NPU 版本，且只能由 NPU 运行。请将计算方式设置为 NPU，或在设置中下载模型的标准版本。</string>
+    <string name="core_intel_llm_engine_error_npu_neuron">此模型的 NPU 构建版本未能在您的手机上启动。它是为 MediaTek 的 Neuron %1$s 制作的，而此手机的 NPU 运行的是 Neuron %2$s，因此无法在此处的 NPU 上运行。要在 GPU 或 CPU 上使用此模型，请在设置中下载其标准版本。</string>
     <string name="core_intel_llm_engine_error_npu_no_standard">该模型的 NPU 版本未能在您的手机上启动。要在 GPU 或 CPU 上使用该模型，请在设置中下载其标准版本。</string>
     <string name="core_intel_llm_engine_error_npu_runtime_missing">键盘的 NPU 部分未就绪。如果正在下载，请稍后再试。若要立即使用 GPU 或 CPU，请在设置中下载标准版模型。</string>
+    <string name="core_intel_llm_engine_error_npu_standard_hint">若要立即使用 GPU 或 CPU，请在设置中下载该模型的标准版本。</string>
     <string name="core_intel_llm_engine_error_template">无法读取该模型的聊天模板。请尝试该模型的另一个 GGUF 文件。</string>
     <string name="core_intel_llm_engine_error_too_long">文本对于此模型来说太长了。请使用较短的文本，或在设置中增加上下文大小。</string>
     <string name="core_intel_llm_engine_error_vision">此模型无法读取图片。Gemma 4 可以。</string>
+    <string name="core_intel_llm_litert_unavailable">此内部版本仅运行 GGUF 模型。请在“设备端 AI”下选择 GGUF 模型。</string>
     <string name="core_intel_llm_llama_missing">此版本无法运行 GGUF 模型：缺少 llama.cpp 组件。</string>
+    <string name="core_intel_llm_model_deepseek_r1_15b_subtitle">一个基于 DeepSeek R1 推理能力训练的小型模型。它在回答前会进行思考，这使得它在快速重写时速度较慢。</string>
     <string name="core_intel_llm_model_gemma3_1b_subtitle">上一代的小型 Gemma 模型。它具有良好的质量和 4K token 的上下文。</string>
     <string name="core_intel_llm_model_gemma3_270m_subtitle">来自 Google 的最小 Gemma 模型。它在所有设备上运行速度都很快。</string>
     <string name="core_intel_llm_model_gemma4_e2b_subtitle">最新的 Gemma 版本。它能在您的设备上提供顶级的质量。</string>
     <string name="core_intel_llm_model_gemma4_e4b_subtitle">最大的模型。它的书写效果最好，但需要功能强大的设备。</string>
     <string name="core_intel_llm_model_gguf_gemma3_1b_subtitle">上一代的小型 Gemma 模型。此文件不需要 Hugging Face 令牌。</string>
+    <string name="core_intel_llm_model_gguf_lfm25_12b_subtitle">Liquid AI 专为手机打造的模型。它响应迅速，且在其尺寸范围内具有出色的文本创作能力。</string>
+    <string name="core_intel_llm_model_gguf_lfm25_350m_subtitle">Liquid AI 的最小模型。它在基础设备上运行速度快，适合进行简短的重写。</string>
     <string name="core_intel_llm_model_gguf_llama32_1b_subtitle">Meta 的小型 Llama 模型。它能写出清晰的英语，并能很好地遵循指令。</string>
+    <string name="core_intel_llm_model_gguf_minicpm_v47_1b_subtitle">一个可以读取图片以及截图中文字的小型模型。其图片读取器本身是一个较大的下载项。</string>
+    <string name="core_intel_llm_model_gguf_ministral3_3b_subtitle">Mistral 的小型模型。它在欧洲语言中书写流畅，并且可以读取图片。需要高端设备。</string>
     <string name="core_intel_llm_model_gguf_qwen25_vl_3b_subtitle">能很好地读取图片和截图，包括其中的文字。需要高端设备。其许可仅允许研究用途。</string>
     <string name="core_intel_llm_model_gguf_qwen3_17b_subtitle">一款在回答前会进行思考的近期中型模型。需要中端设备。</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_2b_subtitle">一个更小的 Qwen3-VL。它可以在中端设备上读取图片和截图。</string>
+    <string name="core_intel_llm_model_gguf_qwen3_vl_4b_subtitle">能够读取图片、截图及其中的文字，且表达能力出色。需要高性能设备。</string>
     <string name="core_intel_llm_model_gguf_smollm2_360m_subtitle">小巧且快速。适合在基础设备上进行快速重写。</string>
     <string name="core_intel_llm_model_gguf_smolvlm_500m_subtitle">一个可以读取图片的小型模型。它可以描述图片，但经常无法正确识别截图中的文字。</string>
     <string name="core_intel_llm_model_nemotron_bolt_e4b_subtitle">NVIDIA 对 Gemma 4 E4B 的重新训练，用于遵循指令和使用工具。仅支持文本，且需要性能强大的设备。</string>
+    <string name="core_intel_llm_model_phi4_mini_subtitle">微软的小型 Phi 模型。就其体量而言，它的写作和推理能力都很出色，但需要性能强劲的设备。</string>
     <string name="core_intel_llm_model_qwen25_05b_subtitle">一种通用模型，仍适用于基础设备。</string>
     <string name="core_intel_llm_model_qwen25_15b_subtitle">明显比 1B 以下的模型更智能。它需要中端设备。</string>
     <string name="core_intel_llm_model_qwen3_06b_subtitle">一款近期推出的小型模型。其质量与其尺寸相比非常出色。</string>
     <string name="core_intel_llm_model_smollm2_135m_subtitle">非常小巧且快速。适合快速重写，但推理能力有限。</string>
     <string name="core_intel_llm_module_confirm">Google Play 需要您同意后才能下载键盘的 AI 组件。请打开 WM Keyboard 的设置，它将提示您确认。</string>
     <string name="core_intel_llm_module_downloading">键盘的 AI 组件正在从 Google Play 下载。请稍后再试。</string>
+    <string name="core_intel_llm_module_downloading_sized">键盘的 AI 部分正在下载：%1$s / %2$s。下载完成后请重试。</string>
+    <string name="core_intel_llm_module_failed">Google Play 无法下载键盘的 AI 组件（错误 %1$d）。请检查网络连接和剩余空间，然后重试。GitHub 版本自带此组件，无需通过 Play 下载。</string>
     <string name="core_intel_llm_module_restart">AI 组件安装完成。请关闭并重新打开键盘以使用。</string>
+    <string name="core_intel_llm_quant_q4_0_info">Q4_0：4位，采用最简单的布局。这是骁龙 NPU 可以运行的 4 位文件。在 CPU 或 GPU 上，它的性能略逊于大小差不多的 Q4_K_M。</string>
+    <string name="core_intel_llm_quant_q4_0_qad_info">Q4_0，由 Liquid AI 针对此格式进行训练，因此它比普通的 Q4_0 保留了更多模型质量。这是 Snapdragon NPU 可以运行的 4 位文件。</string>
+    <string name="core_intel_llm_quant_q4_k_m_info">Q4_K_M：4 位量化，在最关键的地方保留了更多细节。在 CPU 和 GPU 上平衡了大小与最佳质量，是常见选择。在 NPU 上进行计算时，它将在 CPU 上运行。</string>
+    <string name="core_intel_llm_quant_q8_0_info">Q8_0：8位，接近原始模型。大小约为 4 位文件的两倍，CPU 运行较慢。骁龙 NPU 可以运行它。</string>
     <string name="core_intel_llm_tier_experimental_label">实验性</string>
     <string name="core_intel_llm_tier_recommended_label">推荐</string>
     <string name="core_intel_llm_tier_untested_label">未测试</string>
+    <string name="core_intel_nano_error_background">Gemini Nano 仅在屏幕前方打开 WM 键盘界面时才会回答。请停留在当前屏幕上，直到回答完成。</string>
+    <string name="core_intel_nano_error_busy">Gemini Nano 正在忙碌。请稍后重试。</string>
+    <string name="core_intel_nano_error_other">Gemini Nano 无法回答（AICore 错误 %1$d）。</string>
+    <string name="core_intel_nano_error_quota">Android 目前限制了 Gemini Nano 回复此应用的次数。请稍后重试。</string>
+    <string name="core_intel_nano_error_space">可用空间不足，无法下载 Gemini Nano。</string>
+    <string name="core_intel_nano_error_too_large">此消息对于 Gemini Nano 来说太长了。请缩短它或开始新聊天。</string>
+    <string name="core_intel_nano_error_unavailable">Gemini Nano 不适用于此手机。</string>
+    <string name="core_intel_nano_error_update">Gemini Nano 需要更新的 Android AICore。请从 Play 商店更新 AICore 后重试。</string>
+    <string name="core_intel_npu_runtime_failed_online">键盘的 NPU 部分未下载。请检查连接后重试。</string>
     <string name="core_intel_ocr_download_error_http">GitHub 服务器未发送文件。错误代码为 HTTP %1$s。</string>
     <string name="core_intel_ocr_download_error_interrupted">下载过程中连接中断。请重试。</string>
     <string name="core_intel_ocr_download_error_mismatch">下载的文件与预期不符。请重试。</string>

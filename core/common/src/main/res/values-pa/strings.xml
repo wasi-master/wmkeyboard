@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">ਸ਼ਾਮਲ ਕਰੋ</string>
     <string name="common_auto">ਆਟੋਮੈਟਿਕ</string>
@@ -46,6 +48,21 @@
     <string name="common_install">ਇੰਸਟਾਲ ਕਰੋ</string>
     <string name="common_installing">ਇੰਸਟਾਲ ਹੋ ਰਿਹਾ ਹੈ...</string>
     <string name="common_loading">ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...</string>
+    <string name="common_module_failed_data_saving">ਡਾਟਾ ਸੇਵਿੰਗ ਨੇ ਇਸ ਲਈ ਲੋੜੀਂਦੇ ਹਿੱਸੇ ਨੂੰ ਡਾਊਨਲੋਡ ਹੋਣ ਤੋਂ ਰੋਕ ਦਿੱਤਾ ਹੈ। Wi-Fi ਉੱਤੇ ਸਵਿਚ ਕਰੋ ਜਾਂ ਡਾਟਾ ਸੇਵਿੰਗ ਬੰਦ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="common_module_failed_github_action">GitHub ਰਿਲੀਜ਼</string>
+    <string name="common_module_failed_no_space">ਇਸ ਲਈ ਲੋੜੀਂਦੇ ਭਾਗ ਨੂੰ ਡਾਊਨਲੋਡ ਕਰਨ ਵੇਲੇ ਫ਼ੋਨ ਵਿੱਚ ਸਪੇਸ ਖਤਮ ਹੋ ਗਈ। ਕੁਝ ਸਪੇਸ ਖਾਲੀ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="common_module_failed_not_in_build">ਇਸ ਬਿਲਡ ਵਿੱਚ ਉਹ ਹਿੱਸਾ ਸ਼ਾਮਲ ਨਹੀਂ ਹੈ ਜਿਸਦੀ ਇਸਨੂੰ ਲੋੜ ਹੈ, ਅਤੇ ਇਸਨੂੰ ਡਾਊਨਲੋਡ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।</string>
+    <string name="common_module_failed_not_on_server">ਇਸ ਲਈ ਲੋੜੀਂਦਾ ਹਿੱਸਾ ਇਸ ਸੰਸਕਰਣ (HTTP %1$s) ਲਈ ਸਰਵਰ \'ਤੇ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਨਾਲ ਕੋਈ ਫ਼ਰਕ ਨਹੀਂ ਪਵੇਗਾ। ਐਪ ਨੂੰ ਅੱਪਡੇਟ ਕਰੋ, ਅਤੇ ਜੇਕਰ ਨਵੀਨਤਮ ਸੰਸਕਰਣ ਵੀ ਇਹੀ ਕਰਦਾ ਹੈ ਤਾਂ ਇਸਦੀ ਰਿਪੋਰਟ ਕਰੋ।</string>
+    <string name="common_module_failed_online">ਇਸ ਲਈ ਲੋੜੀਂਦਾ ਹਿੱਸਾ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਇਆ। ਕਨੈਕਸ਼ਨ ਦੀ ਜਾਂਚ ਕਰੋ, ਫਿਰ ਦوبਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="common_module_failed_play">Google Play ਇਸ ਲਈ ਲੋੜੀਂਦਾ ਹਿੱਸਾ ਡਾਊਨਲੋਡ ਨਹੀਂ ਕਰ ਸਕਿਆ (ਗਲਤੀ %1$s)। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ; ਜੇਕਰ ਇਹ ਅਸਫਲ ਹੁੰਦਾ ਰਹਿੰਦਾ ਹੈ, ਤਾਂ GitHub ਬਿਲਡ ਇਸਨੂੰ Play ਤੋਂ ਬਿਨਾਂ ਡਾਊਨਲੋਡ ਕਰਦਾ ਹੈ।</string>
+    <string name="common_module_failed_play_busy">Google Play WM ਕੀਬੋਰਡ ਲਈ ਕਿਸੇ ਹੋਰ ਡਾਊਨਲੋਡ ਵਿੱਚ ਰੁੱਝਿਆ ਹੋਇਆ ਹੈ (ਗਲਤੀ %1$s)। ਜਦੋਂ ਇਹ ਪੂਰਾ ਹੋ ਜਾਵੇ ਤਾਂ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ; ਸੈਟਿੰਗਾਂ › ਬਾਰੇ › ਸਟੋਰੇਜ › ਪਲੇ ਸਟੋਰ ਮੋਡੀਊਲ ਦਿਖਾਉਂਦੇ ਹਨ ਕਿ ਇਸ ਕੋਲ ਕੀ ਹੈ।</string>
+    <string name="common_module_failed_play_confirm">Google Play ਇਸ ਲਈ ਲੋੜੀਂਦੇ ਹਿੱਸੇ ਨੂੰ ਡਾਊਨਲੋਡ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਤੁਹਾਡੀ ਠੀਕ (OK) ਚਾਹੁੰਦਾ ਹੈ। WM ਕੀਬੋਰਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ ਅਤੇ ਇਹ ਪੁੱਛੇਗਾ।</string>
+    <string name="common_module_failed_play_denied">Google Play ਨੇ ਇੱਥੋਂ ਡਾਊਨਲੋਡ ਕਰਨ ਤੋਂ ਇਨਕਾਰ ਕਰ ਦਿੱਤਾ (ਗਲਤੀ %1$s)। WM ਕੀਬੋਰਡ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ ਅਤੇ ਉੱਥੋਂ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਿੱਥੇ Play ਇਸ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦਾ ਹੈ।</string>
+    <string name="common_module_failed_play_module">Google Play ਕੋਲ ਇਸ ਫ਼ੋਨ \'ਤੇ ਇਸ ਸੰਸਕਰਣ ਲਈ ਲੋੜੀਂਦੇ ਹਿੱਸੇ ਦੀ ਕੋਈ ਕਾਪੀ ਨਹੀਂ ਹੈ (ਗਲਤੀ %1$s), ਇਸ ਲਈ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਨਾਲ ਕੋਈ ਫ਼ਰਕ ਨਹੀਂ ਪਵੇਗਾ। ਪਲੇ ਸਟੋਰ ਤੋਂ WM ਕੀਬੋਰਡ ਨੂੰ ਅੱਪਡੇਟ ਕਰੋ, ਜਾਂ GitHub ਬਿਲਡ ਇੰਸਟਾਲ ਕਰੋ।</string>
+    <string name="common_module_failed_play_not_owned">Google Play ਨੇ ਇਸ ਫ਼ੋਨ \'ਤੇ ਇਸਦੀ ਲੋੜ ਵਾਲੇ ਹਿੱਸੇ ਨੂੰ ਸਥਾਪਤ ਕਰਨ ਤੋਂ ਇਨਕਾਰ ਕਰ ਦਿੱਤਾ (ਗਲਤੀ %1$s)। ਇਹ ਕੁਝ ਫ਼ੋਨਾਂ \'ਤੇ ਹੁੰਦਾ ਹੈ, ਭਾਵੇਂ WM ਕੀਬੋਰਡ ਪਲੇ ਸਟੋਰ ਤੋਂ ਆਇਆ ਹੋਵੇ, ਅਤੇ ਇਹ ਕੋਈ ਅਜਿਹੀ ਚੀਜ਼ ਨਹੀਂ ਹੈ ਜਿਸ ਨੂੰ ਐਪ ਠੀਕ ਕਰ ਸਕੇ। WM ਕੀਬੋਰਡ ਦਾ GitHub ਰੀਲੀਜ਼ ਪਲੇ ਤੋਂ ਬਿਨਾਂ, ਇਹਨਾਂ ਹਿੱਸਿਆਂ ਨੂੰ ਆਪਣੇ ਆਪ ਡਾਊਨਲੋਡ ਕਰਦਾ ਹੈ। Android ਤੁਹਾਨੂੰ ਇਸਨੂੰ ਸਥਾਪਤ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਕਾਪੀ ਨੂੰ ਅਣਇੰਸਟੌਲ ਕਰਨ ਲਈ ਕਹਿ ਸਕਦਾ ਹੈ, ਜਿਸ ਨਾਲ ਤੁਹਾਡਾ ਡੇਟਾ ਮਿਟ ਜਾਂਦਾ ਹੈ, ਇਸ ਲਈ ਬੈਕਅੱਪ ਅਤੇ ਰੀਸਟੋਰ ਵਿੱਚ ਪਹਿਲਾਂ ਬੈਕਅੱਪ ਲਓ। ਇਸਨੂੰ https://github.com/wasi-master/wmkeyboard/releases \'ਤੇ ਪ੍ਰਾਪਤ ਕਰੋ</string>
+    <string name="common_module_failed_play_store_old">ਇਸ ਫ਼ੋਨ \'ਤੇ ਪਲੇ ਸਟੋਰ ਗੁੰਮ ਹੈ, ਬੰਦ ਹੈ ਜਾਂ ਇਸ ਹਿੱਸੇ ਨੂੰ ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ ਬਹੁਤ ਪੁਰਾਣਾ ਹੈ (ਗਲਤੀ %1$s)। ਪਲੇ ਸਟੋਰ ਐਪ ਨੂੰ ਅੱਪਡੇਟ ਕਰੋ ਅਤੇ ਸਾਈਨ ਇਨ ਕਰੋ, ਜਾਂ GitHub ਬਿਲਡ ਇੰਸਟਾਲ ਕਰੋ, ਜਿਸ ਨੂੰ ਪਲੇ ਦੀ ਲੋੜ ਨਹੀਂ ਹੈ।</string>
+    <string name="common_module_failed_server">ਡਾਊਨਲੋਡ ਸਰਵਰ ਨੇ ਇੱਕ ਤਰੁੱਟੀ (HTTP %1$s) ਨਾਲ ਜਵਾਬ ਦਿੱਤਾ। ਕੁਝ ਸਮੇਂ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਜੇਕਰ ਤੁਸੀਂ ਸੈਟਿੰਗਜ਼ › ਗੋਪਨੀਯਤਾ › ਡਾਊਨਲੋਡ ਵਿੱਚ GitHub ਮਿਰਰ ਸੈੱਟ ਕੀਤਾ ਹੈ, ਤਾਂ ਇਸ ਤੋਂ ਬਿਨਾਂ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="common_module_failed_wrong_file">ਇਸ ਲਈ ਲੋੜੀਂਦਾ ਭਾਗ ਡਾਊਨਲੋਡ ਕੀਤਾ ਗਿਆ ਸੀ, ਪਰ ਇਹ अपेक्षित ਫ਼ਾਈਲ ਨਹੀਂ ਸੀ, ਇਸ ਲਈ ਇਸਨੂੰ ਮਿਟਾ ਦਿੱਤਾ ਗਿਆ ਸੀ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। ਜੇਕਰ ਇਹ ਦੁਹਰਾਉਂਦਾ ਹੈ, ਤਾਂ ਸੈਟਿੰਗਾਂ › ਗੋਪਨੀਯਤਾ › ਡਾਊਨਲੋਡ ਵਿੱਚ GitHub ਮਿਰਰ ਨੂੰ ਸਾਫ਼ ਕਰੋ, ਜਾਂ ਕਿਸੇ ਹੋਰ ਨੈੱਟਵਰਕ ਦੀ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="common_more">ਹੋਰ</string>
     <string name="common_next">ਅੱਗੇ</string>
     <string name="common_none">ਕੋਈ ਨਹੀਂ</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">ਡਾਊਨਲੋਡ</string>
     <string name="common_notify_channel_keyboard_body">ਕੀਬੋਰਡ ਦਿਖਾਉਣ ਅਤੇ ਇਸਨੂੰ ਅਨਪਿੰਨ ਕਰਨ ਲਈ ਸ਼ੇਡ ਵਿੱਚ ਇੱਕ ਸਥਾਈ ਐਂਟਰੀ। ਸਿਰਫ਼ ਉਦੋਂ ਜਦੋਂ ਤੁਸੀਂ ਇਸਨੂੰ ਚਾਲੂ ਕਰਦੇ ਹੋ।</string>
     <string name="common_notify_channel_keyboard_title">ਕੀਬੋਰਡ ਕੰਟਰੋਲ</string>
+    <string name="common_notify_channel_missed_body">ਇੱਕ ਅਲਾਰਮ ਜਿਹੜਾ ਵੱਜਿਆ ਪਰ ਉਸਦਾ ਜਵਾਬ ਦੇਣ ਲਈ ਕੋਈ ਨਹੀਂ ਸੀ। ਇਹ ਉਦੋਂ ਤੱਕ ਰਹਿੰਦਾ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸਨੂੰ ਹਟਾ ਨਹੀਂ ਦਿੰਦੇ।</string>
+    <string name="common_notify_channel_missed_title">" ਖੁੰਝੇ ਹੋਏ ਅਲਾਰਮ"</string>
     <string name="common_notify_channel_send_body">ਕੀਬੋਰਡ ਦੇ ਲੁਕੇ ਹੋਣ ਦੌਰਾਨ ਸੈਂਡ ਫਾਈਲਾਂ ਟੂਲ ਦੁਆਰਾ ਇੱਕ ਅਪਲੋਡ ਜਾਂ ਡਾਊਨਲੋਡ ਪੂਰਾ ਹੋ ਗਿਆ ਹੈ, ਕਾਪੀ ਕਰਨ ਲਈ ਲਿੰਕ ਦੇ ਨਾਲ, ਅਤੇ ਇੱਕ ਫਾਈਲ ਜੋ ਨੇੜਲੇ ਡਿਵਾਈਸ ਨੇ ਭੇਜੀ ਹੈ।</string>
     <string name="common_notify_channel_send_title">ਫਾਈਲਾਂ ਭੇਜਣਾ ਅਤੇ ਪ੍ਰਾਪਤ ਕਰਨਾ</string>
+    <string name="common_notify_channel_snoozed_body">ਤੁਹਾਡੇ ਵੱਲੋਂ ਮੁਲਤਵੀ ਕੀਤਾ ਗਿਆ ਅਲਾਰਮ।</string>
+    <string name="common_notify_channel_snoozed_title">ਸਨੂਜ਼ ਕੀਤੇ ਅਲਾਰਮ</string>
     <string name="common_notify_channel_stopwatch_body">ਲaps, ਠਹਿਰਾਉਣ ਅਤੇ ਰੀਸੈਟ ਕਰਨ ਲਈ ਬਟਨਾਂ ਨਾਲ ਸਟੌਪਵਾਚ ਜਦੋਂ ਇਹ ਚੱਲ ਰਹੀ ਹੋਵੇ ਜਾਂ ਵਿਰਾਮ ਕੀਤੀ ਗਈ ਹੋਵੇ।</string>
     <string name="common_notify_channel_stopwatch_title">ਸਟੌਪਵਾਚ</string>
     <string name="common_notify_channel_updates_body">ਇੰਸਟਾਲ ਕਰਨ ਲਈ ਇੱਕ ਨਵਾਂ ਵਰਜਨ, ਇੱਕ ਅਪਡੇਟ ਜੋ ਤੁਹਾਡੇ ਇੰਸਟਾਲ ਕਰਨ ਦੀ ਉਡੀਕ ਕਰ ਰਿਹਾ ਹੈ, ਅਤੇ ਇੱਕ ਵਾਰ ਇੰਸਟਾਲ ਹੋ ਜਾਣ \'ਤੇ ਪੁਸ਼ਟੀ।</string>
@@ -153,6 +174,7 @@
     <string name="common_special_access_split_screen_title">ਸਪਲਿਟ ਸਕ੍ਰੀਨ ਲਈ ਪਹੁੰਚਯੋਗਤਾ ਸੇਵਾ</string>
     <string name="common_special_access_system_buttons_body">ਐਂਡਰਾਇਡ ਕਿਸੇ ਹੋਰ ਐਪ ਨੂੰ ਸਕ੍ਰੀਨਸ਼ਾਟ ਲੈਣ, ਵਾپس ਜਾਣ, ਜਾਂ ਹਾਲ ਹੀ ਦੀਆਂ ਐਪਾਂ, ਐਪ ਡਰਾਵਰ, ਨੋਟੀਫਿਕੇਸ਼ਨ ਸ਼ੇਡ ਜਾਂ ਤੁਰੰਤ ਸੈਟਿੰਗਾਂ ਨੂੰ ਸਿਰਫ਼ ਪਹੁੰਚਯੋਗਤਾ ਸੇਵਾ ਰਾਹੀਂ ਖੋਲ੍ਹਣ ਦੀ ਇਜਾਜ਼ਤ ਦਿੰਦਾ ਹੈ। ਇਸ ਸੇਵਾ ਦੇ ਚਾਲੂ ਹੋਣ ਨਾਲ, ਸਕ੍ਰੀਨਸ਼ਾਟ ਟੂਲ ਅਤੇ ਫਲੋਟਿੰਗ ਬਟਨ ਤੁਹਾਡੇ ਲਈ ਉਹ ਸਿਸਟਮ ਬਟਨ ਦਬਾਉਂਦੇ ਹਨ, ਉਹੀ ਜੋ ਐਂਡਰਾਇਡ ਦੀ ਆਪਣੀ ਨੈਵੀਗੇਸ਼ਨ ਅਤੇ ਸ਼ੇਡ ਕੋਲ ਹਨ। ਸਕ੍ਰੀਨਸ਼ਾਟ ਉੱਥੇ ਸੁਰੱਖਿਅਤ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਜਿੱਥੇ ਹਰ ਸਕ੍ਰੀਨਸ਼ਾਟ ਜਾਂਦਾ ਹੈ। ਇਹ ਸੇਵਾ ਕਿਸੇ ਹੋਰ ਸਮੇਂ ਕੁਝ ਨਹੀਂ ਕਰਦੀ। ਇਹ ਸਕ੍ਰੀਨ ਨੂੰ ਨਹੀਂ ਪੜ੍ਹਦੀ, ਤੁਸੀਂ ਜੋ ਟਾਈਪ ਕਰਦੇ ਹੋ ਉਸਨੂੰ ਨਹੀਂ ਦੇਖਦੀ ਅਤੇ ਕੁਝ ਨਹੀਂ ਰੱਖਦੀ। ਐਂਡਰਾਇਡ ਦੀ ਪਹੁੰਚਯੋਗਤਾ ਸਕ੍ਰੀਨ ਹ ਉਸ ਹਰ ਚੀਜ਼ ਬਾਰੇ ਚੇਤਾਵਨੀ ਦਿੰਦੀ ਹੈ ਜੋ ਇਸ ਤਰ੍ਹਾਂ ਦੀ ਸੇਵਾ ਕਰ ਸਕਦੀ ਹੈ। ਇਹ ਸਿਰਫ਼ ਉਦੋਂ ਸਿਸਟਮ ਬਟਨ ਦਬਾਉਂਦੀ ਹੈ ਜਦੋਂ ਤੁਸੀਂ ਇਸਨੂੰ ਪੁੱਛਦੇ ਹੋ।</string>
     <string name="common_special_access_system_buttons_title">ਸਿਸਟਮ ਬਟਨਾਂ ਲਈ ਅਸੈੱਸਬਿਲਟੀ ਸੇਵਾ</string>
+    <string name="common_special_access_touch_mouse_body">ਟਰੈਕਪੈਡ ਟੂਲ ਦਾ ਮਾਊਸ ਮੋਡ ਐਪ ਉੱਤੇ ਇੱਕ ਪੁਆਇੰਟਰ ਖਿੱਚਦਾ ਹੈ ਅਤੇ ਜਿੱਥੇ ਇਹ ਇਸ਼ਾਰਾ ਕਰਦਾ ਹੈ ਉੱਥੇ ਕਲਿੱਕ ਕਰਦਾ ਹੈ। ਐਂਡਰਾਇਡ ਕਿਸੇ ਹੋਰ ਐਪ ਨੂੰ ਸਿਰਫ਼ ਪਹੁੰਚਯੋਗਤਾ ਸੇਵਾ ਰਾਹੀਂ ਤੁਹਾਡੇ ਲਈ ਸਕ੍ਰੀਨ ਨੂੰ ਛੂਹਣ ਦਿੰਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਕੀਬੋਰਡ ਲਈ ਸ਼ਿਜ਼ੁਕੂ ਜਾਂ ਰੂਟ ਸੈੱਟਅੱਪ ਨਹੀਂ ਕੀਤਾ ਜਾਂਦਾ ਹੈ। ਇਸ ਸੇਵਾ ਦੇ ਚਾਲੂ ਹੋਣ ਨਾਲ, ਟਰੈਕਪੈਡ \'ਤੇ ਕਲਿੱਕ, ਸਕ੍ਰੋਲ ਜਾਂ ਖਿੱਚਣਾ ਪੁਆਇੰਟਰ \'ਤੇ ਟੈਪ, ਸਵਾਈਪ ਜਾਂ ਫੜੀ ਹੋਈ ਛੋਹ ਬਣ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਸੇਵਾ ਕਿਸੇ ਵੀ ਹੋਰ ਸਮੇਂ ਕੁਝ ਨਹੀਂ ਕਰਦੀ। ਇਹ ਸਕ੍ਰੀਨ ਨੂੰ ਨਹੀਂ ਪੜ੍ਹਦੀ, ਇਹ ਨਹੀਂ ਦੇਖਦੀ ਕਿ ਤੁਸੀਂ ਕੀ ਟਾਈਪ ਕਰਦੇ ਹੋ ਅਤੇ ਕੁਝ ਨਹੀਂ ਰੱਖਦੀ: ਕੀਬੋਰਡ ਪਹਿਲਾਂ ਹੀ ਜਾਣਦਾ ਹੈ ਕਿ ਇਸਦਾ ਆਪਣਾ ਪੁਆਇੰਟਰ ਕਿੱਥੇ ਹੈ। ਐਂਡਰਾਇਡ ਦੀ ਪਹੁੰਚਯੋਗਤਾ ਸਕ੍ਰੀਨ ਹਰ ਉਸ ਚੀਜ਼ ਬਾਰੇ ਚੇਤਾਵਨੀ ਦਿੰਦੀ ਹੈ ਜੋ ਇਸ ਤਰ੍ਹਾਂ ਦੀ ਸੇਵਾ ਕਰ ਸਕਦੀ ਹੈ। ਇਹ ਸਿਰਫ਼ ਸਕ੍ਰੀਨ ਨੂੰ ਉੱਥੇ ਛੂਹਦਾ ਹੈ ਜਿੱਥੇ ਤੁਸੀਂ ਇਸ਼ਾਰਾ ਕਰਦੇ ਹੋ, ਜਦੋਂ ਤੁਸੀਂ ਕਲਿੱਕ ਕਰਦੇ ਹੋ।</string>
     <string name="common_special_access_usage_body">ਵਰਤੋਂ ਪਹੁੰਚ ਦੇ ਨਾਲ, ਕੀਬੋਰਡ ਰਿਕਾਰਡ ਕਰਦਾ ਹੈ ਕਿ ਜਦੋਂ ਤੁਸੀਂ ਕੁਝ ਕਾਪੀ ਕੀਤਾ ਸੀ ਤਾਂ ਕਿਹੜੀ ਐਪ ਸਾਹਮਣੇ ਸੀ। ਜਦੋਂ ਤੁਸੀਂ ਕਲਿੱਪ ਨੂੰ ਦਬਾ ਕੇ ਰੱਖਦੇ ਹੋ ਤਾਂ ਇਹ ਉਹ ਐਪ ਦਿਖਾਉਂਦਾ ਹੈ। ਕੀਬੋਰਡ ਸਿਰਫ਼ ਕਾਪੀ ਕਰਨ ਦੇ ਸਮੇਂ ਹੀ ਸਾਹਮਣੇ ਵਾਲੀ ਐਪ ਨੂੰ ਪੜ੍ਹਦਾ ਹੈ। ਇਹ ਤੁਹਾਡਾ ਇਤਿਹਾਸ ਜਾਂ ਕਿਸੇ ਐਪ ਵਿੱਚ ਤੁਹਾਡਾ ਸਮਾਂ ਨਹੀਂ ਪੜ੍ਹਦਾ। ਕੀਬੋਰਡ ਜਵਾਬ ਨੂੰ ਕਲਿੱਪ ਦੇ ਨਾਲ, ਸਿਰਫ਼ ਤੁਹਾਡੀ ਡਿਵਾਈਸ \'ਤੇ ਰੱਖਦਾ ਹੈ। ਤੁਹਾਡੀ ਐਪ ਵਰਤੋਂ ਬਾਰੇ ਕੁਝ ਵੀ ਤੁਹਾਡੀ ਡਿਵਾਈਸ ਤੋਂ ਬਾਹਰ ਨਹੀਂ ਜਾਂਦਾ। ਸੈਟਿੰਗ ਵਿਕਲਪਿਕ ਹੈ। ਇਹ ਉਦੋਂ ਤੱਕ ਬੰਦ ਰਹਿੰਦੀ ਹੈ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ ਇਸਨੂੰ ਚਾਲੂ ਨਹੀਂ ਕਰਦੇ।</string>
     <string name="common_special_access_usage_title">ਕਲਿੱਪਬੋਰਡ ਸਰੋਤ ਐਪਾਂ ਲਈ ਵਰਤੋਂ ਪਹੁੰਚ</string>
     <string name="common_type_setting_value_desc">%1$s ਲਈ ਇੱਕ ਮੁੱਲ ਟਾਈਪ ਕਰੋ</string>

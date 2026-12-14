@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="core_settings_ai_provider_compatible_label">Otro servicio</string>
     <string name="core_settings_ai_provider_on_device_label">En tu dispositivo</string>
@@ -60,6 +62,8 @@
     <string name="core_settings_glide_lookahead_confident_label">Cuando esté seguro</string>
     <string name="core_settings_glide_lookahead_eager_label">Ansioso</string>
     <string name="core_settings_glide_lookahead_off_label">Desactivado</string>
+    <string name="core_settings_glide_pause_letters_alternates_label">Mantener pulsadas las letras</string>
+    <string name="core_settings_glide_pause_letters_flicks_label">Deslizar letras</string>
     <string name="core_settings_glide_picker_any_doubt_label">Cualquier duda</string>
     <string name="core_settings_glide_picker_close_calls_label">Llamadas cercanas</string>
     <string name="core_settings_glide_picker_every_pause_label">Cada pausa</string>

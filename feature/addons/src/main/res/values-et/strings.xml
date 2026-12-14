@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Kas joonistada emotikonid sellega nüüd?</string>
     <string name="faddons_apply_icon_pack_question">Kas kasutada selle ikoone nüüd klaviatuuril?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">See lisandmoodul on suurem kui selle tüübi jaoks lubatud %1$d MB piirang.</string>
     <string name="faddons_error_no_words">Rakendus ei suutnud sellest failist ühtegi sõna lugeda.</string>
     <string name="faddons_error_not_a_plugin">See fail ei ole WM-klaviatuuri plugin.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">%1$d mall jäeti välja. Selle fail puudub pakist või sellel puudub tekstikiht.</item>
+        <item quantity="other">%1$d malli jäeti välja. Nende failid puuduvad pakist või neil puudub tekstikiht.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">See sõnastik ei ütle, millise keele jaoks see on.</string>
     <string name="faddons_install_error_dictionary_not_saved">Rakendus ei suutnud sõnastikku salvestada.</string>
+    <string name="faddons_install_error_dyn_pack_failed">Rakendus ei saanud dünaamiliste kleebiste pakki salvestada.</string>
     <string name="faddons_install_error_icon_pack_unreadable">Rakendus ei suutnud ikoonipaketti lugeda.</string>
     <string name="faddons_install_error_keywords_no_language">See pakk ei ütle, millise keele jaoks see on.</string>
     <string name="faddons_install_error_keywords_not_saved">Rakendus ei suutnud märksõnade pakki salvestada.</string>
     <string name="faddons_install_error_keywords_too_large">See märksõnapakk on importimiseks liiga suur.</string>
+    <string name="faddons_install_error_no_dyn_templates">See fail ei sisalda dünaamilisi kleebisemalle. Mall on tekstikihiga Lottie animatsioon.</string>
     <string name="faddons_install_error_no_keywords">Rakendus ei suutnud sellest failist ühtegi emotikoni märksõna lugeda.</string>
     <string name="faddons_install_error_no_stickers">Rakendus ei suutnud sellest pakist ühtegi kleebist lugeda. %1$s</string>
     <string name="faddons_install_error_not_a_layout">See fail ei ole WM-klaviatuuri paigutus.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">See koodijuppide pakk on tühi.</string>
     <string name="faddons_install_error_sound_pack_read">Rakendus ei suuda seda helipaketti lugeda.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">Rakendus ei suutnud kleebistepakki lugeda.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Olete jõudnud dünaamiliste kleebisepakkide maksimaalse arvuni.</string>
     <string name="faddons_install_error_too_many_fonts">Oled saavutanud installitud fontide maksimaalse arvu.</string>
     <string name="faddons_install_error_too_many_icon_packs">Olete saavutanud ikoonipakkide maksimaalse arvu.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">Rakendus ei suutnud sellest pakist ühtegi sõna lugeda.</string>
     <string name="faddons_install_error_vocab_not_a_pack">See fail ei ole sõnavarapakk.</string>
     <string name="faddons_install_error_vocab_too_large">See sõnavarapakk on suurem, kui rakendus lubab.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">See fail ei ole dünaamiline kleebisepakk.</string>
     <string name="faddons_preview_error_no_preview">Rakendus ei saa seda lisandmoodulit eelvaadata.</string>
     <string name="faddons_preview_error_not_espanso_pack">See fail ei ole Espanso pakett ega vastefail.</string>
     <string name="faddons_preview_error_not_keyword_pack">See fail ei ole emotikonide märksõnade pakk.</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Aggiungi</string>
     <string name="common_auto">Automatico</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Installa</string>
     <string name="common_installing">Installazione in corso…</string>
     <string name="common_loading">Caricamento...</string>
+    <string name="common_module_failed_data_saving">Il risparmio dati ha impedito il download della parte necessaria. Passa al Wi-Fi o disattiva il risparmio dati, quindi riprova.</string>
+    <string name="common_module_failed_github_action">Versioni di GitHub</string>
+    <string name="common_module_failed_no_space">Il telefono non ha spazio sufficiente per scaricare il componente richiesto. Libera un po\' di spazio e riprova.</string>
+    <string name="common_module_failed_not_in_build">Questa build non include la parte necessaria e non può scaricarla.</string>
+    <string name="common_module_failed_not_on_server">Il componente necessario non è presente sul server per questa versione (HTTP %1$s), quindi riprovare non servirà. Aggiorna l\'app e segnala il problema se la versione più recente si comporta allo stesso modo.</string>
+    <string name="common_module_failed_online">Il componente necessario non è stato scaricato. Controlla la connessione e riprova.</string>
+    <string name="common_module_failed_play">Google Play non è riuscito a scaricare la parte necessaria (errore %1$s). Riprova più tardi; se il problema persiste, la build di GitHub la scaricherà senza Play.</string>
+    <string name="common_module_failed_play_busy">Google Play è occupato con un altro download per WM Keyboard (errore %1$s). Riprova una volta terminato; Impostazioni › Informazioni › Archiviazione › Moduli Play Store mostra cosa contiene.</string>
+    <string name="common_module_failed_play_confirm">Google Play richiede la tua autorizzazione prima di scaricare la parte necessaria. Apri le impostazioni di WM Keyboard per consentirlo.</string>
+    <string name="common_module_failed_play_denied">Google Play ha rifiutato il download da qui (errore %1$s). Apri le impostazioni di WM Keyboard e riprova da lì, dove Play lo consente.</string>
+    <string name="common_module_failed_play_module">Google Play non dispone di una copia della parte necessaria per questa versione su questo telefono (errore %1$s), quindi riprovare non servirà. Aggiorna WM Keyboard dal Play Store o installa la build di GitHub.</string>
+    <string name="common_module_failed_play_not_owned">Google Play ha rifiutato di installare la parte necessaria su questo telefono (errore %1$s). Questo succede su alcuni telefoni, anche quando WM Keyboard proviene dal Play Store, e non è qualcosa che l\'app può risolvere. La versione GitHub di WM Keyboard scarica queste parti autonomamente, senza Play. Android potrebbe chiederti di disinstallare questa copia prima di installarla, il che elimina i tuoi dati, quindi effettua prima un backup in Backup e ripristino. Ottienila su https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Il Play Store su questo telefono è mancante, disattivato o troppo vecchio per scaricare la componente necessaria (errore %1$s). Aggiorna l\'app Play Store e accedi, oppure installa la versione di GitHub, che non richiede Play.</string>
+    <string name="common_module_failed_server">Il server di download ha risposto con un errore (HTTP %1$s). Riprova tra poco. Se hai impostato un mirror GitHub in Impostazioni › Privacy › Download, prova senza.</string>
+    <string name="common_module_failed_wrong_file">Il componente necessario è stato scaricato, ma non era il file previsto, quindi è stato eliminato. Riprova. Se il problema persiste, svuota il mirror di GitHub in Impostazioni › Privacy › Download o prova un\'altra rete.</string>
     <string name="common_more">Altro</string>
     <string name="common_next">Avanti</string>
     <string name="common_none">Nessuno</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Download</string>
     <string name="common_notify_channel_keyboard_body">Una voce permanente nell\'area notifiche per mostrare la tastiera e sbloccarla. Solo mentre la tieni attiva.</string>
     <string name="common_notify_channel_keyboard_title">Controlli tastiera</string>
+    <string name="common_notify_channel_missed_body">Un allarme che è suonato senza che nessuno fosse presente per rispondere. Rimane finché non lo scorri via.</string>
+    <string name="common_notify_channel_missed_title">Sveglie perse</string>
     <string name="common_notify_channel_send_body">Un caricamento o un download dello strumento Invia file è terminato mentre la tastiera era nascosta, con il link da copiare e un file inviato da un dispositivo nelle vicinanze.</string>
     <string name="common_notify_channel_send_title">Invio e ricezione di file</string>
+    <string name="common_notify_channel_snoozed_body">Una sveglia posticipata, con l\'ora in cui suonerà di nuovo e un pulsante per interrompere la posticipazione.</string>
+    <string name="common_notify_channel_snoozed_title">Sveglie posticipate</string>
     <string name="common_notify_channel_stopwatch_body">Il cronometro mentre è in esecuzione o in pausa, con pulsanti per i giri, la pausa e il reset.</string>
     <string name="common_notify_channel_stopwatch_title">Cronometro</string>
     <string name="common_notify_channel_updates_body">Una nuova versione da installare, un aggiornamento in attesa che tu prema installa e conferma una volta che ne è stato installato uno.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Servizio di accessibilità per lo schermo diviso</string>
     <string name="common_special_access_system_buttons_body">Android consente a un\'altra app di acquisire uno screenshot, tornare indietro o aprire le app recenti, il drawer delle app, la barra delle notifiche o le impostazioni rapide solo tramite un servizio di accessibilità. Con questo servizio attivo, lo strumento per gli screenshot e il pulsante mobile premono questi pulsanti di sistema al posto tuo, gli stessi della navigazione e della barra di Android. Uno screenshot viene salvato dove finiscono tutti gli screenshot. Il servizio non fa nient\'altro in nessun altro momento. Non legge lo schermo, non guarda cosa digiti e non memorizza nulla. La schermata di accessibilità di Android avvisa di tutto ciò che un servizio come questo potrebbe fare. Questo preme solo un pulsante di sistema quando glielo chiedi.</string>
     <string name="common_special_access_system_buttons_title">Servizio di accessibilità per i pulsanti di sistema</string>
+    <string name="common_special_access_touch_mouse_body">La modalità mouse dello strumento Trackpad disegna un puntatore sopra l\'app e fa clic dove punta. Android consente a un\'altra app di toccare lo schermo per te solo tramite un servizio di accessibilità, a meno che Shizuku o i permessi di root non siano configurati per la tastiera. Con questo servizio attivo, un clic, uno scorrimento o un trascinamento sul trackpad diventano rispettivamente un tocco, uno swipe o un tocco prolungato in corrispondenza del puntatore, e il servizio non fa nient\'altro in nessun altro momento. Non legge lo schermo, non guarda cosa scrivi e non memorizza nulla: la tastiera sa già dove si trova il suo puntatore. La schermata di accessibilità di Android avvisa di tutto ciò che un servizio come questo potrebbe fare. Questo tocca lo schermo solo dove punti, quando fai clic.</string>
+    <string name="common_special_access_touch_mouse_title">Servizio di accessibilità per il mouse touch</string>
     <string name="common_special_access_usage_body">Con l\'accesso all\'utilizzo, la tastiera registra quale app era in primo piano quando hai copiato qualcosa. Mostra quell\'app quando tieni premuto sulla clip. La tastiera legge l\'app in primo piano solo al momento della copia. Non legge la tua cronologia o il tempo trascorso in un\'app. La tastiera conserva la risposta con la clip, solo sul tuo dispositivo. Nulla riguardo all\'utilizzo delle tue app lascia il dispositivo. L\'impostazione è facoltativa. Rimane disattivata finché non la attivi.</string>
     <string name="common_special_access_usage_title">Accesso all\'utilizzo per le app sorgente degli appunti</string>
     <string name="common_type_setting_value_desc">Digita un valore per %1$s</string>

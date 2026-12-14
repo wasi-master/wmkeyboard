@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="ftools_ai_stream_error">AI-veitan endaði svarið með villu</string>
     <string name="ftools_ai_tool_bad_choice">\"%1$s\" er ekki eitt af: %2$s.</string>
@@ -85,15 +87,25 @@
     <string name="ftools_ai_tool_unknown_language">\"%1$s\" er ekki tungumál sem þýðandinn þekkir. Notaðu tungumálakóða eins og en, bn eða fr.</string>
     <string name="ftools_ai_tool_unknown_unit">\"%1$s\" er ekki eining sem breytirinn þekkir.</string>
     <string name="ftools_ai_tool_weather_no_place">Enginn staður var gefinn upp og notandinn hefur ekki vistað einn í veðurverkfærinu. Spurðu notandann hvaða stað hann á við.</string>
+    <string name="ftools_mcp_auth_no_pkce">Innskráningarþjónusta þessa netþjóns býður ekki upp á örugga innskráningu (PKCE) sem lyklaborðið þarf.</string>
+    <string name="ftools_mcp_auth_no_registration">Innskráningarþjónusta þessa þjóns tekur eingöngu við forritum sem hafa verið skráð fyrirfram. Ef hún gefur út auðkenni eða lykla skaltu bæta einu við sem haus í staðinn.</string>
+    <string name="ftools_mcp_auth_no_server">Þessi þjónn biður um innskráningu, en innskráningarþjónusta hans fannst ekki.</string>
+    <string name="ftools_mcp_auth_not_needed">Þessi netþjónn bað ekki um innskráningu. Ef hann vill auðkenni eða lykil skaltu bæta honum við sem hausamál.</string>
+    <string name="ftools_mcp_confirm_title">Netþjónninn spyr</string>
     <string name="ftools_mcp_declined">Notandinn leyfði ekki þetta símtal. Ekki hringja í þetta tól aftur í þessu svari. Svaraðu án þess og segðu hvað þú gast ekki gert.</string>
     <string name="ftools_mcp_empty">Tólið keyrði og sendi ekkert til baka.</string>
+    <string name="ftools_mcp_error_needs_input">Netþjónninn bað um frekari inntak og lyklaborðið getur ekki veitt það ennþá.</string>
     <string name="ftools_mcp_error_no_version">Þessi þjónn notar nýrri útgáfu af MCP en lyklaborðið þekkir.</string>
     <string name="ftools_mcp_error_not_mcp">Þetta vistfang svaraði ekki eins og MCP-þjónn. Athugaðu vistfangið og tegundina.</string>
     <string name="ftools_mcp_error_server">Netþjónninn sendi villu: %1$s</string>
+    <string name="ftools_mcp_error_sign_in">Þessi þjónn krefst innskráningar og lyklaborðið getur ekki gert það enn sem komið er. Ef þjónninn gefur út auðkenni eða lykla, bættu einum við sem haus.</string>
+    <string name="ftools_mcp_input_question">Verkfærið %1$s þarf meira frá notandanum áður en það getur klárað.\n\n      %2$s\n\n      Spurðu notandann um þetta í svari þínu og fylltu það ekki út sjálf(ur). Þegar þau hafa svarað skaltu kalla á %1$s aftur með sömu röksemdum auk „_mcp_input“: %3$s, með svör þeirra í stað gildanna. Ef þau segja nei skaltu setja „decline“ í stað hlutarins.</string>
     <string name="ftools_mcp_omitted">[tólið sendi einnig til baka efni sem þú getur ekki lesið hér: %1$s]</string>
+    <string name="ftools_mcp_open_page_title">Opna síðu fyrir netþjóninn</string>
     <string name="ftools_mcp_reason_declined">Þú leyfðir það ekki</string>
     <string name="ftools_mcp_reason_stopped">Stöðvað áður en það keyrði</string>
     <string name="ftools_mcp_reason_tool_error">Verkfærið tilkynnti um villu</string>
+    <string name="ftools_mcp_sampling_title">Þjónninn biður gervigreindina þína um að skrifa</string>
     <string name="ftools_mcp_stopped">Símtalinu var hætt áður en það hófst.</string>
     <string name="ftools_mcp_tool_error">Tólið tilkynnti um villu: %1$s</string>
     <string name="ftools_mcp_truncated">[svarið heldur áfram eftir þennan punkt og var stytt]</string>

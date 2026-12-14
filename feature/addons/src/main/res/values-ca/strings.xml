@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="faddons_apply_emoji_font_question">Dibuixar emojis amb això ara?</string>
     <string name="faddons_apply_icon_pack_question">Voleu utilitzar les seves icones al teclat ara?</string>
@@ -19,12 +21,18 @@
     <string name="faddons_download_error_too_large">Aquest complement és més gran que el límit de %1$d MB per al seu tipus.</string>
     <string name="faddons_error_no_words">L\'aplicació no ha pogut llegir cap paraula d\'aquest fitxer.</string>
     <string name="faddons_error_not_a_plugin">Aquest fitxer no és un connector de teclat WM.</string>
+    <plurals name="faddons_install_dyn_templates_skipped">
+        <item quantity="one">S\'ha omès %1$d plantilla. El seu fitxer no es troba al paquet o no té cap capa de text.</item>
+        <item quantity="other">S\'han omès %1$d plantilles. Els seus fitxers no es troben al paquet o no tenen cap capa de text.</item>
+    </plurals>
     <string name="faddons_install_error_dictionary_no_language">Aquest diccionari no especifica per a quin idioma és.</string>
     <string name="faddons_install_error_dictionary_not_saved">L\'aplicació no ha pogut desar el diccionari.</string>
+    <string name="faddons_install_error_dyn_pack_failed">L\'aplicació no ha pogut desar el paquet d\'adhesius dinàmics.</string>
     <string name="faddons_install_error_icon_pack_unreadable">L\'aplicació no ha pogut llegir el paquet d\'icones.</string>
     <string name="faddons_install_error_keywords_no_language">Aquest paquet no indica per a quin idioma és.</string>
     <string name="faddons_install_error_keywords_not_saved">L\'aplicació no ha pogut desar el paquet de paraules clau.</string>
     <string name="faddons_install_error_keywords_too_large">Aquest paquet de paraules clau és massa gran per importar-lo.</string>
+    <string name="faddons_install_error_no_dyn_templates">Aquest fitxer no conté cap plantilla d\'adhesius dinàmica. Una plantilla és una animació de Lottie amb una capa de text.</string>
     <string name="faddons_install_error_no_keywords">L\'aplicació no ha pogut llegir cap paraula clau d\'emoji d\'aquest fitxer.</string>
     <string name="faddons_install_error_no_stickers">L\'aplicació no ha pogut llegir cap adhesiu d\'aquest paquet. %1$s</string>
     <string name="faddons_install_error_not_a_layout">Aquest fitxer no és una disposició de teclat WM.</string>
@@ -39,6 +47,7 @@
     <string name="faddons_install_error_snippet_pack_empty">Aquest paquet de fragments és buit.</string>
     <string name="faddons_install_error_sound_pack_read">L\'aplicació no pot llegir aquest paquet de so.</string>
     <string name="faddons_install_error_sticker_pack_unreadable">L\'aplicació no ha pogut llegir el paquet d\'adhesius.</string>
+    <string name="faddons_install_error_too_many_dyn_packs">Heu arribat al nombre màxim de paquets d\'stickers dinàmics.</string>
     <string name="faddons_install_error_too_many_fonts">Heu arribat al nombre màxim de tipus de lletra instal·lats.</string>
     <string name="faddons_install_error_too_many_icon_packs">Has arribat al nombre màxim de paquets d\'icones.</string>
     <plurals name="faddons_install_error_too_many_plugins">
@@ -54,6 +63,7 @@
     <string name="faddons_install_error_vocab_no_words">L\'aplicació no ha pogut llegir cap paraula d\'aquest paquet.</string>
     <string name="faddons_install_error_vocab_not_a_pack">Aquest fitxer no és un paquet de vocabulari.</string>
     <string name="faddons_install_error_vocab_too_large">Aquest paquet de vocabulari és més gran del que accepta l\'aplicació.</string>
+    <string name="faddons_preview_error_dyn_pack_unreadable">Aquest fitxer no és un paquet d\'adhesius dinàmics.</string>
     <string name="faddons_preview_error_no_preview">L\'aplicació no pot previsualitzar aquest complement.</string>
     <string name="faddons_preview_error_not_espanso_pack">Aquest fitxer no és un paquet o fitxer de coincidències d\'Espanso.</string>
     <string name="faddons_preview_error_not_keyword_pack">Aquest fitxer no és un paquet de paraules clau d\'emoji.</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Machine translated by Google Play. Do not edit by hand:
-     regenerate with tools/i18n/pull-play-translations.py. -->
+<!-- Machine translated by Google Play, pulled with
+     tools/i18n/pull-play-translations.py. To correct a string, change it here
+     or put it in strings_by_hand.xml beside this file instead: the next pull keeps
+     either, and moves a change made here to that file. -->
 <resources>
     <string name="common_add">Προσθήκη</string>
     <string name="common_auto">Αυτόματο</string>
@@ -46,6 +48,21 @@
     <string name="common_install">Εγκατάσταση</string>
     <string name="common_installing">Εγκατάσταση…</string>
     <string name="common_loading">Φόρτωση…</string>
+    <string name="common_module_failed_data_saving">Η εξοικονόμηση δεδομένων εμπόδισε τη λήψη του τμήματος που απαιτείται για αυτό. Μεταβείτε σε Wi-Fi ή απενεργοποιήστε την εξοικονόμηση δεδομένων και δοκιμάστε ξανά.</string>
+    <string name="common_module_failed_github_action">Εκδόσεις GitHub</string>
+    <string name="common_module_failed_no_space">Το τηλέφωνο ξέμεινε από χώρο κατά τη λήψη του τμήματος που απαιτείται για αυτό. Ελευθερώστε λίγο χώρο και δοκιμάστε ξανά.</string>
+    <string name="common_module_failed_not_in_build">Αυτή η έκδοση δεν περιλαμβάνει το απαιτούμενο τμήμα και δεν μπορεί να το κατεβάσει.</string>
+    <string name="common_module_failed_not_on_server">Το απαιτούμενο τμήμα δεν βρίσκεται στον διακομιστή για αυτήν την έκδοση (HTTP %1$s), επομένως η επανάληψη δεν θα βοηθήσει. Ενημερώστε την εφαρμογή και αναφέρετέ το εάν η νεότερη έκδοση κάνει το ίδιο.</string>
+    <string name="common_module_failed_online">Το τμήμα που απαιτείται για αυτό δεν μπόρεσε να ληφθεί. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.</string>
+    <string name="common_module_failed_play">Το Google Play δεν μπόρεσε να κατεβάσει το απαιτούμενο τμήμα (σφάλμα %1$s). Δοκιμάστε ξανά αργότερα. Αν συνεχίσει να αποτυγχάνει, η έκδοση του GitHub το κατεβάζει χωρίς το Play.</string>
+    <string name="common_module_failed_play_busy">Το Google Play είναι απασχολημένο με άλλη λήψη για το WM Keyboard (σφάλμα %1$s). Δοκιμάστε ξανά μόλις ολοκληρωθεί· η διαδρομή Ρυθμίσεις › Σχετικά › Αποθήκευση › Ενότητες Play Store δείχνει τι διαθέτει.</string>
+    <string name="common_module_failed_play_confirm">Το Google Play ζητά την έγκρισή σας πριν κατεβάσει το απαραίτητο στοιχείο. Ανοίξτε τις ρυθμίσεις του πληκτρολογίου WM και θα σας ζητηθεί.</string>
+    <string name="common_module_failed_play_denied">Το Google Play αρνήθηκε τη λήψη από εδώ (σφάλμα %1$s). Ανοίξτε τις ρυθμίσεις του πληκτρολογίου WM και δοκιμάστε ξανά από εκεί, όπου το Play το επιτρέπει.</string>
+    <string name="common_module_failed_play_module">Το Google Play δεν διαθέτει αντίγραφο του τμήματος που απαιτείται για αυτήν την έκδοση σε αυτό το τηλέφωνο (σφάλμα %1$s), επομένως η επανάληψη δεν θα βοηθήσει. Ενημερώστε το WM Keyboard από το Play Store ή εγκαταστήστε την έκδοση από το GitHub.</string>
+    <string name="common_module_failed_play_not_owned">Το Google Play αρνήθηκε να εγκαταστήσει το τμήμα που απαιτείται σε αυτό το τηλέφωνο (σφάλμα %1$s). Αυτό συμβαίνει σε ορισμένα τηλέφωνα, ακόμη και όταν το πληκτρολόγιο WM προήλθε από το Play Store, και δεν είναι κάτι που μπορεί να διορθώσει η εφαρμογή. Η έκδοση GitHub του πληκτρολογίου WM κατεβάζει αυτά τα τμήματα από μόνη της, χωρίς το Play. Το Android μπορεί να σας ζητήσει να απεγκαταστήσετε αυτό το αντίγραφο πριν το εγκαταστήσετε, γεγονός που διαγράφει τα δεδομένα σας, γι\' αυτό κάντε πρώτα αντίγραφο ασφαλείας στην επιλογή Δημιουργία αντιγράφων ασφαλείας και επαναφορά. Αποκτήστε το στη διεύθυνση https://github.com/wasi-master/wmkeyboard/releases</string>
+    <string name="common_module_failed_play_store_old">Το Play Store σε αυτό το τηλέφωνο λείπει, είναι απενεργοποιημένο ή πολύ παλιό για να κατεβάσει το απαιτούμενο τμήμα (σφάλμα %1$s). Ενημερώστε την εφαρμογή Play Store και συνδεθείτε, ή εγκαταστήστε την έκδοση του GitHub, η οποία δεν απαιτεί Play.</string>
+    <string name="common_module_failed_server">Ο διακομιστής λήψης απάντησε με σφάλμα (HTTP %1$s). Δοκιμάστε ξανά σε λίγο. Εάν έχετε ορίσει καθρέφτη GitHub στις Ρυθμίσεις › Απόρρητο › Λήψεις, δοκιμάστε χωρίς αυτόν.</string>
+    <string name="common_module_failed_wrong_file">Το τμήμα που χρειάζεται αυτό κατέβηκε, αλλά δεν ήταν το αναμενόμενο αρχείο, οπότε διαγράφηκε. Δοκιμάστε ξανά. Αν επαναλαμβάνεται, εκκαθαρίστε τον καθρέφτη του GitHub στις Ρυθμίσεις › Απόρρητο › Λήψεις ή δοκιμάστε άλλο δίκτυο.</string>
     <string name="common_more">Περισσότερα</string>
     <string name="common_next">Επόμενο</string>
     <string name="common_none">Κανένα</string>
@@ -61,8 +78,12 @@
     <string name="common_notify_channel_downloads_title">Λήψεις</string>
     <string name="common_notify_channel_keyboard_body">Μια μόνιμη καταχώριση στη σκιά ειδοποιήσεων για την εμφάνιση του πληκτρολογίου και την αποδέσμευσή του. Μόνο όσο είναι ενεργοποιημένο.</string>
     <string name="common_notify_channel_keyboard_title">Έλεγχοι πληκτρολογίου</string>
+    <string name="common_notify_channel_missed_body">Ένας συναγερμός που χτύπησε χωρίς κανέναν εκεί να απαντήσει. Παραμένει μέχρι να τον απομακρύνετε με σύρετε.</string>
+    <string name="common_notify_channel_missed_title">Αναπάντητες ειδοποιήσεις συναγερμού</string>
     <string name="common_notify_channel_send_body">Μια μεταφόρτωση ή λήψη του εργαλείου αρχείων Send ολοκληρώθηκε ενώ το πληκτρολόγιο ήταν κρυμμένο, με τον σύνδεσμο για αντιγραφή και ένα αρχείο που έστειλε μια κοντινή συσκευή.</string>
     <string name="common_notify_channel_send_title">Αποστολή και λήψη αρχείων</string>
+    <string name="common_notify_channel_snoozed_body">Ένα ξυπνητήρι που αναβάλετε, μαζί με την ώρα που θα χτυπήσει ξανά και ένα κουμπί που τερματίζει την αναβολή.</string>
+    <string name="common_notify_channel_snoozed_title">Συναγερμοί σε αναβολή</string>
     <string name="common_notify_channel_stopwatch_body">Το χρονόμετρο ενώ εκτελείται ή είναι σε παύση, με κουμπιά για γύρους, παύση και επαναφορά.</string>
     <string name="common_notify_channel_stopwatch_title">Χρονόμετρο</string>
     <string name="common_notify_channel_updates_body">Μια νέα έκδοση προς εγκατάσταση, μια ενημέρωση που περιμένει να πατήσετε εγκατάσταση και επιβεβαίωση μόλις εγκατασταθεί μία.</string>
@@ -154,6 +175,8 @@
     <string name="common_special_access_split_screen_title">Υπηρεσία προσβασιμότητας για διαχωρισμένη οθόνη</string>
     <string name="common_special_access_system_buttons_body">Το Android επιτρέπει σε μια άλλη εφαρμογή να τραβήξει στιγμιότυπο οθόνης, να επιστρέψει ή να ανοίξει πρόσφατες εφαρμογές, το συρτάρι εφαρμογών, τη σκιά ειδοποιήσεων ή τις γρήγορες ρυθμίσεις μόνο μέσω μιας υπηρεσίας προσβασιμότητας. Με αυτήν την υπηρεσία ενεργοποιημένη, το εργαλείο στιγμιότυπων οθόνης και το αιωρούμενο κουμπί πατούν αυτά τα κουμπιά συστήματος για εσάς, τα ίδια που διαθέτουν η δική σας πλοήγηση και σκιά του Android. Ένα στιγμιότυπο οθόνης αποθηκεύεται όπου πηγαίνει κάθε στιγμιότυπο οθόνης. Η υπηρεσία δεν κάνει τίποτα άλλο καμία άλλη στιγμή. Δεν διαβάζει την οθόνη, δεν παρακολουθεί τι πληκτρολογείτε και δεν κρατά τίποτα. Η οθόνη προσβασιμότητας του Android προειδοποιεί για οτιδήποτε θα μπορούσε να κάνει μια τέτοια υπηρεσία. Αυτή πατάει μόνο ένα κουμπί συστήματος όταν της το ζητήσετε.</string>
     <string name="common_special_access_system_buttons_title">Υπηρεσία προσβασιμότητας για κουμπιά συστήματος</string>
+    <string name="common_special_access_touch_mouse_body">Η λειτουργία ποντικιού του εργαλείου Επιφάνειας αφής σχεδιάζει έναν δείκτη πάνω από την εφαρμογή και κάνει κλικ όπου δείχνει. Το Android επιτρέπει σε άλλη εφαρμογή να αγγίζει την οθόνη για εσάς μόνο μέσω μιας υπηρεσίας προσβασιμότητας, εκτός εάν έχει ρυθμιστεί το Shizuku ή το root για το πληκτρολόγιο. Με αυτήν την υπηρεσία ενεργοποιημένη, ένα κλικ, μια κύλιση ή ένα σύρσιμο στην επιφάνεια αφής γίνεται πάτημα, σάρωση ή κρατημένο άγγιγμα στον δείκτη και η υπηρεσία δεν κάνει τίποτα άλλο σε καμία άλλη στιγμή. Δεν διαβάζει την οθόνη, δεν παρακολουθεί τι πληκτρολογείτε και δεν κρατά τίποτα: το πληκτρολόγιο γνωρίζει ήδη πού βρίσκεται ο δικός του δείκτης. Η οθόνη προσβασιμότητας του Android προειδοποιεί για οτιδήποτε θα μπορούσε να κάνει μια τέτοια υπηρεσία. Αυτή αγγίζει την οθόνη μόνο όπου δείχνετε, όταν κάνετε κλικ.</string>
+    <string name="common_special_access_touch_mouse_title">Υπηρεσία προσβασιμότητας για το ποντίκι αφής</string>
     <string name="common_special_access_usage_body">Με την πρόσβαση χρήσης, το πληκτρολόγιο καταγράφει ποια εφαρμογή ήταν στο προσκήνιο όταν αντιγράψατε κάτι. Εμφανίζει αυτή την εφαρμογή όταν πατάτε παρατεταμένα το απόκομμα. Το πληκτρολόγιο διαβάζει την εφαρμογή στο προσκήνιο μόνο τη στιγμή της αντιγραφής. Δεν διαβάζει το ιστορικό σας ή τον χρόνο σας σε μια εφαρμογή. Το πληκτρολόγιο διατηρεί την απάντηση με το απόκομμα, μόνο στη συσκευή σας. Τίποτα σχετικά με τη χρήση της εφαρμογής σας δεν φεύγει από τη συσκευή σας. Η ρύθμιση είναι προαιρετική. Παραμένει απενεργοποιημένη μέχρι να την ενεργοποιήσετε.</string>
     <string name="common_special_access_usage_title">Πρόσβαση χρήσης για εφαρμογές πηγής πρόχειρου</string>
     <string name="common_type_setting_value_desc">Πληκτρολογήστε μια τιμή για το %1$s</string>
