@@ -75,6 +75,18 @@ class ContractionInAnotherLanguageTest {
         assertNull(e.elide("im"))
     }
 
+    /** "Oh honey", then German: the field is German again, with learning on or off. */
+    @Test fun aFieldFollowsTheWordsTypedWithLearningOff() {
+        for (learn in listOf(true, false)) {
+            val e = englishFirst()
+            e.fieldDetectionShift = SuggestionEngine.FIELD_SHIFT_BALANCED
+            e.seedFieldContext(listOf("the", "dont"))
+            assertEquals("I'm", e.elide("im"))
+            for (word in listOf("ich", "bin", "der", "und")) e.recordUsage(word, learn)
+            assertNull("learn=$learn", e.elide("im"))
+        }
+    }
+
     @Test fun oneUndoOutlastsTheBlockThatFollowsIt() {
         val e = SuggestionEngine(PackedTrie.of(english), BengaliPhoneticIndex(emptyList()), UserLexicon(null))
         e.primaryLanguageId = "en"

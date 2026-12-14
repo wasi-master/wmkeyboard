@@ -31648,6 +31648,13 @@ open class WMKeyboardService : InputMethodService() {
         // the gate below so it never outlives the word it was about.
         if (learnOfferWord != null) clearLearnOffer()
         if (!learningAllowed) {
+            // The field's language is followed all the same: nothing of it is kept.
+            if (_uiState.value.allowsTypingIntelligence) {
+                for (part in parts) {
+                    val cleaned = part.trim { !WordContext.isWordChar(it) }
+                    if (cleaned.isNotEmpty()) suggestionEngine?.recordUsage(cleaned, learn = false)
+                }
+            }
             previousWord3 = previousWord2
             previousWord2 = previousWord
             previousWord = word

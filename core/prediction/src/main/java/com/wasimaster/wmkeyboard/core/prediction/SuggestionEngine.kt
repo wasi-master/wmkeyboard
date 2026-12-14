@@ -3875,8 +3875,14 @@ class SuggestionEngine(
      * use. A no-op unless a secondary mix is configured, so a monolingual user
      * pays nothing. Words the primary already covers count toward the primary,
      * which is how a lightly-used secondary ends up damped relative to it.
+     *
+     * [learn] off, with learning switched off or in a private field, keeps
+     * only the field's own mix up to date: that is held in memory and gone
+     * with the field, and without it a field read as English once (words it
+     * held when it opened, or before the cursor moved) stayed English however
+     * much German was typed after.
      */
-    fun recordUsage(word: String) {
+    fun recordUsage(word: String, learn: Boolean = true) {
         if (secondaryDictionaries.isEmpty() && !englishAsSecondary) return
         val lower = word.lowered()
         // The field mix takes every owner at once — an ambiguous word is
@@ -3892,7 +3898,7 @@ class SuggestionEngine(
             else -> secondaryDictionaries.firstOrNull { it.langId in owners }?.langId
                 ?: primaryLanguageId
         }
-        mixConfidence.record(langId)
+        if (learn) mixConfidence.record(langId)
         // Confidences weight the walk sources; recorded use invalidates
         // cached walk results.
         generation.incrementAndGet()
