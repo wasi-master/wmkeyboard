@@ -105,11 +105,31 @@ object ZinniaModels {
         return ZinniaData.file(dir, pack)
     }
 
-    /** The library is loadable and [tag]'s model is on disk. */
+    /**
+     * The library is loadable and [tag]'s model is on disk, the current one or
+     * the one before it: writing goes on across an update that moves a model
+     * to a new version, and [hasNewer] says there is one to fetch.
+     */
     suspend fun isDownloaded(tag: String): Boolean {
         if (packFor(tag) == null || !FeatureModules.zinnia.installed) return false
         return withContext(Dispatchers.IO) { modelFile(tag) != null }
     }
+
+    /** [tag] writes with an earlier version of its model, and a newer one can be downloaded. */
+    suspend fun hasNewer(tag: String): Boolean {
+        val pack = packFor(tag)?.takeIf { it.available } ?: return false
+        val dir = filesDir ?: return false
+        return withContext(Dispatchers.IO) {
+            !CjkDictStore.isDownloaded(dir, pack) && CjkDictStore.legacyFile(dir, pack) != null
+        }
+    }
+
+    /**
+     * What an open recogniser for [tag] was opened over: changes when the
+     * model on disk does, so one opened before a newer model arrived is
+     * opened again.
+     */
+    internal fun openKey(tag: String): String = tag + "/" + modelFile(tag)?.name
 
     /**
      * Fetches whatever [tag] still lacks: the library through its gate,

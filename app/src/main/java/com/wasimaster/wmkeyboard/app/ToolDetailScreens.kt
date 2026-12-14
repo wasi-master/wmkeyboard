@@ -5566,6 +5566,13 @@ private fun failedSubtitle(tag: String): String {
 /** How long with nothing arriving before the row admits it is stuck. */
 private const val HANDWRITING_STALL_HINT_MS = 20_000L
 
+/** How [tag]'s model stands on disk: "downloaded", "newer" when a better one can replace it, or "missing". */
+private suspend fun handwritingStatusOf(tag: String): String = when {
+    !HandwritingModels.isDownloaded(tag) -> "missing"
+    HandwritingModels.hasNewer(tag) -> "newer"
+    else -> "downloaded"
+}
+
 /**
  * Which control a handwriting row's [status] draws at its end: the spinner,
  * the bin, or the Download button. What its cross-fade is keyed on, so a
@@ -5610,7 +5617,7 @@ private fun HandwritingModelManager(settings: LiveSettings) {
     LaunchedEffect(languages, imports) {
         for (language in languages) {
             statuses[language.tag] =
-                if (HandwritingModels.isDownloaded(language.tag)) "downloaded" else "missing"
+                handwritingStatusOf(language.tag)
             sizes[language.tag] = HandwritingModelSizes.installedBytes(context, language.tag)
         }
     }
@@ -5650,7 +5657,7 @@ private fun HandwritingModelManager(settings: LiveSettings) {
                                 scope.launch {
                                     HandwritingModels.delete(language.tag)
                                     statuses[language.tag] =
-                                        if (HandwritingModels.isDownloaded(language.tag)) "downloaded" else "missing"
+                                        handwritingStatusOf(language.tag)
                                 }
                             },
                         )
@@ -5662,6 +5669,10 @@ private fun HandwritingModelManager(settings: LiveSettings) {
                             "downloaded" -> stringResource(R.string.privacy_handwriting_status_downloaded)
                             "downloading" -> downloadSubtitle(progress[language.tag])
                             "error" -> failedSubtitle(language.tag)
+                            "newer" -> stringResource(
+                                R.string.privacy_handwriting_status_newer_sized,
+                                Formatter.formatShortFileSize(context, sizes[language.tag] ?: 0L),
+                            )
                             else -> missingSubtitle(language.tag, sizes[language.tag] ?: 0L)
                         },
                     trailing = {
@@ -5694,7 +5705,7 @@ private fun HandwritingModelManager(settings: LiveSettings) {
                                         scope.launch {
                                             HandwritingModels.delete(language.tag)
                                             statuses[language.tag] =
-                                                if (HandwritingModels.isDownloaded(language.tag)) "downloaded" else "missing"
+                                                handwritingStatusOf(language.tag)
                                         }
                                     }) {
                                         Icon(

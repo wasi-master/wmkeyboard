@@ -7,8 +7,11 @@ import java.io.File
 
 /**
  * zinnia's handwriting models for Japanese, Simplified Chinese and
- * Traditional Chinese: the Tegaki project's 0.3 releases, published in the
- * data repository byte for byte as Tegaki built them. The recogniser itself
+ * Traditional Chinese, published in the data repository. Japanese is the
+ * Tegaki project's 0.3 release byte for byte. The Chinese two are trained by
+ * `native/zinnia-jni/train` on the drawings Tegaki trained its own on: one a
+ * character, some in an order nobody writes, so that 好 written the usual way
+ * was not among the first thousand readings. The recogniser itself
  * (libwmzinnia, `:core:intelligence`) reads one of these per language; the
  * handwriting panel offers the download.
  *
@@ -19,16 +22,19 @@ import java.io.File
  * handwriting models, never on a language's dictionary screen.
  *
  * Licence: LGPL 2.1, inherited from the Tomoe stroke data the models are
- * trained on (data repository `cjk/zinnia/COPYING`). Japanese and Simplified
- * Chinese are the files in Debian's `tegaki-zinnia-japanese` and
- * `tegaki-zinnia-simplified-chinese` 0.3 source packages; Traditional
- * Chinese is the one in `tegaki-zinnia-traditional-chinese-0.3.zip`, whose
- * SHA-1 OpenMandriva's and pkgsrc's packaging records agree on.
+ * trained on (data repository `cjk/zinnia/COPYING`). The drawings, and the
+ * Japanese model, are the files in Debian's `tegaki-zinnia-japanese` and
+ * `tegaki-zinnia-simplified-chinese` 0.3 source packages and in
+ * `tegaki-zinnia-traditional-chinese-0.3.zip`, whose SHA-1 OpenMandriva's
+ * and pkgsrc's packaging records agree on.
  */
 object ZinniaData {
 
-    /** The Tegaki model release the three packs come from. */
+    /** The Tegaki release the Japanese model is, and the Chinese ones were until [CHINESE_VERSION]. */
     const val TEGAKI_VERSION = "0.3"
+
+    /** Our own training of the Chinese models. A new one goes out under a new name. */
+    const val CHINESE_VERSION = "wm1"
 
     val japanese: CjkDictPack = CjkDictPack(
         id = "zinnia_ja",
@@ -46,10 +52,11 @@ object ZinniaData {
         langId = "zh",
         displayNameRes = R.string.core_input_zinnia_zh_hans_pack_title,
         descriptionRes = R.string.core_input_zinnia_pack_subtitle,
-        path = "cjk/zinnia/handwriting-zh_CN-$TEGAKI_VERSION.model",
-        sizeBytes = 26_834_816L,
-        sha256 = "e16153d1ff267cd479aea260d6f71a3edda8b4ba06db2d121513adda65a4449e",
-        fileName = "handwriting-zh_CN-$TEGAKI_VERSION.model",
+        path = "cjk/zinnia/handwriting-zh_CN-$CHINESE_VERSION.model",
+        sizeBytes = 27_238_824L,
+        sha256 = "7ec73ff5706170d4833cabc3d581f9b6eeff11a3a38e01ade4b258d54227c649",
+        fileName = "handwriting-zh_CN-$CHINESE_VERSION.model",
+        legacyFileNames = listOf("handwriting-zh_CN-$TEGAKI_VERSION.model"),
     )
 
     val traditionalChinese: CjkDictPack = CjkDictPack(
@@ -57,15 +64,17 @@ object ZinniaData {
         langId = "zh",
         displayNameRes = R.string.core_input_zinnia_zh_hant_pack_title,
         descriptionRes = R.string.core_input_zinnia_pack_subtitle,
-        path = "cjk/zinnia/handwriting-zh_TW-$TEGAKI_VERSION.model",
-        sizeBytes = 52_210_768L,
-        sha256 = "cd47f16b64e7ecaa4c2813d0f98231dfea7b411f48be1ead5c9b2eeb19330b11",
-        fileName = "handwriting-zh_TW-$TEGAKI_VERSION.model",
+        path = "cjk/zinnia/handwriting-zh_TW-$CHINESE_VERSION.model",
+        sizeBytes = 51_533_864L,
+        sha256 = "e966d2a3c8ff0354e2cc3f7c8e3181bf24e407aa95ce7e6b233bd440e39fa0e6",
+        fileName = "handwriting-zh_TW-$CHINESE_VERSION.model",
+        legacyFileNames = listOf("handwriting-zh_TW-$TEGAKI_VERSION.model"),
         alsoLangIds = setOf("yue"),
     )
 
     val packs: List<CjkDictPack> = listOf(japanese, simplifiedChinese, traditionalChinese)
 
-    /** [pack]'s downloaded model, or null while there is none. */
-    fun file(filesDir: File, pack: CjkDictPack): File? = CjkDictStore.packFile(filesDir, pack).takeIf(File::isFile)
+    /** [pack]'s downloaded model, an earlier version of it while that is all there is, or null. */
+    fun file(filesDir: File, pack: CjkDictPack): File? =
+        CjkDictStore.packFile(filesDir, pack).takeIf(File::isFile) ?: CjkDictStore.legacyFile(filesDir, pack)
 }

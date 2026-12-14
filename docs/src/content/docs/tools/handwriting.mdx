@@ -102,7 +102,7 @@ If an enabled language has no ink model, it's called out separately underneath t
 
 <SettingsPath path="Tools / Handwriting / Offline recogniser for Chinese and Japanese" />
 
-[zinnia](https://github.com/taku910/zinnia) is a small open-source recogniser (BSD licence) that runs on the phone with models from the [Tegaki project](https://github.com/tegaki/tegaki). It reads Chinese and Japanese, and it takes over handwriting for them in three cases:
+[zinnia](https://github.com/taku910/zinnia) is a small open-source recogniser (BSD licence) that runs on the phone. Its Japanese model is the [Tegaki project](https://github.com/tegaki/tegaki)'s, and its Chinese ones are trained for this keyboard on Tegaki's drawings. It reads Chinese and Japanese, and it takes over handwriting for them in three cases:
 
 - In the F-Droid build, which has no ML Kit. zinnia is the only recogniser there, so handwriting works in Chinese and Japanese and in no other language, with no switch to set.
 - For Cantonese, in every build. ML Kit has no Cantonese model, so Cantonese writes with zinnia's Traditional Chinese one.
@@ -113,10 +113,12 @@ Chinese has two zinnia models, one for Simplified and one for Traditional charac
 | Model | Characters | Download |
 |---|---|---|
 | Japanese | 6,420 (kana and the common kanji) | 26.1 MB |
-| Simplified Chinese | 6,763 (all of GB 2312) | 26.8 MB |
-| Traditional Chinese | 11,853 (Big5) | 52.2 MB |
+| Simplified Chinese | 6,763 (all of GB 2312) | 27.2 MB |
+| Traditional Chinese | 11,853 (Big5) | 51.5 MB |
 
 The download is the model and, the first time, zinnia's own library (about 450 KB). One press fetches both; the offer says so first, and the panel and the settings row name the step that is running (**Step 1 of 2** for the library, **Step 2 of 2** for the model). On the F-Droid build the library is one of the [feature libraries](/privacy/network/), so it needs **Download feature libraries** turned on under Privacy first, and the panel says so if it is off. The models come from the project's data repository and are checked against the checksum the app ships with. A phone that cannot download can import a model file: the model's row under **Import from a file** links to it.
+
+The Chinese models are new after 0.6.9rc1. Before that they were Tegaki's own, which knew some characters only in an unusual stroke order: 好, 她 and 妈, written the way they are taught, came out as something else. On neat drawings in the standard order the Simplified model now puts the right character first 95.5% of the time, up from 76.9%, and the Traditional one 89.2%, up from 71.6%. If you already have the old model, it keeps working, and the empty canvas shows **Get the better model** with the size of the download; the same download is on the model's row under Recognition models.
 
 zinnia reads one character at a time. Write a line of characters with a gap between each, and the keyboard cuts the ink at the gaps and reads every way of joining the pieces back up, so a character whose halves stand apart (石 and 艮 in 硍) is not read as two. The reading zinnia is surest of commits, and the next ones wait in the suggestion strip. It is less accurate than ML Kit, especially for hurried or cursive writing, and it does not use the text before the cursor.
 

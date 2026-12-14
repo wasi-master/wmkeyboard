@@ -401,6 +401,13 @@ object HandwritingModels {
     }
 
     /**
+     * [tag] writes with an earlier version of its model and a better one can
+     * be downloaded. Only zinnia's models are versioned by the app; ML Kit
+     * keeps its own up to date.
+     */
+    suspend fun hasNewer(tag: String): Boolean = ZinniaModels.isTag(tag) && ZinniaModels.hasNewer(tag)
+
+    /**
      * Downloads the model for [tag], reporting measured progress through
      * [onProgress] roughly once a second. Throws on failure (no network, no
      * space) and on a download that stops making progress.
@@ -558,13 +565,14 @@ class HandwritingRecognizerCache {
     var lexicon: InkLexicon? = null
 
     private var recognizer: InkRuntime.Recognizer? = null
-    private var recognizerTag: String? = null
+    private var recognizerKey: String? = null
 
-    private fun recognizerFor(tag: String, open: () -> InkRuntime.Recognizer?): InkRuntime.Recognizer? {
-        if (recognizerTag == tag) return recognizer
+    /** The open recogniser if it is [key]'s, else the one [open] gives in its place. */
+    private fun recognizerFor(key: String, open: () -> InkRuntime.Recognizer?): InkRuntime.Recognizer? {
+        if (recognizerKey == key) return recognizer
         close()
         recognizer = open() ?: return null
-        recognizerTag = tag
+        recognizerKey = key
         return recognizer
     }
 
@@ -587,7 +595,8 @@ class HandwritingRecognizerCache {
         // Bracketed so the elvis covers every branch, not only the last.
         val recognizer = (
             if (ZinniaModels.isTag(tag)) {
-                recognizerFor(tag) { ZinniaModels.recognizer(tag) }
+                val key = withContext(Dispatchers.IO) { ZinniaModels.openKey(tag) }
+                recognizerFor(key) { ZinniaModels.recognizer(tag) }
             } else if (InkOcrModels.isTag(tag)) {
                 recognizerFor(tag) { InkOcrModels.recognizer(tag) }?.also { (it as? InkOcrRecognizer)?.lexicon = lexicon }
             } else {
@@ -605,6 +614,6 @@ class HandwritingRecognizerCache {
     fun close() {
         recognizer?.close()
         recognizer = null
-        recognizerTag = null
+        recognizerKey = null
     }
 }

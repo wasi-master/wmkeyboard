@@ -43,23 +43,63 @@ test. zinnia is BSD-3-Clause (`app/src/main/assets/licenses/bsd-zinnia.txt`).
 ## Models
 
 The recogniser is useless without a model, and none ships in the APK or the
-library. The three the keyboard offers are the Tegaki project's 0.3 releases,
-published byte for byte in the data repository under `cjk/zinnia/` and pinned
-by SHA-256 in `core/input/.../zinnia/ZinniaData.kt`:
+library. The three the keyboard offers are in the data repository under
+`cjk/zinnia/` and pinned by SHA-256 in `core/input/.../zinnia/ZinniaData.kt`.
+Japanese is the Tegaki project's 0.3 release byte for byte; the Chinese two
+are trained by `train/` on the drawings in Tegaki's releases (see below):
 
-| Model | Characters | Size | Source of the published file |
+| Model | Characters | Size | Source of the model, or of its drawings |
 |---|---|---|---|
 | `handwriting-ja-0.3.model` | 6,420 | 26.1 MB | Debian `tegaki-zinnia-japanese_0.3.orig.tar.gz` |
-| `handwriting-zh_CN-0.3.model` | 6,763 (GB 2312) | 26.8 MB | Debian `tegaki-zinnia-simplified-chinese_0.3.orig.tar.gz` |
-| `handwriting-zh_TW-0.3.model` | 11,853 (Big5) | 52.2 MB | `tegaki-zinnia-traditional-chinese-0.3.zip`, pkgsrc distfiles; its SHA-1 matches OpenMandriva's record |
+| `handwriting-zh_CN-wm1.model` | 6,763 (GB 2312) | 27.2 MB | Debian `tegaki-zinnia-simplified-chinese_0.3.orig.tar.gz` |
+| `handwriting-zh_TW-wm1.model` | 11,853 (Big5) | 51.5 MB | `tegaki-zinnia-traditional-chinese-0.3.zip`, pkgsrc distfiles; its SHA-1 matches OpenMandriva's record |
 
 All three are LGPL 2.1 (`app/src/main/assets/licenses/lgpl-2.1-tegaki.txt`),
 inherited from the Tomoe project's stroke data they are trained on; Tegaki's
-releases carry the licence text, and the Traditional Chinese model was
+releases carry the licence text, and the Traditional Chinese drawings were
 bootstrapped by Tegaki from character components. They are data files read
 through `mmap`, so the library links none of their code. The CJK pack
 downloader fetches them (raw.githubusercontent serves them gzip-encoded on
 the wire), and the offline import installs them by file name.
+
+### Training the Chinese models
+
+Tegaki trained on one drawing of each character. Where that drawing starts a
+part with the wrong stroke, everybody who writes it properly gets something
+else: Tomoe's Simplified Chinese draws the 女 radical horizontal first, and
+好 written く ノ 一 came out as 妞, with 好 not in the first thousand readings.
+`train/prepare.py` adds each such drawing again with its strokes in the
+standard order, which it reads off
+[makemeahanzi](https://github.com/skishore/makemeahanzi)'s `graphics.txt`
+(the order only, none of its shapes), and three shaky copies of every one.
+`train/train.cpp` fits zinnia's classifier to them over zinnia's own features
+and writes the model file. It keeps the strongest 500 weights a character
+(540 for Traditional), which makes the files about as big as Tegaki's.
+
+```sh
+Z=/path/to/zinnia/zinnia   # a checkout at the pinned commit
+c++ -std=c++14 -O3 -DNDEBUG -DHAVE_MMAP -DHAVE_SYS_MMAN_H -DHAVE_SYS_STAT_H \
+    -DHAVE_FCNTL_H -DHAVE_UNISTD_H -DHAVE_STRING_H -DHAVE_SYS_TYPES_H -I$Z \
+    train/train.cpp $Z/character.cpp $Z/feature.cpp $Z/recognizer.cpp $Z/sexp.cpp -o train-zinnia
+python3 train/prepare.py handwriting-zh_CN.xml graphics.txt out
+./train-zinnia out/train.tsv handwriting-zh_CN-wm1.model 500 6
+./train-zinnia --score handwriting-zh_CN-wm1.model out/test.tsv
+```
+
+Scored on makemeahanzi's drawings, which neither training saw, in the order
+they are written:
+
+| Model | Top 1 | Top 4 | Top 8 |
+|---|---|---|---|
+| Simplified Chinese, Tegaki 0.3 | 76.9% | 85.9% | 88.9% |
+| Simplified Chinese, `wm1` | 95.5% | 98.2% | 98.5% |
+| Traditional Chinese, Tegaki 0.3 | 71.6% | 81.8% | 84.7% |
+| Traditional Chinese, `wm1` | 89.2% | 93.7% | 94.6% |
+
+These are tidy drawings, one stroke at a time; joined-up writing does worse
+in both. A retrained model goes out under a new name (`wm2`), with the old
+name in the pack's `legacyFileNames`: the keyboard goes on writing with the
+copy a phone has and offers the new one on the empty canvas.
 
 ## Contract with Kotlin
 

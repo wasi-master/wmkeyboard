@@ -1290,6 +1290,8 @@ data class HandwritingUi(
     val download: com.wasimaster.wmkeyboard.core.handwriting.HandwritingDownloadProgress? = null,
     /** What this language's model installs to, or 0 when ML Kit lists no size. */
     val modelBytes: Long = 0,
+    /** The panel writes with an earlier version of the model; its download brings the better one. */
+    val newerModel: Boolean = false,
     /**
      * The recogniser's engine library is not on the phone yet, so a download
      * fetches it before the model. The offer to download names both.

@@ -1,6 +1,9 @@
-The Tegaki project's zinnia handwriting models for Japanese, Simplified
-Chinese and Traditional Chinese (tegaki-zinnia-*-0.3), downloaded from the
-data repository when first used. Trained on the Tomoe project's stroke data.
+The Tegaki project's zinnia handwriting model for Japanese
+(tegaki-zinnia-japanese-0.3), and WM Keyboard's own models for Simplified and
+Traditional Chinese, trained in 2026 on the stroke data in Tegaki's
+tegaki-zinnia-simplified-chinese-0.3 and tegaki-zinnia-traditional-chinese-0.3
+with native/zinnia-jni/train in the app's repository. All are downloaded from
+the data repository when first used. The stroke data is the Tomoe project's.
 https://github.com/tegaki/tegaki
 
 		  GNU LESSER GENERAL PUBLIC LICENSE

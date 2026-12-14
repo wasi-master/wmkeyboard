@@ -21,6 +21,8 @@
     <string name="privacy_handwriting_status_missing">Not downloaded</string>
     <!-- Same, with the size ML Kit lists for this particular language. -->
     <string name="privacy_handwriting_status_missing_sized">Not downloaded — <xliff:g id="size" example="24.6 MB">%1$s</xliff:g></string>
+    <!-- %1$s is the size of the newer model. A Download button is beside this line. -->
+    <string name="privacy_handwriting_status_newer_sized">In use. A better model is out: <xliff:g id="size" example="27.2 MB">%1$s</xliff:g></string>
     <string name="privacy_handwriting_status_preparing">Preparing…</string>
     <string name="privacy_handwriting_status_downloading"><xliff:g id="downloaded" example="8.4 MB">%1$s</xliff:g> downloaded</string>
     <string name="privacy_handwriting_status_downloading_of_total"><xliff:g id="downloaded" example="8.4 MB">%1$s</xliff:g> of <xliff:g id="total" example="24.6 MB">%2$s</xliff:g></string>

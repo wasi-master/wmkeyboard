@@ -50303,12 +50303,14 @@ open class WMKeyboardService : InputMethodService() {
             // size), so the "needs a download of about N" line quotes this
             // language's real size rather than one rounded figure for all.
             val size = HandwritingModelSizes.installedBytes(applicationContext, tag)
+            val newer = downloaded && HandwritingModels.hasNewer(tag)
             _uiState.update {
                 if (it.handwriting.languageTag != tag) return@update it
                 it.copy(
                     handwriting = it.handwriting.copy(
                         status = if (downloaded) HandwritingStatus.READY else HandwritingStatus.NEED_MODEL,
                         modelBytes = size,
+                        newerModel = newer,
                         libraryNeeded = HandwritingModels.needsLibrary(tag),
                         libraryBytes = HandwritingModels.libraryBytesToFetch(tag),
                     ),
@@ -50399,6 +50401,9 @@ open class WMKeyboardService : InputMethodService() {
                 if (it.handwriting.languageTag != tag) return@update it
                 it.copy(
                     handwriting = if (result.isSuccess) {
+                        it.handwriting.copy(status = HandwritingStatus.READY, download = null, newerModel = false)
+                    } else if (it.handwriting.newerModel) {
+                        // The model already here still writes; the shade says the newer one failed.
                         it.handwriting.copy(status = HandwritingStatus.READY, download = null)
                     } else {
                         it.handwriting.copy(

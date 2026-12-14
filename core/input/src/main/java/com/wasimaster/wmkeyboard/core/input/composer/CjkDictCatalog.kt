@@ -384,9 +384,12 @@ object CjkDictStore {
      */
     fun downloadedFileFor(filesDir: File, id: String): File? {
         val pack = CjkDictCatalog.byId(id) ?: return null
-        packFile(filesDir, pack).takeIf(File::isFile)?.let { return it }
-        return pack.legacyFileNames.map { File(packDir(filesDir, pack), it) }.firstOrNull(File::isFile)
+        return packFile(filesDir, pack).takeIf(File::isFile) ?: legacyFile(filesDir, pack)
     }
+
+    /** A copy of an earlier version of [pack] still on disk, or null. */
+    fun legacyFile(filesDir: File, pack: CjkDictPack): File? =
+        pack.legacyFileNames.map { File(packDir(filesDir, pack), it) }.firstOrNull(File::isFile)
 
     /**
      * A monotonically-changing token summarising which packs are on disk. The

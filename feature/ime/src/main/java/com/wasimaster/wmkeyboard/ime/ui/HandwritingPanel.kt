@@ -222,11 +222,18 @@ internal fun HandwritingStatusBody(
     val hw = state.handwriting
     val feedback = LocalKeyPressFeedback.current
     when (hw.status) {
-        HandwritingStatus.READY -> WritingCanvas(
-            state = state,
-            onStroke = onStroke,
-            onyxChrome = onyxChrome,
-        )
+        HandwritingStatus.READY -> Box(Modifier.fillMaxSize()) {
+            WritingCanvas(
+                state = state,
+                onStroke = onStroke,
+                onyxChrome = onyxChrome,
+            )
+            // Off a BOOX pen's canvas, which the hardware draws over.
+            val onyxPen = state.settings.handwritingInk.onyxPen && OnyxInkSupport.runtimeAvailable
+            if (hw.newerModel && hw.strokes.isEmpty() && InternetPermission.granted && !onyxPen) {
+                NewerModelOffer(hw, onDownloadModel, Modifier.align(Alignment.BottomCenter))
+            }
+        }
         HandwritingStatus.CHECKING ->
             StatusMessage(stringResource(R.string.ime_handwriting_checking_progress))
         HandwritingStatus.UNSUPPORTED ->
@@ -280,6 +287,35 @@ internal fun HandwritingStatusBody(
             }
         }
     }
+}
+
+/**
+ * A line at the foot of the empty canvas while it writes with an older model:
+ * a tap fetches the better one, and the first stroke puts the line away.
+ */
+@Composable
+private fun NewerModelOffer(hw: HandwritingUi, onDownloadModel: () -> Unit, modifier: Modifier) {
+    val kb = LocalKbTheme.current
+    val feedback = LocalKeyPressFeedback.current
+    Text(
+        stringResource(
+            R.string.ime_handwriting_newer_model_action,
+            Formatter.formatShortFileSize(LocalContext.current, hw.modelBytes),
+        ),
+        color = kb.chipText,
+        fontSize = 12.sp,
+        textAlign = TextAlign.Center,
+        modifier = modifier
+            // Clear of the undo button's corner.
+            .padding(start = 44.dp, end = 44.dp, bottom = 6.dp)
+            .clip(kb.chipShape())
+            .background(kb.chip)
+            .clickable {
+                feedback()
+                onDownloadModel()
+            }
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    )
 }
 
 /**
