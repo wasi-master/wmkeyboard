@@ -65,7 +65,10 @@
               "longPress": [
                 "ㅛ"
               ],
-              "shiftLabel": "ㅛ"
+              "shiftLabel": "ㅛ",
+              "multitap": [
+                "ㅛ"
+              ]
             },
             {
               "label": "ㅐ",
@@ -82,7 +85,10 @@
               "longPress": [
                 "ㅖ"
               ],
-              "shiftLabel": "ㅖ"
+              "shiftLabel": "ㅖ",
+              "multitap": [
+                "ㅖ"
+              ]
             }
           ],
           [
@@ -156,7 +162,10 @@
               "longPress": [
                 "ㅠ"
               ],
-              "shiftLabel": "ㅠ"
+              "shiftLabel": "ㅠ",
+              "multitap": [
+                "ㅠ"
+              ]
             },
             {
               "label": "ㅡ"
