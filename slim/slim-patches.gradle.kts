@@ -53,15 +53,19 @@ private fun slimPatch(
         }
     }
     // KotlinCompile is referenced reflectively: the patch script is applied
-    // from settings.gradle.kts, so it compiles with the settings script's
-    // classpath, where kotlin-gradle-plugin is not present. At runtime the
-    // plugin is on the build's classpath, so forName resolves it.
-    val kotlinCompile = Class.forName("org.jetbrains.kotlin.gradle.tasks.KotlinCompile") as Class<Task>
-    project.tasks.withType(kotlinCompile).configureEach {
-        (this as SourceTask).apply {
-            dependsOn(patch)
-            exclude(sourceFile.name)
-            source(out.get().asFile.parentFile)
+    // from settings.gradle.kts, before this project evaluates, so the class
+    // only exists once the Kotlin plugin has been applied to this project.
+    // Registering the wiring inside withPlugin defers it to that moment; an
+    // import would not even compile against the settings classpath.
+    project.pluginManager.withPlugin("org.jetbrains.kotlin.android") {
+        val kotlinCompile =
+            Class.forName("org.jetbrains.kotlin.gradle.tasks.KotlinCompile") as Class<Task>
+        project.tasks.withType(kotlinCompile).configureEach {
+            (this as SourceTask).apply {
+                dependsOn(patch)
+                exclude(sourceFile.name)
+                source(out.get().asFile.parentFile)
+            }
         }
     }
 }
