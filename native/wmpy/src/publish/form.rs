@@ -85,7 +85,7 @@ pub struct Fields {
     pub license: String,
     /// The addon id of a plugin published before, to send a new version of it.
     pub updates: String,
-    /// `repo-id/addon-id` of the plugin this one is a fork of.
+    /// The plugin this one is a fork of: its id in the community repository, or `repo-id/addon-id`.
     pub based_on: String,
 }
 

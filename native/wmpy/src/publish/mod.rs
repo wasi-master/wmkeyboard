@@ -54,8 +54,8 @@ pub struct Args {
     /// The description on its card [default: plugin.json's]
     #[arg(long, value_name = "TEXT")]
     pub description: Option<String>,
-    /// The plugin this one is a fork of, as repo-id/addon-id
-    #[arg(long, value_name = "REPO/ID")]
+    /// The plugin this one is a fork of: its id in the community repository, or repo-id/addon-id for another repository
+    #[arg(long, value_name = "ID")]
     pub based_on: Option<String>,
     /// Show what would be sent, and send nothing
     #[arg(long)]
