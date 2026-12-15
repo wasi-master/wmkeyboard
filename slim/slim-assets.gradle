@@ -21,7 +21,7 @@
 project.plugins.withId("com.android.application") {
     logger.lifecycle("SLIM-ASSETS: handling ${project.path} (built-in kotlin: ${project.pluginManager.hasPlugin('org.jetbrains.kotlin.android')})")
 
-    def layoutsDir = project.projectDir.resolve("src/main/assets/layouts")
+    def layoutsDir = new File(project.projectDir, "src/main/assets/layouts")
     def keepTokens = ["en", "ru"] as Set
     def layoutExcludes = (layoutsDir.listFiles() ?: []).collect { it.name }
         .collect { it.split('_')[0].split('\\.')[0] }.toSet()
