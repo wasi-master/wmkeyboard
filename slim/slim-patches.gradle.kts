@@ -182,9 +182,14 @@ private fun stockIsSupportedTool(tool: ToolbarTool): Boolean = when {"""
 // keeps the top 150 000 entries (the MEDIUM cap) and rescales the raw counts
 // to the bundled scale the English list uses: 973.83 * ln(count / 1000) + 1.
 if (project.path == ":app") {
-    val ruOut = project.layout.projectDirectory.file("dictionaries-src/ru.txt")
-    val gz = project.layout.buildDirectory.file("slim-fetch/ru_full.txt.gz")
     val fetch = project.tasks.register("slimFetchRuWordlist") {
+        // The task action must not close over script-level values: the
+        // configuration cache refuses "Gradle script object references".
+        // Everything doLast needs is resolved inside this registration
+        // block, where every captured value is a plain serializable.
+        val ruOut = project.layout.projectDirectory.file("dictionaries-src/ru.txt")
+        val gz = project.layout.buildDirectory.file("slim-fetch/ru_full.txt.gz")
+        val wordCap = slimWordCap
         outputs.file(ruOut)
         doLast {
             val gzFile = gz.get().asFile
@@ -200,7 +205,7 @@ if (project.path == ":app") {
             PrintWriter(ruOut.asFile, Charsets.UTF_8).use { writer ->
                 GZIPInputStream(gzFile.inputStream()).bufferedReader(Charsets.UTF_8).useLines { lines ->
                     for (line in lines) {
-                        if (kept >= slimWordCap) break
+                        if (kept >= wordCap) break
                         val t = line.trim()
                         if (t.isEmpty() || t.startsWith("#")) continue
                         val i = t.lastIndexOf(' ')
