@@ -8,9 +8,12 @@
  * The layouts directory carries ~66 MB of non-en/ru keyboards; the tool
  * directories carry data of tools the slim build no longer ships (the
  * toolbar is empty and isSupportedTool gates them out). Resource locales
- * are cut at the variant level: AGP 9 dropped resourceConfigurations from
- * the DSL, androidResources.localeFilters is what the upstream itself uses
- * for the en flavour — this applies it to every variant of :app.
+ * are cut at the module level: AGP 9 dropped resourceConfigurations from
+ * the DSL, and androidResources.localeFilters is its replacement — this
+ * keeps only en+ru for every variant of :app. The variant-level
+ * androidComponents.onVariants API is avoided on purpose: under the new
+ * AGP 9 DSL the Groovy dispatch to it does not resolve and kills the
+ * configuration (see run №21).
  *
  * R8 runs in debug too: the slim build exists to measure the APK a phone
  * will carry, and a debuggable unshrunk build is not that APK. AGP 9 keeps
@@ -38,6 +41,9 @@ project.plugins.withId("com.android.application") {
                 assets.excludes += (layoutExcludes + dirExcludes)
             }
         }
+        androidResources {
+            localeFilters += ["en", "ru"]
+        }
         buildTypes {
             debug {
                 minifyEnabled true
@@ -48,11 +54,6 @@ project.plugins.withId("com.android.application") {
                 proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             }
         }
-    }
-
-    def androidComponents = project.extensions.findByName("androidComponents")
-    androidComponents.onVariants { variant ->
-        variant.androidResources?.localeFilters?.set(["en", "ru"] as Set)
     }
 
     logger.lifecycle("SLIM-ASSETS: ${layoutExcludes.size()} layout languages excluded, locales en+ru, R8 on for debug")
