@@ -159,8 +159,8 @@ private fun stockIsSupportedTool(tool: ToolbarTool): Boolean = when {"""
             pickerFile,
             listOf(
                 "        val built = LanguageRegistry.all.map { it to LanguageSearchKey(it) }" to
-                    "        val built = LanguageRegistry.all\n            .filter { it.id in SlimLanguageIds }\n            .map { it to LanguageSearchKey(it) }",
-                "internal fun searchLanguages(query: String): List<LanguageDef> =\n    if (query.isEmpty()) {\n        LanguageRegistry.all\n    } else {" to "internal fun searchLanguages(query: String): List<LanguageDef> =\n    if (query.isEmpty()) {\n        LanguageRegistry.all.filter { it.id in SlimLanguageIds }\n    } else {",
+                    "        val built = LanguageRegistry.all\n            .filter { it.id in setOf(\"en\", \"ru\") }\n            .map { it to LanguageSearchKey(it) }",
+                "internal fun searchLanguages(query: String): List<LanguageDef> =\n    if (query.isEmpty()) {\n        LanguageRegistry.all\n    } else {" to "internal fun searchLanguages(query: String): List<LanguageDef> =\n    if (query.isEmpty()) {\n        LanguageRegistry.all.filter { it.id in setOf(\"en\", \"ru\") }\n    } else {",
             ),
             "slim-src/app/com/wasimaster/wmkeyboard/app/LanguageSettingsScreens.kt",
         )
