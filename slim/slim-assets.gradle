@@ -13,7 +13,12 @@
 //   in the repository, just not shipped), the visual help screenshots, phone
 //   number metadata, the URL-tracker cleaner data and the supporters list;
 // - resource locales: only en and ru, so every locale the bundled libraries
-//   ship (androidx and the rest) is dropped from the resource table too.
+//   ship (androidx and the rest) is dropped from the resource table too;
+// - R8 on the debug build too: the CI artifact is a debug APK, and without
+//   shrinking the dex carries the dead code of every gated feature (the
+//   local LLM, the translator, the OCR and the rest are native-excluded but
+//   their Kotlin bindings remain). The release channel has shipped R8 for
+//   years, so the keep rules are the ones the app already runs on.
 //
 // The files stay in the checkout, so the layouts index, the Keyman pack task
 // and the unit tests (which read the source tree) still agree; only the
@@ -50,6 +55,13 @@ plugins.withId("com.android.application") {
             // en and ru only — this also strips the translated resources
             // every library ships; the app only speaks these two.
             resourceConfigurations += ["en", "ru"]
+        }
+        buildTypes {
+            debug {
+                minifyEnabled true
+                shrinkResources true
+                proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            }
         }
     }
 }
