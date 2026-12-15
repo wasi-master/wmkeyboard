@@ -60,13 +60,32 @@ private fun slimPatch(
     // is not an option here at all: this script compiles against the settings
     // classpath, where kotlin-gradle-plugin is absent (run №18 proved that
     // from the top level; run №19 — from a hook that never fired).
+    // The compile tasks are KotlinCompile_Decorated in a Gradle-instrumented
+    // loader, while SourceTask here resolves from a different loader, so the
+    // previous (this as SourceTask) cast threw ClassCastException at task
+    // creation (run №22). Reflection avoids the cast entirely: Method.invoke
+    // dispatches on the object's own class and needs no compile-time types.
     project.tasks
         .matching { it.name.startsWith("compile") && it.name.endsWith("Kotlin") }
-        .configureEach {
-            (this as SourceTask).apply {
-                dependsOn(patch)
-                exclude(sourceFile.name)
-                source(out.get().asFile.parentFile)
+        .configureEach { task ->
+            task.dependsOn(patch)
+            val methods = task.javaClass.methods
+            val excludeM = methods.firstOrNull {
+                it.name == "exclude" && it.parameterCount == 1 &&
+                    it.parameterTypes[0] == Array<String>::class.java
+            }
+            val sourceM = methods.firstOrNull {
+                it.name == "source" && it.parameterCount == 1 &&
+                    it.parameterTypes[0] == Array<Any>::class.java
+            }
+            if (excludeM != null && sourceM != null) {
+                excludeM.invoke(task, arrayOf(sourceFile.name))
+                sourceM.invoke(task, arrayOf<Any>(out.get().asFile.parentFile))
+            } else {
+                project.logger.warn(
+                    "SLIM-PATCH $id: no SourceTask API on ${task.name} " +
+                        "(${task.javaClass}); patch not wired"
+                )
             }
         }
 }
