@@ -144,3 +144,18 @@ if (wmkbFlag("wmkb.benchmark", "WMKB_BENCHMARK", default = false)) include(":ben
 include(":tools:dictc")
 // Konsist architecture rules over the whole source tree (tests only).
 include(":tools:architecture")
+
+// SLIM fork: build-time patches (the tool sets, the language picker, the RU
+// word list). Applied from slim/slim-patches.gradle.kts while wmkb.slim is on;
+// the flag off gives a fully stock build.
+if (wmkbFlag("wmkb.slim", "WMKB_SLIM", default = true)) {
+    gradle.beforeProject {
+        if (
+            project.path == ":app" ||
+            project.path == ":core:common" ||
+            project.path == ":core:language"
+        ) {
+            project.apply(from = file("slim/slim-patches.gradle.kts"))
+        }
+    }
+}
