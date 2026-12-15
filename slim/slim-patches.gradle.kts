@@ -11,12 +11,11 @@
  * away: -Pwmkb.slim=false (or WMKB_SLIM=false).
  */
 
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import java.io.PrintWriter
 import java.util.zip.GZIPInputStream
 
 /** The word-list cap the app calls MEDIUM (DictionarySize.MEDIUM.wordCap). */
-private const val slimWordCap = 150_000
+val slimWordCap = 150_000
 
 /**
  * Reads [sourceFile], applies every (anchor, replacement) pair — each anchor
@@ -53,10 +52,17 @@ private fun slimPatch(
             }
         }
     }
-    project.tasks.withType(KotlinCompile::class.java).configureEach {
-        dependsOn(patch)
-        exclude(sourceFile.name)
-        source(out.get().asFile.parentFile)
+    // KotlinCompile is referenced reflectively: the patch script is applied
+    // from settings.gradle.kts, so it compiles with the settings script's
+    // classpath, where kotlin-gradle-plugin is not present. At runtime the
+    // plugin is on the build's classpath, so forName resolves it.
+    val kotlinCompile = Class.forName("org.jetbrains.kotlin.gradle.tasks.KotlinCompile") as Class<Task>
+    project.tasks.withType(kotlinCompile).configureEach {
+        (this as SourceTask).apply {
+            dependsOn(patch)
+            exclude(sourceFile.name)
+            source(out.get().asFile.parentFile)
+        }
     }
 }
 
@@ -191,7 +197,7 @@ if (project.path == ":app") {
                 }
             }
             var kept = 0
-            PrintWriter(ruOut.get().asFile, Charsets.UTF_8).use { writer ->
+            PrintWriter(ruOut.asFile, Charsets.UTF_8).use { writer ->
                 GZIPInputStream(gzFile.inputStream()).bufferedReader(Charsets.UTF_8).useLines { lines ->
                     for (line in lines) {
                         if (kept >= slimWordCap) break
