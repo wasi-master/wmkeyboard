@@ -1,0 +1,40 @@
+// SLIM fork — the asset trim: everything a two-language offline keyboard
+// does not use stays out of the APK. Applied from slim/slim-patches.gradle.kts
+// to :app while wmkb.slim is on.
+//
+// - every layout whose language token is not en/ru: ~4,060 of the 4,120 files,
+//   about 66 MB of the APK — only en* and ru* layouts stay;
+// - whole asset directories the trimmed tools cannot reach: dynamic stickers,
+//   Indic varnam transliteration, Bangla phonetic tables (avro), Hebrew nikud,
+//   Lua plugin templates, calendar holidays, the remote settings sync and the
+//   legacy input_methods web assets.
+//
+// The files stay in the checkout, so the layouts index, the Keyman pack task
+// and the unit tests (which read the source tree) still agree; only the
+// packaged APK loses them. Languages beyond en/ru are unreachable in the
+// picker (the P3 patch filters LanguageRegistry.all), so nothing in the app
+// asks for the excluded layouts.
+//
+// This file is Groovy on purpose: it applies from a settings-script context,
+// where the AGP DSL types are not on the classpath to import into Kotlin.
+plugins.withId("com.android.application") {
+    def layoutsDir = project.projectDir.resolve("src/main/assets/layouts")
+    def keepTokens = ["en", "ru"] as Set
+    def layoutExcludes = (layoutsDir.listFiles() ?: [] as File[])
+        .collect { it.name }
+        .collect { it.split('_')[0].split('\\.')[0] }
+        .toSet()
+        .findAll { !(it in keepTokens) }
+        .collect { "layouts/${it}*" }
+    def dirExcludes = [
+        "dynstickers/**", "varnam/**", "avro/**", "holidays/**",
+        "input_methods/**", "remote/**", "plugin-templates/**", "nikud/**",
+    ]
+    android {
+        sourceSets {
+            main {
+                assets.excludes += (layoutExcludes + dirExcludes)
+            }
+        }
+    }
+}

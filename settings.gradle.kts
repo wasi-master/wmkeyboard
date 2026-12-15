@@ -161,7 +161,8 @@ if (wmkbFlag("wmkb.slim", "WMKB_SLIM", default = true)) {
         if (
             project.path == ":app" ||
             project.path == ":core:common" ||
-            project.path == ":core:language"
+            project.path == ":core:language" ||
+            project.path == ":core:settings"
         ) {
             project.apply(from = slimPatchScript)
         }

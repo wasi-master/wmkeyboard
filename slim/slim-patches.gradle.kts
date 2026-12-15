@@ -161,6 +161,11 @@ private fun stockIsSupportedTool(tool: ToolbarTool): Boolean = when {"""
             ),
             "slim-src/app/com/wasimaster/wmkeyboard/app/LanguageSettingsScreens.kt",
         )
+        // P6 — the asset trim. It lives in slim-assets.gradle (Groovy: the
+        // AGP DSL types are not on this script's classpath to import into
+        // Kotlin) and cuts the packaged layouts down to en/ru plus the
+        // directories no trimmed tool can reach.
+        project.apply(from = project.rootProject.file("slim/slim-assets.gradle"))
     }
 }
 
@@ -219,4 +224,27 @@ if (project.path == ":app") {
             project.tasks.findByName("compileBundledDictionaries")?.dependsOn(fetch)
         }
     }
+}
+
+// ----------------------------------------------------------------------
+// P5 — core:settings: no language-switcher key by default.
+// ----------------------------------------------------------------------
+// The stock default draws the globe switcher on every layout's bottom
+// row. Slim ships exactly two languages (en, ru) and language switching
+// stays on the spacebar gestures, so the globe seat goes to the
+// spacebar. The stock setting itself remains available in Settings.
+// The script reaches :core:settings through the same apply-from hook in
+// settings.gradle.kts (which lists the module explicitly).
+if (project.path == ":core:settings") {
+    val settingsFile = project.projectDir
+        .resolve("src/main/java/com/wasimaster/wmkeyboard/core/settings/SettingsRepository.kt")
+    slimPatch(
+        project,
+        "GlobeDefault",
+        settingsFile,
+        listOf(
+            "    val showGlobeKey: Boolean = true," to "    val showGlobeKey: Boolean = false,",
+        ),
+        "slim-src/settings/com/wasimaster/wmkeyboard/core/settings/SettingsRepository.kt",
+    )
 }
