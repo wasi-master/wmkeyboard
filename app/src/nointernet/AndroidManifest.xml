@@ -8,10 +8,77 @@
    `tools:node="remove"` takes it out of the merged manifest whoever declared
    it. Everything that fetches then fails the way it does offline; see
    InternetPermission in :core:common.
+
+   SLIM fork: this is now the permission floor for the whole minimum build.
+   With the toolbar at zero every tool that used a sensitive permission is
+   unreachable, so everything beyond what a bare keyboard needs is removed
+   the same way — whoever re-declares it (a library, an optional feature)
+   still loses. What a keyboard actually needs to type is VIBRATE, and that
+   is the only permission this build asks for. USE_BIOMETRIC comes back the
+   day the Safe panel ships.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Network: the offline build has none. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" tools:node="remove" />
+
+    <!-- Hardware: camera, microphone, infrared remotes, Bluetooth controls. -->
+    <uses-permission android:name="android.permission.CAMERA" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" tools:node="remove" />
+    <uses-permission android:name="android.permission.TRANSMIT_IR" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" tools:node="remove" />
+
+    <!-- Personal data: contacts, calendar, location, media, storage. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" tools:node="remove" />
+
+    <!-- Protected, adb-only grants; nothing in the minimum build reaches them. -->
+    <uses-permission android:name="android.permission.INTERACT_ACROSS_USERS" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_USER_DICTIONARY" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_USER_DICTIONARY" tools:node="remove" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:node="remove" />
+
+    <!-- System integration: biometric lock (the Safe panel re-adds it when
+         it ships), notifications, screenshot detection, the floating-button
+         overlay, alarms and timers (the clock tool is gone), foreground
+         services and wake locks, Do Not Disturb access. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" tools:node="remove" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+    <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" tools:node="remove" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" tools:node="remove" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" tools:node="remove" />
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" tools:node="remove" />
+
+    <!-- Third-party app integrations (AnkiDroid, OpenTasks/Tasks.org). -->
+    <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" tools:node="remove" />
+    <uses-permission android:name="org.dmfs.permission.READ_TASKS" tools:node="remove" />
+    <uses-permission android:name="org.dmfs.permission.WRITE_TASKS" tools:node="remove" />
+    <uses-permission android:name="org.tasks.permission.READ_TASKS" tools:node="remove" />
+    <uses-permission android:name="org.tasks.permission.WRITE_TASKS" tools:node="remove" />
 
 </manifest>
