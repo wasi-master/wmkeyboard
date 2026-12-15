@@ -1,0 +1,28 @@
+name: Slim APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build the slim APK (intl/debug, offline build)
+        run: ./gradlew --no-daemon :app:assembleIntlDebug
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: slim-apk
+          path: app/build/outputs/apk/intl/debug/*.apk
+          if-no-files-found: error
