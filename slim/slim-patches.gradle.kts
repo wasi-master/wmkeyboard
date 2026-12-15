@@ -200,22 +200,30 @@ private fun stockIsSupportedTool(tool: ToolbarTool): Boolean = when {"""
     }
 
     // ------------------------------------------------------------------
-    // P9 — feature:ime: kill the toolbox "+" cell.
+    // P9 — feature:ime: no toolbox "+" cell, no language switcher.
     //
     // ToolboxAddCell opens Arrange the toolbox, i.e. a way to put tools
     // back into the grid. Slim has no tools to put back, so the cell is
     // never shown, whatever the stored addCell preference says.
+    //
+    // The bottom-row rule takes the globe language switcher out of every
+    // row unconditionally: P5 only changed the default, which a Settings
+    // toggle could have undone; this makes the switcher unreachable by
+    // any setting. Two languages are in this build (en, ru) and switching
+    // stays on the spacebar gestures, which are not a switcher button.
     // ------------------------------------------------------------------
     if (project.path == ":feature:ime") {
         val kbScreen = project.projectDir
             .resolve("src/main/java/com/wasimaster/wmkeyboard/ime/ui/KeyboardScreen.kt")
         slimPatch(
             project,
-            "NoAddCell",
+            "NoAddCellNoGlobe",
             kbScreen,
             listOf(
                 "val addCell = toolboxAddCellShown(state, busy = searching || openFolder != null || drag.active)" to
                     "val addCell = false",
+                "hideGlobe = !state.settings.showGlobeKey && !secondaryGrid," to
+                    "hideGlobe = true,",
             ),
             "slim-src/ime/com/wasimaster/wmkeyboard/ime/ui/KeyboardScreen.kt",
         )
@@ -228,7 +236,8 @@ private fun stockIsSupportedTool(tool: ToolbarTool): Boolean = when {"""
 // The stock default draws the globe switcher on every layout's bottom
 // row. Slim ships exactly two languages (en, ru) and language switching
 // stays on the spacebar gestures, so the globe seat goes to the
-// spacebar. The stock setting itself remains available in Settings.
+// spacebar. P9 additionally makes the switcher unreachable by any
+// setting, whatever the stored preference says.
 if (project.path == ":core:settings") {
     val settingsFile = project.projectDir
         .resolve("src/main/java/com/wasimaster/wmkeyboard/core/settings/SettingsRepository.kt")
