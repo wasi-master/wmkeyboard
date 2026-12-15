@@ -209,8 +209,10 @@ private fun stockIsSupportedTool(tool: ToolbarTool): Boolean = when {"""
     // The bottom-row rule takes the globe language switcher out of every
     // row unconditionally: P5 only changed the default, which a Settings
     // toggle could have undone; this makes the switcher unreachable by
-    // any setting. Two languages are in this build (en, ru) and switching
-    // stays on the spacebar gestures, which are not a switcher button.
+    // any setting. The globe's own stand-ins are switchers as well — the
+    // emoji panel on the globe's seat and on the comma's — and both go:
+    // the panel data is excluded from the APK, and the seats stay as the
+    // layout author drew them.
     // ------------------------------------------------------------------
     if (project.path == ":feature:ime") {
         val kbScreen = project.projectDir
@@ -224,6 +226,10 @@ private fun stockIsSupportedTool(tool: ToolbarTool): Boolean = when {"""
                     "val addCell = false",
                 "hideGlobe = !state.settings.showGlobeKey && !secondaryGrid," to
                     "hideGlobe = true,",
+                "val globeAsEmoji = state.settings.globeAsEmoji && !tabletGrid && !arrangement.ownEmojiKey" to
+                    "val globeAsEmoji = false",
+                "val commaAsEmoji = state.settings.commaAsEmoji && !tabletGrid &&\n        state.layoutMode == LayoutMode.LETTERS && !arrangement.ownEmojiKey" to
+                    "val commaAsEmoji = false",
             ),
             "slim-src/ime/com/wasimaster/wmkeyboard/ime/ui/KeyboardScreen.kt",
         )
@@ -231,7 +237,7 @@ private fun stockIsSupportedTool(tool: ToolbarTool): Boolean = when {"""
 }
 
 // ----------------------------------------------------------------------
-// P5 — core:settings: no language-switcher key by default.
+// P5 — core:settings: no language-switcher key, no language swipes.
 // ----------------------------------------------------------------------
 // The stock default draws the globe switcher on every layout's bottom
 // row. Slim ships exactly two languages (en, ru) and language switching
@@ -247,6 +253,23 @@ if (project.path == ":core:settings") {
         settingsFile,
         listOf(
             "    val showGlobeKey: Boolean = true," to "    val showGlobeKey: Boolean = false,",
+        ),
+        "slim-src/settings/com/wasimaster/wmkeyboard/core/settings/SettingsRepository.kt",
+    )
+    // The spacebar swipes read the stored preference and fall back to the
+    // stock default (LANGUAGE), so a swipe could still cycle languages
+    // whatever P9 did to the globe key. Slim hard-codes both swipes: the
+    // stored value is ignored, a spacebar swipe never changes the language.
+    // Cursor movement survives — it is not a switcher.
+    slimPatch(
+        project,
+        "NoLanguageSwipes",
+        settingsFile,
+        listOf(
+            "            spaceShortSwipe = p[SPACE_SHORT_SWIPE]\n                ?.let { runCatching { SpaceSwipeAction.valueOf(it) }.getOrNull() }\n                ?: defaults.spaceShortSwipe," to
+                "            spaceShortSwipe = SpaceSwipeAction.NONE,",
+            "            spaceLongSwipe = p[SPACE_LONG_SWIPE]\n                ?.let { runCatching { SpaceSwipeAction.valueOf(it) }.getOrNull() }\n                ?: if (p[SPACEBAR_CURSOR] == false) SpaceSwipeAction.NONE else defaults.spaceLongSwipe," to
+                "            spaceLongSwipe = if (p[SPACEBAR_CURSOR] == false) SpaceSwipeAction.NONE else SpaceSwipeAction.CURSOR,",
         ),
         "slim-src/settings/com/wasimaster/wmkeyboard/core/settings/SettingsRepository.kt",
     )
