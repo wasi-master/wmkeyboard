@@ -31,6 +31,7 @@ private fun slimPatch(
     replacements: List<Pair<String, String>>,
     outRelPath: String,
 ) {
+    project.logger.lifecycle("SLIM-PATCH $id registered on ${project.path}")
     val out = project.layout.buildDirectory.file(outRelPath)
     val patch = project.tasks.register("slimPatch$id") {
         inputs.file(sourceFile)
@@ -52,25 +53,23 @@ private fun slimPatch(
             }
         }
     }
-    // KotlinCompile is referenced reflectively: the patch script is applied
-    // from settings.gradle.kts, before this project evaluates, so the class
-    // only exists once the Kotlin plugin has been applied to this project.
-    // Registering the wiring inside withPlugin defers it to that moment; an
-    // import would not even compile against the settings classpath.
-    project.pluginManager.withPlugin("org.jetbrains.kotlin.android") {
-        val kotlinCompile =
-            Class.forName("org.jetbrains.kotlin.gradle.tasks.KotlinCompile") as Class<Task>
-        project.tasks.withType(kotlinCompile).configureEach {
+    // AGP 9 ships built-in Kotlin support: the plugin id
+    // org.jetbrains.kotlin.android is never applied, the compile tasks are
+    // created by AGP itself. The wiring therefore goes by task name and
+    // casts to SourceTask, which is on the settings classpath. Class.forName
+    // is not an option here at all: this script compiles against the settings
+    // classpath, where kotlin-gradle-plugin is absent (run №18 proved that
+    // from the top level; run №19 — from a hook that never fired).
+    project.tasks
+        .matching { it.name.startsWith("compile") && it.name.endsWith("Kotlin") }
+        .configureEach {
             (this as SourceTask).apply {
                 dependsOn(patch)
                 exclude(sourceFile.name)
                 source(out.get().asFile.parentFile)
             }
         }
-    }
 }
-
-project.pluginManager.withPlugin("org.jetbrains.kotlin.android") {
 
     // ------------------------------------------------------------------
     // P1 — core:common: tools.
@@ -177,7 +176,9 @@ private fun stockIsSupportedTool(tool: ToolbarTool): Boolean = when {"""
     // locales to en and ru. Applied with project.apply so it survives
     // this script's own rewrites.
     // ------------------------------------------------------------------
-    project.apply(from = project.rootProject.file("slim/slim-assets.gradle"))
+    if (project.path == ":app") {
+        project.apply(from = project.rootProject.file("slim/slim-assets.gradle"))
+    }
 
     // ------------------------------------------------------------------
     // P8 — app: no door to the Tools screens.
@@ -238,7 +239,6 @@ private fun stockIsSupportedTool(tool: ToolbarTool): Boolean = when {"""
             "slim-src/ime/com/wasimaster/wmkeyboard/ime/ui/KeyboardScreen.kt",
         )
     }
-}
 
 // ----------------------------------------------------------------------
 // P5 — core:settings: no language-switcher key, no language swipes.
