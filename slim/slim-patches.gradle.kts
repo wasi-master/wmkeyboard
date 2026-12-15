@@ -1,0 +1,220 @@
+/*
+ * SLIM fork — every cut as a build-time patch.
+ *
+ * The fork keeps the upstream sources untouched and applies its changes when
+ * the build configures: each patched file is excluded from Kotlin compilation
+ * and a patched copy is compiled from build/slim-src instead. Unit tests and
+ * the APK both see the patched classes; the source tree stays stock.
+ *
+ * Every patch asserts its anchor. If upstream drifts, the build fails with a
+ * clear message instead of silently shipping fat. A stock build is one flag
+ * away: -Pwmkb.slim=false (or WMKB_SLIM=false).
+ */
+
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import java.io.PrintWriter
+import java.util.zip.GZIPInputStream
+
+/** The word-list cap the app calls MEDIUM (DictionarySize.MEDIUM.wordCap). */
+private const val slimWordCap = 150_000
+
+/**
+ * Reads [sourceFile], applies every (anchor, replacement) pair — each anchor
+ * must match exactly once — and writes the patched copy under build/slim-src.
+ * The Kotlin compile tasks of this project then exclude the original file
+ * (by file-name pattern) and take the build/slim-src directory as a source
+ * root, so the patched copy is what compiles, everywhere in this project.
+ */
+private fun slimPatch(
+    project: Project,
+    id: String,
+    sourceFile: File,
+    replacements: List<Pair<String, String>>,
+    outRelPath: String,
+) {
+    val out = project.layout.buildDirectory.file(outRelPath)
+    val patch = project.tasks.register("slimPatch$id") {
+        inputs.file(sourceFile)
+        outputs.file(out)
+        doLast {
+            var text = sourceFile.readText()
+            for ((anchor, replacement) in replacements) {
+                val found = text.split(anchor).size - 1
+                require(found == 1) {
+                    "slim patch $id: anchor \"${anchor.take(48)}...\" found $found times " +
+                        "(expected 1). Upstream drifted — set wmkb.slim=false and " +
+                        "review slim/slim-patches.gradle.kts."
+                }
+                text = text.replace(anchor, replacement)
+            }
+            out.get().asFile.apply {
+                parentFile.mkdirs()
+                writeText(text)
+            }
+        }
+    }
+    project.tasks.withType(KotlinCompile::class.java).configureEach {
+        dependsOn(patch)
+        exclude(sourceFile.name)
+        source(out.get().asFile.parentFile)
+    }
+}
+
+project.pluginManager.withPlugin("org.jetbrains.kotlin.android") {
+
+    // ------------------------------------------------------------------
+    // P1 — core:common: tools.
+    //
+    // The tools this fork keeps: emoji (a keyboard's base), the clipboard,
+    // copy/cut/paste, and settings. isSupportedTool gates the settings Tools
+    // screen, the toolbox picker, the settings search and the layout pickers,
+    // so a false there makes a tool unreachable everywhere; the preset sets
+    // (Everything/Minimal/Recommended/Power, the pinned defaults and the two
+    // tablet forms) all collapse onto the same six.
+    // ------------------------------------------------------------------
+    val slimToolList = """val EverythingTools: List<ToolbarTool> = listOf(
+    ToolbarTool.EMOJI, ToolbarTool.CLIPBOARD,
+    ToolbarTool.COPY, ToolbarTool.CUT, ToolbarTool.PASTE, ToolbarTool.SETTINGS,
+)"""
+
+    val supportedAnchor = "fun isSupportedTool(tool: ToolbarTool): Boolean = when {"
+
+    val supportedReplacement = """val SlimToolIds: Set<String> = setOf(
+    "EMOJI", "CLIPBOARD", "COPY", "CUT", "PASTE", "SETTINGS",
+)
+
+fun isSupportedTool(tool: ToolbarTool): Boolean = tool.name in SlimToolIds
+
+@Suppress("unused")
+private fun stockIsSupportedTool(tool: ToolbarTool): Boolean = when {"""
+
+    val pinnedAnchor = """val DefaultToolbarTools: List<ToolbarTool> =
+    listOf(ToolbarTool.EMOJI, ToolbarTool.CLIPBOARD, ToolbarTool.SETTINGS)"""
+
+    val pinnedReplacement = """val DefaultToolbarTools: List<ToolbarTool> =
+    listOf(
+        ToolbarTool.EMOJI, ToolbarTool.CLIPBOARD,
+        ToolbarTool.COPY, ToolbarTool.CUT, ToolbarTool.PASTE, ToolbarTool.SETTINGS,
+    )"""
+
+    if (project.path == ":core:common") {
+        val toolFile = project.projectDir
+            .resolve("src/main/java/com/wasimaster/wmkeyboard/core/settings/ToolbarTool.kt")
+        slimPatch(
+            project,
+            "Tools",
+            toolFile,
+            listOf(
+                "val EverythingTools: List<ToolbarTool> = ToolbarTool.entries.filterNot { it in OptInOnlyTools || it in ActionOnlyTools }" to slimToolList,
+                "val MinimalTools: Set<ToolbarTool> = setOf(\n    ToolbarTool.EMOJI, ToolbarTool.GIF, ToolbarTool.STICKER, ToolbarTool.CLIPBOARD,\n    ToolbarTool.VOICE, ToolbarTool.AI, ToolbarTool.GRAMMAR, ToolbarTool.SETTINGS,\n)" to "val MinimalTools: Set<ToolbarTool> = EverythingTools.toSet()",
+                "val RecommendedTools: Set<ToolbarTool> = MinimalTools + setOf(\n    ToolbarTool.THEMES, ToolbarTool.DICTIONARY, ToolbarTool.FANCY, ToolbarTool.TRANSLATE,\n    ToolbarTool.AUTOCORRECT, ToolbarTool.SNIPPETS, ToolbarTool.ONE_HANDED, ToolbarTool.SPLIT,\n    ToolbarTool.TEXT_EDIT, ToolbarTool.TRACKPAD, ToolbarTool.HANDWRITING, ToolbarTool.OCR,\n    ToolbarTool.UNDO, ToolbarTool.REDO,\n)" to "val RecommendedTools: Set<ToolbarTool> = MinimalTools",
+                "val PowerTools: Set<ToolbarTool> = RecommendedTools + setOf(\n    ToolbarTool.WIKIPEDIA, ToolbarTool.VOCABULARY, ToolbarTool.NOTES, ToolbarTool.TODO, ToolbarTool.GALLERY, ToolbarTool.POWER_SAVING,\n    ToolbarTool.MODES,\n    ToolbarTool.NUMPAD,\n    ToolbarTool.SYMBOLS, ToolbarTool.CALCULATOR, ToolbarTool.UNIT_CONVERT, ToolbarTool.CURRENCY,\n    ToolbarTool.PASSWORD_GEN, ToolbarTool.TEXT_REPEAT, ToolbarTool.CALENDAR, ToolbarTool.CLOCK, ToolbarTool.WEATHER,\n    ToolbarTool.LOCATION,\n    ToolbarTool.MEDIA_CONTROL, ToolbarTool.KDE_CONNECT, ToolbarTool.HOME_ASSISTANT, ToolbarTool.SEND_FILES,\n    ToolbarTool.APP_LAUNCHER, ToolbarTool.HIDE_KEYBOARD,\n)" to "val PowerTools: Set<ToolbarTool> = RecommendedTools",
+                "val ToolTopUps: Set<ToolbarTool> = setOf(ToolbarTool.WIKIPEDIA, ToolbarTool.POWER_SAVING)" to "val ToolTopUps: Set<ToolbarTool> = setOf()",
+                supportedAnchor to supportedReplacement,
+                pinnedAnchor to pinnedReplacement,
+                "val SmallTabletToolbarTools: List<ToolbarTool> = listOf(\n    ToolbarTool.EMOJI, ToolbarTool.GIF, ToolbarTool.CLIPBOARD,\n    ToolbarTool.VOICE, ToolbarTool.SETTINGS,\n)" to "val SmallTabletToolbarTools: List<ToolbarTool> = DefaultToolbarTools",
+                "val LargeTabletToolbarTools: List<ToolbarTool> = listOf(\n    ToolbarTool.EMOJI, ToolbarTool.GIF, ToolbarTool.CLIPBOARD, ToolbarTool.VOICE,\n    ToolbarTool.TRANSLATE, ToolbarTool.TEXT_EDIT, ToolbarTool.SETTINGS,\n)" to "val LargeTabletToolbarTools: List<ToolbarTool> = DefaultToolbarTools",
+            ),
+            "slim-src/common/com/wasimaster/wmkeyboard/core/settings/ToolbarTool.kt",
+        )
+    }
+
+    // ------------------------------------------------------------------
+    // P2 — core:language: mark the Russian word list as built into this
+    //      build (the asset comes from P4), so the UI says so instead of
+    //      offering a download the offline build cannot perform.
+    // ------------------------------------------------------------------
+    if (project.path == ":core:language") {
+        val langFile = project.projectDir
+            .resolve("src/main/java/com/wasimaster/wmkeyboard/core/script/Language.kt")
+        slimPatch(
+            project,
+            "RuDict",
+            langFile,
+            listOf(
+                """                AssetLayouts.RU_ONE_ROW_ID,
+            ),
+        ),""" to """                AssetLayouts.RU_ONE_ROW_ID,
+            ),
+            bundledDictionary = true,
+        ),""",
+            ),
+            "slim-src/language/com/wasimaster/wmkeyboard/core/script/Language.kt",
+        )
+    }
+
+    // ------------------------------------------------------------------
+    // P3 — app: the language picker. The settings add-language search, the
+    //      onboarding one and the layout editor all go through searchLanguages,
+    //      and its index reads LanguageRegistry.all; filtering both points
+    //      limits what can be added to en and ru while the registry itself
+    //      stays whole (its invariant tests pin it to the shipped set).
+    // ------------------------------------------------------------------
+    if (project.path == ":app") {
+        val pickerFile = project.projectDir
+            .resolve("src/main/java/com/wasimaster/wmkeyboard/app/LanguageSettingsScreens.kt")
+        slimPatch(
+            project,
+            "LangPicker",
+            pickerFile,
+            listOf(
+                "        val built = LanguageRegistry.all.map { it to LanguageSearchKey(it) }" to
+                    "        val built = LanguageRegistry.all\n            .filter { it.id in SlimLanguageIds }\n            .map { it to LanguageSearchKey(it) }",
+                "internal fun searchLanguages(query: String): List<LanguageDef> =\n    if (query.isEmpty()) {\n        LanguageRegistry.all\n    } else {" to "internal fun searchLanguages(query: String): List<LanguageDef> =\n    if (query.isEmpty()) {\n        LanguageRegistry.all.filter { it.id in SlimLanguageIds }\n    } else {",
+            ),
+            "slim-src/app/com/wasimaster/wmkeyboard/app/LanguageSettingsScreens.kt",
+        )
+    }
+}
+
+// ----------------------------------------------------------------------
+// P4 — app: bundle a Russian word list.
+// ----------------------------------------------------------------------
+// The bundled dictionaries are compiled from app/dictionaries-src/*.txt into
+// assets by compileBundledDictionaries. This task fetches the full Russian
+// list from the data repository (wasi-master/wmkeyboard-data, master branch),
+// keeps the top 150 000 entries (the MEDIUM cap) and rescales the raw counts
+// to the bundled scale the English list uses: 973.83 * ln(count / 1000) + 1.
+if (project.path == ":app") {
+    val ruOut = project.layout.projectDirectory.file("dictionaries-src/ru.txt")
+    val gz = project.layout.buildDirectory.file("slim-fetch/ru_full.txt.gz")
+    val fetch = project.tasks.register("slimFetchRuWordlist") {
+        outputs.file(ruOut)
+        doLast {
+            val gzFile = gz.get().asFile
+            gzFile.parentFile.mkdirs()
+            if (!gzFile.exists()) {
+                java.net.URL(
+                    "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/master/data/ru/ru_full.txt.gz",
+                ).openStream().use { input ->
+                    gzFile.outputStream().use { input.copyTo(it) }
+                }
+            }
+            var kept = 0
+            PrintWriter(ruOut.get().asFile, Charsets.UTF_8).use { writer ->
+                GZIPInputStream(gzFile.inputStream()).bufferedReader(Charsets.UTF_8).useLines { lines ->
+                    for (line in lines) {
+                        if (kept >= slimWordCap) break
+                        val t = line.trim()
+                        if (t.isEmpty() || t.startsWith("#")) continue
+                        val i = t.lastIndexOf(' ')
+                        if (i <= 0) continue
+                        val word = t.substring(0, i)
+                        val raw = t.substring(i + 1).toLongOrNull() ?: continue
+                        val scaled = (973.83 * kotlin.math.ln(raw / 1000.0) + 1).toInt().coerceAtLeast(1)
+                        writer.println("$word $scaled")
+                        kept++
+                    }
+                }
+            }
+            require(kept > 100_000) {
+                "slimFetchRuWordlist: only $kept entries survived — the data repository moved?"
+            }
+        }
+    }
+    project.pluginManager.withPlugin("com.android.application") {
+        project.afterEvaluate {
+            project.tasks.findByName("compileBundledDictionaries")?.dependsOn(fetch)
+        }
+    }
+}
