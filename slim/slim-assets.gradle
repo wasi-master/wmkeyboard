@@ -7,7 +7,13 @@
 // - whole asset directories the trimmed tools cannot reach: dynamic stickers,
 //   Indic varnam transliteration, Bangla phonetic tables (avro), Hebrew nikud,
 //   Lua plugin templates, calendar holidays, the remote settings sync and the
-//   legacy input_methods web assets.
+//   legacy input_methods web assets;
+// - junk that nothing in the zero-toolbar build ever opens: the emoji panel
+//   data (emoji, emoji mixing, sticker triggers), the licenses gallery (kept
+//   in the repository, just not shipped), the visual help screenshots, phone
+//   number metadata, the URL-tracker cleaner data and the supporters list;
+// - resource locales: only en and ru, so every locale the bundled libraries
+//   ship (androidx and the rest) is dropped from the resource table too.
 //
 // The files stay in the checkout, so the layouts index, the Keyman pack task
 // and the unit tests (which read the source tree) still agree; only the
@@ -29,12 +35,21 @@ plugins.withId("com.android.application") {
     def dirExcludes = [
         "dynstickers/**", "varnam/**", "avro/**", "holidays/**",
         "input_methods/**", "remote/**", "plugin-templates/**", "nikud/**",
+        // the zero-toolbar junk: panels, galleries and metadata no trimmed
+        // tool ever opens
+        "emoji/**", "licenses/**", "help/**", "phone/**", "trackers/**",
+        "supporters.json",
     ]
     android {
         sourceSets {
             main {
                 assets.excludes += (layoutExcludes + dirExcludes)
             }
+        }
+        defaultConfig {
+            // en and ru only — this also strips the translated resources
+            // every library ships; the app only speaks these two.
+            resourceConfigurations += ["en", "ru"]
         }
     }
 }
