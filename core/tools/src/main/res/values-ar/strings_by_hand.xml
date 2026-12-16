@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="core_tools_gif_source_klipy" translatable="false">KLIPY</string>
+<string name="core_tools_gif_source_giphy" translatable="false">GIPHY</string>
+<string name="core_tools_photo_source_unsplash" translatable="false">Unsplash</string>
+<string name="core_tools_photo_source_pexels" translatable="false">Pexels</string>
+<string name="core_tools_gif_source_gifcities" translatable="false">GifCities</string>
+<string name="core_tools_clock_full_screen_lost_title">لا يمكن للمنبهات إضاءة شاشة القفل</string>
+<string name="core_tools_clock_full_screen_lost_text">أوقف Android تنبيهات ملء الشاشة لـ WM Keyboard مع التحديث. وإلى أن تعيد تشغيلها، لن يظهر المنبه عند رنينه إلا كإشعار. انقر لإعادة تشغيلها.</string>
+<string name="core_tools_clock_full_screen_allow">السماح</string>
+<string name="core_tools_element_eu">اليوروبيوم</string>
+<string name="core_tools_provider_commons" translatable="false">Wikimedia Commons</string>
+<string name="core_tools_provider_deepl" translatable="false">DeepL</string>
+<string name="core_tools_provider_libretranslate" translatable="false">LibreTranslate</string>
+<string name="core_tools_provider_mozhi" translatable="false">Mozhi</string>
+<string name="core_tools_provider_simplytranslate" translatable="false">SimplyTranslate</string>
+<string name="core_tools_provider_wmtranslate" translatable="false">WM Translate</string>
+<string name="core_tools_provider_lingva" translatable="false">Lingva</string>
+<string name="core_tools_provider_translite" translatable="false">Translite</string>
+<string name="core_tools_provider_rens" translatable="false">Rens</string>
+<string name="core_tools_provider_searxng" translatable="false">SearXNG</string>
+<string name="core_tools_provider_tavily" translatable="false">Tavily</string>
+<string name="core_tools_provider_mwmbl" translatable="false">Mwmbl</string>
+<string name="core_tools_provider_metasearch_desc">بحث لوحة المفاتيح الخاص بها. يستعلم من Mwmbl وMarginalia وWikipedia وWiby في الوقت نفسه ويدمج نتائجها على هاتفك. تأتي الصور من Wikimedia Commons، أو من Openverse عندما لا يستجيب Commons. لا حاجة إلى مفتاح ولا إلى أي إعداد.</string>
+<string name="core_tools_provider_wiby" translatable="false">Wiby</string>
+<string name="core_tools_provider_marginalia" translatable="false">Marginalia Search</string>
+<string name="core_tools_provider_er_api" translatable="false">ExchangeRate-API</string>
+<string name="core_tools_provider_frankfurter" translatable="false">Frankfurter</string>
+<string name="core_tools_provider_allratestoday" translatable="false">AllRatesToday</string>
+<string name="core_tools_provider_coinbase" translatable="false">Coinbase</string>
+<string name="core_tools_provider_currency_api" translatable="false">currency-api</string>
+<string name="core_tools_provider_coingecko" translatable="false">CoinGecko</string>
+<string name="core_tools_provider_home_assistant" translatable="false">Home Assistant</string>
+<string name="core_tools_provider_smartthings" translatable="false">SmartThings</string>
+<string name="core_tools_provider_openhab" translatable="false">openHAB</string>
+<string name="core_tools_provider_switchbot" translatable="false">SwitchBot</string>
+<string name="core_tools_provider_anthropic" translatable="false">Anthropic (Claude)</string>
+<string name="core_tools_provider_openai" translatable="false">OpenAI</string>
+<string name="core_tools_provider_gemini" translatable="false">Google Gemini</string>
+<string name="core_tools_provider_xai" translatable="false">xAI (Grok)</string>
+<string name="core_tools_provider_deepseek" translatable="false">DeepSeek</string>
+<string name="core_tools_provider_ollama" translatable="false">Ollama</string>
+<string name="core_tools_provider_lm_studio" translatable="false">LM Studio</string>
+<string name="core_tools_provider_whistle" translatable="false">Whistle</string>
+<string name="core_tools_provider_whisper" translatable="false">Whisper</string>
+<string name="core_tools_provider_asr4all" translatable="false">Asr4All</string>
+<string name="core_tools_provider_parakeet" translatable="false">Parakeet</string>
+<string name="core_tools_provider_moonshine" translatable="false">Moonshine</string>
+<string name="core_tools_provider_sherpa" translatable="false">Sherpa</string>
+<string name="core_tools_provider_omnilingual" translatable="false">Omnilingual</string>
+<string name="core_tools_provider_vosk" translatable="false">Vosk</string>
+<string name="core_tools_provider_qwen3" translatable="false">Qwen3-ASR</string>
+<string name="core_tools_provider_harper" translatable="false">Harper</string>
+<string name="core_tools_provider_languagetool" translatable="false">LanguageTool</string>
+<string name="core_tools_provider_pollinations" translatable="false">Pollinations</string>
+<string name="core_tools_provider_ai_horde" translatable="false">AI Horde</string>
+<string name="core_tools_provider_stability" translatable="false">Stability AI</string>
+<string name="core_tools_provider_recraft" translatable="false">Recraft</string>
+<string name="core_tools_provider_replicate" translatable="false">Replicate</string>
+<string name="core_tools_provider_fal" translatable="false">fal.ai</string>
+<string name="core_tools_provider_together" translatable="false">Together AI</string>
+<string name="core_tools_provider_hugging_face" translatable="false">Hugging Face</string>
+<string name="core_tools_provider_comfyui" translatable="false">ComfyUI</string>
+<string name="core_tools_provider_audd" translatable="false">AudD</string>
+<string name="core_tools_provider_acrcloud" translatable="false">ACRCloud</string>
+<string name="core_tools_provider_audiotag" translatable="false">AudioTag</string>
+<string name="core_tools_provider_cloudflare_speed" translatable="false">Cloudflare</string>
+<string name="core_tools_provider_librespeed" translatable="false">LibreSpeed</string>
+</resources>
