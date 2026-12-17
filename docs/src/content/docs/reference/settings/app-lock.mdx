@@ -119,6 +119,7 @@ Each row locks one settings screen. The keyboard asks for a check before the scr
 
 | Screen | Locked by default |
 |---|---|
+| The whole app | No |
 | Personal dictionary | Yes |
 | AI history | Yes |
 | AI chats | Yes |
@@ -127,6 +128,8 @@ Each row locks one settings screen. The keyboard asks for a check before the scr
 | Suggestion blacklist | No |
 | Diagnostics | No |
 | Notes | No |
+
+**The whole app** locks every screen of the settings app, starting with the first one, so the app asks as soon as you open it. One check opens it until **Ask again** says otherwise, and with **Every time** that means until you leave the app, not each screen in turn. Cancel the check on the first screen and the app goes to the background. The App lock screen still asks for its own check, as it always does.
 
 A locked screen still shows its title and its icon. Only the body of the screen is replaced, by a fingerprint panel with an **Unlock** button. Press back, or cancel the prompt, and the keyboard returns you to the screen you came from.
 
@@ -211,6 +214,7 @@ This is deliberate, and it is the most important rule in the feature. If you rem
 - **Unlock always brings the check back.** Some phones close the fingerprint prompt without telling the app. Pressing **Unlock** on the panel then raises a fresh prompt instead of doing nothing.
 - **A rotation does not lose the prompt.** The prompt survives, and the check applies to the screen you rotated to.
 - **A restart does lose the unlock.** The keyboard never writes a passed check to disk. Close the app from recents and the lock is back.
+- **The settings app left open does not hold up a tool.** Turn on the lock for a tool, leave the App lock screen open behind you, and go and open that tool: the keyboard still puts its own check up straight away, over the app you are typing in.
 - **Unlocking a tool opens nothing in the settings app.** The two are kept apart: a check passed over a chat does not open a locked settings screen, and passing the one here does not unlock the clipboard.
 - **Your picks travel in a backup.** The switch, your list of ticks, the "Ask again" choice, the screen-lock choice, the method under **Unlock with** and the fingerprint-first choice are ordinary settings, so an export carries them and a restore brings them back. Restore them onto a phone with no fingerprint and the lock stands aside, exactly as described above.
 - **The PIN, password or pattern only travels with your passwords and keys.** Its hash is treated like an API key: left out of an export unless you include those, and never synced. Restored without it, the lock asks for the fingerprint until you set a PIN, password or pattern again.

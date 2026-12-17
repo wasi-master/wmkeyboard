@@ -1239,16 +1239,21 @@ private fun SettingsNavGraph(
             // Beside the list, "home" is the pane the user has not chosen
             // anything for yet; the list itself is already on screen to the
             // left. On a phone it is the list.
-            if (LocalTwoPane.current) {
-                HomeWelcome()
-            } else {
-                HomeScreen(
-                    settings = settings,
-                    onNavigate = { route ->
-                        navController.navigate(routeWithExtensions(route, settings.value.extensionsResolved()))
-                    },
-                    anim = this,
-                )
+            val homeContext = LocalContext.current
+            // App lock › The whole app (#1884) asks here, on the way in.
+            // Turning the check down leaves the app.
+            LockedRoute("home", onCancel = { homeContext.findActivity()?.moveTaskToBack(true) }) {
+                if (LocalTwoPane.current) {
+                    HomeWelcome()
+                } else {
+                    HomeScreen(
+                        settings = settings,
+                        onNavigate = { route ->
+                            navController.navigate(routeWithExtensions(route, settings.value.extensionsResolved()))
+                        },
+                        anim = this,
+                    )
+                }
             }
         }
         composable("search") {

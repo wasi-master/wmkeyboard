@@ -87,8 +87,23 @@ internal object AppLockTargets {
         route = ROUTE,
     )
 
+    /**
+     * Every screen of the settings app, from the first one on (#1884). Its
+     * route is the home list's; [LockedRoute] puts it in front of the screens
+     * with no target of their own too, and of ticked screens' grants. The
+     * configurator keeps its own check.
+     */
+    val WHOLE_APP = LockTarget(
+        id = "screen_whole_app",
+        label = R.string.privacy_lock_whole_app_title,
+        kind = LockKind.SCREEN,
+        group = LockGroup.CONTENT,
+        route = "home",
+    )
+
     val all: List<LockTarget> = listOf(
         // ---- screens ----
+        WHOLE_APP,
         LockTarget(
             "screen_dictionary", R.string.home_screen_dictionary_title,
             LockKind.SCREEN, LockGroup.CONTENT, route = "dictionary", onByDefault = true,

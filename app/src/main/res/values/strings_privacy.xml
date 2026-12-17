@@ -203,6 +203,9 @@
     <string name="privacy_lock_group_destructive">Delete and reset</string>
     <string name="privacy_lock_group_export">Data that leaves the app</string>
 
+    <!-- A target in the app lock's list of screens: every screen of the settings app, from the first one on. -->
+    <string name="privacy_lock_whole_app_title">The whole app</string>
+
     <string name="privacy_lock_kind_screen">Ask before this screen opens</string>
     <string name="privacy_lock_kind_action">Ask before this runs</string>
 

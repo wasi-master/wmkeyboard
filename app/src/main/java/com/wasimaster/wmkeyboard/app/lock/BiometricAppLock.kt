@@ -93,6 +93,27 @@ internal class BiometricAppLock(
      */
     private var restarting = false
 
+    /** Who this is, for [AppLockSession.promptingIn]. The same after a rotation. */
+    private val owner: String = activity.javaClass.name
+
+    /**
+     * The id this instance raised its current prompt for. [AppLockSession.prompting]
+     * can name another activity's by the time this one answers.
+     */
+    private var raisedId: String? = null
+
+    /** Whether the check marked open in [AppLockSession] is this activity's own. */
+    private fun promptIsOurs(): Boolean =
+        AppLockSession.prompting != null && AppLockSession.promptingIn.let { it == null || it == owner }
+
+    /** Marks the check in [AppLockSession] closed, unless it belongs to another activity. */
+    private fun releasePrompt() {
+        if (AppLockSession.promptingIn.let { it == null || it == owner }) {
+            AppLockSession.prompting = null
+            AppLockSession.promptingIn = null
+        }
+    }
+
     private val prompt = BiometricPrompt(
         activity,
         ContextCompat.getMainExecutor(activity),
@@ -307,7 +328,11 @@ internal class BiometricAppLock(
         // this instance; the session flag catches the case where a rotation
         // rebuilt everything while the sheet stayed on screen, which leaves
         // this instance with no pending callback and a live prompt anyway.
-        if (pending != null || AppLockSession.prompting != null) {
+        //
+        // Only a check of this activity's own counts. One the settings app
+        // raised and left waiting in the background is not on screen here,
+        // and must not stop the check in front of a keyboard tool (#1884).
+        if (pending != null || promptIsOurs()) {
             if (!breakStaleLatch()) return
         }
         // Nothing here can answer, so there is nothing to ask. Callers gate on
@@ -318,7 +343,9 @@ internal class BiometricAppLock(
             return
         }
         pending = onResult
+        raisedId = id
         AppLockSession.prompting = id
+        AppLockSession.promptingIn = owner
         if (restarting) {
             // The lost prompt was just cancelled. Give its late report a
             // moment to arrive and be ignored before raising the new one.
@@ -366,16 +393,19 @@ internal class BiometricAppLock(
         restarting = true
         prompt.cancelAuthentication()
         pending = null
+        raisedId = null
         AppLockSession.prompting = null
+        AppLockSession.promptingIn = null
         AppLockSession.sheet = null
         return true
     }
 
     private fun finish(result: AppLockResult) {
         val callback = pending
-        val id = AppLockSession.prompting
+        val id = raisedId ?: AppLockSession.prompting
         pending = null
-        AppLockSession.prompting = null
+        raisedId = null
+        releasePrompt()
         AppLockSession.secretEntry = false
         AppLockSession.sheet = null
         // Open the session off the id the prompt was raised for, not off the

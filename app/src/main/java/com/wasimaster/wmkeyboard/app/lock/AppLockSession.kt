@@ -65,6 +65,16 @@ internal object AppLockSession {
     var prompting: String? by mutableStateOf(null)
 
     /**
+     * The class of the activity [prompting] was raised in. The settings app
+     * and the check in front of a keyboard tool ([ToolUnlockActivity]) are
+     * two activities, and a check one of them raised must not shut the other
+     * out (#1884): a gate on the settings left in the background, its sheet
+     * waiting to come up until that app is back, swallowed the tool's check,
+     * and the keyboard went away with nothing on screen to answer.
+     */
+    var promptingIn: String? = null
+
+    /**
      * Whether the app's own PIN, password or pattern sheet is up. Here and not
      * on the lock object for the same reason as [prompting]: a rotation must
      * bring the sheet back, answering to the rebuilt activity.
