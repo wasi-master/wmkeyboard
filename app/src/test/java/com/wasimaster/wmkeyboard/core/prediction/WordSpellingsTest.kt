@@ -122,4 +122,19 @@ class WordSpellingsTest {
         val plain = engine().apply { automaticCapitals = false }
         assertFalse("Keyboard" in plain.suggest("keyb", "WM"))
     }
+
+    @Test
+    fun `a word written in caps lock is never its spelling (Telegram 17387)`() {
+        val engine = engine().apply {
+            wordSpellings = WordSpellings(null).apply {
+                write("eles", "KEYBOARD", times = 3)
+                write("my", "keyboard", times = 1)
+            }
+        }
+        assertEquals("keyboard", engine.spellingAfter("eles", "keyboard"))
+        assertFalse("KEYBOARD" in engine.suggest("keyb", "eles"))
+        assertFalse(engine.writesAs("KEYBOARD"))
+        assertTrue(engine.shoutsEverydayWord("KEYBOARD"))
+        assertFalse(engine.shoutsEverydayWord("Keyboard"))
+    }
 }

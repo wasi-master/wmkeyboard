@@ -32031,6 +32031,8 @@ open class WMKeyboardService : InputMethodService() {
      * the way they write it after [previous] (#1823).
      */
     private fun noteSpelling(previous: String?, word: String) {
+        // Caps lock, not a way of writing the word (Telegram 17387).
+        if (suggestionEngine?.shoutsEverydayWord(word) == true) return
         if (!wordSpellings.note(previous, word)) return
         saveWordSpellingsSoon()
     }

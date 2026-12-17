@@ -6472,18 +6472,33 @@ class SuggestionEngine(
     fun spellingAfter(previousWord: String?, word: String): String {
         val store = wordSpellings ?: return word
         if (!spelledSeveralWays(word)) return word
-        return store.after(previousWord, word)?.takeIf { it == word || !userLexicon.isCasePinned(word.lowercase()) } ?: word
+        return store.after(previousWord, word)?.takeIf {
+            it == word || (!userLexicon.isCasePinned(word.lowercase()) && !shoutsEverydayWord(it))
+        } ?: word
     }
 
     /** The other way the user writes [word], offered beside it, or null; see [WordSpellings.other]. */
     private fun otherSpelling(previousWord: String?, word: String): String? {
         val store = wordSpellings ?: return null
         if (!spelledSeveralWays(word)) return null
-        return store.other(previousWord, word)?.takeUnless { userLexicon.isCasePinned(word.lowercase()) }
+        return store.other(previousWord, word)
+            ?.takeUnless { userLexicon.isCasePinned(word.lowercase()) || shoutsEverydayWord(it) }
     }
 
     /** Whether the user writes a word as [spelling], capitals and all, beside another way of writing it. */
-    fun writesAs(spelling: String): Boolean = spelledSeveralWays(spelling) && wordSpellings?.holds(spelling) == true
+    fun writesAs(spelling: String): Boolean =
+        spelledSeveralWays(spelling) && wordSpellings?.holds(spelling) == true && !shoutsEverydayWord(spelling)
+
+    /**
+     * Whether [spelling] is a word the lists write in small letters, held in
+     * capitals throughout ("ESTÃO"), with no capitals kept on purpose. The
+     * #1433 rule for the personal dictionary, asked of the spellings too: a
+     * few words typed with caps lock on, or picked once off a strip that
+     * showed them shouted, made "estao" come out as "ESTÃO" mid-sentence,
+     * on the strip and through the space bar, after the word they followed
+     * (Telegram 17387, 17449).
+     */
+    fun shoutsEverydayWord(spelling: String): Boolean = shoutedEverydayWord(spelling.lowercase(), spelling)
 
     private fun spelledSeveralWays(word: String): Boolean = automaticCapitals && !caseExact && '@' !in word
 
