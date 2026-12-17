@@ -1509,13 +1509,25 @@ private fun base64Of(path: String): String? =
  */
 internal fun writeBase64(text: String, file: File) {
     try {
-        android.util.Base64OutputStream(file.outputStream().buffered(), Base64.DEFAULT, false).use { decoder ->
-            var start = 0
-            while (start < text.length) {
-                val end = minOf(start + BASE64_SLICE, text.length)
-                decoder.write(text.substring(start, end).toByteArray(Charsets.ISO_8859_1))
-                start = end
+        // Base64OutputStream's decoding constructor is hidden from apps, so
+        // the text is read through Base64InputStream instead, one char per
+        // byte straight off the String: no copy of the whole text is made.
+        val chars = object : java.io.InputStream() {
+            private var pos = 0
+
+            override fun read(): Int = if (pos < text.length) text[pos++].code and 0xFF else -1
+
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                if (len == 0) return 0
+                if (pos >= text.length) return -1
+                val n = minOf(len, BASE64_SLICE, text.length - pos)
+                for (i in 0 until n) b[off + i] = text[pos + i].code.toByte()
+                pos += n
+                return n
             }
+        }
+        android.util.Base64InputStream(chars, Base64.DEFAULT).use { decoder ->
+            file.outputStream().buffered().use { out -> decoder.copyTo(out) }
         }
     } catch (e: java.io.IOException) {
         // Text that is not base64: no half-written picture left behind.
