@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import com.wasimaster.wmkeyboard.core.layout.SwipeDirection
+import com.wasimaster.wmkeyboard.core.layout.oneFingerActionOf
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.OneFingerDelete
 import kotlin.math.abs
@@ -18,6 +19,11 @@ import kotlin.math.abs
  * right later on puts it back too, for as long as nothing else has changed the
  * text ([DeleteSwipeCallbacks.onLetterRestore]).
  *
+ * A direction with an action of its own keeps it (#1822 again): a quick swipe
+ * that lifts runs that action, as with this off, and only a finger still down
+ * [LetterDeleteHoldMs] after the claim starts deleting or putting back. A
+ * direction with nothing bound starts at the claim.
+ *
  * Plain fields: nothing draws from them, and the loop runs on the main thread.
  */
 internal class LetterDeleteSwipe {
@@ -29,6 +35,11 @@ internal class LetterDeleteSwipe {
     var active = false
         private set
 
+    /** Claimed sideways with an action bound there: deleting waits for the finger to stay down. */
+    private var armed = false
+    private var claimedAt = 0L
+    private var heading: SwipeDirection? = null
+
     private var byWord = false
 
     /** Where the next step is measured from, walked one step at a time. */
@@ -38,13 +49,20 @@ internal class LetterDeleteSwipe {
     /** A new touch, which is nothing yet. */
     fun reset() {
         active = false
+        armed = false
     }
 
-    /** A swipe was claimed heading [direction], with the finger at [x]: its first step is taken there. */
-    fun begin(direction: SwipeDirection?, x: Float, dpPx: Float) {
+    /**
+     * A swipe was claimed heading [direction], with the finger at [x] at
+     * [uptimeMs]: its first step is taken there, or once the finger has
+     * stayed down long enough where the direction has an action of its own.
+     */
+    fun begin(direction: SwipeDirection?, x: Float, dpPx: Float, uptimeMs: Long = 0L) {
+        active = false
+        armed = false
         val unit = settings.gesture.oneFingerDelete
-        active = unit != OneFingerDelete.OFF && direction.isSideways()
-        if (!active) return
+        if (unit == OneFingerDelete.OFF || direction == null || !direction.isSideways()) return
+        heading = direction
         byWord = unit == OneFingerDelete.WORDS
         // The Backspace swipe's own distances, so the two feel alike. A word
         // is the length its later words take, not the longer first pull: the
@@ -55,11 +73,22 @@ internal class LetterDeleteSwipe {
             settings.textEditing.backspaceCharStepDp.toFloat()
         }
         stepPx = (stepDp * dpPx).coerceAtLeast(1f)
-        anchorX = x
-        step(back = direction == SwipeDirection.RIGHT)
+        if (settings.gesture.oneFingerBindings.oneFingerActionOf(direction) != null) {
+            armed = true
+            claimedAt = uptimeMs
+            return
+        }
+        engage(x)
     }
 
-    fun move(x: Float) {
+    /** The finger, still down, is at [x] at [uptimeMs]. */
+    fun move(x: Float, uptimeMs: Long = Long.MAX_VALUE) {
+        if (armed) {
+            if (uptimeMs - claimedAt < LetterDeleteHoldMs) return
+            armed = false
+            engage(x)
+            return
+        }
         if (!active) return
         val steps = ((x - anchorX) / stepPx).toInt()
         // Moved on even when there is nothing to take or put back, so turning
@@ -70,12 +99,26 @@ internal class LetterDeleteSwipe {
         while (left > 0 && step(back = steps > 0)) left--
     }
 
+    /** From here the text follows the finger, starting with a step where it is. */
+    private fun engage(x: Float) {
+        active = true
+        anchorX = x
+        step(back = heading == SwipeDirection.RIGHT)
+    }
+
     private fun step(back: Boolean): Boolean {
         val done = if (back) calls.onLetterRestore() else calls.onLetterDelete(byWord)
         if (done) feedback()
         return done
     }
 }
+
+/**
+ * How long a finger has to stay down after a sideways swipe is claimed before
+ * it deletes as it goes, where the direction has an action too. A quick swipe
+ * lifts well inside it.
+ */
+internal const val LetterDeleteHoldMs = 200L
 
 internal fun SwipeDirection?.isSideways(): Boolean = this == SwipeDirection.LEFT || this == SwipeDirection.RIGHT
 

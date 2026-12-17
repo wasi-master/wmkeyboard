@@ -26,8 +26,9 @@ import kotlin.math.roundToInt
  * The one-finger swipe group of the gestures page (gap list item 44): the
  * switch, then whether a swipe left deletes as it goes (#1822), then one row
  * per direction, opening the same action picker the multi-finger swipes use,
- * then how far a swipe goes (#1666). While left deletes as it goes, left and
- * right have no action to pick. The swipes only work while glide typing is off, so turning them on with it on asks to turn it off first (#1613), and the
+ * then how far a swipe goes (#1666). Left and right keep their actions while
+ * they delete as they go: a quick swipe runs the action, a finger kept down
+ * deletes. The swipes only work while glide typing is off, so turning them on with it on asks to turn it off first (#1613), and the
  * switch says so when both are on some other way.
  */
 @Composable
@@ -71,8 +72,7 @@ internal fun OneFingerSwipeSettings(
             ) { scope.launch { repository.setOneFingerDelete(it) } }
         }
         for (direction in SwipeDirection.entries) {
-            val sideways = direction == SwipeDirection.LEFT || direction == SwipeDirection.RIGHT
-            item(visible = on && !(sideways && deletes != OneFingerDelete.OFF), key = "one-finger-${direction.token}") {
+            item(visible = on, key = "one-finger-${direction.token}") {
                 val binding = bound.oneFingerActionOf(direction)
                 NavRow(
                     when (direction) {

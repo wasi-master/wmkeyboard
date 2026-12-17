@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import com.wasimaster.wmkeyboard.core.layout.KeyAction
+import com.wasimaster.wmkeyboard.core.layout.KeyAlternate
 import com.wasimaster.wmkeyboard.core.layout.SwipeDirection
 import com.wasimaster.wmkeyboard.core.settings.GestureSettings
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
@@ -35,9 +37,18 @@ class LetterDeleteSwipeTest {
         )
     }
 
-    private fun swipe(field: Field, unit: OneFingerDelete = OneFingerDelete.LETTERS) = LetterDeleteSwipe().apply {
+    /** Left and right cleared of their default actions, unless [bound]. */
+    private fun swipe(
+        field: Field,
+        unit: OneFingerDelete = OneFingerDelete.LETTERS,
+        bound: Boolean = false,
+    ) = LetterDeleteSwipe().apply {
+        val cleared = mapOf(
+            SwipeDirection.LEFT to KeyAlternate(KeyAction.None),
+            SwipeDirection.RIGHT to KeyAlternate(KeyAction.None),
+        )
         settings = KeyboardSettings(
-            gesture = GestureSettings(oneFingerDelete = unit),
+            gesture = GestureSettings(oneFingerDelete = unit, oneFingerBindings = if (bound) emptyMap() else cleared),
             textEditing = TextEditingSettings(backspaceCharStepDp = 20, backspaceWordStepDp = 72),
         )
         calls = field.calls
@@ -111,5 +122,30 @@ class LetterDeleteSwipeTest {
             assertFalse(active)
         }
         assertEquals("hello", field.text)
+    }
+
+    @Test
+    fun `with an action bound a quick swipe leaves the text to that action`() {
+        val field = Field("hello")
+        val swipe = swipe(field, bound = true)
+        swipe.begin(SwipeDirection.LEFT, x = 200f, dpPx = 1f, uptimeMs = 1_000L)
+        assertFalse(swipe.active)
+        swipe.move(150f, uptimeMs = 1_000L + LetterDeleteHoldMs - 1)
+        assertFalse(swipe.active)
+        assertEquals("hello", field.text)
+    }
+
+    @Test
+    fun `with an action bound a finger kept down deletes from where it is then`() {
+        val field = Field("hello")
+        val swipe = swipe(field, bound = true)
+        swipe.begin(SwipeDirection.LEFT, x = 200f, dpPx = 1f, uptimeMs = 1_000L)
+        swipe.move(150f, uptimeMs = 1_000L + LetterDeleteHoldMs)
+        assertTrue(swipe.active)
+        assertEquals("hell", field.text)
+        swipe.move(110f, uptimeMs = 1_000L + LetterDeleteHoldMs + 50)
+        assertEquals("he", field.text)
+        swipe.move(150f, uptimeMs = 1_000L + LetterDeleteHoldMs + 100)
+        assertEquals("hell", field.text)
     }
 }

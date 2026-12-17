@@ -23922,64 +23922,80 @@ private fun KeyRows(
             .pointerInput(oneFingerOn, stampedOnKey, stampedOnText) {
                 if (!oneFingerOn) return@pointerInput
                 val dpPx = 1.dp.toPx()
-                awaitEachGesture {
-                    val first = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                    val rects = liveRects.value
-                    val startKey = rects.keyAt(first.position + boxOrigin)
-                    if (startKey == null || !startsOneFingerSwipe(startKey)) return@awaitEachGesture
-                    // How far each direction asks for (#1666): further up, down
-                    // or along a row where a flick or a page turn is shorter.
-                    val claims = oneFingerClaims(
-                        gesture = glideSettings.value,
-                        behavior = flickGlideLive.value,
-                        dpPx = dpPx,
-                        keyHeightPx = rects.cellAt(first.position + boxOrigin)?.height ?: 0f,
-                        flickFloorPx = viewConfiguration.touchSlop * HINT_FLICK_SLOP_FLOOR,
-                        rowPages = rowHitAt(
-                            first.position, boxOrigin, liveLayout.value, liveRowsByKey.value, rects,
-                        ) != null,
-                    )
-                    val claimDp = maxOf(OneFingerSwipeClaimDp, glideSettings.value.oneFingerDistanceDp.toFloat())
-                    val tracker = OneFingerSwipeTracker(claimDp * dpPx, OneFingerSwipeWindowMs, claims)
-                    letterDelete.reset()
-                    tracker.track(first.id.value, first.position.x, first.position.y, pressed = true, uptimeMs = first.uptimeMillis)
-                    while (true) {
-                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                        // A multi-finger swipe or a pinch took the touch, or the
-                        // alternates popup has the finger.
-                        if (fingerGate.claimed && !tracker.claimed) tracker.abandon()
-                        if (alternatesGate.open && !tracker.claimed) tracker.abandon()
-                        for (change in event.changes) {
-                            val claimedNow = tracker.track(
-                                change.id.value, change.position.x, change.position.y, change.pressed, change.uptimeMillis,
-                            )
-                            if (claimedNow) {
-                                fingerGate.claimed = true
-                                letterDelete.begin(tracker.claimedAs, change.position.x, dpPx)
-                            } else if (change.id == first.id) {
-                                letterDelete.move(change.position.x)
-                            }
+                // Whether this loop set the gate, so it is the one to put it
+                // back, as the row pager does (#1901). Left set, every later
+                // swipe was given up at its first move, and the keys took
+                // every touch for a swipe's, unless the multi-finger swipes
+                // or the pinch, which clear it at each touch, were on.
+                var heldGate = false
+                try {
+                    awaitEachGesture {
+                        val first = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        if (heldGate) {
+                            fingerGate.claimed = false
+                            heldGate = false
                         }
-                        if (tracker.abandoned) return@awaitEachGesture
-                        if (tracker.claimed) event.changes.forEach { it.consume() }
-                        if (event.changes.none { it.pressed }) break
+                        val rects = liveRects.value
+                        val startKey = rects.keyAt(first.position + boxOrigin)
+                        if (startKey == null || !startsOneFingerSwipe(startKey)) return@awaitEachGesture
+                        // How far each direction asks for (#1666): further up, down
+                        // or along a row where a flick or a page turn is shorter.
+                        val claims = oneFingerClaims(
+                            gesture = glideSettings.value,
+                            behavior = flickGlideLive.value,
+                            dpPx = dpPx,
+                            keyHeightPx = rects.cellAt(first.position + boxOrigin)?.height ?: 0f,
+                            flickFloorPx = viewConfiguration.touchSlop * HINT_FLICK_SLOP_FLOOR,
+                            rowPages = rowHitAt(
+                                first.position, boxOrigin, liveLayout.value, liveRowsByKey.value, rects,
+                            ) != null,
+                        )
+                        val claimDp = maxOf(OneFingerSwipeClaimDp, glideSettings.value.oneFingerDistanceDp.toFloat())
+                        val tracker = OneFingerSwipeTracker(claimDp * dpPx, OneFingerSwipeWindowMs, claims)
+                        letterDelete.reset()
+                        tracker.track(first.id.value, first.position.x, first.position.y, pressed = true, uptimeMs = first.uptimeMillis)
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            // A multi-finger swipe or a pinch took the touch, or the
+                            // alternates popup has the finger.
+                            if (fingerGate.claimed && !tracker.claimed) tracker.abandon()
+                            if (alternatesGate.open && !tracker.claimed) tracker.abandon()
+                            for (change in event.changes) {
+                                val claimedNow = tracker.track(
+                                    change.id.value, change.position.x, change.position.y, change.pressed, change.uptimeMillis,
+                                )
+                                if (claimedNow) {
+                                    fingerGate.claimed = true
+                                    heldGate = true
+                                    letterDelete.begin(tracker.claimedAs, change.position.x, dpPx, change.uptimeMillis)
+                                } else if (change.id == first.id && change.pressed) {
+                                    letterDelete.move(change.position.x, change.uptimeMillis)
+                                }
+                            }
+                            if (tracker.abandoned) return@awaitEachGesture
+                            if (tracker.claimed) event.changes.forEach { it.consume() }
+                            if (event.changes.none { it.pressed }) break
+                        }
+                        // The text followed the finger (#1822); nothing is left to run.
+                        if (letterDelete.active) return@awaitEachGesture
+                        val direction = tracker.result() ?: return@awaitEachGesture
+                        val binding = oneFingerMap.value.oneFingerActionOf(direction) ?: return@awaitEachGesture
+                        val inBox = boxSelection.value?.let { onBox -> binding.action.inCaptureBox()?.let { onBox to it } }
+                        if (inBox != null) {
+                            val (onBox, meant) = inBox
+                            if (meant is CaptureSwipe.Selection) onBox(meant.action)
+                            return@awaitEachGesture
+                        }
+                        if (hapticOn.value) pickerHaptic()
+                        if (binding.action == KeyAction.Text) {
+                            if (binding.label.isNotEmpty()) stampedOnText(binding.label)
+                        } else {
+                            stampedOnKey(Key(label = binding.label, action = binding.action))
+                        }
                     }
-                    // The text followed the finger (#1822); nothing is left to run.
-                    if (letterDelete.active) return@awaitEachGesture
-                    val direction = tracker.result() ?: return@awaitEachGesture
-                    val binding = oneFingerMap.value.oneFingerActionOf(direction) ?: return@awaitEachGesture
-                    val inBox = boxSelection.value?.let { onBox -> binding.action.inCaptureBox()?.let { onBox to it } }
-                    if (inBox != null) {
-                        val (onBox, meant) = inBox
-                        if (meant is CaptureSwipe.Selection) onBox(meant.action)
-                        return@awaitEachGesture
-                    }
-                    if (hapticOn.value) pickerHaptic()
-                    if (binding.action == KeyAction.Text) {
-                        if (binding.label.isNotEmpty()) stampedOnText(binding.label)
-                    } else {
-                        stampedOnKey(Key(label = binding.label, action = binding.action))
-                    }
+                } finally {
+                    // A loop restarted for new settings leaves no claim behind.
+                    if (heldGate) fingerGate.claimed = false
                 }
             }
             // Issue #67: a drag that starts on a modifier key and lifts on

@@ -452,9 +452,13 @@ A swipe has to be clearly a swipe before it takes the touch, so ordinary typing 
 
 ### Swipe left to delete, right to put back
 
-**Swipe left to delete as you go** turns the left and right swipes into one gesture, like the one in TypeWise. It's off out of the box. Pick **Characters** or **Words**, then swipe left from any letter: text goes for as long as your finger keeps moving left. Move back to the right and it returns, one piece at a time. You can also lift your finger and swipe right later. That works until you press a key, move the cursor or go to another field.
+**Swipe left to delete as you go** adds a second gesture to the left and right swipes, like the one in TypeWise. It's off out of the box. Pick **Characters** or **Words**, then swipe left from any letter and keep your finger down: text goes for as long as your finger keeps moving left. Move back to the right and it returns, one piece at a time. You can also lift your finger and swipe right later, keeping it down the same way. That works until you press a key, move the cursor or go to another field.
 
-Each step is as long as a step of the [Backspace swipe](#deleting-more-than-a-character-with-backspace), so the two distances under **Key press › Delete keys** set the pace here too. While this is on, **Swipe left** and **Swipe right** have no action of their own and their rows are hidden. Up and down still run theirs, and the space bar still moves the cursor. In a password box the swipe deletes but can't put anything back.
+From the next version after 0.6.9, **Swipe left** and **Swipe right** keep their actions while this is on. A quick swipe that lifts runs the action, as before. Deleting starts once your finger has stayed down for a fifth of a second after the swipe was recognised, counted from where it is then. Set a direction to **Nothing** and a swipe that way deletes or puts back straight away, the way it did in 0.6.9, where the two rows were hidden.
+
+The swipe still has to start quickly: it is recognised once it travels 64&nbsp;dp within about a third of a second (see above). A slow drag that never gets that far that soon is a press and hold, and opens the key's alternates.
+
+Each step is as long as a step of the [Backspace swipe](#deleting-more-than-a-character-with-backspace), so the two distances under **Key press › Delete keys** set the pace here too. Up and down still run their actions, and the space bar still moves the cursor. In a password box the swipe deletes but can't put anything back.
 
 ### How far a swipe goes
 
