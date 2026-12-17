@@ -764,7 +764,14 @@ data class KbMotion(
      * stops them, through [KbTheme.boardEffectStill] and the nulled looks.
      */
     val themeEffects: Boolean = true,
-    /** The animations picked under Appearance > Animations (#1860). All off here is off everywhere. */
+    /**
+     * The animations picked under Appearance > Animations (#1860). All off here
+     * is off everywhere. Every one of them but the panels' is off until the user
+     * picks it, so a pick is an answer of its own: reduce motion, the phone's
+     * Remove animations and the heavy-load trim leave them playing (#1885,
+     * #1894). Power saving's Drop animations is the one that stills them, in
+     * the settings object (underPowerSaving).
+     */
     val animations: AnimationSettings = AnimationSettings(),
 ) {
     companion object {
@@ -781,11 +788,16 @@ data class KbMotion(
 
         /**
          * The flags [settings] asks for, all off under reduce motion but the
-         * theme's own effects, which have a switch to play through it.
+         * theme's own effects, which have a switch to play through it, and the
+         * animations picked by hand, which play through it whatever it is.
+         * The panels keep the motion they have always had and so stay still.
          */
         fun of(settings: KeyboardSettings): KbMotion =
             if (settings.reduceMotion) {
-                None.copy(themeEffects = settings.accessibility.themeEffectsWithReduceMotion)
+                None.copy(
+                    themeEffects = settings.accessibility.themeEffectsWithReduceMotion,
+                    animations = settings.accessibility.animations,
+                )
             } else {
                 KbMotion(
                     any = true,

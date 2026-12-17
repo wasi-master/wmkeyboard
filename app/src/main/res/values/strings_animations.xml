@@ -7,9 +7,9 @@
     <string name="animations_title">Animations</string>
     <string name="animations_subtitle">How words, keys and panels move</string>
 
-    <!-- Shown while Reduce motion, or the phone's own setting, holds everything still. -->
-    <string name="animations_held_body">Reduce motion is on, so none of these play. Your choices are kept for when you turn it off.</string>
-    <string name="animations_held_system_body">Your phone is set to remove animations, so none of these play. Your choices are kept for when you change that.</string>
+    <!-- Shown while Reduce motion, or the phone's own setting, holds the rest of the keyboard still. What is picked on this page plays anyway. -->
+    <string name="animations_held_body">Reduce motion is on. What you pick here still plays, since you chose it; the panels and the rest of the keyboard stay still.</string>
+    <string name="animations_held_system_body">Your phone is set to remove animations. What you pick here still plays, since you chose it; the panels and the rest of the keyboard stay still.</string>
     <string name="animations_held_turn_off">Turn off</string>
 
     <string name="animations_typing_section_title">While you type</string>

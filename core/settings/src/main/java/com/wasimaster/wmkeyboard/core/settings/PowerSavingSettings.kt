@@ -336,11 +336,12 @@ fun KeyboardSettings.underPowerSaving(): KeyboardSettings {
         reduceMotion = reduceMotion || ps.dropAnimations,
         // The theme's own motion has a flag of its own, so it can stop while
         // the panel transitions carry on. ANDed, like reduceMotion is ORed.
-        accessibility = if (ps.dropMovingThemes) {
-            accessibility.copy(themeMotion = false)
-        } else {
-            accessibility
-        },
+        // The animations picked under Appearance > Animations play through
+        // reduce motion (#1885), so dropping animations stills them here.
+        accessibility = accessibility.copy(
+            themeMotion = accessibility.themeMotion && !ps.dropMovingThemes,
+            animations = if (ps.dropAnimations) accessibility.animations.stilled() else accessibility.animations,
+        ),
         // The floating button is drawn by this same service from this same
         // object, so a disabled copy hides it and the stored switch brings it
         // back. Its menu has an animation of its own that reduce motion does

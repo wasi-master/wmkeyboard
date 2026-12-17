@@ -14,9 +14,12 @@ import com.wasimaster.wmkeyboard.core.theme.keyPressMotionOrNull
  * panels, which keep the motion they have always had
  * ([AccessibilitySettings.panelMotion] is their switch).
  *
- * [KeyboardSettings.reduceMotion] turns all of them off whatever is picked
- * here, and so do power saving, a phone set to remove animations and the
- * heavy-load trim, which all arrive as that one flag.
+ * What is picked here plays through [KeyboardSettings.reduceMotion], and so
+ * through a phone set to remove animations and the heavy-load trim, which
+ * arrive as that one flag (#1885, #1894): every one of them is off until it is
+ * picked, so a pick is the user asking for it. The panels are the exception,
+ * since they move without being asked and follow reduce motion. Power
+ * saving's Drop animations turns them all off ([stilled]).
  */
 data class AnimationSettings(
     /** How the words of the suggestion strip come in when they change. */
@@ -38,6 +41,19 @@ data class AnimationSettings(
     val panels: PanelMotionStyle = PanelMotionStyle.GROW,
     /** How fast all of the above run but the key press, which follows the finger. */
     val speed: Float = 1f,
+)
+
+/**
+ * These animations with every one the user picks off, and the panels as they
+ * are (they follow reduce motion like the rest of the keyboard). For power
+ * saving, the one thing that takes a pick away.
+ */
+fun AnimationSettings.stilled(): AnimationSettings = copy(
+    suggestions = SuggestionMotion.OFF,
+    opening = BoardMotion.OFF,
+    keyPress = null,
+    keyPopup = KeyPopupMotion.OFF,
+    layers = BoardMotion.OFF,
 )
 
 /** How a suggestion comes in. Each word of the strip starts a little after the one before it. */

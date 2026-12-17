@@ -6,11 +6,15 @@ import com.wasimaster.wmkeyboard.core.settings.AnimationSettings
 import com.wasimaster.wmkeyboard.core.settings.BoardMotion
 import com.wasimaster.wmkeyboard.core.settings.KeyPopupMotion
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
+import com.wasimaster.wmkeyboard.core.settings.LoadLevel
 import com.wasimaster.wmkeyboard.core.settings.LayerMotions
 import com.wasimaster.wmkeyboard.core.settings.OpeningMotions
 import com.wasimaster.wmkeyboard.core.settings.SuggestionMotion
+import com.wasimaster.wmkeyboard.core.settings.underLoad
+import com.wasimaster.wmkeyboard.core.settings.underPowerSaving
 import com.wasimaster.wmkeyboard.core.theme.KeyPressMotion
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -95,8 +99,9 @@ class AnimationPosesTest {
         assertNull(animations.keyPress)
     }
 
+    /** #1885, #1894: picked by hand, they play through reduce motion and the load trim; power saving stills them. */
     @Test
-    fun `reduce motion turns all of it off`() {
+    fun `what is picked plays through reduce motion, and power saving stills it`() {
         val picked = AnimationSettings(
             suggestions = SuggestionMotion.BOUNCE,
             opening = BoardMotion.SPRING,
@@ -105,7 +110,15 @@ class AnimationPosesTest {
         val settings = KeyboardSettings()
         val on = settings.copy(accessibility = settings.accessibility.copy(animations = picked))
         assertEquals(picked, KbMotion.of(on).animations)
-        assertEquals(AnimationSettings(), KbMotion.of(on.copy(reduceMotion = true)).animations)
+        val reduced = KbMotion.of(on.copy(reduceMotion = true))
+        assertEquals(picked, reduced.animations)
+        // The panels were never asked for, and still follow it.
+        assertFalse(reduced.panels)
+        assertEquals(picked, KbMotion.of(on.underLoad(LoadLevel.HEAVY)).animations)
+        val saving = on.copy(powerSaving = on.powerSaving.copy(dropAnimations = true)).underPowerSaving()
+        assertEquals(AnimationSettings(panels = picked.panels), KbMotion.of(saving).animations)
+        val keeping = on.copy(powerSaving = on.powerSaving.copy(dropAnimations = false)).underPowerSaving()
+        assertEquals(picked, KbMotion.of(keeping).animations)
     }
 
     @Test

@@ -61,8 +61,9 @@ internal const val ANIMATIONS_ROUTE = "appearance/animations"
 /**
  * Every optional animation of the keyboard, each a grid of tiles that play it.
  * A tap picks one and plays the page from its beginning, so what was picked is
- * seen at once. Under Reduce motion, or a phone set to remove animations, the
- * tiles hold still like the keyboard does, and the page says why.
+ * seen at once. What is picked here plays through Reduce motion and a phone
+ * set to remove animations (#1885), but the panels do not; the page says so,
+ * and its tiles hold still like the rest of the settings.
  */
 @Composable
 internal fun AnimationsScreen(repository: SettingsRepository, settings: LiveSettings) {
