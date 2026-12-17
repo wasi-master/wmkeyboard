@@ -527,6 +527,7 @@ private fun SearchStrings.typingWritingRows(): List<SettingsSearchEntry> {
         row(R.string.typing_smart_punctuation_title, R.string.typing_smart_punctuation_subtitle),
         row(R.string.typing_smart_punctuation_size_title, R.string.typing_smart_punctuation_size_subtitle),
         row(R.string.typing_smart_punctuation_comma_title, R.string.typing_smart_punctuation_comma_subtitle),
+        row(R.string.typing_smart_punctuation_question_words_title, R.string.typing_smart_punctuation_question_words_hint),
         row(R.string.typing_space_after_suggestion_title, R.string.typing_space_after_suggestion_subtitle),
         row(R.string.typing_address_bar_space_title, R.string.typing_address_bar_space_subtitle),
         row(R.string.typing_next_key_space_title, R.string.typing_next_key_space_subtitle),

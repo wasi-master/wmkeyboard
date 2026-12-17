@@ -1136,6 +1136,15 @@ internal fun TypingWritingSettings(
                 default = SettingsDefaults.autoText.smartPunctuationComma,
             ) { scope.launch { repository.setSmartPunctuationComma(it) } }
         }
+        // Question words of the user's own (#1858).
+        item(visible = smartPunctuationOn, level = SettingLevel.ADVANCED) {
+            TextFieldSetting(
+                label = stringResource(R.string.typing_smart_punctuation_question_words_title),
+                value = settings.watch { it.autoText.smartPunctuationQuestionWords },
+                hint = stringResource(R.string.typing_smart_punctuation_question_words_hint),
+                default = SettingsDefaults.autoText.smartPunctuationQuestionWords,
+            ) { repository.setSmartPunctuationQuestionWords(it) }
+        }
         item(level = SettingLevel.STANDARD) {
             // Bangla's own switch is off out of the box (#813), so with this
             // row on a Bangla pick still got no space and the row did not say

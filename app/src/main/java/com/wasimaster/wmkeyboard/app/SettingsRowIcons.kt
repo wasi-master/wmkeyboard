@@ -2859,6 +2859,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_smart_punctuation_title) { Icons.Outlined.FormatQuote }
         put(R.string.typing_smart_punctuation_size_title) { Icons.Outlined.Storage }
         put(R.string.typing_smart_punctuation_comma_title) { Icons.Outlined.Tune }
+        put(R.string.typing_smart_punctuation_question_words_title) { Icons.Outlined.QuestionAnswer }
         put(R.string.languages_smart_punctuation_title) { Icons.Outlined.FormatQuote }
         put(R.string.plugins_actions_settings_link) { Icons.Outlined.SelectAll }
         put(R.string.selection_macros_plugins_none_title) { Icons.Outlined.Extension }

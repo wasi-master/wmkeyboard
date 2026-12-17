@@ -36,6 +36,17 @@ internal object QuestionWords {
         return words.any { it.lowercase() in list }
     }
 
+    /**
+     * Whether [words] holds one of the user's own question words (#1858),
+     * [own] as the setting stores them: separated by spaces, in any
+     * language.
+     */
+    fun asksOwn(own: String, words: List<String>): Boolean {
+        if (own.isBlank()) return false
+        val list = own.split(' ').filterTo(HashSet()) { it.isNotEmpty() }
+        return words.any { it.lowercase() in list }
+    }
+
     /** Whether [languageId] has a list here at all. */
     fun covers(languageId: String): Boolean = languageId.lowercase() in BY_LANGUAGE
 }

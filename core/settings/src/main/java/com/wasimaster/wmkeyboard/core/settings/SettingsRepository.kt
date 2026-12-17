@@ -3820,6 +3820,12 @@ data class AutoTextSettings(
      */
     val smartPunctuationComma: Boolean = false,
     /**
+     * The user's own question words (#1858), separated by spaces: a sentence
+     * holding one of them puts `?` on the smart punctuation key, in any
+     * language, the way the built-in Hinglish `kya` does. Empty by default.
+     */
+    val smartPunctuationQuestionWords: String = "",
+    /**
      * Languages the smart punctuation key stays an ordinary period key in
      * while [smartPunctuation] is on for the rest: the model reads some of
      * the keyboard's languages well and others thinly, and a language the
@@ -17194,6 +17200,8 @@ class SettingsRepository(private val context: Context) {
             continueListsSkipApps = ContinueListsPrefs.skipApps(p) ?: defaults.autoText.continueListsSkipApps,
             smartPunctuation = p[SMART_PUNCTUATION] ?: defaults.autoText.smartPunctuation,
             smartPunctuationComma = p[SMART_PUNCTUATION_COMMA] ?: defaults.autoText.smartPunctuationComma,
+            smartPunctuationQuestionWords = QuestionWordsPrefs.words(p)
+                ?: defaults.autoText.smartPunctuationQuestionWords,
             smartPunctuationOffLangs = p[SMART_PUNCTUATION_OFF_LANGS] ?: defaults.autoText.smartPunctuationOffLangs,
             capsLockAfterSend = CapsLockPrefs.afterSend(p) ?: defaults.autoText.capsLockAfterSend,
         )
@@ -26681,6 +26689,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSmartPunctuation(value: Boolean) =
         editPrefs { it[SMART_PUNCTUATION] = value }
+
+    /** [AutoTextSettings.smartPunctuationQuestionWords] (#1858), tidied to one word per space. */
+    suspend fun setSmartPunctuationQuestionWords(value: String) =
+        editPrefs { QuestionWordsPrefs.setWords(it, value) }
 
     suspend fun setSmartPunctuationComma(value: Boolean) =
         editPrefs { it[SMART_PUNCTUATION_COMMA] = value }
