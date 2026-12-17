@@ -146,7 +146,7 @@ class TabletExpansionCorpusTest {
                 "tok_compact",
                 // Arabic as Gboard and AOSP draw it (#427): no shift key to mirror.
                 // SwiftKey's older Arabic board (b21b35f3c) has none either.
-                "ar_letters", "ar_legacy",
+                "ar_letters", "ar_legacy", "arz_letters",
                 // Persian as Gboard draws it, and the alphabetical Devanagari
                 // pages: every letter on its own key, so no shift key either.
                 "fa_gboard", "hi_devanagari",

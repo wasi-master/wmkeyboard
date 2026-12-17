@@ -3249,7 +3249,7 @@ object LanguageRegistry {
             englishName = "Egyptian Arabic",
             script = ScriptId.ARABIC,
             localeTag = "arz",
-            layoutIds = listOf(AssetLayouts.ARZ_ID),
+            layoutIds = listOf(AssetLayouts.ARZ_ID, AssetLayouts.ARZ_LETTERS_ID),
             numeralSystem = NumeralSystem.ARABIC_INDIC,
         ),
         LanguageDef(

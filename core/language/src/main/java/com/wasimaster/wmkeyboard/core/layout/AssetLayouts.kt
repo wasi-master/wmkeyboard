@@ -892,6 +892,9 @@ object AssetLayouts {
     const val AR_LEGACY_ID = "asset_ar_legacy"
     const val AR_LETTERS_ID = "asset_ar_letters"
     const val AR_LULUA_ID = "asset_ar_lulua"
+
+    /** [AR_LETTERS_ID] under Egyptian Arabic, which had only its own phonetic board. */
+    const val ARZ_LETTERS_ID = "asset_arz_letters"
     const val BA_LETTER_ROW_ID = "asset_ba_letter_row"
     const val BE_LATIN_ID = "asset_be_latin"
     const val BE_LATIN_ROW_ID = "asset_be_latin_row"

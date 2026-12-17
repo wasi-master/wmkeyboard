@@ -196,8 +196,10 @@ class AssetLayoutHygieneTest {
         setOf("enf_cyrillic", "enh_cyrillic"),
         // Tatoeba languages (CorpusLanguages) are built from their script's
         // template plus the letters their corpus uses; where it uses none the
-        // template lacks, the grid is the template's.
-        setOf("acm", "afb", "ajp", "apc", "ar_letters", "ayl"),
+        // template lacks, the grid is the template's. Egyptian Arabic's copy
+        // of the all-letters board is there so its own word list types on it
+        // rather than Arabic's.
+        setOf("acm", "afb", "ajp", "apc", "ar_letters", "arz_letters", "ayl"),
         setOf("awa", "gbm"),
         setOf("bfz", "pi"),
         setOf("he_si1452", "jpa", "oar", "tmr"),
