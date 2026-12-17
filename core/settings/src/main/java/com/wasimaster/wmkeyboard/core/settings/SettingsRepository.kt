@@ -10177,6 +10177,14 @@ data class ClipboardSettings(
      */
     val backspaceUndoesPaste: Boolean = false,
     /**
+     * A paste that lands straight after a word gets a space in front of it
+     * (#1682): with the caret against a letter or a digit and the paste
+     * starting with one, "Text" and a pasted "Paste" give "Text Paste" and
+     * not "TextPaste". Only in a field that takes sentences, never a password
+     * box, an address bar or an email field. Off by default.
+     */
+    val spaceBeforePaste: Boolean = false,
+    /**
      * The small "Rich text" tag under a clip that carries formatting (#414).
      * On by default. Off, the tag goes, and with it the footer row of a card
      * that had nothing else to show there, the same as the buttons toggle.
@@ -17635,6 +17643,7 @@ class SettingsRepository(private val context: Context) {
             bumpOnPaste = p[CLIPBOARD_BUMP_ON_PASTE] ?: defaults.clipboard.bumpOnPaste,
             backspaceUndoesPaste = p[CLIPBOARD_BACKSPACE_UNDOES_PASTE]
                 ?: defaults.clipboard.backspaceUndoesPaste,
+            spaceBeforePaste = PasteSpacePrefs.spaceBeforePaste(p) ?: defaults.clipboard.spaceBeforePaste,
             typeTags = p[CLIPBOARD_TYPE_TAGS] ?: defaults.clipboard.typeTags,
             keepRichText = p[CLIPBOARD_KEEP_RICH_TEXT] ?: defaults.clipboard.keepRichText,
             swipePin = p[CLIPBOARD_SWIPE_PIN]
@@ -29488,6 +29497,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setClipboardBumpOnPaste(value: Boolean) =
         editPrefs { it[CLIPBOARD_BUMP_ON_PASTE] = value }
+
+    /** [ClipboardSettings.spaceBeforePaste] (#1682). */
+    suspend fun setSpaceBeforePaste(value: Boolean) =
+        editPrefs { PasteSpacePrefs.setSpaceBeforePaste(it, value) }
 
     suspend fun setClipboardBackspaceUndoesPaste(value: Boolean) =
         editPrefs { it[CLIPBOARD_BACKSPACE_UNDOES_PASTE] = value }

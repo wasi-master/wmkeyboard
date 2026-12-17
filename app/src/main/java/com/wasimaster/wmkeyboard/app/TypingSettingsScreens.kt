@@ -1153,6 +1153,8 @@ internal fun TypingWritingSettings(
         item(visible = spaceAfterPickOn || spaceAfterGlideOn || autoSpaceOn, level = SettingLevel.ADVANCED) {
             NextKeySpaceRow(repository, settings, scope)
         }
+        // A paste against the word before it gets a space (#1682).
+        item(level = SettingLevel.ADVANCED) { PasteSpaceRow(repository, settings, scope) }
     }
     SettingsGroup(stringResource(R.string.typing_group_brackets_title)) {
         item(level = SettingLevel.ADVANCED) {

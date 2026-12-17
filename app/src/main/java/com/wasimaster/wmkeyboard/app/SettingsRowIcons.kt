@@ -3025,6 +3025,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_spacebar_preview_title) { Icons.Outlined.Preview }
         put(R.string.typing_address_bar_space_title) { Icons.Outlined.Public }
         put(R.string.typing_next_key_space_title) { Icons.Outlined.HourglassEmpty }
+        put(R.string.typing_space_before_paste_title) { Icons.Outlined.ContentPaste }
 
         // ---- Capitals ----
         put(R.string.typing_caps_lock_after_send_title) { Icons.Outlined.KeyboardCapslock }

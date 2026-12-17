@@ -27100,10 +27100,37 @@ open class WMKeyboardService : InputMethodService() {
     private fun commitPastedToField(text: String): Boolean {
         val ic = currentInputConnection ?: return true
         commitComposing(ic, autocorrect = false)
+        spaceBeforePaste(ic) { text }
         if (!sendPaste(ic, text)) return false
         notePasted(text)
         return true
     }
+
+    /**
+     * Types a space in front of a paste that would otherwise run into the
+     * word before it, when "Space before a paste" is on (#1682): the caret
+     * right after a letter or a digit, and the [pasted] text, read only then,
+     * starting with one. Only in a field that takes sentences, never a
+     * password box, and not over a selection, which the paste replaces.
+     * Called right before the paste, whoever makes it: the app's own paste
+     * lands after this space as the keyboard's commit does.
+     */
+    private fun spaceBeforePaste(ic: InputConnection, pasted: () -> CharSequence?) {
+        val state = _uiState.value
+        if (!state.settings.clipboard.spaceBeforePaste || state.secureField || state.fieldKind != FieldKind.TEXT) return
+        if (expectedSelEnd > expectedSelStart) return
+        val before = ic.getTextBeforeCursor(2, 0)
+        if (before.isNullOrEmpty() || !Character.isLetterOrDigit(Character.codePointBefore(before, before.length))) return
+        val text = pasted()
+        if (text.isNullOrEmpty() || !Character.isLetterOrDigit(Character.codePointAt(text, 0))) return
+        ic.commitText(" ", 1)
+    }
+
+    /** The system clipboard's text, for [spaceBeforePaste] ahead of the app's own paste. */
+    private fun systemClipTextForSpace(): CharSequence? = runCatching {
+        (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
+            ?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)
+    }.getOrNull()
 
     /**
      * Commits [text] whole, and says whether it was sent to the app, with a
@@ -67361,6 +67388,7 @@ open class WMKeyboardService : InputMethodService() {
                 releaseUserShift()
                 if (pasteHeldImage() || privatePaste(ic) || pasteIntoNullField(ic)) return
                 val pasted = systemClipText()
+                spaceBeforePaste(ic) { pasted ?: systemClipTextForSpace() }
                 ic.performContextMenuAction(android.R.id.paste)
                 notePasted(pasted)
                 purgeAfterPasswordPaste()
@@ -67606,6 +67634,7 @@ open class WMKeyboardService : InputMethodService() {
 
     private fun privatePaste(ic: InputConnection): Boolean {
         val held = KeyboardClipboard.held ?: return false
+        spaceBeforePaste(ic) { held }
         // Handled either way: a private clip that could not be sent is no
         // reason to paste whatever the system clipboard holds.
         if (sendPaste(ic, held)) notePasted(held)
@@ -67933,6 +67962,7 @@ open class WMKeyboardService : InputMethodService() {
                 releaseUserShift()
                 if (pasteHeldImage() || privatePaste(ic) || pasteIntoNullField(ic)) return
                 val pasted = systemClipText()
+                spaceBeforePaste(ic) { pasted ?: systemClipTextForSpace() }
                 ic.performContextMenuAction(android.R.id.paste)
                 notePasted(pasted)
                 purgeAfterPasswordPaste()
@@ -70819,6 +70849,7 @@ open class WMKeyboardService : InputMethodService() {
         val ic = currentInputConnection ?: return false
         if (!systemClipHolds(html) && !ClipboardWriteGate.writeHtml(this, item.text, html, selfWrite = true)) return false
         commitComposing(ic, autocorrect = false)
+        spaceBeforePaste(ic) { item.text }
         if (!ic.performContextMenuAction(android.R.id.paste)) return false
         notePasted(item.text)
         return true

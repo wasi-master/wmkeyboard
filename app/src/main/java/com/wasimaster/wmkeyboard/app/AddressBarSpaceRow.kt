@@ -41,3 +41,19 @@ internal fun NextKeySpaceRow(repository: SettingsRepository, settings: LiveSetti
         default = SettingsDefaults.suggestionStrip.spaceWaitsForNextKey,
     ) { scope.launch { repository.setSpaceWaitsForNextKey(it) } }
 }
+
+/**
+ * "Space before a paste" (#1682): a paste that lands straight after a word
+ * gets a space in front of it, so "Text" and a pasted "Paste" do not run
+ * together. Off by default.
+ */
+@Composable
+internal fun PasteSpaceRow(repository: SettingsRepository, settings: LiveSettings, scope: CoroutineScope) {
+    ToggleSetting(
+        R.string.typing_space_before_paste_title,
+        stringResource(R.string.typing_space_before_paste_subtitle),
+        settings.watch { it.clipboard.spaceBeforePaste },
+        info = stringResource(R.string.typing_space_before_paste_info),
+        default = SettingsDefaults.clipboard.spaceBeforePaste,
+    ) { scope.launch { repository.setSpaceBeforePaste(it) } }
+}
