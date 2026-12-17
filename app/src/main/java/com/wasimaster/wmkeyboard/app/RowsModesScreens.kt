@@ -578,6 +578,7 @@ internal fun RowsSettings(
     // and where they go. A row of their own is listed in the order above.
     val recentOn = settings.watch { it.suggestionStrip.recentWordBar }
     val recentOwnRow = settings.watch { it.rows.recentWordPlacement == RecentWordPlacement.OWN_ROW }
+    val recentStacked = settings.watch { it.rows.recentWordPlacement == RecentWordPlacement.STACKED }
     SettingsGroup(stringResource(R.string.typing_recent_word_bar_title)) {
         item {
             ToggleSetting(
@@ -609,6 +610,16 @@ internal fun RowsSettings(
                 info = stringResource(R.string.rows_recent_words_steady_info),
                 default = SettingsDefaults.rows.recentWordSteady,
             ) { scope.launch { repository.setRecentWordSteady(it) } }
+        }
+        // The plain strip while the field is empty (#1858).
+        item(visible = recentOn && recentStacked, level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.rows_recent_stack_plain_first_title,
+                stringResource(R.string.rows_recent_stack_plain_first_subtitle),
+                settings.watch { it.rows.recentStackPlainFirst },
+                info = stringResource(R.string.rows_recent_stack_plain_first_info),
+                default = SettingsDefaults.rows.recentStackPlainFirst,
+            ) { scope.launch { repository.setRecentStackPlainFirst(it) } }
         }
     }
     SettingsGroup(stringResource(R.string.rows_bar_clip_write_title)) {

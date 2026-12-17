@@ -2996,6 +2996,7 @@ internal object SettingsRowIcons {
         put(R.string.langemoji_emoji_favourites_tab_title) { Icons.Outlined.Star }
         put(R.string.rows_snippet_offer_from_label) { Icons.Outlined.Abc }
         put(R.string.hardware_sound_pitch_title) { Icons.Outlined.GraphicEq }
+        put(R.string.rows_recent_stack_plain_first_title) { Icons.Outlined.ViewWeek }
     }
 
     /** More of the same, outside the class initializer, which is near the size ART can run well. */

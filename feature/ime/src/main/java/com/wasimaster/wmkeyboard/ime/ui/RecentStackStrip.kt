@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.ime.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowForward
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.RecentWordPlacement
+import com.wasimaster.wmkeyboard.core.settings.SuggestionMotion
 import com.wasimaster.wmkeyboard.core.settings.stripHidden
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
@@ -59,6 +61,19 @@ internal fun recentStackOn(settings: KeyboardSettings): Boolean =
 
 /** [recentStackOn] for the keyboard's state. */
 internal fun recentStackOn(state: KeyboardUiState): Boolean = recentStackOn(state.settings)
+
+/**
+ * Whether the strip is drawn stacked now. With
+ * [RowSettings.recentStackPlainFirst] on it is the plain strip, its words side
+ * by side, until something is written (#1858): an empty field has no words to
+ * stack, and its first suggestions read better in a row than in one column.
+ */
+internal fun recentStackDrawn(state: KeyboardUiState): Boolean =
+    recentStackOn(state) && !(
+        state.settings.rows.recentStackPlainFirst &&
+            state.recentBar.isEmpty() && state.recentBarAfter.isEmpty() && state.recentSelected == null &&
+            state.composingPreview.isEmpty() && state.glideWord == null
+        )
 
 /**
  * Whether the stacked strip has words written to show. They hold the strip
@@ -114,7 +129,13 @@ private class StackStyles(
  * Every word written in the field is a column, its other readings above and
  * below it; the word being typed is a column too, its best suggestion in the
  * middle on a pill and the next two above and below. The newest word is on
- * the right and older ones scroll away to the left.
+ * the right and older ones scroll away to the left. While they do not fill
+ * the strip, the columns sit in its middle rather than at its right end
+ * (#1858).
+ *
+ * With a Suggestions animation picked (Appearance > Animations), the words of
+ * the live column play it as they change, the middle one first, and columns
+ * slide aside as one comes or goes.
  *
  * A reading above or below a word replaces that word where it stands. The
  * word itself selects it in the field, so whatever is typed, swiped or
@@ -181,6 +202,7 @@ internal fun RowScope.RecentStackStrip(
             altLine = altLine,
         )
     }
+    val moving = kb.motion.animations.suggestions != SuggestionMotion.OFF
     val listState = rememberLazyListState()
     // Back to the word being typed whenever a word is written or the caret
     // jumps: the strip is laid out from its right end (newest first), so the
@@ -196,16 +218,23 @@ internal fun RowScope.RecentStackStrip(
             state = listState,
             reverseLayout = true,
             modifier = Modifier.weight(1f).fillMaxHeight(),
+            // Only while the columns are narrower than the strip; past that
+            // it scrolls as before, the newest at the right.
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Keyed by place and side: two copies of a word are two columns,
             // and a pick must reach the one it was drawn for.
             items(after.asReversed(), key = { "a${it.start}" }) { word ->
-                HistoryColumn(word, live = false, styles = styles, hold = hold)
+                HistoryColumn(
+                    word, live = false, styles = styles, hold = hold,
+                    modifier = if (moving) Modifier.animateItem() else Modifier,
+                )
             }
             item(key = "live") {
+                val slide = if (moving) Modifier.animateItem() else Modifier
                 if (selected != null) {
-                    HistoryColumn(selected, live = true, styles = styles, hold = hold)
+                    HistoryColumn(selected, live = true, styles = styles, hold = hold, modifier = slide)
                 } else if (live.isNotEmpty()) {
                     StackColumn(
                         words = listOf(live.getOrNull(1), live[0], live.getOrNull(2)),
@@ -214,14 +243,18 @@ internal fun RowScope.RecentStackStrip(
                         styles = styles,
                         labels = listOf(null, null, null),
                         enabled = enabled,
-                        modifier = Modifier.graphicsLayer { this.alpha = alpha() },
+                        modifier = slide.graphicsLayer { this.alpha = alpha() },
                         onTap = { _, word -> onSuggestion(word) },
                         onHold = { word -> hold.onMenu(WordMenuAction.Open(word)) },
+                        wordMotion = moving,
                     )
                 }
             }
             items(before.asReversed(), key = { "b${it.start}" }) { word ->
-                HistoryColumn(word, live = false, styles = styles, hold = hold)
+                HistoryColumn(
+                    word, live = false, styles = styles, hold = hold,
+                    modifier = if (moving) Modifier.animateItem() else Modifier,
+                )
             }
         }
         if (after.isNotEmpty()) {
@@ -251,6 +284,7 @@ private fun HistoryColumn(
     live: Boolean,
     styles: StackStyles,
     hold: SuggestionHoldCallbacks,
+    modifier: Modifier = Modifier,
 ) {
     val above = word.offers.getOrNull(0)
     val below = word.offers.getOrNull(1)
@@ -266,6 +300,7 @@ private fun HistoryColumn(
         styles = styles,
         labels = labels,
         enabled = true,
+        modifier = modifier,
         wordTaps = !live,
         onTap = { slot, picked ->
             if (slot == 1) {
@@ -280,7 +315,9 @@ private fun HistoryColumn(
 /**
  * One column of the stacked strip: [words] is the reading above, the word,
  * and the reading below, each a touch target of its own, null where there is
- * none. The middle one sits on [pill] when the column is the live one.
+ * none. The middle one sits on [pill] when the column is the live one. With
+ * [wordMotion] each word plays the picked Suggestions animation when it
+ * changes: the word first, then the readings above and below it.
  */
 @Composable
 private fun StackColumn(
@@ -294,6 +331,7 @@ private fun StackColumn(
     modifier: Modifier = Modifier,
     wordTaps: Boolean = true,
     onHold: ((String) -> Unit)? = null,
+    wordMotion: Boolean = false,
 ) {
     val kb = LocalKbTheme.current
     Column(
@@ -333,12 +371,15 @@ private fun StackColumn(
                 contentAlignment = Alignment.Center,
             ) {
                 if (word != null) {
+                    // The word first, then the reading above it, then the one below.
+                    val order = if (middle) 0 else if (slot == 0) 1 else 2
+                    val moves = if (wordMotion) suggestionMotion(word, order) else Modifier
                     CachedTextLine(
                         text = AnnotatedString(display(word)),
                         style = if (middle) styles.word else styles.alt,
                         color = if (middle) kb.suggestionText else kb.secondarySuggestionText,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.onLargeLine(if (middle) styles.wordLine else styles.altLine),
+                        modifier = moves.onLargeLine(if (middle) styles.wordLine else styles.altLine),
                     )
                 }
             }

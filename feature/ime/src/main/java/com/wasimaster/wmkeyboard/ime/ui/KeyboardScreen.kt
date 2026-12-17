@@ -6629,7 +6629,7 @@ private fun RowScope.StripPinnedEnd(
     val arrow = !held.inlineEmoji && (
         conversion || (
             strip.scrollable && strip.moreArrow && !glideStripOnly &&
-                held.suggestions.isNotEmpty() && !recentStackOn(state)
+                held.suggestions.isNotEmpty() && !recentStackDrawn(state)
             )
         )
     if (!arrow) return
@@ -6807,8 +6807,9 @@ private fun RowScope.StripWords(
         if (!rewriteAtEnd) rewrite()
         // The words written so far stacked in the strip, Nintype style, the
         // word being typed their last column. In place of the slots, not
-        // beside them: the live column is the slots' words, stacked.
-        if (recentStackOn(state)) {
+        // beside them: the live column is the slots' words, stacked. Until
+        // something is written it can be the plain slots (#1858).
+        if (recentStackDrawn(state)) {
             RecentStackStrip(
                 state = state,
                 live = if (glideStripOnly) listOfNotNull(state.glideWord) else shownSuggestions,

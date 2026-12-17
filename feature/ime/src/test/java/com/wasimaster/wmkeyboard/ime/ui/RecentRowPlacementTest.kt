@@ -21,10 +21,15 @@ class RecentRowPlacementTest {
         steady: Boolean = false,
         bar: List<RecentBarWord> = words,
         on: Boolean = true,
+        plainFirst: Boolean = false,
     ) = KeyboardUiState(
         settings = KeyboardSettings(
             suggestionStrip = SuggestionStripSettings(recentWordBar = on),
-            rows = RowSettings(recentWordPlacement = placement, recentWordSteady = steady),
+            rows = RowSettings(
+                recentWordPlacement = placement,
+                recentWordSteady = steady,
+                recentStackPlainFirst = plainFirst,
+            ),
         ),
         recentBar = bar,
     )
@@ -71,6 +76,18 @@ class RecentRowPlacementTest {
         val afterOnly = state(placement = RecentWordPlacement.STACKED, bar = emptyList())
             .copy(recentBarAfter = words)
         assertTrue(recentStackShown(afterOnly))
+    }
+
+    /** #1858: with Side by side until you type, an empty field gets the plain strip. */
+    @Test
+    fun `the stacked strip can be the plain one until something is written`() {
+        val stacked = RecentWordPlacement.STACKED
+        assertTrue(recentStackDrawn(state(placement = stacked, bar = emptyList())))
+        assertFalse(recentStackDrawn(state(placement = stacked, bar = emptyList(), plainFirst = true)))
+        assertTrue(recentStackDrawn(state(placement = stacked, plainFirst = true)))
+        val typing = state(placement = stacked, bar = emptyList(), plainFirst = true).copy(composingPreview = "hel")
+        assertTrue(recentStackDrawn(typing))
+        assertFalse(recentStackDrawn(state(placement = RecentWordPlacement.INLINE, bar = emptyList())))
     }
 
     @Test
