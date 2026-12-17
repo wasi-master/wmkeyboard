@@ -74936,14 +74936,28 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * Shows the keyboard for a shortcut when a physical keyboard has hidden it.
      * [updateInputViewShown] is what makes the framework re-ask
-     * [onEvaluateInputViewShown]; nothing here shows the IME window itself,
-     * which is already up whenever these key events arrive.
+     * [onEvaluateInputViewShown]. That alone was taken to be enough, on the
+     * idea that the window is up whenever these key events arrive; it is not
+     * (#1886). With a physical keyboard Android keeps the whole window down
+     * and the key events still reach the keyboard, so a tool that opens a
+     * panel opened it where nobody could see it, while one that needs no
+     * panel (power saving, fancy text) worked. With a panel or the dictation
+     * strip to show, the window is asked for too, now that the forced view
+     * lets it come up, and the panel is kept through the field's start that
+     * comes with it, as the floating button's tools are.
      */
     private fun ensureInputViewShown() {
         if (!hardwareShortcutSettings().autoShowUi) return
         if (isInputViewShown || forcedInputView) return
         forcedInputView = true
         updateInputViewShown()
+        val state = _uiState.value
+        if (!windowOnScreen && currentInputStarted && !isDeviceLocked() &&
+            (state.panel != PanelMode.NONE || state.voice.strip)
+        ) {
+            floatingToolOpenedAt = SystemClock.uptimeMillis()
+            showSelf(0)
+        }
     }
 
     /**
