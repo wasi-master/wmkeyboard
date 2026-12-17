@@ -1395,6 +1395,7 @@ private fun SearchStrings.layoutRows(): List<SettingsSearchEntry> {
         symbols(R.string.layout_symbols_return_send_title, R.string.layout_symbols_return_send_subtitle),
         symbols(R.string.layout_symbols_return_newline_title, R.string.layout_symbols_return_newline_subtitle),
         symbols(R.string.layout_back_leaves_symbols_title, R.string.layout_back_leaves_symbols_subtitle),
+        symbols(R.string.layout_rtl_brackets_as_written_title, R.string.layout_rtl_brackets_as_written_subtitle),
         symbols(R.string.layout_numeral_scope_title, R.string.layout_numeral_scope_subtitle),
         row(R.string.langemoji_lang_keymaps_title, R.string.langemoji_lang_keymaps_subtitle),
         // The width, the height and the side of the one-handed keyboard name

@@ -35546,7 +35546,9 @@ internal class TransliterationPreview(
 internal fun rtlMirrored(text: String, mirror: Boolean): String =
     if (mirror && text.length == 1) RtlMirrorPairs[text[0]]?.toString() ?: text else text
 
-private val RtlMirrorPairs: Map<Char, Char> = "()<>[]{}«»‹›".chunked(2)
+// Every Bidi_Mirrored pair a symbols page or a popup is likely to carry:
+// the comparisons and ≪ ≫ (#1889) flip in right-to-left text the same way.
+private val RtlMirrorPairs: Map<Char, Char> = "()<>[]{}«»‹›≤≥≪≫⟨⟩⟦⟧⌈⌉⌊⌋⁅⁆".chunked(2)
     .flatMap { listOf(it[0] to it[1], it[1] to it[0]) }
     .toMap()
 

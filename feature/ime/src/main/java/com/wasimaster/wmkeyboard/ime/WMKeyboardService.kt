@@ -20179,9 +20179,12 @@ open class WMKeyboardService : InputMethodService() {
      * bracket key an output of its own already chose, and a Keyman layout's
      * rules see the characters its author wrote. Not on a number or phone
      * pad either, whose `(555)` is left-to-right text whatever the board.
+     * Nor with "Type brackets as written" on (#1889), where `(` types `(`
+     * the way Samsung Keyboard does, and the text mirrors it.
      */
     private fun rtlBracket(key: Key, state: KeyboardUiState, text: String): String {
         if (state.script.direction != TextDirection.RTL || keymanSession != null) return text
+        if (state.settings.layoutBehavior.rtlBracketsAsWritten) return text
         if (state.fieldKind.isNumericPad) return text
         if (key.action != KeyAction.Text || (key.output != null && key.output != key.label)) return text
         return rtlMirrored(text, mirror = true)

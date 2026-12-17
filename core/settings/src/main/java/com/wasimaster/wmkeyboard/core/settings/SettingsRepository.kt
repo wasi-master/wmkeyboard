@@ -12610,6 +12610,14 @@ data class LayoutBehaviorSettings(
      */
     val backLeavesSymbols: Boolean = false,
     /**
+     * On a right-to-left board a bracket key types the very character drawn
+     * on it (#1889), `(` types U+0028, the way Samsung Keyboard does; the
+     * text then mirrors it, so a logical opening bracket shows as `)`. Off by
+     * default, the way Gboard and AOSP do it (#1683): the key types the
+     * bracket that right-to-left text shows as its glyph.
+     */
+    val rtlBracketsAsWritten: Boolean = false,
+    /**
      * The user has never touched the number-row toggle, so [applyDeviceForm] is
      * free to pick a default for the screen they are on.
      *
@@ -18335,6 +18343,7 @@ class SettingsRepository(private val context: Context) {
             symbolsReturnOnNewline = SymbolsNewlinePrefs.returnOnNewline(p)
                 ?: defaults.layoutBehavior.symbolsReturnOnNewline,
             backLeavesSymbols = p[BACK_LEAVES_SYMBOLS] ?: defaults.layoutBehavior.backLeavesSymbols,
+            rtlBracketsAsWritten = RtlBracketPrefs.asWritten(p) ?: defaults.layoutBehavior.rtlBracketsAsWritten,
             // Derived from whether the key is *there*, not from its value —
             // see the fields' own docs. This is the only place that
             // information survives; every other read collapses it with `?:`.
@@ -27436,6 +27445,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setBackLeavesSymbols(value: Boolean) =
         editPrefs { it[BACK_LEAVES_SYMBOLS] = value }
+
+    /** [LayoutBehaviorSettings.rtlBracketsAsWritten] (#1889). */
+    suspend fun setRtlBracketsAsWritten(value: Boolean) =
+        editPrefs { RtlBracketPrefs.setAsWritten(it, value) }
 
     /**
      * Persist the characters that send ?123 back to the letters. Whitespace and

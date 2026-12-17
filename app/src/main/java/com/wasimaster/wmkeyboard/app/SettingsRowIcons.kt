@@ -892,6 +892,7 @@ internal object SettingsRowIcons {
         put(R.string.layout_symbols_return_space_title) { Icons.Outlined.SpaceBar }
         put(R.string.layout_symbols_return_send_title) { Icons.AutoMirrored.Outlined.Send }
         put(R.string.layout_back_leaves_symbols_title) { Icons.AutoMirrored.Outlined.ArrowBack }
+        put(R.string.layout_rtl_brackets_as_written_title) { Icons.AutoMirrored.Outlined.FormatTextdirectionRToL }
         put(R.string.layout_numeral_scope_title) { Icons.Outlined.Numbers }
         put(R.string.layout_resize_drag_title) { Icons.Outlined.AspectRatio }
         put(R.string.layout_key_height_title) { Icons.Outlined.Height }

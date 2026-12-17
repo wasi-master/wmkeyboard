@@ -2220,6 +2220,16 @@ internal fun LayoutSymbolsSettings(repository: SettingsRepository, settings: Liv
                 default = SettingsDefaults.layoutBehavior.backLeavesSymbols,
             ) { scope.launch { repository.setBackLeavesSymbols(it) } }
         }
+        item(level = SettingLevel.ADVANCED) {
+            // #1889: Samsung's way with brackets on Arabic, Persian or Hebrew.
+            ToggleSetting(
+                R.string.layout_rtl_brackets_as_written_title,
+                stringResource(R.string.layout_rtl_brackets_as_written_subtitle),
+                settings.watch { it.layoutBehavior.rtlBracketsAsWritten },
+                info = stringResource(R.string.layout_rtl_brackets_as_written_info),
+                default = SettingsDefaults.layoutBehavior.rtlBracketsAsWritten,
+            ) { scope.launch { repository.setRtlBracketsAsWritten(it) } }
+        }
     }
 
     SettingsGroup(
