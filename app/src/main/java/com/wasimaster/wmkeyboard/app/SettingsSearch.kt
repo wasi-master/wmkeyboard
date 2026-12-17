@@ -1391,6 +1391,7 @@ private fun SearchStrings.layoutRows(): List<SettingsSearchEntry> {
         symbols(R.string.layout_symbols_return_chars_title),
         symbols(R.string.layout_symbols_return_space_title, R.string.layout_symbols_return_space_subtitle),
         symbols(R.string.layout_symbols_return_send_title, R.string.layout_symbols_return_send_subtitle),
+        symbols(R.string.layout_symbols_return_newline_title, R.string.layout_symbols_return_newline_subtitle),
         symbols(R.string.layout_back_leaves_symbols_title, R.string.layout_back_leaves_symbols_subtitle),
         symbols(R.string.layout_numeral_scope_title, R.string.layout_numeral_scope_subtitle),
         row(R.string.langemoji_lang_keymaps_title, R.string.langemoji_lang_keymaps_subtitle),

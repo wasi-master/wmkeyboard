@@ -16391,6 +16391,22 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Back to the letters once Enter has broken the line from ?123, with
+     * "Go back after a new line" on (#1888): the next line starts on the
+     * letters, as the next message does after a send.
+     */
+    private fun returnFromSymbolsAfterNewline() {
+        val state = _uiState.value
+        if (state.layoutMode != LayoutMode.SYMBOLS &&
+            state.layoutMode != LayoutMode.SYMBOLS_SHIFTED
+        ) {
+            return
+        }
+        if (!state.settings.layoutBehavior.symbolsReturnOnNewline) return
+        _uiState.update { restoreCapsLockOverSymbols(it).copy(layoutMode = LayoutMode.LETTERS) }
+    }
+
+    /**
      * True while the symbols are showing over a caps lock the user set on the
      * letters. [toggleSymbols] puts the lock down on the way in (#613), and
      * every way back to the letters from ?123 puts it up again: an apostrophe
@@ -25078,7 +25094,10 @@ open class WMKeyboardService : InputMethodService() {
             listMarker?.let { commitListMarker(ic, it) }
             maybeAutoCapitalize()
         }
-        if (action == null) showSentenceOpeners()
+        if (action == null) {
+            returnFromSymbolsAfterNewline()
+            showSentenceOpeners()
+        }
     }
 
     /**

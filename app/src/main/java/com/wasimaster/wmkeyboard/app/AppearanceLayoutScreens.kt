@@ -2202,6 +2202,16 @@ internal fun LayoutSymbolsSettings(repository: SettingsRepository, settings: Liv
             ) { scope.launch { repository.setSymbolsReturnOnSend(it) } }
         }
         item(level = SettingLevel.ADVANCED) {
+            // #1888: the line-break half of the one above.
+            ToggleSetting(
+                R.string.layout_symbols_return_newline_title,
+                stringResource(R.string.layout_symbols_return_newline_subtitle),
+                settings.watch { it.layoutBehavior.symbolsReturnOnNewline },
+                info = stringResource(R.string.layout_symbols_return_newline_info),
+                default = SettingsDefaults.layoutBehavior.symbolsReturnOnNewline,
+            ) { scope.launch { repository.setSymbolsReturnOnNewline(it) } }
+        }
+        item(level = SettingLevel.ADVANCED) {
             ToggleSetting(
                 R.string.layout_back_leaves_symbols_title,
                 stringResource(R.string.layout_back_leaves_symbols_subtitle),

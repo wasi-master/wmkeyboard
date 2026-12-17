@@ -3005,6 +3005,9 @@ internal object SettingsRowIcons {
         // ---- Key press ----
         put(R.string.keypress_alternates_gap_title) { Icons.Outlined.VerticalAlignTop }
 
+        // ---- Layout & size ----
+        put(R.string.layout_symbols_return_newline_title) { Icons.AutoMirrored.Outlined.KeyboardReturn }
+
         // ---- Glide typing ----
         put(R.string.typing_glide_picker_carry_title) { Icons.Outlined.Gesture }
         put(R.string.typing_glide_hold_first_letter_title) { Icons.Outlined.TouchApp }

@@ -12556,6 +12556,12 @@ data class LayoutBehaviorSettings(
      */
     val symbolsReturnOnSend: Boolean = true,
     /**
+     * Go back to the letters when Enter types a line break on the symbols
+     * layer (#1888), the line-break half of [symbolsReturnOnSend]. Off by
+     * default, which is what Enter has always done there.
+     */
+    val symbolsReturnOnNewline: Boolean = false,
+    /**
      * Back on ?123 (either symbols page, or Fn) goes to the letters instead of
      * hiding the keyboard (#1352); the next Back hides it. Off by default, as
      * Gboard has it: Back puts the keyboard away from any layer.
@@ -18274,6 +18280,8 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.layoutBehavior.symbolsReturnOnSpace,
             symbolsReturnOnSend = p[SYMBOLS_RETURN_ON_SEND]
                 ?: defaults.layoutBehavior.symbolsReturnOnSend,
+            symbolsReturnOnNewline = SymbolsNewlinePrefs.returnOnNewline(p)
+                ?: defaults.layoutBehavior.symbolsReturnOnNewline,
             backLeavesSymbols = p[BACK_LEAVES_SYMBOLS] ?: defaults.layoutBehavior.backLeavesSymbols,
             // Derived from whether the key is *there*, not from its value —
             // see the fields' own docs. This is the only place that
@@ -27356,6 +27364,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSymbolsReturnOnSend(value: Boolean) =
         editPrefs { it[SYMBOLS_RETURN_ON_SEND] = value }
+
+    suspend fun setSymbolsReturnOnNewline(value: Boolean) =
+        editPrefs { SymbolsNewlinePrefs.setReturnOnNewline(it, value) }
 
     suspend fun setBackLeavesSymbols(value: Boolean) =
         editPrefs { it[BACK_LEAVES_SYMBOLS] = value }
