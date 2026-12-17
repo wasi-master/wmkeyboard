@@ -179,6 +179,9 @@
     <string name="toolai_ai_diff_info">Adds a Changes button to the AI panel. The changes view marks the words that the model added and the words that it deleted, so you can check an edit before you accept it.</string>
     <string name="toolai_ai_diff_first_title">Open a result on the changes</string>
     <string name="toolai_ai_diff_first_subtitle">The panel starts on the changes instead of the plain result</string>
+    <string name="toolai_ai_hold_menu_title">Hold for the actions</string>
+    <string name="toolai_ai_hold_menu_subtitle">Hold the AI tool on the toolbar to pick an action and run it</string>
+    <string name="toolai_ai_hold_menu_info">A press and hold on the AI tool on the toolbar lists the actions on the panel. Pick one and it runs at once on the selection, or on the field when nothing is selected, and the answer waits on the AI panel to apply. Actions that ask for their prompt each run are left out. If you gave the AI tool\'s hold another job on the toolbar settings page, that job wins. This setting is on by default.</string>
     <string name="toolai_ai_diff_first_info">When a result arrives, the AI panel opens on the changes view instead of on the plain result. This is useful if you mostly use the AI tools to correct text. This setting is off by default.</string>
 
     <!-- The AI continuation chip in the suggestion strip (#944). -->

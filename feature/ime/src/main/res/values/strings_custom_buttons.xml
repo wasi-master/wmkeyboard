@@ -3,6 +3,13 @@
     <!-- The user's own buttons on the toolbar, the toolbox and the floating button (#1213, #1236). -->
     <string name="ime_custom_button_label">Custom button</string>
     <string name="ime_custom_button_desc">Open %1$s</string>
+    <!-- A button that types a new password (#1882); the number is how many characters. -->
+    <string name="ime_custom_generate_password">Password (%1$d)</string>
+    <!-- The number is how many digits. -->
+    <string name="ime_custom_generate_pin">PIN (%1$d)</string>
+    <!-- The number is how many words. -->
+    <string name="ime_custom_generate_passphrase">Passphrase (%1$d)</string>
+    <string name="ime_custom_button_ai_unknown">That AI action is gone. Pick another for this button in Settings, Custom buttons.</string>
     <string name="ime_custom_button_shortcut_failed">That shortcut can\'t be opened. The app may be gone, or only lets the home screen open it.</string>
 
     <!-- The settings a custom button can switch on and off. -->

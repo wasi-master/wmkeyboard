@@ -21,6 +21,33 @@
     <string name="custombuttons_add_text_subtitle">Types a text you write here in one tap, like your address or a sign-off</string>
     <string name="custombuttons_kind_text">Type text</string>
     <string name="custombuttons_text_field">Text it types</string>
+    <!-- #1890: a button that runs one AI action and puts its answer in place. -->
+    <string name="custombuttons_add_ai_title">AI action</string>
+    <string name="custombuttons_add_ai_subtitle">Runs one AI action on the selection, or the whole field, and puts the answer in its place</string>
+    <string name="custombuttons_kind_ai">AI action</string>
+    <string name="custombuttons_ai_asks_each_run">Asks for its prompt each time, then runs</string>
+    <!-- #1882: a button that types a new password, PIN or passphrase made to its own options. -->
+    <string name="custombuttons_add_generate_title">Generated password</string>
+    <string name="custombuttons_add_generate_subtitle">Types a new password, PIN or passphrase, with a length and characters of its own</string>
+    <string name="custombuttons_kind_generate">Generated password</string>
+    <string name="custombuttons_generate_options">What it makes</string>
+    <string name="custombuttons_generate_change">Change</string>
+    <string name="custombuttons_generate_password">Password</string>
+    <string name="custombuttons_generate_pin">PIN</string>
+    <string name="custombuttons_generate_passphrase">Passphrase</string>
+    <string name="custombuttons_generate_length">Length: %1$d characters</string>
+    <string name="custombuttons_generate_pin_length">Length: %1$d digits</string>
+    <string name="custombuttons_generate_words">Words: %1$d</string>
+    <string name="custombuttons_generate_upper">Capital letters</string>
+    <string name="custombuttons_generate_digits">Digits</string>
+    <string name="custombuttons_generate_symbols">Symbols</string>
+    <string name="custombuttons_generate_separator">Between the words</string>
+    <string name="custombuttons_generate_separator_none">None</string>
+    <string name="custombuttons_generate_separator_space">Space</string>
+    <string name="custombuttons_generate_capitalize">Capitalize each word</string>
+    <string name="custombuttons_generate_word_digit">Add a digit</string>
+    <string name="custombuttons_generate_less">Fewer</string>
+    <string name="custombuttons_generate_more">More</string>
     <string name="custombuttons_full">All %1$d buttons are made. Delete one to add another.</string>
     <string name="custombuttons_add_screen_title">App screen</string>
     <string name="custombuttons_add_screen_subtitle">Any screen of an installed app, the way an activity launcher opens it</string>

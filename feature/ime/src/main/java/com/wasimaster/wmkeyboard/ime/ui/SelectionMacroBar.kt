@@ -773,7 +773,7 @@ private fun AiChip(spec: AiActionSpec, iconOnly: Boolean, bareIconSize: Dp, onCl
 }
 
 /** An AI action's own text for its button, an emoji most likely (#1892), or null when it names an icon or nothing. */
-internal fun aiActionEmoji(spec: AiActionSpec): String? =
+fun aiActionEmoji(spec: AiActionSpec): String? =
     spec.icon.trim().takeIf { it.isNotEmpty() && KeyIcons.byName(it) == null }
 
 /**
@@ -781,7 +781,7 @@ internal fun aiActionEmoji(spec: AiActionSpec): String? =
  * the shipped action's own, else the AI tool's wand. One per shipped action,
  * so a row of them drawn as icons alone can still be told apart.
  */
-internal fun aiActionIcon(spec: AiActionSpec): ImageVector =
+fun aiActionIcon(spec: AiActionSpec): ImageVector =
     KeyIcons.byName(spec.icon.trim().takeIf { it.isNotEmpty() }) ?: when (spec.id) {
         BuiltInAiActions.REWRITE_ID -> Icons.Outlined.Edit
         BuiltInAiActions.SUMMARIZE_ID -> Icons.Outlined.Notes

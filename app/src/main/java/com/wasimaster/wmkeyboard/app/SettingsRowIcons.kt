@@ -2902,6 +2902,9 @@ internal object SettingsRowIcons {
         put(R.string.selection_macros_text_size_title) { Icons.Outlined.FormatSize }
         put(R.string.selection_macros_ai_icons_title) { Icons.Outlined.AutoFixHigh }
 
+        // ---- AI tool ----
+        put(R.string.toolai_ai_hold_menu_title) { Icons.Outlined.TouchApp }
+
         // ---- Clipboard ----
         put(R.string.clipboard_entity_icons_keep_chips_title) { Icons.Outlined.ViewAgenda }
 

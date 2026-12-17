@@ -36,7 +36,10 @@ data class CustomButton(
      * [CustomButtonKind.SETTING], a [CustomToggle] name; for
      * [CustomButtonKind.PAGE], a [CustomPage] name; for
      * [CustomButtonKind.PLUGIN] (read only to migrate it), a plugin's id;
-     * for [CustomButtonKind.TEXT], the text it types, as it was written.
+     * for [CustomButtonKind.TEXT], the text it types, as it was written;
+     * for [CustomButtonKind.AI], an AI action's id (#1890); for
+     * [CustomButtonKind.GENERATE], a [GeneratorPreset] as
+     * [GeneratorPreset.encode] writes it (#1882).
      */
     val target: String,
     /** The name it shows. Blank: the catalogue's own name for a switch or a page. */
@@ -78,16 +81,104 @@ data class CustomButton(
             // read to be moved there, by SettingsRepository.migratePluginTiles.
             CustomButtonKind.PLUGIN -> false
             CustomButtonKind.TEXT -> target.isNotEmpty()
+            CustomButtonKind.AI -> target.isNotBlank()
+            CustomButtonKind.GENERATE -> GeneratorPreset.decode(target) != null
         }
+
+    /** What a generator button makes, or null for another kind. */
+    val generator: GeneratorPreset?
+        get() = if (kind == CustomButtonKind.GENERATE) GeneratorPreset.decode(target) else null
 }
 
 /**
  * [PLUGIN] was a plugin's tile, before plugins became tools of their own
  * ([ToolKey.Plugin]). Kept so a stored one still decodes and can be migrated;
  * nothing makes one any more. [TEXT] types its [CustomButton.target] into
- * the field, like a snippet without a trigger (#1739).
+ * the field, like a snippet without a trigger (#1739). [AI] runs one AI
+ * action on the selection, else the field, and puts the answer in place the
+ * way the AI panel's Replace does (#1890). [GENERATE] types a new password,
+ * PIN or passphrase made to options of its own (#1882).
  */
-enum class CustomButtonKind { SHORTCUT, SETTING, PAGE, PLUGIN, TEXT }
+enum class CustomButtonKind { SHORTCUT, SETTING, PAGE, PLUGIN, TEXT, AI, GENERATE }
+
+/**
+ * What a [CustomButtonKind.GENERATE] button types (#1882): a password, a PIN
+ * or a passphrase, made to options of its own that leave the Password
+ * generator tool's untouched. A button for a site that takes five characters
+ * and no symbols sits beside the tool set up for everything else.
+ *
+ * Stored as the button's target, `password;len=5;upper=1;digits=1;symbols=0`,
+ * `pin;len=6` or `phrase;words=4;sep=-;caps=0;digit=0`: one line, so the
+ * button list's JSON stays as it was. A field it does not know is skipped and
+ * a missing one takes its default, so a newer build's preset still reads.
+ */
+data class GeneratorPreset(
+    val mode: Mode = Mode.PASSWORD,
+    /** Characters of a password, or digits of a PIN. */
+    val length: Int = 16,
+    val upper: Boolean = true,
+    val digits: Boolean = true,
+    val symbols: Boolean = true,
+    /** Words of a passphrase. */
+    val words: Int = 4,
+    /** Between a passphrase's words: one of [SEPARATORS]. */
+    val separator: String = "-",
+    /** A passphrase's words with capitals. */
+    val capitalize: Boolean = false,
+    /** A digit on the end of a passphrase. */
+    val wordDigit: Boolean = false,
+) {
+    enum class Mode(val token: String) { PASSWORD("password"), PIN("pin"), PASSPHRASE("phrase") }
+
+    /** The same preset with every number in its range and a separator the list knows. */
+    fun clamped(): GeneratorPreset = copy(
+        length = length.coerceIn(if (mode == Mode.PIN) PIN_LENGTHS else PASSWORD_LENGTHS),
+        words = words.coerceIn(WORD_COUNTS),
+        separator = separator.takeIf { it in SEPARATORS } ?: "-",
+    )
+
+    fun encode(): String {
+        val p = clamped()
+        fun flag(on: Boolean) = if (on) "1" else "0"
+        return when (p.mode) {
+            Mode.PASSWORD ->
+                "${p.mode.token};len=${p.length};upper=${flag(p.upper)};digits=${flag(p.digits)};symbols=${flag(p.symbols)}"
+            Mode.PIN -> "${p.mode.token};len=${p.length}"
+            Mode.PASSPHRASE ->
+                "${p.mode.token};words=${p.words};sep=${p.separator};caps=${flag(p.capitalize)};digit=${flag(p.wordDigit)}"
+        }
+    }
+
+    companion object {
+        /** What the Password generator tool allows too: PasswordGen clamps to the same. */
+        val PASSWORD_LENGTHS = 4..128
+        val PIN_LENGTHS = 4..12
+        val WORD_COUNTS = 2..12
+
+        /** The separators the tool cycles through, in its order; empty is none. */
+        val SEPARATORS = listOf("-", ".", "_", " ", "")
+
+        /** The preset [target] names, or null when it names no mode this build has. */
+        fun decode(target: String): GeneratorPreset? {
+            val parts = target.split(';')
+            val mode = Mode.entries.firstOrNull { it.token == parts.first() } ?: return null
+            val fields = parts.drop(1).associate { it.substringBefore('=') to it.substringAfter('=', "") }
+            val base = GeneratorPreset(mode = mode, length = if (mode == Mode.PIN) 6 else 16)
+            fun int(key: String, default: Int) = fields[key]?.toIntOrNull() ?: default
+            fun flag(key: String, default: Boolean) = fields[key]?.let { it == "1" } ?: default
+            return base.copy(
+                length = int("len", base.length),
+                upper = flag("upper", base.upper),
+                digits = flag("digits", base.digits),
+                symbols = flag("symbols", base.symbols),
+                words = int("words", base.words),
+                separator = fields["sep"] ?: base.separator,
+                capitalize = flag("caps", base.capitalize),
+                wordDigit = flag("digit", base.wordDigit),
+            ).clamped()
+        }
+    }
+}
 
 /**
  * The settings a custom button can flip (#1236): on/off ones the keyboard

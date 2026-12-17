@@ -81,13 +81,27 @@ import com.wasimaster.wmkeyboard.ime.ui.customToggleLabelRes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoFixHigh
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Password
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Remove
+import com.wasimaster.wmkeyboard.core.settings.GeneratorPreset
+import com.wasimaster.wmkeyboard.core.tools.AiActionSpec
+import com.wasimaster.wmkeyboard.core.tools.BuiltInAiActions
+import com.wasimaster.wmkeyboard.core.tools.orderedAiActions
+import com.wasimaster.wmkeyboard.ime.ui.aiActionEmoji
+import com.wasimaster.wmkeyboard.ime.ui.aiActionIcon
 
 /** Route of the custom buttons page (#1213, #1236). */
 object CustomButtons {
     const val ROUTE = "custom_buttons"
 }
 
-private enum class CustomPick { SHORTCUT, SCREEN, SETTING, PAGE, TEXT, PLUGIN }
+private enum class CustomPick { SHORTCUT, SCREEN, SETTING, PAGE, TEXT, AI, GENERATE, PLUGIN }
 
 /**
  * The user's own buttons (#1213, #1236): another app's shortcut, a switch
@@ -232,6 +246,28 @@ internal fun CustomButtonsScreen(
                 icon = Icons.AutoMirrored.Outlined.ShortText,
             ) { if (!full) picking = CustomPick.TEXT }
         }
+        // One AI action, its answer put in place (#1890).
+        item {
+            NavRow(
+                title = R.string.custombuttons_add_ai_title,
+                subtitle = stringResource(
+                    if (full) R.string.custombuttons_full else R.string.custombuttons_add_ai_subtitle,
+                    MAX_CUSTOM_BUTTONS,
+                ),
+                icon = Icons.Outlined.AutoFixHigh,
+            ) { if (!full) picking = CustomPick.AI }
+        }
+        // A password, PIN or passphrase to options of its own (#1882).
+        item {
+            NavRow(
+                title = R.string.custombuttons_add_generate_title,
+                subtitle = stringResource(
+                    if (full) R.string.custombuttons_full else R.string.custombuttons_add_generate_subtitle,
+                    MAX_CUSTOM_BUTTONS,
+                ),
+                icon = Icons.Outlined.Password,
+            ) { if (!full) picking = CustomPick.GENERATE }
+        }
         // A plugin is a tool of its own now, not a button: picked here, it is
         // pinned to the toolbar, and counts against nothing.
         item {
@@ -297,6 +333,24 @@ internal fun CustomButtonsScreen(
             picking = null
             add(CustomButtonKind.TEXT, text, label)
         }
+        CustomPick.AI -> AiActionButtonPicker(
+            actions = settings.watch { orderedAiActions(it.ai.customActions, it.ai.actionOrder) },
+            onDismiss = { picking = null },
+        ) { spec ->
+            picking = null
+            // A shipped action is named by the keyboard in its language; one of
+            // the user's keeps the name it has now.
+            add(CustomButtonKind.AI, spec.id, if (BuiltInAiActions.byId(spec.id) != null) "" else spec.name)
+        }
+        CustomPick.GENERATE -> GeneratorButtonDialog(
+            initial = GeneratorPreset(),
+            title = stringResource(R.string.custombuttons_add_generate_title),
+            confirm = stringResource(CommonR.string.common_add),
+            onDismiss = { picking = null },
+        ) { preset ->
+            picking = null
+            add(CustomButtonKind.GENERATE, preset.encode())
+        }
         CustomPick.PLUGIN -> PluginTilePicker(
             taken = toolPlugins,
             onDismiss = { picking = null },
@@ -322,8 +376,10 @@ internal fun CustomButtonsScreen(
                             if (it.id != edited.id) {
                                 it
                             } else {
-                                // Only a text button's target is edited here, and never to nothing.
-                                val target = if (it.kind == CustomButtonKind.TEXT && text.isNotEmpty()) text else it.target
+                                // Only a text or generator button's target is edited
+                                // here (#1882), and never to nothing.
+                                val editable = it.kind == CustomButtonKind.TEXT || it.kind == CustomButtonKind.GENERATE
+                                val target = if (editable && text.isNotEmpty()) text else it.target
                                 it.copy(label = label, icon = icon, target = target)
                             }
                         }
@@ -355,6 +411,8 @@ private fun CustomButtonRow(
             CustomButtonKind.PAGE -> R.string.custombuttons_kind_page
             CustomButtonKind.PLUGIN -> R.string.custombuttons_kind_plugin
             CustomButtonKind.TEXT -> R.string.custombuttons_kind_text
+            CustomButtonKind.AI -> R.string.custombuttons_kind_ai
+            CustomButtonKind.GENERATE -> R.string.custombuttons_kind_generate
         },
     )
     val place = stringResource(
@@ -400,6 +458,8 @@ private fun CustomButtonGlyph(button: CustomButton) {
             CustomButtonKind.PLUGIN -> Icons.Outlined.Extension
             CustomButtonKind.SHORTCUT -> Icons.Outlined.AppShortcut
             CustomButtonKind.TEXT -> Icons.AutoMirrored.Outlined.ShortText
+            CustomButtonKind.AI -> Icons.Outlined.AutoFixHigh
+            CustomButtonKind.GENERATE -> Icons.Outlined.Password
         },
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -706,6 +766,20 @@ private fun EditCustomButtonDialog(
     // What a text button types (#1739); unused for the other kinds.
     var text by rememberSaveable(button.id) { mutableStateOf(button.target) }
     val isText = button.kind == CustomButtonKind.TEXT
+    // A generator button's options (#1882), changed in a dialog of their own.
+    val preset = button.generator
+    var editingPreset by remember { mutableStateOf(false) }
+    if (editingPreset && preset != null) {
+        GeneratorButtonDialog(
+            initial = GeneratorPreset.decode(text) ?: preset,
+            title = stringResource(R.string.custombuttons_generate_options),
+            confirm = stringResource(CommonR.string.common_done),
+            onDismiss = { editingPreset = false },
+        ) { picked ->
+            text = picked.encode()
+            editingPreset = false
+        }
+    }
     var pinned by rememberSaveable(button.id) { mutableStateOf(onToolbar) }
     // The icon picked for it (#1375), or blank for its own.
     var icon by rememberSaveable(button.id) { mutableStateOf(button.icon) }
@@ -742,11 +816,35 @@ private fun EditCustomButtonDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                if (preset != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.custombuttons_generate_options))
+                            Text(
+                                (GeneratorPreset.decode(text) ?: preset).let { CustomButtonFaces.generatorName(context, it) },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        TextButton(onClick = { editingPreset = true }) {
+                            Text(stringResource(R.string.custombuttons_generate_change))
+                        }
+                    }
+                }
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it.take(CUSTOM_BUTTON_LABEL_MAX) },
                     label = { Text(stringResource(R.string.custombuttons_edit_name)) },
-                    placeholder = { Text(if (isText) customTextName(text) else fallback) },
+                    placeholder = {
+                        Text(
+                            when {
+                                isText -> customTextName(text)
+                                preset != null -> (GeneratorPreset.decode(text) ?: preset)
+                                    .let { CustomButtonFaces.generatorName(context, it) }
+                                else -> fallback
+                            },
+                        )
+                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -844,4 +942,174 @@ private fun TextButtonDialog(onDismiss: () -> Unit, onAdd: (text: String, label:
             TextButton(onClick = onDismiss) { Text(stringResource(CommonR.string.common_cancel)) }
         },
     )
+}
+
+/**
+ * The AI actions a button can run (#1890), in the panel's order, hidden ones
+ * included: a button is a place of its own, and the panel's checkbox is about
+ * the panel. Each wears the icon its selection-bar button does.
+ */
+@Composable
+private fun AiActionButtonPicker(actions: List<AiActionSpec>, onDismiss: () -> Unit, onPick: (AiActionSpec) -> Unit) {
+    val rows = actions.map { spec ->
+        val emoji = aiActionEmoji(spec)
+        PickerRow(
+            key = spec.id,
+            title = BuiltInAiActions.labelRes(spec)?.let { stringResource(it) } ?: spec.name,
+            subtitle = if (spec.askEachRun) stringResource(R.string.custombuttons_ai_asks_each_run) else null,
+            leading = {
+                if (emoji != null) {
+                    Text(emoji, style = MaterialTheme.typography.titleLarge)
+                } else {
+                    Icon(aiActionIcon(spec), contentDescription = null)
+                }
+            },
+            onPick = { onPick(spec) },
+        )
+    }
+    ActionPickerPage(
+        memoryKey = "custom-ai",
+        title = stringResource(R.string.custombuttons_add_ai_title),
+        groups = listOf(PickerGroup("ai", null, rows)),
+        onDismiss = onDismiss,
+        radios = false,
+        emptyText = stringResource(R.string.custombuttons_all_added),
+    )
+}
+
+/**
+ * A generator button's options (#1882): what it makes, and for a password
+ * its length and which kinds of character, for a PIN its digits, for a
+ * passphrase its words. Each button keeps its own; the Password generator
+ * tool's settings are left alone.
+ */
+@Composable
+private fun GeneratorButtonDialog(
+    initial: GeneratorPreset,
+    title: String,
+    confirm: String,
+    onDismiss: () -> Unit,
+    onDone: (GeneratorPreset) -> Unit,
+) {
+    var preset by remember { mutableStateOf(initial.clamped()) }
+    val modes = listOf(
+        GeneratorPreset.Mode.PASSWORD to R.string.custombuttons_generate_password,
+        GeneratorPreset.Mode.PIN to R.string.custombuttons_generate_pin,
+        GeneratorPreset.Mode.PASSPHRASE to R.string.custombuttons_generate_passphrase,
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                ) {
+                    for ((mode, label) in modes) {
+                        FilterChip(
+                            selected = preset.mode == mode,
+                            onClick = {
+                                // A PIN starts at six digits, not at a password's sixteen.
+                                val length = when {
+                                    mode == preset.mode -> preset.length
+                                    mode == GeneratorPreset.Mode.PIN -> 6
+                                    preset.mode == GeneratorPreset.Mode.PIN -> 16
+                                    else -> preset.length
+                                }
+                                preset = preset.copy(mode = mode, length = length).clamped()
+                            },
+                            label = { Text(stringResource(label)) },
+                        )
+                    }
+                }
+                when (preset.mode) {
+                    GeneratorPreset.Mode.PASSWORD -> {
+                        GeneratorStepper(
+                            stringResource(R.string.custombuttons_generate_length, preset.length),
+                            preset.length,
+                            GeneratorPreset.PASSWORD_LENGTHS,
+                        ) { preset = preset.copy(length = it) }
+                        GeneratorSwitch(stringResource(R.string.custombuttons_generate_upper), preset.upper) {
+                            preset = preset.copy(upper = it)
+                        }
+                        GeneratorSwitch(stringResource(R.string.custombuttons_generate_digits), preset.digits) {
+                            preset = preset.copy(digits = it)
+                        }
+                        GeneratorSwitch(stringResource(R.string.custombuttons_generate_symbols), preset.symbols) {
+                            preset = preset.copy(symbols = it)
+                        }
+                    }
+                    GeneratorPreset.Mode.PIN -> GeneratorStepper(
+                        stringResource(R.string.custombuttons_generate_pin_length, preset.length),
+                        preset.length,
+                        GeneratorPreset.PIN_LENGTHS,
+                    ) { preset = preset.copy(length = it) }
+                    GeneratorPreset.Mode.PASSPHRASE -> {
+                        GeneratorStepper(
+                            stringResource(R.string.custombuttons_generate_words, preset.words),
+                            preset.words,
+                            GeneratorPreset.WORD_COUNTS,
+                        ) { preset = preset.copy(words = it) }
+                        Text(stringResource(R.string.custombuttons_generate_separator))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        ) {
+                            for (separator in GeneratorPreset.SEPARATORS) {
+                                FilterChip(
+                                    selected = preset.separator == separator,
+                                    onClick = { preset = preset.copy(separator = separator) },
+                                    label = {
+                                        Text(
+                                            when (separator) {
+                                                "" -> stringResource(R.string.custombuttons_generate_separator_none)
+                                                " " -> stringResource(R.string.custombuttons_generate_separator_space)
+                                                else -> separator
+                                            },
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                        GeneratorSwitch(stringResource(R.string.custombuttons_generate_capitalize), preset.capitalize) {
+                            preset = preset.copy(capitalize = it)
+                        }
+                        GeneratorSwitch(stringResource(R.string.custombuttons_generate_word_digit), preset.wordDigit) {
+                            preset = preset.copy(wordDigit = it)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onDone(preset.clamped()) }) { Text(confirm) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(CommonR.string.common_cancel)) }
+        },
+    )
+}
+
+/** A number with a minus and a plus, as the Password generator panel steps its length. */
+@Composable
+private fun GeneratorStepper(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, modifier = Modifier.weight(1f))
+        IconButton(onClick = { onChange((value - 1).coerceIn(range)) }, enabled = value > range.first) {
+            Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.custombuttons_generate_less))
+        }
+        IconButton(onClick = { onChange((value + 1).coerceIn(range)) }, enabled = value < range.last) {
+            Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.custombuttons_generate_more))
+        }
+    }
+}
+
+@Composable
+private fun GeneratorSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
 }

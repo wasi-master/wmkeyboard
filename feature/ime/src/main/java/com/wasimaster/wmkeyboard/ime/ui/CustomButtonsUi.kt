@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.core.icons.IconLibrary
 import com.wasimaster.wmkeyboard.core.icons.IconOverrides
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AppShortcut
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoFixHigh
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Bookmarks
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentPaste
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.EmojiSymbols
@@ -52,6 +53,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Lightbulb
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.MotionPhotosOff
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Numbers
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Palette
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Password
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Search
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SmartButton
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Subtitles
@@ -86,6 +88,7 @@ import com.wasimaster.wmkeyboard.core.settings.CustomButton
 import com.wasimaster.wmkeyboard.core.settings.CustomButtonKind
 import com.wasimaster.wmkeyboard.core.settings.CustomPage
 import com.wasimaster.wmkeyboard.core.settings.CustomToggle
+import com.wasimaster.wmkeyboard.core.settings.GeneratorPreset
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.settings.customButtonById
 import com.wasimaster.wmkeyboard.ime.AppCatalog
@@ -112,7 +115,15 @@ fun customButtonSlot(button: CustomButton): String = when (button.kind) {
     CustomButtonKind.PAGE -> button.page?.let(::customPageSlot) ?: CUSTOM_SHORTCUT_SLOT
     CustomButtonKind.PLUGIN -> CUSTOM_PLUGIN_SLOT
     CustomButtonKind.TEXT -> CUSTOM_TEXT_SLOT
+    CustomButtonKind.AI -> CUSTOM_AI_SLOT
+    CustomButtonKind.GENERATE -> CUSTOM_GENERATE_SLOT
 }
+
+/** A button that runs one AI action and puts its answer in place (#1890). */
+const val CUSTOM_AI_SLOT = "custom.ai"
+
+/** A button that types a new password, PIN or passphrase (#1882). */
+const val CUSTOM_GENERATE_SLOT = "custom.generate"
 
 /** A plugin's tile. */
 const val CUSTOM_PLUGIN_SLOT = "custom.plugin"
@@ -166,6 +177,8 @@ internal fun customButtonSlotIcons(): Map<String, ImageVector> = buildMap {
     put(CUSTOM_SHORTCUT_SLOT, Icons.Outlined.AppShortcut)
     put(CUSTOM_PLUGIN_SLOT, Icons.Outlined.Extension)
     put(CUSTOM_TEXT_SLOT, Icons.AutoMirrored.Outlined.ShortText)
+    put(CUSTOM_AI_SLOT, Icons.Outlined.AutoFixHigh)
+    put(CUSTOM_GENERATE_SLOT, Icons.Outlined.Password)
     for (toggle in CustomToggle.entries) put(customToggleSlot(toggle), customToggleIcon(toggle))
     for (page in CustomPage.entries) put(customPageSlot(page), customPageIcon(page))
 }
@@ -308,7 +321,19 @@ object CustomButtonFaces {
             CustomButtonKind.PLUGIN -> com.wasimaster.wmkeyboard.core.plugins.PluginStore.get(context).plugin(button.target)?.displayName
             CustomButtonKind.SHORTCUT -> FloatingAppIcons.label(context, button.packageName)
             CustomButtonKind.TEXT -> customTextName(button.target).ifEmpty { null }
+            // A shipped action by its own name; one of the user's was named when the button was made.
+            CustomButtonKind.AI -> com.wasimaster.wmkeyboard.core.tools.BuiltInAiActions.byId(button.target)
+                ?.let { com.wasimaster.wmkeyboard.core.tools.BuiltInAiActions.labelRes(it) }
+                ?.let { context.getString(it) }
+            CustomButtonKind.GENERATE -> button.generator?.let { generatorName(context, it) }
         } ?: context.getString(R.string.ime_custom_button_label)
+
+    /** A generator button's name (#1882): what it makes and how long, "Password (5)". */
+    fun generatorName(context: Context, preset: GeneratorPreset): String = when (preset.mode) {
+        GeneratorPreset.Mode.PASSWORD -> context.getString(R.string.ime_custom_generate_password, preset.length)
+        GeneratorPreset.Mode.PIN -> context.getString(R.string.ime_custom_generate_pin, preset.length)
+        GeneratorPreset.Mode.PASSPHRASE -> context.getString(R.string.ime_custom_generate_passphrase, preset.words)
+    }
 
     /**
      * The picture a button wears: the icon picked for it on its page, else a

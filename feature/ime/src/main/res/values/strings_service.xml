@@ -150,6 +150,8 @@
     <string name="ime_ai_progress_detail">%1$s · %2$s</string>
 
     <!-- AI panel: what the keyboard says when a request cannot run. -->
+    <!-- Over the AI tool's hold menu of actions (#1890). -->
+    <string name="ime_ai_hold_menu_title">Run an AI action</string>
     <string name="ime_ai_error_no_text">There is nothing to work on. Type some text first.</string>
     <string name="ime_ai_error_empty_result">The model returned nothing.</string>
     <!-- The keyboard stayed closed while the on-device or online model was still answering, so the answer was stopped to save battery. -->

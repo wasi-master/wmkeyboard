@@ -712,6 +712,8 @@ import com.wasimaster.wmkeyboard.core.settings.aiRows
 import com.wasimaster.wmkeyboard.core.settings.through
 import com.wasimaster.wmkeyboard.core.tools.AiActionSpec
 import com.wasimaster.wmkeyboard.core.tools.visibleAiActions
+import com.wasimaster.wmkeyboard.core.tools.orderedAiActions
+import com.wasimaster.wmkeyboard.core.tools.PasswordGen
 import com.wasimaster.wmkeyboard.core.tools.AiInputMode
 import com.wasimaster.wmkeyboard.core.tools.AiInsertMode
 import com.wasimaster.wmkeyboard.core.tools.BuiltInAiActions
@@ -34011,6 +34013,50 @@ open class WMKeyboardService : InputMethodService() {
                 vibrate()
                 typeCustomButtonText(button.target)
             }
+            // One AI action, its answer put in place with no stop on the panel (#1890).
+            com.wasimaster.wmkeyboard.core.settings.CustomButtonKind.AI -> runAiActionById(button.target, apply = true)
+            com.wasimaster.wmkeyboard.core.settings.CustomButtonKind.GENERATE -> {
+                val preset = button.generator ?: return
+                vibrate()
+                serviceScope.launch { typeCustomButtonText(generateFromPreset(preset)) }
+            }
+        }
+    }
+
+    /**
+     * A new password, PIN or passphrase made to a generator button's own
+     * options (#1882). The pool of symbols and the ambiguous-letter rule are
+     * the Password generator tool's, so a button never offers a site a symbol
+     * the user took out of the tool's set. A passphrase reads the tool's
+     * word list, loaded on first use.
+     */
+    private suspend fun generateFromPreset(preset: com.wasimaster.wmkeyboard.core.settings.GeneratorPreset): String {
+        val settings = _uiState.value.settings
+        val random = java.security.SecureRandom()
+        return when (preset.mode) {
+            com.wasimaster.wmkeyboard.core.settings.GeneratorPreset.Mode.PASSWORD -> PasswordGen.password(
+                PasswordGen.PasswordSpec(
+                    length = preset.length,
+                    upper = preset.upper,
+                    digits = preset.digits,
+                    symbols = preset.symbols,
+                    excludeAmbiguous = settings.passwordGenerator.pwExcludeAmbiguous,
+                    symbolPool = settings.toolLimits.passwordSymbols,
+                ),
+                random,
+            )
+            com.wasimaster.wmkeyboard.core.settings.GeneratorPreset.Mode.PIN ->
+                PasswordGen.pin(preset.length, settings.passwordGenerator.pinAvoidWeak, random)
+            com.wasimaster.wmkeyboard.core.settings.GeneratorPreset.Mode.PASSPHRASE -> PasswordGen.passphrase(
+                com.wasimaster.wmkeyboard.ime.ui.PassphraseWords.load(this),
+                PasswordGen.PassphraseSpec(
+                    words = preset.words,
+                    separator = preset.separator,
+                    capitalize = preset.capitalize,
+                    includeDigit = preset.wordDigit,
+                ),
+                random,
+            )
         }
     }
 
@@ -54463,6 +54509,37 @@ open class WMKeyboardService : InputMethodService() {
         runAi(spec, offer.text, fromSelection = true)
     }
 
+    /**
+     * The run a custom AI button started (#1890), or -1. Its answer goes into
+     * the field the way Replace puts it and the panel closes, so the button is
+     * one tap from the text to the result.
+     */
+    private var aiAutoApplySeq = -1
+
+    /**
+     * Runs the AI action [actionId] on the selection, else the field, through
+     * the AI panel, which opens to show it working and anything that stops it:
+     * a provider not set up, no text, an error. With [apply] the answer goes
+     * into the field on its own (a custom AI button, #1890); without it, it
+     * waits on the panel ready to apply (the AI tool's hold menu).
+     */
+    private fun runAiActionById(actionId: String, apply: Boolean) {
+        val settings = _uiState.value.settings
+        val spec = orderedAiActions(settings.ai.customActions, settings.ai.actionOrder)
+            .firstOrNull { it.id == actionId }
+        if (spec == null) {
+            Toast.makeText(this, R.string.ime_custom_button_ai_unknown, Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (_uiState.value.panel != PanelMode.AI) onPanelChange(PanelMode.AI, haptic = false)
+        if (_uiState.value.panel != PanelMode.AI) return
+        onAiAction(spec)
+        aiAutoApplySeq = if (apply && _uiState.value.ai is AiUi.Loading) aiRunSeq else -1
+    }
+
+    /** An action picked off the AI tool's hold menu (#1890): run at once, its answer on the panel. */
+    private fun onAiHoldPick(actionId: String) = runAiActionById(actionId, apply = false)
+
     fun onAiAction(spec: AiActionSpec) {
         vibrate()
         val initial = aiInitialState(_uiState.value.settings)
@@ -56689,6 +56766,16 @@ open class WMKeyboardService : InputMethodService() {
                 } ?: 0,
                 durationMs = SystemClock.uptimeMillis() - startedAt,
             )
+            // A custom AI button's run (#1890): in place, as Replace puts it,
+            // while its panel is still the one up. Gone to another panel, the
+            // user has moved on, and the answer waits on the AI panel instead.
+            if (seq == aiAutoApplySeq) {
+                aiAutoApplySeq = -1
+                if (next is AiUi.Ready && _uiState.value.panel == PanelMode.AI) {
+                    onAiReplace()
+                    onPanelChange(PanelMode.NONE, haptic = false)
+                }
+            }
         }
     }
 
@@ -61828,6 +61915,7 @@ open class WMKeyboardService : InputMethodService() {
             onSelectionHold = ::onSelectionHold,
             onTrackpadHold = ::onTrackpadHold,
             onVoiceModePick = ::onVoiceModePick,
+            onAiActionPick = ::onAiHoldPick,
             onVoiceHold = ::onVoiceHoldStart,
             onHardwareKeysToggle = { onHardwareKeysToggle() },
             onIncognitoBadge = ::onIncognitoBadge,

@@ -6491,6 +6491,12 @@ data class AiSettings(
      */
     val diffOpensFirst: Boolean = false,
     /**
+     * A press and hold on the AI tool on the toolbar lists the actions, and a
+     * pick runs one at once (#1890). On by default; a hold bound to something
+     * else on the toolbar's page wins over it.
+     */
+    val holdPicksAction: Boolean = true,
+    /**
      * The AI panel's "Delete markdown" checkbox, remembered between results and
      * between keyboard sessions. On by default, as the checkbox always started.
      */
@@ -16250,6 +16256,7 @@ class SettingsRepository(private val context: Context) {
         private val AI_MCP_AUTH = stringPreferencesKey("ai_mcp_auth")
         private val AI_PROVIDER_HEADERS = stringPreferencesKey("ai_provider_headers")
         private val AI_DIFF_OPENS_FIRST = booleanPreferencesKey("ai_diff_opens_first")
+        private val AI_HOLD_PICKS_ACTION = booleanPreferencesKey("ai_hold_picks_action")
         private val AI_STRIP_MARKDOWN = booleanPreferencesKey("ai_strip_markdown")
         private val AI_SELECTION_MENU = booleanPreferencesKey("ai_selection_menu")
         private val AI_ASSISTANT = booleanPreferencesKey("ai_assistant")
@@ -19394,6 +19401,7 @@ class SettingsRepository(private val context: Context) {
             panelModelPicker = p[AI_PANEL_MODEL_PICKER] ?: defaults.ai.panelModelPicker,
             diffView = p[AI_DIFF_VIEW] ?: defaults.ai.diffView,
             diffOpensFirst = p[AI_DIFF_OPENS_FIRST] ?: defaults.ai.diffOpensFirst,
+            holdPicksAction = p[AI_HOLD_PICKS_ACTION] ?: defaults.ai.holdPicksAction,
             stripMarkdown = p[AI_STRIP_MARKDOWN] ?: defaults.ai.stripMarkdown,
             selectionMenu = p[AI_SELECTION_MENU] ?: defaults.ai.selectionMenu,
             assistant = p[AI_ASSISTANT] ?: defaults.ai.assistant,
@@ -31728,6 +31736,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAiDiffOpensFirst(value: Boolean) =
         editPrefs { it[AI_DIFF_OPENS_FIRST] = value }
+
+    /** The AI tool's hold menu of actions (#1890). */
+    suspend fun setAiHoldPicksAction(value: Boolean) =
+        editPrefs { it[AI_HOLD_PICKS_ACTION] = value }
 
     suspend fun setAiStripMarkdown(value: Boolean) =
         editPrefs { it[AI_STRIP_MARKDOWN] = value }

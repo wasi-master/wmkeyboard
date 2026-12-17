@@ -563,7 +563,10 @@ import com.wasimaster.wmkeyboard.core.settings.ToolHoldAction
 import com.wasimaster.wmkeyboard.core.settings.holdActionOf
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.settings.AiProvider
+import com.wasimaster.wmkeyboard.core.tools.AiActionSpec
 import com.wasimaster.wmkeyboard.core.tools.AiClient
+import com.wasimaster.wmkeyboard.core.tools.BuiltInAiActions
+import com.wasimaster.wmkeyboard.core.tools.visibleAiActions
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Quickreply
 import com.wasimaster.wmkeyboard.core.settings.ToolKey
 import com.wasimaster.wmkeyboard.core.settings.builtinTools
@@ -7998,6 +8001,53 @@ private fun VoiceModeMenu(
     }
 }
 
+/**
+ * The AI actions, hung off the AI tool's cell on a press and hold (#1890):
+ * the ones on the panel, in its order, each with the icon its selection-bar
+ * button wears. A pick runs it on the selection or the field at once, and the
+ * answer waits on the AI panel ready to apply. Shaped like [VoiceModeMenu].
+ */
+@Composable
+private fun AiActionMenu(actions: List<AiActionSpec>, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    DropdownMenu(
+        expanded = true,
+        onDismissRequest = onDismiss,
+        properties = MenuPopupProperties,
+    ) {
+        Text(
+            text = stringResource(R.string.ime_ai_hold_menu_title),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        for (spec in actions) {
+            val emoji = aiActionEmoji(spec)
+            DropdownMenuItem(
+                text = {
+                    Text(BuiltInAiActions.labelRes(spec)?.let { stringResource(it) } ?: spec.name, maxLines = 1)
+                },
+                leadingIcon = {
+                    if (emoji != null) {
+                        Text(emoji, fontSize = 16.sp, maxLines = 1)
+                    } else {
+                        Icon(aiActionIcon(spec), contentDescription = null, modifier = Modifier.size(18.dp))
+                    }
+                },
+                onClick = { onPick(spec.id) },
+            )
+        }
+    }
+}
+
+/**
+ * What the AI tool's hold menu offers: the actions on the panel, less those
+ * that ask for their prompt each run, since a menu pick cannot take one.
+ */
+private fun aiHoldActions(state: KeyboardUiState): List<AiActionSpec> {
+    val ai = state.settings.ai
+    return visibleAiActions(ai.customActions, ai.actionOrder, ai.hiddenActions).filterNot { it.askEachRun }
+}
+
 /** The three [VoiceBarSettings.typingMode]s in the order the settings screen lists them. */
 private val VoiceModeMenuEntries = listOf(
     VoiceBarSettings.TYPING_BLOCK to R.string.ime_voice_mode_block,
@@ -11490,6 +11540,9 @@ private class ToolDragController : AppCarry {
      */
     var onVoiceModePick: (String) -> Unit = {}
 
+    /** An AI action picked off the AI tool's hold menu (#1890), by id. */
+    var onAiActionPick: (String) -> Unit = {}
+
     /** The Voice tool held with an engine of its own picked for that (#1812): dictate in it. */
     var onVoiceHold: () -> Unit = {}
 
@@ -12181,7 +12234,7 @@ private fun holdActionFor(
 ): ToolHoldAction? = if (
     !fromToolbar || holdRepeatMs(tool, state) != null ||
     holdArmsSelection(tool, fromToolbar, state) || holdOpensTrackpad(tool, fromToolbar, state) ||
-    holdPicksVoiceMode(tool, fromToolbar, state)
+    holdPicksVoiceMode(tool, fromToolbar, state) || holdPicksAiAction(tool, fromToolbar, state)
 ) {
     null
 } else {
@@ -12208,6 +12261,23 @@ private fun holdPicksVoiceMode(
             // A menu of one is no choice: the hold goes back to the toolbar.
             state.supportedVoiceModes().size > 1
         )
+
+/**
+ * Whether a press and hold on [tool] opens the AI actions menu (#1890): the AI
+ * tool on the toolbar, while Settings › Tools › AI writing tools › Hold for
+ * the actions is on, the user has bound that hold to nothing else, and there
+ * is an action to offer. Exclusive with the other holds the way
+ * [holdPicksVoiceMode] is.
+ */
+private fun holdPicksAiAction(
+    tool: ToolbarTool,
+    fromToolbar: Boolean,
+    state: KeyboardUiState,
+): Boolean = fromToolbar &&
+    tool == ToolbarTool.AI &&
+    state.settings.ai.holdPicksAction &&
+    tool !in state.settings.toolbarBehavior.holdActions &&
+    aiHoldActions(state).isNotEmpty()
 
 /**
  * Whether a press and hold on [tool] opens the trackpad panel for as long as the
@@ -12265,6 +12335,9 @@ private fun holdActionFor(tool: ToolKey, fromToolbar: Boolean, state: KeyboardUi
 
 private fun holdPicksVoiceMode(tool: ToolKey, fromToolbar: Boolean, state: KeyboardUiState): Boolean =
     tool.tool?.let { holdPicksVoiceMode(it, fromToolbar, state) } == true
+
+private fun holdPicksAiAction(tool: ToolKey, fromToolbar: Boolean, state: KeyboardUiState): Boolean =
+    tool.tool?.let { holdPicksAiAction(it, fromToolbar, state) } == true
 
 private fun holdOpensTrackpad(tool: ToolKey, fromToolbar: Boolean, state: KeyboardUiState): Boolean =
     tool.tool?.let { holdOpensTrackpad(it, fromToolbar, state) } == true
@@ -15207,6 +15280,8 @@ private fun PinnedToolCell(
     // this one cell, opens on the hold's lift and closes on a
     // pick or a tap outside, and nothing else needs to know.
     var voiceMenuOpen by remember { mutableStateOf(false) }
+    // The AI tool's, the same way (#1890).
+    var aiMenuOpen by remember { mutableStateOf(false) }
     // A tool that can float (#1378): a swipe up on it opens it in its box,
     // and while it is out there its button greys a little and a tap on it
     // brings it back into the keyboard.
@@ -15285,9 +15360,14 @@ private fun PinnedToolCell(
             // hold is for arranging, the way it is in the grid.
             holdPanel = !customizing &&
                 holdOpensTrackpad(tool, fromToolbar = true, state = state),
-            holdMenu = holdPicksVoiceMode(tool, fromToolbar = true, state = state),
+            holdMenu = holdPicksVoiceMode(tool, fromToolbar = true, state = state) ||
+                holdPicksAiAction(tool, fromToolbar = true, state = state),
             onHoldMenu = {
-                if (state.settings.voiceBar.holdEngine.isNotEmpty()) drag.onVoiceHold() else voiceMenuOpen = true
+                when {
+                    tool.tool == ToolbarTool.AI -> aiMenuOpen = true
+                    state.settings.voiceBar.holdEngine.isNotEmpty() -> drag.onVoiceHold()
+                    else -> voiceMenuOpen = true
+                }
             },
             holdDelayMs = state.settings.toolbarBehavior.holdDelayMs,
             fromSecondRow = secondRow,
@@ -15376,6 +15456,19 @@ private fun PinnedToolCell(
                     onPick = { mode ->
                         voiceMenuOpen = false
                         drag.onVoiceModePick(mode)
+                    },
+                )
+            }
+        }
+        if (aiMenuOpen) {
+            StripMenuScrim(onDismiss = { aiMenuOpen = false })
+            DrawnAnchor {
+                AiActionMenu(
+                    actions = aiHoldActions(state),
+                    onDismiss = { aiMenuOpen = false },
+                    onPick = { id ->
+                        aiMenuOpen = false
+                        drag.onAiActionPick(id)
                     },
                 )
             }
@@ -18127,6 +18220,7 @@ private fun KeyboardBody(
     drag.onSelectionHold = toolHold.onSelectionHold
     drag.onTrackpadHold = toolHold.onTrackpadHold
     drag.onVoiceModePick = toolHold.onVoiceModePick
+    drag.onAiActionPick = toolHold.onAiActionPick
     drag.onVoiceHold = toolHold.onVoiceHold
     drag.onHardwareKeysToggle = toolHold.onHardwareKeysToggle
     drag.onIncognitoBadge = toolHold.onIncognitoBadge
@@ -39167,6 +39261,8 @@ data class ToolHoldCallbacks(
      * by the service in one move.
      */
     val onVoiceModePick: (String) -> Unit = {},
+    /** An AI action picked off the AI tool's hold menu (#1890), by id: run at once. */
+    val onAiActionPick: (String) -> Unit = {},
     /** The Voice tool held with an engine of its own picked for that (#1812): dictate in it. */
     val onVoiceHold: () -> Unit = {},
     /**

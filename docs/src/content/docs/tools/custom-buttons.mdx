@@ -1,6 +1,6 @@
 ---
 title: "Custom buttons"
-description: "Your own one-tap buttons for the toolbar, the toolbox and the floating button: another app's shortcut, a switch over a keyboard setting, a jump to a settings page, a text to type."
+description: "Your own one-tap buttons for the toolbar, the toolbox and the floating button: another app's shortcut, a switch over a keyboard setting, a jump to a settings page, a text to type, an AI action, a generated password."
 sidebar:
   order: 19
 ---
@@ -13,7 +13,7 @@ The fixed tools cover what the keyboard does by itself. Custom buttons cover the
 
 The same page is linked from <SettingsPath path="Appearance / Toolbar" />. You can have up to 24 buttons.
 
-## Six kinds
+## Eight kinds
 
 **App shortcut** opens a shortcut another app offers. These are the actions a launcher shows when you hold an app's icon: a new incognito tab, a new note, a contact to call. The picker lists them by app, with each shortcut's own icon, and the button wears that icon on the toolbar.
 
@@ -48,6 +48,10 @@ A tap writes the same setting its row in Settings writes, so the two always agre
 **Settings page** opens a page of these settings in one tap: **Favourites** (the screens and rows you starred, opened over whatever page is showing), the settings home, search, themes, languages, typing, dictionary, clipboard, tools, toolbar, sound and vibration, appearance, layout, size and position, autocorrect, suggestions, gestures, haptics and sound, emoji, voice typing, AI, privacy, backup and restore, accessibility, statistics, or this page itself.
 
 **Type text** (since 0.6.9) types a text you write once, in one tap: your address, an email sign-off, a reply you send often. Write the text, line breaks and all, and give the button a name if you like; without one it goes by the start of the text. A tap types the text where the cursor is, or over the selected text, exactly as written: nothing in it expands the way a [snippet](/tools/snippets/)'s variables do. Tap the button on this page to change the text later. Snippets remain the place for texts you'd rather type a short trigger for, or keep many of; a text button is for the few you want one tap away on the toolbar, in the toolbox or on the floating button.
+
+**AI action** runs one [AI action](/tools/ai/#your-own-actions) in a single tap and puts the answer in place, the way the AI panel's **Replace** does: over the selected text, or over the whole field when nothing is selected (after the cursor for **Continue**). Pick any action on the list, a shipped one or one of yours, including ones you hid from the panel. The AI panel opens while it works, so a provider that isn't set up, an empty field or an error shows there, and it closes once the answer is in. **Undo rewrite** on the suggestion strip puts your own text back. An action that asks for its prompt each run opens its instruction box instead, and its answer waits on the panel. Shipped actions go by their own name; one of yours keeps the name it had when you made the button.
+
+**Generated password** types a new password, PIN or passphrase with options of its own, apart from the [Password generator](/tools/utilities/#generating-a-password) tool's. A password has a length (4 to 128 characters) and switches for capital letters, digits and symbols, so a site that takes five characters and no symbols can have its own button. A PIN has 4 to 12 digits, and a passphrase 2 to 12 words, a separator, capitals and a digit on the end. Symbols come from the tool's own set, and its **Exclude look-alikes** and **No easy PINs** settings apply too. Tap the button on this page and press **Change** under **What it makes** to change the options later. Nothing it makes is stored anywhere.
 
 **Plugin** pins one of your [plugins](/plugins/overview/) to the toolbar. It does not make a button: a plugin is a tool of its own, with its own icon, that drags, files into folders and shows up in the toolbox search like any other. See [Plugins as tools](/tools/overview/#plugins-as-tools). Plugin buttons made before this became tools in the same place, on the toolbar or in the toolbox.
 

@@ -2932,6 +2932,7 @@ private fun SearchStrings.toolPageRowsB(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.AI, R.string.toolai_ai_actions_title, R.string.toolai_ai_actions_subtitle),
     toolEntry(ToolbarTool.AI, R.string.toolai_ai_diff_title, R.string.toolai_ai_diff_subtitle),
     toolEntry(ToolbarTool.AI, R.string.toolai_ai_diff_first_title, R.string.toolai_ai_diff_first_subtitle),
+    toolEntry(ToolbarTool.AI, R.string.toolai_ai_hold_menu_title, R.string.toolai_ai_hold_menu_subtitle),
     toolEntry(ToolbarTool.AI, R.string.toolai_strip_suggest_composing_title, R.string.toolai_strip_suggest_composing_subtitle),
     toolEntry(ToolbarTool.AI, R.string.toolai_strip_suggest_after_word_title, R.string.toolai_strip_suggest_after_word_subtitle),
     toolEntry(ToolbarTool.AI, R.string.toolai_strip_suggest_after_words_title, R.string.toolai_strip_suggest_after_words_subtitle),
@@ -3622,6 +3623,14 @@ private fun SearchStrings.otherRows(): List<SettingsSearchEntry> {
             R.string.custombuttons_add_text_title, R.string.custombuttons_add_text_subtitle,
             R.string.custombuttons_title, "custom_buttons", screenParent = R.string.home_tools_title,
             keywords = R.string.search_kw_custombuttons_text,
+        ),
+        entry(
+            R.string.custombuttons_add_ai_title, R.string.custombuttons_add_ai_subtitle,
+            R.string.custombuttons_title, "custom_buttons", screenParent = R.string.home_tools_title,
+        ),
+        entry(
+            R.string.custombuttons_add_generate_title, R.string.custombuttons_add_generate_subtitle,
+            R.string.custombuttons_title, "custom_buttons", screenParent = R.string.home_tools_title,
         ),
         // The ways a tool opens without a field (#970): the row on Tools, and its page.
         entry(

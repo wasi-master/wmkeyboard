@@ -80,7 +80,7 @@ import kotlinx.coroutines.withContext
  * the APK when dictionaries went binary, and the failed open read as an empty
  * list: the passphrase tab showed "…" and 0 bits, and refresh did nothing.
  */
-private object PassphraseWords {
+internal object PassphraseWords {
     @Volatile private var cached: List<String>? = null
 
     suspend fun load(context: Context): List<String> = cached ?: withContext(Dispatchers.IO) {

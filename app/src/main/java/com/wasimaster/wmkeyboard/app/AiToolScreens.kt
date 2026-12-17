@@ -377,6 +377,16 @@ internal fun AiToolSettings(
                 info = stringResource(R.string.toolai_ai_diff_first_info),
             ) { scope.launch { repository.setAiDiffOpensFirst(it) } }
         }
+        // The AI tool's hold on the toolbar (#1890).
+        item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.toolai_ai_hold_menu_title,
+                stringResource(R.string.toolai_ai_hold_menu_subtitle),
+                settings.watch { it.ai.holdPicksAction },
+                default = SettingsDefaults.ai.holdPicksAction,
+                info = stringResource(R.string.toolai_ai_hold_menu_info),
+            ) { scope.launch { repository.setAiHoldPicksAction(it) } }
+        }
     }
     // The continuation chip in the suggestion strip (#944). The one AI feature
     // that sends text without a press, so the row says what goes and where.
