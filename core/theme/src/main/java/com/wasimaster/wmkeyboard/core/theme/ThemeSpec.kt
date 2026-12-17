@@ -1421,10 +1421,18 @@ object ThemeCodec {
  * image travels with the theme instead of a device-local path that only resolves
  * on the source phone. A path that no longer resolves becomes null.
  */
-fun ThemeSpec.withEmbeddedImages(): ThemeSpec {
-    fun encode(path: String?) = path?.let {
-        runCatching { Base64.encodeToString(File(it).readBytes(), Base64.NO_WRAP) }.getOrNull()
-    }
+fun ThemeSpec.withEmbeddedImages(): ThemeSpec = withEmbeddedImages(::base64Of)
+
+/**
+ * [withEmbeddedImages] with each picture's text made by [picture], which gets
+ * the picture's path and answers what goes in the file, or null for a picture
+ * that cannot be read. The theme file export hands in a stand-in for each
+ * picture and streams the picture itself in its place as the file is written:
+ * a 37 MB GIF read whole and turned into base64 text in memory ran the phone
+ * out of memory, and the picture was left out of the file (#1825).
+ */
+fun ThemeSpec.withEmbeddedImages(picture: (String) -> String?): ThemeSpec {
+    fun encode(path: String?) = path?.let(picture)
     val portrait = encode(backgroundImage)
     val landscape = encode(backgroundImageLandscape)
     // The generic slots: every auxiliary image the theme points at, keyed by
@@ -1476,9 +1484,38 @@ fun ThemeSpec.withEmbeddedImages(): ThemeSpec {
         assets = embedded,
         // Each variant embeds its own images; the nested-variant strip keeps
         // the one-level contract even for hand-edited files.
-        variants = variants.map { it.withEmbeddedImages().copy(variants = emptyList()) },
+        variants = variants.map { it.withEmbeddedImages(picture).copy(variants = emptyList()) },
     ).withKeyPictureAt(null)
 }
+
+/** [path]'s bytes as base64, or null when the file cannot be read. */
+private fun base64Of(path: String): String? =
+    runCatching { Base64.encodeToString(File(path).readBytes(), Base64.NO_WRAP) }.getOrNull()
+
+/**
+ * Writes base64 [text] to [file] as the bytes it stands for, a slice at a
+ * time: decoding a big GIF's text in one go held the text's bytes and the
+ * picture's at once, on top of the file being read (#1825).
+ */
+internal fun writeBase64(text: String, file: File) {
+    try {
+        android.util.Base64OutputStream(file.outputStream().buffered(), Base64.DEFAULT, false).use { decoder ->
+            var start = 0
+            while (start < text.length) {
+                val end = minOf(start + BASE64_SLICE, text.length)
+                decoder.write(text.substring(start, end).toByteArray(Charsets.ISO_8859_1))
+                start = end
+            }
+        }
+    } catch (e: java.io.IOException) {
+        // Text that is not base64: no half-written picture left behind.
+        file.delete()
+        throw e
+    }
+}
+
+/** Characters of base64 decoded per slice by [writeBase64]. */
+private const val BASE64_SLICE = 64 * 1024
 
 /**
  * [id], a key's or an icon slot's, as a piece of a file name. Letters and
@@ -1628,7 +1665,7 @@ fun ThemeSpec.withExtractedImages(dir: File): ThemeSpec {
     fun write(name: String, b64: String?): String? = b64?.let {
         runCatching {
             dir.mkdirs()
-            File(dir, name).apply { writeBytes(Base64.decode(it, Base64.DEFAULT)) }.absolutePath
+            File(dir, name).apply { writeBase64(it, this) }.absolutePath
         }.getOrNull()
     }
     val extracted = copy(

@@ -2,6 +2,8 @@ package com.wasimaster.wmkeyboard.app
 
 import android.content.Context
 import android.net.Uri
+import android.util.Base64
+import android.util.Base64OutputStream
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.fonts.FontStore
 import com.wasimaster.wmkeyboard.core.settings.ThemeFonts
@@ -20,6 +22,7 @@ import com.wasimaster.wmkeyboard.core.util.MAX_THEME_BYTES
 import com.wasimaster.wmkeyboard.core.util.requireOutputStream
 import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import com.wasimaster.wmkeyboard.core.util.safeString
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FilterOutputStream
 import java.io.OutputStream
@@ -132,9 +135,76 @@ internal object ThemeExport {
      */
     fun write(theme: ThemeSpec, openLook: Int, out: OutputStream, setup: ThemeSetup? = null): Int {
         val wanted = theme.localImagePaths().size
-        val packed = (setup?.filled(theme) ?: theme).withEmbeddedImages()
-        ThemeCodec.encodeFileTo(setup?.embedInto(packed) ?: packed, out, openLook)
+        // Each picture goes in as a stand-in first and is streamed into its
+        // place below. Read whole and turned into base64 text in memory, a
+        // 37 MB GIF ran the phone out of memory, and the export left it out
+        // as unreadable (#1825).
+        val pictures = ArrayList<File>()
+        val packed = (setup?.filled(theme) ?: theme).withEmbeddedImages { path ->
+            val file = File(path)
+            if (!file.isFile || !file.canRead()) return@withEmbeddedImages null
+            pictures += file
+            "$PICTURE_MARK${pictures.lastIndex}$PICTURE_MARK_END"
+        }
+        val json = ByteArrayOutputStream().also { buffer ->
+            ThemeCodec.encodeFileTo(setup?.embedInto(packed) ?: packed, buffer, openLook)
+        }.toByteArray()
+        splicePictures(json, pictures, out)
         return (wanted - packed.embeddedImageCount()).coerceAtLeast(0)
+    }
+
+    /**
+     * Writes [json] to [out] with every stand-in [write] left in it replaced
+     * by its picture from [pictures], as base64 streamed straight from the
+     * file: never more than a buffer of it in memory.
+     */
+    private fun splicePictures(json: ByteArray, pictures: List<File>, out: OutputStream) {
+        val mark = PICTURE_MARK.toByteArray(Charsets.US_ASCII)
+        var from = 0
+        var at = json.indexOf(mark, from)
+        while (at >= 0) {
+            out.write(json, from, at - from)
+            var end = at + mark.size
+            var index = 0
+            while (json[end] != PICTURE_MARK_END.code.toByte()) {
+                index = index * DECIMAL + (json[end] - '0'.code.toByte())
+                end++
+            }
+            pictures[index].inputStream().use { input ->
+                Base64OutputStream(KeepOpen(out), Base64.NO_WRAP).use { encoder -> input.copyTo(encoder) }
+            }
+            from = end + 1
+            at = json.indexOf(mark, from)
+        }
+        out.write(json, from, json.size - from)
+    }
+
+    /** Where [mark] first starts in this array at or after [from]; -1 when it never does. */
+    private fun ByteArray.indexOf(mark: ByteArray, from: Int): Int {
+        var start = from
+        while (start <= size - mark.size) {
+            var i = 0
+            while (i < mark.size && this[start + i] == mark[i]) i++
+            if (i == mark.size) return start
+            start++
+        }
+        return -1
+    }
+
+    /**
+     * The stand-in for a picture: the mark, its number in the list, then
+     * [PICTURE_MARK_END]. Letters JSON writes as they are, so it comes out of
+     * the encoder unchanged, and nothing a theme holds looks like it.
+     */
+    private const val PICTURE_MARK = "wmkb-picture-to-come-7f3a9c-"
+    private const val PICTURE_MARK_END = '~'
+    private const val DECIMAL = 10
+
+    /** Passes writes through to [out] but leaves it open when closed, for the base64 encoder's close. */
+    private class KeepOpen(out: OutputStream) : FilterOutputStream(out) {
+        override fun write(b: ByteArray, off: Int, len: Int) = out.write(b, off, len)
+
+        override fun close() = out.flush()
     }
 
     /**
