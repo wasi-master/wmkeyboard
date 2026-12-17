@@ -20,18 +20,19 @@ import com.wasimaster.wmkeyboard.core.kdeconnect.KdeDevice
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.ime.kdeconnect.KdeConnectHub
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
  * What the two activities below share: bring the link up, wait for a computer,
- * send, and stay alive until the last byte has gone.
+ * and send.
  *
- * The staying alive is not tidiness. A `content://` URI handed over by another
- * app — or by the document picker — is readable only while the activity it was
- * granted to exists, and the computer fetches a file a moment *after* it is
- * offered. Finishing at "queued" would revoke the grant under the transfer.
+ * A `content://` URI handed over by another app, or by the document picker,
+ * is readable only while the activity it was granted to exists. These used
+ * to stay up until the last byte had gone, so a touch outside the dialog or
+ * leaving the app stopped a big send halfway (TG 17470). Now every file is
+ * opened before it is queued, the hub keeps the link up and shows the send
+ * in the shade, and the activity finishes as soon as the files are queued.
  */
 abstract class KdeSendActivity : ComponentActivity() {
 
@@ -124,15 +125,10 @@ abstract class KdeSendActivity : ComponentActivity() {
 
     private fun send(device: KdeDevice, uris: List<Uri>, text: String?) {
         lifecycleScope.launch {
-            val queued = KdeConnectHub.send(this@KdeSendActivity, device.id, uris, text)
+            val queued = KdeConnectHub.send(this@KdeSendActivity, device.id, uris, text, background = true)
             if (uris.isNotEmpty() && queued == 0) return@launch done(getString(R.string.kdeconnect_share_unreadable))
-            if (queued > 0) {
-                progress(safeString(R.string.kdeconnect_share_sending, device.name))
-                // Queued a moment ago: give the engine a beat to list them.
-                delay(300)
-                while (KdeConnectHub.activeOutgoing(device.id) > 0) delay(250)
-            }
-            done(safeString(R.string.kdeconnect_share_sent, device.name))
+            // Files go on without this activity, their progress in the shade.
+            done(safeString(if (queued > 0) R.string.kdeconnect_share_sending else R.string.kdeconnect_share_sent, device.name))
         }
     }
 

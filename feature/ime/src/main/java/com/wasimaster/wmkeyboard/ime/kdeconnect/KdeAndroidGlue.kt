@@ -201,7 +201,17 @@ internal class KdeReceivedFiles(context: Context) : KdeFileSink {
 }
 
 /** A `content://` or `file://` URI as something the engine can send. Null when it cannot be opened at all. */
-internal fun outgoingFile(context: Context, uri: Uri): KdeOutgoingFile? {
+/**
+ * [uri] as a file to send, or null when it cannot be read.
+ *
+ * With [keepOpen] the stream opened to check it is kept and handed to the
+ * transfer (TG 17470). A `content://` grant from a share lasts only as long
+ * as the activity it was given to, and the files of a share are sent one
+ * after another, long after that activity may be gone; a stream already
+ * open keeps reading. A stream kept for a transfer that is cancelled before
+ * its turn is closed when it is collected.
+ */
+internal fun outgoingFile(context: Context, uri: Uri, keepOpen: Boolean = false): KdeOutgoingFile? {
     val resolver = context.applicationContext.contentResolver
     var name: String? = null
     var size = -1L
@@ -223,9 +233,11 @@ internal fun outgoingFile(context: Context, uri: Uri): KdeOutgoingFile? {
     val finalName = name?.takeIf { it.isNotBlank() } ?: uri.lastPathSegment?.substringAfterLast('/') ?: return null
     // Opened once up front: a URI whose grant has lapsed should fail here, as
     // a clear "could not read", not halfway through a transfer.
-    runCatching { resolver.openInputStream(uri)?.close() }.getOrElse { return null }
+    val opened = runCatching { resolver.openInputStream(uri) }.getOrElse { return null }
+    val held = java.util.concurrent.atomic.AtomicReference(if (keepOpen) opened else null)
+    if (!keepOpen) runCatching { opened?.close() }
     return KdeOutgoingFile(finalName, size, System.currentTimeMillis()) {
-        resolver.openInputStream(uri) ?: throw java.io.FileNotFoundException(uri.toString())
+        held.getAndSet(null) ?: resolver.openInputStream(uri) ?: throw java.io.FileNotFoundException(uri.toString())
     }
 }
 

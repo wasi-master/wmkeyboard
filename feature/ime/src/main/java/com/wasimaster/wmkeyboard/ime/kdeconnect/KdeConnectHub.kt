@@ -26,9 +26,12 @@ import com.wasimaster.wmkeyboard.core.kdeconnect.KdeMediaAction
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdePairCode
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdePhoneMedia
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdeState
+import com.wasimaster.wmkeyboard.core.kdeconnect.KdeTransfer
+import com.wasimaster.wmkeyboard.core.kdeconnect.KdeTransferState
 import com.wasimaster.wmkeyboard.core.media.MediaControlManager
 import com.wasimaster.wmkeyboard.core.media.MediaSnapshot
 import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
+import com.wasimaster.wmkeyboard.core.notify.BackgroundTasks
 import com.wasimaster.wmkeyboard.core.notify.NotificationIds
 import com.wasimaster.wmkeyboard.core.notify.NotificationKind
 import com.wasimaster.wmkeyboard.core.notify.WmNotifications
@@ -112,6 +115,13 @@ object KdeConnectHub {
          * a short window from a job, see [PhoneSyncWindow]. Always enough.
          */
         SYNC,
+
+        /**
+         * Files on their way to a computer (TG 17470): the link stays up until
+         * the last one has gone, after the screen or the share that sent them
+         * has closed. Always enough.
+         */
+        TRANSFER,
     }
 
     private val main = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -153,6 +163,9 @@ object KdeConnectHub {
 
     /** What [syncShareAlias] last set the alias to, so an unchanged answer costs no binder call. */
     private var shareAliasState: Int? = null
+
+    /** Sends still under way, each holding [Reason.TRANSFER] until it ends. Main thread only. */
+    private var sendingBatches = 0
 
     /** Whether the keyboard is on screen: decides between showing something in the panel and posting a notification. */
     private val keyboardUp: Boolean get() = Reason.KEYBOARD in reasons
@@ -302,20 +315,111 @@ object KdeConnectHub {
 
     /**
      * Sends [uris] (and [text], if any) to [deviceId]. Returns how many files
-     * were queued; the caller keeps whatever granted it the URIs alive until
-     * [activeOutgoing] drops to zero.
+     * were queued.
+     *
+     * The link stays up until they have gone, whatever closes meanwhile. With
+     * [background] the files are opened now, so the share that granted them
+     * can finish at once, and the shade shows how the send is going and how
+     * it ended (TG 17470): for a share from another app, which has no screen
+     * of its own to watch it on.
      */
-    fun send(context: Context, deviceId: String, uris: List<Uri>, text: String?): Int {
+    fun send(context: Context, deviceId: String, uris: List<Uri>, text: String?, background: Boolean = false): Int {
         val current = engine ?: return 0
         if (!text.isNullOrBlank()) {
             val trimmed = text.trim()
             val isUrl = trimmed.startsWith("http://") || trimmed.startsWith("https://")
             if (isUrl && !trimmed.any { it.isWhitespace() }) current.share.sendUrl(deviceId, trimmed) else current.share.sendText(deviceId, text)
         }
-        val files = uris.mapNotNull { outgoingFile(context, it) }
-        if (files.isNotEmpty()) current.share.sendFiles(deviceId, files)
+        val files = uris.mapNotNull { outgoingFile(context, it, keepOpen = background) }
+        if (files.isEmpty()) return 0
+        val before = current.state.value.device(deviceId)?.transfers.orEmpty().mapTo(HashSet()) { it.id }
+        current.share.sendFiles(deviceId, files)
+        val batch = current.state.value.device(deviceId)?.transfers.orEmpty()
+            .filter { it.outgoing && it.id !in before }
+            .mapTo(HashSet()) { it.id }
+        if (batch.isNotEmpty()) keepUpWhileSending(context.applicationContext, current, deviceId, batch, background)
         return files.size
     }
+
+    /**
+     * Holds [Reason.TRANSFER] until the transfers in [ids] are over, and with
+     * [notify] shows them in the shade as one job.
+     */
+    private fun keepUpWhileSending(context: Context, current: KdeConnectEngine, deviceId: String, ids: Set<Long>, notify: Boolean) {
+        main.launch {
+            sendingBatches++
+            hold(Reason.TRANSFER)
+        }
+        val over: () -> Unit = {
+            main.launch {
+                sendingBatches = (sendingBatches - 1).coerceAtLeast(0)
+                if (sendingBatches == 0) release(Reason.TRANSFER)
+            }
+        }
+        val name = current.state.value.device(deviceId)?.name.orEmpty()
+        if (notify) {
+            val started = BackgroundTasks.start(
+                context = context,
+                key = "kdeconnect-send/$deviceId/${ids.min()}",
+                title = context.safeString(R.string.ime_kde_send_title, name),
+                failure = context.getString(R.string.ime_kde_send_failed),
+                work = { progress ->
+                    val end = awaitSent(current, deviceId, ids) { mine ->
+                        val finished = mine.count { !it.isActive() }
+                        val now = mine.firstOrNull { it.state == KdeTransferState.RUNNING } ?: mine.firstOrNull { it.isActive() }
+                        val total = if (mine.all { it.size >= 0 }) mine.sumOf { it.size } else 0L
+                        progress.update(
+                            mine.sumOf { if (it.isActive()) it.done else it.size.coerceAtLeast(it.done) },
+                            total,
+                            now?.let { context.safeString(R.string.ime_kde_send_progress, finished + 1, mine.size, it.fileName) },
+                        )
+                    }
+                    val sent = end.isNotEmpty() && end.all { it.state == KdeTransferState.DONE }
+                    BackgroundTasks.Outcome(
+                        context.safeString(if (sent) R.string.ime_kde_send_done else R.string.ime_kde_send_partly, name),
+                        ok = sent,
+                    )
+                },
+                release = over,
+            )
+            if (started) return
+        }
+        io.launch {
+            try {
+                awaitSent(current, deviceId, ids)
+            } finally {
+                over()
+            }
+        }
+    }
+
+    /**
+     * The transfers in [ids] once none is waiting or running, or once nothing
+     * about them has moved for [SEND_STALL_MS]: a computer that stopped
+     * answering must not keep the link up for good. [onChange] sees each step.
+     */
+    private suspend fun awaitSent(
+        current: KdeConnectEngine,
+        deviceId: String,
+        ids: Set<Long>,
+        onChange: (List<KdeTransfer>) -> Unit = {},
+    ): List<KdeTransfer> {
+        fun mine(state: KdeState) = state.device(deviceId)?.transfers.orEmpty().filter { it.id in ids }
+        var seen = mine(current.state.value)
+        while (seen.any { it.isActive() }) {
+            onChange(seen)
+            val step = seen
+            val next = kotlinx.coroutines.withTimeoutOrNull(SEND_STALL_MS) {
+                current.state.first { mine(it) != step }
+            } ?: break
+            seen = mine(next)
+        }
+        onChange(seen)
+        return seen
+    }
+
+    private fun KdeTransfer.isActive(): Boolean =
+        state == KdeTransferState.WAITING || state == KdeTransferState.RUNNING
 
     fun activeOutgoing(deviceId: String): Int = state.value.device(deviceId)?.transfers.orEmpty().count {
         it.outgoing && (it.state == com.wasimaster.wmkeyboard.core.kdeconnect.KdeTransferState.WAITING ||
@@ -327,7 +431,13 @@ object KdeConnectHub {
         if (!settings.enabled || !DirectBoot.isUserUnlocked(context)) return false
         // Every KDE Connect socket needs the internet permission, LAN or not (#292).
         if (!InternetPermission.granted) return false
-        if (reasons.any { it == Reason.PANEL || it == Reason.SETTINGS || it == Reason.SHARE || it == Reason.NEARBY || it == Reason.SYNC }) return true
+        if (reasons.any {
+                it == Reason.PANEL || it == Reason.SETTINGS || it == Reason.SHARE || it == Reason.NEARBY ||
+                    it == Reason.SYNC || it == Reason.TRANSFER
+            }
+        ) {
+            return true
+        }
         val lingering = System.currentTimeMillis() - keyboardLeftAtMs < KEYBOARD_LINGER_MS
         return when (settings.lifetime) {
             KdeLinkLifetime.PANEL -> false
@@ -787,6 +897,7 @@ object KdeConnectHub {
     const val KEYBOARD_LINGER_MS = 60_000L
     private const val LOW_BATTERY = 15
     private const val PAIR_NOTIFICATION_MS = 25_000L
+    private const val SEND_STALL_MS = 120_000L
     const val ACTION_ACCEPT = "com.wasimaster.wmkeyboard.kdeconnect.ACCEPT"
     const val ACTION_REJECT = "com.wasimaster.wmkeyboard.kdeconnect.REJECT"
     const val ACTION_RESUME_CLIPBOARD = "com.wasimaster.wmkeyboard.kdeconnect.RESUME_CLIPBOARD"

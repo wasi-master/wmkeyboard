@@ -165,6 +165,8 @@ KDE Connect is the **KDE Connect** bundle on [Extensions](/reference/settings/ex
 
 With more than one computer paired, **Send to computer** asks which one. Computers that are still connecting are listed greyed out and become selectable as they connect.
 
+Once the files are on their way, **Send to computer** closes and the send carries on behind it, so you can go back to what you were doing. A notification shows which file is going and how far along it is, and says when everything has arrived or when some of it didn't. The link to the computer stays up until the last file has gone, even if the keyboard closes. It isn't a foreground service, though: if Android ends WM Keyboard while it is in the background, the send ends with it. Files sent from the keyboard itself keep the link up the same way, without the notification.
+
 Only files another app shares from its own storage go through. A share that names a file inside WM Keyboard's own storage is ignored, so an app cannot use **Send to computer** to send out the keyboard's settings or clipboard history.
 
 **Report battery level** and **Offer this phone's media**: both default on. Media needs the same notification access as the [media controls](/tools/media/) tool, and does nothing without it.

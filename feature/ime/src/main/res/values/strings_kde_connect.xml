@@ -163,6 +163,11 @@
     <string name="ime_kde_notify_pair_body">Code %1$s. Accept only if the computer shows the same one</string>
     <string name="ime_kde_notify_file_title">File from %1$s</string>
     <string name="ime_kde_notify_ping_title">Ping from %1$s</string>
+    <string name="ime_kde_send_title">Sending to %1$s</string>
+    <string name="ime_kde_send_progress">File %1$d of %2$d: %3$s</string>
+    <string name="ime_kde_send_done">Sent to %1$s</string>
+    <string name="ime_kde_send_partly">Not every file reached %1$s</string>
+    <string name="ime_kde_send_failed">The files could not be sent</string>
     <string name="ime_kde_notify_paused_title">Clipboard sharing paused</string>
     <string name="ime_kde_notify_paused_device_until">With %1$s until %2$s</string>
     <string name="ime_kde_notify_paused_device_forever">With %1$s, until you resume it</string>

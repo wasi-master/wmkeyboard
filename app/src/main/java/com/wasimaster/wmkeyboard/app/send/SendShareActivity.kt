@@ -292,7 +292,7 @@ class SendShareActivity : ComponentActivity() {
                                     if (!device.reachable) Text(stringResource(R.string.send_share_nearby_waiting, device.name), style = MaterialTheme.typography.bodySmall)
                                 }
                                 Button(enabled = device.reachable, onClick = {
-                                    val queued = KdeConnectHub.send(this@SendShareActivity, device.id, shared.map { it.uri }, null)
+                                    val queued = KdeConnectHub.send(this@SendShareActivity, device.id, shared.map { it.uri }, null, background = true)
                                     if (queued == 0) {
                                         error = getString(R.string.send_share_unreadable)
                                         stage = Stage.FAILED
