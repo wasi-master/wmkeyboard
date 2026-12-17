@@ -123,6 +123,9 @@ object AospDictionaryV4 {
                 if (count < 0 || count > MAX_NODES_IN_ARRAY) return
                 repeat(count) {
                     val node = readNode(cursor, followMoves = MAX_MOVES) ?: return
+                    // The beginning-of-sentence marker spells no word, and
+                    // nothing under it does either (#1899).
+                    if (!node.spellsAWord) return@repeat
                     val text = prefix + node.chars
                     if (node.live && node.terminalId >= 0 && text.isNotEmpty()) words[node.terminalId] = text
                     if (node.children != null && !node.deleted && text.isNotEmpty()) {
@@ -148,21 +151,32 @@ object AospDictionaryV4 {
         val children: Int?,
         val live: Boolean,
         val deleted: Boolean,
+        val spellsAWord: Boolean,
     )
 
     /**
      * One node, leaving [cursor] after the *original* node even when it has
      * moved: that is where its sibling starts.
+     *
+     * A node whose character is past Unicode's last code point is read to
+     * its end but spells no word. Every user history has one: AOSP keeps the
+     * start of a sentence as a word spelled 0x110000, so that "the first word
+     * of a sentence" can be a pair like any other (#1899). Appending it threw,
+     * and the throw cost the whole history.
      */
     private fun readNode(cursor: AospDictionary.Cursor, followMoves: Int): Node? {
         val head = cursor.pos
         val flags = cursor.u8()
         val parentOffset = cursor.s24()
         val chars = StringBuilder()
+        var spellsAWord = true
+        fun add(code: Int) {
+            if (Character.isValidCodePoint(code)) chars.appendCodePoint(code) else spellsAWord = false
+        }
         if ((flags and AospDictionary.FLAG_HAS_MULTIPLE_CHARS) != 0) {
-            while (true) chars.appendCodePoint(cursor.readCodePoint() ?: break)
+            while (true) add(cursor.readCodePoint() ?: break)
         } else {
-            cursor.readCodePoint()?.let { chars.appendCodePoint(it) }
+            cursor.readCodePoint()?.let { add(it) }
         }
         val terminalId = if ((flags and AospDictionary.FLAG_IS_TERMINAL) != 0) cursor.u32() else NOT_A_TERMINAL
         val childrenFieldPos = cursor.pos
@@ -183,6 +197,7 @@ object AospDictionaryV4 {
             children = children,
             live = state == STATE_LIVE,
             deleted = state == STATE_DELETED,
+            spellsAWord = spellsAWord,
         )
     }
 

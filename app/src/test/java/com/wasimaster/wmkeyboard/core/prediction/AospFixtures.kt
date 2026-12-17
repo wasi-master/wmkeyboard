@@ -54,15 +54,19 @@ object AospFixtures {
     /**
      * A version 4 `.body`: a root node array spelling [words] (each a word
      * whose terminal id is its index), the language model [model], the total
-     * count [total], and [shortcuts] by terminal id.
+     * count [total], and [shortcuts] by terminal id. With
+     * [beginningOfSentence], the root array opens with the node every real
+     * user history has, the sentence start spelled 0x110000, whose terminal
+     * id is `words.size`.
      */
     fun body(
         words: List<String>,
         model: List<Entry>,
         total: Int = 0,
         shortcuts: Map<Int, List<Pair<String, Int>>> = emptyMap(),
+        beginningOfSentence: Boolean = false,
     ): ByteArray {
-        val trie = trie(words)
+        val trie = trie(words, beginningOfSentence)
         val map = trieMap(model)
         val counters = u32(total) + u32(0)
         val (index, addresses, content) = shortcutTable(shortcuts)
@@ -75,9 +79,16 @@ object AospFixtures {
     }
 
     /** One flat array: every word a live, terminal, childless node. */
-    private fun trie(words: List<String>): List<Int> {
+    private fun trie(words: List<String>, beginningOfSentence: Boolean): List<Int> {
         val out = ArrayList<Int>()
-        out.add(words.size)
+        out.add(words.size + if (beginningOfSentence) 1 else 0)
+        if (beginningOfSentence) {
+            out.add(0xC0 or 0x10)
+            out.addAll(listOf(0, 0, 0)) // no parent
+            out.addAll(listOf(0x11, 0x00, 0x00)) // 0x110000, one past Unicode
+            out.addAll(u32(words.size))
+            out.addAll(listOf(0, 0, 0)) // no children
+        }
         words.forEachIndexed { id, word ->
             val multiple = word.codePointCount(0, word.length) > 1
             out.add(0xC0 or 0x10 or (if (multiple) 0x20 else 0))

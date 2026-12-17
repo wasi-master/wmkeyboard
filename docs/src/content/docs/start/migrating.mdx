@@ -64,7 +64,7 @@ For seeding a large vocabulary at once (brand names, jargon, a whole word list y
 - Import a plain text file, or pull one from an `http://` or `https://` URL.
 - Format: one word per line, optionally followed by a space and a frequency number; lines starting with `#` are ignored.
 - A `.combined` word list or a compiled `.dict` dictionary from an AOSP-derived keyboard (HeliBoard, LeanType, FUTO, OpenBoard, or one pulled from a GApps package) imports as it is, with nothing to convert first. Its word pairs and shortcuts can come too: a dialog asks which parts you want.
-- A HeliBoard or LeanType backup `.zip` imports its dictionaries, including the user history: the words that keyboard learned from you and the word pairs it saw you type.
+- A HeliBoard, LeanType or FUTO Keyboard backup `.zip` imports its dictionaries, including the user history: the words that keyboard learned from you and the word pairs it saw you type. Each language's history arrives as a list called "Learned words" and the language. A history's own `.dict.header` and `.dict.body` files, zipped together, import too, under **Custom dictionaries**.
 - Words imported this way are never autocorrected away.
 - Files are capped at 32 MiB per import.
 

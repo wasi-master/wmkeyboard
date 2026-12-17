@@ -78,6 +78,26 @@ class AospDictionaryV4Test {
     }
 
     @Test
+    fun `the sentence start node of a real history does not cost the history`() {
+        // FUTO's, HeliBoard's and LeanType's histories all open with a node
+        // spelled 0x110000 (#1899); reading it used to throw, and the whole
+        // history came out as no words at all.
+        val body = AospFixtures.body(
+            words = listOf("hei", "du"),
+            model = listOf(
+                Entry(0, history(4), next = listOf(Entry(1, history(3)))),
+                Entry(1, history(6)),
+                Entry(2, history(9, flags = BEGINNING_OF_SENTENCE), next = listOf(Entry(0, history(5)))),
+            ),
+            total = 100,
+            beginningOfSentence = true,
+        )
+        val contents = read(AospFixtures.header(VERSION403, attributes = listOf("HAS_HISTORICAL_INFO" to "1")), body)
+        assertEquals(setOf("hei", "du"), contents.words.toMap().keys)
+        assertEquals(listOf(listOf("hei") to "du"), contents.ngrams.map { it.context to it.word })
+    }
+
+    @Test
     fun `blacklisted, sentence-start and never-typed entries are left out`() {
         val body = AospFixtures.body(
             words = listOf("ok", "bad", "gone"),
@@ -139,6 +159,7 @@ class AospDictionaryV4Test {
 
     private companion object {
         const val VERSION403 = 403
+        const val BEGINNING_OF_SENTENCE = 0x1
         const val NOT_A_VALID_ENTRY = 0x2
         const val BLACKLISTED = 0x8
     }
