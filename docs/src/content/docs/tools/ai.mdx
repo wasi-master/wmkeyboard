@@ -58,6 +58,8 @@ A finished result gets a **Result** / **Changes** pair of chips. Changes compare
 
 Deleted text is struck through, added text is underlined and slightly bolder. Shape rather than colour alone is deliberate, so the view stays readable on a photo-background theme, in a high-contrast theme, and if you're colour-blind. A changed space or paragraph break is drawn with a visible mark, since an empty highlight tells you nothing. Under the text sits a count of how many parts changed. "Parts" because they're words in prose and single characters in a language that doesn't put spaces between words.
 
+A model on your phone that hands your text back exactly as it was gets a line saying so under the result, in either view. A small model often can't see a mistake that isn't a spelling: the 350M models tend to pass "He was do his work tomorrow" through Fix grammar untouched. If you expected a change, a model of 1B or more, such as Gemma 3 1B or LFM2.5 1.2B, does better at the cost of speed and memory.
+
 Two cases can't be compared, so they don't offer the chips: **Continue**, which only ever read the text before your cursor, and any run that wrote from an empty field, where there's no original to compare against. Very long pairs of texts aren't compared either. The panel shows the plain result and says why. The comparison also waits until the answer has finished streaming, since half an answer reads as "everything after this was deleted".
 
 The chips are on by default. **Open a result on the changes** (off by default) makes the panel start there instead.

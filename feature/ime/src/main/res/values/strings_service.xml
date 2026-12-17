@@ -102,6 +102,9 @@
     <string name="ime_ai_strip_markdown_label">Delete markdown</string>
     <!-- Shown with a result that the model stopped in the middle, because it
          used all of the tokens that it was given. -->
+    <!-- Shown under a result from the model on the phone that is exactly the
+         text it was given. Small models often miss mistakes. -->
+    <string name="ime_ai_on_device_unchanged">The model on your phone changed nothing. A small model can miss mistakes, so try a bigger one if you expected a change.</string>
     <string name="ime_ai_truncated_notice">The model stopped early. Increase “Maximum response length” in the settings of the tool.</string>
 
     <!-- AI panel: the two views of a result. -->

@@ -420,6 +420,24 @@ internal fun AiPanel(
                             ),
                     )
                 }
+                // A phone model that handed the text back as it was. A small
+                // one does that with a mistake it cannot see ("He was do his
+                // work tomorrow" through Fix grammar on LFM2.5 350M, by mail
+                // 2026-12-17), and an unchanged result reads as "there was
+                // nothing to fix" unless the panel says otherwise.
+                if (!ai.generating && ai.diffable && ai.action.outputOnly &&
+                    state.settings.ai.provider == AiProvider.ON_DEVICE &&
+                    ai.sourceText.isNotBlank() &&
+                    AiThinking.stripped(shown).ifBlank { shown }.trim() == ai.sourceText.trim()
+                ) {
+                    Text(
+                        stringResource(R.string.ime_ai_on_device_unchanged),
+                        color = kb.chipText.copy(alpha = 0.7f),
+                        fontSize = 11.sp,
+                        lineHeight = 14.sp,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
