@@ -22768,8 +22768,15 @@ open class WMKeyboardService : InputMethodService() {
      * A cursor sitting mid-word has no *completed* previous word, so it
      * predicts from nothing rather than from the fragment it is inside.
      */
-    private fun syncPreviousWordFromField(ic: InputConnection) {
-        val before = readableContext(ic.getTextBeforeCursor(64, 0))
+    private fun syncPreviousWordFromField(ic: InputConnection) = syncPreviousWordFrom(ic.getTextBeforeCursor(64, 0))
+
+    /**
+     * [syncPreviousWordFromField] from [text], the field's text before the
+     * caret read by the caller: inside a batch edit, where some editors
+     * still answer with the text from before it began.
+     */
+    private fun syncPreviousWordFrom(text: CharSequence?) {
+        val before = readableContext(text)
         setContextFrom(before)
         rebuildRecentWords(before)
         seedFieldLanguageMix()
@@ -39320,14 +39327,26 @@ open class WMKeyboardService : InputMethodService() {
         // The word this pick is overwriting, if it is overwriting one. Kept for
         // the commit below, which inherits its capitals (#212).
         var replacedWord: String? = null
+        // The delete and the commit below go to the app as one edit, with one
+        // selection update. Sent apart, the delete's own update landed first
+        // and was taken for where the pick ended: with the pick's space
+        // waiting for the next key, the update after it then read the picked
+        // word as one the caret had come back to, and the next letter joined
+        // it with no space (Telegram 17312).
+        var batched = false
         if (composing.isEmpty() && gestureWord != null && pickReplacesGestureWord(suggestion)) {
             val len = glideCommitLength(ic, gestureWord)
             if (len > 0) {
                 replacedWord = gestureWord
+                // Read before the batch opens: inside it, some editors still
+                // answer with the glided word in place.
+                val shown = ic.getTextBeforeCursor(64 + len, 0)
+                ic.beginBatchEdit()
+                batched = true
                 ic.deleteSurroundingText(len, 0)
                 // The bigram for the pick below must chain off the word
                 // *before* the replaced one, not off the word being replaced.
-                syncPreviousWordFromField(ic)
+                syncPreviousWordFrom(shown?.let { it.subSequence(0, (it.length - len).coerceAtLeast(0)) })
                 // The decode the user just overruled is not evidence of
                 // anything. Explicit rather than left to the caret rule: the
                 // replacement lands at the same place the old word ended, so
@@ -39390,6 +39409,7 @@ open class WMKeyboardService : InputMethodService() {
             val restored = if (emojiQueryAteSpace) " " else ""
             emojiQueryAteSpace = false
             ic.commitText(restored + suggestion, 1)
+            if (batched) ic.endBatchEdit()
             learnEmoji(suggestion)
             recordEmojiUse(suggestion)
             revision = null
@@ -39405,6 +39425,7 @@ open class WMKeyboardService : InputMethodService() {
         // Korean strip has no use for a word spelled in Han.
         if (composing.isNotEmpty() && _uiState.value.composer.offersHanja && HanjaConversion.isHanja(suggestion)) {
             ic.commitText(suggestion, 1)
+            if (batched) ic.endBatchEdit()
             recordStat { onWordsCommitted(1, System.currentTimeMillis()) }
             revision = null
             composing = StringBuilder()
@@ -39420,6 +39441,7 @@ open class WMKeyboardService : InputMethodService() {
         // trailing space (CJK runs words together) and no learning, then clear the
         // reading buffer so the next syllable starts fresh.
         if (_uiState.value.composer.isConversion) {
+            if (batched) ic.endBatchEdit()
             commitConversionPrefix(ic, suggestion)
             return
         }
@@ -39486,6 +39508,7 @@ open class WMKeyboardService : InputMethodService() {
             }
         }
         ic.commitText(lead + committed + tail, pickCaretOffset(spaced) + (rest?.text?.length ?: 0))
+        if (batched) ic.endBatchEdit()
         if (rest != null) armJoinedPickUndo(pickState, suggestion, committed, rest)
         wordEndedByPick = tail.isEmpty() && !spaced
         wordEndedIn = currentInputEditorInfo.askedField()
