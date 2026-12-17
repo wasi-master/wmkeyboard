@@ -21583,53 +21583,7 @@ open class WMKeyboardService : InputMethodService() {
             lastRevertible = null
             clearSwapOffer()
             val allowed = revertAllowedOnBackspace(revert.kind, state)
-            if (composing.isEmpty() && allowed) {
-                // A correction is always followed by the space that triggered
-                // it, but an expansion can be followed by a newline, a full
-                // stop, or nothing at all when a {cursor} marker swallowed the
-                // key. Reading one character past the commit and putting
-                // whatever it is back verbatim beats guessing which it was.
-                //
-                // A word corrected by a mark (#562) under the auto-space rule
-                // has two characters behind it, the mark and its space. Those
-                // two exactly, and nothing else, count as a two-character tail.
-                //
-                // Probed as the field holds it: styled, under Fancy Text, and
-                // the original goes back through the same styling (#950).
-                val committed = fieldForm(revert.committed, state)
-                val wide = ic.getTextBeforeCursor(committed.length + 2, 0)?.toString()
-                val markAndSpace = wide != null && wide.length == committed.length + 2 &&
-                    wide.endsWith(' ') && wide[wide.length - 2] in state.settings.autoText.spaceAfterPunctuationMarks &&
-                    wide.dropLast(2) == committed
-                val probe = if (markAndSpace) wide else wide?.takeLast(committed.length + 1)
-                val tail = when {
-                    markAndSpace -> probe.orEmpty().takeLast(2)
-                    probe != null && probe.length > committed.length -> probe.takeLast(1)
-                    else -> ""
-                }
-                if (probe != null && probe.dropLast(tail.length) == committed) {
-                    ic.beginBatchEdit()
-                    ic.deleteSurroundingText(probe.length, 0)
-                    ic.commitText(revert.original + tail, 1)
-                    ic.endBatchEdit()
-                    revertCommitted(ic, revert, state, tail)
-                    return
-                }
-                // Nothing followed the commit after all — a mark that hugged
-                // the word in front of it with no auto-space behind — so the
-                // extra character read is the one *before* it. Tried second,
-                // because when something does follow and happens to spell the
-                // commit's own tail ("hi.." after "hi ."), the read above is
-                // the right one.
-                if (probe != null && probe.endsWith(committed)) {
-                    ic.beginBatchEdit()
-                    ic.deleteSurroundingText(committed.length, 0)
-                    ic.commitText(revert.original, 1)
-                    ic.endBatchEdit()
-                    revertCommitted(ic, revert, state, tail = "")
-                    return
-                }
-            }
+            if (composing.isEmpty() && allowed && revertLastCommit(ic, revert, state)) return
         }
         // A two-thumb word takes back its latest tap or swipe (#638) — even
         // before its first reading lands, while the buffer is still empty and
@@ -21814,6 +21768,62 @@ open class WMKeyboardService : InputMethodService() {
             }
             refreshSuggestions()
         }
+    }
+
+    /**
+     * Puts back what the user typed in place of [revert], the commit the
+     * keyboard just made in front of the caret, with whatever followed it
+     * (the space or the mark that ended the word). False, changing nothing,
+     * when the field no longer ends in that commit. Backspace's revert, and
+     * the Undo key's (Telegram 17320).
+     */
+    private fun revertLastCommit(ic: InputConnection, revert: RevertibleCommit, state: KeyboardUiState): Boolean {
+        // A correction is always followed by the space that triggered
+        // it, but an expansion can be followed by a newline, a full
+        // stop, or nothing at all when a {cursor} marker swallowed the
+        // key. Reading one character past the commit and putting
+        // whatever it is back verbatim beats guessing which it was.
+        //
+        // A word corrected by a mark (#562) under the auto-space rule
+        // has two characters behind it, the mark and its space. Those
+        // two exactly, and nothing else, count as a two-character tail.
+        //
+        // Probed as the field holds it: styled, under Fancy Text, and
+        // the original goes back through the same styling (#950).
+        val committed = fieldForm(revert.committed, state)
+        val wide = ic.getTextBeforeCursor(committed.length + 2, 0)?.toString()
+        val markAndSpace = wide != null && wide.length == committed.length + 2 &&
+            wide.endsWith(' ') && wide[wide.length - 2] in state.settings.autoText.spaceAfterPunctuationMarks &&
+            wide.dropLast(2) == committed
+        val probe = if (markAndSpace) wide else wide?.takeLast(committed.length + 1)
+        val tail = when {
+            markAndSpace -> probe.orEmpty().takeLast(2)
+            probe != null && probe.length > committed.length -> probe.takeLast(1)
+            else -> ""
+        }
+        if (probe != null && probe.dropLast(tail.length) == committed) {
+            ic.beginBatchEdit()
+            ic.deleteSurroundingText(probe.length, 0)
+            ic.commitText(revert.original + tail, 1)
+            ic.endBatchEdit()
+            revertCommitted(ic, revert, state, tail)
+            return true
+        }
+        // Nothing followed the commit after all — a mark that hugged
+        // the word in front of it with no auto-space behind — so the
+        // extra character read is the one *before* it. Tried second,
+        // because when something does follow and happens to spell the
+        // commit's own tail ("hi.." after "hi ."), the read above is
+        // the right one.
+        if (probe != null && probe.endsWith(committed)) {
+            ic.beginBatchEdit()
+            ic.deleteSurroundingText(committed.length, 0)
+            ic.commitText(revert.original, 1)
+            ic.endBatchEdit()
+            revertCommitted(ic, revert, state, tail = "")
+            return true
+        }
+        return false
     }
 
     /**
@@ -50914,6 +50924,22 @@ open class WMKeyboardService : InputMethodService() {
         }
         val ic = currentInputConnection ?: return
         vibrate()
+        // An autocorrection (or a script the keyboard chose) that is the last
+        // thing that happened is what Undo takes back (Telegram 17320), the
+        // way Backspace straight after it does. The editor's own undo, where
+        // it has one, would take the typing with it; most have none.
+        if (!redo && composing.isEmpty()) {
+            lastRevertible?.takeIf {
+                it.kind == RevertibleCommit.Kind.AUTOCORRECT || it.kind == RevertibleCommit.Kind.SCRIPT
+            }?.let { revert ->
+                lastRevertible = null
+                clearSwapOffer()
+                if (revertLastCommit(ic, revert, _uiState.value)) {
+                    lastGestureWord = null
+                    return
+                }
+            }
+        }
         commitComposing(ic, autocorrect = false)
         lastGestureWord = null
         if (!redo && unCleanPastedLink(ic)) return
