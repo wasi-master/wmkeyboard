@@ -5,4 +5,12 @@
      declared twice fails the build. -->
 <resources>
     <string name="core_content_snippet_text_bad_header">يبدأ بـ === ولكنه ليس سطر تشغيل === كاملاً. لبدء سطر نصي بـ ===، اكتب \\=== بدلاً من ذلك</string>
+<string name="core_content_selection_macro_case_camel" translatable="false">camelCase</string>
+<string name="core_content_selection_macro_case_snake" translatable="false">snake_case</string>
+<string name="core_content_selection_macro_case_kebab" translatable="false">kebab-case</string>
+<string name="core_content_selection_macro_case_constant" translatable="false">CONSTANT_CASE</string>
+<string name="core_content_selection_macro_ai" translatable="false">AI</string>
+<string name="core_content_selection_macro_add_nikud">إضافة النيّقود</string>
+<string name="core_content_selection_macro_json" translatable="false">JSON</string>
+<string name="core_content_selection_macro_base64" translatable="false">Base64</string>
 </resources>

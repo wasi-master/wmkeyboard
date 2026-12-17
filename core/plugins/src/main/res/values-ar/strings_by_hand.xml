@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="core_plugins_error_needs_grant">تحتاج هذه الإضافة إلى إذن لم تُفعّله: %1$s</string>
+<string name="core_plugins_error_risky_off">الأذونات الخطرة مُعطَّلة لجميع الإضافات.</string>
+<string name="core_plugins_error_protected_field">لا يمكن للإضافات قراءة حقول كلمات المرور أو تغييرها، ولا النص في وضع التخفي.</string>
+<string name="core_plugins_error_data_saver">موفّر البيانات مُفعَّل، لذا لا يمكن للإضافات استخدام الإنترنت.</string>
+<string name="core_plugins_error_host_not_listed">لا يُسمح لهذه الإضافة بالاتصال بـ %1$s.</string>
+<string name="core_plugins_ui_back">رجوع</string>
+<string name="core_plugins_ui_access_mark">يمكن لهذه الإضافة استخدام الإنترنت أو قراءة النص</string>
+</resources>

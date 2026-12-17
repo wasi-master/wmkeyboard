@@ -7,4 +7,148 @@
     <string name="ime_gif_need_key_body">تحتاج أداة GIF إلى مفتاح API من KLIPY أو GIPHY. كلا المفتاحين مجانيان. أضف مفتاحاً في إعدادات هذه الأداة.</string>
     <string name="ime_sticker_need_key_body">تحتاج أداة الملصقات إلى مفتاح API من KLIPY أو GIPHY. كلا المفتاحين مجانيان. أضف مفتاحاً في إعدادات هذه الأداة.</string>
     <string name="ime_sticker_no_packs_empty">لا توجد حزم ملصقات بعد. قم بإنشاء حزمة في الإعدادات. يمكنك أيضاً الضغط مع الاستمرار على ملصق من KLIPY أو GIPHY لحفظه هنا.</string>
+<string-array name="com_google_android_gms_fonts_certs_dev">
+        <item>
+            MIIEqDCCA5CgAwIBAgIJANWFuGx90071MA0GCSqGSIb3DQEBBAUAMIGUMQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEQMA4GA1UEChMHQW5kcm9pZDEQMA4GA1UECxMHQW5kcm9pZDEQMA4GA1UEAxMHQW5kcm9pZDEiMCAGCSqGSIb3DQEJARYTYW5kcm9pZEBhbmRyb2lkLmNvbTAeFw0wODA0MTUyMzM2NTZaFw0zNTA5MDEyMzM2NTZaMIGUMQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEQMA4GA1UEChMHQW5kcm9pZDEQMA4GA1UECxMHQW5kcm9pZDEQMA4GA1UEAxMHQW5kcm9pZDEiMCAGCSqGSIb3DQEJARYTYW5kcm9pZEBhbmRyb2lkLmNvbTCCASAwDQYJKoZIhvcNAQEBBQADggENADCCAQgCggEBANbOLggKv+IxTdGNs8/TGFy0PTP6DHThvbbR24kT9ixcOd9W+EaBPWW+wPPKQmsHxajtWjmQwWfna8mZuSeJS48LIgAZlKkpFeVyxW0qMBujb8X8ETrWy550NaFtI6t9+u7hZeTfHwqNvacKhp1RbE6dBRGWynwMVX8XW8N1+UjFaq6GCJukT4qmpN2afb8sCjUigq0GuMwYXrFVee74bQgLHWGJwPmvmLHC69EH6kWr22ijx4OKXlSIx2xT1AsSHee70w5iDBiK4aph27yH3TxkXy9V89TDdexAcKk/cVHYNnDBapcavl7y0RiQ4biu8ymM8Ga/nmzhRKya6G0cGw8CAQOjgfwwgfkwHQYDVR0OBBYEFI0cxb6VTEM8YYY6FbBMvAPyT+CyMIHJBgNVHSMEgcEwgb6AFI0cxb6VTEM8YYY6FbBMvAPyT+CyoYGapIGXMIGUMQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEQMA4GA1UEChMHQW5kcm9pZDEQMA4GA1UECxMHQW5kcm9pZDEQMA4GA1UEAxMHQW5kcm9pZDEiMCAGCSqGSIb3DQEJARYTYW5kcm9pZEBhbmRyb2lkLmNvbYIJANWFuGx90071MAwGA1UdEwQFMAMBAf8wDQYJKoZIhvcNAQEEBQADggEBABnTDPEF+3iSP0wNfdIjIz1AlnrPzgAIHVvXxunW7SBrDhEglQZBbKJEk5kT0mtKoOD1JMrSu1xuTKEBahWRbqHsXclaXjoBADb0kkjVEJu/Lh5hgYZnOjvlba8Ld7HCKePCVePoTJBdI4fvugnL8TsgK05aIskyY0hKI9L8KfqfGTl1lzOv2KoWD0KWwtAWPoGChZxmQ+nBli+gwYMzM1vAkP+aayLe0a1EQimlOalO762r0GXO0ks+UeXde2Z4e+8S/pf7pITEI/tP+MxJTALw9QUWEv9lKTk+jkbqxbsh8nfBUapfKqYn0eidpwq2AzVp3juYl7//fKnaPhJD9gs=
+        </item>
+    </string-array>
+    <string-array name="com_google_android_gms_fonts_certs_prod">
+        <item>
+            MIIEQzCCAyugAwIBAgIJAMLgh0ZkSjCNMA0GCSqGSIb3DQEBBAUAMHQxCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRYwFAYDVQQHEw1Nb3VudGFpbiBWaWV3MRQwEgYDVQQKEwtHb29nbGUgSW5jLjEQMA4GA1UECxMHQW5kcm9pZDEQMA4GA1UEAxMHQW5kcm9pZDAeFw0wODA4MjEyMzEzMzRaFw0zNjAxMDcyMzEzMzRaMHQxCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRYwFAYDVQQHEw1Nb3VudGFpbiBWaWV3MRQwEgYDVQQKEwtHb29nbGUgSW5jLjEQMA4GA1UECxMHQW5kcm9pZDEQMA4GA1UEAxMHQW5kcm9pZDCCASAwDQYJKoZIhvcNAQEBBQADggENADCCAQgCggEBAKtWLgDYO6IIrgqWbxJOKdoR8qtW0I9Y4sypEwPpt1TTcvZApxsdyxMJZ2JORland2qSGT2y5b+3JKkedxiLDmpHpDsz2WCbdxgxRczfey5YZnTJ4VZbH0xqWVW/8lGmPav5xVwnIiJS6HXk+BVKZF+JcWjAsb/GEuq/eFdpuzSqeYTcfi6idkyugwfYwXFU1+5fZKUaRKYCwkkFQVfcAs1fXA5V+++FGfvjJ/CxURaSxaBvGdGDhfXE28LWuT9ozCl5xw4Yq5OGazvV24mZVSoOO0yZ31j7kYvtwYK6NeADwbSxDdJEqO4k//0zOHKrUiGYXtqw/A0LFFtqoZKFjnkCAQOjgdkwgdYwHQYDVR0OBBYEFMd9jMIhF1Ylmn/Tgt9r45jk14alMIGmBgNVHSMEgZ4wgZuAFMd9jMIhF1Ylmn/Tgt9r45jk14aloXikdjB0MQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNTW91bnRhaW4gVmlldzEUMBIGA1UEChMLR29vZ2xlIEluYy4xEDAOBgNVBAsTB0FuZHJvaWQxEDAOBgNVBAMTB0FuZHJvaWSCCQDC4IdGZEowjTAMBgNVHRMEBTADAQH/MA0GCSqGSIb3DQEBBAUAA4IBAQBt0lLO74UwLDYKqs6Tm8/yzKkEu116FmH4rkaymUIE0P9KaMftGlMexFlaYjzmB2OxZyl6euNXEsQH8gjwyxCUKRJNexBiGcCEyj6z+a1fuHHvkiaai+KL8W1EyNmgjmyy8AW7P+LLlkR+ho5zEHatRbM/YAnqGcFh5iZBqpknHf1SKMXFh4dd239FJ1jWYfbMDMy3NS5CTMQ2XFI1MvcyUTdZPErjQfTbQe3aDQsQcafEQPD+nqActifKZ0Np0IS9L9kR/wbNvyz6ENwPiTrjV2KRkEjH78ZMcUQXg0L3BYHJ3lc69Vs5Ddf9uUGGMYldX3WfMBEmh/9iFBDAaTCK
+        </item>
+    </string-array>
+    <string name="subtype_app_label_short" translatable="false">WMK · %s</string>
+    <string name="subtype_plain_label" translatable="false">%s</string>
+    <string name="ime_reply_notice_screen_empty">لم يتم العثور على أي رسائل على الشاشة.</string>
+    <string name="ime_invite_mobilizon" translatable="false">Mobilizon</string>
+    <string name="ime_invite_pretix" translatable="false">Pretix</string>
+    <string name="ime_kde_type_stop">إيقاف الكتابة على الكمبيوتر</string>
+    <string name="ime_kde_key_esc" translatable="false">Esc</string>
+    <string name="ime_kde_key_tab" translatable="false">Tab</string>
+    <string name="ime_kde_key_enter" translatable="false">Enter</string>
+    <string name="ime_kde_key_ctrl" translatable="false">Ctrl</string>
+    <string name="ime_kde_key_alt" translatable="false">Alt</string>
+    <string name="ime_kde_key_super" translatable="false">Super</string>
+    <string name="ime_kde_key_shift" translatable="false">Shift</string>
+    <string name="ime_kde_key_del" translatable="false">Del</string>
+    <string name="ime_kde_key_home" translatable="false">Home</string>
+    <string name="ime_kde_key_end" translatable="false">End</string>
+    <string name="ime_kde_key_pgup" translatable="false">PgUp</string>
+    <string name="ime_kde_key_pgdn" translatable="false">PgDn</string>
+    <string name="ime_kde_pc_typing">الكتابة من %1$s</string>
+    <string name="ime_ansi_button" translatable="false">ANSI</string>
+    <string name="ime_zawgyi_button" translatable="false">Zawgyi</string>
+    <string name="ime_traditional_button" translatable="false">繁</string>
+    <string name="ime_kyujitai_button" translatable="false">舊</string>
+    <string name="ime_wmpass_generator_info">من مولّد WM Pass، بالطريقة المُعدّة هناك.</string>
+    <string name="ime_tool_kde_connect" translatable="false">KDE Connect</string>
+    <string name="ime_find_case_label" translatable="false">Aa</string>
+    <string name="ime_find_whole_word_label" translatable="false">[ab]</string>
+    <string name="ime_find_regex_label" translatable="false">.*</string>
+    <string name="ime_find_preserve_case_label" translatable="false">AB</string>
+    <string name="ime_clock_sound_missing">لم يتم العثور على الصوت</string>
+    <string name="ime_clock_week_day_of_year">الأسبوع %1$d، اليوم %2$d من السنة</string>
+    <plurals name="ime_clock_workdays">
+        <item quantity="zero">%d أيام عمل</item>
+        <item quantity="one">%d يوم عمل</item>
+        <item quantity="two">%d يوما عمل</item>
+        <item quantity="few">%d أيام عمل</item>
+        <item quantity="many">%d يوم عمل</item>
+        <item quantity="other">%d يوم عمل</item>
+    </plurals>
+    <string name="ime_clock_focus_today">التركيز اليوم: %1$s</string>
+    <string name="ime_clock_timed_today">الوقت المسجّل اليوم: %1$s</string>
+    <string name="ime_files_preview_position">%1$d من %2$d</string>
+    <string name="ime_ha_status_connecting">جارٍ الاتصال…</string>
+    <string name="ime_ha_status_live">مباشر</string>
+    <string name="ime_ha_status_rest">متصل</string>
+    <string name="ime_ha_status_offline">غير متصل</string>
+    <string name="ime_ha_status_token">تم تسجيل الخروج</string>
+    <string name="ime_ha_status_cache">آخر حالة معروفة</string>
+    <string name="ime_ha_battery">البطارية</string>
+    <string name="ime_voice_engine_whistle" translatable="false">Whistle</string>
+    <string name="ime_voice_engine_whisper" translatable="false">Whisper</string>
+    <string name="ime_voice_engine_asr4all" translatable="false">Asr4All</string>
+    <string name="ime_voice_engine_parakeet" translatable="false">Parakeet</string>
+    <string name="ime_voice_engine_moonshine" translatable="false">Moonshine</string>
+    <string name="ime_voice_engine_sherpa" translatable="false">Sherpa</string>
+    <string name="ime_voice_engine_omnilingual" translatable="false">Omnilingual</string>
+    <string name="ime_voice_engine_qwen3" translatable="false">Qwen3-ASR</string>
+    <string name="ime_voice_engine_vosk" translatable="false">Vosk</string>
+    <string name="ime_plugin_needs_permission">طلبت هذه الإضافة شيئًا لم تسمح به: <xliff:g id="permissions" example="Internet access">%1$s</xliff:g>.</string>
+    <string name="ime_plugin_allow_action">السماح…</string>
+    <string name="ime_music_listen_action">استمع</string>
+    <string name="ime_music_listen_anyway">استمع على أي حال</string>
+    <string name="ime_music_picture_desc">إرسال الأغنية كصورة</string>
+<string name="ime_music_picture_sent">تم إرسال الصورة</string>
+<string name="ime_music_history_insert">إدراج</string>
+<string name="ime_music_history_off">السجل متوقف في الإعدادات؛ لن يُحفظ أي جديد</string>
+<string name="ime_notes_tasks_progress"><xliff:g id="done" example="3">%1$d</xliff:g>/<xliff:g id="total" example="5">%2$d</xliff:g></string>
+<string name="ime_send_instance_pick">اختر مثيل Send</string>
+<string name="ime_send_expiry">ينتهي</string>
+<string name="ime_send_upload_hold">اضغط مطولاً لمزيد من طرق الرفع</string>
+<string name="ime_send_uploading">جارٍ التشفير والرفع</string>
+<string name="ime_send_done_title">الرابط جاهز</string>
+<string name="ime_moon_full_info">القمر المكتمل: %1$s</string>
+<string name="ime_moon_new_info">القمر الجديد: %1$s</string>
+<string-array name="ime_calendar_weekday_initials">
+        <item>ح</item>
+        <item>ن</item>
+        <item>ث</item>
+        <item>ر</item>
+        <item>خ</item>
+        <item>ج</item>
+        <item>س</item>
+    </string-array>
+<string name="ime_calendar_discard_action">تجاهل</string>
+<string-array name="ime_calendar_ordinals">
+        <item>الأول</item>
+        <item>الثاني</item>
+        <item>الثالث</item>
+        <item>الرابع</item>
+        <item>الخامس</item>
+    </string-array>
+<string name="ime_calendar_add_reminder">إضافة تذكير</string>
+<string name="ime_calendar_save">حفظ</string>
+<string name="ime_calendar_otd_license" translatable="false">CC BY-SA 4.0</string>
+<string name="ime_numpad_enter_desc">إدخال</string>
+<string name="ime_todo_progress_label"><xliff:g id="done" example="2">%1$d</xliff:g>/<xliff:g id="total" example="5">%2$d</xliff:g></string>
+<string name="ime_scanner_library_import">لا تستطيع هذه النسخة التي تعمل دون اتصال تنزيل مكتبة الماسح الضوئي. احصل عليها واستوردها من الإعدادات › الخصوصية › مكتبات الميزات. أو ثبّت النسخة القياسية فوق هذه النسخة من صفحة الإصدار نفسها، وستنزّلها بنفسها. ستبقى إعداداتك والكلمات التي تعلّمتها كما هي.</string>
+<string name="ime_scanner_library_consent">تنزيل مكتبات الميزات متوقف. فعّله من الإعدادات › الخصوصية › مكتبات الميزات، ثم حاول مرة أخرى.</string>
+<string name="ime_scanner_format_aztec" translatable="false">Aztec</string>
+<string name="ime_scanner_format_codabar" translatable="false">Codabar</string>
+<string name="ime_scanner_format_code_39" translatable="false">Code 39</string>
+<string name="ime_scanner_format_code_93" translatable="false">Code 93</string>
+<string name="ime_scanner_format_code_128" translatable="false">Code 128</string>
+<string name="ime_scanner_format_data_matrix" translatable="false">Data Matrix</string>
+<string name="ime_scanner_format_ean_8" translatable="false">EAN-8</string>
+<string name="ime_scanner_format_ean_13" translatable="false">EAN-13</string>
+<string name="ime_scanner_format_itf" translatable="false">ITF</string>
+<string name="ime_scanner_format_pdf417" translatable="false">PDF417</string>
+<string name="ime_scanner_format_upc_a" translatable="false">UPC-A</string>
+<string name="ime_scanner_format_upc_e" translatable="false">UPC-E</string>
+<string name="ime_docscan_library_body_sized">يحتاج ماسح المستندات إلى تنزيل مكتبته مرة واحدة، <xliff:g id="size" example="2.4 MB">%1$s</xliff:g>.</string>
+<string name="ime_screen_capture_failed">تعذّر التقاط الشاشة. تحقق من Shizuku أو مدير صلاحيات الجذر لديك.</string>
+<string name="ime_grammar_giella_name" translatable="false">GiellaLT</string>
+<string name="ime_ai_download_paused">توقف التنزيل. ابدأه من جديد في إعدادات الأداة.</string>
+<string name="ime_screen_translate_reading">جارٍ قراءة الشاشة…</string>
+<string name="ime_screen_translate_working">جارٍ الترجمة…</string>
+<string name="ime_screen_translate_nothing">لا يوجد هنا نص تستطيع لوحة المفاتيح قراءته. لا يمكن ترجمة الألعاب والصور والفيديو والتطبيقات التي تخفي نصها.</string>
+<string name="ime_screen_translate_same">لا يوجد هنا ما يُترجم إلى %1$s</string>
+<string name="ime_screen_translate_partly">لم تُترجم بعض أجزاء النص</string>
+<string name="ime_screen_translate_models">يحتاج المترجم على هذا الهاتف إلى تنزيل لهذا النص. افتح إعدادات الترجمة للحصول عليه.</string>
+<string name="ime_screen_translate_settings">فتح إعدادات الترجمة</string>
+<string name="ime_screen_translate_original">إظهار النص الأصلي</string>
+<string name="ime_screen_translate_show">إظهار الترجمة</string>
+<string name="ime_screen_translate_copy">نسخ الترجمة</string>
+<string name="ime_screen_translate_whole">إظهار الكل</string>
+<string name="ime_screen_translate_with_original">إظهاره مع النص الأصلي</string>
+<string name="ime_floating_pick_hint">انقر كلمة للبحث عن معناها</string>
+<string name="ime_floating_pick_nothing">لا يوجد نص هناك للبحث عنه</string>
+<string name="ime_screenshot_failed">لم يلتقط Android لقطة الشاشة</string>
+<string name="ime_floating_away_hidden">أُخفي الزر العائم حتى تبدّل لوحات المفاتيح مرة أخرى</string>
+<string name="ime_floating_away_failed">لم يبدّل Android إلى WM Keyboard. اخترها من قائمة لوحات مفاتيح Android وحاول مرة أخرى.</string>
+<string name="ime_floating_system_failed">لم يضغط Android ذلك الزر</string>
+<string name="ime_floating_device_shell_hint">%1$s. اسمح للوحة المفاتيح في Shizuku، أو فعّل «استخدام الجذر»، وستبدّل بنفسها</string>
+<string name="ime_share_system_desc">صفحة مشاركة Android، مع جهات اتصالها وكل ما توفره غير ذلك</string>
 </resources>

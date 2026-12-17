@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="core_lang_repair_rule_too_long">طابقت قاعدة الكتابة %1$d أكثر من %2$d حرفاً. أزالها التطبيق.</string>
+<string name="core_lang_numeral_system_latin" translatable="false">0-9</string>
+<string name="core_lang_numeral_system_arabic_indic" translatable="false">٠-٩</string>
+<string name="core_lang_numeral_system_persian" translatable="false">۰-۹</string>
+<string name="core_lang_numeral_system_bengali" translatable="false">০-৯</string>
+<string name="core_lang_numeral_system_devanagari" translatable="false">०-९</string>
+<string name="core_lang_numeral_system_thai" translatable="false">๐-๙</string>
+<string name="core_lang_numeral_system_lao" translatable="false">໐-໙</string>
+<string name="core_lang_numeral_system_khmer" translatable="false">០-៩</string>
+<string name="core_lang_numeral_system_myanmar" translatable="false">၀-၉</string>
+<string name="core_lang_numeral_system_tibetan" translatable="false">༠-༩</string>
+<string name="core_lang_numeral_system_meetei" translatable="false">꯰-꯹</string>
+<string name="core_lang_numeral_system_ol_chiki" translatable="false">᱐-᱙</string>
+<string name="core_lang_numeral_system_shan" translatable="false">႐-႙</string>
+<string name="core_lang_numeral_system_warang_citi" translatable="false">𑣠-𑣩</string>
+</resources>

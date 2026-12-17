@@ -11,4 +11,650 @@
     <string name="search_kw_translate_server">openai compatible selfhosted hosted local llm ai model ollama llama studio vllm localai chat completions mozhi simplytranslate lingva translite libretranslate</string>
     <string name="spell_checker_name">لوحة مفاتيح WM</string>
     <string name="tooldetail_media_klipy_label">مفتاح واجهة برمجة تطبيقات KLIPY</string>
+<string name="app_name_short" translatable="false">WMK</string>
+<string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://wmkeyboard.pages.dev\"}}, {\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://wmkeyboard.app\"}}]</string>
+<string name="googlehome_module_title">Google Home</string>
+<string name="passthrough_service_summary">يُبقي إيماءات WM Keyboard عاملة مع قارئ الشاشة</string>
+<string name="passthrough_service_description">تُبقي هذه الخدمة إيماءات لوحة المفاتيح متاحة أثناء تشغيل قارئ الشاشة. والإيماءات هي تمرير المؤشر على مسطرة المسافة، والمسح على مفتاح الحذف لحذف كلمة، والكتابة بالتمرير، والكتابة اليدوية.\n\nلا تقرأ الخدمة أي شيء. ولا تتلقى أي أحداث إمكانية وصول. ولا تستطيع رؤية محتوى الشاشة. وإجراءها الوحيد هو وضع علامة على نافذة لوحة المفاتيح لتمرير اللمسات مباشرة. أما كل لمسة خارج لوحة المفاتيح فتذهب إلى قارئ الشاشة كالمعتاد.</string>
+<string name="system_buttons_service_label">أزرار نظام WM Keyboard</string>
+<string name="system_buttons_service_summary">يتيح لأداة لقطة الشاشة والزر العائم التقاط لقطة شاشة، أو الرجوع أو الذهاب إلى الشاشة الرئيسية، أو فتح التطبيقات الأخيرة، أو درج التطبيقات، أو الإشعارات، أو الإعدادات السريعة، أو قائمة الطاقة، أو قفل الشاشة</string>
+<string name="system_buttons_service_description">عندما تضغط أداة لقطة الشاشة في WM Keyboard، أو إجراء زر عائم مضبوط على أحد أزرار نظام Android، تضغط هذه الخدمة ذلك الزر نيابة عنك: لقطة شاشة، أو رجوع، أو الشاشة الرئيسية، أو التطبيقات الأخيرة، أو درج التطبيقات، أو لوحة الإشعارات، أو الإعدادات السريعة، أو قائمة الطاقة، أو قفل الشاشة. وهي الأزرار نفسها التي توفرها أدوات التنقل ولوحة الإشعارات ومفتاح الطاقة في Android نفسه.\n\nوإذا فعّلت «البقاء مع لوحات المفاتيح الأخرى»، فستُظهر أيضًا الزر العائم أثناء استخدام لوحة مفاتيح أخرى، ويمكن أن يجعل الضغط عليه WM Keyboard لوحة مفاتيحك من جديد.\n\nلا تفعل الخدمة أي شيء في أي وقت آخر. فهي لا تقرأ الشاشة، ولا تراقب ما تكتبه، ولا تحتفظ بأي شيء.</string>
+<string name="touch_mouse_service_label">فأرة اللمس في WM Keyboard</string>
+<string name="touch_mouse_service_summary">يتيح لوضع الفأرة في أداة لوحة اللمس النقر والتمرير والسحب حيث يوجد مؤشرها</string>
+<string name="touch_mouse_service_description">عندما تكون أداة لوحة اللمس في وضع الفأرة وتنقر عليها أو تمرر أو تسحب، تلمس هذه الخدمة الشاشة حيث يوجد مؤشر لوحة المفاتيح: نقرة للنقر، وضغطة مطولة للنقر بزر الفأرة الأيمن، ومسحة للتمرير، ولمسة مستمرة للسحب.\n\nلا تفعل الخدمة أي شيء في أي وقت آخر. فهي لا تقرأ الشاشة، ولا تراقب ما تكتبه، ولا تحتفظ بأي شيء.</string>
+<string name="combined_accessibility_service_label">WM Keyboard</string>
+<string name="combined_accessibility_service_summary">يُبقي إيماءات لوحة المفاتيح عاملة مع قارئ الشاشة، ويتيح للزر العائم ومشغّل التطبيقات وأداة لوحة اللمس استخدام الميزات المدرجة أدناه</string>
+<string name="combined_accessibility_service_description">تقوم هذه الخدمة الواحدة بعمل خدمات إمكانية الوصول الخمس المنفصلة في WM Keyboard. ويعمل كل جزء فقط عندما تستخدم ميزته.\n\n• الإيماءات: تضع علامة على نافذة لوحة المفاتيح لتمرير اللمسات مباشرة أثناء تشغيل قارئ الشاشة.\n• اسأل الذكاء الاصطناعي، والبحث، وترجمة الشاشة: تقرأ النص الظاهر على الشاشة مرة واحدة عندما تستخدمها من الزر العائم. وترسل «ترجمة الشاشة» ذلك النص إلى خدمات الترجمة لديك، باستثناء الموجودة على هاتفك. ويتم تخطي حقول كلمة المرور.\n• تقسيم الشاشة: تضغط مفتاح تقسيم الشاشة في Android عندما تفتح تطبيقًا في وضع تقسيم الشاشة من مشغّل التطبيقات.\n• أزرار النظام: تضغط لقطة الشاشة أو الرجوع أو الشاشة الرئيسية أو التطبيقات الأخيرة وأزرار النظام الأخرى عندما تضغط الأداة أو إجراء الزر العائم المخصص لأحدها.\n• فأرة اللمس: تلمس الشاشة حيث يوجد مؤشر أداة لوحة اللمس أثناء النقر أو التمرير أو السحب في وضع الفأرة.\n\nلا تفعل أي شيء في أي وقت آخر، ولا تراقب ما تكتبه، ولا تحتفظ بأي شيء. ولمنح لوحة المفاتيح بعض هذه الصلاحيات فقط، أوقف تشغيل «إدخال إمكانية وصول واحد» في الخصوصية › الأذونات في WM Keyboard.</string>
+<string name="split_screen_helper_service_label">تقسيم الشاشة في WM Keyboard</string>
+<string name="split_screen_helper_service_summary">يتيح لمشغّل التطبيقات فتح التطبيقات في وضع تقسيم الشاشة على الهواتف التي يفتحها فيها بملء الشاشة لولا ذلك</string>
+<string name="split_screen_helper_service_description">عندما تفتح تطبيقًا في وضع تقسيم الشاشة من مشغّل تطبيقات WM Keyboard، أو تفتح زوجًا لتقسيم الشاشة، تضغط هذه الخدمة مفتاح تقسيم الشاشة في Android، وهو نفسه الموجود في قائمة التطبيقات الأخيرة. ثم يُفتح التطبيق في النصف الشاغر.\n\nوقبل الضغط عليه، تتحقق الخدمة مما إذا كان تقسيم الشاشة قائمًا بالفعل، من مواضع نوافذ التطبيقات على الشاشة. وأثناء فتح زوج، تنتظر أيضًا ظهور نافذة التطبيق الأول، باسمه فقط. ولا تقرأ أبدًا ما في أي نافذة. ولا تفعل أي شيء في أي وقت آخر، ولا تراقب ما تكتبه، ولا تحتفظ بأي شيء.</string>
+<string name="screen_context_service_label">قراءة الشاشة بالذكاء الاصطناعي في WM Keyboard</string>
+<string name="screen_context_service_summary">يتيح لميزات «اسأل الذكاء الاصطناعي» و«البحث» و«ترجمة الشاشة» في الزر العائم، ولميزتي رد الذكاء الاصطناعي واقتراحات الذكاء الاصطناعي في لوحة المفاتيح، قراءة النص الظاهر على الشاشة عندما تستخدمها</string>
+<string name="screen_context_service_description">عندما تضغط «اسأل الذكاء الاصطناعي» على الزر العائم في WM Keyboard، تقرأ هذه الخدمة نص التطبيق الظاهر على الشاشة مرة واحدة وتضعه في محادثة ذكاء اصطناعي جديدة، حيث تراه قبل إرسال أي شيء. وعندما تستخدم «البحث» على الزر العائم وتنقر كلمة، تقرأ النص أسفل إصبعك مرة واحدة وتبحث عن تلك الكلمة في قواميسك. وعندما تضغط «ترجمة الشاشة» على الزر العائم، تقرأ النص الظاهر على الشاشة مرة واحدة، مع موضعه، ويرسل WM Keyboard ذلك النص إلى الخدمات التي فعّلتها في أداة الترجمة لديه، دون أن يعرضه عليك أولًا، ويرسم الترجمات فوقه. ومع مترجم يعمل على الجهاز يبقى النص على الهاتف. وعندما تفتح أداة رد الذكاء الاصطناعي على لوحة المفاتيح، أو تضغط «قراءة المحادثة» فيها، تقرأ الرسائل الظاهرة على الشاشة مرة واحدة، مع مواضعها، وتدرجها في اللوحة، حيث تراها قبل إرسال أي شيء. وإذا فعّلت «استخدام المحادثة الظاهرة على الشاشة لاقتراحات الذكاء الاصطناعي»، فستقرأ أيضًا الرسائل فوق لوحة المفاتيح عندما تفتح حقل نص، وعندما يصبح الحقل فارغًا من جديد بعد الإرسال، ومرة كل 20 ثانية على الأكثر أثناء الكتابة، وتذهب آخر تلك الرسائل مع كل طلب اقتراح إلى مزوّد الذكاء الاصطناعي لديك.\n\nلا تقرأ أي شيء في أي وقت آخر. ولا تنفذ إجراءات، ولا تراقب ما تكتبه، ولا تحتفظ بأي نسخة. ويتم تخطي النص في حقول كلمة المرور. ويعتمد مكان إرسال المحادثة على مزوّد الذكاء الاصطناعي الذي اخترته في إعدادات WM Keyboard، أو تبقى على الهاتف مع نموذج يعمل على الجهاز.</string>
+<string name="offline_import_native_done">مكتبة الميزات %1$s</string>
+<string name="offline_import_native_label">%1$s · %2$s</string>
+<string name="offline_import_native_archive_label">%1$s، داخل %2$s (استورد الملف كاملًا) · %3$s</string>
+<string name="offline_import_gesture_library_done">مكتبة إيماءات Google. اخترها من الكتابة › الإيماءات › محرك الكتابة بالتمرير لاستخدامها</string>
+<string name="app_language_pack_downloading">جارٍ تنزيل اللغة…</string>
+<string name="app_language_pack_import">لا تستطيع هذه النسخة غير المتصلة تنزيل اللغات. على جهاز آخر، احصل على %1$s من صفحة إصدار هذه النسخة، ثم استورده من الإعدادات › حول › التخزين. وحتى ذلك الحين يبقى التطبيق باللغة الإنجليزية. أو ثبّت النسخة القياسية فوق هذه من صفحة الإصدار نفسها، وهي تنزّله بنفسها. وتبقى إعداداتك وكلماتك المتعلمة.</string>
+<string name="app_language_pack_failed">لم تُنزَّل اللغة. يبقى التطبيق باللغة الإنجليزية. تحقق من الاتصال، ثم اختر اللغة من جديد.</string>
+<plurals name="about_app_language_english_only">
+        <item quantity="zero">نسخة التطبيق هذه التي نزّلتها تحتوي على الإنجليزية فقط. اضغط للحصول على النسخة ذات %1$d لغة إضافية</item>
+        <item quantity="one">نسخة التطبيق هذه التي نزّلتها تحتوي على الإنجليزية فقط. اضغط للحصول على النسخة ذات %1$d لغة إضافية</item>
+        <item quantity="two">نسخة التطبيق هذه التي نزّلتها تحتوي على الإنجليزية فقط. اضغط للحصول على النسخة ذات %1$d لغتين إضافيتين</item>
+        <item quantity="few">نسخة التطبيق هذه التي نزّلتها تحتوي على الإنجليزية فقط. اضغط للحصول على النسخة ذات %1$d لغات إضافية</item>
+        <item quantity="many">نسخة التطبيق هذه التي نزّلتها تحتوي على الإنجليزية فقط. اضغط للحصول على النسخة ذات %1$d لغة إضافية</item>
+        <item quantity="other">نسخة التطبيق هذه التي نزّلتها تحتوي على الإنجليزية فقط. اضغط للحصول على النسخة ذات %1$d لغة إضافية</item>
+    </plurals>
+<plurals name="about_all_languages_dialog_body">
+        <item quantity="zero">ينزّل التطبيق نسخة WM Keyboard ذات %1$d لغة إضافية من GitHub. وهو التطبيق نفسه، لذا يُثبَّت فوق هذا ويحتفظ بإعداداتك وكلماتك وسماتك. وعند اكتمال التنزيل، اضغط «تثبيت». ثم يعاد تشغيل التطبيق ولوحة المفاتيح مرة واحدة.</item>
+        <item quantity="one">ينزّل التطبيق نسخة WM Keyboard ذات %1$d لغة إضافية من GitHub. وهو التطبيق نفسه، لذا يُثبَّت فوق هذا ويحتفظ بإعداداتك وكلماتك وسماتك. وعند اكتمال التنزيل، اضغط «تثبيت». ثم يعاد تشغيل التطبيق ولوحة المفاتيح مرة واحدة.</item>
+        <item quantity="two">ينزّل التطبيق نسخة WM Keyboard ذات %1$d لغتين إضافيتين من GitHub. وهو التطبيق نفسه، لذا يُثبَّت فوق هذا ويحتفظ بإعداداتك وكلماتك وسماتك. وعند اكتمال التنزيل، اضغط «تثبيت». ثم يعاد تشغيل التطبيق ولوحة المفاتيح مرة واحدة.</item>
+        <item quantity="few">ينزّل التطبيق نسخة WM Keyboard ذات %1$d لغات إضافية من GitHub. وهو التطبيق نفسه، لذا يُثبَّت فوق هذا ويحتفظ بإعداداتك وكلماتك وسماتك. وعند اكتمال التنزيل، اضغط «تثبيت». ثم يعاد تشغيل التطبيق ولوحة المفاتيح مرة واحدة.</item>
+        <item quantity="many">ينزّل التطبيق نسخة WM Keyboard ذات %1$d لغة إضافية من GitHub. وهو التطبيق نفسه، لذا يُثبَّت فوق هذا ويحتفظ بإعداداتك وكلماتك وسماتك. وعند اكتمال التنزيل، اضغط «تثبيت». ثم يعاد تشغيل التطبيق ولوحة المفاتيح مرة واحدة.</item>
+        <item quantity="other">ينزّل التطبيق نسخة WM Keyboard ذات %1$d لغة إضافية من GitHub. وهو التطبيق نفسه، لذا يُثبَّت فوق هذا ويحتفظ بإعداداتك وكلماتك وسماتك. وعند اكتمال التنزيل، اضغط «تثبيت». ثم يعاد تشغيل التطبيق ولوحة المفاتيح مرة واحدة.</item>
+    </plurals>
+<string name="about_all_languages_download_subtitle">الإصدار <xliff:g id="version" example="0.5.11">%1$s</xliff:g>، <xliff:g id="size" example="48 MB">%2$s</xliff:g> من GitHub</string>
+<string name="about_all_languages_install_subtitle">يعاد تشغيل التطبيق ولوحة المفاتيح مرة واحدة. وتبقى إعداداتك</string>
+<string name="about_all_languages_retry_subtitle">اضغط للمحاولة من جديد</string>
+<string name="about_bundled_kokoro_used">يقرأ الإنجليزية والإسبانية والفرنسية والإيطالية والبرتغالية البرازيلية والماندرين بصوت عالٍ لميزة «القراءة الراجعة» وأزرار مكبر الصوت، بعد تنزيله</string>
+<string name="supporters_support_title">ادعم WM Keyboard</string>
+<string name="supporters_support_subtitle">ساهم مرة واحدة أو كل شهر على SupportKori. وسينضم اسمك إلى القائمة أدناه.</string>
+<string name="supporters_coffee_button">اشترِ قهوة</string>
+<string name="supporters_member_button">كن عضوًا شهريًا</string>
+<string name="addon_auto_refresh_info">ينشر المستودع قائمة بما يقدمه. وتجلب لوحة المفاتيح تلك القائمة في كل مرة تفتح فيها هذه الشاشة، لذا تظهر السمة أو التخطيط المضاف منذ زيارتك الأخيرة دون أن تفعل أي شيء. وكل قائمة صغيرة، لكن لوحة المفاتيح تجلب قائمة لكل مستودع أضفته. أوقف تشغيل هذا حتى لا يُجلب أي شيء إلى أن تضغط «تحديث». ويجلب «تحديث» دائمًا، مهما قال هذان الإعدادان، لأن الضغط عليه هو الطلب نفسه. وتعرض صفحة السمات وصفحة الرموز التعبيرية وقائمة أصوات المفاتيح إضافات أيضًا. وهي تتبع هذا الإعداد، ولا تجلب قائمة إلا عندما يكون عمر المحفوظة أكثر من ست ساعات. وهذا الإعداد مفعّل افتراضيًا.</string>
+<string name="ask_ai_screen_off">فعّل قراءة الشاشة للسؤال عما هو ظاهر على الشاشة</string>
+<string name="settings_assistant_intro">قل ما تريده من لوحة المفاتيح، مثل \"أستمر في تفعيل الضغطات المطولة عن غير قصد\" أو \"أعدّ وضعًا لكتابة الرموز\". يجد المساعد الإعدادات ويشرحها ويُريك مواضعها. ويمكنه أيضًا اقتراح تغييرات، عدة تغييرات في المرة الواحدة، ولا يتغير أي شيء حتى تضغط «تطبيق».</string>
+<string name="settings_assistant_change_values"><xliff:g id="from" example="300">%1$s</xliff:g> → <xliff:g id="to" example="450">%2$s</xliff:g></string>
+<string-array name="settings_assistant_faq">
+        <item>أستمر في تفعيل الضغطات المطولة عن غير قصد</item>
+        <item>اجعل لوحة المفاتيح أهدأ</item>
+        <item>كيف أفعّل الكتابة بالتمرير؟</item>
+        <item>أوقف اهتزاز المفاتيح</item>
+        <item>اجعل الاهتزاز أقوى</item>
+        <item>أضف صف أرقام في الأعلى</item>
+        <item>اجعل لوحة المفاتيح أطول</item>
+        <item>اجعل المفاتيح أصغر</item>
+        <item>استخدم لوحة المفاتيح بيد واحدة</item>
+        <item>يستمر التصحيح التلقائي في تغيير كلماتي</item>
+        <item>توقف عن كتابة الحرف الأول بحرف كبير</item>
+        <item>توقف عن إضافة مسافة بعد الاقتراح</item>
+        <item>اعرض مزيدًا من الاقتراحات أثناء الكتابة</item>
+        <item>أوقف اقتراحات الكلمات</item>
+        <item>اكتب بلغتين دون التبديل</item>
+        <item>أضف لغة أخرى</item>
+        <item>كيف أبدّل اللغات بسرعة؟</item>
+        <item>أخفِ مفتاح الكرة الأرضية</item>
+        <item>حرّك المؤشر بمسطرة المسافة</item>
+        <item>احذف الكلمات كاملة بسرعة أكبر</item>
+        <item>أضف مفاتيح الأسهم</item>
+        <item>اعرض المفتاح الذي أضغطه بحجم أكبر</item>
+        <item>أوقف النافذة المنبثقة للمفتاح</item>
+        <item>أنشئ سمة داكنة</item>
+        <item>استخدم صورتي الخاصة خلفيةً</item>
+        <item>غيّر خط المفاتيح</item>
+        <item>اجعل زوايا المفاتيح مستديرة</item>
+        <item>طابق لوحة المفاتيح مع ألوان خلفيتي</item>
+        <item>احتفظ بما أنسخه في سجل الحافظة</item>
+        <item>امسح سجل الحافظة</item>
+        <item>امنع لوحة المفاتيح من تعلّم ما أكتبه</item>
+        <item>اكتب بخصوصية دون حفظ أي شيء</item>
+        <item>أضف كلمة إلى قاموسي</item>
+        <item>أزل كلمة يستمر في اقتراحها</item>
+        <item>استورد ملف قاموس</item>
+        <item>أعدّ الكتابة الصوتية</item>
+        <item>اجعل الكتابة الصوتية تعمل دون اتصال</item>
+        <item>أعدّ اختصار نص يتوسع</item>
+        <item>أين إعدادات الرموز التعبيرية؟</item>
+        <item>اعرض اقتراحات الرموز التعبيرية أثناء الكتابة</item>
+        <item>أضف الكاوموجي</item>
+        <item>استخدم حزم ملصقاتي الخاصة</item>
+        <item>ترجم ما أكتبه</item>
+        <item>أعدّ مزوّد ذكاء اصطناعي</item>
+        <item>دع الذكاء الاصطناعي يعيد صياغة رسالتي</item>
+        <item>اقفل الإعدادات ببصمة إصبعي</item>
+        <item>انسخ إعداداتي احتياطيًا</item>
+        <item>انقل إعداداتي إلى هاتف جديد</item>
+        <item>ما سرعة كتابتي؟</item>
+        <item>أوقف إحصاءات الكتابة</item>
+        <item>استخدم بيانات جوال أقل</item>
+        <item>اجعل لوحة المفاتيح عائمة</item>
+        <item>أعدّ لوحة المفاتيح للوحة مفاتيح فعلية</item>
+        <item>غيّر ما يعرضه شريط الأدوات</item>
+        <item>أضف أدوات إلى شريط الأدوات</item>
+        <item>استخدم إعدادًا مختلفًا في تطبيق واحد</item>
+        <item>اجعل لوحة المفاتيح أسهل في القراءة</item>
+        <item>اجعلها تعمل بشكل أفضل مع TalkBack</item>
+        <item>اعرض سرعة كتابتي على مسطرة المسافة</item>
+        <item>فعّل الكتابة بالتمرير بإبهامين</item>
+        <item>اجعل قائمة الضغط المطول تظهر بسرعة أكبر</item>
+        <item>غيّر صوت نقرة المفتاح</item>
+        <item>اكتب البنغالية صوتيًا</item>
+        <item>اكتب الصينية بالبينيين</item>
+        <item>استخدم إدخال النقر والتمرير لليابانية</item>
+        <item>اكتب بخط اليد بدل الكتابة على المفاتيح</item>
+        <item>أعد تعيين إعداد إلى قيمته الافتراضية</item>
+        <item>ثبّت إضافة</item>
+    </string-array>
+<string name="settings_assistant_cloud_notice">تذهب أسئلتك والمحادثة الأخيرة وصفحة الإعدادات التي أتيت منها وقيم الإعدادات التي يقرأها إلى <xliff:g id="provider" example="Claude">%1$s</xliff:g>.</string>
+<string name="backup_word_language_info">أثناء كتابتك بلغة أخرى، تُستبعد كلمة صنّفتها ضمن لغة ما، أو تُعرض بدرجة أقل إذا أضفتها بنفسك. وكتابتها في مكان آخر لا تنقلها.</string>
+<string name="backup_import_note">لا يغيّر استيراد الإعدادات إلا الإعدادات التي يسميها الملف. وتبقى الإعدادات الأخرى كما هي. ويحل القاموس والحافظة والمقتطفات في الملف محل الموجودة على جهازك.</string>
+<string name="backup_frequent_contents_title">ما يدخل في النسخة الاحتياطية المتكررة</string>
+<string name="backup_auto_webdav_needs_https">هذا العنوان ليس https. يرسل التطبيق اسم المستخدم وكلمة المرور مع كل عملية رفع، وعلى عنوان http عادي يمكن لأي شخص على الشبكة قراءتهما، لذا لا يستخدمه التطبيق. وعناوين شبكة Tailscale لديك وعناوين هذا الهاتف هي الاستثناءات. وعلى خادمك الخاص، استخدم https. وتكفي شهادة صنعها الخادم بنفسه: يعرضها التطبيق، وتختار الوثوق بها.</string>
+<string name="backup_auto_dest_sftp" translatable="false">SFTP</string>
+<string name="backup_hub_sync_on">المزامنة مفعّلة</string>
+<string name="backup_smb_share_hint">اسم المشاركة فقط. فبالنسبة إلى \\\\nas\\backups، اكتب backups.</string>
+<string name="backup_git_provider_github" translatable="false">GitHub</string>
+<string name="backup_git_provider_gitlab" translatable="false">GitLab</string>
+<string name="backup_git_provider_gitea" translatable="false">Gitea / Forgejo</string>
+<string name="backup_imap_security_tls" translatable="false">TLS</string>
+<string name="backup_imap_security_starttls" translatable="false">STARTTLS</string>
+<string name="backup_auto_dest_box" translatable="false">Box</string>
+<string name="backup_auto_dest_pcloud" translatable="false">pCloud</string>
+<string name="backup_auto_dest_synology" translatable="false">Synology</string>
+<string name="backup_auto_dest_qnap" translatable="false">QNAP</string>
+<string name="backup_auto_dest_nfs" translatable="false">NFS</string>
+<string name="backup_auto_dest_mega" translatable="false">MEGA</string>
+<string name="backup_auto_dest_icloud" translatable="false">iCloud Drive</string>
+<string name="backup_auto_dest_proton" translatable="false">Proton Drive</string>
+<string name="backup_nas_two_step_sign_in">سجّل الدخول بالرمز</string>
+<string name="clipboard_history_group">السجل</string>
+<string name="clipboard_suggest_group">اقتراحات من العناصر المنسوخة</string>
+<string name="clipboard_swipe_pin_info">افتراضيًا، يحذف المسح في أي اتجاه العنصر المنسوخ. اختر اتجاهًا فيقوم الاتجاهان بأمرين: ذلك الاتجاه يثبّت العنصر أو يلغي تثبيته، فينزلق عائدًا إلى مكانه، والاتجاه الآخر يحذفه. اليسار يحذف واليمين يثبّت، أو اليسار يثبّت واليمين يحذف.</string>
+<string name="clipboard_key_row_info">الصق رابطًا واضغط «إدخال» للانتقال إليه، أو الصق مزيدًا من العناصر المنسوخة مع مسافة أو سطر جديد بينها، دون الرجوع إلى لوحة المفاتيح. ويعيد ABC إلى الحروف. ويذهب الصف أسفل تخطيط اللوحة الخاص بك أيضًا، ما لم يكن في التخطيط مسبقًا مفتاح ABC أو مسافة أو إدخال. ولا يُعرض الصف أثناء تكديس الحافظة فوق المفاتيح. وهذا الإعداد متوقف افتراضيًا.</string>
+<string name="clipboard_entity_icons_info">يعرض كل عنصر منسوخ أيقونة صغيرة لكل نوع جزء موجود فيه: رابط أو رقم هاتف أو رمز. ويبيّن رقم على الأيقونة عددها. اضغط أيقونة لرؤية الأجزاء واختيار أحدها. وتختفي الشرائح فوق السجل أثناء تفعيل هذا، ما لم تفعّل «الاحتفاظ بالشرائح فوق السجل» أيضًا. اضغط مطولًا على عنصر منسوخ واضغط «استخراج» لفعل الشيء نفسه من قائمته.</string>
+<string name="clipboard_screenshots_info">يعرض لقطات الشاشة الأخيرة في لوحة الحافظة بجانب النصوص والصور المنسوخة، لتتمكن من إرسال إحداها فور التقاطها.</string>
+<string name="clipboard_screenshots_text_only">وضع «النص فقط» مفعّل، لذا لا تُضاف لقطات الشاشة</string>
+<string name="clipboard_storage_permission_subtitle">افتح إعدادات النظام لمنح الإذن</string>
+<string name="clipboard_extra_trackers_body">أسماء معلمات الاستعلام التي تُزال من الروابط، إضافةً إلى القائمة المدمجة، اسم واحد في كل سطر. أنهِ الاسم بـ * لإزالة كل معلمة تبدأ به، مثل abc_*. ولإبقاء اسم ما في بعض المواقع، اكتبها بعده مع ! قبل كل موقع، مثل s !wordpress.com !example.org. ولإزالته في بعض المواقع فقط، اكتبها مع @ قبل كل موقع، مثل s @example.com. والسطر الذي يحتوي على مواقع فقط يخص القائمة المدمجة أيضًا: فـ !example.com يترك روابط ذلك الموقع كما هي، و@example.com ينظّف روابط ذلك الموقع دون غيره. يُستخدم هذا في «إزالة أدوات التتبع» في شريط التحديد وفي «إزالة أدوات التتبع من الروابط المنسوخة».</string>
+<string name="clock_alarms_info">تنطبق هذه الإعدادات على كل منبه. ويمكن أن يكون لكل منبه صوته الخاص ومدة غفوته، تُضبط في محرّره، ويمكن منعه من الاهتزاز.</string>
+<string name="community_publish_plugin_desc">شارك <xliff:g id="plugin_name" example="Cipher Tool">%1$s</xliff:g> مع الجميع</string>
+<string name="custombuttons_nav_subtitle">اختصارات تطبيقات أخرى، ومفاتيح تبديل الإعدادات، وصفحات الإعدادات، ونصوص للكتابة، على بُعد نقرة واحدة من المفاتيح</string>
+<string name="custombuttons_screen_shell_banner">المعروض هو الشاشات التي يمكن لأي تطبيق فتحها. ومع Shizuku أو الروت، تُعرض أيضًا الشاشات التي يحتفظ بها التطبيق لنفسه.</string>
+<string name="custombuttons_screen_shell_action">إعداد</string>
+<string name="custombuttons_screen_root_banner">يفتح Shizuku الشاشات التي تطلب إذنًا. أما الشاشات التي لا يشاركها التطبيق إطلاقًا فتحتاج إلى الروت: فعّل «استخدام الروت» لعرضها.</string>
+<string name="datasaver_offline_fallback_info">تحتاج الكتابة الصوتية بخادم تفريغ، وإجراءات الذكاء الاصطناعي بمزوّد سحابي أو خادم، والترجمة بالمحرك عبر الإنترنت، كلها إلى اتصال. وعند تفعيل هذا الإعداد، تستخدم كل ميزة النموذج الذي نزّلته على الجهاز عندما لا يكون الهاتف متصلًا، أو عندما لا يردّ الخادم. تستخدم الكتابة الصوتية نموذجًا منزّلًا للغتك، أو الكتابة الصوتية في هاتفك إن لم يوجد؛ ويختار خيار «المحرك على الجهاز للرجوع إليه» في شاشة الكتابة الصوتية أيّهما يُستخدم. وتستخدم إجراءات الذكاء الاصطناعي نموذج الذكاء الاصطناعي على جهازك. وتستخدم الترجمة اللغات المنزّلة على الجهاز. وتظهر رسالة قصيرة عندما تنتقل لوحة المفاتيح إلى النموذج على الجهاز. وتعرض الترجمة أيضًا \"على الجهاز، دون اتصال\" بجانب النتيجة. ولا يتغير شيء للميزة التي لا يوجد لها نموذج منزّل، ولا يتغير شيء ما دام الاتصال يعمل.</string>
+<string name="floating_button_pick_group_system">أزرار النظام</string>
+<string name="floating_button_pick_system_subtitle">يضغط زر Android نفسه نيابةً عنك</string>
+<string name="floating_button_pick_system_off_title">تفعيل أزرار النظام</string>
+<string name="floating_button_pick_system_off_subtitle">يحتاج الرجوع والشاشة الرئيسية والتطبيقات الأخيرة ودرج التطبيقات والإشعارات والإعدادات السريعة وقائمة الطاقة وقفل الشاشة إلى خدمة أزرار النظام. انقر لمعرفة ما تفعله</string>
+<string name="fonts_axes_preview_title">معاينة</string>
+<string name="fonts_axes_reset_axis_desc">إعادة تعيين <xliff:g id="axis" example="Weight">%1$s</xliff:g></string>
+<string name="foreign_keyboard_heliboard" translatable="false">HeliBoard</string>
+<string name="foreign_keyboard_leantype" translatable="false">LeanType</string>
+<string name="foreign_keyboard_futo" translatable="false">FUTO Keyboard</string>
+<string name="foreign_keyboard_florisboard" translatable="false">FlorisBoard</string>
+<string name="foreign_keyboard_cleverkeys" translatable="false">CleverKeys</string>
+<string name="foreign_keyboard_anysoftkeyboard" translatable="false">AnySoftKeyboard</string>
+<string name="foreign_keyboard_kinetica" translatable="false">Kinetica</string>
+<string name="gallery_access_full">يمكن للوحة المفاتيح عرض جميع صورك ومقاطع الفيديو الخاصة بك.</string>
+<string name="gallery_access_partial">يمكن للوحة المفاتيح عرض الصور التي اخترتها فقط. اسمح مجددًا لاختيار المزيد.</string>
+<string name="gallery_access_none">غير مسموح. تفتح الأداة منتقي النظام بدلًا من ذلك.</string>
+<string name="gallery_access_allow">السماح</string>
+<string name="gallery_access_change">تغيير</string>
+<string name="gallery_browse_group">التصفح</string>
+<string name="gallery_tap_info">ما الذي تفعله النقرة على صورة في المعرض. خيار «فتحها بالحجم الكامل» يعرض الصورة بحجم كبير، حيث يمكنك تحريرها أو إرسالها. وخيار «تحديدها» يضيف الصورة إلى الصور التي توشك على إرسالها. أما علامة التحديد الدائرية في زاوية الصورة فتحدّدها دائمًا، مهما كان هذا الإعداد. والافتراضي هو «فتحها بالحجم الكامل».</string>
+<string name="gallery_tap_open">فتحها بالحجم الكامل</string>
+<string name="gallery_tap_select">تحديدها</string>
+<string name="gallery_columns_info">عدد الصور التي يعرضها المعرض في كل صف. الأعمدة الأكثر تعرض صورًا أكثر في وقت واحد، كل منها أصغر. والقرص على الشبكة يغيّر الإعداد نفسه. والافتراضي هو 4.</string>
+<string name="gallery_camera_tile_info">يضيف مربعًا في بداية شبكة المعرض يفتح أداة الكاميرا، لتتمكن من التقاط صورة جديدة وإرسالها. هذا الإعداد مفعّل افتراضيًا.</string>
+<string name="gallery_show_videos_info">يعرض مقاطع الفيديو الخاصة بك في المعرض مع الصور. أوقف هذا ليكون المعرض للصور فقط. هذا الإعداد مفعّل افتراضيًا.</string>
+<string name="gallery_scrubber_info">يعرض مقبضًا على الحافة اليمنى للمعرض. والسحب عليه يتنقل بين صورك شهرًا بشهر، وهو أسرع بكثير من التمرير في مكتبة كبيرة. هذا الإعداد مفعّل افتراضيًا.</string>
+<string name="gallery_start_expanded_info">يفتح المعرض بارتفاع الشاشة الكامل. وعند إيقاف هذا، يفتح بارتفاع لوحة المفاتيح، وتسحبه ليطول عند الحاجة إلى مساحة أكبر. هذا الإعداد متوقف افتراضيًا.</string>
+<string name="gallery_remember_album_info">يفتح المعرض على الألبوم الذي اطّلعت عليه أخيرًا. وعند إيقاف هذا، يفتح دائمًا على «الأخيرة». هذا الإعداد مفعّل افتراضيًا.</string>
+<string name="gallery_folders_all">الكل معروض</string>
+<plurals name="gallery_folders_hidden">
+        <item quantity="zero">لا مجلدات مخفية</item>
+        <item quantity="one">مجلد واحد مخفي</item>
+        <item quantity="two">مجلدان مخفيان</item>
+        <item quantity="few">%d مجلدات مخفية</item>
+        <item quantity="many">%d مجلدًا مخفيًا</item>
+        <item quantity="other">%d مجلد مخفي</item>
+    </plurals>
+<string name="gallery_folders_none">لا توجد مجلدات فيها صور يمكن للوحة المفاتيح رؤيتها. اسمح بالوصول إلى الصور أولًا.</string>
+<string name="gallery_folders_row">%1$s (%2$d)</string>
+<string name="gallery_album_sort_info">ترتيب الألبومات في المعرض. الترتيب الافتراضي يضع المجلد الذي فيه أكبر عدد من الصور ومقاطع الفيديو أولًا، ويعرض الألبومات على خادم Immich لديك حسب الاسم. و«الاسم» يرتّب من A إلى Z. و«تاريخ التعديل» يبدأ بالألبوم الذي فيه أحدث تغيير على صورة أو مقطع فيديو. وفي كل ترتيب، تبقى «الأخيرة» و«المفضلة» ومجموعات المعرض الأخرى في الأعلى. والترتيب الافتراضي هو الافتراضي.</string>
+<string name="gallery_album_sort_default">الترتيب الافتراضي</string>
+<string name="gallery_album_sort_name">الاسم</string>
+<string name="gallery_album_sort_date">تاريخ التعديل</string>
+<string name="gallery_haptics_info">يصدر الهاتف نبضة قصيرة في كل مرة تحدّد فيها صورة أو تزيلها من تحديدك.</string>
+<string name="gallery_caption_info">أين يذهب النص الذي تكتبه في شريط إرسال المعرض: في المحادثة قبل الصور، أو بعدها. وخيار «بدون مربع تعليق» يزيل مربع النص من شريط الإرسال. والافتراضي هو «بعد الصور».</string>
+<string name="gallery_caption_after">بعد الصور</string>
+<string name="gallery_caption_before">قبل الصور</string>
+<string name="gallery_caption_off">بدون مربع تعليق</string>
+<string name="gallery_close_after_send_info">بعد إرسال ما حددته، يُغلق المعرض وتعود المفاتيح، لتتمكن من الكتابة فورًا. وعند إيقاف هذا، يبقى المعرض مفتوحًا للإرسال التالي. هذا الإعداد مفعّل افتراضيًا.</string>
+<string name="gallery_save_edited_info">عندما تحرّر صورة قبل إرسالها، تُحفظ نسخة من الصورة المحرّرة أيضًا في معرض هاتفك. وعند إيقاف هذا، تُرسل النسخة المحرّرة فقط. هذا الإعداد متوقف افتراضيًا.</string>
+<string name="gallery_history_info">يتذكّر المعرض الصور التي أرسلتها. فهي تملأ ألبوم «المُرسلة»، والصورة التي أرسلتها من قبل تحمل علامة في الشبكة. ويبقى السجل على هذا الهاتف. ولا يُسجَّل شيء في وضع التصفح المتخفي.</string>
+<string name="gallery_history_clear_confirm">مسح قائمة ما أرسلته من لوحة المفاتيح؟</string>
+<string name="rboard_caption">‏Rboard مجموعة مجتمعية من سمات Gboard. يحصل التطبيق على القائمة من مستودع Rboard على GitHub عند فتح هذه الشاشة، ولا يحصل على حزمة إلا عند الضغط عليها. وتبقى السمات من عمل الأشخاص الذين صنعوها.</string>
+<string name="rboard_list_error">لا يستطيع التطبيق قراءة قائمة Rboard. ربما تغيّر المستودع.</string>
+<string name="rboard_packs_section_title">حزم السمات</string>
+<plurals name="rboard_pack_theme_count">
+        <item quantity="zero">لا سمات</item>
+        <item quantity="one">سمة واحدة</item>
+        <item quantity="two">سمتان</item>
+        <item quantity="few">%1$d سمات</item>
+        <item quantity="many">%1$d سمةً</item>
+        <item quantity="other">%1$d سمة</item>
+    </plurals>
+<string name="rboard_pack_subtitle"><xliff:g id="count" example="10 themes">%1$s</xliff:g>، بواسطة <xliff:g id="author" example="Someone">%2$s</xliff:g></string>
+<string name="rboard_pack_downloading">جارٍ جلب <xliff:g id="pack" example="Gradients">%1$s</xliff:g>…</string>
+<string name="rboard_pack_mismatch">الحزمة التي وصلت ليست الحزمة التي تصفها القائمة، لذا لم يفتحها التطبيق.</string>
+<string name="rboard_pack_empty">لا يستطيع التطبيق قراءة أي سمة في هذه الحزمة.</string>
+<string name="rboard_back_to_list">كل الحزم</string>
+<string name="hardware_shortcuts_tools_group_title">الأدوات</string>
+<string name="hardware_sound_style_info">يأتي «Click» و«Standard» من حزمة أصوات نظام جهازك. وهما يطابقان لوحة المفاتيح الأصلية. فـ«Click» هو نقرة المفتاح الكلاسيكية. و«Standard» هو ضغطة المفتاح الألين في مشروع Android مفتوح المصدر.\n\nأما «Pop» و«Thock» و«Chime» فهي أصوات WMKeyboard. فـ«Pop» فرقعة فقاعة ناعمة. و«Thock» ارتطام سفلي ميكانيكي عميق. و«Chime» جرس صغير. وهذه الثلاثة تبدو نفسها على كل جهاز.\n\nوأسفل هذه توجد الأصوات وحزم الأصوات على جهازك، ثم تلك الموجودة في مستودعات الإضافات. اضغط صوتًا من مستودع لسماعه، واضغط السهم لتثبيته.</string>
+<string name="hardware_sound_volume_info">مدى ارتفاع أصوات المفاتيح، كنسبة من مستوى صوت المنزلق الذي تتبعه. فعند 50%% يُشغَّل صوت المفتاح بنصف ذلك المستوى، وعند 100%% بارتفاع ملفه نفسه. وبعد 100%%، حتى 200%%، يُشغَّل بارتفاع أعلى من ملفه، للأصوات التي سُجّلت بهدوء زائد؛ وتُخفَّف الأجزاء الأعلى صوتًا بدلًا من قطعها. والافتراضي هو 50%%.</string>
+<string name="hardware_sound_pack_variants_and_roles">%1$s &#8226; أصوات منفصلة لـ%2$s</string>
+<string name="ha_banner_action_sign_in">تسجيل الدخول</string>
+<string name="ha_find_subtitle">انقر على أحدها لاستخدام عنوانه</string>
+<string name="ha_sign_in_title">تسجيل الدخول باستخدام Home Assistant</string>
+<string name="gh_choose_subtitle">تسألك شاشة Google نفسها عن الحساب والمنزل اللذين تختارهما، وعن أنواع الأجهزة التي يمكن للوحة المفاتيح رؤيتها. يتطلب ذلك تطبيق Google Home على هذا الهاتف.</string>
+<string name="gh_granted">مُنح الوصول إلى %1$s.</string>
+<string name="gh_module_installing">جارٍ تنزيل جزء Google Home من لوحة المفاتيح. عند اكتماله، ستُفتح هذه الشاشة من جديد، ويمكنك اختيار منزلك.</string>
+<string name="gh_module_failed">لم يتم تنزيل جزء Google Home. تحقق من الاتصال، ثم انقر على «اختيار منزل» من جديد.</string>
+<string name="ha_entities_hidden_group">مخفية</string>
+<string name="ha_entities_hidden_info">تبقى المربعات المخفية خارج كل علامات التبويب وخارج البحث. انقر على أحدها لإعادته.</string>
+<string name="ha_entities_star">المفضلة</string>
+<string name="kdeconnect_share_failed">تعذر الإرسال</string>
+<string name="keypress_popup_max_duration_title">الحد الأقصى لمدة ظهور المنبثقة</string>
+<string name="keypress_popup_max_duration_subtitle">حدّ يُخفي فقاعة بقيت على الشاشة بسبب التأخير</string>
+<string name="keypress_popup_max_duration_info">تختفي الفقاعة عادةً عند رفع إصبعك. وإذا تأخرت لوحة المفاتيح، وهو ما يحدث غالباً عند إدراج سطر جديد، فقد تفوتها لحظة رفع الإصبع وتبقى الفقاعة على الشاشة.\n\nهذا هو الحد الصارم لعمر الفقاعة، مقيساً من لحظة الضغط. وبعد هذا الوقت تختفي الفقاعة دائماً.\n\nعلى عكس الحد الأدنى، لا يتعلق هذا بالإحساس. فهو موجود فقط للتعافي من رفعٍ فات رصده، لذا أبقِه مرتفعاً ما لم تكن لا تزال ترى فقاعة باقية.</string>
+<string name="keypress_popup_on_key_title">تنبثق المنبثقة من المفتاح</string>
+<string name="keypress_popup_on_key_subtitle">ترتفع الفقاعة من المفتاح الذي تضغطه. وعند إيقافه، تطفو فوق إصبعك</string>
+<string name="keypress_popup_height_info">هذا هو ارتفاع فقاعة الحرف. عند تفعيل \"تنبثق المنبثقة من المفتاح\"، تقيسه لوحة المفاتيح من أسفل المفتاح الذي تضغطه. والفقاعة الأطول من المفتاح تتجاوزه إلى الأعلى وتبقى ظاهرة بعد إصبعك.\n\nلكلٍّ من نمطي الفقاعة ارتفاعه الخاص، لأن الفقاعة العائمة تبدأ فوق المفتاح وتحتاج إلى ارتفاع أقل. فعّل \"تنبثق المنبثقة من المفتاح\" أو أوقفه، وسيعرض هذا المنزلق ارتفاع ذلك النمط.</string>
+<string name="keypress_popup_offset_y_info">تجلس الفقاعة العائمة فوق المفتاح الذي تضغطه. وإذا غطّاها إصبعك، فارفع هذه المسافة حتى تتمكن من قراءتها.\n\nينطبق هذا فقط عندما يكون \"تنبثق المنبثقة من المفتاح\" متوقفاً. ففقاعة المفتاح تنبثق من المفتاح نفسه، فلا مسافة لها لضبطها. استخدم \"ارتفاع المنبثقة\" لذلك النمط.</string>
+<string name="keypress_popup_shape_info">هذا هو شكل حدود كل منبثقة ترسمها لوحة المفاتيح: فقاعة الحرف، والمفاتيح البديلة، وقائمة اللغات، والقوائم في اللوحات. الشكلان المستدير والمقطوع فقط يتبعان نصف قطر الزاوية أدناه. أما البقية فتحدد زواياها من المنبثقة نفسها.\n\nقد يحمل المظهر شكله الخاص. وعندما يفعل، يتغلب المظهر على هذا الإعداد.</string>
+<string name="keypress_hold_symbols_info">اكتب رمزاً أسفل حرف، وسيعرضه الضغط المطوّل على ذلك الحرف أولاً، في كل تخطيط، بدلاً من الرمز أو الرقم الذي يضعه التخطيط هناك؛ ويُظهره تلميح الزاوية أيضاً. وعدة رموز تفصلها مسافات تملأ المنبثقة بذلك الترتيب. اترك مربعاً فارغاً للإبقاء على رمز التخطيط نفسه. والمربعات مرتبة بترتيب التخطيط الذي تكتب عليه. تملأ SwiftKey وGboard وSamsung المجموعة التي تستخدمها كلٌّ من تلك اللوحات، وكل رمز في الموضع نفسه على لوحة المفاتيح كما هو عندها.</string>
+<string name="keypress_hold_symbols_number_row_info">ما يحتويه الصف العلوي من الحروف بينما يوجد صف أرقام فوقها، سواء صف الأرقام أو صف يرسمه التخطيط نفسه. المربع المتروك فارغاً يُبقي مربع ذلك الحرف من الصفوف أعلاه. تملأ Gboard هذه المربعات؛ وتُبقي SwiftKey أرقامها هناك، وليس لدى Samsung ما تستبدله.</string>
+<string name="langemoji_emoji_order_reset_desc">إعادة هذه الفئة إلى ترتيب الكتالوج</string>
+<string name="langemoji_emoji_order_preset_unicode" translatable="false">Unicode</string>
+<string name="langemoji_emoji_order_preset_gboard" translatable="false">Gboard</string>
+<string name="langemoji_emoji_order_preset_swiftkey" translatable="false">SwiftKey</string>
+<string name="langemoji_emoji_order_preset_samsung" translatable="false">Samsung Keyboard</string>
+<string name="langemoji_emoji_order_preset_heliboard" translatable="false">HeliBoard</string>
+<plurals name="languages_more_layouts_subtitle">
+        <item quantity="zero">لا تخطيطات إضافية من مشروع Keyman</item>
+        <item quantity="one">%1$d تخطيط إضافي من مشروع Keyman</item>
+        <item quantity="two">تخطيطان إضافيان من مشروع Keyman</item>
+        <item quantity="few">%1$d تخطيطات إضافية من مشروع Keyman</item>
+        <item quantity="many">%1$d تخطيطاً إضافياً من مشروع Keyman</item>
+        <item quantity="other">%1$d تخطيط إضافي من مشروع Keyman</item>
+    </plurals>
+<string name="languages_suggestion_text_size_info">يمنح <xliff:g id="language" example="Chinese">%1$s</xliff:g> حجمها الخاص للكلمات في شريط الاقتراحات، ولصف المرشحات في الصينية واليابانية والكانتونية. وتبقى لغاتك الأخرى بالحجم الموجود في المظهر › شريط الأدوات. استخدمه لخطّ يحتاج إلى نص أكبر للقراءة، مثل خطّ عليه Pinyin فوق الأحرف. وبعد 1.6 ضعف الحجم العادي، لا تكبر الكلمات إلا بقدر ما يسمح به ارتفاع الصف وعرض مساحتها. وللحصول على كلمات أكبر، ارفع ارتفاع شريط الأدوات في التخطيط &amp; الحجم. أعد ضبط الصف ليتبع المظهر › شريط الأدوات من جديد.</string>
+<string name="languages_neural_leads_info">عادةً ما تكتب المسافة ما تتهجاه القواعد الصوتية. وعندما لا يكون ذلك كلمة في قائمة كلمات <xliff:g id="language" example="Bengali">%1$s</xliff:g> أو بين كلماتك الخاصة، ولا يوجد في قائمة التهجئات المعروفة ما يناسب ما كتبته، يسمح هذا بأن تتقدم بدلاً من ذلك أفضل قراءة للنموذج موجودة في قائمة الكلمات، فتكتبها المسافة. وتأتي تهجئة القواعد بعدها مباشرة في الشريط، على بعد نقرة واحدة.
+
+في كلمات الاختبار كتبت المسافة الكلمة الصحيحة مرات أكثر في كل لغة لديها هذا المفتاح: على سبيل المثال 53 كلمة من 100 بدلاً من 25 في البنغالية، و62 بدلاً من 44 في الكانادية، و48 بدلاً من 40 في الهندية. والتكلفة: اسم أو كلمة نادرة تهجّتها القواعد تهجئة صحيحة، لكنها غير موجودة في قائمة الكلمات، قد تخرج كلمة مدرجة تشبهها. أما الكلمات التي تعرفها القائمة فتُترك وشأنها.</string>
+<string name="languages_legacy_font_krutidev" translatable="false">Kruti Dev 010 / DevLys 010</string>
+<string name="languages_legacy_font_bamini" translatable="false">Bamini</string>
+<string name="languages_legacy_font_anmollipi" translatable="false">AnmolLipi / Gurbani Akhar</string>
+<string name="languages_legacy_font_preeti" translatable="false">Preeti</string>
+<string name="languages_legacy_font_chanakya" translatable="false">Walkman Chanakya 905</string>
+<string name="languages_legacy_font_sanskrit99" translatable="false">Sanskrit 99 (Itranslator 99)</string>
+<string name="languages_legacy_font_tscii" translatable="false">TSCII 1.7</string>
+<string name="languages_legacy_font_nudi" translatable="false">Nudi / Baraha (ANSI)</string>
+<string name="languages_legacy_font_mltt" translatable="false">ML-TT (Revathi, Karthika, ML-KV)</string>
+<string name="languages_legacy_font_fml" translatable="false">FML</string>
+<string name="languages_legacy_font_fmabhaya" translatable="false">FM Abhaya (FM fonts)</string>
+<string name="languages_rime_library_missing">تحتاج RIME إلى مكتبتها، نحو <xliff:g id="size" example="2.9 MB">%1$s</xliff:g>. ويكتب المحرك المدمج حتى تصل.</string>
+<string name="languages_mozc_library_missing">تحتاج Mozc إلى مكتبتها، نحو <xliff:g id="size" example="2.9 MB">%1$s</xliff:g>. ويكتب المحرك المدمج حتى تصل.</string>
+<string name="languages_chewing_library_missing">تحتاج Chewing إلى مكتبتها، نحو <xliff:g id="size" example="560 KB">%1$s</xliff:g>. ويكتب المحرك المدمج حتى تصل.</string>
+<string name="layout_editor_move_key_label">نقل المفتاح</string>
+<string name="layout_editor_json_caption">هذا هو التخطيط كما يخزّنه التطبيق. حرّر هنا للوصول إلى أي شيء لا يملك محرر الشبكة عنصر تحكم له. وعندما تفتح هذه الشاشة من جديد، ينسّق التطبيق النص من جديد. فهو يحذف القيم المطابقة للافتراضي، ولا يحتفظ بمسافاتك.</string>
+<string name="layout_editor_json_field_label">JSON التخطيط</string>
+<string name="panel_layout_reset_desc">إعادة ضبط <xliff:g id="panel" example="Emoji panel">%1$s</xliff:g></string>
+<string name="layout_editor_popup_caption">تعرض لوحة المفاتيح المنبثقة بهذا الشكل، والعنصر المميَّز هو ما يكتبه الضغط المطوّل العادي. اضغط عنصراً آخر لوضعه أولاً. ولنقل عنصر، اضغط عليه مطوّلاً ثم اسحبه. ولإخراجه، اسحبه إلى الأسفل فوق «إزالة».</string>
+<string name="layout_editor_multi_caption">اضغط المفاتيح لاختيارها، واضغط أحدها من جديد لإعادته. المفاتيح المتجاورة في صف واحد تتحرك معاً، بالأسهم أو بسحب أحدها، ويمكن تبديل مفتاحين.</string>
+<string name="lookup_settings_tap_subtitle">امنح الزر العائم إجراء «بحث». ويحتاج إلى قراءة الشاشة.</string>
+<string name="lookup_settings_style_subtitle">الكلمة القادمة من قائمة التحديد تحصل دائماً على الورقة</string>
+<string name="lookup_settings_style_info">كيفية عرض تعريف كلمة تنقر عليها. «بجانب الكلمة» يفتح بطاقة صغيرة بجوارها. و«ورقة في الأسفل» يفتح ورقة أكبر من أسفل الشاشة. والكلمة القادمة من قائمة التحديد تحصل دائماً على الورقة.</string>
+<string name="lookup_settings_style_sheet">ورقة في الأسفل</string>
+<string name="lookup_settings_style_popup">بجانب الكلمة</string>
+<string name="models_native_import_where_info">لا يستطيع هذا الإصدار غير المتصل تنزيل المكتبة التي تحتاجها هذه الميزة. احصل على ملفها واستورده في الإعدادات › الخصوصية › مكتبات الميزات. أو ثبّت الإصدار القياسي فوق هذا الإصدار من صفحة الإصدار نفسها، وهو ينزّلها بنفسه. وتبقى إعداداتك وكلماتك المتعلمة.</string>
+<string name="models_llm_import_error_gguf_only">يشغّل هذا الإصدار نماذج GGUF فقط. وملفات LiteRT-LM ‏(.litertlm, .task) تحتاج إلى إصدار Google Play أو GitHub.</string>
+<string name="models_whisper_compute_cpu" translatable="false">CPU</string>
+<string name="models_whisper_compute_gpu" translatable="false">GPU</string>
+<string name="netlog_source_languagetool" translatable="false">LanguageTool</string>
+<string name="netlog_source_smartthings" translatable="false">SmartThings</string>
+<string name="netlog_source_openhab" translatable="false">openHAB</string>
+<string name="netlog_source_switchbot" translatable="false">SwitchBot</string>
+<string name="netlog_source_immich" translatable="false">Immich</string>
+<string name="netlog_source_paperless" translatable="false">Paperless-ngx</string>
+<string name="onboarding_theme_mode_amoled" translatable="false">AMOLED</string>
+<string name="onboarding_keyboard_theme_material_you_label" translatable="false">Material You</string>
+<string name="paperless_group" translatable="false">Paperless-ngx</string>
+<string name="photo_unsplash_key_label">مفتاح وصول Unsplash</string>
+<string name="photo_unsplash_key_hint">احصل على مفتاح مجاني من unsplash.com/developers</string>
+<string name="photo_pexels_key_label">مفتاح API الخاص بـ Pexels</string>
+<string name="photo_pexels_key_hint">احصل على مفتاح مجاني من pexels.com/api</string>
+<string name="photo_reveal_title">إظهار المزيد من الصورة</string>
+<string name="photo_reveal_body">جعل التطبيق المفاتيح ودوائر الأدوات شفافة ليظهر المزيد من الصورة. غيّر ألوان المفاتيح في هذا المظهر لضبط ذلك.</string>
+<string name="photo_rotation_on_subtitle">أوقفه لإظهار صورة المظهر نفسه مجددًا</string>
+<string name="photo_rotation_on_info">تغيّر لوحة المفاتيح صورة خلفيتها تلقائيًا. أوقف هذا الخيار لإظهار صورة كل مظهر نفسه مجددًا. للاحتفاظ بالصورة المعروضة الآن، عيّنها للمظهر من مجموعة صورك.</string>
+<string name="plugins_icons_library_rename">إعادة التسمية</string>
+<string name="privacy_handwriting_status_missing_with_library_sized">لم يُنزَّل بعد. <xliff:g id="model_size" example="25.8 MB">%1$s</xliff:g>، بعد محرك الكتابة اليدوية (<xliff:g id="library_size" example="6.9 MB">%2$s</xliff:g>)، الذي يُنزَّل أولًا</string>
+<string name="privacy_native_downloads_on_subtitle">مفعّل: تنزّل الميزة مكتبتها من GitHub عند استخدامها لأول مرة</string>
+<string name="privacy_native_downloads_off_subtitle">معطّل: تُعلمك الميزات التي تحتاج إلى مكتبة بذلك بدلًا من تنزيلها</string>
+<string name="privacy_native_import_title">مكتبات الميزات</string>
+<string name="privacy_native_import_subtitle">%1$d من %2$d على هذا الهاتف. هذه نسخة تعمل دون اتصال، لذا لا يمكنها تنزيلها: احصل على الملفات على جهاز آخر واستوردها هنا، أو ثبّت النسخة القياسية فوق هذه النسخة</string>
+<string name="privacy_qualcomm_licence_info">يمكن للذكاء الاصطناعي على الجهاز العمل على وحدة NPU في الهاتف، وهي أسرع وتستهلك بطارية أقل. ويتطلب ذلك بيئة تشغيل QNN من Qualcomm، التي توفرها Qualcomm بموجب ترخيصها الخاص. فعّل هذا الخيار لقراءة الترخيص وقبوله وتنزيل بيئة التشغيل من Maven Central. وحتى ذلك الحين، يعمل الذكاء الاصطناعي على الجهاز دون وحدة NPU.</string>
+<string name="privacy_qualcomm_licence_accepted">تم قبول الترخيص. تُنزَّل بيئة تشغيل NPU من Maven Central.</string>
+<string name="privacy_qualcomm_licence_not_accepted">لم يُقبل. لا يمكن للذكاء الاصطناعي على الجهاز استخدام وحدة NPU.</string>
+<string name="privacy_lock_group_title">القفل</string>
+<string name="privacy_lock_subtitle">اطلب بصمتك أو رقم PIN أو كلمة مرور أو نمطًا قبل الشاشات وأزرار الحذف وأدوات لوحة المفاتيح التي تختارها</string>
+<string name="privacy_lock_enabled_info">تطلب لوحة المفاتيح بصمتك، أو رقم PIN أو كلمة المرور أو النمط المضبوط في هذه الشاشة، قبل فتح الشاشات والأدوات التي تحددها أدناه، وقبل تنفيذ أزرار الحذف التي تحددها. وتطلب ذلك مجددًا قبل أن تتمكن من إيقاف هذا الإعداد، حتى لا يستطيع من يمسك هاتفك غير المقفل إيقافه ببساطة.\n\nهذا قفل للشاشات والأدوات، وليس تشفيرًا. فهو لا يغيّر كيفية تخزين أي شيء. وما تزال البيانات نفسها في متناول ملف تصدير الإعدادات، والنسخة الاحتياطية في Android، وحاسوب مفعّل فيه تصحيح أخطاء USB، وهاتف مكسور الحماية (root). أما الكتابة فلا تطلب أي شيء أبدًا. وما يمنعه القفل هو الحالة التي صُمم من أجلها: أن يلتقط شخص هاتفك غير المقفل لنصف دقيقة.\n\nإذا كان القفل يستخدم بصمتك وأزلت كل بصمات الأصابع وقفل الشاشة من هذا الهاتف، فسيتنحى القفل جانبًا وتفتح الشاشات بصورة طبيعية. إذ لن يبقى عندئذ ما يمكن التحقق منه، ويجب ألا تُحجب عن إعداداتك أبدًا. أما رقم PIN أو كلمة المرور أو النمط المضبوط هنا فلا يتنحى أبدًا. وإذا نسيته، فإن خيار «نسيت؟» في ورقته يتيح بدلًا منه استخدام بصمة هذا الهاتف أو قفل شاشته.</string>
+<string name="privacy_lock_relock_info">يفتح تحقق واحد كل الشاشات المقفلة حتى انقضاء هذه المدة. أما الأداة على لوحة المفاتيح فتتبع لوحة المفاتيح بدلًا من ذلك، وتُقفل مجددًا عند إغلاق لوحة المفاتيح. ويطلب زر الحذف التحقق مجددًا دائمًا، مهما كان الوقت منذ إجابتك الأخيرة، لأن هذا التحقق هو الخطوة الأخيرة قبل حذف شيء نهائيًا.</string>
+<string name="privacy_lock_threat_info">يخفي القفل هذه الشاشات والأدوات. وهو لا يشفّر ما تحتويه. وما تزال البيانات نفسها قابلة للقراءة من ملف تصدير الإعدادات، والنسخة الاحتياطية في Android، وحاسوب مفعّل فيه تصحيح أخطاء USB، وهاتف مكسور الحماية (root).</string>
+<string name="privacy_permissions_screen_content_subtitle">اسمح لزر الذكاء الاصطناعي العائم وردّ الذكاء الاصطناعي واقتراحات الذكاء الاصطناعي بقراءة الشاشة عند استخدامها</string>
+<string name="providers_edit">تعديل</string>
+<string name="providers_type_new_server">إضافة خادم آخر</string>
+<string name="providers_tag_separator" translatable="false">" · "</string>
+<string name="rows_snippet_expansions_body">الأول هو الافتراضي. أضف المزيد وستعرض لوحة المفاتيح كلها في شريط الاقتراحات.</string>
+<string-array name="search_word_groups">
+        <item>لمسي اهتزاز اهتزازات هزاز ارتجاف رجّة</item>
+        <item>صوت أصوات صوتيات مستوى الصوت صفير عالٍ كتم صامت</item>
+        <item>ضغط نقر نقرات لمس ضرب</item>
+        <item>لون ألوان ملوّن</item>
+        <item>داكن ليلي amoled oled</item>
+        <item>فاتح نهاري ساطع</item>
+        <item>خلفية ورق حائط</item>
+        <item>صورة صور</item>
+        <item>خط خطوط طباعة حروف</item>
+        <item>انزلاق تمرير إيماءة إيماءات تتبع</item>
+        <item>تصحيح تلقائي تصحيح تدقيق إملائي إملاء خطأ أخطاء</item>
+        <item>اقتراح اقتراحات تنبؤ تنبؤات إكمال تلقائي مرشحات</item>
+        <item>رمز تعبيري رموز تعبيرية وجه وجوه</item>
+        <item>حافظة نسخ لصق قصاصات</item>
+        <item>مقتطف مقتطفات اختصار اختصارات ماكرو توسعة عبارة عبارات</item>
+        <item>قاموس قواميس قائمة كلمات معجم مفردات</item>
+        <item>لغة لغات محلية إعدادات محلية</item>
+        <item>تخطيط تخطيطات خريطة مفاتيح qwerty azerty dvorak colemak</item>
+        <item>رقم أرقام رقمي عدد أعداد خانة خانات</item>
+        <item>رمز رموز علامات ترقيم</item>
+        <item>خفي خاص خصوصية مجهول</item>
+        <item>نسخة احتياطية نسخ احتياطي استعادة تصدير استيراد ترحيل نقل</item>
+        <item>صوت كلام إملاء صوتي ميكروفون تحدث منطوق نسخ صوتي</item>
+        <item>إمكانية الوصول talkback قارئ شاشة</item>
+        <item>مؤشر</item>
+        <item>حذف مسح إزالة مسافة للخلف</item>
+        <item>مسافة شريط المسافة</item>
+        <item>أحرف كبيرة حرف كبير تكبير</item>
+        <item>نافذة منبثقة نوافذ منبثقة فقاعة</item>
+        <item>ذكاء اصطناعي llm gpt chatgpt claude gemini روبوت محادثة مساعد</item>
+        <item>رمز تحقق otp 2fa تحقق</item>
+        <item>طاقة بطارية</item>
+        <item>كتابة يدوية قلم حبر خربشة</item>
+        <item>آلة حاسبة حساب رياضيات</item>
+        <item>مصباح كشاف إضاءة</item>
+        <item>عملة مال صرف تحويل</item>
+        <item>كلمة مرور كلمات مرور عبارة مرور</item>
+        <item>qr رمز شريطي باركود</item>
+        <item>إضافة إضافات ملحق ملحقات امتداد امتدادات</item>
+        <item>قواعد تدقيق لغوي مراجعة</item>
+        <item>حركة حركات انتقال انتقالات رسوم متحركة</item>
+        <item>نصف قطر زاوية زوايا مستدير دائري</item>
+        <item>فجوة فجوات تباعد حشو هامش</item>
+        <item>شفافية عتامة ألفا شبه شفاف</item>
+        <item>حجم أحجام مقياس تكبير</item>
+        <item>شريط أدوات صندوق أدوات</item>
+        <item>ملصق ملصقات</item>
+        <item>gif صور متحركة</item>
+        <item>تفعيل تعطيل تشغيل إيقاف</item>
+        <item>إخفاء إظهار عرض رؤية</item>
+        <item>لوحة مفاتيح ime</item>
+        <item>تحديث تحديثات ترقية إصدار</item>
+        <item>بحث ابحث</item>
+        <item>ترجمة مترجم</item>
+        <item>إشعار إشعارات تنبيهات</item>
+        <item>جهة اتصال جهات اتصال دفتر عناوين</item>
+        <item>أثر مسار ذيل</item>
+        <item>حساس كلمة مرور سري</item>
+        <item>مسيء شتيمة شتائم سباب بذيء فاحش وقح</item>
+        <item>ضغط مطوّل طويل</item>
+    </string-array>
+<string name="search_kw_servers">مرآة مستضاف ذاتيًا وكيل مثيل نقطة نهاية forgejo codeberg gitea gitlab مربوط</string>
+<string name="servers_group_title">الخادم</string>
+<string name="servers_group_info">العنوان الذي تتصل منه لوحة المفاتيح بهذه الخدمة. اتركه فارغًا لاستخدام خادم الخدمة نفسه. ويوجد الإعداد نفسه أيضًا في «متقدم › الخوادم».</string>
+<string name="servers_mwmbl" translatable="false">Mwmbl</string>
+<string name="servers_wiby" translatable="false">Wiby</string>
+<string name="servers_marginalia" translatable="false">Marginalia Search</string>
+<string name="servers_openverse" translatable="false">Openverse</string>
+<string name="servers_gifcities" translatable="false">GifCities</string>
+<string name="servers_audd" translatable="false">AudD</string>
+<string name="servers_audiotag" translatable="false">AudioTag</string>
+<string name="settings_hidden_rows_info">يترك عمق الإعدادات بعض الإعدادات خارج كل صفحة. وعند تفعيل هذا الخيار، تنتهي المجموعة التي فيها إعدادات مخفية بصف يبين عددها، والنقر عليه يظهرها في مكانها. وعند إيقافه، لا تترك الإعدادات المخفية أي أثر، ويكون البحث هو وسيلة العثور عليها. هذا الإعداد مفعّل افتراضيًا.</string>
+<string name="shell_debug_log_diagnostic_title">نسخة تشخيصية</string>
+<string name="shell_debug_log_diagnostic_body">تُظهر هذه النسخة تقرير الأعطال على الشاشة. وهي لا تُظهر مربع حوار Android \"توقف التطبيق\". ويمكنك عندئذ نسخ تتبع العطل من جهاز لا يتصل بحاسوب.</string>
+<string name="shell_access_group_title">Shizuku أو root</string>
+<string name="shell_access_group_info">مع تشغيل Shizuku، أو root، تستطيع لوحة المفاتيح منح نفسها ما كنت ستفعّله لولا ذلك شاشة بعد شاشة في إعدادات النظام. وتظهر كل منحة هناك كالمعتاد وتُسحب من هناك. ولا يعمل أي شيء هنا حتى تفعّله.</string>
+<string name="shell_access_enabled_subtitle">منح بنقرة واحدة أدناه، وقراءة المحادثة لردّ الذكاء الاصطناعي</string>
+<string name="shell_access_enabled_info">يتيح للوحة المفاتيح استخدام Shizuku أو root للميزات أدناه. وبه، يُمنح الإذن الذي يتطلب عادة زيارة إعدادات النظام بنقرة واحدة، ويستطيع ردّ الذكاء الاصطناعي قراءة المحادثة على الشاشة. ولا يُستخدم هذا الوصول إلا لما تفعّله الصفوف أدناه.</string>
+<string name="shell_access_default_keyboard_subtitle">يفعّل WM Keyboard في قائمة لوحات المفاتيح ويبدّل إليها</string>
+<string name="shell_access_grant_permissions_subtitle">الميكروفون والكاميرا وجهات الاتصال وبقيتها دفعة واحدة، دون مطالبة لكل منها</string>
+<string name="shell_access_notification_access_subtitle">لرموز الاستخدام مرة واحدة على شريط الاقتراحات وعناصر التحكم في الوسائط</string>
+<string name="shell_access_sensitive_codes_subtitle">يخفي Android 15 والإصدارات الأحدث رموز الاستخدام مرة واحدة في الإشعارات عن لوحة المفاتيح. ويتيح هذا لها قراءتها لشريحة الرمز</string>
+<string name="shell_access_screen_content_subtitle">يفعّل خدمة إمكانية الوصول التي يقرأ بها زر الذكاء الاصطناعي العائم الشاشة</string>
+<string name="shell_access_secure_settings_subtitle">يتيح لمشغّل التطبيقات تغيير النوافذ الحرة دون shell في كل مرة</string>
+<string name="shell_access_spell_checker_subtitle">يجعل مدقق إملاء WM Keyboard هو الذي يستخدمه كل تطبيق</string>
+<string name="shell_access_reply_screen_subtitle">عند فتح لوحة الرد، تُضاف الرسائل المعروضة على الشاشة، رسائلك على اليمين ورسائلهم على اليسار</string>
+<string name="shell_access_reply_screen_info">عند فتح لوحة ردّ الذكاء الاصطناعي، تقرأ لوحة المفاتيح الرسائل المعروضة على الشاشة وتعطيها للنموذج، رسائلك على اليمين ورسائلهم على اليسار. فيناسب الرد المحادثة عندئذ. وتذهب الرسائل إلى مزود الذكاء الاصطناعي الذي تستخدمه.</string>
+<string name="shell_access_result_done">تم</string>
+<string name="shell_access_capture_subtitle">تحصل OCR والترجمة وردّ الذكاء الاصطناعي على زر يقرأ الشاشة فوق لوحة المفاتيح، دون مطالبة بتسجيل الشاشة</string>
+<string name="shell_access_capture_info">يمنح OCR والترجمة وردّ الذكاء الاصطناعي زرًا يقرأ الشاشة فوق لوحة المفاتيح. ودون Shizuku أو root، يعرض Android مطالبة بتسجيل الشاشة في كل مرة. ومعهما، لا تظهر أي مطالبة.</string>
+<string name="shell_access_result_partial">تم منح %1$d من %2$d. رفض Android البقية، مثل إذن يعرّفه تطبيق ثُبّت بعد لوحة المفاتيح.</string>
+<string name="shell_access_result_failed">رفض Android. تحقق من Shizuku أو مدير root لديك.</string>
+<string name="shell_access_result_refused">رفض Android: %1$s</string>
+<string name="shell_access_result_not_started">يسمح Shizuku أو Sui للوحة المفاتيح، لكنه لم ينفّذ الأمر. أعد تشغيل الهاتف، أو فعّل «استخدام root».</string>
+<string name="shell_access_result_no_access">شغّل Shizuku واسمح للوحة المفاتيح، أو فعّل root، أولًا</string>
+<string name="statistics_value_none" translatable="false">—</string>
+<string name="feature_libraries_first_sized_line">ينزّل أيضًا المكتبة التي تشغّله (<xliff:g id="size" example="6.9 MB">%1$s</xliff:g>)</string>
+<string name="theme_import_futo_action" translatable="false">FUTO</string>
+<string name="theme_import_clink_action" translatable="false">Clink</string>
+<string name="theme_import_kinetica_action" translatable="false">Kinetica</string>
+<string name="theme_import_kyng_action" translatable="false">Kyng</string>
+<string name="theme_glass_fallback_body">أدنى عتامة تُرسم بها اللوحة عندما لا يستطيع الهاتف التمويه خلفها: Android أقدم، أو موفّر البطارية، أو لوحة المفاتيح العائمة. صُنعت المفاتيح فوق تمويه، وهذا يبقيها مقروءة دونه. وتستخدمه النوافذ المنبثقة والقوائم الزجاجية أيضًا ما دامت المفاتيح خلفها غير مموّهة.</string>
+<string name="todo_due_change_action">تغيير التاريخ</string>
+<string name="toolai_ai_provider_title">المزوّد</string>
+<string name="toolai_ai_anthropic_group_title" translatable="false">Claude (Anthropic)</string>
+<string name="toolai_ai_openai_group_title" translatable="false">OpenAI</string>
+<string name="toolai_ai_gemini_group_title" translatable="false">Gemini (Google)</string>
+<string name="toolai_ai_ollama_group_title">خادم Ollama</string>
+<string name="toolai_ai_lm_studio_group_title">خادم LM Studio</string>
+<string name="toolai_ai_xai_group_title" translatable="false">Grok (xAI)</string>
+<string name="toolai_ai_deepseek_group_title" translatable="false">DeepSeek</string>
+<string name="toolai_ai_brave_group_title" translatable="false">Brave Answers</string>
+<string name="toolai_ai_compatible_group_title">خدمة أخرى</string>
+<string name="toolai_ai_anthropic_key_label">مفتاح API الخاص بـ Anthropic</string>
+<string name="toolai_ai_openai_key_label">مفتاح API الخاص بـ OpenAI</string>
+<string name="toolai_ai_gemini_key_label">مفتاح API الخاص بـ Gemini</string>
+<string name="toolai_ai_anthropic_key_hint">احصل على المفتاح من console.anthropic.com في صفحة مفاتيح API</string>
+<string name="toolai_ai_openai_key_hint">احصل على المفتاح من platform.openai.com في صفحة مفاتيح API</string>
+<string name="toolai_ai_gemini_key_hint">احصل على مفتاح مجاني من aistudio.google.com</string>
+<string name="toolai_ai_xai_key_label">مفتاح API الخاص بـ xAI</string>
+<string name="toolai_ai_xai_key_hint">احصل على المفتاح من console.x.ai في صفحة مفاتيح API</string>
+<string name="toolai_ai_deepseek_key_label">مفتاح API الخاص بـ DeepSeek</string>
+<string name="toolai_ai_deepseek_key_hint">احصل على المفتاح من platform.deepseek.com في صفحة مفاتيح API</string>
+<string name="toolai_ai_brave_key_label">مفتاح API الخاص بـ Brave</string>
+<string name="toolai_ai_brave_key_hint">احصل على المفتاح من api-dashboard.search.brave.com. ويحتاج المفتاح إلى خطة Answers</string>
+<string name="toolai_ai_brave_key_search_hint">اترك هذا فارغاً لاستخدام مفتاح أداة البحث على الويب</string>
+<string name="toolai_ai_compatible_key_label">مفتاح API</string>
+<string name="toolai_ai_compatible_key_hint">اترك هذا فارغاً إذا كانت الخدمة لا تحتاج إلى مفتاح</string>
+<string name="toolai_ai_compatible_url_label">عنوان الخدمة</string>
+<string name="toolai_ai_compatible_url_hint">مثال: https://openrouter.ai/api/v1. ويضيف التطبيق /chat/completions في النهاية.</string>
+<string name="toolai_ai_brave_info">يبحث Brave في الويب قبل كتابة كل إجابة، لذا فهو مناسب للأسئلة المتعلقة بالحقائق والأحداث الأخيرة. ويحتاج مفتاحك إلى خطة Answers. فالمفتاح الذي لديه خطة Search فقط لا يعمل. ولا يقبل Brave سوى رسالة واحدة، لذا يرسل التطبيق التعليمات والمحادثة السابقة مع نصك.</string>
+<string name="toolai_ai_compatible_info">استخدم هذا لخدمة لها شكل الطلب نفسه الخاص بـ OpenAI، مثل OpenRouter أو Groq أو Together أو Mistral. ويبقى عنوان HTTP العادي داخل شبكتك، لذا أبقِ الخادم على شبكة تثق بها.</string>
+<string name="toolai_ai_model_label">النموذج</string>
+<string name="toolai_ai_server_address_label">عنوان الخادم</string>
+<string name="toolai_ai_ollama_url_hint">مثال: http://192.168.0.10:11434. استخدم عنوان شبكة حاسوبك.</string>
+<string name="toolai_ai_lm_studio_url_hint">مثال: http://192.168.0.10:1234. شغّل الخادم المحلي في LM Studio.</string>
+<string name="toolai_ai_local_server_info">شغّل Ollama باستخدام OLLAMA_HOST=0.0.0.0 حتى يتمكن جهازك من الوصول إليه. وفي LM Studio، فعّل \"serve on local network\". وتبقى حركة HTTP العادية داخل شبكتك.</string>
+<string name="toolai_strip_suggest_info">لا يسأل التطبيق أبداً في حقل كلمة مرور، أو في حقل يعطّل الاقتراحات، أو في وضع التصفح المتخفي. وكل توقف بعد كلمة هو طلب واحد، وضغطة مفتاح جديدة تلغيه. انقر الاقتراح لإدراجه، أو مرّر إصبعك عليه لإدراج كلمة واحدة في كل مرة. واضغط مطوّلاً لإخفاء اقتراحات الذكاء الاصطناعي حتى تنتقل إلى حقل مختلف.</string>
+<string name="toolai_strip_suggest_chat_info">تقرأ خدمة قراءة الشاشة الرسائل الموجودة فوق لوحة المفاتيح عند فتح حقل نصي، وعندما يصبح الحقل فارغاً مجدداً بعد إرسال رسالة، وكل 20 ثانية كحد أقصى أثناء الكتابة. وتصل مع كل طلب آخر 10 رسائل كحد أقصى، أي نحو 1,200 حرف، موسومة بأنها لك أو لشخص آخر بحسب جانب الشاشة الذي تظهر فيه. وتُستبعد الأوقات والشريط العلوي وأي شيء يبدو ككلمة مرور، ولا يُحتفظ بشيء بعد مغادرة الحقل. شغّل الخدمة من الخصوصية، الأذونات. وهي معطّلة افتراضياً.</string>
+<string name="toolai_ai_builtin_info">يتيح «تشغيل» للنموذج استخدام أداة كلما احتاج إليها. ويعرض «السؤال» كل طلب أولاً، مع ما سيرسله، فتسمح به أو لا. ويُبقي «إيقاف» الأداة بعيدة عن متناول النموذج. وتُوصف كل أداة مشغّلة للنموذج في كل طلب، ما يكلّف قليلاً في كل مرة، ونموذج صغير على جهازك يتعامل على أفضل وجه مع عدد قليل منها فقط.</string>
+<string name="toolai_ai_mcp_transport_http_label" translatable="false">Streamable HTTP</string>
+<string name="toolai_ai_mcp_transport_sse_label" translatable="false">SSE</string>
+<string name="toolai_ai_mcp_header_name_hint" translatable="false">Authorization</string>
+<string name="toolai_ai_mcp_header_value_hint" translatable="false">Bearer …</string>
+<string name="toolai_api_key_builtin_hint">هذا الحقل فارغ. يستخدم التطبيق المفتاح المدمج فيه.</string>
+<string name="tooldetail_camera_search_engine_lens" translatable="false">Google Lens</string>
+<string name="tooldetail_camera_search_engine_bing" translatable="false">Bing</string>
+<string name="tooldetail_camera_search_engine_yandex" translatable="false">Yandex</string>
+<string name="tooldetail_camera_search_engine_tineye" translatable="false">TinEye</string>
+<string name="tooldetail_camera_haptics_subtitle">الاهتزاز عند الغالق وأدوات التحكم والعد التنازلي للمؤقّت</string>
+<string name="tooldetail_camera_haptics_info">يستخدم هذا نمط الاهتزاز وقوته في لوحة المفاتيح، ضمن الكتابة ← الاستجابة. وإذا كان اهتزاز لوحة المفاتيح معطّلاً، تبقى أداة الكاميرا صامتة أيضاً.</string>
+<string name="tooldetail_dictionary_sources_subtitle">أين تبحث الأداة عن التعريفات، بالترتيب</string>
+<string name="tooldetail_trackpad_mouse_info">شغّل وضع الفأرة، ثم بدّل لوحة اللمس إلى «الفأرة» باستخدام الزر الصغير في زاويتها، فتتحرك مؤشراً فوق التطبيق الموجود أعلى لوحة المفاتيح. انقر للنقر، وانقر بإصبعين للنقر بزر الفأرة الأيمن، واسحب بإصبعين للتمرير، واضغط مطوّلاً ثم اسحب للسحب والإفلات. وتمر النقرات عبر Shizuku عندما يُسمح للوحة المفاتيح باستخدامه، وإلا فعبر خدمة فأرة اللمس.</string>
+<string name="tooldetail_trackpad_mouse_route_shell">عبر Shizuku، كفأرة حقيقية: تعمل قوائم النقر بزر الفأرة الأيمن وتمرير العجلة والتمرير فوق العناصر كما هو الحال مع فأرة موصلة</string>
+<string name="tooldetail_trackpad_mouse_route_service">عبر خدمة فأرة اللمس: النقرة هي نقرة عند المؤشر، والنقر بزر الفأرة الأيمن ضغطة مطوّلة، والتمرير تمريرة سريعة. انقر لفتح إعدادات إمكانية الوصول في Android</string>
+<string name="tooldetail_trackpad_mouse_route_off">غير مُعدّ. انقر لتشغيل خدمة فأرة اللمس، أو استخدم Shizuku أدناه، حتى يتمكن المؤشر من النقر</string>
+<string name="tooldetail_power_drop_popup_subtitle">إيقاف فقاعة الحرف فوق كل مفتاح</string>
+<string name="tooldetail_power_drop_stats_subtitle">إيقاف عدّ كتابتك. ولا تسجّل الأيام التي تقضيها في توفير الطاقة شيئاً</string>
+<string name="tooldetail_sound_haptics_info">نمط الاهتزاز وقوته موجودان ضمن ضغطة المفتاح ← الاستجابة الاهتزازية. وتغيّر لوحة الأداة الإعدادات نفسها من لوحة المفاتيح.</string>
+<string name="tooldetail_handwriting_zinnia_info">zinnia أداة تعرّف صغيرة مفتوحة المصدر. وتأتي نماذجها من رسومات مشروع Tegaki. وهي تقرأ حرفاً واحداً في كل مرة وأقل دقة من ML Kit، لكنها لا تحتاج إلى أي شيء من Google. والإصدارات التي لا تحتوي على ML Kit، مثل إصدار F-Droid، تستخدمها دائماً. وتتبع الصينية المبسطة أو التقليدية مفتاح الأحرف التقليدية في إعدادات الصينية.</string>
+<string name="tooldetail_translate_key_group">مفتاح API</string>
+<string name="tooldetail_translate_key_label">مفتاح API لترجمة Cloud Translation (اختياري)</string>
+<string name="tooldetail_translate_key_hint">بدون مفتاح، تستخدم الترجمة نقطة النهاية العامة المجانية من Google</string>
+<string name="tooldetail_translate_info">ترسل لوحة المفاتيح النص الذي تترجمه إلى Google في كلتا الحالتين، وفقط أثناء فتح لوحة الترجمة. ونقطة النهاية المجانية غير رسمية ومحدودة المعدل. ويجعل مفتاح Cloud Translation الأمر رسمياً وموثوقاً. وإذا أعددت DeepL أدناه، يتلقى DeepL النص بدلاً من ذلك، ولا يتلقى Google سوى اللغات التي لا يوفرها DeepL.</string>
+<string name="tooldetail_translate_server_group">خادم الترجمة الخاص بك</string>
+<string name="tooldetail_translate_server_info">اختياري. لخادم تشغّله أنت، أو خدمة تدفع مقابلها، تستجيب لطلبات إكمال محادثة OpenAI: مثل llama.cpp وOllama وLM Studio وvLLM وLocalAI وغيرها. ومع وجود عنوان هنا، يرسل المحرك عبر الإنترنت كل الترجمات إلى هذا الخادم، ولا يرسلها إلى أي خدمة أخرى، حتى عندما يفشل الخادم. وفي الوضع التلقائي، تذهب إليه الترجمات التي لا تتم على الجهاز. وتطلب لوحة المفاتيح من النموذج الترجمة وترسل النص.</string>
+<string name="tooldetail_translate_server_url_label">عنوان الخادم</string>
+<string name="tooldetail_translate_server_url_hint">مثال: http://192.168.1.10:8080/v1. اتركه فارغاً لاستخدام الخدمة المعتادة.</string>
+<string name="tooldetail_translate_server_model_label">النموذج (اختياري)</string>
+<string name="tooldetail_translate_server_model_hint">اسم النموذج على الخادم. اتركه فارغاً إذا كان لدى الخادم نموذج واحد فقط.</string>
+<string name="tooldetail_translate_server_key_label">مفتاح API للخادم (اختياري)</string>
+<string name="tooldetail_translate_server_key_hint">فقط لخادم يطلب مفتاحاً</string>
+<string name="tooldetail_deepl_info">DeepL اختياري. لا يتغيّر شيء حتى تضيف مفتاح API لـ DeepL أو عنوان خادم. احصل على مفتاح من حسابك في DeepL. تتضمّن الخطة المجانية 500,000 حرف كل شهر. لا ترسل لوحة المفاتيح النص إلى DeepL إلا عندما تترجم أو تنقر على DeepL Write.</string>
+<string name="tooldetail_deepl_key_label">مفتاح API لـ DeepL</string>
+<string name="tooldetail_deepl_key_hint">تنتهي المفاتيح المجانية بـ :fx. تختار لوحة المفاتيح خادم DeepL الصحيح لمفتاحك.</string>
+<string name="tooldetail_deepl_endpoint_label">خادم DeepL (اختياري)</string>
+<string name="tooldetail_deepl_endpoint_hint">لوكيل تشغّله بنفسك. اتركه فارغاً لاستخدام خوادم DeepL.</string>
+<string name="tooldetail_deepl_translate_subtitle">يستخدم محرك الترجمة عبر الإنترنت خدمة DeepL. أما اللغات غير المتوفرة في DeepL فتستخدم الخدمة المعتادة.</string>
+<string name="tooldetail_media_keys_group">المصادر ومفاتيح API</string>
+<string name="tooldetail_media_klipy_hint">مجاناً من partner.klipy.com. أُغلقت واجهة Tenor API في منتصف عام 2026</string>
+<string name="tooldetail_media_giphy_label">مفتاح API لـ GIPHY</string>
+<string name="tooldetail_media_giphy_hint">مجاناً من developers.giphy.com</string>
+<string name="tooldetail_media_gifcities_subtitle">ابحث أيضاً في صور GIF من GeoCities في أرشيف الإنترنت. لا حاجة إلى مفتاح</string>
+<string name="tooldetail_media_gifcities_info">يحتوي GifCities على صور GIF التي حفظها أرشيف الإنترنت من صفحات GeoCities الرئيسية قبل عام 2009: لافتات «قيد الإنشاء»، وكرات أرضية دوّارة، ورسومات متحركة صغيرة. يذهب بحثك إلى gifcities.archive.org وتُحمَّل صور GIF من web.archive.org. لا تحمل صور GIF هذه تصنيفاً للمحتوى، لذا لا ينطبق عليها مرشّح المحتوى. صور GIF فقط، وليست ملصقات أبداً.</string>
+<string name="tooldetail_media_info">تشترك أداتا GIF والملصقات في كل هذا، وفي مرشّح المحتوى أدناه. يكفي مفتاح واحد أيّاً كان. يظهر في اللوحة كل مصدر لديه مفتاح.</string>
+<string name="tooldetail_media_sources_header">مصادر متعددة</string>
+<string name="tooldetail_media_source_tabs_desc">شريحة واحدة لكل مصدر في اللوحة</string>
+<string name="tooldetail_media_source_mixed_desc">شبكة واحدة، تمتزج فيها نتائج جميع المصادر بالتساوي</string>
+<string name="tooldetail_media_source_tabs">علامات تبويب</string>
+<string name="tooldetail_media_source_mixed">مدمج</string>
+<string name="tooldetail_search_group">Brave Search</string>
+<string name="tooldetail_search_key_label">مفتاح API لـ Brave</string>
+<string name="tooldetail_search_key_hint">من api-dashboard.search.brave.com، مع رصيد شهري مجاني</string>
+<string name="tooldetail_search_info">يشترك البحث على الويب والبحث عن الصور في كل شيء هنا. يبحثان في الويب بأكمله. تتضمّن خطة Brave رصيداً شهرياً مجانياً يكفي لنحو ألف عملية بحث. تطلب Brave نسبة العمل إليها، لذا تعرض اللوحة \"via Brave\".</string>
+<string name="tooldetail_tavily_key_label">مفتاح API لـ Tavily</string>
+<string name="tooldetail_tavily_key_hint">من app.tavily.com، مع 1,000 رصيد مجاني شهرياً</string>
+<string name="tooldetail_ocr_engine_info_paddle">يقرأ الوضع التلقائي النصوص الصينية واليابانية والمكتوبة بالأبجدية اللاتينية، مثل الإنجليزية أو الفرنسية، باستخدام PaddleOCR على جهازك، بعد تنزيل لمرة واحدة بحجم 21 ميغابايت. أما الكتابات الأخرى فلا تُقرأ إلا بالنموذج عبر الإنترنت.</string>
+<string name="tooldetail_ocr_engine_mlkit" translatable="false">ML Kit</string>
+<string name="tooldetail_ocr_engine_tesseract" translatable="false">Tesseract</string>
+<string name="tooldetail_ocr_packs_info_paddle">لا يقرأ PaddleOCR إلا بعد وجود بياناته على جهازك: تنزيل واحد بحجم 21 ميغابايت لكل اللغات التي يقرأها، وهي نماذج PP-OCRv5 من مشروع PaddleOCR. يمكنك أيضاً تنزيلها من الماسح نفسه.</string>
+<string name="tooldetail_crypto_remove_desc">إزالة %1$s</string>
+<string name="tooldetail_rate_fallback_subtitle">الرجوع إلى المصادر المتبقية عند فشل المصدر الأول</string>
+<string name="tooldetail_rate_source_er_api">ExchangeRate-API</string>
+<string name="tooldetail_rate_source_frankfurter">Frankfurter</string>
+<string name="tooldetail_rate_source_coinbase">Coinbase</string>
+<string name="tooldetail_rate_source_currency_api">currency-api</string>
+<string name="tooldetail_rate_source_coingecko">CoinGecko</string>
+<string name="tooldetail_password_symbols_subtitle" translatable="false" formatted="false">!@#$%…</string>
+<string name="tooldetail_passphrase_capitalize_subtitle" translatable="false">correct-Horse → Correct-Horse</string>
+<string name="tooldetail_repeat_mode_repeat_desc" translatable="false">ha ha ha ha</string>
+<string name="tooldetail_repeat_mode_stretch_desc" translatable="false">no → nooooo</string>
+<string name="tooldetail_repeat_mode_stairs_desc" translatable="false">ha / haha / hahaha</string>
+<string name="tooldetail_repeat_numbered_subtitle" translatable="false">1. ha  2. ha  3. ha</string>
+<string name="tooldetail_repeat_alternate_subtitle" translatable="false">ha HA ha HA</string>
+<string name="tooldetail_translate_instance_group">خادم LibreTranslate</string>
+<string name="tooldetail_translate_instance_info">تترجم هذه النسخة باستخدام LibreTranslate، وهو برنامج حر يمكنك تشغيله بنفسك. أدخل عنوان مثيل تثق به.</string>
+<string name="tooldetail_translate_instance_label">عنوان الخادم</string>
+<string name="tooldetail_translate_instance_hint">https://libretranslate.example.org</string>
+<string name="tooldetail_translate_instance_key_label">مفتاح API (اختياري)</string>
+<string name="tooldetail_translate_instance_key_hint">لا يلزم إلا للمثيلات التي تطلبه</string>
+<string name="tooldetail_search_instance_label">مثيل SearXNG</string>
+<string name="tooldetail_search_instance_hint">https://searx.example.org</string>
+<string name="tooldetail_media_wiki_group">مصدر الوسائط</string>
+<string name="tooldetail_media_wiki_info">تأتي صور GIF من Wikimedia Commons، التي يغلب على مجموعتها الطابع التعليمي لا التفاعلي. اترك هذا فارغاً لاستخدام Commons، أو وجّهه إلى MediaWiki آخر.</string>
+<string name="tooldetail_media_wiki_label">عنوان MediaWiki</string>
+<string name="tooldetail_media_wiki_hint">https://commons.wikimedia.org</string>
+<string name="tools_file_manager_subtitle">تختار الأدوات الملفات داخل لوحة المفاتيح. وعند إيقافه، تفتح منتقي ملفات Android</string>
+<string name="tools_file_manager_info">عندما تحتاج أداة إلى ملف، تختاره من قائمة ملفات داخل لوحة المفاتيح. وعند إيقاف هذا الإعداد، تفتح الأداة منتقي ملفات Android نفسه. هذا الإعداد مفعّل افتراضياً.</string>
+<string name="typing_group_spacebar_title">إيماءات شريط المسافة</string>
+<string name="typing_large_next_words_choice_info">تُنزَّل النماذج الخمسة الأولى من هنا. وبعدها تأتي نماذج GGUF الموجودة لدى دردشة الذكاء الاصطناعي على هذا الهاتف، بحجم يصل إلى <xliff:g id="size" example="600 MB">%1$s</xliff:g> لكل منها، وأي نماذج تستوردها أدناه. لا تُنسخ هذه النماذج، لذا فإن النموذج المحذوف في دردشة الذكاء الاصطناعي يختفي من هنا أيضاً. قد يكون نموذج الدردشة أبطأ أو أقل دقة من النماذج الخمسة الأولى، وبعضها لا يستطيع التنبؤ بالكلمات أصلاً. ويوضح الصف أدناه ما إذا كان أحدها لا يستطيع ذلك. يستخدم النموذج الأكبر مزيداً من الذاكرة والبطارية، وقد يغلق Android لوحة المفاتيح إذا احتاجت إلى قدر كبير منهما.</string>
+<string name="typing_auto_apostrophe_subtitle" translatable="false">arent → aren\'t, im → I\'m, dont → don\'t</string>
+<string name="typing_auto_capitalize_any_field_info">يخبر التطبيق لوحة المفاتيح بالحقول التي تريد أحرفاً كبيرة، وكثير منها لا يذكر ذلك أبداً، فتبقى بأحرف صغيرة. وعند التفعيل، يحصل كل حقل نصي على أحرف كبيرة في بداية الجمل، ما لم يكن عنوان بريد إلكتروني أو عنوان ويب أو كلمة مرور، فهذه تبقى بأحرف صغيرة. وتشمل ذلك مربعات البحث أيضاً. أما الحقل الذي يريد كل الأحرف كبيرة أو حرفاً كبيراً في بداية كل كلمة فيبقى كما هو.</string>
+<string name="typing_capitals_apps_info">يقرر التطبيق الحقول التي تريد أحرفاً كبيرة، وبعضها يطلب حرفاً كبيراً في بداية كل كلمة. أضف تطبيقاً هنا لتقرر عنه بدلاً منه: فعند ضبطه على أحرف كبيرة في بداية الجمل فقط، يعمل مفتاح Shift في بداية الجملة ولا يعمل في أي موضع آخر؛ وعند ضبطه على بلا أحرف كبيرة، لا يعمل Shift من تلقاء نفسه هناك أبداً، وتأتي الاقتراحات والتصحيحات بأحرف صغيرة أيضاً، بما فيها الأسماء. يبقى الحرف الكبير الذي تكتبه بنفسك، وكذلك الكلمة التي اخترت الاحتفاظ بأحرفها الكبيرة. انقر على تطبيق للتبديل بين الخيارين.</string>
+<string name="typing_auto_capitalize_info">يعمل مفتاح Shift من تلقاء نفسه في بداية حقل نصي، وبعد علامات الترقيم التي تنهي الجملة (. ! ? ।). لا يحدث هذا إلا في الحقول التي تطلب أحرفاً كبيرة في بداية الجمل، وفقط في الكتابات التي لها أحرف كبيرة، وهي اللاتينية والسيريلية واليونانية والأرمنية. لا يتغيّر شيء في البنغالية أو أي كتابة أخرى بلا حالة للأحرف. ولا تغيّر لوحة المفاتيح قفل الأحرف الكبيرة من تلقاء نفسها أبداً.\n\nلا تأتي الأحرف الكبيرة في كلمات مثل NASA وMonday وI من هذا الإعداد، بل من «الأحرف الكبيرة من قائمة الكلمات»، ضمن التصحيحات التلقائية.</string>
+<string name="typing_next_key_space_subtitle">إضافة المسافة بعد اقتراح أو كلمة مكتوبة بالانزلاق أو علامة ترقيم فقط عندما يتبعها مزيد من النص</string>
+<string name="typing_next_key_space_info">عند تفعيل هذا، تدخل الكلمة التي تختارها من شريط الاقتراحات أو تكتبها بالانزلاق دون مسافة بعدها، وكذلك علامة الترقيم عندما يكون إعداد «مسافة تلقائية بعد علامات الترقيم» مفعّلاً. وتدخل المسافة عندما تكتب حرفاً أو رقماً، أو تختار كلمة أخرى أو تكتبها بالانزلاق، فلا يبقى شيء في نهاية ما كتبته، وهو ما يفيد في أسماء الملفات والتطبيقات التي تحتفظ بمسافة زائدة في النهاية. وتأتي النقطة أو الفاصلة أو أي علامة أخرى تكتبها بعد ذلك ملاصقة للكلمة مباشرة. أما المسافة التي تكتبها بعد ذلك فهي المسافة نفسها، ويؤدي Enter أو الحذف للخلف أو تحريك المؤشر إلى إسقاطها. هذا الإعداد متوقف افتراضياً، وعندها تدخل المسافة فوراً. لا يُستخدم إلا أثناء تفعيل «مسافة بعد اقتراح» أو «مسافة بعد كلمة مكتوبة بالانزلاق» أو «مسافة تلقائية بعد علامات الترقيم».</string>
+<string name="typing_continue_lists_info">هذا الإعداد متوقف افتراضياً. وعند تفعيله، يؤدي الضغط على Enter في سطر يبدأ بعلامة قائمة إلى بدء السطر التالي بالعلامة التالية: تستمر - * + و• كما هي، ويزداد ترقيم 1. و1) بالأرقام التي كُتبا بها، فيتبع ১. الرقم ২.، ويستمر مربع مهام مثل - [x] أو ☐ كمربع فارغ. تُحفظ المسافة البادئة أمام العلامة. ويؤدي الضغط على Enter في عنصر لا شيء بعد علامته إلى إنهاء القائمة: تُزال العلامة ولا يُكتب سطر جديد. يجب ألا يزيد الرقم عن ثلاث خانات، لذا يُترك السطر الذي يبدأ بسنة وشأنه. لا تشارك إلا الحقول التي يصنع فيها Enter سطراً جديداً؛ فمربع الدردشة الذي يرسل عند الضغط على Enter يرسل كالمعتاد، ويصنع Shift+Enter فيه سطر القائمة. وتُترك كلمات المرور وحقول البريد الإلكتروني وعناوين الويب ولوحات الأرقام وشأنها.</string>
+<string name="typing_contact_emails_subtitle">في النص العادي، عرض عنوان جهة اتصال بعد الكلمات</string>
+<string name="typing_contact_emails_info">في النص العادي، اكتب ثلاثة أحرف على الأقل من عنوان البريد الإلكتروني لجهة اتصال، مثل \"john\". تعرض لوحة المفاتيح العنوان الكامل (john.doe@gmail.com) على شريط الاقتراحات، بعد أفضل كلمتين، بحيث يأتي الاسم أو الكلمة التي تكتبها أولاً دائماً ولا يكتب شريط المسافة عنواناً أبداً. لحقول البريد الإلكتروني مفتاحها الخاص أدناه. تقرأ لوحة المفاتيح العناوين في الذاكرة فقط؛ فهي لا تخزّن شيئاً ولا ترسل شيئاً، ولا يغيّرها التصحيح التلقائي أبداً. يحتاج هذا الإعداد إلى إذن جهات الاتصال.</string>
+<string name="typing_contact_emails_in_email_fields_title">عناوين بريد جهات الاتصال في حقول البريد الإلكتروني</string>
+<string name="typing_contact_emails_in_email_fields_subtitle">إكمال عنوان جهة اتصال في الحقول التي تطلبه</string>
+<string name="typing_contact_emails_in_email_fields_info">في حقل يطلب عنوان بريد إلكتروني، اكتب حرفين من عنوان أحد جهات الاتصال فيعرض الشريط العنوان كاملاً. عادةً تخبر حقول البريد الإلكتروني لوحة المفاتيح بإخفاء شريط الاقتراحات؛ لكن هذه الإكمالات تظهر رغم ذلك، وتبقى الاقتراحات الأخرى مخفية هناك. يعمل هذا سواء كان خيار «اقتراح عناوين البريد لجهات الاتصال» مفعّلاً أم لا، فيمكنك إظهار عناوين جهات الاتصال في حقول البريد الإلكتروني فقط. يحتاج هذا الإعداد إلى إذن جهات الاتصال.</string>
+<string name="typing_smart_note_lines_subtitle">اكتب بضع كلمات من سطر في ملاحظة فيعرض الشريط ذلك السطر، ثم السطر الذي يليه</string>
+<string name="typing_smart_note_lines_info">اكتب بضع كلمات من سطر في إحدى ملاحظاتك فيعرض الشريط السطر كاملاً. يمكن أن تكون الكلمات أول كلمات السطر أو من موضع أبعد فيه، لكن يجب أن تبدأ سطراً في الحقل. انقر عليه فيُدخل السطر، ويعرض الشريط السطر التالي من الملاحظة، فيُدخل اقتباس أو قصيدة أو مجموعة خطوات سطراً تلو الآخر. كتابة سطر كامل بنفسك، أو الضغط على Enter بعده، يعرض السطر التالي أيضاً. يمكنك البدء من أي سطر، لا من الأول فقط. يلزم عشرة أحرف وكلمتان على الأقل، بغض النظر عن حالة الأحرف والمسافات، فلا تسحب كلمة قصيرة تُكتب في محادثة سطراً من ملاحظة أبداً. يتيح خيار «خيارات إضافية للأسطر» الاكتفاء بأقل من ذلك، ويضيف مقتطفاتك. لا تُقرأ الملاحظات المقفلة ولا المؤرشفة ولا المهملات أبداً. معطّل افتراضياً.</string>
+<string name="typing_smart_note_line_marks_hint">اكتب العلامات واحدة تلو الأخرى، مثل .;! لثلاث منها. كل حرف علامة بذاته، والمسافات بينها لا تُحتسب. لا تنهي العلامة سطراً إلا قبل مسافة أو نهاية سطر، فيبقى wmkeyboard.pages وtl;dr كاملين. كل عنصر في قائمة هو سطر دائماً.</string>
+<string name="typing_smart_note_line_extras_info">اضغط كل خيار تريده. يعرض خيار «قراءة المقتطفات أيضاً» أسطر مقتطفاتك النصية بعد أسطر ملاحظاتك، ويعرض زر السجل على البطاقة المقتطف في الحافظة. يقرأ مقتطفاتك المثبّتة وتلك الموجودة في حافظاتك الخاصة أولاً، ثم الأحدث. لا يقرأ أبداً مقتطفاً موسوماً بأنه حسّاس، ولا يقرأ أي مقتطفات أثناء قفل هاتفك، ولا في الوضع الخفي ما لم تفعّل «في الوضع الخفي أيضاً». يضع خيار «اختيار السطر» زراً على البطاقة يسرد كل أسطر الملاحظة أو المقتطف. اضغط سطراً لكتابته هناك، كالأول مثلاً عندما لا تتذكّر إلا سطراً لاحقاً، وتتابع البطاقة من ذلك السطر. يعرض خيار «تكفي كلمة واحدة» سطراً أيضاً بعد كلمة واحدة، مثل right_chevron، لا يقل طولها عن عشرة أحرف. ويعرض خيار «تكفي 8 أحرف» ذلك بعد ثمانية أحرف بدلاً من عشرة. تُحتسب المسافة بين كلمتين، فعبارة wmk bugs ثمانية. تأتي العمليات الحسابية والتواريخ والإجابات الأخرى قبل سطر تحصل عليه بهذه الطريقة. كلها معطّلة افتراضياً.</string>
+<string name="typing_otp_redacted_subtitle_shizuku">يخفي Android 15 والإصدارات الأحدث الرموز في إشعارات تطبيقات كهذا، فلا يمكن أن تظهر بطاقة. انسخ الرمز من الإشعار فتعرضه لوحة المفاتيح من هناك. لرفع الحظر، أعدّ Shizuku أو صلاحية الجذر ضمن الخصوصية › الأذونات، أو انقر لنسخ أمر adb لتشغيله من حاسوب</string>
+<string name="typing_otp_redacted_subtitle_shell">يخفي Android 15 والإصدارات الأحدث الرموز في إشعارات تطبيقات كهذا، فلا يمكن أن تظهر بطاقة. انقر للسماح للوحة المفاتيح بقراءتها، باستخدام Shizuku أو صلاحية الجذر</string>
+<string name="typing_otp_redacted_unblocked">تم. سيظهر الرمز التالي الذي يصل على شكل بطاقة</string>
+<string name="typing_glide_picker_info">بعض المسحات ليس لها إجابة صحيحة واحدة. ففي تخطيط بنغالي ثابت يشترك الحرفان ক وখ في مفتاح واحد، فيُرسم كلمة وتوأمها المنفوح بالطريقة نفسها تماماً، وفي أي تخطيط قد تناسب مسحة متعجّلة كلمتين بالقدر نفسه. عندما يحدث ذلك، أبقِ إصبعك مضغوطاً وثبّته لحظة: تظهر أقرب الكلمات فوق طرف إصبعك مباشرة. مرّر إلى إحداها وارفع إصبعك لكتابتها. ارفع دون اختيار فتكتب لوحة المفاتيح أفضل تخميناتها، كما كانت تفعل دائماً، وتبقى الكلمات نفسها على شريط الاقتراحات في كلتا الحالتين. بمجرد ظهور الكلمات، لا يغيّر التمرير إلى كلمة المسحة. مرّر إلى أسفل بعيداً عن الكلمات وارفع إصبعك لئلا تكتب شيئاً على الإطلاق. ولمواصلة تمرير الكلمة نفسها بدلاً من ذلك، مرّر جانباً أكثر من مفتاح واحد دون لمس كلمة: تختفي الكلمات، وتعود إذا توقفت مرة أخرى. تُعدّ الكلمة والكلمة نفسها بحرف مضاعف، مثل to وtoo، غير واضحة دائماً. تحدّد الإعدادات أدناه مقدار يقين لوحة المفاتيح اللازم، ومدة الثبات، وعدد الكلمات المعروضة.</string>
+<string name="typing_glide_checkup_info">يعتمد رقمان من أرقام الكتابة بالتمرير على ما تكتبه لا على لوحة المفاتيح: مقدار ما يمكن أن تجيب به مسحة من القاموس، ومقدار وزن شيوع الكلمة مقابل الشكل الذي رسمته. يجد الفحص القيم الصحيحة من مسحاتك أنت. أثناء القياس، تُقرأ كل كلمة تمرّرها مجدداً في الخلفية بعدد من القيم المرشّحة، ولا يُحتفظ إلا بالكلمات الناتجة، لا بالمسار أبداً. بعد 30 مسحة يقترح تغييراً واحداً في كل مرة، ويذكر كم مسحة من مسحاتك كان سيقرؤها قراءة صحيحة، ويتيح لك تطبيقه. وبعد المسحات الأربعين التالية يقارن عدد مرات تصحيحك للكلمات الممرّرة قبل التغيير وبعده، ويعرض الاحتفاظ به أو التراجع عنه. لا يُطبَّق تغيير ولا يُتراجع عنه أبداً على قيمة ضبطتها يدوياً في الأثناء.</string>
+<string name="typing_glide_library_missing">غير مستوردة. يستخدم هذا الهاتف نسخة %1$s من libjni_latinime.so</string>
+<string name="typing_glide_library_imported">تم الاستيراد. تُحمَّل في المرة التالية التي تمرّر فيها</string>
+<string name="typing_glide_library_loaded">محمّلة</string>
+<string name="typing_glide_library_removed">تمت الإزالة. تستخدم الكتابة بالتمرير مفكّك الترميز المدمج الآن. لا يستطيع Android إلغاء تحميل المكتبة، فتبقى في الذاكرة حتى إعادة تشغيل لوحة المفاتيح</string>
+<string name="typing_glide_library_failed_changed">لم يعد الملف هو النسخة التي استُوردت. استورده مجدداً</string>
+<string name="typing_glide_library_failed_crashed">أُغلقت لوحة المفاتيح أثناء بدء مكتبة الإيماءات، فهي معطّلة. جرّبها مجدداً، أو أزلها</string>
+<string name="typing_glide_library_failed_load">رفض Android تحميل مكتبة الإيماءات: %1$s</string>
+<string name="typing_glide_library_import">استيراد</string>
+<string name="typing_glide_library_replace">استبدال</string>
+<string name="typing_glide_library_retry">إعادة المحاولة</string>
+<string name="typing_glide_library_result_installed">تم الاستيراد. مرّر لبدء استخدامها. إن كانت مكتبة إيماءات قيد الاستخدام بالفعل، يتولى الملف الجديد الأمر عند إعادة تشغيل لوحة المفاتيح</string>
+<string name="typing_glide_library_result_other_abi">تلك نسخة %1$s. يحتاج هذا الهاتف إلى نسخة %2$s</string>
+<string name="typing_glide_library_result_unknown">ليست نسخة تعرفها لوحة المفاتيح هذه. لا تحمّل إلا نسخ libjni_latinime.so الدقيقة التي يقبلها HeliBoard، بعد التحقق منها ببصمة SHA-256</string>
+<string name="typing_glide_library_result_error">تعذّرت قراءة الملف: %1$s</string>
+<string name="typing_glide_library_remove_subtitle">يحذف الملف والقواميس المبنية له</string>
+<string name="typing_glide_library_remove">إزالة</string>
+<string name="typing_glide_library_remove_confirm">حذف مكتبة الإيماءات المستوردة وقواميسها؟ تعود الكتابة بالتمرير إلى مفكّك الترميز المدمج فوراً. تبقى مكتبة قيد الاستخدام بالفعل في الذاكرة حتى إعادة تشغيل لوحة المفاتيح.</string>
+<string name="typing_glide_language_radii_info">يمكن للغة أن تمرّر بأنصاف أقطار خاصة بها بدلاً من الثلاثة أعلاه، كمسار أضيق مثلاً في تخطيط Kana JIS الياباني، حيث تتقارب المفاتيح، بينما تبقى الإنجليزية متسامحة. اضبطها في صفحة اللغة ضمن «اللغات». يتبع نصف القطر الذي لم تضبطه اللغة نظيره أعلاه. تُسرد اللغات التي لها أنصاف أقطار خاصة تحت هذا الصف.</string>
+<string name="typing_shift_backspace_forward_subtitle">انقر Shift أو اضغطه مطوّلاً، ثم اضغط Backspace، لحذف الحرف الذي بعد المؤشر</string>
+<string name="typing_shift_backspace_forward_info">عند تفعيل هذا، يحذف ضغط Backspace بعد نقر Shift الحرف الذي بعد المؤشر بدلاً من الذي قبله. اضغط Backspace مطوّلاً فيواصل الحذف إلى الأمام حتى ترفع إصبعك. يُستهلك Shift بتلك الضغطة، فيعود Backspace التالي إلى الحذف إلى الخلف كالمعتاد. أو أبقِ Shift مضغوطاً بإصبع آخر: كل ضغطة Backspace تحته تتجه إلى الأمام، نقراً كانت أو ضغطاً مطوّلاً، حتى ترفع إصبعك عن Shift.\n\nلا يُحتسب إلا Shift ضغطته بنفسك. أما قفل الأحرف الكبيرة، والحرف الكبير الذي تفعّله لوحة المفاتيح في بداية جملة، فيتركان Backspace على حاله. معطّل افتراضياً.</string>
+<string name="typing_hw_follow_layout_info">يكتب كل مفتاح حرف في لوحة المفاتيح الفعلية الحرف الموجود في الموضع نفسه على تخطيط لوحة المفاتيح الحالي: يكتب Q أول حرف في الصف العلوي، وA أول حرف في الصف الأوسط، وهكذا. بدّل اللغة بـ Ctrl+Space أو Ctrl+Shift فتتبدّل المفاتيح معها. مخصّص للأجهزة اللوحية التي لا تكتب لوحة مفاتيحها إلا لغة نظام الهاتف، مثل لوحات مفاتيح Huawei MatePad. تتبع مفاتيح علامات الترقيم المجاورة للحروف التخطيط أيضاً، وكذلك مفاتيح الأرقام إن كان للتخطيط صف أرقام خاص به. أما مفتاح رقم أو رمز لا يقابله مفتاح في موضعه فيكتب ما هو مطبوع عليه في لوحة مفاتيح أمريكية.\n\nتحتفظ الاختصارات مع Ctrl أو Alt بتخطيط الهاتف نفسه، وكذلك AltGr. وفي تخطيط صنعته أو استوردته، يكتب AltGr مع مفتاح لا يقابله شيء في تخطيط الهاتف أول حرف في نافذة الضغط المطوّل لذلك المفتاح، ويكتب Shift+AltGr حرفه الكبير أو الثاني منها. معطّل افتراضياً.</string>
+<string name="typing_synonym_sources_subtitle">من أين تبحث قائمة الكلمة عن المرادفات، بالترتيب</string>
+<string name="update_source_github">GitHub</string>
+<string name="update_source_fdroid">F-Droid</string>
+<string name="update_card_ready_body_self">تم التحقق من التنزيل وهو جاهز. يُغلق التثبيت التطبيق ويعيد تشغيل لوحة المفاتيح، فأنهِ ما تكتبه أولاً. يطلب منك Android تأكيد أول تحديث.</string>
+<string name="update_card_installing_body_self">يتولى Android الأمر من هنا. يُغلق التطبيق، ويمكنك فتحه مجدداً عند انتهاء التحديث.</string>
+<string name="update_action_download">تنزيل</string>
+<string name="update_action_open_source">فتح <xliff:g id="source" example="F-Droid">%1$s</xliff:g></string>
+<string name="update_row_available_subtitle_external">الإصدار <xliff:g id="version" example="0.5.3">%1$s</xliff:g> متاح على <xliff:g id="source" example="F-Droid">%2$s</xliff:g></string>
+<string name="update_notify_downloading_title">جارٍ تنزيل التحديث</string>
+<string name="update_notify_ready_title">التحديث جاهز للتثبيت</string>
+<string name="update_notify_ready_body">انقر لتثبيته. سيُعاد تشغيل لوحة المفاتيح.</string>
+<string name="update_notify_failed_title">لم يكتمل التحديث</string>
+<string name="vocab_pack_translations_caption">الترجمات</string>
+<string name="vocab_word_origin_label">الأصل</string>
+<string name="vocab_word_mnemonic_label">وسيلة تذكّر</string>
+<string name="voice_engine_subtitle">كيف تحوّل لوحة المفاتيح الكلام إلى نص</string>
+<string name="voice_engine_system_desc">سريع، ويعرض الكلمات أثناء حديثك. يعتمد على جهازك ولغاته</string>
+<string name="voice_engine_whisper_desc">يعمل على جهازك ولا يرسل أي صوت إلى أي مكان. تصل كل عبارة بعد أن تتوقف</string>
+<string name="voice_engine_whistle_desc">نموذج واحد سريع بحجم 17 MB على جهازك للإنجليزية والألمانية والفرنسية والإسبانية والإيطالية والهولندية والبولندية. تستخدم اللغات الأخرى متعرّف النظام</string>
+<string name="voice_engine_asr4all_desc">للإنجليزية فقط، على جهازك. يكتب الكلمات أثناء حديثك، مع علامات الترقيم والأحرف الكبيرة. تستخدم اللغات الأخرى متعرّف النظام</string>
+<string name="voice_engine_parakeet_desc">25 لغة أوروبية على جهازك، يميّز النموذج بينها. نموذج كبير للهواتف الحديثة. تصل كل عبارة بعد أن تتوقف</string>
+<string name="voice_engine_moonshine_desc">نموذج إنجليزي صغير وسريع على جهازك. تصل كل عبارة بعد أن تتوقف. تستخدم اللغات الأخرى متعرّف النظام</string>
+<string name="voice_engine_server_desc">يرسل كل عبارة إلى خادم تشغّله أنت، ما يوفّر البطارية. تصل كل عبارة بعد أن تتوقف</string>
+<string name="voice_silence_stop_info">يسجّل Whisper دون اتصال وخادم النسخ مقطعاً كاملاً، فيبقى الميكروفون مفتوحاً حتى تضغطه أو يبلغ المقطع الطول المضبوط ضمن «أطول مقطع». اضبط مدة توقف هنا فينتهي المقطع من تلقاء نفسه بمجرد أن تقول شيئاً ثم تصمت تلك المدة. تسمع Asr4All وSherpa وOmnilingual وVosk وParakeet التوقف بواسطة كاشف نهاية العبارة. وعند إيقاف «مواصلة الاستماع»، ينهي ذلك الإملاء أيضاً، فلا تحتاج أبداً إلى مدّ يدك إلى الميكروفون. يتوقف متعرّف النظام بعد توقف خاص به ويتجاهل هذا. معطّل افتراضياً.</string>
+<string name="voice_server_url_hint">مثال: http://192.168.1.10:8000/v1. تضيف لوحة المفاتيح ‎/audio/transcriptions</string>
+<string name="voice_server_model_hint">اختياري. مثال: Systran/faster-whisper-small أو whisper-large-v3-turbo</string>
+<string name="voice_hf_import_example_qwen3" translatable="false">thieunv-asilla/sherpa-onnx-qwen3-asr-1.7B-int8</string>
+<string name="voice_hf_import_example_sherpa" translatable="false">csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26</string>
+<string name="voice_hf_import_example_whisper" translatable="false">ggerganov/whisper.cpp</string>
+<string name="speech_kokoro_info">يقرأ Kokoro الإنجليزية والإسبانية والفرنسية والإيطالية والبرتغالية البرازيلية والماندرين بصوت عالٍ على الهاتف بأصوات طبيعية، أقرب إلى الواقع من أصوات MMS أدناه، من تنزيل واحد. وحيثما نُزّل يقرأ تلك اللغات أولاً. تستغرق كل جملة في صنعها على هاتف حديث وقتاً يقارب وقت نطقها، وأطول على هاتف أقدم. في الإنجليزية، تُتخطى الكلمات التي لا يعرفها، كالأسماء غير المألوفة؛ وتُكتب الأرقام بالحروف أولاً. النموذج بترخيص Apache-2.0.</string>
+<string name="speech_kokoro_ready">تم التنزيل. يقرأ لغاته دون اتصال</string>
+<string name="tooldetail_wmcalendar_group" translatable="false">WM Calendar</string>
+<string name="tooldetail_wmnotes_group" translatable="false">WM Notes</string>
+<string name="tooldetail_wmtranslate_group" translatable="false">WM Translate</string>
 </resources>

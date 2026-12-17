@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="core_theme_builtin_dracula_label" translatable="false">Dracula</string>
+<string name="core_theme_builtin_alucard_label" translatable="false">Alucard</string>
+<string name="core_theme_builtin_nord_label" translatable="false">Nord</string>
+<string name="core_theme_builtin_solarized_dark_label" translatable="false">Solarized Dark</string>
+<string name="core_theme_builtin_solarized_light_label" translatable="false">Solarized Light</string>
+<string name="core_theme_builtin_catppuccin_mocha_label" translatable="false">Catppuccin Mocha</string>
+<string name="core_theme_builtin_catppuccin_latte_label" translatable="false">Catppuccin Latte</string>
+<string name="core_theme_builtin_catppuccin_frappe_label" translatable="false">Catppuccin Frappé</string>
+<string name="core_theme_builtin_catppuccin_macchiato_label" translatable="false">Catppuccin Macchiato</string>
+<string name="core_theme_builtin_tokyo_night_label" translatable="false">Tokyo Night</string>
+<string name="core_theme_family_dracula_label" translatable="false">Dracula</string>
+<string name="core_theme_family_solarized_label" translatable="false">Solarized</string>
+<string name="core_theme_family_catppuccin_label" translatable="false">Catppuccin</string>
+</resources>
