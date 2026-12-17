@@ -1,0 +1,1301 @@
+{
+  "format": "wmkeyboard-sequence-rules",
+  "id": "wakalito_ucsur",
+  "name": "Wakalito, sitelen pona",
+  "description": "Strokes to the sitelen pona glyph (UCSUR) on space; needs a font with sitelen pona. Wakalito by jan Likipi, kala pona Tonyu and jan Tepo; stroke table from jan Lepeka's Keyman keyboard sp_wakalito_ucsur (MIT).",
+  "characterGroups": {
+    "k": [
+      "１",
+      "２",
+      "３",
+      "４",
+      "５",
+      "６",
+      "ｑ",
+      "ｗ",
+      "ｅ",
+      "ｒ",
+      "ｔ",
+      "ｙ",
+      "ａ",
+      "ｓ",
+      "ｄ",
+      "ｆ",
+      "ｇ"
+    ]
+  },
+  "sequenceRules": [
+    {
+      "pattern": "{k}〚{k}",
+      "replace": "{k}{k}"
+    },
+    {
+      "pattern": "〚〚{k}",
+      "replace": "〚{k}"
+    },
+    {
+      "pattern": "〚ｙ６ ",
+      "replace": "‍"
+    },
+    {
+      "pattern": "〚６ｙ ",
+      "replace": "　"
+    },
+    {
+      "pattern": "〚ｇ ",
+      "replace": "、︁"
+    },
+    {
+      "pattern": "〚ｇ３ ",
+      "replace": "。︁"
+    },
+    {
+      "pattern": "〚ｇｇ ",
+      "replace": "「"
+    },
+    {
+      "pattern": "〚ｇｇ３ ",
+      "replace": "」"
+    },
+    {
+      "pattern": "〚６ ",
+      "replace": "󱦐"
+    },
+    {
+      "pattern": "〚ｙ ",
+      "replace": "󱦑"
+    },
+    {
+      "pattern": "〚ｗ２ｇ ",
+      "replace": "󱥍󱦗"
+    },
+    {
+      "pattern": "〚ｗ２３ ",
+      "replace": "󱦘"
+    },
+    {
+      "pattern": "〚ｙｒ６ ",
+      "replace": "󱦕"
+    },
+    {
+      "pattern": "〚ｙｄ６ ",
+      "replace": "󱦖"
+    },
+    {
+      "pattern": "〚ｙｓ６ ",
+      "replace": "󱦖"
+    },
+    {
+      "pattern": "〚２ｒｇ ",
+      "replace": "󱦗"
+    },
+    {
+      "pattern": "〚ｒ２ｇ ",
+      "replace": "󱦗"
+    },
+    {
+      "pattern": "〚２ｒ３ ",
+      "replace": "󱦘"
+    },
+    {
+      "pattern": "〚ｒ２３ ",
+      "replace": "󱦘"
+    },
+    {
+      "pattern": "〚２４ｇ ",
+      "replace": "󱦚"
+    },
+    {
+      "pattern": "〚４２ｇ ",
+      "replace": "󱦚"
+    },
+    {
+      "pattern": "〚２４３ ",
+      "replace": "󱦛"
+    },
+    {
+      "pattern": "〚４２３ ",
+      "replace": "󱦛"
+    },
+    {
+      "pattern": "〚３ ",
+      "replace": "󱦜"
+    },
+    {
+      "pattern": "〚３３ ",
+      "replace": "󱦜󱦜"
+    },
+    {
+      "pattern": "〚３３３ ",
+      "replace": "󱦜󱦜󱦜"
+    },
+    {
+      "pattern": "〚３３３３ ",
+      "replace": "󱦜󱦜󱦜󱦜"
+    },
+    {
+      "pattern": "〚３３３３３ ",
+      "replace": "󱦜󱦜󱦜󱦜󱦜"
+    },
+    {
+      "pattern": "〚３３３３３３ ",
+      "replace": "󱦜󱦜󱦜󱦜󱦜󱦜"
+    },
+    {
+      "pattern": "〚３３３３３３３ ",
+      "replace": "󱦜󱦜󱦜󱦜󱦜󱦜󱦜"
+    },
+    {
+      "pattern": "〚３３３３３３３３ ",
+      "replace": "󱦜󱦜󱦜󱦜󱦜󱦜󱦜󱦜"
+    },
+    {
+      "pattern": "〚３３３３３３３３３ ",
+      "replace": "󱦜󱦜󱦜󱦜󱦜󱦜󱦜󱦜󱦜"
+    },
+    {
+      "pattern": "〚３３３３３３３３３３ ",
+      "replace": "󱦜󱦜󱦜󱦜󱦜󱦜󱦜󱦜󱦜󱦜"
+    },
+    {
+      "pattern": "〚ａ ",
+      "replace": "󱦝"
+    },
+    {
+      "pattern": "〚ｗ３３ ",
+      "replace": "󱤀"
+    },
+    {
+      "pattern": "〚ｗｅ３ ",
+      "replace": "󱤀"
+    },
+    {
+      "pattern": "〚ｗ３ｗ３ ",
+      "replace": "󱤀󱤀󱤀"
+    },
+    {
+      "pattern": "〚３３２２２ｅ ",
+      "replace": "󱤁"
+    },
+    {
+      "pattern": "〚ｅ２２２３３ ",
+      "replace": "󱤁"
+    },
+    {
+      "pattern": "〚４ｒ ",
+      "replace": "󱤂"
+    },
+    {
+      "pattern": "〚１ｗ２ ",
+      "replace": "󱤃"
+    },
+    {
+      "pattern": "〚１ｗ２ｒ ",
+      "replace": "󱤃"
+    },
+    {
+      "pattern": "〚ｗ１２ ",
+      "replace": "󱤃"
+    },
+    {
+      "pattern": "〚ｗ１２ｒ ",
+      "replace": "󱤃"
+    },
+    {
+      "pattern": "〚ｅ１ ",
+      "replace": "󱤄"
+    },
+    {
+      "pattern": "〚３ｓ３ ",
+      "replace": "󱤅"
+    },
+    {
+      "pattern": "〚ｒ４ ",
+      "replace": "󱤆"
+    },
+    {
+      "pattern": "〚４ｗ ",
+      "replace": "󱤇"
+    },
+    {
+      "pattern": "〚２ｒ２ ",
+      "replace": "󱤈"
+    },
+    {
+      "pattern": "〚ｒｒ ",
+      "replace": "󱤉"
+    },
+    {
+      "pattern": "〚ｗ２ｗ ",
+      "replace": "󱤊"
+    },
+    {
+      "pattern": "〚ｔｗ５ ",
+      "replace": "󱤋"
+    },
+    {
+      "pattern": "〚ｅ ",
+      "replace": "󱤌"
+    },
+    {
+      "pattern": "〚５ ",
+      "replace": "󱤍"
+    },
+    {
+      "pattern": "〚ｄｗ ",
+      "replace": "󱤎"
+    },
+    {
+      "pattern": "〚ｗｄ ",
+      "replace": "󱤎"
+    },
+    {
+      "pattern": "〚３３ｓ３３ ",
+      "replace": "󱤏"
+    },
+    {
+      "pattern": "〚ｓ３３ ",
+      "replace": "󱤏"
+    },
+    {
+      "pattern": "〚ｑｑｑ ",
+      "replace": "󱤐"
+    },
+    {
+      "pattern": "〚ｅｒ ",
+      "replace": "󱤑"
+    },
+    {
+      "pattern": "〚ｅｄｒ２ ",
+      "replace": "󱤒"
+    },
+    {
+      "pattern": "〚ｅｔ２ ",
+      "replace": "󱤓"
+    },
+    {
+      "pattern": "〚ｒｅ ",
+      "replace": "󱤔"
+    },
+    {
+      "pattern": "〚ｔ２ｆ ",
+      "replace": "󱤕"
+    },
+    {
+      "pattern": "〚２２ｒ ",
+      "replace": "󱤖"
+    },
+    {
+      "pattern": "〚ｅｅｗ ",
+      "replace": "󱤗"
+    },
+    {
+      "pattern": "〚ｅｗｅ ",
+      "replace": "󱤗"
+    },
+    {
+      "pattern": "〚ｗｅｅ ",
+      "replace": "󱤗"
+    },
+    {
+      "pattern": "〚ｗｗ４ ",
+      "replace": "󱤘"
+    },
+    {
+      "pattern": "〚ｄｑｗ ",
+      "replace": "󱤙"
+    },
+    {
+      "pattern": "〚ｄｗｑ ",
+      "replace": "󱤙"
+    },
+    {
+      "pattern": "〚ｑｄｗ ",
+      "replace": "󱤙"
+    },
+    {
+      "pattern": "〚ｑｗｄ ",
+      "replace": "󱤙"
+    },
+    {
+      "pattern": "〚ｗｄｑ ",
+      "replace": "󱤙"
+    },
+    {
+      "pattern": "〚５５ｔｗ ",
+      "replace": "󱤚"
+    },
+    {
+      "pattern": "〚５ｔ５ｗ ",
+      "replace": "󱤚"
+    },
+    {
+      "pattern": "〚４ｒ２ ",
+      "replace": "󱤛"
+    },
+    {
+      "pattern": "〚４ｗｗ２ ",
+      "replace": "󱤛"
+    },
+    {
+      "pattern": "〚５ｅｔ ",
+      "replace": "󱤜"
+    },
+    {
+      "pattern": "〚ｔｅ５ ",
+      "replace": "󱤜"
+    },
+    {
+      "pattern": "〚１１１１ ",
+      "replace": "󱤝"
+    },
+    {
+      "pattern": "〚４ｒ４ｒ ",
+      "replace": "󱤝"
+    },
+    {
+      "pattern": "〚ｒ４ｒ４ ",
+      "replace": "󱤝"
+    },
+    {
+      "pattern": "〚ｒ２ ",
+      "replace": "󱤞"
+    },
+    {
+      "pattern": "〚ｒ２２２ ",
+      "replace": "󱤞"
+    },
+    {
+      "pattern": "〚ｅｅｅ ",
+      "replace": "󱤟"
+    },
+    {
+      "pattern": "〚１３ ",
+      "replace": "󱤠"
+    },
+    {
+      "pattern": "〚３１ ",
+      "replace": "󱤠"
+    },
+    {
+      "pattern": "〚１ ",
+      "replace": "󱤡"
+    },
+    {
+      "pattern": "〚２２ｅ ",
+      "replace": "󱤢"
+    },
+    {
+      "pattern": "〚ｅｅｗ２ｒ ",
+      "replace": "󱤣"
+    },
+    {
+      "pattern": "〚ｅｅｗｒ２ ",
+      "replace": "󱤣"
+    },
+    {
+      "pattern": "〚ｒ２ｅｗｅ ",
+      "replace": "󱤣"
+    },
+    {
+      "pattern": "〚ｒ２ｗｅｅ ",
+      "replace": "󱤣"
+    },
+    {
+      "pattern": "〚ｗｅｅ２ｒ ",
+      "replace": "󱤣"
+    },
+    {
+      "pattern": "〚ｗｅｅｒ２ ",
+      "replace": "󱤣"
+    },
+    {
+      "pattern": "〚ｅ２ ",
+      "replace": "󱤤"
+    },
+    {
+      "pattern": "〚ｄｗｗｗ ",
+      "replace": "󱤥"
+    },
+    {
+      "pattern": "〚ｗｗｗｄ ",
+      "replace": "󱤥"
+    },
+    {
+      "pattern": "〚４２ｒ ",
+      "replace": "󱤦"
+    },
+    {
+      "pattern": "〚ｒ４２ ",
+      "replace": "󱤦"
+    },
+    {
+      "pattern": "〚ｒ ",
+      "replace": "󱤧"
+    },
+    {
+      "pattern": "〚４ ",
+      "replace": "󱤨"
+    },
+    {
+      "pattern": "〚５ｔ ",
+      "replace": "󱤩"
+    },
+    {
+      "pattern": "〚ｔ５ ",
+      "replace": "󱤩"
+    },
+    {
+      "pattern": "〚ｄ ",
+      "replace": "󱤪"
+    },
+    {
+      "pattern": "〚２ｒ２ｔ ",
+      "replace": "󱤫"
+    },
+    {
+      "pattern": "〚２ｒｔ２ ",
+      "replace": "󱤫"
+    },
+    {
+      "pattern": "〚２ｔｒ２ ",
+      "replace": "󱤫"
+    },
+    {
+      "pattern": "〚ｒ２２ｔ ",
+      "replace": "󱤫"
+    },
+    {
+      "pattern": "〚ｒ２ｔ２ ",
+      "replace": "󱤫"
+    },
+    {
+      "pattern": "〚ｔ２ｒ２ ",
+      "replace": "󱤫"
+    },
+    {
+      "pattern": "〚２３ ",
+      "replace": "󱤬"
+    },
+    {
+      "pattern": "〚３２ ",
+      "replace": "󱤬"
+    },
+    {
+      "pattern": "〚ｑ ",
+      "replace": "󱤭"
+    },
+    {
+      "pattern": "〚ｅ３ ",
+      "replace": "󱤮"
+    },
+    {
+      "pattern": "〚ｔｗｗ ",
+      "replace": "󱤯"
+    },
+    {
+      "pattern": "〚ｗｔｗ ",
+      "replace": "󱤯"
+    },
+    {
+      "pattern": "〚ｗｗｔ ",
+      "replace": "󱤯"
+    },
+    {
+      "pattern": "〚ｅ２ｗ ",
+      "replace": "󱤰"
+    },
+    {
+      "pattern": "〚３ｅ ",
+      "replace": "󱤱"
+    },
+    {
+      "pattern": "〚２ｅ２ ",
+      "replace": "󱤲"
+    },
+    {
+      "pattern": "〚ｅｔ ",
+      "replace": "󱤲"
+    },
+    {
+      "pattern": "〚５ｅ ",
+      "replace": "󱤳"
+    },
+    {
+      "pattern": "〚ｅ５ ",
+      "replace": "󱤳"
+    },
+    {
+      "pattern": "〚ｗｅ ",
+      "replace": "󱤴"
+    },
+    {
+      "pattern": "〚ｗｄ４ ",
+      "replace": "󱤴󱥡󱤂"
+    },
+    {
+      "pattern": "〚ｒｅｒ ",
+      "replace": "󱤵"
+    },
+    {
+      "pattern": "〚２ｔｑ ",
+      "replace": "󱤶"
+    },
+    {
+      "pattern": "〚ｑ２ｔ ",
+      "replace": "󱤶"
+    },
+    {
+      "pattern": "〚ｑｔ２ ",
+      "replace": "󱤶"
+    },
+    {
+      "pattern": "〚ｔ２ｑ ",
+      "replace": "󱤶"
+    },
+    {
+      "pattern": "〚ｅ４ｒ ",
+      "replace": "󱤷"
+    },
+    {
+      "pattern": "〚ｅ４ｒ４ｒ ",
+      "replace": "󱤷"
+    },
+    {
+      "pattern": "〚ｅｒ４ｒ４ ",
+      "replace": "󱤷"
+    },
+    {
+      "pattern": "〚３２ｗ２ ",
+      "replace": "󱤸"
+    },
+    {
+      "pattern": "〚３６ ",
+      "replace": "󱤸"
+    },
+    {
+      "pattern": "〚ｅ３ｅｅ ",
+      "replace": "󱤹"
+    },
+    {
+      "pattern": "〚ｅｅ３ｅ ",
+      "replace": "󱤹"
+    },
+    {
+      "pattern": "〚ｅｅｅ３ ",
+      "replace": "󱤹"
+    },
+    {
+      "pattern": "〚１１ ",
+      "replace": "󱤺"
+    },
+    {
+      "pattern": "〚ｅｔｅ ",
+      "replace": "󱤻"
+    },
+    {
+      "pattern": "〚ｗｗｗ ",
+      "replace": "󱤼"
+    },
+    {
+      "pattern": "〚２２ｗｗ ",
+      "replace": "󱤽"
+    },
+    {
+      "pattern": "〚ｗｗ２２ ",
+      "replace": "󱤽"
+    },
+    {
+      "pattern": "〚５ｔ５ ",
+      "replace": "󱤾"
+    },
+    {
+      "pattern": "〚ｔ５ｔ ",
+      "replace": "󱤾"
+    },
+    {
+      "pattern": "〚ｒｗ ",
+      "replace": "󱤿"
+    },
+    {
+      "pattern": "〚ｗｒ ",
+      "replace": "󱤿"
+    },
+    {
+      "pattern": "〚５ｗｗ ",
+      "replace": "󱥀"
+    },
+    {
+      "pattern": "〚ｗ５ｗ ",
+      "replace": "󱥀"
+    },
+    {
+      "pattern": "〚ｗｗ５ ",
+      "replace": "󱥀"
+    },
+    {
+      "pattern": "〚ｗ４ ",
+      "replace": "󱥁"
+    },
+    {
+      "pattern": "〚２ｗ２ｗ ",
+      "replace": "󱥂"
+    },
+    {
+      "pattern": "〚ｗ２ｗ２ ",
+      "replace": "󱥂"
+    },
+    {
+      "pattern": "〚ｗ１２ｗ ",
+      "replace": "󱥃"
+    },
+    {
+      "pattern": "〚ｗ１ｗ ",
+      "replace": "󱥃"
+    },
+    {
+      "pattern": "〚ｗ３ ",
+      "replace": "󱥄"
+    },
+    {
+      "pattern": "〚４５５４５５ ",
+      "replace": "󱥅"
+    },
+    {
+      "pattern": "〚５５４５５４ ",
+      "replace": "󱥅"
+    },
+    {
+      "pattern": "〚２ｅ ",
+      "replace": "󱥆"
+    },
+    {
+      "pattern": "〚２ｓ ",
+      "replace": "󱥇"
+    },
+    {
+      "pattern": "〚ｓ２ ",
+      "replace": "󱥇"
+    },
+    {
+      "pattern": "〚ｄ４ｒ ",
+      "replace": "󱥈"
+    },
+    {
+      "pattern": "〚ｄｒ４ ",
+      "replace": "󱥈"
+    },
+    {
+      "pattern": "〚ｅｑ ",
+      "replace": "󱥉"
+    },
+    {
+      "pattern": "〚ｑｅ ",
+      "replace": "󱥉"
+    },
+    {
+      "pattern": "〚５ｗｔｗ ",
+      "replace": "󱥊"
+    },
+    {
+      "pattern": "〚５ｗｗｔ ",
+      "replace": "󱥊"
+    },
+    {
+      "pattern": "〚ｔｗ５ｗ ",
+      "replace": "󱥊"
+    },
+    {
+      "pattern": "〚ｔｗｗ５ ",
+      "replace": "󱥊"
+    },
+    {
+      "pattern": "〚ｗ５ｗｔ ",
+      "replace": "󱥊"
+    },
+    {
+      "pattern": "〚ｗｔｗ５ ",
+      "replace": "󱥊"
+    },
+    {
+      "pattern": "〚４４４ ",
+      "replace": "󱥋"
+    },
+    {
+      "pattern": "〚ｆｑ ",
+      "replace": "󱥌"
+    },
+    {
+      "pattern": "〚ｑｆ ",
+      "replace": "󱥌"
+    },
+    {
+      "pattern": "〚ｗ２ ",
+      "replace": "󱥍"
+    },
+    {
+      "pattern": "〚４５５ ",
+      "replace": "󱥎"
+    },
+    {
+      "pattern": "〚５５４ ",
+      "replace": "󱥎"
+    },
+    {
+      "pattern": "〚５５ｔ ",
+      "replace": "󱥎"
+    },
+    {
+      "pattern": "〚４ｒｒ２ ",
+      "replace": "󱥏"
+    },
+    {
+      "pattern": "〚ｒ２４ｒ ",
+      "replace": "󱥏"
+    },
+    {
+      "pattern": "〚２ｗ２ ",
+      "replace": "󱥐"
+    },
+    {
+      "pattern": "〚２２２ｗ３３ ",
+      "replace": "󱥑"
+    },
+    {
+      "pattern": "〚３３ｗ２２２ ",
+      "replace": "󱥑"
+    },
+    {
+      "pattern": "〚ｗ２２２３３ ",
+      "replace": "󱥑"
+    },
+    {
+      "pattern": "〚ｓ３ ",
+      "replace": "󱥒"
+    },
+    {
+      "pattern": "〚ｓ ",
+      "replace": "󱥓"
+    },
+    {
+      "pattern": "〚ｔ ",
+      "replace": "󱥔"
+    },
+    {
+      "pattern": "〚ｄｅｆｔ ",
+      "replace": "󱥕"
+    },
+    {
+      "pattern": "〚２２ ",
+      "replace": "󱥖"
+    },
+    {
+      "pattern": "〚３ｆ ",
+      "replace": "󱥗"
+    },
+    {
+      "pattern": "〚ｆ３ ",
+      "replace": "󱥗"
+    },
+    {
+      "pattern": "〚２２ｗ２２ ",
+      "replace": "󱥘"
+    },
+    {
+      "pattern": "〚２ｗｗｗｗ ",
+      "replace": "󱥘"
+    },
+    {
+      "pattern": "〚ｗ２ｗｗｗ ",
+      "replace": "󱥘"
+    },
+    {
+      "pattern": "〚３ｑ ",
+      "replace": "󱥙"
+    },
+    {
+      "pattern": "〚ｑ３ ",
+      "replace": "󱥙"
+    },
+    {
+      "pattern": "〚ｔｔｗ ",
+      "replace": "󱥚"
+    },
+    {
+      "pattern": "〚ｗｔｔｗ ",
+      "replace": "󱥚"
+    },
+    {
+      "pattern": "〚２ｗｗｗ ",
+      "replace": "󱥛"
+    },
+    {
+      "pattern": "〚ｗ２ｗｗ ",
+      "replace": "󱥛"
+    },
+    {
+      "pattern": "〚ｅｅ ",
+      "replace": "󱥜"
+    },
+    {
+      "pattern": "〚ｆ ",
+      "replace": "󱥝"
+    },
+    {
+      "pattern": "〚ｅｗ ",
+      "replace": "󱥞"
+    },
+    {
+      "pattern": "〚２ｗ２３ ",
+      "replace": "󱥟"
+    },
+    {
+      "pattern": "〚ｙ３ ",
+      "replace": "󱥟"
+    },
+    {
+      "pattern": "〚ｄ３３ ",
+      "replace": "󱥠"
+    },
+    {
+      "pattern": "〚ｄ３３３ ",
+      "replace": "󱥠"
+    },
+    {
+      "pattern": "〚ｄｆ ",
+      "replace": "󱥡"
+    },
+    {
+      "pattern": "〚ｆｄ ",
+      "replace": "󱥡"
+    },
+    {
+      "pattern": "〚１３３ｗｗ ",
+      "replace": "󱥢"
+    },
+    {
+      "pattern": "〚１３３ｗｗｗｗ ",
+      "replace": "󱥢"
+    },
+    {
+      "pattern": "〚１ｗｗ３３ ",
+      "replace": "󱥢"
+    },
+    {
+      "pattern": "〚１ｗｗｗｗ３３ ",
+      "replace": "󱥢"
+    },
+    {
+      "pattern": "〚２１３３ｗｗｗｗ ",
+      "replace": "󱥢"
+    },
+    {
+      "pattern": "〚４４ ",
+      "replace": "󱥣"
+    },
+    {
+      "pattern": "〚ｗ４ｗ ",
+      "replace": "󱥣"
+    },
+    {
+      "pattern": "〚ｅｄ ",
+      "replace": "󱥤"
+    },
+    {
+      "pattern": "〚２ｗｗ ",
+      "replace": "󱥥"
+    },
+    {
+      "pattern": "〚ｗｗ２ ",
+      "replace": "󱥥"
+    },
+    {
+      "pattern": "〚３ｒｒ ",
+      "replace": "󱥦"
+    },
+    {
+      "pattern": "〚ｒ３ｒ ",
+      "replace": "󱥦"
+    },
+    {
+      "pattern": "〚ｒｒ３ ",
+      "replace": "󱥦"
+    },
+    {
+      "pattern": "〚４５ ",
+      "replace": "󱥧"
+    },
+    {
+      "pattern": "〚５４ ",
+      "replace": "󱥧"
+    },
+    {
+      "pattern": "〚２ｗ ",
+      "replace": "󱥨"
+    },
+    {
+      "pattern": "〚ｒ２２ ",
+      "replace": "󱥩"
+    },
+    {
+      "pattern": "〚５ｔ５ｔ ",
+      "replace": "󱥪"
+    },
+    {
+      "pattern": "〚ｔ５ｔ５ ",
+      "replace": "󱥪"
+    },
+    {
+      "pattern": "〚ｅｗ２ ",
+      "replace": "󱥫"
+    },
+    {
+      "pattern": "〚ｅｆ ",
+      "replace": "󱥬"
+    },
+    {
+      "pattern": "〚ｒｓ ",
+      "replace": "󱥭"
+    },
+    {
+      "pattern": "〚ｓｒ ",
+      "replace": "󱥭"
+    },
+    {
+      "pattern": "〚ｗｗ ",
+      "replace": "󱥮"
+    },
+    {
+      "pattern": "〚５５４ｅ ",
+      "replace": "󱥯"
+    },
+    {
+      "pattern": "〚５５ｔｅ ",
+      "replace": "󱥯"
+    },
+    {
+      "pattern": "〚２ｔ３ ",
+      "replace": "󱥰"
+    },
+    {
+      "pattern": "〚ｔ２３ ",
+      "replace": "󱥰"
+    },
+    {
+      "pattern": "〚４４ｒ４ ",
+      "replace": "󱥱"
+    },
+    {
+      "pattern": "〚４ｒ４ ",
+      "replace": "󱥱"
+    },
+    {
+      "pattern": "〚２ｒ４ ",
+      "replace": "󱥲"
+    },
+    {
+      "pattern": "〚ｒ２４ ",
+      "replace": "󱥲"
+    },
+    {
+      "pattern": "〚ｗ ",
+      "replace": "󱥳"
+    },
+    {
+      "pattern": "〚３３ｒｗ ",
+      "replace": "󱥴"
+    },
+    {
+      "pattern": "〚ｒｗ３３ ",
+      "replace": "󱥴"
+    },
+    {
+      "pattern": "〚ｗｅｗ ",
+      "replace": "󱥵"
+    },
+    {
+      "pattern": "〚ｆｗ ",
+      "replace": "󱥶"
+    },
+    {
+      "pattern": "〚ｔｔ ",
+      "replace": "󱥷"
+    },
+    {
+      "pattern": "〚３ｄ ",
+      "replace": "󱥸"
+    },
+    {
+      "pattern": "〚ｄ３ ",
+      "replace": "󱥸"
+    },
+    {
+      "pattern": "〚ｗ４ｒ ",
+      "replace": "󱥹"
+    },
+    {
+      "pattern": "〚ｗ４ｒｗ ",
+      "replace": "󱥹"
+    },
+    {
+      "pattern": "〚４１３ ",
+      "replace": "󱥺"
+    },
+    {
+      "pattern": "〚３ｗ３ ",
+      "replace": "󱥻"
+    },
+    {
+      "pattern": "〚ｄｄ ",
+      "replace": "󱥼"
+    },
+    {
+      "pattern": "〚４４４４ ",
+      "replace": "󱥽"
+    },
+    {
+      "pattern": "〚ｒｒｒｒ ",
+      "replace": "󱥽"
+    },
+    {
+      "pattern": "〚ｅ２２ｗ ",
+      "replace": "󱥾"
+    },
+    {
+      "pattern": "〚ｅ２ｗ２ ",
+      "replace": "󱥾"
+    },
+    {
+      "pattern": "〚ｅｗ２２ ",
+      "replace": "󱥾"
+    },
+    {
+      "pattern": "〚５ｔ５ｔｗ ",
+      "replace": "󱥿"
+    },
+    {
+      "pattern": "〚ｔ５ｔ５ｗ ",
+      "replace": "󱥿"
+    },
+    {
+      "pattern": "〚ｗ５ｔ５ｔ ",
+      "replace": "󱥿"
+    },
+    {
+      "pattern": "〚ｗｔ５ｔ５ ",
+      "replace": "󱥿"
+    },
+    {
+      "pattern": "〚ｅｗｗｗ５ｒｗｗｗ３３ ",
+      "replace": "󱦀"
+    },
+    {
+      "pattern": "〚５２ｓ ",
+      "replace": "󱦁"
+    },
+    {
+      "pattern": "〚ｅｓ ",
+      "replace": "󱦁"
+    },
+    {
+      "pattern": "〚３ｗｗ ",
+      "replace": "󱦂"
+    },
+    {
+      "pattern": "〚ｗ３ｗ ",
+      "replace": "󱦂"
+    },
+    {
+      "pattern": "〚ｒｗｗ ",
+      "replace": "󱦃"
+    },
+    {
+      "pattern": "〚ｗｗｒ ",
+      "replace": "󱦃"
+    },
+    {
+      "pattern": "〚ｅｆ２ ",
+      "replace": "󱦄"
+    },
+    {
+      "pattern": "〚ｆｅ２ ",
+      "replace": "󱦄"
+    },
+    {
+      "pattern": "〚５ｔ５３ ",
+      "replace": "󱦅"
+    },
+    {
+      "pattern": "〚ｗ５ ",
+      "replace": "󱦆"
+    },
+    {
+      "pattern": "〚５ｗｔｗ２ ",
+      "replace": "󱦇"
+    },
+    {
+      "pattern": "〚５ｗｗｔ２ ",
+      "replace": "󱦇"
+    },
+    {
+      "pattern": "〚ｔｗ５ｗ２ ",
+      "replace": "󱦇"
+    },
+    {
+      "pattern": "〚ｔｗｗ５２ ",
+      "replace": "󱦇"
+    },
+    {
+      "pattern": "〚ｗ５ｗｔ２ ",
+      "replace": "󱦇"
+    },
+    {
+      "pattern": "〚ｗｔｗ５２ ",
+      "replace": "󱦇"
+    },
+    {
+      "pattern": "〚ｄ４２３ ",
+      "replace": "󱦈"
+    },
+    {
+      "pattern": "〚ｄ４２ｅｆｔ ",
+      "replace": "󱦈"
+    },
+    {
+      "pattern": "〚２２ｗ ",
+      "replace": "󱦠"
+    },
+    {
+      "pattern": "〚ｗ２２ ",
+      "replace": "󱦠"
+    },
+    {
+      "pattern": "〚ｅｅｅｒ ",
+      "replace": "󱦡"
+    },
+    {
+      "pattern": "〚ｅｅｒｅ ",
+      "replace": "󱦡"
+    },
+    {
+      "pattern": "〚ｅｒｅｅ ",
+      "replace": "󱦡"
+    },
+    {
+      "pattern": "〚ｒｅｅｅ ",
+      "replace": "󱦡"
+    },
+    {
+      "pattern": "〚ｗｒ４ ",
+      "replace": "󱦣"
+    },
+    {
+      "pattern": "〚ｅｒｔ ",
+      "replace": "󱤄󱤧󱥔"
+    },
+    {
+      "pattern": "〚ｅｆｔ ",
+      "replace": "󱥬‍󱥔"
+    },
+    {
+      "pattern": "〚５２ｗ ",
+      "replace": "󱦁"
+    },
+    {
+      "pattern": "〚５２ｗ２ ",
+      "replace": "󱦁"
+    },
+    {
+      "pattern": "〚５２２ｗ ",
+      "replace": "󱦁"
+    },
+    {
+      "pattern": "〚ｆｔ ",
+      "replace": "󱦃"
+    },
+    {
+      "pattern": "〚ｔｆ ",
+      "replace": "󱦃"
+    },
+    {
+      "pattern": "〚ｆ２２ ",
+      "replace": "󱦢"
+    },
+    {
+      "pattern": "〚２ｆ２ ",
+      "replace": "󱦢"
+    },
+    {
+      "pattern": "〚２２ｆ ",
+      "replace": "󱦢"
+    },
+    {
+      "pattern": "〚ａ５ ",
+      "replace": ":("
+    },
+    {
+      "pattern": "〚ａ６ ",
+      "replace": ":("
+    },
+    {
+      "pattern": "〚ａ１ ",
+      "replace": ":)"
+    },
+    {
+      "pattern": "〚ａｔ ",
+      "replace": ":)"
+    },
+    {
+      "pattern": "〚ａｙ ",
+      "replace": ":)"
+    },
+    {
+      "pattern": "〚ａ４ ",
+      "replace": ":v"
+    },
+    {
+      "pattern": "〚ａ２ ",
+      "replace": ":|"
+    },
+    {
+      "pattern": "〚ａｗ ",
+      "replace": ":|"
+    },
+    {
+      "pattern": "〚ａｒ ",
+      "replace": ":>"
+    },
+    {
+      "pattern": "〚ａ１１ ",
+      "replace": ":3"
+    },
+    {
+      "pattern": "〚ａｔｔ ",
+      "replace": ":3"
+    },
+    {
+      "pattern": "〚ａｙｙ ",
+      "replace": ":3"
+    },
+    {
+      "pattern": "〚ａｗ１ ",
+      "replace": ":D"
+    },
+    {
+      "pattern": "〚ａ２ｔ ",
+      "replace": ":D"
+    },
+    {
+      "pattern": "〚ａｗｙ ",
+      "replace": ":D"
+    },
+    {
+      "pattern": "〚ａ２ｑ ",
+      "replace": ":P"
+    },
+    {
+      "pattern": "〚ａｗｑ ",
+      "replace": ":P"
+    }
+  ]
+}

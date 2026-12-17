@@ -13,7 +13,7 @@ import qwertyAfar from '../../../../../app/src/main/assets/layouts/aa.wmlayout.j
 import Shot from '@components/Shot.astro';
 import LayoutJsonReference from '@components/LayoutJsonReference.astro';
 
-A layout is the key grid itself: which key sits where, what it types, what its long-press alternates are. WM Keyboard ships 4,176 of them, and every one is editable: rearrange a few keys, add a Ctrl key for a terminal app, or build a language layout from scratch, then share the result as a file.
+A layout is the key grid itself: which key sits where, what it types, what its long-press alternates are. WM Keyboard ships 4,178 of them, and every one is editable: rearrange a few keys, add a Ctrl key for a terminal app, or build a language layout from scratch, then share the result as a file.
 
 <PhoneFrame caption="The Key layouts screen: your own layouts, the shipped set, and the import rows.">
   <Shot id="languages/key-layouts-gallery" alt="The Key layouts screen: your own layouts, the shipped set, and an import row." />
@@ -254,7 +254,7 @@ Everything the theme draws over the keys follows the hexagons too: key lighting,
 
 ### Typing rules
 
-**Typing rules** in the editor lists rules that rewrite what you just typed. When the text before the cursor, with the key you just pressed, ends in a rule's pattern, that ending becomes the rule's replacement. This is how a layout puts a Thai tone mark after its vowel when you typed the tone first, turns ํ then า into the single letter ำ, or writes ā when you type a then 1. Rules are tried in the order listed and the first one that matches wins, once per key, so a rule and its reverse can't keep undoing each other. A rule only fires on the key that completes it: text already in the field, or pasted in, is left as it is.
+**Typing rules** in the editor lists rules that rewrite what you just typed. When the text before the cursor, with the key you just pressed, ends in a rule's pattern, that ending becomes the rule's replacement. This is how a layout puts a Thai tone mark after its vowel when you typed the tone first, turns ํ then า into the single letter ำ, or writes ā when you type a then 1. Rules are tried in the order listed and the first one that matches wins, once per key, so a rule and its reverse can't keep undoing each other. A rule only fires on the key that completes it: text already in the field, or pasted in, is left as it is. A rule that ends in a space also fires on the spacebar; when none matches, space types as usual.
 
 A pattern is made of characters as they are and groups. A **character group** has a name and a list of characters, and `{name}` in a pattern matches any one of them, so one rule can cover every tone mark. An item of a group may be a few characters long, and the longest one that fits is matched first. In the replacement, `{name}` writes back the character that group matched (the second `{name}` the second one, and so on), `$1` to `$9` the groups in the order the pattern has them, and `{to:from}` the character of group `to` in the place where `from` matched in its own group. That last one is what lets four rules do all of pinyin's tone numbers: a group of plain vowels, a group of the same vowels with each tone, and `{plain}1` becomes `{tone1:plain}`. `{{` and `}}` are literal braces and `$$` a literal dollar sign. In the editor's fields, `\u0E33` writes a character by its code, which is the easy way to put in a combining mark.
 
@@ -272,6 +272,8 @@ A pattern is made of characters as they are and groups. A **character group** ha
 | Pinyin tone numbers | a then 1 is ā, v then 3 is ǚ, with Backspace undo | None; add it yourself |
 | Accent then letter | ´ then e is é, ¨ then u is ü, ~ then n is ñ, ° then a is å, with Backspace undo; also \` ^ ¸ ˇ ¯ ˘ ˙ ˝ ˛, over every Latin, Greek and Cyrillic letter that has a character of its own with that accent | None; add it yourself |
 | Latin ligatures | ae is æ and oe is œ, with Backspace undo | None; add it yourself |
+| Wakalito, toki pona words | The strokes of a sitelen pona glyph, then space, are the toki pona word in Latin letters | Wakalito (Toki Pona) |
+| Wakalito, sitelen pona | The same strokes, then space, are the sitelen pona glyph (UCSUR) | Wakalito, sitelen pona (Toki Pona) |
 
 Each set has a switch on the Typing rules screen. **See and copy its rules** shows what a set does, and **Copy into this layout** turns its rules into the layout's own so you can change them, switching the set off. A group whose name the layout already uses for other characters comes in under the set's name, `thai_tones` for instance.
 

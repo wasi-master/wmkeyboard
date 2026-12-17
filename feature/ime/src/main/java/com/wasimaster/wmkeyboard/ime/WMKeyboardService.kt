@@ -24580,6 +24580,12 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
 
+        // A layout's typing rule that ends in a space (#1898): Wakalito turns
+        // the strokes before the caret into the word on space, as its own
+        // keyboards do. Only a rule that matches takes the press; every other
+        // space goes on below as usual.
+        if (typeSequenceRule(ic, " ")) return
+
         // Space over a selection replaces it; skip autocorrect/double-space.
         if (hasSelection(ic)) {
             // A browser's address bar shows its inline completion as a

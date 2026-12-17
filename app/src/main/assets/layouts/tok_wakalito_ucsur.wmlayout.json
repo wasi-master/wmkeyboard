@@ -1,0 +1,179 @@
+{
+  "format": "wmkeyboard-layout",
+  "version": 1,
+  "layout": {
+    "id": "asset_tok_wakalito_ucsur",
+    "name": "Wakalito, sitelen pona (Toki Pona)",
+    "langId": "tok",
+    "ruleSets": [
+      "wakalito_ucsur"
+    ],
+    "version": 1,
+    "layers": {
+      "letters": {
+        "rows": [
+          [
+            {
+              "label": ")",
+              "output": "〚１",
+              "shiftLabel": ")",
+              "shiftText": "〚１",
+              "hint": "1"
+            },
+            {
+              "label": "—",
+              "output": "〚２",
+              "shiftLabel": "—",
+              "shiftText": "〚２",
+              "hint": "2"
+            },
+            {
+              "label": "•",
+              "output": "〚３",
+              "shiftLabel": "•",
+              "shiftText": "〚３",
+              "hint": "3"
+            },
+            {
+              "label": "∨",
+              "output": "〚４",
+              "shiftLabel": "∨",
+              "shiftText": "〚４",
+              "hint": "4"
+            },
+            {
+              "label": "⌒",
+              "output": "〚５",
+              "shiftLabel": "⌒",
+              "shiftText": "〚５",
+              "hint": "5"
+            },
+            {
+              "label": "[",
+              "output": "〚６",
+              "shiftLabel": "[",
+              "shiftText": "〚６",
+              "hint": "6"
+            }
+          ],
+          [
+            {
+              "label": "⋔",
+              "output": "〚ｑ",
+              "shiftLabel": "⋔",
+              "shiftText": "〚ｑ",
+              "hint": "Q"
+            },
+            {
+              "label": "|",
+              "output": "〚ｗ",
+              "shiftLabel": "|",
+              "shiftText": "〚ｗ",
+              "hint": "W"
+            },
+            {
+              "label": "○",
+              "output": "〚ｅ",
+              "shiftLabel": "○",
+              "shiftText": "〚ｅ",
+              "hint": "E"
+            },
+            {
+              "label": ">",
+              "output": "〚ｒ",
+              "shiftLabel": ">",
+              "shiftText": "〚ｒ",
+              "hint": "R"
+            },
+            {
+              "label": "◡",
+              "output": "〚ｔ",
+              "shiftLabel": "◡",
+              "shiftText": "〚ｔ",
+              "hint": "T"
+            },
+            {
+              "label": "]",
+              "output": "〚ｙ",
+              "shiftLabel": "]",
+              "shiftText": "〚ｙ",
+              "hint": "Y"
+            }
+          ],
+          [
+            {
+              "label": ":",
+              "output": "〚ａ",
+              "shiftLabel": ":",
+              "shiftText": "〚ａ",
+              "hint": "A"
+            },
+            {
+              "label": "⊔",
+              "output": "〚ｓ",
+              "shiftLabel": "⊔",
+              "shiftText": "〚ｓ",
+              "hint": "S"
+            },
+            {
+              "label": "▭",
+              "output": "〚ｄ",
+              "shiftLabel": "▭",
+              "shiftText": "〚ｄ",
+              "hint": "D"
+            },
+            {
+              "label": "⺌",
+              "output": "〚ｆ",
+              "shiftLabel": "⺌",
+              "shiftText": "〚ｆ",
+              "hint": "F"
+            },
+            {
+              "label": ",",
+              "output": "〚ｇ",
+              "shiftLabel": ",",
+              "shiftText": "〚ｇ",
+              "hint": "G"
+            },
+            {
+              "label": "⌫",
+              "action": {
+                "type": "delete"
+              }
+            }
+          ],
+          [
+            {
+              "label": "?123",
+              "action": {
+                "type": "symbols"
+              },
+              "width": 1.5
+            },
+            {
+              "label": "🌐",
+              "action": {
+                "type": "language_switch"
+              }
+            },
+            {
+              "label": " ",
+              "action": {
+                "type": "space"
+              },
+              "width": 2.5
+            },
+            {
+              "label": "⏎",
+              "action": {
+                "type": "enter"
+              },
+              "width": 1
+            }
+          ]
+        ]
+      }
+    }
+  }
+}

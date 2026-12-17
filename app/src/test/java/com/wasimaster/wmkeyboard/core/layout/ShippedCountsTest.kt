@@ -53,7 +53,7 @@ class ShippedCountsTest {
     companion object {
         const val LANGUAGES = 1_556
         const val BUILT_IN_LAYOUTS = 56
-        const val ASSET_LAYOUTS = 4_120
+        const val ASSET_LAYOUTS = 4_122
         const val KEYMAN_LAYOUTS = 862
         const val TOTAL_LAYOUTS = BUILT_IN_LAYOUTS + ASSET_LAYOUTS
 

@@ -3468,6 +3468,8 @@ object LanguageRegistry {
                 AssetLayouts.TOK_ID,
                 AssetLayouts.TOK_COMPACT_ID,
                 AssetLayouts.TOK_T9_ID,
+                AssetLayouts.TOK_WAKALITO_ID,
+                AssetLayouts.TOK_WAKALITO_UCSUR_ID,
             ),
         ),
         LanguageDef(

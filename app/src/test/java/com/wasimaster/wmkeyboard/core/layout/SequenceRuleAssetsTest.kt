@@ -53,4 +53,20 @@ class SequenceRuleAssetsTest {
         assertTrue("th_kedmanee" in named["thai"].orEmpty().joinToString())
         assertTrue("lo_lao" in named["lao"].orEmpty().joinToString())
     }
+
+    /** Wakalito (#1898): each stroke key types 〚 and its full-width letter, and space makes the word. */
+    @Test
+    fun `wakalito strokes make the word on space`() {
+        fun strokes(keys: String) = keys.map { "\u301a" + (it.code - 0x21 + 0xFF01).toChar() }.joinToString("")
+        val latin = sets.getValue("wakalito").let { CompiledSequenceRules.compile(it.characterGroups, it.sequenceRules, it.id) }
+        val words = CompiledSequenceRules.of(listOf(latin))!!
+        assertEquals("kala ", words.run(strokes("re") + " ").text)
+        assertEquals("pona ", words.run(strokes("t") + " ").text)
+        assertEquals("toki pona ", words.run(strokes("ef") + " " + strokes("t") + " ").text)
+        assertEquals("pona, ", words.run(strokes("t") + " " + strokes("g") + " ").text)
+        // A run no rule knows stays for Backspace.
+        assertEquals(strokes("6").take(1) + "\uff16\uff16\uff16 ", words.run(strokes("666") + " ").text)
+        val glyphs = sets.getValue("wakalito_ucsur").let { CompiledSequenceRules.compile(it.characterGroups, it.sequenceRules, it.id) }
+        assertEquals("\uDB86\uDD14", CompiledSequenceRules.of(listOf(glyphs))!!.run(strokes("re") + " ").text)
+    }
 }

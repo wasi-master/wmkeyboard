@@ -1,0 +1,1421 @@
+{
+  "format": "wmkeyboard-sequence-rules",
+  "id": "wakalito",
+  "name": "Wakalito, toki pona words",
+  "description": "Strokes to the toki pona word in Latin letters on space. Wakalito by jan Likipi, kala pona Tonyu and jan Tepo; stroke table from jan Lepeka's Keyman keyboard sp_wakalito_ucsur (MIT).",
+  "characterGroups": {
+    "k": [
+      "１",
+      "２",
+      "３",
+      "４",
+      "５",
+      "６",
+      "ｑ",
+      "ｗ",
+      "ｅ",
+      "ｒ",
+      "ｔ",
+      "ｙ",
+      "ａ",
+      "ｓ",
+      "ｄ",
+      "ｆ",
+      "ｇ"
+    ]
+  },
+  "sequenceRules": [
+    {
+      "pattern": "{k}〚{k}",
+      "replace": "{k}{k}"
+    },
+    {
+      "pattern": "〚〚{k}",
+      "replace": "〚{k}"
+    },
+    {
+      "pattern": "〚６ｙ ",
+      "replace": " "
+    },
+    {
+      "pattern": " 〚ｇ ",
+      "replace": ", "
+    },
+    {
+      "pattern": "〚ｇ ",
+      "replace": ", "
+    },
+    {
+      "pattern": " 〚ｇ３ ",
+      "replace": ". "
+    },
+    {
+      "pattern": "〚ｇ３ ",
+      "replace": ". "
+    },
+    {
+      "pattern": "〚ｇｇ ",
+      "replace": "\""
+    },
+    {
+      "pattern": " 〚ｇｇ３ ",
+      "replace": "\" "
+    },
+    {
+      "pattern": "〚ｇｇ３ ",
+      "replace": "\" "
+    },
+    {
+      "pattern": "〚６ ",
+      "replace": "["
+    },
+    {
+      "pattern": " 〚ｙ ",
+      "replace": "] "
+    },
+    {
+      "pattern": "〚ｙ ",
+      "replace": "] "
+    },
+    {
+      "pattern": " 〚３ ",
+      "replace": ". "
+    },
+    {
+      "pattern": "〚３ ",
+      "replace": ". "
+    },
+    {
+      "pattern": " 〚３３ ",
+      "replace": ".. "
+    },
+    {
+      "pattern": "〚３３ ",
+      "replace": ".. "
+    },
+    {
+      "pattern": " 〚３３３ ",
+      "replace": "... "
+    },
+    {
+      "pattern": "〚３３３ ",
+      "replace": "... "
+    },
+    {
+      "pattern": " 〚３３３３ ",
+      "replace": ".... "
+    },
+    {
+      "pattern": "〚３３３３ ",
+      "replace": ".... "
+    },
+    {
+      "pattern": " 〚３３３３３ ",
+      "replace": "..... "
+    },
+    {
+      "pattern": "〚３３３３３ ",
+      "replace": "..... "
+    },
+    {
+      "pattern": " 〚３３３３３３ ",
+      "replace": "...... "
+    },
+    {
+      "pattern": "〚３３３３３３ ",
+      "replace": "...... "
+    },
+    {
+      "pattern": " 〚３３３３３３３ ",
+      "replace": "....... "
+    },
+    {
+      "pattern": "〚３３３３３３３ ",
+      "replace": "....... "
+    },
+    {
+      "pattern": " 〚３３３３３３３３ ",
+      "replace": "........ "
+    },
+    {
+      "pattern": "〚３３３３３３３３ ",
+      "replace": "........ "
+    },
+    {
+      "pattern": " 〚３３３３３３３３３ ",
+      "replace": "......... "
+    },
+    {
+      "pattern": "〚３３３３３３３３３ ",
+      "replace": "......... "
+    },
+    {
+      "pattern": " 〚３３３３３３３３３３ ",
+      "replace": ".......... "
+    },
+    {
+      "pattern": "〚３３３３３３３３３３ ",
+      "replace": ".......... "
+    },
+    {
+      "pattern": " 〚ａ ",
+      "replace": ": "
+    },
+    {
+      "pattern": "〚ａ ",
+      "replace": ": "
+    },
+    {
+      "pattern": "〚ｗ３３ ",
+      "replace": "a "
+    },
+    {
+      "pattern": "〚ｗｅ３ ",
+      "replace": "a "
+    },
+    {
+      "pattern": "〚ｗ３ｗ３ ",
+      "replace": "a a a "
+    },
+    {
+      "pattern": "〚３３２２２ｅ ",
+      "replace": "akesi "
+    },
+    {
+      "pattern": "〚ｅ２２２３３ ",
+      "replace": "akesi "
+    },
+    {
+      "pattern": "〚４ｒ ",
+      "replace": "ala "
+    },
+    {
+      "pattern": "〚１ｗ２ ",
+      "replace": "alasa "
+    },
+    {
+      "pattern": "〚１ｗ２ｒ ",
+      "replace": "alasa "
+    },
+    {
+      "pattern": "〚ｗ１２ ",
+      "replace": "alasa "
+    },
+    {
+      "pattern": "〚ｗ１２ｒ ",
+      "replace": "alasa "
+    },
+    {
+      "pattern": "〚ｅ１ ",
+      "replace": "ale "
+    },
+    {
+      "pattern": "〚３ｓ３ ",
+      "replace": "anpa "
+    },
+    {
+      "pattern": "〚ｒ４ ",
+      "replace": "ante "
+    },
+    {
+      "pattern": "〚４ｗ ",
+      "replace": "anu "
+    },
+    {
+      "pattern": "〚２ｒ２ ",
+      "replace": "awen "
+    },
+    {
+      "pattern": "〚ｒｒ ",
+      "replace": "e "
+    },
+    {
+      "pattern": "〚ｗ２ｗ ",
+      "replace": "en "
+    },
+    {
+      "pattern": "〚ｔｗ５ ",
+      "replace": "esun "
+    },
+    {
+      "pattern": "〚ｅ ",
+      "replace": "ijo "
+    },
+    {
+      "pattern": "〚５ ",
+      "replace": "ike "
+    },
+    {
+      "pattern": "〚ｄｗ ",
+      "replace": "ilo "
+    },
+    {
+      "pattern": "〚ｗｄ ",
+      "replace": "ilo "
+    },
+    {
+      "pattern": "〚３３ｓ３３ ",
+      "replace": "insa "
+    },
+    {
+      "pattern": "〚ｓ３３ ",
+      "replace": "insa "
+    },
+    {
+      "pattern": "〚ｑｑｑ ",
+      "replace": "jaki "
+    },
+    {
+      "pattern": "〚ｅｒ ",
+      "replace": "jan "
+    },
+    {
+      "pattern": "〚ｅｄｒ２ ",
+      "replace": "jelo "
+    },
+    {
+      "pattern": "〚ｅｔ２ ",
+      "replace": "jo "
+    },
+    {
+      "pattern": "〚ｒｅ ",
+      "replace": "kala "
+    },
+    {
+      "pattern": "〚ｔ２ｆ ",
+      "replace": "kalama "
+    },
+    {
+      "pattern": "〚２２ｒ ",
+      "replace": "kama "
+    },
+    {
+      "pattern": "〚ｅｅｗ ",
+      "replace": "kasi "
+    },
+    {
+      "pattern": "〚ｅｗｅ ",
+      "replace": "kasi "
+    },
+    {
+      "pattern": "〚ｗｅｅ ",
+      "replace": "kasi "
+    },
+    {
+      "pattern": "〚ｗｗ４ ",
+      "replace": "ken "
+    },
+    {
+      "pattern": "〚ｄｑｗ ",
+      "replace": "kepeken "
+    },
+    {
+      "pattern": "〚ｄｗｑ ",
+      "replace": "kepeken "
+    },
+    {
+      "pattern": "〚ｑｄｗ ",
+      "replace": "kepeken "
+    },
+    {
+      "pattern": "〚ｑｗｄ ",
+      "replace": "kepeken "
+    },
+    {
+      "pattern": "〚ｗｄｑ ",
+      "replace": "kepeken "
+    },
+    {
+      "pattern": "〚５５ｔｗ ",
+      "replace": "kili "
+    },
+    {
+      "pattern": "〚５ｔ５ｗ ",
+      "replace": "kili "
+    },
+    {
+      "pattern": "〚４ｒ２ ",
+      "replace": "kiwen "
+    },
+    {
+      "pattern": "〚４ｗｗ２ ",
+      "replace": "kiwen "
+    },
+    {
+      "pattern": "〚５ｅｔ ",
+      "replace": "ko "
+    },
+    {
+      "pattern": "〚ｔｅ５ ",
+      "replace": "ko "
+    },
+    {
+      "pattern": "〚１１１１ ",
+      "replace": "kon "
+    },
+    {
+      "pattern": "〚４ｒ４ｒ ",
+      "replace": "kon "
+    },
+    {
+      "pattern": "〚ｒ４ｒ４ ",
+      "replace": "kon "
+    },
+    {
+      "pattern": "〚ｒ２ ",
+      "replace": "kule "
+    },
+    {
+      "pattern": "〚ｒ２２２ ",
+      "replace": "kule "
+    },
+    {
+      "pattern": "〚ｅｅｅ ",
+      "replace": "kulupu "
+    },
+    {
+      "pattern": "〚１３ ",
+      "replace": "kute "
+    },
+    {
+      "pattern": "〚３１ ",
+      "replace": "kute "
+    },
+    {
+      "pattern": "〚１ ",
+      "replace": "la "
+    },
+    {
+      "pattern": "〚２２ｅ ",
+      "replace": "lape "
+    },
+    {
+      "pattern": "〚ｅｅｗ２ｒ ",
+      "replace": "laso "
+    },
+    {
+      "pattern": "〚ｅｅｗｒ２ ",
+      "replace": "laso "
+    },
+    {
+      "pattern": "〚ｒ２ｅｗｅ ",
+      "replace": "laso "
+    },
+    {
+      "pattern": "〚ｒ２ｗｅｅ ",
+      "replace": "laso "
+    },
+    {
+      "pattern": "〚ｗｅｅ２ｒ ",
+      "replace": "laso "
+    },
+    {
+      "pattern": "〚ｗｅｅｒ２ ",
+      "replace": "laso "
+    },
+    {
+      "pattern": "〚ｅ２ ",
+      "replace": "lawa "
+    },
+    {
+      "pattern": "〚ｄｗｗｗ ",
+      "replace": "len "
+    },
+    {
+      "pattern": "〚ｗｗｗｄ ",
+      "replace": "len "
+    },
+    {
+      "pattern": "〚４２ｒ ",
+      "replace": "lete "
+    },
+    {
+      "pattern": "〚ｒ４２ ",
+      "replace": "lete "
+    },
+    {
+      "pattern": "〚ｒ ",
+      "replace": "li "
+    },
+    {
+      "pattern": "〚４ ",
+      "replace": "lili "
+    },
+    {
+      "pattern": "〚５ｔ ",
+      "replace": "linja "
+    },
+    {
+      "pattern": "〚ｔ５ ",
+      "replace": "linja "
+    },
+    {
+      "pattern": "〚ｄ ",
+      "replace": "lipu "
+    },
+    {
+      "pattern": "〚２ｒ２ｔ ",
+      "replace": "loje "
+    },
+    {
+      "pattern": "〚２ｒｔ２ ",
+      "replace": "loje "
+    },
+    {
+      "pattern": "〚２ｔｒ２ ",
+      "replace": "loje "
+    },
+    {
+      "pattern": "〚ｒ２２ｔ ",
+      "replace": "loje "
+    },
+    {
+      "pattern": "〚ｒ２ｔ２ ",
+      "replace": "loje "
+    },
+    {
+      "pattern": "〚ｔ２ｒ２ ",
+      "replace": "loje "
+    },
+    {
+      "pattern": "〚２３ ",
+      "replace": "lon "
+    },
+    {
+      "pattern": "〚３２ ",
+      "replace": "lon "
+    },
+    {
+      "pattern": "〚ｑ ",
+      "replace": "luka "
+    },
+    {
+      "pattern": "〚ｅ３ ",
+      "replace": "lukin "
+    },
+    {
+      "pattern": "〚ｔｗｗ ",
+      "replace": "lupa "
+    },
+    {
+      "pattern": "〚ｗｔｗ ",
+      "replace": "lupa "
+    },
+    {
+      "pattern": "〚ｗｗｔ ",
+      "replace": "lupa "
+    },
+    {
+      "pattern": "〚ｅ２ｗ ",
+      "replace": "ma "
+    },
+    {
+      "pattern": "〚３ｅ ",
+      "replace": "mama "
+    },
+    {
+      "pattern": "〚２ｅ２ ",
+      "replace": "mani "
+    },
+    {
+      "pattern": "〚ｅｔ ",
+      "replace": "mani "
+    },
+    {
+      "pattern": "〚５ｅ ",
+      "replace": "meli "
+    },
+    {
+      "pattern": "〚ｅ５ ",
+      "replace": "meli "
+    },
+    {
+      "pattern": "〚ｗｅ ",
+      "replace": "mi "
+    },
+    {
+      "pattern": "〚ｗｄ４ ",
+      "replace": "mi sona ala "
+    },
+    {
+      "pattern": "〚ｒｅｒ ",
+      "replace": "mije "
+    },
+    {
+      "pattern": "〚２ｔｑ ",
+      "replace": "moku "
+    },
+    {
+      "pattern": "〚ｑ２ｔ ",
+      "replace": "moku "
+    },
+    {
+      "pattern": "〚ｑｔ２ ",
+      "replace": "moku "
+    },
+    {
+      "pattern": "〚ｔ２ｑ ",
+      "replace": "moku "
+    },
+    {
+      "pattern": "〚ｅ４ｒ ",
+      "replace": "moli "
+    },
+    {
+      "pattern": "〚ｅ４ｒ４ｒ ",
+      "replace": "moli "
+    },
+    {
+      "pattern": "〚ｅｒ４ｒ４ ",
+      "replace": "moli "
+    },
+    {
+      "pattern": "〚３２ｗ２ ",
+      "replace": "monsi "
+    },
+    {
+      "pattern": "〚３６ ",
+      "replace": "monsi "
+    },
+    {
+      "pattern": "〚ｅ３ｅｅ ",
+      "replace": "mu "
+    },
+    {
+      "pattern": "〚ｅｅ３ｅ ",
+      "replace": "mu "
+    },
+    {
+      "pattern": "〚ｅｅｅ３ ",
+      "replace": "mu "
+    },
+    {
+      "pattern": "〚１１ ",
+      "replace": "mun "
+    },
+    {
+      "pattern": "〚ｅｔｅ ",
+      "replace": "musi "
+    },
+    {
+      "pattern": "〚ｗｗｗ ",
+      "replace": "mute "
+    },
+    {
+      "pattern": "〚２２ｗｗ ",
+      "replace": "nanpa "
+    },
+    {
+      "pattern": "〚ｗｗ２２ ",
+      "replace": "nanpa "
+    },
+    {
+      "pattern": "〚５ｔ５ ",
+      "replace": "nasa "
+    },
+    {
+      "pattern": "〚ｔ５ｔ ",
+      "replace": "nasa "
+    },
+    {
+      "pattern": "〚ｒｗ ",
+      "replace": "nasin "
+    },
+    {
+      "pattern": "〚ｗｒ ",
+      "replace": "nasin "
+    },
+    {
+      "pattern": "〚５ｗｗ ",
+      "replace": "nena "
+    },
+    {
+      "pattern": "〚ｗ５ｗ ",
+      "replace": "nena "
+    },
+    {
+      "pattern": "〚ｗｗ５ ",
+      "replace": "nena "
+    },
+    {
+      "pattern": "〚ｗ４ ",
+      "replace": "ni "
+    },
+    {
+      "pattern": "〚２ｗ２ｗ ",
+      "replace": "nimi "
+    },
+    {
+      "pattern": "〚ｗ２ｗ２ ",
+      "replace": "nimi "
+    },
+    {
+      "pattern": "〚ｗ１２ｗ ",
+      "replace": "noka "
+    },
+    {
+      "pattern": "〚ｗ１ｗ ",
+      "replace": "noka "
+    },
+    {
+      "pattern": "〚ｗ３ ",
+      "replace": "o "
+    },
+    {
+      "pattern": "〚４５５４５５ ",
+      "replace": "olin "
+    },
+    {
+      "pattern": "〚５５４５５４ ",
+      "replace": "olin "
+    },
+    {
+      "pattern": "〚２ｅ ",
+      "replace": "ona "
+    },
+    {
+      "pattern": "〚２ｓ ",
+      "replace": "open "
+    },
+    {
+      "pattern": "〚ｓ２ ",
+      "replace": "open "
+    },
+    {
+      "pattern": "〚ｄ４ｒ ",
+      "replace": "pakala "
+    },
+    {
+      "pattern": "〚ｄｒ４ ",
+      "replace": "pakala "
+    },
+    {
+      "pattern": "〚ｅｑ ",
+      "replace": "pali "
+    },
+    {
+      "pattern": "〚ｑｅ ",
+      "replace": "pali "
+    },
+    {
+      "pattern": "〚５ｗｔｗ ",
+      "replace": "palisa "
+    },
+    {
+      "pattern": "〚５ｗｗｔ ",
+      "replace": "palisa "
+    },
+    {
+      "pattern": "〚ｔｗ５ｗ ",
+      "replace": "palisa "
+    },
+    {
+      "pattern": "〚ｔｗｗ５ ",
+      "replace": "palisa "
+    },
+    {
+      "pattern": "〚ｗ５ｗｔ ",
+      "replace": "palisa "
+    },
+    {
+      "pattern": "〚ｗｔｗ５ ",
+      "replace": "palisa "
+    },
+    {
+      "pattern": "〚４４４ ",
+      "replace": "pan "
+    },
+    {
+      "pattern": "〚ｆｑ ",
+      "replace": "pana "
+    },
+    {
+      "pattern": "〚ｑｆ ",
+      "replace": "pana "
+    },
+    {
+      "pattern": "〚ｗ２ ",
+      "replace": "pi "
+    },
+    {
+      "pattern": "〚４５５ ",
+      "replace": "pilin "
+    },
+    {
+      "pattern": "〚５５４ ",
+      "replace": "pilin "
+    },
+    {
+      "pattern": "〚５５ｔ ",
+      "replace": "pilin "
+    },
+    {
+      "pattern": "〚４ｒｒ２ ",
+      "replace": "pimeja "
+    },
+    {
+      "pattern": "〚ｒ２４ｒ ",
+      "replace": "pimeja "
+    },
+    {
+      "pattern": "〚２ｗ２ ",
+      "replace": "pini "
+    },
+    {
+      "pattern": "〚２２２ｗ３３ ",
+      "replace": "pipi "
+    },
+    {
+      "pattern": "〚３３ｗ２２２ ",
+      "replace": "pipi "
+    },
+    {
+      "pattern": "〚ｗ２２２３３ ",
+      "replace": "pipi "
+    },
+    {
+      "pattern": "〚ｓ３ ",
+      "replace": "poka "
+    },
+    {
+      "pattern": "〚ｓ ",
+      "replace": "poki "
+    },
+    {
+      "pattern": "〚ｔ ",
+      "replace": "pona "
+    },
+    {
+      "pattern": "〚ｄｅｆｔ ",
+      "replace": "pu "
+    },
+    {
+      "pattern": "〚２２ ",
+      "replace": "sama "
+    },
+    {
+      "pattern": "〚３ｆ ",
+      "replace": "seli "
+    },
+    {
+      "pattern": "〚ｆ３ ",
+      "replace": "seli "
+    },
+    {
+      "pattern": "〚２２ｗ２２ ",
+      "replace": "selo "
+    },
+    {
+      "pattern": "〚２ｗｗｗｗ ",
+      "replace": "selo "
+    },
+    {
+      "pattern": "〚ｗ２ｗｗｗ ",
+      "replace": "selo "
+    },
+    {
+      "pattern": "〚３ｑ ",
+      "replace": "seme "
+    },
+    {
+      "pattern": "〚ｑ３ ",
+      "replace": "seme "
+    },
+    {
+      "pattern": "〚ｔｔｗ ",
+      "replace": "sewi "
+    },
+    {
+      "pattern": "〚ｗｔｔｗ ",
+      "replace": "sewi "
+    },
+    {
+      "pattern": "〚２ｗｗｗ ",
+      "replace": "sijelo "
+    },
+    {
+      "pattern": "〚ｗ２ｗｗ ",
+      "replace": "sijelo "
+    },
+    {
+      "pattern": "〚ｅｅ ",
+      "replace": "sike "
+    },
+    {
+      "pattern": "〚ｆ ",
+      "replace": "sin "
+    },
+    {
+      "pattern": "〚ｅｗ ",
+      "replace": "sina "
+    },
+    {
+      "pattern": "〚２ｗ２３ ",
+      "replace": "sinpin "
+    },
+    {
+      "pattern": "〚ｙ３ ",
+      "replace": "sinpin "
+    },
+    {
+      "pattern": "〚ｄ３３ ",
+      "replace": "sitelen "
+    },
+    {
+      "pattern": "〚ｄ３３３ ",
+      "replace": "sitelen "
+    },
+    {
+      "pattern": "〚ｄｆ ",
+      "replace": "sona "
+    },
+    {
+      "pattern": "〚ｆｄ ",
+      "replace": "sona "
+    },
+    {
+      "pattern": "〚１３３ｗｗ ",
+      "replace": "soweli "
+    },
+    {
+      "pattern": "〚１３３ｗｗｗｗ ",
+      "replace": "soweli "
+    },
+    {
+      "pattern": "〚１ｗｗ３３ ",
+      "replace": "soweli "
+    },
+    {
+      "pattern": "〚１ｗｗｗｗ３３ ",
+      "replace": "soweli "
+    },
+    {
+      "pattern": "〚２１３３ｗｗｗｗ ",
+      "replace": "soweli "
+    },
+    {
+      "pattern": "〚４４ ",
+      "replace": "suli "
+    },
+    {
+      "pattern": "〚ｗ４ｗ ",
+      "replace": "suli "
+    },
+    {
+      "pattern": "〚ｅｄ ",
+      "replace": "suno "
+    },
+    {
+      "pattern": "〚２ｗｗ ",
+      "replace": "supa "
+    },
+    {
+      "pattern": "〚ｗｗ２ ",
+      "replace": "supa "
+    },
+    {
+      "pattern": "〚３ｒｒ ",
+      "replace": "suwi "
+    },
+    {
+      "pattern": "〚ｒ３ｒ ",
+      "replace": "suwi "
+    },
+    {
+      "pattern": "〚ｒｒ３ ",
+      "replace": "suwi "
+    },
+    {
+      "pattern": "〚４５ ",
+      "replace": "tan "
+    },
+    {
+      "pattern": "〚５４ ",
+      "replace": "tan "
+    },
+    {
+      "pattern": "〚２ｗ ",
+      "replace": "taso "
+    },
+    {
+      "pattern": "〚ｒ２２ ",
+      "replace": "tawa "
+    },
+    {
+      "pattern": "〚５ｔ５ｔ ",
+      "replace": "telo "
+    },
+    {
+      "pattern": "〚ｔ５ｔ５ ",
+      "replace": "telo "
+    },
+    {
+      "pattern": "〚ｅｗ２ ",
+      "replace": "tenpo "
+    },
+    {
+      "pattern": "〚ｅｆ ",
+      "replace": "toki "
+    },
+    {
+      "pattern": "〚ｒｓ ",
+      "replace": "tomo "
+    },
+    {
+      "pattern": "〚ｓｒ ",
+      "replace": "tomo "
+    },
+    {
+      "pattern": "〚ｗｗ ",
+      "replace": "tu "
+    },
+    {
+      "pattern": "〚５５４ｅ ",
+      "replace": "unpa "
+    },
+    {
+      "pattern": "〚５５ｔｅ ",
+      "replace": "unpa "
+    },
+    {
+      "pattern": "〚２ｔ３ ",
+      "replace": "uta "
+    },
+    {
+      "pattern": "〚ｔ２３ ",
+      "replace": "uta "
+    },
+    {
+      "pattern": "〚４４ｒ４ ",
+      "replace": "utala "
+    },
+    {
+      "pattern": "〚４ｒ４ ",
+      "replace": "utala "
+    },
+    {
+      "pattern": "〚２ｒ４ ",
+      "replace": "walo "
+    },
+    {
+      "pattern": "〚ｒ２４ ",
+      "replace": "walo "
+    },
+    {
+      "pattern": "〚ｗ ",
+      "replace": "wan "
+    },
+    {
+      "pattern": "〚３３ｒｗ ",
+      "replace": "waso "
+    },
+    {
+      "pattern": "〚ｒｗ３３ ",
+      "replace": "waso "
+    },
+    {
+      "pattern": "〚ｗｅｗ ",
+      "replace": "wawa "
+    },
+    {
+      "pattern": "〚ｆｗ ",
+      "replace": "weka "
+    },
+    {
+      "pattern": "〚ｔｔ ",
+      "replace": "wile "
+    },
+    {
+      "pattern": "〚３ｄ ",
+      "replace": "namako "
+    },
+    {
+      "pattern": "〚ｄ３ ",
+      "replace": "namako "
+    },
+    {
+      "pattern": "〚ｗ４ｒ ",
+      "replace": "kin "
+    },
+    {
+      "pattern": "〚ｗ４ｒｗ ",
+      "replace": "kin "
+    },
+    {
+      "pattern": "〚４１３ ",
+      "replace": "oko "
+    },
+    {
+      "pattern": "〚３ｗ３ ",
+      "replace": "kipisi "
+    },
+    {
+      "pattern": "〚ｄｄ ",
+      "replace": "leko "
+    },
+    {
+      "pattern": "〚４４４４ ",
+      "replace": "monsuta "
+    },
+    {
+      "pattern": "〚ｒｒｒｒ ",
+      "replace": "monsuta "
+    },
+    {
+      "pattern": "〚ｅ２２ｗ ",
+      "replace": "tonsi "
+    },
+    {
+      "pattern": "〚ｅ２ｗ２ ",
+      "replace": "tonsi "
+    },
+    {
+      "pattern": "〚ｅｗ２２ ",
+      "replace": "tonsi "
+    },
+    {
+      "pattern": "〚５ｔ５ｔｗ ",
+      "replace": "jasima "
+    },
+    {
+      "pattern": "〚ｔ５ｔ５ｗ ",
+      "replace": "jasima "
+    },
+    {
+      "pattern": "〚ｗ５ｔ５ｔ ",
+      "replace": "jasima "
+    },
+    {
+      "pattern": "〚ｗｔ５ｔ５ ",
+      "replace": "jasima "
+    },
+    {
+      "pattern": "〚ｅｗｗｗ５ｒｗｗｗ３３ ",
+      "replace": "kijetesantakalu "
+    },
+    {
+      "pattern": "〚５２ｓ ",
+      "replace": "soko "
+    },
+    {
+      "pattern": "〚ｅｓ ",
+      "replace": "soko "
+    },
+    {
+      "pattern": "〚３ｗｗ ",
+      "replace": "meso "
+    },
+    {
+      "pattern": "〚ｗ３ｗ ",
+      "replace": "meso "
+    },
+    {
+      "pattern": "〚ｒｗｗ ",
+      "replace": "epiku "
+    },
+    {
+      "pattern": "〚ｗｗｒ ",
+      "replace": "epiku "
+    },
+    {
+      "pattern": "〚ｅｆ２ ",
+      "replace": "kokosila "
+    },
+    {
+      "pattern": "〚ｆｅ２ ",
+      "replace": "kokosila "
+    },
+    {
+      "pattern": "〚５ｔ５３ ",
+      "replace": "lanpan "
+    },
+    {
+      "pattern": "〚ｗ５ ",
+      "replace": "n "
+    },
+    {
+      "pattern": "〚５ｗｔｗ２ ",
+      "replace": "misikeke "
+    },
+    {
+      "pattern": "〚５ｗｗｔ２ ",
+      "replace": "misikeke "
+    },
+    {
+      "pattern": "〚ｔｗ５ｗ２ ",
+      "replace": "misikeke "
+    },
+    {
+      "pattern": "〚ｔｗｗ５２ ",
+      "replace": "misikeke "
+    },
+    {
+      "pattern": "〚ｗ５ｗｔ２ ",
+      "replace": "misikeke "
+    },
+    {
+      "pattern": "〚ｗｔｗ５２ ",
+      "replace": "misikeke "
+    },
+    {
+      "pattern": "〚ｄ４２３ ",
+      "replace": "ku "
+    },
+    {
+      "pattern": "〚ｄ４２ｅｆｔ ",
+      "replace": "ku "
+    },
+    {
+      "pattern": "〚２２ｗ ",
+      "replace": "pake "
+    },
+    {
+      "pattern": "〚ｗ２２ ",
+      "replace": "pake "
+    },
+    {
+      "pattern": "〚ｅｅｅｒ ",
+      "replace": "apeja "
+    },
+    {
+      "pattern": "〚ｅｅｒｅ ",
+      "replace": "apeja "
+    },
+    {
+      "pattern": "〚ｅｒｅｅ ",
+      "replace": "apeja "
+    },
+    {
+      "pattern": "〚ｒｅｅｅ ",
+      "replace": "apeja "
+    },
+    {
+      "pattern": "〚ｗｒ４ ",
+      "replace": "powe "
+    },
+    {
+      "pattern": "〚ｅｒｔ ",
+      "replace": "ale li pona "
+    },
+    {
+      "pattern": "〚ｅｆｔ ",
+      "replace": "toki pona "
+    },
+    {
+      "pattern": "〚５２ｗ ",
+      "replace": "soko "
+    },
+    {
+      "pattern": "〚５２ｗ２ ",
+      "replace": "soko "
+    },
+    {
+      "pattern": "〚５２２ｗ ",
+      "replace": "soko "
+    },
+    {
+      "pattern": "〚ｆｔ ",
+      "replace": "epiku "
+    },
+    {
+      "pattern": "〚ｔｆ ",
+      "replace": "epiku "
+    },
+    {
+      "pattern": "〚ｆ２２ ",
+      "replace": "majuna "
+    },
+    {
+      "pattern": "〚２ｆ２ ",
+      "replace": "majuna "
+    },
+    {
+      "pattern": "〚２２ｆ ",
+      "replace": "majuna "
+    },
+    {
+      "pattern": "〚ｅ２２ｆ ",
+      "replace": "isipin "
+    },
+    {
+      "pattern": "〚ｅｆ２２ ",
+      "replace": "isipin "
+    },
+    {
+      "pattern": "〚ｆｅ２２ ",
+      "replace": "isipin "
+    },
+    {
+      "pattern": "〚２ｒｅ２ｗ ",
+      "replace": "kapesi "
+    },
+    {
+      "pattern": "〚２ｒｅｗ２ ",
+      "replace": "kapesi "
+    },
+    {
+      "pattern": "〚ｅ２ｗ２ｒ ",
+      "replace": "kapesi "
+    },
+    {
+      "pattern": "〚ｅ２ｗｒ２ ",
+      "replace": "kapesi "
+    },
+    {
+      "pattern": "〚ｅｗ２２ｒ ",
+      "replace": "kapesi "
+    },
+    {
+      "pattern": "〚ｅｗ２ｒ２ ",
+      "replace": "kapesi "
+    },
+    {
+      "pattern": "〚ｒ２ｅ２ｗ ",
+      "replace": "kapesi "
+    },
+    {
+      "pattern": "〚ｒ２ｅｗ２ ",
+      "replace": "kapesi "
+    },
+    {
+      "pattern": "〚ｒｒｒ４４４ ",
+      "replace": "kiki "
+    },
+    {
+      "pattern": "〚ｒｒｒｒ４４４４ ",
+      "replace": "kiki "
+    },
+    {
+      "pattern": "〚ｗ２ｗ３３３ｔ５ｗ ",
+      "replace": "linluwi "
+    },
+    {
+      "pattern": "〚ｗ２ｗｔ５ｗ３３３ ",
+      "replace": "linluwi "
+    },
+    {
+      "pattern": "〚ｗ２ｗｗ３３３ｔ５ ",
+      "replace": "linluwi "
+    },
+    {
+      "pattern": "〚ｗ２ｗｗｔ５３３３ ",
+      "replace": "linluwi "
+    },
+    {
+      "pattern": "〚２ｒｅｅｅ ",
+      "replace": "mulapisu "
+    },
+    {
+      "pattern": "〚ｅｅｅ２ｒ ",
+      "replace": "mulapisu "
+    },
+    {
+      "pattern": "〚ｅｅｅｒ２ ",
+      "replace": "mulapisu "
+    },
+    {
+      "pattern": "〚ｒ２ｅｅｅ ",
+      "replace": "mulapisu "
+    },
+    {
+      "pattern": "〚１１２ｒ ",
+      "replace": "unu "
+    },
+    {
+      "pattern": "〚１１ｒ２ ",
+      "replace": "unu "
+    },
+    {
+      "pattern": "〚２ｒ１１ ",
+      "replace": "unu "
+    },
+    {
+      "pattern": "〚ｒ２１１ ",
+      "replace": "unu "
+    },
+    {
+      "pattern": "〚ｗｔｔ ",
+      "replace": "wa "
+    },
+    {
+      "pattern": "〚４ｗｅ ",
+      "replace": "oke "
+    },
+    {
+      "pattern": "〚ｅ４ｗ ",
+      "replace": "oke "
+    },
+    {
+      "pattern": "〚ｗ２１ ",
+      "replace": "Pingo "
+    },
+    {
+      "pattern": "〚ａ５ ",
+      "replace": ":( "
+    },
+    {
+      "pattern": "〚ａ６ ",
+      "replace": ":( "
+    },
+    {
+      "pattern": "〚ａ１ ",
+      "replace": ":) "
+    },
+    {
+      "pattern": "〚ａｔ ",
+      "replace": ":) "
+    },
+    {
+      "pattern": "〚ａｙ ",
+      "replace": ":) "
+    },
+    {
+      "pattern": "〚ａ４ ",
+      "replace": ":v "
+    },
+    {
+      "pattern": "〚ａ２ ",
+      "replace": ":| "
+    },
+    {
+      "pattern": "〚ａｗ ",
+      "replace": ":| "
+    },
+    {
+      "pattern": "〚ａｒ ",
+      "replace": ":> "
+    },
+    {
+      "pattern": "〚ａ１１ ",
+      "replace": ":3 "
+    },
+    {
+      "pattern": "〚ａｔｔ ",
+      "replace": ":3 "
+    },
+    {
+      "pattern": "〚ａｙｙ ",
+      "replace": ":3 "
+    },
+    {
+      "pattern": "〚ａｗ１ ",
+      "replace": ":D "
+    },
+    {
+      "pattern": "〚ａ２ｔ ",
+      "replace": ":D "
+    },
+    {
+      "pattern": "〚ａｗｙ ",
+      "replace": ":D "
+    },
+    {
+      "pattern": "〚ａ２ｑ ",
+      "replace": ":P "
+    },
+    {
+      "pattern": "〚ａｗｑ ",
+      "replace": ":P "
+    }
+  ]
+}
