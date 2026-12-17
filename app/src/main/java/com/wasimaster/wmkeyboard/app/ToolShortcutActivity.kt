@@ -112,19 +112,22 @@ class ToolShortcutActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         val opened = toolOf(intent)
         if (opened == null) {
-            finish()
+            finishLeavingNoTask()
             return
         }
         // An app-list entry: every one starts this activity, with no address.
         // Left as it is, Android would take a second tool's entry for the task
         // the first one opened and bring that back. Handed on to the address
         // a home-screen icon carries, each tool is its own document again, and
-        // the notes and to-do list open their own screens.
+        // the notes and to-do list open their own screens. Each opens in a
+        // task of its own and this one is taken out of Recents: finished on
+        // its own, it stayed there as an empty card named after the tool,
+        // beside the tool's real one (#1883).
         val showsClock = intent?.component?.className == ClockAppEntry.ALIAS
         if (showsClock) openClockOn(intent?.action)
         if (showsClock || (intent?.data == null && ToolAppList.toolOf(intent?.component?.className) != null)) {
-            startActivity(ToolLaunch.intent(this, opened))
-            finish()
+            startActivity(ToolLaunch.intent(this, opened).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            finishLeavingNoTask()
             return
         }
         val screen = ToolScreens.session(opened)
@@ -134,8 +137,8 @@ class ToolShortcutActivity : FragmentActivity() {
         // (#1734) is still the clock.
         val page = ToolLaunch.appScreens[opened]
         if (screen != null && page != null && !isCurrentKeyboard(this)) {
-            startActivity(ToolLaunch.pageIntent(this, page))
-            finish()
+            startActivity(ToolLaunch.pageIntent(this, page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            finishLeavingNoTask()
             return
         }
         tool = opened
@@ -185,6 +188,15 @@ class ToolShortcutActivity : FragmentActivity() {
         nameTask(next)
     }
 
+    /**
+     * Finishes, taking this task out of Recents when this was all it held.
+     * Android keeps a task whose last activity finished as a card in Recents,
+     * which for a screen that only passes the tool on is a blank one (#1883).
+     */
+    private fun finishLeavingNoTask() {
+        if (isTaskRoot) finishAndRemoveTask() else finish()
+    }
+
     /** Android asked for the alarms, or for the timers: the clock opens on that tab. */
     private fun openClockOn(action: String?) {
         val tab = if (action == AlarmClock.ACTION_SHOW_ALARMS) ClockTab.ALARMS else ClockTab.TIMERS
@@ -208,7 +220,9 @@ class ToolShortcutActivity : FragmentActivity() {
                 onSettings = {
                     startActivity(MainActivityContract.intent(this, toolRoute(screen.tool)))
                 },
-                onFloat = { tucked -> if (screen.float(tucked)) finish() },
+                // The tool moves into the keyboard's box: nothing is left
+                // here to come back to, so no card stays in Recents for it.
+                onFloat = { tucked -> if (screen.float(tucked)) finishLeavingNoTask() },
                 onLightBars = { light ->
                     WindowCompat.getInsetsController(window, window.decorView).apply {
                         isAppearanceLightStatusBars = light
