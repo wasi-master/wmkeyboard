@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.voice.whisper
 
+import android.os.SystemClock
+import com.wasimaster.wmkeyboard.core.debug.DebugLog
 import com.wasimaster.wmkeyboard.core.modules.FeatureModules
 import com.wasimaster.wmkeyboard.core.modules.GatedLibrary
 import com.wasimaster.wmkeyboard.core.modules.ModuleState
@@ -75,7 +77,10 @@ object WhisperCpp {
      * core's flags, not the first: big.LITTLE parts mix generations.
      */
     private fun load(): Boolean {
-        if (hasArmV82Features() && runCatching { FeatureModules.loadLibrary("wmwhispercpp_v82") }.isSuccess) return true
+        if (hasArmV82Features() && runCatching { FeatureModules.loadLibrary("wmwhispercpp_v82") }.isSuccess) {
+            fastCpu = true
+            return true
+        }
         return runCatching { FeatureModules.loadLibrary("wmwhispercpp") }.isSuccess
     }
 
@@ -85,6 +90,9 @@ object WhisperCpp {
             .map { it.substringAfter(':').trim().split(' ').toSet() }
         features.isNotEmpty() && features.all { "asimddp" in it && "asimdhp" in it && "fphp" in it }
     }.getOrDefault(false)
+
+    /** The ARMv8.2 build is the one loaded, for the timing line in [transcribe]. */
+    @Volatile private var fastCpu = false
 
     /** Threads for one transcription: a phone's big cores, not its little ones too. */
     private val threads: Int get() = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
@@ -129,16 +137,29 @@ object WhisperCpp {
         gpu: Boolean = false,
         suppressSymbols: Boolean = false,
     ): Result? {
+        val asked = SystemClock.elapsedRealtime()
         lock.lock()
         try {
+            val locked = SystemClock.elapsedRealtime()
             val codes = languages.toTypedArray()
             var h = openLocked(modelFile, gpu)
             suppress(h, suppressSymbols)
+            val opened = SystemClock.elapsedRealtime()
+            // Where a slow phrase went (a mail of 2026-12-17: about a minute on
+            // "Transcribing"): waiting for the warm-up, loading, or decoding,
+            // and on which build. Times and sizes only, never the words.
+            fun timing(how: String) = DebugLog.i(
+                "voice",
+                "whisper.cpp ${modelFile.name}: ${pcm.size / WhisperMel.SAMPLE_RATE} s of audio on $how, " +
+                    "beam $beamSize, $threads threads; waited ${locked - asked} ms, " +
+                    "opened in ${opened - locked} ms, decoded in ${SystemClock.elapsedRealtime() - opened} ms",
+            )
             if (openGpu) {
                 try {
                     val bytes = WhisperCppGpu.attempt(WhisperCppGpu.modelKey(modelFile)) {
                         WhisperCppGpu.transcribe(h, pcm, codes, translate, prompt, beamSize, threads)
                     }
+                    timing("the GPU")
                     return bytes?.let(::result)
                 } catch (_: IllegalStateException) {
                     // The GPU failed on this clip and is not asked again for
@@ -151,8 +172,9 @@ object WhisperCpp {
                 nativeTranscribe(h, pcm, codes, translate, prompt, beamSize, threads)
             } catch (e: IllegalStateException) {
                 throw WhisperException(R.string.core_voice_whisper_transcribe_error, cause = e)
-            } ?: return null
-            return result(bytes)
+            }
+            timing(if (fastCpu) "the CPU (ARMv8.2)" else "the CPU")
+            return bytes?.let(::result)
         } finally {
             lock.unlock()
         }
