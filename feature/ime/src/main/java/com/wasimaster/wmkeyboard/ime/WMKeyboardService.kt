@@ -1497,6 +1497,16 @@ open class WMKeyboardService : InputMethodService() {
     private val glideReadings = GlideReadings()
 
     /**
+     * The word the user typed under each autocorrected word in this field,
+     * kept by place the way [glideReadings] keeps a swipe's other readings
+     * (#1895). A caret put back on the correction, however many words ago,
+     * finds the typed word in front of the strip, and taking it is the same
+     * verdict as undoing the correction. Only while **Undo a correction from
+     * the strip** is on.
+     */
+    private val correctionOriginals = GlideReadings()
+
+    /**
      * The word the caret was put back into and re-armed as the composing
      * buffer, for as long as the buffer is still that word being edited.
      *
@@ -6932,6 +6942,7 @@ open class WMKeyboardService : InputMethodService() {
                     clearLearningBuffer()
                     restoredLearning = emptyList()
                     glideReadings.clear()
+                    correctionOriginals.clear()
                     PinyinLearning.interrupt()
                     revision = null
                     clearLearnOffer()
@@ -13196,6 +13207,7 @@ open class WMKeyboardService : InputMethodService() {
             }
         }
         glideReadings.onCaret(newSelStart, newSelEnd)
+        correctionOriginals.onCaret(newSelStart, newSelEnd)
         noteCaretForLearning(oldSelStart, oldSelEnd, newSelStart, newSelEnd)
         noteCaretForRevision(newSelStart, newSelEnd)
         notePhraseCaret(newSelStart, newSelEnd, candidatesStart)
@@ -27917,6 +27929,10 @@ open class WMKeyboardService : InputMethodService() {
             armRevertGuard()
         }
         armUndoChip(ic, fieldText, correctedReading ?: fieldWord, corrected, obviousness, state)
+        // Kept by place for a caret that comes back to it later (#1895).
+        if (revertible?.kind == RevertibleCommit.Kind.AUTOCORRECT && state.settings.suggestionStrip.undoCorrectionChip) {
+            correctionOriginals.remember(revertible.committed, listOf(revertible.original))
+        }
         if (revertible != null && revertible.kind == RevertibleCommit.Kind.SCRIPT &&
             state.settings.suggestionStrip.undoCorrectionChip
         ) {
@@ -29342,6 +29358,7 @@ open class WMKeyboardService : InputMethodService() {
         clearLearningBuffer()
         correctionWatch.clear()
         glideReadings.clear()
+        correctionOriginals.clear()
         undoneGlide = null
         revision = null
         numberRun = null
@@ -31378,6 +31395,26 @@ open class WMKeyboardService : InputMethodService() {
      * Tapping is a rejection in full, the same as backspacing the correction
      * away, and is counted through the same path.
      */
+    /**
+     * Whether [pick], taken off the strip for [word] standing at [start], is
+     * the word the user typed before autocorrect changed it into [word]
+     * (#1895). If so it carries the undo chip's verdict: the pair is retired
+     * and the keyboard is told the correction was wrong. The pick itself is
+     * learned by the caller like any other, which counts for the typed word
+     * the way an undo does.
+     */
+    private fun pickUndoesCorrection(pick: String, word: String, start: Int): Boolean {
+        if (pick !in correctionOriginals.readingsAt(word, start)) return false
+        correctionOriginals.forget(word, start)
+        suggestionEngine?.rejectCorrection(pick, word)
+        saveCorrectionsForOpenPage()
+        recordStat { onAutocorrectUndone() }
+        declinedSpots.undone(pick)
+        correctionWatch.drop(pick, word)
+        dropUndoFor(pick, word)
+        return true
+    }
+
     private fun undoLastCorrection() {
         val state = _uiState.value
         // The composing region is the editor's, and reaching behind it to edit
@@ -32411,6 +32448,7 @@ open class WMKeyboardService : InputMethodService() {
         judgeCorrections(drainedCorrections, verify = verifyCorrections)
         // The readings are about words in this text, and this text is finished.
         glideReadings.clear()
+        correctionOriginals.clear()
         resumedWord = null
         // So is any stroke still waiting to be told what it meant: the answer
         // would have to have been in this text (issue #213).
@@ -32983,6 +33021,7 @@ open class WMKeyboardService : InputMethodService() {
         if (start < 0 || end <= start) return
         // The glide readings behind the span move up with the text (#199).
         glideReadings.onDeleted(start, end)
+        correctionOriginals.onDeleted(start, end)
         // Deleting a correction is turning it down as surely as undoing it.
         declinedSpots.onDeleted(start, end)
         if (learningBuffer.isEmpty()) return
@@ -39281,6 +39320,9 @@ open class WMKeyboardService : InputMethodService() {
                 glideReadings.onReplaced(
                     wordStart, wordStart + caret.word.length, replacement.length + spacing.tail.length,
                 )
+                correctionOriginals.onReplaced(
+                    wordStart, wordStart + caret.word.length, replacement.length + spacing.tail.length,
+                )
                 finishCaretRecase(replacement)
                 return
             }
@@ -39311,7 +39353,13 @@ open class WMKeyboardService : InputMethodService() {
                 glideReadings.forget(caret.word, caret.start)
             }
             // The words behind this one moved by the difference in length.
+            // The word typed before autocorrect changed it (#1895): taking it
+            // back is the undo's verdict, not a fix of the word to teach.
+            val undoneFix = pickUndoesCorrection(suggestion, caret.word, caret.start)
             glideReadings.onReplaced(wordStart, wordStart + caret.word.length, replacement.length + spacing.tail.length)
+            correctionOriginals.onReplaced(
+                wordStart, wordStart + caret.word.length, replacement.length + spacing.tail.length,
+            )
             val fix = Revision(caret.word, suggestion, wordStart + suggestion.length)
             suggestionEngine?.noteCommit(suggestion, _uiState.value.suggestions)
             learn(
@@ -39319,7 +39367,7 @@ open class WMKeyboardService : InputMethodService() {
                 reinforcement = 2,
                 caseTrusted = false,
                 origin = WordOrigin.PICK,
-                replaces = resolveRevision(fix),
+                replaces = if (undoneFix) null else resolveRevision(fix),
             )
             lastRevertible = null
             clearSwapOffer()
@@ -39557,6 +39605,10 @@ open class WMKeyboardService : InputMethodService() {
             if (suggestion in glideReadings.readingsAt(came, resumedWordStart)) {
                 noteGlidePreference(rejected = came, chosen = suggestion)
                 glideReadings.forget(came, resumedWordStart)
+            }
+            // The word typed before autocorrect changed it (#1895).
+            if (pickUndoesCorrection(suggestion, came, resumedWordStart)) {
+                revision?.takeIf { it.mode == WordRevision.Mode.COMPOSING }?.let { revision = null }
             }
         }
         // Deliberately picked from the strip — a stronger signal than a
@@ -44212,7 +44264,15 @@ open class WMKeyboardService : InputMethodService() {
     private fun withGlideReadings(word: String, start: Int, suggested: List<String>): List<String> {
         // Kept from when the stroke was read, so one may have been hidden since (#1669).
         val engine = suggestionEngine
-        val readings = glideReadings.readingsAt(word, start).filterNot { engine?.suppresses(it) == true }
+        // The word typed before autocorrect made this one of it goes first
+        // (#1895): putting it back is what a caret on a correction is for.
+        val typed = if (_uiState.value.settings.suggestionStrip.undoCorrectionChip) {
+            correctionOriginals.readingsAt(word, start)
+        } else {
+            emptyList()
+        }
+        val readings = (typed + glideReadings.readingsAt(word, start)).distinct()
+            .filterNot { engine?.suppresses(it) == true }
         if (readings.isEmpty()) return suggested
         val seen = HashSet<String>(readings.map { it.lowercase() })
         return readings + suggested.filterNot { it.lowercase() in seen }
@@ -69548,6 +69608,7 @@ open class WMKeyboardService : InputMethodService() {
         ic.endBatchEdit()
         invalidateExpectedSelection()
         glideReadings.onReplaced(start, end, replacement.length)
+        correctionOriginals.onReplaced(start, end, replacement.length)
         // A swipe's own reading teaches the stroke; any other fix is the old
         // spelling turned down, so it does not settle into the dictionary.
         if (replacement in glideReadings.readingsAt(word, start)) {
