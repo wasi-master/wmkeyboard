@@ -25,4 +25,19 @@ class WordPartsTest {
         assertTrue(WordParts.opensPart("well-known", 5))
         assertFalse(WordParts.opensPart("well-known", 6))
     }
+
+    @Test
+    fun `marks of the user's own open a part wherever they stand (#1621)`() {
+        val marks = WordParts.MARKS + "|•<>0123456789"
+        for (text in listOf("a|", "|", "•", "<", "x>", "4", "2024")) {
+            assertTrue(text, WordParts.opensPart(text, marks = marks))
+        }
+        // The built-in ones still want a word in front of them.
+        assertFalse(WordParts.opensPart("-", marks = marks))
+        assertFalse(WordParts.opensPart("https://", marks = marks))
+        // And only the marks listed count.
+        assertFalse(WordParts.opensPart("4"))
+        assertFalse(WordParts.opensPart("a|"))
+        assertFalse(WordParts.opensPart("well-", marks = "|"))
+    }
 }

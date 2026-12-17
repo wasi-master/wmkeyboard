@@ -255,6 +255,8 @@
     <string name="typing_auto_capitalize_word_parts_title">Capitalize the parts of a word</string>
     <string name="typing_auto_capitalize_word_parts_subtitle">Also after a mark inside a word: Well-Known, And/Or, File_Name</string>
     <string name="typing_auto_capitalize_word_parts_info">With Capitalize every word on, Shift also turns on after a hyphen, an underscore, a slash, a backslash, an &amp; or a + that follows a letter or a digit. Voice typing does the same. A mark with no word before it, such as the dash of a list, changes nothing. Off by default.</string>
+    <string name="typing_auto_capitalize_part_marks_title">Marks that start a part</string>
+    <string name="typing_auto_capitalize_part_marks_hint">Shift turns on after each of these. Add your own, such as | or •, and they count wherever they stand. Add digits and the letter after a number gets a capital, so 4k becomes 4K. Clear the box to go back to - _ / \\ &amp; +</string>
     <string name="typing_auto_capitalize_any_field_title">Capitals in every field</string>
     <string name="typing_auto_capitalize_any_field_subtitle">Start sentences with a capital even where the app does not ask for one</string>
     <string name="typing_auto_capitalize_any_field_info">An app tells the keyboard which of its fields want capitals, and many never say so, which leaves them in lower case. On, every text field gets sentence capitals unless it is an email address, a web address or a password, which keep their lower case. Search boxes get them too. A field that wants all capitals or every word capitalized still gets that.</string>

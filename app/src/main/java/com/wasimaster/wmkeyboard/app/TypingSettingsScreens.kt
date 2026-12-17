@@ -884,6 +884,7 @@ internal fun TypingWritingSettings(
     val recaseOn = settings.watch { it.textEditing.recapitalizeSelectionWithShift }
     val capitalizeOn = settings.watch { it.autoText.capitalize }
     val capitalizeWordsOn = settings.watch { it.autoText.capitalizeWords }
+    val wordPartsOn = settings.watch { it.autoText.capitalizeWordParts }
     val spaceAfterPickOn = settings.watch { it.suggestionStrip.autoSpaceAfterSuggestion }
     val spaceAfterGlideOn = settings.watch { it.gesture.autoSpaceAfterGlide }
     SettingsGroup(stringResource(R.string.typing_group_capitals_title)) {
@@ -913,6 +914,18 @@ internal fun TypingWritingSettings(
                 info = stringResource(R.string.typing_auto_capitalize_word_parts_info),
                 default = SettingsDefaults.autoText.capitalizeWordParts,
             ) { scope.launch { repository.setAutoCapitalizeWordParts(it) } }
+        }
+        // Which marks open a part (#1621), digits included for 4K.
+        item(
+            visible = capitalizeOn && capitalizeWordsOn && wordPartsOn,
+            level = SettingLevel.ADVANCED,
+        ) {
+            TextFieldSetting(
+                label = stringResource(R.string.typing_auto_capitalize_part_marks_title),
+                value = settings.watch { it.autoText.capitalizeAfterMarks },
+                hint = stringResource(R.string.typing_auto_capitalize_part_marks_hint),
+                default = SettingsDefaults.autoText.capitalizeAfterMarks,
+            ) { repository.setCapitalizeAfterMarks(it) }
         }
         // Capitals where the app never asked for any (#1341).
         item(visible = capitalizeOn, level = SettingLevel.STANDARD) {

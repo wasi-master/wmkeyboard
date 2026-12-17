@@ -156,6 +156,7 @@ import com.wasimaster.wmkeyboard.core.script.RomanizedPairing
 import com.wasimaster.wmkeyboard.core.script.ScriptDef
 import com.wasimaster.wmkeyboard.core.script.ScriptId
 import com.wasimaster.wmkeyboard.core.script.ScriptRegistry
+import com.wasimaster.wmkeyboard.core.script.WordParts
 import android.util.Base64
 import com.wasimaster.wmkeyboard.core.stickers.StickerPackStore
 import com.wasimaster.wmkeyboard.core.theme.AppColorSource
@@ -3702,6 +3703,14 @@ data class AutoTextSettings(
      * titles keep the second part small.
      */
     val capitalizeWordParts: Boolean = false,
+    /**
+     * The marks after which [capitalizeWordParts] turns Shift on (#1621):
+     * the hyphen, the dashes, `_`, `/`, `\`, `&` and `+` unless the user
+     * lists their own. One they add, such as `|` or `•`, counts wherever it
+     * stands; a digit they add capitalizes the letter after it, `4K`. Typed
+     * words only: dictation keeps the built-in marks.
+     */
+    val capitalizeAfterMarks: String = WordParts.MARKS,
     /**
      * Sentence capitals in a text field that asks for none (#1341): many
      * apps never set the flag, and their fields started in lower case. Not
@@ -17138,6 +17147,7 @@ class SettingsRepository(private val context: Context) {
             capitalize = p[AUTO_CAPITALIZE] ?: defaults.autoText.capitalize,
             capitalizeWords = p[AUTO_CAPITALIZE_WORDS] ?: defaults.autoText.capitalizeWords,
             capitalizeWordParts = p[AUTO_CAPITALIZE_WORD_PARTS] ?: defaults.autoText.capitalizeWordParts,
+            capitalizeAfterMarks = WordPartsPrefs.marks(p) ?: defaults.autoText.capitalizeAfterMarks,
             capitalizeAnyField = p[AUTO_CAPITALIZE_ANY_FIELD] ?: defaults.autoText.capitalizeAnyField,
             // "1:com.example" is sentence capitals only, "0:com.example" none.
             capitalsByApp = p[CAPITALS_BY_APP]?.mapNotNull { entry ->
@@ -26584,6 +26594,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAutoCapitalizeWords(value: Boolean) =
         editPrefs { it[AUTO_CAPITALIZE_WORDS] = value }
+    /** [AutoTextSettings.capitalizeAfterMarks] (#1621). Cleared, the built-in marks come back. */
+    suspend fun setCapitalizeAfterMarks(value: String) =
+        editPrefs { WordPartsPrefs.setMarks(it, value) }
+
     suspend fun setAutoCapitalizeWordParts(value: Boolean) =
         editPrefs { it[AUTO_CAPITALIZE_WORD_PARTS] = value }
     suspend fun setAutoCapitalizeAnyField(value: Boolean) =

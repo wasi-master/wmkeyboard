@@ -8,14 +8,24 @@ package com.wasimaster.wmkeyboard.core.script
  */
 object WordParts {
 
-    private const val JOINERS = "-\u2010\u2011\u2013\u2014_/\\&+"
+    /** The marks that open a part unless the user lists their own. */
+    const val MARKS = "-‐‑–—_/\\&+"
 
     /**
-     * Whether [text] read up to [end] stops right after a joining mark with a
-     * letter or digit in front of it, so that a letter there opens a part. The
-     * mark of a list ("- milk"), a flag ("--all") or a scheme ("https://") has
-     * none, and opens nothing.
+     * Whether [text] read up to [end] stops right after one of [marks], so
+     * that a letter there opens a part.
+     *
+     * One of the built-in [MARKS] needs a letter or digit in front of it: the
+     * mark of a list ("- milk"), a flag ("--all") or a scheme ("https://")
+     * has none, and opens nothing. A mark the user added of their own (#1621),
+     * such as `|` or `•`, opens a part wherever it stands, and a digit they
+     * added opens the letters after it, so `4k` becomes `4K`.
      */
-    fun opensPart(text: CharSequence, end: Int = text.length): Boolean =
-        end >= 2 && text[end - 1] in JOINERS && text[end - 2].isLetterOrDigit()
+    fun opensPart(text: CharSequence, end: Int = text.length, marks: String = MARKS): Boolean {
+        if (end < 1 || end > text.length) return false
+        val mark = text[end - 1]
+        if (mark !in marks) return false
+        if (mark.isDigit() || mark !in MARKS) return true
+        return end >= 2 && text[end - 2].isLetterOrDigit()
+    }
 }

@@ -13439,7 +13439,8 @@ open class WMKeyboardService : InputMethodService() {
         val composedNow = if (composing.isNotEmpty()) composedPreview(_uiState.value, composing.toString()) else ""
         val caretAfterLetter = composedNow.isNotEmpty() && newSelStart == newSelEnd &&
             candidatesEnd >= 0 && newSelEnd == candidatesEnd &&
-            Character.isLetterOrDigit(composedNow.codePointBefore(composedNow.length))
+            Character.isLetterOrDigit(composedNow.codePointBefore(composedNow.length)) &&
+            !digitOpensPart(composedNow.codePointBefore(composedNow.length))
         refreshShiftForContext(
             caretAfterLetter,
             knownCaps = if (ownSpaceEcho) ownSpaceCaps else null,
@@ -76195,6 +76196,17 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Whether [cp], just typed, is a digit the user listed among the marks
+     * that open a part of a word (#1621), so the letter after it takes a
+     * capital: `4k` becomes `4K`. Then the shift has to be asked about.
+     */
+    private fun digitOpensPart(cp: Int): Boolean {
+        if (!Character.isDigit(cp) || cp > Char.MAX_VALUE.code) return false
+        val autoText = _uiState.value.settings.autoText
+        return autoText.capitalizeWords && autoText.capitalizeWordParts && cp.toChar() in autoText.capitalizeAfterMarks
+    }
+
+    /**
      * The field's caps mode at the caret, with the capital it never asks for:
      * the one after the hyphen of "well-known" and the like (#1621), which
      * costs a second read and so waits for "Capitalize the parts of a word".
@@ -76202,7 +76214,11 @@ open class WMKeyboardService : InputMethodService() {
     private fun capsAtCaret(ic: InputConnection, asked: Int): Int {
         // A space held back behind a mark (#1682) goes in with the next letter,
         // which starts its sentence all the same: asked as if it were there.
-        if (deferredWordSpace && deferredSpaceAfterMark && _uiState.value.spaceWaitsHere()) {
+        // So does any held-back space where every word gets a capital: the
+        // next word starts after it (#1621), where the caret against the word
+        // before answered "no capital" and the word came out in lower case.
+        val wordsAsked = asked and InputType.TYPE_TEXT_FLAG_CAP_WORDS != 0
+        if (deferredWordSpace && ((deferredSpaceAfterMark && _uiState.value.spaceWaitsHere()) || wordsAsked)) {
             val line = "${ic.getTextBeforeCursor(QUOTE_CONTEXT_CHARS, 0) ?: ""} "
             return android.text.TextUtils.getCapsMode(line, line.length, asked)
         }
@@ -76212,7 +76228,8 @@ open class WMKeyboardService : InputMethodService() {
             asked and InputType.TYPE_TEXT_FLAG_CAP_WORDS != 0
         if (caps != 0 || !parts) return caps
         val before = ic.getTextBeforeCursor(2, 0) ?: return 0
-        return if (WordParts.opensPart(before)) InputType.TYPE_TEXT_FLAG_CAP_WORDS else 0
+        val opens = WordParts.opensPart(before, marks = autoText.capitalizeAfterMarks)
+        return if (opens) InputType.TYPE_TEXT_FLAG_CAP_WORDS else 0
     }
 
     private fun shouldAutoCapitalize(): Boolean = autoCapitalizeShift() != ShiftState.OFF
