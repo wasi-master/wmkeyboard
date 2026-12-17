@@ -64,6 +64,18 @@ class KeyboardBarFrameGuard(private val log: (String) -> Unit) {
         report(decor, found)
     }
 
+    /**
+     * How tall the bar's view is while it is in the window and not drawn,
+     * whoever hid it, else 0. A phone that reports no caption bar at all
+     * (#1816) has no other measure of the room the bar took; see
+     * [KeyboardBarRoom].
+     */
+    fun hiddenHeight(): Int {
+        val view = frame ?: return 0
+        if (view.visibility == View.VISIBLE || !view.isAttachedToWindow) return 0
+        return view.layoutParams?.height?.takeIf { it > 0 } ?: view.height
+    }
+
     /** Drops the frame and its listener, as when the keyboard's window goes. */
     fun detach() {
         observer?.takeIf { it.isAlive }?.removeOnPreDrawListener(onPreDraw)

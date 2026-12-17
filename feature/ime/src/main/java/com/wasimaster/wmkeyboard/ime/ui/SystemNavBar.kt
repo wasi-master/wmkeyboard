@@ -187,16 +187,20 @@ private fun imeDrawsImeNavBar(resources: Resources): Boolean? = runCatching {
  * (#343). The automatic 32dp over a gesture handle is there to clear the
  * system's keyboard bar, so once that bar is hidden it is the small one (#681).
  *
- * Never less than it takes to clear that bar where the window says how tall
- * it is ([ImeNavigationBars.keyboardBar]): the padding is counted from the
- * navigation bar's top, and on a phone that hides the gesture line that is
- * the screen's bottom edge, under the bar's buttons.
+ * The automatic one is never less than it takes to clear that bar where the
+ * window says how tall it is ([ImeNavigationBars.keyboardBar]): the padding
+ * is counted from the navigation bar's top, and on a phone that hides the
+ * gesture line that is the screen's bottom edge, under the bar's buttons.
+ * A padding the user set is theirs to the dp, as it was before 0.6.9: some
+ * want the bar's two buttons sitting in the bottom corners beside ?123 and
+ * Enter, and 0.6.9 pushed the keys up over them (Telegram 17352).
  */
 @Composable
 fun bottomPaddingDp(settings: KeyboardSettings): Int {
     val bars = LocalImeNavigationBars.current
     val barHidden = bars?.keyboardBarHidden == true
     val padding = settings.bottomPaddingOr(!barHidden && gestureBarAtBottom())
+    if (settings.bottomPaddingDp != null) return padding
     val uncovered = (bars?.keyboardBar ?: 0) - (bars?.bottom ?: 0)
     if (uncovered <= 0) return padding
     return maxOf(padding, ceil(uncovered / LocalDensity.current.density).toInt())

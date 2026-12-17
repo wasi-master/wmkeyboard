@@ -8379,6 +8379,8 @@ open class WMKeyboardService : InputMethodService() {
     private val keyboardBarRoom by lazy(LazyThreadSafetyMode.NONE) {
         com.wasimaster.wmkeyboard.ime.ui.KeyboardBarRoom(
             handedNavigationBar = { imeNavigationBars?.bottom ?: 0 },
+            hiddenBarHeight = { keyboardBarFrame.hiddenHeight() },
+            window = { window?.window },
         ) { DebugLog.i("ime", "keyboard bar room: $it") }
     }
 
