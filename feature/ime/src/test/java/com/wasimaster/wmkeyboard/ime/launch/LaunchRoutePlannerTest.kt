@@ -64,6 +64,7 @@ class LaunchRoutePlannerTest {
             RomFamily.MOTOROLA to LaunchRoute.FLOAT_MOTOROLA,
             RomFamily.MEIZU to LaunchRoute.FLOAT_MEIZU,
             RomFamily.NUBIA to LaunchRoute.FLOAT_NUBIA,
+            RomFamily.TRANSSION to LaunchRoute.FLOAT_FREEFORM,
             RomFamily.CHROMEOS to LaunchRoute.FLOAT_FREEFORM,
         )
         for ((family, route) in firsts) {

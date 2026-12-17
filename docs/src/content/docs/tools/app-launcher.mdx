@@ -122,6 +122,7 @@ If nothing works, the app opens normally and a short message says so. On a phone
 | Huawei and Honor | Their floating window | Their own split screen, then Android's |
 | vivo and iQOO | vivo's small window, then Android's freeform window | Android's split screen, then the helper |
 | Meizu, Nubia and RedMagic | Their own floating window | Android's split screen |
+| Infinix, Tecno, itel (XOS, HiOS) | Android's freeform window, kept only if the check sees it really float: how these phones open their own floating window isn't published | Android's split screen |
 | Chromebooks, Samsung DeX, tablets in desktop mode | A normal resizable window | Android's split screen |
 
 Android's split screen means one thing on paper and three in practice. On Android 12L and early 13 the keyboard asks for it directly. From Android 13's first quarterly update, Android ignores that request unless it comes from a screen of an app, and a keyboard has none, so the keyboard opens an invisible screen of its own for a split second, which makes the request and closes. Android sometimes needs the two apps opened in the other order, so the check tries both. ColorOS is the exception: it builds its own split around that invisible screen, which leaves your app full screen once the screen closes, so on OPPO, OnePlus and realme phones split screen goes through [Shizuku or root](#shizuku-and-root) instead.

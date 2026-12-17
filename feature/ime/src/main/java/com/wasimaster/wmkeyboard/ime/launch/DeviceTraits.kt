@@ -32,6 +32,14 @@ enum class RomFamily {
     /** Nubia and RedMagic. */
     NUBIA,
 
+    /**
+     * Transsion's XOS, HiOS and itel OS: Infinix, Tecno and itel. They have a
+     * floating window of their own; how an app asks for it is not published,
+     * so the plain freeform mode is tried and calibration says whether the
+     * window really floated (Telegram 17405, Infinix X6870, XOS on Android 16).
+     */
+    TRANSSION,
+
     /** Android apps on a Chromebook: every app is a window already. */
     CHROMEOS,
 
@@ -73,12 +81,16 @@ enum class RomFamily {
                 b == "motorola" || m == "motorola" || b == "moto" -> MOTOROLA
                 b == "meizu" || m == "meizu" || set("ro.build.flyme.version") -> MEIZU
                 b == "nubia" || m == "nubia" || b == "redmagic" -> NUBIA
+                TRANSSION_BRANDS.any { b.startsWith(it) || m.startsWith(it) } -> TRANSSION
                 else -> AOSP
             }
         }
 
         private val XIAOMI_BRANDS = setOf("xiaomi", "redmi", "poco")
         private val OPLUS_BRANDS = setOf("oppo", "oneplus", "realme")
+
+        /** As a brand, or the start of a manufacturer: "INFINIX MOBILITY LIMITED". */
+        private val TRANSSION_BRANDS = listOf("infinix", "tecno", "itel")
     }
 }
 

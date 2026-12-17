@@ -36,6 +36,9 @@ class LaunchDetectionTest {
         assertEquals(RomFamily.MOTOROLA, family("motorola"))
         assertEquals(RomFamily.MEIZU, family("Meizu"))
         assertEquals(RomFamily.NUBIA, family("nubia"))
+        assertEquals(RomFamily.TRANSSION, family("Infinix", "INFINIX"))
+        assertEquals(RomFamily.TRANSSION, family("TECNO", "TECNO MOBILE LIMITED"))
+        assertEquals(RomFamily.TRANSSION, family("itel", "ITEL"))
         assertEquals(RomFamily.AOSP, family("google", "Google"))
         assertEquals(RomFamily.AOSP, family("Nothing"))
     }
