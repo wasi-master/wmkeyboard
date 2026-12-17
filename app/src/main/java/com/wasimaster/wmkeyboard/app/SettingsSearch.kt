@@ -1027,6 +1027,7 @@ private fun SearchStrings.keypressAlternatesRows(): List<SettingsSearchEntry> {
     fun row(@StringRes title: Int, @StringRes subtitle: Int = 0) =
         keyPressPageRow(R.string.keypress_alternates_group_title, "keypress/alternates", title, subtitle)
     return listOf(
+        row(R.string.keypress_alternates_gap_title, R.string.keypress_alternates_gap_subtitle),
         row(R.string.keypress_alternates_size_title, R.string.keypress_alternates_size_subtitle),
         row(R.string.keypress_alternates_padding_title, R.string.keypress_alternates_padding_subtitle),
         row(R.string.keypress_alternates_columns_title, R.string.keypress_alternates_columns_subtitle),

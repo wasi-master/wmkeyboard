@@ -613,6 +613,12 @@ data class KeyPopupSettings(
      */
     val alternatesClassic: Boolean = false,
     /**
+     * How far above its key the long-press popup sits, in dp (#1897). The
+     * default is the gap it always kept. [floatingOffsetYDp] moves only the
+     * preview bubble, which is a different popup.
+     */
+    val alternatesGapDp: Int = 10,
+    /**
      * Whether the punctuation keys beside the spacebar keep what was last
      * picked from their hold (#1096): pick "?" from the comma's popup and the
      * key types "?" until something else is picked, with "," back in the
@@ -23891,6 +23897,7 @@ class SettingsRepository(private val context: Context) {
             alternatesHoldToSelect = p[ALTERNATES_HOLD_TO_SELECT]
                 ?: defaults.popup.alternatesHoldToSelect,
             alternatesClassic = p[ALTERNATES_CLASSIC] ?: defaults.popup.alternatesClassic,
+            alternatesGapDp = AlternatesGapPrefs.gapDp(p) ?: defaults.popup.alternatesGapDp,
             rememberPunctuationPick = p[REMEMBER_PUNCTUATION_PICK] ?: defaults.popup.rememberPunctuationPick,
             punctuationPicks = p[PUNCTUATION_PICKS]?.let(::decodePunctuationPicks)
                 ?: defaults.popup.punctuationPicks,
@@ -26373,6 +26380,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setKeyPopupFloatingOffsetYDp(value: Int) =
         editPrefs { it[KEY_POPUP_OFFSET_Y] = value.coerceIn(0, 96) }
+
+    suspend fun setAlternatesGapDp(value: Int) =
+        editPrefs { AlternatesGapPrefs.setGapDp(it, value) }
 
     suspend fun setKeyPopupFloatingOffsetXDp(value: Int) =
         editPrefs { it[KEY_POPUP_OFFSET_X] = value.coerceIn(-64, 64) }

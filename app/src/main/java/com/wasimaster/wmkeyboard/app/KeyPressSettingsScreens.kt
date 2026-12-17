@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
 import com.wasimaster.wmkeyboard.core.settings.AlternateGroup
+import com.wasimaster.wmkeyboard.core.settings.AlternatesGapRange
 import com.wasimaster.wmkeyboard.core.settings.DeleteSpeedUpRange
 import com.wasimaster.wmkeyboard.core.settings.KeyPreviewRadiusRange
 import com.wasimaster.wmkeyboard.core.settings.KeyPreviewWidthScaleRange
@@ -678,6 +679,19 @@ internal fun KeyPressAlternatesSettings(
     // fixed box, and sharing the bubble's font slider was what kept them small
     // (issue #64).
     SettingsGroup(stringResource(R.string.keypress_alternates_group_title)) {
+        // Where the popup sits (#1897). The preview bubble's distance, under
+        // Key popup, never moved this one.
+        item {
+            SliderSetting(
+                R.string.keypress_alternates_gap_title,
+                subtitle = stringResource(R.string.keypress_alternates_gap_subtitle),
+                value = settings.watch { it.popup.alternatesGapDp }.toFloat(),
+                range = AlternatesGapRange.first.toFloat()..AlternatesGapRange.last.toFloat(),
+                display = { context.safeString(R.string.keypress_value_dp, it.toInt()) },
+                info = stringResource(R.string.keypress_alternates_gap_info),
+                default = SettingsDefaults.popup.alternatesGapDp.toFloat(),
+            ) { scope.launch { repository.setAlternatesGapDp(it.toInt()) } }
+        }
         item {
             SliderSetting(
                 R.string.keypress_alternates_size_title,

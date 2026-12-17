@@ -21558,7 +21558,7 @@ internal fun LayerPeekPopup(
     ) {
         AlternatesPopup(
             key = key,
-            popupPosition = rememberAboveAnchorPopup(),
+            popupPosition = rememberAboveAnchorPopup(gap = popup.alternatesGapDp.dp),
             popup = popup,
             hold = peek.hold,
             shifted = shifted,
@@ -21624,7 +21624,7 @@ internal fun RingAlternatesPopup(
     ) {
         AlternatesPopup(
             key = key,
-            popupPosition = rememberAboveAnchorPopup(),
+            popupPosition = rememberAboveAnchorPopup(gap = popup.alternatesGapDp.dp),
             popup = popup,
             hold = focus.hold,
             shifted = shifted,
@@ -30036,11 +30036,12 @@ private val OnKeyLabelBottomPadding = 4.dp
 /** A text line's height over its font size, for the fonts the bubble draws in. */
 private const val LabelLineHeightRatio = 1.2f
 
+/** [gap] is how far above its anchor the popup sits; the long-press popup's is a setting (#1897). */
 @Composable
-internal fun rememberAboveAnchorPopup(flipBelow: Boolean = false): PopupPositionProvider {
+internal fun rememberAboveAnchorPopup(flipBelow: Boolean = false, gap: Dp = KeyPopupGap): PopupPositionProvider {
     val density = LocalDensity.current
-    return remember(density, flipBelow) {
-        AboveAnchorPopupPositionProvider(with(density) { KeyPopupGap.roundToPx() }, flipBelow = flipBelow)
+    return remember(density, flipBelow, gap) {
+        AboveAnchorPopupPositionProvider(with(density) { gap.roundToPx() }, flipBelow = flipBelow)
     }.onItsHalf().onScreenFromBox()
 }
 
@@ -31911,7 +31912,7 @@ internal fun KeyButton(
         // The `&&` reaches [hasFlicks] on no key but one with arms; every other
         // key stays a single test off this path (issue #410).
         if (settings.layoutBehavior.flickHints && key.hasFlicks() && !key.bendsVowels) FlickFaceArms(visual, settings)
-        val popupPosition = rememberAboveAnchorPopup()
+        val popupPosition = rememberAboveAnchorPopup(gap = settings.popup.alternatesGapDp.dp)
 
         if ((showAlternates || alternatesPrepared) && key.opensAlternatesPopup()) {
             // The popup can go away with the finger still down: a second finger

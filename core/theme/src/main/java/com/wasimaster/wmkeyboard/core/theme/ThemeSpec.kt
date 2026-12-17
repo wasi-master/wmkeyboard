@@ -899,16 +899,6 @@ data class ThemeSpec(
      */
     val wallpaperRoles: Map<String, Long> = emptyMap(),
     /**
-     * Colours taken off the colour picker's Palette tab, by the shade they
-     * were: `tone:primary:40` to the colour that shade had then. With
-     * [followWallpaper] on, a colour still equal to one of these takes the
-     * same palette and tone from today's wallpaper, rather than being matched
-     * by its lightness and how colourful it is, which kept little more than
-     * the hue (Telegram 17184). Kept up to date by [withPalettePicks] as the
-     * editor saves; keys built by [wallpaperToneKey].
-     */
-    val wallpaperPicks: Map<String, Long> = emptyMap(),
-    /**
      * Frosted glass: which surfaces show what is behind them blurred, and how
      * the glass is dressed; see [FrostSpec]. Null is no glass at all, which is
      * every theme written before the field existed. A nested nullable class so

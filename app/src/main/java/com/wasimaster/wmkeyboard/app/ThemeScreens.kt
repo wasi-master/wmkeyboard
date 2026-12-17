@@ -378,8 +378,6 @@ import com.wasimaster.wmkeyboard.core.theme.WINDOW_BLUR_RADIUS_RANGE
 import com.wasimaster.wmkeyboard.core.theme.FrostBackdropSource
 import com.wasimaster.wmkeyboard.core.theme.WallpaperBackdrop
 import com.wasimaster.wmkeyboard.core.theme.WallpaperBand
-import com.wasimaster.wmkeyboard.core.theme.WallpaperTones
-import com.wasimaster.wmkeyboard.core.theme.withPalettePicks
 import com.wasimaster.wmkeyboard.core.theme.dressedForGlass
 import com.wasimaster.wmkeyboard.core.theme.pictureOnKeys
 import com.wasimaster.wmkeyboard.core.theme.withPictureOnKeys
@@ -3323,25 +3321,22 @@ private fun ThemeCard(
             )
             // On the preview's own corner rather than in the row of buttons
             // below, which is already as wide as a card on a narrow phone.
-            // Built like the add-on gallery's download badge (StatusBadge),
-            // same disc, size and inset, so the two corners match (#1859).
             if (onPreview != null && !picks) {
-                Box(
+                IconButton(
+                    onClick = onPreview,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(4.dp)
-                        .size(32.dp)
+                        .size(30.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)),
-                    contentAlignment = Alignment.Center,
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)),
                 ) {
-                    IconButton(onClick = onPreview, modifier = Modifier.size(32.dp)) {
-                        Icon(
-                            Icons.Outlined.Visibility,
-                            contentDescription = stringResource(R.string.theme_try_desc, displayName),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
+                    Icon(
+                        Icons.Outlined.Visibility,
+                        contentDescription = stringResource(R.string.theme_try_desc, displayName),
+                        modifier = Modifier.size(17.dp),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
             }
         }
@@ -3677,8 +3672,6 @@ private class ThemeEdits(
     private val repository: SettingsRepository,
     private val scope: CoroutineScope,
     private val familyId: String,
-    /** The wallpaper's palettes now, which the colour picker's Palette tab offers; null below Android 12. */
-    private val tones: () -> WallpaperTones?,
 ) {
     private val waiting = ArrayList<(ThemeSpec) -> ThemeSpec>()
     private var writing = false
@@ -3694,13 +3687,8 @@ private class ThemeEdits(
                     while (waiting.isNotEmpty()) {
                         val batch = waiting.toList()
                         waiting.clear()
-                        val palette = tones()
                         repository.editCustomTheme(familyId) { family ->
-                            // A colour taken off the Palette tab is recorded
-                            // as its shade, so a theme that follows the
-                            // wallpaper keeps that palette and tone when the
-                            // wallpaper changes (Telegram 17184).
-                            batch.fold(family) { theme, edit -> edit(theme) }.withPalettePicks(palette)
+                            batch.fold(family) { theme, edit -> edit(theme) }
                         }
                     }
                 }
@@ -3860,10 +3848,7 @@ private fun ThemeEditorContent(
     val look = remember(settings, themeId, lookId) { OpenLook(settings, themeId, lookId) }
     // Every write goes through the family entry: editing a look must never
     // promote it to a top-level theme of its own.
-    val edits = remember(repository, familyId) {
-        val app = context.applicationContext
-        ThemeEdits(repository, scope, familyId) { deviceWallpaperPalette(app)?.tones }
-    }
+    val edits = remember(repository, familyId) { ThemeEdits(repository, scope, familyId) }
     fun update(transform: (ThemeSpec) -> ThemeSpec) =
         edits.add { family -> family.replacingMember(look.id, transform) }
     // Undo and redo over every write to this theme (#665); see ThemeEditHistory.

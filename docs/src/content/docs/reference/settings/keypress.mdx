@@ -99,7 +99,7 @@ A theme can carry a key sound of its own, and where it does, it wins over everyt
 | Popup grows out of the key *(shown only while Key popup is on)* | Toggle | On / Off | On |
 | Popup font size | Slider | ×0.70–×1.60 | ×1.00 |
 | Popup height *(shown only while Key popup is on)* | Slider | 32–160 dp | 110 dp on-key, 65 dp floating |
-| Popup distance above key *(shown only while Key popup is on and Popup grows out of the key is off)* | Slider | 0–96 dp | 10 dp |
+| Preview distance above key *(shown only while Key popup is on and Popup grows out of the key is off)* | Slider | 0–96 dp | 10 dp |
 | Popup sideways shift *(same)* | Slider | −64–64 dp | 0 dp |
 | Popup shape | Nav row (shape picker) | the twelve key shapes | Rounded |
 | Popup corner radius | Slider | 0–40 dp | 12 dp |
@@ -113,7 +113,7 @@ A theme can carry a key sound of its own, and where it does, it wins over everyt
 
 **Popup height** looks like one slider, but it stores a value per bubble style, because the two want very different numbers. An on-key bubble is measured from the bottom of the key it covers, so most of its height goes on climbing back out from under your finger. A floating bubble already starts above the key. Flip **Popup grows out of the key** and the slider shows the other style's height. A drag in one mode never resizes the other. A theme can carry its own pair of popup heights too, and when it sets one for the style in use the theme wins; the row then says so and stops responding until the theme lets go. An on-key bubble is never drawn shorter than the key plus its label, whatever this slider or a theme asks for, because a bubble that stops under your finger is a bubble you never see.
 
-**Popup distance above key** and **Popup sideways shift** place the floating bubble, and appear only while **Popup grows out of the key** is off. The distance is how far above the pressed key the bubble sits. Raise it when your finger covers the bubble, which is the usual complaint about the floating style, and the keyboard makes the same amount of extra room above the top row so a bubble there is still drawn in full. The sideways shift moves the bubble left (a negative value) or right (a positive value) of the key, which gets it out from behind the hand that holds the phone. It's a screen-space shift rather than a start-relative one, because it's about your hand and not about the script, so an RTL layout doesn't mirror it. Near the edge of the keyboard the bubble stops at the edge instead of leaving the screen.
+**Preview distance above key** and **Popup sideways shift** place the floating bubble, and appear only while **Popup grows out of the key** is off. Up to 0.6.9 the distance was called **Popup distance above key**; it never moved the popup a press and hold opens, which has its own slider under [Alternate keys](#alternate-keys). The distance is how far above the pressed key the bubble sits. Raise it when your finger covers the bubble, which is the usual complaint about the floating style, and the keyboard makes the same amount of extra room above the top row so a bubble there is still drawn in full. The sideways shift moves the bubble left (a negative value) or right (a positive value) of the key, which gets it out from behind the hand that holds the phone. It's a screen-space shift rather than a start-relative one, because it's about your hand and not about the script, so an RTL layout doesn't mirror it. Near the edge of the keyboard the bubble stops at the edge instead of leaving the screen.
 
 **Space above the keyboard** is the clear band the keyboard holds above its top row, so a top-row key's bubble is drawn in full over the app. The band isn't counted as keyboard: apps are still laid out down to the keys, and a tap in the band reaches the app. Some phones still move an app in a floating window clear of the band too, which squashes the window against the top of the screen while you type. Turn this off on those phones. The floating keyboard needs no band, so this setting doesn't affect it. It starts out off on Huawei phones, whose floating windows do this, together with the full-height keyboard window. The keyboard's window then ends at its top row and a top-row bubble stays inside the keyboard, over its own key, the same as it does under a blurred theme.
 
@@ -186,6 +186,7 @@ This group is about the press-and-hold popup, not the preview bubble above it. T
 
 | Setting | Control | Options / range | Default |
 |---|---|---|---|
+| Popup distance above key | Slider | 0–48 dp | 10 dp |
 | Alternate key size | Slider | ×0.70–×3.20 | ×1.00 |
 | Alternate key spacing | Slider | 0–32 dp | 10 dp |
 | Alternate key columns | Stepper | Auto, then 3–11 | Auto |
@@ -196,6 +197,8 @@ This group is about the press-and-hold popup, not the preview bubble above it. T
 | Most used first | Toggle | On / Off | Off |
 | Order of the alternates | Drag list | Layout's own / Accents / Capital | Layout's own, accents, capital |
 | Choose without lifting | Toggle | On / Off | On |
+
+**Popup distance above key** (from the next version after 0.6.9) is how far the press-and-hold popup sits above the key you hold, and the language list from the space bar with it. Raise it when your finger covers the popup. Near the top of the screen the popup stops at the edge. The preview bubble has its own distance under Key popup.
 
 **Alternate key size** goes twice as far as **Popup font size** does, because the alternates popup grows to hold whatever you give it while the preview bubble has a fixed height to stay inside. If you'd already raised the popup font size before this slider existed, it starts at that value, so nothing shrank on you. From there the two are independent.
 

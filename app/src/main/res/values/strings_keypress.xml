@@ -106,10 +106,10 @@
     <!-- "Popup grows out of the key" is the title of the setting keypress_popup_on_key_title. -->
     <string name="keypress_popup_height_info">This is the height of the character bubble. With \"Popup grows out of the key\" turned on, the keyboard measures it from the bottom of the key that you press. A bubble taller than the key goes above it and stays visible past your finger.\n\nEach of the two bubble styles keeps its own height, because a floating bubble starts above the key and needs less of it. Turn \"Popup grows out of the key\" on or off, and this slider shows the height of that style.</string>
 
-    <string name="keypress_popup_offset_y_title">Popup distance above key</string>
-    <string name="keypress_popup_offset_y_subtitle">How far the floating bubble sits above the key</string>
+    <string name="keypress_popup_offset_y_title">Preview distance above key</string>
+    <string name="keypress_popup_offset_y_subtitle">How far the floating preview bubble sits above the key</string>
     <!-- "Popup grows out of the key" is the title of the setting keypress_popup_on_key_title. -->
-    <string name="keypress_popup_offset_y_info">The floating bubble sits above the key that you press. If your finger covers it, raise this distance until you can read it.\n\nThis applies only while \"Popup grows out of the key\" is off. The on-key bubble grows out of the key itself, so it has no distance to set. Use \"Popup height\" for that style.</string>
+    <string name="keypress_popup_offset_y_info">The floating bubble sits above the key that you press. If your finger covers it, raise this distance until you can read it.\n\nThis applies only while \"Popup grows out of the key\" is off. The on-key bubble grows out of the key itself, so it has no distance to set. Use \"Popup height\" for that style.\n\nThe popup that a press and hold opens has its own distance, under Alternate keys.</string>
 
     <string name="keypress_popup_offset_x_title">Popup sideways shift</string>
     <string name="keypress_popup_offset_x_subtitle">Move the floating bubble left or right of the key</string>
@@ -165,6 +165,9 @@
     <string name="keypress_alternates_size_subtitle">Text size in the press and hold popup</string>
     <string name="keypress_alternates_size_info">This multiplies the size of the characters in the popup that opens when you press and hold a key. It reaches further than the popup font size above, because the popup of alternates grows to fit whatever you put in it.\n\nThe preview bubble keeps its own size, so a large value here does not push the character out of the bubble.</string>
 
+    <string name="keypress_alternates_gap_title">Popup distance above key</string>
+    <string name="keypress_alternates_gap_subtitle">How far the popup that a press and hold opens sits above the key</string>
+    <string name="keypress_alternates_gap_info">The popup with a key\'s alternates sits this far above the key that you hold, and so does the language list from the space bar. Raise it if your finger covers the popup. Near the top of the keyboard the popup stops at the edge of the screen.\n\nThe preview bubble that shows while you tap has its own distance, under Key popup.</string>
     <string name="keypress_alternates_padding_title">Alternate key spacing</string>
     <string name="keypress_alternates_padding_subtitle">Room around each character in the popup</string>
     <string name="keypress_alternates_padding_info">This is the space around each alternate. It sets the gap between them and the size of the area that you can tap, so raise it if you hit the wrong character.\n\nA higher value makes the popup wider, and a wide popup wraps onto more rows.</string>
