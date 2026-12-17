@@ -181,4 +181,55 @@ class WallpaperFollowTest {
         assertTrue(reseeded.wallpaperRoles.isEmpty())
         assertTrue(reseeded.followWallpaper)
     }
+
+    /** A second wallpaper, every palette a different hue from [palette]'s. */
+    private fun otherPalette() = WallpaperPalette(
+        roles = SnyggPalette.Baseline,
+        tones = WallpaperTones(
+            primary = ramp(255, 0, 0),
+            secondary = ramp(200, 100, 0),
+            tertiary = ramp(0, 0, 255),
+            neutral = ramp(250, 250, 255),
+            neutralVariant = ramp(255, 240, 240),
+        ),
+    )
+
+    @Test
+    fun `a colour picked off the palette keeps its palette and tone when the wallpaper changes`() {
+        // Telegram 17184: the pick used to be matched again by lightness and
+        // chroma, which kept little more than the hue.
+        val before = palette()
+        val picked = WallpaperTones.shade(before.tones.secondary, 40)
+        val spec = ThemeSpec(id = "t", name = "T", followWallpaper = true, keyBackground = picked)
+            .withPalettePicks(before.tones)
+        assertEquals(picked, spec.wallpaperPicks[wallpaperToneKey("secondary", 40)])
+        val after = otherPalette()
+        assertEquals(WallpaperTones.shade(after.tones.secondary, 40), spec.followingWallpaper(after).keyBackground)
+    }
+
+    @Test
+    fun `a pick whose colour left the theme is dropped, and an unchanged theme comes back as it was`() {
+        val tones = palette().tones
+        val picked = WallpaperTones.shade(tones.tertiary, 70)
+        val spec = ThemeSpec(id = "t", name = "T", followWallpaper = true, keyBackground = picked)
+            .withPalettePicks(tones)
+        assertSame(spec, spec.withPalettePicks(tones))
+        val repainted = spec.copy(keyBackground = 0xFF123456).withPalettePicks(tones)
+        assertTrue(repainted.wallpaperPicks.values.none { it == picked })
+    }
+
+    @Test
+    fun `a pick keeps the shade it was picked as under a later wallpaper`() {
+        val first = palette().tones
+        val picked = WallpaperTones.shade(first.primary, 50)
+        val spec = ThemeSpec(id = "t", name = "T", followWallpaper = true, keyBackground = picked)
+            .withPalettePicks(first)
+        // Saved again under a wallpaper where the same colour is another shade.
+        val later = first.copy(
+            primary = ramp(255, 0, 0),
+            neutral = first.neutral.mapIndexed { i, shade -> if (i == 7) picked else shade },
+        )
+        val again = spec.copy(accent = 0xFF123456).withPalettePicks(later)
+        assertEquals(picked, again.wallpaperPicks[wallpaperToneKey("primary", 50)])
+    }
 }
