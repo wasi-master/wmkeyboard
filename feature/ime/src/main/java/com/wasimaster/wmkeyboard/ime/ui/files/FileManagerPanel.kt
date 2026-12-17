@@ -22,6 +22,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -106,6 +107,10 @@ internal fun FileManagerPanel(
     // which would sit over the app behind the keyboard.
     var overflow by remember { mutableStateOf(false) }
     var selectionMenu by remember { mutableStateOf(false) }
+    // The ⋮ of a file being previewed, and the preview with every bar
+    // folded away, which a tap on the picture (or the page) turns on and off.
+    var previewMenu by remember { mutableStateOf(false) }
+    var bare by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) { onDispose { trimGalleryImageMemory() } }
 
@@ -114,6 +119,14 @@ internal fun FileManagerPanel(
     val places = ui.view == FileView.Places && ui.query == null
     val targets = if (places) placeTargets(ui) else emptyList()
     val faceOpen = ui.preview != null || ui.info != null
+    val previewing = ui.preview != null && ui.info == null
+    LaunchedEffect(previewing) {
+        if (!previewing) {
+            bare = false
+            previewMenu = false
+        }
+    }
+    val bareNow = bare && previewing && typing == null
     val scrolls = remember { ListScrolls() }
     // Read by the lists as they leave and come back; see ListScrolls.
     scrolls.covered = faceOpen
@@ -152,6 +165,7 @@ internal fun FileManagerPanel(
             compactHeight = if (typing?.field == FilesTextField.SEARCH) 300.dp else 240.dp,
             // A pick goes back to the tool that asked, which is in the keyboard.
             canFloat = ui.request == null,
+            headerHidden = bareNow,
             headerActions = {
                 when {
                     typing != null -> TypingHeader(
@@ -168,6 +182,10 @@ internal fun FileManagerPanel(
                         act = act,
                     )
                     ui.selection.isNotEmpty() && !faceOpen -> SelectionHeader(ui, act) { selectionMenu = !selectionMenu }
+                    // A preview or a Properties card covers the list, so the
+                    // list's own buttons (search, grid, two lists, taller, its
+                    // ⋮) would act on nothing to be seen (Telegram 17254).
+                    faceOpen -> FaceHeader(menu = previewing) { previewMenu = !previewMenu }
                     else -> Header(ui, browsable = !ui.locked && !noWayIn, act) { overflow = !overflow }
                 }
             },
@@ -183,7 +201,14 @@ internal fun FileManagerPanel(
                     )
                     noWayIn -> NoAccess(act)
                     info != null -> InfoFace(info, act)
-                    preview != null -> PreviewFace(ui, preview, act)
+                    preview != null -> PreviewFace(
+                        ui = ui,
+                        preview = preview,
+                        act = act,
+                        bare = bareNow,
+                        onBare = { bare = it },
+                        onToggleBare = { bare = !bare },
+                    )
                     else -> Column(Modifier.fillMaxSize()) {
                         if (searchMode) SearchFiltersRow(ui.filters, act)
                         if (historyOpen) {
@@ -209,6 +234,14 @@ internal fun FileManagerPanel(
                     OverflowMenu(ui, Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = 2.dp)) { action ->
                         overflow = false
                         act(action)
+                    }
+                }
+                Scrimmed(previewMenu && previewing && !bareNow, onDismiss = { previewMenu = false }) {
+                    ui.preview?.let { shown ->
+                        PreviewMenu(ui, shown, Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = 2.dp)) { action ->
+                            previewMenu = false
+                            act(action)
+                        }
                     }
                 }
                 Scrimmed(selectionMenu && ui.selection.isNotEmpty() && !faceOpen, onDismiss = { selectionMenu = false }) {
@@ -277,6 +310,22 @@ private fun RowScope.Header(ui: FileManagerUi, browsable: Boolean, act: (FileAct
         ) { act(FileAction.ToggleExpanded) }
     }
     if (browsable) HeaderButton(Icons.Outlined.MoreVert, stringResource(R.string.ime_files_more_desc)) { onMore() }
+}
+
+/** The header over a preview or a Properties card: the tool's name, and the preview's ⋮. */
+@Composable
+private fun RowScope.FaceHeader(menu: Boolean, onMore: () -> Unit) {
+    val kb = LocalKbTheme.current
+    Text(
+        stringResource(R.string.ime_tool_files),
+        color = kb.suggestionText,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f).padding(start = PanelMetrics.TitleInset),
+    )
+    if (menu) HeaderButton(Icons.Outlined.MoreVert, stringResource(R.string.ime_files_more_desc)) { onMore() }
 }
 
 @Composable

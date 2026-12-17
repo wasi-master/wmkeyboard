@@ -144,7 +144,7 @@ private class VideoPlayer {
  * in the middle of a chat.
  */
 @Composable
-internal fun VideoBody(entry: FileEntry) {
+internal fun VideoBody(entry: FileEntry, onBare: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
     val kb = LocalKbTheme.current
     val video = remember(entry.path) { VideoPlayer() }
@@ -209,6 +209,10 @@ internal fun VideoBody(entry: FileEntry) {
             delay(POSITION_TICK_MS)
         }
     }
+    // The viewer's bars go with the controls while the film plays, and come
+    // back with them on a tap (Telegram 17261).
+    val bareNow = video.playing && !controls
+    LaunchedEffect(bareNow) { onBare(bareNow) }
     LaunchedEffect(video.playing, controls) {
         if (video.playing && controls) {
             delay(CONTROLS_HIDE_MS)

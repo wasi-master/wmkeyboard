@@ -68,6 +68,8 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SelectAll
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Send
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Share
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Sort
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TextFields
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Wallpaper
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FolderOpen
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Visibility
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VisibilityOff
@@ -343,6 +345,32 @@ internal fun SelectionMenu(ui: FileManagerUi, modifier: Modifier, pick: (FileAct
     }
 }
 
+/**
+ * The menu behind the header's ⋮ while a file is previewed (Telegram 17254):
+ * everything but Send, which keeps the bottom, so the file gets the room.
+ */
+@Composable
+internal fun PreviewMenu(ui: FileManagerUi, preview: com.wasimaster.wmkeyboard.ime.files.PreviewUi, modifier: Modifier, pick: (FileAction) -> Unit) {
+    val textual = com.wasimaster.wmkeyboard.core.files.FileKinds.isTextual(preview.kind) && !preview.byPlugin
+    MenuCard(modifier) {
+        if (!ui.secureField) {
+            MenuRow(Icons.Outlined.TextFields, stringResource(R.string.ime_files_type_name)) { pick(FileAction.Type(com.wasimaster.wmkeyboard.ime.files.TypeWhat.NAME)) }
+            MenuRow(Icons.Outlined.TextFields, stringResource(R.string.ime_files_type_path)) { pick(FileAction.Type(com.wasimaster.wmkeyboard.ime.files.TypeWhat.PATH)) }
+            if (textual && preview.entry.size <= com.wasimaster.wmkeyboard.ime.files.FileManagerController.TYPE_TEXT_MAX) {
+                MenuRow(Icons.Outlined.TextFields, stringResource(R.string.ime_files_type_contents)) { pick(FileAction.Type(com.wasimaster.wmkeyboard.ime.files.TypeWhat.CONTENTS)) }
+            }
+        }
+        if (textual && preview.text != null) MenuRow(Icons.Outlined.ContentCopy, stringResource(R.string.ime_files_copy_text)) { pick(FileAction.CopyText) }
+        MenuRow(Icons.Outlined.Share, stringResource(R.string.ime_files_share)) { pick(FileAction.Share) }
+        MenuRow(Icons.Outlined.OpenInNew, stringResource(R.string.ime_files_open_with)) { pick(FileAction.OpenWith) }
+        if (preview.kind == com.wasimaster.wmkeyboard.core.files.FileKind.IMAGE && !com.wasimaster.wmkeyboard.core.files.RemoteFiles.isRemote(preview.entry.path)) {
+            MenuRow(Icons.Outlined.Wallpaper, stringResource(R.string.ime_files_set_wallpaper)) { pick(FileAction.SetAsWallpaper) }
+        }
+        MenuRow(Icons.Outlined.Link, stringResource(R.string.ime_files_copy_path)) { pick(FileAction.CopyPath) }
+        MenuRow(Icons.Outlined.Info, stringResource(R.string.ime_files_info)) { pick(FileAction.Info) }
+    }
+}
+
 @Composable
 private fun MenuCard(modifier: Modifier, content: @Composable () -> Unit) {
     val kb = LocalKbTheme.current
@@ -582,6 +610,7 @@ private fun noticeText(n: FileNotice): String = when (n.kind) {
     FileNotice.Kind.SENT -> pluralStringResource(R.plurals.ime_files_notice_sent, n.count, n.count)
     FileNotice.Kind.TOO_BIG_TO_TYPE -> stringResource(R.string.ime_files_notice_too_big)
     FileNotice.Kind.QUEUED -> stringResource(R.string.ime_files_notice_queued)
+    FileNotice.Kind.HASH_COPIED -> stringResource(R.string.ime_files_notice_hash_copied)
 }
 
 /** Whether a bar takes the bottom: what is going on wins over the selection, the selection over a clip. */

@@ -320,6 +320,16 @@
     <string name="ime_files_info_type">Type</string>
     <string name="ime_files_info_hash">Work it out</string>
     <string name="ime_files_info_hash_failed">The file could not be read</string>
+    <!-- Copies the file's SHA-256 checksum. -->
+    <string name="ime_files_info_hash_copy">Copy the SHA-256</string>
+    <!-- Checks the text on the clipboard against the file's SHA-256 checksum, to tell whether a download is the file it should be. -->
+    <string name="ime_files_info_hash_compare">Compare with clipboard</string>
+    <string name="ime_files_info_hash_match">Matches the clipboard</string>
+    <string name="ime_files_info_hash_no_match">Does not match the clipboard</string>
+    <string name="ime_files_info_hash_no_text">The clipboard has no text to compare</string>
+    <string name="ime_files_notice_hash_copied">SHA-256 copied</string>
+    <!-- In the ⋮ menu of a picture being viewed: hands the picture to Android to set as the wallpaper. -->
+    <string name="ime_files_set_wallpaper">Set as wallpaper</string>
     <string name="ime_files_info_counting">counting…</string>
     <string name="ime_files_info_in_all">in all</string>
     <string name="ime_files_info_inside">Inside</string>

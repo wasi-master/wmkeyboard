@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,18 +67,14 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ChevronLeft
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Download
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ChevronRight
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCopy
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Folder
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FolderOpen
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Info
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.InstallMobile
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardArrowDown
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenInNew
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Pause
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PlayArrow
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Send
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Share
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TextFields
 import com.wasimaster.wmkeyboard.core.plugins.resolve
 import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
 import com.wasimaster.wmkeyboard.core.ui.stringResource
@@ -114,17 +111,40 @@ import kotlin.math.abs
  * the chat, Type its name, path or words, Share, Open it in its app, Info.
  */
 @Composable
-internal fun PreviewFace(ui: FileManagerUi, preview: PreviewUi, act: (FileAction) -> Unit) {
+internal fun PreviewFace(
+    ui: FileManagerUi,
+    preview: PreviewUi,
+    act: (FileAction) -> Unit,
+    /** Every bar folded away: the file alone, full size (Telegram 17254). */
+    bare: Boolean = false,
+    /** A video's controls fading out, or coming back: the bars go with them. */
+    onBare: (Boolean) -> Unit = {},
+    /** A tap on a picture or a page: the bars go, or come back. */
+    onToggleBare: () -> Unit = {},
+) {
     val media = !preview.byPlugin && (preview.kind == FileKind.IMAGE || preview.kind == FileKind.VIDEO || preview.kind == FileKind.AUDIO)
+    // A page of text or a PDF takes a tap the same way a picture does. What
+    // else draws here has buttons of its own a tap is for.
+    val pageTap = !preview.byImport && !preview.byPlugin && !preview.loading &&
+        (preview.text != null || (preview.kind == FileKind.PDF && preview.pdfPage != null))
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            if (media) MediaTop(preview, act) else CardTop(preview, act)
-            if (preview.choices.size > 1) ViewWith(preview, act)
-            preview.offer?.let { OfferBanner(it, act) }
+            if (!bare) {
+                if (media) MediaTop(preview, act) else CardTop(preview, act)
+                if (preview.choices.size > 1) ViewWith(preview, act)
+                preview.offer?.let { OfferBanner(it, act) }
+            }
             Box(
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .then(
+                        if (pageTap) {
+                            Modifier.pointerInput(preview.entry.path) { detectTapGestures(onTap = { onToggleBare() }) }
+                        } else {
+                            Modifier
+                        },
+                    )
                     .pointerInput(preview.entry.path) {
                         // A firm sideways swipe goes to the next or the previous file.
                         var total = 0f
@@ -139,9 +159,9 @@ internal fun PreviewFace(ui: FileManagerUi, preview: PreviewUi, act: (FileAction
                 when {
                     preview.byImport -> ImportBody(preview, act)
                     preview.byPlugin -> PluginBody(preview, act)
-                    preview.kind == FileKind.IMAGE -> ImageBody(preview.entry)
+                    preview.kind == FileKind.IMAGE -> ImageBody(preview.entry, onToggleBare)
                     // One player per file: swiping to the next clip starts afresh.
-                    preview.kind == FileKind.VIDEO -> androidx.compose.runtime.key(preview.entry.path) { VideoBody(preview.entry) }
+                    preview.kind == FileKind.VIDEO -> androidx.compose.runtime.key(preview.entry.path) { VideoBody(preview.entry, onBare) }
                     preview.kind == FileKind.AUDIO -> AudioBody(preview)
                     preview.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(Modifier.size(24.dp), color = LocalKbTheme.current.secondaryText, strokeWidth = 2.dp)
@@ -153,8 +173,10 @@ internal fun PreviewFace(ui: FileManagerUi, preview: PreviewUi, act: (FileAction
                     else -> NoPreview(preview)
                 }
             }
-            if (media && preview.kind != FileKind.AUDIO) Filmstrip(ui, preview, act)
-            PreviewActions(ui, preview, act)
+            if (!bare) {
+                if (media && preview.kind != FileKind.AUDIO) Filmstrip(ui, preview, act)
+                PreviewActions(preview, act)
+            }
         }
         if (preview.typeMenu) {
             Scrimmed(true, onDismiss = { act(FileAction.ToggleTypeMenu) }) {
@@ -213,7 +235,7 @@ private fun CardTop(preview: PreviewUi, act: (FileAction) -> Unit) {
 }
 
 @Composable
-private fun ImageBody(entry: FileEntry) {
+private fun ImageBody(entry: FileEntry, onTap: () -> Unit) {
     val context = LocalContext.current
     var scale by remember(entry.path) { mutableFloatStateOf(1f) }
     var offset by remember(entry.path) { mutableStateOf(Offset.Zero) }
@@ -233,7 +255,7 @@ private fun ImageBody(entry: FileEntry) {
                         scale = if (scale > 1f + ZOOM_EPSILON) 1f else DOUBLE_TAP_ZOOM
                         offset = Offset.Zero
                     },
-                    onTap = {},
+                    onTap = { onTap() },
                 )
                 .graphicsLayer {
                     scaleX = scale
@@ -757,13 +779,12 @@ private fun Filmstrip(ui: FileManagerUi, preview: PreviewUi, act: (FileAction) -
 }
 
 /**
- * Send to chat first, then Type (its choices above it), Share and Open;
- * a text file also offers Copy text. Nothing types into a password field.
+ * Send to chat, and Import for a file the app imports. Type, Copy text,
+ * Share, Open with and the rest are in the header's ⋮ (Telegram 17254), so
+ * the file gets the room.
  */
 @Composable
-private fun PreviewActions(ui: FileManagerUi, preview: PreviewUi, act: (FileAction) -> Unit) {
-    val kb = LocalKbTheme.current
-    val textual = FileKinds.isTextual(preview.kind) && !preview.byPlugin
+private fun PreviewActions(preview: PreviewUi, act: (FileAction) -> Unit) {
     val media = !preview.byPlugin && (preview.kind == FileKind.IMAGE || preview.kind == FileKind.VIDEO || preview.kind == FileKind.AUDIO)
     if (media) {
         Row(
@@ -772,9 +793,6 @@ private fun PreviewActions(ui: FileManagerUi, preview: PreviewUi, act: (FileActi
             verticalAlignment = Alignment.CenterVertically,
         ) {
             PillButton(stringResource(R.string.ime_files_send_to_chat), modifier = Modifier.weight(1f), icon = Icons.Outlined.Send, primary = true) { act(FileAction.Send) }
-            if (!ui.secureField) RoundButton(icon = Icons.Outlined.TextFields, description = stringResource(R.string.ime_files_type), size = 36.dp) { act(FileAction.ToggleTypeMenu) }
-            RoundButton(icon = Icons.Outlined.Share, description = stringResource(R.string.ime_files_share), size = 36.dp) { act(FileAction.Share) }
-            RoundButton(icon = Icons.Outlined.OpenInNew, description = stringResource(R.string.ime_files_open_with), size = 36.dp) { act(FileAction.OpenWith) }
         }
     } else {
         val importable = preview.importable != null
@@ -783,10 +801,6 @@ private fun PreviewActions(ui: FileManagerUi, preview: PreviewUi, act: (FileActi
                 // A file the app imports leads with Import, the one thing most people open it for.
                 if (importable) add(BarAction(Icons.Outlined.InstallMobile, stringResource(R.string.ime_files_import), primary = true) { act(FileAction.Import) })
                 add(BarAction(Icons.Outlined.Send, stringResource(R.string.ime_files_send), primary = !importable) { act(FileAction.Send) })
-                if (!ui.secureField) add(BarAction(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.ime_files_type)) { act(FileAction.ToggleTypeMenu) })
-                if (textual && preview.text != null) add(BarAction(Icons.Outlined.ContentCopy, stringResource(R.string.ime_files_copy_text)) { act(FileAction.CopyText) })
-                add(BarAction(Icons.Outlined.Share, stringResource(R.string.ime_files_share)) { act(FileAction.Share) })
-                add(BarAction(Icons.Outlined.OpenInNew, stringResource(R.string.ime_files_open_with)) { act(FileAction.OpenWith) })
             },
         )
     }

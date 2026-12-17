@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.ime.ui.files
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -33,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.files.FileKind
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ChevronLeft
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCopy
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ExpandLess
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ExpandMore
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Link
@@ -42,6 +45,7 @@ import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.files.FileAction
+import com.wasimaster.wmkeyboard.ime.files.HashCheck
 import com.wasimaster.wmkeyboard.ime.files.InfoUi
 import com.wasimaster.wmkeyboard.ime.ui.FilePathLine
 import com.wasimaster.wmkeyboard.ime.ui.LocalKbTheme
@@ -150,8 +154,43 @@ private fun FileFacts(info: InfoUi, act: (FileAction) -> Unit) {
                 }
                 hash.isEmpty() -> Text(stringResource(R.string.ime_files_info_hash_failed), color = kb.secondaryText, fontSize = 12.sp)
                 else -> Column(Modifier.weight(1f)) {
-                    Text("SHA-256", color = kb.secondaryText, fontSize = 11.sp)
-                    Text(hash, color = kb.suggestionText, fontSize = 11.sp, fontFamily = codeFontFamily())
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("SHA-256", color = kb.secondaryText, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                        RoundButton(icon = Icons.Outlined.ContentCopy, description = stringResource(R.string.ime_files_info_hash_copy), size = 30.dp) {
+                            act(FileAction.CopyHash)
+                        }
+                    }
+                    // A tap or a long press copies it too (Telegram 17262).
+                    Text(
+                        hash,
+                        color = kb.suggestionText,
+                        fontSize = 11.sp,
+                        fontFamily = codeFontFamily(),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .pointerInput(hash) {
+                                detectTapGestures(onTap = { act(FileAction.CopyHash) }, onLongPress = { act(FileAction.CopyHash) })
+                            },
+                    )
+                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ToolPanelChip(stringResource(R.string.ime_files_info_hash_compare)) { act(FileAction.CompareHash) }
+                        info.hashCheck?.let { check ->
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                stringResource(
+                                    when (check) {
+                                        HashCheck.MATCH -> R.string.ime_files_info_hash_match
+                                        HashCheck.NO_MATCH -> R.string.ime_files_info_hash_no_match
+                                        HashCheck.NO_TEXT -> R.string.ime_files_info_hash_no_text
+                                    },
+                                ),
+                                color = if (check == HashCheck.MATCH) kb.accent else kb.secondaryText,
+                                fontSize = 12.sp,
+                                fontWeight = if (check == HashCheck.NO_TEXT) FontWeight.Normal else FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
                 }
             }
         }

@@ -1783,6 +1783,57 @@ internal class FileManagerController(
         }
     }
 
+    /**
+     * The SHA-256 against what was copied, the way MT Manager checks a
+     * download (Telegram 17262): spaces, line breaks and case aside, since a
+     * hash is copied off a web page as often as off another app.
+     */
+    private fun compareHash() {
+        val info = _state.value.info ?: return
+        val hash = info.hash?.takeIf { it.isNotEmpty() } ?: return
+        host.haptic()
+        val copied = clipboardText()?.filterNot { it.isWhitespace() }?.lowercase()
+        val check = when {
+            copied.isNullOrEmpty() -> HashCheck.NO_TEXT
+            copied == hash.lowercase() -> HashCheck.MATCH
+            else -> HashCheck.NO_MATCH
+        }
+        _state.update { st -> st.info?.takeIf { it.entry.path == info.entry.path }?.let { st.copy(info = it.copy(hashCheck = check)) } ?: st }
+    }
+
+    /** What the paste keys would paste: the keyboard's private copy, else the system clipboard's text. */
+    private fun clipboardText(): String? = KeyboardClipboard.held ?: runCatching {
+        (app.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager)
+            ?.primaryClip
+            ?.takeIf { it.itemCount > 0 }
+            ?.getItemAt(0)
+            ?.coerceToText(app)
+            ?.toString()
+    }.getOrNull()
+
+    /**
+     * The previewed picture as the wallpaper: Android's own cropper where the
+     * phone has one, else its "Set as" choice, which lists the wallpaper and
+     * the apps that take a picture for a contact or the like. Both get a read
+     * grant for this one file.
+     */
+    private fun setAsWallpaper() {
+        val entry = _state.value.preview?.entry ?: return
+        host.haptic()
+        val uri = DocFiles.uriOf(app, entry.path)
+        val grant = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK
+        val crop = runCatching {
+            android.app.WallpaperManager.getInstance(app).getCropAndSetWallpaperIntent(uri).addFlags(grant)
+        }.getOrNull()
+        if (crop != null && runCatching { app.startActivity(crop) }.isSuccess) return
+        val attach = Intent(Intent.ACTION_ATTACH_DATA)
+            .setDataAndType(uri, entry.mime.ifEmpty { "image/*" })
+            .putExtra("mimeType", entry.mime.ifEmpty { "image/*" })
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val chooser = Intent.createChooser(attach, null).addFlags(grant)
+        if (runCatching { app.startActivity(chooser) }.isFailure) notice(FileNotice.Kind.NO_APP)
+    }
+
     // ---- Text -------------------------------------------------------------
 
     fun onText(entry: FilesTextEntry) {
@@ -1932,6 +1983,13 @@ internal class FileManagerController(
             FileAction.CloseInfo -> closeInfo()
             FileAction.InfoDetails -> _state.update { s -> s.copy(info = s.info?.let { it.copy(details = !it.details) }) }
             FileAction.ComputeHash -> computeHash()
+            FileAction.CopyHash -> _state.value.info?.hash?.takeIf { it.isNotEmpty() }?.let { hash ->
+                copyToClipboard(hash)
+                host.haptic()
+                notice(FileNotice.Kind.HASH_COPIED)
+            }
+            FileAction.CompareHash -> compareHash()
+            FileAction.SetAsWallpaper -> setAsWallpaper()
             FileAction.SearchFocus -> {
                 _state.update { it.copy(searches = FilePins.searches(app)) }
                 host.beginText(FilesTextEntry(FilesTextField.SEARCH, _state.value.query.orEmpty()))

@@ -313,6 +313,8 @@ data class InfoUi(
     val counting: Boolean = false,
     val hash: String? = null,
     val hashing: Boolean = false,
+    /** What Compare with clipboard found for [hash], until the card closes. */
+    val hashCheck: HashCheck? = null,
     val pinned: Boolean = false,
     /** The details below the tiles of a folder's card are showing. */
     val details: Boolean = false,
@@ -321,11 +323,14 @@ data class InfoUi(
     val fullPath: String? get() = localPath(entry.path)
 }
 
+/** Compare with clipboard (Telegram 17262): the copied text against the SHA-256. */
+enum class HashCheck { MATCH, NO_MATCH, NO_TEXT }
+
 data class FileNotice(val kind: Kind, val count: Int = 0, val text: String = "") {
     enum class Kind {
         COPIED, MOVED, DELETED, FAILED, LIMIT, BAD_NAME, TREE_REMOVED, NO_APP,
         ZIPPED, UNZIPPED, ZIP_FAILED, CONVERTED, CONVERT_FAILED, SKIPPED, UNDONE, UNDO_FAILED, PATH_COPIED, TEXT_COPIED, PINNED, UNPINNED,
-        FIELD_REFUSED, SENT, TOO_BIG_TO_TYPE, QUEUED,
+        FIELD_REFUSED, SENT, TOO_BIG_TO_TYPE, QUEUED, HASH_COPIED,
     }
 }
 
@@ -493,6 +498,15 @@ sealed interface FileAction {
     data object CloseInfo : FileAction
     data object InfoDetails : FileAction
     data object ComputeHash : FileAction
+
+    /** The worked-out SHA-256 to the clipboard. */
+    data object CopyHash : FileAction
+
+    /** The clipboard's text against the worked-out SHA-256 (Telegram 17262). */
+    data object CompareHash : FileAction
+
+    /** The previewed picture to Android's wallpaper cropper, or its "Set as" choice. */
+    data object SetAsWallpaper : FileAction
 
     data object SearchFocus : FileAction
     data object ClearSearch : FileAction
