@@ -106,6 +106,9 @@ class WebmVideo(
             var clusterTime = 0L
             val blocks = ArrayList<RawBlock>()
             var group: RawBlock? = null
+            // Matroska does not order a BlockGroup's children: an alpha frame
+            // written before its Block waits here for it.
+            var groupAlpha: ByteArray? = null
             var addId = ALPHA_ADD_ID
 
             while (!reader.exhausted) {
@@ -113,7 +116,10 @@ class WebmVideo(
                 if (element.id in MASTERS) {
                     when (element.id) {
                         TRACK_ENTRY -> track = Track().also { tracks += it }
-                        BLOCK_GROUP -> group = null
+                        BLOCK_GROUP -> {
+                            group = null
+                            groupAlpha = null
+                        }
                         BLOCK_MORE -> addId = ALPHA_ADD_ID
                     }
                     reader.enter(element)
@@ -132,9 +138,15 @@ class WebmVideo(
                     ALPHA_MODE -> track?.alphaMode = reader.uint(element)
                     CLUSTER_TIMECODE -> clusterTime = reader.uint(element)
                     SIMPLE_BLOCK -> block(bytes, reader.offset, element.size, clusterTime)?.let { blocks += it }
-                    BLOCK -> group = block(bytes, reader.offset, element.size, clusterTime)?.also { blocks += it }
+                    BLOCK -> group = block(bytes, reader.offset, element.size, clusterTime)?.also {
+                        it.alpha = groupAlpha
+                        blocks += it
+                    }
                     BLOCK_ADD_ID -> addId = reader.uint(element)
-                    BLOCK_ADDITIONAL -> if (addId == ALPHA_ADD_ID) group?.alpha = reader.slice(element)
+                    BLOCK_ADDITIONAL -> if (addId == ALPHA_ADD_ID) {
+                        val alpha = reader.slice(element)
+                        group?.let { it.alpha = alpha } ?: run { groupAlpha = alpha }
+                    }
                 }
                 reader.skip(element)
                 if (blocks.size > MAX_FRAMES) return null

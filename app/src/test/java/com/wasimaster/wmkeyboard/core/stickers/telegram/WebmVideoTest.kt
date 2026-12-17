@@ -52,6 +52,41 @@ class WebmVideoTest {
     }
 
     @Test
+    fun `an alpha frame written before its block still belongs to it`() {
+        val group = element(
+            0xA0,
+            element(0x75, 0xA1, body = element(0xA6, element(0xEE, byteArrayOf(1)), element(0xA5, "AL".toByteArray()))),
+            element(0xA1, byteArrayOf(0x81.toByte(), 0, 0, 0) + "CO".toByteArray()),
+        )
+        val file = element(0x1A, 0x45, 0xDF, 0xA3, body = ByteArray(0)) + element(
+            0x18, 0x53, 0x80, 0x67,
+            body = element(
+                0x16, 0x54, 0xAE, 0x6B,
+                body = element(
+                    0xAE,
+                    element(0xD7, byteArrayOf(1)),
+                    element(0x83, byteArrayOf(1)),
+                    element(0x86, "V_VP9".toByteArray()),
+                    element(0xE0, element(0xB0, byteArrayOf(2)), element(0xBA, byteArrayOf(2))),
+                ),
+            ) + element(0x1F, 0x43, 0xB6, 0x75, body = element(0xE7, byteArrayOf(0)) + group),
+        )
+        val video = checkNotNull(WebmVideo.parse(file))
+        assertEquals(1, video.frames.size)
+        assertTrue(video.hasAlpha)
+        assertArrayEquals("CO".toByteArray(), video.frames[0].data)
+        assertArrayEquals("AL".toByteArray(), video.frames[0].alpha)
+    }
+
+    /** An EBML element: its id's bytes, a one-byte size, then [children] one after another. */
+    private fun element(vararg idAndChildren: Any, body: ByteArray? = null): ByteArray {
+        val id = idAndChildren.filterIsInstance<Int>().map { it.toByte() }.toByteArray()
+        val content = body ?: idAndChildren.filterIsInstance<ByteArray>().fold(ByteArray(0)) { all, child -> all + child }
+        require(content.size < 0x7F)
+        return id + byteArrayOf((0x80 or content.size).toByte()) + content
+    }
+
+    @Test
     fun `anything that is not a WebM is refused`() {
         assertNull(WebmVideo.parse(ByteArray(0)))
         assertNull(WebmVideo.parse("RIFF....WEBPVP8 ".toByteArray()))

@@ -35,6 +35,10 @@ object WebmFrames {
     private const val MIN_FRAME_MS = 20
     private const val OPAQUE = 0xFF
     private const val BYTE = 0xFF
+    private const val INPUT_MARGIN = 4096
+    private const val VP9_MARKER_SHIFT = 6
+    private const val VP9_FRAME_MARKER = 2
+    private const val VP9_PROFILE_3 = 3
 
     /** True when [bytes] start like a Matroska or WebM file. */
     fun isWebm(bytes: ByteArray): Boolean =
@@ -43,9 +47,10 @@ object WebmFrames {
     /**
      * Calls [onFrame] with each frame of the video in [bytes] and how long it
      * shows, in order. The bitmap is only valid during the call: it is reused
-     * for the next frame. Returns the number of frames delivered, 0 when the
-     * file could not be read, has more than [maxFrames] frames, or this
-     * device has no decoder for it.
+     * for the next frame. A video of more than [maxFrames] frames is sampled
+     * down to them, each one shown for the time of those it stands for.
+     * Returns the number of frames delivered, 0 when the file could not be
+     * read or this device has no decoder for it.
      *
      * Blocking, and not for the main thread.
      */
@@ -60,20 +65,42 @@ object WebmFrames {
             "V_VP8" -> MediaFormat.MIMETYPE_VIDEO_VP8
             else -> return 0
         }
-        if (video.frames.size > maxFrames) return 0
-        // An alpha stream with a hole in it cannot be decoded past the hole:
-        // every alpha frame after a key frame is a difference from the last.
-        if (video.hasAlpha && video.frames.any { it.alpha == null }) return 0
+        val frames = video.frames
+        if (maxFrames < 1) return 0
+        // Each of the cases below used to refuse the whole sticker, which a
+        // Telegram import then dropped as unreadable; none needs to.
+        // A track marked as having alpha whose frames carry none is opaque.
+        val hasAlpha = video.hasAlpha && frames.any { it.alpha != null }
+        // Longer than a sticker may be (60 frames a second, say): every frame
+        // is still decoded, since each depends on the one before, and only
+        // every stride-th one goes out.
+        val stride = (frames.size + maxFrames - 1) / maxFrames
+        // A frame bigger than the decoder's own guess at its input buffers
+        // would not fit in one.
+        val largest = frames.maxOf { maxOf(it.data.size, it.alpha?.size ?: 0) } + INPUT_MARGIN
 
-        val color = Decoder.open(mime, video.width, video.height) ?: return 0
+        val color = Decoder.open(mime, video.width, video.height, largest) ?: return 0
         color.use {
-            val alpha = if (video.hasAlpha) Decoder.open(mime, video.width, video.height) ?: return 0 else null
+            val alpha = if (hasAlpha) Decoder.open(mime, video.width, video.height, largest) ?: return 0 else null
             alpha.use {
-                val run = Run(video.width, video.height, video.hasAlpha, video.durationsMs(), onFrame)
+                val run = Run(video.width, video.height, hasAlpha, video.durationsMs(), stride, onFrame)
                 try {
-                    video.frames.forEachIndexed { index, frame ->
+                    // An alpha stream with a hole in it cannot be decoded past
+                    // the hole until its next key frame: every other alpha frame
+                    // is a difference from the one before. The frames in
+                    // between keep the last transparency there was.
+                    var alphaIntact = true
+                    frames.forEachIndexed { index, frame ->
                         color.queue(index, frame.data) { i, image -> run.color(i, image) }
-                        alpha?.queue(index, frame.alpha!!) { i, image -> run.alpha(i, image) }
+                        val mask = frame.alpha
+                        if (hasAlpha) {
+                            alphaIntact = mask != null && (alphaIntact || isKeyFrame(mime, mask))
+                            if (alphaIntact && mask != null) {
+                                alpha?.queue(index, mask) { i, image -> run.alpha(i, image) }
+                            } else {
+                                run.noAlpha(index)
+                            }
+                        }
                         run.emitReady()
                     }
                     color.finish { i, image -> run.color(i, image) }
@@ -88,23 +115,50 @@ object WebmFrames {
     }
 
     /**
+     * Whether [data] is a key frame, which decodes without the frames before
+     * it. VP9's frame header: the marker, the profile, then whether it only
+     * shows an earlier frame, then the frame type, 0 for a key frame. VP8's
+     * is the first bit.
+     */
+    private fun isKeyFrame(mime: String, data: ByteArray): Boolean {
+        if (data.isEmpty()) return false
+        val first = data[0].toInt() and BYTE
+        if (mime == MediaFormat.MIMETYPE_VIDEO_VP8) return first and 1 == 0
+        if (first ushr VP9_MARKER_SHIFT != VP9_FRAME_MARKER) return false
+        val profile = ((first ushr 5) and 1) or (((first ushr 4) and 1) shl 1)
+        // Bits from the top: 0-1 the marker, 2-3 the profile, a reserved bit in profile 3.
+        var bit = if (profile == VP9_PROFILE_3) 5 else 4
+        if ((first ushr (7 - bit)) and 1 == 1) return false
+        bit++
+        return (first ushr (7 - bit)) and 1 == 0
+    }
+
+    /**
      * Pairs colour frames with alpha frames as the two decoders hand them
      * back, and passes each finished picture on in order.
      *
      * Decoders return frames in the order they went in, but may keep a few
      * back, and may drop one they could not decode. A frame index lower than
      * the highest one a decoder has returned and still missing from it was
-     * dropped, and is skipped, its time added to the frame before it.
+     * dropped. A colour frame dropped is skipped, its time added to the frame
+     * before it; an alpha frame dropped, or never there, leaves its colour
+     * frame the transparency of the one before.
+     *
+     * With a [stride] over 1 only every stride-th frame goes out, and shows
+     * for the time of the ones it stands for.
      */
     private class Run(
         private val width: Int,
         private val height: Int,
         private val hasAlpha: Boolean,
         private val durations: IntArray,
+        private val stride: Int,
         private val onFrame: (Bitmap, Int) -> Unit,
     ) {
         private val colors = HashMap<Int, IntArray>()
         private val alphas = HashMap<Int, ByteArray>()
+        private val alphaless = BooleanArray(durations.size)
+        private var lastAlpha: ByteArray? = null
         private var colorHigh = -1
         private var alphaHigh = -1
         private var next = 0
@@ -126,28 +180,38 @@ object WebmFrames {
             alphaHigh = maxOf(alphaHigh, index)
         }
 
+        /** Frame [index] has no alpha to wait for: it keeps the last transparency. */
+        fun noAlpha(index: Int) {
+            if (index in alphaless.indices) alphaless[index] = true
+        }
+
         fun emitReady() {
             while (next < durations.size) {
                 val color = colors[next]
                 val alpha = if (hasAlpha) alphas[next] else null
-                val ready = color != null && (!hasAlpha || alpha != null)
-                val dropped = !ready && (
-                    (color == null && colorHigh > next) || (hasAlpha && alpha == null && alphaHigh > next)
-                    )
+                val alphaSettled = !hasAlpha || alpha != null || alphaless[next] || alphaHigh > next
                 when {
-                    ready -> {
-                        release()
-                        compose(color!!, alpha)
-                        held = true
-                        heldMs = durations[next]
-                    }
-                    dropped -> heldMs += durations[next]
+                    color != null && alphaSettled -> take(color, alpha)
+                    color == null && colorHigh > next -> heldMs += durations[next]
                     else -> return
                 }
                 colors.remove(next)
                 alphas.remove(next)
                 next++
             }
+        }
+
+        /** Frame [next] decoded: the picture to go out, or, between samples, more time for the one held. */
+        private fun take(color: IntArray, alpha: ByteArray?) {
+            if (alpha != null) lastAlpha = alpha
+            if (held && next % stride != 0) {
+                heldMs += durations[next]
+                return
+            }
+            release()
+            compose(color, if (hasAlpha) alpha ?: lastAlpha else null)
+            held = true
+            heldMs = durations[next]
         }
 
         /** Hands the held picture on. The bitmap is overwritten straight after. */
@@ -161,11 +225,10 @@ object WebmFrames {
         /** Whatever the decoders never returned is dropped; the last picture goes out. */
         fun flush(): Int {
             while (next < durations.size) {
-                if (colors[next] != null && (!hasAlpha || alphas[next] != null)) {
-                    emitReady()
-                    continue
-                }
-                heldMs += durations[next]
+                val color = colors[next]
+                if (color != null) take(color, alphas[next]) else heldMs += durations[next]
+                colors.remove(next)
+                alphas.remove(next)
                 next++
             }
             release()
@@ -253,8 +316,11 @@ object WebmFrames {
         }
 
         companion object {
-            /** A started decoder for [mime], software first, or null when none will start. */
-            fun open(mime: String, width: Int, height: Int): Decoder? {
+            /**
+             * A started decoder for [mime], software first, or null when none
+             * will start. Its input buffers take at least [maxInput] bytes.
+             */
+            fun open(mime: String, width: Int, height: Int, maxInput: Int): Decoder? {
                 for (name in decoderNames(mime)) {
                     val codec = runCatching { MediaCodec.createByCodecName(name) }.getOrNull() ?: continue
                     val started = runCatching {
@@ -263,6 +329,7 @@ object WebmFrames {
                             MediaFormat.KEY_COLOR_FORMAT,
                             MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible,
                         )
+                        format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, maxInput)
                         codec.configure(format, null, null, 0)
                         codec.start()
                     }.isSuccess
