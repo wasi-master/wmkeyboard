@@ -74,6 +74,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -2048,10 +2049,19 @@ private fun PreviewGallery(previews: List<String>, heroKey: String? = null) {
         val ratios = remember(previews) { mutableStateMapOf<Int, Float>() }
         val known = ratios[0] ?: ratios.values.firstOrNull()
         val stripHeight = if (known != null && known < 1f) PORTRAIT_STRIP_HEIGHT else PREVIEW_STRIP_HEIGHT
+        // The first shot is the card's picture, and Back flies it home to the
+        // card. Only while it is mostly in view, though: scrolled along to a
+        // later shot, Back flew the first one in from off the screen, a
+        // picture that was not on the page (#1859). Then the page just leaves.
+        val scroll = rememberScrollState()
+        val heroWidth = with(LocalDensity.current) {
+            (stripHeight * (ratios[0] ?: known ?: DEFAULT_PREVIEW_RATIO)).toPx()
+        }
+        val heroInView by remember(heroWidth) { derivedStateOf { scroll.value < heroWidth / 3f } }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+                .horizontalScroll(scroll)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -2063,7 +2073,7 @@ private fun PreviewGallery(previews: List<String>, heroKey: String? = null) {
                         .width(stripHeight * (ratios[index] ?: known ?: DEFAULT_PREVIEW_RATIO))
                         .height(stripHeight)
                         .then(
-                            if (index != 0 || heroKey == null) Modifier
+                            if (index != 0 || heroKey == null || !heroInView) Modifier
                             else Modifier.wmSharedBounds(heroKey),
                         )
                         .clickable { viewing = index },

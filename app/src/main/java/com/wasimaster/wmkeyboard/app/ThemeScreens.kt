@@ -3321,22 +3321,25 @@ private fun ThemeCard(
             )
             // On the preview's own corner rather than in the row of buttons
             // below, which is already as wide as a card on a narrow phone.
+            // Built like the add-on gallery's download badge (StatusBadge),
+            // same disc, size and inset, so the two corners match (#1859).
             if (onPreview != null && !picks) {
-                IconButton(
-                    onClick = onPreview,
+                Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(4.dp)
-                        .size(30.dp)
+                        .size(32.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)),
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        Icons.Outlined.Visibility,
-                        contentDescription = stringResource(R.string.theme_try_desc, displayName),
-                        modifier = Modifier.size(17.dp),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
+                    IconButton(onClick = onPreview, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            Icons.Outlined.Visibility,
+                            contentDescription = stringResource(R.string.theme_try_desc, displayName),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             }
         }
