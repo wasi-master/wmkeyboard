@@ -176,12 +176,92 @@ fun ThemeSpec.followingWallpaper(palette: WallpaperPalette?): ThemeSpec {
  * keyboard is in that app.
  */
 fun ThemeSpec.recoloredBy(palette: WallpaperPalette): ThemeSpec {
+    val picked = pickMoves(wallpaperPicks, palette.tones)
     val remap: (Long) -> Long = if (wallpaperRoles.isNotEmpty()) {
-        roleRemap(wallpaperRoles, palette)
+        // A role recorded at import names the colour more exactly than a
+        // shade it happens to equal, so the roles go first.
+        val roles = roleRemap(wallpaperRoles, palette)
+        val pickedOrRole: (Long) -> Long = { color -> roles(color).takeIf { it != color } ?: picked.move(color) }
+        if (picked.isEmpty()) roles else pickedOrRole
     } else {
-        toneRemap(palette.tones, anchorHue())
+        val toned = toneRemap(palette.tones, anchorHue())
+        val pickedOrToned: (Long) -> Long = { color ->
+            picked[color and RGB]?.let { (color and ALPHA) or it } ?: toned(color)
+        }
+        if (picked.isEmpty()) toned else pickedOrToned
     }
     return mapColors(remap)
+}
+
+/** Old colour to new for each of [picks], the shade it was picked as taken from [tones]. */
+private fun pickMoves(picks: Map<String, Long>, tones: WallpaperTones): Map<Long, Long> {
+    if (picks.isEmpty()) return emptyMap()
+    val moves = HashMap<Long, Long>()
+    for ((key, old) in picks) {
+        val now = toneKeyValue(key, tones) ?: continue
+        moves.putIfAbsent(old and RGB, now and RGB)
+    }
+    return moves
+}
+
+private fun Map<Long, Long>.move(color: Long): Long = this[color and RGB]?.let { (color and ALPHA) or it } ?: color
+
+/**
+ * This theme and each of its looks with [ThemeSpec.wallpaperPicks] brought up
+ * to date, for the editor to call as it saves: every colour on the look that
+ * is one of the shades the colour picker's Palette tab offers from [tones]
+ * is recorded as that shade, and a pick whose colour is no longer on the look
+ * is dropped. A colour already recorded keeps the shade it was picked as, so
+ * a pick made under one wallpaper is not read again as whatever shade it
+ * happens to equal under the next. The same instance when nothing changes,
+ * or when there is no palette to compare with (below Android 12).
+ */
+fun ThemeSpec.withPalettePicks(tones: WallpaperTones?): ThemeSpec {
+    if (tones == null) return this
+    val looks = variants.map { it.withPalettePicks(tones) }
+    val own = palettePicks(tones)
+    val changedLooks = looks.indices.any { looks[it] !== variants[it] }
+    if (own == wallpaperPicks && !changedLooks) return this
+    return copy(wallpaperPicks = own, variants = if (changedLooks) looks else variants)
+}
+
+/** [ThemeSpec.wallpaperPicks] as [withPalettePicks] leaves it for this look alone. */
+private fun ThemeSpec.palettePicks(tones: WallpaperTones): Map<String, Long> {
+    val onTheme = HashSet<Long>()
+    val serializer = ThemeSpec.serializer()
+    // The walk [mapColors] makes, without building a theme back out of it.
+    walk(walkJson.encodeToJsonElement(serializer, this), serializer.descriptor, { color ->
+        if (color and ALPHA != 0L) onTheme += color and RGB
+        color
+    }, top = true)
+    val kept = wallpaperPicks.filterValues { (it and RGB) in onTheme }
+    val recorded = kept.values.mapTo(HashSet()) { it and RGB }
+    val shades = shadeKeys(tones)
+    val added = HashMap<String, Long>()
+    for (color in onTheme) {
+        if (color in recorded) continue
+        val key = shades[color] ?: continue
+        if (key !in kept) added[key] = ALPHA or color
+    }
+    return if (added.isEmpty()) kept else kept + added
+}
+
+/**
+ * Every shade [paletteShades] lists, to the [wallpaperToneKey] that names it.
+ * A colour two shades share goes to the first palette in picker order.
+ */
+private fun shadeKeys(tones: WallpaperTones): Map<Long, String> {
+    val keys = HashMap<Long, String>()
+    tones.palettes.forEachIndexed { index, palette ->
+        if (palette.size != WallpaperTones.TONES.size) return@forEachIndexed
+        for (tone in 0..100) {
+            keys.putIfAbsent(
+                WallpaperTones.shade(palette, tone) and RGB,
+                wallpaperToneKey(WallpaperTones.PALETTE_NAMES[index], tone),
+            )
+        }
+    }
+    return keys
 }
 
 /**
@@ -376,9 +456,10 @@ private val walkJson = Json {
  * every few weeks, and a field it missed would sit still on a theme that
  * otherwise followed the wallpaper, with nothing to say why.
  *
- * [ThemeSpec.wallpaperRoles] is skipped because it is the record of the old
- * colours, not a colour on screen, and [ThemeSpec.variants] because each look
- * is resolved on its own when it is the one shown.
+ * [ThemeSpec.wallpaperRoles] and [ThemeSpec.wallpaperPicks] are skipped
+ * because they are records of old colours, not colours on screen, and
+ * [ThemeSpec.variants] because each look is resolved on its own when it is
+ * the one shown.
  */
 private fun ThemeSpec.mapColors(transform: (Long) -> Long): ThemeSpec {
     val serializer = ThemeSpec.serializer()
@@ -427,4 +508,4 @@ private fun walk(
     else -> element
 }
 
-private val SKIPPED = setOf("wallpaperRoles", "variants")
+private val SKIPPED = setOf("wallpaperRoles", "wallpaperPicks", "variants")
