@@ -31,6 +31,9 @@ internal class BrowserWebView(context: Context, private val events: Events) : We
 
         /** Text was selected, or let go. */
         fun onPageSelection(view: BrowserWebView, on: Boolean)
+
+        /** The page scrolled to [top] pixels from its start, by [dy] since the last time. */
+        fun onPageScrolled(view: BrowserWebView, top: Int, dy: Int) = Unit
     }
 
     private var selection: QuietActionMode? = null
@@ -50,6 +53,11 @@ internal class BrowserWebView(context: Context, private val events: Events) : We
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> events.onPageTouchEnded(this)
         }
         return super.onTouchEvent(event)
+    }
+
+    override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+        super.onScrollChanged(l, t, oldl, oldt)
+        if (t != oldt) events.onPageScrolled(this, t, t - oldt)
     }
 
     override fun startActionMode(callback: ActionMode.Callback): ActionMode = startActionMode(callback, ActionMode.TYPE_PRIMARY)

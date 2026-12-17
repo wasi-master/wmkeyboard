@@ -2970,6 +2970,8 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_browser_tall_title) { Icons.Outlined.Height }
         put(R.string.tooldetail_browser_text_size_title) { Icons.Outlined.FormatSize }
         put(R.string.tooldetail_browser_results_title) { Icons.Outlined.OpenInBrowser }
+        put(R.string.tooldetail_browser_results_incognito_title) { Icons.Outlined.VisibilityOff }
+        put(R.string.tooldetail_browser_hide_bars_title) { Icons.Outlined.SwipeVertical }
         put(R.string.tooldetail_browser_engine_title) { Icons.Outlined.TravelExplore }
         put(R.string.tooldetail_browser_keep_history_title) { Icons.Outlined.History }
         put(R.string.tooldetail_browser_clear_history_title) { Icons.Outlined.DeleteSweep }

@@ -62164,7 +62164,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!isSupportedTool(ToolbarTool.BROWSER) || !isUsableTool(ToolbarTool.BROWSER, state.settings)) return false
         if (com.wasimaster.wmkeyboard.ime.browser.BrowserAddress.hostOf(url).isEmpty()) return false
         val fromBox = state.boxSearchPanel != null && state.panel !in BoxSearchPanels
-        browserTool.openWhenUp(url)
+        browserTool.openWhenUp(url, incognito = state.settings.browser.searchResultsIncognito)
         when {
             fromBox && state.applet.onScreen -> runCatching {
                 startActivity(

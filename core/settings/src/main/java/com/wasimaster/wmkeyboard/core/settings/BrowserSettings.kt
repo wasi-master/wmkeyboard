@@ -14,6 +14,10 @@ data class BrowserSettings(
     val textZoom: Int = DEFAULT_ZOOM,
     /** A web search result's Open goes to this tool instead of the phone's browser. */
     val openSearchResults: Boolean = false,
+    /** And in an incognito tab, which keeps nothing of the page. Only with [openSearchResults]. */
+    val searchResultsIncognito: Boolean = false,
+    /** The address bar and the bottom bar fold away while the page scrolls down, and come back when it scrolls up. */
+    val hideBarsOnScroll: Boolean = false,
     val bookmarks: List<BrowserBookmark> = emptyList(),
 ) {
     companion object {

@@ -143,6 +143,13 @@ class BrowserController(
     private var nextId = 1
     private var restored = false
     private var openWhenReady: String? = null
+    private var openIncognito = false
+
+    /** How far the page has gone one way since it last turned, for Hide the bars while scrolling. */
+    private var scrolled = 0
+
+    /** Scrolls until then are the page settling into the room the bars gave or took back, not the user's. */
+    private var barsSettleUntil = 0L
 
     private var frame: BrowserPageFrame? = null
     private val bridge = PageFieldBridge()
@@ -196,7 +203,7 @@ class BrowserController(
         val wanted = openWhenReady
         openWhenReady = null
         when {
-            wanted != null -> openTab(wanted)
+            wanted != null -> openTab(wanted, openIncognito)
             tabs.isEmpty() -> newTab(host.incognito())
             else -> show(active() ?: tabs.last())
         }
@@ -212,9 +219,14 @@ class BrowserController(
         _state.update { it.copy(face = BrowserFace.PAGE, zooming = false, offers = emptyList(), historyQuery = null) }
     }
 
-    /** Opens [url] in a tab of its own, once the panel is up. */
-    fun openWhenUp(url: String) {
-        if (restored && _state.value.tabs.isNotEmpty()) openTab(url) else openWhenReady = url
+    /** Opens [url] in a tab of its own, an incognito one when [incognito], once the panel is up. */
+    fun openWhenUp(url: String, incognito: Boolean = false) {
+        if (restored && _state.value.tabs.isNotEmpty()) {
+            openTab(url, incognito)
+        } else {
+            openWhenReady = url
+            openIncognito = incognito
+        }
     }
 
     private suspend fun restoreTabs() {
@@ -417,7 +429,14 @@ class BrowserController(
         }
     }
 
+    /** The bars back, the way they are whenever the page is not being scrolled down. */
+    private fun showBars() {
+        scrolled = 0
+        if (_state.value.barsHidden) _state.update { it.copy(barsHidden = false) }
+    }
+
     private fun showFace(face: BrowserFace) {
+        showBars()
         if (host.currentText() != null) textDone()
         closeFind()
         _state.update { it.copy(face = face, zooming = false, historyQuery = null) }
@@ -566,11 +585,12 @@ class BrowserController(
         return tab
     }
 
-    private fun openTab(url: String) {
-        if (newTab(host.incognito()) != null) load(url)
+    private fun openTab(url: String, incognito: Boolean = false) {
+        if (newTab(incognito || host.incognito()) != null) load(url)
     }
 
     private fun show(tab: Tab) {
+        showBars()
         if (activeId != tab.id) {
             if (host.currentText() != null) host.endText()
             dismissCard()
@@ -740,6 +760,27 @@ class BrowserController(
         override fun onPageTouchEnded(view: BrowserWebView) {
             probe(touched = true, *AfterTouch)
             main.postDelayed({ lookForPicker(view) }, PICKER_DELAY_MS)
+        }
+
+        override fun onPageScrolled(view: BrowserWebView, top: Int, dy: Int) {
+            if (view !== active()?.view) return
+            if (!host.settings().hideBarsOnScroll) {
+                showBars()
+                return
+            }
+            if (SystemClock.uptimeMillis() < barsSettleUntil) return
+            scrolled = if ((dy > 0) == (scrolled > 0)) scrolled + dy else dy
+            val step = (BARS_SCROLL_DP * context.resources.displayMetrics.density).toInt()
+            val hide = when {
+                top <= 0 -> false
+                scrolled > step -> true
+                scrolled < -step -> false
+                else -> return
+            }
+            if (_state.value.barsHidden == hide) return
+            scrolled = 0
+            barsSettleUntil = SystemClock.uptimeMillis() + BARS_SETTLE_MS
+            _state.update { it.copy(barsHidden = hide) }
         }
 
         override fun onPageSelection(view: BrowserWebView, on: Boolean) {
@@ -1222,6 +1263,7 @@ class BrowserController(
                 if (host.currentText()?.field in PageFields) host.endText()
                 bridge.forget()
                 _state.update { it.copy(selecting = false) }
+                showBars()
             }
             back(view)
         }
@@ -1432,6 +1474,10 @@ class BrowserController(
         const val FULL = 100
         const val STATUS_OK = 200
         const val KIND_FACTOR = 31
+
+        /** How far a page scrolls one way before the bars fold away or come back. */
+        const val BARS_SCROLL_DP = 24
+        const val BARS_SETTLE_MS = 350L
 
         const val PICKER_DELAY_MS = 350L
         const val AFTER_EDIT_MS = 400L

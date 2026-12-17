@@ -107,6 +107,10 @@ internal fun BrowserPanel(
     var menu by remember { mutableStateOf(false) }
     // The field may have become a password box since the panel was opened.
     val block = if (state.browserShut) BrowserBlock.PASSWORD_FIELD else ui.block
+    // Hide the bars while scrolling: only over the page being read, never
+    // while something is typed, asked, found or selected on it.
+    val bare = ui.barsHidden && typing == null && ui.face == BrowserFace.PAGE && ui.find == null &&
+        ui.card == null && block == null && !ui.zooming && !ui.selecting && !menu
 
     FullBleedTool(
         state = state,
@@ -116,6 +120,7 @@ internal fun BrowserPanel(
         compact = typing != null,
         compactHeight = if (ui.tall) screen else TypingHeight,
         headerActions = { BrowserHeader(ui, typing, act) },
+        headerHidden = bare,
     ) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
@@ -126,7 +131,7 @@ internal fun BrowserPanel(
                     BrowserOverlay(state, ui, typing, block, act)
                 }
                 if (ui.selecting && block == null) SelectionRow(act)
-                if (typing == null && ui.face == BrowserFace.PAGE) BottomBar(ui, act) { menu = !menu }
+                if (typing == null && ui.face == BrowserFace.PAGE && !bare) BottomBar(ui, act) { menu = !menu }
             }
             Scrimmed(menu && ui.face == BrowserFace.PAGE && typing == null, onDismiss = { menu = false }) {
                 BrowserMenu(

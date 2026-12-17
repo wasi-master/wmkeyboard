@@ -2909,6 +2909,8 @@ private fun SearchStrings.toolPageRowsB(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_tall_title, R.string.tooldetail_browser_tall_subtitle),
     toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_text_size_title, R.string.tooldetail_browser_text_size_subtitle),
     toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_results_title, R.string.tooldetail_browser_results_subtitle),
+    toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_results_incognito_title, R.string.tooldetail_browser_results_incognito_subtitle),
+    toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_hide_bars_title, R.string.tooldetail_browser_hide_bars_subtitle),
     toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_engine_title, R.string.tooldetail_browser_engine_subtitle),
     toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_keep_history_title, R.string.tooldetail_browser_keep_history_subtitle),
     toolEntry(ToolbarTool.BROWSER, R.string.tooldetail_browser_clear_history_title, R.string.tooldetail_browser_clear_history_subtitle),

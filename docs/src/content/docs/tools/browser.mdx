@@ -43,6 +43,8 @@ A keyboard can't open the pop-up windows a page normally uses, so the tool draws
 
 The panel opens at the full height of the screen. The arrow in the bottom bar takes it down to the keyboard's height and back, and the tool remembers the last choice. <SettingsPath path="Tools / Browser / Open at full height" /> is the same switch.
 
+With <SettingsPath path="Tools / Browser / Hide the bars while scrolling" /> on, the address bar and the bottom bar fold away as you scroll a page down, so the page gets the whole panel, and come back as soon as you scroll up a little or reach the top. They stay put while you type into the page or the address bar, find in the page, or have text selected. It's off by default.
+
 The browser also works in a [floating box](/tools/overview/#tools-in-a-floating-box), and full screen on its own from its icon or **Open outside the keyboard** on its page. In the full-screen version there is no app to type into, so **Insert** copies to the clipboard instead.
 
 ## Tabs
@@ -53,7 +55,7 @@ An **incognito tab** leaves nothing behind. Its pages aren't in the history, it 
 
 ## Web search results
 
-**Open web search results here**, under <SettingsPath path="Tools / Browser" />, makes the [Web search](/tools/search/) tool open its results in this browser instead of the phone's. It's off by default.
+**Open web search results here**, under <SettingsPath path="Tools / Browser" />, makes the [Web search](/tools/search/) tool open its results in this browser instead of the phone's. It's off by default. With it on, **Open them in an incognito tab** opens each result in an [incognito tab](#tabs) instead, so nothing of the page is kept. On a phone whose WebView is too old for incognito tabs, the result doesn't open and the browser says why.
 
 ## What it won't do
 
@@ -73,7 +75,9 @@ There is no ad blocker and there are no extensions. For anything long, **Open in
 |---|---|---|
 | **Open at full height** | On | The panel takes the whole screen, not the keyboard's height |
 | **Page text size** | 100% | How large pages write, from 50% to 200% |
+| **Hide the bars while scrolling** | Off | The address bar and the bottom bar fold away while a page scrolls down |
 | **Open web search results here** | Off | Web search's results open in this tool |
+| **Open them in an incognito tab** | Off | Shown with the one above on: those results open in an incognito tab |
 | **Search engine** | | Opens Web search's provider list |
 | **Keep history** | On | Remembers the pages you open, up to 1,000 |
 | **Clear browser history** | | Empties that list. You stay signed in to sites |

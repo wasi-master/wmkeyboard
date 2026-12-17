@@ -15283,6 +15283,8 @@ class SettingsRepository(private val context: Context) {
         private val BROWSER_TALL = booleanPreferencesKey("browser_tall")
         private val BROWSER_TEXT_ZOOM = intPreferencesKey("browser_text_zoom")
         private val BROWSER_OPEN_RESULTS = booleanPreferencesKey("browser_open_search_results")
+        private val BROWSER_RESULTS_INCOGNITO = booleanPreferencesKey("browser_search_results_incognito")
+        private val BROWSER_HIDE_BARS = booleanPreferencesKey("browser_hide_bars_on_scroll")
         private val BROWSER_BOOKMARKS = stringPreferencesKey("browser_bookmarks")
         private val TOOL_COLOR_OVERRIDES = stringPreferencesKey("tool_color_overrides")
         private val TOOL_ICON_GRADIENTS = booleanPreferencesKey("tool_icon_gradients")
@@ -19303,6 +19305,8 @@ class SettingsRepository(private val context: Context) {
         tall = p[BROWSER_TALL] ?: defaults.tall,
         textZoom = (p[BROWSER_TEXT_ZOOM] ?: defaults.textZoom).coerceIn(BrowserSettings.MIN_ZOOM, BrowserSettings.MAX_ZOOM),
         openSearchResults = p[BROWSER_OPEN_RESULTS] ?: defaults.openSearchResults,
+        searchResultsIncognito = p[BROWSER_RESULTS_INCOGNITO] ?: defaults.searchResultsIncognito,
+        hideBarsOnScroll = p[BROWSER_HIDE_BARS] ?: defaults.hideBarsOnScroll,
         bookmarks = BrowserBookmarks.decode(p[BROWSER_BOOKMARKS]),
     )
 
@@ -30152,6 +30156,12 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setBrowserOpenSearchResults(value: Boolean) =
         editPrefs { it[BROWSER_OPEN_RESULTS] = value }
+
+    suspend fun setBrowserSearchResultsIncognito(value: Boolean) =
+        editPrefs { it[BROWSER_RESULTS_INCOGNITO] = value }
+
+    suspend fun setBrowserHideBarsOnScroll(value: Boolean) =
+        editPrefs { it[BROWSER_HIDE_BARS] = value }
 
     suspend fun setBrowserBookmarks(value: List<BrowserBookmark>) =
         editPrefs { it[BROWSER_BOOKMARKS] = BrowserBookmarks.encode(value) }

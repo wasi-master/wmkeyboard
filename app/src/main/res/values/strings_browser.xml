@@ -17,6 +17,12 @@
     <string name="tooldetail_browser_results_title">Open web search results here</string>
     <string name="tooldetail_browser_results_subtitle">A result of the Web search tool opens in this browser, not in the phone\'s</string>
     <string name="tooldetail_browser_results_info">Opening a result of the Web search tool normally leaves the app you are in for the phone\'s browser. With this on, the page opens in a new tab of the Browser tool and the app stays where it was.</string>
+    <string name="tooldetail_browser_results_incognito_title">Open them in an incognito tab</string>
+    <string name="tooldetail_browser_results_incognito_subtitle">A web search result opens in a tab that keeps nothing of the page</string>
+    <string name="tooldetail_browser_results_incognito_info">The page is not added to the history, its tab is not reopened later, and its cookies are deleted when the last incognito tab closes. Incognito tabs need an Android System WebView from 2023 or later; with an older one the result does not open here, and the browser says why.</string>
+    <string name="tooldetail_browser_hide_bars_title">Hide the bars while scrolling</string>
+    <string name="tooldetail_browser_hide_bars_subtitle">The address bar and the bottom bar fold away as a page scrolls down, and come back as it scrolls up</string>
+    <string name="tooldetail_browser_hide_bars_info">Gives a page the whole panel while you read. Scroll up a little, or back to the top of the page, and both bars come back. They stay while you type, look at the tabs or find in the page.</string>
     <string name="tooldetail_browser_engine_title">Search engine</string>
     <string name="tooldetail_browser_engine_subtitle">Words typed in the address bar go to the first provider of Web search that has a page of its own, or to DuckDuckGo</string>
 

@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 internal fun BrowserToolSettings(repository: SettingsRepository, settings: LiveSettings, onNavigate: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     val percent = stringResource(R.string.typing_value_percent)
+    val resultsHere = settings.watch { it.browser.openSearchResults }
 
     SettingsGroup(stringResource(R.string.tooldetail_browser_pages_group)) {
         item {
@@ -52,12 +53,30 @@ internal fun BrowserToolSettings(repository: SettingsRepository, settings: LiveS
         }
         item {
             ToggleSetting(
+                R.string.tooldetail_browser_hide_bars_title,
+                stringResource(R.string.tooldetail_browser_hide_bars_subtitle),
+                settings.watch { it.browser.hideBarsOnScroll },
+                info = stringResource(R.string.tooldetail_browser_hide_bars_info),
+                default = SettingsDefaults.browser.hideBarsOnScroll,
+            ) { scope.launch { repository.setBrowserHideBarsOnScroll(it) } }
+        }
+        item {
+            ToggleSetting(
                 R.string.tooldetail_browser_results_title,
                 stringResource(R.string.tooldetail_browser_results_subtitle),
                 settings.watch { it.browser.openSearchResults },
                 info = stringResource(R.string.tooldetail_browser_results_info),
                 default = SettingsDefaults.browser.openSearchResults,
             ) { scope.launch { repository.setBrowserOpenSearchResults(it) } }
+        }
+        item(visible = resultsHere) {
+            ToggleSetting(
+                R.string.tooldetail_browser_results_incognito_title,
+                stringResource(R.string.tooldetail_browser_results_incognito_subtitle),
+                settings.watch { it.browser.searchResultsIncognito },
+                info = stringResource(R.string.tooldetail_browser_results_incognito_info),
+                default = SettingsDefaults.browser.searchResultsIncognito,
+            ) { scope.launch { repository.setBrowserSearchResultsIncognito(it) } }
         }
         item {
             NavRow(

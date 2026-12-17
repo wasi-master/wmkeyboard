@@ -137,6 +137,8 @@ data class BrowserUi(
     val historyQuery: String? = null,
     /** New tabs are incognito ones, because the keyboard is. */
     val incognito: Boolean = false,
+    /** The page scrolled down with Hide the bars while scrolling on: the address bar and the bottom bar are folded away. */
+    val barsHidden: Boolean = false,
 ) {
     val tab: BrowserTabUi? get() = tabs.firstOrNull { it.id == activeId }
 }
