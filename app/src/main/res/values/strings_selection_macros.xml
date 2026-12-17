@@ -145,6 +145,14 @@
     <string name="selection_macros_icon_size_info">The size of the icons of the selection actions that are drawn without a name. The default is 16.</string>
     <!-- A size in density-independent pixels, as the slider's readout. -->
     <string name="selection_macros_icon_size_value"><xliff:g id="size" example="16">%1$d</xliff:g> dp</string>
+    <string name="selection_macros_ai_icons_title">AI buttons as icons</string>
+    <string name="selection_macros_ai_icons_subtitle">Each AI button shows its icon or emoji, with no word</string>
+    <string name="selection_macros_ai_icons_info">The AI buttons you picked under AI buttons show only their picture, at the icon size above. A shipped action has an icon of its own; give one of yours an icon or an emoji in its editor, under Manage AI actions.</string>
+    <string name="selection_macros_text_size_title">Text size</string>
+    <string name="selection_macros_text_size_subtitle">How big the words on the bar are, AI buttons included</string>
+    <string name="selection_macros_text_size_info">The size of the names on the selection actions bar, its AI buttons and the rows of choices some actions open, such as the case options. The default is 14.</string>
+    <!-- A text size in scale-independent pixels, as the slider's readout. -->
+    <string name="selection_macros_text_size_value"><xliff:g id="size" example="14">%1$d</xliff:g> sp</string>
     <string name="selection_macros_icons_empty">No action with an icon is on. Switch some on under Actions first.</string>
 
     <string name="selection_macros_zones_title">Time zones</string>

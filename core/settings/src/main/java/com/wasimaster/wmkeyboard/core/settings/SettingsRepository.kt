@@ -7330,6 +7330,9 @@ enum class SelectionMacroPlacement { OWN_ROW, STRIP }
 /** What [SelectionMacroSettings.iconOnlySizeDp] can be set to: past 28 a chip outgrows the bar. */
 val SelectionIconSizeRange = 12f..28f
 
+/** What [SelectionMacroSettings.textSizeSp] can be set to (#1892): past 18 a chip outgrows the bar. */
+val SelectionTextSizeRange = 10f..18f
+
 data class SelectionMacroSettings(
     /**
      * The keyboard's bar. The keyboard reads nothing below this while it is
@@ -7367,6 +7370,14 @@ data class SelectionMacroSettings(
     val sortZonesByTime: Boolean = false,
     /** How big an [iconOnly] action's icon is drawn, in dp, within [SelectionIconSizeRange]. */
     val iconOnlySizeDp: Float = 16f,
+    /** How big the chips' words are, in sp, within [SelectionTextSizeRange] (#1892); the AI buttons' too. */
+    val textSizeSp: Float = 14f,
+    /**
+     * The AI buttons ([aiDirectActions]) drawn as their icon alone, at
+     * [iconOnlySizeDp] (#1892). Each wears its own icon or emoji, which a
+     * custom action is given in its editor.
+     */
+    val aiIconOnly: Boolean = false,
     /**
      * Read a selected phone number, address or link as that thing, rather than
      * treating every selection as plain text.
@@ -16075,6 +16086,8 @@ class SettingsRepository(private val context: Context) {
         private val SELECTION_MACROS_TIME_ZONES = stringPreferencesKey("selection_macros_time_zones")
         private val SELECTION_MACROS_SORT_ZONES = booleanPreferencesKey("selection_macros_sort_zones")
         private val SELECTION_MACROS_ICON_SIZE = floatPreferencesKey("selection_macros_icon_size")
+        private val SELECTION_MACROS_TEXT_SIZE = floatPreferencesKey("selection_macros_text_size")
+        private val SELECTION_MACROS_AI_ICON_ONLY = booleanPreferencesKey("selection_macros_ai_icon_only")
         private val TOOL_KEYWORDS = stringPreferencesKey("tool_keywords")
         private val TOOL_KEYWORD_CASE = stringPreferencesKey("tool_keyword_case")
         private val CALC_DEGREES = booleanPreferencesKey("calc_degrees")
@@ -19173,6 +19186,8 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.selectionMacros.timeZones,
             sortZonesByTime = p[SELECTION_MACROS_SORT_ZONES] ?: defaults.selectionMacros.sortZonesByTime,
             iconOnlySizeDp = p[SELECTION_MACROS_ICON_SIZE] ?: defaults.selectionMacros.iconOnlySizeDp,
+            textSizeSp = p[SELECTION_MACROS_TEXT_SIZE] ?: defaults.selectionMacros.textSizeSp,
+            aiIconOnly = p[SELECTION_MACROS_AI_ICON_ONLY] ?: defaults.selectionMacros.aiIconOnly,
             detectEntities = p[SELECTION_MACROS_DETECT] ?: defaults.selectionMacros.detectEntities,
             inEverySelection = p[SELECTION_MACROS_EVERY_SELECTION]
                 ?: defaults.selectionMacros.inEverySelection,
@@ -31244,6 +31259,13 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSelectionMacroIconSize(value: Float) =
         editPrefs { it[SELECTION_MACROS_ICON_SIZE] = value.coerceIn(SelectionIconSizeRange) }
+
+    suspend fun setSelectionMacroTextSize(value: Float) =
+        editPrefs { it[SELECTION_MACROS_TEXT_SIZE] = value.coerceIn(SelectionTextSizeRange) }
+
+    /** The AI buttons as their icon alone (#1892). */
+    suspend fun setSelectionMacroAiIconOnly(value: Boolean) =
+        editPrefs { it[SELECTION_MACROS_AI_ICON_ONLY] = value }
 
     /**
      * Replaces one tool's trigger words; an empty list silences that tool.

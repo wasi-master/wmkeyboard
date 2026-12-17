@@ -536,6 +536,9 @@
          its name, for example Rewrite. -->
     <string name="toolai_ai_action_builtin_caption">This action comes with the keyboard. Your changes are kept separately, so Reset brings back %1$s.</string>
     <string name="toolai_ai_action_name_label">Name</string>
+    <string name="toolai_ai_action_icon_label">Icon or emoji</string>
+    <string name="toolai_ai_action_icon_hint">What its button on the selection actions bar shows. Type an emoji, or pick an icon. Leave it empty for the usual one</string>
+    <string name="toolai_ai_action_icon_pick_desc">Pick an icon</string>
     <string name="toolai_ai_action_task_label">Prompt</string>
     <!-- Helper text under the prompt field. %1$s is the text {target}, which
          the app replaces with the target language. Do not translate it. -->

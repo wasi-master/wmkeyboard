@@ -472,6 +472,16 @@ internal fun SelectionMacroIconsScreen(
                 info = stringResource(R.string.selection_macros_icon_size_info),
             ) { size -> scope.launch { repository.setSelectionMacroIconSize(size.roundToInt().toFloat()) } }
         }
+        // The AI buttons (#1892): one switch for all, each wearing its own icon or emoji.
+        item {
+            ToggleSetting(
+                R.string.selection_macros_ai_icons_title,
+                stringResource(R.string.selection_macros_ai_icons_subtitle),
+                settings.watch { it.selectionMacros.aiIconOnly },
+                default = SettingsDefaults.selectionMacros.aiIconOnly,
+                info = stringResource(R.string.selection_macros_ai_icons_info),
+            ) { on -> scope.launch { repository.setSelectionMacroAiIconOnly(on) } }
+        }
         for (macro in shown) {
             item {
                 val on = settings.watch { macro in it.selectionMacros.iconOnly }

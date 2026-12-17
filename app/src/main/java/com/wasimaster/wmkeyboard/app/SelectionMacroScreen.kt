@@ -21,10 +21,12 @@ import com.wasimaster.wmkeyboard.core.selection.SelectionMacros
 import com.wasimaster.wmkeyboard.core.transliteration.Lipi
 import com.wasimaster.wmkeyboard.core.settings.effectiveTimeZones
 import com.wasimaster.wmkeyboard.core.settings.SelectionMacroPlacement
+import com.wasimaster.wmkeyboard.core.settings.SelectionTextSizeRange
 import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /** The route this screen is reached at, and its deep link. */
 internal const val SelectionMacroRoute = "selection_macros"
@@ -157,6 +159,19 @@ internal fun SelectionMacroSettingsScreen(
                     value = settings.watch { s -> s.selectionMacros.iconOnly.count { it in s.selectionMacros.macros } }.toString(),
                     route = SelectionMacroIconsRoute,
                 ) { onNavigate(SelectionMacroIconsRoute) }
+            }
+            // The chips' words (#1892), AI buttons and ladders included.
+            item(level = SettingLevel.STANDARD) {
+                val sizeFormat = stringResource(R.string.selection_macros_text_size_value)
+                SliderSetting(
+                    R.string.selection_macros_text_size_title,
+                    subtitle = stringResource(R.string.selection_macros_text_size_subtitle),
+                    value = settings.watch { it.selectionMacros.textSizeSp },
+                    range = SelectionTextSizeRange,
+                    display = { sizeFormat.format(it.roundToInt()) },
+                    default = SettingsDefaults.selectionMacros.textSizeSp,
+                    info = stringResource(R.string.selection_macros_text_size_info),
+                ) { size -> scope.launch { repository.setSelectionMacroTextSize(size.roundToInt().toFloat()) } }
             }
             item(level = SettingLevel.STANDARD) {
                 NavRow(

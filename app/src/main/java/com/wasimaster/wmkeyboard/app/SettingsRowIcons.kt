@@ -2896,6 +2896,10 @@ internal object SettingsRowIcons {
         // ---- Clock ----
         put(R.string.clock_western_digits_title) { Icons.Outlined.Numbers }
 
+        // ---- Selection actions ----
+        put(R.string.selection_macros_text_size_title) { Icons.Outlined.FormatSize }
+        put(R.string.selection_macros_ai_icons_title) { Icons.Outlined.AutoFixHigh }
+
         // ---- Clipboard ----
         put(R.string.clipboard_entity_icons_keep_chips_title) { Icons.Outlined.ViewAgenda }
 

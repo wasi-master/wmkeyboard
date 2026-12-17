@@ -38,14 +38,18 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Call
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Chat
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CleaningServices
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Code
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Compress
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCopy
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCut
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentPaste
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DataObject
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DeleteOutline
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Description
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Edit
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.EditNote
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.EmojiEmotions
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Event
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FastForward
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FilterList
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FindInPage
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FindReplace
@@ -54,8 +58,11 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatItalic
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatListBulleted
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatListNumbered
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatStrikethrough
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.HelpOutline
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.HourglassEmpty
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Language
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Mood
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Notes
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SwapHoriz
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LinkOff
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LocationOn
@@ -90,6 +97,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -119,6 +127,7 @@ import com.wasimaster.wmkeyboard.core.selection.SelectionMacro
 import com.wasimaster.wmkeyboard.core.selection.SelectionStats
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.SelectionIconSizeRange
+import com.wasimaster.wmkeyboard.core.settings.SelectionTextSizeRange
 import com.wasimaster.wmkeyboard.core.settings.effectiveTimeZones
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.core.tools.AiActionSpec
@@ -236,144 +245,153 @@ internal fun SelectionMacroBar(
     val chips = remember(offer.kind, ladder) { Animatable(if (motion) 0f else 1f) }
     LaunchedEffect(chips) { chips.animateTo(1f, tween(ChipClockMs.toInt(), easing = LinearEasing)) }
     val rise = with(LocalDensity.current) { BarRise.toPx() }
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(topBarHeight(state.settings))
-            .toolbarPadding(state.settings)
-            .graphicsLayer {
-                val p = arrival.value
-                alpha = p
-                translationY = (1f - p) * rise
-                compositingStrategy = CompositingStrategy.ModulateAlpha
-            },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val open = ladder
-        if (open != null) MacroBackButton(onClick = { ladder = null })
-        when (open) {
-            is MacroLadder.Fancy -> {
-                FancyStyleLadder(state.settings, chips, modifier = Modifier.weight(1f)) { id ->
-                    feedback()
-                    callbacks.onPick(SelectionMacro.FANCY, id, open.source)
-                }
-                return@Row
-            }
-            is MacroLadder.Colour -> {
-                PickLadder(open.choices, chips, modifier = Modifier.weight(1f)) { arg ->
-                    feedback()
-                    callbacks.onPick(SelectionMacro.COLOUR, arg, open.source)
-                }
-                return@Row
-            }
-            is MacroLadder.Zones -> {
-                PickLadder(open.choices, chips, modifier = Modifier.weight(1f)) { arg ->
-                    feedback()
-                    callbacks.onPick(SelectionMacro.TIME_ZONES, arg, open.source)
-                }
-                return@Row
-            }
-            is MacroLadder.Scripts -> {
-                PickLadder(open.choices, chips, modifier = Modifier.weight(1f)) { arg ->
-                    feedback()
-                    callbacks.onPick(SelectionMacro.CONVERT_SCRIPT, arg, open.source)
-                }
-                return@Row
-            }
-            is MacroLadder.Stats -> {
-                // A tap copies the figure; the selection is left alone.
-                PickLadder(statsChoices(open.stats), chips, modifier = Modifier.weight(1f)) { arg ->
-                    feedback()
-                    callbacks.onPick(SelectionMacro.STATS, arg, open.source)
-                }
-                return@Row
-            }
-            MacroLadder.Case, null -> {}
-        }
-        val items: List<BarItem> = if (open == MacroLadder.Case) {
-            offer.caseLadder.map { BarItem.Macro(it) }
-        } else {
-            barItems(offer.macros, offer.aiDirect) + offer.plugin.map { BarItem.Plugin(it) }
-        }
-        // How much is selected (#1427), so a count needs no copy to find out.
-        if (open == null && state.settings.selectionMacros.showCount && offer.selectedChars > 0) {
-            Text(
-                pluralStringResource(R.plurals.ime_selection_count, offer.selectedChars, offer.selectedChars),
-                color = LocalKbTheme.current.keyText.copy(alpha = 0.7f),
-                fontSize = 12.sp,
-                maxLines = 1,
-                modifier = Modifier.padding(start = 8.dp),
-            )
-        }
-        LazyRow(
-            modifier = Modifier.weight(1f),
+    // The chips' words at the size the user set (#1892), ladders and AI buttons included.
+    val textSize = state.settings.selectionMacros.textSizeSp.coerceIn(SelectionTextSizeRange).sp
+    CompositionLocalProvider(LocalMacroTextSize provides textSize) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(topBarHeight(state.settings))
+                .toolbarPadding(state.settings)
+                .graphicsLayer {
+                    val p = arrival.value
+                    alpha = p
+                    translationY = (1f - p) * rise
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            contentPadding = PaddingValues(horizontal = 6.dp),
         ) {
-            itemsIndexed(items, key = { _, item -> item.key }) { index, item ->
-                Box(Modifier.staggerIn(chips, index)) {
-                    when (item) {
-                        is BarItem.Ai -> AiChip(item.spec) {
-                            feedback()
-                            callbacks.onAiAction(item.spec.id)
-                        }
-                        is BarItem.Plugin -> PluginChip(
-                            spec = item.spec,
-                            busy = offer.busyKey == item.spec.key,
-                            reduceMotion = !motion,
-                        ) {
-                            feedback()
-                            callbacks.onPluginAction(item.spec.key)
-                        }
-                        is BarItem.Macro -> when (val macro = item.macro) {
-                            SelectionMacro.UNDO -> UndoChip {
-                                feedback()
-                                callbacks.onMacro(SelectionMacro.UNDO)
-                            }
-                            else -> MacroChip(
-                                macro = macro,
-                                busy = offer.busy == macro,
-                                speaking = macro == SelectionMacro.READ_ALOUD && offer.speaking,
-                                swatch = if (macro == SelectionMacro.COLOUR) offer.content.colour?.let { Color(it.argb) } else null,
-                                reduceMotion = !motion,
-                                app = if (macro == SelectionMacro.OPEN) linkApp else null,
-                                iconOnly = macro in state.settings.selectionMacros.iconOnly,
+            val open = ladder
+            if (open != null) MacroBackButton(onClick = { ladder = null })
+            when (open) {
+                is MacroLadder.Fancy -> {
+                    FancyStyleLadder(state.settings, chips, modifier = Modifier.weight(1f)) { id ->
+                        feedback()
+                        callbacks.onPick(SelectionMacro.FANCY, id, open.source)
+                    }
+                    return@Row
+                }
+                is MacroLadder.Colour -> {
+                    PickLadder(open.choices, chips, modifier = Modifier.weight(1f)) { arg ->
+                        feedback()
+                        callbacks.onPick(SelectionMacro.COLOUR, arg, open.source)
+                    }
+                    return@Row
+                }
+                is MacroLadder.Zones -> {
+                    PickLadder(open.choices, chips, modifier = Modifier.weight(1f)) { arg ->
+                        feedback()
+                        callbacks.onPick(SelectionMacro.TIME_ZONES, arg, open.source)
+                    }
+                    return@Row
+                }
+                is MacroLadder.Scripts -> {
+                    PickLadder(open.choices, chips, modifier = Modifier.weight(1f)) { arg ->
+                        feedback()
+                        callbacks.onPick(SelectionMacro.CONVERT_SCRIPT, arg, open.source)
+                    }
+                    return@Row
+                }
+                is MacroLadder.Stats -> {
+                    // A tap copies the figure; the selection is left alone.
+                    PickLadder(statsChoices(open.stats), chips, modifier = Modifier.weight(1f)) { arg ->
+                        feedback()
+                        callbacks.onPick(SelectionMacro.STATS, arg, open.source)
+                    }
+                    return@Row
+                }
+                MacroLadder.Case, null -> {}
+            }
+            val items: List<BarItem> = if (open == MacroLadder.Case) {
+                offer.caseLadder.map { BarItem.Macro(it) }
+            } else {
+                barItems(offer.macros, offer.aiDirect) + offer.plugin.map { BarItem.Plugin(it) }
+            }
+            // How much is selected (#1427), so a count needs no copy to find out.
+            if (open == null && state.settings.selectionMacros.showCount && offer.selectedChars > 0) {
+                Text(
+                    pluralStringResource(R.plurals.ime_selection_count, offer.selectedChars, offer.selectedChars),
+                    color = LocalKbTheme.current.keyText.copy(alpha = 0.7f),
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+            LazyRow(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                contentPadding = PaddingValues(horizontal = 6.dp),
+            ) {
+                itemsIndexed(items, key = { _, item -> item.key }) { index, item ->
+                    Box(Modifier.staggerIn(chips, index)) {
+                        when (item) {
+                            is BarItem.Ai -> AiChip(
+                                spec = item.spec,
+                                iconOnly = state.settings.selectionMacros.aiIconOnly,
                                 bareIconSize = state.settings.selectionMacros.iconOnlySizeDp
                                     .coerceIn(SelectionIconSizeRange).dp,
-                                customLabel = state.settings.selectionMacros.labels[macro],
-                                onClick = {
+                            ) {
+                                feedback()
+                                callbacks.onAiAction(item.spec.id)
+                            }
+                            is BarItem.Plugin -> PluginChip(
+                                spec = item.spec,
+                                busy = offer.busyKey == item.spec.key,
+                                reduceMotion = !motion,
+                            ) {
+                                feedback()
+                                callbacks.onPluginAction(item.spec.key)
+                            }
+                            is BarItem.Macro -> when (val macro = item.macro) {
+                                SelectionMacro.UNDO -> UndoChip {
                                     feedback()
-                                    // The doors the service never sees: on prose
-                                    // there is nothing to reformat, and a colour,
-                                    // a style or a zone is a pick, not an action.
-                                    when {
-                                        macro == SelectionMacro.FORMAT && offer.kind == SelectionKind.TEXT -> ladder = MacroLadder.Case
-                                        macro == SelectionMacro.FANCY -> ladder = MacroLadder.Fancy(offer.text)
-                                        macro == SelectionMacro.COLOUR -> offer.content.colour?.let { colour ->
-                                            ladder = MacroLadder.Colour(offer.text, colourChoices(colour))
-                                        }
-                                        macro == SelectionMacro.TIME_ZONES -> offer.content.dateTime?.let { hit ->
-                                            ladder = MacroLadder.Zones(
+                                    callbacks.onMacro(SelectionMacro.UNDO)
+                                }
+                                else -> MacroChip(
+                                    macro = macro,
+                                    busy = offer.busy == macro,
+                                    speaking = macro == SelectionMacro.READ_ALOUD && offer.speaking,
+                                    swatch = if (macro == SelectionMacro.COLOUR) offer.content.colour?.let { Color(it.argb) } else null,
+                                    reduceMotion = !motion,
+                                    app = if (macro == SelectionMacro.OPEN) linkApp else null,
+                                    iconOnly = macro in state.settings.selectionMacros.iconOnly,
+                                    bareIconSize = state.settings.selectionMacros.iconOnlySizeDp
+                                        .coerceIn(SelectionIconSizeRange).dp,
+                                    customLabel = state.settings.selectionMacros.labels[macro],
+                                    onClick = {
+                                        feedback()
+                                        // The doors the service never sees: on prose
+                                        // there is nothing to reformat, and a colour,
+                                        // a style or a zone is a pick, not an action.
+                                        when {
+                                            macro == SelectionMacro.FORMAT && offer.kind == SelectionKind.TEXT -> ladder = MacroLadder.Case
+                                            macro == SelectionMacro.FANCY -> ladder = MacroLadder.Fancy(offer.text)
+                                            macro == SelectionMacro.COLOUR -> offer.content.colour?.let { colour ->
+                                                ladder = MacroLadder.Colour(offer.text, colourChoices(colour))
+                                            }
+                                            macro == SelectionMacro.TIME_ZONES -> offer.content.dateTime?.let { hit ->
+                                                ladder = MacroLadder.Zones(
+                                                    offer.text,
+                                                    zoneChoices(hit, state.settings, DateFormat.is24HourFormat(context)),
+                                                )
+                                            }
+                                            macro == SelectionMacro.STATS -> ladder = MacroLadder.Stats(
                                                 offer.text,
-                                                zoneChoices(hit, state.settings, DateFormat.is24HourFormat(context)),
+                                                SelectionStats.of(offer.text, Locale.forLanguageTag(state.language.localeTag)),
                                             )
+                                            macro == SelectionMacro.CONVERT_SCRIPT -> ScriptConvert.choices(
+                                                offer.text,
+                                                state.settings.selectionMacros.scriptLatinInput,
+                                                state.language.id,
+                                            )?.let { (_, targets) ->
+                                                ladder = MacroLadder.Scripts(offer.text, targets.map { it.native to it.label })
+                                            }
+                                            else -> callbacks.onMacro(macro)
                                         }
-                                        macro == SelectionMacro.STATS -> ladder = MacroLadder.Stats(
-                                            offer.text,
-                                            SelectionStats.of(offer.text, Locale.forLanguageTag(state.language.localeTag)),
-                                        )
-                                        macro == SelectionMacro.CONVERT_SCRIPT -> ScriptConvert.choices(
-                                            offer.text,
-                                            state.settings.selectionMacros.scriptLatinInput,
-                                            state.language.id,
-                                        )?.let { (_, targets) ->
-                                            ladder = MacroLadder.Scripts(offer.text, targets.map { it.native to it.label })
-                                        }
-                                        else -> callbacks.onMacro(macro)
-                                    }
-                                },
-                            )
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -381,6 +399,9 @@ internal fun SelectionMacroBar(
         }
     }
 }
+
+/** The words on the bar's chips, as big as Selection actions › Text size says (#1892). */
+private val LocalMacroTextSize = staticCompositionLocalOf { 14.sp }
 
 /** The row: every macro in order, with the AI buttons right after the AI chip. */
 private fun barItems(macros: List<SelectionMacro>, aiDirect: List<AiActionSpec>): List<BarItem> =
@@ -497,7 +518,7 @@ private fun PickLadder(
                     .clickable { onPick(arg) }
                     .padding(horizontal = 10.dp, vertical = 6.dp)
                     .semantics { contentDescription = description },
-                fontSize = 14.sp,
+                fontSize = LocalMacroTextSize.current,
                 color = kb.chipActiveText,
                 maxLines = 1,
             )
@@ -649,7 +670,7 @@ private fun MacroChip(
                 if (busy || swatch != null || app != null || icon != null) Spacer(Modifier.width(6.dp))
                 Text(
                     text = label,
-                    fontSize = 14.sp,
+                    fontSize = LocalMacroTextSize.current,
                     color = kb.chipActiveText,
                     maxLines = 1,
                 )
@@ -695,7 +716,7 @@ private fun UndoChip(onClick: () -> Unit) {
             tint = tint,
         )
         Spacer(Modifier.width(6.dp))
-        Text(text = label, fontSize = 14.sp, color = tint, fontWeight = FontWeight.Medium, maxLines = 1)
+        Text(text = label, fontSize = LocalMacroTextSize.current, color = tint, fontWeight = FontWeight.Medium, maxLines = 1)
     }
 }
 
@@ -703,9 +724,13 @@ private fun UndoChip(onClick: () -> Unit) {
  * One AI action as a chip of its own, named as the AI panel names it. Except
  * Translate: on this row it can sit beside the Translate chip that opens the
  * Translate tool, so it says which of the two it is (#434).
+ *
+ * It wears the action's own icon or emoji (#1892), else the shipped action's
+ * glyph, else the AI tool's. With [iconOnly] that is all it shows, at
+ * [bareIconSize], and a hold names it, as a bare macro chip does.
  */
 @Composable
-private fun AiChip(spec: AiActionSpec, onClick: () -> Unit) {
+private fun AiChip(spec: AiActionSpec, iconOnly: Boolean, bareIconSize: Dp, onClick: () -> Unit) {
     val kb = LocalKbTheme.current
     val shape = kb.chipShape()
     val label = if (spec.id == BuiltInAiActions.TRANSLATE_ID) {
@@ -713,27 +738,64 @@ private fun AiChip(spec: AiActionSpec, onClick: () -> Unit) {
     } else {
         BuiltInAiActions.labelRes(spec)?.let { stringResource(it) } ?: spec.name
     }
-    Row(
-        modifier = Modifier
-            .clip(shape)
-            .frostGlass(kb, shape, FrostSurface.CHIPS)
-            .background(kb.chipActive)
-            .chipBorder(kb, shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 6.dp)
-            .semantics { contentDescription = label },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            Icons.Outlined.AutoFixHigh,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = kb.chipActiveText,
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(text = label, fontSize = 14.sp, color = kb.chipActiveText, maxLines = 1)
+    val emoji = aiActionEmoji(spec)
+    val glyph = if (emoji == null) aiActionIcon(spec) else null
+    val iconSize = if (iconOnly) bareIconSize else 16.dp
+    IconHint(label.takeIf { iconOnly }) {
+        Row(
+            modifier = Modifier
+                .clip(shape)
+                .frostGlass(kb, shape, FrostSurface.CHIPS)
+                .background(kb.chipActive)
+                .chipBorder(kb, shape)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 10.dp, vertical = if (iconOnly) ((32.dp - iconSize) / 2).coerceAtLeast(2.dp) else 6.dp)
+                .semantics { contentDescription = label },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (emoji != null) {
+                // An emoji is as tall as the icon it stands in for.
+                Text(text = emoji, fontSize = with(LocalDensity.current) { iconSize.toSp() }, maxLines = 1)
+            } else if (glyph != null) {
+                Icon(
+                    glyph,
+                    contentDescription = null,
+                    modifier = Modifier.size(iconSize),
+                    tint = kb.chipActiveText,
+                )
+            }
+            if (!iconOnly) {
+                Spacer(Modifier.width(6.dp))
+                Text(text = label, fontSize = LocalMacroTextSize.current, color = kb.chipActiveText, maxLines = 1)
+            }
+        }
     }
 }
+
+/** An AI action's own text for its button, an emoji most likely (#1892), or null when it names an icon or nothing. */
+internal fun aiActionEmoji(spec: AiActionSpec): String? =
+    spec.icon.trim().takeIf { it.isNotEmpty() && KeyIcons.byName(it) == null }
+
+/**
+ * The glyph an AI action's button wears (#1892): the key icon it names, else
+ * the shipped action's own, else the AI tool's wand. One per shipped action,
+ * so a row of them drawn as icons alone can still be told apart.
+ */
+internal fun aiActionIcon(spec: AiActionSpec): ImageVector =
+    KeyIcons.byName(spec.icon.trim().takeIf { it.isNotEmpty() }) ?: when (spec.id) {
+        BuiltInAiActions.REWRITE_ID -> Icons.Outlined.Edit
+        BuiltInAiActions.SUMMARIZE_ID -> Icons.Outlined.Notes
+        BuiltInAiActions.TRANSLATE_ID -> Icons.Outlined.Translate
+        BuiltInAiActions.IMPROVE_ID -> Icons.Outlined.AutoAwesome
+        BuiltInAiActions.FORMAL_ID -> Icons.Outlined.Description
+        BuiltInAiActions.SHORTER_ID -> Icons.Outlined.Compress
+        BuiltInAiActions.FRIENDLY_ID -> Icons.Outlined.Mood
+        BuiltInAiActions.FIX_GRAMMAR_ID -> Icons.Outlined.Spellcheck
+        BuiltInAiActions.EXPLAIN_ID -> Icons.Outlined.HelpOutline
+        BuiltInAiActions.CONTINUE_ID -> Icons.Outlined.FastForward
+        BuiltInAiActions.EMOJI_ID -> Icons.Outlined.EmojiEmotions
+        else -> Icons.Outlined.AutoFixHigh
+    }
 
 /**
  * A plugin's selection action, named and pictured as its manifest says. Its
@@ -780,7 +842,7 @@ private fun PluginChip(spec: PluginMacroSpec, busy: Boolean, reduceMotion: Boole
             )
         }
         Spacer(Modifier.width(6.dp))
-        Text(text = spec.label, fontSize = 14.sp, color = kb.chipActiveText, maxLines = 1)
+        Text(text = spec.label, fontSize = LocalMacroTextSize.current, color = kb.chipActiveText, maxLines = 1)
     }
 }
 

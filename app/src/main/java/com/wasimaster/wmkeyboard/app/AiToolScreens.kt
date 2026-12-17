@@ -20,6 +20,7 @@ import com.wasimaster.wmkeyboard.core.settings.AiStripTemperatures
 import com.wasimaster.wmkeyboard.core.settings.AiStripTimeoutRange
 import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Image
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Refresh
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Edit
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -75,6 +76,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.wasimaster.wmkeyboard.ime.ui.KeyIcons
 
 /**
  * The AI screen on the settings root (#759): the two AI tools, the chat and
@@ -1051,6 +1053,9 @@ internal fun AiActionEditor(
     var append by remember(actionId) {
         mutableStateOf(existing?.insertMode == AiInsertMode.APPEND)
     }
+    // What its button on the selection bar wears (#1892): a key icon's name or an emoji.
+    var icon by remember(actionId) { mutableStateOf(existing?.icon.orEmpty()) }
+    var pickingIcon by remember(actionId) { mutableStateOf(false) }
 
     fun draft() = AiActionSpec(
         id = actionId,
@@ -1064,6 +1069,7 @@ internal fun AiActionEditor(
         prefillPrompt = prefillPrompt,
         worksWithoutText = worksWithoutText,
         surface = surface,
+        icon = icon.trim(),
     )
 
     // The prompt is stored either as the whole task, or as the text the
@@ -1082,6 +1088,33 @@ internal fun AiActionEditor(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text(stringResource(R.string.toolai_ai_action_name_label)) },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
+        // A tone has no button of its own to wear one.
+        item(visible = !tone) {
+            val named = KeyIcons.byName(icon.trim().takeIf { it.isNotEmpty() })
+            OutlinedTextField(
+                value = icon,
+                onValueChange = { icon = it.take(AiActionIconMaxLength) },
+                label = { Text(stringResource(R.string.toolai_ai_action_icon_label)) },
+                supportingText = { Text(stringResource(R.string.toolai_ai_action_icon_hint)) },
+                leadingIcon = if (named != null) {
+                    { Icon(named, contentDescription = null) }
+                } else {
+                    null
+                },
+                trailingIcon = {
+                    IconButton(onClick = { pickingIcon = true }) {
+                        Icon(
+                            Icons.Outlined.Image,
+                            contentDescription = stringResource(R.string.toolai_ai_action_icon_pick_desc),
+                        )
+                    }
+                },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1212,6 +1245,19 @@ internal fun AiActionEditor(
             }
         }
     }
+    if (pickingIcon) {
+        KeyIconPickerDialog(
+            title = stringResource(R.string.toolai_ai_action_icon_label),
+            selected = icon.trim().takeIf { KeyIcons.byName(it) != null },
+            // The bar draws the icon by name only.
+            allowLibrary = false,
+            onDismiss = { pickingIcon = false },
+            onPick = { name ->
+                pickingIcon = false
+                icon = name.orEmpty()
+            },
+        )
+    }
     Row(modifier = Modifier.padding(horizontal = 16.dp)) {
         // For a shipped action this is a reset, not a delete: dropping the
         // stored spec brings the shipped one back.
@@ -1249,6 +1295,9 @@ internal fun AiActionEditor(
         ) { Text(stringResource(CommonR.string.common_save)) }
     }
 }
+
+/** An action's icon field holds a name or an emoji or two, never a paragraph. */
+private const val AiActionIconMaxLength = 40
 
 /**
  * WM Translate's AI actions brought into this list, when the app is here and trusted. They come

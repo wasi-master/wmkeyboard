@@ -110,6 +110,12 @@ data class AiActionSpec(
      * before the reply tool existed still decodes.
      */
     val surface: AiActionSurface = AiActionSurface.TRANSFORM,
+    /**
+     * What the action wears as a button of its own (#1892): a key icon's name,
+     * or any text, an emoji most likely, drawn as it is. Blank wears the
+     * shipped action's icon, or the AI tool's.
+     */
+    val icon: String = "",
 )
 
 private val aiActionJson = Json {

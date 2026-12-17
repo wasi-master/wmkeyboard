@@ -8559,7 +8559,7 @@ private fun IconPickRow(@StringRes title: Int, name: String?, onClick: () -> Uni
  * which is how anyone looks for one (issue #223).
  */
 @Composable
-private fun KeyIconPickerDialog(
+internal fun KeyIconPickerDialog(
     title: String,
     selected: String?,
     onPick: (String?) -> Unit,
