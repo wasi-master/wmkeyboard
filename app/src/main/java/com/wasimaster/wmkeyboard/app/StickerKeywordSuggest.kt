@@ -63,6 +63,7 @@ import com.wasimaster.wmkeyboard.ime.ui.rememberMediaImageLoader
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
@@ -108,10 +109,22 @@ internal fun StickerKeywordSheet(
     val chosen = remember { mutableStateMapOf<String, Set<String>>() }
     val own = remember { mutableStateMapOf<String, String>() }
     var job by remember { mutableStateOf<Job?>(null) }
-    val running = job?.isActive == true
+    // Its own state, not the job's isActive, which Compose does not watch:
+    // a run that ended left Stop up and Save greyed until something else
+    // redrew the sheet (Telegram 17414).
+    var running by remember { mutableStateOf(false) }
+
+    // Stop takes effect on screen at once. A request already out cannot be
+    // called back, so it is left to finish and its answer is thrown away.
+    fun stop() {
+        job?.cancel()
+        job = null
+        running = false
+        for ((id, state) in states.toMap()) if (state is Suggesting.Asking) states[id] = Suggesting.Waiting
+    }
 
     ModalBottomSheet(onDismissRequest = {
-        job?.cancel()
+        stop()
         onDismiss()
     }) {
         val current = settings
@@ -141,23 +154,43 @@ internal fun StickerKeywordSheet(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
                 if (running) {
-                    TextButton(onClick = { job?.cancel() }) { Text(stringResource(R.string.import_sticker_ai_stop)) }
+                    TextButton(onClick = { stop() }) { Text(stringResource(R.string.import_sticker_ai_stop)) }
                 } else {
                     Button(
                         enabled = ready,
                         onClick = {
                             val live = current ?: return@Button
+                            running = true
                             job = scope.launch {
-                                for (target in targets) {
-                                    if (!isActive) break
-                                    if (states[target.sticker.id] is Suggesting.Done) continue
-                                    states[target.sticker.id] = Suggesting.Asking
-                                    states[target.sticker.id] = withContext(Dispatchers.IO) {
-                                        try {
-                                            suggestFor(context, live, store, target, instruction)
-                                        } catch (e: IOException) {
-                                            Suggesting.Failed(ToolHttp.friendlyMessage(context, e))
+                                val me = coroutineContext[Job]
+                                try {
+                                    for (target in targets) {
+                                        if (!isActive) break
+                                        if (states[target.sticker.id] is Suggesting.Done) continue
+                                        states[target.sticker.id] = Suggesting.Asking
+                                        states[target.sticker.id] = withContext(Dispatchers.IO) {
+                                            try {
+                                                suggestFor(context, live, store, target, instruction)
+                                            } catch (e: IOException) {
+                                                Suggesting.Failed(ToolHttp.friendlyMessage(context, e))
+                                            } catch (e: CancellationException) {
+                                                throw e
+                                            } catch (e: RuntimeException) {
+                                                // One sticker the provider or the model choked on
+                                                // ends that sticker, not the whole run.
+                                                Suggesting.Failed(
+                                                    e.message?.takeIf { it.isNotBlank() }
+                                                        ?: context.getString(ImeR.string.ime_ai_error_request_failed),
+                                                )
+                                            }
                                         }
+                                    }
+                                } finally {
+                                    // A run stopped and started again is a new job; the old one
+                                    // finishing late must not end the new one.
+                                    if (job === me) {
+                                        job = null
+                                        running = false
                                     }
                                 }
                             }
@@ -165,9 +198,11 @@ internal fun StickerKeywordSheet(
                     ) { Text(stringResource(R.string.import_sticker_ai_start)) }
                 }
                 val picks = targets.count { !chosen[it.sticker.id].isNullOrEmpty() || own[it.sticker.id].orEmpty().isNotBlank() }
+                // Save works mid-run too: it stops the run and keeps what came back.
                 TextButton(
-                    enabled = picks > 0 && !running,
+                    enabled = picks > 0,
                     onClick = {
+                        stop()
                         var saved = 0
                         for (target in targets) {
                             val ticked = chosen[target.sticker.id].orEmpty()
@@ -248,7 +283,7 @@ internal fun StickerKeywordSheet(
                 }
             }
             TextButton(onClick = {
-                job?.cancel()
+                stop()
                 onDismiss()
             }, modifier = Modifier.padding(bottom = 16.dp)) { Text(stringResource(CommonR.string.common_cancel)) }
         }
