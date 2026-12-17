@@ -2893,6 +2893,9 @@ internal object SettingsRowIcons {
 
     /** The last sections, kept out of the class initializer for the same reason. */
     private fun MutableMap<Int, () -> ImageVector>.putLateRows() {
+        // ---- Clock ----
+        put(R.string.clock_western_digits_title) { Icons.Outlined.Numbers }
+
         // ---- Clipboard ----
         put(R.string.clipboard_entity_icons_keep_chips_title) { Icons.Outlined.ViewAgenda }
 
@@ -2900,6 +2903,8 @@ internal object SettingsRowIcons {
         put(R.string.layout_number_row_hints_title) { Icons.Outlined.Tag }
         put(R.string.languages_secondary_only_title) { Icons.Outlined.VisibilityOff }
         put(R.string.layout_editor_flick_icon_title) { Icons.Outlined.Image }
+        put(R.string.layout_editor_alternate_icon_title) { Icons.Outlined.Image }
+        put(R.string.layout_editor_alternate_action_title) { Icons.Outlined.Bolt }
         put(R.string.layout_fill_rows_title) { Icons.Outlined.ViewStream }
         put(R.string.layout_letters_rows_title) { Icons.Outlined.CallToAction }
         put(R.string.typing_divided_flick_title) { Icons.Outlined.ViewAgenda }

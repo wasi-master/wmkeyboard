@@ -18,6 +18,9 @@ enum class InsertFormat(val id: String) {
     /** "Wednesday, 14 October 2026". */
     DATE_LONG("date_long"),
 
+    /** "Wed, Oct 14, 2026": the short names, with the year (#1852). */
+    DATE_SHORT("date_short"),
+
     /** "3 Jumada I 1448 AH": the date in the Hijri (Umm al-Qura) calendar (Telegram 12043). */
     HIJRI("hijri"),
 
@@ -113,6 +116,28 @@ object ClockFormats {
 
     fun shortDate(at: Long, zone: TimeZone, locale: Locale = Locale.getDefault()): String =
         fmt(bestPattern(locale, "EEEdMMM"), locale, zone).format(Date(at))
+
+    /** The weekday and month abbreviated, with the year: "Tue, Dec 15, 2026" in American English (#1852). */
+    fun shortDateYear(at: Long, zone: TimeZone, locale: Locale = Locale.getDefault()): String =
+        fmt(bestPattern(locale, "EEEMMMdyyyy"), locale, zone).format(Date(at))
+
+    /**
+     * [text] with the digits of any script written 0-9 (#1852), for
+     * [ClockConfig.westernDigits]: an Arabic date keeps its Arabic month name
+     * and takes ١٥ as 15.
+     */
+    fun asciiDigits(text: String): String {
+        if (text.none { it.isDigit() && it !in '0'..'9' }) return text
+        val out = StringBuilder(text.length)
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            val digit = if (Character.isDigit(cp)) Character.digit(cp, 10) else -1
+            if (digit >= 0) out.append('0' + digit) else out.appendCodePoint(cp)
+            i += Character.charCount(cp)
+        }
+        return out.toString()
+    }
 
     fun longDate(at: Long, zone: TimeZone, locale: Locale = Locale.getDefault()): String =
         DateFormat.getDateInstance(DateFormat.FULL, locale).apply { timeZone = zone }.format(Date(at))
@@ -218,6 +243,7 @@ object ClockFormats {
         InsertFormat.TIME -> time(at, zone, hour24, locale)
         InsertFormat.DATE_TIME -> "${shortDate(at, zone, locale)}, ${time(at, zone, hour24, locale)}"
         InsertFormat.DATE_LONG -> longDate(at, zone, locale)
+        InsertFormat.DATE_SHORT -> shortDateYear(at, zone, locale)
         InsertFormat.HIJRI -> hijriDate(at, zone, locale)
         InsertFormat.TIME_PLACE ->
             "${time(at, zone, hour24, locale)} $place (${utcOffsetLabel(zone.getOffset(at) / 60_000)})"
@@ -362,6 +388,7 @@ object ClockFormats {
 
     private val FALLBACKS = mapOf(
         "EEEdMMM" to "EEE d MMM",
+        "EEEMMMdyyyy" to "EEE, MMM d, yyyy",
         "Hms" to "HH:mm:ss",
         "Hm" to "HH:mm",
         "hms" to "h:mm:ss a",

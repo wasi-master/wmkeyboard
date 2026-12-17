@@ -88,6 +88,9 @@
     <string name="clock_all_relative_title">How far off, at the end</string>
     <string name="clock_all_relative_subtitle">End a planned time with how long until it, such as (in 3 hours)</string>
     <string name="clock_all_relative_info">Adds how far off the time is after the cities when the planner types a time. The time now gets nothing after it.</string>
+    <string name="clock_western_digits_title">Digits as 0-9</string>
+    <string name="clock_western_digits_subtitle">Type dates and times with 123 rather than the language\'s own digits, such as ١٢٣</string>
+    <string name="clock_western_digits_info">The Clock tool, the Timestamp tool and Timestamp keys write the digits of an Arabic, Persian, Bengali or other date as 0-9. The month and day names stay in the language.</string>
     <!-- Which format a key of a layout types the time in. -->
     <string name="clock_key_format_title">Time format</string>
     <string name="clock_key_format_default">The Clock tool\'s default</string>

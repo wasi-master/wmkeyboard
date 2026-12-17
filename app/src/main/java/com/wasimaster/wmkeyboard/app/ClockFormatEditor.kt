@@ -256,6 +256,7 @@ internal fun TimeFormatPickerDialog(current: String?, onDismiss: () -> Unit, onP
 /** The formats a key can type, by what [KeyAction.Tool.format] keeps. Relative is left out: a key types the time now. */
 private val KEY_FORMATS: List<Pair<String, Int>> = listOf(
     InsertFormat.DATE_LONG.id to ImeR.string.ime_clock_format_date_long,
+    InsertFormat.DATE_SHORT.id to ImeR.string.ime_clock_format_date_short,
     InsertFormat.HIJRI.id to ImeR.string.ime_clock_format_hijri,
     InsertFormat.TIME.id to ImeR.string.ime_clock_format_time,
     ClockTemplate.Token.TIME_12.text to R.string.clock_token_time_12,

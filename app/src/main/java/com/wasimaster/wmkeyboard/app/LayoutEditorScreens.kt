@@ -8710,7 +8710,9 @@ private fun libraryPictureName(name: String?): String? {
  *
  * Chips rather than the space-separated field the characters use, for the reason
  * that field's own comment gives in reverse: an action is not text, so there is
- * nothing to type. Tapping a chip re-picks its action; the × removes it.
+ * nothing to type. Tapping a chip opens what the entry does and what it shows
+ * in the popup: its action, and an icon or a label of its own (#1852), so a
+ * Hijri date can be a moon rather than the words "Hijri date". The × removes it.
  *
  * The catalog is offered minus the two entries that mean nothing here. "Types
  * text" is what the characters field above already is, and a popup entry with no
@@ -8750,14 +8752,23 @@ internal fun ActionAlternatesRows(
     var pickingImeAt by remember { mutableStateOf<Int?>(null) }
     // Same for the action a broadcast sends (#1902), with what it sent before.
     var pickingBroadcastAt by remember { mutableStateOf<Pair<Int, String>?>(null) }
+    // The chip whose details (action, icon, label) are open, and the one whose icon is being picked.
+    var detailsAt by remember { mutableStateOf<Int?>(null) }
+    var pickingIconAt by remember { mutableStateOf<Int?>(null) }
 
     ControlSetting(title, subtitle = subtitle) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
             alternates.forEachIndexed { index, alternate ->
+                val chipIcon = KeyIcons.byName(alternate.icon)
                 InputChip(
                     selected = false,
-                    onClick = { editing = index },
+                    onClick = { detailsAt = index },
                     label = { Text(actionAlternateName(alternate, secondaryLayouts, keyboardModes)) },
+                    leadingIcon = if (chipIcon != null) {
+                        { Icon(chipIcon, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                    } else {
+                        null
+                    },
                     trailingIcon = {
                         Icon(
                             Icons.Outlined.Close,
@@ -8781,6 +8792,42 @@ internal fun ActionAlternatesRows(
                 }
             }
         }
+    }
+
+    detailsAt?.let { index ->
+        val alternate = alternates.getOrNull(index)
+        if (alternate == null) {
+            detailsAt = null
+        } else {
+            AlternateDetailsDialog(
+                alternate = alternate,
+                name = actionAlternateName(alternate, secondaryLayouts, keyboardModes),
+                resetKey = index,
+                onPickAction = {
+                    detailsAt = null
+                    editing = index
+                },
+                onPickIcon = { pickingIconAt = index },
+                onLabel = { text ->
+                    onChange(alternates.mapIndexed { i, a -> if (i == index) a.copy(label = text) else a })
+                },
+                onDismiss = { detailsAt = null },
+            )
+        }
+    }
+
+    pickingIconAt?.let { index ->
+        KeyIconPickerDialog(
+            title = stringResource(R.string.layout_editor_alternate_icon_title),
+            selected = alternates.getOrNull(index)?.icon,
+            // The popup draws the icon by name only.
+            allowLibrary = false,
+            onDismiss = { pickingIconAt = null },
+            onPick = { name ->
+                pickingIconAt = null
+                onChange(alternates.mapIndexed { i, a -> if (i == index) a.copy(icon = name) else a })
+            },
+        )
     }
 
     editing?.let { index ->
@@ -8976,6 +9023,47 @@ internal fun ActionAlternatesRows(
 
 /** The editing index that means "this pick appends a chip". */
 private const val AddingAlternate = -1
+
+/**
+ * One popup entry's details (#1852): the action it runs, which opens the
+ * action picker, and what the popup shows for it. An icon wins over the
+ * label; with neither, the popup draws the action's own icon or name.
+ */
+@Composable
+private fun AlternateDetailsDialog(
+    alternate: KeyAlternate,
+    name: String,
+    resetKey: Any,
+    onPickAction: () -> Unit,
+    onPickIcon: () -> Unit,
+    onLabel: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.layout_editor_alternate_details_title)) },
+        text = {
+            Column {
+                NavRow(
+                    R.string.layout_editor_alternate_action_title,
+                    subtitle = name,
+                    onClick = onPickAction,
+                )
+                IconPickRow(R.string.layout_editor_alternate_icon_title, alternate.icon, onPickIcon)
+                SheetField(
+                    label = stringResource(R.string.layout_editor_alternate_label_title),
+                    value = alternate.label,
+                    supporting = stringResource(R.string.layout_editor_alternate_label_hint),
+                    resetKey = resetKey,
+                    onChange = onLabel,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(CommonR.string.common_done)) }
+        },
+    )
+}
 
 /** Every action a popup entry may carry; see [ActionAlternatesRows]. */
 private val AlternateActionCatalog: List<KeyActionOption> =

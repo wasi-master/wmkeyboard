@@ -46,6 +46,7 @@
     <string name="ime_clock_format_time">Time</string>
     <string name="ime_clock_format_date_time">Date and time</string>
     <string name="ime_clock_format_date_long">Full date</string>
+    <string name="ime_clock_format_date_short">Short date</string>
     <!-- The date in the Islamic (Hijri) calendar. -->
     <string name="ime_clock_format_hijri">Hijri date</string>
     <string name="ime_clock_format_time_place">Time and place</string>

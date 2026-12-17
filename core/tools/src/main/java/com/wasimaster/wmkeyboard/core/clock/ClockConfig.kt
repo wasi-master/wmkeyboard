@@ -37,6 +37,11 @@ data class ClockConfig(
     val allClocksRelative: Boolean = false,
     /** The [DiscordStyle.code] the Discord format types. */
     val discordStyle: String = "F",
+    /**
+     * Dates and times the clock types write their digits 0-9 whatever the
+     * language (#1852): an Arabic date with 15, not ١٥.
+     */
+    val westernDigits: Boolean = false,
     val workStartMinutes: Int = 9 * 60,
     val workEndMinutes: Int = 17 * 60,
     val snoozeMinutes: Int = 10,

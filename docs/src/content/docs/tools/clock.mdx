@@ -35,6 +35,7 @@ Tap your own clock or any city tile, and a row of chips opens under it (under th
 | Time | `14:05` or `2:05 PM` |
 | Date and time | `Wed 14 Oct, 14:05` |
 | Full date | `Wednesday, 14 October 2026` |
+| Short date | `Wed, Oct 14, 2026`, the day and month abbreviated, in your language's order |
 | Hijri date | `3 Jumada I 1448 AH`, the date in the Umm al-Qura calendar most phones show |
 | Time and place (the default) | `14:05 Tokyo (UTC+9)` |
 | ISO 8601 | `2026-10-14T14:05:00+09:00` |
@@ -88,6 +89,10 @@ Type `\n` for a new line. Your formats follow the others in the row of chips, wh
 **Timestamp** is a separate tool that types the time now in one tap, with no panel to open. It uses the default format you set by holding a chip, in your phone's own time zone, so a format you picked for logs or Discord is one tap away from the toolbar, a key or a swipe. While the default is Relative it types the date and time instead, since "now" says nothing. The first **Backspace** after it takes the whole timestamp back, the same as after a paste. It's off until you add it from **Tools**, and it lives in the Utilities group beside the Clock.
 
 In your own layout, a key or an entry of its press and hold popup can have a format to itself, so <KeyCap>d</KeyCap> can type the full date, <KeyCap>h</KeyCap> the Hijri date and <KeyCap>t</KeyCap> the 12-hour time. New in 0.6.9. In the [layout editor](/languages/custom-layouts/#editing-a-key), tap the key, then **Add an action** under **Press and hold**, search for **Timestamp**, and pick the format, or write one. Such a key writes its day and month names in the language of the layout it's on: on an Arabic layout, ت can type today's date in Arabic. The format is saved in the layout, so it goes along when you share it.
+
+The popup names each such entry by its format, which gets long with three or four of them. Tap the entry's chip under **Press and hold** and give it an **Icon in the popup** (a moon for the Hijri date, a calendar for the date, a clock for the time) or a **Label in the popup**, which can be an emoji. An icon, when there is one, is what the popup shows.
+
+To have those dates with 0-9 rather than the language's own digits, such as ١٥ in Arabic, turn on **Digits as 0-9** in **Settings → Tools → Clock**. The month and day names stay in the language. It applies to everything the Clock and Timestamp tools type, keys included.
 
 ## Alarms
 

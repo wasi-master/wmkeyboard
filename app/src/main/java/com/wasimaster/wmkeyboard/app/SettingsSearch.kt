@@ -2116,6 +2116,7 @@ private fun SearchStrings.toolPageRowsA(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.CLOCK, R.string.clock_sort_zones_title, R.string.clock_sort_zones_subtitle),
     toolEntry(ToolbarTool.CLOCK, R.string.clock_zones_grid_title, R.string.clock_zones_grid_subtitle),
     toolEntry(ToolbarTool.CLOCK, R.string.clock_insert_format_title, R.string.clock_insert_format_subtitle),
+    toolEntry(ToolbarTool.CLOCK, R.string.clock_western_digits_title, R.string.clock_western_digits_subtitle),
     toolEntry(ToolbarTool.CLOCK, R.string.clock_own_formats_title, R.string.clock_own_formats_subtitle),
     toolEntry(ToolbarTool.CLOCK, R.string.clock_all_format_title, R.string.clock_all_format_subtitle),
     toolEntry(ToolbarTool.CLOCK, R.string.clock_all_relative_title, R.string.clock_all_relative_subtitle),

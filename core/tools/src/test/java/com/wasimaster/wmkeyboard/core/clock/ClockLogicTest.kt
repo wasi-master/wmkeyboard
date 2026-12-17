@@ -308,6 +308,16 @@ class ClockLogicTest {
         assertFalse(ClockTemplate.isTemplate(InsertFormat.DATE_LONG.id))
         assertFalse(ClockTemplate.isTemplate("{nope}"))
         assertEquals(say(InsertFormat.DATE_TIME.id), say("from_a_newer_build"))
+        // The short date with its year (#1852), on the pattern used off the device.
+        assertEquals("Mon, Dec 14, 2026", say(InsertFormat.DATE_SHORT.id))
+    }
+
+    @Test
+    fun westernDigitsRewriteEveryScriptsDigits() {
+        assertEquals("15 ديسمبر 2026", ClockFormats.asciiDigits("١٥ ديسمبر ٢٠٢٦"))
+        assertEquals("1405", ClockFormats.asciiDigits("۱۴۰۵"))
+        assertEquals("15 ডিসেম্বর", ClockFormats.asciiDigits("১৫ ডিসেম্বর"))
+        assertEquals("2:05 PM", ClockFormats.asciiDigits("2:05 PM"))
     }
 
     @Test

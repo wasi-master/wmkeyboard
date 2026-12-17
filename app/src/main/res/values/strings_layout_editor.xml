@@ -419,6 +419,12 @@
     <string name="layout_editor_action_alternates_hint">Extra entries in the same popup that do something instead of typing: Tab, voice typing, the editing pad. Tap one to change it.</string>
     <string name="layout_editor_action_alternate_add_action">Add an action</string>
     <string name="layout_editor_action_alternate_remove_desc">Remove this action</string>
+    <!-- One popup entry that runs an action: what it runs and what the popup shows for it. -->
+    <string name="layout_editor_alternate_details_title">Popup entry</string>
+    <string name="layout_editor_alternate_action_title">Action</string>
+    <string name="layout_editor_alternate_icon_title">Icon in the popup</string>
+    <string name="layout_editor_alternate_label_title">Label in the popup</string>
+    <string name="layout_editor_alternate_label_hint">Text or an emoji shown for this entry, such as 🌙. An icon, when there is one, is shown instead</string>
     <string name="layout_editor_action_position_title">Where the actions go</string>
     <string name="layout_editor_action_position_subtitle">Their place among the alternates in the popup</string>
     <string name="layout_editor_action_position_info">The actions usually go after all the alternates. Put them after a character and they are a short slide from the key, while a plain press and hold still types the first alternate. Put them first and a plain press and hold runs the first action. The actions stay together, in their own order. This needs Choose without lifting, under Key press, Alternate keys.</string>

@@ -131,6 +131,15 @@ internal fun ClockToolSettings(onNavigate: (String) -> Unit) {
             ) { v -> set { it.copy(insertFormat = v) } }
         }
         item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.clock_western_digits_title,
+                stringResource(R.string.clock_western_digits_subtitle),
+                config.westernDigits,
+                default = defaults.westernDigits,
+                info = stringResource(R.string.clock_western_digits_info),
+            ) { v -> set { it.copy(westernDigits = v) } }
+        }
+        item(level = SettingLevel.STANDARD) {
             NavRow(
                 R.string.clock_own_formats_title,
                 subtitle = stringResource(R.string.clock_own_formats_subtitle),
@@ -469,6 +478,7 @@ internal fun insertFormatLabel(format: InsertFormat): Int = when (format) {
     InsertFormat.TIME -> ImeR.string.ime_clock_format_time
     InsertFormat.DATE_TIME -> ImeR.string.ime_clock_format_date_time
     InsertFormat.DATE_LONG -> ImeR.string.ime_clock_format_date_long
+    InsertFormat.DATE_SHORT -> ImeR.string.ime_clock_format_date_short
     InsertFormat.HIJRI -> ImeR.string.ime_clock_format_hijri
     InsertFormat.TIME_PLACE -> ImeR.string.ime_clock_format_time_place
     InsertFormat.ISO -> ImeR.string.ime_clock_format_iso

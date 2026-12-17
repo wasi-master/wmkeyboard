@@ -27038,7 +27038,8 @@ open class WMKeyboardService : InputMethodService() {
                 ?: com.wasimaster.wmkeyboard.core.clock.DiscordStyle.LONG_DATE_TIME,
         )
         if (text.isEmpty()) return
-        commitPastedToField(text)
+        // Digits as 0-9 (#1852): an Arabic key's date with 15 rather than ١٥.
+        commitPastedToField(if (config.westernDigits) com.wasimaster.wmkeyboard.core.clock.ClockFormats.asciiDigits(text) else text)
     }
 
     /**
@@ -61748,7 +61749,11 @@ open class WMKeyboardService : InputMethodService() {
         com.wasimaster.wmkeyboard.ime.clock.ClockController(
             context = this,
             scope = serviceScope,
-            insertText = ::onToolTextInsert,
+            // Digits as 0-9 when the clock's setting says so (#1852), for every text the panel types.
+            insertText = { text ->
+                val western = com.wasimaster.wmkeyboard.core.clock.ClockPrefs.get(this).westernDigits
+                onToolTextInsert(if (western) com.wasimaster.wmkeyboard.core.clock.ClockFormats.asciiDigits(text) else text)
+            },
             haptic = { vibrate() },
             openToolSettings = { openToolSettings(ToolbarTool.CLOCK) },
             openRoute = ::openRoute,
