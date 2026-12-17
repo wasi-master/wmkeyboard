@@ -149,6 +149,27 @@ object VocabPacks {
     fun load(filesDir: File, langId: String, enabledOnly: Boolean = true): List<VocabPack> =
         files(filesDir, langId, enabledOnly).mapNotNull { loadFile(it) }
 
+    /**
+     * What [loadFile] would read for [file] as it stands, as one number: the
+     * pack's size and time, and its sidecars'. Equal stamps mean the same
+     * pack, so [VocabIndexCache] keeps the one it already parsed.
+     */
+    fun stamp(file: File): Long {
+        var hash = file.name.hashCode().toLong()
+        hash = hash * 31 + file.length()
+        hash = hash * 31 + file.lastModified()
+        val packId = packIdOf(file)
+        file.parentFile
+            ?.listFiles { f -> f.isFile && f.name.startsWith("$packId.tr.") && f.name.endsWith(".json") }
+            ?.sortedBy { it.name }
+            ?.forEach { sidecar ->
+                hash = hash * 31 + sidecar.name.hashCode()
+                hash = hash * 31 + sidecar.length()
+                hash = hash * 31 + sidecar.lastModified()
+            }
+        return hash
+    }
+
     /** One pack with its translation sidecars folded in, or null when unreadable. */
     fun loadFile(file: File): VocabPack? {
         val pack = runCatching { file.inputStream().use { VocabPackFile.decode(it) } }.getOrNull()

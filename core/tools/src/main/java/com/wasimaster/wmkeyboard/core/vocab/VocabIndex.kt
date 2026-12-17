@@ -73,14 +73,31 @@ class VocabIndex private constructor(
         }
     }
 
+    /** How many screens are showing the cards right now; see [holdRecords]. */
+    private val holders = java.util.concurrent.atomic.AtomicInteger()
+
     /**
      * Drops the cards, keeping what the typing path reads. The next [lookup],
      * [byPack], [allWords] or [packs] reads them back from disk, so call this
      * where nothing is showing them. A no-op for an index built from packs in
-     * memory.
+     * memory, and while a screen holds the cards ([holdRecords]).
      */
     fun releaseRecords() {
-        if (reload != null) records = null
+        if (reload != null && holders.get() == 0) records = null
+    }
+
+    /**
+     * Keeps the cards in memory until the returned function is called. The
+     * index is the process's one copy: the keyboard lets the cards go on
+     * every field focus and every hide, and a settings screen open on a list
+     * at the time then read every pack back on the main thread at its next
+     * look-up, seconds on a slow phone, for each word typed into the add
+     * sheet. A screen that shows cards holds them instead.
+     */
+    fun holdRecords(): () -> Unit {
+        holders.incrementAndGet()
+        val held = java.util.concurrent.atomic.AtomicBoolean(true)
+        return { if (held.getAndSet(false)) holders.decrementAndGet() }
     }
 
     /** Whether the cards are in memory right now. */

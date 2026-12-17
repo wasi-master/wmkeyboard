@@ -177,9 +177,23 @@ internal fun rememberVocabIndex(revision: Int, settings: LiveSettings): VocabInd
     val context = LocalContext.current
     val codes = settings.watch { vocabTranslationCodes(it) }
     val state = produceState(initialValue = VocabIndexCache.peek(), key1 = revision, key2 = codes) {
-        value = VocabIndexCache.get(context.filesDir, codes)
+        // A pack that cannot be read, or a phone out of memory part way
+        // through, keeps the index the screen has rather than closing the app.
+        try {
+            value = VocabIndexCache.get(context.filesDir, codes)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+        }
     }
-    return state.value
+    val index = state.value
+    // The screen looks words up from its composition; the keyboard, which
+    // shares this index, must not drop the cards under it.
+    DisposableEffect(index) {
+        val letGo = index?.holdRecords()
+        onDispose { letGo?.invoke() }
+    }
+    return index
 }
 
 /**
@@ -1478,8 +1492,14 @@ internal fun VocabListEditorScreen(
     }
 
     fun save(updated: VocabPack) {
+        // What is on screen at once, so a second word added before the file
+        // is read back is added to this list, not to the one before it.
+        pack = updated
         scope.launch {
-            withContext(Dispatchers.IO) { VocabPacks.write(context.filesDir, updated, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME) }
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { VocabPacks.write(context.filesDir, updated, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME) }.isSuccess
+            }
+            if (!ok) message = context.getString(R.string.vocab_list_save_error)
             revision++
         }
     }
@@ -1706,7 +1726,8 @@ private fun AddVocabWordSheet(
         val lemma = VocabPackFile.normalizeLemma(word) ?: return@LaunchedEffect
         if (lemma == initial.word && initial.senses.isNotEmpty()) return@LaunchedEffect
         delay(300)
-        val hit = index?.lookupAnyForm(lemma) ?: return@LaunchedEffect
+        // Off the main thread: cards the keyboard let go are read back from the files.
+        val hit = withContext(Dispatchers.IO) { index?.lookupAnyForm(lemma) } ?: return@LaunchedEffect
         found = hit
     }
 
@@ -1944,7 +1965,7 @@ private fun BulkAddDialog(
                         val out = ArrayList<VocabWord>()
                         var onlineLeft = MAX_BULK_ONLINE
                         for ((i, lemma) in words.withIndex()) {
-                            val fromIndex = index?.lookupAnyForm(lemma)
+                            val fromIndex = withContext(Dispatchers.IO) { index?.lookupAnyForm(lemma) }
                             val record = when {
                                 fromIndex != null -> fromIndex
                                 online && onlineLeft > 0 -> {

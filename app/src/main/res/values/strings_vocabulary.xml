@@ -63,6 +63,7 @@
     <string name="vocab_list_export_subtitle">Save as a .wmvocab.json file to share or publish</string>
     <string name="vocab_list_exported">Saved.</string>
     <string name="vocab_list_export_error">Could not write the file.</string>
+    <string name="vocab_list_save_error">Could not save the list. Check that the phone has free space, then try again.</string>
     <plurals name="vocab_lists_exported">
         <item quantity="one">%1$d list saved to one zip. Import that zip under Vocabulary packs on any phone.</item>
         <item quantity="other">%1$d lists saved to one zip. Import that zip under Vocabulary packs on any phone.</item>

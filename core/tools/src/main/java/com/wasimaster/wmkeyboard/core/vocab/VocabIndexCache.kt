@@ -52,12 +52,42 @@ object VocabIndexCache {
             val read = { VocabPacks.languages(filesDir).flatMap { VocabPacks.load(filesDir, it) } }
             // Built with a way back to the files, so a holder can let the
             // cards go while nothing is showing them (see [VocabIndex.releaseRecords]).
-            VocabIndex.build(read(), token, translationCodes, reload = read).also { current = it }
+            VocabIndex.build(readReusing(filesDir), token, translationCodes, reload = read).also { current = it }
         }
+    }
+
+    /** [VocabPacks.stamp] of each pack file the last build read, by path. */
+    private var stamps: Map<String, Long> = emptyMap()
+
+    /**
+     * The enabled packs, as [VocabPacks.load] reads them, keeping each pack
+     * the last build parsed while its files are unchanged. A word added to a
+     * list of one's own changes that one file; reading every downloaded pack
+     * and its translations again for it took seconds a word on a slow phone,
+     * and held two copies of all of them in memory while it did. Under [lock].
+     */
+    private fun readReusing(filesDir: File): List<VocabPack> {
+        val previous = current?.takeIf { it.recordsLoaded }
+            ?.let { index -> runCatching { index.packs }.getOrNull() }
+            ?.mapNotNull { pack -> pack.file?.let { it.path to pack } }
+            ?.toMap()
+            .orEmpty()
+        val seen = HashMap<String, Long>()
+        val packs = VocabPacks.languages(filesDir).flatMap { lang ->
+            VocabPacks.files(filesDir, lang, enabledOnly = true).mapNotNull { file ->
+                val stamp = VocabPacks.stamp(file)
+                val pack = previous[file.path]?.takeIf { stamps[file.path] == stamp } ?: VocabPacks.loadFile(file)
+                if (pack != null) seen[file.path] = stamp
+                pack
+            }
+        }
+        stamps = seen
+        return packs
     }
 
     /** Forgets the built index; the next [get] reads the disk again. */
     fun invalidate() {
         current = null
+        stamps = emptyMap()
     }
 }
