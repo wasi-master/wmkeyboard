@@ -206,6 +206,14 @@
     <string name="floating_button_landscape_title">Hide in landscape</string>
     <string name="floating_button_landscape_subtitle">Keep games and videos clear of the button</string>
     <string name="floating_button_landscape_info">Hides the floating button while the phone is held sideways, so it does not cover a game or a video.</string>
+    <string name="floating_button_drop_hide_title">Dropping on the cross</string>
+    <string name="floating_button_drop_hide_info">How long the button stays away after you drag it onto the cross that shows while you move it. The Hide the button action does the same. Turn it off sets Show the floating button off, until you turn it on again here.</string>
+    <string name="floating_button_drop_hide_until_keyboard">Hides it until the keyboard opens or closes</string>
+    <string name="floating_button_drop_hide_15s">Hides it for 15 seconds</string>
+    <string name="floating_button_drop_hide_30s">Hides it for 30 seconds</string>
+    <string name="floating_button_drop_hide_1m">Hides it for 1 minute</string>
+    <string name="floating_button_drop_hide_5m">Hides it for 5 minutes</string>
+    <string name="floating_button_drop_hide_off">Turns it off</string>
     <string name="floating_button_haptics_title">Vibrate on touch</string>
     <string name="floating_button_haptics_subtitle">A tick on a tap, a firmer one when the menu opens or an action is picked</string>
     <string name="floating_button_haptics_info">The phone vibrates on a touch of the floating button: a light tick for a tap, and a firmer one when the menu opens or you pick an action.</string>

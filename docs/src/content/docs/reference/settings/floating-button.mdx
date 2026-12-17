@@ -61,6 +61,7 @@ A preview heads the screen: a sketch of a phone with the button on the side it r
 | Float over the keyboard *(shown only while Show while typing is on and Fixed in place is off)* | Toggle | Off |
 | Hide in landscape | Toggle | Off |
 | Stay with other keyboards *(Android 11 and later; not in the Play Store build)* | Toggle | Off |
+| Dropping on the cross | Choice | Hides it until the keyboard opens or closes |
 | Vibrate on touch | Toggle | On |
 | Reset position *(shown only after the button has been moved)* | Link | |
 
@@ -76,7 +77,7 @@ A preview heads the screen: a sketch of a phone with the button on the side it r
 - **Translate the screen** shows translations over the text on screen. It sends that text to your Translate services, unless the translator is on the phone. Not in the Play Store build. See [Translating the screen](#translating-the-screen).
 - **Write a clip** opens the keyboard to type a new clip instead of into any field, for text on screen you can't copy. See [Writing down text you can't copy](#writing-down-text-you-cant-copy).
 - **Quick menu** fans the quick menu out around the button.
-- **Hide the button** puts the button away until the keyboard next opens or closes.
+- **Hide the button** puts the button away the way a drop on the cross does: until the keyboard next opens or closes, unless **Dropping on the cross** says otherwise.
 - **Nothing** leaves the gesture unbound.
 - **Open an app** opens a second list, every app on the phone that has an icon in the app drawer, the same list the [app launcher](/tools/app-launcher/) shows. Search it by name and pick one, and the gesture opens that app. If the phone has a work profile, its apps follow under **Work apps**, with the briefcase on their icons, and one picked there opens in the work profile. With work apps paused, Android asks whether to turn them on. The row then names the app you picked. If the app is uninstalled later, the gesture says so instead of doing nothing.
 - **Open an app pair** opens one of the [app launcher's split screen pairs](/tools/app-launcher/#split-screen-pairs): the first app full screen, then the second beside it in split screen, just as tapping the pair in the launcher does. The list shows each pair by the name you gave it, or by both apps' names. Pairs are made in the launcher (hold an app and pick **Pair in split screen with…**), so with none yet the list says where. On a phone without split screen, only the first app opens. If either app is uninstalled later, the gesture says so.
@@ -225,6 +226,8 @@ On the button, tap a category in the open menu and its ring replaces the menu's.
 Drag the button to move it. It settles against the nearer side of the screen and stays where you left it. Dropped behind the open keyboard, it pops back up above it, unless **Float over the keyboard** is on. **Reset position** puts it back on the right edge, a little below the middle.
 
 While you drag, a cross appears near the bottom of the screen. Drag the button onto it, and it snaps there with a tick, then let go to hide the button until the keyboard next opens or closes, for when it covers something you need.
+
+**Dropping on the cross**, under **Behaviour**, changes how long that lasts. It can hide the button for 15 seconds, 30 seconds, 1 minute or 5 minutes instead, and then it comes back by itself whether or not the keyboard opened in between. **Turns it off** switches **Show the floating button** off, until you turn it on again on this page. A short message says which it was each time. The **Hide the button** action follows the same choice.
 
 With TalkBack, the button's actions menu has its tap, its press and hold, its double tap, and every quick menu action, so the menu is reachable without the slide.
 

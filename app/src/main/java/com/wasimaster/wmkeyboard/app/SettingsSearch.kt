@@ -1584,6 +1584,7 @@ private fun SearchStrings.floatingButtonRows(): List<SettingsSearchEntry> {
         row(R.string.floating_button_landscape_title, R.string.floating_button_landscape_subtitle),
         row(R.string.floating_button_stay_away_title, R.string.floating_button_stay_away_subtitle)
             .takeIf { ChannelFeatures.SYSTEM_BUTTONS && com.wasimaster.wmkeyboard.core.accessibility.SystemButtonsService.canUseKeyboard },
+        row(R.string.floating_button_drop_hide_title),
         row(R.string.floating_button_haptics_title, R.string.floating_button_haptics_subtitle),
         row(R.string.floating_button_reset_position_title, R.string.floating_button_reset_position_subtitle),
     )

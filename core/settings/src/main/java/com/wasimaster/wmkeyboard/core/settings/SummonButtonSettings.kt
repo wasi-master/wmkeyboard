@@ -165,6 +165,12 @@ data class SummonButtonSettings(
     /** A tick on a tap, a firmer one when the menu opens or a slot is picked. */
     val haptics: Boolean = true,
     /**
+     * How long a drop on the cross puts the button away, or the Hide the
+     * button action (Telegram 17339). Until the keyboard next opens or closes
+     * by default, as it always was.
+     */
+    val dropHide: FloatingDropHide = FloatingDropHide.UNTIL_KEYBOARD,
+    /**
      * A tap anywhere outside a tool's floating box (#1155) closes it, for a
      * box that comes up for one sum and goes. Kept here, with the button
      * whose overlay grant the box draws through, rather than a top-level
@@ -297,3 +303,17 @@ val SummonButtonSettings.pillTouchWidthDp: Int get() = maxOf(pillTouchDp, pillTh
 
 /** Tucking slides half the disc off the edge; a pill is already against it (#1137). */
 val SummonButtonSettings.tucks: Boolean get() = tuck && !edgePill
+
+/**
+ * What a drop on the floating button's cross does ([SummonButtonSettings.dropHide]):
+ * hides it until the keyboard next opens or closes, for [seconds], or turns
+ * the button off.
+ */
+enum class FloatingDropHide(val seconds: Int) {
+    UNTIL_KEYBOARD(0),
+    SECONDS_15(15),
+    SECONDS_30(30),
+    MINUTE_1(60),
+    MINUTES_5(300),
+    TURN_OFF(0),
+}

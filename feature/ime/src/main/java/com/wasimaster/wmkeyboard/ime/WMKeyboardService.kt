@@ -9701,16 +9701,7 @@ open class WMKeyboardService : InputMethodService() {
                 override fun keyboardWindowToken(): IBinder? =
                     window?.window?.decorView?.windowToken ?: window?.window?.attributes?.token
 
-                override fun floatingButtonDismissed() {
-                    floatingButtonDismissed = true
-                    syncSummonButton()
-                    val toast = if (windowOnScreen) {
-                        R.string.ime_floating_button_hidden_open_toast
-                    } else {
-                        R.string.ime_floating_button_hidden_toast
-                    }
-                    Toast.makeText(this@WMKeyboardService, toast, Toast.LENGTH_SHORT).show()
-                }
+                override fun floatingButtonDismissed() = putFloatingButtonAway()
             },
         )
     }
@@ -9722,6 +9713,54 @@ open class WMKeyboardService : InputMethodService() {
      * change of the window's visibility.
      */
     private var floatingButtonDismissed = false
+
+    /** A drop that put the button away for a while (Telegram 17339) ends here; that hide outlasts the keyboard. */
+    private var floatingButtonAwayJob: Job? = null
+
+    /**
+     * A drop on the cross, or the Hide the button action: the button goes for
+     * as long as Dropping on the cross says, until the keyboard next opens or
+     * closes, for some seconds, or for good, which turns its switch off.
+     */
+    private fun putFloatingButtonAway() {
+        val how = _uiState.value.settings.summonButton.dropHide
+        floatingButtonAwayJob?.cancel()
+        floatingButtonAwayJob = null
+        val message = when (how) {
+            com.wasimaster.wmkeyboard.core.settings.FloatingDropHide.UNTIL_KEYBOARD -> {
+                floatingButtonDismissed = true
+                syncSummonButton()
+                getString(
+                    if (windowOnScreen) R.string.ime_floating_button_hidden_open_toast else R.string.ime_floating_button_hidden_toast,
+                )
+            }
+            com.wasimaster.wmkeyboard.core.settings.FloatingDropHide.TURN_OFF -> {
+                floatingButtonDismissed = true
+                syncSummonButton()
+                serviceScope.launch { settingsRepository.setSummonButton(false) }
+                getString(R.string.ime_floating_button_off_toast)
+            }
+            else -> {
+                floatingButtonAway = true
+                syncSummonButton()
+                floatingButtonAwayJob = serviceScope.launch {
+                    delay(how.seconds * 1_000L)
+                    floatingButtonAway = false
+                    floatingButtonAwayJob = null
+                    syncSummonButton()
+                }
+                if (how.seconds < 60) {
+                    resources.getQuantityString(R.plurals.ime_floating_button_hidden_seconds_toast, how.seconds, how.seconds)
+                } else {
+                    (how.seconds / 60).let { resources.getQuantityString(R.plurals.ime_floating_button_hidden_minutes_toast, it, it) }
+                }
+            }
+        }
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    /** Put away for a set time by a drop; unlike [floatingButtonDismissed], the keyboard coming or going does not bring it back. */
+    private var floatingButtonAway = false
 
     /**
      * Puts the floating button (#374, #697, #755) on screen or takes it off:
@@ -9738,7 +9777,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun syncSummonButton(setting: SummonButtonSettings = _uiState.value.settings.summonButton) {
         val canDraw = Settings.canDrawOverlays(this)
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val wanted = setting.enabled && !floatingButtonDismissed && !hidingForScreenshot && canDraw &&
+        val wanted = setting.enabled && !floatingButtonDismissed && !floatingButtonAway && !hidingForScreenshot && canDraw &&
             (setting.whileTyping || !windowOnScreen) &&
             !(setting.hideInLandscape && landscape)
         if (wanted) {

@@ -79,6 +79,7 @@ import com.wasimaster.wmkeyboard.core.settings.FlickAngleRange
 import com.wasimaster.wmkeyboard.core.settings.FlickDirection
 import com.wasimaster.wmkeyboard.core.settings.FlickDistanceDpRange
 import com.wasimaster.wmkeyboard.core.settings.flickAngleOf
+import com.wasimaster.wmkeyboard.core.settings.FloatingDropHide
 import com.wasimaster.wmkeyboard.core.settings.FloatingMenuAnimation
 import com.wasimaster.wmkeyboard.core.settings.LauncherSplitCombo
 import com.wasimaster.wmkeyboard.core.settings.FloatingAnimationSpeedRange
@@ -652,6 +653,15 @@ internal fun FloatingButtonSettingsScreen(
                 scope.launch { repository.setFloatingButtonStayAway(on) }
                 if (on && !systemButtons) askSystemButtons()
             }
+        }
+        item(level = SettingLevel.STANDARD) {
+            ChoiceSetting(
+                title = R.string.floating_button_drop_hide_title,
+                options = FloatingDropHide.entries.map { it to stringResource(dropHideLabel(it)) },
+                selected = button.dropHide,
+                default = defaults.dropHide,
+                info = stringResource(R.string.floating_button_drop_hide_info),
+            ) { scope.launch { repository.setFloatingButtonDropHide(it) } }
         }
         item(level = SettingLevel.STANDARD) {
             ToggleSetting(
@@ -1632,4 +1642,14 @@ private fun rememberActionPicture(action: FloatingAction, sizeDp: Int): com.wasi
     if (custom != null) return com.wasimaster.wmkeyboard.ime.ui.rememberCustomPicture(custom)
     val app = rememberFloatingAppIcon(action as? FloatingAction.App, sizeDp)
     return remember(app) { app?.let { com.wasimaster.wmkeyboard.ime.ui.ResolvedIcon(bitmap = it, monochrome = false) } }
+}
+
+/** How Dropping on the cross names each choice (Telegram 17339). */
+private fun dropHideLabel(hide: FloatingDropHide): Int = when (hide) {
+    FloatingDropHide.UNTIL_KEYBOARD -> R.string.floating_button_drop_hide_until_keyboard
+    FloatingDropHide.SECONDS_15 -> R.string.floating_button_drop_hide_15s
+    FloatingDropHide.SECONDS_30 -> R.string.floating_button_drop_hide_30s
+    FloatingDropHide.MINUTE_1 -> R.string.floating_button_drop_hide_1m
+    FloatingDropHide.MINUTES_5 -> R.string.floating_button_drop_hide_5m
+    FloatingDropHide.TURN_OFF -> R.string.floating_button_drop_hide_off
 }
