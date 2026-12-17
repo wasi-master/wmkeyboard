@@ -654,7 +654,7 @@
     <string name="layout_editor_action_tool_detail">Opens one of the keyboard tools, such as voice typing or the editing pad. Pick the tool below</string>
     <string name="layout_editor_action_broadcast_title">Broadcast intent</string>
     <!-- Tasker is the name of an automation app. Do not translate it. -->
-    <string name="layout_editor_action_broadcast_detail">Sends an Android broadcast for automation apps such as Tasker. Set the action below</string>
+    <string name="layout_editor_action_broadcast_detail">Sends an Android broadcast for automation apps such as Tasker. You name the action it sends next</string>
     <string name="layout_editor_action_none_title">Nothing</string>
     <string name="layout_editor_action_none_detail">A gap on purpose. The app draws empty space and ignores presses</string>
 

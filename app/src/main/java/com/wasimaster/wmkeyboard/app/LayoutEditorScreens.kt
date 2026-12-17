@@ -7019,6 +7019,9 @@ internal fun KeyEditSheet(
     addAlternateFocus: FocusRequester? = null,
 ) {
     var pickingAction by remember { mutableStateOf(false) }
+    // The action a broadcast key sends (#1902), asked straight after the
+    // picker, with what it sent before; null while not asking.
+    var namingBroadcast by remember { mutableStateOf<String?>(null) }
     // Which tool this key opens, when the picker put a tool action on it.
     var pickingTool by remember { mutableStateOf(false) }
     val toolStep = rememberKeyToolStep()
@@ -7467,8 +7470,10 @@ internal fun KeyEditSheet(
                 // types them, so a letter's arms left on the Shift it became
                 // would start typing under it.
                 val changed = !(catalog.firstOrNull { o -> o.matches(action) }?.matches(key.action) ?: false)
-                onChange { it.withEditedAction(action, changed) }
+                val sent = (key.action as? KeyAction.Broadcast)?.action.orEmpty()
+                onChange { it.withEditedAction(if (action is KeyAction.Broadcast) KeyAction.Broadcast(sent) else action, changed) }
                 pickingAction = false
+                if (action is KeyAction.Broadcast) namingBroadcast = sent
                 // Straight on to which tool, rather than leaving the key on
                 // whichever one the catalog entry had to name as its default.
                 if (action is KeyAction.Tool) pickingTool = true
@@ -7487,6 +7492,18 @@ internal fun KeyEditSheet(
                 }
             },
             onDismiss = { pickingAction = false },
+        )
+    }
+
+    namingBroadcast?.let { sent ->
+        FingerSwipeTextDialog(
+            title = stringResource(R.string.typing_finger_swipe_broadcast_title),
+            initial = sent,
+            onDismiss = { namingBroadcast = null },
+            onDone = { text ->
+                namingBroadcast = null
+                onChange { it.copy(action = KeyAction.Broadcast(text.trim())) }
+            },
         )
     }
 
@@ -7877,10 +7894,13 @@ private fun FlickFields(
     var pickingLayoutAt by remember(ref) { mutableStateOf<FlickDirection?>(null) }
     var pickingModeAt by remember(ref) { mutableStateOf<FlickDirection?>(null) }
     var pickingPluginAt by remember(ref) { mutableStateOf<FlickDirection?>(null) }
+    // The action a broadcast arm sends (#1902).
+    var pickingBroadcastAt by remember(ref) { mutableStateOf<FlickDirection?>(null) }
     // What an arm's out-and-back runs (#1409), and its second question.
     var pickingReturnAt by remember(ref) { mutableStateOf<FlickDirection?>(null) }
     var pickingReturnEditAt by remember(ref) { mutableStateOf<FlickDirection?>(null) }
     var pickingReturnToolAt by remember(ref) { mutableStateOf<FlickDirection?>(null) }
+    var pickingReturnBroadcastAt by remember(ref) { mutableStateOf<FlickDirection?>(null) }
     val toolStep = rememberKeyToolStep()
     if (!open) {
         WmRow(
@@ -8102,6 +8122,7 @@ private fun FlickFields(
                     is KeyAction.Layout -> pickingLayoutAt = direction
                     is KeyAction.Mode -> pickingModeAt = direction
                     is KeyAction.Plugin -> pickingPluginAt = direction
+                    is KeyAction.Broadcast -> pickingBroadcastAt = direction
                     else -> setArm(direction, KeyAlternate(action))
                 }
             },
@@ -8133,6 +8154,7 @@ private fun FlickFields(
                 when (action) {
                     is KeyAction.Edit -> pickingReturnEditAt = direction
                     is KeyAction.Tool -> pickingReturnToolAt = direction
+                    is KeyAction.Broadcast -> pickingReturnBroadcastAt = direction
                     KeyAction.None -> onChange { it.copy(flickReturn = it.flickReturn - direction) }
                     else -> setReturn(direction, action)
                 }
@@ -8142,6 +8164,28 @@ private fun FlickFields(
                 toolStep.finish(tool, key.flickReturn[direction]?.action) { action, _ -> setReturn(direction, action) }
             },
             onDismiss = { pickingReturnAt = null },
+        )
+    }
+    pickingBroadcastAt?.let { direction ->
+        FingerSwipeTextDialog(
+            title = stringResource(R.string.typing_finger_swipe_broadcast_title),
+            initial = (key.flickActions[direction]?.action as? KeyAction.Broadcast)?.action.orEmpty(),
+            onDismiss = { pickingBroadcastAt = null },
+            onDone = { text ->
+                pickingBroadcastAt = null
+                setArm(direction, KeyAlternate(KeyAction.Broadcast(text.trim())))
+            },
+        )
+    }
+    pickingReturnBroadcastAt?.let { direction ->
+        FingerSwipeTextDialog(
+            title = stringResource(R.string.typing_finger_swipe_broadcast_title),
+            initial = (key.flickReturn[direction]?.action as? KeyAction.Broadcast)?.action.orEmpty(),
+            onDismiss = { pickingReturnBroadcastAt = null },
+            onDone = { text ->
+                pickingReturnBroadcastAt = null
+                setReturn(direction, KeyAction.Broadcast(text.trim()))
+            },
         )
     }
     pickingReturnEditAt?.let { direction ->
@@ -8704,6 +8748,8 @@ internal fun ActionAlternatesRows(
     var pickingSequenceAt by remember { mutableStateOf<Int?>(null) }
     // Same for the keyboard a switch-keyboard action names.
     var pickingImeAt by remember { mutableStateOf<Int?>(null) }
+    // Same for the action a broadcast sends (#1902), with what it sent before.
+    var pickingBroadcastAt by remember { mutableStateOf<Pair<Int, String>?>(null) }
 
     ControlSetting(title, subtitle = subtitle) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
@@ -8743,6 +8789,7 @@ internal fun ActionAlternatesRows(
             options = AlternateActionCatalog,
             onPick = { action ->
                 val landsAt = if (index in alternates.indices) index else alternates.size
+                val sent = (alternates.getOrNull(index)?.action as? KeyAction.Broadcast)?.action.orEmpty()
                 onChange(
                     if (index in alternates.indices) {
                         alternates.mapIndexed { i, a -> if (i == index) a.copy(action = action) else a }
@@ -8759,6 +8806,7 @@ internal fun ActionAlternatesRows(
                 if (action is KeyAction.Edit) pickingEditAt = landsAt
                 if (action is KeyAction.EditSequence) pickingSequenceAt = landsAt
                 if (action is KeyAction.SwitchInputMethod) pickingImeAt = landsAt
+                if (action is KeyAction.Broadcast) pickingBroadcastAt = landsAt to sent
             },
             onPickTool = { tool ->
                 editing = null
@@ -8854,6 +8902,22 @@ internal fun ActionAlternatesRows(
                 pickingEditAt = null
                 onChange(
                     alternates.mapIndexed { i, a -> if (i == index) a.copy(action = KeyAction.Edit(op)) else a },
+                )
+            },
+        )
+    }
+
+    pickingBroadcastAt?.let { (index, sent) ->
+        FingerSwipeTextDialog(
+            title = stringResource(R.string.typing_finger_swipe_broadcast_title),
+            initial = sent,
+            onDismiss = { pickingBroadcastAt = null },
+            onDone = { text ->
+                pickingBroadcastAt = null
+                onChange(
+                    alternates.mapIndexed { i, a ->
+                        if (i == index) a.copy(action = KeyAction.Broadcast(text.trim())) else a
+                    },
                 )
             },
         )
