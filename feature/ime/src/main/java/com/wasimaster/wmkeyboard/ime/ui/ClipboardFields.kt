@@ -60,6 +60,7 @@ import com.wasimaster.wmkeyboard.core.selection.ColourCodes
 import com.wasimaster.wmkeyboard.core.tools.CodeSniff
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.OpenInNew
 import com.wasimaster.wmkeyboard.core.icons.symbols.filled.PushPin
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CloudUpload
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.WorkOutline
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Inventory2
@@ -345,6 +346,11 @@ data class ClipboardPanelActions(
     val onTagsReorder: (ClipItem, List<String>) -> Unit = { _, _ -> },
     /** The tag chips dragged into a new order, in the filter row or under the tags editor (#612). */
     val onTagOrder: (List<String>) -> Unit = {},
+    /**
+     * The + beside the search (#1900): the editor, empty, for a clip typed or
+     * pasted in, which is saved pinned.
+     */
+    val onNew: () -> Unit = {},
     /** The shared board (#1201): its view's state and actions; empty where there is no board, as in the floating box. */
     val board: com.wasimaster.wmkeyboard.ime.board.ClipBoardCallbacks = com.wasimaster.wmkeyboard.ime.board.ClipBoardCallbacks(),
 )
@@ -892,6 +898,8 @@ internal class ClipboardPanelSession(
     val shelfCollapsed: MutableState<Set<String>> = mutableStateOf(emptySet()),
     /** The Notes chip is in the filter row (#612): the clipboard looks in the notes, and there are some. */
     val notesOffered: Boolean = false,
+    /** The + beside the search (#1900): the setting is on. */
+    val showAdd: Boolean = false,
 ) {
     /** The name [shelf] or another clipboard goes by, for a clip's card; null when there is no second clipboard. */
     fun shelfName(id: String): String? = shelfChoices.firstOrNull { it.first == id }?.second
@@ -1131,6 +1139,7 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
         }
     }
     val showClear = state.settings.clipboard.clearButton && unpinnedCount > 0
+    val showAdd = state.settings.clipboard.addButton
     val clearAsking = remember { mutableStateOf(false) }
     // A question left standing while there was nothing to clear would pop
     // back up, unasked, with the next copy.
@@ -1259,7 +1268,7 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
         shownItems, entities, showSearch, query, gridState, list, numbers,
         tabbed, pinnedCount, unpinnedCount, showClear, ocr, perItem, entityIcons, confirmPinned, notesOffered,
         hiddenFragments, regexSearch, tidy, pinsInPlace, allTags, gridItems, folders, inFolder, notePassages, active, reminders,
-        openShelf, shelfChoices, shelfCounts, shelfIds, shelfEmpty, shelfSections,
+        openShelf, shelfChoices, shelfCounts, shelfIds, shelfEmpty, shelfSections, showAdd,
     ) {
         ClipboardPanelSession(
             shownItems, entities, showSearch, query, gridState, list, numbers,
@@ -1298,6 +1307,7 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
             shelfSections = shelfSections,
             shelfCollapsed = shelfCollapsed,
             notesOffered = notesOffered,
+            showAdd = showAdd,
         )
     }
 }
@@ -1368,6 +1378,7 @@ private fun ClipboardSearchFieldCell(
                 ClipSearchPart.PILL -> callbacks.onSearchToggle()
                 ClipSearchPart.REGEX -> callbacks.actions.onRegexToggle()
                 ClipSearchPart.PATTERNS -> session.patternsOpen.value = !session.patternsOpen.value
+                ClipSearchPart.ADD -> callbacks.actions.onNew()
                 ClipSearchPart.CLEAR -> if (session.confirmingClear) {
                     session.clearAsking.value = false
                     callbacks.actions.onClearUnpinned()
@@ -1429,6 +1440,13 @@ private fun ClipboardSearchFieldCell(
         // How many clips are on show (#612), where the tabs, which count
         // their own, are off.
         if (clipCountShown(state, session)) ClipCountText(session.shownItems.size, Modifier.padding(end = 6.dp))
+        if (session.showAdd) {
+            ClipboardAddButton(
+                focused = focused == parts.indexOf(ClipSearchPart.ADD),
+                onClick = callbacks.actions.onNew,
+                modifier = Modifier.padding(end = 4.dp),
+            )
+        }
         if (session.showClear) {
             ClipboardClearButton(
                 asking = session.confirmingClear,
@@ -1464,7 +1482,7 @@ internal fun clipCountWidth(count: Int): Dp =
     with(LocalDensity.current) { (count.toString().length * 8).sp.toDp() } + 8.dp
 
 /** What the search cell holds; see [clipSearchCellParts]. */
-internal enum class ClipSearchPart { SHELF, PILL, REGEX, PATTERNS, CLEAR, FRAGMENTS }
+internal enum class ClipSearchPart { SHELF, PILL, REGEX, PATTERNS, ADD, CLEAR, FRAGMENTS }
 
 /** The search cell's parts, in the order they are drawn and the focus ring walks them. */
 internal fun clipSearchCellParts(session: ClipboardPanelSession): List<ClipSearchPart> = buildList {
@@ -1474,6 +1492,7 @@ internal fun clipSearchCellParts(session: ClipboardPanelSession): List<ClipSearc
         add(ClipSearchPart.REGEX)
         add(ClipSearchPart.PATTERNS)
     }
+    if (session.showAdd) add(ClipSearchPart.ADD)
     if (session.showClear) add(ClipSearchPart.CLEAR)
     if (session.showFragments) add(ClipSearchPart.FRAGMENTS)
 }
@@ -1802,6 +1821,43 @@ private fun ClipboardClearButton(
                 modifier = Modifier.size(18.dp),
                 tint = if (asking) MaterialTheme.colorScheme.onErrorContainer
                 else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
+ * The + beside the search (#1900): a new clip, typed or pasted into the
+ * editor, saved pinned so it stays. A square like the bin beside it.
+ */
+@Composable
+private fun ClipboardAddButton(
+    focused: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val kb = LocalKbTheme.current
+    val shape = kb.cardShape()
+    val description = stringResource(R.string.ime_clipboard_add_desc)
+    IconHint(description, modifier) {
+        Box(
+            modifier = Modifier
+                .heightIn(max = 36.dp)
+                .fillMaxHeight()
+                .aspectRatio(1f)
+                .clip(shape)
+                .frostGlass(kb, shape, FrostSurface.CHIPS)
+                .background(kb.chip)
+                .chipBorder(kb, shape)
+                .focusRing(focused, shape)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Outlined.Add,
+                contentDescription = description,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -5018,6 +5074,7 @@ internal fun ClipEditDialog(
                                 when {
                                     edit.tags -> R.string.ime_clip_tags_title
                                     edit.name -> R.string.ime_clip_name_title
+                                    edit.fresh -> R.string.ime_clip_new_title
                                     else -> R.string.ime_clip_edit_title
                                 },
                             ),

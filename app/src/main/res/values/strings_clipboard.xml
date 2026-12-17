@@ -118,6 +118,9 @@
     <string name="clipboard_pinned_folders_info">A pinned clip with a tag leaves the pinned clips and goes into a folder named after the tag, so clips you only need together stay out of the way until you open their folder. Give a clip a tag from its press-and-hold popup. A clip with two tags is in both folders. Pinned clips without a tag stay where they are. With Keep pinned clips in place on, the folders sit over the whole history. This setting is off by default.</string>
     <string name="clipboard_clear_button_title">Clear button</string>
     <string name="clipboard_clear_button_subtitle">Show a bin beside the search bar that deletes all unpinned clips</string>
+    <string name="clipboard_add_button_title">Add button</string>
+    <string name="clipboard_add_button_subtitle">Show a + beside the search bar for writing or pasting in a clip of your own</string>
+    <string name="clipboard_add_button_info">The + opens the clip editor empty. Type the text, or paste it with the paste key, and Save adds it to the history pinned, so it stays until you delete it. With more than one clipboard, it goes into the one that is open. This setting is off by default.</string>
     <string name="clipboard_clear_button_info">The bin asks before it deletes. Pinned clips always stay. It also empties the system clipboard, unless that holds a pinned clip. When Undo a deleted clip is on, the Undo bar gives all of the clips back. This setting is off by default.</string>
     <string name="clipboard_pinned_tabs_title">Pinned and unpinned tabs</string>
     <string name="clipboard_pinned_tabs_subtitle">Show unpinned clips and pinned clips on two different tabs</string>

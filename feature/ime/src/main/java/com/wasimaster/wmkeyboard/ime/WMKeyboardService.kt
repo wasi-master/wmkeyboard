@@ -10371,6 +10371,7 @@ open class WMKeyboardService : InputMethodService() {
         val own = clipboardPanelActions()
         return own.copy(
             onEdit = { item -> clipboardIntoKeyboard { own.onEdit(item) } },
+            onNew = { clipboardIntoKeyboard { own.onNew() } },
             onCombine = { ids -> clipboardIntoKeyboard { own.onCombine(ids) } },
             onExtractText = { item -> clipboardIntoKeyboard { own.onExtractText(item) } },
             onTranslateImage = { item -> clipboardIntoKeyboard { own.onTranslateImage(item) } },
@@ -72159,6 +72160,7 @@ open class WMKeyboardService : InputMethodService() {
         onExpand = ::onClipboardExpand,
         onTagsReorder = ::onClipTagsReorder,
         onTagOrder = ::onClipTagOrder,
+        onNew = ::onClipNew,
         onSendToBoard = { item ->
             vibrate()
             clipBoardTool.sendClip(item, quiet = true)
@@ -72771,6 +72773,29 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * The + beside the clipboard's search (#1900): the editor, empty, for a
+     * clip typed or pasted in. Saved, it goes in pinned, so no timer or clear
+     * takes it, into the clipboard the panel has open.
+     */
+    fun onClipNew() {
+        if (!isClipboardAccessible()) return
+        vibrate()
+        _uiState.update {
+            it.copy(
+                clipEdit = ClipEdit(
+                    id = NEW_CLIP_ID,
+                    original = "",
+                    fresh = true,
+                    returnQuery = it.clipboardQuery.takeIf { _ -> it.clipboardSearchActive },
+                ),
+                clipboardSearchActive = false,
+                clipboardQuery = "",
+                panelFocus = null,
+            )
+        }
+    }
+
+    /**
      * Opens the editor on [item]'s tags (#612), a list separated by commas
      * with the caret after a fresh comma, so the next tag is typed straight
      * away. Any clip can carry tags, a picture or a secret included.
@@ -72914,6 +72939,16 @@ open class WMKeyboardService : InputMethodService() {
         }
         // The editor stays open with every word still in it.
         if (clipTooLongToKeep(edit.draft)) return null
+        if (edit.fresh) {
+            val added = clipboardStore.add(edit.draft)
+            if (added != null) {
+                if (!added.pinned) clipboardStore.setPinned(added.id, true)
+                openClipboardId().takeIf { it.isNotEmpty() }?.let { clipboardStore.moveToShelf(listOf(added.id), it) }
+            }
+            saveClipboardSoon()
+            _uiState.update { backToClipSearch(it.copy(clipEdit = null, clipboardItems = clipboardStore.items()), edit.returnQuery) }
+            return added?.id
+        }
         val saved = clipboardStore.editText(edit.id, edit.draft)
             ?: clipboardStore.add(edit.draft)
         saveClipboardSoon()
@@ -77581,6 +77616,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** The clipboard panel's Undo bar, before accessibility asks for longer. */
         private const val CLIP_UNDO_TIMEOUT_MS = 5_000
+
+        /** The editor's clip id while it holds a new clip (#1900), which no clip in the history has. */
+        private const val NEW_CLIP_ID = -1L
 
         /** How many patterns the clipboard's `.*` menu keeps (#612). */
         private const val CLIP_SAVED_PATTERNS_MAX = 30

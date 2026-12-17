@@ -3268,6 +3268,11 @@ data class ClipEdit(
      * to when it closes, saved or not; null when it was not opened from one.
      */
     val returnQuery: String? = null,
+    /**
+     * A clip that is not in the history yet (#1900), from the + beside the
+     * search: [id] is no clip's, and saving adds the draft pinned.
+     */
+    val fresh: Boolean = false,
 ) {
     /** The editor is on the clip's text, which is never saved blank and takes line breaks. */
     val text: Boolean get() = !tags && !name

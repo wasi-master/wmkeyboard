@@ -1358,6 +1358,15 @@ internal fun ClipboardSettings(
                 default = SettingsDefaults.clipboard.clearButton,
             ) { scope.launch { repository.setClipboardClearButton(it) } }
         }
+        item {
+            ToggleSetting(
+                R.string.clipboard_add_button_title,
+                stringResource(R.string.clipboard_add_button_subtitle),
+                settings.watch { it.clipboard.addButton },
+                info = stringResource(R.string.clipboard_add_button_info),
+                default = SettingsDefaults.clipboard.addButton,
+            ) { scope.launch { repository.setClipboardAddButton(it) } }
+        }
         item(visible = !OfflineBuild.isThisBuild, waitsOnSetting = false) {
             ToggleSetting(
                 R.string.clipboard_link_previews_title,

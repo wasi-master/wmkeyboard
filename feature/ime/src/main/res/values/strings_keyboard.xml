@@ -1128,6 +1128,7 @@
     <string name="ime_clip_send_as_sticker">Send as sticker</string>
     <string name="ime_clip_edit">Edit</string>
     <string name="ime_clip_edit_title">Edit clip</string>
+    <string name="ime_clip_new_title">New clip</string>
     <!-- Names for the button that saves one of the clip's two editors and opens the other. -->
     <string name="ime_clip_edit_save_and_tags_desc">Save and edit the tags</string>
     <string name="ime_clip_edit_save_and_edit_desc">Save and edit the clip</string>
@@ -1202,6 +1203,7 @@
     <string name="ime_panel_over_keys_height_desc">Panel height over the keys. Drag up or down</string>
     <!-- The bin beside the clipboard search bar, for a screen reader. -->
     <string name="ime_clipboard_clear_desc">Delete all unpinned clips</string>
+    <string name="ime_clipboard_add_desc">New clip</string>
     <!-- The question the bin asks before it deletes. %1$d is how many clips it deletes. -->
     <!-- Asked before a pinned clip is deleted, when that setting is on (#636). -->
     <string name="ime_clip_delete_pinned_question">Delete this pinned clip?</string>

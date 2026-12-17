@@ -10126,6 +10126,12 @@ data class ClipboardSettings(
      */
     val clearButton: Boolean = false,
     /**
+     * A + beside the panel's search bar (#1900) that opens the clip editor
+     * empty, for a text typed or pasted in, which is saved pinned. Off by
+     * default, like [clearButton]: most clips are copied, not written.
+     */
+    val addButton: Boolean = false,
+    /**
      * Split the history into two tabs, unpinned clips and pinned ones (#371),
      * so the clips kept for good are not scrolled past on the way to a fresh
      * copy. Off by default. A search looks through both tabs.
@@ -15097,6 +15103,7 @@ class SettingsRepository(private val context: Context) {
         private val CLIPBOARD_TIME_LABEL = stringPreferencesKey("clipboard_time_label")
         private val CLIPBOARD_MAX_TEXT_CHARS = intPreferencesKey("clipboard_max_text_chars")
         private val CLIPBOARD_CLEAR_BUTTON = booleanPreferencesKey("clipboard_clear_button")
+        private val CLIPBOARD_ADD_BUTTON = booleanPreferencesKey("clipboard_add_button")
         private val CLIPBOARD_PINNED_TABS = booleanPreferencesKey("clipboard_pinned_tabs")
         private val CLIPBOARD_OUTLINE_PINNED = booleanPreferencesKey("clipboard_outline_pinned")
         private val CLIPBOARD_CARD_BUTTONS = booleanPreferencesKey("clipboard_card_buttons")
@@ -17620,6 +17627,7 @@ class SettingsRepository(private val context: Context) {
             maxTextChars = p[CLIPBOARD_MAX_TEXT_CHARS]?.coerceAtLeast(0)
                 ?: defaults.clipboard.maxTextChars,
             clearButton = p[CLIPBOARD_CLEAR_BUTTON] ?: defaults.clipboard.clearButton,
+            addButton = p[CLIPBOARD_ADD_BUTTON] ?: defaults.clipboard.addButton,
             pinnedTabs = p[CLIPBOARD_PINNED_TABS] ?: defaults.clipboard.pinnedTabs,
             outlinePinned = p[CLIPBOARD_OUTLINE_PINNED] ?: defaults.clipboard.outlinePinned,
             cardButtons = p[CLIPBOARD_CARD_BUTTONS] ?: defaults.clipboard.cardButtons,
@@ -29462,6 +29470,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setClipboardClearButton(value: Boolean) =
         editPrefs { it[CLIPBOARD_CLEAR_BUTTON] = value }
+
+    suspend fun setClipboardAddButton(value: Boolean) =
+        editPrefs { it[CLIPBOARD_ADD_BUTTON] = value }
 
     suspend fun setClipboardPinnedTabs(value: Boolean) =
         editPrefs { it[CLIPBOARD_PINNED_TABS] = value }
