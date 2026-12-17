@@ -86,12 +86,25 @@ class RomanizedDictationTest {
 
     @Test
     fun `a native j or ph keeps its letter`() {
-        for (word in listOf("जाना", "जीवन", "गुजरात", "राजीव", "मेजर", "फिर", "सफल", "विस्फोट", "ज़रूर", "काम")) {
+        for (word in listOf("जाना", "जीवन", "गुजरात", "राजीव", "मेजर", "मजबूर", "फिर", "सफल", "विस्फोट", "ज़रूर", "काम")) {
             assertEquals(word, HindiNukta.restored(word))
         }
         assertEquals("मज़ेदार", HindiNukta.restored("मजेदार"))
         assertEquals("फ़र्ज़", HindiNukta.restored("फर्ज"))
         assertEquals("सज़ा", HindiNukta.restored("सजा"))
         assertEquals("सजाना", HindiNukta.restored("सजाना"))
+    }
+
+    @Test
+    fun `hinglish a recognizer wrote in latin with a j gets its z`() {
+        // Google can hand the words back in Latin letters already (#1621).
+        assertEquals("Zindagi zaroorat, Kamzor", dictation.romanize("Jindagi jarurat, Kamjor", listOf("hi_rom")))
+        assertEquals("ZABARDAST zahir izhaar", dictation.romanize("JABARDAST jahir ijhaar", listOf("hi_rom")))
+        // Words said with a j keep it, and so does a word inside another.
+        assertEquals("jaana jaldi baji majboor", dictation.romanize("jaana jaldi baji majboor", listOf("hi_rom")))
+        assertEquals("Jindagiyaan", dictation.romanize("Jindagiyaan", listOf("hi_rom")))
+        // Nepali says them with a j, and English is not touched.
+        assertEquals("jindagi", dictation.romanize("jindagi", listOf("ne_rom")))
+        assertEquals("jindagi", dictation.romanize("jindagi", emptyList()))
     }
 }

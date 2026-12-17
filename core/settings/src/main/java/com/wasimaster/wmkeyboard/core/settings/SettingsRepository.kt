@@ -8082,6 +8082,16 @@ data class VoiceBarSettings(
      */
     val suppressSymbols: Boolean = false,
     /**
+     * "Leave out punctuation": the full stops, commas, question and
+     * exclamation marks, colons and semicolons a recognizer adds by itself
+     * are taken out of each phrase (`VoiceSymbols.stripPunctuation`), in
+     * every script, before spoken punctuation, so a mark said by name and
+     * passed on as a word still goes in (#1621: Google's Hindi recognizer
+     * punctuates Hinglish nobody asked it to). The punctuation model is not
+     * run either. Off by default.
+     */
+    val suppressPunctuation: Boolean = false,
+    /**
      * The surface the bar's expand button goes back to — whichever of
      * [MODE_PANEL] or [MODE_STRIP] the user collapsed from, defaulting to the
      * panel when the bar was chosen in settings instead.
@@ -15510,6 +15520,7 @@ class SettingsRepository(private val context: Context) {
         private val VOICE_AI_TIDY = booleanPreferencesKey("voice_ai_tidy")
         private val VOICE_MASK_SWEARING = booleanPreferencesKey("voice_mask_swearing")
         private val VOICE_SUPPRESS_SYMBOLS = booleanPreferencesKey("voice_suppress_symbols")
+        private val VOICE_SUPPRESS_PUNCTUATION = booleanPreferencesKey("voice_suppress_punctuation")
         private val VOICE_HOLD_ENGINE = stringPreferencesKey("voice_hold_engine")
         private val VOICE_OFFLINE_ENGINE = stringPreferencesKey("voice_offline_engine")
         private val VOICE_INCOGNITO_ON_DEVICE = booleanPreferencesKey("voice_incognito_on_device")
@@ -18610,6 +18621,7 @@ class SettingsRepository(private val context: Context) {
             aiTidy = p[VOICE_AI_TIDY] ?: defaults.voiceBar.aiTidy,
             maskSwearing = p[VOICE_MASK_SWEARING] ?: defaults.voiceBar.maskSwearing,
             suppressSymbols = p[VOICE_SUPPRESS_SYMBOLS] ?: defaults.voiceBar.suppressSymbols,
+            suppressPunctuation = p[VOICE_SUPPRESS_PUNCTUATION] ?: defaults.voiceBar.suppressPunctuation,
             returnMode = p[VOICE_UI_RETURN_MODE] ?: defaults.voiceBar.returnMode,
             inline = p[VOICE_BAR_INLINE] ?: defaults.voiceBar.inline,
         )
@@ -20768,6 +20780,10 @@ class SettingsRepository(private val context: Context) {
     /** [VoiceBarSettings.suppressSymbols]. */
     suspend fun setVoiceSuppressSymbols(value: Boolean) =
         editPrefs { it[VOICE_SUPPRESS_SYMBOLS] = value }
+
+    /** [VoiceBarSettings.suppressPunctuation]. */
+    suspend fun setVoiceSuppressPunctuation(value: Boolean) =
+        editPrefs { it[VOICE_SUPPRESS_PUNCTUATION] = value }
 
     /** [VoiceBarSettings.holdEngine]; blank for the engine a tap uses. */
     suspend fun setVoiceHoldEngine(value: String) =

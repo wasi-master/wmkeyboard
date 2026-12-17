@@ -47328,6 +47328,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun voicePunctuates(model: EtModel): Boolean =
         DictationPunctuation.needed(model) && _uiState.value.settings.whisper.punctuate && !plainVoice() &&
+            !_uiState.value.settings.voiceBar.suppressPunctuation &&
             !voiceSessionForField
 
     /**
@@ -47359,8 +47360,12 @@ open class WMKeyboardService : InputMethodService() {
      * was heard: run after spoken punctuation it would take out the symbols
      * the user said by name.
      */
-    private fun withoutVoiceSymbols(text: String): String =
-        if (_uiState.value.settings.voiceBar.suppressSymbols) VoiceSymbols.strip(text) else text
+    private fun withoutVoiceSymbols(text: String): String {
+        val voiceBar = _uiState.value.settings.voiceBar
+        val bare = if (voiceBar.suppressSymbols) VoiceSymbols.strip(text) else text
+        // "Leave out punctuation" (#1621): the marks the recognizer added.
+        return if (voiceBar.suppressPunctuation) VoiceSymbols.stripPunctuation(bare) else bare
+    }
 
     /**
      * Names in a punctuated phrase spelled the way the keyboard's word lists

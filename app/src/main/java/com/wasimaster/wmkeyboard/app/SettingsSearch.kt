@@ -1844,6 +1844,7 @@ private fun SearchStrings.voiceRows(): List<SettingsSearchEntry> {
         row(R.string.voice_ai_tidy_provider_title, R.string.voice_ai_tidy_provider_subtitle),
         row(R.string.voice_send_after_title, R.string.voice_send_after_subtitle),
         row(R.string.voice_mask_swearing_title, R.string.voice_mask_swearing_subtitle),
+        row(R.string.voice_suppress_punctuation_title, R.string.voice_suppress_punctuation_subtitle),
         row(R.string.voice_suppress_symbols_title, R.string.voice_suppress_symbols_subtitle),
         row(R.string.voice_system_input_title, R.string.voice_system_input_subtitle),
         row(R.string.voice_system_input_pick_title, R.string.voice_system_input_pick_subtitle),

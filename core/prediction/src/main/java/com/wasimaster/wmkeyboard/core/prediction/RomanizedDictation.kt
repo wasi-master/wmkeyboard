@@ -75,6 +75,9 @@ class RomanizedDictation(private val openAsset: (String) -> InputStream) {
                 RUSSIAN -> CyrillicRomanizer.romanize(out)
                 else -> converterFor(native)?.toRoman(out, bestOf(readings[native])) ?: out
             }
+            // Hindi's z words a recognizer wrote in Latin with a j, the way
+            // it writes जिंदगी without the dot (#1621). Not Nepali's.
+            if (native == HINDI) out = HinglishZ.respell(out)
         }
         return if (out == text) text else finish(text, out)
     }

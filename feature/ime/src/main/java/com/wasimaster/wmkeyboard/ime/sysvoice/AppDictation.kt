@@ -631,7 +631,11 @@ class AppDictation(
      * punctuation and capitals** is on and the typing mode is not plain.
      */
     private suspend fun punctuated(model: EtModel, text: String): String {
-        if (text.isBlank() || plain || !DictationPunctuation.needed(model) || !settings.whisper.punctuate) return text
+        if (text.isBlank() || plain || !DictationPunctuation.needed(model) || !settings.whisper.punctuate ||
+            settings.voiceBar.suppressPunctuation
+        ) {
+            return text
+        }
         // The recognizer's own symbols first, so the said ones stay; the
         // ending then leaves this phrase's alone.
         val heard = withoutSymbols(text)
@@ -762,9 +766,11 @@ class AppDictation(
     @Volatile
     private var symbolsSettled = false
 
-    /** [text] without the recognizer's symbols when "Suppress symbols" is on. */
-    private fun withoutSymbols(text: String): String =
-        if (settings.voiceBar.suppressSymbols) VoiceSymbols.strip(text) else text
+    /** [text] without the recognizer's symbols when "Suppress symbols" is on, nor its marks with "Leave out punctuation". */
+    private fun withoutSymbols(text: String): String {
+        val bare = if (settings.voiceBar.suppressSymbols) VoiceSymbols.strip(text) else text
+        return if (settings.voiceBar.suppressPunctuation) VoiceSymbols.stripPunctuation(bare) else bare
+    }
 
     /** [text] with its swear words masked when "Mask swear words" is on. */
     private fun masked(text: String): String =

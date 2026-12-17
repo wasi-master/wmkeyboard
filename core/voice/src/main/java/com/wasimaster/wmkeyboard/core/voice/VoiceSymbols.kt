@@ -87,6 +87,57 @@ object VoiceSymbols {
         return false
     }
 
+    /**
+     * The marks "Leave out punctuation" takes out: full stops, commas,
+     * question and exclamation marks, colons, semicolons and the ellipsis, in
+     * the forms Latin, Devanagari, Arabic, Armenian, Greek, Ethiopic and CJK
+     * text writes them. Apostrophes, hyphens, quotes and brackets stay: they
+     * belong to words, not to the sentence.
+     */
+    private const val SENTENCE_MARKS = ".,?!;:…¿¡।॥،؟؛۔։՞՜;።፣፤፥፧፨。、，？！；：．｡､"
+
+    /**
+     * [text] without the sentence punctuation a recognizer added
+     * ([SENTENCE_MARKS]), for "Leave out punctuation". A full stop inside a
+     * word or a number stays, and so does a comma or colon between digits,
+     * so `3.5`, `10,000`, `10:30` and `example.com` keep theirs. Where a
+     * mark stood between two spaces one of them goes with it; every other
+     * space is left as it was. The same string back when there is nothing
+     * to take out.
+     */
+    fun stripPunctuation(text: String): String {
+        if (text.none { it in SENTENCE_MARKS }) return text
+        val out = StringBuilder(text.length)
+        // A mark was just taken out, and a space stood right before it.
+        var spaceBefore = false
+        for ((i, c) in text.withIndex()) {
+            if (c !in SENTENCE_MARKS || keeps(text, i)) {
+                if (spaceBefore && c == ' ') {
+                    spaceBefore = false
+                    continue
+                }
+                spaceBefore = false
+                out.append(c)
+                continue
+            }
+            spaceBefore = spaceBefore || out.isEmpty() || out.last() == ' '
+        }
+        // A phrase that ended on a mark after a space: that space only separated it.
+        if (spaceBefore && out.isNotEmpty() && out.last() == ' ') out.setLength(out.length - 1)
+        return out.toString()
+    }
+
+    /** Whether the mark at [i] is part of a word or a number rather than the sentence. */
+    private fun keeps(text: String, i: Int): Boolean {
+        val before = text.getOrNull(i - 1) ?: return false
+        val after = text.getOrNull(i + 1) ?: return false
+        return when (text[i]) {
+            '.' -> before.isLetterOrDigit() && after.isLetterOrDigit() && before.code < 0x2E80
+            ',', ':' -> before.isDigit() && after.isDigit()
+            else -> false
+        }
+    }
+
     private const val ZWJ = 0x200D
     private const val KEYCAP = 0x20E3
     private val VS_RANGE = 0xFE00..0xFE0F

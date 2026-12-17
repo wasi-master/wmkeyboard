@@ -2990,6 +2990,9 @@ internal object SettingsRowIcons {
 
     /** More of the same, outside the class initializer, which is near the size ART can run well. */
     private fun MutableMap<Int, () -> ImageVector>.putMoreRows() {
+        // ---- Voice typing ----
+        put(R.string.voice_suppress_punctuation_title) { Icons.Outlined.Block }
+
         // ---- Glide typing ----
         put(R.string.typing_glide_picker_carry_title) { Icons.Outlined.Gesture }
         put(R.string.typing_glide_hold_first_letter_title) { Icons.Outlined.TouchApp }

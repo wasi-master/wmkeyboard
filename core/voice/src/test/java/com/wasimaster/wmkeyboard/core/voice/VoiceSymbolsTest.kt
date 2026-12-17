@@ -49,4 +49,25 @@ class VoiceSymbolsTest {
         assertEquals("ab", VoiceSymbols.strip("a＠b"))
         assertEquals("50", VoiceSymbols.strip("50％"))
     }
+
+    @Test
+    fun `leave out punctuation takes the sentence marks out`() {
+        assertEquals("Kya haal hai Theek hoon", VoiceSymbols.stripPunctuation("Kya haal hai? Theek hoon."))
+        assertEquals("well then yes", VoiceSymbols.stripPunctuation("well, then: yes!"))
+        assertEquals("मैं ठीक हूँ", VoiceSymbols.stripPunctuation("मैं ठीक हूँ।"))
+        assertEquals("你好世界", VoiceSymbols.stripPunctuation("你好，世界。"))
+        assertEquals("هل أنت بخير", VoiceSymbols.stripPunctuation("هل أنت بخير؟"))
+        // The space a spaced mark stood between is not doubled, and a lone mark leaves nothing.
+        assertEquals("hello world", VoiceSymbols.stripPunctuation("hello , world ?"))
+        assertEquals("", VoiceSymbols.stripPunctuation("?"))
+    }
+
+    @Test
+    fun `leave out punctuation keeps numbers addresses and words`() {
+        assertEquals("it is 3.5 or 10,000 at 10:30", VoiceSymbols.stripPunctuation("it is 3.5 or 10,000 at 10:30."))
+        assertEquals("go to example.com now", VoiceSymbols.stripPunctuation("go to example.com now."))
+        val words = "it's a well-known \"quote\" (really)"
+        assertSame(words, VoiceSymbols.stripPunctuation(words))
+        assertEquals("one  two", VoiceSymbols.stripPunctuation("one  two."))
+    }
 }

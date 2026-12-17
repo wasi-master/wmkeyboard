@@ -650,6 +650,15 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
                 default = SettingsDefaults.voiceBar.maskSwearing,
             ) { scope.launch { repository.setVoiceMaskSwearing(it) } }
         }
+        item {
+            ToggleSetting(
+                R.string.voice_suppress_punctuation_title,
+                stringResource(R.string.voice_suppress_punctuation_subtitle),
+                settings.watch { it.voiceBar.suppressPunctuation },
+                info = stringResource(R.string.voice_suppress_punctuation_info),
+                default = SettingsDefaults.voiceBar.suppressPunctuation,
+            ) { scope.launch { repository.setVoiceSuppressPunctuation(it) } }
+        }
         item(level = SettingLevel.ADVANCED) {
             ToggleSetting(
                 R.string.voice_suppress_symbols_title,
