@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Σμίκρυνση και αναπήδηση</string>
     <string name="animations_slide_label">Κύλιση</string>
     <string name="animations_slide_wave_label">Κύμα κύλισης</string>
-    <string name="animations_speed_subtitle">Για τα πάντα σε αυτή τη σελίδα εκτός από το πάτημα πλήκτρου, το οποίο ακολουθεί το δάχτυλό σας</string>
     <string name="animations_speed_title">Ταχύτητα κίνησης</string>
     <string name="animations_spring_label">Εκκίνηση με ελατήριο</string>
     <string name="animations_subtitle">Πώς κινούνται οι λέξεις, τα πλήκτρα και τα πάνελ</string>

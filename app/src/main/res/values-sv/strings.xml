@@ -593,7 +593,6 @@
     <string name="animations_shrink_pop_label">Krympande pop</string>
     <string name="animations_slide_label">Glid</string>
     <string name="animations_slide_wave_label">Glidande våg</string>
-    <string name="animations_speed_subtitle">För allt på den här sidan förutom tangenttryckningen, som följer ditt finger</string>
     <string name="animations_speed_title">Animationshastighet</string>
     <string name="animations_spring_label">Fjäderstart</string>
     <string name="animations_subtitle">Hur ord, tangenter och paneler rör sig</string>

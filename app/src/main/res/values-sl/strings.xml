@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">" skrči pojavno okno"</string>
     <string name="animations_slide_label">Drsenje</string>
     <string name="animations_slide_wave_label">Drsni val</string>
-    <string name="animations_speed_subtitle">Za vse na tej strani razen pritiska tipke, ki sledi vašemu prstu</string>
     <string name="animations_speed_title">Hitrost animacije</string>
     <string name="animations_spring_label">Vzmetni zagon</string>
     <string name="animations_subtitle">Kako se premikajo besede, tipke in plošče</string>

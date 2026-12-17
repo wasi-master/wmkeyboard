@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Suskleidimo iššokimas</string>
     <string name="animations_slide_label">Slinkti</string>
     <string name="animations_slide_wave_label">Slystanti banga</string>
-    <string name="animations_speed_subtitle">Viskam šiame puslapyje, išskyrus klavišo paspaudimą, kuris seka jūsų pirštą</string>
     <string name="animations_speed_title">Animacijos greitis</string>
     <string name="animations_spring_label">Spyruoklinis paleidimas</string>
     <string name="animations_subtitle">Kaip juda žodžiai, klavišai ir skydeliai</string>

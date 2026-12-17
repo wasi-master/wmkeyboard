@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Samazinātā uznirstošā animācija</string>
     <string name="animations_slide_label">Slīdēt</string>
     <string name="animations_slide_wave_label">Slīdošais vilnis</string>
-    <string name="animations_speed_subtitle">Visam šajā lapā, izņemot taustiņa nospiešanu, kas seko jūsu pirkstam</string>
     <string name="animations_speed_title">Animācijas ātrums</string>
     <string name="animations_spring_label">Atsperes palaide</string>
     <string name="animations_subtitle">Kā vārdi, taustiņi un paneļi pārvietojas</string>

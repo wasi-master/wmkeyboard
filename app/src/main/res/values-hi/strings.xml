@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">श्रिंक पॉप</string>
     <string name="animations_slide_label">स्लाइड</string>
     <string name="animations_slide_wave_label">स्लाइड वेव</string>
-    <string name="animations_speed_subtitle">इस पृष्ठ पर सब कुछ के लिए, सिवाय कुंजी दबाने के, जो आपकी उंगली का अनुसरण करती है</string>
     <string name="animations_speed_title">ऐनिमेशन गति</string>
     <string name="animations_spring_label">स्प्रिंग लॉन्च</string>
     <string name="animations_subtitle">शब्द, कुंजियाँ और पैनल कैसे आगे बढ़ते हैं</string>

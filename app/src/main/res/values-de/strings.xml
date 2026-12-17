@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Verkleinern und einblenden</string>
     <string name="animations_slide_label">Gleiten</string>
     <string name="animations_slide_wave_label">Gleitwelle</string>
-    <string name="animations_speed_subtitle">Für alles auf dieser Seite außer dem Tastendruck, der Ihrem Finger folgt</string>
     <string name="animations_speed_title">Animationsgeschwindigkeit</string>
     <string name="animations_spring_label">Feder-Start</string>
     <string name="animations_subtitle">Wie sich Wörter, Tasten und Panels bewegen</string>

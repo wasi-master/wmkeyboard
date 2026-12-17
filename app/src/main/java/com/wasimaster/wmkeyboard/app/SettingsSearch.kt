@@ -1258,7 +1258,7 @@ private fun SearchStrings.animationRows(): List<SettingsSearchEntry> {
         row(R.string.animations_opening_title, R.string.animations_opening_subtitle),
         row(R.string.animations_layers_title, R.string.animations_layers_subtitle),
         row(R.string.animations_panels_title, R.string.animations_panels_subtitle),
-        row(R.string.animations_speed_title, R.string.animations_speed_subtitle),
+        row(R.string.animations_speed_title, R.string.animations_speed_each_subtitle),
     )
 }
 

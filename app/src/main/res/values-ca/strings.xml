@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Encongiment emergent</string>
     <string name="animations_slide_label">Lliscar</string>
     <string name="animations_slide_wave_label">Ona lliscant</string>
-    <string name="animations_speed_subtitle">Per a tot el que hi ha en aquesta pàgina excepte la pulsació de tecla, que segueix el vostre dit</string>
     <string name="animations_speed_title">Velocitat de l\'animació</string>
     <string name="animations_spring_label">Llançament de ressort</string>
     <string name="animations_subtitle">Com es mouen les paraules, les tecles i els panells</string>

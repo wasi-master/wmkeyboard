@@ -592,7 +592,6 @@
     <string name="animations_shrink_pop_label">ചെറുതാക്കി പോപ്പ് ചെയ്യുക</string>
     <string name="animations_slide_label">സ്ലൈഡ് ചെയ്യുക</string>
     <string name="animations_slide_wave_label">സ്ലൈഡ് വേവ്</string>
-    <string name="animations_speed_subtitle">ഈ പേജിലെ എല്ലാറ്റിനും വേണ്ടിയുള്ളത്, നിങ്ങളുടെ വിരലിനെ പിന്തുടരുന്ന കീ പ്രസ്സ് ഒഴികെ</string>
     <string name="animations_speed_title">ആനിമേഷൻ വേഗത</string>
     <string name="animations_spring_label">സ്പ്രിംഗ് ലോഞ്ച്</string>
     <string name="animations_subtitle">വാക്കുകളും കികളും പാനലുകളും എങ്ങനെ നീങ്ങുന്നു</string>

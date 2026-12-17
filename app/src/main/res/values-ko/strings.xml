@@ -592,7 +592,6 @@
     <string name="animations_shrink_pop_label">축소 팝</string>
     <string name="animations_slide_label">슬라이드</string>
     <string name="animations_slide_wave_label">슬라이드 웨이브</string>
-    <string name="animations_speed_subtitle">손가락을 따르는 키 누름 애니메이션을 제외한 이 페이지의 모든 항목에 적용됩니다</string>
     <string name="animations_speed_title">애니메이션 속도</string>
     <string name="animations_spring_label">스프링 런치</string>
     <string name="animations_subtitle">단어, 키, 패널의 움직임</string>

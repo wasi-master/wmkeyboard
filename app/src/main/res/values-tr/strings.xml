@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Küçülerek belirme</string>
     <string name="animations_slide_label">Kaydır</string>
     <string name="animations_slide_wave_label">Kaydırma dalgası</string>
-    <string name="animations_speed_subtitle">Parmağınızı takip eden tuş basımı hariç bu sayfadaki her şey için</string>
     <string name="animations_speed_title">Animasyon hızı</string>
     <string name="animations_spring_label">Yaylı açılış</string>
     <string name="animations_subtitle">Kelimelerin, tuşların ve panellerin hareketi</string>

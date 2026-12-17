@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Зменшення та поява</string>
     <string name="animations_slide_label">Ковзання</string>
     <string name="animations_slide_wave_label">Хвилеподібне ковзання</string>
-    <string name="animations_speed_subtitle">Для всього на цій сторінці, крім натискання клавіші, яке слідкує за вашим пальцем</string>
     <string name="animations_speed_title">Швидкість анімації</string>
     <string name="animations_spring_label">Пружинний запуск</string>
     <string name="animations_subtitle">Як рухаються слова, клавіші та панелі</string>

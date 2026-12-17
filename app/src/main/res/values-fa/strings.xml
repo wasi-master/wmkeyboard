@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">کوچک شدن و ظاهر شدن</string>
     <string name="animations_slide_label">اسلایدی</string>
     <string name="animations_slide_wave_label">موج لغزان</string>
-    <string name="animations_speed_subtitle">برای همه‌چیز در این صفحه به جز فشرده شدن کلید که از انگشت شما پیروی می‌کند</string>
     <string name="animations_speed_title">سرعت اینیمیشن</string>
     <string name="animations_spring_label">راه‌اندازی فنری</string>
     <string name="animations_subtitle">نحوه حرکت کلمات، کلیدها و پنل‌ها</string>

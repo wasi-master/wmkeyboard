@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Efecto pop de reducción</string>
     <string name="animations_slide_label">Deslizar</string>
     <string name="animations_slide_wave_label">Ola deslizante</string>
-    <string name="animations_speed_subtitle">Para todo en esta página excepto la pulsación de tecla, que sigue a tu dedo</string>
     <string name="animations_speed_title">Velocidad de animación</string>
     <string name="animations_spring_label">Lanzamiento de resorte</string>
     <string name="animations_subtitle">C$mo se mueven las palabras, las teclas y los paneles</string>

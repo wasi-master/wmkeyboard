@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Micșorare pop</string>
     <string name="animations_slide_label">Diapozitiv</string>
     <string name="animations_slide_wave_label">Val glisant</string>
-    <string name="animations_speed_subtitle">Pentru tot ce este pe această pagină, cu excepția apăsării tastei, care urmărește degetul tău</string>
     <string name="animations_speed_title">Viteza animației</string>
     <string name="animations_spring_label">Lansare cu arc</string>
     <string name="animations_subtitle">Cum se mișcă cuvintele, tastele și panourile</string>

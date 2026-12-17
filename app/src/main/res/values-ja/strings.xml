@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">縮小ポップ</string>
     <string name="animations_slide_label">スライド</string>
     <string name="animations_slide_wave_label">スライドウェーブ</string>
-    <string name="animations_speed_subtitle">指の動きに追従するキー押下時を除く、このページ上のすべてのアニメーション</string>
     <string name="animations_speed_title">アニメーションの速度</string>
     <string name="animations_spring_label">スプリング起動</string>
     <string name="animations_subtitle">単語、キー、パネルの動き方</string>

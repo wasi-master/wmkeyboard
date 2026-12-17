@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -59,11 +60,12 @@ import kotlin.math.roundToInt
 internal const val ANIMATIONS_ROUTE = "appearance/animations"
 
 /**
- * Every optional animation of the keyboard, each a grid of tiles that play it.
- * A tap picks one and plays the page from its beginning, so what was picked is
- * seen at once. What is picked here plays through Reduce motion and a phone
- * set to remove animations (#1885), but the panels do not; the page says so,
- * and its tiles hold still like the rest of the settings.
+ * Every optional animation of the keyboard, each a grid of tiles that play it
+ * and a speed of its own. A tap picks one and plays that tile from its
+ * beginning, so what was picked is seen at once, and no other tile starts over
+ * (#1860). What is picked here plays through Reduce motion and a phone set to
+ * remove animations (#1885), but the panels do not; the page says so, and its
+ * tiles hold still like the rest of the settings until one is tapped.
  */
 @Composable
 internal fun AnimationsScreen(repository: SettingsRepository, settings: LiveSettings) {
@@ -79,7 +81,7 @@ internal fun AnimationsScreen(repository: SettingsRepository, settings: LiveSett
     } else if (systemStill) {
         StateBanner(text = stringResource(R.string.animations_held_system_body))
     }
-    val clock = rememberAnimationTileClock(animate = !reduced && !systemStill)
+    val animate = !reduced && !systemStill
     val scheme = MaterialTheme.colorScheme
     val colors = remember(scheme) {
         SwatchColors(
@@ -90,26 +92,26 @@ internal fun AnimationsScreen(repository: SettingsRepository, settings: LiveSett
         )
     }
     val update: ((AnimationSettings) -> AnimationSettings) -> Unit = { change ->
-        clock.replay()
         scope.launch { repository.updateAnimations(change) }
     }
-    AnimationsTypingGroup(settings, clock, colors, update)
-    AnimationsBoardGroup(settings, clock, colors, update) { on -> scope.launch { repository.setPanelMotion(on) } }
-    AnimationsSpeedGroup(settings, update)
+    AnimationsTypingGroup(settings, animate, colors, update)
+    AnimationsBoardGroup(settings, animate, colors, update) { on -> scope.launch { repository.setPanelMotion(on) } }
 }
 
 /** What moves while typing: the strip's words, the key, its bubble. */
 @Composable
 private fun AnimationsTypingGroup(
     settings: LiveSettings,
-    clock: AnimationTileClock,
+    animate: Boolean,
     colors: SwatchColors,
     update: ((AnimationSettings) -> AnimationSettings) -> Unit,
 ) {
     val pressPicked = settings.watch { it.accessibility.animations.keyPress != null }
+    val wordsPicked = settings.watch { it.accessibility.animations.suggestions != SuggestionMotion.OFF }
+    val popupPicked = settings.watch { it.accessibility.animations.keyPopup != KeyPopupMotion.OFF }
     SettingsGroup(stringResource(R.string.animations_typing_section_title)) {
         item {
-            val speed = settings.watch { it.accessibility.animations.speed }
+            val speed = settings.watch { it.accessibility.animations.suggestionsSpeed }
             val sample = stringResource(R.string.animations_suggestions_sample)
             val words = remember(sample) { sample.split(' ').filter { it.isNotBlank() }.take(3) }
             MotionPicker(
@@ -118,9 +120,18 @@ private fun AnimationsTypingGroup(
                 info = stringResource(R.string.animations_suggestions_info),
                 options = SuggestionMotion.entries,
                 selected = settings.watch { it.accessibility.animations.suggestions },
+                animate = animate,
                 label = { stringResource(suggestionMotionLabel(it)) },
-                tile = { SuggestionMotionTile(it, words, speed, clock, colors) },
+                tile = { option, clock -> SuggestionMotionTile(option, words, speed, clock, colors) },
             ) { picked -> update { it.copy(suggestions = picked) } }
+        }
+        dependsOn(wordsPicked) {
+            item {
+                AnimationSpeedSlider(
+                    settings.watch { it.accessibility.animations.suggestionsSpeed },
+                    SettingsDefaults.accessibility.animations.suggestionsSpeed,
+                ) { value -> update { it.copy(suggestionsSpeed = value) } }
+            }
         }
         item {
             val strength = settings.watch { it.accessibility.animations.keyPressStrength }
@@ -130,10 +141,11 @@ private fun AnimationsTypingGroup(
                 info = stringResource(R.string.animations_key_press_info),
                 options = listOf<KeyPressMotion?>(null) + KeyPressMotion.entries,
                 selected = settings.watch { it.accessibility.animations.keyPress },
+                animate = animate,
                 label = {
                     stringResource(if (it == null) R.string.animations_key_press_from_theme else keyPressMotionLabel(it))
                 },
-                tile = { KeyPressMotionTile(it, strength, clock, colors) },
+                tile = { option, clock -> KeyPressMotionTile(option, strength, clock, colors) },
             ) { picked -> update { it.copy(keyPress = picked) } }
         }
         dependsOn(pressPicked) {
@@ -149,16 +161,25 @@ private fun AnimationsTypingGroup(
             }
         }
         item {
-            val speed = settings.watch { it.accessibility.animations.speed }
+            val speed = settings.watch { it.accessibility.animations.keyPopupSpeed }
             MotionPicker(
                 R.string.animations_key_popup_title,
                 stringResource(R.string.animations_key_popup_subtitle),
                 info = stringResource(R.string.animations_key_popup_info),
                 options = KeyPopupMotion.entries,
                 selected = settings.watch { it.accessibility.animations.keyPopup },
+                animate = animate,
                 label = { stringResource(keyPopupMotionLabel(it)) },
-                tile = { KeyPopupMotionTile(it, speed, clock, colors) },
+                tile = { option, clock -> KeyPopupMotionTile(option, speed, clock, colors) },
             ) { picked -> update { it.copy(keyPopup = picked) } }
+        }
+        dependsOn(popupPicked) {
+            item {
+                AnimationSpeedSlider(
+                    settings.watch { it.accessibility.animations.keyPopupSpeed },
+                    SettingsDefaults.accessibility.animations.keyPopupSpeed,
+                ) { value -> update { it.copy(keyPopupSpeed = value) } }
+            }
         }
     }
 }
@@ -167,79 +188,108 @@ private fun AnimationsTypingGroup(
 @Composable
 private fun AnimationsBoardGroup(
     settings: LiveSettings,
-    clock: AnimationTileClock,
+    animate: Boolean,
     colors: SwatchColors,
     update: ((AnimationSettings) -> AnimationSettings) -> Unit,
     onPanelMotion: (Boolean) -> Unit,
 ) {
+    val openingPicked = settings.watch { it.accessibility.animations.opening != BoardMotion.OFF }
+    val layersPicked = settings.watch { it.accessibility.animations.layers != BoardMotion.OFF }
+    val panelsPicked = settings.watch { it.accessibility.panelMotion }
     SettingsGroup(stringResource(R.string.animations_board_section_title)) {
         item {
-            val speed = settings.watch { it.accessibility.animations.speed }
+            val speed = settings.watch { it.accessibility.animations.openingSpeed }
             MotionPicker(
                 R.string.animations_opening_title,
                 stringResource(R.string.animations_opening_subtitle),
                 info = stringResource(R.string.animations_opening_info),
                 options = OpeningMotions,
                 selected = settings.watch { it.accessibility.animations.opening },
+                animate = animate,
                 label = { stringResource(boardMotionLabel(it)) },
-                tile = { BoardMotionTile(it, opening = true, speed, clock, colors) },
+                tile = { option, clock -> BoardMotionTile(option, opening = true, speed, clock, colors) },
             ) { picked -> update { it.copy(opening = picked) } }
         }
+        dependsOn(openingPicked) {
+            item {
+                AnimationSpeedSlider(
+                    settings.watch { it.accessibility.animations.openingSpeed },
+                    SettingsDefaults.accessibility.animations.openingSpeed,
+                ) { value -> update { it.copy(openingSpeed = value) } }
+            }
+        }
         item {
-            val speed = settings.watch { it.accessibility.animations.speed }
+            val speed = settings.watch { it.accessibility.animations.layersSpeed }
             MotionPicker(
                 R.string.animations_layers_title,
                 stringResource(R.string.animations_layers_subtitle),
                 info = stringResource(R.string.animations_layers_info),
                 options = LayerMotions,
                 selected = settings.watch { it.accessibility.animations.layers },
+                animate = animate,
                 label = { stringResource(boardMotionLabel(it)) },
-                tile = { BoardMotionTile(it, opening = false, speed, clock, colors) },
+                tile = { option, clock -> BoardMotionTile(option, opening = false, speed, clock, colors) },
             ) { picked -> update { it.copy(layers = picked) } }
+        }
+        dependsOn(layersPicked) {
+            item {
+                AnimationSpeedSlider(
+                    settings.watch { it.accessibility.animations.layersSpeed },
+                    SettingsDefaults.accessibility.animations.layersSpeed,
+                ) { value -> update { it.copy(layersSpeed = value) } }
+            }
         }
         item {
             // Off is Accessibility's Animate panels, the switch panels have
             // always had, so the two can never disagree.
-            val speed = settings.watch { it.accessibility.animations.speed }
+            val speed = settings.watch { it.accessibility.animations.panelsSpeed }
             MotionPicker(
                 R.string.animations_panels_title,
                 stringResource(R.string.animations_panels_subtitle),
                 info = stringResource(R.string.animations_panels_info),
                 options = listOf<PanelMotionStyle?>(null) + PanelMotionStyle.entries,
                 selected = settings.watch { s -> s.accessibility.animations.panels.takeIf { s.accessibility.panelMotion } },
+                animate = animate,
                 label = { stringResource(if (it == null) CommonR.string.common_off else panelMotionLabel(it)) },
-                tile = { PanelMotionTile(it, speed, clock, colors) },
+                tile = { option, clock -> PanelMotionTile(option, speed, clock, colors) },
             ) { picked ->
                 onPanelMotion(picked != null)
                 update { if (picked == null) it else it.copy(panels = picked) }
             }
         }
-    }
-}
-
-@Composable
-private fun AnimationsSpeedGroup(
-    settings: LiveSettings,
-    update: ((AnimationSettings) -> AnimationSettings) -> Unit,
-) {
-    val format = stringResource(R.string.keypress_value_multiplier)
-    SettingsGroup {
-        item {
-            SliderSetting(
-                R.string.animations_speed_title,
-                subtitle = stringResource(R.string.animations_speed_subtitle),
-                value = settings.watch { it.accessibility.animations.speed },
-                range = AnimationSpeedRange,
-                display = { format.format(it) },
-                default = SettingsDefaults.accessibility.animations.speed,
-            ) { value -> update { it.copy(speed = (value * 20).roundToInt() / 20f) } }
+        dependsOn(panelsPicked) {
+            item {
+                AnimationSpeedSlider(
+                    settings.watch { it.accessibility.animations.panelsSpeed },
+                    SettingsDefaults.accessibility.animations.panelsSpeed,
+                ) { value -> update { it.copy(panelsSpeed = value) } }
+            }
         }
     }
 }
 
 /**
+ * The speed of the animation picked just above it. One each (#1860): 0.6.9
+ * had one for all of them, and each starts from that one.
+ */
+@Composable
+private fun AnimationSpeedSlider(value: Float, default: Float, onChange: (Float) -> Unit) {
+    val format = stringResource(R.string.keypress_value_multiplier)
+    SliderSetting(
+        R.string.animations_speed_title,
+        subtitle = stringResource(R.string.animations_speed_each_subtitle),
+        value = value,
+        range = AnimationSpeedRange,
+        display = { format.format(it) },
+        default = default,
+    ) { picked -> onChange((picked * 20).roundToInt() / 20f) }
+}
+
+/**
  * A row whose choices are a grid of moving tiles, the name of each under it.
  * As many across as fit with room for the name, and never fewer than two.
+ * Each tile has its own clock, playing while [animate]; a tap starts that one
+ * tile over, even when the rest hold still.
  */
 @Composable
 private fun <T> MotionPicker(
@@ -248,8 +298,9 @@ private fun <T> MotionPicker(
     info: String,
     options: List<T>,
     selected: T,
+    animate: Boolean,
     label: @Composable (T) -> String,
-    tile: @Composable (T) -> Unit,
+    tile: @Composable (T, AnimationTileClock) -> Unit,
     onPick: (T) -> Unit,
 ) {
     ControlSetting(title, subtitle = subtitle, info = info) {
@@ -259,12 +310,18 @@ private fun <T> MotionPicker(
                 for (row in options.chunked(across)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (option in row) {
-                            MotionTile(
-                                name = label(option),
-                                selected = option == selected,
-                                onClick = { onPick(option) },
-                                modifier = Modifier.weight(1f),
-                            ) { tile(option) }
+                            key(option) {
+                                val clock = rememberAnimationTileClock(animate)
+                                MotionTile(
+                                    name = label(option),
+                                    selected = option == selected,
+                                    onClick = {
+                                        clock.replay()
+                                        onPick(option)
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                ) { tile(option, clock) }
+                            }
                         }
                         repeat(across - row.size) { Spacer(Modifier.weight(1f)) }
                     }

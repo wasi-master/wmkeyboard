@@ -354,7 +354,7 @@ internal fun PanelMotionSlot(
     val second = rememberGraphicsLayer()
     val change = remember(panel) { slot.begin(panel, animate, look.panels, origins, arrayOf(first, second)) }
     LaunchedEffect(change) {
-        val speed = look.speed.coerceAtLeast(0.1f)
+        val speed = look.panelsSpeed.coerceAtLeast(0.1f)
         if (change.leave.value < 1f) {
             launch {
                 change.leave.animateTo(

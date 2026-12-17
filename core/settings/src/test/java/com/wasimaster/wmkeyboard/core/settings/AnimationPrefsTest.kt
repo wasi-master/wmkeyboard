@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.settings
 
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.wasimaster.wmkeyboard.core.theme.KeyPressMotion
@@ -26,7 +27,11 @@ class AnimationPrefsTest {
             keyPopup = KeyPopupMotion.ZOOM,
             layers = BoardMotion.WAVE,
             panels = PanelMotionStyle.FLIP,
-            speed = 1.5f,
+            suggestionsSpeed = 1.5f,
+            openingSpeed = 0.75f,
+            keyPopupSpeed = 2f,
+            layersSpeed = 0.5f,
+            panelsSpeed = 1.25f,
         )
         val prefs = mutablePreferencesOf()
         AnimationPrefs.update(prefs) { picked }
@@ -38,8 +43,23 @@ class AnimationPrefsTest {
     @Test
     fun `only what changed is written`() {
         val prefs = mutablePreferencesOf()
-        AnimationPrefs.update(prefs) { it.copy(speed = 2f) }
-        assertEquals(setOf("animation_speed"), prefs.asMap().keys.map { it.name }.toSet())
+        AnimationPrefs.update(prefs) { it.copy(openingSpeed = 2f) }
+        assertEquals(setOf("animation_opening_speed"), prefs.asMap().keys.map { it.name }.toSet())
+    }
+
+    /** #1860: 0.6.9 had one speed for all of them; each of the new ones starts from it, and moves on its own. */
+    @Test
+    fun `the one speed of before is where each speed starts`() {
+        val prefs = mutablePreferencesOf(floatPreferencesKey("animation_speed") to 1.5f)
+        val read = AnimationPrefs.read(prefs, defaults)
+        assertEquals(
+            listOf(1.5f, 1.5f, 1.5f, 1.5f, 1.5f),
+            listOf(read.suggestionsSpeed, read.openingSpeed, read.keyPopupSpeed, read.layersSpeed, read.panelsSpeed),
+        )
+        AnimationPrefs.update(prefs) { it.copy(layersSpeed = 0.5f) }
+        val after = AnimationPrefs.read(prefs, defaults)
+        assertEquals(0.5f, after.layersSpeed, 0f)
+        assertEquals(1.5f, after.openingSpeed, 0f)
     }
 
     @Test

@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Zsugorodó felbukkanás</string>
     <string name="animations_slide_label">Csúsztatás</string>
     <string name="animations_slide_wave_label">Csúszó hullám</string>
-    <string name="animations_speed_subtitle">Mindenhez ezen az oldalon, kivéve a gombnyomást, amely követi az ujját</string>
     <string name="animations_speed_title">Animáció sebessége</string>
     <string name="animations_spring_label">Rugós indítás</string>
     <string name="animations_subtitle">Hogyan mozognak a szavak, a billentyűk és a panelek</string>

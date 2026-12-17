@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Vähenev hüpik</string>
     <string name="animations_slide_label">Libista</string>
     <string name="animations_slide_wave_label">Libisev laine</string>
-    <string name="animations_speed_subtitle">Kogu selle lehe jaoks, välja arvatud klahvivajutus, mis järgib teie sõrme</string>
     <string name="animations_speed_title">Animatsiooni kiirus</string>
     <string name="animations_spring_label">Vedru käivitamine</string>
     <string name="animations_subtitle">Kuidas sõnad, klahvid ja paneelid liiguvad</string>

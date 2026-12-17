@@ -593,7 +593,6 @@
     <string name="animations_shrink_pop_label">Krympende pop</string>
     <string name="animations_slide_label">Skyv</string>
     <string name="animations_slide_wave_label">Skyvebølge</string>
-    <string name="animations_speed_subtitle">For alt på denne siden unntatt tastetrykket, som følger fingeren din</string>
     <string name="animations_speed_title">Animasjonshastighet</string>
     <string name="animations_spring_label">Fjær-lansering</string>
     <string name="animations_subtitle">Hvordan ord, taster og paneler beveger seg</string>

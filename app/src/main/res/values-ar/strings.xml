@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">تصغير الظهور</string>
     <string name="animations_slide_label">شريحة</string>
     <string name="animations_slide_wave_label">موجه الانزلاق</string>
-    <string name="animations_speed_subtitle">لكل شيء في هذه الصفحة عدا ضغطة المفتاح التي تتبع إصبعك</string>
     <string name="animations_speed_title">سرعة الرسوم المتحركة</string>
     <string name="animations_spring_label">إطلاق مرن</string>
     <string name="animations_subtitle">كيف تتحرك الكلمات والمفاتيح واللوحات</string>

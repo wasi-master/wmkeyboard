@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">சுருங்கி பாப் ஆகுதல்</string>
     <string name="animations_slide_label">ஸ்லைடு</string>
     <string name="animations_slide_wave_label">ஸ்லைடு அலை</string>
-    <string name="animations_speed_subtitle">விசை அழுத்தத்தைத் தவிர, இந்தப் பக்கத்தில் உள்ள அனைத்திற்கும், இது உங்கள் விரலைப் பின்தொடர்கிறது</string>
     <string name="animations_speed_title">அனிமேஷன் வேகம்</string>
     <string name="animations_spring_label">ஸ்பிரிங் துவக்கம்</string>
     <string name="animations_subtitle">சொற்கள், விசைகள் மற்றும் பலகைகள் எவ்வாறு நகர்கின்றன</string>

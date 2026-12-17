@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Свиване и изскачане</string>
     <string name="animations_slide_label">Плъзгане</string>
     <string name="animations_slide_wave_label">Плъзгаща се вълна</string>
-    <string name="animations_speed_subtitle">За всичко на тази страница с изключение на натискането на клавиш, което следва пръста ви</string>
     <string name="animations_speed_title">Скорост на анимацията</string>
     <string name="animations_spring_label">Пружинно стартиране</string>
     <string name="animations_subtitle">Как се движат думите, клавишите и панелите</string>

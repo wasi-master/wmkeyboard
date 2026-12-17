@@ -593,7 +593,6 @@
     <string name="animations_shrink_pop_label">Zmniejszające się wyskoczenie</string>
     <string name="animations_slide_label">Przesunięcie</string>
     <string name="animations_slide_wave_label">Przesuń falę</string>
-    <string name="animations_speed_subtitle">Dla wszystkiego na tej stronie z wyjątkiem naciśnięcia klawisza, które podąża za palcem</string>
     <string name="animations_speed_title">Szybkość animacji</string>
     <string name="animations_spring_label">Sprężynowe uruchomienie</string>
     <string name="animations_subtitle">Jak poruszają się słowa, klawisze i panele</string>

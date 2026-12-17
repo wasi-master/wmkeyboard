@@ -593,7 +593,6 @@
     <string name="animations_shrink_pop_label">Схлопывание</string>
     <string name="animations_slide_label">Слайд</string>
     <string name="animations_slide_wave_label">Сдвиг ведей</string>
-    <string name="animations_speed_subtitle">Для всего на этой странице, кроме нажатия клавиши, которое следует за вашим пальцем</string>
     <string name="animations_speed_title">Скорость анимации</string>
     <string name="animations_spring_label">Пружинный запуск</string>
     <string name="animations_subtitle">Как движутся слова, клавиши и панели</string>

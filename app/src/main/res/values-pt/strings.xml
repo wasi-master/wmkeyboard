@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Pop encolhido</string>
     <string name="animations_slide_label">Deslizar</string>
     <string name="animations_slide_wave_label">Onda deslizante</string>
-    <string name="animations_speed_subtitle">Para tudo nesta página, exceto a pressão da tecla, que segue o seu dedo</string>
     <string name="animations_speed_title">Velocidade da animação</string>
     <string name="animations_spring_label">Lançamento da mola</string>
     <string name="animations_subtitle">Como palavras, teclas e painéis se movem</string>

@@ -238,6 +238,16 @@ internal fun AppearanceSettings(
     }
 
     SettingsGroup {
+        // In the order of their names, which is how this list reads (#1860).
+        item(level = SettingLevel.STANDARD) {
+            NavRow(
+                R.string.animations_title,
+                stringResource(R.string.animations_subtitle),
+                route = ANIMATIONS_ROUTE,
+            ) {
+                onNavigate(ANIMATIONS_ROUTE)
+            }
+        }
         // The key rows have a page of their own (#1318), beside the toolbar's
         // and the toolbox's: nine sliders laid out here pushed those two doors
         // to the bottom of a long scroll.
@@ -277,15 +287,6 @@ internal fun AppearanceSettings(
                 route = "appearance/toolbox",
             ) {
                 onNavigate("appearance/toolbox")
-            }
-        }
-        item(level = SettingLevel.STANDARD) {
-            NavRow(
-                R.string.animations_title,
-                stringResource(R.string.animations_subtitle),
-                route = ANIMATIONS_ROUTE,
-            ) {
-                onNavigate(ANIMATIONS_ROUTE)
             }
         }
     }

@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">缩小弹出</string>
     <string name="animations_slide_label">滑动</string>
     <string name="animations_slide_wave_label">滑动波浪</string>
-    <string name="animations_speed_subtitle">适用于此页面上的所有内容，但按键按下除外（按键会跟随您的手指）</string>
     <string name="animations_speed_title">动画速度</string>
     <string name="animations_spring_label">弹簧启动</string>
     <string name="animations_subtitle">单词、按键和面板的移动方式</string>

@@ -39,8 +39,17 @@ data class AnimationSettings(
     val layers: BoardMotion = BoardMotion.OFF,
     /** How a panel opens while [AccessibilitySettings.panelMotion] is on. */
     val panels: PanelMotionStyle = PanelMotionStyle.GROW,
-    /** How fast all of the above run but the key press, which follows the finger. */
-    val speed: Float = 1f,
+    /**
+     * How fast each of them runs, as a multiple of its own pace, in
+     * [AnimationSpeedRange]. One each (#1860): a quick suggestion and a slow
+     * opening are both reasonable. The key press has none; it follows the
+     * finger.
+     */
+    val suggestionsSpeed: Float = 1f,
+    val openingSpeed: Float = 1f,
+    val keyPopupSpeed: Float = 1f,
+    val layersSpeed: Float = 1f,
+    val panelsSpeed: Float = 1f,
 )
 
 /**
@@ -60,22 +69,22 @@ fun AnimationSettings.stilled(): AnimationSettings = copy(
 enum class SuggestionMotion {
     OFF,
 
-    /** The words rise and fall once, one after the other. */
+    /** Each word grows in from a little small and a little low, fading in, one after the other. */
     WAVE,
 
-    /** Each word drops in and bounces twice. */
+    /** Each word drops in from above, dips past its place and settles. */
     BOUNCE,
 
-    /** Each word starts large and settles. */
+    /** Each word grows from small, a little past its size, and settles. */
     SHRINK_POP,
 
-    /** Each word springs up from half its size. */
+    /** Each word shrinks from large, a little under its size, and settles. */
     ZOOM_POP,
 
-    /** Each word rocks from side to side. */
+    /** Each word swings upright from a tilt, the words beside it tilted the other way. */
     WOBBLE,
 
-    /** The words slide in from the side, one after the other. */
+    /** The words slide in from the side as they fade in, one after the other. */
     SLIDE_WAVE,
 }
 
@@ -83,43 +92,43 @@ enum class SuggestionMotion {
 enum class BoardMotion {
     OFF,
 
-    /** The keys spring up from below, the middle first. */
+    /** The keys rise from below as they grow, the bottom row first. */
     SPRING,
 
-    /** The keys turn upright one column after the other. */
+    /** The keys turn over into place in a wave from the top left. */
     DOMINO,
 
-    /** The keys pop up in a ring that runs out from the middle. */
+    /** The keys are thrown out from the middle to their places. */
     SHOCKWAVE,
 
-    /** The rows come in one after the other, from the top. */
+    /** The rows rise into place one after the other. */
     ROWS,
 
-    /** The board opens from its middle to both sides. */
+    /** The two halves of the board close in from the sides. */
     CURTAIN,
 
-    /** The rows fold down one after the other. */
+    /** The board unfolds upright from lying flat. */
     ORIGAMI,
 
-    /** The keys fall into place, each column in its own time. */
+    /** The keys drop in from above, each column in its own time. */
     RAIN,
 
-    /** The keys grow, the middle first. */
+    /** The keys grow out from the middle of the board, the middle first. */
     CENTER_OUT,
 
-    /** Every key turns over. */
+    /** The rows flip up into place, the bottom row first. */
     FLIP,
 
-    /** The keys rise and fall once, left to right. */
+    /** The keys rise into place as they fade in, in a wave from the top left. */
     WAVE,
 
-    /** [WAVE], with each key growing as it rises. */
+    /** [WAVE], with each key growing as it comes in. */
     WAVE_ZOOM,
 
-    /** The rows slide in from alternate sides. */
+    /** The rows slide in from the side one after the other. */
     SWEEP,
 
-    /** The whole board grows into place. */
+    /** The whole board grows into place from a little under its size. */
     ZOOM,
 
     /** The whole board slides up into place. */
@@ -197,7 +206,7 @@ enum class PanelMotionStyle {
 /** [AnimationSettings.keyPressStrength]'s reach. */
 val KeyPressStrengthRange: ClosedFloatingPointRange<Float> = 0.1f..1f
 
-/** [AnimationSettings.speed]'s reach, as a multiple. */
+/** The reach of each of [AnimationSettings]' speeds, as a multiple. */
 val AnimationSpeedRange: ClosedFloatingPointRange<Float> = 0.5f..2f
 
 /**
@@ -213,19 +222,33 @@ internal object AnimationPrefs {
     private val KEY_POPUP = stringPreferencesKey("animation_key_popup")
     private val LAYERS = stringPreferencesKey("animation_layers")
     private val PANELS = stringPreferencesKey("animation_panels")
+
+    /** The one speed 0.6.9 had for all of them: what each reads until it has its own. */
     private val SPEED = floatPreferencesKey("animation_speed")
+    private val SUGGESTIONS_SPEED = floatPreferencesKey("animation_suggestions_speed")
+    private val OPENING_SPEED = floatPreferencesKey("animation_opening_speed")
+    private val KEY_POPUP_SPEED = floatPreferencesKey("animation_key_popup_speed")
+    private val LAYERS_SPEED = floatPreferencesKey("animation_layers_speed")
+    private val PANELS_SPEED = floatPreferencesKey("animation_panels_speed")
 
     /** What is stored, with [defaults] for what is not or no longer means anything. */
-    fun read(p: Preferences, defaults: AnimationSettings): AnimationSettings = AnimationSettings(
-        suggestions = entry(p[SUGGESTIONS], SuggestionMotion.entries) ?: defaults.suggestions,
-        opening = entry(p[OPENING], OpeningMotions) ?: defaults.opening,
-        keyPress = keyPressMotionOrNull(p[KEY_PRESS]) ?: defaults.keyPress,
-        keyPressStrength = within(p[KEY_PRESS_STRENGTH], KeyPressStrengthRange) ?: defaults.keyPressStrength,
-        keyPopup = entry(p[KEY_POPUP], KeyPopupMotion.entries) ?: defaults.keyPopup,
-        layers = entry(p[LAYERS], LayerMotions) ?: defaults.layers,
-        panels = entry(p[PANELS], PanelMotionStyle.entries) ?: defaults.panels,
-        speed = within(p[SPEED], AnimationSpeedRange) ?: defaults.speed,
-    )
+    fun read(p: Preferences, defaults: AnimationSettings): AnimationSettings {
+        val shared = within(p[SPEED], AnimationSpeedRange)
+        return AnimationSettings(
+            suggestions = entry(p[SUGGESTIONS], SuggestionMotion.entries) ?: defaults.suggestions,
+            opening = entry(p[OPENING], OpeningMotions) ?: defaults.opening,
+            keyPress = keyPressMotionOrNull(p[KEY_PRESS]) ?: defaults.keyPress,
+            keyPressStrength = within(p[KEY_PRESS_STRENGTH], KeyPressStrengthRange) ?: defaults.keyPressStrength,
+            keyPopup = entry(p[KEY_POPUP], KeyPopupMotion.entries) ?: defaults.keyPopup,
+            layers = entry(p[LAYERS], LayerMotions) ?: defaults.layers,
+            panels = entry(p[PANELS], PanelMotionStyle.entries) ?: defaults.panels,
+            suggestionsSpeed = within(p[SUGGESTIONS_SPEED], AnimationSpeedRange) ?: shared ?: defaults.suggestionsSpeed,
+            openingSpeed = within(p[OPENING_SPEED], AnimationSpeedRange) ?: shared ?: defaults.openingSpeed,
+            keyPopupSpeed = within(p[KEY_POPUP_SPEED], AnimationSpeedRange) ?: shared ?: defaults.keyPopupSpeed,
+            layersSpeed = within(p[LAYERS_SPEED], AnimationSpeedRange) ?: shared ?: defaults.layersSpeed,
+            panelsSpeed = within(p[PANELS_SPEED], AnimationSpeedRange) ?: shared ?: defaults.panelsSpeed,
+        )
+    }
 
     /**
      * Stores what [change] makes of the stored settings. Only what it changed
@@ -246,7 +269,15 @@ internal object AnimationPrefs {
         if (new.keyPopup != old.keyPopup) p[KEY_POPUP] = new.keyPopup.name
         if (new.layers != old.layers) p[LAYERS] = new.layers.name
         if (new.panels != old.panels) p[PANELS] = new.panels.name
-        if (new.speed != old.speed) p[SPEED] = new.speed.coerceIn(AnimationSpeedRange)
+        speed(p, SUGGESTIONS_SPEED, old.suggestionsSpeed, new.suggestionsSpeed)
+        speed(p, OPENING_SPEED, old.openingSpeed, new.openingSpeed)
+        speed(p, KEY_POPUP_SPEED, old.keyPopupSpeed, new.keyPopupSpeed)
+        speed(p, LAYERS_SPEED, old.layersSpeed, new.layersSpeed)
+        speed(p, PANELS_SPEED, old.panelsSpeed, new.panelsSpeed)
+    }
+
+    private fun speed(p: MutablePreferences, key: Preferences.Key<Float>, old: Float, new: Float) {
+        if (new != old) p[key] = new.coerceIn(AnimationSpeedRange)
     }
 
     private fun <T : Enum<T>> entry(name: String?, offered: List<T>): T? =

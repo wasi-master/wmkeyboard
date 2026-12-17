@@ -45,7 +45,7 @@
     <string name="animations_panels_info">\"Grow\" opens a panel out of the button you tapped and folds it back into the button when you close it. \"Off\" is the same as turning off \"Animate panels\" under Accessibility.</string>
 
     <string name="animations_speed_title">Animation speed</string>
-    <string name="animations_speed_subtitle">For everything on this page but the key press, which follows your finger</string>
+    <string name="animations_speed_each_subtitle">How fast the animation picked above plays</string>
 
     <!-- Names of the animations, each under its small moving preview. One or two words. -->
     <string name="animations_wave_label">Soft wave</string>

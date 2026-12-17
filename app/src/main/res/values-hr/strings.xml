@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Smanjivanje s iskakanjem</string>
     <string name="animations_slide_label">Klizanje</string>
     <string name="animations_slide_wave_label">Klizeći val</string>
-    <string name="animations_speed_subtitle">Za sve na ovoj stranici osim pritiska tipke, koji prati vaš prst</string>
     <string name="animations_speed_title">Brzina animacije</string>
     <string name="animations_spring_label">Opružno pokretanje</string>
     <string name="animations_subtitle">Kako se riječi, tipke i ploče kreću</string>

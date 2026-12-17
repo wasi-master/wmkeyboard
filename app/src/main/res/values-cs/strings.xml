@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Zmenšit vyskakovací okno</string>
     <string name="animations_slide_label">Posunout</string>
     <string name="animations_slide_wave_label">Posuvná vlna</string>
-    <string name="animations_speed_subtitle">Pro všechno na této stránce kromě stisknutí klávesy, které následuje váš prst</string>
     <string name="animations_speed_title">Rychlost animací</string>
     <string name="animations_spring_label">Pružinové spuštění</string>
     <string name="animations_subtitle">Jak se pohybují slova, klávesy a panely</string>

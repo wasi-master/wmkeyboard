@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Krymp pop</string>
     <string name="animations_slide_label">Skub</string>
     <string name="animations_slide_wave_label">Glidende bølge</string>
-    <string name="animations_speed_subtitle">For alt på denne side undtagen tastetrykket, som følger din finger</string>
     <string name="animations_speed_title">Animationshastighed</string>
     <string name="animations_spring_label">Fjederstart</string>
     <string name="animations_subtitle">Hvordan ord, taster og paneler bevæger sig</string>

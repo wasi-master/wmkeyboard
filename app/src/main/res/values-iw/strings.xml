@@ -590,7 +590,6 @@
     <string name="animations_shrink_pop_label">כיווץ והופעה</string>
     <string name="animations_slide_label">החלקה</string>
     <string name="animations_slide_wave_label">גל החלקה</string>
-    <string name="animations_speed_subtitle">עבור כל דבר בעמוד זה פרט ללחיצת המקש, אשר עוקבת אחר האצבע שלך</string>
     <string name="animations_spring_label">קפיץ</string>
     <string name="animations_subtitle">כיצד מילים, מקשים ולוחות זזים</string>
     <string name="animations_suggestions_info">מופעל על כל מילה ברצועת ההצעות כשהיא משתנה, מילה אחת רגע אחרי השנייה. מילה שנשארת אותו הדבר נשארת במקומה. באפשרותך להקיש על מילה בזמן שהיא זזה.</string>

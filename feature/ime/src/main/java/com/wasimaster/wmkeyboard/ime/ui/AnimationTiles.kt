@@ -51,44 +51,57 @@ import kotlin.math.cos
  * The small moving tiles of Appearance > Animations: each plays one of the
  * optional animations (#1860) on a toy keyboard, through the arithmetic the
  * keyboard itself plays it with ([KeyPose], [wordPose], [popupPose] and
- * [panelPose]), at the speed it will run at.
+ * [panelPose]), at the speed it will run at. The opening plays without the
+ * moment it holds on the keyboard, which is there for the window's own slide.
  */
 
 /**
- * The one clock a page of tiles shares: it plays every tile once, rests, and
- * plays them again. Between plays it asks for no frames, and a tile reads it
- * only while drawing, so a page of them costs little more than its drawing.
+ * One tile's clock: it plays the tile once, rests, and plays it again. Each
+ * tile has its own, so a tap starts that tile over and no other (#1860).
+ * Between plays it asks for no frames, and a tile reads it only while
+ * drawing, so a page of them costs little more than its drawing.
  */
 @Stable
 class AnimationTileClock internal constructor() {
     /** Since this play began; far past the end of everything while it rests. */
     internal var ms by mutableFloatStateOf(RESTING_MS)
 
-    /** Whether the tiles hold a picture instead of playing. */
+    /** Whether the tile holds a picture instead of playing. */
     internal var still by mutableStateOf(false)
     internal var plays by mutableIntStateOf(0)
 
-    /** Plays the tiles from their beginning now, for a tile that was just tapped. */
+    /** Plays the tile from its beginning now, for a tile that was just tapped. */
     fun replay() {
         plays++
     }
 }
 
-/** An [AnimationTileClock], running while [animate] and holding the tiles still otherwise. */
+/**
+ * An [AnimationTileClock], running while [animate]. Otherwise it holds the
+ * tile still, and a tap ([AnimationTileClock.replay]) plays it once: that is
+ * a motion asked for.
+ */
 @Composable
 fun rememberAnimationTileClock(animate: Boolean): AnimationTileClock {
     val clock = remember { AnimationTileClock() }
     LaunchedEffect(clock, animate) {
         clock.still = !animate
         clock.ms = RESTING_MS
-        if (!animate) return@LaunchedEffect
-        snapshotFlow { clock.plays }.collectLatest {
-            while (true) {
-                val from = withFrameMillis { it }
-                clock.ms = 0f
-                while (clock.ms < PLAY_MS) withFrameMillis { clock.ms = (it - from).toFloat() }
+        val tapped = clock.plays
+        snapshotFlow { clock.plays }.collectLatest { plays ->
+            if (!animate && plays == tapped) return@collectLatest
+            try {
+                do {
+                    clock.still = false
+                    val from = withFrameMillis { it }
+                    clock.ms = 0f
+                    while (clock.ms < PLAY_MS) withFrameMillis { clock.ms = (it - from).toFloat() }
+                    clock.ms = RESTING_MS
+                    if (animate) delay(REST_BETWEEN_MS)
+                } while (animate)
+            } finally {
                 clock.ms = RESTING_MS
-                delay(REST_BETWEEN_MS)
+                clock.still = !animate
             }
         }
     }
@@ -115,12 +128,15 @@ fun BoardMotionTile(
     colors: SwatchColors,
     modifier: Modifier = Modifier,
 ) {
-    val duration = if (opening) openingMs(style) else layerMs(style)
+    val duration = boardMotionMs(style, opening)
     val pose = remember { KeyPose() }
     TileFrame(colors, modifier) {
         Canvas(Modifier.matchParentSize()) {
-            val t = clock.along(duration, speed)
-            toyBoard { key, accented -> drawToyKey(key, accented, colors, pose, style, t, boardRect()) }
+            // The motion's own milliseconds, as the keyboard counts them.
+            val ms = clock.along(duration, speed) * duration
+            // A dp here is smaller than on the keyboard, as the board is.
+            val dp = density * TOY_SCALE
+            toyBoard { key, accented -> drawToyKey(key, accented, colors, pose, style, ms, opening, boardRect(), dp) }
         }
     }
 }
@@ -149,7 +165,7 @@ fun SuggestionMotionTile(
                     maxLines = 1,
                     softWrap = false,
                     modifier = Modifier.graphicsLayer {
-                        wordPose(style, clock.along(WORD_MS, speed, index * WORD_STAGGER_MS))
+                        wordPose(style, clock.along(wordMs(style), speed, wordWaitMs(index)), index)
                     },
                 )
             }
@@ -237,7 +253,9 @@ fun PanelMotionTile(
     val pose = remember { KeyPose() }
     TileFrame(colors, modifier) {
         Canvas(Modifier.matchParentSize()) {
-            toyBoard { key, accented -> drawToyKey(key, accented, colors, pose, BoardMotion.OFF, 1f, boardRect()) }
+            toyBoard { key, accented ->
+                drawToyKey(key, accented, colors, pose, BoardMotion.OFF, 0f, opening = false, boardRect(), density)
+            }
         }
         Box(
             Modifier
@@ -312,19 +330,19 @@ private fun DrawScope.drawToyKey(
     colors: SwatchColors,
     pose: KeyPose,
     style: BoardMotion,
-    t: Float,
+    ms: Float,
+    opening: Boolean,
     board: Rect,
+    dp: Float,
 ) {
-    pose.set(style, t, key, board)
+    pose.set(style, ms, opening, key, board, dp)
     if (pose.alpha <= 0f) return
+    val pivot = Offset(key.left + key.width * pose.pivotX, key.top + key.height * pose.pivotY)
     withTransform({
         translate(pose.shiftX, pose.shiftY)
+        if (pose.turnZ != 0f) rotate(pose.turnZ, pivot)
         // Flat, a key turned away from the eye is a narrower key.
-        scale(
-            pose.scaleX * narrowed(pose.turnY),
-            pose.scaleY * narrowed(pose.turnX),
-            Offset(key.left + key.width * pose.pivotX, key.top + key.height * pose.pivotY),
-        )
+        scale(pose.scaleX * narrowed(pose.turnY), pose.scaleY * narrowed(pose.turnX), pivot)
     }) {
         drawRoundRect(
             Color((if (accented) colors.accent else colors.key).toInt()),
@@ -335,6 +353,9 @@ private fun DrawScope.drawToyKey(
         )
     }
 }
+
+/** How much smaller the toy board is than a keyboard, for the distances its keys move. */
+private const val TOY_SCALE = 0.35f
 
 private fun narrowed(degrees: Float): Float = if (degrees == 0f) 1f else cos(degrees * PI.toFloat() / 180f)
 

@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">ป๊อปอัปแบบย่อ</string>
     <string name="animations_slide_label">สไลด์</string>
     <string name="animations_slide_wave_label">คลื่นเลื่อน</string>
-    <string name="animations_speed_subtitle">สำหรับทุกอย่างในหน้านี้ ยกเว้นการกดแป้นซึ่งจะเคลื่อนตามนิ้วของคุณ</string>
     <string name="animations_speed_title">ความเร็วภาพเคลื่อนไหว</string>
     <string name="animations_spring_label">เปิดใช้งานแบบสปริง</string>
     <string name="animations_subtitle">การเคลื่อนไหวของคำ ปุ่ม และแผง</string>

@@ -31,15 +31,22 @@ class AnimationPosesTest {
     }
 
     private fun KeyPose.atRest() = alpha == 1f && scaleX == 1f && scaleY == 1f && shiftX == 0f && shiftY == 0f &&
-        turnX == 0f && turnY == 0f
+        turnX == 0f && turnY == 0f && turnZ == 0f
+
+    /** A dp, in the units of [board]: a phone of 3x density. */
+    private val dp = 3f
+
+    /** Every motion, played as the keyboard opens and as it changes layer. */
+    private val plays = BoardMotion.entries.flatMap { style -> listOf(style to true, style to false) }
 
     @Test
     fun `every key is at rest when its motion is over`() {
         val pose = KeyPose()
-        for (style in BoardMotion.entries) {
+        for ((style, opening) in plays) {
+            val end = boardMotionMs(style, opening).toFloat()
             for (key in keys) {
-                pose.set(style, 1f, key, board)
-                assertTrue("$style leaves $key out of place", pose.atRest())
+                pose.set(style, end, opening, key, board, dp)
+                assertTrue("$style ($opening) leaves $key out of place", pose.atRest())
             }
         }
     }
@@ -47,13 +54,16 @@ class AnimationPosesTest {
     @Test
     fun `no key jumps as its motion ends`() {
         val pose = KeyPose()
-        for (style in BoardMotion.entries) {
+        for ((style, opening) in plays) {
+            val late = boardMotionMs(style, opening) * 0.999f
             for (key in keys) {
-                pose.set(style, 0.999f, key, board)
-                assertTrue("$style jumps by ${pose.shiftX}, ${pose.shiftY}", maxOf(pose.shiftX, -pose.shiftX) < 5f)
-                assertTrue("$style jumps by ${pose.shiftX}, ${pose.shiftY}", maxOf(pose.shiftY, -pose.shiftY) < 5f)
-                assertEquals("$style", 1f, pose.alpha, 0.02f)
-                assertEquals("$style", 1f, pose.scaleX, 0.02f)
+                pose.set(style, late, opening, key, board, dp)
+                val what = "$style ($opening) jumps by ${pose.shiftX}, ${pose.shiftY}"
+                assertTrue(what, maxOf(pose.shiftX, -pose.shiftX) < 5f)
+                assertTrue(what, maxOf(pose.shiftY, -pose.shiftY) < 5f)
+                assertEquals("$style ($opening)", 1f, pose.alpha, 0.02f)
+                assertEquals("$style ($opening)", 1f, pose.scaleX, 0.02f)
+                assertEquals("$style ($opening)", 1f, pose.scaleY, 0.02f)
             }
         }
     }
@@ -61,25 +71,60 @@ class AnimationPosesTest {
     @Test
     fun `nothing on the way is out of the numbers a layer takes`() {
         val pose = KeyPose()
-        for (style in BoardMotion.entries) {
+        for ((style, opening) in plays) {
+            val end = boardMotionMs(style, opening).toFloat()
             for (step in 0..50) {
                 for (key in keys) {
-                    pose.set(style, step / 50f, key, board)
-                    assertTrue("$style", pose.alpha in 0f..1f && pose.scaleX >= 0f && pose.shiftX.isFinite())
-                    assertTrue("$style", pose.shiftY.isFinite() && pose.turnX.isFinite() && pose.turnY.isFinite())
+                    pose.set(style, end * step / 50f, opening, key, board, dp)
+                    assertTrue("$style", pose.alpha in 0f..1f && pose.scaleX >= 0f && pose.scaleY >= 0f)
+                    assertTrue("$style", pose.shiftX.isFinite() && pose.shiftY.isFinite())
+                    assertTrue("$style", pose.turnX.isFinite() && pose.turnY.isFinite() && pose.turnZ.isFinite())
                 }
+            }
+        }
+    }
+
+    /** Every motion brings the keys in from somewhere: none of them is at its place as it starts. */
+    @Test
+    fun `no key starts at rest`() {
+        val pose = KeyPose()
+        for ((style, opening) in plays) {
+            if (style == BoardMotion.OFF) continue
+            for (key in keys) {
+                pose.set(style, 0f, opening, key, board, dp)
+                assertFalse("$style ($opening) starts $key at its place", pose.atRest())
             }
         }
     }
 
     /** Before the grid is laid out a key has no place to move from, and must not flash at its own. */
     @Test
-    fun `a key with no place yet is out of sight, unless its motion starts with it there`() {
+    fun `a key with no place yet is out of sight`() {
         val pose = KeyPose()
-        pose.set(BoardMotion.SPRING, 0f, Rect.Zero, Rect.Zero)
-        assertEquals(0f, pose.alpha, 0f)
-        pose.set(BoardMotion.WAVE, 0f, Rect.Zero, Rect.Zero)
-        assertTrue(pose.atRest())
+        for ((style, opening) in plays) {
+            if (style == BoardMotion.OFF) continue
+            pose.set(style, 0f, opening, Rect.Zero, Rect.Zero, dp)
+            assertEquals("$style", 0f, pose.alpha, 0f)
+        }
+    }
+
+    /** #1860: the overshoot curves pass their mark and come back, which is what keeps them from looking mechanical. */
+    @Test
+    fun `the curves are at their ends at 0 and 1, and the overshoot passes its mark`() {
+        assertEquals(0f, overshootOut(0f, 2f), 0f)
+        assertEquals(1f, overshootOut(1f, 2f), 0f)
+        assertTrue((1..99).any { overshootOut(it / 100f, 2f) > 1.05f })
+        assertEquals(0f, springAt(0f, 0.8f, 500f), 0f)
+        assertEquals(1f, springAt(2000f, 0.8f, 500f), 0.001f)
+        assertEquals(1f, quintOut(1f), 0f)
+    }
+
+    /** #1860: one word's wait does not grow without end along a long strip. */
+    @Test
+    fun `the words wait a moment each, the first four`() {
+        assertEquals(0, wordWaitMs(0))
+        assertTrue(wordWaitMs(1) > 0)
+        assertEquals(wordWaitMs(3), wordWaitMs(9))
     }
 
     @Test

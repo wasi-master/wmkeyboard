@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Riduci comparsa</string>
     <string name="animations_slide_label">Scorri</string>
     <string name="animations_slide_wave_label">Ondata a scorrimento</string>
-    <string name="animations_speed_subtitle">Per tutto in questa pagina tranne la pressione dei tasti, che segue il tuo dito</string>
     <string name="animations_speed_title">Velocità animazione</string>
     <string name="animations_spring_label">Avvio a molla</string>
     <string name="animations_subtitle">Come si muovono parole, tasti e pannelli</string>

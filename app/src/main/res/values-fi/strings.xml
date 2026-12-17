@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Pienenevä pomppaus</string>
     <string name="animations_slide_label">Liu\'utus</string>
     <string name="animations_slide_wave_label">Liukuaalto</string>
-    <string name="animations_speed_subtitle">Kaikelle tällä sivulla paitsi sormea seuraavalle näppäinpainallukselle</string>
     <string name="animations_speed_title">Animaation nopeus</string>
     <string name="animations_spring_label">Jousikäynnistys</string>
     <string name="animations_subtitle">Miten sanat, näppäimet ja paneelit liikkuvat</string>

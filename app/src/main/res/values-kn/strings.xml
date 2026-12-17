@@ -591,7 +591,6 @@
     <string name="animations_shrink_pop_label">ಕುಗ್ಗಿಸಿ ಪಾಪ್ ಮಾಡಿ</string>
     <string name="animations_slide_label">ಸ್ಲೈಡ್</string>
     <string name="animations_slide_wave_label">ಸ್ಲೈಲ್ ವೇವ್</string>
-    <string name="animations_speed_subtitle">ಈ ಪುಟದಲ್ಲಿನ ಪ್ರತಿಯೊಂದಕ್ಕೂ ಕೀ ಒತ್ತುವುದನ್ನು ಹೊರತುಪಡಿಸಿ, ಇದು ನಿಮ್ಮ ಬೆರಳನ್ನು ಅನುಸರಿಸುತ್ತದೆ</string>
     <string name="animations_speed_title">ಅನಿಮೇಷನ್ ವೇಗ</string>
     <string name="animations_spring_label">ಸ್ಪ್ರಿಂಗ್ ಲಾಂಚ್</string>
     <string name="animations_subtitle">word, keys and panels movement</string>

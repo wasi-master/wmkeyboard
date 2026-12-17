@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Pop de réduction</string>
     <string name="animations_slide_label">Diapositive</string>
     <string name="animations_slide_wave_label">Onde de glissement</string>
-    <string name="animations_speed_subtitle">Pour tout sur cette page sauf la pression de touche, qui suit votre doigt</string>
     <string name="animations_speed_title">Vitesse d\'animation</string>
     <string name="animations_spring_label">Lancement élastique</string>
     <string name="animations_subtitle">Comment les mots, les touches et les panneaux se déplacent</string>

@@ -34,8 +34,9 @@ import kotlinx.coroutines.flow.collectLatest
  * drawn and recomposes nothing; and each adds no modifier, no state and no
  * clock at all while it is off, which is how every one of them ships.
  *
- * They arrive through [KbMotion.animations], which is all off under reduce
- * motion, power saving and a phone set to remove animations.
+ * They arrive through [KbMotion.animations]. What the user picked plays
+ * through reduce motion and a phone set to remove animations (#1885); power
+ * saving's Drop animations turns them off.
  */
 
 // ---- the keys ------------------------------------------------------------------
@@ -74,19 +75,32 @@ internal object KeyboardArrivals {
 /** Long enough for the first keyboard of a process, which composes after its window is up. */
 private const val ARRIVAL_FRESH_MS = 1500L
 
-/** The key grid's motion on screen: which one, and how far along. Null where neither is picked. */
+/**
+ * The key grid's motion on screen: which one, and how far along. Kept for as
+ * long as either motion is picked, a change of pick only telling it the new
+ * one ([configure]): a new state would be a new local under every key, and
+ * the whole grid composed again on the next frame, which on a keyboard just
+ * coming up is the frame the opening starts on (#1860).
+ */
 @Stable
-internal class BoardMotionState(
-    private val opening: BoardMotion,
-    private val layers: BoardMotion,
-    private val speed: Float,
-) {
-    private var progress by mutableFloatStateOf(1f)
+internal class BoardMotionState {
+    private var opening = BoardMotion.OFF
+    private var layers = BoardMotion.OFF
+    private var openingSpeed = 1f
+    private var layersSpeed = 1f
+
+    /**
+     * How far into the motion running now, at its own pace; below zero while
+     * it holds its first frame, and at [totalMs] once it is over.
+     */
+    private var ms by mutableFloatStateOf(0f)
+    private var totalMs = 0f
+    private var speed = 1f
 
     /** The grid's rectangle in root, the space the keys report theirs in. */
     private var board by mutableStateOf(Rect.Zero)
     private var style = BoardMotion.OFF
-    private var durationMs = 0f
+    private var opensNow = false
     private var run = 0
 
     private var shownLayout: String? = null
@@ -96,21 +110,41 @@ internal class BoardMotionState(
 
     val opens: Boolean get() = opening != BoardMotion.OFF
 
+    fun configure(opening: BoardMotion, layers: BoardMotion, openingSpeed: Float, layersSpeed: Float) {
+        this.opening = opening
+        this.layers = layers
+        this.openingSpeed = openingSpeed.coerceAtLeast(0.1f)
+        this.layersSpeed = layersSpeed.coerceAtLeast(0.1f)
+    }
+
     fun placed(bounds: Rect) {
         board = bounds
     }
 
-    /** Sets the keys to the first frame of [next], and returns the run for [play] to drive. */
-    private fun start(next: BoardMotion, ms: Int): Int {
+    /**
+     * Sets the keys to the first frame of [next], held there for [holdMs] at
+     * its own pace, and returns the run for [play] to drive.
+     */
+    private fun start(next: BoardMotion, opening: Boolean, pace: Float, holdMs: Float): Int {
         style = next
-        durationMs = ms / speed.coerceAtLeast(0.1f)
-        progress = 0f
+        opensNow = opening
+        speed = pace
+        totalMs = boardMotionMs(next, opening).toFloat()
+        ms = -holdMs
         return ++run
     }
 
-    /** The keyboard came up: the run that plays it, or null when there is none to play. */
+    /**
+     * The keyboard came up: the run that plays it, or null when there is none
+     * to play. It holds its first frame a moment: the window slides up by
+     * itself as it opens, and keys flying in under that slide are a blur.
+     */
     fun open(): Int? {
-        val started = if (opens && KeyboardArrivals.pending()) start(opening, openingMs(opening)) else null
+        val started = if (opens && KeyboardArrivals.pending()) {
+            start(opening, opening = true, pace = openingSpeed, holdMs = OPEN_HOLD_MS)
+        } else {
+            null
+        }
         KeyboardArrivals.take()
         return started
     }
@@ -127,25 +161,34 @@ internal class BoardMotionState(
         val changed = mode != shownMode || (layoutId != shownLayout && !languageFlips)
         shownLayout = layoutId
         shownMode = mode
-        return if (!first && changed && layers != BoardMotion.OFF) start(layers, layerMs(layers)) else run
+        return if (!first && changed && layers != BoardMotion.OFF) {
+            start(layers, opening = false, pace = layersSpeed, holdMs = 0f)
+        } else {
+            run
+        }
     }
 
-    /** Runs [which] to its end, unless a newer one takes over. */
+    /**
+     * Runs [which] to its end, unless a newer one takes over. Frame by frame
+     * rather than by the clock: a frame that took long (the keyboard composing
+     * as it comes up, a busy phone) moves it on by [MAX_STEP_MS] at most, so
+     * a stall shows the motion late rather than skipping most of it.
+     */
     suspend fun play(which: Int) {
-        if (which != run || progress >= 1f) return
+        if (which != run || ms >= totalMs) return
         try {
-            var from = -1L
-            while (which == run && progress < 1f) {
+            var last = -1L
+            while (which == run && ms < totalMs) {
                 withFrameMillis { now ->
-                    if (from < 0L) from = now
-                    if (which == run) {
-                        progress = if (durationMs <= 0f) 1f else ((now - from) / durationMs).coerceIn(0f, 1f)
-                    }
+                    if (which != run) return@withFrameMillis
+                    // The first frame draws the first pose; time counts from it.
+                    if (last >= 0L) ms = (ms + (now - last).coerceIn(0L, MAX_STEP_MS) * speed).coerceAtMost(totalMs)
+                    last = now
                 }
             }
         } finally {
             // However this ended, the keys never stay half way.
-            if (which == run) progress = 1f
+            if (which == run) ms = totalMs
         }
     }
 
@@ -153,13 +196,23 @@ internal class BoardMotionState(
     fun apply(scope: GraphicsLayerScope, bounds: Rect) {
         // An arrival the clock has not got to yet holds the keys at its first
         // frame: the window is drawn before the grid hears that it is up.
-        val waiting = opens && KeyboardArrivals.pending()
-        val t = if (waiting) 0f else progress
-        if (t >= 1f) return
-        pose.set(if (waiting) opening else style, t, bounds, board)
+        if (opens && KeyboardArrivals.pending()) {
+            pose.set(opening, 0f, opening = true, key = bounds, board = board, dp = scope.density)
+            scope.wear(pose)
+            return
+        }
+        val now = ms
+        if (now >= totalMs) return
+        pose.set(style, now.coerceAtLeast(0f), opensNow, bounds, board, scope.density)
         scope.wear(pose)
     }
 }
+
+/** How long the keyboard opening holds its first frame, at its own pace: past the start of the window's own slide. */
+private const val OPEN_HOLD_MS = 90f
+
+/** The most one frame moves a motion on, in ms: two frames at 60 Hz. */
+private const val MAX_STEP_MS = 34L
 
 /** The grid's [BoardMotionState] for its keys; null while the board has no motion, and then a key adds nothing. */
 internal val LocalBoardMotion = staticCompositionLocalOf<BoardMotionState?> { null }
@@ -170,9 +223,10 @@ internal fun rememberBoardMotion(animations: AnimationSettings): BoardMotionStat
     // A board drawn as a picture of the keyboard is not the one that opened.
     val opening = if (LocalKeyboardPreviewHost.current) BoardMotion.OFF else animations.opening
     val layers = animations.layers
-    val speed = animations.speed
     if (opening == BoardMotion.OFF && layers == BoardMotion.OFF) return null
-    return remember(opening, layers, speed) { BoardMotionState(opening, layers, speed) }
+    val state = remember { BoardMotionState() }
+    state.configure(opening, layers, animations.openingSpeed, animations.layersSpeed)
+    return state
 }
 
 /** Runs [state]'s clock and tells it what the grid shows. Draws nothing. */
@@ -186,10 +240,11 @@ internal fun BoardMotionDriver(
 ) {
     val run = remember(state, layoutId, mode) { state.show(layoutId, mode, languageFlips) }
     LaunchedEffect(state, run) { state.play(run) }
-    if (state.opens) {
-        LaunchedEffect(state) {
-            snapshotFlow { KeyboardArrivals.count }.collectLatest { state.open()?.let { state.play(it) } }
-        }
+    // Whether or not an opening is picked: the state outlives a change of pick,
+    // and this composable is skipped when only the pick changed. Without one it
+    // only lets each arrival go.
+    LaunchedEffect(state) {
+        snapshotFlow { KeyboardArrivals.count }.collectLatest { state.open()?.let { state.play(it) } }
     }
     Spacer(modifier.onGloballyPositioned { state.placed(it.boundsInRoot()) })
 }
@@ -229,7 +284,11 @@ private const val OWN_PRESS_WOBBLE = 0.5f
 
 // ---- the strip and the popup --------------------------------------------------------
 
-/** One run of one motion: born at its first frame, so whatever it moves is never drawn at rest before it starts. */
+/**
+ * One run of one motion: born at its first frame, so whatever it moves is
+ * never drawn at rest before it starts. Timed frame by frame, like the board's
+ * ([BoardMotionState.play]), so a slow frame does not skip it.
+ */
 @Stable
 internal class MotionRun {
     var progress by mutableFloatStateOf(0f)
@@ -237,12 +296,13 @@ internal class MotionRun {
 
     suspend fun play(durationMs: Float, waitMs: Float) {
         try {
-            var from = -1L
+            var last = -1L
+            var elapsed = 0f
             while (progress < 1f) {
                 withFrameMillis { now ->
-                    if (from < 0L) from = now
-                    val run = now - from - waitMs
-                    progress = if (durationMs <= 0f) 1f else (run / durationMs).coerceIn(0f, 1f)
+                    if (last >= 0L) elapsed += (now - last).coerceIn(0L, MAX_STEP_MS)
+                    last = now
+                    progress = if (durationMs <= 0f) 1f else ((elapsed - waitMs) / durationMs).coerceIn(0f, 1f)
                 }
             }
         } finally {
@@ -262,10 +322,10 @@ internal fun suggestionMotion(word: String, slot: Int): Modifier {
     val animations = LocalKbTheme.current.motion.animations
     val style = animations.suggestions
     if (style == SuggestionMotion.OFF || slot >= MOVING_WORDS) return Modifier
-    val speed = animations.speed
+    val speed = animations.suggestionsSpeed.coerceAtLeast(0.1f)
     val run = remember(word, style) { MotionRun() }
-    LaunchedEffect(run) { run.play(WORD_MS / speed, slot * WORD_STAGGER_MS / speed) }
-    return Modifier.graphicsLayer { wordPose(style, run.progress) }
+    LaunchedEffect(run) { run.play(wordMs(style) / speed, wordWaitMs(slot) / speed) }
+    return Modifier.graphicsLayer { wordPose(style, run.progress, slot) }
 }
 
 private const val MOVING_WORDS = 6
@@ -280,6 +340,6 @@ internal fun keyPopupMotion(press: Int): Modifier {
     val style = animations.keyPopup
     if (style == KeyPopupMotion.OFF) return Modifier
     val run = remember(press, style) { MotionRun() }
-    LaunchedEffect(run) { run.play(popupMs(style) / animations.speed, 0f) }
+    LaunchedEffect(run) { run.play(popupMs(style) / animations.keyPopupSpeed.coerceAtLeast(0.1f), 0f) }
     return Modifier.graphicsLayer { popupPose(style, run.progress) }
 }

@@ -594,7 +594,6 @@
     <string name="animations_shrink_pop_label">Mengecil muncul</string>
     <string name="animations_slide_label">Geser</string>
     <string name="animations_slide_wave_label">Gelombang geser</string>
-    <string name="animations_speed_subtitle">Untuk semuanya di halaman ini kecuali penekanan tombol, yang mengikuti jari Anda</string>
     <string name="animations_speed_title">Kecepatan animasi</string>
     <string name="animations_spring_label">Peluncuran pegas</string>
     <string name="animations_subtitle">Cara kata, tombol, dan panel bergerak</string>
