@@ -608,12 +608,23 @@ class ClipboardStore(
         // A save drawn before this describes the list being thrown away; it
         // must not land over whatever the settings app left in the file.
         snapshotFile?.supersede()
+        // The secrets [memoryOnlySensitive] keeps out of the file are not in
+        // it to come back from. Read again on every open of the panel, it
+        // dropped each password the moment the user went to paste it
+        // (Telegram 17407). They stay, unless the file itself is gone: that
+        // is the settings app wiping the history, which takes them too.
+        val unsaved = if (memoryOnlySensitive && storageFile?.exists() == true) {
+            items.filter { it.sensitive && !it.pinned }
+        } else {
+            emptyList()
+        }
         items.clear()
         nextId = 1L
-        restore()
+        restore(unsaved)
     }
 
-    private fun restore() {
+    /** Reads the file, then puts back [unsaved], the clips held in memory only. */
+    private fun restore(unsaved: List<ClipItem> = emptyList()) {
         storageFile?.takeIf { it.exists() }?.let { file ->
             runCatching {
                 val snapshot = json.decodeFromString<Snapshot>(file.readText())
@@ -627,6 +638,16 @@ class ClipboardStore(
                     }
                 )
             }
+        }
+        if (unsaved.isNotEmpty()) {
+            // One the file has after all (pinned, then saved) is not doubled.
+            // One whose id a clip from the file took gets a fresh one.
+            var free = ((items + detached).maxOfOrNull { it.id } ?: 0L) + 1
+            val taken = (items + detached).mapTo(HashSet()) { it.id }
+            val back = unsaved
+                .filterNot { clip -> items.any { it.id == clip.id && it.timestamp == clip.timestamp } }
+                .map { clip -> if (clip.id in taken) clip.copy(id = free++) else clip }
+            items.addAll(0, back)
         }
         // A clip waiting on its Undo still owns its id, or a new clip could
         // take it and Undo would put back two clips with one id.

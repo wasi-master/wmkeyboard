@@ -748,6 +748,24 @@ class ClipboardStoreTest {
         assertEquals(listOf("Xq7!pL2#vR"), reloaded(file).items(now = 3000).map { it.text })
     }
 
+    @Test fun aHiddenSecretOutlivesTheReloadOnPanelOpen() {
+        // The panel reads the file again each time it opens. A secret kept in
+        // memory only is not in it, and used to go there (Telegram 17407).
+        val file = Files.createTempFile("history", ".json").toFile()
+        val store = ClipboardStore(file, expiryMillis = 0, memoryOnlySensitive = true)
+        store.add("hello", now = 1000)
+        store.add("Xq7!pL2#vR", now = 2000, sensitive = true)
+        store.save()
+        store.reload()
+        assertEquals(listOf("Xq7!pL2#vR", "hello"), store.items(now = 3000).map { it.text })
+        assertEquals(2, store.items(now = 3000).map { it.id }.toSet().size)
+        assertFalse(file.readText().contains("Xq7!pL2#vR"))
+        // The settings app wiping the history (the file goes) takes it too.
+        file.delete()
+        store.reload()
+        assertTrue(store.items(now = 3000).isEmpty())
+    }
+
     @Test fun aSecretAnOlderVersionSavedComesOffTheDisk() {
         val file = Files.createTempFile("history", ".json").toFile()
         file.writeText(
