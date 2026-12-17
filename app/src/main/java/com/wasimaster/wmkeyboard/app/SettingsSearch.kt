@@ -2707,6 +2707,7 @@ private fun SearchStrings.galleryRows(): List<SettingsSearchEntry> {
 
 private fun SearchStrings.toolPageRowsB(): List<SettingsSearchEntry> = listOfNotNull(
     toolEntry(ToolbarTool.STICKER, R.string.tooldetail_sticker_packs_title, R.string.tooldetail_sticker_packs_subtitle),
+    toolEntry(ToolbarTool.STICKER, R.string.tooldetail_sticker_recent_first_title, R.string.tooldetail_sticker_recent_first_subtitle),
     toolEntry(ToolbarTool.STICKER, R.string.tooldetail_sticker_suggest_title, R.string.tooldetail_sticker_suggest_subtitle),
     toolEntry(ToolbarTool.STICKER, R.string.tooldetail_sticker_suggest_style_title),
     toolEntry(ToolbarTool.STICKER, R.string.tooldetail_sticker_suggest_trigger_title),

@@ -1881,6 +1881,7 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_handwriting_full_screen_title) { Icons.Outlined.OpenInFull }
         put(R.string.tooldetail_handwriting_languages_title) { Icons.Outlined.Language }
         put(R.string.tooldetail_sticker_packs_title) { SymbolIcons.Sticker }
+        put(R.string.tooldetail_sticker_recent_first_title) { Icons.Outlined.History }
         put(R.string.tooldetail_sticker_suggest_title) { Icons.Outlined.AutoAwesome }
         put(R.string.tooldetail_sticker_suggest_style_title) { Icons.Outlined.ViewAgenda }
         put(R.string.tooldetail_sticker_suggest_trigger_title) { Icons.AutoMirrored.Outlined.Backspace }

@@ -3082,6 +3082,22 @@ internal fun ToolDetailSettings(
                             onClick = { onNavigate("sticker_packs") },
                         )
                     }
+                    // Your own stickers in the order you send them (#1893).
+                    item {
+                        val context = LocalContext.current
+                        ToggleSetting(
+                            R.string.tooldetail_sticker_recent_first_title,
+                            stringResource(R.string.tooldetail_sticker_recent_first_subtitle),
+                            settings.watch { it.gif.ownStickersRecentFirst },
+                            info = stringResource(R.string.tooldetail_sticker_recent_first_info),
+                            default = SettingsDefaults.gif.ownStickersRecentFirst,
+                        ) { on ->
+                            scope.launch {
+                                repository.setOwnStickersRecentFirst(on)
+                                if (!on) withContext(Dispatchers.IO) { com.wasimaster.wmkeyboard.core.stickers.StickerUses.clear(context) }
+                            }
+                        }
+                    }
                     // Templates the words typed are drawn into: the panel's Text chip.
                     item {
                         NavRow(

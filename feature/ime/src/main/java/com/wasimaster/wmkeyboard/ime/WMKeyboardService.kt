@@ -36198,6 +36198,16 @@ open class WMKeyboardService : InputMethodService() {
      * thread, so it waits a moment for the answer and gives up rather than
      * hold the grid while the model loads.
      */
+    /**
+     * My stickers as listed with nothing searched: the ones sent most lately
+     * first, with Recently sent first on (#1893). A search keeps its own order.
+     */
+    private fun ownStickersInOrder(query: String, items: List<GifItem>): List<GifItem> {
+        if (query.isNotBlank() || !_uiState.value.settings.gif.ownStickersRecentFirst) return items
+        val used = com.wasimaster.wmkeyboard.core.stickers.StickerUses.lastUsed(this)
+        return com.wasimaster.wmkeyboard.core.stickers.StickerUses.recentFirst(items, used) { it.id }
+    }
+
     private fun meaningStickers(query: String, packId: String?, byWords: List<GifItem>): List<GifItem> {
         if (query.isBlank()) return byWords
         val keys = meaningSearch.blockingQuery(
@@ -59087,7 +59097,7 @@ open class WMKeyboardService : InputMethodService() {
             limit = settings.gif.resultLimit,
         )
         GifSource.LOCAL ->
-            meaningStickers(query, _uiState.value.stickerPackId, stickerPackStore.searchAsGifItems(query, _uiState.value.stickerPackId))
+            meaningStickers(query, _uiState.value.stickerPackId, ownStickersInOrder(query, stickerPackStore.searchAsGifItems(query, _uiState.value.stickerPackId)))
         GifSource.OFFLINE ->
             if (sticker) emptyList()
             else com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks.search(query, OFFLINE_GIF_LIMIT)
@@ -59809,7 +59819,11 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             settings.gif.sendMode
         }
-        if (item.source != GifSource.LOCAL) recordRecentGif(item)
+        if (item.source != GifSource.LOCAL) {
+            recordRecentGif(item)
+        } else if (settings.gif.ownStickersRecentFirst) {
+            com.wasimaster.wmkeyboard.core.stickers.StickerUses.used(this, item.id)
+        }
         mediaSearches.onSent()
         val editor = currentInputEditorInfo
         mediaSendQueue.addLast(QueuedMedia(item, sendMode, editor?.packageName, editor?.fieldId))

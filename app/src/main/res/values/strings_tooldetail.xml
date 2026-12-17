@@ -779,6 +779,9 @@
     <string name="tooldetail_sticker_packs_group">Your stickers</string>
     <string name="tooldetail_sticker_packs_title">Sticker packs</string>
     <string name="tooldetail_sticker_packs_subtitle">Make, edit, import and export your own packs</string>
+    <string name="tooldetail_sticker_recent_first_title">Recently sent first</string>
+    <string name="tooldetail_sticker_recent_first_subtitle">My stickers lists the stickers you sent last at the top</string>
+    <string name="tooldetail_sticker_recent_first_info">Each time you send one of your own stickers it moves to the front of My stickers, in All and in its own pack, the next time the list is shown. Stickers you have not sent keep their place after them, and a search keeps its own order. The keyboard keeps a note of when each sticker was sent, on this phone only, and turning this off deletes it. Off by default.</string>
     <string name="tooldetail_sticker_suggest_group">Suggest while typing</string>
     <string name="tooldetail_sticker_suggest_title">Offer your stickers as you type</string>
     <string name="tooldetail_sticker_suggest_subtitle">In a chat, type the title of a sticker, one of its keywords or one of its emoji to see it</string>

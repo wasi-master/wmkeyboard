@@ -4356,6 +4356,12 @@ data class GifSettings(
      */
     val recentGifs: Boolean = false,
     /**
+     * My stickers lists the stickers sent most lately first (#1893), the
+     * rest in their pack's order after them. Off by default, like
+     * [recentGifs]: it keeps a record of what was sent.
+     */
+    val ownStickersRecentFirst: Boolean = false,
+    /**
      * Keep a copy of each favourite GIF on the phone (#597), so favourites
      * show and send with no connection and survive a provider dropping them.
      */
@@ -15946,6 +15952,7 @@ class SettingsRepository(private val context: Context) {
         private val MEDIA_HIDE_HEADER_ON_SCROLL = booleanPreferencesKey("media_hide_header_on_scroll")
         private val MEDIA_REMEMBER_SEARCH = booleanPreferencesKey("media_remember_search")
         private val GIF_RECENT = booleanPreferencesKey("gif_recent")
+        private val STICKER_OWN_RECENT_FIRST = booleanPreferencesKey("sticker_own_recent_first")
         private val GIF_KLIPY_MEMES = booleanPreferencesKey("gif_klipy_memes")
         private val GIF_FAVOURITES_OFFLINE = booleanPreferencesKey("gif_favourites_offline")
         private val GIF_CITIES = booleanPreferencesKey("gif_cities")
@@ -18826,6 +18833,7 @@ class SettingsRepository(private val context: Context) {
             rememberSearch = p[MEDIA_REMEMBER_SEARCH] ?: defaults.gif.rememberSearch,
             openOn = MediaOpenOnPrefs.openOn(p) ?: defaults.gif.openOn,
             recentGifs = p[GIF_RECENT] ?: defaults.gif.recentGifs,
+            ownStickersRecentFirst = p[STICKER_OWN_RECENT_FIRST] ?: defaults.gif.ownStickersRecentFirst,
             klipyMemes = p[GIF_KLIPY_MEMES] ?: defaults.gif.klipyMemes,
             favouritesOffline = p[GIF_FAVOURITES_OFFLINE] ?: defaults.gif.favouritesOffline,
             favouritesToOfflineGifs = OfflineGifPrefs.favourites(p) ?: defaults.gif.favouritesToOfflineGifs,
@@ -30751,6 +30759,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setRecentGifs(value: Boolean) =
         editPrefs { it[GIF_RECENT] = value }
+
+    suspend fun setOwnStickersRecentFirst(value: Boolean) =
+        editPrefs { it[STICKER_OWN_RECENT_FIRST] = value }
 
     suspend fun setKlipyMemes(value: Boolean) =
         editPrefs { it[GIF_KLIPY_MEMES] = value }
