@@ -158,6 +158,73 @@ object EmojiGraphemes {
     }
 
     /**
+     * UTF-16 units from the caret to the end of the emoji it sits inside, or
+     * 0 when [before] and [after] meet between two characters.
+     *
+     * Some apps put the caret inside an emoji (#1857): Telegram draws its
+     * emoji as pictures over the text and can land a tap between the two
+     * halves of 😭, or between 👨 and the rest of 👨‍👩‍👧. A letter typed
+     * there splits the emoji into two broken halves, and Backspace takes only
+     * half of it. The keyboard moves the caret this far ahead first, to the
+     * end of the emoji.
+     *
+     * Emoji only, like [deleteLength]: between a letter and its accent, or
+     * inside a Bengali conjunct, is a place a caret may be, and is left alone.
+     */
+    fun splitAhead(before: CharSequence, after: CharSequence): Int {
+        if (before.isEmpty() || after.isEmpty()) return 0
+        val last = Character.codePointBefore(before, before.length)
+        val first = Character.codePointAt(after, 0)
+        var i = when {
+            // Between the two halves of one code point.
+            Character.isHighSurrogate(before[before.length - 1]) && Character.isLowSurrogate(after[0]) -> 1
+            // Between the two letters of a flag: an odd run of them behind.
+            isRegional(last) && isRegional(first) -> {
+                var run = 0
+                var j = before.length
+                while (j > 0) {
+                    val cp = Character.codePointBefore(before, j)
+                    if (!isRegional(cp)) break
+                    run++
+                    j -= Character.charCount(cp)
+                }
+                return if (run % 2 == 1) Character.charCount(first) else 0
+            }
+            // Just after a joiner, before the emoji it joins on.
+            last == ZWJ && isEmojiBase(first) && joinsAnEmoji(before) -> Character.charCount(first)
+            // Before a tone, a selector, a keycap or tag mark, or a joiner,
+            // that the emoji behind still carries.
+            (isTone(first) || isSelector(first) || isTag(first) || first == KEYCAP || first == ZWJ) &&
+                (isEmojiBase(last) || isTone(last) || isSelector(last) || isTag(last)) -> 0
+            else -> return 0
+        }
+        while (i < after.length) {
+            val cp = Character.codePointAt(after, i)
+            when {
+                isTone(cp) || isSelector(cp) || isTag(cp) || cp == KEYCAP -> i += Character.charCount(cp)
+                cp == ZWJ && i + 1 < after.length -> {
+                    i += 1
+                    i += Character.charCount(Character.codePointAt(after, i))
+                }
+                else -> break
+            }
+        }
+        return i
+    }
+
+    /** Whether the joiner [before] ends in has an emoji (with its marks) in front of it. */
+    private fun joinsAnEmoji(before: CharSequence): Boolean {
+        var j = before.length - 1
+        while (j > 0) {
+            val cp = Character.codePointBefore(before, j)
+            if (isEmojiBase(cp)) return true
+            if (!isTone(cp) && !isSelector(cp)) return false
+            j -= Character.charCount(cp)
+        }
+        return false
+    }
+
+    /**
      * Code points that belong to the character before them and so travel with
      * it: emoji tones and variation selectors, keycap and tag marks, and the
      * ordinary combining marks of every script.

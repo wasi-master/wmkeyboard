@@ -23185,6 +23185,16 @@ open class WMKeyboardService : InputMethodService() {
             // character, so the wider window costs nothing extra (one read
             // either way).
             val after = ic.getTextAfterCursor(CARET_WORD_AHEAD, 0)
+            // A caret the app put inside an emoji (#1857): Telegram can land
+            // one between the two halves of 😭, and a letter typed there broke
+            // it into two "�". It goes to the emoji's end first; its own echo
+            // brings this back with the caret where it can type.
+            val inEmoji = if (before != null && after != null) EmojiGraphemes.splitAhead(before, after) else 0
+            if (inEmoji > 0 && composing.isEmpty()) {
+                ic.setSelection(newSelStart + inEmoji, newSelStart + inEmoji)
+                refreshSmartSuggestion()
+                return
+            }
             // The echo of a letter a cluster-shaping layout typed in front of a
             // word that touches the caret ahead (#1309): the user is writing a
             // word there, as English composes one from its first letter, so

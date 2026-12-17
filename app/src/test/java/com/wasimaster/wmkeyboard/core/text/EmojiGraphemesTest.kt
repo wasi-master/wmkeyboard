@@ -103,4 +103,40 @@ class EmojiGraphemesTest {
         // Decomposed "é": the base and its combining acute go in one press.
         assertEquals(2, forward("e\u0301x"))
     }
+
+    // ---- splitAhead (#1857) ----
+
+    private fun ahead(before: String, after: String) = EmojiGraphemes.splitAhead(before, after)
+
+    @Test
+    fun `a caret between the halves of an emoji moves to its end`() {
+        val sob = "😭"
+        assertEquals(1, ahead("Ask chatgpt" + sob[0], sob[1] + "😭"))
+        assertEquals(1, ahead(sob.substring(0, 1), sob.substring(1)))
+    }
+
+    @Test
+    fun `a caret inside a joined emoji moves past the whole of it`() {
+        val family = "👨\u200D👩\u200D👧"
+        assertEquals(family.length - 2, ahead("hi 👨", family.substring(2) + " ok"))
+        assertEquals(family.length - 3, ahead("👨\u200D", family.substring(3)))
+        assertEquals(2, ahead("👍", "🏽 yes"))
+        assertEquals(1, ahead("❤", "\uFE0F"))
+    }
+
+    @Test
+    fun `a caret between the letters of a flag moves past the flag`() {
+        assertEquals(2, ahead("🇧", "🇩"))
+        assertEquals(0, ahead("🇧🇩", "🇺🇸"))
+    }
+
+    @Test
+    fun `a caret between two characters stays`() {
+        assertEquals(0, ahead("hello", " world"))
+        assertEquals(0, ahead("😭", "😭"))
+        assertEquals(0, ahead("😭", "abc"))
+        assertEquals(0, ahead("", "😭"))
+        assertEquals(0, ahead("e", "\u0301"))
+        assertEquals(0, ahead("ক্\u200D", "ষ"))
+    }
 }
