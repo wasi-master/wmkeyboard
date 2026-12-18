@@ -1137,6 +1137,9 @@ private fun Message(text: String) {
 
 /** The chip's words for a quick due date (#995). */
 private fun duePresetLabel(preset: TodoDuePreset): Int = when (preset) {
+    TodoDuePreset.IN_5_MIN -> R.string.ime_todo_due_in_5_min
+    TodoDuePreset.IN_15_MIN -> R.string.ime_todo_due_in_15_min
+    TodoDuePreset.IN_1_HOUR -> R.string.ime_todo_due_in_1_hour
     TodoDuePreset.LATER_TODAY -> R.string.ime_todo_due_later
     TodoDuePreset.THIS_EVENING -> R.string.ime_todo_due_evening
     TodoDuePreset.TOMORROW -> R.string.ime_todo_due_tomorrow

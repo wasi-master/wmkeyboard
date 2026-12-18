@@ -12,10 +12,19 @@ import java.time.temporal.TemporalAdjusters
 /**
  * The quick due dates a task can be given from the keyboard (#995), and when
  * a task's reminder goes off. A keyboard panel has no room for a calendar, and
- * these few cover what a to-do list is mostly told: later, tonight, tomorrow,
- * next week.
+ * these few cover what a to-do list is mostly told: in a moment, later,
+ * tonight, tomorrow, next week.
  */
 enum class TodoDuePreset {
+    /** Five minutes from now, to the minute (#1905): a quick reminder. */
+    IN_5_MIN,
+
+    /** Fifteen minutes from now, to the minute. */
+    IN_15_MIN,
+
+    /** An hour from now, to the minute. */
+    IN_1_HOUR,
+
     /** At least three hours on, at the next full hour. Only while that is still today. */
     LATER_TODAY,
 
@@ -54,6 +63,9 @@ object TodoDue {
         val here = ZonedDateTime.ofInstant(Instant.ofEpochMilli(now), zone)
         val today = here.toLocalDate()
         val at = when (preset) {
+            TodoDuePreset.IN_5_MIN -> here.plusMinutes(5).truncatedTo(ChronoUnit.MINUTES)
+            TodoDuePreset.IN_15_MIN -> here.plusMinutes(15).truncatedTo(ChronoUnit.MINUTES)
+            TodoDuePreset.IN_1_HOUR -> here.plusHours(1).truncatedTo(ChronoUnit.MINUTES)
             TodoDuePreset.LATER_TODAY -> here.plusHours(LATER_HOURS).truncatedTo(ChronoUnit.HOURS).plusHours(1)
                 .takeIf { it.toLocalDate() == today }
             TodoDuePreset.THIS_EVENING -> today.atTime(EVENING_HOUR, 0).atZone(zone).takeIf { it.isAfter(here) }

@@ -68,6 +68,7 @@ import com.wasimaster.wmkeyboard.core.todo.TaskApp
 import com.wasimaster.wmkeyboard.core.todo.TaskListInfo
 import com.wasimaster.wmkeyboard.core.todo.TodoPluginImport
 import com.wasimaster.wmkeyboard.core.todo.TodoProviderSync
+import com.wasimaster.wmkeyboard.core.todo.TodoReminders
 import com.wasimaster.wmkeyboard.core.todo.TodoStore
 import com.wasimaster.wmkeyboard.core.todo.TodoSyncResult
 import com.wasimaster.wmkeyboard.core.todo.TodoTask
@@ -529,6 +530,20 @@ internal fun TodoToolSettings(
                 default = d.dueChip,
                 info = stringResource(R.string.tooldetail_todo_due_chip_info),
             ) { on -> scope.launch { repository.updateTodo { it.copy(dueChip = on) } } }
+        }
+        item(level = SettingLevel.STANDARD) {
+            // Stored beside the reminders, which read it with no settings loaded (#1905).
+            var keep by remember { mutableStateOf(TodoReminders.keepsUntilDismissed(context)) }
+            ToggleSetting(
+                R.string.tooldetail_todo_keep_reminders_title,
+                stringResource(R.string.tooldetail_todo_keep_reminders_subtitle),
+                keep,
+                default = false,
+                info = stringResource(R.string.tooldetail_todo_keep_reminders_info),
+            ) { on ->
+                keep = on
+                TodoReminders.setKeepsUntilDismissed(context, on)
+            }
         }
     }
 

@@ -38,6 +38,10 @@
     <string name="ime_todo_step_info">A step of <xliff:g id="task" example="Plan the trip">%1$s</xliff:g>. Enter adds it and leaves the box open for the next one.</string>
     <string name="ime_todo_delete_action">Delete</string>
     <!-- Quick due dates on a task being edited (#995). The task reminds at that time. -->
+    <!-- Quick reminders (#1905): the task falls due that long from now. -->
+    <string name="ime_todo_due_in_5_min">In 5 min</string>
+    <string name="ime_todo_due_in_15_min">In 15 min</string>
+    <string name="ime_todo_due_in_1_hour">In 1 hour</string>
     <string name="ime_todo_due_later">Later today</string>
     <string name="ime_todo_due_evening">This evening</string>
     <string name="ime_todo_due_tomorrow">Tomorrow</string>

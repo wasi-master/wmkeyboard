@@ -42,6 +42,7 @@ object TodoReminders {
     private const val TAG = "TodoReminders"
     private const val PREFS = "todo_reminders"
     private const val KEY_LAST = "last_wake"
+    private const val KEY_KEEP = "keep_until_dismissed"
     private const val CHANNEL_ID = "todo_reminders"
     private const val REQUEST_WAKE = 1
 
@@ -125,6 +126,23 @@ object TodoReminders {
         rearm(app)
     }
 
+    /** The notification's Dismiss, on a reminder kept until it is dismissed (#1905). */
+    fun onDismiss(context: Context, id: Long) {
+        NotificationManagerCompat.from(context.applicationContext).cancel(NotificationIds.forTodoReminder(id))
+    }
+
+    /**
+     * Whether a reminder stays until its Done or Dismiss is tapped (#1905),
+     * rather than going with a swipe or Clear all. Tools › To-do list › Keep
+     * reminders until dismissed; off by default. Kept here, beside the
+     * reminders, since the alarm's receiver reads it with no settings loaded.
+     */
+    fun keepsUntilDismissed(context: Context): Boolean = prefs(context.applicationContext).getBoolean(KEY_KEEP, false)
+
+    fun setKeepsUntilDismissed(context: Context, keep: Boolean) {
+        prefs(context.applicationContext).edit().putBoolean(KEY_KEEP, keep).apply()
+    }
+
     /** The first open task whose time has come, for the suggestion strip; null when none has. */
     fun firstDue(context: Context, now: Long, skip: (TodoTask) -> Boolean): TodoTask? {
         val app = context.applicationContext
@@ -179,6 +197,18 @@ object TodoReminders {
                 .putExtra(TodoReminderReceiver.EXTRA_ID, task.id),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+        // Kept until dismissed (#1905): ongoing, so a swipe or Clear all leaves
+        // it, with a Dismiss button beside Done. Android 14 and later still
+        // let a swipe take an ongoing notification away while the phone is
+        // unlocked; Clear all and the lock screen leave it.
+        val keep = keepsUntilDismissed(context)
+        val dismiss = PendingIntent.getBroadcast(
+            context, id,
+            Intent(context, TodoReminderReceiver::class.java)
+                .setAction(TodoReminderReceiver.ACTION_DISMISS)
+                .putExtra(TodoReminderReceiver.EXTRA_ID, task.id),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(CommonR.drawable.common_ic_notification)
             .setContentTitle(context.getString(R.string.core_content_todo_reminder_title))
@@ -188,9 +218,11 @@ object TodoReminders {
             .setShowWhen(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setAutoCancel(true)
+            .setAutoCancel(!keep)
+            .setOngoing(keep)
             .setContentIntent(open)
             .addAction(0, context.getString(R.string.core_content_todo_reminder_done), done)
+            .apply { if (keep) addAction(0, context.getString(R.string.core_content_todo_reminder_dismiss), dismiss) }
             .build()
         // canPost has ruled the refusal out; some platforms still throw, and
         // nothing here may crash over it.
@@ -229,6 +261,7 @@ class TodoReminderReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     ACTION_WAKE -> TodoReminders.onWake(app, System.currentTimeMillis())
                     ACTION_DONE -> TodoReminders.onDone(app, intent.getLongExtra(EXTRA_ID, -1L))
+                    ACTION_DISMISS -> TodoReminders.onDismiss(app, intent.getLongExtra(EXTRA_ID, -1L))
                 }
             } catch (e: Exception) {
                 DebugLog.e("TodoReminders", "receiver failed", e)
@@ -241,6 +274,7 @@ class TodoReminderReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_WAKE = "com.wasimaster.wmkeyboard.todo.REMIND"
         const val ACTION_DONE = "com.wasimaster.wmkeyboard.todo.DONE"
+        const val ACTION_DISMISS = "com.wasimaster.wmkeyboard.todo.DISMISS"
         const val EXTRA_ID = "id"
     }
 }
