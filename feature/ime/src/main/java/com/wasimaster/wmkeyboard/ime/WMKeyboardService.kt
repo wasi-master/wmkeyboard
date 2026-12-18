@@ -1614,6 +1614,8 @@ open class WMKeyboardService : InputMethodService() {
     private var notesAutosaveJob: Job? = null
     private var notesUndoJob: Job? = null
     private var notesConfirmJob: Job? = null
+    /** The note on its way between the keyboard's panel and the floating box or the tool screen (#1588). */
+    private var noteCarry: NoteCarry? = null
     /** The notes assistant (#1293); made on first use, which needs its switch on. */
     private val noteAssist by lazy { NoteAssistController(applicationContext, serviceScope, noteAssistHost) }
     /** Whether the assistant's switch was on at the last settings pass, to see it turned off. */
@@ -10118,6 +10120,8 @@ open class WMKeyboardService : InputMethodService() {
             translateCarry = TranslateCarry(query, now.translate, panel)
         }
         holdFilesFor(panel)
+        // The note open in the box opens in the panel, its editor too (#1588).
+        carryNoteFrom(panel)
         appletLeft(panel)
         if (tool != null) runToolFromFloatingButton(tool)
     }
@@ -10502,7 +10506,10 @@ open class WMKeyboardService : InputMethodService() {
         val carriedPlugin = (_uiState.value.plugins as? PluginPanelUi.Running)?.plugin?.id
             ?.takeIf { panel == PanelMode.PLUGINS && _uiState.value.panel == PanelMode.PLUGINS }
         holdFilesFor(panel)
-        if (_uiState.value.panel == panel) onPanelChange(panel, haptic = false)
+        if (_uiState.value.panel == panel) {
+            carryNoteFrom(panel)
+            onPanelChange(panel, haptic = false)
+        }
         val now = _uiState.value.applet
         // Already in a box: that box comes to the front and says so.
         boxOf(panel)?.let { shown ->
@@ -10678,7 +10685,10 @@ open class WMKeyboardService : InputMethodService() {
             ?.let { TranslateCarry(it.mediaQuery, it.translate, panel) }
         val carriedPlugin = (_uiState.value.plugins as? PluginPanelUi.Running)?.plugin?.id
             ?.takeIf { panel == PanelMode.PLUGINS && _uiState.value.panel == PanelMode.PLUGINS }
-        if (_uiState.value.panel == panel) onPanelChange(panel, haptic = false)
+        if (_uiState.value.panel == panel) {
+            carryNoteFrom(panel)
+            onPanelChange(panel, haptic = false)
+        }
         val previous = _uiState.value.appletPanel
         if (previous != null && previous != panel) appletLeft(previous, closeBox = false)
         appletStarted(tool, panel, previous, fromKeyboard, carriedPlugin, onScreen = true)
@@ -14166,10 +14176,16 @@ open class WMKeyboardService : InputMethodService() {
         // below, so the copy still has it.
         parkTool()
         // The note editor gives the keys back with the window too (#560); its
-        // draft is written first, so nothing typed is lost.
-        if (_uiState.value.notes.editing != null) {
+        // draft is written first, so nothing typed is lost. Not while the
+        // floating box's editor is still bringing the keyboard up: the app's
+        // own "no field here" hide lands between the summon's show requests,
+        // and closing the editor there took a second tap on the pencil (#1588).
+        val boxEditWaiting = _uiState.value.let { it.panel != PanelMode.NOTES && it.boxShows(PanelMode.NOTES) } && summonPending()
+        if (_uiState.value.notes.editing != null && !boxEditWaiting) {
             notesFlushEdit(leaveEditor = true)
             leaveNoteUnread()
+        } else if (boxEditWaiting) {
+            notesFlushEdit()
         }
         // A word still composing settles into the field as typed. Leaving the
         // editor's region active while our mirror is wiped on the next
@@ -63865,9 +63881,66 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update { it.copy(notes = it.notes.copy(editing = resolved)) }
     }
 
+    /**
+     * A note open in the Notes tool as it moves between the keyboard's panel
+     * and the floating box or the tool screen (#1588): leaving one closes the
+     * editor and opening the other would land on the list, so the note, and
+     * the editor with its caret and its Cancel point, are carried over.
+     */
+    private class NoteCarry(
+        val id: Long,
+        val editing: Boolean,
+        val field: NoteEditField,
+        val caret: Int?,
+        val flipped: Boolean,
+        val cancelTo: com.wasimaster.wmkeyboard.core.notes.Note?,
+        val at: Long,
+    )
+
+    /** [panel] is about to leave one surface for another: the note open in it goes along. */
+    private fun carryNoteFrom(panel: PanelMode) {
+        if (panel != PanelMode.NOTES) return
+        val state = _uiState.value
+        val notes = state.notes
+        val edit = notes.editing
+        val id = edit?.id ?: notes.open ?: return
+        val caret = state.captureCaretText()?.takeIf { edit != null && state.captureTarget() != null }?.at
+        noteCarry = NoteCarry(
+            id = id,
+            editing = edit != null,
+            field = edit?.focused?.takeIf { it != NoteEditField.TAG } ?: NoteEditField.BODY,
+            caret = caret,
+            flipped = edit?.flipped == true,
+            cancelTo = edit?.cancelTo,
+            at = SystemClock.uptimeMillis(),
+        )
+    }
+
+    /** The carried note, back open where the tool just arrived; false when there is none, or it is gone. */
+    private fun resumeCarriedNote(): Boolean {
+        val carry = noteCarry ?: return false
+        noteCarry = null
+        if (SystemClock.uptimeMillis() - carry.at > NOTE_CARRY_MS) return false
+        if (noteStore.item(carry.id) == null) return false
+        publishNotes { it.copy(open = carry.id, readExpanded = false, readFrom = null) }
+        if (!carry.editing) return true
+        onNoteEditStart(carry.id, line = null)
+        if (_uiState.value.notes.editing?.id != carry.id) return true
+        _uiState.update { state ->
+            val edit = state.notes.editing ?: return@update state
+            state.copy(notes = state.notes.copy(editing = edit.copy(flipped = carry.flipped, cancelTo = carry.cancelTo ?: edit.cancelTo)))
+        }
+        onNoteEditFocus(carry.field, carry.caret)
+        return true
+    }
+
     /** The panel just opened: the file is read again, and the setting says where it lands. */
     private fun openNotesPanel() {
         reloadNotesIfChanged()
+        // Moved here from the keyboard's panel, the box or the tool screen: the note it had open comes with it.
+        if (resumeCarriedNote()) return
+        // Still editing from the surface it came from (the tool screen into the box): left as it is.
+        if (_uiState.value.notes.editing != null) return
         publishNotes { notes ->
             val start = notes.open
                 ?: if (_uiState.value.settings.notes.panelOpensOn == NotesPanelStart.LAST_NOTE) noteStore.lastEdited()?.id else null
@@ -63878,12 +63951,14 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * Open notes in the editor (#1588): whether the note with [id], opened in
-     * the keyboard's panel, goes straight to its editor. Not one the editor
-     * can't take, and not in the floating box, which has no keys of its own.
+     * the keyboard's panel or in the floating box, goes straight to its
+     * editor. Not one the editor can't take. In the box the editor brings the
+     * keyboard up for its keys, as the box's pencil does.
      */
     private fun noteOpensInEditor(id: Long): Boolean {
         val state = _uiState.value
-        if (!state.settings.notes.openInEditor || state.panel != PanelMode.NOTES) return false
+        if (!state.settings.notes.openInEditor) return false
+        if (state.panel != PanelMode.NOTES && !state.boxShows(PanelMode.NOTES)) return false
         val note = noteStore.item(id) ?: return false
         return !note.locked && !note.inTrash && note.body.length <= NoteEdit.EDITOR_MAX_LENGTH
     }
@@ -64271,7 +64346,12 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update { it.copy(panelFocus = null) }
     }
 
-    /** Cancel: the note goes back to how it was when the editor opened; a new one goes away. */
+    /**
+     * Cancel: the note goes back to how it was when the editor opened; a new
+     * one goes away. Back to [NoteEdit.cancelTo], not to [NoteEdit.original],
+     * which each autosave moves on: putting that back kept everything typed
+     * before the last pause (#1588).
+     */
     fun onNoteEditCancel() {
         val edit = _uiState.value.notes.editing ?: return
         vibrate()
@@ -64280,7 +64360,9 @@ open class WMKeyboardService : InputMethodService() {
         if (edit.isNew) {
             noteStore.deleteForever(edit.id)
         } else {
-            noteStore.update(edit.original)
+            // Its words and tags only: a pin or a lock made meanwhile stays.
+            val from = edit.cancelTo
+            noteStore.item(edit.id)?.let { noteStore.update(it.copy(title = from.title, body = from.body, tags = from.tags)) }
         }
         saveNotesSoon()
         publishNotes { it.copy(editing = null, open = if (edit.isNew) null else it.open) }
@@ -77863,6 +77945,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** How long the note editor waits after a keystroke before writing the draft to the store (#560). */
         private const val NOTES_AUTOSAVE_MS = 600L
+
+        /** How long a note carried between the keyboard and the box waits for the other side to open (#1588). */
+        private const val NOTE_CARRY_MS = 10_000L
 
         /** How long a two-tap confirmation in the Notes panel stays armed. */
         private const val NOTES_CONFIRM_MS = 4_000L

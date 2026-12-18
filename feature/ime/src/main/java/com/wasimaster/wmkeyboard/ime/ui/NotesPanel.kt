@@ -96,6 +96,9 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCopy
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Edit
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Folder
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatQuote
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Input
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Info
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Inventory2
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Label
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Lock
@@ -240,6 +243,9 @@ data class NotesCallbacks(
 /** Settings routes the panel links to; `SettingsRoutesTest` scans these constants. */
 internal const val NOTES_ROUTE = "notes"
 internal const val NOTES_TAGS_ROUTE = "notes/tags"
+
+/** What the editor's count splits words on. */
+private val NoteWordBreak by lazy { Regex("""\s+""") }
 
 /** Where the read view stops drawing a long note until Show more is tapped. */
 private const val READ_INITIAL_CHARS = 6_000
@@ -461,6 +467,21 @@ private fun RowScope.NotesEditHeader(state: KeyboardUiState, title: String, titl
         modifier = panelHeaderField(),
         onClick = { callbacks.onEditFocus(NoteEditField.TITLE, null) },
     )
+    // The note's words and characters, on a tap (#1588): kept off the
+    // formatting bar, where the count took the room of two chips.
+    val context = LocalContext.current
+    val editing = state.notes.editing
+    NotesHeaderButton(Icons.Outlined.Info, stringResource(R.string.ime_notes_count_desc)) {
+        val edit = editing ?: return@NotesHeaderButton
+        val rich = com.wasimaster.wmkeyboard.ime.NoteRichInput.rich(edit, state.settings.notes.editor == com.wasimaster.wmkeyboard.core.settings.NoteEditorKind.RICH)
+        val text = if (rich) com.wasimaster.wmkeyboard.core.notes.rich.NoteMarkup.strip(edit.bodyDraft) else edit.bodyDraft
+        val words = text.split(NoteWordBreak).count { it.isNotEmpty() }
+        com.wasimaster.wmkeyboard.core.util.AppToast.makeText(
+            context,
+            context.getString(R.string.ime_notes_word_count, words, text.length),
+            com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_SHORT,
+        ).show()
+    }
     Text(
         stringResource(CommonR.string.common_cancel),
         color = kb.accent,
@@ -1016,7 +1037,7 @@ private fun ShelfCard(
         }
         Spacer(Modifier.weight(1f))
         if (held) {
-            NoteActionChips(state, note, callbacks, onOpenRoute, modifier = Modifier.padding(top = 4.dp))
+            NoteActionChips(state, note, callbacks, onOpenRoute, modifier = Modifier.padding(top = 4.dp), icons = true)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                 NoteGlyph(note, look, size = 14.dp)
@@ -1082,7 +1103,7 @@ private fun GridCard(
             )
         }
         if (held) {
-            NoteActionChips(state, note, callbacks, onOpenRoute, modifier = Modifier.padding(top = 4.dp))
+            NoteActionChips(state, note, callbacks, onOpenRoute, modifier = Modifier.padding(top = 4.dp), icons = true)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 5.dp)) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
@@ -1517,7 +1538,7 @@ private fun TimelineRow(
             Text(whenText, color = kb.secondaryText, fontSize = 10.sp, maxLines = 1)
         }
         if (held) {
-            NoteActionChips(state, note, callbacks, onOpenRoute, modifier = Modifier.padding(top = 6.dp))
+            NoteActionChips(state, note, callbacks, onOpenRoute, modifier = Modifier.padding(top = 6.dp), icons = true)
         }
     }
 }
@@ -1772,10 +1793,22 @@ private fun noteSwipeActions(note: Note, callbacks: NotesCallbacks): Pair<List<S
     return listOf(pin, archive, trash) to trash
 }
 
+/** One of a note's actions: its words for a chip, its glyph for a held card's icon row. */
+private class NoteAct(
+    val label: String,
+    val icon: ImageVector,
+    /** Drawn in the error colour, as a clip's Delete is. */
+    val danger: Boolean = false,
+    /** Drawn in the accent: Insert, and Pin on a pinned note. */
+    val lead: Boolean = false,
+    val action: () -> Unit,
+)
+
 /**
- * What can be done with a note, as chips: inside a held card, and under a
- * locked or trashed note's read view. The trash offers Restore and Delete
- * forever; a locked note offers only what does not show its text.
+ * What can be done with a note: as icons inside a held card, the way a held
+ * clip's are (#1588), and as chips under a locked or trashed note's read
+ * view. The trash offers Restore and Delete forever; a locked note offers
+ * only what does not show its text.
  */
 @Composable
 internal fun NoteActionChips(
@@ -1787,59 +1820,76 @@ internal fun NoteActionChips(
     /** Register the chips as the panel's ACTIONS focus region; the read view does, a held row does not. */
     focusRegion: Boolean = false,
     includeEdit: Boolean = true,
+    /** Glyphs rather than words, for a held card: a row that fits without scrolling. */
+    icons: Boolean = false,
 ) {
     val kb = LocalKbTheme.current
     val confirm = state.notes.confirm
     val tooLong = note.body.length > NoteEdit.EDITOR_MAX_LENGTH
-    val actions: List<Pair<String, () -> Unit>> = buildList {
+    val actions: List<NoteAct> = buildList {
         if (note.inTrash) {
-            add(stringResource(R.string.ime_notes_restore_action) to { callbacks.onRestore(note.id) })
+            add(NoteAct(stringResource(R.string.ime_notes_restore_action), Icons.Outlined.Restore) { callbacks.onRestore(note.id) })
             return@buildList
         }
         if (!note.locked) {
-            add(stringResource(R.string.ime_notes_insert_action) to { callbacks.onInsert(note.id) })
-            add(stringResource(CommonR.string.common_copy) to { callbacks.onCopy(note.id) })
+            add(NoteAct(stringResource(R.string.ime_notes_insert_action), Icons.AutoMirrored.Outlined.Input, lead = true) { callbacks.onInsert(note.id) })
+            add(NoteAct(stringResource(CommonR.string.common_copy), Icons.Outlined.ContentCopy) { callbacks.onCopy(note.id) })
             if (includeEdit) {
                 if (tooLong) {
-                    add(stringResource(R.string.ime_notes_edit_in_settings_action) to { onOpenRoute(NOTES_ROUTE) })
+                    add(NoteAct(stringResource(R.string.ime_notes_edit_in_settings_action), Icons.Outlined.OpenInNew) { onOpenRoute(NOTES_ROUTE) })
                 } else {
-                    add(stringResource(R.string.ime_notes_edit_action) to { callbacks.onEditStart(note.id, null) })
+                    add(NoteAct(stringResource(R.string.ime_notes_edit_action), Icons.Outlined.Edit) { callbacks.onEditStart(note.id, null) })
                 }
             }
-            add(stringResource(CommonR.string.common_share) to { callbacks.onShare(note.id) })
+            add(NoteAct(stringResource(CommonR.string.common_share), Icons.Outlined.Share) { callbacks.onShare(note.id) })
         }
         add(
-            stringResource(if (note.pinned) R.string.ime_notes_unpin_action else R.string.ime_notes_pin_action) to
-                { callbacks.onPin(note.id, !note.pinned) },
+            NoteAct(
+                stringResource(if (note.pinned) R.string.ime_notes_unpin_action else R.string.ime_notes_pin_action),
+                Icons.Outlined.PushPin,
+                lead = note.pinned,
+            ) { callbacks.onPin(note.id, !note.pinned) },
         )
         add(
-            stringResource(if (note.archived) R.string.ime_notes_unarchive_action else R.string.ime_notes_archive_action) to
-                { callbacks.onArchive(note.id, !note.archived) },
+            NoteAct(
+                stringResource(if (note.archived) R.string.ime_notes_unarchive_action else R.string.ime_notes_archive_action),
+                Icons.Outlined.Inventory2,
+            ) { callbacks.onArchive(note.id, !note.archived) },
         )
-        if (!note.locked) add(stringResource(R.string.ime_notes_lock_action) to { callbacks.onLock(note.id) })
-        add(stringResource(CommonR.string.common_delete) to { callbacks.onTrash(note.id) })
+        if (!note.locked) add(NoteAct(stringResource(R.string.ime_notes_lock_action), Icons.Outlined.Lock) { callbacks.onLock(note.id) })
+        add(NoteAct(stringResource(CommonR.string.common_delete), Icons.Outlined.Delete, danger = true) { callbacks.onTrash(note.id) })
     }
     val total = actions.size + if (note.inTrash) 1 else 0
     if (focusRegion) {
         PanelFocusTarget(panel = PanelMode.NOTES, region = FocusRegion.ACTIONS, count = total, columns = total) { index ->
-            if (index < actions.size) actions[index].second() else callbacks.onDeleteForever(note.id)
+            if (index < actions.size) actions[index].action() else callbacks.onDeleteForever(note.id)
         }
     }
     val focusedIndex = if (focusRegion) state.focusedIndex(FocusRegion.ACTIONS) else null
     Row(
         modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (icons) 0.dp else 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        actions.forEachIndexed { index, (label, action) ->
-            ToolPanelChip(
-                label,
-                selected = index == 0 && !note.inTrash,
-                modifier = Modifier.focusRing(focusedIndex == index, kb.chipShape()),
-                onClick = action,
-            )
+        actions.forEachIndexed { index, act ->
+            if (icons) {
+                val tint = when {
+                    act.danger -> androidx.compose.material3.MaterialTheme.colorScheme.error
+                    act.lead -> kb.accent
+                    else -> kb.toolbarIcon
+                }
+                ClipTextActionIcon(act.icon, act.label, tint, act.action)
+            } else {
+                ToolPanelChip(
+                    act.label,
+                    selected = index == 0 && !note.inTrash,
+                    modifier = Modifier.focusRing(focusedIndex == index, kb.chipShape()),
+                    onClick = act.action,
+                )
+            }
         }
         if (note.inTrash) {
+            if (icons) Spacer(Modifier.width(5.dp))
             ConfirmChip(
                 label = stringResource(R.string.ime_notes_delete_forever_action),
                 armed = (confirm as? NotesConfirm.DeleteForever)?.id == note.id,

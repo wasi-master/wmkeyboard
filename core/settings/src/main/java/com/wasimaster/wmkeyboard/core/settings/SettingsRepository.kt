@@ -15741,6 +15741,7 @@ class SettingsRepository(private val context: Context) {
         private val NOTES_OPEN_IN_EDITOR = booleanPreferencesKey("notes_open_in_editor")
         private val NOTES_FOLD_HEADINGS = booleanPreferencesKey("notes_fold_headings")
         private val NOTES_STICKY_HEADINGS = stringPreferencesKey("notes_sticky_headings")
+        private val NOTES_BAR_ORDER = stringPreferencesKey("notes_bar_order")
         private val NOTES_ASSIST = booleanPreferencesKey("notes_assist")
         private val NOTES_ASSIST_HEADINGS = booleanPreferencesKey("notes_assist_headings")
         private val NOTES_ASSIST_SUMMARIES = booleanPreferencesKey("notes_assist_summaries")
@@ -19040,6 +19041,11 @@ class SettingsRepository(private val context: Context) {
             stickyHeadings = p[NOTES_STICKY_HEADINGS]
                 ?.let { runCatching { NoteStickyHeadings.valueOf(it) }.getOrNull() }
                 ?: defaults.notes.stickyHeadings,
+            barOrder = p[NOTES_BAR_ORDER]
+                ?.split(',')
+                ?.mapNotNull { name -> runCatching { NoteBarButton.valueOf(name) }.getOrNull() }
+                ?.let(NoteBarButton::normalized)
+                ?: defaults.notes.barOrder,
             assist = NotesAssistSettings(
                 enabled = p[NOTES_ASSIST] ?: defaults.notes.assist.enabled,
                 headings = p[NOTES_ASSIST_HEADINGS] ?: defaults.notes.assist.headings,
@@ -21417,6 +21423,12 @@ class SettingsRepository(private val context: Context) {
     suspend fun setNotesOpenInEditor(value: Boolean) = editPrefs { it[NOTES_OPEN_IN_EDITOR] = value }
     suspend fun setNotesFoldHeadings(value: Boolean) = editPrefs { it[NOTES_FOLD_HEADINGS] = value }
     suspend fun setNotesStickyHeadings(value: NoteStickyHeadings) = editPrefs { it[NOTES_STICKY_HEADINGS] = value.name }
+
+    /** The rich-text bar's chips in [value]'s order (#1588); the default order clears the key. */
+    suspend fun setNotesBarOrder(value: List<NoteBarButton>) = editPrefs {
+        val order = NoteBarButton.normalized(value)
+        if (order == NoteBarButton.entries) it.remove(NOTES_BAR_ORDER) else it[NOTES_BAR_ORDER] = order.joinToString(",") { b -> b.name }
+    }
 
     /**
      * One change to the notes assistant's settings (#1293), applied to what

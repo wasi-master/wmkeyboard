@@ -100,7 +100,9 @@ internal fun NotesEditor(
         if (index == 0) callbacks.onEditDone() else callbacks.onEditCancel()
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)) {
-        if (extrasShown || !short) {
+        // The note's tags, and the picker while it is open; nothing at all for
+        // a note with none, where the bar's Tags chip opens it (#1588).
+        if ((extrasShown || !short) && (edit.tags.isNotEmpty() || edit.tagPickerOpen || edit.focused == NoteEditField.TAG)) {
             NoteTagRow(state, edit, callbacks)
             Spacer(Modifier.height(4.dp))
         }
@@ -282,12 +284,9 @@ private fun NoteTagRow(state: KeyboardUiState, edit: NoteEdit, callbacks: NotesC
                 )
             }
             ToolPanelChip(stringResource(com.wasimaster.wmkeyboard.common.R.string.common_cancel)) { callbacks.onTagTypeCancel() }
-        } else {
-            ToolPanelChip(
-                stringResource(R.string.ime_notes_add_tag_action),
-                selected = edit.tagPickerOpen,
-                icon = if (edit.tagPickerOpen) null else Icons.Outlined.Label,
-            ) { callbacks.onTagPickerToggle() }
+        } else if (edit.tagPickerOpen) {
+            // Folds the picker away again; the bar's Tags chip opens it.
+            ToolPanelChip(stringResource(R.string.ime_notes_add_tag_action), selected = true) { callbacks.onTagPickerToggle() }
         }
         if (edit.tagPickerOpen) {
             // The user's own tags first, then the starters nobody has made yet.
@@ -312,13 +311,13 @@ private fun NoteTagRow(state: KeyboardUiState, edit: NoteEdit, callbacks: NotesC
 }
 
 /**
- * Paste, then the Markdown chips, and the word and character count at the
- * row's end. Paste leads because the body is no real text field: there is no
- * long-press menu to paste from, and a paste key may not be on the layout.
+ * Paste, then the Markdown chips and the note's tags. Paste leads because the
+ * body is no real text field: there is no long-press menu to paste from, and
+ * a paste key may not be on the layout. The word and character count is the
+ * header's info button (#1588).
  */
 @Composable
 private fun MarkdownHelperRow(state: KeyboardUiState, edit: NoteEdit, callbacks: NotesCallbacks) {
-    val kb = LocalKbTheme.current
     val actions = listOf(
         Triple(NoteMarkdownAction.BOLD, Icons.Outlined.FormatBold, R.string.ime_notes_md_bold_desc),
         Triple(NoteMarkdownAction.ITALIC, Icons.Outlined.FormatItalic, R.string.ime_notes_md_italic_desc),
@@ -333,7 +332,6 @@ private fun MarkdownHelperRow(state: KeyboardUiState, edit: NoteEdit, callbacks:
         Triple(NoteMarkdownAction.DIVIDER, Icons.Outlined.HorizontalRule, R.string.ime_notes_md_divider_desc),
         Triple(NoteMarkdownAction.TABLE, Icons.Outlined.GridOn, R.string.ime_notes_md_table_desc),
     )
-    val words = rememberNoteWords(edit.bodyDraft) { body -> body.split(Regex("""\s+""")).count { it.isNotEmpty() } }
     // A line that is only `/name` (#1586): the row lists the block styles
     // whose names start with what follows the slash, and a pick takes the
     // `/name` away. Nothing matching, the row stays as it is.
@@ -361,17 +359,13 @@ private fun MarkdownHelperRow(state: KeyboardUiState, edit: NoteEdit, callbacks:
                 for ((action, icon, label) in labelled) {
                     ToolPanelChip(label, icon = icon) { callbacks.onMarkdown(action) }
                 }
+                ToolPanelChip(stringResource(R.string.ime_notes_tags_desc), selected = edit.tagPickerOpen, icon = Icons.Outlined.Label) {
+                    callbacks.onTagPickerToggle()
+                }
                 // Back to the rich-text editor for this note (#1586).
                 ToolPanelChip(stringResource(R.string.ime_notes_rich_edit_rich)) { callbacks.onEditorFlip() }
             }
         }
-        Spacer(Modifier.width(8.dp))
-        Text(
-            stringResource(R.string.ime_notes_word_count, words, edit.bodyDraft.length),
-            color = kb.secondaryText,
-            fontSize = 10.sp,
-            maxLines = 1,
-        )
     }
 }
 

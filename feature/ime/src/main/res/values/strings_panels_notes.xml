@@ -95,7 +95,11 @@
     <string name="ime_notes_add_tag_action">+ Tag</string>
     <string name="ime_notes_new_tag_action">New…</string>
     <string name="ime_notes_tag_hint">Tag name</string>
-    <!-- Word and character counts under the editor. -->
+    <!-- The editor's chip on the formatting bar that opens the note's tag picker. -->
+    <string name="ime_notes_tags_desc">Tags</string>
+    <!-- The editor header's info button; a tap shows the note's word and character counts. -->
+    <string name="ime_notes_count_desc">Word count</string>
+    <!-- Word and character counts, shown when the editor's info button is tapped. -->
     <string name="ime_notes_word_count"><xliff:g id="words" example="12">%1$d</xliff:g> words · <xliff:g id="chars" example="80">%2$d</xliff:g> chars</string>
     <!-- The editor's chip that types the clipboard's text into the note. -->
     <string name="ime_notes_paste_desc">Paste</string>

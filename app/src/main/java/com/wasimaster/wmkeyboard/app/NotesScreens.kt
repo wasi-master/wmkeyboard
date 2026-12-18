@@ -59,6 +59,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.ime.R as ImeR
 import com.wasimaster.wmkeyboard.app.lock.AppLockStatus
 import com.wasimaster.wmkeyboard.app.lock.AppLockTargets
 import com.wasimaster.wmkeyboard.app.lock.LocalAppLock
@@ -90,6 +91,7 @@ import com.wasimaster.wmkeyboard.core.notes.NoteSort
 import com.wasimaster.wmkeyboard.core.notes.NoteStore
 import com.wasimaster.wmkeyboard.core.notes.NoteTag
 import com.wasimaster.wmkeyboard.core.notes.NoteTagPalette
+import com.wasimaster.wmkeyboard.core.settings.NoteBarButton
 import com.wasimaster.wmkeyboard.core.settings.NoteEditorKind
 import com.wasimaster.wmkeyboard.core.settings.NoteStickyHeadings
 import com.wasimaster.wmkeyboard.core.settings.NotesPanelLayout
@@ -1318,6 +1320,17 @@ internal fun NotesToolSettings(
                 info = stringResource(R.string.tooldetail_notes_editor_info),
             ) { scope.launch { repository.setNotesEditor(it) } }
         }
+        // The keyboard's rich-text bar in the user's order (#1588).
+        item {
+            val labels = noteBarLabels()
+            ReorderSetting(
+                title = stringResource(R.string.tooldetail_notes_bar_order_title),
+                icon = SettingsRowIcons[R.string.tooldetail_notes_bar_order_title],
+                dialogTitle = stringResource(R.string.tooldetail_notes_bar_order_title),
+                items = settings.watch { it.notes.barOrder },
+                label = { labels[it].orEmpty() },
+            ) { order -> scope.launch { repository.setNotesBarOrder(order) } }
+        }
         // Folding a heading's section, and keeping the heading in view (#1588).
         item {
             ToggleSetting(
@@ -1471,3 +1484,23 @@ internal fun NotesToolSettings(
         }
     }
 }
+
+/** What each chip of the keyboard's rich-text bar is called there, for its order's list. */
+@Composable
+private fun noteBarLabels(): Map<NoteBarButton, String> = mapOf(
+    NoteBarButton.UNDO to stringResource(ImeR.string.ime_notes_rich_undo_desc),
+    NoteBarButton.REDO to stringResource(ImeR.string.ime_notes_rich_redo_desc),
+    NoteBarButton.FORMAT to stringResource(ImeR.string.ime_notes_rich_format_desc),
+    NoteBarButton.TODO to stringResource(ImeR.string.ime_notes_md_task_desc),
+    NoteBarButton.BOLD to stringResource(ImeR.string.ime_notes_md_bold_desc),
+    NoteBarButton.ITALIC to stringResource(ImeR.string.ime_notes_md_italic_desc),
+    NoteBarButton.UNDERLINE to stringResource(ImeR.string.ime_notes_rich_underline_desc),
+    NoteBarButton.STRIKE to stringResource(ImeR.string.ime_notes_md_strike_desc),
+    NoteBarButton.COLOR to stringResource(ImeR.string.ime_notes_rich_color_desc),
+    NoteBarButton.HIGHLIGHT to stringResource(ImeR.string.ime_notes_rich_highlight_desc),
+    NoteBarButton.BULLET to stringResource(ImeR.string.ime_notes_md_bullet_desc),
+    NoteBarButton.NUMBERED to stringResource(ImeR.string.ime_notes_md_numbered_desc),
+    NoteBarButton.PASTE to stringResource(ImeR.string.ime_notes_paste_desc),
+    NoteBarButton.TAG to stringResource(ImeR.string.ime_notes_tags_desc),
+    NoteBarButton.ADD to stringResource(ImeR.string.ime_notes_rich_add_desc),
+)

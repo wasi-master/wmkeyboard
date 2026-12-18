@@ -27,6 +27,20 @@ enum class NoteEditorKind {
 /** When a note's heading stays at the top of the screen while what is under it scrolls (#1588). */
 enum class NoteStickyHeadings { OFF, LISTS, ALL }
 
+/**
+ * A chip on the main row of the keyboard's rich-text bar (#1588), in the
+ * order the bar draws them unless the user put them in another.
+ */
+enum class NoteBarButton {
+    UNDO, REDO, FORMAT, TODO, BOLD, ITALIC, UNDERLINE, STRIKE, COLOR, HIGHLIGHT, BULLET, NUMBERED, PASTE, TAG, ADD;
+
+    companion object {
+        /** [order] with each chip once, and any it lacks (one added since it was saved) where the default has it, at the end. */
+        fun normalized(order: List<NoteBarButton>): List<NoteBarButton> =
+            order.distinct().let { kept -> kept + entries.filter { it !in kept } }
+    }
+}
+
 /** How the keyboard's Notes panel lays its list out. */
 enum class NotesPanelLayout {
     /** Pinned notes on a shelf of wide cards, the rest in a two-column grid. */
@@ -98,6 +112,11 @@ data class NotesSettings(
      * takes a line of the few the keyboard's editor has.
      */
     val stickyHeadings: NoteStickyHeadings = NoteStickyHeadings.OFF,
+    /**
+     * The order of the chips on the keyboard's rich-text bar (#1588). The
+     * default leads with Undo and Redo, as it always has.
+     */
+    val barOrder: List<NoteBarButton> = NoteBarButton.entries,
     /** The on-device assistant over notes and pinned clips (#1293); off until turned on. */
     val assist: NotesAssistSettings = NotesAssistSettings(),
     /**

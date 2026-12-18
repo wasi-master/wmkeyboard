@@ -2423,6 +2423,7 @@ private fun SearchStrings.toolPageRowsA(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.NOTES, R.string.tooldetail_notes_panel_start_title, R.string.tooldetail_notes_panel_start_subtitle),
     toolEntry(ToolbarTool.NOTES, R.string.tooldetail_notes_panel_layout_title, R.string.tooldetail_notes_panel_layout_subtitle),
     toolEntry(ToolbarTool.NOTES, R.string.tooldetail_notes_editor_title, R.string.tooldetail_notes_editor_subtitle),
+    toolEntry(ToolbarTool.NOTES, R.string.tooldetail_notes_bar_order_title),
     toolEntry(ToolbarTool.NOTES, R.string.tooldetail_notes_fold_title, R.string.tooldetail_notes_fold_subtitle),
     toolEntry(ToolbarTool.NOTES, R.string.tooldetail_notes_sticky_title, R.string.tooldetail_notes_sticky_subtitle),
     toolEntry(ToolbarTool.NOTES, R.string.tooldetail_notes_open_editor_title, R.string.tooldetail_notes_open_editor_subtitle),

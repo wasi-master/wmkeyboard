@@ -53,10 +53,12 @@ enum class NoteEditField { TITLE, BODY, TAG }
  *
  * The keys type into [titleDraft], [bodyDraft] or [tagDraft] through the
  * `NOTE_*` capture targets, and the service autosaves the drafts to the store
- * as they change. [original] is the note as it was when the editor opened:
- * what Cancel puts back, and the baseline a conflict with the settings app is
- * judged against. A note made by New is [isNew]; left blank, Done throws it
- * away rather than keeping an empty note.
+ * as they change. [original] is the note as it was last written to the
+ * store, the baseline [dirty] and a conflict with the settings app are judged
+ * against; every autosave moves it on. [cancelTo] is the note as it was when
+ * the editor opened, which no autosave touches: what Cancel puts back (#1588).
+ * A note made by New is [isNew]; left blank, Done throws it away rather than
+ * keeping an empty note.
  */
 data class NoteEdit(
     val id: Long,
@@ -82,6 +84,8 @@ data class NoteEdit(
      * (#1586): Markdown where rich text is the default, or the reverse.
      */
     val flipped: Boolean = false,
+    /** The note before this visit's first keystroke: Cancel writes it back, autosaves or not. */
+    val cancelTo: Note = original,
 ) {
     /** Whether anything has changed since the editor opened. */
     val dirty: Boolean

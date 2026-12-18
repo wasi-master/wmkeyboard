@@ -7,14 +7,11 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +26,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowBack
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Redo
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Undo
@@ -45,6 +41,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatQuote
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatStrikethrough
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatUnderlined
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Highlight
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Label
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TextFormat
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteBlockStyle
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteFont
@@ -55,6 +52,7 @@ import com.wasimaster.wmkeyboard.core.notes.rich.NoteRichEdits
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteRichPalette
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteTableOp
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteUnderline
+import com.wasimaster.wmkeyboard.core.settings.NoteBarButton
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.NoteEdit
@@ -71,8 +69,9 @@ private enum class RichRow { MAIN, FORMAT, COLOR, HIGHLIGHT, ADD }
 /**
  * The keyboard's rich-text bar (#1586), under the note in place of the
  * Markdown chips: one row of chips the keys stay beneath, as the panel's
- * other rows are. The main row has undo and redo, the inline formats and
- * the list styles; Format, Text colour, Highlight and Add swap the row for
+ * other rows are. The main row has undo and redo, the inline formats, the
+ * list styles and the note's tags, in the order Tools › Notes › Formatting
+ * bar order puts them (#1588); Format, Text colour, Highlight and Add swap the row for
  * their own choices, with a back chip to return. Typing `/` at the start of
  * an empty line turns the row into the slash list, narrowed by the letters
  * after it.
@@ -93,7 +92,6 @@ internal fun NoteRichBar(state: KeyboardUiState, edit: NoteEdit, callbacks: Note
         draft?.let { d -> NoteMarkup.read(d.text).let { r -> r.lines[r.lineAt(d.start)].kind == NoteMarkup.LineKind.TABLE } } == true
     }
     val slash = caretText?.let(NotesLogic::slashQuery)
-    val words = rememberNoteWords(edit.bodyDraft) { body -> NoteMarkup.strip(body).split(Regex("""\s+""")).count { it.isNotEmpty() } }
     val rich: (NoteRichAction) -> Unit = callbacks.onRich
     fun on(mark: NoteMark) = mark in marks
     fun onKind(kind: NoteMarkKind) = marks.any { it.kind == kind }
@@ -118,34 +116,38 @@ internal fun NoteRichBar(state: KeyboardUiState, edit: NoteEdit, callbacks: Note
             }
             when (row) {
                 RichRow.MAIN -> {
-                    ToolPanelChip(stringResource(R.string.ime_notes_rich_undo_desc), icon = Icons.AutoMirrored.Outlined.Undo) { callbacks.onRichUndo(false) }
-                    ToolPanelChip(stringResource(R.string.ime_notes_rich_redo_desc), icon = Icons.AutoMirrored.Outlined.Redo) { callbacks.onRichUndo(true) }
-                    if (inTable) {
-                        ToolPanelChip(stringResource(R.string.ime_notes_rich_table_add_row)) { rich(NoteRichAction.TableEdit(NoteTableOp.ADD_ROW)) }
-                        ToolPanelChip(stringResource(R.string.ime_notes_rich_table_add_column)) { rich(NoteRichAction.TableEdit(NoteTableOp.ADD_COLUMN)) }
-                        ToolPanelChip(stringResource(R.string.ime_notes_rich_table_remove_row)) { rich(NoteRichAction.TableEdit(NoteTableOp.REMOVE_ROW)) }
-                        ToolPanelChip(stringResource(R.string.ime_notes_rich_table_remove_column)) { rich(NoteRichAction.TableEdit(NoteTableOp.REMOVE_COLUMN)) }
+                    // In the user's order (#1588), the table's own chips where Undo and Redo end.
+                    for (button in state.settings.notes.barOrder) {
+                        when (button) {
+                            NoteBarButton.UNDO -> ToolPanelChip(stringResource(R.string.ime_notes_rich_undo_desc), icon = Icons.AutoMirrored.Outlined.Undo) { callbacks.onRichUndo(false) }
+                            NoteBarButton.REDO -> {
+                                ToolPanelChip(stringResource(R.string.ime_notes_rich_redo_desc), icon = Icons.AutoMirrored.Outlined.Redo) { callbacks.onRichUndo(true) }
+                                if (inTable) TableChips(rich)
+                            }
+                            NoteBarButton.FORMAT -> ToolPanelChip(stringResource(R.string.ime_notes_rich_format_desc), icon = Icons.Outlined.TextFormat) { row = RichRow.FORMAT }
+                            NoteBarButton.TODO -> ToolPanelChip(stringResource(R.string.ime_notes_md_task_desc), selected = block == NoteBlockStyle.TODO, icon = Icons.Outlined.CheckBox) {
+                                rich(NoteRichAction.Block(NoteBlockStyle.TODO))
+                            }
+                            NoteBarButton.BOLD -> ToolPanelChip(stringResource(R.string.ime_notes_md_bold_desc), selected = on(NoteMark.BOLD), icon = Icons.Outlined.FormatBold) { rich(NoteRichAction.Mark(NoteMark.BOLD)) }
+                            NoteBarButton.ITALIC -> ToolPanelChip(stringResource(R.string.ime_notes_md_italic_desc), selected = on(NoteMark.ITALIC), icon = Icons.Outlined.FormatItalic) { rich(NoteRichAction.Mark(NoteMark.ITALIC)) }
+                            NoteBarButton.UNDERLINE -> ToolPanelChip(stringResource(R.string.ime_notes_rich_underline_desc), selected = onKind(NoteMarkKind.UNDERLINE), icon = Icons.Outlined.FormatUnderlined) {
+                                rich(NoteRichAction.Mark(marks.firstOrNull { it.kind == NoteMarkKind.UNDERLINE } ?: NoteMark.UNDERLINE))
+                            }
+                            NoteBarButton.STRIKE -> ToolPanelChip(stringResource(R.string.ime_notes_md_strike_desc), selected = on(NoteMark.STRIKE), icon = Icons.Outlined.FormatStrikethrough) { rich(NoteRichAction.Mark(NoteMark.STRIKE)) }
+                            NoteBarButton.COLOR -> ToolPanelChip(stringResource(R.string.ime_notes_rich_color_desc), selected = onKind(NoteMarkKind.COLOR), icon = Icons.Outlined.FormatColorText) { row = RichRow.COLOR }
+                            NoteBarButton.HIGHLIGHT -> ToolPanelChip(stringResource(R.string.ime_notes_rich_highlight_desc), selected = onKind(NoteMarkKind.HIGHLIGHT), icon = Icons.Outlined.Highlight) { row = RichRow.HIGHLIGHT }
+                            NoteBarButton.BULLET -> ToolPanelChip(stringResource(R.string.ime_notes_md_bullet_desc), selected = block == NoteBlockStyle.BULLET, icon = Icons.Outlined.FormatListBulleted) {
+                                rich(NoteRichAction.Block(NoteBlockStyle.BULLET))
+                            }
+                            NoteBarButton.NUMBERED -> ToolPanelChip(stringResource(R.string.ime_notes_md_numbered_desc), selected = block == NoteBlockStyle.NUMBERED, icon = Icons.Outlined.FormatListNumbered) {
+                                rich(NoteRichAction.Block(NoteBlockStyle.NUMBERED))
+                            }
+                            NoteBarButton.PASTE -> ToolPanelChip(stringResource(R.string.ime_notes_paste_desc), icon = Icons.Outlined.ContentPaste) { callbacks.onPaste() }
+                            // The note's tags (#1588): the picker opens over the note, as the tag row's own button did.
+                            NoteBarButton.TAG -> ToolPanelChip(stringResource(R.string.ime_notes_tags_desc), selected = edit.tagPickerOpen, icon = Icons.Outlined.Label) { callbacks.onTagPickerToggle() }
+                            NoteBarButton.ADD -> ToolPanelChip(stringResource(R.string.ime_notes_rich_add_desc), icon = Icons.Outlined.Add) { row = RichRow.ADD }
+                        }
                     }
-                    ToolPanelChip(stringResource(R.string.ime_notes_rich_format_desc), icon = Icons.Outlined.TextFormat) { row = RichRow.FORMAT }
-                    ToolPanelChip(stringResource(R.string.ime_notes_md_task_desc), selected = block == NoteBlockStyle.TODO, icon = Icons.Outlined.CheckBox) {
-                        rich(NoteRichAction.Block(NoteBlockStyle.TODO))
-                    }
-                    ToolPanelChip(stringResource(R.string.ime_notes_md_bold_desc), selected = on(NoteMark.BOLD), icon = Icons.Outlined.FormatBold) { rich(NoteRichAction.Mark(NoteMark.BOLD)) }
-                    ToolPanelChip(stringResource(R.string.ime_notes_md_italic_desc), selected = on(NoteMark.ITALIC), icon = Icons.Outlined.FormatItalic) { rich(NoteRichAction.Mark(NoteMark.ITALIC)) }
-                    ToolPanelChip(stringResource(R.string.ime_notes_rich_underline_desc), selected = onKind(NoteMarkKind.UNDERLINE), icon = Icons.Outlined.FormatUnderlined) {
-                        rich(NoteRichAction.Mark(marks.firstOrNull { it.kind == NoteMarkKind.UNDERLINE } ?: NoteMark.UNDERLINE))
-                    }
-                    ToolPanelChip(stringResource(R.string.ime_notes_md_strike_desc), selected = on(NoteMark.STRIKE), icon = Icons.Outlined.FormatStrikethrough) { rich(NoteRichAction.Mark(NoteMark.STRIKE)) }
-                    ToolPanelChip(stringResource(R.string.ime_notes_rich_color_desc), selected = onKind(NoteMarkKind.COLOR), icon = Icons.Outlined.FormatColorText) { row = RichRow.COLOR }
-                    ToolPanelChip(stringResource(R.string.ime_notes_rich_highlight_desc), selected = onKind(NoteMarkKind.HIGHLIGHT), icon = Icons.Outlined.Highlight) { row = RichRow.HIGHLIGHT }
-                    ToolPanelChip(stringResource(R.string.ime_notes_md_bullet_desc), selected = block == NoteBlockStyle.BULLET, icon = Icons.Outlined.FormatListBulleted) {
-                        rich(NoteRichAction.Block(NoteBlockStyle.BULLET))
-                    }
-                    ToolPanelChip(stringResource(R.string.ime_notes_md_numbered_desc), selected = block == NoteBlockStyle.NUMBERED, icon = Icons.Outlined.FormatListNumbered) {
-                        rich(NoteRichAction.Block(NoteBlockStyle.NUMBERED))
-                    }
-                    ToolPanelChip(stringResource(R.string.ime_notes_paste_desc), icon = Icons.Outlined.ContentPaste) { callbacks.onPaste() }
-                    ToolPanelChip(stringResource(R.string.ime_notes_rich_add_desc), icon = Icons.Outlined.Add) { row = RichRow.ADD }
                 }
                 RichRow.FORMAT -> {
                     BackChip { row = RichRow.MAIN }
@@ -208,14 +210,16 @@ internal fun NoteRichBar(state: KeyboardUiState, edit: NoteEdit, callbacks: Note
                 }
             }
         }
-        Spacer(Modifier.width(8.dp))
-        Text(
-            stringResource(R.string.ime_notes_word_count, words, edit.bodyDraft.length),
-            color = kb.secondaryText,
-            fontSize = 10.sp,
-            maxLines = 1,
-        )
     }
+}
+
+/** The table's own chips on the main row, while the caret is in one. */
+@Composable
+private fun TableChips(rich: (NoteRichAction) -> Unit) {
+    ToolPanelChip(stringResource(R.string.ime_notes_rich_table_add_row)) { rich(NoteRichAction.TableEdit(NoteTableOp.ADD_ROW)) }
+    ToolPanelChip(stringResource(R.string.ime_notes_rich_table_add_column)) { rich(NoteRichAction.TableEdit(NoteTableOp.ADD_COLUMN)) }
+    ToolPanelChip(stringResource(R.string.ime_notes_rich_table_remove_row)) { rich(NoteRichAction.TableEdit(NoteTableOp.REMOVE_ROW)) }
+    ToolPanelChip(stringResource(R.string.ime_notes_rich_table_remove_column)) { rich(NoteRichAction.TableEdit(NoteTableOp.REMOVE_COLUMN)) }
 }
 
 /** What a slash-list entry does: an edit here, or the note handed to the app for a picture. */
