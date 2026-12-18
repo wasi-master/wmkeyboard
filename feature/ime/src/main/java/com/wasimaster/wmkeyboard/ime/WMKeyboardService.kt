@@ -25700,6 +25700,17 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun restoreParkedTool(info: EditorInfo?, blocked: Boolean) {
         val pkg = info?.packageName ?: return
+        // Back from an image clip's viewer (#612), whatever the Keep tools
+        // settings say: the user never left the clipboard.
+        clipViewerReturn?.let { (viewerPkg, parked) ->
+            val fresh = System.currentTimeMillis() - parked.at in 0..CLIP_VIEWER_RETURN_MS
+            if (!fresh || viewerPkg == pkg) clipViewerReturn = null
+            if (fresh && viewerPkg == pkg && !blocked && _uiState.value.panel == PanelMode.NONE && isClipboardAccessible()) {
+                dropParkedTool(pkg)
+                reopenParkedTool(parked)
+                return
+            }
+        }
         val parked = parkedTools[pkg] ?: return
         dropParkedTool(pkg)
         val state = _uiState.value
@@ -73122,15 +73133,37 @@ open class WMKeyboardService : InputMethodService() {
         if (!isClipboardAccessible() || item.kind != ClipKind.IMAGE) return
         val path = item.imagePath?.takeIf { File(it).exists() } ?: return
         vibrate()
+        // The history's other pictures, in its order, to swipe to (#612);
+        // none marked sensitive, whose cards hide them.
+        val pictures = _uiState.value.clipboardItems
+            .filter { it.kind == ClipKind.IMAGE && !it.sensitive && it.imagePath != null }
+            .mapNotNull { it.imagePath }
+        val around = pictures.indexOf(path).takeIf { it >= 0 }?.let { at ->
+            val from = (at - CLIP_VIEWER_PICTURES_MAX / 2).coerceAtLeast(0)
+            pictures.subList(from, minOf(pictures.size, from + CLIP_VIEWER_PICTURES_MAX))
+        } ?: listOf(path)
+        // The clipboard comes back as it was when the viewer closes (#612): to
+        // the app it is a new field, which closes any panel.
+        currentInputEditorInfo?.packageName?.let { pkg ->
+            clipViewerReturn = pkg to ParkedTool(PanelMode.CLIPBOARD, null, _uiState.value, System.currentTimeMillis())
+        }
         runCatching {
             startActivity(
                 Intent()
                     .setClassName(packageName, ClipImageViewer.ACTIVITY)
                     .putExtra(ClipImageViewer.EXTRA_PATH, path)
+                    .putStringArrayListExtra(ClipImageViewer.EXTRA_PATHS, ArrayList(around))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
-        }
+        }.onFailure { clipViewerReturn = null }
     }
+
+    /**
+     * The clipboard open when an image clip's viewer started, by the app it
+     * was open in (#612), for the field that app gives back when the viewer
+     * closes. Read once by [restoreParkedTool].
+     */
+    private var clipViewerReturn: Pair<String, ParkedTool>? = null
 
     /**
      * Reads the text in an image clip (#371): the OCR panel opens on the
@@ -78372,6 +78405,12 @@ open class WMKeyboardService : InputMethodService() {
 
         /** How many patterns the clipboard's `.*` menu keeps (#612). */
         private const val CLIP_SAVED_PATTERNS_MAX = 30
+
+        /** How long after an image clip's viewer opened the clipboard comes back with the app's field (#612). */
+        private const val CLIP_VIEWER_RETURN_MS = 30 * 60_000L
+
+        /** The most pictures the viewer is handed to swipe through (#612), around the one opened. */
+        private const val CLIP_VIEWER_PICTURES_MAX = 200
 
         /** How long the note editor waits after a keystroke before writing the draft to the store (#560). */
         private const val NOTES_AUTOSAVE_MS = 600L

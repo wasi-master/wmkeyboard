@@ -12,8 +12,9 @@ import java.io.File
 /**
  * An image clip, full screen (#371): the clipboard panel's View. The keyboard
  * cannot draw past its own window, so its hold popup starts this instead, and
- * the picture gets the app's own viewer, pinch to zoom and all. Tap it or
- * press back to return to the field.
+ * the picture gets the app's own viewer, pinch to zoom and all. Swipe to the
+ * history's other pictures (#612). Tap it or press back to return to the
+ * field, where the clipboard opens again as it was.
  *
  * Not exported, and it opens only a file inside the history's own folder:
  * nothing else in the app hands it a path, and nothing else should be shown
@@ -28,10 +29,16 @@ class ClipImageViewerActivity : ComponentActivity() {
             finish()
             return
         }
+        val pictures = intent?.getStringArrayListExtra(ClipImageViewer.EXTRA_PATHS)
+            ?.map(::File)
+            ?.filter(::isClipImage)
+            ?.takeIf { list -> list.any { it.canonicalPath == file.canonicalPath } }
+            ?: listOf(file)
+        val start = pictures.indexOfFirst { it.canonicalPath == file.canonicalPath }.coerceAtLeast(0)
         val description = getString(R.string.clipboard_image_viewer_desc)
         setContent {
             MaterialTheme {
-                ImageViewerDialog(listOf(file.toUri().toString()), 0, description) { finish() }
+                ImageViewerDialog(pictures.map { it.toUri().toString() }, start, description) { finish() }
             }
         }
     }

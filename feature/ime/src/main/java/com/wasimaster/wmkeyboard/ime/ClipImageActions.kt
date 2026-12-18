@@ -15,6 +15,9 @@ object ClipImageViewer {
     /** The clip's image file, an absolute path inside the history's own folder. */
     const val EXTRA_PATH = "com.wasimaster.wmkeyboard.extra.CLIP_IMAGE_PATH"
 
+    /** Every picture of the history to swipe through (#612), [EXTRA_PATH] among them; optional. */
+    const val EXTRA_PATHS = "com.wasimaster.wmkeyboard.extra.CLIP_IMAGE_PATHS"
+
     /** That folder, under the app's files; the viewer opens nothing outside it. */
     const val IMAGES_DIR = "clipboard/images"
 }
