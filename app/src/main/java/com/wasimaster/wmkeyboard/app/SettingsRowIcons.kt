@@ -3012,6 +3012,7 @@ internal object SettingsRowIcons {
     private fun MutableMap<Int, () -> ImageVector>.putMoreRows() {
         // ---- Voice typing ----
         put(R.string.voice_suppress_punctuation_title) { Icons.Outlined.Block }
+        put(R.string.voice_strip_close_done_title) { Icons.Outlined.CloseFullscreen }
 
         // ---- Key press ----
         put(R.string.keypress_alternates_gap_title) { Icons.Outlined.VerticalAlignTop }

@@ -268,6 +268,13 @@
     <string name="voice_strip_mic_right_title">Microphone on the right</string>
     <string name="voice_strip_mic_right_subtitle">Put the compact bar\'s microphone at its right end</string>
     <string name="voice_strip_mic_right_info">With this off, the compact bar over the keys has its microphone at the left end and its close button at the right. With this on, the two trade places, so a Voice button that you keep on the right of the suggestions becomes the microphone under the same finger. The single microphone button of Type while you speak moves to the right too. With a language written from right to left, the microphone is on the right either way. This setting is off by default.</string>
+    <!-- #1621: the compact bar goes away by itself once a dictation ends. -->
+    <string name="voice_strip_close_done_title">Close the compact bar when dictation ends</string>
+    <string name="voice_strip_close_done_subtitle">The suggestions come back without a tap on the close button</string>
+    <string name="voice_strip_close_done_info">With this on, the compact bar over the keys closes by itself once a dictation ends with its words in the field: when you tap the microphone to stop, when you stop talking for as long as End dictation after silence says, or when a key press stops the microphone. The suggestion strip is back at once, as if you had tapped the close button, and the bar\'s undo button goes with it. A dictation that ends on an error keeps the bar up to show it. With this off, the bar stays with its microphone ready for the next phrase. This setting is off by default.</string>
+    <!-- #1909: the punctuation keys of the full voice panel. -->
+    <string name="voice_panel_marks_label">Punctuation keys on the voice panel</string>
+    <string name="voice_panel_marks_hint">Up to six marks with a space between them, for example . , ¿ ? ¡ ! Empty gives the marks of your keyboard language</string>
     <!-- #699: the keyboard opens on the voice view it was closed on. -->
     <string name="voice_resume_title">Reopen voice typing where you left it</string>
     <string name="voice_resume_subtitle">Close the keyboard with voice typing open, and it opens listening next time</string>

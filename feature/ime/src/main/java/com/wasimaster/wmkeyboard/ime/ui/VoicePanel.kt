@@ -124,12 +124,22 @@ internal fun VoiceUi.transcribingLabelRes(): Int =
  * In the keyboard language's own writing (#1321): `。，？！` for Chinese,
  * `。、？！` for Japanese, a danda for Hindi and Bengali, the reversed comma
  * and question mark for Arabic-script languages, the same marks the smart
- * punctuation key shows.
+ * punctuation key shows. Spanish and Asturian open a question and an
+ * exclamation too, so they get `¿` and `¡` beside them (#1909).
+ *
+ * Marks the user listed in [VoiceBarSettings.panelMarks] stand in for all of
+ * these, whatever the language.
  */
 internal fun voicePanelMarks(state: KeyboardUiState): List<String> {
+    val own = state.settings.voiceBar.panelMarks
+        .split(' ', '\t', '\n')
+        .filter { it.isNotEmpty() }
+        .take(VoiceBarSettings.PANEL_MARKS_MAX)
+    if (own.isNotEmpty()) return own
     when (state.language.id.substringBefore('_').substringBefore('-')) {
         "zh", "yue" -> return listOf("。", "，", "？", "！")
         "ja" -> return listOf("。", "、", "？", "！")
+        "es", "ast" -> return listOf(".", ",", "¿", "?", "¡", "!")
     }
     return listOf(
         PunctuationModel.PERIOD, PunctuationModel.COMMA, PunctuationModel.QUESTION, PunctuationModel.EXCLAIM,

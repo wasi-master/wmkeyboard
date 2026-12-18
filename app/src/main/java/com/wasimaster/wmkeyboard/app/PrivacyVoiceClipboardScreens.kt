@@ -468,6 +468,27 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
                     default = SettingsDefaults.voiceBar.stripMicRight,
                 ) { scope.launch { repository.setVoiceStripMicRight(it) } }
             }
+            item(level = SettingLevel.STANDARD) {
+                ToggleSetting(
+                    R.string.voice_strip_close_done_title,
+                    stringResource(R.string.voice_strip_close_done_subtitle),
+                    settings.watch { it.voiceBar.stripCloseWhenDone },
+                    info = stringResource(R.string.voice_strip_close_done_info),
+                    default = SettingsDefaults.voiceBar.stripCloseWhenDone,
+                ) { scope.launch { repository.setVoiceStripCloseWhenDone(it) } }
+            }
+        }
+        // The full panel's punctuation column (#1909): the language's marks
+        // unless the user lists their own.
+        if (voiceUiMode == com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MODE_PANEL) {
+            item(level = SettingLevel.STANDARD) {
+                TextFieldSetting(
+                    label = stringResource(R.string.voice_panel_marks_label),
+                    value = settings.watch { it.voiceBar.panelMarks },
+                    hint = stringResource(R.string.voice_panel_marks_hint),
+                    default = SettingsDefaults.voiceBar.panelMarks,
+                ) { repository.setVoicePanelMarks(it) }
+            }
         }
         item(level = SettingLevel.STANDARD) {
             // With only one block at a time on offer, the row says what brings

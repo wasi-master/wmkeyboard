@@ -46750,12 +46750,16 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * A session has come to rest. If the voice tool is what ended it
      * ([endVoiceFromTool]) and the words are in the field, the surface goes
-     * too. Anything else it came to rest on, an error or a blocked microphone,
-     * is something the surface has to stay up to say.
+     * too, and so does the compact bar with "Close the compact bar when
+     * dictation ends" on (#1621). Anything else it came to rest on, an error
+     * or a blocked microphone, is something the surface has to stay up to say.
      */
     private fun settleVoiceToolEnding() {
         dropHeldVoice()
-        if (!voiceToolEnding) return
+        if (!voiceToolEnding) {
+            closeStripWhenDone()
+            return
+        }
         voiceToolEnding = false
         val state = _uiState.value
         if (state.voice.status != VoiceStatus.IDLE) return
@@ -50003,7 +50007,21 @@ open class WMKeyboardService : InputMethodService() {
                 return
             }
             cancelVoice()
+            // The key ended the dictation, so a bar set to close when one
+            // ends closes now, and the key's word gets the suggestions.
+            closeStripWhenDone()
         }
+    }
+
+    /**
+     * "Close the compact bar when dictation ends" (#1621): the compact bar
+     * goes once its session is at rest, as its close button would take it.
+     */
+    private fun closeStripWhenDone() {
+        val state = _uiState.value
+        if (!state.voice.strip || !state.settings.voiceBar.stripCloseWhenDone) return
+        if (state.voice.status != VoiceStatus.IDLE) return
+        _uiState.update { it.copy(voice = it.voice.copy(strip = false, canUndo = false)) }
     }
 
     /**

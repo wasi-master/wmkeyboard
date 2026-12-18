@@ -8033,6 +8033,20 @@ data class VoiceBarSettings(
      */
     val stripMicRight: Boolean = false,
     /**
+     * The compact bar over the keys closes by itself once a dictation comes
+     * to rest with its words in (#1621), the way its close button would, so
+     * the suggestion strip is back without a tap. A session that ends on an
+     * error keeps the bar up to say so. Off by default: the bar stays, its
+     * microphone ready for the next phrase.
+     */
+    val stripCloseWhenDone: Boolean = false,
+    /**
+     * The keys of the voice panel's punctuation column (#1909) as typed:
+     * marks separated by spaces, at most [PANEL_MARKS_MAX] of them. Blank,
+     * the default, for the keyboard language's own marks.
+     */
+    val panelMarks: String = "",
+    /**
      * Which microphone dictation listens through (#581): [MIC_AUTO], the one
      * Android picks, or a kind to prefer whenever one is connected —
      * [MIC_PHONE], [MIC_WIRED], [MIC_USB] or [MIC_BLUETOOTH]. A kind that is
@@ -8156,6 +8170,9 @@ data class VoiceBarSettings(
         const val SNAP_LEFT = 0
         const val SNAP_CENTER = 1
         const val SNAP_RIGHT = 2
+
+        /** How many keys [panelMarks] can put in the panel's column. */
+        const val PANEL_MARKS_MAX = 6
 
         const val MIC_AUTO = "auto"
         const val MIC_PHONE = "phone"
@@ -15590,6 +15607,8 @@ class SettingsRepository(private val context: Context) {
         private val VOICE_START_SOUND = stringPreferencesKey("voice_start_sound")
         private val VOICE_STRIP_LANGUAGE_CHIP = booleanPreferencesKey("voice_strip_language_chip")
         private val VOICE_STRIP_MIC_RIGHT = booleanPreferencesKey("voice_strip_mic_right")
+        private val VOICE_STRIP_CLOSE_WHEN_DONE = booleanPreferencesKey("voice_strip_close_when_done")
+        private val VOICE_PANEL_MARKS = stringPreferencesKey("voice_panel_marks")
         private val VOICE_MIC = stringPreferencesKey("voice_mic")
         private val VOICE_MIC_SOURCE = stringPreferencesKey("voice_mic_source")
         private val VOICE_MIC_GAIN_DB = intPreferencesKey("voice_mic_gain_db")
@@ -18701,6 +18720,8 @@ class SettingsRepository(private val context: Context) {
             startSound = p[VOICE_START_SOUND] ?: defaults.voiceBar.startSound,
             stripLanguageChip = p[VOICE_STRIP_LANGUAGE_CHIP] ?: defaults.voiceBar.stripLanguageChip,
             stripMicRight = p[VOICE_STRIP_MIC_RIGHT] ?: defaults.voiceBar.stripMicRight,
+            stripCloseWhenDone = p[VOICE_STRIP_CLOSE_WHEN_DONE] ?: defaults.voiceBar.stripCloseWhenDone,
+            panelMarks = p[VOICE_PANEL_MARKS] ?: defaults.voiceBar.panelMarks,
             mic = p[VOICE_MIC]?.takeIf { it in VoiceBarSettings.MICS } ?: defaults.voiceBar.mic,
             micSource = p[VOICE_MIC_SOURCE]?.takeIf { it in VoiceBarSettings.MIC_SOURCES } ?: defaults.voiceBar.micSource,
             micGainDb = p[VOICE_MIC_GAIN_DB]
@@ -20821,6 +20842,14 @@ class SettingsRepository(private val context: Context) {
     /** [VoiceBarSettings.stripMicRight]. */
     suspend fun setVoiceStripMicRight(value: Boolean) =
         editPrefs { it[VOICE_STRIP_MIC_RIGHT] = value }
+
+    /** [VoiceBarSettings.stripCloseWhenDone]. */
+    suspend fun setVoiceStripCloseWhenDone(value: Boolean) =
+        editPrefs { it[VOICE_STRIP_CLOSE_WHEN_DONE] = value }
+
+    /** [VoiceBarSettings.panelMarks]; blank goes back to the language's own marks. */
+    suspend fun setVoicePanelMarks(value: String) =
+        editPrefs { if (value.isBlank()) it.remove(VOICE_PANEL_MARKS) else it[VOICE_PANEL_MARKS] = value.trim() }
 
     /** [VoiceBarSettings.micSource]; a value not on offer is not stored (#1722). */
     suspend fun setVoiceMicSource(value: String) {
