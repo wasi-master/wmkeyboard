@@ -19393,6 +19393,8 @@ open class WMKeyboardService : InputMethodService() {
             // caret, and "word!" with the caret after the quote became "? !"
             // (#365). Finishing never changes the text, only the span.
             if (!committedWord) ic.finishComposingText()
+            // A full stop after the address bar's spaced words joins them (#679).
+            if (text == "." && !unspacedKey) joinAddressWords(ic, state)
             if (swallowTerminatorAfterCommit) {
                 swallowTerminatorAfterCommit = false
                 consumeShift()
@@ -19607,6 +19609,26 @@ open class WMKeyboardService : InputMethodService() {
             (ic.getTextBeforeCursor(ADDRESS_LOOKBACK, 0) ?: "").let { before ->
                 !markContinuesNumber(before) && !markContinuesAddress(before, mark)
             }
+    }
+
+    /**
+     * "Join words before a full stop in address bars" (#679): with the caret
+     * at the end of a browser's address bar that holds nothing but words with
+     * spaces between them, the spaces come out before the full stop lands, so
+     * "chrome web store" and "." give "chromewebstore.". See [addressWordsJoined].
+     */
+    private fun joinAddressWords(ic: InputConnection, state: KeyboardUiState) {
+        if (!state.settings.suggestionStrip.addressBarDotJoins || state.fieldKind != FieldKind.URI || state.secureField) return
+        if (!ic.getTextAfterCursor(1, 0).isNullOrEmpty() || !ic.getSelectedText(0).isNullOrEmpty()) return
+        val before = ic.getTextBeforeCursor(ADDRESS_LOOKBACK, 0) ?: return
+        // The whole bar, or it may be a longer search's tail.
+        if (before.length >= ADDRESS_LOOKBACK) return
+        val joined = addressWordsJoined(before) ?: return
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(before.length, 0)
+        ic.commitText(joined, 1)
+        ic.endBatchEdit()
+        invalidateExpectedSelection()
     }
 
     /**

@@ -1,6 +1,8 @@
 package com.wasimaster.wmkeyboard.ime
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -37,5 +39,16 @@ class AddressBarSpaceTest {
         for (kind in FieldKind.entries.filter { it != FieldKind.TEXT && it != FieldKind.URI }) {
             assertFalse(kind.name, spaceWaitsForNextKey(kind, secureField = false, on = true))
         }
+    }
+
+    @Test
+    fun `a full stop joins only a bar of plain spaced words`() {
+        assertEquals("chromewebstore", addressWordsJoined("chrome web store"))
+        assertEquals("wmkeyboard", addressWordsJoined("wm keyboard "))
+        assertEquals("my-site2", addressWordsJoined("my-site 2"))
+        assertNull(addressWordsJoined("chrome"))
+        assertNull(addressWordsJoined("what is a.b"))
+        assertNull(addressWordsJoined("chrome  web"))
+        assertNull(addressWordsJoined("is it, now"))
     }
 }

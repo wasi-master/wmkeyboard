@@ -32,3 +32,20 @@ internal fun KeyboardUiState.spaceWaitsHere(): Boolean =
 internal fun KeyboardUiState.pickSpaceWaitsHere(): Boolean =
     pickSpaceWaitsInAddressBar(fieldKind, secureField, settings.suggestionStrip.addressBarSpaceWaits) ||
         spaceWaitsHere()
+
+/**
+ * The address bar's text before the caret, [before], with the spaces between
+ * its words taken out, for "Join words before a full stop in address bars"
+ * (#679): "chrome web store" is "chromewebstore", so the full stop typed next
+ * starts an address. Null unless the text is nothing but two or more words of
+ * letters, digits and hyphens with single spaces between them (one space may
+ * trail, the one a picked word left): a mark, a run of spaces or a single
+ * word means it is something else, and is left as typed.
+ */
+internal fun addressWordsJoined(before: CharSequence): String? {
+    val text = before.toString().removeSuffix(" ")
+    if (!SPACED_ADDRESS_WORDS.matches(text)) return null
+    return text.replace(" ", "")
+}
+
+private val SPACED_ADDRESS_WORDS = Regex("[\\p{L}\\p{M}\\p{N}-]+(?: [\\p{L}\\p{M}\\p{N}-]+)+")

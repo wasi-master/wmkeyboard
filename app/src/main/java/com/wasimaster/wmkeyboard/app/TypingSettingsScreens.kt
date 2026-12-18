@@ -1171,6 +1171,8 @@ internal fun TypingWritingSettings(
         }
         // The address bar's space waits for the next key (#679).
         item(visible = spaceAfterPickOn, level = SettingLevel.ADVANCED) { AddressBarSpaceRow(repository, settings, scope) }
+        // A full stop joins the address bar's words into an address (#679).
+        item(level = SettingLevel.ADVANCED) { AddressBarDotJoinsRow(repository, settings, scope) }
         // Every word's space waits for the next key (#1682).
         item(visible = spaceAfterPickOn || spaceAfterGlideOn || autoSpaceOn, level = SettingLevel.ADVANCED) {
             NextKeySpaceRow(repository, settings, scope)

@@ -27,6 +27,22 @@ internal fun AddressBarSpaceRow(repository: SettingsRepository, settings: LiveSe
 }
 
 /**
+ * "Join words before a full stop in address bars" (#679): a full stop typed
+ * after words with spaces between them, and nothing else, in a browser's
+ * address bar takes the spaces out, so glided words can become an address.
+ */
+@Composable
+internal fun AddressBarDotJoinsRow(repository: SettingsRepository, settings: LiveSettings, scope: CoroutineScope) {
+    ToggleSetting(
+        R.string.typing_address_bar_dot_joins_title,
+        stringResource(R.string.typing_address_bar_dot_joins_subtitle),
+        settings.watch { it.suggestionStrip.addressBarDotJoins },
+        info = stringResource(R.string.typing_address_bar_dot_joins_info),
+        default = SettingsDefaults.suggestionStrip.addressBarDotJoins,
+    ) { scope.launch { repository.setAddressBarDotJoins(it) } }
+}
+
+/**
  * "Wait for the next key before a space" (#1682): the address bar's rule in
  * every field, for a picked word and a glided one. The space goes in when a
  * letter, a digit or another word follows, so nothing is left trailing.

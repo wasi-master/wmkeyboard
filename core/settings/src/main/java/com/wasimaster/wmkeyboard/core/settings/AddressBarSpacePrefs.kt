@@ -5,8 +5,9 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 
 /**
- * The DataStore keys of "Space after a pick in address bars waits" (#679) and
- * of its every-field sibling, "Wait for the next key before a space" (#1682). Its
+ * The DataStore keys of "Space after a pick in address bars waits" (#679), of
+ * its every-field sibling, "Wait for the next key before a space" (#1682), and
+ * of "Join words before a full stop in address bars" (#679). Its
  * own object because SettingsRepository's class initialiser, which holds most
  * keys, is near its size limit.
  */
@@ -27,5 +28,14 @@ internal object AddressBarSpacePrefs {
 
     fun setWaitsEverywhere(p: MutablePreferences, value: Boolean) {
         p[NEXT_KEY] = value
+    }
+
+    private val DOT_JOINS = booleanPreferencesKey("address_bar_dot_joins_words")
+
+    /** [SuggestionStripSettings.addressBarDotJoins] as stored, or null when it never was. */
+    fun dotJoins(p: Preferences): Boolean? = p[DOT_JOINS]
+
+    fun setDotJoins(p: MutablePreferences, value: Boolean) {
+        p[DOT_JOINS] = value
     }
 }

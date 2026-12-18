@@ -35,4 +35,15 @@ class AddressBarSpacePrefsTest {
         assertEquals(true, prefs[booleanPreferencesKey("space_waits_for_next_key")])
         assertNull(AddressBarSpacePrefs.waits(prefs))
     }
+
+    @Test
+    fun `the full stop join is off until set, and keeps what was set`() {
+        assertFalse(KeyboardSettings().suggestionStrip.addressBarDotJoins)
+        assertNull(AddressBarSpacePrefs.dotJoins(mutablePreferencesOf()))
+        val prefs = mutablePreferencesOf()
+        for (value in listOf(true, false)) {
+            AddressBarSpacePrefs.setDotJoins(prefs, value)
+            assertEquals(value, AddressBarSpacePrefs.dotJoins(prefs))
+        }
+    }
 }

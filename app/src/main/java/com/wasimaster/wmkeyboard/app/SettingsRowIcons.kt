@@ -3048,6 +3048,7 @@ internal object SettingsRowIcons {
         put(R.string.languages_khipro_semicolon_title) { Icons.Outlined.SwapHoriz }
         put(R.string.typing_spacebar_preview_title) { Icons.Outlined.Preview }
         put(R.string.typing_address_bar_space_title) { Icons.Outlined.Public }
+        put(R.string.typing_address_bar_dot_joins_title) { Icons.Outlined.Link }
         put(R.string.typing_next_key_space_title) { Icons.Outlined.HourglassEmpty }
         put(R.string.typing_space_before_paste_title) { Icons.Outlined.ContentPaste }
 

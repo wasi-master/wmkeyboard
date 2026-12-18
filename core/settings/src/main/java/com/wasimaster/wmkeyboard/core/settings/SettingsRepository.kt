@@ -13354,6 +13354,14 @@ data class SuggestionStripSettings(
      */
     val addressBarSpaceWaits: Boolean = false,
     /**
+     * In a browser's address bar, a full stop typed at the end of words
+     * written with spaces between them takes those spaces out (#679):
+     * "chrome web store" then "." gives "chromewebstore.", on the way to an
+     * address. Only when the bar holds nothing but those words. Off by
+     * default, which leaves the words as typed, since they may be a search.
+     */
+    val addressBarDotJoins: Boolean = false,
+    /**
      * The space after a picked or glided word waits for what comes next in
      * every text field (#1682), FUTO's delayed space: a letter, a digit or
      * another word types it first, and a mark goes against the word, so no
@@ -18045,6 +18053,7 @@ class SettingsRepository(private val context: Context) {
             spaceAfterSuggestionOffLangs = p[SPACE_AFTER_SUGGESTION_OFF_LANGS]
                 ?: defaults.suggestionStrip.spaceAfterSuggestionOffLangs,
             addressBarSpaceWaits = AddressBarSpacePrefs.waits(p) ?: defaults.suggestionStrip.addressBarSpaceWaits,
+            addressBarDotJoins = AddressBarSpacePrefs.dotJoins(p) ?: defaults.suggestionStrip.addressBarDotJoins,
             spaceWaitsForNextKey = AddressBarSpacePrefs.waitsEverywhere(p)
                 ?: defaults.suggestionStrip.spaceWaitsForNextKey,
             skipTypedWord = p[SKIP_TYPED_WORD] ?: defaults.suggestionStrip.skipTypedWord,
@@ -27013,6 +27022,10 @@ class SettingsRepository(private val context: Context) {
     /** [SuggestionStripSettings.spaceWaitsForNextKey] (#1682). */
     suspend fun setSpaceWaitsForNextKey(value: Boolean) =
         editPrefs { AddressBarSpacePrefs.setWaitsEverywhere(it, value) }
+
+    /** [SuggestionStripSettings.addressBarDotJoins] (#679). */
+    suspend fun setAddressBarDotJoins(value: Boolean) =
+        editPrefs { AddressBarSpacePrefs.setDotJoins(it, value) }
 
     suspend fun setExpandUserDictShortcuts(value: Boolean) =
         editPrefs { it[EXPAND_USER_DICT_SHORTCUTS] = value }
