@@ -445,6 +445,26 @@ class SmartSuggestTest {
     }
 
     @Test
+    fun aSumInBracketsConvertsWithItsUnit() {
+        // #1536: the brackets are worked out, then converted as a typed amount.
+        for (typed in listOf("(5 * 5)m in cm", "(5*5)m to cm", "(20 + 5) m in cm")) {
+            val h = hit(typed)
+            assertEquals(typed, SmartSuggest.Kind.UNIT, h?.kind)
+            assertEquals(typed, "2500 cm", h?.result)
+            assertEquals(typed, typed.length, h?.replaceSpan)
+        }
+        assertEquals(SmartSuggest.Kind.UNIT, hit("(5 * 5)m")?.kind)
+        // A number in brackets is a list item, and a function's brackets are the function's.
+        assertNotEquals(SmartSuggest.Kind.UNIT, hit("(1)st")?.kind)
+        assertNotEquals(SmartSuggest.Kind.UNIT, hit("max(2, 3)m")?.kind)
+    }
+
+    @Test
+    fun centilitresConvert() {
+        assertEquals("33 cL", hit("330 ml in cl")?.result)
+    }
+
+    @Test
     fun unitChipCarriesEverythingTheConverterNeeds() {
         val prefill = hit("72kg")?.prefill as? ToolPrefill.Units
         assertEquals("Mass", prefill?.category)

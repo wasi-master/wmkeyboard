@@ -495,6 +495,9 @@ object SmartSuggest {
         val digit = hasDecimalDigit(tail)
         // Ahead of currency and units: "5 ft + 30 cm" ends in "30 cm", which
         // the unit chip would answer alone, and the sum is what was meant.
+        // A bracketed sum with a unit after it converts (#1536), ahead of the
+        // sums: Numbat would answer "(5 * 5)m" with "25 m" and stop there.
+        if (ctx.unitsEnabled && digit && ')' in tail) detectUnitExpression(tail, ctx)?.let { return it }
         if (ctx.calcEnabled && ctx.numbat != null && (digit || '(' in tail)) {
             detectNumbat(tail, ctx, ctx.numbat, text)?.let { return sumHit(it, tail, ctx) }
         }
@@ -1078,6 +1081,39 @@ object SmartSuggest {
         return unitHit(tail, match, ctx, target = null)
     }
 
+    /**
+     * A sum in brackets with a unit after it (#1536): "(5 * 5)m", "(2+3) kg
+     * to lb". The brackets are worked out first, and the answer converts as
+     * a typed amount would.
+     */
+    private val UNIT_EXPR_TAIL by lazy { Regex("""(?<![\w.,)])(\([^()\n]{1,40}\))(\s?)([\p{L}°²³/]{1,9})\z""") }
+
+    private val UNIT_EXPR_TO_TAIL by lazy {
+        Regex(
+            """(?<![\w.,)])(\([^()\n]{1,40}\))(\s?)([\p{L}°²³/]{1,9})\s+(?i:to|in|into|as)\s+([\p{L}°²³/]{1,12})\z""",
+        )
+    }
+
+    private const val BRACKET_SUM_OPERATORS = "+-−*×/÷^%"
+
+    private fun detectUnitExpression(tail: String, ctx: Context): SmartHit? {
+        // The sum in the brackets, as the calculator reads it; one it can't read is no amount.
+        val amountOf: (String) -> Amount? = { bracketed ->
+            val inner = bracketed.substring(1, bracketed.length - 1)
+            // A sum, not a number in brackets: "(1)st" and "(2)s" are list items.
+            if (inner.none { it in BRACKET_SUM_OPERATORS }) {
+                null
+            } else {
+                runCatching { CalcEngine.evaluate(inner, ctx.degrees) }.getOrNull()?.let { Amount(it, bracketed, 0) }
+            }
+        }
+        UNIT_EXPR_TO_TAIL.find(tail)?.let { asked ->
+            unitHit(tail, asked, ctx, asked.groupValues[4], amountOf)?.let { return it }
+        }
+        val match = UNIT_EXPR_TAIL.find(tail) ?: return null
+        return unitHit(tail, match, ctx, target = null, amountOf = amountOf)
+    }
+
     /** What may stand in front of a minus that is a sign: "(-5C", "it's -5C", but never "10-5C". */
     private const val SIGN_OPENERS = "([{\"'“‘~≈"
 
@@ -1097,8 +1133,14 @@ object SmartSuggest {
      * when the text named one and it measures the same thing, else in the
      * unit [targetUnit] picks.
      */
-    private fun unitHit(tail: String, match: MatchResult, ctx: Context, target: String?): SmartHit? {
-        val unsigned = parseAmount(match.groupValues[1]) ?: return null
+    private fun unitHit(
+        tail: String,
+        match: MatchResult,
+        ctx: Context,
+        target: String?,
+        amountOf: (String) -> Amount? = { parseAmount(it) },
+    ): SmartHit? {
+        val unsigned = amountOf(match.groupValues[1]) ?: return null
         val spaced = match.groupValues[2].isNotEmpty()
         val token = match.groupValues[3]
         val from = resolveUnit(token, spaced) ?: return null
@@ -1350,6 +1392,7 @@ object SmartSuggest {
         // Volume
         alias("mL", "ml", "millilitre", "millilitres", "milliliter", "milliliters")
         alias("L", "l", "litre", "litres", "liter", "liters")
+        alias("cL", "cl", "centilitre", "centilitres", "centiliter", "centiliters")
         alias("m³", "m3")
         alias("tsp", "teaspoon", "teaspoons")
         alias("tbsp", "tablespoon", "tablespoons")
@@ -1435,7 +1478,7 @@ object SmartSuggest {
         "°C" to "°F", "°F" to "°C", "K" to "°C",
         "m²" to "ft²", "ft²" to "m²", "ha" to "ac", "ac" to "ha",
         "km²" to "mi²", "mi²" to "km²", "katha" to "m²", "bigha" to "ac",
-        "mL" to "fl oz", "L" to "gal", "gal" to "L", "fl oz" to "mL",
+        "mL" to "fl oz", "cL" to "fl oz", "L" to "gal", "gal" to "L", "fl oz" to "mL",
         "cup" to "mL", "tsp" to "mL", "tbsp" to "mL", "pt" to "L", "qt" to "L",
         "m/s" to "km/h", "km/h" to "mph", "mph" to "km/h", "kn" to "km/h",
         "ft/s" to "m/s", "Mach" to "km/h",

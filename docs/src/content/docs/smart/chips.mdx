@@ -78,6 +78,8 @@ Units follow the same shape. Type `1 ft` (or `1ft`) and the chip offers the same
 
 To pick the unit it answers in, name it after `in`, `to`, `into` or `as`: `1 mile in cm` gives `160934.4 cm`, and `30c to f` gives `86 °F`. The unit you name can be any spelling the converter knows, short ones included. One that measures something else, like `1 mile in kg`, gets no chip.
 
+A sum in brackets in front of the unit converts the same way: `(5 * 5)m` offers 25 meters in feet, and `(2+3) kg to lb` offers 5 kg in pounds. The brackets are worked out with the calculator's rules first, so anything the calculator can read goes inside them, as long as it is a sum: `(1)st` stays a list item.
+
 A temperature can be below zero: `-12C` offers `10.4 °F`. The minus has to start the amount, so `10-12C` still converts 12 °C.
 
 Anything landing in feet is read as feet plus inches, since that's how people say it. `1m` becomes `3 ft 3.37 in`, not `3.2808399 ft`. The chip answers in the same style you asked in, so `1m` gets symbols back while `1 meter` gets `3 feet 3.37 inches`. **Feet and inches** under Tools / Unit converter / Options turns this off if you'd rather have the decimal.

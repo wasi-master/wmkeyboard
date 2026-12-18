@@ -346,7 +346,9 @@ private fun RowScope.SearchQueryLine(
         )
         // Empty field: the caret sits in front of the placeholder, where the
         // first character will land. Nothing to scroll, and nowhere else to put it.
-        if (emptyActive) {
+        // A display that reads from the right end has it after the "0" (#1536):
+        // that is where the digits grow from, the way a calculator shows it.
+        if (emptyActive && !alignEnd) {
             EmptyFieldCaret(textColor, fontSize, LocalKbTheme.current.reduceMotion)
             Spacer(Modifier.width(4.dp))
         }
@@ -359,6 +361,10 @@ private fun RowScope.SearchQueryLine(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
+            if (emptyActive && alignEnd) {
+                Spacer(Modifier.width(2.dp))
+                EmptyFieldCaret(textColor, fontSize, LocalKbTheme.current.reduceMotion)
+            }
         } else {
             CaretQueryText(
                 query = query,

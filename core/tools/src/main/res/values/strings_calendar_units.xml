@@ -99,6 +99,7 @@
     <!-- ================================================================== -->
 
     <string name="core_tools_unit_millilitre_label">Millilitre</string>
+    <string name="core_tools_unit_centilitre_label">Centilitre</string>
     <string name="core_tools_unit_litre_label">Litre</string>
     <string name="core_tools_unit_cubic_metre_label">Cubic metre</string>
     <string name="core_tools_unit_teaspoon_us_label">Teaspoon (US)</string>
