@@ -5046,6 +5046,16 @@ class SuggestionEngine(
         // dropped letter) led, and `chulé` fell off the strip altogether.
         val accented = if (known || ambiguous) null else accentedSpelling(lower, walked)
         val spelled = known || accented != null
+        // The letters typed with an accent put back, where that spells another
+        // listed word: `e` is also *é*, `so` *só*, `pe` *pé* (#215). It stands
+        // beside the word typed on the strip ([accentTwinBeside]).
+        // A word that is no word already leads with its accents back
+        // ([accentedSpelling]); this is for the one typed right.
+        val accentTwin = if (known && !ambiguous && primaryLanguageId != VietnameseForms.LANGUAGE) {
+            accentTwinOf(lower, walked)
+        } else {
+            null
+        }
         // A compound some source vouches for whole, before the walk's words
         // go in: the clitic and prefix forms above.
         val foundedCompounds = if (tails.isEmpty()) emptyList() else merged.keys.toList()
@@ -5302,6 +5312,7 @@ class SuggestionEngine(
             // Again after the model's pass, which may have moved them.
             if (formsLead) list.partition(isForm).let { it.first + it.second } else list
         }.let { emailsAfterWords(it, lower) }
+            .let { accentTwinBeside(it, lower, accentTwin, minOf(limit, phoneticSlots)) }
         if (caseExact) {
             // Expanded before the slice: one key can be two words here, and a
             // key whose spellings all disagree with what was typed is none.
@@ -5546,6 +5557,46 @@ class SuggestionEngine(
         if (word == lower || word.length != lower.length || suppressed(word)) return null
         val accents = word.indices.count { word[it] != lower[it] }
         return word to score - accents * FuzzyBeamSearch.COST_ACCENT
+    }
+
+    /**
+     * Another listed word [lower]'s letters spell once an accent is put back,
+     * for a word typed that is a word itself: Portuguese `e` is *é* as often
+     * as it is *e*, `so` is *só*, `pe` *pé* (#215). Null when there is none.
+     *
+     * The walk's own reading first. A short word's walk fills with the
+     * longer words its letters begin, though: `e` starts thousands of them,
+     * and AOSP's pt_BR list rates *é* 30 out of 255, so the twin never made
+     * the walk's ranks and the strip never showed it. The lists are then read
+     * directly, as [accentedSpelling] reads them for a word that is no word.
+     */
+    private fun accentTwinOf(lower: String, walked: List<FuzzyBeamSearch.ScoredCandidate>): String? {
+        walked.firstOrNull {
+            it.edits == 0 && it.completedChars == 0 && it.accents > 0 &&
+                !it.word.equals(lower, ignoreCase = true) && !suppressed(it.word)
+        }?.let { return it.word }
+        val word = accentedLookup(lower, ranked = true, other = true)?.first ?: return null
+        return word.takeIf { it.length == lower.length && !it.equals(lower, ignoreCase = true) && !suppressed(it) }
+    }
+
+    /**
+     * [order] with [twin], the word typed with its accents put back (#215),
+     * right behind the word typed, the way FUTO's keyboard offers `e` then
+     * *é*; in the last slot shown when the word typed is not on the strip.
+     * Left where it is when it already stands there or ahead: the Polish
+     * *się* outranks the `sie` its list keeps, and stays first.
+     */
+    private fun accentTwinBeside(order: List<String>, lower: String, twin: String?, visible: Int): List<String> {
+        if (twin == null) return order
+        val shown = visible.coerceAtLeast(1)
+        val at = order.indexOfFirst { it.equals(twin, ignoreCase = true) }
+        val typedAt = order.indexOfFirst { it.lowercase() == lower }
+        val want = if (typedAt in 0 until shown) typedAt + 1 else shown - 1
+        if (at in 0..want) return order
+        val word = if (at >= 0) order[at] else twin
+        val rest = if (at >= 0) order.filterIndexed { i, _ -> i != at } else order
+        val slot = want.coerceAtMost(rest.size)
+        return rest.subList(0, slot) + word + rest.subList(slot, rest.size)
     }
 
     /**
@@ -9019,6 +9070,8 @@ class SuggestionEngine(
         ranked: Boolean = false,
         /** Whether the list's letter `label` may stand where `expected` was typed; see [yoFix]. */
         twin: (label: Char, expected: Char) -> Boolean = Accents::isAccentOf,
+        /** Only a reading with an accent put back: [lower] as typed is not one ([accentTwinOf]). */
+        other: Boolean = false,
     ): Pair<String, Double>? {
         var bestWord: String? = null
         var best = Double.NEGATIVE_INFINITY
@@ -9030,6 +9083,7 @@ class SuggestionEngine(
             fun descend(node: Int, pos: Int) {
                 if (pos == lower.length) {
                     if (!walker.isWord(node)) return
+                    if (other && spelled.toString() == lower) return
                     val frequency = walker.frequency(node)
                     val score = if (ranked) src.rankScore(frequency) else src.rawScore(frequency)
                     if (score > best) {

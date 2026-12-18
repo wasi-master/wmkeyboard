@@ -171,6 +171,22 @@ class AccentFoldingTest {
         assertEquals("chulé", e.suggest("chule", previousWord = null).first())
     }
 
+    @Test fun aWordTypedRightGetsItsAccentedTwinBesideIt() {
+        // #215, the pt_BR AOSP list's own ratings: `e` begins hundreds of
+        // commoner words than *é*, which AOSP rates 30, so the twin never
+        // reached the strip. It now stands right behind the word typed.
+        val begun = "abcdfghijlmnoprstuvxz".map { "e${it}a" to 150 }
+        val e = downloaded(
+            "e" to 212, "é" to 30, "em" to 204, "ele" to 173, "era" to 160,
+            "pe" to 87, "pé" to 133, "pela" to 180, "peso" to 120,
+            *begun.toTypedArray(),
+        )
+        val got = e.suggest("e", previousWord = null)
+        assertEquals("e", got[0])
+        assertEquals("é", got[1])
+        assertTrue("pé" in e.suggest("pe", previousWord = null).take(3))
+    }
+
     @Test fun aWordInAndroidsPersonalDictionaryIsNeverShadowed() {
         val e = engine("już" to 690_940, "juz" to 12_683)
         e.systemDictionary = PackedTrie.of(listOf("juz" to 1))
