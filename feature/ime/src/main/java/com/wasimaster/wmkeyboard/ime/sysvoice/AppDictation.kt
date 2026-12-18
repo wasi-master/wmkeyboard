@@ -274,6 +274,7 @@ class AppDictation(
                             languageIds.first(),
                             settings.whisper.modelId,
                             settings.whisper.modelByLang,
+                            bigOnCpu = WhisperCppPlan.bigModelsOnCpu(settings.whisper.compute),
                         )
                     )?.let { Local.Whisper(it) }
             }
@@ -317,6 +318,7 @@ class AppDictation(
                 languageIds.first(),
                 settings.whisper.modelId,
                 settings.whisper.modelByLang,
+                bigOnCpu = WhisperCppPlan.bigModelsOnCpu(settings.whisper.compute),
             )?.let { Local.Whisper(it) }
         }
         else -> EtEngine.byId(engine)?.takeIf(::etCovers)

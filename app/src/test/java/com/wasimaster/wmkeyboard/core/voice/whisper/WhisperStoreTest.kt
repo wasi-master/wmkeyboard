@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -123,6 +124,30 @@ class WhisperStoreTest {
         // Only a German graph is downloaded and the user dictates Bangla: better
         // to hand back something (settings warns about it) than a dead mic.
         assertEquals("base-de", pick(models("base-de"), "bn"))
+    }
+
+    @Test
+    fun `automatic passes over turbo when it would run on the cpu`() {
+        Assume.assumeTrue(WhisperCatalog.byId("cpp-turbo") != null && WhisperCatalog.byId("cpp-small") != null)
+        val disk = models("cpp-small", "cpp-turbo")
+        val onCpu = { id: String, pinned: Map<String, String> ->
+            WhisperStore.pickForLanguage(disk, id, "", pinned, bigOnCpu = true)?.id
+        }
+        // A phone whose GPU runs it keeps the biggest; on the cores a phrase took a minute.
+        assertEquals("cpp-turbo", pick(disk, "fr"))
+        assertEquals("cpp-small", onCpu("fr", emptyMap()))
+        // Pinned, or the only one that hears the language, it is still used.
+        assertEquals("cpp-turbo", onCpu("fr", mapOf("fr" to "cpp-turbo")))
+        assertEquals("cpp-turbo", WhisperStore.pickForLanguage(models("cpp-turbo"), "fr", "", emptyMap(), bigOnCpu = true)?.id)
+    }
+
+    @Test
+    fun `whisper's big models count as on the cpu where the gpu is not used`() {
+        assertTrue(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.CPU, adreno = true, gpuUsable = true))
+        assertTrue(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.AUTO, adreno = false, gpuUsable = true))
+        assertTrue(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.GPU, adreno = false, gpuUsable = false))
+        assertFalse(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.AUTO, adreno = true, gpuUsable = true))
+        assertFalse(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.GPU, adreno = false, gpuUsable = true))
     }
 
     @Test

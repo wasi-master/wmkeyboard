@@ -69,6 +69,7 @@ import com.wasimaster.wmkeyboard.core.voice.sherpa.SherpaNative
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperCatalog
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperCompute
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperCppGpu
+import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperCppPlan
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperCustomModels
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperDownloadManager
 import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperDownloadManager.DownloadStatus
@@ -181,9 +182,12 @@ internal fun WhisperModelManager(repository: SettingsRepository, settings: LiveS
     }
     // Language id → the model that will actually transcribe it, so both the
     // routing card and the "used for" chips read from one answer.
+    // The phone's cores, not its GPU, decide whether Turbo is too slow to pick by itself.
+    val compute = settings.watch { it.whisper.compute }
+    val bigOnCpu = remember(compute) { WhisperCppPlan.bigModelsOnCpu(compute) }
     val routing = enabledLanguages.associate { language ->
         language.id to WhisperStore.pickForLanguage(
-            onDisk, language.id, fallbackId, pinnedByLang,
+            onDisk, language.id, fallbackId, pinnedByLang, bigOnCpu,
         )
     }
     val suggestions = WhisperCatalog.recommendedFor(enabledCodes) - onDisk.toSet()
@@ -451,6 +455,12 @@ private fun WhisperComputeGroup(repository: SettingsRepository, settings: LiveSe
         WhisperCppGpu.Support.NO_GPU -> stringResource(R.string.models_whisper_compute_no_gpu)
         WhisperCppGpu.Support.FAILED -> stringResource(R.string.models_whisper_compute_failed)
         WhisperCppGpu.Support.DOWNLOADING -> stringResource(R.string.models_whisper_compute_downloading)
+        // Only GPU fetches the Vulkan build; Automatic and CPU never use it.
+        WhisperCppGpu.Support.NOT_FETCHED -> if (selected == WhisperCompute.GPU) {
+            stringResource(R.string.models_whisper_compute_not_fetched)
+        } else {
+            stringResource(R.string.models_whisper_compute_vulkan)
+        }
         WhisperCppGpu.Support.READY -> when {
             // Auto keeps a Vulkan GPU out of it; only GPU itself uses one.
             !WhisperCppGpu.adreno -> stringResource(R.string.models_whisper_compute_vulkan)

@@ -117,25 +117,38 @@ object WhisperStore {
      * that does not cover the language at all — dictating then produces wrong
      * words rather than nothing, which the settings screen warns about, and is
      * still better than a mic that silently does nothing.
+     *
+     * [bigOnCpu] ([WhisperCppPlan.bigModelsOnCpu]) is whether Turbo, Medium
+     * and Large would run on the phone's cores; see [pickForLanguage].
      */
     fun modelForLanguage(
         filesDir: File,
         languageId: String,
         defaultModelId: String,
         modelByLang: Map<String, String>,
+        bigOnCpu: Boolean = false,
     ): WhisperModel? =
-        pickForLanguage(downloadedModels(filesDir), languageId, defaultModelId, modelByLang)
+        pickForLanguage(downloadedModels(filesDir), languageId, defaultModelId, modelByLang, bigOnCpu)
 
     /**
      * [modelForLanguage] over an already-known downloaded set — the settings screen
      * tracks that set in state, so routing can be shown per language without
      * walking the filesystem on every recomposition.
+     *
+     * The last step, the one nobody chose, passes over a model too slow for
+     * dictation where it would run: Turbo, Medium or Large on the phone's
+     * cores ([bigOnCpu], and always for a LiteRT graph, which has no GPU).
+     * There each phrase took about a minute on a recent MediaTek phone,
+     * where Small takes a few seconds. One of those is still picked when
+     * nothing smaller hears the language, and a model pinned to the
+     * language or set for the others is used whatever its size.
      */
     fun pickForLanguage(
         downloaded: List<WhisperModel>,
         languageId: String,
         defaultModelId: String,
         modelByLang: Map<String, String>,
+        bigOnCpu: Boolean = false,
     ): WhisperModel? {
         if (downloaded.isEmpty()) return null
         val code = WhisperLanguages.codeForLanguage(languageId)
@@ -155,10 +168,17 @@ object WhisperStore {
             ?.let { if (code == null || it.covers(code)) return it }
 
         if (code != null) {
-            WhisperCatalog.rankedFor(code, downloaded).firstOrNull()?.let { return it }
+            val ranked = WhisperCatalog.rankedFor(code, downloaded)
+            (ranked.firstOrNull { !it.slowForDictation(bigOnCpu) } ?: ranked.firstOrNull())?.let { return it }
         }
         return downloaded.firstOrNull { it.id == defaultModelId } ?: downloaded.first()
     }
+
+    /** Turbo, Medium or Large where it would run on the CPU: [bigOnCpu], or a LiteRT graph. */
+    private fun WhisperModel.slowForDictation(bigOnCpu: Boolean): Boolean =
+        size in BIG_SIZES && (bigOnCpu || !ggml)
+
+    private val BIG_SIZES = setOf(WhisperSize.TURBO, WhisperSize.MEDIUM, WhisperSize.LARGE)
 
     /**
      * Directories left by models dropped from the catalog — offered for

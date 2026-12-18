@@ -6,6 +6,7 @@ import android.os.UserManager
 import com.wasimaster.wmkeyboard.core.modules.FeatureModules
 import com.wasimaster.wmkeyboard.core.modules.GatedLibrary
 import com.wasimaster.wmkeyboard.core.modules.ModuleGate
+import com.wasimaster.wmkeyboard.core.modules.ModuleState
 import com.wasimaster.wmkeyboard.core.util.PhoneGpu
 import java.io.File
 
@@ -146,6 +147,15 @@ object WhisperCppGpu {
 
         /** The Vulkan build is still being fetched; dictation runs on the CPU until it is here. */
         DOWNLOADING,
+
+        /**
+         * The Vulkan build is not on the phone and nothing is fetching it:
+         * Automatic never asks for it, and a fetch that failed or waits for
+         * the user's say has stopped. The models run on the CPU. Before this
+         * was told apart, the engine's screen said it was being fetched
+         * forever on Mali phones that never asked for it.
+         */
+        NOT_FETCHED,
     }
 
     /** What the engine's screen says about the GPU. Loads no library. */
@@ -153,7 +163,8 @@ object WhisperCppGpu {
         get() = when {
             !possible -> Support.NO_GPU
             loadState() && isFailed(LIBRARY_KEY) -> Support.FAILED
-            !gate.installed -> Support.DOWNLOADING
+            !gate.installed ->
+                if (gate.state.value is ModuleState.Installing) Support.DOWNLOADING else Support.NOT_FETCHED
             else -> Support.READY
         }
 

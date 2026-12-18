@@ -47523,7 +47523,10 @@ open class WMKeyboardService : InputMethodService() {
             null
         } else {
             val whisper = _uiState.value.settings.whisper
-            WhisperStore.modelForLanguage(filesDir, voiceLanguageId(), whisper.modelId, whisper.modelByLang)
+            WhisperStore.modelForLanguage(
+                filesDir, voiceLanguageId(), whisper.modelId, whisper.modelByLang,
+                bigOnCpu = WhisperCppPlan.bigModelsOnCpu(whisper.compute),
+            )
                 ?.takeIf { it.ggml || WhisperEngine.ready }
                 ?.let { OnDeviceVoice.Whisper(it) }
         }
@@ -47874,6 +47877,7 @@ open class WMKeyboardService : InputMethodService() {
                             voiceLanguageId(),
                             s.whisper.modelId,
                             s.whisper.modelByLang,
+                            bigOnCpu = WhisperCppPlan.bigModelsOnCpu(s.whisper.compute),
                         )
                     )?.let { OnDeviceVoice.Whisper(it) }
             }

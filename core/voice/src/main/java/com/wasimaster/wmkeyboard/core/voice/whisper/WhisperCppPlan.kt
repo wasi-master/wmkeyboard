@@ -51,6 +51,25 @@ object WhisperCppPlan {
     }
 
     /**
+     * Whether Turbo, Medium and Large would run on the phone's cores under
+     * [compute]: CPU, Automatic on a GPU other than an [adreno] (which
+     * [wantsGpu] keeps on the CPU), or a GPU that cannot run whisper.cpp at
+     * all ([gpuUsable]). [WhisperStore.pickForLanguage] then picks a smaller
+     * model by itself.
+     */
+    fun bigModelsOnCpu(
+        compute: String,
+        adreno: Boolean = PhoneGpu.adreno,
+        gpuUsable: Boolean = WhisperCppGpu.support.let {
+            it != WhisperCppGpu.Support.NO_GPU && it != WhisperCppGpu.Support.FAILED
+        },
+    ): Boolean = !gpuUsable || when (compute) {
+        WhisperCompute.GPU -> false
+        WhisperCompute.CPU -> true
+        else -> !adreno
+    }
+
+    /**
      * The Whisper codes to hand [WhisperCpp.transcribe] for a dictation in
      * [languageIds] (keyboard ids, first is the main one). An English-only
      * model takes none, and a model held to one language
