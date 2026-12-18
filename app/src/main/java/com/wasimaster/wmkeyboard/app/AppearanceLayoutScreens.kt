@@ -707,6 +707,17 @@ internal fun AppearanceToolbarSettings(
                     default = SettingsDefaults.toolbarBehavior.holdDelayMs.toFloat(),
                 ) { scope.launch { repository.setToolbarHoldDelayMs(toolbarHoldDelayStep(it)) } }
             }
+            // What the bubble over a held tool shows (#1525): the name, as it
+            // always has, or the icon of what the hold runs.
+            item(level = SettingLevel.ADVANCED) {
+                ToggleSetting(
+                    R.string.appearance_toolbar_hold_icons_title,
+                    stringResource(R.string.appearance_toolbar_hold_icons_subtitle),
+                    settings.watch { it.toolbarBehavior.holdHintIcons },
+                    info = stringResource(R.string.appearance_toolbar_hold_icons_info),
+                    default = SettingsDefaults.toolbarBehavior.holdHintIcons,
+                ) { scope.launch { repository.setToolbarHoldHintIcons(it) } }
+            }
         }
         item(level = SettingLevel.ADVANCED) {
             ToggleSetting(

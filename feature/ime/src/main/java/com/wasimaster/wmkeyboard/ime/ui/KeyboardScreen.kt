@@ -12384,17 +12384,33 @@ private fun holdArmsSelection(tool: ToolKey, fromToolbar: Boolean, state: Keyboa
     tool.tool?.let { holdArmsSelection(it, fromToolbar, state) } == true
 
 /**
- * The name a tool's hold or swipe shows in its hint bubble (#1525): the tool
- * or button it runs, or what it opens. Null for nothing at all, and for no
+ * What a tool's hint bubble shows (#1525): [label], the name of what the hold
+ * or swipe runs, or [slot], its icon, with the toolbar's Icons in hold bubbles
+ * on. A hint with no icon of its own (In a floating box) keeps its name.
+ */
+internal data class ToolHint(val label: String, val slot: String? = null)
+
+/**
+ * The hint a tool's hold or swipe shows in its bubble (#1525): the tool or
+ * button it runs, or what it opens. Null for nothing at all, and for no
  * binding, where the hold opens the settings page under the finger.
  */
 @Composable
-private fun toolActionHint(action: ToolHoldAction?, state: KeyboardUiState): String? = when (action) {
-    null, ToolHoldAction.None -> null
-    ToolHoldAction.OpenSettings -> stringResource(R.string.ime_tool_hint_settings)
-    is ToolHoldAction.Run -> toolLabel(action.tool)
-    is ToolHoldAction.RunCustom -> toolLabel(ToolKey.Custom(action.id), state)
-    ToolHoldAction.Floating -> stringResource(R.string.ime_tool_hint_float)
+private fun toolActionHint(action: ToolHoldAction?, state: KeyboardUiState): ToolHint? {
+    val icons = state.settings.toolbarBehavior.holdHintIcons
+    return when (action) {
+        null, ToolHoldAction.None -> null
+        ToolHoldAction.OpenSettings -> ToolHint(
+            stringResource(R.string.ime_tool_hint_settings),
+            IconSlots.forTool(ToolbarTool.SETTINGS).takeIf { icons },
+        )
+        is ToolHoldAction.Run -> ToolHint(toolLabel(action.tool), IconSlots.forTool(action.tool).takeIf { icons })
+        is ToolHoldAction.RunCustom -> ToolHint(
+            toolLabel(ToolKey.Custom(action.id), state),
+            customToolSlot(action.id).takeIf { icons },
+        )
+        ToolHoldAction.Floating -> ToolHint(stringResource(R.string.ime_tool_hint_float))
+    }
 }
 
 /**
@@ -12491,11 +12507,11 @@ private fun DraggableTool(
      * lift will do. Null shows nothing; the settings page, a menu and the
      * holds that act while the finger is down show their own result.
      */
-    holdHint: String? = null,
+    holdHint: ToolHint? = null,
     /** The same for a swipe up, shown with an arrow as the swipe sets off. */
-    swipeUpHint: String? = null,
+    swipeUpHint: ToolHint? = null,
     /** And for a swipe down. */
-    swipeDownHint: String? = null,
+    swipeDownHint: ToolHint? = null,
     content: @Composable (Modifier) -> Unit,
 ) {
     // Read when the finger moves rather than written on every frame the bar
@@ -12524,12 +12540,19 @@ private fun DraggableTool(
     val holdHintNow by rememberUpdatedState(holdHint)
     val swipeUpHintNow by rememberUpdatedState(swipeUpHint)
     val swipeDownHintNow by rememberUpdatedState(swipeDownHint)
-    val settingsHint = stringResource(R.string.ime_tool_hint_settings)
-    fun showHint(label: String?) {
+    val settingsHint = ToolHint(stringResource(R.string.ime_tool_hint_settings))
+    // [arrow] leads a swipe's hint; with an icon (#1525) the arrow is all the
+    // text the bubble keeps.
+    fun showHint(hint: ToolHint?, arrow: String? = null) {
         val previews = keyPreview ?: return
-        if (label.isNullOrEmpty()) return
+        if (hint == null || hint.label.isEmpty()) return
         val coords = placed[0]?.takeIf { it.isAttached } ?: return
-        previews.press(KeyPreview(hintToken, label, coords.positionInRoot(), coords.size))
+        val label = when {
+            hint.slot != null -> arrow.orEmpty()
+            arrow != null -> "$arrow ${hint.label}"
+            else -> hint.label
+        }
+        previews.press(KeyPreview(hintToken, label, coords.positionInRoot(), coords.size, iconSlot = hint.slot))
     }
     content(
         Modifier
@@ -12667,7 +12690,7 @@ private fun DraggableTool(
                                         swiping = true
                                         timer.cancel()
                                         change.consume()
-                                        showHint(swipeUpHintNow?.let { "\u2191 $it" })
+                                        showHint(swipeUpHintNow, arrow = "\u2191")
                                         continue
                                     }
                                     // Down, on a tool with a swipe down bound
@@ -12679,7 +12702,7 @@ private fun DraggableTool(
                                         swipeDown = true
                                         timer.cancel()
                                         change.consume()
-                                        showHint(swipeDownHintNow?.let { "\u2193 $it" })
+                                        showHint(swipeDownHintNow, arrow = "\u2193")
                                         continue
                                     }
                                     scrolled = true
@@ -22761,6 +22784,11 @@ internal data class KeyPreview(
     val carriedFrom: Offset? = null,
     /** Which press this is, counted by [KeyPreviewState], so the bubble opens anew for each. */
     val press: Int = 0,
+    /**
+     * An icon drawn after [label], for a tool's hold hint with Icons in hold
+     * bubbles on (#1525); the label is then only a swipe's arrow, or empty.
+     */
+    val iconSlot: String? = null,
 ) {
     /** The key's centre in the compose root, as laid out. */
     val center: Offset get() = position + Offset(size.width / 2f, size.height / 2f)
@@ -23202,16 +23230,55 @@ private fun KeyPreviewBubble(
         // Through the overlay's cache: a bubble is composed for every press
         // and gone a moment later, and its label is nearly always one the
         // keyboard has shown before. See [CachedTextLine].
-        CachedTextLine(
-            text = AnnotatedString(preview.label),
-            modifier = if (onKeyStyle) Modifier.padding(top = OnKeyLabelTopPadding) else Modifier,
-            style = labelStyle,
-            color = labelColor,
-            overflow = TextOverflow.Clip,
-            cache = labelCache,
-        )
+        val iconSlot = preview.iconSlot
+        if (iconSlot == null) {
+            CachedTextLine(
+                text = AnnotatedString(preview.label),
+                modifier = if (onKeyStyle) Modifier.padding(top = OnKeyLabelTopPadding) else Modifier,
+                style = labelStyle,
+                color = labelColor,
+                overflow = TextOverflow.Clip,
+                cache = labelCache,
+            )
+        } else {
+            // A tool's hold hint as its icon (#1525), the height of a letter
+            // in the bubble, after a swipe's arrow.
+            KeyPreviewIcon(preview.label, iconSlot, onKeyStyle, labelStyle, labelColor, labelCache)
+        }
     }
 }
+
+/** [KeyPreviewBubble]'s icon, apart so the bubble's own body stays the size it was. */
+@Composable
+private fun KeyPreviewIcon(
+    arrow: String,
+    slot: String,
+    onKeyStyle: Boolean,
+    labelStyle: TextStyle,
+    color: Color,
+    labelCache: TextMeasurer,
+) {
+    val iconSize = with(LocalDensity.current) { labelStyle.fontSize.toDp() } * PreviewIconScale
+    Row(
+        modifier = if (onKeyStyle) Modifier.padding(top = OnKeyLabelTopPadding) else Modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (arrow.isNotEmpty()) {
+            CachedTextLine(
+                text = AnnotatedString(arrow),
+                style = labelStyle,
+                color = color,
+                overflow = TextOverflow.Clip,
+                cache = labelCache,
+            )
+        }
+        ToolGlyph(slot, null, Modifier.size(iconSize), color, null)
+    }
+}
+
+/** A hint icon's size against the bubble's letters (#1525): a little under the font size. */
+private const val PreviewIconScale = 0.9f
 
 /**
  * The preview bubble's outline: the popups' own shape, at [radiusDp] when the

@@ -2679,6 +2679,12 @@ data class ToolbarBehavior(
      */
     val labelsFixedWidth: Boolean = false,
     /**
+     * The bubble a hold or swipe on a tool shows the moment it counts (#1525)
+     * draws the icon of what it runs instead of its name. Off by default: the
+     * name, as the bubble has always shown.
+     */
+    val holdHintIcons: Boolean = false,
+    /**
      * How long a pinned tool is held before the hold counts, in ms: the bound
      * hold action, the settings page, the pick-up for a reorder (#665). 0
      * follows the system's own touch-and-hold delay, which is what the bar
@@ -15396,6 +15402,7 @@ class SettingsRepository(private val context: Context) {
         private val REVERSE_TOOLBAR_RTL = booleanPreferencesKey("reverse_toolbar_rtl")
         private val TOOLBAR_PINNED_COLORS = booleanPreferencesKey("toolbar_pinned_colors")
         private val TOOLBAR_LABELS_FIXED_WIDTH = booleanPreferencesKey("toolbar_labels_fixed_width")
+        private val TOOLBAR_HOLD_HINT_ICONS = booleanPreferencesKey("toolbar_hold_hint_icons")
         private val TOOLBAR_HEIGHT = intPreferencesKey("toolbar_height")
         private val TOOLBAR_SCROLLABLE = booleanPreferencesKey("toolbar_scrollable")
         private val TOOLBAR_HIDE_WHEN_LOCKED = booleanPreferencesKey("toolbar_hide_when_locked")
@@ -18459,6 +18466,7 @@ class SettingsRepository(private val context: Context) {
             reverseForRtl = p[REVERSE_TOOLBAR_RTL] ?: defaults.toolbarBehavior.reverseForRtl,
             pinnedToolColors = p[TOOLBAR_PINNED_COLORS] ?: defaults.toolbarBehavior.pinnedToolColors,
             labelsFixedWidth = p[TOOLBAR_LABELS_FIXED_WIDTH] ?: defaults.toolbarBehavior.labelsFixedWidth,
+            holdHintIcons = p[TOOLBAR_HOLD_HINT_ICONS] ?: defaults.toolbarBehavior.holdHintIcons,
             greedy = p[TOOLBAR_GREEDY] ?: defaults.toolbarBehavior.greedy,
             scrollable = p[TOOLBAR_SCROLLABLE] ?: defaults.toolbarBehavior.scrollable,
             toolsAtEnd = ToolbarToolsEndPrefs.atEnd(p) ?: defaults.toolbarBehavior.toolsAtEnd,
@@ -21947,6 +21955,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setToolbarLabelsFixedWidth(value: Boolean) =
         editPrefs { it[TOOLBAR_LABELS_FIXED_WIDTH] = value }
+
+    /** Icons rather than names in the tools' hold bubbles (#1525); see [ToolbarBehavior.holdHintIcons]. */
+    suspend fun setToolbarHoldHintIcons(value: Boolean) =
+        editPrefs { it[TOOLBAR_HOLD_HINT_ICONS] = value }
 
     suspend fun setToolbarHeightDp(value: Int) =
         editPrefs { it[TOOLBAR_HEIGHT] = value.coerceIn(ToolbarHeightRange) }
