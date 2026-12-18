@@ -5344,21 +5344,8 @@ open class WMKeyboardService : InputMethodService() {
             ClipboardDiagnostics.onSensitiveDrop()
             return@OnPrimaryClipChangedListener
         }
-        // Collecting into a clip (#1312): this copy goes onto its end, a line
-        // of its own, and makes no clip. A secret never does; nor does the
-        // clip's own text copied again. A clip that has gone stops it.
-        clipCollectId?.let { into ->
-            if (!sensitive && text.isNotBlank()) {
-                val target = clipboardStore.items().firstOrNull { it.id == into }
-                val merged = target?.takeIf { it.text != text }?.let { clipboardStore.editText(into, it.text + "\n" + text) }
-                if (merged != null) {
-                    saveClipboardSoon()
-                    _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
-                    return@OnPrimaryClipChangedListener
-                }
-                if (target == null) clipCollectId = null
-            }
-        }
+        // Collecting into a clip (#1312): this copy goes onto its end and makes no clip.
+        if (collectCopy(text, sensitive)) return@OnPrimaryClipChangedListener
         // Markup for the text as copied would paste back what a rule took out.
         val html = item.htmlText?.takeIf { !tidied }
         val added = if (html != null) {
@@ -5485,6 +5472,11 @@ open class WMKeyboardService : InputMethodService() {
         if (tidied != text && tidied.isNotBlank() && (cleaned != null || state.settings.clipboard.copyRulesToSystem)) {
             KeyboardClipboard.holdForPaste(tidied)
         }
+        // Collecting into a clip (#1312) takes the keyboard's own Copy and Cut
+        // too (#612): with private copies on they never reach the listener,
+        // and collecting stopped working for every copy made on the keys.
+        val looksSecret = state.settings.clipboard.detectSensitive && ClipSensitivity.looksSensitive(tidied)
+        if (collectCopy(tidied, sensitive = secureKept || flagged || looksSecret)) return
         val added = clipboardStore.add(tidied, sensitive = secureCopyMasked(state) || flagged) ?: return
         ClipboardDiagnostics.onStoredPrivate()
         saveClipboardSoon()
@@ -5492,7 +5484,7 @@ open class WMKeyboardService : InputMethodService() {
         // The chip the listener would have put up for a system copy: the one
         // sign on the strip that the copy happened (#679).
         // Never a secret, read the way the listener reads one.
-        val secret = state.settings.clipboard.detectSensitive && ClipSensitivity.looksSensitive(tidied)
+        val secret = looksSecret
         if (added.kind.isTextual && !added.sensitive && !secret && !secureKept && state.settings.clipboard.suggestRecent) {
             showClipboardSuggestion(added)
             _uiState.update { it.copy(clipChipHeld = true) }
@@ -71522,6 +71514,7 @@ open class WMKeyboardService : InputMethodService() {
             onUndo = ::onClipboardUndoDelete,
             onFieldPaste = ::onFieldClipPaste,
             onDismiss = ::onClipboardSuggestionDismiss,
+            collecting = { id -> id == clipCollectId },
         )
     }
 
@@ -72971,6 +72964,47 @@ open class WMKeyboardService : InputMethodService() {
 
     /** The clip new copies go into (#1312), or null while each copy is a clip of its own. */
     private var clipCollectId: Long? = null
+        set(value) {
+            field = value
+            // The clip's buttons say Stop collecting while it collects (#612).
+            if (_uiState.value.clipCollectId != value) _uiState.update { it.copy(clipCollectId = value) }
+        }
+
+    /**
+     * The last copy [collectCopy] added: into which clip, its text and when,
+     * by [SystemClock.elapsedRealtime]. Many apps set the clipboard twice for
+     * one copy (#612), and each time went onto the clip, so every copy was
+     * collected twice.
+     */
+    private var lastCollected: Triple<Long, String, Long>? = null
+
+    /**
+     * [text] onto the end of the clip being collected into (#1312), after the
+     * joiner the settings give; true when it went there and makes no clip of
+     * its own. A secret never goes in, nor the clip's own text copied again,
+     * and a clip that has gone stops the collecting. The same text again
+     * within [CLIP_COLLECT_REPEAT_MS] is the copy's second report, and is
+     * taken without being added twice.
+     */
+    private fun collectCopy(text: String, sensitive: Boolean): Boolean {
+        val into = clipCollectId ?: return false
+        if (sensitive || text.isBlank()) return false
+        val target = clipboardStore.items().firstOrNull { it.id == into }
+        if (target == null) {
+            clipCollectId = null
+            return false
+        }
+        if (target.text == text) return false
+        val now = SystemClock.elapsedRealtime()
+        val last = lastCollected
+        if (last != null && last.first == into && last.second == text && now - last.third < CLIP_COLLECT_REPEAT_MS) return true
+        val joiner = _uiState.value.settings.clipboard.collectJoiner
+        clipboardStore.editText(into, target.text + joiner + text) ?: return false
+        lastCollected = Triple(into, text, now)
+        saveClipboardSoon()
+        _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
+        return true
+    }
 
     fun onClipboardPasteNext(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
         if (!isClipboardAccessible() || item.sensitive) return
@@ -78458,6 +78492,9 @@ fun compositionCannotPrecedeCaret(
  * down is not holding a language model.
  */
 private const val IDLE_RELEASE_MS = 120_000L
+
+/** How soon the same text again is one copy's second report, for Collect copies here (#612). */
+private const val CLIP_COLLECT_REPEAT_MS = 2_000L
 
 /** How often [WMKeyboardService] checks whether voice typing's held models should still be (#1610). */
 private const val VOICE_HOLD_CHECK_MS = 60_000L

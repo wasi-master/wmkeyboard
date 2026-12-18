@@ -113,6 +113,15 @@
     <string name="clipboard_hold_paste_title">Paste button on a held clip</string>
     <string name="clipboard_hold_paste_subtitle">Show Paste at the end of a held clip\'s buttons</string>
     <string name="clipboard_hold_paste_info">Press and hold a text clip and its whole text opens, with a row of buttons under it and Paste at the end. Paste does what a tap on the clip does, so you can turn it off and give the row\'s other buttons its room. This setting is on by default.</string>
+    <string name="clipboard_collect_joiner_title">Between collected copies</string>
+    <string name="clipboard_collect_joiner_subtitle">What goes between the copies Collect copies here adds to a clip</string>
+    <string name="clipboard_collect_joiner_info">Press and hold a text clip, or the last copy\'s chip on the strip, and tap Collect copies here: each copy you make after that goes onto the end of that clip instead of becoming a clip of its own. This setting picks what goes between them. A new line puts each copy on a line of its own. A space, a comma, a semicolon, a bar or a tab keeps them all on one line. New line is the default.</string>
+    <string name="clipboard_collect_joiner_newline">New line</string>
+    <string name="clipboard_collect_joiner_space">Space</string>
+    <string name="clipboard_collect_joiner_comma">Comma</string>
+    <string name="clipboard_collect_joiner_semicolon">Semicolon</string>
+    <string name="clipboard_collect_joiner_bar">Bar ( | )</string>
+    <string name="clipboard_collect_joiner_tab">Tab</string>
     <string name="clipboard_pinned_folders_title">Pinned folders</string>
     <string name="clipboard_pinned_folders_subtitle">File tagged pinned clips in a folder for each tag</string>
     <string name="clipboard_pinned_folders_info">A pinned clip with a tag leaves the pinned clips and goes into a folder named after the tag, so clips you only need together stay out of the way until you open their folder. Give a clip a tag from its press-and-hold popup. A clip with two tags is in both folders. Pinned clips without a tag stay where they are. With Keep pinned clips in place on, the folders sit over the whole history. This setting is off by default.</string>

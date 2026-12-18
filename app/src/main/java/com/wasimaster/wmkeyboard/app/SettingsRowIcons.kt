@@ -1564,6 +1564,7 @@ internal object SettingsRowIcons {
         put(R.string.clipboard_hold_order_title) { Icons.Outlined.Reorder }
         put(R.string.clipboard_hold_shown_title) { Icons.Outlined.Checklist }
         put(R.string.clipboard_hold_paste_title) { Icons.Outlined.ContentPaste }
+        put(R.string.clipboard_collect_joiner_title) { Icons.Outlined.LibraryAdd }
         put(R.string.clipboard_type_out_title) { Icons.Outlined.Keyboard }
         put(R.string.clipboard_bump_on_paste_title) { Icons.Outlined.VerticalAlignTop }
         put(R.string.clipboard_backspace_undoes_paste_title) { Icons.AutoMirrored.Outlined.Backspace }

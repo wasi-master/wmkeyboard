@@ -65,6 +65,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CloudUpload
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.WorkOutline
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Inventory2
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LibraryAdd
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.StopCircle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CheckCircle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Checklist
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
@@ -376,6 +377,8 @@ class ClipStripActions(
     val onFieldPaste: (ClipItem) -> Unit,
     /** The ✕ of the copies on a tool field's strip: the row, then the chip, put away. */
     val onDismiss: () -> Unit,
+    /** Whether new copies go into the clip with this id (#612): its Collect button reads Stop collecting. */
+    val collecting: (Long) -> Boolean = { false },
 )
 
 val LocalClipStripActions = androidx.compose.runtime.staticCompositionLocalOf<ClipStripActions?> { null }
@@ -3115,6 +3118,7 @@ private fun ClipboardHistory(
                     session.shelfChoices.filter { it.first != own }
                 },
                 noteTitle = if (item.isNote) noteTitles[item.noteId].orEmpty() else "",
+                collecting = item.id == state.clipCollectId,
             )
             val outlined = clipboard.outlinePinned && item.pinned
             // The clip Show in history went to, and a picked one (#612), wear
@@ -3561,6 +3565,8 @@ private class ClipHold(
     val moveTargets: List<Pair<String, String>> = emptyList(),
     /** A listed note's title (#612), for its card; empty for a clip. */
     val noteTitle: String = "",
+    /** New copies go into this clip (#1312): its Collect button reads Stop collecting (#612). */
+    val collecting: Boolean = false,
 )
 
 /**
@@ -3700,6 +3706,7 @@ private fun ClipHoldPopup(
                 } else null,
                 onPasteNext = pasteNext,
                 onCollect = collect,
+                collecting = hold.collecting,
                 onSendToBoard = sendToBoard,
                 onSendToProfile = sendToProfile,
                 onMoveTo = moveTo,
@@ -3842,6 +3849,8 @@ private class ClipTextActions(
     val onPasteNext: (() -> Unit)? = null,
     /** New copies go into this clip (#1312). */
     val onCollect: (() -> Unit)? = null,
+    /** They go into it already, so [onCollect] stops that (#612). */
+    val collecting: Boolean = false,
     /** Onto the shared board (#1201). */
     val onSendToBoard: (() -> Unit)? = null,
     /** To the keyboard in the other profile (#1556). */
@@ -4087,7 +4096,12 @@ private fun ClipTextActionButton(action: ClipHoldAction, item: ClipItem, actions
             ClipTextActionIcon(Icons.Outlined.ContentPaste, stringResource(R.string.ime_clip_paste_next), tint, it)
         }
         ClipHoldAction.COLLECT -> actions.onCollect?.let {
-            ClipTextActionIcon(Icons.Outlined.LibraryAdd, stringResource(R.string.ime_clip_collect), tint, it)
+            ClipTextActionIcon(
+                if (actions.collecting) Icons.Outlined.StopCircle else Icons.Outlined.LibraryAdd,
+                stringResource(if (actions.collecting) R.string.ime_clip_collect_stop else R.string.ime_clip_collect),
+                tint,
+                it,
+            )
         }
         ClipHoldAction.SEND_TO_BOARD -> actions.onSendToBoard?.let {
             ClipTextActionIcon(Icons.Outlined.CloudUpload, stringResource(R.string.ime_clip_send_to_board), tint, it)

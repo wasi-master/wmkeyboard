@@ -165,6 +165,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DriveFileRenameOutl
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.EmojiEmotions
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Fullscreen
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LibraryAdd
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.StopCircle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Lock
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Password
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PlayArrow
@@ -8659,13 +8660,16 @@ private fun ClipboardSuggestionChip(
     // and a hold made by accident went unnoticed. Not a part of a copy,
     // whose clip is more than what the chip shows.
     val onDelete = LocalClipChipDelete.current?.takeIf { otp == null }
-    val onCollect = LocalClipStripActions.current?.onCollect?.takeIf { otp == null && clip.kind.isTextual && !clip.sensitive }
+    val stripActions = LocalClipStripActions.current
+    val onCollect = stripActions?.onCollect?.takeIf { otp == null && clip.kind.isTextual && !clip.sensitive }
     var asking by remember(clip.id) { mutableStateOf(false) }
     if (asking && onDelete != null) {
         ClipChipHoldRow(
             onDelete = { asking = false; feedback(); onDelete(clip) },
             onCollect = onCollect?.let { collect -> { asking = false; feedback(); collect(clip) } },
             onCancel = { asking = false },
+            // Read as the row opens: Stop collecting on the clip collecting now (#612).
+            collecting = stripActions?.collecting?.invoke(clip.id) == true,
             modifier = modifier,
         )
         return
@@ -8858,6 +8862,7 @@ private fun ClipChipHoldRow(
     onCollect: (() -> Unit)?,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    collecting: Boolean = false,
 ) {
     val kb = LocalKbTheme.current
     val tint = kb.clipChipInk()
@@ -8873,7 +8878,12 @@ private fun ClipChipHoldRow(
     ) {
         ClipChipHoldAction(Icons.Outlined.Delete, stringResource(CommonR.string.common_delete), MaterialTheme.colorScheme.error, onDelete)
         if (onCollect != null) {
-            ClipChipHoldAction(Icons.Outlined.LibraryAdd, stringResource(R.string.ime_clip_collect), tint, onCollect)
+            ClipChipHoldAction(
+                if (collecting) Icons.Outlined.StopCircle else Icons.Outlined.LibraryAdd,
+                stringResource(if (collecting) R.string.ime_clip_collect_stop else R.string.ime_clip_collect),
+                tint,
+                onCollect,
+            )
         }
         Box(
             modifier = Modifier

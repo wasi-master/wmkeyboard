@@ -4655,6 +4655,12 @@ data class KeyboardUiState(
      */
     val clipChipHeld: Boolean = false,
     /**
+     * The clip new copies go into (#1312), or null while each copy is a clip
+     * of its own. Drawn on that clip's buttons as Stop collecting (#612): the
+     * toast that said so could be swallowed by Android's toast limit.
+     */
+    val clipCollectId: Long? = null,
+    /**
      * The [ClipItem.id] of the copy whose parts no longer hold the strip
      * (#612, `fragmentsOnStrip`): typing or the row's ✕ put them away. Kept
      * as an id rather than a flag so a field change does not bring them back,

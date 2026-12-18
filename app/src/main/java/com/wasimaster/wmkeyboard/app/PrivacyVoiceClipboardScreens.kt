@@ -53,6 +53,7 @@ import com.wasimaster.wmkeyboard.core.settings.ClipRecentChipsMax
 import com.wasimaster.wmkeyboard.core.settings.ClipLineSpacingRange
 import com.wasimaster.wmkeyboard.core.settings.ClipSwipePin
 import com.wasimaster.wmkeyboard.core.settings.ClipCardShortcut
+import com.wasimaster.wmkeyboard.core.settings.ClipCollectJoiners
 import com.wasimaster.wmkeyboard.core.settings.ClipHoldAction
 import com.wasimaster.wmkeyboard.core.settings.HoldToTalkRange
 import com.wasimaster.wmkeyboard.core.settings.VoiceSilenceStopRange
@@ -1251,6 +1252,25 @@ internal fun ClipboardSettings(
                 info = stringResource(R.string.clipboard_hold_paste_info),
                 default = SettingsDefaults.clipboard.holdPaste,
             ) { scope.launch { repository.setClipboardHoldPaste(it) } }
+        }
+        // #612: Collect copies here on one line, or a line each.
+        item(level = SettingLevel.ADVANCED) {
+            val joinerLabels = listOf(
+                R.string.clipboard_collect_joiner_newline,
+                R.string.clipboard_collect_joiner_space,
+                R.string.clipboard_collect_joiner_comma,
+                R.string.clipboard_collect_joiner_semicolon,
+                R.string.clipboard_collect_joiner_bar,
+                R.string.clipboard_collect_joiner_tab,
+            ).map { stringResource(it) }
+            ChoiceSetting(
+                title = R.string.clipboard_collect_joiner_title,
+                subtitle = stringResource(R.string.clipboard_collect_joiner_subtitle),
+                info = stringResource(R.string.clipboard_collect_joiner_info),
+                options = ClipCollectJoiners.zip(joinerLabels),
+                selected = settings.watch { it.clipboard.collectJoiner },
+                default = SettingsDefaults.clipboard.collectJoiner,
+            ) { scope.launch { repository.setClipboardCollectJoiner(it) } }
         }
         item {
             ToggleSetting(
