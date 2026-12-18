@@ -46511,8 +46511,15 @@ open class WMKeyboardService : InputMethodService() {
             text
         }
         val ids = voiceRomanizedIds()
-        return if (ids.isEmpty()) heard else romanizedDictation.romanize(heard, ids)
+        return if (ids.isEmpty()) heard else romanizedDictation.romanize(heard, ids, ownWords = voiceOwnWords())
     }
+
+    /**
+     * Voice typing's "More words to listen for", as a list. Romanized
+     * dictation reads them too (#1621): Google's recognizer may ignore the
+     * list, and a Hinglish z word on it still mends its j spellings.
+     */
+    private fun voiceOwnWords(): List<String> = VoiceBias.parseList(_uiState.value.settings.whisper.biasWords)
 
     /** The language a dictation starts in; see [voiceLanguageIds]. */
     private fun voiceLanguageId(): String = voiceLanguageIds().first()
@@ -49255,8 +49262,9 @@ open class WMKeyboardService : InputMethodService() {
                 val readings = unmapped.mapValues { (languageId, words) ->
                     latinXlit.readingsOf(languageId, words, deadline - SystemClock.uptimeMillis())
                 }
-                romanizedDictation.romanize(heard, ids, readings)
-                    .takeIf { it != romanizedDictation.romanize(heard, ids) }
+                val own = voiceOwnWords()
+                romanizedDictation.romanize(heard, ids, readings, own)
+                    .takeIf { it != romanizedDictation.romanize(heard, ids, ownWords = own) }
             }
             if (generation != voiceGeneration) return@launch
             val replaced = respelled?.let { replaceVoiceLanding(landed, it) }

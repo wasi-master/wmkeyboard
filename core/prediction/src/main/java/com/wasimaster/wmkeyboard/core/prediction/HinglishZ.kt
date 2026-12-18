@@ -16,12 +16,24 @@ package com.wasimaster.wmkeyboard.core.prediction
  */
 object HinglishZ {
 
-    /** [text] with every listed j spelling replaced, its capitals kept. The same string when none is there. */
-    fun respell(text: String): String {
+    /**
+     * [text] with every listed j spelling replaced, its capitals kept. The
+     * same string when none is there.
+     *
+     * [own] are the user's own words, from Voice typing's "More words to
+     * listen for" (#1621). A recognizer is free to ignore that list, and
+     * Google's ignores it for Hindi, so a word on it with a z also stands
+     * for the j spellings it would come back in: "Jazbaat" listed turns a
+     * heard "jajbaat" or "jazbat" into "jazbaat". Only words with a z do
+     * this, and only the user's own: the list is what they asked for.
+     */
+    fun respell(text: String, own: Collection<String> = emptyList()): String {
         if (text.none { it == 'j' || it == 'J' }) return text
+        val mine = ownSpellings(own)
         return WORD.replace(text) { match ->
             val word = match.value
-            val fixed = SPELLINGS[word.lowercase()] ?: return@replace word
+            val lower = word.lowercase()
+            val fixed = SPELLINGS[lower] ?: mine[fold(lower)]?.takeIf { 'j' in lower } ?: return@replace word
             when {
                 word.length > 1 && word.all { it.isUpperCase() } -> fixed.uppercase()
                 word[0].isUpperCase() -> fixed.replaceFirstChar { it.uppercaseChar() }
@@ -29,6 +41,35 @@ object HinglishZ {
             }
         }
     }
+
+    /**
+     * [own]'s Latin words with a z, by the [fold] their j spellings share,
+     * written in small letters: the heard word's own capitals go on them.
+     * Remembered for the last list, since every partial asks.
+     */
+    private fun ownSpellings(own: Collection<String>): Map<String, String> {
+        if (own.isEmpty()) return emptyMap()
+        lastOwn?.let { (list, map) -> if (list == own) return map }
+        val map = own.asSequence()
+            .map { it.trim().lowercase() }
+            .filter { word -> 'z' in word && word.all { it in 'a'..'z' } }
+            .associateBy(::fold)
+        lastOwn = own.toList() to map
+        return map
+    }
+
+    @Volatile
+    private var lastOwn: Pair<List<String>, Map<String, String>>? = null
+
+    /**
+     * A small-letter word with its z read as j and its long vowels as short,
+     * the ways a recognizer's spelling of a z word drifts from the user's:
+     * "jazbaat", "jajbaat" and "jajbat" all fold to "jajbat".
+     */
+    private fun fold(word: String): String =
+        word.replace('z', 'j')
+            .replace("aa", "a").replace("ee", "i").replace("ii", "i")
+            .replace("oo", "u").replace("uu", "u")
 
     private val WORD = Regex("[A-Za-z]+")
 
@@ -147,6 +188,20 @@ object HinglishZ {
         shehzadi: shahjadi shehjadi shahjaadi shehjaadi
         nazla: najla
         nazara: najara najaara
+        jazbaat: jajbaat jajbat jajbaath
+        jazbaati: jajbaati jajbati
+        zabardasti: jabardasti jabarjasti
+        mazdoori: majdoori majduri
+        roz: roj
+        ziddi: jiddi
+        guzarish: gujarish gujaarish
+        nazariya: najariya najaria
+        zahreela: jahreela jahrila jehrila
+        zaayka: jayka jaayka jaika
+        zara: jara jaraa
+        zindabad: jindabad jindabaad
+        fizool: fijool fijul
+        hazaron: hajaron hajaaron
     """.trimIndent().lineSequence()
         .filter { ':' in it }
         .flatMap { line ->

@@ -60,11 +60,15 @@ class RomanizedDictation(private val openAsset: (String) -> InputStream) {
      * [readings] is by native language (`bn` for `bn_rom`): a model's
      * spellings for words of [unmapped], best first. The best wins over the
      * rules for that word.
+     *
+     * [ownWords] are the user's "More words to listen for": in Hinglish, one
+     * with a z also mends its j spellings ([HinglishZ.respell]).
      */
     fun romanize(
         text: String,
         romanizedIds: Collection<String>,
         readings: Map<String, Map<String, List<String>>> = emptyMap(),
+        ownWords: Collection<String> = emptyList(),
     ): String {
         if (text.isEmpty()) return text
         var out = text
@@ -77,7 +81,7 @@ class RomanizedDictation(private val openAsset: (String) -> InputStream) {
             }
             // Hindi's z words a recognizer wrote in Latin with a j, the way
             // it writes जिंदगी without the dot (#1621). Not Nepali's.
-            if (native == HINDI) out = HinglishZ.respell(out)
+            if (native == HINDI) out = HinglishZ.respell(out, ownWords)
         }
         return if (out == text) text else finish(text, out)
     }

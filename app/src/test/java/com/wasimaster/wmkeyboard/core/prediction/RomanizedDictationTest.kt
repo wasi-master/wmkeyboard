@@ -107,4 +107,16 @@ class RomanizedDictationTest {
         assertEquals("jindagi", dictation.romanize("jindagi", listOf("ne_rom")))
         assertEquals("jindagi", dictation.romanize("jindagi", emptyList()))
     }
+
+    @Test
+    fun `a z word of the user's own list mends its j spellings in hinglish`() {
+        val own = listOf("Jazbaat", "Zoya", "kal")
+        assertEquals("Jazbaat aur jazbaat", dictation.romanize("Jajbaat aur jajbat", listOf("hi_rom"), ownWords = own))
+        assertEquals("zoya", dictation.romanize("joya", listOf("hi_rom"), ownWords = own))
+        // Words of the list without a z, and other languages, are left alone.
+        assertEquals("jal", dictation.romanize("jal", listOf("hi_rom"), ownWords = own))
+        assertEquals("jajbaat", dictation.romanize("jajbaat", listOf("ne_rom"), ownWords = own))
+        // The shipped list has the common ones without any list.
+        assertEquals("Jazbaat zyada", dictation.romanize("Jajbaat jyada", listOf("hi_rom")))
+    }
 }
