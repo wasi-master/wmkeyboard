@@ -597,6 +597,20 @@ fun ThemeSpec.withKeyPicture(path: String?): ThemeSpec {
 }
 
 /**
+ * The theme with its two pictures traded (#1912): the keys' own picture
+ * ([FrostSpec.keyPicture]) goes on the board as its background image, and the
+ * board's goes on the keys. Unchanged unless both are set. The landscape
+ * image, the sliders and the photo credit stay where they are; the board's
+ * new picture starts still, as the keys' picture always was.
+ */
+fun ThemeSpec.withPicturesSwapped(): ThemeSpec {
+    val current = frost ?: return this
+    val keys = current.keyPicture ?: return this
+    val board = backgroundImage ?: return this
+    return copy(backgroundImage = keys, backgroundAnimated = false, frost = current.copy(keyPicture = board))
+}
+
+/**
  * The theme with its image blur set to [blur], on the board and, while the
  * picture is on the keys, on the keys' slices too (#1395): the slider is the
  * one blur the user sees, whichever of the two the picture is on.

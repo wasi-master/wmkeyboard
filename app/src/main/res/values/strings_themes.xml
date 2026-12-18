@@ -376,8 +376,10 @@
     <!-- Row: a picture for the keys of their own, separate from the theme picture, which then stays on the board. -->
     <string name="theme_key_picture_title">Picture for the keys</string>
     <string name="theme_key_picture_none">The same as Theme picture. Press to give the keys a picture of their own, and the board shows Theme picture again</string>
-    <string name="theme_key_picture_set">The keys have a picture of their own, and the board shows Theme picture. Press to change or remove it</string>
+    <string name="theme_key_picture_set">The keys have a picture of their own, and the board shows Theme picture. Press to change or remove it, or Swap to trade the two pictures</string>
     <string name="theme_key_picture_change">Select another picture</string>
+    <!-- Button on the Picture for the keys row: the keys' picture and the board's picture change places. -->
+    <string name="theme_key_picture_swap">Swap</string>
     <string name="theme_key_picture_failed">Couldn\'t read that picture</string>
     <string name="theme_number_row_height_title">Number row height</string>
     <string name="theme_honeycomb_title">Honeycomb grid</string>

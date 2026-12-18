@@ -62,4 +62,16 @@ class KeyPictureTest {
         assertEquals(picture, ThemeCodec.decode(ThemeCodec.encode(own))?.frost?.keyPicture)
         assertEquals(picture, own.dressedForGlass(FrostPreset.FROSTED).frost!!.keyPicture)
     }
+
+    @Test
+    fun `swapping trades the board's picture and the keys', and twice puts them back`() {
+        val own = cut().withKeyPicture(picture)
+        val swapped = own.withPicturesSwapped()
+        assertEquals(picture, swapped.backgroundImage)
+        assertEquals("/data/files/theme_images/t.img", swapped.frost!!.keyPicture)
+        assertEquals(own.boardBackground, swapped.boardBackground)
+        assertEquals(own, swapped.withPicturesSwapped())
+        // Nothing to trade without a picture of the keys' own.
+        assertEquals(cut(), cut().withPicturesSwapped())
+    }
 }

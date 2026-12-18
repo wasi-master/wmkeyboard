@@ -39,6 +39,7 @@ import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.core.theme.withPictureKeyToggled
 import com.wasimaster.wmkeyboard.core.theme.withKeyPicture
 import com.wasimaster.wmkeyboard.core.theme.withPictureKeys
+import com.wasimaster.wmkeyboard.core.theme.withPicturesSwapped
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -195,6 +196,14 @@ internal fun KeyPictureRow(theme: ThemeSpec, update: ((ThemeSpec) -> ThemeSpec) 
         title = stringResource(R.string.theme_key_picture_title),
         subtitle = stringResource(if (path == null) R.string.theme_key_picture_none else R.string.theme_key_picture_set),
         leading = { ImageThumb(path) },
+        // Board and keys trade pictures in one press (#1912).
+        trailing = {
+            if (path != null && theme.backgroundImage != null) {
+                TextButton(onClick = { write { t -> t.withPicturesSwapped() } }) {
+                    Text(stringResource(R.string.theme_key_picture_swap))
+                }
+            }
+        },
         highlightKey = R.string.theme_key_picture_title,
         onClick = { if (path == null) choose() else asking = true },
     )
