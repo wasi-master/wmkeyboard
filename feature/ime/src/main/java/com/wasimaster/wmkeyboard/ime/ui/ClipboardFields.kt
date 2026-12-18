@@ -96,6 +96,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Edit
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.GridView
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PushPin
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ViewAgenda
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ExpandLess
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ExpandMore
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.UnfoldLess
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.UnfoldMore
@@ -295,6 +296,12 @@ data class ClipboardPanelActions(
     val onPlace: (ClipItem, Long?, Long?) -> Unit = { _, _, _ -> },
     /** Combine's switch that deletes the clips it joins (#612). */
     val onCombineDeleteToggle: () -> Unit = {},
+    /** Combine's ▾ Keep this combination: its whole rule kept in Combine's own list (#612). */
+    val onCombineKeep: () -> Unit = {},
+    /** A kept Combine rule picked: every box of it put back (#612). */
+    val onCombineRuleUse: (com.wasimaster.wmkeyboard.core.settings.ClipCombineRule) -> Unit = {},
+    /** A kept Combine rule's ✕ (#612). */
+    val onCombineRuleRemove: (com.wasimaster.wmkeyboard.core.settings.ClipCombineRule) -> Unit = {},
     /** The selection bar's Tidy: the copy rules run over these clips (#612). */
     val onTidy: (List<Long>) -> Unit = {},
     /** The selection bar's Zawgyi: these clips' Burmese between Zawgyi and Unicode. */
@@ -586,6 +593,9 @@ private object ClipPanelMemory {
     /** The kind row (#1187: all of it, combined or not); never the tags (#1084). */
     var filters: ClipFilters = ClipFilters()
     var oldest: Boolean = false
+
+    /** The search's From notes section folded to its label (#612), until it is pressed again. */
+    val notesFolded = mutableStateOf(false)
 }
 
 /**
@@ -1618,6 +1628,29 @@ private fun ClipCountText(count: Int, modifier: Modifier = Modifier) {
 }
 
 /**
+ * A ▾ that opens a menu in a popup, and closes it again (#612). The popup
+ * closes itself on any touch outside it, the ▾ included, so the ▾'s own tap
+ * came a moment later and opened it again: the menu blinked instead of
+ * closing. A tap that comes right after the menu closed itself is that same
+ * touch, and leaves it closed.
+ */
+internal object ClipMenuToggle {
+    private var closedAt = 0L
+
+    /** The menu closed itself, by a touch outside it or a pick. */
+    fun closed() {
+        closedAt = android.os.SystemClock.uptimeMillis()
+    }
+
+    fun toggle(open: MutableState<Boolean>) {
+        if (!open.value && android.os.SystemClock.uptimeMillis() - closedAt < CLOSED_BY_TOUCH_MS) return
+        open.value = !open.value
+    }
+
+    private const val CLOSED_BY_TOUCH_MS = 400L
+}
+
+/**
  * The ▾ beside the `.*` (#612), Mixplorer's way: a menu with Match the whole
  * clip, the patterns kept for the search and Combine, and Save for the one
  * typed now. [current] is the box the menu fills, the search or Combine's
@@ -1631,6 +1664,8 @@ internal fun ClipPatternsButton(
     focused: Boolean,
     actions: ClipboardPanelActions,
     modifier: Modifier = Modifier,
+    /** Combine's draft, for Combine's own ▾ (#612): its whole rules are kept, not the search's patterns. */
+    combine: ClipCombineDraft? = null,
 ) {
     val kb = LocalKbTheme.current
     val shape = kb.cardShape()
@@ -1652,7 +1687,7 @@ internal fun ClipPatternsButton(
                         role = Role.Button
                         contentDescription = description
                     }
-                    .clickable { open.value = !open.value },
+                    .clickable { ClipMenuToggle.toggle(open) },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -1663,13 +1698,27 @@ internal fun ClipPatternsButton(
                 )
             }
         }
-        if (open.value) {
+        if (open.value && combine != null) {
+            ClipCombineRulesMenu(
+                saved = state.settings.clipboard.savedCombines,
+                whole = whole,
+                combine = combine,
+                actions = actions,
+                onDismiss = {
+                    ClipMenuToggle.closed()
+                    open.value = false
+                },
+            )
+        } else if (open.value) {
             ClipPatternsMenu(
                 saved = state.settings.clipboard.savedPatterns,
                 whole = whole,
                 current = current.trim(),
                 actions = actions,
-                onDismiss = { open.value = false },
+                onDismiss = {
+                    ClipMenuToggle.closed()
+                    open.value = false
+                },
             )
         }
     }
@@ -1700,28 +1749,7 @@ private fun ClipPatternsMenu(
                 .frostGlass(kb, kb.menuShape(), FrostSurface.MENUS),
         ) {
             Column(modifier = Modifier.padding(vertical = 6.dp)) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .semantics(mergeDescendants = true) {
-                            role = Role.Switch
-                            selected = whole
-                        }
-                        .clickable(onClick = actions.onRegexWhole)
-                        .padding(horizontal = 14.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(stringResource(R.string.ime_clip_regex_whole), fontSize = 14.sp, color = kb.popupText)
-                        Text(
-                            stringResource(R.string.ime_clip_regex_whole_hint),
-                            fontSize = 11.sp,
-                            lineHeight = 14.sp,
-                            color = kb.popupText.copy(alpha = 0.6f),
-                        )
-                    }
-                    androidx.compose.material3.Switch(checked = whole, onCheckedChange = null)
-                }
+                ClipRegexWholeRow(whole, actions.onRegexWhole)
                 val canSave = current.isNotEmpty() && current !in saved
                 TextButton(
                     onClick = { actions.onPatternSave(current) },
@@ -1762,6 +1790,138 @@ private fun ClipPatternsMenu(
                                     stringResource(R.string.ime_clip_pattern_remove_desc, pattern),
                                     kb.popupText.copy(alpha = 0.7f),
                                 ) { actions.onPatternRemove(pattern) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The ▾ menus' Match the whole clip switch (#612). */
+@Composable
+private fun ClipRegexWholeRow(whole: Boolean, onClick: () -> Unit) {
+    val kb = LocalKbTheme.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                role = Role.Switch
+                selected = whole
+            }
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.ime_clip_regex_whole), fontSize = 14.sp, color = kb.popupText)
+            Text(
+                stringResource(R.string.ime_clip_regex_whole_hint),
+                fontSize = 11.sp,
+                lineHeight = 14.sp,
+                color = kb.popupText.copy(alpha = 0.6f),
+            )
+        }
+        androidx.compose.material3.Switch(checked = whole, onCheckedChange = null)
+    }
+}
+
+/** A joiner as the kept rules list shows it: a new line, a tab and a space drawn as signs. */
+private fun visibleJoiner(joiner: String): String =
+    joiner.replace("\n", "⏎").replace("\t", "⇥").replace(" ", "␣").ifEmpty { "∅" }
+
+/**
+ * Combine's own ▾ menu (#612): Match the whole clip, as beside the search,
+ * then whole Combine rules rather than the search's patterns. Keep this
+ * combination keeps every box of the rule on screen, and a kept one picked
+ * puts all of them back.
+ */
+@Composable
+private fun ClipCombineRulesMenu(
+    saved: List<com.wasimaster.wmkeyboard.core.settings.ClipCombineRule>,
+    whole: Boolean,
+    combine: ClipCombineDraft,
+    actions: ClipboardPanelActions,
+    onDismiss: () -> Unit,
+) {
+    val kb = LocalKbTheme.current
+    ClipPopupRegistration(onDismiss)
+    val current = com.wasimaster.wmkeyboard.core.settings.ClipCombineRule(combine.joiner, combine.base, combine.append.trim(), combine.template)
+    Popup(popupPositionProvider = rememberAboveAnchorPopup(flipBelow = true), onDismissRequest = onDismiss) {
+        GlassPopupBackdrop(kb, FrostSurface.MENUS)
+        Surface(
+            shape = kb.menuShape(),
+            color = kb.popupFill(FrostSurface.MENUS),
+            border = kb.popupSurfaceBorder(),
+            shadowElevation = elevationFor(kb.menuShapeKind, 6.dp),
+            modifier = Modifier
+                .onScreenSize()
+                .padding(horizontal = 8.dp)
+                .widthIn(min = 220.dp, max = ClipFullTextMaxWidth)
+                .frostGlass(kb, kb.menuShape(), FrostSurface.MENUS),
+        ) {
+            Column(modifier = Modifier.padding(vertical = 6.dp)) {
+                ClipRegexWholeRow(whole, actions.onRegexWhole)
+                TextButton(
+                    onClick = actions.onCombineKeep,
+                    enabled = current !in saved,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                ) { Text(stringResource(R.string.ime_clip_combine_keep)) }
+                if (saved.isEmpty()) {
+                    Text(
+                        stringResource(R.string.ime_clip_combine_kept_none),
+                        fontSize = 12.sp,
+                        color = kb.popupText.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                    )
+                } else {
+                    val between = stringResource(R.string.ime_clip_combine_kept_between)
+                    val front = stringResource(R.string.ime_clip_combine_kept_front)
+                    val becomes = stringResource(R.string.ime_clip_combine_kept_template)
+                    val wholeClips = stringResource(R.string.ime_clip_combine_kept_whole)
+                    val remove = stringResource(R.string.ime_clip_combine_kept_remove_desc)
+                    LazyColumn(modifier = Modifier.heightIn(max = 260.dp)) {
+                        items(saved.size, key = { it }) { index ->
+                            val rule = saved[index]
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        onDismiss()
+                                        actions.onCombineRuleUse(rule)
+                                    }
+                                    .padding(start = 14.dp, top = 2.dp, bottom = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        rule.append.ifEmpty { wholeClips },
+                                        fontSize = 13.sp,
+                                        fontFamily = if (rule.append.isEmpty()) null else androidx.compose.ui.text.font.FontFamily.Monospace,
+                                        color = kb.popupText,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    val detail = buildList {
+                                        add("$between ${visibleJoiner(rule.joiner)}")
+                                        if (rule.base.isNotEmpty()) add("$front ${rule.base}")
+                                        if (rule.template.isNotEmpty()) add("$becomes ${rule.template}")
+                                    }.joinToString(" · ")
+                                    Text(
+                                        detail,
+                                        fontSize = 11.sp,
+                                        lineHeight = 14.sp,
+                                        color = kb.popupText.copy(alpha = 0.6f),
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                ClipTextActionIcon(
+                                    Icons.Outlined.Close,
+                                    remove,
+                                    kb.popupText.copy(alpha = 0.7f),
+                                ) { actions.onCombineRuleRemove(rule) }
                             }
                         }
                     }
@@ -2191,14 +2351,18 @@ private fun ClipboardListField(
                 .align(Alignment.TopCenter)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
         )
-        // Not over the Undo bar or the pin's notice, nor while picking or reordering.
+        // Not over the Undo bar or the pin's notice, nor while reordering. While
+        // picking, only the ↑ (#612): a walk would leave the clips being picked.
         if (!reordering) {
             ClipHistoryFloaters(
                 state = state,
                 session = session,
                 callbacks = guarded,
                 grid = if (searchPage) session.searchGridState else session.gridState,
-                hidden = state.clipboardUndo != null || session.pinNotice.value != null || selection != null,
+                hidden = state.clipboardUndo != null || session.pinNotice.value != null,
+                walk = selection == null,
+                // The search's few rows are scrolled past sooner (#612).
+                topAfter = if (searchPage) ClipJumpTopAfterSearch else ClipJumpTopAfter,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -2348,23 +2512,9 @@ private fun ClipSelectionBar(
                 )
             }
         }
-        // A greyed-out button says on a hold what it is waiting for: image
-        // clips count towards the selection, not towards these two.
-        if (onTidy != null) {
-            IconHint(
-                null,
-                disabledReason = DisabledReason(stringResource(R.string.ime_disabled_clip_tidy)).takeIf { textual < 1 },
-            ) {
-                TextButton(onClick = onTidy, enabled = textual >= 1) {
-                    Text(stringResource(R.string.ime_clip_tidy))
-                }
-            }
-        }
-        if (onZawgyi != null && burmese) {
-            TextButton(onClick = onZawgyi) {
-                Text(stringResource(R.string.ime_clip_zawgyi))
-            }
-        }
+        // The icon buttons sit together after Select all (#612), so Combine
+        // and Delete, the words, stay side by side at the end, where the thumb
+        // learned them. Share between them took a press meant for Delete.
         if (moveTargets.isNotEmpty()) {
             val move = stringResource(R.string.ime_clip_move_to_clipboard)
             Box {
@@ -2394,14 +2544,6 @@ private fun ClipSelectionBar(
                 }
             }
         }
-        IconHint(
-            null,
-            disabledReason = DisabledReason(stringResource(R.string.ime_disabled_clip_combine)).takeIf { textual < 2 },
-        ) {
-            TextButton(onClick = onCombine, enabled = textual >= 2) {
-                Text(stringResource(R.string.ime_clip_combine))
-            }
-        }
         if (onInsertImages != null && pictures >= 1) {
             val insert = stringResource(R.string.ime_clip_insert_pictures_desc)
             IconHint(insert) {
@@ -2429,6 +2571,31 @@ private fun ClipSelectionBar(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+        }
+        // A greyed-out button says on a hold what it is waiting for: image
+        // clips count towards the selection, not towards these two.
+        if (onTidy != null) {
+            IconHint(
+                null,
+                disabledReason = DisabledReason(stringResource(R.string.ime_disabled_clip_tidy)).takeIf { textual < 1 },
+            ) {
+                TextButton(onClick = onTidy, enabled = textual >= 1) {
+                    Text(stringResource(R.string.ime_clip_tidy))
+                }
+            }
+        }
+        if (onZawgyi != null && burmese) {
+            TextButton(onClick = onZawgyi) {
+                Text(stringResource(R.string.ime_clip_zawgyi))
+            }
+        }
+        IconHint(
+            null,
+            disabledReason = DisabledReason(stringResource(R.string.ime_disabled_clip_combine)).takeIf { textual < 2 },
+        ) {
+            TextButton(onClick = onCombine, enabled = textual >= 2) {
+                Text(stringResource(R.string.ime_clip_combine))
             }
         }
         TextButton(onClick = onDelete, enabled = picked.isNotEmpty()) {
@@ -2978,8 +3145,11 @@ private fun ClipboardHistory(
             value = System.currentTimeMillis()
         }
     }
-    // The notes' passages a search found (#1104) come first in the ring, one a row.
-    val passages = session.notePassages
+    // The notes' passages a search found (#1104) come first in the ring, one a
+    // row; none while their section is folded to its label (#612).
+    val found = session.notePassages
+    val notesFolded = ClipPanelMemory.notesFolded.value
+    val passages = if (notesFolded) emptyList() else found
     // Each passage gets the buttons a clip's card has for the links and the
     // user's detects in it (#612): from the passage the search shows, and from
     // the rest of the list or the heading's section it is in (#1588), never
@@ -3030,7 +3200,7 @@ private fun ClipboardHistory(
         }
         return
     }
-    if (shownItems.isEmpty() && passages.isEmpty()) {
+    if (shownItems.isEmpty() && found.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
                 when {
@@ -3048,8 +3218,8 @@ private fun ClipboardHistory(
     val focused = state.focusedIndex()
     val gridState = if (searchPage) session.searchGridState else session.gridState
     // Labels the ring skips: the passages' ahead of them, and the clips' after.
-    val lead = if (passages.isEmpty()) 0 else 1
-    val clipsLabel = passages.isNotEmpty() && shownItems.isNotEmpty()
+    val lead = if (found.isEmpty()) 0 else 1
+    val clipsLabel = found.isNotEmpty() && shownItems.isNotEmpty()
     // A clip's place in the lazy list: in rows, its row's.
     fun clipItemIndex(clip: Int): Int = if (inRows) clip / columns else clip
     ScrollFocusIntoView(focused) { index ->
@@ -3178,10 +3348,29 @@ private fun ClipboardHistory(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalItemSpacing = 0.dp,
     ) {
-        if (passages.isNotEmpty()) {
+        if (found.isNotEmpty()) {
             item(key = "notes-label", span = StaggeredGridItemSpan.FullLine) {
-                Box(Modifier.padding(bottom = ClipItemGap)) {
-                    ShelfLabel(Icons.Outlined.FormatQuote, stringResource(R.string.ime_clipboard_notes_section))
+                // A press folds the passages away (#612), and the clips move up.
+                val fold = stringResource(if (notesFolded) R.string.ime_clip_notes_unfold_desc else R.string.ime_clip_notes_fold_desc)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .padding(bottom = ClipItemGap)
+                        .clip(LocalKbTheme.current.chipShape())
+                        .semantics {
+                            role = Role.Button
+                            contentDescription = fold
+                        }
+                        .clickable { ClipPanelMemory.notesFolded.value = !notesFolded }
+                        .padding(end = 6.dp),
+                ) {
+                    ShelfLabel(Icons.Outlined.FormatQuote, stringResource(R.string.ime_clipboard_notes_section) + " · " + found.size)
+                    Icon(
+                        if (notesFolded) Icons.Outlined.ExpandMore else Icons.Outlined.ExpandLess,
+                        contentDescription = null,
+                        tint = LocalKbTheme.current.secondaryText,
+                        modifier = Modifier.padding(start = 2.dp, top = 2.dp).size(14.dp),
+                    )
                 }
             }
             itemsIndexed(
@@ -3343,10 +3532,14 @@ private fun ClipHistoryFloaters(
     grid: LazyStaggeredGridState,
     hidden: Boolean,
     modifier: Modifier = Modifier,
+    /** The ← and → are drawn: not while clips are picked. */
+    walk: Boolean = true,
+    /** How many items down the ↑ turns up. */
+    topAfter: Int = ClipJumpTopAfter,
 ) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val down by remember(grid) { androidx.compose.runtime.derivedStateOf { grid.firstVisibleItemIndex >= ClipJumpTopAfter } }
-    val trail = ClipTrail.points.isNotEmpty()
+    val down by remember(grid, topAfter) { androidx.compose.runtime.derivedStateOf { grid.firstVisibleItemIndex >= topAfter } }
+    val trail = walk && ClipTrail.points.isNotEmpty()
     if (hidden || (!down && !trail)) return
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (down) {
@@ -3394,6 +3587,9 @@ private fun ClipFloatButton(icon: ImageVector, description: String, enabled: Boo
 
 /** How far down the history is scrolled, in clips, before Back to the top shows. */
 private const val ClipJumpTopAfter = 4
+
+/** [ClipJumpTopAfter] for the search's results, a couple of rows tall (#612). */
+private const val ClipJumpTopAfterSearch = 2
 
 /**
  * The panel while its search bar is capturing the keys: the pill and a couple
@@ -5793,6 +5989,7 @@ internal fun ClipCombineDialog(
                                 focused = false,
                                 actions = actions,
                                 modifier = Modifier.height(24.dp),
+                                combine = combine,
                             )
                         },
                     )

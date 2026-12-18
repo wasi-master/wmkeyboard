@@ -72684,6 +72684,9 @@ open class WMKeyboardService : InputMethodService() {
         onRegexToggle = ::onClipboardRegexToggle,
         onEntityStripHidden = ::onClipboardEntityStripHidden,
         onCombineDeleteToggle = ::onClipCombineDeleteToggle,
+        onCombineKeep = ::onClipCombineKeep,
+        onCombineRuleUse = ::onClipCombineRuleUse,
+        onCombineRuleRemove = ::onClipCombineRuleRemove,
         onTidy = ::onClipboardTidy,
         onZawgyi = ::onClipboardZawgyi,
         onShareMany = ::onClipboardShareMany,
@@ -73108,10 +73111,10 @@ open class WMKeyboardService : InputMethodService() {
      * which the listener already skips.
      */
     /**
-     * Collect copies here (#1312): from now on each new text copy goes into
-     * [item], on a line of its own, instead of becoming a clip of its own;
-     * pressing it on the same clip again stops. For as long as the keyboard
-     * runs, and until that clip is gone.
+     * Collect copies here (#1312): from now on each new text copy goes onto
+     * the end of [item], after Between collected copies, instead of becoming
+     * a clip of its own; pressing it on the same clip again stops. For as
+     * long as the keyboard runs, and until that clip is gone.
      */
     fun onClipboardCollect(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
         if (item.sensitive || !item.kind.isTextual) return
@@ -73731,6 +73734,8 @@ open class WMKeyboardService : InputMethodService() {
         val sources = all.filter { it.id in combine.ids }
         val tags = sources.flatMap { it.tags }.distinctBy { it.lowercase() }
         val pinned = sources.any { it.pinned }
+        // Shown whole if any of them was (#612).
+        val expanded = sources.any { it.expanded }
         // A name too, when the clips go and only one among them had any: with
         // two, neither is what the joined clip should be called, and a clip
         // that stays keeps its own.
@@ -73752,6 +73757,7 @@ open class WMKeyboardService : InputMethodService() {
             if (tags.isNotEmpty()) clipboardStore.setTags(added.id, tags)
             if (name != null && added.name.isEmpty()) clipboardStore.setName(added.id, name)
             if (pinned && !added.pinned) clipboardStore.setPinned(added.id, true)
+            if (expanded && !added.expanded) clipboardStore.setExpanded(added.id, true)
             // Into the clipboard the panel has open (#1542), with the clips it joined.
             openClipboardId().takeIf { it.isNotEmpty() }?.let { clipboardStore.moveToShelf(listOf(added.id), it) }
         }
@@ -73761,6 +73767,39 @@ open class WMKeyboardService : InputMethodService() {
         if (pasteNext && added != null) holdClipForPaste(added)
         serviceScope.launch {
             settingsRepository.setClipboardCombineRule(combine.joiner, combine.base, combine.append, combine.template)
+        }
+    }
+
+    /** Combine's ▾ Keep this combination (#612): every box of the rule kept at the top of Combine's own list, once. */
+    fun onClipCombineKeep() {
+        val combine = _uiState.value.clipCombine ?: return
+        val rule = com.wasimaster.wmkeyboard.core.settings.ClipCombineRule(combine.joiner, combine.base, combine.append.trim(), combine.template)
+        vibrate()
+        val next = (listOf(rule) + _uiState.value.settings.clipboard.savedCombines.filter { it != rule }).take(CLIP_SAVED_PATTERNS_MAX)
+        serviceScope.launch { settingsRepository.setClipboardSavedCombines(next) }
+    }
+
+    /** A kept Combine rule's ✕ (#612). */
+    fun onClipCombineRuleRemove(rule: com.wasimaster.wmkeyboard.core.settings.ClipCombineRule) {
+        vibrate()
+        val next = _uiState.value.settings.clipboard.savedCombines.filter { it != rule }
+        serviceScope.launch { settingsRepository.setClipboardSavedCombines(next) }
+    }
+
+    /** A kept Combine rule picked (#612): every box of Combine takes its part, and the result follows it again. */
+    fun onClipCombineRuleUse(rule: com.wasimaster.wmkeyboard.core.settings.ClipCombineRule) {
+        vibrate()
+        _uiState.update { state ->
+            val combine = state.clipCombine ?: return@update state
+            val next = combine.copy(
+                joiner = rule.joiner,
+                base = rule.base,
+                append = rule.append,
+                template = rule.template,
+                result = null,
+                focused = ClipCombineField.APPEND,
+            )
+            state.copy(clipCombine = next)
         }
     }
 

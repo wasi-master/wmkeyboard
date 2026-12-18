@@ -93,7 +93,7 @@ internal fun ClipShelfButton(
                     role = Role.Button
                     contentDescription = description
                 }
-                .clickable { menuOpen.value = !menuOpen.value }
+                .clickable { ClipMenuToggle.toggle(menuOpen) }
                 .padding(start = 10.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -126,7 +126,10 @@ internal fun ClipShelfButton(
                     menuOpen.value = false
                     onManage()
                 },
-                onDismiss = { menuOpen.value = false },
+                onDismiss = {
+                    ClipMenuToggle.closed()
+                    menuOpen.value = false
+                },
             )
         }
     }

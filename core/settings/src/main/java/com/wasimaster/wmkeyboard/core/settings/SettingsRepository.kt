@@ -10416,6 +10416,12 @@ data class ClipboardSettings(
     /** Patterns kept for the search and Combine (#612), newest first, set from the `.*` menu. */
     val savedPatterns: List<String> = emptyList(),
     /**
+     * Whole Combine rules kept from Combine's own ▾ (#612), newest first:
+     * the text between the clips, in front of them, the pattern and what
+     * each match becomes, put back in one press.
+     */
+    val savedCombines: List<ClipCombineRule> = emptyList(),
+    /**
      * Open link on a held link clip offers the app that takes that site
      * (YouTube, Reddit) beside the browser (#1312). Off, the link goes
      * straight to the browser. On by default.
@@ -10466,6 +10472,14 @@ const val ClipRecentChipsMax: Int = 5
  * setting lists them: a new line, a space, a comma, a semicolon, a bar, a tab.
  */
 val ClipCollectJoiners: List<String> = listOf("\n", " ", ", ", "; ", " | ", "\t")
+
+/** A Combine rule kept from Combine's ▾ (#612), as [ClipboardSettings.combineJoiner] and its neighbours. */
+data class ClipCombineRule(
+    val joiner: String,
+    val base: String = "",
+    val append: String = "",
+    val template: String = "",
+)
 
 /**
  * The longest clip [ClipboardSettings.typeOutPastes] types out character by
@@ -14158,6 +14172,16 @@ private fun encodeSavedPatterns(patterns: List<String>): String =
 private fun decodeSavedPatterns(raw: String): List<String> =
     raw.split('\n').filter { it.isNotBlank() }
 
+// A rule's four parts apart by the unit separator, and the rules by the
+// record separator: a part may hold a new line, a comma or a bar, never these.
+private fun encodeSavedCombines(rules: List<ClipCombineRule>): String =
+    rules.distinct().joinToString("\u001E") { listOf(it.joiner, it.base, it.append, it.template).joinToString("\u001F") }
+
+private fun decodeSavedCombines(raw: String): List<ClipCombineRule> =
+    raw.split('\u001E').mapNotNull { rule ->
+        rule.split('\u001F').takeIf { it.size == 4 }?.let { ClipCombineRule(it[0], it[1], it[2], it[3]) }
+    }
+
 private fun encodeScriptFontIds(map: Map<String, String>): String =
     map.entries
         .filter { it.key.isNotEmpty() && it.value.isNotEmpty() }
@@ -15243,6 +15267,7 @@ class SettingsRepository(private val context: Context) {
         private val CLIPBOARD_COPY_RULES_TO_SYSTEM = booleanPreferencesKey("clipboard_copy_rules_to_system")
         private val CLIPBOARD_REGEX_WHOLE = booleanPreferencesKey("clipboard_regex_whole")
         private val CLIPBOARD_SAVED_PATTERNS = stringPreferencesKey("clipboard_saved_patterns")
+        private val CLIPBOARD_SAVED_COMBINES = stringPreferencesKey("clipboard_saved_combines")
         private val CLIPBOARD_OPEN_LINKS_IN_APP = booleanPreferencesKey("clipboard_open_links_in_app")
         private val CLIPBOARD_TAG_ORDER = stringPreferencesKey("clipboard_tag_order")
         private val CLIPBOARD_NAMED = stringPreferencesKey("clipboard_named")
@@ -17802,6 +17827,7 @@ class SettingsRepository(private val context: Context) {
             combineDeleteOriginals = p[CLIPBOARD_COMBINE_DELETE] ?: defaults.clipboard.combineDeleteOriginals,
             regexWhole = p[CLIPBOARD_REGEX_WHOLE] ?: defaults.clipboard.regexWhole,
             savedPatterns = p[CLIPBOARD_SAVED_PATTERNS]?.let(::decodeSavedPatterns) ?: defaults.clipboard.savedPatterns,
+            savedCombines = p[CLIPBOARD_SAVED_COMBINES]?.let(::decodeSavedCombines) ?: defaults.clipboard.savedCombines,
             openLinksInApp = p[CLIPBOARD_OPEN_LINKS_IN_APP] ?: defaults.clipboard.openLinksInApp,
             tagOrder = p[CLIPBOARD_TAG_ORDER]?.let(::decodeTrackerNames) ?: defaults.clipboard.tagOrder,
             clipboards = p[CLIPBOARD_NAMED]?.let(::decodeNamedClipboards) ?: defaults.clipboard.clipboards,
@@ -29513,6 +29539,10 @@ class SettingsRepository(private val context: Context) {
     /** The patterns kept for the search and Combine (#612), newest first. */
     suspend fun setClipboardSavedPatterns(patterns: List<String>) =
         editPrefs { it[CLIPBOARD_SAVED_PATTERNS] = encodeSavedPatterns(patterns) }
+
+    /** The rules kept from Combine's ▾ (#612), newest first. */
+    suspend fun setClipboardSavedCombines(rules: List<ClipCombineRule>) =
+        editPrefs { it[CLIPBOARD_SAVED_COMBINES] = encodeSavedCombines(rules) }
 
     suspend fun setClipboardOpenLinksInApp(value: Boolean) =
         editPrefs { it[CLIPBOARD_OPEN_LINKS_IN_APP] = value }

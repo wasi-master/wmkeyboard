@@ -1119,6 +1119,8 @@
     <string name="ime_clipboard_no_match">No clips match “%1$s”.</string>
     <!-- Over the passages of the user's notes that a clipboard search found, listed above the clips (#1104). -->
     <string name="ime_clipboard_notes_section">From notes</string>
+    <string name="ime_clip_notes_fold_desc">Fold the notes found</string>
+    <string name="ime_clip_notes_unfold_desc">Show the notes found</string>
     <!-- Over the clips a clipboard search found, when passages from notes are listed above them. -->
     <string name="ime_clipboard_clips_section">Clips</string>
     <string name="ime_clip_pin">Pin</string>
@@ -1315,8 +1317,8 @@
     <!-- #970: a held clip's button that puts it first in its group without pasting it. -->
     <string name="ime_clip_move_top">Move to top</string>
     <!-- #612: a held clip's button that keeps its whole text on its card, and the one that takes it back to a preview. -->
-    <string name="ime_clip_expand">Show it all on the card</string>
-    <string name="ime_clip_collapse">Show less on the card</string>
+    <string name="ime_clip_expand">Show it all in the clipboard</string>
+    <string name="ime_clip_collapse">Show less in the clipboard</string>
     <!-- #1354: what stands where a clip was deleted until the clipboard closes. -->
     <string name="ime_clip_deleted_slot">Deleted</string>
     <!-- #612: the round buttons over the clipboard history. -->
@@ -1329,6 +1331,13 @@
     <string name="ime_clip_regex_whole_hint">A pattern has to match all of a clip\'s text, not just part of it</string>
     <string name="ime_clip_pattern_save">Keep this pattern</string>
     <string name="ime_clip_patterns_none">No kept patterns yet. Type one, then keep it here.</string>
+    <string name="ime_clip_combine_keep">Keep this combination</string>
+    <string name="ime_clip_combine_kept_none">No kept combinations yet. Fill in the boxes, then keep them here.</string>
+    <string name="ime_clip_combine_kept_whole">Whole clips</string>
+    <string name="ime_clip_combine_kept_between">Between</string>
+    <string name="ime_clip_combine_kept_front">In front</string>
+    <string name="ime_clip_combine_kept_template">Each becomes</string>
+    <string name="ime_clip_combine_kept_remove_desc">Remove this combination</string>
     <string name="ime_clip_pattern_remove_desc">Remove <xliff:g id="pattern" example="\\w+ \\w+">%1$s</xliff:g></string>
     <plurals name="ime_clip_count_desc">
         <item quantity="one">%1$d clip</item>
