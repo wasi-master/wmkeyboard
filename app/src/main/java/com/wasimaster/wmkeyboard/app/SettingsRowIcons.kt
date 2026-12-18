@@ -1645,6 +1645,7 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_todo_open_title) { Icons.Outlined.Checklist }
         put(R.string.tooldetail_todo_hide_done_title) { Icons.Outlined.VisibilityOff }
         put(R.string.tooldetail_todo_due_chip_title) { Icons.Outlined.Notifications }
+        put(R.string.tooldetail_todo_keep_reminders_title) { Icons.Outlined.PushPin }
         put(R.string.tooldetail_todo_sync_title) { Icons.Outlined.Sync }
         put(R.string.tooldetail_todo_sync_now_title) { Icons.Outlined.Sync }
         put(R.string.tooldetail_todo_remove_copies_title) { Icons.Outlined.ContentCopy }
@@ -3060,6 +3061,7 @@ internal object SettingsRowIcons {
 
         // ---- Suggestions ----
         put(R.string.typing_compound_parts_title) { Icons.Outlined.HorizontalRule }
+        put(R.string.typing_in_addresses_title) { Icons.Outlined.Link }
 
         // ---- Smart chips ----
         put(R.string.typing_smart_two_for_sums_title) { Icons.Outlined.VerticalSplit }

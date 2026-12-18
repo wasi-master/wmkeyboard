@@ -4012,6 +4012,13 @@ data class SuggestionSourceSettings(
      * word is a known one. Off, every suggestion shows the whole word.
      */
     val compoundParts: Boolean = false,
+    /**
+     * Whether the strip offers words for a piece of a web or email address the
+     * caret is in (#413): `sear` in `example.com/sear`. Off, the strip clears
+     * there, HeliBoard's way, since most of an address is no word. Either way
+     * the piece goes in as typed: it is never corrected or learned.
+     */
+    val inAddresses: Boolean = false,
 ) {
     /**
      * Every word blocked while [languageId] is being typed: the global list
@@ -17298,6 +17305,7 @@ class SettingsRepository(private val context: Context) {
             passwordManagerChipWmPassTool = p[PASSWORD_MANAGER_CHIP_WM_PASS_TOOL]
                 ?: defaults.suggestionSources.passwordManagerChipWmPassTool,
             compoundParts = CompoundPartsPrefs.parts(p) ?: defaults.suggestionSources.compoundParts,
+            inAddresses = CompoundPartsPrefs.inAddresses(p) ?: defaults.suggestionSources.inAddresses,
         )
 
     private fun readGesture(p: Preferences, defaults: KeyboardSettings) =
@@ -28506,6 +28514,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setCompoundParts(value: Boolean) =
         editPrefs { CompoundPartsPrefs.setParts(it, value) }
+
+    suspend fun setSuggestInAddresses(value: Boolean) =
+        editPrefs { CompoundPartsPrefs.setInAddresses(it, value) }
 
     suspend fun setTypedWordFirst(value: Boolean) =
         editPrefs { it[TYPED_WORD_FIRST] = value }

@@ -38078,7 +38078,11 @@ open class WMKeyboardService : InputMethodService() {
         // A word holding one of the active mode's in-word characters (a Tasker
         // variable, gap list item 34) is the same: a name, not a word, so the
         // strip offers nothing a tap could swap it for.
-        if (caretAtAddress(state) || holdsModeWordChar(composing, state.settings.autoText.wordChars)) {
+        // Unless Suggestions inside web addresses is on (#413): then `sear` in
+        // `example.com/sear` gets words like any other, and the commit still
+        // leaves the piece as typed.
+        val addressPiece = !state.settings.suggestionSources.inAddresses && caretAtAddress(state)
+        if (addressPiece || holdsModeWordChar(composing, state.settings.autoText.wordChars)) {
             clearStripInAddress()
             return
         }

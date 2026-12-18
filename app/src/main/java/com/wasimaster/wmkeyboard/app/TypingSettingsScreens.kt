@@ -1779,6 +1779,15 @@ internal fun TypingSuggestionsSettings(
         }
         item(level = SettingLevel.ADVANCED) {
             ToggleSetting(
+                R.string.typing_in_addresses_title,
+                stringResource(R.string.typing_in_addresses_subtitle),
+                settings.watch { it.suggestionSources.inAddresses },
+                info = stringResource(R.string.typing_in_addresses_info),
+                default = SettingsDefaults.suggestionSources.inAddresses,
+            ) { scope.launch { repository.setSuggestInAddresses(it) } }
+        }
+        item(level = SettingLevel.ADVANCED) {
+            ToggleSetting(
                 R.string.typing_typed_word_first_title,
                 stringResource(R.string.typing_typed_word_first_subtitle),
                 settings.watch { it.suggestionStrip.typedWordFirst },
