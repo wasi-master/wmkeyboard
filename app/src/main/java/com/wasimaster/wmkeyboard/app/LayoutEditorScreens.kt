@@ -7491,6 +7491,14 @@ internal fun KeyEditSheet(
                     onChange { it.withEditedAction(action, key.action !is KeyAction.Tool) }
                 }
             },
+            onPickEdit = { op ->
+                pickingAction = false
+                onChange { it.withEditedAction(KeyAction.Edit(op), key.action !is KeyAction.Edit) }
+            },
+            onPickCustom = { id ->
+                pickingAction = false
+                onChange { it.withEditedAction(KeyAction.Tool(custom = id), key.action !is KeyAction.Tool) }
+            },
             onDismiss = { pickingAction = false },
         )
     }
@@ -8130,6 +8138,14 @@ private fun FlickFields(
                 picking = null
                 toolStep.finish(tool, key.flickActions[direction]?.action) { action, _ -> finishArm(direction, action) }
             },
+            onPickEdit = { op ->
+                picking = null
+                finishArm(direction, KeyAction.Edit(op))
+            },
+            onPickCustom = { id ->
+                picking = null
+                finishArm(direction, KeyAction.Tool(custom = id))
+            },
             onDismiss = { picking = null },
         )
     }
@@ -8162,6 +8178,14 @@ private fun FlickFields(
             onPickTool = { tool ->
                 pickingReturnAt = null
                 toolStep.finish(tool, key.flickReturn[direction]?.action) { action, _ -> setReturn(direction, action) }
+            },
+            onPickEdit = { op ->
+                pickingReturnAt = null
+                setReturn(direction, KeyAction.Edit(op))
+            },
+            onPickCustom = { id ->
+                pickingReturnAt = null
+                setReturn(direction, KeyAction.Tool(custom = id))
             },
             onDismiss = { pickingReturnAt = null },
         )
@@ -8705,6 +8729,18 @@ private fun libraryPictureName(name: String?): String? {
 }
 
 /**
+ * [alternates] with the one at [index] doing [action], or with a new one for
+ * it on the end when [index] is past them: what a search's whole answer
+ * (#665) does to the list in one step.
+ */
+private fun alternatesWith(alternates: List<KeyAlternate>, index: Int, action: KeyAction): List<KeyAlternate> =
+    if (index in alternates.indices) {
+        alternates.mapIndexed { i, a -> if (i == index) a.copy(action = action) else a }
+    } else {
+        alternates + KeyAlternate(action)
+    }
+
+/**
  * The alternates that run an action instead of typing: one chip each, and a
  * button that adds another (issue #21).
  *
@@ -8868,6 +8904,16 @@ internal fun ActionAlternatesRows(
                         },
                     )
                 }
+            },
+            // An operation or a custom button found by searching (#665, #1300):
+            // the whole answer at once, as a tool found that way is.
+            onPickEdit = { op ->
+                editing = null
+                onChange(alternatesWith(alternates, index, KeyAction.Edit(op)))
+            },
+            onPickCustom = { id ->
+                editing = null
+                onChange(alternatesWith(alternates, index, KeyAction.Tool(custom = id)))
             },
             onDismiss = { editing = null },
         )
@@ -10317,6 +10363,17 @@ internal fun KeyActionPickerDialog(
      * out of the search.
      */
     onPickTool: ((ToolbarTool) -> Unit)? = null,
+    /**
+     * A text-editing operation found by searching (#665): "Text editing
+     * action" and which one, in one answer, as [onPickTool] does for a tool.
+     * Null leaves the operations out of the search.
+     */
+    onPickEdit: ((TextEditAction) -> Unit)? = null,
+    /**
+     * One of the user's custom buttons found by searching (#1300), the
+     * second answer of "Open a tool" as well. Null leaves them out.
+     */
+    onPickCustom: ((String) -> Unit)? = null,
 ) {
     // A page of its own now (#665): the groups fold, a field searches every
     // action's name and description, and the page reopens the way it was left.
@@ -10338,25 +10395,76 @@ internal fun KeyActionPickerDialog(
     // Every tool behind "Open a tool", found by its own name but never listed:
     // the list keeps one entry for them, and the search reaches past it.
     val toolEntry = options.firstOrNull { it.matches(KeyAction.Tool()) }
-    val groups = if (onPickTool != null && toolEntry != null) {
-        val openATool = stringResource(toolEntry.titleRes)
-        val currentTool = (current as? KeyAction.Tool)?.tool
-        actionGroups + PickerGroup(
-            key = "tools-search",
-            title = openATool,
-            searchOnly = true,
-            rows = ToolbarTool.entries.filter(::isSupportedTool).map { tool ->
-                PickerRow(
-                    key = "tool-${tool.name}",
-                    title = stringResource(toolTitle(tool)),
-                    subtitle = openATool + " · " + stringResource(toolDescription(tool)),
-                    selected = tool == currentTool,
-                    onPick = { onPickTool(tool) },
-                )
-            },
-        )
-    } else {
-        actionGroups
+    // The same for the operations behind "Text editing action" (#665), and
+    // the custom buttons behind "Open a tool" (#1300): a search for "other
+    // end" or an app's name found nothing, since only the first step was
+    // searched.
+    val editEntry = options.firstOrNull { it.matches(KeyAction.Edit(TextEditAction.LEFT)) }
+    val groups = buildList {
+        addAll(actionGroups)
+        if (onPickTool != null && toolEntry != null) {
+            val openATool = stringResource(toolEntry.titleRes)
+            val currentTool = (current as? KeyAction.Tool)?.tool
+            add(
+                PickerGroup(
+                    key = "tools-search",
+                    title = openATool,
+                    searchOnly = true,
+                    rows = ToolbarTool.entries.filter(::isSupportedTool).map { tool ->
+                        PickerRow(
+                            key = "tool-${tool.name}",
+                            title = stringResource(toolTitle(tool)),
+                            subtitle = openATool + " · " + stringResource(toolDescription(tool)),
+                            selected = tool == currentTool,
+                            onPick = { onPickTool(tool) },
+                        )
+                    },
+                ),
+            )
+        }
+        if (onPickCustom != null && toolEntry != null) {
+            val openATool = stringResource(toolEntry.titleRes)
+            val currentCustom = (current as? KeyAction.Tool)?.custom
+            val yours = com.wasimaster.wmkeyboard.ime.ui.CustomButtonFaces.buttons.filter { it.usable }
+            add(
+                PickerGroup(
+                    key = "custom-search",
+                    title = openATool,
+                    searchOnly = true,
+                    rows = yours.map { button ->
+                        PickerRow(
+                            key = "custom-${button.id}",
+                            title = customButtonName(button.id),
+                            subtitle = openATool + " · " + stringResource(R.string.custombuttons_yours_title),
+                            selected = button.id == currentCustom,
+                            onPick = { onPickCustom(button.id) },
+                        )
+                    },
+                ),
+            )
+        }
+        if (onPickEdit != null && editEntry != null) {
+            val editTitle = stringResource(editEntry.titleRes)
+            val currentOp = (current as? KeyAction.Edit)?.op
+            add(
+                PickerGroup(
+                    key = "edit-search",
+                    title = editTitle,
+                    searchOnly = true,
+                    rows = TextEditAction.entries
+                        .filter { it != TextEditAction.NO_SPACE_NEXT || it == currentOp }
+                        .map { op ->
+                            PickerRow(
+                                key = "edit-${op.name}",
+                                title = stringResource(textEditActionTitle(op)),
+                                subtitle = editTitle,
+                                selected = op == currentOp,
+                                onPick = { onPickEdit(op) },
+                            )
+                        },
+                ),
+            )
+        }
     }
     ActionPickerPage(
         memoryKey = if (options === KeyActionCatalog) "key-actions" else "key-actions-${options.size}",

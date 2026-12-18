@@ -152,6 +152,10 @@ internal fun KeyBindingPicker(
             // "Hide keyboard" is a tool, so searching for it found nothing
             // until the search reached past "Open a tool", as it does for keys.
             onPickTool = ::bindTool,
+            // The operations behind "Text editing action" and the custom
+            // buttons behind "Open a tool" too (#665, #1300).
+            onPickEdit = { op -> onBind(KeyAlternate(KeyAction.Edit(op))) },
+            onPickCustom = { id -> onBind(KeyAlternate(KeyAction.Tool(custom = id))) },
             onDismiss = onDismiss,
         )
         is KeyAction.Tool -> ToolPickerDialog(

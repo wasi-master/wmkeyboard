@@ -49,6 +49,9 @@
     <string name="custombuttons_generate_less">Fewer</string>
     <string name="custombuttons_generate_more">More</string>
     <string name="custombuttons_full">All %1$d buttons are made. Delete one to add another.</string>
+    <!-- The last row of the Your buttons group in a tool picker (#1300): pick any app's shortcut there. -->
+    <string name="custombuttons_pick_new_shortcut_title">New app shortcut</string>
+    <string name="custombuttons_pick_new_shortcut_subtitle">Pick any app\'s shortcut. It is kept with your custom buttons.</string>
     <string name="custombuttons_add_screen_title">App screen</string>
     <string name="custombuttons_add_screen_subtitle">Any screen of an installed app, the way an activity launcher opens it</string>
     <string name="custombuttons_screen_search_hint">Search apps and screens</string>

@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.app
 
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Dns
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AppShortcut
 import com.wasimaster.wmkeyboard.core.settings.remote.RemoteAdapters
 import com.wasimaster.wmkeyboard.core.settings.key
 import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
@@ -434,6 +435,8 @@ internal fun ToolPickerDialog(
     customCurrent: String? = null,
     onPickCustom: ((String) -> Unit)? = null,
 ) {
+    // The app shortcut list over this page, for a new custom button (#1300).
+    var newShortcut by remember { mutableStateOf(false) }
     // A page of its own now (#665), grouped the way the Tools screen groups
     // them, with the answers that are not a tool above the groups.
     val special = buildList {
@@ -503,7 +506,7 @@ internal fun ToolPickerDialog(
             )
         }
         val yours = com.wasimaster.wmkeyboard.ime.ui.CustomButtonFaces.buttons.filter { it.usable }
-        if (onPickCustom != null && yours.isNotEmpty()) {
+        if (onPickCustom != null) {
             add(
                 PickerGroup(
                     "group-custom",
@@ -518,12 +521,32 @@ internal fun ToolPickerDialog(
                             leading = { FloatingActionGlyph(action, Modifier.size(24.dp)) },
                             onPick = { onPickCustom(button.id) },
                         )
-                    },
+                    } +
+                        // Any app's shortcut straight from here (#1300): it
+                        // becomes one of the buttons above and is picked.
+                        // The group was left out with no buttons made, so an
+                        // app shortcut could not be found from any picker.
+                        PickerRow(
+                            key = "custom:new-shortcut",
+                            title = stringResource(R.string.custombuttons_pick_new_shortcut_title),
+                            subtitle = stringResource(R.string.custombuttons_pick_new_shortcut_subtitle),
+                            leading = { Icon(Icons.Outlined.AppShortcut, contentDescription = null) },
+                            onPick = { newShortcut = true },
+                        ),
                 ),
             )
         }
     }
     ActionPickerPage(memoryKey = memoryKey, title = title, groups = groups, onDismiss = onDismiss)
+    if (newShortcut && onPickCustom != null) {
+        NewShortcutButtonPicker(
+            onDismiss = { newShortcut = false },
+            onMade = { id ->
+                newShortcut = false
+                onPickCustom(id)
+            },
+        )
+    }
 }
 
 /** A custom button's name (#1300), as the toolbar and the floating button give it. */

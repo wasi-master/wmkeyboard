@@ -478,8 +478,10 @@ private fun CustomButtonGlyph(button: CustomButton) {
 private fun ShortcutPicker(
     onDismiss: () -> Unit,
     onPick: (ShortcutOffer) -> Unit,
-    onMore: () -> Unit,
-    onMaker: (ShortcutMaker) -> Unit,
+    /** Null leaves out the way on to any app's screens. */
+    onMore: (() -> Unit)?,
+    /** Null leaves out the apps that make a shortcut on request, which answer an activity result. */
+    onMaker: ((ShortcutMaker) -> Unit)?,
 ) {
     val context = LocalContext.current
     val loaded by produceState<Triple<Boolean, List<ShortcutOffer>, List<ShortcutMaker>>?>(null, context) {
@@ -509,7 +511,7 @@ private fun ShortcutPicker(
                 ),
             )
         }
-        if (makers.isNotEmpty()) {
+        if (onMaker != null && makers.isNotEmpty()) {
             add(
                 PickerGroup(
                     "makers",
@@ -541,10 +543,67 @@ private fun ShortcutPicker(
             if (loaded == null) R.string.custombuttons_loading else R.string.custombuttons_shortcut_empty,
         ),
         banner = if (loaded != null && !canRead) {
-            { StateBanner("$limitedTitle\n$limitedBody", action = more, onAction = onMore) }
+            {
+                StateBanner(
+                    "$limitedTitle\n$limitedBody",
+                    action = more.takeIf { onMore != null },
+                    onAction = onMore,
+                )
+            }
         } else {
             null
         },
+    )
+}
+
+/**
+ * An app's shortcut picked straight from a tool picker (#1300): the same list
+ * as Custom buttons › App shortcut, and the one picked becomes one of the
+ * user's custom buttons there, so [onMade] can bind its id at once. Before,
+ * a shortcut had to be made a button on that page first, and the pickers
+ * offered nothing until it was.
+ */
+@Composable
+internal fun NewShortcutButtonPicker(onDismiss: () -> Unit, onMade: (String) -> Unit) {
+    val repository = LocalSettingsRepository.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    ShortcutPicker(
+        onDismiss = onDismiss,
+        onPick = { offer ->
+            if (repository == null) {
+                onDismiss()
+                return@ShortcutPicker
+            }
+            scope.launch {
+                val icon = withContext(Dispatchers.IO) { runCatching { offer.icon() }.getOrNull() }
+                val staged = withContext(Dispatchers.IO) { CustomShortcutSources.stageIcon(context, icon) }
+                var made: String? = null
+                repository.updateCustomButtons { current ->
+                    if (current.size >= MAX_CUSTOM_BUTTONS) return@updateCustomButtons current
+                    val id = current.nextCustomButtonId()
+                    CustomShortcutSources.placeIcon(context, staged, id)
+                    made = id
+                    current + CustomButton(
+                        id = id,
+                        kind = CustomButtonKind.SHORTCUT,
+                        target = offer.target,
+                        label = offer.label,
+                        packageName = offer.packageName,
+                    )
+                }
+                val id = made
+                if (id == null) {
+                    if (staged != null) withContext(Dispatchers.IO) { runCatching { staged.delete() } }
+                    Toast.makeText(context, context.getString(R.string.custombuttons_full, MAX_CUSTOM_BUTTONS), Toast.LENGTH_LONG).show()
+                    onDismiss()
+                } else {
+                    onMade(id)
+                }
+            }
+        },
+        onMore = null,
+        onMaker = null,
     )
 }
 
