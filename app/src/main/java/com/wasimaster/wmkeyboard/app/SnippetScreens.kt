@@ -440,7 +440,9 @@ internal fun SnippetSettings(
             }
             VariableRow(
                 "{date:…}", stringResource(R.string.expander_var_date_pattern_info),
-                SnippetStore.expand("{date:EEE d MMM}"),
+                // The format people ask for by name (#1916), so the card shows
+                // how to write it rather than a pattern nobody wanted.
+                SnippetStore.expand("{date:yyyy-MM-dd}"),
             )
             VariableRow(
                 "{bullets:3}", stringResource(R.string.expander_var_bullets_info),
@@ -2068,6 +2070,10 @@ private fun SnippetEditorForm(
             }
         }
 
+        // YYYY-MM-DD is how a date is written in words, and in a pattern it
+        // gives the week's year and the day of the year (#1916): right for
+        // most of the year, wrong at New Year.
+        val dateSlip = remember(kept) { kept.any(SnippetStore::hasDateLetterSlip) }
         // A picture snippet inserts the picture, so it has no words to edit.
         if (image == null) {
             SettingsGroup(stringResource(R.string.rows_snippet_expansions_label)) {
@@ -2078,6 +2084,11 @@ private fun SnippetEditorForm(
                         onOpenChange = { openExpansion = it },
                         onChange = { expansions = it },
                     )
+                }
+                item(visible = dateSlip, waitsOnSetting = false) {
+                    SettingsBlock {
+                        DialogNote(stringResource(R.string.expander_date_letters_note), color = MaterialTheme.colorScheme.error)
+                    }
                 }
             }
         }

@@ -10,7 +10,7 @@
 
     <string name="expander_variables_title">Template variables</string>
     <!-- Meaning of the {date:…} variable, shown next to the token itself. -->
-    <string name="expander_var_date_pattern_info">any date format that you want</string>
+    <string name="expander_var_date_pattern_info">the date in a format you write after the colon. {date:yyyy-MM-dd} gives the example below: small yyyy, MM for the month, small dd</string>
     <string name="expander_var_bullets_info">that many bulleted lines, with the cursor in the first. {bullets} alone writes three</string>
     <string name="expander_var_list_info">that many numbered lines, with the cursor in the first. {list} alone writes three</string>
     <string name="expander_var_tab_sample">a tab, as the Tab key types</string>
@@ -22,6 +22,9 @@
     <string name="expander_var_ask_sample">whatever you type</string>
     <!-- The braces and the words inside them are code. Do not translate them. -->
     <string name="expander_variables_info">A variable expands at the moment that you insert the snippet, not when you save it. Because of this, {date} always gives the current date. {date:…} takes a pattern, for example {date:EEEE} or {date:dd/MM/yy}.</string>
+
+    <!-- Under a snippet's text when a {date:…} pattern in it has a capital Y or D (#1916). The braces and the letters are code. -->
+    <string name="expander_date_letters_note">In a date pattern a capital D is the day of the year (353) and a capital Y the year of the week, which is off at New Year. For 2026-12-19 write {date:yyyy-MM-dd}.</string>
 
     <string name="expander_add_action">Add snippet</string>
     <!-- Read out for the pencil that turns a list of snippets into one you

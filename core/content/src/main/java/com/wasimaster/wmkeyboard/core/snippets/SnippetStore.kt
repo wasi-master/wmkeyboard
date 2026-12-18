@@ -1453,6 +1453,24 @@ class SnippetStore(private val storageFile: File?) {
         /** Longest tag, in characters. */
         const val MAX_TAG_LENGTH = 40
 
+        /**
+         * Whether a `{date:…}` pattern in [text] has a capital `Y` or `D`
+         * outside quotes (#1916). Both are real pattern letters, the week's
+         * year and the day of the year, and both are nearly always meant as
+         * the `yyyy` and `dd` of "YYYY-MM-DD": the date comes out right for
+         * most of the year and wrong at New Year, so the editor says so.
+         */
+        fun hasDateLetterSlip(text: String): Boolean {
+            if (!text.contains("{date")) return false
+            return CUSTOM_DATE.findAll(text).any { match ->
+                var quoted = false
+                match.groupValues[4].any { c ->
+                    if (c == '\'') quoted = !quoted
+                    !quoted && (c == 'Y' || c == 'D')
+                }
+            }
+        }
+
         /** Expands template variables, leaving [CURSOR_MARKER] in place. */
         fun expand(
             text: String,
