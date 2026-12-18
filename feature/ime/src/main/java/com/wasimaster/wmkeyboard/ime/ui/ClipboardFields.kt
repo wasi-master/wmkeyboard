@@ -218,7 +218,6 @@ import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.lock.ToolLock
-import com.wasimaster.wmkeyboard.ime.ui.kit.KitIconButton
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderRow
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelMetrics
 import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
@@ -5458,7 +5457,7 @@ internal fun ClipEditDialog(
                 val fieldShape = RoundedCornerShape(8.dp)
                 Row(
                     modifier = Modifier
-                        .padding(end = if (switchable) 0.dp else 6.dp)
+                        .padding(end = 6.dp)
                         .fillMaxWidth()
                         .weight(1f),
                     verticalAlignment = Alignment.Bottom,
@@ -5486,53 +5485,75 @@ internal fun ClipEditDialog(
                             placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                }
+                // The strip under the box (#612): the tags other clips carry,
+                // scrolling, and the switch between the text and the tags at
+                // its end, a plain icon. Beside the box it took a column of
+                // its own, in a thick frame.
+                if (edit.tags || switchable) Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp, end = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        ClipEditTagStrip(state, edit, actions)
+                    }
                     if (switchable) {
                         val name = stringResource(
                             if (edit.tags) R.string.ime_clip_edit_save_and_edit_desc else R.string.ime_clip_edit_save_and_tags_desc,
                         )
-                        KitIconButton(
-                            if (edit.tags) Icons.Outlined.Edit else Icons.Outlined.Sell,
-                            name,
-                            onClick = actions.onEditSwitch,
-                            iconSize = 19.dp,
-                            tint = kb.popupText.copy(alpha = if (savable) 1f else 0.4f),
-                            enabled = savable,
-                            focused = focused == 2,
-                        )
-                    }
-                }
-                // The tags other clips already carry, a press away (#612),
-                // so one spelling is used for one group.
-                if (edit.tags) {
-                    val have = remember(edit.draft) {
-                        com.wasimaster.wmkeyboard.core.clipboard.parseClipTags(edit.draft).map { it.lowercase() }.toSet()
-                    }
-                    val order = state.settings.clipboard.tagOrder
-                    val all = remember(state.clipboardItems, order) { clipTagsIn(state.clipboardItems, order) }
-                    // The tags that match what is typed of the tag at the
-                    // caret come first (#612), so the one meant is at hand.
-                    val caret = LocalCaptureCaret.current.at
-                    val offered = remember(all, have, edit.draft, caret) {
-                        clipTagsForTyping(all.filter { it.lowercase() !in have }, edit.draft, caret)
-                    }
-                    if (offered.isNotEmpty()) {
-                        // Held and moved, a tag takes a new place here and in
-                        // the filter row (#612); the order is the one dragged
-                        // among every tag, the ones on this clip included.
-                        DragTagRow(
-                            tags = offered,
-                            onMove = { moved ->
-                                val rest = all.filter { tag -> moved.none { it.equals(tag, ignoreCase = true) } }
-                                actions.onTagOrder(moved + rest)
-                            },
-                            modifier = Modifier.padding(top = 6.dp, end = 6.dp),
-                            onTap = actions.onTagAdd,
-                        ) { tag, lifted ->
-                            ClipFilterChip(label = "#$tag", selected = lifted, icon = Icons.Outlined.Sell, gestures = false) {
-                                actions.onTagAdd(tag)
+                        IconHint(name) {
+                            IconButton(
+                                onClick = actions.onEditSwitch,
+                                enabled = savable,
+                                modifier = Modifier.size(36.dp).focusRing(focused == 2, CircleShape),
+                            ) {
+                                Icon(
+                                    if (edit.tags) Icons.Outlined.Edit else Icons.Outlined.Sell,
+                                    contentDescription = name,
+                                    tint = kb.popupText.copy(alpha = if (savable) 1f else 0.4f),
+                                    modifier = Modifier.size(19.dp),
+                                )
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/** The tags other clips already carry, under the tags editor (#612); nothing for the text's editor. */
+@Composable
+private fun ClipEditTagStrip(state: KeyboardUiState, edit: ClipEdit, actions: ClipboardPanelActions) {
+    // The tags other clips already carry, a press away (#612),
+    // so one spelling is used for one group.
+    if (edit.tags) {
+        val have = remember(edit.draft) {
+            com.wasimaster.wmkeyboard.core.clipboard.parseClipTags(edit.draft).map { it.lowercase() }.toSet()
+        }
+        val order = state.settings.clipboard.tagOrder
+        val all = remember(state.clipboardItems, order) { clipTagsIn(state.clipboardItems, order) }
+        // The tags that match what is typed of the tag at the
+        // caret come first (#612), so the one meant is at hand.
+        val caret = LocalCaptureCaret.current.at
+        val offered = remember(all, have, edit.draft, caret) {
+            clipTagsForTyping(all.filter { it.lowercase() !in have }, edit.draft, caret)
+        }
+        if (offered.isNotEmpty()) {
+            // Held and moved, a tag takes a new place here and in
+            // the filter row (#612); the order is the one dragged
+            // among every tag, the ones on this clip included.
+            DragTagRow(
+                tags = offered,
+                onMove = { moved ->
+                    val rest = all.filter { tag -> moved.none { it.equals(tag, ignoreCase = true) } }
+                    actions.onTagOrder(moved + rest)
+                },
+                modifier = Modifier.padding(end = 6.dp),
+                onTap = actions.onTagAdd,
+            ) { tag, lifted ->
+                ClipFilterChip(label = "#$tag", selected = lifted, icon = Icons.Outlined.Sell, gestures = false) {
+                    actions.onTagAdd(tag)
                 }
             }
         }
