@@ -1666,6 +1666,13 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var spentChipClipId: Long? = null
     private lateinit var snippetStore: SnippetStore
+
+    /**
+     * The values snippets keep between insertions (#1913): `{get:name}` and
+     * `{set:name=value}`. In memory until the file is reachable, as the
+     * snippets are; saved only once an expansion's text is typed.
+     */
+    private var snippetValues = com.wasimaster.wmkeyboard.core.snippets.SnippetValues(null)
     private lateinit var aiHistoryStore: AiHistoryStore
     private lateinit var stickerPackStore: com.wasimaster.wmkeyboard.core.stickers.StickerPackStore
     /** The GIF panel's favourites and recent GIFs (#597). */
@@ -7264,6 +7271,9 @@ open class WMKeyboardService : InputMethodService() {
         publishNotes()
         snippetsFile = store("snippets/snippets.json")
         snippetStore = SnippetStore(snippetsFile)
+        snippetValues = com.wasimaster.wmkeyboard.core.snippets.SnippetValues(
+            store(com.wasimaster.wmkeyboard.core.snippets.SnippetValues.FILE_PATH),
+        )
         snippetsStamp = snippetsFile?.lastModified() ?: 0L
         // A null file here means "in memory, never written", so a locked
         // session records nothing without a check anywhere else.
@@ -16822,11 +16832,11 @@ open class WMKeyboardService : InputMethodService() {
         // expansion, unless the expansion keeps the caret for itself.
         val snippet = captureSnippetAtWordEnd(target, before, insert)
         if (snippet != null && snippet.parked) {
-            captureWrite(target, before, CaptureSnippets.applied(before, snippet))
+            captureWrite(target, before, captureSnippetApplied(before, snippet))
             return true
         }
         val base = if (snippet != null) {
-            CaptureSnippets.applied(before, snippet)
+            captureSnippetApplied(before, snippet)
         } else if (markSpace != null && insert.length == 1 && isAutoSpacedMark(insert[0])) {
             before.deletedBackward(1)
         } else if (run != null) {
@@ -16981,7 +16991,7 @@ open class WMKeyboardService : InputMethodService() {
             escape = state.settings.suggestionStrip.snippetEscape.firstOrNull(),
             context = { snippetContext(null, withSelection = false) },
         ) ?: return false
-        val after = CaptureSnippets.applied(typed, hit)
+        val after = captureSnippetApplied(typed, hit)
         if (captureWrite(target, before, after)) armCaptureSnippetUndo(typed.at - hit.consumed.length, hit, after)
         return true
     }
@@ -17011,7 +17021,13 @@ open class WMKeyboardService : InputMethodService() {
         }
         val before = state.captureCaretText()?.takeIf { acts } ?: return true
         val hit = captureSnippetAtWordEnd(target, before, " ") ?: return true
-        return !captureWrite(target, before, CaptureSnippets.applied(before, hit)) || !hit.parked
+        return !captureWrite(target, before, captureSnippetApplied(before, hit)) || !hit.parked
+    }
+
+    /** [CaptureSnippets.applied], keeping what the snippet saved (#1913): its text is going in. */
+    private fun captureSnippetApplied(before: CaretText, hit: CaptureSnippets.Hit): CaretText {
+        snippetValues.commit(hit.text)
+        return CaptureSnippets.applied(before, hit)
     }
 
     /** Lets the next backspace put the trigger back in place of [hit], which went in at [start] and left [after]. */
@@ -17059,7 +17075,7 @@ open class WMKeyboardService : InputMethodService() {
         if (chips.key != state.captureKey() || chips.caret != before) return false
         captureSnippetChips = null
         val hit = CaptureSnippets.filled(chips.consumed, SnippetStore.Companion.Expanded(choice.text, choice.cursorOffset))
-        val after = CaptureSnippets.applied(before, hit)
+        val after = captureSnippetApplied(before, hit)
         if (captureWrite(target, before, after)) armCaptureSnippetUndo(before.at - hit.consumed.length, hit, after)
         return true
     }
@@ -17092,7 +17108,7 @@ open class WMKeyboardService : InputMethodService() {
             SnippetStore.expandWithCursor(snippet.text, context = context)
         }
         val base = before.withoutSelection()
-        captureWrite(target, before, CaptureSnippets.applied(base, CaptureSnippets.filled("", expanded)))
+        captureWrite(target, before, captureSnippetApplied(base, CaptureSnippets.filled("", expanded)))
     }
 
     /** A typing rule's undo in a keyboard-owned box, valid while the box still reads [text] with the caret at [at]. */
@@ -22093,6 +22109,8 @@ open class WMKeyboardService : InputMethodService() {
                 invalidateRecentWords()
             }
             RevertibleCommit.Kind.SNIPPET -> {
+                // What the expansion saved goes back with it (#1913).
+                snippetValues.undo(revert.committed)
                 // The restored words are back to being exactly what the user
                 // typed, and the caret may be sitting at the end of the last
                 // one — where the keyboard re-arms it as a composing word. The
@@ -28354,6 +28372,8 @@ open class WMKeyboardService : InputMethodService() {
      * be able to put it back, and null when the expansion cannot be undone.
      */
     private fun afterSnippetExpansion(inserted: String, original: String?, caretParked: Boolean) {
+        // What the expansion saved for this text is kept now it is typed (#1913).
+        snippetValues.commit(inserted)
         // The buffer became boilerplate, not a spelling of anything.
         revision = null
         composing = StringBuilder()
@@ -28427,6 +28447,7 @@ open class WMKeyboardService : InputMethodService() {
             it.copy(composingPreview = "", suggestions = emptyList(), emojiSuggestions = emptyList(), octopus = emptyMap())
         }
         if (picture != null) {
+            snippetValues.commit(expanded.text)
             commitImageFile(picture, SnippetStore.imageMime(picture.name), refused = ::pasteRefusedImageClip)
         } else {
             openSnippetAsk(asks, expanded, consumed)
@@ -28476,6 +28497,8 @@ open class WMKeyboardService : InputMethodService() {
         val filled = SnippetStore.fillAsks(pending.expanded, entry.answerMap())
         closeSnippetAsk()
         val ic = currentInputConnection ?: return
+        // Saved under the text as it was expanded, before the answers went in (#1913).
+        snippetValues.commit(pending.expanded.text)
         ic.beginBatchEdit()
         commitSplitAtCaret(ic, filled.text, filled.cursorOffset)
         ic.endBatchEdit()
@@ -30048,6 +30071,9 @@ open class WMKeyboardService : InputMethodService() {
         // take their defaults here.
         val swapped = SnippetStore.fillAsks(SnippetStore.Companion.Expanded(chip.text, chip.cursorOffset), emptyMap())
         val inserted = swapped.text + tail
+        // What the expansion being swapped out saved goes back (#1913); the
+        // new one's is saved as it goes in.
+        snippetValues.undo(offers.inserted)
         val marker = swapped.cursorOffset.takeIf { it < swapped.text.length }
         ic.beginBatchEdit()
         ic.finishComposingText()
@@ -69084,6 +69110,8 @@ open class WMKeyboardService : InputMethodService() {
             invalidateExpectedSelection()
             invalidateRecentWords()
         }
+        // Typed, by the field or the floating box: what it saved is kept (#1913).
+        if (ic != null || boxed) snippetValues.commit(rawText)
         val stays = _uiState.value.settings.suggestionStrip.snippetPanelStays
         _uiState.update { it.copy(panel = if (stays) it.panel else PanelMode.NONE, snippetPicker = null) }
     }
@@ -69117,6 +69145,7 @@ open class WMKeyboardService : InputMethodService() {
             },
             language = _uiState.value.language.displayName,
             languageTag = _uiState.value.language.localeTag,
+            values = snippetValues.access,
         )
     }
 

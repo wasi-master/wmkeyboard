@@ -3019,6 +3019,8 @@ internal object SettingsRowIcons {
     private fun MutableMap<Int, () -> ImageVector>.putMoreRows() {
         // ---- Text expander ----
         put(R.string.expander_show_triggers_title) { Icons.Outlined.Key }
+        put(R.string.expander_values_add_title) { Icons.Outlined.Add }
+        put(R.string.expander_values_clear_title) { Icons.Outlined.DeleteSweep }
 
         // ---- Top bar buttons ----
         put(R.string.top_bar_page_undo_title) { Icons.Outlined.History }

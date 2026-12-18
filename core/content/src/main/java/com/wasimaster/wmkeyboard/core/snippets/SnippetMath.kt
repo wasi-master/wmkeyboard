@@ -18,7 +18,9 @@ import java.math.RoundingMode
  *
  * Capture references inside the braces are read as numbers and nothing else.
  * A capture that is not a plain number makes the whole placeholder stay as
- * written, so user text can never reach the evaluator as an expression.
+ * written, so user text can never reach the evaluator as an expression. A
+ * saved value's `{get:name}` (#1913) is read the same way, and one never
+ * saved counts as 0, so a running total can start from nothing.
  */
 object SnippetMath {
 
@@ -38,8 +40,8 @@ object SnippetMath {
      * The `{= … }` that opens at [at] in [text], or null when none does.
      *
      * A `${1:…}` reference inside it carries a `}` of its own, so those are
-     * stepped over rather than read as the end. A `{` or a line break inside
-     * means it is not a sum at all.
+     * stepped over rather than read as the end, and so is a `{get:name}`. Any
+     * other `{`, or a line break, inside means it is not a sum at all.
      */
     fun spanAt(text: String, at: Int): Span? {
         if (!text.startsWith(OPEN, at)) return null
@@ -49,7 +51,13 @@ object SnippetMath {
         while (i < limit) {
             val c = text[i]
             if (c == '}') return Span(text.substring(start, i), i + 1)
-            if (c == '{' || c == '\n') return null
+            if (c == '{') {
+                val get = SnippetValueTokens.getAt(text, i) ?: return null
+                if (get.second > limit) return null
+                i = get.second
+                continue
+            }
+            if (c == '\n') return null
             if (c == '$' && text.getOrNull(i + 1) == '{') {
                 val close = text.indexOf('}', startIndex = i + 2)
                 if (close < 0 || close >= limit) return null
@@ -68,14 +76,24 @@ object SnippetMath {
      * no group behind it (a panel tap, which blanks every capture) gives "",
      * the same blank a bare `$1` leaves. Null means the sum could not be
      * worked out, and the caller keeps it as written so the mistake shows.
+     * [saved] gives a `{get:name}`'s saved value, null for one never saved.
      */
-    fun evaluate(body: String, group: (Int) -> String?): String? {
+    fun evaluate(body: String, group: (Int) -> String?, saved: (String) -> String? = { null }): String? {
         val parts = splitPlaces(body) ?: return null
         val sum = StringBuilder(parts.expression.length + 8)
         var i = 0
         val expression = parts.expression
         while (i < expression.length) {
             val c = expression[i]
+            val get = if (c == '{') SnippetValueTokens.getAt(expression, i) else null
+            if (get != null) {
+                // Never saved, or saved empty: nothing yet, which is 0.
+                val stored = saved(get.first)?.takeIf { it.isNotBlank() } ?: "0"
+                val number = numberOf(stored) ?: return null
+                sum.append('(').append(number).append(')')
+                i = get.second
+                continue
+            }
             if (c != '$') {
                 sum.append(c)
                 i++
@@ -98,14 +116,18 @@ object SnippetMath {
         return format(value, parts.places)
     }
 
-    /** Every sum in [text] worked out, for a snippet with no captures. */
+    /**
+     * Every sum in [text] worked out, for a snippet with no captures. A sum
+     * that reads a saved value waits for [SnippetValueTokens.apply], which
+     * knows them.
+     */
     fun expandAll(text: String): String {
         if (!text.contains(OPEN)) return text
         val out = StringBuilder(text.length)
         var i = 0
         while (i < text.length) {
-            val span = if (text[i] == '{') spanAt(text, i) else null
-            val value = span?.let { evaluate(it.body) { null } }
+            val span = if (text[i] == '{') spanAt(text, i)?.takeUnless { SnippetValueTokens.GET in it.body } else null
+            val value = span?.let { evaluate(it.body, group = { null }) }
             if (span != null && value != null) {
                 out.append(value)
                 i = span.end
@@ -122,7 +144,8 @@ object SnippetMath {
     /** `0.2365 * $1 : 2` → the expression and 2. A `:` that is not a count is a fault. */
     private fun splitPlaces(body: String): Parts? {
         val colon = body.lastIndexOf(':')
-        // A colon inside `${1:…}` belongs to the reference, not to the places.
+        // A colon inside `${1:…}` belongs to the reference, not to the places,
+        // and so does one inside `{get:name}`.
         val lastRefClose = body.lastIndexOf('}')
         if (colon < 0 || colon < lastRefClose) return Parts(body.trim(), places = null)
         val count = body.substring(colon + 1).trim().toIntOrNull() ?: return null

@@ -1377,6 +1377,11 @@ class SnippetStore(private val storageFile: File?) {
              * picks the words `{greeting}` uses. Null means English.
              */
             val languageTag: String? = null,
+            /**
+             * The values `{get:name}` reads and `{set:name=value}` writes
+             * (#1913); null reads none and keeps nothing. See [SnippetValues].
+             */
+            val values: SnippetValueAccess? = null,
         )
 
         /** Expanded text plus where the cursor should end up inside it. */
@@ -1523,6 +1528,9 @@ class SnippetStore(private val storageFile: File?) {
                 if (!out.contains(variable.token)) continue
                 out = out.replace(variable.token, variable.value(fmt, ctx, now))
             }
+            // Saved values (#1913) once everything else is worked out, so a
+            // `{set:last={clip}}` keeps the clip and not the token.
+            out = SnippetValueTokens.apply(out, ctx.values ?: SnippetValueTokens.NONE)
             // Last, so what the user typed is never read as a variable: an
             // answer of "{clip}" is those six characters, not the clipboard.
             ctx.answers?.let { out = fillAsks(out, it) }
@@ -1867,10 +1875,15 @@ class SnippetStore(private val storageFile: File?) {
             context: Context = Context(),
             casing: TriggerCasing = TriggerCasing.NONE,
         ): Expanded {
+            // One expansion's writes to saved values (#1913) wait for the text
+            // it comes out as to be typed.
+            val run = context.values?.begin()
+            val ctx = if (run != null) context.copy(values = run) else context
             // Re-cased before the marker is located, not after: a case mapping
             // may change a string's length (ß uppercases to SS), and the marker
             // is a private-use code point that no mapping touches.
-            val expanded = casing.apply(expand(text, now, context = context))
+            val expanded = casing.apply(expand(text, now, context = ctx))
+            run?.done(expanded)
             val index = expanded.indexOf(CURSOR_MARKER)
             if (index < 0) return Expanded(expanded, expanded.length)
             return Expanded(expanded.replace(CURSOR_MARKER, ""), index)

@@ -280,6 +280,26 @@ A date can also be written in another calendar. Put `@` and the calendar's name 
 - Two places have no row to ask in, so their fields take their defaults instead: swapping one expansion for another with a chip after [Insert first](#several-expansions) has already typed one, and inserting into a note or task open in the [floating box](/tools/overview/#tools-in-a-floating-box).
 - Moving to another text field while the row is up drops it, and nothing is inserted anywhere.
 
+### Saved values
+
+Since 0.6.10 a snippet can keep a value for next time. `{set:name=value}` saves a value under a name and puts nothing in the text, and `{get:name}` puts the saved value in. The value can be anything the snippet can write: a sum, a capture from a pattern, `{clip}`, a date or another saved value. Saved values stay on the phone and survive a restart, and nothing goes online.
+
+A running balance for expenses, with a pattern trigger:
+
+| Pattern | Text | You type | You get |
+|---|---|---|---|
+| `^spent (\d+(?:\.\d+)?)$` | `{set:balance={= {get:balance} - $1}}Spent $1, {get:balance} left` | `spent 20` + space | Spent 20, 980 left |
+
+The sum reads the balance before the change, and the `{get:balance}` after the set reads the new one, because a snippet is worked out from left to right. A counter is `{set:n={= {get:n} + 1}}Ticket {get:n}`. A name that was never saved is nothing in the text and 0 in a sum, so a total can start from nothing. Names are a letter or `_` followed by letters, digits and `_`, and capitals don't count: `{get:Balance}` and `{get:balance}` are the same value.
+
+- A value is saved only when the snippet's text goes into the field: typed by its trigger, tapped in the panel or on a chip. The previews in the panel, in the strip and in Settings read the saved values and change nothing.
+- One backspace that puts the trigger back takes the change back too, and so does swapping the expansion for another with a chip after [Insert first](#several-expansions).
+- A value that comes out empty isn't saved, and nor is one that still holds a `{`: a sum that can't be worked out, or a fill-in field. Fill-in answers come in after the values are worked out, so `{set:x={ask:Amount}}` saves nothing. Tapping a pattern snippet in the panel leaves its captures blank, so a sum over them saves nothing there either.
+- A sum reads a saved value the way it reads a capture: a number with a sign and one decimal mark. Keep values a sum reads free of thousands separators, `1000.50` and not `1,000.50`.
+- A value holds up to 2,000 characters, and up to 200 values are kept.
+
+The **Saved values** group on the Text expansion screen lists every value, once a snippet uses one. Tap a value to change it, rename it or forget it. **Add a value** starts one off, such as the balance you begin with, and **Forget all values** deletes them all. Values aren't part of a snippet export, a pack or a settings backup.
+
 ## Managing snippets
 
 Find the list under Settings → Text expansion (see [Options](#options) below for the exact path). The Snippets tool page has one row that opens the same screen.

@@ -30,6 +30,9 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import kotlinx.coroutines.delay
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.wasimaster.wmkeyboard.core.snippets.SnippetValues
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Image
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.text.KeyboardActions
@@ -500,6 +503,14 @@ internal fun SnippetSettings(
                     "{ask:Name}", stringResource(R.string.expander_var_ask_info),
                     stringResource(R.string.expander_var_ask_sample),
                 )
+                VariableRow(
+                    "{get:name}", stringResource(R.string.expander_var_get_info),
+                    stringResource(R.string.expander_var_get_sample),
+                )
+                VariableRow(
+                    "{set:name=…}", stringResource(R.string.expander_var_set_info),
+                    stringResource(R.string.expander_var_set_sample),
+                )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     stringResource(R.string.expander_variables_info),
@@ -509,6 +520,7 @@ internal fun SnippetSettings(
             }
         }
         Spacer(Modifier.height(12.dp))
+        SnippetValuesGroup(snippets)
         ExpandableCard(title = stringResource(R.string.expander_pattern_title)) {
             Text(
                 stringResource(R.string.expander_pattern_info),
@@ -2008,7 +2020,154 @@ private val SNIPPET_PREVIEW_CONTEXT: SnippetStore.Companion.Context
         selection = "…",
         battery = { 85 },
         language = "English",
+        // The values as saved (#1913); a preview reads them and keeps nothing.
+        values = snippetValues(LocalContext.current).access,
     )
+
+/** The settings' own reading of the saved values (#1913), one a process; see [snippetValues]. */
+private var settingsSnippetValues: SnippetValues? = null
+
+/**
+ * The values snippets keep (#1913), read from the file the keyboard writes.
+ * It is read again whenever the keyboard has written it since.
+ */
+internal fun snippetValues(context: android.content.Context): SnippetValues =
+    settingsSnippetValues ?: SnippetValues(java.io.File(context.applicationContext.filesDir, SnippetValues.FILE_PATH))
+        .also { settingsSnippetValues = it }
+
+/**
+ * The values snippets keep between insertions (#1913), to see, change, start
+ * off or forget by hand. Shown once a snippet reads or writes one, or one is
+ * saved. Read again whenever the page comes back, since the keyboard writes
+ * them as it types.
+ */
+@Composable
+private fun SnippetValuesGroup(snippets: List<Snippet>) {
+    val context = LocalContext.current
+    val store = remember { snippetValues(context) }
+    var values by remember { mutableStateOf(store.all()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { values = store.all() }
+    val used = remember(snippets) {
+        snippets.any { snippet -> snippet.expansions().any { "{get:" in it || "{set:" in it } }
+    }
+    if (!used && values.isEmpty()) return
+    // The name being changed, or "" for a new one; null while no dialog is up.
+    var editing by remember { mutableStateOf<String?>(null) }
+    SettingsGroup(
+        stringResource(R.string.expander_values_title),
+        info = stringResource(R.string.expander_values_info),
+    ) {
+        for ((name, value) in values) {
+            item(key = "value:$name") {
+                WmRow(
+                    title = name,
+                    supporting = {
+                        Text(
+                            value,
+                            maxLines = 2,
+                            fontFamily = FontFamily.Monospace,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                    onClick = { editing = name },
+                )
+            }
+        }
+        item {
+            ActionRow(
+                R.string.expander_values_add_title,
+                subtitle = stringResource(R.string.expander_values_add_subtitle),
+                action = stringResource(R.string.expander_values_add_action),
+            ) { editing = "" }
+        }
+        item(visible = values.isNotEmpty(), waitsOnSetting = false) {
+            ActionRow(
+                R.string.expander_values_clear_title,
+                subtitle = null,
+                action = stringResource(R.string.expander_values_clear_action),
+                confirm = stringResource(R.string.expander_values_clear_confirm),
+            ) {
+                store.clear()
+                values = store.all()
+            }
+        }
+    }
+    editing?.let { name ->
+        SnippetValueDialog(
+            name = name,
+            value = values[name].orEmpty(),
+            taken = values.keys,
+            onDismiss = { editing = null },
+            onForget = {
+                store.remove(name)
+                values = store.all()
+                editing = null
+            },
+        ) { newName, newValue ->
+            if (name.isNotEmpty() && newName != name) store.remove(name)
+            store.put(newName, newValue)
+            values = store.all()
+            editing = null
+        }
+    }
+}
+
+/**
+ * Changes one saved value, its name too, or starts a new one when [name] is
+ * blank. A name is a letter or `_` and then letters, digits and `_`; capitals
+ * don't count, so one already [taken] is refused.
+ */
+@Composable
+private fun SnippetValueDialog(
+    name: String,
+    value: String,
+    taken: Set<String>,
+    onDismiss: () -> Unit,
+    onForget: () -> Unit,
+    onSave: (String, String) -> Unit,
+) {
+    var newName by remember(name) { mutableStateOf(name) }
+    var newValue by remember(name) { mutableStateOf(value) }
+    val key = newName.trim().lowercase(java.util.Locale.ROOT)
+    val nameOk = SnippetValues.isName(key) && (key == name || key !in taken)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.expander_values_edit_title)) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it },
+                    label = { Text(stringResource(R.string.expander_values_name_label)) },
+                    isError = newName.isNotBlank() && !nameOk,
+                    singleLine = true,
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = newValue,
+                    onValueChange = { newValue = it.take(SnippetValues.MAX_VALUE_CHARS) },
+                    label = { Text(stringResource(R.string.expander_values_value_label)) },
+                    maxLines = 4,
+                )
+                DialogNote(stringResource(R.string.expander_values_edit_note))
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = nameOk, onClick = { onSave(key, newValue) }) {
+                Text(stringResource(CommonR.string.common_save))
+            }
+        },
+        dismissButton = {
+            Row {
+                if (name.isNotEmpty()) {
+                    TextButton(onClick = onForget) { Text(stringResource(R.string.expander_values_forget)) }
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(CommonR.string.common_cancel)) }
+            }
+        },
+    )
+}
 /**
  * Example value for the reference card. Most variables can be expanded for
  * real; the ones that depend on the keyboard's live context (clipboard, app,

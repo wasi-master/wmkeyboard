@@ -26,6 +26,25 @@
     <!-- Under a snippet's text when a {date:…} pattern in it has a capital Y or D (#1916). The braces and the letters are code. -->
     <string name="expander_date_letters_note">In a date pattern a capital D is the day of the year (353) and a capital Y the year of the week, which is off at New Year. For 2026-12-19 write {date:yyyy-MM-dd}.</string>
 
+    <!-- #1913: values snippets keep between insertions. -->
+    <string name="expander_var_get_info">a value a snippet saved with {set:…}. Nothing if none was saved yet, and 0 inside a sum</string>
+    <string name="expander_var_get_sample">1000</string>
+    <string name="expander_var_set_info">saves a value under a name when the snippet is typed, and puts nothing in the text itself. The value may be a sum: {set:count={= {get:count} + 1}} counts up by one</string>
+    <string name="expander_var_set_sample">(saved, not typed)</string>
+    <string name="expander_values_title">Saved values</string>
+    <string name="expander_values_info">What your snippets keep with {set:name=…} and read back with {get:name}, on this phone only. A value is saved when the snippet is typed, not when it is only offered, and a backspace that puts the trigger back takes the change back too. Tap a value to change it or forget it.</string>
+    <string name="expander_values_add_title">Add a value</string>
+    <string name="expander_values_add_subtitle">Start a value off, such as a balance, before a snippet changes it</string>
+    <string name="expander_values_add_action">Add</string>
+    <string name="expander_values_clear_title">Forget all values</string>
+    <string name="expander_values_clear_action">Forget</string>
+    <string name="expander_values_clear_confirm">Every saved value is deleted. A snippet that reads one gets nothing, and a sum counts it as 0.</string>
+    <string name="expander_values_edit_title">Saved value</string>
+    <string name="expander_values_name_label">Name</string>
+    <string name="expander_values_value_label">Value</string>
+    <string name="expander_values_edit_note">A name starts with a letter or _ and has only letters, digits and _. Capitals don\'t count. For a value a sum reads, write the number without separators: 1000.50, not 1,000.50.</string>
+    <string name="expander_values_forget">Forget</string>
+
     <!-- The search field over the snippet list (#1914). -->
     <string name="expander_search_hint">Search triggers, names and text</string>
     <!-- Heading over what a search found. -->
