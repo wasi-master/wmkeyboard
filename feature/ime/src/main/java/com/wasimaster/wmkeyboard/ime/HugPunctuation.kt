@@ -140,3 +140,30 @@ private val DOT_SUFFIXES = setOf(
     "zsh", "ps1", "bat", "md", "mdx", "yml", "yaml", "toml", "ini", "cfg", "conf", "sql", "db",
     "gradle", "srt", "ttf", "otf", "woff", "woff2", "psd", "vue", "svelte", "ipynb",
 )
+
+/**
+ * Whether [before] ends in a number standing on its own, with no letter in
+ * the run back to the last space: "5", "3.14", "$20", "10:30", "(5". A mark
+ * typed after one may carry the number on ("5,000") or end it ("Chapter 5,
+ * then"), so its automatic space waits for the next key (#679). "file2" and
+ * "v2" end in digits but are words, and keep their dot against what follows.
+ */
+fun endsInBareNumber(before: CharSequence): Boolean {
+    if (!markContinuesNumber(before)) return false
+    var i = before.length
+    while (i > 0 && !before[i - 1].isWhitespace()) {
+        if (before[i - 1].isLetter()) return false
+        i--
+    }
+    return true
+}
+
+/**
+ * Whether [after], read from the caret on, starts with a mark that closes a
+ * pair: a bracket or a quote. A mark typed straight in front of one, `(;⌶)`,
+ * is inside the pair, and its automatic space waits for a letter (#679).
+ */
+fun closesUpAhead(after: CharSequence?): Boolean = !after.isNullOrEmpty() && after[0] in PAIR_CLOSERS
+
+/** What [closesUpAhead] counts as the end of a pair. */
+private const val PAIR_CLOSERS = ")]}\"'”’»"

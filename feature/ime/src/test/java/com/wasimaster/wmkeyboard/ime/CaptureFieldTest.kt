@@ -142,6 +142,13 @@ class CaptureFieldTest {
     }
 
     @Test
+    fun `a pick in front of a mark closes up onto it`() {
+        // "comma⌶, text" with "before" typed and picked (#679).
+        val text = CaretText("comma bef, text", caret = 9)
+        assertEquals(CaretText("comma before, text", 12), text.replacedWordAtCaret("before", spaceAfter = true))
+    }
+
+    @Test
     fun `a pick at the end of a query can leave the space off`() {
         val text = CaretText("hel", caret = 3)
         assertEquals(CaretText("hello", 5), text.replacedWordAtCaret("hello", spaceAfter = false))

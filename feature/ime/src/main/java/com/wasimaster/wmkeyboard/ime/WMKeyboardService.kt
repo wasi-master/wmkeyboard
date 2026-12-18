@@ -4405,6 +4405,13 @@ open class WMKeyboardService : InputMethodService() {
     private var deferredSpaceAfterMark = false
 
     /**
+     * The mark [deferredSpaceAfterMark] owes its space to came straight after
+     * a number ("5,", "3.", "10:"), so only a letter types it: a digit carries
+     * the number on ("5,000"). Read only while that flag is set (#679).
+     */
+    private var deferredSpaceAfterNumber = false
+
+    /**
      * No space (#851) asked for the next glided or swiped word to join the
      * one before it: it gets no leading space. Spent by that word; a space,
      * Enter, a backspace or the caret moving calls it off.
@@ -18879,6 +18886,8 @@ open class WMKeyboardService : InputMethodService() {
         deferredWordSpace = false
         val spaceOwedByMark = spaceOwed && deferredSpaceAfterMark
         deferredSpaceAfterMark = false
+        val spaceOwedAfterNumber = spaceOwedByMark && deferredSpaceAfterNumber
+        deferredSpaceAfterNumber = false
 
         if (applyDeadKeys) {
             // Dead keys: the accent arms and waits, then fuses with the next
@@ -18900,6 +18909,7 @@ open class WMKeyboardService : InputMethodService() {
                     // Nothing typed yet; the letter the accent lands on spends it.
                     deferredWordSpace = spaceOwed
                     deferredSpaceAfterMark = spaceOwedByMark
+                    deferredSpaceAfterNumber = spaceOwedAfterNumber
                     consumeShift()
                     return
                 }
@@ -19275,7 +19285,10 @@ open class WMKeyboardService : InputMethodService() {
         val opensAfterMark = spaceOwedByMark && !unspacedKey && text.isNotBlank() &&
             text.firstOrNull()?.isLetterOrDigit() != true &&
             !swallowsAutoSpace(text, state.fieldKind) { quoteContext(ic) }
-        if (spaceOwed && composing.isEmpty() &&
+        // After a number's mark only a letter does (#679): "5," then "000"
+        // is still one number.
+        val numberGoesOn = spaceOwedAfterNumber && text.firstOrNull()?.isLetter() != true
+        if (spaceOwed && composing.isEmpty() && !numberGoesOn &&
             (text.firstOrNull()?.isLetterOrDigit() == true || opensModeWord || opensAfterMark) &&
             (
                 state.settings.gesture.autoSpaceAfterGlide || state.settings.suggestionStrip.autoSpaceAfterSuggestion ||
@@ -19399,6 +19412,7 @@ open class WMKeyboardService : InputMethodService() {
             // a key No space was armed for: `best .tld` keeps its space (#863).
             val hugged = if (spacedRun != null || unspacedKey) null else takeBackStraySpace(ic, text, state)
             val autoSpace = shouldAutoSpaceAfterPunctuation(ic, state, text)
+            val numberSpaceWaits = !autoSpace && spaceWaitsAfterNumber(ic, state, text)
             if (autoSpace) {
                 // A run of marks ("...", "?!") must not be pulled apart by the
                 // spaces this rule types, so the one from the previous mark is
@@ -19486,7 +19500,14 @@ open class WMKeyboardService : InputMethodService() {
                     return
                 }
             }
-            if (autoSpace) insertPunctuationSpace(ic)
+            if (autoSpace) {
+                insertPunctuationSpace(ic)
+            } else if (numberSpaceWaits) {
+                deferredWordSpace = true
+                deferredSpaceAfterMark = true
+                deferredSpaceAfterNumber = true
+                armRevertGuard()
+            }
             // Consume one-shot shift before evaluating auto-capitalize, so a
             // sentence ender can turn shift back on for the next sentence.
             consumeShift()
@@ -19572,6 +19593,22 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * Whether a [mark] typed now, which [shouldAutoSpaceAfterPunctuation] gave
+     * no space because it follows a number, should hold one back for a letter
+     * instead (#679). "Chapter 5, then" is a sentence going on and "5,000" a
+     * number, and only the next key tells them apart. Only after a number
+     * standing on its own ([endsInBareNumber]): "file2.txt" keeps its dot
+     * against what follows.
+     */
+    private fun spaceWaitsAfterNumber(ic: InputConnection, state: KeyboardUiState, mark: String): Boolean {
+        val auto = state.settings.autoText
+        if (!auto.spaceAfterPunctuation || state.composer.isConversion || mark.length != 1 || unspacedKey) return false
+        if (!state.allowsTypingIntelligence || mark[0] !in auto.spaceAfterPunctuationMarks) return false
+        val before = ic.getTextBeforeCursor(ADDRESS_LOOKBACK, 0) ?: return false
+        return endsInBareNumber(before)
+    }
+
+    /**
      * Commits [typed] closed up onto the full stop in front of it, taking back
      * the space the auto-space after punctuation put between them, when the
      * word is a domain ending or a file extension ([dotSuffixJoin]). Says
@@ -19625,6 +19662,7 @@ open class WMKeyboardService : InputMethodService() {
      * mark takes it back the way it takes back a glide's (see [swallowsAutoSpace]).
      */
     private fun insertPunctuationSpace(ic: InputConnection) {
+        deferredSpaceAfterNumber = false
         if (stepOverFollowingSpace(ic)) return
         // A web editor's space after the caret is never stepped over (#760),
         // and typing another in front of it gave "example,  of" for a comma
@@ -19645,6 +19683,16 @@ open class WMKeyboardService : InputMethodService() {
         // too, so a message that ends in a full stop ends there. A space press
         // is then the space itself, as it is after a picked word.
         if (_uiState.value.spaceWaitsHere()) {
+            deferredWordSpace = true
+            deferredSpaceAfterMark = true
+            armRevertGuard()
+            return
+        }
+        // A mark typed inside a pair, `(;⌶)` or `";⌶"`, with the closer
+        // straight after the caret: the space waits for the next letter
+        // (#679), so the pair stays `(;)` until words follow, and `(a; b)`
+        // still gets it. A closer typed next steps over and drops it.
+        if (closesUpAhead(ic.getTextAfterCursor(1, 0))) {
             deferredWordSpace = true
             deferredSpaceAfterMark = true
             armRevertGuard()
@@ -24698,6 +24746,7 @@ open class WMKeyboardService : InputMethodService() {
         val markSpaceHeld = deferredWordSpace && deferredSpaceAfterMark
         deferredWordSpace = false
         deferredSpaceAfterMark = false
+        deferredSpaceAfterNumber = false
         // Same as a typed character: the mid-word strip described the field
         // before this press.
         clearCaretWord()
@@ -31103,14 +31152,19 @@ open class WMKeyboardService : InputMethodService() {
             val beforeContext = window.dropLast(span)
             val display = joinedCase(tail, joined)
             ic.deleteSurroundingText(span, 0)
-            ic.commitText(display, 1)
+            // Spaced like any other pick (#679): the joined word is finished,
+            // and with Space after a suggestion on it got none, so the next
+            // word ran into it.
+            val spacing = splicedPickSpacing(ic.getTextAfterCursor(1, 0)?.firstOrNull())
+            ic.commitText(display + spacing.tail, spacing.caretOffset)
             revision = null
             composing = StringBuilder()
             setContextFrom(beforeContext)
             lastRevertible = RevertibleCommit(
-                RevertibleCommit.Kind.JOIN, original = tail, committed = display,
+                RevertibleCommit.Kind.JOIN, original = tail, committed = display + spacing.tail,
             )
             armRevertGuard()
+            armSplicedPickSpace(spacing)
             learn(joined, reinforcement = 2)
             invalidateExpectedSelection()
         } finally {

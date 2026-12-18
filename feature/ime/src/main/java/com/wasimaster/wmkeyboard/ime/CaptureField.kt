@@ -230,7 +230,10 @@ data class CaretText(
         }
         val tail = text.substring(span.end)
         val head = text.substring(0, span.start) + word
-        if (!spaceAfter) return CaretText(head + tail, head.length)
+        // In front of a mark that closes up onto the word, as in the app's
+        // field (#679): "comma⌶, text" with "before" picked is "comma before⌶,
+        // text", not "comma before ⌶, text".
+        if (!spaceAfter || markHugsCaretWord(tail)) return CaretText(head + tail, head.length)
         if (tail.startsWith(" ")) return CaretText(head + tail, head.length + 1)
         return CaretText("$head $tail", head.length + 1)
     }

@@ -142,4 +142,24 @@ class HugPunctuationTest {
         assertFalse(hugTurnsEmoticon(':', "(", afterSpace = true))
         assertFalse(hugTurnsEmoticon(':', "-", afterSpace = true))
     }
+
+    @Test
+    fun `a number on its own lets a mark after it wait for a letter`() {
+        assertTrue(endsInBareNumber("Chapter 5"))
+        assertTrue(endsInBareNumber("costs \$20"))
+        assertTrue(endsInBareNumber("at 10:30"))
+        assertTrue(endsInBareNumber("(5"))
+        assertFalse(endsInBareNumber("file2"))
+        assertFalse(endsInBareNumber("v2"))
+        assertFalse(endsInBareNumber("five"))
+    }
+
+    @Test
+    fun `a closing bracket or quote after the caret ends a pair`() {
+        assertTrue(closesUpAhead(")"))
+        assertTrue(closesUpAhead("\" and"))
+        assertFalse(closesUpAhead(" )"))
+        assertFalse(closesUpAhead(""))
+        assertFalse(closesUpAhead(null))
+    }
 }
