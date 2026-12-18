@@ -3355,7 +3355,14 @@ private fun ClipboardHistory(
             if (session.list) {
                 ClipRow(item, number, lines, time, focused = ringed, outlined, marked, ownButtons, hold, callbacks)
             } else {
-                ClipCard(item, number, lines, time, focused = ringed, outlined, marked, ownButtons, hold, callbacks)
+                ClipCard(
+                    item, number, lines, time, focused = ringed, outlined, marked, ownButtons, hold, callbacks,
+                    // The buttons' room stays while clips are picked (#1354):
+                    // a card that lost its row came back shorter, and the
+                    // staggered grid moved every card under it to another
+                    // column as the history scrolled.
+                    buttonRoom = clipboard.cardButtons && !item.isNote,
+                )
             }
         }
     }
@@ -4489,6 +4496,9 @@ internal const val ClipTextChunkChars = 2_000
 
 /** [ClipFullTextPopup]'s size: most of a phone's width, and a few paragraphs tall. */
 private val ClipFullTextMaxWidth = 440.dp
+
+/** The height of a card's pin and delete circles ([ClipActionCircle]), kept while they are away (#1354). */
+private val ClipActionHeight = 30.dp
 private val ClipFullTextMaxHeight = 320.dp
 
 /**
@@ -4773,6 +4783,8 @@ private fun ClipCard(
     buttons: Boolean,
     hold: ClipHold,
     callbacks: ClipboardFieldCallbacks,
+    /** The buttons' row keeps its height while [buttons] are away for picking (#1354). */
+    buttonRoom: Boolean = buttons,
 ) {
     var showInfo by remember { mutableStateOf(false) }
     Box(modifier = Modifier.fillMaxWidth()) {
@@ -4796,7 +4808,7 @@ private fun ClipCard(
             val shortcut = clipShortcut(item, hold)
             // The app it was copied from, as that app's icon (#970).
             val appIcon = rememberFloatingAppIcon(item.sourcePackage, ClipSourceIconDp)
-            val footer = buttons || number != null || time != null || tag || icons || shortcut || appIcon != null ||
+            val footer = buttons || buttonRoom || number != null || time != null || tag || icons || shortcut || appIcon != null ||
                 hold.shelfName != null
             if (footer) Row(
                 modifier = Modifier
@@ -4824,6 +4836,8 @@ private fun ClipCard(
                 // Without the buttons there is no pin to sit beside; the
                 // shortcut, or the mark, stays.
                 if (buttons) ClipActions(item, hold, callbacks) else if (shortcut) ClipShortcutButton(item, hold, callbacks)
+                // As tall as the buttons it stands in for (#1354).
+                if (!buttons && buttonRoom) Spacer(Modifier.size(ClipActionHeight))
             }
         }
         hold.picked?.let { ClipPickMark(it, Modifier.align(Alignment.TopEnd).padding(5.dp)) }
