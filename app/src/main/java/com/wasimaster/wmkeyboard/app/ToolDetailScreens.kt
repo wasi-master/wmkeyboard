@@ -1231,6 +1231,15 @@ internal fun ToolDetailSettings(
             }
             item(level = SettingLevel.STANDARD) {
                 ToggleSetting(
+                    R.string.expander_show_triggers_title,
+                    stringResource(R.string.expander_show_triggers_subtitle),
+                    settings.watch { it.suggestionStrip.snippetShowTriggers },
+                    default = SettingsDefaults.suggestionStrip.snippetShowTriggers,
+                    info = stringResource(R.string.expander_show_triggers_info),
+                ) { scope.launch { repository.setSnippetShowTriggers(it) } }
+            }
+            item(level = SettingLevel.STANDARD) {
+                ToggleSetting(
                     R.string.expander_panel_stays_title,
                     stringResource(R.string.expander_panel_stays_subtitle),
                     settings.watch { it.suggestionStrip.snippetPanelStays },

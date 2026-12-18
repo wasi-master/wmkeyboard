@@ -13431,6 +13431,13 @@ data class SuggestionStripSettings(
      */
     val snippetTitlesOnly: Boolean = false,
     /**
+     * Each tile in the snippets panel also shows what is typed to expand it,
+     * its triggers in a line of their own (#1915): an overview of the
+     * triggers from the keyboard itself, for whoever has more than they can
+     * remember. Off, a tile shows a word trigger only as its name, as before.
+     */
+    val snippetShowTriggers: Boolean = false,
+    /**
      * Inserting a snippet from the panel leaves the panel open (#970), for
      * several in a row. Off, the panel closes, as it always has.
      */
@@ -14896,6 +14903,7 @@ class SettingsRepository(private val context: Context) {
         private val SNIPPET_MULTI_EXPAND = stringPreferencesKey("snippet_multi_expand")
         private val SNIPPET_GRID_COLUMNS = intPreferencesKey("snippet_grid_columns")
         private val SNIPPET_TITLES_ONLY = booleanPreferencesKey("snippet_titles_only")
+        private val SNIPPET_SHOW_TRIGGERS = booleanPreferencesKey("snippet_show_triggers")
         private val SNIPPET_PANEL_STAYS = booleanPreferencesKey("snippet_panel_stays")
         private val SNIPPETS_IN_SECURE_FIELDS = booleanPreferencesKey("snippets_in_secure_fields")
         private val SNIPPET_ESCAPE = stringPreferencesKey("snippet_escape")
@@ -18009,6 +18017,7 @@ class SettingsRepository(private val context: Context) {
             snippetGridColumns = p[SNIPPET_GRID_COLUMNS]?.coerceIn(1, 6)
                 ?: defaults.suggestionStrip.snippetGridColumns,
             snippetTitlesOnly = p[SNIPPET_TITLES_ONLY] ?: defaults.suggestionStrip.snippetTitlesOnly,
+            snippetShowTriggers = p[SNIPPET_SHOW_TRIGGERS] ?: defaults.suggestionStrip.snippetShowTriggers,
             snippetPanelStays = p[SNIPPET_PANEL_STAYS] ?: defaults.suggestionStrip.snippetPanelStays,
             snippetsInSecureFields = p[SNIPPETS_IN_SECURE_FIELDS]
                 ?: defaults.suggestionStrip.snippetsInSecureFields,
@@ -26963,6 +26972,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSnippetTitlesOnly(value: Boolean) =
         editPrefs { it[SNIPPET_TITLES_ONLY] = value }
+
+    suspend fun setSnippetShowTriggers(value: Boolean) =
+        editPrefs { it[SNIPPET_SHOW_TRIGGERS] = value }
 
     suspend fun setSnippetPanelStays(value: Boolean) =
         editPrefs { it[SNIPPET_PANEL_STAYS] = value }

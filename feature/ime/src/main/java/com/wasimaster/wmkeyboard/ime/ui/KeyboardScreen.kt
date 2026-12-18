@@ -39536,6 +39536,7 @@ private fun SnippetsPanel(
                     focused = tiles.size + index == focused,
                     candidateCount = state.snippetCandidateCounts[snippet.id] ?: 1,
                     titleOnly = state.settings.suggestionStrip.snippetTitlesOnly,
+                    showTriggers = state.settings.suggestionStrip.snippetShowTriggers,
                     modifier = snippetTileMotion(state.settings.reduceMotion),
                     onHold = { callbacks.onSnippetHold(snippet) },
                 ) { callbacks.onSnippet(snippet) }
@@ -39662,6 +39663,8 @@ private fun SnippetTile(
     focused: Boolean,
     candidateCount: Int = 1,
     titleOnly: Boolean = false,
+    /** A line of the triggers that expand it, under the name (#1915). */
+    showTriggers: Boolean = false,
     modifier: Modifier = Modifier,
     onHold: (() -> Unit)? = null,
     onClick: () -> Unit,
@@ -39732,6 +39735,23 @@ private fun SnippetTile(
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
                 }
+            }
+        }
+        // What is typed to expand it (#1915), the one thing about a snippet
+        // that is easy to forget. Not a trigger the name already says.
+        if (showTriggers) {
+            val triggers = remember(snippet) {
+                snippet.spellings().filterNot { it.equals(snippet.label.trim(), ignoreCase = true) }.joinToString(", ")
+            }
+            if (triggers.isNotEmpty()) {
+                Text(
+                    text = triggers,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
         val image = snippet.image

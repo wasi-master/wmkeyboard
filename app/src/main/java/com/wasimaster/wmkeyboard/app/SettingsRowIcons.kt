@@ -3013,6 +3013,9 @@ internal object SettingsRowIcons {
 
     /** More of the same, outside the class initializer, which is near the size ART can run well. */
     private fun MutableMap<Int, () -> ImageVector>.putMoreRows() {
+        // ---- Text expander ----
+        put(R.string.expander_show_triggers_title) { Icons.Outlined.Key }
+
         // ---- Top bar buttons ----
         put(R.string.top_bar_page_undo_title) { Icons.Outlined.History }
 
