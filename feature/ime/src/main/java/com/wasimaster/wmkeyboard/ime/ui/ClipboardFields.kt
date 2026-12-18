@@ -1213,7 +1213,7 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
     val entityIcons = detect && state.settings.clipboard.entityIcons
     // The icons stand in for the chips unless both were asked for (#1848).
     val allEntities = if (detect && (!entityIcons || state.settings.clipboard.entityIconsKeepChips)) {
-        clipParts(detects, listOf(clipItems, phoneMasks, fileEndings)) { ClipEntities.entitiesIn(clipItems, phoneMasks, it) }
+        clipParts("strip", detects, userDetects, listOf(clipItems, phoneMasks, fileEndings)) { ClipEntities.entitiesIn(clipItems, phoneMasks, it) }
     } else {
         emptyList()
     }
@@ -1222,7 +1222,7 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
     val stripHidden = state.settings.clipboard.entityStripHidden
     val hiddenFragments = if (stripHidden) allEntities.size else 0
     val perClip = if (detect) {
-        clipParts(detects, listOf(clipItems, phoneMasks, fileEndings)) { ClipEntities.byClip(clipItems, phoneMasks, it) }
+        clipParts("cards", detects, userDetects, listOf(clipItems, phoneMasks, fileEndings)) { ClipEntities.byClip(clipItems, phoneMasks, it) }
     } else {
         emptyMap()
     }
@@ -1383,19 +1383,41 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
  * the main thread: each can take up to its time limit before it is given up
  * on. Until they are done the parts are those found without them, or the last
  * ones found. [keys] is what [read] reads besides the detects.
+ *
+ * The last answer is kept past the panel's closing, under [name] (#612), so
+ * opening it again on the same clips and detects has the detects' parts from
+ * the first frame: they used to turn up a moment later, and the cards grew
+ * under the eye when they did.
  */
 @Composable
 private fun <T : Any> clipParts(
+    name: String,
     detects: List<com.wasimaster.wmkeyboard.core.clipboard.CompiledClipDetect>,
+    /** The detects as the settings hold them, which compare by what they are, unlike [detects]. */
+    detectsKey: Any,
     keys: List<Any>,
     read: (List<com.wasimaster.wmkeyboard.core.clipboard.CompiledClipDetect>) -> T,
 ): T {
     val builtIn = remember(keys) { read(emptyList()) }
     if (detects.isEmpty()) return builtIn
-    val withOwn by produceState<T?>(null, keys, detects) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { read(detects) }
+    val key = remember(keys, detectsKey) { keys + listOf(detectsKey) }
+    @Suppress("UNCHECKED_CAST")
+    val kept = remember(key) { ClipPartsMemory.last[name]?.takeIf { it.first == key }?.second as T? }
+    val withOwn by produceState(kept, key, detects) {
+        if (kept != null) {
+            value = kept
+            return@produceState
+        }
+        val found = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { read(detects) }
+        ClipPartsMemory.last[name] = key to found
+        value = found
     }
     return withOwn ?: builtIn
+}
+
+/** [clipParts]' last answers, by name, for the next time the panel opens (#612). */
+private object ClipPartsMemory {
+    val last = HashMap<String, Pair<List<Any>, Any>>()
 }
 
 /** The clipboard component for [kind]; a kind of another panel draws nothing. */

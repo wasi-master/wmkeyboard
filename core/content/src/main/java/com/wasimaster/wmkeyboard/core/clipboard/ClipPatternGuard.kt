@@ -9,6 +9,7 @@ import java.util.concurrent.ThreadFactory
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Runs a pattern the user wrote with a time limit (#612). One like `(a+)+b`
@@ -30,10 +31,7 @@ object ClipPatternGuard {
 
     private val threads by lazy {
         val factory = ThreadFactory { work ->
-            Thread(work, "clip-pattern").apply {
-                isDaemon = true
-                priority = Thread.MIN_PRIORITY
-            }
+            Thread(work, "clip-pattern").apply { isDaemon = true }
         }
         ThreadPoolExecutor(0, MAX_THREADS, 5L, TimeUnit.SECONDS, SynchronousQueue<Runnable>(), factory)
     }
@@ -53,8 +51,25 @@ object ClipPatternGuard {
      */
     fun <T : Any> run(pattern: String, limitMillis: Long = LIMIT_MILLIS, work: () -> T): T? {
         if (isSlow(pattern)) return null
+        // At the ordinary priority while it is within its limit (#612). At the
+        // lowest, which every run used to get, a detect waited behind
+        // everything else the opening panel was doing, and a pattern as
+        // plain as `@\w+` took two seconds to show. Only one that runs out
+        // of time drops to the lowest, as it is left to finish.
+        val runner = AtomicReference<Thread?>(null)
         val task = try {
-            threads.submit(Callable<T> { work() })
+            threads.submit(
+                Callable<T> {
+                    val thread = Thread.currentThread()
+                    thread.priority = Thread.NORM_PRIORITY
+                    runner.set(thread)
+                    try {
+                        work()
+                    } finally {
+                        runner.set(null)
+                    }
+                },
+            )
         } catch (_: RejectedExecutionException) {
             return null
         }
@@ -62,6 +77,7 @@ object ClipPatternGuard {
             task.get(limitMillis, TimeUnit.MILLISECONDS)
         } catch (_: TimeoutException) {
             slow += pattern
+            runner.get()?.priority = Thread.MIN_PRIORITY
             task.cancel(true)
             null
         } catch (_: ExecutionException) {
