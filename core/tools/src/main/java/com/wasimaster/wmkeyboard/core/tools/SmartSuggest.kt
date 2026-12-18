@@ -233,6 +233,11 @@ object SmartSuggest {
         val swatch: Int? = null,
         /** Where a note-line chip's line is; null for every other chip. */
         val noteLine: NoteLines.Spot? = null,
+        /**
+         * A note-line chip's next line for the same words, when another note
+         * or clip has one too (#1099): pass it back as [Context.noteLineSkip].
+         */
+        val noteLineNext: NoteLines.Skip? = null,
     )
 
     /**
@@ -388,6 +393,8 @@ object SmartSuggest {
         val noteLines: NoteLines? = null,
         /** The line that chip last put in, to go on from, or null; see [NoteLines.match]. */
         val noteLineTaken: NoteLines.Spot? = null,
+        /** Lines the user stepped past on that chip, or null; see [NoteLines.Skip]. */
+        val noteLineSkip: NoteLines.Skip? = null,
         // ---- sums with units ----
         /**
          * Numbat, for the sums [CalcEngine] cannot read: "5 ft + 30 cm -> m",
@@ -483,7 +490,12 @@ object SmartSuggest {
         // guess below never reads the same text as something it means more.
         // One raised by less, where the user lets it, waits for the answers:
         // "tomorrow" is a date first, and only then the start of a line.
-        val line = ctx.noteLines?.match(text, truncated = text.length >= NoteLines.LOOKBEHIND, taken = ctx.noteLineTaken)
+        val line = ctx.noteLines?.match(
+            text,
+            truncated = text.length >= NoteLines.LOOKBEHIND,
+            taken = ctx.noteLineTaken,
+            skip = ctx.noteLineSkip,
+        )
         if (line != null && !line.short) return noteLineHit(line)
         val tail = text.takeLast(LOOKBEHIND)
         // A colour code says what it is: nothing below reads "#3b82f6" or "rgb(…)" as anything else.
@@ -563,6 +575,7 @@ object SmartSuggest {
             prefill = null,
             tiers = listOf(ChipTier(shown, face), ChipTier(short, face)),
             noteLine = hit.spot,
+            noteLineNext = hit.next,
         )
     }
 

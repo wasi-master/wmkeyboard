@@ -12278,6 +12278,7 @@ open class WMKeyboardService : InputMethodService() {
             repeatChipsRetired.clear()
             smartChipsDismissed.clear()
             noteLineTaken = null
+            noteLineSkip = null
             aiSuggestSuppressed = false
         }
         if (!restarting) {
@@ -34580,6 +34581,20 @@ open class WMKeyboardService : InputMethodService() {
     private fun dismissedChipKey(hit: SmartSuggest.SmartHit): String =
         hit.kind.name + "\u0000" + hit.query.trim().lowercase(Locale.ROOT)
 
+    /**
+     * Whether [hit] is one the user held away (#1715). A line from the notes
+     * or clips stays away while the words that raised it are typed on
+     * (#1099): every letter makes a new start, and the chip came straight
+     * back at the next one.
+     */
+    private fun chipHeldAway(hit: SmartSuggest.SmartHit): Boolean {
+        val key = dismissedChipKey(hit)
+        if (key in smartChipsDismissed) return true
+        if (hit.kind != SmartSuggest.Kind.NOTE_LINE) return false
+        val lines = SmartSuggest.Kind.NOTE_LINE.name + "\u0000"
+        return smartChipsDismissed.any { it.startsWith(lines) && it.length > lines.length && key.startsWith(it) }
+    }
+
     private fun clearSmartChip() {
         dateFormatStep = 0
         retireIntentChip(null)
@@ -34698,7 +34713,7 @@ open class WMKeyboardService : InputMethodService() {
                 hit = null
             }
             // One the user held away for this text stays away (#1715).
-            if (hit != null && smartChipsDismissed.isNotEmpty() && dismissedChipKey(hit) in smartChipsDismissed) {
+            if (hit != null && smartChipsDismissed.isNotEmpty() && chipHeldAway(hit)) {
                 hit = null
             }
             retireIntentChip(hit)
@@ -35436,6 +35451,7 @@ open class WMKeyboardService : InputMethodService() {
             repeatRetired = repeatChipsRetired.toSet(),
             noteLines = noteLinesFor(state),
             noteLineTaken = noteLineTaken,
+            noteLineSkip = noteLineSkip,
         )
 
     /** The lines for the note-line chip (#1099), with what they were read from and the settings they were cut with. */
@@ -35477,6 +35493,20 @@ open class WMKeyboardService : InputMethodService() {
      * long as the text ends with it.
      */
     private var noteLineTaken: com.wasimaster.wmkeyboard.core.tools.NoteLines.Spot? = null
+
+    /**
+     * The note-line chip's next-line button pressed for the words typed now
+     * (#1099); see [com.wasimaster.wmkeyboard.core.tools.NoteLines.Skip]. A
+     * start typed on from them, or a new field, offers the first line again.
+     */
+    private var noteLineSkip: com.wasimaster.wmkeyboard.core.tools.NoteLines.Skip? = null
+
+    /** The note-line chip steps to the next note or clip with a line for the same words (#1099). */
+    fun onNoteLineNext() {
+        val next = _uiState.value.smart?.noteLineNext ?: return
+        noteLineSkip = next
+        refreshSmartSuggestion()
+    }
 
     /** Scans in a row that did not go on from [noteLineTaken]. */
     private var noteLineMisses = 0
@@ -62037,6 +62067,7 @@ open class WMKeyboardService : InputMethodService() {
                 onSmartOther = ::onSmartOtherTapped,
                 onSumChip = ::onSumChipTapped,
                 onSmartLine = ::onSmartLinePicked,
+                onSmartNext = ::onNoteLineNext,
             ),
             toolbox = toolboxCallbacks(),
             apps = toolbarAppCallbacks,

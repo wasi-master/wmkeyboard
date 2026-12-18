@@ -331,16 +331,43 @@ class NoteLinesTest {
         assertEquals(2, hit.spot.size)
     }
 
-    @Test fun theLimitOnLinesKeepsTheFirstTexts() {
+    @Test fun theLimitOnLinesKeepsTheFirstTextsOfEachKind() {
         val many = (0 until NoteLines.MAX_LINES).joinToString("\n") { "line number $it of many" }
         val lines = NoteLines.build(
             listOf(
                 NoteLineText("Note", many, id = 1),
+                NoteLineText("Late", "Late note line one\nLate note line two", id = 3),
                 NoteLineText("Clip", "Clip line one here\nClip line two here", id = 2, clip = true),
             ),
         )
         assertEquals("line number 59999 of many", lines.match("line number 59999", truncated = false)!!.insert)
-        assertNull(lines.match("clip line one", truncated = false))
+        assertNull(lines.match("late note line", truncated = false))
+        // The clips have a limit of their own, so many notes leave them read (#1099).
+        assertEquals("Clip line one here", lines.match("clip line one", truncated = false)!!.insert)
+    }
+
+    @Test fun theChipStepsToTheOtherLinesThatFit() {
+        val lines = build(
+            listOf(
+                "One" to "Meeting notes for Monday\nMeeting notes for Monday",
+                "Two" to "Meeting notes for Friday",
+                "Three" to "Old: meeting notes for June",
+            ),
+        )
+        val first = lines.match("Meeting notes", truncated = false)!!
+        assertEquals("Meeting notes for Monday", first.insert)
+        // The same line twice is one line; the line with the words further in comes last.
+        val second = lines.match("Meeting notes", truncated = false, skip = first.next)!!
+        assertEquals("Meeting notes for Friday", second.insert)
+        val third = lines.match("Meeting notes", truncated = false, skip = second.next)!!
+        assertEquals("Old: meeting notes for June", third.insert)
+        assertEquals("Meeting notes", third.typed)
+        // Then back to the first.
+        assertEquals("Meeting notes for Monday", lines.match("Meeting notes", truncated = false, skip = third.next)!!.insert)
+        // Another start forgets the steps.
+        assertEquals("Meeting notes for Monday", lines.match("Meeting notes f", truncated = false, skip = first.next)!!.insert)
+        // One line that fits has nothing to step to.
+        assertNull(lines.match("Meeting notes for Fri", truncated = false)!!.next)
     }
 
     @Test fun aSpotKnowsWhetherItsLineIsStillThere() {

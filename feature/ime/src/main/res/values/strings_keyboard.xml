@@ -1444,6 +1444,7 @@
     <string name="ime_smart_sum_replace_desc">Replace with <xliff:g id="answer" example="6">%1$s</xliff:g></string>
     <!-- For screen readers: the button on a chip that offers a line of a note or clip, and the two at the ends of the list it opens. -->
     <string name="ime_smart_lines_pick_desc">Pick the line</string>
+    <string name="ime_smart_lines_next_desc">Next line with these words</string>
     <string name="ime_smart_lines_first_desc">Go to the first line</string>
     <string name="ime_smart_lines_close_desc">Close the list of lines</string>
 

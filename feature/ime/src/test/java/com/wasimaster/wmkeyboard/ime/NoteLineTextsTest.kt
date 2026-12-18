@@ -117,18 +117,20 @@ class NoteLineTextsTest {
     }
 
     @Test
-    fun `a clip too long for what is left is skipped whole`() {
+    fun `a long clip too long for what is left is skipped whole`() {
         fun long(chars: Int) = "a\n" + "b".repeat(chars - 2)
         val most = NoteLineTexts.MAX_CLIP_CHARS
+        val past = NoteLineTexts.SHORT_CLIP_CHARS + 1_000
         val clips = listOf(
-            clip(1, text = long(most - 100), timestamp = 4),
-            clip(2, text = long(101), timestamp = 3),
-            clip(3, text = long(100), timestamp = 2),
+            clip(1, text = long(most - past), timestamp = 4),
+            clip(2, text = long(past + 1), timestamp = 3),
+            clip(3, text = long(past), timestamp = 2),
             clip(4, timestamp = 1),
         )
         val texts = NoteLineTexts.ofClips(clips)
-        assertEquals(listOf(1L, 3L), texts.map { it.id })
-        assertEquals(most, texts.sumOf { it.body.length })
+        // The short clip has room of its own, so long ones never crowd it out (#1099).
+        assertEquals(listOf(1L, 3L, 4L), texts.map { it.id })
+        assertEquals(most, texts.filter { it.body.length > NoteLineTexts.SHORT_CLIP_CHARS }.sumOf { it.body.length })
     }
 
     @Test

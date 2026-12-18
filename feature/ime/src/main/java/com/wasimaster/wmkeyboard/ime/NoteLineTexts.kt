@@ -22,10 +22,23 @@ import com.wasimaster.wmkeyboard.core.tools.NoteLineText
 internal object NoteLineTexts {
 
     /** The most clips read for the chip. */
-    const val MAX_CLIPS = 1_000
+    const val MAX_CLIPS = 2_000
 
-    /** The most characters read of them together. A clip that would go past it is left out whole. */
+    /**
+     * The most characters read of the clips longer than [SHORT_CLIP_CHARS]
+     * together. A clip that would go past it is left out whole.
+     */
     const val MAX_CLIP_CHARS = 500_000
+
+    /**
+     * A clip this long or shorter counts against [MAX_SHORT_CLIP_CHARS]
+     * instead, so a few big pastes copied lately never leave an old short
+     * clip unread (#1099).
+     */
+    const val SHORT_CLIP_CHARS = 2_000
+
+    /** The most characters read of the short clips together. */
+    const val MAX_SHORT_CLIP_CHARS = 1_000_000
 
     /** The most characters of a clip's first line that stand in for its name. */
     private const val MAX_NAME_CHARS = 80
@@ -92,15 +105,23 @@ internal object NoteLineTexts {
     /**
      * [clips], all of them [usable], as texts: those the user chose to keep
      * first (pinned, or in a clipboard of their own) and then the newest, up
-     * to [MAX_CLIPS] of them and [MAX_CLIP_CHARS].
+     * to [MAX_CLIPS] of them, [MAX_CLIP_CHARS] of the long ones and
+     * [MAX_SHORT_CLIP_CHARS] of the short ones.
      */
     fun ofClips(clips: List<ClipItem>): List<NoteLineText> {
         var room = MAX_CLIP_CHARS
+        var shortRoom = MAX_SHORT_CLIP_CHARS
         val out = ArrayList<NoteLineText>()
         for (clip in clips.sortedWith(compareByDescending<ClipItem> { kept(it) }.thenByDescending { it.timestamp })) {
             if (out.size == MAX_CLIPS) break
-            if (clip.text.length > room) continue
-            room -= clip.text.length
+            val length = clip.text.length
+            if (length <= SHORT_CLIP_CHARS) {
+                if (length > shortRoom) continue
+                shortRoom -= length
+            } else {
+                if (length > room) continue
+                room -= length
+            }
             out += NoteLineText(nameOf(clip), clip.text, clip.id, clip = true)
         }
         return out

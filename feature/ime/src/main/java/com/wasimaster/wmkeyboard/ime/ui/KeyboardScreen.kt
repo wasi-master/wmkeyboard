@@ -6350,6 +6350,7 @@ private fun RowScope.StripAnswerChips(
                 // behind a sum can be reached. The service tells them apart.
                 LocalAiSuggest.current.onSmartHold
             },
+            onNext = LocalAiSuggest.current.onSmartNext,
         )
     }
     if (shownSmart != null && !keywordChip) {

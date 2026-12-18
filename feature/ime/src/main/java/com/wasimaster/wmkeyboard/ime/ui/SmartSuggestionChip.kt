@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.KeyboardArrowRight
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatListNumbered
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SkipNext
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.History
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Sms
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Tune
@@ -95,6 +96,11 @@ internal fun SmartSuggestionChip(
      * drawn (#176).
      */
     canOpen: Boolean = true,
+    /**
+     * A note-line chip's next-line button, drawn when another note or clip
+     * has a line for the same words ([SmartSuggest.SmartHit.noteLineNext]).
+     */
+    onNext: (() -> Unit)? = null,
 ) {
     // The lines of the note or clip, in the chip's place while its button has
     // them open (#1099). Any change to the text before the cursor closes them.
@@ -310,6 +316,33 @@ internal fun SmartSuggestionChip(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.widthIn(max = 96.dp),
+                    )
+                }
+            }
+            // Another note or clip has a line for these words too (#1099).
+            if (spot != null && hit.noteLineNext != null && onNext != null) {
+                Box(
+                    modifier = Modifier
+                        .width(1.dp)
+                        .fillMaxHeight()
+                        .padding(vertical = 7.dp)
+                        .background(tint.copy(alpha = 0.28f)),
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .clickable {
+                            feedback()
+                            onNext()
+                        }
+                        .padding(horizontal = 9.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Outlined.SkipNext,
+                        contentDescription = stringResource(R.string.ime_smart_lines_next_desc),
+                        tint = tint.copy(alpha = 0.85f),
+                        modifier = Modifier.size(m.close + 2.dp),
                     )
                 }
             }

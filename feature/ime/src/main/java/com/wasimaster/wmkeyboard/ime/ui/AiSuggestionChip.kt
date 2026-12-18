@@ -66,6 +66,8 @@ data class AiSuggestCallbacks(
     val onSumChip: (SumAnswers, Boolean) -> Unit = { _, _ -> },
     /** A line pressed in the list a note-line chip's button opens (#1099): the chip's own line, and which one was pressed. */
     val onSmartLine: (NoteLines.Spot, Int) -> Unit = { _, _ -> },
+    /** A note-line chip's next-line button (#1099): the next note or clip with a line for the same words. */
+    val onSmartNext: () -> Unit = {},
 )
 
 /**

@@ -58,6 +58,9 @@ class NoteLineText(val name: String, val body: String, val id: Long, val clip: B
  * "suggestible_text_like_this". A line that starts with them goes before one
  * that only has them.
  *
+ * When more than one line fits what was typed, the chip can step to the next
+ * of them ([Skip], [Hit.next]); lines that say the same are one line here.
+ *
  * Built off the main thread whenever the notes or clips change; [match] is a
  * binary search, and after it one pass over the lines for the words inside
  * them, cheap enough for every keystroke.
@@ -127,7 +130,8 @@ class NoteLines private constructor(
      * line after one already in the field; [replaceSpan] characters before
      * the caret give way to [insert], which ends with [line], whole. [spot] is
      * where the line is. [short] when the text that raised it is under
-     * [MIN_CHARS] or one word.
+     * [MIN_CHARS] or one word. [next], when other lines fit [typed] too, is
+     * what to pass to [match] for the one after this.
      */
     data class Hit(
         val source: String,
@@ -137,7 +141,15 @@ class NoteLines private constructor(
         val insert: String,
         val spot: Spot,
         val short: Boolean = false,
+        val next: Skip? = null,
     )
+
+    /**
+     * Lines to step past (#1099): with [typed] still the start before the
+     * caret, [match] offers the [count]th line that fits it after the first,
+     * back to the first after the last. Any other start offers its first.
+     */
+    data class Skip(val typed: String, val count: Int)
 
     val isEmpty: Boolean get() = entries.isEmpty()
 
@@ -157,8 +169,10 @@ class NoteLines private constructor(
      * [taken] is the line the chip last put in, or null. While the text still
      * ends with it, the next one is the line after that very one, however
      * short it is and wherever else its words are found.
+     *
+     * [skip] steps past lines that fit a start; see [Skip].
      */
-    fun match(before: String, truncated: Boolean, taken: Spot? = null): Hit? {
+    fun match(before: String, truncated: Boolean, taken: Spot? = null, skip: Skip? = null): Hit? {
         if (entries.isEmpty() || before.isEmpty()) return null
         val from = taken?.let(::entryOf)
         val cut = before.lastIndexOf('\n')
@@ -169,11 +183,15 @@ class NoteLines private constructor(
             return hit(last.entry.source, last.entry.line + 1, short = last.short)
         }
         lastLine(before, truncated, from)?.let { return follow(it, current) }
-        return start(before, cut, truncated)
+        return start(before, cut, truncated, skip)
     }
 
-    /** The line that starts with the line of [before] after its last break, at [cut], or else one that has it further in. */
-    private fun start(before: String, cut: Int, truncated: Boolean): Hit? {
+    /**
+     * The line that starts with the line of [before] after its last break, at
+     * [cut], or else one that has it further in; with [skip], one further down
+     * that list.
+     */
+    private fun start(before: String, cut: Int, truncated: Boolean, skip: Skip?): Hit? {
         val current = before.substring(cut + 1)
         val from = cut + 1 + lineStart(current, 0, current.length)
         // With no line break or mark in what was read, and not all of it
@@ -182,36 +200,85 @@ class NoteLines private constructor(
         val typed = before.substring(from).trimStart()
         val key = keyOf(typed)
         if (!enough(key, looser)) return null
-        var best: Entry? = null
+        val found = candidates(key)
+        if (found.isEmpty()) return null
+        val step = if (skip != null && skip.typed == typed) skip.count.mod(found.size) else 0
+        val pick = found[step]
+        return hit(
+            pick.source,
+            pick.line,
+            typed = typed,
+            replaceSpan = typed.length,
+            short = !enough(key, loose = false),
+            next = if (found.size > 1) Skip(typed, step + 1) else null,
+        )
+    }
+
+    /**
+     * The lines [key] can finish, in the order the chip offers them: those
+     * that start with it, the first note's first, then those that have it
+     * further in ([inner]). A line that says what an earlier one says is left
+     * out, since stepping to it would change nothing. At most [MAX_CANDIDATES].
+     */
+    private fun candidates(key: String): List<Entry> {
+        val starts = ArrayList<Entry>()
         var index = lowerBound(key)
         var scanned = 0
         while (index < entries.size && scanned < MAX_SCAN) {
             val entry = entries[index]
             if (!entry.key.startsWith(key)) break
             // A line no longer than what was typed has nothing left to offer.
-            if (entry.key.length > key.length && (best == null || before(entry, best))) best = entry
+            if (entry.key.length > key.length) starts += entry
             index++
             scanned++
         }
-        val found = best ?: inner(key) ?: return null
-        return hit(found.source, found.line, typed = typed, replaceSpan = typed.length, short = !enough(key, loose = false))
+        starts.sortWith(compareBy<Entry>({ it.source }, { it.line }))
+        val out = ArrayList<Entry>()
+        val seen = HashSet<String>()
+        for (entry in starts) {
+            if (out.size == MAX_CANDIDATES) return out
+            if (seen.add(textOf(entry.source, entry.line))) out += entry
+        }
+        inner(key, seen, out)
+        return out
     }
 
-    /** The first line that has [key] further in than its start, from where a word or a part of one starts. */
-    private fun inner(key: String): Entry? {
-        var read = 0
+    private fun textOf(source: Int, line: Int): String = sources[source].lines[line].text
+
+    /**
+     * Adds to [out] the lines that have [key] further in than their start,
+     * from where a word or a part of one starts, in the notes' and clips'
+     * order, until it holds [MAX_CANDIDATES]. The notes and the clips each
+     * have a budget of characters of their own, so a lot of notes never
+     * leaves the clips unread.
+     */
+    private fun inner(key: String, seen: MutableSet<String>, out: MutableList<Entry>) {
+        if (out.size >= MAX_CANDIDATES) return
+        var notesRead = 0
+        var clipsRead = 0
         for ((index, source) in sources.withIndex()) {
             for ((at, line) in source.lines.withIndex()) {
-                read += line.key.length
-                if (read > MAX_INNER_CHARS) return null
+                val over = if (source.clip) {
+                    clipsRead += line.key.length
+                    clipsRead > MAX_INNER_CLIP_CHARS
+                } else {
+                    notesRead += line.key.length
+                    notesRead > MAX_INNER_CHARS
+                }
+                if (over) break
                 var found = line.key.indexOf(key, startIndex = 1)
                 while (found > 0) {
-                    if (startsPart(line.key, found)) return Entry(line.key, index, at)
+                    if (startsPart(line.key, found)) {
+                        if (seen.add(line.text)) {
+                            out += Entry(line.key, index, at)
+                            if (out.size >= MAX_CANDIDATES) return
+                        }
+                        break
+                    }
                     found = line.key.indexOf(key, startIndex = found + 1)
                 }
             }
         }
-        return null
     }
 
     /** Line [line] of the source at [source] as a hit, which goes in after [lead]. */
@@ -222,6 +289,7 @@ class NoteLines private constructor(
         replaceSpan: Int = 0,
         lead: String = "",
         short: Boolean,
+        next: Skip? = null,
     ): Hit {
         val from = sources[source]
         val text = from.lines[line].text
@@ -233,6 +301,7 @@ class NoteLines private constructor(
             insert = lead + text,
             spot = Spot(from, line, canPick = NoteLineExtra.PICK_LINE in extras),
             short = short,
+            next = next,
         )
     }
 
@@ -357,9 +426,6 @@ class NoteLines private constructor(
         return low
     }
 
-    private fun before(a: Entry, b: Entry): Boolean =
-        a.source < b.source || (a.source == b.source && a.line < b.line)
-
     /**
      * Whether [key] is enough to raise the chip: [MIN_CHARS] and two words, or
      * with [loose] what the user lets do. A space between two words counts as
@@ -378,14 +444,26 @@ class NoteLines private constructor(
         /** The same with [NoteLineExtra.SHORT_START]. */
         const val SHORT_CHARS = 8
 
-        /** Lines read across all the notes and clips, the first ones first. */
+        /** Lines read across all the notes, the first ones first. */
         const val MAX_LINES = 60_000
+
+        /**
+         * Lines read across all the clips, the first ones first: a limit of
+         * their own, so a lot of notes cannot leave an old clip out (#1099).
+         */
+        const val MAX_CLIP_LINES = 30_000
 
         /** Lines starting with the same words looked at before the first note's is taken. */
         private const val MAX_SCAN = 256
 
-        /** Characters of the lines looked through for words further in, the first lines first. */
+        /** Characters of the notes' lines looked through for words further in, the first lines first. */
         private const val MAX_INNER_CHARS = 2_000_000
+
+        /** The same for the clips' lines, counted apart from the notes'. */
+        private const val MAX_INNER_CLIP_CHARS = 1_000_000
+
+        /** Lines one start can step through on the chip, the first included. */
+        private const val MAX_CANDIDATES = 16
 
         /**
          * Whether a word of [key] starts at [at], or a part of one: the first
@@ -421,14 +499,22 @@ class NoteLines private constructor(
             val ends = marks.filterNot { it.isWhitespace() }
             val sources = ArrayList<Source>()
             val entries = ArrayList<Entry>()
+            // The notes and the clips each up to a limit of their own.
+            var noteLines = 0
+            var clipLines = 0
             for (text in texts) {
-                if (entries.size >= MAX_LINES) break
+                val cap = if (text.clip) MAX_CLIP_LINES else MAX_LINES
+                if ((if (text.clip) clipLines else noteLines) >= cap) continue
                 val lines = linesOf(text.body, ends)
                 if (lines.isEmpty()) continue
                 val source = sources.size
                 sources += Source(text.name, text.id, text.clip, text.body.takeIf { text.clip }, lines)
                 lines.forEachIndexed { index, line ->
-                    if (entries.size < MAX_LINES) entries += Entry(line.key, source, index)
+                    val taken = if (text.clip) clipLines else noteLines
+                    if (taken < cap) {
+                        entries += Entry(line.key, source, index)
+                        if (text.clip) clipLines++ else noteLines++
+                    }
                 }
             }
             entries.sortWith(compareBy<Entry>({ it.key }, { it.source }, { it.line }))
