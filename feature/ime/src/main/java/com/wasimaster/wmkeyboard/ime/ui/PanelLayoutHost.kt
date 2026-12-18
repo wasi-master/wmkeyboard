@@ -480,11 +480,17 @@ private fun ClipboardSearchPage(
     // row is hidden too (see KeyboardBody), so the panel absorbs its
     // height the way the emoji panel's search mode does, less the row the
     // query's own suggestion strip takes below the panel (#161).
-    val size = panelOverKeysSize(
-        state,
-        wanted = ClipboardSearchHeight + topBarHeight(state.settings) - captureStripHeight(state),
-        floor = FullBleedHeaderHeight,
-    )
+    // Stacked over the keys (#414) the history was already this short panel
+    // with the keys under it, and the search keeps its height (#612): less
+    // the query's strip, as the stacked history's own sizing does, and less
+    // the rows the search leaves on screen that the stacked panel hid. It took
+    // the search's own height before, and the keyboard shrank on the tap.
+    val wanted = if (clipboardStacked(state)) {
+        ClipStackedHeight - captureStripHeight(state) - clipboardSearchKeptRows(state)
+    } else {
+        ClipboardSearchHeight + topBarHeight(state.settings) - captureStripHeight(state)
+    }
+    val size = panelOverKeysSize(state, wanted = wanted, floor = FullBleedHeaderHeight)
     Column(modifier = size.probe.fillMaxWidth().height(size.height)) {
         size.bar?.invoke()
         ClipboardSearchPanel(

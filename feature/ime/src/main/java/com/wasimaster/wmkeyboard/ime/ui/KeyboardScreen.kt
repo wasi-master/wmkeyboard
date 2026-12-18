@@ -17539,6 +17539,25 @@ internal fun fullBleedHiddenRows(
             )
 
 /**
+ * The rows a clipboard search leaves on screen around the keys: the emoji,
+ * symbol, fancy-text and dictionary rows, the second toolbar and a sticker
+ * row kept steady, each by the gate the body draws it by. Stacked over the
+ * keys (#414) the clipboard hides them all, so its search page takes their
+ * height out of its own and focusing the search box leaves the keyboard's
+ * height as it was (#612). Zero while the panel is full-bleed, which hides
+ * them anyway.
+ */
+internal fun clipboardSearchKeptRows(state: KeyboardUiState): Dp {
+    if (barFullBleed(state)) return 0.dp
+    return (if (emojiRowVisible(state)) EmojiBarHeight else 0.dp) +
+        (if (symbolRowVisible(state)) symbolRowHeight(state.settings.rows) else 0.dp) +
+        (if (fancyStyleFor(state) != null) FancyRowHeight else 0.dp) +
+        (if (state.settings.rows.dictionaryBarEnabled) DictionaryRowHeight else 0.dp) +
+        (if (secondToolbarShown(state)) secondToolbarHeight(state.settings) else 0.dp) +
+        (if (stickerRowHeld(state)) StickerTrayHeight else 0.dp)
+}
+
+/**
  * Whether the bar row is drawn at all, panels aside: the toolbar switched off
  * takes the strip with it, unless the strip is all a physical keyboard's
  * candidates have (#419), or its tool put it up (#413). The body's own gate,
