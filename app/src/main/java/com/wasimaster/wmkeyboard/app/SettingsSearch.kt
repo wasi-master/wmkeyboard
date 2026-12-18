@@ -4297,7 +4297,13 @@ private fun SearchStrings.todoRows(): List<SettingsSearchEntry> {
 private fun SearchStrings.topBarRows(): List<SettingsSearchEntry> = TopBarButton.entries.map { button ->
     val (title, subtitle) = topBarButtonText(button)
     entry(title, subtitle, R.string.top_bar_screen_title, TOP_BAR_ROUTE, screenParent = R.string.home_about_title)
-}
+} + entry(
+    R.string.top_bar_page_undo_title,
+    R.string.top_bar_page_undo_subtitle,
+    R.string.top_bar_screen_title,
+    TOP_BAR_ROUTE,
+    screenParent = R.string.home_about_title,
+)
 
 private fun SearchStrings.storageRows(): List<SettingsSearchEntry> {
     fun row(@StringRes title: Int, @StringRes subtitle: Int) =

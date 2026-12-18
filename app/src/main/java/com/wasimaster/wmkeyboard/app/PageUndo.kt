@@ -8,18 +8,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.History
+import com.wasimaster.wmkeyboard.core.settings.AppUiSettings
 import com.wasimaster.wmkeyboard.core.settings.SettingsHistory
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.undoable
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.core.util.safeQuantityString
 import kotlinx.coroutines.launch
+
+/**
+ * About › Top bar buttons › Undo on each page ([AppUiSettings.pageUndoButton]):
+ * whether [PageUndoButton] is drawn at all (#1568).
+ */
+internal val LocalPageUndoButton = compositionLocalOf { true }
 
 /** The settings store, for the furniture every screen's frame draws. Null outside the nav host. */
 internal val LocalSettingsRepository = staticCompositionLocalOf<SettingsRepository?> { null }
@@ -47,6 +55,9 @@ internal fun PageUndoButton() {
         SettingsHistory.currentPage = page
         onPauseOrDispose { if (SettingsHistory.currentPage == page) SettingsHistory.currentPage = null }
     }
+    // Turned off (#1568): the changes still carry their page, so turning it
+    // back on finds this visit's.
+    if (!LocalPageUndoButton.current) return
     LaunchedEffect(history) { history.load() }
     val batches by history.batches.collectAsStateWithLifecycle()
     // Above the early return: the bar's redo runs after the button has gone.

@@ -32,6 +32,9 @@
     <string name="top_bar_force_restart_not_running">The keyboard is not running, so there is nothing to restart. It starts fresh the next time you type.</string>
     <string name="top_bar_search_title">Search</string>
     <string name="top_bar_search_subtitle">Search every setting</string>
+    <string name="top_bar_page_undo_title">Undo on each page</string>
+    <string name="top_bar_page_undo_subtitle">A history button that appears once you change something on a page</string>
+    <string name="top_bar_page_undo_info">Once you change something on a settings page, a history button appears in its top bar, beside the star. It puts the page back the way it was when you opened it, taking back each change made while the page was in front. It is not one of the buttons above: it only shows after a change, and only for that page. Turn this off and it never appears. The changes are still kept in the change history, so you can still undo them under Backup and restore, Undo and restore points.</string>
 
     <!-- Screen reader label for the hold on the Undo button. -->
     <string name="top_bar_undo_more_desc">More ways to undo</string>

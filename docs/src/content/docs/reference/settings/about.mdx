@@ -123,6 +123,8 @@ Every settings page has search and the favourites star in its top bar. This page
 - **Force restart** restarts the keyboard, after asking. The keyboard first saves the words it learnt and your clipboard, then stops, and starts fresh the next time you type. The settings app shares its process, so it closes too. If the keyboard is not running, the button says so and does nothing.
 - **Search** is the search button the bar always had. Turn it off to give its room back.
 
+Under the list, **Undo on each page** (on by default) is a different kind of button. Once you change something on a settings page, a history button appears in that page's top bar, beside the star, and puts the page back the way it was when you opened it. It only shows after a change, and only for that page, which is why it can turn up even with every switch above off. Turn **Undo on each page** off and it never appears. Your changes are still kept in the change history either way. See [Undo and restore points](/reference/settings/backup/#undo-and-restore-points).
+
 Undo, Redo and the 10-minute undo work from the change history, so they need **Keep a change history** on, under <SettingsPath path="Data / Backup & restore / Undo and restore points" />, which it is unless you turned it off. A greyed-out button has nothing to do right now, and pressing it says so. A change made from the keyboard or while the app was closed has no page to go to, so it is undone where you are.
 
 Buttons that do not fit sit behind a **More buttons** menu at the left end of the bar, with their names, so search and the star always stay on screen. On a narrow screen a long page title has less room in the collapsed bar with several buttons on. When there is no room for it at all, it fades out as the page scrolls.
@@ -388,6 +390,7 @@ There are only five switches and two pickers in this whole tree, besides the Top
 | Settings home | Toggle | Off |
 | Force restart | Toggle | Off |
 | Search | Toggle | On |
+| Undo on each page | Toggle | On |
 
 <SettingsPath path="About / Documentation" />
 

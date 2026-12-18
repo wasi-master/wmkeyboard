@@ -9303,6 +9303,13 @@ data class AppUiSettings(
      */
     val favouritesButton: Boolean = true,
     /**
+     * Whether a settings page's top bar grows its own undo button once
+     * something was changed on it (#1242), which puts the page back the way it
+     * was when it was opened. On, as it has been since it came; off leaves the
+     * bar to the buttons [topBarButtons] turns on (#1568).
+     */
+    val pageUndoButton: Boolean = true,
+    /**
      * A picture for a theme, a sticker or anything else in the settings app
      * is picked from an app the user chooses each time, such as a file
      * manager that shows file names (#1619). Off, Android's photo picker.
@@ -9995,6 +10002,12 @@ data class ClipboardSettings(
      * press opens it. Off by default.
      */
     val pinnedFolders: Boolean = false,
+    /**
+     * What goes between a clip being collected into and each copy added to it
+     * (#1312, #612): a new line by default, as before; a space, a comma and
+     * the rest of [ClipCollectJoiners] keep the clip on one line.
+     */
+    val collectJoiner: String = "\n",
     /** The button at the end of each clip's bottom row (#612); see [ClipCardShortcut]. */
     val cardShortcut: ClipCardShortcut = ClipCardShortcut.EDITED_MARK,
     /**
@@ -10426,6 +10439,12 @@ data class ClipboardSettings(
 
 /** The most recent copies [ClipboardSettings.recentChips] may put on the strip. */
 const val ClipRecentChipsMax: Int = 5
+
+/**
+ * What [ClipboardSettings.collectJoiner] may be (#612), in the order the
+ * setting lists them: a new line, a space, a comma, a semicolon, a bar, a tab.
+ */
+val ClipCollectJoiners: List<String> = listOf("\n", " ", ", ", "; ", " | ", "\t")
 
 /**
  * The longest clip [ClipboardSettings.typeOutPastes] types out character by
@@ -15022,6 +15041,7 @@ class SettingsRepository(private val context: Context) {
         private val SETTINGS_SETTING_LINKS = stringPreferencesKey("settings_setting_links")
         private val SETTINGS_FAVOURITES = stringPreferencesKey("settings_favourites")
         private val SETTINGS_FAVOURITES_BUTTON = booleanPreferencesKey("settings_favourites_button")
+        private val SETTINGS_PAGE_UNDO_BUTTON = booleanPreferencesKey("settings_page_undo_button")
         private val SETTINGS_PICK_PICTURES_WITH_APPS = booleanPreferencesKey("settings_pick_pictures_with_apps")
         private val SETTINGS_SPLIT_TOOL_PANELS = booleanPreferencesKey("settings_split_tool_panels")
         private val SETTINGS_DEPTH = stringPreferencesKey("settings_depth")
@@ -15211,6 +15231,7 @@ class SettingsRepository(private val context: Context) {
         private val CLIPBOARD_COMBINE_DELETE = booleanPreferencesKey("clipboard_combine_delete_originals")
         private val CLIPBOARD_PINNED_IN_PLACE = booleanPreferencesKey("clipboard_pinned_in_place")
         private val CLIPBOARD_PINNED_FOLDERS = booleanPreferencesKey("clipboard_pinned_folders")
+        private val CLIPBOARD_COLLECT_JOINER = stringPreferencesKey("clipboard_collect_joiner")
         private val CLIPBOARD_CARD_SHORTCUT = stringPreferencesKey("clipboard_card_shortcut")
         private val CLIPBOARD_HOLD_ACTIONS = stringPreferencesKey("clipboard_hold_actions")
         private val CLIPBOARD_HOLD_PASTE = booleanPreferencesKey("clipboard_hold_paste")
@@ -17526,6 +17547,7 @@ class SettingsRepository(private val context: Context) {
                 ?.split('\n')?.filter { it.isNotEmpty() }
                 ?: defaults.appUi.settingsFavourites,
             favouritesButton = p[SETTINGS_FAVOURITES_BUTTON] ?: defaults.appUi.favouritesButton,
+            pageUndoButton = p[SETTINGS_PAGE_UNDO_BUTTON] ?: defaults.appUi.pageUndoButton,
             pickPicturesWithApps = p[SETTINGS_PICK_PICTURES_WITH_APPS] ?: defaults.appUi.pickPicturesWithApps,
             settingsDepth = p[SETTINGS_DEPTH]
                 ?.let { runCatching { SettingsDepth.valueOf(it) }.getOrNull() }
@@ -17757,6 +17779,7 @@ class SettingsRepository(private val context: Context) {
             searchAllClipboards = p[CLIPBOARD_SEARCH_ALL] ?: defaults.clipboard.searchAllClipboards,
             pinnedInPlace = p[CLIPBOARD_PINNED_IN_PLACE] ?: defaults.clipboard.pinnedInPlace,
             pinnedFolders = p[CLIPBOARD_PINNED_FOLDERS] ?: defaults.clipboard.pinnedFolders,
+            collectJoiner = p[CLIPBOARD_COLLECT_JOINER]?.takeIf { it in ClipCollectJoiners } ?: defaults.clipboard.collectJoiner,
             cardShortcut = p[CLIPBOARD_CARD_SHORTCUT]
                 ?.let { runCatching { ClipCardShortcut.valueOf(it) }.getOrNull() }
                 ?: defaults.clipboard.cardShortcut,
@@ -28984,6 +29007,10 @@ class SettingsRepository(private val context: Context) {
     suspend fun setFavouritesButton(value: Boolean) =
         editPrefs { it[SETTINGS_FAVOURITES_BUTTON] = value }
 
+    /** See [AppUiSettings.pageUndoButton]. */
+    suspend fun setPageUndoButton(value: Boolean) =
+        editPrefs { it[SETTINGS_PAGE_UNDO_BUTTON] = value }
+
     /** See [AppUiSettings.pickPicturesWithApps]. */
     suspend fun setPickPicturesWithApps(value: Boolean) =
         editPrefs { it[SETTINGS_PICK_PICTURES_WITH_APPS] = value }
@@ -29703,6 +29730,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setClipboardPinnedInPlace(value: Boolean) =
         editPrefs { it[CLIPBOARD_PINNED_IN_PLACE] = value }
+
+    suspend fun setClipboardCollectJoiner(value: String) =
+        editPrefs { it[CLIPBOARD_COLLECT_JOINER] = value }
 
     suspend fun setClipboardPinnedFolders(value: Boolean) =
         editPrefs { it[CLIPBOARD_PINNED_FOLDERS] = value }

@@ -615,6 +615,17 @@ internal fun TopBarButtonsSettings(repository: SettingsRepository, settings: Liv
                 ) { on -> scope.launch { repository.setTopBarButton(button, on) } }
             }
         }
+        // Not one of the bar's own buttons: it comes and goes with the page's
+        // changes. On unless turned off, as it was before it had a switch.
+        item(key = "page_undo") {
+            ToggleSetting(
+                R.string.top_bar_page_undo_title,
+                stringResource(R.string.top_bar_page_undo_subtitle),
+                settings.watch { it.appUi.pageUndoButton },
+                info = stringResource(R.string.top_bar_page_undo_info),
+                default = SettingsDefaults.appUi.pageUndoButton,
+            ) { on -> scope.launch { repository.setPageUndoButton(on) } }
+        }
     }
 }
 
