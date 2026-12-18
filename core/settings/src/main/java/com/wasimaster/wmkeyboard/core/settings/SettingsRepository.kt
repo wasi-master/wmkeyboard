@@ -10064,6 +10064,11 @@ data class ClipboardSettings(
     /** The button at the end of each clip's bottom row (#612); see [ClipCardShortcut]. */
     val cardShortcut: ClipCardShortcut = ClipCardShortcut.EDITED_MARK,
     /**
+     * A View button on every picture's card (#612), which opens it full
+     * screen, beside [cardShortcut]'s on text clips. Off by default.
+     */
+    val imageViewButton: Boolean = false,
+    /**
      * The order of the icons under a held text clip (#1094), first at the
      * start of the row. The default is the order they always had.
      */
@@ -15334,6 +15339,7 @@ class SettingsRepository(private val context: Context) {
         private val CLIPBOARD_PINNED_FOLDERS = booleanPreferencesKey("clipboard_pinned_folders")
         private val CLIPBOARD_COLLECT_JOINER = stringPreferencesKey("clipboard_collect_joiner")
         private val CLIPBOARD_CARD_SHORTCUT = stringPreferencesKey("clipboard_card_shortcut")
+        private val CLIPBOARD_IMAGE_VIEW_BUTTON = booleanPreferencesKey("clipboard_image_view_button")
         private val CLIPBOARD_HOLD_ACTIONS = stringPreferencesKey("clipboard_hold_actions")
         private val CLIPBOARD_HOLD_PASTE = booleanPreferencesKey("clipboard_hold_paste")
         private val CLIPBOARD_HOLD_HIDDEN = stringPreferencesKey("clipboard_hold_hidden")
@@ -17891,6 +17897,7 @@ class SettingsRepository(private val context: Context) {
             cardShortcut = p[CLIPBOARD_CARD_SHORTCUT]
                 ?.let { runCatching { ClipCardShortcut.valueOf(it) }.getOrNull() }
                 ?: defaults.clipboard.cardShortcut,
+            imageViewButton = p[CLIPBOARD_IMAGE_VIEW_BUTTON] ?: defaults.clipboard.imageViewButton,
             holdActions = ClipHoldAction.orderOf(p[CLIPBOARD_HOLD_ACTIONS]),
             holdPaste = p[CLIPBOARD_HOLD_PASTE] ?: defaults.clipboard.holdPaste,
             holdHidden = p[CLIPBOARD_HOLD_HIDDEN]?.let { ClipHoldAction.hiddenOf(it) } ?: defaults.clipboard.holdHidden,
@@ -29877,6 +29884,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setClipboardCardShortcut(value: ClipCardShortcut) =
         editPrefs { it[CLIPBOARD_CARD_SHORTCUT] = value.name }
+
+    suspend fun setClipboardImageViewButton(value: Boolean) =
+        editPrefs { it[CLIPBOARD_IMAGE_VIEW_BUTTON] = value }
 
     suspend fun setClipboardHoldActions(value: List<ClipHoldAction>) =
         editPrefs { it[CLIPBOARD_HOLD_ACTIONS] = value.joinToString(",") { action -> action.name } }

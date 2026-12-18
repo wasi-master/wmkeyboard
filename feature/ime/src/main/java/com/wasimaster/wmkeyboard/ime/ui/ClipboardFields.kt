@@ -97,6 +97,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.GridView
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PushPin
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ViewAgenda
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ExpandLess
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Visibility
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ExpandMore
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.UnfoldLess
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.UnfoldMore
@@ -3329,6 +3330,7 @@ private fun ClipboardHistory(
                     }
                 } else null,
                 shortcut = shortcut,
+                imageView = clipboard.imageViewButton,
                 // The ones the user turned off leave the row (#970).
                 holdActions = clipboard.holdActions.filterNot { it in clipboard.holdHidden },
                 holdPaste = clipboard.holdPaste,
@@ -3799,6 +3801,8 @@ private class ClipHold(
     val onKeepOnly: (() -> Unit)? = null,
     /** The button at the end of the clip's bottom row (#612). */
     val shortcut: ClipCardShortcut = ClipCardShortcut.EDITED_MARK,
+    /** A View button on a picture's card (#612). */
+    val imageView: Boolean = false,
     /** The order of the hold popup's icons under a text clip (#1094). */
     val holdActions: List<ClipHoldAction> = ClipHoldAction.entries,
     /** The hold popup's Paste button is shown (#1094). */
@@ -4643,13 +4647,17 @@ private fun ClipActions(item: ClipItem, hold: ClipHold, callbacks: ClipboardFiel
 }
 
 /** Whether [item] shows a shortcut, by the setting (#612): only where it has something to do. */
-private fun clipShortcut(item: ClipItem, hold: ClipHold): Boolean = when (hold.shortcut) {
+private fun clipShortcut(item: ClipItem, hold: ClipHold): Boolean = clipViewShortcut(item, hold) || when (hold.shortcut) {
     ClipCardShortcut.EDITED_MARK -> item.editedAt != null
     ClipCardShortcut.NONE -> false
     ClipCardShortcut.EDIT -> item.clipEditable && hold.picked == null
     ClipCardShortcut.SELECT -> hold.picked == null && !item.isNote
     ClipCardShortcut.QR -> clipQrable(item) && hold.picked == null
 }
+
+/** A picture's own shortcut (#612), View, which takes the place of the text clips' one on it. */
+private fun clipViewShortcut(item: ClipItem, hold: ClipHold): Boolean =
+    hold.imageView && item.kind == ClipKind.IMAGE && hold.picked == null
 
 /** Whether [item] can be shown as a QR code (#766): text the panel shows, so not a secret's. */
 private fun clipQrable(item: ClipItem): Boolean = item.kind.isTextual && !item.sensitive && item.text.isNotBlank()
@@ -4659,6 +4667,12 @@ private fun clipQrable(item: ClipItem): Boolean = item.kind.isTextual && !item.s
 private fun ClipShortcutButton(item: ClipItem, hold: ClipHold, callbacks: ClipboardFieldCallbacks) {
     // The glyph alone, the edited mark's size (#612): in a circle it was
     // twice the mark's height, and switching between the two moved the card.
+    if (clipViewShortcut(item, hold)) {
+        ClipShortcutGlyph(Icons.Outlined.Visibility, stringResource(R.string.ime_clip_view_image)) {
+            callbacks.actions.onViewImage(item)
+        }
+        return
+    }
     when (hold.shortcut) {
         ClipCardShortcut.EDIT -> ClipShortcutGlyph(Icons.Outlined.Edit, stringResource(R.string.ime_clip_edit)) {
             callbacks.actions.onEdit(item)

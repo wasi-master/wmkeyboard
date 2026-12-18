@@ -1960,6 +1960,7 @@ private fun SearchStrings.clipboardRows(): List<SettingsSearchEntry> {
         row(R.string.clipboard_outline_pinned_title, R.string.clipboard_outline_pinned_subtitle),
         row(R.string.clipboard_card_buttons_title, R.string.clipboard_card_buttons_subtitle),
         row(R.string.clipboard_card_shortcut_title, R.string.clipboard_card_shortcut_subtitle),
+        row(R.string.clipboard_image_view_button_title, R.string.clipboard_image_view_button_subtitle),
         row(R.string.clipboard_hold_order_title),
         row(R.string.clipboard_hold_shown_title, R.string.clipboard_hold_shown_subtitle),
         row(R.string.clipboard_hold_paste_title, R.string.clipboard_hold_paste_subtitle),

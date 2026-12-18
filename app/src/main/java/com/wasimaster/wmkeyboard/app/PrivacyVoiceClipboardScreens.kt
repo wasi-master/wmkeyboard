@@ -1221,6 +1221,16 @@ internal fun ClipboardSettings(
                 default = SettingsDefaults.clipboard.cardShortcut,
             ) { scope.launch { repository.setClipboardCardShortcut(it) } }
         }
+        // #612: a picture's own shortcut, beside the text clips' one.
+        item {
+            ToggleSetting(
+                R.string.clipboard_image_view_button_title,
+                stringResource(R.string.clipboard_image_view_button_subtitle),
+                settings.watch { it.clipboard.imageViewButton },
+                info = stringResource(R.string.clipboard_image_view_button_info),
+                default = SettingsDefaults.clipboard.imageViewButton,
+            ) { scope.launch { repository.setClipboardImageViewButton(it) } }
+        }
         // Issue #1094: the icons under a held clip, in the order a thumb wants.
         item(level = SettingLevel.ADVANCED) {
             val labels = clipHoldActionLabels()

@@ -104,6 +104,9 @@
     <string name="clipboard_pinned_in_place_subtitle">Pinned clips stay among the others instead of moving to the top or the end</string>
     <string name="clipboard_pinned_in_place_info">A pinned clip keeps its pin, so it never expires, but it stays where it was copied in the history, the way SwiftKey shows pins. With this setting on, Pinned entries last and the Pinned and unpinned tabs have no effect. This setting is off by default.</string>
     <string name="clipboard_card_shortcut_title">Clip shortcut button</string>
+    <string name="clipboard_image_view_button_title">View button on pictures</string>
+    <string name="clipboard_image_view_button_subtitle">An eye on each picture\'s card that opens it full screen</string>
+    <string name="clipboard_image_view_button_info">Puts a View button on every picture in the clipboard, where Clip shortcut button puts its button on a text clip, so a picture opens full screen without pressing and holding it first. From there you can swipe to the other pictures. It takes the place of the shortcut on pictures only; text clips keep theirs. This setting is off by default.</string>
     <string name="clipboard_card_shortcut_subtitle">What the small button at the end of a clip does</string>
     <string name="clipboard_card_shortcut_info">Edited mark shows a pencil on a clip you edited, and does nothing when pressed. Nothing hides it. Edit puts an edit button on every clip you can edit, so you do not have to press and hold the clip first. Select starts selecting clips with that one, for Combine, Tidy or Delete. QR code puts a QR button on every text clip, which opens the QR code tool on the clip\'s text, ready to send as a picture. Edited mark is the default.</string>
     <string name="clipboard_hold_order_title">Order of a held clip\'s buttons</string>
