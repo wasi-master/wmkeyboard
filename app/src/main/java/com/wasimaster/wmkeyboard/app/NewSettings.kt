@@ -5,6 +5,9 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,9 +45,12 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
 import com.wasimaster.wmkeyboard.core.ui.stringResource
@@ -171,6 +177,15 @@ internal object NewSettings {
     var skipHidden: Boolean by mutableStateOf(false)
         private set
 
+    /**
+     * True while the page in front was opened by a step of the walk and the
+     * walk steps over hidden rows ([skipHidden]). Such a page leaves its
+     * hidden rows hidden on arrival rather than greying them in, so that
+     * [peekHiddenRows] finds the one the walk points at and the walk moves on.
+     */
+    val walkSkipsHidden: Boolean
+        get() = skipHidden && at >= 0 && SettingsHighlight.centre && SettingsHighlight.target == entries.getOrNull(at)?.titleRes
+
     /** Bumped each time the screen the walk opened finds its row hidden and asks to step on. */
     var skipAsked: Int by mutableIntStateOf(0)
         private set
@@ -229,8 +244,19 @@ internal object NewSettings {
     var notesDue: Boolean by mutableStateOf(false)
         private set
 
-    /** The notes have been shown, or put away: not again until the next update. */
+    /**
+     * The notes were opened another way this launch, from the "Updated to"
+     * notification, before or after [load] worked out that they were due:
+     * [load] must not open them a second time.
+     */
+    private var notesTaken = false
+
+    /**
+     * The notes have been shown, or put away, or opened from the "Updated to"
+     * notification: not again until the next update.
+     */
     fun notesShown(context: Context) {
+        notesTaken = true
         notesDue = false
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(KEY_NOTES_DUE, -1L).apply()
     }
@@ -269,8 +295,9 @@ internal object NewSettings {
             // Nothing known is a first install, or a version from before this
             // existed: no way to tell what is new, so nothing is.
             val added = if (known.isNullOrEmpty()) emptySet() else keyed.keys - known
-            // An update, not a first install: its notes are due (#730).
-            if (!known.isNullOrEmpty()) prefs.edit().putLong(KEY_NOTES_DUE, version).apply()
+            // An update, not a first install: its notes are due (#730),
+            // unless the notification already opened them.
+            if (!known.isNullOrEmpty() && !notesTaken) prefs.edit().putLong(KEY_NOTES_DUE, version).apply()
             last = added.ifEmpty { prefs.getStringSet(KEY_LAST, null).orEmpty() }
             fresh = added
             prefs.edit()
@@ -282,7 +309,7 @@ internal object NewSettings {
                 .putStringSet(KEY_SEEN, emptySet())
                 .apply()
         }
-        notesDue = prefs.getLong(KEY_NOTES_DUE, -1L) == version && prefs.getBoolean(KEY_SHOW_NOTES, true)
+        notesDue = !notesTaken && prefs.getLong(KEY_NOTES_DUE, -1L) == version && prefs.getBoolean(KEY_SHOW_NOTES, true)
         skipHidden = prefs.getBoolean(KEY_SKIP_HIDDEN, false)
         lastKeys = last
         lastAdded = keyed.filterKeys { it in last }.values.distinctBy { it.titleRes }
@@ -455,10 +482,16 @@ internal fun NewSettingsBar(onOpen: (SettingsSearchEntry) -> Unit, modifier: Mod
     DisposableEffect(Unit) { onDispose { NewSettings.barHeight = 0 } }
     // Standing on a docked foot, which has already cleared the system bar.
     val onFoot = NewSettings.footHeight > 0
+    // Typing into a field on the page, such as Key press › Currency keys:
+    // the window ends at the keyboard, the field is scrolled to just above
+    // it, and the bar sat on top of the field (#1112). It steps aside until
+    // the keyboard goes. The keyboard test's field is a docked foot, which
+    // the bar stands on instead.
+    val typing = !onFoot && keyboardUpOverPage()
     Surface(
         modifier = modifier
             .onSizeChanged { NewSettings.barHeight = it.height }
-            .standsOnFoot()
+            .standsOnFoot(away = typing)
             .then(if (onFoot) Modifier else Modifier.navigationBarsPadding())
             .padding(16.dp)
             .widthIn(max = 480.dp),
@@ -565,15 +598,29 @@ internal fun NewSettingsBar(onOpen: (SettingsSearchEntry) -> Unit, modifier: Mod
  * Lifts the bar onto [NewSettings.footHeight], read in layout so a keyboard
  * sliding up under the foot moves the bar without recomposing it. Where that
  * would leave the page less room than the bar itself takes (a phone on its
- * side with the keyboard up), the bar steps out of the way until the foot goes.
+ * side with the keyboard up), the bar steps out of the way until the foot goes;
+ * so it does while [away].
  */
-private fun Modifier.standsOnFoot(): Modifier = layout { measurable, constraints ->
+private fun Modifier.standsOnFoot(away: Boolean = false): Modifier = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints)
     val foot = NewSettings.footHeight
-    val crowded = foot > 0 && constraints.hasBoundedHeight && constraints.maxHeight - foot < placeable.height * 2
+    val crowded = away || (foot > 0 && constraints.hasBoundedHeight && constraints.maxHeight - foot < placeable.height * 2)
     layout(placeable.width, if (crowded) 0 else placeable.height) {
         if (!crowded) placeable.place(0, -foot)
     }
+}
+
+/**
+ * Whether a keyboard is up over the settings page, by Compose's insets and the
+ * window's own both: Compose's flag alone has been seen to stay up after the
+ * keyboard went (#1304), which would have kept the bar away for good.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun keyboardUpOverPage(): Boolean {
+    if (!WindowInsets.isImeVisible) return false
+    val window = ViewCompat.getRootWindowInsets(LocalView.current) ?: return true
+    return window.isVisible(WindowInsetsCompat.Type.ime())
 }
 
 /**

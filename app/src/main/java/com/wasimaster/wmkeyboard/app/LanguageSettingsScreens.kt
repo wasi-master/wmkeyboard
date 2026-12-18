@@ -1601,15 +1601,21 @@ internal fun LanguageDetailScreen(
                     ) { scope.launch { repository.setRawKeysChip(langId, it) } }
                 }
             }
-            // The `;` key moves on the two layouts as they ship. A layout of
-            // the user's own that types through Khipro has its keys where the
-            // editor put them, so alone it gets no row.
-            val khiproGrid = settings.watch { s ->
-                BuiltInLayouts.KHIPRO_ID in s.enabledLayoutIds || BuiltInLayouts.KHIPRO_DARK_ID in s.enabledLayoutIds
-            }
-            if (khiproGrid) KhiproKeysGroup(settings, repository, scope)
             KhiproSpecsGroup()
         }
+    }
+
+    // The `;` key moves on the two Khipro layouts as they ship. A layout of
+    // the user's own that types through Khipro has its keys where the editor
+    // put them, so alone it does not show the row. Composed on Bengali's page
+    // whatever is turned on, and shown while one of the two is (#1112): a row
+    // left out with an `if` was one that Show switched-off settings could not
+    // grey in and the new settings walk could not find.
+    if (langId == "bn") {
+        val khiproGrid = settings.watch { s ->
+            BuiltInLayouts.KHIPRO_ID in s.enabledLayoutIds || BuiltInLayouts.KHIPRO_DARK_ID in s.enabledLayoutIds
+        }
+        KhiproKeysGroup(khiproGrid, settings, repository, scope)
     }
 
     // Numerals are per language: Arabic can type ٠-٩ while English beside it
@@ -1748,19 +1754,19 @@ internal fun LanguageDetailScreen(
                     default = SettingsDefaults.suggestionStrip.bengaliAnsiAllowed,
                 ) { scope.launch { repository.setBengaliAnsiAllowed(it) } }
             }
-            if (ansiAllowed) {
-                item {
-                    ChoiceSetting(
-                        R.string.languages_ansi_version_title,
-                        subtitle = stringResource(R.string.languages_ansi_version_subtitle),
-                        info = stringResource(R.string.languages_ansi_version_info),
-                        options = BijoyAnsi.Version.entries.map {
-                            it.number to stringResource(R.string.languages_ansi_version_option, it.number)
-                        },
-                        selected = BijoyAnsi.Version.of(settings.watch { it.suggestionStrip.bengaliAnsiVersion }).number,
-                        default = SettingsDefaults.suggestionStrip.bengaliAnsiVersion,
-                    ) { scope.launch { repository.setBengaliAnsiVersion(it) } }
-                }
+            // Waits on the switch above like any dependent row, rather than
+            // being left out, so Show switched-off settings can grey it in (#1112).
+            item(visible = ansiAllowed) {
+                ChoiceSetting(
+                    R.string.languages_ansi_version_title,
+                    subtitle = stringResource(R.string.languages_ansi_version_subtitle),
+                    info = stringResource(R.string.languages_ansi_version_info),
+                    options = BijoyAnsi.Version.entries.map {
+                        it.number to stringResource(R.string.languages_ansi_version_option, it.number)
+                    },
+                    selected = BijoyAnsi.Version.of(settings.watch { it.suggestionStrip.bengaliAnsiVersion }).number,
+                    default = SettingsDefaults.suggestionStrip.bengaliAnsiVersion,
+                ) { scope.launch { repository.setBengaliAnsiVersion(it) } }
             }
         }
     }
@@ -1834,16 +1840,15 @@ internal fun LanguageDetailScreen(
                     default = SettingsDefaults.suggestionStrip.burmeseZawgyiAllowed,
                 ) { scope.launch { repository.setBurmeseZawgyiAllowed(it) } }
             }
-            if (zawgyiAllowed) {
-                item(level = SettingLevel.ADVANCED) {
-                    ToggleSetting(
-                        R.string.languages_zawgyi_key_font_title,
-                        stringResource(R.string.languages_zawgyi_key_font_subtitle),
-                        settings.watch { it.suggestionStrip.burmeseUnicodeKeyFont },
-                        info = stringResource(R.string.languages_zawgyi_key_font_info),
-                        default = SettingsDefaults.suggestionStrip.burmeseUnicodeKeyFont,
-                    ) { scope.launch { repository.setBurmeseUnicodeKeyFont(it) } }
-                }
+            // A dependent row, not one left out (#1112); see the ANSI version.
+            item(visible = zawgyiAllowed, level = SettingLevel.ADVANCED) {
+                ToggleSetting(
+                    R.string.languages_zawgyi_key_font_title,
+                    stringResource(R.string.languages_zawgyi_key_font_subtitle),
+                    settings.watch { it.suggestionStrip.burmeseUnicodeKeyFont },
+                    info = stringResource(R.string.languages_zawgyi_key_font_info),
+                    default = SettingsDefaults.suggestionStrip.burmeseUnicodeKeyFont,
+                ) { scope.launch { repository.setBurmeseUnicodeKeyFont(it) } }
             }
         }
     }
@@ -2810,11 +2815,14 @@ private fun AvroDictionaryRow() {
     }
 }
 
-/** Where the `;` key sits on Khipro Classic and Khipro Dark (#1794), one setting for both. */
+/**
+ * Where the `;` key sits on Khipro Classic and Khipro Dark (#1794), one setting
+ * for both, shown while [shown]: one of the two is turned on.
+ */
 @Composable
-private fun KhiproKeysGroup(settings: LiveSettings, repository: SettingsRepository, scope: CoroutineScope) {
+private fun KhiproKeysGroup(shown: Boolean, settings: LiveSettings, repository: SettingsRepository, scope: CoroutineScope) {
     SettingsGroup(stringResource(R.string.languages_khipro_keys_group)) {
-        item(level = SettingLevel.STANDARD) {
+        item(visible = shown, level = SettingLevel.STANDARD) {
             ChoiceSetting(
                 R.string.languages_khipro_semicolon_title,
                 subtitle = stringResource(R.string.languages_khipro_semicolon_subtitle),

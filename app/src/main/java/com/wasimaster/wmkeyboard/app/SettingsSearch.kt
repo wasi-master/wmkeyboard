@@ -19,6 +19,9 @@ import com.wasimaster.wmkeyboard.core.providers.ProviderType
 import com.wasimaster.wmkeyboard.core.providers.ProviderTypes
 import com.wasimaster.wmkeyboard.core.settings.ResolvedProvider
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
+import com.wasimaster.wmkeyboard.core.script.FancyStyles
+import com.wasimaster.wmkeyboard.core.layout.resolveLayout
+import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.isSupportedTool
 import com.wasimaster.wmkeyboard.core.settings.ActionOnlyTools
 import com.wasimaster.wmkeyboard.core.handwriting.HandwritingModels
@@ -150,6 +153,13 @@ internal data class SettingsSearchEntry(
      * through this. Null for every row drawn where [route] opens.
      */
     val screenPattern: String? = null,
+    /**
+     * For a row on one language's own page ([LANGUAGE_PAGE_PATTERN]): the
+     * language whose page it is on, such as `bn` for Khipro's `;` key. Null
+     * for a row every language's page has, which opens on the page of the
+     * language being typed in.
+     */
+    val pageLang: String? = null,
 ) {
     /** The path as the result draws it under the row, e.g. "Tools › Camera". */
     val screen: String get() = screenPath.joinToString(CRUMB_SEPARATOR)
@@ -207,15 +217,30 @@ internal const val MODE_EDIT_PATTERN = "mode_edit/{modeId}"
 internal const val KEYMAP_EDIT_PATTERN = "keymap_edit/{layoutId}"
 
 /**
- * Where opening this entry goes: [SettingsSearchEntry.route], except for a row
- * on one layout's editor, which opens the editor of [activeLayoutId].
+ * One language's own page, the pattern its rows name as their
+ * [SettingsSearchEntry.screenPattern] (#1112). Those rows are drawn there and
+ * nowhere else, so a result or a step of the new settings walk opens the page
+ * ([openRoute]) rather than the Languages list, where the row it named was
+ * not to be found and looked hidden.
  */
-internal fun SettingsSearchEntry.openRoute(activeLayoutId: String): String =
-    if (screenPattern == KEYMAP_EDIT_PATTERN && activeLayoutId.isNotEmpty()) {
-        keyLayoutEditRoute(activeLayoutId)
-    } else {
-        route
-    }
+internal const val LANGUAGE_PAGE_PATTERN = "language/{langId}"
+
+/**
+ * Where opening this entry goes: [SettingsSearchEntry.route], except for a row
+ * on one layout's editor, which opens the editor of [activeLayoutId], and a
+ * row on a language's page, which opens the page of its own language
+ * ([SettingsSearchEntry.pageLang]) or else of [activeLangId], the language
+ * being typed in.
+ */
+internal fun SettingsSearchEntry.openRoute(activeLayoutId: String, activeLangId: String = ""): String = when {
+    screenPattern == KEYMAP_EDIT_PATTERN && activeLayoutId.isNotEmpty() -> keyLayoutEditRoute(activeLayoutId)
+    screenPattern == LANGUAGE_PAGE_PATTERN -> (pageLang ?: activeLangId.ifEmpty { null })?.let { "language/$it" } ?: route
+    else -> route
+}
+
+/** [openRoute] for the layout, and so the language, [settings] are typing on. */
+internal fun SettingsSearchEntry.openRoute(settings: KeyboardSettings): String =
+    openRoute(settings.activeLayoutId, resolveLayout(settings.customLayouts, settings.activeLayoutId).langId)
 
 /** The breadcrumb parts that are set, outermost first. */
 private fun SearchStrings.crumb(vararg parts: Int): List<String> =
@@ -238,6 +263,7 @@ private fun SearchStrings.entry(
     weight: EntryWeight = EntryWeight.NORMAL,
     @StringRes keywords: Int = 0,
     screenPattern: String? = null,
+    pageLang: String? = null,
 ): SettingsSearchEntry = SettingsSearchEntry(
     title = getString(title),
     subtitle = if (subtitle == 0) "" else getString(subtitle),
@@ -252,6 +278,7 @@ private fun SearchStrings.entry(
         .let { if (it == 0) "" else getString(it) },
     key = "$route#${resourceName(title)}",
     screenPattern = screenPattern,
+    pageLang = pageLang,
 )
 
 /**
@@ -1595,13 +1622,25 @@ private fun SearchStrings.floatingButtonRows(): List<SettingsSearchEntry> {
 /**
  * Rows on the Languages screen, and the ones on a language's own page.
  *
- * A language page opens from the list with the language in the route, and the
- * index has no language to put there, so every row lands on the list. That is
- * still the screen the setting is behind, and the list is one press from it.
+ * A language page opens from the list with the language in the route, which
+ * the index cannot fill in, so its rows are indexed on the list and name the
+ * page as their [SettingsSearchEntry.screenPattern] (#1112). Opening one goes
+ * to the page of the language it belongs to, the one [page] names, or else to
+ * the page of the language being typed in ([openRoute]). Indexed on the list
+ * alone, a row such as Khipro's `;` key opened a screen it is not on, and the
+ * new settings walk pointed at nothing.
  */
 private fun SearchStrings.languageRows(): List<SettingsSearchEntry> {
     fun row(@StringRes title: Int, @StringRes subtitle: Int = 0, weight: EntryWeight = EntryWeight.NORMAL) =
         entry(title, subtitle, R.string.home_languages_title, "languages", weight = weight)
+    fun page(@StringRes title: Int, @StringRes subtitle: Int = 0, lang: String? = null) = entry(
+        title,
+        subtitle,
+        R.string.home_languages_title,
+        "languages",
+        screenPattern = LANGUAGE_PAGE_PATTERN,
+        pageLang = lang,
+    )
     return listOf(
         row(R.string.langemoji_lang_add_title),
         row(R.string.langemoji_lang_per_app_toggle_title, R.string.langemoji_lang_per_app_toggle_subtitle),
@@ -1617,70 +1656,70 @@ private fun SearchStrings.languageRows(): List<SettingsSearchEntry> {
             route = "languages",
             keywords = R.string.search_kw_more_layouts,
         ),
-        row(R.string.languages_conjunct_backspace_title),
-        row(R.string.languages_bengali_vowel_twice_title, R.string.languages_bengali_vowel_twice_subtitle),
+        page(R.string.languages_conjunct_backspace_title),
+        page(R.string.languages_bengali_vowel_twice_title, R.string.languages_bengali_vowel_twice_subtitle, lang = "bn"),
         // The subtitle names the language, so it is a format string with
         // nothing to fill it in here; the title carries the search.
-        row(R.string.languages_translit_hints_row_title),
-        row(R.string.languages_phonetic_strip_fixed_title),
-        row(R.string.languages_raw_keys_chip_title, R.string.languages_raw_keys_chip_subtitle),
-        row(R.string.languages_secondary_only_title, R.string.languages_secondary_only_subtitle),
-        row(R.string.languages_khipro_semicolon_title, R.string.languages_khipro_semicolon_subtitle),
-        row(R.string.languages_phonetic_strip_source_title, R.string.languages_phonetic_strip_source_subtitle),
-        row(R.string.languages_phonetic_candidates_title, R.string.languages_phonetic_candidates_subtitle),
+        page(R.string.languages_translit_hints_row_title),
+        page(R.string.languages_phonetic_strip_fixed_title),
+        page(R.string.languages_raw_keys_chip_title, R.string.languages_raw_keys_chip_subtitle, lang = "bn"),
+        page(R.string.languages_secondary_only_title, R.string.languages_secondary_only_subtitle),
+        page(R.string.languages_khipro_semicolon_title, R.string.languages_khipro_semicolon_subtitle, lang = "bn"),
+        page(R.string.languages_phonetic_strip_source_title, R.string.languages_phonetic_strip_source_subtitle),
+        page(R.string.languages_phonetic_candidates_title, R.string.languages_phonetic_candidates_subtitle),
         // The subtitle is a format string (the download size); the title carries the search.
-        row(R.string.languages_neural_phonetic_title),
-        row(R.string.languages_neural_leads_title, R.string.languages_neural_leads_subtitle),
-        row(R.string.languages_romanized_dictation_model_title),
-        row(R.string.languages_phonetic_guide_title),
-        row(R.string.languages_ansi_allowed_title, R.string.languages_ansi_allowed_subtitle),
-        row(R.string.languages_ansi_version_title, R.string.languages_ansi_version_subtitle),
-        row(R.string.languages_legacy_font_title, R.string.languages_legacy_font_subtitle),
-        row(R.string.languages_zawgyi_allowed_title, R.string.languages_zawgyi_allowed_subtitle),
-        row(R.string.languages_zawgyi_key_font_title, R.string.languages_zawgyi_key_font_subtitle),
-        row(R.string.languages_fancy_style_row_title, R.string.languages_fancy_style_row_subtitle),
-        row(R.string.languages_fancy_fonts_add_title, R.string.languages_fancy_fonts_add_subtitle),
-        row(R.string.languages_fancy_zalgo_add_title, R.string.languages_fancy_zalgo_add_subtitle),
-        row(R.string.languages_fancy_arrange_reset_title, R.string.languages_fancy_arrange_reset_subtitle),
-        row(R.string.languages_vietnamese_old_tones_title, R.string.languages_vietnamese_old_tones_subtitle),
-        row(R.string.languages_vietnamese_strict_tones_title, R.string.languages_vietnamese_strict_tones_subtitle),
-        row(R.string.languages_vietnamese_restore_marks_title, R.string.languages_vietnamese_restore_marks_subtitle),
-        row(R.string.languages_vietnamese_bare_w_title, R.string.languages_vietnamese_bare_w_subtitle),
-        row(R.string.languages_vietnamese_forms_first_title, R.string.languages_vietnamese_forms_first_subtitle),
+        page(R.string.languages_neural_phonetic_title),
+        page(R.string.languages_neural_leads_title, R.string.languages_neural_leads_subtitle),
+        page(R.string.languages_romanized_dictation_model_title),
+        page(R.string.languages_phonetic_guide_title),
+        page(R.string.languages_ansi_allowed_title, R.string.languages_ansi_allowed_subtitle, lang = "bn"),
+        page(R.string.languages_ansi_version_title, R.string.languages_ansi_version_subtitle, lang = "bn"),
+        page(R.string.languages_legacy_font_title, R.string.languages_legacy_font_subtitle),
+        page(R.string.languages_zawgyi_allowed_title, R.string.languages_zawgyi_allowed_subtitle, lang = "my"),
+        page(R.string.languages_zawgyi_key_font_title, R.string.languages_zawgyi_key_font_subtitle, lang = "my"),
+        page(R.string.languages_fancy_style_row_title, R.string.languages_fancy_style_row_subtitle, lang = FancyStyles.LANG_ID),
+        page(R.string.languages_fancy_fonts_add_title, R.string.languages_fancy_fonts_add_subtitle, lang = FancyStyles.LANG_ID),
+        page(R.string.languages_fancy_zalgo_add_title, R.string.languages_fancy_zalgo_add_subtitle, lang = FancyStyles.LANG_ID),
+        page(R.string.languages_fancy_arrange_reset_title, R.string.languages_fancy_arrange_reset_subtitle, lang = FancyStyles.LANG_ID),
+        page(R.string.languages_vietnamese_old_tones_title, R.string.languages_vietnamese_old_tones_subtitle, lang = "vi"),
+        page(R.string.languages_vietnamese_strict_tones_title, R.string.languages_vietnamese_strict_tones_subtitle, lang = "vi"),
+        page(R.string.languages_vietnamese_restore_marks_title, R.string.languages_vietnamese_restore_marks_subtitle, lang = "vi"),
+        page(R.string.languages_vietnamese_bare_w_title, R.string.languages_vietnamese_bare_w_subtitle, lang = "vi"),
+        page(R.string.languages_vietnamese_forms_first_title, R.string.languages_vietnamese_forms_first_subtitle, lang = "vi"),
         // The subtitle names the language it is about, so it is a format string
         // with nothing to fill it in here. The title carries the search anyway.
-        row(R.string.languages_numeral_system_title),
-        row(R.string.languages_custom_dictionaries_title, R.string.languages_custom_dictionaries_subtitle),
-        row(R.string.languages_dictionaries_title),
-        row(R.string.languages_words_title),
-        row(R.string.languages_emoji_keywords_title),
-        row(R.string.languages_word_pairs_title),
-        row(R.string.languages_cjk_traditional_title, R.string.languages_cjk_traditional_subtitle),
-        row(R.string.languages_cjk_reading_in_field_title, R.string.languages_cjk_reading_in_field_subtitle),
-        row(R.string.languages_cjk_reading_on_switch_title),
-        row(R.string.languages_rime_engine_title, R.string.languages_rime_engine_subtitle),
-        row(R.string.languages_rime_import_title, R.string.languages_rime_import_subtitle),
-        row(R.string.languages_mozc_engine_title, R.string.languages_mozc_engine_subtitle),
-        row(R.string.languages_mozc_clear_title, R.string.languages_mozc_clear_subtitle),
-        row(R.string.languages_mozc_dictionary_title, R.string.languages_mozc_dictionary_subtitle),
-        row(R.string.languages_mozc_numbers_title, R.string.languages_mozc_numbers_subtitle),
-        row(R.string.languages_mozc_zenz_title, R.string.languages_mozc_zenz_subtitle),
-        row(R.string.languages_chewing_engine_title, R.string.languages_chewing_engine_subtitle),
-        row(R.string.languages_chewing_clear_title, R.string.languages_chewing_clear_subtitle),
-        row(R.string.languages_cjk_flex_import_title, R.string.languages_cjk_flex_import_subtitle),
-        row(R.string.languages_cjk_lazy_title, R.string.languages_cjk_lazy_subtitle),
-        row(R.string.languages_cjk_loose_marks_title, R.string.languages_cjk_loose_marks_subtitle),
-        row(R.string.languages_cjk_kyujitai_title, R.string.languages_cjk_kyujitai_subtitle),
-        row(R.string.languages_cjk_kana_backspace_title, R.string.languages_cjk_kana_backspace_subtitle),
-        row(R.string.languages_cjk_flick_only_title, R.string.languages_cjk_flick_only_subtitle),
-        row(R.string.languages_cjk_full_width_space_title, R.string.languages_cjk_full_width_space_subtitle),
-        row(R.string.languages_cjk_space_steps_title, R.string.languages_cjk_space_steps_subtitle),
-        row(R.string.languages_cjk_jianpin_title, R.string.languages_cjk_jianpin_subtitle),
-        row(R.string.languages_cjk_prediction_title, R.string.languages_cjk_prediction_subtitle),
-        row(R.string.languages_cjk_shortcuts_title, R.string.languages_cjk_shortcuts_subtitle),
-        row(R.string.languages_cjk_fuzzy_title, R.string.languages_cjk_fuzzy_subtitle),
-        row(R.string.languages_cjk_double_pinyin_custom_title, R.string.languages_cjk_double_pinyin_custom_subtitle),
-        row(R.string.languages_cjk_double_pinyin_backspace_title, R.string.languages_cjk_double_pinyin_backspace_subtitle),
+        page(R.string.languages_numeral_system_title),
+        page(R.string.languages_custom_dictionaries_title, R.string.languages_custom_dictionaries_subtitle),
+        page(R.string.languages_dictionaries_title),
+        page(R.string.languages_words_title),
+        page(R.string.languages_emoji_keywords_title),
+        page(R.string.languages_word_pairs_title),
+        page(R.string.languages_cjk_traditional_title, R.string.languages_cjk_traditional_subtitle),
+        page(R.string.languages_cjk_reading_in_field_title, R.string.languages_cjk_reading_in_field_subtitle),
+        page(R.string.languages_cjk_reading_on_switch_title),
+        page(R.string.languages_rime_engine_title, R.string.languages_rime_engine_subtitle),
+        page(R.string.languages_rime_import_title, R.string.languages_rime_import_subtitle),
+        page(R.string.languages_mozc_engine_title, R.string.languages_mozc_engine_subtitle, lang = "ja"),
+        page(R.string.languages_mozc_clear_title, R.string.languages_mozc_clear_subtitle, lang = "ja"),
+        page(R.string.languages_mozc_dictionary_title, R.string.languages_mozc_dictionary_subtitle, lang = "ja"),
+        page(R.string.languages_mozc_numbers_title, R.string.languages_mozc_numbers_subtitle, lang = "ja"),
+        page(R.string.languages_mozc_zenz_title, R.string.languages_mozc_zenz_subtitle, lang = "ja"),
+        page(R.string.languages_chewing_engine_title, R.string.languages_chewing_engine_subtitle, lang = "zh"),
+        page(R.string.languages_chewing_clear_title, R.string.languages_chewing_clear_subtitle, lang = "zh"),
+        page(R.string.languages_cjk_flex_import_title, R.string.languages_cjk_flex_import_subtitle),
+        page(R.string.languages_cjk_lazy_title, R.string.languages_cjk_lazy_subtitle),
+        page(R.string.languages_cjk_loose_marks_title, R.string.languages_cjk_loose_marks_subtitle),
+        page(R.string.languages_cjk_kyujitai_title, R.string.languages_cjk_kyujitai_subtitle),
+        page(R.string.languages_cjk_kana_backspace_title, R.string.languages_cjk_kana_backspace_subtitle),
+        page(R.string.languages_cjk_flick_only_title, R.string.languages_cjk_flick_only_subtitle),
+        page(R.string.languages_cjk_full_width_space_title, R.string.languages_cjk_full_width_space_subtitle),
+        page(R.string.languages_cjk_space_steps_title, R.string.languages_cjk_space_steps_subtitle),
+        page(R.string.languages_cjk_jianpin_title, R.string.languages_cjk_jianpin_subtitle),
+        page(R.string.languages_cjk_prediction_title, R.string.languages_cjk_prediction_subtitle),
+        page(R.string.languages_cjk_shortcuts_title, R.string.languages_cjk_shortcuts_subtitle),
+        page(R.string.languages_cjk_fuzzy_title, R.string.languages_cjk_fuzzy_subtitle),
+        page(R.string.languages_cjk_double_pinyin_custom_title, R.string.languages_cjk_double_pinyin_custom_subtitle),
+        page(R.string.languages_cjk_double_pinyin_backspace_title, R.string.languages_cjk_double_pinyin_backspace_subtitle),
     )
 }
 

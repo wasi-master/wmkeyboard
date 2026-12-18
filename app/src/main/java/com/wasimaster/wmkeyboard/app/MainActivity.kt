@@ -392,6 +392,10 @@ class MainActivity : FragmentActivity() {
         } else {
             intent.getBooleanExtra(EXTRA_SHOW_RELEASE_NOTES, false)
         }
+        // Opened from the "Updated to" notification: these are the notes the
+        // first launch after an update opens by itself, so that one stands
+        // down, or the same notes came up twice (#1112).
+        if (showReleaseNotes.value) NewSettings.notesShown(this)
         if (savedInstanceState == null && intent.getBooleanExtra(MainActivityContract.EXTRA_OPEN_FAVOURITES, false)) {
             showFavourites.value = true
         }
@@ -514,7 +518,11 @@ class MainActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_SHOW_RELEASE_NOTES, false)) showReleaseNotes.value = true
+        if (intent.getBooleanExtra(EXTRA_SHOW_RELEASE_NOTES, false)) {
+            showReleaseNotes.value = true
+            // The same notes the first launch after an update opens: once.
+            NewSettings.notesShown(this)
+        }
         if (intent.getBooleanExtra(MainActivityContract.EXTRA_OPEN_FAVOURITES, false)) showFavourites.value = true
         navFor(intent)?.let { nav ->
             pendingNav.value = nav
@@ -954,7 +962,7 @@ private fun SettingsNavHost(
             SettingsHighlight.request(entry.titleRes, centre = true)
             crumbs.seed(settingsCrumbSeed(entry, NewSettings.wholeIndex, walkHomeTitle))
             navController.navigate(
-                routeWithExtensions(entry.openRoute(settings.value.activeLayoutId), settings.value.extensionsResolved()),
+                routeWithExtensions(entry.openRoute(settings.value), settings.value.extensionsResolved()),
             ) {
                 popUpTo(HomeRoute)
                 launchSingleTop = true
@@ -1288,7 +1296,7 @@ private fun SettingsNavGraph(
                         // same results rather than on the home list (#92).
                         navController.navigate(
                             routeWithExtensions(
-                                result.openRoute(settings.value.activeLayoutId),
+                                result.openRoute(settings.value),
                                 settings.value.extensionsResolved(),
                             ),
                         )
@@ -3282,7 +3290,7 @@ private fun SettingsNavGraph(
                         // dropped: back still returns to the conversation.
                         SettingsHighlight.request(entry.titleRes)
                         crumbs?.seed(settingsCrumbSeed(entry, NewSettings.wholeIndex, homeTitle), cover = true)
-                        navController.navigate(entry.openRoute(settings.value.activeLayoutId))
+                        navController.navigate(entry.openRoute(settings.value))
                     },
                     onOpenAiSettings = { navController.navigate("tool/${ToolbarTool.AI.name}") },
                 )
@@ -4353,8 +4361,11 @@ internal fun SettingsGroup(
     // drawn anyway, greyed out and untouchable until that setting turns it on.
     // A page reached from a link, a search or the New settings walk shows
     // them too, so the setting it was sent to is there even before the one it
-    // depends on is turned on.
-    if (depthControl.switchedOffRows || (LocalDepthReveal.current?.arrived ?: SettingsHighlight.pending)) {
+    // depends on is turned on. Not for a walk told to step over such rows:
+    // greyed in here, the row was never hidden by the time the walk looked
+    // for it, and the walk stopped on it instead (#1112).
+    val arrivedHere = LocalDepthReveal.current?.arrived ?: SettingsHighlight.pending
+    if (depthControl.switchedOffRows || (arrivedHere && !NewSettings.walkSkipsHidden)) {
         scope.items.replaceAll { e ->
             if (!e.conditional || e.visible || !e.waitsOnSetting) {
                 e
