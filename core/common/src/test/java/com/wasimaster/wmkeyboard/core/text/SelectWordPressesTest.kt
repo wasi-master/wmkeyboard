@@ -68,4 +68,22 @@ class SelectWordPressesTest {
         assertFalse(presses.made(0, 1))
         assertNull(presses.grow("a  b", everyStop))
     }
+
+    @Test
+    fun marksAgainstTheCaretTakeTheWordBehindThemNotTheWholeRun() {
+        val marks = WordBreaks(punctuation = true, capitals = false)
+        val url = "github.com/normal_"
+        assertEquals(listOf("normal_"), presses(url, url.length, marks, 1))
+        assertEquals(listOf("_normal"), presses("see _normal", 4, marks, 1))
+        assertEquals(listOf("example@"), presses("example@", 8, marks, 1))
+        assertEquals(listOf("("), presses("a (", 3, marks, 1))
+    }
+
+    @Test
+    fun aSpaceBeforeTheLineEndTakesTheWordBeforeIt() {
+        val marks = WordBreaks(punctuation = true, capitals = false)
+        assertEquals(listOf("after"), presses("space after ", 12, marks, 1))
+        assertEquals(listOf("after"), presses("space after \nnext", 12, marks, 1))
+        assertEquals(emptyList<String>(), presses("a  b", 2, marks, 1))
+    }
 }

@@ -11370,6 +11370,12 @@ open class WMKeyboardService : InputMethodService() {
             }
             // Which hide it was, for a kept-up keyboard that blinks (#1603).
             if (pinnedNow() && !ownHideRecent()) DebugLog.i("ime", "kept-up keyboard hidden by Android over $app, flags $flags")
+            // For a spelling popup that still took the keyboard down (#679):
+            // how long after the caret moved, and whether a field was still up.
+            val sinceCaret = SystemClock.uptimeMillis() - lastSelectionUpdateAt
+            if (!spelling && app != null && !ownHideRecent() && sinceCaret < SPELLING_HIDE_WINDOW_MS * 2) {
+                DebugLog.i("ime", "$app hid the keyboard ${sinceCaret} ms after a caret move, started $currentInputStarted, web ${isWebEditField()}")
+            }
             ownHideAt = 0L
             hideGrace.hiddenAnyway()
             super.hideSoftInput(flags, resultReceiver)
@@ -11409,15 +11415,24 @@ open class WMKeyboardService : InputMethodService() {
         val before = runCatching { ic.getTextBeforeCursor(SPELLING_WORD_REACH, styles) }.getOrNull() ?: return false
         val after = runCatching { ic.getTextAfterCursor(SPELLING_WORD_REACH, styles) }.getOrNull() ?: return false
         if (before.lastOrNull()?.isLetter() != true && after.firstOrNull()?.isLetter() != true) return false
-        if (before is Spanned || after is Spanned) {
-            return markedMisspelled(before, before.length) || markedMisspelled(after, 0)
-        }
+        val marked = markedMisspelled(before, before.length) || markedMisspelled(after, 0)
+        // A browser can hand over styled text with no marks in it: its red
+        // lines are drawn by the page, not carried as spans.
+        if ((before is Spanned || after is Spanned) && !isWebEditField()) return marked
+        if (marked) return true
         var start = before.length
         while (start > 0 && (before[start - 1].isLetter() || before[start - 1] == '\'')) start--
         var end = 0
         while (end < after.length && (after[end].isLetter() || after[end] == '\'')) end++
         val word = "${before.subSequence(start, before.length)}${after.subSequence(0, end)}"
         if (word.length < 2) return false
+        // A browser draws the phone's spell checker's red line, and that
+        // checker flags words the keyboard knows: "colour" on an American
+        // list, names, a second language. Asking for an unknown word let the
+        // keyboard go down over those (#679). A caret that a tap put in a word,
+        // well after the last key, is enough; typing moves the caret too, and a
+        // page's send button tapped straight after a word still hides.
+        if (isWebEditField() && lastSelectionUpdateAt - lastTypedKeyAt > SPELLING_HIDE_WINDOW_MS) return true
         return suggestionEngine?.isKnownWord(word) == false
     }
 
@@ -13209,8 +13224,12 @@ open class WMKeyboardService : InputMethodService() {
         // The first half of a caret nudge (#662): the caret is on its way
         // straight back, so nothing about where it is now is worth acting on.
         if (revealDetourStart >= 0) {
+            // Only the nudge's own echo: an editor that never echoed the step
+            // aside left this armed, and the user's own first Backspace or
+            // arrow, which lands on the same offset, went unread (#1363).
             val detour = minOf(newSelStart, newSelEnd) == revealDetourStart &&
-                maxOf(newSelStart, newSelEnd) == revealDetourEnd
+                maxOf(newSelStart, newSelEnd) == revealDetourEnd &&
+                !userActedSince(revealDetourAt)
             revealDetourStart = -1
             revealDetourEnd = -1
             if (detour) return
@@ -65364,6 +65383,7 @@ open class WMKeyboardService : InputMethodService() {
 
     override fun onUpdateCursorAnchorInfo(cursorAnchorInfo: CursorAnchorInfo) {
         super.onUpdateCursorAnchorInfo(cursorAnchorInfo)
+        caretProbe?.complete(cursorAnchorInfo)
         caretMagnifier.onCursorAnchor(cursorAnchorInfo)
         onAiGhostAnchor(cursorAnchorInfo)
     }
@@ -65629,6 +65649,16 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var revealDetourStart = -1
     private var revealDetourEnd = -1
+    private var revealDetourAt = 0L
+
+    /**
+     * Whether a key went into the field, or the caret was stepped or dragged,
+     * since [since] (uptime): a selection report after that is the user's, not
+     * the echo of a caret nudge, even on the offset the nudge used.
+     */
+    private fun userActedSince(since: Long): Boolean =
+        SystemClock.uptimeMillis() - since > REVEAL_BOUNCE_WINDOW_MS ||
+            lastTypedKeyAt >= since || lastCaretScrubMs >= since
 
     /**
      * Where [revealCaret]'s step aside went, the caret it stepped back to, and
@@ -65660,7 +65690,11 @@ open class WMKeyboardService : InputMethodService() {
         val aside = revealBounceAside
         if (aside < 0) return false
         val back = revealBounceReturn
-        if (SystemClock.uptimeMillis() - revealBounceAt > REVEAL_BOUNCE_WINDOW_MS) {
+        // A Backspace or a step left straight after the nudge lands on the
+        // step aside too. Taking that for a dropped step back set the caret
+        // forward again over the user's own edit: the first delete or move in
+        // a field just focused jumped (#1363).
+        if (userActedSince(revealBounceAt)) {
             revealBounceAside = -1
             return false
         }
@@ -65760,9 +65794,51 @@ open class WMKeyboardService : InputMethodService() {
             if (state.panel != PanelMode.NONE && state.panel != PanelMode.FIND_REPLACE) return@launch
             val start = expectedSelStart
             if (start < 0 || start != expectedSelEnd || start == lastRevealedCaret) return@launch
+            val ic = currentInputConnection ?: return@launch
+            if (caretOutOfSight(ic) == false) return@launch
+            // The field's answer took a moment, in which a key may have gone in.
+            if (lastTypedKeyAt >= shownAt || caretInMotion() || currentInputEditorInfo !== info) return@launch
+            if (expectedSelStart != start || expectedSelEnd != start) return@launch
             lastRevealedCaret = start
             revealCaret()
         }
+    }
+
+    /** The one cursor report [caretOutOfSight] is waiting for. */
+    private var caretProbe: CompletableDeferred<CursorAnchorInfo>? = null
+
+    /**
+     * Whether the field's caret is out of sight: below the docked board's top,
+     * above the screen, or scrolled out of its editor. Asked of the field with
+     * one cursor report ([InputConnection.requestCursorUpdates]). Null when it
+     * gives none in time, or the board has no measured top (floating), and the
+     * caller then nudges as it did before it could ask.
+     *
+     * The nudge ([revealCaret]) moves the caret, and that move is never free:
+     * a Compose field can keep its step aside (#1363), and a code editor in a
+     * web page that has not yet taken a tap's new caret moves its old one with
+     * the nudge's arrow keys, which threw the caret back to where it was
+     * before the tap (#1418). Most of the time the caret was in plain view and
+     * the nudge bought nothing, so it now goes out only for a hidden one.
+     */
+    private suspend fun caretOutOfSight(ic: InputConnection): Boolean? {
+        val boardTop = boardTopOnScreen() ?: return null
+        // A caret drag owns the reports while it runs.
+        if (caretMagnifier.active) return null
+        // Asking without the monitor flag would end the watch the faded AI
+        // text keeps, so it is asked for again with this one.
+        var flags = InputConnection.CURSOR_UPDATE_IMMEDIATE
+        if (aiGhostWatching) {
+            flags = flags or aiGhostCursorFlags(immediate = false)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            flags = flags or InputConnection.CURSOR_UPDATE_FILTER_INSERTION_MARKER
+        }
+        val probe = CompletableDeferred<CursorAnchorInfo>()
+        caretProbe = probe
+        val asked = withContext(aiGhostLane) { runCatching { ic.requestCursorUpdates(flags) }.getOrDefault(false) }
+        val info = if (asked) withTimeoutOrNull(CARET_PROBE_WAIT_MS) { probe.await() } else null
+        if (caretProbe === probe) caretProbe = null
+        return info?.let { caretAnchorHidden(it, boardTop) }
     }
 
     /** [revealCaretOnShow]'s wait; apart from [caretRevealJob], which every caret update cancels. */
@@ -65779,6 +65855,11 @@ open class WMKeyboardService : InputMethodService() {
             // A drag that set off during the wait: the cached caret is not
             // where its arrow keys have taken the real one (#1440).
             if (caretInMotion()) return@launch
+            if (expectedSelStart != start || expectedSelEnd != end) return@launch
+            val askedAt = SystemClock.uptimeMillis()
+            val ic = currentInputConnection ?: return@launch
+            if (caretOutOfSight(ic) == false) return@launch
+            if (lastTypedKeyAt >= askedAt || caretInMotion()) return@launch
             if (expectedSelStart == start && expectedSelEnd == end) revealCaret()
         }
     }
@@ -65819,6 +65900,7 @@ open class WMKeyboardService : InputMethodService() {
             // Its moving end goes in a step and back out.
             revealDetourStart = minOf(start, end)
             revealDetourEnd = maxOf(start, end) - 1
+            revealDetourAt = SystemClock.uptimeMillis()
             runCatching {
                 sendShiftedArrow(ic, KeyEvent.KEYCODE_DPAD_LEFT)
                 sendShiftedArrow(ic, KeyEvent.KEYCODE_DPAD_RIGHT)
@@ -65841,6 +65923,7 @@ open class WMKeyboardService : InputMethodService() {
         val aside = if (back) start - step else start + step
         revealDetourStart = aside
         revealDetourEnd = aside
+        revealDetourAt = SystemClock.uptimeMillis()
         runCatching {
             if (web) {
                 sendDownUpKeyEvents(if (back) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT)
@@ -68287,7 +68370,8 @@ open class WMKeyboardService : InputMethodService() {
      * handle it itself, so a plain web field is no worse off.
      */
     private fun selectAllInField(ic: InputConnection) {
-        if (isWebEditField()) {
+        val app = currentInputEditorInfo?.packageName
+        if (isWebEditField() || (app != null && app in ctrlASelectAllApps)) {
             sendEditorKey(KeyEvent.KEYCODE_A, shift = false, ctrl = true)
         } else {
             ic.performContextMenuAction(android.R.id.selectAll)
@@ -68323,9 +68407,20 @@ open class WMKeyboardService : InputMethodService() {
             val after = runCatching { live.getTextAfterCursor(1, 0) }.getOrNull() ?: return@launch
             if (before.isEmpty() && after.isEmpty()) return@launch
             DebugLog.i("ime", "Select all left text unselected; sending Ctrl+A")
+            // An editor that read the request as "start selecting", as the
+            // old TextView it grew from did, was left in that mode: every
+            // caret move after it grew the highlight, and Back first ended
+            // the mode instead of closing the keyboard (#679). Ended here; a
+            // field that does not know the request ignores it. And this app
+            // gets Ctrl+A straight away from now on.
+            runCatching { live.performContextMenuAction(android.R.id.stopSelectingText) }
+            field?.packageName?.let { ctrlASelectAllApps += it }
             sendEditorKey(KeyEvent.KEYCODE_A, shift = false, ctrl = true)
         }
     }
+
+    /** Apps whose editor ignored the platform's Select all and took Ctrl+A; see [confirmSelectAll]. */
+    private val ctrlASelectAllApps = mutableSetOf<String>()
 
     private fun sendEditorKey(code: Int, shift: Boolean, ctrl: Boolean = false) {
         if (!shift && !ctrl) {
@@ -78763,6 +78858,26 @@ private const val SAME_BACK_PRESS_MS = 120L
  * that dropped the step back; see [WMKeyboardService.undoRevealBounce].
  */
 private const val REVEAL_BOUNCE_WINDOW_MS = 600L
+
+/** How long [WMKeyboardService.caretOutOfSight] waits for the field's cursor report. */
+private const val CARET_PROBE_WAIT_MS = 150L
+
+/**
+ * Whether the caret in [info] is out of sight with the board's top at
+ * [boardTop] (screen px): the field says part of it is hidden, or it sits
+ * below the board's top or above the screen. Null when the report left the
+ * caret out.
+ */
+private fun caretAnchorHidden(info: CursorAnchorInfo, boardTop: Int): Boolean? {
+    val x = info.insertionMarkerHorizontal
+    val top = info.insertionMarkerTop
+    val bottom = info.insertionMarkerBottom
+    if (x.isNaN() || top.isNaN() || bottom.isNaN()) return null
+    if (info.insertionMarkerFlags and CursorAnchorInfo.FLAG_HAS_INVISIBLE_REGION != 0) return true
+    val points = floatArrayOf(x, top, x, bottom)
+    info.matrix.mapPoints(points)
+    return points[3] > boardTop || points[1] < 0f
+}
 
 /** Echoes the reading caret waits for at most (#960); past it the oldest is long gone. */
 private const val READING_ECHOES_MAX = 16
