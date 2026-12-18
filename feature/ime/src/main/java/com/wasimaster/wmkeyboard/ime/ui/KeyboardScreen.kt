@@ -10918,6 +10918,11 @@ internal fun toolLabelRes(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.DEBUG_INFO -> R.string.ime_tool_debug_info
     ToolbarTool.HOMOPHONES -> R.string.ime_tool_homophones
     ToolbarTool.TYPE_CLIPBOARD -> R.string.ime_tool_type_clipboard
+    ToolbarTool.FOCUS_SWITCH -> R.string.ime_tool_focus_switch
+    ToolbarTool.WRITE_CLIP -> R.string.ime_tool_write_clip
+    ToolbarTool.DELETE_WORD -> R.string.ime_tool_delete_word
+    ToolbarTool.CLIP_COLLECT -> R.string.ime_tool_clip_collect
+    ToolbarTool.DECODE_SELECTION -> R.string.ime_tool_decode_selection
     ToolbarTool.READ_BACK -> R.string.ime_tool_read_back
     ToolbarTool.SNIPPETS -> R.string.ime_tool_snippets
     ToolbarTool.TEXT_EDIT -> R.string.ime_tool_text_edit
@@ -11169,6 +11174,13 @@ private fun toolActive(tool: ToolbarTool, state: KeyboardUiState): Boolean = whe
     ToolbarTool.HOMOPHONES -> false
     // Types the clipboard and is done.
     ToolbarTool.TYPE_CLIPBOARD -> false
+    // Lit while the keys type into the app's field from a tool (#1907).
+    ToolbarTool.FOCUS_SWITCH -> state.captureHandedToApp
+    // Lit while the clip row is up, so the second press reads as Keep.
+    ToolbarTool.WRITE_CLIP -> state.toolText.clipWrite != null
+    ToolbarTool.DELETE_WORD, ToolbarTool.DECODE_SELECTION -> false
+    // Lit while copies go into a clip.
+    ToolbarTool.CLIP_COLLECT -> state.clipCollectId != null
     // Lit while the shade is up.
     ToolbarTool.PRIVACY_SHADE -> state.settings.privacyShade.on
     // Switches and is done, like the 🌐 key it stands in for.

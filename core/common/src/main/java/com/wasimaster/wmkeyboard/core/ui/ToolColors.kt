@@ -170,6 +170,12 @@ fun toolAccentColor(tool: ToolbarTool): Color = when (tool) {
     ToolbarTool.FILES -> Color(0xFFFFA000)
     ToolbarTool.LANGUAGE -> Color(0xFF26A69A)
     ToolbarTool.HOMOPHONES -> Color(0xFF26A69A)
+    // The actions of #1907, each in the colour of what it works on: the
+    // keys' teal, the clipboard's blue, the delete keys' red, the selection's.
+    ToolbarTool.FOCUS_SWITCH -> Color(0xFF26A69A)
+    ToolbarTool.WRITE_CLIP, ToolbarTool.CLIP_COLLECT -> Color(0xFF42A5F5)
+    ToolbarTool.DELETE_WORD -> Color(0xFFE57373)
+    ToolbarTool.DECODE_SELECTION -> Color(0xFF7E57C2)
 }
 
 /**

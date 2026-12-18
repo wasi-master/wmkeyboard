@@ -135,6 +135,11 @@ internal fun toolTitle(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.DEBUG_INFO -> ImeR.string.ime_tool_debug_info
     ToolbarTool.HOMOPHONES -> ImeR.string.ime_tool_homophones
     ToolbarTool.TYPE_CLIPBOARD -> ImeR.string.ime_tool_type_clipboard
+    ToolbarTool.FOCUS_SWITCH -> ImeR.string.ime_tool_focus_switch
+    ToolbarTool.WRITE_CLIP -> ImeR.string.ime_tool_write_clip
+    ToolbarTool.DELETE_WORD -> ImeR.string.ime_tool_delete_word
+    ToolbarTool.CLIP_COLLECT -> ImeR.string.ime_tool_clip_collect
+    ToolbarTool.DECODE_SELECTION -> ImeR.string.ime_tool_decode_selection
     ToolbarTool.EMOJI_MIX -> ImeR.string.ime_tool_emoji_mix
     ToolbarTool.READ_BACK -> ImeR.string.ime_tool_read_back
     ToolbarTool.SNIPPETS -> ImeR.string.ime_tool_snippets
@@ -255,6 +260,11 @@ internal fun toolDescription(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.DEBUG_INFO -> R.string.fonts_tool_debug_info_desc
     ToolbarTool.HOMOPHONES -> R.string.fonts_tool_homophones_desc
     ToolbarTool.TYPE_CLIPBOARD -> R.string.fonts_tool_type_clipboard_desc
+    ToolbarTool.FOCUS_SWITCH -> R.string.fonts_tool_focus_switch_desc
+    ToolbarTool.WRITE_CLIP -> R.string.fonts_tool_write_clip_desc
+    ToolbarTool.DELETE_WORD -> R.string.fonts_tool_delete_word_desc
+    ToolbarTool.CLIP_COLLECT -> R.string.fonts_tool_clip_collect_desc
+    ToolbarTool.DECODE_SELECTION -> R.string.fonts_tool_decode_selection_desc
     ToolbarTool.EMOJI_MIX -> R.string.fonts_tool_emoji_mix_desc
     ToolbarTool.READ_BACK -> R.string.fonts_tool_read_back_desc
     ToolbarTool.SNIPPETS -> R.string.fonts_tool_snippets_desc

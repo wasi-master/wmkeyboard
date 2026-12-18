@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Code
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LibraryAdd
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Memory
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -91,6 +93,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Mic
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.MusicNote
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenInBrowser
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Palette
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SwapVert
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ToggleOn
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Tv
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Password
@@ -280,6 +283,13 @@ object IconDefaults {
         ToolbarTool.CUT -> Icons.Outlined.ContentCut
         ToolbarTool.PASTE -> Icons.Outlined.ContentPaste
         ToolbarTool.TYPE_CLIPBOARD -> Icons.Outlined.ContentPaste
+        // #1907's actions: the keys going between two boxes, a note to write,
+        // the delete key, copies stacking up, code turned back into text.
+        ToolbarTool.FOCUS_SWITCH -> Icons.Outlined.SwapVert
+        ToolbarTool.WRITE_CLIP -> Icons.Outlined.EditNote
+        ToolbarTool.DELETE_WORD -> Icons.AutoMirrored.Outlined.Backspace
+        ToolbarTool.CLIP_COLLECT -> Icons.Outlined.LibraryAdd
+        ToolbarTool.DECODE_SELECTION -> Icons.Outlined.Code
         // Material's own "quick reply": a speech bubble with a flash in it,
         // which is exactly what this tool does.
         ToolbarTool.AI_REPLY -> Icons.Outlined.Quickreply

@@ -91,6 +91,12 @@
     <string name="fonts_tool_read_back_desc">Read the selection, or everything in the field, aloud in the keyboard\'s language. Tap again to stop</string>
     <string name="fonts_tool_leave_field_desc">Press Esc to leave the text field, then hide the keyboard. Works in apps that answer Esc, such as a browser\'s address bar</string>
     <string name="fonts_tool_type_clipboard_desc">Type what you copied out key by key, for a box that refuses a paste</string>
+    <!-- #1907: five actions for a flick, a key or a hold. -->
+    <string name="fonts_tool_focus_switch_desc">Send the keys from a tool\'s text box to the app\'s field, or bring them back</string>
+    <string name="fonts_tool_write_clip_desc">Type a new clip in a row of its own, not into any field. Press again to keep it</string>
+    <string name="fonts_tool_delete_word_desc">Delete the word before the cursor</string>
+    <string name="fonts_tool_clip_collect_desc">Make your newest clip collect each new copy, or stop collecting</string>
+    <string name="fonts_tool_decode_selection_desc">Decode the selected text, from the percent codes of a link or else from Base64</string>
     <string name="fonts_tool_homophones_desc">List the characters that sound like the Chinese or Japanese character before the cursor, and swap it for one</string>
     <string name="fonts_tool_debug_info_desc">What the field in front asked the keyboard for, and the keyboard\'s state, for a bug report. Never the text in it</string>
     <string name="fonts_tool_quick_note_desc">Start a new note with the keys already typing into it, or add to one of your latest notes</string>

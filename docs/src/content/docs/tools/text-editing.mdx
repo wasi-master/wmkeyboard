@@ -71,6 +71,14 @@ The panel above costs one tap to open and another to act. If you reach for the s
 
 **Type the clipboard (for fields that refuse a paste)** is in the same lists, for a key, a swipe on a key or the text-editing panel. Some sites block pasting into their username and password fields, and some take the system menu's Paste but not the keyboard's. This action types the clipboard out instead, one key press per character as a hardware keyboard would send it, so the site sees typing. A character no key makes, such as an emoji, and a line break go in as typed text. The private clip and **Paste next**'s pick come first, as on the paste keys, and it stops after 2,000 characters. It's also on the list of actions for a tool's **Press and hold on the toolbar**, under **Other**, so holding Paste can type the clipboard instead.
 
+Five more actions sit under **Other** in the tool lists, for a flick's **Open a tool**, a key, a toolbar button's **Press and hold** or the floating button. None of them is a tile in the toolbox. Since 0.6.10:
+
+- **Switch the focus** sends the keys from a tool's own box to the app's field behind it, or brings them back, the same as the switch beside a tool's box.
+- **Write a clip** opens the row for typing a new clip, as the floating button's [Write a clip](/reference/settings/floating-button/#writing-down-text-you-cant-copy) does. Press it again to keep the clip.
+- **Delete word** deletes the word before the cursor.
+- **Collect copies** makes your newest text clip [collect each new copy](/tools/clipboard/), without opening the clipboard to find it. While a clip collects, the same action stops it.
+- **Decode** decodes the selected text in place: the `%20`-style codes of a link first, Base64 if that fails. Nothing changes when neither works.
+
 **Word one case up (lower, Title, UPPER)** and **Word one case down (UPPER, Title, lower)** are in those lists as well. Each takes the word at the cursor, or the word just typed, one step in its direction and stops at the end rather than wrapping round: `word` goes to `Word` and then `WORD`. The cursor stays where it was and Shift is left alone. The [Thumb-Key boards](/typing/gestures/#thumb-key-and-messagease-grids) run them when a shift arm is swiped out and back.
 
 **Change the other end of the selection** is in those lists too, for a key, a flick or the text-editing panel. It swaps which end of the selected text the next Shift and arrow move. After selecting a word to its right, for example, <KeyCap>→</KeyCap> then takes characters off the left end. It lasts only for that selection, and pressing it again swaps back. It works with <KeyCap>←</KeyCap>, <KeyCap>→</KeyCap> and [word steps](#where-a-word-ends) the keyboard measures. Some apps ignore it for Up, Down, Home, End and their own word steps, and for the arrows in right-to-left text. It does the same in the keyboard's own boxes.

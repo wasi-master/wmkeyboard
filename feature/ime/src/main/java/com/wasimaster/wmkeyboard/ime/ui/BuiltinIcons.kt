@@ -134,6 +134,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardDoubleArrow
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardDoubleArrowUp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.KeyboardHide
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Language
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LibraryAdd
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LightMode
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Lightbulb
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Link
@@ -391,6 +392,7 @@ object BuiltinIcons {
         "Label" to { Icons.AutoMirrored.Outlined.Label },
         "Language" to { Icons.Outlined.Language },
         "LastPage" to { Icons.AutoMirrored.Outlined.LastPage },
+        "LibraryAdd" to { Icons.Outlined.LibraryAdd },
         "Lightbulb" to { Icons.Outlined.Lightbulb },
         "LightMode" to { Icons.Outlined.LightMode },
         "Link" to { Icons.Outlined.Link },

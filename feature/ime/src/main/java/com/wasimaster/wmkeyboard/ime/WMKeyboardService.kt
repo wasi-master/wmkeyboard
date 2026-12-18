@@ -10993,6 +10993,13 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun runToolFromFloatingButton(tool: ToolbarTool) {
         if (!isSupportedTool(tool)) return
+        // Write a clip brings the keyboard up itself, and puts it away again
+        // once the clip is kept, exactly as the button's own Write a clip does.
+        if (tool == ToolbarTool.WRITE_CLIP) {
+            floatingPendingTool = null
+            writeClipFromFloatingButton()
+            return
+        }
         if (windowOnScreen || tool in FloatingToolsWithoutKeyboard) {
             floatingPendingTool = null
             runToolFromKey(tool)
@@ -45383,6 +45390,11 @@ open class WMKeyboardService : InputMethodService() {
             ToolbarTool.DEBUG_INFO -> showDebugInfo()
             ToolbarTool.HOMOPHONES -> showHomophones()
             ToolbarTool.TYPE_CLIPBOARD -> onTextEdit(TextEditAction.TYPE_CLIPBOARD)
+            ToolbarTool.FOCUS_SWITCH -> onCaptureFocusSwitch()
+            ToolbarTool.WRITE_CLIP -> writeClipFromFloatingButton()
+            ToolbarTool.DELETE_WORD -> onTextEdit(TextEditAction.DELETE_WORD)
+            ToolbarTool.CLIP_COLLECT -> onClipCollectLatest()
+            ToolbarTool.DECODE_SELECTION -> decodeSelection()
             ToolbarTool.PRIVACY_SHADE -> onPrivacyShadeToggle()
             ToolbarTool.QUICK_NOTE -> onQuickNote()
             ToolbarTool.READ_BACK -> toggleReadBack()
@@ -73227,6 +73239,55 @@ open class WMKeyboardService : InputMethodService() {
             toast(R.string.ime_clip_collect_toast)
             item.id
         }
+    }
+
+    /**
+     * The Collect copies action (#1907): while copies go into a clip, it
+     * stops; otherwise the newest text clip starts collecting, without the
+     * clipboard having to be opened to find it. A secret is never the newest
+     * clip it picks.
+     */
+    private fun onClipCollectLatest() {
+        if (!isClipboardAccessible()) return
+        if (clipCollectId != null) {
+            vibrate()
+            clipCollectId = null
+            toast(R.string.ime_clip_collect_off_toast)
+            return
+        }
+        val latest = clipboardStore.items()
+            .filter { !it.sensitive && it.kind.isTextual }
+            .maxByOrNull { it.timestamp }
+        if (latest == null) {
+            toast(R.string.ime_clip_collect_none_toast)
+            return
+        }
+        onClipboardCollect(latest)
+    }
+
+    /**
+     * The Decode action (#1907): the selection decoded in place, percent
+     * codes first, since a link with them is rarely valid Base64, and Base64
+     * after. The selection chips offer the same two only when the text looks
+     * encoded; asked for directly, it is tried whatever it looks like, and
+     * nothing changes when neither decodes it.
+     */
+    private fun decodeSelection() {
+        val ic = currentInputConnection ?: return
+        val selected = runCatching { ic.getSelectedText(0)?.toString() }.getOrNull()
+        if (selected.isNullOrBlank()) {
+            toast(R.string.ime_decode_nothing_toast)
+            return
+        }
+        // Trimmed: the rewrite keeps the selection's own spaces round the result.
+        val text = selected.trim()
+        val decoded = TextCodecs.urlDecode(text) ?: TextCodecs.base64Decode(text)
+        if (decoded == null || decoded == text) {
+            toast(R.string.ime_decode_nothing_toast)
+            return
+        }
+        vibrate()
+        rewriteSelection(decoded)
     }
 
     /** The clip new copies go into (#1312), or null while each copy is a clip of its own. */

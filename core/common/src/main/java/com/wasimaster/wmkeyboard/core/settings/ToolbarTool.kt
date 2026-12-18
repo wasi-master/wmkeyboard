@@ -255,6 +255,16 @@ enum class ToolbarTool {
     // tabs, bookmarks and history, with the keys typing into the page. Web
     // search lists results; this opens them.
     BROWSER,
+    // Five actions for a flick, a key or a hold (#1907), none of them a tile:
+    // the keys go between a tool's box and the app's field; the clip row
+    // opens to write a clip (#1339); the word before the caret goes; the
+    // newest clip starts or stops collecting copies (#1312); the selection
+    // is decoded, percent-encoding or else Base64.
+    FOCUS_SWITCH,
+    WRITE_CLIP,
+    DELETE_WORD,
+    CLIP_COLLECT,
+    DECODE_SELECTION,
 }
 
 /** The tools that press one of Android's own buttons (#1521), each with its button. */
@@ -388,6 +398,7 @@ fun toolOpensScreen(tool: ToolbarTool): Boolean = when (tool) {
     ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS,
     ToolbarTool.SYSTEM_NOTIFICATIONS, ToolbarTool.SYSTEM_QUICK_SETTINGS,
     ToolbarTool.PASSWORD_MANAGER, ToolbarTool.SUGGESTION_BAR,
+    ToolbarTool.FOCUS_SWITCH, ToolbarTool.DELETE_WORD, ToolbarTool.CLIP_COLLECT, ToolbarTool.DECODE_SELECTION,
     -> false
     // The cursor moves nudge the caret and nothing else, and the clipboard trio
     // acts on the selection in place.
@@ -457,6 +468,8 @@ val ActionOnlyTools: Set<ToolbarTool> =
     setOf(
         ToolbarTool.CLIPBOARD_SEARCH, ToolbarTool.RECENT_COPIES, ToolbarTool.LEAVE_FIELD, ToolbarTool.QUICK_NOTE,
         ToolbarTool.DEBUG_INFO, ToolbarTool.HOMOPHONES, ToolbarTool.TYPE_CLIPBOARD,
+        ToolbarTool.FOCUS_SWITCH, ToolbarTool.WRITE_CLIP, ToolbarTool.DELETE_WORD, ToolbarTool.CLIP_COLLECT,
+        ToolbarTool.DECODE_SELECTION,
     )
 
 /**
@@ -551,6 +564,8 @@ private val RestOfToolOrder: List<ToolbarTool> = listOf(
     ToolbarTool.COPY, ToolbarTool.CUT, ToolbarTool.PASTE, ToolbarTool.CLEAR_FIELD,
     ToolbarTool.CLIPBOARD_SEARCH, ToolbarTool.RECENT_COPIES, ToolbarTool.LEAVE_FIELD,
     ToolbarTool.QUICK_NOTE, ToolbarTool.DEBUG_INFO, ToolbarTool.HOMOPHONES, ToolbarTool.TYPE_CLIPBOARD,
+    ToolbarTool.FOCUS_SWITCH, ToolbarTool.WRITE_CLIP, ToolbarTool.DELETE_WORD, ToolbarTool.CLIP_COLLECT,
+    ToolbarTool.DECODE_SELECTION,
 )
 
 /**
