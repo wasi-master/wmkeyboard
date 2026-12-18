@@ -120,6 +120,47 @@ object VoicePunctuation {
         "সেমিকোলন" to ";" joined Join.AFTER,
     )
 
+    // Hindi, and Hinglish, which is heard as Hindi (#1621). Its own names,
+    // the English ones as Google's Hindi recognizer writes them in
+    // Devanagari, and the English ones in Latin letters for the times it
+    // hands English words back as they are. A Devanagari name types the
+    // danda; Hinglish dictation makes that a full stop with the rest.
+    private val HINDI = rules(
+        "नया पैराग्राफ" to "\n\n" joined Join.BOTH,
+        "नया पैरा" to "\n\n" joined Join.BOTH,
+        "न्यू पैराग्राफ" to "\n\n" joined Join.BOTH,
+        "new paragraph" to "\n\n" joined Join.BOTH,
+        "नई लाइन" to "\n" joined Join.BOTH,
+        "न्यू लाइन" to "\n" joined Join.BOTH,
+        "new line" to "\n" joined Join.BOTH,
+        "प्रश्नवाचक चिह्न" to "?" joined Join.AFTER,
+        "प्रश्नवाचक चिन्ह" to "?" joined Join.AFTER,
+        "प्रश्न चिह्न" to "?" joined Join.AFTER,
+        "प्रश्न चिन्ह" to "?" joined Join.AFTER,
+        "प्रश्नचिह्न" to "?" joined Join.AFTER,
+        "प्रश्नचिन्ह" to "?" joined Join.AFTER,
+        "क्वेश्चन मार्क" to "?" joined Join.AFTER,
+        "question mark" to "?" joined Join.AFTER,
+        "विस्मयादिबोधक चिह्न" to "!" joined Join.AFTER,
+        "विस्मयादिबोधक चिन्ह" to "!" joined Join.AFTER,
+        "एक्सक्लेमेशन मार्क" to "!" joined Join.AFTER,
+        "exclamation mark" to "!" joined Join.AFTER,
+        "पूर्ण विराम" to "।" joined Join.AFTER,
+        "पूर्णविराम" to "।" joined Join.AFTER,
+        "फुल स्टॉप" to "।" joined Join.AFTER,
+        "full stop" to "." joined Join.AFTER,
+        "अल्पविराम" to "," joined Join.AFTER,
+        "अल्प विराम" to "," joined Join.AFTER,
+        "कॉमा" to "," joined Join.AFTER,
+        "कोमा" to "," joined Join.AFTER,
+        "comma" to "," joined Join.AFTER,
+        "कोलन" to ":" joined Join.AFTER,
+        "colon" to ":" joined Join.AFTER,
+        "सेमीकोलन" to ";" joined Join.AFTER,
+        "सेमी कोलन" to ";" joined Join.AFTER,
+        "semicolon" to ";" joined Join.AFTER,
+    )
+
     // The names Gboard answers to in Portuguese and Spanish. A bare "ponto"
     // or "punto" is left out: both are everyday words ("ponto de ônibus").
     private val PORTUGUESE = rules(
@@ -165,6 +206,7 @@ object VoicePunctuation {
     private fun tableFor(languageTag: String): List<Rule>? = when {
         languageTag.startsWith("en") -> ENGLISH
         languageTag.startsWith("bn") -> BENGALI
+        languageTag.startsWith("hi") -> HINDI
         languageTag.startsWith("pt") -> PORTUGUESE
         languageTag.startsWith("es") -> SPANISH
         else -> null
@@ -174,7 +216,7 @@ object VoicePunctuation {
      * Marks a recognizer that punctuates on its own may hang on a word, or put
      * in front of one (Spanish). "Period." and "comma," still name a mark.
      */
-    private const val TRAILING = ".,!?;:…"
+    private const val TRAILING = ".,!?;:…।"
     private const val LEADING = "¿¡"
 
     /** The marks that end or split a clause, which replace a recognizer's guess just before them. */

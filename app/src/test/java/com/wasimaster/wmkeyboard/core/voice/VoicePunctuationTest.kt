@@ -97,6 +97,17 @@ class VoicePunctuationTest {
     }
 
     @Test
+    fun `hindi names its marks in hindi, in english written in devanagari, and in english`() {
+        assertEquals("मैं ठीक हूँ।", VoicePunctuation.apply("मैं ठीक हूँ पूर्ण विराम", "hi-IN"))
+        assertEquals("तुम कैसे हो?", VoicePunctuation.apply("तुम कैसे हो क्वेश्चन मार्क", "hi-IN"))
+        assertEquals("हाँ, ठीक है", VoicePunctuation.apply("हाँ कॉमा ठीक है", "hi-IN"))
+        // Hinglish words the recognizer wrote in Latin letters.
+        assertEquals("kal milte hain.", VoicePunctuation.apply("kal milte hain full stop", "hi-IN"))
+        // A danda the recognizer guessed gives way to the mark said after it.
+        assertEquals("ठीक है,", VoicePunctuation.apply("ठीक है। कॉमा", "hi-IN"))
+    }
+
+    @Test
     fun `a language without a table is left exactly as heard`() {
         assertEquals("hallo comma  welt", VoicePunctuation.apply("hallo comma  welt", "de-DE"))
     }

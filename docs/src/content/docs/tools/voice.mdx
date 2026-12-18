@@ -208,7 +208,7 @@ That last paragraph describes the default mode. If you want the mic to survive t
 
 <SettingsPath path="Voice typing / Spoken punctuation" />
 
-With this on (the default), saying certain words types the punctuation mark instead of the word itself. It only applies to finished phrases, never to the live partial text, and it knows four sets of words: English, Bangla, Portuguese and Spanish. The sentence marks come first:
+With this on (the default), saying certain words types the punctuation mark instead of the word itself. It only applies to finished phrases, never to the live partial text, and it knows five sets of words: English, Bangla, Hindi, Portuguese and Spanish. The sentence marks come first:
 
 | Say (English) | Types | Say (Bangla) | Types |
 |---|---|---|---|
@@ -258,6 +258,20 @@ The pairs answer to the other names people use too. "Begin quote", "start quote"
 | "vertical bar" | `\|` | stands apart |
 
 A symbol whose plain name is an everyday word only answers to its longer name, which is why so many of these end in "sign". "Fifty percent is greater than ten plus one" stays a sentence; "fifty percent sign" is `50%`.
+
+Hindi, and Hinglish, which is heard as Hindi, take the Hindi names, the English ones as Google's Hindi recognizer writes them ("कॉमा", "फुल स्टॉप", "क्वेश्चन मार्क"), and the English ones in Latin letters. That gives you the marks back with a recognizer that writes Hindi without any, such as Speech Services by Google. A Hindi name types the danda, which Hinglish writes as a full stop.
+
+| Say (Hindi) | Types |
+|---|---|
+| "नया पैराग्राफ" / "नया पैरा" / "new paragraph" | two line breaks |
+| "नई लाइन" / "न्यू लाइन" / "new line" | line break |
+| "प्रश्नवाचक चिह्न" / "प्रश्न चिह्न" / "क्वेश्चन मार्क" / "question mark" | `?` |
+| "विस्मयादिबोधक चिह्न" / "एक्सक्लेमेशन मार्क" / "exclamation mark" | `!` |
+| "पूर्ण विराम" / "फुल स्टॉप" | `।` |
+| "full stop" | `.` |
+| "अल्पविराम" / "कॉमा" / "comma" | `,` |
+| "कोलन" / "colon" | `:` |
+| "सेमीकोलन" / "semicolon" | `;` |
 
 Portuguese and Spanish know the names Gboard uses. A bare "ponto" or "punto" is not among them, because both are everyday words; say "ponto final" or "punto final" for the full stop.
 
