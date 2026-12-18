@@ -17,6 +17,15 @@ class TodoDueTest {
     private fun at(text: String): Long = LocalDateTime.parse(text).atZone(zone).toInstant().toEpochMilli()
 
     @Test
+    fun quickRemindersAreThatLongFromNowToTheMinute() {
+        // #1905: seconds are dropped, so a reminder never lands mid-minute.
+        val now = at("2026-10-28T14:20:40")
+        assertEquals(at("2026-10-28T14:25"), TodoDue.at(TodoDuePreset.IN_5_MIN, now, zone))
+        assertEquals(at("2026-10-28T14:35"), TodoDue.at(TodoDuePreset.IN_15_MIN, now, zone))
+        assertEquals(at("2026-10-28T15:20"), TodoDue.at(TodoDuePreset.IN_1_HOUR, now, zone))
+    }
+
+    @Test
     fun laterTodayIsAtLeastThreeHoursOnAtTheNextHour() {
         assertEquals(at("2026-10-28T18:00"), TodoDue.at(TodoDuePreset.LATER_TODAY, at("2026-10-28T14:20"), zone))
     }
