@@ -5579,11 +5579,15 @@ class SuggestionEngine(
      * directly, as [accentedSpelling] reads them for a word that is no word.
      */
     private fun accentTwinOf(lower: String, walked: List<FuzzyBeamSearch.ScoredCandidate>): String? {
+        // A word of the language in front: with French beside English, `the`
+        // typed in English is not offered *thé*.
+        val own = languageSources(primaryLanguageId).ifEmpty { walkSources() }
         walked.firstOrNull {
             it.edits == 0 && it.completedChars == 0 && it.accents > 0 &&
-                !it.word.equals(lower, ignoreCase = true) && !suppressed(it.word)
+                !it.word.equals(lower, ignoreCase = true) && !suppressed(it.word) &&
+                dictionaryScore(it.word.lowercase(), own) > Double.NEGATIVE_INFINITY
         }?.let { return it.word }
-        val word = accentedLookup(lower, ranked = true, other = true)?.first ?: return null
+        val word = accentedLookup(lower, own, ranked = true, other = true)?.first ?: return null
         return word.takeIf { it.length == lower.length && !it.equals(lower, ignoreCase = true) && !suppressed(it) }
     }
 
