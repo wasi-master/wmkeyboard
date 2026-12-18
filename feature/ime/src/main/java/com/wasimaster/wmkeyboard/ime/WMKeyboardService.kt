@@ -18443,8 +18443,11 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             null
         }
-        val word = caret.wordAtCaret().let { at -> phoneticRun?.let { at.copy(typed = it.keys) } ?: at }
-        val previous = caret.wordBeforeCaret()
+        // A part of a hyphenated word at a time, as in the app's field (#413):
+        // a clip's `the-entire-path` offers words for the part being typed.
+        val parts = state.settings.suggestionSources.compoundParts
+        val word = caret.wordAtCaret(parts).let { at -> phoneticRun?.let { at.copy(typed = it.keys) } ?: at }
+        val previous = caret.wordBeforeCaret(parts)
         val key = state.captureKey()
         val snapshot = caret
         val ask = captureSuggestSource(target, caret, word, previous, phonetic, stripAskDepth(state)) ?: return
@@ -18694,7 +18697,7 @@ open class WMKeyboardService : InputMethodService() {
             val head = before.text.substring(0, phoneticRun.start) + cased
             CaretText(head + before.text.substring(before.at), head.length).typed(" ")
         } else {
-            before.replacedWordAtCaret(cased, spaceAfter = true)
+            before.replacedWordAtCaret(cased, spaceAfter = true, hyphenParts = state.settings.suggestionSources.compoundParts)
         }
         captureWrite(target, before, placed)
         consumeShift()

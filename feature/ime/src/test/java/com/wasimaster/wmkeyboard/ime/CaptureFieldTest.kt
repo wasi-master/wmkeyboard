@@ -107,6 +107,20 @@ class CaptureFieldTest {
     }
 
     @Test
+    fun `with hyphenated words a part at a time a part is the word`() {
+        // #413: a clip's hyphenated path, the caret in its second part.
+        val text = CaretText("example.com/the-entir-path", caret = 21)
+        assertEquals("entir", text.wordAtCaret(hyphenParts = true).typed)
+        assertEquals("the", text.wordBeforeCaret(hyphenParts = true))
+        assertEquals(
+            CaretText("example.com/the-entire-path", 22),
+            text.replacedWordAtCaret("entire", spaceAfter = true, hyphenParts = true),
+        )
+        // Off, the whole run is the word, as before.
+        assertEquals("the-entir", text.wordAtCaret().typed)
+    }
+
+    @Test
     fun `a pick replaces the whole word around the caret`() {
         val text = CaretText("say hel there", caret = 7)
         assertEquals(

@@ -178,13 +178,17 @@ data class CaretText(
      * this word and a pick replaces exactly this span. A caret sitting on
      * whitespace or punctuation has no word, and the strip then shows
      * next-word predictions instead — the same split the field path makes.
+     *
+     * With [hyphenParts] a hyphen ends the word, so in `auto-pa|use` it is
+     * `pause` alone (#413, **Hyphenated words one part at a time**).
      */
-    fun wordAtCaret(): CaretWord {
+    fun wordAtCaret(hyphenParts: Boolean = false): CaretWord {
         val i = at
+        val inWord = { c: Char -> isWordChar(c) && !(hyphenParts && c == '-') }
         var start = i
-        while (start > 0 && isWordChar(text[start - 1])) start--
+        while (start > 0 && inWord(text[start - 1])) start--
         var end = i
-        while (end < text.length && isWordChar(text[end])) end++
+        while (end < text.length && inWord(text[end])) end++
         // Only the part in front of the caret is "typed so far"; the tail is
         // the rest of a word being edited in the middle and is kept as-is, so
         // a pick over `he|llo` replaces the whole of `hello` rather than
@@ -196,12 +200,13 @@ data class CaretText(
      * The word before [wordAtCaret], for the prediction context — the same
      * `previousWord` the field path feeds the engine.
      */
-    fun wordBeforeCaret(): String? {
-        var i = wordAtCaret().start
-        while (i > 0 && !isWordChar(text[i - 1])) i--
+    fun wordBeforeCaret(hyphenParts: Boolean = false): String? {
+        val inWord = { c: Char -> isWordChar(c) && !(hyphenParts && c == '-') }
+        var i = wordAtCaret(hyphenParts).start
+        while (i > 0 && !inWord(text[i - 1])) i--
         if (i <= 0) return null
         var start = i
-        while (start > 0 && isWordChar(text[start - 1])) start--
+        while (start > 0 && inWord(text[start - 1])) start--
         return text.substring(start, i).takeIf { it.isNotEmpty() }
     }
 
@@ -215,10 +220,10 @@ data class CaretText(
      * start of the next word either way — which is where the next keystroke
      * belongs, and what the field's own strip does.
      */
-    fun replacedWordAtCaret(word: String, spaceAfter: Boolean): CaretText {
+    fun replacedWordAtCaret(word: String, spaceAfter: Boolean, hyphenParts: Boolean = false): CaretText {
         // A pick with text selected replaces the selection, as typing would.
         if (hasSelection) return withoutSelection().typed(if (spaceAfter) "$word " else word)
-        val span = wordAtCaret()
+        val span = wordAtCaret(hyphenParts)
         // Letters typed in front of a word already there (#612): `ab|out` in
         // a clip being edited is a new word written before `out`, unless the
         // pick ends the way the word does and so finishes it. Swallowing the
@@ -233,7 +238,10 @@ data class CaretText(
         // In front of a mark that closes up onto the word, as in the app's
         // field (#679): "comma⌶, text" with "before" picked is "comma before⌶,
         // text", not "comma before ⌶, text".
-        if (!spaceAfter || markHugsCaretWord(tail)) return CaretText(head + tail, head.length)
+        // A part of a hyphenated word keeps the hyphen after it as its gap.
+        if (!spaceAfter || markHugsCaretWord(tail) || (hyphenParts && tail.startsWith("-"))) {
+            return CaretText(head + tail, head.length)
+        }
         if (tail.startsWith(" ")) return CaretText(head + tail, head.length + 1)
         return CaretText("$head $tail", head.length + 1)
     }
