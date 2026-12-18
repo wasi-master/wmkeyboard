@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.ime
 
 import com.wasimaster.wmkeyboard.core.settings.ToolbarPlacement
+import com.wasimaster.wmkeyboard.ime.ui.clipboardStacked
 
 /**
  * What the Show or hide suggestions tool asked for (#413): the suggestion bar
@@ -122,7 +123,9 @@ fun KeyboardUiState.stripPress(rowUp: Boolean, lockHidden: Boolean): StripPress 
     val canShow: Boolean
     val showing: Boolean
     if (target == null) {
-        if (lockHidden || panel != PanelMode.NONE) return StripPress.ELSEWHERE
+        // The clipboard stacked over the keys (#414) has them typing into
+        // the app, so the bar can go up under it (#413).
+        if (lockHidden || (panel != PanelMode.NONE && !clipboardStacked(this))) return StripPress.ELSEWHERE
         canShow = fieldStripAllowed
         showing = rowUp && !(canShow && (stripSilenced || stripFoldedEmpty))
     } else {

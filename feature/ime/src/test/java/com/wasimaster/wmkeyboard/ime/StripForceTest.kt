@@ -4,7 +4,10 @@ import com.wasimaster.wmkeyboard.core.input.composer.PinyinComposer
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.ToolbarBehavior
 import com.wasimaster.wmkeyboard.core.settings.ToolbarPlacement
+import com.wasimaster.wmkeyboard.ime.ui.captureStripHeight
 import com.wasimaster.wmkeyboard.ime.ui.captureStripShown
+import com.wasimaster.wmkeyboard.ime.ui.clipboardStacked
+import com.wasimaster.wmkeyboard.ime.ui.clipboardStackedStrip
 import com.wasimaster.wmkeyboard.ime.ui.stripHeight
 import com.wasimaster.wmkeyboard.ime.ui.stripRowHidden
 import com.wasimaster.wmkeyboard.ime.ui.stripRowUp
@@ -128,6 +131,33 @@ class StripForceTest {
         // The press there still ends it, and a new one can't start.
         assertEquals(StripPress.BACK, toolOpen.press())
         assertEquals(StripPress.ELSEWHERE, KeyboardUiState(panel = PanelMode.MOON_PHASE).press())
+    }
+
+    @Test
+    fun `the clipboard stacked over the keys can have the bar under it`() {
+        val stacked = KeyboardUiState(panel = PanelMode.CLIPBOARD, clipboardWithKeys = true)
+        assertTrue(clipboardStacked(stacked))
+        assertNull(stacked.panelFieldTarget())
+        // The panel has the bar's row, so nothing is up there yet.
+        assertFalse(stripRowUp(stacked))
+        assertFalse(clipboardStackedStrip(stacked))
+        assertEquals(0f, captureStripHeight(stacked).value, 0f)
+        assertEquals(StripPress.SHOW, stacked.press())
+        // It is about the app's field, which the keys under the panel type into.
+        val shown = stacked.forced(shown = true)
+        assertNull(shown.stripForceHere?.place)
+        assertEquals(true, shown.fieldStripForce)
+        assertTrue(clipboardStackedStrip(shown))
+        assertTrue(stripRowUp(shown))
+        // The panel gives up the strip's row, so the keyboard keeps its height.
+        assertTrue(captureStripHeight(shown) >= stripHeight(shown))
+        assertTrue(captureStripHeight(shown).value > 0f)
+        assertEquals(StripPress.BACK, shown.press())
+        // The clipboard's search brings its own strip instead.
+        assertFalse(clipboardStackedStrip(shown.copy(clipboardSearchActive = true)))
+        // Full, the panel still has the bar's place.
+        assertEquals(StripPress.ELSEWHERE, KeyboardUiState(panel = PanelMode.CLIPBOARD).press())
+        assertFalse(clipboardStackedStrip(shown.copy(clipboardWithKeys = false)))
     }
 
     @Test

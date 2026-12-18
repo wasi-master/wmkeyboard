@@ -4860,9 +4860,11 @@ private fun TopBar(
     val numpadOffer = state.panel == PanelMode.NUMPAD && state.snippetOffers != null
     // With the toolbar off, a bar its tool put up (#413) has no tools to show
     // either, an open panel included.
+    // Nor the strip put up under the stacked clipboard (#413), which is
+    // there for the words typed on the keys under it.
     val wantToolbar = !toolsOwnRow && (state.settings.toolbarBehavior.enabled || !stripForced) &&
         (
-            (state.panel != PanelMode.NONE && !numpadOffer) || toolbarOverride ||
+            (state.panel != PanelMode.NONE && !numpadOffer && !clipboardStacked(state)) || toolbarOverride ||
                 (!hasSuggestions && emptySettled && !suggestionsFirst)
             )
 
@@ -17574,8 +17576,28 @@ private fun barShown(state: KeyboardUiState): Boolean =
 internal fun stripRowHidden(state: KeyboardUiState): Boolean =
     state.fieldStripForce?.not() ?: state.settings.toolbarBehavior.stripHidden
 
-/** Whether the bar over the app's field has a row on screen, for [com.wasimaster.wmkeyboard.ime.stripPress]. */
-internal fun stripRowUp(state: KeyboardUiState): Boolean = barShown(state) && !stripRowHidden(state)
+/**
+ * Whether the bar over the app's field has a row on screen, for [com.wasimaster.wmkeyboard.ime.stripPress].
+ * Under the stacked clipboard (#414) the panel has the bar's row, so the bar
+ * is up there only where Show or hide suggestions put it up (#413).
+ */
+internal fun stripRowUp(state: KeyboardUiState): Boolean =
+    if (clipboardStacked(state) && state.panelFieldTarget() == null) {
+        clipboardStackedStrip(state)
+    } else {
+        barShown(state) && !stripRowHidden(state)
+    }
+
+/**
+ * The app's suggestion strip between the stacked clipboard (#414) and the
+ * keys under it, put there by Show or hide suggestions (#413). The stacked
+ * panel has the strip's own row, so the strip comes back where a box's own
+ * strip goes: over the keys, which type into the app, and out of the panel's
+ * height. Not while one of the clipboard's boxes has the keys, which brings
+ * its own strip.
+ */
+internal fun clipboardStackedStrip(state: KeyboardUiState): Boolean =
+    clipboardStacked(state) && state.panelFieldTarget() == null && state.fieldStripForce == true
 
 /**
  * Whether the selection macro row was showing when the open panel opened
@@ -17885,10 +17907,16 @@ private fun captureHoldsStrip(state: KeyboardUiState): Boolean =
 
 /**
  * The row [CaptureStrip] takes, which the panel above it gives up so that
- * tapping a search box does not grow the keyboard by a row.
+ * tapping a search box does not grow the keyboard by a row. The app's strip
+ * under the stacked clipboard ([clipboardStackedStrip]) takes the same place,
+ * at its own height, with Avro's candidate row when that is over it.
  */
-internal fun captureStripHeight(state: KeyboardUiState): Dp =
-    if (captureStripShown(state)) state.settings.toolbarHeightDp.dp else 0.dp
+internal fun captureStripHeight(state: KeyboardUiState): Dp = when {
+    captureStripShown(state) -> state.settings.toolbarHeightDp.dp
+    clipboardStackedStrip(state) ->
+        stripHeight(state) + if (phoneticCandidateBarShown(state)) PhoneticCandidateRowHeight else 0.dp
+    else -> 0.dp
+}
 
 /**
  * A keyboard-owned field's own suggestion strip (#161).
@@ -18549,6 +18577,9 @@ private fun KeyboardBody(
             val topBarVisible = barShown(state) &&
                 !fullBleed &&
                 !emojiSearching && !clipboardSearching && !lockHidden
+            // The strip put up under the stacked clipboard (#413): drawn under
+            // the panel, over the keys, rather than in its place in the order.
+            val stackedStrip = clipboardStackedStrip(state)
             // The other placement: the macros take the suggestion strip's own
             // row instead of asking for one.
             val stripMacros = state.settings.selectionMacros.placement == SelectionMacroPlacement.STRIP &&
@@ -18617,7 +18648,7 @@ private fun KeyboardBody(
                             // the keys to this bar, so it is the only thing
                             // on screen that says what they are typing (#138).
                             state.wordSpell != null -> WordSpellBar(state, suggestionHold.onCard)
-                            !topBarVisible -> {}
+                            !topBarVisible && !stackedStrip -> {}
                             // The strip placement swaps the whole bar rather than adding
                             // a surface to TopBar's own flip: with a selection live there
                             // are no word candidates to show (nothing is being typed), and
@@ -18903,7 +18934,7 @@ private fun KeyboardBody(
             // before it stack above the keys, the rows after it go below — after
             // every key-row branch at the bottom of this column.
             val barOrder = state.settings.barOrder
-            for (row in barRowsAboveKeys(barOrder)) BarRowSlot(row)
+            for (row in barRowsAboveKeys(barOrder)) if (row != BarRow.TOPBAR || !stackedStrip) BarRowSlot(row)
             // The panel swap below grows a panel out of its opener and folds
             // it back: see [PanelMotionSlot]. A fade over this whole subtree was
             // tried first and reverted — it covered the key rows too, so every
@@ -19794,6 +19825,8 @@ private fun KeyboardBody(
                     TypingTestStrip(state, onTypingTestAction)
                 } else if (captureStripShown(state)) {
                     CaptureStrip(state, capture)
+                } else if (stackedStrip) {
+                    BarRowSlot(BarRow.TOPBAR)
                 }
                 NarrowedKeyGrid {
                     KeyRows(
@@ -19811,7 +19844,7 @@ private fun KeyboardBody(
             // (full-bleed, lock screen, its setting) applies here exactly as
             // above, so a panel that absorbs the rows' height absorbs these
             // too and the keyboard never changes height.
-            for (row in barRowsBelowKeys(barOrder)) BarRowSlot(row)
+            for (row in barRowsBelowKeys(barOrder)) if (row != BarRow.TOPBAR || !stackedStrip) BarRowSlot(row)
         }
         if (columnSide != null) {
             // Sized to the body once it has been measured, so the column is
