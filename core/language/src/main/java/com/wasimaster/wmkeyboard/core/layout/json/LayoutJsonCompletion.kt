@@ -235,6 +235,7 @@ private class Context(
             }
             TextShape -> textItems(property, ranked)
             is NumberShape -> exampleItems(property, ranked)
+            ScalarShape -> false
             is LabelledTextShape -> {
                 if (explicit) {
                     blankItem(TextShape, ranked)
@@ -493,7 +494,7 @@ private class Context(
     }
 
     private fun blankFor(shape: JsonShape, property: PropertyShape?): Blank = when (shape) {
-        TextShape, is LabelledTextShape -> Blank("\"\"", 1, reopen = false)
+        TextShape, is LabelledTextShape, ScalarShape -> Blank("\"\"", 1, reopen = false)
         is EnumShape, is TagShape -> Blank("\"\"", 1, reopen = true)
         is NumberShape -> Blank("", 0, reopen = false)
         BooleanShape -> Blank("true", 4, reopen = false)

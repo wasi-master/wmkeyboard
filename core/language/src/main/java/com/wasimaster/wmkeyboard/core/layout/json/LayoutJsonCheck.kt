@@ -125,6 +125,8 @@ private class Walker(
             BooleanShape -> if (!(node is JsonScalarNode && (node.kind == JsonTokenKind.TRUE || node.kind == JsonTokenKind.FALSE))) {
                 wrong(node, JsonIssueCode.EXPECTED_BOOLEAN, name)
             }
+            // Any one value (#1911); a list or an object is what it cannot be.
+            ScalarShape -> if (node !is JsonScalarNode) wrong(node, JsonIssueCode.EXPECTED_TEXT, name)
         }
     }
 

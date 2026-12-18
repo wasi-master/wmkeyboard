@@ -342,6 +342,12 @@ object LayoutJsonDocs {
             "the syllables the next keys could spell instead. Allowed on panels such as the Numpad too.",
         "action:broadcast" to "Sends an Android broadcast, for an automation app like Tasker. It types nothing.",
         "action:broadcast.action" to "The intent action of the broadcast. An app must listen for this exact text.",
+        "action:broadcast.extras" to
+            "Intent extras sent with it, by name: a string, a number or true and false, each going in as what it is. A whole " +
+            "number goes as an int, or a long when it is too big for one, and a number with a point as a double.",
+        "action:broadcast.package" to
+            "The package of the one app to send it to, such as \"com.arlosoft.macrodroid\", for an app that takes only broadcasts " +
+            "addressed to it. Blank sends it to any app listening for the action.",
         "action:braille_dot" to
             "One dot key of the six-key braille layout. It fires when pressed, and the cell types when the last dot lifts.",
         "action:braille_dot.dot" to "The braille dot number, from 1 to 6.",

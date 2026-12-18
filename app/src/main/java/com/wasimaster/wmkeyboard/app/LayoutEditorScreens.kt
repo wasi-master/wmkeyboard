@@ -7021,7 +7021,7 @@ internal fun KeyEditSheet(
     var pickingAction by remember { mutableStateOf(false) }
     // The action a broadcast key sends (#1902), asked straight after the
     // picker, with what it sent before; null while not asking.
-    var namingBroadcast by remember { mutableStateOf<String?>(null) }
+    var namingBroadcast by remember { mutableStateOf<KeyAction.Broadcast?>(null) }
     // Which tool this key opens, when the picker put a tool action on it.
     var pickingTool by remember { mutableStateOf(false) }
     val toolStep = rememberKeyToolStep()
@@ -7161,7 +7161,29 @@ internal fun KeyEditSheet(
                     value = broadcast.action,
                     supporting = stringResource(R.string.layout_editor_broadcast_field_hint),
                     resetKey = ref,
-                ) { text -> onChange { it.copy(action = KeyAction.Broadcast(text.trim())) } }
+                ) { text ->
+                    // The extras and the package stay as they were (#1911).
+                    onChange {
+                        it.copy(
+                            action = (it.action as? KeyAction.Broadcast)?.copy(action = text.trim())
+                                ?: KeyAction.Broadcast(text.trim()),
+                        )
+                    }
+                }
+            }
+            // What else it sends, and to whom (#1911), in the broadcast's dialog.
+            item {
+                val extrasValue = if (broadcast.extras.isEmpty()) {
+                    null
+                } else {
+                    pluralStringResource(R.plurals.layout_editor_broadcast_more_count, broadcast.extras.size, broadcast.extras.size)
+                }
+                NavRow(
+                    title = R.string.layout_editor_broadcast_more_title,
+                    subtitle = stringResource(R.string.layout_editor_broadcast_package_label),
+                    value = listOfNotNull(extrasValue, broadcast.target.ifBlank { null }).joinToString(" · ")
+                        .ifEmpty { stringResource(R.string.layout_editor_broadcast_more_none) },
+                ) { namingBroadcast = broadcast }
             }
         }
         // A tool key carries which tool it opens. A row rather than a field:
@@ -7470,8 +7492,9 @@ internal fun KeyEditSheet(
                 // types them, so a letter's arms left on the Shift it became
                 // would start typing under it.
                 val changed = !(catalog.firstOrNull { o -> o.matches(action) }?.matches(key.action) ?: false)
-                val sent = (key.action as? KeyAction.Broadcast)?.action.orEmpty()
-                onChange { it.withEditedAction(if (action is KeyAction.Broadcast) KeyAction.Broadcast(sent) else action, changed) }
+                // A broadcast picked again keeps what it sent, extras and all (#1911).
+                val sent = key.action as? KeyAction.Broadcast ?: KeyAction.Broadcast("")
+                onChange { it.withEditedAction(if (action is KeyAction.Broadcast) sent else action, changed) }
                 pickingAction = false
                 if (action is KeyAction.Broadcast) namingBroadcast = sent
                 // Straight on to which tool, rather than leaving the key on
@@ -7504,13 +7527,12 @@ internal fun KeyEditSheet(
     }
 
     namingBroadcast?.let { sent ->
-        FingerSwipeTextDialog(
-            title = stringResource(R.string.typing_finger_swipe_broadcast_title),
+        BroadcastDialog(
             initial = sent,
             onDismiss = { namingBroadcast = null },
-            onDone = { text ->
+            onDone = { broadcast ->
                 namingBroadcast = null
-                onChange { it.copy(action = KeyAction.Broadcast(text.trim())) }
+                onChange { it.copy(action = broadcast) }
             },
         )
     }
@@ -8191,24 +8213,22 @@ private fun FlickFields(
         )
     }
     pickingBroadcastAt?.let { direction ->
-        FingerSwipeTextDialog(
-            title = stringResource(R.string.typing_finger_swipe_broadcast_title),
-            initial = (key.flickActions[direction]?.action as? KeyAction.Broadcast)?.action.orEmpty(),
+        BroadcastDialog(
+            initial = key.flickActions[direction]?.action as? KeyAction.Broadcast,
             onDismiss = { pickingBroadcastAt = null },
-            onDone = { text ->
+            onDone = { broadcast ->
                 pickingBroadcastAt = null
-                setArm(direction, KeyAlternate(KeyAction.Broadcast(text.trim())))
+                setArm(direction, KeyAlternate(broadcast))
             },
         )
     }
     pickingReturnBroadcastAt?.let { direction ->
-        FingerSwipeTextDialog(
-            title = stringResource(R.string.typing_finger_swipe_broadcast_title),
-            initial = (key.flickReturn[direction]?.action as? KeyAction.Broadcast)?.action.orEmpty(),
+        BroadcastDialog(
+            initial = key.flickReturn[direction]?.action as? KeyAction.Broadcast,
             onDismiss = { pickingReturnBroadcastAt = null },
-            onDone = { text ->
+            onDone = { broadcast ->
                 pickingReturnBroadcastAt = null
-                setReturn(direction, KeyAction.Broadcast(text.trim()))
+                setReturn(direction, broadcast)
             },
         )
     }
@@ -8787,7 +8807,7 @@ internal fun ActionAlternatesRows(
     // Same for the keyboard a switch-keyboard action names.
     var pickingImeAt by remember { mutableStateOf<Int?>(null) }
     // Same for the action a broadcast sends (#1902), with what it sent before.
-    var pickingBroadcastAt by remember { mutableStateOf<Pair<Int, String>?>(null) }
+    var pickingBroadcastAt by remember { mutableStateOf<Pair<Int, KeyAction.Broadcast?>?>(null) }
     // The chip whose details (action, icon, label) are open, and the one whose icon is being picked.
     var detailsAt by remember { mutableStateOf<Int?>(null) }
     var pickingIconAt by remember { mutableStateOf<Int?>(null) }
@@ -8872,7 +8892,7 @@ internal fun ActionAlternatesRows(
             options = AlternateActionCatalog,
             onPick = { action ->
                 val landsAt = if (index in alternates.indices) index else alternates.size
-                val sent = (alternates.getOrNull(index)?.action as? KeyAction.Broadcast)?.action.orEmpty()
+                val sent = alternates.getOrNull(index)?.action as? KeyAction.Broadcast
                 onChange(
                     if (index in alternates.indices) {
                         alternates.mapIndexed { i, a -> if (i == index) a.copy(action = action) else a }
@@ -9001,15 +9021,14 @@ internal fun ActionAlternatesRows(
     }
 
     pickingBroadcastAt?.let { (index, sent) ->
-        FingerSwipeTextDialog(
-            title = stringResource(R.string.typing_finger_swipe_broadcast_title),
+        BroadcastDialog(
             initial = sent,
             onDismiss = { pickingBroadcastAt = null },
-            onDone = { text ->
+            onDone = { broadcast ->
                 pickingBroadcastAt = null
                 onChange(
                     alternates.mapIndexed { i, a ->
-                        if (i == index) a.copy(action = KeyAction.Broadcast(text.trim())) else a
+                        if (i == index) a.copy(action = broadcast) else a
                     },
                 )
             },

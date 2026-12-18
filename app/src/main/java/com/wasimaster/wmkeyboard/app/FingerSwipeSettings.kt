@@ -197,11 +197,10 @@ internal fun KeyBindingPicker(
             onDismiss = onDismiss,
             onPick = { id, name -> onBind(KeyAlternate(KeyAction.SwitchInputMethod(id), label = name)) },
         )
-        is KeyAction.Broadcast -> FingerSwipeTextDialog(
-            title = stringResource(R.string.typing_finger_swipe_broadcast_title),
-            initial = (current?.action as? KeyAction.Broadcast)?.action.orEmpty(),
+        is KeyAction.Broadcast -> BroadcastDialog(
+            initial = current?.action as? KeyAction.Broadcast,
             onDismiss = onDismiss,
-            onDone = { text -> onBind(KeyAlternate(KeyAction.Broadcast(text))) },
+            onDone = { broadcast -> onBind(KeyAlternate(broadcast)) },
         )
         else -> FingerSwipeTextDialog(
             title = stringResource(R.string.typing_finger_swipe_text_title),
@@ -232,7 +231,7 @@ private fun directionLabel(direction: SwipeDirection): Int = when (direction) {
     SwipeDirection.RIGHT -> R.string.typing_finger_swipe_right
 }
 
-/** One line of text for a swipe that types it, or the action a broadcast sends. */
+/** One line of text for a swipe that types it. A broadcast has [BroadcastDialog]. */
 @Composable
 internal fun FingerSwipeTextDialog(
     title: String,

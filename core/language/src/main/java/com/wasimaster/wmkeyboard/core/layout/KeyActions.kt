@@ -4,6 +4,8 @@ import androidx.compose.runtime.Immutable
 import com.wasimaster.wmkeyboard.core.settings.TextEditAction
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.settings.repeats
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -12,6 +14,7 @@ import kotlinx.serialization.descriptors.buildClassSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.encoding.decodeStructure
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * What a key does when it is tapped.
@@ -387,13 +390,26 @@ sealed interface KeyAction {
      * receiver — the keyboard equivalent of a physical macro key. Types no text
      * and moves no cursor.
      *
-     * The action string is the only payload; a receiver keys off it. Nothing is
-     * broadcast for a blank action. Purely user-authored — no built-in layout
-     * binds it — so an app must register a receiver for the exact string to
-     * observe anything, and a stray key on an imported layout does nothing on a
-     * device with no such receiver.
+     * A receiver keys off the action string. [extras] ride along as intent
+     * extras (#1911), each typed by its JSON value: a string, a boolean, a
+     * whole number (an Int when it fits, else a Long) or a decimal (a Double);
+     * see [broadcastExtraValue]. [target], stored as `package`, makes the
+     * intent explicit to that one app, for a receiver that only takes those;
+     * blank leaves it implicit, as it always was. Both are left out of the
+     * JSON while empty, so a layout written before them reads and writes the
+     * same. Nothing is broadcast for a blank action. Purely user-authored — no
+     * built-in layout binds it — so an app must register a receiver for the
+     * exact string to observe anything, and a stray key on an imported layout
+     * does nothing on a device with no such receiver.
      */
-    @Serializable @SerialName("broadcast") data class Broadcast(val action: String) : KeyAction
+    @OptIn(ExperimentalSerializationApi::class)
+    @Serializable @SerialName("broadcast") data class Broadcast(
+        val action: String,
+        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val extras: Map<String, JsonPrimitive> = emptyMap(),
+        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        @SerialName("package") val target: String = "",
+    ) : KeyAction
 
     /**
      * One dot key of the six-key chorded braille layout. [dot] is the braille

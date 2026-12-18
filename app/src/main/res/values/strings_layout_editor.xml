@@ -290,6 +290,20 @@
     <string name="layout_editor_broadcast_field_label">Broadcast action</string>
     <!-- com.example.MACRO is an example of an intent action name. Do not translate it. -->
     <string name="layout_editor_broadcast_field_hint">The intent action that an automation app listens for, for example com.example.MACRO. If you leave it blank, the key does nothing.</string>
+    <!-- #1911: the extras a broadcast carries, one name=value a line. "name=value", true, false and the quotes are typed as shown. Do not translate them. -->
+    <string name="layout_editor_broadcast_extras_label">Extras</string>
+    <string name="layout_editor_broadcast_extras_hint">One name=value a line. true and false go as switches, 42 or 2.5 as numbers, and anything else as text. Put a value in \"quotes\" to send it as text whatever it is.</string>
+    <string name="layout_editor_broadcast_extras_error">Every line needs a name before its =</string>
+    <!-- #1911: an app's package name, such as com.arlosoft.macrodroid. Do not translate the example. -->
+    <string name="layout_editor_broadcast_package_label">Send only to this app</string>
+    <string name="layout_editor_broadcast_package_hint">A package name, for example com.arlosoft.macrodroid. Leave it blank to let any app listening for the action get it.</string>
+    <!-- A row on a broadcast key (#1911): opens the dialog for its extras and package. In the plural, %1$d is how many extras it carries. -->
+    <string name="layout_editor_broadcast_more_title">Extras and app</string>
+    <string name="layout_editor_broadcast_more_none">None</string>
+    <plurals name="layout_editor_broadcast_more_count">
+        <item quantity="one">%1$d extra</item>
+        <item quantity="other">%1$d extras</item>
+    </plurals>
 
     <string name="layout_editor_dot_field_label">Dot number</string>
     <string name="layout_editor_dot_field_hint">1 to 6: dots 1-2-3 down the left column, 4-5-6 down the right</string>

@@ -234,6 +234,32 @@ with old copies.
   the last 20 with their time and what they held. It names the app that asked
   only on Android 14 and newer, and only if that app chose to give its name.
 
+## Keys that send a broadcast
+
+The other way round, a key can send a broadcast of its own for an app like
+Tasker or MacroDroid to act on. In the [layout editor](/languages/custom-layouts/#editing-a-key),
+set a key's action, a flick, a long-press entry or a multi-finger swipe to
+**Broadcast intent** and type the intent action the other app listens for. From the
+next version after 0.6.9 the same dialog takes two more things:
+
+- **Extras**, one `name=value` a line. `true` and `false` are sent as
+  booleans, a whole number as an int (a long when it is too big for one), a
+  number with a point as a double, and anything else as a string. Put a value
+  in double quotes to send it as a string whatever it holds, so `code="42"`
+  arrives as the text 42.
+- **Send only to this app**, a package name such as
+  `com.arlosoft.macrodroid`. With it, the broadcast goes to that app alone,
+  which some apps need before they accept one. Leave it blank and any app
+  listening for the action gets it, as in 0.6.9.
+
+On a key, both sit under **Extras and app**, below the action's field. In
+a layout's JSON they are the action's `extras` object and its `package`
+string:
+
+```json
+{"type": "broadcast", "action": "com.example.MACRO", "extras": {"count": 3, "loud": true, "name": "hi"}, "package": "com.arlosoft.macrodroid"}
+```
+
 ## Details & edge cases
 
 - **The switch is a switch, not a password.** Any app on the phone can send

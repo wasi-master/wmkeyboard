@@ -15481,7 +15481,7 @@ open class WMKeyboardService : InputMethodService() {
                 }
             }
             // Fire the user's broadcast; types nothing.
-            is KeyAction.Broadcast -> sendKeyBroadcast((key.action as KeyAction.Broadcast).action)
+            is KeyAction.Broadcast -> sendKeyBroadcast(key.action as KeyAction.Broadcast)
             // A text-editing key on a panel layout (or on a typing grid). The
             // key has already buzzed on the way down, so the handler must not.
             // Select goes the long way round for its tap ladder (issue #41);
@@ -15609,15 +15609,29 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * Fire a [KeyAction.Broadcast] key's intent (A62). Wrapped defensively: a
      * malformed action or a locked-down OEM must never take the keyboard down,
-     * and a blank action is a no-op. The keyboard's own package is set as the
-     * target when a receiver in it exists is irrelevant here — the intent is
-     * left implicit so any app's registered receiver can observe it, which is
-     * the automation use case (Tasker et al.).
+     * and a blank action is a no-op. The intent is left implicit so any app's
+     * registered receiver can observe it, which is the automation use case
+     * (Tasker et al.), unless the key names a package (#1911): then only that
+     * app gets it, for a receiver that takes explicit broadcasts only. The
+     * key's extras go along typed (see [broadcastExtraValue]).
      */
-    private fun sendKeyBroadcast(action: String) {
-        val trimmed = action.trim()
+    private fun sendKeyBroadcast(broadcast: KeyAction.Broadcast) {
+        val trimmed = broadcast.action.trim()
         if (trimmed.isEmpty()) return
-        runCatching { sendBroadcast(android.content.Intent(trimmed)) }
+        runCatching {
+            val intent = android.content.Intent(trimmed)
+            broadcast.target.trim().takeIf { it.isNotEmpty() }?.let { intent.setPackage(it) }
+            for ((name, value) in broadcast.extras) {
+                when (val typed = com.wasimaster.wmkeyboard.core.layout.broadcastExtraValue(value)) {
+                    is Boolean -> intent.putExtra(name, typed)
+                    is Int -> intent.putExtra(name, typed)
+                    is Long -> intent.putExtra(name, typed)
+                    is Double -> intent.putExtra(name, typed)
+                    else -> intent.putExtra(name, typed.toString())
+                }
+            }
+            sendBroadcast(intent)
+        }
     }
 
     private fun sendShortcut(key: Key, modifiers: Modifiers): Boolean {

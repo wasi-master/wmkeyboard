@@ -115,6 +115,12 @@ class NumberShape(val whole: Boolean) : JsonShape
 
 data object BooleanShape : JsonShape
 
+/**
+ * A string, a number or a boolean, whichever was written: a broadcast's
+ * extras (#1911), which go into the intent typed by what they hold.
+ */
+data object ScalarShape : JsonShape
+
 /** Where the values of a free-text property come from, when something on the device knows them. */
 enum class JsonValueDomain { LANGUAGE, THEME, FONT, ICON, SECONDARY_LAYOUT, RULE_SET }
 
@@ -231,6 +237,8 @@ object LayoutJsonSchema {
     @Synchronized
     private fun shapeOf(descriptor: SerialDescriptor): JsonShape {
         val name = descriptor.serialName.removeSuffix("?")
+        // Typed as a string by its serializer, but it holds any scalar.
+        if (name == JSON_PRIMITIVE) return ScalarShape
         return when (descriptor.kind) {
             StructureKind.CLASS, StructureKind.OBJECT ->
                 shapes[name] ?: objectShape(simpleName(name), descriptor).also { shapes[name] = it }
@@ -524,7 +532,11 @@ fun JsonShape.summary(): String = when (this) {
     is LabelledTextShape -> "string or {label, text}"
     is NumberShape -> if (whole) "integer" else "number"
     BooleanShape -> "boolean"
+    ScalarShape -> "string, number or boolean"
 }
+
+/** The serial name of kotlinx's [kotlinx.serialization.json.JsonPrimitive], the one [ScalarShape] stands for. */
+private const val JSON_PRIMITIVE = "kotlinx.serialization.json.JsonPrimitive"
 
 // Eight, so the flick directions still spell themselves out in a hover.
 private const val ENUM_SUMMARY_VALUES = 8
