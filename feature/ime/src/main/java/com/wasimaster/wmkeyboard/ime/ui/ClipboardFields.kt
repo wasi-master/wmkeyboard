@@ -409,7 +409,7 @@ object ClipHoldPopups {
  * The places the history has been taken to (#612): where Show in history
  * went, and the clips tagged or edited. The ← and → over the history walk
  * them, the way a browser's buttons walk its pages; a new place goes at the
- * end. For as long as the keyboard runs.
+ * end. For one visit: closing the clipboard forgets them ([clear]).
  */
 internal object ClipTrail {
     val points = androidx.compose.runtime.mutableStateListOf<Long>()
@@ -429,6 +429,16 @@ internal object ClipTrail {
         points += id
         while (points.size > CLIP_TRAIL_MAX) points.removeAt(0)
         at = if (here) points.size - 1 else points.size
+    }
+
+    /**
+     * Forgets the walk and any clip waiting to be gone to (#612): the
+     * clipboard opens at the top, with an empty trail, every time.
+     */
+    fun clear() {
+        points.clear()
+        at = 0
+        pendingJump = null
     }
 
     /** One place back or forward, skipping clips no longer in [live]; null when there is none. */
@@ -1225,8 +1235,20 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
     LaunchedEffect(active, oldest.value, tab.value, searching) {
         if (jumpTo.value == null) gridState.scrollToItem(0)
     }
+    // Not when the editor, the tags or Combine opened from the search hand it
+    // back (#612): they take the query away while they are open and give it
+    // back on the way out, and that is the same search, scrolled where it was.
+    val searchTopFor = remember { arrayOfNulls<List<Any?>>(1) }
     LaunchedEffect(query, active, oldest.value, searching) {
-        if (searching) searchGridState.scrollToItem(0)
+        val key = listOf(query, active, oldest.value)
+        if (searching && searchTopFor[0] != key) {
+            searchTopFor[0] = key
+            searchGridState.scrollToItem(0)
+        }
+    }
+    // The walk and a clip waiting to be gone to last one visit (#612).
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { ClipTrail.clear() }
     }
     // The clips tagged, named or edited go on the trail (#612), and one changed
     // during a search is where the history goes when the search closes.
@@ -1240,11 +1262,19 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
             val was = before[id] ?: continue
             if (was != mark) {
                 ClipTrail.push(id, here = false)
-                if (state.clipboardSearchActive || state.clipEdit != null || state.clipCombine != null) ClipTrail.pendingJump = id
+                // Only a change made from a search goes to its clip when the
+                // search closes (#612). One made from the history leaves it
+                // where it was: it used to scroll the history to that clip the
+                // next time the clipboard opened, as if it had been copied again.
+                val fromSearch = state.clipboardSearchActive ||
+                    state.clipEdit?.returnQuery != null || state.clipCombine?.returnQuery != null
+                if (fromSearch) ClipTrail.pendingJump = id
             }
         }
     }
     LaunchedEffect(searching) {
+        // A search closed for good, not handed to an editor, starts from the top next time.
+        if (!searching && state.clipEdit == null && state.clipCombine == null) searchTopFor[0] = null
         if (!searching) {
             ClipTrail.pendingJump?.let { id ->
                 ClipTrail.pendingJump = null

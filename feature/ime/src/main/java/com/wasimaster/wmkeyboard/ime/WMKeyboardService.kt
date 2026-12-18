@@ -73166,8 +73166,10 @@ open class WMKeyboardService : InputMethodService() {
         // The clip being corrected is the one on the clipboard (#612): the
         // Paste tool, hold V and the app's own paste read the clipboard, not
         // the history, and went on pasting the text from before the edit.
+        // The copy goes by the listener (#612): taken for a new copy, it made
+        // the clip just edited jump to the top of the history.
         if (saved != null && saved.text != edit.original && clipboardHolds(edit.original)) {
-            KeyboardClipboard.copy(this, saved.text)
+            if (!KeyboardClipboard.holdForPaste(saved.text)) ClipboardWriteGate.writeText(this, saved.text, selfWrite = true)
         }
         _uiState.update { state ->
             backToClipSearch(
