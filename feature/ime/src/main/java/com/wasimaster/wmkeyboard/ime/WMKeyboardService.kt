@@ -11925,6 +11925,11 @@ open class WMKeyboardService : InputMethodService() {
             pendingAutoSpace = false
             pendingPunctuationSpace = false
             pendingWordSpace = false
+            // A space held back for the next letter belongs to the last field's
+            // word; typed here it opened the new field with a space.
+            deferredWordSpace = false
+            deferredSpaceAfterMark = false
+            deferredSpaceAfterNumber = false
             twoThumbWordBehind = false
             glueNextWord = false
             setNoSpaceArmed(false)
@@ -19316,7 +19321,7 @@ open class WMKeyboardService : InputMethodService() {
         // After a number's mark only a letter does (#679): "5," then "000"
         // is still one number.
         val numberGoesOn = spaceOwedAfterNumber && text.firstOrNull()?.isLetter() != true
-        if (spaceOwed && composing.isEmpty() && !numberGoesOn &&
+        if (spaceOwed && composing.isEmpty() && !numberGoesOn && owedSpaceHasTextBehind(ic) &&
             (text.firstOrNull()?.isLetterOrDigit() == true || opensModeWord || opensAfterMark) &&
             (
                 state.settings.gesture.autoSpaceAfterGlide || state.settings.suggestionStrip.autoSpaceAfterSuggestion ||
@@ -19621,6 +19626,15 @@ open class WMKeyboardService : InputMethodService() {
                 !markContinuesNumber(before) && !markContinuesAddress(before, mark)
             }
     }
+
+    /**
+     * Whether a space held back for the next key still has the word or mark
+     * it was held for behind the caret. A field the app cleared (a message
+     * sent) or a caret at the start of a line has none, and the space would
+     * only open the next word with a stray gap.
+     */
+    private fun owedSpaceHasTextBehind(ic: InputConnection): Boolean =
+        ic.getTextBeforeCursor(1, 0)?.firstOrNull()?.isWhitespace() == false
 
     /**
      * "Join words before a full stop in address bars" (#679): with the caret
@@ -40007,9 +40021,12 @@ open class WMKeyboardService : InputMethodService() {
         val first = word.firstOrNull() ?: return ""
         if (!Character.isLetterOrDigit(first) && !Character.isHighSurrogate(first)) return ""
         if (isLoneSign(word) || WordSegments.isSegmentedScript(word.codePointAt(0))) return ""
-        if (owed) return " "
         val before = ic.getTextBeforeCursor(QUOTE_CONTEXT_CHARS, 0)?.toString().orEmpty()
+        // A held space is owed to the word or mark it followed: with nothing,
+        // or a space or line break, behind the caret it is not, and went in as
+        // a stray space before the first word of a field (#679, a 0.6.9 mail).
         val last = before.lastOrNull() ?: return ""
+        if (owed) return if (last.isWhitespace()) "" else " "
         if (!WordContext.isWordChar(last) && !last.isDigit()) return ""
         if (WordSegments.isSegmentedScript(before.codePointBefore(before.length))) return ""
         if (mixedSpaces.declines(before, word)) return ""
@@ -44978,7 +44995,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!state.settings.gesture.autoSpaceBeforeGlide || !_uiState.value.settings.gesture.autoSpaceBeforeGlide) {
             // The space the glided word before held back for what came next
             // (#955): this word is it, so it is typed after all.
-            if (spaceOwed) ic.commitText(" ", 1)
+            if (spaceOwed && owedSpaceHasTextBehind(ic)) ic.commitText(" ", 1)
             return
         }
         val before = ic.getTextBeforeCursor(QUOTE_CONTEXT_CHARS, 0)?.toString().orEmpty()
