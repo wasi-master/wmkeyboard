@@ -11,6 +11,7 @@ import com.wasimaster.wmkeyboard.core.settings.GrammarDialect
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.ProviderProblem
 import com.wasimaster.wmkeyboard.core.settings.ResolvedProvider
+import com.wasimaster.wmkeyboard.core.tools.offlinedict.OfflineDictionaryDownloads
 import com.wasimaster.wmkeyboard.core.translate.OfflineModelState
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtCatalog
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtDownloadManager
@@ -218,6 +219,19 @@ class ProviderSummaryTest {
             factsSummary(facts).parts,
         )
         assertFalse(factsSummary(facts).problem)
+    }
+
+    @Test
+    fun `an offline dictionary an update replaces says so on the list`() {
+        // #1085: the newer build was only mentioned on the pack's own page.
+        val old = offlineDictionaryFacts(OfflineDictionaryDownloads.Status.Downloaded(5_000_000, outdated = true))
+        assertEquals(
+            listOf(phrase(R.string.providers_summary_model_ready), phrase(R.string.providers_summary_outdated)),
+            factsSummary(old).parts,
+        )
+        assertFalse(factsSummary(old).problem)
+        val current = offlineDictionaryFacts(OfflineDictionaryDownloads.Status.Downloaded(5_000_000))
+        assertEquals(ProviderFacts.Model(null, 5_000_000, ModelState.Ready), current)
     }
 
     @Test

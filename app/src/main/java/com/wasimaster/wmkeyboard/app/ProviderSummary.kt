@@ -104,6 +104,9 @@ internal sealed interface ModelState {
     data class Downloading(val percent: Int?) : ModelState
     data object Paused : ModelState
     data object Missing : ModelState
+
+    /** On the phone, and an older build than the one published (#1085). */
+    data object Outdated : ModelState
 }
 
 /**
@@ -261,10 +264,12 @@ internal fun factsSummary(facts: ProviderFacts): ProviderSummary = when (facts) 
                 ?: SummaryPart.Phrase(R.string.providers_summary_downloading_wait)
             ModelState.Paused -> SummaryPart.Phrase(R.string.providers_summary_paused)
             ModelState.Missing -> SummaryPart.Phrase(R.string.providers_summary_not_downloaded)
+            ModelState.Outdated -> SummaryPart.Phrase(R.string.providers_summary_outdated)
         }
         val more = facts.others.takeIf { it > 0 && facts.state == ModelState.Ready }
             ?.let { SummaryPart.Counted(R.plurals.providers_summary_more_models, it) }
-        val ready = SummaryPart.Phrase(R.string.providers_summary_model_ready).takeIf { facts.state == ModelState.Ready }
+        val ready = SummaryPart.Phrase(R.string.providers_summary_model_ready)
+            .takeIf { facts.state == ModelState.Ready || facts.state == ModelState.Outdated }
         val parts = listOfNotNull(name ?: ready, state, more)
         ProviderSummary(parts, problem = facts.state == ModelState.Missing)
     }
@@ -393,7 +398,10 @@ internal fun localLlmFacts(modelId: String, states: Map<String, LocalLlmDownload
 
 /** An offline dictionary: one file, downloaded or not. */
 internal fun offlineDictionaryFacts(status: OfflineDictionaryDownloads.Status?): ProviderFacts = when (status) {
-    is OfflineDictionaryDownloads.Status.Downloaded -> ProviderFacts.Model(null, status.sizeBytes, ModelState.Ready)
+    // An older build says so here as well as on its page (#1085), where the
+    // download that replaces it is: the sources list is what people look at.
+    is OfflineDictionaryDownloads.Status.Downloaded ->
+        ProviderFacts.Model(null, status.sizeBytes, if (status.outdated) ModelState.Outdated else ModelState.Ready)
     is OfflineDictionaryDownloads.Status.Downloading ->
         ProviderFacts.Model(null, 0, ModelState.Downloading(percentOf(status.bytes, status.totalBytes)))
     OfflineDictionaryDownloads.Status.Queued -> ProviderFacts.Model(null, 0, ModelState.Downloading(null))

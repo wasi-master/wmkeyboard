@@ -99,6 +99,26 @@ class OfflineDictionariesTest {
     }
 
     @Test
+    fun `a compound is found however its parts are joined`() {
+        installText(
+            pack(
+                "wiktionary",
+                listOf(
+                    "antibacterial			" + sense("adjective", "killing bacteria"),
+                    "faux pas			" + sense("noun", "a blunder"),
+                    "anti-			" + sense("prefix", "against"),
+                ),
+            ),
+            name = "wiktionary.wmdict.gz",
+        )
+        assertEquals("antibacterial", OfflineDictionaries.lookup("wiktionary", "anti-bacterial").single().word)
+        assertEquals("antibacterial", OfflineDictionaries.lookup("wiktionary", "anti bacterial").single().word)
+        assertEquals("faux pas", OfflineDictionaries.lookup("wiktionary", "faux-pas").single().word)
+        assertEquals("anti-", OfflineDictionaries.lookup("wiktionary", "anti-").single().word)
+        assertEquals(emptyList<String>(), OfflineDictionaries.spellingVariants("anti-"))
+    }
+
+    @Test
     fun `a pack from an older build is outdated`() {
         installText(pack("wiktionary", listOf()).replace("#name\tTest\n", "#name\tTest\n#source\told\n"), name = "wiktionary.wmdict.gz")
         assertTrue(OfflineDictionaries.isOutdated(filesDir, OfflineDictionaryCatalog.WIKTIONARY))

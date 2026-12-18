@@ -79,6 +79,8 @@
     <!-- A download whose size is not known yet. -->
     <string name="providers_summary_downloading_wait">Downloading</string>
     <string name="providers_summary_paused">Download paused</string>
+    <!-- A downloaded file an update replaces; the page it opens has the download. -->
+    <string name="providers_summary_outdated">Newer version out, open to update</string>
     <!-- The other models on the phone besides the one named before it. -->
     <plurals name="providers_summary_more_models">
         <item quantity="one">%1$d more model</item>

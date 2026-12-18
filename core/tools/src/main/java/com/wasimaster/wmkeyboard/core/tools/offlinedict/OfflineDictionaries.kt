@@ -326,6 +326,13 @@ object OfflineDictionaries {
             val found = dict.find(target.lowercase(Locale.ROOT)).entries()
             if (found.isNotEmpty()) return found.map(::toDictEntry)
         }
+        // A compound written another way than the pack writes it (#1085):
+        // Wiktionary has "antibacterial", not "anti-bacterial", and "faux pas"
+        // with a space, not "faux-pas".
+        for (variant in spellingVariants(key)) {
+            val found = dict.find(variant).entries()
+            if (found.isNotEmpty()) return found.map(::toDictEntry)
+        }
         if (!englishRules) return emptyList()
         for (candidate in EnglishLemmas.candidates(key)) {
             val found = dict.find(candidate).entries()
@@ -349,6 +356,20 @@ object OfflineDictionaries {
     }
 
     private fun List<WmDictFile.Line>.entries(): List<WmDictFile.Entry> = filterIsInstance<WmDictFile.Entry>()
+
+    /**
+     * [key]'s parts joined up, hyphened and spaced, other than [key] itself:
+     * "anti-bacterial" is also "antibacterial" and "anti bacterial". Empty
+     * for a key of one part, "anti-" included.
+     */
+    internal fun spellingVariants(key: String): List<String> {
+        if ('-' !in key && ' ' !in key) return emptyList()
+        val parts = key.split('-', ' ').filter { it.isNotEmpty() }
+        if (parts.size < 2) return emptyList()
+        return listOf(parts.joinToString(""), parts.joinToString("-"), parts.joinToString(" "))
+            .distinct()
+            .filter { it != key }
+    }
 
     /** A line as the panel's entry: its senses grouped by part of speech, in the file's order. */
     internal fun toDictEntry(entry: WmDictFile.Entry): DictEntry {
