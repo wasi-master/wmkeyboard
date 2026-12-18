@@ -386,6 +386,14 @@ class ClipStripActions(
     val onDismiss: () -> Unit,
     /** Whether new copies go into the clip with this id (#612): its Collect button reads Stop collecting. */
     val collecting: (Long) -> Boolean = { false },
+    /** Pins or unpins the copy, from the chip's button or its hold (#612). */
+    val onPin: (ClipItem) -> Unit = {},
+    /** What a held copy chip offers (#612), read as it is held. */
+    val holdButtons: () -> Set<com.wasimaster.wmkeyboard.core.settings.ClipChipHoldButton> = {
+        setOf(com.wasimaster.wmkeyboard.core.settings.ClipChipHoldButton.DELETE, com.wasimaster.wmkeyboard.core.settings.ClipChipHoldButton.COLLECT)
+    },
+    /** The held chip's buttons say their names (#612). */
+    val holdLabels: () -> Boolean = { true },
 )
 
 val LocalClipStripActions = androidx.compose.runtime.staticCompositionLocalOf<ClipStripActions?> { null }

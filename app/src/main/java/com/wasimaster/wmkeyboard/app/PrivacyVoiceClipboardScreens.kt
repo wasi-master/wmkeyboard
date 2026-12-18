@@ -54,6 +54,8 @@ import com.wasimaster.wmkeyboard.core.settings.ClipLineSpacingRange
 import com.wasimaster.wmkeyboard.core.settings.ClipSwipePin
 import com.wasimaster.wmkeyboard.core.settings.ClipCardShortcut
 import com.wasimaster.wmkeyboard.core.settings.ClipCollectJoiners
+import com.wasimaster.wmkeyboard.core.settings.ClipChipButton
+import com.wasimaster.wmkeyboard.core.settings.ClipChipHoldButton
 import com.wasimaster.wmkeyboard.core.settings.ClipHoldAction
 import com.wasimaster.wmkeyboard.core.settings.HoldToTalkRange
 import com.wasimaster.wmkeyboard.core.settings.VoiceSilenceStopRange
@@ -1764,6 +1766,46 @@ internal fun ClipboardChipsSettings(
                 info = stringResource(R.string.clipboard_recent_chips_info),
                 default = SettingsDefaults.clipboard.recentChips.toFloat(),
             ) { scope.launch { repository.setClipboardRecentChips(it.toInt()) } }
+        }
+        // The copy chip's own button and its hold (#612).
+        item(visible = suggestRecent, level = SettingLevel.ADVANCED) {
+            ChoiceSetting(
+                R.string.clipboard_chip_button_title,
+                subtitle = stringResource(R.string.clipboard_chip_button_subtitle),
+                info = stringResource(R.string.clipboard_chip_button_info),
+                options = listOf(
+                    ClipChipButton.RECENT to stringResource(R.string.clipboard_chip_button_recent),
+                    ClipChipButton.COLLECT to stringResource(R.string.clipboard_chip_button_collect),
+                    ClipChipButton.DELETE to stringResource(R.string.clipboard_chip_button_delete),
+                    ClipChipButton.PIN to stringResource(R.string.clipboard_chip_button_pin),
+                    ClipChipButton.NONE to stringResource(R.string.clipboard_chip_button_none),
+                ),
+                selected = settings.watch { it.clipboard.chipButton },
+                default = SettingsDefaults.clipboard.chipButton,
+            ) { scope.launch { repository.setClipboardChipButton(it) } }
+        }
+        item(visible = suggestRecent, level = SettingLevel.ADVANCED) {
+            MultiChoiceSetting(
+                R.string.clipboard_chip_hold_title,
+                subtitle = stringResource(R.string.clipboard_chip_hold_subtitle),
+                info = stringResource(R.string.clipboard_chip_hold_info),
+                options = listOf(
+                    ClipChipHoldButton.DELETE to stringResource(R.string.clipboard_chip_button_delete),
+                    ClipChipHoldButton.COLLECT to stringResource(R.string.clipboard_chip_button_collect),
+                    ClipChipHoldButton.PIN to stringResource(R.string.clipboard_chip_button_pin),
+                ),
+                selected = settings.watch { it.clipboard.chipHoldButtons },
+                default = SettingsDefaults.clipboard.chipHoldButtons,
+            ) { scope.launch { repository.setClipboardChipHoldButtons(it) } }
+        }
+        item(visible = suggestRecent, level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.clipboard_chip_hold_labels_title,
+                stringResource(R.string.clipboard_chip_hold_labels_subtitle),
+                settings.watch { it.clipboard.chipHoldLabels },
+                info = stringResource(R.string.clipboard_chip_hold_labels_info),
+                default = SettingsDefaults.clipboard.chipHoldLabels,
+            ) { scope.launch { repository.setClipboardChipHoldLabels(it) } }
         }
         item(visible = suggestRecent, level = SettingLevel.STANDARD) {
             ToggleSetting(

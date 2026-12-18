@@ -1592,6 +1592,9 @@ internal object SettingsRowIcons {
         put(R.string.clipboard_fragments_on_strip_title) { Icons.Outlined.ContentCut }
         put(R.string.clipboard_chip_life_title) { Icons.Outlined.Timer }
         put(R.string.clipboard_recent_chips_title) { Icons.Outlined.ContentPaste }
+        put(R.string.clipboard_chip_button_title) { Icons.Outlined.SmartButton }
+        put(R.string.clipboard_chip_hold_title) { Icons.Outlined.TouchApp }
+        put(R.string.clipboard_chip_hold_labels_title) { Icons.Outlined.TextFields }
         put(R.string.clipboard_compact_paste_chip_title) { Icons.Outlined.ContentPaste }
         put(R.string.clipboard_tuck_expired_chip_title) { Icons.Outlined.Inventory2 }
         put(R.string.clipboard_tuck_after_title) { Icons.Outlined.Timer }

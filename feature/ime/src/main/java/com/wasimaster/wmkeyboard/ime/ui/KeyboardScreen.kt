@@ -6557,10 +6557,12 @@ private fun RowScope.StripAnswerChips(
                 },
                 onDismiss = onClipboardSuggestionDismiss,
                 // More than the last copy, from a button on the
-                // chip (#612), when the row is set to hold more.
+                // chip (#612), when the row is set to hold more; or
+                // what the user put there instead.
                 onMore = if (state.settings.clipboard.recentChips > 1) {
                     onRecentClipsToggle
                 } else null,
+                quick = state.settings.clipboard.chipButton,
                 modifier = chipModifier,
             )
         }
@@ -8655,6 +8657,8 @@ private fun ClipboardSuggestionChip(
     dismissible: Boolean = true,
     /** Opens the row of recent copies, from a button before the ✕ (#612); null for none. */
     onMore: (() -> Unit)? = null,
+    /** What the button before the ✕ does (#612); [onMore] is the Recent copies one. */
+    quick: com.wasimaster.wmkeyboard.core.settings.ClipChipButton = com.wasimaster.wmkeyboard.core.settings.ClipChipButton.RECENT,
 ) {
     val kb = LocalKbTheme.current
     val feedback = LocalKeyPressFeedback.current
@@ -8665,18 +8669,54 @@ private fun ClipboardSuggestionChip(
     val onDelete = LocalClipChipDelete.current?.takeIf { otp == null }
     val stripActions = LocalClipStripActions.current
     val onCollect = stripActions?.onCollect?.takeIf { otp == null && clip.kind.isTextual && !clip.sensitive }
+    val onPin = stripActions?.onPin?.takeIf { otp == null && clip.id > 0 }
+    // The buttons the user kept on the hold (#612), Delete and Collect unless changed.
+    val holdButtons = stripActions?.holdButtons?.invoke()
+        ?: setOf(com.wasimaster.wmkeyboard.core.settings.ClipChipHoldButton.DELETE, com.wasimaster.wmkeyboard.core.settings.ClipChipHoldButton.COLLECT)
+    val holdDelete = onDelete?.takeIf { com.wasimaster.wmkeyboard.core.settings.ClipChipHoldButton.DELETE in holdButtons }
+    val holdCollect = onCollect?.takeIf { com.wasimaster.wmkeyboard.core.settings.ClipChipHoldButton.COLLECT in holdButtons }
+    val holdPin = onPin?.takeIf { com.wasimaster.wmkeyboard.core.settings.ClipChipHoldButton.PIN in holdButtons }
+    val canHold = holdDelete != null || holdCollect != null || holdPin != null
     var asking by remember(clip.id) { mutableStateOf(false) }
-    if (asking && onDelete != null) {
+    if (asking && canHold) {
         ClipChipHoldRow(
-            onDelete = { asking = false; feedback(); onDelete(clip) },
-            onCollect = onCollect?.let { collect -> { asking = false; feedback(); collect(clip) } },
+            onDelete = holdDelete?.let { delete -> { asking = false; feedback(); delete(clip) } },
+            onCollect = holdCollect?.let { collect -> { asking = false; feedback(); collect(clip) } },
+            onPin = holdPin?.let { pin -> { asking = false; feedback(); pin(clip) } },
+            pinned = clip.pinned,
             onCancel = { asking = false },
             // Read as the row opens: Stop collecting on the clip collecting now (#612).
             collecting = stripActions?.collecting?.invoke(clip.id) == true,
+            labels = stripActions?.holdLabels?.invoke() ?: true,
             modifier = modifier,
         )
         return
     }
+    // The button before the ✕ (#612): Recent copies, as it was, or one that
+    // acts on this copy.
+    val collectingThis = quick == com.wasimaster.wmkeyboard.core.settings.ClipChipButton.COLLECT &&
+        stripActions?.collecting?.invoke(clip.id) == true
+    val quickTap: (() -> Unit)? = when (quick) {
+        com.wasimaster.wmkeyboard.core.settings.ClipChipButton.RECENT -> onMore
+        com.wasimaster.wmkeyboard.core.settings.ClipChipButton.COLLECT -> onCollect?.let { collect -> { collect(clip) } }
+        com.wasimaster.wmkeyboard.core.settings.ClipChipButton.DELETE -> onDelete?.let { delete -> { delete(clip) } }
+        com.wasimaster.wmkeyboard.core.settings.ClipChipButton.PIN -> onPin?.let { pin -> { pin(clip) } }
+        com.wasimaster.wmkeyboard.core.settings.ClipChipButton.NONE -> null
+    }
+    val quickIcon = when (quick) {
+        com.wasimaster.wmkeyboard.core.settings.ClipChipButton.COLLECT -> if (collectingThis) Icons.Outlined.StopCircle else Icons.Outlined.LibraryAdd
+        com.wasimaster.wmkeyboard.core.settings.ClipChipButton.DELETE -> Icons.Outlined.Delete
+        com.wasimaster.wmkeyboard.core.settings.ClipChipButton.PIN -> if (clip.pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin
+        else -> Icons.Outlined.History
+    }
+    val quickLabel = stringResource(
+        when (quick) {
+            com.wasimaster.wmkeyboard.core.settings.ClipChipButton.COLLECT -> if (collectingThis) R.string.ime_clip_collect_stop else R.string.ime_clip_collect
+            com.wasimaster.wmkeyboard.core.settings.ClipChipButton.DELETE -> CommonR.string.common_delete
+            com.wasimaster.wmkeyboard.core.settings.ClipChipButton.PIN -> if (clip.pinned) R.string.ime_clip_unpin else R.string.ime_clip_pin
+            else -> R.string.ime_clip_chip_more_desc
+        },
+    )
     // The theme's own chip colours where it names them (gap list item 28),
     // else the accent tint the chip always wore.
     val tint = kb.clipChipInk()
@@ -8727,8 +8767,10 @@ private fun ClipboardSuggestionChip(
                     .weight(1f, fill = false)
                     .fillMaxHeight()
                     .combinedClickable(
-                        onLongClickLabel = onDelete?.let { stringResource(R.string.ime_clip_chip_delete_desc) },
-                        onLongClick = onDelete?.let { { feedback(); asking = true } },
+                        onLongClickLabel = if (canHold) stringResource(R.string.ime_clip_chip_delete_desc) else null,
+                        onLongClick = if (canHold) {
+                            { feedback(); asking = true }
+                        } else null,
                     ) {
                         feedback()
                         onPaste()
@@ -8815,21 +8857,25 @@ private fun ClipboardSuggestionChip(
                     modifier = Modifier.weight(1f, fill = false),
                 )
             }
-            if (onMore != null) Box(
+            if (quickTap != null) Box(
                 modifier = Modifier
                     .fillMaxHeight()
                     .clip(CircleShape)
                     .clickable {
                         feedback()
-                        onMore()
+                        quickTap()
                     }
                     .padding(start = 6.dp, end = if (dismissible) 0.dp else 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    Icons.Outlined.History,
-                    contentDescription = stringResource(R.string.ime_clip_chip_more_desc),
-                    tint = tint.copy(alpha = 0.85f),
+                    quickIcon,
+                    contentDescription = quickLabel,
+                    tint = if (quick == com.wasimaster.wmkeyboard.core.settings.ClipChipButton.DELETE) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        tint.copy(alpha = 0.85f)
+                    },
                     modifier = Modifier.size(m.close + 1.dp),
                 )
             }
@@ -8857,15 +8903,20 @@ private fun ClipboardSuggestionChip(
 
 /**
  * What a held copy chip offers (#612), in the chip's place: Delete, Collect
- * copies here for a text copy (#1312), and a ✕ that puts the chip back.
+ * copies here for a text copy (#1312) and Pin, as the user kept them, and a
+ * ✕ that puts the chip back. [labels] off draws the icons alone, so none
+ * of them is cut short.
  */
 @Composable
 private fun ClipChipHoldRow(
-    onDelete: () -> Unit,
+    onDelete: (() -> Unit)?,
     onCollect: (() -> Unit)?,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     collecting: Boolean = false,
+    onPin: (() -> Unit)? = null,
+    pinned: Boolean = false,
+    labels: Boolean = true,
 ) {
     val kb = LocalKbTheme.current
     val tint = kb.clipChipInk()
@@ -8879,13 +8930,25 @@ private fun ClipChipHoldRow(
             .semantics { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ClipChipHoldAction(Icons.Outlined.Delete, stringResource(CommonR.string.common_delete), MaterialTheme.colorScheme.error, onDelete)
+        if (onDelete != null) {
+            ClipChipHoldAction(Icons.Outlined.Delete, stringResource(CommonR.string.common_delete), MaterialTheme.colorScheme.error, labels, onDelete)
+        }
         if (onCollect != null) {
             ClipChipHoldAction(
                 if (collecting) Icons.Outlined.StopCircle else Icons.Outlined.LibraryAdd,
                 stringResource(if (collecting) R.string.ime_clip_collect_stop else R.string.ime_clip_collect),
                 tint,
+                labels,
                 onCollect,
+            )
+        }
+        if (onPin != null) {
+            ClipChipHoldAction(
+                if (pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                stringResource(if (pinned) R.string.ime_clip_unpin else R.string.ime_clip_pin),
+                tint,
+                labels,
+                onPin,
             )
         }
         Box(
@@ -8907,18 +8970,21 @@ private fun ClipChipHoldRow(
 }
 
 @Composable
-private fun ClipChipHoldAction(icon: ImageVector, label: String, tint: Color, onClick: () -> Unit) {
+private fun ClipChipHoldAction(icon: ImageVector, label: String, tint: Color, showLabel: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxHeight()
             .clip(RoundedCornerShape(50))
             .clickable(onClick = onClick)
+            .then(if (showLabel) Modifier else Modifier.semantics { contentDescription = label })
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
-        Spacer(Modifier.width(5.dp))
-        Text(label, color = tint, fontSize = 13.sp, maxLines = 1)
+        if (showLabel) {
+            Spacer(Modifier.width(5.dp))
+            Text(label, color = tint, fontSize = 13.sp, maxLines = 1)
+        }
     }
 }
 

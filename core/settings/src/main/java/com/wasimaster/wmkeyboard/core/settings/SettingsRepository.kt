@@ -9735,6 +9735,26 @@ enum class ClipTimeLabel {
 }
 
 /**
+ * The button before the last copy chip's ✕ (#612). [RECENT], the default,
+ * opens the row of recent copies, and shows only while that row holds more
+ * than one; the others act on the copy itself.
+ */
+enum class ClipChipButton {
+    RECENT,
+    COLLECT,
+    DELETE,
+    PIN,
+    NONE,
+}
+
+/** What a held copy chip offers in its place (#612). */
+enum class ClipChipHoldButton {
+    DELETE,
+    COLLECT,
+    PIN,
+}
+
+/**
  * Which way a sideways swipe on a clip pins it (#414, #612); the other way
  * deletes. [OFF] is the original: both ways delete.
  */
@@ -10309,6 +10329,12 @@ data class ClipboardSettings(
      * pressed, and comes back on the next field or the next copy.
      */
     val recentChips: Int = 1,
+    /** The button before the last copy chip's ✕ (#612): the row of recent copies, as it always was. */
+    val chipButton: ClipChipButton = ClipChipButton.RECENT,
+    /** What a held copy chip offers (#612): Delete and Collect copies here, as it always did. */
+    val chipHoldButtons: Set<ClipChipHoldButton> = setOf(ClipChipHoldButton.DELETE, ClipChipHoldButton.COLLECT),
+    /** The held chip's buttons say their names beside their icons (#612). On by default. */
+    val chipHoldLabels: Boolean = true,
     /**
      * The paste chip keeps its narrow form (Telegram group): a long copy no
      * longer stretches it across the idle strip, so the words and tools
@@ -15314,6 +15340,9 @@ class SettingsRepository(private val context: Context) {
         private val CLIPBOARD_PLAIN_LETTERS = booleanPreferencesKey("clipboard_plain_letters")
         private val CLIPBOARD_RECENT_CHIPS = intPreferencesKey("clipboard_recent_chips")
         private val CLIPBOARD_COMPACT_PASTE_CHIP = booleanPreferencesKey("clipboard_compact_paste_chip")
+        private val CLIPBOARD_CHIP_BUTTON = stringPreferencesKey("clipboard_chip_button")
+        private val CLIPBOARD_CHIP_HOLD_BUTTONS = stringPreferencesKey("clipboard_chip_hold_buttons")
+        private val CLIPBOARD_CHIP_HOLD_LABELS = booleanPreferencesKey("clipboard_chip_hold_labels")
         private val CLIPBOARD_TUCK_EXPIRED_CHIP = booleanPreferencesKey("clipboard_tuck_expired_chip")
         private val CLIPBOARD_TUCK_AFTER_SECONDS = intPreferencesKey("clipboard_tuck_after_seconds")
         private val CLIPBOARD_PANEL_EXTRA_HEIGHT_DP = intPreferencesKey("clipboard_panel_extra_height_dp")
@@ -17869,6 +17898,12 @@ class SettingsRepository(private val context: Context) {
             recentChips = p[CLIPBOARD_RECENT_CHIPS]?.coerceIn(1, ClipRecentChipsMax)
                 ?: defaults.clipboard.recentChips,
             compactPasteChip = p[CLIPBOARD_COMPACT_PASTE_CHIP] ?: defaults.clipboard.compactPasteChip,
+            chipButton = p[CLIPBOARD_CHIP_BUTTON]?.let { name -> ClipChipButton.entries.firstOrNull { it.name == name } }
+                ?: defaults.clipboard.chipButton,
+            chipHoldButtons = p[CLIPBOARD_CHIP_HOLD_BUTTONS]?.let { raw ->
+                raw.split(',').mapNotNull { name -> ClipChipHoldButton.entries.firstOrNull { it.name == name.trim() } }.toSet()
+            } ?: defaults.clipboard.chipHoldButtons,
+            chipHoldLabels = p[CLIPBOARD_CHIP_HOLD_LABELS] ?: defaults.clipboard.chipHoldLabels,
             tuckExpiredChip = p[CLIPBOARD_TUCK_EXPIRED_CHIP] ?: defaults.clipboard.tuckExpiredChip,
             tuckAfterSeconds = p[CLIPBOARD_TUCK_AFTER_SECONDS]?.takeIf { it in ClipTuckAfterChoices }
                 ?: defaults.clipboard.tuckAfterSeconds,
@@ -29860,6 +29895,15 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setClipboardCompactPasteChip(value: Boolean) =
         editPrefs { it[CLIPBOARD_COMPACT_PASTE_CHIP] = value }
+
+    suspend fun setClipboardChipButton(value: ClipChipButton) =
+        editPrefs { it[CLIPBOARD_CHIP_BUTTON] = value.name }
+
+    suspend fun setClipboardChipHoldButtons(value: Set<ClipChipHoldButton>) =
+        editPrefs { it[CLIPBOARD_CHIP_HOLD_BUTTONS] = ClipChipHoldButton.entries.filter { b -> b in value }.joinToString(",") { b -> b.name } }
+
+    suspend fun setClipboardChipHoldLabels(value: Boolean) =
+        editPrefs { it[CLIPBOARD_CHIP_HOLD_LABELS] = value }
 
     suspend fun setClipboardTuckExpiredChip(value: Boolean) =
         editPrefs { it[CLIPBOARD_TUCK_EXPIRED_CHIP] = value }

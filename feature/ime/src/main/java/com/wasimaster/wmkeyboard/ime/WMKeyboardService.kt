@@ -71798,6 +71798,9 @@ open class WMKeyboardService : InputMethodService() {
             onFieldPaste = ::onFieldClipPaste,
             onDismiss = ::onClipboardSuggestionDismiss,
             collecting = { id -> id == clipCollectId },
+            onPin = ::onClipboardPin,
+            holdButtons = { _uiState.value.settings.clipboard.chipHoldButtons },
+            holdLabels = { _uiState.value.settings.clipboard.chipHoldLabels },
         )
     }
 
