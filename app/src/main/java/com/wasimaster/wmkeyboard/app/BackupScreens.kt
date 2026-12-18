@@ -1275,6 +1275,10 @@ internal fun BackupSettings(
                     WMFileTypes.displayName(app, uri),
                     skipped.joinToString { sectionLabelLowercase(app, it) },
                 )
+                // Locations hold passwords, so they ride only with the keys;
+                // say so, or a new phone comes up without them.
+                ConfigBackup.Section.SETTINGS in requested && !includeSecrets && auto.locations.isNotEmpty() ->
+                    app.getString(R.string.backup_export_done_without_locations)
                 sealed -> app.getString(R.string.backup_export_done_encrypted)
                 ConfigBackup.Section.SETTINGS in requested && includeSecrets ->
                     app.getString(R.string.backup_export_done_with_keys)
@@ -2502,6 +2506,8 @@ internal fun BackupContentsSettings(repository: SettingsRepository, settings: Li
             secrets = { s: KeyboardSettings -> s.autoBackup.includeSecrets } to
                 { on -> scope.launch { repository.setAutoBackupIncludeSecrets(on) } },
             settingsIncluded = settingsIncluded,
+            // Only an export carries the backup locations, so only its row says so.
+            secretsSubtitle = R.string.backup_export_secrets_subtitle,
             onSetAll = { all -> scope.launch { repository.setExportSections(all) } },
         ) { section, on ->
             scope.launch {

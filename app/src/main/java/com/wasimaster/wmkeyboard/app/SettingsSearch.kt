@@ -3277,7 +3277,7 @@ private fun SearchStrings.otherRows(): List<SettingsSearchEntry> {
         backupHistory(R.string.restore_history_keep_title, R.string.restore_history_keep_subtitle),
         backupHistory(R.string.restore_history_clear_title),
         backupContents(R.string.backup_section_settings_label, R.string.backup_include_settings_subtitle),
-        backupContents(R.string.backup_include_secrets_title, R.string.backup_include_secrets_subtitle),
+        backupContents(R.string.backup_include_secrets_title, R.string.backup_export_secrets_subtitle),
         backupContents(R.string.backup_section_themes_label, R.string.backup_include_themes_subtitle),
         backupContents(R.string.backup_section_dictionary_label, R.string.backup_include_dictionary_subtitle),
         backupContents(R.string.backup_section_clipboard_label, R.string.backup_include_clipboard_subtitle),

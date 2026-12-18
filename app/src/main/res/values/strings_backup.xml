@@ -357,6 +357,9 @@
     <string name="backup_include_settings_subtitle">Every keyboard setting</string>
     <string name="backup_include_secrets_title">Include API keys</string>
     <string name="backup_include_secrets_subtitle">The keys for translate, GIF, search and AI, and your locked notes</string>
+    <!-- The export's own subtitle, since only the export carries the
+         backup locations; the automatic backup never does. -->
+    <string name="backup_export_secrets_subtitle">The keys for translate, GIF, search and AI, your backup locations with their passwords and sign-ins, and your locked notes</string>
     <string name="backup_include_secrets_info">This setting is off at the start. A backup file is easy to send to yourself or to put in a shared folder. These keys spend real money on your accounts.\n\nTurn it on only for a backup that you keep to yourself. Anyone who opens that file can use your keys.</string>
     <string name="backup_include_themes_subtitle">Your custom themes</string>
     <string name="backup_include_themes_info">The colours, the gradients and the layout of your saved themes. The file does not hold the background image of a theme. It holds only the theme itself.</string>
@@ -397,6 +400,9 @@
     <string name="backup_export_done_encrypted">The app exported the backup, encrypted with your passphrase. You need the passphrase to import it.</string>
     <!-- Shown after an export that holds the keys for the network tools. -->
     <string name="backup_export_done_with_keys">The app exported the backup with your API keys in it. Keep that file as safe as a password.</string>
+    <!-- Shown after an export that left the backup locations out, because
+         Include API keys was off. -->
+    <string name="backup_export_done_without_locations">The app exported the backup. Your backup locations are not in it, because they hold passwords and sign-ins. To take them along, turn on Include API keys under What goes in an export and export again.</string>
     <string name="backup_export_write_error">The app could not write that file.</string>
     <string name="backup_import_read_error">The app could not read that file.</string>
     <string name="backup_not_a_backup">That file is not a WM Keyboard backup.</string>
