@@ -360,6 +360,8 @@
     <string name="core_content_selection_macro_case_snake" translatable="false">snake_case</string>
     <string name="core_content_selection_macro_case_kebab" translatable="false">kebab-case</string>
     <string name="core_content_selection_macro_case_constant" translatable="false">CONSTANT_CASE</string>
+    <!-- Format option that takes out the spaces between the selected words: "some text" becomes "sometext". -->
+    <string name="core_content_selection_macro_no_spaces">No spaces</string>
     <string name="core_content_selection_macro_find">Find</string>
     <string name="core_content_selection_macro_replace">Replace</string>
     <string name="core_content_selection_macro_lines_sort">Sort</string>
@@ -417,6 +419,8 @@
     <!-- To-do reminders (#995): a task's notification when it falls due. -->
     <string name="core_content_todo_reminder_title">To-do</string>
     <string name="core_content_todo_reminder_done">Done</string>
+    <!-- The button that closes a to-do reminder kept until dismissed (#1905). -->
+    <string name="core_content_todo_reminder_dismiss">Dismiss</string>
     <string name="core_content_todo_reminders_channel_title">To-do reminders</string>
     <string name="core_content_todo_reminders_channel_body">A task from the keyboard\'s to-do list, when it falls due</string>
 </resources>

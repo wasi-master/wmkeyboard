@@ -66392,6 +66392,41 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * The programmer's case chip pressed again on its own result (#679): what
+     * the selection was before the first press, what each press makes
+     * ([com.wasimaster.wmkeyboard.core.selection.CodeCases.presses]), and
+     * which of them is in the field now.
+     */
+    private class CodeCaseRun(val macro: SelectionMacro, val steps: List<String>, var at: Int)
+
+    private var codeCaseRun: CodeCaseRun? = null
+
+    /**
+     * What a camelCase, snake_case, kebab-case or CONSTANT_CASE press turns
+     * [text] into, or null for nothing. Pressed again on what it just wrote,
+     * the chip steps on like Shift does: the case keeping every other mark,
+     * then the text as it was. Text already in the case comes out of it.
+     */
+    private fun codeCasePress(text: String, macro: SelectionMacro): String? {
+        val case = when (macro) {
+            SelectionMacro.CASE_CAMEL -> com.wasimaster.wmkeyboard.core.selection.CodeCases.Case.CAMEL
+            SelectionMacro.CASE_SNAKE -> com.wasimaster.wmkeyboard.core.selection.CodeCases.Case.SNAKE
+            SelectionMacro.CASE_KEBAB -> com.wasimaster.wmkeyboard.core.selection.CodeCases.Case.KEBAB
+            SelectionMacro.CASE_CONSTANT -> com.wasimaster.wmkeyboard.core.selection.CodeCases.Case.CONSTANT
+            else -> return null
+        }
+        val run = codeCaseRun?.takeIf { it.macro == macro && it.steps.getOrNull(it.at) == text }
+            ?: CodeCaseRun(macro, com.wasimaster.wmkeyboard.core.selection.CodeCases.presses(text, case), 0)
+        if (run.steps.size < 2) {
+            codeCaseRun = null
+            return null
+        }
+        run.at = (run.at + 1) % run.steps.size
+        codeCaseRun = run
+        return run.steps[run.at]
+    }
+
+    /**
      * A macro chip was tapped.
      *
      * The text acted on is the offer's own, not a fresh read: the chips were
@@ -66434,8 +66469,9 @@ open class WMKeyboardService : InputMethodService() {
             SelectionMacro.SNIPPET -> onPanelChange(PanelMode.SNIPPETS)
             SelectionMacro.FORMAT -> SelectionMacros.format(text, offer.kind, masks, settings.clipboard.linkCleaning)?.let(::rewriteSelection)
             SelectionMacro.CASE_LOWER, SelectionMacro.CASE_TITLE, SelectionMacro.CASE_UPPER, SelectionMacro.CASE_SENTENCE,
+            SelectionMacro.NO_SPACES -> SelectionMacros.applyCase(text, macro)?.let(::rewriteSelection)
             SelectionMacro.CASE_CAMEL, SelectionMacro.CASE_SNAKE, SelectionMacro.CASE_KEBAB, SelectionMacro.CASE_CONSTANT ->
-                SelectionMacros.applyCase(text, macro)?.let(::rewriteSelection)
+                codeCasePress(text, macro)?.let(::rewriteSelection)
             SelectionMacro.FIND -> findNextOccurrence(offer)
             SelectionMacro.REPLACE -> openFindReplace(offer.text)
             SelectionMacro.LINES_SORT -> LineEdits.sort(text)?.let(::rewriteSelection)

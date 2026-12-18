@@ -150,6 +150,7 @@ Two things sit outside the order. **Undo** is always first while there is someth
 | Calendar | A date or time | Off |
 | Map | Coordinates or an address | Off |
 | camelCase, snake_case, kebab-case, CONSTANT_CASE | Inside Format's case options | Off |
+| No spaces | Inside Format's case options | Off |
 
 ## Undo
 
@@ -196,7 +197,7 @@ The Format chip is left off when the rewrite would change nothing. A number alre
 
 ### Case options
 
-On ordinary text, Format opens a row of chips in place of the bar: **lower case**, **Title Case**, **UPPER CASE** and **Sentence case**, plus, when you switch them on under Actions, the programmer's cases **camelCase**, **snake_case**, **kebab-case** and **CONSTANT_CASE**. Those four read their input in any convention, so `Hello World`, `hello_world` and `helloWorld` all mean the same two words. The arrow on the left goes back to the actions.
+On ordinary text, Format opens a row of chips in place of the bar: **lower case**, **Title Case**, **UPPER CASE** and **Sentence case**, plus, when you switch them on under Actions, the programmer's cases **camelCase**, **snake_case**, **kebab-case** and **CONSTANT_CASE**, and **No spaces**. Those four cases read their input in any convention, so `Hello World`, `hello_world` and `helloWorld` all mean the same two words. Press one again on what it just wrote and it steps on, the way Shift does: `some text-like.this` becomes `some_text_like_this` on the first press, `some_text-like.this` on the second, which turns only the spaces and keeps every other mark, and `some text-like.this` again on the third. Text with no other marks has only the two steps, so the chip works as a toggle, and text already in that case is taken out of it, so snake_case on `hello_world` gives `hello world`. **No spaces** takes out the spaces between words and changes nothing else, so `some text here` becomes `sometexthere`; line breaks stay. The arrow on the left goes back to the actions.
 
 <PhoneFrame caption="Format on plain text: the case options, with the arrow back to the actions.">
   <Shot id="smart/selection-actions-case" alt="Format on plain text: the four case options, with the arrow back to the actions." />

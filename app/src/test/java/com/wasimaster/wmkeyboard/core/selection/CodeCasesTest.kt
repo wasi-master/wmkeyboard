@@ -37,4 +37,24 @@ class CodeCasesTest {
         assertEquals("বাংলা_text", CodeCases.snake("বাংলা text"))
         assertEquals("padded", CodeCases.camel("  padded  "))
     }
+
+    @Test
+    fun `presses step from the whole case to the one keeping marks and back`() {
+        assertEquals(
+            listOf("some text-like.this", "some_text_like_this", "some_text-like.this"),
+            CodeCases.presses("some text-like.this", CodeCases.Case.SNAKE),
+        )
+        assertEquals(listOf("hello world", "hello_world"), CodeCases.presses("hello world", CodeCases.Case.SNAKE))
+        assertEquals(listOf("hello_world", "hello world"), CodeCases.presses("hello_world", CodeCases.Case.SNAKE))
+        assertEquals(listOf("someText", "some text"), CodeCases.presses("someText", CodeCases.Case.CAMEL))
+        assertEquals(listOf("SOME_TEXT", "some text"), CodeCases.presses("SOME_TEXT", CodeCases.Case.CONSTANT))
+    }
+
+    @Test
+    fun `spaces come out between words and nowhere else`() {
+        assertEquals("sometexthere", CodeCases.withoutSpaces("some text here"))
+        assertEquals("ab\ncd", CodeCases.withoutSpaces("a b\nc d"))
+        assertEquals("  ab", CodeCases.withoutSpaces("  a b"))
+        assertNull(CodeCases.withoutSpaces("word"))
+    }
 }

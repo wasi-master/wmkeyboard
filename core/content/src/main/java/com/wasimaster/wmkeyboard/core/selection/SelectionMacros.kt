@@ -189,6 +189,8 @@ enum class SelectionMacro {
     CASE_SNAKE,
     CASE_KEBAB,
     CASE_CONSTANT,
+    /** Inside the Format ladder too: the spaces between words taken out, "some text" to "sometext" (#679). */
+    NO_SPACES,
     ;
 
     /** The chip's own word, and its accessibility label. */
@@ -265,6 +267,7 @@ enum class SelectionMacro {
             CASE_SNAKE -> R.string.core_content_selection_macro_case_snake
             CASE_KEBAB -> R.string.core_content_selection_macro_case_kebab
             CASE_CONSTANT -> R.string.core_content_selection_macro_case_constant
+            NO_SPACES -> R.string.core_content_selection_macro_no_spaces
         }
 
     /** The group the settings screen lists the macro under. */
@@ -276,7 +279,7 @@ enum class SelectionMacro {
             -> MacroCategory.LINES
             FORMAT, FANCY, CHAT_BOLD, CHAT_ITALIC, CHAT_STRIKE, CHAT_MONO,
             CASE_LOWER, CASE_TITLE, CASE_UPPER, CASE_SENTENCE,
-            CASE_CAMEL, CASE_SNAKE, CASE_KEBAB, CASE_CONSTANT -> MacroCategory.FORMAT
+            CASE_CAMEL, CASE_SNAKE, CASE_KEBAB, CASE_CONSTANT, NO_SPACES -> MacroCategory.FORMAT
             DIGITS_LATIN, ZAWGYI, KOREAN_SPACING, ADD_NIKUD, ADD_TASHKEEL, ADD_FURIGANA, SWITCH_SCRIPT, CONVERT_SCRIPT, RESTORE_YO, PERSIAN_SPACING, COLOUR, JSON_FORMAT, BASE64_DECODE, URL_DECODE, STRIP_TRACKERS -> MacroCategory.CONVERT
             TRANSLATE, GRAMMAR_FIX, DEEPL_WRITE, AI, TO_BANGLA, TO_BANGLISH, TO_HINDI, TO_HINGLISH -> MacroCategory.LANGUAGE
             SEARCH, READ_ALOUD, STATS, TIME_ZONES, EDIT_WORD -> MacroCategory.LOOKUP
@@ -875,6 +878,7 @@ object SelectionMacros {
         SelectionMacro.CASE_SNAKE,
         SelectionMacro.CASE_KEBAB,
         SelectionMacro.CASE_CONSTANT,
+        SelectionMacro.NO_SPACES,
     )
 
     /** The macros a settings screen can switch. */
@@ -1661,6 +1665,7 @@ object SelectionMacros {
             SelectionMacro.CASE_SNAKE -> CodeCases.snake(selection) ?: return null
             SelectionMacro.CASE_KEBAB -> CodeCases.kebab(selection) ?: return null
             SelectionMacro.CASE_CONSTANT -> CodeCases.constant(selection) ?: return null
+            SelectionMacro.NO_SPACES -> CodeCases.withoutSpaces(selection) ?: return null
             else -> return null
         }
         return result.takeIf { it != selection }

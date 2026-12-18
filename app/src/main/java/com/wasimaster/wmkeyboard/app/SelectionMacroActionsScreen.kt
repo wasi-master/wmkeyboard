@@ -381,7 +381,9 @@ internal fun macroDescription(macro: SelectionMacro): Int = when (macro) {
     SelectionMacro.CALENDAR -> R.string.selection_macros_desc_calendar
     SelectionMacro.FANCY -> R.string.selection_macros_desc_fancy
     SelectionMacro.CASE_LOWER, SelectionMacro.CASE_TITLE, SelectionMacro.CASE_UPPER, SelectionMacro.CASE_SENTENCE,
-    SelectionMacro.CASE_CAMEL, SelectionMacro.CASE_SNAKE, SelectionMacro.CASE_KEBAB, SelectionMacro.CASE_CONSTANT ->
+    SelectionMacro.CASE_CAMEL, SelectionMacro.CASE_SNAKE, SelectionMacro.CASE_KEBAB, SelectionMacro.CASE_CONSTANT,
+    SelectionMacro.NO_SPACES,
+    ->
         R.string.selection_macros_desc_case
 }
 

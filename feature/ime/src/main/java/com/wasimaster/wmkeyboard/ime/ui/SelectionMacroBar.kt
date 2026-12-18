@@ -918,7 +918,9 @@ fun selectionMacroIcon(macro: SelectionMacro): ImageVector? = when (macro) {
     // same chip twice.
     SelectionMacro.FANCY -> Icons.Outlined.AutoAwesome
     SelectionMacro.CASE_LOWER, SelectionMacro.CASE_TITLE, SelectionMacro.CASE_UPPER, SelectionMacro.CASE_SENTENCE,
-    SelectionMacro.CASE_CAMEL, SelectionMacro.CASE_SNAKE, SelectionMacro.CASE_KEBAB, SelectionMacro.CASE_CONSTANT -> null
+    SelectionMacro.CASE_CAMEL, SelectionMacro.CASE_SNAKE, SelectionMacro.CASE_KEBAB, SelectionMacro.CASE_CONSTANT,
+    SelectionMacro.NO_SPACES,
+    -> null
 }
 
 /**
