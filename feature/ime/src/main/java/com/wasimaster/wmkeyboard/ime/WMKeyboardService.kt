@@ -5236,6 +5236,8 @@ open class WMKeyboardService : InputMethodService() {
             (handling != SensitiveClipHandling.KEEP && clipMarkedSensitive(clip))
         if (flaggedSensitive && handling == SensitiveClipHandling.NEVER_SAVE) {
             ClipboardDiagnostics.onSensitiveDrop()
+            // A code copied from a notification's Copy button comes marked (#612).
+            if (!secureKept) offerUnsavedCode(item.text?.toString())
             return@OnPrimaryClipChangedListener
         }
         // A secret only the app that copied it may wipe (see [forgetClearedSecret]):
@@ -5342,6 +5344,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         if (sensitive && handling == SensitiveClipHandling.NEVER_SAVE) {
             ClipboardDiagnostics.onSensitiveDrop()
+            if (!secureKept) offerUnsavedCode(text)
             return@OnPrimaryClipChangedListener
         }
         // Collecting into a clip (#1312): this copy goes onto its end and makes no clip.
@@ -71406,6 +71409,35 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * A code "Never save it" kept out of the history (#612, Telegram): copied
+     * from a notification's Copy button, or the code a notification just
+     * brought in. It is never stored, but it was offered nowhere either, so a
+     * code copied to be pasted into the next app's box could only be pasted
+     * from the app's own menu. Held in memory for [maybeShowCopiedCodeSuggestion],
+     * which offers it under Suggest copied codes the way it offers a stored
+     * code, and forgotten once that window is past or another copy comes.
+     */
+    private var unsavedCode: com.wasimaster.wmkeyboard.core.clipboard.ClipItem? = null
+
+    /** Holds [text] as [unsavedCode] when it is a bare code, and offers it on the strip. */
+    private fun offerUnsavedCode(text: String?) {
+        val code = text?.trim()?.takeIf { ClipSensitivity.isBareCode(it) }
+        if (code == null) {
+            unsavedCode = null
+            return
+        }
+        unsavedCode = com.wasimaster.wmkeyboard.core.clipboard.ClipItem(
+            id = UNSAVED_CODE_CLIP_ID,
+            text = code,
+            timestamp = System.currentTimeMillis(),
+            sensitive = true,
+        )
+        // Its own chip, never one spent on the code before it.
+        if (spentChipClipId == UNSAVED_CODE_CLIP_ID) spentChipClipId = null
+        maybeShowCopiedCodeSuggestion()
+    }
+
+    /**
      * Offers a *just-copied one-time code* as the paste chip.
      *
      * This is the single hole in the rule that a sensitive clip never becomes a
@@ -71444,8 +71476,8 @@ open class WMKeyboardService : InputMethodService() {
         // a moment ago, and offering it back records nothing. A login in a
         // private tab is where a code is most often wanted (#151 follow-up).
         if (!isClipboardAccessible()) return
-        val clip = clipboardStore.items()
-            .filter { it.kind.isTextual }
+        // The newest copy, the code "Never save it" kept out of the history included (#612).
+        val clip = (clipboardStore.items().filter { it.kind.isTextual } + listOfNotNull(unsavedCode))
             .maxByOrNull { it.timestamp } ?: return
         if (clip.id == spentChipClipId) return
         if (!ClipSensitivity.isBareCode(clip.text.trim())) return
@@ -78072,6 +78104,12 @@ open class WMKeyboardService : InputMethodService() {
 
         /** The editor's clip id while it holds a new clip (#1900), which no clip in the history has. */
         private const val NEW_CLIP_ID = -1L
+
+        /**
+         * [unsavedCode]'s id (#612): no clip in the history reaches it, and it
+         * is not negative, which would make it a note's.
+         */
+        private const val UNSAVED_CODE_CLIP_ID = Long.MAX_VALUE - 7
 
         /** How many patterns the clipboard's `.*` menu keeps (#612). */
         private const val CLIP_SAVED_PATTERNS_MAX = 30
