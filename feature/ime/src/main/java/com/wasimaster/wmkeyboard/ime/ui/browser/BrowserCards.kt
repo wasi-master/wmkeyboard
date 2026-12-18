@@ -51,6 +51,8 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Bookmarks
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Check
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Computer
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCopy
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Download
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Image
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DeleteSweep
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FindInPage
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FormatSize
@@ -339,6 +341,15 @@ private fun LinkCard(card: BrowserCard.Link, modifier: Modifier, act: (BrowserAc
             MenuLine(Icons.Outlined.VisibilityOff, stringResource(R.string.ime_browser_link_incognito)) { act(BrowserAction.LinkTo(LinkUse.INCOGNITO_TAB)) }
             MenuLine(Icons.Outlined.ContentCopy, stringResource(R.string.ime_browser_link_copy)) { act(BrowserAction.LinkTo(LinkUse.COPY)) }
             MenuLine(Icons.AutoMirrored.Outlined.Input, stringResource(R.string.ime_browser_link_insert)) { act(BrowserAction.LinkTo(LinkUse.INSERT)) }
+            // A picture's own lines (Telegram 17609); with no link round it, the lines above are already its.
+            if (card.image != null) {
+                if (card.image != card.url) {
+                    MenuLine(Icons.Outlined.Image, stringResource(R.string.ime_browser_image_new_tab)) { act(BrowserAction.LinkTo(LinkUse.IMAGE_TAB)) }
+                    MenuLine(Icons.Outlined.ContentCopy, stringResource(R.string.ime_browser_image_copy)) { act(BrowserAction.LinkTo(LinkUse.IMAGE_COPY)) }
+                }
+                MenuLine(Icons.Outlined.Share, stringResource(R.string.ime_browser_image_share)) { act(BrowserAction.LinkTo(LinkUse.IMAGE_SHARE)) }
+                MenuLine(Icons.Outlined.Download, stringResource(R.string.ime_browser_image_save)) { act(BrowserAction.LinkTo(LinkUse.IMAGE_OUTSIDE)) }
+            }
         }
     }
 }

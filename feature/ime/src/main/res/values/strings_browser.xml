@@ -77,6 +77,11 @@
     <string name="ime_browser_link_incognito">Open in incognito tab</string>
     <string name="ime_browser_link_copy">Copy link</string>
     <string name="ime_browser_link_insert">Insert link</string>
+    <!-- A picture held down (Telegram 17609). Save opens it in the phone's browser, which saves it; the panel doesn't download. -->
+    <string name="ime_browser_image_new_tab">Open image in new tab</string>
+    <string name="ime_browser_image_copy">Copy image address</string>
+    <string name="ime_browser_image_share">Share image address</string>
+    <string name="ime_browser_image_save">Save in your browser</string>
 
     <!-- Questions -->
     <string name="ime_browser_cancel">Cancel</string>

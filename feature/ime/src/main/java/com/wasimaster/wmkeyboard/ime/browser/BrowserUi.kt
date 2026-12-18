@@ -101,8 +101,11 @@ sealed interface BrowserCard {
     /** A drop-down list of the page. */
     data class Choices(val title: String, val multiple: Boolean, val choices: List<PageChoice>) : BrowserCard
 
-    /** A link held down. */
-    data class Link(val url: String, val text: String, val picture: Boolean) : BrowserCard
+    /**
+     * A link held down, or a picture: [image] is the picture's own address
+     * (Telegram 17609), which for a picture with no link round it is [url] too.
+     */
+    data class Link(val url: String, val text: String, val picture: Boolean, val image: String? = null) : BrowserCard
     data object ClearData : BrowserCard
     data object CloseAll : BrowserCard
 }
@@ -187,7 +190,12 @@ sealed interface BrowserAction {
 }
 
 /** What a held link can be put to. */
-enum class LinkUse { NEW_TAB, INCOGNITO_TAB, COPY, INSERT }
+enum class LinkUse {
+    NEW_TAB, INCOGNITO_TAB, COPY, INSERT,
+
+    /** A held picture's own address (Telegram 17609): opened in a tab, copied, shared, or opened in the phone's browser to save. */
+    IMAGE_TAB, IMAGE_COPY, IMAGE_SHARE, IMAGE_OUTSIDE,
+}
 
 /** What the panel is given: its state, the way to act, and the view of the page to put up. */
 class BrowserCallbacks(

@@ -806,15 +806,28 @@ class BrowserController(
         }
     }
 
-    /** A link held down, for the ways to open it. Anything else is the WebView's, which selects the word. */
+    /**
+     * A link or a picture held down, for the ways to open it. Anything else is
+     * the WebView's, which selects the word. A picture with no link round it
+     * had nothing at all before (Telegram 17609).
+     */
     private fun onHeld(view: BrowserWebView): Boolean {
-        val type = view.hitTestResult.type
+        val hit = view.hitTestResult
+        val type = hit.type
+        if (type == WebView.HitTestResult.IMAGE_TYPE) {
+            val src = hit.extra?.takeIf { it.isNotEmpty() } ?: return false
+            card(BrowserCard.Link(src, "", picture = true, image = src))
+            return true
+        }
         if (type != WebView.HitTestResult.SRC_ANCHOR_TYPE && type != WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) return false
         val picture = type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE
+        // The picture's own address; the message carries only the link's.
+        val src = if (picture) hit.extra?.takeIf { it.isNotEmpty() } else null
         val answer = Handler(Looper.getMainLooper()) { message ->
             val url = message.data?.getString("url").orEmpty()
             if (url.isNotEmpty() && view === active()?.view) {
-                card(BrowserCard.Link(url, message.data?.getString("title").orEmpty().trim(), picture))
+                val image = message.data?.getString("src")?.takeIf { it.isNotEmpty() } ?: src
+                card(BrowserCard.Link(url, message.data?.getString("title").orEmpty().trim(), picture, image))
             }
             true
         }
@@ -831,15 +844,44 @@ class BrowserController(
                 notice(BrowserNotice.LINK_COPIED)
             }
             LinkUse.INSERT -> host.insertText(link.url)
-            LinkUse.NEW_TAB, LinkUse.INCOGNITO_TAB -> when (BrowserAddress.gate(link.url)) {
-                LinkVerdict.OPEN -> {
-                    val incognito = what == LinkUse.INCOGNITO_TAB || active()?.incognito == true
-                    if (newTab(incognito) != null) load(link.url)
+            LinkUse.NEW_TAB, LinkUse.INCOGNITO_TAB -> openInTab(link.url, what == LinkUse.INCOGNITO_TAB)
+            LinkUse.IMAGE_TAB -> link.image?.let { openInTab(it, incognito = false) }
+            LinkUse.IMAGE_COPY -> link.image?.let {
+                KeyboardClipboard.copy(context, it)
+                notice(BrowserNotice.LINK_COPIED)
+            }
+            LinkUse.IMAGE_SHARE -> link.image?.let(::shareAddress)
+            // The panel doesn't download; the phone's browser saves it.
+            LinkUse.IMAGE_OUTSIDE -> link.image?.let { image ->
+                if (BrowserAddress.gate(image) != LinkVerdict.OPEN) {
+                    notice(BrowserNotice.NO_FILE_LINK)
+                } else if (!BrowserSearch.openPage(context, image)) {
+                    notice(BrowserNotice.NO_APP)
                 }
-                LinkVerdict.ASK -> askToLeave(link.url)
-                LinkVerdict.REFUSE -> notice(BrowserNotice.LINK_REFUSED)
             }
         }
+    }
+
+    private fun openInTab(url: String, incognitoAsked: Boolean) {
+        when (BrowserAddress.gate(url)) {
+            LinkVerdict.OPEN -> {
+                val incognito = incognitoAsked || active()?.incognito == true
+                if (newTab(incognito) != null) load(url)
+            }
+            LinkVerdict.ASK -> askToLeave(url)
+            LinkVerdict.REFUSE -> notice(BrowserNotice.LINK_REFUSED)
+        }
+    }
+
+    /** Android's share sheet, with the address as text. A picture the page made up itself has none to share. */
+    private fun shareAddress(url: String) {
+        if (BrowserAddress.gate(url) != LinkVerdict.OPEN) {
+            notice(BrowserNotice.NO_FILE_LINK)
+            return
+        }
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
+        val chooser = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { context.startActivity(chooser) }.isFailure) notice(BrowserNotice.NO_APP)
     }
 
     private fun onDownload(tab: Tab, url: String, disposition: String?, type: String?, size: Long) {
