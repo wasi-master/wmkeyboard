@@ -17026,7 +17026,7 @@ open class WMKeyboardService : InputMethodService() {
 
     /** [CaptureSnippets.applied], keeping what the snippet saved (#1913): its text is going in. */
     private fun captureSnippetApplied(before: CaretText, hit: CaptureSnippets.Hit): CaretText {
-        snippetValues.commit(hit.text)
+        snippetValues.commit(hit.expanded ?: hit.text, typedAs = hit.text)
         return CaptureSnippets.applied(before, hit)
     }
 
@@ -28427,7 +28427,7 @@ open class WMKeyboardService : InputMethodService() {
         deleteChars: Int = consumed.length,
     ): Boolean {
         val picture = image?.let { SnippetStore.imageFile(filesDir, it) }?.takeIf { it.isFile }
-        val asks = if (picture == null) SnippetStore.asks(expanded.text) else emptyList()
+        val asks = if (picture == null) snippetAsksOf(expanded.text) else emptyList()
         if (picture == null && asks.isEmpty()) return false
         stopVoiceForManualInput()
         lastRevertible = null
@@ -28453,6 +28453,18 @@ open class WMKeyboardService : InputMethodService() {
             openSnippetAsk(asks, expanded, consumed)
         }
         return true
+    }
+
+    /**
+     * The fields the fill-in row asks for [text]: its own, then those a value
+     * it saves waits on (#1913), `{set:amount={ask:Amount}}`, each name once.
+     */
+    private fun snippetAsksOf(text: String): List<SnippetAsk> {
+        val own = SnippetStore.asks(text)
+        val saving = snippetValues.asks(text)
+        if (saving.isEmpty()) return own
+        val seen = own.mapTo(HashSet()) { it.name.lowercase(Locale.ROOT) }
+        return (own + saving.filter { seen.add(it.name.lowercase(Locale.ROOT)) }).take(SnippetStore.MAX_ASKS)
     }
 
     /** The text a fill-in row is gathering answers for, and what it replaced. */
@@ -28494,11 +28506,13 @@ open class WMKeyboardService : InputMethodService() {
             showSnippetAsk(it)
             return
         }
-        val filled = SnippetStore.fillAsks(pending.expanded, entry.answerMap())
+        val answers = entry.answerMap()
+        val filled = SnippetStore.fillAsks(pending.expanded, answers)
         closeSnippetAsk()
         val ic = currentInputConnection ?: return
-        // Saved under the text as it was expanded, before the answers went in (#1913).
-        snippetValues.commit(pending.expanded.text)
+        // Saved under the text as it was expanded, before the answers went in
+        // (#1913), and a value that waits on a field with its answer.
+        snippetValues.commit(pending.expanded.text, answers, typedAs = filled.text)
         ic.beginBatchEdit()
         commitSplitAtCaret(ic, filled.text, filled.cursorOffset)
         ic.endBatchEdit()
@@ -30072,8 +30086,9 @@ open class WMKeyboardService : InputMethodService() {
         val swapped = SnippetStore.fillAsks(SnippetStore.Companion.Expanded(chip.text, chip.cursorOffset), emptyMap())
         val inserted = swapped.text + tail
         // What the expansion being swapped out saved goes back (#1913); the
-        // new one's is saved as it goes in.
+        // new one's is saved as it goes in, its fields at their defaults.
         snippetValues.undo(offers.inserted)
+        snippetValues.commit(chip.text, typedAs = inserted)
         val marker = swapped.cursorOffset.takeIf { it < swapped.text.length }
         ic.beginBatchEdit()
         ic.finishComposingText()
@@ -49366,7 +49381,7 @@ open class WMKeyboardService : InputMethodService() {
             if (snippet != null) {
                 snippet.takeIf { it.image == null }?.let {
                     SnippetStore.expandWithCursor(it.text, context = context, casing = SnippetStore.casingFor(it, word)).text
-                }?.takeIf { SnippetStore.asks(it).isEmpty() }
+                }?.takeIf { snippetAsksOf(it).isEmpty() }
             } else {
                 glidedShortcut(state, word)?.let { casedLikeTrigger(it, word) }
             }
@@ -69067,7 +69082,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun insertSnippetText(rawText: String, rawCaret: Int, image: String? = null) {
         val boxField = _uiState.value.panel == PanelMode.SNIPPETS && boxFieldHasKeys()
         currentInputConnection?.takeUnless { boxField }?.let { ic ->
-            if (image == null && !SnippetStore.hasAsks(rawText)) return@let
+            if (image == null && snippetAsksOf(rawText).isEmpty()) return@let
             ic.beginBatchEdit()
             // As below: a word still composing is the user's, not the snippet's.
             if (!hasSelection(ic)) commitComposing(ic, autocorrect = false)

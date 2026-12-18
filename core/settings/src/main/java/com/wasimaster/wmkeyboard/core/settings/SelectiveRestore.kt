@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.settings
 
 import com.wasimaster.wmkeyboard.core.clipboard.ClipboardSyncSanitizer
+import com.wasimaster.wmkeyboard.core.snippets.SnippetValues
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -521,9 +522,17 @@ object SelectiveRestore {
             val moved = folders.ids[row.text("folderId")]?.let { JsonObject(row + ("folderId" to it)) } ?: JsonObject(row - "folderId")
             moved.withLinks("children") { folded.ids[it] }
         }
+        // Saved values (#1913): a name here keeps its value, one only the file has comes in.
+        val values = SnippetValues.merged(
+            SnippetValues.fromJson(here?.get(SnippetValues.BACKUP_KEY)).orEmpty(),
+            SnippetValues.fromJson(file[SnippetValues.BACKUP_KEY]).orEmpty(),
+        )
         return JsonObject(
             here.orEmpty() + ("snippets" to JsonArray(snippets)) + ("folders" to JsonArray(folders.items)) +
-                listOfNotNull(file["images"]?.let { "images" to it }),
+                listOfNotNull(
+                    file["images"]?.let { "images" to it },
+                    values.takeIf { it.isNotEmpty() }?.let { SnippetValues.BACKUP_KEY to SnippetValues.toJson(it) },
+                ),
         )
     }
 

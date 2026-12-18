@@ -107,7 +107,7 @@ Each pair of brackets in the pattern is a capture, and `$1` to `$9` put those ca
 
 The sum is read by the same engine as the [calculator](/tools/utilities/#doing-the-math): `+`, `-`, `*`, `/`, `^`, `%`, brackets, decimals and its functions such as `sqrt(…)` or `round(…)`. It runs on the phone and never needs the internet. With `: 2` the result always has two places (`47.30`); without a count it is written as short as it can be (`47.3`). The decimal mark in the result is always a full stop.
 
-Inside the braces a capture only ever stands for a number. It may have a sign and one decimal mark, a full stop or a comma (`12,5` counts as twelve and a half). If a capture holds anything else, or the sum can't be worked out (a division by zero, a typo), the placeholder is left in the text as you wrote it so the mistake is easy to spot. Tapping such a snippet in the panel leaves a blank where the sum would go, the same as a bare `$1`. A sum also works in a snippet with no pattern at all: `{= 365 * 24}` gives 8760.
+Inside the braces a capture only ever stands for a number. It may have a sign and one decimal mark, a full stop or a comma (`12,5` counts as twelve and a half). Since 0.6.10 it may also have thousands separators where they can't be anything else: `1,000.50`, `1.000,50`, `1 000`, `1'000`, `1,000,000` and the lakh grouping `1,00,000` all read as you'd expect. A single comma before exactly three digits, `1,000`, is a thousand unless your phone's region writes a decimal comma, as German or French do, where it stays one. A single full stop is always a decimal mark, so `1.000` is one. If a capture holds anything else, or the sum can't be worked out (a division by zero, a typo), the placeholder is left in the text as you wrote it so the mistake is easy to spot. Tapping such a snippet in the panel leaves a blank where the sum would go, the same as a bare `$1`. A sum also works in a snippet with no pattern at all: `{= 365 * 24}` gives 8760.
 
 Remember **Words to match** (below) when you type it: `ate 125 g of peanuts` is five words, so typed, that snippet needs the cap raised to at least five. Said with [voice typing](/tools/voice/) it works as it is, as the next part explains.
 
@@ -277,6 +277,7 @@ A date can also be written in another calendar. Put `@` and the calendar's name 
 - An answer goes in exactly as typed. Typing `{clip}` into a field gives the six characters, never your clipboard, and an answer is never asked about again.
 - A snippet asks at most 12 questions. Tokens past the twelfth are left as written.
 - `{ask:` doesn't overlap with anything else the expander reads: `{random:…}`, `{date:…}`, the `{clip:…}` modifiers and a pattern's `$1` all work alongside it, and a field can sit inside a pattern snippet's text.
+- A [sum](#sums) can read a field, and the answer goes into it as a number: `Tip: {= {ask:Bill} * 0.15 : 2}` asks for the bill and puts in the tip. An answer that isn't a number leaves the sum as written, with the answer in it, and an empty one leaves a blank.
 - Two places have no row to ask in, so their fields take their defaults instead: swapping one expansion for another with a chip after [Insert first](#several-expansions) has already typed one, and inserting into a note or task open in the [floating box](/tools/overview/#tools-in-a-floating-box).
 - Moving to another text field while the row is up drops it, and nothing is inserted anywhere.
 
@@ -294,11 +295,12 @@ The sum reads the balance before the change, and the `{get:balance}` after the s
 
 - A value is saved only when the snippet's text goes into the field: typed by its trigger, tapped in the panel or on a chip. The previews in the panel, in the strip and in Settings read the saved values and change nothing.
 - One backspace that puts the trigger back takes the change back too, and so does swapping the expansion for another with a chip after [Insert first](#several-expansions).
-- A value that comes out empty isn't saved, and nor is one that still holds a `{`: a sum that can't be worked out, or a fill-in field. Fill-in answers come in after the values are worked out, so `{set:x={ask:Amount}}` saves nothing. Tapping a pattern snippet in the panel leaves its captures blank, so a sum over them saves nothing there either.
-- A sum reads a saved value the way it reads a capture: a number with a sign and one decimal mark. Keep values a sum reads free of thousands separators, `1000.50` and not `1,000.50`.
+- A value can come from a [fill-in field](#fill-in-fields). `{set:balance={= {get:balance} - {ask:Amount}}}Spent {ask:Amount}, {get:balance} left` asks for the amount, takes it off the balance and says what's left. The field is asked even when it appears only inside the set, and a `{get:}` after such a set puts in what the answer makes it. The value is saved once you finish the row; cancelling it saves nothing. Where no row can ask, the field's default is saved.
+- A value that comes out empty isn't saved, and nor is one that still holds a `{`, such as a sum that can't be worked out. Tapping a pattern snippet in the panel leaves its captures blank, so a sum over them saves nothing there either.
+- A sum reads a saved value the way it reads a capture: a number with a sign, one decimal mark and the thousands separators described under [Sums](#sums), so a balance you start off as `1,000` reads as a thousand.
 - A value holds up to 2,000 characters, and up to 200 values are kept.
 
-The **Saved values** group on the Text expansion screen lists every value, once a snippet uses one. Tap a value to change it, rename it or forget it. **Add a value** starts one off, such as the balance you begin with, and **Forget all values** deletes them all. Values aren't part of a snippet export, a pack or a settings backup.
+The **Saved values** group on the Text expansion screen lists every value, once a snippet uses one. Tap a value to change it, rename it or forget it. **Add a value** starts one off, such as the balance you begin with, and **Forget all values** deletes them all. Since 0.6.10 the values go with the Snippets section of a [config backup](/privacy/backup/), the automatic backup and settings sync. Restoring a backup made before then leaves the values on the phone alone, and adding a backup to what is here keeps the value here for a name both have. A `.wmsnippets.json` export and a pack never carry them, since those are made to be shared.
 
 ## Managing snippets
 
@@ -445,7 +447,7 @@ Someone can package a set of snippets as an installable addon: a `.wmsnippets.js
 
 Uninstalling a pack removes exactly the snippets that pack added and leaves your own snippets and any other installed pack untouched. Its folder goes with it, unless you've moved something else into that folder, in which case the folder is yours now and stays. Packs you installed before folders existed are filed into one the next time you open the Addons screen, using the name the pack was installed under. If you've already sorted a pack's snippets by hand, that arrangement is left exactly as you made it. See [installing addons](/addons/installing/) for the general install/preview/uninstall flow.
 
-That's a different mechanism from the whole-app [config backup](/privacy/backup/) (`.wmconfig.json`). That backup has its own optional Snippets section you can include or leave out when backing up everything at once, alongside themes, dictionary, clipboard, stickers and your settings. The plain settings backup (`.wmsettings.json`) is different again: it deliberately leaves snippets out, since these two flows already cover them.
+That's a different mechanism from the whole-app [config backup](/privacy/backup/) (`.wmconfig.json`). That backup has its own optional Snippets section you can include or leave out when backing up everything at once, alongside themes, dictionary, clipboard, stickers and your settings. It carries the snippets' pictures and their [saved values](#saved-values) too. The plain settings backup (`.wmsettings.json`) is different again: it deliberately leaves snippets out, since these two flows already cover them.
 
 ## Details & edge cases
 

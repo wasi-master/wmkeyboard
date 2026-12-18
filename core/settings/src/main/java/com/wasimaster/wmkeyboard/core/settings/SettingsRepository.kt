@@ -85,6 +85,7 @@ import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperCompute
 import com.wasimaster.wmkeyboard.prediction.R as PredictionR
 import com.wasimaster.wmkeyboard.core.snippets.MultiExpandMode
 import com.wasimaster.wmkeyboard.core.snippets.SnippetStore
+import com.wasimaster.wmkeyboard.core.snippets.SnippetValues
 import com.wasimaster.wmkeyboard.core.layout.AlternateColumnsRange
 import com.wasimaster.wmkeyboard.core.layout.AssetLayouts
 import com.wasimaster.wmkeyboard.core.layout.KeymanLayoutPack
@@ -25045,6 +25046,18 @@ class SettingsRepository(private val context: Context) {
     }
 
     /**
+     * The snippets file with the values snippets keep between insertions
+     * (#1913) beside it, under [SnippetValues.BACKUP_KEY], so a balance or a
+     * counter survives a restore. A build that predates them ignores the key.
+     */
+    private fun withSnippetValues(store: JsonElement): JsonElement {
+        val obj = store as? JsonObject ?: return store
+        val values = SnippetValues(storeFile(SnippetValues.FILE_PATH)).all()
+        if (values.isEmpty()) return store
+        return JsonObject(obj + (SnippetValues.BACKUP_KEY to SnippetValues.toJson(values)))
+    }
+
+    /**
      * Writes a backup's snippet pictures back. Only names this app could have
      * given a picture ([SnippetStore.isImageName]), so a key from a file
      * someone else wrote cannot name a place outside the pictures' folder.
@@ -25699,7 +25712,7 @@ class SettingsRepository(private val context: Context) {
             readStore("clipboard/history.json")?.let { out[ConfigBackup.Section.CLIPBOARD] = portableClipboard(it) }
         }
         if (ConfigBackup.Section.SNIPPETS in sections) {
-            readStore("snippets/snippets.json")?.let { out[ConfigBackup.Section.SNIPPETS] = withSnippetImages(it) }
+            readStore("snippets/snippets.json")?.let { out[ConfigBackup.Section.SNIPPETS] = withSnippetValues(withSnippetImages(it)) }
         }
         if (ConfigBackup.Section.STICKERS in sections) {
             stickerSection()?.let { out[ConfigBackup.Section.STICKERS] = it }
@@ -25948,7 +25961,7 @@ class SettingsRepository(private val context: Context) {
             ConfigBackup.Section.THEMES -> ThemeCodec.encodeListToTree(prefs.customThemes())
             ConfigBackup.Section.DICTIONARY -> dictionaryForMerge()
             ConfigBackup.Section.CLIPBOARD -> readStore("clipboard/history.json")
-            ConfigBackup.Section.SNIPPETS -> readStore("snippets/snippets.json")
+            ConfigBackup.Section.SNIPPETS -> readStore("snippets/snippets.json")?.let(::withSnippetValues)
             ConfigBackup.Section.STICKERS -> manifestOf(stickerManifestPath)
             ConfigBackup.Section.ICONS -> {
                 val library = manifestOf("${IconLibrary.DIR_NAME}/${IconLibrary.MANIFEST}")
@@ -26115,8 +26128,12 @@ class SettingsRepository(private val context: Context) {
         (parsed.sections[ConfigBackup.Section.SNIPPETS] as? JsonObject)?.let { obj ->
             // The pictures first, so no restored snippet points at nothing.
             (obj[SNIPPET_IMAGES_KEY] as? JsonObject)?.let(::restoreSnippetImages)
-            if (writeStore("snippets/snippets.json", JsonObject(obj - SNIPPET_IMAGES_KEY))) {
+            if (writeStore("snippets/snippets.json", JsonObject(obj - SNIPPET_IMAGES_KEY - SnippetValues.BACKUP_KEY))) {
                 restored.add(ConfigBackup.Section.SNIPPETS)
+                // Saved values (#1913) only when the file has them: one made
+                // before they existed leaves the phone's alone.
+                SnippetValues.fromJson(obj[SnippetValues.BACKUP_KEY])
+                    ?.let { SnippetValues(storeFile(SnippetValues.FILE_PATH)).restore(it) }
             }
         }
         (parsed.sections[ConfigBackup.Section.STICKERS] as? JsonObject)?.let { obj ->

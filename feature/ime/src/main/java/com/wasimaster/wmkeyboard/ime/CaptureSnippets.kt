@@ -18,8 +18,18 @@ import com.wasimaster.wmkeyboard.core.snippets.SnippetStore
  */
 internal object CaptureSnippets {
 
-    /** [text] for [consumed], the last thing in front of the caret, with the caret [caret] characters into it. */
-    class Hit(val consumed: String, val text: String, val caret: Int, val undoable: Boolean = true) {
+    /**
+     * [text] for [consumed], the last thing in front of the caret, with the
+     * caret [caret] characters into it. [expanded] is the text before its
+     * fields took their defaults, what a saved value (#1913) waits under.
+     */
+    class Hit(
+        val consumed: String,
+        val text: String,
+        val caret: Int,
+        val undoable: Boolean = true,
+        val expanded: String? = null,
+    ) {
         /** The caret belongs inside the text: the key that ended the trigger is spent, not typed there. */
         val parked: Boolean get() = caret < text.length
     }
@@ -113,7 +123,7 @@ internal object CaptureSnippets {
     /** [expanded] with the defaults in its fields, put in place of [consumed]. */
     fun filled(consumed: String, expanded: SnippetStore.Companion.Expanded): Hit {
         val text = SnippetStore.fillAsks(expanded, emptyMap())
-        return Hit(consumed, text.text, text.cursorOffset.coerceIn(0, text.text.length))
+        return Hit(consumed, text.text, text.cursorOffset.coerceIn(0, text.text.length), expanded = expanded.text)
     }
 
     /** [before] with [hit] put in, the caret where its text wants it. */

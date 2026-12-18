@@ -1664,6 +1664,10 @@ class SnippetStore(private val storageFile: File?) {
         /** True when [text] has at least one fill-in field. */
         fun hasAsks(text: String): Boolean = text.contains('{') && asks(text).isNotEmpty()
 
+        /** Where the fill-in field that opens at [at] in [text] ends, or null when none opens there. */
+        internal fun askEndAt(text: String, at: Int): Int? =
+            if (text.startsWith("{", at)) ASK.matchAt(text, at)?.range?.last?.plus(1) else null
+
         /**
          * [text] with every fill-in field replaced by its answer from
          * [answers], looked up by name in any case; a field with no answer, or
@@ -1676,12 +1680,15 @@ class SnippetStore(private val storageFile: File?) {
             if (!text.contains('{')) return text
             val byName = answers.entries.associate { (k, v) -> k.trim().lowercase(Locale.ROOT) to v }
             val known = asks(text).mapTo(HashSet()) { it.name.lowercase(Locale.ROOT) }
-            return ASK.replace(text) { match ->
+            val answer = { match: MatchResult ->
                 val key = match.groupValues[1].trim().lowercase(Locale.ROOT)
                 // Past [MAX_ASKS] nothing was asked, so nothing is filled.
-                if (key !in known) return@replace match.value
-                byName[key]?.takeIf { it.isNotEmpty() } ?: match.groupValues[2]
+                if (key !in known) match.value else byName[key]?.takeIf { it.isNotEmpty() } ?: match.groupValues[2]
             }
+            // A sum that reads a field first (#1913), so the answer goes in as
+            // a number and never as part of the sum: `{= {ask:Amount} * 2}`.
+            val summed = SnippetMath.expandAnswered(text) { field -> ASK.matchEntire(field)?.let(answer) }
+            return ASK.replace(summed, answer)
         }
 
         /**

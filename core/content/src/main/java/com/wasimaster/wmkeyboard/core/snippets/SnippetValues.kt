@@ -1,6 +1,9 @@
 package com.wasimaster.wmkeyboard.core.snippets
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import java.util.Locale
 
@@ -21,6 +24,14 @@ interface SnippetValueAccess {
 
     /** Writes [value] under [name], for this expansion only until it is typed. */
     fun set(name: String, value: String)
+
+    /**
+     * Writes [template] under [name] once the `{ask:}` fields in it are
+     * answered: `{set:amount={ask:Amount}}`. Until then a `{get:name}` in the
+     * same expansion reads the template, fields and all, so the answer lands
+     * there too. Nothing outside an expansion.
+     */
+    fun setLater(name: String, template: String) {}
 
     /** The access one expansion uses: a scratch copy, or this one when it is one already. */
     fun begin(): SnippetValueAccess = this
@@ -52,10 +63,25 @@ class SnippetValues(private val file: File?) {
     private var stamp = -1L
 
     /** Writes waiting for their text to be typed, by [keyOf] that text, the newest last. */
-    private val waiting = LinkedHashMap<String, Map<String, String>>()
+    private val waiting = LinkedHashMap<String, Waiting>()
 
-    /** What the last [commit] wrote over, to put back: the text's key, and each name's value before. */
-    private var last: Pair<String, Map<String, String?>>? = null
+    /**
+     * One expansion's writes, in the order it made them; those named in
+     * [later] are templates whose `{ask:}` fields are filled in when it is
+     * typed (#1913).
+     */
+    private class Waiting(val writes: Map<String, String>, val later: Set<String>)
+
+    /**
+     * What the last [commit] wrote over, to put back: the keys its text goes
+     * by (as expanded, and as typed once its fields were filled in), each
+     * name's value before, and whether it had the fields' answers.
+     */
+    private class Last(val keys: Set<String>, val before: Map<String, String?>, val answered: Boolean) {
+        fun isFor(key: String): Boolean = keys.any { typedAs(key, it) }
+    }
+
+    private var last: Last? = null
 
     /** The access a [SnippetStore.Companion.Context] carries: every expansion begins its own copy. */
     val access: SnippetValueAccess = object : SnippetValueAccess {
@@ -70,28 +96,54 @@ class SnippetValues(private val file: File?) {
     /** One expansion's scratch copy. */
     private inner class Run : SnippetValueAccess {
         val writes = LinkedHashMap<String, String>()
+        val later = HashSet<String>()
 
         override fun get(name: String): String? = writes[normal(name)] ?: value(name)
 
         override fun set(name: String, value: String) {
-            val key = normal(name)
-            if (!isName(key) || value.length > MAX_VALUE_CHARS) return
-            if (writes.size >= MAX_VALUES && key !in writes) return
+            val key = keyFor(name, value) ?: return
             writes[key] = value
+            later.remove(key)
+        }
+
+        override fun setLater(name: String, template: String) {
+            val key = keyFor(name, template) ?: return
+            writes[key] = template
+            later.add(key)
+        }
+
+        /** [name] as it is kept, or null when it or [value] cannot be. */
+        private fun keyFor(name: String, value: String): String? {
+            val key = normal(name)
+            if (!isName(key) || value.length > MAX_VALUE_CHARS) return null
+            if (writes.size >= MAX_VALUES && key !in writes) return null
+            return key
         }
 
         override fun done(text: String) {
             if (writes.isEmpty()) return
-            wait(text, writes.toMap())
+            wait(text, Waiting(writes.toMap(), later.toSet()))
         }
     }
 
     @Synchronized
-    private fun wait(text: String, writes: Map<String, String>) {
+    private fun wait(text: String, writes: Waiting) {
         val key = keyOf(text)
         waiting.remove(key)
         waiting[key] = writes
         while (waiting.size > MAX_WAITING) waiting.remove(waiting.keys.first())
+    }
+
+    /**
+     * The fields the expansion that came out as [text] waits on to save a
+     * value (#1913), `{set:amount={ask:Amount}}`, which its text alone may
+     * not show; the fill-in row asks them with the text's own.
+     */
+    @Synchronized
+    fun asks(text: String): List<SnippetAsk> {
+        val pending = waiting[keyOf(text)] ?: return emptyList()
+        if (pending.later.isEmpty()) return emptyList()
+        return SnippetStore.asks(pending.writes.filterKeys { it in pending.later }.values.joinToString("\n"))
     }
 
     /** The saved value of [name], or null. */
@@ -108,17 +160,42 @@ class SnippetValues(private val file: File?) {
      * stop that ended the trigger. Nothing happens when no expansion of that
      * text wrote anything. The writes stay where they are, so the same text
      * typed again, or swapped back to, saves them again.
+     *
+     * A value waiting on `{ask:}` fields is saved with [answers] filled in,
+     * or with the fields' defaults when there are none, as wherever no row
+     * asks. [typedAs] is the text that went in once they were filled, which
+     * [undo] knows it by too.
      */
     @Synchronized
-    fun commit(text: String) {
+    fun commit(text: String, answers: Map<String, String>? = null, typedAs: String? = null) {
         val key = waitingKey(text) ?: return
-        val writes = waiting[key] ?: return
+        val pending = waiting[key] ?: return
+        val previous = last
+        // The text the answers went into, seen again after them: what was
+        // saved with the answers stands.
+        if (answers == null && previous != null && previous.answered && previous.isFor(keyOf(text))) return
+        val writes = resolved(pending, answers)
         val now = read()
         // The same insertion seen twice (the fill-in row, then the text it
         // filled in): the values from before it stay the ones to put back.
-        if (last?.first == key && writes.all { (name, value) -> now[name] == value }) return
-        last = key to writes.keys.associateWith { now[it] }
-        write(now + writes)
+        if (previous != null && key in previous.keys && writes.all { (name, value) -> now[name] == value }) return
+        last = Last(setOfNotNull(key, typedAs?.let { keyOf(it) }), writes.keys.associateWith { now[it] }, answers != null)
+        if (writes.isNotEmpty()) write(now + writes)
+    }
+
+    /** [pending]'s writes, each template filled in with [answers] or its defaults; one that comes out unusable is left out. */
+    private fun resolved(pending: Waiting, answers: Map<String, String>?): Map<String, String> {
+        if (pending.later.isEmpty()) return pending.writes
+        val out = LinkedHashMap<String, String>()
+        for ((name, value) in pending.writes) {
+            if (name !in pending.later) {
+                out[name] = value
+                continue
+            }
+            val filled = SnippetStore.fillAsks(value, answers.orEmpty()).trim()
+            if (SnippetValueTokens.keeps(filled) && filled.length <= MAX_VALUE_CHARS) out[name] = filled
+        }
+        return out
     }
 
     /**
@@ -128,11 +205,11 @@ class SnippetValues(private val file: File?) {
      */
     @Synchronized
     fun undo(text: String) {
-        val (key, before) = last ?: return
-        if (waitingKey(text) != key) return
+        val previous = last ?: return
+        if (!previous.isFor(keyOf(text))) return
         last = null
         val next = read().toMutableMap()
-        for ((name, value) in before) {
+        for ((name, value) in previous.before) {
             if (value == null) next.remove(name) else next[name] = value
         }
         write(next)
@@ -156,6 +233,17 @@ class SnippetValues(private val file: File?) {
         if (key in now) write(now - key)
     }
 
+    /**
+     * Puts [values] in place of every value here, as a backup restores them:
+     * only names a snippet could use, values cut to [MAX_VALUE_CHARS], and
+     * [MAX_VALUES] of them.
+     */
+    @Synchronized
+    fun restore(values: Map<String, String>) {
+        last = null
+        write(portable(values))
+    }
+
     /** Forgets every value. */
     @Synchronized
     fun clear() {
@@ -167,10 +255,7 @@ class SnippetValues(private val file: File?) {
     private fun waitingKey(text: String): String? {
         val key = keyOf(text)
         if (key in waiting) return key
-        return waiting.keys.filter { waited ->
-            waited.isNotEmpty() && key.startsWith(waited) && key.length - waited.length <= MAX_TAIL &&
-                key.substring(waited.length).none(Char::isLetterOrDigit)
-        }.maxByOrNull { it.length }
+        return waiting.keys.filter { waited -> typedAs(key, waited) }.maxByOrNull { it.length }
     }
 
     private fun read(): Map<String, String> {
@@ -226,7 +311,51 @@ class SnippetValues(private val file: File?) {
 
         fun isName(name: String): Boolean = NAME.matches(name)
 
+        /** [values] as they may be kept: names in small letters that a snippet could use, values cut to length, at most [MAX_VALUES]. */
+        fun portable(values: Map<String, String>): Map<String, String> {
+            val out = LinkedHashMap<String, String>()
+            for ((name, value) in values) {
+                val key = normal(name)
+                if (!isName(key) || key in out) continue
+                if (out.size >= MAX_VALUES) break
+                out[key] = value.take(MAX_VALUE_CHARS)
+            }
+            return out
+        }
+
+        /** The key the values ride under inside a backup's snippets section. */
+        const val BACKUP_KEY = "values"
+
+        /** [values] as a backup carries them: `{ "balance": "980" }`. */
+        fun toJson(values: Map<String, String>): JsonObject =
+            JsonObject(values.toSortedMap().mapValues { JsonPrimitive(it.value) })
+
+        /** The values in a backup's [element], or null when it holds none; anything but text is left out. */
+        fun fromJson(element: JsonElement?): Map<String, String>? {
+            val obj = element as? JsonObject ?: return null
+            return portable(
+                obj.entries.mapNotNull { (name, value) ->
+                    (value as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { name to it }
+                }.toMap(),
+            )
+        }
+
+        /**
+         * A backup's [file] values added to those [here], as a merge does: a
+         * name here keeps its value, since a running balance on the phone is
+         * newer than the one in a file, and a name only the file has comes in.
+         */
+        fun merged(here: Map<String, String>, file: Map<String, String>): Map<String, String> {
+            val mine = portable(here)
+            return portable(mine + portable(file).filterKeys { it !in mine })
+        }
+
         private fun normal(name: String): String = name.trim().lowercase(Locale.ROOT)
+
+        /** Whether the text keyed [key] is the one keyed [waited], or it with a few marks after it. */
+        private fun typedAs(key: String, waited: String): Boolean =
+            key == waited || waited.isNotEmpty() && key.startsWith(waited) && key.length - waited.length <= MAX_TAIL &&
+                key.substring(waited.length).none(Char::isLetterOrDigit)
 
         /** What a text is waited for by: case aside, since a trigger's case recases it, and no caret marker. */
         private fun keyOf(text: String): String =
@@ -292,11 +421,22 @@ internal object SnippetValueTokens {
     }
 
     /**
-     * Whether a set's worked-out [value] is saved: not when it came out empty,
-     * or still holds a `{`, which is a sum that could not be worked out or a
-     * fill-in field not yet answered.
+     * Whether a set's worked-out [value] is saved as it is: not when it came
+     * out empty, or still holds a `{`, which is a sum that could not be
+     * worked out or a fill-in field not yet answered.
      */
     fun keeps(value: String): Boolean = value.isNotEmpty() && '{' !in value
+
+    /**
+     * A set's worked-out [value] written under [name]: now, or once its
+     * fill-in fields are answered when it still holds some (#1913).
+     */
+    fun save(name: String, value: String, values: SnippetValueAccess) {
+        when {
+            keeps(value) -> values.set(name, value)
+            SnippetStore.hasAsks(value) -> values.setLater(name, value)
+        }
+    }
 
     /**
      * [text] with each `{get:name}` read, each sum over saved values worked
@@ -317,13 +457,15 @@ internal object SnippetValueTokens {
             }
             val set = if (c == '{') setAt(text, i) else null
             if (set != null) {
-                val value = apply(set.value, values).replace(SnippetStore.CURSOR_MARKER, "").trim()
-                if (keeps(value)) values.set(set.name, value)
+                save(set.name, apply(set.value, values).replace(SnippetStore.CURSOR_MARKER, "").trim(), values)
                 i = set.end
                 continue
             }
             val span = if (c == '{') SnippetMath.spanAt(text, i) else null
-            val sum = span?.let { SnippetMath.evaluate(it.body, group = { null }, saved = values::get) }
+            val sum = span?.let {
+                SnippetMath.evaluate(it.body, group = { null }, saved = values::get)
+                    ?: SnippetMath.awaitingAnswers(it.body, group = { null }, saved = values::get)
+            }
             if (span != null && sum != null) {
                 out.append(sum)
                 i = span.end

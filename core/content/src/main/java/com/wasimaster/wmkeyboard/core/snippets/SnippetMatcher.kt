@@ -389,21 +389,25 @@ object SnippetMatcher {
             val c = text[i]
             // A `{set:name=value}` (#1913) is taken whole too: its value may
             // hold captures, and is filled in as a template of its own, then
-            // saved, and nothing of it goes in the text.
+            // saved, and nothing of it goes in the text. One that still holds
+            // an `{ask:}` field is saved once the field is answered.
             val set = if (c == '{') SnippetValueTokens.setAt(text, i) else null
             if (set != null) {
                 flush()
                 val value = fillTemplate(set.value, now, context, group).text.trim()
-                if (SnippetValueTokens.keeps(value)) context.values?.set(set.name, value)
+                context.values?.let { SnippetValueTokens.save(set.name, value, it) }
                 i = set.end
                 continue
             }
             // A `{= … }` sum (#1550) is taken whole, before its `$1` could be
             // spliced in as text: the capture goes into the sum as a number.
-            // One that cannot be worked out falls through and stays as written.
+            // One that reads an `{ask:}` field keeps its captures as numbers
+            // and waits for the answer (#1913). One that cannot be worked out
+            // falls through and stays as written.
             val math = if (c == '{') SnippetMath.spanAt(text, i) else null
             val sum = math?.let { span ->
-                SnippetMath.evaluate(span.body, group, saved = { name -> context.values?.get(name) })
+                val saved = { name: String -> context.values?.get(name) }
+                SnippetMath.evaluate(span.body, group, saved = saved) ?: SnippetMath.awaitingAnswers(span.body, group, saved = saved)
             }
             if (math != null && sum != null) {
                 flush()
