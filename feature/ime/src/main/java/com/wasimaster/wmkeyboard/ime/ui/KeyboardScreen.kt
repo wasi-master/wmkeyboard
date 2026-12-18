@@ -40502,7 +40502,7 @@ internal fun ClipInfoPopup(
             ) {
                 Column(
                     modifier = Modifier
-                        .widthIn(min = 220.dp, max = 320.dp)
+                        .fillMaxWidth()
                         .padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 2.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
