@@ -282,10 +282,32 @@ internal fun EmojiCategorySettings(
             val categoryOrder = settings.watch { it.emoji.categoryOrder }
             val categoryEmojiOrder = settings.watch { it.emoji.categoryEmojiOrder }
             val hiddenCategories = settings.watch { it.emoji.hiddenCategories }
+            // The Kaomoji tab, and the Emoticons tab when split off, move like
+            // a category while they are on; their own switches show and hide them.
+            val textArtTabs = settings.watch { it.emoji.kaomojiTabs }
+            val splitEmoticons = settings.watch { it.emoji.kaomoji.splitEmoticons }
+            val extras = remember(textArtTabs, splitEmoticons) {
+                buildList {
+                    if (textArtTabs) {
+                        add(EmojiOrder.KAOMOJI_TAB)
+                        if (splitEmoticons) add(EmojiOrder.EMOTICON_TAB)
+                    }
+                }
+            }
             // Every category, including the hidden ones: this is the screen that
             // un-hides them, so filtering them out here would strand them.
-            val categories = remember(catalog, categoryOrder) {
-                EmojiOrder.merge(categoryOrder, EmojiOrder.catalogCategories(catalog))
+            val categories = remember(catalog, categoryOrder, extras) {
+                val all = EmojiOrder.catalogCategories(catalog)
+                EmojiOrder.withExtraTabs(EmojiOrder.merge(categoryOrder, all), extras, categoryOrder)
+            }
+            val kaomojiLabel = stringResource(R.string.langemoji_kaomoji_title)
+            val emoticonsLabel = stringResource(R.string.langemoji_emoji_categories_emoticons)
+            val label: (String) -> String = { id ->
+                when (id) {
+                    EmojiOrder.KAOMOJI_TAB -> kaomojiLabel
+                    EmojiOrder.EMOTICON_TAB -> emoticonsLabel
+                    else -> emojiCategoryLabel(id)
+                }
             }
             // Counted off the layout, not off the stored order, so the subtitle
             // says how many emoji the tab draws, including any another category
@@ -295,24 +317,40 @@ internal fun EmojiCategorySettings(
             }
             ReorderableColumn(
                 items = categories,
-                label = { emojiCategoryLabel(it) },
+                label = label,
                 rowHeight = EmojiCategoryRowHeight,
-                onReorder = { order -> scope.launch { repository.setEmojiCategoryOrder(order) } },
+                onReorder = { order ->
+                    scope.launch { repository.setEmojiCategoryOrder(EmojiOrder.storedOrder(order, extras)) }
+                },
             ) { category ->
-                EmojiCategoryRowBody(
-                    category = category,
-                    sample = layout[category].orEmpty().take(3).joinToString(""),
-                    count = layout[category]?.size ?: 0,
-                    hidden = category in hiddenCategories,
-                    // The last visible tab cannot be hidden: the panel pages by
-                    // category, so a panel with none is one with nothing to
-                    // page and no way back to the keys.
-                    canHide = categories.count { it !in hiddenCategories } > 1,
-                    onOpen = { onNavigate(emojiOrderRoute(category)) },
-                    onVisibility = { visible ->
-                        scope.launch { repository.setEmojiCategoryVisible(category, visible) }
-                    },
-                )
+                if (category in extras) {
+                    // Opens the faces' own page, where their tags are sorted.
+                    EmojiCategoryRowBody(
+                        name = label(category),
+                        sample = if (category == EmojiOrder.EMOTICON_TAB) ":-)" else "^_^",
+                        note = stringResource(R.string.langemoji_emoji_categories_text_art_note),
+                        hidden = false,
+                        canHide = false,
+                        onOpen = { onNavigate("kaomoji") },
+                        onVisibility = null,
+                    )
+                } else {
+                    val count = layout[category]?.size ?: 0
+                    EmojiCategoryRowBody(
+                        name = label(category),
+                        sample = layout[category].orEmpty().take(3).joinToString(""),
+                        note = pluralStringResource(R.plurals.langemoji_emoji_category_count, count, count),
+                        hidden = category in hiddenCategories,
+                        // The last visible tab cannot be hidden: the panel pages by
+                        // category, so a panel with none is one with nothing to
+                        // page and no way back to the keys.
+                        canHide = categories.count { it !in hiddenCategories && it !in extras } > 1,
+                        onOpen = { onNavigate(emojiOrderRoute(category)) },
+                        onVisibility = { visible ->
+                            scope.launch { repository.setEmojiCategoryVisible(category, visible) }
+                        },
+                    )
+                }
             }
         }
         item {
@@ -336,15 +374,16 @@ private val EmojiCategoryRowHeight = 60.dp
 
 @Composable
 private fun RowScope.EmojiCategoryRowBody(
-    category: String,
+    name: String,
     sample: String,
-    count: Int,
+    /** The second line: how many emoji, or what the row is. */
+    note: String,
     hidden: Boolean,
     canHide: Boolean,
     onOpen: () -> Unit,
-    onVisibility: (Boolean) -> Unit,
+    /** Null for a tab another switch shows and hides: no eye, just its room. */
+    onVisibility: ((Boolean) -> Unit)?,
 ) {
-    val name = emojiCategoryLabel(category)
     Row(
         modifier = Modifier
             .weight(1f)
@@ -370,15 +409,15 @@ private fun RowScope.EmojiCategoryRowBody(
                 },
             )
             Text(
-                if (hidden) {
-                    stringResource(R.string.langemoji_emoji_categories_hidden_label)
-                } else {
-                    pluralStringResource(R.plurals.langemoji_emoji_category_count, count, count)
-                },
+                if (hidden) stringResource(R.string.langemoji_emoji_categories_hidden_label) else note,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+    if (onVisibility == null) {
+        Spacer(Modifier.size(48.dp))
+        return
     }
     IconButton(
         onClick = { onVisibility(hidden) },

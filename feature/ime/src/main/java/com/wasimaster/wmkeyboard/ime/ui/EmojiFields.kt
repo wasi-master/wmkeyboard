@@ -195,6 +195,7 @@ internal fun rememberEmojiPanelSession(state: KeyboardUiState, kaomoji: KaomojiU
     val hasHistory = historyMode != EmojiTabMode.OFF && history.isNotEmpty()
     // Kaomoji and emoticons sit after the Unicode categories: opt-in extras,
     // and appending them leaves every existing tab where muscle memory expects it.
+    // Emoji categories can move them among the categories, as it moves those.
     // One tab for the kaomoji library, or two with the emoticons split off.
     val textArtTabs = state.settings.emoji.kaomojiTabs
     val kaomojiSettings = state.settings.emoji.kaomoji
@@ -204,16 +205,19 @@ internal fun rememberEmojiPanelSession(state: KeyboardUiState, kaomoji: KaomojiU
     val suggested = if (state.settings.emoji.suggestedTab) state.emojiSuggested else emptyList()
     val hasSuggested = suggested.isNotEmpty()
     val hasFavourites = favourites.isNotEmpty()
-    val tabs = remember(categories, hasHistory, hasSuggested, hasFavourites, textArtTabs, splitEmoticons) {
-        buildList {
-            if (hasSuggested) add(SUGGESTED_TAB)
-            if (hasFavourites) add(FAVOURITES_TAB)
-            if (hasHistory) add(RECENT_TAB)
-            addAll(categories)
+    val tabs = remember(categories, categoryOrder, hasHistory, hasSuggested, hasFavourites, textArtTabs, splitEmoticons) {
+        // At the end unless moved on the Emoji categories screen.
+        val textArt = buildList {
             if (textArtTabs) {
                 add(KAOMOJI_TAB)
                 if (splitEmoticons) add(EMOTICON_TAB)
             }
+        }
+        buildList {
+            if (hasSuggested) add(SUGGESTED_TAB)
+            if (hasFavourites) add(FAVOURITES_TAB)
+            if (hasHistory) add(RECENT_TAB)
+            addAll(EmojiOrder.withExtraTabs(categories, textArt, categoryOrder))
         }
     }
     // One pager for the panel's life; the page count follows the tab list

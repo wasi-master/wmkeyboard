@@ -322,9 +322,13 @@
     <!-- Emoji category order and per-category emoji order (issue #183). -->
     <string name="langemoji_emoji_categories_title">Emoji categories</string>
     <string name="langemoji_emoji_categories_subtitle">Reorder the tabs, hide the ones you never open, and arrange the emoji inside each</string>
-    <string name="langemoji_emoji_categories_info">The emoji panel ships its categories in Unicode\'s own order, which is rarely the order you reach for them in. Drag a category to move its tab, and press the eye to hide a tab you never open. Press a category to arrange the emoji inside it: press and hold one, then drag it where you want it. The Recent tab and the Kaomoji tab are not listed here. Recent orders itself by use, and the Kaomoji tab has a page of its own, Kaomoji, on the Emoji panel page.</string>
+    <string name="langemoji_emoji_categories_info">The emoji panel ships its categories in Unicode\'s own order, which is rarely the order you reach for them in. Drag a category to move its tab, and press the eye to hide a tab you never open. Press a category to arrange the emoji inside it: press and hold one, then drag it where you want it. The Recent tab is not listed here, as it orders itself by use. While the Kaomoji tab is on, it is listed too and moves like a category; press it to open its own page, where its tags are sorted.</string>
     <string name="langemoji_emoji_categories_order_title">Tab order</string>
     <string name="langemoji_emoji_categories_hidden_label">Hidden</string>
+    <!-- The Emoticons tab's name in the Emoji categories list. -->
+    <string name="langemoji_emoji_categories_emoticons">Emoticons</string>
+    <!-- Second line of the Kaomoji and Emoticons rows in the Emoji categories list. -->
+    <string name="langemoji_emoji_categories_text_art_note">Your faces. Press to sort their tags</string>
     <!-- %1$s is a category name such as "Animals". -->
     <string name="langemoji_emoji_category_show_desc">Show the %1$s tab</string>
     <string name="langemoji_emoji_category_hide_desc">Hide the %1$s tab</string>

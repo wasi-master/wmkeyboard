@@ -210,4 +210,30 @@ class EmojiOrderTest {
             assertEquals(reversed, EmojiOrder.emoji(catalog, category, mapOf(category to reversed)))
         }
     }
+
+    @Test
+    fun `the kaomoji tabs stay at the end until moved`() {
+        val cats = listOf("smileys", "people", "food")
+        val extras = listOf(EmojiOrder.KAOMOJI_TAB, EmojiOrder.EMOTICON_TAB)
+        assertEquals(cats + extras, EmojiOrder.withExtraTabs(cats, extras, emptyList()))
+        assertEquals(cats + extras, EmojiOrder.withExtraTabs(cats, extras, listOf("smileys", "people", "food")))
+        // Moved first, as a stored order puts it.
+        val moved = listOf(EmojiOrder.KAOMOJI_TAB, "smileys", "people", "food", EmojiOrder.EMOTICON_TAB)
+        assertEquals(moved, EmojiOrder.withExtraTabs(cats, extras, moved))
+        // A category hidden since still leaves the kaomoji tab first.
+        assertEquals(
+            listOf(EmojiOrder.KAOMOJI_TAB, "smileys", "food", EmojiOrder.EMOTICON_TAB),
+            EmojiOrder.withExtraTabs(listOf("smileys", "food"), extras, moved),
+        )
+        // Turned off, a stored place for it changes nothing.
+        assertEquals(cats, EmojiOrder.withExtraTabs(cats, emptyList(), moved))
+    }
+
+    @Test
+    fun `kaomoji tabs left at the end are not stored`() {
+        val extras = listOf(EmojiOrder.KAOMOJI_TAB)
+        assertEquals(listOf("food", "smileys"), EmojiOrder.storedOrder(listOf("food", "smileys", EmojiOrder.KAOMOJI_TAB), extras))
+        val first = listOf(EmojiOrder.KAOMOJI_TAB, "food", "smileys")
+        assertEquals(first, EmojiOrder.storedOrder(first, extras))
+    }
 }

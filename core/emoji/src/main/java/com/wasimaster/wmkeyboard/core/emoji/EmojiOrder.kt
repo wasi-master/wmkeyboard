@@ -53,6 +53,34 @@ object EmojiOrder {
         return placed
     }
 
+    /**
+     * The Kaomoji tab's and the Emoticons tab's ids. Not catalog categories,
+     * but they take a place in the stored category order like one, so the
+     * keyboard's own constants must stay these strings.
+     */
+    const val KAOMOJI_TAB = "★kaomoji"
+    const val EMOTICON_TAB = "★emoticon"
+
+    /**
+     * [categories] (already ordered and filtered) with the [extras] tabs that
+     * are not catalog categories, the Kaomoji and Emoticons tabs, seated where
+     * the stored [order] puts them. One the order does not name follows the
+     * categories, where those tabs have always been.
+     */
+    fun withExtraTabs(categories: List<String>, extras: List<String>, order: List<String>): List<String> {
+        if (extras.isEmpty()) return categories
+        if (extras.none { it in order }) return categories + extras
+        return merge(order, categories + extras)
+    }
+
+    /**
+     * [order] as it should be stored: extra tabs that sit at the end in their
+     * own order are left out, as they would land there anyway, so arranging
+     * only the categories still matches a preset.
+     */
+    fun storedOrder(order: List<String>, extras: List<String>): List<String> =
+        if (extras.isNotEmpty() && order.takeLast(extras.size) == extras) order.dropLast(extras.size) else order
+
     /** Every category the catalog names, in catalog order, deduped. */
     fun catalogCategories(catalog: List<EmojiEntry>): List<String> =
         catalog.map { it.category }.distinct()
