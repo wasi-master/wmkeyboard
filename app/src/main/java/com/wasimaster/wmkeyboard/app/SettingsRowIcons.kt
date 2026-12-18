@@ -1645,7 +1645,6 @@ internal object SettingsRowIcons {
         put(R.string.tooldetail_todo_open_title) { Icons.Outlined.Checklist }
         put(R.string.tooldetail_todo_hide_done_title) { Icons.Outlined.VisibilityOff }
         put(R.string.tooldetail_todo_due_chip_title) { Icons.Outlined.Notifications }
-        put(R.string.tooldetail_todo_keep_reminders_title) { Icons.Outlined.PushPin }
         put(R.string.tooldetail_todo_sync_title) { Icons.Outlined.Sync }
         put(R.string.tooldetail_todo_sync_now_title) { Icons.Outlined.Sync }
         put(R.string.tooldetail_todo_remove_copies_title) { Icons.Outlined.ContentCopy }
