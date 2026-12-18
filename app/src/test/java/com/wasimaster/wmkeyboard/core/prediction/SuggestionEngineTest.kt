@@ -1916,6 +1916,30 @@ class SuggestionEngineTest {
         assertTrue(engine().owningLanguages("hello").isEmpty())
     }
 
+    @Test fun `a learned word's layout tag does not outvote the lists`() {
+        // #1874/#1876: Banglish words once typed on the English layout are
+        // tagged English in the personal dictionary. Counted as English as
+        // well, they were words of both and never moved the field back.
+        val lexicon = UserLexicon(null)
+        val e = SuggestionEngine(
+            Trie().apply { insert("how", 9_000); insert("you", 10_000) },
+            BengaliPhoneticIndex(emptyList()), lexicon,
+        ).apply {
+            primaryLanguageId = "en"
+            secondaryDictionaries = listOf(
+                SecondaryDictionary("bn_rom", Trie().apply { insert("ami", 1); insert("tomake", 1) }),
+            )
+        }
+        lexicon.learnWord("ami", count = 3, langId = "en")
+        lexicon.learnWord("tomake", count = 3, langId = "en")
+        assertEquals(setOf("bn_rom"), e.owningLanguages("ami"))
+        // A word no list has goes by its tag, and a tag set by hand counts.
+        lexicon.learnWord("wasimaster", count = 3, langId = "bn_rom")
+        assertEquals(setOf("bn_rom"), e.owningLanguages("wasimaster"))
+        lexicon.setLanguage("tomake", "en")
+        assertEquals(setOf("bn_rom", "en"), e.owningLanguages("tomake"))
+    }
+
     /**
      * Hinglish with English under Also suggest from (#1292): each list holds
      * the other's common words at a count of a few, the way the real ones do.

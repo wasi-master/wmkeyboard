@@ -1966,7 +1966,15 @@ class SuggestionEngine(
         for ((langId, share) in listed) {
             if (share == FLAT_LIST_SHARE || share * OWNERSHIP_RATIO >= best) owners.add(langId)
         }
-        userLexicon.languageOf(lower)?.let { owners.add(it) }
+        // A learned word's tag is only the layout it was typed on, so where a
+        // list knows the word the list says whose it is. Counted on top, a
+        // German word once typed on the English layout was English as well,
+        // every German word after two English ones was a word of both, and
+        // the field never leaned German again until the layout was switched
+        // (#1874, #1876). A tag set by hand still counts.
+        userLexicon.languageOf(lower)?.let { tag ->
+            if (listed.isEmpty() || userLexicon.isLanguagePinned(lower)) owners.add(tag)
+        }
         if (primaryLanguageId.isNotEmpty() && primaryLanguageId !in owners && primaryLanguageId !in listed) {
             val backend = phoneticBackend(primaryLanguageId)
             when {
