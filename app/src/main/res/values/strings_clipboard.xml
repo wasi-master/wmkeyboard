@@ -109,7 +109,7 @@
     <string name="clipboard_hold_order_title">Order of a held clip\'s buttons</string>
     <string name="clipboard_hold_shown_title">Buttons on a held clip</string>
     <string name="clipboard_hold_shown_subtitle">Untick the ones you never use, so the rest fit</string>
-    <string name="clipboard_hold_shown_info">Press and hold a text clip and a row of buttons opens under its whole text. A button you untick here leaves that row, and the others close up. It keeps its place in Order of a held clip\'s buttons for when you tick it again. Each button still only shows on the clips it works on. All of them are on by default.</string>
+    <string name="clipboard_hold_shown_info">Press and hold a text clip and a row of buttons opens under its whole text; a picture\'s row is under its details, with its own buttons such as View and Share among the rest. A button you untick here leaves that row, and the others close up. It keeps its place in Order of a held clip\'s buttons for when you tick it again. Each button still only shows on the clips it works on. All of them are on by default.</string>
     <string name="clipboard_hold_paste_title">Paste button on a held clip</string>
     <string name="clipboard_hold_paste_subtitle">Show Paste at the end of a held clip\'s buttons</string>
     <string name="clipboard_hold_paste_info">Press and hold a text clip and its whole text opens, with a row of buttons under it and Paste at the end. Paste does what a tap on the clip does, so you can turn it off and give the row\'s other buttons its room. This setting is on by default.</string>

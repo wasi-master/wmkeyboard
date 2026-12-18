@@ -4037,6 +4037,8 @@ private fun ClipHoldPopup(
         onPasteNext = pasteNext,
         onPaste = { onDismiss(); callbacks.onItem(item) },
         onDismiss = onDismiss,
+        // The same order and the same unticked buttons as a text clip's (#612).
+        order = hold.holdActions,
     )
 }
 
@@ -4406,6 +4408,9 @@ private fun ClipTextActionButton(action: ClipHoldAction, item: ClipItem, actions
         ClipHoldAction.DELETE -> actions.onDelete?.let {
             ClipTextActionIcon(Icons.Outlined.Delete, stringResource(CommonR.string.common_delete), MaterialTheme.colorScheme.error, it)
         }
+        // A picture's own, in [ClipInfoPopup]: a text clip has none of them.
+        ClipHoldAction.VIEW_IMAGE, ClipHoldAction.SHARE_IMAGE, ClipHoldAction.TRANSLATE_IMAGE,
+        ClipHoldAction.EXTRACT_TEXT, ClipHoldAction.SEND_STICKER -> Unit
     }
 }
 

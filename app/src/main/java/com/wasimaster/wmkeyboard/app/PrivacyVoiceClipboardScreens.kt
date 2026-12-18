@@ -2098,6 +2098,11 @@ private fun clipHoldActionLabels(): Map<ClipHoldAction, String> = ClipHoldAction
             ClipHoldAction.EXTRACT -> ImeR.string.ime_clip_extract_parts
             ClipHoldAction.PIN -> ImeR.string.ime_clip_pin
             ClipHoldAction.DELETE -> CommonR.string.common_delete
+            ClipHoldAction.VIEW_IMAGE -> ImeR.string.ime_clip_view_image
+            ClipHoldAction.SHARE_IMAGE -> ImeR.string.ime_clip_share_image
+            ClipHoldAction.TRANSLATE_IMAGE -> ImeR.string.ime_clip_translate_image
+            ClipHoldAction.EXTRACT_TEXT -> ImeR.string.ime_clip_extract_text
+            ClipHoldAction.SEND_STICKER -> ImeR.string.ime_clip_send_as_sticker
         },
     )
 }

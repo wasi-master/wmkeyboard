@@ -40429,6 +40429,11 @@ internal fun ClipInfoPopup(
     /** Pastes the clip, as a tap on it does; at the end of the action row (#612). */
     onPaste: (() -> Unit)? = null,
     onDismiss: () -> Unit,
+    /**
+     * The icons' order, without the ones unticked (#612): Order of a held
+     * clip's buttons and Buttons on a held clip, for pictures as for text.
+     */
+    order: List<com.wasimaster.wmkeyboard.core.settings.ClipHoldAction> = com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.entries,
 ) {
     val kb = LocalKbTheme.current
     val now = System.currentTimeMillis()
@@ -40471,8 +40476,13 @@ internal fun ClipInfoPopup(
         onDismissRequest = onDismiss,
     ) {
         IconHintHost {
+            // As wide as a text clip's popup (#612), so a picture's many icons fit.
             Surface(
-                modifier = Modifier.onScreenSize(),
+                modifier = Modifier
+                    .onScreenSize()
+                    .padding(horizontal = 8.dp)
+                    .widthIn(max = 440.dp)
+                    .fillMaxWidth(),
                 shape = kb.menuShape(),
                 color = kb.popup,
                 border = kb.popupSurfaceBorder(),
@@ -40528,75 +40538,82 @@ internal fun ClipInfoPopup(
                         val tint = kb.popupText
                         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                             PopupIcons {
-                                // First (#612): on a picture, which has the most
-                                // icons, it was the one scrolled out of reach.
-                                onJump?.let {
-                                    ClipTextActionIcon(Icons.Outlined.History, stringResource(R.string.ime_clip_show_in_history), tint, it)
-                                }
+                                // Back to the text, from a text clip's details: always first.
                                 onViewText?.let {
                                     ClipTextActionIcon(Icons.AutoMirrored.Outlined.Article, stringResource(R.string.ime_clip_view_text), tint, it)
                                 }
-                                onPick?.let {
-                                    ClipTextActionIcon(Icons.Outlined.Checklist, stringResource(R.string.ime_clip_select), tint, it)
-                                }
-                                onReorder?.let {
-                                    ClipTextActionIcon(Icons.Outlined.Reorder, stringResource(R.string.ime_clip_reorder), tint, it)
-                                }
-                                onMoveTop?.let {
-                                    ClipTextActionIcon(Icons.Outlined.VerticalAlignTop, stringResource(R.string.ime_clip_move_top), tint, it)
-                                }
-                                onMoveTo?.let {
-                                    ClipTextActionIcon(Icons.Outlined.Inventory2, stringResource(R.string.ime_clip_move_to_clipboard), tint, it)
-                                }
-                                onTags?.let {
-                                    ClipTextActionIcon(Icons.Outlined.Sell, stringResource(R.string.ime_clip_tags), tint, it)
-                                }
-                                onName?.let {
-                                    ClipTextActionIcon(Icons.Outlined.DriveFileRenameOutline, stringResource(R.string.ime_clip_name), tint, it)
-                                }
-                                onPasteNext?.let {
-                                    ClipTextActionIcon(Icons.Outlined.ContentPaste, stringResource(R.string.ime_clip_paste_next), tint, it)
-                                }
-                                onEdit?.let {
-                                    ClipTextActionIcon(Icons.Outlined.Edit, stringResource(R.string.ime_clip_edit), tint, it)
-                                }
-                                onOpenLink?.let {
-                                    ClipTextActionIcon(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.ime_clip_open_link), tint, it)
-                                }
-                                onView?.let {
-                                    ClipTextActionIcon(Icons.Outlined.Visibility, stringResource(R.string.ime_clip_view_image), tint, it)
-                                }
-                                onShare?.let {
-                                    ClipTextActionIcon(Icons.Outlined.Share, stringResource(R.string.ime_clip_share_image), tint, it)
-                                }
-                                // Before Extract text, as #807 asks.
-                                onTranslateImage?.let {
-                                    ClipTextActionIcon(Icons.Outlined.Translate, stringResource(R.string.ime_clip_translate_image), tint, it)
-                                }
-                                onExtractText?.let {
-                                    ClipTextActionIcon(Icons.Outlined.TextFields, stringResource(R.string.ime_clip_extract_text), tint, it)
-                                }
-                                onExtractParts?.let {
-                                    ClipTextActionIcon(Icons.Outlined.ContentCut, stringResource(R.string.ime_clip_extract_parts), tint, it)
-                                }
-                                onSendSticker?.let {
-                                    ClipTextActionIcon(Icons.Outlined.EmojiEmotions, stringResource(R.string.ime_clip_send_as_sticker), tint, it)
-                                }
-                                onTogglePin?.let {
-                                    ClipTextActionIcon(
-                                        if (item.pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                                        stringResource(if (item.pinned) R.string.ime_clip_unpin else R.string.ime_clip_pin),
-                                        tint,
-                                        it,
-                                    )
-                                }
-                                onDelete?.let {
-                                    ClipTextActionIcon(
-                                        Icons.Outlined.Delete,
-                                        stringResource(CommonR.string.common_delete),
-                                        MaterialTheme.colorScheme.error,
-                                        it,
-                                    )
+                                // The rest in the user's order, a picture's own
+                                // buttons among them (#612); one the clip does not
+                                // offer is skipped where it stands.
+                                for (action in order) {
+                                    when (action) {
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.SHOW_IN_HISTORY -> onJump?.let {
+                                            ClipTextActionIcon(Icons.Outlined.History, stringResource(R.string.ime_clip_show_in_history), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.SELECT -> onPick?.let {
+                                            ClipTextActionIcon(Icons.Outlined.Checklist, stringResource(R.string.ime_clip_select), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.REORDER -> onReorder?.let {
+                                            ClipTextActionIcon(Icons.Outlined.Reorder, stringResource(R.string.ime_clip_reorder), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.MOVE_TOP -> onMoveTop?.let {
+                                            ClipTextActionIcon(Icons.Outlined.VerticalAlignTop, stringResource(R.string.ime_clip_move_top), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.MOVE_TO_CLIPBOARD -> onMoveTo?.let {
+                                            ClipTextActionIcon(Icons.Outlined.Inventory2, stringResource(R.string.ime_clip_move_to_clipboard), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.TAGS -> onTags?.let {
+                                            ClipTextActionIcon(Icons.Outlined.Sell, stringResource(R.string.ime_clip_tags), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.NAME -> onName?.let {
+                                            ClipTextActionIcon(Icons.Outlined.DriveFileRenameOutline, stringResource(R.string.ime_clip_name), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.PASTE_NEXT -> onPasteNext?.let {
+                                            ClipTextActionIcon(Icons.Outlined.ContentPaste, stringResource(R.string.ime_clip_paste_next), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.EDIT -> onEdit?.let {
+                                            ClipTextActionIcon(Icons.Outlined.Edit, stringResource(R.string.ime_clip_edit), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.OPEN_LINK -> onOpenLink?.let {
+                                            ClipTextActionIcon(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.ime_clip_open_link), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.VIEW_IMAGE -> onView?.let {
+                                            ClipTextActionIcon(Icons.Outlined.Visibility, stringResource(R.string.ime_clip_view_image), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.SHARE_IMAGE -> onShare?.let {
+                                            ClipTextActionIcon(Icons.Outlined.Share, stringResource(R.string.ime_clip_share_image), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.TRANSLATE_IMAGE -> onTranslateImage?.let {
+                                            ClipTextActionIcon(Icons.Outlined.Translate, stringResource(R.string.ime_clip_translate_image), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.EXTRACT_TEXT -> onExtractText?.let {
+                                            ClipTextActionIcon(Icons.Outlined.TextFields, stringResource(R.string.ime_clip_extract_text), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.EXTRACT -> onExtractParts?.let {
+                                            ClipTextActionIcon(Icons.Outlined.ContentCut, stringResource(R.string.ime_clip_extract_parts), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.SEND_STICKER -> onSendSticker?.let {
+                                            ClipTextActionIcon(Icons.Outlined.EmojiEmotions, stringResource(R.string.ime_clip_send_as_sticker), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.PIN -> onTogglePin?.let {
+                                            ClipTextActionIcon(
+                                                if (item.pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                                                stringResource(if (item.pinned) R.string.ime_clip_unpin else R.string.ime_clip_pin),
+                                                tint,
+                                                it,
+                                            )
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.DELETE -> onDelete?.let {
+                                            ClipTextActionIcon(
+                                                Icons.Outlined.Delete,
+                                                stringResource(CommonR.string.common_delete),
+                                                MaterialTheme.colorScheme.error,
+                                                it,
+                                            )
+                                        }
+                                        // The details are this popup; the rest are a text clip's.
+                                        else -> Unit
+                                    }
                                 }
                             }
                         }

@@ -9830,6 +9830,18 @@ enum class ClipHoldAction {
     EXTRACT,
     PIN,
     DELETE,
+
+    /**
+     * A picture's own buttons (#612), under a held image clip: full screen,
+     * Android's share sheet, a photo translation, its text read, and sent
+     * as a sticker. After the rest, so an order saved before them keeps its
+     * text clips' buttons where they were.
+     */
+    VIEW_IMAGE,
+    SHARE_IMAGE,
+    TRANSLATE_IMAGE,
+    EXTRACT_TEXT,
+    SEND_STICKER,
     ;
 
     companion object {
