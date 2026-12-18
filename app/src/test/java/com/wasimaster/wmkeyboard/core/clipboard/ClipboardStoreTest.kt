@@ -75,18 +75,23 @@ class ClipboardStoreTest {
         val store = ClipboardStore(null)
         val a = store.add("a", now = 1000)!!
         store.add("b", now = 2000)
-        store.add("c", now = 3000)
+        val c = store.add("c", now = 3000)!!
         // c b a → c a b
         assertTrue(store.move(a.id, 1, now = 4000))
         assertEquals(listOf("c", "a", "b"), store.items(now = 4000).map { it.text })
-        // To the top, and a copy made afterwards still lands under it (#612).
+        // To the top, and a copy made afterwards goes above it, as above any
+        // other clip: Move to top is no pin (#612).
         assertTrue(store.move(a.id, 0, now = 4000))
+        assertEquals(listOf("a", "c", "b"), store.items(now = 4000).map { it.text })
         store.add("d", now = 5000)
-        assertEquals(listOf("a", "d", "c", "b"), store.items(now = 5000).map { it.text })
+        assertEquals(listOf("d", "a", "c", "b"), store.items(now = 5000).map { it.text })
+        // A second Move to top gets past the first.
+        assertTrue(store.move(c.id, 0, now = 6000))
+        assertEquals(listOf("c", "d", "a", "b"), store.items(now = 6000).map { it.text })
         // To the bottom.
-        assertTrue(store.move(a.id, 3, now = 5000))
-        assertEquals(listOf("d", "c", "b", "a"), store.items(now = 5000).map { it.text })
-        assertFalse(store.move(a.id, 3, now = 5000))
+        assertTrue(store.move(c.id, 3, now = 6000))
+        assertEquals(listOf("d", "a", "b", "c"), store.items(now = 6000).map { it.text })
+        assertFalse(store.move(c.id, 3, now = 6000))
     }
 
     @Test fun moveStaysInsideItsGroup() {
@@ -108,13 +113,13 @@ class ClipboardStoreTest {
         // d c b a: a dropped between d and c (#612).
         assertTrue(store.place(a.id, newerId = d.id, olderId = c.id, now = 5000))
         assertEquals(listOf("d", "a", "c", "b"), store.items(now = 5000).map { it.text })
-        // Above everything, and a later copy lands under it.
+        // Above everything, and a later copy goes above it in turn.
         assertTrue(store.place(b.id, newerId = null, olderId = d.id, now = 5000))
         store.add("e", now = 6000)
-        assertEquals(listOf("b", "e", "d", "a", "c"), store.items(now = 6000).map { it.text })
+        assertEquals(listOf("e", "b", "d", "a", "c"), store.items(now = 6000).map { it.text })
         // At the bottom.
         assertTrue(store.place(d.id, newerId = c.id, olderId = null, now = 6000))
-        assertEquals(listOf("b", "e", "a", "c", "d"), store.items(now = 6000).map { it.text })
+        assertEquals(listOf("e", "b", "a", "c", "d"), store.items(now = 6000).map { it.text })
         assertFalse(store.place(a.id, newerId = null, olderId = null))
     }
 

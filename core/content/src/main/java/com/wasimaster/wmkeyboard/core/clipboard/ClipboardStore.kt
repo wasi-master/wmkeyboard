@@ -585,10 +585,12 @@ class ClipboardStore(
         const val HARD_MAX_HISTORY_CHARS = 8_000_000L
 
         /**
-         * How far past the clock [move] puts a clip dragged to the top of its
-         * group: about three centuries, so no copy made later sorts above it.
+         * How far past the clock 0.6.8 and 0.6.9 put a clip moved to the top
+         * of its group, so no later copy sorted above it. That made every
+         * such clip a pin no Move to top could get past (#612), and [restore]
+         * takes the offset back off a stored clip that still has it.
          */
-        private const val STICKY_TOP_MILLIS = 1.0e13
+        private const val LEGACY_STICKY_MILLIS = 1.0e13
     }
 
     init {
@@ -635,7 +637,12 @@ class ClipboardStore(
                             it.kind.isUriBacked -> it.uriString != null
                             else -> true
                         }
-                    }
+                    }.map { clip ->
+                        // A clip moved to the top by 0.6.8 or 0.6.9 sat centuries ahead of
+                        // the clock (#612); back to the time it was moved, as [move] puts one now.
+                        val at = clip.position
+                        if (at != null && at >= LEGACY_STICKY_MILLIS) clip.copy(position = at % LEGACY_STICKY_MILLIS) else clip
+                    },
                 )
             }
         }
@@ -847,10 +854,10 @@ class ClipboardStore(
      * the order [items] lists them (#612), so the panel keeps it there.
      *
      * The clip gets a [ClipItem.position] between its new neighbours'. Moved
-     * to the top of its group, it is put far enough above the clock that the
-     * copies made after it still land under it: a clip dragged to the top is
-     * one the user wants first, and the next copy should not take that away.
-     * Returns whether anything moved.
+     * to the top of its group, it is the newest there, as a copy made now
+     * would be, and the copies made after it go above it as usual (#612): a
+     * clip that should stay first is what a pin is for. Returns whether
+     * anything moved.
      */
     @Synchronized
     fun move(id: Long, toIndex: Int, now: Long = System.currentTimeMillis()): Boolean {
@@ -867,7 +874,7 @@ class ClipboardStore(
         val below = others.getOrNull(to)
         val key = when {
             above == null && below == null -> return false
-            above == null -> maxOf(below!!.orderKey, now.toDouble()) + STICKY_TOP_MILLIS
+            above == null -> maxOf(below!!.orderKey, now.toDouble()) + 1.0
             below == null -> above.orderKey - 1.0
             else -> (above.orderKey + below.orderKey) / 2.0
         }
@@ -881,8 +888,8 @@ class ClipboardStore(
      * drew above and below where it was dropped, newest first, so a Reorder
      * view cut down by a filter or turned oldest first still moves a clip
      * where it was put. Either may be null for the end it was dropped at; a
-     * clip put above everything stays above the copies made after it, as
-     * [move] does. Returns whether anything moved.
+     * clip put above everything is the newest, as [move] makes it. Returns
+     * whether anything moved.
      */
     @Synchronized
     fun place(id: Long, newerId: Long?, olderId: Long?, now: Long = System.currentTimeMillis()): Boolean {
@@ -892,7 +899,7 @@ class ClipboardStore(
         val older = olderId?.let { o -> items.firstOrNull { it.id == o && it.id != id } }
         val key = when {
             newer == null && older == null -> return false
-            newer == null -> maxOf(older!!.orderKey, now.toDouble()) + STICKY_TOP_MILLIS
+            newer == null -> maxOf(older!!.orderKey, now.toDouble()) + 1.0
             older == null -> newer.orderKey - 1.0
             else -> (newer.orderKey + older.orderKey) / 2.0
         }
