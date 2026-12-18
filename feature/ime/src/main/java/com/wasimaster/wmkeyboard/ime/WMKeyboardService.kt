@@ -62000,6 +62000,7 @@ open class WMKeyboardService : InputMethodService() {
             onVoiceHold = ::onVoiceHoldStart,
             onHardwareKeysToggle = { onHardwareKeysToggle() },
             onIncognitoBadge = ::onIncognitoBadge,
+            onBackToKeys = ::onBackToKeys,
             onAlternatePicked = ::onAlternatePicked,
             dictionaryBar = com.wasimaster.wmkeyboard.ime.ui.DictionaryBarCallbacks(
                 onToggle = ::onDictionaryChipToggle,
@@ -74053,6 +74054,22 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * A hold on the toolbar's back arrow (#1906): straight back to the keys
+     * from wherever the keyboard is, a page deep in a tool, a folder of the
+     * toolbox, a box with the keys, rather than one step the way a tap or
+     * Back takes it. Every layer [topLayerDismissal] would peel goes, then
+     * any panel still open. The hold already buzzed.
+     */
+    fun onBackToKeys() {
+        var steps = 0
+        while (steps++ < BACK_TO_KEYS_MAX_STEPS && topLayerDismissal(_uiState.value, fromBack = false) != null) {
+            if (!dismissTopLayer(fromBack = false)) break
+        }
+        val panel = _uiState.value.panel
+        if (panel != PanelMode.NONE) onPanelChange(panel, haptic = false)
+    }
+
+    /**
      * Whether Back closes a layer of the keyboard's rather than hiding it. All
      * three places that consume the key ask this first, so the one press is
      * never half-eaten (the DOWN swallowed for an UP that does nothing) and
@@ -78036,6 +78053,9 @@ open class WMKeyboardService : InputMethodService() {
          */
         private val AUTO_SPACE_PUNCTUATION = charArrayOf('.', '!', '?', '।', ',', ';', ':')
         private const val SHIFT_DOUBLE_TAP_MS = 350L
+
+        /** The most layers [onBackToKeys] peels, against one that never says it closed (#1906). */
+        private const val BACK_TO_KEYS_MAX_STEPS = 16
 
         /**
          * The keys that move the caret and nothing else, so selection mode can

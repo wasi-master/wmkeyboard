@@ -326,6 +326,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material3.LocalContentColor
@@ -11562,6 +11564,9 @@ private class ToolDragController : AppCarry {
     /** The incognito badge tapped: says who switched incognito on (#665). */
     var onIncognitoBadge: () -> Unit = {}
 
+    /** A hold on the toolbar's back arrow (#1906): everything open closes, back to the keys. */
+    var onBackToKeys: () -> Unit = {}
+
     // Toolbox geometry and data, registered by ToolboxPanel while it is
     // open (a drag can only happen with the toolbox open). The viewport is
     // the visible panel box; content coords are the scrolling grid column,
@@ -12320,6 +12325,29 @@ private fun holdOpensTrackpad(
  */
 private fun toolHoldDelay(settingMs: Int, systemMs: Long): Long =
     if (settingMs > 0) settingMs.toLong() else systemMs
+
+/**
+ * [content] with its touch-and-hold wait set to [settingMs], the toolbar's
+ * Press and hold delay, where that is set (#1906): for a button drawn by
+ * [ToolCircle], whose hold reads the wait off the view configuration. 0
+ * keeps the system's. One provider either way, so a button whose wait
+ * changes (the toolbox button turning into the way back) stays the same
+ * node and its morph plays.
+ */
+@Composable
+private fun WithToolHoldDelay(settingMs: Int, content: @Composable () -> Unit) {
+    val system = LocalViewConfiguration.current
+    val held = remember(system, settingMs) {
+        if (settingMs > 0) ToolHoldViewConfiguration(system, settingMs.toLong()) else system
+    }
+    CompositionLocalProvider(LocalViewConfiguration provides held, content = content)
+}
+
+/** The system's view configuration with a touch-and-hold wait of its own; see [WithToolHoldDelay]. */
+private class ToolHoldViewConfiguration(
+    system: ViewConfiguration,
+    override val longPressTimeoutMillis: Long,
+) : ViewConfiguration by system
 
 /**
  * How long a hold that will open a tool's settings stays still after the buzz
@@ -14536,45 +14564,55 @@ private fun ToolsColumn(
             enter = fadeIn(tween(if (motion) ToolbarMotionMs else 0)),
             exit = ExitTransition.None,
         ) {
-            ToolCircle(
-                slot = IconSlots.CHROME_PANEL_BACK,
-                description = stringResource(R.string.ime_panel_back_desc),
-                active = false,
-                longPressLabel = stringResource(R.string.ime_panel_back_desc),
-                modifier = cell.then(
-                    if (dpadRing) {
-                        Modifier.dpadTarget(BarBackRingId) { onPanelChange(state.panel) }
-                    } else {
-                        Modifier
-                    },
-                ),
-                wide = true,
-            ) { onPanelChange(state.panel) }
+            // A hold goes all the way back to the keys (#1906), after the
+            // toolbar's own Press and hold delay.
+            WithToolHoldDelay(state.settings.toolbarBehavior.holdDelayMs) {
+                ToolCircle(
+                    slot = IconSlots.CHROME_PANEL_BACK,
+                    description = stringResource(R.string.ime_panel_back_desc),
+                    active = false,
+                    longPressLabel = stringResource(R.string.ime_panel_back_desc),
+                    onLongPress = { drag.onBackToKeys() },
+                    modifier = cell.then(
+                        if (dpadRing) {
+                            Modifier.dpadTarget(BarBackRingId) { onPanelChange(state.panel) }
+                        } else {
+                            Modifier
+                        },
+                    ),
+                    wide = true,
+                ) { onPanelChange(state.panel) }
+            }
         }
         if (toolboxSearchShown && !searchAtEnd && !toolboxIsBack) toolboxSearch()
-        if (barToolboxShown(state)) ToolCircle(
-            slot = if (toolboxIsBack) IconSlots.CHROME_PANEL_BACK else IconSlots.CHROME_TOOLBOX,
-            description = toolboxDesc,
-            active = customizing,
-            morph = motion,
-            label = toolboxDesc.takeIf { labels },
-            labelSizeSp = labelSize,
-            labelMaxWidthDp = labelMaxWidth,
-            modifier = cell
-                .then(
-                    if (dpadRing) {
-                        Modifier.dpadTarget(BarToolboxRingId) { onPanelChange(PanelMode.TOOLBOX) }
-                    } else {
-                        Modifier
-                    },
-                )
-                .animatePlacement(enabled = motion) { drag.bodyCoords },
-            longPressLabel = toolboxDesc.takeUnless { labels },
-            // As on the bar (#1516).
-            onLongPress = { drag.toolboxHold(state.settings.toolbox.buttonHold) },
-            wide = true,
-            hint = hints?.label(HintSurface.TOOLBAR, 0),
-        ) { onPanelChange(PanelMode.TOOLBOX) }
+        // As on the bar: while it is the way back, a hold is too (#1906).
+        if (barToolboxShown(state)) WithToolHoldDelay(if (toolboxIsBack) state.settings.toolbarBehavior.holdDelayMs else 0) {
+            ToolCircle(
+                slot = if (toolboxIsBack) IconSlots.CHROME_PANEL_BACK else IconSlots.CHROME_TOOLBOX,
+                description = toolboxDesc,
+                active = customizing,
+                morph = motion,
+                label = toolboxDesc.takeIf { labels },
+                labelSizeSp = labelSize,
+                labelMaxWidthDp = labelMaxWidth,
+                modifier = cell
+                    .then(
+                        if (dpadRing) {
+                            Modifier.dpadTarget(BarToolboxRingId) { onPanelChange(PanelMode.TOOLBOX) }
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .animatePlacement(enabled = motion) { drag.bodyCoords },
+                longPressLabel = toolboxDesc.takeUnless { labels },
+                // As on the bar (#1516).
+                onLongPress = {
+                    if (toolboxIsBack) drag.onBackToKeys() else drag.toolboxHold(state.settings.toolbox.buttonHold)
+                },
+                wide = true,
+                hint = hints?.label(HintSurface.TOOLBAR, 0),
+            ) { onPanelChange(PanelMode.TOOLBOX) }
+        }
         if (toolboxSearchShown && !searchAtEnd && toolboxIsBack) toolboxSearch()
         // Apps carried in among the tools (#1258), as on the bar.
         val appsBySlot = toolbarAppsBySlot(state, displayTools.size)
@@ -14928,18 +14966,23 @@ private fun RowScope.ToolbarRow(
                     if (greedy) Modifier.fillMaxSize() else cell,
                     contentAlignment = Alignment.Center,
                 ) {
-                    ToolCircle(
-                        slot = IconSlots.CHROME_PANEL_BACK,
-                        description = stringResource(R.string.ime_panel_back_desc),
-                        active = false,
-                        longPressLabel = stringResource(R.string.ime_panel_back_desc),
-                        modifier = if (dpadRing) {
-                            Modifier.dpadTarget(BarBackRingId) { onPanelChange(state.panel) }
-                        } else {
-                            Modifier
-                        },
-                        wide = true,
-                    ) { onPanelChange(state.panel) }
+                    // A hold goes all the way back to the keys (#1906), after
+                    // the toolbar's own Press and hold delay.
+                    WithToolHoldDelay(state.settings.toolbarBehavior.holdDelayMs) {
+                        ToolCircle(
+                            slot = IconSlots.CHROME_PANEL_BACK,
+                            description = stringResource(R.string.ime_panel_back_desc),
+                            active = false,
+                            longPressLabel = stringResource(R.string.ime_panel_back_desc),
+                            onLongPress = { drag.onBackToKeys() },
+                            modifier = if (dpadRing) {
+                                Modifier.dpadTarget(BarBackRingId) { onPanelChange(state.panel) }
+                            } else {
+                                Modifier
+                            },
+                            wide = true,
+                        ) { onPanelChange(state.panel) }
+                    }
                 }
             }
         }
@@ -14949,56 +14992,63 @@ private fun RowScope.ToolbarRow(
         if (toolboxSearchShown && !searchAtEnd && !toolboxIsBack) toolboxSearchCell(cell)
         // Left out at rest when the strip's own button is the way in (#970).
         // An open tool covers the strip, so the bar keeps it then.
+        // While it is the way back, a hold goes back to the keys (#1906),
+        // after the toolbar's own Press and hold delay.
         if (barToolboxShown(state)) Box(cell, contentAlignment = Alignment.Center) {
-            ToolCircle(
-                // The way back while the toolbox is open (#1251): lit, since
-                // the toolbox is what is open, wearing the back arrow every
-                // other tool shows in this place.
-                slot = if (toolboxIsBack) IconSlots.CHROME_PANEL_BACK else IconSlots.CHROME_TOOLBOX,
-                description = toolboxButtonDesc,
-                active = customizing,
-                // Turns into the arrow rather than swapping on a frame.
-                morph = motion,
-                // The launcher wears its name alongside the tools it sits with:
-                // with labels on, one bare icon at the head of a row of named
-                // buttons reads as a button that forgot its own label, and it
-                // sits a few pixels off the others' baseline as well.
-                label = toolboxButtonDesc.takeIf { labels },
-                labelSizeSp = labelSize,
-                labelMaxWidthDp = labelMaxWidth,
-                modifier = Modifier
-                    .then(
-                        if (dpadRing) {
-                            Modifier.dpadTarget(BarToolboxRingId) {
-                                onPanelChange(PanelMode.TOOLBOX)
-                            }
-                        } else {
-                            Modifier
-                        },
-                    )
-                    // The width a pinned button actually gets, published for the
-                    // strip's emoji shortcut to match (see [pinnedToolWidthPx]).
-                    .onSizeChanged { drag.pinnedToolWidthPx = it.width }
-                    .then(
-                        if (onToolboxSwipeDown != null && !panelOpen) {
-                            Modifier.toolboxSwipes { up -> if (!up) onToolboxSwipeDown() }
-                        } else {
-                            Modifier
-                        },
-                    )
-                    .animatePlacement(enabled = motion, inRow = true) { drag.bodyCoords }
-                    // Under the slide, never over it: a fade renders offscreen
-                    // and clips to its own node, so a stationary fade around a
-                    // displaced icon cuts a slice off it. See the tool cells.
-                    .graphicsLayer { alpha = contentAlpha() },
-                // The tooltip is what the labels setting replaces; the labelled
-                // variant never draws it anyway.
-                longPressLabel = toolboxButtonDesc.takeUnless { labels },
-                // The hold the user picked for this button, its settings page by default (#1516).
-                onLongPress = { drag.toolboxHold(state.settings.toolbox.buttonHold) },
-                wide = true,
-                hint = hints?.label(HintSurface.TOOLBAR, 0),
-            ) { onPanelChange(PanelMode.TOOLBOX) }
+            WithToolHoldDelay(if (toolboxIsBack) state.settings.toolbarBehavior.holdDelayMs else 0) {
+                ToolCircle(
+                    // The way back while the toolbox is open (#1251): lit, since
+                    // the toolbox is what is open, wearing the back arrow every
+                    // other tool shows in this place.
+                    slot = if (toolboxIsBack) IconSlots.CHROME_PANEL_BACK else IconSlots.CHROME_TOOLBOX,
+                    description = toolboxButtonDesc,
+                    active = customizing,
+                    // Turns into the arrow rather than swapping on a frame.
+                    morph = motion,
+                    // The launcher wears its name alongside the tools it sits with:
+                    // with labels on, one bare icon at the head of a row of named
+                    // buttons reads as a button that forgot its own label, and it
+                    // sits a few pixels off the others' baseline as well.
+                    label = toolboxButtonDesc.takeIf { labels },
+                    labelSizeSp = labelSize,
+                    labelMaxWidthDp = labelMaxWidth,
+                    modifier = Modifier
+                        .then(
+                            if (dpadRing) {
+                                Modifier.dpadTarget(BarToolboxRingId) {
+                                    onPanelChange(PanelMode.TOOLBOX)
+                                }
+                            } else {
+                                Modifier
+                            },
+                        )
+                        // The width a pinned button actually gets, published for the
+                        // strip's emoji shortcut to match (see [pinnedToolWidthPx]).
+                        .onSizeChanged { drag.pinnedToolWidthPx = it.width }
+                        .then(
+                            if (onToolboxSwipeDown != null && !panelOpen) {
+                                Modifier.toolboxSwipes { up -> if (!up) onToolboxSwipeDown() }
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .animatePlacement(enabled = motion, inRow = true) { drag.bodyCoords }
+                        // Under the slide, never over it: a fade renders offscreen
+                        // and clips to its own node, so a stationary fade around a
+                        // displaced icon cuts a slice off it. See the tool cells.
+                        .graphicsLayer { alpha = contentAlpha() },
+                    // The tooltip is what the labels setting replaces; the labelled
+                    // variant never draws it anyway.
+                    longPressLabel = toolboxButtonDesc.takeUnless { labels },
+                    // The hold the user picked for this button, its settings page by
+                    // default (#1516); while it is the way back, back to the keys.
+                    onLongPress = {
+                        if (toolboxIsBack) drag.onBackToKeys() else drag.toolboxHold(state.settings.toolbox.buttonHold)
+                    },
+                    wide = true,
+                    hint = hints?.label(HintSurface.TOOLBAR, 0),
+                ) { onPanelChange(PanelMode.TOOLBOX) }
+            }
         }
         if (toolboxSearchShown && !searchAtEnd && toolboxIsBack) toolboxSearchCell(cell)
     }
@@ -18234,6 +18284,7 @@ private fun KeyboardBody(
     drag.onVoiceHold = toolHold.onVoiceHold
     drag.onHardwareKeysToggle = toolHold.onHardwareKeysToggle
     drag.onIncognitoBadge = toolHold.onIncognitoBadge
+    drag.onBackToKeys = toolHold.onBackToKeys
     drag.toolbox = toolHold.toolbox
     drag.apps = toolHold.apps
     drag.custom = toolHold.custom
@@ -39288,6 +39339,8 @@ data class ToolHoldCallbacks(
      * here for the reason [onHardwareKeysToggle] does.
      */
     val onIncognitoBadge: () -> Unit = {},
+    /** A hold on the toolbar's back arrow (#1906): everything open closes, back to the keys. */
+    val onBackToKeys: () -> Unit = {},
     /**
      * A character picked from a key's popup, after what the key types (#1096).
      * Not a hold; it rides here for the reason [onHardwareKeysToggle] does.
