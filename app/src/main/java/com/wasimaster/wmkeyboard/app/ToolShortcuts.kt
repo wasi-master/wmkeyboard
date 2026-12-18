@@ -249,7 +249,36 @@ internal object AppIconMenu {
                 ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
             }
         }.getOrDefault(false)
+        // Once a build, with the menu: an icon pinned by an older build still
+        // opens what that build sent it to (#1571).
+        if (done) runCatching { refreshPinnedTools(context) }
         if (done) prefs.edit { putString(KEY_PUBLISHED, signature) }
+    }
+
+    /**
+     * Points every tool icon pinned on the home screen at what the tool opens
+     * today ([ToolLaunch.intent]). A launcher keeps a pinned shortcut's intent
+     * as it was handed over, so the clock pinned before 0.6.9 went on opening
+     * its page among the settings, while its app-list entry opened the tool
+     * full screen (#1571). The ids are the ones [pinTool] and the shortcut
+     * picker pin under; the label and icon stay the launcher's.
+     */
+    private fun refreshPinnedTools(context: Context) {
+        val pinned = ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED)
+        val updated = pinned.mapNotNull { pin ->
+            val tool = when {
+                pin.id.startsWith("panel_") -> KeyboardAutomation.panelTool(pin.id.removePrefix("panel_"))
+                pin.id.startsWith("tool_") -> ToolLaunch.appScreens.entries.firstOrNull { "tool_" + it.value == pin.id }?.key
+                else -> null
+            } ?: return@mapNotNull null
+            val intent = ToolLaunch.intent(context, tool)
+            if (pin.intent?.filterEquals(intent) == true) return@mapNotNull null
+            ShortcutInfoCompat.Builder(context, pin.id)
+                .setShortLabel(pin.shortLabel)
+                .setIntent(intent)
+                .build()
+        }
+        if (updated.isNotEmpty()) ShortcutManagerCompat.updateShortcuts(context, updated)
     }
 
     /**
