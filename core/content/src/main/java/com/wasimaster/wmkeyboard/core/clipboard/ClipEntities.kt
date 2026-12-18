@@ -303,7 +303,8 @@ object ClipEntities {
         if (found.any { it.kind == ClipEntityKind.URL }) {
             for ((start, end, token) in ClipLinkChain.tokens(text)) {
                 val anchor = found.filter { it.kind == ClipEntityKind.URL && it.end <= start }.maxByOrNull { it.end } ?: continue
-                val resolved = ClipLinkChain.resolve(anchor.value, token) ?: continue
+                val chained = text.substring(minOf(anchor.end, start), start).any { it == ',' || it == ';' }
+                val resolved = ClipLinkChain.resolve(anchor.value, token, chained) ?: continue
                 claim(ClipEntityKind.URL, resolved, start, end)
             }
         }

@@ -50,6 +50,23 @@ class ClipLinkChainTest {
         assertEquals(5, ClipEntities.byClip(listOf(item))[1L].orEmpty().count { it.kind == ClipEntityKind.URL })
     }
 
+    @Test fun aFolderCarriedOnFromItsMark() {
+        assertEquals(
+            listOf(
+                "website.com/group-a1b2/sub-path-1",
+                "website.com/group-c3d4/sub-path-2",
+                "website.com/group-e5f6/sub-path-3",
+            ),
+            links("website.com/group-a1b2/sub-path-1, -c3d4/sub-path-2, -e5f6/sub-path-3"),
+        )
+        // With no folder of its own, only after a comma or a semicolon.
+        assertEquals(
+            listOf("website.com/group-a1b2", "website.com/group-c3d4"),
+            links("website.com/group-a1b2; -c3d4"),
+        )
+        assertEquals(listOf("example.com/red-wine"), links("example.com/red-wine -ish"))
+    }
+
     @Test fun wordsAfterALinkAreNotTails() {
         assertEquals(
             listOf("github.com/wasi-master/wmkeyboard"),

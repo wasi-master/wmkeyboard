@@ -13,6 +13,10 @@ package com.wasimaster.wmkeyboard.core.clipboard
  *   or by any of its folders, from which point it carries on;
  * - `github.com/wasi-master/wmkeyboard/issues/612; /1312#issuecomment-1`: any
  *   other path takes the place of as many of the link's last folders as it has.
+ * - `site.com/group-a1/sub-1, -b2/sub-2`: a tail starting with a `-`, `_` or
+ *   `.` carries on the first folder holding that mark from the mark on, so the
+ *   folder's front part is written once. After a comma or a semicolon, or
+ *   with a folder of its own, so `-ish` after a link in a sentence stays a word.
  *
  * Pure text in and out; [ClipEntities.extract] decides what counts as a link.
  */
@@ -39,10 +43,25 @@ object ClipLinkChain {
         }
     }
 
-    /** [token] read as a tail of [anchor], as a whole address; null when it is not one. */
-    fun resolve(anchor: String, token: String): String? {
+    /**
+     * [token] read as a tail of [anchor], as a whole address; null when it is
+     * not one. [chained]: a comma or a semicolon stands between them, as
+     * Combine writes them.
+     */
+    fun resolve(anchor: String, token: String, chained: Boolean = true): String? {
         val link = Parsed.of(anchor) ?: return null
         return when {
+            token.first() in FolderMarks -> {
+                val rest = token.substringBefore('?').substringBefore('#')
+                if (rest.length < 2 || !rest[1].isLetterOrDigit() || !PathChars.matches(rest)) return null
+                if (!chained && '/' !in rest) return null
+                val mark = token.first()
+                val at = link.segments.indexOfFirst { mark in it.drop(1) }
+                if (at < 0) return null
+                val front = link.segments[at].let { it.substring(0, it.indexOf(mark, startIndex = 1)) }
+                val path = link.segments.take(at) + (front + rest).split('/')
+                link.base + "/" + path.joinToString("/") + token.substring(rest.length)
+            }
             token.startsWith("=") -> {
                 val value = token.substring(1)
                 if (!QueryValue.matches(value)) return null
@@ -127,12 +146,15 @@ object ClipLinkChain {
     private val SchemePrefix by lazy { Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://") }
 
     /** A comma or semicolon that starts a tail inside what looked like one link. */
-    private val RunOn by lazy { Regex("""[,;](?=[=/])""") }
+    private val RunOn by lazy { Regex("""[,;](?=[=/_.-])""") }
 
     /** A run of anything but the separators tails are written between. */
     private val Token by lazy { Regex("""[^\s,;]+""") }
 
     private const val Leading = "([{\"'<"
+
+    /** What a folder's tail may start with: `-`, `_` and `.`, which join a folder's words. */
+    private const val FolderMarks = "-_."
     private const val Trailing = ")]}\"'>.:!?"
 
     private val QueryValue by lazy { Regex("""[A-Za-z0-9_.~%-]{1,200}""") }
