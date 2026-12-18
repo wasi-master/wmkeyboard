@@ -23,6 +23,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Search
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import kotlinx.coroutines.delay
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Image
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.text.KeyboardActions
@@ -157,6 +164,8 @@ internal fun snippetEditRoute(snippetId: Long): String = "expander/edit/$snippet
 internal fun SnippetSettings(
     repository: SettingsRepository,
     settings: LiveSettings,
+    /** What the search field pinned over the screen holds (#1914); "" for the whole screen. */
+    query: String = "",
     onNavigate: (String) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -423,289 +432,316 @@ internal fun SnippetSettings(
         )
     }
 
-    AddonStoreGroup(AddonType.Snippets, onNavigate)
-    // Reference, not settings: closed until asked for, so the page is the
-    // snippets and not a table everyone scrolls past.
-    ExpandableCard(title = stringResource(R.string.expander_variables_title)) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            // Live examples: expand the actual templates so the preview always
-            // matches what an insertion would produce right now. The variables
-            // the IME alone can fill in get a stand-in example instead.
-            for (variable in SnippetVariable.entries) {
+    RegisterAddFab(stringResource(R.string.expander_add_action)) { onNavigate("expander/edit/0") }
+    // A search lists what it found, from every folder, and nothing else: the
+    // cards, the options and the folders are the screen for browsing (#1914).
+    val settled = rememberSettledQuery(query)
+    if (settled.isNotBlank()) {
+        val folderNames = remember(folders) { folders.associate { it.id to it.name } }
+        val found = remember(snippets, settled) { searchSnippets(snippets, settled) }
+        SnippetGroup(
+            title = pluralStringResource(R.plurals.expander_search_found, found.size, found.size),
+            snippets = found,
+            empty = stringResource(R.string.expander_search_empty, settled.trim()),
+            onOpen = { snippet -> onNavigate("expander/edit/${snippet.id}") },
+            onDelete = ::deleteWithUndo,
+            onReorder = {},
+            folders = folders,
+            onDeleteMany = { picked ->
+                val before = store?.items() ?: return@SnippetGroup
+                mutate { s -> picked.forEach { s.remove(it.id) } }
+                snackbar?.undo(
+                    message = context.resources.safeQuantityString(R.plurals.expander_deleted_many_snackbar, picked.size, picked.size),
+                    undoLabel = undoLabel,
+                ) { mutate { it.replaceAll(before) } }
+            },
+            highlight = settled,
+            folderNames = folderNames,
+        )
+    } else {
+        AddonStoreGroup(AddonType.Snippets, onNavigate)
+        // Reference, not settings: closed until asked for, so the page is the
+        // snippets and not a table everyone scrolls past.
+        ExpandableCard(title = stringResource(R.string.expander_variables_title)) {
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                // Live examples: expand the actual templates so the preview always
+                // matches what an insertion would produce right now. The variables
+                // the IME alone can fill in get a stand-in example instead.
+                for (variable in SnippetVariable.entries) {
+                    VariableRow(
+                        variable.token,
+                        stringResource(variable.descriptionRes),
+                        sampleFor(variable),
+                    )
+                }
                 VariableRow(
-                    variable.token,
-                    stringResource(variable.descriptionRes),
-                    sampleFor(variable),
+                    "{date:…}", stringResource(R.string.expander_var_date_pattern_info),
+                    // The format people ask for by name (#1916), so the card shows
+                    // how to write it rather than a pattern nobody wanted.
+                    SnippetStore.expand("{date:yyyy-MM-dd}"),
+                )
+                VariableRow(
+                    "{bullets:3}", stringResource(R.string.expander_var_bullets_info),
+                    SnippetStore.expand("{bullets:3}").replace(SnippetStore.CURSOR_MARKER, ""),
+                )
+                VariableRow(
+                    "{list:3}", stringResource(R.string.expander_var_list_info),
+                    SnippetStore.expand("{list:3}").replace(SnippetStore.CURSOR_MARKER, ""),
+                )
+                VariableRow(
+                    "{location}", stringResource(R.string.expander_var_location_info),
+                    stringResource(R.string.expander_var_location_sample),
+                )
+                VariableRow(
+                    "{place:Home}", stringResource(R.string.expander_var_place_info),
+                    stringResource(R.string.expander_var_place_sample),
+                )
+                VariableRow(
+                    "{ask:Name}", stringResource(R.string.expander_var_ask_info),
+                    stringResource(R.string.expander_var_ask_sample),
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.expander_variables_info),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            VariableRow(
-                "{date:…}", stringResource(R.string.expander_var_date_pattern_info),
-                // The format people ask for by name (#1916), so the card shows
-                // how to write it rather than a pattern nobody wanted.
-                SnippetStore.expand("{date:yyyy-MM-dd}"),
-            )
-            VariableRow(
-                "{bullets:3}", stringResource(R.string.expander_var_bullets_info),
-                SnippetStore.expand("{bullets:3}").replace(SnippetStore.CURSOR_MARKER, ""),
-            )
-            VariableRow(
-                "{list:3}", stringResource(R.string.expander_var_list_info),
-                SnippetStore.expand("{list:3}").replace(SnippetStore.CURSOR_MARKER, ""),
-            )
-            VariableRow(
-                "{location}", stringResource(R.string.expander_var_location_info),
-                stringResource(R.string.expander_var_location_sample),
-            )
-            VariableRow(
-                "{place:Home}", stringResource(R.string.expander_var_place_info),
-                stringResource(R.string.expander_var_place_sample),
-            )
-            VariableRow(
-                "{ask:Name}", stringResource(R.string.expander_var_ask_info),
-                stringResource(R.string.expander_var_ask_sample),
-            )
-            Spacer(Modifier.height(8.dp))
+        }
+        Spacer(Modifier.height(12.dp))
+        ExpandableCard(title = stringResource(R.string.expander_pattern_title)) {
             Text(
-                stringResource(R.string.expander_variables_info),
+                stringResource(R.string.expander_pattern_info),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
-    }
-    Spacer(Modifier.height(12.dp))
-    ExpandableCard(title = stringResource(R.string.expander_pattern_title)) {
-        Text(
-            stringResource(R.string.expander_pattern_info),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Spacer(Modifier.height(12.dp))
+        SettingsGroup(stringResource(R.string.expander_behaviour_title)) {
+            item(level = SettingLevel.STANDARD) {
+                ChoiceSetting(
+                    title = R.string.expander_multi_expand_title,
+                    subtitle = stringResource(R.string.expander_multi_expand_subtitle),
+                    info = stringResource(R.string.expander_multi_expand_info),
+                    options = listOf(
+                        MultiExpandMode.CHIPS_ONLY to
+                            stringResource(R.string.expander_multi_expand_chips_label),
+                        MultiExpandMode.INSERT_FIRST to
+                            stringResource(R.string.expander_multi_expand_insert_label),
+                    ),
+                    selected = settings.watch { it.suggestionStrip.snippetMultiExpand },
+                    default = SettingsDefaults.suggestionStrip.snippetMultiExpand,
+                    detail = { mode ->
+                        ChoiceDetail(
+                            stringResource(
+                                if (mode == MultiExpandMode.INSERT_FIRST) {
+                                    R.string.expander_multi_expand_insert_desc
+                                } else {
+                                    R.string.expander_multi_expand_chips_desc
+                                },
+                            ),
+                        )
+                    },
+                ) { scope.launch { repository.setSnippetMultiExpand(it) } }
+            }
+            item(level = SettingLevel.STANDARD) {
+                SliderSetting(
+                    R.string.expander_grid_columns_title,
+                    subtitle = stringResource(R.string.expander_grid_columns_subtitle),
+                    value = settings.watch { it.suggestionStrip.snippetGridColumns }.toFloat(),
+                    range = 1f..6f,
+                    steps = wholeSteps(1f..6f),
+                    display = { it.toInt().toString() },
+                    info = stringResource(R.string.expander_grid_columns_info),
+                    default = SettingsDefaults.suggestionStrip.snippetGridColumns.toFloat(),
+                ) { scope.launch { repository.setSnippetGridColumns(it.toInt()) } }
+            }
+            item(level = SettingLevel.STANDARD) {
+                ToggleSetting(
+                    R.string.expander_titles_only_title,
+                    stringResource(R.string.expander_titles_only_subtitle),
+                    settings.watch { it.suggestionStrip.snippetTitlesOnly },
+                    default = SettingsDefaults.suggestionStrip.snippetTitlesOnly,
+                    info = stringResource(R.string.expander_titles_only_info),
+                ) { scope.launch { repository.setSnippetTitlesOnly(it) } }
+            }
+            item(level = SettingLevel.STANDARD) {
+                ToggleSetting(
+                    R.string.expander_panel_stays_title,
+                    stringResource(R.string.expander_panel_stays_subtitle),
+                    settings.watch { it.suggestionStrip.snippetPanelStays },
+                    default = SettingsDefaults.suggestionStrip.snippetPanelStays,
+                    info = stringResource(R.string.expander_panel_stays_info),
+                ) { scope.launch { repository.setSnippetPanelStays(it) } }
+            }
+            item(level = SettingLevel.ADVANCED) {
+                ToggleSetting(
+                    R.string.expander_secure_fields_title,
+                    stringResource(R.string.expander_secure_fields_subtitle),
+                    settings.watch { it.suggestionStrip.snippetsInSecureFields },
+                    info = stringResource(R.string.expander_secure_fields_info),
+                    default = SettingsDefaults.suggestionStrip.snippetsInSecureFields,
+                ) { scope.launch { repository.setSnippetsInSecureFields(it) } }
+            }
+            item(level = SettingLevel.ADVANCED) {
+                ChoiceSetting(
+                    title = R.string.expander_escape_title,
+                    subtitle = stringResource(R.string.expander_escape_subtitle),
+                    info = stringResource(R.string.expander_escape_info),
+                    options = listOf(
+                        "\\" to stringResource(R.string.expander_escape_backslash_label),
+                        "`" to stringResource(R.string.expander_escape_backtick_label),
+                        "" to stringResource(R.string.expander_escape_off_label),
+                    ),
+                    selected = settings.watch { it.suggestionStrip.snippetEscape },
+                    default = SettingsDefaults.suggestionStrip.snippetEscape,
+                ) { scope.launch { repository.setSnippetEscape(it) } }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(
             modifier = Modifier.padding(horizontal = 16.dp),
-        )
-    }
-    Spacer(Modifier.height(12.dp))
-    SettingsGroup(stringResource(R.string.expander_behaviour_title)) {
-        item(level = SettingLevel.STANDARD) {
-            ChoiceSetting(
-                title = R.string.expander_multi_expand_title,
-                subtitle = stringResource(R.string.expander_multi_expand_subtitle),
-                info = stringResource(R.string.expander_multi_expand_info),
-                options = listOf(
-                    MultiExpandMode.CHIPS_ONLY to
-                        stringResource(R.string.expander_multi_expand_chips_label),
-                    MultiExpandMode.INSERT_FIRST to
-                        stringResource(R.string.expander_multi_expand_insert_label),
-                ),
-                selected = settings.watch { it.suggestionStrip.snippetMultiExpand },
-                default = SettingsDefaults.suggestionStrip.snippetMultiExpand,
-                detail = { mode ->
-                    ChoiceDetail(
-                        stringResource(
-                            if (mode == MultiExpandMode.INSERT_FIRST) {
-                                R.string.expander_multi_expand_insert_desc
-                            } else {
-                                R.string.expander_multi_expand_chips_desc
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedButton(
+                onClick = { importSource = true },
+            ) { Text(stringResource(CommonR.string.common_import)) }
+            OutlinedButton(
+                onClick = { exportTarget = true },
+                enabled = snippets.isNotEmpty(),
+            ) { Text(stringResource(CommonR.string.common_export)) }
+            OutlinedButton(
+                onClick = { onNavigate(SNIPPETS_TEXT_ROUTE) },
+            ) { Text(stringResource(R.string.expander_text_action)) }
+        }
+        Spacer(Modifier.height(12.dp))
+        // The pencil is the one way into every destructive or fiddly thing a list
+        // of folders can do: without it a folder row is a name, a count and one
+        // switch, and a tap opens the folder rather than a rename dialog nobody
+        // asked for.
+        var editingFolders by rememberSaveable { mutableStateOf(false) }
+        val canEditFolders = folders.isNotEmpty()
+        LaunchedEffect(canEditFolders) { if (!canEditFolders) editingFolders = false }
+        // Where hub.espanso.org package links are looked up.
+        ServerFieldsGroup(repository, settings, repos = listOf(ServiceRepo.ESPANSO_HUB), level = SettingLevel.ADVANCED)
+        SettingsGroup(
+            stringResource(R.string.expander_folders_title),
+            info = stringResource(R.string.expander_folders_info),
+            action = if (canEditFolders) {
+                {
+                    EditListButton(
+                        editing = editingFolders,
+                        description = stringResource(R.string.expander_folder_order_title),
+                    ) { editingFolders = !editingFolders }
+                }
+            } else null,
+        ) {
+            // The reorder list is a mode of this group, not a setting: Show
+            // switched-off settings greyed it in over the folders (#1112).
+            item(visible = editingFolders && canEditFolders, waitsOnSetting = false) {
+                ReorderableColumn(
+                    folders,
+                    label = { it.name },
+                    onReorder = { ordered -> mutate { s -> s.reorderFolders(ordered.map { it.id }) } },
+                    onDelete = { folder -> deletingFolder = folder },
+                    // A folder list is perfectly good empty, so the last one
+                    // goes the same way as the rest.
+                    keepLast = false,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                ) { folder ->
+                    Icon(folderIcon(folder), contentDescription = null)
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        folder.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            for (folder in folders) {
+                if (editingFolders) break
+                item(key = folder.id) {
+                    val count = snippets.count { it.folderId == folder.id }
+                    WmRow(
+                        title = folder.name,
+                        icon = folderIcon(folder),
+                        subtitle = buildString {
+                            append(
+                                pluralStringResource(R.plurals.expander_folder_count, count, count),
+                            )
+                            if (!folder.enabled) {
+                                append(" • ")
+                                append(stringResource(R.string.expander_folder_off_label))
+                            }
+                        },
+                        // The row opens the folder, the way the keyboard's own
+                        // snippet panel does. Renaming, the icon and deleting all
+                        // live one level in or behind the pencil, and a swipe away.
+                        onClick = { onNavigate("expander/folder/${folder.id}") },
+                        swipeActions = listOf(
+                            SwipeAction(
+                                Icons.Outlined.DriveFileRenameOutline,
+                                stringResource(R.string.expander_folder_rename_title),
+                            ) { namingFolder = folder },
+                            deleteSwipeAction(stringResource(CommonR.string.common_delete)) {
+                                deletingFolder = folder
                             },
                         ),
-                    )
-                },
-            ) { scope.launch { repository.setSnippetMultiExpand(it) } }
-        }
-        item(level = SettingLevel.STANDARD) {
-            SliderSetting(
-                R.string.expander_grid_columns_title,
-                subtitle = stringResource(R.string.expander_grid_columns_subtitle),
-                value = settings.watch { it.suggestionStrip.snippetGridColumns }.toFloat(),
-                range = 1f..6f,
-                steps = wholeSteps(1f..6f),
-                display = { it.toInt().toString() },
-                info = stringResource(R.string.expander_grid_columns_info),
-                default = SettingsDefaults.suggestionStrip.snippetGridColumns.toFloat(),
-            ) { scope.launch { repository.setSnippetGridColumns(it.toInt()) } }
-        }
-        item(level = SettingLevel.STANDARD) {
-            ToggleSetting(
-                R.string.expander_titles_only_title,
-                stringResource(R.string.expander_titles_only_subtitle),
-                settings.watch { it.suggestionStrip.snippetTitlesOnly },
-                default = SettingsDefaults.suggestionStrip.snippetTitlesOnly,
-                info = stringResource(R.string.expander_titles_only_info),
-            ) { scope.launch { repository.setSnippetTitlesOnly(it) } }
-        }
-        item(level = SettingLevel.STANDARD) {
-            ToggleSetting(
-                R.string.expander_panel_stays_title,
-                stringResource(R.string.expander_panel_stays_subtitle),
-                settings.watch { it.suggestionStrip.snippetPanelStays },
-                default = SettingsDefaults.suggestionStrip.snippetPanelStays,
-                info = stringResource(R.string.expander_panel_stays_info),
-            ) { scope.launch { repository.setSnippetPanelStays(it) } }
-        }
-        item(level = SettingLevel.ADVANCED) {
-            ToggleSetting(
-                R.string.expander_secure_fields_title,
-                stringResource(R.string.expander_secure_fields_subtitle),
-                settings.watch { it.suggestionStrip.snippetsInSecureFields },
-                info = stringResource(R.string.expander_secure_fields_info),
-                default = SettingsDefaults.suggestionStrip.snippetsInSecureFields,
-            ) { scope.launch { repository.setSnippetsInSecureFields(it) } }
-        }
-        item(level = SettingLevel.ADVANCED) {
-            ChoiceSetting(
-                title = R.string.expander_escape_title,
-                subtitle = stringResource(R.string.expander_escape_subtitle),
-                info = stringResource(R.string.expander_escape_info),
-                options = listOf(
-                    "\\" to stringResource(R.string.expander_escape_backslash_label),
-                    "`" to stringResource(R.string.expander_escape_backtick_label),
-                    "" to stringResource(R.string.expander_escape_off_label),
-                ),
-                selected = settings.watch { it.suggestionStrip.snippetEscape },
-                default = SettingsDefaults.suggestionStrip.snippetEscape,
-            ) { scope.launch { repository.setSnippetEscape(it) } }
-        }
-    }
-    Spacer(Modifier.height(12.dp))
-    RegisterAddFab(stringResource(R.string.expander_add_action)) { onNavigate("expander/edit/0") }
-    Row(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OutlinedButton(
-            onClick = { importSource = true },
-        ) { Text(stringResource(CommonR.string.common_import)) }
-        OutlinedButton(
-            onClick = { exportTarget = true },
-            enabled = snippets.isNotEmpty(),
-        ) { Text(stringResource(CommonR.string.common_export)) }
-        OutlinedButton(
-            onClick = { onNavigate(SNIPPETS_TEXT_ROUTE) },
-        ) { Text(stringResource(R.string.expander_text_action)) }
-    }
-    Spacer(Modifier.height(12.dp))
-    // The pencil is the one way into every destructive or fiddly thing a list
-    // of folders can do: without it a folder row is a name, a count and one
-    // switch, and a tap opens the folder rather than a rename dialog nobody
-    // asked for.
-    var editingFolders by rememberSaveable { mutableStateOf(false) }
-    val canEditFolders = folders.isNotEmpty()
-    LaunchedEffect(canEditFolders) { if (!canEditFolders) editingFolders = false }
-    // Where hub.espanso.org package links are looked up.
-    ServerFieldsGroup(repository, settings, repos = listOf(ServiceRepo.ESPANSO_HUB), level = SettingLevel.ADVANCED)
-    SettingsGroup(
-        stringResource(R.string.expander_folders_title),
-        info = stringResource(R.string.expander_folders_info),
-        action = if (canEditFolders) {
-            {
-                EditListButton(
-                    editing = editingFolders,
-                    description = stringResource(R.string.expander_folder_order_title),
-                ) { editingFolders = !editingFolders }
-            }
-        } else null,
-    ) {
-        // The reorder list is a mode of this group, not a setting: Show
-        // switched-off settings greyed it in over the folders (#1112).
-        item(visible = editingFolders && canEditFolders, waitsOnSetting = false) {
-            ReorderableColumn(
-                folders,
-                label = { it.name },
-                onReorder = { ordered -> mutate { s -> s.reorderFolders(ordered.map { it.id }) } },
-                onDelete = { folder -> deletingFolder = folder },
-                // A folder list is perfectly good empty, so the last one
-                // goes the same way as the rest.
-                keepLast = false,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            ) { folder ->
-                Icon(folderIcon(folder), contentDescription = null)
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    folder.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-        for (folder in folders) {
-            if (editingFolders) break
-            item(key = folder.id) {
-                val count = snippets.count { it.folderId == folder.id }
-                WmRow(
-                    title = folder.name,
-                    icon = folderIcon(folder),
-                    subtitle = buildString {
-                        append(
-                            pluralStringResource(R.plurals.expander_folder_count, count, count),
-                        )
-                        if (!folder.enabled) {
-                            append(" • ")
-                            append(stringResource(R.string.expander_folder_off_label))
-                        }
-                    },
-                    // The row opens the folder, the way the keyboard's own
-                    // snippet panel does. Renaming, the icon and deleting all
-                    // live one level in or behind the pencil, and a swipe away.
-                    onClick = { onNavigate("expander/folder/${folder.id}") },
-                    swipeActions = listOf(
-                        SwipeAction(
-                            Icons.Outlined.DriveFileRenameOutline,
-                            stringResource(R.string.expander_folder_rename_title),
-                        ) { namingFolder = folder },
-                        deleteSwipeAction(stringResource(CommonR.string.common_delete)) {
-                            deletingFolder = folder
+                        trailing = {
+                            val switchDesc = stringResource(
+                                R.string.expander_folder_switch_desc, folder.name,
+                            )
+                            Switch(
+                                checked = folder.enabled,
+                                onCheckedChange = { on ->
+                                    mutate { it.setFolderEnabled(folder.id, on) }
+                                },
+                                modifier = Modifier.semantics { contentDescription = switchDesc },
+                            )
                         },
-                    ),
-                    trailing = {
-                        val switchDesc = stringResource(
-                            R.string.expander_folder_switch_desc, folder.name,
-                        )
-                        Switch(
-                            checked = folder.enabled,
-                            onCheckedChange = { on ->
-                                mutate { it.setFolderEnabled(folder.id, on) }
-                            },
-                            modifier = Modifier.semantics { contentDescription = switchDesc },
-                        )
-                    },
+                    )
+                }
+            }
+            item {
+                WmRow(
+                    title = stringResource(R.string.expander_folder_new_action),
+                    icon = Icons.Outlined.Add,
+                    onClick = { namingFolder = SnippetFolder(id = 0, name = "") },
                 )
             }
         }
-        item {
-            WmRow(
-                title = stringResource(R.string.expander_folder_new_action),
-                icon = Icons.Outlined.Add,
-                onClick = { namingFolder = SnippetFolder(id = 0, name = "") },
-            )
-        }
+        // Only what is in no folder: a folder's snippets are inside it now. The
+        // heading changes rather than disappearing, because the group carries the
+        // pencil and a heading is the only thing that can hold one.
+        val loose = snippets.filter { it.folderId == 0L }
+        SnippetGroup(
+            title = stringResource(
+                if (folders.isEmpty()) R.string.expander_snippets_title else R.string.expander_no_folder_title,
+            ),
+            snippets = loose,
+            // Two different nothings: no snippets at all, and none that are loose
+            // because every one of them is filed somewhere.
+            empty = stringResource(
+                if (folders.isEmpty()) R.string.expander_snippets_empty else R.string.expander_no_folder_empty,
+            ),
+            onOpen = { snippet -> onNavigate("expander/edit/${snippet.id}") },
+            onDelete = ::deleteWithUndo,
+            onReorder = { ordered -> mutate { s -> s.reorder(regrouped(snippets, ordered)) } },
+            folders = folders,
+            onDeleteMany = { picked ->
+                val before = store?.items() ?: return@SnippetGroup
+                mutate { s -> picked.forEach { s.remove(it.id) } }
+                snackbar?.undo(
+                    message = context.resources.safeQuantityString(R.plurals.expander_deleted_many_snackbar, picked.size, picked.size),
+                    undoLabel = undoLabel,
+                ) { mutate { it.replaceAll(before) } }
+            },
+        )
     }
-    // Only what is in no folder: a folder's snippets are inside it now. The
-    // heading changes rather than disappearing, because the group carries the
-    // pencil and a heading is the only thing that can hold one.
-    val loose = snippets.filter { it.folderId == 0L }
-    SnippetGroup(
-        title = stringResource(
-            if (folders.isEmpty()) R.string.expander_snippets_title else R.string.expander_no_folder_title,
-        ),
-        snippets = loose,
-        // Two different nothings: no snippets at all, and none that are loose
-        // because every one of them is filed somewhere.
-        empty = stringResource(
-            if (folders.isEmpty()) R.string.expander_snippets_empty else R.string.expander_no_folder_empty,
-        ),
-        onOpen = { snippet -> onNavigate("expander/edit/${snippet.id}") },
-        onDelete = ::deleteWithUndo,
-        onReorder = { ordered -> mutate { s -> s.reorder(regrouped(snippets, ordered)) } },
-        folders = folders,
-        onDeleteMany = { picked ->
-            val before = store?.items() ?: return@SnippetGroup
-            mutate { s -> picked.forEach { s.remove(it.id) } }
-            snackbar?.undo(
-                message = context.resources.safeQuantityString(R.plurals.expander_deleted_many_snackbar, picked.size, picked.size),
-                undoLabel = undoLabel,
-            ) { mutate { it.replaceAll(before) } }
-        },
-    )
 
     namingFolder?.let { folder ->
         SnippetFolderNameDialog(
@@ -866,6 +902,8 @@ internal fun SnippetFolderScreen(
     folderId: Long,
     onNavigate: (String) -> Unit,
     onGone: () -> Unit,
+    /** What the search field pinned over the folder holds (#1914); "" for the whole folder. */
+    query: String = "",
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -927,7 +965,33 @@ internal fun SnippetFolderScreen(
     RegisterAddFab(stringResource(R.string.expander_add_action)) {
         onNavigate("expander/folder/$folderId/new")
     }
-    SettingsGroup(stringResource(R.string.expander_folder_settings_title)) {
+    // Searching inside a folder looks at this folder's snippets alone, and
+    // puts the folder's own settings away while it does (#1914).
+    val settled = rememberSettledQuery(query)
+    val searching = settled.isNotBlank()
+    val inThisFolder = snippets.filter { it.folderId == folderId }
+    if (searching) {
+        val found = remember(snippets, settled, folderId) { searchSnippets(inThisFolder, settled) }
+        SnippetGroup(
+            title = pluralStringResource(R.plurals.expander_search_found, found.size, found.size),
+            snippets = found,
+            empty = stringResource(R.string.expander_search_empty, settled.trim()),
+            onOpen = { snippet -> onNavigate("expander/edit/${snippet.id}") },
+            onDelete = ::deleteWithUndo,
+            onReorder = {},
+            folders = listOf(here),
+            onDeleteMany = { picked ->
+                val before = store?.items() ?: return@SnippetGroup
+                mutate { s -> picked.forEach { s.remove(it.id) } }
+                snackbar?.undo(
+                    message = context.resources.safeQuantityString(R.plurals.expander_deleted_many_snackbar, picked.size, picked.size),
+                    undoLabel = undoLabel,
+                ) { mutate { it.replaceAll(before) } }
+            },
+            highlight = settled,
+        )
+    }
+    if (!searching) SettingsGroup(stringResource(R.string.expander_folder_settings_title)) {
         item {
             WmRow(
                 title = stringResource(R.string.expander_folder_name_label),
@@ -965,9 +1029,9 @@ internal fun SnippetFolderScreen(
             )
         }
     }
-    SnippetGroup(
+    if (!searching) SnippetGroup(
         title = stringResource(R.string.expander_snippets_title),
-        snippets = snippets.filter { it.folderId == folderId },
+        snippets = inThisFolder,
         empty = stringResource(R.string.expander_folder_empty),
         onOpen = { snippet -> onNavigate("expander/edit/${snippet.id}") },
         onDelete = ::deleteWithUndo,
@@ -1322,6 +1386,14 @@ private fun SnippetGroup(
     folders: List<SnippetFolder> = emptyList(),
     /** Deletes the picked snippets at once (the screen offers them back). */
     onDeleteMany: ((List<Snippet>) -> Unit)? = null,
+    /**
+     * A search's words (#1914): marked in each row's text and trigger, and
+     * no pencil, since a list of what was found has no order of its own to
+     * drag.
+     */
+    highlight: String = "",
+    /** Folder names by id, for rows that come from more than one folder: each says which it is in. */
+    folderNames: Map<Long, String> = emptyMap(),
 ) {
     var editing by rememberSaveable(title) { mutableStateOf(false) }
     // A long press on a snippet starts picking, as in the other lists of
@@ -1392,7 +1464,7 @@ private fun SnippetGroup(
     // Deleting down to one snippet takes the pencil away, so the flag has to
     // come down with it or adding a second would land straight back in a mode
     // nothing on screen is offering to leave.
-    val canEdit = snippets.size > 1
+    val canEdit = snippets.size > 1 && highlight.isBlank()
     LaunchedEffect(canEdit) { if (!canEdit) editing = false }
     SettingsGroup(
         title,
@@ -1441,6 +1513,8 @@ private fun SnippetGroup(
                     picking = picking,
                     picked = snippet.id in pickedIds,
                     onPick = { pickedIds = pickedIds.toggled(snippet.id) },
+                    highlight = highlight,
+                    folderName = folderNames[snippet.folderId],
                 )
             }
         }
@@ -1455,8 +1529,13 @@ private fun SnippetRow(
     picking: Boolean = false,
     picked: Boolean = false,
     onPick: (() -> Unit)? = null,
+    /** A search's words, marked where they are in the text and the trigger (#1914). */
+    highlight: String = "",
+    /** The folder the snippet is in, said on a line of its own; null to say nothing. */
+    folderName: String? = null,
 ) {
     val delete = deleteSwipeAction(stringResource(CommonR.string.common_delete), onDelete)
+    val mark = MaterialTheme.colorScheme.primary
     // Snippet ids are numbers; an install records the batch it added as one
     // comma-joined list of them.
     HighlightableItem(snippet.id.toString()) {
@@ -1479,7 +1558,13 @@ private fun SnippetRow(
                         )
                         return@Column
                     }
-                    Text(snippet.text, maxLines = 2)
+                    if (highlight.isBlank()) {
+                        Text(snippet.text, maxLines = 2)
+                    } else {
+                        // From the first match on, when it would be past the
+                        // two lines a row shows.
+                        Text(markedExcerpt(snippet.text, highlight, mark), maxLines = 2)
+                    }
                     val preview = SnippetStore.expandWithCursor(
                         snippet.text,
                         context = SNIPPET_PREVIEW_CONTEXT,
@@ -1535,15 +1620,16 @@ private fun SnippetRow(
                     // wording: one asks first, the other rewrites what you
                     // typed, and the row has to say which.
                     if (trigger != null) {
+                        val line = stringResource(
+                            if (snippet.confirm) {
+                                R.string.expander_trigger_asks_label
+                            } else {
+                                R.string.expander_trigger_label
+                            },
+                            trigger,
+                        )
                         Text(
-                            stringResource(
-                                if (snippet.confirm) {
-                                    R.string.expander_trigger_asks_label
-                                } else {
-                                    R.string.expander_trigger_label
-                                },
-                                trigger,
-                            ),
+                            if (highlight.isBlank()) AnnotatedString(line) else marked(line, highlight, mark),
                             maxLines = 1,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1560,6 +1646,14 @@ private fun SnippetRow(
                             ),
                             maxLines = 1,
                             fontFamily = FontFamily.Monospace,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (folderName != null) {
+                        Text(
+                            stringResource(R.string.expander_search_in_folder, folderName),
+                            maxLines = 1,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1593,6 +1687,133 @@ private fun SnippetRow(
         )
     }
 }
+/** How long the snippet search waits for typing to rest before the list follows it (#1914). */
+private const val SNIPPET_SEARCH_REST_MS = 150L
+
+/** Characters of a snippet's text a search row may skip to show its first match. */
+private const val SNIPPET_EXCERPT_LEAD = 40
+
+/**
+ * The search field pinned over the snippet screens (#1914): it finds snippets
+ * by trigger, name, text and tag, from every folder on the main screen and
+ * from the one that is open on a folder's.
+ */
+@Composable
+internal fun SnippetSearchField(query: String, onQueryChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = { Text(stringResource(R.string.expander_search_hint)) },
+        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(CommonR.string.common_clear))
+                }
+            }
+        },
+        singleLine = true,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    )
+}
+
+/**
+ * [query] once the typing has rested, and at once when it is emptied. The
+ * rows are not lazy, so a list that followed every letter would redraw them
+ * all between one key and the next, which is what made a long word list
+ * stutter (#1595).
+ */
+@Composable
+private fun rememberSettledQuery(query: String): String {
+    var settled by remember { mutableStateOf(query) }
+    LaunchedEffect(query) {
+        if (query.isNotBlank()) delay(SNIPPET_SEARCH_REST_MS)
+        settled = query
+    }
+    return settled
+}
+
+/**
+ * The snippets [query] finds (#1914): every word of it somewhere in a
+ * snippet's triggers, name, pattern, texts or tags, accents and punctuation
+ * aside, or the query as typed, which is how a trigger that is all
+ * punctuation (`;;`) is found. A trigger that is the query comes first, then
+ * one that starts with it, then a name that has it, then the rest, each in
+ * the stored order.
+ */
+internal fun searchSnippets(snippets: List<Snippet>, query: String): List<Snippet> {
+    val raw = query.trim().lowercase()
+    if (raw.isEmpty()) return snippets
+    val words = normalizeForSearch(raw).split(' ').filter { it.isNotEmpty() }
+    val found = snippets.mapNotNull { snippet ->
+        val spellings = snippet.spellings().map { it.lowercase() }
+        val hay = buildString {
+            append(snippet.label).append('\n')
+            spellings.forEach { append(it).append('\n') }
+            snippet.triggerPattern?.let { append(it).append('\n') }
+            snippet.expansions().forEach { append(it).append('\n') }
+            snippet.tags.forEach { append(it).append('\n') }
+        }
+        val literal = hay.contains(raw, ignoreCase = true)
+        val byWords = words.isNotEmpty() && normalizeForSearch(hay).let { text -> words.all { text.contains(it) } }
+        if (!literal && !byWords) return@mapNotNull null
+        val rank = when {
+            spellings.any { it == raw } -> 0
+            spellings.any { it.startsWith(raw) } -> 1
+            snippet.label.contains(raw, ignoreCase = true) -> 2
+            else -> 3
+        }
+        rank to snippet
+    }
+    // sortedBy is stable, so each rank keeps the stored order.
+    return found.sortedBy { it.first }.map { it.second }
+}
+
+/** [text] with each word of [query] in it marked in [color] and bold, case aside. */
+private fun marked(text: String, query: String, color: Color): AnnotatedString {
+    val words = query.trim().split(' ', '\t').filter { it.isNotEmpty() }
+    if (words.isEmpty()) return AnnotatedString(text)
+    val spans = ArrayList<IntRange>()
+    for (word in words) {
+        var at = text.indexOf(word, ignoreCase = true)
+        while (at >= 0) {
+            spans += at until at + word.length
+            at = text.indexOf(word, startIndex = at + word.length, ignoreCase = true)
+        }
+    }
+    if (spans.isEmpty()) return AnnotatedString(text)
+    spans.sortBy { it.first }
+    return buildAnnotatedString {
+        var from = 0
+        for (span in spans) {
+            if (span.first < from) continue
+            append(text, from, span.first)
+            withStyle(SpanStyle(color = color, fontWeight = FontWeight.Bold)) { append(text, span.first, span.last + 1) }
+            from = span.last + 1
+        }
+        append(text, from, text.length)
+    }
+}
+
+/**
+ * [text] [marked] for [query], from a little before the first match when that
+ * is too far in for a two-line row to reach, with "…" for what was skipped.
+ */
+private fun markedExcerpt(text: String, query: String, color: Color): AnnotatedString {
+    val first = query.trim().split(' ', '\t').filter { it.isNotEmpty() }
+        .mapNotNull { word -> text.indexOf(word, ignoreCase = true).takeIf { it >= 0 } }
+        .minOrNull()
+    if (first == null || first <= SNIPPET_EXCERPT_LEAD) return marked(text, query, color)
+    // Back to the start of a word, a few words before the match.
+    var start = first - SNIPPET_EXCERPT_LEAD / 2
+    while (start > 0 && !text[start - 1].isWhitespace()) start--
+    // Never a lone half of a surrogate pair.
+    if (start > 0 && text[start].isLowSurrogate()) start--
+    return marked("…" + text.substring(start), query, color)
+}
+
 /** Names a new folder, or renames one. A blank [initial] name means new. */
 @Composable
 private fun SnippetFolderNameDialog(

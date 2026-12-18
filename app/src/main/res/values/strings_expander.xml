@@ -26,6 +26,18 @@
     <!-- Under a snippet's text when a {date:…} pattern in it has a capital Y or D (#1916). The braces and the letters are code. -->
     <string name="expander_date_letters_note">In a date pattern a capital D is the day of the year (353) and a capital Y the year of the week, which is off at New Year. For 2026-12-19 write {date:yyyy-MM-dd}.</string>
 
+    <!-- The search field over the snippet list (#1914). -->
+    <string name="expander_search_hint">Search triggers, names and text</string>
+    <!-- Heading over what a search found. -->
+    <plurals name="expander_search_found">
+        <item quantity="one">%1$d snippet found</item>
+        <item quantity="other">%1$d snippets found</item>
+    </plurals>
+    <!-- %1$s is what was searched for. -->
+    <string name="expander_search_empty">No snippet has “%1$s” in its trigger, name, text or tags.</string>
+    <!-- Under a snippet a search found, naming its folder. %1$s is the folder's name. -->
+    <string name="expander_search_in_folder">In %1$s</string>
+
     <string name="expander_add_action">Add snippet</string>
     <!-- Read out for the pencil that turns a list of snippets into one you
          drag into order. -->

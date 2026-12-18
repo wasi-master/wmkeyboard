@@ -980,6 +980,7 @@ private fun SettingsNavHost(
             LocalSettingsDepth provides depthControl,
             // The quick buttons every top bar carries (#1579).
             LocalTopBarButtons provides settings.watch { it.appUi.topBarButtons },
+            LocalPageUndoButton provides settings.watch { it.appUi.pageUndoButton },
             LocalHelpPictures provides helpPictures,
             LocalExtensions provides extensionsOn,
             LocalTwoPane provides twoPane,
@@ -2856,26 +2857,32 @@ private fun SettingsNavGraph(
             }
         }
         composable("expander") {
+            // Pinned, so a long list can be searched from anywhere in it (#1914).
+            var query by rememberSaveable { mutableStateOf("") }
             SettingsScreen(
                 stringResource(R.string.home_expander_title),
                 { navController.goBack() },
                 route = "expander",
                 subtitle = stringResource(R.string.expander_intro_info),
+                pinned = { SnippetSearchField(query) { query = it } },
             ) {
-                SnippetSettings(repository, settings) { navController.navigate(it) }
+                SnippetSettings(repository, settings, query) { navController.navigate(it) }
             }
         }
         composable("expander/folder/{folderId}") { backStackEntry ->
             val folderId = backStackEntry.arguments?.getString("folderId")?.toLongOrNull() ?: 0L
+            var query by rememberSaveable { mutableStateOf("") }
             SettingsScreen(
                 stringResource(R.string.expander_folder_title),
                 { navController.goBack() },
                 route = snippetFolderRoute(folderId),
+                pinned = { SnippetSearchField(query) { query = it } },
             ) {
                 SnippetFolderScreen(
                     folderId,
                     onNavigate = { navController.navigate(it) },
                     onGone = { navController.goBack() },
+                    query = query,
                 )
             }
         }
