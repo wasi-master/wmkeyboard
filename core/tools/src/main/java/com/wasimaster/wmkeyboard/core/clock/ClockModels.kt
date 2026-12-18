@@ -256,4 +256,14 @@ object Weekdays {
     fun has(days: Int, isoIndex: Int): Boolean = days and (1 shl isoIndex) != 0
 
     fun toggle(days: Int, isoIndex: Int): Int = days xor (1 shl isoIndex)
+
+    /**
+     * The ISO indices in the order a week is drawn, from [weekStart] on (#1717):
+     * 0 = Sunday to 6 = Saturday, as the calendar tool's First day of the week
+     * counts them.
+     */
+    fun order(weekStart: Int): List<Int> {
+        val first = isoIndex(Math.floorMod(weekStart, 7) + 1)
+        return (0 until 7).map { (first + it) % 7 }
+    }
 }

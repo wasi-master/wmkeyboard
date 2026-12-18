@@ -24,6 +24,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +50,7 @@ import com.wasimaster.wmkeyboard.core.clock.ClockFormats
 import com.wasimaster.wmkeyboard.core.clock.ClockSounds
 import com.wasimaster.wmkeyboard.core.clock.LocalDay
 import com.wasimaster.wmkeyboard.core.clock.Weekdays
+import com.wasimaster.wmkeyboard.core.tools.weekStartDay
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
 import com.wasimaster.wmkeyboard.core.ui.stringResource
@@ -87,6 +90,17 @@ import java.util.TimeZone
  */
 @Composable
 internal fun AlarmsTab(state: KeyboardUiState, ui: ClockUi, act: (ClockAction) -> Unit) {
+    // The weekdays start where the calendar's weeks do (#1717): Tools › Calendar › First day of the week.
+    val weekStartSetting = state.settings.calendarTool.weekStart
+    val order = remember(weekStartSetting) { Weekdays.order(weekStartDay(weekStartSetting)) }
+    CompositionLocalProvider(LocalWeekOrder provides order) { AlarmsTabBody(ui, act) }
+}
+
+/** The ISO weekday indices in the order the alarms draw them; Monday first unless provided. */
+private val LocalWeekOrder = compositionLocalOf { (0 until 7).toList() }
+
+@Composable
+private fun AlarmsTabBody(ui: ClockUi, act: (ClockAction) -> Unit) {
     val edit = ui.alarmEdit
     if (edit != null) {
         AlarmEditor(edit, ui, act)
@@ -345,7 +359,7 @@ private fun AlarmCard(
     }
 }
 
-/** Seven round pips, Monday first, filled where the alarm rings; nothing for a one-off. */
+/** Seven round pips, in the week's order, filled where the alarm rings; nothing for a one-off. */
 @Composable
 private fun DayPips(days: Int) {
     val kb = LocalKbTheme.current
@@ -357,7 +371,7 @@ private fun DayPips(days: Int) {
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         modifier = Modifier.semantics { contentDescription = description },
     ) {
-        for (i in 0 until 7) {
+        for (i in LocalWeekOrder.current) {
             val on = Weekdays.has(days, i)
             Box(
                 Modifier
@@ -402,7 +416,7 @@ private fun DayDots(days: Int) {
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         modifier = Modifier.semantics { contentDescription = description },
     ) {
-        for (i in 0 until 7) {
+        for (i in LocalWeekOrder.current) {
             val on = Weekdays.has(days, i)
             Text(
                 letters[i],
@@ -478,7 +492,7 @@ private fun AlarmEditor(edit: AlarmEdit, ui: ClockUi, act: (ClockAction) -> Unit
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                for (i in 0 until 7) {
+                for (i in LocalWeekOrder.current) {
                     val on = Weekdays.has(edit.days, i)
                     Box(
                         Modifier

@@ -499,4 +499,12 @@ class ClockLogicTest {
         assertEquals(1, LocalDay(2024, 12, 30).isoWeek)
         assertEquals(42, LocalDay(2026, 10, 14).isoWeek)
     }
+
+    @Test
+    fun alarmDaysFollowTheWeeksFirstDay() {
+        // #1717: 0 = Sunday, as the calendar's setting counts; the indices are ISO, Monday = 0.
+        assertEquals(listOf(6, 0, 1, 2, 3, 4, 5), Weekdays.order(0))
+        assertEquals(listOf(0, 1, 2, 3, 4, 5, 6), Weekdays.order(1))
+        assertEquals(listOf(5, 6, 0, 1, 2, 3, 4), Weekdays.order(6))
+    }
 }

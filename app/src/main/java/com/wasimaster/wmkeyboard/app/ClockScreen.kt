@@ -26,7 +26,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.DatePickerState
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.input.KeyboardType
 import com.wasimaster.wmkeyboard.core.clock.ClockConfig
@@ -107,6 +107,10 @@ import java.text.NumberFormat
 import java.util.Calendar
 import java.util.TimeZone
 import com.wasimaster.wmkeyboard.ime.R as ImeR
+import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.tools.weekStartDay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /** The Clock screen's sections, the keyboard panel's tabs with date maths and countdowns apart. */
 internal enum class ClockSection(val tab: String) {
@@ -424,6 +428,12 @@ private fun AlarmDialog(
         val names = DateFormatSymbols.getInstance().shortWeekdays
         (0 until 7).map { names[Weekdays.calendarDay(it)].take(2) }
     }
+    // The week starts where the calendar's does (#1717): Tools › Calendar › First day of the week.
+    val context = LocalContext.current
+    val weekStartSetting by remember {
+        SettingsRepository(context.applicationContext).settings.map { it.calendarTool.weekStart }.distinctUntilChanged()
+    }.collectAsState(initial = -1)
+    val weekStart = remember(weekStartSetting) { weekStartDay(weekStartSetting) }
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
@@ -469,7 +479,7 @@ private fun AlarmDialog(
                     Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    for (i in 0 until 7) {
+                    for (i in Weekdays.order(weekStart)) {
                         FilterChip(
                             selected = date == null && Weekdays.has(days, i),
                             onClick = {
@@ -544,12 +554,18 @@ private fun AlarmDialog(
         // The picker works in midnight UTC of the day picked, which is an
         // epoch day times a day's length; days before today can't be picked.
         val today = LocalDay.of(System.currentTimeMillis(), TimeZone.getDefault()).epochDay
-        val state = rememberDatePickerState(
-            initialSelectedDateMillis = (date ?: today) * DAY_MS,
-            selectableDates = object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean = Math.floorDiv(utcTimeMillis, DAY_MS) >= today
-            },
-        )
+        // The picker takes its first weekday from its locale: the same one,
+        // with the week's first day set in it the Unicode way (#1717).
+        val baseLocale = LocalConfiguration.current.locales[0]
+        val state = remember(weekStartSetting) {
+            DatePickerState(
+                locale = weekStartLocale(baseLocale, weekStartSetting),
+                initialSelectedDateMillis = (date ?: today) * DAY_MS,
+                selectableDates = object : SelectableDates {
+                    override fun isSelectableDate(utcTimeMillis: Long): Boolean = Math.floorDiv(utcTimeMillis, DAY_MS) >= today
+                },
+            )
+        }
         DatePickerDialog(
             onDismissRequest = { pickingDate = false },
             confirmButton = {
@@ -566,6 +582,20 @@ private fun AlarmDialog(
         }
     }
 }
+
+/**
+ * [base] with its first day of the week set to [weekStart] (0 = Sunday to
+ * 6 = Saturday), or [base] itself while the setting follows the phone (-1).
+ */
+private fun weekStartLocale(base: java.util.Locale, weekStart: Int): java.util.Locale {
+    val code = WEEK_START_CODES.getOrNull(weekStart) ?: return base
+    return runCatching {
+        java.util.Locale.Builder().setLocale(base).setUnicodeLocaleKeyword("fw", code).build()
+    }.getOrDefault(base)
+}
+
+/** The Unicode `fw` values, Sunday first. */
+private val WEEK_START_CODES = listOf("sun", "mon", "tue", "wed", "thu", "fri", "sat")
 
 /** One alarm's own sound (#1791): the clock's, one of the phone's, any audio file, or none. */
 @Composable
