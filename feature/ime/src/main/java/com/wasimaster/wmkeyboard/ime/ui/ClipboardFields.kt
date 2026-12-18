@@ -691,6 +691,29 @@ internal fun clipTagsForTyping(offered: List<String>, draft: String, caret: Int)
 }
 
 /**
+ * [draft], the tags editor's list, with [tag] picked from the chips under it
+ * at [caret] (#612): it takes the place of what is typed of the tag at the
+ * caret, so `chi` becomes `chip`, not `chi, chip`. With a tag after the
+ * caret, as in `ne⌶chips`, the picked one goes in front of it, `new, ⌶chips`,
+ * rather than at the end. The caret lands after the picked tag's comma, where
+ * the next tag starts, and the other tags are left as they were. Null when
+ * the list holds [tag] already outside the tag at the caret.
+ */
+internal fun clipTagInsert(draft: String, caret: Int, tag: String): com.wasimaster.wmkeyboard.ime.CaretText? {
+    val at = caret.coerceIn(0, draft.length)
+    val separators = charArrayOf(',', '\n')
+    val start = if (at == 0) 0 else draft.lastIndexOfAny(separators, at - 1) + 1
+    val end = draft.indexOfAny(separators, at).let { if (it < 0) draft.length else it }
+    val head = draft.substring(0, start)
+    val after = draft.substring(at, end)
+    val tail = if (after.isBlank()) draft.substring(end).trimStart(',', ' ') else after.trimStart() + draft.substring(end)
+    val others = com.wasimaster.wmkeyboard.core.clipboard.parseClipTags(head + "," + draft.substring(end))
+    if (others.any { it.equals(tag, ignoreCase = true) }) return null
+    val placed = head + (if (start > 0) " " else "") + tag + ", "
+    return com.wasimaster.wmkeyboard.ime.CaretText(placed + tail, placed.length)
+}
+
+/**
  * [clipTags] and then every tag of [notes] none of them already is, any case
  * (#1104), so the filter row reaches the notes' passages by their tags too.
  */

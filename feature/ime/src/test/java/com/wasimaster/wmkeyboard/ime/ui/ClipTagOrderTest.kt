@@ -22,4 +22,20 @@ class ClipTagOrderTest {
         assertEquals(offered, clipTagsForTyping(offered, "a, wor", 3))
         assertEquals(offered, clipTagsForTyping(offered, "", 0))
     }
+
+    @Test fun `a picked tag takes the place of what is typed of it`() {
+        fun pick(draft: String, caret: Int, tag: String) = clipTagInsert(draft, caret, tag)?.let { it.text to it.caret }
+        // chi then #chip is chip, not chi, chip (#612).
+        assertEquals("chip, " to 6, pick("chi", 3, "chip"))
+        assertEquals("a, chip, " to 9, pick("a, chi", 6, "chip"))
+        // In front of the tag after the caret, which stays whole.
+        assertEquals("new, chips" to 5, pick("chips", 0, "new"))
+        assertEquals("new, chips" to 5, pick("nechips", 2, "new"))
+        assertEquals("a, new, chips" to 8, pick("a, chips", 3, "new"))
+        // Into the empty place a comma left, with the tags after it kept.
+        assertEquals("a, chip, b" to 9, pick("a, chi, b", 6, "chip"))
+        assertEquals("a, chip, " to 9, pick("a, ", 3, "chip"))
+        // Never twice.
+        assertEquals(null, pick("chip, ne", 8, "chip"))
+    }
 }

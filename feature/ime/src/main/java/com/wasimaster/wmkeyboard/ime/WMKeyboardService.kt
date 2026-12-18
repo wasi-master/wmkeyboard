@@ -73305,15 +73305,17 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * One of the tags already in the history, pressed under the tags editor
-     * (#612): added to the end of the list unless it is there already.
+     * (#612): in place of what is typed of the tag at the caret, or in front
+     * of the tag after it, unless the list has it already. See [com.wasimaster.wmkeyboard.ime.ui.clipTagInsert].
      */
     fun onClipTagAdd(tag: String) {
-        val edit = _uiState.value.clipEdit?.takeIf { it.tags } ?: return
-        val have = com.wasimaster.wmkeyboard.core.clipboard.parseClipTags(edit.draft)
-        if (have.any { it.equals(tag, ignoreCase = true) }) return
+        val state = _uiState.value
+        val edit = state.clipEdit?.takeIf { it.tags } ?: return
+        val before = state.captureCaretText()?.takeIf { it.text == edit.draft } ?: CaretText(edit.draft)
+        val next = com.wasimaster.wmkeyboard.ime.ui.clipTagInsert(before.text, before.at, tag) ?: return
         vibrate()
-        val next = (have + tag).joinToString(", ") + ", "
-        clipEditDraft { next }
+        val target = state.captureTarget()
+        if (target == null || !captureWrite(target, before, next)) clipEditDraft { next.text }
     }
 
     /**
