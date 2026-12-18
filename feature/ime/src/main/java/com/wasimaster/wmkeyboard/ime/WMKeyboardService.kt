@@ -5232,8 +5232,10 @@ open class WMKeyboardService : InputMethodService() {
         // and under KEEP the user has said not to, so the flag is dropped here
         // rather than at each of the places that would otherwise act on it.
         val handling = state.settings.clipboard.sensitiveHandling
+        // Unless the user stopped going by the app's mark (#612): some apps
+        // mark plain chat text, which then never reached the history.
         val flaggedSensitive = secureMasked ||
-            (handling != SensitiveClipHandling.KEEP && clipMarkedSensitive(clip))
+            (handling != SensitiveClipHandling.KEEP && state.settings.clipboard.trustAppMark && clipMarkedSensitive(clip))
         if (flaggedSensitive && handling == SensitiveClipHandling.NEVER_SAVE) {
             ClipboardDiagnostics.onSensitiveDrop()
             // A code copied from a notification's Copy button comes marked (#612).

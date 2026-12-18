@@ -1534,6 +1534,7 @@ internal object SettingsRowIcons {
         put(R.string.clipboard_max_title) { Icons.Outlined.Numbers }
         put(R.string.clipboard_sensitive_title) { Icons.Outlined.Shield }
         put(R.string.clipboard_detect_sensitive_title) { Icons.Outlined.Search }
+        put(R.string.clipboard_trust_app_mark_title) { Icons.Outlined.Verified }
         put(R.string.clipboard_sensitive_expiry_title) { Icons.Outlined.Timer }
         put(R.string.panel_layout_row_title) { Icons.Outlined.ViewAgenda }
         put(R.string.clipboard_full_bleed_title) { Icons.Outlined.Fullscreen }

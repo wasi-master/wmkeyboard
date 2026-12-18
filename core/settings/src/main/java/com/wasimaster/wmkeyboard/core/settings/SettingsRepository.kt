@@ -9954,6 +9954,14 @@ data class ClipboardSettings(
      */
     val detectSensitive: Boolean = true,
     /**
+     * Apply [sensitiveHandling] to a clip the copying app marked sensitive
+     * (Telegram, #612). On by default, as always. Some apps mark ordinary
+     * chat text, and under Never save it that text never reached the
+     * history; off, only the keyboard's own reading ([detectSensitive]) and a
+     * password field decide.
+     */
+    val trustAppMark: Boolean = true,
+    /**
      * How long a sensitive clip survives, in minutes. Independent of
      * [expiryMinutes] and never capped by it: a short leash has to hold even when
      * history is set to keep everything.
@@ -15151,6 +15159,7 @@ class SettingsRepository(private val context: Context) {
         private val CLIPBOARD_SENSITIVE_HANDLING =
             stringPreferencesKey("clipboard_sensitive_handling")
         private val CLIPBOARD_DETECT_SENSITIVE = booleanPreferencesKey("clipboard_detect_sensitive")
+        private val CLIPBOARD_TRUST_APP_MARK = booleanPreferencesKey("clipboard_trust_app_mark")
         private val CLIPBOARD_SENSITIVE_EXPIRY_MINUTES =
             intPreferencesKey("clipboard_sensitive_expiry_minutes")
         private val CLIPBOARD_LINK_PREVIEWS = booleanPreferencesKey("clipboard_link_previews")
@@ -17688,6 +17697,7 @@ class SettingsRepository(private val context: Context) {
                 ?.let { runCatching { SensitiveClipHandling.valueOf(it) }.getOrNull() }
                 ?: defaults.clipboard.sensitiveHandling,
             detectSensitive = p[CLIPBOARD_DETECT_SENSITIVE] ?: defaults.clipboard.detectSensitive,
+            trustAppMark = p[CLIPBOARD_TRUST_APP_MARK] ?: defaults.clipboard.trustAppMark,
             sensitiveExpiryMinutes = p[CLIPBOARD_SENSITIVE_EXPIRY_MINUTES]
                 ?: defaults.clipboard.sensitiveExpiryMinutes,
             linkPreviews = p[CLIPBOARD_LINK_PREVIEWS] ?: defaults.clipboard.linkPreviews,
@@ -29392,6 +29402,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setClipboardDetectSensitive(value: Boolean) =
         editPrefs { it[CLIPBOARD_DETECT_SENSITIVE] = value }
+
+    suspend fun setClipboardTrustAppMark(value: Boolean) =
+        editPrefs { it[CLIPBOARD_TRUST_APP_MARK] = value }
 
     suspend fun setClipboardSensitiveExpiryMinutes(value: Int) =
         editPrefs { it[CLIPBOARD_SENSITIVE_EXPIRY_MINUTES] = value.coerceIn(1, 120) }

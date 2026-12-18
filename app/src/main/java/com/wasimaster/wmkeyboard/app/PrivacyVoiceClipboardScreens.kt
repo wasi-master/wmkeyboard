@@ -2020,6 +2020,16 @@ internal fun ClipboardRulesSettings(
                     default = SettingsDefaults.clipboard.detectSensitive,
                 ) { scope.launch { repository.setClipboardDetectSensitive(it) } }
             }
+            // Telegram, #612: some apps mark plain chat text as sensitive.
+            item(level = SettingLevel.ADVANCED) {
+                ToggleSetting(
+                    R.string.clipboard_trust_app_mark_title,
+                    stringResource(R.string.clipboard_trust_app_mark_subtitle),
+                    settings.watch { it.clipboard.trustAppMark },
+                    info = stringResource(R.string.clipboard_trust_app_mark_info),
+                    default = SettingsDefaults.clipboard.trustAppMark,
+                ) { scope.launch { repository.setClipboardTrustAppMark(it) } }
+            }
         }
         item(visible = sensitiveHandling == SensitiveClipHandling.SHORT_LIVED, level = SettingLevel.ADVANCED) {
             SliderSetting(
