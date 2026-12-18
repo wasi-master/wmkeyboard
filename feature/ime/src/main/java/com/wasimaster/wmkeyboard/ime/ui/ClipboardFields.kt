@@ -710,6 +710,18 @@ internal fun clipTagsForTyping(offered: List<String>, draft: String, caret: Int)
 }
 
 /**
+ * The tag a search for `#chi` asks about (#612), `chi`, lowercased: the query
+ * is one word after a `#`. Null for any other query, and for a pattern search,
+ * where `#` is a pattern's.
+ */
+internal fun clipTagQuery(query: String, regex: Boolean): String? {
+    val trimmed = query.trim()
+    if (regex || trimmed.length < 2 || trimmed[0] != '#') return null
+    val tag = trimmed.substring(1)
+    return if (tag.any { it.isWhitespace() || it == '#' }) null else tag.lowercase()
+}
+
+/**
  * [draft], the tags editor's list, with [tag] picked from the chips under it
  * at [caret] (#612): it takes the place of what is typed of the tag at the
  * caret, so `chi` becomes `chip`, not `chi, chip`. With a tag after the
@@ -2776,15 +2788,28 @@ private fun ClipFilterRow(session: ClipboardPanelSession, onTagOrder: (List<Stri
             ) { session.filters.value = ClipFilters() }
         }
     }
-    if (session.tags.isEmpty()) return
+    // A search for `#chi` keeps the tags with `chi` in them (#612), the ones
+    // starting with it first, so one among many is found without scrolling.
+    val tagQuery = clipTagQuery(session.query, session.regex)
+    val shownTags = remember(session.tags, tagQuery) {
+        if (tagQuery == null) {
+            session.tags
+        } else {
+            session.tags.filter { tagQuery in it.lowercase() }.sortedBy { if (it.lowercase().startsWith(tagQuery)) 0 else 1 }
+        }
+    }
+    if (shownTags.isEmpty()) return
     // The user's tags (#612). A press shows only the clips with the tag, a
     // second shows only the ones without it (#1093), a third lets go. Held,
     // a tag joins the ones set: any of them will do (#1187). Held and moved,
     // it goes to a new place in the row, and keeps it (#612).
     val feedback = LocalKeyPressFeedback.current
     DragTagRow(
-        tags = session.tags,
-        onMove = onTagOrder,
+        tags = shownTags,
+        // Among the ones shown; the rest keep their order after them.
+        onMove = { moved ->
+            onTagOrder(if (tagQuery == null) moved else moved + session.tags.filter { tag -> moved.none { it.equals(tag, ignoreCase = true) } })
+        },
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
         contentPadding = PaddingValues(horizontal = 6.dp),
         onTap = { tag -> session.filters.value = session.active.tappedTag(tag) },

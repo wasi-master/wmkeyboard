@@ -23,6 +23,14 @@ class ClipTagOrderTest {
         assertEquals(offered, clipTagsForTyping(offered, "", 0))
     }
 
+    @Test fun `a search for a hashtag asks about the tag`() {
+        assertEquals("chi", clipTagQuery("#Chi", regex = false))
+        assertEquals(null, clipTagQuery("#chi", regex = true))
+        assertEquals(null, clipTagQuery("#", regex = false))
+        assertEquals(null, clipTagQuery("#two words", regex = false))
+        assertEquals(null, clipTagQuery("chi", regex = false))
+    }
+
     @Test fun `a picked tag takes the place of what is typed of it`() {
         fun pick(draft: String, caret: Int, tag: String) = clipTagInsert(draft, caret, tag)?.let { it.text to it.caret }
         // chi then #chip is chip, not chi, chip (#612).
