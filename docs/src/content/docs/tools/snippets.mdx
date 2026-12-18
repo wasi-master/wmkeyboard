@@ -145,6 +145,8 @@ Tapping the chip swaps the words it matched for the expansion and keeps any trai
 
 The chip shares the suggestion bar with your word candidates, so turning an offer down never costs you the predictions you were about to use. Backspace takes an accepted expansion back the same way it does an automatic one. The offer isn't remembered anywhere. It's worked out fresh from the text in front of the cursor, so moving the cursor, editing from elsewhere, or carrying on typing all stop it matching, and the chip goes.
 
+The keyboard's own boxes that hold prose offer the chip too, such as the clip editor, on their own strip. Since 0.6.10 that includes a box whose strip has no words, and a box with **Suggestions** turned off, where the chip is all the strip shows. It also comes while a tool's box has handed the keys to the app's field with the focus switch; before 0.6.10 no chip came there at all.
+
 One cost: an asking *pattern* is checked on every keystroke rather than once a word, so it reads a little of the text in front of your cursor each time you type. The check is debounced and runs off the typing path, and it doesn't happen at all unless you have an asking pattern installed. Plain word triggers are free either way, because matching one is a dictionary lookup on the word you're typing, with nothing to read.
 
 This is what the **Pattern Replies** pack in the [addon repository](/addons/overview/) uses. Canned replies written by somebody else are exactly the case where silent rewriting is unwelcome: "hello John" turning itself into a paragraph you didn't ask for is a worse outcome than one extra tap. Every pack's preview says which way each of its snippets goes, so you can see it before installing.

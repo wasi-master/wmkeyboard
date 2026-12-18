@@ -18443,7 +18443,14 @@ open class WMKeyboardService : InputMethodService() {
         captureSuggestJob?.cancel()
         val caret = state.captureCaretText()
         if (target != null && caret != null && refreshCaptureCandidates(state, caret)) return
-        if (target == null || !state.offersWords(target) || caret == null || !state.settings.suggestions) {
+        if (target != null && caret != null && (!state.offersWords(target) || !state.settings.suggestions)) {
+            // No words here, but a snippet that asks first still offers itself
+            // (#413), as it does over the app's field with Suggestions off.
+            val offered = captureSnippetOffer(target, caret, state.captureKey())
+            if (offered != state.captureSuggestions) _uiState.update { it.copy(captureSuggestions = offered) }
+            return
+        }
+        if (target == null || caret == null) {
             if (state.captureSuggestions.isNotEmpty()) {
                 _uiState.update { it.copy(captureSuggestions = emptyList()) }
             }
@@ -18675,7 +18682,11 @@ open class WMKeyboardService : InputMethodService() {
     fun onCaptureSuggestion(word: String) {
         val state = _uiState.value
         val target = state.captureTarget() ?: return
-        if (!state.offersWords(target)) return
+        if (!state.offersWords(target)) {
+            // A strip with no words holds only a snippet's chips (#413).
+            if (captureSnippetChipPick(target, word)) vibrate()
+            return
+        }
         vibrate()
         if (target == CaptureTarget.WORD_SPELL) {
             // The card is choosing one spelling, so a pick is the whole draft
@@ -29258,8 +29269,12 @@ open class WMKeyboardService : InputMethodService() {
         // [tryPatternExpansion] stays out of, for the same reason. A conversion
         // reading (Pinyin) is not a trigger and not a word a pattern can read.
         // The number pad over a text field still has the strip (#815).
+        // A tool whose box has handed the keys to the app's field (#665) is
+        // typing there like the bare keyboard, so its triggers are offered too
+        // (#413): after the focus switch the chips never came.
         val allowed = snippetChipField(state) && !snippetChipsBarred(state) &&
-            !state.stripSilenced && (state.panel == PanelMode.NONE || state.panel == PanelMode.NUMPAD) &&
+            !state.stripSilenced &&
+            (state.panel == PanelMode.NONE || state.panel == PanelMode.NUMPAD || state.captureHandedToApp) &&
             !state.composer.isConversion
         if (!allowed) {
             publishSnippetOffer(null)
