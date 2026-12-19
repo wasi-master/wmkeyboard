@@ -627,6 +627,18 @@
     <string name="import_sticker_editor_border_white_option">White</string>
     <string name="import_sticker_editor_border_black_option">Black</string>
     <string name="import_sticker_editor_undo_action">Undo</string>
+    <string name="import_sticker_editor_redo_action">Redo</string>
+    <!-- Icon button under the sticker editor's canvas: shows the sticker over a dark checkerboard. -->
+    <string name="import_sticker_editor_dark_backdrop_action">Show on a dark background</string>
+    <!-- Icon button under the sticker editor's canvas: shows the sticker over a light checkerboard. -->
+    <string name="import_sticker_editor_light_backdrop_action">Show on a light background</string>
+    <!-- The Erase and Restore tabs: paint with a round brush, or pick one patch of color with a magic wand. -->
+    <string name="import_sticker_editor_area_tool_label">Choose the parts with</string>
+    <string name="import_sticker_editor_brush_option">Brush</string>
+    <string name="import_sticker_editor_wand_option">Magic wand</string>
+    <string name="import_sticker_editor_wand_erase_hint">Tap a color to erase that patch of it. The same color in other places stays. To aim exactly, drag anywhere on the image to move the crosshair, then lift your finger.</string>
+    <string name="import_sticker_editor_wand_restore_hint">Tap a color to bring back that patch of it. To aim exactly, drag anywhere on the image to move the crosshair, then lift your finger.</string>
+    <string name="import_sticker_editor_wand_threshold_info">How close to the color under the crosshair a pixel must be to join the patch. Raise it if spots of the patch stay. Lower it if the patch goes into the sticker. The last patch changes as you move the slider.</string>
     <string name="import_sticker_editor_recrop_title">Crop again?</string>
     <string name="import_sticker_editor_recrop_body">A new crop removes the parts that you erased.</string>
     <string name="import_sticker_editor_save_error">The app cannot save this sticker.</string>

@@ -38,9 +38,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,6 +55,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -105,6 +107,10 @@ import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.BorderStyle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Colorize
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Crop
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DarkMode
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LightMode
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Redo
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Undo
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Restore
 
 /** Settings route hosting the sticker editor. */
@@ -188,6 +194,13 @@ private enum class KeyColor { EDGE, WHITE, BLACK, OTHER }
 
 /** How long the threshold slider has to rest before the key is worked out again. */
 private const val KEY_SETTLE_MS = 40L
+
+/**
+ * One press of the magic wand: the patch of colour at [at], in the cropped
+ * picture's pixels, erased or, with [restore], brought back. A class and not
+ * a data class, so the same spot pressed twice is still a new press.
+ */
+private class WandShot(val at: Offset, val restore: Boolean)
 
 /**
  * The controls under the canvas, which is coarser than [EditorMode]: Erase and
@@ -305,6 +318,39 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
     var keyTolerance by remember(state) { mutableFloatStateOf(ColorKey.DEFAULT_TOLERANCE) }
     var keyEdgesOnly by remember(state) { mutableStateOf(true) }
     var keyPicker by remember { mutableStateOf(false) }
+
+    // The magic wand on the Erase and Restore tabs: one patch of the colour
+    // under the crosshair, not every pixel of it. The last press follows the
+    // threshold slider the way the Color tab's key does, so a patch that took
+    // too little or too much is fixed by sliding, not by undoing and aiming
+    // again; the press before it is ordinary erasing by then.
+    var wand by remember(state) { mutableStateOf(false) }
+    var wandTolerance by remember(state) { mutableFloatStateOf(ColorKey.DEFAULT_TOLERANCE) }
+    var wandShot by remember(state) { mutableStateOf<WandShot?>(null) }
+    LaunchedEffect(state, wandShot, wandTolerance) {
+        val shot = wandShot ?: return@LaunchedEffect
+        delay(KEY_SETTLE_MS)
+        val pixels = state.pixels()
+        val width = state.base.width
+        val height = state.base.height
+        val tolerance = wandTolerance
+        val key = withContext(Dispatchers.Default) {
+            val levels = ColorKey.floodAlpha(pixels, width, height, shot.at.x.toInt(), shot.at.y.toInt(), tolerance)
+            if (shot.restore) ColorKey.asRestorePixels(levels) else ColorKey.asMaskPixels(levels)
+        }
+        state.applyKey(key, width, height, restore = shot.restore)
+    }
+
+    /** Ends the wand's last press, so the slider no longer moves it. */
+    fun dropWand() {
+        if (wandShot == null) return
+        state.endKey()
+        wandShot = null
+    }
+
+    // The checkerboard behind the sticker, light or dark: a white outline
+    // vanishes on the light one and a black one on the dark one.
+    var darkBackdrop by rememberSaveable { mutableStateOf(false) }
     @Suppress("UNUSED_EXPRESSION")
     state.version
     val keyColor = when (keyChoice) {
@@ -350,8 +396,8 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
     // moves, then out of the way. A size you can only find out by painting is
     // a size you have to undo.
     var showBrush by remember { mutableStateOf(false) }
-    LaunchedEffect(mode, brushPx) {
-        if (mode != EditorMode.ERASE && mode != EditorMode.RESTORE) return@LaunchedEffect
+    LaunchedEffect(mode, brushPx, wand) {
+        if (wand || (mode != EditorMode.ERASE && mode != EditorMode.RESTORE)) return@LaunchedEffect
         showBrush = true
         delay(BRUSH_PREVIEW_MS)
         showBrush = false
@@ -377,6 +423,7 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
             recropAsk = true
         } else {
             if (mode == EditorMode.CROP && next != EditorMode.CROP) state.applyCrop()
+            if (next != mode) dropWand()
             // What the key took is ordinary erasing from here on: Restore
             // paints it back, and coming back to the tab keys afresh on top.
             if (mode == EditorMode.COLOR && next != EditorMode.COLOR) state.endKey()
@@ -405,6 +452,7 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
             busy = null
             when (result) {
                 is SubjectCutout.Result.Ok -> {
+                    dropWand()
                     dissolving {
                         state.pushUndo()
                         state.applyAlphaMask(result.alpha)
@@ -447,6 +495,7 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
                 if (result == null) {
                     if (failed) error = context.getString(R.string.import_sticker_editor_upscale_error)
                 } else {
+                    dropWand()
                     dissolving { state.adoptUpscaled(result) }
                 }
             } finally {
@@ -541,7 +590,19 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
             if (cropping) {
                 CropCanvas(state, active = mode == EditorMode.CROP)
             } else {
-                EditorCanvas(state, mode, brushPx, showBrush, dissolve) { picked ->
+                EditorCanvas(
+                    state = state,
+                    mode = mode,
+                    brushPx = brushPx,
+                    showBrush = showBrush,
+                    dissolve = dissolve,
+                    wand = wand,
+                    darkBackdrop = darkBackdrop,
+                    onWand = { at ->
+                        state.endKey()
+                        wandShot = WandShot(at, restore = mode == EditorMode.RESTORE)
+                    },
+                ) { picked ->
                     customKey = picked
                     keyChoice = KeyColor.OTHER
                 }
@@ -612,12 +673,53 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
                     CaptionText(stringResource(R.string.import_sticker_editor_frame_hint))
                 }
                 ToolPanel.BRUSH -> {
-                    SliderRow(
-                        title = R.string.import_sticker_editor_brush_size_label,
-                        value = brushPx,
-                        range = MIN_BRUSH_PX..MAX_BRUSH_PX,
-                        display = { "${it.roundToInt()}" },
-                    ) { brushPx = it }
+                    ChoiceControl(
+                        options = listOf(
+                            false to stringResource(R.string.import_sticker_editor_brush_option),
+                            true to stringResource(R.string.import_sticker_editor_wand_option),
+                        ),
+                        selected = wand,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        label = stringResource(R.string.import_sticker_editor_area_tool_label),
+                    ) {
+                        if (it != wand) {
+                            dropWand()
+                            wand = it
+                        }
+                    }
+                    AnimatedContent(
+                        targetState = wand,
+                        transitionSpec = { stateSwapTransform(reduceMotion) },
+                        label = "stickerEditorAreaTool",
+                    ) { wanding ->
+                        Column {
+                            if (wanding) {
+                                CaptionText(
+                                    stringResource(
+                                        if (mode == EditorMode.RESTORE) {
+                                            R.string.import_sticker_editor_wand_restore_hint
+                                        } else {
+                                            R.string.import_sticker_editor_wand_erase_hint
+                                        },
+                                    ),
+                                )
+                                SliderRow(
+                                    title = R.string.import_sticker_editor_key_threshold_label,
+                                    value = wandTolerance * PERCENT,
+                                    range = 0f..ColorKey.MAX_TOLERANCE * PERCENT,
+                                    display = { "${it.roundToInt()}%" },
+                                    info = stringResource(R.string.import_sticker_editor_wand_threshold_info),
+                                ) { wandTolerance = it / PERCENT }
+                            } else {
+                                SliderRow(
+                                    title = R.string.import_sticker_editor_brush_size_label,
+                                    value = brushPx,
+                                    range = MIN_BRUSH_PX..MAX_BRUSH_PX,
+                                    display = { "${it.roundToInt()}" },
+                                ) { brushPx = it }
+                            }
+                        }
+                    }
                 }
                 ToolPanel.COLOR -> {
                     ChoiceControl(
@@ -753,18 +855,56 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
             .fillMaxWidth()
             .padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        OutlinedButton(
+        val cropping = mode == EditorMode.CROP
+        IconButton(
             onClick = {
-                if (mode == EditorMode.CROP && state.frameDepth > 0) {
+                // Undo takes the wand's last press off whole; the slider
+                // must not put it back.
+                wandShot = null
+                if (cropping && state.frameDepth > 0) {
                     state.undoFrame()
                 } else {
                     dissolving { state.undo() }
                 }
             },
-            enabled = busy == null &&
-                (state.undoDepth > 0 || (mode == EditorMode.CROP && state.frameDepth > 0)),
-        ) { Text(stringResource(R.string.import_sticker_editor_undo_action)) }
+            enabled = busy == null && (state.undoDepth > 0 || (cropping && state.frameDepth > 0)),
+        ) {
+            Icon(
+                Icons.AutoMirrored.Outlined.Undo,
+                contentDescription = stringResource(R.string.import_sticker_editor_undo_action),
+            )
+        }
+        IconButton(
+            onClick = {
+                wandShot = null
+                if (cropping && state.frameRedoDepth > 0) {
+                    state.redoFrame()
+                } else {
+                    dissolving { state.redo() }
+                }
+            },
+            enabled = busy == null && (state.redoDepth > 0 || (cropping && state.frameRedoDepth > 0)),
+        ) {
+            Icon(
+                Icons.AutoMirrored.Outlined.Redo,
+                contentDescription = stringResource(R.string.import_sticker_editor_redo_action),
+            )
+        }
+        // The crop step shows the photo itself, with no checkerboard behind it.
+        IconButton(onClick = { darkBackdrop = !darkBackdrop }, enabled = !cropping) {
+            Icon(
+                if (darkBackdrop) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                contentDescription = stringResource(
+                    if (darkBackdrop) {
+                        R.string.import_sticker_editor_light_backdrop_action
+                    } else {
+                        R.string.import_sticker_editor_dark_backdrop_action
+                    },
+                ),
+            )
+        }
         Spacer(Modifier.fillMaxWidth().weight(1f))
         TextButton(onClick = onDone) { Text(stringResource(CommonR.string.common_cancel)) }
         Button(onClick = { save() }, enabled = !saving && busy == null) {
@@ -796,6 +936,7 @@ internal fun StickerEditorScreen(request: StickerEditRequest, onDone: () -> Unit
             confirmButton = {
                 TextButton(onClick = {
                     recropAsk = false
+                    wandShot = null
                     state.resetMask()
                     mode = EditorMode.CROP
                 }) { Text(stringResource(CommonR.string.common_ok)) }
@@ -1054,11 +1195,18 @@ private fun EditorCanvas(
     brushPx: Float,
     showBrush: Boolean,
     dissolve: CanvasDissolve,
+    /** Whether Erase and Restore pick a patch of colour instead of painting. */
+    wand: Boolean,
+    /** A dark checkerboard behind the sticker instead of a light one. */
+    darkBackdrop: Boolean,
+    /** A press of the wand, at this point in [EditorState.base]'s pixels. */
+    onWand: (Offset) -> Unit,
     /** A tap on the Color tab: the colour under the finger, to take away. */
     onPickColor: (Int) -> Unit,
 ) {
     val erasing = mode == EditorMode.ERASE
-    val painting = mode == EditorMode.ERASE || mode == EditorMode.RESTORE
+    val painting = (mode == EditorMode.ERASE || mode == EditorMode.RESTORE) && !wand
+    val wanding = (mode == EditorMode.ERASE || mode == EditorMode.RESTORE) && wand
 
     Box(
         modifier = Modifier
@@ -1077,6 +1225,54 @@ private fun EditorCanvas(
                             val scale = state.base.width / shown.width
                             state.colorAt((at - shown.topLeft) * scale)?.let(onPickColor)
                         }
+                    }
+                },
+            )
+            .then(
+                if (!wanding) Modifier else Modifier.pointerInput(mode) {
+                    // A tap presses the wand where it lands. A drag moves the
+                    // crosshair by as much as the finger moves, from wherever
+                    // it was, so the finger never covers what it is aiming at;
+                    // lifting presses it there. Taken on the Initial pass, like
+                    // the brush, so aiming does not scroll the page.
+                    awaitEachGesture {
+                        val down = awaitFirstDown(
+                            requireUnconsumed = false,
+                            pass = PointerEventPass.Initial,
+                        )
+                        down.consume()
+                        val width = state.base.width
+                        val height = state.base.height
+                        val shown = fitInto(size, width, height)
+                        if (shown.width <= 0f) return@awaitEachGesture
+                        val scale = width / shown.width
+                        fun inside(at: Offset) = Offset(at.x.coerceIn(0f, width - 1f), at.y.coerceIn(0f, height - 1f))
+                        val from = state.wandAim ?: Offset(width / 2f, height / 2f)
+                        val slop = viewConfiguration.touchSlop
+                        var aiming = false
+                        var lifted = false
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) {
+                                change.consume()
+                                lifted = true
+                                break
+                            }
+                            val moved = change.position - down.position
+                            if (!aiming && moved.getDistance() > slop) aiming = true
+                            if (aiming) state.wandAim = inside(from + moved * scale)
+                            change.consume()
+                        }
+                        if (!lifted) return@awaitEachGesture
+                        val at = if (aiming) {
+                            state.wandAim ?: from
+                        } else {
+                            if (!shown.contains(down.position)) return@awaitEachGesture
+                            inside((down.position - shown.topLeft) * scale)
+                        }
+                        state.wandAim = at
+                        onWand(at)
                     }
                 },
             )
@@ -1125,6 +1321,8 @@ private fun EditorCanvas(
             // Transparency has to look like transparency, or an erased
             // background reads as a white one. Only under the picture, so
             // where the sticker ends is plain to see.
+            val evenCell = if (darkBackdrop) Color(0xFF2B2B2B) else Color(0xFFE0E0E0)
+            val oddCell = if (darkBackdrop) Color(0xFF3C3C3C) else Color(0xFFF5F5F5)
             val cell = size.width / 16f
             var row = 0
             while (shown.top + row * cell < shown.bottom) {
@@ -1133,7 +1331,7 @@ private fun EditorCanvas(
                     val x = shown.left + column * cell
                     val y = shown.top + row * cell
                     drawRect(
-                        color = if ((row + column) % 2 == 0) Color(0xFFE0E0E0) else Color(0xFFF5F5F5),
+                        color = if ((row + column) % 2 == 0) evenCell else oddCell,
                         topLeft = Offset(x, y),
                         size = Size(min(cell, shown.right - x), min(cell, shown.bottom - y)),
                     )
@@ -1150,6 +1348,24 @@ private fun EditorCanvas(
             // The picture before a cut-out or an undo, fading off the new one.
             dissolve.from?.let { before ->
                 drawImage(before, dstOffset = offset, dstSize = target, alpha = dissolve.fade.value)
+            }
+            if (wanding) {
+                // The crosshair: a ring with four arms that stop short of the
+                // middle, so the pixel being aimed at is never under a line.
+                // Dark under light, like the brush ring, to read on anything.
+                val aim = state.wandAim ?: Offset(state.base.width / 2f, state.base.height / 2f)
+                val center = shown.topLeft + aim * (shown.width / state.base.width)
+                val ring = 12.dp.toPx()
+                val gap = 4.dp.toPx()
+                val arm = 22.dp.toPx()
+                for ((color, width) in listOf(Color.Black.copy(alpha = 0.6f) to 3.dp.toPx(), Color.White to 1.5.dp.toPx())) {
+                    drawCircle(color, radius = ring, center = center, style = Stroke(width = width))
+                    drawLine(color, Offset(center.x - arm, center.y), Offset(center.x - gap, center.y), strokeWidth = width)
+                    drawLine(color, Offset(center.x + gap, center.y), Offset(center.x + arm, center.y), strokeWidth = width)
+                    drawLine(color, Offset(center.x, center.y - arm), Offset(center.x, center.y - gap), strokeWidth = width)
+                    drawLine(color, Offset(center.x, center.y + gap), Offset(center.x, center.y + arm), strokeWidth = width)
+                }
+                return@Canvas
             }
             if (!showBrush) return@Canvas
             // Two rings, dark under light: the brush has to read on a white
@@ -1215,6 +1431,12 @@ private class EditorState(
 
     private val frameSteps = ArrayDeque<Pair<CropRect, CropAspect>>()
 
+    /** How many crop steps Redo can put back. */
+    var frameRedoDepth by mutableIntStateOf(0)
+        private set
+
+    private val frameRedo = ArrayDeque<Pair<CropRect, CropAspect>>()
+
     /** The cropped picture, pixel for pixel out of [source]. */
     var base: Bitmap
         private set
@@ -1240,6 +1462,17 @@ private class EditorState(
     var undoDepth by mutableIntStateOf(0)
         private set
 
+    /** How many undone steps Redo can put back. Any new change empties it. */
+    var redoDepth by mutableIntStateOf(0)
+        private set
+
+    /**
+     * Where the magic wand's crosshair is, in [base]'s pixels; null puts it in
+     * the middle. Kept here and not in the screen so a drag reads where the
+     * last one left it.
+     */
+    var wandAim by mutableStateOf<Offset?>(null)
+
     /** Whether anything has been erased yet; a re-crop would throw it away. */
     var masked = false
         private set
@@ -1248,6 +1481,9 @@ private class EditorState(
     private var croppedFrom: Rect = Rect(0, 0, source.width, source.height)
 
     private val undo = ArrayDeque<Bitmap>()
+
+    /** Masks Undo took off, newest last, for Redo to put back. */
+    private val redo = ArrayDeque<Bitmap>()
 
     /** The mask as it was when the Color tab started keying; null when it is not keying. */
     private var keyBase: Bitmap? = null
@@ -1343,23 +1579,44 @@ private class EditorState(
      * been picked; until then the crop step keeps no steps, as before shapes.
      */
     fun frameDragged(from: CropRect) {
-        if (shape == CropAspect.FREE && frameSteps.isEmpty()) return
         // A tap on the frame moves it by a rounding, which is no step.
         val still = abs(from.left - crop.left) < STILL_PX && abs(from.top - crop.top) < STILL_PX &&
             abs(from.right - crop.right) < STILL_PX && abs(from.bottom - crop.bottom) < STILL_PX
-        if (!still) pushFrame(from)
+        if (still) return
+        if (shape == CropAspect.FREE && frameSteps.isEmpty()) {
+            // No step to keep, but what Redo had is no longer where this frame came from.
+            frameRedo.clear()
+            frameRedoDepth = 0
+            return
+        }
+        pushFrame(from)
     }
 
-    private fun pushFrame(from: CropRect) {
+    private fun pushFrame(from: CropRect, keepRedo: Boolean = false) {
         frameSteps.addLast(from to shape)
         if (frameSteps.size > UNDO_DEPTH) frameSteps.removeFirst()
         frameDepth = frameSteps.size
+        if (!keepRedo) {
+            frameRedo.clear()
+            frameRedoDepth = 0
+        }
     }
 
     /** Puts back the frame, and the shape it was held to, from before the last step. */
     fun undoFrame() {
         val (frame, held) = frameSteps.removeLastOrNull() ?: return
         frameDepth = frameSteps.size
+        frameRedo.addLast(crop to shape)
+        frameRedoDepth = frameRedo.size
+        crop = frame
+        shape = held
+    }
+
+    /** Puts back the frame [undoFrame] last took off. */
+    fun redoFrame() {
+        val (frame, held) = frameRedo.removeLastOrNull() ?: return
+        frameRedoDepth = frameRedo.size
+        pushFrame(crop, keepRedo = true)
         crop = frame
         shape = held
     }
@@ -1393,6 +1650,7 @@ private class EditorState(
             base = canvasBitmap(src.width(), src.height())
             mask = canvasBitmap(src.width(), src.height())
             subject = canvasBitmap(src.width(), src.height())
+            wandAim = null
             resetMask()
         }
         croppedFrom = src
@@ -1434,14 +1692,26 @@ private class EditorState(
         undo.forEach { it.recycle() }
         undo.clear()
         undoDepth = 0
+        clearRedo()
         recompose()
     }
 
-    /** One undo step per stroke, and one before a cutout. */
+    /** One undo step per stroke, and one before a cutout. A new step ends what Redo had. */
     fun pushUndo() {
-        undo.addLast(mask.extractAlpha())
+        pushStep(mask.extractAlpha())
+        clearRedo()
+    }
+
+    private fun pushStep(alpha: Bitmap) {
+        undo.addLast(alpha)
         if (undo.size > UNDO_DEPTH) undo.removeFirst().recycle()
         undoDepth = undo.size
+    }
+
+    private fun clearRedo() {
+        redo.forEach { it.recycle() }
+        redo.clear()
+        redoDepth = 0
     }
 
     fun undo() {
@@ -1450,12 +1720,31 @@ private class EditorState(
         // of a control starts a new one from the mask as it is now.
         endKey()
         undoDepth = undo.size
-        val canvas = AndroidCanvas(mask)
-        canvas.drawColor(AndroidColor.TRANSPARENT, PorterDuff.Mode.CLEAR)
-        canvas.drawBitmap(previous, 0f, 0f, Paint().apply { color = AndroidColor.WHITE })
-        previous.recycle()
+        redo.addLast(mask.extractAlpha())
+        if (redo.size > UNDO_DEPTH) redo.removeFirst().recycle()
+        redoDepth = redo.size
+        drawAlpha(previous)
         masked = undo.isNotEmpty() || masked
         recompose()
+    }
+
+    /** Puts back the mask [undo] last took off. */
+    fun redo() {
+        val next = redo.removeLastOrNull() ?: return
+        endKey()
+        redoDepth = redo.size
+        pushStep(mask.extractAlpha())
+        drawAlpha(next)
+        masked = true
+        recompose()
+    }
+
+    /** Replaces the mask with [alpha], an `extractAlpha` of an earlier one, and recycles it. */
+    private fun drawAlpha(alpha: Bitmap) {
+        val canvas = AndroidCanvas(mask)
+        canvas.drawColor(AndroidColor.TRANSPARENT, PorterDuff.Mode.CLEAR)
+        canvas.drawBitmap(alpha, 0f, 0f, Paint().apply { color = AndroidColor.WHITE })
+        alpha.recycle()
     }
 
     /** Draws one segment of a stroke into the mask; [brushPx] is on the 512 canvas. */
@@ -1483,10 +1772,14 @@ private class EditorState(
         undo.forEach { it.recycle() }
         undo.clear()
         undoDepth = 0
+        clearRedo()
         source = up
-        // The frame's steps and its shape were the old picture's.
+        // The frame's steps, its shape and the wand's aim were the old picture's.
         frameSteps.clear()
         frameDepth = 0
+        frameRedo.clear()
+        frameRedoDepth = 0
+        wandAim = null
         shape = CropAspect.FREE
         crop = CropRect(0f, 0f, up.width.toFloat(), up.height.toFloat())
         croppedFrom = Rect(0, 0, up.width, up.height)
@@ -1544,8 +1837,11 @@ private class EditorState(
      * over the mask as it was when keying began, so each new threshold
      * replaces the last one rather than eating further into the picture. The
      * first key of a run is one step of Undo; the ones after it adjust it.
+     *
+     * With [restore] the key paints back instead: [keep] is then white at the
+     * alpha to bring back (see `ColorKey.asRestorePixels`), laid over the mask.
      */
-    fun applyKey(keep: IntArray, width: Int, height: Int) {
+    fun applyKey(keep: IntArray, width: Int, height: Int, restore: Boolean = false) {
         if (width != mask.width || height != mask.height) return
         val before = keyBase ?: run {
             pushUndo()
@@ -1555,9 +1851,9 @@ private class EditorState(
         val canvas = AndroidCanvas(mask)
         canvas.drawColor(AndroidColor.TRANSPARENT, PorterDuff.Mode.CLEAR)
         canvas.drawBitmap(before, 0f, 0f, Paint().apply { color = AndroidColor.WHITE })
-        canvas.drawBitmap(key, 0f, 0f, maskPaint)
+        canvas.drawBitmap(key, 0f, 0f, if (restore) null else maskPaint)
         key.recycle()
-        masked = true
+        if (!restore) masked = true
         recompose()
     }
 
@@ -1600,6 +1896,7 @@ private class EditorState(
         outline?.recycle()
         undo.forEach { it.recycle() }
         undo.clear()
+        clearRedo()
     }
 
     /** Rebuilds what is drawn: the masked subject, then its border. */

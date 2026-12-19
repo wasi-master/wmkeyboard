@@ -100,6 +100,40 @@ object ColorKey {
         return out
     }
 
+    /**
+     * The magic wand: how much of each of [pixels] to keep when the patch of
+     * colour at ([x], [y]) goes, and only that patch. The colour is the one
+     * under the point; the patch is every pixel within [tolerance] of it that
+     * a path of such pixels joins to the point, so the same colour elsewhere
+     * in the picture stays. Levels and the soft band are as in [alpha].
+     * A point off the picture keeps everything.
+     */
+    fun floodAlpha(
+        pixels: IntArray,
+        width: Int,
+        height: Int,
+        x: Int,
+        y: Int,
+        tolerance: Float = DEFAULT_TOLERANCE,
+    ): IntArray {
+        require(pixels.size == width * height) { "pixels must be width × height" }
+        val out = IntArray(pixels.size)
+        if (x !in 0 until width || y !in 0 until height) {
+            out.fill(255)
+            return out
+        }
+        val seed = y * width + x
+        alpha(pixels, width, height, Spec(pixels[seed], tolerance, edgesOnly = false), out)
+        spreadFrom(out, width, height, intArrayOf(seed))
+        return out
+    }
+
+    /** [levels] from [floodAlpha] as white pixels at the alpha to paint back, for Restore. In place. */
+    fun asRestorePixels(levels: IntArray): IntArray {
+        for (i in levels.indices) levels[i] = ((255 - levels[i]) shl 24) or 0xFFFFFF
+        return levels
+    }
+
     /** 0 inside the tolerance, 255 past the soft band, a straight fade between. */
     private fun levelFor(distance: Float, tolerance: Float): Int = when {
         distance <= tolerance -> 0
@@ -116,6 +150,21 @@ object ColorKey {
      * subject of a near colour.
      */
     private fun spreadFromEdges(levels: IntArray, width: Int, height: Int) {
+        val border = IntArray(2 * width + 2 * height)
+        var n = 0
+        for (x in 0 until width) {
+            border[n++] = x
+            border[n++] = (height - 1) * width + x
+        }
+        for (y in 0 until height) {
+            border[n++] = y * width
+            border[n++] = y * width + width - 1
+        }
+        spreadFrom(levels, width, height, border)
+    }
+
+    /** Keeps every pixel that no path of background joins to one of [seeds]; see [spreadFromEdges]. */
+    private fun spreadFrom(levels: IntArray, width: Int, height: Int, seeds: IntArray) {
         val reached = BooleanArray(levels.size)
         val queue = IntArray(levels.size)
         var head = 0
@@ -126,14 +175,7 @@ object ColorKey {
                 queue[tail++] = index
             }
         }
-        for (x in 0 until width) {
-            seed(x)
-            seed((height - 1) * width + x)
-        }
-        for (y in 0 until height) {
-            seed(y * width)
-            seed(y * width + width - 1)
-        }
+        for (index in seeds) seed(index)
         while (head < tail) {
             val index = queue[head++]
             if (levels[index] >= SPREAD_BELOW) continue

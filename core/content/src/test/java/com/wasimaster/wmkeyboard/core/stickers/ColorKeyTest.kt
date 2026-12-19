@@ -106,6 +106,40 @@ class ColorKeyTest {
     }
 
     @Test
+    fun `the wand takes only the patch it lands on`() {
+        // Two white halves split by a black column: the same colour, not joined.
+        val pixels = IntArray(15) { index -> if (index % 5 == 2) black else white }
+        val alpha = ColorKey.floodAlpha(pixels, 5, 3, x = 0, y = 1)
+        assertEquals(0, alpha[0])
+        assertEquals(0, alpha[2 * 5 + 1])
+        assertEquals(255, alpha[2])
+        // The other half is the same white, and stays.
+        assertEquals(255, alpha[1 * 5 + 4])
+    }
+
+    @Test
+    fun `the wand takes the colour under the point, inside an outline too`() {
+        val alpha = ColorKey.floodAlpha(ringPicture(), 7, 7, x = 3, y = 3)
+        assertEquals(0, alpha[3 * 7 + 3])
+        assertEquals(255, alpha[1 * 7 + 1])
+        // The white outside the ring is not joined to the point.
+        assertEquals(255, alpha[0])
+    }
+
+    @Test
+    fun `the wand off the picture keeps everything`() {
+        val alpha = ColorKey.floodAlpha(ringPicture(), 7, 7, x = 9, y = 3)
+        assertTrue(alpha.all { it == 255 })
+    }
+
+    @Test
+    fun `restore pixels are the opposite of the key`() {
+        val pixels = ColorKey.asRestorePixels(intArrayOf(0, 255))
+        assertEquals(0xFFFFFFFF.toInt(), pixels[0])
+        assertEquals(0x00FFFFFF, pixels[1])
+    }
+
+    @Test
     fun `coverage counts the pixels kept at least half`() {
         assertEquals(0.5f, ColorKey.coverage(intArrayOf(0, 255, 128, 127)), 0.0001f)
     }
