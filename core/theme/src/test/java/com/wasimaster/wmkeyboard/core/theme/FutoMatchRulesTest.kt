@@ -120,11 +120,26 @@ class FutoMatchRulesTest {
     }
 
     @Test
-    fun withBordersOffThePicturesAreDroppedAndNamed() {
+    fun withBordersOffThePicturesStillDraw() {
+        // FUTO draws a matchrules picture with its own key borders off too
+        // (the windows95 theme is all pictures and `auto_borders = false`).
         val result = read(GALLERY.replace("auto_borders = true", "auto_borders = false"))
-        assertEquals(KeyShapeKind.NONE, result.converted.theme.keyShape)
-        assertNull(result.converted.images[ASSET_KEY_TEXTURE])
-        assertTrue(FutoThemeUnsupported.KEY_PICTURES in result.dropped)
+        val theme = result.converted.theme
+        assertEquals(KeyShapeKind.ROUNDED, theme.keyShape)
+        assertArrayEquals(pictures["normal.png"], result.converted.images[ASSET_KEY_TEXTURE])
+        assertEquals(0L, theme.keyBackground)
+        assertEquals(0xFFFBF1C7L, theme.keyText)
+        assertFalse(FutoThemeUnsupported.KEY_PICTURES in result.dropped)
+    }
+
+    @Test
+    fun withBordersOffAKeyWithNoPictureHasNoFace() {
+        val text = GALLERY.replace("auto_borders = true", "auto_borders = false")
+            .replace("selector = \"functional\"\n", "selector = \"functional sparkle\"\n")
+        val theme = read(text).converted.theme
+        assertNull(read(text).converted.images[ASSET_KEY_TEXTURE_MODIFIER])
+        assertEquals(0L, theme.modifierKeyBackground)
+        assertEquals(KeyShapeKind.ROUNDED, theme.keyShape)
     }
 
     @Test

@@ -210,6 +210,8 @@ object FutoTheme {
 
         if (keyPictures) dropped += FutoThemeUnsupported.KEY_PICTURES
         if (shader) dropped += FutoThemeUnsupported.SHADER
+        val faceShape = if (roundness <= SHARP_ROUNDNESS) KeyShapeKind.SHARP else KeyShapeKind.ROUNDED
+        val faceRadius = roundness.takeIf { it > SHARP_ROUNDNESS && it != 1f }?.let { (FUTO_CORNER_DP * it).roundToInt() }
 
         val images = LinkedHashMap<String, ByteArray>()
         backgroundImage?.let { bytesOf(it, files) }?.let { images[FlexTheme.IMAGE_BACKGROUND] = it }
@@ -238,24 +240,21 @@ object FutoTheme {
             suggestionBarBackground = if (borders) board else role("keyboard_surface_dim") ?: board,
             suggestionText = role("on_background"),
             navigationBarBackground = colour(navigationBar),
-            keyShape = when {
-                !borders -> KeyShapeKind.NONE
-                roundness <= SHARP_ROUNDNESS -> KeyShapeKind.SHARP
-                else -> KeyShapeKind.ROUNDED
-            },
-            keyCornerRadiusDp = roundness.takeIf { borders && it > SHARP_ROUNDNESS && it != 1f }
-                ?.let { (FUTO_CORNER_DP * it).roundToInt() },
+            keyShape = if (borders) faceShape else KeyShapeKind.NONE,
+            keyCornerRadiusDp = faceRadius.takeIf { borders },
             fontScale = textScale?.takeIf { it != 1f && it in SCALE_RANGE },
             hintFontScale = hintScale?.takeIf { it != 1f && it in SCALE_RANGE },
             boldKeyLabels = textWeight?.takeIf { it >= BOLD_WEIGHT }?.let { true },
             backgroundImageOpacity = if (images.isEmpty()) 1f else backgroundOpacity.coerceIn(0f, 1f),
         )
-        // The pictures lay over the colours, so they go on last; with key
-        // borders off FUTO draws no key face for a picture to replace.
-        val pictured = if (rules != null && borders) {
-            withPictures(plain, rules, images).also { dropped += rules.dropped }
+        // The pictures lay over the colours, so they go on last. FUTO draws a
+        // matchrules picture whether `auto_borders` is on or off: the setting
+        // only decides whether a key with no picture gets FUTO's own face
+        // (FUTO's windows95 gallery theme is borders-off and all pictures).
+        val pictured = if (rules != null) {
+            val faceless = if (borders) null else faceShape to faceRadius
+            withPictures(plain, rules, images, faceless).also { dropped += rules.dropped }
         } else {
-            if (rules != null) dropped += FutoThemeUnsupported.KEY_PICTURES
             plain
         }
         val theme = pictured.copy(
@@ -280,11 +279,16 @@ object FutoTheme {
      * would otherwise show round a picture with its own outline. The picture's
      * `foreground_tint` becomes the label colour on it, which is what FUTO
      * draws there.
+     *
+     * [faceless] is the key shape and corner for a theme with key borders off:
+     * the pictured keys need a shape for their picture to be drawn in, and a
+     * key with no picture keeps no face, as in FUTO.
      */
     private fun withPictures(
         theme: ThemeSpec,
         rules: FutoMatchRules,
         images: MutableMap<String, ByteArray>,
+        faceless: Pair<KeyShapeKind, Int?>?,
     ): ThemeSpec {
         val laid = rules.resolve()
         val slices = LinkedHashMap<String, TextureSlice>()
@@ -305,9 +309,10 @@ object FutoTheme {
         val keyText = fg(normal) ?: theme.keyText
         val modifierText = fg(modifier) ?: theme.modifierKeyText
         val enterText = fg(enter) ?: theme.enterKeyText
-        val keyFace = if (normal != null) CLEAR else theme.keyBackground
-        val modifierFace = if (modifier != null) CLEAR else theme.modifierKeyBackground
-        val enterFace = if (enter != null) CLEAR else theme.enterKeyBackground
+        val bare = faceless != null
+        val keyFace = if (normal != null || bare) CLEAR else theme.keyBackground
+        val modifierFace = if (modifier != null || bare) CLEAR else theme.modifierKeyBackground
+        val enterFace = if (enter != null || bare) CLEAR else theme.enterKeyBackground
 
         val overrides = LinkedHashMap(theme.keyOverrides)
         fun edit(id: String, change: (KeyOverride) -> KeyOverride) {
@@ -345,6 +350,10 @@ object FutoTheme {
             modifierKeyText = modifierText,
             enterKeyBackground = enterFace,
             enterKeyText = enterText,
+            // The hint follows the label onto the picture, at FUTO's half strength.
+            hintText = if (theme.hintText == halfAlpha(theme.keyText)) halfAlpha(keyText) else theme.hintText,
+            keyShape = faceless?.first ?: theme.keyShape,
+            keyCornerRadiusDp = if (faceless != null) faceless.second else theme.keyCornerRadiusDp,
             // The key preview kept the key's colour before the face went clear.
             popupBackground = theme.popupBackground ?: theme.keyBackground,
             pressedKeyBackground = if (ASSET_KEY_TEXTURE_PRESSED in classes) CLEAR else theme.pressedKeyBackground,
