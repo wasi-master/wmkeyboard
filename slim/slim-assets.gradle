@@ -1,0 +1,60 @@
+/*
+ * SLIM fork — asset and resource trim, R8 in debug.
+ *
+ * Applied by slim/slim-patches.gradle.kts to :app. Every cut is a
+ * configuration-time exclude: the stock sources stay untouched, a stock
+ * build is one flag away (-Pwmkb.slim=false / WMKB_SLIM=false).
+ *
+ * The layouts directory carries ~66 MB of non-en/ru keyboards; the tool
+ * directories carry data of tools the slim build no longer ships (the
+ * toolbar is empty and isSupportedTool gates them out). Resource locales
+ * are cut at the module level: AGP 9 dropped resourceConfigurations from
+ * the DSL, and androidResources.localeFilters is its replacement — this
+ * keeps only en+ru for every variant of :app. The variant-level
+ * androidComponents.onVariants API is avoided on purpose: under the new
+ * AGP 9 DSL the Groovy dispatch to it does not resolve and kills the
+ * configuration (see run №21).
+ *
+ * R8 runs in debug too: the slim build exists to measure the APK a phone
+ * will carry, and a debuggable unshrunk build is not that APK. AGP 9 keeps
+ * optimization.enable as a second, independent R8 switch — set it here,
+ * or the minify task does not appear at all.
+ */
+
+project.plugins.withId("com.android.application") {
+    logger.lifecycle("SLIM-ASSETS: handling ${project.path} (built-in kotlin: ${project.pluginManager.hasPlugin('org.jetbrains.kotlin.android')})")
+
+    def layoutsDir = new File(project.projectDir, "src/main/assets/layouts")
+    def keepTokens = ["en", "ru"] as Set
+    def layoutExcludes = (layoutsDir.listFiles() ?: []).collect { it.name }
+        .collect { it.split('_')[0].split('\\.')[0] }.toSet()
+        .findAll { !(it in keepTokens) }
+        .collect { "layouts/${it}*/" }
+    def dirExcludes = ["dynstickers/**", "varnam/**", "avro/**", "holidays/**",
+                       "input_methods/**", "remote/**", "plugin-templates/**",
+                       "nikud/**", "emoji/**", "licenses/**", "help/**",
+                       "phone/**", "trackers/**", "supporters.json"]
+
+    android {
+        sourceSets {
+            main {
+                assets.excludes += (layoutExcludes + dirExcludes)
+            }
+        }
+        androidResources {
+            localeFilters += ["en", "ru"]
+        }
+        buildTypes {
+            debug {
+                minifyEnabled true
+                shrinkResources true
+                optimization {
+                    enable = true
+                }
+                proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            }
+        }
+    }
+
+    logger.lifecycle("SLIM-ASSETS: ${layoutExcludes.size()} layout languages excluded, locales en+ru, R8 on for debug")
+}
