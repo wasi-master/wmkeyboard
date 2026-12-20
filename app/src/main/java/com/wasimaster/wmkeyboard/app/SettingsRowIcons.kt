@@ -3019,6 +3019,7 @@ internal object SettingsRowIcons {
         put(R.string.rows_snippet_offer_from_label) { Icons.Outlined.Abc }
         put(R.string.hardware_sound_pitch_title) { Icons.Outlined.GraphicEq }
         put(R.string.rows_recent_stack_plain_first_title) { Icons.Outlined.ViewWeek }
+        put(R.string.tooldetail_numpad_shuffle_title) { Icons.Outlined.Shuffle }
     }
 
     /** More of the same, outside the class initializer, which is near the size ART can run well. */

@@ -32,6 +32,7 @@ import com.wasimaster.wmkeyboard.core.layout.LayerSpec
 import com.wasimaster.wmkeyboard.core.layout.PanelFieldKind
 import com.wasimaster.wmkeyboard.core.layout.PanelKind
 import com.wasimaster.wmkeyboard.core.layout.PanelLayoutSpec
+import com.wasimaster.wmkeyboard.core.settings.DigitShuffle
 import com.wasimaster.wmkeyboard.core.settings.ClipPanelExtraHeightRange
 import com.wasimaster.wmkeyboard.core.settings.EmojiBarMode
 import com.wasimaster.wmkeyboard.core.settings.MediaPanelExtraHeightRange
@@ -708,6 +709,13 @@ internal fun NumpadPanelHost(state: KeyboardUiState, callbacks: PanelLayoutCallb
     // a phone's width there, in the middle. A pad the user laid out keeps the
     // whole width, since it may have the columns to use it.
     val shipped = spec == BuiltInPanelLayouts.numpad(calculator = state.settings.numpadCalculatorLayout)
+    // The digits in the order Shuffle the digits drew (#1927), on any pad
+    // drawn here, the user's own included.
+    val drawn = if (state.digitShuffleSeed != 0 && state.settings.numpadDigitShuffle != DigitShuffle.OFF) {
+        spec.copy(grid = spec.grid.copy(rows = shuffleDigitKeys(spec.grid.rows, state.digitShuffleSeed)))
+    } else {
+        spec
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -715,7 +723,7 @@ internal fun NumpadPanelHost(state: KeyboardUiState, callbacks: PanelLayoutCallb
         contentAlignment = Alignment.Center,
     ) {
         PanelLayoutGrid(
-            state, spec, callbacks, onClose,
+            state, drawn, callbacks, onClose,
             fields = { _ -> },
             modifier = if (shipped) {
                 Modifier.fillMaxHeight().widthIn(max = ShippedNumpadMaxWidth).fillMaxWidth()

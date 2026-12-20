@@ -542,6 +542,7 @@ import com.wasimaster.wmkeyboard.core.settings.BoardCorner
 import com.wasimaster.wmkeyboard.core.settings.BoardCornerRadiusRange
 import com.wasimaster.wmkeyboard.core.settings.LayoutBehaviorSettings
 import com.wasimaster.wmkeyboard.core.settings.TopRowHolds
+import com.wasimaster.wmkeyboard.core.settings.DigitShuffle
 import com.wasimaster.wmkeyboard.core.settings.OneHandedSide
 import com.wasimaster.wmkeyboard.core.settings.LetterSwipeAction
 import com.wasimaster.wmkeyboard.core.settings.KeyLabelCase
@@ -29403,7 +29404,17 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
         state.layouts.numeric?.let { pad ->
             // Mode keys on a pad draw their mode's name too (#874).
             val names = state.settings.keyboardModes.associate { it.id to it.name }
-            return (if (state.layouts.numericAuthored) pad else pad.withNumpadActionKeys(state)).withModeKeyNames(names)
+            val drawn = (if (state.layouts.numericAuthored) pad else pad.withNumpadActionKeys(state)).withModeKeyNames(names)
+            // A PIN field's digits in the order Shuffle the digits drew (#1927).
+            // Only a field that hides what is typed: a phone number or a sum
+            // typed on keys that move would only be slower.
+            return if (state.secureField && state.digitShuffleSeed != 0 &&
+                state.settings.numpadDigitShuffle != DigitShuffle.OFF
+            ) {
+                drawn.copy(rows = shuffleDigitKeys(drawn.rows, state.digitShuffleSeed))
+            } else {
+                drawn
+            }
         }
     }
     val grid = when (state.layoutMode) {

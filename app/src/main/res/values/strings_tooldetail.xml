@@ -462,6 +462,12 @@
     <string name="tooldetail_numpad_calc_title">Calculator layout</string>
     <string name="tooldetail_numpad_calc_subtitle">7 8 9 on the top row, like a desk keypad. Off puts 1 2 3 on top, like a dialer</string>
     <string name="tooldetail_numpad_calc_info">Puts 7 8 9 on the top row of the numpad, like a desk calculator. With this off, 1 2 3 are on top, like a phone\'s dialer. This setting is off by default.</string>
+    <string name="tooldetail_numpad_shuffle_title">Shuffle the digits</string>
+    <string name="tooldetail_numpad_shuffle_subtitle">On this pad and on a PIN field's keypad, so nobody watching can tell what you typed</string>
+    <string name="tooldetail_numpad_shuffle_info">Puts the digits 0 to 9 in a new order on the Numpad and on the keypad a PIN or number password field opens, so someone looking over your shoulder, or a video of your screen, cannot read your code from where your finger went. Each time the keyboard opens draws one order and keeps it while you type. After every digit draws a new order after each digit you type on the pad as well, which is safer and slower to type on. The other keys stay where they are, and ordinary number fields keep their keypad as it is. This setting is off by default.</string>
+    <string name="tooldetail_numpad_shuffle_off">Off</string>
+    <string name="tooldetail_numpad_shuffle_open">Each time the keyboard opens</string>
+    <string name="tooldetail_numpad_shuffle_digit">After every digit</string>
 
     <!-- Incognito tool. -->
     <string name="tooldetail_incognito_group">While incognito is on</string>

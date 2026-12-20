@@ -195,6 +195,7 @@ import com.wasimaster.wmkeyboard.core.settings.PowerSavingTrigger
 import com.wasimaster.wmkeyboard.core.settings.PowerSavingPreset
 import com.wasimaster.wmkeyboard.core.settings.preset
 import com.wasimaster.wmkeyboard.core.settings.CursorWordSteps
+import com.wasimaster.wmkeyboard.core.settings.DigitShuffle
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.settings.ToolHoldAction
@@ -2087,6 +2088,22 @@ internal fun ToolDetailSettings(
                     default = SettingsDefaults.numpadCalculatorLayout,
                     info = stringResource(R.string.tooldetail_numpad_calc_info),
                 ) { scope.launch { repository.setNumpadCalculatorLayout(it) } }
+            }
+            item {
+                // Against someone watching the pad (#1927); the PIN field's
+                // keypad follows it too, so it is not only this tool's.
+                ChoiceSetting(
+                    R.string.tooldetail_numpad_shuffle_title,
+                    subtitle = stringResource(R.string.tooldetail_numpad_shuffle_subtitle),
+                    options = listOf(
+                        DigitShuffle.OFF to stringResource(R.string.tooldetail_numpad_shuffle_off),
+                        DigitShuffle.EACH_OPEN to stringResource(R.string.tooldetail_numpad_shuffle_open),
+                        DigitShuffle.EACH_DIGIT to stringResource(R.string.tooldetail_numpad_shuffle_digit),
+                    ),
+                    selected = settings.watch { it.numpadDigitShuffle },
+                    info = stringResource(R.string.tooldetail_numpad_shuffle_info),
+                    default = SettingsDefaults.numpadDigitShuffle,
+                ) { scope.launch { repository.setNumpadDigitShuffle(it) } }
             }
             item(level = SettingLevel.ADVANCED) {
                 // The pad is a panel layout now (issue #63): the same editor

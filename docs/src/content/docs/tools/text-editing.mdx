@@ -234,6 +234,8 @@ Dragging the tool to move it works with either switch on: once your finger trave
 
 **Calculator-style layout**: off by default. It puts 7 8 9 on the top row like a desk keypad instead of 1 2 3 like a dialer. It only reaches the shipped pad: a pad you laid out yourself is drawn as you laid it out.
 
+**Shuffle the digits**: **Off** by default. It puts the digits 0 to 9 in a new order so someone looking over your shoulder, or a recording of your screen, can't read a PIN from where your finger went. **Each time the keyboard opens** draws one order and keeps it while you type; **After every digit** draws a new one after each digit you type on the pad, which is safer and slower. It reaches the Numpad, your own pad included, and the keypad a PIN or number password field opens. Ordinary number and phone fields keep their keypad as it is, and the keys around the digits (backspace, Enter, the operators) never move.
+
 **Panel layout**: the pad is a [panel layout](/languages/custom-layouts/#panel-layouts) like the text editing pad, so it has a shared grid under Layout & size → Panel layouts, a tab in every key layout's editor for a grid of that layout's own, and with them a theme, a "keep this layer open" switch, press-and-hold alternates on its keys, and any key the Action picker offers. What the keyboard draws, in order: the typing layout's own Numpad tab, the shared Numpad layout if you changed it, the layout's own **Number** layer if it authored one (key for key, in the order it drew them), and last the shipped pad in the digit order the switch above asks for.
 
 ### Undo/redo shortcut

@@ -114,6 +114,7 @@ import com.wasimaster.wmkeyboard.core.netlog.NetLog
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
 import com.wasimaster.wmkeyboard.core.settings.ClipTypeOutMaxChars
 import com.wasimaster.wmkeyboard.core.settings.CursorWordSteps
+import com.wasimaster.wmkeyboard.core.settings.DigitShuffle
 import com.wasimaster.wmkeyboard.core.settings.switchLayoutIds
 import com.wasimaster.wmkeyboard.core.settings.shownLayout
 import com.wasimaster.wmkeyboard.core.settings.pinnedBoardId
@@ -1079,6 +1080,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 import kotlin.math.abs
+import kotlin.random.Random
 import kotlin.math.roundToInt
 import java.util.Calendar
 import java.util.EnumMap
@@ -12081,6 +12083,8 @@ open class WMKeyboardService : InputMethodService() {
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         trace(ImeTrace.START_INPUT_VIEW) { startInputView(info, restarting) }
         if (!restarting) revealCaretOnShow()
+        // A new order for the pads' digits each time the keyboard opens (#1927).
+        if (!restarting) reshuffleDigits()
         // A chat app may restart its box as the message goes, with no caret to report.
         if (restarting) followLiveTranslation(expectedSelStart, expectedSelEnd)
         // A field the trackpad's mouse was left up over gets it back (#1411).
@@ -15179,6 +15183,31 @@ open class WMKeyboardService : InputMethodService() {
         if (typingCadence.noteKey(SystemClock.uptimeMillis())) typingLane.loadUp()
         if (!deferBehindDuet(key)) handleKey(key)
         if (_uiState.value.panel == PanelMode.HANDWRITING) OnyxInkLifecycle.pulseForExternalUpdate()
+        reshuffleDigitsAfter(key)
+    }
+
+    /**
+     * Draws the order the Numpad's and a PIN keypad's digits are drawn in
+     * (#1927): a new seed while Shuffle the digits is on, else the pads as laid
+     * out. See `shuffleDigitKeys`.
+     */
+    private fun reshuffleDigits() {
+        val on = _uiState.value.settings.numpadDigitShuffle != DigitShuffle.OFF
+        val seed = if (on) Random.nextInt(1, Int.MAX_VALUE) else 0
+        if (seed != _uiState.value.digitShuffleSeed) _uiState.update { it.copy(digitShuffleSeed = seed) }
+    }
+
+    /**
+     * With Shuffle the digits set to After every digit, a digit typed on a pad
+     * whose digits move puts them in a new order for the next one (#1927).
+     */
+    private fun reshuffleDigitsAfter(key: Key) {
+        val state = _uiState.value
+        if (state.settings.numpadDigitShuffle != DigitShuffle.EACH_DIGIT) return
+        val text = key.output ?: key.label
+        if (key.action != KeyAction.Text || text.length != 1 || text[0] !in '0'..'9') return
+        val padMoves = state.panel == PanelMode.NUMPAD || (state.secureField && state.fieldKind.isNumericPad)
+        if (padMoves) reshuffleDigits()
     }
 
     /**

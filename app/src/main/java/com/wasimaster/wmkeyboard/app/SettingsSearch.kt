@@ -2428,6 +2428,7 @@ private fun SearchStrings.toolPageRowsA(): List<SettingsSearchEntry> = listOfNot
     ),
     toolEntry(ToolbarTool.CUT, R.string.tooldetail_copy_cut_whole_title, R.string.tooldetail_copy_cut_whole_subtitle),
     toolEntry(ToolbarTool.NUMPAD, R.string.tooldetail_numpad_calc_title, R.string.tooldetail_numpad_calc_subtitle),
+    toolEntry(ToolbarTool.NUMPAD, R.string.tooldetail_numpad_shuffle_title, R.string.tooldetail_numpad_shuffle_subtitle),
     toolEntry(ToolbarTool.FIND_REPLACE, R.string.tooldetail_find_history_title, R.string.tooldetail_find_history_subtitle),
     toolEntry(ToolbarTool.NOTES, R.string.tooldetail_notes_open_title),
     toolEntry(ToolbarTool.NOTES, R.string.tooldetail_notes_sort_title),

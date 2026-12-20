@@ -4750,6 +4750,13 @@ data class KeyboardUiState(
      */
     val fieldContentMimeTypes: List<String> = emptyList(),
     val secureField: Boolean = false,
+    /**
+     * The order the Numpad's digits and a PIN field keypad's digits are drawn
+     * in (#1927): 0 as laid out, anything else the seed of a shuffle. Set by the
+     * service from the Shuffle the digits setting, as the keyboard opens and
+     * after a digit; see `shuffleDigitKeys`.
+     */
+    val digitShuffleSeed: Int = 0,
     /** Read back is reading the field aloud; its tool stays lit until it ends or is tapped again. */
     val readingBack: Boolean = false,
     /**

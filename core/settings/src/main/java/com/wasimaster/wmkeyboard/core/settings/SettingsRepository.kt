@@ -5245,6 +5245,8 @@ data class KeyboardSettings(
     val dataSaver: DataSaverSettings = DataSaverSettings(),
     /** Number pad digits calculator-style (789 on top) instead of phone-style (123 on top). */
     val numpadCalculatorLayout: Boolean = false,
+    /** The pad's digits in a new order, against someone watching (#1927); see [DigitShuffle]. */
+    val numpadDigitShuffle: DigitShuffle = DigitShuffle.OFF,
     /** Incognito stops the clipboard tool from capturing copies. */
     val incognitoPausesClipboard: Boolean = true,
     /**
@@ -8564,6 +8566,15 @@ enum class BackspaceSwipeUnit { WORD, CHARACTER }
  * their place either way, and [NONE] drops them either way.
  */
 enum class TopRowHolds { AUTO, DIGITS, SYMBOLS, NONE }
+
+/**
+ * When the digits of the Numpad tool's pad and of a PIN field's keypad trade
+ * places (#1927), so someone watching over a shoulder, or filming the screen,
+ * cannot read the code off where the finger went. [OFF] keeps the pads as laid
+ * out; [EACH_OPEN] draws a new order each time the keyboard opens, and
+ * [EACH_DIGIT] after every digit typed on the pad too.
+ */
+enum class DigitShuffle { OFF, EACH_OPEN, EACH_DIGIT }
 
 /**
  * Where the word cursor moves (Word left, Word right) stop, and what Select
@@ -15966,6 +15977,7 @@ class SettingsRepository(private val context: Context) {
         private val SUGGESTION_NEW_WORD_COLOR = longPreferencesKey("suggestion_new_word_color")
         private val SUGGESTION_CHIP_PADDING = intPreferencesKey("suggestion_chip_padding")
         private val NUMPAD_CALCULATOR_LAYOUT = booleanPreferencesKey("numpad_calculator_layout")
+        private val NUMPAD_DIGIT_SHUFFLE = stringPreferencesKey("numpad_digit_shuffle")
 
         /**
          * The old key, back when the numpad defaulted to calculator order and the
@@ -17041,6 +17053,9 @@ class SettingsRepository(private val context: Context) {
             numpadCalculatorLayout = p[NUMPAD_CALCULATOR_LAYOUT]
                 ?: p[NUMPAD_PHONE_LAYOUT]?.not()
                 ?: defaults.numpadCalculatorLayout,
+            numpadDigitShuffle = p[NUMPAD_DIGIT_SHUFFLE]
+                ?.let { runCatching { DigitShuffle.valueOf(it) }.getOrNull() }
+                ?: defaults.numpadDigitShuffle,
             incognitoPausesClipboard = p[INCOGNITO_PAUSES_CLIPBOARD] ?: defaults.incognitoPausesClipboard,
             incognitoPrivateClipboard = p[INCOGNITO_PRIVATE_CLIPBOARD] ?: defaults.incognitoPrivateClipboard,
             incognitoPausesLearning = p[INCOGNITO_PAUSES_LEARNING] ?: defaults.incognitoPausesLearning,
@@ -21708,6 +21723,9 @@ class SettingsRepository(private val context: Context) {
             it[NUMPAD_CALCULATOR_LAYOUT] = value
             it.remove(NUMPAD_PHONE_LAYOUT)
         }
+
+    suspend fun setNumpadDigitShuffle(value: DigitShuffle) =
+        editPrefs { it[NUMPAD_DIGIT_SHUFFLE] = value.name }
 
     suspend fun setIncognitoPausesClipboard(value: Boolean) =
         editPrefs { it[INCOGNITO_PAUSES_CLIPBOARD] = value }

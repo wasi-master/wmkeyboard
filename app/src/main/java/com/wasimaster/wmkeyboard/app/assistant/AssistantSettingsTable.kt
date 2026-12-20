@@ -4245,6 +4245,14 @@ private object AssistantRows20 : AssistantRows() {
         switch(35, "share_sheet_recents_enabled", R.string.share_sheet_recents_title),
         switch(36, "typing_stats_enabled", R.string.statistics_toggle_title),
         switch(37, "join_dot_endings", R.string.typing_dot_endings_title),
+        choice(
+            38, "numpad_digit_shuffle", R.string.tooldetail_numpad_shuffle_title,
+            listOf(
+                "OFF" to R.string.tooldetail_numpad_shuffle_off,
+                "EACH_OPEN" to R.string.tooldetail_numpad_shuffle_open,
+                "EACH_DIGIT" to R.string.tooldetail_numpad_shuffle_digit,
+            ),
+        ),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
@@ -4286,6 +4294,7 @@ private object AssistantRows20 : AssistantRows() {
         35 -> s.share.recentsEnabled
         36 -> s.typingStatsEnabled
         37 -> s.autoText.joinDotEndings
+        38 -> s.numpadDigitShuffle.name
         else -> Unit
     }
 
@@ -4329,6 +4338,7 @@ private object AssistantRows20 : AssistantRows() {
             35 -> r.setShareSheetRecentsEnabled(v as Boolean)
             36 -> r.setTypingStatsEnabled(v as Boolean)
             37 -> r.setJoinDotEndings(v as Boolean)
+            38 -> r.setNumpadDigitShuffle(com.wasimaster.wmkeyboard.core.settings.DigitShuffle.valueOf(v as String))
         }
     }
 }
