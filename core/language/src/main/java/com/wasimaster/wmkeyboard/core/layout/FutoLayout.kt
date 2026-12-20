@@ -567,7 +567,7 @@ object FutoLayouts {
      */
     private fun Doc.codeTarget(name: String): Any? {
         if (name.startsWith(HEX_PREFIX, ignoreCase = true)) {
-            return name.drop(HEX_PREFIX.length).toIntOrNull(HEX_RADIX)?.let(::codeOf)
+            return name.drop(HEX_PREFIX.length).toIntOrNull(HEX_RADIX)?.let { codeOf(it) }
         }
         name.toIntOrNull()?.let { return codeOf(it) }
         if (name.startsWith(ACTION_PREFIX)) return FutoActions[name.removePrefix(ACTION_PREFIX)]
