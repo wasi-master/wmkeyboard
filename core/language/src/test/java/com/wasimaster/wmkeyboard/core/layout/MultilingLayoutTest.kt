@@ -276,6 +276,129 @@ class MultilingLayoutTest {
         assertTrue(converted.notes.toString(), converted.notes.none { it.pluralsRes == R.plurals.core_lang_foreign_gestures_dropped })
     }
 
+    // ---- swipes, labels and named keys ----
+
+    /** A DIY layout of [row] over a frame of its own, so nothing is added to it. */
+    private fun oneRow(row: String, shifted: String? = null): ConvertedLayout {
+        val frame = "[SHIFT][DEL][SPACE][][ENTER]"
+        val up = shifted?.let { ""","shifted":["$it","$frame"]""" }.orEmpty()
+        return converted("""{"title":"x","onScreen":{"main":["$row","$frame"]$up}}""")
+    }
+
+    private fun ConvertedLayout.armed(action: KeyAction): Key =
+        keys().first { it.action == action && (it.flick.isNotEmpty() || it.flickActions.isNotEmpty()) }
+
+    @Test
+    fun `a swipe key whose tap is a named key keeps the swipes that type`() {
+        // #789: Enter, the space bar and the rest read text arms as well.
+        val converted = oneRow("a[4D:[ENTER]?!][4D:[SPACE],]")
+        val enter = converted.armed(KeyAction.Enter)
+        assertEquals("?", enter.flick[FlickDirection.LEFT])
+        assertEquals("!", enter.flick[FlickDirection.UP])
+        assertEquals("?", enter.flickKey(FlickDirection.LEFT)?.label)
+        assertEquals(",", converted.armed(KeyAction.Space).flick[FlickDirection.LEFT])
+        assertTrue(converted.notes.toString(), converted.notes.none { it.pluralsRes == R.plurals.core_lang_foreign_gestures_dropped })
+    }
+
+    @Test
+    fun `an MC swipe or hold draws its label and types its text`() {
+        val key = oneRow("[4D:a[MC:[U+00A0]:NBSP]][XK:o[MC:oh:O-h]]").keys()
+        val a = key.first { it.label == "a" }
+        assertEquals("\u00A0", a.flick[FlickDirection.LEFT])
+        assertEquals("NBSP", a.labelOf("\u00A0"))
+        val o = key.first { it.label == "o" }
+        assertEquals(listOf("oh"), o.longPress)
+        assertEquals("O-h", o.labelOf("oh"))
+    }
+
+    @Test
+    fun `an MC label left blank draws the text`() {
+        assertEquals("ab", oneRow("x[MC:ab: ]").keys().first { it.output == "ab" || it.label == "ab" }.label)
+    }
+
+    @Test
+    fun `the word delete is this keyboard's word delete`() {
+        val converted = oneRow("a[WDEL][|←Del]")
+        val words = converted.keys().filter { it.action == KeyAction.Edit(TextEditAction.DELETE_WORD) }
+        assertEquals(2, words.size)
+        // Exact, so nothing is counted as the nearest thing.
+        assertTrue(converted.notes.toString(), converted.notes.none { it.pluralsRes == R.plurals.core_lang_foreign_keys_approximated })
+    }
+
+    @Test
+    fun `a shortcut with a named key is that key pressed with its modifiers`() {
+        val keys = oneRow("a[MC:[CTRL][LEFT]][MC:[SHIFT][TAB]:back][MC:[ALT][F4]]").keys()
+        val ctrlLeft = keys.first { it.action == KeyAction.SendKey(21, 0x1000) }
+        assertEquals("Ctrl+←", ctrlLeft.label)
+        assertEquals("back", keys.first { it.action == KeyAction.SendKey(61, 0x1) }.label)
+        assertTrue(keys.any { it.action == KeyAction.SendKey(134, 0x2) })
+    }
+
+    @Test
+    fun `a run of editing keys is one key running each in turn`() {
+        val keys = oneRow("a[MC:[HOME][PGUP]:top]").keys()
+        val run = keys.first { it.action is KeyAction.EditSequence }
+        assertEquals(KeyAction.EditSequence(listOf(TextEditAction.HOME, TextEditAction.PAGE_UP)), run.action)
+        assertEquals("top", run.label)
+    }
+
+    @Test
+    fun `selecting to the end of the line and deleting it is delete line`() {
+        val key = oneRow("a[4D:[DEL][WDEL] [FDEL] [MC:[SHIFT][HOME][WDEL]:|«][MC:[SHIFT][END][WDEL]:»|]]").armed(KeyAction.Delete)
+        assertEquals(KeyAction.Edit(TextEditAction.DELETE_WORD), key.flickActions[FlickDirection.LEFT]?.action)
+        assertEquals(KeyAction.ForwardDelete, key.flickActions[FlickDirection.RIGHT]?.action)
+        assertEquals(KeyAction.Edit(TextEditAction.DELETE_LINE), key.flickActions[FlickDirection.UP_LEFT]?.action)
+        assertEquals("|«", key.flickActions[FlickDirection.UP_LEFT]?.label)
+        assertEquals(KeyAction.Edit(TextEditAction.DELETE_LINE_FORWARD), key.flickActions[FlickDirection.UP_RIGHT]?.action)
+    }
+
+    @Test
+    fun `the shifted page gives a named key's swipes their shifted forms`() {
+        val enter = oneRow("a[4D:[ENTER]?]", shifted = "A[4D:[ENTER]¿]").armed(KeyAction.Enter)
+        assertEquals("¿", enter.flickShift[FlickDirection.LEFT])
+    }
+
+    @Test
+    fun `a shifted MC key draws its label and types its text`() {
+        val key = oneRow("[MC:ch]", shifted = "[MC:Ch:CH]").keys().first { it.label == "ch" }
+        assertEquals("CH", key.shiftLabel)
+        assertEquals("Ch", key.shiftText)
+    }
+
+    @Test
+    fun `a shifted hold list that is not the capitals of the plain one is kept`() {
+        val converted = oneRow("[XK:sš][XK:eé]", shifted = "[XK:Sẞ][XK:EÉ]")
+        assertEquals(listOf("ẞ"), converted.key("s").shiftLongPress)
+        // É is what Shift makes of é anyway.
+        assertTrue(converted.key("e").shiftLongPress.isEmpty())
+    }
+
+    @Test
+    fun `a DIY+ layout with no row of digits is read in blocks of three`() {
+        val text = """
+            OK_Layout_Begin
+            Name:Three
+            qwe[4D:o öó]
+            asd
+            zxc
+            QWE[4D:OÖ Ó]
+            ASD
+            ZXC
+            1234
+            !?#
+            OK_Layout_End
+        """.trimIndent()
+        val converted = converted(text)
+        val letters = converted.letters()
+        assertNull(letters.numberRow)
+        // Three letter rows and the house bottom row, with no capitals among them.
+        assertEquals(4, letters.rows.size)
+        assertTrue(converted.keys().none { it.label == "Q" })
+        assertEquals("ö", converted.key("o").flick[FlickDirection.UP])
+        val symbols = converted.page(LayoutLayer.SYMBOLS.key).rows.flatten()
+        assertTrue(symbols.any { it.label == "!" })
+    }
+
     // ---- real files ----
 
     @Test

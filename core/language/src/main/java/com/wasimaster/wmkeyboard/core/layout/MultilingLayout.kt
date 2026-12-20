@@ -26,9 +26,10 @@ import java.util.Locale
  *   bottom row included.
  * - **DIY+**: `OK_Layout_Begin`, a `Name:` line, rows of keys, `OK_Layout_End`.
  *   The rows come in blocks of four: the letters with their row of digits on
- *   top, then the same four shifted, then the symbols, the AltGr page, the
- *   shifted AltGr page and the shifted symbols. Shift, delete and the bottom row
- *   are the other keyboard's to add, as with HeliBoard's text format.
+ *   top (three rows, when the file has no such row at all), then the same
+ *   shifted, then the symbols, the AltGr page, the shifted AltGr page and the
+ *   shifted symbols. Shift, delete and the bottom row are the other
+ *   keyboard's to add, as with HeliBoard's text format.
  * - **A settings export**, `OK_Settings_Begin`: every DIY and DIY+ layout the
  *   user made, each filed under the language it was made for. That is the one
  *   form that states a language, and the only one that holds more than one
@@ -50,7 +51,9 @@ import java.util.Locale
  * - `[XK:abc]`, `a` with `b` and `c` on its press and hold;
  * - `[4D:c←↑→↓↖↗↘↙]`, a key that types `c` on a tap and one of up to eight
  *   characters or named keys on a swipe — MessagEase's key. `[1+4:…]` is the
- *   four-way form of the same and `[3+2:←c→↑↓]` puts the tap in the middle;
+ *   four-way form of the same and `[3+2:←c→↑↓]` puts the tap in the middle.
+ *   The tap may be a named key, and its swipes still type (`[4D:[ENTER]?!]`);
+ *   an `[MC:text:label]` swipe draws its label;
  * - `[MT:abc]`, a key that cycles through its letters on repeated taps;
  * - `[SYM:.]`, `[ALTGR:,]`, `[123:x]`: a key that types its character on a tap
  *   and opens that page on a swipe.
@@ -223,8 +226,9 @@ object MultilingLayouts {
         while (lines.isNotEmpty() && lines.last().isEmpty()) lines.removeAt(lines.lastIndex)
         if (lines.none { it.isNotBlank() }) return null
 
+        val size = rowsPerBlock(lines)
         fun block(index: Int): List<String>? =
-            lines.drop(index * BLOCK).take(BLOCK).takeIf { rows -> rows.any { it.isNotBlank() } }
+            lines.drop(index * size).take(size).takeIf { rows -> rows.any { it.isNotBlank() } }
 
         val defined = buildSet {
             add(Page.MAIN)
@@ -285,6 +289,26 @@ object MultilingLayouts {
             bottomRowAsLaidOut = false,
         )?.named(name ?: fallbackName)
     }
+
+    /**
+     * How many rows each DIY+ block has. Four, a row of digits (or an empty
+     * line where it would be) over three rows of letters, unless the file
+     * leaves that row out altogether, as a layout made for Multiling's
+     * four-row keyboard does. Then each block is three rows, and the fourth
+     * line is the first one shifted: the same keys in capitals, in any order,
+     * which a row of digits or of letters never is. A script with no capitals
+     * cannot say so, and is read in fours.
+     */
+    private fun rowsPerBlock(lines: List<String>): Int {
+        if (lines.size < 2 * SHORT_BLOCK) return BLOCK
+        val pairs = (0 until SHORT_BLOCK).map { lines[it] to lines[it + SHORT_BLOCK] }
+        val shifted = pairs.all { (row, up) -> row == up || row.isShiftedTo(up) } &&
+            pairs.any { (row, up) -> row != up }
+        return if (shifted) SHORT_BLOCK else BLOCK
+    }
+
+    private fun String.isShiftedTo(up: String): Boolean =
+        isNotBlank() && this != up && uppercase(Locale.ROOT).toList().sorted() == up.toList().sorted()
 
     /**
      * A DIY+ page that is not the letters: its four rows of characters, with a
@@ -371,16 +395,38 @@ object MultilingLayouts {
         }
     }
 
+    /**
+     * This key with what its twin on the shifted page says folded in: the
+     * shifted tap, the shifted arms and the shifted hold list, where each is
+     * more than the capitals Shift makes anyway. An `[MC:Qu:Q]` up there draws
+     * its label and types its text, as it does over there ([Key.shiftText]).
+     * An action key keeps its action under Shift, so only its text arms have
+     * a shifted form (Enter's `?` arm over `¿`).
+     */
     private fun Key.shiftedBy(up: Key): Key {
-        if (action != KeyAction.Text || up.action != KeyAction.Text) return this
-        val text = output ?: label
-        val upText = up.output ?: up.label
-        val shift = upText.takeIf { it.isNotEmpty() && it != text.uppercase() }
+        if (action != up.action) return this
         val flickUp = flick.mapNotNull { (direction, arm) ->
             up.flick[direction]?.takeIf { it.isNotEmpty() && it != arm.uppercase() }?.let { direction to it }
         }.toMap()
-        if (shift == null && flickUp.isEmpty()) return this
-        return copy(shiftLabel = shift ?: shiftLabel, flickShift = flickShift + flickUp)
+        val upLabels = up.textLabels.filterKeys { it in flickUp.values || it in up.longPress }
+        if (action != KeyAction.Text) {
+            if (flickUp.isEmpty()) return this
+            return copy(flickShift = flickShift + flickUp).withTextLabels(upLabels)
+        }
+        val text = output ?: label
+        val upText = up.output ?: up.label
+        val shift = upText.takeIf { it.isNotEmpty() && it != text.uppercase() }
+        val drawn = up.label.takeIf { shift != null && it.isNotBlank() && it != upText }
+        val holdUp = up.longPress.takeIf { list ->
+            list.isNotEmpty() && list != longPress && list != longPress.map { it.uppercase() }
+        }
+        if (shift == null && flickUp.isEmpty() && holdUp == null) return this
+        return copy(
+            shiftLabel = drawn ?: shift ?: shiftLabel,
+            shiftText = if (drawn != null) shift else shiftText,
+            flickShift = flickShift + flickUp,
+            shiftLongPress = holdUp ?: shiftLongPress,
+        ).withTextLabels(upLabels)
     }
 
     // ---- rows ----
@@ -537,14 +583,20 @@ object MultilingLayouts {
         val directed = order.zip(arms.filterIndexed { i, _ -> i != tapIndex })
             .mapNotNull { (direction, arm) -> if (direction != null && arm != null) direction to arm else null }
         val base = armKey(tap)
-        val text = directed.mapNotNull { (d, arm) -> (arm as? Arm.Text)?.let { d to it.text } }.toMap()
+        val texts = directed.mapNotNull { (d, arm) -> (arm as? Arm.Text)?.let { d to it } }
+        val text = texts.associate { (d, arm) -> d to arm.text }
         val actions = directed.mapNotNull { (d, arm) -> (arm as? Arm.Action)?.let { d to it.alternate } }.toMap()
-        // Text arms only work on a key whose tap types text, and action arms
-        // only where the key's own drag or hold is free; see Key.takesFlickActions.
-        val keptText = if (base.action == KeyAction.Text) text else emptyMap()
+        // Arms work on every key whose arms this keyboard reads, text and
+        // action alike (#789): Enter swiped up types `?`, the space bar swiped
+        // left types a comma. Only the keys whose own drag is the gesture lose
+        // them; see Key.takesFlickActions.
+        val armsRead = base.action == KeyAction.Text || base.takesFlickActions()
+        val keptText = if (armsRead) text else emptyMap()
         val keptActions = if (base.takesFlickActions()) actions else emptyMap()
         ctx.report.gesturesDropped += (text.size - keptText.size) + (actions.size - keptActions.size)
-        return base.copy(flick = keptText, flickActions = keptActions)
+        // What an `[MC:text:label]` arm draws, which is its label, not its text.
+        val labels = texts.filter { (d, _) -> d in keptText }.associate { (_, arm) -> arm.text to arm.label }
+        return base.copy(flick = keptText, flickActions = keptActions).withTextLabels(labels)
     }
 
     /** `[XK:abc]`: the first item is the tap, the rest are its press and hold. */
@@ -552,11 +604,16 @@ object MultilingLayouts {
         val arms = tokenize(arg).filter { it !is Item.Widen }.map { armOf(it, ctx) }
         val tap = arms.firstOrNull() ?: return null
         val rest = arms.drop(1).filterNotNull()
+        val texts = rest.filterIsInstance<Arm.Text>()
         return armKey(tap).copy(
-            longPress = rest.mapNotNull { (it as? Arm.Text)?.text }.distinct(),
+            longPress = texts.map { it.text }.distinct(),
             actionAlternates = rest.mapNotNull { (it as? Arm.Action)?.alternate },
-        )
+        ).withTextLabels(texts.associate { it.text to it.label })
     }
+
+    /** This key drawing each of [labels]' values for the text it is filed under; see [Key.textLabels]. */
+    private fun Key.withTextLabels(labels: Map<String, String>): Key =
+        labels.entries.fold(this) { key, (text, label) -> key.withTextLabel(text, label) }
 
     /**
      * `[MT:abc2]`: the first tap types `a`, the next `b`, and so on round, the
@@ -580,14 +637,19 @@ object MultilingLayouts {
      * more than one character, a named key under a label of the author's own
      * (`[MC:[LANG:01]:🇺🇸]`), and a shortcut built from modifier keys
      * (`[MC:[CTRL]z:undo]`). The first two come across; a shortcut does when
-     * it is one modifier set and one letter or digit, as a key press. Dates and
-     * times (`{{MMM d}}`) are Multiling's own text macros and are dropped.
+     * it is one modifier set and one letter, digit or named key (`[CTRL][LEFT]`,
+     * `[SHIFT][TAB]`), as a key press. A run of editing keys and nothing else
+     * (`[HOME][PGUP]`) is the same moves one after the other; selecting to the
+     * start or end of the line and deleting it is this keyboard's delete line.
+     * Dates and times (`{{MMM d}}`) are Multiling's own text macros and are
+     * dropped. A label left blank is no label: the key's own text or name is
+     * drawn, not an empty face.
      */
     private fun textOrActionOf(token: Item.Token, ctx: Ctx): Arm? {
         val raw = token.arg ?: return null
         val split = lastTopLevelColon(raw)
         val body = if (split >= 0) raw.substring(0, split) else raw
-        val label = if (split >= 0) raw.substring(split + 1).ifEmpty { null } else null
+        val label = if (split >= 0) raw.substring(split + 1).takeIf { it.isNotBlank() } else null
         if (body.contains(DATE_MACRO)) {
             ctx.report.droppedLabels += "[MC:$raw]"
             return null
@@ -613,8 +675,48 @@ object MultilingLayouts {
             val arm = armOf(single, ctx) as? Arm.Action ?: return null
             return Arm.Action(arm.alternate.copy(label = label ?: arm.alternate.label))
         }
+        if (text.isBlank()) keyRunOf(tokens, label, ctx)?.let { return it }
         ctx.report.droppedLabels += "[MC:$raw]"
         return null
+    }
+
+    /**
+     * An `[MC:…]` made of named keys alone, or null when this keyboard has no
+     * one action for it: modifiers and one key with a key code, as that key
+     * pressed with them; Shift with Home or End and then a delete, as delete
+     * line; editing keys in a row, as one key running each in turn.
+     */
+    private fun keyRunOf(tokens: List<Item.Token>, label: String?, ctx: Ctx): Arm? {
+        if (tokens.size < 2 || tokens.any { it.arg != null }) return null
+        val names = tokens.map { it.name }
+        val lead = names.dropLast(1)
+        val last = names.last()
+        val code = NamedKeyCodes[last]?.first ?: FunctionKeyNumbers[last]?.let { KEYCODE_F1 + it - 1 }
+        if (code != null && lead.all { it in ShortcutModifiers }) {
+            val meta = lead.fold(0) { acc, name -> acc or ShortcutModifiers.getValue(name) }
+            val keyName = NamedKeyCodes[last]?.second ?: last
+            val drawn = label ?: (lead.map { ModifierNames.getValue(it) } + keyName).joinToString("+")
+            return Arm.Action(KeyAlternate(KeyAction.SendKey(code, meta), drawn))
+        }
+        // Shift+Home selects back to the start of the line and the delete
+        // takes it away. Delete line does that, and at the very start of a
+        // line it joins the line above, which the selection would not.
+        val lineOp = when {
+            names.size == 3 && names[0] == "SHIFT" && names[1] == "HOME" && names[2] in BackDeletes ->
+                TextEditAction.DELETE_LINE
+            names.size == 3 && names[0] == "SHIFT" && names[1] == "END" && names[2] in AnyDeletes ->
+                TextEditAction.DELETE_LINE_FORWARD
+            else -> null
+        }
+        if (lineOp != null) {
+            ctx.report.approximated++
+            return Arm.Action(KeyAlternate(KeyAction.Edit(lineOp), label.orEmpty()))
+        }
+        // Looked up against a report of its own, so a run that turns out not
+        // to be one names only itself in the notes, not each of its keys.
+        val quiet = Ctx(ctx.page, ctx.defined, Report(), emptyList())
+        val ops = names.map { name -> (actionOf(name, quiet)?.first as? KeyAction.Edit)?.op ?: return null }
+        return Arm.Action(KeyAlternate(KeyAction.EditSequence(ops), label.orEmpty()))
     }
 
     private fun armKey(arm: Arm): Key = when (arm) {
@@ -659,8 +761,9 @@ object MultilingLayouts {
                 KeyAction.Letters to LETTERS_LABEL
             }
             "DEL" -> plain(KeyAction.Delete)
-            // Word delete is a swipe on the delete key here.
-            "WDEL", "|←DEL" -> near(KeyAction.Delete)
+            // `|←Del` is the word delete's face over there, as `Del→` is the
+            // forward delete's.
+            "WDEL", "|←DEL" -> edit(TextEditAction.DELETE_WORD)
             "FDEL", "DEL→" -> plain(KeyAction.ForwardDelete)
             "SPACE" -> KeyAction.Space to " "
             "ENTER" -> plain(KeyAction.Enter)
@@ -953,6 +1056,7 @@ object MultilingLayouts {
     private val HeaderPrefixes = listOf(NAME_HEADER, "Type:", "Sub:", "BottomRow:", "BigKey", "DIY123")
 
     private const val BLOCK = 4
+    private const val SHORT_BLOCK = 3
     private const val BLOCK_MAIN = 0
     private const val BLOCK_MAIN_SHIFTED = 1
     private const val BLOCK_SYM = 2
@@ -1037,14 +1141,57 @@ object MultilingLayouts {
         "ALT" to META_ALT_ON,
         "SHIFT" to META_SHIFT_ON,
     )
+
+    /** How a shortcut's modifiers are spelled on its key when the file gave it no label. */
+    private val ModifierNames = mapOf("CTRL" to "Ctrl", "ALT" to "Alt", "SHIFT" to "Shift")
+
+    /**
+     * The named keys a shortcut can press with its modifiers, by the key code
+     * they send and the name drawn for them. The function keys are in
+     * [FunctionKeyNumbers].
+     */
+    private val NamedKeyCodes: Map<String, Pair<Int, String>> = mapOf(
+        "TAB" to (KEYCODE_TAB to "Tab"),
+        "ESC" to (KEYCODE_ESCAPE to "Esc"),
+        "ENTER" to (KEYCODE_ENTER to "Enter"),
+        "SPACE" to (KEYCODE_SPACE to "Space"),
+        "DEL" to (KEYCODE_DEL to "⌫"),
+        "FDEL" to (KEYCODE_FORWARD_DEL to "Del"),
+        "DEL→" to (KEYCODE_FORWARD_DEL to "Del"),
+        "INSERT" to (KEYCODE_INSERT to "Ins"),
+        "LEFT" to (KEYCODE_DPAD_LEFT to "←"),
+        "RIGHT" to (KEYCODE_DPAD_RIGHT to "→"),
+        "UP" to (KEYCODE_DPAD_UP to "↑"),
+        "DOWN" to (KEYCODE_DPAD_DOWN to "↓"),
+        "HOME" to (KEYCODE_MOVE_HOME to "Home"),
+        "END" to (KEYCODE_MOVE_END to "End"),
+        "PGUP" to (KEYCODE_PAGE_UP to "PgUp"),
+        "PGDN" to (KEYCODE_PAGE_DOWN to "PgDn"),
+    )
+
+    /** The deletes that take a selection away backwards, and the ones that do either way. */
+    private val BackDeletes = setOf("DEL", "WDEL", "|←DEL")
+    private val AnyDeletes = BackDeletes + setOf("FDEL", "DEL→")
 }
 
 // Android key codes and meta flags, as numbers: this module is layout data and
 // takes no android.view import (see KeyActions.kt).
 private const val KEYCODE_0 = 7
+private const val KEYCODE_DPAD_UP = 19
+private const val KEYCODE_DPAD_DOWN = 20
+private const val KEYCODE_DPAD_LEFT = 21
+private const val KEYCODE_DPAD_RIGHT = 22
 private const val KEYCODE_A = 29
 private const val KEYCODE_TAB = 61
+private const val KEYCODE_SPACE = 62
+private const val KEYCODE_ENTER = 66
+private const val KEYCODE_DEL = 67
+private const val KEYCODE_PAGE_UP = 92
+private const val KEYCODE_PAGE_DOWN = 93
 private const val KEYCODE_ESCAPE = 111
+private const val KEYCODE_FORWARD_DEL = 112
+private const val KEYCODE_MOVE_HOME = 122
+private const val KEYCODE_MOVE_END = 123
 private const val KEYCODE_SCROLL_LOCK = 116
 private const val KEYCODE_SYSRQ = 120
 private const val KEYCODE_BREAK = 121
