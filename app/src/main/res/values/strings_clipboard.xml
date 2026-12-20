@@ -176,8 +176,8 @@
     <string name="clipboard_key_row_title">ABC, space and enter keys</string>
     <string name="clipboard_key_row_subtitle">A row of keys along the bottom of the clipboard panel</string>
     <string name="clipboard_header_items_title">Buttons in the header</string>
-    <string name="clipboard_header_items_subtitle">Keys and switches beside the search, with full screen on</string>
-    <string name="clipboard_header_items_info">Puts buttons in the clipboard panel\'s header, between the search and the keyboard button, so they need no row of their own. The Pinned and unpinned switch takes the place of the tabs\' row and shows while Pinned and unpinned tabs is on; a tap shows the other tab. ABC goes back to the letters. Enter and Backspace work in the app\'s text box, and Backspace repeats while you hold it. Snippets opens the Snippets panel, while the Snippets tool is on. The header is there with Full screen clipboard on. None of them are on by default.</string>
+    <string name="clipboard_header_items_subtitle">Keys and switches beside the search, with the full-screen panel</string>
+    <string name="clipboard_header_items_info">Puts buttons in the clipboard panel\'s header, between the search and the keyboard button, so they need no row of their own. The Pinned and unpinned switch takes the place of the tabs\' row and shows while Pinned and unpinned tabs is on; a tap shows the other tab. ABC goes back to the letters. Enter and Backspace work in the app\'s text box, and Backspace repeats while you hold it. Snippets opens the Snippets panel, while the Snippets tool is on. The header is there with Full-screen clipboard panel on. None of them are on by default.</string>
     <string name="clipboard_header_items_tabs">Pinned and unpinned switch</string>
     <string name="clipboard_header_items_letters">ABC</string>
     <string name="clipboard_header_items_enter">Enter</string>
