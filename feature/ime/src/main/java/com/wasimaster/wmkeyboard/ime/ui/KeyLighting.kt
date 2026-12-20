@@ -103,6 +103,8 @@ internal class LightingKit(lighting: KbLighting) {
         KeyLightingColorMode.FIXED -> arrayOf(lighting.color)
         KeyLightingColorMode.RANDOM -> Array(WHEEL) { Color.hsv(it * 360f / WHEEL, 0.75f, 1f) }
         KeyLightingColorMode.PASTEL -> Array(WHEEL) { Color.hsv(it * 360f / WHEEL, 0.32f, 1f) }
+        // The theme's own set (#1930), or the one colour while it has none.
+        KeyLightingColorMode.PALETTE -> lighting.palette.toTypedArray().takeIf { it.isNotEmpty() } ?: arrayOf(lighting.color)
     }
 
     /** Corner to corner, each colour into the one 70° further round the wheel. */

@@ -1215,10 +1215,22 @@
     <string name="theme_lighting_target_gradient_label">Two-tone fill</string>
     <string name="theme_lighting_target_glitter_label">Glitter</string>
     <string name="theme_lighting_color_mode_title">Colour choice</string>
-    <string name="theme_lighting_color_mode_body">On a pattern that answers presses, each press gets a colour of its own. On a pattern that runs by itself, each key gets a colour of its own.</string>
+    <string name="theme_lighting_color_mode_body">On a pattern that answers presses, each press gets a colour of its own. On a pattern that runs by itself, each key gets a colour of its own.\n\nA set such as Sky or Dusk picks from its four colours. Its colours show below, and you can change, remove or add up to four. A set that you change becomes Your own colours.</string>
     <string name="theme_lighting_color_mode_fixed_label">Light colour</string>
     <string name="theme_lighting_color_mode_random_label">Bright, each press</string>
     <string name="theme_lighting_color_mode_pastel_label">Pastel, each press</string>
+    <!-- Key lighting colour choice (#1930): ready sets of four colours, then the user's own set. -->
+    <string name="theme_lighting_color_mode_own_label">Your own colours</string>
+    <string name="theme_lighting_palette_sky_label">Sky</string>
+    <string name="theme_lighting_palette_candy_label">Candy</string>
+    <string name="theme_lighting_palette_ocean_label">Ocean</string>
+    <string name="theme_lighting_palette_peach_label">Peach</string>
+    <string name="theme_lighting_palette_spring_label">Spring</string>
+    <string name="theme_lighting_palette_festival_label">Festival</string>
+    <string name="theme_lighting_palette_dusk_label">Dusk</string>
+    <string name="theme_lighting_palette_lagoon_label">Lagoon</string>
+    <string name="theme_lighting_palette_color_title">Light colour %1$d</string>
+    <string name="theme_lighting_add_color_action">Add a colour</string>
     <string name="theme_touch_bloom_motion_title">Key motion</string>
     <string name="theme_touch_bloom_motion_body">Sink moves all the keys near your finger, and the nearest key moves the most. The other motions move only the key under your finger. Key dip sets how far the key moves, and Wobble sets how much it bounces back.</string>
     <string name="theme_touch_bloom_motion_sink_label">Sink</string>

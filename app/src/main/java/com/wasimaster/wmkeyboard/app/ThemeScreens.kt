@@ -280,6 +280,8 @@ import com.wasimaster.wmkeyboard.core.theme.TOUCH_BLOOM_WOBBLE_RANGE
 import com.wasimaster.wmkeyboard.core.theme.TouchBloomSpec
 import com.wasimaster.wmkeyboard.core.theme.KeyLightingTarget
 import com.wasimaster.wmkeyboard.core.theme.KeyLightingColorMode
+import com.wasimaster.wmkeyboard.core.theme.LightingPalette
+import com.wasimaster.wmkeyboard.core.theme.MAX_LIGHTING_COLORS
 import com.wasimaster.wmkeyboard.core.theme.KeyPressMotion
 import com.wasimaster.wmkeyboard.core.theme.keyLightingColorModeOrNull
 import com.wasimaster.wmkeyboard.core.theme.keyPressMotionOrNull
@@ -6835,19 +6837,65 @@ private fun ThemeEditorContent(
                     info = stringResource(R.string.theme_lighting_target_info),
                 ) { picked -> updateLighting { it.copy(target = picked.name) } }
             }
+            val colorMode = keyLightingColorModeOrNull(lighting.colorMode) ?: KeyLightingColorMode.FIXED
             item {
+                // The modes, then the ready palettes (#1930), then the user's own
+                // set, which is only a choice to show while it is what the theme
+                // has: it is made by changing a palette's colours below.
+                val palette = LightingPalette.matching(lighting.palette)
+                val selected = when {
+                    colorMode != KeyLightingColorMode.PALETTE -> colorMode.name
+                    palette != null -> LIGHTING_PALETTE_PREFIX + palette.name
+                    else -> LIGHTING_OWN_COLOURS
+                }
+                val keys = KeyLightingColorMode.entries.filter { it != KeyLightingColorMode.PALETTE }.map { it.name } +
+                    LightingPalette.entries.map { LIGHTING_PALETTE_PREFIX + it.name } +
+                    listOfNotNull(LIGHTING_OWN_COLOURS.takeIf { selected == LIGHTING_OWN_COLOURS })
                 ChoiceSetting(
                     title = R.string.theme_lighting_color_mode_title,
                     info = stringResource(R.string.theme_lighting_color_mode_body),
-                    options = KeyLightingColorMode.entries.map { it to stringResource(lightingColorModeLabel(it)) },
-                    selected = keyLightingColorModeOrNull(lighting.colorMode) ?: KeyLightingColorMode.FIXED,
-                    detail = { mode ->
+                    options = keys.map { key -> key to stringResource(lightingColorKeyLabel(key)) },
+                    selected = selected,
+                    detail = { key ->
                         ChoiceDetail(
-                            leading = { KeyLightPickerTile(lighting.copy(colorMode = mode.name), swatchColors, swatchesMove) },
+                            leading = { KeyLightPickerTile(lightingForColorKey(lighting, key), swatchColors, swatchesMove) },
                         )
                     },
-                ) { picked ->
-                    updateLighting { it.copy(colorMode = picked.name.takeUnless { picked == KeyLightingColorMode.FIXED }) }
+                ) { key ->
+                    if (key != LIGHTING_OWN_COLOURS) updateLighting { lightingForColorKey(it, key) }
+                }
+            }
+            // The palette's colours one by one (#1930): changing one makes the
+            // set the user's own, clearing one takes it out.
+            if (colorMode == KeyLightingColorMode.PALETTE) {
+                lighting.palette.take(MAX_LIGHTING_COLORS).forEachIndexed { slot, colour ->
+                    item {
+                        NullableColorRow(
+                            stringResource(R.string.theme_lighting_palette_color_title, slot + 1),
+                            colour,
+                            fallback = lighting.color ?: look.watch { it.accent },
+                            onChange = { c ->
+                                updateLighting { spec ->
+                                    val colors = spec.palette.toMutableList()
+                                    if (slot < colors.size) {
+                                        if (c == null) colors.removeAt(slot) else colors[slot] = c
+                                    }
+                                    spec.copy(palette = colors)
+                                }
+                            },
+                        )
+                    }
+                }
+                item(visible = lighting.palette.size < MAX_LIGHTING_COLORS, waitsOnSetting = false) {
+                    val accent = look.watch { it.accent }
+                    OutlinedButton(
+                        onClick = {
+                            updateLighting { spec ->
+                                spec.copy(palette = spec.palette + (spec.palette.lastOrNull() ?: spec.color ?: accent))
+                            }
+                        },
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    ) { Text(stringResource(R.string.theme_lighting_add_color_action)) }
                 }
             }
             item {
@@ -10160,6 +10208,48 @@ private fun lightingColorModeLabel(value: KeyLightingColorMode): Int = when (val
     KeyLightingColorMode.FIXED -> R.string.theme_lighting_color_mode_fixed_label
     KeyLightingColorMode.RANDOM -> R.string.theme_lighting_color_mode_random_label
     KeyLightingColorMode.PASTEL -> R.string.theme_lighting_color_mode_pastel_label
+    KeyLightingColorMode.PALETTE -> R.string.theme_lighting_color_mode_own_label
+}
+
+/** Colour choice keys (#1930): a [KeyLightingColorMode] name, a palette with this before its name, or the user's own. */
+private const val LIGHTING_PALETTE_PREFIX = "palette:"
+private const val LIGHTING_OWN_COLOURS = "own"
+
+@StringRes
+private fun lightingColorKeyLabel(key: String): Int {
+    if (key == LIGHTING_OWN_COLOURS) return R.string.theme_lighting_color_mode_own_label
+    val palette = key.removePrefix(LIGHTING_PALETTE_PREFIX).takeIf { key.startsWith(LIGHTING_PALETTE_PREFIX) }
+        ?.let { name -> LightingPalette.entries.firstOrNull { it.name == name } }
+    if (palette != null) return lightingPaletteLabel(palette)
+    return lightingColorModeLabel(keyLightingColorModeOrNull(key) ?: KeyLightingColorMode.FIXED)
+}
+
+@StringRes
+private fun lightingPaletteLabel(value: LightingPalette): Int = when (value) {
+    LightingPalette.SKY -> R.string.theme_lighting_palette_sky_label
+    LightingPalette.CANDY -> R.string.theme_lighting_palette_candy_label
+    LightingPalette.OCEAN -> R.string.theme_lighting_palette_ocean_label
+    LightingPalette.PEACH -> R.string.theme_lighting_palette_peach_label
+    LightingPalette.SPRING -> R.string.theme_lighting_palette_spring_label
+    LightingPalette.FESTIVAL -> R.string.theme_lighting_palette_festival_label
+    LightingPalette.DUSK -> R.string.theme_lighting_palette_dusk_label
+    LightingPalette.LAGOON -> R.string.theme_lighting_palette_lagoon_label
+}
+
+/**
+ * [spec] with the colour choice [key] stands for: a mode clears the palette
+ * back to nothing, a ready palette writes its colours in, and the user's own
+ * set is left as it is.
+ */
+private fun lightingForColorKey(spec: KeyLightingSpec, key: String): KeyLightingSpec {
+    if (key == LIGHTING_OWN_COLOURS) return spec.copy(colorMode = KeyLightingColorMode.PALETTE.name)
+    if (key.startsWith(LIGHTING_PALETTE_PREFIX)) {
+        val name = key.removePrefix(LIGHTING_PALETTE_PREFIX)
+        val palette = LightingPalette.entries.firstOrNull { it.name == name } ?: return spec
+        return spec.copy(colorMode = KeyLightingColorMode.PALETTE.name, palette = palette.colors)
+    }
+    val mode = keyLightingColorModeOrNull(key) ?: KeyLightingColorMode.FIXED
+    return spec.copy(colorMode = mode.name.takeUnless { mode == KeyLightingColorMode.FIXED }, palette = emptyList())
 }
 @StringRes
 /** The trail colour choices that are not a [TrailPalette]: one colour, and the user's own run. */

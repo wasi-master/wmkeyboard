@@ -154,6 +154,7 @@ import com.wasimaster.wmkeyboard.core.theme.trailSparkleKindOrNull
 import com.wasimaster.wmkeyboard.core.theme.KeyLightingColorMode
 import com.wasimaster.wmkeyboard.core.theme.KeyPressMotion
 import com.wasimaster.wmkeyboard.core.theme.keyLightingColorModeOrNull
+import com.wasimaster.wmkeyboard.core.theme.MAX_LIGHTING_COLORS
 import com.wasimaster.wmkeyboard.core.theme.keyPressMotionOrNull
 import com.wasimaster.wmkeyboard.core.theme.KeyLightingPattern
 import com.wasimaster.wmkeyboard.core.theme.KeyLightingSpec
@@ -470,6 +471,8 @@ data class KbLighting(
     val hueSpanDeg: Float,
     val decayMs: Int,
     val colorMode: KeyLightingColorMode = KeyLightingColorMode.FIXED,
+    /** [KeyLightingSpec.palette] resolved; read only under [KeyLightingColorMode.PALETTE]. */
+    val palette: List<Color> = emptyList(),
 )
 
 /**
@@ -647,6 +650,7 @@ internal fun resolveLighting(spec: KeyLightingSpec, accent: Color): KbLighting? 
         hueSpanDeg = spec.hueSpanDeg.coerceIn(LIGHTING_HUE_SPAN_RANGE),
         decayMs = spec.decayMs.coerceIn(LIGHTING_DECAY_RANGE),
         colorMode = keyLightingColorModeOrNull(spec.colorMode) ?: KeyLightingColorMode.FIXED,
+        palette = spec.palette.take(MAX_LIGHTING_COLORS).map { Color(it.toInt()) },
     )
 }
 
@@ -1757,7 +1761,7 @@ private fun KbTheme.mapColors(f: (Color) -> Color): KbTheme = copy(
         labelColor = material.labelColor?.let { f(Color(it.toInt())).argbLong() },
     ),
     boardEffect = boardEffect?.copy(colors = boardEffect.colors.map(f)),
-    keyLighting = keyLighting?.copy(color = f(keyLighting.color)),
+    keyLighting = keyLighting?.copy(color = f(keyLighting.color), palette = keyLighting.palette.map(f)),
     touchBloom = touchBloom?.copy(color = f(touchBloom.color)),
     trail = if (trail.colors.isEmpty()) {
         trail
