@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<keyboard bottom_row="false" name="Qwerty Phone 2026" script="latin">
+
+  <!-- MODMAPS -->
+  <modmap>
+  </modmap>
+
+  <!-- ROW 1 | 0–9 + F1–10 + F11–F12 NE of F1–F2-->
+  <row height="0.75">
+    <key c="1" n=" :f1" ne=" :f11" s="change_method"/>
+    <key c="2" n=" :f2" ne=" :f12" s="arrows"/>
+    <key c="3" n=" :f3" s="box"/>
+    <key c="4" n=" :f4" s="ordinal"/>
+    <key c="5" n=" :f5" s="subscript"/>
+    <key c="6" n=" :f6" s="superscript"/>
+    <key c="7" n=" :f7" s="switch_numeric"/>
+    <key c="8" n=" :f8" s="switch_greekmath"/>
+    <key c="9" n=" :f9" s="switch_clipboard"/>
+    <key c="0" n=" :f10" s="switch_emoji" />
+  </row>
+  <row>
+    <key c="esc" n="~" s="`"/>
+    <key c="\@" n="%" s="f11_placeholder"/>
+    <key c="\#" n="^" s="f12_placeholder"/>
+    <key c="$" n="€" s="£"/>
+    <key c="&amp;" n="accent_circonflexe" s="accent_trema" sw="accent_aigu" se="accent_grave" nw="accent_tilde" ne="accent_macron"/>
+    <key c="(" n="{" s="["/>
+    <key c=")" n="}" s="]"/>
+    <key c="'" nw="‘" ne="’" sw="“" se="”" n="&quot;"/>
+    <key c="-" nw="\\" ne="/" n="|" s="_"/>
+    <key c="=" n="+" s="*"/>
+  </row>
+  <row>
+    <key c="q"/>
+    <key c="w"/>
+    <key c="e" n="ê" s="ë" ne="é" se="è"/>
+    <key c="r"/>
+    <key c="t" n="tab"/>
+    <key c="y"/>
+    <key c="u" n="û" se="ù" s="ŭ"/>
+    <key c="i" n="î" s="ï"/>
+    <key c="o" n="ô" s="ö"/>
+    <key c="p"/>
+  </row>
+  <row>
+    <key c="a" se="à" n="â" s="selectAll"/>
+    <key c="s" n="ŝ" s="§"/>
+    <key c="d" s="†"/>
+    <key c="f"/>
+    <key c="g" n="ĝ"/>
+    <key c="h" se="~" n="ĥ"/>
+    <key c="j" n="ĵ"/>
+    <key c="k"/>
+    <key c="l"/>
+    <key c="." sw="," s=";" n=":"/>
+  </row>
+  <row>
+    <key width="1.5" c="shift" n="capslock" s="accent_small_caps"/>
+    <key c="z" w="«" e="»" n="&lt;" s="&gt;"/>
+    <key c="x" s="cut"/>
+    <key c="c" se="ç" s="copy" n="ĉ"/>
+    <key c="v" sw="paste" se="pasteAsPlainText"/>
+    <key c="b"/>
+    <key c="n"/>
+    <key c="m" nw="!" ne="\?"/>
+    <key width="1.5" c="backspace" n=" :delete"/>
+  </row>
+    <row height="1.25">
+    <key c="ctrl" n="menu" s="hide_self"/>
+    <key c="alt" s="voice_typing" n="change_dictionary"/>
+    <key c="fn" n="meta" s="config"/>
+    <key width="4" c=" :space" nw="nbsp" ne="nnbsp" w="cursor_left" e="cursor_right" n="switch_forward" s="switch_backward" se="zwj" sw="zwnj"/>
+    <key width="1.5" c="compose" w="left" e="right" n="up" s="down"/>
+    <key width="1.5" c="enter" n=" :action"/>
+  </row>
+</keyboard>

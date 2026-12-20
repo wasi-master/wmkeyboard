@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.layout
 
 import com.wasimaster.wmkeyboard.core.settings.TextEditAction
+import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.language.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -252,6 +253,204 @@ class UnexpectedLayoutTest {
         assertTrue(key.isSwipeOnly())
         assertEquals(mapOf(FlickDirection.UP_RIGHT to "1", FlickDirection.DOWN_RIGHT to "2"), key.flick)
         assertEquals(KeyAction.SendKey(111), key.flickActions.getValue(FlickDirection.UP_LEFT).action)
+    }
+
+    // ---- a user's own layout ----
+
+    /**
+     * `resources/unexpected/qwerty_phone_2026.xml` is a user's own layout,
+     * shared so the import could be fixed: swipes on nearly every key, Esc,
+     * Ctrl, Alt, Fn and the space bar included, and a bottom row of its own.
+     * Before the fix its Esc and space bar lost their text swipes and its
+     * accent swipes drew bare combining marks.
+     */
+    private val phone: ConvertedLayout by lazy {
+        val text = checkNotNull(javaClass.classLoader?.getResourceAsStream("unexpected/qwerty_phone_2026.xml")) {
+            "missing fixture"
+        }.bufferedReader().readText()
+        converted(text, "qwerty_phone_2026.xml")
+    }
+
+    private fun ConvertedLayout.keyDoing(action: KeyAction): Key = keys().first { it.action == action }
+
+    /** Every arm [key] has, text and action alike, by direction, as the keyboard reads them. */
+    private fun arms(key: Key): Map<FlickDirection, Any> = FlickDirection.entries.mapNotNull { d ->
+        when (val arm = key.flickArm(d)) {
+            null -> null
+            is FlickArm.Text -> d to arm.text
+            is FlickArm.Action -> d to arm.alternate.action
+        }
+    }.toMap()
+
+    @Test
+    fun `the user's layout keeps its own grid and row heights`() {
+        val letters = phone.letters()
+        assertEquals("Qwerty Phone 2026", phone.layout.name)
+        assertTrue(letters.bottomRowAsLaidOut)
+        assertEquals(6, letters.rows.size)
+        assertEquals(listOf(0.75f, 1f, 1f, 1f, 1f, 1.25f), letters.rowHeights)
+        // No swipe was dropped: every one either works or is a key named in the notes.
+        assertTrue(phone.notes.none { it.pluralsRes == R.plurals.core_lang_foreign_gestures_dropped })
+    }
+
+    @Test
+    fun `the digit row's function keys are swipes named for what they send`() {
+        val one = phone.key("1")
+        assertEquals(
+            mapOf(
+                FlickDirection.UP to KeyAction.SendKey(131),
+                FlickDirection.UP_RIGHT to KeyAction.SendKey(141),
+                FlickDirection.DOWN to KeyAction.InputMethodPicker,
+            ),
+            arms(one),
+        )
+        // ` :f1` hides the legend there; a blank arm here would draw a dot.
+        assertEquals("F1", one.flickActions.getValue(FlickDirection.UP).label)
+        assertEquals("F11", one.flickActions.getValue(FlickDirection.UP_RIGHT).label)
+        assertEquals(mapOf(FlickDirection.UP to KeyAction.SendKey(140)), arms(phone.key("0")) - FlickDirection.DOWN)
+        assertEquals(KeyAction.Emoji, arms(phone.key("0"))[FlickDirection.DOWN])
+        assertEquals(KeyAction.Symbols, arms(phone.key("7"))[FlickDirection.DOWN])
+    }
+
+    @Test
+    fun `esc keeps its text swipes`() {
+        val esc = phone.keyDoing(KeyAction.SendKey(111))
+        assertEquals(mapOf(FlickDirection.UP to "~", FlickDirection.DOWN to "`"), arms(esc))
+        assertTrue("an action key's hold is not given its arms", esc.longPress.isEmpty())
+    }
+
+    @Test
+    fun `the accent key's swipes are dead keys drawn as their accents`() {
+        val amp = phone.key("&")
+        val expected = mapOf(
+            FlickDirection.UP to ("\u0302" to "^"),
+            FlickDirection.DOWN to ("\u0308" to "¨"),
+            FlickDirection.DOWN_LEFT to ("\u0301" to "´"),
+            FlickDirection.DOWN_RIGHT to ("\u0300" to "`"),
+            FlickDirection.UP_LEFT to ("\u0303" to "~"),
+            FlickDirection.UP_RIGHT to ("\u0304" to "¯"),
+        )
+        assertEquals(expected.mapValues { it.value.first }, amp.flick)
+        for ((mark, label) in expected.values) assertEquals(label, amp.labelOf(mark))
+    }
+
+    @Test
+    fun `the symbol and letter keys swipe the way they do there`() {
+        assertEquals(
+            mapOf(
+                FlickDirection.UP_LEFT to "\\", FlickDirection.UP_RIGHT to "/",
+                FlickDirection.UP to "|", FlickDirection.DOWN to "_",
+            ),
+            arms(phone.key("-")),
+        )
+        assertEquals(
+            mapOf(
+                FlickDirection.UP_LEFT to "‘", FlickDirection.UP_RIGHT to "’",
+                FlickDirection.DOWN_LEFT to "“", FlickDirection.DOWN_RIGHT to "”", FlickDirection.UP to "\"",
+            ),
+            arms(phone.key("'")),
+        )
+        assertEquals(
+            mapOf(
+                FlickDirection.UP to "ê", FlickDirection.DOWN to "ë",
+                FlickDirection.UP_RIGHT to "é", FlickDirection.DOWN_RIGHT to "è",
+            ),
+            arms(phone.key("e")),
+        )
+        assertEquals(mapOf(FlickDirection.UP to KeyAction.SendKey(61)), arms(phone.key("t")))
+        assertEquals(
+            mapOf(
+                FlickDirection.DOWN_RIGHT to "à", FlickDirection.UP to "â",
+                FlickDirection.DOWN to KeyAction.Edit(TextEditAction.SELECT_ALL),
+            ),
+            arms(phone.key("a")),
+        )
+        assertEquals(
+            mapOf(FlickDirection.DOWN_LEFT to ",", FlickDirection.DOWN to ";", FlickDirection.UP to ":"),
+            arms(phone.key(".")),
+        )
+        assertEquals(
+            mapOf(
+                FlickDirection.LEFT to "«", FlickDirection.RIGHT to "»",
+                FlickDirection.UP to "<", FlickDirection.DOWN to ">",
+            ),
+            arms(phone.key("z")),
+        )
+        assertEquals(
+            mapOf(
+                FlickDirection.DOWN_RIGHT to "ç", FlickDirection.UP to "ĉ",
+                FlickDirection.DOWN to KeyAction.Edit(TextEditAction.COPY),
+            ),
+            arms(phone.key("c")),
+        )
+        assertEquals(
+            mapOf(
+                FlickDirection.DOWN_LEFT to KeyAction.Edit(TextEditAction.PASTE),
+                FlickDirection.DOWN_RIGHT to KeyAction.Edit(TextEditAction.PASTE),
+            ),
+            arms(phone.key("v")),
+        )
+        assertEquals(mapOf(FlickDirection.UP_LEFT to "!", FlickDirection.UP_RIGHT to "?"), arms(phone.key("m")))
+        // A letter's arms are on its hold too.
+        assertEquals(listOf("é", "è", "ê", "ë"), phone.key("e").longPress)
+    }
+
+    @Test
+    fun `the modifiers, shift and delete keep their swipes`() {
+        assertEquals(mapOf(FlickDirection.UP to KeyAction.CapsLock), arms(phone.keyDoing(KeyAction.Shift)))
+        assertEquals(mapOf(FlickDirection.UP to KeyAction.ForwardDelete), arms(phone.keyDoing(KeyAction.Delete)))
+        assertEquals(
+            mapOf(
+                FlickDirection.UP to KeyAction.SendKey(82),
+                FlickDirection.DOWN to KeyAction.Tool(ToolbarTool.HIDE_KEYBOARD),
+            ),
+            arms(phone.keyDoing(KeyAction.Mod(ModifierKey.CTRL))),
+        )
+        assertEquals(
+            mapOf(FlickDirection.DOWN to KeyAction.Tool(ToolbarTool.VOICE)),
+            arms(phone.keyDoing(KeyAction.Mod(ModifierKey.ALT))),
+        )
+        assertEquals(
+            mapOf(
+                FlickDirection.UP to KeyAction.Mod(ModifierKey.META),
+                FlickDirection.DOWN to KeyAction.Tool(ToolbarTool.SETTINGS),
+            ),
+            arms(phone.keyDoing(KeyAction.Fn)),
+        )
+        assertEquals(mapOf(FlickDirection.UP to KeyAction.EditorAction), arms(phone.keyDoing(KeyAction.Enter)))
+    }
+
+    @Test
+    fun `the space bar has all eight of its swipes`() {
+        val space = phone.keyDoing(KeyAction.Space)
+        assertEquals(
+            mapOf(
+                FlickDirection.UP_LEFT to "\u00A0", FlickDirection.UP_RIGHT to "\u202F",
+                FlickDirection.DOWN_RIGHT to "\u200D", FlickDirection.DOWN_LEFT to "\u200C",
+                FlickDirection.LEFT to KeyAction.Edit(TextEditAction.LEFT),
+                FlickDirection.RIGHT to KeyAction.Edit(TextEditAction.RIGHT),
+                FlickDirection.UP to KeyAction.LanguageSwitch,
+                FlickDirection.DOWN to KeyAction.LanguageSwitch,
+            ),
+            arms(space),
+        )
+        // The invisible characters draw as something.
+        assertEquals("⍽", space.labelOf("\u00A0"))
+        assertEquals("ZWJ", space.labelOf("\u200D"))
+        assertTrue("the space bar's hold stays its own", space.longPress.isEmpty())
+    }
+
+    @Test
+    fun `the compose key keeps its arrows as a swipe-only key`() {
+        val arrows = phone.keys().first { it.isSwipeOnly() }
+        assertEquals(
+            mapOf(
+                FlickDirection.LEFT to KeyAction.SendKey(21), FlickDirection.RIGHT to KeyAction.SendKey(22),
+                FlickDirection.UP to KeyAction.SendKey(19), FlickDirection.DOWN to KeyAction.SendKey(20),
+            ),
+            arms(arrows),
+        )
+        assertTrue(phone.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_labels_dropped })
     }
 
     // ---- the corpus ----
