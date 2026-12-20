@@ -220,6 +220,21 @@ One more runs on rules but is typed in Telugu rather than in roman letters: **Ka
 
 Any other jquery.ime method can be added from its rule file, see [Input methods](/reference/importing-other-keyboards/#input-methods-cin-rime-and-m17n).
 
+### Tigrinya and Amharic in Latin letters
+
+Tigrinya and Amharic each have a layout for typing Ge'ez from Latin letters, the way SERA spells it: **ትግርኛ (Latin letters, SERA)** and **አማርኛ (Latin letters, SERA)**. The keys show Latin letters on QWERTY, each with the Ge'ez letter it types in the corner. A consonant types the letter on its own, its sixth form, and the vowel you type after it makes the syllable:
+
+| You type | h | he | hu | hi | ha | hie | ho |
+|---|---|---|---|---|---|---|---|
+| You get | ህ | ሀ | ሁ | ሂ | ሃ | ሄ | ሆ |
+
+- A vowel on its own types the vowel letter: `e` አ, `u` ኡ, `i` ኢ, `a` ኣ, `o` ኦ, and `ie` ኤ.
+- Shift gives the other letters of the same sound: `H` ሕ, `T` ጥ, `C` ጭ, `P` ጵ, `S` ጽ, `Q` ቕ, `K` ኽ, `N` ኝ and `Z` ዥ. `E` types እ and `A` ዕ, which take a vowel the same way (`Aa` ዓ).
+- `u` then `a` gives the wa form: `lua` ሏ, `qua` ቋ, `kua` ኳ. Press Backspace right after and you get ሉኣ back, for the words that really have it.
+- A hold on a key lists its seven forms, and on `h` and `s` also ኅ, ሥ and ፅ. The comma key types ፣ and the full stop ።, with ፡ ፤ ፥ ፧ on their holds.
+
+So `selam` types ሰላም. Turn the layout on under the language's **Layouts**, as for a phonetic one.
+
 ## Languages with rules only
 
 77 more languages have a phonetic layout named after them: `kamal` writes कमल on Maithili phonetic, కమల on Lambadi (Telugu) phonetic and কমল on Chittagonian phonetic.

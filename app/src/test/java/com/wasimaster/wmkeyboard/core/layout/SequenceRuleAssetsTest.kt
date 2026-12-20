@@ -54,6 +54,25 @@ class SequenceRuleAssetsTest {
         assertTrue("lo_lao" in named["lao"].orEmpty().joinToString())
     }
 
+    /** SERA (mail, 2026-12-19): the vowel after a consonant makes the syllable. */
+    @Test
+    fun `sera vowels make the syllable after a consonant`() {
+        val sera = sets.getValue("ethiopic_sera").let { CompiledSequenceRules.compile(it.characterGroups, it.sequenceRules, it.id) }
+        val rules = CompiledSequenceRules.of(listOf(sera))!!
+        // What the h key and the vowel keys type, one key at a time.
+        assertEquals("ሀ", rules.run("ህአ").text)
+        assertEquals("ሁ", rules.run("ህኡ").text)
+        assertEquals("ሂ", rules.run("ህኢ").text)
+        assertEquals("ሃ", rules.run("ህኣ").text)
+        assertEquals("ሄ", rules.run("ህኢአ").text)
+        assertEquals("ሆ", rules.run("ህኦ").text)
+        assertEquals("ሰላም", rules.run("ስአልኣም").text)
+        // u then a is the wa form; on its own a vowel stays a vowel.
+        assertEquals("ሏ", rules.run("ልኡኣ").text)
+        assertEquals("ቋ", rules.run("ቅኡኣ").text)
+        assertEquals("ኣ", rules.run("ኣ").text)
+    }
+
     /** Wakalito (#1898): each stroke key types 〚 and its full-width letter, and space makes the word. */
     @Test
     fun `wakalito strokes make the word on space`() {

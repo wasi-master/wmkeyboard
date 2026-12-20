@@ -1616,7 +1616,7 @@ object LanguageRegistry {
             englishName = "Amharic",
             script = ScriptId.ETHIOPIC,
             localeTag = "am-ET",
-            layoutIds = listOf(AssetLayouts.AM_ETHIOPIC_ID),
+            layoutIds = listOf(AssetLayouts.AM_ETHIOPIC_ID, AssetLayouts.AM_SERA_ID),
         ),
         LanguageDef(
             id = "ti",
@@ -1624,7 +1624,7 @@ object LanguageRegistry {
             englishName = "Tigrinya",
             script = ScriptId.ETHIOPIC,
             localeTag = "ti-ET",
-            layoutIds = listOf(AssetLayouts.TI_ETHIOPIC_ID),
+            layoutIds = listOf(AssetLayouts.TI_ETHIOPIC_ID, AssetLayouts.TI_SERA_ID),
         ),
         LanguageDef(
             id = "rm",

@@ -1,0 +1,472 @@
+{
+  "format": "wmkeyboard-layout",
+  "version": 1,
+  "layout": {
+    "id": "asset_am_sera",
+    "name": "አማርኛ (Latin letters, SERA)",
+    "langId": "am",
+    "ruleSets": [
+      "ethiopic_sera"
+    ],
+    "version": 2,
+    "layers": {
+      "letters": {
+        "rows": [
+          [
+            {
+              "label": "q",
+              "output": "ቅ",
+              "hint": "ቅ",
+              "shiftLabel": "Q",
+              "shiftText": "ቕ",
+              "longPress": [
+                "ቀ",
+                "ቁ",
+                "ቂ",
+                "ቃ",
+                "ቄ",
+                "ቆ",
+                "ቕ"
+              ]
+            },
+            {
+              "label": "w",
+              "output": "ው",
+              "hint": "ው",
+              "shiftLabel": "W",
+              "shiftText": "ው",
+              "longPress": [
+                "ወ",
+                "ዉ",
+                "ዊ",
+                "ዋ",
+                "ዌ",
+                "ዎ"
+              ]
+            },
+            {
+              "label": "e",
+              "output": "አ",
+              "hint": "አ",
+              "shiftLabel": "E",
+              "shiftText": "እ",
+              "longPress": [
+                "አ",
+                "እ",
+                "ኤ",
+                "ዐ"
+              ]
+            },
+            {
+              "label": "r",
+              "output": "ር",
+              "hint": "ር",
+              "shiftLabel": "R",
+              "shiftText": "ር",
+              "longPress": [
+                "ረ",
+                "ሩ",
+                "ሪ",
+                "ራ",
+                "ሬ",
+                "ሮ"
+              ]
+            },
+            {
+              "label": "t",
+              "output": "ት",
+              "hint": "ት",
+              "shiftLabel": "T",
+              "shiftText": "ጥ",
+              "longPress": [
+                "ተ",
+                "ቱ",
+                "ቲ",
+                "ታ",
+                "ቴ",
+                "ቶ",
+                "ጥ"
+              ]
+            },
+            {
+              "label": "y",
+              "output": "ይ",
+              "hint": "ይ",
+              "shiftLabel": "Y",
+              "shiftText": "ይ",
+              "longPress": [
+                "የ",
+                "ዩ",
+                "ዪ",
+                "ያ",
+                "ዬ",
+                "ዮ"
+              ]
+            },
+            {
+              "label": "u",
+              "output": "ኡ",
+              "hint": "ኡ",
+              "shiftLabel": "U",
+              "shiftText": "ኡ",
+              "longPress": [
+                "ኡ",
+                "ዑ"
+              ]
+            },
+            {
+              "label": "i",
+              "output": "ኢ",
+              "hint": "ኢ",
+              "shiftLabel": "I",
+              "shiftText": "ኢ",
+              "longPress": [
+                "ኢ",
+                "ዒ"
+              ]
+            },
+            {
+              "label": "o",
+              "output": "ኦ",
+              "hint": "ኦ",
+              "shiftLabel": "O",
+              "shiftText": "ኦ",
+              "longPress": [
+                "ኦ",
+                "ዖ"
+              ]
+            },
+            {
+              "label": "p",
+              "output": "ፕ",
+              "hint": "ፕ",
+              "shiftLabel": "P",
+              "shiftText": "ጵ",
+              "longPress": [
+                "ፐ",
+                "ፑ",
+                "ፒ",
+                "ፓ",
+                "ፔ",
+                "ፖ",
+                "ጵ"
+              ]
+            }
+          ],
+          [
+            {
+              "label": "a",
+              "output": "ኣ",
+              "hint": "ኣ",
+              "shiftLabel": "A",
+              "shiftText": "ዕ",
+              "longPress": [
+                "ኣ",
+                "አ",
+                "ዕ",
+                "ዓ"
+              ]
+            },
+            {
+              "label": "s",
+              "output": "ስ",
+              "hint": "ስ",
+              "shiftLabel": "S",
+              "shiftText": "ጽ",
+              "longPress": [
+                "ሰ",
+                "ሱ",
+                "ሲ",
+                "ሳ",
+                "ሴ",
+                "ሶ",
+                "ሥ",
+                "ጽ",
+                "ፅ"
+              ]
+            },
+            {
+              "label": "d",
+              "output": "ድ",
+              "hint": "ድ",
+              "shiftLabel": "D",
+              "shiftText": "ድ",
+              "longPress": [
+                "ደ",
+                "ዱ",
+                "ዲ",
+                "ዳ",
+                "ዴ",
+                "ዶ"
+              ]
+            },
+            {
+              "label": "f",
+              "output": "ፍ",
+              "hint": "ፍ",
+              "shiftLabel": "F",
+              "shiftText": "ፍ",
+              "longPress": [
+                "ፈ",
+                "ፉ",
+                "ፊ",
+                "ፋ",
+                "ፌ",
+                "ፎ"
+              ]
+            },
+            {
+              "label": "g",
+              "output": "ግ",
+              "hint": "ግ",
+              "shiftLabel": "G",
+              "shiftText": "ግ",
+              "longPress": [
+                "ገ",
+                "ጉ",
+                "ጊ",
+                "ጋ",
+                "ጌ",
+                "ጎ"
+              ]
+            },
+            {
+              "label": "h",
+              "output": "ህ",
+              "hint": "ህ",
+              "shiftLabel": "H",
+              "shiftText": "ሕ",
+              "longPress": [
+                "ሀ",
+                "ሁ",
+                "ሂ",
+                "ሃ",
+                "ሄ",
+                "ሆ",
+                "ኅ",
+                "ሕ"
+              ]
+            },
+            {
+              "label": "j",
+              "output": "ጅ",
+              "hint": "ጅ",
+              "shiftLabel": "J",
+              "shiftText": "ጅ",
+              "longPress": [
+                "ጀ",
+                "ጁ",
+                "ጂ",
+                "ጃ",
+                "ጄ",
+                "ጆ"
+              ]
+            },
+            {
+              "label": "k",
+              "output": "ክ",
+              "hint": "ክ",
+              "shiftLabel": "K",
+              "shiftText": "ኽ",
+              "longPress": [
+                "ከ",
+                "ኩ",
+                "ኪ",
+                "ካ",
+                "ኬ",
+                "ኮ",
+                "ኽ"
+              ]
+            },
+            {
+              "label": "l",
+              "output": "ል",
+              "hint": "ል",
+              "shiftLabel": "L",
+              "shiftText": "ል",
+              "longPress": [
+                "ለ",
+                "ሉ",
+                "ሊ",
+                "ላ",
+                "ሌ",
+                "ሎ"
+              ]
+            }
+          ],
+          [
+            {
+              "label": "⇧",
+              "action": {
+                "type": "shift"
+              },
+              "width": 1.5
+            },
+            {
+              "label": "z",
+              "output": "ዝ",
+              "hint": "ዝ",
+              "shiftLabel": "Z",
+              "shiftText": "ዥ",
+              "longPress": [
+                "ዘ",
+                "ዙ",
+                "ዚ",
+                "ዛ",
+                "ዜ",
+                "ዞ",
+                "ዥ"
+              ]
+            },
+            {
+              "label": "x",
+              "output": "ሽ",
+              "hint": "ሽ",
+              "shiftLabel": "X",
+              "shiftText": "ሽ",
+              "longPress": [
+                "ሸ",
+                "ሹ",
+                "ሺ",
+                "ሻ",
+                "ሼ",
+                "ሾ"
+              ]
+            },
+            {
+              "label": "c",
+              "output": "ች",
+              "hint": "ች",
+              "shiftLabel": "C",
+              "shiftText": "ጭ",
+              "longPress": [
+                "ቸ",
+                "ቹ",
+                "ቺ",
+                "ቻ",
+                "ቼ",
+                "ቾ",
+                "ጭ"
+              ]
+            },
+            {
+              "label": "v",
+              "output": "ቭ",
+              "hint": "ቭ",
+              "shiftLabel": "V",
+              "shiftText": "ቭ",
+              "longPress": [
+                "ቨ",
+                "ቩ",
+                "ቪ",
+                "ቫ",
+                "ቬ",
+                "ቮ"
+              ]
+            },
+            {
+              "label": "b",
+              "output": "ብ",
+              "hint": "ብ",
+              "shiftLabel": "B",
+              "shiftText": "ብ",
+              "longPress": [
+                "በ",
+                "ቡ",
+                "ቢ",
+                "ባ",
+                "ቤ",
+                "ቦ"
+              ]
+            },
+            {
+              "label": "n",
+              "output": "ን",
+              "hint": "ን",
+              "shiftLabel": "N",
+              "shiftText": "ኝ",
+              "longPress": [
+                "ነ",
+                "ኑ",
+                "ኒ",
+                "ና",
+                "ኔ",
+                "ኖ",
+                "ኝ"
+              ]
+            },
+            {
+              "label": "m",
+              "output": "ም",
+              "hint": "ም",
+              "shiftLabel": "M",
+              "shiftText": "ም",
+              "longPress": [
+                "መ",
+                "ሙ",
+                "ሚ",
+                "ማ",
+                "ሜ",
+                "ሞ"
+              ]
+            },
+            {
+              "label": "⌫",
+              "action": {
+                "type": "delete"
+              },
+              "width": 1.5
+            }
+          ],
+          [
+            {
+              "label": "?123",
+              "action": {
+                "type": "symbols"
+              },
+              "width": 1.5
+            },
+            {
+              "label": "፣",
+              "longPress": [
+                ",",
+                "፥",
+                "፤"
+              ]
+            },
+            {
+              "label": "🌐",
+              "action": {
+                "type": "language_switch"
+              }
+            },
+            {
+              "label": " ",
+              "action": {
+                "type": "space"
+              },
+              "width": 4
+            },
+            {
+              "label": "።",
+              "longPress": [
+                ".",
+                "፡",
+                "?",
+                "!",
+                "፧"
+              ]
+            },
+            {
+              "label": "⏎",
+              "action": {
+                "type": "enter"
+              },
+              "width": 1.5
+            }
+          ]
+        ]
+      }
+    }
+  }
+}

@@ -176,6 +176,14 @@ object AssetLayouts {
     const val BHO_INSCRIPT_ID = "asset_bho_inscript"
     const val AM_ETHIOPIC_ID = "asset_am_ethiopic"
     const val TI_ETHIOPIC_ID = "asset_ti_ethiopic"
+
+    /**
+     * Ge'ez from Latin letters, SERA's spelling: a consonant key types the
+     * sixth form and the vowel after it makes the syllable, by the
+     * `ethiopic_sera` typing rules (h ህ, then u ሁ).
+     */
+    const val AM_SERA_ID = "asset_am_sera"
+    const val TI_SERA_ID = "asset_ti_sera"
     const val RM_QWERTY_ID = "asset_rm_qwerty"
     const val WA_QWERTY_ID = "asset_wa_qwerty"
     const val SCN_QWERTY_ID = "asset_scn_qwerty"
