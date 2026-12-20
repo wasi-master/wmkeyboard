@@ -30,7 +30,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.wasimaster.wmkeyboard.common.R as CommonR
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Reorder
 import com.wasimaster.wmkeyboard.ime.R as ImeR
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -1259,30 +1258,24 @@ internal fun ClipboardSettings(
                 default = SettingsDefaults.clipboard.imageViewButton,
             ) { scope.launch { repository.setClipboardImageViewButton(it) } }
         }
-        // Issue #1094: the icons under a held clip, in the order a thumb wants.
-        item(level = SettingLevel.ADVANCED) {
-            val labels = clipHoldActionLabels()
-            ReorderSetting(
-                title = stringResource(R.string.clipboard_hold_order_title),
-                dialogTitle = stringResource(R.string.clipboard_hold_order_title),
-                items = settings.watch { it.clipboard.holdActions },
-                label = { labels.getValue(it) },
-                icon = Icons.Outlined.Reorder,
-            ) { scope.launch { repository.setClipboardHoldActions(it) } }
-        }
-        // Issue #970: the ones never used, left out so the rest fit the row.
+        // The icons under a held clip: which show (#970) and in what order
+        // (#1094), one row of chips (#1918). A tap turns one off or on, and
+        // one held and dragged moves; the order was a dialog of its own.
         item(level = SettingLevel.ADVANCED) {
             val labels = clipHoldActionLabels()
             val order = settings.watch { it.clipboard.holdActions }
             val hidden = settings.watch { it.clipboard.holdHidden }
-            MultiChoiceSetting(
+            ReorderChipsSetting(
                 R.string.clipboard_hold_shown_title,
                 subtitle = stringResource(R.string.clipboard_hold_shown_subtitle),
                 info = stringResource(R.string.clipboard_hold_shown_info),
                 options = order.map { it to labels.getValue(it) },
                 selected = ClipHoldAction.entries.toSet() - hidden,
                 default = ClipHoldAction.entries.toSet(),
-            ) { shown -> scope.launch { repository.setClipboardHoldHidden(ClipHoldAction.entries.toSet() - shown) } }
+                defaultOrder = ClipHoldAction.entries,
+                onChange = { shown -> scope.launch { repository.setClipboardHoldHidden(ClipHoldAction.entries.toSet() - shown) } },
+                onReorder = { scope.launch { repository.setClipboardHoldActions(it) } },
+            )
         }
         item(level = SettingLevel.ADVANCED) {
             ToggleSetting(

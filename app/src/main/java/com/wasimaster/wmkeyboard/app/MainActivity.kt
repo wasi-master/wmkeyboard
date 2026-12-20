@@ -5534,7 +5534,7 @@ private val RowIconLane = WmIconTileSize + RowIconGap
  * is turned off, the lane closing as the tile shrinks — see [IconReveal].
  */
 @Composable
-private fun IconedRow(
+internal fun IconedRow(
     icon: ImageVector?,
     subtitle: String? = null,
     header: @Composable RowScope.() -> Unit,
