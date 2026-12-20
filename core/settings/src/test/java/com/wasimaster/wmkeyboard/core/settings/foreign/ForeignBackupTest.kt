@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.settings.foreign
 
+import com.wasimaster.wmkeyboard.core.settings.NextWordSuggestions
+import com.wasimaster.wmkeyboard.core.settings.SpaceSwipeAction
 import com.wasimaster.wmkeyboard.core.settings.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -141,6 +143,344 @@ class ForeignBackupTest {
     fun leanTypeHeightKeyIsReadToo() {
         val mapped = ForeignSettingsMap.map(ForeignKeyboard.LEANTYPE, mapOf("keyboard_height_scale_false" to 0.8f))
         assertEquals(38, mapped.single().value)
+    }
+
+    /**
+     * The HeliBoard settings this app has gained a counterpart for since the
+     * map was first written, under HeliBoard's current names.
+     */
+    @Test
+    fun `heliboard's newer settings come across`() {
+        val mapped = ForeignSettingsMap.map(
+            ForeignKeyboard.HELIBOARD,
+            mapOf(
+                "suggest_emojis" to false,
+                "show_hints" to false,
+                "show_number_row_hints" to true,
+                "vibrate_in_dnd_mode" to true,
+                "horizontal_space_swipe" to "SWITCH_LANGUAGE",
+                "delete_swipe_type" to 2,
+                "abc_after_symbol_space" to true,
+                "autospace_after_suggestion" to false,
+                "next_word_prediction" to false,
+                "block_potentially_offensive" to false,
+                "inline_emoji_search" to false,
+                "use_apps" to true,
+                "autospace_after_gesture_typing" to false,
+                "gesture_space_aware" to false,
+                "gesture_floating_preview_text" to false,
+                "enable_clipboard_history" to false,
+                "clipboard_history_retention_time" to 45,
+                "suggest_clipboard_content" to false,
+            ),
+        ).associate { it.kind to it.value }
+        assertEquals(false, mapped[ForeignSettingKind.EMOJI_SUGGESTIONS])
+        assertEquals(false, mapped[ForeignSettingKind.LONG_PRESS_HINTS])
+        assertEquals(true, mapped[ForeignSettingKind.NUMBER_ROW_HINTS])
+        // Vibrating in Do Not Disturb is not respecting it.
+        assertEquals(false, mapped[ForeignSettingKind.HAPTICS_RESPECT_DND])
+        assertEquals(SpaceSwipeAction.LANGUAGE.name, mapped[ForeignSettingKind.SPACE_SWIPE])
+        assertEquals(true, mapped[ForeignSettingKind.BACKSPACE_SWIPE_WORDS])
+        assertEquals(true, mapped[ForeignSettingKind.SYMBOLS_RETURN_ON_SPACE])
+        assertEquals(false, mapped[ForeignSettingKind.SPACE_AFTER_SUGGESTION])
+        assertEquals(NextWordSuggestions.OFF.name, mapped[ForeignSettingKind.NEXT_WORDS])
+        assertEquals(false, mapped[ForeignSettingKind.BLOCK_OFFENSIVE])
+        assertEquals(false, mapped[ForeignSettingKind.INLINE_EMOJI_SEARCH])
+        assertEquals(true, mapped[ForeignSettingKind.APP_NAMES])
+        assertEquals(false, mapped[ForeignSettingKind.SPACE_AFTER_GLIDE])
+        assertEquals(false, mapped[ForeignSettingKind.GLIDE_SPACE_WORDS])
+        assertEquals(false, mapped[ForeignSettingKind.GLIDE_PREVIEW])
+        assertEquals(false, mapped[ForeignSettingKind.CLIPBOARD_HISTORY])
+        assertEquals(45, mapped[ForeignSettingKind.CLIPBOARD_EXPIRY])
+        assertEquals(false, mapped[ForeignSettingKind.CLIPBOARD_SUGGEST])
+    }
+
+    @Test
+    fun `heliboard values with no counterpart stay behind`() {
+        val mapped = ForeignSettingsMap.map(
+            ForeignKeyboard.HELIBOARD,
+            mapOf(
+                // The d-pad toggle and a delete swipe that is off have none here.
+                "horizontal_space_swipe" to "TOGGLE_DPAD",
+                "delete_swipe_type" to 0,
+                // Next-word suggestions on is what ours does already.
+                "next_word_prediction" to true,
+            ),
+        )
+        assertTrue(mapped.isEmpty())
+    }
+
+    @Test
+    fun `heliboard's clipboard retention past two hours keeps clips for good`() {
+        val forever = ForeignSettingsMap.map(ForeignKeyboard.HELIBOARD, mapOf("clipboard_history_retention_time" to 121))
+        assertEquals(0, forever.single().value)
+        // An older build wrote its space swipe in lower case.
+        val swipe = ForeignSettingsMap.map(ForeignKeyboard.LEANTYPE, mapOf("horizontal_space_swipe" to "move_cursor"))
+        assertEquals(SpaceSwipeAction.CURSOR.name, swipe.single().value)
+    }
+
+    @Test
+    fun `futo's space bar backspace and rows come across`() {
+        val mapped = ForeignSettingsMap.map(
+            ForeignKeyboard.FUTO,
+            mapOf(
+                "pref_spacebar_swipe_mode" to 2,
+                "pref_spacebar_hold_mode" to 1,
+                // The older single mode loses to the two that replaced it.
+                "pref_spacebar_mode" to 0,
+                "pref_backspace_mode" to 1,
+                "pref_enable_arrow_row" to true,
+                "next_word_prediction" to false,
+                "inline_autofill" to false,
+            ),
+        ).associate { it.kind to it.value }
+        assertEquals(SpaceSwipeAction.LANGUAGE.name, mapped[ForeignSettingKind.SPACE_SWIPE])
+        assertEquals(SpaceSwipeAction.CURSOR.name, mapped[ForeignSettingKind.SPACE_HOLD_SWIPE])
+        assertEquals(true, mapped[ForeignSettingKind.BACKSPACE_SWIPE_WORDS])
+        assertEquals(true, mapped[ForeignSettingKind.ARROW_ROW])
+        assertEquals(NextWordSuggestions.OFF.name, mapped[ForeignSettingKind.NEXT_WORDS])
+        assertEquals(false, mapped[ForeignSettingKind.INLINE_AUTOFILL])
+    }
+
+    @Test
+    fun `futo's older single space bar mode sets both slots`() {
+        val mapped = ForeignSettingsMap.map(ForeignKeyboard.FUTO, mapOf("pref_spacebar_mode" to 1))
+            .associate { it.kind to it.value }
+        assertEquals(SpaceSwipeAction.LANGUAGE.name, mapped[ForeignSettingKind.SPACE_SWIPE])
+        assertEquals(SpaceSwipeAction.CURSOR.name, mapped[ForeignSettingKind.SPACE_HOLD_SWIPE])
+        // A hold that switches language, and a backspace swipe that is off,
+        // have nothing to become.
+        val held = ForeignSettingsMap.map(
+            ForeignKeyboard.FUTO,
+            mapOf("pref_spacebar_hold_mode" to 2, "pref_backspace_mode" to 2),
+        )
+        assertTrue(held.isEmpty())
+    }
+
+    @Test
+    fun `florisboard's renamed long press delay counts only off the system's`() {
+        fun delay(prefs: Map<String, Any>) = ForeignSettingsMap.map(ForeignKeyboard.FLORISBOARD, prefs)
+            .singleOrNull { it.kind == ForeignSettingKind.LONG_PRESS_DELAY }?.value
+        // Its default follows the system, which ours does with nothing set.
+        assertNull(delay(mapOf("keyboard__long_press_timeout" to 420)))
+        assertEquals(
+            420,
+            delay(mapOf("keyboard__long_press_timeout" to 420, "keyboard__long_press_timeout_use_system" to false)),
+        )
+        // Before the rename it was always its own.
+        assertEquals(380, delay(mapOf("keyboard__long_press_delay" to 380)))
+    }
+
+    @Test
+    fun `florisboard's feedback gestures and clipboard come across`() {
+        val mapped = ForeignSettingsMap.map(
+            ForeignKeyboard.FLORISBOARD,
+            mapOf(
+                "input_feedback__audio_volume" to 1,
+                "input_feedback__haptic_feat_key_long_press" to true,
+                "input_feedback__haptic_feat_key_repeated_action" to false,
+                "input_feedback__audio_feat_key_repeated_action" to false,
+                "keyboard__long_press_key_hint_enabled" to false,
+                "gestures__space_bar_swipe_left" to "SWITCH_TO_PREV_SUBTYPE",
+                "gestures__space_bar_swipe_right" to "SWITCH_TO_NEXT_SUBTYPE",
+                "gestures__delete_key_swipe_left" to "DELETE_WORDS_PRECISELY",
+                "keyboard__space_bar_switches_to_characters" to false,
+                "suggestion__block_possibly_offensive" to false,
+                "glide__show_preview" to false,
+                "clipboard__history_enabled" to true,
+                "clipboard__suggestion_enabled" to false,
+                "clipboard__history_auto_clean_old_enabled" to true,
+                "clipboard__history_auto_clean_old_after" to 30,
+                "clipboard__history_size_limit" to 50,
+                "emoji__suggestion_enabled" to false,
+            ),
+        ).associate { it.kind to it.value }
+        // A percentage: 1 is the quietest, not the loudest.
+        assertEquals(0.01f, mapped[ForeignSettingKind.SOUND_VOLUME])
+        assertEquals(true, mapped[ForeignSettingKind.HAPTIC_ON_LONG_PRESS])
+        assertEquals(false, mapped[ForeignSettingKind.VIBRATE_ON_REPEAT])
+        assertEquals(false, mapped[ForeignSettingKind.SOUND_ON_REPEAT])
+        assertEquals(false, mapped[ForeignSettingKind.LONG_PRESS_HINTS])
+        assertEquals(SpaceSwipeAction.LANGUAGE.name, mapped[ForeignSettingKind.SPACE_SWIPE])
+        assertEquals(true, mapped[ForeignSettingKind.BACKSPACE_SWIPE_WORDS])
+        assertEquals(false, mapped[ForeignSettingKind.SYMBOLS_RETURN_ON_SPACE])
+        assertEquals(false, mapped[ForeignSettingKind.BLOCK_OFFENSIVE])
+        assertEquals(false, mapped[ForeignSettingKind.GLIDE_PREVIEW])
+        assertEquals(true, mapped[ForeignSettingKind.CLIPBOARD_HISTORY])
+        assertEquals(false, mapped[ForeignSettingKind.CLIPBOARD_SUGGEST])
+        assertEquals(30, mapped[ForeignSettingKind.CLIPBOARD_EXPIRY])
+        // The size limit is on unless the backup says otherwise.
+        assertEquals(50, mapped[ForeignSettingKind.CLIPBOARD_MAX_ITEMS])
+        // Its emoji suggestions follow a colon unless told otherwise.
+        assertEquals(false, mapped[ForeignSettingKind.INLINE_EMOJI_SEARCH])
+        assertFalse(ForeignSettingKind.EMOJI_SUGGESTIONS in mapped)
+    }
+
+    @Test
+    fun `florisboard's switches off mean no limit and the other emoji setting`() {
+        val mapped = ForeignSettingsMap.map(
+            ForeignKeyboard.FLORISBOARD,
+            mapOf(
+                // The names before FlorisBoard renamed them.
+                "clipboard__clean_up_old" to false,
+                "clipboard__limit_history_size" to false,
+                "emoji__suggestion_enabled" to false,
+                "emoji__suggestion_type" to "INLINE_TEXT",
+                // Half a pair is the other half at FlorisBoard's default.
+                "gestures__space_bar_swipe_left" to "MOVE_CURSOR_LEFT",
+            ),
+        ).associate { it.kind to it.value }
+        assertEquals(0, mapped[ForeignSettingKind.CLIPBOARD_EXPIRY])
+        assertEquals(0, mapped[ForeignSettingKind.CLIPBOARD_MAX_ITEMS])
+        assertEquals(false, mapped[ForeignSettingKind.EMOJI_SUGGESTIONS])
+        assertFalse(ForeignSettingKind.INLINE_EMOJI_SEARCH in mapped)
+        assertEquals(SpaceSwipeAction.CURSOR.name, mapped[ForeignSettingKind.SPACE_SWIPE])
+        // Swipes that are not a pair have no single counterpart.
+        val odd = ForeignSettingsMap.map(
+            ForeignKeyboard.FLORISBOARD,
+            mapOf("gestures__space_bar_swipe_left" to "DELETE_WORD"),
+        )
+        assertTrue(odd.none { it.kind == ForeignSettingKind.SPACE_SWIPE })
+    }
+
+    @Test
+    fun `a cleverkeys export with its current settings comes across`() {
+        val text = """
+            {"metadata":{"app_version":"2.4.0","package":"tribixbite.cleverkeys"},
+             "preferences":{
+               "number_row":"no_symbols",
+               "longpress_timeout":450,
+               "vibrate_custom":true,
+               "vibrate_duration":25,
+               "haptic_long_press":false,
+               "clipboard_history_enabled":true,
+               "clipboard_history_duration":"-1",
+               "clipboard_limit_type":"count",
+               "clipboard_history_limit":0
+             }}
+        """.trimIndent()
+        val backup = ForeignBackups.readText(text)!!
+        val mapped = backup.settings.associate { it.kind to it.value }
+        // A string now, where it was a switch.
+        assertEquals(true, mapped[ForeignSettingKind.NUMBER_ROW])
+        assertEquals(450, mapped[ForeignSettingKind.LONG_PRESS_DELAY])
+        assertEquals(25, mapped[ForeignSettingKind.HAPTIC_STRENGTH])
+        assertEquals(false, mapped[ForeignSettingKind.HAPTIC_ON_LONG_PRESS])
+        assertEquals(true, mapped[ForeignSettingKind.CLIPBOARD_HISTORY])
+        // −1 never expires, and 0 keeps every clip, as ours do.
+        assertEquals(0, mapped[ForeignSettingKind.CLIPBOARD_EXPIRY])
+        assertEquals(0, mapped[ForeignSettingKind.CLIPBOARD_MAX_ITEMS])
+    }
+
+    @Test
+    fun `cleverkeys settings that follow the system or another limit stay behind`() {
+        val mapped = ForeignSettingsMap.map(
+            ForeignKeyboard.CLEVERKEYS,
+            mapOf(
+                "number_row" to "no_number_row",
+                // Without its own length, it vibrates as the system does.
+                "vibrate_duration" to 25,
+                // Limited by size, the count is not what keeps the history short.
+                "clipboard_limit_type" to "size",
+                "clipboard_history_limit" to 50,
+                "clipboard_history_duration" to "90",
+            ),
+        ).associate { it.kind to it.value }
+        assertEquals(false, mapped[ForeignSettingKind.NUMBER_ROW])
+        assertFalse(ForeignSettingKind.HAPTIC_STRENGTH in mapped)
+        assertFalse(ForeignSettingKind.CLIPBOARD_MAX_ITEMS in mapped)
+        assertEquals(90, mapped[ForeignSettingKind.CLIPBOARD_EXPIRY])
+    }
+
+    @Test
+    fun `anysoftkeyboard's vibration length of 0 is no vibration`() {
+        val off = ForeignSettingsMap.map(
+            ForeignKeyboard.ANYSOFTKEYBOARD,
+            mapOf("settings_key_vibrate_on_key_press_duration_int" to 0),
+        ).associate { it.kind to it.value }
+        assertEquals(false, off[ForeignSettingKind.HAPTICS])
+        assertFalse(ForeignSettingKind.HAPTIC_STRENGTH in off)
+        val on = ForeignSettingsMap.map(
+            ForeignKeyboard.ANYSOFTKEYBOARD,
+            mapOf("settings_key_vibrate_on_key_press_duration_int" to 25),
+        ).associate { it.kind to it.value }
+        assertEquals(true, on[ForeignSettingKind.HAPTICS])
+        assertEquals(25, on[ForeignSettingKind.HAPTIC_STRENGTH])
+        val system = ForeignSettingsMap.map(
+            ForeignKeyboard.ANYSOFTKEYBOARD,
+            mapOf("settings_key_vibrate_on_key_press_duration_int" to 25, "settings_key_use_system_vibration" to true),
+        )
+        assertTrue(system.isEmpty())
+    }
+
+    @Test
+    fun `anysoftkeyboard's settings come across from its file`() {
+        val xml = ASK_XML.replace(
+            "</pref>\n</AnySoftKeyboardPrefs>",
+            """
+            <pref><value type="bool"/><value use_custom_sound_volume="true"/></pref>
+            <pref><value type="int"/><value custom_sound_volume="1"/></pref>
+            <pref><value type="string"/><value settings_key_long_press_timeout="250"/></pref>
+            <pref><value type="bool"/><value double_space_to_period="false"/></pref>
+            <pref><value type="bool"/><value insert_space_after_word_suggestion_selection="false"/></pref>
+            <pref><value type="bool"/><value settings_key_use_volume_key_for_left_right="true"/></pref>
+            <pref><value type="bool"/><value settings_key_vibrate_on_long_press="false"/></pref>
+            <pref><value type="bool"/><value settings_key_switch_keyboard_on_space="false"/></pref>
+            <pref><value type="bool"/><value settings_key_show_hint_text_key="false"/></pref>
+            </pref>
+            </AnySoftKeyboardPrefs>
+            """.trimIndent(),
+        )
+        val mapped = ForeignBackups.readText(xml)!!.settings.associate { it.kind to it.value }
+        // A percentage, used because it was told to use its own.
+        assertEquals(0.01f, mapped[ForeignSettingKind.SOUND_VOLUME])
+        assertEquals(250, mapped[ForeignSettingKind.LONG_PRESS_DELAY])
+        assertEquals(false, mapped[ForeignSettingKind.DOUBLE_SPACE_PERIOD])
+        assertEquals(false, mapped[ForeignSettingKind.SPACE_AFTER_SUGGESTION])
+        assertEquals(true, mapped[ForeignSettingKind.VOLUME_CURSOR])
+        assertEquals(false, mapped[ForeignSettingKind.HAPTIC_ON_LONG_PRESS])
+        assertEquals(false, mapped[ForeignSettingKind.SYMBOLS_RETURN_ON_SPACE])
+        assertEquals(false, mapped[ForeignSettingKind.LONG_PRESS_HINTS])
+    }
+
+    @Test
+    fun `anysoftkeyboard's system volume and never-long-press stay behind`() {
+        val mapped = ForeignSettingsMap.map(
+            ForeignKeyboard.ANYSOFTKEYBOARD,
+            mapOf("custom_sound_volume" to 80, "settings_key_long_press_timeout" to "1000000"),
+        )
+        assertTrue(mapped.isEmpty())
+    }
+
+    /** Every value written is the type its preference is read as, or the read falls back. */
+    @Test
+    fun `every mapped value has its preference's type`() {
+        val all = listOf(
+            ForeignKeyboard.HELIBOARD to mapOf(
+                "horizontal_space_swipe" to "NONE", "delete_swipe_type" to 1,
+                "clipboard_history_retention_time" to 10, "next_word_prediction" to false, "show_hints" to true,
+            ),
+            ForeignKeyboard.FUTO to mapOf("pref_spacebar_mode" to 2, "pref_backspace_mode" to 0),
+            ForeignKeyboard.FLORISBOARD to mapOf(
+                "input_feedback__audio_volume" to 70,
+                "clipboard__history_size_limit_enabled" to true,
+                "clipboard__history_size_limit" to 3,
+            ),
+            ForeignKeyboard.CLEVERKEYS to mapOf("clipboard_history_duration" to "20000", "clipboard_history_limit" to 3),
+        ).flatMap { (keyboard, prefs) -> ForeignSettingsMap.map(keyboard, prefs) }
+        assertTrue(all.size >= 10)
+        for (setting in all) {
+            val expected = when (setting.kind.type) {
+                "boolean" -> Boolean::class
+                "int" -> Int::class
+                "float" -> Float::class
+                else -> String::class
+            }
+            assertEquals(setting.kind.name, expected, setting.value::class)
+        }
+        // Held to our own limits: a week of minutes, at least five clips.
+        assertEquals(24 * 7 * 60, all.single { it.foreignKey == "clipboard_history_duration" }.value)
+        assertTrue(all.filter { it.kind == ForeignSettingKind.CLIPBOARD_MAX_ITEMS }.all { it.value == 5 })
     }
 
     @Test

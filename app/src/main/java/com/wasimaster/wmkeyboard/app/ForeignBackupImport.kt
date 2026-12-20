@@ -59,6 +59,7 @@ import com.wasimaster.wmkeyboard.core.prediction.CustomDictionaries
 import com.wasimaster.wmkeyboard.core.prediction.UserLexicon
 import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.settings.SpaceSwipeAction
 import com.wasimaster.wmkeyboard.core.settings.ThemeMode
 import com.wasimaster.wmkeyboard.core.settings.foreign.ForeignBackup
 import com.wasimaster.wmkeyboard.core.settings.foreign.ForeignKeyboard
@@ -450,6 +451,31 @@ private fun settingLabelRes(kind: ForeignSettingKind): Int = when (kind) {
     ForeignSettingKind.SPLIT_KEYBOARD -> R.string.foreign_setting_split_keyboard
     ForeignSettingKind.THEME_MODE -> R.string.foreign_setting_theme_mode
     ForeignSettingKind.TOOL_HOLD_ACTIONS -> R.string.foreign_setting_tool_holds
+    ForeignSettingKind.LONG_PRESS_HINTS -> R.string.foreign_setting_long_press_hints
+    ForeignSettingKind.NUMBER_ROW_HINTS -> R.string.foreign_setting_number_row_hints
+    ForeignSettingKind.ARROW_ROW -> R.string.foreign_setting_arrow_row
+    ForeignSettingKind.HAPTIC_ON_LONG_PRESS -> R.string.foreign_setting_haptic_on_long_press
+    ForeignSettingKind.VIBRATE_ON_REPEAT -> R.string.foreign_setting_vibrate_on_repeat
+    ForeignSettingKind.SOUND_ON_REPEAT -> R.string.foreign_setting_sound_on_repeat
+    ForeignSettingKind.HAPTICS_RESPECT_DND -> R.string.foreign_setting_haptics_respect_dnd
+    ForeignSettingKind.SPACE_SWIPE -> R.string.foreign_setting_space_swipe
+    ForeignSettingKind.SPACE_HOLD_SWIPE -> R.string.foreign_setting_space_hold_swipe
+    ForeignSettingKind.BACKSPACE_SWIPE_WORDS -> R.string.foreign_setting_backspace_swipe_words
+    ForeignSettingKind.SYMBOLS_RETURN_ON_SPACE -> R.string.foreign_setting_symbols_return_on_space
+    ForeignSettingKind.VOLUME_CURSOR -> R.string.foreign_setting_volume_cursor
+    ForeignSettingKind.SPACE_AFTER_SUGGESTION -> R.string.foreign_setting_space_after_suggestion
+    ForeignSettingKind.NEXT_WORDS -> R.string.foreign_setting_next_words
+    ForeignSettingKind.BLOCK_OFFENSIVE -> R.string.foreign_setting_block_offensive
+    ForeignSettingKind.INLINE_EMOJI_SEARCH -> R.string.foreign_setting_inline_emoji_search
+    ForeignSettingKind.APP_NAMES -> R.string.foreign_setting_app_names
+    ForeignSettingKind.INLINE_AUTOFILL -> R.string.foreign_setting_inline_autofill
+    ForeignSettingKind.SPACE_AFTER_GLIDE -> R.string.foreign_setting_space_after_glide
+    ForeignSettingKind.GLIDE_SPACE_WORDS -> R.string.foreign_setting_glide_space_words
+    ForeignSettingKind.GLIDE_PREVIEW -> R.string.foreign_setting_glide_preview
+    ForeignSettingKind.CLIPBOARD_HISTORY -> R.string.foreign_setting_clipboard_history
+    ForeignSettingKind.CLIPBOARD_EXPIRY -> R.string.foreign_setting_clipboard_expiry
+    ForeignSettingKind.CLIPBOARD_MAX_ITEMS -> R.string.foreign_setting_clipboard_max_items
+    ForeignSettingKind.CLIPBOARD_SUGGEST -> R.string.foreign_setting_clipboard_suggest
 }
 
 private fun settingValueText(context: Context, setting: MappedSetting): String = when (val value = setting.value) {
@@ -457,12 +483,24 @@ private fun settingValueText(context: Context, setting: MappedSetting): String =
     is Float -> context.safeString(R.string.foreign_value_percent, (value * PERCENT).toInt())
     is Int -> when (setting.kind) {
         ForeignSettingKind.KEY_HEIGHT -> context.safeString(R.string.foreign_value_dp, value)
+        ForeignSettingKind.CLIPBOARD_EXPIRY -> if (value == 0) {
+            context.getString(R.string.foreign_value_never)
+        } else {
+            context.resources.safeQuantityString(R.plurals.foreign_value_minutes, value, value)
+        }
+        ForeignSettingKind.CLIPBOARD_MAX_ITEMS -> if (value == 0) {
+            context.getString(R.string.foreign_value_no_limit)
+        } else {
+            context.resources.safeQuantityString(R.plurals.foreign_value_clips, value, value)
+        }
         else -> context.safeString(R.string.foreign_value_ms, value)
     }
-    is String -> if (setting.kind == ForeignSettingKind.TOOL_HOLD_ACTIONS) {
-        toolHoldsText(context, value)
-    } else {
-        when (runCatching { ThemeMode.valueOf(value) }.getOrNull()) {
+    is String -> when (setting.kind) {
+        ForeignSettingKind.TOOL_HOLD_ACTIONS -> toolHoldsText(context, value)
+        ForeignSettingKind.SPACE_SWIPE, ForeignSettingKind.SPACE_HOLD_SWIPE -> spaceSwipeText(context, value)
+        // The only next-word value an import writes.
+        ForeignSettingKind.NEXT_WORDS -> context.getString(R.string.foreign_value_off)
+        else -> when (runCatching { ThemeMode.valueOf(value) }.getOrNull()) {
             ThemeMode.SYSTEM -> context.getString(R.string.foreign_value_mode_system)
             ThemeMode.LIGHT -> context.getString(R.string.foreign_value_mode_light)
             ThemeMode.DARK -> context.getString(R.string.foreign_value_mode_dark)
@@ -472,6 +510,16 @@ private fun settingValueText(context: Context, setting: MappedSetting): String =
     }
     else -> value.toString()
 }
+
+/** A space-bar swipe, in the words of the space bar's own setting. */
+private fun spaceSwipeText(context: Context, name: String): String =
+    when (runCatching { SpaceSwipeAction.valueOf(name) }.getOrNull()) {
+        SpaceSwipeAction.NONE -> context.getString(R.string.home_space_swipe_none_label)
+        SpaceSwipeAction.LANGUAGE -> context.getString(R.string.home_space_swipe_language_label)
+        SpaceSwipeAction.CURSOR -> context.getString(R.string.home_space_swipe_cursor_label)
+        SpaceSwipeAction.NUMPAD -> context.getString(R.string.home_space_swipe_numpad_label)
+        else -> name
+    }
 
 /** Each bound tool and what its hold runs, in the toolbar's own words. */
 private fun toolHoldsText(context: Context, csv: String): String =

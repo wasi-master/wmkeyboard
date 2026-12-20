@@ -117,10 +117,18 @@ Only settings that mean exactly the same thing in both keyboards are offered. Ea
 | Split keyboard | Split keyboard. Kinetica's layout mode: Split turns it on and Full width turns it off |
 | Light or dark | The light, dark or black colour set, or following the system. Kinetica's light, dark or system brightness |
 | Press and hold on toolbar keys | HeliBoard and LeanType's toolbar key codes: the long press you set for each toolbar key |
+| Long-press hints, hints on the number row, arrow keys row | Popup hints, number row hints, the arrow row |
+| Vibrate on long press, vibration and sound while a key repeats, no vibration in Do Not Disturb | The same switches, where the other keyboard has them |
+| Swipe on the space bar, hold and swipe on the space bar | Space bar swipe actions that move the cursor, change the language or do nothing |
+| Swipe on backspace deletes whole words | Delete swipe by words or by letters |
+| Space goes back to the letters, volume keys move the cursor | The same switches |
+| Space after a picked suggestion, next-word suggestions, block offensive words, emoji search after a colon, suggest app names, password manager suggestions | The same switches |
+| Space after a glided word, glide over space for the next word, word preview while gliding | Glide auto-space, glide across the space bar, the floating glide preview |
+| Clipboard history, clear clips after, clips kept, suggest the last copied text | The clipboard history switch, how long clips are kept and how many, and the suggestion of the last copy. The clips themselves stay behind (see below) |
 
 A toolbar key's long press comes across only where you changed it in HeliBoard. The long presses HeliBoard ships with (Undo to redo, Copy to cut, Clipboard to paste and the rest) are the [pairs this app holds to already](/tools/overview/#hold-a-tool-for-a-second-action). A long press set to repeat the key is left out, since here that is the cursor tools' own setting, and so is one with no tool here, like clearing the clipboard history.
 
-Values are kept inside this app's own limits: a vibration of 100 ms becomes 60 ms, the most this app allows. A value that only means "use the system's", like HeliBoard's default vibration length, is left out, because this app already does that when nothing is set. Settings that look alike but measure something else, like each keyboard's autocorrect strength, are left out rather than guessed at.
+Values are kept inside this app's own limits: a vibration of 100 ms becomes 60 ms, the most this app allows. AnySoftKeyboard's vibration length of 0 turns vibration off, and its volume counts only when its own custom volume switch is on. A value that only means "use the system's", like HeliBoard's default vibration length or FlorisBoard's long press delay when it follows the system, is left out, because this app already does that when nothing is set. Settings that look alike but measure something else, like each keyboard's autocorrect strength, are left out rather than guessed at. Contact-name suggestions are never imported, because they need the Contacts permission, which you grant in WM Keyboard yourself.
 
 Settings are written the way a restore of this app's own backup is: the keyboard reads its settings back afterwards, and puts everything back as it was if they no longer read.
 

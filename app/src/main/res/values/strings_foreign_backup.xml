@@ -79,6 +79,31 @@
     <string name="foreign_setting_split_keyboard">Split keyboard</string>
     <string name="foreign_setting_theme_mode">Light or dark</string>
     <string name="foreign_setting_tool_holds">Press and hold on toolbar keys</string>
+    <string name="foreign_setting_long_press_hints">Long-press hints on keys</string>
+    <string name="foreign_setting_number_row_hints">Hints on the number row</string>
+    <string name="foreign_setting_arrow_row">Arrow keys row</string>
+    <string name="foreign_setting_haptic_on_long_press">Vibrate on long press</string>
+    <string name="foreign_setting_vibrate_on_repeat">Vibrate while a key repeats</string>
+    <string name="foreign_setting_sound_on_repeat">Sound while a key repeats</string>
+    <string name="foreign_setting_haptics_respect_dnd">No vibration in Do Not Disturb</string>
+    <string name="foreign_setting_space_swipe">Swipe on the space bar</string>
+    <string name="foreign_setting_space_hold_swipe">Hold and swipe on the space bar</string>
+    <string name="foreign_setting_backspace_swipe_words">Swipe on backspace deletes whole words</string>
+    <string name="foreign_setting_symbols_return_on_space">Space goes back to the letters</string>
+    <string name="foreign_setting_volume_cursor">Volume keys move the cursor</string>
+    <string name="foreign_setting_space_after_suggestion">Space after a picked suggestion</string>
+    <string name="foreign_setting_next_words">Next-word suggestions</string>
+    <string name="foreign_setting_block_offensive">Block offensive words</string>
+    <string name="foreign_setting_inline_emoji_search">Emoji search after a colon</string>
+    <string name="foreign_setting_app_names">Suggest app names</string>
+    <string name="foreign_setting_inline_autofill">Password manager suggestions</string>
+    <string name="foreign_setting_space_after_glide">Space after a glided word</string>
+    <string name="foreign_setting_glide_space_words">Glide over space for the next word</string>
+    <string name="foreign_setting_glide_preview">Word preview while gliding</string>
+    <string name="foreign_setting_clipboard_history">Clipboard history</string>
+    <string name="foreign_setting_clipboard_expiry">Clear clips after</string>
+    <string name="foreign_setting_clipboard_max_items">Clips kept</string>
+    <string name="foreign_setting_clipboard_suggest">Suggest the last copied text</string>
 
     <!-- The value a setting will get. -->
     <string name="foreign_value_on">On</string>
@@ -92,6 +117,16 @@
     <string name="foreign_value_mode_light">Light</string>
     <string name="foreign_value_mode_dark">Dark</string>
     <string name="foreign_value_mode_amoled">Black</string>
+    <string name="foreign_value_never">Never</string>
+    <string name="foreign_value_no_limit">No limit</string>
+    <plurals name="foreign_value_minutes">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> minute</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> minutes</item>
+    </plurals>
+    <plurals name="foreign_value_clips">
+        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> clip</item>
+        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> clips</item>
+    </plurals>
 
     <!-- What the backup holds that the app cannot use. -->
     <string name="foreign_backup_left_title">Not imported</string>
