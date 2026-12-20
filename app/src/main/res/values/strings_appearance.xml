@@ -377,9 +377,7 @@
     <string name="appearance_toolbar_hold_delay_system">System</string>
     <string name="appearance_toolbar_back_hold_delay_title">Back arrow hold delay</string>
     <string name="appearance_toolbar_back_hold_delay_subtitle">How long you hold the back arrow to go straight back to the keys</string>
-    <string name="appearance_toolbar_back_hold_delay_info">Hold the back arrow on the toolbar to close everything that is open and go straight back to the keys. A tap on the arrow goes back one step.
-
-This sets how long that hold takes. At the start of the slider, it is the same as Press and hold delay. A very short time makes the hold almost instant. Then a quick tap can also count as a hold, so use the phone's Back to go back one step.</string>
+    <string name="appearance_toolbar_back_hold_delay_info">Hold the back arrow on the toolbar to close everything that is open and go straight back to the keys. A tap on the arrow goes back one step.\n\nThis sets how long that hold takes. At the start of the slider, it is the same as Press and hold delay. A very short time makes the hold almost instant. Then a quick tap can also count as a hold, so use the phone\'s Back to go back one step.</string>
     <string name="appearance_toolbar_back_hold_delay_same">Same as Press and hold delay</string>
     <!-- #1525: the bubble over a held tool shows an icon rather than a name. -->
     <string name="appearance_toolbar_hold_icons_title">Icons in hold bubbles</string>
