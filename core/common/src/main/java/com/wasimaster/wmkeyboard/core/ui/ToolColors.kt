@@ -169,6 +169,7 @@ fun toolAccentColor(tool: ToolbarTool): Color = when (tool) {
     // A manila folder's amber.
     ToolbarTool.FILES -> Color(0xFFFFA000)
     ToolbarTool.LANGUAGE -> Color(0xFF26A69A)
+    ToolbarTool.LANGUAGE_LAYOUT -> Color(0xFF26A69A)
     ToolbarTool.HOMOPHONES -> Color(0xFF26A69A)
     // The actions of #1907, each in the colour of what it works on: the
     // keys' teal, the clipboard's blue, the delete keys' red, the selection's.

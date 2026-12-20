@@ -1526,6 +1526,45 @@ fun KeyboardSettings.switchLayoutIds(): List<String> {
 }
 
 /**
+ * The stops a step of the language switcher walks from [current]: the 🌐 key,
+ * the spacebar swipe and its preview, the Switch language tool.
+ * [switchLayoutIds] as it is, unless [LayoutBehaviorSettings.switcherStepsLanguages]
+ * is on: then one stop per language, in the order its first layout has in
+ * the switch order. A language's stop is [current] when it is that
+ * language's, else the layout of it switched to last, else its first, so a
+ * step lands on the layout the user left the language on.
+ *
+ * The full list stays what the hold-drag picker shows and what the system's
+ * switcher is given: those are where a layout is chosen by name.
+ */
+fun KeyboardSettings.languageStopIds(current: String): List<String> {
+    val ids = switchLayoutIds()
+    if (!layoutBehavior.switcherStepsLanguages || ids.size < 2) return ids
+    val languageOf = ids.associateWith { resolveLayout(customLayouts, it).language().id }
+    val currentLanguage = languageOf[current] ?: resolveLayout(customLayouts, current).language().id
+    val stops = LinkedHashMap<String, String>()
+    for (id in ids) {
+        val language = languageOf.getValue(id)
+        if (language in stops) continue
+        stops[language] = when {
+            language == currentLanguage && current in ids -> current
+            else -> recentLayoutIds.firstOrNull { it in ids && languageOf[it] == language } ?: id
+        }
+    }
+    return stops.values.toList()
+}
+
+/**
+ * The layouts the Next layout tool steps through from [current]: the
+ * switcher's layouts of [current]'s language, in switch order. One entry, or
+ * none, leaves the tool nothing to do.
+ */
+fun KeyboardSettings.sameLanguageLayoutIds(current: String): List<String> {
+    val language = resolveLayout(customLayouts, current).language().id
+    return switchLayoutIds().filter { resolveLayout(customLayouts, it).language().id == language }
+}
+
+/**
  * What a horizontal swipe on the spacebar does. "Short" swipes start
  * moving right away; "long" swipes hold the spacebar past the long-press
  * delay first, then drag — distance is deliberately not the discriminator,
@@ -12267,6 +12306,15 @@ data class LayoutBehaviorSettings(
     /** The extra stop after the layouts in the spacebar hold preview; see [SwitcherExtraStop]. */
     val switcherExtraStop: SwitcherExtraStop = SwitcherExtraStop.NONE,
     /**
+     * The 🌐 key, the spacebar swipe and the Switch language tool step from one
+     * language to the next rather than through every layout (Telegram,
+     * 2026-12-19): with QWERTY and Thumb-Key on for both Arabic and English,
+     * two stops instead of four. Each language is the layout last typed in it;
+     * the Next layout tool changes that. Off is the layout-by-layout walk that
+     * shipped. See [languageStopIds].
+     */
+    val switcherStepsLanguages: Boolean = false,
+    /**
      * How long, in ms, a spacebar language switch keeps the language it landed
      * on up after the finger lifts, counting the time the swipe preview already
      * showed it (issue #376). A flick lifts before the preview draws, so this
@@ -15092,6 +15140,7 @@ class SettingsRepository(private val context: Context) {
         private val LANGUAGE_PICKER_STYLE = stringPreferencesKey("language_picker_style")
         private val SPACE_HOLD_PICKER_FOR_LONG_RING = booleanPreferencesKey("space_hold_picker_for_long_ring")
         private val SWITCHER_EXTRA_STOP = stringPreferencesKey("switcher_extra_stop")
+        private val SWITCHER_STEPS_LANGUAGES = booleanPreferencesKey("switcher_steps_languages")
         private val LANGUAGE_ECHO_MS = intPreferencesKey("language_echo_ms")
         private val LANGUAGE_SWIPE_LOOPS = booleanPreferencesKey("language_swipe_loops")
         private val NUMERAL_SYSTEM_BY_LANG = stringPreferencesKey("numeral_system_by_lang")
@@ -18511,6 +18560,8 @@ class SettingsRepository(private val context: Context) {
             switcherExtraStop = p[SWITCHER_EXTRA_STOP]
                 ?.let { runCatching { SwitcherExtraStop.valueOf(it) }.getOrNull() }
                 ?: defaults.layoutBehavior.switcherExtraStop,
+            switcherStepsLanguages = p[SWITCHER_STEPS_LANGUAGES]
+                ?: defaults.layoutBehavior.switcherStepsLanguages,
             languageEchoMs = p[LANGUAGE_ECHO_MS]?.coerceIn(LanguageEchoMsRange)
                 ?: defaults.layoutBehavior.languageEchoMs,
             languageSwipeLoops = p[LANGUAGE_SWIPE_LOOPS] ?: defaults.layoutBehavior.languageSwipeLoops,
@@ -29016,6 +29067,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSwitcherExtraStop(value: SwitcherExtraStop) =
         editPrefs { it[SWITCHER_EXTRA_STOP] = value.name }
+
+    suspend fun setSwitcherStepsLanguages(value: Boolean) =
+        editPrefs { it[SWITCHER_STEPS_LANGUAGES] = value }
 
     suspend fun setLanguageEchoMs(value: Int) =
         editPrefs { it[LANGUAGE_ECHO_MS] = value.coerceIn(LanguageEchoMsRange) }

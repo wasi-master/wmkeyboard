@@ -305,6 +305,17 @@ internal fun LanguageSettings(
                 default = SettingsDefaults.layoutBehavior.switcherExtraStop,
             ) { scope.launch { repository.setSwitcherExtraStop(it) } }
         }
+        item(level = SettingLevel.ADVANCED) {
+            // One stop per language for someone with several layouts of one
+            // (Telegram, 2026-12-19); the Next layout tool moves inside it.
+            ToggleSetting(
+                R.string.langemoji_lang_steps_languages_title,
+                stringResource(R.string.langemoji_lang_steps_languages_subtitle),
+                settings.watch { it.layoutBehavior.switcherStepsLanguages },
+                info = stringResource(R.string.langemoji_lang_steps_languages_info),
+                default = SettingsDefaults.layoutBehavior.switcherStepsLanguages,
+            ) { scope.launch { repository.setSwitcherStepsLanguages(it) } }
+        }
     }
     PerAppLanguageGroup(repository, settings)
     SettingsGroup(stringResource(R.string.langemoji_lang_system_switcher_title), level = SettingLevel.ADVANCED) {

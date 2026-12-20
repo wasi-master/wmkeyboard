@@ -240,6 +240,7 @@ internal fun toolTitle(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.PASTE -> ImeR.string.ime_tool_paste
     ToolbarTool.HIDE_KEYBOARD -> R.string.fonts_tool_hide_keyboard_title
     ToolbarTool.LANGUAGE -> R.string.fonts_tool_language_title
+    ToolbarTool.LANGUAGE_LAYOUT -> R.string.fonts_tool_language_layout_title
 }
 /** The one-line description under a tool's name, as a string resource. */
 @StringRes
@@ -365,6 +366,7 @@ internal fun toolDescription(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.PASTE -> R.string.fonts_tool_paste_desc
     ToolbarTool.HIDE_KEYBOARD -> R.string.fonts_tool_hide_keyboard_desc
     ToolbarTool.LANGUAGE -> R.string.fonts_tool_language_desc
+    ToolbarTool.LANGUAGE_LAYOUT -> R.string.fonts_tool_language_layout_desc
 }
 internal fun toolIconFor(tool: ToolbarTool): androidx.compose.ui.graphics.vector.ImageVector =
     IconDefaults.forTool(tool)
@@ -971,7 +973,7 @@ private fun buildToolGroups(splitPanels: Boolean): List<Pair<Int, List<ToolbarTo
             ToolbarTool.UNDO, ToolbarTool.REDO,
             ToolbarTool.COPY, ToolbarTool.CUT, ToolbarTool.PASTE,
             ToolbarTool.AUTOCORRECT, ToolbarTool.SELECTION_ACTIONS, ToolbarTool.PHONETIC_ENGLISH,
-            ToolbarTool.LANGUAGE, ToolbarTool.FANCY, ToolbarTool.CUSTOM_LAYOUT, ToolbarTool.INCOGNITO, ToolbarTool.PRIVACY_SHADE,
+            ToolbarTool.LANGUAGE, ToolbarTool.LANGUAGE_LAYOUT, ToolbarTool.FANCY, ToolbarTool.CUSTOM_LAYOUT, ToolbarTool.INCOGNITO, ToolbarTool.PRIVACY_SHADE,
             ToolbarTool.PASSWORD_MANAGER, ToolbarTool.SUGGESTION_BAR, ToolbarTool.SOUND_HAPTICS,
             ToolbarTool.THEMES, ToolbarTool.POWER_SAVING, ToolbarTool.SETTINGS, ToolbarTool.STATISTICS,
             ToolbarTool.RESOURCES,

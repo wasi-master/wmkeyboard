@@ -554,6 +554,7 @@ import com.wasimaster.wmkeyboard.core.settings.pressedAction
 import com.wasimaster.wmkeyboard.core.settings.spaceSwipeBinding
 import com.wasimaster.wmkeyboard.core.layout.SpaceSwipeSlot
 import com.wasimaster.wmkeyboard.core.settings.switchLayoutIds
+import com.wasimaster.wmkeyboard.core.settings.languageStopIds
 import com.wasimaster.wmkeyboard.core.settings.SpacebarDisplay
 import com.wasimaster.wmkeyboard.core.settings.SwitcherExtraStop
 import com.wasimaster.wmkeyboard.core.settings.TransliterationHintMode
@@ -11091,6 +11092,7 @@ internal fun toolLabelRes(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.CURSOR_END -> R.string.ime_tool_cursor_end
     ToolbarTool.HIDE_KEYBOARD -> R.string.ime_tool_hide_keyboard
     ToolbarTool.LANGUAGE -> R.string.ime_tool_language
+    ToolbarTool.LANGUAGE_LAYOUT -> R.string.ime_tool_language_layout
     ToolbarTool.SCREENSHOT -> R.string.ime_tool_screenshot
     ToolbarTool.SYSTEM_BACK -> R.string.ime_tool_system_back
     ToolbarTool.SYSTEM_HOME -> R.string.ime_tool_system_home
@@ -11262,7 +11264,7 @@ private fun toolActive(tool: ToolbarTool, state: KeyboardUiState): Boolean = whe
     // Lit while the shade is up.
     ToolbarTool.PRIVACY_SHADE -> state.settings.privacyShade.on
     // Switches and is done, like the 🌐 key it stands in for.
-    ToolbarTool.LANGUAGE -> false
+    ToolbarTool.LANGUAGE, ToolbarTool.LANGUAGE_LAYOUT -> false
     // Lit while it reads, so the second tap reads as Stop.
     ToolbarTool.READ_BACK -> state.readingBack
 }
@@ -18121,7 +18123,7 @@ private val CaptureEditTools = setOf(
     ToolbarTool.SELECT_ALL, ToolbarTool.SELECT_MODE,
     ToolbarTool.CURSOR_LEFT, ToolbarTool.CURSOR_RIGHT, ToolbarTool.CURSOR_UP, ToolbarTool.CURSOR_DOWN,
     ToolbarTool.CURSOR_HOME, ToolbarTool.CURSOR_END, ToolbarTool.CURSOR_WORD_LEFT, ToolbarTool.CURSOR_WORD_RIGHT,
-    ToolbarTool.LANGUAGE, ToolbarTool.INCOGNITO, ToolbarTool.AUTOCORRECT,
+    ToolbarTool.LANGUAGE, ToolbarTool.LANGUAGE_LAYOUT, ToolbarTool.INCOGNITO, ToolbarTool.AUTOCORRECT,
 )
 
 /** One of [captureStripTools], drawn as the strip's own undo and microphone are. */
@@ -22617,7 +22619,7 @@ private fun spacebarArrowsShown(state: KeyboardUiState): Boolean {
     return state.settings.spacebarLanguageArrows &&
         state.settings.layoutBehavior.spacebarDisplay != SpacebarDisplay.NONE &&
         swipeSwitchesLanguage &&
-        state.settings.switchLayoutIds().size > 1
+        state.settings.languageStopIds(state.layoutId).size > 1
 }
 
 /**
@@ -31967,8 +31969,10 @@ internal fun KeyButton(
                     key, settings.longPressDelayMs, settings.keyRepeat, settings.textEditing,
                     spaceShortSwipe = settings.spaceShortSwipe,
                     spaceLongSwipe = settings.spaceLongSwipe,
-                    enabledLayoutIds = settings.switchLayoutIds(),
+                    // One stop per language with Switch by language on.
+                    enabledLayoutIds = settings.languageStopIds(layoutId),
                     currentLayoutId = layoutId,
+                    pickerLayoutIds = settings.switchLayoutIds(),
                     languageAnchor = LocalLanguageAnchor.current,
                     setPressed = { down ->
                         // Judged here rather than at the commit: every branch
@@ -32395,7 +32399,7 @@ internal fun KeyButton(
         // (see PopupWindowExit.kt): the echo has to end when the setting says.
         rememberPopupExit(shownLanguage)?.let { previewExit ->
             val previewMode = previewExit.value
-            val switchIds = settings.switchLayoutIds()
+            val switchIds = settings.languageStopIds(layoutId)
             val extraStop = settings.layoutBehavior.switcherExtraStop
                 .takeIf { previewExtraStop && languagePreview != null }
                 ?: SwitcherExtraStop.NONE
@@ -32516,6 +32520,8 @@ internal fun KeyButton(
         }
 
         if (showLanguagePicker) {
+            // Every layout, Switch by language or not: the list is where
+            // one is picked by name.
             val pickerIds = settings.switchLayoutIds()
             val onPick: (String) -> Unit = {
                 showLanguagePicker = false
@@ -36308,6 +36314,11 @@ private fun Modifier.pointerInputKey(
     spaceLongSwipe: SpaceSwipeAction,
     enabledLayoutIds: List<String>,
     currentLayoutId: String,
+    /**
+     * The rows the hold-drag picker list walks: every layout, where
+     * [enabledLayoutIds] (the swipe's stops) can be one per language.
+     */
+    pickerLayoutIds: List<String> = enabledLayoutIds,
     /** Where the swipe starts when [currentLayoutId] is not in the cycle; see [LocalLanguageAnchor]. */
     languageAnchor: State<String?>,
     setPressed: (Boolean) -> Unit,
@@ -36439,7 +36450,7 @@ private fun Modifier.pointerInputKey(
             key.hasFlicks())
     ) {
         Modifier.pointerInput(
-            key, spaceShortSwipe, spaceLongSwipe, enabledLayoutIds, currentLayoutId, longPressDelayMs,
+            key, spaceShortSwipe, spaceLongSwipe, enabledLayoutIds, pickerLayoutIds, currentLayoutId, longPressDelayMs,
             hapticOnLongPress, hapticOnLongPressRelease, vibrateOnSpace, spaceCursor2d,
             spaceSwipeDownHide, textEditing, alternates, pickerIsCarousel, pickerForLongRing,
             switcherExtraStop, languageEchoTotalMs, spaceTouchpad, keyRepeat, vibrateOnRepeat, soundOnRepeat,
@@ -36663,7 +36674,7 @@ private fun Modifier.pointerInputKey(
                                     spaceShortSwipe != SpaceSwipeAction.LANGUAGE
                                 if (useList) {
                                     pickerOpened = true
-                                    pickerIndex = langIndex
+                                    pickerIndex = pickerLayoutIds.indexOf(currentLayoutId).takeIf { it >= 0 } ?: langIndex
                                     openLanguagePicker()
                                 } else {
                                     holdPreviewShown = true
@@ -36801,12 +36812,12 @@ private fun Modifier.pointerInputKey(
                             val walk = if (pickerIsCarousel) {
                                 accumulated += change.position.x - lastX
                                 lastX = change.position.x
-                                walkPicker(pickerIndex, accumulated, langStepPx, enabledLayoutIds.size - 1)
+                                walkPicker(pickerIndex, accumulated, langStepPx, pickerLayoutIds.size - 1)
                                     .also { accumulated = it.remainder }
                             } else {
                                 accumulatedY += change.position.y - lastY
                                 lastY = change.position.y
-                                walkPicker(pickerIndex, accumulatedY, pickerRowPx, enabledLayoutIds.size - 1)
+                                walkPicker(pickerIndex, accumulatedY, pickerRowPx, pickerLayoutIds.size - 1)
                                     .also { accumulatedY = it.remainder }
                             }
                             if (walk.index != pickerIndex) {
@@ -37352,7 +37363,7 @@ private fun Modifier.pointerInputKey(
                         // the popup up for tapping. Neither types a space.
                         action == null && pickerOpened -> {
                             if (pickerMoved) {
-                                val selected = enabledLayoutIds[pickerIndex]
+                                val selected = pickerLayoutIds[pickerIndex]
                                 closeLanguagePicker()
                                 if (selected != currentLayoutId) onLayoutSelect(selected)
                             }

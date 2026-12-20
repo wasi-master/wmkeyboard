@@ -265,6 +265,10 @@ enum class ToolbarTool {
     DELETE_WORD,
     CLIP_COLLECT,
     DECODE_SELECTION,
+    // The next layout of the language being typed, QWERTY to Thumb-Key and
+    // back (Telegram, 2026-12-19): the other half of a 🌐 key that steps
+    // languages, not layouts.
+    LANGUAGE_LAYOUT,
 }
 
 /** The tools that press one of Android's own buttons (#1521), each with its button. */
@@ -359,7 +363,7 @@ fun isDirectBootSafeTool(tool: ToolbarTool): Boolean = when (tool) {
     // unlock the button would be there and do nothing.
     ToolbarTool.COPY, ToolbarTool.CUT,
     // Languages are settings, mirrored into the pre-unlock store.
-    ToolbarTool.LANGUAGE,
+    ToolbarTool.LANGUAGE, ToolbarTool.LANGUAGE_LAYOUT,
     // A switch over a setting, drawn in the keyboard's window.
     ToolbarTool.PRIVACY_SHADE,
     // Only touches the field the user is already typing in.
@@ -392,7 +396,7 @@ fun toolOpensScreen(tool: ToolbarTool): Boolean = when (tool) {
     ToolbarTool.FLASHLIGHT, ToolbarTool.UNDO, ToolbarTool.REDO,
     ToolbarTool.INCOGNITO, ToolbarTool.POWER_SAVING, ToolbarTool.AUTOCORRECT,
     ToolbarTool.FANCY, ToolbarTool.CUSTOM_LAYOUT, ToolbarTool.HIDE_KEYBOARD, ToolbarTool.LEAVE_FIELD,
-    ToolbarTool.SELECTION_ACTIONS, ToolbarTool.PHONETIC_ENGLISH, ToolbarTool.LANGUAGE,
+    ToolbarTool.SELECTION_ACTIONS, ToolbarTool.PHONETIC_ENGLISH, ToolbarTool.LANGUAGE, ToolbarTool.LANGUAGE_LAYOUT,
     ToolbarTool.RECENT_COPIES, ToolbarTool.READ_BACK, ToolbarTool.SCREENSHOT, ToolbarTool.PRIVACY_SHADE,
     ToolbarTool.CLEAR_FIELD, ToolbarTool.TIMESTAMP, ToolbarTool.HOMOPHONES, ToolbarTool.TYPE_CLIPBOARD,
     ToolbarTool.SYSTEM_BACK, ToolbarTool.SYSTEM_HOME, ToolbarTool.SYSTEM_RECENTS,
@@ -452,9 +456,11 @@ fun isSupportedTool(tool: ToolbarTool): Boolean = when {
  * Learn from text reads a whole pasted document into the dictionary, which is
  * a thing to go looking for, not a tile to trip over. Show or hide suggestions
  * takes away the bar its own button may be on (#413), so it is only there for
- * someone who put it there.
+ * someone who put it there. Next layout does nothing for anyone with one
+ * layout per language, which is nearly everyone.
  */
-val OptInOnlyTools: Set<ToolbarTool> = setOf(ToolbarTool.LEARN_FROM_TEXT, ToolbarTool.SUGGESTION_BAR)
+val OptInOnlyTools: Set<ToolbarTool> =
+    setOf(ToolbarTool.LEARN_FROM_TEXT, ToolbarTool.SUGGESTION_BAR, ToolbarTool.LANGUAGE_LAYOUT)
 
 /**
  * Tools that are only ever something a gesture does: a flick arm, a key or its
@@ -544,7 +550,7 @@ val ToolTopUps: Set<ToolbarTool> = setOf(ToolbarTool.WIKIPEDIA, ToolbarTool.POWE
 private val RestOfToolOrder: List<ToolbarTool> = listOf(
     ToolbarTool.WEB_SEARCH, ToolbarTool.IMAGE_SEARCH, ToolbarTool.BROWSER, ToolbarTool.AI_REPLY,
     ToolbarTool.LEARN_FROM_TEXT, ToolbarTool.FIND_REPLACE, ToolbarTool.TYPING_TEST, ToolbarTool.SPEED_TEST, ToolbarTool.STATISTICS, ToolbarTool.RESOURCES, ToolbarTool.PLUGINS,
-    ToolbarTool.CUSTOM_LAYOUT, ToolbarTool.LANGUAGE,
+    ToolbarTool.CUSTOM_LAYOUT, ToolbarTool.LANGUAGE, ToolbarTool.LANGUAGE_LAYOUT,
     ToolbarTool.FLOATING, ToolbarTool.PERSISTENT, ToolbarTool.RESIZE, ToolbarTool.INCOGNITO, ToolbarTool.PRIVACY_SHADE,
     ToolbarTool.SELECTION_ACTIONS, ToolbarTool.PHONETIC_ENGLISH, ToolbarTool.SOUND_HAPTICS,
     ToolbarTool.EMOJI_MIX, ToolbarTool.MUSIC_ID, ToolbarTool.FILES, ToolbarTool.WM_CHROMA, ToolbarTool.REMOTE, ToolbarTool.TIMESTAMP, ToolbarTool.PASSWORD_MANAGER,

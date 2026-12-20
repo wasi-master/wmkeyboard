@@ -80,6 +80,7 @@
     <string name="fonts_tool_cursor_down_title">Cursor down</string>
     <string name="fonts_tool_hide_keyboard_title">Hide keyboard</string>
     <string name="fonts_tool_language_title">Switch language</string>
+    <string name="fonts_tool_language_layout_title">Next layout</string>
 
     <!-- ==================================================================== -->
     <!-- Tools: the one-line description under the name of a tool.            -->
@@ -200,6 +201,7 @@
     <string name="fonts_tool_paste_desc">Paste from the clipboard</string>
     <string name="fonts_tool_hide_keyboard_desc">Hide the keyboard with one press</string>
     <string name="fonts_tool_language_desc">Switch to the next language, as the globe key does</string>
+    <string name="fonts_tool_language_layout_desc">Switch to the next layout of the language you are typing, such as QWERTY to Thumb-Key</string>
 
     <string name="fonts_tool_vocabulary_desc">Word cards, nudges and flashcards from downloadable vocabulary packs</string>
     <string name="fonts_tool_notes_desc">Write and keep notes in the keyboard, with tags, checklists, pins and a trash</string>

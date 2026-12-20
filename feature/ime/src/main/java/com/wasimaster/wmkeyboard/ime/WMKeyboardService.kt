@@ -116,6 +116,8 @@ import com.wasimaster.wmkeyboard.core.settings.ClipTypeOutMaxChars
 import com.wasimaster.wmkeyboard.core.settings.CursorWordSteps
 import com.wasimaster.wmkeyboard.core.settings.DigitShuffle
 import com.wasimaster.wmkeyboard.core.settings.switchLayoutIds
+import com.wasimaster.wmkeyboard.core.settings.languageStopIds
+import com.wasimaster.wmkeyboard.core.settings.sameLanguageLayoutIds
 import com.wasimaster.wmkeyboard.core.settings.shownLayout
 import com.wasimaster.wmkeyboard.core.settings.pinnedBoardId
 import com.wasimaster.wmkeyboard.core.settings.oneHandedLayoutFor
@@ -26402,9 +26404,25 @@ open class WMKeyboardService : InputMethodService() {
         }
         // Cycles layout ids, not modes: three custom layouts all based on
         // English are three distinct stops, where cycling modes would collapse
-        // them into one and make them unreachable from the keyboard.
-        val ids = state.settings.switchLayoutIds()
+        // them into one and make them unreachable from the keyboard. Unless
+        // the user asked for exactly that: Switch by language, with the Next
+        // layout tool for the layouts inside one.
+        val ids = state.settings.languageStopIds(state.layoutId)
         onLayoutSelected(ids[(ids.indexOf(cycleAnchor(ids, state.layoutId)) + 1).mod(ids.size)])
+    }
+
+    /**
+     * The Next layout tool (Telegram, 2026-12-19): the next of the switcher's
+     * layouts in the language being typed, round to the first, as QWERTY to
+     * Thumb-Key and back. Nothing while the language has only the one.
+     * Recorded as a recent switch, which is what makes the language come back
+     * on this layout when Switch by language steps to it again.
+     */
+    private fun switchLayoutInLanguage() {
+        val state = _uiState.value
+        val ids = state.settings.sameLanguageLayoutIds(state.layoutId)
+        if (ids.size < 2) return
+        onLayoutSelected(ids[(ids.indexOf(state.layoutId) + 1).mod(ids.size)])
     }
 
     /**
@@ -26706,7 +26724,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun switchLanguageRecent(hardware: Boolean): Boolean {
         val state = _uiState.value
-        val ids = state.settings.switchLayoutIds()
+        val ids = state.settings.languageStopIds(state.layoutId)
         if (ids.size < 2) return false
         val now = SystemClock.uptimeMillis()
         val running = languageBurst?.takeIf {
@@ -45817,6 +45835,7 @@ open class WMKeyboardService : InputMethodService() {
             ToolbarTool.HIDE_KEYBOARD -> onHideKeyboard()
             // The 🌐 key's own switch (#667).
             ToolbarTool.LANGUAGE -> switchLanguage()
+            ToolbarTool.LANGUAGE_LAYOUT -> switchLayoutInLanguage()
         }
     }
 
@@ -75845,7 +75864,7 @@ open class WMKeyboardService : InputMethodService() {
 
     private fun startLanguageBrowse(delta: Int): Boolean {
         val state = _uiState.value
-        val ids = state.settings.switchLayoutIds()
+        val ids = state.settings.languageStopIds(state.layoutId)
         val candidate = languageCycleStart(ids, cycleAnchor(ids, state.layoutId), delta) ?: return false
         disarmToolPicker()
         vibrate()
@@ -75897,7 +75916,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun cycleLanguageWithHud(): Boolean {
         val state = _uiState.value
         if (state.settings.globeRecentOrder) return switchLanguageRecent(hardware = true)
-        val ids = state.settings.switchLayoutIds()
+        val ids = state.settings.languageStopIds(state.layoutId)
         val candidate = languageCycleStart(ids, cycleAnchor(ids, state.layoutId), 1) ?: return false
         vibrate()
         onLayoutSelected(ids[candidate])

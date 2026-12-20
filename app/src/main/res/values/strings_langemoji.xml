@@ -45,6 +45,9 @@
     <string name="langemoji_lang_switcher_extra_none_label">None</string>
     <string name="langemoji_lang_switcher_extra_settings_label">Language settings</string>
     <string name="langemoji_lang_switcher_extra_keyboards_label">Other keyboards</string>
+    <string name="langemoji_lang_steps_languages_title">Switch by language</string>
+    <string name="langemoji_lang_steps_languages_subtitle">🌐 and the spacebar swipe go to the next language, not the next layout</string>
+    <string name="langemoji_lang_steps_languages_info">For when a language has more than one layout on, such as QWERTY and Thumb-Key for both Arabic and English. With this on, the 🌐 key, the spacebar swipe and the Switch language tool have one stop per language, so they go between Arabic and English. Each language comes back on the layout you last typed it in. To change layout within a language, use the Next layout tool, which you can put on the toolbar under Tools, or hold 🌐 and pick one from the list, which still shows every layout. This setting is off by default.</string>
     <string name="langemoji_lang_carry_word_info">Phonetic layouts such as Avro, Hindi phonetic and Khipro spell their script with roman letters. When you notice halfway through a word that you are still on your Latin keyboard, switching language now converts the letters that you already typed instead of leaving them as they are: type "tu", switch to Avro, and the word reads তু, so "mi" after it finishes তুমি. Turn this off if you often switch language right after an English word and before typing a space, because that word is carried over as well.</string>
 
     <string name="langemoji_lang_per_app_title">Per-app language</string>

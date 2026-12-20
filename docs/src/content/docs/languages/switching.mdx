@@ -121,12 +121,25 @@ A fresh install replaces the bottom-row <KeyCap>🌐</KeyCap> key with an emoji 
 
 Turn this toggle off in <SettingsPath path="Layout & size / Bottom row keys" /> to get the language key back. With it off, the bottom-row key behaves as a dedicated language switcher:
 
-- **Tap** cycles to the next enabled *layout* (not language) in your switch order, wrapping from the last back to the first. Three layouts of the same language still count as three separate stops.
+- **Tap** cycles to the next enabled *layout* (not language) in your switch order, wrapping from the last back to the first. Three layouts of the same language still count as three separate stops, unless **Switch by language** is on (see below).
 - **Long-press** opens the same picker the spacebar hold-drag uses (the list, or the carousel if you chose it), regardless of how many languages you have enabled.
 
 ### Switching from the toolbar
 
 The **Switch language** tool does what a tap on <KeyCap>🌐</KeyCap> does: one tap moves to the next layout in your switch order. Pin it to the toolbar, or leave it in the toolbox, when you want the switch away from the keys, for example so a stray tap beside the comma never changes language. It's off the keys entirely, so it works whatever the bottom row holds and whether **Emoji key instead of 🌐** is on. Find it under <SettingsPath path="Tools / Switch language" />.
+
+### Switching by language, not by layout
+
+<SettingsPath path="Languages & layouts / Switching language / Switch by language" />
+
+Say you type Arabic and English, and keep both QWERTY and Thumb-Key on for each. That is four layouts, and a tap on <KeyCap>🌐</KeyCap> walks all four in turn. Turn on **Switch by language** and the switcher has one stop per language instead: <KeyCap>🌐</KeyCap>, the spacebar swipe and its preview, the **Switch language** tool and a physical keyboard's language key all go between Arabic and English.
+
+- Each language comes back on the layout you last typed it in. Leave English on Thumb-Key, switch to Arabic and back, and you're on Thumb-Key again.
+- The languages keep the order of your switch order, each one where its first layout sits.
+- To change layout inside a language, use the **Next layout** tool: one tap moves to the next layout of the language you're typing, round to the first again. Put it on the toolbar from <SettingsPath path="Tools" />, or bind it to a key or a flick. It does nothing while the language has only one layout on, and isn't switched on by any preset.
+- The hold-drag picker and the 🌐 long press still list every layout, so you can also pick one by name there.
+
+It's off by default, and it changes nothing with one layout per language.
 
 ### Going back to the last language
 
@@ -250,6 +263,7 @@ Automation apps such as Tasker, and `adb` on a computer, can switch too. They se
 | Your languages / Switch order | Languages | Seeded from your phone's language list, then QWERTY, capped at 4 layouts |
 | Carry the word over | Languages → Switching language | On |
 | Extra stop in the switcher | Languages → Switching language | None |
+| Switch by language | Languages → Switching language | Off |
 | Remember language per app | Languages → Per-app language | Off |
 | Forget remembered apps | Languages → Language data | A button, shown once apps are remembered |
 | Link romanized languages automatically | Languages → Language data | On |

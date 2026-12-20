@@ -841,6 +841,7 @@
     <string name="ime_tool_cursor_end">Line end</string>
     <string name="ime_tool_hide_keyboard">Hide</string>
     <string name="ime_tool_language">Language</string>
+    <string name="ime_tool_language_layout">Next layout</string>
     <string name="ime_tool_page_up">Page up</string>
     <string name="ime_tool_page_down">Page down</string>
     <string name="ime_tool_select_word">Select word</string>
