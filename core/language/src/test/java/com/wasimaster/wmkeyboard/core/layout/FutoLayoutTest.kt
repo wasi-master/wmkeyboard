@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.layout
 
+import com.wasimaster.wmkeyboard.core.settings.TextEditAction
+import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.language.R
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -378,23 +380,40 @@ class FutoLayoutTest {
     // ---- rows this app draws itself ----
 
     @Test
-    fun `an optional number row is dropped and reported`() {
+    fun `a number row left to the user is the layout's own number row`() {
+        // Shown while the number row is on, which is what the setting does
+        // over there too: a script's own digits keep their place.
         val converted = converted(
             """
             name: x
             rows:
-              - numbers: "1 2 3"
+              - numbers: "১ ২ ৩"
               - letters: q w e
             """.trimIndent(),
         )
         // The letter row, and the bottom row every import is given.
         assertEquals(2, converted.letters().size)
-        assertTrue(converted.keys().none { it.label == "1" })
-        assertTrue(
-            converted.notes.any {
-                it.stringRes == R.string.core_lang_foreign_number_row_dropped
-            },
+        assertTrue(converted.keys().none { it.label == "১" })
+        val numberRow = checkNotNull(converted.layout.layer(LayoutLayer.LETTERS)?.numberRow)
+        assertEquals(listOf("১", "২", "৩"), numberRow.map { it.label })
+        assertTrue(numberRow.all { it.width == 1f })
+        assertTrue(converted.notes.any { it.stringRes == R.string.core_lang_foreign_number_row_kept })
+    }
+
+    @Test
+    fun `a number row the layout never shows is dropped without a word`() {
+        val converted = converted(
+            """
+            name: x
+            numberRowMode: AlwaysDisabled
+            rows:
+              - numbers: "1 2 3"
+              - letters: q w e
+            """.trimIndent(),
         )
+        assertNull(converted.layout.layer(LayoutLayer.LETTERS)?.numberRow)
+        assertTrue(converted.keys().none { it.label == "1" })
+        assertFalse(converted.notes.any { it.stringRes == R.string.core_lang_foreign_number_row_dropped })
     }
 
     @Test
@@ -410,6 +429,312 @@ class FutoLayoutTest {
         )
         assertEquals(3, converted.letters().size)
         assertEquals("`", converted.letters()[0].first().label)
+    }
+
+    // ---- what the format added, or this reader used to drop ----
+
+    @Test
+    fun `a bare dollar sign is a key, not a template with no name`() {
+        val converted = converted("name: x\nrows:\n  - letters: [a, \"$\", b]")
+        assertEquals(listOf("a", "$", "b"), converted.letters()[0].filter { it.action == KeyAction.Text }.map { it.label })
+        assertFalse(converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_labels_dropped })
+    }
+
+    @Test
+    fun `the currency templates type their signs`() {
+        val converted = converted("name: x\nrows:\n  - letters: ${'$'}currency1 ${'$'}currency3 a")
+        assertEquals(listOf("£", "€", "a"), converted.letters()[0].filter { it.action == KeyAction.Text }.map { it.label })
+    }
+
+    @Test
+    fun `the non-joiner template keeps the joiner on its hold`() {
+        val converted = converted("name: x\nrows:\n  - letters: a ${'$'}zwnj b")
+        val zwnj = converted.keys().first { (it.output ?: it.label) == "\u200C" }
+        assertEquals(listOf("\u200D"), zwnj.longPress)
+    }
+
+    @Test
+    fun `a plain word is that word, not a HeliBoard key name`() {
+        val converted = converted("name: x\nrows:\n  - letters: [delete, space, a]")
+        val keys = converted.letters()[0]
+        assertEquals(KeyAction.Text, keys.first { it.label == "delete" }.action)
+        assertEquals(KeyAction.Text, keys.first { it.label == "space" }.action)
+    }
+
+    @Test
+    fun `attributes set on the keyboard reach every key but the bottom row's`() {
+        // An IPA grid: no letter capitalises, and the popups are the file's.
+        val converted = converted(
+            """
+            name: x
+            attributes: {shiftable: false, moreKeyMode: OnlyExplicit, width: Grow}
+            rows:
+              - letters: [ɐ, b, [c, ç]]
+              - letters: [${'$'}shift, d, ${'$'}delete]
+              - bottom: [${'$'}symbols, e, ${'$'}space, ${'$'}enter]
+            """.trimIndent(),
+        )
+        val schwa = converted.keys().first { it.label == "ɐ" }
+        // Shift types and draws ɐ, not Ɐ.
+        assertEquals("ɐ", schwa.shiftLabel)
+        assertTrue(schwa.holdAsLaidOut)
+        assertTrue(converted.keys().first { it.label == "c" }.holdAsLaidOut)
+        // The template keys keep their own width whatever the keyboard says.
+        val shift = converted.keys().first { it.action == KeyAction.Shift }
+        assertEquals(1.25f, shift.width, 0f)
+        assertFalse(shift.holdAsLaidOut)
+        // The bottom row takes nothing from the keyboard: its letter, moved up
+        // to the last letter row, capitalises as usual.
+        assertNull(converted.keys().first { it.label == "e" }.shiftLabel)
+    }
+
+    @Test
+    fun `a key's own attributes beat the keyboard's`() {
+        val converted = converted(
+            """
+            name: x
+            attributes: {shiftable: false}
+            rows:
+              - letters:
+                  - a
+                  - {type: base, spec: b, attributes: {shiftable: true}}
+                  - {type: case, normal: "ə", shifted: "Ə"}
+            """.trimIndent(),
+        )
+        assertEquals("a", converted.keys().first { it.label == "a" }.shiftLabel)
+        assertNull(converted.keys().first { it.label == "b" }.shiftLabel)
+        // A case key's own shifted branch is what Shift types.
+        assertNull(converted.keys().first { it.label == "ə" }.shiftLabel)
+    }
+
+    @Test
+    fun `repeatable and hint attributes come across`() {
+        val converted = converted(
+            """
+            name: x
+            rows:
+              - letters:
+                  - {type: base, spec: "j", hint: "y", moreKeys: "y"}
+                  - {type: base, spec: "-", attributes: {repeatableEnabled: true}}
+            """.trimIndent(),
+        )
+        assertEquals("y", converted.keys().first { it.label == "j" }.hint)
+        assertTrue(converted.keys().first { it.label == "-" }.repeatOnHold)
+    }
+
+    @Test
+    fun `the format's named codes are keys, not dropped ones`() {
+        val converted = converted(
+            """
+            name: x
+            rows:
+              - letters:
+                  - "!icon/action_undo|!code/action_undo"
+                  - {type: base, spec: "!icon/action_left|!code/action_left", attributes: {repeatableEnabled: true}}
+                  - a
+                  - "!icon/delete_key|!code/key_delete"
+                  - "!icon/space_key_for_number_layout|!code/key_space"
+            """.trimIndent(),
+        )
+        // Repair may add an enter key after them; the file's own come first.
+        val actions = converted.letters()[0].map { it.action }.take(5)
+        assertEquals(
+            listOf(
+                KeyAction.Tool(ToolbarTool.UNDO),
+                KeyAction.Edit(TextEditAction.LEFT),
+                KeyAction.Text,
+                KeyAction.Delete,
+                KeyAction.Space,
+            ),
+            actions,
+        )
+        assertFalse(converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_labels_dropped })
+        // Their own pictures: an icon on a key that draws one is not a loss.
+        assertFalse(converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_labels_restyled })
+    }
+
+    @Test
+    fun `a code field beats the spec, in the format's numbering`() {
+        val converted = converted(
+            """
+            name: x
+            rows:
+              - letters:
+                  - {type: base, spec: "x", code: 121}
+                  - {type: base, spec: "⌫", code: -5}
+                  - a
+            """.trimIndent(),
+        )
+        val keys = converted.letters()[0]
+        assertEquals("y", keys.first { it.label == "x" }.output)
+        // -5 is AOSP's delete, not FlorisBoard's Fn.
+        assertTrue(keys.any { it.action == KeyAction.Delete })
+    }
+
+    @Test
+    fun `a popup entry keeps its drawing and an action entry is an action`() {
+        val converted = converted(
+            """
+            name: x
+            rows:
+              - letters:
+                  - [a, "ä|ae", "!icon/action_emoji|!code/action_emoji"]
+            """.trimIndent(),
+        )
+        val key = converted.keys().first { it.label == "a" }
+        assertEquals(listOf("ae"), key.longPress)
+        assertEquals("ä", key.labelOf("ae"))
+        assertEquals(listOf(KeyAction.Emoji), key.actionAlternates.map { it.action })
+    }
+
+    @Test
+    fun `a flick key's arms are flick arms`() {
+        val converted = converted(
+            """
+            name: x
+            rows:
+              - letters:
+                  - type: flick
+                    label: "ABC"
+                    primary: "a"
+                    left: "b"
+                    up: "x|ks"
+                    downRight: "!icon/action_left|!code/action_left"
+                    right: {type: case, normal: "z"}
+            """.trimIndent(),
+        )
+        val key = converted.keys().first { it.label == "ABC" }
+        assertEquals("a", key.output)
+        assertEquals("b", key.flick[FlickDirection.LEFT])
+        assertEquals("ks", key.flick[FlickDirection.UP])
+        // Drawn as the file drew it, typed as the file typed it.
+        assertEquals("x", key.labelOf("ks"))
+        assertEquals(KeyAction.Edit(TextEditAction.LEFT), key.flickActions[FlickDirection.DOWN_RIGHT]?.action)
+        // Only a plain key is an arm over there.
+        assertNull(key.flick[FlickDirection.RIGHT])
+        assertTrue(key.longPress.isEmpty())
+        assertFalse(converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_labels_dropped })
+    }
+
+    @Test
+    fun `the alternate pages are pages of the layout`() {
+        val converted = converted(
+            """
+            name: x
+            rows:
+              - letters: a b c
+              - letters: ["1/2|!code/key_to_alt_0_layout", d, ${'$'}delete]
+            altPages:
+              - - letters: e f g
+                - letters: ["2/2|!code/key_to_alt_0_layout", h, ${'$'}delete]
+            """.trimIndent(),
+        )
+        val page = converted.keys().first { it.label == "1/2" }
+        assertEquals(KeyAction.LayerSwitch("futo_alt0"), page.action)
+        val alt = checkNotNull(converted.layout.layers["futo_alt0"]).rows
+        assertTrue(alt.flatten().any { it.label == "e" })
+        // The same code on its own page is the way back.
+        assertEquals(KeyAction.LayerSwitch(LayoutLayer.LETTERS.key), alt.flatten().first { it.label == "2/2" }.action)
+        // Framed like the letters: a space bar to type on.
+        assertTrue(alt.flatten().any { it.action == KeyAction.Space })
+    }
+
+    @Test
+    fun `a page key with no page behind it is still dropped`() {
+        val converted = converted("name: x\nrows:\n  - letters: a ${'$'}alt1 b")
+        assertTrue(converted.keys().none { it.action is KeyAction.LayerSwitch })
+        assertTrue(converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_labels_dropped })
+    }
+
+    @Test
+    fun `an extra alphabet is a page, reached by its code`() {
+        val converted = converted(
+            """
+            name: x
+            rows:
+              - letters: あ い う
+              - bottom: [{type: base, spec: "ABC|_", code: -20}, ${'$'}space, ${'$'}enter]
+            subKeyboards:
+              Alphabet1:
+                rows:
+                  - letters: a b c
+                  - bottom: [{type: base, spec: "あ|_", code: -19}, ${'$'}space, ${'$'}enter]
+            """.trimIndent(),
+        )
+        val abc = converted.keys().first { it.label == "ABC" }
+        assertEquals(KeyAction.LayerSwitch("futo_alphabet1"), abc.action)
+        val page = checkNotNull(converted.layout.layers["futo_alphabet1"]).rows.flatten()
+        assertTrue(page.any { it.label == "a" })
+        // Named by its layer, so the house bottom row keeps it by the spacebar.
+        assertEquals(KeyAction.LayerSwitch(LayoutLayer.LETTERS.key), page.first { it.label == "あ" }.action)
+    }
+
+    @Test
+    fun `the action key selector takes the grid laid out without one`() {
+        val converted = converted(
+            """
+            name: x
+            rows:
+              - letters:
+                  - {type: actionKeySelect, enabled: "x", none: "y"}
+                  - a
+            """.trimIndent(),
+        )
+        assertTrue(converted.keys().any { it.label == "y" })
+        assertTrue(converted.keys().none { it.label == "x" })
+    }
+
+    @Test
+    fun `an AOSP text reference is the letter it names`() {
+        val converted = converted(
+            """
+            name: x
+            languages: tr
+            rows:
+              - letters: ["!text/keyspec_q", e, "!text/keyspec_nowhere"]
+            """.trimIndent(),
+        )
+        assertTrue(converted.keys().any { it.label == "q" })
+        assertTrue(converted.keys().none { it.label.startsWith("!text/") })
+        // A name with no letter behind it here is said to be lost.
+        assertTrue(converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_labels_dropped })
+    }
+
+    @Test
+    fun `a text reference follows the file's first language and says when others differ`() {
+        val converted = converted(
+            """
+            name: x
+            languages: da sv
+            rows:
+              - letters: [a, "!text/keyspec_nordic_row2_10"]
+            """.trimIndent(),
+        )
+        assertTrue(converted.keys().any { it.label == "æ" })
+        assertTrue(converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_keys_approximated })
+        assertEquals("da", converted.guessedLangId)
+    }
+
+    @Test
+    fun `a popup list kept in the other keyboard's tables is counted as missing`() {
+        val converted = converted("name: x\nrows:\n  - letters: [[у, \"!text/morekeys_cyrillic_u\"], a]")
+        assertTrue(converted.keys().first { it.label == "у" }.longPress.isEmpty())
+        assertTrue(converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_popups_missing })
+    }
+
+    @Test
+    fun `label flags that need nothing are not reported as lost`() {
+        val converted = converted(
+            """
+            name: x
+            rows:
+              - letters:
+                  - {type: base, spec: "Tab", attributes: {labelFlags: {autoXScale: true, followKeyHintLabelRatio: true}}}
+                  - a
+            """.trimIndent(),
+        )
+        assertEquals(0.44f, checkNotNull(converted.keys().first { it.label == "Tab" }.labelScale), 0f)
+        assertFalse(converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_labels_restyled })
     }
 
     // ---- the real repository ----

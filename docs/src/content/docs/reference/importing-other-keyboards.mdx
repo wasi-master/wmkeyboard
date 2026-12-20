@@ -242,10 +242,20 @@ Most of that format reads straight across, because FUTO's keyboard descends from
 
 Four differences:
 
-- **It is the one format that states its language.** `languages: [lt]` seeds the language picker with a fact rather than a guess from the letters. A language this app does not have falls back to the guess.
-- **The number row is dropped**, because this app adds one from a setting and keeping the file's would give the layout two. A layout that sets `numberRowMode: AlwaysEnabled`, which is how the PC-style arrangements carry their backtick and bracket keys, keeps its own.
-- **Its bottom row becomes this app's**, as [above](#it-adds-the-shift-key-and-the-bottom-row), keeping the file's own comma and full stop. The `$action` key, which the user sets in FUTO's own settings, is dropped and named.
-- **The alternate pages are dropped and named.** `$alt0` and its siblings switch to a whole second grid, which has no slot here, and a key that switched to nothing would strand you on it. The symbols and number layers are this app's own for the same reason, and `layoutSetOverrides` names layouts by ids that mean nothing here.
+- **It is the one format that states its language.** `languages: [lt]` seeds the language picker with a fact rather than a guess from the letters. A language this app does not have falls back to the guess. FUTO's own files write the list as one line (`fi sv da et nb`), and that is read too.
+- **The number row is the layout's own.** A row the file leaves to the user becomes this layout's number row, which shows while the number row is on under Layout & size, as the setting does in FUTO. A layout that sets `numberRowMode: AlwaysEnabled`, which is how the PC-style arrangements carry their backtick and bracket keys, keeps it in the grid, and one set to `AlwaysDisabled` drops it.
+- **Its bottom row becomes this app's**, as [above](#it-adds-the-shift-key-and-the-bottom-row), keeping the file's own comma and full stop. The `$action` key, which the user sets in FUTO's own settings, is dropped and named; an `actionKeySelect` key comes across as the key it is with the action key off.
+- **The alternate pages and extra alphabets come across.** `altPages` (the `$alt0` keys, an IPA layout's vowels and clicks) and the `Alphabet1` to `Alphabet3` sub-keyboards each become a page of the layout, opened by the file's own key and left by it again. The symbols and number layers are this app's own, and `layoutSetOverrides` names layouts by ids that mean nothing here.
+
+The rest of what FUTO writes on a key comes across too:
+
+- **Flick keys** keep their eight arms. An arm that draws one thing and types another keeps both, and an arm set to an action runs it.
+- **Attributes set for the whole keyboard** apply to every key, as they do in FUTO, except on the bottom row and on the shift, delete, space, enter and page keys, which keep their own width. `shiftable: false` keeps a key as it is under Shift (an IPA layout's ɐ is not the lowercase of anything), `moreKeyMode: OnlyExplicit` keeps a popup exactly as written, and `repeatableEnabled` makes a key repeat while held.
+- **Named key codes** such as `key_delete`, `action_left`, `action_undo` and `action_emoji` become the matching keys and tools, in popups too, and a numeric `code:` reads FUTO's numbering, where -5 is delete.
+- **Language letters looked up by name** (`!text/keyspec_nordic_row2_10` and the like) are filled in for the layout's first language. When the other declared languages would have had a different letter, the dialog counts the key as approximated. A whole popup kept in FUTO's own tables (`!text/morekeys_…`) is counted as missing.
+- **A popup entry written `label|output`** keeps its drawn label, and a key's `hint:` becomes its corner hint.
+
+Glide-only letters (`swipeLetter`), per-row heights and the Japanese and Chinese converter layouts are not carried over: their keys type FUTO's own converter codes.
 
 `$contextual` becomes the comma slot, which does the same job from the same signal: `/` in a web address, `@` in an email field.
 
@@ -475,6 +485,10 @@ Colours mostly land. These all have somewhere to go:
 - **The panels.** A clipboard notice's heading and body, the buttons inside a panel, the icon buttons on a panel's header, the rows of the language list, the emoji keys, and the clipboard's dialogs. None of these is a separate colour here, so each lands on the one the keyboard already draws it with.
 - A board background image and a key texture, and how the texture is told to fit its key.
 - **Keys named the 0.5 way.** A newer stylesheet names a key by what it types (`key[output=\`@k3:action/enter\`]`) rather than by its key code, and FlorisBoard's own themes write both. A theme written only the newer way used to come across with no enter key colour at all.
+- **Pictures.** A 0.5 theme points at its pictures as `uri(\`flex:/images/…\`)`, and those come across: the board background, the key texture, and the pictures on the held key, on the long-press bubble and on single keys.
+- **A single key's own look**: its held colours (FlorisBoard's default theme gives enter one), its corner radius, its hint and its bubble colours. Two rules that name the same key are merged rather than one replacing the other.
+- **The held key's label colour**, kept only while it stays readable.
+- **Font weights from thin to black.** 600 and heavier turn bold on; a lighter weight other than 400 becomes the font's weight setting. The hint's weight comes across too.
 - **A font the theme ships with itself.** A `.flex` can carry its own typeface, declared as `@font \`ndot\`` and pointed at with `font-family`. Two of the six themes on the FlorisBoard addon store do exactly that, and for one of them the dot-matrix face *is* the theme. The file is installed as a font add-on of its own, under the name the stylesheet gave it, and the converted theme is set to use it. It then appears in <SettingsPath path="Appearance / Keyboard font" /> like any other installed font, and other themes can use it too.
 
 Colours that follow the wallpaper are read too. A FlorisBoard theme may name a Material You role, such as `dynamic-dark-color(surfaceContainerLow)`, instead of a fixed colour. On Android 12 and later the app resolves those against the same system palette FlorisBoard reads, so a theme written that way arrives with its colours rather than empty. Two of the most-used theme packs are written entirely this way.
