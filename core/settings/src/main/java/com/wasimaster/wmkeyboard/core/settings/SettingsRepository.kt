@@ -2693,6 +2693,15 @@ data class ToolbarBehavior(
      */
     val holdDelayMs: Int = 0,
     /**
+     * How long the toolbar's back arrow is held before the hold takes the
+     * keyboard straight back to the keys (#1906), in ms. 0 waits for
+     * [holdDelayMs] like every other hold on the bar, which is what it did
+     * when the hold came in; a short wait of its own is for someone who
+     * steps back with the phone's Back and wants the arrow's hold at once.
+     * See [backToKeysHoldMs].
+     */
+    val backHoldDelayMs: Int = 0,
+    /**
      * A second row of tools, apart from the pinned ones (#1217): the tools
      * someone wants in reach all the time, cut, copy, paste and the caret
      * moves by default, on a row that does not depend on the toolbar. It
@@ -2818,6 +2827,13 @@ fun autoBottomPaddingDp(gestureBar: Boolean): Int =
 /** [KeyboardSettings.bottomPaddingDp], or [autoBottomPaddingDp] while it is unset. */
 fun KeyboardSettings.bottomPaddingOr(gestureBar: Boolean): Int =
     bottomPaddingDp ?: autoBottomPaddingDp(gestureBar)
+
+/**
+ * The wait before a hold on the toolbar's back arrow goes back to the keys
+ * (#1906): its own [ToolbarBehavior.backHoldDelayMs], or the bar's
+ * [ToolbarBehavior.holdDelayMs] while that is unset. 0 is the system's.
+ */
+fun ToolbarBehavior.backToKeysHoldMs(): Int = if (backHoldDelayMs > 0) backHoldDelayMs else holdDelayMs
 
 /** True while the tools have a row of their own rather than sharing the strip. */
 val ToolbarPlacement.isOwnRow: Boolean
@@ -15492,6 +15508,7 @@ class SettingsRepository(private val context: Context) {
         private val TOOLBAR_ENABLED = booleanPreferencesKey("toolbar_enabled")
         private val TOOLBAR_SWIPE_DOWN_HIDE = booleanPreferencesKey("toolbar_swipe_down_hide")
         private val TOOLBAR_HOLD_DELAY = intPreferencesKey("toolbar_hold_delay")
+        private val TOOLBAR_BACK_HOLD_DELAY = intPreferencesKey("toolbar_back_hold_delay")
         private val TOOLBAR_ONLY_HW_KEYBOARD = booleanPreferencesKey("toolbar_only_hw_keyboard")
 
         // `hw_`, so sync leaves both on the device the keyboard is attached to.
@@ -18636,6 +18653,7 @@ class SettingsRepository(private val context: Context) {
             barToolboxGone = p[TOOLBAR_BAR_TOOLBOX_GONE] ?: defaults.toolbarBehavior.barToolboxGone,
             toolsArrow = p[TOOLBAR_TOOLS_ARROW] ?: defaults.toolbarBehavior.toolsArrow,
             holdDelayMs = p[TOOLBAR_HOLD_DELAY] ?: defaults.toolbarBehavior.holdDelayMs,
+            backHoldDelayMs = p[TOOLBAR_BACK_HOLD_DELAY] ?: defaults.toolbarBehavior.backHoldDelayMs,
             secondRow = p[TOOLBAR_SECOND_ROW] ?: defaults.toolbarBehavior.secondRow,
             // Enum names before plugins could go on it, which decode the same.
             secondRowTools = p[TOOLBAR_SECOND_ROW_TOOLS]?.let(::decodeToolKeys)
@@ -22040,6 +22058,10 @@ class SettingsRepository(private val context: Context) {
     /** 0 follows the system's touch-and-hold delay; see [ToolbarBehavior.holdDelayMs]. */
     suspend fun setToolbarHoldDelayMs(value: Int) =
         editPrefs { it[TOOLBAR_HOLD_DELAY] = value.coerceIn(0, 2000) }
+
+    /** 0 follows [ToolbarBehavior.holdDelayMs]; see [ToolbarBehavior.backHoldDelayMs] (#1906). */
+    suspend fun setToolbarBackHoldDelayMs(value: Int) =
+        editPrefs { it[TOOLBAR_BACK_HOLD_DELAY] = value.coerceIn(0, 2000) }
 
     suspend fun setToolbarSwipeDownHide(value: Boolean) =
         editPrefs { it[TOOLBAR_SWIPE_DOWN_HIDE] = value }

@@ -589,6 +589,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Reorder
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Checklist
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FilterList
 import com.wasimaster.wmkeyboard.core.settings.isOwnRow
+import com.wasimaster.wmkeyboard.core.settings.backToKeysHoldMs
 import com.wasimaster.wmkeyboard.core.settings.stripToolboxSwipes
 import com.wasimaster.wmkeyboard.core.settings.toolbarShowsToolbox
 import com.wasimaster.wmkeyboard.core.settings.stripHidden
@@ -14671,8 +14672,8 @@ private fun ToolsColumn(
             exit = ExitTransition.None,
         ) {
             // A hold goes all the way back to the keys (#1906), after the
-            // toolbar's own Press and hold delay.
-            WithToolHoldDelay(state.settings.toolbarBehavior.holdDelayMs) {
+            // back arrow's hold delay (the toolbar's own unless set).
+            WithToolHoldDelay(state.settings.toolbarBehavior.backToKeysHoldMs()) {
                 ToolCircle(
                     slot = IconSlots.CHROME_PANEL_BACK,
                     description = stringResource(R.string.ime_panel_back_desc),
@@ -14692,7 +14693,7 @@ private fun ToolsColumn(
         }
         if (toolboxSearchShown && !searchAtEnd && !toolboxIsBack) toolboxSearch()
         // As on the bar: while it is the way back, a hold is too (#1906).
-        if (barToolboxShown(state)) WithToolHoldDelay(if (toolboxIsBack) state.settings.toolbarBehavior.holdDelayMs else 0) {
+        if (barToolboxShown(state)) WithToolHoldDelay(if (toolboxIsBack) state.settings.toolbarBehavior.backToKeysHoldMs() else 0) {
             ToolCircle(
                 slot = if (toolboxIsBack) IconSlots.CHROME_PANEL_BACK else IconSlots.CHROME_TOOLBOX,
                 description = toolboxDesc,
@@ -15073,8 +15074,8 @@ private fun RowScope.ToolbarRow(
                     contentAlignment = Alignment.Center,
                 ) {
                     // A hold goes all the way back to the keys (#1906), after
-                    // the toolbar's own Press and hold delay.
-                    WithToolHoldDelay(state.settings.toolbarBehavior.holdDelayMs) {
+                    // the back arrow's hold delay (the toolbar's own unless set).
+                    WithToolHoldDelay(state.settings.toolbarBehavior.backToKeysHoldMs()) {
                         ToolCircle(
                             slot = IconSlots.CHROME_PANEL_BACK,
                             description = stringResource(R.string.ime_panel_back_desc),
@@ -15099,9 +15100,9 @@ private fun RowScope.ToolbarRow(
         // Left out at rest when the strip's own button is the way in (#970).
         // An open tool covers the strip, so the bar keeps it then.
         // While it is the way back, a hold goes back to the keys (#1906),
-        // after the toolbar's own Press and hold delay.
+        // after the back arrow's hold delay (the toolbar's own unless set).
         if (barToolboxShown(state)) Box(cell, contentAlignment = Alignment.Center) {
-            WithToolHoldDelay(if (toolboxIsBack) state.settings.toolbarBehavior.holdDelayMs else 0) {
+            WithToolHoldDelay(if (toolboxIsBack) state.settings.toolbarBehavior.backToKeysHoldMs() else 0) {
                 ToolCircle(
                     // The way back while the toolbox is open (#1251): lit, since
                     // the toolbox is what is open, wearing the back arrow every

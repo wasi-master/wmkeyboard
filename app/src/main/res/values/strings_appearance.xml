@@ -373,8 +373,14 @@
     <string name="appearance_toolbar_drag_subtitle">Press and hold a tool on the toolbar, then drag it to a new place</string>
     <string name="appearance_toolbar_hold_delay_title">Press and hold delay</string>
     <string name="appearance_toolbar_hold_delay_subtitle">How long you hold a tool before the hold counts</string>
-    <string name="appearance_toolbar_hold_delay_info">This sets how long you press a tool on the toolbar or in the toolbox before the press counts as a hold. A hold runs the action you chose under Press and hold on the toolbar on the tool\'s own settings page, opens that settings page, or picks the tool up to move it. Holding the back arrow, which goes straight back to the keys, waits as long. At System, the keyboard uses the touch and hold delay from your phone\'s accessibility settings.</string>
+    <string name="appearance_toolbar_hold_delay_info">This sets how long you press a tool on the toolbar or in the toolbox before the press counts as a hold. A hold runs the action you chose under Press and hold on the toolbar on the tool\'s own settings page, opens that settings page, or picks the tool up to move it. Holding the back arrow, which goes straight back to the keys, waits as long unless Back arrow hold delay is set. At System, the keyboard uses the touch and hold delay from your phone\'s accessibility settings.</string>
     <string name="appearance_toolbar_hold_delay_system">System</string>
+    <string name="appearance_toolbar_back_hold_delay_title">Back arrow hold delay</string>
+    <string name="appearance_toolbar_back_hold_delay_subtitle">How long you hold the back arrow to go straight back to the keys</string>
+    <string name="appearance_toolbar_back_hold_delay_info">Hold the back arrow on the toolbar to close everything that is open and go straight back to the keys. A tap on the arrow goes back one step.
+
+This sets how long that hold takes. At the start of the slider, it is the same as Press and hold delay. A very short time makes the hold almost instant. Then a quick tap can also count as a hold, so use the phone's Back to go back one step.</string>
+    <string name="appearance_toolbar_back_hold_delay_same">Same as Press and hold delay</string>
     <!-- #1525: the bubble over a held tool shows an icon rather than a name. -->
     <string name="appearance_toolbar_hold_icons_title">Icons in hold bubbles</string>
     <string name="appearance_toolbar_hold_icons_subtitle">Show the icon of what a hold or swipe on a tool runs, not its name</string>

@@ -707,6 +707,28 @@ internal fun AppearanceToolbarSettings(
                     default = SettingsDefaults.toolbarBehavior.holdDelayMs.toFloat(),
                 ) { scope.launch { repository.setToolbarHoldDelayMs(toolbarHoldDelayStep(it)) } }
             }
+            // The back arrow's hold, which goes straight back to the keys,
+            // with a wait of its own (#1906): short enough to be all but
+            // instant for someone who steps back with the phone's Back.
+            item(level = SettingLevel.ADVANCED) {
+                val context = LocalContext.current
+                SliderSetting(
+                    R.string.appearance_toolbar_back_hold_delay_title,
+                    subtitle = stringResource(R.string.appearance_toolbar_back_hold_delay_subtitle),
+                    value = settings.watch { it.toolbarBehavior.backHoldDelayMs }.toFloat(),
+                    range = 0f..1000f,
+                    display = {
+                        val ms = backHoldDelayStep(it)
+                        if (ms == 0) {
+                            context.getString(R.string.appearance_toolbar_back_hold_delay_same)
+                        } else {
+                            context.safeString(R.string.keypress_value_ms, ms)
+                        }
+                    },
+                    info = stringResource(R.string.appearance_toolbar_back_hold_delay_info),
+                    default = SettingsDefaults.toolbarBehavior.backHoldDelayMs.toFloat(),
+                ) { scope.launch { repository.setToolbarBackHoldDelayMs(backHoldDelayStep(it)) } }
+            }
             // What the bubble over a held tool shows (#1525): the name, as it
             // always has, or the icon of what the hold runs.
             item(level = SettingLevel.ADVANCED) {
@@ -3480,6 +3502,16 @@ private val DefaultToolbarFit = when {
  */
 private fun toolbarHoldDelayStep(value: Float): Int =
     if (value < 100f) 0 else ((value / 50f).roundToInt() * 50).coerceAtMost(1500)
+
+/**
+ * The back arrow's hold delay a slider position stands for (#1906): 25 ms
+ * steps from 25 ms, with the very start of the track kept for "the same as
+ * Press and hold delay" (0). Unlike the tools' hold, a very short one is
+ * the point: the arrow's tap only steps back one layer, which the phone's
+ * Back does as well.
+ */
+private fun backHoldDelayStep(value: Float): Int =
+    if (value < 20f) 0 else ((value / 25f).roundToInt() * 25).coerceIn(25, 1000)
 
 /** The name of a [BottomRowPreset] in the Bottom row choice. */
 @StringRes
