@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.ime.floating
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +45,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -63,12 +65,15 @@ import com.wasimaster.wmkeyboard.core.accessibility.ScreenPiece
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCopy
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Settings
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Translate
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Visibility
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VisibilityOff
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
+import com.wasimaster.wmkeyboard.core.tools.TranslateClient
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.ui.KeyboardThemeProvider
+import com.wasimaster.wmkeyboard.ime.ui.arrangeTranslateLanguages
 import kotlin.math.ceil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -98,6 +103,9 @@ internal class ScreenTranslateState {
     /** The piece shown whole on a card, with its original. */
     var opened by mutableStateOf<Int?>(null)
 
+    /** The list of languages to translate into is up (Telegram 17733). */
+    var picking by mutableStateOf(false)
+
     /** The part of the screen that was read: what translations may spread over. */
     var area by mutableStateOf(ScreenBox(0, 0, 0, 0))
 
@@ -122,11 +130,18 @@ internal fun ScreenTranslateContent(
     onClose: () -> Unit,
     onCopy: (String) -> Unit,
     onSettings: () -> Unit,
+    onPick: () -> Unit,
+    onLanguage: (String) -> Unit,
+    onPickCancel: () -> Unit,
 ) {
     KeyboardThemeProvider(state.settings) {
         val title = stringResource(R.string.ime_floating_translate_screen_label)
         fun back() {
-            if (state.opened != null) state.opened = null else onClose()
+            when {
+                state.picking -> onPickCancel()
+                state.opened != null -> state.opened = null
+                else -> onClose()
+            }
         }
         Box(Modifier.fillMaxSize().semantics { paneTitle = title }) {
             Box(
@@ -136,7 +151,15 @@ internal fun ScreenTranslateContent(
                     .pointerInput(state) { detectTapGestures(onTap = { back() }) },
             )
             val origin = state.windowOrigin
-            if (origin != null && !state.original) ScreenTranslations(state, origin, onClose)
+            if (origin != null && !state.original && !state.picking) ScreenTranslations(state, origin, onClose)
+            if (state.picking) {
+                LanguageCard(
+                    settings = state.settings,
+                    onPick = onLanguage,
+                    onClose = onPickCancel,
+                    modifier = Modifier.align(Alignment.Center),
+                )
+            }
             state.opened?.let { index ->
                 PieceCard(
                     piece = state.pieces.getOrNull(index),
@@ -146,13 +169,14 @@ internal fun ScreenTranslateContent(
                     modifier = Modifier.align(Alignment.Center),
                 )
             }
-            if (state.opened == null) {
+            if (state.opened == null && !state.picking) {
                 val bottom = with(LocalDensity.current) { state.bottomPx.toDp() }
                 ScreenTranslateBar(
                     state = state,
                     onClose = onClose,
                     onCopy = onCopy,
                     onSettings = onSettings,
+                    onPick = onPick,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(start = 16.dp, end = 16.dp, bottom = bottom + BAR_LIFT_DP.dp),
@@ -172,10 +196,11 @@ internal fun ScreenTranslatePill(
     state: ScreenTranslateState,
     onClose: () -> Unit,
     onSettings: () -> Unit,
+    onPick: () -> Unit,
 ) {
     KeyboardThemeProvider(state.settings) {
         Box(Modifier.padding(BAR_SHADOW_DP.dp)) {
-            ScreenTranslateBar(state, onClose = onClose, onCopy = {}, onSettings = onSettings)
+            ScreenTranslateBar(state, onClose = onClose, onCopy = {}, onSettings = onSettings, onPick = onPick)
         }
     }
 }
@@ -304,6 +329,73 @@ private fun PieceCard(
     }
 }
 
+/**
+ * The languages to translate the screen into, on a card over it (Telegram
+ * 17733): the ones last picked and the ones the keyboard types in first, then
+ * the rest. A pick is the Translate tool's target too, as the tool's own
+ * language chip sets it.
+ */
+@Composable
+private fun LanguageCard(
+    settings: KeyboardSettings,
+    onPick: (String) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(20.dp)
+    val target = settings.translateTargetLang
+    val codes = remember(settings.translateRecentLangs, settings.enabledLanguages) {
+        arrangeTranslateLanguages(
+            codes = TranslateClient.languages.map { it.first },
+            ready = { false },
+            keep = { false },
+            downloadedFirst = false,
+            shortList = false,
+            pinned = settings.translateRecentLangs + settings.enabledLanguages.mapNotNull {
+                TranslateClient.pickerCode(it.id.replace('_', '-'))
+            },
+        )
+    }
+    Column(
+        modifier
+            .padding(24.dp)
+            .widthIn(max = 420.dp)
+            .heightIn(max = 520.dp)
+            .fillMaxWidth()
+            .shadow(8.dp, shape)
+            .clip(shape)
+            .background(colors.surface.copy(alpha = 1f))
+            .border(1.dp, colors.outlineVariant, shape)
+            .pointerInput(Unit) { detectTapGestures { } }
+            .padding(top = 16.dp, bottom = 8.dp),
+    ) {
+        Text(
+            stringResource(R.string.ime_screen_translate_language_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.onSurface,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        )
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            for (code in codes) {
+                val selected = code.equals(target, ignoreCase = true)
+                Text(
+                    TranslateClient.languageName(code),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (selected) colors.primary else colors.onSurface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onPick(code) }
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                )
+            }
+        }
+        TextButton(onClick = onClose, modifier = Modifier.align(Alignment.End).padding(end = 8.dp)) {
+            Text(stringResource(CommonR.string.common_cancel))
+        }
+    }
+}
+
 /** What is happening or went wrong, and once there are translations, what can be done with them. */
 @Composable
 private fun ScreenTranslateBar(
@@ -311,6 +403,7 @@ private fun ScreenTranslateBar(
     onClose: () -> Unit,
     onCopy: (String) -> Unit,
     onSettings: () -> Unit,
+    onPick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -348,6 +441,16 @@ private fun ScreenTranslateBar(
                     .padding(vertical = 8.dp)
                     .semantics { liveRegion = LiveRegionMode.Polite },
             )
+        }
+        // The language it translates into, to change for this screen and the Translate tool alike (Telegram 17733).
+        if (!working && state.pieces.isNotEmpty()) {
+            val target = TranslateClient.languageName(state.settings.translateTargetLang)
+            val change = stringResource(R.string.ime_screen_translate_language_desc, target)
+            TextButton(onClick = onPick, modifier = Modifier.semantics { contentDescription = change }) {
+                Icon(Icons.Outlined.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(target, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         if (state.fixable && !working) {
             BarButton(Icons.Outlined.Settings, stringResource(R.string.ime_screen_translate_settings), onSettings)

@@ -11278,6 +11278,15 @@ open class WMKeyboardService : InputMethodService() {
                 }
 
                 override fun openTranslateSettings() = openToolSettings(ToolbarTool.TRANSLATE)
+
+                // The Translate tool's own target, as its language chip sets it (Telegram 17733).
+                override fun setTarget(code: String) {
+                    vibrate()
+                    serviceScope.launch {
+                        settingsRepository.setTranslateTargetLang(code)
+                        settingsRepository.noteTranslateLanguage(code)
+                    }
+                }
             },
         )
     }

@@ -62,15 +62,23 @@ internal class ScreenTranslation(
         fun copy(text: String)
 
         fun openTranslateSettings()
+
+        /** A language picked on the bar: the Translate tool's target from now on (Telegram 17733). */
+        fun setTarget(code: String)
     }
 
     private var job: Job? = null
+
+    /** What was read off the screen this time, to translate again into another language. */
+    private var lastRead: ScreenPieces? = null
 
     private val overlay = ScreenTranslateOverlay(
         context = context,
         onClosed = ::closed,
         onCopy = { host.copy(it) },
         onSettings = ::openSettings,
+        onPick = ::pick,
+        onLanguage = ::retarget,
     )
 
     val showing: Boolean get() = overlay.showing
@@ -100,6 +108,12 @@ internal class ScreenTranslation(
             say(R.string.ime_screen_translate_nothing)
             return
         }
+        lastRead = read
+        translate(read, settings)
+    }
+
+    /** [read]'s texts translated by [settings], over the screen. */
+    private suspend fun translate(read: ScreenPieces, settings: KeyboardSettings) {
         // Only now: over the app any sooner, the overlay would be in the read's way.
         if (!overlay.cover(read.pieces, takesFocus = !host.keyboardUp)) return
         val translator = ScreenTranslator(
@@ -150,6 +164,23 @@ internal class ScreenTranslation(
         overlay.close()
     }
 
+    /** The language chip: the message's own closing is called off while a language is picked. */
+    private fun pick() {
+        job?.cancel()
+        job = null
+        overlay.pickLanguage(takesFocus = !host.keyboardUp)
+    }
+
+    /** The same screen again, into [code], which the Translate tool keeps as its language too. */
+    private fun retarget(code: String) {
+        val read = lastRead ?: return overlay.close()
+        host.setTarget(code)
+        val settings = host.settings.copy(translateTargetLang = code)
+        overlay.state.settings = settings
+        job?.cancel()
+        job = scope.launch { translate(read, settings) }
+    }
+
     private fun openSettings() {
         overlay.close()
         host.openTranslateSettings()
@@ -158,6 +189,7 @@ internal class ScreenTranslation(
     private fun closed() {
         job?.cancel()
         job = null
+        lastRead = null
         host.changed(false)
     }
 

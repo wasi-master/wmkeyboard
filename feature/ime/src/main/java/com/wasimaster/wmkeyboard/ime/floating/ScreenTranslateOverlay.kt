@@ -47,6 +47,10 @@ internal class ScreenTranslateOverlay(
     private val onClosed: () -> Unit,
     private val onCopy: (String) -> Unit,
     private val onSettings: () -> Unit,
+    /** The language chip on the bar was tapped: the list of languages to translate into goes up. */
+    private val onPick: () -> Unit,
+    /** A language was picked from that list. */
+    private val onLanguage: (String) -> Unit,
 ) {
 
     val state = ScreenTranslateState()
@@ -99,7 +103,37 @@ internal class ScreenTranslateOverlay(
     fun cover(pieces: List<ScreenPiece>, takesFocus: Boolean): Boolean {
         state.pieces = pieces
         state.translations = emptyList()
+        state.picking = false
         state.stage = ScreenTranslateStage.TRANSLATING
+        return fullWindow(takesFocus)
+    }
+
+    /**
+     * The list of languages to translate into, over the screen (Telegram
+     * 17733). From the small bar the whole-screen window comes up for it.
+     */
+    fun pickLanguage(takesFocus: Boolean) {
+        if (view == null) return
+        state.opened = null
+        state.picking = true
+        if (!full && !fullWindow(takesFocus)) close()
+    }
+
+    /** The list put away with nothing picked: back to what was there, the small bar if nothing was translated. */
+    fun cancelPick() {
+        if (!state.picking) return
+        state.picking = false
+        if (state.translations.none { it != null }) {
+            if (state.message != null) {
+                if (!showPill()) close()
+            } else {
+                close()
+            }
+        }
+    }
+
+    /** The whole-screen window, with what [state] holds. */
+    private fun fullWindow(takesFocus: Boolean): Boolean {
         val layout = params(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT).apply {
             gravity = Gravity.TOP or Gravity.START
             title = "WM Keyboard screen translation"
@@ -108,7 +142,17 @@ internal class ScreenTranslateOverlay(
                     WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
             }
         }
-        val content = host { ScreenTranslateContent(state, onClose = ::close, onCopy = onCopy, onSettings = onSettings) }
+        val content = host {
+            ScreenTranslateContent(
+                state,
+                onClose = ::close,
+                onCopy = onCopy,
+                onSettings = onSettings,
+                onPick = onPick,
+                onLanguage = onLanguage,
+                onPickCancel = ::cancelPick,
+            )
+        }
         if (!swap(content, layout)) return false
         full = true
         // Where the window really starts (a cutout can move it), so a place on screen lands where it is.
@@ -152,6 +196,7 @@ internal class ScreenTranslateOverlay(
         state.fixable = false
         state.original = false
         state.opened = null
+        state.picking = false
         state.windowOrigin = null
         onClosed()
     }
@@ -159,7 +204,11 @@ internal class ScreenTranslateOverlay(
     /** Back: the card first, then all of it, the bar on its own included. True when there was something to close. */
     fun back(): Boolean {
         if (view == null) return false
-        if (state.opened != null) state.opened = null else close()
+        when {
+            state.picking -> cancelPick()
+            state.opened != null -> state.opened = null
+            else -> close()
+        }
         return true
     }
 
@@ -170,7 +219,7 @@ internal class ScreenTranslateOverlay(
             y = state.bottomPx + dp(BAR_LIFT_DP - BAR_SHADOW_DP)
             title = "WM Keyboard screen translation bar"
         }
-        val shown = swap(host { ScreenTranslatePill(state, onClose = ::close, onSettings = onSettings) }, layout)
+        val shown = swap(host { ScreenTranslatePill(state, onClose = ::close, onSettings = onSettings, onPick = onPick) }, layout)
         if (shown) full = false
         return shown
     }

@@ -337,6 +337,9 @@
     <string name="ime_screen_translate_original">Show the original</string>
     <string name="ime_screen_translate_show">Show the translation</string>
     <string name="ime_screen_translate_copy">Copy the translation</string>
+    <!-- The language chip on the Translate the screen bar. %1$s is the language it translates into. -->
+    <string name="ime_screen_translate_language_desc">Translating into %1$s. Tap to pick another language</string>
+    <string name="ime_screen_translate_language_title">Translate into</string>
     <!-- What a tap, and a press and hold, on one translation do, for a screen reader. -->
     <string name="ime_screen_translate_whole">Show all of it</string>
     <string name="ime_screen_translate_with_original">Show it with the original</string>
