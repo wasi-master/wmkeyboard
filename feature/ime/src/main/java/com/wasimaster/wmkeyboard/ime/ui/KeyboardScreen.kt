@@ -30948,11 +30948,30 @@ internal fun symbolRowVisible(state: KeyboardUiState): Boolean =
  * music is playing. It goes last, and only when the user has not pinned it
  * themselves, so nothing they *did* pin ever moves — every other tool keeps
  * its slot, and with it its hardware digit.
+ *
+ * With the tools on a row of their own, that row and the strip are on screen
+ * together, and a button the user also put beside the suggestions is drawn
+ * there and left off the row (#1300). Putting it beside the words is the
+ * narrower, later choice; the other way round, the copy beside the words was
+ * the one dropped, and adding a pinned tool there did nothing at all.
  */
-internal fun visibleToolbarTools(state: KeyboardUiState): List<ToolKey> =
-    state.settings.toolbarTools
+internal fun visibleToolbarTools(state: KeyboardUiState): List<ToolKey> {
+    val tools = state.settings.toolbarTools
         .let { if (mediaAutoPinned(state)) it + ToolbarTool.MEDIA_CONTROL.key else it }
         .filter { toolShown(it, state) }
+    if (!state.settings.toolbarBehavior.placement.isOwnRow) return tools
+    val beside = stripShortcutTools(state)
+    val besideCustoms = if (state.settings.emojiToolbar) state.settings.toolbarBehavior.stripCustomButtons else emptyList()
+    if (beside.isEmpty() && besideCustoms.isEmpty()) return tools
+    return tools.filter { key ->
+        val builtin = key.tool
+        when {
+            builtin != null -> builtin !in beside
+            key is ToolKey.Custom -> key.id !in besideCustoms
+            else -> true
+        }
+    }
+}
 
 /**
  * Whether [tool] may be drawn at all: a built-in tool switched on that this
