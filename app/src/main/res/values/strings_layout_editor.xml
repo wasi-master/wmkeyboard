@@ -441,9 +441,14 @@
     <string name="layout_editor_alternate_label_hint">Text or an emoji shown for this entry, such as 🌙. An icon, when there is one, is shown instead</string>
     <string name="layout_editor_action_position_title">Where the actions go</string>
     <string name="layout_editor_action_position_subtitle">Their place among the alternates in the popup</string>
-    <string name="layout_editor_action_position_info">The actions usually go after all the alternates. Put them after a character and they are a short slide from the key, while a plain press and hold still types the first alternate. Put them first and a plain press and hold runs the first action. The actions stay together, in their own order. This needs Choose without lifting, under Key press, Alternate keys.</string>
+    <string name="layout_editor_action_position_info">The actions usually go after all the alternates. Put them after a character and they are a short slide from the key, while a plain press and hold still types the first alternate. Put them first and a plain press and hold runs the first action. The actions stay together, in their own order. The place is counted in the popup as it shows: Show number row takes the digits out of it, so on a key that holds a digit the actions follow the alternate that moved up into its place, and this row counts alternates instead of naming one. This needs Choose without lifting, under Key press, Alternate keys.</string>
     <!-- %1$s is one alternate character of the key, for example ç. -->
     <string name="layout_editor_action_position_after">After %1$s</string>
+    <!-- Used instead when a digit comes before the actions: Show number row takes digits out of the popup, so the place is counted in the popup as it shows. -->
+    <plurals name="layout_editor_action_position_after_count">
+        <item quantity="one">After %d alternate</item>
+        <item quantity="other">After %d alternates</item>
+    </plurals>
     <string name="layout_editor_hold_action_label">Action on press and hold</string>
     <string name="layout_editor_hold_action_hint">Runs as soon as you hold the key, with no popup. A delete or a cursor move repeats while you hold.</string>
     <string name="layout_editor_hold_action_add">Choose an action</string>

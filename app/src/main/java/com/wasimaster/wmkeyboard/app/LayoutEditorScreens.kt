@@ -9438,6 +9438,12 @@ internal fun AlternateColumnsRow(columns: Int, onChange: (Int) -> Unit) {
  * last step is the absence of a position, stored as null, so a key that never
  * touched the row reads exactly as it did. A stored index past the characters
  * means the same thing and shows as last.
+ *
+ * The position is a count of popup entries, and the keyboard takes digits out
+ * of the popup while Show number row is on: a key holding 2 then \ put the
+ * actions after the \ though the row said "After 2" (#1925). So once a digit
+ * is among the characters before the actions, the step counts instead, which
+ * is true with the number row on or off.
  */
 @Composable
 internal fun ActionPositionRow(key: Key, onChange: (Int?) -> Unit) {
@@ -9448,6 +9454,9 @@ internal fun ActionPositionRow(key: Key, onChange: (Int?) -> Unit) {
     val first = stringResource(R.string.keypress_hold_action_position_first)
     val last = stringResource(R.string.keypress_hold_action_position_last)
     val afterTemplate = stringResource(R.string.layout_editor_action_position_after)
+    val afterCounts = (1 until characters.size).associateWith { n ->
+        pluralStringResource(R.plurals.layout_editor_action_position_after_count, n, n)
+    }
     StepperSetting(
         title = R.string.layout_editor_action_position_title,
         subtitle = stringResource(R.string.layout_editor_action_position_subtitle),
@@ -9457,7 +9466,11 @@ internal fun ActionPositionRow(key: Key, onChange: (Int?) -> Unit) {
             when (at) {
                 ACTION_POSITION_LAST -> last
                 0 -> first
-                else -> afterTemplate.format(characters[at - 1])
+                else -> if (characters.take(at).any { it.length == 1 && it[0].isDigit() }) {
+                    afterCounts.getValue(at)
+                } else {
+                    afterTemplate.format(characters[at - 1])
+                }
             }
         },
         info = stringResource(R.string.layout_editor_action_position_info),
