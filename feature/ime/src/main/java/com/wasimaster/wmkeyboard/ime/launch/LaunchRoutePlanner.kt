@@ -50,10 +50,17 @@ object LaunchRoutePlanner {
             RomFamily.MOTOROLA -> add(LaunchRoute.FLOAT_MOTOROLA)
             RomFamily.MEIZU -> add(LaunchRoute.FLOAT_MEIZU)
             RomFamily.NUBIA -> add(LaunchRoute.FLOAT_NUBIA)
-            // XOS and HiOS float apps, but the way in is not published: the
-            // plain freeform mode is the guess, and calibration only keeps it
+            // XOS and HiOS float apps in a multi-window display area of their
+            // own ("Thunderback"): the shell arms the package, then the launch
+            // lands there. The arm is a binder call by transaction number,
+            // which is only known for XOS on Android 16 (Telegram 17662), so
+            // it is offered there alone. Without the shell, or on another
+            // Android, freeform stays the guess, and calibration only keeps it
             // where the probe's window really came up small.
-            RomFamily.TRANSSION -> add(LaunchRoute.FLOAT_FREEFORM)
+            RomFamily.TRANSSION -> {
+                if (t.shell && t.sdk == SDK_16) add(LaunchRoute.FLOAT_TRANSSION)
+                add(LaunchRoute.FLOAT_FREEFORM)
+            }
             RomFamily.CHROMEOS -> add(LaunchRoute.FLOAT_FREEFORM)
             RomFamily.AOSP -> if (freeformLike) add(LaunchRoute.FLOAT_FREEFORM)
         }

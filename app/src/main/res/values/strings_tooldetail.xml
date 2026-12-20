@@ -1389,6 +1389,7 @@
     <string name="tooldetail_launcher_route_motorola">Motorola floating window</string>
     <string name="tooldetail_launcher_route_xiaomi">Xiaomi small window</string>
     <string name="tooldetail_launcher_route_nubia">Nubia floating window</string>
+    <string name="tooldetail_launcher_route_transsion">XOS floating window</string>
     <string name="tooldetail_launcher_route_desktop">desktop window</string>
     <string name="tooldetail_launcher_route_shell">through Shizuku or root</string>
     <string name="tooldetail_launcher_route_emulated">emulated window (experimental)</string>

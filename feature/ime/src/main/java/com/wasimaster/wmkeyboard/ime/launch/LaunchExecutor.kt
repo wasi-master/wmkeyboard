@@ -65,6 +65,8 @@ class LaunchExecutor(private val context: Context) {
         if (route == null) return fallBack(target)
         val ok = when (route) {
             LaunchRoute.FLOAT_SHELL -> shellFloat(target, userId, traits)
+            // The arm has no per-user form wired up: a work app opens normally.
+            LaunchRoute.FLOAT_TRANSSION -> userId == null && transsionFloat(target)
             LaunchRoute.FLOAT_EMULATED -> EmulatedWindows.open(context, target.component ?: return fallBack(target), userId)
             // No options means the route's pieces are gone (the MIUI factory
             // hidden): open normally and say so, not full screen as if floating.
@@ -177,6 +179,12 @@ class LaunchExecutor(private val context: Context) {
             Kind.FLOATING -> LaunchRoutePlanner.floating(traits, emulatedAllowed = false)
             Kind.SPLIT -> LaunchRoutePlanner.split(traits)
         }
+        // XOS will not arm a package that already owns the foreground task,
+        // and the probe is the keyboard's own package, so the probe cannot
+        // pass along this route even where it works (X6870, Telegram 17662).
+        // Real launches arm someone else's package and do float; one the
+        // system refuses opens normally.
+        if (kind == Kind.FLOATING && LaunchRoute.FLOAT_TRANSSION in candidates) return LaunchRoute.FLOAT_TRANSSION
         for (route in candidates) {
             RouteProbe.arm()
             val passed = try {
@@ -229,6 +237,59 @@ class LaunchExecutor(private val context: Context) {
         val b = LaunchOptions.floatingBounds(context)
         ShellAccess.exec(context, "am task resize $task ${b.left} ${b.top} ${b.right} ${b.bottom}")
         return true
+    }
+
+    /**
+     * XOS and HiOS: arm the package for its multi-window display area, then
+     * start it. The arm is a privileged binder call (`setStartInMultiWindow`,
+     * transaction 118 on XOS for Android 16) that only the shell or a
+     * platform-signed app may make, with the arguments XOS's Smart Panel
+     * passes (type 2, direction 0, start type 4). It lapses 1300 ms after it
+     * is set, so the start follows at once, with no `am start` round trip in
+     * between. The framework refuses silently (a package on its own block
+     * list, the keyguard, an arm already pending), and the start then opens
+     * the app normally.
+     */
+    private suspend fun transsionFloat(target: Intent): Boolean {
+        val pkg = packageOf(target)?.takeIf { PACKAGE_NAME.matches(it) } ?: return false
+        val command = transsionArm(pkg) ?: return false
+        if (ShellAccess.exec(context, command)?.ok != true) return false
+        return start(target, null)
+    }
+
+    /**
+     * The arm command, stepped to the system uid when the shell runs as root:
+     * XOS takes the call only from a privileged or platform-signed caller, and
+     * uid 0 has no package to check, so it is refused. A Shizuku started by
+     * root hands out uid 0 the same way (X6870). The uid is measured before
+     * the arm, so the measuring cannot eat into its 1300 ms.
+     */
+    private suspend fun transsionArm(pkg: String): String? {
+        val call = "service call activity_task $TRANSSION_ARM_TRANSACTION s16 $pkg i32 2 i32 0 i32 4"
+        return when (measureShellUid()) {
+            0 -> "su 1000 sh -c '$call'"
+            null -> if (ShellAccess.suPresent) "su 1000 sh -c '$call'" else null
+            else -> call
+        }
+    }
+
+    /**
+     * The uid commands run as, asked up to three times: the first command
+     * after a cold start can come back empty while Shizuku's user service
+     * binds, and an unmeasured uid would fall through to the refused uid-0
+     * call on a phone where the route works (X6870).
+     */
+    private suspend fun measureShellUid(): Int? {
+        shellUid?.let { return it }
+        repeat(UID_TRIES) { attempt ->
+            val measured = ShellAccess.exec(context, "id -u")?.output?.trim()?.toIntOrNull()
+            if (measured != null) {
+                shellUid = measured
+                return measured
+            }
+            if (attempt < UID_TRIES - 1) delay(UID_RETRY_MS)
+        }
+        return null
     }
 
     /**
@@ -289,6 +350,18 @@ class LaunchExecutor(private val context: Context) {
     private fun packageOf(intent: Intent): String? = intent.component?.packageName ?: intent.`package`
 
     private companion object {
+        /** The uid shell commands run as, measured once per process; null until the first arm. */
+        @Volatile
+        var shellUid: Int? = null
+
+        /** IActivityTaskManager.setStartInMultiWindow on XOS for Android 16 (Telegram 17662). */
+        const val TRANSSION_ARM_TRANSACTION = 118
+        const val UID_TRIES = 3
+        const val UID_RETRY_MS = 150L
+
+        /** What a package name may hold, checked before one goes into a shell command. */
+        val PACKAGE_NAME = Regex("[A-Za-z0-9_.]+")
+
         const val BETWEEN_PROBES_MS = 400L
         const val SHELL_SETTLE_MS = 700L
 

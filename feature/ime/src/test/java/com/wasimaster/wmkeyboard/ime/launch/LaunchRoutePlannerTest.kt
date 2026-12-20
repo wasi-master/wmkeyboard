@@ -73,6 +73,26 @@ class LaunchRoutePlannerTest {
     }
 
     @Test
+    fun `transsion floats through its own display area when the shell can arm it`() {
+        assertEquals(
+            listOf(LaunchRoute.FLOAT_TRANSSION, LaunchRoute.FLOAT_FREEFORM, LaunchRoute.FLOAT_SHELL),
+            LaunchRoutePlanner.floating(traits(sdk = 36, family = RomFamily.TRANSSION, shell = true), false),
+        )
+    }
+
+    @Test
+    fun `transsion keeps guessing freeform without the shell or on another android`() {
+        assertEquals(
+            listOf(LaunchRoute.FLOAT_FREEFORM),
+            LaunchRoutePlanner.floating(traits(sdk = 36, family = RomFamily.TRANSSION, shell = false), false),
+        )
+        assertEquals(
+            listOf(LaunchRoute.FLOAT_FREEFORM, LaunchRoute.FLOAT_SHELL),
+            LaunchRoutePlanner.floating(traits(sdk = 35, family = RomFamily.TRANSSION, shell = true), false),
+        )
+    }
+
+    @Test
     fun `xiaomi tries the factory before scaled bounds`() {
         assertEquals(
             listOf(LaunchRoute.FLOAT_MIUI_FACTORY, LaunchRoute.FLOAT_MIUI_SCALED),

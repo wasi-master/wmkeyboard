@@ -33,10 +33,12 @@ enum class RomFamily {
     NUBIA,
 
     /**
-     * Transsion's XOS, HiOS and itel OS: Infinix, Tecno and itel. They have a
-     * floating window of their own; how an app asks for it is not published,
-     * so the plain freeform mode is tried and calibration says whether the
-     * window really floated (Telegram 17405, Infinix X6870, XOS on Android 16).
+     * Transsion's XOS, HiOS and itel OS: Infinix, Tecno and itel. Their
+     * floating windows live in a multi-window display area the shell has to
+     * arm per package ([LaunchRoute.FLOAT_TRANSSION], Telegram 17662). Without
+     * the shell the arm is refused, so the plain freeform mode stays the guess
+     * and calibration says whether the window really floated (Telegram 17405,
+     * Infinix X6870, XOS on Android 16).
      */
     TRANSSION,
 

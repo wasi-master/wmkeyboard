@@ -38,6 +38,16 @@ enum class LaunchRoute(val kind: Kind, val needsShell: Boolean = false, val expe
     /** Nubia and RedMagic: the intent identifier their window manager looks for. */
     FLOAT_NUBIA(Kind.FLOATING),
 
+    /**
+     * Transsion XOS, HiOS and itel OS ("Thunderback", Lightning Multi-Window):
+     * the shell arms the target package first, which creates and remembers
+     * the multi-window display area, and the next start of that package lands
+     * in it. The framework takes the call only from a privileged or
+     * platform-signed caller, so this needs the shell (Shizuku or root).
+     * Worked out and tested on an Infinix X6870 by Dyce (Telegram 17662).
+     */
+    FLOAT_TRANSSION(Kind.FLOATING, needsShell = true),
+
     /** Bounds alone, the public API: floats only on a display already in desktop mode. */
     FLOAT_BOUNDS(Kind.FLOATING),
 

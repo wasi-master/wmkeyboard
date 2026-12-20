@@ -112,6 +112,7 @@ internal fun routeLabel(route: LaunchRoute): Int = when (route) {
     LaunchRoute.FLOAT_MOTOROLA -> R.string.tooldetail_launcher_route_motorola
     LaunchRoute.FLOAT_MIUI_FACTORY, LaunchRoute.FLOAT_MIUI_SCALED -> R.string.tooldetail_launcher_route_xiaomi
     LaunchRoute.FLOAT_NUBIA -> R.string.tooldetail_launcher_route_nubia
+    LaunchRoute.FLOAT_TRANSSION -> R.string.tooldetail_launcher_route_transsion
     LaunchRoute.FLOAT_BOUNDS -> R.string.tooldetail_launcher_route_desktop
     LaunchRoute.FLOAT_SHELL, LaunchRoute.SPLIT_SHELL -> R.string.tooldetail_launcher_route_shell
     LaunchRoute.FLOAT_EMULATED -> R.string.tooldetail_launcher_route_emulated
