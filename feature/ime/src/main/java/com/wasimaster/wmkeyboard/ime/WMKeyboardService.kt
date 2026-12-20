@@ -77173,6 +77173,13 @@ open class WMKeyboardService : InputMethodService() {
         val capCharacters = capsModeFlags(currentInputEditorInfo?.inputType ?: 0) and
             InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS != 0
         shiftCapsJob?.cancel()
+        // A field that has stopped answering (see [FieldStallGuard]) answers
+        // every caps question "none" without being asked, which is no answer
+        // at all: taken as one, it disarmed the capital the space or the
+        // strip's pick had just armed, and the next word of a field set to
+        // capitalize every word came out in lower case (#1621). The shift is
+        // left as it is until the field speaks again.
+        if (!caretAfterLetter && !capCharacters && knownCaps == null && stallGuard?.stalled == true) return
         if (!caretAfterLetter && !capCharacters && knownCaps == null && state.script.hasLetterCase &&
             stallGuard?.busy == true
         ) {
@@ -77213,6 +77220,9 @@ open class WMKeyboardService : InputMethodService() {
         val shift = _uiState.value.shiftState
         shiftCapsJob = serviceScope.launch {
             val caps = withContext(Dispatchers.IO) { capsAtCaret(ic, asked) }
+            // Asked of a field that stalled meanwhile, the "none" is the
+            // guard's or the platform's timeout talking, not the field (#1621).
+            if (stallGuard?.stalled == true) return@launch
             if (expectedSelStart == start && expectedSelEnd == end && _uiState.value.shiftState == shift) {
                 refreshShiftForContext(knownCaps = caps, caretMoved = caretMoved)
             }

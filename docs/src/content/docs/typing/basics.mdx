@@ -86,6 +86,8 @@ Sending the message ends it: once Enter sends it, or the app empties the box aft
 
 In 0.6.9, with **Wait for the next key before a space** on, a word after a picked or glided one could start in lower case even with **Capitalize every word** on, since its space was still waiting. Shift now counts that space as already there.
 
+Until 0.6.10 an app that was slow to answer the keyboard, such as a long page in a browser, could also turn Shift back off right after it came on: while the keyboard waits out an app that has stopped answering, it reads every question about capitals as "no capital". It now leaves Shift as it is until the app answers again.
+
 Some apps never say that a field wants capitals, so sentences there start in lower case. **Capitals in every field**, beside it, gives every text field sentence capitals whether the app asked or not. It is off by default. Email addresses, web addresses and passwords still keep their lower case. Search boxes get their capital too; before 0.6.9 the ones an app marks as a filter, such as YouTube's, didn't.
 
 The capitals of names and of words such as NASA, Monday and *I* are a separate thing. They come from [Capitals from the word list](/smart/autocorrect/), under <SettingsPath path="Typing / Automatic corrections / Capitals from the word list" />, and turning automatic capital letters or autocorrect off leaves them on.
