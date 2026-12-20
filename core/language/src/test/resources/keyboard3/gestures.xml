@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written for WM Keyboard's tests in the CLDR keyboard3 format. -->
+<keyboard3 xmlns="https://schemas.unicode.org/cldr/46/keyboard3" locale="en-t-k0-test" conformsTo="46">
+    <info name="Gestures" />
+    <displays>
+        <display keyId="e-circ" display="^" />
+        <display keyId="nbsp" display="⍽" />
+        <display keyId="zwnj" display="ZWNJ" />
+        <displayOptions baseCharacter="x" />
+    </displays>
+    <keys>
+        <import base="cldr" path="46/keys-Zyyy-punctuation.xml" />
+        <key id="shift-key" layerId="shift" width="1.5" />
+        <key id="shift-to-base" layerId="base" width="1.5" />
+        <key id="to-sym" layerId="sym" width="1.5" />
+        <key id="to-base" layerId="base" width="1.5" flickId="to-base-arms" />
+        <key id="bksp" output="@k3:action/backspace" width="1.5" flickId="bksp-arms" />
+        <key id="fwd-del" output="@k3:action/delete" />
+        <key id="sp" output=" " stretch="true" flickId="sp-arms" longPressKeyIds="nbsp" />
+        <key id="enter-q" output="@k3:action/enter" width="1.5" flickId="enter-arms" longPressKeyIds="question" />
+        <key id="float" output="@fl:action/toggle_floating_window" />
+        <key id="nbsp" output="\u{00A0}" />
+        <key id="zwnj" output="\u{200C}" />
+        <key id="e-acute" output="é" />
+        <key id="e-grave" output="è" />
+        <key id="e-circ" output="\u{0302}" />
+        <key id="o-horn" output="\u{031B}" />
+        <key id="sharp" output="ß" />
+        <key id="cap-sharp" output="ẞ" />
+        <key id="e" output="e" longPressKeyIds="e-circ to-sym e-grave" longPressDefaultKeyId="e-acute" />
+        <key id="o" output="o" longPressKeyIds="o-horn" />
+        <key id="a" output="a" flickId="a-arms" />
+        <key id="s" output="s" flickId="s-arms" />
+        <key id="S" output="S" flickId="S-arms" />
+        <key id="swipe" output="" flickId="swipe-arms" />
+    </keys>
+    <flicks>
+        <flick id="a-arms">
+            <flickSegment directions="e" keyId="nbsp" />
+        </flick>
+        <flick id="s-arms">
+            <flickSegment directions="n" keyId="sharp" />
+        </flick>
+        <flick id="S-arms">
+            <flickSegment directions="n" keyId="cap-sharp" />
+        </flick>
+        <flick id="swipe-arms">
+            <flickSegment directions="n" keyId="hyphen" />
+            <flickSegment directions="s" keyId="underscore" />
+        </flick>
+        <flick id="bksp-arms">
+            <flickSegment directions="w" keyId="fwd-del" />
+        </flick>
+        <flick id="sp-arms">
+            <flickSegment directions="n" keyId="zwnj" />
+        </flick>
+        <flick id="enter-arms">
+            <flickSegment directions="n" keyId="bang" />
+        </flick>
+        <flick id="to-base-arms">
+            <flickSegment directions="n" keyId="at" />
+        </flick>
+    </flicks>
+    <layers formId="touch">
+        <layer id="base">
+            <row keys="q w e r t y u i o p" />
+            <row keys="a s d f g h j k l swipe" />
+            <row keys="shift-key z x c v b n m bksp" />
+            <row keys="to-sym comma space period enter-q" />
+        </layer>
+        <layer id="shift">
+            <row keys="Q W E R T Y U I O P" />
+            <row keys="A S D F G H J K L swipe" />
+            <row keys="shift-to-base Z X C V B N M bksp" />
+            <row keys="to-sym comma space period enter-q" />
+        </layer>
+        <layer id="sym">
+            <row keys="1 2 3 4 5 6 7 8 9 0" />
+            <row keys="hash amp float hyphen plus" />
+            <row keys="to-base comma sp period enter-q" />
+        </layer>
+    </layers>
+</keyboard3>

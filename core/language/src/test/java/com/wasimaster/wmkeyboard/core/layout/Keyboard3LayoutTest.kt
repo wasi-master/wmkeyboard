@@ -260,11 +260,81 @@ class Keyboard3LayoutTest {
         )
     }
 
+    // ---- gestures on every kind of key, and their labels ----
+
+    private fun ConvertedLayout.symbols(): List<Key> = layer(LayoutLayer.SYMBOLS.key).rows.flatten()
+
+    @Test
+    fun `a press-and-hold entry draws its key's display and keeps its place among actions`() {
+        val e = converted("gestures.xml").letter("e")
+        assertEquals(listOf("é", "\u0302", "è"), e.longPress)
+        assertEquals("^", e.labelOf("\u0302"))
+        // The layer key the file put second-to-last is a popup action, there.
+        assertEquals(listOf(KeyAction.Symbols), e.actionAlternates.map { it.action })
+        assertEquals(2, e.actionAlternatesAt)
+    }
+
+    @Test
+    fun `a mark with no display sits on the file's base character`() {
+        val o = converted("gestures.xml").letter("o")
+        assertEquals(listOf("\u031B"), o.longPress)
+        assertEquals("x\u031B", o.labelOf("\u031B"))
+    }
+
+    @Test
+    fun `a flick arm draws its key's display`() {
+        val a = converted("gestures.xml").letter("a")
+        val nbsp = checkNotNull(a.flick[FlickDirection.RIGHT])
+        assertEquals("⍽", a.labelOf(nbsp))
+    }
+
+    @Test
+    fun `the shift layer's arms are what the arms type with Shift on`() {
+        val s = converted("gestures.xml").letter("s")
+        assertEquals("ß", s.flick[FlickDirection.UP])
+        assertEquals(mapOf(FlickDirection.UP to "ẞ"), s.flickShift)
+    }
+
+    @Test
+    fun `a key with no output and flicks is swipe-only`() {
+        val swipe = converted("gestures.xml").letters().single { it.isSwipeOnly() }
+        assertEquals(mapOf(FlickDirection.UP to "-", FlickDirection.DOWN to "_"), swipe.flick)
+    }
+
+    @Test
+    fun `backspace keeps its flick to forward delete`() {
+        val bksp = converted("gestures.xml").letters().first { it.action == KeyAction.Delete }
+        assertEquals(KeyAction.ForwardDelete, bksp.flickActions[FlickDirection.LEFT]?.action)
+    }
+
+    @Test
+    fun `space, enter and a layer key keep their flicks and press and hold`() {
+        val symbols = converted("gestures.xml").symbols()
+        val space = symbols.first { it.action == KeyAction.Space }
+        val zwnj = checkNotNull(space.flick[FlickDirection.UP])
+        assertEquals("\u200C", zwnj)
+        assertEquals("ZWNJ", space.labelOf(zwnj))
+        assertEquals(1, space.longPress.size)
+        assertEquals("⍽", space.labelOf(space.longPress.single()))
+        val enter = symbols.first { it.action == KeyAction.Enter }
+        assertEquals("!", enter.flick[FlickDirection.UP])
+        assertEquals(listOf("?"), enter.longPress)
+        val letters = symbols.first { it.action == KeyAction.Letters }
+        assertEquals("@", letters.flick[FlickDirection.UP])
+        assertTrue(letters.hasFlicks())
+    }
+
+    @Test
+    fun `FlorisBoard's floating window action is the floating tool`() {
+        val symbols = converted("gestures.xml").symbols()
+        assertTrue(symbols.any { it.action == KeyAction.Tool(com.wasimaster.wmkeyboard.core.settings.ToolbarTool.FLOATING) })
+    }
+
     // ---- every result is a layout that repair leaves alone ----
 
     @Test
     fun `every fixture converts to a repaired layout`() {
-        for (name in listOf("latin_touch.xml", "layers_transforms.xml", "hardware_iso.xml", "floris_qwertz.xml")) {
+        for (name in listOf("latin_touch.xml", "layers_transforms.xml", "hardware_iso.xml", "floris_qwertz.xml", "gestures.xml")) {
             val c = converted(name)
             assertNotNull(c.layout.layers[LayoutLayer.LETTERS.key])
             assertTrue("$name repairs again", c.layout.repair().repairNotes.isEmpty())

@@ -228,6 +228,7 @@ object DesktopLayouts {
     /**
      * A grid key from [slot]: the plain level drawn and typed, shift as the
      * shift label when it is more than the capital, AltGr on press and hold.
+     * A level that is only a combining mark is drawn on a dotted circle.
      */
     private fun keyOf(slot: Slot, report: Report): Key? {
         val label = slot.base ?: slot.shift ?: return null
@@ -248,8 +249,24 @@ object DesktopLayouts {
                 longPress = alternates,
             )
         }
-        return Key(label = label, shiftLabel = shiftLabel, longPress = alternates)
+        // A key that types a lone mark (an InScript vowel sign, a Vietnamese
+        // tone) draws it on a dotted circle, as its dead keys are drawn, and
+        // types the mark alone.
+        val drawn = onCircle(label)
+        val shiftDrawn = onCircle(shiftLabel)
+        return Key(
+            label = drawn ?: label,
+            output = label.takeIf { drawn != null },
+            shiftLabel = shiftDrawn ?: shiftLabel,
+            shiftText = shiftLabel.takeIf { shiftDrawn != null },
+            longPress = alternates,
+            textLabels = alternates.mapNotNull { text -> onCircle(text)?.let { text to it } }.toMap(),
+        )
     }
+
+    /** [text] on a dotted circle when it is only combining marks; null for anything else. */
+    private fun onCircle(text: String?): String? =
+        text?.takeIf { t -> t.isNotEmpty() && t.all { Character.getType(it).toByte() in MarkTypes } }?.let { "◌$it" }
 
     /**
      * The grid key [letter] is built on: é goes home to e. Null when the

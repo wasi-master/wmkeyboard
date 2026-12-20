@@ -36,10 +36,19 @@ import org.xml.sax.helpers.DefaultHandler
  * - **Keys**: `output` (with `\u{…}` escapes and `${…}` string variables),
  *   `width`, `gap`, `stretch` (the key takes what the row leaves),
  *   `longPressKeyIds` with `longPressDefaultKeyId` first, `multiTapKeyIds` as
- *   this keyboard's multi-tap, and `flickId`.
+ *   this keyboard's multi-tap, and `flickId`. Space, enter, backspace and the
+ *   layer keys keep their flicks and press and hold too, except where the
+ *   letters page's bottom row is replaced by this keyboard's own (see
+ *   [withHouseStructure]): its space, enter and `?123` are the house ones
+ *   there, and keep theirs only on the other pages. A press-and-hold entry
+ *   that switches a layer or runs an action is an action of the popup, in the
+ *   place the file gave it. A key whose output is empty but which has flicks is
+ *   a swipe-only key.
  * - **Flicks**: a segment with one direction becomes that flick arm. A segment
  *   with several directions is a path ("north-east, then south"); arms here go
- *   one way, so those are counted and named in the notes.
+ *   one way, so those are counted and named in the notes. The shift layer's
+ *   arms, where they are more than capitals, are what the arms type with Shift
+ *   on.
  * - **Layers**: the touch layers when the file has any, the set meant for the
  *   narrowest device when it has several. `base` is the letters; a layer that
  *   shifts it (named `shift`, or holding the capitals of the base in the same
@@ -50,7 +59,10 @@ import org.xml.sax.helpers.DefaultHandler
  *   `us`, `jis`, `abnt2`, `ks`) is a computer keyboard, and is folded the way
  *   [DesktopLayouts] folds a `.klc`: shift, AltGr and its shift become the
  *   four levels there. Caps, Ctrl and other modifier layers are counted.
- * - **Displays**: a `display` by key id or by output is the key's label.
+ * - **Displays**: a `display` by key id or by output is the key's label, and
+ *   the label of a press-and-hold entry or flick arm that types it: the entry
+ *   draws its key's display while it types that key's output. Multi-tap has
+ *   no labels here, so its entries draw what they type.
  * - **Imports**: CLDR's implied keys and its punctuation and currency imports
  *   are built in. Another file is read when it came with this one (inside a
  *   FlorisBoard extension); otherwise it is named in the notes.
@@ -801,10 +813,12 @@ object Keyboard3Layouts {
 
         /**
          * A key of this keyboard for [k], or null when it has none here.
-         * [slots] says where each layer went.
+         * [slots] says where each layer went. [gestures] false leaves out its
+         * flicks and press and hold, for a key that is itself an arm or an
+         * entry of another key's.
          */
         @Suppress("CyclomaticComplexMethod", "LongMethod", "ReturnCount")
-        private fun keyFor(k: K3Key, slots: Map<String, Slot>, plans: Map<String, Plan>): Key? {
+        private fun keyFor(k: K3Key, slots: Map<String, Slot>, plans: Map<String, Plan>, gestures: Boolean = true): Key? {
             val width = k.width
             // FlorisBoard's slot for its own function key (emoji or language),
             // which this keyboard's bottom row has already.
@@ -828,7 +842,8 @@ object Keyboard3Layouts {
                     KeyAction.Symbols -> shown ?: SYMBOLS_LABEL
                     else -> shown ?: k.id
                 }
-                return Key(label = label, action = action, width = width)
+                val key = Key(label = label, action = action, width = width)
+                return if (gestures) withGestures(key, k) else key
             }
             val raw = k.output ?: run {
                 report.droppedLabels += k.id
@@ -840,7 +855,10 @@ object Keyboard3Layouts {
                     return null
                 }
                 val label = if (action in IconActions) action.fallbackLabel() else shown ?: action.fallbackLabel()
-                return Key(label = label, action = action, width = width)
+                // A space bar, enter or backspace keeps the flicks and press
+                // and hold the file gives it, as any key here can (#789).
+                val key = Key(label = label, action = action, width = width)
+                return if (gestures) withGestures(key, k) else key
             }
 
             val plan = plans[raw]
@@ -861,6 +879,9 @@ object Keyboard3Layouts {
                 }
                 null -> {
                     if (own.isEmpty()) {
+                        // Nothing to tap, but arms to swipe to: a swipe-only key (#410).
+                        val swipes = if (gestures) withGestures(Key(label = "", width = width), k) else null
+                        if (swipes != null && (swipes.flick.isNotEmpty() || swipes.flickActions.isNotEmpty())) return swipes
                         report.droppedLabels += k.id
                         return null
                     }
@@ -876,31 +897,76 @@ object Keyboard3Layouts {
                 },
             )
 
-            val pressAndHold = buildList {
-                val ids = k.longPressDefault?.let { listOf(it) + (k.longPressKeyIds - it) } ?: k.longPressKeyIds
-                ids.mapNotNull { textOf(it) }.forEach(::add)
-                addAll(extra)
-            }
             val base = Key(
                 label = label,
                 output = output.takeIf { it != label },
                 width = width,
                 multitap = k.multiTapKeyIds.mapNotNull { textOf(it) },
             )
-            val withFlicks = flicksOn(base, k)
+            return if (gestures) withGestures(base, k, extra) else base
+        }
+
+        /**
+         * [key] with the flick arms and press and hold [k] names, [extra]
+         * after its own press and hold, and a label for each of those texts
+         * where the file draws one: a `display` by the entry's key id or by
+         * its output. An entry that switches a layer or runs an action is an
+         * action of the popup, where the file put it among the characters.
+         */
+        private fun withGestures(key: Key, k: K3Key, extra: List<String> = emptyList()): Key {
+            val labels = HashMap<String, String>()
+            val withFlicks = flicksOn(key, k, labels)
             val flickTexts = withFlicks.flick.values.toList()
-            val hold = (pressAndHold.ifEmpty { flickTexts })
-                .map(::normalizeForScript)
-                .filter { it.isNotEmpty() && it != output }
-                .distinct()
+            val tap = (key.output ?: key.label).takeIf { key.action == KeyAction.Text }
+            fun usable(text: String) = text.isNotEmpty() && text != tap
+
+            val chars = mutableListOf<String>()
+            val actions = mutableListOf<KeyAlternate>()
+            var actionsAt: Int? = null
+            val ids = k.longPressDefault?.let { listOf(it) + (k.longPressKeyIds - it) } ?: k.longPressKeyIds
+            for (id in ids) {
+                val text = textOf(id)?.let(::normalizeForScript)
+                if (text != null) {
+                    if (usable(text) && text !in chars) {
+                        chars += text
+                        labelOf(id, text)?.let { labels.putIfAbsent(text, it) }
+                    }
+                    continue
+                }
+                val alternate = actionOf(id) ?: continue
+                if (actionsAt == null) actionsAt = chars.size
+                actions += alternate
+            }
+            extra.map(::normalizeForScript).filter { usable(it) && it !in chars }.distinct().forEach { text ->
+                chars += text
+                labelOf(null, text)?.let { labels.putIfAbsent(text, it) }
+            }
+            val hold = chars.ifEmpty { if (actions.isEmpty()) flickTexts.filter(::usable).distinct() else emptyList() }
                 .take(MAX_HOLD)
-            // A display by output names the texts behind the holds and flicks too.
-            val drawn = (hold + flickTexts).mapNotNull { text ->
-                displayByOutput[nfc(text)]?.let(::normalizeForScript)
-                    ?.takeIf { it.isNotEmpty() && it != text }
-                    ?.let { text to it }
-            }.toMap()
-            return withFlicks.copy(longPress = hold, hideHint = flickTexts.isNotEmpty(), textLabels = drawn)
+            // Backspace's hold repeats here, and keeps nothing else.
+            if (!key.canHoldAlternates()) {
+                return withFlicks.copy(hideHint = flickTexts.isNotEmpty(), textLabels = labels.filterKeys { it in flickTexts })
+            }
+            val shown = (hold + flickTexts).toSet()
+            return withFlicks.copy(
+                longPress = hold,
+                actionAlternates = actions,
+                actionAlternatesAt = actionsAt?.takeIf { it < hold.size },
+                hideHint = flickTexts.isNotEmpty(),
+                textLabels = labels.filterKeys { it in shown },
+            )
+        }
+
+        /**
+         * What a press-and-hold entry or flick arm typing [text] draws, when
+         * that is not [text] itself: the `display` of its key [id], else one by
+         * its output, else a mark on the file's own `baseCharacter` when it
+         * names one other than the dotted circle every popup here uses.
+         */
+        private fun labelOf(id: String?, text: String): String? {
+            val shown = id?.let { displayByKey[it] } ?: displayByOutput[nfc(text)]
+                ?: baseCharacter.takeIf { it != DOTTED_CIRCLE && isMark(text) }?.let { it + text }
+            return shown?.let(::normalizeForScript)?.takeIf { it.isNotEmpty() && it != text }
         }
 
         /** What the key [id] types, for a press-and-hold or multi-tap entry; null for anything else. */
@@ -912,12 +978,24 @@ object Keyboard3Layouts {
             return visible(raw).ifEmpty { null }
         }
 
-        /** [key] with the arms of the flick [k] names. */
-        private fun flicksOn(key: Key, k: K3Key): Key {
+        /** The action the key [id] runs as a popup entry or flick arm, when it is a layer switch or an action key. */
+        private fun actionOf(id: String): KeyAlternate? {
+            val t = keys[id] ?: return null
+            if (t.layerId == null && t.output?.let(::special) == null) return null
+            val armKey = keyFor(t, currentSlots, emptyMap(), gestures = false) ?: return null
+            if (armKey.action == KeyAction.Text || armKey.action == KeyAction.None) return null
+            return KeyAlternate(armKey.action, armKey.label)
+        }
+
+        /** [key] with the arms of the flick [k] names, and their [labels]. */
+        private fun flicksOn(key: Key, k: K3Key, labels: MutableMap<String, String>): Key {
             val segments = k.flickId?.let { flicks[it] } ?: return key
             val text = LinkedHashMap<FlickDirection, String>()
             val actions = LinkedHashMap<FlickDirection, KeyAlternate>()
             val tap = key.output ?: key.label
+            // Text arms work on any key that takes arms at all (#789): Enter's
+            // flick up can type `?`.
+            val armed = key.action == KeyAction.Text || key.takesFlickActions()
             for ((directions, target) in segments) {
                 if (directions.size != 1) {
                     report.flickPathsDropped++
@@ -925,19 +1003,18 @@ object Keyboard3Layouts {
                 }
                 val direction = Directions[directions.single()] ?: continue
                 if (direction in text || direction in actions) continue
-                val t = keys[target] ?: continue
-                val typed = textOf(target)
+                if (keys[target] == null) continue
+                val typed = textOf(target)?.let(::normalizeForScript)
+                val alternate = if (typed == null) actionOf(target) else null
                 when {
-                    typed != null && typed == tap -> Unit
-                    typed != null -> text[direction] = normalizeForScript(typed)
-                    t.layerId != null || t.output?.let(::special) != null -> {
-                        val armKey = keyFor(t, currentSlots, emptyMap()) ?: continue
-                        if (key.takesFlickActions()) {
-                            actions[direction] = KeyAlternate(armKey.action, armKey.label)
-                        } else {
-                            report.gesturesDropped++
-                        }
+                    typed == null && alternate == null -> Unit
+                    typed != null && typed == tap && key.action == KeyAction.Text -> Unit
+                    !armed -> report.gesturesDropped++
+                    typed != null -> {
+                        text[direction] = typed
+                        labelOf(target, typed)?.let { labels.putIfAbsent(typed, it) }
                     }
+                    alternate != null -> actions[direction] = alternate
                 }
             }
             return key.copy(flick = text, flickActions = actions)
@@ -1071,7 +1148,16 @@ object Keyboard3Layouts {
                     if (up.longPress.isNotEmpty() && up.longPress != key.longPress &&
                         up.longPress != key.longPress.map { it.uppercase() }
                     ) {
-                        copy[b] = copy[b].copy(shiftLongPress = up.longPress, textLabels = up.textLabels + key.textLabels)
+                        copy[b] = copy[b].copy(shiftLongPress = up.longPress, textLabels = up.textLabels + copy[b].textLabels)
+                    }
+                    // The shift layer's arms, where they are more than the
+                    // capitals of the base's: what each arm types with Shift on.
+                    val shiftArms = up.flick.filter { (direction, upText) ->
+                        val own = key.flick[direction]
+                        own != null && upText != own && upText != own.uppercase()
+                    }
+                    if (shiftArms.isNotEmpty()) {
+                        copy[b] = copy[b].copy(flickShift = shiftArms, textLabels = up.textLabels + copy[b].textLabels)
                     }
                 }
                 copy
@@ -1328,6 +1414,10 @@ object Keyboard3Layouts {
         "show_media_panel" to KeyAction.Emoji,
         "show_text_panel" to KeyAction.Letters,
         "external_voice_input" to KeyAction.Tool(ToolbarTool.VOICE),
+        "toggle_floating_window" to KeyAction.Tool(ToolbarTool.FLOATING),
+        "toggle_compact_layout" to KeyAction.Tool(ToolbarTool.ONE_HANDED),
+        "toggle_resize_mode" to KeyAction.Tool(ToolbarTool.RESIZE),
+        "toggle_autocorrect" to KeyAction.Tool(ToolbarTool.AUTOCORRECT),
         "noop_spacer" to KeyAction.None,
     )
 

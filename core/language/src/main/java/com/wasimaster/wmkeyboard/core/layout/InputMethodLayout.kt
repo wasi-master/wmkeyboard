@@ -80,7 +80,8 @@ object InputMethodLayouts {
      * method reads them. [labels] puts the method's own caps on the keys (a
      * Cangjie radical on `a`), and [shifted] adds a shift key whose capitals are
      * keys of their own, which ITRANS and InScript need and a code table does
-     * not. [langId] is blank until the import screen has asked.
+     * not; a cap [labels] names for a capital is drawn on the key with Shift on.
+     * [langId] is blank until the import screen has asked.
      */
     fun build(
         id: String,
@@ -96,10 +97,15 @@ object InputMethodLayouts {
 
         fun key(c: Char): Key {
             val label = labels[c]?.takeIf { it.isNotBlank() } ?: c.toString()
+            val up = if (shifted) UsShift[c] ?: c.uppercaseChar() else null
+            // The method's own cap for the shifted key too, when it names one
+            // (a case-keeping table's `A`), drawn while Shift types the key.
+            val upLabel = up?.let { labels[it] }?.takeIf { it.isNotBlank() && it != up.toString() }
             return Key(
                 label = label,
                 output = c.toString(),
-                shiftLabel = if (shifted) (UsShift[c] ?: c.uppercaseChar()).toString() else null,
+                shiftLabel = upLabel ?: up?.toString(),
+                shiftText = up?.toString()?.takeIf { upLabel != null },
             )
         }
 

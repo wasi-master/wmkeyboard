@@ -104,6 +104,28 @@ class DesktopLayoutTest {
     }
 
     @Test
+    fun `a key that types a lone mark draws it on a dotted circle`() {
+        val inscriptish = """
+            |default xkb_symbols "basic" {
+            |    include "us(basic)"
+            |    name[Group1] = "Marks";
+            |    key <AC01> { [ U093F, U0940 ] };
+            |    key <AC02> { [ U0938, U0936, U094D ] };
+            |};
+        """.trimMargin()
+        val converted = DesktopLayouts.convertAll(inscriptish, "in").single()
+        val i = converted.key("\u093F")
+        assertEquals("◌\u093F", i.label)
+        assertEquals("◌\u0940", i.shiftLabel)
+        assertEquals("\u0940", i.shiftText)
+        // AltGr's virama is on hold, and its corner draws it on the circle too.
+        val sa = converted.key("\u0938")
+        assertEquals("\u0938", sa.label)
+        assertTrue("\u094D" in sa.longPress)
+        assertEquals("◌\u094D", sa.labelOf("\u094D"))
+    }
+
+    @Test
     fun `text that is no desktop layout converts to nothing`() {
         assertFalse(DesktopLayouts.looksLikeDesktopLayout("""{"rows": [["a"]]}"""))
         assertTrue(DesktopLayouts.convertAll("hello", "x.txt").isEmpty())
