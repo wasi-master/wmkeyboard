@@ -92,7 +92,8 @@
               },
               "longPress": [
                 "𑆞"
-              ]
+              ],
+              "hint": "dd ddh"
             },
             {
               "label": "⌫",

@@ -660,7 +660,18 @@
               "action": {
                 "type": "space"
               },
-              "width": 5.55
+              "width": 5.55,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "U_00A0",
+                    "text": " "
+                  },
+                  "label": "[nbsp]"
+                }
+              ]
             },
             {
               "label": "⏎",

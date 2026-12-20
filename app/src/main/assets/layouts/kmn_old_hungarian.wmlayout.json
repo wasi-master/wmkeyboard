@@ -411,7 +411,8 @@
                 "⁏",
                 ",",
                 "…"
-              ]
+              ],
+              "hint": "⹁"
             },
             {
               "label": ".",
@@ -436,7 +437,8 @@
                 "-",
                 "_",
                 "*"
-              ]
+              ],
+              "hint": "."
             }
           ],
           [
@@ -489,7 +491,97 @@
               "label": "=\\<",
               "action": {
                 "type": "none"
-              }
+              },
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "U_10CC3"
+                  },
+                  "label": "𐳃"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "U_10CE1"
+                  },
+                  "label": "𐳡"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "U_10CE7"
+                  },
+                  "label": "𐳧"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "U_10CE9"
+                  },
+                  "label": "𐳩"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "U_10CC8"
+                  },
+                  "label": "𐳈"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "U_10CCA"
+                  },
+                  "label": "𐳊"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "U_10CE3"
+                  },
+                  "label": "𐳣"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "U_10CF1"
+                  },
+                  "label": "𐳱"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "U_10CF2"
+                  },
+                  "label": "𐳲"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "U_10CD5"
+                  },
+                  "label": "𐳕"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "U_10CC5"
+                  },
+                  "label": "𐳅"
+                }
+              ]
             },
             {
               "label": "⌫",
@@ -928,7 +1020,8 @@
                 "‼",
                 "⹂",
                 "‟"
-              ]
+              ],
+              "hint": "⸮"
             },
             {
               "label": "⹁",
@@ -964,7 +1057,8 @@
                 "⁏",
                 ",",
                 "…"
-              ]
+              ],
+              "hint": "⹁"
             },
             {
               "label": ".",
@@ -992,7 +1086,8 @@
                 "-",
                 "_",
                 "*"
-              ]
+              ],
+              "hint": "."
             }
           ],
           [
@@ -1047,7 +1142,108 @@
               "label": "=\\<",
               "action": {
                 "type": "none"
-              }
+              },
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 16,
+                    "id": "U_10C83"
+                  },
+                  "label": "𐲃"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 16,
+                    "id": "U_10CA1"
+                  },
+                  "label": "𐲡"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 16,
+                    "id": "U_10CA7"
+                  },
+                  "label": "𐲧"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 16,
+                    "id": "U_10CA9"
+                  },
+                  "label": "𐲩"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 16,
+                    "id": "U_10C88"
+                  },
+                  "label": "𐲈"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 16,
+                    "id": "U_10C8A"
+                  },
+                  "label": "𐲊"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 16,
+                    "id": "U_10CA3"
+                  },
+                  "label": "𐲣"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 16,
+                    "id": "U_10CB1"
+                  },
+                  "label": "𐲱"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 16,
+                    "id": "U_10CB2"
+                  },
+                  "label": "𐲲"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 16,
+                    "id": "U_10C95"
+                  },
+                  "label": "𐲕"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 16,
+                    "id": "U_10C85"
+                  },
+                  "label": "𐲅"
+                }
+              ]
             },
             {
               "label": "⌫",
@@ -1359,7 +1555,8 @@
               },
               "longPress": [
                 "⹁"
-              ]
+              ],
+              "hint": ","
             },
             {
               "label": "⁏",
@@ -1958,7 +2155,8 @@
                 "‼",
                 "⹂",
                 "‟"
-              ]
+              ],
+              "hint": "⸮"
             },
             {
               "label": "⹁",
@@ -1996,7 +2194,8 @@
                 "⁏",
                 ",",
                 "…"
-              ]
+              ],
+              "hint": "⹁"
             },
             {
               "label": ".",
@@ -2028,7 +2227,8 @@
                 "-",
                 "_",
                 "*"
-              ]
+              ],
+              "hint": "."
             }
           ],
           [
@@ -2083,7 +2283,108 @@
               "label": "=\\<",
               "action": {
                 "type": "none"
-              }
+              },
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 256,
+                    "id": "U_10C83"
+                  },
+                  "label": "𐲃"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 256,
+                    "id": "U_10CA1"
+                  },
+                  "label": "𐲡"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 256,
+                    "id": "U_10CA7"
+                  },
+                  "label": "𐲧"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 256,
+                    "id": "U_10CA9"
+                  },
+                  "label": "𐲩"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 256,
+                    "id": "U_10C88"
+                  },
+                  "label": "𐲈"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 256,
+                    "id": "U_10C8A"
+                  },
+                  "label": "𐲊"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 256,
+                    "id": "U_10CA3"
+                  },
+                  "label": "𐲣"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 256,
+                    "id": "U_10CB1"
+                  },
+                  "label": "𐲱"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 256,
+                    "id": "U_10CB2"
+                  },
+                  "label": "𐲲"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 256,
+                    "id": "U_10C95"
+                  },
+                  "label": "𐲕"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 256,
+                    "id": "U_10C85"
+                  },
+                  "label": "𐲅"
+                }
+              ]
             },
             {
               "label": "⌫",

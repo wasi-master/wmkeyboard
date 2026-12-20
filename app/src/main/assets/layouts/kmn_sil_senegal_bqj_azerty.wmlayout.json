@@ -366,7 +366,27 @@
               "action": {
                 "type": "space"
               },
-              "width": 3.9
+              "width": 3.9,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "letters",
+                    "id": "T_NBSP"
+                  },
+                  "label": "≈"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "letters",
+                    "id": "T_NNBSP"
+                  },
+                  "label": "≠"
+                }
+              ]
             },
             {
               "label": "cv",
@@ -1071,7 +1091,25 @@
               "action": {
                 "type": "space"
               },
-              "width": 3.9
+              "width": 3.9,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "T_NBSP"
+                  },
+                  "label": "≈"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "T_NNBSP"
+                  },
+                  "label": "≠"
+                }
+              ]
             },
             {
               "label": "cv",

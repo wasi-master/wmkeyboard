@@ -123,7 +123,8 @@
               },
               "longPress": [
                 "f"
-              ]
+              ],
+              "hint": "f"
             },
             {
               "label": "g",
@@ -203,7 +204,8 @@
               },
               "longPress": [
                 "c"
-              ]
+              ],
+              "hint": "c"
             },
             {
               "label": "v",
@@ -451,7 +453,8 @@
               },
               "longPress": [
                 "F"
-              ]
+              ],
+              "hint": "F"
             },
             {
               "label": "G",
@@ -540,7 +543,8 @@
               },
               "longPress": [
                 "C"
-              ]
+              ],
+              "hint": "C"
             },
             {
               "label": "V",

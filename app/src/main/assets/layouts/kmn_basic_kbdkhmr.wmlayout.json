@@ -385,9 +385,21 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:leftctrl"
+                "nextLayer": "k:leftctrl",
+                "longPress": [
+                  {
+                    "nextLayer": "k:rightalt"
+                  },
+                  {
+                    "nextLayer": "k:rightalt-shift"
+                  }
+                ]
               },
-              "width": 1.3
+              "width": 1.3,
+              "longPress": [
+                "rightalt",
+                "rightalt-shift"
+              ]
             },
             {
               "label": "🌐",
@@ -839,7 +851,25 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt"
+                  },
+                  "label": "rightalt"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt-shift"
+                  },
+                  "label": "rightalt-shift"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -1291,7 +1321,25 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:leftctrl"
+                  },
+                  "label": "leftctrl"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt-shift"
+                  },
+                  "label": "rightalt-shift"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -1743,9 +1791,21 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:leftctrl"
+                "nextLayer": "k:leftctrl",
+                "longPress": [
+                  {
+                    "nextLayer": "k:rightalt"
+                  },
+                  {
+                    "nextLayer": "k:rightalt-shift"
+                  }
+                ]
               },
-              "width": 1.3
+              "width": 1.3,
+              "longPress": [
+                "rightalt",
+                "rightalt-shift"
+              ]
             },
             {
               "label": "🌐",
@@ -2197,7 +2257,25 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:leftctrl"
+                  },
+                  "label": "leftctrl"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt"
+                  },
+                  "label": "rightalt"
+                }
+              ]
             },
             {
               "label": "🌐",

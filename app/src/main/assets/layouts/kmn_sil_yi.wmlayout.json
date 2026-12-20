@@ -123,7 +123,18 @@
               "label": "#.?",
               "action": {
                 "type": "symbols"
-              }
+              },
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:radicals",
+                    "id": "T_RAD"
+                  },
+                  "label": "꒐꒑꒒"
+                }
+              ]
             },
             {
               "label": "",
@@ -855,12 +866,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -868,6 +875,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -1289,12 +1300,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -1302,6 +1309,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -1719,12 +1730,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -1732,6 +1739,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -2151,12 +2162,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -2164,6 +2171,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -2578,12 +2589,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -2591,6 +2598,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -3007,12 +3018,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -3020,6 +3027,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -3438,12 +3449,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -3451,6 +3458,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -3859,12 +3870,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -3872,6 +3879,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -4289,12 +4300,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -4302,6 +4309,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -4715,12 +4726,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -4728,6 +4735,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -5143,12 +5154,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -5156,6 +5163,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -5570,12 +5581,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -5583,6 +5590,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -5993,12 +6004,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -6006,6 +6013,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -6414,12 +6425,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -6427,6 +6434,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -6840,12 +6851,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -6853,6 +6860,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -7272,12 +7283,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -7285,6 +7292,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -7707,12 +7718,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -7720,6 +7727,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -8137,12 +8148,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -8150,6 +8157,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -8565,12 +8576,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -8578,6 +8585,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -8993,12 +9004,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -9006,6 +9013,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -9415,12 +9426,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -9428,6 +9435,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -9838,12 +9849,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -9851,6 +9858,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -10255,12 +10266,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -10268,6 +10275,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -10673,12 +10684,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -10686,6 +10693,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -11087,12 +11098,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -11100,6 +11107,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -11520,12 +11531,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -11533,6 +11540,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -11954,12 +11965,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -11967,6 +11974,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -12383,12 +12394,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -12396,6 +12403,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -12811,12 +12822,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -12824,6 +12831,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -13244,12 +13255,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -13257,6 +13264,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -13672,12 +13683,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -13685,6 +13692,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -14099,12 +14110,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -14112,6 +14119,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -14526,12 +14537,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -14539,6 +14546,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -14950,12 +14961,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -14963,6 +14970,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -15373,12 +15384,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -15386,6 +15393,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -15800,12 +15811,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -15813,6 +15820,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -16226,12 +16237,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -16239,6 +16246,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -16654,12 +16665,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -16667,6 +16674,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -17082,12 +17093,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -17095,6 +17102,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -17507,12 +17518,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -17520,6 +17527,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -17932,12 +17943,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -17945,6 +17952,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -18351,12 +18362,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -18364,6 +18371,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -18771,12 +18782,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -18784,6 +18791,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -19199,12 +19210,8 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
@@ -19212,6 +19219,10 @@
         "keymanFrames": {
           "K_ENTER": {
             "vkey": 13,
+            "nextLayer": "letters"
+          },
+          "K_BKSP": {
+            "vkey": 8,
             "nextLayer": "letters"
           }
         }
@@ -19567,6 +19578,7 @@
               "longPress": [
                 "*"
               ],
+              "hint": "*",
               "multitap": [
                 "*"
               ]
@@ -19645,6 +19657,7 @@
                 "／",
                 "｜"
               ],
+              "hint": "•",
               "multitap": [
                 "|",
                 "／",
@@ -19831,6 +19844,7 @@
                 "꒚",
                 "꒛"
               ],
+              "hint": "꒚꒛",
               "multitap": [
                 "꒚",
                 "꒛"
@@ -19870,6 +19884,7 @@
                 "꒥",
                 "꒦"
               ],
+              "hint": "꒤꒥꒦",
               "multitap": [
                 "꒤",
                 "꒥",
@@ -19903,6 +19918,7 @@
                 "꒪",
                 "꒫"
               ],
+              "hint": "꒪꒫",
               "multitap": [
                 "꒪",
                 "꒫"
@@ -19949,6 +19965,7 @@
                 "꒺",
                 "꒻"
               ],
+              "hint": "꒸꒹꒺꒻",
               "multitap": [
                 "꒸",
                 "꒹",
@@ -19983,6 +20000,7 @@
                 "꓄",
                 "꓅"
               ],
+              "hint": "꓄꓅",
               "multitap": [
                 "꓄",
                 "꓅"
@@ -20049,6 +20067,7 @@
                 "꒑",
                 "꒒"
               ],
+              "hint": "꒑꒒",
               "multitap": [
                 "꒑",
                 "꒒"
@@ -20096,6 +20115,7 @@
                 "꒝",
                 "꒞"
               ],
+              "hint": "꒜꒝꒞",
               "multitap": [
                 "꒜",
                 "꒝",
@@ -20151,6 +20171,7 @@
                 "꒮",
                 "꒯"
               ],
+              "hint": "꒬꒭꒮꒯",
               "multitap": [
                 "꒬",
                 "꒭",
@@ -20185,6 +20206,7 @@
                 "꒼",
                 "꒽"
               ],
+              "hint": "꒼꒽",
               "multitap": [
                 "꒼",
                 "꒽"
@@ -20265,6 +20287,7 @@
                 "꒗",
                 "꒘"
               ],
+              "hint": "꒗꒘",
               "multitap": [
                 "꒗",
                 "꒘"
@@ -20297,6 +20320,7 @@
                 "꒟",
                 "꒠"
               ],
+              "hint": "꒟꒠",
               "multitap": [
                 "꒟",
                 "꒠"
@@ -20344,6 +20368,7 @@
                 "꒱",
                 "꒲"
               ],
+              "hint": "꒰꒱꒲",
               "multitap": [
                 "꒰",
                 "꒱",
@@ -20377,6 +20402,7 @@
                 "꒾",
                 "꒿"
               ],
+              "hint": "꒾꒿",
               "multitap": [
                 "꒾",
                 "꒿"
@@ -20470,6 +20496,7 @@
                 "꒢",
                 "꒣"
               ],
+              "hint": "꒡꒢꒣",
               "multitap": [
                 "꒡",
                 "꒢",
@@ -20532,6 +20559,7 @@
                 "꒶",
                 "꒷"
               ],
+              "hint": "꒳꒴꒵꒶꒷",
               "multitap": [
                 "꒳",
                 "꒴",
@@ -20581,6 +20609,7 @@
                 "꓂",
                 "꓃"
               ],
+              "hint": "꓀꓁꓂꓃",
               "multitap": [
                 "꓀",
                 "꓁",
@@ -20614,16 +20643,18 @@
             },
             {
               "label": "⌫",
-              "output": "",
               "action": {
-                "type": "keyman_key",
-                "vkey": 0,
-                "nextLayer": "letters",
-                "id": "T_BKSP"
+                "type": "delete"
               }
             }
           ]
-        ]
+        ],
+        "keymanFrames": {
+          "K_BKSP": {
+            "vkey": 8,
+            "nextLayer": "letters"
+          }
+        }
       }
     },
     "keyman": {

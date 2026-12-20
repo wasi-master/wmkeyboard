@@ -351,9 +351,21 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:alt"
+                "nextLayer": "k:alt",
+                "longPress": [
+                  {
+                    "nextLayer": "k:alt"
+                  },
+                  {
+                    "nextLayer": "k:shift-alt"
+                  }
+                ]
               },
-              "width": 1.58
+              "width": 1.58,
+              "longPress": [
+                "alt",
+                "shift-alt"
+              ]
             },
             {
               "label": "🌐",
@@ -782,9 +794,21 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:alt"
+                "nextLayer": "k:alt",
+                "longPress": [
+                  {
+                    "nextLayer": "k:alt"
+                  },
+                  {
+                    "nextLayer": "k:shift-alt"
+                  }
+                ]
               },
-              "width": 1.58
+              "width": 1.58,
+              "longPress": [
+                "alt",
+                "shift-alt"
+              ]
             },
             {
               "label": "🌐",
@@ -1215,7 +1239,17 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.58
+              "width": 1.58,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:shift-alt"
+                  },
+                  "label": "shift-alt"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -1646,7 +1680,17 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.58
+              "width": 1.58,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:alt"
+                  },
+                  "label": "alt"
+                }
+              ]
             },
             {
               "label": "🌐",

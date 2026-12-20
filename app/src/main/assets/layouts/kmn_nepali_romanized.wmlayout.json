@@ -28,6 +28,7 @@
               "longPress": [
                 "ठ"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "ठ"
               }
@@ -51,6 +52,7 @@
               "longPress": [
                 "औ"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "औ"
               }
@@ -74,6 +76,12 @@
                 "flick": {
                   "up": {
                     "id": "U_0948"
+                  },
+                  "down_left": {
+                    "id": "U_090F"
+                  },
+                  "down_right": {
+                    "id": "U_0910"
                   }
                 }
               },
@@ -82,8 +90,11 @@
                 "ए",
                 "ऐ"
               ],
+              "hideHint": true,
               "flick": {
-                "up": "ै"
+                "up": "ै",
+                "down_left": "ए",
+                "down_right": "ऐ"
               }
             },
             {
@@ -117,6 +128,12 @@
                   },
                   "down": {
                     "id": "T_EYELASH_HALF_RRA"
+                  },
+                  "down_left": {
+                    "id": "U_090B"
+                  },
+                  "down_right": {
+                    "id": "U_0960"
                   }
                 }
               },
@@ -128,9 +145,12 @@
                 "ॠ",
                 "ऱ"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "ृ",
-                "down": "ऱ्‍"
+                "down": "ऱ्‍",
+                "down_left": "ऋ",
+                "down_right": "ॠ"
               }
             },
             {
@@ -149,6 +169,12 @@
                 "flick": {
                   "up": {
                     "id": "U_0925"
+                  },
+                  "down_left": {
+                    "id": "U_091F"
+                  },
+                  "down_right": {
+                    "id": "U_0920"
                   }
                 }
               },
@@ -156,8 +182,11 @@
                 "थ",
                 "त्र"
               ],
+              "hideHint": true,
               "flick": {
-                "up": "थ"
+                "up": "थ",
+                "down_left": "ट",
+                "down_right": "ठ"
               }
             },
             {
@@ -179,6 +208,7 @@
               "longPress": [
                 "ञ"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "ञ"
               }
@@ -202,6 +232,12 @@
                 "flick": {
                   "up": {
                     "id": "U_0942"
+                  },
+                  "down_left": {
+                    "id": "U_0909"
+                  },
+                  "down_right": {
+                    "id": "U_090A"
                   }
                 }
               },
@@ -210,8 +246,11 @@
                 "उ",
                 "ऊ"
               ],
+              "hideHint": true,
               "flick": {
-                "up": "ू"
+                "up": "ू",
+                "down_left": "उ",
+                "down_right": "ऊ"
               }
             },
             {
@@ -233,6 +272,12 @@
                 "flick": {
                   "up": {
                     "id": "U_0940"
+                  },
+                  "down_left": {
+                    "id": "U_0907"
+                  },
+                  "down_right": {
+                    "id": "U_0908"
                   }
                 }
               },
@@ -241,8 +286,11 @@
                 "इ",
                 "ई"
               ],
+              "hideHint": true,
               "flick": {
-                "up": "ी"
+                "up": "ी",
+                "down_left": "इ",
+                "down_right": "ई"
               }
             },
             {
@@ -271,6 +319,7 @@
                 "ओ",
                 "ॐ"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "ओ",
                 "down": "ॐ"
@@ -318,6 +367,7 @@
                 "आ",
                 "अ"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "आ",
                 "down": "अ"
@@ -349,6 +399,7 @@
                 "श",
                 "ष"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "श",
                 "down": "ष"
@@ -373,6 +424,12 @@
                 "flick": {
                   "up": {
                     "id": "U_0927"
+                  },
+                  "down_left": {
+                    "id": "U_0921"
+                  },
+                  "down_right": {
+                    "id": "U_0922"
                   }
                 }
               },
@@ -381,8 +438,11 @@
                 "ड",
                 "ढ"
               ],
+              "hideHint": true,
               "flick": {
-                "up": "ध"
+                "up": "ध",
+                "down_left": "ड",
+                "down_right": "ढ"
               }
             },
             {
@@ -419,6 +479,7 @@
                 "घ",
                 "ज्ञ"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "घ",
                 "down": "ज्ञ"
@@ -450,6 +511,7 @@
               "longPress": [
                 "झ"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "झ"
               }
@@ -473,6 +535,7 @@
               "longPress": [
                 "ख"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "ख"
               }
@@ -496,6 +559,7 @@
               "longPress": [
                 "ळ"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "ळ"
               }
@@ -539,7 +603,8 @@
                 "ः",
                 "ं",
                 "़"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "छ",
@@ -561,6 +626,7 @@
               "longPress": [
                 "क्ष"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "क्ष"
               }
@@ -598,6 +664,7 @@
               "longPress": [
                 "भ"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "भ"
               }
@@ -625,6 +692,7 @@
                 "ण",
                 "ङ"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "ण"
               }
@@ -648,6 +716,7 @@
               "longPress": [
                 "ं"
               ],
+              "hideHint": true,
               "flick": {
                 "up": "ं"
               }
@@ -697,7 +766,8 @@
                 "\\",
                 ":",
                 ";"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "⌫",
@@ -1023,7 +1093,8 @@
                 "\\",
                 ":",
                 ";"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "⌫",
@@ -1257,7 +1328,8 @@
                 "«",
                 "<",
                 "{"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "ढ",
@@ -1298,7 +1370,8 @@
                 "»",
                 ">",
                 "}"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "ं",

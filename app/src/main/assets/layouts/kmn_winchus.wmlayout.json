@@ -23,14 +23,19 @@
                 "flick": {
                   "up": {
                     "id": "U_0071_0027"
+                  },
+                  "up_right": {
+                    "vkey": 49
                   }
                 }
               },
               "longPress": [
                 "1"
               ],
+              "hint": "+ 1",
               "flick": {
-                "up": "q'"
+                "up": "q'",
+                "up_right": "1"
               }
             },
             {
@@ -42,11 +47,19 @@
                   {
                     "vkey": 50
                   }
-                ]
+                ],
+                "flick": {
+                  "up_right": {
+                    "vkey": 50
+                  }
+                }
               },
               "longPress": [
                 "2"
-              ]
+              ],
+              "flick": {
+                "up_right": "2"
+              }
             },
             {
               "label": "e",
@@ -55,13 +68,13 @@
                 "vkey": 69,
                 "longPress": [
                   {
+                    "id": "U_00EB"
+                  },
+                  {
                     "id": "U_025B"
                   },
                   {
                     "id": "U_00E8"
-                  },
-                  {
-                    "id": "U_00EB"
                   },
                   {
                     "id": "U_00E9"
@@ -82,21 +95,26 @@
                   },
                   "right": {
                     "id": "U_00E9"
+                  },
+                  "up_right": {
+                    "vkey": 51
                   }
                 }
               },
               "longPress": [
+                "ë",
                 "ɛ",
                 "è",
-                "ë",
                 "é",
                 "3",
                 "ə",
                 "ê"
               ],
+              "hint": "+ 3",
               "flick": {
                 "up": "ë",
-                "right": "é"
+                "right": "é",
+                "up_right": "3"
               }
             },
             {
@@ -113,6 +131,9 @@
                   }
                 ],
                 "flick": {
+                  "up_right": {
+                    "vkey": 52
+                  },
                   "down": {
                     "id": "U_0155"
                   }
@@ -122,7 +143,9 @@
                 "ŕ",
                 "4"
               ],
+              "hint": "+ 4",
               "flick": {
+                "up_right": "4",
                 "down": "ŕ"
               }
             },
@@ -145,6 +168,9 @@
                 "flick": {
                   "up": {
                     "id": "U_0074_0027"
+                  },
+                  "up_right": {
+                    "vkey": 53
                   }
                 }
               },
@@ -153,8 +179,10 @@
                 "5",
                 "þ"
               ],
+              "hint": "+ 5",
               "flick": {
-                "up": "t'"
+                "up": "t'",
+                "up_right": "5"
               }
             },
             {
@@ -176,6 +204,9 @@
                 "flick": {
                   "up": {
                     "id": "U_0079_0027"
+                  },
+                  "up_left": {
+                    "vkey": 54
                   }
                 }
               },
@@ -184,8 +215,10 @@
                 "6",
                 "ý"
               ],
+              "hint": "6 +",
               "flick": {
-                "up": "y'"
+                "up": "y'",
+                "up_left": "6"
               }
             },
             {
@@ -195,13 +228,13 @@
                 "vkey": 85,
                 "longPress": [
                   {
+                    "id": "U_00FC"
+                  },
+                  {
                     "id": "U_028A"
                   },
                   {
                     "id": "U_00F9"
-                  },
-                  {
-                    "id": "U_00FC"
                   },
                   {
                     "id": "U_00FA"
@@ -217,6 +250,9 @@
                   "up": {
                     "id": "U_00FC"
                   },
+                  "up_left": {
+                    "vkey": 55
+                  },
                   "down": {
                     "id": "U_0075_0027"
                   },
@@ -226,15 +262,17 @@
                 }
               },
               "longPress": [
+                "ü",
                 "ʊ",
                 "ù",
-                "ü",
                 "ú",
                 "7",
                 "û"
               ],
+              "hint": "7 +",
               "flick": {
                 "up": "ü",
+                "up_left": "7",
                 "down": "u'",
                 "left": "ú"
               }
@@ -246,6 +284,9 @@
                 "vkey": 73,
                 "longPress": [
                   {
+                    "id": "U_00EF"
+                  },
+                  {
                     "id": "U_00EE"
                   },
                   {
@@ -253,9 +294,6 @@
                   },
                   {
                     "id": "U_00EC"
-                  },
-                  {
-                    "id": "U_00EF"
                   },
                   {
                     "id": "U_00ED"
@@ -268,21 +306,26 @@
                   "up": {
                     "id": "U_00EF"
                   },
+                  "up_left": {
+                    "vkey": 56
+                  },
                   "left": {
                     "id": "U_00ED"
                   }
                 }
               },
               "longPress": [
+                "ï",
                 "î",
                 "ɪ",
                 "ì",
-                "ï",
                 "í",
                 "8"
               ],
+              "hint": "8 +",
               "flick": {
                 "up": "ï",
+                "up_left": "8",
                 "left": "í"
               }
             },
@@ -292,6 +335,9 @@
                 "type": "keyman_key",
                 "vkey": 79,
                 "longPress": [
+                  {
+                    "id": "U_00F6"
+                  },
                   {
                     "id": "U_00F4"
                   },
@@ -314,9 +360,6 @@
                     "id": "U_00F2"
                   },
                   {
-                    "id": "U_00F6"
-                  },
-                  {
                     "id": "U_00F3"
                   }
                 ],
@@ -324,12 +367,16 @@
                   "up": {
                     "id": "U_00F6"
                   },
+                  "up_left": {
+                    "vkey": 57
+                  },
                   "left": {
                     "id": "U_00F3"
                   }
                 }
               },
               "longPress": [
+                "ö",
                 "ô",
                 "ɔ",
                 "õ",
@@ -337,11 +384,12 @@
                 "ɸ",
                 "9",
                 "ò",
-                "ö",
                 "ó"
               ],
+              "hint": "9 +",
               "flick": {
                 "up": "ö",
+                "up_left": "9",
                 "left": "ó"
               }
             },
@@ -358,14 +406,19 @@
                 "flick": {
                   "up": {
                     "id": "U_0070_0027"
+                  },
+                  "up_left": {
+                    "vkey": 48
                   }
                 }
               },
               "longPress": [
                 "0"
               ],
+              "hint": "0 +",
               "flick": {
-                "up": "p'"
+                "up": "p'",
+                "up_left": "0"
               }
             }
           ],
@@ -410,6 +463,9 @@
                   },
                   "down": {
                     "id": "U_0061_0027"
+                  },
+                  "up_right": {
+                    "id": "U_0040"
                   }
                 }
               },
@@ -423,10 +479,12 @@
                 "ã",
                 "@"
               ],
+              "hint": "+",
               "flick": {
                 "right": "á",
                 "up": "ä",
-                "down": "a'"
+                "down": "a'",
+                "up_right": "@"
               }
             },
             {
@@ -436,13 +494,13 @@
                 "vkey": 83,
                 "longPress": [
                   {
+                    "id": "U_015B"
+                  },
+                  {
                     "id": "U_0161"
                   },
                   {
                     "id": "U_015D"
-                  },
-                  {
-                    "id": "U_015B"
                   },
                   {
                     "id": "U_0283"
@@ -464,12 +522,13 @@
                 }
               },
               "longPress": [
+                "ś",
                 "š",
                 "ŝ",
-                "ś",
                 "ʃ",
                 "ß"
               ],
+              "hint": "+",
               "flick": {
                 "right": "š",
                 "down": "ś",
@@ -496,7 +555,8 @@
               },
               "longPress": [
                 "ɸ"
-              ]
+              ],
+              "hint": "+"
             },
             {
               "label": "g",
@@ -515,7 +575,8 @@
               "longPress": [
                 "ɢ",
                 "ɣ"
-              ]
+              ],
+              "hint": "+"
             },
             {
               "label": "h",
@@ -543,6 +604,7 @@
                 "ʰ",
                 "h́"
               ],
+              "hint": "+",
               "flick": {
                 "up": "h'",
                 "down": "h́"
@@ -566,6 +628,7 @@
                   }
                 }
               },
+              "hint": "+",
               "flick": {
                 "up": "k'"
               }
@@ -589,6 +652,7 @@
               "longPress": [
                 "ʎ"
               ],
+              "hint": "+",
               "flick": {
                 "up": "l'"
               }
@@ -629,7 +693,8 @@
               },
               "longPress": [
                 "χ"
-              ]
+              ],
+              "hint": "+"
             },
             {
               "label": "c",
@@ -638,13 +703,13 @@
                 "vkey": 67,
                 "longPress": [
                   {
+                    "id": "U_0107"
+                  },
+                  {
                     "id": "U_0109"
                   },
                   {
                     "id": "U_010D"
-                  },
-                  {
-                    "id": "U_0107"
                   },
                   {
                     "id": "U_0254"
@@ -665,21 +730,26 @@
                   },
                   "down": {
                     "id": "U_0107"
+                  },
+                  "down_right": {
+                    "id": "U_00E7"
                   }
                 }
               },
               "longPress": [
+                "ć",
                 "ĉ",
                 "č",
-                "ć",
                 "ɔ",
                 "ç"
               ],
+              "hint": "+",
               "flick": {
                 "up": "c'",
                 "left": "ĉ",
                 "right": "č",
-                "down": "ć"
+                "down": "ć",
+                "down_right": "ç"
               }
             },
             {
@@ -702,7 +772,8 @@
               },
               "longPress": [
                 "β"
-              ]
+              ],
+              "hint": "+"
             },
             {
               "label": "n",
@@ -723,6 +794,7 @@
               "longPress": [
                 "ɲ"
               ],
+              "hint": "+",
               "flick": {
                 "up": "n'"
               }
@@ -753,11 +825,17 @@
                   }
                 ],
                 "flick": {
+                  "up_left": {
+                    "id": "U_005C"
+                  },
                   "left": {
                     "id": "U_00BF"
                   },
                   "up": {
                     "id": "U_A78C"
+                  },
+                  "up_right": {
+                    "id": "U_003B"
                   },
                   "right": {
                     "id": "U_003F"
@@ -776,8 +854,10 @@
                 "?"
               ],
               "flick": {
+                "up_left": "\\",
                 "left": "¿",
                 "up": "ꞌ",
+                "up_right": ";",
                 "right": "?",
                 "down": "—"
               }
@@ -788,6 +868,9 @@
                 "type": "keyman_key",
                 "vkey": 190,
                 "longPress": [
+                  {
+                    "id": "U_002C"
+                  },
                   {
                     "id": "U_0022"
                   },
@@ -807,18 +890,27 @@
                     "id": "U_002D"
                   },
                   {
-                    "id": "U_002C"
-                  },
-                  {
                     "id": "U_0027"
                   }
                 ],
                 "flick": {
+                  "up_right": {
+                    "id": "U_0027"
+                  },
                   "down": {
                     "id": "U_0021"
                   },
+                  "down_left": {
+                    "id": "U_002C"
+                  },
+                  "up_left": {
+                    "id": "U_003A"
+                  },
                   "up": {
                     "id": "U_00A1"
+                  },
+                  "down_right": {
+                    "id": "U_0022"
                   },
                   "left": {
                     "id": "U_002D"
@@ -826,18 +918,22 @@
                 }
               },
               "longPress": [
+                ",",
                 "\"",
                 "ː",
                 ":",
                 "¡",
                 "!",
                 "-",
-                ",",
                 "'"
               ],
               "flick": {
+                "up_right": "'",
                 "down": "!",
+                "down_left": ",",
+                "up_left": ":",
                 "up": "¡",
+                "down_right": "\"",
                 "left": "-"
               }
             },
@@ -911,14 +1007,21 @@
                     "modifiers": 16,
                     "nextLayer": "letters",
                     "id": "U_0051_0027"
+                  },
+                  "up_right": {
+                    "vkey": 49,
+                    "modifiers": 16,
+                    "nextLayer": "letters"
                   }
                 }
               },
               "longPress": [
                 "1"
               ],
+              "hint": "+ 1",
               "flick": {
-                "up": "Q'"
+                "up": "Q'",
+                "up_right": "1"
               }
             },
             {
@@ -939,12 +1042,23 @@
                     "modifiers": 16,
                     "nextLayer": "letters"
                   }
-                ]
+                ],
+                "flick": {
+                  "up_right": {
+                    "vkey": 50,
+                    "modifiers": 16,
+                    "nextLayer": "letters"
+                  }
+                }
               },
               "longPress": [
                 "ʷ",
                 "2"
-              ]
+              ],
+              "hint": "+ 2",
+              "flick": {
+                "up_right": "2"
+              }
             },
             {
               "label": "E",
@@ -957,17 +1071,17 @@
                   {
                     "modifiers": 16,
                     "nextLayer": "letters",
+                    "id": "U_00CB"
+                  },
+                  {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
                     "id": "U_00CA"
                   },
                   {
                     "modifiers": 16,
                     "nextLayer": "letters",
                     "id": "U_00C8"
-                  },
-                  {
-                    "modifiers": 16,
-                    "nextLayer": "letters",
-                    "id": "U_00CB"
                   },
                   {
                     "modifiers": 16,
@@ -990,19 +1104,26 @@
                     "modifiers": 16,
                     "nextLayer": "letters",
                     "id": "U_00C9"
+                  },
+                  "up_right": {
+                    "vkey": 51,
+                    "modifiers": 16,
+                    "nextLayer": "letters"
                   }
                 }
               },
               "longPress": [
+                "Ë",
                 "Ê",
                 "È",
-                "Ë",
                 "É",
                 "3"
               ],
+              "hint": "+ 3",
               "flick": {
                 "up": "Ë",
-                "right": "É"
+                "right": "É",
+                "up_right": "3"
               }
             },
             {
@@ -1025,6 +1146,11 @@
                   }
                 ],
                 "flick": {
+                  "up_right": {
+                    "vkey": 52,
+                    "modifiers": 16,
+                    "nextLayer": "letters"
+                  },
                   "down": {
                     "modifiers": 16,
                     "nextLayer": "letters",
@@ -1036,7 +1162,9 @@
                 "Ŕ",
                 "4"
               ],
+              "hint": "+ 4",
               "flick": {
+                "up_right": "4",
                 "down": "Ŕ"
               }
             },
@@ -1059,14 +1187,21 @@
                     "modifiers": 16,
                     "nextLayer": "letters",
                     "id": "U_0054_0027"
+                  },
+                  "up_right": {
+                    "vkey": 53,
+                    "modifiers": 16,
+                    "nextLayer": "letters"
                   }
                 }
               },
               "longPress": [
                 "5"
               ],
+              "hint": "+ 5",
               "flick": {
-                "up": "T'"
+                "up": "T'",
+                "up_right": "5"
               }
             },
             {
@@ -1093,6 +1228,11 @@
                     "modifiers": 16,
                     "nextLayer": "letters",
                     "id": "U_0059_0027"
+                  },
+                  "up_left": {
+                    "vkey": 54,
+                    "modifiers": 16,
+                    "nextLayer": "letters"
                   }
                 }
               },
@@ -1100,8 +1240,10 @@
                 "Ý",
                 "6"
               ],
+              "hint": "6 +",
               "flick": {
-                "up": "Y'"
+                "up": "Y'",
+                "up_left": "6"
               }
             },
             {
@@ -1115,17 +1257,17 @@
                   {
                     "modifiers": 16,
                     "nextLayer": "letters",
+                    "id": "U_00DC"
+                  },
+                  {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
                     "id": "U_00DB"
                   },
                   {
                     "modifiers": 16,
                     "nextLayer": "letters",
                     "id": "U_00D9"
-                  },
-                  {
-                    "modifiers": 16,
-                    "nextLayer": "letters",
-                    "id": "U_00DC"
                   },
                   {
                     "modifiers": 16,
@@ -1149,6 +1291,11 @@
                     "nextLayer": "letters",
                     "id": "U_0055_0027"
                   },
+                  "up_left": {
+                    "vkey": 55,
+                    "modifiers": 16,
+                    "nextLayer": "letters"
+                  },
                   "left": {
                     "modifiers": 16,
                     "nextLayer": "letters",
@@ -1157,15 +1304,17 @@
                 }
               },
               "longPress": [
+                "Ü",
                 "Û",
                 "Ù",
-                "Ü",
                 "Ú",
                 "7"
               ],
+              "hint": "7 +",
               "flick": {
                 "up": "Ü",
                 "down": "U'",
+                "up_left": "7",
                 "left": "Ú"
               }
             },
@@ -1180,6 +1329,11 @@
                   {
                     "modifiers": 16,
                     "nextLayer": "letters",
+                    "id": "U_00CF"
+                  },
+                  {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
                     "id": "U_00CE"
                   },
                   {
@@ -1191,11 +1345,6 @@
                     "modifiers": 16,
                     "nextLayer": "letters",
                     "id": "U_00CC"
-                  },
-                  {
-                    "modifiers": 16,
-                    "nextLayer": "letters",
-                    "id": "U_00CF"
                   },
                   {
                     "modifiers": 16,
@@ -1219,6 +1368,11 @@
                     "nextLayer": "letters",
                     "id": "U_00CF"
                   },
+                  "up_left": {
+                    "vkey": 56,
+                    "modifiers": 16,
+                    "nextLayer": "letters"
+                  },
                   "left": {
                     "modifiers": 16,
                     "nextLayer": "letters",
@@ -1227,16 +1381,18 @@
                 }
               },
               "longPress": [
+                "Ï",
                 "Î",
                 "ɪ",
                 "Ì",
-                "Ï",
                 "Í",
                 "8"
               ],
+              "hint": "8 +",
               "flick": {
                 "down": "I'",
                 "up": "Ï",
+                "up_left": "8",
                 "left": "Í"
               }
             },
@@ -1248,6 +1404,11 @@
                 "modifiers": 16,
                 "nextLayer": "letters",
                 "longPress": [
+                  {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
+                    "id": "U_00D6"
+                  },
                   {
                     "modifiers": 16,
                     "nextLayer": "letters",
@@ -1276,11 +1437,6 @@
                   {
                     "modifiers": 16,
                     "nextLayer": "letters",
-                    "id": "U_00D6"
-                  },
-                  {
-                    "modifiers": 16,
-                    "nextLayer": "letters",
                     "id": "U_00D3"
                   }
                 ],
@@ -1290,6 +1446,11 @@
                     "nextLayer": "letters",
                     "id": "U_00D6"
                   },
+                  "up_left": {
+                    "vkey": 57,
+                    "modifiers": 16,
+                    "nextLayer": "letters"
+                  },
                   "left": {
                     "modifiers": 16,
                     "nextLayer": "letters",
@@ -1298,16 +1459,18 @@
                 }
               },
               "longPress": [
+                "Ö",
                 "Ô",
                 "Ø",
                 "Õ",
                 "9",
                 "Ò",
-                "Ö",
                 "Ó"
               ],
+              "hint": "9 +",
               "flick": {
                 "up": "Ö",
+                "up_left": "9",
                 "left": "Ó"
               }
             },
@@ -1330,14 +1493,21 @@
                     "modifiers": 16,
                     "nextLayer": "letters",
                     "id": "U_0050_0027"
+                  },
+                  "up_left": {
+                    "vkey": 48,
+                    "modifiers": 16,
+                    "nextLayer": "letters"
                   }
                 }
               },
               "longPress": [
                 "0"
               ],
+              "hint": "0 +",
               "flick": {
-                "up": "P'"
+                "up": "P'",
+                "up_left": "0"
               }
             }
           ],
@@ -1401,6 +1571,11 @@
                     "modifiers": 16,
                     "nextLayer": "letters",
                     "id": "U_0041_0027"
+                  },
+                  "up_right": {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
+                    "id": "U_0040"
                   }
                 }
               },
@@ -1413,10 +1588,12 @@
                 "Æ",
                 "@"
               ],
+              "hint": "+",
               "flick": {
                 "up": "Ä",
                 "right": "Á",
-                "down": "A'"
+                "down": "A'",
+                "up_right": "@"
               }
             },
             {
@@ -1430,17 +1607,17 @@
                   {
                     "modifiers": 16,
                     "nextLayer": "letters",
+                    "id": "U_015A"
+                  },
+                  {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
                     "id": "U_0160"
                   },
                   {
                     "modifiers": 16,
                     "nextLayer": "letters",
                     "id": "U_015C"
-                  },
-                  {
-                    "modifiers": 16,
-                    "nextLayer": "letters",
-                    "id": "U_015A"
                   }
                 ],
                 "flick": {
@@ -1462,10 +1639,11 @@
                 }
               },
               "longPress": [
+                "Ś",
                 "Š",
-                "Ŝ",
-                "Ś"
+                "Ŝ"
               ],
+              "hint": "+",
               "flick": {
                 "right": "Š",
                 "down": "Ś",
@@ -1507,7 +1685,8 @@
               },
               "longPress": [
                 "ɢ"
-              ]
+              ],
+              "hint": "+"
             },
             {
               "label": "H",
@@ -1539,6 +1718,7 @@
               "longPress": [
                 "H́"
               ],
+              "hint": "+",
               "flick": {
                 "up": "H'",
                 "down": "H́"
@@ -1568,6 +1748,7 @@
                   }
                 }
               },
+              "hint": "+",
               "flick": {
                 "up": "K'"
               }
@@ -1597,6 +1778,7 @@
               "longPress": [
                 "ʎ"
               ],
+              "hint": "+",
               "flick": {
                 "up": "L'"
               }
@@ -1648,17 +1830,17 @@
                   {
                     "modifiers": 16,
                     "nextLayer": "letters",
+                    "id": "U_0106"
+                  },
+                  {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
                     "id": "U_0108"
                   },
                   {
                     "modifiers": 16,
                     "nextLayer": "letters",
                     "id": "U_010C"
-                  },
-                  {
-                    "modifiers": 16,
-                    "nextLayer": "letters",
-                    "id": "U_0106"
                   },
                   {
                     "modifiers": 16,
@@ -1686,20 +1868,27 @@
                     "modifiers": 16,
                     "nextLayer": "letters",
                     "id": "U_0106"
+                  },
+                  "down_right": {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
+                    "id": "U_00C7"
                   }
                 }
               },
               "longPress": [
+                "Ć",
                 "Ĉ",
                 "Č",
-                "Ć",
                 "Ç"
               ],
+              "hint": "+",
               "flick": {
                 "up": "C'",
                 "left": "Ĉ",
                 "right": "Č",
-                "down": "Ć"
+                "down": "Ć",
+                "down_right": "Ç"
               }
             },
             {
@@ -1735,6 +1924,7 @@
                   }
                 }
               },
+              "hint": "+",
               "flick": {
                 "up": "N'"
               }
@@ -1783,6 +1973,16 @@
                     "nextLayer": "letters",
                     "id": "U_A78B"
                   },
+                  "up_left": {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
+                    "id": "U_005C"
+                  },
+                  "up_right": {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
+                    "id": "U_003B"
+                  },
                   "left": {
                     "modifiers": 16,
                     "nextLayer": "letters",
@@ -1810,6 +2010,8 @@
               ],
               "flick": {
                 "up": "Ꞌ",
+                "up_left": "\\",
+                "up_right": ";",
                 "left": "¿",
                 "right": "?",
                 "down": "—"
@@ -1824,6 +2026,11 @@
                 "nextLayer": "letters",
                 "id": "U_002E",
                 "longPress": [
+                  {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
+                    "id": "U_002C"
+                  },
                   {
                     "modifiers": 16,
                     "nextLayer": "letters",
@@ -1857,11 +2064,6 @@
                   {
                     "modifiers": 16,
                     "nextLayer": "letters",
-                    "id": "U_002C"
-                  },
-                  {
-                    "modifiers": 16,
-                    "nextLayer": "letters",
                     "id": "U_0027"
                   }
                 ],
@@ -1870,6 +2072,26 @@
                     "modifiers": 16,
                     "nextLayer": "letters",
                     "id": "U_00A1"
+                  },
+                  "up_left": {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
+                    "id": "U_003A"
+                  },
+                  "up_right": {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
+                    "id": "U_0027"
+                  },
+                  "down_left": {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
+                    "id": "U_002C"
+                  },
+                  "down_right": {
+                    "modifiers": 16,
+                    "nextLayer": "letters",
+                    "id": "U_0022"
                   },
                   "down": {
                     "modifiers": 16,
@@ -1884,17 +2106,21 @@
                 }
               },
               "longPress": [
+                ",",
                 "\"",
                 "ː",
                 ":",
                 "¡",
                 "!",
                 "-",
-                ",",
                 "'"
               ],
               "flick": {
                 "up": "¡",
+                "up_left": ":",
+                "up_right": "'",
+                "down_left": ",",
+                "down_right": "\"",
                 "down": "!",
                 "left": "-"
               }
@@ -2218,6 +2444,7 @@
               "longPress": [
                 "ʔ"
               ],
+              "hint": "¿ ʔ",
               "flick": {
                 "up": "¿",
                 "down": "ʔ"
@@ -2407,6 +2634,7 @@
                 "ʼ",
                 "—"
               ],
+              "hint": "ʼ —",
               "flick": {
                 "up": "ʼ",
                 "down": "—"
@@ -2534,7 +2762,8 @@
               },
               "longPress": [
                 "Ꞌ"
-              ]
+              ],
+              "hint": "Ꞌ"
             },
             {
               "label": "&",
@@ -2774,11 +3003,19 @@
                   {
                     "id": "U_002C"
                   }
-                ]
+                ],
+                "flick": {
+                  "down_left": {
+                    "id": "U_002C"
+                  }
+                }
               },
               "longPress": [
                 ","
-              ]
+              ],
+              "flick": {
+                "down_left": ","
+              }
             },
             {
               "label": "⌫",
@@ -5786,14 +6023,20 @@
                   "up": {
                     "modifiers": 256,
                     "id": "U_0051_0027"
+                  },
+                  "up_right": {
+                    "vkey": 49,
+                    "modifiers": 256
                   }
                 }
               },
               "longPress": [
                 "1"
               ],
+              "hint": "+ 1",
               "flick": {
-                "up": "Q'"
+                "up": "Q'",
+                "up_right": "1"
               }
             },
             {
@@ -5811,12 +6054,22 @@
                     "vkey": 50,
                     "modifiers": 256
                   }
-                ]
+                ],
+                "flick": {
+                  "up_right": {
+                    "vkey": 50,
+                    "modifiers": 256
+                  }
+                }
               },
               "longPress": [
                 "ʷ",
                 "2"
-              ]
+              ],
+              "hint": "+ 2",
+              "flick": {
+                "up_right": "2"
+              }
             },
             {
               "label": "E",
@@ -5827,15 +6080,15 @@
                 "longPress": [
                   {
                     "modifiers": 256,
+                    "id": "U_00CB"
+                  },
+                  {
+                    "modifiers": 256,
                     "id": "U_00CA"
                   },
                   {
                     "modifiers": 256,
                     "id": "U_00C8"
-                  },
-                  {
-                    "modifiers": 256,
-                    "id": "U_00CB"
                   },
                   {
                     "modifiers": 256,
@@ -5854,19 +6107,25 @@
                   "right": {
                     "modifiers": 256,
                     "id": "U_00C9"
+                  },
+                  "up_right": {
+                    "vkey": 51,
+                    "modifiers": 256
                   }
                 }
               },
               "longPress": [
+                "Ë",
                 "Ê",
                 "È",
-                "Ë",
                 "É",
                 "3"
               ],
+              "hint": "+ 3",
               "flick": {
                 "up": "Ë",
-                "right": "É"
+                "right": "É",
+                "up_right": "3"
               }
             },
             {
@@ -5886,6 +6145,10 @@
                   }
                 ],
                 "flick": {
+                  "up_right": {
+                    "vkey": 52,
+                    "modifiers": 256
+                  },
                   "down": {
                     "modifiers": 256,
                     "id": "U_0154"
@@ -5896,7 +6159,9 @@
                 "Ŕ",
                 "4"
               ],
+              "hint": "+ 4",
               "flick": {
+                "up_right": "4",
                 "down": "Ŕ"
               }
             },
@@ -5916,14 +6181,20 @@
                   "up": {
                     "modifiers": 256,
                     "id": "U_0054_0027"
+                  },
+                  "up_right": {
+                    "vkey": 53,
+                    "modifiers": 256
                   }
                 }
               },
               "longPress": [
                 "5"
               ],
+              "hint": "+ 5",
               "flick": {
-                "up": "T'"
+                "up": "T'",
+                "up_right": "5"
               }
             },
             {
@@ -5946,6 +6217,10 @@
                   "up": {
                     "modifiers": 256,
                     "id": "U_0059_0027"
+                  },
+                  "up_left": {
+                    "vkey": 54,
+                    "modifiers": 256
                   }
                 }
               },
@@ -5953,8 +6228,10 @@
                 "Ý",
                 "6"
               ],
+              "hint": "6 +",
               "flick": {
-                "up": "Y'"
+                "up": "Y'",
+                "up_left": "6"
               }
             },
             {
@@ -5966,15 +6243,15 @@
                 "longPress": [
                   {
                     "modifiers": 256,
+                    "id": "U_00DC"
+                  },
+                  {
+                    "modifiers": 256,
                     "id": "U_00DB"
                   },
                   {
                     "modifiers": 256,
                     "id": "U_00D9"
-                  },
-                  {
-                    "modifiers": 256,
-                    "id": "U_00DC"
                   },
                   {
                     "modifiers": 256,
@@ -5994,6 +6271,10 @@
                     "modifiers": 256,
                     "id": "U_0055_0027"
                   },
+                  "up_left": {
+                    "vkey": 55,
+                    "modifiers": 256
+                  },
                   "left": {
                     "modifiers": 256,
                     "id": "U_00DA"
@@ -6001,15 +6282,17 @@
                 }
               },
               "longPress": [
+                "Ü",
                 "Û",
                 "Ù",
-                "Ü",
                 "Ú",
                 "7"
               ],
+              "hint": "7 +",
               "flick": {
                 "up": "Ü",
                 "down": "U'",
+                "up_left": "7",
                 "left": "Ú"
               }
             },
@@ -6022,6 +6305,10 @@
                 "longPress": [
                   {
                     "modifiers": 256,
+                    "id": "U_00CF"
+                  },
+                  {
+                    "modifiers": 256,
                     "id": "U_00CE"
                   },
                   {
@@ -6031,10 +6318,6 @@
                   {
                     "modifiers": 256,
                     "id": "U_00CC"
-                  },
-                  {
-                    "modifiers": 256,
-                    "id": "U_00CF"
                   },
                   {
                     "modifiers": 256,
@@ -6054,6 +6337,10 @@
                     "modifiers": 256,
                     "id": "U_00CF"
                   },
+                  "up_left": {
+                    "vkey": 56,
+                    "modifiers": 256
+                  },
                   "left": {
                     "modifiers": 256,
                     "id": "U_00CD"
@@ -6061,16 +6348,18 @@
                 }
               },
               "longPress": [
+                "Ï",
                 "Î",
                 "ɪ",
                 "Ì",
-                "Ï",
                 "Í",
                 "8"
               ],
+              "hint": "8 +",
               "flick": {
                 "down": "I'",
                 "up": "Ï",
+                "up_left": "8",
                 "left": "Í"
               }
             },
@@ -6081,6 +6370,10 @@
                 "vkey": 79,
                 "modifiers": 256,
                 "longPress": [
+                  {
+                    "modifiers": 256,
+                    "id": "U_00D6"
+                  },
                   {
                     "modifiers": 256,
                     "id": "U_00D4"
@@ -6103,10 +6396,6 @@
                   },
                   {
                     "modifiers": 256,
-                    "id": "U_00D6"
-                  },
-                  {
-                    "modifiers": 256,
                     "id": "U_00D3"
                   }
                 ],
@@ -6115,6 +6404,10 @@
                     "modifiers": 256,
                     "id": "U_00D6"
                   },
+                  "up_left": {
+                    "vkey": 57,
+                    "modifiers": 256
+                  },
                   "left": {
                     "modifiers": 256,
                     "id": "U_00D3"
@@ -6122,16 +6415,18 @@
                 }
               },
               "longPress": [
+                "Ö",
                 "Ô",
                 "Ø",
                 "Õ",
                 "9",
                 "Ò",
-                "Ö",
                 "Ó"
               ],
+              "hint": "9 +",
               "flick": {
                 "up": "Ö",
+                "up_left": "9",
                 "left": "Ó"
               }
             },
@@ -6151,14 +6446,20 @@
                   "up": {
                     "modifiers": 256,
                     "id": "U_0050_0027"
+                  },
+                  "up_left": {
+                    "vkey": 48,
+                    "modifiers": 256
                   }
                 }
               },
               "longPress": [
                 "0"
               ],
+              "hint": "0 +",
               "flick": {
-                "up": "P'"
+                "up": "P'",
+                "up_left": "0"
               }
             }
           ],
@@ -6211,6 +6512,10 @@
                   "down": {
                     "modifiers": 256,
                     "id": "U_0041_0027"
+                  },
+                  "up_right": {
+                    "modifiers": 256,
+                    "id": "U_0040"
                   }
                 }
               },
@@ -6223,10 +6528,12 @@
                 "Æ",
                 "@"
               ],
+              "hint": "+",
               "flick": {
                 "up": "Ä",
                 "right": "Á",
-                "down": "A'"
+                "down": "A'",
+                "up_right": "@"
               }
             },
             {
@@ -6238,15 +6545,15 @@
                 "longPress": [
                   {
                     "modifiers": 256,
+                    "id": "U_015A"
+                  },
+                  {
+                    "modifiers": 256,
                     "id": "U_0160"
                   },
                   {
                     "modifiers": 256,
                     "id": "U_015C"
-                  },
-                  {
-                    "modifiers": 256,
-                    "id": "U_015A"
                   }
                 ],
                 "flick": {
@@ -6269,10 +6576,11 @@
                 }
               },
               "longPress": [
+                "Ś",
                 "Š",
-                "Ŝ",
-                "Ś"
+                "Ŝ"
               ],
+              "hint": "+",
               "flick": {
                 "right": "Š",
                 "up": "Š",
@@ -6311,7 +6619,8 @@
               },
               "longPress": [
                 "ɢ"
-              ]
+              ],
+              "hint": "+"
             },
             {
               "label": "H",
@@ -6339,6 +6648,7 @@
               "longPress": [
                 "H́"
               ],
+              "hint": "+",
               "flick": {
                 "up": "H'",
                 "down": "H́"
@@ -6365,6 +6675,7 @@
                   }
                 }
               },
+              "hint": "+",
               "flick": {
                 "up": "K'"
               }
@@ -6391,6 +6702,7 @@
               "longPress": [
                 "ʎ"
               ],
+              "hint": "+",
               "flick": {
                 "up": "L'"
               }
@@ -6437,15 +6749,15 @@
                 "longPress": [
                   {
                     "modifiers": 256,
+                    "id": "U_0106"
+                  },
+                  {
+                    "modifiers": 256,
                     "id": "U_0108"
                   },
                   {
                     "modifiers": 256,
                     "id": "U_010C"
-                  },
-                  {
-                    "modifiers": 256,
-                    "id": "U_0106"
                   },
                   {
                     "modifiers": 256,
@@ -6468,20 +6780,26 @@
                   "down": {
                     "modifiers": 256,
                     "id": "U_0106"
+                  },
+                  "down_right": {
+                    "modifiers": 256,
+                    "id": "U_00C7"
                   }
                 }
               },
               "longPress": [
+                "Ć",
                 "Ĉ",
                 "Č",
-                "Ć",
                 "Ç"
               ],
+              "hint": "+",
               "flick": {
                 "up": "C'",
                 "left": "Ĉ",
                 "right": "Č",
-                "down": "Ć"
+                "down": "Ć",
+                "down_right": "Ç"
               }
             },
             {
@@ -6513,6 +6831,7 @@
                   }
                 }
               },
+              "hint": "+",
               "flick": {
                 "up": "N'"
               }
@@ -6550,9 +6869,17 @@
                   }
                 ],
                 "flick": {
+                  "up_left": {
+                    "modifiers": 256,
+                    "id": "U_005C"
+                  },
                   "up": {
                     "modifiers": 256,
                     "id": "U_A78B"
+                  },
+                  "up_right": {
+                    "modifiers": 256,
+                    "id": "U_003B"
                   },
                   "left": {
                     "modifiers": 256,
@@ -6577,7 +6904,9 @@
                 "?"
               ],
               "flick": {
+                "up_left": "\\",
                 "up": "Ꞌ",
+                "up_right": ";",
                 "left": "¿",
                 "right": "?",
                 "down": "—"
@@ -6591,6 +6920,10 @@
                 "modifiers": 256,
                 "id": "U_002E",
                 "longPress": [
+                  {
+                    "modifiers": 256,
+                    "id": "U_002C"
+                  },
                   {
                     "modifiers": 256,
                     "id": "U_0022"
@@ -6617,10 +6950,6 @@
                   },
                   {
                     "modifiers": 256,
-                    "id": "U_002C"
-                  },
-                  {
-                    "modifiers": 256,
                     "id": "U_0027"
                   }
                 ],
@@ -6628,6 +6957,22 @@
                   "up": {
                     "modifiers": 256,
                     "id": "U_00A1"
+                  },
+                  "up_left": {
+                    "modifiers": 256,
+                    "id": "U_003A"
+                  },
+                  "up_right": {
+                    "modifiers": 256,
+                    "id": "U_0027"
+                  },
+                  "down_left": {
+                    "modifiers": 256,
+                    "id": "U_002C"
+                  },
+                  "down_right": {
+                    "modifiers": 256,
+                    "id": "U_0022"
                   },
                   "down": {
                     "modifiers": 256,
@@ -6640,17 +6985,21 @@
                 }
               },
               "longPress": [
+                ",",
                 "\"",
                 "ː",
                 ":",
                 "¡",
                 "!",
                 "-",
-                ",",
                 "'"
               ],
               "flick": {
                 "up": "¡",
+                "up_left": ":",
+                "up_right": "'",
+                "down_left": ",",
+                "down_right": "\"",
                 "down": "!",
                 "left": "-"
               }

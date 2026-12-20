@@ -588,17 +588,8 @@
                 "type": "keyman_key",
                 "vkey": 0,
                 "modifiers": 16,
-                "id": "U_0622",
-                "longPress": [
-                  {
-                    "vkey": 50001,
-                    "modifiers": 16
-                  }
-                ]
-              },
-              "longPress": [
-                "🌐"
-              ]
+                "id": "U_0622"
+              }
             }
           ],
           [
@@ -968,16 +959,8 @@
               "label": "؞",
               "action": {
                 "type": "keyman_key",
-                "vkey": 191,
-                "longPress": [
-                  {
-                    "vkey": 50001
-                  }
-                ]
-              },
-              "longPress": [
-                "🌐"
-              ]
+                "vkey": 191
+              }
             },
             {
               "label": "⌫",

@@ -29,7 +29,8 @@
               },
               "longPress": [
                 "w"
-              ]
+              ],
+              "hint": "w"
             },
             {
               "label": "e",
@@ -51,7 +52,8 @@
               },
               "longPress": [
                 "r"
-              ]
+              ],
+              "hint": "r"
             },
             {
               "label": "t",
@@ -138,7 +140,8 @@
               },
               "longPress": [
                 "f"
-              ]
+              ],
+              "hint": "f"
             },
             {
               "label": "g",
@@ -167,7 +170,8 @@
               },
               "longPress": [
                 "j"
-              ]
+              ],
+              "hint": "j"
             },
             {
               "label": "k",
@@ -369,7 +373,8 @@
               },
               "longPress": [
                 "W"
-              ]
+              ],
+              "hint": "W"
             },
             {
               "label": "E",
@@ -394,7 +399,8 @@
               },
               "longPress": [
                 "R"
-              ]
+              ],
+              "hint": "R"
             },
             {
               "label": "T",
@@ -492,7 +498,8 @@
               },
               "longPress": [
                 "F"
-              ]
+              ],
+              "hint": "F"
             },
             {
               "label": "G",
@@ -525,7 +532,8 @@
               },
               "longPress": [
                 "J"
-              ]
+              ],
+              "hint": "J"
             },
             {
               "label": "K",

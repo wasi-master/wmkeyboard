@@ -85657,9 +85657,21 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation-2"
+                "nextLayer": "k:punctuation-2",
+                "longPress": [
+                  {
+                    "nextLayer": "letters"
+                  },
+                  {
+                    "nextLayer": "k:numerals"
+                  }
+                ]
               },
-              "width": 1.7
+              "width": 1.7,
+              "longPress": [
+                "ሀለሐ",
+                "?123"
+              ]
             },
             {
               "label": "",
@@ -85966,7 +85978,25 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.7
+              "width": 1.7,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:numerals"
+                  },
+                  "label": "?123"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:punctuation"
+                  },
+                  "label": "@$፩"
+                }
+              ]
             },
             {
               "label": "",

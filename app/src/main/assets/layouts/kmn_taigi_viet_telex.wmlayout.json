@@ -1562,9 +1562,25 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:currencies"
+                "nextLayer": "k:currencies",
+                "longPress": [
+                  {
+                    "id": "U_002A"
+                  },
+                  {
+                    "id": "U_002B"
+                  },
+                  {
+                    "id": "U_0023"
+                  }
+                ]
               },
-              "width": 1.3
+              "width": 1.3,
+              "longPress": [
+                "*",
+                "+",
+                "#"
+              ]
             },
             {
               "label": "",

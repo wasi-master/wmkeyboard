@@ -392,9 +392,21 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:shift-ctrl"
+                "nextLayer": "k:shift-ctrl",
+                "longPress": [
+                  {
+                    "nextLayer": "k:shift-ctrl"
+                  },
+                  {
+                    "nextLayer": "k:shift-ctrl-alt"
+                  }
+                ]
               },
-              "width": 1.3
+              "width": 1.3,
+              "longPress": [
+                "shift-ctrl",
+                "shift-ctrl-alt"
+              ]
             },
             {
               "label": "🌐",
@@ -854,9 +866,21 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:shift-ctrl"
+                "nextLayer": "k:shift-ctrl",
+                "longPress": [
+                  {
+                    "nextLayer": "k:shift-ctrl"
+                  },
+                  {
+                    "nextLayer": "k:shift-ctrl-alt"
+                  }
+                ]
               },
-              "width": 1.3
+              "width": 1.3,
+              "longPress": [
+                "shift-ctrl",
+                "shift-ctrl-alt"
+              ]
             },
             {
               "label": "🌐",
@@ -1316,7 +1340,17 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:shift-ctrl-alt"
+                  },
+                  "label": "shift-ctrl-alt"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -1776,7 +1810,17 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:shift-ctrl"
+                  },
+                  "label": "shift-ctrl"
+                }
+              ]
             },
             {
               "label": "🌐",

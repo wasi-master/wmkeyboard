@@ -281,7 +281,25 @@
               "action": {
                 "type": "symbols"
               },
-              "width": 1.5
+              "width": 1.5,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:currency"
+                  },
+                  "label": "$"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "symbols2"
+                  },
+                  "label": "=\\<"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -632,9 +650,21 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "symbols"
+                "nextLayer": "symbols",
+                "longPress": [
+                  {
+                    "nextLayer": "k:currency"
+                  },
+                  {
+                    "nextLayer": "symbols2"
+                  }
+                ]
               },
-              "width": 1.5
+              "width": 1.5,
+              "longPress": [
+                "$",
+                "=\\<"
+              ]
             },
             {
               "label": "🌐",
@@ -854,8 +884,16 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:currency"
-              }
+                "nextLayer": "k:currency",
+                "longPress": [
+                  {
+                    "nextLayer": "symbols2"
+                  }
+                ]
+              },
+              "longPress": [
+                "=\\<"
+              ]
             },
             {
               "label": "[",

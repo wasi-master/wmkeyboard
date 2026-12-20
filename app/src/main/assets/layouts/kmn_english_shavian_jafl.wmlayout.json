@@ -2176,11 +2176,11 @@
                 "vkey": 222,
                 "longPress": [
                   {
-                    "vkey": 222,
-                    "modifiers": 16
+                    "id": "U_02C8"
                   },
                   {
-                    "id": "U_02C8"
+                    "vkey": 222,
+                    "modifiers": 16
                   }
                 ],
                 "flick": {
@@ -2191,9 +2191,10 @@
                 }
               },
               "longPress": [
-                "\"",
-                "ˈ"
+                "ˈ",
+                "\""
               ],
+              "hint": "\"",
               "flick": {
                 "down": "\""
               }

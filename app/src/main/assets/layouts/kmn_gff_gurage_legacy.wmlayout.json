@@ -866,8 +866,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:non-gurage"
-              }
+                "nextLayer": "k:non-gurage",
+                "longPress": [
+                  {
+                    "nextLayer": "k:punctuation"
+                  },
+                  {
+                    "nextLayer": "k:punctuation-2"
+                  }
+                ]
+              },
+              "longPress": [
+                "@$፩",
+                "#+€"
+              ]
             },
             {
               "label": "ዝ",
@@ -2025,8 +2037,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "letters"
+                  },
+                  {
+                    "nextLayer": "k:punctuation-2"
+                  }
+                ]
+              },
+              "longPress": [
+                "ሐለⷐ",
+                "#+€"
+              ]
             },
             {
               "label": "«",
@@ -2623,9 +2647,21 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation-2"
+                "nextLayer": "k:punctuation-2",
+                "longPress": [
+                  {
+                    "nextLayer": "letters"
+                  },
+                  {
+                    "nextLayer": "k:non-gurage"
+                  }
+                ]
               },
-              "width": 1.2
+              "width": 1.2,
+              "longPress": [
+                "ሐለⷐ",
+                "?123"
+              ]
             },
             {
               "label": "",
@@ -2949,7 +2985,25 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.2
+              "width": 1.2,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:non-gurage"
+                  },
+                  "label": "?123"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:punctuation"
+                  },
+                  "label": "@$፩"
+                }
+              ]
             },
             {
               "label": "",

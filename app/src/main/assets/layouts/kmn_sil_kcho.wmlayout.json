@@ -1433,7 +1433,19 @@
               "label": "⇧",
               "action": {
                 "type": "letters"
-              }
+              },
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "modifiers": 8,
+                    "nextLayer": "k:shift",
+                    "id": "T_NEW_1198"
+                  },
+                  "label": "⇧"
+                }
+              ]
             },
             {
               "label": "",

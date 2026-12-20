@@ -76,8 +76,16 @@
               "label": "𐴂",
               "action": {
                 "type": "keyman_key",
-                "vkey": 80
-              }
+                "vkey": 80,
+                "longPress": [
+                  {
+                    "id": "U_10D17"
+                  }
+                ]
+              },
+              "longPress": [
+                "𐴗"
+              ]
             },
             {
               "label": "𐴢",
@@ -282,7 +290,7 @@
               "action": {
                 "type": "space"
               },
-              "width": 6.1
+              "width": 5.55
             },
             {
               "label": ".",
@@ -395,9 +403,11 @@
               }
             },
             {
-              "label": "",
+              "label": "𐴗𐴢",
               "action": {
-                "type": "none"
+                "type": "keyman_key",
+                "vkey": 85,
+                "modifiers": 16
               }
             },
             {

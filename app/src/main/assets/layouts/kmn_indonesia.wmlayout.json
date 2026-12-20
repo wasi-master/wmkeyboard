@@ -2094,8 +2094,17 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:shiftwithnumbers"
-              }
+                "nextLayer": "k:shiftwithnumbers",
+                "longPress": [
+                  {
+                    "nextLayer": "k:capitalwithnumbers",
+                    "id": "T_2"
+                  }
+                ]
+              },
+              "longPress": [
+                "⇪"
+              ]
             },
             {
               "label": "🌐",
@@ -2124,17 +2133,9 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "id": "T_SPACE",
-                "longPress": [
-                  {
-                    "vkey": 50001
-                  }
-                ]
+                "id": "T_SPACE"
               },
-              "width": 4.15,
-              "longPress": [
-                "🌐"
-              ]
+              "width": 4.15
             },
             {
               "label": "▷",

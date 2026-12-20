@@ -787,9 +787,17 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:rightalt-shift"
+                "nextLayer": "k:rightalt-shift",
+                "longPress": [
+                  {
+                    "nextLayer": "k:shift"
+                  }
+                ]
               },
-              "width": 1.6
+              "width": 1.6,
+              "longPress": [
+                "⇧"
+              ]
             },
             {
               "label": "",
@@ -1910,7 +1918,17 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt"
+                  },
+                  "label": "rightalt"
+                }
+              ]
             },
             {
               "label": "🌐",

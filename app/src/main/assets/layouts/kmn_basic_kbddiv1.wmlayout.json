@@ -391,7 +391,17 @@
               "action": {
                 "type": "none"
               },
-              "width": 1.6
+              "width": 1.6,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:ctrl"
+                  },
+                  "label": "⌨"
+                }
+              ]
             },
             {
               "label": "🌐",

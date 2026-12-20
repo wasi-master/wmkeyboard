@@ -282,7 +282,18 @@
               "action": {
                 "type": "none"
               },
-              "width": 1.88
+              "width": 1.88,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:Symbol",
+                    "id": "T_SYMBOL"
+                  },
+                  "label": "=\\<"
+                }
+              ]
             },
             {
               "label": "z",

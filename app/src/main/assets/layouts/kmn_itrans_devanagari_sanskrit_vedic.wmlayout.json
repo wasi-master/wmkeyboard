@@ -385,9 +385,17 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:rightctrl"
+                "nextLayer": "k:rightctrl",
+                "longPress": [
+                  {
+                    "nextLayer": "k:rightalt"
+                  }
+                ]
               },
-              "width": 1.3
+              "width": 1.3,
+              "longPress": [
+                "rightalt"
+              ]
             },
             {
               "label": "🌐",
@@ -839,7 +847,17 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt"
+                  },
+                  "label": "rightalt"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -1291,7 +1309,17 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl"
+                  },
+                  "label": "rightctrl"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -1743,9 +1771,17 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:rightctrl"
+                "nextLayer": "k:rightctrl",
+                "longPress": [
+                  {
+                    "nextLayer": "k:rightalt"
+                  }
+                ]
               },
-              "width": 1.3
+              "width": 1.3,
+              "longPress": [
+                "rightalt"
+              ]
             },
             {
               "label": "🌐",

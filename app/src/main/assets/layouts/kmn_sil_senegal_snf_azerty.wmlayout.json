@@ -380,7 +380,28 @@
               "action": {
                 "type": "space"
               },
-              "width": 5.1
+              "width": 5.1,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 32,
+                    "modifiers": 96,
+                    "nextLayer": "letters",
+                    "text": " "
+                  },
+                  "label": "⍽"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 32,
+                    "modifiers": 112,
+                    "nextLayer": "letters"
+                  },
+                  "label": "NNBSP"
+                }
+              ]
             },
             {
               "label": "cv",
@@ -1126,7 +1147,26 @@
               "action": {
                 "type": "space"
               },
-              "width": 5.1
+              "width": 5.1,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "T_NBSP",
+                    "text": " "
+                  },
+                  "label": "⍽"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "id": "T_NNBSP"
+                  },
+                  "label": "NNBSP"
+                }
+              ]
             },
             {
               "label": "cv",

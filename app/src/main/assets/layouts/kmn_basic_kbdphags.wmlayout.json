@@ -252,7 +252,51 @@
               "action": {
                 "type": "space"
               },
-              "width": 6.3
+              "width": 6.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 189
+                  },
+                  "label": "NNBSP"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 189,
+                    "modifiers": 16,
+                    "text": " "
+                  },
+                  "label": "⍽"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 54,
+                    "modifiers": 16,
+                    "text": "‌"
+                  },
+                  "label": "◌│◌"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 56,
+                    "modifiers": 16,
+                    "text": "‍"
+                  },
+                  "label": "◌‿◌"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 32,
+                    "modifiers": 16
+                  },
+                  "label": "TS"
+                }
+              ]
             },
             {
               "label": "⏎",
@@ -537,7 +581,43 @@
               "action": {
                 "type": "space"
               },
-              "width": 6.3
+              "width": 6.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 189
+                  },
+                  "label": "NNBSP"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 189,
+                    "modifiers": 16,
+                    "text": " "
+                  },
+                  "label": "⍽"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 54,
+                    "modifiers": 16,
+                    "text": "‌"
+                  },
+                  "label": "◌│◌"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 56,
+                    "modifiers": 16,
+                    "text": "‍"
+                  },
+                  "label": "◌‿◌"
+                }
+              ]
             },
             {
               "label": "⏎",
@@ -907,7 +987,51 @@
               "action": {
                 "type": "space"
               },
-              "width": 6.3
+              "width": 6.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 189
+                  },
+                  "label": "NNBSP"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 189,
+                    "modifiers": 16,
+                    "text": " "
+                  },
+                  "label": "⍽"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 54,
+                    "modifiers": 16,
+                    "text": "‌"
+                  },
+                  "label": "◌│◌"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 56,
+                    "modifiers": 16,
+                    "text": "‍"
+                  },
+                  "label": "◌‿◌"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 32,
+                    "modifiers": 16
+                  },
+                  "label": "TS"
+                }
+              ]
             },
             {
               "label": "⏎",

@@ -385,9 +385,17 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:rightalt"
+                "nextLayer": "k:rightalt",
+                "longPress": [
+                  {
+                    "nextLayer": "k:rightalt-shift"
+                  }
+                ]
               },
-              "width": 1.3
+              "width": 1.3,
+              "longPress": [
+                "*AltShift*"
+              ]
             },
             {
               "label": "🌐",
@@ -839,7 +847,17 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt-shift"
+                  },
+                  "label": "*AltShift*"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -1291,9 +1309,17 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:rightalt"
+                "nextLayer": "k:rightalt",
+                "longPress": [
+                  {
+                    "nextLayer": "k:rightalt-shift"
+                  }
+                ]
               },
-              "width": 1.3
+              "width": 1.3,
+              "longPress": [
+                "*AltShift*"
+              ]
             },
             {
               "label": "🌐",
@@ -1745,7 +1771,17 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt"
+                  },
+                  "label": "⌨"
+                }
+              ]
             },
             {
               "label": "🌐",

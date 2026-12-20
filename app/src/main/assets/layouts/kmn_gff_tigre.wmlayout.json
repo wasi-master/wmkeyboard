@@ -159,7 +159,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -176,7 +177,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -201,8 +203,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -220,7 +234,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -247,7 +262,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -284,7 +300,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -321,7 +338,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -356,7 +374,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -589,7 +608,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -606,7 +626,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -631,8 +652,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -650,7 +683,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -677,7 +711,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -714,7 +749,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -751,7 +787,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -786,7 +823,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -847,7 +885,8 @@
               },
               "longPress": [
                 "ኋ"
-              ]
+              ],
+              "hint": "ኋ"
             },
             {
               "label": "ሄ",
@@ -1027,7 +1066,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -1044,7 +1084,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -1069,8 +1110,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -1088,7 +1141,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -1115,7 +1169,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -1152,7 +1207,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -1189,7 +1245,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -1224,7 +1281,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -1285,7 +1343,8 @@
               },
               "longPress": [
                 "ሏ"
-              ]
+              ],
+              "hint": "ሏ"
             },
             {
               "label": "ሌ",
@@ -1465,7 +1524,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -1482,7 +1542,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -1507,8 +1568,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -1526,7 +1599,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -1553,7 +1627,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -1590,7 +1665,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -1627,7 +1703,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -1662,7 +1739,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -1723,7 +1801,8 @@
               },
               "longPress": [
                 "ሗ"
-              ]
+              ],
+              "hint": "ሗ"
             },
             {
               "label": "ሔ",
@@ -1903,7 +1982,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -1920,7 +2000,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -1945,8 +2026,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -1964,7 +2057,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -1991,7 +2085,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -2028,7 +2123,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -2065,7 +2161,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -2100,7 +2197,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -2161,7 +2259,8 @@
               },
               "longPress": [
                 "ሟ"
-              ]
+              ],
+              "hint": "ሟ"
             },
             {
               "label": "ሜ",
@@ -2341,7 +2440,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -2358,7 +2458,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -2383,8 +2484,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -2402,7 +2515,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -2429,7 +2543,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -2466,7 +2581,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -2503,7 +2619,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -2538,7 +2655,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -2599,7 +2717,8 @@
               },
               "longPress": [
                 "ሯ"
-              ]
+              ],
+              "hint": "ሯ"
             },
             {
               "label": "ሬ",
@@ -2779,7 +2898,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -2796,7 +2916,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -2821,8 +2942,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -2840,7 +2973,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -2867,7 +3001,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -2904,7 +3039,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -2941,7 +3077,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -2976,7 +3113,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -3037,7 +3175,8 @@
               },
               "longPress": [
                 "ሷ"
-              ]
+              ],
+              "hint": "ሷ"
             },
             {
               "label": "ሴ",
@@ -3217,7 +3356,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -3234,7 +3374,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -3259,8 +3400,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -3278,7 +3431,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -3305,7 +3459,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -3342,7 +3497,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -3379,7 +3535,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -3414,7 +3571,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -3475,7 +3633,8 @@
               },
               "longPress": [
                 "ሿ"
-              ]
+              ],
+              "hint": "ሿ"
             },
             {
               "label": "ሼ",
@@ -3655,7 +3814,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -3672,7 +3832,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -3697,8 +3858,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -3716,7 +3889,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -3743,7 +3917,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -3780,7 +3955,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -3817,7 +3993,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -3852,7 +4029,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -4086,7 +4264,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -4103,7 +4282,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -4128,8 +4308,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -4147,7 +4339,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -4174,7 +4367,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -4211,7 +4405,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -4248,7 +4443,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -4283,7 +4479,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -4517,7 +4714,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -4534,7 +4732,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -4559,8 +4758,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -4578,7 +4789,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -4605,7 +4817,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -4642,7 +4855,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -4679,7 +4893,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -4714,7 +4929,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -4775,7 +4991,8 @@
               },
               "longPress": [
                 "ቧ"
-              ]
+              ],
+              "hint": "ቧ"
             },
             {
               "label": "ቤ",
@@ -4955,7 +5172,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -4972,7 +5190,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -4997,8 +5216,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -5016,7 +5247,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -5043,7 +5275,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -5080,7 +5313,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -5117,7 +5351,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -5152,7 +5387,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -5213,7 +5449,8 @@
               },
               "longPress": [
                 "ቯ"
-              ]
+              ],
+              "hint": "ቯ"
             },
             {
               "label": "ቬ",
@@ -5393,7 +5630,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -5410,7 +5648,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -5435,8 +5674,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -5454,7 +5705,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -5481,7 +5733,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -5518,7 +5771,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -5555,7 +5809,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -5590,7 +5845,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -5651,7 +5907,8 @@
               },
               "longPress": [
                 "ቷ"
-              ]
+              ],
+              "hint": "ቷ"
             },
             {
               "label": "ቴ",
@@ -5831,7 +6088,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -5848,7 +6106,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -5873,8 +6132,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -5892,7 +6163,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -5919,7 +6191,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -5956,7 +6229,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -5993,7 +6267,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -6028,7 +6303,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -6089,7 +6365,8 @@
               },
               "longPress": [
                 "ቿ"
-              ]
+              ],
+              "hint": "ቿ"
             },
             {
               "label": "ቼ",
@@ -6269,7 +6546,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -6286,7 +6564,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -6311,8 +6590,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -6330,7 +6621,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -6357,7 +6649,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -6394,7 +6687,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -6431,7 +6725,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -6466,7 +6761,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -6527,7 +6823,8 @@
               },
               "longPress": [
                 "ኗ"
-              ]
+              ],
+              "hint": "ኗ"
             },
             {
               "label": "ኔ",
@@ -6707,7 +7004,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -6724,7 +7022,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -6749,8 +7048,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -6768,7 +7079,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -6795,7 +7107,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -6832,7 +7145,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -6869,7 +7183,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -6904,7 +7219,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -6965,7 +7281,8 @@
               },
               "longPress": [
                 "ኟ"
-              ]
+              ],
+              "hint": "ኟ"
             },
             {
               "label": "ኜ",
@@ -7145,7 +7462,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -7162,7 +7480,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -7187,8 +7506,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -7206,7 +7537,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -7233,7 +7565,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -7270,7 +7603,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -7307,7 +7641,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -7342,7 +7677,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -7372,7 +7708,8 @@
               },
               "longPress": [
                 "ኧ"
-              ]
+              ],
+              "hint": "ኧ"
             },
             {
               "label": "ኡ",
@@ -7583,7 +7920,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -7600,7 +7938,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -7625,8 +7964,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -7644,7 +7995,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -7671,7 +8023,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -7708,7 +8061,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -7745,7 +8099,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -7780,7 +8135,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -8014,7 +8370,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -8031,7 +8388,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -8056,8 +8414,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -8075,7 +8445,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -8102,7 +8473,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -8139,7 +8511,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -8176,7 +8549,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -8211,7 +8585,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -8445,7 +8820,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -8462,7 +8838,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -8487,8 +8864,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -8506,7 +8895,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -8533,7 +8923,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -8570,7 +8961,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -8607,7 +8999,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -8642,7 +9035,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -8876,7 +9270,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -8893,7 +9288,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -8918,8 +9314,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -8937,7 +9345,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -8964,7 +9373,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -9001,7 +9411,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -9038,7 +9449,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -9073,7 +9485,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -9307,7 +9720,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -9324,7 +9738,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -9349,8 +9764,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -9368,7 +9795,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -9395,7 +9823,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -9432,7 +9861,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -9469,7 +9899,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -9504,7 +9935,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -9737,7 +10169,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -9754,7 +10187,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -9779,8 +10213,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -9798,7 +10244,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -9825,7 +10272,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -9862,7 +10310,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -9899,7 +10348,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -9934,7 +10384,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -10167,7 +10618,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -10184,7 +10636,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -10209,8 +10662,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -10228,7 +10693,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -10255,7 +10721,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -10292,7 +10759,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -10329,7 +10797,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -10364,7 +10833,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -10425,7 +10895,8 @@
               },
               "longPress": [
                 "ዟ"
-              ]
+              ],
+              "hint": "ዟ"
             },
             {
               "label": "ዜ",
@@ -10605,7 +11076,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -10622,7 +11094,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -10647,8 +11120,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -10666,7 +11151,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -10693,7 +11179,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -10730,7 +11217,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -10767,7 +11255,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -10802,7 +11291,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -10863,7 +11353,8 @@
               },
               "longPress": [
                 "ዧ"
-              ]
+              ],
+              "hint": "ዧ"
             },
             {
               "label": "ዤ",
@@ -11043,7 +11534,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -11060,7 +11552,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -11085,8 +11578,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -11104,7 +11609,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -11131,7 +11637,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -11168,7 +11675,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -11205,7 +11713,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -11240,7 +11749,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -11473,7 +11983,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -11490,7 +12001,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -11515,8 +12027,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -11534,7 +12058,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -11561,7 +12086,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -11598,7 +12124,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -11635,7 +12162,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -11670,7 +12198,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -11731,7 +12260,8 @@
               },
               "longPress": [
                 "ዷ"
-              ]
+              ],
+              "hint": "ዷ"
             },
             {
               "label": "ዴ",
@@ -11911,7 +12441,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -11928,7 +12459,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -11953,8 +12485,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -11972,7 +12516,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -11999,7 +12544,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -12036,7 +12582,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -12073,7 +12620,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -12108,7 +12656,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -12169,7 +12718,8 @@
               },
               "longPress": [
                 "ጇ"
-              ]
+              ],
+              "hint": "ጇ"
             },
             {
               "label": "ጄ",
@@ -12349,7 +12899,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -12366,7 +12917,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -12391,8 +12943,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -12410,7 +12974,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -12437,7 +13002,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -12474,7 +13040,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -12511,7 +13078,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -12546,7 +13114,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -12780,7 +13349,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -12797,7 +13367,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -12822,8 +13393,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -12841,7 +13424,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -12868,7 +13452,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -12905,7 +13490,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -12942,7 +13528,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -12977,7 +13564,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -13211,7 +13799,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -13228,7 +13817,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -13253,8 +13843,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -13272,7 +13874,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -13299,7 +13902,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -13336,7 +13940,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -13373,7 +13978,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -13408,7 +14014,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -13469,7 +14076,8 @@
               },
               "longPress": [
                 "ጧ"
-              ]
+              ],
+              "hint": "ጧ"
             },
             {
               "label": "ጤ",
@@ -13649,7 +14257,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -13666,7 +14275,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -13691,8 +14301,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -13710,7 +14332,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -13737,7 +14360,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -13774,7 +14398,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -13811,7 +14436,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -13846,7 +14472,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -13907,7 +14534,8 @@
               },
               "longPress": [
                 "ጯ"
-              ]
+              ],
+              "hint": "ጯ"
             },
             {
               "label": "ጬ",
@@ -14087,7 +14715,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -14104,7 +14733,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -14129,8 +14759,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -14148,7 +14790,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -14175,7 +14818,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -14212,7 +14856,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -14249,7 +14894,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -14284,7 +14930,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -14345,7 +14992,8 @@
               },
               "longPress": [
                 "ጷ"
-              ]
+              ],
+              "hint": "ጷ"
             },
             {
               "label": "ጴ",
@@ -14525,7 +15173,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -14542,7 +15191,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -14567,8 +15217,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -14586,7 +15248,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -14613,7 +15276,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -14650,7 +15314,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -14687,7 +15352,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -14722,7 +15388,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -14783,7 +15450,8 @@
               },
               "longPress": [
                 "ጿ"
-              ]
+              ],
+              "hint": "ጿ"
             },
             {
               "label": "ጼ",
@@ -14963,7 +15631,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -14980,7 +15649,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -15005,8 +15675,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -15024,7 +15706,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -15051,7 +15734,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -15088,7 +15772,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -15125,7 +15810,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -15160,7 +15846,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -15221,7 +15908,8 @@
               },
               "longPress": [
                 "ፏ"
-              ]
+              ],
+              "hint": "ፏ"
             },
             {
               "label": "ፌ",
@@ -15401,7 +16089,8 @@
               },
               "longPress": [
                 "ች"
-              ]
+              ],
+              "hint": "ች"
             },
             {
               "label": "ብ",
@@ -15418,7 +16107,8 @@
               },
               "longPress": [
                 "ቭ"
-              ]
+              ],
+              "hint": "ቭ"
             },
             {
               "label": "ም",
@@ -15443,8 +16133,20 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation"
-              }
+                "nextLayer": "k:punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
+              },
+              "longPress": [
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "ዝ",
@@ -15462,7 +16164,8 @@
               },
               "longPress": [
                 "ዥ"
-              ]
+              ],
+              "hint": "ዥ"
             },
             {
               "label": "ጭ",
@@ -15489,7 +16192,8 @@
               },
               "longPress": [
                 "ጵ"
-              ]
+              ],
+              "hint": "ጵ"
             },
             {
               "label": "!",
@@ -15526,7 +16230,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -15563,7 +16268,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "ሕ",
@@ -15598,7 +16304,8 @@
               },
               "longPress": [
                 "ኝ"
-              ]
+              ],
+              "hint": "ኝ"
             },
             {
               "label": "⌫",
@@ -15659,7 +16366,8 @@
               },
               "longPress": [
                 "ፗ"
-              ]
+              ],
+              "hint": "ፗ"
             },
             {
               "label": "ፔ",
@@ -15710,7 +16418,8 @@
                 "፩",
                 "፲",
                 "፻"
-              ]
+              ],
+              "hint": "፩፲"
             },
             {
               "label": "2",
@@ -15729,7 +16438,8 @@
               "longPress": [
                 "፪",
                 "፳"
-              ]
+              ],
+              "hint": "፪፳"
             },
             {
               "label": "3",
@@ -15748,7 +16458,8 @@
               "longPress": [
                 "፫",
                 "፴"
-              ]
+              ],
+              "hint": "፫፴"
             },
             {
               "label": "4",
@@ -15767,7 +16478,8 @@
               "longPress": [
                 "፬",
                 "፵"
-              ]
+              ],
+              "hint": "፬፵"
             },
             {
               "label": "5",
@@ -15786,7 +16498,8 @@
               "longPress": [
                 "፭",
                 "፶"
-              ]
+              ],
+              "hint": "፭፶"
             },
             {
               "label": "6",
@@ -15805,7 +16518,8 @@
               "longPress": [
                 "፮",
                 "፷"
-              ]
+              ],
+              "hint": "፮፷"
             },
             {
               "label": "7",
@@ -15824,7 +16538,8 @@
               "longPress": [
                 "፯",
                 "፸"
-              ]
+              ],
+              "hint": "፯፸"
             },
             {
               "label": "8",
@@ -15843,7 +16558,8 @@
               "longPress": [
                 "፰",
                 "፹"
-              ]
+              ],
+              "hint": "፰፹"
             },
             {
               "label": "9",
@@ -15862,7 +16578,8 @@
               "longPress": [
                 "፱",
                 "፺"
-              ]
+              ],
+              "hint": "፱፺"
             },
             {
               "label": "0",
@@ -15894,7 +16611,8 @@
                 "፻",
                 "፲፻",
                 "፼"
-              ]
+              ],
+              "hint": "፲፻"
             }
           ],
           [
@@ -15919,7 +16637,8 @@
                 "–",
                 "—",
                 "•"
-              ]
+              ],
+              "hint": "–"
             },
             {
               "label": "/",
@@ -15934,7 +16653,8 @@
               },
               "longPress": [
                 "\\"
-              ]
+              ],
+              "hint": "\\"
             },
             {
               "label": ",",
@@ -16002,7 +16722,8 @@
                 "¢",
                 "£",
                 "₩"
-              ]
+              ],
+              "hint": "€"
             },
             {
               "label": "&",
@@ -16018,7 +16739,8 @@
               },
               "longPress": [
                 "§"
-              ]
+              ],
+              "hint": "§"
             },
             {
               "label": "'",
@@ -16042,7 +16764,8 @@
                 "`",
                 "‘",
                 "’"
-              ]
+              ],
+              "hint": "‘’"
             },
             {
               "label": "\"",
@@ -16079,7 +16802,8 @@
                 "“",
                 "”",
                 "\""
-              ]
+              ],
+              "hint": "«»"
             }
           ],
           [
@@ -16088,9 +16812,25 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:punctuation-2"
+                "nextLayer": "k:punctuation-2",
+                "longPress": [
+                  {
+                    "nextLayer": "letters"
+                  },
+                  {
+                    "nextLayer": "k:ethiopic-punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
               },
-              "width": 1.7
+              "width": 1.7,
+              "longPress": [
+                "ሀለሐ",
+                "፩፪፫",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "",
@@ -16114,7 +16854,8 @@
               "width": 1.2,
               "longPress": [
                 "…"
-              ]
+              ],
+              "hint": "…"
             },
             {
               "label": ":",
@@ -16149,7 +16890,8 @@
               "width": 1.2,
               "longPress": [
                 "¡"
-              ]
+              ],
+              "hint": "¡"
             },
             {
               "label": "?",
@@ -16166,7 +16908,8 @@
               "width": 1.2,
               "longPress": [
                 "¿"
-              ]
+              ],
+              "hint": "¿"
             },
             {
               "label": "",
@@ -16277,7 +17020,8 @@
               },
               "longPress": [
                 "‰"
-              ]
+              ],
+              "hint": "‰"
             },
             {
               "label": "^",
@@ -16398,9 +17142,25 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:ethiopic-punctuation"
+                "nextLayer": "k:ethiopic-punctuation",
+                "longPress": [
+                  {
+                    "nextLayer": "letters"
+                  },
+                  {
+                    "nextLayer": "k:punctuation"
+                  },
+                  {
+                    "nextLayer": "k:tigre-extra"
+                  }
+                ]
               },
-              "width": 1.7
+              "width": 1.7,
+              "longPress": [
+                "ሀለሐ",
+                "?123",
+                "ቨቸኘ"
+              ]
             },
             {
               "label": "",
@@ -16424,7 +17184,8 @@
               "width": 1.2,
               "longPress": [
                 "…"
-              ]
+              ],
+              "hint": "…"
             },
             {
               "label": ":",
@@ -16459,7 +17220,8 @@
               "width": 1.2,
               "longPress": [
                 "¡"
-              ]
+              ],
+              "hint": "¡"
             },
             {
               "label": "?",
@@ -16476,7 +17238,8 @@
               "width": 1.2,
               "longPress": [
                 "¿"
-              ]
+              ],
+              "hint": "¿"
             },
             {
               "label": "",
@@ -16704,8 +17467,16 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:tigre-extra"
-              }
+                "nextLayer": "k:tigre-extra",
+                "longPress": [
+                  {
+                    "nextLayer": "letters"
+                  }
+                ]
+              },
+              "longPress": [
+                "ሀለሐ"
+              ]
             },
             {
               "label": "፧",
@@ -16799,7 +17570,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "‹",
@@ -16815,7 +17587,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "◌፞",
@@ -16865,7 +17638,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "»",
@@ -16881,7 +17655,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "⏎",
@@ -16916,7 +17691,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -16986,7 +17762,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -17018,7 +17795,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -17086,7 +17864,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -17162,7 +17941,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -17199,7 +17979,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -17327,7 +18108,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -17397,7 +18179,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -17429,7 +18212,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -17497,7 +18281,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -17573,7 +18358,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -17610,7 +18396,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -17697,7 +18484,8 @@
               },
               "longPress": [
                 "ሧ"
-              ]
+              ],
+              "hint": "ሧ"
             },
             {
               "label": "ሤ",
@@ -17748,7 +18536,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -17818,7 +18607,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -17850,7 +18640,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -17918,7 +18709,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -17994,7 +18786,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -18031,7 +18824,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -18162,7 +18956,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -18232,7 +19027,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -18264,7 +19060,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -18332,7 +19129,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -18408,7 +19206,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -18445,7 +19244,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -18576,7 +19376,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -18646,7 +19447,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -18678,7 +19480,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -18746,7 +19549,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -18822,7 +19626,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -18859,7 +19664,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -18946,7 +19752,8 @@
               },
               "longPress": [
                 "ቯ"
-              ]
+              ],
+              "hint": "ቯ"
             },
             {
               "label": "ቬ",
@@ -18997,7 +19804,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -19067,7 +19875,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -19099,7 +19908,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -19167,7 +19977,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -19243,7 +20054,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -19280,7 +20092,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -19367,7 +20180,8 @@
               },
               "longPress": [
                 "ቿ"
-              ]
+              ],
+              "hint": "ቿ"
             },
             {
               "label": "ቼ",
@@ -19418,7 +20232,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -19488,7 +20303,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -19520,7 +20336,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -19588,7 +20405,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -19664,7 +20482,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -19701,7 +20520,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -19832,7 +20652,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -19902,7 +20723,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -19934,7 +20756,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -20002,7 +20825,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -20078,7 +20902,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -20115,7 +20940,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -20246,7 +21072,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -20316,7 +21143,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -20348,7 +21176,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -20416,7 +21245,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -20492,7 +21322,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -20529,7 +21360,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -20616,7 +21448,8 @@
               },
               "longPress": [
                 "ኟ"
-              ]
+              ],
+              "hint": "ኟ"
             },
             {
               "label": "ኜ",
@@ -20667,7 +21500,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -20737,7 +21571,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -20769,7 +21604,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -20837,7 +21673,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -20913,7 +21750,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -20950,7 +21788,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -21037,7 +21876,8 @@
               },
               "longPress": [
                 "ዧ"
-              ]
+              ],
+              "hint": "ዧ"
             },
             {
               "label": "ዤ",
@@ -21088,7 +21928,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -21158,7 +21999,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -21190,7 +22032,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -21258,7 +22101,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -21334,7 +22178,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -21371,7 +22216,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -21458,7 +22304,8 @@
               },
               "longPress": [
                 "ዿ"
-              ]
+              ],
+              "hint": "ዿ"
             },
             {
               "label": "ዼ",
@@ -21509,7 +22356,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -21579,7 +22427,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -21611,7 +22460,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -21679,7 +22529,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -21755,7 +22606,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -21792,7 +22644,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -21923,7 +22776,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -21993,7 +22847,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -22025,7 +22880,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -22093,7 +22949,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -22169,7 +23026,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -22206,7 +23064,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -22337,7 +23196,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -22407,7 +23267,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -22439,7 +23300,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -22507,7 +23369,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -22583,7 +23446,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -22620,7 +23484,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -22707,7 +23572,8 @@
               },
               "longPress": [
                 "ጷ"
-              ]
+              ],
+              "hint": "ጷ"
             },
             {
               "label": "ጴ",
@@ -22758,7 +23624,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -22828,7 +23695,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -22860,7 +23728,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -22928,7 +23797,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -23004,7 +23874,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -23041,7 +23912,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",
@@ -23171,7 +24043,8 @@
               },
               "longPress": [
                 "“"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "ዥ",
@@ -23241,7 +24114,8 @@
               },
               "longPress": [
                 "”"
-              ]
+              ],
+              "hint": "”"
             },
             {
               "label": "",
@@ -23273,7 +24147,8 @@
               },
               "longPress": [
                 "‘"
-              ]
+              ],
+              "hint": "‘"
             },
             {
               "label": "ኅ",
@@ -23341,7 +24216,8 @@
               },
               "longPress": [
                 "’"
-              ]
+              ],
+              "hint": "’"
             },
             {
               "label": "",
@@ -23417,7 +24293,8 @@
                 ",",
                 ":",
                 "’"
-              ]
+              ],
+              "hint": "?"
             },
             {
               "label": "።",
@@ -23454,7 +24331,8 @@
                 "፦",
                 "«",
                 "»"
-              ]
+              ],
+              "hint": "፡"
             },
             {
               "label": "፣",

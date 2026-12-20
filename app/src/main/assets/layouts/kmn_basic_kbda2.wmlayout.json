@@ -1319,7 +1319,17 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.6
+              "width": 1.6,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:shift"
+                  },
+                  "label": "⇧"
+                }
+              ]
             },
             {
               "label": "🌐",

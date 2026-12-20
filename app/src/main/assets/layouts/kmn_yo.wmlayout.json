@@ -392,9 +392,37 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:rightctrl"
+                "nextLayer": "k:rightctrl",
+                "longPress": [
+                  {
+                    "nextLayer": "k:rightctrl"
+                  },
+                  {
+                    "nextLayer": "k:rightalt"
+                  },
+                  {
+                    "nextLayer": "k:rightctrl-rightalt"
+                  },
+                  {
+                    "nextLayer": "k:rightctrl-shift"
+                  },
+                  {
+                    "nextLayer": "k:rightalt-shift"
+                  },
+                  {
+                    "nextLayer": "k:rightctrl-rightalt-shift"
+                  }
+                ]
               },
-              "width": 1.3
+              "width": 1.3,
+              "longPress": [
+                "rightctrl",
+                "rightalt",
+                "rightctrl-rightalt",
+                "rightctrl-shift",
+                "rightalt-shift",
+                "rightctrl-rightalt-shift"
+              ]
             },
             {
               "label": "🌐",
@@ -854,7 +882,49 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt"
+                  },
+                  "label": "rightalt"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-rightalt"
+                  },
+                  "label": "rightctrl-rightalt"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-shift"
+                  },
+                  "label": "rightctrl-shift"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt-shift"
+                  },
+                  "label": "rightalt-shift"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-rightalt-shift"
+                  },
+                  "label": "rightctrl-rightalt-shift"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -1314,7 +1384,49 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl"
+                  },
+                  "label": "rightctrl"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-rightalt"
+                  },
+                  "label": "rightctrl-rightalt"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-shift"
+                  },
+                  "label": "rightctrl-shift"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt-shift"
+                  },
+                  "label": "rightalt-shift"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-rightalt-shift"
+                  },
+                  "label": "rightctrl-rightalt-shift"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -1774,7 +1886,49 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl"
+                  },
+                  "label": "rightctrl"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt"
+                  },
+                  "label": "rightalt"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-shift"
+                  },
+                  "label": "rightctrl-shift"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt-shift"
+                  },
+                  "label": "rightalt-shift"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-rightalt-shift"
+                  },
+                  "label": "rightctrl-rightalt-shift"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -2234,9 +2388,37 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:rightctrl"
+                "nextLayer": "k:rightctrl",
+                "longPress": [
+                  {
+                    "nextLayer": "k:rightctrl"
+                  },
+                  {
+                    "nextLayer": "k:rightalt"
+                  },
+                  {
+                    "nextLayer": "k:rightctrl-rightalt"
+                  },
+                  {
+                    "nextLayer": "k:rightctrl-shift"
+                  },
+                  {
+                    "nextLayer": "k:rightalt-shift"
+                  },
+                  {
+                    "nextLayer": "k:rightctrl-rightalt-shift"
+                  }
+                ]
               },
-              "width": 1.3
+              "width": 1.3,
+              "longPress": [
+                "rightctrl",
+                "rightalt",
+                "rightctrl-rightalt",
+                "rightctrl-shift",
+                "rightalt-shift",
+                "rightctrl-rightalt-shift"
+              ]
             },
             {
               "label": "🌐",
@@ -2696,7 +2878,49 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl"
+                  },
+                  "label": "rightctrl"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt"
+                  },
+                  "label": "rightalt"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-rightalt"
+                  },
+                  "label": "rightctrl-rightalt"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt-shift"
+                  },
+                  "label": "rightalt-shift"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-rightalt-shift"
+                  },
+                  "label": "rightctrl-rightalt-shift"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -3157,7 +3381,49 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl"
+                  },
+                  "label": "rightctrl"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt"
+                  },
+                  "label": "rightalt"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-rightalt"
+                  },
+                  "label": "rightctrl-rightalt"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-shift"
+                  },
+                  "label": "rightctrl-shift"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-rightalt-shift"
+                  },
+                  "label": "rightctrl-rightalt-shift"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -3617,7 +3883,49 @@
               "action": {
                 "type": "letters"
               },
-              "width": 1.3
+              "width": 1.3,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl"
+                  },
+                  "label": "rightctrl"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt"
+                  },
+                  "label": "rightalt"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-rightalt"
+                  },
+                  "label": "rightctrl-rightalt"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightctrl-shift"
+                  },
+                  "label": "rightctrl-shift"
+                },
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt-shift"
+                  },
+                  "label": "rightalt-shift"
+                }
+              ]
             },
             {
               "label": "🌐",

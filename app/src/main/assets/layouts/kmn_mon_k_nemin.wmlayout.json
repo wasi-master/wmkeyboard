@@ -31,7 +31,8 @@
               "width": 1.2,
               "longPress": [
                 "ၛ"
-              ]
+              ],
+              "hint": "ၛ"
             },
             {
               "label": "",
@@ -55,7 +56,8 @@
               "width": 1.2,
               "longPress": [
                 "ဝ"
-              ]
+              ],
+              "hint": "ဝ"
             },
             {
               "label": "",
@@ -79,7 +81,8 @@
               "width": 1.2,
               "longPress": [
                 "ၞ"
-              ]
+              ],
+              "hint": "ၞ"
             },
             {
               "label": "",
@@ -103,7 +106,8 @@
               "width": 1.2,
               "longPress": [
                 "ၟ"
-              ]
+              ],
+              "hint": "ၟ"
             },
             {
               "label": "",
@@ -127,7 +131,8 @@
               "width": 1.2,
               "longPress": [
                 "ဳ"
-              ]
+              ],
+              "hint": "ဳ"
             },
             {
               "label": "",
@@ -140,18 +145,9 @@
               "label": "ပ",
               "action": {
                 "type": "keyman_key",
-                "vkey": 89,
-                "longPress": [
-                  {
-                    "vkey": 49,
-                    "modifiers": 16
-                  }
-                ]
+                "vkey": 89
               },
-              "width": 1.2,
-              "longPress": [
-                "ဍ"
-              ]
+              "width": 1.2
             },
             {
               "label": "",
@@ -175,7 +171,8 @@
               "width": 1.2,
               "longPress": [
                 "ဥ"
-              ]
+              ],
+              "hint": "ဥ"
             },
             {
               "label": "",
@@ -191,14 +188,26 @@
                 "vkey": 73,
                 "longPress": [
                   {
-                    "vkey": 192
+                    "vkey": 70,
+                    "modifiers": 24
+                  },
+                  {
+                    "vkey": 73,
+                    "modifiers": 16
+                  },
+                  {
+                    "vkey": 73,
+                    "modifiers": 24
                   }
                 ]
               },
               "width": 1.2,
               "longPress": [
-                "ၝ"
-              ]
+                "ၚ်",
+                "င်္",
+                "င"
+              ],
+              "hint": "ၚ်"
             },
             {
               "label": "",
@@ -222,7 +231,8 @@
               "width": 1.2,
               "longPress": [
                 "ဿ"
-              ]
+              ],
+              "hint": "ဿ"
             },
             {
               "label": "",
@@ -246,7 +256,8 @@
               "width": 1.2,
               "longPress": [
                 "ဨ"
-              ]
+              ],
+              "hint": "ဨ"
             }
           ],
           [
@@ -277,7 +288,8 @@
               "longPress": [
                 "ဗ",
                 "ဵ"
-              ]
+              ],
+              "hint": "ဗ"
             },
             {
               "label": "",
@@ -301,7 +313,8 @@
               "width": 1.2,
               "longPress": [
                 "ၠ"
-              ]
+              ],
+              "hint": "ၠ"
             },
             {
               "label": "",
@@ -325,7 +338,8 @@
               "width": 1.2,
               "longPress": [
                 "ဣ"
-              ]
+              ],
+              "hint": "ဣ"
             },
             {
               "label": "",
@@ -349,7 +363,8 @@
               "width": 1.2,
               "longPress": [
                 "္"
-              ]
+              ],
+              "hint": "္"
             },
             {
               "label": "",
@@ -373,7 +388,8 @@
               "width": 1.2,
               "longPress": [
                 "ွ"
-              ]
+              ],
+              "hint": "ွ"
             },
             {
               "label": "",
@@ -398,7 +414,8 @@
               "width": 1.2,
               "longPress": [
                 "ံ"
-              ]
+              ],
+              "hint": "ံ"
             },
             {
               "label": "",
@@ -421,7 +438,8 @@
               "width": 1.2,
               "longPress": [
                 "ဴ"
-              ]
+              ],
+              "hint": "ဴ"
             },
             {
               "label": "",
@@ -445,7 +463,8 @@
               "width": 1.2,
               "longPress": [
                 "ဒ"
-              ]
+              ],
+              "hint": "ဒ"
             },
             {
               "label": "",
@@ -469,7 +488,8 @@
               "width": 1.2,
               "longPress": [
                 "ဓ"
-              ]
+              ],
+              "hint": "ဓ"
             },
             {
               "label": "",
@@ -493,7 +513,8 @@
               "width": 1.2,
               "longPress": [
                 "ဂ"
-              ]
+              ],
+              "hint": "ဂ"
             }
           ],
           [
@@ -509,7 +530,7 @@
               "action": {
                 "type": "shift"
               },
-              "width": 1.82
+              "width": 1.7
             },
             {
               "label": "",
@@ -530,10 +551,11 @@
                   }
                 ]
               },
-              "width": 1.2,
+              "width": 1.1,
               "longPress": [
                 "ဇ"
-              ]
+              ],
+              "hint": "ဇ"
             },
             {
               "label": "",
@@ -558,11 +580,12 @@
                   }
                 ]
               },
-              "width": 1.2,
+              "width": 1.1,
               "longPress": [
                 "ဌ",
                 "ဋ္ဌ"
-              ]
+              ],
+              "hint": "ဌ"
             },
             {
               "label": "",
@@ -583,10 +606,11 @@
                   }
                 ]
               },
-              "width": 1.2,
+              "width": 1.1,
               "longPress": [
                 "ဃ"
-              ]
+              ],
+              "hint": "ဃ"
             },
             {
               "label": "",
@@ -607,10 +631,11 @@
                   }
                 ]
               },
-              "width": 1.2,
+              "width": 1.1,
               "longPress": [
                 "ဠ"
-              ]
+              ],
+              "hint": "ဠ"
             },
             {
               "label": "",
@@ -631,10 +656,27 @@
                   }
                 ]
               },
-              "width": 1.2,
+              "width": 1.1,
               "longPress": [
                 "ဉ"
-              ]
+              ],
+              "hint": "ဉ"
+            },
+            {
+              "label": "",
+              "action": {
+                "type": "none"
+              },
+              "width": 0.15
+            },
+            {
+              "label": "ဍ",
+              "action": {
+                "type": "keyman_key",
+                "vkey": 49,
+                "modifiers": 16
+              },
+              "width": 1.1
             },
             {
               "label": "",
@@ -654,10 +696,11 @@
                   }
                 ]
               },
-              "width": 1.2,
+              "width": 1.1,
               "longPress": [
                 "ဘ"
-              ]
+              ],
+              "hint": "ဘ"
             },
             {
               "label": "",
@@ -680,11 +723,12 @@
                   }
                 ]
               },
-              "width": 1.2,
+              "width": 1.1,
               "longPress": [
                 ",",
                 "?"
-              ]
+              ],
+              "hint": ","
             },
             {
               "label": "",
@@ -698,7 +742,7 @@
               "action": {
                 "type": "delete"
               },
-              "width": 1.95
+              "width": 1.5
             }
           ],
           [
@@ -753,7 +797,8 @@
               "width": 1.2,
               "longPress": [
                 "ဋ"
-              ]
+              ],
+              "hint": "ဋ"
             },
             {
               "label": "",
@@ -785,6 +830,10 @@
                 "id": "U_1037",
                 "longPress": [
                   {
+                    "vkey": 81,
+                    "modifiers": 24
+                  },
+                  {
                     "id": "U_104D"
                   },
                   {
@@ -806,13 +855,15 @@
               },
               "width": 1.2,
               "longPress": [
+                "ဈ",
                 "၍",
                 "၌",
                 "၏",
                 "ဧ",
                 "ဤ",
                 "ဪ"
-              ]
+              ],
+              "hint": "ဧ"
             },
             {
               "label": "",
@@ -871,7 +922,8 @@
                 "ၑ",
                 "ဎ",
                 "ဩ"
-              ]
+              ],
+              "hint": "၊"
             },
             {
               "label": "",
@@ -951,7 +1003,8 @@
               "width": 1.2,
               "longPress": [
                 "ဣ"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "",
@@ -1028,7 +1081,8 @@
               "width": 1.2,
               "longPress": [
                 "ဨ"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "",
@@ -1087,7 +1141,8 @@
               "width": 1.2,
               "longPress": [
                 "ဏ္ဍ"
-              ]
+              ],
+              "hint": "ဏ္ဍ"
             }
           ],
           [
@@ -1274,7 +1329,7 @@
               "action": {
                 "type": "shift"
               },
-              "width": 1.82
+              "width": 1.7
             },
             {
               "label": "",
@@ -1291,7 +1346,7 @@
                 "modifiers": 16,
                 "nextLayer": "letters"
               },
-              "width": 1.2
+              "width": 1.1
             },
             {
               "label": "",
@@ -1314,10 +1369,11 @@
                   }
                 ]
               },
-              "width": 1.2,
+              "width": 1.1,
               "longPress": [
                 "ဋ္ဌ"
-              ]
+              ],
+              "hint": "ဋ္ဌ"
             },
             {
               "label": "",
@@ -1334,7 +1390,7 @@
                 "modifiers": 16,
                 "nextLayer": "letters"
               },
-              "width": 1.2
+              "width": 1.1
             },
             {
               "label": "",
@@ -1351,7 +1407,7 @@
                 "modifiers": 16,
                 "nextLayer": "letters"
               },
-              "width": 1.2
+              "width": 1.1
             },
             {
               "label": "",
@@ -1367,7 +1423,23 @@
                 "vkey": 66,
                 "nextLayer": "letters"
               },
-              "width": 1.2
+              "width": 1.1
+            },
+            {
+              "label": "",
+              "action": {
+                "type": "none"
+              },
+              "width": 0.15
+            },
+            {
+              "label": "ဋ",
+              "action": {
+                "type": "keyman_key",
+                "vkey": 51,
+                "modifiers": 16
+              },
+              "width": 1.1
             },
             {
               "label": "",
@@ -1389,10 +1461,11 @@
                   }
                 ]
               },
-              "width": 1.2,
+              "width": 1.1,
               "longPress": [
                 "ဎ"
-              ]
+              ],
+              "hint": "ဎ"
             },
             {
               "label": "",
@@ -1409,7 +1482,7 @@
                 "modifiers": 16,
                 "nextLayer": "letters"
               },
-              "width": 1.2
+              "width": 1.1
             },
             {
               "label": "",
@@ -1423,7 +1496,7 @@
               "action": {
                 "type": "delete"
               },
-              "width": 1.95
+              "width": 1.5
             }
           ],
           [
@@ -1495,10 +1568,10 @@
               "width": 0.15
             },
             {
-              "label": "ဍ",
+              "label": "ဨ",
               "action": {
                 "type": "keyman_key",
-                "vkey": 49,
+                "vkey": 219,
                 "modifiers": 16,
                 "longPress": [
                   {
@@ -1535,7 +1608,8 @@
                 "”",
                 "„",
                 "‟"
-              ]
+              ],
+              "hint": "“"
             },
             {
               "label": "",
@@ -1562,7 +1636,8 @@
               "width": 1.2,
               "longPress": [
                 "၊"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "",
@@ -1902,7 +1977,8 @@
               "width": 1.2,
               "longPress": [
                 "?"
-              ]
+              ],
+              "hideHint": true
             }
           ],
           [
@@ -1952,7 +2028,8 @@
                 "«",
                 "<",
                 "{"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "",
@@ -2016,7 +2093,8 @@
                 "»",
                 ">",
                 "}"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "",
@@ -2156,7 +2234,8 @@
                 "✺",
                 "✽",
                 "➢"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "",
@@ -2186,26 +2265,43 @@
                 "vkey": 0,
                 "id": "U_1F600",
                 "flick": {
+                  "up_left": {
+                    "id": "U_1F64F"
+                  },
                   "up": {
                     "id": "U_1F60D"
                   },
+                  "up_right": {
+                    "id": "U_2764"
+                  },
                   "right": {
                     "id": "U_1F621"
+                  },
+                  "down_left": {
+                    "id": "U_1F625"
                   },
                   "left": {
                     "id": "U_1F602"
                   },
                   "down": {
                     "id": "U_1F618"
+                  },
+                  "down_right": {
+                    "id": "U_1F44B"
                   }
                 }
               },
               "width": 1.2,
+              "hideHint": true,
               "flick": {
+                "up_left": "🙏",
                 "up": "😍",
+                "up_right": "❤",
                 "right": "😡",
+                "down_left": "😥",
                 "left": "😂",
-                "down": "😘"
+                "down": "😘",
+                "down_right": "👋"
               }
             },
             {
@@ -2262,7 +2358,8 @@
                 "☆",
                 "☛",
                 "☚"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "",
@@ -2838,7 +2935,8 @@
                 "➞",
                 "⛪",
                 "⛨"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "",
@@ -2902,7 +3000,8 @@
                 "✶",
                 "❁",
                 "⛯"
-              ]
+              ],
+              "hideHint": true
             },
             {
               "label": "",

@@ -22,7 +22,8 @@
               },
               "longPress": [
                 "q"
-              ]
+              ],
+              "hint": "q"
             },
             {
               "label": "w",
@@ -151,7 +152,8 @@
               },
               "longPress": [
                 "j"
-              ]
+              ],
+              "hint": "j"
             },
             {
               "label": "k",
@@ -202,7 +204,8 @@
               },
               "longPress": [
                 "x"
-              ]
+              ],
+              "hint": "x"
             },
             {
               "label": "c",
@@ -343,7 +346,8 @@
               },
               "longPress": [
                 "Q"
-              ]
+              ],
+              "hint": "Q"
             },
             {
               "label": "W",
@@ -489,7 +493,8 @@
               },
               "longPress": [
                 "J"
-              ]
+              ],
+              "hint": "J"
             },
             {
               "label": "K",
@@ -545,7 +550,8 @@
               },
               "longPress": [
                 "X"
-              ]
+              ],
+              "hint": "X"
             },
             {
               "label": "C",
@@ -996,7 +1002,8 @@
               },
               "longPress": [
                 "Q"
-              ]
+              ],
+              "hint": "Q"
             },
             {
               "label": "W",
@@ -1142,7 +1149,8 @@
               },
               "longPress": [
                 "J"
-              ]
+              ],
+              "hint": "J"
             },
             {
               "label": "K",
@@ -1198,7 +1206,8 @@
               },
               "longPress": [
                 "X"
-              ]
+              ],
+              "hint": "X"
             },
             {
               "label": "C",

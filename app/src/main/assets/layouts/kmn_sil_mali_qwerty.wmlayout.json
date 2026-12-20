@@ -699,7 +699,17 @@
               "action": {
                 "type": "symbols"
               },
-              "width": 1.31
+              "width": 1.31,
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "symbols2"
+                  },
+                  "label": "=\\<"
+                }
+              ]
             },
             {
               "label": "🌐",
@@ -1498,9 +1508,17 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "symbols"
+                "nextLayer": "symbols",
+                "longPress": [
+                  {
+                    "nextLayer": "symbols2"
+                  }
+                ]
               },
-              "width": 1.31
+              "width": 1.31,
+              "longPress": [
+                "=\\<"
+              ]
             },
             {
               "label": "🌐",

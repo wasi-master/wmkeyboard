@@ -716,9 +716,18 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "id": "T_QWERTY"
+                "id": "T_QWERTY",
+                "longPress": [
+                  {
+                    "nextLayer": "k:qwerty",
+                    "id": "T_KWERTY"
+                  }
+                ]
               },
-              "width": 1.2
+              "width": 1.2,
+              "longPress": [
+                "qwerty"
+              ]
             },
             {
               "label": " ",
@@ -1170,27 +1179,9 @@
                 "vkey": 0,
                 "modifiers": 16,
                 "nextLayer": "k:shift",
-                "id": "T_KWERTY",
-                "longPress": [
-                  {
-                    "vkey": 50001,
-                    "modifiers": 16
-                  }
-                ],
-                "multitap": [
-                  {
-                    "vkey": 50001,
-                    "modifiers": 16
-                  }
-                ]
+                "id": "T_KWERTY"
               },
-              "width": 1.2,
-              "longPress": [
-                "🌐"
-              ],
-              "multitap": [
-                "🌐"
-              ]
+              "width": 1.2
             },
             {
               "label": " ",
@@ -1992,25 +1983,9 @@
                 "type": "keyman_key",
                 "vkey": 0,
                 "nextLayer": "letters",
-                "id": "T_KWERTY",
-                "longPress": [
-                  {
-                    "vkey": 50001
-                  }
-                ],
-                "multitap": [
-                  {
-                    "vkey": 50001
-                  }
-                ]
+                "id": "T_KWERTY"
               },
-              "width": 1.2,
-              "longPress": [
-                "🌐"
-              ],
-              "multitap": [
-                "🌐"
-              ]
+              "width": 1.2
             },
             {
               "label": " ",
@@ -4138,27 +4113,9 @@
                 "vkey": 0,
                 "modifiers": 256,
                 "nextLayer": "k:caps",
-                "id": "T_KWERTY",
-                "longPress": [
-                  {
-                    "vkey": 50001,
-                    "modifiers": 256
-                  }
-                ],
-                "multitap": [
-                  {
-                    "vkey": 50001,
-                    "modifiers": 256
-                  }
-                ]
+                "id": "T_KWERTY"
               },
-              "width": 1.2,
-              "longPress": [
-                "🌐"
-              ],
-              "multitap": [
-                "🌐"
-              ]
+              "width": 1.2
             },
             {
               "label": " ",

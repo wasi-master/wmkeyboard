@@ -699,16 +699,8 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "id": "U_002C",
-                "longPress": [
-                  {
-                    "vkey": 50001
-                  }
-                ]
-              },
-              "longPress": [
-                "🌐"
-              ]
+                "id": "U_002C"
+              }
             },
             {
               "label": " ",
@@ -1002,16 +994,8 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "id": "U_002C",
-                "longPress": [
-                  {
-                    "vkey": 50001
-                  }
-                ]
-              },
-              "longPress": [
-                "🌐"
-              ]
+                "id": "U_002C"
+              }
             },
             {
               "label": " ",

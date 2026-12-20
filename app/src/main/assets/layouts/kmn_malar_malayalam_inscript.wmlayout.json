@@ -844,7 +844,17 @@
               "label": "ABC",
               "action": {
                 "type": "letters"
-              }
+              },
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt-shift"
+                  },
+                  "label": "rightalt-shift"
+                }
+              ]
             },
             {
               "label": "⏎",
@@ -1802,7 +1812,17 @@
               "label": "ABC",
               "action": {
                 "type": "letters"
-              }
+              },
+              "actionAlternates": [
+                {
+                  "action": {
+                    "type": "keyman_key",
+                    "vkey": 0,
+                    "nextLayer": "k:rightalt"
+                  },
+                  "label": "rightalt"
+                }
+              ]
             },
             {
               "label": "⏎",

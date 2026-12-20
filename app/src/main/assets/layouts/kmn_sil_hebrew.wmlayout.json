@@ -380,9 +380,17 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:rightalt"
+                "nextLayer": "k:rightalt",
+                "longPress": [
+                  {
+                    "nextLayer": "k:rightalt-shift"
+                  }
+                ]
               },
-              "width": 1.7
+              "width": 1.7,
+              "longPress": [
+                "S Alt"
+              ]
             },
             {
               "label": "ז",
@@ -853,9 +861,17 @@
               "action": {
                 "type": "keyman_key",
                 "vkey": 0,
-                "nextLayer": "k:rightalt"
+                "nextLayer": "k:rightalt",
+                "longPress": [
+                  {
+                    "nextLayer": "k:rightalt-shift"
+                  }
+                ]
               },
-              "width": 1.7
+              "width": 1.7,
+              "longPress": [
+                "S Alt"
+              ]
             },
             {
               "label": "",
