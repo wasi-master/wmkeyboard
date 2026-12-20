@@ -2511,7 +2511,9 @@ object SmartSuggest {
      * An installed app's name just typed: the chip offers to open it (#656).
      * The longest run of trailing words that names an app wins ("google
      * maps", not "maps"), with one trailing space allowed, as for a contact.
-     * The text is never touched.
+     * [SmartHit.replaceSpan] covers the name and that space: opening the app
+     * takes them out of the field, as a tool chip's open does, unless the
+     * user keeps the text (#1908).
      */
     private fun detectApp(tail: String, apps: AppNames, truncated: Boolean): SmartHit? {
         if (apps.isEmpty) return null
@@ -2527,13 +2529,14 @@ object SmartSuggest {
             if (words.size == AppNames.MAX_WORDS) break
         }
         for (n in words.size downTo 1) {
-            val app = apps.match(words.takeLast(n).joinToString(" ")) ?: continue
+            val name = words.takeLast(n).joinToString(" ")
+            val app = apps.match(name) ?: continue
             return SmartHit(
                 kind = Kind.APP,
                 query = app.label,
                 result = null,
                 insert = null,
-                replaceSpan = 0,
+                replaceSpan = name.length + (tail.length - body.length),
                 tool = ToolbarTool.APP_LAUNCHER,
                 prefill = ToolPrefill.OpenApp(app.packageName, app.activityName),
             )

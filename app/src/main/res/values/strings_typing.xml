@@ -630,7 +630,7 @@
 
     <string name="typing_smart_keep_text_title">Keep the text when a chip opens its tool</string>
     <string name="typing_smart_keep_text_subtitle">The settings button on a chip leaves what you typed, such as 150 usd or calculator, in the text</string>
-    <string name="typing_smart_keep_text_info">The button at the end of a chip opens the tool with your numbers filled in. When this is off, the button also removes the text that the chip answered, because the tool types its own result in its place. When this is on, your text stays. Either way, if the tool typed nothing, the first backspace after you close the tool puts the removed text back.</string>
+    <string name="typing_smart_keep_text_info">The button at the end of a chip opens the tool with your numbers filled in. When this is off, the button also removes the text that the chip answered, because the tool types its own result in its place. When this is on, your text stays. Either way, if the tool typed nothing, the first backspace after you close the tool puts the removed text back. A chip that opens an app works the same way with the app name you typed.</string>
     <string name="typing_smart_contact_message_title">Message with</string>
     <string name="typing_smart_contact_message_subtitle">Which app the contact chip\'s message button opens</string>
     <string name="typing_smart_contact_message_info">The app that opens when you press the message button on a contact chip. Messages (SMS) opens the phone\'s SMS app. Ask every time lets you pick. The default is Messages (SMS).</string>

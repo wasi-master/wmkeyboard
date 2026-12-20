@@ -36378,14 +36378,44 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * An app chip was tapped (#656): the app opens the way the App launcher
-     * tool opens it. The typed name stays where it is.
+     * tool opens it. The typed name comes out of the field first, the way a
+     * tool chip's open takes its text (#1908), unless Keep the text is on.
      */
     private fun openAppFromChip(hit: SmartSuggest.SmartHit) {
         val app = hit.prefill as? com.wasimaster.wmkeyboard.core.tools.ToolPrefill.OpenApp ?: return
         vibrate()
         contactChipsRetired += hit.query
+        takeAppNameOut(hit)
         _uiState.update { it.copy(smart = null) }
         onLauncherAppTap(LauncherApp(packageName = app.packageName, label = hit.query, activityName = app.activityName))
+    }
+
+    /**
+     * Deletes the app name [hit] was raised by, and the space after it, so
+     * the field is as it was before the name was typed when the user comes
+     * back (#1908). The first backspace there puts it back, as after a tool
+     * chip's open ([chipOpenRestore]).
+     */
+    private fun takeAppNameOut(hit: SmartSuggest.SmartHit) {
+        if (hit.replaceSpan <= 0 || _uiState.value.settings.smartChips.keepTextOnOpen) return
+        val ic = currentInputConnection ?: return
+        chipOpenRestore = null
+        ic.beginBatchEdit()
+        commitComposing(ic, autocorrect = false)
+        val removed = ic.getTextBeforeCursor(hit.replaceSpan, 0)?.toString()
+        ic.deleteSurroundingText(hit.replaceSpan, 0)
+        if (!removed.isNullOrEmpty()) {
+            val caret = expectedSelStart
+                .takeIf { it >= removed.length && expectedSelEnd == it }
+                ?.minus(removed.length) ?: -1
+            chipOpenRestore = ChipOpenRestore(removed, caret)
+        }
+        ic.endBatchEdit()
+        revision = null
+        composing = StringBuilder()
+        _uiState.update {
+            it.copy(composingPreview = "", suggestions = emptyList(), emojiSuggestions = emptyList(), octopus = emptyMap())
+        }
     }
 
     /**
