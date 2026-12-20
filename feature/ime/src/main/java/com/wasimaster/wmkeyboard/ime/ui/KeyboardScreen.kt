@@ -723,6 +723,7 @@ import com.wasimaster.wmkeyboard.core.layout.withSwipeArms
 import com.wasimaster.wmkeyboard.core.layout.withHoldActions
 import com.wasimaster.wmkeyboard.core.layout.owns
 import com.wasimaster.wmkeyboard.core.layout.isSwipeOnly
+import com.wasimaster.wmkeyboard.core.layout.pressedKey
 import com.wasimaster.wmkeyboard.core.layout.takesFlickActions
 import com.wasimaster.wmkeyboard.core.layout.arrangedBy
 import com.wasimaster.wmkeyboard.core.layout.withBottomRowOf
@@ -21847,7 +21848,7 @@ internal fun LayerPeekPopup(
         when (val entry = peek.popupKey?.underShift(shifted)?.alternateEntries()?.getOrNull(index)) {
             is AlternateEntry.Character -> onText(entry.text)
             is AlternateEntry.Action -> onKey(
-                Key(label = entry.alternate.label, action = entry.alternate.action),
+                entry.alternate.pressedKey(),
             )
             null -> Unit
         }
@@ -21917,7 +21918,7 @@ internal fun RingAlternatesPopup(
         when (val entry = key.alternateEntries().getOrNull(index)) {
             is AlternateEntry.Character -> onText(entry.text)
             is AlternateEntry.Action -> onKey(
-                Key(label = entry.alternate.label, action = entry.alternate.action),
+                entry.alternate.pressedKey(),
             )
             null -> Unit
         }
@@ -31562,7 +31563,7 @@ internal fun KeyButton(
                 onText(entry.text)
             }
             is AlternateEntry.Action ->
-                onKey(Key(label = entry.alternate.label, action = entry.alternate.action))
+                onKey(entry.alternate.pressedKey())
             // A negative index is "nothing selected"; past the end cannot
             // happen, but the popup and the hold are two windows and this is
             // the seam between them.

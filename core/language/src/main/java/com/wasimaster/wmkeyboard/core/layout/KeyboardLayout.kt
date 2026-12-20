@@ -825,7 +825,7 @@ fun Key.flickKey(direction: FlickDirection): Key? {
         null -> return null
         // Pressed the way a popup's action entry is, so the arm does exactly
         // what the same action does as an alternate.
-        is FlickArm.Action -> return Key(label = arm.alternate.label, action = arm.alternate.action)
+        is FlickArm.Action -> return arm.alternate.pressedKey()
         is FlickArm.Text -> {
             // A text arm on a key that does something else (#789): Enter's
             // flick up typing `?` types it, and is not Enter.
@@ -848,6 +848,14 @@ fun Key.flickKey(direction: FlickDirection): Key? {
         }
     }
 }
+
+/**
+ * The key a popup's action entry or an action flick arm presses. A Keyman key
+ * carries the text its keyboard types when its rules do not handle the key
+ * (a `*ZWNJ*` subkey types a ZWNJ), which a press with no output would lose.
+ */
+fun KeyAlternate.pressedKey(): Key =
+    Key(label = label, action = action, output = (action as? KeyAction.KeymanKey)?.text)
 
 /**
  * What swiping out towards [direction] and back runs instead of the arm

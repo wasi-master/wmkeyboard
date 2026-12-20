@@ -158,4 +158,16 @@ class FlickArmTest {
         assertTrue(key.flickKey(FlickDirection.UP)!!.flickArmRepeats())
         assertFalse(key.flickKey(FlickDirection.DOWN)!!.flickArmRepeats())
     }
+
+    @Test
+    fun `a Keyman key on an arm or in a popup types its keyboard's fallback text`() {
+        // A Keyman subkey like `*ZWNJ*` names a key the keyboard's rules may
+        // not handle; its text is what it types then, from a popup or an arm.
+        val zwnj = KeyAlternate(KeyAction.KeymanKey(vkey = 0, id = "U_200C", text = "\u200C"), label = "ZWNJ")
+        assertEquals("\u200C", zwnj.pressedKey().output)
+        assertEquals("ZWNJ", zwnj.pressedKey().label)
+        assertNull(left.pressedKey().output)
+        val space = Key(" ", action = KeyAction.Space, flickActions = mapOf(FlickDirection.UP to zwnj))
+        assertEquals("\u200C", space.flickKey(FlickDirection.UP)!!.output)
+    }
 }
