@@ -9,6 +9,7 @@ import com.wasimaster.wmkeyboard.core.settings.OneHandedMode
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.theme.BuiltInThemes
 import com.wasimaster.wmkeyboard.core.theme.DEFAULT_THEME_ID
+import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.ime.KeyboardAutomation.Outcome
 import com.wasimaster.wmkeyboard.ime.KeyboardAutomation.Position
 import org.junit.Assert.assertEquals
@@ -222,6 +223,22 @@ class KeyboardAutomationTest {
         val builtIn = BuiltInThemes.first()
         val custom = builtIn.copy(id = "mine", variants = emptyList())
         assertEquals("mine", KeyboardAutomation.matchTheme(builtIn.name, listOf(custom)))
+    }
+
+    @Test
+    fun `a look's name shared by two groups needs the group`() {
+        fun group(id: String, name: String) = ThemeSpec(
+            id = id,
+            name = "Light",
+            familyName = name,
+            variants = listOf(ThemeSpec(id = "${id}_v1", name = "Dark")),
+        )
+        val customs = listOf(group("nord", "Nord"), group("sea", "Sea"))
+        assertNull(KeyboardAutomation.matchTheme("Dark", customs))
+        assertEquals("sea_v1", KeyboardAutomation.matchTheme("Dark", customs, group = "sea"))
+        assertEquals("nord_v1", KeyboardAutomation.matchTheme(" dark ", customs, group = " NORD "))
+        assertEquals("nord", KeyboardAutomation.matchTheme("Light", customs, group = "Nord"))
+        assertNull(KeyboardAutomation.matchTheme("Dark", customs, group = "Nowhere"))
     }
 
     @Test

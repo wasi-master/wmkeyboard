@@ -187,6 +187,9 @@ object KeyboardAutomation {
     const val EXTRA_NAME = "name"
     const val EXTRA_MODE = "mode"
     const val EXTRA_THEME = "theme"
+
+    /** With [EXTRA_THEME]: the group of looks the theme is in, by its Group name. */
+    const val EXTRA_GROUP = "group"
     const val EXTRA_ENABLED = "enabled"
     const val EXTRA_POSITION = "position"
     const val EXTRA_TOOL = "tool"
@@ -369,19 +372,38 @@ object KeyboardAutomation {
     /**
      * The theme [wanted] names: `default`, or any built-in or custom theme
      * (variants included) by id, then by stored name, ignoring case. A custom
-     * theme wins a name it shares with a built-in, as it wins an id.
+     * theme wins a name it shares with a built-in, as it wins an id; a name
+     * two of the user's own themes share is refused, not handed to a
+     * built-in of that name.
+     *
+     * [group], when given, is the group of looks to look in: its Group name
+     * ([ThemeSpec.familyName]), or the name or id of the theme heading it.
+     * Looks are often all called Light and Dark, so the name alone would
+     * name several (mail from a Tasker user, 2026-12-20).
      */
-    fun matchTheme(wanted: String, customs: List<ThemeSpec>): String? {
+    fun matchTheme(wanted: String, customs: List<ThemeSpec>, group: String? = null): String? {
         val key = wanted.trim()
-        if (key.equals(DEFAULT_THEME_ID, ignoreCase = true)) return DEFAULT_THEME_ID
-        val custom = customs.flattenedThemes()
-        val builtIn = BuiltInThemes.flattenedThemes()
+        val groupKey = group?.trim()?.takeIf { it.isNotEmpty() }
+        if (groupKey == null && key.equals(DEFAULT_THEME_ID, ignoreCase = true)) return DEFAULT_THEME_ID
+        fun List<ThemeSpec>.inGroup(): List<ThemeSpec> = if (groupKey == null) {
+            flattenedThemes()
+        } else {
+            filter { family ->
+                family.familyName?.trim().equals(groupKey, ignoreCase = true) ||
+                    family.name.trim().equals(groupKey, ignoreCase = true) ||
+                    family.id.equals(groupKey, ignoreCase = true)
+            }.flattenedThemes()
+        }
+        val custom = customs.inGroup()
+        val builtIn = BuiltInThemes.inGroup()
         for (pool in listOf(custom, builtIn)) {
             pool.firstOrNull { it.id == key }?.let { return it.id }
         }
         for (pool in listOf(custom, builtIn)) {
             pool.singleOrNull { it.id.equals(key, ignoreCase = true) }?.let { return it.id }
-            pool.filter { it.name.equals(key, ignoreCase = true) }.singleOrNull()?.let { return it.id }
+            val named = pool.filter { it.name.trim().equals(key, ignoreCase = true) }
+            if (named.size == 1) return named.single().id
+            if (named.size > 1) return null
         }
         return null
     }
@@ -553,8 +575,15 @@ class KeyboardAutomationReceiver : BroadcastReceiver() {
             KeyboardAutomation.ACTION_SET_THEME -> {
                 val wanted = intent.getStringExtra(KeyboardAutomation.EXTRA_THEME)
                     ?: return fail("missing extra \"${KeyboardAutomation.EXTRA_THEME}\"")
-                val id = KeyboardAutomation.matchTheme(wanted, settings.customThemes)
-                    ?: return fail("no theme is called \"$wanted\"")
+                val group = intent.getStringExtra(KeyboardAutomation.EXTRA_GROUP)
+                val id = KeyboardAutomation.matchTheme(wanted, settings.customThemes, group)
+                    ?: return fail(
+                        if (group.isNullOrBlank()) {
+                            "no single theme is called \"$wanted\"; add \"${KeyboardAutomation.EXTRA_GROUP}\" to name its group"
+                        } else {
+                            "no single theme is called \"$wanted\" in the group \"$group\""
+                        },
+                    )
                 repository.setKeyboardThemeId(id)
                 // The pick is stored either way, but the automatic pair wins
                 // over it on screen; say so rather than look broken.

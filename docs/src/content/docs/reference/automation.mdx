@@ -108,7 +108,7 @@ command flips the current state.
 | `PREVIOUS_LAYOUT` | none | One layout back. | No |
 | `LIST_LAYOUTS` | none | Changes nothing. Answers with the layouts you have on. | No |
 | `SET_MODE` | `mode`: mode id or name, or `auto` | Applies a keyboard mode, as the Modes tool does. `auto` goes back to automatic. | Yes |
-| `SET_THEME` | `theme`: theme id or name, or `default` | Picks the keyboard theme. | No |
+| `SET_THEME` | `theme`: theme id or name, or `default`; `group`, optional: the Group name of the group of looks it is in | Picks the keyboard theme. | No |
 | `SHOW_KEYBOARD` | none | Brings the keyboard up over the field in use. | Yes |
 | `SET_PINNED` | `enabled` | Keeps the keyboard on screen, or stops. | No |
 | `SET_FLOATING_BUTTON` | `enabled` | Shows the floating button, or takes it down. Without `enabled` it toggles. The button still needs Android's permission to draw over other apps, given once in the app. | No |
@@ -151,7 +151,11 @@ they change the setting, and WM Keyboard opens with it next time.
   result every time.
 - **`SET_MODE`** and **`SET_THEME`** match an id first and then a name, and
   refuse a name that two modes or two themes share. A theme you made wins a
-  name it shares with a built-in theme. A mode applied this way lasts like one
+  name it shares with a built-in theme. When two of your groups both have a
+  look called Dark, add `group` with the group's name (its Group name, or the
+  name of its first look) and only that group's looks are matched. Up to
+  0.6.9 `group` was ignored, and a name two of your themes shared could pick
+  a built-in theme of that name instead. A mode applied this way lasts like one
   picked from the Modes tool: until you change app, or until you change it,
   depending on your setting for that.
 - **`SET_THEME` while the automatic light and dark pair is on** saves the pick,
