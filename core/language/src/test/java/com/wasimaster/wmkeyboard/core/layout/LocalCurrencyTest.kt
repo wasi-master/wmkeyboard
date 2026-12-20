@@ -86,4 +86,20 @@ class LocalCurrencyTest {
         val written = LayoutLayer.SYMBOLS.key to LayerSpec(listOf(listOf(Key("$"))))
         assertFalse(spec(written).compile(LayoutLayer.SYMBOLS).borrowedSymbols)
     }
+
+    @Test
+    fun `the shared page QWERTY carries as its own counts as borrowed`() {
+        val shared = BuiltInLayouts.default.layer(LayoutLayer.SYMBOLS)!!
+        val spec = LayoutSpec(
+            id = "test_currency_shared",
+            name = "Test",
+            langId = "en",
+            layers = mapOf(
+                LayoutLayer.LETTERS.key to LayerSpec(listOf(listOf(Key("a")))),
+                LayoutLayer.SYMBOLS.key to shared,
+            ),
+        )
+        assertTrue(spec.compile(LayoutLayer.SYMBOLS).borrowedSymbols)
+        assertTrue(BuiltInLayouts.default.compile(LayoutLayer.SYMBOLS).borrowedSymbols)
+    }
 }

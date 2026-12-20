@@ -49,7 +49,12 @@ fun LayoutSpec.compile(
     }
     val built = KeyboardLayout(
         name = "$id/${layer.key}",
-        borrowedSymbols = own == null && layer == LayoutLayer.SYMBOLS,
+        // QWERTY carries the shared page as a layer of its own, being the
+        // default every other layout borrows from; that page is still the
+        // shared one, so it takes the region's currency too (UK English
+        // showed $ on ?123 while d held £ first).
+        borrowedSymbols = layer == LayoutLayer.SYMBOLS &&
+            (own == null || own == BuiltInLayouts.default.layer(LayoutLayer.SYMBOLS)),
         // The spacebar absorbs whatever the bottom row is short of the grid, so
         // a board whose letters are eleven or twelve columns wide does not draw
         // its `?123` and Enter floating in from the edges. Done here rather than
