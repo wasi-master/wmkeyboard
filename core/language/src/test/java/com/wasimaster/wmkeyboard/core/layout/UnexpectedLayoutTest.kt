@@ -453,6 +453,54 @@ class UnexpectedLayoutTest {
         assertTrue(phone.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_labels_dropped })
     }
 
+    @Test
+    fun `the fn key opens a page of the keys in their fn forms`() {
+        val fn = checkNotNull(phone.layout.layers[LayoutLayer.FN.key]) { "no Fn page" }
+        val keys = fn.rows.flatten()
+        fun tapping(label: String) = keys.first { it.label == label }
+        assertEquals(phone.letters().rows.size, fn.rows.size)
+        assertEquals(phone.letters().rowHeights, fn.rowHeights)
+        // The digits are the function keys; their swipes are what they were.
+        assertEquals(KeyAction.SendKey(131), tapping("F1").action)
+        assertEquals(KeyAction.SendKey(131 + 9), tapping("F10").action)
+        // Esc is Insert, and the hidden swipe under @ is F11.
+        assertTrue(keys.any { it.action == KeyAction.SendKey(124) })
+        val at = keys.first { it.label == "@" }
+        assertEquals(KeyAction.SendKey(131 + 10), at.flickActions.getValue(FlickDirection.DOWN).action)
+        // Letters and symbols take their fn forms, arms included.
+        assertEquals("€", tapping("€").output ?: tapping("€").label)
+        assertEquals("«", keys.first { it.flick[FlickDirection.LEFT] == "«" }.flick[FlickDirection.LEFT])
+        assertTrue(keys.any { it.label == "æ" })
+        // The arrows are Page Up, Page Down, Home and End.
+        val arrows = keys.first { it.isSwipeOnly() }
+        assertEquals(
+            mapOf(
+                FlickDirection.LEFT to KeyAction.SendKey(122), FlickDirection.RIGHT to KeyAction.SendKey(123),
+                FlickDirection.UP to KeyAction.SendKey(92), FlickDirection.DOWN to KeyAction.SendKey(93),
+            ),
+            arms(arrows),
+        )
+        // The space bar types a no-break space, and the Fn key is the way back.
+        assertTrue(keys.any { it.action == KeyAction.Text && it.output == "\u00A0" || it.label == "\u00A0" })
+        assertTrue(keys.any { it.action == KeyAction.Fn })
+    }
+
+    @Test
+    fun `a file's own fn mapping wins and a layout without an fn key gets no page`() {
+        val text = """
+            <keyboard bottom_row="false">
+              <row><key c="a"/><key c="e"/><key c="backspace"/></row>
+              <row><key c="fn"/><key width="3" c="space"/><key c="enter"/></row>
+              <modmap><fn a="e" b="ə"/></modmap>
+            </keyboard>
+        """.trimIndent()
+        val fn = checkNotNull(converted(text).layout.layers[LayoutLayer.FN.key])
+        val labels = fn.rows.flatten().map { it.label }
+        assertTrue("the file's mapping: $labels", "ə" in labels)
+        assertTrue("the default one: $labels", "æ" in labels)
+        assertNull(converted(qwerty).layout.layers[LayoutLayer.FN.key])
+    }
+
     // ---- the corpus ----
 
     @Test
