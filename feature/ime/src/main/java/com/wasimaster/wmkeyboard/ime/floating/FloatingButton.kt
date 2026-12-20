@@ -40,6 +40,7 @@ import com.wasimaster.wmkeyboard.core.settings.FloatingCategory
 import com.wasimaster.wmkeyboard.core.settings.FlickDirection
 import com.wasimaster.wmkeyboard.core.settings.activeFlicks
 import com.wasimaster.wmkeyboard.core.settings.flickDirectionOf
+import com.wasimaster.wmkeyboard.core.settings.flickReachPx
 import com.wasimaster.wmkeyboard.core.settings.SummonButtonSettings
 import com.wasimaster.wmkeyboard.core.settings.categoryOf
 import com.wasimaster.wmkeyboard.core.settings.doubleTapFor
@@ -1592,9 +1593,22 @@ internal class FloatingButton(
                 // What each direction runs, round the button (#1270).
                 showFlickGuide()
             }
-            // How far, and how wide each direction's fan, are the user's (#1171).
-            val far = dx * dx + dy * dy >= (setting.flickDistanceDp * density).let { it * it }
-            val direction = if (far) flickDirectionOf(dx, dy, setting.activeFlicks.keys, setting.flickAngles) else null
+            // How far, and how wide each direction's fan, are the user's (#1171),
+            // the distance cut short toward an edge too near to swipe that far (Telegram 17736).
+            val pointed = flickDirectionOf(dx, dy, setting.activeFlicks.keys, setting.flickAngles)
+            val (screenW, screenH) = screenSize()
+            val reach = pointed?.let {
+                flickReachPx(
+                    distancePx = setting.flickDistanceDp * density,
+                    direction = it,
+                    toLeft = downRawX,
+                    toTop = downRawY,
+                    toRight = screenW - downRawX,
+                    toBottom = screenH - downRawY,
+                    floorPx = slop * 2f,
+                )
+            }
+            val direction = pointed?.takeIf { reach != null && dx * dx + dy * dy >= reach * reach }
             if (direction == flickDirection) return
             flickDirection = direction
             flickGuide.hovered = direction

@@ -9,6 +9,20 @@ import org.junit.Test
 /** The floating button's actions (#922, #923): apps and categories, their stored form, and what a ring holds. */
 class FloatingButtonModelTest {
 
+    @Test
+    fun `a swipe toward a near edge counts before it reaches the edge`() {
+        // Against the right edge, 30 px of room that way: the set 100 px is out of reach.
+        assertEquals(18f, flickReachPx(100f, FlickDirection.RIGHT, 1000f, 1000f, 30f, 1000f, floorPx = 10f), 0.01f)
+        // Slanting toward it, the room along the slant is wider than across.
+        assertEquals(30f * 0.6f / 0.7071f, flickReachPx(100f, FlickDirection.UP_RIGHT, 1000f, 1000f, 30f, 1000f, 10f), 0.05f)
+        // Away from it, and with room everywhere, the set distance stands.
+        assertEquals(100f, flickReachPx(100f, FlickDirection.LEFT, 1000f, 1000f, 30f, 1000f, 10f), 0.01f)
+        assertEquals(100f, flickReachPx(100f, FlickDirection.DOWN, 1000f, 1000f, 1000f, 1000f, 10f), 0.01f)
+        // Never under the floor, nor over the set distance.
+        assertEquals(10f, flickReachPx(100f, FlickDirection.RIGHT, 1000f, 1000f, 2f, 1000f, 10f), 0.01f)
+        assertEquals(8f, flickReachPx(8f, FlickDirection.RIGHT, 1000f, 1000f, 2f, 1000f, 10f), 0.01f)
+    }
+
     private val voice = FloatingAction.Tool(ToolbarTool.VOICE)
     private val clipboard = FloatingAction.Tool(ToolbarTool.CLIPBOARD)
     private val maps = FloatingAction.App("com.google.android.apps.maps")

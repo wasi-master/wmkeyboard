@@ -2,6 +2,9 @@ package com.wasimaster.wmkeyboard.core.settings
 
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
 
 /**
  * The ways a swipe can leave the floating button while it is fixed in place
@@ -48,6 +51,42 @@ fun flickDirectionOf(
         .minByOrNull { it.second }
         ?.first
 }
+
+/**
+ * How far, in pixels, a swipe toward [direction] has to go to count: the
+ * set [distancePx], or less where the screen's edge is nearer than that
+ * along the way (Telegram 17736). A button fixed against a side left a
+ * swipe toward that side, straight or slanting, a finger's width of screen
+ * before the edge, too little to reach the set distance, so those directions
+ * could never run. Such a swipe now counts once it has covered
+ * [EDGE_REACH_SHARE] of the room to the edge, and never under [floorPx].
+ * [toLeft], [toTop], [toRight] and [toBottom] are the room from where the
+ * finger came down to each edge of the screen.
+ */
+fun flickReachPx(
+    distancePx: Float,
+    direction: FlickDirection,
+    toLeft: Float,
+    toTop: Float,
+    toRight: Float,
+    toBottom: Float,
+    floorPx: Float,
+): Float {
+    val radians = Math.toRadians(direction.degrees.toDouble())
+    val x = cos(radians).toFloat()
+    val y = sin(radians).toFloat()
+    var room = Float.MAX_VALUE
+    if (x > AXIS_EPSILON) room = min(room, toRight / x)
+    if (x < -AXIS_EPSILON) room = min(room, toLeft / -x)
+    if (y > AXIS_EPSILON) room = min(room, toBottom / y)
+    if (y < -AXIS_EPSILON) room = min(room, toTop / -y)
+    return min(distancePx, (room * EDGE_REACH_SHARE).coerceAtLeast(min(floorPx, distancePx)))
+}
+
+/** How much of the room to a near edge a swipe toward it must cover: a touch screen stops reading short of its edge. */
+const val EDGE_REACH_SHARE = 0.6f
+
+private const val AXIS_EPSILON = 0.01f
 
 /** The fan [direction] answers to, in degrees: its own from [angles], clamped to [FlickAngleRange], or the default. */
 fun flickAngleOf(direction: FlickDirection, angles: Map<FlickDirection, Int>): Int =
