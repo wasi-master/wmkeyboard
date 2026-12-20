@@ -75,9 +75,13 @@ import kotlin.math.roundToInt
  *
  * A function key whose code this build does not know is removed and the code
  * named, exactly as the HeliBoard reader does; the table in [actionForCode] is
- * one line to extend when a second export shows what a code means. Shifted
+ * one line to extend when a second export shows what a code means. The
+ * published sample's bottom row has one such key, `-108`, between the
+ * symbols key and the space bar; nothing published says what it is. Shifted
  * press-and-hold letters that are not simply the capitals of the unshifted ones
- * are counted and reported: this keyboard has one list per key. Key margins,
+ * become the key's own popup under Shift ([Key.shiftLongPress]). A cap that
+ * draws something other than what its codes type keeps both, on the key, under
+ * Shift and in the popup ([Key.shiftText], [Key.textLabels]). Key margins,
  * per-row heights, the split position and the colour and preview flags describe
  * the other keyboard's drawing and are not read.
  */
@@ -243,35 +247,54 @@ object KeysCafeLayouts {
         // The shifted form, when it is more than the plain capital: a null
         // shiftLabel already uppercases at commit time for a cased script, and
         // writing the capital in would freeze it for every script that has none.
+        // What it draws and what it types are read apart, as for the key
+        // itself: a cap drawn one way over codes that type another keeps both
+        // (Key.shiftText, issue #1609), where it used to type its cap.
         val upper = (normal?.get(FIELD_UPPER_CODE_LABEL) as? JsonObject)?.let { up ->
-            up.string(FIELD_LABEL)?.ifEmpty { null } ?: textOf(up.intList(FIELD_CODES))
+            val typed = textOf(up.intList(FIELD_CODES))
+            val drawnUp = up.string(FIELD_LABEL)?.ifEmpty { null } ?: typed
+            drawnUp?.let { Entry(normalizeForScript(it), typed?.let(::normalizeForScript) ?: normalizeForScript(it)) }
         }
-        val shiftLabel = upper?.let(::normalizeForScript)
-            ?.takeIf { it.isNotEmpty() && it != cleanLabel && it != cleanLabel.uppercase() }
+        val shiftLabel = upper?.takeIf { up ->
+            up.drawn.isNotEmpty() && (up.typed != up.drawn || (up.drawn != cleanLabel && up.drawn != cleanLabel.uppercase()))
+        }?.drawn
+        val shiftText = upper?.typed?.takeIf { shiftLabel != null && it != shiftLabel && it.isNotEmpty() }
 
         // The corner symbol first, so it becomes the hint the way it is on the
-        // other keyboard, then the press-and-hold letters.
+        // other keyboard, then the press-and-hold letters. Each entry types
+        // its codes and draws its cap; where the two differ the cap is kept as
+        // the entry's label (Key.textLabels, issue #1609).
+        val labels = LinkedHashMap<String, String>()
         val hint = (obj[FIELD_SECONDARY] as? JsonObject)?.string(FIELD_SECONDARY_SYMBOL)
-            ?.trim()?.takeIf { it.isNotEmpty() }
-        val bubbles = bubbleLabels(obj[FIELD_NORMAL_BUBBLES])
+            ?.trim()?.takeIf { it.isNotEmpty() }?.let { Entry(normalizeForScript(it), normalizeForScript(it)) }
+        val bubbles = bubbles(obj[FIELD_NORMAL_BUBBLES])
         val longPress = (listOfNotNull(hint) + bubbles)
-            .map(::normalizeForScript)
-            .distinct()
-            .filter { it != cleanLabel && it != cleanOutput }
-        val upperBubbles = bubbleLabels(obj[FIELD_UPPER_BUBBLES])
+            .distinctBy { it.typed }
+            .filter { it.typed != cleanLabel && it.typed != cleanOutput }
+            .onEach { if (it.drawn != it.typed) labels.putIfAbsent(it.typed, it.drawn) }
+            .map { it.typed }
+        val upperBubbles = bubbles(obj[FIELD_UPPER_BUBBLES])
         val shiftLongPress = if (upperBubbles.isEmpty() || upperBubbles.sameLettersAs(bubbles)) {
             emptyList()
         } else {
-            upperBubbles.map(::normalizeForScript).distinct()
+            // The corner symbol stays in the corner under Shift on the other
+            // keyboard, so it stays first in the popup Shift opens here too;
+            // without it the corner turned into the first shifted letter.
+            (listOfNotNull(hint) + upperBubbles)
+                .distinctBy { it.typed }
+                .onEach { if (it.drawn != it.typed) labels.putIfAbsent(it.typed, it.drawn) }
+                .map { it.typed }
         }
 
         return Key(
             label = cleanLabel,
             output = cleanOutput,
             shiftLabel = shiftLabel,
+            shiftText = shiftText,
             width = width,
             longPress = longPress,
             shiftLongPress = shiftLongPress,
+            textLabels = labels,
             // Tagged only on the bottom row, where the slots mean something: a
             // comma in a Dvorak home row is a letter key that happens to be a comma.
             role = when {
@@ -283,16 +306,25 @@ object KeysCafeLayouts {
         )
     }
 
-    /** The press-and-hold letters of a bubble list, by label and then by code. */
-    private fun bubbleLabels(element: JsonElement?): List<String> =
+    /** One text of a key: what it [typed], from its codes, and what it [drawn], from its cap. */
+    private data class Entry(val drawn: String, val typed: String)
+
+    /**
+     * The press-and-hold letters of a bubble list. Each types its codes and
+     * draws its label; with no codes it types its label, and with no label it
+     * draws what it types.
+     */
+    private fun bubbles(element: JsonElement?): List<Entry> =
         (element as? JsonArray).orEmpty().mapNotNull { bubble ->
             val obj = bubble as? JsonObject ?: return@mapNotNull null
-            obj.string(FIELD_LABEL)?.ifEmpty { null } ?: textOf(obj.intList(FIELD_CODES))
+            val typed = textOf(obj.intList(FIELD_CODES))
+            val drawn = obj.string(FIELD_LABEL)?.ifEmpty { null } ?: typed ?: return@mapNotNull null
+            Entry(normalizeForScript(drawn), normalizeForScript(typed ?: drawn))
         }
 
     /** Whether the shifted list is the unshifted one in capitals, which Shift types anyway. */
-    private fun List<String>.sameLettersAs(other: List<String>): Boolean =
-        map { it.lowercase() }.toSet() == other.map { it.lowercase() }.toSet()
+    private fun List<Entry>.sameLettersAs(other: List<Entry>): Boolean =
+        map { it.typed.lowercase() }.toSet() == other.map { it.typed.lowercase() }.toSet()
 
     /** Positive codes as text; null when there are none or one is not a code point. */
     private fun textOf(codes: List<Int>): String? {

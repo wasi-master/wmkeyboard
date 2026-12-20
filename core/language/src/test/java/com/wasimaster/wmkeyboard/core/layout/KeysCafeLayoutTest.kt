@@ -37,6 +37,10 @@ class KeysCafeLayoutTest {
         bubbles: List<String> = emptyList(),
         upperBubbles: List<String> = emptyList(),
         hint: String? = null,
+        // What the shifted codes type, when not the shifted cap.
+        upperCodes: String? = null,
+        // Press-and-hold entries as (cap, what its codes type).
+        drawnBubbles: List<Pair<String, String>> = emptyList(),
     ): JsonObject = buildJsonObject {
         putJsonObject("KEY") {
             putJsonObject("keyAttribute") { put("keyType", type) }
@@ -47,13 +51,16 @@ class KeysCafeLayoutTest {
                 }
                 if (upper != null) {
                     putJsonObject("upperKeyCodeLabel") {
-                        putJsonArray("keyCodes") { add(upper.codePointAt(0)) }
+                        putJsonArray("keyCodes") { (upperCodes ?: upper).codePoints().forEach { add(it) } }
                         put("keyLabel", upper)
                     }
                 }
             }
             putJsonArray("normalBubbles") {
                 for (b in bubbles) addJsonObject { putJsonArray("keyCodes") { add(b.codePointAt(0)) }; put("keyLabel", b) }
+                for ((cap, typed) in drawnBubbles) {
+                    addJsonObject { putJsonArray("keyCodes") { typed.codePoints().forEach { add(it) } }; put("keyLabel", cap) }
+                }
             }
             if (upperBubbles.isNotEmpty()) {
                 putJsonArray("upperBubbles") {
@@ -286,6 +293,42 @@ class KeysCafeLayoutTest {
         val s = different.keys().first { it.label == "s" }
         assertEquals(listOf("ß"), s.longPress)
         assertEquals(listOf("§"), s.shiftLongPress)
+    }
+
+    /**
+     * A popup entry types its codes and draws its cap (issue #1609). An
+     * entry capped with a dotted circle over a combining accent used to type
+     * the circle as well.
+     */
+    @Test
+    fun `a press-and-hold entry types its codes and keeps its cap as a label`() {
+        val a = converted(
+            share(row(ROW_LETTERS, key("a", 'a'.code, drawnBubbles = listOf("◌́" to "\u0301")), space(), delete())),
+        ).keys().first { it.label == "a" }
+        assertEquals(listOf("\u0301"), a.longPress)
+        assertEquals("◌́", a.labelOf("\u0301"))
+    }
+
+    /** The shifted cap and what the shifted codes type are kept apart the same way. */
+    @Test
+    fun `a shifted cap over other codes keeps both`() {
+        val heh = converted(
+            share(row(ROW_LETTERS, key("ہ", 'ہ'.code, upper = "ھ\u200D", upperCodes = "ھ"), space(), delete())),
+        ).keys().first { it.label == "ہ" }
+        assertEquals("ھ\u200D", heh.shiftLabel)
+        assertEquals("ھ", heh.shiftText)
+        // A plain capital is still left to the shift key.
+        assertNull(converted(fullGrid()).keys().first { it.label == "q" }.shiftText)
+    }
+
+    /** The corner symbol stays first under Shift, as it stays in the corner over there. */
+    @Test
+    fun `the corner symbol leads the shifted popup too`() {
+        val s = converted(
+            share(row(ROW_LETTERS, key("s", 's'.code, bubbles = listOf("ß"), upperBubbles = listOf("§"), hint = "4"), space(), delete())),
+        ).keys().first { it.label == "s" }
+        assertEquals(listOf("4", "ß"), s.longPress)
+        assertEquals(listOf("4", "§"), s.shiftLongPress)
     }
 
     // ---- widths ----
