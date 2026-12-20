@@ -41,7 +41,8 @@ Word-frequency lists
   Chakma datasets by amlan107 and dipongkar01 (ccp), the eBible Corpus and
   Glot500 (quc), the eBible Corpus with arndri/rohingya-tweet-id and
   freococo/rohingya_asr_audio (rhg), the ETCBC Peshitta Syriac Corpus
-  (syr), and the Cantonese Wikipedia dump with OpenCC (yue). Each keeps
+  (syr), the Kaeshir Dictionary by Izan (izan-majeed/kaeshir-dictionary-data,
+  MIT, ks_latn), and the Cantonese Wikipedia dump with OpenCC (yue). Each keeps
   the licence stated in the data repository's attribution table (CC BY-SA
   4.0 / CC BY-SA 3.0, MIT, Apache-2.0, or public domain).
 
