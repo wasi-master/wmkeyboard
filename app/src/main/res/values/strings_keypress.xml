@@ -85,11 +85,11 @@
     <string name="keypress_popup_window_band_subtitle">Keep a clear band above the top row for its bubbles</string>
     <string name="keypress_popup_window_band_info">The keyboard keeps a clear band above its top row, so the bubble of a top-row key shows in full over the app. Apps still fill the screen down to the keys.\n\nSome phones move an app in a floating window clear of that band as well, and squash the window against the top of the screen. Turn this off if that happens. The bubble of a top-row key then stays inside the keyboard, over the key itself.</string>
 
-    <string name="keypress_popup_min_duration_title">Minimum popup duration</string>
+    <string name="keypress_popup_min_duration_title">Minimum preview duration</string>
     <string name="keypress_popup_min_duration_subtitle">How long the bubble stays visible after a quick press</string>
     <string name="keypress_popup_min_duration_info">On a quick press the keyboard releases the key almost at once, so the bubble can be a flicker that you cannot see. The bubble stays after the release until it has been visible for this time. A value of 0 hides it the moment that you lift your finger.</string>
 
-    <string name="keypress_popup_max_duration_title">Maximum popup duration</string>
+    <string name="keypress_popup_max_duration_title">Maximum preview duration</string>
     <string name="keypress_popup_max_duration_subtitle">A limit that hides a bubble left on screen by lag</string>
     <string name="keypress_popup_max_duration_info">The bubble normally disappears when you lift your finger. If the keyboard lags, most often as it inserts a new line, it can miss the release and the bubble stays on screen.\n\nThis is the hard limit on the life of the bubble, measured from the press. After this time the bubble always hides.\n\nUnlike the minimum, this is not about feel. It exists only to recover from a lost release, so keep it high unless you still see a bubble that stays.</string>
 
