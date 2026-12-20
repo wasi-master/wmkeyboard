@@ -91,9 +91,11 @@ data class LocalLlmModel(
     /** Hugging Face repo, e.g. "litert-community/Gemma3-1B-IT". */
     val repo: String,
     /**
-     * The repository commit the file is fetched from. "main" for the older
-     * LiteRT-LM rows; a GGUF row pins a commit, so the [sha256] it is
-     * checked against can never be moved by a new upload.
+     * The repository commit the file is fetched from, pinned so the
+     * [sha256] it is checked against can never be moved by a new upload: a
+     * re-upload built for a newer LiteRT-LM than this app's does not load
+     * (Gemma 4, 2026-12-14). "main" only for the gated Gemma 3 rows, whose
+     * files cannot be looked up without a token.
      */
     val revision: String = "main",
     /**
@@ -214,8 +216,13 @@ object LocalLlmCatalog {
             displayName = "Gemma 4 E2B",
             params = "2B",
             repo = "litert-community/gemma-4-E2B-it-litert-lm",
+            // Pinned after a support mail (2026-12-20): the file on main was replaced on
+            // 2026-12-14 by one LiteRT-LM 0.18 cannot open, so every new download
+            // failed to load. This is the November file, the one the runtime reads.
+            revision = "2d74ac41a33d7da82f39f7d5720a04c68514a103",
+            sha256 = "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c",
             fileName = "gemma-4-E2B-it.litertlm",
-            sizeBytes = 2_590_000_000L,
+            sizeBytes = 2_588_147_712L,
             gated = false,
             license = "Apache-2.0",
             format = ModelFormat.LITERTLM,
@@ -247,8 +254,10 @@ object LocalLlmCatalog {
             displayName = "Gemma 4 E4B",
             params = "4B",
             repo = "litert-community/gemma-4-E4B-it-litert-lm",
+            revision = "f254b5ba6e36f7d89cc7892e268e9877bc20f0a0",
+            sha256 = "0b2a8980ce155fd97673d8e820b4d29d9c7d99b8fa6806f425d969b145bd52e0",
             fileName = "gemma-4-E4B-it.litertlm",
-            sizeBytes = 3_660_000_000L,
+            sizeBytes = 3_659_530_240L,
             gated = false,
             license = "Apache-2.0",
             format = ModelFormat.LITERTLM,
@@ -382,8 +391,10 @@ object LocalLlmCatalog {
             displayName = "Qwen 2.5 1.5B",
             params = "1.5B",
             repo = "litert-community/Qwen2.5-1.5B-Instruct",
+            revision = "60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b",
+            sha256 = "c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e",
             fileName = "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",
-            sizeBytes = 1_600_000_000L,
+            sizeBytes = 1_597_922_856L,
             gated = false,
             license = "Apache-2.0",
             format = ModelFormat.LITERTLM,
@@ -416,8 +427,10 @@ object LocalLlmCatalog {
             displayName = "Qwen 3 0.6B",
             params = "0.6B",
             repo = "litert-community/Qwen3-0.6B-int4",
+            revision = "677c3daa175e7950962460ef052355a7f92e3049",
+            sha256 = "312ce4e6bc0816edf844b9b7e66542648a89440b54822c3581e48a19e9ff5715",
             fileName = "qwen3_0.6b_q4_block32_ekv1280.litertlm",
-            sizeBytes = 347_000_000L,
+            sizeBytes = 347_251_840L,
             gated = false,
             license = "Apache-2.0",
             format = ModelFormat.LITERTLM,
@@ -431,8 +444,10 @@ object LocalLlmCatalog {
             displayName = "Qwen 2.5 0.5B",
             params = "0.5B",
             repo = "litert-community/Qwen2.5-0.5B-Instruct",
+            revision = "49bfd323c25c9dae2118906e1f3ffd16e0729b13",
+            sha256 = "e608953f169aeb1bd7b9155fec2559825e08453fc209b84eda3a781ed0452fd2",
             fileName = "Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task",
-            sizeBytes = 546_000_000L,
+            sizeBytes = 546_660_344L,
             gated = false,
             license = "Apache-2.0",
             format = ModelFormat.TASK,
@@ -469,8 +484,10 @@ object LocalLlmCatalog {
             displayName = "SmolLM2 135M",
             params = "135M",
             repo = "litert-community/SmolLM2-135M-Instruct",
+            revision = "f7e76881373410af03873a1d92e939495ba98f7b",
+            sha256 = "ccdc5c85735743f081b7d44ca309cab569f76c0f2f0e8e163449a63721969c37",
             fileName = "SmolLM2_135M_Instruct.litertlm",
-            sizeBytes = 143_000_000L,
+            sizeBytes = 142_819_328L,
             gated = false,
             license = "Apache-2.0",
             format = ModelFormat.LITERTLM,

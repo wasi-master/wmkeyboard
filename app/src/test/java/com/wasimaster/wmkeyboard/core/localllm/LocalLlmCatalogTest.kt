@@ -43,12 +43,24 @@ class LocalLlmCatalogTest {
     }
 
     @Test
-    fun `download url resolves repo main`() {
+    fun `download url resolves the pinned commit`() {
         val model = LocalLlmCatalog.models.first()
+        assertTrue(model.id, model.revision.matches(Regex("[0-9a-f]{40}")))
         assertEquals(
-            "https://huggingface.co/${model.repo}/resolve/main/${model.fileName}",
+            "https://huggingface.co/${model.repo}/resolve/${model.revision}/${model.fileName}",
             LocalLlmCatalog.downloadUrl(model),
         )
+    }
+
+    // A re-upload on main for a newer LiteRT-LM did not load (2026-12-14):
+    // every LiteRT row that can be looked up pins its commit and file.
+    @Test
+    fun `gemma 4 rows pin the file this runtime reads`() {
+        listOf("gemma4-e2b", "gemma4-e4b").forEach { id ->
+            val model = LocalLlmCatalog.byId(id) ?: return@forEach
+            assertTrue(id, model.revision.matches(Regex("[0-9a-f]{40}")))
+            assertTrue(id, model.sha256.orEmpty().matches(Regex("[0-9a-f]{64}")))
+        }
     }
 
     @Test
