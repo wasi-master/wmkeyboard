@@ -25,8 +25,11 @@ package com.wasimaster.wmkeyboard.core.layout
  * file wrote is read rather than thrown away: its comma and full stop keep their
  * glyphs and their press-and-hold letters (a Bengali `।`, an Urdu `۔`, an Arabic
  * `،`), a key the house row has no slot for keeps its place by the spacebar, and
- * a letter on it moves up to the last letter row so it stays reachable. A
- * functional key the letter rows already have (a PC grid's enter on the home
+ * a letter on it moves up to the last letter row so it stays reachable. Its
+ * ?123, 🌐, space and enter give way to the house ones, but what the file put
+ * on them (swipes, a hold popup, a corner hint) rides on the house key that
+ * takes their place, so a space bar's cursor swipes or an enter key's hold
+ * survive the import. A functional key the letter rows already have (a PC grid's enter on the home
  * row) is not added a second time.
  *
  * A grid this cannot read safely is handed back untouched, and [LayoutSpec.repair]
@@ -73,6 +76,8 @@ private class BottomSlots(
     val period: Key? = null,
     val letters: List<Key> = emptyList(),
     val others: List<Key> = emptyList(),
+    /** The file's own key for each house-row action, whose gestures the house key takes on. */
+    val house: Map<KeyAction, Key> = emptyMap(),
 )
 
 /**
@@ -104,6 +109,7 @@ private fun bottomSlotsOf(row: List<Key>): BottomSlots? {
         others = row
             .filter { it.action != KeyAction.Text && it.action !in HouseRowActions }
             .map { it.copy(width = 1f) },
+        house = row.filter { it.action in HouseRowActions }.associateBy { it.action },
     )
 }
 
@@ -146,23 +152,26 @@ private fun houseBottomRow(above: List<Key>, slots: BottomSlots): List<Key> {
     fun has(label: String, role: KeyRole) =
         above.any { it.action == KeyAction.Text && (it.role == role || (it.output ?: it.label) == label) }
     return buildList {
-        if (KeyAction.Symbols !in present) add(Key("?123", action = KeyAction.Symbols, width = WIDE_KEY))
+        fun house(key: Key) = key.withGesturesOf(slots.house[key.action])
+        if (KeyAction.Symbols !in present) add(house(Key("?123", action = KeyAction.Symbols, width = WIDE_KEY)))
         if (slots.comma != null || !has(",", KeyRole.Comma)) {
             add(slotKey(slots.comma, ",", KeyRole.Comma, CommaAlternates))
         }
-        if (KeyAction.LanguageSwitch !in present) add(Key("🌐", action = KeyAction.LanguageSwitch))
+        if (KeyAction.LanguageSwitch !in present) add(house(Key("🌐", action = KeyAction.LanguageSwitch)))
         addAll(slots.others)
         add(
-            Key(
-                " ",
-                action = KeyAction.Space,
-                width = (SPACE_WIDTH - slots.others.size).coerceAtLeast(MIN_SPACE_WIDTH),
+            house(
+                Key(
+                    " ",
+                    action = KeyAction.Space,
+                    width = (SPACE_WIDTH - slots.others.size).coerceAtLeast(MIN_SPACE_WIDTH),
+                ),
             ),
         )
         if (slots.period != null || !has(".", KeyRole.Period)) {
             add(slotKey(slots.period, ".", KeyRole.Period, PeriodAlternates))
         }
-        if (KeyAction.Enter !in present) add(Key("⏎", action = KeyAction.Enter, width = WIDE_KEY))
+        if (KeyAction.Enter !in present) add(house(Key("⏎", action = KeyAction.Enter, width = WIDE_KEY)))
     }
 }
 
@@ -173,6 +182,32 @@ private fun slotKey(given: Key?, label: String, role: KeyRole, alternates: List<
         role = role,
         width = 1f,
         longPress = key.longPress.ifEmpty { alternates.filter { it != (key.output ?: key.label) } },
+    )
+}
+
+/**
+ * This house key with what the file put on its own key for the same slot:
+ * its swipes, hold popup, corner hint and the labels those draw. The house
+ * key keeps its face and width, which is the house row's; the gestures are
+ * the file's, and nothing else would carry them.
+ */
+private fun Key.withGesturesOf(given: Key?): Key {
+    given ?: return this
+    return copy(
+        longPress = given.longPress,
+        shiftLongPress = given.shiftLongPress,
+        actionAlternates = given.actionAlternates,
+        actionAlternatesFirst = given.actionAlternatesFirst,
+        actionAlternatesAt = given.actionAlternatesAt,
+        alternateColumns = given.alternateColumns,
+        holdAction = given.holdAction,
+        hint = given.hint,
+        hideHint = given.hideHint,
+        flick = given.flick,
+        flickShift = given.flickShift,
+        flickActions = given.flickActions,
+        flickReturn = given.flickReturn,
+        textLabels = textLabels + given.textLabels,
     )
 }
 

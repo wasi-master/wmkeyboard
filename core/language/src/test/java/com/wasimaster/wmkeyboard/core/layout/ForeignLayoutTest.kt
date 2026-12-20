@@ -853,6 +853,33 @@ class ForeignLayoutTest {
         assertEquals(3, converted.letters().size)
     }
 
+    @Test
+    fun `the house bottom row keeps the swipes and holds of the file's own keys`() {
+        val cursorLeft = KeyAlternate(KeyAction.Edit(TextEditAction.LEFT))
+        val rows = listOf(
+            listOf(Key("q"), Key("w"), Key("e")),
+            listOf(
+                Key("?123", action = KeyAction.Symbols, flick = mapOf(FlickDirection.UP to "1")),
+                Key(",", role = KeyRole.Comma),
+                Key(" ", action = KeyAction.Space, flickActions = mapOf(FlickDirection.LEFT to cursorLeft)),
+                Key(".", role = KeyRole.Period),
+                Key("⏎", action = KeyAction.Enter, longPress = listOf("?"), hint = "?"),
+            ),
+        )
+        val bottom = withHouseStructure(rows).last()
+        val space = bottom.single { it.action == KeyAction.Space }
+        assertEquals(cursorLeft, space.flickActions[FlickDirection.LEFT])
+        val enter = bottom.single { it.action == KeyAction.Enter }
+        assertEquals(listOf("?"), enter.longPress)
+        assertEquals("?", enter.hint)
+        assertEquals(mapOf(FlickDirection.UP to "1"), bottom.single { it.action == KeyAction.Symbols }.flick)
+        // The house key keeps its own face and seat.
+        assertEquals("⏎", enter.label)
+        assertEquals(1.5f, enter.width)
+        // A key the file never had gets nothing.
+        assertTrue(bottom.single { it.action == KeyAction.LanguageSwitch }.flick.isEmpty())
+    }
+
     // ---- popup markers ----
 
     @Test
