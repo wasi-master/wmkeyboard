@@ -1461,6 +1461,29 @@
             </intent-filter>
         </activity-alias>
         <!--
+             The Browser tool as an app that opens web links (Telegram 17696):
+             what Android lists in its "Open with" sheet. Off here, and
+             switched on only by Open links from other apps on the tool's
+             page (BrowserLinks); it passes the link on to the tool's full
+             screen and finishes.
+        -->
+        <activity-alias
+            android:name="com.wasimaster.wmkeyboard.app.BrowserLinkEntry"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tool_app_browser"
+            android:label="@string/browser_link_entry_label"
+            android:roundIcon="@mipmap/ic_tool_app_browser"
+            android:targetActivity="com.wasimaster.wmkeyboard.app.ToolShortcutActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity-alias>
+        <!--
              A tool's own entry in the app list, one per tool with a panel,
              each off until its switch on the tool's page (or on Tools ›
              Shortcuts to tools) turns it on. The component state is the

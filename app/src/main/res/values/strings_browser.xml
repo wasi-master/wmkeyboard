@@ -23,6 +23,11 @@
     <string name="tooldetail_browser_hide_bars_title">Hide the bars while scrolling</string>
     <string name="tooldetail_browser_hide_bars_subtitle">The address bar and the bottom bar fold away as a page scrolls down, and come back as it scrolls up</string>
     <string name="tooldetail_browser_hide_bars_info">Gives a page the whole panel while you read. Scroll up a little, or back to the top of the page, and both bars come back. They stay while you type, look at the tabs or find in the page.</string>
+    <string name="tooldetail_browser_links_title">Open links from other apps</string>
+    <string name="tooldetail_browser_links_subtitle">Android offers this browser when you tap a web link in another app</string>
+    <string name="tooldetail_browser_links_info">With this on, WM Browser is one of the apps in Android\'s Open with sheet for a web link, next to your other browsers. Pick it, and the link opens in a new tab of the Browser tool, full screen. Tap Always there to make it the browser that opens every link. WM Keyboard has to be the keyboard in use for the tool to run. Turning this off takes it out of the sheet again.</string>
+    <!-- What Android's Open with sheet calls the Browser tool, beside the phone's browsers (Telegram 17696). -->
+    <string name="browser_link_entry_label">WM Browser</string>
     <string name="tooldetail_browser_engine_title">Search engine</string>
     <string name="tooldetail_browser_engine_subtitle">Words typed in the address bar go to the first provider of Web search that has a page of its own, or to DuckDuckGo</string>
 

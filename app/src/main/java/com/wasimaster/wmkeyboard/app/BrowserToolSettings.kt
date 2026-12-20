@@ -6,7 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
@@ -15,6 +18,7 @@ import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.ime.browser.BrowserData
+import com.wasimaster.wmkeyboard.ime.browser.BrowserLinks
 import com.wasimaster.wmkeyboard.ime.browser.BrowserStore
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -77,6 +81,21 @@ internal fun BrowserToolSettings(repository: SettingsRepository, settings: LiveS
                 info = stringResource(R.string.tooldetail_browser_results_incognito_info),
                 default = SettingsDefaults.browser.searchResultsIncognito,
             ) { scope.launch { repository.setBrowserSearchResultsIncognito(it) } }
+        }
+        // The component's state is the setting, as with a tool's app-list entry (Telegram 17696).
+        item(visible = true, waitsOnSetting = false) {
+            val context = LocalContext.current
+            var links by remember { mutableStateOf(BrowserLinks.isOn(context)) }
+            ToggleSetting(
+                R.string.tooldetail_browser_links_title,
+                stringResource(R.string.tooldetail_browser_links_subtitle),
+                links,
+                info = stringResource(R.string.tooldetail_browser_links_info),
+                default = false,
+            ) { on ->
+                BrowserLinks.setOn(context, on)
+                links = on
+            }
         }
         item {
             NavRow(

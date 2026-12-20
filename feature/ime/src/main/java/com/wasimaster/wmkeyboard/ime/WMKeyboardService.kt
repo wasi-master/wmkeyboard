@@ -10656,6 +10656,9 @@ open class WMKeyboardService : InputMethodService() {
                 else -> false
             }
         }
+
+        // A web link another app handed to the Browser tool (Telegram 17696).
+        override fun openLink(url: String) = browserTool.openWhenUp(url)
     }
 
     /** The callbacks of the tools that open on the tool screen and never in the box. */

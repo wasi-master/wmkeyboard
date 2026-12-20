@@ -49,6 +49,7 @@ import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.PwSettingAction
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.browser.BrowserLinks
 import com.wasimaster.wmkeyboard.ime.calendar.CalendarCallbacks
 import com.wasimaster.wmkeyboard.ime.lock.LockableTools
 import com.wasimaster.wmkeyboard.ime.lock.ToolLock
@@ -141,6 +142,9 @@ object ToolScreens {
          * a page back. False when there is none left, and the screen closes.
          */
         fun backOnScreen(tool: ToolbarTool): Boolean
+
+        /** A web link from another app, opened in a tab of the Browser tool's own (Telegram 17696). */
+        fun openLink(url: String)
     }
 
     private val _ready = MutableStateFlow(false)
@@ -167,7 +171,13 @@ object ToolScreens {
  */
 class ToolScreenSession internal constructor(val tool: ToolbarTool) {
     /** Puts the tool on screen; false while the keyboard is not running, or the tool cannot run. */
-    fun resume(): Boolean = ToolScreens.host?.openScreen(tool) == true
+    fun resume(): Boolean {
+        val host = ToolScreens.host ?: return false
+        if (!host.openScreen(tool)) return false
+        // A link from another app waits for the screen that can open it (Telegram 17696).
+        if (tool == ToolbarTool.BROWSER) BrowserLinks.take()?.let(host::openLink)
+        return true
+    }
 
     /** [resume], asked for by hand: a locked tool's check comes up even where one was just turned down (#1811). */
     fun unlock(): Boolean {
