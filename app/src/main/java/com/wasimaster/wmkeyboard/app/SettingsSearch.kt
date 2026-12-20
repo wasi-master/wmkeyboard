@@ -544,6 +544,7 @@ private fun SearchStrings.typingWritingRows(): List<SettingsSearchEntry> {
         row(R.string.typing_double_space_title, R.string.typing_double_space_subtitle, weight = EntryWeight.PRIMARY),
         row(R.string.typing_double_space_window_title, R.string.typing_double_space_window_subtitle),
         row(R.string.typing_auto_space_punctuation_title, R.string.typing_auto_space_punctuation_subtitle),
+        row(R.string.typing_dot_endings_title, R.string.typing_dot_endings_subtitle),
         row(R.string.typing_hug_punctuation_title, R.string.typing_hug_punctuation_subtitle),
         row(R.string.typing_hug_punctuation_marks_title, R.string.typing_hug_punctuation_marks_hint),
         row(

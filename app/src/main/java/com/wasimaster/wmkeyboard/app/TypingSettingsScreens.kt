@@ -1044,6 +1044,15 @@ internal fun TypingWritingSettings(
                 default = SettingsDefaults.autoText.spaceAfterPunctuationMarks,
             ) { repository.setAutoSpacePunctuationMarks(it) }
         }
+        item(visible = autoSpaceOn, level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.typing_dot_endings_title,
+                stringResource(R.string.typing_dot_endings_subtitle),
+                settings.watch { it.autoText.joinDotEndings },
+                info = stringResource(R.string.typing_dot_endings_info),
+                default = SettingsDefaults.autoText.joinDotEndings,
+            ) { scope.launch { repository.setJoinDotEndings(it) } }
+        }
         item(level = SettingLevel.ADVANCED) {
             ToggleSetting(
                 R.string.typing_hug_punctuation_title,

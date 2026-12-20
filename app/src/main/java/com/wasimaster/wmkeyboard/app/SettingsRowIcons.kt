@@ -1246,6 +1246,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_double_space_title) { Icons.Outlined.SpaceBar }
         put(R.string.typing_double_space_window_title) { Icons.Outlined.Timer }
         put(R.string.typing_auto_space_punctuation_title) { Icons.Outlined.SpaceBar }
+        put(R.string.typing_dot_endings_title) { Icons.Outlined.Link }
         put(R.string.typing_space_after_suggestion_title) { Icons.Outlined.SpaceBar }
         put(R.string.typing_wrap_selection_title) { Icons.Outlined.DataArray }
         put(R.string.typing_auto_close_brackets_title) { Icons.Outlined.DataArray }

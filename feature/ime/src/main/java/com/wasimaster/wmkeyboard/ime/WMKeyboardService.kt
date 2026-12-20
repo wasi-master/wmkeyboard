@@ -19703,11 +19703,12 @@ open class WMKeyboardService : InputMethodService() {
      *
      * Only on a board whose buffer is the text in the field: a transliterating
      * or ambiguous one holds keystrokes, not the word they spell. A backspace
-     * straight afterwards puts the space back.
+     * straight afterwards puts the space back, and "Close up web and file
+     * endings" ([AutoTextSettings.joinDotEndings]) turns the join off.
      */
     private fun joinDotSuffix(ic: InputConnection, typed: String, state: KeyboardUiState): Boolean {
-        if (!state.settings.autoText.spaceAfterPunctuation || !state.allowsTypingIntelligence ||
-            state.composer.isTransliterating || state.layouts.ambiguousKeys
+        if (!state.settings.autoText.spaceAfterPunctuation || !state.settings.autoText.joinDotEndings ||
+            !state.allowsTypingIntelligence || state.composer.isTransliterating || state.layouts.ambiguousKeys
         ) {
             return false
         }

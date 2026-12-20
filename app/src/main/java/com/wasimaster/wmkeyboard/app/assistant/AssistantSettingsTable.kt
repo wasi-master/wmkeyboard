@@ -11,7 +11,7 @@ import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 
 /**
  * The settings rows the assistant may change besides the ones [AssistantSetting]
- * lists by hand: 1037 rows, 50 to an object so no method here grows past what
+ * lists by hand: 1038 rows, 50 to an object so no method here grows past what
  * the runtime compiles.
  */
 internal object AssistantSettingsTable {
@@ -4244,6 +4244,7 @@ private object AssistantRows20 : AssistantRows() {
         switch(34, "share_sheet_enabled", R.string.share_sheet_enabled_title),
         switch(35, "share_sheet_recents_enabled", R.string.share_sheet_recents_title),
         switch(36, "typing_stats_enabled", R.string.statistics_toggle_title),
+        switch(37, "join_dot_endings", R.string.typing_dot_endings_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
@@ -4284,6 +4285,7 @@ private object AssistantRows20 : AssistantRows() {
         34 -> s.share.enabled
         35 -> s.share.recentsEnabled
         36 -> s.typingStatsEnabled
+        37 -> s.autoText.joinDotEndings
         else -> Unit
     }
 
@@ -4326,6 +4328,7 @@ private object AssistantRows20 : AssistantRows() {
             34 -> r.setShareSheetEnabled(v as Boolean)
             35 -> r.setShareSheetRecentsEnabled(v as Boolean)
             36 -> r.setTypingStatsEnabled(v as Boolean)
+            37 -> r.setJoinDotEndings(v as Boolean)
         }
     }
 }

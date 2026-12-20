@@ -3761,6 +3761,15 @@ data class AutoTextSettings(
      */
     val spaceAfterPunctuationMarks: String = SPACE_AFTER_PUNCTUATION_MARKS_DEFAULT,
     /**
+     * Under [spaceAfterPunctuation]: take the space after a full stop back out
+     * when the word typed next is a domain ending or file extension, so
+     * "google. com" becomes "google.com". On by default, as it always was; off
+     * for anyone who ends sentences with a full stop and starts the next in
+     * lower case with a word the list holds. Its own switch since the Reddit
+     * report of "that. lol" and Spanish "es" closing up onto the stop.
+     */
+    val joinDotEndings: Boolean = true,
+    /**
      * Take back a space typed in front of a punctuation mark, so "Hey ." lands
      * as "Hey." and "yes , no" as "yes, no".
      *
@@ -14629,6 +14638,7 @@ class SettingsRepository(private val context: Context) {
         private val AUTO_SPACE_AFTER_PUNCTUATION =
             booleanPreferencesKey("auto_space_after_punctuation")
         private val AUTO_SPACE_PUNCTUATION_MARKS = stringPreferencesKey("auto_space_punctuation_marks")
+        private val AUTO_SPACE_DOT_ENDINGS = booleanPreferencesKey("auto_space_dot_endings")
         private val HUG_PUNCTUATION = booleanPreferencesKey("hug_punctuation")
         private val HUG_PUNCTUATION_MARKS = stringPreferencesKey("hug_punctuation_marks")
         private val LANGUAGE_PUNCTUATION_SPACING =
@@ -17343,6 +17353,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.autoText.spaceAfterPunctuation,
             spaceAfterPunctuationMarks = p[AUTO_SPACE_PUNCTUATION_MARKS]?.takeIf { it.isNotBlank() }
                 ?: defaults.autoText.spaceAfterPunctuationMarks,
+            joinDotEndings = p[AUTO_SPACE_DOT_ENDINGS] ?: defaults.autoText.joinDotEndings,
             hugPunctuation = p[HUG_PUNCTUATION] ?: defaults.autoText.hugPunctuation,
             hugPunctuationMarks = p[HUG_PUNCTUATION_MARKS]?.takeIf { it.isNotBlank() }
                 ?: defaults.autoText.hugPunctuationMarks,
@@ -26879,6 +26890,9 @@ class SettingsRepository(private val context: Context) {
             .filterNot { c -> c.isWhitespace() }
             .take(AutoTextSettings.HUG_PUNCTUATION_MARKS_MAX)
     }
+
+    suspend fun setJoinDotEndings(value: Boolean) =
+        editPrefs { it[AUTO_SPACE_DOT_ENDINGS] = value }
 
     suspend fun setHugPunctuation(value: Boolean) =
         editPrefs { it[HUG_PUNCTUATION] = value }
