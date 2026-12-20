@@ -107,6 +107,17 @@ class HugPunctuationTest {
     }
 
     @Test
+    fun `words and chat shorthand some language starts a sentence with stay apart`() {
+        // Spanish "Qué bien. Es verdad" became "bien.es verdad".
+        for (word in listOf("Es", "es", "De", "Se", "Eu", "Ir", "Ini", "Za", "Ai", "App", "Zip", "Doc", "Lua", "Vue")) {
+            assertNull(word, dotSuffixJoin("Qué bien. ", word))
+        }
+        for (word in listOf("gg", "fr", "np", "ru", "js", "ts", "cc", "tv", "lol")) {
+            assertNull(word, dotSuffixJoin("nice one. ", word))
+        }
+    }
+
+    @Test
     fun `an ending is known whatever stands in front of it`() {
         assertTrue(isDotSuffix("com"))
         assertTrue(isDotSuffix("Com"))

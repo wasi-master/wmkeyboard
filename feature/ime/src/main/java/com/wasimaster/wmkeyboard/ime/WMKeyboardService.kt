@@ -19714,6 +19714,9 @@ open class WMKeyboardService : InputMethodService() {
         val before = ic.getTextBeforeCursor(typed.length + DOT_SUFFIX_LOOKBACK, 0) ?: return false
         if (before.length <= typed.length || !before.endsWith(typed)) return false
         val word = dotSuffixJoin(before.subSequence(0, before.length - typed.length), typed) ?: return false
+        // A word another language being typed has is that language's next
+        // sentence: Portuguese "Com certeza" after a full stop is not ".com".
+        if (suggestionEngine?.listedOutsideEnglish(typed) == true) return false
         ic.beginBatchEdit()
         ic.commitText("", 1)
         ic.deleteSurroundingText(1, 0)

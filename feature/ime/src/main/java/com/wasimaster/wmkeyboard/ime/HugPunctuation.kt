@@ -101,8 +101,8 @@ const val HUG_LOOKBACK = 16
  * closes a bracket stay apart.
  *
  * Only endings no sentence starts with are in [DOT_SUFFIXES]: "it", "in", "me",
- * "us", "go" and "log" are real domain endings or file types, and also the first
- * word of the next sentence far more often. The auto-capital the full stop arms
+ * "us", "go", "es" and "log" are real domain endings or file types, and also the
+ * first word of the next sentence far more often. The auto-capital the full stop arms
  * is dropped ("Com" back to "com"); a word typed all in capitals keeps them, so
  * "scan. PDF" gives "scan.PDF".
  */
@@ -122,23 +122,28 @@ const val DOT_SUFFIX_LOOKBACK = 3
 
 /**
  * Domain endings and file extensions [dotSuffixJoin] closes up onto a full stop.
- * Kept to what can't plausibly start a sentence; see there for what is left out.
+ * Kept to what can't plausibly start a sentence, in any language the keyboard
+ * types or in chat: the full stop's auto-capital turns the next sentence's
+ * first word into "Es" or "Ini", and a join then made "bien.es" of Spanish
+ * "Qué bien. Es verdad" and "Done.gg" of a game chat. So no ending that is a
+ * word somewhere ("es", "de", "se", "eu", "ir", "za", "ini", "lua", "vue",
+ * "tar", "rar", "zip", "app", "doc", "bat"), and no chat shorthand ("gg",
+ * "fr", "np", "ru", "js", "ts", "cc", "tv"). A language typed alongside can
+ * still list one of these; the keyboard asks its lists before joining.
  */
 private val DOT_SUFFIXES = setOf(
     // Domain endings.
-    "com", "org", "net", "edu", "gov", "mil", "int", "io", "co", "dev", "app", "ai", "info", "biz",
-    "xyz", "tv", "gg", "ly", "fm", "cc", "ws", "eu",
-    "uk", "de", "fr", "es", "nl", "ru", "jp", "cn", "kr", "br", "au", "ca", "ch", "se", "pl",
-    "pt", "tr", "ir", "pk", "bd", "np", "lk", "sg", "nz", "za", "mx", "ar", "cz", "gr", "ro",
+    "com", "org", "net", "edu", "gov", "io", "dev", "biz", "xyz", "ly", "fm", "ws",
+    "nl", "jp", "cn", "kr", "ch", "pt", "tr", "pk", "bd", "lk", "sg", "nz", "mx", "cz", "gr", "ro",
     // File extensions.
     "txt", "pdf", "png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "ico", "heic", "avif",
-    "mp3", "mp4", "m4a", "wav", "flac", "ogg", "opus", "mkv", "mov", "avi", "webm",
-    "zip", "rar", "7z", "tar", "gz", "tgz", "xz", "apk", "aab", "exe", "msi", "dmg", "iso", "deb", "rpm",
-    "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "rtf", "epub", "csv", "tsv",
-    "json", "xml", "html", "htm", "css", "scss", "js", "mjs", "ts", "tsx", "jsx", "kt", "kts",
-    "java", "py", "rb", "rs", "cpp", "hpp", "cs", "dart", "php", "lua", "sh", "bash",
-    "zsh", "ps1", "bat", "md", "mdx", "yml", "yaml", "toml", "ini", "cfg", "conf", "sql", "db",
-    "gradle", "srt", "ttf", "otf", "woff", "woff2", "psd", "vue", "svelte", "ipynb",
+    "mp3", "mp4", "m4a", "wav", "flac", "ogg", "mkv", "mov", "webm",
+    "7z", "gz", "tgz", "xz", "apk", "aab", "exe", "msi", "dmg", "iso", "rpm",
+    "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "rtf", "epub", "csv", "tsv",
+    "json", "xml", "html", "htm", "css", "scss", "mjs", "tsx", "jsx", "kt", "kts",
+    "py", "rb", "cpp", "hpp", "php",
+    "zsh", "ps1", "md", "mdx", "yml", "yaml", "toml", "cfg", "sql",
+    "gradle", "srt", "ttf", "otf", "woff", "woff2", "psd", "ipynb",
 )
 
 /**

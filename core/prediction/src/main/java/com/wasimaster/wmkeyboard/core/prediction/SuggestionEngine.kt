@@ -3734,6 +3734,23 @@ class SuggestionEngine(
             secondaryDictionaries.any { it.source.contains(word) }
 
     /**
+     * Whether a language other than English, among those being typed, lists
+     * [word]. English's own list counts web words ("com", "net"), so the full
+     * stop's domain-ending join asks only the others: Portuguese "com" and
+     * Dutch "net" start sentences, and stay apart from the full stop before them.
+     */
+    fun listedOutsideEnglish(word: String): Boolean {
+        val lower = word.lowered()
+        fun english(langId: String) = langId.substringBefore('_').substringBefore('-') == EN
+        if (primaryLanguageId.isNotEmpty() && !english(primaryLanguageId) &&
+            (activeDictionary.contains(lower) || customDictionary.contains(lower))
+        ) {
+            return true
+        }
+        return secondaryDictionaries.any { !english(it.langId) && it.source.contains(lower) }
+    }
+
+    /**
      * Whether [word] is one the keyboard already knows — from any loaded
      * dictionary, Android's personal dictionary, the user's own lexicon,
      * their contacts or their installed apps.
