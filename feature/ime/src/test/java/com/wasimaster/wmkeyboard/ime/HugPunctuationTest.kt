@@ -173,4 +173,28 @@ class HugPunctuationTest {
         assertFalse(closesUpAhead(""))
         assertFalse(closesUpAhead(null))
     }
+
+    // #679: marks added to "Marks followed by a space".
+    private val spaced = ".!?\u0964,;:&+»#"
+
+    @Test
+    fun `a mark that stands between words is spaced in front when typed onto a word`() {
+        assertTrue(spacedBothSides('&', spaced))
+        assertFalse(spacedBothSides('&', ".,"))
+        assertTrue(spaceBeforeSpacedMark("you", '&', spaced))
+        assertTrue(spaceBeforeSpacedMark("Tom", '&', spaced))
+        assertFalse(spaceBeforeSpacedMark("you ", '&', spaced))
+        assertFalse(spaceBeforeSpacedMark("AT", '&', spaced))
+        assertFalse(spaceBeforeSpacedMark("5", '+', spaced))
+        assertFalse(spaceBeforeSpacedMark("", '&', spaced))
+        assertFalse(spaceBeforeSpacedMark("you", ',', spaced))
+    }
+
+    @Test
+    fun `an added mark closes onto the word unless it stands between words or opens one`() {
+        assertTrue(listedMarkHugs('»', spaced))
+        assertFalse(listedMarkHugs('&', spaced))
+        assertFalse(listedMarkHugs('#', spaced))
+        assertFalse(listedMarkHugs('»', ".,"))
+    }
 }

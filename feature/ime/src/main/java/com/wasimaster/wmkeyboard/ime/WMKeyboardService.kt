@@ -16833,7 +16833,9 @@ open class WMKeyboardService : InputMethodService() {
         }
         captureMarkSpace = null
         // A space pressed after it is already there, as in the app's field.
-        if (markSpace != null && text == " ") return true
+        // A picked word's space is the next word's gap, and a second one
+        // there is the user's own.
+        if (markSpace != null && !markSpace.afterWord && !markSpace.owed && text == " ") return true
         // A key a transliterator spells with (Hangul jamo, a Telex letter)
         // joins the word it is composing here as it would in the app's field
         // (#454), rather than landing as the bare key.
@@ -16876,22 +16878,47 @@ open class WMKeyboardService : InputMethodService() {
             captureWrite(target, before, captureSnippetApplied(before, snippet))
             return true
         }
-        val base = if (snippet != null) {
+        var base = if (snippet != null) {
             captureSnippetApplied(before, snippet)
-        } else if (markSpace != null && insert.length == 1 && isAutoSpacedMark(insert[0])) {
+        } else if (markSpace != null && !markSpace.owed && insert.length == 1 && captureTakesSpaceBack(state, markSpace, before, insert[0])) {
             before.deletedBackward(1)
         } else if (run != null) {
             settledPhoneticRun(state, before, run)
         } else {
             fixed?.first ?: before
         }
+        // A space a mark held back (#679) goes in now that the next word
+        // starts, or a mark that stands between words follows a word: spaced
+        // in front, `you & `, the way the app's field spaces them.
+        if (snippet == null && run == null && fixed == null && target.prose && !base.hasSelection) {
+            val head = base.text.substring(0, base.at)
+            val c = insert.singleOrNull()
+            val spendsOwed = markSpace != null && markSpace.owed && c != null && captureSpendsOwedSpace(state, markSpace, head, c)
+            val bothSides = c != null && !spendsOwed && state.settings.autoText.spaceAfterPunctuation && !unspacedKey &&
+                spaceBeforeSpacedMark(head, c, state.settings.autoText.spaceAfterPunctuationMarks)
+            if (spendsOwed || bothSides) base = base.typed(" ")
+        }
         if (snippet == null && captureSnippetAsTyped(state, target, before, base.typed(insert), insert)) return true
         var after = if (run == null) capturePairs(state, target, base, insert) ?: base.typed(insert) else base.typed(insert)
         // A sentence typed into a tool's field spaces after its marks the way
         // the app's field does (#880), stepping over a space already there.
-        val spaced = target.prose && insert.length == 1 && !after.hasSelection && captureSpacesAfterMark(state, after, insert[0])
+        val spacing = if (target.prose && insert.length == 1 && !after.hasSelection) {
+            captureSpacesAfterMark(state, after, insert[0])
+        } else {
+            CaptureSpacing.NONE
+        }
+        val spaced = spacing == CaptureSpacing.NOW
         if (spaced) after = if (after.text.startsWith(" ", after.at)) after.caretAt(after.at + 1) else after.typed(" ")
         if (!captureWrite(target, before, after)) return true
+        if (spacing == CaptureSpacing.AFTER_NUMBER || spacing == CaptureSpacing.INSIDE_PAIR) {
+            val written = _uiState.value.captureCaretText()
+            val key = _uiState.value.captureKey()
+            if (written != null && key != null) {
+                captureMarkSpace = CaptureMarkSpace(
+                    key, written.text, written.at, owed = true, afterNumber = spacing == CaptureSpacing.AFTER_NUMBER,
+                )
+            }
+        }
         if (snippet != null) armCaptureSnippetUndo(before.at - snippet.consumed.length, snippet, after)
         if (fixed != null) {
             val written = _uiState.value.captureCaretText()
@@ -16967,8 +16994,61 @@ open class WMKeyboardService : InputMethodService() {
 
     private var captureCorrection: CaptureCorrection? = null
 
-    /** The space [captureTyped] put after a mark: in which field, and the text and caret it left. */
-    private data class CaptureMarkSpace(val key: String, val text: String, val at: Int)
+    /**
+     * The space [captureTyped] put after a mark, or a pick after its word
+     * ([afterWord]): in which field, and the text and caret it left. [owed]
+     * is a space held back instead (#679), for a mark typed inside a pair
+     * (`(;⌶)`) or after a number ([afterNumber], `5,⌶`), which the next key
+     * puts in if it starts a word.
+     */
+    private data class CaptureMarkSpace(
+        val key: String,
+        val text: String,
+        val at: Int,
+        val afterWord: Boolean = false,
+        val owed: Boolean = false,
+        val afterNumber: Boolean = false,
+    )
+
+    /**
+     * Whether [mark], typed straight after the space [space] left behind the
+     * caret of [before], takes that space back, as the app's field takes back
+     * its own space ([takeBackAutoSpace], the run of marks in [onText]). After
+     * a mark's space: another auto-spaced mark (`?!`, `.)`) or one that closes
+     * onto what is before it. After a picked word's: a mark that closes onto
+     * the word (`hello,`), with a mark on the user's own list counted the way
+     * the list's own are. A mark that stands between words (`&`) keeps it.
+     */
+    private fun captureTakesSpaceBack(state: KeyboardUiState, space: CaptureMarkSpace, before: CaretText, mark: Char): Boolean {
+        val marks = state.settings.autoText.spaceAfterPunctuationMarks
+        if (spacedBothSides(mark, marks)) return false
+        val head = { before.text.substring(0, before.at) }
+        val closes = swallowsAutoSpace(mark.toString(), FieldKind.TEXT, head) ||
+            state.settings.autoText.spaceAfterPunctuation && listedMarkHugs(mark, marks)
+        return if (space.afterWord) closes else closes || isAutoSpacedMark(mark)
+    }
+
+    /**
+     * Whether [c], typed where a held-back space ([CaptureMarkSpace.owed])
+     * waits with [head] behind the caret, spends it in front of itself: a
+     * letter, or after a pair's mark also a digit or a mark that opens
+     * something (`(a; (b`), the same keys that spend it in the app's field.
+     * After a number's mark only a letter does, since `5,0` carries the
+     * number on.
+     */
+    private fun captureSpendsOwedSpace(state: KeyboardUiState, space: CaptureMarkSpace, head: String, c: Char): Boolean {
+        if (unspacedKey || !state.settings.autoText.spaceAfterPunctuation) return false
+        if (head.lastOrNull()?.isWhitespace() != false) return false
+        if (c.isLetter()) return true
+        if (space.afterNumber) return false
+        if (c.isDigit()) return true
+        if (c.isWhitespace()) return false
+        return !swallowsAutoSpace(c.toString(), FieldKind.TEXT) { head } &&
+            !listedMarkHugs(c, state.settings.autoText.spaceAfterPunctuationMarks) && !mayCloseQuote(c)
+    }
+
+    /** What [captureSpacesAfterMark] decided for the space after a mark. */
+    private enum class CaptureSpacing { NONE, NOW, AFTER_NUMBER, INSIDE_PAIR }
 
     /**
      * A typing rule in a keyboard-owned field (#1493): the same edit
@@ -17168,13 +17248,20 @@ open class WMKeyboardService : InputMethodService() {
      * field's own text rather than an editor's. No number or address dot, and
      * a closing bracket only where it ends what it closes.
      */
-    private fun captureSpacesAfterMark(state: KeyboardUiState, after: CaretText, mark: Char): Boolean {
-        if (!state.settings.autoText.spaceAfterPunctuation || state.composer.isConversion || unspacedKey) return false
+    private fun captureSpacesAfterMark(state: KeyboardUiState, after: CaretText, mark: Char): CaptureSpacing {
+        if (!state.settings.autoText.spaceAfterPunctuation || state.composer.isConversion || unspacedKey) return CaptureSpacing.NONE
         val head = after.text.substring(0, (after.at - 1).coerceAtLeast(0))
         return when (mark) {
-            in state.settings.autoText.spaceAfterPunctuationMarks -> !markContinuesNumber(head) && !markContinuesAddress(head, mark)
-            SPACED_CLOSER -> closerTakesSpace(after.text.substring(after.at))
-            else -> false
+            in state.settings.autoText.spaceAfterPunctuationMarks -> when {
+                markContinuesAddress(head, mark) -> CaptureSpacing.NONE
+                // "Chapter 5, then" or "5,000": the next key says (#679).
+                markContinuesNumber(head) -> if (endsInBareNumber(head)) CaptureSpacing.AFTER_NUMBER else CaptureSpacing.NONE
+                // `(;⌶)`: the pair stays closed until words follow (#679).
+                closesUpAhead(after.text.substring(after.at)) -> CaptureSpacing.INSIDE_PAIR
+                else -> CaptureSpacing.NOW
+            }
+            SPACED_CLOSER -> if (closerTakesSpace(after.text.substring(after.at))) CaptureSpacing.NOW else CaptureSpacing.NONE
+            else -> CaptureSpacing.NONE
         }
     }
 
@@ -18793,7 +18880,19 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             before.replacedWordAtCaret(cased, spaceAfter = true, hyphenParts = state.settings.suggestionSources.compoundParts)
         }
-        captureWrite(target, before, placed)
+        // Whether the pick put a space of its own after the word, rather than
+        // stepping over one already there: only that one is the keyboard's to
+        // take back for a comma typed next (#679).
+        val addedSpace = phoneticRun != null || placed.text.length >
+            before.replacedWordAtCaret(cased, spaceAfter = false, hyphenParts = state.settings.suggestionSources.compoundParts).text.length
+        captureMarkSpace = null
+        if (captureWrite(target, before, placed) && addedSpace) {
+            val written = _uiState.value.captureCaretText()
+            val key = _uiState.value.captureKey()
+            if (written != null && key != null && written.text.getOrNull(written.at - 1) == ' ') {
+                captureMarkSpace = CaptureMarkSpace(key, written.text, written.at, afterWord = true)
+            }
+        }
         consumeShift()
     }
 
@@ -19381,12 +19480,18 @@ open class WMKeyboardService : InputMethodService() {
         // `Hello.` starts the next words, where `)` or another `.` closes up.
         val opensAfterMark = spaceOwedByMark && !unspacedKey && text.isNotBlank() &&
             text.firstOrNull()?.isLetterOrDigit() != true &&
-            !swallowsAutoSpace(text, state.fieldKind) { quoteContext(ic) }
+            !swallowsAutoSpace(text, state.fieldKind) { quoteContext(ic) } && !hugsAsListedMark(text, state)
+        // A mark that stands between words, such as `&` on the user's list,
+        // takes a picked word's held-back space in front of it the way the
+        // next word would (#679): `you & `, not `you& `.
+        val spacedAfterWord = spaceOwed && !spaceOwedByMark && !unspacedKey && text.length == 1 &&
+            state.settings.autoText.spaceAfterPunctuation && state.allowsTypingIntelligence &&
+            spacedBothSides(text[0], state.settings.autoText.spaceAfterPunctuationMarks)
         // After a number's mark only a letter does (#679): "5," then "000"
         // is still one number.
         val numberGoesOn = spaceOwedAfterNumber && text.firstOrNull()?.isLetter() != true
         if (spaceOwed && composing.isEmpty() && !numberGoesOn && owedSpaceHasTextBehind(ic) &&
-            (text.firstOrNull()?.isLetterOrDigit() == true || opensModeWord || opensAfterMark) &&
+            (text.firstOrNull()?.isLetterOrDigit() == true || opensModeWord || opensAfterMark || spacedAfterWord) &&
             (
                 state.settings.gesture.autoSpaceAfterGlide || state.settings.suggestionStrip.autoSpaceAfterSuggestion ||
                     spaceOwedByMark && state.settings.autoText.spaceAfterPunctuation
@@ -19447,8 +19552,13 @@ open class WMKeyboardService : InputMethodService() {
             // end a word. This branch also takes every symbol-layer insert,
             // every slash and every digit, and a pattern eating text behind one
             // of those is not what anybody typed.
+            // A mark the user added to "Marks followed by a space" ends a word
+            // the same way (#679).
             val endsWord = text.length == 1 &&
-                (text[0] in SENTENCE_ENDERS || text[0] in AUTO_SPACE_PUNCTUATION)
+                (
+                    text[0] in SENTENCE_ENDERS || text[0] in AUTO_SPACE_PUNCTUATION ||
+                        state.settings.autoText.spaceAfterPunctuation && text[0] in state.settings.autoText.spaceAfterPunctuationMarks
+                    )
             // A full stop ends a word as squarely as a space does, so the
             // apostrophe a contraction is missing goes back the same way:
             // "thats." was the one ending that left it out (#240). Only for
@@ -19516,10 +19626,25 @@ open class WMKeyboardService : InputMethodService() {
                 // A run of marks ("...", "?!") must not be pulled apart by the
                 // spaces this rule types, so the one from the previous mark is
                 // taken back before the new mark lands.
+                // Not for a mark that stands between words: `you, & me` keeps
+                // the comma's space.
+                val marks = state.settings.autoText.spaceAfterPunctuationMarks
                 val before = ic.getTextBeforeCursor(2, 0)?.toString().orEmpty()
-                if (before.length == 2 && before[1] == ' ' && before[0] in state.settings.autoText.spaceAfterPunctuationMarks) {
+                if (before.length == 2 && before[1] == ' ' && before[0] in marks && !spacedBothSides(text[0], marks)) {
                     ic.deleteSurroundingText(1, 0)
                 }
+            }
+            // Typed straight onto a word, a mark that stands between words gets
+            // its space in front as well as after (#679): `you&` reads `you & `.
+            if (autoSpace && hugged == null && spacedRun == null &&
+                spaceBeforeSpacedMark(
+                    ic.getTextBeforeCursor(HUG_LOOKBACK, 0) ?: "",
+                    text[0],
+                    state.settings.autoText.spaceAfterPunctuationMarks,
+                )
+            ) {
+                ic.commitText(" ", 1)
+                invalidateExpectedSelection()
             }
             // Last thing before the mark lands, so the word it attaches to is
             // already in the field and any pattern expansion above has had its
@@ -19908,11 +20033,21 @@ open class WMKeyboardService : InputMethodService() {
         state: KeyboardUiState,
         follows: Boolean,
     ): Boolean {
-        if (!follows || !swallowsAutoSpace(text, state.fieldKind) { quoteContext(ic) }) return false
+        if (!follows) return false
+        if (!swallowsAutoSpace(text, state.fieldKind) { quoteContext(ic) } && !hugsAsListedMark(text, state)) return false
         if (ic.getTextBeforeCursor(1, 0)?.toString() != " ") return false
         ic.deleteSurroundingText(1, 0)
         return true
     }
+
+    /**
+     * Whether [text] is a mark the user added to "Marks followed by a space"
+     * that closes up onto the word before it as the list's own marks do
+     * ([listedMarkHugs], #679), where the list is in force.
+     */
+    private fun hugsAsListedMark(text: String, state: KeyboardUiState): Boolean =
+        text.length == 1 && state.settings.autoText.spaceAfterPunctuation && state.allowsTypingIntelligence &&
+            listedMarkHugs(text[0], state.settings.autoText.spaceAfterPunctuationMarks)
 
     /**
      * The marks the active language keeps a space in *front* of, or "" when

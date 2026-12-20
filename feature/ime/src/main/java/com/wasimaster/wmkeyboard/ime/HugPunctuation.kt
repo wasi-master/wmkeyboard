@@ -172,3 +172,48 @@ fun closesUpAhead(after: CharSequence?): Boolean = !after.isNullOrEmpty() && aft
 
 /** What [closesUpAhead] counts as the end of a pair. */
 private const val PAIR_CLOSERS = ")]}\"'”’»"
+
+/**
+ * Whether [mark], on the user's "Marks followed by a space" list ([marks]),
+ * stands between two words the way `and` does rather than closing onto the
+ * one before it (#679): `&`, `+`, `=` and the like. Such a mark keeps the
+ * keyboard's space in front of it, and gets one typed straight onto a word
+ * ([spaceBeforeSpacedMark]), so `you&` reads `you & `.
+ */
+fun spacedBothSides(mark: Char, marks: String): Boolean = mark in marks && mark in BOTH_SIDES_MARKS
+
+/**
+ * Whether [mark], on the list ([marks]) but not one of the marks
+ * [swallowsAutoSpace] already knows, closes up onto the word before it the
+ * way the list's own marks do (#679): a mark added there is one a clause
+ * ends with, so the space the keyboard typed after a picked or glided word
+ * goes, as it does for a comma. Not a mark that stands between words
+ * ([spacedBothSides]), nor one that opens what follows it (`#tag`, `@name`,
+ * `$5`, an opening bracket or quote), whose space in front belongs.
+ */
+fun listedMarkHugs(mark: Char, marks: String): Boolean =
+    mark in marks && mark !in BOTH_SIDES_MARKS && mark !in FORWARD_MARKS && !mark.isLetterOrDigit() && !mark.isWhitespace()
+
+/**
+ * Whether a [spacedBothSides] mark typed with [before] behind the caret needs
+ * a space put in front of it: it lands straight on a word. Not on a run of
+ * capitals, the name the mark sits inside in `AT&T`, `R&D` and `Q&A`, nor on
+ * a digit, where `5+3` is a sum.
+ */
+fun spaceBeforeSpacedMark(before: CharSequence, mark: Char, marks: String): Boolean {
+    if (!spacedBothSides(mark, marks)) return false
+    var i = before.length
+    if (i == 0 || !before[i - 1].isLetter()) return false
+    var lower = false
+    while (i > 0 && before[i - 1].isLetter()) {
+        if (!before[i - 1].isUpperCase()) lower = true
+        i--
+    }
+    return lower
+}
+
+/** What [spacedBothSides] counts as standing between two words. */
+private const val BOTH_SIDES_MARKS = "&+=×÷"
+
+/** Marks that attach to what comes after them, so the space in front of one stays. */
+private const val FORWARD_MARKS = "#@$€£¥₹৳([{“‘«‹¿¡"

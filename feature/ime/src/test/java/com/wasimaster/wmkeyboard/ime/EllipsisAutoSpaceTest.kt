@@ -33,13 +33,25 @@ class EllipsisAutoSpaceTest {
         assertEquals("hello... ", typed("", "hello...", noSuggestions = false))
     }
 
-    private fun typed(initial: String, marks: String, noSuggestions: Boolean = true): String {
+    @Test
+    fun `an ampersand on the list is spaced on both sides`() {
+        assertEquals("you & ", typed("you", "&", list = ".!?\u0964,;:&"))
+        assertEquals("you & ", typed("you ", "&", list = ".!?\u0964,;:&"))
+        assertEquals("AT& ", typed("AT", "&", list = ".!?\u0964,;:&"))
+    }
+
+    private fun typed(
+        initial: String,
+        marks: String,
+        noSuggestions: Boolean = true,
+        list: String = AutoTextSettings().spaceAfterPunctuationMarks,
+    ): String {
         val editor = RecordingEditor(initial = initial)
         val (service, _, _) = glideKeyboard(
             state = glideReadyState(
                 settings = KeyboardSettings(
                     learnFromTyping = false,
-                    autoText = AutoTextSettings(spaceAfterPunctuation = true),
+                    autoText = AutoTextSettings(spaceAfterPunctuation = true, spaceAfterPunctuationMarks = list),
                 ),
                 fieldNoSuggestions = noSuggestions,
             ),
