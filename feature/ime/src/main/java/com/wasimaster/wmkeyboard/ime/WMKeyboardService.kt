@@ -74149,6 +74149,8 @@ open class WMKeyboardService : InputMethodService() {
             if (expanded && !added.expanded) clipboardStore.setExpanded(added.id, true)
             // Into the clipboard the panel has open (#1542), with the clips it joined.
             openClipboardId().takeIf { it.isNotEmpty() }?.let { clipboardStore.moveToShelf(listOf(added.id), it) }
+            // A row of its own at the head of the history, so no card after it moves (#1354).
+            com.wasimaster.wmkeyboard.ime.ui.ClipCombined.add(added.id)
         }
         saveClipboardSoon()
         _uiState.update { backToClipSearch(it.copy(clipCombine = null, clipboardItems = clipboardStore.items()), combine.returnQuery) }

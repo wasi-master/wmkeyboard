@@ -607,6 +607,27 @@ private object ClipPanelMemory {
 }
 
 /**
+ * The clips Combine made while the clipboard is open (#1354), newest first,
+ * told by the service as it makes each one and forgotten when the panel
+ * closes. While they head the history, the grid gives them rows of their own
+ * ([ClipboardHistory]): one new clip at the top used to move every card
+ * after it a place, and the packed grid then put most of them in another
+ * column.
+ */
+internal object ClipCombined {
+    val made = androidx.compose.runtime.mutableStateListOf<Long>()
+
+    fun add(id: Long) {
+        made.remove(id)
+        made.add(0, id)
+    }
+
+    fun clear() {
+        if (made.isNotEmpty()) made.clear()
+    }
+}
+
+/**
  * Where the panel opens, asked for from outside it: on a tag, for the
  * scanner's history button (#1820), or on a clip, for the Show in history
  * button of a chip with a line from it (#1099). Read once by the next panel
@@ -1083,6 +1104,8 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
         ClipPanelMemory.oldest = oldest.value
     }
     val jumpTo = remember { mutableStateOf(askedClip?.id) }
+    // Combine's own rows (#1354) last for the panel's visit.
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { ClipCombined.clear() } }
     val filtersOpen = remember { mutableStateOf(false) }
     val patternsOpen = remember { mutableStateOf(false) }
     val selection = remember { mutableStateOf<List<Long>?>(null) }
@@ -3275,8 +3298,29 @@ private fun ClipboardHistory(
     // Labels the ring skips: the passages' ahead of them, and the clips' after.
     val lead = if (found.isEmpty()) 0 else 1
     val clipsLabel = found.isNotEmpty() && shownItems.isNotEmpty()
+    // The clips Combine just made, while they head the history (#1354). As
+    // many as fill no whole row share a row of their own, filling it, so
+    // every card after them keeps its column: in rows the rest are a whole
+    // number of rows further down, and the packed grid starts again under a
+    // row that spans it. Each Combine after that joins the row until it is
+    // full; the packed grid gives every full row of them a row of its own too.
+    val combinedLead = if (columns < 2 || session.shelfSections.isNotEmpty() || ClipCombined.made.isEmpty()) {
+        0
+    } else {
+        var count = 0
+        while (count < gridItems.size && gridItems[count].id in ClipCombined.made && gridItems[count].id !in emptySlots) {
+            count++
+        }
+        count
+    }
+    val looseLead = combinedLead % columns
+    val leadTop = if (looseLead > 0) 1 else 0
     // A clip's place in the lazy list: in rows, its row's.
-    fun clipItemIndex(clip: Int): Int = if (inRows) clip / columns else clip
+    fun clipItemIndex(clip: Int): Int = when {
+        clip < looseLead -> 0
+        inRows || clip < combinedLead -> leadTop + (clip - looseLead) / columns
+        else -> leadTop + (combinedLead - looseLead) / columns + (clip - combinedLead)
+    }
     ScrollFocusIntoView(focused) { index ->
         val at = if (index < passages.size) index else passages.size + clipItemIndex(index - passages.size)
         gridState.animateScrollToItem(at + lead + if (clipsLabel && index >= passages.size) 1 else 0)
@@ -3335,6 +3379,7 @@ private fun ClipboardHistory(
                 wikipedia = searchTools.second,
                 entities = session.perClip[item.id].orEmpty(),
                 icons = session.entityIcons && picked == null,
+                iconsRoom = session.entityIcons,
                 typeTag = clipboard.typeTags,
                 plainLinks = plainLinks,
                 lineHeight = lineHeight,
@@ -3526,9 +3571,51 @@ private fun ClipboardHistory(
                 )
             }
         }
+        // Combine's clips (#1354): [count] of them from [from], sharing one
+        // row that spans the grid, each card as wide as the row allows.
+        fun combinedRow(from: Int, count: Int) {
+            item(key = "combined-" + gridItems[from].id, span = StaggeredGridItemSpan.FullLine) {
+                Row(
+                    modifier = if (state.settings.reduceMotion) Modifier else Modifier.animateItem(
+                        fadeInSpec = tween(160),
+                        placementSpec = spring(
+                            stiffness = Spring.StiffnessMediumLow,
+                            visibilityThreshold = IntOffset.VisibilityThreshold,
+                        ),
+                        fadeOutSpec = tween(140),
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    for (index in from until from + count) {
+                        val item = gridItems[index]
+                        Box(Modifier.weight(1f)) {
+                            androidx.compose.runtime.key(item.id) {
+                                clipCard(
+                                    index,
+                                    item,
+                                    Modifier
+                                        .onSizeChanged { session.drawnAt(item.id, it.height) }
+                                        .padding(bottom = ClipItemGap),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
         val sections = session.shelfSections
         if (sections.isEmpty()) {
-            clipRange(0, gridItems.size)
+            if (looseLead > 0) combinedRow(0, looseLead)
+            if (inRows) {
+                clipRange(looseLead, gridItems.size)
+            } else {
+                var at = looseLead
+                while (at < combinedLead) {
+                    combinedRow(at, columns)
+                    at += columns
+                }
+                clipRange(combinedLead, gridItems.size)
+            }
         } else {
             for (section in sections) {
                 item(key = "shelf-" + section.id, span = StaggeredGridItemSpan.FullLine) {
@@ -3814,6 +3901,11 @@ private class ClipHold(
     val photoTranslate: Boolean = false,
     val entities: List<ClipEntity> = emptyList(),
     val icons: Boolean = false,
+    /**
+     * The card counts its fragments in icons when no clips are picked: their
+     * room stays on the card while [icons] is off for picking (#1354).
+     */
+    val iconsRoom: Boolean = false,
     /** Whether a rich-text clip wears its "Rich text" tag (#414). */
     val typeTag: Boolean = true,
     /** A link clip is drawn as plain text, with Keep formatting off (#612). */
@@ -4689,6 +4781,19 @@ private fun clipShortcut(item: ClipItem, hold: ClipHold): Boolean = clipViewShor
     ClipCardShortcut.QR -> clipQrable(item) && hold.picked == null
 }
 
+/**
+ * [clipShortcut] as it reads while no clips are picked: what a card keeps the
+ * room of while they are (#1354), when its shortcut steps aside for picking.
+ */
+private fun clipShortcutUnpicked(item: ClipItem, hold: ClipHold): Boolean =
+    (hold.imageView && item.kind == ClipKind.IMAGE) || when (hold.shortcut) {
+        ClipCardShortcut.EDITED_MARK -> item.editedAt != null
+        ClipCardShortcut.NONE -> false
+        ClipCardShortcut.EDIT -> item.clipEditable
+        ClipCardShortcut.SELECT -> !item.isNote
+        ClipCardShortcut.QR -> clipQrable(item)
+    }
+
 /** A picture's own shortcut (#612), View, which takes the place of the text clips' one on it. */
 private fun clipViewShortcut(item: ClipItem, hold: ClipHold): Boolean =
     hold.imageView && item.kind == ClipKind.IMAGE && hold.picked == null
@@ -4832,8 +4937,21 @@ private fun ClipCard(
             val shortcut = clipShortcut(item, hold)
             // The app it was copied from, as that app's icon (#970).
             val appIcon = rememberFloatingAppIcon(item.sourcePackage, ClipSourceIconDp)
-            val footer = buttons || buttonRoom || number != null || time != null || tag || icons || shortcut || appIcon != null ||
-                hold.shelfName != null
+            // While clips are picked (#1354), what steps aside for the picking
+            // keeps its room: the buttons, the icons of the parts found in the
+            // clip, and the shortcut. A card that lost any of them came back
+            // shorter, with the buttons off too, and the packed grid moved
+            // every card under it into another column.
+            val picking = hold.picked != null
+            val iconsAway = picking && hold.iconsRoom && hold.entities.isNotEmpty()
+            val shortcutAway = picking && !shortcut && clipShortcutUnpicked(item, hold)
+            val keep = when {
+                (!buttons && buttonRoom) || iconsAway -> ClipActionHeight
+                shortcutAway -> ClipMarkSize
+                else -> null
+            }
+            val footer = buttons || keep != null || number != null || time != null || tag || icons || shortcut ||
+                appIcon != null || hold.shelfName != null
             if (footer) Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -4860,8 +4978,8 @@ private fun ClipCard(
                 // Without the buttons there is no pin to sit beside; the
                 // shortcut, or the mark, stays.
                 if (buttons) ClipActions(item, hold, callbacks) else if (shortcut) ClipShortcutButton(item, hold, callbacks)
-                // As tall as the buttons it stands in for (#1354).
-                if (!buttons && buttonRoom) Spacer(Modifier.size(ClipActionHeight))
+                // As tall as what it stands in for (#1354).
+                if (keep != null) Spacer(Modifier.height(keep))
             }
         }
         hold.picked?.let { ClipPickMark(it, Modifier.align(Alignment.TopEnd).padding(5.dp)) }
