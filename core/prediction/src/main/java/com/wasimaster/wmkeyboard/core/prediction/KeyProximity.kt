@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.prediction
 
 import com.wasimaster.wmkeyboard.core.engine.NativeHandles
 import com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts
+import com.wasimaster.wmkeyboard.core.layout.FlickDirection
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
@@ -197,7 +198,7 @@ class KeyProximity private constructor(
             /** A digit row drawn over the letters that is not the number row (#970). */
             topRow: List<Key>? = null,
         ): KeyProximity {
-            val rows = spec.proximityRows ?: letterRows(spec)
+            val rows = spec.proximityRows ?: flickGrid(spec) ?: letterRows(spec)
             // The number row is injected at render time (it is a setting, not
             // part of any LayoutSpec), so it is stitched on here the same way:
             // digits become neighbours of the top letter row, which is what
@@ -270,6 +271,64 @@ class KeyProximity private constructor(
                 text.singleOrNull()?.let(::append)
             }
         }
+
+        /**
+         * The rows of a board that types most of its letters with flicks
+         * (Thumb-Key, MessagEase, a 12-key kana pad), or null for any other.
+         *
+         * On such a board [letterRows] sees only the letters in the middle of
+         * the keys, so a letter on an arm had no neighbour at all and every slip
+         * involving one was priced as a far substitution. That is the slip these
+         * boards make most, a flick in the wrong direction or a tap that was
+         * meant to be a flick, and autocorrect next to never fixed a word typed
+         * on them (Telegram 17717). So each key is drawn here as the three by
+         * three cells its arms point to ([FlickDirection.gridOrder]), with its
+         * own letter in the middle: a key's arms are neighbours of its letter
+         * and of each other, and the arms that face a key next door are
+         * neighbours of that key's arms. The middle letters of two keys are no
+         * longer neighbours of each other; the tap positions still price a tap
+         * on the wrong key by how far it landed, and on a board of nine big
+         * keys that is the rarer slip. A cell with no letter holds [GAP], which
+         * no word contains.
+         */
+        private fun flickGrid(spec: LayoutSpec): List<String>? {
+            val rows = spec.layer(LayoutLayer.LETTERS)?.rows
+                ?.filterNot { row -> row.any { it.action == KeyAction.Space } }
+                ?.map { row -> row.filter { it.action == KeyAction.Text } }
+                ?.filter { it.isNotEmpty() }
+                ?: return null
+            var tapped = 0
+            var flicked = 0
+            for (row in rows) {
+                for (key in row) {
+                    if ((key.output ?: key.label).singleOrNull()?.isLetter() == true) tapped++
+                    flicked += key.flick.values.count { it.singleOrNull()?.isLetter() == true }
+                }
+            }
+            if (flicked <= tapped) return null
+            val out = ArrayList<String>(rows.size * 3)
+            for (row in rows) {
+                for (band in 0 until 3) {
+                    out += buildString {
+                        for (key in row) {
+                            for (column in 0 until 3) {
+                                val direction = FlickDirection.gridOrder[band * 3 + column]
+                                val cell = if (direction == null) {
+                                    (key.output ?: key.label).singleOrNull()
+                                } else {
+                                    key.flick[direction]?.singleOrNull()?.takeIf { it.isLetter() }
+                                }
+                                append(cell ?: GAP)
+                            }
+                        }
+                    }
+                }
+            }
+            return out
+        }
+
+        /** A cell of [flickGrid] with no letter in it: a private-use character no word holds. */
+        private const val GAP = '\uE000'
 
         /**
          * For each character a tap types, the other letters its key carries:
