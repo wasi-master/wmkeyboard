@@ -69,6 +69,8 @@ While you type, the panel shrinks to leave room for the keys, and a long text gi
 
 On a phone turned sideways the panel is short, so it rearranges rather than stacking: the language chips, **Replace text** and **Insert** move up into the panel's header, and the text you type sits on the left with its translation beside it on the right. While you type, with the keys back under the panel, your text and its translation sit side by side at the panel's full height, with the two languages and the swap button above **Replace text** and **Insert** at the right. Most phones have room for two or three lines there. After 0.6.8 the languages are always on screen while you type; until then they were usually cut off, and the box held one line. On a screen with very little height everything shares one row and the languages shrink to their codes, such as `EN` and `ES`. Put the keys away to see more of a long text.
 
+To keep your text on a row of its own instead, turn on **Two rows when sideways** under <SettingsPath path="Tools / Translate" />. While you type sideways, your text and its translation then take the whole width of the top row, and the back button, the languages and the buttons sit on a row under them. The panel is a little taller for it, as far as the screen allows. It's off by default.
+
 Long input is capped: anything past 2,500 characters is silently cut off before it's sent, with no on-screen warning that it happened.
 
 :::note
@@ -230,6 +232,7 @@ DeepL is an optional online service that you bring yourself, with your own DeepL
 - **Translate into**: the target language, from the same 127-language list as the panel's picker. Defaults to **English**. Changing it here also changes what the panel opens to next time.
 - **Type the translation into the text field**: off by default. On, the translation is typed at the cursor as you type in the box, and rewritten as it changes. See [Using it](#using-it).
 - **Small panel while typing**: off by default. On, the panel takes less of the screen while you type in it with the phone upright. See [Using it](#using-it).
+- **Two rows when sideways**: off by default. On, while you type with the phone sideways, your text and its translation get the top row and the buttons go on a row under them.
 - **Translate the word at the cursor**: off by default, new in 0.6.7. With nothing selected, opening the panel puts the word at the cursor, or the one just before it across a space, in the box and translates it. See [Translating text you selected](#using-it). [Power saving](/typing/power-saving/)'s background-network switch turns it off while it is on.
 - **Translate only when asked**: off by default, new in 0.6.7. On, the panel sends nothing until you tap its **Translate** button. See above.
 - **Wait before translating**: 400 ms by default, up to 5,000 ms. How long the live translation waits after the last key. Hidden while **Translate only when asked** is on.

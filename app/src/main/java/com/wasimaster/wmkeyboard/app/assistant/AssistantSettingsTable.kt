@@ -4253,6 +4253,7 @@ private object AssistantRows20 : AssistantRows() {
                 "EACH_DIGIT" to R.string.tooldetail_numpad_shuffle_digit,
             ),
         ),
+        switch(39, "translate_two_rows_sideways", R.string.tooldetail_translate_two_rows_title),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
@@ -4295,6 +4296,7 @@ private object AssistantRows20 : AssistantRows() {
         36 -> s.typingStatsEnabled
         37 -> s.autoText.joinDotEndings
         38 -> s.numpadDigitShuffle.name
+        39 -> s.translate.twoRowsSideways
         else -> Unit
     }
 
@@ -4339,6 +4341,7 @@ private object AssistantRows20 : AssistantRows() {
             36 -> r.setTypingStatsEnabled(v as Boolean)
             37 -> r.setJoinDotEndings(v as Boolean)
             38 -> r.setNumpadDigitShuffle(com.wasimaster.wmkeyboard.core.settings.DigitShuffle.valueOf(v as String))
+            39 -> r.setTranslateTwoRowsSideways(v as Boolean)
         }
     }
 }

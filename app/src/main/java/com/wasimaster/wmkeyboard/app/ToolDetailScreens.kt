@@ -2987,6 +2987,16 @@ internal fun ToolDetailSettings(
                         info = stringResource(R.string.tooldetail_translate_small_panel_info),
                     ) { scope.launch { repository.setTranslateSmallPanel(it) } }
                 }
+                // Issue #1920: sideways, the text on a row of its own and the buttons under it.
+                item {
+                    ToggleSetting(
+                        R.string.tooldetail_translate_two_rows_title,
+                        stringResource(R.string.tooldetail_translate_two_rows_subtitle),
+                        settings.watch { it.translate.twoRowsSideways },
+                        default = SettingsDefaults.translate.twoRowsSideways,
+                        info = stringResource(R.string.tooldetail_translate_two_rows_info),
+                    ) { scope.launch { repository.setTranslateTwoRowsSideways(it) } }
+                }
                 item {
                     ToggleSetting(
                         R.string.tooldetail_translate_clear_on_insert_title,

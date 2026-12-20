@@ -329,7 +329,9 @@ internal fun TranslateTool(
             null
         },
     ) {
-        if (typingSideways) {
+        if (typingSideways && state.settings.translate.twoRowsSideways) {
+            TranslateSidewaysTwoRows(state, callbacks, onQueryTap, menus, onClose)
+        } else if (typingSideways) {
             TranslateSideways(state, callbacks, onQueryTap, menus, onClose)
         } else {
             TranslatePanel(state, callbacks, onQueryTap, menus, sideBySide, small)
@@ -413,6 +415,72 @@ private fun TranslateSideways(
     }
 }
 
+/**
+ * [TranslateSideways] in two rows, for **Two rows when sideways** (#1920):
+ * the text and its translation across the whole width on top, and under
+ * them the way back, the languages and the buttons, so the text box is not
+ * squeezed between the controls.
+ */
+@Composable
+private fun TranslateSidewaysTwoRows(
+    state: KeyboardUiState,
+    callbacks: TranslateCallbacks,
+    onQueryTap: () -> Unit,
+    menus: TranslateMenus,
+    onClose: () -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val textRow = maxHeight - PanelMetrics.Action - PanelMetrics.RowGap * 2
+        val singleLine = textRow < TranslateSidewaysLinesHeight
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = PanelMetrics.HeaderInset, end = PanelMetrics.HeaderInset, top = PanelMetrics.RowGap),
+            verticalArrangement = Arrangement.spacedBy(PanelMetrics.RowGap),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(PanelMetrics.RowGap),
+            ) {
+                TranslateQueryBox(
+                    state = state,
+                    focused = state.focusedIndex(FocusRegion.SEARCH) == 0,
+                    onQueryTap = onQueryTap,
+                    onPaste = callbacks.onPaste,
+                    onClear = callbacks.onClear,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    singleLine = singleLine,
+                )
+                TranslateResult(
+                    state,
+                    Modifier.weight(1f).fillMaxHeight(),
+                    callbacks,
+                    suggestions = textRow >= TranslateSidewaysSuggestionsHeight,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(PanelMetrics.RowGap),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ToolCircle(
+                    slot = IconSlots.CHROME_PANEL_BACK,
+                    description = stringResource(R.string.ime_panel_back_desc),
+                    active = false,
+                    onClick = onClose,
+                )
+                TranslateLanguageRow(state, callbacks, menus, Modifier.weight(1f), narrow = true)
+                TranslateActionRow(
+                    state,
+                    callbacks,
+                    Modifier,
+                    actionModifier = Modifier.widthIn(min = TranslateHeaderActionMinWidth),
+                )
+            }
+        }
+    }
+}
+
 /** The language chips over Replace and Insert, the column [TranslateSideways] stacks them in. */
 @Composable
 private fun translateSidewaysControlsHeight(): Dp = panelTabHeight() + PanelMetrics.RowGap + PanelMetrics.Action
@@ -425,8 +493,14 @@ private fun translateSidewaysControlsHeight(): Dp = panelTabHeight() + PanelMetr
  */
 @Composable
 private fun translateSidewaysFloor(state: KeyboardUiState): Dp {
-    val lines = with(LocalDensity.current) { 19.sp.toDp() } * TranslateQueryLines + TranslateBoxPadding
-    val wanted = maxOf(lines, translateSidewaysControlsHeight())
+    val line = with(LocalDensity.current) { 19.sp.toDp() }
+    val lines = line * TranslateQueryLines + TranslateBoxPadding
+    // Two rows (#1920): two lines of text over a row of buttons.
+    val wanted = if (state.settings.translate.twoRowsSideways) {
+        line * 2 + TranslateBoxPadding + PanelMetrics.Action + PanelMetrics.RowGap * 2
+    } else {
+        maxOf(lines, translateSidewaysControlsHeight())
+    }
     return toolPanelHeight(state, wanted, FullBleedHeaderHeight, TranslateSidewaysScreenShare)
 }
 

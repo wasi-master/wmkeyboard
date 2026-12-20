@@ -3103,6 +3103,11 @@ private fun SearchStrings.toolPageRowsB(): List<SettingsSearchEntry> = listOfNot
     ),
     toolEntry(
         ToolbarTool.TRANSLATE,
+        R.string.tooldetail_translate_two_rows_title,
+        R.string.tooldetail_translate_two_rows_subtitle,
+    ),
+    toolEntry(
+        ToolbarTool.TRANSLATE,
         R.string.tooldetail_translate_clear_on_insert_title,
         R.string.tooldetail_translate_clear_on_insert_subtitle,
     ),
