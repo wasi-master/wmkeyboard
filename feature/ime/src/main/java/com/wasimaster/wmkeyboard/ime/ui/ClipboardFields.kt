@@ -5633,6 +5633,7 @@ internal fun ClipEditText(
                         setCaretBar = { setCaretBar(it) },
                         onHold = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress) },
                         belowText = true,
+                        overlay = overlay,
                     ),
             ) {
                 Text(

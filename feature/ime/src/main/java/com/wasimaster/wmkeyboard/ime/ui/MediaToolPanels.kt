@@ -431,6 +431,7 @@ private fun CaretQueryText(
                         handle = { latestHandle },
                         setCaretBar = { setCaretBar(it) },
                         onHold = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress) },
+                        overlay = overlay,
                     )
                 } else {
                     Modifier

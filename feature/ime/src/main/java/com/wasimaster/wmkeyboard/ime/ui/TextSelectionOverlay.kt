@@ -149,12 +149,25 @@ internal class SelectionOverlayState {
     internal var chrome: List<Rect> = emptyList()
     internal var textBounds: Rect? = null
 
+    /**
+     * An end of the selection is being dragged, by its handle or by a finger
+     * on the text (#612). The handles and the highlight then follow it at
+     * once instead of easing after it, and the bar stays out of the way until
+     * the finger lifts, the way a real field's do: eased, every character the
+     * drag crossed set the handle gliding after the finger, and the drag felt
+     * like pulling something through mud.
+     */
+    var dragging by mutableStateOf(false)
+
     fun show(session: SelectionSession) {
         this.session = session
     }
 
     fun clear(owner: Any) {
-        if (session?.owner === owner) session = null
+        if (session?.owner === owner) {
+            session = null
+            dragging = false
+        }
     }
 
     fun moved(owner: Any) {
@@ -213,14 +226,14 @@ internal fun SelectionOverlay(overlay: SelectionOverlayState, modifier: Modifier
     // outright. The ease starts at 0 in the composition that sees the span,
     // so no frame shows them already at the far end.
     val glide = remember(overlay) { HandleGlide() }
-    val token = glide.observe(session, LocalKbTheme.current.motion.selection)
+    val token = glide.observe(session, LocalKbTheme.current.motion.selection && !overlay.dragging)
     val ease = remember(token) { Animatable(if (glide.animate) 0f else 1f) }
     LaunchedEffect(ease) { ease.animateTo(1f, tween(SelectionEaseMs, easing = FastOutSlowInEasing)) }
     Layout(
         modifier = modifier,
         content = {
-            SelectionHandle(session, start = true)
-            SelectionHandle(session, start = false)
+            SelectionHandle(session, overlay, start = true)
+            SelectionHandle(session, overlay, start = false)
             SelectionBar(session)
         },
     ) { measurables, constraints ->
@@ -261,6 +274,14 @@ internal fun SelectionOverlay(overlay: SelectionOverlayState, modifier: Modifier
                 val y = at.y
                 placeables[index].place(x, y)
                 rects += Rect(x.toFloat(), y.toFloat(), (x + handleBox).toFloat(), (y + handleBox).toFloat())
+            }
+            // Not while an end is being dragged: it would ride over the text
+            // the finger is reading, as no field's bar does.
+            if (overlay.dragging) {
+                glide.forget(BarSlot)
+                overlay.chrome = rects
+                overlay.textBounds = visible
+                return@layout
             }
             // The bar over the selection's first line, or under its handles
             // when there is no room above, and always inside the body.
@@ -417,10 +438,13 @@ private fun caretGeometry(own: LayoutCoordinates, text: LayoutCoordinates, sessi
  * the finger is below the line, where it does not hide the text.
  */
 @Composable
-private fun SelectionHandle(session: SelectionSession, start: Boolean) {
+private fun SelectionHandle(session: SelectionSession, overlay: SelectionOverlayState, start: Boolean) {
     val kb = LocalKbTheme.current
+    val haptic = LocalHapticFeedback.current
     val current by rememberUpdatedState(session)
     val holder = remember { SelectionAnchor() }
+    // A handle taken off screen mid-drag never hears the drag end.
+    DisposableEffect(overlay) { onDispose { overlay.dragging = false } }
     Box(
         modifier = Modifier
             .size(HandleTouch)
@@ -439,7 +463,10 @@ private fun SelectionHandle(session: SelectionSession, start: Boolean) {
                             grab = text.localPositionOf(handle, finger) - point
                         }
                         lastOffset = -1
+                        overlay.dragging = true
                     },
+                    onDragEnd = { overlay.dragging = false },
+                    onDragCancel = { overlay.dragging = false },
                 ) { change, _ ->
                     change.consume()
                     val s = current
@@ -459,12 +486,20 @@ private fun SelectionHandle(session: SelectionSession, start: Boolean) {
                     lastOffset = offset
                     // A handle never crosses the other one: at least one
                     // character stays selected.
+                    // The tick a real field's handle gives for each character it
+                    // crosses, so the end is felt landing.
                     if (start) {
                         val next = offset.coerceAtMost(s.end - 1).coerceAtLeast(0)
-                        if (next != s.start) s.onChange(next, s.end, true)
+                        if (next != s.start) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            s.onChange(next, s.end, true)
+                        }
                     } else {
                         val next = offset.coerceAtLeast(s.start + 1).coerceAtMost(length)
-                        if (next != s.end) s.onChange(s.start, next, false)
+                        if (next != s.end) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            s.onChange(s.start, next, false)
+                        }
                     }
                 }
             },
@@ -611,7 +646,8 @@ private class SelectionHighlightNode(
         val sameText = text == this.text
         val moved = from != oldFrom || to != oldTo || !sameText
         val ease = moved && sameText && oldFrom < oldTo && from < to &&
-            isAttached && currentValueOf(LocalKbTheme).motion.selection
+            isAttached && currentValueOf(LocalKbTheme).motion.selection &&
+            currentValueOf(LocalSelectionOverlay)?.dragging != true
         this.text = text
         this.from = from
         this.to = to
@@ -978,6 +1014,8 @@ internal fun Modifier.fieldTextGestures(
     setCaretBar: (Boolean) -> Unit,
     onHold: () -> Unit = {},
     belowText: Boolean = false,
+    /** The body's overlay, told while an end is dragged here so it stops easing after it. */
+    overlay: SelectionOverlayState? = null,
 ): Modifier = pointerInput(key) {
     val slop = viewConfiguration.touchSlop
     val holdMs = viewConfiguration.longPressTimeoutMillis
@@ -1051,26 +1089,31 @@ internal fun Modifier.fieldTextGestures(
                 val grab = down.position - end.lineMiddle
                 val fixed = if (end.start) held.selectionEnd else held.selectionStart
                 var last = -1
-                while (true) {
-                    val event = awaitPointerEvent()
-                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                    if (!change.pressed) {
+                overlay?.dragging = true
+                try {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) {
+                            change.consume()
+                            break
+                        }
                         change.consume()
-                        break
+                        val now = current() ?: result
+                        val length = now.layoutInput.text.length
+                        if (length == 0) continue
+                        val point = change.position - grab
+                        val line = now.getLineForVerticalPosition(point.y)
+                        val probe = Offset(point.x, (now.getLineTop(line) + now.getLineBottom(line)) / 2f)
+                        val offset = now.getOffsetForPosition(probe).coerceIn(0, length)
+                        // An end never crosses the other: one character stays selected.
+                        val moved = if (end.start) offset.coerceAtMost(fixed - 1).coerceAtLeast(0) else offset.coerceAtLeast(fixed + 1).coerceAtMost(length)
+                        if (moved == last) continue
+                        last = moved
+                        handle().onSelect(fixed, moved)
                     }
-                    change.consume()
-                    val now = current() ?: result
-                    val length = now.layoutInput.text.length
-                    if (length == 0) continue
-                    val point = change.position - grab
-                    val line = now.getLineForVerticalPosition(point.y)
-                    val probe = Offset(point.x, (now.getLineTop(line) + now.getLineBottom(line)) / 2f)
-                    val offset = now.getOffsetForPosition(probe).coerceIn(0, length)
-                    // An end never crosses the other: one character stays selected.
-                    val moved = if (end.start) offset.coerceAtMost(fixed - 1).coerceAtLeast(0) else offset.coerceAtLeast(fixed + 1).coerceAtMost(length)
-                    if (moved == last) continue
-                    last = moved
-                    handle().onSelect(fixed, moved)
+                } finally {
+                    overlay?.dragging = false
                 }
             }
             FieldTouch.HOLD -> {
@@ -1095,25 +1138,30 @@ internal fun Modifier.fieldTextGestures(
                 now.onSelect(span.first, span.last + 1)
                 // Still down: the selection stretches a word at a time.
                 var last = span.last + 1
-                while (true) {
-                    val event = awaitPointerEvent()
-                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                    if (!change.pressed) {
+                overlay?.dragging = true
+                try {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) {
+                            change.consume()
+                            break
+                        }
                         change.consume()
-                        break
+                        val live = current() ?: continue
+                        val at = live.getOffsetForPosition(change.position).coerceIn(0, live.layoutInput.text.length)
+                        val word = CaretText.wordSpanAt(text(), at)
+                        val (anchor, caret) = if (at >= span.first) {
+                            span.first to maxOf(span.last + 1, word?.let { it.last + 1 } ?: at)
+                        } else {
+                            (span.last + 1) to (word?.first ?: at)
+                        }
+                        if (caret == last) continue
+                        last = caret
+                        handle().onSelect(anchor, caret)
                     }
-                    change.consume()
-                    val live = current() ?: continue
-                    val at = live.getOffsetForPosition(change.position).coerceIn(0, live.layoutInput.text.length)
-                    val word = CaretText.wordSpanAt(text(), at)
-                    val (anchor, caret) = if (at >= span.first) {
-                        span.first to maxOf(span.last + 1, word?.let { it.last + 1 } ?: at)
-                    } else {
-                        (span.last + 1) to (word?.first ?: at)
-                    }
-                    if (caret == last) continue
-                    last = caret
-                    handle().onSelect(anchor, caret)
+                } finally {
+                    overlay?.dragging = false
                 }
             }
         }

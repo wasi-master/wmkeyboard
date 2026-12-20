@@ -181,6 +181,7 @@ internal fun NoteRichField(
                         setCaretBar = { setCaretBar(it) },
                         onHold = { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
                         belowText = true,
+                        overlay = overlay,
                     ),
             ) {
                 Text(
