@@ -578,9 +578,13 @@ class MainActivity : FragmentActivity() {
      */
     private fun navFor(intent: Intent?): PendingNav? {
         if (intent == null) return null
-        // An https /open/ address is one of ours wearing a web page's
-        // clothes; unwrap it first and everything below treats it the same.
-        val link = WebOpenLink.appLink(intent.data) ?: intent.data?.toString()
+        // An https /open/ address or short link is one of ours wearing a web
+        // page's clothes; unwrap it first and everything below treats it the
+        // same. A short link past the end of this build's code list was made
+        // by a newer version, which the dialog then looks for.
+        val opened = WebOpenLink.open(intent.data?.toString()) { ShortLinkCodes.table(this) }
+        if (opened is ShortLinks.Decoded.Newer) return PendingNav(missing = MissingLink(since = "", row = false))
+        val link = (opened as? ShortLinks.Decoded.Link)?.link ?: intent.data?.toString()
         // A computer's pairing code: the devices screen opens, and the phone
         // pairs once the user says yes in PairLinkDialog. The code only pairs
         // with the computer whose certificate it names, but the code itself can

@@ -625,11 +625,15 @@
                  App Link opens the browser with no chooser, which lands on
                  the page and its button. That is the fallback, not a bug.
 
-                 Two exact paths, never a prefix: this claims /open and
-                 /open/, so reading any other page of the documentation still
-                 opens a browser. Query and fragment take no part in matching,
-                 so /open/?link=… and /open/#wmkeyboard://… both arrive.
-                 WebOpenLink turns what arrives back into a wmkeyboard://
+                 The paths: /open and everything under /open/, the short
+                 links under /o/, and every path that starts with a capital
+                 letter, which is a short link on its own (ShortLinks: a code
+                 always starts with A to Z, and no page of the site does), so
+                 reading the documentation still opens a browser. Query and
+                 fragment take no part in matching, so /open/?link=… and
+                 /open/#wmkeyboard://… both arrive. Every <data> in one filter
+                 combines with every other, so each path is claimed on both
+                 hosts. WebOpenLink turns what arrives back into a wmkeyboard://
                  address and hands it to the same two parsers as any other
                  link. The hosts are WebOpenLink.HOSTS; change both.
             -->
@@ -637,10 +641,38 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="wmkeyboard.pages.dev" android:path="/open" />
-                <data android:scheme="https" android:host="wmkeyboard.pages.dev" android:path="/open/" />
-                <data android:scheme="https" android:host="wmkeyboard.app" android:path="/open" />
-                <data android:scheme="https" android:host="wmkeyboard.app" android:path="/open/" />
+                <data android:scheme="https" />
+                <data android:host="wmkeyboard.pages.dev" />
+                <data android:host="wmkeyboard.app" />
+                <data android:path="/open" />
+                <data android:pathPrefix="/open/" />
+                <data android:pathPrefix="/o/" />
+                <data android:pathPrefix="/A" />
+                <data android:pathPrefix="/B" />
+                <data android:pathPrefix="/C" />
+                <data android:pathPrefix="/D" />
+                <data android:pathPrefix="/E" />
+                <data android:pathPrefix="/F" />
+                <data android:pathPrefix="/G" />
+                <data android:pathPrefix="/H" />
+                <data android:pathPrefix="/I" />
+                <data android:pathPrefix="/J" />
+                <data android:pathPrefix="/K" />
+                <data android:pathPrefix="/L" />
+                <data android:pathPrefix="/M" />
+                <data android:pathPrefix="/N" />
+                <data android:pathPrefix="/O" />
+                <data android:pathPrefix="/P" />
+                <data android:pathPrefix="/Q" />
+                <data android:pathPrefix="/R" />
+                <data android:pathPrefix="/S" />
+                <data android:pathPrefix="/T" />
+                <data android:pathPrefix="/U" />
+                <data android:pathPrefix="/V" />
+                <data android:pathPrefix="/W" />
+                <data android:pathPrefix="/X" />
+                <data android:pathPrefix="/Y" />
+                <data android:pathPrefix="/Z" />
             </intent-filter>
 
             <!--

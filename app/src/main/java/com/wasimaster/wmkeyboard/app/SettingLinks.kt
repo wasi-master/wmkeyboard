@@ -59,10 +59,11 @@ import java.net.URLEncoder
  * someone who goes there and finds the row in a list. Here the row the user is
  * looking at hands over its own address: on a long press, or from a small
  * button beside its reset and its "?", after **About › Documentation ›
- * Setting links**. What is copied is the site's `/open/` web address around a
- * `wmkeyboard://` link, the form the builder calls "Web address (https)": a
- * chat app makes that tappable where it would leave the bare scheme as text,
- * and this app claims the page as an App Link, so the tap lands here.
+ * Setting links**. What is copied is the row's short link,
+ * `https://wmkeyboard.app/II` ([ShortLinks]), or the site's `/open/` web
+ * address around a `wmkeyboard://` link for a row the bundled code list does
+ * not have yet: a chat app makes either tappable where it would leave the bare
+ * scheme as text, and this app claims both as App Links, so the tap lands here.
  */
 
 /** Where a row's link points: the screen, when it has one a link can name, and the row's resource name. */
@@ -109,7 +110,6 @@ internal object SettingLinks {
         return "${SettingsDeepLink.SCHEME}://${SettingsDeepLink.SCREEN_HOST}/$screen"
     }
 
-    /** [appLink] inside the documentation site's `/open/` page; see [WebOpenLink]. */
     /**
      * The theme id a copied link puts in place of the sender's own: a custom
      * theme's id (`custom_1793115110139`) exists on one phone only, so a link
@@ -138,7 +138,14 @@ internal object SettingLinks {
         else -> requested
     }
 
-    fun webLink(appLink: String): String = "$DOCS_URL${WebOpenLink.PATH}/#$appLink"
+    /**
+     * [appLink] as a web address: its short link (`…/II`) when [codes] has a
+     * code for it, else the documentation site's `/open/` page around it. See
+     * [ShortLinks] and [WebOpenLink].
+     */
+    fun webLink(appLink: String, codes: ShortLinkTable? = null): String =
+        codes?.let { ShortLinks.encode(appLink, it) }?.let { "$DOCS_URL/$it" }
+            ?: "$DOCS_URL${WebOpenLink.PATH}/#$appLink"
 
     /**
      * The route a back stack entry is showing, with its arguments filled in:
@@ -335,7 +342,7 @@ internal fun copySettingLink(context: Context, target: SettingLinkTarget, path: 
     // copied on 0.6.6 would otherwise tell a 0.6.0 reader to update for
     // nothing.
     val since = SettingsSince.versionFor(context, target.route, target.name, BuildConfig.VERSION_NAME)
-    val link = SettingLinks.webLink(SettingLinks.appLink(target.route, target.name, since))
+    val link = SettingLinks.webLink(SettingLinks.appLink(target.route, target.name, since), ShortLinkCodes.table(context))
     val text = SettingLinks.clipText(path, link)
     val copied = runCatching {
         context.getSystemService(ClipboardManager::class.java)

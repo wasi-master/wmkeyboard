@@ -1109,6 +1109,16 @@ val bundleSettingsSince =
         fileName.set("settings-since.json")
     }
 
+// Copies link-codes.txt, the short-link code of every settings screen and row
+// (ShortLinks.kt), to assets/, so a short link opens and a copied row gets
+// one. Kept beside settings-since.json for the same reason: F-Droid deletes
+// docs/ before building. The docs site reads this copy too.
+val bundleLinkCodes =
+    tasks.register<BundleReleaseNotesTask>("bundleLinkCodes") {
+        notes.from(layout.projectDirectory.file("src/main/link-codes.txt"))
+        fileName.set("link-codes.txt")
+    }
+
 // Rewrites the merged assets with every bundled layout's JSON compacted. The
 // files under src/main/assets/layouts are indented for people and for diffs:
 // 44 MB across ~1,700 layouts, 14.5 MB without the whitespace, which in the
@@ -1238,6 +1248,10 @@ androidComponents {
         )
         variant.sources.assets?.addGeneratedSourceDirectory(
             bundleSettingsSince,
+            BundleReleaseNotesTask::outputDir,
+        )
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            bundleLinkCodes,
             BundleReleaseNotesTask::outputDir,
         )
         // The update-channel driver picked at the top of this file, added to

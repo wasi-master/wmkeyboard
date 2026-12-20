@@ -40,7 +40,14 @@ export const NOINDEX_PATHS = [
 /** Trailing slash either way, and query strings ignored. */
 const normalise = (pathname) => (pathname.endsWith('/') ? pathname : `${pathname}/`);
 
-export const isNoindex = (pathname) => NOINDEX_PATHS.includes(normalise(pathname));
+/**
+ * A short-link page (src/pages/[code].astro): `/II/`. The same card as /open/,
+ * once per code, so there is nothing on it for a crawler either. A code always
+ * starts with a capital letter, and no other page's path does.
+ */
+const SHORT_LINK = /^\/[A-Z][A-Za-z0-9_-]{0,4}\/$/;
+
+export const isNoindex = (pathname) => NOINDEX_PATHS.includes(normalise(pathname)) || SHORT_LINK.test(normalise(pathname));
 
 /**
  * Crawl priority, most specific prefix first.

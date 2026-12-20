@@ -11,10 +11,11 @@
  *
  * Anywhere else (a desktop, an iPhone) nothing can open that address, so the
  * chip opens a dialog instead, the way /open/ does off Android: what the link
- * opens, and a QR code of its https /open/ form for an Android phone to scan.
- * The app claims /open/ as an App Link, so a phone with it installed lands on
- * the setting, and one without gets the page with where to install it. The
- * chip's own href is that /open/ address, so a middle click still goes there.
+ * opens, and a QR code of its https short link (src/lib/short-links.ts), or of
+ * its /open/ form when the code list has no code for it, for an Android phone
+ * to scan. The app claims both as App Links, so a phone with it installed
+ * lands on the setting, and one without gets the page with where to install
+ * it. The chip's own href is that address, so a middle click still goes there.
  *
  * The link carries `since=` when the screen or row is newer than the first
  * release that opens links (src/lib/settings-since.ts), so an older copy of the
@@ -25,6 +26,8 @@ import { resolveSettingsLink } from '../lib/settings-links.mjs';
 import { explain } from '../lib/deep-links';
 import { sinceOf, withSince } from '../lib/settings-since';
 import { SITE_URL } from '../site.mjs';
+import { LINK_CODES } from '../lib/link-codes';
+import { shortUrl } from '../lib/short-links';
 
 interface Props {
 	path: string;
@@ -43,7 +46,7 @@ const last = crumbs[crumbs.length - 1];
 const cut = last.lastIndexOf(' ') + 1;
 const lastHead = last.slice(0, cut);
 const lastTail = last.slice(cut);
-const webHref = href ? `${SITE_URL}/open/#${href}` : undefined;
+const webHref = href ? (shortUrl(href, LINK_CODES) ?? `${SITE_URL}/open/#${href}`) : undefined;
 const sinceNote = since ? (since.released ? ` (added in ${since.version})` : ` (not released yet, coming in ${since.version})`) : '';
 ---
 

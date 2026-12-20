@@ -1,0 +1,2447 @@
+# Short-link codes. https://wmkeyboard.app/<code> opens the Nth target below.
+#
+# Append only. Every code line keeps its place forever: moving or deleting one
+# changes what links that were already shared open. A target that is gone
+# stays (or becomes "-"); a renamed setting is edited in place, old key to new.
+# Written by docs/scripts/extract-link-codes.mjs; read by ShortLinks.kt and
+# docs/src/lib/short-links.ts. Lines starting with # are not codes.
+#
+#   r <route>            a screen; {arg} segments follow the code
+#   s <route> <name>     one row on a screen, by its title's resource name
+#   k <kind>             addons, repo, addon, official, link (see short-links.ts)
+#   -                    retired
+r home
+r languages
+r typing
+r keypress
+r appearance
+r layout
+r rows
+r emoji
+r voice
+r clipboard
+r expander
+r ai
+r tools
+r extensions
+r accessibility
+r privacy
+r backup
+r advanced
+r about
+r search
+r typing/corrections
+r typing/writing
+r typing/suggestions
+r typing/autopilot
+r typing/octopus
+r typing/chips
+r typing/codes
+r typing/gestures
+r typing/gestures/glide
+r typing/gestures/glide/checkup
+r typing/gestures/spacebar
+r typing/gestures/flicks
+r typing/hardware
+r keypress/haptics
+r keypress/popup
+r keypress/shortcuts
+r keypress/delete
+r keypress/alternates
+r keypress/timing
+r dictionary
+r backup/auto
+r backup/sync
+r backup/history
+r backup/contents
+r customdictionaries
+r emojicategories
+r emojiadded
+r emojikeywords
+r blacklist
+r learnedcorrections
+r musicapps
+r launchercombos
+r launcherappicons
+r custom_buttons
+r app_shortcuts
+r kdeconnect/devices
+r send/instances
+r send/history
+r files/servers
+r phoneformats
+r cliprules
+r clipdetects
+r hwshortcuts
+r appearance/keys
+r appearance/animations
+r appearance/toolbar
+r appearance/toolbox
+r appearance/toolbox/arrange
+r layout/size
+r layout/onehanded
+r layout/panels
+r layout/numberrow
+r layout/arrowrow
+r layout/symbols
+r layout/bottomrow
+r fonts
+r icons
+r icons/library
+r themes
+r themes/modes
+r photos
+r photo_browse
+r photo_library
+r photo_rotation
+r keymaps
+r sticker_packs
+r signal_stickers
+r whatsapp_stickers
+r telegram_stickers
+r sticker_generator
+r dynamic_stickers
+r vocab/packs
+r vocab/lists
+r vocab/review
+r vocab/browse
+r clock
+r music/history
+r homeassistant/entities
+r notes
+r notes/tags
+r notes/trash
+r todo
+r plugins
+r plugin_ide
+r addons
+r add_language
+r double_pinyin_custom
+r emoji/panel
+r emoji/mixes
+r kaomoji
+r kaomoji/faces
+r kaomoji/tags
+r clipboard/history
+r clipboard/chips
+r clipboard/rules
+r expander/text
+r permissions
+r automation
+r network_activity
+r applock
+r datasaver
+r servers
+r notifications
+r selection_macros
+r selection_macros/actions
+r selection_macros/icons
+r selection_macros/ai
+r selection_macros/zones
+r floating_button
+r share_sheet
+r rows/symbol
+r ai_actions
+r ai_reply_tones
+r ai_history
+r ai_memory
+r ai_chat
+r settings_assistant
+r ai_tools
+r ai_mcp
+r modes
+r about/top_bar
+r egg_game
+r storage
+r resources
+r provider_credits
+r tool_dashboard
+r debug_info
+r feature_libraries
+r import_hub
+r statistics
+r debug_log
+r licenses
+r supporters
+k addons
+k repo
+k addon
+k official
+k link
+r backup/location/{id}
+r emojiorder/{category}
+r layout/size/{variant}
+r fonts/{script}
+r fonts/axes/{script}/{fontId}
+r theme_edit/{themeId}
+r theme_assets/{themeId}
+r theme_rules/{themeId}
+r theme_fonts/{themeId}
+r dynamic_sticker_pack/{packId}
+r dynamic_sticker_builder/{template}
+r vocab/list/{packId}
+r vocab/word/{packId}/{word}
+r notes/edit/{noteId}
+r notes/edit/{noteId}/add/{kind}
+r plugin/{pluginId}
+r plugin_ide/{draftId}
+r addon_repo/{repoUrl}
+r addon/{repoUrl}/{addonId}
+r sticker_pack/{packId}
+r sticker_pack/{packId}/add
+r sticker_pack/{packId}/edit/{stickerId}
+r keymap_edit/{layoutId}
+r keymap_json/{layoutId}
+r keymap_rules/{layoutId}
+r panel_edit/{panel}
+r panel_json/{panel}
+r global_row/{row}
+r global_row_json/{row}
+r language/{langId}
+r language/{langId}/more
+r language/{langId}/layouts
+r expander/folder/{folderId}
+r expander/folder/{folderId}/new
+r expander/edit/{snippetId}
+r tool/{toolName}
+r provider/{tool}/{key}
+r extension/{extension}
+r ai_chat/{conversationId}
+r ai_action_edit/{actionId}
+r ai_mcp_edit/{serverId}
+r symbol_set_edit/{setId}
+r mode_edit/{modeId}
+r storage/{category}
+r tool_dashboard/{tool}
+r license_text/{asset}
+r extension/STICKERS
+r extension/SCANNERS
+r extension/HANDWRITING
+r extension/NOTES
+r extension/VOCABULARY
+r extension/CALCULATORS
+r extension/WEB_SEARCH
+r extension/CAMERA_AND_GALLERY
+r extension/CALENDAR_AND_CLOCK
+r extension/GENERATORS
+r extension/TYPING_TEST
+r extension/READ_BACK
+r extension/LEARN_FROM_TEXT
+r extension/FIND_REPLACE
+r extension/MODES
+r extension/MEDIA_CONTROLS
+r extension/APP_LAUNCHER
+r extension/WEATHER_AND_LOCATION
+r extension/INSTRUMENTS
+r extension/MUSIC_ID
+r extension/SPEED_TEST
+r extension/KDE_CONNECT
+r extension/SEND_FILES
+r extension/SMART_HOME
+r extension/REMOTE
+r extension/BROWSER
+r tool/EMOJI
+r tool/CLIPBOARD
+r tool/SNIPPETS
+r tool/TEXT_EDIT
+r tool/TRACKPAD
+r tool/ONE_HANDED
+r tool/SPLIT
+r tool/FLOATING
+r tool/SETTINGS
+r tool/FLASHLIGHT
+r tool/COMPASS
+r tool/LEVEL
+r tool/UNDO
+r tool/REDO
+r tool/MOON_PHASE
+r tool/WEATHER
+r tool/CALENDAR
+r tool/INCOGNITO
+r tool/THEMES
+r tool/AUTOCORRECT
+r tool/SOUND_HAPTICS
+r tool/NUMPAD
+r tool/HANDWRITING
+r tool/CAMERA
+r tool/DICTIONARY
+r tool/VOCABULARY
+r tool/TRANSLATE
+r tool/GIF
+r tool/STICKER
+r tool/WEB_SEARCH
+r tool/IMAGE_SEARCH
+r tool/OCR
+r tool/QR_SCAN
+r tool/DOC_SCAN
+r tool/VOICE
+r tool/GRAMMAR
+r tool/WIKIPEDIA
+r tool/SYMBOLS
+r tool/CALCULATOR
+r tool/UNIT_CONVERT
+r tool/CURRENCY
+r tool/QR_GEN
+r tool/PASSWORD_GEN
+r tool/AI
+r tool/MODES
+r tool/TYPING_TEST
+r tool/MEDIA_CONTROL
+r tool/PLUGINS
+r tool/POWER_SAVING
+r tool/APP_LAUNCHER
+r tool/FANCY
+r tool/CUSTOM_LAYOUT
+r tool/RESIZE
+r tool/CURSOR_LEFT
+r tool/CURSOR_RIGHT
+r tool/CURSOR_UP
+r tool/CURSOR_DOWN
+r tool/CURSOR_HOME
+r tool/CURSOR_END
+r tool/PAGE_UP
+r tool/PAGE_DOWN
+r tool/CURSOR_WORD_LEFT
+r tool/CURSOR_WORD_RIGHT
+r tool/SELECT_WORD
+r tool/SELECT_LINE
+r tool/SELECT_ALL
+r tool/SELECT_MODE
+r tool/COPY
+r tool/CUT
+r tool/PASTE
+r tool/HIDE_KEYBOARD
+r tool/PERSISTENT
+r tool/SELECTION_ACTIONS
+r tool/LEARN_FROM_TEXT
+r tool/PHONETIC_ENGLISH
+r tool/KDE_CONNECT
+r tool/STATISTICS
+r tool/RESOURCES
+r tool/FIND_REPLACE
+r tool/NOTES
+r tool/AI_REPLY
+r tool/LOCATION
+r tool/CLOCK
+r tool/HOME_ASSISTANT
+r tool/GALLERY
+r tool/LANGUAGE
+r tool/TEXT_REPEAT
+r tool/SEND_FILES
+r tool/READ_BACK
+r tool/TODO
+r tool/WM_PASS
+r tool/EMOJI_MIX
+r tool/MUSIC_ID
+r tool/SPEED_TEST
+r tool/PRIVACY_SHADE
+r tool/CLEAR_FIELD
+r tool/FILES
+r tool/TIMESTAMP
+r tool/SYSTEM_BACK
+r tool/SYSTEM_HOME
+r tool/SYSTEM_RECENTS
+r tool/SYSTEM_NOTIFICATIONS
+r tool/SYSTEM_QUICK_SETTINGS
+r tool/WM_CHROMA
+r tool/REMOTE
+r tool/SUGGESTION_BAR
+r tool/BROWSER
+r provider/gif/klipy
+r provider/gif/giphy
+r provider/gif/commons
+r provider/gif/gifcities
+r provider/gif/offline_gif_packs
+r provider/gif/plugin
+r provider/sticker/klipy
+r provider/sticker/giphy
+r provider/sticker/sticker_packs
+r provider/sticker/plugin
+r provider/translate/mlkit
+r provider/translate/translate_server
+r provider/translate/deepl
+r provider/translate/libretranslate
+r provider/translate/mozhi
+r provider/translate/simplytranslate
+r provider/translate/lingva
+r provider/translate/translite
+r provider/translate/google_translate
+r provider/translate/wmtranslate
+r provider/translate/plugin
+r provider/dictionary/vocab_packs
+r provider/dictionary/wiktionary
+r provider/dictionary/wiktionary_rest
+r provider/dictionary/dictionary_api
+r provider/dictionary/offline_wiktionary
+r provider/dictionary/offline_wordnet
+r provider/dictionary/offline_bn_wiktionary
+r provider/dictionary/offline_languages
+r provider/dictionary/imported_dictionaries
+r provider/dictionary/urban_dictionary
+r provider/dictionary/plugin
+r provider/synonyms/vocab_packs
+r provider/synonyms/wiktionary
+r provider/synonyms/dictionary_api
+r provider/synonyms/datamuse
+r provider/synonyms/similar_words
+r provider/synonyms/plugin
+r provider/vocab_autofill/wiktionary
+r provider/vocab_autofill/wiktionary_rest
+r provider/vocab_autofill/dictionary_api
+r provider/vocab_autofill/plugin
+r provider/search/searxng
+r provider/search/tavily
+r provider/search/brave
+r provider/search/mwmbl
+r provider/search/wiby
+r provider/search/marginalia
+r provider/search/wikipedia_search
+r provider/search/metasearch
+r provider/search/browser
+r provider/search/plugin
+r provider/photos/commons
+r provider/photos/unsplash
+r provider/photos/pexels
+r provider/currency_fiat/er_api
+r provider/currency_fiat/frankfurter
+r provider/currency_fiat/allratestoday
+r provider/currency_fiat/coinbase
+r provider/currency_fiat/currency_api
+r provider/currency_fiat/plugin
+r provider/currency_crypto/coinbase
+r provider/currency_crypto/currency_api
+r provider/currency_crypto/coingecko
+r provider/currency_crypto/plugin
+r provider/smart_home/home_assistant
+r provider/smart_home/google_home
+r provider/smart_home/smartthings
+r provider/smart_home/hue
+r provider/smart_home/openhab
+r provider/smart_home/tuya
+r provider/smart_home/switchbot
+r provider/ocr/ocr_on_device
+r provider/ocr/ocr_mlkit
+r provider/ocr/ocr_tesseract
+r provider/ocr/vision_ocr
+r provider/ocr/rens
+r provider/ocr/plugin
+r provider/photo_translate/rens
+r provider/ai/anthropic
+r provider/ai/openai
+r provider/ai/gemini
+r provider/ai/xai
+r provider/ai/deepseek
+r provider/ai/brave_answers
+r provider/ai/privatemode
+r provider/ai/ollama
+r provider/ai/lm_studio
+r provider/ai/openai_compatible
+r provider/ai/on_device_ai
+r provider/voice/system_recognizer
+r provider/voice/whistle
+r provider/voice/whisper
+r provider/voice/asr4all
+r provider/voice/parakeet
+r provider/voice/moonshine
+r provider/voice/sherpa
+r provider/voice/omnilingual
+r provider/voice/qwen3
+r provider/voice/vosk
+r provider/voice/transcription_server
+r provider/voice/gemini_transcribe
+r provider/voice/plugin
+r provider/grammar/harper
+r provider/grammar/languagetool
+r provider/grammar/plugin
+r provider/image_gen/on_device_image
+r provider/image_gen/pollinations
+r provider/image_gen/ai_horde
+r provider/image_gen/openai_image
+r provider/image_gen/gemini_image
+r provider/image_gen/xai_image
+r provider/image_gen/stability
+r provider/image_gen/bfl
+r provider/image_gen/recraft
+r provider/image_gen/replicate
+r provider/image_gen/fal
+r provider/image_gen/together
+r provider/image_gen/hugging_face
+r provider/image_gen/cloudflare_ai
+r provider/image_gen/automatic1111
+r provider/image_gen/comfyui
+r provider/image_gen/openai_compatible_image
+r provider/music/audd
+r provider/music/acrcloud
+r provider/music/audiotag
+r provider/music/rapid_shazam
+r provider/music/music_server
+r provider/music/plugin
+r provider/speed_test/cloudflare_speed
+r provider/speed_test/librespeed
+r mode_edit/mode_password
+r mode_edit/mode_email
+r mode_edit/mode_browser
+r mode_edit/mode_chat
+r mode_edit/mode_writing
+r mode_edit/mode_coding
+s ai toolai_hub_chat_button_everywhere_title
+s ai toolai_memory_screen_title
+s ai_memory toolai_memory_cloud_title
+s ai toolai_hub_settings_assistant_title
+s ai semantic_mode_title
+s about about_version_title
+s about about_app_language_title
+s debug_log about_diagnostics_title
+s about about_setting_links_title
+s about about_replay_onboarding_title
+s about help_pictures_title
+s accessibility accessibility_keyboard_font_title
+s accessibility accessibility_classic_popup_title
+s accessibility accessibility_reduce_motion_title
+s accessibility accessibility_readable_font_title
+s accessibility accessibility_talkback_title
+s accessibility accessibility_row_icons_title
+s accessibility accessibility_keyboard_preview_title
+s accessibility accessibility_screen_transitions_title
+s datasaver datasaver_downloads_title
+s datasaver datasaver_offline_fallback_title
+s floating_button floating_button_enable_title
+s mode_edit/mode_browser modes_symbol_sets_title
+s modes modes_drag_edits_title
+s selection_macros selection_macros_text_size_title
+s selection_macros selection_macros_placement_title
+s icons plugins_icons_library_title
+s appearance/keys appearance_key_label_size_title
+s themes theme_picture_keys_title
+s themes theme_key_picture_title
+s themes theme_import_row_title
+s themes/modes theme_auto_title
+s themes/modes theme_app_colors_title
+s appearance/keys appearance_key_corner_radius_title
+s appearance/toolbar appearance_toolbar_hardware_auto_hide_title
+s appearance/toolbar appearance_toolbar_keep_tools_title
+s appearance/toolbar appearance_toolbar_hardware_only_title
+s appearance/toolbar appearance_second_toolbar_title
+s appearance/toolbar appearance_toolbar_swipe_down_title
+s appearance/toolbar appearance_tool_shape_title
+s clipboard/rules clipboard_strip_media_title
+s clipboard/rules clipboard_sensitive_title
+s backup privacy_backup_title
+s backup clipboard_board_title
+s backup backup_foreign_import_title
+s backup clipboard_board_auto_title
+s emoji langemoji_emoji_full_bleed_title
+s emoji panel_layout_row_title
+s emojikeywords customdict_emoji_auto_download_title
+s emoji/panel langemoji_emoji_animated_title
+s emoji/panel langemoji_emoji_clear_recents_title
+s emojicategories langemoji_emoji_order_preset_title
+s emoji/panel langemoji_emoji_long_press_name_title
+s emoji/panel langemoji_emoji_favourites_tab_title
+s emoji/panel langemoji_emoji_tab_mode_title
+s kaomoji langemoji_kaomoji_rail_title
+s kaomoji langemoji_kaomoji_export_title
+s kaomoji langemoji_kaomoji_import_title
+s kaomoji langemoji_kaomoji_in_search_title
+s kaomoji langemoji_kaomoji_suggest_title
+s kaomoji langemoji_kaomoji_start_title
+s kaomoji langemoji_kaomoji_reset_title
+s kaomoji langemoji_kaomoji_split_title
+s kaomoji langemoji_kaomoji_tag_tabs_title
+s emoji/panel langemoji_emoji_kaomoji_title
+s emoji/panel langemoji_emoji_continuous_title
+s emoji/panel langemoji_media_remember_title
+s emoji/panel langemoji_panel_height_title
+s emoji/panel langemoji_emoji_close_after_insert_title
+s emoji/panel langemoji_emoji_sticker_title
+s emoji/panel langemoji_emoji_suggested_tab_title
+s emoji/panel langemoji_media_switcher_title
+s emoji langemoji_emoji_row_title
+s emoji langemoji_emoji_font_title
+s emoji langemoji_emoji_hide_unrenderable_title
+s emoji langemoji_emoji_gender_title
+s emoji langemoji_emoji_skin_tone_title
+s emoji langemoji_emoji_tone_override_title
+s emoji langemoji_emoji_prediction_title
+s emoji langemoji_emoji_insert_mode_title
+s keypress/alternates keypress_alternates_padding_title
+s keypress/shortcuts keypress_currency_keys_title
+s keypress/popup keypress_alternates_tiles_title
+s keypress/popup keypress_pop_text_title
+s keypress/popup keypress_popup_radius_title
+s keypress/popup keypress_popup_numeric_title
+s keypress/popup keypress_popup_shape_title
+s keypress/shortcuts keypress_symbols_numpad_title
+s keypress/shortcuts keypress_globe_drag_title
+s languages languages_cjk_shortcuts_title
+s languages languages_cjk_prediction_title
+s languages languages_cjk_space_steps_title
+s languages languages_cjk_traditional_title
+s languages languages_custom_dictionaries_title
+s languages languages_secondary_only_title
+s languages languages_conjunct_backspace_title
+s languages languages_dictionaries_title
+s languages languages_translit_hints_row_title
+s languages languages_numeral_system_title
+s languages languages_phonetic_strip_fixed_title
+s languages languages_romanized_dictation_model_title
+s languages langemoji_lang_add_title
+s languages languages_ansi_allowed_title
+s languages languages_bengali_vowel_twice_title
+s languages languages_phonetic_guide_title
+s languages languages_khipro_semicolon_title
+s languages languages_phonetic_candidates_title
+s languages languages_neural_leads_title
+s languages languages_neural_phonetic_title
+s languages languages_raw_keys_chip_title
+s languages languages_cjk_flex_import_title
+s languages languages_cjk_reading_in_field_title
+s languages languages_cjk_reading_on_switch_title
+s languages languages_rime_engine_title
+s languages languages_cjk_double_pinyin_custom_title
+s languages languages_chewing_engine_title
+s languages languages_fancy_style_row_title
+s languages languages_fancy_arrange_reset_title
+s languages languages_fancy_zalgo_add_title
+s languages languages_legacy_font_title
+s languages languages_mozc_engine_title
+s languages languages_cjk_kyujitai_title
+s languages langemoji_lang_per_app_toggle_title
+s languages langemoji_lang_carry_word_title
+s languages langemoji_lang_switcher_extra_title
+s languages langemoji_lang_os_switcher_title
+s languages languages_vietnamese_restore_marks_title
+s languages languages_vietnamese_old_tones_title
+s languages languages_vietnamese_strict_tones_title
+s languages languages_vietnamese_forms_first_title
+s languages languages_vietnamese_bare_w_title
+s languages languages_zawgyi_allowed_title
+s languages languages_zawgyi_key_font_title
+s layout/bottomrow layout_globe_emoji_title
+s layout/bottomrow layout_hold_actions_title
+s layout/bottomrow layout_globe_guard_title
+s layout/bottomrow layout_symbols_text_edit_key_title
+s layout/bottomrow layout_globe_recent_title
+s layout layout_editor_import_title
+s layout/onehanded layout_floating_title
+s layout/onehanded layout_persistent_title
+s layout/onehanded layout_one_handed_title
+s layout/onehanded layout_split_title
+s layout/size layout_extend_edge_keys_title
+s layout/size layout_full_width_bars_title
+s layout/size layout_key_height_title
+s layout/size layout_keyboard_width_title
+s layout/size layout_resize_drag_title
+s layout/size layout_fill_rows_title
+s layout/size layout_toolbar_height_title
+s layout/symbols layout_symbols_return_title
+s layout/symbols layout_rtl_brackets_as_written_title
+s automation automation_export_folder_title
+s applock privacy_lock_method_title
+s applock privacy_lock_tools_title
+s privacy privacy_google_libraries_title
+s privacy privacy_auto_incognito_title
+s privacy privacy_incognito_title
+s privacy automation_enabled_title
+s rows rows_dictionary_bar_title
+s rows rows_fancy_title
+s rows/symbol rows_symbol_row_lines_title
+s rows rows_app_room_title
+s storage storage_voice_models_title
+s backup/contents backup_section_themes_label
+s tool/AI_REPLY toolai_reply_tidy_title
+s tool/AI_REPLY toolai_reply_image_mode_title
+s tool/AI_REPLY toolai_reply_history_title
+s tool/AI toolai_ai_providers_title
+s tool/AI toolai_ai_actions_title
+s tool/AI toolai_chat_auto_rename_title
+s tool/AI toolai_ai_chat_nav_title
+s tool/AI toolai_research_depth_title
+s tool/AI toolai_ai_picture_describer_title
+s tool/AI toolai_chat_enter_sends_title
+s tool/AI toolai_ai_history_nav_title
+s tool/AI toolai_ai_builtin_title
+s ai_tools toolai_ai_builtin_calendar_mode_title
+s ai_tools toolai_ai_builtin_wm_docs_title
+s tool/AI toolai_ai_mcp_title
+s tool/AI toolai_chat_speak_title
+s tool/AI toolai_research_review_plan_title
+s tool/AI settings_assistant_title
+s tool/AI toolai_chat_follow_ups_title
+s tool/AI toolai_assistant_title
+s tool/AI toolai_assistant_voice_title
+s launcherappicons launcherappicons_title
+s launchercombos launchercombos_title
+s tool/BROWSER tooldetail_browser_hide_bars_title
+s tool/BROWSER tooldetail_browser_tall_title
+s tool/BROWSER tooldetail_browser_engine_title
+s tools tools_file_manager_title
+s tool/CALENDAR tooldetail_calendar_week_start_title
+s tool/CAMERA tooldetail_camera_translate_group
+s tool/CLOCK clock_open_title
+s tool/CLOCK clock_own_formats_title
+s tools tools_box_close_outside_title
+s tool/CURRENCY tooldetail_currency_source_title
+s tools custombuttons_title
+s tool/DICTIONARY tooldetail_dictionary_sources_title
+s files/servers files_servers_title
+s tool/FILES files_tool_tap_previews_title
+s tool/FIND_REPLACE tooldetail_find_history_title
+s tools tools_box_gestures_title
+s tool/GIF tooldetail_gif_favourites_to_offline_title
+s tool/GIF tooldetail_gif_share_entry_title
+s provider/gif/klipy tooldetail_klipy_memes_title
+s tool/GIF tooldetail_media_open_on_title
+s tool/GIF tooldetail_media_recent_searches_title
+s tool/GIF providers_group_title
+s tool/GIF tooldetail_media_gif_send_title
+s tool/GRAMMAR tooldetail_grammar_providers_group
+s tool/HANDWRITING tooldetail_handwriting_full_screen_title
+s tool/HANDWRITING tooldetail_handwriting_zinnia_title
+s tool/HANDWRITING panel_layout_row_title
+s tool/SPEED_TEST tooldetail_speed_servers_group
+s kdeconnect/devices kdeconnect_devices_title
+s musicapps musicapps_title
+s tool/MUSIC_ID music_history_open_title
+s tool/MUSIC_ID music_providers_title
+s tool/NOTES tooldetail_notes_fold_title
+s tool/NOTES tooldetail_notes_markdown_title
+s tool/NOTES tooldetail_notes_bar_order_title
+s tool/NOTES tooldetail_notes_sticky_title
+s tool/NOTES tooldetail_notes_keep_toolbar_title
+s tool/NOTES tooldetail_notes_trash_days_title
+s tool/NOTES tooldetail_notes_assist_highlights_title
+s tool/NOTES tooldetail_notes_panel_layout_title
+s tool/NOTES tooldetail_notes_editor_title
+s tool/NOTES tooldetail_notes_assist_title
+s tool/NOTES tooldetail_notes_open_editor_title
+s tool/NOTES tooldetail_notes_assist_organise_title
+s tool/NOTES tooldetail_notes_assist_related_title
+s tool/NOTES tooldetail_notes_assist_reminders_title
+s tool/NOTES tooldetail_notes_save_selection_title
+s tool/NOTES tooldetail_notes_sort_title
+s tool/NOTES tooldetail_notes_assist_decks_title
+s tool/NOTES tooldetail_notes_assist_headings_title
+s tool/NOTES tooldetail_notes_assist_tags_title
+s tool/NOTES tooldetail_notes_assist_summaries_title
+s tool/NOTES tooldetail_notes_tap_inserts_title
+s tool/NOTES tooldetail_notes_panel_start_title
+s tool/NOTES tooldetail_notes_open_title
+s plugins plugins_allow_title
+s plugins plugins_risky_title
+s plugins tooldetail_plugins_manage_title
+s plugins plugin_ide_entry_title
+s tools app_shortcuts_title
+s tool/HOME_ASSISTANT ha_favourites_title
+s tool/HOME_ASSISTANT smarthome_homes_title
+s tool/STICKER providers_group_title
+s tool/STICKER tooldetail_media_sticker_send_title
+s sticker_packs stickergen_title
+s tool/STICKER tooldetail_sticker_packs_title
+s sticker_packs import_signal_row_title
+s sticker_packs import_telegram_row_title
+s sticker_packs import_whatsapp_row_title
+s tool/TEXT_EDIT panel_layout_row_title
+s tool/OCR tooldetail_ocr_packs_header
+s tool/TODO tooldetail_todo_hide_done_title
+s tool/TODO tooldetail_todo_import_title
+s tool/TODO tooldetail_todo_keep_reminders_title
+s tool/TODO tooldetail_todo_due_chip_title
+s tool/TODO tooldetail_todo_sync_title
+s tool/TODO tooldetail_todo_open_title
+s tool/TRACKPAD tooldetail_trackpad_mouse_enabled_title
+s tool/TRANSLATE providers_group_title
+s tool/VOCABULARY tooldetail_vocab_browse_title
+s tool/VOCABULARY tooldetail_vocab_lists_title
+s tool/VOCABULARY tooldetail_vocab_goal_title
+s tool/VOCABULARY providers_group_title
+s tool/VOCABULARY tooldetail_vocab_related_title
+s tool/VOCABULARY tooldetail_vocab_packs_title
+s tool/WEB_SEARCH providers_group_title
+s provider/search/searxng tooldetail_searx_categories_title
+s typing/corrections typing_block_offensive_title
+s typing/corrections typing_dictionary_capitals_title
+s typing/corrections typing_language_detection_strength_title
+s typing/suggestions typing_primary_center_title
+s typing/writing typing_hide_composing_underline_title
+s typing/gestures/spacebar typing_space_cursor_2d_title
+s typing/gestures/flicks typing_back_hides_first_title
+s typing/gestures/flicks typing_symbol_chords_title
+s typing/gestures/spacebar typing_space_cursor_magnifier_title
+s typing/gestures/flicks typing_divided_flick_title
+s typing/gestures/spacebar typing_language_picker_style_title
+s typing/gestures/flicks typing_finger_swipes_title
+s typing/gestures/flicks typing_one_finger_swipes_title
+s typing/gestures/spacebar typing_space_hold_picker_long_ring_title
+s typing/gestures/flicks typing_pinch_gestures_title
+s typing/gestures/flicks typing_shake_action_title
+s typing/gestures/flicks typing_flick_hints_title
+s typing/gestures/spacebar typing_space_hold_keys_label
+s typing/gestures/spacebar typing_space_cursor_accelerate_title
+s typing/gestures/spacebar typing_space_swipe_down_hide_title
+s typing/gestures/flicks typing_hint_flick_title
+s typing/gestures/flicks typing_edge_swipe_back_title
+s typing/gestures/flicks typing_possessive_swipe_title
+s typing/gestures/flicks typing_capital_flick_title
+s typing/gestures/spacebar typing_space_swipe_up_title
+s typing/gestures/flicks typing_key_swipes_title
+s typing/gestures/spacebar typing_spacebar_live_wpm_title
+s typing/gestures/glide typing_letter_swipe_action_title
+s typing/codes typing_otp_chip_title
+s typing/hardware typing_hw_panel_nav_title
+s typing/hardware typing_hw_dpad_keys_title
+s typing/hardware typing_hw_digit_chord_title
+s typing/hardware typing_hw_lang_chord_title
+s typing/hardware typing_hw_esc_title
+s typing/hardware typing_hw_function_keys_title
+s typing/hardware typing_hw_suggestion_hotkeys_title
+s typing/hardware typing_hw_physical_layout_title
+s typing/hardware typing_hw_pick_mode_key_title
+s typing/hardware typing_hardware_input_title
+s typing/hardware typing_hw_suggestion_hints_title
+s typing/hardware typing_hw_picker_timeout_title
+s typing/hardware typing_hw_modifier_words_title
+s typing/hardware typing_hw_mac_title
+s typing/chips typing_smart_contacts_title
+s typing/chips typing_smart_note_lines_title
+s typing/chips typing_smart_note_line_extras_title
+s typing/chips typing_smart_apps_title
+s typing/chips typing_smart_repeats_title
+s typing/chips search_shortcuts_title
+s typing/chips typing_smart_two_for_sums_title
+s typing/suggestions typing_contact_emails_in_email_fields_title
+s typing/suggestions typing_inline_emoji_search_title
+s typing/suggestions privacy_system_dictionary_title
+s typing/suggestions privacy_learn_typing_title
+s typing/suggestions typing_inline_autofill_title
+s typing/suggestions typing_smart_replies_title
+s typing/suggestions typing_contact_names_title
+s blacklist backup_blacklist_scope_title
+s blacklist backup_blacklist_import_title
+s typing/suggestions typing_suggestions_all_fields_title
+s typing/suggestions typing_synonym_sources_title
+s voice voice_auto_punctuation_title
+s voice voice_mic_source_title
+s voice voice_end_silence_title
+s voice voice_engine_languages_title
+s voice voice_hold_engine_title
+s voice voice_continuous_title
+s voice voice_model_keep_title
+s voice voice_clip_length_title
+s voice voice_mic_title
+s voice voice_vad_title
+s voice voice_engine_title
+s voice voice_denoise_title
+s voice voice_send_after_title
+s voice voice_punctuation_title
+s voice voice_incognito_device_title
+s voice voice_silence_stop_title
+s voice voice_system_input_title
+s voice voice_languages_title
+s voice voice_typing_title
+s send/instances send_instances_screen_title
+s send/history send_history_screen_title
+s fonts fonts_installed_header
+s fonts fonts_axes_title
+s typing typing_shift_enter_title
+s typing typing_enter_hold_newline_title
+s typing typing_volume_cursor_title
+s typing typing_volume_cursor_media_title
+s typing/corrections typing_autocorrect_title
+s typing/corrections typing_autocorrect_confidence_title
+s typing/corrections typing_space_takes_top_title
+s typing/corrections typing_spacebar_preview_title
+s typing/corrections typing_autocorrect_adaptive_title
+s typing/corrections typing_timing_signal_title
+s typing/corrections typing_register_priors_title
+s typing/corrections typing_undo_autocorrect_title
+s typing/corrections typing_undo_chip_title
+s typing/corrections typing_undo_chip_obviousness_title
+s typing/corrections typing_undo_memory_title
+s typing/corrections typing_stop_after_declines_title
+s typing/corrections typing_whole_phrases_title
+s typing/corrections typing_two_letter_words_title
+s typing/corrections typing_typo_percent_title
+s typing/corrections typing_learned_gate_title
+s typing/corrections typing_undo_delete_chip_title
+s typing/corrections typing_learn_corrections_title
+s typing/corrections typing_adapt_taps_title
+s typing/corrections typing_mistype_tolerance_title
+s typing/corrections typing_fix_several_slips_title
+s typing/corrections typing_skip_all_caps_title
+s typing/corrections typing_autocorrect_on_enter_title
+s typing/corrections typing_autocorrect_mark_title
+s typing/corrections typing_autocorrect_on_punctuation_title
+s typing/corrections typing_autocorrect_on_emoji_title
+s typing/corrections typing_autocorrect_in_address_fields_title
+s typing/corrections typing_context_rerank_title
+s typing/corrections typing_neural_context_title
+s typing/corrections typing_lm_strength_title
+s typing/corrections typing_context_revision_title
+s typing/corrections typing_shortcuts_converting_title
+s typing/corrections typing_chips_at_end_title
+s typing/corrections typing_phrase_completion_title
+s typing/corrections typing_large_next_words_title
+s typing/corrections typing_large_next_words_choice_title
+s typing/corrections typing_autocorrect_splits_title
+s typing/corrections typing_strip_splits_title
+s typing/corrections typing_language_detection_by_app_title
+s typing/corrections typing_language_detection_title
+s typing/corrections typing_number_row_corrections_title
+s typing/corrections typing_auto_apostrophe_title
+s typing/corrections typing_curly_apostrophe_title
+s typing/writing typing_auto_capitalize_title
+s typing/writing typing_auto_capitalize_words_title
+s typing/writing typing_auto_capitalize_word_parts_title
+s typing/writing typing_auto_capitalize_any_field_title
+s typing/writing typing_capitals_apps_title
+s typing/writing typing_caps_lock_after_send_title
+s typing/writing typing_shift_recase_title
+s typing/writing typing_shift_recase_caret_title
+s typing/writing typing_shift_recase_inside_title
+s typing/writing typing_shift_recase_title_first_title
+s typing/writing typing_double_space_title
+s typing/writing typing_double_space_window_title
+s typing/writing typing_auto_space_punctuation_title
+s typing/writing typing_dot_endings_title
+s typing/writing typing_hug_punctuation_title
+s typing/writing typing_hug_punctuation_marks_title
+s typing/writing typing_language_punctuation_spacing_title
+s typing/writing typing_space_mixed_scripts_title
+s typing/writing typing_smart_punctuation_title
+s typing/writing typing_smart_punctuation_size_title
+s typing/writing typing_smart_punctuation_comma_title
+s typing/writing typing_smart_punctuation_question_words_title
+s typing/writing typing_space_after_suggestion_title
+s typing/writing typing_address_bar_space_title
+s typing/writing typing_address_bar_dot_joins_title
+s typing/writing typing_next_key_space_title
+s typing/writing typing_auto_capitalize_part_marks_title
+s typing/writing typing_space_before_paste_title
+s typing/writing typing_wrap_selection_title
+s typing/writing typing_auto_close_quotes_title
+s typing/writing typing_auto_close_brackets_title
+s typing/writing typing_auto_close_custom_pairs_title
+s typing/writing typing_continue_lists_title
+s typing/writing typing_continue_lists_apps_title
+s typing/suggestions typing_suggestions_title
+s typing/suggestions typing_suggestion_slots_title
+s typing/suggestions typing_fit_more_words_title
+s typing/suggestions typing_rtl_words_from_right_title
+s typing/suggestions typing_rest_words_title
+s typing/suggestions privacy_use_system_dictionary_title
+s typing/suggestions privacy_dict_shortcuts_title
+s typing/suggestions typing_suggestion_pages_title
+s typing/suggestions typing_suggestion_pages_emoji_title
+s typing/suggestions typing_suggestion_pages_fancy_title
+s typing/suggestions typing_suggestion_swipe_up_title
+s typing/suggestions typing_suggestion_expanded_grid_title
+s typing/suggestions typing_suggestion_emoji_slot_title
+s typing/suggestions typing_suggestion_emoji_count_title
+s typing/suggestions typing_suggestion_fixed_slots_title
+s typing/suggestions typing_suggestion_tinted_title
+s typing/suggestions typing_suggestion_scroll_title
+s typing/suggestions typing_suggestion_more_arrow_title
+s typing/suggestions typing_punctuation_suggestions_title
+s typing/suggestions typing_next_words_title
+s typing/suggestions typing_next_word_amount_title
+s typing/suggestions typing_learn_threshold_title
+s typing/suggestions typing_new_word_sightings_title
+s typing/suggestions typing_ask_before_learning_title
+s typing/suggestions typing_offer_near_miss_title
+s typing/suggestions typing_suggestions_first_title
+s typing/suggestions typing_suggestion_overflow_title
+s typing/suggestions typing_contact_emails_title
+s typing/suggestions typing_typed_emails_title
+s typing/suggestions typing_typed_numbers_title
+s typing/suggestions typing_app_names_title
+s typing/suggestions typing_clipboard_words_title
+s typing/suggestions typing_notes_words_title
+s typing/suggestions typing_group_autopilot_title
+s typing/suggestions typing_skip_typed_word_title
+s typing/suggestions typing_compound_parts_title
+s typing/suggestions typing_typed_word_first_title
+s typing/suggestions typing_rank_marks_title
+s typing/suggestions typing_recent_word_bar_title
+s typing/suggestions typing_retype_button_title
+s typing/suggestions typing_number_prediction_title
+s typing/suggestions typing_group_octopus_title
+s typing/suggestions typing_word_menu_title
+s typing/suggestions typing_rank_control_title
+s typing/suggestions typing_delete_edits_lists_title
+s typing/autopilot typing_smart_hit_detection_title
+s typing/autopilot typing_autopilot_strength_title
+s typing/autopilot typing_autopilot_show_title
+s typing/autopilot typing_autopilot_size_title
+s typing/autopilot typing_autopilot_outline_title
+s typing/autopilot typing_autopilot_animate_title
+s cliprules clipboard_copy_rules_system_title
+s cliprules clipboard_plain_letters_title
+s cliprules clipboard_old_italic_title
+s cliprules clipboard_trim_copies_title
+s cliprules clipboard_clean_links_title
+s cliprules clipboard_extra_trackers_title
+s cliprules clipboard_link_youtube_short_title
+s cliprules clipboard_link_shorts_title
+s cliprules clipboard_link_music_title
+s cliprules clipboard_link_twitter_title
+s cliprules clipboard_link_bluesky_title
+s cliprules clipboard_link_readable_title
+s cliprules clipboard_link_fragment_title
+s cliprules clipboard_link_known_pages_title
+s cliprules clipboard_link_strict_title
+s typing/octopus typing_octopus_enabled_title
+s typing/octopus typing_octopus_placement_title
+s typing/octopus typing_octopus_density_title
+s typing/octopus typing_octopus_kinds_title
+s typing/octopus typing_octopus_glide_title
+s typing/octopus typing_octopus_flick_title
+s typing/octopus typing_octopus_sensitivity_title
+s typing/octopus typing_octopus_tap_title
+s typing/octopus typing_octopus_size_title
+s typing/octopus typing_octopus_hints_title
+s typing/octopus typing_octopus_long_press_title
+s typing/octopus typing_octopus_stack_title
+s blacklist backup_blacklist_export_title
+s typing/chips typing_smart_chips_title
+s typing/chips typing_smart_calc_title
+s typing/chips typing_smart_currency_title
+s typing/chips typing_smart_units_title
+s typing/chips typing_smart_tool_keywords_title
+s typing/chips typing_smart_dates_title
+s typing/chips typing_smart_date_formats_title
+s typing/chips typing_smart_weather_title
+s typing/chips typing_smart_lookups_title
+s typing/chips typing_smart_intents_title
+s typing/chips typing_smart_gifs_title
+s typing/chips typing_smart_numbers_title
+s typing/chips typing_smart_colours_title
+s typing/chips typing_smart_note_line_join_title
+s typing/chips typing_smart_note_line_marks_title
+s typing/chips typing_smart_note_line_clips_incognito_title
+s typing/chips typing_smart_contact_message_title
+s typing/chips typing_smart_repeat_after_title
+s typing/chips typing_smart_keep_text_title
+s typing/chips typing_smart_number_grouping_title
+s typing/chips search_shortcuts_add_title
+s typing/chips search_shortcuts_reset_title
+s typing/codes typing_otp_access_title
+s typing/codes typing_otp_code_fields_title
+s typing/codes typing_otp_expiry_title
+s typing/codes typing_otp_dismiss_title
+s typing/codes typing_otp_per_digit_title
+s typing/gestures/glide typing_glide_typing_title
+s typing/gestures/glide typing_space_glide_multiword_title
+s typing/gestures/glide typing_two_thumb_title
+s typing/gestures/glide typing_two_thumb_word_end_title
+s typing/gestures/glide typing_two_thumb_pause_title
+s typing/gestures/glide typing_two_thumb_tap_pause_title
+s typing/gestures/glide typing_two_thumb_one_letter_pause_title
+s typing/gestures/glide typing_two_thumb_retract_title
+s typing/gestures/glide typing_two_thumb_pause_band_title
+s typing/gestures/glide typing_two_thumb_pinyin_pause_title
+s typing/gestures/glide typing_two_thumb_words_only_title
+s typing/gestures/glide typing_two_thumb_backspace_title
+s typing/gestures/glide typing_two_thumb_backspace_space_first_title
+s typing/gestures/glide typing_two_thumb_backspace_join_first_title
+s typing/gestures/glide typing_retype_target_title
+s typing/gestures/glide typing_swipe_continues_typed_title
+s typing/gestures/glide typing_shift_glide_capitals_title
+s typing/gestures/glide typing_glide_edit_targets_title
+s typing/gestures/glide typing_shift_glide_mode_title
+s typing/gestures/glide typing_glide_picker_title
+s typing/gestures/glide typing_glide_picker_sensitivity_title
+s typing/gestures/glide typing_glide_picker_dwell_title
+s typing/gestures/glide typing_glide_picker_hold_title
+s typing/gestures/glide typing_glide_picker_choices_title
+s typing/gestures/glide typing_glide_picker_carry_title
+s typing/gestures/glide typing_glide_pause_letters_title
+s typing/gestures/glide typing_glide_pause_letter_source_title
+s typing/gestures/glide typing_glide_hold_first_letter_title
+s typing/gestures/glide typing_glide_swipe_style_title
+s typing/gestures/glide typing_glide_swipe_style_forget
+s typing/gestures/glide typing_glide_checkup_title
+s typing/gestures/glide typing_space_after_glide_title
+s typing/gestures/glide typing_space_before_glide_title
+s typing/gestures/glide typing_glide_backspace_undo_title
+s typing/gestures/glide typing_glide_apostrophe_title
+s typing/gestures/glide typing_swipe_start_distance_title
+s typing/gestures/glide typing_gesture_cooldown_title
+s typing/gestures/glide typing_glide_start_radius_title
+s typing/gestures/glide typing_glide_end_radius_title
+s typing/gestures/glide typing_glide_near_radius_title
+s typing/gestures/glide typing_glide_language_radii_title
+s typing/gestures/glide typing_glide_dwell_title
+s typing/gestures/glide typing_glide_pause_strength_title
+s typing/gestures/glide typing_glide_sentence_weight_title
+s typing/gestures/glide typing_glide_loop_title
+s typing/gestures/glide typing_glide_loop_arc_title
+s typing/gestures/glide typing_glide_loop_extent_title
+s typing/gestures/glide typing_glide_loop_radius_title
+s typing/gestures/glide typing_glide_loop_strength_title
+s typing/gestures/glide typing_glide_wiggle_title
+s typing/gestures/glide typing_glide_wiggle_strength_title
+s typing/gestures/glide typing_glide_wiggle_extent_title
+s typing/gestures/glide typing_glide_shapes_per_word_title
+s typing/gestures/glide typing_trail_style_title
+s typing/gestures/glide typing_trail_color_title
+s typing/gestures/glide typing_trail_width_title
+s typing/gestures/glide typing_trail_length_title
+s typing/gestures/glide typing_trail_opacity_title
+s typing/gestures/glide typing_glide_preview_title
+s typing/gestures/glide typing_glide_preview_height_title
+s typing/gestures/glide typing_glide_preview_shift_title
+s typing/gestures/glide typing_glide_preview_size_title
+s typing/gestures/glide typing_glide_preview_color_title
+s typing/gestures/glide typing_glide_preview_text_color_title
+s typing/gestures/glide typing_glide_strip_preview_title
+s typing/gestures/glide typing_glide_next_words_title
+s typing/gestures/glide/checkup typing_glide_checkup_measure_title
+s typing/gestures/glide/checkup typing_glide_checkup_frequency_title
+s typing/gestures/glide/checkup typing_glide_checkup_reset
+s typing/gestures/spacebar typing_space_short_swipe_title
+s typing/gestures/spacebar typing_space_long_swipe_title
+s typing/gestures/spacebar typing_space_swipe_distance_title
+s typing/gestures/spacebar typing_space_hold_delay_title
+s typing/gestures/spacebar typing_space_cursor_step_title
+s typing/gestures/spacebar typing_space_cursor_direct_title
+s typing/gestures/spacebar typing_space_cursor_shift_selects_title
+s typing/gestures/spacebar typing_space_cursor_edge_repeat_title
+s typing/gestures/spacebar typing_space_cursor_whole_keyboard_title
+s typing/gestures/spacebar typing_space_cursor_top_speed_title
+s typing/gestures/spacebar typing_magnifier_follows_title
+s typing/gestures/spacebar typing_spacebar_language_arrows_title
+s typing/gestures/spacebar typing_language_echo_title
+s typing/gestures/spacebar typing_language_swipe_loops_title
+s typing/gestures/spacebar typing_spacebar_display_title
+s typing/gestures/spacebar typing_spacebar_text_label
+s typing/gestures/flicks typing_flick_popup_title
+s typing/gestures/flicks typing_swipe_only_tap_title
+s typing/gestures/flicks typing_flick_distance_title
+s typing/gestures/flicks typing_flick_reach_title
+s typing/gestures/flicks typing_flick_onto_letter_title
+s typing/gestures/flicks typing_finger_swipes_reset_title
+s typing/gestures/flicks typing_stretch_row_title
+s typing/gestures/flicks typing_pinch_row_title
+s typing/gestures/flicks typing_pinch_reset_title
+s typing/gestures/flicks typing_one_finger_delete_title
+s typing/gestures/flicks typing_one_finger_up_title
+s typing/gestures/flicks typing_one_finger_down_title
+s typing/gestures/flicks typing_one_finger_left_title
+s typing/gestures/flicks typing_one_finger_right_title
+s typing/gestures/flicks typing_one_finger_distance_title
+s typing/gestures/flicks typing_one_finger_reset_title
+s typing/gestures/flicks typing_symbol_chord_add_title
+s typing/gestures/flicks typing_symbol_chords_reset_title
+s typing/gestures/flicks typing_key_swipe_add_title
+s typing/gestures/flicks typing_key_swipe_preset_title
+s typing/gestures/flicks typing_key_swipes_reset_title
+s typing/hardware typing_hw_shortcuts_title
+s typing/hardware typing_hw_lang_ctrl_shift_title
+s typing/hardware typing_hw_lang_alt_space_title
+s typing/hardware typing_hw_lang_shift_space_title
+s typing/hardware typing_hw_follow_layout_title
+s typing/hardware typing_hw_auto_show_title
+s keypress/delete typing_backspace_swipe_title
+s keypress/delete typing_backspace_unit_title
+s keypress/delete typing_backspace_preview_title
+s keypress/delete typing_backspace_selects_title
+s keypress/delete typing_backspace_step_title
+s keypress/delete typing_backspace_char_step_title
+s keypress/delete typing_backspace_up_clears_title
+s keypress/delete typing_backspace_lines_title
+s keypress/delete typing_backspace_lines_up_title
+s keypress/delete typing_backspace_lines_down_title
+s keypress/delete typing_forward_delete_swipe_title
+s keypress/delete typing_shift_backspace_forward_title
+s keypress/delete typing_modifier_drag_title
+s keypress/delete typing_layer_drag_title
+s keypress/delete typing_web_backspace_key_title
+s keypress/alternates keypress_alternates_gap_title
+s keypress/alternates keypress_alternates_size_title
+s keypress/alternates keypress_alternates_columns_title
+s keypress/alternates keypress_alternates_balanced_title
+s keypress/alternates keypress_alternates_nearest_title
+s keypress/alternates keypress_alternates_centred_title
+s keypress/alternates keypress_remember_punctuation_title
+s keypress/alternates keypress_alternates_by_use_title
+s keypress/alternates keypress_alternates_order_title
+s keypress/timing keypress_long_press_system_title
+s keypress/timing keypress_long_press_delay_title
+s keypress/timing keypress_multitap_timeout_title
+s keypress/timing keypress_delete_repeat_title
+s keypress/timing keypress_hold_words_title
+s keypress/timing keypress_letters_first_title
+s keypress/timing keypress_word_stops_punctuation_title
+s keypress/timing keypress_word_stops_capitals_title
+s keypress/timing keypress_word_stops_digits_title
+s keypress/timing keypress_word_whole_addresses_title
+s keypress/timing keypress_word_delete_repeat_title
+s keypress/timing keypress_delete_speed_up_title
+s keypress/timing keypress_space_repeat_title
+s keypress/timing keypress_custom_repeat_title
+s keypress/timing keypress_flicks_repeat_title
+s keypress/timing keypress_caps_lock_title
+s keypress/haptics hardware_sound_key_title
+s keypress/haptics hardware_sound_volume_title
+s keypress/haptics hardware_sound_pitch_title
+s keypress/haptics keypress_haptics_title
+s keypress/haptics keypress_haptic_strength_title
+s keypress/haptics keypress_haptic_intensity_title
+s keypress/haptics keypress_long_press_haptics_title
+s keypress/haptics keypress_long_press_release_title
+s keypress/haptics keypress_cursor_haptics_title
+s keypress/haptics keypress_vibrate_space_title
+s keypress/haptics keypress_vibrate_delete_swipe_title
+s keypress/haptics keypress_vibrate_repeat_title
+s keypress/haptics keypress_haptics_hardware_title
+s keypress/haptics keypress_dnd_mute_title
+s keypress/popup keypress_popup_title
+s keypress/popup keypress_popup_window_band_title
+s keypress/popup keypress_popup_min_duration_title
+s keypress/popup keypress_popup_on_key_title
+s keypress/popup keypress_popup_font_size_title
+s keypress/popup keypress_popup_height_title
+s keypress/popup keypress_popup_offset_y_title
+s keypress/popup keypress_popup_offset_x_title
+s keypress/popup keypress_popup_background_title
+s keypress/popup keypress_popup_text_color_title
+s keypress/popup keypress_preview_width_title
+s keypress/popup keypress_preview_radius_title
+s keypress/popup keypress_pop_text_copies_title
+s keypress/shortcuts keypress_long_press_hints_title
+s keypress/shortcuts keypress_hint_source_title
+s keypress/shortcuts keypress_shift_hints_title
+s keypress/shortcuts keypress_all_accents_title
+s keypress/shortcuts keypress_no_accents_title
+s keypress/shortcuts keypress_top_row_holds_title
+s keypress/shortcuts keypress_hold_symbols_title
+s keypress/shortcuts keypress_native_letters_title
+s keypress/shortcuts keypress_other_languages_letters_title
+s keypress/shortcuts keypress_shifted_popup_title
+s keypress/shortcuts keypress_enter_emoji_title
+s keypress/shortcuts keypress_ctrl_raw_title
+s keypress/shortcuts keypress_hold_actions_title
+s keypress/shortcuts keypress_hold_action_position_title
+s themes/modes theme_material_you_title
+s themes/modes theme_auto_light_title
+s themes/modes theme_auto_dark_title
+s themes/modes theme_auto_light_from_title
+s themes/modes theme_auto_dark_from_title
+s themes/modes theme_shuffle_interval_title
+s themes/modes theme_shuffle_now_title
+s themes/modes theme_app_colors_scope_title
+s themes/modes theme_app_colors_source_title
+s themes/modes theme_app_colors_style_title
+s themes/modes theme_app_colors_reset_title
+s themes theme_background_image_landscape_title
+s themes theme_key_caps_picture_title
+s icons plugins_icons_pack_title
+s icons plugins_icons_import_title
+s icons plugins_icons_reset_title
+s appearance/keys appearance_key_label_case_title
+s appearance/keys appearance_key_hint_size_title
+s appearance/keys appearance_key_hint_corner_title
+s appearance/keys appearance_key_hint_offset_title
+s appearance/keys appearance_key_hint_offset_x_title
+s appearance/keys appearance_key_label_offset_x_title
+s appearance/keys appearance_key_label_offset_y_title
+s appearance/animations animations_suggestions_title
+s appearance/animations animations_key_press_title
+s appearance/animations animations_key_press_strength_title
+s appearance/animations animations_key_popup_title
+s appearance/animations animations_opening_title
+s appearance/animations animations_layers_title
+s appearance/animations animations_panels_title
+s appearance/animations animations_speed_title
+s appearance/toolbar appearance_toolbar_show_title
+s appearance/toolbar appearance_toolbar_placement_title
+s appearance/toolbar appearance_toolbar_show_strip_title
+s appearance/toolbar appearance_toolbar_strip_only_words_title
+s appearance/toolbar appearance_toolbar_bar_toolbox_title
+s appearance/toolbar appearance_toolbar_tools_arrow_title
+s appearance/toolbar appearance_toolbar_landscape_column_title
+s appearance/toolbar appearance_second_toolbar_place_title
+s appearance/toolbar appearance_second_toolbar_tools_title
+s appearance/toolbar appearance_second_toolbar_height_title
+s appearance/toolbar appearance_toolbar_drag_title
+s appearance/toolbar appearance_toolbar_hold_delay_title
+s appearance/toolbar appearance_toolbar_rtl_title
+s appearance/toolbar appearance_toolbar_fit_title
+s appearance/toolbar appearance_toolbar_tools_right_title
+s appearance/toolbar appearance_toolbar_padding_top_title
+s appearance/toolbar appearance_toolbar_padding_bottom_title
+s appearance/toolbar appearance_toolbar_lock_title
+s appearance/toolbar appearance_status_alarm_title
+s appearance/toolbar appearance_status_alarm_minutes_title
+s appearance/toolbar appearance_status_special_days_title
+s appearance/toolbar appearance_status_clock_title
+s appearance/toolbar appearance_status_todo_title
+s appearance/toolbar appearance_status_chips_title
+s appearance/toolbar appearance_toolbar_keep_tools_minutes_title
+s appearance/toolbar appearance_toolbar_keep_tools_in_app_title
+s appearance/toolbar appearance_toolbar_labels_title
+s appearance/toolbar appearance_toolbar_label_size_title
+s appearance/toolbar appearance_toolbar_labels_fixed_title
+s appearance/toolbar appearance_toolbar_pinned_colors_title
+s appearance/toolbar appearance_suggestion_text_size_title
+s appearance/toolbar appearance_long_words_title
+s appearance/toolbar appearance_narrowest_letters_title
+s appearance/toolbar appearance_smallest_text_title
+s appearance/toolbar appearance_suggestion_spacing_title
+s appearance/toolbar appearance_suggestion_primary_color_title
+s appearance/toolbar appearance_suggestion_new_word_color_title
+s appearance/toolbar home_reset_pinned_tools_title
+s appearance/toolbar appearance_tool_circle_title
+s appearance/toolbar appearance_tool_size_over_theme_title
+s appearance/toolbar appearance_tool_width_title
+s appearance/toolbar appearance_tool_height_title
+s appearance/toolbar appearance_tool_icon_size_title
+s appearance/toolbar appearance_field_button_size_title
+s appearance/toolbar appearance_toolbar_reset_title
+s appearance/toolbar appearance_strip_buttons_show_title
+s appearance/toolbar appearance_strip_buttons_add_title
+s appearance/toolbar langemoji_strip_toolbox_title
+s appearance/toolbar appearance_strip_buttons_drag_title
+s appearance/toolbar langemoji_strip_own_size_title
+s appearance/toolbar langemoji_strip_tool_width_title
+s appearance/toolbar langemoji_strip_icon_size_title
+s appearance/toolbar langemoji_strip_tool_gap_title
+s appearance/toolbox appearance_toolbox_layout_title
+s appearance/toolbox appearance_toolbox_columns_title
+s appearance/toolbox appearance_toolbox_pill_columns_title
+s appearance/toolbox appearance_toolbox_pill_filled_title
+s appearance/toolbox appearance_toolbox_paginate_title
+s appearance/toolbox appearance_toolbox_page_size_title
+s appearance/toolbox appearance_reset_toolbox_order_title
+s appearance/toolbox appearance_toolbox_sort_title
+s appearance/toolbox appearance_toolbox_label_size_title
+s appearance/toolbox appearance_toolbox_cell_spacing_title
+s appearance/toolbox appearance_toolbox_back_lowers_title
+s appearance/toolbox appearance_toolbox_search_button_title
+s appearance/toolbox appearance_toolbox_search_at_end_title
+s appearance/toolbox appearance_toolbox_search_sort_title
+s appearance/toolbox appearance_toolbox_add_cell_title
+s appearance/toolbox appearance_toolbox_hold_title
+s appearance/toolbox appearance_toolbox_reset_title
+s photos photo_providers_section_title
+s photo_rotation photo_rotation_on_title
+s photo_rotation photo_rotation_interval_title
+s photo_rotation photo_rotation_shuffle_title
+s photo_rotation photo_rotation_source_saved_title
+s photo_rotation photo_rotation_source_online_title
+s photo_rotation photo_rotation_topics_title
+s photo_rotation photo_rotation_terms_label
+s photo_rotation photo_rotation_safe_title
+s photo_rotation photo_rotation_wide_title
+s photo_rotation photo_rotation_metered_title
+s photo_rotation photo_rotation_pool_title
+s photo_rotation photo_rotation_scope_title
+s photo_rotation photo_rotation_scope_pick_title
+s photo_rotation photo_rotation_delete_downloads_title
+s photo_library photo_add_device_title
+s photo_library photo_storage_title
+s layout/numberrow layout_number_row_shift_symbols_title
+s layout/numberrow layout_number_row_in_symbols_title
+s layout/numberrow layout_number_row_on_keypad_title
+s layout/arrowrow layout_arrow_row_order_title
+s layout/arrowrow layout_arrow_row_on_top_title
+s layout/arrowrow layout_arrow_row_height_title
+s layout/numberrow layout_custom_number_row_title
+s layout/arrowrow layout_custom_arrow_row_title
+s layout/symbols layout_symbols_page_title
+s layout/symbols layout_letters_rows_title
+s layout/symbols layout_symbols_return_chars_title
+s layout/symbols layout_symbols_return_space_title
+s layout/symbols layout_symbols_return_send_title
+s layout/symbols layout_symbols_return_newline_title
+s layout/symbols layout_back_leaves_symbols_title
+s layout/symbols layout_numeral_scope_title
+s layout langemoji_lang_keymaps_title
+s layout/bottomrow layout_comma_emoji_title
+s layout/bottomrow keypress_enter_emoji_title
+s layout/bottomrow layout_symbols_numpad_key_title
+s layout/bottomrow layout_show_globe_title
+s layout/bottomrow layout_globe_tool_title
+s layout/bottomrow layout_bottom_row_preset_title
+s layout/bottomrow layout_hold_actions_key_title
+s layout/bottomrow layout_swap_comma_globe_title
+s layout/bottomrow layout_globe_in_one_place_title
+s layout layout_editor_bundle_title
+s keymap_edit/{layoutId} layout_editor_tablet_expand_title
+s keymap_edit/{layoutId} layout_editor_hex_grid_title
+s layout/size layout_number_row_title
+s layout/size layout_number_row_height_title
+s layout/size layout_bottom_row_height_title
+s layout/size layout_side_padding_left_title
+s layout/size layout_side_padding_right_title
+s layout/size layout_key_spacing_title
+s layout/size layout_key_spacing_columns_title
+s layout/size layout_key_spacing_rows_title
+s layout/size layout_keyboard_scale_title
+s layout/size layout_bottom_padding_title
+s layout/size layout_hide_system_keyboard_bar_title
+s layout/size layout_full_height_window_title
+s layout/size layout_board_corner_top_title
+s layout/size layout_board_corner_bottom_title
+s layout/size layout_board_inverse_corner_title
+s layout/size layout_keyboard_position_title
+s layout/size layout_variant_follows_portrait_label
+s layout/size/landscape layout_font_size_title
+s layout/size/landscape layout_variant_allow_one_handed_title
+s layout/size/landscape layout_variant_allow_split_title
+s layout/size/landscape layout_follow_portrait_title
+s layout/onehanded layout_one_handed_layout_title
+s layout/onehanded layout_one_handed_portrait_only_title
+s layout/onehanded layout_split_gap_title
+s layout/onehanded layout_split_left_width_title
+s layout/onehanded layout_split_right_width_title
+s layout/onehanded layout_split_spacebar_title
+s layout/onehanded layout_split_see_through_title
+s layout/onehanded layout_floating_landscape_title
+s layout/onehanded layout_landscape_fullscreen_title
+s layout/onehanded layout_portrait_fullscreen_title
+s layout/onehanded layout_floating_handle_title
+s layout/onehanded layout_floating_dock_title
+s layout/onehanded layout_floating_halves_title
+s layout/onehanded layout_floating_width_title
+s floating_button floating_button_screen_title
+s floating_button floating_button_translate_title
+s floating_button floating_button_system_buttons_title
+s floating_button floating_button_do_not_disturb_title
+s floating_button floating_button_tap_title
+s floating_button floating_button_double_tap_title
+s floating_button floating_button_hold_title
+s floating_button floating_button_docked_title
+s floating_button floating_button_flick_up_title
+s floating_button floating_button_flick_up_right_title
+s floating_button floating_button_flick_right_title
+s floating_button floating_button_flick_down_right_title
+s floating_button floating_button_flick_down_title
+s floating_button floating_button_flick_down_left_title
+s floating_button floating_button_flick_left_title
+s floating_button floating_button_flick_up_left_title
+s floating_button floating_button_flick_distance_title
+s floating_button floating_button_tap_typing_title
+s floating_button floating_button_double_tap_typing_title
+s floating_button floating_button_menu_add_title
+s floating_button floating_button_menu_labels_title
+s floating_button floating_button_menu_item_size_title
+s floating_button floating_button_menu_hold_floats_title
+s floating_button floating_button_menu_gap_title
+s floating_button floating_button_menu_animation_title
+s floating_button floating_button_animation_speed_title
+s floating_button floating_button_menu_reset_title
+s floating_button floating_button_style_title
+s floating_button floating_button_shape_title
+s floating_button floating_button_corner_title
+s floating_button floating_button_pill_title
+s floating_button floating_button_pill_thickness_title
+s floating_button floating_button_pill_length_title
+s floating_button floating_button_pill_touch_title
+s floating_button floating_button_size_title
+s floating_button floating_button_opacity_title
+s floating_button floating_button_idle_title
+s floating_button floating_button_idle_opacity_title
+s floating_button floating_button_tuck_title
+s floating_button floating_button_while_typing_title
+s floating_button floating_button_over_keyboard_title
+s floating_button floating_button_landscape_title
+s floating_button floating_button_drop_hide_title
+s floating_button floating_button_haptics_title
+s floating_button floating_button_reset_position_title
+s share_sheet share_sheet_enabled_title
+s share_sheet share_sheet_recents_title
+s share_sheet share_sheet_pins_order_title
+s share_sheet share_sheet_pins_title
+s share_sheet share_sheet_recents_clear_title
+s languages langemoji_lang_app_rule_add
+s languages langemoji_lang_app_name_first_title
+s languages langemoji_lang_subtype_enabler_title
+s languages languages_more_layouts_title
+s languages languages_phonetic_strip_source_title
+s languages languages_ansi_version_title
+s languages languages_fancy_fonts_add_title
+s languages languages_words_title
+s languages languages_emoji_keywords_title
+s languages languages_word_pairs_title
+s languages languages_rime_import_title
+s languages languages_mozc_clear_title
+s languages languages_mozc_dictionary_title
+s languages languages_mozc_numbers_title
+s languages languages_mozc_zenz_title
+s languages languages_chewing_clear_title
+s languages languages_cjk_lazy_title
+s languages languages_cjk_loose_marks_title
+s languages languages_cjk_kana_backspace_title
+s languages languages_cjk_flick_only_title
+s languages languages_cjk_full_width_space_title
+s languages languages_cjk_jianpin_title
+s languages languages_cjk_fuzzy_title
+s languages languages_cjk_double_pinyin_backspace_title
+s emoji langemoji_emoji_bar_content_title
+s emoji langemoji_emoji_bar_count_title
+s emoji langemoji_emoji_bar_scroll_title
+s emoji langemoji_emoji_unicode_search_title
+s emoji langemoji_emoji_unicode_suggestions_title
+s emoji/panel langemoji_emoji_grid_size_title
+s emoji/panel langemoji_emoji_tab_width_title
+s emoji/panel langemoji_emoji_size_title
+s emoji/panel langemoji_emoji_grid_columns_title
+s emoji/panel langemoji_emoji_grid_row_height_title
+s emoji/mixes emojimix_add_title
+s emoji/mixes emojimix_panel_strip_title
+s emoji/mixes emojimix_typing_title
+s emoji/mixes emojimix_style_title
+s emoji/mixes emojimix_replace_title
+s emoji/mixes emojimix_panel_title
+s emoji/mixes emojimix_order_title
+s emoji/mixes emojimix_send_title
+s emoji/mixes emojimix_cell_size_title
+s emoji/mixes emojimix_auto_refresh_title
+s emoji/mixes emojimix_clear_cache_title
+s dynamic_stickers dynsticker_new_template_title
+s dynamic_stickers dynsticker_in_tray_title
+s dynamic_stickers dynsticker_match_phrase_title
+s dynamic_stickers dynsticker_match_inside_title
+s dynamic_stickers dynsticker_match_feelings_title
+s dynamic_stickers dynsticker_generic_title
+s dynamic_stickers dynsticker_max_words_title
+s dynamic_stickers dynsticker_max_in_tray_title
+s dynamic_stickers dynsticker_memes_in_tray_title
+s dynamic_stickers dynsticker_animate_in_tray_title
+s dynamic_stickers dynsticker_style_title
+s dynamic_stickers dynsticker_order_title
+s dynamic_stickers dynsticker_send_animated_title
+s dynamic_stickers dynsticker_panel_typed_title
+s dynamic_stickers dynsticker_font_override_title
+s dynamic_stickers dynsticker_fonts_title
+s dynamic_stickers dynsticker_packs_title
+s dynamic_stickers dynsticker_import_action
+s dynamic_stickers dynsticker_add_feed_title
+s dynamic_stickers dynsticker_auto_refresh_title
+s dynamic_stickers dynsticker_clear_cache_title
+s voice voice_enabled_title
+s voice voice_offline_engine_title
+s voice voice_ui_title
+s voice voice_strip_language_title
+s voice voice_strip_mic_right_title
+s voice voice_hold_picks_title
+s voice voice_resume_title
+s voice voice_pause_media_title
+s voice voice_start_sound_title
+s voice voice_mic_switch_title
+s voice voice_engine_picker_title
+s voice voice_engines_shown_title
+s voice voice_engine_pills_title
+s voice voice_hold_title
+s voice voice_keep_screen_on_title
+s voice voice_vad_threshold_title
+s voice voice_smart_turn_title
+s voice voice_punctuation_choice_title
+s voice voice_punctuation_custom_add_title
+s voice voice_ai_tidy_title
+s voice voice_ai_tidy_provider_title
+s voice voice_mask_swearing_title
+s voice voice_suppress_punctuation_title
+s voice voice_suppress_symbols_title
+s voice voice_system_input_pick_title
+s provider/voice/system_recognizer voice_system_on_device_title
+s provider/voice/whisper voice_translate_title
+s provider/voice/parakeet voice_silence_stop_title
+s provider/voice/parakeet voice_vad_title
+s provider/voice/whisper models_whisper_compute_title
+s provider/voice/transcription_server voice_server_language_title
+s voice voice_bias_personal_title
+s voice voice_mic_gain_title
+s voice voice_mic_test_title
+s clipboard clipboard_history_title
+s clipboard clipboard_board_group
+s clipboard panel_layout_row_title
+s clipboard clipboard_full_bleed_title
+s clipboard clipboard_panel_height_title
+s clipboard clipboard_over_keys_height_title
+s clipboard clipboard_key_row_title
+s clipboard clipboard_view_title
+s clipboard clipboard_columns_title
+s clipboard clipboard_grid_rows_title
+s clipboard clipboard_keep_deleted_places_title
+s clipboard clipboard_lines_title
+s clipboard clipboard_line_spacing_title
+s clipboard clipboard_time_title
+s clipboard clipboard_numbers_title
+s clipboard clipboard_pinned_tabs_title
+s clipboard clipboard_outline_pinned_title
+s clipboard clipboard_card_buttons_title
+s clipboard clipboard_card_shortcut_title
+s clipboard clipboard_hold_order_title
+s clipboard clipboard_hold_shown_title
+s clipboard clipboard_hold_paste_title
+s clipboard clipboard_type_out_title
+s clipboard clipboard_bump_on_paste_title
+s clipboard clipboard_backspace_undoes_paste_title
+s clipboard clipboard_type_tags_title
+s clipboard clipboard_keep_rich_text_title
+s clipboard clipboard_swipe_delete_title
+s clipboard clipboard_swipe_pin_title
+s clipboard clipboard_undo_delete_title
+s clipboard clipboard_confirm_pinned_delete_title
+s clipboard clipboard_search_title
+s clipboard clipboard_search_regex_title
+s clipboard clipboard_regex_whole_title
+s clipboard clipboard_search_notes_title
+s clipboard clipboard_named_title
+s clipboard clipboard_named_import_title
+s clipboard clipboard_named_order_title
+s clipboard clipboard_search_all_title
+s clipboard clipboard_clear_button_title
+s clipboard clipboard_add_button_title
+s clipboard clipboard_link_previews_title
+s clipboard clipboard_open_links_in_app_title
+s clipboard clipboard_toast_title
+s clipboard/history clipboard_max_title
+s clipboard/history clipboard_expiry_title
+s clipboard/history clipboard_max_chars_title
+s clipboard/history clipboard_pinned_last_title
+s clipboard/history clipboard_pinned_in_place_title
+s clipboard/history clipboard_pinned_folders_title
+s clipboard/history clipboard_text_only_title
+s clipboard/history clipboard_screenshots_title
+s clipboard/history clipboard_track_source_title
+s clipboard/history clipboard_share_target_title
+s clipboard/chips clipboard_suggest_recent_title
+s clipboard/chips clipboard_chip_life_title
+s clipboard/chips clipboard_recent_chips_title
+s clipboard/chips clipboard_compact_paste_chip_title
+s clipboard/chips clipboard_tuck_expired_chip_title
+s clipboard/chips clipboard_tuck_after_title
+s clipboard/chips clipboard_suggest_codes_title
+s clipboard/chips clipboard_secret_chip_title
+s clipboard/chips clipboard_entities_title
+s clipboard/chips clipboard_entity_icons_title
+s clipboard/chips clipboard_entity_icons_keep_chips_title
+s clipboard/chips clipboard_entity_to_clipboard_title
+s clipboard/chips clipboard_fragments_on_strip_title
+s clipboard/rules clipboard_file_ending_links_title
+s clipboard/rules clipboard_private_copies_title
+s clipboard/rules clipboard_password_paste_title
+s clipboard/rules clipboard_refused_image_title
+s clipboard/rules clipboard_detect_sensitive_title
+s clipboard/rules clipboard_sensitive_expiry_title
+s expander expander_variables_title
+s expander expander_pattern_title
+s expander expander_multi_expand_title
+s expander expander_grid_columns_title
+s expander expander_titles_only_title
+s expander expander_show_triggers_title
+s expander expander_panel_stays_title
+s expander expander_secure_fields_title
+s expander expander_escape_title
+s expander expander_add_action
+s expander expander_reorder_title
+s expander expander_import_source_title
+s expander expander_export_target_title
+s expander expander_text_action
+s tool/EMOJI tooldetail_emoji_all_title
+s tool/CLIPBOARD tooldetail_clipboard_all_title
+s tool/SNIPPETS tooldetail_snippets_all_title
+s tool/SPLIT tooldetail_layout_nav_title
+s tool/FLOATING tooldetail_layout_nav_title
+s tool/PERSISTENT tooldetail_layout_nav_title
+s tool/FLASHLIGHT tooldetail_flashlight_auto_off_title
+s tool/SYSTEM_BACK tooldetail_screenshot_service_title
+s tool/SYSTEM_HOME tooldetail_screenshot_service_title
+s tool/SYSTEM_RECENTS tooldetail_screenshot_service_title
+s tool/SYSTEM_NOTIFICATIONS tooldetail_screenshot_service_title
+s tool/SYSTEM_QUICK_SETTINGS tooldetail_screenshot_service_title
+s tool/PRIVACY_SHADE tooldetail_privacy_shade_on_title
+s tool/PRIVACY_SHADE tooldetail_privacy_shade_style_title
+s tool/PRIVACY_SHADE tooldetail_privacy_shade_opacity_title
+s tool/PRIVACY_SHADE tooldetail_privacy_shade_opacity_slider_title
+s tool/PRIVACY_SHADE tooldetail_privacy_shade_touch_title
+s tool/PRIVACY_SHADE tooldetail_privacy_shade_keep_on_title
+s tool/PRIVACY_SHADE tooldetail_privacy_shade_dim_title
+s tool/PRIVACY_SHADE tooldetail_privacy_shade_timer_title
+s tool/PRIVACY_SHADE tooldetail_privacy_shade_photo_pick_title
+s tool/PRIVACY_SHADE tooldetail_privacy_shade_apps_title
+s tool/PRIVACY_SHADE tooldetail_privacy_shade_apps_add
+s tool/COMPASS tooldetail_compass_degrees_title
+s tool/COMPASS tooldetail_compass_qibla_title
+s tool/LEVEL tooldetail_level_angles_title
+s tool/UNDO tooldetail_redo_ctrl_y_title
+s tool/REDO tooldetail_redo_ctrl_y_title
+s tool/MOON_PHASE tooldetail_moon_southern_title
+s tool/MOON_PHASE tooldetail_moon_arabic_title
+s tool/WEATHER tooldetail_weather_fahrenheit_title
+s tool/WEATHER tooldetail_weather_auto_fetch_title
+s tool/WEATHER tooldetail_weather_moon_title
+s tool/CLOCK clock_hour_format_title
+s tool/CLOCK clock_show_seconds_title
+s tool/CLOCK clock_pin_local_title
+s tool/CLOCK clock_pin_utc_title
+s tool/CLOCK clock_sort_zones_title
+s tool/CLOCK clock_zones_grid_title
+s tool/CLOCK clock_insert_format_title
+s tool/CLOCK clock_western_digits_title
+s tool/CLOCK clock_all_format_title
+s tool/CLOCK clock_all_relative_title
+s tool/CLOCK clock_alarm_sound_title
+s tool/CLOCK clock_timer_sound_title
+s tool/CLOCK clock_vibrate_title
+s tool/CLOCK clock_snooze_title
+s tool/CLOCK clock_fade_title
+s tool/CLOCK clock_auto_silence_title
+s tool/CLOCK clock_auto_snooze_title
+s tool/CLOCK clock_upcoming_title
+s tool/CLOCK clock_snoozed_notice_title
+s tool/CLOCK clock_missed_notice_title
+s tool/CLOCK clock_volume_keys_title
+s tool/CLOCK clock_focus_title
+s tool/CLOCK clock_short_break_title
+s tool/CLOCK clock_long_break_title
+s tool/CLOCK clock_long_every_title
+s tool/CLOCK clock_work_start_title
+s tool/CLOCK clock_work_end_title
+s tool/CLOCK clock_history_keep_title
+s tool/CLOCK clock_grant_exact_title
+s tool/LOCATION location_format_title
+s tool/LOCATION location_map_link_title
+s tool/LOCATION location_precision_title
+s tool/LOCATION location_lookup_address_title
+s tool/LOCATION location_locate_on_open_title
+s tool/LOCATION location_template_label
+s tool/LOCATION location_tiles_label
+s tool/LOCATION location_places_group
+s tool/LOCATION location_permission_title
+s tool/MUSIC_ID music_text_format_title
+s tool/MUSIC_ID music_card_style_title
+s tool/MUSIC_ID music_open_link_title
+s tool/MUSIC_ID music_clip_seconds_title
+s tool/MUSIC_ID music_now_playing_first_title
+s tool/MUSIC_ID music_keep_history_title
+s tool/HOME_ASSISTANT ha_enabled_title
+s tool/HOME_ASSISTANT ha_open_on_title
+s tool/HOME_ASSISTANT ha_areas_tabs_title
+s tool/HOME_ASSISTANT ha_tile_size_title
+s tool/HOME_ASSISTANT ha_confirm_risky_title
+s tool/HOME_ASSISTANT ha_insert_format_title
+s tool/HOME_ASSISTANT ha_assist_enabled_title
+s tool/HOME_ASSISTANT ha_assist_agent_title
+s tool/HOME_ASSISTANT ha_assist_language_title
+s tool/HOME_ASSISTANT ha_lifetime_title
+s tool/HOME_ASSISTANT ha_cache_title
+s tool/HOME_ASSISTANT ha_ai_tools_title
+s tool/HOME_ASSISTANT ha_smart_chip_title
+s tool/CALENDAR tooldetail_calendar_first_title
+s tool/CALENDAR tooldetail_calendar_second_title
+s tool/CALENDAR toolai_weekend_title
+s tool/CALENDAR tooldetail_calendar_hijri_title
+s tool/CALENDAR tooldetail_calendar_month_titles_title
+s tool/CALENDAR tooldetail_calendar_swipe_view_title
+s tool/CALENDAR tooldetail_calendar_agenda_middle_title
+s tool/CALENDAR tooldetail_calendar_holidays_title
+s tool/CALENDAR tooldetail_calendar_holiday_country_title
+s tool/CALENDAR tooldetail_calendar_other_holidays_title
+s tool/CALENDAR tooldetail_calendar_month_holidays_title
+s tool/CALENDAR tooldetail_calendar_otd_title
+s tool/CALENDAR tooldetail_calendar_otd_language_title
+s tool/CALENDAR tooldetail_calendar_save_mode_title
+s tool/CALENDAR tooldetail_calendar_default_calendar_title
+s tool/CALENDAR tooldetail_calendar_default_length_title
+s tool/CALENDAR tooldetail_calendar_default_reminder_title
+s tool/CALENDAR tooldetail_calendar_import_title
+s tool/CALENDAR tooldetail_calendar_export_title
+s tool/CALENDAR tooldetail_calendar_weather_title
+s tool/CALENDAR invite_mobilizon_url_title
+s tool/CALENDAR invite_pretix_url_title
+s tool/CAMERA tooldetail_camera_front_title
+s tool/CAMERA tooldetail_camera_mirror_title
+s tool/CAMERA tooldetail_camera_fullframe_title
+s tool/CAMERA tooldetail_camera_gallery_title
+s tool/CAMERA tooldetail_camera_search_button_title
+s tool/CAMERA location_camera_stamp_title
+s tool/CAMERA location_camera_caption_title
+s tool/CAMERA tooldetail_camera_search_with_title
+s tool/CAMERA tooldetail_camera_search_engine_title
+s tool/CAMERA tooldetail_camera_shutter_title
+s tool/CAMERA tooldetail_camera_mode_rail_title
+s tool/CAMERA tooldetail_camera_spot_codes_title
+s tool/DICTIONARY tooldetail_dictionary_auto_title
+s tool/DICTIONARY tooldetail_dictionary_translations_title
+s tool/DICTIONARY tooldetail_dictionary_translation_langs_title
+s tool/DICTIONARY lookup_settings_recordings_title
+s tool/DICTIONARY lookup_settings_keep_recordings_title
+s tool/DICTIONARY lookup_settings_forvo_title
+s tool/VOCABULARY tooldetail_vocab_review_title
+s tool/VOCABULARY tooldetail_vocab_nudges_title
+s tool/VOCABULARY tooldetail_vocab_nudge_self_title
+s tool/VOCABULARY tooldetail_vocab_tap_title
+s tool/VOCABULARY tooldetail_vocab_scope_title
+s tool/VOCABULARY tooldetail_vocab_level_title
+s tool/VOCABULARY tooldetail_vocab_cooldown_title
+s tool/VOCABULARY tooldetail_vocab_translations_title
+s tool/VOCABULARY tooldetail_vocab_audio_source_title
+s tool/VOCABULARY tooldetail_vocab_accent_title
+s tool/VOCABULARY tooldetail_vocab_tts_rate_title
+s tool/VOCABULARY tooldetail_vocab_tts_pitch_title
+s tool/VOCABULARY tooldetail_vocab_audio_test_title
+s tool/VOCABULARY tooldetail_vocab_scheduler_title
+s tool/VOCABULARY tooldetail_vocab_wotd_card_title
+s tool/VOCABULARY tooldetail_vocab_wotd_chip_title
+s tool/VOCABULARY tooldetail_vocab_wotd_interval_title
+s tool/VOCABULARY tooldetail_vocab_wotd_chip_times_title
+s tool/VOCABULARY tooldetail_vocab_field_ipa_title
+s tool/VOCABULARY tooldetail_vocab_field_respelling_title
+s tool/VOCABULARY tooldetail_vocab_field_examples_title
+s tool/VOCABULARY tooldetail_vocab_field_quotations_title
+s tool/VOCABULARY tooldetail_vocab_field_synonyms_title
+s tool/VOCABULARY tooldetail_vocab_field_antonyms_title
+s tool/VOCABULARY tooldetail_vocab_field_family_title
+s tool/VOCABULARY tooldetail_vocab_field_hypernyms_title
+s tool/VOCABULARY tooldetail_vocab_field_tags_title
+s tool/VOCABULARY tooldetail_vocab_field_topics_title
+s tool/VOCABULARY tooldetail_vocab_field_etymology_title
+s tool/VOCABULARY tooldetail_vocab_field_origin_title
+s tool/VOCABULARY tooldetail_vocab_field_root_title
+s tool/VOCABULARY tooldetail_vocab_field_attested_title
+s tool/VOCABULARY tooldetail_vocab_field_mnemonic_title
+s tool/VOCABULARY tooldetail_vocab_field_translations_title
+s tool/VOCABULARY tooldetail_vocab_field_sources_title
+s tool/VOCABULARY tooldetail_vocab_field_hyphenation_title
+s tool/VOCABULARY tooldetail_vocab_field_rhymes_title
+s tool/VOCABULARY tooldetail_vocab_field_forms_title
+s tool/VOCABULARY tooldetail_vocab_field_wikipedia_title
+s tool/TEXT_EDIT tooldetail_text_edit_repeat_title
+s tool/TRACKPAD tooldetail_trackpad_step_x_title
+s tool/TRACKPAD tooldetail_trackpad_step_y_title
+s tool/TRACKPAD tooldetail_trackpad_hold_title
+s tool/TRACKPAD tooldetail_trackpad_taps_title
+s tool/TRACKPAD tooldetail_trackpad_haptics_title
+s tool/TRACKPAD tooldetail_trackpad_trail_title
+s tool/TRACKPAD tooldetail_trackpad_magnifier_title
+s tool/TRACKPAD tooldetail_trackpad_mouse_route_title
+s tool/TRACKPAD tooldetail_trackpad_mouse_shizuku_title
+s tool/TRACKPAD tooldetail_trackpad_pointer_speed_title
+s tool/TRACKPAD tooldetail_trackpad_pointer_accel_title
+s tool/TRACKPAD tooldetail_trackpad_scroll_speed_title
+s tool/TRACKPAD tooldetail_trackpad_natural_scroll_title
+s tool/CURSOR_LEFT tooldetail_cursor_repeat_title
+s tool/CURSOR_LEFT tooldetail_cursor_repeat_toolbox_title
+s tool/CURSOR_WORD_LEFT tooldetail_word_steps_title
+s tool/CURSOR_WORD_LEFT tooldetail_word_steps_capitals_title
+s tool/CURSOR_WORD_LEFT tooldetail_word_steps_digits_title
+s tool/SELECT_MODE tooldetail_select_mode_hold_title
+s tool/SELECT_MODE tooldetail_select_mode_taps_title
+s tool/CUT tooldetail_copy_cut_whole_title
+s tool/NUMPAD tooldetail_numpad_calc_title
+s tool/NOTES tooldetail_notes_clear_title
+s tool/TODO tooldetail_todo_remove_copies_title
+s tool/TODO tooldetail_todo_clear_title
+s tool/INCOGNITO tooldetail_incognito_learning_title
+s tool/INCOGNITO tooldetail_incognito_clipboard_title
+s tool/INCOGNITO tooldetail_incognito_private_clipboard_title
+s tool/INCOGNITO tooldetail_incognito_watermark_title
+s tool/INCOGNITO tooldetail_incognito_tint_title
+s tool/POWER_SAVING tooldetail_power_now_title
+s tool/POWER_SAVING tooldetail_power_preset_title
+s tool/POWER_SAVING tooldetail_power_trigger_title
+s tool/POWER_SAVING tooldetail_power_battery_title
+s tool/POWER_SAVING tooldetail_power_charging_title
+s tool/POWER_SAVING tooldetail_power_drop_haptics_title
+s tool/POWER_SAVING tooldetail_power_drop_sound_title
+s tool/POWER_SAVING tooldetail_power_drop_glass_blur_title
+s tool/POWER_SAVING tooldetail_power_drop_glide_title
+s tool/POWER_SAVING tooldetail_power_drop_emoji_title
+s tool/POWER_SAVING tooldetail_power_drop_anim_title
+s tool/POWER_SAVING tooldetail_power_drop_trail_title
+s tool/POWER_SAVING tooldetail_power_drop_chips_title
+s tool/POWER_SAVING tooldetail_power_drop_network_title
+s tool/POWER_SAVING tooldetail_power_drop_screenshot_title
+s tool/POWER_SAVING tooldetail_power_drop_models_title
+s tool/POWER_SAVING tooldetail_power_drop_media_pin_title
+s tool/POWER_SAVING tooldetail_power_drop_moving_themes_title
+s tool/POWER_SAVING tooldetail_power_drop_floating_button_title
+s tool/POWER_SAVING tooldetail_power_drop_warm_models_title
+s tool/POWER_SAVING tooldetail_power_dark_theme_title
+s tool/POWER_SAVING tooldetail_power_drop_suggestions_title
+s tool/POWER_SAVING tooldetail_power_adapt_title
+s tool/MEDIA_CONTROL tooldetail_mediactl_pin_title
+s tool/MEDIA_CONTROL tooldetail_mediactl_apps_title
+s tool/MEDIA_CONTROL tooldetail_mediactl_access_title
+s tool/KDE_CONNECT kdeconnect_enabled_title
+s tool/KDE_CONNECT kdeconnect_lifetime_title
+s tool/KDE_CONNECT kdeconnect_auto_connect_title
+s tool/KDE_CONNECT kdeconnect_clipboard_receive_title
+s tool/KDE_CONNECT kdeconnect_clear_secrets_title
+s tool/KDE_CONNECT kdeconnect_clipboard_send_title
+s tool/KDE_CONNECT kdeconnect_remote_typing_title
+s tool/KDE_CONNECT kdeconnect_pipeline_title
+s tool/KDE_CONNECT kdeconnect_pad_speed_title
+s tool/KDE_CONNECT kdeconnect_pad_accel_title
+s tool/KDE_CONNECT kdeconnect_scroll_speed_title
+s tool/KDE_CONNECT kdeconnect_natural_scroll_title
+s tool/KDE_CONNECT kdeconnect_tap_click_title
+s tool/KDE_CONNECT kdeconnect_pad_haptics_title
+s tool/KDE_CONNECT kdeconnect_receive_files_title
+s tool/KDE_CONNECT kdeconnect_share_sheet_title
+s tool/KDE_CONNECT kdeconnect_battery_title
+s tool/KDE_CONNECT kdeconnect_codes_title
+s tool/KDE_CONNECT kdeconnect_media_title
+s tool/KDE_CONNECT kdeconnect_media_access_title
+s tool/APP_LAUNCHER tooldetail_launcher_open_mode_title
+s tool/APP_LAUNCHER tooldetail_launcher_combos_title
+s tool/APP_LAUNCHER tooldetail_launcher_check_title
+s tool/APP_LAUNCHER tooldetail_launcher_float_fallback_title
+s tool/APP_LAUNCHER tooldetail_launcher_shizuku_title
+s tool/APP_LAUNCHER tooldetail_launcher_root_title
+s tool/APP_LAUNCHER tooldetail_launcher_freeform_title
+s tool/APP_LAUNCHER tooldetail_launcher_sort_title
+s tool/APP_LAUNCHER tooldetail_launcher_labels_title
+s tool/APP_LAUNCHER tooldetail_launcher_columns_title
+s tool/APP_LAUNCHER tooldetail_launcher_icon_size_title
+s tool/APP_LAUNCHER tooldetail_launcher_icon_shape_title
+s tool/APP_LAUNCHER tooldetail_launcher_app_icons_title
+s tool/APP_LAUNCHER tooldetail_launcher_hidden_title
+s tool/APP_LAUNCHER tooldetail_launcher_toolbar_title
+s tool/APP_LAUNCHER tooldetail_launcher_work_title
+s tool/APP_LAUNCHER tooldetail_launcher_sole_title
+s tool/APP_LAUNCHER tooldetail_launcher_folders_title
+s tool/APP_LAUNCHER tooldetail_launcher_notes_title
+s tool/APP_LAUNCHER tooldetail_launcher_recents_title
+s tool/APP_LAUNCHER tooldetail_launcher_drilldown_title
+s tool/APP_LAUNCHER tooldetail_launcher_non_exported_title
+s tool/AUTOCORRECT tooldetail_typing_nav_title
+s tool/SELECTION_ACTIONS tooldetail_selection_actions_nav_title
+s tool/SOUND_HAPTICS tooldetail_keypress_nav_title
+s tool/FANCY tooldetail_fancy_style_title
+s tool/FANCY tooldetail_fancy_keep_title
+s tool/FANCY tooldetail_fancy_auto_off_title
+s tool/FANCY tooldetail_fancy_language_nav_title
+s tool/CUSTOM_LAYOUT tooldetail_custom_layout_layout_title
+s tool/CUSTOM_LAYOUT tooldetail_custom_layout_keymaps_nav_title
+s tool/HANDWRITING tooldetail_handwriting_stylus_title
+s tool/HANDWRITING tooldetail_handwriting_auto_space_title
+s tool/HANDWRITING tooldetail_handwriting_pen_width_title
+s tool/HANDWRITING tooldetail_handwriting_pen_color_title
+s tool/HANDWRITING tooldetail_handwriting_ink_fade_title
+s tool/HANDWRITING tooldetail_handwriting_height_title
+s tool/HANDWRITING tooldetail_handwriting_pause_title
+s tool/HANDWRITING tooldetail_handwriting_languages_title
+s tool/THEMES tooldetail_themes_nav_title
+s tool/THEMES tooldetail_appearance_icons_nav_title
+s tool/THEMES tooldetail_appearance_emoji_nav_title
+s tool/THEMES tooldetail_appearance_fonts_nav_title
+s tool/ONE_HANDED tooldetail_layout_nav_title
+s provider/translate/deepl tooldetail_deepl_write_title
+s tool/STICKER tooldetail_sticker_recent_first_title
+s tool/STICKER tooldetail_sticker_suggest_title
+s tool/STICKER tooldetail_sticker_suggest_style_title
+s tool/STICKER tooldetail_sticker_suggest_trigger_title
+s tool/STICKER tooldetail_sticker_suggest_delay_title
+s tool/STICKER tooldetail_sticker_suggest_steady_title
+s tool/STICKER tooldetail_sticker_suggest_magnify_title
+s tool/GIF tooldetail_media_full_bleed_title
+s tool/STICKER tooldetail_media_full_bleed_title
+s tool/GIF tooldetail_media_gif_per_row_title
+s tool/STICKER tooldetail_media_sticker_per_row_title
+s tool/GIF tooldetail_media_spacing_title
+s tool/STICKER tooldetail_media_spacing_title
+s tool/GIF langemoji_panel_height_title
+s tool/STICKER langemoji_panel_height_title
+s tool/GIF tooldetail_media_hide_header_title
+s tool/STICKER tooldetail_media_hide_header_title
+s tool/STICKER tooldetail_media_open_on_title
+s tool/GIF tooldetail_media_remember_search_title
+s tool/STICKER tooldetail_media_remember_search_title
+s tool/STICKER tooldetail_media_recent_searches_title
+s tool/GIF tooldetail_gif_recent_title
+s tool/GIF tooldetail_gif_favourites_offline_title
+s tool/GIF tooldetail_media_limit_title
+s tool/STICKER tooldetail_media_limit_title
+s tool/WEB_SEARCH tooldetail_search_safe_title
+s tool/WEB_SEARCH tooldetail_search_count_title
+s tool/WEB_SEARCH tooldetail_search_answer_title
+s tool/WEB_SEARCH tooldetail_search_open_browser_title
+s tool/WEB_SEARCH tooldetail_image_columns_title
+s provider/search/tavily tooldetail_tavily_advanced_title
+s tool/OCR tooldetail_ocr_select_all_title
+s tool/OCR tooldetail_ocr_engine_title
+s tool/QR_SCAN tooldetail_qr_scan_zxing_title
+s tool/QR_SCAN tooldetail_qr_scan_auto_title
+s tool/QR_SCAN tooldetail_qr_scan_keep_title
+s tool/QR_SCAN tooldetail_qr_scan_haptics_title
+s tool/QR_SCAN tooldetail_qr_scan_preview_title
+s tool/DOC_SCAN tooldetail_doc_scan_builtin_title
+s tool/DOC_SCAN tooldetail_doc_scan_in_keyboard_title
+s tool/DOC_SCAN tooldetail_doc_scan_gallery_title
+s tool/DOC_SCAN paperless_url_title
+s tool/DOC_SCAN paperless_token_title
+s tool/DOC_SCAN paperless_after_title
+s tool/DOC_SCAN paperless_tags_title
+s tool/DOC_SCAN paperless_one_pdf_title
+s tool/DOC_SCAN paperless_wifi_only_title
+s tool/VOICE tooldetail_voice_all_title
+s tool/GRAMMAR tooldetail_grammar_dialect_title
+s tool/GRAMMAR tooldetail_grammar_debounce_title
+s tool/GRAMMAR tooldetail_grammar_system_title
+s tool/GRAMMAR tooldetail_grammar_correctness_title
+s tool/GRAMMAR tooldetail_grammar_clarity_title
+s tool/GRAMMAR tooldetail_grammar_engagement_title
+s tool/GRAMMAR tooldetail_grammar_delivery_title
+s tool/GRAMMAR tooldetail_grammar_no_suggestions_title
+s tool/GRAMMAR tooldetail_spell_all_languages_title
+s tool/GRAMMAR tooldetail_spell_engines_first_title
+s tool/GRAMMAR tooldetail_spell_min_length_title
+s tool/WIKIPEDIA tooldetail_wiki_source_title
+s tool/WIKIPEDIA tooldetail_wiki_files_add_title
+s tool/WIKIPEDIA tooldetail_wiki_language_label
+s tool/WIKIPEDIA tooldetail_wiki_markdown_title
+s tool/CALCULATOR tooldetail_calc_degrees_title
+s tool/CALCULATOR tooldetail_calc_phone_layout_title
+s tool/CALCULATOR tooldetail_calc_paper_title
+s tool/CALCULATOR tooldetail_calc_precision_title
+s tool/UNIT_CONVERT tooldetail_units_compound_title
+s tool/UNIT_CONVERT tooldetail_converter_tabs_title
+s tool/CURRENCY tooldetail_converter_tabs_title
+s tool/CURRENCY tooldetail_currency_auto_fetch_title
+s tool/CURRENCY tooldetail_currency_decimals_title
+s tool/CURRENCY tooldetail_currency_label_title
+s tool/CURRENCY tooldetail_currency_refresh_title
+s tool/CURRENCY tooldetail_rates_paste_title
+s tool/CURRENCY tooldetail_crypto_enable_title
+s tool/CURRENCY tooldetail_crypto_decimals_title
+s tool/CURRENCY tooldetail_crypto_refresh_title
+s tool/CURRENCY tooldetail_crypto_source_title
+s tool/CURRENCY tooldetail_crypto_coins_title
+s tool/QR_GEN tooldetail_qr_gen_size_title
+s tool/QR_GEN tooldetail_qr_gen_send_title
+s tool/QR_GEN tooldetail_qr_gen_gallery_title
+s tool/PASSWORD_GEN tooldetail_password_length_title
+s tool/PASSWORD_GEN tooldetail_password_uppercase_title
+s tool/PASSWORD_GEN tooldetail_password_digits_title
+s tool/PASSWORD_GEN tooldetail_password_symbols_title
+s tool/PASSWORD_GEN tooldetail_password_ambiguous_title
+s tool/PASSWORD_GEN tooldetail_passphrase_words_title
+s tool/PASSWORD_GEN tooldetail_passphrase_separator_label
+s tool/PASSWORD_GEN tooldetail_passphrase_capitalize_title
+s tool/PASSWORD_GEN tooldetail_passphrase_digit_title
+s tool/TEXT_REPEAT tooldetail_repeat_count_title
+s tool/TEXT_REPEAT tooldetail_repeat_mode_title
+s tool/TEXT_REPEAT tooldetail_repeat_separator_title
+s tool/TEXT_REPEAT tooldetail_repeat_custom_label
+s tool/TEXT_REPEAT tooldetail_repeat_numbered_title
+s tool/TEXT_REPEAT tooldetail_repeat_alternate_title
+s tool/TEXT_REPEAT tooldetail_repeat_max_chars_title
+s tool/TEXT_REPEAT tooldetail_repeat_chip_insert_title
+s tool/TEXT_REPEAT tooldetail_repeat_chip_after_title
+s tool/TEXT_REPEAT tooldetail_repeat_recents_title
+s tool/TEXT_REPEAT tooldetail_repeat_recents_clear_title
+s tool/MODES tooldetail_modes_edit_title
+s tool/TYPING_TEST toolai_typing_seconds_label
+s tool/TYPING_TEST toolai_typing_words_label
+s tool/TYPING_TEST toolai_typing_punctuation_title
+s tool/TYPING_TEST toolai_typing_numbers_title
+s tool/TYPING_TEST toolai_typing_glide_title
+s tool/TYPING_TEST toolai_typing_suggestions_title
+s tool/TYPING_TEST toolai_typing_clear_records_title
+s tool/SPEED_TEST tooldetail_speed_duration_title
+s tool/SPEED_TEST tooldetail_speed_connections_title
+s tool/SPEED_TEST tooldetail_speed_upload_title
+s tool/SPEED_TEST tooldetail_speed_unit_title
+s tool/SPEED_TEST tooldetail_speed_card_style_title
+s tool/SPEED_TEST tooldetail_speed_card_size_title
+s tool/SPEED_TEST tooldetail_speed_card_layout_title
+s tool/SPEED_TEST tooldetail_speed_send_mode_title
+s tool/SPEED_TEST tooldetail_speed_save_gallery_title
+s tool/SPEED_TEST tooldetail_speed_show_ip_title
+s tool/REMOTE tooldetail_remote_add_ir_title
+s tool/REMOTE tooldetail_remote_import_title
+s tool/REMOTE tooldetail_remote_find_title
+s tool/REMOTE tooldetail_remote_address_title
+s tool/BROWSER tooldetail_browser_text_size_title
+s tool/BROWSER tooldetail_browser_results_title
+s tool/BROWSER tooldetail_browser_results_incognito_title
+s tool/BROWSER tooldetail_browser_keep_history_title
+s tool/BROWSER tooldetail_browser_clear_history_title
+s tool/BROWSER tooldetail_browser_clear_data_title
+s tool/AI toolai_ai_in_use_title
+s tool/AI toolai_ai_max_tokens_title
+s tool/AI toolai_ai_translate_to_label
+s tool/AI toolai_ai_show_thinking_title
+s tool/AI toolai_ai_model_picker_title
+s tool/AI toolai_ai_diff_title
+s tool/AI toolai_ai_diff_first_title
+s tool/AI toolai_ai_hold_menu_title
+s tool/AI toolai_strip_suggest_composing_title
+s tool/AI toolai_strip_suggest_after_word_title
+s tool/AI toolai_strip_suggest_after_words_title
+s tool/AI toolai_strip_suggest_display_title
+s tool/AI toolai_strip_suggest_chat_title
+s tool/AI toolai_strip_suggest_idle_title
+s tool/AI toolai_strip_suggest_timeout_title
+s tool/AI toolai_strip_suggest_composing_delay_title
+s tool/AI toolai_strip_suggest_composing_timeout_title
+s tool/AI toolai_strip_suggest_only_unsure_title
+s tool/AI toolai_strip_suggest_provider_title
+s tool/AI toolai_strip_suggest_temperature_title
+s tool/AI toolai_strip_suggest_prompt_title
+s tool/AI toolai_strip_suggest_languages_title
+s tool/AI toolai_ai_fallback_title
+s tool/AI toolai_strip_suggest_title
+s tool/AI toolai_strip_suggest_word_only_title
+s tool/AI toolai_strip_suggest_chars_title
+s tool/AI toolai_ai_tool_search_title
+s tool/AI toolai_ai_tool_fetch_title
+s ai_tools toolai_ai_builtin_image_search_title
+s ai_tools toolai_ai_builtin_weather_title
+s ai_tools toolai_ai_builtin_wikipedia_title
+s ai_tools toolai_ai_builtin_define_word_title
+s ai_tools toolai_ai_builtin_translate_title
+s ai_tools toolai_ai_builtin_convert_currency_title
+s ai_tools toolai_ai_builtin_convert_units_title
+s ai_tools toolai_ai_builtin_calculate_title
+s ai_tools toolai_ai_builtin_calendar_events_title
+s ai_tools toolai_ai_builtin_search_notes_title
+s ai_tools toolai_ai_builtin_search_snippets_title
+s ai_tools toolai_ai_builtin_search_clipboard_title
+s ai_tools toolai_ai_builtin_current_location_title
+s ai_tools toolai_ai_builtin_home_assistant_states_title
+s ai_tools toolai_ai_builtin_home_assistant_title
+s ai_tools toolai_ai_builtin_add_calendar_event_title
+s ai_tools toolai_ai_builtin_add_note_title
+s ai_tools toolai_ai_builtin_set_alarm_title
+s ai_tools toolai_ai_builtin_start_timer_title
+s ai_tools toolai_ai_builtin_open_app_title
+s ai_tools toolai_ai_builtin_media_control_title
+s ai_tools toolai_ai_builtin_send_to_pc_title
+s ai_tools toolai_ai_builtin_read_image_text_title
+s ai_tools toolai_ai_builtin_describe_image_title
+s ai_tools toolai_ai_builtin_reverse_image_search_title
+s tool/AI toolai_ai_tool_rounds_title
+s ai_mcp toolai_ai_mcp_import_title
+s tool/AI toolai_ai_selection_menu_title
+s tool/AI toolai_assistant_pick_title
+s tool/AI_REPLY toolai_reply_count_title
+s tool/AI_REPLY toolai_reply_length_title
+s tool/AI_REPLY toolai_reply_emoji_title
+s tool/AI_REPLY toolai_reply_persona_label
+s tool/AI_REPLY toolai_reply_language_label
+s tool/AI_REPLY toolai_reply_context_title
+s ai_history toolai_ai_history_max_title
+s tool/TRANSLATE toolai_translate_into_title
+s tool/TRANSLATE tooldetail_translate_type_into_field_title
+s tool/TRANSLATE tooldetail_translate_small_panel_title
+s tool/TRANSLATE tooldetail_translate_clear_on_insert_title
+s tool/TRANSLATE tooldetail_translate_manual_title
+s tool/TRANSLATE tooldetail_translate_live_delay_title
+s tool/TRANSLATE tooldetail_translate_hint_replaces_title
+s tool/TRANSLATE tooldetail_translate_engine_title
+s tool/TRANSLATE tooldetail_translate_downloaded_first_title
+s tool/TRANSLATE tooldetail_translate_only_downloaded_title
+s provider/translate/mlkit tooldetail_translate_models_group
+s tool/GALLERY gallery_access_title
+s tool/GALLERY gallery_tap_title
+s tool/GALLERY gallery_columns_title
+s tool/GALLERY gallery_camera_tile_title
+s tool/GALLERY gallery_show_videos_title
+s tool/GALLERY gallery_scrubber_title
+s tool/GALLERY gallery_start_expanded_title
+s tool/GALLERY gallery_remember_album_title
+s tool/GALLERY gallery_album_sort_title
+s tool/GALLERY gallery_haptics_title
+s tool/GALLERY gallery_folders_title
+s tool/GALLERY gallery_quality_title
+s tool/GALLERY gallery_max_selection_title
+s tool/GALLERY gallery_caption_title
+s tool/GALLERY gallery_fallback_title
+s tool/GALLERY gallery_close_after_send_title
+s tool/GALLERY gallery_save_edited_title
+s tool/GALLERY gallery_strip_location_title
+s tool/GALLERY gallery_strip_all_title
+s tool/GALLERY gallery_random_names_title
+s tool/GALLERY gallery_history_title
+s tool/GALLERY gallery_history_clear_title
+s tool/GALLERY gallery_immich_url_title
+s tool/GALLERY gallery_immich_key_title
+s tool/GALLERY gallery_immich_check_title
+s tool/GALLERY gallery_immich_save_data_title
+s tool/GALLERY gallery_immich_allow_delete_title
+s tool/FILES files_tool_two_panes_title
+s tool/FILES files_tool_grid_title
+s tool/FILES files_tool_thumbnails_title
+s tool/FILES files_tool_folders_first_title
+s tool/FILES files_tool_show_hidden_title
+s tool/SEND_FILES send_instance_title
+s tool/SEND_FILES send_expire_title
+s tool/SEND_FILES send_downloads_title
+s tool/SEND_FILES send_password_title
+s tool/SEND_FILES send_after_title
+s tool/SEND_FILES send_detect_title
+s tool/SEND_FILES send_open_after_title
+s tool/SEND_FILES send_nearby_title
+s tool/SEND_FILES send_keep_direct_title
+s tool/SEND_FILES send_nearby_name_title
+s tool/SEND_FILES send_share_sheet_title
+s tool/SEND_FILES send_history_title
+s tool/SEND_FILES send_history_open_title
+s vocab/packs vocab_packs_import_title
+s vocab/packs vocab_packs_available_title
+s vocab/packs vocab_packs_installed_title
+s vocab/packs community_publish_title
+s vocab/lists vocab_lists_add_action
+s vocab/review vocab_review_ahead_action
+s vocab/browse vocab_browse_search_hint
+s notes notes_search_hint
+s notes notes_export_all_action
+s notes notes_import_action
+s notes/tags notes_tag_add_action
+s notes/trash notes_empty_trash_action
+s todo todo_add_hint
+s todo todo_clear_done_title
+s storage storage_wordlists_title
+s storage storage_ai_models_title
+s storage storage_themes_title
+s storage storage_learned_title
+s storage storage_cache_images_title
+s storage storage_settings_data_title
+s about/top_bar top_bar_undo_title
+s about/top_bar top_bar_redo_title
+s about/top_bar top_bar_undo_ten_minutes_title
+s about/top_bar top_bar_restore_point_title
+s about/top_bar top_bar_history_title
+s about/top_bar top_bar_recent_pages_title
+s about/top_bar top_bar_whats_new_title
+s about/top_bar top_bar_home_title
+s about/top_bar top_bar_force_restart_title
+s about/top_bar top_bar_search_title
+s backup backup_locations_title
+s backup backup_auto_folder_title
+s backup backup_auto_dest_webdav
+s backup backup_auto_drive_title
+s backup backup_auto_dest_s3
+s backup backup_auto_dest_ftp
+s backup backup_auto_dest_dropbox
+s backup backup_auto_dest_onedrive
+s backup backup_auto_dest_box
+s backup backup_auto_dest_pcloud
+s backup backup_auto_dest_synology
+s backup backup_auto_dest_qnap
+s backup backup_auto_dest_nfs
+s backup backup_auto_dest_mega
+s backup backup_auto_dest_icloud
+s backup backup_auto_dest_proton
+s backup backup_files_export_title
+s backup backup_files_import_title
+s backup/auto backup_auto_enabled_title
+s backup/auto backup_auto_interval_title
+s backup/auto backup_auto_keep_title
+s backup/auto backup_auto_staggered_title
+s backup/auto backup_frequent_enabled_title
+s backup/auto backup_auto_encrypt_title
+s backup/auto backup_auto_contents_title
+s backup/sync backup_sync_enabled_title
+s backup/sync backup_sync_mode_title
+s backup/sync backup_sync_interval_title
+s backup/sync backup_sync_targets_title
+s backup/sync phone_sync_title
+s backup/sync phone_sync_background_title
+s backup/auto backup_auto_targets_title
+s backup/sync backup_sync_secrets_title
+s backup/sync backup_sync_contents_title
+s backup/sync backup_sync_keep_local_title
+s backup/sync backup_sync_keep_toolbar_title
+s backup/sync backup_sync_keep_layouts_title
+s backup/history restore_undo_last_title
+s backup/history restore_undo_ten_minutes_title
+s backup/history restore_undo_hour_title
+s backup/history restore_point_save_title
+s backup/history restore_history_keep_title
+s backup/history restore_history_clear_title
+s backup/contents backup_section_settings_label
+s backup/contents backup_include_secrets_title
+s backup/contents backup_section_dictionary_label
+s backup/contents backup_section_clipboard_label
+s backup/contents backup_section_snippets_label
+s backup/contents backup_section_stickers_label
+s backup/contents backup_section_icons_label
+s backup/contents backup_section_wordlists_label
+s backup/contents backup_section_addons_label
+s backup/contents backup_section_emoji_label
+s sticker_packs import_sticker_pack_new_title
+s sticker_packs import_sticker_pack_import_title
+s sticker_packs import_sticker_editor_title
+s plugins plugins_install_file_title
+s plugins plugin_dev_mode_title
+s privacy privacy_secure_window_title
+s privacy privacy_incognito_apps_title
+s privacy privacy_download_mirror_title
+s privacy privacy_verify_checksums_title
+s automation automation_layout_title
+s automation automation_mode_title
+s automation automation_theme_title
+s automation automation_show_pin_title
+s automation automation_feedback_title
+s automation automation_savers_title
+s automation automation_position_title
+s automation automation_open_tool_title
+s automation automation_incognito_on_title
+s automation automation_incognito_off_title
+s automation automation_words_title
+s automation automation_backup_title
+s automation automation_export_title
+s automation automation_layout_events_title
+s automation automation_type_text_title
+s applock privacy_lock_enabled_title
+s applock privacy_lock_relock_title
+s applock privacy_lock_credential_title
+s applock privacy_lock_shortcut_title
+s datasaver datasaver_manual_title
+s datasaver datasaver_trigger_title
+s datasaver datasaver_link_previews_title
+s datasaver datasaver_dictionary_title
+s datasaver datasaver_photos_title
+s datasaver datasaver_weather_title
+s datasaver datasaver_rates_title
+s datasaver datasaver_addons_title
+s datasaver datasaver_media_title
+s datasaver datasaver_search_title
+s datasaver datasaver_browser_title
+s datasaver datasaver_animated_emoji_title
+s datasaver datasaver_ai_title
+s datasaver datasaver_voice_title
+s datasaver datasaver_grammar_title
+s notifications notify_downloads_title
+s notifications notify_updates_title
+s notifications notify_backup_title
+s notifications notify_controls_title
+s notifications notify_message_icon_title
+s selection_macros selection_macros_every_title
+s selection_macros selection_macros_count_title
+s selection_macros selection_macros_caret_title
+s selection_macros selection_macros_detect_title
+s selection_macros lipi_latin_input_title
+s selection_macros/icons selection_macros_icon_size_title
+s selection_macros/icons selection_macros_ai_icons_title
+s selection_macros text_actions_settings_actions_title
+s selection_macros text_actions_settings_show_translate
+s selection_macros text_actions_settings_show_ask_ai
+s selection_macros text_actions_settings_show_look_up
+s selection_macros text_actions_settings_show_note
+s selection_macros text_actions_settings_translate_title
+s permissions privacy_permissions_mic_title
+s permissions privacy_permissions_camera_title
+s permissions privacy_permissions_contacts_title
+s permissions privacy_permissions_calendar_title
+s permissions privacy_permissions_calendar_write_title
+s permissions privacy_permissions_images_title
+s permissions privacy_permissions_notifications_title
+s permissions privacy_permissions_usage_title
+s permissions privacy_permissions_overlay_title
+s permissions privacy_permissions_accessibility_title
+s permissions privacy_permissions_screen_content_title
+s permissions privacy_permissions_system_buttons_title
+s permissions privacy_permissions_do_not_disturb_title
+s permissions privacy_permissions_split_screen_title
+s permissions privacy_permissions_install_updates_title
+s permissions privacy_permissions_internet_title
+s permissions privacy_permissions_vibrate_title
+s permissions privacy_permissions_biometric_title
+s rows rows_symbol_row_title
+s rows/symbol rows_symbol_row_height_title
+s rows/symbol rows_symbol_row_scroll_title
+s rows rows_recent_words_placement_title
+s rows rows_recent_words_steady_title
+s rows rows_recent_stack_plain_first_title
+s rows rows_clip_write_row_title
+s modes modes_enabled_title
+s mode_edit/{modeId} modes_use_title
+s mode_edit/{modeId} modes_name_label
+s mode_edit/{modeId} modes_icon_title
+s mode_edit/{modeId} modes_emoji_row_title
+s mode_edit/{modeId} modes_symbol_row_title
+s mode_edit/{modeId} modes_autocorrect_title
+s mode_edit/{modeId} modes_autocapitalize_title
+s mode_edit/{modeId} modes_suggestions_title
+s mode_edit/{modeId} modes_layout_title
+s mode_edit/{modeId} modes_start_on_title
+s mode_edit/{modeId} modes_theme_title
+s mode_edit/{modeId} modes_pinned_tools_title
+s mode_edit/{modeId} modes_pinned_behaviour_title
+s mode_edit/{modeId} modes_toolbox_order_title
+s mode_edit/{modeId} modes_symbol_sets_title
+s mode_edit/{modeId} modes_autospace_title
+s mode_edit/{modeId} modes_glide_title
+s mode_edit/{modeId} modes_two_thumb_title
+s mode_edit/{modeId} modes_add_app_title
+s accessibility accessibility_color_vision_title
+s accessibility accessibility_high_contrast_title
+s accessibility accessibility_key_outlines_title
+s accessibility accessibility_bold_labels_title
+s accessibility accessibility_text_size_title
+s accessibility accessibility_theme_effects_title
+s accessibility accessibility_open_folds_title
+s accessibility accessibility_panel_motion_title
+s accessibility accessibility_selection_motion_title
+s accessibility accessibility_language_switch_motion_title
+s accessibility accessibility_tool_result_motion_title
+s accessibility favourites_button_title
+s accessibility picture_pick_apps_title
+s ai_memory toolai_memory_delete_all_title
+s ai semantic_tag_stickers_title
+s ai semantic_delete_title
+s accessibility accessibility_passthrough_service_title
+s accessibility accessibility_debounce_title
+s accessibility accessibility_long_press_title
+s accessibility accessibility_key_size_title
+s accessibility accessibility_haptics_title
+s about about_notes_after_update_title
+s about about_new_settings_title
+s about new_settings_skip_hidden_title
+s about about_licence_title
+s about about_source_title
+s about about_launcher_name_title
+s about about_launcher_shown_title
+s about about_user_guide_title
+s about about_privacy_policy_title
+s about about_report_bug_title
+s about about_email_developer_title
+s about feedback_open_title
+s about feedback_shake_title
+s about feedback_screenshot_title
+s about feedback_telegram_route_title
+s about about_telegram_title
+s about about_follow_title
+s about settings_depth_title
+s about settings_hidden_rows_title
+s about settings_switched_off_rows_title
+s about settings_also_under_title
+s debug_info about_debug_info_title
+s debug_log shell_debug_log_share_title
+s debug_log shell_debug_log_copy_title
+s debug_log shell_debug_log_system_title
+s debug_log shell_debug_log_crash_test_title
+s about about_dictionaries_title
+s about update_row_check_title
+s about update_row_auto_check_title
+s about update_row_prompts_title
+s about update_row_prereleases_title
+s tools tools_colored_icons_title
+s tools tools_gradient_icons_title
+s tools tools_split_panels_title
+s tools tools_swipe_up_float_title
+s tools tools_float_motion_title
+s tools tools_tool_height_title
+s tools tools_height_per_tool_title
+s tools tools_permission_bars_title
+s tools tools_box_hide_title_title
+s tools tools_box_hide_frame_title
+s custom_buttons custombuttons_add_shortcut_title
+s custom_buttons custombuttons_add_screen_title
+s custom_buttons custombuttons_add_setting_title
+s custom_buttons custombuttons_add_page_title
+s custom_buttons custombuttons_add_text_title
+s custom_buttons custombuttons_add_ai_title
+s custom_buttons custombuttons_add_generate_title
+s app_shortcuts app_shortcuts_home_add_title
+s app_shortcuts app_shortcuts_menu_add_title
+s app_shortcuts app_shortcuts_list_group

@@ -61,12 +61,17 @@ app agrees.
 Plenty of places refuse a custom scheme. Most chat apps only make `http` and
 `https` addresses tappable, many Markdown renderers drop anything else, and a
 QR reader usually hands the code to a browser rather than to Android. For
-those, the builder offers a **Web address (https)** spelling, which is this
-page's sibling at `/open/`:
+those, the builder offers a **Short link (https)**, a code of one to three
+characters after the site's name, and the longer **Long web address (https)**,
+which is this page's sibling at `/open/` with the whole address in it:
 
 ```
+https://wmkeyboard.app/A0
 https://wmkeyboard.pages.dev/open/#wmkeyboard://settings/themes
 ```
+
+Both open the same page and the same screen. Send the short one; see
+[Short links](/reference/deep-links/#short-links) for how codes work.
 
 That address is an ordinary web page, so everything treats it as a link. On a
 phone that has WM Keyboard, the page never draws at all: the app claims that
@@ -82,7 +87,7 @@ same check as the settings chips on this site, and shows what fits:
 | The app is installed | One **Open in WM Keyboard** button. You only reach this when Android did not hand the link over itself. |
 | The app is missing | Where to install it, and a **Try to open anyway** button, because version 0.5.8 and earlier also read as missing. |
 | The browser cannot tell, as in Firefox | The **Open in WM Keyboard** button, with the install list one press away. |
-| You are not on Android | A QR code of the web address, to scan with a phone. |
+| You are not on Android | A QR code of the short link, to scan with a phone. **Copy this page** copies the short link too. |
 
 A settings link also shows which version first opens it, such as **Added in
 version 0.5.9**. When no release has it yet, the page says **Not released yet**
@@ -114,8 +119,9 @@ widely, since link shorteners and preview bots drop fragments.
 
 ### When the link opens the app by itself
 
-The app claims `/open` and `/open/` on this site, and nothing else, so reading
-any other page still opens a browser. Android checks the claim when the app is
+The app claims `/open`, everything under `/open/` and `/o/`, and the paths
+that start with a capital letter, which are the short links, on this site,
+and nothing else, so reading any other page still opens a browser. Android checks the claim when the app is
 installed: it fetches the site's `assetlinks.json` and confirms it names the
 app and the key the installed build was signed with. Released, F-Droid and
 debug builds are all named there.
@@ -134,7 +140,7 @@ note, a scanned code, that open the app.
 | You are putting the link in | Use |
 |---|---|
 | A chat message, an email, a note | The plain link. Android turns it into a tap target and opens the app. |
-| A chat app, a README, a forum post, a QR code | The web address at `/open/`, described above. It is the only form everything treats as a link. |
+| A chat app, a README, a forum post, a QR code | The short link, described above. It and the `/open/` web address are the only forms everything treats as a link. |
 | A web page or a README read in Chrome on Android | The `intent://` form. It names the package, so Chrome never asks which app should open it, and it opens the fallback page when the app is not installed. Other browsers do not understand it, so give them the plain link as well. |
 | A terminal with a phone on USB | The `adb` command. |
 | Another app on the same device | The intent extras form, shown for settings links. It is what an explicit intent to the settings activity would carry. |

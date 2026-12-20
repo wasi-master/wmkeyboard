@@ -24,6 +24,7 @@ import {
 import { resolveManifestUrl } from '../store/lib/resolve';
 import { LATEST_RELEASE, SINCE_AWARE, sinceOf, sinceParamFor, withSince } from '../lib/settings-since';
 import { SITE_URL } from '../site.mjs';
+import { shortUrl, type CodeTable } from '../lib/short-links';
 import './link-builder.css';
 
 /* ---------- data that loads on demand ---------- */
@@ -82,6 +83,30 @@ function loadSnapshot(slug: 'official' | 'sounds'): Promise<AddonEntry[]> {
 		: import('../data/addons/sounds.json')
 	).then((m) => ((m.default as { addons?: AddonEntry[] }).addons ?? []));
 	return snapshotPromises[slug]!;
+}
+
+/** The short-link code list, about 100 KB, fetched the first time a link is shown. */
+let codesPromise: Promise<CodeTable> | null = null;
+function loadCodes(): Promise<CodeTable> {
+	codesPromise ??= import('../lib/link-codes').then((m) => m.LINK_CODES);
+	return codesPromise;
+}
+
+/** [link]'s short https address once the code list has loaded, or null. */
+function useShortUrl(link: string, incomplete?: boolean): string | null {
+	const [short, setShort] = useState<string | null>(null);
+	useEffect(() => {
+		setShort(null);
+		if (incomplete) return;
+		let live = true;
+		loadCodes()
+			.then((codes) => live && setShort(shortUrl(link, codes)))
+			.catch(() => {});
+		return () => {
+			live = false;
+		};
+	}, [link, incomplete]);
+	return short;
 }
 
 /* ---------- small pieces ---------- */
@@ -301,6 +326,7 @@ function Output({ link, route, setting, incomplete }: { link: string; route?: st
 	const [showMore, setShowMore] = useState(false);
 	const extras = route !== undefined ? adbExtrasCommand(route, setting ?? '') : null;
 	const intent = intentUrl(link, fallback.trim() || undefined);
+	const short = useShortUrl(link, incomplete);
 
 	return (
 		<section class="lb-output" aria-live="polite">
@@ -327,10 +353,17 @@ function Output({ link, route, setting, incomplete }: { link: string; route?: st
 			{!incomplete && <Explain link={link} />}
 			{showQr && <Qr text={link} />}
 
+			{short && (
+				<Spelling
+					title="Short link (https)"
+					text={short}
+					note="The shortest form, and the one to send. A phone with WM Keyboard opens it in the app; anything else gets a page that offers to open it, or to install the app. Chat apps make it a link where they would leave a wmkeyboard:// address as text."
+				/>
+			)}
 			<Spelling
-				title="Web address (https)"
+				title={short ? 'Long web address (https)' : 'Web address (https)'}
 				text={`${SITE_URL}/open/#${link}`}
-				note="An https page that offers to open the link, and offers to install the app when it is missing. Use it where a custom scheme is not allowed to be a link at all, such as most chat apps and Markdown renderers."
+				note="The same page with the whole address in it, readable by eye. Use it where a custom scheme is not allowed to be a link at all, such as most chat apps and Markdown renderers."
 			/>
 
 			<button type="button" class="lb-disclosure" aria-expanded={showMore} onClick={() => setShowMore((v) => !v)}>

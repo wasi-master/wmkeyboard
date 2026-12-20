@@ -9,7 +9,7 @@ import org.junit.Test
  * reads has to mean the same thing here, or a link works in the browser and
  * dies when the app claims it.
  *
- * Kept in step with `requestedLink()` in `docs/src/pages/open/index.astro`.
+ * Kept in step with `requestedLink()` in `docs/src/components/OpenDoorway.astro`.
  */
 class WebOpenLinkTest {
 

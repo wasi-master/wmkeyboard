@@ -8,7 +8,9 @@ name: Settings links
 #   docs/src/data/settings-since.json  the first release that has each one,
 #                                      dated from the v* tags, with a copy at
 #                                      app/src/main/settings-since.json that
-#                                      the APK bundles.
+#                                      the APK bundles;
+#   app/src/main/link-codes.txt        the short-link code of each one, appended
+#                                      to and never reordered (short-links.ts).
 #
 # Runs on a push to main that can change either, and on every release tag: a
 # tag is what turns this release's "Not released yet" rows into released ones,
@@ -30,6 +32,9 @@ on:
       - 'gradle.properties'
       - 'docs/scripts/extract_settings_links.sh'
       - 'docs/scripts/extract-settings-since.mjs'
+      - 'docs/scripts/extract-link-codes.mjs'
+      - 'docs/src/lib/settings-links.mjs'
+      - 'docs/src/content/docs/**'
       - '.github/workflows/settings-links.yml'
   workflow_dispatch:
 
@@ -85,12 +90,17 @@ jobs:
       - name: Copy the versions for the app
         run: cp docs/src/data/settings-since.json app/src/main/settings-since.json
 
+      # A short-link code for every new screen and row. Append only: a code
+      # that went out in a chat keeps opening what it opened.
+      - name: Give new targets short-link codes
+        run: node docs/scripts/extract-link-codes.mjs
+
       # A push made with the workflow token starts no other workflow, so this
       # commit cannot run this job again. Rebased first because main may have
       # moved during the build.
       - name: Commit the refresh
         run: |
-          git add docs/src/data/settings-links.json docs/src/data/settings-since.json app/src/main/settings-since.json
+          git add docs/src/data/settings-links.json docs/src/data/settings-since.json app/src/main/settings-since.json app/src/main/link-codes.txt
           if git diff --cached --quiet; then
             echo "Already current."
             exit 0

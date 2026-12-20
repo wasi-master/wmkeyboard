@@ -1,0 +1,11 @@
+# Short links (src/lib/short-links.ts). A code on its own has a page of its
+# own at /<code>/ (src/pages/[code].astro); /o/<code> and /open/<code> are the
+# same link and redirect there. A code with arguments after it has no page,
+# so /open/ is served in its place, keeping the address, and reads the code in
+# the browser. Only the first matching rule applies, top to bottom.
+/o/:code       /:code/  301
+/o/:code/      /:code/  301
+/o/*           /open/   200
+/open/:code    /:code/  301
+/open/:code/   /:code/  301
+/open/:code/*  /open/   200

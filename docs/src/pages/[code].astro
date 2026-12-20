@@ -1,0 +1,69 @@
+---
+/**
+ * One page per short-link code: https://wmkeyboard.app/II and its siblings.
+ *
+ * The same doorway card as /open/ (components/OpenDoorway.astro), with the
+ * address baked in and the page titled after what it opens. That title and
+ * description are what a chat app shows when the link is pasted, so a link to
+ * a setting unfurls as that setting rather than as "Open in WM Keyboard".
+ *
+ * Only codes that stand alone get a page: a screen or a row whose route takes
+ * no argument, and the add-ons list. A code with arguments after it
+ * (/o/Ch/en_US) is served the /open/ page by public/_redirects, which reads it
+ * from the code list in the browser. So are /o/II and /open/II, which redirect
+ * here.
+ *
+ * Codes differ by case alone (II, Ii), so the build output does too. Build the
+ * site where file names keep their case: Cloudflare's Linux builders do, and a
+ * Mac's default disk does not, so a local build there may leave one page of
+ * each such pair. The card checks that the path it was served for is its own
+ * code before trusting what is baked into it, so even then a link opens what
+ * it names; only the unfurl text can be the other code's.
+ */
+import OpenDoorway from '../components/OpenDoorway.astro';
+import { LINK_CODES } from '../lib/link-codes';
+import { codeFor, decodeShort } from '../lib/short-links';
+import { explain } from '../lib/deep-links';
+import rows from '../data/settings-links.json';
+
+export function getStaticPaths() {
+	type Row = { title: string; name: string; route: string; screens: string[]; screen: boolean; pattern?: string };
+	const index = rows as Row[];
+	const screenTitle = new Map<string, Row>();
+	for (const row of index) if (row.screen && !screenTitle.has(row.route)) screenTitle.set(row.route, row);
+
+	const where = (screens: string[], title: string) => [...screens, title].join(' › ');
+	const pages = [];
+	for (let i = 0; i < LINK_CODES.keys.length; i++) {
+		const key = LINK_CODES.keys[i]!;
+		if (key === '-' || key.includes('{')) continue;
+		const code = codeFor(i);
+		const decoded = decodeShort([code], '', LINK_CODES);
+		if (!decoded || !('link' in decoded)) continue;
+		const [kind, route, name] = key.split(' ');
+		let title: string;
+		let description: string;
+		if (kind === 's') {
+			const row = index.find((r) => r.name === name && (r.pattern ?? r.route) === route) ?? index.find((r) => r.name === name);
+			title = row?.title ?? name!;
+			description = `Opens ${where(row?.screens ?? [], title)} in WM Keyboard, with the setting flashed.`;
+		} else if (kind === 'r') {
+			const row = screenTitle.get(route!);
+			const x = explain(decoded.link);
+			title = row?.title ?? (x.kind === 'settings' ? x.label : 'WM Keyboard settings');
+			description = `Opens ${where(row?.screens ?? [], title)} in WM Keyboard.`;
+		} else if (key === 'k addons') {
+			title = 'Add-ons';
+			description = 'Opens the add-ons in WM Keyboard: themes, layouts, dictionaries, fonts and more.';
+		} else {
+			continue;
+		}
+		pages.push({ params: { code }, props: { title, description, link: decoded.link, code } });
+	}
+	return pages;
+}
+
+const { title, description, link, code } = Astro.props;
+---
+
+<OpenDoorway title={title} description={description} link={link} code={code} />

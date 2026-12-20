@@ -28,6 +28,7 @@ import java.net.URLEncoder
  * | `…/open/?repo=<url>` | `wmkeyboard://repo?url=<url>` |
  * | `…/open/?repo=<url>&id=<addon>` | `wmkeyboard://addon?repo=<url>&id=<addon>` |
  * | `…/open/?addons` | `wmkeyboard://addons` |
+ * | `…/II`, `…/o/II`, `…/open/II` | a short link; see [ShortLinks] |
  *
  * This only rewrites; it grants nothing. What comes out is a `wmkeyboard://`
  * string that goes through [SettingsDeepLink] and [AddonDeepLink] exactly as a
@@ -35,7 +36,7 @@ import java.net.URLEncoder
  * cover a web address too. An address this cannot read returns null and the
  * link opens nothing, rather than guessing at a screen.
  *
- * Kept in step with `requestedLink()` in `docs/src/pages/open/index.astro`,
+ * Kept in step with `requestedLink()` in `docs/src/components/OpenDoorway.astro`,
  * which reads the same address in the browser. Parsing works on [URI] rather
  * than [Uri] so it is testable off device.
  */
@@ -53,23 +54,39 @@ object WebOpenLink {
     private val HOSTS: Set<String> = Site.HOSTS
 
     /** Convenience for the intent's data. */
-    fun appLink(uri: Uri?): String? = appLink(uri?.toString())
+    fun appLink(uri: Uri?, codes: () -> ShortLinkTable? = { null }): String? = appLink(uri?.toString(), codes)
 
     /**
      * The `wmkeyboard://` address [url] stands for, or null when it is not one
-     * of our `/open/` addresses or names nothing.
+     * of our addresses or names nothing. [codes] is read only for a short link.
      */
-    fun appLink(url: String?): String? {
+    fun appLink(url: String?, codes: () -> ShortLinkTable? = { null }): String? =
+        (open(url, codes) as? ShortLinks.Decoded.Link)?.link
+
+    /**
+     * What [url] opens: an address, [ShortLinks.Decoded.Newer] for a short
+     * link made after this build's code list, or null when it is not ours.
+     */
+    fun open(url: String?, codes: () -> ShortLinkTable?): ShortLinks.Decoded? {
         val text = url?.trim().orEmpty()
         if (text.isEmpty()) return null
         val uri = runCatching { URI(text) }.getOrNull() ?: return null
         if (!uri.scheme.equals("https", ignoreCase = true)) return null
         if (HOSTS.none { uri.host.equals(it, ignoreCase = true) }) return null
-        // "/open" and "/open/" and nothing else. The manifest claims exactly
-        // these two, so a deeper path is not ours to answer.
+        // "/open" and "/open/" carry a whole address. Anything deeper, and a
+        // path that starts with a capital letter, is a short link or nothing:
+        // the manifest claims those and no other page of the site.
         val path = uri.rawPath.orEmpty().trimEnd('/')
-        if (!path.equals(PATH, ignoreCase = true)) return null
+        if (!path.equals(PATH, ignoreCase = true)) {
+            val segments = ShortLinks.segments(uri.rawPath.orEmpty()) ?: return null
+            val table = codes() ?: return null
+            return ShortLinks.decode(segments, uri.rawQuery.orEmpty(), table)
+        }
+        return longForm(text, uri)?.let { ShortLinks.Decoded.Link(it) }
+    }
 
+    /** The address an `/open/` page carries in its fragment or its query. */
+    private fun longForm(text: String, uri: URI): String? {
         // The address rides in the fragment, which never leaves the browser on
         // the web side and rides along in the intent on this one. [URI] hands
         // it back percent-decoded, which is what the page's own reader does.

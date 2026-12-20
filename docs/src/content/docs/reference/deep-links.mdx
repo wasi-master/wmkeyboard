@@ -131,9 +131,12 @@ wmkeyboard://settings/typing/corrections?setting=typing_autocorrect_title
 The quickest way to get a row's link is from the row itself. Turn on
 <SettingsPath path="About / Documentation / Setting links" /> and either touch
 and hold a setting or tap the small link button beside it, depending on the
-option you picked. The app copies the row's web address, the `/open/` form
-described in the [link builder](/reference/link-builder/), with the screen and
-`since=` already filled in. See
+option you picked. The app copies the row's short link, such as
+`https://wmkeyboard.app/II`, described under
+[Short links](#short-links) below. A row newer than the app's own list of
+codes gets the longer `/open/` form from the
+[link builder](/reference/link-builder/) instead, with the screen and `since=`
+filled in. See
 [Copying a link to a setting](/reference/settings/about/#copying-a-link-to-a-setting).
 
 The rows you can address this way are exactly the rows settings search can
@@ -459,12 +462,47 @@ goes nowhere rather than opening a broken screen.
 
 Where a custom scheme cannot be a link at all, such as most chat apps, put
 `https://wmkeyboard.pages.dev/open/#` in front of any of these addresses
-(`https://wmkeyboard.app/open/#` works the same). WM Keyboard claims that page
-on both hosts, so on a phone that has the app installed the link
-opens the screen directly and the page never draws. Without the app, the page
-loads and offers to install it. The
-[link builder](/reference/link-builder/) writes that form for you, and
+(`https://wmkeyboard.app/open/#` works the same), or use its
+[short link](#short-links). WM Keyboard claims both forms on both hosts, so on
+a phone that has the app installed the link opens the screen directly and the
+page never draws. Without the app, the page loads and offers to install it.
+The [link builder](/reference/link-builder/) writes both forms for you, and
 [explains what happens when the claim cannot be verified](/reference/link-builder/#when-the-link-opens-the-app-by-itself).
+
+## Short links
+
+Every screen and setting also has a short web address: a code of one to three
+characters after the site's name.
+
+| Short link | Opens |
+|---|---|
+| `https://wmkeyboard.app/C` | Typing |
+| `https://wmkeyboard.app/A0` | Keyboard themes |
+| `https://wmkeyboard.app/II` | Emoji, with the **Emoji row** setting flashed |
+| `https://wmkeyboard.app/o/Ch/en_US` | The English (US) language page |
+| `https://wmkeyboard.app/o/CC/blockland` | The Blockland addon in the official repository |
+
+A code always starts with a capital letter, and capitals and small letters are
+different characters in it: `II` and `Ii` are two different links. The same
+code also works after `/o/` and after `/open/`, so `https://wmkeyboard.app/o/II`
+and `https://wmkeyboard.app/open/II` open the same setting. A screen whose
+address takes a value, such as one language or one tool, carries it after the
+code, and then the `/o/` part is needed. Any other `wmkeyboard://` address has
+a short link too: it rides whole after a code of its own, still shorter than the
+`/open/#` form.
+
+The codes come from a list that only ever grows at the end, so a short link
+keeps opening the same thing after it has been shared. The link carries no
+`since=`. A copy of the app older than the link's code opens the "needs a newer
+version" prompt, and a copy too old to know short links at all opens the
+`/open/` page in the browser, which works out the version and passes it on. A
+query added to a short link by a chat app or a tracker, such as `?fbclid=`, is
+ignored.
+
+The [link builder](/reference/link-builder/) shows every link's short form, the
+settings chips on this site copy and scan it, and the app copies it from a row
+(see above). Pasted into a chat, a short link to a setting previews with the
+setting's name.
 
 Like settings links, these are reachable from the web: the manifest declares
 a browsable `VIEW` filter for the `addons`, `repo`, and `addon` hosts, so
@@ -634,8 +672,9 @@ addon repository.
   `wmkeyboard://` rather than `https://` App Links, so there's no domain to
   verify and no `assetlinks.json` to depend on: nothing about a link needs a
   real web page to exist on the other end. The one https address the app does
-  claim is `/open/` on this site, which exists only to carry one of these
-  addresses to a phone that cannot be handed a custom scheme.
+  claim is `/open/` on this site and the [short links](#short-links), which
+  exist only to carry one of these addresses to a phone that cannot be handed
+  a custom scheme.
 - **Every link form is browsable.** Settings links, setting links and addon
   links are all declared browsable, so they work from anywhere a link can be
   tapped: a page on this site, a chat message, a support reply, another app.

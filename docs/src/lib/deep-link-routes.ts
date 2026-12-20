@@ -233,6 +233,7 @@ export const ROUTES: RouteSpec[] = [
 	{ pattern: 'clipboard/history', label: 'Clipboard history', group: 'Emoji, clipboard and stickers' },
 	{ pattern: 'clipboard/chips', label: 'Paste chip and codes', group: 'Emoji, clipboard and stickers' },
 	{ pattern: 'clipboard/rules', label: 'Rules and privacy', group: 'Emoji, clipboard and stickers' },
+	{ pattern: 'clipdetects', label: 'Your own detects', group: 'Emoji, clipboard and stickers' },
 	{ pattern: 'phoneformats', label: 'Phone number formats', group: 'Emoji, clipboard and stickers' },
 	{ pattern: 'cliprules', label: 'Copy rules', group: 'Emoji, clipboard and stickers' },
 	{ pattern: 'sticker_packs', label: 'Sticker packs', group: 'Emoji, clipboard and stickers' },
@@ -326,6 +327,15 @@ export const ROUTES: RouteSpec[] = [
 		label: 'One note, open in the editor',
 		group: 'Tools',
 		args: [{ name: 'noteId', hint: 'A note id, or 0 for a new note' }],
+	},
+	{
+		pattern: 'notes/edit/{noteId}/add/{kind}',
+		label: 'One note, adding an attachment',
+		group: 'Tools',
+		args: [
+			{ name: 'noteId', hint: 'A note id, or 0 for a new note' },
+			{ name: 'kind', hint: 'What to add to the note' },
+		],
 	},
 	{ pattern: 'notes/tags', label: 'Note tags', group: 'Tools' },
 	{ pattern: 'notes/trash', label: 'Notes trash', group: 'Tools' },
@@ -471,6 +481,7 @@ export const ROUTES: RouteSpec[] = [
 	{ pattern: 'import_hub', label: 'Import', group: 'Privacy and backup' },
 
 	{ pattern: 'about', label: 'About', group: 'About' },
+	{ pattern: 'about/top_bar', label: 'Top bar buttons', group: 'About' },
 	{ pattern: 'storage', label: 'Storage', group: 'About' },
 	{
 		pattern: 'storage/{category}',
@@ -510,7 +521,8 @@ export const TOOL_NAMES = [
 	'LEAVE_FIELD', 'READ_BACK', 'QUICK_NOTE', 'DEBUG_INFO', 'HOMOPHONES', 'TYPE_CLIPBOARD', 'TODO', 'WM_PASS',
 	'EMOJI_MIX', 'MUSIC_ID', 'SPEED_TEST', 'SCREENSHOT', 'PRIVACY_SHADE', 'CLEAR_FIELD', 'FILES', 'TIMESTAMP',
 	'SYSTEM_BACK', 'SYSTEM_HOME', 'SYSTEM_RECENTS', 'SYSTEM_NOTIFICATIONS', 'SYSTEM_QUICK_SETTINGS',
-	'WM_CHROMA', 'REMOTE', 'PASSWORD_MANAGER', 'SUGGESTION_BAR', 'BROWSER',
+	'WM_CHROMA', 'REMOTE', 'PASSWORD_MANAGER', 'SUGGESTION_BAR', 'BROWSER', 'FOCUS_SWITCH', 'WRITE_CLIP',
+	'DELETE_WORD', 'CLIP_COLLECT', 'DECODE_SELECTION',
 ];
 
 /**
@@ -546,12 +558,12 @@ export const SCRIPT_NAMES = [
 /** `StorageCategories` ids, the accepted values of `storage/{category}`. */
 export const STORAGE_IDS = [
 	'compiled', 'wordlists', 'bundled_dicts', 'emoji_dicts', 'vocab', 'handwriting_models', 'voice_models',
-	'glide_models', 'ai_models', 'punct_model', 'punct', 'neural_phonetic', 'xlit', 'romanized_dictation',
-	'meaning_models', 'sticker_models', 'ocr_packs', 'gif_packs', 'yomichan', 'addon_index', 'language_packs',
-	'help_pictures', 'feature_libraries', 'themes', 'stickers', 'dynamic_stickers', 'icon_packs', 'fonts',
-	'key_sounds', 'plugins', 'learned', 'typing_stats', 'netlog', 'browser', 'clipboard', 'snippets', 'ai_history',
-	'custom_wordlists', 'captures', 'settings_data', 'cache_images', 'cache_media', 'cache_llm', 'cache_addons',
-	'cache_temp', 'logs',
+	'glide_models', 'ai_models', 'next_word_model', 'punct_model', 'punct', 'neural_phonetic', 'xlit',
+	'romanized_dictation', 'meaning_models', 'sticker_models', 'ocr_packs', 'gif_packs', 'yomichan', 'addon_index',
+	'language_packs', 'help_pictures', 'feature_libraries', 'themes', 'stickers', 'dynamic_stickers', 'icon_packs',
+	'fonts', 'key_sounds', 'plugins', 'learned', 'typing_stats', 'netlog', 'browser', 'clipboard', 'snippets',
+	'ai_history', 'custom_wordlists', 'captures', 'settings_data', 'cache_images', 'cache_media', 'cache_llm',
+	'cache_addons', 'cache_temp', 'logs',
 ];
 
 /** The files under app/src/main/assets/licenses/. */
@@ -560,19 +572,21 @@ export const LICENSE_ASSETS = [
 	'bsd-2-clause-smart-turn.txt', 'bsd-2-clause-stroke.txt', 'bsd-3-clause-hanja.txt', 'bsd-3-clause-libwebp.txt',
 	'bsd-3-clause-savoy.txt', 'bsd-3-clause-zueci.txt', 'bsd-3-clause.txt', 'bsd-executorch.txt', 'bsd-jsch.txt',
 	'bsd-opus.txt', 'bsd-rnnoise.txt', 'bsd-zinnia.txt', 'catt-notice.txt', 'cc-by-4.0-bsti.txt',
-	'cc-by-4.0-lshk.txt', 'cc-by-4.0-noto-animated.txt', 'cc-by-4.0-parakeet.txt', 'cc-by-nc-4.0.txt',
-	'cc-by-sa-3.0.txt', 'cc-by-sa-4.0.txt', 'creativeml-openrail-m.txt', 'creativeml-openrail-plus-plus-m.txt',
-	'ct2-third-party.txt', 'divvunspell-third-party.txt', 'futo-swipe-weights.txt', 'gpl-3.0.txt',
-	'harper-third-party.txt', 'jquery-ime.txt', 'jyutping-sources.txt', 'kiwi-notice.txt', 'lgpl-2.1-chewing.txt',
-	'lgpl-2.1-liblouis.txt', 'lgpl-2.1-tegaki.txt', 'lgpl-3.0.txt', 'lipi-third-party.txt', 'mit-banglatlit.txt',
-	'mit-bouncycastle.txt', 'mit-color-themes.txt', 'mit-expressive-keyboard.txt', 'mit-eyo.txt',
-	'mit-fasttext.txt', 'mit-gemoji.txt', 'mit-hazm.txt', 'mit-indicxlit.txt', 'mit-keyman.txt', 'mit-khipro.txt',
-	'mit-llama-cpp.txt', 'mit-moonshine.txt', 'mit-neptype.txt', 'mit-onnxruntime.txt', 'mit-pymini.txt', 'mit-silero-vad.txt',
-	'mit-taesd.txt', 'mit-waifu2x.txt', 'mit-whisper-android.txt', 'mit-whisper-cpp.txt', 'mit-whisper.txt',
-	'mit-wmkeyboard.txt', 'mozc-third-party.txt', 'mpl-1.1.txt', 'mpl-2.0-ayaspell.txt', 'mpl-2.0-hunspell-tr.txt',
-	'mpl-2.0.txt', 'numbat-third-party.txt', 'ofl-1.1-fonts.txt', 'ofl-1.1.txt', 'phonikud-notice.txt',
-	'rime-third-party.txt', 'skottie-third-party.txt', 'unicode-3.0.txt', 'voikko.txt', 'wordlist-sources.txt',
-	'x11-keysymdef.txt',
+	'cc-by-4.0-lshk.txt', 'cc-by-4.0-noto-animated.txt', 'cc-by-4.0-parakeet.txt', 'cc-by-4.0-waxal.txt',
+	'cc-by-nc-4.0.txt', 'cc-by-sa-3.0.txt', 'cc-by-sa-4.0.txt', 'cc0-1.0.txt', 'creativeml-openrail-m.txt',
+	'creativeml-openrail-plus-plus-m.txt', 'ct2-third-party.txt', 'divvunspell-third-party.txt',
+	'funasr-model-license.txt', 'futo-swipe-weights.txt', 'gpl-3.0.txt', 'harper-third-party.txt', 'jquery-ime.txt',
+	'jyutping-sources.txt', 'kiwi-notice.txt', 'lgpl-2.1-chewing.txt', 'lgpl-2.1-liblouis.txt',
+	'lgpl-2.1-tegaki.txt', 'lgpl-3.0.txt', 'lipi-third-party.txt', 'mit-banglatlit.txt', 'mit-bouncycastle.txt',
+	'mit-color-themes.txt', 'mit-expressive-keyboard.txt', 'mit-eyo.txt', 'mit-fasttext.txt', 'mit-gemoji.txt',
+	'mit-hazm.txt', 'mit-holidays.txt', 'mit-indicxlit.txt', 'mit-keyman.txt', 'mit-khipro.txt',
+	'mit-llama-cpp.txt', 'mit-moonshine.txt', 'mit-neptype.txt', 'mit-onnxruntime.txt', 'mit-pymini.txt',
+	'mit-silero-vad.txt', 'mit-taesd.txt', 'mit-waifu2x.txt', 'mit-whisper-android.txt', 'mit-whisper-cpp.txt',
+	'mit-whisper.txt', 'mit-wmkeyboard.txt', 'modified-mit-gpt2.txt', 'moonshine-community-license.txt',
+	'mozc-third-party.txt', 'mpl-1.1.txt', 'mpl-2.0-ayaspell.txt', 'mpl-2.0-hunspell-tr.txt', 'mpl-2.0.txt',
+	'numbat-third-party.txt', 'ofl-1.1-fonts.txt', 'ofl-1.1.txt', 'openmdw-1.1.txt', 'phonikud-notice.txt',
+	'psf-2.0.txt', 'rime-third-party.txt', 'skottie-third-party.txt', 'unicode-3.0.txt', 'voikko.txt',
+	'wordlist-sources.txt', 'x11-keysymdef.txt',
 ];
 
 /** `FLASHLIGHT` → `Flashlight`, `SOUND_HAPTICS` → `Sound haptics`. */
