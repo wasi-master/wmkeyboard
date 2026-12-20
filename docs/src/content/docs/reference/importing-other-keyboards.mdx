@@ -522,6 +522,8 @@ Both of that keyboard's export shapes are read:
 
 A colour that keyboard worked out for itself stays worked out. Its export marks each of the ten as chosen or derived, and a derived one is left unset here so this app derives it in turn. Freezing it in would leave you unable to tell a colour you picked from one that was guessed.
 
+From the *all colours* export the accent comes from the roles that keyboard paints in its accent (the active tool, the selected emoji tab, the clipboard pin, then enter), not from the autocorrect suggestion, which it draws in the suggestion colour. The suggestion text is the full-strength autocorrect word, the other suggestions get the quieter colour, the clipboard pin keeps its colour, and enter's long-press sheet keeps its own colour where it differs from the other popups.
+
 Two colours land on single keys rather than on the board: the spacebar's own background and label, and the shift key's icon colour, all of which become per-key styles you can see and change in the theme editor.
 
 The emoji board's own colours land too. That keyboard's *all colours* mode states seven values this app used to read and then drop: the emoji search field's fill and text, the emoji glyphs, the category tabs, the remove-suggestion icon, the second row of suggestions and the enter key's long-press sheet. Each of them now reaches the surface this keyboard draws the same thing with.
@@ -633,14 +635,15 @@ FUTO paints its keyboard from a handful of its colour roles, and those are the o
 | `keyboard_surface` | The board, and the suggestion strip |
 | `keyboard_container`, `on_keyboard_container` | The letter keys and their labels |
 | `keyboard_container_variant` | The other keys (shift, delete, symbols) |
-| `keyboard_container_pressed` | A pressed key |
+| `keyboard_container_pressed`, `on_keyboard_container_pressed` | A pressed key and its label |
 | `primary`, `on_primary` | The enter key, the accent and the swipe trail |
+| `secondary_container`, `on_secondary_container` | The enter key while held |
 | `keyboard_press` | The long-press popup |
 | `on_background` | The suggestion text |
 | `hintColor` (editor themes only) | The corner hint; otherwise the label colour at half strength, as FUTO draws it |
 | `navigationBarColor` (editor themes only) | The navigation bar |
 
-The other thirty-odd roles colour FUTO's own menus and have nothing to fill here. **Key borders off** becomes the **None** key shape, labels on the bare board. A theme that draws its keys from pictures (below) keeps them with borders off, as FUTO does, and only a key with no picture loses its face. The key roundness becomes the corner radius (FUTO's 9 dp a step), and the label size and a heavy label weight come across from a `theme.txt`. A background picture comes across with its opacity, and a font in the file is installed and used.
+The other thirty-odd roles colour FUTO's own menus and have nothing to fill here. **Key borders off** becomes the **None** key shape, labels on the bare board. A theme that draws its keys from pictures (below) keeps them with borders off, as FUTO does, and only a key with no picture loses its face. The key roundness becomes the corner radius (FUTO's 9 dp a step). The enter key is the rounded pill FUTO always draws, and the space bar looks as it does there: coloured like a letter key with borders on, and with a face and corner of its own with borders off. The label size and the label and hint weights come across from a `theme.txt`; a JSON theme gets FUTO's default weights. A background picture comes across with its opacity, the suggestion bar over it stays see-through at the theme's bar opacity (half, unless it says otherwise), and a font in the file is installed and used.
 
 #### Key pictures and icons
 
@@ -654,7 +657,7 @@ An advanced FUTO theme draws its keys from pictures, picked by `matchrules`: eac
 | `label q`, or a single key whose rule differs from its class | That key's own style, as if set in [Single-key styles](/themes/editor/#single-key-styles) |
 | `icon shift_key`, `icon shift_key_shifted`, `icon delete_key`, `icon enter_key`, `icon action_emoji` | The shift (off and on), delete, enter and emoji icons |
 
-Each picture is cut nine-slice where its asset entry gives a `slicing`: the corners keep the size the theme drew them at (`target_density`), and only the edges and middle stretch, so one frame fits both a letter key and the space bar. A picture's `foreground_tint` becomes the label colour on it, and a `background_tint` other than white is multiplied in. The key colour under a picture is cleared, because FUTO draws the picture instead of the key face.
+Each picture is cut nine-slice where its asset entry gives a `slicing`: the corners keep the size the theme drew them at (`target_density`), and only the edges and middle stretch, so one frame fits both a letter key and the space bar. A picture with no `target_density` is read at 640 dpi, as FUTO reads it. A picture's `foreground_tint` becomes the label colour on it (FUTO's grey `#777777` when it gives none), the hint takes that colour at 80%, and a `background_tint` other than white is multiplied in. The key colour under a picture is cleared, because FUTO draws the picture instead of the key face.
 
 #### Wallpaper colours
 

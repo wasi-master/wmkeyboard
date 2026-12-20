@@ -71,14 +71,15 @@ internal class SnyggMapper(private val style: Stylesheet) {
         val cardLifted = style.base(EL_CARD_LIFTED)
         val sheet = style.base(EL_SHEET)
 
-        val images = buildMap {
-            key?.value(PROP_IMAGE)?.let { path ->
-                FlexTheme.imageBytes(files, path)?.let { put(ASSET_KEY_TEXTURE, it) }
-            }
-            board?.value(PROP_IMAGE)?.let { path ->
-                FlexTheme.imageBytes(files, path)?.let { put(FlexTheme.IMAGE_BACKGROUND, it) }
-            }
-        }
+        val pressedKey = style.base(EL_KEY, PRESSED)
+        val pressedKeyBackground = color(pressedKey, PROP_BACKGROUND)
+        val images = LinkedHashMap<String, ByteArray>()
+        picture(key, ASSET_KEY_TEXTURE, files, images)
+        picture(board, FlexTheme.IMAGE_BACKGROUND, files, images)
+        // The held key's own picture, and the bubble's: fields of their own
+        // here, so a sheet that dresses them keeps them.
+        picture(pressedKey, ASSET_KEY_TEXTURE_PRESSED, files, images)
+        picture(popup, ASSET_POPUP_TEXTURE, files, images)
 
         val theme = ThemeSpec(
             id = id,
@@ -88,7 +89,12 @@ internal class SnyggMapper(private val style: Stylesheet) {
             keyBackground = resolvedKey,
             keyText = textColorOn(key?.value(PROP_FOREGROUND), keySurface, dropped),
             // Left to derive unless the sheet styles the pressed key itself.
-            pressedKeyBackground = color(style.base(EL_KEY, PRESSED), PROP_BACKGROUND),
+            pressedKeyBackground = pressedKeyBackground,
+            // The label on that held face. `key:pressed` states it beside the
+            // fill, and dropping it left a light label on a light held key.
+            pressedKeyText = pressedKey?.value(PROP_FOREGROUND)?.let {
+                pressedLabel(it, composite(pressedKeyBackground ?: resolvedKey, resolvedBoard), dropped)
+            },
             modifierKeyBackground = color(modifier, PROP_BACKGROUND) ?: resolvedKey,
             modifierKeyText = modifier?.value(PROP_FOREGROUND)?.let {
                 textColorOn(it, composite(color(modifier, PROP_BACKGROUND) ?: resolvedKey, resolvedBoard), dropped)
@@ -103,7 +109,10 @@ internal class SnyggMapper(private val style: Stylesheet) {
             keyShadowColor = color(key, PROP_SHADOW_COLOR)?.takeIf { it.isVisible() },
             keyShape = shape ?: KeyShapeKind.ROUNDED,
             keyCornerRadiusDp = radius,
-            boldKeyLabels = key?.value(PROP_FONT_WEIGHT)?.contains(BOLD, ignoreCase = true),
+            boldKeyLabels = snyggBold(key?.value(PROP_FONT_WEIGHT)),
+            // A weight lighter than bold has no switch here, but it is a value
+            // on the font's weight axis, which a theme carries.
+            fontAxes = boardAxes(key, hint),
             // How the key's own picture fits it. Only meaningful beside one, so
             // it is read off the same rule the picture came from.
             keyTextureScale = snyggContentScale(key?.value(PROP_CONTENT_SCALE)),
@@ -173,7 +182,7 @@ internal class SnyggMapper(private val style: Stylesheet) {
             menuShape = shapeName(sheet, dropped),
             accent = accentColor(enter, resolvedBoard),
             gestureTrailColor = trailColor(),
-            keyOverrides = keyOverrides(resolvedKey, resolvedBoard, dropped),
+            keyOverrides = keyOverrides(resolvedKey, resolvedBoard, files, images, dropped),
             // A sheet written in Material You roles is a theme that follows the
             // wallpaper in FlorisBoard, so it follows it here too. The switch
             // stays in the editor for anyone who wants today's colours kept.
@@ -206,9 +215,54 @@ internal class SnyggMapper(private val style: Stylesheet) {
         return ConvertedFont(name = name, fileName = path.substringAfterLast('/'), bytes = bytes)
     }
 
+    /**
+     * The picture [rule] names, put into [images] under [slot]; whether there
+     * was one. A name the archive does not hold puts nothing there.
+     */
+    private fun picture(
+        rule: SnyggRule?,
+        slot: String,
+        files: Map<String, ByteArray>,
+        images: MutableMap<String, ByteArray>,
+    ): Boolean {
+        val bytes = rule?.value(PROP_IMAGE)?.let { FlexTheme.imageBytes(files, it) } ?: return false
+        images[slot] = bytes
+        return true
+    }
+
+    /**
+     * The board's own axis values, from the weights the key and hint rules
+     * name. A hint that says nothing follows the keys, which is what snygg's
+     * inherited `font-weight` does for the hint drawn inside a key.
+     */
+    private fun boardAxes(key: SnyggRule?, hint: SnyggRule?): FontAxesSpec? {
+        val keys = snyggWeightAxes(key?.value(PROP_FONT_WEIGHT))
+        val hintWeight = snyggWeight(hint?.value(PROP_FONT_WEIGHT))
+        // A hint at the regular weight only needs saying when the keys moved
+        // off it; otherwise it is the default and writes nothing.
+        val hints = hintWeight
+            ?.takeIf { it != REGULAR_WEIGHT || keys != null }
+            ?.let { mapOf(WGHT_AXIS to it.toFloat()) }
+        if (keys == null && hints == null) return null
+        return FontAxesSpec(keys = keys.orEmpty(), hints = hints)
+    }
+
     // ---- colour helpers ----
 
     private fun color(rule: SnyggRule?, property: String): Long? = snyggColor(rule?.value(property))
+
+    /**
+     * A held key's label colour, or null to keep the resting one.
+     *
+     * Not [textColorOn]: that one has to answer with *some* colour, and for a
+     * held key the honest fallback is the label the key already had.
+     */
+    private fun pressedLabel(raw: String, background: Long, dropped: MutableSet<FlexUnsupported>): Long? {
+        val scraped = snyggColor(raw)?.takeIf { it.isVisible() } ?: return null
+        if (contrastRatio(composite(scraped, background), background) >= MIN_CONTRAST) return scraped
+        dropped += FlexUnsupported.LOW_CONTRAST_FALLBACK
+        return null
+    }
 
     /**
      * A scraped text colour, unless it would be unreadable where it landed.
@@ -337,41 +391,95 @@ internal class SnyggMapper(private val style: Stylesheet) {
      * agreeing with itself, and the code wins the tie — it is the older form
      * and the one every dialect has written.
      *
-     * Only the resting style of a key is read. A rule carrying a state
-     * (`key[code=10]:pressed`) or another attribute (`key[code=-11][shiftstate=
-     * `caps_lock`]`) describes a moment, not a key — see [Stylesheet.byCode].
+     * Besides the resting style, a key's own `:pressed` rule is its held face
+     * and label (`key[code=10]:pressed`, which FlorisBoard's own themes write
+     * for enter), and a `key-hint` or `key-popup-box` rule naming the same key
+     * is that key's hint and bubble. A rule carrying another attribute
+     * (`key[code=-11][shiftstate=`caps_lock`]`) describes a moment, not a key,
+     * and is left out; see [Stylesheet.byCode].
+     *
+     * A key's own `background-image` is its own picture, carried in [images]
+     * under the slot the theme's single-key pictures travel in.
      */
+    @Suppress("LongParameterList")
     private fun keyOverrides(
         keyBackground: Long,
         board: Long,
+        files: Map<String, ByteArray>,
+        images: MutableMap<String, ByteArray>,
         dropped: MutableSet<FlexUnsupported>,
     ): Map<String, KeyOverride> {
-        val byCode = style.styledCodes(EL_KEY).map { code ->
-            overrideIdFor(code) to style.forCode(EL_KEY, code)
+        val rest = perKey(EL_KEY)
+        val held = perKey(EL_KEY, PRESSED)
+        val hints = perKey(EL_HINT)
+        val popups = perKey(EL_POPUP)
+        val ids = LinkedHashSet<String>().apply {
+            addAll(rest.keys)
+            addAll(held.keys)
+            addAll(hints.keys)
+            addAll(popups.keys)
         }
-        // The v2 way of naming the same keys. Second, so a sheet that writes
-        // both says the same thing twice rather than disagreeing with itself,
-        // and the code — the older, more widely written form — wins a tie.
-        val byOutput = style.styledOutputs(EL_KEY).map { output ->
-            overrideIdForOutput(output) to style.forOutput(EL_KEY, output)
-        }
-        return (byOutput + byCode).mapNotNull { (id, rule) ->
-            if (id == null || rule == null) return@mapNotNull null
+        val out = LinkedHashMap<String, KeyOverride>()
+        for (id in ids) {
+            val rule = rest[id]
+            val pressed = held[id]
             val fill = color(rule, PROP_BACKGROUND)
             val surface = composite(fill ?: keyBackground, board)
+            val pressedFill = color(pressed, PROP_BACKGROUND)
+            // A round enter key among soft rectangles is a whole family of
+            // themes' signature; how round a rounded one is travels with it.
+            val shape = snyggShape(rule?.value(PROP_SHAPE), dropped)
+            val weight = rule?.value(PROP_FONT_WEIGHT)
             val override = KeyOverride(
                 background = fill,
-                text = rule.value(PROP_FOREGROUND)?.let { textColorOn(it, surface, dropped) },
+                pressedBackground = pressedFill,
+                text = rule?.value(PROP_FOREGROUND)?.let { textColorOn(it, surface, dropped) },
+                pressedText = pressed?.value(PROP_FOREGROUND)?.let {
+                    pressedLabel(it, composite(pressedFill ?: fill ?: keyBackground, board), dropped)
+                },
                 border = color(rule, PROP_BORDER_COLOR),
-                labelScale = scaleFrom(rule.value(PROP_FONT_SIZE), DEFAULT_KEY_SP, KEY_OVERRIDE_LABEL_SCALE_RANGE),
-                bold = rule.value(PROP_FONT_WEIGHT)?.contains(BOLD, ignoreCase = true),
-                // A round enter key among soft rectangles is a whole family of
-                // themes' signature, and the one thing a per-key style could
-                // not say until now.
-                shape = snyggShape(rule.value(PROP_SHAPE), dropped)?.first?.name,
+                labelScale = scaleFrom(rule?.value(PROP_FONT_SIZE), DEFAULT_KEY_SP, KEY_OVERRIDE_LABEL_SCALE_RANGE),
+                bold = snyggBold(weight),
+                fontAxes = snyggWeightAxes(weight),
+                shape = shape?.first?.name,
+                cornerRadiusDp = shape?.second?.coerceIn(KEY_OVERRIDE_RADIUS_RANGE),
+                hint = color(hints[id], PROP_FOREGROUND)?.takeIf { it.isVisible() },
+                popupBackground = color(popups[id], PROP_BACKGROUND),
+                popupText = color(popups[id], PROP_FOREGROUND),
             )
-            if (override.isEmpty) null else id to override
-        }.toMap()
+            // Both pictures are tried: `or` would skip the held one.
+            val own = picture(rule, ASSET_KEY_OVERRIDE_TEXTURE_PREFIX + id, files, images)
+            val ownHeld = picture(pressed, ASSET_KEY_OVERRIDE_PRESSED_PREFIX + id, files, images)
+            // An entry with only a picture still has to exist: it is what
+            // `withExtractedImages` writes the picture out against.
+            if (!override.isEmpty || own || ownHeld) out[id] = override
+        }
+        return out
+    }
+
+    /**
+     * Every rule that styles one key of [element] in [state], by the
+     * single-key style id it lands on.
+     *
+     * Outputs first and codes over them, so a sheet that writes both says the
+     * same thing twice rather than disagreeing with itself, and the code (the
+     * older, more widely written form) wins where they differ. Two spellings
+     * of one key (`code=10` and `code=13`) merge rather than one replacing the
+     * other.
+     */
+    private fun perKey(element: String, state: String? = null): Map<String, SnyggRule> {
+        val out = LinkedHashMap<String, SnyggRule>()
+        fun add(id: String?, rule: SnyggRule?) {
+            if (id == null || rule == null) return
+            out[id] = out[id]?.mergedWith(rule) ?: rule
+        }
+        for (output in style.styledOutputs(element, state)) {
+            add(overrideIdForOutput(output), style.forOutput(element, output, state))
+        }
+        for (code in style.styledCodes(element, state)) {
+            add(overrideIdFor(code), style.forCode(element, code, state))
+        }
+        return out
     }
 
     /**
@@ -529,14 +637,14 @@ internal val SNYGG_CONSUMED: Map<String, Set<String>> = mapOf(
         PROP_BORDER_WIDTH, PROP_FONT_WEIGHT, PROP_FONT_SIZE, PROP_IMAGE, PROP_ELEVATION,
         PROP_CONTENT_SCALE,
     ),
-    EL_HINT to setOf(PROP_FOREGROUND, PROP_FONT_SIZE),
+    EL_HINT to setOf(PROP_FOREGROUND, PROP_FONT_SIZE, PROP_FONT_WEIGHT),
     EL_POPUP to setOf(
         PROP_BACKGROUND, PROP_FOREGROUND, PROP_BORDER_COLOR, PROP_BORDER_WIDTH, PROP_SHAPE,
-        PROP_ELEVATION,
+        PROP_ELEVATION, PROP_IMAGE,
     ),
     EL_EMOJI_POPUP to setOf(
         PROP_BACKGROUND, PROP_FOREGROUND, PROP_BORDER_COLOR, PROP_BORDER_WIDTH, PROP_SHAPE,
-        PROP_ELEVATION,
+        PROP_ELEVATION, PROP_IMAGE,
     ),
     EL_TOOLBAR to setOf(PROP_BACKGROUND),
     EL_TOOL to setOf(PROP_BACKGROUND, PROP_FOREGROUND, PROP_SHAPE),
@@ -564,6 +672,51 @@ internal val SNYGG_CONSUMED: Map<String, Set<String>> = mapOf(
 /** Whether this rule sets anything the mapper will actually read. */
 internal fun SnyggRule.lands(): Boolean =
     SNYGG_CONSUMED[element].orEmpty().any { it in properties }
+
+/**
+ * A snygg `font-weight` as the number it names, or null when it names none.
+ *
+ * Snygg takes both the words (`light`, `semi-bold`, `black`) and the numbers
+ * (`300`, `700`). Reading only whether the text said "bold" took `700` for a
+ * regular weight and put the theme's bold labels back to plain.
+ */
+internal fun snyggWeight(raw: String?): Int? {
+    val text = raw?.trim()?.lowercase()?.replace('_', '-')?.replace(' ', '-') ?: return null
+    return when (text) {
+        "thin" -> 100
+        "extra-light" -> 200
+        "light" -> 300
+        "normal" -> 400
+        "medium" -> 500
+        "semi-bold" -> 600
+        "bold" -> 700
+        "extra-bold" -> 800
+        "black" -> 900
+        else -> text.toIntOrNull()?.takeIf { it in 1..MAX_WEIGHT }
+            // A spelling this list does not have, written as some kind of bold.
+            ?: if (text.contains(SnyggMapper.BOLD)) BOLD_WEIGHT_SNYGG else null
+    }
+}
+
+/** Whether a `font-weight` asks for bold labels; null when it says nothing. */
+internal fun snyggBold(raw: String?): Boolean? = snyggWeight(raw)?.let { it >= SEMI_BOLD_WEIGHT }
+
+/**
+ * A `font-weight` below the bold the board switch draws, as a value on the
+ * font's weight axis; null at the regular weight and from semi-bold up, where
+ * the bold switch is the answer. Both at once would draw a bold label a
+ * further step heavier than the theme asked for.
+ */
+internal fun snyggWeightAxes(raw: String?): Map<String, Float>? =
+    snyggWeight(raw)
+        ?.takeIf { it < SEMI_BOLD_WEIGHT && it != REGULAR_WEIGHT }
+        ?.let { mapOf(WGHT_AXIS to it.toFloat()) }
+
+internal const val WGHT_AXIS = "wght"
+internal const val REGULAR_WEIGHT = 400
+private const val SEMI_BOLD_WEIGHT = 600
+private const val BOLD_WEIGHT_SNYGG = 700
+private const val MAX_WEIGHT = 1000
 
 /** Whether a colour will actually show, rather than being fully transparent. */
 internal fun Long.isVisible(): Boolean = ((this ushr 24) and 0xFFL) > 0L

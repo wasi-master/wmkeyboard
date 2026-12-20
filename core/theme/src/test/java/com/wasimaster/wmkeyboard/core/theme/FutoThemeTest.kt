@@ -104,6 +104,89 @@ class FutoThemeTest {
     }
 
     @Test
+    fun heldKeysTakeFutosPressedLabelAndEnterIsAPill() {
+        val text = TOML + "\nsecondary_container = \"#334455\"\non_secondary_container = \"#DDEEFF\"\n"
+        val theme = (FutoTheme.read(mapOf(FutoTheme.TOML_CONFIG to text.toByteArray())) as FutoThemeResult.Converted)
+            .converted.theme
+        // `on_keyboard_container_pressed` is the label under the finger, on
+        // the letters and the function keys alike.
+        assertEquals(0xFFFFFFFFL, theme.pressedKeyText)
+        assertEquals(0xFFFFFFFFL, theme.pressedModifierKeyText)
+        // Enter is a pill at any roundedness worth the name, and turns to the
+        // secondary container when held.
+        val enter = checkNotNull(theme.keyOverrides["ENTER"])
+        assertEquals(KeyShapeKind.PILL.name, enter.shape)
+        assertEquals(0xFF334455L, enter.pressedBackground)
+        assertEquals(0xFFDDEEFFL, theme.pressedEnterKeyText)
+        // With borders the space bar is a letter key in FUTO, not a function key.
+        val space = checkNotNull(theme.keyOverrides["SPACE"])
+        assertEquals(0xFF2A2F3AL, space.background)
+        assertEquals(0x803A404CL, space.pressedBackground)
+    }
+
+    @Test
+    fun withoutBordersEnterAndTheSpaceBarKeepTheirFaces() {
+        val text = TOML.replace("auto_borders = true", "auto_borders = false") + "\nsurface = \"#202020\"\n"
+        val theme = (FutoTheme.read(mapOf(FutoTheme.TOML_CONFIG to text.toByteArray())) as FutoThemeResult.Converted)
+            .converted.theme
+        assertEquals(KeyShapeKind.NONE, theme.keyShape)
+        assertEquals(KeyShapeKind.PILL.name, theme.keyOverrides["ENTER"]?.shape)
+        assertEquals(0xFF8AB4F8L, theme.enterKeyBackground)
+        val space = checkNotNull(theme.keyOverrides["SPACE"])
+        assertEquals(0x803A404CL, space.background)
+        assertEquals(KeyShapeKind.PILL.name, space.shape)
+        assertEquals(0xFF202020L, space.pressedBackground)
+        assertEquals(0xFFF0F0F0L, space.pressedText)
+    }
+
+    @Test
+    fun aSmallRoundednessGivesEnterAndSpaceAMeasuredCorner() {
+        val text = TOML.replace("roundedness = 1.5", "roundedness = 0.1")
+            .replace("auto_borders = true", "auto_borders = false")
+        val theme = (FutoTheme.read(mapOf(FutoTheme.TOML_CONFIG to text.toByteArray())) as FutoThemeResult.Converted)
+            .converted.theme
+        // 128 dp and 48 dp at a roundedness of 0.1.
+        assertEquals(KeyShapeKind.ROUNDED.name, theme.keyOverrides["ENTER"]?.shape)
+        assertEquals(13, theme.keyOverrides["ENTER"]?.cornerRadiusDp)
+        assertEquals(5, theme.keyOverrides["SPACE"]?.cornerRadiusDp)
+    }
+
+    @Test
+    fun overABackgroundPictureTheBarLetsItShow() {
+        val text = TOML.replace(
+            "scale_text = 1.2",
+            "scale_text = 1.2\n\n[options.background]\nimage = \"bg.png\"\naction_bar_opacity = 0.25",
+        )
+        val files = mapOf(FutoTheme.TOML_CONFIG to text.toByteArray(), "bg.png" to byteArrayOf(1, 2, 3))
+        val theme = (FutoTheme.read(files) as FutoThemeResult.Converted).converted.theme
+        assertEquals(0.5f, theme.backgroundImageOpacity)
+        assertEquals(0x40101418L, theme.suggestionBarBackground)
+        // Without a value of its own the bar is FUTO's half.
+        val half = text.replace("action_bar_opacity = 0.25\n", "")
+        val halfTheme = (FutoTheme.read(files + (FutoTheme.TOML_CONFIG to half.toByteArray())) as FutoThemeResult.Converted)
+            .converted.theme
+        assertEquals(0x80101418L, halfTheme.suggestionBarBackground)
+    }
+
+    @Test
+    fun weightsComeAcrossOnTheWeightAxis() {
+        fun theme(options: String) = (
+            FutoTheme.read(
+                mapOf(FutoTheme.TOML_CONFIG to TOML.replace("scale_text = 1.2", "scale_text = 1.2\n$options").toByteArray()),
+            ) as FutoThemeResult.Converted
+            ).converted.theme
+        // FUTO draws a TOML theme's hints at 500 unless it says otherwise.
+        assertEquals(FontAxesSpec(hints = mapOf("wght" to 500f)), theme("").fontAxes)
+        val light = theme("weight_text = 300")
+        assertEquals(FontAxesSpec(keys = mapOf("wght" to 300f), hints = mapOf("wght" to 500f)), light.fontAxes)
+        assertNull(light.boldKeyLabels)
+        val heavy = theme("weight_text = 700")
+        assertEquals(true, heavy.boldKeyLabels)
+        assertEquals(FontAxesSpec(hints = mapOf("wght" to 500f)), heavy.fontAxes)
+        assertNull(theme("weight_hints = 400").fontAxes)
+    }
+
+    @Test
     fun miniTomlReadsTablesArraysAndComments() {
         val doc = MiniToml.parse(
             """

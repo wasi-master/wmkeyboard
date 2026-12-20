@@ -129,9 +129,9 @@ internal class Stylesheet(
         byCode(element, state).filter { code in it.codes }
             .reduceOrNull { acc, rule -> acc.mergedWith(rule) }
 
-    /** Every key code the sheet styles individually, in the order it names them. */
-    fun styledCodes(element: String): List<Int> =
-        byCode(element).flatMap { it.codes }.distinct()
+    /** Every key code the sheet styles individually in [state], in the order it names them. */
+    fun styledCodes(element: String, state: String? = null): List<Int> =
+        byCode(element, state).flatMap { it.codes }.distinct()
 
     /**
      * Rules that style one element by what the key *outputs* and nothing else.
@@ -156,9 +156,9 @@ internal class Stylesheet(
         byOutput(element, state).filter { output in it.outputs }
             .reduceOrNull { acc, rule -> acc.mergedWith(rule) }
 
-    /** Every output the sheet styles individually, in the order it names them. */
-    fun styledOutputs(element: String): List<String> =
-        byOutput(element).flatMap { it.outputs }.distinct()
+    /** Every output the sheet styles individually in [state], in the order it names them. */
+    fun styledOutputs(element: String, state: String? = null): List<String> =
+        byOutput(element, state).flatMap { it.outputs }.distinct()
 
     companion object {
 

@@ -114,6 +114,9 @@ internal class FutoMatchRules(
         }
 
         out.foreground.putAll(borderAssets.mapNotNull { (name, asset) -> asset.foreground?.let { name to it } })
+        // A picture with no entry of its own is drawn with FUTO's defaults,
+        // grey label included.
+        for (rule in borderRules) if (rule.asset !in borderAssets) out.foreground.putIfAbsent(rule.asset, DEFAULT_FOREGROUND)
         icons(out)
         return out
     }
@@ -202,9 +205,13 @@ internal class FutoMatchRules(
                 ?.takeIf { it.size == SLICE_EDGES }
             name to Asset(
                 slicing = slicing,
-                density = (table["target_density"] as? Number)?.toFloat(),
+                // FUTO's defaults where the entry names none: drawn for a
+                // 640 dpi screen, with a grey label.
+                density = (table["target_density"] as? Number)?.toFloat() ?: DEFAULT_DENSITY,
                 background = colour(table["background_tint"] as? String),
-                foreground = colour(table["foreground_tint"] as? String),
+                foreground = (table["foreground_tint"] as? String)?.let(colour) ?: DEFAULT_FOREGROUND.takeIf {
+                    table["foreground_tint"] == null
+                },
             )
         }.toMap()
 
@@ -234,6 +241,10 @@ internal class FutoMatchRules(
 
         private const val SLICE_EDGES = 4
         private const val MDPI = 160f
+
+        /** FUTO's `target_density` and `foreground_tint` when an asset entry leaves them out. */
+        private const val DEFAULT_DENSITY = 640f
+        private const val DEFAULT_FOREGROUND = 0xFF777777L
         private const val OPAQUE_WHITE = 0xFFFFFFFFL
 
         /**

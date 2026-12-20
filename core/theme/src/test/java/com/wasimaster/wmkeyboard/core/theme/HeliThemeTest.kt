@@ -220,6 +220,40 @@ class HeliThemeTest {
     }
 
     @Test
+    fun `the strip's two word colours and the accent come from the roles that mean them`() {
+        // Over there the auto-correction is the word drawn at full strength and
+        // the other suggestions a shade quieter; the accent is what the active
+        // tool, the clipboard pin and the enter key's long-press sheet wear.
+        // The auto-correction used to be read as the accent, and the typed
+        // word as the strip's text.
+        val result = converted(
+            """{"MAIN_BACKGROUND":-16777216,"SUGGESTION_AUTO_CORRECT":-1,
+                "SUGGESTED_WORD":-5592406,"TOOL_BAR_KEY_ENABLED_BACKGROUND":-16738680,
+                "CLIPBOARD_PIN":-16738680,"POPUP_KEYS_BACKGROUND":-13421773,
+                "ACTION_KEY_POPUP_KEYS_BACKGROUND":-16738680}""",
+        )
+        val theme = result.theme
+        assertEquals(0xFFFFFFFF, theme.suggestionText)
+        assertEquals(0xFFAAAAAA, theme.secondarySuggestionText)
+        assertEquals(0xFF009688, theme.accent)
+        assertEquals(0xFF009688, theme.cardButtonIcon)
+        assertEquals(0xFF333333, theme.popupBackground)
+        assertEquals(0xFF009688, theme.keyOverrides["ENTER"]?.popupBackground)
+        assertFalse(HeliUnsupported.UNUSED_COLOURS in result.dropped)
+    }
+
+    @Test
+    fun `one colour for every suggestion stays one colour`() {
+        val theme = converted(
+            """{"MAIN_BACKGROUND":-16777216,"SUGGESTION_AUTO_CORRECT":-1,"SUGGESTED_WORD":-1,
+                "POPUP_KEYS_BACKGROUND":-13421773,"ACTION_KEY_POPUP_KEYS_BACKGROUND":-13421773}""",
+        ).theme
+        assertEquals(0xFFFFFFFF, theme.suggestionText)
+        assertNull(theme.secondarySuggestionText)
+        assertNull(theme.keyOverrides["ENTER"])
+    }
+
+    @Test
     fun `every role the reader knows reaches a field`() {
         // The guard on the gap this batch closed. A role added to the table
         // without a home in one of the lists is a colour read off the user's

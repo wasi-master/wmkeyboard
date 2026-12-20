@@ -100,6 +100,31 @@ class FutoMatchRulesTest {
     }
 
     @Test
+    fun anAssetEntryThatSaysNothingTakesFutosDefaults() {
+        // `functional.png` has no entry: FUTO draws its label in grey.
+        assertEquals(0xFF777777L, read().converted.theme.modifierKeyText)
+        // An entry that names no density was drawn for 640 dpi.
+        val text = GALLERY.replace("target_density = 320\n", "")
+        val action = read(text).converted.theme.textureSlices.getValue(ASSET_KEY_TEXTURE_ENTER)
+        assertEquals(32f, action.widthDp!!, 0.001f)
+    }
+
+    @Test
+    fun aPicturedKeyKeepsThePicturesLabelAndShape() {
+        val theme = read().converted.theme
+        // The hint on a picture is the picture's label colour at 80%.
+        assertEquals(0xCCFBF1C7L, theme.hintText)
+        // Enter wears its picture rather than FUTO's pill, and its label
+        // holds its colour when pressed.
+        assertNull(theme.keyOverrides["ENTER"]?.shape)
+        assertEquals(0xFF282828L, theme.pressedEnterKeyText)
+        assertNull(theme.pressedKeyText)
+        // The space bar's own face gives way to its picture.
+        assertEquals(0L, theme.keyOverrides["SPACE"]?.background)
+        assertNull(theme.keyOverrides["SPACE"]?.pressedBackground)
+    }
+
+    @Test
     fun iconRulesFillTheIconSlots() {
         val images = read().converted.images
         assertArrayEquals(pictures["shift.png"], images[ASSET_KEY_ICON_PREFIX + "key.shift"])

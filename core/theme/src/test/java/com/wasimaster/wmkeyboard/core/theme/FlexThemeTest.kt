@@ -346,6 +346,42 @@ class FlexThemeTest {
     }
 
     @Test
+    fun `a v2 picture written as a uri comes back as bytes, for every surface that names one`() {
+        // Snygg v2 writes ``uri(`flex:/images/bg.png`)``, and looking that whole
+        // text up matched no file: every picture of a v2 theme was lost.
+        val withImages = sheet(
+            """
+            {
+              "window": { "background": "#101014", "background-image": "uri(`flex:/images/bg.png`)" },
+              "key": { "background": "#2C2C34" },
+              "key:pressed": { "background": "#3C3C44", "background-image": "uri(`flex:/images/held.png`)" },
+              "key-popup-box": { "background": "#20202A", "background-image": "uri(`flex:/images/bubble.png`)" },
+              "key[code=10]": { "background-image": "uri(`flex:/images/enter.png`)" },
+              "key[code=10]:pressed": { "background-image": "uri(`flex:/images/enter-held.png`)" }
+            }
+            """,
+        )
+        val result = converted(
+            read(
+                manifest(dayEntry),
+                "stylesheets/day.json" to withImages,
+                "images/bg.png" to ByteArray(32),
+                "images/held.png" to ByteArray(16),
+                "images/bubble.png" to ByteArray(8),
+                "images/enter.png" to ByteArray(12),
+                "images/enter-held.png" to ByteArray(20),
+            ),
+        ).themes[0]
+        assertEquals(32, result.images[FlexTheme.IMAGE_BACKGROUND]?.size)
+        assertEquals(16, result.images[ASSET_KEY_TEXTURE_PRESSED]?.size)
+        assertEquals(8, result.images[ASSET_POPUP_TEXTURE]?.size)
+        assertEquals(12, result.images[ASSET_KEY_OVERRIDE_TEXTURE_PREFIX + "ENTER"]?.size)
+        assertEquals(20, result.images[ASSET_KEY_OVERRIDE_PRESSED_PREFIX + "ENTER"]?.size)
+        // The entry has to exist for the picture to be written out against it.
+        assertNotNull(result.theme.keyOverrides["ENTER"])
+    }
+
+    @Test
     fun `a converted theme survives the codec`() {
         val theme = converted(read(manifest(dayEntry), "stylesheets/day.json" to v2Sheet)).themes[0].theme
         assertEquals(theme, ThemeCodec.decode(ThemeCodec.encode(theme)))

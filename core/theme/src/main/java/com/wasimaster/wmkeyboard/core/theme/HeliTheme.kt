@@ -209,6 +209,12 @@ object HeliTheme {
         val spaceBackground = of(SpaceRoles)
         val spaceText = of(SpaceTextRoles)
         val shiftIcon = of(ShiftRoles)
+        val popupBackground = of(PopupRoles)
+        // The enter key's own long-press sheet, which that keyboard draws in
+        // the accent rather than the popup colour. A single-key popup colour
+        // says exactly that; it is only written where the two differ.
+        val enterPopup = of(EnterPopupRoles)?.takeIf { it != popupBackground }
+        val suggestion = of(SuggestionRoles)
 
         val theme = ThemeSpec(
             id = "",
@@ -225,10 +231,14 @@ object HeliTheme {
             enterKeyText = of(EnterTextRoles)
                 ?: onColorFor(composite(enterBackground ?: key, board)),
             hintText = of(HintRoles)?.takeIf { it.isVisible() },
-            popupBackground = of(PopupRoles),
+            popupBackground = popupBackground,
             popupText = of(PopupTextRoles),
             suggestionBarBackground = of(StripRoles),
-            suggestionText = of(SuggestionRoles),
+            suggestionText = suggestion,
+            // The words beside the auto-correction, which that keyboard draws
+            // a shade quieter than it. Only written when it differs, so a
+            // theme stating one colour for both keeps one.
+            secondarySuggestionText = of(SecondarySuggestionRoles)?.takeIf { it != suggestion },
             secondaryText = of(SecondaryRoles)?.takeIf { it.isVisible() },
             toolbarIcon = of(ToolRoles),
             toolCircleBackground = of(ToolBackgroundRoles),
@@ -242,6 +252,8 @@ object HeliTheme {
             emojiSearchText = of(EmojiSearchTextRoles),
             clipboardChipBackground = of(ClipChipRoles),
             clipboardChipText = of(ClipChipTextRoles),
+            // The pin on a clipboard entry: the icon on a clip card's buttons here.
+            cardButtonIcon = of(CardButtonIconRoles),
             navigationBarBackground = of(NavBarRoles),
             oneHandedPanelIcon = of(OneHandedRoles),
             accent = accent ?: enterBackground ?: onColorFor(board),
@@ -251,6 +263,7 @@ object HeliTheme {
                     put(KEY_SPACE, KeyOverride(background = spaceBackground, text = spaceText))
                 }
                 if (shiftIcon != null) put(KEY_SHIFT, KeyOverride(text = shiftIcon))
+                if (enterPopup != null) put(KEY_ENTER, KeyOverride(popupBackground = enterPopup))
             },
         )
         // A colour the file states that no field here read. Said plainly
@@ -380,9 +393,14 @@ object HeliTheme {
     )
     private val PopupTextRoles = listOf(R_POPUP_KEY_TEXT, R_POPUP_KEY_ICON, R_KEY_PREVIEW_TEXT)
     private val StripRoles = listOf(R_STRIP_BACKGROUND)
+    // The auto-correction is the word that keyboard draws at full strength,
+    // and the colour its own suggestion-text derivation starts from; the
+    // typed and suggested words are drawn a shade quieter than it. Reading
+    // the typed word first put that quieter shade on the primary word here.
     private val SuggestionRoles = listOf(
-        R_SUGGESTION_TYPED_WORD, R_SUGGESTED_WORD, C_SUGGESTION, R_EMOJI_KEY_TEXT,
+        R_SUGGESTION_AUTO_CORRECT, R_SUGGESTION_TYPED_WORD, R_SUGGESTED_WORD, C_SUGGESTION, R_EMOJI_KEY_TEXT,
     )
+    private val SecondarySuggestionRoles = listOf(R_SUGGESTED_WORD)
     private val SecondaryRoles = listOf(
         R_MORE_SUGGESTIONS_HINT, R_SUGGESTION_VALID_WORD, R_EMOJI_CATEGORY,
     )
@@ -409,9 +427,19 @@ object HeliTheme {
     private val EmojiSearchTextRoles = listOf(R_EMOJI_SEARCH_TEXT)
     private val ClipChipRoles = listOf(R_CLIPBOARD_SUGGESTION_BACKGROUND)
     private val ClipChipTextRoles = listOf(R_CLIPBOARD_SUGGESTION_ICON)
+    private val CardButtonIconRoles = listOf(R_CLIPBOARD_PIN)
+    private val EnterPopupRoles = listOf(R_ACTION_KEY_POPUP_KEYS_BACKGROUND)
     private val NavBarRoles = listOf(R_NAVIGATION_BAR)
     private val OneHandedRoles = listOf(R_ONE_HANDED_MODE_BUTTON)
-    private val AccentRoles = listOf(C_ACCENT, R_SUGGESTION_AUTO_CORRECT, R_ACTION_KEY_BACKGROUND)
+    // The all-colours export has no accent of its own. The roles after the
+    // named one are those that keyboard paints in its accent (the active
+    // tool, the chosen emoji tab, the clipboard pin, the enter key). The
+    // auto-correction used to stand in, but over there it is the suggestion
+    // text colour, so the shift tint and glide trail took the strip's text.
+    private val AccentRoles = listOf(
+        C_ACCENT, R_TOOL_BAR_KEY_ENABLED_BACKGROUND, R_EMOJI_CATEGORY_SELECTED, R_CLIPBOARD_PIN,
+        R_ACTION_KEY_BACKGROUND,
+    )
     private val GestureRoles = listOf(R_GESTURE_TRAIL, R_GESTURE_PREVIEW, C_GESTURE)
     private val SpaceRoles = listOf(R_SPACE_BAR_BACKGROUND, C_SPACEBAR)
     private val SpaceTextRoles = listOf(R_SPACE_BAR_TEXT, C_SPACEBAR_TEXT)
@@ -432,12 +460,14 @@ object HeliTheme {
         SecondaryRoles, ToolRoles, ToolBackgroundRoles, ToolActiveRoles, ChipRoles,
         ChipTextRoles, ChipActiveRoles, NavBarRoles, OneHandedRoles, AccentRoles,
         GestureRoles, SpaceRoles, SpaceTextRoles, ShiftRoles, EmojiSearchRoles,
-        EmojiSearchTextRoles, ClipChipRoles, ClipChipTextRoles,
+        EmojiSearchTextRoles, ClipChipRoles, ClipChipTextRoles, SecondarySuggestionRoles,
+        CardButtonIconRoles, EnterPopupRoles,
     ).flatten().toSet()
 
-    /** The [KeyOverride] map keys for the two keys with colours of their own. */
+    /** The [KeyOverride] map keys for the keys with colours of their own. */
     private const val KEY_SPACE = "SPACE"
     private const val KEY_SHIFT = "SHIFT"
+    private const val KEY_ENTER = "ENTER"
 
     private const val DEFAULT_NAME = "Imported theme"
     private const val PAIR_SIZE = 2

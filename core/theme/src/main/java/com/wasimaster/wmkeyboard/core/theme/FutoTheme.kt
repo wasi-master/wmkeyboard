@@ -123,8 +123,13 @@ object FutoTheme {
             textScale = (options["scale_text"] as? Number)?.toFloat(),
             hintScale = (options["scale_hints"] as? Number)?.toFloat(),
             textWeight = (options["weight_text"] as? Number)?.toFloat(),
+            // FUTO draws a TOML theme's hints a step heavier than its labels
+            // unless the file says otherwise.
+            hintWeight = (options["weight_hints"] as? Number)?.toFloat() ?: TOML_HINT_WEIGHT,
             backgroundImage = background?.get("image") as? String,
             backgroundOpacity = (background?.get("opacity") as? Number)?.toFloat() ?: TOML_BACKGROUND_OPACITY,
+            actionBarOpacity = (background?.get("action_bar_opacity") as? Number)?.toFloat()
+                ?: TOML_BACKGROUND_OPACITY,
             font = options.table("font")?.get("font") as? String,
             rules = FutoMatchRules(toml, files) { reader.colour(it) }.takeUnless { it.isEmpty },
             keyPictures = false,
@@ -155,8 +160,10 @@ object FutoTheme {
             textScale = null,
             hintScale = null,
             textWeight = null,
+            hintWeight = null,
             backgroundImage = string("backgroundImage"),
             backgroundOpacity = float("backgroundImageOpacity") ?: 1f,
+            actionBarOpacity = TOML_BACKGROUND_OPACITY,
             font = string("keysFont"),
             rules = null,
             // What the editor's own file says about pictures is not
@@ -182,8 +189,10 @@ object FutoTheme {
         textScale: Float?,
         hintScale: Float?,
         textWeight: Float?,
+        hintWeight: Float?,
         backgroundImage: String?,
         backgroundOpacity: Float,
+        actionBarOpacity: Float,
         font: String?,
         rules: FutoMatchRules?,
         keyPictures: Boolean,
@@ -215,8 +224,37 @@ object FutoTheme {
 
         val images = LinkedHashMap<String, ByteArray>()
         backgroundImage?.let { bytesOf(it, files) }?.let { images[FlexTheme.IMAGE_BACKGROUND] = it }
+        val pictured = images.isNotEmpty()
         val fontFile = font?.let { path ->
             bytesOf(path, files)?.let { ConvertedFont(name ?: DEFAULT_NAME, path.substringAfterLast('/'), it) }
+        }
+        // FUTO's held key: `keyboard_container_pressed` laid over the face, and
+        // `on_keyboard_container_pressed` over the label, for the letters and
+        // the function keys alike.
+        val highlight = role("keyboard_container_pressed")
+        val pressedText = role("on_keyboard_container_pressed")?.let { composite(it, keyText) }?.takeIf { it != keyText }
+        val keyOverrides = LinkedHashMap<String, KeyOverride>()
+        // The enter key is FUTO's one pill, rounded far past the other keys
+        // and drawn whether key borders are on or off; held, it turns to the
+        // secondary container.
+        keyOverrides[FutoMatchRules.ENTER_ID] = cornerOverride(ENTER_CORNER_DP * roundness)
+            .copy(pressedBackground = role("secondary_container"))
+        val surface = role("surface")
+        val onBackground = role("on_background")
+        if (borders) {
+            // With borders, the space bar is a letter key in FUTO, where here it
+            // would take the function keys' colour.
+            if (key != modifier) {
+                keyOverrides[FutoMatchRules.SPACE_ID] = KeyOverride(background = key, pressedBackground = highlight)
+            }
+        } else if (highlight != null) {
+            // Without borders, the space bar keeps a face: the held colour at
+            // rest, rounder than a key, and the surface colour under the finger.
+            keyOverrides[FutoMatchRules.SPACE_ID] = cornerOverride(SPACE_CORNER_DP * roundness).copy(
+                background = highlight,
+                pressedBackground = surface?.takeUnless { it.isTranslucent() },
+                pressedText = onBackground?.let { composite(it, keyText) },
+            )
         }
 
         val plain = ThemeSpec(
@@ -230,14 +268,23 @@ object FutoTheme {
             modifierKeyText = keyText,
             enterKeyBackground = enter,
             enterKeyText = role("on_primary") ?: onColorFor(composite(enter, board)),
-            pressedKeyBackground = role("keyboard_container_pressed"),
+            pressedKeyBackground = highlight,
+            pressedKeyText = pressedText,
+            pressedModifierKeyText = pressedText,
+            pressedEnterKeyText = role("on_secondary_container"),
             // FUTO draws the hint letters in the label colour at half strength.
             hintText = colour(hint) ?: halfAlpha(keyText),
             accent = primary ?: onColorFor(board),
             gestureTrailColor = primary,
             popupBackground = role("keyboard_press"),
             popupText = role("on_keyboard_container"),
-            suggestionBarBackground = if (borders) board else role("keyboard_surface_dim") ?: board,
+            // Over a background picture FUTO lets the picture show through the
+            // bar, at `action_bar_opacity`.
+            suggestionBarBackground = when {
+                pictured -> (role("keyboard_surface") ?: board).withAlphaFraction(actionBarOpacity)
+                borders -> board
+                else -> role("keyboard_surface_dim") ?: board
+            },
             suggestionText = role("on_background"),
             navigationBarBackground = colour(navigationBar),
             keyShape = if (borders) faceShape else KeyShapeKind.NONE,
@@ -245,19 +292,21 @@ object FutoTheme {
             fontScale = textScale?.takeIf { it != 1f && it in SCALE_RANGE },
             hintFontScale = hintScale?.takeIf { it != 1f && it in SCALE_RANGE },
             boldKeyLabels = textWeight?.takeIf { it >= BOLD_WEIGHT }?.let { true },
-            backgroundImageOpacity = if (images.isEmpty()) 1f else backgroundOpacity.coerceIn(0f, 1f),
+            fontAxes = fontAxes(textWeight, hintWeight),
+            backgroundImageOpacity = if (pictured) backgroundOpacity.coerceIn(0f, 1f) else 1f,
+            keyOverrides = keyOverrides,
         )
         // The pictures lay over the colours, so they go on last. FUTO draws a
         // matchrules picture whether `auto_borders` is on or off: the setting
         // only decides whether a key with no picture gets FUTO's own face
         // (FUTO's windows95 gallery theme is borders-off and all pictures).
-        val pictured = if (rules != null) {
+        val laid = if (rules != null) {
             val faceless = if (borders) null else faceShape to faceRadius
             withPictures(plain, rules, images, faceless).also { dropped += rules.dropped }
         } else {
             plain
         }
-        val theme = pictured.copy(
+        val theme = laid.copy(
             followWallpaper = colours.recorded.isNotEmpty(),
             wallpaperRoles = colours.recorded.toMap(),
         )
@@ -267,6 +316,34 @@ object FutoTheme {
             author = author?.takeIf { it.isNotBlank() && it != "Anonymous" }.orEmpty(),
             dropped = dropped.toList(),
         )
+    }
+
+    /**
+     * The weights FUTO draws labels and hints at, as values on the font's
+     * weight axis. Semi-bold and up is the bold switch instead, which the
+     * caller sets: both at once would draw a step heavier than asked.
+     */
+    private fun fontAxes(textWeight: Float?, hintWeight: Float?): FontAxesSpec? {
+        val keys = textWeight
+            ?.takeIf { it < BOLD_WEIGHT && it != FUTO_REGULAR_WEIGHT && it > 0f }
+            ?.let { mapOf(WGHT_AXIS to it) }
+            .orEmpty()
+        // A hint at the regular weight only needs saying when the labels moved off it.
+        val hints = hintWeight
+            ?.takeIf { it > 0f && (it != FUTO_REGULAR_WEIGHT || keys.isNotEmpty()) }
+            ?.let { mapOf(WGHT_AXIS to it) }
+        if (keys.isEmpty() && hints == null) return null
+        return FontAxesSpec(keys = keys, hints = hints)
+    }
+
+    /** A single-key style with FUTO's corner of [radiusDp]: a pill once it passes what a corner here can be. */
+    private fun cornerOverride(radiusDp: Float): KeyOverride {
+        val radius = radiusDp.roundToInt()
+        return when {
+            radius <= 0 -> KeyOverride(shape = KeyShapeKind.SHARP.name)
+            radius > KEY_OVERRIDE_RADIUS_RANGE.last -> KeyOverride(shape = KeyShapeKind.PILL.name)
+            else -> KeyOverride(shape = KeyShapeKind.ROUNDED.name, cornerRadiusDp = radius)
+        }
     }
 
     /**
@@ -312,7 +389,9 @@ object FutoTheme {
         val bare = faceless != null
         val keyFace = if (normal != null || bare) CLEAR else theme.keyBackground
         val modifierFace = if (modifier != null || bare) CLEAR else theme.modifierKeyBackground
-        val enterFace = if (enter != null || bare) CLEAR else theme.enterKeyBackground
+        // FUTO's enter key keeps its face with borders off; only a picture
+        // stands in for it.
+        val enterFace = if (enter != null) CLEAR else theme.enterKeyBackground
 
         val overrides = LinkedHashMap(theme.keyOverrides)
         fun edit(id: String, change: (KeyOverride) -> KeyOverride) {
@@ -335,8 +414,20 @@ object FutoTheme {
                 ProbeKind.ENTER -> enterFace to enterText
                 else -> modifierFace to modifierText
             }
-            if (face != CLEAR) edit(probe.id) { it.copy(background = CLEAR) }
+            val styled = overrides[probe.id]
+            if (face != CLEAR || styled?.background != null) edit(probe.id) { it.copy(background = CLEAR) }
+            // FUTO draws a picture in place of the face, so the enter key's
+            // pill and the space bar's rounder face give way to it, and the
+            // label keeps the picture's colour when held.
+            if (styled?.shape != null || styled?.pressedBackground != null || styled?.pressedText != null) {
+                edit(probe.id) { it.copy(shape = null, cornerRadiusDp = null, pressedBackground = null, pressedText = null) }
+            }
             fg(shown)?.takeIf { it != text }?.let { colour -> edit(probe.id) { it.copy(text = colour) } }
+        }
+        // An entry left with nothing to say and no picture to carry goes.
+        overrides.entries.removeAll { (id, style) ->
+            style.isEmpty && (ASSET_KEY_OVERRIDE_TEXTURE_PREFIX + id) !in images &&
+                (ASSET_KEY_OVERRIDE_PRESSED_PREFIX + id) !in images
         }
 
         for ((slot, name) in laid.icons) {
@@ -350,8 +441,14 @@ object FutoTheme {
             modifierKeyText = modifierText,
             enterKeyBackground = enterFace,
             enterKeyText = enterText,
-            // The hint follows the label onto the picture, at FUTO's half strength.
-            hintText = if (theme.hintText == halfAlpha(theme.keyText)) halfAlpha(keyText) else theme.hintText,
+            // FUTO draws the hint on a picture in the picture's label colour at
+            // 80%; with no picture on the letters it follows their label at half.
+            hintText = fg(normal)?.let { it.withAlphaFraction(PICTURE_HINT_ALPHA * it.alphaFraction()) }
+                ?: if (theme.hintText == halfAlpha(theme.keyText)) halfAlpha(keyText) else theme.hintText,
+            // A pictured key's label is the picture's colour, held or not.
+            pressedKeyText = if (normal != null) null else theme.pressedKeyText,
+            pressedModifierKeyText = if (modifier != null) null else theme.pressedModifierKeyText,
+            pressedEnterKeyText = if (enter != null) enterText else theme.pressedEnterKeyText,
             keyShape = faceless?.first ?: theme.keyShape,
             keyCornerRadiusDp = if (faceless != null) faceless.second else theme.keyCornerRadiusDp,
             // The key preview kept the key's colour before the face went clear.
@@ -451,6 +548,19 @@ object FutoTheme {
 
     /** FUTO's key corner at a roundedness of 1. */
     private const val FUTO_CORNER_DP = 9f
+
+    /** FUTO's enter key corner at a roundedness of 1: a pill on any key. */
+    private const val ENTER_CORNER_DP = 128f
+
+    /** FUTO's space bar corner at a roundedness of 1, with key borders off. */
+    private const val SPACE_CORNER_DP = 48f
+
+    /** FUTO's weights when a TOML theme names none. */
+    private const val FUTO_REGULAR_WEIGHT = 400f
+    private const val TOML_HINT_WEIGHT = 500f
+
+    /** How strongly FUTO draws the hint on a pictured key: the picture's label colour at 80%. */
+    private const val PICTURE_HINT_ALPHA = 0.8f
     private const val SHARP_ROUNDNESS = 0.05f
     private const val BOLD_WEIGHT = 600f
     private val SCALE_RANGE = 0.5f..2f

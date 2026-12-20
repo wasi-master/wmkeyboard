@@ -20,9 +20,10 @@ import java.util.zip.ZipInputStream
  *
  * Snygg styles a much larger set of elements than [ThemeSpec] has fields for,
  * and styles them per element, per corner and per state. What lands is the
- * colour: board, keys, the enter key, the pressed state, popups, borders. What
- * does not is geometry beyond a single corner radius, per-element spacing,
- * elevation, and every element this keyboard does not have. [Converted] carries
+ * colour (board, keys, the enter key, the pressed state, popups, borders), each
+ * key's own style at rest and held, elevation, the pictures and the weights.
+ * What does not is geometry beyond a single corner radius, per-element spacing,
+ * and every element this keyboard does not have. [Converted] carries
  * the count of rules used against the count read, so the import can put a real
  * number in front of the user instead of implying the theme came across whole.
  *
@@ -252,9 +253,32 @@ object FlexTheme {
     internal fun JsonObject.boolean(key: String): Boolean? =
         (this[key] as? JsonPrimitive)?.content?.toBooleanStrictOrNull()
 
-    /** Image bytes worth carrying, so a stylesheet cannot name a 4 MB icon. */
+    /**
+     * Image bytes worth carrying, so a stylesheet cannot name a 4 MB icon.
+     *
+     * [path] is the property's value as the sheet wrote it. Snygg v2 writes a
+     * picture as ``uri(`flex:/images/bg.png`)``, and looking that whole text up
+     * matched no entry: every v2 theme's pictures were left behind.
+     */
     internal fun imageBytes(files: Map<String, ByteArray>, path: String): ByteArray? =
-        lookUp(files, path)?.takeIf { it.isNotEmpty() && it.size <= MAX_IMAGE_BYTES }
+        lookUp(files, archivePath(path))?.takeIf { it.isNotEmpty() && it.size <= MAX_IMAGE_BYTES }
+
+    /**
+     * The archive path inside a snygg `uri(…)` value, or the value itself when
+     * it is a bare path, as older sheets and hand-written ones give it.
+     */
+    internal fun archivePath(raw: String): String {
+        val text = raw.trim()
+        val inner = if (text.startsWith(URI_FUNCTION, ignoreCase = true)) {
+            text.substring(URI_FUNCTION.length).substringBeforeLast(')')
+        } else {
+            text
+        }
+        return inner.trim().trim('`', '\'', '"').removePrefix(FLEX_SCHEME).trimStart('/')
+    }
+
+    private const val URI_FUNCTION = "uri("
+    private const val FLEX_SCHEME = "flex:"
 }
 
 /** What reading a `.flex` produced. */

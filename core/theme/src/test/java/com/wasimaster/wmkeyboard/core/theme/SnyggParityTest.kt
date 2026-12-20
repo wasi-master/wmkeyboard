@@ -87,6 +87,79 @@ class SnyggParityTest {
     }
 
     /**
+     * The held look of the board and of one key: FlorisBoard's own themes write
+     * `key:pressed` with a label colour and `key[code=10]:pressed` for enter.
+     * Only the board's pressed fill used to come across.
+     */
+    @Test
+    fun `held keys keep their labels, and each key its own held look, hint, bubble and corner`() {
+        val t = theme(
+            """
+            {
+              "window": { "background": "#101014" },
+              "key": { "background": "#2C2C34", "foreground": "#FFFFFF" },
+              "key:pressed": { "background": "#E0E0E0", "foreground": "#101014" },
+              "key[code=10]": { "background": "#4CAF50", "shape": "rounded-corner(12dp)" },
+              "key[code=10]:pressed": { "background": "#1B5E20", "foreground": "#FFFFFF" },
+              "key-hint[code=10]": { "foreground": "#FF0000" },
+              "key-popup-box[code=10]": { "background": "#123456", "foreground": "#ABCDEF" },
+              "key[code=32]:pressed": { "background": "#808080" }
+            }
+            """,
+        )
+        assertEquals(0xFFE0E0E0, t.pressedKeyBackground)
+        assertEquals(0xFF101014, t.pressedKeyText)
+        val enter = checkNotNull(t.keyOverrides["ENTER"])
+        assertEquals(0xFF4CAF50, enter.background)
+        assertEquals(0xFF1B5E20, enter.pressedBackground)
+        assertEquals(0xFFFFFFFF, enter.pressedText)
+        assertEquals(KeyShapeKind.ROUNDED.name, enter.shape)
+        assertEquals(12, enter.cornerRadiusDp)
+        assertEquals(0xFFFF0000, enter.hint)
+        assertEquals(0xFF123456, enter.popupBackground)
+        assertEquals(0xFFABCDEF, enter.popupText)
+        // A key styled only when held still gets its entry.
+        assertEquals(0xFF808080, t.keyOverrides["SPACE"]?.pressedBackground)
+        assertNull(t.keyOverrides["SPACE"]?.background)
+    }
+
+    /**
+     * Snygg names weights as words or as numbers. `700` used to read as not
+     * bold, and every weight lighter than regular was dropped.
+     */
+    @Test
+    fun `font weights come across as numbers and words`() {
+        val bold = theme(
+            """
+            {
+              "window": { "background": "#101014" },
+              "key": { "background": "#2C2C34", "foreground": "#FFFFFF", "font-weight": "700" },
+              "key[code=32]": { "font-weight": "light" },
+              "key[code=-11]": { "font-weight": "semi-bold" }
+            }
+            """,
+        )
+        assertEquals(true, bold.boldKeyLabels)
+        assertNull(bold.fontAxes)
+        assertEquals(false, bold.keyOverrides["SPACE"]?.bold)
+        assertEquals(mapOf("wght" to 300f), bold.keyOverrides["SPACE"]?.fontAxes)
+        assertEquals(true, bold.keyOverrides["SHIFT"]?.bold)
+        assertNull(bold.keyOverrides["SHIFT"]?.fontAxes)
+
+        val light = theme(
+            """
+            {
+              "window": { "background": "#101014" },
+              "key": { "background": "#2C2C34", "foreground": "#FFFFFF", "font-weight": "300" },
+              "key-hint": { "foreground": "#AAAAAA", "font-weight": "normal" }
+            }
+            """,
+        )
+        assertEquals(false, light.boldKeyLabels)
+        assertEquals(FontAxesSpec(keys = mapOf("wght" to 300f), hints = mapOf("wght" to 400f)), light.fontAxes)
+    }
+
+    /**
      * A second bracket narrows a rule to a situation. `shiftstate=caps_lock`
      * describes the board with caps lock on, and painting it on the resting
      * shift key is a colour the theme never asked for there.
