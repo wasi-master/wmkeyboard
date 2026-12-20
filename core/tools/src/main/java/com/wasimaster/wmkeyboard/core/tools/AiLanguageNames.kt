@@ -34,6 +34,17 @@ object AiLanguageNames {
         return if (notes.isEmpty()) shown else "$shown (${notes.joinToString(", ")})"
     }
 
+    /**
+     * Words that tell [name] apart from the language a model writes instead,
+     * for the last line of an on-device translation, or null. Tigrinya and
+     * Amharic share the script and much of the look, so the line names the
+     * everyday words that differ: "is", "there is" and "how".
+     */
+    fun tellApart(name: String): String? = when (codeOf(name.trim())) {
+        "ti" -> "Tigrinya writes እዩ, ኣሎ and ከመይ where Amharic writes ነው, አለ and እንዴት."
+        else -> null
+    }
+
     private fun codeOf(name: String): String? {
         PINNED.entries.firstOrNull { (code, pinned) ->
             code.equals(name, ignoreCase = true) || pinned.english.equals(name, ignoreCase = true)

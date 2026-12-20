@@ -68,7 +68,11 @@ class AiPromptsTest {
         assertTrue(input.contains("<input>\ncan you help me with this\n</input>"))
         assertTrue(input.endsWith("Do not translate it."))
         val translate = BuiltInAiActions.byId(BuiltInAiActions.TRANSLATE_ID)!!
-        assertTrue(AiPrompts.onDeviceInput(translate, "French", "", "x").endsWith("</input>"))
+        assertTrue(AiPrompts.onDeviceInput(translate, "English", "", "x").endsWith("</input>\n\nWrite the translation in English only."))
+        // The target again as the last line, with the words that set Tigrinya apart from Amharic.
+        val tigrinya = AiPrompts.onDeviceInput(translate, "Tigrinya", "", "x")
+        assertTrue(tigrinya.contains("Write the translation in Tigrinya (ትግርኛ, Ethiopic script, not Amharic) only."))
+        assertTrue(tigrinya.endsWith("እንዴት."))
         val custom = BuiltInAiActions.byId(BuiltInAiActions.CUSTOM_ID)!!
         assertTrue(AiPrompts.onDeviceInput(custom, "French", "make it rhyme", "x").startsWith("Task: make it rhyme"))
         val raw = fix.copy(rawPrompt = true)
