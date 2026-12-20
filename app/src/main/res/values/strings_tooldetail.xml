@@ -361,6 +361,7 @@
     <string name="tooldetail_dictionary_offline_available">%1$s download, %2$s</string>
     <string name="tooldetail_dictionary_offline_installed">On this device, %1$s, %2$s</string>
     <string name="tooldetail_dictionary_offline_outdated">On this device, %1$s. A newer version is out: download it to replace this one</string>
+    <string name="tooldetail_dictionary_offline_outdated_import">On this device, %1$s. A newer version is out, but this app has no internet access: under Import a dictionary below, tap Get the files, fetch the pack in a browser, then tap Import to replace this one</string>
     <string name="tooldetail_dictionary_offline_update_desc">Update %1$s</string>
     <string name="tooldetail_dictionary_offline_downloading">Downloading, %1$s of %2$s</string>
     <string name="tooldetail_dictionary_offline_queued">Waiting for the other download</string>

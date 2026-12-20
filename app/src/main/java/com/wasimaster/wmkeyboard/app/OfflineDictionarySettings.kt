@@ -125,8 +125,13 @@ private fun OfflineDictionaryRow(
     val busy = status is Status.Downloading || status == Status.Queued
     val subtitle = when (status) {
         // An older build of the pack (#1085: Wiktionary grew from its common words to all of them).
+        // Without the internet permission (the offline build, or Network switched off for the app)
+        // there is no download button, so the row points at the import below instead (#1085).
         is Status.Downloaded -> if (status.outdated) {
-            stringResource(R.string.tooldetail_dictionary_offline_outdated, formatBytes(status.sizeBytes))
+            stringResource(
+                if (canDownload) R.string.tooldetail_dictionary_offline_outdated else R.string.tooldetail_dictionary_offline_outdated_import,
+                formatBytes(status.sizeBytes),
+            )
         } else {
             stringResource(R.string.tooldetail_dictionary_offline_installed, formatBytes(status.sizeBytes), pack.license)
         }
@@ -187,6 +192,8 @@ private fun OfflineDictionaryRow(
                 }
             },
             modifier = Modifier.padding(horizontal = 4.dp),
+            // A tap anywhere on an outdated row updates it: the small icon beside Delete was easy to miss.
+            onClick = if (status is Status.Downloaded && status.outdated && canDownload) onDownload else null,
         )
         if (status is Status.Downloading) {
             LinearProgressIndicator(
