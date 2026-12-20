@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -240,6 +241,10 @@ internal fun FloatingAppletFrame(
     onOpenInKeyboard: () -> Unit,
 ) {
     val panel = box.panel ?: return
+    // The tool's own remembered state (the calculator's page, say) outlives a
+    // tuck or a roll-up, which take the panel out of the composition: without
+    // this the calculator came back from its tab on its first page (Telegram 17630).
+    val saved = rememberSaveableStateHolder()
     KeyboardThemeProvider(state.settings) {
         val tuckedLeft = box.tuckedLeft
         if (tuckedLeft != null) {
@@ -396,7 +401,9 @@ internal fun FloatingAppletFrame(
                             LocalSelectionOverlay provides selectionOverlay,
                             LocalSelectionTools provides selectionTools,
                         ) {
-                            AppletPanel(panel, state, callbacks, onClose)
+                            saved.SaveableStateProvider(panel.name) {
+                                AppletPanel(panel, state, callbacks, onClose)
+                            }
                         }
                         // Last, over the tool; it takes no touch but its handles' and bar's.
                         SelectionOverlay(selectionOverlay, Modifier.matchParentSize())
