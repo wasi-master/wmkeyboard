@@ -156,6 +156,23 @@ private val TuckedSize = 26.dp
 private val TuckedOverlap = 12.dp
 
 /**
+ * Whether [TuckedClipsStack] has a clip to draw for [state]: the same tests it
+ * makes, for the bar deciding whether to fold the strip away under the tools
+ * row while the stack is the strip's only content (Telegram).
+ */
+@Composable
+internal fun tuckedClipsShown(state: KeyboardUiState): Boolean {
+    val tucked = LocalTuckedClips.current ?: return false
+    if (!state.settings.clipboard.tuckExpiredChip || !state.settings.clipboard.suggestRecent) return false
+    val locked by ToolLock.closed.collectAsState()
+    if (ToolbarTool.CLIPBOARD in locked) return false
+    val showing = state.clipboardSuggestion?.id
+    return tucked.items.any { clip ->
+        clip.id != showing && !clip.sensitive && state.clipboardItems.any { it.id == clip.id }
+    }
+}
+
+/**
  * The tucked clips (#1565), at the strip's end: a small stack of circles, one
  * per clip, each with its kind's icon and colour, the newest on top at the
  * right. A tap brings back the one under the finger. Slid along, the stack
@@ -163,6 +180,11 @@ private val TuckedOverlap = 12.dp
  * holds, and closes it again as the finger moves on to the next; letting go
  * brings back the one that is open. Nothing is drawn while the stack is empty
  * or the setting is off, and only clips still in the history are offered.
+ *
+ * Drawn at the end of the toolbar too, while the toolbar holds the strip's
+ * row with no panel open (Telegram): at rest the tools take that row, and a
+ * stack drawn only on the strip was never seen there, so "Straight away"
+ * left a copy with no chip anywhere.
  */
 @Composable
 internal fun TuckedClipsStack(state: KeyboardUiState) {

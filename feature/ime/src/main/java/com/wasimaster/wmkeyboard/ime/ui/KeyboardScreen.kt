@@ -5116,10 +5116,12 @@ private fun TopBar(
     // before handing its row to the tools, so a space between two words does
     // not fold and unfold it. Compact dictation keeps it: that bar is the
     // session's only status.
+    // Nor while tucked paste chips wait at its end: folded, they had no row.
+    val tuckedWaiting = tuckedClipsShown(state)
     val stripFolded = state.settings.toolbarBehavior.stripOnlyWithWords &&
         state.settings.toolbarBehavior.showStrip && placement == ToolbarPlacement.ALWAYS_ROW &&
         state.settings.toolbarBehavior.enabled && !hasSuggestions && emptySettled &&
-        !state.voiceStripShown() && !stripForced
+        !state.voiceStripShown() && !stripForced && !tuckedWaiting
     // With the arrow off (#970), a swipe up anywhere on the strip brings the
     // pinned tools and a swipe down anywhere on them puts them away, so the
     // arrow can go without a toolbox button taking its place at one end and
@@ -5474,6 +5476,9 @@ private fun TopBar(
                     }
                 }
             }
+            // The tucked paste chips (Telegram): at rest the tools hold the
+            // strip's row, and drawn on the strip alone they were never seen.
+            if (state.panel == PanelMode.NONE) TuckedClipsStack(state)
         } else {
             // The candidate surface, as a lambda of its own. It is most of the
             // bar, and written straight into the row it made the row's lambda
