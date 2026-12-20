@@ -118,10 +118,10 @@ Off by default, because these tools are for getting text out fast. Reduce motion
     <string name="picture_pick_unusable">That app sent nothing the keyboard can read. Try another app.</string>
 
     <!-- Favourite settings (#898): screens and rows the user pins, listed by
-         the star button in every settings screen's top bar. -->
+         the favourites button in every settings screen's top bar. -->
     <string name="favourites_button_title">Favourites button</string>
-    <string name="favourites_button_subtitle">A star at the top of every settings screen that lists your favourite settings</string>
-    <string name="favourites_button_info">Tap the star at the top of any settings screen to see your favourites, and tap one to go there. In the list, Add this screen pins the screen you are on. To pin one setting, touch and hold it and choose Add to favourites.\n\nThe star is filled on a screen that is already a favourite. Turn this off if you don\'t want the button. Your favourites are kept and come back when you turn it on again.</string>
+    <string name="favourites_button_subtitle">A button at the top of every settings screen that lists your favourite settings</string>
+    <string name="favourites_button_info">Tap the favourites button at the top of any settings screen to see your favourites, and tap one to go there. In the list, Add this screen pins the screen you are on. To pin one setting, touch and hold it and choose Add to favourites.\n\nThe button is in the accent colour on a screen that is already a favourite. Turn this off if you don\'t want the button. Your favourites are kept and come back when you turn it on again.</string>
     <string name="favourites_title">Favourites</string>
     <string name="favourites_recent_title">Recent pages</string>
     <string name="favourites_empty">Nothing here yet. Add the screen you are on, or touch and hold a setting and choose Add to favourites.</string>
@@ -133,6 +133,9 @@ Off by default, because these tools are for getting text out fast. Reduce motion
     <string name="favourites_copy_link">Copy link</string>
     <string name="favourites_screen_add">Add this screen</string>
     <string name="favourites_screen_remove">Remove this screen</string>
+    <!-- Spoken for the icon before a favourite in the list: a whole settings screen, or one setting on a screen. -->
+    <string name="favourites_kind_screen">Screen</string>
+    <string name="favourites_kind_setting">Setting</string>
 
     <!-- Accessibility settings screen, "Screen reader" group. TalkBack is the
          name of the Android screen reader and is not translated. -->

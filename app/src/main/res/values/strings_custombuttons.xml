@@ -82,7 +82,7 @@
     <string name="custombuttons_shortcut_empty">No app offers a shortcut the keyboard can open</string>
     <string name="custombuttons_maker_unsupported">That app made a shortcut only the home screen can accept.</string>
     <string name="custombuttons_setting_row_subtitle">The button is lit while it is on</string>
-    <string name="custombuttons_page_favourites_subtitle">The screens and settings you starred</string>
+    <string name="custombuttons_page_favourites_subtitle">The screens and settings you pinned</string>
     <string name="custombuttons_all_added">Each of these already has a button</string>
     <string name="custombuttons_edit_title">Edit button</string>
     <string name="custombuttons_edit_name">Name</string>

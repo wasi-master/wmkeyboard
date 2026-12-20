@@ -137,6 +137,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
@@ -2836,15 +2837,34 @@ internal fun WmCollapsingTopBar(
             collapsedScale
         val titleInBar = barMax >= MinBarTitleWidth
         val titleMax = (if (titleInBar) minOf(headingMax, barMax) else headingMax).coerceAtLeast(0.dp)
+        // A centred heading on its own (Home's) slides to the start of the
+        // strip as the bar folds, beside the icon kept there, rather than
+        // staying in the middle (#1924): the middle is where the buttons on
+        // the right reach, and the title ran under them. A title with its
+        // subtitle kept in the strip stays centred, the pair together.
+        val slideToStart = centerTitle && !subtitleInBar
+        var titleWidthPx by remember(title) { mutableIntStateOf(0) }
+        val barWidthPx = with(density) { barWidth.toPx() }
         Box(
             modifier = Modifier
                 .align(pose.alignment)
                 .height(CollapsedBarHeight)
                 .widthIn(max = titleMax)
+                .then(if (slideToStart) Modifier.onSizeChanged { titleWidthPx = it.width } else Modifier)
                 // Placement, not translation: a shared heading has to land
                 // where the layout says it is, and reading the scroll state in
                 // a lambda still keeps this off the recomposition path.
-                .offset { pose.offsetAt(0f, if (subtitleInBar) -barStackSplitPx else 0f) }
+                .offset {
+                    val at = pose.offsetAt(0f, if (subtitleInBar) -barStackSplitPx else 0f)
+                    if (!slideToStart || titleWidthPx == 0) {
+                        at
+                    } else {
+                        // From the middle to [endX]: the scaled title's left
+                        // edge, which scales about its centre, lands there.
+                        val slide = endX - (barWidthPx - titleWidthPx * collapsedScale) / 2f
+                        IntOffset(at.x + (slide * pose.fraction).roundToInt(), at.y)
+                    }
+                }
                 .graphicsLayer {
                     val s = lerp(1f, collapsedScale, pose.fraction)
                     scaleX = s
@@ -3302,14 +3322,20 @@ private fun WmScreenFrame(
                                 // The user's quick buttons first (#1579).
                                 quickActions = { room -> TopBarQuickButtons(route, room) },
                                 actions = {
+                                    // Home's own button is its search: drawn
+                                    // where every other screen has search,
+                                    // before the favourites, so no button moves
+                                    // on the way in or out of Home (#1924).
+                                    val homeSearch = route == HomeRoute
+                                    if (homeSearch) actions()
                                     // Ahead of the screen's own, so an overflow
                                     // menu keeps the bar's last place (#898):
-                                    // search, if they kept it, then the star.
+                                    // search, if they kept it, then favourites.
                                     if (TopBarButton.SEARCH in LocalTopBarButtons.current) SettingsSearchButton(route)
                                     FavouritesButton(crumbTitle ?: title)
                                     // Shows only once this visit changed something (#1242).
                                     PageUndoButton()
-                                    actions()
+                                    if (!homeSearch) actions()
                                 },
                             )
                             // Below the bar rather than inside it: the bar measures

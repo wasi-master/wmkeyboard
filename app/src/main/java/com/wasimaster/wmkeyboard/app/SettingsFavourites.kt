@@ -35,10 +35,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
-import com.wasimaster.wmkeyboard.core.icons.symbols.filled.Star
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Bookmark
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.BookmarkAdd
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Bookmarks
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Description
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.History
-import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.StarBorder
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Tune
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.ui.ScrollRail
 import com.wasimaster.wmkeyboard.core.ui.rememberScrollRailState
@@ -75,6 +77,13 @@ internal object SettingsFavourites {
     /** The link that names the screen at [route], a route [SettingsRoutes.resolve] gave. */
     fun screenLink(route: String): String =
         "${SettingsDeepLink.SCHEME}://${SettingsDeepLink.SCREEN_HOST}/$route"
+
+    /**
+     * Whether [item] is one setting rather than a whole screen (#1923): its
+     * link names a row. The list draws the two with different icons.
+     */
+    fun isRow(item: SettingsFavourite): Boolean =
+        !SettingsDeepLink.parse(item.link)?.setting.isNullOrEmpty()
 
     /** The link that names one row. No `since=`: this build is the one that has it. */
     fun rowLink(target: SettingLinkTarget): String = SettingLinks.appLink(target.route, target.name, "")
@@ -162,8 +171,13 @@ internal fun rememberSettingsFavourites(stored: List<String>, repository: Settin
 
 /**
  * The favourites button in a screen's top bar: opens [FavouritesSheet] with
- * the screen being drawn offered for pinning. Filled while that screen is a
- * favourite itself. Draws nothing where favourites are off.
+ * the screen being drawn offered for pinning. In the accent colour while that
+ * screen is a favourite itself. Draws nothing where favourites are off.
+ *
+ * One icon on every screen, Home included (#1924). Home can't be pinned, and
+ * an empty star there read as "pin this screen" (#1041), so Home showed a
+ * list while every other screen showed a star, and the button seemed to
+ * change between the two. The list is what the button opens everywhere.
  */
 @Composable
 internal fun FavouritesButton(title: String) {
@@ -179,13 +193,7 @@ internal fun FavouritesButton(title: String) {
     val pinned = link != null && favourites.contains(link)
     IconButton(onClick = { open = true }) {
         Icon(
-            // Home can't be pinned, and an empty star there read as "pin this
-            // screen" (#1041): it shows the list the button opens instead.
-            when {
-                pinned -> Icons.Filled.Star
-                link == null -> Icons.Outlined.Bookmarks
-                else -> Icons.Outlined.StarBorder
-            },
+            Icons.Outlined.Bookmarks,
             contentDescription = stringResource(R.string.favourites_open_desc),
             tint = if (pinned) MaterialTheme.colorScheme.primary else LocalContentColor.current,
         )
@@ -231,6 +239,10 @@ internal fun FavouritesSheet(here: (() -> SettingsFavourite)?, onDismiss: () -> 
     val titles = remember(items, recent, links, context) {
         (items + recent).associate { it.link to SettingsFavourites.title(it, links, context.resources, context.packageName) }
     }
+    // A pinned setting and a pinned screen look alike by name alone (#1923).
+    val rows = remember(items) { items.filter(SettingsFavourites::isRow).mapTo(HashSet()) { it.link } }
+    val rowDesc = stringResource(R.string.favourites_kind_setting)
+    val screenDesc = stringResource(R.string.favourites_kind_screen)
     fun openLink(link: String) {
         // Away first, so the screen it opens is not drawn under a sheet on
         // its way out.
@@ -264,7 +276,11 @@ internal fun FavouritesSheet(here: (() -> SettingsFavourite)?, onDismiss: () -> 
                         Text(stringResource(if (pinned) R.string.favourites_screen_remove else R.string.favourites_screen_add))
                     },
                     leadingContent = {
-                        Icon(if (pinned) Icons.Filled.Star else Icons.Outlined.StarBorder, null)
+                        Icon(
+                            if (pinned) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkAdd,
+                            null,
+                            tint = if (pinned) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                        )
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier
@@ -289,10 +305,18 @@ internal fun FavouritesSheet(here: (() -> SettingsFavourite)?, onDismiss: () -> 
                 )
                 else -> for (item in items) {
                     key(item.link) {
+                        val isRow = item.link in rows
                         ListItem(
                             headlineContent = { Text(titles[item.link].orEmpty()) },
                             supportingContent = item.path.takeIf { it.isNotEmpty() }?.let { path ->
                                 { Text(path.joinToString(PathSeparator)) }
+                            },
+                            // A screen as a page, one setting as a slider control.
+                            leadingContent = {
+                                Icon(
+                                    if (isRow) Icons.Outlined.Tune else Icons.Outlined.Description,
+                                    contentDescription = if (isRow) rowDesc else screenDesc,
+                                )
                             },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                             modifier = Modifier
