@@ -386,6 +386,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import coil3.compose.AsyncImage
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.KeyboardControls
 import com.wasimaster.wmkeyboard.ime.TodoChipAction
 import com.wasimaster.wmkeyboard.ime.TodoChipActions
 import com.wasimaster.wmkeyboard.ime.TodoDueChip
@@ -36154,6 +36155,17 @@ private fun holdSpeedUp(key: Key, keyRepeat: KeyRepeatSettings): Int =
  * without machine-gunning the click, which is the complaint that made
  * [FeedbackSettings.soundOnRepeat] a setting.
  */
+/**
+ * Whether a held key's repeat may take another step (#1928): not once the
+ * keyboard's window it started on has gone. Holding a repeating flick arm
+ * and pressing Home hid the keyboard under the finger with no lift or cancel
+ * to follow, so the arm's action and its buzz went on with nothing on screen.
+ * [shownAtStart] is the window's state when the press began; false (a
+ * preview, a test) never stops a repeat.
+ */
+private fun repeatMayGoOn(shownAtStart: Boolean): Boolean =
+    !shownAtStart || KeyboardControls.windowShown.value
+
 private fun repeatFeedback(
     vibrate: Boolean,
     sound: Boolean,
@@ -36443,6 +36455,12 @@ private fun Modifier.pointerInputKey(
             // restart of this loop mid-drag (one of the keys above changed)
             // still takes the bubble down instead of stranding it.
             var caretDragOpen = false
+            // The repeats a press has running, which the `finally` stops when
+            // the loop restarts under a finger still down (#1928): pressing
+            // Home while holding a repeating arm restarted it, and the arm's
+            // action and its buzz kept going with the keyboard gone.
+            var pressHoldJob: Job? = null
+            var pressArmRepeat: Job? = null
             try {
                 awaitEachGesture {
                     val down = awaitFirstDown()
@@ -36634,8 +36652,9 @@ private fun Modifier.pointerInputKey(
                         }
                     } else if (holdRepeatsSpace) {
                         scope.launch {
+                            val shown = KeyboardControls.windowShown.value
                             delay(keyRepeat.startDelayMs.toLong())
-                            while (action == null && !hidden) {
+                            while (action == null && !hidden && repeatMayGoOn(shown)) {
                                 spaceRepeated = true
                                 repeatFeedback(vibrateOnRepeat, soundOnRepeat, onKeyPress, onKeySound, onKeyHaptic)
                                 onKeyRepeat(key)
@@ -36645,6 +36664,7 @@ private fun Modifier.pointerInputKey(
                     } else {
                         null
                     }
+                    pressHoldJob = holdJob
                     // Issue #505: a cursor drag parked past either end of the
                     // spacebar keeps the caret moving that way. Which way, or 0
                     // while the finger is over the key; set by the cursor step
@@ -36790,9 +36810,10 @@ private fun Modifier.pointerInputKey(
                                             holdSpeedUp(armKey, keyRepeat),
                                         )
                                         scope.launch {
+                                            val shown = KeyboardControls.windowShown.value
                                             delay(keyRepeat.startDelayMs.toLong())
                                             armRepeated = true
-                                            while (true) {
+                                            while (repeatMayGoOn(shown)) {
                                                 repeatFeedback(vibrateOnRepeat, soundOnRepeat, onKeyPress, onKeySound, onKeyHaptic)
                                                 val word = clears.takesWord(SystemClock.uptimeMillis())
                                                 if (word) deleteSwipe.onHoldWord(armKey.action.deletesForward()) else onKeyRepeat(armKey)
@@ -36810,6 +36831,7 @@ private fun Modifier.pointerInputKey(
                                         }
                                     }
                                 }
+                                pressArmRepeat = armRepeat
                             }
                             if (flicked) {
                                 change.consume()
@@ -37323,6 +37345,10 @@ private fun Modifier.pointerInputKey(
                     }
                 }
             } finally {
+                // No-ops after a lift, which cancelled them already.
+                pressHoldJob?.cancel()
+                pressArmRepeat?.cancel()
+                if (pressArmRepeat != null) setFlickDirection(null)
                 if (caretDragOpen) onCaretDrag(false)
                 spaceTouchpad?.active = false
                 // A no-op after a lift; after a cancel, the press that never saw one (#665).
@@ -37550,6 +37576,7 @@ private fun Modifier.pointerInputKey(
                                         val linePaceMs = (keyRepeat.wordDeleteMs * DELETE_LINE_PACE_WORDS)
                                             .coerceAtLeast(DELETE_LINE_PACE_MIN_MS)
                                         scope.launch {
+                                            val shown = KeyboardControls.windowShown.value
                                             delay(
                                                 if (lineForward != null) {
                                                     maxOf(keyRepeat.startDelayMs, linePaceMs).toLong()
@@ -37558,7 +37585,7 @@ private fun Modifier.pointerInputKey(
                                                 },
                                             )
                                             armRepeated = true
-                                            while (true) {
+                                            while (repeatMayGoOn(shown)) {
                                                 val word = clears.takesWord(SystemClock.uptimeMillis())
                                                 if (linesShown > 0 && lineForward != null) {
                                                     // The lines shown follow the finger's travel, not
@@ -37829,10 +37856,11 @@ private fun Modifier.pointerInputKey(
                 val centreRepeat = if (key.holdRepeats() && !key.opensAlternatesPopup()) {
                     val intervalMs = if (key.action is KeyAction.Edit) textEditing.repeatMs else keyRepeat.customKeyMs
                     scope.launch {
+                        val shown = KeyboardControls.windowShown.value
                         delay(keyRepeat.startDelayMs.toLong())
                         if (dir != null) return@launch
                         centreRepeated = true
-                        while (true) {
+                        while (repeatMayGoOn(shown)) {
                             repeatFeedback(vibrateOnRepeat, soundOnRepeat, onKeyPress, onKeySound, onKeyHaptic)
                             onKeyRepeat(key)
                             delay(intervalMs.toLong())
@@ -37976,9 +38004,10 @@ private fun Modifier.pointerInputKey(
                                     else -> keyRepeat.deleteMs
                                 }
                                 scope.launch {
+                                    val shown = KeyboardControls.windowShown.value
                                     delay(keyRepeat.startDelayMs.toLong())
                                     armRepeated = true
-                                    while (true) {
+                                    while (repeatMayGoOn(shown)) {
                                         repeatFeedback(vibrateOnRepeat, soundOnRepeat, onKeyPress, onKeySound, onKeyHaptic)
                                         val word = clears.takesWord(SystemClock.uptimeMillis())
                                         if (word) deleteSwipe.onHoldWord(arm.action.deletesForward()) else onKeyRepeat(arm)
