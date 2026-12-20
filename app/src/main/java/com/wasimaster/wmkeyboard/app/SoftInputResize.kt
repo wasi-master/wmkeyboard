@@ -15,6 +15,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -58,6 +59,30 @@ internal fun ResizeForKeyboard(edgeToEdge: Boolean = false) {
     DisposableEffect(window) {
         SoftInputResize.acquire(window, SoftInputResize.adjustFor(Build.VERSION.SDK_INT, edgeToEdge))
         onDispose { SoftInputResize.release(window) }
+    }
+}
+
+/**
+ * Lets the dialog this is called in shrink to end at the keyboard instead of
+ * being panned up behind it (#612). Called from inside the dialog's content.
+ *
+ * A dialog window is panned by default: on every layout Android checks the
+ * focused view against the keyboard and slides the window until it clears.
+ * For a Compose dialog the focused view is its whole content, so a text field
+ * of several lines low in the dialog was slid up on each letter typed while
+ * the field itself asked for its cursor line, and the box jumped with every
+ * key, empty or not. Resized, the dialog sits above the keys and its own
+ * scroll keeps the cursor line in view; the content should scroll.
+ */
+@Composable
+internal fun DialogResizesForKeyboard() {
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window ?: return
+    DisposableEffect(window) {
+        val mode = window.attributes.softInputMode
+        window.setSoftInputMode(
+            (mode and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST.inv()) or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
+        )
+        onDispose { }
     }
 }
 

@@ -2505,7 +2505,10 @@ internal fun CopyRuleSettings(repository: SettingsRepository, settings: LiveSett
             onDismissRequest = { editingTrackers = false },
             title = { Text(stringResource(R.string.clipboard_extra_trackers_title)) },
             text = {
-                Column {
+                // Above the keys rather than panned behind them, or the box
+                // jumped with every letter typed (#612).
+                DialogResizesForKeyboard()
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(
                         stringResource(R.string.clipboard_extra_trackers_body),
                         style = MaterialTheme.typography.bodyMedium,
