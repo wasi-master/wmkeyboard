@@ -3035,6 +3035,7 @@ internal object SettingsRowIcons {
 
         // ---- Top bar buttons ----
         put(R.string.top_bar_page_undo_title) { Icons.Outlined.History }
+        put(R.string.clipboard_header_items_title) { Icons.Outlined.Tab }
 
         // ---- Voice typing ----
         put(R.string.voice_suppress_punctuation_title) { Icons.Outlined.Block }

@@ -79,6 +79,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SwapVert
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VerticalAlignTop
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Info
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoAwesome
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DeleteSweep
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ContentCopy
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.History
@@ -198,6 +199,7 @@ import com.wasimaster.wmkeyboard.core.clipboard.shownName
 import com.wasimaster.wmkeyboard.core.layout.PanelFieldKind
 import com.wasimaster.wmkeyboard.core.settings.ClipCardShortcut
 import com.wasimaster.wmkeyboard.core.settings.ClipHoldAction
+import com.wasimaster.wmkeyboard.core.settings.ClipHeaderItem
 import com.wasimaster.wmkeyboard.core.settings.ClipGridColumnsRange
 import com.wasimaster.wmkeyboard.core.settings.ClipSwipePin
 import com.wasimaster.wmkeyboard.core.settings.ClipTimeLabel
@@ -206,6 +208,7 @@ import com.wasimaster.wmkeyboard.core.settings.ClipboardSettings
 import com.wasimaster.wmkeyboard.core.settings.ClipboardView
 import com.wasimaster.wmkeyboard.core.settings.SensitiveClipHandling
 import com.wasimaster.wmkeyboard.ime.ClipCombineDraft
+import com.wasimaster.wmkeyboard.ime.AiChatAction
 import com.wasimaster.wmkeyboard.ime.floating.rememberFloatingAppIcon
 import com.wasimaster.wmkeyboard.ime.ClipCombineField
 import com.wasimaster.wmkeyboard.ime.ClipEdit
@@ -2227,11 +2230,13 @@ private fun ClipboardListField(
 ) {
     val selection = session.selection.value
     val reordering = session.reordering.value
+    // The panel's header holds the tabs' switch (#1929); the floating box has no header.
+    val tabsInHeader = LocalClipHeaderTabs.current
     // Published at zero with the tabs off, for the reason the search pill is.
     PanelFocusTarget(
         panel = PanelMode.CLIPBOARD,
         region = FocusRegion.CATEGORIES,
-        count = if (session.tabbed && selection == null && !reordering) ClipTab.entries.size else 0,
+        count = if (session.tabbed && !tabsInHeader && selection == null && !reordering) ClipTab.entries.size else 0,
         columns = ClipTab.entries.size,
         onActivate = { index -> ClipTab.entries.getOrNull(index)?.let { session.tab.value = it } },
     )
@@ -2271,6 +2276,17 @@ private fun ClipboardListField(
         )
     }
     val deleteAsked = session.deleteAsking.value
+    // Ask AI on the picked clips (#1929): their text, joined as Share joins
+    // it, to the AI chat, while the AI tool is usable.
+    val askAiTools = LocalSelectionTools.current
+    val askAiLabel = stringResource(R.string.ime_ask_ai_label_clips)
+    val askAiPicked: (List<Long>) -> Unit = { picked ->
+        val byId = state.clipboardItems.associateBy { it.id }
+        val text = picked.mapNotNull { id -> byId[id]?.takeIf { it.kind.isTextual && !it.sensitive }?.text }
+            .filter { it.isNotBlank() }
+            .joinToString("\n\n")
+        if (text.isNotEmpty()) askAiTools.onAiChat(AiChatAction.AskAbout(text, askAiLabel, fromSelection = false))
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             when {
@@ -2278,6 +2294,12 @@ private fun ClipboardListField(
                 selection != null -> ClipSelectionBar(
                     picked = selection,
                     items = state.clipboardItems,
+                    onAskAi = askAiPicked.takeIf { askAiTools.askAi }?.let { ask ->
+                        {
+                            session.selection.value = null
+                            ask(selection)
+                        }
+                    },
                     onCancel = { session.selection.value = null },
                     onSelectAll = {
                         val shown = session.shownItems.filterNot { it.isNote }.map { it.id }
@@ -2324,7 +2346,8 @@ private fun ClipboardListField(
                         callbacks.actions.onMoveToShelf(selection, id)
                     },
                 )
-                session.tabbed -> Box(
+                // Unless the switch in the header stands in for them (#1929).
+                session.tabbed && !tabsInHeader -> Box(
                     modifier = Modifier.swipeTabs(session.tab.value.ordinal, ClipTab.entries.size) {
                         session.tab.value = ClipTab.entries[it]
                     },
@@ -2517,6 +2540,8 @@ private fun ClipSelectionBar(
     moveTargets: List<Pair<String, String>> = emptyList(),
     /** The picked clips into the clipboard with this id. */
     onMoveTo: (String) -> Unit = {},
+    /** The picked text clips to the AI chat (#1929); null while the AI tool is off. */
+    onAskAi: (() -> Unit)? = null,
 ) {
     val kb = LocalKbTheme.current
     var moveMenu by remember { mutableStateOf(false) }
@@ -2537,6 +2562,11 @@ private fun ClipSelectionBar(
     val pictures = remember(picked, items) {
         val byId = items.associateBy { it.id }
         picked.count { id -> byId[id]?.let { !it.sensitive && it.kind == ClipKind.IMAGE } == true }
+    }
+    // What Ask AI can send (#1929): text that is not marked sensitive.
+    val asked = remember(picked, items) {
+        val byId = items.associateBy { it.id }
+        picked.count { id -> byId[id]?.let { !it.sensitive && it.kind.isTextual && it.text.isNotBlank() } == true }
     }
     Row(
         modifier = Modifier
@@ -2632,6 +2662,22 @@ private fun ClipSelectionBar(
                     Icon(
                         Icons.Outlined.Share,
                         contentDescription = share,
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        if (onAskAi != null) {
+            val ask = stringResource(R.string.ime_selection_ask_ai)
+            IconHint(
+                ask,
+                disabledReason = DisabledReason(stringResource(R.string.ime_disabled_clip_ask_ai)).takeIf { asked < 1 },
+            ) {
+                IconButton(onClick = onAskAi, enabled = asked >= 1, modifier = Modifier.size(36.dp)) {
+                    Icon(
+                        Icons.Outlined.AutoAwesome,
+                        contentDescription = ask,
                         modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -2935,6 +2981,20 @@ private val ClipFilter.labelRes: Int
         ClipFilter.NOTES -> R.string.ime_clip_filter_notes
         ClipFilter.DUPLICATES -> R.string.ime_clip_filter_duplicates
     }
+
+/**
+ * The tabs' switch is in the full-screen panel's header (#1929), in place of
+ * [ClipTabRow]. Not with full screen off, where there is no header to hold it.
+ */
+internal fun clipTabsInHeader(state: KeyboardUiState): Boolean =
+    state.settings.clipboard.fullBleed && ClipHeaderItem.TABS in state.settings.clipboard.headerItems
+
+/**
+ * True under a header that draws the tabs' switch ([clipTabsInHeader]), so
+ * the history leaves out [ClipTabRow]. Provided by the panel's history page
+ * only: the floating clipboard has no header, and keeps its tabs.
+ */
+internal val LocalClipHeaderTabs = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /**
  * The Unpinned and Pinned tabs over the history (#371), each with its count,
@@ -4070,6 +4130,7 @@ private fun ClipHoldPopup(
     val onName: (() -> Unit)? = if (hold.picked == null) {
         { onDismiss(); callbacks.actions.onName(item) }
     } else null
+    val askAi = clipAskAi(item, onDismiss)
     if (fullText) {
         ClipFullTextPopup(
             item,
@@ -4118,6 +4179,7 @@ private fun ClipHoldPopup(
                 onDelete = if (hold.holdDelete) {
                     { onDismiss(); callbacks.onDelete(item) }
                 } else null,
+                onAskAi = askAi.takeIf { hold.picked == null },
             ),
             onPaste = if (hold.holdPaste) {
                 { onDismiss(); callbacks.onItem(item) }
@@ -4205,6 +4267,7 @@ private fun ClipNoteHoldPopup(
             onOpenLink = if (ClipLinks.asUrl(item.text, wordEndings = true) != null) act { callbacks.actions.onOpenLink(item) } else null,
             onComposeEmail = email?.let { address -> act { callbacks.actions.onComposeEmail(address) } },
             onExtractParts = extractParts,
+            onAskAi = clipAskAi(item, onDismiss),
         ),
         onPaste = if (hold.holdPaste) act { callbacks.onItem(item) } else null,
         onDismiss = onDismiss,
@@ -4261,6 +4324,8 @@ private class ClipTextActions(
     val onExtractParts: (() -> Unit)? = null,
     val onTogglePin: (() -> Unit)? = null,
     val onDelete: (() -> Unit)? = null,
+    /** The clip's text to the AI chat (#1929), to ask about it. */
+    val onAskAi: (() -> Unit)? = null,
 )
 
 /**
@@ -4543,6 +4608,9 @@ private fun ClipTextActionButton(action: ClipHoldAction, item: ClipItem, actions
         ClipHoldAction.DELETE -> actions.onDelete?.let {
             ClipTextActionIcon(Icons.Outlined.Delete, stringResource(CommonR.string.common_delete), MaterialTheme.colorScheme.error, it)
         }
+        ClipHoldAction.ASK_AI -> actions.onAskAi?.let {
+            ClipTextActionIcon(Icons.Outlined.AutoAwesome, stringResource(R.string.ime_selection_ask_ai), tint, it)
+        }
         // A picture's own, in [ClipInfoPopup]: a text clip has none of them.
         ClipHoldAction.VIEW_IMAGE, ClipHoldAction.SHARE_IMAGE, ClipHoldAction.TRANSLATE_IMAGE,
         ClipHoldAction.EXTRACT_TEXT, ClipHoldAction.SEND_STICKER -> Unit
@@ -4558,6 +4626,23 @@ internal fun ClipTextActionIcon(icon: ImageVector, description: String, tint: Co
         }
     }
 }
+
+/**
+ * Ask AI on a held clip (#1929): its text to the AI chat, named by the clip's
+ * name or its first line, while the AI tool is usable. Null for a picture, a
+ * file or a secret, and while the AI tool is off or the phone is locked.
+ */
+@Composable
+private fun clipAskAi(item: ClipItem, onDismiss: () -> Unit): (() -> Unit)? {
+    val tools = LocalSelectionTools.current
+    val name = item.shownName.ifEmpty { item.text.trim().lineSequence().firstOrNull().orEmpty().take(ClipAskNameChars) }
+    val label = stringResource(R.string.ime_ask_ai_label_clip, name)
+    if (!tools.askAi || !item.kind.isTextual || item.sensitive || item.text.isBlank()) return null
+    return { onDismiss(); tools.onAiChat(AiChatAction.AskAbout(item.text, label, fromSelection = false)) }
+}
+
+/** How much of a clip's first line names it in the AI chat, when it has no name of its own. */
+private const val ClipAskNameChars = 40
 
 /**
  * [text] cut into pieces of at most [max] characters for [ClipFullTextPopup]'s

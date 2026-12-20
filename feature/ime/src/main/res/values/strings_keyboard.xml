@@ -1123,6 +1123,12 @@
     <!-- The clipboard header's keyboard button: keep the keys under a smaller clipboard, or give the clipboard the whole keyboard back. -->
     <string name="ime_clipboard_keys_show_desc">Show the keys under the clipboard</string>
     <string name="ime_clipboard_keys_hide_desc">Hide the keys</string>
+    <!-- Buttons the user can put in the clipboard panel's header (#1929). -->
+    <string name="ime_clip_header_show_pinned_desc">Show the pinned clips</string>
+    <string name="ime_clip_header_show_unpinned_desc">Show the unpinned clips</string>
+    <string name="ime_clip_header_letters_desc">Back to the letters</string>
+    <string name="ime_clip_header_enter_desc">Enter</string>
+    <string name="ime_clip_header_backspace_desc">Backspace</string>
     <string name="ime_clipboard_empty">The clipboard history is empty.\nCopied text shows here.</string>
     <!-- %1$s is what the user typed in the clipboard search box. -->
     <string name="ime_clipboard_no_match">No clips match “%1$s”.</string>

@@ -74,6 +74,10 @@
     <string name="ime_ask_ai_label_vocab">Vocabulary: %1$s</string>
     <string name="ime_ask_ai_label_note">Note: %1$s</string>
     <string name="ime_ask_ai_label_grammar">Grammar check</string>
+    <!-- A held clip asked about (#1929): %1$s is the clip's name, or its first line. -->
+    <string name="ime_ask_ai_label_clip">Clip: %1$s</string>
+    <!-- Several picked clips asked about at once (#1929). -->
+    <string name="ime_ask_ai_label_clips">Picked clips</string>
     <string name="ime_grammar_ask_ai_desc">Ask AI about this issue</string>
     <string name="ime_ai_chat_ask_hint">Ask a question about the text, or start with one of these.</string>
     <!-- Suggested questions about a tool's text. The label is on the chip; the prompt goes into the composer. -->

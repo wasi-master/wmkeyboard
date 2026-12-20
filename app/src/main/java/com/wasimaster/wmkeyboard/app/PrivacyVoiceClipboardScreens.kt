@@ -56,6 +56,7 @@ import com.wasimaster.wmkeyboard.core.settings.ClipCollectJoiners
 import com.wasimaster.wmkeyboard.core.settings.ClipChipButton
 import com.wasimaster.wmkeyboard.core.settings.ClipChipHoldButton
 import com.wasimaster.wmkeyboard.core.settings.ClipHoldAction
+import com.wasimaster.wmkeyboard.core.settings.ClipHeaderItem
 import com.wasimaster.wmkeyboard.core.settings.HoldToTalkRange
 import com.wasimaster.wmkeyboard.core.settings.VoiceSilenceStopRange
 import com.wasimaster.wmkeyboard.core.settings.ClipboardView
@@ -1129,6 +1130,18 @@ internal fun ClipboardSettings(
                 default = SettingsDefaults.clipboard.keyRow,
             ) { scope.launch { repository.setClipboardKeyRow(it) } }
         }
+        // Buttons in the full-screen panel's header (#1929): the bottom key
+        // row's keys and the tabs' switch, without a row of their own.
+        item {
+            MultiChoiceSetting(
+                R.string.clipboard_header_items_title,
+                subtitle = stringResource(R.string.clipboard_header_items_subtitle),
+                info = stringResource(R.string.clipboard_header_items_info),
+                options = ClipHeaderItem.entries.map { it to stringResource(clipHeaderItemLabel(it)) },
+                selected = settings.watch { it.clipboard.headerItems },
+                default = SettingsDefaults.clipboard.headerItems,
+            ) { scope.launch { repository.setClipboardHeaderItems(it) } }
+        }
         item {
             ChoiceSetting(
                 title = R.string.clipboard_view_title,
@@ -2176,8 +2189,18 @@ private fun clipHoldActionLabels(): Map<ClipHoldAction, String> = ClipHoldAction
             ClipHoldAction.TRANSLATE_IMAGE -> ImeR.string.ime_clip_translate_image
             ClipHoldAction.EXTRACT_TEXT -> ImeR.string.ime_clip_extract_text
             ClipHoldAction.SEND_STICKER -> ImeR.string.ime_clip_send_as_sticker
+            ClipHoldAction.ASK_AI -> ImeR.string.ime_selection_ask_ai
         },
     )
+}
+
+/** What each button the clipboard's header can carry is called (#1929). */
+private fun clipHeaderItemLabel(item: ClipHeaderItem): Int = when (item) {
+    ClipHeaderItem.TABS -> R.string.clipboard_header_items_tabs
+    ClipHeaderItem.LETTERS -> R.string.clipboard_header_items_letters
+    ClipHeaderItem.ENTER -> R.string.clipboard_header_items_enter
+    ClipHeaderItem.BACKSPACE -> R.string.clipboard_header_items_backspace
+    ClipHeaderItem.SNIPPETS -> R.string.clipboard_header_items_snippets
 }
 
 /**

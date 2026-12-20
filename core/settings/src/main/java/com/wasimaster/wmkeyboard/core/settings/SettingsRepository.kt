@@ -9966,6 +9966,13 @@ enum class ClipHoldAction {
     TRANSLATE_IMAGE,
     EXTRACT_TEXT,
     SEND_STICKER,
+
+    /**
+     * The clip's text to the AI chat (#1929), to ask about it there, while
+     * the AI tool is usable. Last, so a saved order keeps its place for the
+     * rest.
+     */
+    ASK_AI,
     ;
 
     companion object {
@@ -9986,6 +9993,36 @@ enum class ClipHoldAction {
          * renamed or removed never hides one it does not mean.
          */
         fun hiddenOf(stored: String): Set<ClipHoldAction> =
+            stored.split(',').mapNotNullTo(LinkedHashSet()) { name -> entries.firstOrNull { it.name == name.trim() } }
+    }
+}
+
+/**
+ * Buttons the clipboard panel's header can carry besides its own (#1929),
+ * each one the user turns on, so the bottom key row and the tabs' row can
+ * give their room to the history. Drawn in the full-screen panel's header,
+ * after the search and before the keys button, in this order.
+ */
+enum class ClipHeaderItem {
+    /** The switch between the Unpinned and Pinned tabs, in place of their row; only while the tabs are on. */
+    TABS,
+
+    /** Back to the letters, as the key row's abc. */
+    LETTERS,
+
+    /** Enter in the app's field, or in the panel's search while it is open. */
+    ENTER,
+
+    /** Backspace, repeating while held. */
+    BACKSPACE,
+
+    /** Opens the Snippets panel, while the Snippets tool is on. */
+    SNIPPETS,
+    ;
+
+    companion object {
+        /** [stored], a comma-separated list of names, as a set: names this version does not know are dropped. */
+        fun storedSet(stored: String): Set<ClipHeaderItem> =
             stored.split(',').mapNotNullTo(LinkedHashSet()) { name -> entries.firstOrNull { it.name == name.trim() } }
     }
 }
@@ -10279,6 +10316,12 @@ data class ClipboardSettings(
      * since it takes a row from the history.
      */
     val keyRow: Boolean = false,
+    /**
+     * Buttons put in the full-screen panel's header (#1929): the tabs'
+     * switch, abc, Enter, Backspace and Snippets. None by default, the
+     * header as it was.
+     */
+    val headerItems: Set<ClipHeaderItem> = emptySet(),
     /**
      * Cards in two columns, or one clip per row. The panel's own toggle
      * writes this too, so the choice survives the panel closing.
@@ -15399,6 +15442,7 @@ class SettingsRepository(private val context: Context) {
         private val CLIPBOARD_PHONE_FORMATS = stringSetPreferencesKey("clipboard_phone_formats")
         private val CLIPBOARD_FULL_BLEED = booleanPreferencesKey("clipboard_full_bleed")
         private val CLIPBOARD_KEY_ROW = booleanPreferencesKey("clipboard_key_row")
+        private val CLIPBOARD_HEADER_ITEMS = stringPreferencesKey("clipboard_header_items")
         private val CLIPBOARD_VIEW = stringPreferencesKey("clipboard_view")
         private val CLIPBOARD_SHOW_NUMBERS = booleanPreferencesKey("clipboard_show_numbers")
         private val CLIPBOARD_UNDO_DELETE = booleanPreferencesKey("clipboard_undo_delete")
@@ -17946,6 +17990,7 @@ class SettingsRepository(private val context: Context) {
             phoneFormats = p[CLIPBOARD_PHONE_FORMATS] ?: seededPhoneFormats(),
             fullBleed = p[CLIPBOARD_FULL_BLEED] ?: defaults.clipboard.fullBleed,
             keyRow = p[CLIPBOARD_KEY_ROW] ?: defaults.clipboard.keyRow,
+            headerItems = p[CLIPBOARD_HEADER_ITEMS]?.let { ClipHeaderItem.storedSet(it) } ?: defaults.clipboard.headerItems,
             view = p[CLIPBOARD_VIEW]
                 ?.let { runCatching { ClipboardView.valueOf(it) }.getOrNull() }
                 ?: defaults.clipboard.view,
@@ -29903,6 +29948,10 @@ class SettingsRepository(private val context: Context) {
     /** See [ClipboardSettings.keyRow]. */
     suspend fun setClipboardKeyRow(value: Boolean) =
         editPrefs { it[CLIPBOARD_KEY_ROW] = value }
+
+    /** See [ClipboardSettings.headerItems]. */
+    suspend fun setClipboardHeaderItems(value: Set<ClipHeaderItem>) =
+        editPrefs { it[CLIPBOARD_HEADER_ITEMS] = ClipHeaderItem.entries.filter { item -> item in value }.joinToString(",") { item -> item.name } }
 
     suspend fun setClipboardView(value: ClipboardView) =
         editPrefs { it[CLIPBOARD_VIEW] = value.name }
