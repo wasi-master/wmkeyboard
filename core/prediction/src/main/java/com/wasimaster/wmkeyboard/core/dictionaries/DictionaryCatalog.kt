@@ -697,6 +697,9 @@ object DictionaryCatalog {
         entry("kmb", "kmb", "kmb", 6_496, 28_352L),
         entry("kri", "kri", "kri", 4_680, 21_469L),
         entry("ks", "ks", "ks_arab", 15_266, 65_766L),
+        // Kashmiri in the Latin letters people type it in, from the Kaeshir
+        // Dictionary (MIT), #1903.
+        entry("ks_latn", "ks-Latn", "ks", 6_352, 21_225L, suffix = "latn"),
         entry("ksw", "ksw", "ksw", 6_968, 30_620L),
         entry("ktu", "ktu", "ktu", 2_879, 11_738L),
         entry("kum", "kum", "kum", 32_987, 166_391L),

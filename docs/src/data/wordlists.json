@@ -4960,6 +4960,16 @@
   "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/HEAD/data/ks_arab/ks_arab_full.txt.gz"
  },
  {
+  "id": "ks_latn",
+  "lang": "ks-Latn",
+  "name": "Koshur (Latin) · Kashmiri (Latin)",
+  "english": "Kashmiri (Latin)",
+  "words": 6352,
+  "gzBytes": 21225,
+  "source": "Frequency",
+  "url": "https://raw.githubusercontent.com/wasi-master/wmkeyboard-data/HEAD/data/ks/ks_latn.txt.gz"
+ },
+ {
   "id": "ksw",
   "lang": "ksw",
   "name": "S'gaw Karen",

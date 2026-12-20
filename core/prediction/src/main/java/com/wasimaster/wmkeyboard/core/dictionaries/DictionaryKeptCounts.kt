@@ -276,6 +276,7 @@ internal object DictionaryKeptCounts {
         "krc_full_v2.txt.gz" to Kept(96191, 491269L),
         "kri_full.txt.gz" to Kept(4680, 21469L),
         "ks_arab_full.txt.gz" to Kept(15266, 65766L),
+        "ks_latn.txt.gz" to Kept(6352, 21225L),
         "ksh_full.txt.gz" to Kept(57325, 327680L),
         "ksw_full.txt.gz" to Kept(6968, 30620L),
         "ktu_full.txt.gz" to Kept(2879, 11738L),
