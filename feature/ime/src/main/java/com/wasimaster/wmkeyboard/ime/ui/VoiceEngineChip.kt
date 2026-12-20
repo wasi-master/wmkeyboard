@@ -36,7 +36,8 @@ import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.VoiceBarAction
 
 /**
- * The voice panel's engine chip: shown only when "Change engine from the
+ * The voice panel's engine chip, which the compact bar and the collapsed
+ * bar's menu page carry too (#1931): shown only when "Change engine from the
  * voice tool" is on. It names the engine the language being dictated uses,
  * and a tap lists what else can take that language on this phone, downloaded
  * models only. A pick is that language's own engine from then on, the same

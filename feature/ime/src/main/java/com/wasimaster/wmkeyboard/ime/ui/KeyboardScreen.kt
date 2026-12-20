@@ -5235,6 +5235,7 @@ private fun TopBar(
                     onCycleMic = { onVoiceAction(VoiceBarAction.CycleMic) },
                     onPickLanguages = { onVoiceAction(VoiceBarAction.PickLanguages(it)) },
                     onHoldMic = { down -> onVoiceAction(VoiceBarAction.HoldMic(down)) },
+                    onAction = onVoiceAction,
                 )
                 return@Row
             }

@@ -3036,6 +3036,8 @@ internal object SettingsRowIcons {
         // ---- Voice typing ----
         put(R.string.voice_suppress_punctuation_title) { Icons.Outlined.Block }
         put(R.string.voice_strip_close_done_title) { Icons.Outlined.CloseFullscreen }
+        put(R.string.voice_strip_slim_title) { Icons.Outlined.Compress }
+        put(R.string.voice_listening_look_title) { Icons.Outlined.GraphicEq }
 
         // ---- Key press ----
         put(R.string.keypress_alternates_gap_title) { Icons.Outlined.VerticalAlignTop }

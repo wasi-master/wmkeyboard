@@ -182,4 +182,22 @@ class VoiceCasingTest {
         // Without every word capitalized it means nothing.
         assertEquals("well-known", VoiceCasing.apply("well-known", sentenceStart = false, wordParts = true))
     }
+
+    @Test
+    fun `the recognizer's full stop goes when the sentence carries on after the caret (#1922)`() {
+        assertEquals("the big", VoiceCasing.withoutMidSentenceStop("the big.", "the big.", " store."))
+        assertEquals(" the big ", VoiceCasing.withoutMidSentenceStop(" the big. ", "The big.", "store"))
+        // A new sentence, or nothing, after the caret keeps it.
+        assertEquals("the big.", VoiceCasing.withoutMidSentenceStop("the big.", "the big.", " Then"))
+        assertEquals("the big.", VoiceCasing.withoutMidSentenceStop("the big.", "the big.", ""))
+        assertEquals("the big.", VoiceCasing.withoutMidSentenceStop("the big.", "the big.", null))
+        // Said as "period", it is the user's.
+        assertEquals("the big.", VoiceCasing.withoutMidSentenceStop("the big.", "the big period", " store"))
+        // Ellipses, initials and dotted abbreviations stay.
+        assertEquals("wait...", VoiceCasing.withoutMidSentenceStop("wait...", "wait...", " and"))
+        assertEquals("at 9 a.m.", VoiceCasing.withoutMidSentenceStop("at 9 a.m.", "at 9 a.m.", " tomorrow"))
+        assertEquals("plan B.", VoiceCasing.withoutMidSentenceStop("plan B.", "plan B.", " and"))
+        // Other marks are not touched.
+        assertEquals("really?", VoiceCasing.withoutMidSentenceStop("really?", "really?", " and"))
+    }
 }

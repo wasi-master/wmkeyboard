@@ -4412,7 +4412,9 @@ data class KeyboardUiState(
      * which composes in the field and so leaves [composingPreview] empty.
      * Read by [voiceStripShown], which hands the strip back from the compact
      * dictation bar while a word is being typed (#910); a reading being
-     * converted shows up in [composingPreview] instead.
+     * converted shows up in [composingPreview] instead. Also true while the
+     * caret sits inside a word or in front of one (#1922), whose word the
+     * strip is about then just the same.
      */
     val wordComposing: Boolean = false,
     /**

@@ -4365,6 +4365,9 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun clearCaretWord() {
         caretWord = null
+        // The compact dictation bar takes its row back with the word gone
+        // (#1922); a word being typed keeps it away, see [refreshStrip].
+        if (composing.isEmpty() && _uiState.value.wordComposing) _uiState.update { it.copy(wordComposing = false) }
         retypeOffer = null
         // Both are about that word in that place: a caret anywhere else is a
         // different question, and a stale offer would teach a stroke the
@@ -15258,6 +15261,11 @@ open class WMKeyboardService : InputMethodService() {
         // A sum on a number field's keypad takes its keys before anything else
         // sees them: they are the keyboard's, not the field's. See [KeypadSum].
         if (keypadSumTakes(key)) return
+        // A new line typed on the keys under the compact bar's microphone.
+        if (newlineSplitsDictation(key)) {
+            onVoiceSurfaceKey(key)
+            return
+        }
         // Before the key runs: a space must find the rejection already
         // recorded, or it corrects the restored word straight back.
         if (!key.action.deletesBackward()) settlePendingUndoOnKey(key.action)
@@ -38320,8 +38328,10 @@ open class WMKeyboardService : InputMethodService() {
         // Whether a word is being typed, for the compact dictation bar, which
         // gives the strip back while one is (#910). Here because every
         // keystroke and every commit rebuilds the strip, ahead of the early
-        // returns below so none of them leaves it stale.
-        val typing = composing.isNotEmpty()
+        // returns below so none of them leaves it stale. A caret parked inside
+        // a word or in front of one counts too (#1922): the strip is about
+        // that word then, as it is with the caret at a word's end.
+        val typing = composing.isNotEmpty() || caretWord != null
         if (_uiState.value.wordComposing != typing) _uiState.update { it.copy(wordComposing = typing) }
         // A word that ended takes its mid-word shift with it (#1422).
         if (!typing && caretWord == null && _uiState.value.shiftMidWord) {
@@ -49565,7 +49575,14 @@ open class WMKeyboardService : InputMethodService() {
         commitComposing(ic, autocorrect = false)
         if (settings.voiceBar.interactiveTyping()) refreshVoiceContext()
         val sentenceStart = voiceSentenceStart
-        val cased = casedVoiceText(processed, raise = !plain)
+        // A phrase put into the middle of a sentence loses the full stop the
+        // recognizer ended it with (#1922), as it loses its opening capital.
+        val unstopped = if (plain) {
+            processed
+        } else {
+            VoiceCasing.withoutMidSentenceStop(processed, raw, ic.getTextAfterCursor(VoiceCasing.CONTEXT_CHARS, 0))
+        }
+        val cased = casedVoiceText(unstopped, raise = !plain)
         val spaced = if (plain) cased else spacedAfterVoiceMark(ic, spacedVoiceText(cased))
         ic.commitText(spaced, 1)
         // The phrase may have ended a sentence: a letter typed next on the keys
@@ -50180,6 +50197,26 @@ open class WMKeyboardService : InputMethodService() {
         voiceKeysAfterClip.addLast(key)
         voiceResumeAfterClip = true
         finishWhisper(userStopped = false)
+    }
+
+    /**
+     * Whether [key], pressed on the keys below the compact bar while a block
+     * dictation listens, is a new line to put in the way the panel's ⏎ puts
+     * one in (#1922): what was heard so far lands, the line breaks after it,
+     * and the microphone listens on, where any other key ends the dictation.
+     * Only an Enter that types a new line, never one that sends or searches,
+     * and never twice for the key [onVoiceSurfaceKey] passes back to
+     * [onKey]. Type while you speak never stops for a key in the first place.
+     */
+    private fun newlineSplitsDictation(key: Key): Boolean {
+        if (voiceRailKeyInFlight) return false
+        val state = _uiState.value
+        val newline = key.action == KeyAction.Newline ||
+            (key.action == KeyAction.Enter && state.enterAction == EnterAction.DEFAULT)
+        if (!newline || !state.voice.strip || state.voice.status != VoiceStatus.LISTENING) return false
+        if (interactiveVoice() || voiceSessionForField) return false
+        // The route that hands the key back to [onKey] would come straight back here.
+        return voicePhraseState().keyRoute() != VoiceKeyRoute.KEYBOARD
     }
 
     /** A dictation session is mid-flight: recording, finishing, or transcribing. */

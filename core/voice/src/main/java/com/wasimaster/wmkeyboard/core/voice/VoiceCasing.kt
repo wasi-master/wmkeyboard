@@ -188,6 +188,26 @@ object VoiceCasing {
     }
 
     /**
+     * [text] without the full stop a recognizer closes every phrase with, when
+     * the phrase goes into the middle of a sentence (#1922): what follows the
+     * caret, [after], carries on in lower case, so the stop would cut that
+     * sentence in two. Only a stop the recognizer wrote, which [recognized],
+     * the phrase as it came back before spoken punctuation, ends with: one
+     * said as "period" is the user's own. Never an ellipsis, nor the stop of
+     * an initial or an abbreviation with dots in it (`a.m.`, `e.g.`).
+     */
+    fun withoutMidSentenceStop(text: String, recognized: String, after: CharSequence?): String {
+        val core = text.trimEnd()
+        if (!core.endsWith('.') || core.endsWith("..")) return text
+        if (!recognized.trimEnd().endsWith('.')) return text
+        val next = after?.firstOrNull { !it.isWhitespace() } ?: return text
+        if (!next.isLowerCase()) return text
+        val lastWord = core.substringAfterLast(' ')
+        if (lastWord.dropLast(1).contains('.') || isAbbreviationDot(core, core.length - 1)) return text
+        return core.dropLast(1) + text.substring(core.length)
+    }
+
+    /**
      * Whether a phrase landing at the caret opens a sentence, judged from
      * [before] — the last [CONTEXT_CHARS] characters in front of it, or fewer
      * when the field holds fewer.

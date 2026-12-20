@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -753,6 +754,8 @@ private fun MicContent(
     // Whisper-only: recording captured, model turning it into text.
     val transcribing = voice.status == VoiceStatus.TRANSCRIBING
     val busy = finishing || transcribing
+    // The waveform under the microphone in place of the ring (#1922).
+    val wave = state.voiceWaveLook()
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -775,7 +778,7 @@ private fun MicContent(
                 animationSpec = if (kb.reduceMotion) snap() else spring(stiffness = 220f),
                 label = "voicePulse",
             )
-            if (listening) {
+            if (listening && !wave) {
                 Box(
                     modifier = Modifier
                         .size(72.dp)
@@ -846,7 +849,22 @@ private fun MicContent(
                 }
             }
         }
-        Spacer(Modifier.height(12.dp))
+        if (wave) {
+            // Its room is kept while the microphone is shut, so the status
+            // line under it does not jump when listening starts.
+            Spacer(Modifier.height(8.dp))
+            VoiceWaveform(
+                level = voice.level,
+                active = listening,
+                bars = 21,
+                modifier = Modifier
+                    .height(24.dp)
+                    .graphicsLayer { alpha = if (listening) 1f else 0f },
+            )
+            Spacer(Modifier.height(6.dp))
+        } else {
+            Spacer(Modifier.height(12.dp))
+        }
         // Read outside the when: ifEmpty takes a plain lambda, not a composable one.
         val listeningLabel = stringResource(R.string.ime_voice_status_listening)
         val statusText = when {
@@ -1167,6 +1185,12 @@ private const val HOLD_TO_TALK_MS = 600L
  * active, so the keys stay visible for fixing recognition errors mid-flow.
  * Shown by [KeyboardUiState.voice].strip; the voice tool toggles it when
  * the compact-bar setting is on.
+ *
+ * From the start: the microphone, the status line, its one action, the
+ * language chip, the engine chip or pills, undo, the microphone switch,
+ * collapse and close. With the microphone on the right the whole row is
+ * mirrored (#1922), so undo and collapse are at the far end from it rather
+ * than beside it, where a press for the microphone could land on them.
  */
 @Composable
 internal fun VoiceStripBar(
@@ -1185,6 +1209,8 @@ internal fun VoiceStripBar(
     onPickLanguages: (List<String>) -> Unit = {},
     /** The microphone held down (true) and let go, with an engine of its own for that (#1812). */
     onHoldMic: (Boolean) -> Unit = {},
+    /** The engine chip's and the pills' pick (#1931), the panel's [VoiceBarAction.PickEngine]. */
+    onAction: (VoiceBarAction) -> Unit = {},
 ) {
     val kb = LocalKbTheme.current
     val voice = state.voice
@@ -1195,6 +1221,8 @@ internal fun VoiceStripBar(
     // The microphone and the close button trade ends (#1623), so the button
     // that drops the dictation is never the one beside the microphone.
     val micAtEnd = voiceMicAtEnd(state)
+    // No collapse and no close button (#1922).
+    val slim = state.settings.voiceBar.stripSlim
     // Same as the panel, and more needed: the mic here is 30dp. While it is
     // open, everywhere on the bar that is not another button stops it (#283).
     // Only while it is open. An idle bar that opened the mic for any stray
@@ -1202,175 +1230,240 @@ internal fun VoiceStripBar(
     val stopAnywhere by rememberUpdatedState(listening)
     val stop by rememberUpdatedState(onToggle)
 
+    // Read outside the when: ifEmpty takes a plain lambda, not a composable one.
+    val listeningLabel = stringResource(R.string.ime_voice_status_listening)
+    // No room for the panel's toast on one line: the line itself says
+    // which microphone is in use (#581), until the first words arrive.
+    val micNotice = rememberVoiceMicNotice(state)
+    val statusText = when {
+        state.secureField -> stringResource(R.string.ime_voice_strip_secure_field)
+        voice.status == VoiceStatus.NEED_PERMISSION ->
+            stringResource(R.string.ime_voice_strip_permission)
+        voice.status == VoiceStatus.UNAVAILABLE ->
+            stringResource(R.string.ime_voice_strip_unavailable)
+        voice.status == VoiceStatus.MIC_BLOCKED ->
+            stringResource(R.string.ime_voice_strip_mic_blocked)
+        voice.whisperNeedsModel -> stringResource(R.string.ime_voice_strip_no_model)
+        voice.serverNeedsSetup -> stringResource(R.string.ime_voice_strip_no_server)
+        micNotice != null && voice.partial.isEmpty() && voice.status != VoiceStatus.ERROR -> micNotice
+        listening && voice.clipBased && voice.secondsLeft > 0 ->
+            pluralStringResource(R.plurals.ime_voice_status_stops_in, voice.secondsLeft, voice.secondsLeft)
+        listening && voice.clipBased && voice.partial.isEmpty() ->
+            stringResource(R.string.ime_voice_strip_listening_hint)
+        listening -> voiceLineTail(voice.partial).ifEmpty { listeningLabel }
+        transcribing -> voiceLineTail(voice.partial).ifEmpty { stringResource(voice.transcribingLabelRes()) }
+        finishing -> "…"
+        voice.status == VoiceStatus.ERROR ->
+            voice.errorMessage ?: stringResource(R.string.ime_voice_status_error)
+        else -> stringResource(R.string.ime_voice_strip_idle)
+    }
+    // One action, whichever the bar's single line is asking for: grant the
+    // microphone, or open the settings that hold both the model downloads and
+    // the engine choice. The bar has room for one line, so unlike the panel it
+    // sends people to that screen rather than offering both remedies itself.
+    val action = when {
+        voice.status == VoiceStatus.NEED_PERMISSION ->
+            stringResource(R.string.ime_voice_strip_allow_action) to onRequestPermission
+        voice.whisperNeedsModel || voice.serverNeedsSetup ->
+            stringResource(R.string.ime_voice_strip_settings_action) to onOpenVoiceSettings
+        else -> null
+    }
+    // The panel's language chip (#603), opt-in: same rule for when there
+    // is a choice to make, same menu.
+    val chosenLanguages = state.settings.whisper.languages
+    val enabledLanguageIds = state.settings.enabledLanguages.map { it.id }
+    val languageChipShown = state.settings.voiceBar.stripLanguageChip &&
+        (enabledLanguageIds.size > 1 || chosenLanguages.isNotEmpty())
+    var languageMenuOpen by remember { mutableStateOf(false) }
+    // The panel's engine chip, or its pills (#1931): "Change engine from the
+    // voice tool" is about every view that has room for it, not the panel
+    // alone. Not while the microphone has no permission or no recognizer.
+    val engineShown = state.voiceEngineChipVisible() &&
+        voice.status != VoiceStatus.NEED_PERMISSION && voice.status != VoiceStatus.UNAVAILABLE
+    var engineMenuOpen by remember { mutableStateOf(false) }
+    val wave = listening && state.voiceWaveLook()
+
+    // The row's pieces from its start; [micAtEnd] reads them the other way.
+    val pieces = buildList<@Composable RowScope.() -> Unit> {
+        add {
+            VoiceStripMic(
+                state, onToggle, onHoldMic,
+                if (micAtEnd) Modifier.padding(start = 4.dp, end = 6.dp) else Modifier.padding(start = 6.dp),
+            )
+        }
+        // The waveform beside the microphone, in place of its ring (#1922).
+        if (wave) {
+            add {
+                VoiceWaveform(
+                    level = voice.level,
+                    active = true,
+                    bars = 7,
+                    modifier = Modifier
+                        .padding(start = if (micAtEnd) 0.dp else 6.dp, end = if (micAtEnd) 6.dp else 0.dp)
+                        .height(20.dp),
+                )
+            }
+        }
+        add {
+            Text(
+                statusText,
+                color = if ((listening || transcribing) && voice.partial.isNotEmpty()) kb.toolbarIcon else kb.secondaryText,
+                fontSize = 13.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp),
+            )
+        }
+        if (action != null) {
+            add {
+                Text(
+                    action.first,
+                    color = kb.toolCircleActiveIcon,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(kb.toolRadiusDp.dp))
+                        .background(kb.toolCircleActive)
+                        .clickable {
+                            feedback()
+                            action.second()
+                        }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+        }
+        if (languageChipShown) {
+            add {
+                val pickDescription = stringResource(R.string.ime_voice_language_menu_title)
+                Box {
+                    Text(
+                        text = voiceLanguagesLabel(state.settings.whisper.dictationLanguages(state.language.id)),
+                        color = if (chosenLanguages.isEmpty()) kb.secondaryText else kb.toolbarIcon,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .padding(horizontal = 2.dp)
+                            .clip(RoundedCornerShape(kb.toolRadiusDp.dp))
+                            .frostGlass(kb, RoundedCornerShape(kb.toolRadiusDp.dp), FrostSurface.CHIPS)
+                            .background(kb.chip)
+                            .clickable(onClickLabel = pickDescription) {
+                                feedback()
+                                languageMenuOpen = true
+                            }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                    )
+                    if (languageMenuOpen) {
+                        StripMenuScrim(onDismiss = { languageMenuOpen = false })
+                        VoiceLanguageMenu(
+                            chosen = chosenLanguages,
+                            enabled = enabledLanguageIds,
+                            onDismiss = { languageMenuOpen = false },
+                            onPick = { ids ->
+                                languageMenuOpen = false
+                                onPickLanguages(ids)
+                            },
+                            onMore = {
+                                languageMenuOpen = false
+                                feedback()
+                                onOpenVoiceSettings()
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        if (engineShown) {
+            add {
+                if (state.settings.voiceBar.enginePills) {
+                    // Scrolls sideways past this, so the line keeps some room.
+                    VoiceEnginePills(
+                        state = state,
+                        focused = false,
+                        onAction = onAction,
+                        modifier = Modifier.widthIn(max = 168.dp),
+                    )
+                } else {
+                    VoiceEngineChip(
+                        state = state,
+                        focused = false,
+                        onAction = onAction,
+                        onOpenSettings = onOpenVoiceSettings,
+                        menuOpen = engineMenuOpen,
+                        onMenuOpen = { engineMenuOpen = it },
+                    )
+                }
+            }
+        }
+        if (voice.undoReady()) {
+            add {
+                IconHint(stringResource(R.string.ime_voice_strip_undo_desc)) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.Undo,
+                        contentDescription = stringResource(R.string.ime_voice_strip_undo_desc),
+                        tint = kb.toolbarIcon,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(kb.toolRadiusDp.dp))
+                            .clickable {
+                                feedback()
+                                onUndo()
+                            }
+                            .padding(6.dp)
+                            .size(20.dp),
+                    )
+                }
+            }
+        }
+        if (state.voiceMicSwitchVisible()) {
+            add {
+                VoiceMicSwitch(
+                    state = state,
+                    onCycle = onCycleMic,
+                    size = 32.dp,
+                )
+            }
+        }
+        // Collapse to the bar: same session, small pill instead of the strip;
+        // persists as the voice tool's new default.
+        if (!state.secureField && !slim) {
+            add {
+                IconHint(stringResource(R.string.ime_voice_collapse_desc)) {
+                    Icon(
+                        Icons.Outlined.KeyboardDoubleArrowDown,
+                        contentDescription = stringResource(R.string.ime_voice_collapse_desc),
+                        tint = kb.toolbarIcon,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(kb.toolRadiusDp.dp))
+                            .clickable {
+                                feedback()
+                                onCollapse()
+                            }
+                            .padding(6.dp)
+                            .size(20.dp),
+                    )
+                }
+            }
+        }
+        // Nothing to leave by but the close button in a password field.
+        if (!slim || state.secureField) {
+            add {
+                VoiceStripClose(
+                    onClose,
+                    if (micAtEnd) Modifier.padding(start = 4.dp) else Modifier.padding(end = 4.dp),
+                )
+            }
+        }
+    }
+
     Row(
         modifier = modifier
             .fillMaxHeight()
             .pointerInput(Unit) { detectTapGestures(onTap = { if (stopAnywhere) stop() }) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (micAtEnd) {
-            VoiceStripClose(onClose, Modifier.padding(start = 4.dp))
-        } else {
-            VoiceStripMic(state, onToggle, onHoldMic, Modifier.padding(start = 6.dp))
-        }
-        // Read outside the when: ifEmpty takes a plain lambda, not a composable one.
-        val listeningLabel = stringResource(R.string.ime_voice_status_listening)
-        // No room for the panel's toast on one line: the line itself says
-        // which microphone is in use (#581), until the first words arrive.
-        val micNotice = rememberVoiceMicNotice(state)
-        val statusText = when {
-            state.secureField -> stringResource(R.string.ime_voice_strip_secure_field)
-            voice.status == VoiceStatus.NEED_PERMISSION ->
-                stringResource(R.string.ime_voice_strip_permission)
-            voice.status == VoiceStatus.UNAVAILABLE ->
-                stringResource(R.string.ime_voice_strip_unavailable)
-            voice.status == VoiceStatus.MIC_BLOCKED ->
-                stringResource(R.string.ime_voice_strip_mic_blocked)
-            voice.whisperNeedsModel -> stringResource(R.string.ime_voice_strip_no_model)
-            voice.serverNeedsSetup -> stringResource(R.string.ime_voice_strip_no_server)
-            micNotice != null && voice.partial.isEmpty() && voice.status != VoiceStatus.ERROR -> micNotice
-            listening && voice.clipBased && voice.secondsLeft > 0 ->
-                pluralStringResource(R.plurals.ime_voice_status_stops_in, voice.secondsLeft, voice.secondsLeft)
-            listening && voice.clipBased && voice.partial.isEmpty() ->
-                stringResource(R.string.ime_voice_strip_listening_hint)
-            listening -> voiceLineTail(voice.partial).ifEmpty { listeningLabel }
-            transcribing -> voiceLineTail(voice.partial).ifEmpty { stringResource(voice.transcribingLabelRes()) }
-            finishing -> "…"
-            voice.status == VoiceStatus.ERROR ->
-                voice.errorMessage ?: stringResource(R.string.ime_voice_status_error)
-            else -> stringResource(R.string.ime_voice_strip_idle)
-        }
-        Text(
-            statusText,
-            color = if ((listening || transcribing) && voice.partial.isNotEmpty()) kb.toolbarIcon else kb.secondaryText,
-            fontSize = 13.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 8.dp),
-        )
-        // One action, whichever the bar's single line is asking for: grant the
-        // microphone, or open the settings that hold both the model downloads and
-        // the engine choice. The bar has room for one line, so unlike the panel it
-        // sends people to that screen rather than offering both remedies itself.
-        val action = when {
-            voice.status == VoiceStatus.NEED_PERMISSION ->
-                stringResource(R.string.ime_voice_strip_allow_action) to onRequestPermission
-            voice.whisperNeedsModel || voice.serverNeedsSetup ->
-                stringResource(R.string.ime_voice_strip_settings_action) to onOpenVoiceSettings
-            else -> null
-        }
-        if (action != null) {
-            Text(
-                action.first,
-                color = kb.toolCircleActiveIcon,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(kb.toolRadiusDp.dp))
-                    .background(kb.toolCircleActive)
-                    .clickable {
-                        feedback()
-                        action.second()
-                    }
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-            )
-        }
-        // The panel's language chip (#603), opt-in: same rule for when there
-        // is a choice to make, same menu.
-        val chosenLanguages = state.settings.whisper.languages
-        val enabledLanguageIds = state.settings.enabledLanguages.map { it.id }
-        if (state.settings.voiceBar.stripLanguageChip &&
-            (enabledLanguageIds.size > 1 || chosenLanguages.isNotEmpty())
-        ) {
-            var languageMenuOpen by remember { mutableStateOf(false) }
-            val pickDescription = stringResource(R.string.ime_voice_language_menu_title)
-            Box {
-                Text(
-                    text = voiceLanguagesLabel(state.settings.whisper.dictationLanguages(state.language.id)),
-                    color = if (chosenLanguages.isEmpty()) kb.secondaryText else kb.toolbarIcon,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .padding(horizontal = 2.dp)
-                        .clip(RoundedCornerShape(kb.toolRadiusDp.dp))
-                        .frostGlass(kb, RoundedCornerShape(kb.toolRadiusDp.dp), FrostSurface.CHIPS)
-                        .background(kb.chip)
-                        .clickable(onClickLabel = pickDescription) {
-                            feedback()
-                            languageMenuOpen = true
-                        }
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                )
-                if (languageMenuOpen) {
-                    StripMenuScrim(onDismiss = { languageMenuOpen = false })
-                    VoiceLanguageMenu(
-                        chosen = chosenLanguages,
-                        enabled = enabledLanguageIds,
-                        onDismiss = { languageMenuOpen = false },
-                        onPick = { ids ->
-                            languageMenuOpen = false
-                            onPickLanguages(ids)
-                        },
-                        onMore = {
-                            languageMenuOpen = false
-                            feedback()
-                            onOpenVoiceSettings()
-                        },
-                    )
-                }
-            }
-        }
-        if (voice.undoReady()) {
-            IconHint(stringResource(R.string.ime_voice_strip_undo_desc)) {
-                Icon(
-                    Icons.AutoMirrored.Outlined.Undo,
-                    contentDescription = stringResource(R.string.ime_voice_strip_undo_desc),
-                    tint = kb.toolbarIcon,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(kb.toolRadiusDp.dp))
-                        .clickable {
-                            feedback()
-                            onUndo()
-                        }
-                        .padding(6.dp)
-                        .size(20.dp),
-                )
-            }
-        }
-        if (state.voiceMicSwitchVisible()) {
-            VoiceMicSwitch(
-                state = state,
-                onCycle = onCycleMic,
-                size = 32.dp,
-            )
-        }
-        // Collapse to the bar: same session, small pill instead of the strip;
-        // persists as the voice tool's new default.
-        if (!state.secureField) {
-            IconHint(stringResource(R.string.ime_voice_collapse_desc)) {
-                Icon(
-                    Icons.Outlined.KeyboardDoubleArrowDown,
-                    contentDescription = stringResource(R.string.ime_voice_collapse_desc),
-                    tint = kb.toolbarIcon,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(kb.toolRadiusDp.dp))
-                        .clickable {
-                            feedback()
-                            onCollapse()
-                        }
-                        .padding(6.dp)
-                        .size(20.dp),
-                )
-            }
-        }
-        if (micAtEnd) {
-            VoiceStripMic(state, onToggle, onHoldMic, Modifier.padding(start = 4.dp, end = 6.dp))
-        } else {
-            VoiceStripClose(onClose, Modifier.padding(end = 4.dp))
-        }
+        for (piece in if (micAtEnd) pieces.asReversed() else pieces) piece(this)
     }
 }
 
@@ -1398,22 +1491,25 @@ private fun VoiceStripMic(
     val busy = voice.status == VoiceStatus.FINISHING || voice.status == VoiceStatus.TRANSCRIBING
     Box(contentAlignment = Alignment.Center, modifier = modifier) {
         // Static under reduce motion, for the same reason as the panel's
-        // ring above.
+        // ring above. Grown by [voiceRingGrowth] and a shade stronger than
+        // the panel's, the mic being small (#1922): by the level as it was,
+        // a voice at a normal distance moved it by a pixel or two.
         val ringScale by animateFloatAsState(
             targetValue = when {
                 !listening -> 0f
                 kb.reduceMotion -> 1.15f
-                else -> 1f + voice.level * 0.5f
+                else -> 1f + voiceRingGrowth(voice.level) * 0.6f
             },
             animationSpec = if (kb.reduceMotion) snap() else spring(stiffness = 220f),
             label = "voiceStripPulse",
         )
-        if (listening) {
+        // The waveform beside the microphone takes the ring's place (#1922).
+        if (listening && !state.voiceWaveLook()) {
             Box(
                 modifier = Modifier
                     .size(32.dp)
                     .scale(ringScale)
-                    .background(kb.accent.copy(alpha = 0.25f), CircleShape),
+                    .background(kb.accent.copy(alpha = 0.35f), CircleShape),
             )
         }
         Box(
@@ -1494,12 +1590,13 @@ internal fun VoiceMicChip(
         contentAlignment = Alignment.Center,
         modifier = modifier.padding(start = 4.dp, end = 2.dp),
     ) {
-        // Static under reduce motion, like every other mic ring here.
+        // Static under reduce motion, like every other mic ring here; grown
+        // as the compact bar's is (#1922).
         val ringScale by animateFloatAsState(
             targetValue = when {
                 !listening -> 0f
                 kb.reduceMotion -> 1.15f
-                else -> 1f + voice.level * 0.5f
+                else -> 1f + voiceRingGrowth(voice.level) * 0.6f
             },
             animationSpec = if (kb.reduceMotion) snap() else spring(stiffness = 220f),
             label = "voiceChipPulse",
@@ -1509,7 +1606,7 @@ internal fun VoiceMicChip(
                 modifier = Modifier
                     .size(30.dp)
                     .scale(ringScale)
-                    .background(kb.accent.copy(alpha = 0.25f), CircleShape),
+                    .background(kb.accent.copy(alpha = 0.35f), CircleShape),
             )
         }
         Box(

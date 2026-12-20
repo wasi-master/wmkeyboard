@@ -8082,6 +8082,20 @@ data class VoiceBarSettings(
      */
     val stripCloseWhenDone: Boolean = false,
     /**
+     * A slimmer compact bar (#1922): no collapse and no close button, only the
+     * microphone, undo and the chips switched on, so the line has room for
+     * what is being said. The Voice tool, Back and "Close the compact bar
+     * when dictation ends" still put it away. Off by default.
+     */
+    val stripSlim: Boolean = false,
+    /**
+     * How the voice panel and the compact bar show the microphone hearing
+     * you (Telegram 17757, #1922): [LOOK_RING], the pulsing ring around the
+     * microphone, the default, or [LOOK_WAVE], a row of bars that rises and
+     * falls with your voice.
+     */
+    val listeningLook: String = LOOK_RING,
+    /**
      * The keys of the voice panel's punctuation column (#1909) as typed:
      * marks separated by spaces, at most [PANEL_MARKS_MAX] of them. Blank,
      * the default, for the keyboard language's own marks.
@@ -8111,10 +8125,10 @@ data class VoiceBarSettings(
      */
     val micSwitch: Boolean = true,
     /**
-     * An engine chip on the voice panel and the compact bar's line, to change
-     * the engine and model of the language being dictated without going to
-     * settings. Off by default; it writes the same per-language choice as
-     * [WhisperSettings.voiceByLang].
+     * An engine chip on the voice panel, the compact bar's line and the
+     * collapsed bar's menu page (#1931), to change the engine and model of
+     * the language being dictated without going to settings. Off by default;
+     * it writes the same per-language choice as [WhisperSettings.voiceByLang].
      */
     val enginePicker: Boolean = false,
     /**
@@ -8147,9 +8161,9 @@ data class VoiceBarSettings(
      */
     val hiddenEngines: Set<String> = emptySet(),
     /**
-     * With [enginePicker] on, the voice panel shows the engines that can take
-     * the language as a row of pills to tap between (#1477), instead of one
-     * chip that opens a list. Off by default.
+     * With [enginePicker] on, the voice panel and the compact bar show the
+     * engines that can take the language as a row of pills to tap between
+     * (#1477, #1931), instead of one chip that opens a list. Off by default.
      */
     val enginePills: Boolean = false,
     /**
@@ -8214,6 +8228,13 @@ data class VoiceBarSettings(
 
         /** How many keys [panelMarks] can put in the panel's column. */
         const val PANEL_MARKS_MAX = 6
+
+        /** [listeningLook]: the pulsing ring. */
+        const val LOOK_RING = "ring"
+
+        /** [listeningLook]: the waveform. */
+        const val LOOK_WAVE = "wave"
+        val LOOKS = listOf(LOOK_RING, LOOK_WAVE)
 
         const val MIC_AUTO = "auto"
         const val MIC_PHONE = "phone"
@@ -15779,6 +15800,8 @@ class SettingsRepository(private val context: Context) {
         private val VOICE_STRIP_LANGUAGE_CHIP = booleanPreferencesKey("voice_strip_language_chip")
         private val VOICE_STRIP_MIC_RIGHT = booleanPreferencesKey("voice_strip_mic_right")
         private val VOICE_STRIP_CLOSE_WHEN_DONE = booleanPreferencesKey("voice_strip_close_when_done")
+        private val VOICE_STRIP_SLIM = booleanPreferencesKey("voice_strip_slim")
+        private val VOICE_LISTENING_LOOK = stringPreferencesKey("voice_listening_look")
         private val VOICE_PANEL_MARKS = stringPreferencesKey("voice_panel_marks")
         private val VOICE_MIC = stringPreferencesKey("voice_mic")
         private val VOICE_MIC_SOURCE = stringPreferencesKey("voice_mic_source")
@@ -18914,6 +18937,9 @@ class SettingsRepository(private val context: Context) {
             stripLanguageChip = p[VOICE_STRIP_LANGUAGE_CHIP] ?: defaults.voiceBar.stripLanguageChip,
             stripMicRight = p[VOICE_STRIP_MIC_RIGHT] ?: defaults.voiceBar.stripMicRight,
             stripCloseWhenDone = p[VOICE_STRIP_CLOSE_WHEN_DONE] ?: defaults.voiceBar.stripCloseWhenDone,
+            stripSlim = p[VOICE_STRIP_SLIM] ?: defaults.voiceBar.stripSlim,
+            listeningLook = p[VOICE_LISTENING_LOOK]?.takeIf { it in VoiceBarSettings.LOOKS }
+                ?: defaults.voiceBar.listeningLook,
             panelMarks = p[VOICE_PANEL_MARKS] ?: defaults.voiceBar.panelMarks,
             mic = p[VOICE_MIC]?.takeIf { it in VoiceBarSettings.MICS } ?: defaults.voiceBar.mic,
             micSource = p[VOICE_MIC_SOURCE]?.takeIf { it in VoiceBarSettings.MIC_SOURCES } ?: defaults.voiceBar.micSource,
@@ -21044,6 +21070,16 @@ class SettingsRepository(private val context: Context) {
     /** [VoiceBarSettings.stripCloseWhenDone]. */
     suspend fun setVoiceStripCloseWhenDone(value: Boolean) =
         editPrefs { it[VOICE_STRIP_CLOSE_WHEN_DONE] = value }
+
+    /** [VoiceBarSettings.stripSlim]. */
+    suspend fun setVoiceStripSlim(value: Boolean) =
+        editPrefs { it[VOICE_STRIP_SLIM] = value }
+
+    /** [VoiceBarSettings.listeningLook]; a value not on offer is not stored. */
+    suspend fun setVoiceListeningLook(value: String) {
+        if (value !in VoiceBarSettings.LOOKS) return
+        editPrefs { it[VOICE_LISTENING_LOOK] = value }
+    }
 
     /** [VoiceBarSettings.panelMarks]; blank goes back to the language's own marks. */
     suspend fun setVoicePanelMarks(value: String) =

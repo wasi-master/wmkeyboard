@@ -475,7 +475,7 @@ private fun HorizontalBarContent(
     }
 }
 
-/** The hamburger's page: back, undo, language, upright toggle, settings. */
+/** The hamburger's page: back, undo, language, engine, upright toggle, settings. */
 @Composable
 private fun RowScope.HorizontalMenuPage(
     state: KeyboardUiState,
@@ -510,6 +510,22 @@ private fun RowScope.HorizontalMenuPage(
             closeMenu()
         }
         VoiceBarLanguageChip(state, onAction, onOpenVoiceSettings, closeMenu)
+        // The engine chip (#1931), as on the panel and the compact bar: on
+        // this page, which has the room for its name that the bar does not.
+        if (state.voiceEngineChipVisible()) {
+            var engineMenuOpen by remember { mutableStateOf(false) }
+            VoiceEngineChip(
+                state = state,
+                focused = false,
+                onAction = { picked ->
+                    onAction(picked)
+                    closeMenu()
+                },
+                onOpenSettings = onOpenVoiceSettings,
+                menuOpen = engineMenuOpen,
+                onMenuOpen = { engineMenuOpen = it },
+            )
+        }
         VoiceBarIconButton(
             icon = Icons.Outlined.SwapVert,
             description = stringResource(R.string.ime_voice_bar_vertical_desc),

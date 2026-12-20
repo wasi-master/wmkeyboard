@@ -480,6 +480,34 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
                     default = SettingsDefaults.voiceBar.stripCloseWhenDone,
                 ) { scope.launch { repository.setVoiceStripCloseWhenDone(it) } }
             }
+            item(level = SettingLevel.STANDARD) {
+                ToggleSetting(
+                    R.string.voice_strip_slim_title,
+                    stringResource(R.string.voice_strip_slim_subtitle),
+                    settings.watch { it.voiceBar.stripSlim },
+                    info = stringResource(R.string.voice_strip_slim_info),
+                    default = SettingsDefaults.voiceBar.stripSlim,
+                ) { scope.launch { repository.setVoiceStripSlim(it) } }
+            }
+        }
+        // The ring or a waveform (#1922, Telegram 17757); the collapsed bar
+        // keeps its ring, so the row only shows for the other two views.
+        if (voiceUiMode != com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MODE_BAR) {
+            item(level = SettingLevel.STANDARD) {
+                ChoiceSetting(
+                    R.string.voice_listening_look_title,
+                    subtitle = stringResource(R.string.voice_listening_look_subtitle),
+                    info = stringResource(R.string.voice_listening_look_info),
+                    options = listOf(
+                        com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.LOOK_RING to
+                            stringResource(R.string.voice_listening_look_ring),
+                        com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.LOOK_WAVE to
+                            stringResource(R.string.voice_listening_look_wave),
+                    ),
+                    selected = settings.watch { it.voiceBar.listeningLook },
+                    default = SettingsDefaults.voiceBar.listeningLook,
+                ) { scope.launch { repository.setVoiceListeningLook(it) } }
+            }
         }
         // The full panel's punctuation column (#1909): the language's marks
         // unless the user lists their own.
