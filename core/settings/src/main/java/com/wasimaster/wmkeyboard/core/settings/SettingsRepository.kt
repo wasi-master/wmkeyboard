@@ -8807,6 +8807,13 @@ data class TextEditingSettings(
      */
     val shiftRecasesWordAroundCaret: Boolean = false,
     /**
+     * The same, for the word just typed with a space after it: `word |`, with
+     * the space the keyboard put there and the caret not moved since (Mail
+     * M4, SwiftKey's shift). Its own switch, because a shift after a space is
+     * otherwise the capital of the next word.
+     */
+    val shiftRecasesWordBeforeSpace: Boolean = false,
+    /**
      * The first shift press on a selection goes to Title Case whatever case
      * it was in, then on through UPPER and lower (#1555). Off keeps the plain
      * cycle, where text in mixed case goes to lowercase first.
@@ -16083,6 +16090,7 @@ class SettingsRepository(private val context: Context) {
         private val SHIFT_RECASES_WORD_AT_CARET = booleanPreferencesKey("shift_recases_word_at_caret")
         private val SHIFT_RECASES_WORD_AROUND_CARET = booleanPreferencesKey("shift_recases_word_around_caret")
         private val RECASE_TITLE_FIRST = booleanPreferencesKey("recase_title_first")
+        private val SHIFT_RECASES_WORD_BEFORE_SPACE = booleanPreferencesKey("shift_recases_word_before_space")
         private val DELETE_WORD_STOPS_AT_DIGITS = booleanPreferencesKey("delete_word_stops_at_digits")
         private val DELETE_WORD_WHOLE_ADDRESSES = booleanPreferencesKey("delete_word_whole_addresses")
         private val CURSOR_WORD_STOPS_AT_DIGITS = booleanPreferencesKey("cursor_word_stops_at_digits")
@@ -19257,6 +19265,8 @@ class SettingsRepository(private val context: Context) {
                 ?: p[SHIFT_RECASES_WORD_AT_CARET]
                 ?: defaults.textEditing.shiftRecasesWordAroundCaret,
             recaseTitleFirst = p[RECASE_TITLE_FIRST] ?: defaults.textEditing.recaseTitleFirst,
+            shiftRecasesWordBeforeSpace = p[SHIFT_RECASES_WORD_BEFORE_SPACE]
+                ?: defaults.textEditing.shiftRecasesWordBeforeSpace,
             cursorWordSteps = p[CURSOR_WORD_STEPS]
                 ?.let { runCatching { CursorWordSteps.valueOf(it) }.getOrNull() }
                 ?: defaults.textEditing.cursorWordSteps,
@@ -21630,6 +21640,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setRecaseTitleFirst(value: Boolean) =
         editPrefs { it[RECASE_TITLE_FIRST] = value }
+
+    suspend fun setShiftRecasesWordBeforeSpace(value: Boolean) =
+        editPrefs { it[SHIFT_RECASES_WORD_BEFORE_SPACE] = value }
 
     suspend fun setDeleteWordStopsAtDigits(value: Boolean) =
         editPrefs { it[DELETE_WORD_STOPS_AT_DIGITS] = value }

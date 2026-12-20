@@ -974,6 +974,16 @@ internal fun TypingWritingSettings(
                 default = SettingsDefaults.textEditing.shiftRecasesWordAroundCaret,
             ) { scope.launch { repository.setShiftRecasesWordAroundCaret(it) } }
         }
+        // The word just ended with a space, SwiftKey's way (Mail M4).
+        item(visible = recaseOn, level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.typing_shift_recase_space_title,
+                stringResource(R.string.typing_shift_recase_space_subtitle),
+                settings.watch { it.textEditing.shiftRecasesWordBeforeSpace },
+                info = stringResource(R.string.typing_shift_recase_space_info),
+                default = SettingsDefaults.textEditing.shiftRecasesWordBeforeSpace,
+            ) { scope.launch { repository.setShiftRecasesWordBeforeSpace(it) } }
+        }
         // The cycle's order, for whoever reaches for Title Case most (#1555).
         item(visible = recaseOn, level = SettingLevel.ADVANCED) {
             ToggleSetting(

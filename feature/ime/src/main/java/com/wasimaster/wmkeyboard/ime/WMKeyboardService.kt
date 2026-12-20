@@ -21116,8 +21116,11 @@ open class WMKeyboardService : InputMethodService() {
      * as the backstop.
      */
     private fun recapitalizeWordAtCaret(ic: InputConnection, editing: TextEditingSettings): Boolean {
-        if (!editing.shiftRecasesWordAtCaret && !editing.shiftRecasesWordAroundCaret) return false
         if (composingIsTyped()) return false
+        // Ahead of the typed-caret guard below: a word just ended with a space
+        // is exactly a caret typing left there.
+        if (editing.shiftRecasesWordBeforeSpace && recaseWordBeforeOwnSpace(ic)) return true
+        if (!editing.shiftRecasesWordAtCaret && !editing.shiftRecasesWordAroundCaret) return false
         if (typedCaretAt >= 0 && typedCaretAt == expectedSelEnd && expectedSelStart == expectedSelEnd) {
             return false
         }
@@ -21150,6 +21153,38 @@ open class WMKeyboardService : InputMethodService() {
         invalidateExpectedSelection()
         syncShiftToCase(next)
         if (caret != null) recaseSpan = (caret - head.length)..(caret + tail.length)
+        forgetCapitalsLowered(next)
+        return true
+    }
+
+    /**
+     * Re-cases the word just typed when the caret still stands behind the
+     * space this keyboard put after it (`wOrd ⌶`), the way SwiftKey's shift
+     * does (Mail M4): one step of [nextCaseForm] a press, the space and the
+     * caret left where they were so the next press takes the next step.
+     * False, and the shift arms for the next word as usual, anywhere else:
+     * after a space typed elsewhere, a mark, or a caret moved there by hand.
+     * The keyboard's shift is not moved to the word's case, since the next
+     * word is a word of its own.
+     */
+    private fun recaseWordBeforeOwnSpace(ic: InputConnection): Boolean {
+        val caret = expectedSelEnd
+        if (caret <= 0 || expectedSelStart != caret || caret != ownSpaceEndsAt) return false
+        val before = ic.getTextBeforeCursor(CARET_WORD_AHEAD + 1, 0)?.toString() ?: return false
+        if (!before.endsWith(' ')) return false
+        val word = before.dropLast(1).takeLastWhile { isComposingWordChar(it) }
+        if (word.isEmpty()) return false
+        val next = nextCaseForm(word)
+        if (next == word || next.length != word.length) return false
+        typedCaretAt = -1
+        typedCaretResetAt = SystemClock.uptimeMillis()
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(word.length + 1, 0)
+        ic.commitText("$next ", 1)
+        ic.endBatchEdit()
+        // Same length, so the caret lands back behind the same space, and the
+        // next press finds it there.
+        ownSpaceEndsAt = caret
         forgetCapitalsLowered(next)
         return true
     }

@@ -2445,3 +2445,4 @@ s custom_buttons custombuttons_add_generate_title
 s app_shortcuts app_shortcuts_home_add_title
 s app_shortcuts app_shortcuts_menu_add_title
 s app_shortcuts app_shortcuts_list_group
+s typing/writing typing_shift_recase_space_title
