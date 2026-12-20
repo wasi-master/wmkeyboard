@@ -5988,6 +5988,11 @@ private fun RowScope.StripOfferChips(
         )
         if (!otpShares) return true
     }
+    // With the chips at the far end (#1066), a chip alone on the strip stays
+    // its own width there, as the code chip above does: stretched across the
+    // row it had no far end to sit at, and its text started at the left
+    // whenever no words were up (#413).
+    val chipsAtEnd = state.settings.suggestionStrip.chipsAtEnd
     // What backspace just took, offered back (Telegram, Priyanshu Mishra), and
     // once it is back, offered for deleting again. Beside the words while
     // there are any, since the word being typed may be what comes next;
@@ -6007,8 +6012,8 @@ private fun RowScope.StripOfferChips(
             declineDescription = stringResource(R.string.ime_delete_undo_dismiss_desc),
             onAccept = { onStripOfferAction(StripOfferAction.UndoDelete) },
             onDecline = { onStripOfferAction(StripOfferAction.DismissDeleteUndo) },
-            stretch = !shares,
-            modifier = if (shares) {
+            stretch = !shares && !chipsAtEnd,
+            modifier = if (shares || chipsAtEnd) {
                 Modifier.besideWords(suggestionsShowing).widthIn(max = 200.dp).padding(horizontal = 4.dp)
             } else {
                 Modifier.weight(1f).padding(horizontal = 4.dp)
@@ -6027,8 +6032,8 @@ private fun RowScope.StripOfferChips(
             declineDescription = stringResource(R.string.ime_delete_undo_dismiss_desc),
             onAccept = { onStripOfferAction(StripOfferAction.UndoAiRewrite) },
             onDecline = { onStripOfferAction(StripOfferAction.DismissAiRewriteUndo) },
-            stretch = !shares,
-            modifier = if (shares) {
+            stretch = !shares && !chipsAtEnd,
+            modifier = if (shares || chipsAtEnd) {
                 Modifier.besideWords(suggestionsShowing).widthIn(max = 200.dp).padding(horizontal = 4.dp)
             } else {
                 Modifier.weight(1f).padding(horizontal = 4.dp)
@@ -6062,8 +6067,8 @@ private fun RowScope.StripOfferChips(
         SnippetOfferRow(
             offers = snippetOffer,
             onAction = onStripOfferAction,
-            stretch = !offerShares && single,
-            modifier = if (offerShares) {
+            stretch = !offerShares && single && !chipsAtEnd,
+            modifier = if (offerShares || chipsAtEnd) {
                 Modifier
                     .besideWords(suggestionsShowing)
                     .widthIn(max = if (single) 200.dp else 280.dp)
@@ -6085,8 +6090,8 @@ private fun RowScope.StripOfferChips(
             word = learnOffer,
             onAccept = { onStripOfferAction(StripOfferAction.Accept()) },
             onDecline = { onStripOfferAction(StripOfferAction.Decline) },
-            stretch = !learnShares,
-            modifier = if (learnShares) {
+            stretch = !learnShares && !chipsAtEnd,
+            modifier = if (learnShares || chipsAtEnd) {
                 Modifier.besideWords(suggestionsShowing).widthIn(max = 210.dp).padding(horizontal = 4.dp)
             } else {
                 Modifier.weight(1f).padding(horizontal = 4.dp)
@@ -6112,8 +6117,8 @@ private fun RowScope.StripOfferChips(
             onAccept = { onStripOfferAction(StripOfferAction.Accept()) },
             onDecline = { onStripOfferAction(StripOfferAction.Decline) },
             onExplain = { onStripOfferAction(StripOfferAction.Explain) },
-            stretch = !sandboxShares,
-            modifier = if (sandboxShares) {
+            stretch = !sandboxShares && !chipsAtEnd,
+            modifier = if (sandboxShares || chipsAtEnd) {
                 Modifier.besideWords(suggestionsShowing).widthIn(max = 210.dp).padding(horizontal = 4.dp)
             } else {
                 Modifier.weight(1f).padding(horizontal = 4.dp)
@@ -6142,8 +6147,8 @@ private fun RowScope.StripOfferChips(
             declineDescription = stringResource(R.string.ime_glide_word_list_offer_dismiss_desc),
             onAccept = { onStripOfferAction(StripOfferAction.Accept()) },
             onDecline = { onStripOfferAction(StripOfferAction.Decline) },
-            stretch = !wordListShares,
-            modifier = if (wordListShares) {
+            stretch = !wordListShares && !chipsAtEnd,
+            modifier = if (wordListShares || chipsAtEnd) {
                 Modifier.besideWords(suggestionsShowing).widthIn(max = 260.dp).padding(horizontal = 4.dp)
             } else {
                 Modifier.weight(1f).padding(horizontal = 4.dp)
@@ -6176,8 +6181,8 @@ private fun RowScope.StripOfferChips(
             declineDescription = stringResource(R.string.ime_conversion_pack_offer_dismiss_desc),
             onAccept = { onStripOfferAction(StripOfferAction.Accept()) },
             onDecline = { onStripOfferAction(StripOfferAction.Decline) },
-            stretch = !packShares,
-            modifier = if (packShares) {
+            stretch = !packShares && !chipsAtEnd,
+            modifier = if (packShares || chipsAtEnd) {
                 Modifier.besideWords(suggestionsShowing).widthIn(max = 260.dp).padding(horizontal = 4.dp)
             } else {
                 Modifier.weight(1f).padding(horizontal = 4.dp)
@@ -6221,8 +6226,8 @@ private fun RowScope.StripOfferChips(
             declineDescription = stringResource(R.string.ime_zawgyi_offer_dismiss_desc),
             onAccept = { onStripOfferAction(StripOfferAction.Accept()) },
             onDecline = { onStripOfferAction(StripOfferAction.Decline) },
-            stretch = !zawgyiShares,
-            modifier = if (zawgyiShares) {
+            stretch = !zawgyiShares && !chipsAtEnd,
+            modifier = if (zawgyiShares || chipsAtEnd) {
                 Modifier.besideWords(suggestionsShowing).widthIn(max = 260.dp).padding(horizontal = 4.dp)
             } else {
                 Modifier.weight(1f).padding(horizontal = 4.dp)
@@ -6457,6 +6462,12 @@ private fun RowScope.StripAnswerChips(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
+                // Gathered at the far end when the chips go there (#413): the
+                // row took the whole strip, and from its start the copies sat
+                // at the left. Pushed to the end, it still scrolls when full.
+                .wrapContentWidth(
+                    if (state.settings.suggestionStrip.chipsAtEnd) Alignment.End else Alignment.Start,
+                )
                 .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
