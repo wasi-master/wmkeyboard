@@ -47995,7 +47995,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun newLiveStream(model: EtModel, words: List<String>): VoiceStream {
         val settings = _uiState.value.settings
-        val pauseMs = settings.voiceBar.silenceStopMs
+        val pauseMs = voicePauseMs()
         val vad = VoiceVad.Setup(
             settings.whisper.vad, settings.whisper.vadThreshold, settings.whisper.smartTurn,
             conservative = settings.whisper.smartTurnConservative, graceMs = settings.whisper.vadGraceMs,
@@ -48374,7 +48374,7 @@ open class WMKeyboardService : InputMethodService() {
         // An engine that decodes as it hears ends the clip by its own phrase
         // end detector (#976); the recorder's loudness stop would cut in
         // ahead of a model the user picked over it.
-        val silenceStopMs = if (live) 0 else _uiState.value.settings.voiceBar.silenceStopMs
+        val silenceStopMs = if (live) 0 else voicePauseMs()
         val denoiseLevel = _uiState.value.settings.whisper.denoise
         val setup = CaptureSetup(
             mic = mic,
@@ -49425,6 +49425,21 @@ open class WMKeyboardService : InputMethodService() {
     private fun noteVoiceHeard() {
         voiceHeardAt = SystemClock.uptimeMillis()
         voiceQuickEmpties = 0
+    }
+
+    /**
+     * "Stop after a pause" as this dictation hears it, in milliseconds, 0 for
+     * never. Type while you speak lands each phrase at a pause (#1909): with
+     * the setting off, an engine that records a clip or writes as it hears
+     * kept a whole dictation as one phrase until the microphone was pressed,
+     * and since these modes put nothing in the field before a phrase lands,
+     * nothing appeared until then. There a pause of
+     * [VOICE_INTERACTIVE_PAUSE_MS] ends the phrase instead. The system
+     * recognizer ends its own phrases and never asks.
+     */
+    private fun voicePauseMs(): Int {
+        val ms = _uiState.value.settings.voiceBar.silenceStopMs
+        return if (ms <= 0 && interactiveVoice() && !voiceSessionForField) VOICE_INTERACTIVE_PAUSE_MS else ms
     }
 
     /** Starts the next phrase of the dictation running now, keeping its silence count. */
@@ -78284,6 +78299,9 @@ open class WMKeyboardService : InputMethodService() {
          * restarts of the system recognizer used to come to. Typing resets it.
          */
         private const val VOICE_SILENCE_INTERACTIVE_MS = 90_000L
+
+        /** The pause that ends a phrase in type while you speak with "Stop after a pause" off (#1909). */
+        private const val VOICE_INTERACTIVE_PAUSE_MS = 1_200
 
         /** How often a clip engine's silent clip is checked against "End dictation after silence". */
         private const val VOICE_SILENCE_POLL_MS = 500L
