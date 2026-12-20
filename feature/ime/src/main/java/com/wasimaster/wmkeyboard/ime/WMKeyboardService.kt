@@ -9363,8 +9363,9 @@ open class WMKeyboardService : InputMethodService() {
         // A physical keyboard's conversion reading: its candidates are how the
         // language is typed at all, so the strip comes up for them (#419).
         if (candidateInputView) return true
-        // A pinned keyboard is wanted whatever the field — or the lack of one.
-        if (pinnedNow()) return true
+        // A pinned keyboard is wanted whatever the field, or the lack of one,
+        // but never on the lock screen (Telegram 17684).
+        if (pinnedNow() && !isDeviceLocked()) return true
         val toolbar = _uiState.value.settings.toolbarBehavior
         // Nothing to force-show when the toolbar itself is off — that would be a
         // blank sliver (no toolbar, and the keys are gated off too).
@@ -11657,7 +11658,10 @@ open class WMKeyboardService : InputMethodService() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
                 Intent.ACTION_USER_PRESENT -> onKeyguardGone()
-                Intent.ACTION_SCREEN_OFF -> lockToolsWithPhone()
+                Intent.ACTION_SCREEN_OFF -> {
+                    lockToolsWithPhone()
+                    dropKeptUpAtScreenOff()
+                }
             }
         }
     }
@@ -11773,6 +11777,20 @@ open class WMKeyboardService : InputMethodService() {
         refreshTodoDueChip()
         refreshSmartSuggestion()
         refreshStickerOffer()
+    }
+
+    /**
+     * The screen went off with the keyboard up only because it is pinned or
+     * was summoned. Both keep it up when its window loses the focus, which is
+     * the point of them, and that held it up through the lock as well: it was
+     * drawn under the lock screen's clock until the phone was unlocked
+     * (Telegram 17684). It goes down now; the pin brings it back on the first
+     * field after the unlock, as [reshowPinned] never shows it over the lock.
+     */
+    private fun dropKeptUpAtScreenOff() {
+        if (!isInputViewShown || !(forcedShowUp || pinnedNow())) return
+        clearSummon()
+        hideWithoutSuspending()
     }
 
     /** The screen went off: what was unlocked is locked again, and a locked tool's floating box closes. */
