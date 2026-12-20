@@ -144,3 +144,28 @@ if (wmkbFlag("wmkb.benchmark", "WMKB_BENCHMARK", default = false)) include(":ben
 include(":tools:dictc")
 // Konsist architecture rules over the whole source tree (tests only).
 include(":tools:architecture")
+
+// SLIM fork: build-time patches (the tool sets, the language picker, the RU
+// word list). Applied from slim/slim-patches.gradle.kts while wmkb.slim is on;
+// the flag off gives a fully stock build.
+if (wmkbFlag("wmkb.slim", "WMKB_SLIM", default = true)) {
+    // Resolve the patch script once, relative to the settings script
+    // (i.e. the repository root). Inside `gradle.beforeProject` the
+    // receiver is the target Project, so a bare `file(...)` there would
+    // resolve against the module directory (app/slim/...) and miss.
+    val slimPatchScript = file("slim/slim-patches.gradle.kts")
+    require(slimPatchScript.exists()) {
+        "slim patch script not found: ${slimPatchScript.absolutePath}"
+    }
+    gradle.beforeProject {
+        if (
+            project.path == ":app" ||
+            project.path == ":core:common" ||
+            project.path == ":core:language" ||
+            project.path == ":core:settings" ||
+            project.path == ":feature:ime"
+        ) {
+            project.apply(from = slimPatchScript)
+        }
+    }
+}
