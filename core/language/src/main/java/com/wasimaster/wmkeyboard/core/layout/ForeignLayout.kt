@@ -5,6 +5,7 @@ import com.wasimaster.wmkeyboard.core.script.ScriptDef
 import com.wasimaster.wmkeyboard.core.script.ScriptId
 import com.wasimaster.wmkeyboard.core.script.ScriptRegistry
 import com.wasimaster.wmkeyboard.core.settings.TextEditAction
+import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.language.R
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
@@ -192,24 +193,12 @@ object ForeignLayouts {
             if (trimmed.startsWith(COMMENT_PREFIX)) continue
             val tokens = trimmed.split(' ', '\t').filter { it.isNotEmpty() }
             val key = keyFromLabel(tokens.first(), report, obj = null) ?: continue
-            val popups = popupsFrom(
-                tokens.drop(1).map { token ->
-                    if (parseForeignPopupMarker(token) != null) {
-                        token
-                    } else {
-                        parseForeignLabel(token).let { normalizeForScript(it.output ?: it.label) }
-                    }
-                },
-            )
             // The letters the line lists, or the ones the label itself implies
             // (the currency key's other signs) when it lists none.
-            row += key.copy(
-                longPress = popups.letters.ifEmpty { key.longPress },
-                alternateColumns = popups.columns,
-            )
+            row += key.withPopups(popupsFrom(tokens.drop(1).mapNotNull { popupEntryOf(it, report) }))
         }
         if (row.isNotEmpty()) rows += row.toList()
-        return finish(rows, name, ForeignSource.HELIBOARD_TEXT, report)
+        return finish(commaAndPeriodRow(withDefaultWidths(rows)), name, ForeignSource.HELIBOARD_TEXT, report)
     }
 
     /**
@@ -224,9 +213,56 @@ object ForeignLayouts {
         val report = Report()
         val rows = rowsJson.mapNotNull { rowJson ->
             val row = (rowJson as? JsonArray) ?: return@mapNotNull null
-            distributeExpandable(row.mapNotNull { keyFrom(it, report) })
+            row.mapNotNull { keyFrom(it, report) }
         }
-        return finish(rows, name, ForeignSource.FLORIS_JSON, report)
+        return finish(commaAndPeriodRow(withDefaultWidths(rows)), name, ForeignSource.FLORIS_JSON, report)
+    }
+
+    /**
+     * Every key the file gave no width, at the width the format says it has.
+     *
+     * HeliBoard's widths are fractions of the screen and a key with none (or 0)
+     * is 0.1 wide. Reading a missing width as 1 instead put one unit beside the
+     * file's own 0.15: a HeliBoard grid that sized only its shift and delete
+     * came out with letters ten times their width, and the shift and delete
+     * keys a sliver each. A file that writes whole numbers is writing this
+     * app's grid units, and its unsized keys are 1. Expanding keys are resolved
+     * after, once every other width in their row is real.
+     */
+    private fun withDefaultWidths(rows: List<List<Key>>): List<List<Key>> {
+        val explicit = rows.flatten().map { it.width }.filter { it != UnsetWidth && it != ExpandMarker }
+        val unit = if (explicit.any { it >= 1f }) 1f else DefaultFractionWidth
+        return rows.map { row ->
+            distributeExpandable(row.map { if (it.width == UnsetWidth) it.copy(width = unit) else it })
+        }
+    }
+
+    /**
+     * HeliBoard's rule for a last row of exactly two keys: they are the comma
+     * and the full stop, and take those two places in the bottom row (its
+     * `adjustBottomFunctionalRowAndBaseKeys`). Read as a row of letters, they
+     * got a shift and a delete key either side and the house comma and full
+     * stop stayed as well. Written here as a bottom row with its own comma and
+     * full stop, which [withHouseStructure] keeps in their slots.
+     *
+     * Only for two keys that are not letters. FlorisBoard writes the same JSON
+     * and has no such rule, and a small grid whose last row is two letters is
+     * a grid of letters in either keyboard.
+     */
+    private fun commaAndPeriodRow(rows: List<List<Key>>): List<List<Key>> {
+        val last = rows.lastOrNull() ?: return rows
+        if (rows.size < 2 || last.size != 2) return rows
+        if (last.any { it.action != KeyAction.Text || (it.output ?: it.label).any(Char::isLetter) }) return rows
+        if (rows.any { row -> row.any { it.action == KeyAction.Space } }) return rows
+        val (comma, period) = last
+        val bottom = listOf(
+            comma.copy(role = KeyRole.Comma),
+            // As wide as its neighbours, in whatever unit the file wrote, so
+            // the row cannot tip the width scaling either way.
+            Key(" ", action = KeyAction.Space, width = comma.width),
+            period.copy(role = KeyRole.Period),
+        )
+        return rows.dropLast(1) + listOf(bottom)
     }
 
     /**
@@ -353,7 +389,7 @@ object ForeignLayouts {
             // space and a bare newline, losing auto-space, the double-space full
             // stop and the action the enter key takes from the field. Worse,
             // repair would find no space key and add a *second* spacebar.
-            code in PositiveActions -> actionKey(obj, code, report)
+            code in ForeignPositiveActions -> actionKey(obj, code, report)
             code < 0 -> actionKey(obj, code, report)
             else -> characterKey(obj, code, report)
         }
@@ -393,17 +429,61 @@ object ForeignLayouts {
     private fun resolveSelector(obj: JsonObject, kind: SelectorKind, report: Report): Key? {
         val name = kind.branches.firstOrNull { obj[it] != null } ?: return null
         val resting = keyFrom(obj.getValue(name), report) ?: return null
-        val others = obj.keys.count { it != CLASS_FIELD && it != name }
-        if (kind != SelectorKind.CASE) {
-            if (others > 0) report.selectors++
+        if (resting.action != KeyAction.Text) {
+            if (obj.keys.any { it != CLASS_FIELD && it != name }) report.selectors++
             return resting
         }
-        val upper = CaseUpperBranches.firstNotNullOfOrNull { obj[it]?.let(::branchLabel) }
-            ?.let(::normalizeForScript)
-        val shifted = upper?.takeIf { it.isNotEmpty() && it != resting.label.uppercase() }
-        if (shifted == null && others > 0) report.selectors++
-        return resting.copy(shiftLabel = shifted)
+        val shift = shiftBranchOf(obj, kind, name, resting.label, ::branchLabel)
+        if (shift.lossy) report.selectors++
+        return resting.copy(shiftLabel = shift.text ?: resting.shiftLabel)
     }
+
+    /**
+     * What a selector's shifted branches come to on this keyboard, which has
+     * one shifted form per key: the text, null where Shift only capitalises
+     * [restingText], and whether the file asked for more than that one form.
+     *
+     * A `case_selector`'s upper branch is exactly [Key.shiftLabel]. A
+     * `shift_state_selector` is read the way HeliBoard reads it: a manual
+     * shift takes `shiftedManual`, then `manualOrLocked`, `shifted` and
+     * `default`; an automatic one `shiftedAutomatic`, `shifted`, `default`; caps
+     * lock `capsLock`, `manualOrLocked`, `shifted`, `default`. When the three
+     * agree, that one text is the shift label and nothing is lost, which is
+     * the case for the usual `unshifted`/`shifted` pair. Before, only the
+     * case selector kept its shifted letter, and every shift state selector
+     * lost its own and was reported as flattened.
+     *
+     * The other selectors choose by field, layout or keyboard state rather
+     * than Shift, and there is no slot here for their other branches.
+     */
+    private fun shiftBranchOf(
+        obj: JsonObject,
+        kind: SelectorKind,
+        restingName: String,
+        restingText: String,
+        read: (JsonElement) -> String?,
+    ): ShiftBranch {
+        fun branch(name: String): String? =
+            obj[name]?.let(read)?.let(::normalizeForScript)?.ifEmpty { null }
+        val plain = keyUppercase(restingText)
+        return when (kind) {
+            SelectorKind.CASE -> {
+                val upper = CaseUpperBranches.firstNotNullOfOrNull(::branch)
+                ShiftBranch(upper?.takeIf { it != plain }, lossy = false)
+            }
+            SelectorKind.SHIFT_STATE -> {
+                val default = branch("default")
+                val manual = branch("shiftedManual") ?: branch("manualOrLocked") ?: branch("shifted") ?: default
+                val automatic = branch("shiftedAutomatic") ?: branch("shifted") ?: default
+                val locked = branch("capsLock") ?: branch("manualOrLocked") ?: branch("shifted") ?: default
+                val states = listOf(manual, automatic, locked).map { it ?: plain }
+                ShiftBranch(states.first().takeIf { it != plain }, lossy = states.distinct().size > 1)
+            }
+            else -> ShiftBranch(null, lossy = obj.keys.any { it != CLASS_FIELD && it != restingName })
+        }
+    }
+
+    private class ShiftBranch(val text: String?, val lossy: Boolean)
 
     /**
      * Whether [this] is an `auto_text_key`, whose case follows shift.
@@ -438,7 +518,7 @@ object ForeignLayouts {
         // A declared code wins over anything the label spells — the format says
         // so outright — so the label is only read for what it draws.
         if (output != null) {
-            val drawn = parseForeignLabel(label).let { if (it.dropped) label else it.label }
+            val drawn = parseForeignLabel(label, heliboard = true).let { if (it.dropped) label else it.label }
             return textKey(drawn.ifEmpty { output }, output, report, obj)
         }
         return keyFromLabel(label, report, obj)
@@ -453,8 +533,10 @@ object ForeignLayouts {
      * there. See [parseForeignLabel].
      */
     private fun keyFromLabel(raw: String, report: Report, obj: JsonObject?): Key? {
-        val parsed = parseForeignLabel(raw)
-        if (parsed.dropped) {
+        val parsed = parseForeignLabel(raw, heliboard = true)
+        // The repeat code is a popup entry and nothing else; HeliBoard refuses
+        // it as a key.
+        if (parsed.dropped || parsed.repeat) {
             report.droppedLabels += raw
             return null
         }
@@ -471,8 +553,12 @@ object ForeignLayouts {
             role = parsed.role ?: key.role,
             // The label's own letters only when the file gave none of its own:
             // an explicit popup list is the author speaking, and the currency
-            // set below it is a default.
-            longPress = key.longPress.ifEmpty { parsed.longPress.map(::normalizeForScript) },
+            // set below it is a default. A key told to repeat has no popup.
+            longPress = if (key.repeatOnHold) {
+                key.longPress
+            } else {
+                key.longPress.ifEmpty { parsed.longPress.map(::normalizeForScript) }
+            },
         )
     }
 
@@ -482,10 +568,10 @@ object ForeignLayouts {
         return Key(
             label = labelFor(parsed.action, parsed.label.ifEmpty { null }),
             action = parsed.action,
-            width = obj?.width() ?: 1f,
+            width = obj?.width() ?: UnsetWidth,
             hideHint = flags.hideHint,
             labelScale = flags.labelScale,
-        )
+        ).withPopups(obj?.let { popupsOf(it, report) } ?: Popups.None)
     }
 
     private fun textKey(
@@ -503,19 +589,25 @@ object ForeignLayouts {
         if (cleanLabel.isEmpty() && cleanOutput.isNullOrEmpty()) return null
         val flags = obj?.labelFlags(report) ?: LabelFlags.None
         val popups = obj?.let { popupsOf(it, report) } ?: Popups.None
+        val typed = cleanOutput?.takeIf { it != cleanLabel }
+        // `preserveCase`: Shift leaves this key exactly as it is. Said here by
+        // a shift label that is the key itself, which is how a key on this
+        // side says Shift has nothing to change on it.
+        val keepsCase = flags.preserveCase &&
+            (keyUppercase(cleanLabel) != cleanLabel || typed?.let { keyUppercase(it) != it } == true)
         return Key(
             label = cleanLabel,
             // Only when it differs: a key whose output repeats its label is the
             // common case, and writing both doubles the file for nothing.
-            output = cleanOutput?.takeIf { it != cleanLabel },
+            output = typed,
             // Never a materialized uppercase. A null shiftLabel already
             // uppercases at commit time for a cased script, which is what the
             // foreign `auto_text_key` means; writing one in would freeze the
-            // wrong case for every script that has none.
-            shiftLabel = null,
-            width = obj?.width() ?: 1f,
-            longPress = popups.letters,
-            alternateColumns = popups.columns,
+            // wrong case for every script that has none. The one shift label
+            // written is the key's own, for a file that asked for exactly that.
+            shiftLabel = cleanLabel.takeIf { keepsCase },
+            shiftText = typed?.takeIf { keepsCase },
+            width = obj?.width() ?: UnsetWidth,
             // `groupId` names which of the other keyboard's automatic popup
             // sets a key takes: 1 is the comma slot, 2 the period slot. Both
             // are language-dependent over there and decided from the field
@@ -524,7 +616,7 @@ object ForeignLayouts {
             role = roleForGroup(obj?.int("groupId")),
             hideHint = flags.hideHint,
             labelScale = flags.labelScale,
-        )
+        ).withPopups(popups)
     }
 
     private fun roleForGroup(groupId: Int?): KeyRole? = when (groupId) {
@@ -535,7 +627,14 @@ object ForeignLayouts {
 
     /** A key that does something instead of typing. Null when nothing here does it. */
     private fun actionKey(obj: JsonObject, code: Int, report: Report): Key? {
-        val action = PositiveActions[code] ?: keyActionForCode(code)
+        // FlorisBoard's currency slots are codes, not actions: the same signs
+        // `$$$` spells, and as approximate.
+        currencyLabelForCode(code)?.let { sign ->
+            report.approximated++
+            val key = textKey(sign.label, null, report, obj) ?: return null
+            return key.copy(longPress = key.longPress.ifEmpty { sign.longPress })
+        }
+        val action = foreignCodeAction(code)
         if (action == null) {
             report.unmapped += code
             return null
@@ -543,7 +642,7 @@ object ForeignLayouts {
         if (code in ApproximateCodes) report.approximated++
         val flags = obj.labelFlags(report)
         return Key(
-            label = labelFor(action, obj.string("label")),
+            label = labelFor(action, drawnLabelOf(obj.string("label")) ?: defaultLabelFor(action)),
             action = action,
             width = obj.width(),
             hideHint = flags.hideHint,
@@ -551,8 +650,28 @@ object ForeignLayouts {
             // exactly what this keyboard shrinks on its own, and a file that
             // asked for the letter ratio is saying not to.
             labelScale = flags.labelScale,
-        )
+        ).withPopups(popupsOf(obj, report))
     }
+
+    /**
+     * What a key's `label` draws, read as a label rather than as text.
+     *
+     * On a key whose code already says what it does, the label is only the
+     * drawing, but it is still written in label sugar: FlorisBoard labels its
+     * keys with their own names (`view_symbols`, `delete`) and HeliBoard with
+     * `!icon/` slots. Taken as plain text those names were drawn on the key.
+     * A name resolves to the drawing it stands for (`?123` for `view_symbols`),
+     * or to nothing, which lets the action draw itself.
+     */
+    private fun drawnLabelOf(given: String?): String? {
+        given ?: return null
+        val parsed = parseForeignLabel(given, heliboard = true)
+        return parsed.label.takeUnless { parsed.dropped }?.ifEmpty { null }
+    }
+
+    /** A face for the few mapped actions whose fallback label says less than the other keyboard's. */
+    private fun defaultLabelFor(action: KeyAction): String? =
+        if (action == KeyAction.LayerSwitch(LayoutLayer.SYMBOLS_SHIFTED.key)) SECOND_SYMBOLS_LABEL else null
 
     /**
      * What to draw on an action key.
@@ -571,7 +690,7 @@ object ForeignLayouts {
     }
 
     /**
-     * The long-press letters, from whichever shape the file uses.
+     * The popup, from whichever shape the file uses.
      *
      * `main` first so it becomes the corner hint, then `relevant`. A key that
      * points at a popup *group* instead of listing its letters is counted as a
@@ -590,37 +709,204 @@ object ForeignLayouts {
             is JsonObject -> listOfNotNull(popup["main"]) + (popup["relevant"] as? JsonArray).orEmpty()
             is JsonPrimitive, null -> emptyList()
         }
-        val popups = popupsFrom(entries.mapNotNull(::popupLabel))
+        val popups = popupsFrom(entries.mapNotNull { popupEntryOf(it, report) })
         val group = obj.int("groupId") ?: 0
-        if (popups.letters.isEmpty() && group > PERIOD_GROUP) report.lostPopups++
+        if (popups.isEmpty && group > PERIOD_GROUP) report.lostPopups++
         return popups
     }
 
     /**
-     * The press-and-hold letters of a popup list, with its markers taken out.
+     * One entry of a popup list, in either format.
      *
-     * HeliBoard puts the popup's *options* in the popup list itself, wrapped in
-     * exclamation marks: `!autoColumnOrder!4` asks for four columns,
-     * `!hasLabels!` for smaller text. Read as letters they became keys that
-     * typed `!hasLabels!`, which is what they used to do here. The one with a
-     * field on this side — the column count — is applied; the rest are
-     * swallowed. See [parseForeignPopupMarker].
+     * HeliBoard reads a popup entry the way it reads a key: by its code first,
+     * else by its label with all the label sugar. So an entry can be a letter
+     * that draws something other than what it types (`ä|a`, or a code with a
+     * label), an action (`!code/-7`, `{"code": -10017, "label": "esc"}`, a
+     * word like `undo`), a selector that changes with Shift, a marker, or the
+     * repeat code. Before, an entry was always one string of text: an action
+     * typed its label, a label differing from the code was typed instead of
+     * the code, and a selector was dropped.
      */
-    private fun popupsFrom(raw: List<String>): Popups {
-        var columns = 0
-        val letters = mutableListOf<String>()
-        for (entry in raw) {
-            val marker = parseForeignPopupMarker(entry)
-            when {
-                marker != null -> if (marker.columns != 0) columns = marker.columns
-                entry.isNotEmpty() -> letters += entry
-            }
-        }
-        return Popups(letters.distinct(), columns)
+    private fun popupEntryOf(element: JsonElement, report: Report): PopupEntry? = when (element) {
+        is JsonPrimitive -> element.takeIf { it.isString }?.content?.let { popupEntryOf(it, report) }
+        is JsonArray -> null
+        is JsonObject -> objectPopupEntry(element, report)
     }
 
-    /** A key's press-and-hold letters, and the shape the file asked them to take. */
-    private class Popups(val letters: List<String>, val columns: Int) {
+    private fun objectPopupEntry(obj: JsonObject, report: Report): PopupEntry? {
+        selectorKindOf(obj)?.let { kind -> return selectorPopupEntry(obj, kind, report) }
+        val code = obj.int("code")
+        val points = obj.intList("codePoints")
+        val label = obj.string("label")
+        if (code == KEY_REPEAT_CODE) return PopupEntry.Repeat
+        if (points.isEmpty() && code != null && code != MULTIPLE_CODE_POINTS &&
+            (code < 0 || code in ForeignPositiveActions)
+        ) {
+            currencyLabelForCode(code)?.let { sign ->
+                report.approximated++
+                return PopupEntry.Letter(sign.label)
+            }
+            val action = foreignCodeAction(code) ?: run {
+                report.unmapped += code
+                return null
+            }
+            if (code in ApproximateCodes) report.approximated++
+            return PopupEntry.Action(
+                KeyAlternate(action, label = drawnLabelOf(label)?.let(::normalizeForScript).orEmpty()),
+            )
+        }
+        val output = when {
+            points.isNotEmpty() -> points.joinToString("") { String(Character.toChars(it)) }
+            code != null && code > 0 -> String(Character.toChars(code))
+            else -> null
+        }?.let(::normalizeForScript)
+        if (output.isNullOrEmpty()) return label?.let { popupEntryOf(it, report) }
+        val drawn = drawnLabelOf(label)?.let(::normalizeForScript)
+        return PopupEntry.Letter(output, drawn?.takeIf { it != output })
+    }
+
+    private fun popupEntryOf(raw: String, report: Report): PopupEntry? {
+        parseForeignPopupMarker(raw)?.let { return PopupEntry.Marker(it) }
+        val parsed = parseForeignLabel(raw, heliboard = true)
+        if (parsed.repeat) return PopupEntry.Repeat
+        if (parsed.dropped) {
+            report.droppedLabels += raw
+            return null
+        }
+        if (parsed.approximate) report.approximated++
+        if (parsed.action != KeyAction.Text) {
+            return PopupEntry.Action(KeyAlternate(parsed.action, label = normalizeForScript(parsed.label)))
+        }
+        val text = normalizeForScript(parsed.output ?: parsed.label).ifEmpty { return null }
+        // `ä|a`: the entry types a and draws ä, which is what a text label is.
+        val drawn = parsed.output?.let { normalizeForScript(parsed.label) }?.takeIf { it.isNotEmpty() && it != text }
+        return PopupEntry.Letter(text, drawn)
+    }
+
+    /**
+     * A selector inside a popup, which HeliBoard evaluates like one on a key:
+     * the resting branch is the entry, and a Shift branch becomes the entry's
+     * place in [Key.shiftLongPress].
+     */
+    private fun selectorPopupEntry(obj: JsonObject, kind: SelectorKind, report: Report): PopupEntry? {
+        val name = kind.branches.firstOrNull { obj[it] != null } ?: return null
+        val resting = popupEntryOf(obj.getValue(name), report) ?: return null
+        if (resting !is PopupEntry.Letter) {
+            if (obj.keys.any { it != CLASS_FIELD && it != name }) report.selectors++
+            return resting
+        }
+        val shift = shiftBranchOf(obj, kind, name, resting.text) { element ->
+            (popupEntryOf(element, Report()) as? PopupEntry.Letter)?.text
+        }
+        if (shift.lossy) report.selectors++
+        return resting.copy(shifted = shift.text)
+    }
+
+    /**
+     * A key's popup from its entries, with the markers read out of it.
+     *
+     * HeliBoard puts the popup's *options* in the popup list itself, wrapped
+     * in exclamation marks: `!autoColumnOrder!4` asks for four columns,
+     * `!hasLabels!` for smaller text, `!noPanelAutoPopupKey!` for no popup and
+     * a hold that types the first entry. Read as letters they became keys that
+     * typed `!hasLabels!`, which is what they used to do here. The column count
+     * and the auto pick have fields on this side and are applied; the rest are
+     * swallowed. See [parseForeignPopupMarker].
+     */
+    private fun popupsFrom(entries: List<PopupEntry>): Popups {
+        var columns = 0
+        var autoPick = false
+        var repeat = false
+        var first: KeyAlternate? = null
+        var actionsAt: Int? = null
+        val letters = mutableListOf<PopupEntry.Letter>()
+        val actions = mutableListOf<KeyAlternate>()
+        for (entry in entries) {
+            when (entry) {
+                is PopupEntry.Marker -> {
+                    if (entry.marker.columns != 0) columns = entry.marker.columns
+                    if (entry.marker.autoPick) autoPick = true
+                }
+                PopupEntry.Repeat -> repeat = true
+                is PopupEntry.Letter -> if (letters.none { it.text == entry.text }) {
+                    letters += entry
+                    if (first == null) first = KeyAlternate(KeyAction.Text, label = entry.text)
+                }
+                is PopupEntry.Action -> {
+                    if (actionsAt == null) actionsAt = letters.size
+                    actions += entry.alternate
+                    if (first == null) first = entry.alternate
+                }
+            }
+        }
+        val texts = letters.map { it.text }
+        return Popups(
+            letters = texts,
+            columns = columns,
+            labels = letters.mapNotNull { letter -> letter.label?.let { letter.text to it } }.toMap(),
+            shiftLetters = letters.map { it.shifted ?: it.text }
+                .takeIf { letters.any { it.shifted != null } }
+                .orEmpty(),
+            actions = actions,
+            // Null is "after the letters", where the actions go anyway.
+            actionsAt = actionsAt?.takeIf { it < texts.size },
+            repeat = repeat,
+            hold = first?.takeIf { autoPick },
+        )
+    }
+
+    /**
+     * [popups] on this key. Its own press-and-hold letters (the currency key's
+     * other signs) stay when the popup lists none.
+     *
+     * Two of HeliBoard's holds are not a popup. A popup holding the repeat
+     * code has the key repeat while held instead, and its other entries are
+     * never shown, so they are not kept. And HeliBoard's arrow, word and page
+     * keys repeat while held unless given a popup, where the same key here
+     * would move once; [Key.repeatOnHold] is the same behaviour.
+     */
+    private fun Key.withPopups(popups: Popups): Key {
+        if (popups.repeat) {
+            return copy(repeatOnHold = true, longPress = emptyList(), alternateColumns = popups.columns)
+        }
+        val caretKey = (action as? KeyAction.SendKey)?.repeatsAsCaretMove() == true
+        return copy(
+            longPress = popups.letters.ifEmpty { longPress },
+            shiftLongPress = popups.shiftLetters,
+            actionAlternates = popups.actions,
+            actionAlternatesAt = popups.actionsAt,
+            alternateColumns = popups.columns,
+            textLabels = textLabels + popups.labels,
+            holdAction = popups.hold,
+            repeatOnHold = caretKey && popups.letters.isEmpty() && popups.actions.isEmpty(),
+        )
+    }
+
+    /** One entry of a foreign popup list; see [popupEntryOf]. */
+    private sealed interface PopupEntry {
+        /** Text to type, what to draw for it when that differs, and what it types under Shift. */
+        data class Letter(val text: String, val label: String? = null, val shifted: String? = null) : PopupEntry
+
+        class Action(val alternate: KeyAlternate) : PopupEntry
+
+        class Marker(val marker: ForeignPopupMarker) : PopupEntry
+
+        data object Repeat : PopupEntry
+    }
+
+    /** A key's popup, and the shape the file asked it to take. */
+    private class Popups(
+        val letters: List<String>,
+        val columns: Int,
+        val labels: Map<String, String> = emptyMap(),
+        val shiftLetters: List<String> = emptyList(),
+        val actions: List<KeyAlternate> = emptyList(),
+        val actionsAt: Int? = null,
+        val repeat: Boolean = false,
+        val hold: KeyAlternate? = null,
+    ) {
+        val isEmpty: Boolean get() = letters.isEmpty() && actions.isEmpty() && !repeat
+
         companion object {
             val None = Popups(emptyList(), 0)
         }
@@ -646,6 +932,8 @@ object ForeignLayouts {
      *   each ratio as this keyboard's own type scale goes;
      * - `disableKeyHintLabel` becomes [Key.hideHint], which already means
      *   exactly that;
+     * - `preserveCase` becomes a shift label that is the key itself, so Shift
+     *   leaves the key alone, as it does over there;
      * - `autoScale` / `autoXScale` need nothing — every label here already
      *   steps down until it fits its key.
      *
@@ -669,6 +957,7 @@ object ForeignLayouts {
                 else -> null
             },
             hideHint = (raw and FLAG_DISABLE_HINT_LABEL) != 0,
+            preserveCase = (raw and FLAG_PRESERVE_CASE) != 0,
         )
     }
 
@@ -681,24 +970,6 @@ object ForeignLayouts {
         } else {
             trimmed.toLongOrNull()?.toInt()
         }
-    }
-
-    private fun popupLabel(element: JsonElement): String? {
-        val raw = when (element) {
-            is JsonPrimitive -> element.content.takeIf { element.isString }
-            is JsonObject -> element.string("label")
-                ?: element.int("code")?.takeIf { it > 0 }?.let { String(Character.toChars(it)) }
-            is JsonArray -> null
-        } ?: return null
-        // Markers travel on as they are: they are read out one level up, where
-        // the column count has somewhere to go.
-        if (parseForeignPopupMarker(raw) != null) return raw
-        // A popup entry is a letter, so what it *types* is the whole of it: a
-        // `ä|a` entry that kept its label would draw ä and type ä anyway, since
-        // this keyboard has one string per alternate.
-        val parsed = parseForeignLabel(raw)
-        val text = parsed.output ?: parsed.label
-        return normalizeForScript(text)
     }
 
     /**
@@ -725,16 +996,16 @@ object ForeignLayouts {
         (this[key] as? JsonPrimitive)?.content?.toIntOrNull()
 
     /**
-     * The declared width, as the file's own unit. A width the file spells as a
-     * word ("regular") rather than a number becomes 1: those names mean "the
-     * ordinary key" in a grid whose ordinary key is what everything else is
-     * measured against.
+     * The declared width, as the file's own unit, or [UnsetWidth] for none.
+     * HeliBoard's 0 is "the ordinary key", and so is a width the file spells
+     * as a word ("regular") rather than a number; [withDefaultWidths] decides
+     * how wide that is once the whole file has been read.
      */
     private fun JsonObject.width(): Float {
-        val raw = (this["width"] as? JsonPrimitive)?.content?.toFloatOrNull() ?: return 1f
+        val raw = (this["width"] as? JsonPrimitive)?.content?.toFloatOrNull() ?: return UnsetWidth
         return when {
             raw == ExpandMarker -> ExpandMarker
-            raw <= 0f || !raw.isFinite() -> 1f
+            raw <= 0f || !raw.isFinite() -> UnsetWidth
             else -> raw
         }
     }
@@ -784,20 +1055,19 @@ object ForeignLayouts {
      */
     private const val MULTIPLE_CODE_POINTS = -902
 
-    /**
-     * Ordinary code points over there that are actions here: space, and the two
-     * spellings of enter. Everything else positive is a character.
-     */
-    private val PositiveActions: Map<Int, KeyAction> = mapOf(
-        0x20 to KeyAction.Space,
-        0x0A to KeyAction.Enter,
-        0x0D to KeyAction.Enter,
-        0x09 to KeyAction.SendKey(KEYCODE_TAB),
-    )
     private const val FallbackName = "Imported layout"
 
     /** The foreign width that means "take what is left of the row". */
     private const val ExpandMarker = -1f
+
+    /** A key the file gave no width; see [withDefaultWidths]. */
+    private const val UnsetWidth = -2f
+
+    /** HeliBoard's width for a key with none on a phone, a tenth of the row. */
+    private const val DefaultFractionWidth = 0.1f
+
+    /** What a key to the second symbols page draws when the file gave it nothing. */
+    private const val SECOND_SYMBOLS_LABEL = "=\\<"
 
     /** Narrowest an expanded key may end up, as a fraction of the row. */
     private const val MinExpandWidth = 0.1f
@@ -849,7 +1119,11 @@ private enum class SelectorKind(val id: String, val branches: List<String>) {
 }
 
 /** The part of a foreign key's `labelFlags` this keyboard can draw. */
-private class LabelFlags(val labelScale: Float? = null, val hideHint: Boolean = false) {
+private class LabelFlags(
+    val labelScale: Float? = null,
+    val hideHint: Boolean = false,
+    val preserveCase: Boolean = false,
+) {
     companion object {
         val None = LabelFlags()
     }
@@ -867,6 +1141,7 @@ private const val FLAG_FOLLOW_LETTER_RATIO = 0x80
 private const val FLAG_FOLLOW_LABEL_RATIO = 0xC0
 private const val FLAG_FOLLOW_HINT_LABEL_RATIO = 0x140
 private const val FLAG_AUTO_SCALE = 0xC000
+private const val FLAG_PRESERVE_CASE = 0x10000
 private const val FLAG_DISABLE_HINT_LABEL = 0x40000000
 
 /**
@@ -879,7 +1154,7 @@ private const val RatioMask =
 
 /** Everything the converter either applies or knowingly needs nothing for. */
 private const val HandledLabelFlags =
-    RatioMask or FLAG_AUTO_SCALE or FLAG_DISABLE_HINT_LABEL or FLAG_FONT_DEFAULT
+    RatioMask or FLAG_AUTO_SCALE or FLAG_DISABLE_HINT_LABEL or FLAG_FONT_DEFAULT or FLAG_PRESERVE_CASE
 
 // The ratios, as multiples of this keyboard's own letter size. The other
 // keyboard's numbers are ratios of the key height and cannot be carried over
@@ -893,15 +1168,20 @@ private const val HintLabelScale = 0.44f
  * The action a foreign key code means here, or null when nothing does.
  *
  * The numbering is shared: HeliBoard adopted FlorisBoard's constants, and added
- * its own from -10000 down. Codes that name something this keyboard reaches
- * another way — the settings screen, the clipboard panel, voice input, the
- * smartbar toggles — return null on purpose. They are not keys here, and a key
- * that silently does nothing is worse than a key that is honestly missing.
+ * its own from -10000 down. A code whose meaning this keyboard has no key for
+ * (the smartbar toggles, clearing the clipboard history, the editor's next and
+ * previous field) returns null on purpose: a key that silently does nothing is
+ * worse than a key that is honestly missing.
+ *
+ * The keys that open part of the other keyboard (voice input, the clipboard,
+ * settings, one-handed mode) used to be in that list, from before a key here
+ * could open a tool. They are [KeyAction.Tool] keys now, opening the same thing
+ * the toolbar does.
  *
  * Never returns [KeyAction.Unknown]: see the file header for why that would be
  * a crash rather than a compromise.
  */
-@Suppress("CyclomaticComplexMethod")
+@Suppress("CyclomaticComplexMethod", "LongMethod")
 internal fun keyActionForCode(code: Int): KeyAction? = when (code) {
     // Modifiers and layer keys.
     -1, -2 -> KeyAction.Mod(ModifierKey.CTRL)
@@ -920,33 +1200,59 @@ internal fun keyActionForCode(code: Int): KeyAction? = when (code) {
     -8 -> KeyAction.Edit(TextEditAction.DELETE_WORD)
     -9 -> KeyAction.ForwardDelete
     -10 -> KeyAction.Edit(TextEditAction.DELETE_WORD_FORWARD)
-    -10005 -> KeyAction.Enter
+    // HeliBoard's Shift+Enter key types a line break, through the same path
+    // a typed character takes, whatever the field's action is: Newline.
+    -10005 -> KeyAction.Newline
 
-    // Views. SYMBOLS2 is the second symbols page, which the symbols key already
-    // steps to, so it collapses onto the same action.
-    -201 -> KeyAction.Letters
-    -202, -203 -> KeyAction.Symbols
+    // Views. SYMBOLS2 is the second symbols page, which a key here can open
+    // directly; VIEW_PHONE and IME_UI_MODE_TEXT are the letters to HeliBoard.
+    -201, -206, -211 -> KeyAction.Letters
+    -202, -207 -> KeyAction.Symbols
+    -203 -> KeyAction.LayerSwitch(LayoutLayer.SYMBOLS_SHIFTED.key)
+    -10001 -> KeyAction.Symbols
     -204, -205 -> KeyAction.Numpad
     -212 -> KeyAction.Emoji
+    -10050 -> KeyAction.Emoji
     // -221 is Florisboard's system input-method picker and -227 the layout
     // cycle. They used to collapse onto the cycle, which was the closest thing
-    // this keyboard had; -221 now lands on the key it always meant.
+    // this keyboard had; -221 now lands on the key it always meant. -226 and
+    // -225 step to the next and previous subtype, which is the cycle.
     -221 -> KeyAction.InputMethodPicker
-    -227 -> KeyAction.LanguageSwitch
+    -225, -226, -227 -> KeyAction.LanguageSwitch
 
-    // Cursor movement and shortcuts, as raw key events.
+    // The tools behind the other keyboard's own keys.
+    -213 -> KeyAction.Tool(ToolbarTool.CLIPBOARD)
+    -233 -> KeyAction.Tool(ToolbarTool.VOICE)
+    -301 -> KeyAction.Tool(ToolbarTool.SETTINGS)
+    -232 -> KeyAction.Tool(ToolbarTool.HIDE_KEYBOARD)
+    -244 -> KeyAction.Tool(ToolbarTool.INCOGNITO)
+    -245 -> KeyAction.Tool(ToolbarTool.AUTOCORRECT)
+    -109 -> KeyAction.Tool(ToolbarTool.FLOATING)
+    -113 -> KeyAction.Tool(ToolbarTool.SPLIT)
+    -115 -> KeyAction.Tool(ToolbarTool.RESIZE)
+    -10002, -10003, -10004 -> KeyAction.Tool(ToolbarTool.ONE_HANDED)
+    -10043 -> KeyAction.Tool(ToolbarTool.TIMESTAMP)
+    // HeliBoard's D-pad is a page of arrows and selection keys, which is what
+    // the editing pad is here.
+    -10054 -> KeyAction.Tool(ToolbarTool.TEXT_EDIT)
+
+    // Cursor movement and shortcuts. The clipboard and selection keys run
+    // through the field rather than as raw key events, as they do over
+    // there; a raw copy or paste key event only lands in editors that handle
+    // it themselves.
     -21 -> KeyAction.SendKey(KEYCODE_DPAD_LEFT)
     -22 -> KeyAction.SendKey(KEYCODE_DPAD_RIGHT)
     -23 -> KeyAction.SendKey(KEYCODE_DPAD_UP)
     -24 -> KeyAction.SendKey(KEYCODE_DPAD_DOWN)
-    -25 -> KeyAction.SendKey(KEYCODE_MOVE_HOME, META_CTRL_ON)
-    -26 -> KeyAction.SendKey(KEYCODE_MOVE_END, META_CTRL_ON)
+    -25 -> KeyAction.Edit(TextEditAction.DOC_START)
+    -26 -> KeyAction.Edit(TextEditAction.DOC_END)
     -27 -> KeyAction.SendKey(KEYCODE_MOVE_HOME)
     -28 -> KeyAction.SendKey(KEYCODE_MOVE_END)
-    -31 -> KeyAction.SendKey(KEYCODE_COPY)
-    -32 -> KeyAction.SendKey(KEYCODE_CUT)
-    -33 -> KeyAction.SendKey(KEYCODE_PASTE)
-    -35 -> KeyAction.SendKey(KEYCODE_A, META_CTRL_ON)
+    -31 -> KeyAction.Edit(TextEditAction.COPY)
+    -32 -> KeyAction.Edit(TextEditAction.CUT)
+    -33 -> KeyAction.Edit(TextEditAction.PASTE)
+    -34 -> KeyAction.Edit(TextEditAction.SELECT_WORD)
+    -35 -> KeyAction.Edit(TextEditAction.SELECT_ALL)
     -131 -> KeyAction.SendKey(KEYCODE_Z, META_CTRL_ON)
     -132 -> KeyAction.SendKey(KEYCODE_Z, META_CTRL_ON or META_SHIFT_ON)
     -10010 -> KeyAction.SendKey(KEYCODE_PAGE_UP)
@@ -956,6 +1262,25 @@ internal fun keyActionForCode(code: Int): KeyAction? = when (code) {
     -10016 -> KeyAction.SendKey(KEYCODE_DPAD_RIGHT, META_CTRL_ON)
     -10017 -> KeyAction.SendKey(KEYCODE_ESCAPE)
     in FunctionKeyCodes -> KeyAction.SendKey(KEYCODE_F1 + (FunctionKeyCodes.last - code))
+    // Sent as key events by the other keyboard too.
+    -10018 -> KeyAction.SendKey(KEYCODE_INSERT)
+    -10019 -> KeyAction.SendKey(KEYCODE_SLEEP)
+    -10020 -> KeyAction.SendKey(KEYCODE_MEDIA_PLAY)
+    -10021 -> KeyAction.SendKey(KEYCODE_MEDIA_PAUSE)
+    -10022 -> KeyAction.SendKey(KEYCODE_MEDIA_PLAY_PAUSE)
+    -10023 -> KeyAction.SendKey(KEYCODE_MEDIA_NEXT)
+    -10024 -> KeyAction.SendKey(KEYCODE_MEDIA_PREVIOUS)
+    -10025 -> KeyAction.SendKey(KEYCODE_VOLUME_UP)
+    -10026 -> KeyAction.SendKey(KEYCODE_VOLUME_DOWN)
+    -10027 -> KeyAction.SendKey(KEYCODE_VOLUME_MUTE)
+    -10040 -> KeyAction.SendKey(KEYCODE_BACK)
+
+    // HeliBoard's three intent keys broadcast its own action with the key's
+    // number, 1 to 3, so an automation app listening for them still hears them.
+    in SendIntentCodes -> KeyAction.Broadcast(
+        action = HELIBOARD_SEND_INTENT,
+        extras = mapOf(HELIBOARD_INTENT_NUMBER to JsonPrimitive(SendIntentCodes.last + 1 - code)),
+    )
 
     // A deliberate gap in the grid, in both files and here.
     -999 -> KeyAction.None
@@ -968,7 +1293,22 @@ internal fun keyActionForCode(code: Int): KeyAction? = when (code) {
  * the import can say how many keys were approximated, without claiming the
  * layout came across untouched.
  */
-internal val ApproximateCodes: Set<Int> = setOf(-203, -10005)
+internal val ApproximateCodes: Set<Int> = setOf(-225, -10001, -10004, -10050, -10054)
+
+/**
+ * Ordinary code points over there that are actions here: space, the two
+ * spellings of enter, and tab. Everything else positive is a character.
+ */
+internal val ForeignPositiveActions: Map<Int, KeyAction> = mapOf(
+    0x20 to KeyAction.Space,
+    0x0A to KeyAction.Enter,
+    0x0D to KeyAction.Enter,
+    0x09 to KeyAction.SendKey(KEYCODE_TAB),
+)
+
+/** [ForeignPositiveActions] and [keyActionForCode] together: what any code does as a key, if anything. */
+internal fun foreignCodeAction(code: Int): KeyAction? =
+    ForeignPositiveActions[code] ?: if (code < 0) keyActionForCode(code) else null
 
 /**
  * Foreign widths brought onto this app's grid.
@@ -1335,9 +1675,13 @@ private val NuktaSigns =
 /** F1 through F12, which HeliBoard numbers downwards. */
 private val FunctionKeyCodes = -10039..-10028
 
+/** HeliBoard's SEND_INTENT_ONE to _THREE, numbered downwards from -20000. */
+private val SendIntentCodes = -20002..-20000
+private const val HELIBOARD_SEND_INTENT = "helium314.keyboard.latin.ACTION_SEND_INTENT"
+private const val HELIBOARD_INTENT_NUMBER = "EXTRA_NUMBER"
+
 // Written as numbers rather than KeyEvent.KEYCODE_* for the reason KeyActions.kt
 // gives: this module is layout data and takes no android.view import.
-private const val KEYCODE_A = 29
 private const val KEYCODE_Z = 54
 private const val KEYCODE_TAB = 61
 private const val KEYCODE_ESCAPE = 111
@@ -1349,9 +1693,17 @@ private const val KEYCODE_PAGE_UP = 92
 private const val KEYCODE_PAGE_DOWN = 93
 private const val KEYCODE_MOVE_HOME = 122
 private const val KEYCODE_MOVE_END = 123
-private const val KEYCODE_CUT = 277
-private const val KEYCODE_COPY = 278
-private const val KEYCODE_PASTE = 279
 private const val KEYCODE_F1 = 131
+private const val KEYCODE_BACK = 4
+private const val KEYCODE_VOLUME_UP = 24
+private const val KEYCODE_VOLUME_DOWN = 25
+private const val KEYCODE_MEDIA_PLAY_PAUSE = 85
+private const val KEYCODE_MEDIA_NEXT = 87
+private const val KEYCODE_MEDIA_PREVIOUS = 88
+private const val KEYCODE_INSERT = 124
+private const val KEYCODE_MEDIA_PLAY = 126
+private const val KEYCODE_MEDIA_PAUSE = 127
+private const val KEYCODE_VOLUME_MUTE = 164
+private const val KEYCODE_SLEEP = 223
 private const val META_SHIFT_ON = 0x1
 private const val META_CTRL_ON = 0x1000

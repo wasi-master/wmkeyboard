@@ -1,6 +1,9 @@
 package com.wasimaster.wmkeyboard.core.layout
 
+import com.wasimaster.wmkeyboard.core.settings.TextEditAction
+import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.language.R
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -114,12 +117,12 @@ class ForeignLayoutTest {
     @Test
     fun `a key this keyboard has no action for is dropped and reported`() {
         val converted = checkNotNull(ForeignLayouts.fromFlorisJson(fixture("floris_qwerty.json"), "f.json"))
-        // -233 is voice input, which is a tool here rather than a key.
-        assertEquals(listOf(-233), converted.unmapped)
-        assertTrue(converted.keys().none { it.label == "voice" })
+        // -36 clears the clipboard history, which no key here does.
+        assertEquals(listOf(-36), converted.unmapped)
+        assertTrue(converted.keys().none { it.label == "clear" })
         val note = converted.notes.first { it.pluralsRes == R.plurals.core_lang_foreign_keys_dropped }
         assertEquals(1, note.quantity)
-        assertTrue(note.args.contains("-233"))
+        assertTrue(note.args.contains("-36"))
     }
 
     @Test
@@ -311,6 +314,9 @@ class ForeignLayoutTest {
         )
 
         const val KEYCODE_TAB = 61
+        const val KEYCODE_ESCAPE = 111
+        const val KEYCODE_DPAD_LEFT = 21
+        const val KEYCODE_Z = 54
     }
 
     @Test
@@ -509,12 +515,13 @@ class ForeignLayoutTest {
 
     @Test
     fun `a label this keyboard has no key for is dropped and reported`() {
-        val converted = checkNotNull(ForeignLayouts.fromSimpleText("a\ndpad", "x.txt"))
-        assertFalse(converted.keys().any { it.label == "dpad" })
+        // HeliBoard's clipboard-clearing toolbar key, which no key here does.
+        val converted = checkNotNull(ForeignLayouts.fromSimpleText("a\nclear_clipboard", "x.txt"))
+        assertFalse(converted.keys().any { it.label == "clear_clipboard" })
         val note = converted.notes.first {
             it.pluralsRes == R.plurals.core_lang_foreign_labels_dropped
         }
-        assertTrue(note.args.contains("dpad"))
+        assertTrue(note.args.contains("clear_clipboard"))
     }
 
     @Test
@@ -526,6 +533,219 @@ class ForeignLayoutTest {
         assertTrue(
             converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_keys_approximated },
         )
+    }
+
+
+    // ---- keys that used to have nothing to land on ----
+
+    @Test
+    fun `a key that opens part of the keyboard becomes the tool that does`() {
+        // Voice, the clipboard and settings were dropped as "reached another
+        // way" from before a key here could open a tool.
+        assertEquals(KeyAction.Tool(ToolbarTool.VOICE), oneKey("""{"code":-233,"label":"voice"}""").action)
+        assertEquals(KeyAction.Tool(ToolbarTool.CLIPBOARD), oneKey("""{"code":-213}""").action)
+        assertEquals(KeyAction.Tool(ToolbarTool.SETTINGS), oneKey("""{"code":-301}""").action)
+        assertEquals(KeyAction.Tool(ToolbarTool.ONE_HANDED), oneKey("""{"code":-10002}""").action)
+        // The tool draws its own icon, not the word the file wrote.
+        assertEquals("", oneKey("""{"code":-233,"label":"voice"}""").label)
+        val converted = checkNotNull(ForeignLayouts.fromFlorisJson("""[[{"code":-233}]]""", "x.json"))
+        assertTrue(converted.unmapped.isEmpty())
+    }
+
+    @Test
+    fun `the toolbar words are keys in a HeliBoard label`() {
+        val converted = checkNotNull(ForeignLayouts.fromSimpleText("voice\nundo\ncopy\ntimestamp\nleft", "x.txt"))
+        val actions = converted.letters()[0].map { it.action }
+        assertTrue(KeyAction.Tool(ToolbarTool.VOICE) in actions)
+        assertTrue(KeyAction.Edit(TextEditAction.COPY) in actions)
+        assertTrue(KeyAction.Tool(ToolbarTool.TIMESTAMP) in actions)
+        assertTrue(actions.any { it is KeyAction.SendKey && it.keyCode == KEYCODE_Z })
+        assertTrue(KeyAction.SendKey(KEYCODE_DPAD_LEFT) in actions)
+        assertFalse(converted.keys().any { it.label == "voice" || it.label == "undo" })
+    }
+
+    @Test
+    fun `the second symbols key opens that page`() {
+        // It used to open the first page and count as approximated.
+        val key = oneKey("""{"code":-203}""")
+        assertEquals(KeyAction.LayerSwitch(LayoutLayer.SYMBOLS_SHIFTED.key), key.action)
+        assertEquals("=\\<", key.label)
+        assertEquals("~[<", oneKey("""{"code":-203,"label":"~[<"}""").label)
+        val converted = checkNotNull(ForeignLayouts.fromFlorisJson("""[[{"code":-203}]]""", "x.json"))
+        assertFalse(converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_keys_approximated })
+    }
+
+    @Test
+    fun `shift enter types a line break`() {
+        assertEquals(KeyAction.Newline, oneKey("""{"code":-10005}""").action)
+    }
+
+    @Test
+    fun `a send intent key broadcasts HeliBoard's intent with its number`() {
+        val action = oneKey("""{"code":-20001,"label":"2"}""").action
+        assertEquals(
+            KeyAction.Broadcast(
+                action = "helium314.keyboard.latin.ACTION_SEND_INTENT",
+                extras = mapOf("EXTRA_NUMBER" to JsonPrimitive(2)),
+            ),
+            action,
+        )
+    }
+
+    @Test
+    fun `a named code and a bare code are keys`() {
+        for (text in listOf("a\nx|!code/key_delete", "a\n!code/-7")) {
+            val keys = checkNotNull(ForeignLayouts.fromSimpleText(text, "x.txt")).keys()
+            assertEquals(text, 1, keys.count { it.action == KeyAction.Delete })
+            assertFalse(text, keys.any { it.label.startsWith("!code") || it.label == "x" })
+        }
+    }
+
+    @Test
+    fun `FUTO's key specs do not read HeliBoard's words`() {
+        // The label reader is shared, and FUTO's specs never had these.
+        assertEquals(KeyAction.Text, parseForeignLabel("undo").action)
+        assertEquals("undo", parseForeignLabel("undo").label)
+        assertTrue(parseForeignLabel("x|!code/key_delete").dropped)
+        assertEquals("!code/-7", parseForeignLabel("!code/-7").label)
+        assertTrue(parseForeignLabel("dpad").dropped)
+        assertEquals(KeyAction.Tool(ToolbarTool.TEXT_EDIT), parseForeignLabel("dpad", heliboard = true).action)
+    }
+
+    @Test
+    fun `a currency slot code types the sign`() {
+        val key = oneKey("""{"code":-802}""")
+        assertEquals("€", key.label)
+        assertEquals(KeyAction.Text, key.action)
+    }
+
+    // ---- popups ----
+
+    @Test
+    fun `a popup entry with a label of its own draws it`() {
+        // `label|output` in a popup used to type the output and lose the label.
+        val key = oneKey("""{"label":"f","popup":["fi|ﬁ",{"code":233,"label":"e!"}]}""")
+        assertEquals(listOf("ﬁ", "é"), key.longPress)
+        assertEquals(mapOf("ﬁ" to "fi", "é" to "e!"), key.textLabels)
+    }
+
+    @Test
+    fun `a popup entry that is a key becomes an action in the popup`() {
+        // These used to type their own names, or nothing.
+        val key = oneKey("""{"label":"a","popup":["!code/-7","b","copy",{"code":-10017,"label":"Esc"}]}""")
+        assertEquals(listOf("b"), key.longPress)
+        assertEquals(
+            listOf(
+                KeyAlternate(KeyAction.Delete),
+                KeyAlternate(KeyAction.Edit(TextEditAction.COPY)),
+                KeyAlternate(KeyAction.SendKey(KEYCODE_ESCAPE), label = "Esc"),
+            ),
+            key.actionAlternates,
+        )
+        // The file put the first action ahead of the letter.
+        assertEquals(0, key.actionAlternatesAt)
+    }
+
+    @Test
+    fun `the repeat code in a popup makes the key repeat`() {
+        val key = oneKey("""{"label":"a","popup":["b","!code/-11000"]}""")
+        assertTrue(key.repeatOnHold)
+        assertTrue(key.longPress.isEmpty())
+    }
+
+    @Test
+    fun `HeliBoard's arrow keys repeat while held unless they have a popup`() {
+        val converted = checkNotNull(ForeignLayouts.fromSimpleText("left\nright x", "x.txt"))
+        val keys = converted.letters()[0].filter { it.action is KeyAction.SendKey }
+        assertTrue(keys[0].repeatOnHold)
+        assertFalse(keys[1].repeatOnHold)
+        assertEquals(listOf("x"), keys[1].longPress)
+    }
+
+    @Test
+    fun `no panel auto popup key types the first entry on a hold`() {
+        val key = oneKey("""{"label":"a","popup":["!noPanelAutoPopupKey!","b","c"]}""")
+        assertEquals(KeyAlternate(KeyAction.Text, label = "b"), key.holdAction)
+    }
+
+    @Test
+    fun `a selector in a popup gives the popup its shifted form`() {
+        val key = oneKey(
+            """{"label":"a","popup":["à",{"$":"shift_state_selector","unshifted":"1","shifted":"!"}]}""",
+        )
+        assertEquals(listOf("à", "1"), key.longPress)
+        assertEquals(listOf("à", "!"), key.shiftLongPress)
+    }
+
+    // ---- shift ----
+
+    @Test
+    fun `a shift state selector keeps its shifted key`() {
+        val converted = checkNotNull(
+            ForeignLayouts.fromFlorisJson(
+                """[[{"$":"shift_state_selector","unshifted":",","shifted":";"}]]""",
+                "x.json",
+            ),
+        )
+        val key = converted.firstRowText().first()
+        assertEquals(",", key.label)
+        assertEquals(";", key.shiftLabel)
+        assertFalse(converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_selectors_flattened })
+    }
+
+    @Test
+    fun `a case selector that only uppercases is not reported as flattened`() {
+        val converted = checkNotNull(
+            ForeignLayouts.fromFlorisJson("""[[{"$":"case_selector","lower":"a","upper":"A"}]]""", "x.json"),
+        )
+        assertFalse(converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_selectors_flattened })
+    }
+
+    @Test
+    fun `preserveCase keeps the key as it is under shift`() {
+        assertEquals("a", oneKey("""{"label":"a","labelFlags":"0x10000"}""").shiftLabel)
+        // Nothing to keep on a key Shift would not change.
+        assertNull(oneKey("""{"label":"1","labelFlags":"0x10000"}""").shiftLabel)
+        val converted = checkNotNull(
+            ForeignLayouts.fromFlorisJson("""[[{"label":"a","labelFlags":"0x10000"}]]""", "x.json"),
+        )
+        assertFalse(converted.notes.any { it.pluralsRes == R.plurals.core_lang_foreign_labels_restyled })
+    }
+
+    // ---- widths and the last row ----
+
+    @Test
+    fun `a key with no width is a tenth of the row beside ones that have one`() {
+        // Only shift and delete sized, as HeliBoard files usually are. The
+        // letters used to come out one unit each beside a 0.15 shift key.
+        val converted = checkNotNull(
+            ForeignLayouts.fromFlorisJson(
+                """
+                [
+                  ["q","w","e","r","t","y","u","i","o","p"],
+                  [{"code":-11,"width":0.15},"z","x",{"code":-7,"width":0.15}]
+                ]
+                """.trimIndent(),
+                "x.json",
+            ),
+        )
+        val rows = converted.letters()
+        assertEquals(1f, rows[0].first { it.label == "q" }.width, 0.01f)
+        assertEquals(1.5f, rows[1].first { it.action == KeyAction.Shift }.width, 0.01f)
+        assertEquals(1f, rows[1].first { it.label == "z" }.width, 0.01f)
+    }
+
+    @Test
+    fun `a last row of two punctuation keys fills the comma and full stop`() {
+        val converted = checkNotNull(ForeignLayouts.fromSimpleText("q\nw\ne\n\n، ?\n. !", "x.txt"))
+        val rows = converted.letters()
+        assertEquals(2, rows.size)
+        val bottom = rows.last()
+        assertEquals("،", bottom.first { it.role == KeyRole.Comma }.label)
+        assertEquals(".", bottom.first { it.role == KeyRole.Period }.label)
+        assertEquals(listOf("?"), bottom.first { it.role == KeyRole.Comma }.longPress)
+        assertEquals(1, bottom.count { it.role == KeyRole.Comma })
+        assertTrue(converted.layout.repair().repairNotes.isEmpty())
     }
 
     // ---- case ----
@@ -604,9 +824,9 @@ class ForeignLayoutTest {
 
     @Test
     fun `a bottom row key the house row has no slot for keeps its seat by the spacebar`() {
-        // The fixture's bottom row is `?123 voice ␣ tab ⏎`. Voice is dropped as
-        // before; tab has no house slot and stays, one key wide, taking that
-        // off the spacebar so the row keeps its length.
+        // The fixture's bottom row is `?123 clear ␣ tab ⏎`. Clear is dropped,
+        // having no key here; tab has no house slot and stays, one key wide,
+        // taking that off the spacebar so the row keeps its length.
         val bottom = checkNotNull(
             ForeignLayouts.fromFlorisJson(fixture("floris_qwerty.json"), "f.json"),
         ).letters().last()

@@ -15,7 +15,7 @@
   ],
   [
     { "$": "text_key", "code": -202, "label": "?123", "width": 0.15 },
-    { "$": "text_key", "code": -233, "label": "voice" },
+    { "$": "text_key", "code": -36, "label": "clear" },
     { "$": "text_key", "code": 32, "label": "space", "width": -1 },
     { "$": "text_key", "code": -10014, "width": 0.1 },
     { "$": "text_key", "code": 10, "label": "enter", "width": 0.15 },

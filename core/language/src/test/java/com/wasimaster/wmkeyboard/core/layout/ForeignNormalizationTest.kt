@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.layout
 
+import com.wasimaster.wmkeyboard.core.settings.TextEditAction
+import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import java.text.Normalizer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -170,12 +172,25 @@ class ForeignNormalizationTest {
 
     @Test
     fun `a host-app action is not a key here`() {
-        // Voice input, the settings screen, the clipboard panel and the smartbar
-        // toggles are all reached another way in this keyboard. A key that
-        // silently does nothing is worse than one that is honestly missing.
-        for (code in listOf(-233, -301, -213, -241, -244, -10052, -20000)) {
+        // The smartbar toggles, clearing the clipboard history, the editor's
+        // next and previous field, copy-all and the background-gathering
+        // switch have no key here. A key that silently does nothing is worse
+        // than one that is honestly missing.
+        for (code in listOf(-241, -242, -243, -36, -10006, -10007, -10009, -10052, -10053)) {
             assertNull(code.toString(), keyActionForCode(code))
         }
+    }
+
+    @Test
+    fun `the keys that open a tool are tool keys`() {
+        assertEquals(KeyAction.Tool(ToolbarTool.VOICE), keyActionForCode(-233))
+        assertEquals(KeyAction.Tool(ToolbarTool.SETTINGS), keyActionForCode(-301))
+        assertEquals(KeyAction.Tool(ToolbarTool.CLIPBOARD), keyActionForCode(-213))
+        assertEquals(KeyAction.Tool(ToolbarTool.INCOGNITO), keyActionForCode(-244))
+        assertEquals(KeyAction.Tool(ToolbarTool.HIDE_KEYBOARD), keyActionForCode(-232))
+        assertEquals(KeyAction.Edit(TextEditAction.SELECT_WORD), keyActionForCode(-34))
+        assertEquals(KeyAction.Edit(TextEditAction.PASTE), keyActionForCode(-33))
+        assertTrue(keyActionForCode(-20000) is KeyAction.Broadcast)
     }
 
     @Test

@@ -179,9 +179,11 @@ HeliBoard's text format and FlorisBoard's character grids have no way to write a
 
 ### Keys that cannot come across
 
-Some keys in those formats do things WM Keyboard reaches another way: voice input, the clipboard panel, the settings screen, the suggestion-bar toggles. Those are tools here rather than keys, so they are removed and the dialog names the codes it removed. A key that looked right and quietly did nothing would be worse.
+Keys that open part of the other keyboard open the matching tool here: voice input, the clipboard, settings, one-handed mode, split and floating keyboards, resize, incognito, autocorrect, the timestamp and hiding the keyboard. HeliBoard's D-pad key opens the editing pad, and its three send-intent keys broadcast the same intent with the same number, so an automation app listening for them still hears them. Copy, cut, paste, select word, select all and the jump to the start or end of the text work through the text field, as they do over there, rather than as raw key events many editors ignore. Media, volume, Insert, Sleep and Back keys send those keys.
 
-A handful of keys convert to the closest match rather than an exact one, and the dialog counts those too. Delete-word and forward delete-word come across as the keyboard's own Delete word and Delete word forward; the second symbols page folds onto the symbols key.
+What is left has nothing to map to: the suggestion-bar toggles, clearing the clipboard history, the next and previous field keys. Those are removed and the dialog names the codes it removed. A key that looked right and quietly did nothing would be worse.
+
+A handful of keys convert to the closest match rather than an exact one, and the dialog counts those too. Delete-word and forward delete-word come across as the keyboard's own Delete word and Delete word forward, the next and previous language keys both cycle languages, and the one-handed switch-side key toggles one-handed mode. The second symbols key opens the second symbols page, drawn `=\<` when the file gives it no label, and Shift+Enter types a line break, as it does in HeliBoard.
 
 ### Keys named by a word
 
@@ -191,15 +193,17 @@ HeliBoard's text format has one field per key, so it spells everything in the la
 | --- | --- |
 | `delete`, `shift`, `space`, `action`, `zwnj` | That key |
 | `alpha`, `symbol`, `numpad`, `emoji`, `language_switch` | The matching layer or switch key |
+| `voice`, `clipboard`, `settings`, `undo`, `copy`, `paste`, `left`, `word_left`, `page_up`, `tab`, `esc` and HeliBoard's other toolbar words | The key or tool of that name |
+| `view_symbols`, `currency_slot_1`, `half_space` and FlorisBoard's other names | What HeliBoard turns them into |
 | `period`, `comma` | The punctuation slots, with this keyboard's own popups and its email and URI behaviour |
 | `ctrl`, `alt`, `meta`, `fn` | The modifier keys |
 | `com` | A `.com` key. The other keyboard localises this one, so it is counted as approximated |
 | `$$$`, `$$$1` to `$$$5` | Currency signs. Also localised there, also counted |
 | `aa\|bb` | A key drawn `aa` that types `bb` |
-| `x\|!code/-7` | Whatever that code means, here delete |
+| `x\|!code/-7`, `!code/-7`, `!code/key_delete` | Whatever that code means, here delete |
 | `\space` | A key that draws the word "space". A backslash escapes the whole label |
 
-A name this keyboard has nothing for, such as `dpad`, is removed and named on the dialog. An icon name (`!icon/previous_key`) refers to the other keyboard's own drawable, so the key keeps whatever its action draws here and the dialog counts the loss.
+A name this keyboard has nothing for, such as `clear_clipboard`, is removed and named on the dialog. A FlorisBoard key whose `label` is one of these names draws what the name stands for, `?123` for `view_symbols`, rather than the word. An icon name (`!icon/previous_key`) refers to the other keyboard's own drawable, so the key keeps whatever its action draws here and the dialog counts the loss.
 
 ### Keys that change with the shift key or the field
 
@@ -207,13 +211,23 @@ A JSON layout can make one key conditional: `case_selector` for the shift state,
 
 One slot here holds one key, so the app keeps the resting branch: unshifted, an ordinary text field, left to right. The dialog counts the keys that lost a branch.
 
-`case_selector` is the exception and loses nothing. Its two branches are exactly this keyboard's key and shift-label pair, so both cases come across, and a shifted letter that is only the plain uppercase is left for the keyboard to produce on its own.
+`case_selector` and `shift_state_selector` are the exceptions. A `shift_state_selector` keeps its shifted text, read the way HeliBoard reads it, and is counted only when manual shift, automatic shift and caps lock would type different things. A selector inside a popup works the same way: its shifted text becomes that entry under Shift.
+
+`case_selector` loses nothing. Its two branches are exactly this keyboard's key and shift-label pair, so both cases come across, and a shifted letter that is only the plain uppercase is left for the keyboard to produce on its own.
 
 An `auto_text_key` changes case with the shift key over there, whatever case its code is written in. The app takes the lowercase as the key's own and leaves the capital to the shift key. Some published grids write a lowercase label on the code of the capital letter (FlorisBoard's Rusyn grid does this for ї, ы and ё), and those keys would otherwise type the capital with no shift.
 
 ### Press-and-hold options
 
-The other keyboard writes a popup's *options* inside the popup list, wrapped in exclamation marks. `!fixedColumnOrder!4` and `!autoColumnOrder!4` become that key's **Alternate columns**, which you can change afterwards in the layout editor. `!hasLabels!`, `!needsDividers!` and `!noPanelAutoPopupKey!` ask for drawings this keyboard decides for itself and are dropped. None of them is a letter, so none ends up as a key you can type.
+The other keyboard writes a popup's *options* inside the popup list, wrapped in exclamation marks. `!fixedColumnOrder!4` and `!autoColumnOrder!4` become that key's **Alternate columns**, which you can change afterwards in the layout editor. `!noPanelAutoPopupKey!` opens no popup: a long press types the first entry straight away. `!hasLabels!` and `!needsDividers!` ask for drawings this keyboard decides for itself and are dropped. None of them is a letter, so none ends up as a key you can type.
+
+A popup entry is read the way a key is. `ä|a` and `{"code": 97, "label": "ä"}` type `a` and draw `ä`; an entry that is an action, such as `!code/-7`, `{"code": -10017, "label": "esc"}` or the word `undo`, becomes an action in that key's popup, in the place the file listed it. Action keys such as enter and the arrows keep their popups too. HeliBoard's repeat code (`!code/-11000`) means no popup and a key that repeats while held, and the arrow, word and page keys repeat while held unless they have a popup, as in HeliBoard.
+
+### Widths and a two-key last row
+
+HeliBoard writes a key's width as a share of the screen, and a key with no width is a tenth of it. A file that sizes only its shift and delete keys keeps its letters at that tenth beside them; a file that writes whole numbers is using this keyboard's own units, and a key with no width there is one key wide.
+
+A last row of exactly two punctuation keys is HeliBoard's way of setting the bottom row's comma and full stop, and that is where they go here, rather than becoming a row of their own with a shift and delete key either side.
 
 ### Label flags become label sizes
 
@@ -228,7 +242,7 @@ The app reads it. Four of those flags set a size, and each one becomes that key'
 | `followKeyLabelRatio` | ×0.68 |
 | `followKeyHintLabelRatio` | ×0.44 |
 
-Two more need no size at all. `disableKeyHintLabel` turns on **Hide the corner hint** for that key, which means the same thing. `autoScale` and `autoXScale` ask for a label that shrinks to fit its key, and WM Keyboard already does that to every label on every layout.
+Two more need no size at all. `disableKeyHintLabel` turns on **Hide the corner hint** for that key, which means the same thing. `preserveCase` keeps the key as it is under Shift. `autoScale` and `autoXScale` ask for a label that shrinks to fit its key, and WM Keyboard already does that to every label on every layout.
 
 Write the number in decimal or in hex (`"labelFlags": 320` and `"labelFlags": "0x140"` are the same key). An exported file uses decimal.
 

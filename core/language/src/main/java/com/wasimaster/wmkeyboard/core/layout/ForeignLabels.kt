@@ -36,6 +36,11 @@ internal data class ForeignLabel(
     val approximate: Boolean = false,
     /** Asked for a drawing this keyboard has no form of, such as an icon. */
     val restyled: Boolean = false,
+    /**
+     * The label is HeliBoard's `KEY_REPEAT` code, which is valid in a popup
+     * list only and means "no popup: repeat the key while it is held".
+     */
+    val repeat: Boolean = false,
 ) {
 
     /** True when nothing is left to draw or commit. */
@@ -51,14 +56,24 @@ internal data class ForeignLabel(
  * only then is each half looked at. A file that wants a literal key called
  * "space" writes `\space`, and this is the only thing that stops it becoming a
  * spacebar.
+ *
+ * [heliboard] turns on what HeliBoard reads and FUTO's AOSP-style specs do
+ * not: the toolbar keys and FlorisBoard's view names as label words
+ * ([HeliBoardLabels]), the `!code/key_delete` code names, the currency slot
+ * codes, the repeat code, and a `!code/` written on its own as the whole
+ * label. FUTO's reader leaves it off, so its keys read exactly as before.
  */
-internal fun parseForeignLabel(raw: String): ForeignLabel {
+internal fun parseForeignLabel(raw: String, heliboard: Boolean = false): ForeignLabel {
     if (raw.isEmpty()) return ForeignLabel(label = "")
     if (raw.startsWith(ESCAPE)) return ForeignLabel(label = raw.drop(1))
     val split = splitOnPipe(raw)
-    val left = resolveLabel(split.first)
+    // A bare `!code/-7` is a key spec with no label at all, not text to type.
+    if (heliboard && split.second == null && split.first.startsWith(CODE_PREFIX)) {
+        return applyOutput(ForeignLabel(label = ""), split.first, heliboard)
+    }
+    val left = resolveLabel(split.first, heliboard)
     val right = split.second ?: return left
-    return applyOutput(left, right)
+    return applyOutput(left, right, heliboard)
 }
 
 /**
@@ -68,31 +83,51 @@ internal fun parseForeignLabel(raw: String): ForeignLabel {
  * that is what `abc|!code/-10043` means. Anything else on the right is literal
  * text to commit, which is the `aa|bb` form.
  */
-private fun applyOutput(label: ForeignLabel, right: String): ForeignLabel {
+private fun applyOutput(label: ForeignLabel, right: String, heliboard: Boolean): ForeignLabel {
     if (!right.startsWith(CODE_PREFIX)) {
         return label.copy(output = right.takeIf { it != label.label })
     }
     val spec = right.removePrefix(CODE_PREFIX)
     val code = spec.toIntOrNull()
-        // A named code (`!code/key_action_previous`) names a constant in the
-        // other keyboard's source, not a number in its documented format. There
-        // is nothing here to resolve it against, so the key is dropped and
-        // reported rather than guessed at.
+        // A named code (`!code/key_delete`). HeliBoard documents the form and
+        // its names are a short fixed list ([HeliBoardCodeNames]); anything
+        // else names a constant in some keyboard's source, and the key is
+        // dropped and reported rather than guessed at.
+        ?: HeliBoardCodeNames[spec]?.takeIf { heliboard }
         ?: return label.copy(dropped = true)
+    if (!heliboard) {
+        return when {
+            code > 0 -> label.copy(
+                output = String(Character.toChars(code)).takeIf { it != label.label },
+                action = KeyAction.Text,
+            )
+            else -> when (val action = keyActionForCode(code)) {
+                null -> label.copy(dropped = true)
+                else -> label.copy(action = action, output = null)
+            }
+        }
+    }
+    if (code == KEY_REPEAT_CODE) return label.copy(repeat = true)
+    currencyLabelForCode(code)?.let { sign ->
+        return if (label.label.isEmpty()) {
+            sign
+        } else {
+            label.copy(output = sign.label.takeIf { it != label.label }, approximate = true)
+        }
+    }
+    val action = foreignCodeAction(code)
     return when {
+        action != null -> label.copy(action = action, output = null, approximate = code in ApproximateCodes)
         code > 0 -> label.copy(
             output = String(Character.toChars(code)).takeIf { it != label.label },
             action = KeyAction.Text,
         )
-        else -> when (val action = keyActionForCode(code)) {
-            null -> label.copy(dropped = true)
-            else -> label.copy(action = action, output = null)
-        }
+        else -> label.copy(dropped = true)
     }
 }
 
 /** The label half, with every special spelling the format gives it. */
-private fun resolveLabel(text: String): ForeignLabel {
+private fun resolveLabel(text: String, heliboard: Boolean): ForeignLabel {
     if (text.isEmpty()) return ForeignLabel(label = "")
     if (text.startsWith(ICON_PREFIX)) {
         // The icon names are the other keyboard's own drawable slots. Nothing
@@ -101,6 +136,7 @@ private fun resolveLabel(text: String): ForeignLabel {
         return ForeignLabel(label = "", restyled = true)
     }
     CurrencyLabels[text]?.let { return it }
+    if (heliboard) HeliBoardLabels[text]?.let { return it }
     return SpecialLabels[text] ?: ForeignLabel(label = text)
 }
 
@@ -142,6 +178,11 @@ private fun splitOnPipe(text: String): Pair<String, String?> {
 internal data class ForeignPopupMarker(
     /** Columns the popup should lay itself out on, or 0 for no opinion. */
     val columns: Int = 0,
+    /**
+     * `!noPanelAutoPopupKey!`: open no popup, and let a long press type the
+     * first entry straight away. That is [Key.holdAction] here.
+     */
+    val autoPick: Boolean = false,
 )
 
 /** Null when [text] is an ordinary letter rather than one of the markers. */
@@ -154,10 +195,11 @@ internal fun parseForeignPopupMarker(text: String): ForeignPopupMarker? {
         "autocolumnorder", "fixedcolumnorder" -> ForeignPopupMarker(
             columns = digits.takeIf { it in AlternateColumnsRange } ?: 0,
         )
-        // The rest are drawing options with no field here: dividers, label-sized
-        // popup text, and "open no popup at all". They are still markers, so
-        // they are swallowed rather than typed.
-        "needsdividers", "haslabels", "nopanelautopopupkey" -> ForeignPopupMarker()
+        "nopanelautopopupkey" -> ForeignPopupMarker(autoPick = true)
+        // The rest are drawing options with no field here: dividers and
+        // label-sized popup text. They are still markers, so they are
+        // swallowed rather than typed.
+        "needsdividers", "haslabels" -> ForeignPopupMarker()
         else -> null
     }
 }
@@ -167,6 +209,12 @@ private const val ESCAPE_CHAR = '\\'
 private const val CODE_PREFIX = "!code/"
 private const val ICON_PREFIX = "!icon/"
 
+/**
+ * HeliBoard's `KEY_REPEAT`, which it accepts in a popup list only: the key
+ * opens no popup and repeats while held instead.
+ */
+internal const val KEY_REPEAT_CODE = -11000
+
 /** Zero-width non-joiner, which the other keyboard names rather than spells. */
 private const val ZWNJ = "\u200C"
 
@@ -174,10 +222,9 @@ private const val ZWNJ = "\u200C"
  * The words HeliBoard puts in a label to mean a functional key.
  *
  * Both spellings are here: the documentation writes them in italics
- * (`_delete_`), and the files write them bare. A key this keyboard reaches
- * another way — the D-pad layer, the toolbar keys — is marked dropped rather
- * than mapped onto something near it, for the reason the code table gives: a
- * key that silently does nothing is worse than a key that is honestly missing.
+ * (`_delete_`), and the files write them bare. This is the table FUTO's specs
+ * share, so `dpad` is dropped here; a HeliBoard file reads it, and the toolbar
+ * words, through [HeliBoardLabels] first.
  */
 private val SpecialLabels: Map<String, ForeignLabel> = buildMap {
     // Named `add`, not `put`: a local `put` inside `buildMap` shadows the map's
@@ -233,3 +280,140 @@ private val CurrencyLabels: Map<String, ForeignLabel> = mapOf(
     "$$$4" to ForeignLabel(label = "₹", approximate = true),
     "$$$5" to ForeignLabel(label = "₽", approximate = true),
 )
+
+/**
+ * FlorisBoard's currency slot codes, `-801` to `-806`, which are the same six
+ * signs as `$$$` and `$$$1`…`$$$5` (HeliBoard converts one to the other). Null
+ * for every other code.
+ */
+internal fun currencyLabelForCode(code: Int): ForeignLabel? =
+    CurrencySlotCodes[code]?.let { CurrencyLabels[it] }
+
+private val CurrencySlotCodes: Map<Int, String> = mapOf(
+    -801 to "$$$",
+    -802 to "$$$1",
+    -803 to "$$$2",
+    -804 to "$$$3",
+    -805 to "$$$4",
+    -806 to "$$$5",
+)
+
+/**
+ * The names `!code/` may give instead of a number, by the number each stands
+ * for. HeliBoard's `KeyboardCodesSet` lists exactly these; the format guide's
+ * own example (`a|!code/key_action_previous`) uses one. A name whose code has
+ * no key here (`key_action_previous`) still drops, through the code table.
+ */
+private val HeliBoardCodeNames: Map<String, Int> = mapOf(
+    "key_tab" to 0x09,
+    "key_enter" to 0x0A,
+    "key_space" to 0x20,
+    "key_shift" to -11,
+    "key_capslock" to -13,
+    "key_switch_alpha_symbol" to -10001,
+    "key_switch_alpha" to -201,
+    "key_switch_symbol" to -202,
+    "key_delete" to -7,
+    "key_settings" to -301,
+    "key_voice_input" to -233,
+    "key_action_next" to -10006,
+    "key_action_previous" to -10007,
+    "key_shift_enter" to -10005,
+    "key_language_switch" to -227,
+    "key_emoji" to -212,
+    "key_clipboard" to -213,
+    "key_toggle_onehanded" to -10002,
+    "key_start_onehanded" to -10002,
+    "key_stop_onehanded" to -10002,
+    "key_switch_onehanded" to -10004,
+    "key_emoji_search" to -10050,
+)
+
+/**
+ * The label words HeliBoard reads beyond the ones [SpecialLabels] has: its
+ * toolbar keys by their lowercase names (`undo`, `left`, `copy`…, which its
+ * guide says a layout may use as keys), `tab`, `esc`, `timestamp` and
+ * `emoji_search`, and the FlorisBoard spellings it converts on the way in
+ * (`view_symbols`, `currency_slot_1`, `half_space`…).
+ *
+ * Each toolbar word is read through the code HeliBoard gives that toolbar key,
+ * so a word and the code it stands for can never land on different keys here.
+ * Kept apart from [SpecialLabels] because FUTO's specs share that table and
+ * none of these are words there.
+ */
+private val HeliBoardLabels: Map<String, ForeignLabel> = buildMap {
+    fun add(name: String, label: ForeignLabel) {
+        put(name, label)
+        put("_${name}_", label)
+    }
+    fun code(name: String, code: Int) {
+        val action = foreignCodeAction(code)
+        add(
+            name,
+            if (action == null) {
+                ForeignLabel(label = "", dropped = true)
+            } else {
+                ForeignLabel(label = "", action = action, approximate = code in ApproximateCodes)
+            },
+        )
+    }
+    fun alias(name: String, target: String) {
+        (CurrencyLabels[target] ?: SpecialLabels[target])?.let { add(name, it) }
+    }
+    // The toolbar keys, by the code each one sends.
+    code("voice", -233)
+    code("clipboard", -213)
+    code("close_history", -213)
+    code("numpad", -205)
+    code("dpad", -10054)
+    code("undo", -131)
+    code("redo", -132)
+    code("settings", -301)
+    code("select_all", -35)
+    code("select_word", -34)
+    code("copy", -31)
+    code("cut", -32)
+    code("paste", -33)
+    code("one_handed", -10002)
+    code("floating", -109)
+    code("split", -113)
+    code("incognito", -244)
+    code("autocorrect", -245)
+    code("clear_clipboard", -36)
+    code("emoji", -212)
+    code("left", -21)
+    code("right", -22)
+    code("up", -23)
+    code("down", -24)
+    code("word_left", -10015)
+    code("word_right", -10016)
+    code("page_up", -10010)
+    code("page_down", -10011)
+    code("full_left", -27)
+    code("full_right", -28)
+    code("page_start", -25)
+    code("page_end", -26)
+    code("background_gathering", -10052)
+    // HeliBoard's own key words.
+    code("tab", -10014)
+    code("esc", -10017)
+    code("timestamp", -10043)
+    code("emoji_search", -10050)
+    // FlorisBoard's names, as HeliBoard converts them.
+    alias("view_characters", "alpha")
+    alias("view_symbols", "symbol")
+    alias("view_numeric_advanced", "numpad")
+    alias("view_phone", "alpha")
+    alias("view_phone2", "symbol")
+    alias("ime_ui_mode_text", "alpha")
+    alias("ime_ui_mode_media", "emoji")
+    code("ime_ui_mode_clipboard", -213)
+    alias("enter", "action")
+    alias("half_space", "zwnj")
+    alias("currency_slot_1", "$$$")
+    alias("currency_slot_2", "$$$1")
+    alias("currency_slot_3", "$$$2")
+    alias("currency_slot_4", "$$$3")
+    alias("currency_slot_5", "$$$4")
+    alias("currency_slot_6", "$$$5")
+}
