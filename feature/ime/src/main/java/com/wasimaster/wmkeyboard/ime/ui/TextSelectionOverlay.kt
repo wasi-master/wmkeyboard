@@ -1107,7 +1107,11 @@ internal fun Modifier.fieldTextGestures(
                         val probe = Offset(point.x, (now.getLineTop(line) + now.getLineBottom(line)) / 2f)
                         val offset = now.getOffsetForPosition(probe).coerceIn(0, length)
                         // An end never crosses the other: one character stays selected.
-                        val moved = if (end.start) offset.coerceAtMost(fixed - 1).coerceAtLeast(0) else offset.coerceAtLeast(fixed + 1).coerceAtMost(length)
+                        val moved = if (end.start) {
+                            offset.coerceAtMost(fixed - 1).coerceAtLeast(0)
+                        } else {
+                            offset.coerceAtLeast(fixed + 1).coerceAtMost(length)
+                        }
                         if (moved == last) continue
                         last = moved
                         handle().onSelect(fixed, moved)

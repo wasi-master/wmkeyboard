@@ -11,6 +11,7 @@ import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
 import android.view.inputmethod.SurroundingText
 import androidx.annotation.RequiresApi
+import com.wasimaster.wmkeyboard.core.debug.DebugLog
 
 /**
  * Stops a field that has stopped answering from freezing the keyboard.
@@ -91,6 +92,9 @@ internal class FieldStallGuard(
         val end = clock()
         if (end - start >= BUSY_READ_MS) busyUntil = end + BUSY_HOLD_MS
         if (end - start >= SLOW_READ_MS) {
+            // In the app log, so a report of "the keyboard stopped typing in
+            // this app" says whether the app had stopped answering. No text.
+            if (start >= stalledUntil + HOLD_MS) DebugLog.w("field", "a read took ${end - start} ms; skipping reads for $HOLD_MS ms")
             oldReportsQueued = true
             stalledUntil = end + HOLD_MS
             afterQueued { oldReportsQueued = false }

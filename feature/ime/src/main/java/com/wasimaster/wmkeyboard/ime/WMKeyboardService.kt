@@ -16888,7 +16888,9 @@ open class WMKeyboardService : InputMethodService() {
         }
         var base = if (snippet != null) {
             captureSnippetApplied(before, snippet)
-        } else if (markSpace != null && !markSpace.owed && insert.length == 1 && captureTakesSpaceBack(state, markSpace, before, insert[0])) {
+        } else if (markSpace != null && !markSpace.owed && insert.length == 1 &&
+            captureTakesSpaceBack(state, markSpace, before, insert[0])
+        ) {
             before.deletedBackward(1)
         } else if (run != null) {
             settledPhoneticRun(state, before, run)
