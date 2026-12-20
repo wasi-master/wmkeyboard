@@ -18,7 +18,7 @@ import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.ime.browser.BrowserData
-import com.wasimaster.wmkeyboard.ime.browser.BrowserLinks
+import com.wasimaster.wmkeyboard.ime.browser.BrowserLinkEntry
 import com.wasimaster.wmkeyboard.ime.browser.BrowserStore
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -85,7 +85,7 @@ internal fun BrowserToolSettings(repository: SettingsRepository, settings: LiveS
         // The component's state is the setting, as with a tool's app-list entry (Telegram 17696).
         item(visible = true, waitsOnSetting = false) {
             val context = LocalContext.current
-            var links by remember { mutableStateOf(BrowserLinks.isOn(context)) }
+            var links by remember { mutableStateOf(BrowserLinkEntry.isOn(context)) }
             ToggleSetting(
                 R.string.tooldetail_browser_links_title,
                 stringResource(R.string.tooldetail_browser_links_subtitle),
@@ -93,7 +93,7 @@ internal fun BrowserToolSettings(repository: SettingsRepository, settings: LiveS
                 info = stringResource(R.string.tooldetail_browser_links_info),
                 default = false,
             ) { on ->
-                BrowserLinks.setOn(context, on)
+                BrowserLinkEntry.setOn(context, on)
                 links = on
             }
         }

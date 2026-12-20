@@ -49,7 +49,7 @@ import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.PwSettingAction
 import com.wasimaster.wmkeyboard.ime.R
-import com.wasimaster.wmkeyboard.ime.browser.BrowserLinks
+import com.wasimaster.wmkeyboard.ime.browser.BrowserLinkEntry
 import com.wasimaster.wmkeyboard.ime.calendar.CalendarCallbacks
 import com.wasimaster.wmkeyboard.ime.lock.LockableTools
 import com.wasimaster.wmkeyboard.ime.lock.ToolLock
@@ -175,7 +175,7 @@ class ToolScreenSession internal constructor(val tool: ToolbarTool) {
         val host = ToolScreens.host ?: return false
         if (!host.openScreen(tool)) return false
         // A link from another app waits for the screen that can open it (Telegram 17696).
-        if (tool == ToolbarTool.BROWSER) BrowserLinks.take()?.let(host::openLink)
+        if (tool == ToolbarTool.BROWSER) BrowserLinkEntry.take()?.let(host::openLink)
         return true
     }
 

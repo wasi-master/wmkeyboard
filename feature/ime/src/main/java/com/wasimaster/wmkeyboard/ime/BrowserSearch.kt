@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import com.wasimaster.wmkeyboard.ime.browser.BrowserLinks
+import com.wasimaster.wmkeyboard.ime.browser.BrowserLinkEntry
 
 /**
  * The search list's "Search in the browser" row (#1383): the query goes to
@@ -45,9 +45,9 @@ internal object BrowserSearch {
         if (browser != null && runCatching { context.startActivity(Intent(view).setPackage(browser)) }.isSuccess) return true
         // This app's Browser tool is the one picked for links (Telegram 17696):
         // the page would come straight back, so the other browsers are offered.
-        if (BrowserLinks.answersLinks(context)) {
+        if (BrowserLinkEntry.answersLinks(context)) {
             val chooser = Intent.createChooser(Intent(Intent.ACTION_VIEW, Uri.parse(url)), null)
-                .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context.packageName, BrowserLinks.ENTRY)))
+                .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context.packageName, BrowserLinkEntry.ALIAS)))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             return runCatching { context.startActivity(chooser) }.isSuccess
         }

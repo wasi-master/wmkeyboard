@@ -66,7 +66,7 @@ import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.ime.KeyboardAutomation
 import com.wasimaster.wmkeyboard.ime.KeyboardClipboard
 import com.wasimaster.wmkeyboard.ime.R as ImeR
-import com.wasimaster.wmkeyboard.ime.browser.BrowserLinks
+import com.wasimaster.wmkeyboard.ime.browser.BrowserLinkEntry
 import com.wasimaster.wmkeyboard.ime.floating.ToolScreenContent
 import com.wasimaster.wmkeyboard.ime.floating.ToolScreenSession
 import com.wasimaster.wmkeyboard.ime.floating.ToolScreens
@@ -114,9 +114,9 @@ class ToolShortcutActivity : FragmentActivity() {
         // A web link from another app, for the Browser tool (Telegram 17696):
         // kept for its screen, which opens as its home-screen icon opens it,
         // so every link goes to the one browser task and not one task each.
-        if (intent?.component?.className == BrowserLinks.ENTRY) {
-            BrowserLinks.linkOf(intent)?.let { link ->
-                BrowserLinks.offer(link)
+        if (intent?.component?.className == BrowserLinkEntry.ALIAS) {
+            BrowserLinkEntry.linkOf(intent)?.let { link ->
+                BrowserLinkEntry.offer(link)
                 startActivity(ToolLaunch.intent(this, ToolbarTool.BROWSER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             finishLeavingNoTask()

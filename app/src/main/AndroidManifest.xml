@@ -1464,7 +1464,7 @@
              The Browser tool as an app that opens web links (Telegram 17696):
              what Android lists in its "Open with" sheet. Off here, and
              switched on only by Open links from other apps on the tool's
-             page (BrowserLinks); it passes the link on to the tool's full
+             page (BrowserLinkEntry); it passes the link on to the tool's full
              screen and finishes.
         -->
         <activity-alias
