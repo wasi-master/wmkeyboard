@@ -778,6 +778,8 @@
     <string name="ime_tool_gif">GIFs</string>
     <string name="ime_tool_sticker">Stickers</string>
     <string name="ime_tool_emoji_mix">Emoji mixes</string>
+    <!-- Toolbar tool that opens the emoji panel on its Kaomoji tab, faces made of characters such as (^_^). -->
+    <string name="ime_tool_kaomoji">Kaomoji</string>
     <string name="ime_emoji_mix_no_source">No source is on. Add one under Settings › Emoji › Emoji mixes.</string>
     <string name="ime_emoji_mix_first_desc">First emoji</string>
     <string name="ime_emoji_mix_second_desc">Second emoji</string>

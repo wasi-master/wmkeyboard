@@ -4587,6 +4587,8 @@ data class KeyboardUiState(
     val emojiMix: com.wasimaster.wmkeyboard.ime.emojimix.EmojiMixUi = com.wasimaster.wmkeyboard.ime.emojimix.EmojiMixUi(),
     /** Input a chip loaded into the tool it is about to open; consumed once. */
     val toolPrefill: ToolPrefill? = null,
+    /** The emoji panel tab a tool asked for (the Kaomoji tool), until the panel closes; see [EmojiTabRequest]. */
+    val emojiTabRequest: EmojiTabRequest? = null,
     /** The Text repeat panel's text, boxes and undo; see [TextRepeatUi]. */
     val textRepeat: TextRepeatUi = TextRepeatUi(),
     /** The word-of-the-day chip, offered once on the first field of the day. */
@@ -6261,3 +6263,12 @@ data class ToolTextEntries(
 
 /** A currency being searched for, for the "To" side of the pair when [forTo], else for "From". */
 data class CurrencySearchEntry(val forTo: Boolean, val text: String = "")
+
+/**
+ * A tab the emoji panel turns to, asked for by a tool rather than a tap on
+ * the tab: the Kaomoji tool opens the panel on [tab] (Telegram, 2026-12-20).
+ * [serial] goes up on every ask, so asking again while the panel shows
+ * another tab turns it back. The tab is shown while this is set, even where
+ * the setting that adds it is off.
+ */
+data class EmojiTabRequest(val tab: String, val serial: Int)

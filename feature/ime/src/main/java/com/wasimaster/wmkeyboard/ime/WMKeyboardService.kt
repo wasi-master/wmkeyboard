@@ -45691,6 +45691,30 @@ open class WMKeyboardService : InputMethodService() {
     private fun lockedToolInBox(lock: ToolbarTool): Boolean =
         appletPanelFor(lock)?.let { _uiState.value.boxShows(it) } == true
 
+    /**
+     * The Kaomoji tool: the emoji panel on its Kaomoji tab. Pressed again
+     * while the panel it opened is up, the panel closes, as the emoji tool's
+     * does; pressed with the emoji panel up on another tab, it turns to the
+     * kaomoji.
+     */
+    private fun openKaomojiTab() {
+        val now = _uiState.value
+        if (now.panel == PanelMode.EMOJI && now.emojiTabRequest != null) {
+            onPanelChange(PanelMode.NONE)
+            return
+        }
+        val tab = com.wasimaster.wmkeyboard.ime.kaomoji.KaomojiController.KAOMOJI_TAB_ID
+        _uiState.update { it.copy(emojiTabRequest = EmojiTabRequest(tab, (it.emojiTabRequest?.serial ?: 0) + 1)) }
+        if (now.panel == PanelMode.EMOJI) {
+            // Already open, so no panel opening loads the library for the tab.
+            if (!now.settings.emoji.kaomojiTabs) kaomojiTool.onPanelOpen()
+        } else {
+            onPanelChange(PanelMode.EMOJI)
+        }
+        // Turned down by the lock or anything else: nothing is left asking.
+        if (_uiState.value.panel != PanelMode.EMOJI) _uiState.update { it.copy(emojiTabRequest = null) }
+    }
+
     /** The panel the emoji key and the emoji tool open; see [mediaOpenerTarget]. */
     private fun emojiOpenerTarget(): PanelMode = _uiState.value.let {
         mediaOpenerTarget(it.panel, lastMediaPanel, it.settings)
@@ -45716,6 +45740,7 @@ open class WMKeyboardService : InputMethodService() {
         toolUsage.record(tool.key)
         when (tool) {
             ToolbarTool.EMOJI -> onPanelChange(emojiOpenerTarget())
+            ToolbarTool.KAOMOJI -> openKaomojiTab()
             ToolbarTool.CLIPBOARD -> {
                 if (isClipboardAccessible()) onPanelChange(PanelMode.CLIPBOARD)
             }
@@ -45983,10 +46008,12 @@ open class WMKeyboardService : InputMethodService() {
         // is saved and the editor, the search and the Undo bar go (#560).
         if (_uiState.value.panel == PanelMode.NOTES) notesLeavePanel()
         if (_uiState.value.panel == PanelMode.LOCATION) locationTool.onPanelClose()
-        // Leaving the emoji panel: the kaomoji tab's box gives the keys back.
+        // Leaving the emoji panel: the kaomoji tab's box gives the keys back,
+        // and a tab a tool asked for is forgotten.
         if (_uiState.value.panel == PanelMode.EMOJI) {
             kaomojiTool.onPanelClose()
             editToolText { it.copy(kaomoji = null) }
+            if (_uiState.value.emojiTabRequest != null) _uiState.update { it.copy(emojiTabRequest = null) }
         }
         // Leaving the Clock panel: its text box gives the keys back.
         if (_uiState.value.panel == PanelMode.CLOCK) {
@@ -46285,7 +46312,9 @@ open class WMKeyboardService : InputMethodService() {
             PanelMode.EMOJI -> {
                 // A random default gender or tone draws a fresh set per opening.
                 EmojiDefaultFace.reroll()
-                if (_uiState.value.settings.emoji.kaomojiTabs) kaomojiTool.onPanelOpen()
+                if (_uiState.value.settings.emoji.kaomojiTabs || _uiState.value.emojiTabRequest != null) {
+                    kaomojiTool.onPanelOpen()
+                }
             }
             PanelMode.HOME_ASSISTANT -> {
                 haTool.onPanelOpen()

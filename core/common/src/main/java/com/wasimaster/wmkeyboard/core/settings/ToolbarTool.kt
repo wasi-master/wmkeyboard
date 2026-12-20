@@ -269,6 +269,10 @@ enum class ToolbarTool {
     // back (Telegram, 2026-12-19): the other half of a 🌐 key that steps
     // languages, not layouts.
     LANGUAGE_LAYOUT,
+    // The emoji panel opened straight on its Kaomoji tab (Telegram,
+    // 2026-12-20): a button like the emoji one for the faces. The tab shows
+    // while the panel is open from here even with the Kaomoji tab setting off.
+    KAOMOJI,
 }
 
 /** The tools that press one of Android's own buttons (#1521), each with its button. */
@@ -553,7 +557,7 @@ private val RestOfToolOrder: List<ToolbarTool> = listOf(
     ToolbarTool.CUSTOM_LAYOUT, ToolbarTool.LANGUAGE, ToolbarTool.LANGUAGE_LAYOUT,
     ToolbarTool.FLOATING, ToolbarTool.PERSISTENT, ToolbarTool.RESIZE, ToolbarTool.INCOGNITO, ToolbarTool.PRIVACY_SHADE,
     ToolbarTool.SELECTION_ACTIONS, ToolbarTool.PHONETIC_ENGLISH, ToolbarTool.SOUND_HAPTICS,
-    ToolbarTool.EMOJI_MIX, ToolbarTool.MUSIC_ID, ToolbarTool.FILES, ToolbarTool.WM_CHROMA, ToolbarTool.REMOTE, ToolbarTool.TIMESTAMP, ToolbarTool.PASSWORD_MANAGER,
+    ToolbarTool.EMOJI_MIX, ToolbarTool.KAOMOJI, ToolbarTool.MUSIC_ID, ToolbarTool.FILES, ToolbarTool.WM_CHROMA, ToolbarTool.REMOTE, ToolbarTool.TIMESTAMP, ToolbarTool.PASSWORD_MANAGER,
     ToolbarTool.SUGGESTION_BAR,
     ToolbarTool.QR_SCAN, ToolbarTool.QR_GEN, ToolbarTool.TEXT_REPEAT, ToolbarTool.READ_BACK, ToolbarTool.DOC_SCAN, ToolbarTool.CAMERA,
     ToolbarTool.FLASHLIGHT, ToolbarTool.SCREENSHOT, ToolbarTool.COMPASS, ToolbarTool.LEVEL, ToolbarTool.MOON_PHASE,

@@ -181,6 +181,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Schedule
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.School
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Science
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Screenshot
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SentimentSatisfied
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Search
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Security
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.SelectAll
@@ -446,6 +447,7 @@ object BuiltinIcons {
         "Screenshot" to { Icons.Outlined.Screenshot },
         "Search" to { Icons.Outlined.Search },
         "Security" to { Icons.Outlined.Security },
+        "SentimentSatisfied" to { Icons.Outlined.SentimentSatisfied },
         "SelectAll" to { Icons.Outlined.SelectAll },
         "Send" to { Icons.AutoMirrored.Outlined.Send },
         "Settings" to { Icons.Outlined.Settings },

@@ -21,7 +21,7 @@ import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
  */
 fun toolAccentColor(tool: ToolbarTool): Color = when (tool) {
     // Expressive / media — warm
-    ToolbarTool.EMOJI -> Color(0xFFFFB300)
+    ToolbarTool.EMOJI, ToolbarTool.KAOMOJI -> Color(0xFFFFB300)
     ToolbarTool.GIF -> Color(0xFFFF7043)
     ToolbarTool.STICKER -> Color(0xFFFFA726)
     ToolbarTool.EMOJI_MIX -> Color(0xFFFFCA28)

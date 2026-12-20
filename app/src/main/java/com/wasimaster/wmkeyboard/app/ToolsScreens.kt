@@ -241,6 +241,7 @@ internal fun toolTitle(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.HIDE_KEYBOARD -> R.string.fonts_tool_hide_keyboard_title
     ToolbarTool.LANGUAGE -> R.string.fonts_tool_language_title
     ToolbarTool.LANGUAGE_LAYOUT -> R.string.fonts_tool_language_layout_title
+    ToolbarTool.KAOMOJI -> ImeR.string.ime_tool_kaomoji
 }
 /** The one-line description under a tool's name, as a string resource. */
 @StringRes
@@ -367,6 +368,7 @@ internal fun toolDescription(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.HIDE_KEYBOARD -> R.string.fonts_tool_hide_keyboard_desc
     ToolbarTool.LANGUAGE -> R.string.fonts_tool_language_desc
     ToolbarTool.LANGUAGE_LAYOUT -> R.string.fonts_tool_language_layout_desc
+    ToolbarTool.KAOMOJI -> R.string.fonts_tool_kaomoji_desc
 }
 internal fun toolIconFor(tool: ToolbarTool): androidx.compose.ui.graphics.vector.ImageVector =
     IconDefaults.forTool(tool)
@@ -892,8 +894,8 @@ internal fun ToolRow(
 }
 /** The Panels group, in the order the Tools screen lists it. */
 private val PanelTools = listOf(
-    ToolbarTool.EMOJI, ToolbarTool.CLIPBOARD, ToolbarTool.SNIPPETS, ToolbarTool.NOTES, ToolbarTool.TODO, ToolbarTool.WM_PASS,
-    ToolbarTool.TEXT_EDIT, ToolbarTool.TRACKPAD, ToolbarTool.NUMPAD, ToolbarTool.HANDWRITING,
+    ToolbarTool.EMOJI, ToolbarTool.KAOMOJI, ToolbarTool.CLIPBOARD, ToolbarTool.SNIPPETS, ToolbarTool.NOTES, ToolbarTool.TODO,
+    ToolbarTool.WM_PASS, ToolbarTool.TEXT_EDIT, ToolbarTool.TRACKPAD, ToolbarTool.NUMPAD, ToolbarTool.HANDWRITING,
     ToolbarTool.VOICE, ToolbarTool.CAMERA, ToolbarTool.GALLERY, ToolbarTool.DICTIONARY, ToolbarTool.VOCABULARY,
     ToolbarTool.LEARN_FROM_TEXT, ToolbarTool.FIND_REPLACE, ToolbarTool.GRAMMAR, ToolbarTool.APP_LAUNCHER, ToolbarTool.MEDIA_CONTROL,
     ToolbarTool.MUSIC_ID, ToolbarTool.KDE_CONNECT, ToolbarTool.SEND_FILES, ToolbarTool.FILES, ToolbarTool.WM_CHROMA, ToolbarTool.REMOTE,

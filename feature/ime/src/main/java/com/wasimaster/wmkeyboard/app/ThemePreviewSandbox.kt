@@ -267,7 +267,7 @@ data class SandboxContext(
  * service's `runTool` dispatches by, reduced to the panel-opening rows.
  */
 internal fun panelForTool(tool: ToolbarTool): PanelMode? = when (tool) {
-    ToolbarTool.EMOJI -> PanelMode.EMOJI
+    ToolbarTool.EMOJI, ToolbarTool.KAOMOJI -> PanelMode.EMOJI
     ToolbarTool.CLIPBOARD, ToolbarTool.CLIPBOARD_SEARCH -> PanelMode.CLIPBOARD
     ToolbarTool.SNIPPETS -> PanelMode.SNIPPETS
     ToolbarTool.TEXT_EDIT -> PanelMode.TEXT_EDIT

@@ -197,7 +197,10 @@ internal fun rememberEmojiPanelSession(state: KeyboardUiState, kaomoji: KaomojiU
     // and appending them leaves every existing tab where muscle memory expects it.
     // Emoji categories can move them among the categories, as it moves those.
     // One tab for the kaomoji library, or two with the emoticons split off.
-    val textArtTabs = state.settings.emoji.kaomojiTabs
+    // The Kaomoji tool shows the tab while the panel it opened is up, with
+    // the setting off too.
+    val tabRequest = state.emojiTabRequest
+    val textArtTabs = state.settings.emoji.kaomojiTabs || tabRequest?.tab == KAOMOJI_TAB
     val kaomojiSettings = state.settings.emoji.kaomoji
     val splitEmoticons = kaomojiSettings.splitEmoticons
     // First when it has anything (#1554): the emoji for what was just written
@@ -245,11 +248,18 @@ internal fun rememberEmojiPanelSession(state: KeyboardUiState, kaomoji: KaomojiU
     // The reorder flag lives on the session object, which a new history list
     // replaces; it is held outside so the sheet survives a favourite landing.
     val reorderOpen = remember { mutableStateOf(false) }
-    return remember(tabs, pagerState, listState, sections, variantChildren, history, suggested, favourites, historyMode, gridCell, columns) {
+    val session = remember(tabs, pagerState, listState, sections, variantChildren, history, suggested, favourites, historyMode, gridCell, columns) {
         EmojiPanelSession(
             tabs, pagerState, listState, sections, variantChildren, history, suggested, favourites, historyMode, gridCell, columns, reorderOpen,
         )
     }
+    // A tool asked for a tab (the Kaomoji tool): turned to once per ask.
+    LaunchedEffect(tabRequest?.serial) {
+        val wanted = tabRequest?.tab ?: return@LaunchedEffect
+        val index = session.tabs.indexOf(wanted)
+        if (index >= 0) session.goTo(index)
+    }
+    return session
 }
 
 /** The emoji component for [kind]; a kind of another panel draws nothing. */

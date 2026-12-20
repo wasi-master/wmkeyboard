@@ -11104,6 +11104,7 @@ internal fun toolLabelRes(tool: ToolbarTool): Int = when (tool) {
     ToolbarTool.HIDE_KEYBOARD -> R.string.ime_tool_hide_keyboard
     ToolbarTool.LANGUAGE -> R.string.ime_tool_language
     ToolbarTool.LANGUAGE_LAYOUT -> R.string.ime_tool_language_layout
+    ToolbarTool.KAOMOJI -> R.string.ime_tool_kaomoji
     ToolbarTool.SCREENSHOT -> R.string.ime_tool_screenshot
     ToolbarTool.SYSTEM_BACK -> R.string.ime_tool_system_back
     ToolbarTool.SYSTEM_HOME -> R.string.ime_tool_system_home
@@ -11137,6 +11138,8 @@ private fun toolActive(tool: ToolbarTool, state: KeyboardUiState): Boolean = whe
         state.panel == PanelMode.EMOJI
     }
     ToolbarTool.CLIPBOARD -> state.panel == PanelMode.CLIPBOARD
+    // Lit while the emoji panel it opened is up.
+    ToolbarTool.KAOMOJI -> state.panel == PanelMode.EMOJI && state.emojiTabRequest != null
     ToolbarTool.CLIPBOARD_SEARCH -> state.panel == PanelMode.CLIPBOARD && state.clipboardSearchActive
     ToolbarTool.RECENT_COPIES -> state.recentClipsOpen
     ToolbarTool.SNIPPETS -> state.panel == PanelMode.SNIPPETS
