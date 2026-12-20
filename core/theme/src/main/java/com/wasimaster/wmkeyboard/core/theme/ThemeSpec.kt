@@ -374,6 +374,13 @@ data class ThemeSpec(
      */
     val honeycombPointed: Boolean = false,
     /**
+     * Leave the bottom row (Symbols, comma, Space, period, Enter) out of
+     * [honeycomb]'s hexagons: it is drawn as a plain row of this theme's key
+     * shape under the honeycomb. Only for [honeycomb]; a layout's own
+     * honeycomb is drawn the way its author laid it out.
+     */
+    val honeycombPlainBottomRow: Boolean = false,
+    /**
      * Absolute path of an image drawn on every letter key, clipped to the key
      * shape, over the key colour. Never set in exports — the bytes travel in
      * [assets] under `"keyTexture"`. The class-specific slots below fall back

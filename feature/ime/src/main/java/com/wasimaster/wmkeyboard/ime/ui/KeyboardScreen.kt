@@ -22046,6 +22046,8 @@ internal data class KeyPalette(
     val actionRadiusDp: Int? = null,
     /** Every layout drawn as a honeycomb by the theme; see [KbTheme.honeycomb]. */
     val honeycomb: Boolean = false,
+    /** The theme's honeycomb leaves the bottom row plain; see [KbTheme.honeycombPlainBottomRow]. */
+    val honeycombPlainBottomRow: Boolean = false,
     /** How round a honeycomb's corners are, in dp (#1392); 0 keeps them pointed. */
     val hexCornerRadiusDp: Float = 0f,
     /** The keys the theme keeps off the picture on its keys, and their fills (#1675); see [KbFrost.uncut]. */
@@ -22070,6 +22072,7 @@ internal fun KbTheme.keyPalette(): KeyPalette = KeyPalette(
     modifierRadiusDp = modifierKeyRadiusDp,
     actionRadiusDp = actionKeyRadiusDp,
     honeycomb = honeycomb,
+    honeycombPlainBottomRow = honeycombPlainBottomRow,
     hexCornerRadiusDp = hexCornerRadiusDp(),
     uncut = frost?.uncut,
 )
@@ -22758,10 +22761,28 @@ private fun rememberKeyGrid(
             }
         }
         // A honeycomb is one band whatever its keys say: its rows interlock, so
-        // no row of it can be drawn on its own (see [hexBandVisual]).
+        // no row of it can be drawn on its own (see [hexBandVisual]). A theme's
+        // honeycomb may stop above the bottom row, which then sits under it as
+        // a plain row of the theme's key shape.
         if ((layout.hex || palette.honeycomb) && bodyRows.isNotEmpty()) {
+            val plainBottom = !layout.hex && palette.honeycombPlainBottomRow && bodyRows.size > 1
+            if (!plainBottom) {
+                return@remember digits to listOf(
+                    KeyGridBlock.Band(hexBandVisual(bodyRows, gridWeight, heights, settings, state, palette, fontScale)),
+                )
+            }
+            val last = bodyRows.lastIndex
             return@remember digits to listOf(
-                KeyGridBlock.Band(hexBandVisual(bodyRows, gridWeight, heights, settings, state, palette, fontScale)),
+                KeyGridBlock.Band(
+                    hexBandVisual(bodyRows.dropLast(1), gridWeight, heights.dropLast(1), settings, state, palette, fontScale),
+                ),
+                KeyGridBlock.Row(
+                    keyRowVisual(
+                        bodyRows[last], split, splitGapPercent, splitSpacebar, splitHalves,
+                        rowWeightFor(bodyRows[last], gridWeight, settings.layoutBehavior.fillRows),
+                        heights[last], state, palette, fontScale,
+                    ),
+                ),
             )
         }
         // Split mode cuts every row at its own midpoint, which a key belonging to
@@ -22899,7 +22920,9 @@ private fun hexBandVisual(
 
 /** Each key of a honeycomb band and the outline it is drawn in; empty for any other grid. */
 private fun hexFaceShapes(blocks: List<KeyGridBlock>): Map<Key, Shape> {
-    val band = (blocks.singleOrNull() as? KeyGridBlock.Band)?.band?.takeIf { it.hex != null } ?: return emptyMap()
+    // The honeycomb is the whole grid, or the grid but its plain bottom row.
+    val band = blocks.firstNotNullOfOrNull { block -> (block as? KeyGridBlock.Band)?.band?.takeIf { it.hex != null } }
+        ?: return emptyMap()
     val out = HashMap<Key, Shape>(band.slots.size)
     for (slot in band.slots) slot.visual.faceShape?.let { out[slot.visual.key] = it }
     return out

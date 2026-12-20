@@ -5117,6 +5117,7 @@ private fun ThemeEditorContent(
         )
     }
 
+    val honeycombOn = look.watch { it.honeycomb }
     SettingsGroup(stringResource(R.string.theme_keys_section_title), foldKey = "theme/keys") {
         item {
             // A row plus a dialog, not a segmented row: a dozen shapes never fit
@@ -5146,6 +5147,16 @@ private fun ThemeEditorContent(
                 checked = look.watch { it.honeycomb },
                 info = stringResource(R.string.theme_honeycomb_info),
             ) { on -> update { t -> t.copy(honeycomb = on) } }
+        }
+        // The bottom row (Symbols, comma, Space, period, Enter) as plain keys
+        // under the theme's honeycomb. Only with the switch above: a layout's
+        // own honeycomb is drawn as its author laid it out.
+        item(visible = honeycombOn) {
+            ToggleSetting(
+                R.string.theme_honeycomb_plain_bottom_title,
+                stringResource(R.string.theme_honeycomb_plain_bottom_subtitle),
+                checked = look.watch { it.honeycombPlainBottomRow },
+            ) { on -> update { t -> t.copy(honeycombPlainBottomRow = on) } }
         }
         item {
             // The hexagons as 0.6.7 drew them, before their corners followed

@@ -436,6 +436,8 @@ data class KbTheme(
     val honeycomb: Boolean = false,
     /** A honeycomb's corners kept pointed; see [ThemeSpec.honeycombPointed]. */
     val honeycombPointed: Boolean = false,
+    /** [honeycomb] stops above the bottom row; see [ThemeSpec.honeycombPlainBottomRow]. */
+    val honeycombPlainBottomRow: Boolean = false,
 )
 
 /** A [BoardEffectSpec] with its kind known, its colours chosen and its ranges enforced. */
@@ -1535,6 +1537,7 @@ private fun specKbTheme(spec: ThemeSpec, settings: KeyboardSettings): KbTheme {
         keyRadiusDp = spec.keyCornerRadiusDp ?: settings.keyCornerRadiusDp,
         honeycomb = spec.honeycomb,
         honeycombPointed = spec.honeycombPointed,
+        honeycombPlainBottomRow = spec.honeycombPlainBottomRow,
         modifierKeyRadiusDp = spec.modifierKeyCornerRadiusDp?.coerceIn(KEY_OVERRIDE_RADIUS_RANGE),
         actionKeyRadiusDp = spec.actionKeyCornerRadiusDp?.coerceIn(KEY_OVERRIDE_RADIUS_RANGE),
         popupRadiusDp = spec.popupCornerRadiusDp ?: settings.popup.cornerRadiusDp,
@@ -2587,6 +2590,7 @@ private fun lerpKbTheme(a: KbTheme, b: KbTheme, t: Float): KbTheme {
         keyRadiusDp = lerpI(a.keyRadiusDp, b.keyRadiusDp, t),
         honeycomb = if (past) b.honeycomb else a.honeycomb,
         honeycombPointed = if (past) b.honeycombPointed else a.honeycombPointed,
+        honeycombPlainBottomRow = if (past) b.honeycombPlainBottomRow else a.honeycombPlainBottomRow,
         modifierKeyRadiusDp = lerpI(a.modifierKeyRadiusDp ?: a.keyRadiusDp, b.modifierKeyRadiusDp ?: b.keyRadiusDp, t)
             .takeIf { a.modifierKeyRadiusDp != null || b.modifierKeyRadiusDp != null },
         actionKeyRadiusDp = lerpI(a.actionKeyRadiusDp ?: a.keyRadiusDp, b.actionKeyRadiusDp ?: b.keyRadiusDp, t)
