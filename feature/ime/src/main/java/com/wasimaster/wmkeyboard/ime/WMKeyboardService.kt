@@ -10331,6 +10331,8 @@ open class WMKeyboardService : InputMethodService() {
                 browser = lazy { browserTool.callbacks },
                 files = lazy { filesTool.callbacks },
                 remote = lazy { remoteTool.callbacks },
+                onKde = ::onBoxKdeAction,
+                onKdeKey = ::onKdeSpecialKey,
                 onMediaPlayPause = ::onMediaPlayPause,
                 onMediaNext = ::onMediaNext,
                 onMediaPrevious = ::onMediaPrevious,
@@ -10488,6 +10490,7 @@ open class WMKeyboardService : InputMethodService() {
         ToolbarTool.BROWSER -> PanelMode.BROWSER
         ToolbarTool.FILES -> PanelMode.FILES
         ToolbarTool.REMOTE -> PanelMode.REMOTE
+        ToolbarTool.KDE_CONNECT -> PanelMode.KDE_CONNECT
         else -> null
     }
 
@@ -10597,6 +10600,8 @@ open class WMKeyboardService : InputMethodService() {
         // The media controls watch the player while they are in the box, and
         // stop when the box swaps them for another tool (#1265).
         syncMediaTracking()
+        // KDE Connect's link is held while its box is up (Telegram 17642).
+        syncKdeConnect()
         when (panel) {
             PanelMode.CLOCK -> clockTool.onPanelOpen()
             PanelMode.TODO -> todoTool.onPanelOpen()
@@ -10828,6 +10833,8 @@ open class WMKeyboardService : InputMethodService() {
         }
         // Nothing left watching the player once the box's controls go.
         if (panel == PanelMode.MEDIA_CONTROL) syncMediaTracking()
+        // Nor holding the link to the computer once KDE Connect's box goes (Telegram 17642).
+        if (panel == PanelMode.KDE_CONNECT) syncKdeConnect()
     }
 
     /**
@@ -46415,7 +46422,8 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         val kde = state.settings.kdeConnect
         KdeConnectHub.attach(this)
-        val panelOpen = keyboardVisible && state.panel == PanelMode.KDE_CONNECT
+        // In a floating box or full screen too (Telegram 17642), keyboard or none.
+        val panelOpen = (keyboardVisible && state.panel == PanelMode.KDE_CONNECT) || state.boxShows(PanelMode.KDE_CONNECT)
         fun hold(reason: KdeConnectHub.Reason, on: Boolean) =
             if (on) KdeConnectHub.hold(reason) else KdeConnectHub.release(reason)
         // One reconcile for the lot, not one per change: this runs on every
@@ -46469,6 +46477,29 @@ open class WMKeyboardService : InputMethodService() {
 
     private fun kdeNotice(text: String) {
         _uiState.update { it.copy(kde = it.kde.copy(notice = text, noticeAtMs = SystemClock.uptimeMillis())) }
+    }
+
+    /**
+     * KDE Connect's panel in a floating box or full screen (Telegram 17642).
+     * Typing on the computer, its address box, the field's text and picking
+     * files all need the keys, so those take the tool back into the keyboard
+     * first, as the box's own button does; Insert copies with no field.
+     */
+    private fun onBoxKdeAction(action: KdeAction) {
+        val needsKeys = when (action) {
+            is KdeAction.SetTyping -> action.on
+            is KdeAction.HostEntry -> action.open
+            KdeAction.SendFieldText, KdeAction.PickFiles, KdeAction.ScanPairCode -> true
+            else -> false
+        }
+        when {
+            needsKeys && _uiState.value.boxShows(PanelMode.KDE_CONNECT) -> {
+                appletIntoKeyboard(PanelMode.KDE_CONNECT)
+                onKdeAction(action)
+            }
+            action is KdeAction.Insert -> boxField(copy = action.text) { onKdeAction(action) }
+            else -> onKdeAction(action)
+        }
     }
 
     fun onKdeAction(action: KdeAction) {

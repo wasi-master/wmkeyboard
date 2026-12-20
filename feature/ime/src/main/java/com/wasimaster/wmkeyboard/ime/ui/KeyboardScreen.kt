@@ -17789,6 +17789,7 @@ internal fun floatingToolFor(panel: PanelMode): ToolbarTool? = when (panel) {
     PanelMode.BROWSER -> ToolbarTool.BROWSER
     PanelMode.FILES -> ToolbarTool.FILES
     PanelMode.REMOTE -> ToolbarTool.REMOTE
+    PanelMode.KDE_CONNECT -> ToolbarTool.KDE_CONNECT
     else -> null
 }
 

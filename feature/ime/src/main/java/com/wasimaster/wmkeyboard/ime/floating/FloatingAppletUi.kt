@@ -167,6 +167,12 @@ internal class AppletToolCallbacks(
     val browser: Lazy<com.wasimaster.wmkeyboard.ime.browser.BrowserCallbacks>,
     val files: Lazy<com.wasimaster.wmkeyboard.ime.files.FileManagerCallbacks>,
     val remote: Lazy<com.wasimaster.wmkeyboard.ime.remote.RemoteCallbacks>,
+    /** KDE Connect's (Telegram 17642): what needs the keys takes the tool back into the keyboard. */
+    val onKde: (com.wasimaster.wmkeyboard.ime.KdeAction) -> Unit,
+    val onKdeKey: (
+        com.wasimaster.wmkeyboard.core.kdeconnect.KdeSpecialKey,
+        com.wasimaster.wmkeyboard.core.kdeconnect.KdeModifiers,
+    ) -> Unit,
     val onMediaPlayPause: () -> Unit,
     val onMediaNext: () -> Unit,
     val onMediaPrevious: () -> Unit,
@@ -717,6 +723,16 @@ internal fun AppletPanel(panel: PanelMode, state: KeyboardUiState, callbacks: Ap
             callbacks = callbacks.box.remote.value,
             onClose = onClose,
         )
+        // Telegram 17642: the panel as the keyboard shows it, its header included.
+        PanelMode.KDE_CONNECT -> Column(Modifier.fillMaxSize()) {
+            val kde = remember(callbacks.box) {
+                com.wasimaster.wmkeyboard.ime.ui.CaptureCallbacks(onKde = callbacks.box.onKde, onKdeKey = callbacks.box.onKdeKey)
+            }
+            PanelHeaderRow { com.wasimaster.wmkeyboard.ime.ui.KdeHeaderActions(state, kde.onKde) }
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                com.wasimaster.wmkeyboard.ime.ui.KdeConnectPanel(state, kde)
+            }
+        }
         PanelMode.PLUGINS -> Column(Modifier.fillMaxSize()) {
             val running = state.plugins as? com.wasimaster.wmkeyboard.ime.PluginPanelUi.Running
             if (running != null) {

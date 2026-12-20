@@ -84,6 +84,7 @@ class FloatingButtonModelTest {
         assertTrue(ToolbarTool.WIKIPEDIA.floats)
         assertTrue(ToolbarTool.FILES.floats)
         assertTrue(ToolbarTool.REMOTE.floats)
+        assertTrue(ToolbarTool.KDE_CONNECT.floats)
         assertFalse(ToolbarTool.AI.floats)
         assertFalse(ToolbarTool.FIND_REPLACE.floats)
     }
