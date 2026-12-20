@@ -1,15 +1,19 @@
 package com.wasimaster.wmkeyboard.core.keyman
 
+import com.wasimaster.wmkeyboard.core.layout.FlickDirection
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.LayoutFile
 import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
 import com.wasimaster.wmkeyboard.core.layout.LayoutSeverity
 import com.wasimaster.wmkeyboard.core.layout.canBeEnabled
+import com.wasimaster.wmkeyboard.core.layout.flickKey
+import com.wasimaster.wmkeyboard.core.layout.labelOf
 import com.wasimaster.wmkeyboard.core.layout.multitapKey
 import com.wasimaster.wmkeyboard.core.layout.repair
 import com.wasimaster.wmkeyboard.core.layout.validateLayout
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -287,6 +291,199 @@ class TouchLayoutConverterTest {
             }
         }
         assertTrue("no fixture kept a multitap", kept > 0)
+    }
+
+    // ---- hand-written layouts, in the published touch-layout format ----
+
+    /**
+     * A phone layout whose letters page is [keys] plus backspace and enter,
+     * with [platform] spliced into the platform object (`"defaultHint":"none",`)
+     * and [layers] appended after the letters page.
+     */
+    private fun layout(keys: String, platform: String = "", layers: String = ""): ConvertedKeymanLayout {
+        val text = "{\"phone\":{$platform\"layer\":[{\"id\":\"default\",\"row\":[{\"id\":1,\"key\":[" +
+            "$keys,{\"id\":\"K_BKSP\",\"text\":\"*BkSp*\",\"sp\":1},{\"id\":\"K_ENTER\",\"text\":\"*Enter*\",\"sp\":1}" +
+            "]}]}$layers]}}"
+        val doc = when (val r = KeymanTouchLayoutReader.parse(text)) {
+            is KeymanResult.Success -> r.value
+            is KeymanResult.Failure -> error("did not parse: ${r.fault}")
+        }
+        return when (val r = TouchLayoutConverter.convert(doc, "t", "t")) {
+            is KeymanResult.Success -> r.value
+            is KeymanResult.Failure -> error("did not convert: ${r.fault}")
+        }
+    }
+
+    private fun ConvertedKeymanLayout.letters() = keys(LayoutLayer.LETTERS.key)
+
+    /** A one-key page, for a layer switch to land on. */
+    private fun page(id: String, key: String = "{\"id\":\"U_0031\",\"text\":\"1\"}") =
+        ",{\"id\":\"$id\",\"row\":[{\"id\":1,\"key\":[$key]}]}"
+
+    /**
+     * A space bar's long press is a key of its own. Khmer keyboards type a
+     * zero-width space on the tap and a real one on the hold; the frame path
+     * returned before the hold was read, so the real space was gone.
+     */
+    @Test
+    fun `a space bar keeps its long press as keys`() {
+        val space = layout(
+            "{\"id\":\"K_Q\",\"text\":\"q\"},{\"id\":\"K_SPACE\",\"text\":\"\u200b\",\"sk\":[{\"id\":\"U_0020\",\"text\":\" \"}]}",
+        ).letters().single { it.action == KeyAction.Space }
+        val alternate = space.actionAlternates.single()
+        assertEquals(" ", alternate.label)
+        assertEquals("U_0020", (alternate.action as KeyAction.KeymanKey).id)
+    }
+
+    /** Flicks on frame keys come across as action arms pressing their Keyman keys (#549). */
+    @Test
+    fun `flicks on enter and backspace become action arms`() {
+        val letters = layout(
+            "{\"id\":\"K_Q\",\"text\":\"q\"},{\"id\":\"K_SPACE\",\"text\":\"\"}," +
+                "{\"id\":\"K_ENTER\",\"text\":\"*Enter*\",\"sp\":1,\"flick\":{\"n\":{\"id\":\"U_003F\",\"text\":\"?\"}}}," +
+                "{\"id\":\"K_BKSP\",\"text\":\"*BkSp*\",\"sp\":1,\"sk\":[{\"id\":\"U_0021\",\"text\":\"!\"}]," +
+                "\"flick\":{\"w\":{\"id\":\"T_WORD\",\"text\":\"w\"}}}",
+        ).letters()
+        val enter = letters.first { it.action == KeyAction.Enter && it.flickActions.isNotEmpty() }
+        val up = enter.flickActions.getValue(FlickDirection.UP)
+        assertEquals("?", up.label)
+        assertEquals("U_003F", (up.action as KeyAction.KeymanKey).id)
+        assertEquals(up.action, enter.flickKey(FlickDirection.UP)?.action)
+
+        // Backspace's hold repeats, so its long press stays off it; its flick does not.
+        val delete = letters.first { it.action == KeyAction.Delete && it.flickActions.isNotEmpty() }
+        assertTrue(delete.actionAlternates.isEmpty())
+        assertEquals("T_WORD", (delete.flickActions.getValue(FlickDirection.LEFT).action as KeyAction.KeymanKey).id)
+    }
+
+    /** `basic_kbdus` reaches its currency page from a hold on `*123*`. */
+    @Test
+    fun `a layer key keeps the pages behind its long press`() {
+        val converted = layout(
+            "{\"id\":\"K_Q\",\"text\":\"q\"},{\"id\":\"K_SPACE\",\"text\":\"\"}," +
+                "{\"id\":\"K_NUMERALS\",\"text\":\"*123*\",\"sp\":1,\"nextlayer\":\"numeric\"," +
+                "\"sk\":[{\"id\":\"K_CURRENCIES\",\"text\":\"*Currency*\",\"sp\":1,\"nextlayer\":\"currency\"}]}",
+            layers = page("numeric") + page("currency", "{\"id\":\"U_20AC\",\"text\":\"€\"}"),
+        )
+        val numerals = converted.letters().single { it.action == KeyAction.Symbols }
+        val currency = numerals.actionAlternates.single().action as KeyAction.KeymanKey
+        assertEquals(KeymanLayers.specKey("currency"), currency.nextLayer)
+        // A way to the page and nothing else: it types no cap of its own.
+        assertTrue(currency.isLayerSwitch)
+        assertTrue(currency.nextLayer in converted.layout.layers)
+    }
+
+    /**
+     * A shift key's flick is kept as an action arm pressing its Keyman key: a
+     * text arm on our shift key would have typed the arm's cap. Its hold is
+     * ours (a chord), so its long press goes, and its tap cycle into caps is
+     * what our shift key's double tap already does, so it is not counted lost.
+     */
+    @Test
+    fun `a shift key keeps its flicks as keys and its caps cycle uncounted`() {
+        val converted = layout(
+            "{\"id\":\"K_Q\",\"text\":\"q\"},{\"id\":\"K_SPACE\",\"text\":\"\"}," +
+                "{\"id\":\"K_SHIFT\",\"text\":\"*Shift*\",\"sp\":1,\"nextlayer\":\"shift\"," +
+                "\"sk\":[{\"id\":\"U_00C9\",\"text\":\"É\"}]," +
+                "\"flick\":{\"n\":{\"id\":\"U_00E9\",\"text\":\"é\"}}," +
+                "\"multitap\":[{\"id\":\"K_SHIFT\",\"text\":\"*ShiftLock*\",\"nextlayer\":\"caps\"}]}",
+            layers = page("shift", "{\"id\":\"K_Q\",\"text\":\"Q\"},{\"id\":\"K_SHIFT\",\"text\":\"*Shifted*\",\"sp\":2,\"nextlayer\":\"default\"}") +
+                page("caps", "{\"id\":\"K_Q\",\"text\":\"Q\"}"),
+        )
+        val shift = converted.letters().single { it.action == KeyAction.Shift }
+        assertTrue(shift.longPress.isEmpty())
+        assertTrue(shift.actionAlternates.isEmpty())
+        assertTrue(shift.flick.isEmpty())
+        val arm = shift.flickActions.getValue(FlickDirection.UP)
+        assertEquals("é", arm.label)
+        assertEquals("U_00E9", (arm.action as KeyAction.KeymanKey).id)
+        assertEquals(0, converted.report.droppedMultitaps)
+    }
+
+    /**
+     * A key's own `hint` is its corner. Not where it repeats a flick arm the
+     * face already draws, and not on a key with no gesture left to name.
+     */
+    @Test
+    fun `a key's hint becomes its corner`() {
+        val converted = layout(
+            "{\"id\":\"K_A\",\"text\":\"a\",\"hint\":\"á\",\"sk\":[{\"id\":\"U_00E0\",\"text\":\"à\"},{\"id\":\"U_00E1\",\"text\":\"á\"}]}," +
+                "{\"id\":\"K_Q\",\"text\":\"q\",\"hint\":\"ʠ\",\"flick\":{\"s\":{\"id\":\"U_02A0\",\"text\":\"ʠ\"}}}," +
+                "{\"id\":\"K_NUMLOCK\",\"text\":\"12\",\"sp\":1,\"nextlayer\":\"numeric\",\"hint\":\"@\"}," +
+                "{\"id\":\"K_SPACE\",\"text\":\"\"}",
+            layers = page("numeric"),
+        ).letters()
+        assertEquals("á", converted.single { it.label == "a" }.hint)
+        assertNull(converted.single { it.label == "q" }.hint)
+        assertNull(converted.single { it.label == "12" }.hint)
+    }
+
+    /** The platform's `defaultHint` says what a key with no hint of its own shows. */
+    @Test
+    fun `the default hint is followed`() {
+        val none = layout(
+            "{\"id\":\"K_A\",\"text\":\"a\",\"sk\":[{\"id\":\"U_00E0\",\"text\":\"à\"}]},{\"id\":\"K_SPACE\",\"text\":\"\"}",
+            platform = "\"defaultHint\":\"none\",",
+        ).letters().single { it.label == "a" }
+        assertTrue(none.hideHint)
+
+        val multitap = layout(
+            "{\"id\":\"K_C\",\"text\":\"c\",\"multitap\":[{\"id\":\"U_00E7\",\"text\":\"ç\"}]},{\"id\":\"K_SPACE\",\"text\":\"\"}",
+            platform = "\"defaultHint\":\"multitap\",",
+        ).letters().single { it.label == "c" }
+        assertEquals("ç", multitap.hint)
+    }
+
+    /**
+     * The `default` subkey is what a hold and a lift with no pick types. Ours
+     * types the first entry, so it goes first; under `longpress` hints the
+     * corner still shows the first subkey as the file lists it.
+     */
+    @Test
+    fun `the default subkey goes first`() {
+        val e = layout(
+            "{\"id\":\"K_E\",\"text\":\"e\",\"sk\":[{\"id\":\"U_00E8\",\"text\":\"è\"},{\"id\":\"U_00E9\",\"text\":\"é\",\"default\":true}]}," +
+                "{\"id\":\"K_SPACE\",\"text\":\"\"}",
+            platform = "\"defaultHint\":\"longpress\",",
+        ).letters().single { it.label == "e" }
+        assertEquals(listOf("é", "è"), e.longPress)
+        assertEquals("U_00E9", (e.action as KeyAction.KeymanKey).longPress.first().id)
+        assertEquals("è", e.hint)
+    }
+
+    /**
+     * A key with no id types its cap, and its subkeys what they stand for: a
+     * `*ZWNJ*` entry draws its dotted circles and types the joiner, where it
+     * used to type the circles.
+     */
+    @Test
+    fun `a key with no id types what its caps stand for`() {
+        val letters = layout(
+            "{\"text\":\"x\",\"sk\":[{\"text\":\"*ZWNJ*\"}]},{\"text\":\"*ZWJ*\"},{\"id\":\"K_SPACE\",\"text\":\"\"}",
+        ).letters()
+        val x = letters.single { it.label == "x" }
+        assertEquals(KeyAction.Text, x.action)
+        assertEquals(listOf("\u200C"), x.longPress)
+        assertEquals("◌│◌", x.labelOf("\u200C"))
+        assertEquals("\u200D", letters.single { it.label == "◌‿◌" }.output)
+    }
+
+    /**
+     * The caret and editing keys of a desktop-style grid are the keys they
+     * name when drawn as frame keys; a key with a character on its cap is
+     * left to the rules.
+     */
+    @Test
+    fun `editing keys are the keys they name`() {
+        val letters = layout(
+            "{\"id\":\"K_DEL\",\"sp\":1},{\"id\":\"K_LEFT\",\"text\":\"←\",\"sp\":1}," +
+                "{\"id\":\"K_TABBACK\",\"text\":\"*TabLeft*\",\"sp\":1},{\"id\":\"K_HOME\",\"text\":\"ŋ\"}," +
+                "{\"id\":\"K_SPACE\",\"text\":\"\"}",
+        ).letters()
+        assertTrue(letters.any { it.action == KeyAction.ForwardDelete })
+        assertEquals(KeyAction.SendKey(21), letters.single { it.label == "←" }.action)
+        assertEquals(KeyAction.SendKey(61, 1), letters.single { it.label == "⇤" }.action)
+        assertEquals(36, (letters.single { it.label == "ŋ" }.action as KeyAction.KeymanKey).vkey)
     }
 
     /**

@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.core.keyman
 import com.wasimaster.wmkeyboard.core.layout.FlickDirection
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
+import com.wasimaster.wmkeyboard.core.layout.KeyAlternate
 import com.wasimaster.wmkeyboard.core.layout.KeymanTarget
 import com.wasimaster.wmkeyboard.core.layout.LayerSpec
 import com.wasimaster.wmkeyboard.core.layout.LayoutLayer
@@ -57,7 +58,7 @@ object TouchLayoutConverter {
             // A second layer under one id is a file error upstream; the first
             // one is what KeymanWeb finds when it looks the id up.
             if (name in converted) continue
-            val rows = layer.row.map { row -> convertRow(row, layer.id, layerNames, report) }
+            val rows = layer.row.map { row -> convertRow(row, layer.id, layerNames, platform.defaultHint, report) }
                 .filter { it.isNotEmpty() }
             if (rows.isEmpty()) continue
             converted[name] = LayerSpec(rows = rows, keymanFrames = framesOf(layer))
@@ -118,12 +119,9 @@ object TouchLayoutConverter {
                             else -> null
                         }
                         when {
-                            target == KeymanLayers.SHIFT && hasShift ->
-                                key.copy(action = KeyAction.Shift, label = key.label.ifBlank { "⇧" })
-                            target == KeymanLayers.CAPS && hasCaps ->
-                                key.copy(action = KeyAction.CapsLock, label = key.label.ifBlank { "⇪" })
-                            onShiftGrid && target == LayoutLayer.LETTERS.key ->
-                                key.copy(action = KeyAction.Shift, label = key.label.ifBlank { "⇧" })
+                            target == KeymanLayers.SHIFT && hasShift -> asOurShift(key, KeyAction.Shift, "⇧")
+                            target == KeymanLayers.CAPS && hasCaps -> asOurShift(key, KeyAction.CapsLock, "⇪")
+                            onShiftGrid && target == LayoutLayer.LETTERS.key -> asOurShift(key, KeyAction.Shift, "⇧")
                             else -> key
                         }
                     }
@@ -132,10 +130,34 @@ object TouchLayoutConverter {
         }
     }
 
+    /**
+     * [key], a Keyman layer switch, as our own shift or caps-lock [action].
+     * Its flicks become action arms pressing the same Keyman keys they did,
+     * since a text arm on a shift key would type the arm's cap; its long
+     * press goes, since a held shift is a chord here. A hint naming a
+     * gesture that went with it goes too.
+     */
+    private fun asOurShift(key: Key, action: KeyAction, cap: String): Key {
+        val keyman = key.action as? KeyAction.KeymanKey
+        val arms = key.flickActions + keyman?.flick.orEmpty().mapNotNull { (direction, target) ->
+            key.flick[direction]?.let { label -> direction to KeyAlternate(target.toAction(), label) }
+        }
+        return key.copy(
+            action = action,
+            label = key.label.ifBlank { cap },
+            longPress = emptyList(),
+            actionAlternates = emptyList(),
+            flick = emptyMap(),
+            flickActions = arms,
+            hint = key.hint?.takeIf { arms.isNotEmpty() },
+        )
+    }
+
     private fun convertRow(
         row: TouchRow,
         layerId: String,
         layerNames: Set<String>,
+        defaultHint: String?,
         report: Report,
     ): List<Key> {
         val out = ArrayList<Key>(row.key.size + 1)
@@ -147,7 +169,7 @@ object TouchLayoutConverter {
             if (pad > DEFAULT_PAD * 2) {
                 out += Key(label = "", action = KeyAction.None, width = (pad - DEFAULT_PAD) / 100f)
             }
-            out += convertKey(k, layerId, layerNames, report) ?: continue
+            out += convertKey(k, layerId, layerNames, defaultHint, report) ?: continue
         }
         return out
     }
@@ -160,10 +182,71 @@ object TouchLayoutConverter {
      * symbol pages, which KeymanWeb credits to the first key even after its tap
      * has put another page under the finger, and ours cannot.
      */
-    private fun convertKey(k: TouchKey, layerId: String, layerNames: Set<String>, report: Report): Key? {
-        val key = convertShape(k, layerId, layerNames, report)
-        if (k.multitap.isNotEmpty() && key?.multitap.isNullOrEmpty()) report.droppedMultitaps++
+    private fun convertKey(
+        k: TouchKey,
+        layerId: String,
+        layerNames: Set<String>,
+        defaultHint: String?,
+        report: Report,
+    ): Key? {
+        val key = convertShape(k, layerId, layerNames, report)?.let { withHint(it, k, layerId, defaultHint) }
+        if (k.multitap.isNotEmpty() && key?.multitap.isNullOrEmpty() && !isShiftCycle(k)) report.droppedMultitaps++
         return key
+    }
+
+    /**
+     * Whether [k] is a shift key whose repeated tap only steps between the
+     * letters, shift and caps layers: the cycle KeymanWeb gives every shift
+     * key, and the one our own shift key already has, a double tap locking it.
+     * Nothing about it is lost, so it is not counted as dropped.
+     */
+    private fun isShiftCycle(k: TouchKey): Boolean {
+        val upperId = k.id.trim().uppercase()
+        val isShift = upperId == "K_SHIFT" || upperId == "K_CAPS" ||
+            k.text?.let(::specialFor)?.action.let { it == KeyAction.Shift || it == KeyAction.CapsLock }
+        if (!isShift) return false
+        return k.multitap.all { step -> step.nextlayer?.trim()?.lowercase() in SHIFT_CYCLE_LAYERS }
+    }
+
+    /**
+     * [key] with the corner hint the touch layout asks for.
+     *
+     * A key's own `hint` is what KeymanWeb draws in its corner, and becomes
+     * [Key.hint] here; a `*Special*` hint draws as the special's cap. It is
+     * left off where it repeats one of the key's flick arms, which this
+     * keyboard draws on the face already, and off a key left with no long
+     * press, flick or repeated tap, since then it would name a gesture the
+     * key no longer has (Khmer Angkor's `12@` on a numeric key whose cycle
+     * cannot be kept).
+     *
+     * A key with no hint of its own follows the platform's `defaultHint`:
+     * `none` and the flick hints leave the corner clean, since KeymanWeb then
+     * draws no long-press hint and the arms are on the face; `multitap` puts
+     * the first step of the cycle there; `longpress` the first subkey as the
+     * file lists it, which is not the first entry here when another was the
+     * default (see [convertGestures]). `dot`, the default, is this keyboard's
+     * own corner: the first entry of the popup.
+     */
+    private fun withHint(key: Key, k: TouchKey, layerId: String, defaultHint: String?): Key {
+        val hasGestures = key.longPress.isNotEmpty() || key.actionAlternates.isNotEmpty() ||
+            key.flick.isNotEmpty() || key.flickActions.isNotEmpty() || key.multitap.isNotEmpty()
+        if (!hasGestures) return key
+        val own = k.hint?.takeIf { it.isNotBlank() }
+        if (own != null) {
+            val drawn = specialFor(own)?.label?.takeIf { it.isNotBlank() } ?: own
+            val arms = key.flick.values + key.flickActions.values.map { it.label }
+            return if (drawn in arms) key else key.copy(hint = drawn)
+        }
+        val mode = defaultHint?.trim()?.lowercase() ?: return key
+        return when {
+            mode == "none" || mode.startsWith("flick") -> key.copy(hideHint = true)
+            mode == "multitap" -> key.multitap.firstOrNull()?.let { key.copy(hint = it) } ?: key.copy(hideHint = true)
+            mode == "longpress" -> {
+                val first = k.sk.firstNotNullOfOrNull { gestureKey(it, layerId) }?.first
+                if (first != null && first != key.longPress.firstOrNull()) key.copy(hint = first) else key
+            }
+            else -> key
+        }
     }
 
     @Suppress("CyclomaticComplexMethod", "ReturnCount")
@@ -206,14 +289,30 @@ object TouchLayoutConverter {
             // a touch layout's shift is a layer switch, and one with nowhere to
             // go switches nowhere. It keeps its cap and its long press.
             val inert = frame.action == KeyAction.Shift || frame.action == KeyAction.CapsLock
-            return Key(
+            val key = Key(
                 label = k.text
                     ?.takeIf { it.isNotBlank() && !it.startsWith("*") && !capIsLayerName }
                     ?: frame.label,
                 action = if (inert) KeyAction.None else frame.action,
                 width = width,
             )
+            return withFrameGestures(key, k, layerId, report)
         }
+
+        // The caret and editing keys of a desktop-style grid, drawn as frame
+        // keys or capped with nothing of their own, are the keys they name.
+        // KeymanWeb does nothing with them on a touch screen; typed through
+        // the engine here they would type their caps. A key that carries a
+        // character on its cap is left to the rules, which may want it.
+        NAVIGATION_KEYS[upperId]?.takeIf { nextLayer == null && (isFrame(k) || k.text.isNullOrBlank() || k.text?.startsWith("*") == true) }
+            ?.let { frame ->
+                val key = Key(
+                    label = k.text?.takeIf { it.isNotBlank() && !it.startsWith("*") } ?: frame.label,
+                    action = frame.action,
+                    width = width,
+                )
+                return withFrameGestures(key, k, layerId, report)
+            }
 
         // A key that switches layers, handled before anything else can lose it.
         //
@@ -246,7 +345,7 @@ object TouchLayoutConverter {
                 action == KeyAction.Symbols -> "?123"
                 else -> "⌨"
             }
-            return Key(label = label ?: fallback, action = action, width = width)
+            return withFrameGestures(Key(label = label ?: fallback, action = action, width = width), k, layerId, report)
         }
 
         // `*Shift*`, `*BkSp*`, `*123*` and the rest of the frame caps. A cap
@@ -261,13 +360,14 @@ object TouchLayoutConverter {
         if (special != null && special.action != KeyAction.Text && types(k)) {
             val target = keymanTarget(k, layerId, nextLayer)
             if (target != null) {
-                return Key(
+                val key = Key(
                     label = if (special.action == null) switchCap(k.text) else special.label,
                     // Nothing to type with no rules loaded but a U_ key's own text.
                     output = unicodeOutput(k.id).orEmpty(),
                     action = target,
                     width = width,
                 )
+                return withFrameGestures(key, k, layerId, report)
             }
         }
         if (special != null && special.action != KeyAction.Text) {
@@ -275,7 +375,12 @@ object TouchLayoutConverter {
                 // `*Ctrl*`, `*AltGr*`: nothing of ours types these, but with a
                 // `nextlayer` the key is simply a way to that layer.
                 if (nextLayer != null) {
-                    return Key(label = switchCap(k.text), action = KeyAction.KeymanKey(vkey = 0, nextLayer = nextLayer), width = width)
+                    val key = Key(
+                        label = switchCap(k.text),
+                        action = KeyAction.KeymanKey(vkey = 0, nextLayer = nextLayer),
+                        width = width,
+                    )
+                    return withFrameGestures(key, k, layerId, report)
                 }
                 report.droppedSpecial++
                 return Key(label = "", action = KeyAction.None, width = width)
@@ -285,7 +390,8 @@ object TouchLayoutConverter {
             val switches = special.action == KeyAction.Symbols || special.action == KeyAction.Letters ||
                 special.action == KeyAction.Shift || special.action == KeyAction.CapsLock
             val action = if (switches && nextLayer == null) KeyAction.None else special.action
-            return Key(label = special.label, output = special.output, action = action, width = width)
+            val key = Key(label = special.label, output = special.output, action = action, width = width)
+            return withFrameGestures(key, k, layerId, report)
         }
 
         val longPress = convertGestures(k.sk, layerId, report)
@@ -307,7 +413,7 @@ object TouchLayoutConverter {
                 return null
             }
             report.unmappedIds++
-            return Key(label = shown, width = width, longPress = longPress.labels, flick = flick.labels)
+            return textKey(k, shown, special?.output, width, longPress, flick, layerId, report)
         }
         // A U_ key types its own code points whatever its cap says.
         val fallbackOutput = unicode ?: special?.output
@@ -320,6 +426,84 @@ object TouchLayoutConverter {
             longPress = longPress.labels,
             flick = flick.labels,
             multitap = multitap.labels,
+        )
+    }
+
+    /**
+     * [key], one of our own keys standing in for a frame key, a layer switch
+     * or a `*Special*` cap, with the long press and flicks [k] gives it.
+     *
+     * These paths used to return before the gestures were read, so Khmer
+     * Angkor's space bar lost the long press that types a plain space where
+     * its tap types a zero-width one, and `basic_kbdus` lost the long press
+     * on `*123*` that reaches its currency and symbol pages. Each subkey stays
+     * the Keyman key it is: on a Keyman key in the usual parallel lists, on
+     * one of our actions as an action alternate or an action arm that presses
+     * that key, since the action keys take both (issues #22 and #549).
+     *
+     * Shift, caps lock, backspace and the globe keep their holds: a held shift
+     * chords, a held backspace repeats, a held globe picks a keyboard. On those
+     * only the flicks come across.
+     */
+    private fun withFrameGestures(key: Key, k: TouchKey, layerId: String, report: Report): Key {
+        if (k.sk.isEmpty() && k.flick.isEmpty()) return key
+        val flick = convertFlicks(k, layerId, report)
+        val longPress = if (key.action in HOLD_TAKEN) {
+            LongPress(emptyList(), emptyList())
+        } else {
+            convertGestures(k.sk, layerId, report)
+        }
+        val action = key.action
+        if (action is KeyAction.KeymanKey) {
+            return key.copy(
+                action = action.copy(longPress = longPress.targets, flick = flick.targets),
+                longPress = longPress.labels,
+                flick = flick.labels,
+            )
+        }
+        return key.copy(
+            actionAlternates = longPress.labels.zip(longPress.targets) { label, target ->
+                KeyAlternate(target.toAction(), label)
+            },
+            flickActions = flick.targets.mapValues { (direction, target) ->
+                KeyAlternate(target.toAction(), flick.labels.getValue(direction))
+            },
+        )
+    }
+
+    /**
+     * A key with no id, which KeymanWeb sends nowhere and which types its cap
+     * here: an ordinary text key, whose popup, flicks and repeated taps type
+     * what their subkeys would, with the caps those draw kept beside them as
+     * [Key.textLabels]. A `*ZWNJ*` subkey draws its cap and types the joiner;
+     * it used to type the dotted circles of the cap.
+     */
+    @Suppress("LongParameterList")
+    private fun textKey(
+        k: TouchKey,
+        shown: String,
+        output: String?,
+        width: Float,
+        longPress: LongPress,
+        flick: Flicks,
+        layerId: String,
+        report: Report,
+    ): Key {
+        val drawn = HashMap<String, String>()
+        fun typed(label: String, target: KeymanTarget): String {
+            val text = target.text ?: label
+            if (text != label) drawn[text] = label
+            return text
+        }
+        val multitap = convertMultitap(k.multitap, layerId, report)
+        return Key(
+            label = shown,
+            output = output?.takeIf { it != shown },
+            width = width,
+            longPress = longPress.labels.zip(longPress.targets, ::typed),
+            flick = flick.labels.mapValues { (direction, label) -> typed(label, flick.targets.getValue(direction)) },
+            multitap = multitap.labels.zip(multitap.targets, ::typed),
+            textLabels = drawn,
         )
     }
 
@@ -349,8 +533,12 @@ object TouchLayoutConverter {
         platform.layer.map { it.id.lowercase() }.toSet() + MODIFIER_LAYER_NAMES
 
     /** One touch key as [convert] makes it, before the shift retargeting. For the KeymanWeb conformance harness. */
-    internal fun convertKeyForTest(k: TouchKey, layerId: String, layerNames: Set<String>): Key? =
-        convertKey(k, layerId, layerNames, Report())
+    internal fun convertKeyForTest(
+        k: TouchKey,
+        layerId: String,
+        layerNames: Set<String>,
+        defaultHint: String? = null,
+    ): Key? = convertKey(k, layerId, layerNames, defaultHint, Report())
 
     /** A layer's frame-key metadata as [convert] records it. For the KeymanWeb conformance harness. */
     internal fun framesForTest(layer: TouchLayer): Map<String, KeymanTarget> = framesOf(layer).orEmpty()
@@ -413,14 +601,30 @@ object TouchLayoutConverter {
         val labels = ArrayList<String>(sk.size)
         val targets = ArrayList<KeymanTarget>(sk.size)
         val seen = HashSet<Pair<String, KeymanTarget?>>()
+        var defaultAt = -1
         for (sub in sk) {
             val (label, target) = gestureKey(sub, layerId) ?: continue
             if (!seen.add(label to target)) continue
+            if (sub.isDefault && defaultAt < 0) defaultAt = labels.size
             labels += label
-            targets += target ?: KeymanTarget(text = label).also { report.unmappedIds++ }
+            targets += target ?: KeymanTarget(text = fallbackText(sub) ?: label).also { report.unmappedIds++ }
+        }
+        // The subkey a lift with no pick chooses. KeymanWeb opens the popup
+        // with it selected; ours selects the first entry, so it goes first.
+        if (defaultAt > 0) {
+            labels.add(0, labels.removeAt(defaultAt))
+            targets.add(0, targets.removeAt(defaultAt))
         }
         return LongPress(labels, targets)
     }
+
+    /**
+     * What a subkey with no id types with no rules loaded, when its cap is
+     * only a picture of it: a `*ZWNJ*` cap draws dotted circles and types the
+     * joiner. Null when the cap is the text.
+     */
+    private fun fallbackText(sub: TouchKey): String? =
+        unicodeOutput(sub.id) ?: sub.text?.let(::specialFor)?.output
 
     /**
      * A key's repeated-tap cycle, each step as the text to show and the key it
@@ -436,7 +640,7 @@ object TouchLayoutConverter {
         for (sub in steps) {
             val (label, target) = gestureKey(sub, layerId) ?: return LongPress(emptyList(), emptyList())
             labels += label
-            targets += target ?: KeymanTarget(text = label).also { unmapped++ }
+            targets += target ?: KeymanTarget(text = fallbackText(sub) ?: label).also { unmapped++ }
         }
         report.unmappedIds += unmapped
         return LongPress(labels, targets)
@@ -471,7 +675,7 @@ object TouchLayoutConverter {
             }
             val (label, target) = gestureKey(sub, layerId) ?: continue
             labels[mapped] = label
-            targets[mapped] = target ?: KeymanTarget(text = label).also { report.unmappedIds++ }
+            targets[mapped] = target ?: KeymanTarget(text = fallbackText(sub) ?: label).also { report.unmappedIds++ }
         }
         return Flicks(labels, targets)
     }
@@ -496,6 +700,13 @@ object TouchLayoutConverter {
             unicode != null -> unicode
             else -> return null
         }
+        // A subkey that names a page and has nothing to type, `*Currency*` on
+        // `K_CURRENCIES` behind a `*123*` key, is only a way there, as the same
+        // key on the grid is. Pressed as a key it typed its cap with no rules.
+        if (nextLayer != null && !types(sub)) return label to KeymanTarget(nextLayer = nextLayer)
+        // One of KeymanWeb's page keys naming no page does nothing there, and
+        // an entry that does nothing is not worth a place in a popup.
+        if (nextLayer == null && (VirtualKeys.byName(sub.id.trim()) ?: 0) >= VirtualKeys.FIRST_FRAME_CODE) return null
         val target = keymanTarget(sub, layerId, nextLayer)?.let { key ->
             KeymanTarget(
                 vkey = key.vkey,
@@ -572,10 +783,48 @@ object TouchLayoutConverter {
         "K_CAPS" to Frame("⇪", KeyAction.CapsLock),
         "K_LOPT" to Frame("🌐", KeyAction.LanguageSwitch),
         "K_TAB" to Frame("⇥", KeyAction.SendKey(KEYCODE_TAB)),
+        "K_TABFWD" to Frame("⇥", KeyAction.SendKey(KEYCODE_TAB)),
+        "K_TABBACK" to Frame("⇤", KeyAction.SendKey(KEYCODE_TAB, META_SHIFT_ON)),
     )
 
-    /** `KeyEvent.KEYCODE_TAB`, spelled out so this module needs no Android import. */
+    /**
+     * The caret and editing keys, as the keys they name; see [convertShape]
+     * for when a key is read as one. Forward delete is our own action rather
+     * than a raw key event, for the reason [KeyAction.ForwardDelete] gives.
+     */
+    private val NAVIGATION_KEYS: Map<String, Frame> = mapOf(
+        "K_DEL" to Frame("⌦", KeyAction.ForwardDelete),
+        "K_LEFT" to Frame("←", KeyAction.SendKey(KEYCODE_DPAD_LEFT)),
+        "K_RIGHT" to Frame("→", KeyAction.SendKey(KEYCODE_DPAD_RIGHT)),
+        "K_UP" to Frame("↑", KeyAction.SendKey(KEYCODE_DPAD_UP)),
+        "K_DOWN" to Frame("↓", KeyAction.SendKey(KEYCODE_DPAD_DOWN)),
+        "K_HOME" to Frame("⇱", KeyAction.SendKey(KEYCODE_MOVE_HOME)),
+        "K_END" to Frame("⇲", KeyAction.SendKey(KEYCODE_MOVE_END)),
+        "K_PGUP" to Frame("⇞", KeyAction.SendKey(KEYCODE_PAGE_UP)),
+        "K_PGDN" to Frame("⇟", KeyAction.SendKey(KEYCODE_PAGE_DOWN)),
+        "K_ESC" to Frame("esc", KeyAction.SendKey(KEYCODE_ESCAPE)),
+    )
+
+    /** The actions whose hold is already theirs; see [withFrameGestures]. */
+    private val HOLD_TAKEN: Set<KeyAction> =
+        setOf(KeyAction.Shift, KeyAction.CapsLock, KeyAction.Delete, KeyAction.LanguageSwitch)
+
+    /** The layers a shift key's own repeated tap steps between; see [isShiftCycle]. */
+    private val SHIFT_CYCLE_LAYERS = setOf("default", "shift", "caps")
+
+    // `KeyEvent` codes and meta state, spelled out so this module needs no
+    // Android import.
     private const val KEYCODE_TAB = 61
+    private const val KEYCODE_DPAD_UP = 19
+    private const val KEYCODE_DPAD_DOWN = 20
+    private const val KEYCODE_DPAD_LEFT = 21
+    private const val KEYCODE_DPAD_RIGHT = 22
+    private const val KEYCODE_PAGE_UP = 92
+    private const val KEYCODE_PAGE_DOWN = 93
+    private const val KEYCODE_ESCAPE = 111
+    private const val KEYCODE_MOVE_HOME = 122
+    private const val KEYCODE_MOVE_END = 123
+    private const val META_SHIFT_ON = 1
 
     /** Layer ids Keyman defines that a key may also be capped with. */
     private val MODIFIER_LAYER_NAMES = setOf(
@@ -634,9 +883,12 @@ object TouchLayoutConverter {
         put("*RTLM*", Special("←◌", KeyAction.Text, output = "\u200F"))
         put("*SH*", Special("◌-◌", KeyAction.Text, output = "\u00AD"))
         put("*HTab*", Special("⇥", KeyAction.SendKey(KEYCODE_TAB)))
+        // The desktop tab caps: a tab key, and shift-tab back.
+        put("*Tab*", Special("⇥", KeyAction.SendKey(KEYCODE_TAB)))
+        put("*TabLeft*", Special("⇤", KeyAction.SendKey(KEYCODE_TAB, META_SHIFT_ON)))
         // No equivalent: hiding the keyboard is the system's gesture here, and
         // the desktop modifier caps have no meaning on a touch grid.
-        for (t in listOf("*Hide*", "*Tab*", "*TabLeft*", "*AltGr*", "*Alt*", "*Ctrl*",
+        for (t in listOf("*Hide*", "*AltGr*", "*Alt*", "*Ctrl*",
             "*LAlt*", "*RAlt*", "*LCtrl*", "*RCtrl*")) {
             put(t, Special("", null))
         }
