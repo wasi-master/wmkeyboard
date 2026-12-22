@@ -845,7 +845,7 @@ class BrowserController(
             }
             LinkUse.INSERT -> host.insertText(link.url)
             LinkUse.NEW_TAB, LinkUse.INCOGNITO_TAB -> openInTab(link.url, what == LinkUse.INCOGNITO_TAB)
-            LinkUse.IMAGE_TAB -> link.image?.let { openInTab(it, incognito = false) }
+            LinkUse.IMAGE_TAB -> link.image?.let { openInTab(it, incognitoAsked = false) }
             LinkUse.IMAGE_COPY -> link.image?.let {
                 KeyboardClipboard.copy(context, it)
                 notice(BrowserNotice.LINK_COPIED)

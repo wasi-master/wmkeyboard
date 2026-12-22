@@ -59,6 +59,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Remove
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.AiChatAction
 import com.wasimaster.wmkeyboard.ime.CaptureSelectionAction
+import com.wasimaster.wmkeyboard.ime.ui.KdeHeaderActions
 import com.wasimaster.wmkeyboard.ime.ui.LocalSelectionOverlay
 import com.wasimaster.wmkeyboard.ime.ui.LocalSelectionTools
 import com.wasimaster.wmkeyboard.ime.ui.SelectionOverlay
@@ -728,7 +729,7 @@ internal fun AppletPanel(panel: PanelMode, state: KeyboardUiState, callbacks: Ap
             val kde = remember(callbacks.box) {
                 com.wasimaster.wmkeyboard.ime.ui.CaptureCallbacks(onKde = callbacks.box.onKde, onKdeKey = callbacks.box.onKdeKey)
             }
-            PanelHeaderRow { com.wasimaster.wmkeyboard.ime.ui.KdeHeaderActions(state, kde.onKde) }
+            PanelHeaderRow { KdeHeaderActions(state, kde.onKde) }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 com.wasimaster.wmkeyboard.ime.ui.KdeConnectPanel(state, kde)
             }

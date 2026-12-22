@@ -23547,7 +23547,7 @@ open class WMKeyboardService : InputMethodService() {
          */
         ownSpace: Boolean = false,
         /** The text around the caret, for a caller that has just read it. */
-        around: CaretText? = null,
+        around: FieldAround? = null,
     ) {
         fieldEndsAt = -1
         // The letter a cluster-shaping layout just typed, if this is its echo
@@ -23899,7 +23899,7 @@ open class WMKeyboardService : InputMethodService() {
         val askedIn = inputStarts
         caretSettleJob = serviceScope.launch {
             val read = withContext(Dispatchers.IO) {
-                CaretText(ic.getTextBeforeCursor(RESUME_LOOKBEHIND, 0), ic.getTextAfterCursor(CARET_WORD_AHEAD, 0))
+                FieldAround(ic.getTextBeforeCursor(RESUME_LOOKBEHIND, 0), ic.getTextAfterCursor(CARET_WORD_AHEAD, 0))
             }
             caretSettleJob = null
             val settled = currentInputConnection ?: return@launch
@@ -23913,7 +23913,7 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /** The text either side of the caret, as one look at the field found it. */
-    private class CaretText(val before: CharSequence?, val after: CharSequence?)
+    private class FieldAround(val before: CharSequence?, val after: CharSequence?)
 
     /**
      * Whether numbers are being remembered and offered here (#431): the
