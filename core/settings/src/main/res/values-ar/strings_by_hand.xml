@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="core_settings_ai_provider_anthropic_label" translatable="false">Claude</string>
+<string name="core_settings_ai_provider_openai_label" translatable="false">OpenAI</string>
+<string name="core_settings_ai_provider_gemini_label" translatable="false">Gemini</string>
+<string name="core_settings_ai_provider_ollama_label" translatable="false">Ollama</string>
+<string name="core_settings_ai_provider_lm_studio_label" translatable="false">LM Studio</string>
+<string name="core_settings_ai_provider_xai_label" translatable="false">Grok</string>
+<string name="core_settings_ai_provider_deepseek_label" translatable="false">DeepSeek</string>
+<string name="core_settings_ai_provider_brave_label" translatable="false">Brave</string>
+<string name="core_settings_ai_backend_cpu_label" translatable="false">CPU</string>
+<string name="core_settings_ai_backend_gpu_label" translatable="false">GPU</string>
+<string name="core_settings_ai_backend_npu_label" translatable="false">NPU</string>
+<string name="core_settings_clip_swipe_pin_right_label">اليسار للحذف، واليمين للتثبيت</string>
+</resources>

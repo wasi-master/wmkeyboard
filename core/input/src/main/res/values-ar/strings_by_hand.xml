@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="core_input_zinnia_pack_subtitle">نموذج لـ zinnia، متعرّف الكتابة اليدوية دون اتصال الذي يقرأ الصينية واليابانية حيث لا يقرأهما متعرّف ML Kit.</string>
+<string name="core_input_double_pinyin_microsoft_label" translatable="false">Microsoft</string>
+<string name="core_input_double_pinyin_sogou_label" translatable="false">Sogou</string>
+<string name="core_input_double_pinyin_xiaohe_label" translatable="false">Xiaohe (小鹤)</string>
+<string name="core_input_double_pinyin_ziranma_label" translatable="false">Ziranma (自然码)</string>
+<string name="core_input_double_pinyin_pinyinpp_label" translatable="false">Pinyin++ (拼音加加)</string>
+</resources>
