@@ -398,11 +398,16 @@ data class AutoThemeSettings(
 data class KeyPopupSettings(
     val enabled: Boolean = true,
     /**
-     * How long the bubble lingers *after* release, so a fast tap still leaves
-     * a readable bubble instead of a single-frame flash. This is a comfort
-     * floor: raise it for a slower, more deliberate feel.
+     * The least time the bubble is on screen, measured from the press, so a
+     * fast tap still leaves a readable bubble instead of a single-frame flash.
+     * A comfort floor: raise it for a slower, more deliberate feel.
+     *
+     * About the length of an ordinary tap, so the bubble leaves with the
+     * finger the way Gboard's and Borno's do. It was 140, and a tap held for
+     * 70 ms kept its bubble up for as long again after the letter was typed,
+     * which read as the keyboard running behind the hand.
      */
-    val minDurationMs: Int = 140,
+    val minDurationMs: Int = 80,
     /**
      * Hard ceiling on the bubble's on-screen life, measured from the press —
      * a stuck-bubble backstop, not a comfort knob. Normally the bubble clears
