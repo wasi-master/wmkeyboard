@@ -7416,7 +7416,7 @@ internal fun RowScope.LatinSuggestionChips(
     fadeWords: Boolean = false,
 ) {
     val kb = LocalKbTheme.current
-    val wordFade = rememberStripWordFade(candidates, fadeWords)
+    val wordFade = rememberStripWordFade(candidates, fadeWords, alpha)
     // Appearance › Toolbar › Long words: how a word too long for its slot fits.
     val fitting = LocalTextFitting.current
     // The theme's pill fills (#510): its own colours, or the accent washed thin.

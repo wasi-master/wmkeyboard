@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withFrameMillis
 import com.wasimaster.wmkeyboard.core.settings.MotionBudget
 import com.wasimaster.wmkeyboard.core.settings.SuggestionMotion
@@ -130,12 +131,20 @@ internal class StripWordFade {
  * The strip's word fade for the [words] it shows, running. [enabled] is the
  * caller's say (reduce motion, a glide redrawing the word as it goes); a
  * suggestion motion the user picked replaces the fade rather than joining it.
+ *
+ * [rowAlpha] is how much of the row can be seen. The strip keeps its last words
+ * behind an alpha of 0 while the tools have the row, and the next word's first
+ * guesses must not fade out of those: it put the old ones on screen for a
+ * moment, on their way out, though they had been gone since the tools came up.
  */
 @Composable
-internal fun rememberStripWordFade(words: List<String>, enabled: Boolean): StripWordFade {
+internal fun rememberStripWordFade(words: List<String>, enabled: Boolean, rowAlpha: () -> Float): StripWordFade {
     val fade = remember { StripWordFade() }
     val animate = enabled && !stripFadesCut() &&
-        LocalKbTheme.current.motion.animations.suggestions == SuggestionMotion.OFF
+        LocalKbTheme.current.motion.animations.suggestions == SuggestionMotion.OFF &&
+        // Unobserved: the row's own fade moves it every frame, and none of
+        // those is a reason to compose the strip again.
+        Snapshot.withoutReadObservation { rowAlpha() } > 0f
     val run = fade.show(words, animate)
     LaunchedEffect(fade, run) { fade.play(run) }
     return fade
