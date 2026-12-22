@@ -46,6 +46,8 @@ The words offered after a space are read on `typingLane` too (`publishNextWords`
 
 A fade asks for a frame on every vsync, and a run of them fills the window's buffer queue, so the next key's bubble waits behind frames nobody needed. The strip's fades (`StripFade.kt`) are therefore 60 to 110 ms long and jump to their end when a key goes down. They are skipped on a phone of the low class and under load.
 
+A `TextMeasurer` returns a cached layout only when the text, style, constraints and overflow all match the earlier request. The strip measures a word to share out the row, measures it again to fit its slot, and then draws it, so all three go through `naturalLine` in `StripText.kt` with the style the word is drawn in. Asking with even a different weight lays the word out again, at about half a millisecond each on a OnePlus phone.
+
 The key preview bubbles come from a pool of four permanently composed bubbles (`BubblePool`), so a press recomposes a bubble that is already there rather than composing and disposing one. A fifth simultaneous bubble falls back to the old per-press composition.
 
 ### Reading the field
@@ -103,6 +105,8 @@ The script recompiles the modules you name with the Compose compiler's reports o
 `--rerun` is not optional. The report destinations are not task inputs, so an up-to-date or cached compile writes nothing.
 
 Read the parameter lists, not the `skippable` flag. Under strong skipping every restartable composable is reported skippable. What actually decides whether one skips is an unstable parameter, which is compared by instance, arriving as a new object on every recomposition. The keyboard service publishes a fresh `KeyboardUiState` for every keystroke. That is why the key composables take a resolved `KeyVisual` instead of the state, and the [architecture tests](/development/testing/#architecture-rules) fail if one of them starts taking it again.
+
+`KeyboardScreenFrame` reads the state with the typing fields cleared (`withoutTypingFields`), and the strip reads them back through `withLiveTyping`. A field missing from that list recomposes every row of keys each time it changes. `wordComposing` was one: it turns over at each end of a word, and cost 3 to 8 ms on every space and on every first letter. Add a new per-word or per-letter field to both functions if only the strip reads it.
 
 ## Where did the memory go?
 

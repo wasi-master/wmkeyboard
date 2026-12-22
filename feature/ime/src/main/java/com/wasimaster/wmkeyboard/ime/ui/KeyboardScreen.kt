@@ -686,6 +686,7 @@ import com.wasimaster.wmkeyboard.ime.PwSettingAction
 import com.wasimaster.wmkeyboard.ime.TextRepeatAction
 import com.wasimaster.wmkeyboard.ime.TypingTestAction
 import com.wasimaster.wmkeyboard.ime.speedtest.SpeedTestAction
+import com.wasimaster.wmkeyboard.ime.UndoChips
 import com.wasimaster.wmkeyboard.ime.VoiceBarAction
 import com.wasimaster.wmkeyboard.ime.VoiceStatus
 import com.wasimaster.wmkeyboard.ime.fieldVoiceSpeaks
@@ -2173,11 +2174,15 @@ internal val LocalLiveUiState = staticCompositionLocalOf<State<KeyboardUiState>?
  * the word a space would commit, the typed word the strip leads with, the
  * strip's between-words lists (openers, punctuation, Avro's candidate bar),
  * the octopus words over the keys, the stickers the text asked for and the
- * parts a hyphenated word is shown by (#413). Each of these differs between
+ * parts a hyphenated word is shown by (#413). So are the ones that turn over
+ * as a word starts or ends: whether one is being typed at all, the caret at
+ * the start of the field, the smart chip, and the chips about the last word
+ * (join, revision, near miss, undo). Each of these differs between
  * frames while typing, and every one of those frames recomposed the whole
  * keyboard: the typed word, missing from the first set, alone recomposed it
- * on every letter, and the stickers did it each time their row came and went
- * (#1626). Readers of them go through
+ * on every letter, the stickers did it each time their row came and went
+ * (#1626), and the flag for a word being typed did it on every space and on
+ * every first letter after one. Readers of them go through
  * [withLiveTyping] (or, for the octopus words, [rememberLiveOctopus], and for
  * the sticker row, [rememberLiveStickerOffer]). The same instance when there
  * is nothing to clear.
@@ -2187,7 +2192,7 @@ internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
         nextLetterBias.isEmpty() && autocorrectWord == null && newWords.isEmpty() &&
         stripTyped == null && sentenceOpeners.isEmpty() && punctuationSuggestions.isEmpty() &&
         phoneticCandidates.isEmpty() && octopus.isEmpty() && octopusGlide.isEmpty() &&
-        stickerOffer == null && stripOffers.parts == null
+        stickerOffer == null && stripOffers.parts == null && !hasWordEdgeFields()
     ) {
         this
     } else {
@@ -2206,8 +2211,36 @@ internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
             octopusGlide = emptyMap(),
             stickerOffer = null,
             stripOffers = stripOffers.withParts(null),
+            wordComposing = wordComposing && voice.strip,
+            caretAtFieldStart = false,
+            smart = null,
+            joinSuggestion = null,
+            revisionSuggestion = null,
+            correctionOffer = null,
+            undoChips = undoChips.withCorrection(null),
         )
     }
+
+/**
+ * Whether any field that turns over at the edge of a word is set. Only the
+ * strip reads them, but for [KeyboardUiState.wordComposing] while the compact
+ * dictation bar is up: the body then picks between the bar and the strip by it
+ * ([voiceStripShown]), so there it stays.
+ */
+private fun KeyboardUiState.hasWordEdgeFields(): Boolean =
+    (wordComposing && !voice.strip) || caretAtFieldStart || smart != null || joinSuggestion != null ||
+        revisionSuggestion != null || correctionOffer != null || correctionUndo != null
+
+/** Whether [other] has the same word-edge fields ([hasWordEdgeFields]). */
+private fun KeyboardUiState.sameWordEdge(other: KeyboardUiState): Boolean =
+    wordComposing == other.wordComposing && caretAtFieldStart == other.caretAtFieldStart &&
+        smart == other.smart && joinSuggestion == other.joinSuggestion &&
+        revisionSuggestion == other.revisionSuggestion && correctionOffer == other.correctionOffer &&
+        correctionUndo == other.correctionUndo
+
+/** These chips with the correction's undo as [word]; the same instance when it already is. */
+private fun UndoChips.withCorrection(word: String?): UndoChips =
+    if (correctionUndo == word) this else copy(correctionUndo = word)
 
 /** [this] with [live]'s per-keystroke fields put back; see [withoutTypingFields]. */
 private fun KeyboardUiState.withTypingFrom(live: KeyboardUiState): KeyboardUiState =
@@ -2226,6 +2259,13 @@ private fun KeyboardUiState.withTypingFrom(live: KeyboardUiState): KeyboardUiSta
         octopusGlide = live.octopusGlide,
         stickerOffer = live.stickerOffer,
         stripOffers = stripOffers.withParts(live.stripOffers.parts),
+        wordComposing = live.wordComposing,
+        caretAtFieldStart = live.caretAtFieldStart,
+        smart = live.smart,
+        joinSuggestion = live.joinSuggestion,
+        revisionSuggestion = live.revisionSuggestion,
+        correctionOffer = live.correctionOffer,
+        undoChips = undoChips.withCorrection(live.correctionUndo),
     )
 
 /**
@@ -2245,6 +2285,8 @@ internal fun withLiveTyping(state: KeyboardUiState): KeyboardUiState {
         now.nextLetterBias, now.autocorrectWord, now.newWords,
         now.stripTyped, now.sentenceOpeners, now.punctuationSuggestions, now.phoneticCandidates,
         now.octopus, now.octopusGlide, now.stickerOffer, now.stripOffers.parts,
+        now.wordComposing, now.caretAtFieldStart, now.smart, now.joinSuggestion,
+        now.revisionSuggestion, now.correctionOffer, now.correctionUndo,
     ) {
         val same = state.suggestions === now.suggestions &&
             state.emojiSuggestions === now.emojiSuggestions &&
@@ -2259,7 +2301,8 @@ internal fun withLiveTyping(state: KeyboardUiState): KeyboardUiState {
             state.octopus === now.octopus &&
             state.octopusGlide === now.octopusGlide &&
             state.stickerOffer == now.stickerOffer &&
-            state.stripOffers.parts === now.stripOffers.parts
+            state.stripOffers.parts === now.stripOffers.parts &&
+            state.sameWordEdge(now)
         if (same) state else state.withTypingFrom(now)
     }
 }
@@ -5705,6 +5748,9 @@ internal fun CachedTextLine(
     // The strip's cross-fade, for a line whose text gives way to other text;
     // null swaps it at once.
     fade: StripWordFade? = null,
+    // The caller measured this very text and style with [naturalLine]: where
+    // that fits, it is the layout to draw, and nothing is laid out again.
+    natural: Boolean = false,
 ) {
     val measurer = cache ?: LocalStripTextMeasurer.current ?: rememberTextMeasurer()
     // The composition's density, not the layout scope's: the cache compares
@@ -5736,7 +5782,13 @@ internal fun CachedTextLine(
                 // some words slices outside the text and throws, which closed
                 // the keyboard on each showing of the word. Without the
                 // spacing it takes no second cut.
-                val result = try {
+                val whole = if (natural) {
+                    measurer.naturalLine(text, style, density, layoutDirection)
+                        .takeIf { it.size.width <= constraints.maxWidth }
+                } else {
+                    null
+                }
+                val result = whole ?: try {
                     measured(style)
                 } catch (_: IndexOutOfBoundsException) {
                     measured(style.copy(letterSpacing = 0.sp))
@@ -7475,20 +7527,27 @@ internal fun RowScope.LatinSuggestionChips(
             }
         }
         val baseSize = largeLines?.best?.size ?: (unscaledSize * textScale)
+        val otherSize = largeLines?.others?.size ?: (baseSize * kb.secondarySuggestionScale)
+        // Every width below is asked for in the style the word is drawn in, so
+        // that each word is laid out once (see StripText.kt).
+        val direction = LocalLayoutDirection.current
+        val ruler = StripWordRuler(measurer, density, direction, baseStyle.onLargeLine(largeLines?.best), baseSize, otherSize)
+        val boldWord = primaryWord ?: candidates.firstOrNull()
         // Short words make room for more of them (#970). Kept in place too
         // when the best word holds the first slot (#1154): the added slots go
         // on after it, so nothing already shown moves. Not with it centred,
         // where one more slot would move the middle.
         val fitsInPlace = !fixedSlots || !centerPrimaryEnabled
         val wanted = if (fitMore && !scrollable && fitsInPlace && candidates.size > slotCount) {
-            remember(candidates, parts, slotCount, maxWidth, textPadding, baseSize, baseStyle, shiftState) {
+            remember(
+                candidates, parts, casedWords, slotCount, maxWidth, textPadding, baseSize, otherSize, baseStyle,
+                shiftState, boldWord,
+            ) {
                 slotsThatFit(candidates, slotCount, maxWidth, textPadding) { word ->
-                    measurer.measure(
-                        text = displayCaseForShift(parts[word] ?: word, shiftState),
-                        style = baseStyle.merge(TextStyle(fontSize = baseSize, fontWeight = FontWeight.SemiBold)),
-                        maxLines = 1,
-                        softWrap = false,
-                    ).size.width / density.density
+                    ruler.widthDp(
+                        casedWords[word] ?: displayCaseForShift(parts[word] ?: word, shiftState),
+                        primary = word == boldWord,
+                    )
                 }
             }
         } else {
@@ -7553,16 +7612,12 @@ internal fun RowScope.LatinSuggestionChips(
         val shareWidths: List<Dp>? = if (split != null) {
             split.first
         } else if (!scrollable && !fixed && shown.size >= 2) {
-            remember(shown, parts, maxWidth, textPadding, baseSize, baseStyle, shiftState) {
-                val style = baseStyle.merge(TextStyle(fontSize = baseSize, fontWeight = FontWeight.SemiBold))
-                val needs = shown.map { word ->
-                    val text = word?.let { displayCaseForShift(parts[it] ?: it, shiftState) }.orEmpty()
-                    val natural = if (text.isEmpty()) {
-                        0f
-                    } else {
-                        measurer.measure(text = text, style = style, maxLines = 1, softWrap = false).size.width / density.density
-                    }
-                    natural + textPadding.value * 2
+            remember(
+                shown, parts, casedWords, maxWidth, textPadding, baseSize, otherSize, baseStyle, shiftState, primaryIndex,
+            ) {
+                val needs = shown.mapIndexed { i, word ->
+                    val text = word?.let { casedWords[it] ?: displayCaseForShift(parts[it] ?: it, shiftState) }.orEmpty()
+                    ruler.widthDp(text, primary = i == primaryIndex) + textPadding.value * 2
                 }
                 stripShares(needs, (maxWidth - SuggestionDividerWidth * (shown.size - 1)).value)?.map { it.dp }
             }
@@ -7778,7 +7833,7 @@ internal fun RowScope.LatinSuggestionChips(
                     primary -> largeLines.best
                     else -> largeLines.others
                 }
-                val slotSize = line?.size ?: if (primary) baseSize else baseSize * kb.secondarySuggestionScale
+                val slotSize = line?.size ?: if (primary) baseSize else otherSize
                 // Large text comes up as far as the rank mark, so it keeps to
                 // the side of it; smaller text stays under it.
                 val markRoom = if (line != null && rank != 0) {
@@ -7791,7 +7846,8 @@ internal fun RowScope.LatinSuggestionChips(
                     ?.takeIf { !isEmoji }
                     ?.let { glideExpansionLabel(display, it.previewFor(display), textColor) }
                     ?: AnnotatedString(display)
-                val weight = if (primary) FontWeight.SemiBold else FontWeight.Normal
+                val weight = stripWordWeight(primary)
+                val lineStyle = baseStyle.onLargeLine(line)
                 // Re-measured only when the word, its styling or the slot
                 // width actually change — not on every keystroke that leaves
                 // this chip alone.
@@ -7799,18 +7855,9 @@ internal fun RowScope.LatinSuggestionChips(
                     // Natural width: nothing to fit, the row scrolls instead.
                     SuggestionTextFit(1f, 1f)
                 } else remember(label, family, weight, wordWidth, slotSize, baseStyle, fitting, line?.plainShare) {
-                    val measured = measurer.measure(
-                        text = label,
-                        style = baseStyle.merge(
-                            TextStyle(
-                                fontSize = slotSize,
-                                fontFamily = family,
-                                fontWeight = weight,
-                            ),
-                        ),
-                        maxLines = 1,
-                        softWrap = false,
-                    ).size.width
+                    val measured = measurer
+                        .naturalLine(label, stripWordStyle(lineStyle, slotSize, family, weight), density, direction)
+                        .size.width
                     fitSuggestionText(
                         measuredWidthPx = measured.toFloat(),
                         availableWidthPx = with(density) { wordWidth.toPx() },
@@ -7818,7 +7865,6 @@ internal fun RowScope.LatinSuggestionChips(
                         plainShare = line?.plainShare ?: 1f,
                     )
                 }
-                val lineStyle = baseStyle.onLargeLine(line)
                 CachedTextLine(
                     text = label,
                     modifier = suggestionMotion(suggestion, index)
@@ -7834,26 +7880,21 @@ internal fun RowScope.LatinSuggestionChips(
                     // about to keep it. The bold stays on the primary
                     // either way.
                     color = textColor,
-                    style = (
+                    style = stripWordStyle(
                         if (fit.condensed) {
                             lineStyle.copy(
                                 textGeometricTransform =
                                     TextGeometricTransform(scaleX = fit.scaleX),
+                                // The default 0.5sp tracking is dead width once a
+                                // word is already being squeezed.
+                                letterSpacing = 0.sp,
                             )
                         } else {
                             lineStyle
-                        }
-                        ).merge(
-                        TextStyle(
-                            fontSize = slotSize * fit.fontScale,
-                            // The default 0.5sp tracking is dead width once a
-                            // word is already being squeezed.
-                            letterSpacing = if (fit.condensed) 0.sp else TextUnit.Unspecified,
-                            fontFamily = family,
-                            fontWeight = weight,
-                            textAlign = TextAlign.Center,
-                        ),
+                        },
+                        slotSize * fit.fontScale, family, weight,
                     ),
+                    natural = fit.fontScale == 1f && !fit.condensed,
                     // Cutting the middle keeps the word's ending, which is
                     // what tells "international" from "internationally".
                     overflow = when (overflow) {
