@@ -28607,7 +28607,7 @@ open class WMKeyboardService : InputMethodService() {
                 it.copy(composingPreview = "", suggestions = emptyList(), emojiSuggestions = emptyList(), autocorrectWord = null)
             }
         } else {
-            publishNextWords()
+            publishNextWords(atOnce = duetGestures != null)
         }
         return true
     }
@@ -32208,9 +32208,23 @@ open class WMKeyboardService : InputMethodService() {
      * The answer is dropped if anything else has written the strip, or a new
      * word has been started, by the time it is in. [openers] marks the words
      * as a sentence's openers.
+     *
+     * [atOnce] reads them here instead, for a two-thumb word. A pick from the
+     * strip replaces such a word once it is typed, so its alternates may not
+     * stand there with their taps going nowhere. And the pause that ends one
+     * puts those same alternates back up ([commitDuet]), a list equal to the
+     * one held, which the check on who wrote the strip last cannot see: the
+     * next words landed over them.
      */
-    private fun publishNextWords(openers: Boolean = false) {
+    private fun publishNextWords(openers: Boolean = false, atOnce: Boolean = false) {
         nextWordsJob?.cancel()
+        if (atOnce) {
+            val (words, emojis) = nextWordStrip()
+            _uiState.update {
+                it.copy(composingPreview = "", suggestions = words, emojiSuggestions = emojis, autocorrectWord = null)
+            }
+            return
+        }
         val ask = nextWordAsk()
         if (ask == null) {
             _uiState.update {
