@@ -1176,6 +1176,22 @@ open class WMKeyboardService : InputMethodService() {
     private val glideLane by glideLaneLazy
 
     /**
+     * Works out what a space would make of the word being typed
+     * ([resolveCommitAhead]): one at a time, beside [typingLane] rather than
+     * behind it, so a keystroke's answer is not queued behind a strip pass
+     * that is still walking.
+     *
+     * At the strip's own priority, because the two share the engine's native
+     * locks. On [Dispatchers.Default] a weak or power-saving phone left this
+     * thread waiting for a core while it held one, and the strip, then the
+     * main thread at the next space, waited with it for up to 200 ms.
+     */
+    private val resolveLaneLazy = lazy {
+        WorkLane(this, "wmkb-resolve", threads = 1, priority = FOREGROUND_WORK_PRIORITY, targetMs = SUGGESTION_TARGET_MS)
+    }
+    private val resolveLane by resolveLaneLazy
+
+    /**
      * Work nobody is waiting on (warm-ups the keyboard does when it opens),
      * at background priority: the scheduler keeps it on the small cores and
      * lets the typing, the frames and the app behind go first.
@@ -3311,14 +3327,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var previewedResolution: CommitResolution? = null
 
-    /**
-     * Where the Latin autocorrect half of [commitResolution] is worked out:
-     * one at a time, beside the strip's own lane rather than behind it, so a
-     * keystroke's answer is not queued behind a strip pass that is still
-     * walking. See [resolveCommitAhead].
-     */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val resolutionDispatcher = Dispatchers.Default.limitedParallelism(1, "wmkb-resolve")
+    /** The Latin autocorrect half of [commitResolution], at work on [resolveLane]. */
     private var resolutionJob: Job? = null
 
     /** The word [resolutionJob] is resolving, and whether it has got that far. */
@@ -11884,6 +11893,7 @@ open class WMKeyboardService : InputMethodService() {
         // liberally and dropping it there would chop words mid-typing.
         expectedSelStart = attribute?.initialSelStart ?: -1
         expectedSelEnd = attribute?.initialSelEnd ?: -1
+        fieldEndsAt = -1
         if (!restarting) backwardSelection.forget()
         // An accent waiting for its letter was waiting in the last field.
         if (!restarting) setPendingDeadKey(null)
@@ -12273,6 +12283,7 @@ open class WMKeyboardService : InputMethodService() {
         // (or commit resolution) on this one — the secure-field gates in
         // refreshSuggestions return before they ever cancel.
         suggestionJob?.cancel()
+        nextWordsJob?.cancel()
         smartJob?.cancel()
         clearAiSuggest()
         if (!restarting) {
@@ -13045,6 +13056,14 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var ownSpaceEndsAt = -1
 
+    /**
+     * The caret offset the field last said it ends at, or -1. Typing a word
+     * there puts nothing behind the caret, so the space that ends the word has
+     * no space ahead to step over and need not ask. Set where the caret
+     * settles ([restartSuggestionsAtCursor]) and dropped with the field.
+     */
+    private var fieldEndsAt = -1
+
     /** Set by [onSpace]; the next echo with no composing region records [ownSpaceEndsAt]. */
     private var ownSpaceEchoPending = false
 
@@ -13609,7 +13628,7 @@ open class WMKeyboardService : InputMethodService() {
         if ((!wasComposing || composingDropped || composingReplaced) && composing.isEmpty() &&
             newSelStart == newSelEnd
         ) {
-            currentInputConnection?.let { restartSuggestionsAtCursor(it, newSelStart) }
+            currentInputConnection?.let { restartSuggestionsAtCursor(it, newSelStart, ownSpace = ownSpaceEcho) }
         } else {
             // The mid-word strip goes the same way for the same reason: a
             // selection dragged out over the word it was about, or a buffer
@@ -14479,7 +14498,7 @@ open class WMKeyboardService : InputMethodService() {
         // The lanes' threads belong to this service; a new one makes its own.
         warmUpJob?.cancel()
         if (largeWordsLaneLazy.isInitialized()) Thread({ NextWordModel.close() }, "wmkb-words-close").start()
-        for (lane in listOf(typingLaneLazy, glideLaneLazy, idleLaneLazy, largeWordsLaneLazy)) {
+        for (lane in listOf(typingLaneLazy, glideLaneLazy, resolveLaneLazy, idleLaneLazy, largeWordsLaneLazy)) {
             if (lane.isInitialized()) lane.value.shutdown()
         }
         ResidentModels.keyboardRelease = null
@@ -19915,6 +19934,9 @@ open class WMKeyboardService : InputMethodService() {
         ) {
             return false
         }
+        // Asked first: it settles nearly every word without a read, which waits
+        // for the app to finish with the word's last letter.
+        if (!isDotSuffix(typed)) return false
         val before = ic.getTextBeforeCursor(typed.length + DOT_SUFFIX_LOOKBACK, 0) ?: return false
         if (before.length <= typed.length || !before.endsWith(typed)) return false
         val word = dotSuffixJoin(before.subSequence(0, before.length - typed.length), typed) ?: return false
@@ -23514,7 +23536,20 @@ open class WMKeyboardService : InputMethodService() {
      * [newSelStart] is the caret offset the field just reported, used to place
      * the composing region.
      */
-    private fun restartSuggestionsAtCursor(ic: InputConnection, newSelStart: Int, fieldAnswered: Boolean = false) {
+    private fun restartSuggestionsAtCursor(
+        ic: InputConnection,
+        newSelStart: Int,
+        fieldAnswered: Boolean = false,
+        /**
+         * The echo of the keyboard's own space, whose strip is already on its
+         * way: the field is read off the main thread, which has the next key
+         * to answer.
+         */
+        ownSpace: Boolean = false,
+        /** The text around the caret, for a caller that has just read it. */
+        around: CaretText? = null,
+    ) {
+        fieldEndsAt = -1
         // The letter a cluster-shaping layout just typed, if this is its echo
         // (#1309); spent here whatever this update turns out to be.
         val typedKey = clusterKeyTyped?.takeIf { SystemClock.uptimeMillis() - clusterKeyTypedAt < CLUSTER_KEY_ECHO_MS }
@@ -23632,11 +23667,12 @@ open class WMKeyboardService : InputMethodService() {
         // search box filtering its list after a clear), so it is waited for
         // off the main thread and read once it is free (#1595). Not for a key
         // whose echo has to be known by name.
-        if (!fieldAnswered && !scrubbing && typedKey == null && stallGuard?.busy == true) {
+        if (!fieldAnswered && !scrubbing && typedKey == null && (ownSpace || stallGuard?.busy == true)) {
             // Still where No space left it, for the second look (#867).
             if (glueNextWord) glueCaret = newSelStart
             resumeOnceFieldAnswers(ic)
-            refreshSmartSuggestion()
+            // The second look is a moment away and refreshes the chips itself.
+            if (!ownSpace) refreshSmartSuggestion()
             return
         }
         // No resume while a panel owns the screen: a word re-armed as
@@ -23695,13 +23731,14 @@ open class WMKeyboardService : InputMethodService() {
         // onUpdateSelection.
         var beforeText: CharSequence? = null
         if ((canResume || phoneticCaret) && newSelStart >= 0) {
-            val before = ic.getTextBeforeCursor(RESUME_LOOKBEHIND, 0)
+            val before = if (around != null) around.before else ic.getTextBeforeCursor(RESUME_LOOKBEHIND, 0)
             beforeText = before
             // Enough to carry the rest of the word the caret may be sitting
             // inside; the resume test below only ever looks at the first
             // character, so the wider window costs nothing extra (one read
             // either way).
-            val after = ic.getTextAfterCursor(CARET_WORD_AHEAD, 0)
+            val after = if (around != null) around.after else ic.getTextAfterCursor(CARET_WORD_AHEAD, 0)
+            if (after != null && after.isEmpty()) fieldEndsAt = newSelStart
             // A caret the app put inside an emoji (#1857): Telegram can land
             // one between the two halves of 😭, and a letter typed there broke
             // it into two "�". It goes to the emoji's end first; its own echo
@@ -23852,17 +23889,31 @@ open class WMKeyboardService : InputMethodService() {
      * when that is, and this one waits for it on another thread. Dropped when
      * a word has been started meanwhile, and by the next caret update, which
      * starts its own ([caretSettleJob]).
+     *
+     * What it reads there is what the caret is answered from, so the main
+     * thread asks the app nothing more, unless the caret or the field changed
+     * under the read.
      */
     private fun resumeOnceFieldAnswers(ic: InputConnection) {
+        val askedAt = expectedSelStart
+        val askedIn = inputStarts
         caretSettleJob = serviceScope.launch {
-            withContext(Dispatchers.IO) { ic.getTextBeforeCursor(1, 0) }
+            val read = withContext(Dispatchers.IO) {
+                CaretText(ic.getTextBeforeCursor(RESUME_LOOKBEHIND, 0), ic.getTextAfterCursor(CARET_WORD_AHEAD, 0))
+            }
             caretSettleJob = null
             val settled = currentInputConnection ?: return@launch
             if (composing.isEmpty() && expectedSelStart >= 0 && expectedSelStart == expectedSelEnd) {
-                restartSuggestionsAtCursor(settled, expectedSelStart, fieldAnswered = true)
+                restartSuggestionsAtCursor(
+                    settled, expectedSelStart, fieldAnswered = true,
+                    around = read.takeIf { askedAt == expectedSelStart && askedIn == inputStarts },
+                )
             }
         }
     }
+
+    /** The text either side of the caret, as one look at the field found it. */
+    private class CaretText(val before: CharSequence?, val after: CharSequence?)
 
     /**
      * Whether numbers are being remembered and offered here (#431): the
@@ -25236,6 +25287,9 @@ open class WMKeyboardService : InputMethodService() {
         // being ended: the space press there is the user making room for a new
         // word, and stepping over the gap ahead would glue that word to the next.
         val typedWord = composingIsTyped()
+        val startsAtFieldEnd = typedWord && fieldEndsAt >= 0 &&
+            expectedSelStart == expectedSelEnd &&
+            expectedSelStart - composedPreview(state, composing.toString()).length == fieldEndsAt
         // Taken before the commit clears them: a two-thumb word's gestures,
         // for Backspace's Undo input step after a Space ends it (#1188).
         val spaceEndedDuet = if (typedWord) spaceEndedDuet(ic, state) else null
@@ -25345,7 +25399,7 @@ open class WMKeyboardService : InputMethodService() {
         // doubling it: "auto ⌶ space", type "added" and a space, and the field
         // reads "auto added ⌶space" with the caret at the next word (#508,
         // #662). The pick from the strip has done the same since #508.
-        if (!(typedWord && committed && stepOverFollowingSpace(ic))) {
+        if (!(typedWord && committed && !startsAtFieldEnd && stepOverFollowingSpace(ic))) {
             mirrorTypedIntoRevision(ic, space)
             ic.commitText(space, 1)
         }
@@ -25586,10 +25640,7 @@ open class WMKeyboardService : InputMethodService() {
 
     private fun showSentenceOpeners() {
         if (composing.isNotEmpty() || previousWord != WordContext.SENTENCE_START) return
-        val (words, emojis) = nextWordStrip()
-        _uiState.update {
-            it.copy(suggestions = words, emojiSuggestions = emojis, sentenceOpeners = words, autocorrectWord = null)
-        }
+        publishNextWords(openers = true)
     }
 
     /**
@@ -28548,18 +28599,15 @@ open class WMKeyboardService : InputMethodService() {
         }
         // Whatever was resolving belonged to the word just committed.
         pendingResolution = null
-        // Refill the strip in the same frame the word commits. Blanking it
-        // and waiting for the async refresh left it empty for a frame or
-        // two after every space, which read as a flicker. Nothing follows a
+        // The next words go up as soon as they are read. Nothing follows a
         // piece of an address but more of it.
-        val (nextWords, nextEmojis) = if (inAddress) emptyList<String>() to emptyList() else nextWordStrip()
-        _uiState.update {
-            it.copy(
-                composingPreview = "",
-                suggestions = nextWords,
-                emojiSuggestions = nextEmojis,
-                autocorrectWord = null,
-            )
+        if (inAddress) {
+            nextWordsJob?.cancel()
+            _uiState.update {
+                it.copy(composingPreview = "", suggestions = emptyList(), emojiSuggestions = emptyList(), autocorrectWord = null)
+            }
+        } else {
+            publishNextWords()
         }
         return true
     }
@@ -32142,30 +32190,110 @@ open class WMKeyboardService : InputMethodService() {
             joined
         }
 
-    private fun nextWordStrip(): Pair<List<String>, List<String>> {
-        val engine = suggestionEngine
-        val state = _uiState.value
-        if (engine == null || !state.settings.suggestions || state.secureField ||
-            state.stripSilenced
-        ) {
-            return emptyList<String>() to emptyList()
+    /** The next-word strip in flight, and the words left up until it lands; see [publishNextWords]. */
+    private var nextWordsJob: Job? = null
+    private var heldStrip: List<String>? = null
+
+    /**
+     * Puts the next-word predictions on the strip in place of the word that
+     * has just been committed.
+     *
+     * They used to be read here on the main thread, between the space and its
+     * frame: a pass of the context model, behind whatever else held the
+     * engine, which on a weak phone made the space the slowest key on the
+     * board. They are read on [typingLane] now, with no debounce. The
+     * committed word's strip stays up for that moment, since blanking it read
+     * as a flicker, and a tap on it does nothing ([stripHeld]).
+     *
+     * The answer is dropped if anything else has written the strip, or a new
+     * word has been started, by the time it is in. [openers] marks the words
+     * as a sentence's openers.
+     */
+    private fun publishNextWords(openers: Boolean = false) {
+        nextWordsJob?.cancel()
+        val ask = nextWordAsk()
+        if (ask == null) {
+            _uiState.update {
+                it.copy(
+                    composingPreview = "",
+                    suggestions = emptyList(),
+                    emojiSuggestions = emptyList(),
+                    sentenceOpeners = if (openers) emptyList() else it.sentenceOpeners,
+                    autocorrectWord = null,
+                )
+            }
+            return
         }
+        // A list of its own, so the check below cannot take an empty strip
+        // someone else has put up since for this one.
+        val copied = ArrayList(_uiState.value.suggestions)
+        _uiState.update { it.copy(composingPreview = "", suggestions = copied) }
+        // Read back: a state that comes out equal keeps the list it had.
+        val held = _uiState.value.suggestions
+        heldStrip = held
+        nextWordsJob = serviceScope.launch {
+            val found = onTypingLane { ask.read() }
+            if (composing.isNotEmpty() || _uiState.value.suggestions !== held) return@launch
+            val (words, emojis) = nextWordStrip(ask, found)
+            _uiState.update {
+                it.copy(
+                    suggestions = words,
+                    emojiSuggestions = emojis,
+                    sentenceOpeners = if (openers) words else it.sentenceOpeners,
+                    autocorrectWord = null,
+                )
+            }
+        }
+    }
+
+    /** Whether the strip still shows the last word's candidates, its next words being read. */
+    private fun stripHeld(): Boolean =
+        composing.isEmpty() && nextWordsJob?.isActive == true && _uiState.value.suggestions === heldStrip
+
+    /** One question to the engine for the next words, with the context it was asked in. */
+    private class NextWordAsk(
+        val engine: SuggestionEngine,
+        val state: KeyboardUiState,
+        val before: String?,
+        val before2: String?,
+        val before3: String?,
+        val depth: Int,
+    ) {
+        fun read(): List<String> = engine.suggest(
+            composing = "", previousWord = before, previousWord2 = before2,
+            previousWord3 = before3, limit = depth,
+        )
+    }
+
+    /** The question for the caret as it stands, or null where the strip offers no words. */
+    private fun nextWordAsk(): NextWordAsk? {
+        val engine = suggestionEngine ?: return null
+        val state = _uiState.value
+        if (!state.settings.suggestions || state.secureField || state.stripSilenced) return null
         // As deep as the strip asks when a word is typed (#1154): More slots
         // for short words and a scrolling strip have room past five, and
         // between words they were handed five like everyone else. Capped
         // here, on the main thread; the pages below go deeper off it.
         val depth = minOf(stripAskDepth(state), SUGGEST_LIMIT + com.wasimaster.wmkeyboard.ime.ui.FitMoreExtraSlots)
-        val before = previousWord
-        val before2 = previousWord2
-        val before3 = previousWord3
-        val (emojis, words) = engine
-            .suggest(
-                composing = "", previousWord = before, previousWord2 = before2,
-                previousWord3 = before3, limit = depth,
-            )
-            .partition { isEmojiCandidate(it) }
+        return NextWordAsk(engine, state, previousWord, previousWord2, previousWord3, depth)
+    }
+
+    /**
+     * The next words and their emoji, read here and now. For the paths that
+     * publish them together with something else; a committed word goes through
+     * [publishNextWords], which leaves the main thread alone.
+     */
+    private fun nextWordStrip(): Pair<List<String>, List<String>> {
+        val ask = nextWordAsk() ?: return emptyList<String>() to emptyList()
+        return nextWordStrip(ask, ask.read())
+    }
+
+    /** What the strip shows of the words [found] for [ask], and the emoji beside them. */
+    private fun nextWordStrip(ask: NextWordAsk, found: List<String>): Pair<List<String>, List<String>> {
+        val state = ask.state
+        val (emojis, words) = found.partition { isEmojiCandidate(it) }
         val shown = withRestWords(words, state)
-        nextWordPages(engine, state, shown, before, before2, before3)
+        nextWordPages(ask.engine, state, shown, ask.before, ask.before2, ask.before3)
         val predicted = if (state.settings.emojiPrediction) {
             emojiByUse((emojis + triggerEmojiForPreviousWord()).distinct())
         } else {
@@ -38087,13 +38215,15 @@ open class WMKeyboardService : InputMethodService() {
             state.allowsTypingIntelligence
         val pending = PendingResolution(typed)
         pendingResolution = pending
-        resolutionJob = serviceScope.launch(resolutionDispatcher) {
+        resolutionJob = serviceScope.launch(resolveLane.dispatcher) {
             pending.started = true
             try {
-                val decision = vietnamese?.decide(engine) ?: engine.decideCorrection(
-                    typed, touch = touch, timingMultiplier = timing, keys = keys, fastTyping = fast,
-                    ownCapital = ownCapital,
-                )
+                val decision = resolveLane.measured {
+                    vietnamese?.decide(engine) ?: engine.decideCorrection(
+                        typed, touch = touch, timingMultiplier = timing, keys = keys, fastTyping = fast,
+                        ownCapital = ownCapital,
+                    )
+                }
                 // Withdrawn meanwhile — a word blocked mid-walk, say — lands nothing.
                 if (pendingResolution !== pending) return@launch
                 val landed = CommitResolution(
@@ -38389,6 +38519,7 @@ open class WMKeyboardService : InputMethodService() {
 
     private fun clearStripInAddress() {
         suggestionJob?.cancel()
+        nextWordsJob?.cancel()
         resolutionJob?.cancel()
         pendingResolution = null
         dropSpacebarCorrection()
@@ -39797,6 +39928,8 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     fun onSuggestionTapped(suggestion: String) {
+        // Of the word already committed, and about to be replaced.
+        if (stripHeld()) return
         if (takeHomophone(suggestion)) return
         handleSuggestionTapped(suggestion)
         if (_uiState.value.panel == PanelMode.HANDWRITING) OnyxInkLifecycle.pulseForExternalUpdate()
@@ -44941,7 +45074,8 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             emptyList()
         }
-        val (next, _) = nextWordStrip()
+        val ask = nextWordAsk()
+        val next = if (ask == null) emptyList() else nextWordStrip(ask, onTypingLane { ask.read() }).first
         if (forms.isEmpty() || next.isEmpty() || lastGestureWord != word) return next
         val seen = forms.mapTo(HashSet()) { it.lowercase() }
         val strip = forms + next.filterNot { it.lowercase() in seen }

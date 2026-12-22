@@ -37,6 +37,8 @@ class SentenceOpenersTest {
         plantEngine(service, engine)
         "hello".forEach { tap(service, it.toString()) }
         tap(service, ".")
+        // The words are read off the main thread.
+        settle { service.uiState.value.sentenceOpeners.isNotEmpty() }
         val state = service.uiState.value
         assertEquals("hello.", editor.text.toString().trimEnd())
         assertTrue("no words on the strip", state.suggestions.isNotEmpty())

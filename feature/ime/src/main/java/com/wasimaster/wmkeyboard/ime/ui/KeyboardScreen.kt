@@ -254,6 +254,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.withFrameMillis
@@ -4456,10 +4457,13 @@ private const val ToolbarMotionMs = 140
  * Shorter than [ToolbarMotionMs] because it is spent before the flip rather
  * than during it: the whole exchange costs this plus the arrival, and a longer
  * exit would make a bar flip feel like it was waiting on something. Long enough
- * to read as a fade at 120Hz, which is all it has to be — the eye is following
- * the emoji, which does not fade and carries straight through the swap.
+ * to read as a fade, which is all it has to be — the eye is following the
+ * emoji, which does not fade and carries straight through the swap.
+ *
+ * Not spent at all when words are what is arriving, nor when what leaves has
+ * already faded away; see `barExit` in [TopBar].
  */
-private const val ToolbarExitMs = 90
+private const val ToolbarExitMs = 60
 
 /**
  * The matching spring for anything that slides within the toolbar. Tuned to
@@ -4507,13 +4511,16 @@ private const val ToolbarRowShiftPx = 4
 
 /**
  * The strip's candidates fade in when they arrive and out when they leave,
- * rather than snapping. The fade-in is held a beat behind the emoji's slide
- * (the icon leads the eye into the strip) and runs long enough to read as a
- * fade rather than a flash; the fade-out is quicker, since it has to finish
- * inside the settle beat before the toolbar takes the row (see emptySettled).
+ * rather than snapping.
+ *
+ * The fade-in starts with the flip and is short, because it is time spent
+ * waiting for words: it was 200 ms, a beat behind the emoji's slide and behind
+ * the tools' own dissolve, and the first letter of a word took half a second
+ * to put readable words up, where Borno takes under 200 ms. The fade-out has
+ * to finish inside the settle beat before the toolbar takes the row (see
+ * emptySettled).
  */
-private const val StripContentStaggerMs = 45
-private const val StripContentFadeInMs = 200
+private const val StripContentFadeInMs = 90
 private const val StripContentFadeOutMs = 110
 
 /**
@@ -4889,20 +4896,32 @@ private fun TopBar(
     // and hands its position from one node to the other (see [SharedPlacement]),
     // which needs the old node gone before the new one is placed.
     var showToolbar by remember { mutableStateOf(wantToolbar) }
-    val barExit = remember { Animatable(1f) }
+    // Whether there are live words for the strip to draw.
+    val suggestionsShowing = state.suggestions.isNotEmpty() || state.emojiSuggestions.isNotEmpty()
+    // The candidates' own fade; what runs it is below. Initialised to the
+    // current state so a strip that opens already showing doesn't fade in
+    // from nothing.
+    val stripContentAlpha = remember { StripFade(if (!showToolbar && suggestionsShowing) 1f else 0f) }
+    val barExit = remember { StripFade(1f) }
     LaunchedEffect(wantToolbar, state.settings.reduceMotion) {
         if (wantToolbar == showToolbar) {
             // Flipped back inside the fade — the surface that was leaving is
             // staying after all, so bring it back rather than leaving it dim.
-            if (barExit.value != 1f) barExit.animateTo(1f, tween(ToolbarExitMs))
+            barExit.fadeTo(1f, ToolbarExitMs)
             return@LaunchedEffect
         }
-        if (state.settings.reduceMotion) {
+        // Words that are ready take the row at once and fade in where the
+        // tools were: the row is not empty behind the emoji, which is what the
+        // dissolve is there to avoid, and a word typed is a word waited for.
+        // The other way round, candidates that faded out before the settle
+        // beat ended leave nothing to dissolve but a blank bar.
+        val nothingToDissolve = if (showToolbar) suggestionsShowing else stripContentAlpha.value == 0f
+        if (state.settings.reduceMotion || nothingToDissolve || stripFadesCut()) {
             barExit.snapTo(1f)
             showToolbar = wantToolbar
             return@LaunchedEffect
         }
-        barExit.animateTo(0f, tween(ToolbarExitMs, easing = LinearEasing))
+        barExit.fadeTo(0f, ToolbarExitMs)
         showToolbar = wantToolbar
         // The arriving surface runs its own fade-in, so this goes back to
         // transparent-to-it on the same frame the swap happens.
@@ -4919,7 +4938,7 @@ private fun TopBar(
     // fades the old candidates out over [StripContentFadeOutMs] instead of
     // blanking them the instant state empties. They refresh whenever real
     // candidates arrive and are held (behind alpha 0) once they leave.
-    val suggestionsShowing = state.suggestions.isNotEmpty() || state.emojiSuggestions.isNotEmpty()
+    //
     // Candidates are on screen only while the strip itself holds the row — not
     // when the toolbar or a panel does. The fade keys on this, not on the
     // candidates alone: candidates can already exist, hidden behind the
@@ -4967,10 +4986,8 @@ private fun TopBar(
     // candidates land while the strip is up and when the strip retakes the row
     // from the toolbar with candidates already present — the latter used to
     // snap them on over the sliding emoji. It never re-fires mid-word, since
-    // the engine updates candidates in place without emptying first. Initialised
-    // to the current state so a strip that opens already showing doesn't fade in
-    // from nothing.
-    val stripContentAlpha = remember { Animatable(if (stripContentVisible) 1f else 0f) }
+    // the engine updates candidates in place without emptying first; the words
+    // that change then cross-fade by themselves (see [StripWordFade]).
     LaunchedEffect(stripContentVisible, state.settings.reduceMotion) {
         if (state.settings.reduceMotion) {
             // No fade, but the hide still debounces so a typing-burst gap
@@ -4983,17 +5000,13 @@ private fun TopBar(
                 stripContentAlpha.snapTo(0f)
             }
         } else if (stripContentVisible) {
-            // Let the emoji lead into the strip before the words follow. Linear
-            // rather than the default eased curve, which front-loads the ramp
-            // and made even a long fade read as an instant pop.
-            delay(StripContentStaggerMs.toLong())
-            stripContentAlpha.animateTo(1f, tween(StripContentFadeInMs, easing = LinearEasing))
+            if (stripFadesCut()) stripContentAlpha.snapTo(1f) else stripContentAlpha.fadeTo(1f, StripContentFadeInMs)
         } else {
             // Defer the hide: the effect is keyed on visibility, so candidates
             // landing (or the strip retaking the row) inside the debounce cancel
             // this and restart the fade-in branch — the pulse fast typing caused.
             delay(StripHideDebounceMs.toLong())
-            stripContentAlpha.animateTo(0f, tween(StripContentFadeOutMs, easing = LinearEasing))
+            stripContentAlpha.fadeTo(0f, StripContentFadeOutMs)
         }
     }
 
@@ -5689,6 +5702,9 @@ internal fun CachedTextLine(
     // The cache to lay out through, for a caller outside the strip; the
     // strip's own by default.
     cache: TextMeasurer? = null,
+    // The strip's cross-fade, for a line whose text gives way to other text;
+    // null swaps it at once.
+    fade: StripWordFade? = null,
 ) {
     val measurer = cache ?: LocalStripTextMeasurer.current ?: rememberTextMeasurer()
     // The composition's density, not the layout scope's: the cache compares
@@ -5699,6 +5715,8 @@ internal fun CachedTextLine(
     // invalidates no draw on its own, and emoji are all one width: 🏆 stayed on
     // the chip for "win" after typing on to "wink", whose chip already typed 😉.
     val laidOut = remember { mutableStateOf<TextLayoutResult?>(null) }
+    // Written by the layout and read by the draw after it, never observed.
+    val swap = remember { LineSwap() }
     Spacer(
         modifier
             .semantics { this.text = text }
@@ -5726,6 +5744,7 @@ internal fun CachedTextLine(
                 // Read here so a font still loading invalidates this layout
                 // when it lands; the cache never hands back a stale one.
                 result.multiParagraph.intrinsics.hasStaleResolvedFonts
+                swap.note(Snapshot.withoutReadObservation { laidOut.value }, result, fade)
                 laidOut.value = result
                 val width = constraints.constrainWidth(result.size.width)
                 val height = constraints.constrainHeight(result.size.height)
@@ -5735,8 +5754,35 @@ internal fun CachedTextLine(
                     placeable.place(0, 0)
                 }
             }
-            .drawBehind { laidOut.value?.let { drawText(it, color = color) } },
+            .drawBehind {
+                val line = laidOut.value ?: return@drawBehind
+                val shown = fade?.progress(swap.run) ?: 1f
+                if (shown >= 1f) {
+                    drawText(line, color = color)
+                    return@drawBehind
+                }
+                // The old word leaves about the middle it was centred on.
+                swap.leaving?.let { old ->
+                    val at = Offset((size.width - old.size.width) / 2f, (size.height - old.size.height) / 2f)
+                    drawText(old, color = color, topLeft = at, alpha = 1f - shown)
+                }
+                drawText(line, color = color, alpha = shown)
+            },
     )
+}
+
+/** What a [CachedTextLine] last changed from, and in which run of the strip's [StripWordFade]. */
+private class LineSwap {
+    var leaving: TextLayoutResult? = null
+        private set
+    var run = 0
+        private set
+
+    fun note(before: TextLayoutResult?, now: TextLayoutResult, fade: StripWordFade?) {
+        if (fade == null || before?.layoutInput?.text == now.layoutInput.text) return
+        leaving = before
+        run = fade.run
+    }
 }
 
 /** Names of the two Chinese scripts that, as a candidate, bring up the 繁 button (#962). */
@@ -6919,6 +6965,7 @@ private fun RowScope.StripWords(
                     .let { middle -> if (rewriteAtEnd) middle else middle - leadSlots }
                     .coerceIn(0, wordSlots - 1),
                 tinted = state.settings.suggestionStrip.tintedSlots,
+                fadeWords = !state.settings.reduceMotion && state.glideWord == null,
             )
         }
         if (rewriteAtEnd) rewrite()
@@ -7365,8 +7412,11 @@ internal fun RowScope.LatinSuggestionChips(
      * (#510), so the slots read apart at a glance. Dividers step aside.
      */
     tinted: Boolean = false,
+    /** Cross-fade the words that change (see [StripWordFade]); off under reduce motion and during a glide. */
+    fadeWords: Boolean = false,
 ) {
     val kb = LocalKbTheme.current
+    val wordFade = rememberStripWordFade(candidates, fadeWords)
     // Appearance › Toolbar › Long words: how a word too long for its slot fits.
     val fitting = LocalTextFitting.current
     // The theme's pill fills (#510): its own colours, or the accent washed thin.
@@ -7810,6 +7860,7 @@ internal fun RowScope.LatinSuggestionChips(
                         SuggestionOverflow.MIDDLE -> TextOverflow.MiddleEllipsis
                         SuggestionOverflow.END -> TextOverflow.Ellipsis
                     },
+                    fade = wordFade,
                 )
             }
         }
@@ -31993,7 +32044,10 @@ internal fun KeyButton(
                         // below reports the contact before it spends anything
                         // on it, which is the one point where a press can still
                         // be dropped silently.
-                        if (down) gate.press(debounceMs.value)
+                        if (down) {
+                            gate.press(debounceMs.value)
+                            KeyTouches.note()
+                        }
                         pressed.value = down
                         alternatesPrewarm[0]?.cancel()
                         val prewarmAt = settings.longPressDelayMs - AlternatesPrewarmLeadMs

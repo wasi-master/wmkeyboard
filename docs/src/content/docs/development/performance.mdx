@@ -38,7 +38,13 @@ A line names the new level, the phone's class and the reading from each signal, 
 
 ### Work lanes and performance hints
 
-The strip's passes run on `typingLane` (one thread), glide decodes on `glideLane` (two), and warm-ups on `idleLane` (one, background priority). Each is a `WorkLane` (`core/common/.../perf/WorkLane.kt`): fixed threads at a set priority and, on Android 12 and later, an ADPF hint session (`PerformanceHintManager`) with a target of 30 ms per pass and 40 ms per decode. Each pass and decode reports its duration; `TypingCadence` marks the first key of a burst, which sends `CPU_LOAD_UP` on Android 13 and later. In a Perfetto trace the threads are named `wmkb-suggest-1`, `wmkb-glide-1`/`-2` and `wmkb-idle-1`, so their core placement and clock can be read straight off the CPU tracks. Power saving turns the reports off.
+The strip's passes run on `typingLane` (one thread), glide decodes on `glideLane` (two), the correction a space would make on `resolveLane` (one), and warm-ups on `idleLane` (one, background priority). Each is a `WorkLane` (`core/common/.../perf/WorkLane.kt`): fixed threads at a set priority and, on Android 12 and later, an ADPF hint session (`PerformanceHintManager`) with a target of 30 ms per pass or correction and 40 ms per decode. Each pass and decode reports its duration; `TypingCadence` marks the first key of a burst, which sends `CPU_LOAD_UP` on Android 13 and later. In a Perfetto trace the threads are named `wmkb-suggest-1`, `wmkb-glide-1`/`-2`, `wmkb-resolve-1` and `wmkb-idle-1`, so their core placement and clock can be read straight off the CPU tracks. Power saving turns the reports off.
+
+The strip and the correction share the engine's native locks, so both lanes run at the same priority. When the correction ran on `Dispatchers.Default` it could hold a lock while waiting for a core, and on a phone with battery saver on a strip pass that normally took 20 ms waited up to 220 ms for it. Put new work that calls the context model or the decoder on one of these lanes.
+
+The words offered after a space are read on `typingLane` too (`publishNextWords`). The finished word's suggestions stay up until they arrive, and a tap on one in that moment does nothing.
+
+A fade asks for a frame on every vsync, and a run of them fills the window's buffer queue, so the next key's bubble waits behind frames nobody needed. The strip's fades (`StripFade.kt`) are therefore 60 to 110 ms long and jump to their end when a key goes down. They are skipped on a phone of the low class and under load.
 
 The key preview bubbles come from a pool of four permanently composed bubbles (`BubblePool`), so a press recomposes a bubble that is already there rather than composing and disposing one. A fifth simultaneous bubble falls back to the old per-press composition.
 
@@ -48,6 +54,7 @@ The key preview bubbles come from a pool of four permanently composed bubbles (`
 
 - Nothing a letter needs for its own edit may read the field on the main thread. What is only for the strip or a chip reads it on another thread and follows the answer. `caretAtAddress` is an example: it asks once for an ordinary word, because letters alone never turn one into an address (`AddressToken.couldForm`).
 - Work out the answer from what the keyboard already knows where that's possible. A composing region that starts at 0 or right after the keyboard's own space has no word in front of it.
+- A space reads nothing on the main thread in the ordinary case. The echo that follows it is answered from a read on another thread, and `fieldEndsAt` remembers when the caret sits at the end of the text, so the next space knows there is no gap ahead to step over.
 - Every read goes through `FieldStallGuard`. A read of 40 ms or more makes the field `busy` for five seconds. While it is, what follows a caret update (resuming the word at the caret, working out the shift) waits for the app on another thread first. A read of a second or more counts as a stall, and reads are skipped for up to three seconds, until the app reports a selection made after the stall.
 - The settings app's own fields share the keyboard's main thread, so any work a screen does per letter delays the next key. A screen that searches a list should search it off the main thread, once typing has paused. The word lists do this with `WordListSearch`.
 
