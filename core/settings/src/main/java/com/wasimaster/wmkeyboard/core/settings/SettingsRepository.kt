@@ -402,12 +402,14 @@ data class KeyPopupSettings(
      * fast tap still leaves a readable bubble instead of a single-frame flash.
      * A comfort floor: raise it for a slower, more deliberate feel.
      *
-     * About the length of an ordinary tap, so the bubble leaves with the
-     * finger the way Gboard's and Borno's do. It was 140, and a tap held for
+     * Shorter than nearly every tap, so the bubble leaves with the finger and
+     * only a flick of a tap is held up to it. It was 140, and a tap held for
      * 70 ms kept its bubble up for as long again after the letter was typed,
-     * which read as the keyboard running behind the hand.
+     * which read as the keyboard running behind the hand. At 80 the quick taps
+     * of fast typing still did: held 55 ms, the bubble left 84 ms after the
+     * lift on a CPH2481, where a longer tap's leaves in 34.
      */
-    val minDurationMs: Int = 80,
+    val minDurationMs: Int = 50,
     /**
      * Hard ceiling on the bubble's on-screen life, measured from the press —
      * a stuck-bubble backstop, not a comfort knob. Normally the bubble clears
