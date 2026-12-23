@@ -81,6 +81,8 @@
     <string name="core_tools_provider_searxng_desc">A SearXNG instance that allows JSON results. Most public instances do not.</string>
     <string name="core_tools_provider_tavily" translatable="false">Tavily</string>
     <string name="core_tools_provider_tavily_desc">Web search with a short answer. Needs your Tavily key.</string>
+    <string name="core_tools_provider_keenable" translatable="false">Keenable</string>
+    <string name="core_tools_provider_keenable_desc">Web search with Markdown snippets. Needs your Keenable key.</string>
     <string name="core_tools_provider_brave">Brave Search</string>
     <string name="core_tools_provider_mwmbl" translatable="false">Mwmbl</string>
     <string name="core_tools_provider_mwmbl_desc">A free, non-profit search engine with its own index. No key. Web results only, no images.</string>

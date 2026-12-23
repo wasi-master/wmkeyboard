@@ -30,6 +30,9 @@ object ToolApiKeys {
     /** The user's Tavily key; there is no built-in one (#439). */
     fun tavily(settings: KeyboardSettings): String = key(settings, ProviderTypes.TAVILY)
 
+    /** The user's Keenable key; there is no built-in one. */
+    fun keenable(settings: KeyboardSettings): String = key(settings, ProviderTypes.KEENABLE)
+
     /**
      * The service the web and image search tools ask first, or null when none
      * is set up: the first usable row of the search list (see [SearchProviders]).
@@ -80,4 +83,4 @@ object ToolApiKeys {
 }
 
 /** The services behind the web and image search tools; see [ToolApiKeys.searchBackend]. */
-enum class SearchBackend { SEARXNG, TAVILY, BRAVE, MWMBL, WIBY, MARGINALIA, WIKIPEDIA, METASEARCH, PLUGIN, BROWSER }
+enum class SearchBackend { SEARXNG, TAVILY, KEENABLE, BRAVE, MWMBL, WIBY, MARGINALIA, WIKIPEDIA, METASEARCH, PLUGIN, BROWSER }

@@ -40,6 +40,7 @@ enum class ServiceEndpoint(
     TRANSLATE_CLOUD("translate_cloud", "https://translation.googleapis.com", ServiceGroup.TRANSLATE),
     BRAVE_SEARCH("brave_search", "https://api.search.brave.com", ServiceGroup.SEARCH),
     TAVILY("tavily", "https://api.tavily.com", ServiceGroup.SEARCH),
+    KEENABLE("keenable", "https://api.keenable.ai", ServiceGroup.SEARCH),
 
     /** Mwmbl's free search API (#1207): its own index, no key. */
     MWMBL("mwmbl", "https://api.mwmbl.org", ServiceGroup.SEARCH),
@@ -198,70 +199,3 @@ object ServiceEndpoints {
     /** Replaces every override. Keys are [ServiceEndpoint.id] and [ServiceRepo.id]. */
     fun update(bases: Map<String, String>, repos: Map<String, RepoLocation>) {
         val next = current
-        if (next.bases == bases && next.repos == repos) return
-        current = Overrides(bases, repos)
-    }
-
-    /**
-     * Honours the overrides on every build, not only the F-Droid one. Set by
-     * the JVM docs screenshots (app/src/docShots), which point the tools at a
-     * local stand-in server; nothing in the app sets it.
-     */
-    @Volatile
-    var overridesEverywhere: Boolean = false
-
-    /** The base address to call for [endpoint], with no trailing slash. */
-    fun base(endpoint: ServiceEndpoint): String =
-        resolveBase(endpoint, current.bases[endpoint.id], BuildConfig.ENABLE_FDROID || overridesEverywhere)
-
-    /** [ServiceEndpoint.WIKIPEDIA] for one language. */
-    fun wikipedia(lang: String): String = expandLang(base(ServiceEndpoint.WIKIPEDIA), lang)
-
-    /** Where [repo] is fetched from. */
-    fun repo(repo: ServiceRepo): RepoLocation =
-        resolveRepo(repo, current.repos[repo.id], BuildConfig.ENABLE_FDROID)
-
-    /**
-     * An override is used only on the F-Droid build, and only when it reads as
-     * an `http(s)://` address. Anything else (blank, a half-typed host) falls
-     * back to the default rather than breaking the tool.
-     */
-    fun resolveBase(endpoint: ServiceEndpoint, override: String?, fdroid: Boolean): String {
-        if (!fdroid) return endpoint.default
-        val value = override?.trim()?.trimEnd('/').orEmpty()
-        return if (isUsableBase(value)) value else endpoint.default
-    }
-
-    fun resolveRepo(repo: ServiceRepo, override: RepoLocation?, fdroid: Boolean): RepoLocation =
-        if (fdroid && override != null && override.isComplete) override else repo.default
-
-    /**
-     * `http://` is accepted as well as `https://`: a self-hosted server on the
-     * local network rarely has a certificate, and the app already permits
-     * cleartext. Repositories are stricter, see [RepoLocation.isComplete].
-     */
-    fun isUsableBase(value: String): Boolean {
-        val scheme = value.substringBefore("://", "")
-        if (!scheme.equals("https", ignoreCase = true) && !scheme.equals("http", ignoreCase = true)) return false
-        val rest = value.substringAfter("://")
-        return rest.isNotEmpty() && !rest.startsWith("/") && rest.none { it.isWhitespace() }
-    }
-
-    fun expandLang(base: String, lang: String): String =
-        base.replace("{lang}", lang.trim().ifEmpty { "en" }.lowercase())
-}
-
-/** [RepoLocation] as plain strings, for storage. Unknown forges read back as null. */
-fun RepoLocation.toFields(): Map<String, String> =
-    mapOf("forge" to forge.id, "host" to host, "owner" to owner, "repo" to repo, "ref" to ref)
-
-fun repoLocationFromFields(fields: Map<String, String>): RepoLocation? {
-    val forge = GitForge.of(fields["forge"].orEmpty()) ?: return null
-    return RepoLocation(
-        forge = forge,
-        host = fields["host"].orEmpty(),
-        owner = fields["owner"].orEmpty(),
-        repo = fields["repo"].orEmpty(),
-        ref = fields["ref"].orEmpty(),
-    )
-}

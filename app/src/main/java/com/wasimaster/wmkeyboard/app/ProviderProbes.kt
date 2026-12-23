@@ -198,6 +198,9 @@ internal object ProviderProbes {
             ProviderTypes.TAVILY.id -> {
                 { TavilySearchClient.webSearch(PROBE_WORD, key, 1, true) }
             }
+            ProviderTypes.KEENABLE.id -> {
+                { KeenableSearchClient.webSearch(PROBE_WORD, key, 1) }
+            }
             ProviderTypes.BRAVE.id -> {
                 { BraveSearchClient.webSearch(PROBE_WORD, key, 1, true) }
             }
