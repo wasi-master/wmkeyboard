@@ -918,6 +918,7 @@
     <string name="ime_search_browser_failed">No browser would open the search</string>
     <!-- Names the search service. Tavily is a brand name: keep it as it is. -->
     <string name="ime_search_attribution_tavily">via Tavily</string>
+    <string name="ime_search_attribution_keenable">via Keenable</string>
     <!-- The search service, then what it says is left of this month's searches or credits (#1135): "via Tavily · 812 left". -->
     <string name="ime_search_attribution_left">%1$s · %2$s left</string>
     <!-- %1$s is "via Brave"; %2$s about how many free searches this month's credit still pays for, counted on this phone. -->
@@ -1498,54 +1499,3 @@
     <string name="ime_selection_macro_grammar_clean_toast">Nothing to fix</string>
     <string name="ime_selection_macro_deepl_clean_toast">DeepL Write has nothing to change</string>
     <string name="ime_selection_macro_grammar_unavailable_toast">The grammar checker is not available</string>
-    <string name="ime_selection_macro_find_none_toast">No other match</string>
-    <string name="ime_selection_macro_bengali_unavailable_toast">Bengali is not loaded</string>
-    <string name="ime_selection_macro_hindi_unavailable_toast">Hindi phonetic is not loaded</string>
-    <string name="ime_selection_macro_no_app_toast">No app can open this</string>
-    <string name="ime_find_not_addressable">This field cannot be searched</string>
-    <string name="ime_find_secure_field">Password fields cannot be searched</string>
-    <!-- The chip after the recent searches in the Find and replace panel that forgets them. -->
-    <string name="ime_find_history_clear">Clear</string>
-    <string name="ime_find_history_desc">Recent search</string>
-    <!-- The Find and replace panel. -->
-    <string name="ime_find_hint">Find</string>
-    <string name="ime_replace_hint">Replace with</string>
-    <string name="ime_find_case_label" translatable="false">Aa</string>
-    <string name="ime_find_case_desc">Match case</string>
-    <string name="ime_find_whole_word_label" translatable="false">[ab]</string>
-    <string name="ime_find_whole_word_desc">Whole word</string>
-    <string name="ime_find_regex_label" translatable="false">.*</string>
-    <string name="ime_find_regex_desc">Regular expression</string>
-    <string name="ime_find_preserve_case_label" translatable="false">AB</string>
-    <string name="ime_find_preserve_case_desc">Preserve case</string>
-    <string name="ime_find_clear_desc">Clear <xliff:g id="field" example="Find">%1$s</xliff:g></string>
-    <string name="ime_find_prev_desc">Previous match</string>
-    <string name="ime_find_next_desc">Next match</string>
-    <string name="ime_find_replace_action">Replace</string>
-    <string name="ime_find_replace_all_action">All</string>
-    <!-- %1$d the match selected, %2$d how many there are -->
-    <string name="ime_find_count">%1$d of %2$d</string>
-    <!-- %1$d how many matches there are, none of them selected -->
-    <string name="ime_find_count_none_selected">%1$d found</string>
-    <string name="ime_find_no_matches">No matches</string>
-    <string name="ime_find_too_many">Showing the first %1$d</string>
-    <string name="ime_find_regex_error">Pattern: %1$s</string>
-    <string name="ime_find_timeout">The pattern takes too long on this text</string>
-    <string name="ime_find_searching">Searching</string>
-    <!-- The network activity dot on the toolbar. %1$s is a server name. -->
-    <string name="ime_netlog_dot_desc">The keyboard is contacting <xliff:g id="host" example="translate.googleapis.com">%1$s</xliff:g></string>
-    <!-- #1453: the alarm and special-day chip on the idle strip, and the status icons at the toolbar's far end. %1$s is a time such as 7:00. -->
-    <string name="ime_status_alarm_chip">Alarm at <xliff:g id="time" example="7:00">%1$s</xliff:g></string>
-    <!-- %1$s is the alarm's label, %2$s its time. -->
-    <string name="ime_status_alarm_chip_label"><xliff:g id="label" example="Gym">%1$s</xliff:g> at <xliff:g id="time" example="7:00">%2$s</xliff:g></string>
-    <string name="ime_status_alarm_stop">Stop</string>
-    <!-- %1$s is the line of a note that names the birthday, or a countdown's title. -->
-    <string name="ime_status_special_day_chip">Today: <xliff:g id="what" example="Anna birthday">%1$s</xliff:g></string>
-    <string name="ime_status_chip_close_desc">Close, and keep it as an icon on the toolbar</string>
-    <string name="ime_status_timer_desc">A timer is running</string>
-    <string name="ime_status_pomodoro_desc">A Pomodoro is running</string>
-    <string name="ime_status_stopwatch_desc">The stopwatch is running</string>
-    <!-- %1$s is the task's words. -->
-    <string name="ime_status_todo_desc">Due: <xliff:g id="task" example="Read Laxmikant">%1$s</xliff:g></string>
-
-</resources>

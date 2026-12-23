@@ -578,6 +578,11 @@ object ProviderTypes {
         R.string.core_tools_provider_tavily, R.string.core_tools_provider_tavily_desc,
         CredentialSpec(key = Need.REQUIRED),
     )
+    val KEENABLE = ProviderType(
+        "keenable", setOf(ProviderTool.SEARCH),
+        R.string.core_tools_provider_keenable, R.string.core_tools_provider_keenable_desc,
+        CredentialSpec(key = Need.REQUIRED),
+    )
     /**
      * Mwmbl (#1207): a free, non-profit search engine with its own index, no
      * key and no account. Web results only; it has no image search.
@@ -1108,7 +1113,7 @@ object ProviderTypes {
         VOCAB_PACKS, WIKTIONARY, WIKTIONARY_REST, DICTIONARY_API, OFFLINE_WIKTIONARY, OFFLINE_WORDNET, OFFLINE_BENGALI, OFFLINE_LANGUAGES,
         IMPORTED_DICTIONARIES, URBAN_DICTIONARY,
         DATAMUSE, SIMILAR_WORDS,
-        SEARXNG, TAVILY, BRAVE, MWMBL, WIBY, MARGINALIA, WIKIPEDIA_SEARCH, METASEARCH, BROWSER,
+        SEARXNG, TAVILY, KEENABLE, BRAVE, MWMBL, WIBY, MARGINALIA, WIKIPEDIA_SEARCH, METASEARCH, BROWSER,
         UNSPLASH, PEXELS,
         ER_API, FRANKFURTER, ALLRATESTODAY, COINBASE, CURRENCY_API, COINGECKO,
         HOME_ASSISTANT, GOOGLE_HOME, SMARTTHINGS, HUE, OPENHAB, TUYA, SWITCHBOT,

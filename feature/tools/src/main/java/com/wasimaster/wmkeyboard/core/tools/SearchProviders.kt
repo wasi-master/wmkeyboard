@@ -37,6 +37,13 @@ object SearchProviders {
         return when (first?.let(::backend)) {
             SearchBackend.SEARXNG -> runCatching { SearxClient.searchBase(first.url) + "?q=" + q }
                 .getOrDefault("https://duckduckgo.com/?q=$q")
+            SearchBackend.KEENABLE -> KeenableSearchClient.webSearch(
+                query,
+                row.apiKey,
+                count,
+                source = source,
+                excludeDomains = more?.excludeDomains.orEmpty(),
+            )
             SearchBackend.BRAVE -> "https://search.brave.com/search?q=$q"
             SearchBackend.MWMBL -> "https://mwmbl.org/?q=$q"
             SearchBackend.WIBY -> "https://wiby.me/?q=$q"
@@ -63,6 +70,7 @@ object SearchProviders {
     fun backend(row: ResolvedProvider): SearchBackend? = when (row.typeId) {
         ProviderTypes.SEARXNG.id -> SearchBackend.SEARXNG
         ProviderTypes.TAVILY.id -> SearchBackend.TAVILY
+        ProviderTypes.KEENABLE.id -> SearchBackend.KEENABLE
         ProviderTypes.BRAVE.id -> SearchBackend.BRAVE
         ProviderTypes.MWMBL.id -> SearchBackend.MWMBL
         ProviderTypes.WIBY.id -> SearchBackend.WIBY
@@ -198,7 +206,7 @@ object SearchProviders {
     }
 
     private val NO_IMAGES = setOf(
-        SearchBackend.MWMBL, SearchBackend.WIBY, SearchBackend.MARGINALIA, SearchBackend.WIKIPEDIA, SearchBackend.BROWSER,
+        SearchBackend.KEENABLE, SearchBackend.MWMBL, SearchBackend.WIBY, SearchBackend.MARGINALIA, SearchBackend.WIKIPEDIA, SearchBackend.BROWSER,
     )
 
     /** The search list has nothing on that can be asked. */
