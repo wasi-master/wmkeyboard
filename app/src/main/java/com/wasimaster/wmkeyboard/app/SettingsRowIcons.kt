@@ -1457,6 +1457,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_space_cursor_shift_selects_title) { Icons.Outlined.SelectAll }
         put(R.string.typing_space_cursor_edge_repeat_title) { Icons.Outlined.FastForward }
         put(R.string.typing_space_cursor_whole_keyboard_title) { Icons.Outlined.TouchApp }
+        put(R.string.typing_space_cursor_five_zone_title) { Icons.Outlined.TouchApp }
         put(R.string.typing_space_swipe_up_title) { Icons.Outlined.SwipeUp }
         put(R.string.typing_space_swipe_action_row_title) { Icons.Outlined.Bolt }
         put(R.string.typing_space_cursor_top_speed_title) { Icons.Outlined.Speed }

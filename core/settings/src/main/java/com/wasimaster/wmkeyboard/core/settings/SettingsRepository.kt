@@ -8934,6 +8934,10 @@ data class TextEditingSettings(
      */
     val spaceCursorWholeKeyboard: Boolean = false,
     /**
+     * Use 5-zone touchpad with 2-D cursor touchpad
+     */
+    val spaceCursorFiveZone: Boolean = false,
+    /**
      * A swipe up from the spacebar opens the 2-D cursor touchpad for that
      * drag (#444), whatever the two swipe slots hold and whether
      * [LayoutBehaviorSettings.spaceCursor2d] is on, so a sideways swipe keeps
@@ -16072,6 +16076,7 @@ class SettingsRepository(private val context: Context) {
         private val SPACE_CURSOR_DIRECT = booleanPreferencesKey("space_cursor_direct")
         private val SPACE_CURSOR_SHIFT_SELECTS = booleanPreferencesKey("space_cursor_shift_selects")
         private val SPACE_CURSOR_EDGE_REPEAT = booleanPreferencesKey("space_cursor_edge_repeat")
+        private val SPACE_CURSOR_FIVE_ZONE = booleanPreferencesKey("space_cursor_five_zone")
         private val SPACE_CURSOR_WHOLE_KEYBOARD = booleanPreferencesKey("space_cursor_whole_keyboard")
         // Legacy switches, read only through spaceSwipeUpOf until SPACE_SWIPE_UP is written.
         private val SPACE_SWIPE_UP_TOUCHPAD = booleanPreferencesKey("space_swipe_up_touchpad")
@@ -19301,6 +19306,7 @@ class SettingsRepository(private val context: Context) {
             spaceCursorEdgeRepeat = p[SPACE_CURSOR_EDGE_REPEAT] ?: defaults.textEditing.spaceCursorEdgeRepeat,
             spaceCursorWholeKeyboard = p[SPACE_CURSOR_WHOLE_KEYBOARD]
                 ?: defaults.textEditing.spaceCursorWholeKeyboard,
+            spaceCursorFiveZone = p[SPACE_CURSOR_FIVE_ZONE] ?: defaults.textEditing.spaceCursorFiveZone,
             spaceSwipeUp = spaceSwipeUpOf(p[SPACE_SWIPE_UP], p[SPACE_SWIPE_UP_TOUCHPAD], p[SPACE_SWIPE_UP_NUMPAD]),
             spaceSwipeActions = p[SPACE_SWIPE_ACTIONS]?.let(SpaceSwipeBindingCodec::decode)
                 ?: defaults.textEditing.spaceSwipeActions,
@@ -21569,6 +21575,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSpaceCursorWholeKeyboard(value: Boolean) =
         editPrefs { it[SPACE_CURSOR_WHOLE_KEYBOARD] = value }
+
+    suspend fun setSpaceCursorFiveZone(value: Boolean) =
+        editPrefs { it[SPACE_CURSOR_FIVE_ZONE] = value }
 
     /**
      * Writes the swipe-up answer and drops the two switches it replaced, so
