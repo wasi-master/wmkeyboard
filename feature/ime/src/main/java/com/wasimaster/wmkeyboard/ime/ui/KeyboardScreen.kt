@@ -1231,9 +1231,50 @@ internal class SpaceTouchpad {
 
     /** The key grid, in root coordinates, as the spacebar's own bounds are. */
     var gridBounds: Rect = Rect.Zero
+
+    /** Set by the five-zone pad (#1952), read by the shield to draw the zones. */
+    var showZones by mutableStateOf(false)
+    var zone by mutableStateOf(PadDir.NONE)
 }
 
 internal val LocalSpaceTouchpad = staticCompositionLocalOf { SpaceTouchpad() }
+
+internal enum class PadDir(val dx: Int, val dy: Int) {
+    NONE(0, 0), LEFT(-1, 0), RIGHT(1, 0), UP(0, -1), DOWN(0, 1)
+}
+
+internal data class PadOutput(val dir: PadDir, val speed: Float)
+
+internal class FiveZonePad {
+    private var armed = false
+    private var dir = PadDir.NONE
+
+    /** u, v: finger position on the key grid, 0..1 */
+    fun update(u: Float, v: Float): PadOutput {
+        val x = u - 0.5f
+        val y = v - 0.5f
+        val half = 1f / 6f // dead zone is 1/3 x 1/3
+
+        if (abs(x) <= half && abs(y) <= half) {
+            armed = true
+            dir = PadDir.NONE
+        } else if (armed) {
+            // jumped over the dead zone between two events
+            if (x * dir.dx + y * dir.dy < -half) dir = PadDir.NONE
+            if (dir == PadDir.NONE) {
+                dir = if (abs(x) > abs(y)) {
+                    if (x < 0) PadDir.LEFT else PadDir.RIGHT
+                } else {
+                    if (y < 0) PadDir.UP else PadDir.DOWN
+                }
+            }
+        }
+        val past = x * dir.dx + y * dir.dy - half
+        // full speed at 75% of the zone, no need to hit the very edge
+        val speed = (past / ((0.5f - half) * 0.75f)).coerceIn(0f, 1f)
+        return PadOutput(dir, speed)
+    }
+}
 
 /**
  * Dismisses the keyboard. Provided at the root so the spacebar's optional
@@ -27261,10 +27302,40 @@ private fun BoxScope.HandwritingInkOverlay(
 private fun BoxScope.SpaceTouchpadShield(pad: SpaceTouchpad) {
     if (!pad.active) return
     val scrim = LocalKbTheme.current.board.copy(alpha = SpaceTouchpadScrimAlpha)
+    val tint = MaterialTheme.colorScheme.primary
+    DisposableEffect(Unit) {
+        onDispose {
+            pad.showZones = false
+            pad.zone = PadDir.NONE
+        }
+    }
     Box(
         Modifier
             .matchParentSize()
             .background(scrim)
+            .drawBehind {
+                if (!pad.showZones) return@drawBehind
+                val w = size.width
+                val h = size.height
+                // corners of the board and of the middle third, clockwise from top left
+                val o = listOf(Offset(0f, 0f), Offset(w, 0f), Offset(w, h), Offset(0f, h))
+                val i = listOf(
+                    Offset(w / 3, h / 3), Offset(w * 2 / 3, h / 3),
+                    Offset(w * 2 / 3, h * 2 / 3), Offset(w / 3, h * 2 / 3),
+                )
+                listOf(PadDir.UP, PadDir.RIGHT, PadDir.DOWN, PadDir.LEFT).forEachIndexed { n, dir ->
+                    val m = (n + 1) % 4
+                    val path = Path().apply {
+                        moveTo(o[n].x, o[n].y)
+                        lineTo(o[m].x, o[m].y)
+                        lineTo(i[m].x, i[m].y)
+                        lineTo(i[n].x, i[n].y)
+                        close()
+                    }
+                    drawPath(path, tint.copy(alpha = if (pad.zone == dir) 0.3f else 0.08f))
+                    drawPath(path, tint.copy(alpha = 0.4f), style = Stroke(1.dp.toPx()))
+                }
+            }
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false).consume()
@@ -36683,6 +36754,8 @@ private fun Modifier.pointerInputKey(
                     var liftAt = 0L
                     // When the touchpad was activated, used to delay gesture processing until longPressDelayMs has elapsed.
                     var touchpadActivatedAt = 0L
+                    // Holds the five-zone direction lock for this gesture (#1952).
+                    val zonePad = FiveZonePad()
                     // The arm the finger is on, and whether one was ever
                     // reached: once it has, this press is a flick and never a
                     // swipe, a hold or a space.
@@ -36878,7 +36951,10 @@ private fun Modifier.pointerInputKey(
                         }
                         if (edgeDirY != 0 && SystemClock.uptimeMillis() >= nextRepeatYAt) {
                             onCursorMoveVertical(edgeDirY)
-                            nextRepeatYAt = SystemClock.uptimeMillis() + SpaceCursorEdgeLineRepeatMs
+                            // Only the five-zone pad sets a speed for lines; elsewhere
+                            // joySlow belongs to the horizontal joystick.
+                            val slowY = if (textEditing.spaceCursorFiveZone && spaceTouchpad != null) joySlow else 1f
+                            nextRepeatYAt = SystemClock.uptimeMillis() + (SpaceCursorEdgeLineRepeatMs * slowY).toLong()
                         }
                         if (event == null) continue
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
@@ -37202,6 +37278,45 @@ private fun Modifier.pointerInputKey(
                             accumulatedY = 0f
                             edgeDir = 0
                             edgeDirY = 0
+                            continue
+                        }
+                        // Five-zone pad (#1952): when enabled, the whole keyboard works as a
+                        // joystick. The middle third is still; leaving it locks one direction,
+                        // and distance from it sets the speed. Replaces both the step-by-step
+                        // drag and the edge repeat, so it skips the code below.
+                        val pad = spaceTouchpad?.gridBounds
+                        if (textEditing.spaceCursorFiveZone && padVertical && action == SpaceSwipeAction.CURSOR &&
+                            pad != null && pad.width > 0f && pad.height > 0f
+                        ) {
+                            val key0 = keyBounds()
+                            val out = zonePad.update(
+                                (key0.left + change.position.x - pad.left) / pad.width,
+                                (key0.top + change.position.y - pad.top) / pad.height,
+                            )
+                            spaceTouchpad.showZones = true
+                            spaceTouchpad.zone = out.dir
+                            val newX = if (out.speed > 0f) out.dir.dx else 0
+                            val newY = if (out.speed > 0f) out.dir.dy else 0
+                            val now = SystemClock.uptimeMillis()
+                            // The user's cursor step (16dp by default) scales the pace:
+                            // a shorter step means a faster caret.
+                            val speedK = cursorStepPx / 16.dp.toPx()
+                            joySlow = speedK * (1f + (1f - out.speed) * (SpaceCursorJoySlowest - 1f))
+                            val waitX = (SpaceCursorEdgeRepeatMs * joySlow).toLong()
+                            val waitY = (SpaceCursorEdgeLineRepeatMs * joySlow).toLong()
+
+                            // a new direction starts quickly; the same one may only get sooner
+                            if (newX != 0) {
+                                nextRepeatAt = if (newX != edgeDir) now + (SpaceCursorEdgeRepeatMs * speedK).toLong()
+                                else minOf(nextRepeatAt, now + waitX)
+                            }
+                            if (newY != 0) {
+                                nextRepeatYAt = if (newY != edgeDirY) now + (SpaceCursorEdgeLineRepeatMs * speedK).toLong()
+                                else minOf(nextRepeatYAt, now + waitY)
+                            }
+                            edgeDir = newX
+                            edgeDirY = newY
+                            change.consume()
                             continue
                         }
                         // 2-D touchpad: while sliding the cursor, a vertical drag
