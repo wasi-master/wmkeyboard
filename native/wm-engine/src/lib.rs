@@ -118,6 +118,7 @@ pub mod malayalam;
 pub mod marathi;
 pub mod odia;
 pub mod minor_phonetic;
+pub mod next_words;
 pub mod nepali;
 pub mod persian;
 pub mod phonetic_index;

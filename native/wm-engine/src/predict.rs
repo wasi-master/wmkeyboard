@@ -20,6 +20,8 @@ use crate::freq_codec;
 use crate::fuzzy::{self, EditHabits, RankScale, ScoredCandidate, Tier, TouchModel, TouchScoring, WalkSource, Walker, Workspace};
 pub use crate::lm::{Prefix as LmPrefix, Session as LmSession};
 pub use crate::language_mix::{AppLanguageMix, FieldLanguageMix, LanguageMixConfidence, Prior};
+use crate::next_words;
+pub use crate::next_words::NextWordReach;
 use crate::proximity::KeyProximity;
 use crate::wmdict::{self, Dict, PackedTrie};
 use crate::wmng::Pack;
@@ -104,8 +106,22 @@ const JOIN_CONFIDENCE: f64 = 1.25;
 const WALK_K: usize = 32;
 /// How deep `carry_followers` reads the follower list.
 const FOLLOWER_POOL: usize = 24;
-/// How many followers `carry_followers` keeps on the strip.
-const FOLLOWER_CARRY: usize = 3;
+/// How many of the words the empty strip offered are asked for again once
+/// letters are typed, at the least: [`Predictor::visible_slots`] of them are
+/// kept.
+const SHOWN_FOLLOWER_ASK: usize = 5;
+
+/// A word typed in full keeps its place ahead of the followers it begins
+/// when it scores within an eighth of the best of the rest.
+const TYPED_NEAR_LEAD: f64 = 2.079_441_541_679_835_6;
+
+/// How often a pair must have been typed to be a habit; until then it waits
+/// behind what the corpus expects.
+const PERSONAL_PAIR_HABIT: i32 = 2;
+
+/// How many of the words that followed the same two words are weighed when
+/// the first of them asks to lead.
+const TRIPLE_POOL: usize = 32;
 /// How far a carried follower sits above the best other candidate.
 pub const FOLLOWER_LEAD: f64 = 0.5;
 /// The gap between one carried follower and the next.
@@ -755,8 +771,11 @@ pub struct Predictor {
     /// lists and the lexicon: a contact, an app, a word the spelling checker
     /// accepts. Such a word is never corrected, nor asked about.
     pub vouched: Option<WordTest>,
-    /// How many words the strip shows at once. The word typed with its
-    /// accents put back, where that is a word too, stands within them.
+    /// How many words the strip shows at once; 0 when the caller has not
+    /// said. The word typed with its accents put back, where that is a word
+    /// too, stands within them (within three at 0). So many of the next
+    /// words the empty strip offered stay on it while their letters are
+    /// typed, corpus words too (none at 0).
     pub visible_slots: usize,
     /// The capitals the word list writes its words with (#481), as the
     /// phone's `DictionaryCapitals` trie: a shape per key.
@@ -833,6 +852,12 @@ pub struct Predictor {
     /// Whether the corpus pack and seed pairs' followers are carried too,
     /// not only the user's own and the context model's.
     pub follower_corpus: bool,
+    /// How many next words are offered, and from which sources: the setting
+    /// of that name. [`NextWordReach::More`] sets `follower_corpus` too.
+    pub next_word_reach: NextWordReach,
+    /// The language's own words for the start of a sentence, where `seeds`
+    /// speaks for English: ahead of the pairs typed there once.
+    pub openers: Vec<String>,
     /// The learned autocorrect gate; none keeps the margin gate.
     pub confidence: Option<Confidence>,
     /// What the gate saw on the last decision with a candidate, and that
@@ -860,7 +885,7 @@ impl Default for Predictor {
             regional_avoid: HashSet::new(),
             hidden: None,
             vouched: None,
-            visible_slots: 3,
+            visible_slots: 0,
             capitals: None,
             rank_offsets: HashMap::new(),
             context_words: HashSet::new(),
@@ -899,6 +924,8 @@ impl Default for Predictor {
             lm_blend_slope: LM_BLEND_SLOPE,
             follower_lead: FOLLOWER_LEAD,
             follower_corpus: false,
+            next_word_reach: NextWordReach::Normal,
+            openers: Vec::new(),
             confidence: None,
             last_case: RefCell::new(None),
             taps: RefCell::new(Vec::new()),
@@ -1763,7 +1790,8 @@ impl Predictor {
                 ranked = kept.into_iter().chain([typed]).chain(jumped).chain(tail).collect();
             }
         }
-        accent_twin_beside(ranked, &lower, accent_twin, limit.min(self.visible_slots))
+        let slots = if self.visible_slots == 0 { 3 } else { self.visible_slots };
+        accent_twin_beside(ranked, &lower, accent_twin, limit.min(slots))
             .into_iter()
             .take(limit)
             .map(|w| {
@@ -1931,7 +1959,10 @@ impl Predictor {
     /// What follows `previous` (nearest first): the user's phrases, then the
     /// corpus pack, then the seed pairs.
     pub fn next_words(&self, previous: &[&str], limit: usize) -> Vec<String> {
-        let ordered = self.follower_order(previous, limit, false);
+        if self.next_word_reach == NextWordReach::Off {
+            return Vec::new();
+        }
+        let ordered = self.follower_order(previous, limit, self.next_word_reach.personal_only());
         let mut result: Vec<String> = ordered
             .into_iter()
             .filter(|w| !self.suppressed(w) && !is_sentinel(w))
@@ -1962,7 +1993,50 @@ impl Predictor {
         };
         let prev2 = previous.get(1).map(|p| self.lowered(p));
         let prev3 = previous.get(2).map(|p| self.lowered(p));
-        let mut ordered: Vec<String> = Vec::new();
+        let opening = is_sentinel(&prev);
+        // What the user's own typing expects, best first: the two words
+        // before, then the one before. A pair typed once is not a habit yet
+        // and waits, or every word ever typed after `the` would lead the
+        // strip after `the` for good. A triple typed once stays ahead.
+        let mut habits: Vec<String> = Vec::new();
+        let mut lead: Option<String> = None;
+        if let Some(p2) = &prev2 {
+            let mut triples = self.lexicon.next_words_after(p2, &prev, limit.max(TRIPLE_POOL));
+            lead = next_words::lead(&triples, |w| self.lexicon.trigram_count(p2, &prev, w)).cloned();
+            triples.truncate(limit);
+            habits = triples;
+        }
+        let mut once: Vec<String> = Vec::new();
+        for word in self.lexicon.next_words(&prev, limit) {
+            if habits.contains(&word) {
+                continue;
+            }
+            if self.lexicon.bigram_count(&prev, &word) >= PERSONAL_PAIR_HABIT {
+                habits.push(word);
+            } else {
+                once.push(word);
+            }
+        }
+        // The context model's likeliest next words, taking turns with the
+        // habits. A sentence's first word has nothing for a model to read,
+        // so there the habits stay in front.
+        let mut model: Vec<String> = Vec::new();
+        let mut model_sure = false;
+        if self.lm_next_words {
+            if let Some(lm) = &self.lm {
+                for (word, logprob) in lm.borrow_mut().top(limit, LM_NEXT_WORD_FLOOR) {
+                    model_sure |= logprob >= next_words::SURE;
+                    model.push(word);
+                }
+            }
+        }
+        let mut ordered = if opening { habits } else { next_words::blend(lead.as_ref(), habits, &model) };
+        // An English phrase nearly everyone ends one way goes first while the
+        // model is unsure, behind the user's own strong habit.
+        if !opening && !personal && !model_sure && self.english_sources {
+            let endings = next_words::common_endings(prev3.as_deref(), prev2.as_deref(), &prev);
+            ordered = next_words::endings_ahead(ordered, lead.as_ref(), endings);
+        }
         let mut add = |words: Vec<String>| {
             for w in words {
                 if !ordered.contains(&w) {
@@ -1971,10 +2045,6 @@ impl Predictor {
             }
             ordered.len()
         };
-        if let Some(p2) = &prev2 {
-            add(self.lexicon.next_words_after(p2, &prev, limit));
-        }
-        add(self.lexicon.next_words(&prev, limit));
         // Gappy pairs are weaker evidence: offered on an empty strip, read by
         // the rerank, never carried.
         if !personal {
@@ -1985,15 +2055,11 @@ impl Predictor {
                 add(self.lexicon.skip2_followers(p3, limit));
             }
         }
-        // The context model's likeliest next words: after the user's own
-        // habits, which know this user, before the corpus pack, which it
-        // reads the same text as and reads further back.
-        if self.lm_next_words {
-            if let Some(lm) = &self.lm {
-                add(lm.borrow_mut().top(limit, LM_NEXT_WORD_FLOOR).into_iter().map(|(w, _)| w).collect());
-            }
-        }
+        // At a sentence's start the model's words come here; either way they
+        // are before the corpus pack, which the model reads the same text as.
+        add(model);
         if personal {
+            add(once);
             return ordered;
         }
         if let Some(pack) = &self.ngrams {
@@ -2002,8 +2068,24 @@ impl Predictor {
             }
             add(pack.next_words(&prev, limit));
         }
-        if self.english_sources {
+        // A sentence's first word has no pack to speak for it, so there the
+        // seeds, or the language's own openers, are the corpus.
+        if opening {
+            add(if self.english_sources { self.seeds.next_words(&prev) } else { self.openers.clone() });
+        }
+        add(once);
+        if self.english_sources && !opening {
             add(self.seeds.next_words(&prev));
+        }
+        // A word joined with hyphens that no pair knows whole (French
+        // `fais-moi`) is followed by what follows its last part.
+        if add(Vec::new()) < limit {
+            if let Some((_, tail)) = prev.rsplit_once('-').filter(|(_, tail)| !tail.is_empty()) {
+                add(self.lexicon.next_words(tail, limit));
+                if let Some(pack) = &self.ngrams {
+                    add(pack.next_words(tail, limit));
+                }
+            }
         }
         // An unknown word before the caret is read through: "met Priya" still
         // offers what follows "met".
@@ -2021,13 +2103,14 @@ impl Predictor {
     /// Keeps the words the empty strip predicted on the strip while the keys
     /// still spell their start: a follower outside the walk's top
     /// [`WALK_K`] for a short prefix never reached `merged`, so no context
-    /// boost could bring it back. Up to [`FOLLOWER_CARRY`] of the first
+    /// boost could bring it back. Up to [`NextWordReach::carry`] of the first
     /// [`FOLLOWER_POOL`] followers continuing `lower` go in, in their own
-    /// order, `follower_lead` above the best other candidate; a listed word
-    /// typed in full keeps its place ahead of them. Only the user's own
-    /// followers and the context model's unless `follower_corpus` is set:
-    /// on `typing_eval` the corpus pack's cost a new user keystrokes. The
-    /// phone's `SuggestionEngine.carryFollowers`.
+    /// order, `follower_lead` above the best other candidate. Only the
+    /// user's own followers and the context model's unless `follower_corpus`
+    /// is set, on `typing_eval` the corpus pack's cost a new user keystrokes,
+    /// and the ones the strip was showing, whatever predicted them
+    /// ([`Self::visible_slots`]). The phone's
+    /// `SuggestionEngine.carryFollowers`.
     fn carry_followers(&self, lower: &str, known: bool, merged: &mut HashMap<String, f64>, previous: &[&str]) {
         if previous.is_empty() {
             return;
@@ -2036,16 +2119,28 @@ impl Predictor {
         if key.is_empty() {
             return;
         }
+        let reach = self.next_word_reach;
+        if reach.carry() == 0 {
+            return;
+        }
         let key_len = key.chars().count();
-        let carried: Vec<String> = self
-            .follower_order(previous, FOLLOWER_POOL, !self.follower_corpus)
+        let mut shown = Vec::new();
+        if self.visible_slots > 0 {
+            shown = self.next_words(previous, self.visible_slots.max(SHOWN_FOLLOWER_ASK));
+            shown.truncate(self.visible_slots);
+        }
+        let personal = !self.follower_corpus && reach.carry_personal_only();
+        let mut keys = HashSet::new();
+        let carried: Vec<String> = shown
             .into_iter()
+            .chain(self.follower_order(previous, FOLLOWER_POOL, personal))
             .filter(|w| {
                 let k = key_of(w);
                 k.chars().count() > key_len && k.starts_with(&key)
             })
             .filter(|w| !is_sentinel(w) && !self.suppressed(w))
-            .take(FOLLOWER_CARRY)
+            .filter(|w| keys.insert(key_of(w)))
+            .take(reach.carry())
             .collect();
         if carried.is_empty() {
             return;
@@ -2063,12 +2158,24 @@ impl Predictor {
             anchor = if typed_score.is_finite() { typed_score } else { 0.0 };
         }
         for (i, word) in carried.into_iter().enumerate() {
-            let mut score = anchor + self.follower_lead - i as f64 * FOLLOWER_STEP;
-            if known && typed_score.is_finite() {
-                score = score.min(typed_score - (i + 1) as f64 * FOLLOWER_STEP);
-            }
+            let score = anchor + self.follower_lead - i as f64 * FOLLOWER_STEP;
             let e = merged.entry(word).or_insert(f64::NEG_INFINITY);
             *e = e.max(score);
+        }
+        // A listed word typed in full keeps its place ahead of them, lifted
+        // over the followers: held under it, they left the strip where the
+        // letters spell a rare word on the way to a common one (`su` on the
+        // way to *suis*). Only a word in the running, though. One far down
+        // (Polish `si` on the way to *się*) is a beginning first and goes in
+        // right behind the first follower.
+        if known && typed_score.is_finite() {
+            let first = anchor + self.follower_lead;
+            let lead = if typed_score >= anchor - TYPED_NEAR_LEAD { first + FOLLOWER_STEP } else { first - FOLLOWER_STEP / 2.0 };
+            for (word, score) in merged.iter_mut() {
+                if *score < lead && key_of(word) == key {
+                    *score = lead;
+                }
+            }
         }
     }
 
@@ -4116,6 +4223,93 @@ mod tests {
         assert_eq!("dujon", e.suggest("d", &["lets"], 3)[0]);
     }
 
+    /// `the`, `a`, `course` and `time` after `of`, in that order, and none of
+    /// them listed but `course`.
+    fn of_corpus() -> Predictor {
+        let mut e = with(&[("tip", 120), ("tap", 110), ("course", 90)]);
+        e.seeds = SeedBigrams::parse("of the 204351\nof a 50000\nof course 40000\nof time 30000\n");
+        e
+    }
+
+    #[test]
+    fn a_pair_typed_once_waits_behind_the_corpus() {
+        let mut e = of_corpus();
+        e.english_sources = false;
+        e.openers = vec!["le".into(), "je".into()];
+        e.lexicon.learn_bigram(SENTENCE_START, "zebra");
+        // The language's openers are the corpus where a sentence starts.
+        assert_eq!(vec!["le", "je", "zebra"], e.suggest("", &[SENTENCE_START], 5));
+        assert!(e.suggest("", &["of"], 5).is_empty(), "openers are only for the start");
+        e.lexicon.learn_bigram(SENTENCE_START, "zebra");
+        assert_eq!("zebra", e.suggest("", &[SENTENCE_START], 5)[0]);
+        e.english_sources = true;
+        e.seeds = SeedBigrams::parse("<s> i 10\n");
+        assert_eq!(vec!["zebra", "i"], e.suggest("", &[SENTENCE_START], 5));
+    }
+
+    #[test]
+    fn next_words_reach_as_far_as_asked() {
+        let mut e = of_corpus();
+        assert_eq!(vec!["the", "a", "course", "time"], e.suggest("", &["of"], 5));
+        e.next_word_reach = NextWordReach::Fewer;
+        assert!(e.suggest("", &["of"], 5).is_empty());
+        for _ in 0..3 {
+            e.lexicon.learn_bigram("of", "course");
+        }
+        assert_eq!(vec!["course"], e.suggest("", &["of"], 5));
+        e.next_word_reach = NextWordReach::Off;
+        assert!(e.suggest("", &["of"], 5).is_empty());
+        let mut e = followers_fixture();
+        e.next_word_reach = NextWordReach::Off;
+        assert!(!e.suggest("d", &["cholo"], 3).contains(&"dujon".to_string()));
+    }
+
+    #[test]
+    fn what_the_empty_strip_showed_stays_while_it_is_typed() {
+        let mut e = of_corpus();
+        let has = |strip: Vec<String>, word: &str| strip.contains(&word.to_string());
+        assert!(!has(e.suggest("t", &["of"], 8), "the"));
+        e.visible_slots = 2;
+        assert!(has(e.suggest("t", &["of"], 8), "the"));
+        assert!(!has(e.suggest("t", &["of"], 8), "time"), "fourth, and never shown");
+        e.next_word_reach = NextWordReach::More;
+        assert!(has(e.suggest("t", &["of"], 8), "time"));
+        let mut e = with(&[("world", 100), ("words", 500)]);
+        e.seeds = SeedBigrams::parse("hello there 20000\nhello world 10000\n");
+        e.visible_slots = 1;
+        assert_eq!("words", e.suggest("wor", &["hello"], 5)[0]);
+        e.visible_slots = 2;
+        assert_eq!("world", e.suggest("wor", &["hello"], 5)[0]);
+    }
+
+    #[test]
+    fn a_rare_word_on_the_way_to_a_follower_stands_behind_it() {
+        // `si` is an acronym on the way to *się*.
+        let mut e = with(&[("si", 2), ("sil", 9000), ("się", 800)]);
+        e.lexicon.learn_bigram("nie", "się");
+        e.lexicon.learn_bigram("nie", "się");
+        assert_eq!(["się", "si"], e.suggest("si", &["nie"], 5)[..2]);
+    }
+
+    #[test]
+    fn a_phrase_everyone_ends_one_way_does() {
+        let mut e = Predictor { seeds: SeedBigrams::parse("you can 90\nyou and 80\n"), ..Predictor::default() };
+        assert_eq!(["too", "can", "and"], e.suggest("", &["you", "love"], 5)[..3]);
+        for _ in 0..2 {
+            e.lexicon.learn_trigram("love", "you", "guys");
+        }
+        assert_eq!(["guys", "too", "can"], e.suggest("", &["you", "love"], 5)[..3]);
+        e.english_sources = false;
+        assert_eq!(vec!["guys"], e.suggest("", &["you", "love"], 5));
+    }
+
+    #[test]
+    fn a_word_joined_with_hyphens_is_followed_by_what_follows_its_end() {
+        let mut e = Predictor::new();
+        e.lexicon.learn_bigram("moi", "confiance");
+        assert_eq!(vec!["confiance"], e.suggest("", &["fais-moi"], 5));
+    }
+
     #[test]
     fn a_hidden_follower_is_not_carried() {
         let mut e = followers_fixture();
@@ -4143,7 +4337,10 @@ mod tests {
             .suggest("", &["priya", "met"], 5)
             .contains(&"yesterday".to_string()));
 
+        // Twice: a pair typed once waits behind the corpus and the gappy
+        // habits, see `a_pair_typed_once_waits_behind_the_corpus`.
         let mut e = Predictor::new();
+        e.lexicon.learn_bigram("someone", "else");
         e.lexicon.learn_bigram("someone", "else");
         for _ in 0..2 {
             e.lexicon.learn_skip1gram("can", "help");
