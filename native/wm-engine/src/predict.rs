@@ -500,6 +500,11 @@ impl Lexicon {
         }
     }
 
+    /// Whether the user put `word` in their dictionary themselves.
+    pub fn is_added_by_hand(&self, word: &str) -> bool {
+        self.by_hand.contains(&key_of(word))
+    }
+
     pub fn language_of(&self, word: &str) -> Option<&str> {
         self.languages.get(&key_of(word)).map(String::as_str)
     }
@@ -685,6 +690,11 @@ pub struct Predictor {
     pub blacklist: HashSet<String>,
     /// The language's offensive words, kept out the same way. Keys.
     pub offensive: HashSet<String>,
+    /// English spellings the chosen region writes another way (`color` where
+    /// `colour` is the word): not suggested and not a correction target,
+    /// unless [`Self::dictionary`] holds the word or the user added it by
+    /// hand. The phone's `regionalAvoid`. Keys.
+    pub regional_avoid: HashSet<String>,
     /// The capitals the word list writes its words with (#481), as the
     /// phone's `DictionaryCapitals` trie: a shape per key.
     pub capitals: Option<Dict>,
@@ -769,6 +779,7 @@ impl Default for Predictor {
             proximity: KeyProximity::qwerty(false),
             blacklist: HashSet::new(),
             offensive: HashSet::new(),
+            regional_avoid: HashSet::new(),
             capitals: None,
             rank_offsets: HashMap::new(),
             context_words: HashSet::new(),
@@ -1157,11 +1168,17 @@ impl Predictor {
     }
 
     fn suppressed(&self, word: &str) -> bool {
-        if self.blacklist.is_empty() && self.offensive.is_empty() {
+        if self.blacklist.is_empty() && self.offensive.is_empty() && self.regional_avoid.is_empty() {
             return false;
         }
         let key = key_of(word);
-        self.blacklist.contains(&key) || self.offensive.contains(&key)
+        self.blacklist.contains(&key) || self.offensive.contains(&key) || self.regionally_avoided(&key)
+    }
+
+    fn regionally_avoided(&self, key: &str) -> bool {
+        self.regional_avoid.contains(key)
+            && !self.dictionary.as_ref().is_some_and(|d| d.contains(key))
+            && !self.lexicon.is_added_by_hand(key)
     }
 
     fn rank_offset(&self, word: &str) -> f64 {
@@ -3093,6 +3110,27 @@ mod tests {
         let mut e = engine();
         e.blacklist.insert("world".into());
         assert_eq!(None, e.should_autocorrect("wprld"));
+    }
+
+    #[test]
+    fn another_regions_spelling_is_kept_out_until_it_is_asked_for() {
+        let avoiding = || {
+            let mut e = with(&[("colour", 100), ("honor", 50)]);
+            e.regional_avoid = ["color", "honor"].map(String::from).into();
+            e.custom = list(&[("color", 90)]);
+            e
+        };
+        let mut e = avoiding();
+        assert_eq!(["colour"], e.suggest("colo", &[], 5)[..]);
+        assert_eq!(None, e.should_autocorrect("colot"), "nothing to correct to but the avoided word");
+        assert_eq!(None, e.should_autocorrect("color"), "typed, it stands");
+        // A spelling the region's own list holds is one it writes.
+        assert!(e.suggest("hon", &[], 5).contains(&"honor".to_string()));
+        let mut e = avoiding();
+        e.lexicon.learn_word("color", 9, "");
+        assert!(!e.suggest("colo", &[], 5).contains(&"color".to_string()), "learned is not asked for");
+        e.lexicon.add_by_hand("color", "");
+        assert!(e.suggest("colo", &[], 5).contains(&"color".to_string()));
     }
 
     #[test]
