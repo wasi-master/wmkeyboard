@@ -153,7 +153,7 @@ impl Confidence {
 }
 
 /// The probability a correction has to reach to be applied at the user's
-/// confidence `c` (the slider, 1.5 eager to 10 strict, 4 by default):
+/// confidence `c` (the slider, 1 eager to 10 strict, 4 by default):
 /// `c / (c + 1)`, so the default asks for four to one, as the old margin
 /// gate did on scores.
 pub fn apply_threshold(confidence: f64) -> f64 {

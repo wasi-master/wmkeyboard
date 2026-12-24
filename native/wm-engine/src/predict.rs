@@ -54,8 +54,13 @@ const WEIGHT_SPLIT: f64 = 0.8;
 const SPLIT_AUTOCORRECT_MIN_LENGTH: usize = 5;
 const SPLIT_PAIR_MIN_USES: i32 = 2;
 pub const DEFAULT_AUTOCORRECT_CONFIDENCE: f64 = 4.0;
-pub const MIN_AUTOCORRECT_CONFIDENCE: f64 = 1.5;
+/// The slider's ends: 1 takes the best candidate whatever the runner-up, 10
+/// only near-certainty.
+pub const MIN_AUTOCORRECT_CONFIDENCE: f64 = 1.0;
 pub const MAX_AUTOCORRECT_CONFIDENCE: f64 = 10.0;
+/// Below this the slider also lets a two-edit word fire, for hands that
+/// often miss twice.
+const TWO_EDIT_FIXES_BELOW: f64 = 1.5;
 const SOLO_RUNNER_UP_SCORE: f64 = 1.0;
 /// How many times commoner than a swapped-back word the strip's best may be
 /// before `swap_fix` leaves the word alone.
@@ -2216,6 +2221,7 @@ impl Predictor {
                         0 if c.accents > 0 => c.completed_chars == 0,
                         0 => c.completed_chars == 1 && c.word != lower,
                         1 => c.completed_chars == 0,
+                        2 => c.completed_chars == 0 && self.autocorrect_confidence < TWO_EDIT_FIXES_BELOW,
                         _ => false,
                     }
                 };
@@ -2518,6 +2524,10 @@ fn context_boost(count: i32) -> f64 {
 
 fn certainty_of(margin: f64, gate: f64) -> f64 {
     let surplus = (margin - gate).max(0.0);
+    // At the boldest end the gate is 0: a dead heat is no certainty.
+    if surplus + gate <= 0.0 {
+        return 0.0;
+    }
     surplus / (surplus + gate)
 }
 
@@ -3144,6 +3154,35 @@ mod tests {
         assert_eq!(Some("cat".into()), short.apply);
         assert_eq!(Some("accommodation".into()), long.apply);
         assert!(long.complexity > short.complexity && long.obviousness() < short.obviousness());
+    }
+
+    #[test]
+    fn two_edit_fixes_only_at_the_bold_end() {
+        let mut e = with(&[("keyboard", 100)]);
+        e.autocorrect_confidence = 1.5;
+        assert_eq!(None, e.should_autocorrect("kwyboarf"));
+        assert_eq!(Some("keyboard".into()), e.should_autocorrect("kwyboard"));
+        e.autocorrect_confidence = MIN_AUTOCORRECT_CONFIDENCE;
+        assert_eq!(Some("keyboard".into()), e.should_autocorrect("kwyboarf"));
+    }
+
+    #[test]
+    fn the_boldest_end_takes_the_best_whatever_the_runner_up() {
+        let mut e = with(&[("cat", 100), ("car", 100)]);
+        assert_eq!(None, e.should_autocorrect("caz"));
+        e.autocorrect_confidence = 1.0;
+        let d = e.decide("caz", 1.0);
+        assert!(d.apply.is_some() && d.certainty.is_finite());
+    }
+
+    #[test]
+    fn a_fix_never_drops_the_words_prefix_at_the_bold_end() {
+        let mut e = with(&[("interested", 4005), ("интересно", 4000)]);
+        e.autocorrect_confidence = 1.0;
+        for typed in ["uninterested", "unintereste", "неинтересно"] {
+            let d = e.decide(typed, 1.0);
+            assert_eq!((None, None), (d.apply, d.offer), "{typed}");
+        }
     }
 
     fn swaps() -> Predictor {
