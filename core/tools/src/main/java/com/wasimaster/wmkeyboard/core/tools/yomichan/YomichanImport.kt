@@ -84,7 +84,7 @@ object YomichanImport {
             // The database ends up about the size of the JSON it came from.
             if (StatFs(root.path).availableBytes < total + SPACE_MARGIN_BYTES) throw NoSpaceException()
 
-            val id = idFor(index.title)
+            val id = idFor(root, index.title)
             val staging = File(root, ".$id.part").apply { deleteRecursively(); mkdirs() }
             try {
                 var done = 0L
@@ -251,17 +251,30 @@ object YomichanImport {
     fun fold(text: String): String = text.lowercase(Locale.ROOT)
 
     /**
-     * The folder a dictionary lives in, from its title, so importing a newer
-     * revision replaces the old one. A title with no Latin letters or digits
-     * (大辞林) is named by its hash instead.
+     * The folder under [root] a dictionary lives in, from its title, so importing
+     * a newer revision replaces the old one. A title with no Latin letters or
+     * digits (大辞林) is named by its hash.
+     *
+     * Titles in other scripts can leave the same Latin leftovers (朗道英汉字典5.0
+     * and 朗道汉英字典5.0 are both "5-0"), so a folder another dictionary holds is
+     * not taken: the newcomer gets a hash after the name.
      */
-    fun idFor(title: String): String {
+    fun idFor(root: File, title: String): String {
+        val name = nameKey(title)
         val slug = title.lowercase(Locale.ROOT)
             .replace(Regex("[^a-z0-9]+"), "-")
             .trim('-')
             .take(48)
-        return slug.ifEmpty { "dict-" + Integer.toHexString(title.hashCode()) }
+            .ifEmpty { "dict-" + Integer.toHexString(title.hashCode()) }
+        val suffixed = "$slug-${Integer.toHexString(name.hashCode())}"
+        if (File(root, suffixed).isDirectory) return suffixed
+        val holder = runCatching { YomichanDictionaries.decodeInfo(File(File(root, slug), INFO).readText()).title }.getOrNull()
+        return if (holder == null || nameKey(holder) == name) slug else suffixed
     }
+
+    /** What makes two titles the same dictionary: letters and digits of any script, in any case. */
+    private fun nameKey(title: String): String =
+        title.lowercase(Locale.ROOT).replace(Regex("[^\\p{L}\\p{M}\\p{N}]+"), " ").trim()
 
     /** Reports every byte read through it, for the import's progress bar. */
     private class CountingStream(input: InputStream, private val counted: (Long) -> Unit) : FilterInputStream(input) {
