@@ -1065,6 +1065,36 @@ impl UserLexicon {
         self.bigrams.get(prev).and_then(|f| f.get(next)).unwrap_or(0)
     }
 
+    fn grams(store: &HashMap<Box<str>, Followers>) -> impl Iterator<Item = (&str, &str, i32)> {
+        store.iter().flat_map(|(head, f)| f.iter().map(move |e| (&**head, e.text(), e.count)))
+    }
+
+    /// Every pair learned: the word before, the word, its count. Each word's
+    /// followers best first, the words in no order.
+    pub fn bigrams(&self) -> impl Iterator<Item = (&str, &str, i32)> {
+        Self::grams(&self.bigrams)
+    }
+
+    /// Every triple learned: the two words before, oldest first, the word,
+    /// its count.
+    pub fn trigrams(&self) -> impl Iterator<Item = (&str, &str, &str, i32)> {
+        Self::grams(&self.trigrams).filter_map(|(head, next, n)| {
+            let (a, b) = head.split_once(TRIGRAM_SEPARATOR)?;
+            Some((a, b, next, n))
+        })
+    }
+
+    /// Every word learned with the one two places before it, as
+    /// [`UserLexicon::bigrams`].
+    pub fn skip1grams(&self) -> impl Iterator<Item = (&str, &str, i32)> {
+        Self::grams(&self.skip1grams)
+    }
+
+    /// Every word learned with the one three places before it.
+    pub fn skip2grams(&self) -> impl Iterator<Item = (&str, &str, i32)> {
+        Self::grams(&self.skip2grams)
+    }
+
     /// `followerCounts`: the pair counts after `prev`, in UTF-16 order.
     pub fn follower_counts(&self, prev: &str) -> Vec<(String, i32)> {
         let mut out: Vec<(String, i32)> = self
@@ -2025,6 +2055,22 @@ mod tests {
         let mut lexicon = UserLexicon::new();
         assert!(lexicon.load(json), "parses");
         lexicon
+    }
+
+    #[test]
+    fn its_pairs_and_triples_can_be_walked() {
+        let mut lex = UserLexicon::new();
+        for _ in 0..2 {
+            lex.learn_bigram("in", "boston");
+        }
+        lex.learn_bigram("in", "berlin");
+        lex.learn_trigram("live", "in", "boston");
+        lex.learn_skip1gram("live", "boston");
+        lex.learn_skip2gram("i", "boston");
+        assert_eq!([("in", "boston", 2), ("in", "berlin", 1)], lex.bigrams().collect::<Vec<_>>()[..]);
+        assert_eq!([("live", "in", "boston", 1)], lex.trigrams().collect::<Vec<_>>()[..]);
+        assert_eq!([("live", "boston", 1)], lex.skip1grams().collect::<Vec<_>>()[..]);
+        assert_eq!([("i", "boston", 1)], lex.skip2grams().collect::<Vec<_>>()[..]);
     }
 
     #[test]

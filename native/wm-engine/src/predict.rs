@@ -483,6 +483,12 @@ impl Lexicon {
         }
     }
 
+    /// Forgets the spelling [`Self::set_case`] or a learned capital gave
+    /// `key`: the word is written in small letters again.
+    pub fn clear_case(&mut self, key: &str) {
+        self.cases.remove(&key_of(key));
+    }
+
     pub fn contains(&self, word: &str) -> bool {
         self.words.contains_key(&key_of(word))
     }
@@ -3135,6 +3141,15 @@ mod tests {
         let mut e = engine();
         e.blacklist.insert("world".into());
         assert_eq!(None, e.should_autocorrect("wprld"));
+    }
+
+    #[test]
+    fn a_remembered_spelling_can_be_cleared() {
+        let mut l = Lexicon::new();
+        l.learn_word("Will", 3, "");
+        assert_eq!(Some("Will"), l.display_of("will"));
+        l.clear_case("Will");
+        assert_eq!((None, 3), (l.display_of("will"), l.frequency_of("will")));
     }
 
     #[test]
