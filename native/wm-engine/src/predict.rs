@@ -752,6 +752,9 @@ pub struct Predictor {
     /// lists and the lexicon: a contact, an app, a word the spelling checker
     /// accepts. Such a word is never corrected, nor asked about.
     pub vouched: Option<WordTest>,
+    /// How many words the strip shows at once. The word typed with its
+    /// accents put back, where that is a word too, stands within them.
+    pub visible_slots: usize,
     /// The capitals the word list writes its words with (#481), as the
     /// phone's `DictionaryCapitals` trie: a shape per key.
     pub capitals: Option<Dict>,
@@ -853,6 +856,7 @@ impl Default for Predictor {
             offensive: HashSet::new(),
             regional_avoid: HashSet::new(),
             vouched: None,
+            visible_slots: 3,
             capitals: None,
             rank_offsets: HashMap::new(),
             context_words: HashSet::new(),
@@ -1619,6 +1623,13 @@ impl Predictor {
             *e = e.max(s);
         };
         let walked = self.ranked(&lower, limit);
+        // The letters typed with an accent put back, where that spells
+        // another listed word: `e` is also *é*, `so` *só*.
+        let accent_twin = if known && self.primary_language != "vi" {
+            self.accent_twin_of(&lower, &walked)
+        } else {
+            None
+        };
         let mut slips: Vec<String> = Vec::new();
         if known {
             for (word, score) in self.known_word_slips(&lower, &walked, previous) {
@@ -1745,7 +1756,7 @@ impl Predictor {
                 ranked = kept.into_iter().chain([typed]).chain(jumped).chain(tail).collect();
             }
         }
-        ranked
+        accent_twin_beside(ranked, &lower, accent_twin, limit.min(self.visible_slots))
             .into_iter()
             .take(limit)
             .map(|w| {
@@ -1756,6 +1767,34 @@ impl Predictor {
                 }
             })
             .collect()
+    }
+
+    /// Another listed word `lower`'s letters spell once an accent is put
+    /// back, for a word typed that is a word itself. The walk's own reading
+    /// first; a short word's walk fills with the longer words its letters
+    /// begin, so the lists are then read directly. Only the lists of the
+    /// language typed: with French beside English, `the` is not offered
+    /// *thé*. The phone's `accentTwinOf`.
+    fn accent_twin_of(&self, lower: &str, walked: &[ScoredCandidate]) -> Option<String> {
+        let mut own = self.rank_tier();
+        let primary = self.dictionary.iter().chain(&self.custom).count();
+        if primary > 0 {
+            own.truncate(primary);
+        }
+        let listed = |w: &str| own.iter().any(|(list, _, _)| list.contains(w));
+        let found = walked.iter().find(|c| {
+            c.edits == 0
+                && c.completed_chars == 0
+                && c.accents > 0
+                && c.word.to_lowercase() != lower
+                && !self.suppressed(&c.word)
+                && listed(&c.word.to_lowercase())
+        });
+        if let Some(c) = found {
+            return Some(c.word.clone());
+        }
+        let (word, _) = accented_lookup(lower, &own, &accents::is_accent_of, true)?;
+        (word.to_lowercase() != lower && !self.suppressed(&word)).then_some(word)
     }
 
     /// The phone's `NgramReranker`: each candidate's rank, less a step per
@@ -2789,6 +2828,88 @@ impl Predictor {
     }
 }
 
+/// `lower`'s best reading in `lists` with any letters `twin` allows put in
+/// for the ones typed, and its score there; None when no list holds one, or
+/// with `other` when only `lower` itself is listed. `twin` is asked about
+/// (listed letter, typed letter). A direct descent rather than a walk: the
+/// only branching is a letter's accented twins. The phone's `accentedLookup`.
+fn accented_lookup(
+    lower: &str,
+    lists: &[(&WordList, f64, RankScale)],
+    twin: &dyn Fn(u16, u16) -> bool,
+    other: bool,
+) -> Option<(String, f64)> {
+    struct Descent<'a> {
+        dict: &'a Dict,
+        typed: &'a [u16],
+        twin: &'a dyn Fn(u16, u16) -> bool,
+        other: bool,
+        spelled: Vec<u16>,
+        best: Option<(Vec<u16>, i32)>,
+    }
+    impl Descent<'_> {
+        fn go(&mut self, node: u32) {
+            let Some(&expected) = self.typed.get(self.spelled.len()) else {
+                if self.dict.is_word(node) && !(self.other && self.spelled == self.typed) {
+                    let f = self.dict.frequency(node);
+                    if self.best.as_ref().is_none_or(|(_, b)| f > *b) {
+                        self.best = Some((self.spelled.clone(), f));
+                    }
+                }
+                return;
+            };
+            let mut children = Vec::new();
+            self.dict.children_into(node, &mut children);
+            for (label, child) in children {
+                if label == expected || (self.twin)(label, expected) {
+                    self.spelled.push(label);
+                    self.go(child);
+                    self.spelled.pop();
+                }
+            }
+        }
+    }
+    let typed: Vec<u16> = lower.encode_utf16().collect();
+    // No word runs past this, and the descent goes as deep as it is long.
+    if typed.is_empty() || typed.len() > MAX_WORD_LENGTH {
+        return None;
+    }
+    let mut best: Option<(String, f64)> = None;
+    for (list, weight, scale) in lists {
+        let mut d = Descent { dict: list.dict(), typed: &typed, twin, other, spelled: Vec::new(), best: None };
+        d.go(0);
+        if let Some((word, f)) = d.best {
+            let score = weight.ln() + scale.ln1p(f);
+            if best.as_ref().is_none_or(|(_, b)| score > *b) {
+                best = Some((String::from_utf16_lossy(&word), score));
+            }
+        }
+    }
+    best
+}
+
+/// `order` with `twin`, the word typed with its accents put back, right
+/// behind the word typed; in the last of the `visible` slots when the word
+/// typed is not among them. Left where it is when it already stands there or
+/// ahead: the Polish *się* outranks the `sie` its list keeps. The phone's
+/// `accentTwinBeside`.
+fn accent_twin_beside(mut order: Vec<String>, lower: &str, twin: Option<String>, visible: usize) -> Vec<String> {
+    let Some(twin) = twin else { return order };
+    let shown = visible.max(1);
+    let folded = twin.to_lowercase();
+    let at = order.iter().position(|w| w.to_lowercase() == folded);
+    let want = match order.iter().position(|w| w.to_lowercase() == lower) {
+        Some(typed) if typed < shown => typed + 1,
+        _ => shown - 1,
+    };
+    if at.is_some_and(|at| at <= want) {
+        return order;
+    }
+    let word = at.map_or(twin, |at| order.remove(at));
+    order.insert(want.min(order.len()), word);
+    order
+}
+
 /// Capitals past the eleventh letter are not kept.
 const MASK_BITS: usize = 11;
 const ALL_CAPS: i32 = (1 << MASK_BITS) - 1;
@@ -3679,6 +3800,48 @@ mod tests {
         e.vouched = Some(Box::new(|w| w.eq_ignore_ascii_case("wprld")));
         assert_eq!(Decision::default(), e.decide("Wprld", 1.0));
         assert_eq!(Some("hello".into()), e.should_autocorrect("hallo"));
+    }
+
+    #[test]
+    fn a_word_typed_right_gets_its_accented_twin_beside_it() {
+        // The pt_BR AOSP list's own ratings: `e` begins hundreds of commoner
+        // words than *é*.
+        let mut words: Vec<(String, i32)> = "abcdfghijlmnoprstuvxz".chars().map(|c| (format!("e{c}a"), 150)).collect();
+        for (w, n) in [("e", 212), ("é", 30), ("em", 204), ("ele", 173), ("era", 160), ("pe", 87), ("pé", 133), ("pela", 180), ("peso", 120)] {
+            words.push((w.into(), n));
+        }
+        let portuguese = || Predictor { dictionary: Some(WordList::of(&words)), primary_language: "pt".into(), ..Predictor::default() };
+        let got = portuguese().suggest("e", &[], 8);
+        assert_eq!(["e", "é"], got[..2]);
+        assert_eq!(["E", "É"], portuguese().suggest("E", &[], 8)[..2]);
+        assert!(portuguese().suggest("pe", &[], 8)[..3].contains(&"pé".to_string()));
+        let mut e = portuguese();
+        e.blacklist.insert("é".into());
+        assert!(!e.suggest("e", &[], 8).contains(&"é".to_string()));
+        // Vietnamese has its own way with the letters under a tone.
+        let mut e = portuguese();
+        e.primary_language = "vi".into();
+        assert_ne!("é", e.suggest("e", &[], 8)[1]);
+        // Another language's twin is not this one's.
+        let mut e = with(&[("the", 9000), ("then", 800)]);
+        e.primary_language = "en".into();
+        e.secondaries = vec![("fr".into(), WordList::of(&[("thé", 9000)]))];
+        let walked = e.ranked("the", 3);
+        assert_eq!(None, e.accent_twin_of("the", &walked));
+        e.primary_language = "fr".into();
+        e.custom = list(&[("thé", 9000)]);
+        assert_eq!(Some("thé".into()), e.accent_twin_of("the", &walked));
+    }
+
+    #[test]
+    fn the_accented_twin_takes_its_slot() {
+        let order = |words: &[&str]| words.iter().map(|w| w.to_string()).collect::<Vec<_>>();
+        let place = |words: &[&str], slots| accent_twin_beside(order(words), "so", Some("só".into()), slots);
+        assert_eq!(["so", "só", "sobre", "som"], place(&["so", "sobre", "som"], 3)[..]);
+        assert_eq!(["só", "so"], place(&["só", "so"], 3)[..], "ahead already");
+        assert_eq!(["so", "só", "sobre"], place(&["so", "sobre", "só"], 3)[..]);
+        assert_eq!(["a", "b", "só", "c", "so"], place(&["a", "b", "c", "so"], 3)[..], "the word typed is out of sight");
+        assert_eq!(["só"], place(&[], 3)[..]);
     }
 
     #[test]
