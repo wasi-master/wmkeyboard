@@ -325,6 +325,26 @@ impl Walker for UserTrie {
     }
 }
 
+/// The learned words read as one trie, the [`UserTrie`] the store keeps, so
+/// the decoder and the walk take the store itself as a source.
+impl Walker for UserLexicon {
+    fn child(&self, node: u32, label: u16) -> Option<u32> {
+        Walker::child(&self.trie, node, label)
+    }
+    fn children_into(&self, node: u32, out: &mut Vec<(u16, u32)>) {
+        Walker::children_into(&self.trie, node, out)
+    }
+    fn is_word(&self, node: u32) -> bool {
+        Walker::is_word(&self.trie, node)
+    }
+    fn frequency(&self, node: u32) -> i32 {
+        Walker::frequency(&self.trie, node)
+    }
+    fn max_subtree(&self, node: u32) -> i32 {
+        Walker::max_subtree(&self.trie, node)
+    }
+}
+
 // ---- Followers ---------------------------------------------------------------
 
 /// A word's followers and their counts, kept in the order they rank in:

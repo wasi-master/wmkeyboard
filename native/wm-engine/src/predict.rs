@@ -17,7 +17,7 @@ pub use crate::confidence::{self, Case, Confidence};
 pub use crate::correction_memory::{CorrectionMemory, LearnedHabits};
 pub use crate::correction_stats::{CorrectionStats, Penalty, UndoMemory};
 use crate::freq_codec;
-use crate::fuzzy::{self, EditHabits, RankScale, ScoredCandidate, Tier, TouchModel, TouchScoring, WalkSource, Workspace};
+use crate::fuzzy::{self, EditHabits, RankScale, ScoredCandidate, Tier, TouchModel, TouchScoring, WalkSource, Walker, Workspace};
 pub use crate::lm::{Prefix as LmPrefix, Session as LmSession};
 pub use crate::language_mix::{AppLanguageMix, FieldLanguageMix, Prior};
 use crate::proximity::KeyProximity;
@@ -572,7 +572,9 @@ impl Lexicon {
     }
 
     /// Rebuilds the walk trie after learning; cheap for a personal list.
-    fn refresh(&mut self) {
+    /// [`Predictor::suggest`] and [`Predictor::decide`] do it first thing.
+    /// Until then the lexicon read as a [`Walker`] is as it last stood.
+    pub fn refresh(&mut self) {
         if self.stale || (self.trie.is_none() && !self.words.is_empty()) {
             let entries: Vec<(&str, i32)> =
                 self.words.iter().map(|(w, n)| (w.as_str(), *n)).collect();
@@ -583,6 +585,29 @@ impl Lexicon {
             };
             self.stale = false;
         }
+    }
+}
+
+/// The learned words as a trie, for the decoder: as of the last
+/// [`Lexicon::refresh`].
+impl Walker for Lexicon {
+    fn child(&self, node: u32, label: u16) -> Option<u32> {
+        self.trie.as_ref()?.dict().child(node, label)
+    }
+    fn children_into(&self, node: u32, out: &mut Vec<(u16, u32)>) {
+        match &self.trie {
+            Some(t) => t.dict().children_into(node, out),
+            None => out.clear(),
+        }
+    }
+    fn is_word(&self, node: u32) -> bool {
+        self.trie.as_ref().is_some_and(|t| t.dict().is_word(node))
+    }
+    fn frequency(&self, node: u32) -> i32 {
+        self.trie.as_ref().map_or(0, |t| t.dict().frequency(node))
+    }
+    fn max_subtree(&self, node: u32) -> i32 {
+        self.trie.as_ref().map_or(0, |t| t.dict().max_subtree(node))
     }
 }
 
@@ -3110,6 +3135,37 @@ mod tests {
         let mut e = engine();
         e.blacklist.insert("world".into());
         assert_eq!(None, e.should_autocorrect("wprld"));
+    }
+
+    #[test]
+    fn the_lexicons_read_as_a_trie() {
+        let words = |w: &dyn Walker| {
+            fuzzy::search(
+                &[WalkSource { walker: w, log_weight: 0.0, tier: Tier::User, scale: RankScale::RAW }],
+                "wasim",
+                &KeyProximity::qwerty(false),
+                8,
+                &mut Workspace::new(),
+                None,
+                &fuzzy::NO_HABITS,
+            )
+            .into_iter()
+            .map(|c| c.word)
+            .collect::<Vec<String>>()
+        };
+        let mut l = Lexicon::new();
+        assert!(words(&l).is_empty(), "nothing learned, nothing walked");
+        l.learn_word("wasim", 3, "");
+        assert!(words(&l).is_empty());
+        l.refresh();
+        assert_eq!(["wasim"], words(&l)[..]);
+        l.forget("wasim");
+        l.refresh();
+        assert!(words(&l).is_empty());
+        let mut store = crate::user_lexicon::UserLexicon::new();
+        assert!(words(&store).is_empty());
+        store.learn_word("wasim", None, 3, "", false);
+        assert_eq!(["wasim"], words(&store)[..]);
     }
 
     #[test]
