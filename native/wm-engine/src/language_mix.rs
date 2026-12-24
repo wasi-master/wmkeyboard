@@ -110,6 +110,89 @@ impl FieldLanguageMix {
     }
 }
 
+const MIX_DECAY: f64 = 0.999;
+/// [`LanguageMixConfidence::confidence_for`] before any usage is recorded,
+/// of a language never typed, and of the one typed most.
+pub const NEUTRAL_CONFIDENCE: f64 = 1.0;
+pub const MIN_CONFIDENCE: f64 = 0.5;
+pub const MAX_CONFIDENCE: f64 = 2.0;
+
+/// How much of each language the user types, as a factor on the weight its
+/// word list is given beside another: the Kotlin `LanguageMixConfidence`.
+/// The tally decays with every word, so it follows the last thousand or so.
+/// The file is the phone's `learning/language_mix.json`:
+/// `{"usage":{"es":12.5}}`.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct LanguageMixConfidence {
+    usage: HashMap<String, f64>,
+    dirty: bool,
+}
+
+impl LanguageMixConfidence {
+    /// Whether anything was recorded since [`LanguageMixConfidence::to_json`].
+    pub fn is_dirty(&self) -> bool {
+        self.dirty
+    }
+
+    /// One word committed in `language`.
+    pub fn record(&mut self, language: &str) {
+        if language.is_empty() {
+            return;
+        }
+        self.usage.retain(|_, v| {
+            *v *= MIX_DECAY;
+            *v >= FLOOR
+        });
+        *self.usage.entry(language.to_string()).or_insert(0.0) += 1.0;
+        self.dirty = true;
+    }
+
+    /// The factor on `language`'s list: [`NEUTRAL_CONFIDENCE`] until any
+    /// usage is recorded, then from [`MIN_CONFIDENCE`] to
+    /// [`MAX_CONFIDENCE`] by the square root of its share of the busiest
+    /// language's count.
+    pub fn confidence_for(&self, language: &str) -> f64 {
+        let max = self.usage.values().copied().fold(0.0, f64::max);
+        if max <= 0.0 {
+            return NEUTRAL_CONFIDENCE;
+        }
+        let share = self.usage.get(language).copied().unwrap_or(0.0) / max;
+        MIN_CONFIDENCE + (MAX_CONFIDENCE - MIN_CONFIDENCE) * share.sqrt()
+    }
+
+    /// The factor for each of `languages`: what
+    /// [`crate::predict::Predictor::secondary_confidence`] takes.
+    pub fn confidences<'a>(&self, languages: impl IntoIterator<Item = &'a str>) -> HashMap<String, f64> {
+        languages.into_iter().map(|l| (l.to_string(), self.confidence_for(l))).collect()
+    }
+
+    pub fn clear(&mut self) {
+        self.usage.clear();
+        self.dirty = true;
+    }
+
+    /// The file's text; the store counts as saved.
+    pub fn to_json(&mut self) -> String {
+        self.dirty = false;
+        let usage: Map<String, Value> = self.usage.iter().map(|(l, v)| (l.clone(), json!(v))).collect();
+        json!({ "usage": usage }).to_string()
+    }
+
+    /// Reads the file back; empty when it is not one.
+    pub fn from_json(text: &str) -> LanguageMixConfidence {
+        let mut out = LanguageMixConfidence::default();
+        let Ok(v) = serde_json::from_str::<Value>(text) else {
+            return out;
+        };
+        for (l, x) in v["usage"].as_object().into_iter().flatten() {
+            if let Some(x) = x.as_f64().filter(|x| *x > 0.0 && x.is_finite()) {
+                out.usage.insert(l.clone(), x);
+            }
+        }
+        out
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct AppLanguageMix {
     apps: HashMap<String, HashMap<String, f64>>,
@@ -250,6 +333,53 @@ mod tests {
         m.record(&set(&["en", "bn"]));
         m.record(&HashSet::new());
         assert!(m.shares().is_some());
+    }
+
+    fn typed(words: &[(&str, usize)]) -> LanguageMixConfidence {
+        let mut mix = LanguageMixConfidence::default();
+        for (language, n) in words {
+            for _ in 0..*n {
+                mix.record(language);
+            }
+        }
+        mix
+    }
+
+    #[test]
+    fn the_language_typed_most_is_trusted_most() {
+        let mut mix = LanguageMixConfidence::default();
+        assert_eq!(NEUTRAL_CONFIDENCE, mix.confidence_for("es"));
+        mix.record("");
+        assert!(!mix.is_dirty());
+        let mix = typed(&[("es", 50)]);
+        assert!((mix.confidence_for("es") - MAX_CONFIDENCE).abs() < 1e-6);
+        assert!((mix.confidence_for("de") - MIN_CONFIDENCE).abs() < 1e-6);
+        let mix = typed(&[("es", 40), ("de", 5)]);
+        assert!(mix.confidence_for("es") > mix.confidence_for("de"));
+        assert!(mix.confidence_for("de") >= MIN_CONFIDENCE && mix.confidence_for("es") <= MAX_CONFIDENCE);
+        assert_eq!(mix.confidence_for("de"), mix.confidences(["es", "de"])["de"]);
+    }
+
+    #[test]
+    fn a_language_the_user_moved_on_from_is_forgotten() {
+        let before = typed(&[("es", 30)]).confidence_for("es");
+        let mix = typed(&[("es", 30), ("de", 600)]);
+        assert!(mix.confidence_for("de") > mix.confidence_for("es"));
+        assert!(mix.confidence_for("es") < before);
+    }
+
+    #[test]
+    fn usage_survives_the_file_and_clear_wipes_it() {
+        let mut mix = typed(&[("es", 20)]);
+        assert!(mix.is_dirty());
+        let text = mix.to_json();
+        assert!(!mix.is_dirty());
+        let mut back = LanguageMixConfidence::from_json(&text);
+        assert_eq!(mix, back);
+        assert_eq!(1.0, LanguageMixConfidence::from_json(r#"{"usage":{"es":-1}}"#).confidence_for("es"));
+        assert_eq!(1.0, LanguageMixConfidence::from_json("no").confidence_for("es"));
+        back.clear();
+        assert_eq!(NEUTRAL_CONFIDENCE, back.confidence_for("es"));
     }
 
     #[test]

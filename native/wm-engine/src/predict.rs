@@ -19,7 +19,7 @@ pub use crate::correction_stats::{CorrectionStats, Penalty, UndoMemory};
 use crate::freq_codec;
 use crate::fuzzy::{self, EditHabits, RankScale, ScoredCandidate, Tier, TouchModel, TouchScoring, WalkSource, Walker, Workspace};
 pub use crate::lm::{Prefix as LmPrefix, Session as LmSession};
-pub use crate::language_mix::{AppLanguageMix, FieldLanguageMix, Prior};
+pub use crate::language_mix::{AppLanguageMix, FieldLanguageMix, LanguageMixConfidence, Prior};
 use crate::proximity::KeyProximity;
 use crate::wmdict::{self, Dict, PackedTrie};
 use crate::wmng::Pack;
@@ -1065,6 +1065,20 @@ impl Predictor {
             }
         }
         out
+    }
+
+    /// The one language of the mix a committed `word` counts towards in
+    /// [`LanguageMixConfidence`]: the primary where its lists hold the word,
+    /// the first secondary that does otherwise, and the primary for a word
+    /// none knows. None without a mix, which has nothing to weigh.
+    pub fn usage_language(&self, word: &str) -> Option<&str> {
+        if self.secondaries.is_empty() {
+            return None;
+        }
+        let owners = self.owning_languages(&self.lowered(word));
+        let primary = self.primary_language.as_str();
+        let owner = self.secondaries.iter().map(|(l, _)| l.as_str()).find(|l| owners.contains(*l));
+        Some(if owners.contains(primary) { primary } else { owner.unwrap_or(primary) })
     }
 
     /// A fresh field: the app's habit first, then the words already there,
@@ -3573,6 +3587,21 @@ mod tests {
         let mut e = romanian();
         e.lexicon.add_by_hand("si", "");
         assert_eq!(None, e.should_autocorrect("si"), "a word the user added is theirs");
+    }
+
+    #[test]
+    fn a_word_counts_towards_one_language_of_the_mix() {
+        let mut e = with(&[("the", 100), ("no", 50)]);
+        e.primary_language = "en".into();
+        assert_eq!(None, e.usage_language("the"));
+        e.secondaries = vec![("es".into(), WordList::of(&[("no", 100), ("que", 90)]))];
+        assert_eq!([Some("en"), Some("es"), Some("en")], ["No", "Que", "xyz"].map(|w| e.usage_language(w)));
+        let mut mix = LanguageMixConfidence::default();
+        for w in ["que", "que", "the"] {
+            mix.record(e.usage_language(w).unwrap());
+        }
+        e.secondary_confidence = mix.confidences(["es"]);
+        assert_eq!(2.0, e.secondary_confidence["es"]);
     }
 
     #[test]
