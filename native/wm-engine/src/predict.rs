@@ -70,6 +70,8 @@ pub const DEFAULT_AUTOCORRECT_CONFIDENCE: f64 = 4.0;
 /// only near-certainty.
 pub const MIN_AUTOCORRECT_CONFIDENCE: f64 = 1.0;
 pub const MAX_AUTOCORRECT_CONFIDENCE: f64 = 10.0;
+/// The most edits [`Predictor::typo_percent`] lets one correction make.
+pub const MAX_TYPO_EDITS: u32 = 3;
 /// Below this the slider also lets a two-edit word fire, for hands that
 /// often miss twice.
 const TWO_EDIT_FIXES_BELOW: f64 = 1.5;
@@ -765,6 +767,12 @@ pub struct Predictor {
     /// once [`Self::short_accent_fix`] finds nothing. Off, two letters are as
     /// often a whole word as a slip of one.
     pub correct_two_letter_words: bool,
+    /// How many typos a correction may fix, as a percentage of the typed
+    /// word's length: 25 lets an eight-letter word have two and a
+    /// twelve-letter one three, never fewer than one or more than
+    /// [`MAX_TYPO_EDITS`]. 0 keeps the classic shapes: one edit, two at the
+    /// slider's boldest end.
+    pub typo_percent: u32,
     pub learned_word_min_count: i32,
     pub stats: CorrectionStats,
     /// The fixes the user taught by hand.
@@ -844,6 +852,7 @@ impl Default for Predictor {
             digit_slips: false,
             fast_typing: false,
             correct_two_letter_words: false,
+            typo_percent: 0,
             learned_word_min_count: 1,
             stats: CorrectionStats::default(),
             memory: CorrectionMemory::default(),
@@ -1269,7 +1278,7 @@ impl Predictor {
             &self.proximity,
             k / 2,
             &mut self.ws.borrow_mut(),
-            fuzzy::default_max_edits(typed.len()),
+            fuzzy::default_max_edits(typed.len()).max(self.typo_allowance(typed.len())),
             scoring.as_ref(),
             habits,
             None,
@@ -1289,6 +1298,16 @@ impl Predictor {
         })
         .collect();
         self.damp_mismatched_languages(walked)
+    }
+
+    /// The edit budget [`Self::typo_percent`] gives a word of `length`
+    /// letters, or 0 when it is off.
+    fn typo_allowance(&self, length: usize) -> u32 {
+        if self.typo_percent == 0 {
+            return 0;
+        }
+        let edits = length as u64 * u64::from(self.typo_percent) / 100;
+        edits.clamp(1, u64::from(MAX_TYPO_EDITS)) as u32
     }
 
     /// [`Self::suggest`] for a word typed with `taps`, one per character.
@@ -2360,6 +2379,7 @@ impl Predictor {
         }
         let insert = fuzzy::cost_insert_adjacent();
         let shadowed = known;
+        let typos = self.typo_allowance(lower.encode_utf16().count());
         let mixes = |c: &ScoredCandidate| c.slips > 0 && c.edits > c.slips;
         let mut shaped: Vec<ScoredCandidate> = self
             .ranked(lower, fuzzy::AUTOCORRECT_K / 2)
@@ -2380,13 +2400,15 @@ impl Predictor {
                     true
                 } else if c.slips > 0 {
                     c.completed_chars == 0
-                        && c.edits - c.slips <= 1
+                        && c.edits - c.slips <= typos.max(1)
                         && (self.slip_fixes == SlipFixes::Eager || !mixes(c))
                 } else {
                     match c.edits {
                         0 if c.accents > 0 => c.completed_chars == 0,
                         0 => c.completed_chars == 1 && c.word != lower,
                         1 => c.completed_chars == 0,
+                        // A typo budget replaces the classic two-edit rule.
+                        n if typos > 0 => c.completed_chars == 0 && n <= typos,
                         2 => c.completed_chars == 0 && self.autocorrect_confidence < TWO_EDIT_FIXES_BELOW,
                         _ => false,
                     }
@@ -3551,6 +3573,24 @@ mod tests {
         let mut e = romanian();
         e.lexicon.add_by_hand("si", "");
         assert_eq!(None, e.should_autocorrect("si"), "a word the user added is theirs");
+    }
+
+    #[test]
+    fn a_typo_budget_grows_with_the_word() {
+        let mut e = Predictor::default();
+        assert_eq!(0, e.typo_allowance(12));
+        e.typo_percent = 25;
+        assert_eq!([1, 1, 2, 3, 3], [2, 7, 8, 12, 40].map(|n| e.typo_allowance(n)));
+        let mut e = with(&[("keyboard", 100), ("complication", 100)]);
+        assert_eq!(None, e.should_autocorrect("kwyboarf"));
+        e.typo_percent = 25;
+        assert_eq!(Some("keyboard".into()), e.should_autocorrect("kwyboarf"));
+        assert_eq!(None, e.should_autocorrect("kwyboaef"), "three edits, two allowed");
+        // Under the classic rule the bold end allows two whatever the length.
+        e.typo_percent = 10;
+        e.autocorrect_confidence = 1.0;
+        assert_eq!(None, e.should_autocorrect("kwyboarf"));
+        assert_eq!(Some("keyboard".into()), e.should_autocorrect("kwyboard"));
     }
 
     #[test]
