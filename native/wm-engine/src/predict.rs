@@ -57,6 +57,10 @@ pub const DEFAULT_AUTOCORRECT_CONFIDENCE: f64 = 4.0;
 pub const MIN_AUTOCORRECT_CONFIDENCE: f64 = 1.5;
 pub const MAX_AUTOCORRECT_CONFIDENCE: f64 = 10.0;
 const SOLO_RUNNER_UP_SCORE: f64 = 1.0;
+/// How many times commoner than a swapped-back word the strip's best may be
+/// before `swap_fix` leaves the word alone.
+const SWAP_FIX_RIVAL_RATIO: f64 = 20.0;
+const SWAP_FIX_CERTAINTY: f64 = 0.5;
 const ACCENT_SHADOW_RATIO: f64 = 20.0;
 const TYPO_SHADOW_RATIO: f64 = 1_000.0;
 const TYPO_SHADOW_MIN_RANK: usize = 50_000;
@@ -2376,6 +2380,17 @@ impl Predictor {
                 ..Decision::default()
             };
         }
+        // Two letters typed the wrong way round.
+        if !probation {
+            if let Some(fix) = self.swap_fix(lower, &candidates, gate) {
+                return Decision {
+                    apply: Some(match_case(word, &fix.word)),
+                    certainty: SWAP_FIX_CERTAINTY,
+                    complexity: complexity_of_candidate(lower, fix),
+                    ..Decision::default()
+                };
+            }
+        }
         if let Some(split) = self.split_correction(lower, top.map(|t| t.score), effective) {
             return Decision {
                 apply: Some(match_case(word, &split)),
@@ -2396,6 +2411,34 @@ impl Predictor {
             offer,
             ..Decision::default()
         }
+    }
+
+    /// The word `lower` spells with one neighbouring pair of letters swapped
+    /// back, when the margin found no word clear enough to apply. A swap keeps
+    /// every letter typed, so it is the better account of `wnat` than `what`
+    /// with the `n` a slip, though `what` is commoner and ranks first. Applied
+    /// when it is not far rarer than the strip's best and no second swap reads
+    /// nearly as well (`hwo` is `who` and `how`), never at the slider's most
+    /// careful end, and only for listed words: a pair the user undid has lost
+    /// its list score in `candidates`. The phone's `SuggestionEngine.swapFix`.
+    fn swap_fix<'a>(&self, lower: &str, candidates: &'a [ScoredCandidate], gate: f64) -> Option<&'a ScoredCandidate> {
+        let top = candidates.first()?;
+        if self.autocorrect_confidence >= MAX_AUTOCORRECT_CONFIDENCE {
+            return None;
+        }
+        let mut swaps = candidates.iter().filter(|c| {
+            c.edits == 1
+                && c.slips == 0
+                && c.completed_chars == 0
+                && c.accents == 0
+                && c.dict_score.is_finite()
+                && is_one_swap(lower, &c.word.to_lowercase())
+        });
+        let fix = swaps.next()?;
+        if swaps.next().is_some_and(|rival| fix.score - rival.score < gate) {
+            return None;
+        }
+        (fix.score >= top.score - SWAP_FIX_RIVAL_RATIO.ln()).then_some(fix)
     }
 
     fn split_correction(
@@ -2508,6 +2551,20 @@ fn digit_sub_shape(typed: &str, candidate: &str, proximity: &KeyProximity) -> bo
                 t == c
             }
         })
+}
+
+/// Whether `intended` is `typed` with one neighbouring pair of letters
+/// swapped and nothing else changed. The phone's `EditOps.isOneSwap`.
+fn is_one_swap(typed: &str, intended: &str) -> bool {
+    let t: Vec<char> = typed.chars().collect();
+    let m: Vec<char> = intended.chars().collect();
+    if t.len() != m.len() || t.len() < 2 {
+        return false;
+    }
+    let Some(i) = t.iter().zip(&m).position(|(a, b)| a != b) else {
+        return false;
+    };
+    i + 1 < t.len() && t[i] == m[i + 1] && t[i + 1] == m[i] && t[i + 2..] == m[i + 2..]
 }
 
 fn letters_all_upper(word: &str) -> bool {
@@ -3087,6 +3144,42 @@ mod tests {
         assert_eq!(Some("cat".into()), short.apply);
         assert_eq!(Some("accommodation".into()), long.apply);
         assert!(long.complexity > short.complexity && long.obviousness() < short.obviousness());
+    }
+
+    fn swaps() -> Predictor {
+        with(&[("what", 250), ("want", 120), ("and", 250), ("an", 150), ("dan", 20), ("who", 120), ("how", 120)])
+    }
+
+    #[test]
+    fn two_letters_typed_the_wrong_way_round_are_swapped_back() {
+        let d = swaps().decide("wnat", 1.0);
+        assert_eq!(Some("want".into()), d.apply);
+        assert_eq!(SWAP_FIX_CERTAINTY, d.certainty);
+        assert_eq!(Some("and".into()), swaps().should_autocorrect("adn"));
+        assert_eq!(Some("Want".into()), swaps().should_autocorrect("Wnat"));
+    }
+
+    #[test]
+    fn a_swap_two_words_explain_is_left_alone() {
+        assert_eq!(None, swaps().should_autocorrect("hwo"));
+    }
+
+    #[test]
+    fn a_swap_is_not_put_back_at_the_careful_end_or_once_undone() {
+        let mut e = swaps();
+        e.autocorrect_confidence = MAX_AUTOCORRECT_CONFIDENCE;
+        assert_eq!(None, e.should_autocorrect("wnat"));
+        let mut e = swaps();
+        e.reject_correction("wnat", "want", true);
+        assert_ne!(Some("want".into()), e.should_autocorrect("wnat"));
+    }
+
+    #[test]
+    fn a_swap_is_one_neighbouring_pair() {
+        assert!(is_one_swap("teh", "the") && is_one_swap("ab", "ba"));
+        for (a, b) in [("the", "the"), ("teh", "hte"), ("a", "a"), ("abcd", "badc"), ("teh", "thee"), ("ét", "te")] {
+            assert!(!is_one_swap(a, b), "{a} {b}");
+        }
     }
 
     #[test]
