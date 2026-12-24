@@ -98,6 +98,7 @@ pub mod correction_memory;
 pub mod correction_stats;
 pub mod devanagari_romanizer;
 pub mod dravidian_romanizer;
+pub mod elisions;
 pub mod freq_codec;
 pub mod fuzzy;
 pub mod gif;

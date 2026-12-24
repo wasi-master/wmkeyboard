@@ -26,7 +26,7 @@ use crate::proximity::KeyProximity;
 use crate::wmdict::{self, Dict, PackedTrie};
 use crate::wmng::Pack;
 use crate::word_key;
-use crate::{accents, apostrophes, correction_memory, turkic};
+use crate::{accents, apostrophes, correction_memory, elisions, turkic};
 use std::cell::{OnceCell, RefCell};
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
@@ -155,6 +155,12 @@ fn casual_informal_boost() -> f64 {
 fn formal_informal_damp() -> f64 {
     2.5f64.ln()
 }
+/// How many times over the word after an elided prefix must outnumber the
+/// fused spelling for that to be a stand-in for it (`cest`), and how many
+/// times over the fused spelling may outnumber the word and still have the
+/// elision offered.
+const ELISION_SHADOW_RATIO: f64 = 200.0;
+const ELISION_OFFER_FLOOR: f64 = 10.0;
 /// A contraction leads the typed spelling in the strip by this much.
 const CONTRACTION_LEAD: f64 = 7.0;
 /// A declared contraction trails the typed word's count by this factor.
@@ -788,6 +794,10 @@ pub struct Predictor {
     /// unless [`Self::dictionary`] holds the word or the user added it by
     /// hand. The phone's `regionalAvoid`. Keys.
     pub regional_avoid: HashSet<String>,
+    /// The languages whose word list a person put together, by tag. Every
+    /// word of one was put in on purpose, so none is a corpus's typo or a
+    /// tokenizer's stand-in, however far another outnumbers it.
+    pub curated: HashSet<String>,
     /// Words never offered and never a correction, beside the `blacklist`:
     /// the user's hidden-word patterns, asked with the word in small letters.
     pub hidden: Option<WordTest>,
@@ -907,6 +917,7 @@ impl Default for Predictor {
             blacklist: HashSet::new(),
             offensive: HashSet::new(),
             regional_avoid: HashSet::new(),
+            curated: HashSet::new(),
             hidden: None,
             vouched: None,
             visible_slots: 0,
@@ -1500,7 +1511,7 @@ impl Predictor {
 
     /// [`Self::typo_shadowed`] at a one-edit word `ratio` times commoner.
     fn shadowed_by_typo(&self, lower: &str, ratio: f64) -> bool {
-        if self.lexicon.is_added_by_hand(lower) {
+        if self.lexicon.is_added_by_hand(lower) || self.curated_holds(lower) {
             return false;
         }
         let mut typed = f64::NEG_INFINITY;
@@ -1558,6 +1569,20 @@ impl Predictor {
         (self.stats.penalty(lower, &fix) == Penalty::None).then(|| self.match_case(word, &fix))
     }
 
+    /// The lists of `language` out of the mix's, with their weights.
+    fn language_tier(&self, language: &str, ranked: bool) -> Vec<(&WordList, f64, RankScale)> {
+        let own: Vec<&WordList> = if language == self.primary_language {
+            self.dictionary.iter().chain(&self.custom).collect()
+        } else {
+            self.secondaries.iter().filter(|(l, _)| l == language).map(|(_, list)| list).collect()
+        };
+        self.tier(ranked).into_iter().filter(|(list, _, _)| own.iter().any(|o| std::ptr::eq(*o, *list))).collect()
+    }
+
+    fn curated_holds(&self, lower: &str) -> bool {
+        self.curated.iter().any(|l| self.language_tier(l, false).iter().any(|(list, _, _)| list.contains(lower)))
+    }
+
     fn is_vouched(&self, word: &str) -> bool {
         self.vouched.as_ref().is_some_and(|v| v(word))
     }
@@ -1566,7 +1591,7 @@ impl Predictor {
     /// Never a word the user added, nor one typed with marks of its own:
     /// Vietnamese `đen` is not `đến` with its tone left off.
     fn accent_shadowed(&self, lower: &str) -> bool {
-        if self.lexicon.is_added_by_hand(lower) || accents::has_marks(lower) {
+        if self.lexicon.is_added_by_hand(lower) || accents::has_marks(lower) || self.curated_holds(lower) {
             return false;
         }
         let twin = self
@@ -2595,7 +2620,93 @@ impl Predictor {
     /// `lower` read as a contraction: the spelling, its strip score, and
     /// whether it is the one to commit.
     fn apostrophe_reading(&self, lower: &str) -> Option<(String, f64, bool)> {
-        if !self.apostrophe_fixes || !apostrophes::serves_language(self.language_or_english()) {
+        if !self.apostrophe_fixes {
+            return None;
+        }
+        let mut best = self.contraction_reading(lower).or_else(|| self.elision_reading(lower, &self.primary_language));
+        for (language, _) in &self.secondaries {
+            if let Some(reading) = self.elision_reading(lower, language) {
+                if best.as_ref().is_none_or(|b| reading.1 > b.1) {
+                    best = Some(reading);
+                }
+            }
+        }
+        best
+    }
+
+    /// `lower` read as an elision typed without its apostrophe (#215): the
+    /// spelling with it, its score on the strip, and whether it is the
+    /// reading to commit. It is when the fused spelling is unknown to every
+    /// list, or known only as a stand-in the word after the prefix outnumbers
+    /// [`ELISION_SHADOW_RATIO`] times over. The score is the word's own when
+    /// the fused spelling is unknown, and that less the ratio when it is a
+    /// word, so a real word that splits (`tas`, `lune`) leads its elision.
+    /// The phone's `elisionReading`.
+    fn elision_reading(&self, lower: &str, language: &str) -> Option<(String, f64, bool)> {
+        let rules = elisions::rules_for(language)?;
+        let splits = rules.splits(lower);
+        if splits.is_empty() {
+            return None;
+        }
+        // The word after the prefix has to be a word of this language; the
+        // fused spelling being a word is a question for the whole mix.
+        let own = self.language_tier(language, false);
+        let own_ranked = self.language_tier(language, true);
+        if own.is_empty() {
+            return None;
+        }
+        // The fused spelling counts as the word it is with its accents back:
+        // `meme` is *même*, not an unknown spelling for *m'ème* (#1520).
+        let score_of = |r: Option<(String, f64)>| r.map_or(f64::NEG_INFINITY, |r| r.1);
+        let typed = score_of(accented_lookup(lower, &self.tier(false), &accents::is_accent_of, false));
+        let typed_rank = score_of(accented_lookup(lower, &self.tier(true), &accents::is_accent_of, false));
+        let price = ELISION_SHADOW_RATIO.ln();
+        let vouched = typed != f64::NEG_INFINITY && self.curated_holds(lower);
+        // A word the user added, or one the grammar says is meant as itself,
+        // is offered the elision and never rewritten to it.
+        let kept = self.lexicon.is_added_by_hand(lower) || rules.is_word_too(lower);
+        let mut best: Option<(String, f64, bool)> = None;
+        for split in splits {
+            let as_typed = || list_score(split.rest, &own).map(|s| (split.rest.to_string(), s));
+            let keeps_bare = rules.keeps_bare(&split);
+            let word = rules
+                .respelled(&split)
+                .and_then(|w| list_score(w, &own).map(|s| (w.to_string(), s)))
+                .or_else(|| listed_elision(&split, &own, !keeps_bare))
+                .or_else(|| if keeps_bare { as_typed() } else { None })
+                .or_else(|| accented_lookup(split.rest, &own, &accents::is_accent_of, false));
+            let Some((word, score)) = word else { continue };
+            let spelling = split.spell(&word);
+            if self.suppressed(&word) || self.suppressed(&spelling) {
+                continue;
+            }
+            // One the user took back is offered, never committed.
+            let undone = self.stats.penalty(lower, &spelling) != Penalty::None;
+            let known = typed != f64::NEG_INFINITY && !rules.always_elides(split.prefix);
+            // A word far commoner than what follows it is not offered the
+            // split at all: `quand` is not shown *qu'and*.
+            if known && typed - score > ELISION_OFFER_FLOOR.ln() {
+                continue;
+            }
+            let shown = if known {
+                // As far from the typed spelling as the counts put it.
+                let apart = typed_rank + (score - typed) - price;
+                if kept || undone { apart.min(typed_rank - DECLARED_BEHIND) } else { apart }
+            } else {
+                list_score(&word.to_lowercase(), &own_ranked).unwrap_or(score)
+            };
+            let shadowed = !kept && !undone && (!known || (!vouched && score - typed >= price));
+            if best.as_ref().is_none_or(|b| shown > b.1) {
+                best = Some((spelling, shown, shadowed));
+            }
+        }
+        best
+    }
+
+    /// `lower` as a contraction typed without its apostrophe, out of the
+    /// tables ([`apostrophes`]).
+    fn contraction_reading(&self, lower: &str) -> Option<(String, f64, bool)> {
+        if !apostrophes::serves_language(self.language_or_english()) {
             return None;
         }
         let language = self.language_or_english();
@@ -3144,6 +3255,41 @@ fn accented_lookup(
                 best = Some((String::from_utf16_lossy(&word), score));
             }
         }
+    }
+    best
+}
+
+/// `word`'s best score in `lists`, None when none holds it.
+fn list_score(word: &str, lists: &[(&WordList, f64, RankScale)]) -> Option<f64> {
+    let score = |(list, weight, scale): &(&WordList, f64, RankScale)| {
+        let node = list.dict().node_for(word).filter(|n| list.dict().is_word(*n))?;
+        Some(weight.ln() + scale.ln1p(list.dict().frequency(node)))
+    };
+    lists.iter().filter_map(score).reduce(f64::max)
+}
+
+/// The word after `split`'s prefix as the lists themselves write the elision,
+/// with that word's score: `ma` is *m'a* where a list holds `m'a`, never
+/// *m'à* because `à` outnumbers `a`. With `accented`, the word with its
+/// accents back is asked too, and the elision listed higher wins.
+fn listed_elision(
+    split: &elisions::Split,
+    own: &[(&WordList, f64, RankScale)],
+    accented: bool,
+) -> Option<(String, f64)> {
+    let mut rests = vec![split.rest.to_string()];
+    if accented {
+        rests.extend(accented_lookup(split.rest, own, &accents::is_accent_of, false).map(|r| r.0));
+    }
+    let mut best: Option<(String, f64)> = None;
+    let mut best_whole = f64::NEG_INFINITY;
+    for rest in rests {
+        let Some(whole) = list_score(&split.spell(&rest).to_lowercase(), own).filter(|w| *w > best_whole) else {
+            continue;
+        };
+        best_whole = whole;
+        let score = list_score(&rest, own).unwrap_or(whole);
+        best = Some((rest, score));
     }
     best
 }
@@ -4117,6 +4263,261 @@ mod tests {
         e.blacklist.insert("pause".into());
         assert_eq!(None, e.compound_parts("auto-paus", &words, |_| false), "hidden on its own");
         assert!(e.compound_parts("auto-pause", &words, |_| false).is_some(), "but not as typed");
+    }
+
+    /// `words` wired the way every language but English reaches the engine.
+    fn eliding(language: &str, words: &[(&str, i32)]) -> Predictor {
+        Predictor {
+            custom: list(words),
+            primary_language: language.into(),
+            english_sources: false,
+            ..Predictor::default()
+        }
+    }
+
+    /// Counts from the French word list, which was tokenised at the
+    /// apostrophe: the fused misspellings are words in it.
+    const FRENCH: &[(&str, i32)] = &[
+        ("est", 6_942_248), ("ai", 2_437_065), ("il", 4_025_241), ("ami", 116_639), ("une", 2_717_481),
+        ("un", 4_360_896), ("on", 2_756_346), ("et", 4_110_855), ("as", 974_673), ("était", 985_841),
+        ("arrive", 200_000), ("cest", 1_383), ("jai", 1_758), ("quil", 270), ("lami", 10), ("don", 24_313),
+        ("lune", 19_957), ("tas", 20_038), ("jet", 3_368), ("sami", 356), ("dune", 374), ("etait", 900), ("hui", 5),
+        ("aujourdhui", 40), ("quelquun", 30), ("à", 4_119_959), ("a", 3_679_682),
+    ];
+
+    fn french(extra: &[(&str, i32)]) -> Predictor {
+        eliding("fr", &[FRENCH, extra].concat())
+    }
+
+    #[test]
+    fn a_french_elision_gets_its_apostrophe() {
+        let mut e = french(&[]);
+        for (typed, elided) in [("cest", "c'est"), ("jai", "j'ai"), ("lami", "l'ami"), ("quil", "qu'il"), ("jarrive", "j'arrive")] {
+            assert_eq!(elided, e.suggest(typed, &[], 5)[0]);
+            assert_eq!(Some(elided.into()), e.elide(typed), "{typed}");
+        }
+        for (typed, elided) in [
+            ("Cest", "C'est"),
+            ("JAI", "J'AI"),
+            // A rare stand-in, a word that wants its accent back, and the
+            // prefixes no word begins with.
+            ("dune", "d'une"),
+            ("cetait", "c'était"),
+            ("aujourdhui", "aujourd'hui"),
+            ("quelquun", "quelqu'un"),
+            ("jusqua", "jusqu'à"),
+        ] {
+            assert_eq!(Some(elided.into()), e.elide(typed), "{typed}");
+        }
+        for word in ["jet", "don", "sami", "c'est"] {
+            assert_eq!(None, e.elide(word), "{word}");
+        }
+        assert!(!e.suggest("don", &[], 8).contains(&"d'on".to_string()));
+        e.primary_language = "en".into();
+        assert_eq!(None, e.elide("cest"));
+    }
+
+    #[test]
+    fn a_real_word_that_splits_leads_its_elision() {
+        let mut e = french(&[]);
+        for (word, elided) in [("lune", "l'une"), ("tas", "t'as")] {
+            let strip = e.suggest(word, &[], 8);
+            assert_eq!(word, strip[0]);
+            assert!(strip.contains(&elided.to_string()), "{strip:?}");
+            assert_eq!(None, e.elide(word));
+        }
+        let mut e = french(&[("quand", 1_000_000), ("and", 3_000)]);
+        assert!(!e.suggest("quand", &[], 8).contains(&"qu'and".to_string()));
+        assert_eq!(None, e.elide("quand"));
+        // The possessives are words people mean, whatever the counts say.
+        let mut e = french(&[("ta", 1_000), ("ma", 1_200), ("tes", 800), ("es", 900_000)]);
+        for word in ["ta", "ma", "tes"] {
+            assert_eq!(None, e.elide(word));
+        }
+        let strip = e.suggest("ta", &[], 8);
+        let at = |w: &str| strip.iter().position(|s| s == w);
+        assert!(at("t'à").is_none() && at("ta").unwrap() < at("t'a").unwrap(), "{strip:?}");
+        // `meme` is *même* with its accents left off, not *m'ème*.
+        let mut e = french(&[("même", 600_000), ("ème", 2_000), ("tête", 150_000), ("été", 300_000)]);
+        for word in ["meme", "Meme", "tete"] {
+            assert_eq!(None, e.elide(word));
+        }
+        assert!(!e.suggest("meme", &[], 8).contains(&"m'ème".to_string()));
+    }
+
+    #[test]
+    fn an_elision_the_user_refused_is_not_made() {
+        let mut e = french(&[]);
+        e.blacklist.insert("j'ai".into());
+        assert_eq!(None, e.elide("jai"));
+        let mut e = french(&[]);
+        e.reject_correction("jai", "j'ai", true);
+        assert_eq!(None, e.elide("jai"));
+        assert_eq!(Some("c'est".into()), e.elide("cest"));
+        e.lexicon.add_by_hand("cest", "fr");
+        assert_eq!(None, e.elide("cest"));
+        let mut e = french(&[]);
+        e.curated.insert("fr".into());
+        assert_eq!(None, e.elide("cest"), "a list somebody wrote by hand");
+        assert_eq!(Some("j'arrive".into()), e.elide("jarrive"));
+    }
+
+    #[test]
+    fn an_elision_is_a_fact_about_one_language_of_the_mix() {
+        let mut e = with(&[("hello", 9000)]);
+        e.primary_language = "en".into();
+        e.secondaries = vec![("fr".into(), WordList::of(FRENCH))];
+        assert_eq!(Some("qu'il".into()), e.elide("quil"));
+        // English *art* is no word after an Italian `d'`.
+        let mut e = with(&[("art", 9000)]);
+        e.primary_language = "en".into();
+        e.secondaries = vec![("it".into(), WordList::of(&[("arte", 14_528)]))];
+        assert_eq!(None, e.elide("dart"));
+        assert_eq!(Some("d'arte".into()), e.elide("darte"));
+    }
+
+    #[test]
+    fn an_italian_elision_gets_its_apostrophe() {
+        let mut e = eliding("it", &[
+            ("albero", 13_407), ("amica", 36_883), ("idea", 130_009), ("essere", 582_628), ("accordo", 129_100),
+            ("arte", 14_528), ("inizio", 40_562), ("acqua", 58_651), ("aria", 34_562), ("uomo", 216_269),
+            ("anno", 76_410), ("ora", 559_590), ("altro", 292_721), ("era", 657_610), ("io", 1_147_459),
+            ("ho", 1_823_350), ("ha", 1_662_783), ("hai", 1_037_387), ("hanno", 357_477), ("è", 2_559_257),
+            ("e", 7_389_373), ("una", 2_153_925), ("oro", 19_535), ("ira", 2_957), ("ione", 6_142), ("ire", 97),
+            ("ono", 446), ("allora", 394_873), ("luna", 17_258), ("lira", 514), ("loro", 278_369), ("dire", 315_462),
+            ("questione", 23_186), ("unione", 4_094), ("unico", 47_910), ("sono", 2_005_178), ("ore", 99_000),
+            ("questore", 282), ("duomo", 162), ("tutto", 704_866), ("tutte", 121_576), ("tuttora", 551),
+            ("niente", 376_096), ("anche", 467_913), ("dove", 344_643), ("come", 1_248_657), ("ce", 159_445),
+            ("cera", 1_793), ("lho", 170), ("lora", 137), ("luomo", 10), ("questanno", 86), ("nientaltro", 197),
+            ("tuttaltro", 15), ("anchio", 66), ("dessere", 36), ("daccordo", 1_355), ("mezzora", 515), ("dovè", 74),
+            ("comè", 19), ("cè", 153),
+        ]);
+        for (typed, elided) in [
+            ("lalbero", "l'albero"), ("unamica", "un'amica"), ("unidea", "un'idea"), ("dellarte", "dell'arte"),
+            ("allinizio", "all'inizio"), ("sullacqua", "sull'acqua"), ("nellaria", "nell'aria"), ("luomo", "l'uomo"),
+            ("lora", "l'ora"), ("lho", "l'ho"), ("lhanno", "l'hanno"), ("mha", "m'ha"), ("cè", "c'è"),
+            ("dovè", "dov'è"), ("comè", "com'è"), ("questanno", "quest'anno"), ("nientaltro", "nient'altro"),
+            ("tuttaltro", "tutt'altro"), ("anchio", "anch'io"), ("mezzora", "mezz'ora"), ("dessere", "d'essere"),
+        ] {
+            assert_eq!(Some(elided.into()), e.elide(typed), "{typed}");
+            assert_eq!(elided, e.suggest(typed, &[], 5)[0]);
+        }
+        for word in ["allora", "luna", "lira", "unione", "dove", "come", "ce"] {
+            assert_eq!(None, e.elide(word), "{word}");
+            assert_eq!(word, e.suggest(word, &[], 5)[0]);
+        }
+        for word in ["sono", "tuttora", "unico", "questione", "questore", "duomo", "una", "tutto", "niente", "anche", "tutte", "daccordo", "l'albero"] {
+            assert_eq!(None, e.elide(word), "{word}");
+        }
+        for (typed, elided) in [("cera", "c'era"), ("questuomo", "quest'uomo"), ("Lalbero", "L'albero"), ("CÈ", "C'È")] {
+            assert_eq!(Some(elided.into()), e.elide(typed), "{typed}");
+        }
+        let mut offered = |typed: &str, elided: &str| e.suggest(typed, &[], 8).contains(&elided.to_string());
+        assert!(offered("ce", "c'è") && offered("daccordo", "d'accordo"));
+        assert!(!offered("dire", "d'ire") && !offered("loro", "l'oro"));
+        assert!(!offered("sono", "s'ono") && !offered("tuttora", "tutt'ora"));
+    }
+
+    #[test]
+    fn a_catalan_elision_gets_its_apostrophe() {
+        let mut e = eliding("ca", &[
+            ("home", 3_981), ("hora", 6_761), ("aigua", 4_898), ("escola", 5_623), ("any", 17_378), ("acord", 6_310),
+            ("amic", 1_660), ("obra", 3_467), ("illa", 2_138), ("art", 2_000), ("ull", 1_500), ("ha", 104_713),
+            ("han", 33_113), ("he", 12_303), ("hem", 16_982), ("hi", 56_234), ("ho", 36_308), ("està", 21_380),
+            ("un", 213_796), ("una", 177_828), ("altre", 20_000), ("ona", 219), ("sona", 501), ("dona", 6_026),
+            ("mona", 229), ("ens", 33_113), ("dens", 72), ("era", 23_442), ("serà", 7_586), ("és", 141_254),
+            ("ses", 234), ("mes", 5_754), ("es", 109_648), ("net", 501), ("et", 9_000), ("lloc", 13_490),
+            ("davant", 7_244), ("alt", 3_000), ("dalt", 1_072), ("lhome", 1), ("lhora", 1), ("lany", 2),
+            ("lescola", 2), ("sha", 29), ("shan", 5), ("mha", 1), ("tha", 1), ("nhi", 1), ("dun", 25), ("duna", 25),
+        ]);
+        for (typed, elided) in [
+            ("lhome", "l'home"), ("lhora", "l'hora"), ("laigua", "l'aigua"), ("lescola", "l'escola"), ("lany", "l'any"),
+            ("lamic", "l'amic"), ("lobra", "l'obra"), ("dacord", "d'acord"), ("dart", "d'art"), ("dull", "d'ull"),
+            ("dun", "d'un"), ("duna", "d'una"),
+        ] {
+            assert_eq!(Some(elided.into()), e.elide(typed), "{typed}");
+            assert_eq!(elided, e.suggest(typed, &[], 5)[0]);
+        }
+        for (typed, elided) in [
+            ("sha", "s'ha"), ("shan", "s'han"), ("mha", "m'ha"), ("tha", "t'ha"), ("lha", "l'ha"), ("nhi", "n'hi"),
+            ("shi", "s'hi"), ("mho", "m'ho"), ("them", "t'hem"), ("sesta", "s'està"), ("Lhome", "L'home"),
+        ] {
+            assert_eq!(Some(elided.into()), e.elide(typed), "{typed}");
+        }
+        for word in ["sona", "dona", "mona", "serà", "ses", "mes", "net", "lloc", "davant"] {
+            assert_eq!(None, e.elide(word), "{word}");
+            assert_eq!(word, e.suggest(word, &[], 5)[0]);
+        }
+        assert_eq!(None, e.elide("dens"));
+        assert_eq!(None, e.elide("dalt"));
+        assert!(e.suggest("dalt", &[], 8).contains(&"d'alt".to_string()));
+    }
+
+    #[test]
+    fn the_smaller_romance_languages_elide() {
+        type Case<'a> = (&'a str, &'a [(&'a str, i32)], &'a [(&'a str, &'a str)], &'a [&'a str]);
+        let cases: &[Case] = &[
+            (
+                "oc",
+                &[
+                    ("a", 30_307), ("es", 19_420), ("un", 17_639), ("una", 15_326), ("an", 1_862), ("ostal", 156),
+                    ("na", 117), ("aiga", 100), ("amor", 79), ("entorn", 36), ("ma", 63), ("ta", 35), ("ses", 21), ("tes", 9),
+                ],
+                &[
+                    ("lostal", "l'ostal"), ("daiga", "d'aiga"), ("dentorn", "d'entorn"), ("dun", "d'un"),
+                    ("duna", "d'una"), ("ques", "qu'es"), ("lan", "l'an"), ("pramor", "pr'amor"),
+                ],
+                &["ma", "ta", "na", "ses", "tes"],
+            ),
+            (
+                "rm",
+                &[
+                    ("è", 6_591), ("ha", 5_538), ("in", 3_932), ("ina", 3_752), ("era", 1_335), ("onn", 239),
+                    ("imperi", 26), ("e", 9_000),
+                ],
+                &[
+                    ("lonn", "l'onn"), ("limperi", "l'imperi"), ("dina", "d'ina"), ("din", "d'in"), ("che", "ch'è"),
+                    ("nha", "n'ha"),
+                ],
+                &[],
+            ),
+            (
+                "co",
+                &[
+                    ("è", 3_293), ("un", 1_833), ("eddu", 70), ("acqua", 15), ("se", 10), ("comu", 9), ("isula", 9),
+                    ("cumu", 7), ("sa", 4), ("annata", 3), ("su", 1),
+                ],
+                &[
+                    ("lisula", "l'isula"), ("lannata", "l'annata"), ("dacqua", "d'acqua"), ("cheddu", "ch'eddu"),
+                    ("che", "ch'è"),
+                ],
+                &["se", "sa", "su", "comu", "cumu"],
+            ),
+            (
+                "sc",
+                &[("est", 2_932), ("unu", 1_754), ("at", 867), ("istadu", 437), ("àtera", 15), ("isula", 1)],
+                &[("sistadu", "s'istadu"), ("sisula", "s'isula"), ("unatera", "un'àtera"), ("lat", "l'at")],
+                &[],
+            ),
+            (
+                "pms",
+                &[
+                    ("a", 34_415), ("la", 8_857), ("le", 2_361), ("un", 2_342), ("é", 340), ("ann", 87), ("ha", 9),
+                    ("ìsola", 7), ("union", 2),
+                ],
+                &[("lisola", "l'ìsola"), ("lann", "l'ann"), ("lunion", "l'union"), ("lé", "l'é"), ("lha", "l'ha")],
+                &["la", "le"],
+            ),
+        ];
+        for (language, words, elided, kept) in cases {
+            let e = eliding(language, words);
+            for (typed, want) in *elided {
+                assert_eq!(Some(want.to_string()), e.elide(typed), "{language} {typed}");
+            }
+            for word in *kept {
+                assert_eq!(None, e.elide(word), "{language} {word}");
+            }
+        }
     }
 
     #[test]
