@@ -112,6 +112,7 @@ pub mod kannada;
 pub mod kernels;
 pub mod khipro;
 pub mod khipro_romanizer;
+pub mod known_spellings;
 pub mod language_mix;
 pub mod lm;
 pub mod malayalam;
