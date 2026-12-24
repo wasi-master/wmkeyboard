@@ -24,7 +24,7 @@ use crate::proximity::KeyProximity;
 use crate::wmdict::{self, Dict, PackedTrie};
 use crate::wmng::Pack;
 use crate::word_key;
-use crate::{apostrophes, correction_memory, turkic};
+use crate::{accents, apostrophes, correction_memory, turkic};
 use std::cell::{OnceCell, RefCell};
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
@@ -761,6 +761,10 @@ pub struct Predictor {
     /// [`Self::digit_slips`], up to two digits may then be read as the
     /// letters under them (`y97` is `you`). Set before each decision.
     pub fast_typing: bool,
+    /// Whether a two-letter word goes through the ordinary correction rules
+    /// once [`Self::short_accent_fix`] finds nothing. Off, two letters are as
+    /// often a whole word as a slip of one.
+    pub correct_two_letter_words: bool,
     pub learned_word_min_count: i32,
     pub stats: CorrectionStats,
     /// The fixes the user taught by hand.
@@ -839,6 +843,7 @@ impl Default for Predictor {
             skip_all_caps: true,
             digit_slips: false,
             fast_typing: false,
+            correct_two_letter_words: false,
             learned_word_min_count: 1,
             stats: CorrectionStats::default(),
             memory: CorrectionMemory::default(),
@@ -1380,7 +1385,11 @@ impl Predictor {
     }
 
     /// A spelling the lists hold only as a corpus typo (#244).
+    /// A word the user added is not one, however few lists agree.
     fn typo_shadowed(&self, lower: &str) -> bool {
+        if self.lexicon.is_added_by_hand(lower) {
+            return false;
+        }
         let mut typed = f64::NEG_INFINITY;
         let mut holders = Vec::new();
         for (list, w) in self.dictionary_tier() {
@@ -1411,7 +1420,12 @@ impl Predictor {
     }
 
     /// A spelling far rarer than its own accented twin: `zle` for `źle`.
+    /// Never a word the user added, nor one typed with marks of its own:
+    /// Vietnamese `đen` is not `đến` with its tone left off.
     fn accent_shadowed(&self, lower: &str) -> bool {
+        if self.lexicon.is_added_by_hand(lower) || accents::has_marks(lower) {
+            return false;
+        }
         let twin = self
             .ranked(lower, fuzzy::AUTOCORRECT_K / 2)
             .into_iter()
@@ -2033,14 +2047,56 @@ impl Predictor {
     pub fn decide_after(&mut self, word: &str, timing: f64, previous: Option<&str>) -> Decision {
         self.lexicon.refresh();
         let lower = self.lowered(word);
-        if lower.chars().count() < 3 {
-            return Decision::default();
-        }
         if self.skip_all_caps && is_all_caps(word) {
             return Decision::default();
         }
+        if lower.encode_utf16().count() < 3 {
+            let accent = self.short_accent_fix(word, &lower);
+            if accent != Decision::default() {
+                return accent;
+            }
+            if !self.correct_two_letter_words || lower.chars().count() != 2 {
+                return Decision::default();
+            }
+        }
         let ordinary = keep_head(&lower, self.decide_ordinary(word, &lower, timing));
         self.with_taught_fix(word, &lower, previous, ordinary)
+    }
+
+    /// The fix a two-letter word gets: its accents put back. Romanian writes
+    /// `în` and `și` dozens of times a page. An accent twin spends every key
+    /// as pressed, so it is safe: it applies when the typed spelling is no
+    /// word of its own, or is one only as the twin typed without its accents
+    /// ([`Self::accent_shadowed`]). Two twins within [`ACCENT_SHADOW_RATIO`]
+    /// of each other are offered, not applied. The phone's `shortAccentFix`.
+    fn short_accent_fix(&self, word: &str, lower: &str) -> Decision {
+        if lower.encode_utf16().count() != 2 || !lower.chars().all(char::is_alphabetic) {
+            return Decision::default();
+        }
+        let known = self.in_dictionaries(lower) || self.lexicon.is_established(lower, self.learned_word_min_count);
+        if known && !self.accent_shadowed(lower) {
+            return Decision::default();
+        }
+        let mut twins: Vec<(String, f64)> = self
+            .ranked(lower, fuzzy::AUTOCORRECT_K / 2)
+            .into_iter()
+            .filter(|c| c.edits == 0 && c.completed_chars == 0 && c.accents > 0 && !self.suppressed(&c.word))
+            .filter(|c| self.stats.penalty(lower, &c.word) != Penalty::Blocked)
+            .map(|c| {
+                let score = self.raw_dict_score(&c) + c.accents as f64 * fuzzy::cost_accent();
+                (c.word, score)
+            })
+            .collect();
+        twins.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(Ordering::Equal));
+        let Some((best, score)) = twins.first() else {
+            return Decision::default();
+        };
+        let fixed = Some(self.match_case(word, best));
+        let clear = twins.get(1).is_none_or(|(_, rival)| score - rival >= ACCENT_SHADOW_RATIO.ln());
+        if !clear || self.stats.penalty(lower, best) != Penalty::None {
+            return Decision { offer: fixed, ..Decision::default() };
+        }
+        Decision { apply: fixed, certainty: 1.0, ..Decision::default() }
     }
 
     /// Lays what the user has taught about `lower` over the engine's own
@@ -3475,6 +3531,38 @@ mod tests {
             assert_eq!(None, fast_digits(true).should_autocorrect(typed), "{typed}");
             assert_eq!(None, fast_digits(false).should_autocorrect(typed), "{typed}");
         }
+    }
+
+    #[test]
+    fn two_letters_get_their_accents_back() {
+        let romanian = || with(&[("în", 9000), ("și", 8000), ("si", 100), ("da", 5000), ("dă", 900), ("ca", 400), ("că", 900)]);
+        let d = romanian().decide("in", 1.0);
+        assert_eq!((Some("în".into()), 1.0), (d.apply, d.certainty));
+        assert_eq!(Some("Și".into()), romanian().should_autocorrect("Si"), "a rare stand-in for the accented word");
+        assert_eq!(None, romanian().should_autocorrect("da"), "a word of its own");
+        assert_eq!(None, romanian().should_autocorrect("ca"));
+        assert_eq!(None, romanian().should_autocorrect("IN"));
+        // Two twins nearly as common are asked about.
+        let d = with(&[("sé", 500), ("sè", 400)]).decide("se", 1.0);
+        assert!(d.apply.is_none() && d.offer.is_some());
+        let mut e = romanian();
+        e.reject_correction("in", "în", true);
+        assert_eq!(None, e.should_autocorrect("in"));
+        let mut e = romanian();
+        e.lexicon.add_by_hand("si", "");
+        assert_eq!(None, e.should_autocorrect("si"), "a word the user added is theirs");
+    }
+
+    #[test]
+    fn two_letter_words_are_corrected_only_when_asked() {
+        let mut e = with(&[("на", 9000), ("но", 300)]);
+        e.proximity = KeyProximity::of_rows(&["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"]);
+        assert_eq!(None, e.should_autocorrect("нп"));
+        e.correct_two_letter_words = true;
+        assert_eq!(Some("на".into()), e.should_autocorrect("нп"));
+        assert_eq!(None, e.should_autocorrect("на"));
+        assert_eq!(None, e.should_autocorrect("н"));
+        assert_eq!(None, e.should_autocorrect("НП"));
     }
 
     fn swaps() -> Predictor {

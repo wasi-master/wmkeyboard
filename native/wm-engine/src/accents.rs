@@ -556,6 +556,11 @@ pub fn bare(c: u16) -> u16 {
     }
 }
 
+/// Whether `word` has a letter with an accent, a stroke or a tone mark on it.
+pub fn has_marks(word: &str) -> bool {
+    word.encode_utf16().any(|c| bare(c) != c)
+}
+
 /// Whether `label` is `typed` with an accent the typist left off.
 pub fn is_accent_of(label: u16, typed: u16) -> bool {
     label != typed && label >= 0x00C0 && bare(label) == typed
@@ -582,5 +587,6 @@ mod tests {
         // Cyrillic й is a letter of its own.
         assert_eq!(u('й'), bare(u('й')));
         assert_eq!(u('æ'), bare(u('æ')));
+        assert!(has_marks("đen") && has_marks("source\u{e9}") && !has_marks("sources") && !has_marks("й"));
     }
 }
