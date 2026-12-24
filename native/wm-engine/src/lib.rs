@@ -135,6 +135,7 @@ pub mod stem;
 pub mod strict_math;
 pub mod tamil;
 pub mod telugu;
+pub mod turkic;
 pub mod unicode;
 pub mod urdu;
 pub mod urdu_index;

@@ -24,7 +24,7 @@ use crate::proximity::KeyProximity;
 use crate::wmdict::{self, Dict, PackedTrie};
 use crate::wmng::Pack;
 use crate::word_key;
-use crate::{apostrophes, correction_memory};
+use crate::{apostrophes, correction_memory, turkic};
 use std::cell::{OnceCell, RefCell};
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
@@ -477,7 +477,8 @@ impl Lexicon {
     /// The spelling the user writes `key` in, from their case memory.
     pub fn set_case(&mut self, key: &str, spelling: &str) {
         let key = key_of(key);
-        if key_of(spelling) == key && spelling != key {
+        // A Turkish `İyi` is the key `iyi`, which only its own casing finds.
+        if spelling != key && (key_of(spelling) == key || key_of(&turkic::lower(spelling)) == key) {
             self.cases.insert(key, spelling.to_string());
         }
     }
@@ -866,6 +867,28 @@ fn by_score(a: &ScoredCandidate, b: &ScoredCandidate) -> Ordering {
 impl Predictor {
     pub fn new() -> Predictor {
         Predictor::default()
+    }
+
+    /// Whether the language typed cases `i` the Turkish way.
+    fn turkic(&self) -> bool {
+        turkic::applies(&self.primary_language)
+    }
+
+    /// `text` in small letters as the language typed writes them: a Turkish
+    /// `İ` is `i` and its `I` is `ı`, so `İyi` is looked up as the `iyi` the
+    /// lists hold.
+    pub fn lowered(&self, text: &str) -> String {
+        if self.turkic() {
+            turkic::lower(text)
+        } else {
+            text.to_lowercase()
+        }
+    }
+
+    /// `suggestion` in the capitals `typed` was written in, as the language
+    /// typed cases its letters.
+    pub fn match_case(&self, typed: &str, suggestion: &str) -> String {
+        match_case_in(typed, suggestion, self.turkic())
     }
 
     // ---- sources ----
@@ -1365,8 +1388,8 @@ impl Predictor {
         };
         let ceiling = typed - KNOWN_WORD_SLIP_GAP;
         let key = key_of(lower);
-        let prev = previous.first().map(|p| p.to_lowercase()).filter(|p| !p.is_empty());
-        let prev2 = previous.get(1).map(|p| p.to_lowercase()).filter(|p| !p.is_empty());
+        let prev = previous.first().map(|p| self.lowered(p)).filter(|p| !p.is_empty());
+        let prev2 = previous.get(1).map(|p| self.lowered(p)).filter(|p| !p.is_empty());
         let pool: Vec<(String, f64)> = walked
             .iter()
             .filter(|c| c.edits == 1 && c.completed_chars == 0 && key_of(&c.word) != key)
@@ -1425,7 +1448,7 @@ impl Predictor {
         if composing.is_empty() {
             return self.next_words(previous, limit);
         }
-        let lower = composing.to_lowercase();
+        let lower = self.lowered(composing);
         let known = (self.in_dictionaries(&lower) || self.lexicon.contains(&lower))
             && !self.typo_shadowed(&lower)
             || self.known_compound(&lower);
@@ -1476,8 +1499,8 @@ impl Predictor {
                 }
             }
         }
-        if let Some(prev) = previous.first().map(|p| p.to_lowercase()) {
-            let prev2 = previous.get(1).map(|p| p.to_lowercase());
+        if let Some(prev) = previous.first().map(|p| self.lowered(p)) {
+            let prev2 = previous.get(1).map(|p| self.lowered(p));
             for (word, score) in merged.iter_mut() {
                 let candidate = word.to_lowercase();
                 let count = self.context_count(&prev, prev2.as_deref(), &candidate);
@@ -1568,7 +1591,7 @@ impl Predictor {
                 if w.contains('@') {
                     w
                 } else {
-                    match_case(composing, &self.display_of(&w))
+                    self.match_case(composing, &self.display_of(&w))
                 }
             })
             .collect()
@@ -1579,13 +1602,13 @@ impl Predictor {
     /// user's trigram, bigram and skip-grams, the pack's, the seed pairs,
     /// the field's recent words. None when no candidate has any.
     fn rerank(&self, previous: &[&str], candidates: &[String]) -> Option<Vec<String>> {
-        let prev = previous.first()?.to_lowercase();
+        let prev = self.lowered(previous.first()?);
         if is_sentinel(&prev) || candidates.is_empty() {
             return None;
         }
-        let prev2 = previous.get(1).map(|p| p.to_lowercase());
-        let prev3 = previous.get(2).map(|p| p.to_lowercase());
-        let recent: HashSet<String> = self.recent_words.iter().map(|w| w.to_lowercase()).collect();
+        let prev2 = previous.get(1).map(|p| self.lowered(p));
+        let prev3 = previous.get(2).map(|p| self.lowered(p));
+        let recent: HashSet<String> = self.recent_words.iter().map(|w| self.lowered(w)).collect();
         let lex = &self.lexicon;
         let pack_bigram =
             |a: &str, b: &str| self.ngrams.as_ref().map_or(0, |p| p.bigram_count(a, b));
@@ -1680,7 +1703,7 @@ impl Predictor {
         }
         self.capitals
             .as_ref()
-            .and_then(|c| list_spelling(c, word))
+            .and_then(|c| list_spelling_in(c, word, self.turkic()))
             .unwrap_or_else(|| word.to_string())
     }
 
@@ -1727,11 +1750,11 @@ impl Predictor {
     /// `personal` set, only the user's own pairs and triples and the context
     /// model: skip-grams, the corpus pack and the seed pairs stay out.
     fn follower_order(&self, previous: &[&str], limit: usize, personal: bool) -> Vec<String> {
-        let Some(prev) = previous.first().map(|p| p.to_lowercase()) else {
+        let Some(prev) = previous.first().map(|p| self.lowered(p)) else {
             return Vec::new();
         };
-        let prev2 = previous.get(1).map(|p| p.to_lowercase());
-        let prev3 = previous.get(2).map(|p| p.to_lowercase());
+        let prev2 = previous.get(1).map(|p| self.lowered(p));
+        let prev3 = previous.get(2).map(|p| self.lowered(p));
         let mut ordered: Vec<String> = Vec::new();
         let mut add = |words: Vec<String>| {
             for w in words {
@@ -1845,11 +1868,11 @@ impl Predictor {
     /// `previous` + `composing` as one word, when that word is far commoner
     /// than its rarer half: "some" "thing" -> "something".
     pub fn join_candidate(&self, previous: Option<&str>, composing: &str) -> Option<String> {
-        let prev = previous?.to_lowercase();
+        let prev = self.lowered(previous?);
         if is_sentinel(&prev) {
             return None;
         }
-        let lower = composing.to_lowercase();
+        let lower = self.lowered(composing);
         if lower.chars().count() < 2 || prev.is_empty() {
             return None;
         }
@@ -1943,7 +1966,7 @@ impl Predictor {
     /// for a spelling that is itself a word needs as a second witness.
     pub fn decide_after(&mut self, word: &str, timing: f64, previous: Option<&str>) -> Decision {
         self.lexicon.refresh();
-        let lower = word.to_lowercase();
+        let lower = self.lowered(word);
         if lower.chars().count() < 3 {
             return Decision::default();
         }
@@ -1989,7 +2012,7 @@ impl Predictor {
                 / PLAIN_WORD_SPAN)
                 .clamp(0.0, 1.0);
             Decision {
-                apply: Some(match_case(word, &fixed)),
+                apply: Some(self.match_case(word, &fixed)),
                 certainty: taught.count as f64 / (taught.count as f64 + 1.0),
                 complexity: COMPLEXITY_SHAPE_WEIGHT * shape
                     + (1.0 - COMPLEXITY_SHAPE_WEIGHT) * length,
@@ -1997,7 +2020,7 @@ impl Predictor {
             }
         };
         let offered = || Decision {
-            offer: Some(match_case(word, &fixed)),
+            offer: Some(self.match_case(word, &fixed)),
             ..Decision::default()
         };
         if known_typed {
@@ -2059,11 +2082,11 @@ impl Predictor {
     /// in: "thats" -> "that's". None for a spelling that is a word of its own
     /// (offered on the strip instead), or one whose repair was undone.
     pub fn elide(&self, word: &str) -> Option<String> {
-        let (spelling, _, shadowed) = self.apostrophe_reading(&word.to_lowercase())?;
+        let (spelling, _, shadowed) = self.apostrophe_reading(&self.lowered(word))?;
         if !shadowed {
             return None;
         }
-        let out = match_case(word, &spelling);
+        let out = self.match_case(word, &spelling);
         (out != word).then_some(out)
     }
 
@@ -2116,8 +2139,8 @@ impl Predictor {
     /// The word `previous` should have been, given that `follower` came
     /// next: "their going" -> "they're". For a chip, never applied.
     pub fn advise(&self, previous: &str, follower: &str) -> Option<String> {
-        let p = previous.to_lowercase();
-        let f = follower.to_lowercase();
+        let p = self.lowered(previous);
+        let f = self.lowered(follower);
         if is_sentinel(&p) || is_sentinel(&f) || f.is_empty() || !f.chars().all(char::is_alphabetic)
         {
             return None;
@@ -2131,19 +2154,19 @@ impl Predictor {
             }
         }
         best.filter(|(_, r)| *r >= ADVISE_DOMINANCE)
-            .map(|(alt, _)| match_case(previous, alt))
+            .map(|(alt, _)| self.match_case(previous, alt))
     }
 
     /// Whether the word before says `fixed` was meant where `typed` stands.
     fn precedes(&self, previous: Option<&str>, typed: &str, fixed: &str) -> bool {
-        let Some(p) = previous.map(str::to_lowercase) else {
+        let Some(p) = previous.map(|p| self.lowered(p)) else {
             return false;
         };
         if p.is_empty() || is_sentinel(&p) {
             return false;
         }
-        let t = typed.to_lowercase();
-        let f = fixed.to_lowercase();
+        let t = self.lowered(typed);
+        let f = self.lowered(fixed);
         let f = f.split(' ').next().unwrap_or("");
         if t.is_empty() || f.is_empty() {
             return false;
@@ -2285,7 +2308,7 @@ impl Predictor {
             if let (Some(d), Some(u)) = (best_dict, best_user) {
                 if d.word == u.word {
                     return Decision {
-                        apply: Some(match_case(word, &d.word)),
+                        apply: Some(self.match_case(word, &d.word)),
                         certainty: 1.0,
                         complexity: complexity_of_candidate(lower, d),
                         ..Decision::default()
@@ -2380,7 +2403,7 @@ impl Predictor {
                 None => certainty_of(margin, gate),
             };
             return Decision {
-                apply: Some(match_case(word, &t.word)),
+                apply: Some(self.match_case(word, &t.word)),
                 certainty,
                 complexity: complexity_of_candidate(lower, t),
                 ..Decision::default()
@@ -2390,7 +2413,7 @@ impl Predictor {
         if !probation {
             if let Some(fix) = self.swap_fix(lower, &candidates, gate) {
                 return Decision {
-                    apply: Some(match_case(word, &fix.word)),
+                    apply: Some(self.match_case(word, &fix.word)),
                     certainty: SWAP_FIX_CERTAINTY,
                     complexity: complexity_of_candidate(lower, fix),
                     ..Decision::default()
@@ -2399,7 +2422,7 @@ impl Predictor {
         }
         if let Some(split) = self.split_correction(lower, top.map(|t| t.score), effective) {
             return Decision {
-                apply: Some(match_case(word, &split)),
+                apply: Some(self.match_case(word, &split)),
                 certainty: 1.0,
                 complexity: 1.0,
                 ..Decision::default()
@@ -2412,7 +2435,7 @@ impl Predictor {
         };
         let offer = top
             .filter(|_| may_offer && clears_offer)
-            .map(|t| match_case(word, &t.word));
+            .map(|t| self.match_case(word, &t.word));
         Decision {
             offer,
             ..Decision::default()
@@ -2493,19 +2516,29 @@ const ALL_CAPS: i32 = (1 << MASK_BITS) - 1;
 
 /// `key` as a capitals trie spells it, if it has a capital there.
 pub fn list_spelling(capitals: &Dict, key: &str) -> Option<String> {
+    list_spelling_in(capitals, key, false)
+}
+
+/// [`list_spelling`] in a language that cases `i` the Turkish way
+/// ([`turkic::applies`]): `istanbul` is `İstanbul` there.
+pub fn list_spelling_in(capitals: &Dict, key: &str, turkic: bool) -> Option<String> {
     let shape = capitals.frequency_of(key);
     if shape <= 0 {
         return None;
     }
     if shape == ALL_CAPS {
-        return Some(key.to_uppercase());
+        return Some(if turkic { turkic::upper(key) } else { key.to_uppercase() });
     }
     Some(
         key.chars()
             .enumerate()
             .map(|(i, c)| {
                 if i < MASK_BITS && shape & (1 << i) != 0 {
-                    c.to_uppercase().next().unwrap_or(c)
+                    if turkic {
+                        turkic::upper_char(c)
+                    } else {
+                        c.to_uppercase().next().unwrap_or(c)
+                    }
                 } else {
                     c
                 }
@@ -2664,10 +2697,16 @@ fn osa(a: &[char], b: &[char]) -> usize {
 
 /// `suggestion` in the capitals `typed` was written in.
 pub fn match_case(typed: &str, suggestion: &str) -> String {
+    match_case_in(typed, suggestion, false)
+}
+
+/// [`match_case`] in a language that cases `i` the Turkish way
+/// ([`turkic::applies`]).
+pub fn match_case_in(typed: &str, suggestion: &str, turkic: bool) -> String {
     if typed.chars().count() > 1 && letters_all_upper(typed) {
-        suggestion.to_uppercase()
+        if turkic { turkic::upper(suggestion) } else { suggestion.to_uppercase() }
     } else if typed.chars().next().is_some_and(char::is_uppercase) {
-        capitalize_first(suggestion)
+        if turkic { turkic::capitalized(suggestion) } else { capitalize_first(suggestion) }
     } else {
         suggestion.to_string()
     }
@@ -3183,6 +3222,26 @@ mod tests {
             let d = e.decide(typed, 1.0);
             assert_eq!((None, None), (d.apply, d.offer), "{typed}");
         }
+    }
+
+    #[test]
+    fn turkish_cases_its_two_is_apart() {
+        let mut e = with(&[("iyi", 100), ("istanbul", 90), ("ılık", 80), ("ile", 70)]);
+        e.primary_language = "tr".into();
+        e.capitals = Some(Dict::open(wmdict::write(&PackedTrie::of(&[("istanbul", 1)]))).unwrap());
+        assert_eq!("İyi", e.suggest("İy", &[], 3)[0]);
+        assert_eq!("Ilık", e.suggest("Ilı", &[], 3)[0]);
+        assert_eq!("İstanbul", e.suggest("ista", &[], 3)[0]);
+        assert_eq!("İSTANBUL", e.suggest("İSTA", &[], 3)[0]);
+        assert_eq!(None, e.should_autocorrect("İyi"));
+        assert_eq!(Some("İstanbul".into()), e.should_autocorrect("İstambul"));
+        e.lexicon.learn_word("iyi", 1, "");
+        e.lexicon.set_case("iyi", "İyi");
+        assert_eq!(Some("İyi"), e.lexicon.display_of("iyi"));
+        // Everywhere else an i is an i.
+        assert_eq!("Istanbul", list_spelling(e.capitals.as_ref().unwrap(), "istanbul").unwrap());
+        e.primary_language = "en".into();
+        assert_eq!("Istanbul", e.suggest("Ista", &[], 3)[0]);
     }
 
     fn swaps() -> Predictor {
