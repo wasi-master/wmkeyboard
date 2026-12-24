@@ -83,6 +83,11 @@ const SWAP_FIX_CERTAINTY: f64 = 0.5;
 const ACCENT_SHADOW_RATIO: f64 = 20.0;
 const TYPO_SHADOW_RATIO: f64 = 1_000.0;
 const TYPO_SHADOW_MIN_RANK: usize = 50_000;
+/// How many times commoner a one-edit word must be for a rarely listed
+/// spelling to be asked about ([`Predictor::rare_spelling_fix`]), and how
+/// long the spelling must be.
+const RARE_SPELLING_RATIO: f64 = 100.0;
+const RARE_SPELLING_MIN_LENGTH: usize = 4;
 const MAX_COMPOUND_PARTS: usize = 4;
 pub const OFFER_MARGIN_FRACTION: f64 = 0.35;
 const PLAIN_WORD_LENGTH: f64 = 4.0;
@@ -155,6 +160,9 @@ pub enum SlipFixes {
     Careful,
     Eager,
 }
+
+/// A question about a word only the caller can answer.
+pub type WordTest = Box<dyn Fn(&str) -> bool + Send + Sync>;
 
 /// A tap per typed character, in key widths, `None` where unknown.
 pub type Taps = Vec<Option<(f32, f32)>>;
@@ -740,6 +748,10 @@ pub struct Predictor {
     /// unless [`Self::dictionary`] holds the word or the user added it by
     /// hand. The phone's `regionalAvoid`. Keys.
     pub regional_avoid: HashSet<String>,
+    /// Whether a word, as typed, is known from somewhere other than the word
+    /// lists and the lexicon: a contact, an app, a word the spelling checker
+    /// accepts. Such a word is never corrected, nor asked about.
+    pub vouched: Option<WordTest>,
     /// The capitals the word list writes its words with (#481), as the
     /// phone's `DictionaryCapitals` trie: a shape per key.
     pub capitals: Option<Dict>,
@@ -840,6 +852,7 @@ impl Default for Predictor {
             blacklist: HashSet::new(),
             offensive: HashSet::new(),
             regional_avoid: HashSet::new(),
+            vouched: None,
             capitals: None,
             rank_offsets: HashMap::new(),
             context_words: HashSet::new(),
@@ -1420,6 +1433,11 @@ impl Predictor {
     /// A spelling the lists hold only as a corpus typo (#244).
     /// A word the user added is not one, however few lists agree.
     fn typo_shadowed(&self, lower: &str) -> bool {
+        self.shadowed_by_typo(lower, TYPO_SHADOW_RATIO)
+    }
+
+    /// [`Self::typo_shadowed`] at a one-edit word `ratio` times commoner.
+    fn shadowed_by_typo(&self, lower: &str, ratio: f64) -> bool {
         if self.lexicon.is_added_by_hand(lower) {
             return false;
         }
@@ -1444,12 +1462,42 @@ impl Predictor {
             .filter(|c| c.edits == 1 && c.completed_chars == 0 && !self.suppressed(&c.word))
             .map(|c| self.raw_dict_score(&c))
             .fold(f64::NEG_INFINITY, f64::max);
-        if fix == f64::NEG_INFINITY || fix - typed < TYPO_SHADOW_RATIO.ln() {
+        if fix == f64::NEG_INFINITY || fix - typed < ratio.ln() {
             return false;
         }
         holders
             .iter()
             .all(|(list, f)| list.rank_of_frequency(*f) > TYPO_SHADOW_MIN_RANK)
+    }
+
+    /// The fix to ask about for a listed spelling too near a typo to wave
+    /// through and too far from one to rewrite: `verg` for `very`, a tenth of
+    /// the way to a corpus typo ([`Self::typo_shadowed`]). The word stands;
+    /// [`Self::decide`] offers the fix. None for a word the user, or
+    /// [`Self::vouched`], stands behind. `lower` is `word` in small letters.
+    /// The phone's `rareSpellingFix`.
+    pub fn rare_spelling_fix(&self, word: &str, lower: &str) -> Option<String> {
+        if lower.encode_utf16().count() < RARE_SPELLING_MIN_LENGTH
+            || self.lexicon.is_established(lower, self.learned_word_min_count)
+            || self.known_compound(lower)
+            || self.is_vouched(word)
+            || !self.shadowed_by_typo(lower, RARE_SPELLING_RATIO)
+        {
+            return None;
+        }
+        let mut best: Option<ScoredCandidate> = None;
+        let near = self.ranked(lower, fuzzy::AUTOCORRECT_K / 2).into_iter().take(fuzzy::AUTOCORRECT_K);
+        for c in near.filter(|c| c.edits == 1 && c.completed_chars == 0 && !self.suppressed(&c.word)) {
+            if best.as_ref().is_none_or(|b| c.dict_score > b.dict_score) {
+                best = Some(c);
+            }
+        }
+        let fix = best?.word;
+        (self.stats.penalty(lower, &fix) == Penalty::None).then(|| self.match_case(word, &fix))
+    }
+
+    fn is_vouched(&self, word: &str) -> bool {
+        self.vouched.as_ref().is_some_and(|v| v(word))
     }
 
     /// A spelling far rarer than its own accented twin: `zle` for `źle`.
@@ -2107,7 +2155,7 @@ impl Predictor {
             return Decision::default();
         }
         let known = self.in_dictionaries(lower) || self.lexicon.is_established(lower, self.learned_word_min_count);
-        if known && !self.accent_shadowed(lower) {
+        if known && !self.accent_shadowed(lower) || self.is_vouched(word) {
             return Decision::default();
         }
         let mut twins: Vec<(String, f64)> = self
@@ -2367,6 +2415,9 @@ impl Predictor {
                 .lexicon
                 .is_established(lower, self.learned_word_min_count);
         if known && !self.accent_shadowed(lower) && !self.typo_shadowed(lower) {
+            return Decision { offer: self.rare_spelling_fix(word, lower), ..Decision::default() };
+        }
+        if self.is_vouched(word) {
             return Decision::default();
         }
         if !known && self.english_sources && is_verb_form(lower, &|w| self.in_dictionaries(w)) {
@@ -3587,6 +3638,47 @@ mod tests {
         let mut e = romanian();
         e.lexicon.add_by_hand("si", "");
         assert_eq!(None, e.should_autocorrect("si"), "a word the user added is theirs");
+    }
+
+    /// `very` and a list long enough that `verg` ranks among the corpus's
+    /// leftovers, `verg` at `count`.
+    fn rare(count: i32) -> Predictor {
+        let mut words: Vec<(String, i32)> = (0..50_100u32)
+            .map(|i| (format!("q{}", (0..4).map(|p| (b'a' + (i / 26u32.pow(p) % 26) as u8) as char).collect::<String>()), 50))
+            .collect();
+        words.push(("very".into(), 9000));
+        words.push(("verg".into(), count));
+        Predictor { dictionary: Some(WordList::of(&words)), ..Predictor::default() }
+    }
+
+    #[test]
+    fn a_rare_spelling_is_asked_about_and_left_standing() {
+        let d = rare(40).decide("verg", 1.0);
+        assert_eq!((None, Some("very".into())), (d.apply, d.offer));
+        assert_eq!(Some("Very".into()), rare(40).decide("Verg", 1.0).offer);
+        // At a thousand times the fix is made; under a hundred nothing is said.
+        assert_eq!(Some("very".into()), rare(5).should_autocorrect("verg"));
+        let mut common = rare(40);
+        common.dictionary = list(&[("very", 9000), ("verg", 40)]);
+        assert_eq!(Decision::default(), common.decide("verg", 1.0), "not that deep in the list");
+        let mut e = rare(40);
+        e.lexicon.learn_word("verg", 1, "");
+        assert_eq!(Decision::default(), e.decide("verg", 1.0));
+        let mut e = rare(40);
+        e.reject_correction("verg", "very", true);
+        assert_eq!(Decision::default(), e.decide("verg", 1.0));
+        let mut e = rare(40);
+        e.vouched = Some(Box::new(|w| w == "Verg"));
+        assert_eq!(Decision::default(), e.decide("Verg", 1.0));
+        assert!(e.decide("verg", 1.0).offer.is_some());
+    }
+
+    #[test]
+    fn a_word_somebody_vouches_for_is_not_corrected() {
+        let mut e = engine();
+        e.vouched = Some(Box::new(|w| w.eq_ignore_ascii_case("wprld")));
+        assert_eq!(Decision::default(), e.decide("Wprld", 1.0));
+        assert_eq!(Some("hello".into()), e.should_autocorrect("hallo"));
     }
 
     #[test]
