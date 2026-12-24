@@ -98,6 +98,11 @@ impl KeyProximity {
         KeyProximity::of_rows(&rows)
     }
 
+    /// The keys next to `c`, none for one the layout does not draw.
+    pub fn neighbors_of(&self, c: u16) -> &[u16] {
+        self.neighbors.get(&c).map_or(&[], Vec::as_slice)
+    }
+
     pub fn are_adjacent(&self, a: u16, b: u16) -> bool {
         self.neighbors.get(&a).is_some_and(|n| n.contains(&b))
     }

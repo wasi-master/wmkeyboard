@@ -51,6 +51,18 @@ const SECONDARY_SCALE_SHARE: f64 = 0.5;
 const REFERENCE_TOP_FREQUENCY: f64 = 10_000.0;
 const SCALE_TOLERANCE: f64 = 1.01;
 const WEIGHT_SPLIT: f64 = 0.8;
+/// How many digits a word typed at full speed may have slipped onto the
+/// number row, how much less of a lead its fix then needs, and how many
+/// spellings those digits may read as before nothing is guessed.
+const EAGER_DIGIT_SLIPS: usize = 2;
+const EAGER_DIGIT_CONFIDENCE: f64 = 0.5;
+const MAX_DIGIT_READINGS: usize = 64;
+/// What follows a number: `5pm`, `4th` and `3kg` are what they say.
+const NUMBER_SUFFIXES: &[&str] = &[
+    "st", "nd", "rd", "th", "am", "pm", "s", "k", "m", "g", "h", "d", "p", "x", "km", "kg", "cm", "mm", "ml",
+    "mg", "gb", "mb", "kb", "tb", "hz", "fps", "mp", "px", "pt", "min", "hr", "hrs", "yr", "yrs", "mo", "wk",
+    "ft", "in", "lb", "lbs", "oz", "ms", "sec", "secs", "mins", "kw",
+];
 const SPLIT_AUTOCORRECT_MIN_LENGTH: usize = 5;
 const SPLIT_PAIR_MIN_USES: i32 = 2;
 pub const DEFAULT_AUTOCORRECT_CONFIDENCE: f64 = 4.0;
@@ -744,6 +756,11 @@ pub struct Predictor {
     pub autocorrect_splits: bool,
     pub skip_all_caps: bool,
     pub digit_slips: bool,
+    /// The word being decided was typed at full speed, where a digit in it is
+    /// far more likely a thumb landing on the number row than a number: with
+    /// [`Self::digit_slips`], up to two digits may then be read as the
+    /// letters under them (`y97` is `you`). Set before each decision.
+    pub fast_typing: bool,
     pub learned_word_min_count: i32,
     pub stats: CorrectionStats,
     /// The fixes the user taught by hand.
@@ -821,6 +838,7 @@ impl Default for Predictor {
             autocorrect_splits: false,
             skip_all_caps: true,
             digit_slips: false,
+            fast_typing: false,
             learned_word_min_count: 1,
             stats: CorrectionStats::default(),
             memory: CorrectionMemory::default(),
@@ -2269,8 +2287,20 @@ impl Predictor {
             return Decision::default();
         }
         let digits = lower.chars().filter(char::is_ascii_digit).count();
-        if digits > 0 && (!self.digit_slips || digits > 1) {
+        if digits > 0 && !self.digit_slips_possible(lower, digits) {
             return Decision::default();
+        }
+        // Two slipped digits in a short word are two edits, past the one a
+        // walk of under five letters is allowed, so they are read directly:
+        // each digit as the letters under it.
+        if self.fast_typing && digits >= 2 {
+            if let Some(read) = self.fast_digit_reading(lower) {
+                return Decision {
+                    apply: Some(self.match_case(word, &read)),
+                    certainty: 1.0,
+                    ..Decision::default()
+                };
+            }
         }
         let insert = fuzzy::cost_insert_adjacent();
         let shadowed = known;
@@ -2283,7 +2313,16 @@ impl Predictor {
                 // Slips are the exception to one edit: any number of them
                 // plus at most one real edit is a fix in place, and a mix of
                 // the two applies only when eager (the phone's `SlipFixes`).
-                let shape = if c.slips > 0 {
+                // At full speed a word whose only changes are its digits put
+                // back is one kind of slip made once per digit.
+                let digit_fix = self.fast_typing
+                    && digits > 0
+                    && c.completed_chars == 0
+                    && c.edits as usize <= digits
+                    && digit_sub_shape(lower, &c.word, &self.proximity);
+                let shape = if digit_fix {
+                    true
+                } else if c.slips > 0 {
                     c.completed_chars == 0
                         && c.edits - c.slips <= 1
                         && (self.slip_fixes == SlipFixes::Eager || !mixes(c))
@@ -2370,7 +2409,8 @@ impl Predictor {
         } else {
             1.0
         };
-        let effective = (self.autocorrect_confidence * multiplier * timing)
+        let eager = if self.fast_typing && digits > 0 { EAGER_DIGIT_CONFIDENCE } else { 1.0 };
+        let effective = (self.autocorrect_confidence * multiplier * timing * eager)
             .clamp(MIN_AUTOCORRECT_CONFIDENCE, MAX_AUTOCORRECT_CONFIDENCE);
         let gate = effective.ln();
         let top = candidates.first();
@@ -2488,6 +2528,54 @@ impl Predictor {
             offer,
             ..Decision::default()
         }
+    }
+
+    /// Whether a word carrying `digits` digits may still be a slip on the
+    /// number row: one digit may be, two at full speed, as long as a letter
+    /// is left for the reading to stand on. Never a run of them ahead of the
+    /// word (`10am`), and never one ahead of what follows a number. The
+    /// phone's `digitSlipsPossible`.
+    fn digit_slips_possible(&self, lower: &str, digits: usize) -> bool {
+        let limit = if self.fast_typing { EAGER_DIGIT_SLIPS } else { 1 };
+        if !self.digit_slips || digits > limit || digits >= lower.chars().count() {
+            return false;
+        }
+        match lower.strip_prefix(|c: char| c.is_ascii_digit()) {
+            Some(rest) => !rest.starts_with(|c: char| c.is_ascii_digit()) && !NUMBER_SUFFIXES.contains(&rest),
+            None => true,
+        }
+    }
+
+    /// The word `lower` spells with each digit read as a letter next to it on
+    /// the number row, when one listed word clearly leads (twice the next
+    /// one's count). The phone's `fastDigitReading`.
+    fn fast_digit_reading(&self, lower: &str) -> Option<String> {
+        let mut readings = vec![String::new()];
+        for c in lower.chars() {
+            let options: Vec<char> = if c.is_ascii_digit() {
+                let near = self.proximity.neighbors_of(c as u16).iter();
+                near.filter_map(|u| char::from_u32(u32::from(*u))).filter(|c| c.is_alphabetic()).collect()
+            } else {
+                vec![c]
+            };
+            readings = readings.iter().flat_map(|head| options.iter().map(move |o| format!("{head}{o}"))).collect();
+            if readings.is_empty() || readings.len() > MAX_DIGIT_READINGS {
+                return None;
+            }
+        }
+        let mut listed: Vec<(String, i32)> = readings
+            .into_iter()
+            .filter(|r| !self.suppressed(r) && self.stats.penalty(lower, r) != Penalty::Blocked)
+            .map(|r| {
+                let n = self.dictionary_frequency_of(&r);
+                (r, n)
+            })
+            .filter(|(_, n)| *n > 0)
+            .collect();
+        listed.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
+        let next = listed.get(1).map_or(0, |(_, n)| *n);
+        let (word, n) = listed.into_iter().next()?;
+        (n >= next.saturating_mul(2)).then_some(word)
     }
 
     /// The word `lower` spells with one neighbouring pair of letters swapped
@@ -3351,6 +3439,42 @@ mod tests {
         assert_eq!("Istanbul", list_spelling(e.capitals.as_ref().unwrap(), "istanbul").unwrap());
         e.primary_language = "en".into();
         assert_eq!("Istanbul", e.suggest("Ista", &[], 3)[0]);
+    }
+
+    /// SuggestionEngineTest's fast-typing list: the words its cases aim at,
+    /// and near rivals.
+    fn fast_digits(fast: bool) -> Predictor {
+        let mut e = with(&[("you", 9000), ("yon", 300), ("typed", 2500), ("types", 2400), ("the", 9500), ("help", 3000)]);
+        e.digit_slips = true;
+        e.fast_typing = fast;
+        e.proximity = KeyProximity::qwerty(true);
+        e
+    }
+
+    #[test]
+    fn typed_fast_two_digits_are_both_slips() {
+        assert_eq!(Some("you".into()), fast_digits(true).should_autocorrect("y97"));
+        assert_eq!(None, fast_digits(true).should_autocorrect("Y97"), "a word in capitals is left alone");
+        assert_eq!(None, fast_digits(false).should_autocorrect("y97"));
+        let mut off = fast_digits(true);
+        off.digit_slips = false;
+        assert_eq!(None, off.should_autocorrect("y97"));
+        let mut hidden = fast_digits(true);
+        hidden.blacklist.insert("you".into());
+        assert_ne!(Some("you".into()), hidden.should_autocorrect("y97"));
+    }
+
+    #[test]
+    fn typed_fast_a_leading_digit_is_the_letter_under_it() {
+        assert_eq!(Some("typed".into()), fast_digits(true).should_autocorrect("5yped"));
+    }
+
+    #[test]
+    fn a_number_in_front_of_what_follows_numbers_stays() {
+        for typed in ["5pm", "4th", "10am", "3kg", "2nd", "h3l4p5", "97", "9"] {
+            assert_eq!(None, fast_digits(true).should_autocorrect(typed), "{typed}");
+            assert_eq!(None, fast_digits(false).should_autocorrect(typed), "{typed}");
+        }
     }
 
     fn swaps() -> Predictor {
