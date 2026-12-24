@@ -748,6 +748,9 @@ pub struct Predictor {
     /// unless [`Self::dictionary`] holds the word or the user added it by
     /// hand. The phone's `regionalAvoid`. Keys.
     pub regional_avoid: HashSet<String>,
+    /// Words never offered and never a correction, beside the `blacklist`:
+    /// the user's hidden-word patterns, asked with the word in small letters.
+    pub hidden: Option<WordTest>,
     /// Whether a word, as typed, is known from somewhere other than the word
     /// lists and the lexicon: a contact, an app, a word the spelling checker
     /// accepts. Such a word is never corrected, nor asked about.
@@ -855,6 +858,7 @@ impl Default for Predictor {
             blacklist: HashSet::new(),
             offensive: HashSet::new(),
             regional_avoid: HashSet::new(),
+            hidden: None,
             vouched: None,
             visible_slots: 3,
             capitals: None,
@@ -1262,11 +1266,14 @@ impl Predictor {
     }
 
     fn suppressed(&self, word: &str) -> bool {
-        if self.blacklist.is_empty() && self.offensive.is_empty() && self.regional_avoid.is_empty() {
+        if self.blacklist.is_empty() && self.offensive.is_empty() && self.regional_avoid.is_empty() && self.hidden.is_none() {
             return false;
         }
         let key = key_of(word);
-        self.blacklist.contains(&key) || self.offensive.contains(&key) || self.regionally_avoided(&key)
+        self.blacklist.contains(&key)
+            || self.offensive.contains(&key)
+            || self.regionally_avoided(&key)
+            || self.hidden.as_ref().is_some_and(|h| h(&key))
     }
 
     fn regionally_avoided(&self, key: &str) -> bool {
@@ -3792,6 +3799,19 @@ mod tests {
         e.vouched = Some(Box::new(|w| w == "Verg"));
         assert_eq!(Decision::default(), e.decide("Verg", 1.0));
         assert!(e.decide("verg", 1.0).offer.is_some());
+    }
+
+    #[test]
+    fn a_word_the_caller_hides_is_never_offered() {
+        let mut e = with(&[("world", 900), ("worldly", 80), ("words", 100)]);
+        e.lexicon.learn_word("worldwide", 9, "");
+        e.lexicon.learn_bigram("the", "world");
+        e.hidden = Some(Box::new(|w| w.starts_with("world")));
+        assert_eq!(vec!["words"], e.suggest("wor", &["the"], 5));
+        assert_eq!(None, e.should_autocorrect("wprld"));
+        assert!(e.suggest("", &["the"], 5).is_empty());
+        e.hidden = None;
+        assert_eq!(Some("world".into()), e.should_autocorrect("wprld"));
     }
 
     #[test]
