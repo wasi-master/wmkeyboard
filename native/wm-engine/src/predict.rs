@@ -90,6 +90,10 @@ const TYPO_SHADOW_MIN_RANK: usize = 50_000;
 /// long the spelling must be.
 const RARE_SPELLING_RATIO: f64 = 100.0;
 const RARE_SPELLING_MIN_LENGTH: usize = 4;
+/// How far under its last part a compound made up while typing scores, and
+/// how far over the best of those one a list holds whole is lifted.
+const COMPOUND_TAIL_DAMP: f64 = 0.5;
+const COMPOUND_FOUNDED_LEAD: f64 = 0.25;
 const MAX_COMPOUND_PARTS: usize = 4;
 pub const OFFER_MARGIN_FRACTION: f64 = 0.35;
 const PLAIN_WORD_LENGTH: f64 = 4.0;
@@ -175,6 +179,26 @@ pub enum SlipFixes {
     #[default]
     Careful,
     Eager,
+}
+
+/// Suggestions for a hyphenated word read a part at a time: what each one
+/// writes, and for those shown by their last part, that part.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct CompoundParts {
+    pub words: Vec<String>,
+    pub labels: HashMap<String, String>,
+}
+
+/// What follows `head` in `word`, letters compared without case.
+fn after_ignoring_case<'a>(head: &str, word: &'a str) -> Option<&'a str> {
+    let mut rest = word.chars();
+    for h in head.chars() {
+        let w = rest.next()?;
+        if w != h && !w.to_lowercase().eq(h.to_lowercase()) {
+            return None;
+        }
+    }
+    Some(rest.as_str())
 }
 
 /// A question about a word only the caller can answer.
@@ -1569,6 +1593,101 @@ impl Predictor {
                 .all(|p| !p.is_empty() && (self.in_dictionaries(p) || self.lexicon.contains(p)))
     }
 
+    /// Completions of the part after `lower`'s last hyphen, each put back
+    /// behind the parts in front of it. Only when every part in front is a
+    /// word, so a dash inside a code or an address completes nothing, and
+    /// corrections of the last part only when it is not a word already.
+    /// Lifted by how often the word follows the part before the hyphen:
+    /// `avez-v` is *avez-vous* long before it is *avez-ville*. The phone's
+    /// `compoundTailCandidates`.
+    fn compound_tails(&self, lower: &str, limit: usize) -> Vec<(String, f64)> {
+        let Some((front, tail)) = lower.rsplit_once('-').filter(|(f, t)| !f.is_empty() && !t.is_empty()) else {
+            return Vec::new();
+        };
+        let word = |p: &str| self.in_dictionaries(p) || self.lexicon.contains(p);
+        let parts: Vec<&str> = front.split('-').collect();
+        if parts.len() >= MAX_COMPOUND_PARTS || !parts.iter().all(|p| !p.is_empty() && word(p)) {
+            return Vec::new();
+        }
+        let before = parts.last().copied().unwrap_or_default();
+        let known = word(tail);
+        // The taps on the last part's own keys.
+        let taps = self.taps.borrow().clone();
+        let own = if taps.len() == lower.encode_utf16().count() {
+            taps[taps.len() - tail.encode_utf16().count()..].to_vec()
+        } else {
+            Vec::new()
+        };
+        self.taps.replace(own);
+        let walked = self.ranked(tail, limit);
+        self.taps.replace(taps);
+        walked
+            .into_iter()
+            .filter(|c| (c.edits == 0 || !known) && !c.word.contains(['-', ' ']))
+            .map(|c| {
+                let word = key_of(&c.word);
+                let boost = context_boost(self.context_count(before, None, &word));
+                (format!("{front}-{word}"), c.score - COMPOUND_TAIL_DAMP + boost)
+            })
+            .collect()
+    }
+
+    /// `words`, the suggestions for `typed`, read a part at a time (#413):
+    /// every made-up compound keeps the parts before the last hyphen exactly
+    /// as they were typed, its last part is cased the way the part being
+    /// typed is, and that part is its label. A word known whole
+    /// ([`Self::is_whole_compound`], or `whole`: a contact, an app), one that
+    /// changes an earlier part, an address and a phrase come back as they
+    /// are, with no label. A part that is hidden on its own is left out,
+    /// unless it is what was typed. None when `typed` has no part after a
+    /// hyphen yet, and when nothing in `words` is shown by its part. The
+    /// phone's `compoundParts`.
+    pub fn compound_parts(&self, typed: &str, words: &[String], whole: impl Fn(&str) -> bool) -> Option<CompoundParts> {
+        let cut = typed.rfind('-').filter(|cut| *cut > 0)?;
+        let (head, tail) = typed.split_at(cut + 1);
+        if tail.is_empty() {
+            return None;
+        }
+        // One letter in capitals is the start of a name or of a word in
+        // capitals, and only the rest of what was typed tells which.
+        let case_model = if tail.encode_utf16().count() == 1 && letters_all_upper(typed) { typed } else { tail };
+        let mut out = CompoundParts::default();
+        for word in words {
+            let rest = after_ignoring_case(head, word)
+                .filter(|r| !r.is_empty() && !r.contains(|c: char| c == '-' || c == '@' || c.is_whitespace()))
+                .filter(|_| !self.is_whole_compound(word) && !whole(word));
+            let Some(rest) = rest else {
+                if !out.words.contains(word) {
+                    out.words.push(word.clone());
+                }
+                continue;
+            };
+            // What was typed stays exactly that, whatever case its list has.
+            let part = if after_ignoring_case(typed, word) == Some("") {
+                tail.to_string()
+            } else {
+                let part = self.match_case(case_model, &self.display_of(&self.lowered(rest)));
+                if self.suppressed(&part) {
+                    continue;
+                }
+                part
+            };
+            let written = format!("{head}{part}");
+            if !out.words.contains(&written) {
+                out.words.push(written.clone());
+            }
+            out.labels.insert(written, part);
+        }
+        (!out.labels.is_empty()).then_some(out)
+    }
+
+    /// Whether a word list or the user's own words hold `word`, a hyphenated
+    /// one, as a whole. Its parts being words is not enough.
+    pub fn is_whole_compound(&self, word: &str) -> bool {
+        let lower = self.lowered(word);
+        self.in_dictionaries(&lower) || self.lexicon.is_established(&lower, self.learned_word_min_count)
+    }
+
     // ---- the strip ----
 
     /// A known word's nearest slips, below it on the strip (#979): up to
@@ -1671,11 +1790,38 @@ impl Predictor {
                 put(&mut merged, word, score);
             }
         }
+        // A compound typed a part at a time ("auto-sp"): the lists hold only
+        // the commonest compounds whole, so the last part is completed as a
+        // word of its own and offered behind the parts already typed.
+        let tails = self.compound_tails(&lower, limit);
+        let mut whole: Vec<String> = Vec::new();
+        if !tails.is_empty() {
+            whole.extend(
+                walked
+                    .iter()
+                    .filter(|c| c.edits == 0 && c.completed_chars > 0 && c.word.contains('-') && c.word.to_lowercase().starts_with(&lower))
+                    .map(|c| c.word.clone()),
+            );
+        }
         for c in walked {
             if c.edits > 0 && known {
                 continue;
             }
             put(&mut merged, c.word, c.score);
+        }
+        // The compounds a list holds whole go just over the best made-up one,
+        // in their own order: a made-up one scores as its last part does, and
+        // that is often one of the commonest words there are (`grands-p` is
+        // *grands-parents* before it is *grands-pour*).
+        if let Some(top) = tails.iter().map(|t| t.1).reduce(f64::max) {
+            let score = |w: &String| merged.get(w).copied().unwrap_or(f64::NEG_INFINITY);
+            whole.sort_by(|a, b| score(b).total_cmp(&score(a)));
+            for (i, word) in whole.into_iter().enumerate() {
+                put(&mut merged, word, top + COMPOUND_FOUNDED_LEAD - i as f64 * FOLLOWER_STEP);
+            }
+            for (word, score) in tails {
+                put(&mut merged, word, score);
+            }
         }
         if !known && self.autocorrect_splits {
             for (text, score) in self.split_candidates(&lower) {
@@ -3906,6 +4052,71 @@ mod tests {
         e.vouched = Some(Box::new(|w| w == "Verg"));
         assert_eq!(Decision::default(), e.decide("Verg", 1.0));
         assert!(e.decide("verg", 1.0).offer.is_some());
+    }
+
+    fn pausing() -> Predictor {
+        with(&[("auto", 400_000), ("pause", 300_000), ("paused", 200_000), ("well", 900_000), ("well-paid", 192), ("paint", 90_000)])
+    }
+
+    #[test]
+    fn a_compound_being_typed_completes_a_part_at_a_time() {
+        let mut e = pausing();
+        let strip = e.suggest("auto-pau", &[], 5);
+        assert!(strip.contains(&"auto-pause".to_string()) && strip.contains(&"auto-paused".to_string()), "{strip:?}");
+        // A list's own compound leads the ones made up.
+        assert_eq!("well-paid", e.suggest("well-pai", &[], 5)[0]);
+        // A dash inside a code completes nothing.
+        assert!(e.suggest("xq-pau", &[], 5).iter().all(|w| !w.starts_with("xq-pause")));
+        // What follows the part before the hyphen comes first.
+        let mut e = with(&[("avez", 500), ("ville", 900), ("vous", 880)]);
+        assert_eq!("avez-ville", e.suggest("avez-v", &[], 5)[0]);
+        for _ in 0..6 {
+            e.lexicon.learn_bigram("avez", "vous");
+        }
+        assert_eq!("avez-vous", e.suggest("avez-v", &[], 5)[0]);
+    }
+
+    #[test]
+    fn a_made_up_compound_is_shown_by_its_part() {
+        let e = pausing();
+        let list = |words: &[&str]| words.iter().map(|w| w.to_string()).collect::<Vec<_>>();
+        let parts = |typed: &str, words: &[&str]| e.compound_parts(typed, &list(words), |_| false);
+        let of = |typed: &str, words: &[&str]| parts(typed, words).unwrap();
+        let got = of("auto-pausx", &["auto-pause", "auto-pausx"]);
+        assert_eq!(Some(&"pause".to_string()), got.labels.get("auto-pause"));
+        assert_eq!(Some(&"pausx".to_string()), got.labels.get("auto-pausx"));
+        let got = of("well-pai", &["well-paid", "well-paint", "well-pai"]);
+        assert_eq!(None, got.labels.get("well-paid"));
+        assert_eq!(Some(&"paint".to_string()), got.labels.get("well-paint"));
+        assert_eq!(["well-paid", "well-paint", "well-pai"], got.words[..]);
+        // The parts before the last hyphen stay as typed.
+        let got = of("iOS-Pau", &["Ios-pause", "Ios-pau"]);
+        assert_eq!(["iOS-Pause", "iOS-Pau"], got.words[..]);
+        assert_eq!(Some(&"Pause".to_string()), got.labels.get("iOS-Pause"));
+        assert_eq!(["AUTO-PAUSE"], of("AUTO-P", &["AUTO-PAUSE"]).words[..]);
+        // One that changes an earlier part is shown whole.
+        let got = of("auto-pau", &["autopause", "auto pause", "auto-pause"]);
+        assert_eq!(vec!["auto-pause"], got.labels.keys().collect::<Vec<_>>());
+        assert_eq!(None, parts("auto", &["auto"]));
+        assert_eq!(None, parts("auto-", &["auto-"]));
+        assert_eq!(None, parts("-auto", &["-automatic"]));
+        assert_eq!(None, parts("auto-pau", &["autopause"]));
+        assert_eq!(None, parts("é-日", &["é"]));
+    }
+
+    #[test]
+    fn a_compound_known_whole_is_shown_whole() {
+        let mut e = pausing();
+        e.lexicon.add_by_hand("auto-pause", "");
+        let words = vec!["auto-pause".to_string()];
+        assert_eq!(None, e.compound_parts("auto-paus", &words, |_| false));
+        assert!(e.is_whole_compound("Auto-pause"));
+        let e = pausing();
+        assert_eq!(None, e.compound_parts("auto-paus", &words, |w| w == "auto-pause"));
+        let mut e = pausing();
+        e.blacklist.insert("pause".into());
+        assert_eq!(None, e.compound_parts("auto-paus", &words, |_| false), "hidden on its own");
+        assert!(e.compound_parts("auto-pause", &words, |_| false).is_some(), "but not as typed");
     }
 
     #[test]
