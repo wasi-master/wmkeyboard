@@ -101,7 +101,7 @@ const GERMAN_VERBS: &[&str] = &[
     "versuch", "war", "wär", "will", "wird", "zeig",
 ];
 
-fn base(language: &str) -> &str {
+pub(crate) fn base(language: &str) -> &str {
     language.split(['-', '_']).next().unwrap_or(language)
 }
 

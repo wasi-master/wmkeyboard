@@ -27,7 +27,9 @@ use crate::proximity::KeyProximity;
 use crate::wmdict::{self, Dict, PackedTrie};
 use crate::wmng::Pack;
 use crate::word_key;
-use crate::{accents, apostrophes, correction_memory, elisions, turkic, vietnamese};
+use crate::{
+    accents, apostrophes, correction_memory, elisions, endings, old_german, portuguese_clitics, turkic, vietnamese,
+};
 use std::cell::{OnceCell, RefCell};
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
@@ -101,6 +103,10 @@ pub const OFFER_MARGIN_FRACTION: f64 = 0.35;
 const PLAIN_WORD_LENGTH: f64 = 4.0;
 const PLAIN_WORD_SPAN: f64 = 6.0;
 const COMPLEXITY_SHAPE_WEIGHT: f64 = 0.7;
+/// How far a verb with its pronoun stands below the verb, and how many of
+/// them one word brings to the strip.
+const CLITIC_DAMP: f64 = 0.6;
+const CLITIC_MAX: usize = 6;
 /// How many times rarer a listed word that is not spelled as Vietnamese is
 /// counts on a Vietnamese strip: behind every Vietnamese reading.
 const FOREIGN_SHAPE_DAMP: f64 = 10_000.0;
@@ -1415,6 +1421,20 @@ impl Predictor {
         self.in_dictionaries(word)
             || self.lexicon.contains(word)
             || self.tone_twin(&key_of(word)).is_some_and(|twin| self.lexicon.contains(&twin))
+            || self.portuguese_enclitic(word)
+    }
+
+    /// Whether Portuguese is one of the languages being typed.
+    fn writes_portuguese(&self) -> bool {
+        self.mix_languages().into_iter().any(|l| apostrophes::base(l) == portuguese_clitics::LANGUAGE)
+    }
+
+    /// Whether `word` is a Portuguese verb with its pronoun on (cortá-lo),
+    /// which no list holds.
+    fn portuguese_enclitic(&self, word: &str) -> bool {
+        word.contains('-')
+            && self.writes_portuguese()
+            && portuguese_clitics::is_enclitic(&self.lowered(word), &|w| self.in_dictionaries(w) || self.lexicon.contains(w))
     }
 
     fn dictionary_frequency_of(&self, word: &str) -> i32 {
@@ -1462,7 +1482,43 @@ impl Predictor {
         c.dict_score - self.rank_score(&c.word) + self.dictionary_score(&c.word)
     }
 
+    /// Whether `word` must not be offered or used as a correction: withheld,
+    /// or a German spelling nothing but a counted list vouches for.
     fn suppressed(&self, word: &str) -> bool {
+        self.withheld(word) || self.outdated(word)
+    }
+
+    /// Whether `word` is an old German spelling the user has not asked for.
+    /// Having learned it is not asking: what autocorrect put in is learned
+    /// like anything else. Adding it by hand is.
+    fn outdated(&self, word: &str) -> bool {
+        if !word.contains(['ß', 'ẞ']) {
+            return false;
+        }
+        let lower = self.lowered(word);
+        self.old_german(&lower) && !self.lexicon.is_added_by_hand(&lower) && !self.is_vouched(word)
+    }
+
+    /// Whether `lower` is one of [`old_german`]'s spellings and German is what
+    /// it is written in: the language being typed, or one riding beside it
+    /// whose list is the only one to hold the word. Such a word is never
+    /// offered, and never replaced once typed. The phone's `keepsOldSpelling`.
+    pub fn old_german(&self, lower: &str) -> bool {
+        if !old_german::contains(lower) {
+            return false;
+        }
+        let german = |language: &str| apostrophes::base(language) == old_german::LANGUAGE;
+        if german(&self.primary_language) {
+            return true;
+        }
+        let holds = |list: &WordList| list.contains(lower);
+        self.secondaries.iter().any(|(l, _)| german(l))
+            && !self.secondaries.iter().any(|(l, list)| !german(l) && holds(list))
+            && !self.dictionary.iter().chain(&self.custom).any(holds)
+    }
+
+    /// [`Self::suppressed`] for a reason of the user's own or their settings.
+    fn withheld(&self, word: &str) -> bool {
         if self.blacklist.is_empty() && self.offensive.is_empty() && self.regional_avoid.is_empty() && self.hidden.is_none() {
             return false;
         }
@@ -1754,6 +1810,7 @@ impl Predictor {
             && parts
                 .iter()
                 .all(|p| !p.is_empty() && (self.in_dictionaries(p) || self.lexicon.contains(p)))
+            || self.portuguese_enclitic(lower)
     }
 
     /// Completions of the part after `lower`'s last hyphen, each put back
@@ -1848,7 +1905,9 @@ impl Predictor {
     /// one, as a whole. Its parts being words is not enough.
     pub fn is_whole_compound(&self, word: &str) -> bool {
         let lower = self.lowered(word);
-        self.in_dictionaries(&lower) || self.lexicon.is_established(&lower, self.learned_word_min_count)
+        self.in_dictionaries(&lower)
+            || self.lexicon.is_established(&lower, self.learned_word_min_count)
+            || self.portuguese_enclitic(&lower)
     }
 
     // ---- the strip ----
@@ -1951,6 +2010,19 @@ impl Predictor {
             for (word, score) in self.known_word_slips(&lower, &walked, previous) {
                 slips.push(word.to_lowercase());
                 put(&mut merged, word, score);
+            }
+        }
+        // A Portuguese verb with its pronoun on, typed in full, begun after
+        // the hyphen or typed with no hyphen at all: `cortá-l` and `cortalo`
+        // offer cortá-lo. Each scores a little below the verb it hangs on, so
+        // the verb typed alone still leads its own forms.
+        if self.writes_portuguese() {
+            let is_word = |w: &str| self.in_dictionaries(w) || self.lexicon.contains(w);
+            for reading in portuguese_clitics::readings(&lower, &is_word).into_iter().take(CLITIC_MAX) {
+                let score = self.rank_score(&reading.host);
+                if score.is_finite() {
+                    put(&mut merged, reading.word, score - CLITIC_DAMP);
+                }
             }
         }
         // A compound typed a part at a time ("auto-sp"): the lists hold only
@@ -2583,7 +2655,7 @@ impl Predictor {
             return None;
         }
         let lower = self.lowered(composing);
-        if lower.chars().count() < 2 || prev.is_empty() {
+        if lower.is_empty() || prev.is_empty() {
             return None;
         }
         if !prev.chars().all(char::is_alphabetic) || !lower.chars().all(char::is_alphabetic) {
@@ -2599,15 +2671,72 @@ impl Predictor {
                     as i32,
             )
         };
-        let joined_freq = freq(&joined);
-        if joined_freq < JOIN_MIN_FREQ {
-            return None;
+        // A lone "s" after a word is that word's plural left off before the
+        // space: "capital s" offers "capitals". "s" is no word to weigh
+        // against, so both words only have to be known.
+        if lower == "s" {
+            return (prev.chars().count() >= 2 && freq(&prev) > 0 && freq(&joined) > 0).then_some(joined);
         }
-        let rarer = freq(&prev).min(freq(&lower));
-        if joined_freq as f64 * JOIN_CONFIDENCE <= rarer as f64 {
-            return None;
+        if lower.chars().count() >= 2 {
+            let joined_freq = freq(&joined);
+            let rarer = freq(&prev).min(freq(&lower));
+            if joined_freq >= JOIN_MIN_FREQ && joined_freq as f64 * JOIN_CONFIDENCE > rarer as f64 {
+                return Some(joined);
+            }
         }
-        Some(joined)
+        self.ending_left_off(&prev, composing)
+    }
+
+    /// `prev` with `composing` back on it, when that is an ending left off
+    /// before the space ([`endings`]): `love d`, `run ing`, `Frei heit`. Only
+    /// where English, or German, is the one language being typed, `es` being
+    /// among the commonest words of Spanish; never for a capital, which is a
+    /// word's own ("Ed", "D"), nor for an ending the user added as a word.
+    /// Each list is read by its own counts. The phone's `endingLeftOff`.
+    fn ending_left_off(&self, prev: &str, composing: &str) -> Option<String> {
+        let mut lists = self.dictionary.iter().chain(&self.custom);
+        let joined = if endings::joins(composing) && self.ending_joins("en", composing) {
+            lists.find_map(|list| endings::with_ending(prev, composing, &|w| list.frequency_of(w)))?
+        } else if endings::joins_german(composing) && self.ending_joins("de", composing) {
+            // German keeps its nouns' capitals, which the lists key in small
+            // letters.
+            let joined = lists.find_map(|list| endings::with_german_ending(prev, composing, &|w| list.frequency_of(w)))?;
+            self.display_of(&joined)
+        } else {
+            return None;
+        };
+        (joined.chars().count() <= JOIN_MAX_LENGTH && !self.suppressed(&joined)).then_some(joined)
+    }
+
+    /// Whether `language` is the only one being typed and `ending` no word the
+    /// user added.
+    fn ending_joins(&self, language: &str, ending: &str) -> bool {
+        apostrophes::base(self.language_or_english()) == language
+            && self.secondaries.iter().all(|(l, _)| apostrophes::base(l) == language)
+            && !self.lexicon.is_added_by_hand(ending)
+    }
+
+    /// Whether `rest`, letters that stand right after the caret, finish
+    /// `pick` as one word: `regular` in front of `ly`. The two have to spell a
+    /// word of the lists' or of the user's own, and `rest` has to be an
+    /// ending no one writes by itself, so `in` in front of `to` stays two
+    /// words. English and German alone. The phone's `finishesWord`.
+    pub fn finishes_word(&self, pick: &str, rest: &str) -> bool {
+        let (head, ending) = (self.lowered(pick), self.lowered(rest));
+        let english = endings::finishes(&ending) && self.ending_joins("en", &ending);
+        if !english && !(endings::joins_german(&ending) && self.ending_joins("de", &ending)) {
+            return false;
+        }
+        let word = format!("{head}{ending}");
+        if head.chars().count() < 2
+            || word.chars().count() > JOIN_MAX_LENGTH
+            || !head.chars().all(char::is_alphabetic)
+            || self.suppressed(&word)
+        {
+            return false;
+        }
+        self.lexicon.is_added_by_hand(&word)
+            || self.dictionary.iter().chain(&self.custom).any(|list| endings::holds_beside(&head, &word, &|w| list.frequency_of(w)))
     }
 
     /// Missing-space readings, scored by the rarer half.
@@ -2677,6 +2806,11 @@ impl Predictor {
     pub fn decide_after(&mut self, word: &str, timing: f64, previous: Option<&str>) -> Decision {
         self.refresh();
         let lower = self.lowered(word);
+        // Whoever types *daß* writes it that way, unless they have taught a
+        // fix for it.
+        if self.old_german(&lower) {
+            return self.with_taught_fix(word, &lower, previous, Decision::default());
+        }
         if self.skip_all_caps && is_all_caps(word) {
             return Decision::default();
         }
@@ -2744,7 +2878,7 @@ impl Predictor {
             return ordinary;
         };
         let fixed = taught.fixed;
-        if fixed == lower || fixed.split(' ').any(|p| self.suppressed(p)) {
+        if fixed == lower || fixed.split(' ').any(|p| self.withheld(p)) {
             return ordinary;
         }
         if self.stats.penalty(lower, &fixed) != Penalty::None {
@@ -3920,9 +4054,9 @@ pub fn match_case_in(typed: &str, suggestion: &str, turkic: bool) -> String {
 
 // ---- English verb forms (#395), the Kotlin `Inflections` ----
 
-const MIN_STEM: usize = 3;
+pub(crate) const MIN_STEM: usize = 3;
 const VOWELS: &[u8] = b"aeiouy";
-const IRREGULAR: &[&str] = &[
+pub(crate) const IRREGULAR: &[&str] = &[
     "arise",
     "awake",
     "bear",
@@ -4066,7 +4200,7 @@ const IRREGULAR: &[&str] = &[
     "write",
 ];
 
-fn vowel(b: u8) -> bool {
+pub(crate) fn vowel(b: u8) -> bool {
     VOWELS.contains(&b)
 }
 
@@ -4104,14 +4238,14 @@ fn has_past(stem: &str, known: &dyn Fn(&str) -> bool) -> bool {
         || (!vowel(l) && known(&format!("{stem}{}ed", l as char)))
 }
 
-fn has_participle(stem: &str, known: &dyn Fn(&str) -> bool) -> bool {
+pub(crate) fn has_participle(stem: &str, known: &dyn Fn(&str) -> bool) -> bool {
     let l = last(stem);
     known(&format!("{stem}ing"))
         || (l == b'e' && known(&format!("{}ing", &stem[..stem.len() - 1])))
         || (!vowel(l) && known(&format!("{stem}{}ing", l as char)))
 }
 
-fn must_double(stem: &str) -> bool {
+pub(crate) fn must_double(stem: &str) -> bool {
     let s = stem.as_bytes();
     let k = s.len();
     if k < 3 {
@@ -4124,23 +4258,23 @@ fn must_double(stem: &str) -> bool {
     !s[..k - 2].iter().any(|c| vowel(*c))
 }
 
-fn undoubled(stem: &str) -> Option<&str> {
+pub(crate) fn undoubled(stem: &str) -> Option<&str> {
     let s = stem.as_bytes();
     let k = s.len();
     (k > MIN_STEM && s[k - 1] == s[k - 2] && !vowel(s[k - 1])).then(|| &stem[..k - 1])
 }
 
-fn ends_consonant_y(stem: &str) -> bool {
+pub(crate) fn ends_consonant_y(stem: &str) -> bool {
     let s = stem.as_bytes();
     s.len() >= 2 && s[s.len() - 1] == b'y' && !vowel(s[s.len() - 2])
 }
 
-fn drops_e(stem: &str) -> bool {
+pub(crate) fn drops_e(stem: &str) -> bool {
     let s = stem.as_bytes();
     s.len() >= 2 && s[s.len() - 1] == b'e' && !b"eoy".contains(&s[s.len() - 2])
 }
 
-fn takes_es(stem: &str) -> bool {
+pub(crate) fn takes_es(stem: &str) -> bool {
     stem.len() >= MIN_STEM
         && (matches!(last(stem), b's' | b'x' | b'z' | b'o')
             || stem.ends_with("ch")
@@ -5954,5 +6088,231 @@ mod tests {
         assert_eq!(Some("ông"), slip(&mut e, "oonh", &[], false).apply.as_deref());
         let short: Vec<(&str, i32)> = SLIP_WORDS.iter().copied().chain([("ônh", 3)]).collect();
         assert_eq!(Decision::default(), slip(&mut slip_engine(&short), "oonh", &[], false));
+    }
+
+    #[test]
+    fn a_portuguese_verb_takes_its_pronoun() {
+        let words = [("cortar", 900), ("corta", 700), ("cortam", 300), ("fazemos", 400), ("disse", 2_000), ("lo", 50)];
+        let mut e = Predictor { primary_language: "pt_BR".into(), english_sources: false, ..with(&words) };
+        for word in ["cortá-lo", "Cortar-se", "fazemo-lo", "disse-lhe"] {
+            assert!(e.is_known_word(word) && e.is_whole_compound(word), "{word}");
+            assert_eq!(None, e.should_autocorrect(word), "{word}");
+        }
+        assert!(!e.is_known_word("cortar-lo"));
+        for (typed, word) in [("cortá-l", "cortá-lo"), ("cortar-", "cortar-se"), ("cortalo", "cortá-lo"), ("Cortarse", "Cortar-se")] {
+            let strip = e.suggest(typed, &[], 8);
+            assert!(strip.iter().any(|w| w == word), "{typed}: {strip:?}");
+        }
+        assert_eq!("cortar", e.suggest("cortar", &[], 8)[0]);
+        e.primary_language = "es".into();
+        assert!(!e.is_known_word("cortá-lo"));
+        assert!(!e.suggest("cortalo", &[], 8).contains(&"cortá-lo".into()));
+    }
+
+    fn german(words: &[(&str, i32)]) -> Predictor {
+        Predictor { primary_language: "de".into(), english_sources: false, ..with(words) }
+    }
+
+    #[test]
+    fn an_old_german_spelling_is_never_offered_and_stands_once_typed() {
+        let all: Vec<&str> = old_german::WORDS.split_whitespace().collect();
+        let modern: Vec<String> = all.iter().map(|w| w.replace('ß', "ss")).collect();
+        let mut listed: Vec<(&str, i32)> = modern.iter().map(|w| (w.as_str(), 1_000_000)).collect();
+        listed.extend(all.iter().map(|w| (*w, 5_000)));
+        let mut e = german(&listed);
+        for word in &all {
+            let begun: String = word.chars().take(word.chars().count() - 1).collect();
+            let strip = e.suggest(&begun, &[], 5);
+            assert!(!strip.iter().any(|w| w.to_lowercase() == *word), "{word} in {strip:?}");
+            assert_eq!(Decision::default(), e.decide(word, 1.0), "{word}");
+        }
+        assert_eq!(Decision::default(), german(&[("mißbrauch", 100_000)]).decide("mißbrauvh", 1.0));
+        for _ in 0..3 {
+            e.lexicon.learn_bigram("ich", "muß");
+            e.lexicon.learn_bigram("ich", "muss");
+        }
+        assert_eq!(["muss"], e.suggest("", &["ich"], 5)[..]);
+    }
+
+    #[test]
+    fn an_old_german_spelling_the_user_asked_for_is_offered() {
+        let mut e = german(&[("daß", 100), ("das", 100)]);
+        // Autocorrect's own words are learned too, so that is not asking.
+        e.lexicon.learn_word("daß", 20, "de");
+        assert!(!e.suggest("da", &[], 5).contains(&"daß".into()));
+        e.lexicon.add_by_hand("daß", "de");
+        assert!(e.suggest("da", &[], 5).contains(&"daß".into()));
+
+        let mut e = german(&[("das", 100)]);
+        for _ in 0..2 {
+            e.memory.teach("dss", "daß", "qwertz", correction_memory::Kind::PairOnly);
+        }
+        assert_eq!(Some("daß".into()), e.should_autocorrect("dss"));
+    }
+
+    #[test]
+    fn an_old_german_spelling_is_german_only() {
+        let words = [("muß", 100)];
+        let mut e = german(&words);
+        e.primary_language = "nl".into();
+        assert!(!e.old_german("muß"));
+        // Beside a language that does not have the word, German is what it is.
+        let mut e = german(&[("moet", 100)]);
+        e.primary_language = "nl".into();
+        e.secondaries.push(("de".into(), WordList::of(&words)));
+        assert!(e.old_german("muß"));
+        // Beside one that does, it is that language's word.
+        e.dictionary = Some(WordList::of(&words));
+        assert!(!e.old_german("muß"));
+    }
+
+    /// JoinEndingTest's engine: a few verbs and `more`.
+    fn joiner(more: &[(&str, i32)]) -> Predictor {
+        let mut words = vec![
+            ("love", 6_547), ("loved", 4_340), ("loving", 2_000), ("box", 4_063), ("boxes", 2_396), ("capital", 1_500),
+            ("capitals", 60),
+        ];
+        words.extend(more);
+        Predictor { primary_language: "en".into(), ..with(&words) }
+    }
+
+    #[track_caller]
+    fn assert_joins(e: &Predictor, cases: &[(&str, &str, Option<&str>)]) {
+        for (stem, ending, joined) in cases {
+            assert_eq!(*joined, e.join_candidate(Some(stem), ending).as_deref(), "{stem} {ending}");
+        }
+    }
+
+    #[test]
+    fn a_past_joins_only_as_the_verbs_own() {
+        let e = joiner(&[
+            ("she", 7_723), ("shed", 2_317), ("see", 7_290), ("seed", 1_799), ("seeing", 3_000), ("fee", 1_900),
+            ("feed", 2_900), ("feeing", 100), ("we", 8_588), ("wed", 700), ("wing", 1_700), ("name", 5_962), ("named", 3_692),
+        ]);
+        assert_joins(&e, &[
+            ("love", "d", Some("loved")), ("Love", "d", Some("loved")), ("she", "d", None), ("see", "d", None),
+            ("fee", "d", None), ("we", "d", None),
+            // Nothing here says *name* is a verb.
+            ("name", "d", None), ("love", "r", None), ("love", "D", None), ("capital", "s", Some("capitals")),
+        ]);
+        // Too rare for the general rule, so the ending's own decides.
+        let e = joiner(&[
+            ("walk", 40), ("walked", 30), ("walking", 30), ("car", 40), ("care", 45), ("cared", 30), ("caring", 30),
+            ("carring", 30), ("bite", 40), ("bit", 40), ("bited", 30), ("biting", 30), ("begin", 40), ("begined", 30),
+            ("beginning", 30), ("stop", 40), ("stoped", 30), ("stopping", 30), ("breath", 40), ("breathe", 45),
+            ("breathed", 30), ("breathing", 30),
+        ]);
+        assert_joins(&e, &[
+            ("walk", "ed", Some("walked")), ("car", "ed", None), ("bit", "ed", None), ("begin", "ed", None),
+            ("stop", "ed", None), ("breath", "ed", None),
+        ]);
+        // A full list's stray counts prove nothing.
+        let e = joiner(&[
+            ("the", 28_787_591), ("want", 200_000), ("wanted", 40_000), ("wanting", 2_000), ("wante", 20), ("cree", 900),
+            ("creed", 5_000), ("creeing", 2), ("ed", 26_011), ("boss", 100_000), ("bosses", 20), ("es", 5_269),
+            ("watch", 150_000), ("watches", 6_000), ("hat", 40_000), ("hate", 300_000), ("hates", 25_000), ("cloth", 5_000),
+            ("clothes", 90_000), ("eggs", 30_000), ("eggses", 200), ("ing", 1_834), ("ly", 760), ("yodel", 900),
+            ("yodeled", 300), ("yodeling", 500), ("regular", 21_961), ("regularly", 3_674), ("meek", 900), ("meekly", 200),
+        ]);
+        assert_joins(&e, &[
+            ("want", "ed", Some("wanted")), ("cree", "d", None), ("boss", "es", None), ("watch", "es", Some("watches")),
+            ("hat", "es", None), ("cloth", "es", None), ("eggs", "es", None), ("want", "ing", Some("wanting")),
+            ("yodel", "ing", None), ("regular", "ly", Some("regularly")), ("meek", "ly", None),
+        ]);
+    }
+
+    #[test]
+    fn ing_and_ly_join_spelled_the_way_english_spells_them() {
+        let e = joiner(&[
+            ("run", 45), ("running", 40), ("hope", 45), ("hoped", 40), ("hoping", 40), ("stop", 45), ("stopped", 40),
+            ("stopping", 40), ("begin", 45), ("beginning", 40), ("begining", 2), ("visit", 45), ("visited", 40),
+            ("visiting", 40), ("visitting", 2), ("quit", 45), ("quitting", 40), ("die", 45), ("died", 40), ("dying", 40),
+            ("try", 45), ("tried", 40), ("trying", 40), ("see", 45), ("seeing", 40), ("agree", 45), ("agreed", 40),
+            ("agreeing", 40),
+        ]);
+        assert_joins(&e, &[
+            ("love", "ing", Some("loving")), ("run", "ing", Some("running")), ("hope", "ing", Some("hoping")),
+            ("stop", "ing", Some("stopping")), ("begin", "ing", Some("beginning")), ("visit", "ing", Some("visiting")),
+            ("quit", "ing", Some("quitting")), ("die", "ing", Some("dying")), ("try", "ing", Some("trying")),
+            ("see", "ing", Some("seeing")), ("agree", "ing", Some("agreeing")), ("capital", "ing", None),
+            ("love", "ING", None),
+        ]);
+        let e = joiner(&[
+            ("hop", 45), ("hopped", 40), ("hopping", 40), ("hoping", 45), ("bath", 45), ("bathed", 40), ("bathing", 40),
+            ("bathe", 40), ("but", 45), ("butt", 40), ("butted", 40), ("butting", 40), ("caste", 20), ("casted", 20),
+            ("cast", 45), ("casting", 40), ("tripp", 10), ("trip", 45), ("tripped", 40), ("tripping", 40), ("carrie", 20),
+            ("carried", 40), ("carry", 45), ("carrying", 40), ("the", 45), ("thing", 45), ("morn", 20), ("morning", 45),
+            ("her", 45), ("herring", 20),
+        ]);
+        for stem in ["hop", "bath", "but", "caste", "tripp", "carrie", "the", "morn", "her"] {
+            assert_joins(&e, &[(stem, "ing", None)]);
+        }
+        let forms = [
+            ("regular", "regularly"), ("happy", "happily"), ("nice", "nicely"), ("possible", "possibly"),
+            ("gentle", "gently"), ("basic", "basically"), ("public", "publicly"), ("true", "truly"), ("full", "fully"),
+            ("shy", "shyly"), ("usual", "usually"), ("sad", "sadly"),
+        ];
+        let mut words: Vec<(&str, i32)> = forms.iter().flat_map(|(stem, form)| [(*stem, 45), (*form, 40)]).collect();
+        words.extend([("publically", 2), ("shily", 2)]);
+        for (stem, form) in forms {
+            assert_joins(&joiner(&words), &[(stem, "ly", Some(form))]);
+        }
+        let e = joiner(&[
+            ("ear", 45), ("early", 45), ("app", 45), ("apple", 45), ("apply", 40), ("comp", 10), ("comply", 40), ("rep", 45),
+            ("reply", 40), ("assemble", 40), ("assembly", 40), ("supple", 20), ("supply", 40), ("bull", 45), ("bully", 40),
+            ("shel", 5), ("shell", 45), ("shelly", 40), ("medic", 30), ("medical", 45), ("medically", 30), ("night", 45),
+            ("nightly", 40),
+        ]);
+        for stem in ["ear", "app", "apple", "comp", "rep", "assemble", "supple", "bull", "shel", "medic", "night"] {
+            assert_joins(&e, &[(stem, "ly", None)]);
+        }
+        assert_joins(&e, &[("medical", "ly", Some("medically"))]);
+    }
+
+    #[test]
+    fn an_ending_joins_only_in_its_own_language() {
+        for other in ["es", "de", "fr"] {
+            let mut e = joiner(&[]);
+            e.secondaries.push((other.into(), WordList::of::<&str>(&[])));
+            assert_joins(&e, &[("love", "d", None), ("love", "ing", None), ("capital", "s", Some("capitals"))]);
+        }
+        let mut e = joiner(&[]);
+        e.lexicon.learn_word("d", 5, "");
+        assert_joins(&e, &[("love", "d", Some("loved"))]);
+        e.lexicon.add_by_hand("d", "");
+        e.blacklist.insert("loving".into());
+        assert_joins(&e, &[("love", "d", None), ("love", "ing", None)]);
+
+        let mut e = german(&[("frei", 40), ("freiheit", 30), ("haus", 40), ("hausbar", 5)]);
+        // Bit 0 is the first letter.
+        e.capitals = Dict::open(wmdict::write(&PackedTrie::of(&[("freiheit", 1)])));
+        assert_joins(&e, &[("Frei", "heit", Some("Freiheit")), ("frei", "Heit", None), ("haus", "bar", None)]);
+        e.primary_language = "nl".into();
+        assert_joins(&e, &[("Frei", "heit", None)]);
+    }
+
+    #[test]
+    fn an_ending_already_there_finishes_a_picked_word() {
+        let words = [
+            ("regular", 3_009), ("regularly", 1_268), ("in", 8_669), ("to", 9_493), ("into", 7_000), ("the", 9_771),
+            ("therapist", 2_100), ("a", 9_331), ("bout", 2_202), ("about", 8_500), ("help", 7_000), ("helpless", 1_500),
+        ];
+        let mut e = joiner(&words);
+        for (pick, rest) in [("regular", "ly"), ("Regular", "LY"), ("love", "d")] {
+            assert!(e.finishes_word(pick, rest), "{pick}{rest}");
+        }
+        for (pick, rest) in
+            [("in", "to"), ("the", "rapist"), ("a", "bout"), ("help", "less"), ("box", "ly"), ("as regular", "ly"), ("", "")]
+        {
+            assert!(!e.finishes_word(pick, rest), "{pick}{rest}");
+        }
+        // A full list's stray count next to a very common word is no word.
+        assert!(!joiner(&[("that", 10_203_742), ("thats", 900)]).finishes_word("that", "s"));
+        e.lexicon.add_by_hand("boxly", "");
+        assert!(e.finishes_word("box", "ly"));
+        e.blacklist.insert("regularly".into());
+        assert!(!e.finishes_word("regular", "ly"));
+        e.primary_language = "de".into();
+        assert!(!e.finishes_word("love", "d"));
     }
 }
