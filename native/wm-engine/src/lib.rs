@@ -24,6 +24,10 @@
 //!   editing, and the romanizers [`bengali_romanizer`],
 //!   [`devanagari_romanizer`] and [`urdu_romanizer`].
 //!
+//! - [`borno`]: Borno Phonetic, Bangla's other phonetic keymap; [`wylie`]:
+//!   Extended Wylie into Tibetan; [`regex_rules`]: jquery.ime's methods, run
+//!   from their own rule files.
+//!
 //! - [`bijoy`]: Unicode Bengali to the Bijoy ANSI font encodings, with the
 //!   generated [`bijoy_tables`]; [`khipro_romanizer`]: Khipro run backwards;
 //!   [`phonetic_key_map`]: the key maps the settings pages draw.
@@ -94,6 +98,7 @@ pub mod bengali_index;
 pub mod bengali_romanizer;
 pub mod bijoy;
 pub mod bijoy_tables;
+pub mod borno;
 pub mod broken_words;
 pub mod cjk;
 pub mod completer;
@@ -142,6 +147,7 @@ pub mod predict;
 pub mod proximity;
 pub mod punct;
 pub mod punjabi;
+pub mod regex_rules;
 pub mod rerank;
 pub mod sanskrit;
 pub mod script_clusters;
@@ -166,5 +172,6 @@ pub mod wmdict;
 pub mod word_key;
 pub mod wmng;
 pub mod wordlist;
+pub mod wylie;
 pub mod zawgyi;
 pub mod zawgyi_rules;
