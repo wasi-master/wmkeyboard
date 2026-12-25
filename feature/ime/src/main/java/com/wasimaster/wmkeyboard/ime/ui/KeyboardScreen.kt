@@ -2828,8 +2828,12 @@ private fun DockedKeyboardFrame(
     // padding between them, so the column runs through unbroken.
     val gapBridgePx = with(density) { SplitGapBridge.toPx() }
     val view = LocalView.current
-    val gapCutout = remember(gapSeeThrough, gapBridgePx, view) {
-        if (gapSeeThrough) SplitGapCutout(gapBridgePx, host = view) else null
+    val gapFoot = BoardFoot(
+        paddingPx = with(density) { (KeyRowsPadVertical + boardBottomRoom).toPx() },
+        navigationPx = navigationBarInsets().getBottom(density).toFloat(),
+    )
+    val gapCutout = remember(gapSeeThrough, gapBridgePx, view, gapFoot) {
+        if (gapSeeThrough) SplitGapCutout(gapBridgePx, host = view, foot = gapFoot) else null
     }
     val gapHoles = remember(gapCutout) { Modifier.splitGapHoles(gapCutout) }
     SplitGapReporter(gapCutout)

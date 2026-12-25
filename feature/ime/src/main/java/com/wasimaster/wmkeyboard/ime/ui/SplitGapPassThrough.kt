@@ -68,6 +68,8 @@ internal class SplitGapCutout(
      */
     private val bridgePx: Float = 0f,
     override val host: Any? = null,
+    /** What is under the last row's keys, for the holes to run down through; null keeps them to the rows. */
+    private val foot: BoardFoot? = null,
 ) : DrawnShift {
     /** Each spacer's hole in window pixels, keyed by the spacer. */
     val gaps = mutableStateMapOf<Any, Rect>()
@@ -77,6 +79,14 @@ internal class SplitGapCutout(
 
     /** Where the board's top-left corner sits in the window, so a hole can be drawn in board space. */
     override var boardOrigin by mutableStateOf(Offset.Zero)
+
+    /** The board's bottom edge in the window. */
+    private var boardBottom by mutableStateOf(Float.NaN)
+
+    fun putBoard(origin: Offset, height: Int) {
+        boardOrigin = origin
+        boardBottom = origin.y + height
+    }
 
     fun put(key: Any, rect: Rect) {
         if (gaps[key] != rect) gaps[key] = rect
@@ -146,7 +156,20 @@ internal class SplitGapCutout(
     }
 
     /** Every hole in the board: the key rows' and the bar rows'. */
-    fun holes(): List<Rect> = gaps.values + bands.values.mapNotNull(::barHole)
+    fun holes(): List<Rect> = (gaps.values + bands.values.mapNotNull(::barHole)).map(::toFoot)
+
+    /**
+     * [hole], run down through the board's padding when it is in the last row,
+     * so no strip of board is left across the bottom of the gap. A last row
+     * whose spacebar bridges the gap has no hole, and the one over it ends a
+     * whole row too high to be taken for it.
+     */
+    private fun toFoot(hole: Rect): Rect {
+        if (foot == null || boardBottom.isNaN()) return hole
+        val floor = boardBottom - foot.navigationPx
+        val below = floor - hole.bottom
+        return if (below > 0f && below <= foot.paddingPx + FootSlackPx) hole.copy(bottom = floor) else hole
+    }
 
     /**
      * The right halves of the split bar rows, where a touch has to be moved
@@ -161,6 +184,16 @@ internal class SplitGapCutout(
         )
     }
 }
+
+/**
+ * What a docked board has under its last row, in pixels: [paddingPx] of its
+ * own, and the navigation bar's [navigationPx] under that, which is painted
+ * across the gap as it is across the keys.
+ */
+internal data class BoardFoot(val paddingPx: Float, val navigationPx: Float)
+
+/** Rounding between the rows' weights and the board's own edge. */
+private const val FootSlackPx = 4f
 
 /**
  * The right half of a split bar row, in window pixels, and how far a touch
@@ -302,7 +335,7 @@ internal fun Modifier.splitGapHoles(cutout: SplitGapCutout?): Modifier =
         this
     } else {
         this
-            .onGloballyPositioned { cutout.boardOrigin = it.positionInWindow() }
+            .onGloballyPositioned { cutout.putBoard(it.positionInWindow(), it.size.height) }
             .drawWithContent {
                 val holes = cutout.holes()
                 if (holes.isEmpty()) {

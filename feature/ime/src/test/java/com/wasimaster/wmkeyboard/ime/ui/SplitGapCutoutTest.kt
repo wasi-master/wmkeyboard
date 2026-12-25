@@ -23,6 +23,16 @@ class SplitGapCutoutTest {
         assertEquals(IntOffset(100, 0), cutout.shiftAt(299f, 20f))
     }
 
+    /** The last row's hole runs down to the navigation bar; the row above a whole spacebar does not. */
+    @Test fun theLastRowsHoleReachesTheFootOfTheBoard() {
+        val cutout = SplitGapCutout(foot = BoardFoot(paddingPx = 20f, navigationPx = 30f))
+        cutout.put("last", Rect(150f, 40f, 250f, 100f))
+        cutout.putBoard(Offset.Zero, 150)
+        assertEquals(120f, cutout.holes().single().bottom)
+        cutout.putBoard(Offset.Zero, 210)
+        assertEquals(100f, cutout.holes().single().bottom)
+    }
+
     @Test fun nothingElseIsMoved() {
         val cutout = cutout()
         // The keys, and what stands beside the bar.
