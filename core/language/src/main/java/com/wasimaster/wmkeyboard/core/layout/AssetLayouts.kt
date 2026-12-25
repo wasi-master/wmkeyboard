@@ -1117,33 +1117,8 @@ object AssetLayouts {
     )
 
     @Volatile private var assets: AssetManager? = null
-    @Volatile private var entries: List<Entry> = emptyList()
-
-    /**
-     * [entries] sorted by id, for [byIdOf]'s binary search. A map from id to
-     * entry was a 32-byte node per layout over 3,795 layouts, about 150 KB
-     * with its table, held for the life of the process to answer what twelve
-     * comparisons answer from one 15 KB array of the same entries.
-     */
-    @Volatile private var entriesById: Array<Entry> = emptyArray()
+    @Volatile private var lines = LayoutIndex(ByteArray(0))
     @Volatile private var loaded = false
-
-    /** [id]'s index entry, named or not; null when the index does not list it. */
-    private fun byIdOf(id: String): Entry? {
-        val sorted = entriesById
-        var low = 0
-        var high = sorted.size - 1
-        while (low <= high) {
-            val mid = (low + high) ushr 1
-            val cmp = sorted[mid].id.compareTo(id)
-            when {
-                cmp < 0 -> low = mid + 1
-                cmp > 0 -> high = mid - 1
-                else -> return sorted[mid]
-            }
-        }
-        return null
-    }
 
     /** A parsed layout and what holding on to it is estimated to cost. */
     private class Parsed(val spec: LayoutSpec, val weightBytes: Long)
@@ -1208,21 +1183,28 @@ object AssetLayouts {
     var generation: Int = 0
         private set
 
-    /** Every shipped asset layout, in file order, as the index names it. Empty before [load]. */
-    val index: List<Entry> get() = entries
+    /**
+     * Every shipped asset layout, in file order, as the index names it. Empty
+     * before [load]. Built afresh on each read, all four thousand entries of
+     * it, so keep the answer rather than asking again.
+     */
+    val index: List<Entry> get() = lines.entries()
 
     /** Whether [id] names a shipped asset layout. No parse. */
-    fun isShipped(id: String): Boolean = byIdOf(id) != null
+    fun isShipped(id: String): Boolean = lines.find(id) >= 0
+
+    /** Where [id] sits in [index], or -1 when no shipped asset layout has that id. No parse. */
+    fun positionOf(id: String): Int = lines.positionOf(id)
 
     /** [id]'s index entry, when the index was read and names it. No parse. */
-    fun entry(id: String): Entry? = byIdOf(id)?.takeIf { it.name.isNotEmpty() }
+    fun entry(id: String): Entry? = lines.entry(id)?.takeIf { it.name.isNotEmpty() }
 
     /**
      * [id]'s display name, from the index — no parse, unless the index was
      * missing. Null for an id this build does not ship.
      */
     fun nameOf(id: String): String? {
-        val entry = byIdOf(id) ?: return null
+        val entry = lines.entry(id) ?: return null
         return entry.name.ifEmpty { byId(id)?.name.orEmpty() }
     }
 
@@ -1235,9 +1217,10 @@ object AssetLayouts {
      * frame warm the ones they will need off the main thread ([warm]).
      */
     fun byId(id: String): LayoutSpec? {
-        val entry = byIdOf(id) ?: return null
+        if (!isShipped(id)) return null
         synchronized(parsed) { parsed[id] }?.let { return it.spec }
         val manager = assets ?: return null
+        val entry = lines.entry(id) ?: return null
         val loaded = runCatching {
             val stem = id.removePrefix(ID_PREFIX)
             val text = KeymanLayoutPack.read(stem, SUFFIX)
@@ -1329,41 +1312,14 @@ object AssetLayouts {
         // The typing-rule sets the layouts name: one folder listing, the
         // files themselves read when a layout first asks for one.
         SequenceRuleSets.load(assets)
-        // One instance of each repeated field: 3,795 layouts name 1,556
-        // languages, their 862 Keyman bindings 8 versions, and each line split
-        // into strings of its own held its own copy of both, about 75 KB of
-        // duplicates for the life of the process.
-        val shared = HashMap<String, String>()
-        fun share(value: String): String = shared.getOrPut(value) { value }
-        val fromIndex = runCatching {
-            assets.open(INDEX).bufferedReader().useLines { lines ->
-                lines.mapNotNull { line ->
-                    val parts = line.split('\t')
-                    if (parts.size < 3 || parts[0].isEmpty()) {
-                        null
-                    } else {
-                        val keyman = parts.getOrNull(3)?.takeIf { it.isNotEmpty() }
-                            ?.let { KeymanBinding(it, share(parts.getOrNull(4).orEmpty())) }
-                        Entry(parts[0], parts[1], share(parts[2]), keyman, desktop = parts.getOrNull(5) == "1")
-                    }
-                }.toList()
-            }
-        }.getOrNull()
-        val loadedEntries = fromIndex ?: runCatching { assets.list(DIR)?.asList() }.getOrNull().orEmpty()
-            .filter { it.endsWith(SUFFIX) }
-            .sorted()
-            .map { name ->
-                val id = ID_PREFIX + name.removeSuffix(SUFFIX)
-                Entry(id, "", "")
-            }
-        // Sorted copy before list, as readers of each expect the other to be
-        // there. Sorted here rather than trusted to the index's order: the
-        // folder listing above sorts by file name, which is not id order
-        // (`a-b.wmlayout.json` sorts before `a.wmlayout.json`). A repeated id
-        // keeps its last entry, as the map this replaces did; the build writes
-        // each id once.
-        entriesById = loadedEntries.asReversed().distinctBy { it.id }.sortedBy { it.id }.toTypedArray()
-        entries = loadedEntries
+        lines = runCatching { LayoutIndex(assets.open(INDEX).use { it.readBytes() }) }.getOrNull()
+            // The folder's names in the index's own form, a line each with
+            // the name and the language left empty.
+            ?: runCatching { assets.list(DIR)?.asList() }.getOrNull().orEmpty()
+                .filter { it.endsWith(SUFFIX) }
+                .sorted()
+                .joinToString("") { "$ID_PREFIX${it.removeSuffix(SUFFIX)}\t\t\n" }
+                .let { LayoutIndex(it.encodeToByteArray()) }
         generation++
         loaded = true
     }
@@ -1374,7 +1330,7 @@ object AssetLayouts {
     /**
      * The build-generated index: `id<TAB>name<TAB>langId<TAB>keymanId<TAB>keymanVersion<TAB>desktop`
      * per line, the Keyman pair empty for a layout with no Keyman rules and
-     * `desktop` either `1` or empty.
+     * `desktop` either `1` or empty. [LayoutIndex] reads it.
      */
     private const val INDEX = "layouts-index.tsv"
 

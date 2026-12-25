@@ -2528,14 +2528,14 @@ object GboardLanguages {
      * Keyboards for a language the app already carries, one language a line:
      * its id, a tab, then its layouts. A table rather than a mapOf so the
      * keyboard's process pays for one string and a short loop at startup, not
-     * an initializer ART refuses to compile.
+     * an initializer ART refuses to compile. Built on every read:
+     * [LanguageRegistry] joins it on once and nothing else needs it.
      */
-    val extraLayoutIds: Map<String, List<String>> by lazy {
-        EXTRA_TABLE.lineSequence().filter { it.isNotEmpty() }.associate { line ->
+    val extraLayoutIds: Map<String, List<String>>
+        get() = EXTRA_TABLE.lineSequence().filter { it.isNotEmpty() }.associate { line ->
             val fields = line.split('\t')
             fields[0] to fields.drop(1)
         }
-    }
 
     private const val EXTRA_TABLE: String =
         "ab\tasset_gb_ab_abkhaz\n" +

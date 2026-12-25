@@ -9,8 +9,9 @@ package com.wasimaster.wmkeyboard.core.script
  */
 object HandwritingLanguages {
 
-    private val ids: Set<String> by lazy {
-        (
+    /** Built on every read: [LanguageRegistry] asks once for each half of its list. */
+    val ids: Set<String>
+        get() = (
         "aa ab abs ace ady af am an anp anw ar as av awa az ba bah bal bar bcq be ber bew bfy bfz bg bgc bgx " +
         "bgz bhb bho bi bjj bjn bn bo bom brx bs bto btz bua bzc ca ce ceb cgg ch cjk ckb co cps crs cs cv cy " +
         "cyo da dar de dnj doi drs drt dsb el en eo es et eu ext fa fan fi fj fo fr fy ga gax gay gbm gcr gd " +
@@ -23,9 +24,7 @@ object HandwritingLanguages {
         "sxu ta tab tdx te tet tg th ti tk tl tn tpi tr trf ts tsg tt tum tuv tyv udm ug uk ur uz vel vep vi " +
         "vkt wa wbr wry xal xh xmm xnr ymm yue za zu zyj"
         ).split(' ').toHashSet()
-    }
 
-    /** The pad of the language [languageId], or nothing. */
-    fun layoutIds(languageId: String): List<String> =
-        if (languageId in ids) listOf("asset_hw_$languageId") else emptyList()
+    /** The pad of the language [languageId], one of [ids]. */
+    fun layoutId(languageId: String): String = "asset_hw_$languageId"
 }

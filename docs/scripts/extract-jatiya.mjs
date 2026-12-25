@@ -18,11 +18,11 @@ const OUT = join(OUT_DIR, 'bn_jatiya.wmlayout.json');
 const src = readFileSync(KT, 'utf8');
 
 // The display name from the JATIYA LayoutSpec.
-const specBlock = src.slice(src.indexOf('val JATIYA = LayoutSpec('));
+const specBlock = src.slice(src.indexOf('val JATIYA: LayoutSpec by lazy {'));
 const name = specBlock.match(/name = "([^"]+)"/)[1];
 
 // The rows block: from `private val jatiyaRows` to the closing top-level `)`.
-const start = src.indexOf('private val jatiyaRows = listOf(');
+const start = src.indexOf('private fun jatiyaRows() = listOf(');
 const end = src.indexOf('\n)', start);
 const block = src.slice(start, end);
 

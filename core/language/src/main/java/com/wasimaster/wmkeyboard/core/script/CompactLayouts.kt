@@ -7,7 +7,8 @@ package com.wasimaster.wmkeyboard.core.script
  */
 internal object CompactLayouts {
 
-    val extraLayoutIds: Map<String, List<String>> = mapOf(
+    /** Built on every read: [LanguageRegistry] joins it on once and nothing else needs it. */
+    val extraLayoutIds: Map<String, List<String>> get() = mapOf(
         "ace" to listOf("asset_ace_compact_qwerty"),
         "af" to listOf("asset_af_compact_qwerty"),
         "afh" to listOf("asset_afh_compact_qwerty"),

@@ -3883,7 +3883,7 @@ object LanguageRegistry {
      * say, that the user cannot reach.
      */
     private val handWrittenAll: List<LanguageDef> =
-        (handWritten + handWrittenMore + CorpusLanguages.all).map(::withOtherTables)
+        OtherTables().let { tables -> (handWritten + handWrittenMore + CorpusLanguages.all).map(tables::joinedTo) }
 
     /**
      * The generated half: the Keyman languages, then the ones only Gboard has,
@@ -3896,17 +3896,35 @@ object LanguageRegistry {
      */
     private val generatedAll: List<LanguageDef> by lazy {
         val viewer = ContestedRegionNames.viewerRegion()
+        val tables = OtherTables()
         (KeymanLanguages.all + GboardLanguages.all + SamsungLanguages.all + RomanizedLanguages.all)
-            .map { withOtherTables(ContestedRegionNames.forViewer(it, viewer)) }
+            .map { tables.joinedTo(ContestedRegionNames.forViewer(it, viewer)) }
     }
 
-    /** [lang] with the layouts the tables of layouts by language give it. */
-    private fun withOtherTables(lang: LanguageDef): LanguageDef {
-        val extra = KeymanLanguages.extraLayoutIds[lang.id].orEmpty() + GboardLanguages.extraLayoutIds[lang.id].orEmpty() +
-            SamsungExtraLayouts.byLanguage[lang.id].orEmpty() + RomanizedLanguages.extraLayoutIds[lang.id].orEmpty() +
-            PortedLayouts.extraLayoutIds[lang.id].orEmpty() + GridLayouts.extraLayoutIds[lang.id].orEmpty() +
-            CompactLayouts.extraLayoutIds[lang.id].orEmpty() + HandwritingLanguages.layoutIds(lang.id)
-        return if (extra.isEmpty()) lang else lang.copy(layoutIds = lang.layoutIds + extra)
+    /**
+     * The tables of layouts by language, for as long as a half of the registry
+     * takes to join them on. Each is built when it is read, so one of these is
+     * made per half and let go with it. Held by their objects instead, they
+     * were 100 KB kept for the life of the process and never read again.
+     */
+    private class OtherTables {
+        private val tables: List<Map<String, List<String>>> = listOf(
+            KeymanLanguages.extraLayoutIds,
+            GboardLanguages.extraLayoutIds,
+            SamsungExtraLayouts.byLanguage,
+            RomanizedLanguages.extraLayoutIds,
+            PortedLayouts.extraLayoutIds,
+            GridLayouts.extraLayoutIds,
+            CompactLayouts.extraLayoutIds,
+        )
+        private val handwriting = HandwritingLanguages.ids
+
+        /** [lang] with the layouts these tables give it, in the tables' order. */
+        fun joinedTo(lang: LanguageDef): LanguageDef {
+            val extra = tables.flatMap { it[lang.id].orEmpty() } +
+                if (lang.id in handwriting) listOf(HandwritingLanguages.layoutId(lang.id)) else emptyList()
+            return if (extra.isEmpty()) lang else lang.copy(layoutIds = lang.layoutIds + extra)
+        }
     }
 
     val all: List<LanguageDef> by lazy { handWrittenAll + generatedAll }

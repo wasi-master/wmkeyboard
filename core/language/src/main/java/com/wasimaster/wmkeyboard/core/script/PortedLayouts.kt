@@ -12,7 +12,8 @@ import com.wasimaster.wmkeyboard.core.layout.AssetLayouts
  */
 internal object PortedLayouts {
 
-    val extraLayoutIds: Map<String, List<String>> = mapOf(
+    /** Built on every read: [LanguageRegistry] joins it on once and nothing else needs it. */
+    val extraLayoutIds: Map<String, List<String>> get() = mapOf(
         // smc/Indic-Keyboard's phonetic boards for scripts whose only other
         // layouts are InScript or Gboard's (#1340).
         "bho-Kthi" to listOf(AssetLayouts.BHO_KAITHI_PHONETIC_ID),

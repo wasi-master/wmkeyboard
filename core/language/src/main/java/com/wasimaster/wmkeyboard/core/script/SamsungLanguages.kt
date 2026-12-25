@@ -2955,10 +2955,14 @@ internal object SamsungLanguages {
 
 }
 
-/** Boards for languages the registry already had, added to their lists by [LanguageRegistry]. */
+/**
+ * Boards for languages the registry already had, added to their lists by
+ * [LanguageRegistry], which reads the table once, so it is built on every read
+ * rather than held.
+ */
 internal object SamsungExtraLayouts {
 
-    val byLanguage: Map<String, List<String>> = part0() + part1() + part2()
+    val byLanguage: Map<String, List<String>> get() = part0() + part1() + part2()
 
     private fun part0(): Map<String, List<String>> = mapOf(
         "ada" to listOf("asset_sam_ada_qwerty", "asset_sam_ada_qwerty_open_vowels"),

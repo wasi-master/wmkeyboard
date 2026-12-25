@@ -1146,7 +1146,8 @@ def write_language_map(out: Path):
         " */",
         "internal object GridLayouts {",
         "",
-        "    val extraLayoutIds: Map<String, List<String>> = mapOf(",
+        "    /** Built on every read: [LanguageRegistry] joins it on once and nothing else needs it. */",
+        "    val extraLayoutIds: Map<String, List<String>> get() = mapOf(",
     ]
     for lang in sorted(by_lang):
         ids = ", ".join(f'"{i}"' for i in by_lang[lang])

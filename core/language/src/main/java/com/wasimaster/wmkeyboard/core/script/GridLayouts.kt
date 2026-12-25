@@ -7,7 +7,8 @@ package com.wasimaster.wmkeyboard.core.script
  */
 internal object GridLayouts {
 
-    val extraLayoutIds: Map<String, List<String>> = mapOf(
+    /** Built on every read: [LanguageRegistry] joins it on once and nothing else needs it. */
+    val extraLayoutIds: Map<String, List<String>> get() = mapOf(
         "ar" to listOf("asset_ar_levant_thumbkey"),
         "be" to listOf("asset_be_thumbkey"),
         "bn" to listOf("asset_bn_avro_flick", "asset_bn_khipro_flick", "asset_bn_avro_thumbkey", "asset_bn_thumbkey"),

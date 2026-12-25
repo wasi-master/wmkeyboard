@@ -125,15 +125,14 @@ def main(repo):
  */
 object HandwritingLanguages {{
 
-    private val ids: Set<String> by lazy {{
-        (
+    /** Built on every read: [LanguageRegistry] asks once for each half of its list. */
+    val ids: Set<String>
+        get() = (
 {table}
         ).split(' ').toHashSet()
-    }}
 
-    /** The pad of the language [languageId], or nothing. */
-    fun layoutIds(languageId: String): List<String> =
-        if (languageId in ids) listOf("asset_hw_$languageId") else emptyList()
+    /** The pad of the language [languageId], one of [ids]. */
+    fun layoutId(languageId: String): String = "asset_hw_$languageId"
 }}
 '''
     (root / "core/language/src/main/java/com/wasimaster/wmkeyboard/core/script/HandwritingLanguages.kt").write_text(kotlin, encoding="utf-8")

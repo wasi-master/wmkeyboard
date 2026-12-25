@@ -3794,9 +3794,10 @@ object KeymanLanguages {
      * shadow the hand-written entry with its dictionary and its endonym. Without
      * somewhere to go they would be invisible: a language lists its keyboards
      * from its own layoutIds, so a layout no language names is one the user
-     * cannot reach. [LanguageRegistry] merges these in.
+     * cannot reach. [LanguageRegistry] merges these in, once, so the table is
+     * built when it is read rather than held.
      */
-    val extraLayoutIds: Map<String, List<String>> = mapOf(
+    val extraLayoutIds: Map<String, List<String>> get() = mapOf(
         "af" to listOf("asset_kmn_kreative_superlatin"),
         "ak" to listOf(
             "asset_kmn_akan",

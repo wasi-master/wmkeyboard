@@ -209,13 +209,13 @@ def builtin_letter_rows(source: str, layout_id: str) -> list[list[dict]] | None:
     const = next((name for name, value in ids.items() if value == layout_id), None)
     if const is None:
         return None
-    spec = re.search(r"val \w+ = LayoutSpec\(\s*id = " + const + r",(.*?)\n    \)", source, re.S)
+    spec = re.search(r"val \w+(?:: LayoutSpec by lazy \{\s*| = )LayoutSpec\(\s*id = " + const + r",(.*?)\n(?: {4}){1,2}\)", source, re.S)
     if spec is None:
         return None
-    rows_name = re.search(r"LayoutLayer\.LETTERS\.key to LayerSpec\((\w+)\)", spec[1])
+    rows_name = re.search(r"LayoutLayer\.LETTERS\.key to LayerSpec\((\w+)(?:\(\))?\)", spec[1])
     if rows_name is None:
         return None
-    start = source.index(f"private val {rows_name[1]} = listOf(")
+    start = re.search(rf"private (?:val|fun) {rows_name[1]}\b", source).start()
     toks = tokens(source[start:])
     value, _ = expr(toks, toks.index("listOf"))
     rows = []
@@ -518,7 +518,8 @@ def write_language_map(repo: Path, by_lang: dict[str, list[str]]):
         " */",
         "internal object CompactLayouts {",
         "",
-        "    val extraLayoutIds: Map<String, List<String>> = mapOf(",
+        "    /** Built on every read: [LanguageRegistry] joins it on once and nothing else needs it. */",
+        "    val extraLayoutIds: Map<String, List<String>> get() = mapOf(",
     ]
     for lang in sorted(by_lang):
         ids = ", ".join(f'"{i}"' for i in by_lang[lang])

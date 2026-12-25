@@ -101,10 +101,14 @@ def main():
             f'                layoutIds = listOf("{layout_of[lang_id]}"),\n',
             "            ),\n",
         ]
-    out += ["        )\n    }\n\n", "    val extraLayoutIds: Map<String, List<String>> by lazy {\n        mapOf(\n"]
+    out += [
+        "        )\n    }\n\n",
+        "    /** Built on every read: [LanguageRegistry] joins it on once and nothing else needs it. */\n",
+        "    val extraLayoutIds: Map<String, List<String>> get() = mapOf(\n",
+    ]
     for lang_id in EXISTING:
-        out.append(f'            "{lang_id}" to listOf("{layout_of[lang_id]}"),\n')
-    out += ["        )\n    }\n}\n"]
+        out.append(f'        "{lang_id}" to listOf("{layout_of[lang_id]}"),\n')
+    out += ["    )\n}\n"]
     with open(base + "RomanizedLanguages.kt", "w") as fh:
         fh.write("".join(out))
     print(len(names), "layouts,", len(NEW), "new languages")

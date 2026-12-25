@@ -19,7 +19,8 @@ package com.wasimaster.wmkeyboard.core.script
  */
 internal object CorpusLanguages {
 
-    val all: List<LanguageDef> = chunk0() + chunk1() + chunk2() + chunk3()
+    /** Built on every read: [LanguageRegistry] holds what it makes of them, and nothing else asks. */
+    val all: List<LanguageDef> get() = chunk0() + chunk1() + chunk2() + chunk3()
 
     private fun chunk0(): List<LanguageDef> = listOf(
         LanguageDef(

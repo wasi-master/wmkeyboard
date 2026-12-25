@@ -677,13 +677,13 @@ def load_builtin_grids(root):
              "greekRows": "el", "hebrewRows": "he", "hindiRows": "hi", "probhatRows": "bn", "jatiyaRows": "bn",
              "bstiRows": "bn"}
     for name, lang in owner.items():
-        m = re.search(rf"private val {name}\b[^=]*=\s*listOf\(", src)
+        m = re.search(rf"private (?:val|fun) {name}\b[^=]*?(?:=|by lazy \{{)\s*listOf\(", src)
         if not m:
             continue
         end = ours._balanced(src, m.end() - 1)
         body = src[m.end():end]
         rows = []
-        for row in re.split(r"\n\s{4}listOf\(", "\n    " + body):
+        for row in re.split(r"\n(?:\s{4}){1,2}listOf\(", "\n    " + body):
             labels = []
             parts = re.split(r"(?=\bKey\(\")", row)
             for part in parts:

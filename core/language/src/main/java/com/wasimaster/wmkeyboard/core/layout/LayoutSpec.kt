@@ -732,7 +732,7 @@ object LayoutCodec {
 
 /** Whether [id] names a layout this build ships — built-in or JSON asset. Never parses. */
 fun isShippedLayoutId(id: String): Boolean =
-    BuiltInLayouts.byId(id) != null || AssetLayouts.isShipped(id)
+    id in BuiltInLayouts.ids || AssetLayouts.isShipped(id)
 
 /**
  * The layout [id] names among everything the user has, or null when nothing
@@ -764,10 +764,10 @@ fun findLayout(custom: List<LayoutSpec>, id: String): LayoutSpec? {
  * have, without building every one of them to find out.
  */
 fun shippedLayoutRank(id: String): Int {
-    val builtIn = BuiltInLayouts.all.indexOfFirst { it.id == id }
+    val builtIn = BuiltInLayouts.ids.indexOf(id)
     if (builtIn >= 0) return builtIn
-    val asset = AssetLayouts.index.indexOfFirst { it.id == id }
-    return if (asset >= 0) BuiltInLayouts.all.size + asset else Int.MAX_VALUE
+    val asset = AssetLayouts.positionOf(id)
+    return if (asset >= 0) BuiltInLayouts.ids.size + asset else Int.MAX_VALUE
 }
 
 /**
@@ -776,7 +776,7 @@ fun shippedLayoutRank(id: String): Int {
  * a built-in, an edit, a custom layout, or an index that was never read.
  */
 private fun untouchedAssetEntry(custom: List<LayoutSpec>, id: String): AssetLayouts.Entry? {
-    if (BuiltInLayouts.byId(id) != null) return null
+    if (id in BuiltInLayouts.ids) return null
     val entry = AssetLayouts.entry(id) ?: return null
     return entry.takeIf { custom.none { it.id == id } }
 }

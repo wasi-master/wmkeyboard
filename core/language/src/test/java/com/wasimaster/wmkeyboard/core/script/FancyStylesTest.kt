@@ -313,4 +313,12 @@ class FancyStylesTest {
         }
         assertEquals(listOf("zalgo", "zalgo_heavy"), FancyStyles.zalgoStyles.map { it.id })
     }
+
+    @Test
+    fun `no built-in style takes an id kept for the user's own`() {
+        // What lets a user style be checked without building the built-in ones.
+        val taken = FancyStyles.builtIn.map { it.id }
+            .filter { it.startsWith(FancyStyles.CUSTOM_PREFIX) || it.startsWith(FancyStyles.ZALGO_PREFIX) }
+        assertEquals(emptyList<String>(), taken)
+    }
 }

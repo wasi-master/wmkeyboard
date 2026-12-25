@@ -58,12 +58,13 @@ def write_languages(root, d):
     out.append("    /**\n     * Keyboards for a language the app already carries, one language a line:\n")
     out.append("     * its id, a tab, then its layouts. A table rather than a mapOf so the\n")
     out.append("     * keyboard's process pays for one string and a short loop at startup, not\n")
-    out.append("     * an initializer ART refuses to compile.\n     */\n")
-    out.append("    val extraLayoutIds: Map<String, List<String>> by lazy {\n")
-    out.append("        EXTRA_TABLE.lineSequence().filter { it.isNotEmpty() }.associate { line ->\n")
+    out.append("     * an initializer ART refuses to compile. Built on every read:\n")
+    out.append("     * [LanguageRegistry] joins it on once and nothing else needs it.\n     */\n")
+    out.append("    val extraLayoutIds: Map<String, List<String>>\n")
+    out.append("        get() = EXTRA_TABLE.lineSequence().filter { it.isNotEmpty() }.associate { line ->\n")
     out.append("            val fields = line.split('\\t')\n")
     out.append("            fields[0] to fields.drop(1)\n")
-    out.append("        }\n    }\n\n")
+    out.append("        }\n\n")
     known = {l["id"] for l in langs}
     rows = [
         lang + "\\t" + "\\t".join(ids)
