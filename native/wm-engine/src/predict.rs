@@ -21,15 +21,17 @@ use crate::fuzzy::{self, EditHabits, RankScale, ScoredCandidate, Tier, TouchMode
 pub use crate::lm::{Prefix as LmPrefix, Session as LmSession};
 pub use crate::language_mix::{AppLanguageMix, FieldLanguageMix, LanguageMixConfidence, Prior};
 use crate::next_words;
+pub use crate::vietnamese::VietnameseKeys;
 pub use crate::next_words::NextWordReach;
 use crate::proximity::KeyProximity;
 use crate::wmdict::{self, Dict, PackedTrie};
 use crate::wmng::Pack;
 use crate::word_key;
-use crate::{accents, apostrophes, correction_memory, elisions, turkic};
+use crate::{accents, apostrophes, correction_memory, elisions, turkic, vietnamese};
 use std::cell::{OnceCell, RefCell};
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 /// The sentence-start context token: what comes "before" a field's first
 /// word or the word after a full stop.
@@ -99,6 +101,9 @@ pub const OFFER_MARGIN_FRACTION: f64 = 0.35;
 const PLAIN_WORD_LENGTH: f64 = 4.0;
 const PLAIN_WORD_SPAN: f64 = 6.0;
 const COMPLEXITY_SHAPE_WEIGHT: f64 = 0.7;
+/// How many times rarer a listed word that is not spelled as Vietnamese is
+/// counts on a Vietnamese strip: behind every Vietnamese reading.
+const FOREIGN_SHAPE_DAMP: f64 = 10_000.0;
 const CONTEXT_BIGRAM_BETA: f64 = 0.5;
 const PACK_COUNT_SCALE: i32 = 50;
 /// How many of the strip's head the context rerank reorders.
@@ -351,6 +356,16 @@ impl WordList {
         self.dict.max_subtree(0)
     }
 
+    /// The list as the walk reads one, `weight` times as strong.
+    pub(crate) fn source(&self, weight: f64) -> WalkSource<'_> {
+        WalkSource {
+            walker: &self.dict,
+            log_weight: weight.ln(),
+            tier: Tier::Dictionary,
+            scale: rank_scale_of(self),
+        }
+    }
+
     /// How many words the list holds.
     pub fn size(&self) -> usize {
         self.codes_len()
@@ -395,6 +410,9 @@ impl WordList {
         codes.len() - codes.partition_point(|c| *c <= code) + 1
     }
 }
+
+/// The number the next [`Lexicon`] build gets.
+static LEXICON_BUILDS: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Default, Clone)]
 struct Followers {
@@ -448,6 +466,8 @@ pub struct Lexicon {
     skip1: HashMap<String, Followers>,
     skip2: HashMap<String, Followers>,
     trie: Option<WordList>,
+    /// Which build `trie` is: no two builds have the same.
+    built: u64,
     stale: bool,
 }
 
@@ -657,6 +677,7 @@ impl Lexicon {
             } else {
                 Some(WordList::of(&entries))
             };
+            self.built = LEXICON_BUILDS.fetch_add(1, AtomicOrdering::Relaxed);
             self.stale = false;
         }
     }
@@ -814,6 +835,22 @@ pub struct Predictor {
     /// The capitals the word list writes its words with (#481), as the
     /// phone's `DictionaryCapitals` trie: a shape per key.
     pub capitals: Option<Dict>,
+    /// The secondary languages' own capitals, by language id. A word only
+    /// they list takes theirs, and beside Vietnamese, whose list writes the
+    /// foreign names its text quotes (Hell), a word another language of the
+    /// mix has is spelled as that language spells it. Empty, only
+    /// [`Self::capitals`] is read.
+    pub secondary_capitals: HashMap<String, Dict>,
+    /// Whether the words a Vietnamese syllable could be with its marks on
+    /// ([`vietnamese::forms`]) come before the longer words it starts. They
+    /// are on the strip either way.
+    pub tone_forms_first: bool,
+    /// The tone style Vietnamese words are offered in while Vietnamese is the
+    /// language typed: true for the old one (hòa), false for the new one
+    /// (hoà). Both spellings count as one word then; the lists should hold
+    /// both ([`vietnamese::with_both_tone_styles`]). None offers every word as
+    /// its list spells it.
+    pub old_tone_style: Option<bool>,
     /// The user's rank steps per key (#99).
     pub rank_offsets: HashMap<String, i32>,
     /// Words recently typed in this app. Keys.
@@ -897,6 +934,9 @@ pub struct Predictor {
     /// What the gate saw on the last decision with a candidate, and that
     /// candidate: the typing harness reads them to fit the gate.
     pub last_case: RefCell<Option<(Case, String)>>,
+    /// The user's words in the other Vietnamese tone style, and the lexicon
+    /// build they are of.
+    own_twins: (u64, Option<WordList>),
     taps: RefCell<Taps>,
     ws: RefCell<Workspace>,
 }
@@ -922,6 +962,9 @@ impl Default for Predictor {
             vouched: None,
             visible_slots: 0,
             capitals: None,
+            secondary_capitals: HashMap::new(),
+            tone_forms_first: false,
+            old_tone_style: None,
             rank_offsets: HashMap::new(),
             context_words: HashSet::new(),
             context_rerank: false,
@@ -963,6 +1006,7 @@ impl Default for Predictor {
             openers: Vec::new(),
             confidence: None,
             last_case: RefCell::new(None),
+            own_twins: (0, None),
             taps: RefCell::new(Vec::new()),
             ws: RefCell::new(Workspace::new()),
         }
@@ -1046,6 +1090,94 @@ impl Predictor {
     /// typed cases its letters.
     pub fn match_case(&self, typed: &str, suggestion: &str) -> String {
         match_case_in(typed, suggestion, self.turkic())
+    }
+
+    // ---- Vietnamese ----
+
+    fn vietnamese(&self) -> bool {
+        self.primary_language == vietnamese::LANGUAGE
+    }
+
+    /// [`Self::old_tone_style`], when the language typed is one it is about.
+    fn tone_style(&self) -> Option<bool> {
+        self.old_tone_style.filter(|_| self.vietnamese())
+    }
+
+    /// `word` under the other tone style, when it has another spelling and
+    /// the styles count.
+    fn tone_twin(&self, word: &str) -> Option<String> {
+        self.tone_style().and_then(|_| vietnamese::other_tone_style(word))
+    }
+
+    /// `word` in the tone style in use, except that the word `typed` stays as
+    /// it was typed: somebody who went back to a hòa is not offered hoà for it.
+    fn in_tone_style(&self, word: &str, typed: &str) -> String {
+        let Some(old) = self.tone_style() else {
+            return word.to_string();
+        };
+        if !typed.is_empty() && (word == typed || vietnamese::other_tone_style(word).as_deref() == Some(typed)) {
+            return typed.to_string();
+        }
+        vietnamese::place_tones(word, old)
+    }
+
+    /// `walked`, best first, with each word that came back in both tone
+    /// styles made one, in the style to offer. Left as two, they would be
+    /// each other's closest rival, and no correction to either could clear
+    /// the gate. The phone's `mergeToneStyles`.
+    fn merge_tone_styles(&self, lower: &str, walked: Vec<ScoredCandidate>) -> Vec<ScoredCandidate> {
+        if self.tone_style().is_none() {
+            return walked;
+        }
+        let mut merged: Vec<ScoredCandidate> = Vec::with_capacity(walked.len());
+        let mut place: HashMap<String, usize> = HashMap::new();
+        for mut c in walked {
+            c.word = self.in_tone_style(&c.word, lower);
+            match place.get(&c.word) {
+                Some(&at) => {
+                    let kept = &mut merged[at];
+                    kept.dict_score = kept.dict_score.max(c.dict_score);
+                    kept.user_score = kept.user_score.max(c.user_score);
+                }
+                None => {
+                    place.insert(c.word.clone(), merged.len());
+                    merged.push(c);
+                }
+            }
+        }
+        merged
+    }
+
+    /// How far `c`, a word the walk found for `lower`, falls behind on a
+    /// Vietnamese strip for not being spelled as Vietnamese is: `vau`
+    /// completed to Vault and Vaughan ahead of every Vietnamese reading,
+    /// because the downloaded list holds the names its web text quotes. Not
+    /// the word as typed, not one of the user's own, and not one another
+    /// language of the mix lists. The phone's `foreignShapeDamp`.
+    fn foreign_shape_damp(&self, c: &ScoredCandidate, lower: &str) -> f64 {
+        if !self.vietnamese() || !c.dict_score.is_finite() || c.user_score.is_finite() {
+            return 0.0;
+        }
+        let word = c.word.to_lowercase();
+        let theirs = || self.owning_languages(&word).iter().any(|l| l != vietnamese::LANGUAGE);
+        if word == lower || vietnamese::spells_vietnamese(&word) || theirs() {
+            return 0.0;
+        }
+        FOREIGN_SHAPE_DAMP.ln()
+    }
+
+    /// Brings the lexicon's trie up to date, and the other tone style of its
+    /// words with it, so a name kept as Thuý is found under thúy too.
+    fn refresh(&mut self) {
+        self.lexicon.refresh();
+        if self.tone_style().is_none() || self.own_twins.0 == self.lexicon.built {
+            return;
+        }
+        let twins = match &self.lexicon.trie {
+            Some(own) => vietnamese::tone_twins(|word| own.frequency_of(word)),
+            None => Vec::new(),
+        };
+        self.own_twins = (self.lexicon.built, (!twins.is_empty()).then(|| WordList::of(&twins)));
     }
 
     // ---- sources ----
@@ -1258,7 +1390,8 @@ impl Predictor {
                 scale,
             })
             .collect();
-        if let Some(t) = &self.lexicon.trie {
+        let twins = self.own_twins.1.as_ref().filter(|_| self.tone_style().is_some());
+        for t in self.lexicon.trie.iter().chain(twins) {
             out.push(WalkSource {
                 walker: t.dict(),
                 log_weight: USER_WORD_WEIGHT.ln(),
@@ -1279,7 +1412,9 @@ impl Predictor {
 
     /// Known to any list or the lexicon.
     pub fn is_known_word(&self, word: &str) -> bool {
-        self.in_dictionaries(word) || self.lexicon.contains(word)
+        self.in_dictionaries(word)
+            || self.lexicon.contains(word)
+            || self.tone_twin(&key_of(word)).is_some_and(|twin| self.lexicon.contains(&twin))
     }
 
     fn dictionary_frequency_of(&self, word: &str) -> i32 {
@@ -1332,10 +1467,11 @@ impl Predictor {
             return false;
         }
         let key = key_of(word);
-        self.blacklist.contains(&key)
+        let blocked = |key: &str| self.blacklist.contains(key) || self.hidden.as_ref().is_some_and(|h| h(key));
+        blocked(&key)
             || self.offensive.contains(&key)
             || self.regionally_avoided(&key)
-            || self.hidden.as_ref().is_some_and(|h| h(&key))
+            || self.tone_twin(&key).is_some_and(|twin| blocked(&twin))
     }
 
     fn regionally_avoided(&self, key: &str) -> bool {
@@ -1345,8 +1481,10 @@ impl Predictor {
     }
 
     fn rank_offset(&self, word: &str) -> f64 {
+        let key = key_of(word);
         self.rank_offsets
-            .get(&key_of(word))
+            .get(&key)
+            .or_else(|| self.rank_offsets.get(&self.tone_twin(&key)?))
             .map_or(0.0, |s| *s as f64 * RANK_OFFSET_STEP)
     }
 
@@ -1397,7 +1535,7 @@ impl Predictor {
             slips: c.slips,
         })
         .collect();
-        self.damp_mismatched_languages(walked)
+        self.merge_tone_styles(lower, self.damp_mismatched_languages(walked))
     }
 
     /// The edit budget [`Self::typo_percent`] gives a word of `length`
@@ -1787,12 +1925,12 @@ impl Predictor {
     /// The strip for `composing`, `previous` nearest first. Next words when
     /// nothing is being typed.
     pub fn suggest(&mut self, composing: &str, previous: &[&str], limit: usize) -> Vec<String> {
-        self.lexicon.refresh();
+        self.refresh();
         if composing.is_empty() {
             return self.next_words(previous, limit);
         }
         let lower = self.lowered(composing);
-        let known = (self.in_dictionaries(&lower) || self.lexicon.contains(&lower))
+        let known = self.is_known_word(&lower)
             && !self.typo_shadowed(&lower)
             || self.known_compound(&lower);
         let mut merged: HashMap<String, f64> = HashMap::new();
@@ -1803,7 +1941,7 @@ impl Predictor {
         let walked = self.ranked(&lower, limit);
         // The letters typed with an accent put back, where that spells
         // another listed word: `e` is also *é*, `so` *só*.
-        let accent_twin = if known && self.primary_language != "vi" {
+        let accent_twin = if known && !self.vietnamese() {
             self.accent_twin_of(&lower, &walked)
         } else {
             None
@@ -1832,8 +1970,30 @@ impl Predictor {
             if c.edits > 0 && known {
                 continue;
             }
-            put(&mut merged, c.word, c.score);
+            let score = c.score - self.foreign_shape_damp(&c, &lower);
+            put(&mut merged, c.word, score);
         }
+        // What a Vietnamese syllable could be with more marks on it: the walk
+        // has no place for the rarer ones, and does not read a letter with
+        // one mark as the same letter with two.
+        let mut tone_forms: HashSet<String> = HashSet::new();
+        if self.vietnamese() {
+            for (form, score) in vietnamese::forms_in(&lower, &self.walk_sources()) {
+                let form = self.in_tone_style(&form, &lower);
+                put(&mut merged, form.clone(), score);
+                tone_forms.insert(form);
+            }
+        }
+        let forms_lead = self.tone_forms_first && lower.chars().count() >= 2;
+        let forms_ahead = |order: Vec<String>| -> Vec<String> {
+            if !forms_lead || tone_forms.is_empty() {
+                return order;
+            }
+            let (mut forms, rest): (Vec<String>, Vec<String>) =
+                order.into_iter().partition(|w| tone_forms.contains(&w.to_lowercase()));
+            forms.extend(rest);
+            forms
+        };
         // The compounds a list holds whole go just over the best made-up one,
         // in their own order: a made-up one scores as its last part does, and
         // that is often one of the commonest words there are (`grands-p` is
@@ -1918,7 +2078,7 @@ impl Predictor {
         }
         let mut by_key: HashMap<String, (String, f64)> = HashMap::new();
         for (word, score) in merged {
-            let key = key_of(&word);
+            let key = if self.tone_style().is_some() { key_of(&self.in_tone_style(&word, &lower)) } else { key_of(&word) };
             match by_key.get(&key) {
                 Some((_, s)) if *s >= score => {}
                 _ => {
@@ -1932,9 +2092,8 @@ impl Predictor {
                 .unwrap_or(Ordering::Equal)
                 .then_with(|| a.0.cmp(&b.0))
         });
-        let mut ranked: Vec<String> = ranked
+        let mut ranked: Vec<String> = forms_ahead(ranked.into_iter().map(|(w, _)| w).collect())
             .into_iter()
-            .map(|(w, _)| w)
             .filter(|w| !self.suppressed(w))
             .take(limit.max(RERANK_POOL))
             .collect();
@@ -1961,6 +2120,8 @@ impl Predictor {
                 ranked = kept.into_iter().chain([typed]).chain(jumped).chain(tail).collect();
             }
         }
+        // Again after the rerank, which may have moved them.
+        let ranked = forms_ahead(ranked);
         let slots = if self.visible_slots == 0 { 3 } else { self.visible_slots };
         accent_twin_beside(ranked, &lower, accent_twin, limit.min(slots))
             .into_iter()
@@ -1969,7 +2130,7 @@ impl Predictor {
                 if w.contains('@') {
                     w
                 } else {
-                    self.match_case(composing, &self.display_of(&w))
+                    self.match_case(composing, &self.display_form(&w, &lower))
                 }
             })
             .collect()
@@ -2107,13 +2268,70 @@ impl Predictor {
         if let Some(own) = self.lexicon.display_of(word) {
             return own.to_string();
         }
-        self.capitals
-            .as_ref()
-            .and_then(|c| list_spelling_in(c, word, self.turkic()))
+        let twin = self.tone_twin(word);
+        // The capital the user gave it in the other Vietnamese tone style.
+        let twins_own = twin.as_deref().and_then(|t| self.lexicon.display_of(t));
+        if let Some(own) = twins_own.and_then(vietnamese::other_tone_style) {
+            return own;
+        }
+        // One word in two tone styles has one case, and a capital only one of
+        // them has says less than the other's small letter: the Vietnamese
+        // list has Thuỷ oftener than thuỷ, and thủy far oftener than Thủy.
+        self.list_capital(word)
+            .filter(|_| twin.is_none_or(|t| self.list_capital(&t).is_some()))
             .unwrap_or_else(|| word.to_string())
     }
 
+    /// [`Self::display_of`] in the Vietnamese tone style in use. Not for a
+    /// word that carries its own capitals: a name is spelled as its owner
+    /// spells it. `typed` is the word typed so far; see
+    /// [`Self::in_tone_style`].
+    fn display_form(&self, word: &str, typed: &str) -> String {
+        if self.tone_style().is_none() || word.contains(char::is_uppercase) {
+            return self.display_of(word);
+        }
+        self.display_of(&self.in_tone_style(word, typed))
+    }
+
+    /// The capitals the lists write `key` with. The phone's `listSpellingOf`.
+    fn list_capital(&self, key: &str) -> Option<String> {
+        let primary = || list_spelling_in(self.capitals.as_ref()?, key, self.turkic());
+        if self.secondary_capitals.is_empty() {
+            return primary();
+        }
+        let of = |lang: &str| list_spelling_in(self.secondary_capitals.get(lang)?, key, turkic::applies(lang));
+        if self.vietnamese() && !vietnamese::spells_vietnamese(key) {
+            let owners = self.owning_languages(key);
+            let mut theirs = self.mix_languages().into_iter().skip(1).filter(|l| owners.contains(*l)).peekable();
+            if theirs.peek().is_some() {
+                let spelled: Option<Vec<String>> = theirs.map(of).collect();
+                return spelled?.into_iter().next();
+            }
+        }
+        if let Some(own) = primary() {
+            return Some(own);
+        }
+        if self.dictionary.iter().chain(&self.custom).any(|list| list.contains(key)) {
+            return None;
+        }
+        self.secondaries.iter().find_map(|(lang, _)| of(lang))
+    }
+
+    /// The most any store has seen `candidate` after `prev`, each in either
+    /// Vietnamese tone style while one is in use: a pair is kept under the
+    /// style it was written in.
     fn context_count(&self, prev: &str, prev2: Option<&str>, candidate: &str) -> i32 {
+        let (prev_twin, twin) = (self.tone_twin(prev), self.tone_twin(candidate));
+        let mut best = 0;
+        for before in std::iter::once(prev).chain(prev_twin.as_deref()) {
+            for word in std::iter::once(candidate).chain(twin.as_deref()) {
+                best = best.max(self.context_count_of(before, prev2, word));
+            }
+        }
+        best
+    }
+
+    fn context_count_of(&self, prev: &str, prev2: Option<&str>, candidate: &str) -> i32 {
         let mut best = self.lexicon.bigram_count(prev, candidate);
         if let Some(p2) = prev2 {
             best = best.max(self.lexicon.trigram_count(p2, prev, candidate) * 2);
@@ -2133,7 +2351,14 @@ impl Predictor {
         if self.next_word_reach == NextWordReach::Off {
             return Vec::new();
         }
-        let ordered = self.follower_order(previous, limit, self.next_word_reach.personal_only());
+        let personal = self.next_word_reach.personal_only();
+        let mut ordered = self.follower_order(previous, limit, personal);
+        // What follows the last word in its other Vietnamese tone style.
+        if let Some(twin) = previous.first().and_then(|p| self.tone_twin(&self.lowered(p))) {
+            let mut before = previous.to_vec();
+            before[0] = &twin;
+            ordered.extend(self.follower_order(&before, limit, personal));
+        }
         let mut result: Vec<String> = ordered
             .into_iter()
             .filter(|w| !self.suppressed(w) && !is_sentinel(w))
@@ -2148,7 +2373,7 @@ impl Predictor {
         let mut keys = HashSet::new();
         result
             .into_iter()
-            .map(|w| self.display_of(&w))
+            .map(|w| self.display_form(&w, ""))
             .filter(|w| keys.insert(key_of(w)))
             .collect()
     }
@@ -2304,7 +2529,7 @@ impl Predictor {
         let mut keys = HashSet::new();
         let carried: Vec<String> = shown
             .into_iter()
-            .chain(self.follower_order(previous, FOLLOWER_POOL, personal))
+            .chain(self.follower_order(previous, FOLLOWER_POOL, personal).into_iter().map(|w| self.in_tone_style(&w, "")))
             .filter(|w| {
                 let k = key_of(w);
                 k.chars().count() > key_len && k.starts_with(&key)
@@ -2450,7 +2675,7 @@ impl Predictor {
     /// [`Self::decide`] with the word before it, which a fix the user taught
     /// for a spelling that is itself a word needs as a second witness.
     pub fn decide_after(&mut self, word: &str, timing: f64, previous: Option<&str>) -> Decision {
-        self.lexicon.refresh();
+        self.refresh();
         let lower = self.lowered(word);
         if self.skip_all_caps && is_all_caps(word) {
             return Decision::default();
@@ -2532,19 +2757,11 @@ impl Predictor {
                 || self
                     .lexicon
                     .is_established(lower, self.learned_word_min_count));
-        let applied = || {
-            let edits = correction_memory::distance(lower, &fixed) as f64;
-            let shape = (edits / 2.0).clamp(0.0, 1.0);
-            let length = ((lower.encode_utf16().count() as f64 - PLAIN_WORD_LENGTH)
-                / PLAIN_WORD_SPAN)
-                .clamp(0.0, 1.0);
-            Decision {
-                apply: Some(self.match_case(word, &fixed)),
-                certainty: taught.count as f64 / (taught.count as f64 + 1.0),
-                complexity: COMPLEXITY_SHAPE_WEIGHT * shape
-                    + (1.0 - COMPLEXITY_SHAPE_WEIGHT) * length,
-                ..Decision::default()
-            }
+        let applied = || Decision {
+            apply: Some(self.match_case(word, &fixed)),
+            certainty: taught.count as f64 / (taught.count as f64 + 1.0),
+            complexity: complexity_of_edit(lower, &fixed),
+            ..Decision::default()
         };
         let offered = || Decision {
             offer: Some(self.match_case(word, &fixed)),
@@ -2572,6 +2789,183 @@ impl Predictor {
             return ordinary;
         }
         offered()
+    }
+
+    /// What to do with `word`, which the keys composed and Vietnamese cannot
+    /// spell: `ônh` from `oonh`, `ngiêng` from `ngieeng`. Nothing for a word
+    /// that is no such slip ([`vietnamese::is_slip`]). It carries a mark, so
+    /// it was meant as Vietnamese, and it is no syllable, so it went wrong:
+    /// fixing it adds nothing left out on purpose, which is why it needs no
+    /// setting about restoring marks. The user's own words, taught fixes,
+    /// undos and blocks, the all-caps rule and the confidence slider hold as
+    /// in [`Self::decide_after`].
+    ///
+    /// `previous` is nearest first. `own_capital` is a capital pressed away
+    /// from the start of a sentence, which reads as a name: that fix is
+    /// offered, not applied. `taps` has one for each of the keys, or is empty.
+    /// The phone's `decideVietnameseSlip`.
+    pub fn decide_vietnamese_slip(
+        &mut self,
+        word: &str,
+        keys: &VietnameseKeys<'_>,
+        timing: f64,
+        previous: &[&str],
+        own_capital: bool,
+        taps: &[Option<(f32, f32)>],
+    ) -> Decision {
+        if !vietnamese::is_slip(word) {
+            return Decision::default();
+        }
+        self.refresh();
+        let lower = self.lowered(word);
+        let ordinary = if self.skip_all_caps && is_all_caps(word) {
+            Decision::default()
+        } else {
+            keep_head(&lower, self.read_slip(word, &lower, keys, timing, previous, taps))
+        };
+        let decision = self.with_taught_fix(word, &lower, previous.first().copied(), ordinary);
+        let name = own_capital && word.starts_with(char::is_uppercase) && !self.in_dictionaries(&lower);
+        match decision.apply {
+            Some(fixed) if name => Decision { offer: Some(fixed), ..Decision::default() },
+            _ => decision,
+        }
+    }
+
+    /// The engine's own verdict on a slip.
+    ///
+    /// A word that only lacks hats or horns under its tone (`đuòng` for
+    /// đường) spends every key as pressed, so no other reading rivals it.
+    /// Otherwise four kinds compete: a key gone wrong, the walk's one-edit
+    /// words, which know about a key left out, the onset spelled right, and a
+    /// tone the ending can carry. The last two break a rule of spelling and
+    /// still have to compete: put first, they made `lafc` lạc when it is là
+    /// with a stray c. The onset is free, and a tone costs a far key, since
+    /// the keys of two tones are seldom neighbours. The phone's `readSlip`.
+    fn read_slip(
+        &self,
+        word: &str,
+        lower: &str,
+        keys: &VietnameseKeys<'_>,
+        timing: f64,
+        previous: &[&str],
+        taps: &[Option<(f32, f32)>],
+    ) -> Decision {
+        let length = lower.chars().count();
+        let established = |w: &str| self.lexicon.is_established(w, self.learned_word_min_count);
+        let theirs = self.lexicon.is_added_by_hand(lower)
+            || self.curated_holds(lower)
+            || established(lower)
+            || self.is_vouched(word);
+        if length < 2 || theirs {
+            return Decision::default();
+        }
+        // On the walk's scale with every key as typed; not finite unless it
+        // is listed or learned.
+        let slip_score = |w: &str| {
+            let listed = self.rank_score(w);
+            if listed.is_finite() || !established(w) {
+                return listed;
+            }
+            USER_WORD_WEIGHT.ln() + ln1p(f64::from(self.lexicon.frequency_of(w)))
+        };
+        let mut found: HashMap<String, f64> = HashMap::new();
+        let mut add = |candidate: &str, score: f64| {
+            let stands = candidate != lower
+                && score.is_finite()
+                && !self.suppressed(candidate)
+                && vietnamese::is_syllable(candidate);
+            if stands {
+                let best = found.entry(self.in_tone_style(candidate, "")).or_insert(score);
+                *best = best.max(score);
+            }
+            stands
+        };
+        let mut formed = false;
+        for (form, score) in vietnamese::forms_in(lower, &self.walk_sources()) {
+            formed |= add(&form, score);
+        }
+        if let Some(respelled) = vietnamese::respelled(word) {
+            add(&respelled, slip_score(&respelled));
+        }
+        // Two letters are too few to guess a slip from, as everywhere else.
+        if !formed && length >= 3 {
+            let touch = self.touch.as_ref().map(|model| (model, taps));
+            for (reading, cost) in vietnamese::slip_readings(keys, &self.proximity, touch, &self.habits) {
+                add(&reading, slip_score(&reading) - cost);
+            }
+            for spelling in vietnamese::retoned(word) {
+                add(&spelling, slip_score(&spelling) - fuzzy::cost_sub_far());
+            }
+            for c in self.ranked(lower, fuzzy::AUTOCORRECT_K / 2).into_iter().take(fuzzy::AUTOCORRECT_K) {
+                if c.slips > 0 || !(self.in_dictionaries(&c.word) || established(&c.word)) {
+                    continue;
+                }
+                match (c.edits, c.completed_chars) {
+                    (1, 0) => add(&c.word, c.score),
+                    (0, 1) if c.accents == 0 => add(&c.word, c.score - fuzzy::cost_insert_adjacent()),
+                    _ => false,
+                };
+            }
+        }
+
+        let before: Vec<String> = previous.iter().take(2).map(|p| self.lowered(p)).collect();
+        let prev2 = before.get(1).filter(|p| !p.is_empty()).map(String::as_str);
+        let mut readings: Vec<(String, f64, Penalty)> = found
+            .into_iter()
+            .filter_map(|(reading, score)| {
+                let context = before.first().filter(|p| !p.is_empty()).map_or(0, |p| self.context_count(p, prev2, &reading));
+                let lifted = score + context_boost(context);
+                match self.stats.penalty(lower, &reading) {
+                    Penalty::Blocked => None,
+                    Penalty::Penalized => Some((reading, lifted - pair_penalty(), Penalty::Penalized)),
+                    penalty => Some((reading, lifted, penalty)),
+                }
+            })
+            .collect();
+        readings.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        let Some((top, score, penalty)) = readings.first() else {
+            return Decision::default();
+        };
+        if self.list_stands_by(lower, top) {
+            return Decision::default();
+        }
+        let adaptive = if self.adaptive_confidence { self.stats.multiplier() } else { 1.0 };
+        let gate = (self.autocorrect_confidence * adaptive * timing)
+            .clamp(MIN_AUTOCORRECT_CONFIDENCE, MAX_AUTOCORRECT_CONFIDENCE)
+            .ln();
+        let margin = score - readings.get(1).map_or(SOLO_RUNNER_UP_SCORE, |r| r.1);
+        let fixed = Some(self.match_case(word, top));
+        // Typed for a word of another language they write: English "dies" is
+        // `díe` on Telex, and no fix to the Vietnamese gives it back.
+        let foreign = self.owning_languages(&self.lowered(keys.keys)).iter().any(|l| *l != self.primary_language);
+        if margin >= gate && *penalty == Penalty::None && !foreign {
+            return Decision {
+                apply: fixed,
+                certainty: certainty_of(margin, gate),
+                complexity: complexity_of_edit(lower, top),
+                ..Decision::default()
+            };
+        }
+        let offers = *penalty != Penalty::Penalized && margin >= gate * OFFER_MARGIN_FRACTION;
+        Decision { offer: fixed.filter(|_| offers), ..Decision::default() }
+    }
+
+    /// Whether a word list is a reason to leave the slip `lower` alone rather
+    /// than make it `fix`. The downloadable list is counted from text people
+    /// typed, typos included: it holds `đợc` four times beside được's
+    /// 301,963. A spelling no syllable has needs less against it than one
+    /// that could be a word, so the ratio is the accent rule's. A word among
+    /// the first [`TYPO_SHADOW_MIN_RANK`] of any list stands. The phone's
+    /// `listStandsBy`.
+    fn list_stands_by(&self, lower: &str, fix: &str) -> bool {
+        let typed = self.dictionary_score(lower);
+        let stands = |(list, _): (&WordList, f64)| {
+            let frequency = list.frequency_of(lower);
+            frequency > 0 && list.rank_of_frequency(frequency) <= TYPO_SHADOW_MIN_RANK
+        };
+        typed.is_finite()
+            && (self.dictionary_score(fix) - typed < ACCENT_SHADOW_RATIO.ln()
+                || self.dictionary_tier().into_iter().any(stands))
     }
 
     /// The user undid `fixed` back to `typed`. `deliberate` is a backspace
@@ -3374,6 +3768,12 @@ fn certainty_of(margin: f64, gate: f64) -> f64 {
 /// substitution, since the edit cost never sees them.
 fn complexity_of_candidate(lower: &str, c: &ScoredCandidate) -> f64 {
     complexity_of(lower, c.edit_cost + c.slips as f64 * fuzzy::cost_sub_far() / 2.0)
+}
+
+/// [`complexity_of`] a fix no walk priced, by the edits it makes.
+fn complexity_of_edit(lower: &str, fixed: &str) -> f64 {
+    let edits = correction_memory::distance(lower, fixed) as f64;
+    complexity_of(lower, edits / 2.0 * fuzzy::cost_sub_far())
 }
 
 fn complexity_of(lower: &str, edit_cost: f64) -> f64 {
@@ -5275,5 +5675,284 @@ mod tests {
             assert_eq!(None, d.apply, "{typed}");
             assert_eq!(None, d.offer, "{typed}");
         }
+    }
+
+    /// A Vietnamese keyboard with `words` as the list the user downloaded.
+    fn vietnamese_engine(words: &[(&str, i32)], old_tones: Option<bool>) -> Predictor {
+        Predictor {
+            custom: Some(vietnamese::with_both_tone_styles(WordList::of(words))),
+            primary_language: "vi".into(),
+            english_sources: false,
+            old_tone_style: old_tones,
+            ..Predictor::default()
+        }
+    }
+
+    const FORMS: &[(&str, i32)] = &[
+        ("bằng", 27_739), ("bản", 6_381), ("bán", 5_756), ("bảng", 4_760), ("bạn", 3_944), ("bắn", 3_583),
+        ("bang", 2_172), ("bàn", 2_124), ("ban", 1_574), ("băng", 1_475), ("bánh", 1_157), ("bẩn", 122), ("bận", 82),
+        ("nước", 9_000), ("đường", 5_500), ("đuông", 2),
+    ];
+
+    #[test]
+    fn a_bare_vietnamese_syllable_offers_its_forms() {
+        let mut e = vietnamese_engine(FORMS, None);
+        let strip = e.suggest("ban", &[], 16);
+        for form in ["bản", "bán", "bạn", "bắn", "ban", "bàn", "bẩn", "bận"] {
+            assert!(strip.iter().any(|w| w == form), "{form} missing from {strip:?}");
+        }
+        // Ranked with everything else: the commonest word still leads.
+        assert_eq!("bằng", strip[0]);
+        // A mark already typed stays.
+        let strip = e.suggest("bân", &[], 8);
+        assert!(strip.contains(&"bận".into()) && strip.contains(&"bẩn".into()), "{strip:?}");
+        e.tone_forms_first = true;
+        let strip = e.suggest("ban", &[], 12);
+        assert_eq!(["bản", "bán", "bạn", "bắn"], strip[..4]);
+        let at = |w: &str| strip.iter().position(|s| s == w);
+        assert!(at("bằng") > at("bận"), "{strip:?}");
+        // A word of one letter keeps its completions in front.
+        assert_eq!("bằng", e.suggest("b", &[], 3)[0]);
+        e.primary_language = "fr".into();
+        assert_eq!("bằng", e.suggest("ban", &[], 8)[0]);
+    }
+
+    #[test]
+    fn the_names_a_vietnamese_list_quotes_fall_behind_its_words() {
+        let list = [("vaughan", 50_000), ("vauban", 40_000), ("vài", 2_000), ("vào", 1_500)];
+        let mut e = vietnamese_engine(&list, None);
+        let strip = e.suggest("va", &[], 8);
+        let at = |w: &str| strip.iter().position(|s| s == w).unwrap_or_else(|| panic!("{w} in {strip:?}"));
+        assert!(at("vài") < at("vaughan") && at("vào") < at("vauban"));
+        // Typed out whole, it is what was typed.
+        assert_eq!("vaughan", e.suggest("vaughan", &[], 3)[0]);
+        // Another language of the mix that lists it offers it at its strength.
+        e.secondaries.push(("en".into(), WordList::of(&[("vaughan", 50_000)])));
+        assert_eq!("vaughan", e.suggest("va", &[], 8)[0]);
+    }
+
+    const TONES: &[(&str, i32)] = &[
+        ("hòa", 3_490), ("hoà", 101), ("thủy", 697), ("khoẻ", 73), ("hoa", 2_600), ("hoàn", 4_000), ("lũy", 367),
+        ("luý", 1), ("bình", 9_000), ("quý", 900), ("tòa", 2_230),
+    ];
+
+    #[test]
+    fn a_word_in_two_tone_styles_is_one_word_in_the_chosen_one() {
+        let new = ["hoà", "thuỷ", "khoẻ"];
+        let old = ["hòa", "thủy", "khỏe"];
+        for (style, shown, hidden) in [(false, new, old), (true, old, new)] {
+            let mut e = vietnamese_engine(TONES, Some(style));
+            for word in ["thủy", "thuỷ", "khoẻ", "khỏe", "Thuỷ"] {
+                assert!(e.is_known_word(word), "{word}");
+            }
+            assert!(!e.is_known_word("thúy"));
+            for (i, typed) in ["ho", "thu", "kho"].into_iter().enumerate() {
+                let strip = e.suggest(typed, &[], 12);
+                assert_eq!(1, strip.iter().filter(|w| *w == shown[i]).count(), "{typed}: {strip:?}");
+                assert!(!strip.iter().any(|w| w == hidden[i]), "{typed}: {strip:?}");
+            }
+            // The unmarked word's forms as well.
+            let strip = e.suggest("hoa", &[], 12);
+            assert_eq!(1, strip.iter().filter(|w| *w == shown[0]).count(), "{strip:?}");
+            assert!(!strip.iter().any(|w| w == hidden[0]), "{strip:?}");
+        }
+        // The two spellings do not stand in each other's way.
+        assert_eq!(Some("luỹ".into()), vietnamese_engine(TONES, Some(false)).should_autocorrect("luy"));
+        assert_eq!(Some("lũy".into()), vietnamese_engine(TONES, Some(true)).should_autocorrect("luy"));
+        assert_eq!(Some("Lũy".into()), vietnamese_engine(TONES, Some(true)).should_autocorrect("Luy"));
+    }
+
+    #[test]
+    fn a_word_typed_in_the_other_tone_style_is_not_respelled() {
+        let mut e = vietnamese_engine(TONES, Some(false));
+        let strip = e.suggest("hòa", &[], 8);
+        assert_eq!("hòa", strip[0]);
+        assert!(!strip.contains(&"hoà".into()), "{strip:?}");
+        assert_eq!(None, e.should_autocorrect("hòa"));
+        assert_eq!(None, vietnamese_engine(TONES, Some(true)).should_autocorrect("hoà"));
+        // Left alone, or on another language, words stay as listed.
+        assert_eq!("hòa", vietnamese_engine(TONES, None).suggest("hòa", &[], 8)[0]);
+        e.primary_language = "gl".into();
+        assert!(e.suggest("hòa", &[], 8).contains(&"hòa".into()));
+    }
+
+    #[test]
+    fn the_users_words_pairs_and_blocks_count_in_both_tone_styles() {
+        let mut e = vietnamese_engine(TONES, Some(true));
+        e.lexicon.learn_word("choé", 3, "");
+        e.lexicon.set_case("choé", "Choé");
+        assert!(e.suggest("chó", &[], 5).contains(&"Chóe".into()));
+        assert!(e.is_known_word("chóe"));
+        assert!(!e.suggest("cho", &[], 12).contains(&"Choé".into()));
+        e.old_tone_style = Some(false);
+        assert!(e.suggest("cho", &[], 12).contains(&"Choé".into()));
+
+        for blocked in ["hoà", "hòa"] {
+            let mut e = vietnamese_engine(TONES, Some(false));
+            e.blacklist.insert(blocked.into());
+            let strip = e.suggest("ho", &[], 12);
+            assert!(!strip.iter().any(|w| w == "hoà" || w == "hòa"), "{strip:?}");
+        }
+
+        let mut e = vietnamese_engine(TONES, Some(false));
+        for _ in 0..3 {
+            e.lexicon.learn_bigram("hòa", "bình");
+            e.lexicon.learn_bigram("bình", "tòa");
+        }
+        assert!(e.suggest("", &["hoà"], 5).contains(&"bình".into()));
+        let after = e.suggest("", &["bình"], 5);
+        assert!(after.contains(&"toà".into()) && !after.contains(&"tòa".into()), "{after:?}");
+    }
+
+    #[test]
+    fn capitals_beside_vietnamese_are_each_languages_own() {
+        let capitals = |entries: &[(&str, i32)]| Dict::open(wmdict::write(&PackedTrie::of(entries)));
+        let mut e = vietnamese_engine(&[("hell", 500), ("thuỷ", 600), ("thủy", 9_000)], Some(false));
+        // Bit 0 is the first letter.
+        e.capitals = capitals(&[("hell", 1), ("thuỷ", 1)]);
+        e.secondaries.push(("en".into(), WordList::of(&[("hell", 900), ("london", 900)])));
+        assert_eq!("Hell", e.display_of("hell"));
+        assert_eq!("thuỷ", e.display_of("thuỷ"));
+        e.secondary_capitals.insert("en".into(), capitals(&[("london", 1)]).unwrap());
+        assert_eq!("hell", e.display_of("hell"));
+        assert_eq!("London", e.display_of("london"));
+    }
+
+    #[test]
+    fn marks_left_off_are_restored_and_real_words_left_alone() {
+        let list = [
+            ("tiếng", 9_000), ("toán", 8_000), ("toàn", 7_500), ("nghiêng", 6_000), ("nguyễn", 7_000), ("gửi", 5_000),
+            ("đường", 5_500), ("không", 8_500), ("người", 8_200),
+        ];
+        let mut e = Predictor { dictionary: Some(WordList::of(&list)), ..Predictor::default() };
+        for word in ["tiếng", "nguyễn", "gửi", "toán", "toàn", "xyzabc", "TIENG"] {
+            assert_eq!(Decision::default(), e.decide(word, 1.0), "{word}");
+        }
+        for (typed, meant) in [
+            ("tieng", "tiếng"), ("nguyen", "nguyễn"), ("khong", "không"), ("nguoi", "người"), ("duong", "đường"),
+            ("ngiêng", "nghiêng"),
+        ] {
+            let decision = e.decide(typed, 1.0);
+            assert_eq!(Some(meant), decision.apply.as_deref(), "{typed}");
+            assert!(decision.certainty > 0.5, "{typed}: {}", decision.certainty);
+        }
+        // toàn and toán at once: no one word to pick.
+        assert_eq!(None, e.decide("toan", 1.0).apply);
+    }
+
+    const SLIP_WORDS: &[(&str, i32)] = &[
+        ("ông", 77_125), ("cùng", 24_903), ("đông", 6_921), ("nghiêng", 420), ("nghe", 1_200), ("người", 113_164),
+        ("gà", 900), ("ghế", 400), ("các", 205_308), ("cạc", 20), ("đường", 10_498), ("tiếng", 11_897),
+        ("được", 300_059), ("hoạch", 39), ("khuếch", 35), ("chuyện", 1_916), ("phải", 9_000), ("tải", 800),
+        ("méo", 60), ("không", 71_862), ("giống", 11_428), ("bệnh", 3_028), ("bện", 40),
+    ];
+
+    /// What a Telex keyboard does with a buffer at the space.
+    fn slip(e: &mut Predictor, keys: &str, previous: &[&str], own_capital: bool) -> Decision {
+        let compose: &dyn Fn(&str) -> String = &vietnamese::tests::telex;
+        e.decide_vietnamese_slip(&compose(keys), &VietnameseKeys { keys, compose }, 1.0, previous, own_capital, &[])
+    }
+
+    fn slip_engine(words: &[(&str, i32)]) -> Predictor {
+        vietnamese_engine(words, None)
+    }
+
+    #[test]
+    fn one_wrong_extra_or_swapped_telex_key_is_put_back() {
+        let mut e = slip_engine(SLIP_WORDS);
+        for (keys, word) in [
+            // h for g, twice over, and a tone key in the middle of it.
+            ("oonh", "ông"), ("ddoonh", "đông"), ("cufnh", "cùng"),
+            // A key too many, and the y that khuếch is often given.
+            ("dduwowchj", "được"), ("khuyeechs", "khuếch"),
+            // Spelling rules, and marks left off under a tone.
+            ("ngieeng", "nghiêng"), ("ghaf", "gà"), ("gees", "ghế"), ("nghuwowif", "người"), ("cacf", "các"),
+            ("dduongf", "đường"), ("nguoif", "người"),
+            ("Oonh", "Ông"),
+        ] {
+            assert_eq!(Some(word), slip(&mut e, keys, &[], false).apply.as_deref(), "{keys}");
+        }
+        for keys in ["fair", "meof", "ddkm", "ddc", "dd", "tieng", "khong", "duong", "dduong", "oong", "gif", "OONH", ""] {
+            assert_eq!(Decision::default(), slip(&mut e, keys, &[], false), "{keys}");
+        }
+        // Shift pressed away from the start of a sentence reads as a name.
+        let name = slip(&mut e, "Oonh", &[], true);
+        assert_eq!((None, Some("Ông")), (name.apply.as_deref(), name.offer.as_deref()));
+        e.skip_all_caps = false;
+        assert_eq!(Some("ÔNG"), slip(&mut e, "OONH", &[], false).apply.as_deref());
+    }
+
+    #[test]
+    fn a_rule_of_spelling_competes_with_a_key_too_many() {
+        // lafc is là and a stray c far oftener than lạc, whose tone is
+        // nowhere near the key, and nghaats may be nhất with a stray g.
+        let mut e = slip_engine(&[("là", 274_244), ("lạc", 835), ("lác", 40), ("nhất", 32_342), ("ngất", 40)]);
+        assert_eq!(Some("là"), slip(&mut e, "lafc", &[], false).apply.as_deref());
+        assert_ne!(Some("ngất"), slip(&mut e, "nghaats", &[], false).apply.as_deref());
+    }
+
+    #[test]
+    fn a_vietnamese_slip_needs_a_clear_word_to_make() {
+        for words in [&[][..], &[("trường", 9_000)], &[("ôngh", 9_000)]] {
+            assert_eq!(Decision::default(), slip(&mut slip_engine(words), "oonh", &[], false), "{words:?}");
+        }
+        assert_eq!(Some("ông"), slip(&mut slip_engine(&[("ông", 77_125), ("ôn", 30)]), "oonh", &[], false).apply.as_deref());
+        // A fix with a rival a few times rarer: in at the eager end, not at
+        // the careful one.
+        let mut e = slip_engine(&[("ông", 4_000), ("ôn", 900)]);
+        e.autocorrect_confidence = MIN_AUTOCORRECT_CONFIDENCE;
+        assert_eq!(Some("ông"), slip(&mut e, "oonh", &[], false).apply.as_deref());
+        e.autocorrect_confidence = MAX_AUTOCORRECT_CONFIDENCE;
+        assert_eq!(None, slip(&mut e, "oonh", &[], false).apply);
+        // Seen once after the word before, a rarer reading does not go in on
+        // the strength of it.
+        let mut e = slip_engine(&[("cùng", 3_000), ("cùn", 1_500)]);
+        e.lexicon.learn_bigram("cuối", "cùn");
+        assert_ne!(Some("cùn"), slip(&mut e, "cufnh", &["cuối"], false).apply.as_deref());
+        // "dies" is díe on Telex: a word of another language they type.
+        let mut e = slip_engine(&[("dí", 5_000)]);
+        e.secondaries.push(("fr".into(), WordList::of(&[("dies", 500)])));
+        assert_eq!(None, slip(&mut e, "dies", &[], false).apply);
+    }
+
+    #[test]
+    fn the_users_own_words_undos_blocks_and_fixes_come_before_a_slip() {
+        let mut e = slip_engine(SLIP_WORDS);
+        e.lexicon.add_by_hand("ônh", "");
+        assert_eq!(Decision::default(), slip(&mut e, "oonh", &[], false));
+
+        let mut e = slip_engine(SLIP_WORDS);
+        e.reject_correction("ônh", "ông", true);
+        assert_eq!(None, slip(&mut e, "oonh", &[], false).apply);
+
+        let mut e = slip_engine(SLIP_WORDS);
+        e.blacklist.insert("ông".into());
+        assert_ne!(Some("ông"), slip(&mut e, "oonh", &[], false).apply.as_deref());
+
+        let mut e = slip_engine(SLIP_WORDS);
+        for _ in 0..correction_memory::APPLY_AT {
+            e.memory.teach("ônh", "ôn", "qwerty", correction_memory::Kind::PairOnly);
+        }
+        assert_eq!(Some("ôn"), slip(&mut e, "oonh", &[], false).apply.as_deref());
+    }
+
+    #[test]
+    fn a_list_that_counted_the_slip_does_not_protect_it_and_a_short_one_does() {
+        let letters = |mut i: u32| {
+            let mut word = String::from("x");
+            while i > 0 {
+                word.push(char::from(b'a' + (i % 26) as u8));
+                i /= 26;
+            }
+            word + "q"
+        };
+        let mut entries: Vec<(String, i32)> = (0..60_000).map(|i| (letters(i), 50)).collect();
+        entries.extend(SLIP_WORDS.iter().map(|(w, n)| (w.to_string(), *n)));
+        entries.push(("ônh".into(), 3));
+        let mut e = slip_engine(&[]);
+        e.custom = Some(WordList::of(&entries));
+        assert_eq!(Some("ông"), slip(&mut e, "oonh", &[], false).apply.as_deref());
+        let short: Vec<(&str, i32)> = SLIP_WORDS.iter().copied().chain([("ônh", 3)]).collect();
+        assert_eq!(Decision::default(), slip(&mut slip_engine(&short), "oonh", &[], false));
     }
 }

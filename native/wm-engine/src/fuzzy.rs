@@ -796,7 +796,7 @@ fn find(children: &[(u16, u32)], label: u16) -> Option<u32> {
     children.iter().find(|(l, _)| *l == label).map(|(_, n)| *n)
 }
 
-fn discounted(base: f64, shrink: f64) -> f64 {
+pub(crate) fn discounted(base: f64, shrink: f64) -> f64 {
     if shrink <= 0.0 {
         base
     } else {

@@ -151,6 +151,7 @@ pub mod urdu_index;
 pub mod urdu_romanizer;
 pub mod user_lexicon;
 pub mod varnam;
+pub mod vietnamese;
 mod vocab;
 pub mod wmdict;
 pub mod word_key;
