@@ -98,6 +98,12 @@ pub struct Punct<B: AsRef<[u8]> = Vec<u8>> {
 }
 
 impl<B: AsRef<[u8]>> Punct<B> {
+    /// What it reads: the bridge gives a mapped file's pages back through
+    /// this while the keyboard is hidden.
+    pub fn bytes(&self) -> &B {
+        &self.bytes
+    }
+
     /// Reads a `.wmpt`; `None` when the bytes are not one this reader trusts.
     pub fn open(bytes: B) -> Option<Punct<B>> {
         let b = bytes.as_ref();

@@ -594,6 +594,7 @@ name = "wm-engine-jni"
 version = "0.1.0"
 dependencies = [
  "jni",
+ "libc",
  "memmap2",
  "wm-engine",
 ]

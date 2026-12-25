@@ -274,6 +274,12 @@ pub struct Pack<B: AsRef<[u8]> = Vec<u8>> {
 }
 
 impl<B: AsRef<[u8]>> Pack<B> {
+    /// What it reads: the bridge gives a mapped file's pages back through
+    /// this while the keyboard is hidden.
+    pub fn bytes(&self) -> &B {
+        &self.bytes
+    }
+
     /// `None` for bytes that are not a version-1 pack with every section
     /// present in full and both run tables closing on their counts.
     pub fn open(bytes: B) -> Option<Pack<B>> {

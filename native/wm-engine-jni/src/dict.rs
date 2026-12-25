@@ -31,6 +31,17 @@ pub enum DictBytes {
     Owned(Vec<u8>),
 }
 
+impl DictBytes {
+    /// The file mapping, when there is one: a heap trie's copy has no file
+    /// its bytes could be read back from.
+    pub fn mapped(&self) -> Option<&Mmap> {
+        match self {
+            DictBytes::Mapped(map) => Some(map),
+            DictBytes::Owned(_) => None,
+        }
+    }
+}
+
 impl AsRef<[u8]> for DictBytes {
     fn as_ref(&self) -> &[u8] {
         match self {

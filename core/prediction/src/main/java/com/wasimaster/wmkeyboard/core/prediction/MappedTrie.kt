@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.prediction
 
+import com.wasimaster.wmkeyboard.core.engine.NativeEngine
 import com.wasimaster.wmkeyboard.core.engine.NativeHandles
 import java.io.File
 import java.io.IOException
@@ -233,6 +234,9 @@ class MappedTrie private constructor(
                     raf.channel.map(FileChannel.MapMode.READ_ONLY, 0, raf.length())
                 }
                 fromBuffer(buf, file.length())?.takeIf { it.openNative(file) }
+                    // Rust maps the file again, and a page counts as in use
+                    // while either side has it, so both are let go of at once.
+                    ?.also { NativeEngine.trackMapping(buf) }
             } catch (_: IOException) {
                 null
             } catch (_: IllegalArgumentException) {

@@ -389,6 +389,12 @@ pub struct Dict<B: AsRef<[u8]> = Vec<u8>> {
 }
 
 impl<B: AsRef<[u8]>> Dict<B> {
+    /// What it reads: the bridge gives a mapped file's pages back through
+    /// this while the keyboard is hidden.
+    pub fn bytes(&self) -> &B {
+        &self.bytes
+    }
+
     /// `None` when `bytes` is not a version-3 file this reader can trust:
     /// wrong magic or version, a count that contradicts another, or a
     /// section the file does not hold in full.

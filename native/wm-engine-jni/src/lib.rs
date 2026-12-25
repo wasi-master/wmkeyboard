@@ -26,8 +26,9 @@
 //!   gate and the word segmenter for Thai, Lao, Khmer and Burmese.
 //! - [`stem`]: `NativeEngine` again, the light stemmers the text searches
 //!   match word forms with.
-//! - [`idle`]: `NativeEngine` again, the decoders' working memory given
-//!   back while the keyboard is hidden.
+//! - [`idle`]: `NativeEngine` again, what is given back while the keyboard
+//!   is hidden: the decoders' working memory, the mapped files' pages and
+//!   the allocator's free ones.
 //! - [`gif`]: `GifNative` (core/content), the GIF encoder behind
 //!   `GifEncoder`.
 //! - [`cjk`]: `CjkNative` (core/input), the conversion decoder and its

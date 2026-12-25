@@ -41,6 +41,14 @@ impl<T> Registry<T> {
         self.write().remove(&handle).is_some()
     }
 
+    /// `f` over every open object. Each is held for its turn and the lock is
+    /// not, so a call that opens or closes one meanwhile never waits for `f`.
+    pub fn for_each(&self, mut f: impl FnMut(&T)) {
+        let open: Vec<Arc<T>> =
+            self.objects.read().unwrap_or_else(|e| e.into_inner()).values().cloned().collect();
+        open.iter().for_each(|object| f(object));
+    }
+
     #[cfg(test)]
     pub fn len(&self) -> usize {
         self.objects.read().unwrap_or_else(|e| e.into_inner()).len()
@@ -77,6 +85,23 @@ mod tests {
         let c = registry.insert("c");
         assert!(c != a && c != b);
         assert_eq!(2, registry.len());
+    }
+
+    #[test]
+    fn a_walk_over_the_open_objects_can_close_them() {
+        let registry = Registry::new();
+        let handles = [registry.insert(1), registry.insert(2), registry.insert(3)];
+        registry.remove(handles[1]);
+        let mut seen = Vec::new();
+        registry.for_each(|&n| {
+            for &handle in &handles {
+                registry.remove(handle);
+            }
+            seen.push(n);
+        });
+        seen.sort();
+        assert_eq!(vec![1, 3], seen);
+        assert_eq!(0, registry.len());
     }
 
     #[test]

@@ -1,7 +1,9 @@
 package com.wasimaster.wmkeyboard.core.engine
 
 import java.io.File
+import java.lang.ref.WeakReference
 import java.nio.ByteBuffer
+import java.nio.MappedByteBuffer
 
 /**
  * The always-shipped native engine, libwm_engine_jni (`native/wm-engine-jni`
@@ -156,6 +158,67 @@ object NativeEngine {
             nativeTrimIdle()
         } catch (_: UnsatisfiedLinkError) {
             // A library from before the trim keeps its decoders as they are.
+        }
+    }
+
+    /**
+     * The whole files Kotlin mapped itself and still reads, for
+     * [releasePages]. Weak: a mapping lives as long as the buffer over it.
+     */
+    private val mappings = ArrayList<WeakReference<MappedByteBuffer>>()
+
+    /**
+     * Has [releasePages] reach [buffer] for as long as something holds it.
+     * Only for a whole file mapped read-only (`FileChannel.map` from 0):
+     * letting go of a buffer's pages that no file backs would empty it.
+     */
+    fun trackMapping(buffer: MappedByteBuffer) {
+        synchronized(mappings) {
+            mappings.removeAll { it.get() == null }
+            mappings.add(WeakReference(buffer))
+        }
+    }
+
+    /** The buffers of [trackMapping] still held, for [releasePages] and its test. */
+    internal fun openMappings(): List<MappedByteBuffer> =
+        synchronized(mappings) { mappings.mapNotNull { it.get() } }
+
+    /**
+     * Takes the pages of every open context model, punctuation model, word
+     * list and n-gram pack out of this process, for while the keyboard is
+     * hidden: one word typed reads a whole context model (10.5 MB for
+     * English), and the lists and the pack follow within a few hundred
+     * (6.5 MB). They are read-only files, so nothing is lost and nothing has
+     * to be opened again: the next read maps the page back, usually from the
+     * system's page cache. Separate from [trimIdle], which has working memory
+     * to rebuild and so waits longer. Safe while another thread reads or
+     * closes any of them. A system call a file, so off the main thread.
+     */
+    fun releasePages() {
+        if (!loaded) return
+        try {
+            nativeReleasePages(openMappings().toTypedArray())
+        } catch (_: UnsatisfiedLinkError) {
+            // A library from before the call keeps its pages until the kernel wants them.
+        }
+    }
+
+    /**
+     * Has the allocator give the memory freed so far back to the system.
+     * Android's allocator keeps freed pages until later calls into it find
+     * them old enough, and a keyboard that has just been hidden makes none.
+     * First closes the handles of dictionaries the collector has cleared, so
+     * their memory goes with the rest. For a few seconds after an idle
+     * release, never while typing: it goes through the whole native heap
+     * under its locks, so off the main thread. Does nothing before Android 9.
+     */
+    fun purgeFreed() {
+        if (!loaded) return
+        NativeHandles.releaseUnreachable()
+        try {
+            nativePurgeFreed()
+        } catch (_: UnsatisfiedLinkError) {
+            // A library from before the call leaves it to the allocator.
         }
     }
 
@@ -329,6 +392,8 @@ object NativeEngine {
     private external fun setForceScalar(on: Boolean)
     private external fun nativeCpuFeatures(): Int
     private external fun nativeTrimIdle()
+    private external fun nativeReleasePages(mappings: Array<MappedByteBuffer>)
+    private external fun nativePurgeFreed()
     private external fun nativeDotRows(query: FloatArray, matrix: FloatArray, dim: Int, out: FloatArray): Int
     private external fun nativeSharpen(src: IntArray, width: Int, first: Int, count: Int, amount: Float, out: IntArray): Int
     private external fun nativeBoxAverageBgr(

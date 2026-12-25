@@ -144,6 +144,12 @@ pub(crate) fn pad4(n: usize) -> usize {
 }
 
 impl<B: AsRef<[u8]>> Lm<B> {
+    /// What it reads: the bridge gives a mapped file's pages back through
+    /// this while the keyboard is hidden.
+    pub fn bytes(&self) -> &B {
+        &self.bytes
+    }
+
     /// Reads a `.wmlm`; `None` when the bytes are not one this reader trusts.
     pub fn open(bytes: B) -> Option<Lm<B>> {
         let b = bytes.as_ref();

@@ -1,6 +1,9 @@
 package com.wasimaster.wmkeyboard.core.engine
 
+import java.io.File
+import java.io.RandomAccessFile
 import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
 import kotlin.random.Random
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -124,5 +127,57 @@ class NativeEngineTest {
         assertFalse(NativeEngine.yuvToRgb(heap, 16, 1, small, 8, 1, small, 8, 1, 0, 0, 1, 16, 16, out))
         assertFalse(NativeEngine.yuvToRgb(ByteBuffer.allocateDirect(15), 16, 1, small, 8, 1, small, 8, 1, 0, 0, 1, 16, 16, out))
         assertArrayEquals(IntArray(16) { 7 }, out)
+    }
+
+    @Test fun releasingPagesLeavesAFileMappedHereReadingTheSame() {
+        val file = File.createTempFile("wm_engine_pages", ".bin")
+        try {
+            val bytes = Random(3).nextBytes(300_001)
+            file.writeBytes(bytes)
+            val map = RandomAccessFile(file, "r").use { it.channel.map(FileChannel.MapMode.READ_ONLY, 0, it.length()) }
+            NativeEngine.trackMapping(map)
+            assertTrue(NativeEngine.openMappings().any { it === map })
+            repeat(2) {
+                NativeEngine.releasePages()
+                assertArrayEquals(bytes, ByteArray(bytes.size) { map.get(it) })
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test fun aTrackedMappingIsNotKeptAlive() {
+        val file = File.createTempFile("wm_engine_pages", ".bin")
+        try {
+            file.writeBytes(ByteArray(5000) { 1 })
+            // Mapped and looked for in calls of their own, so no local here holds the buffer.
+            fun mapOne() {
+                RandomAccessFile(file, "r").use { NativeEngine.trackMapping(it.channel.map(FileChannel.MapMode.READ_ONLY, 0, 5000)) }
+            }
+            fun tracked() = NativeEngine.openMappings().any { it.capacity() == 5000 }
+            mapOne()
+            val deadline = System.nanoTime() + 10_000_000_000
+            while (tracked() && System.nanoTime() < deadline) {
+                System.gc()
+                Thread.sleep(20)
+            }
+            assertFalse(tracked())
+            NativeEngine.releasePages()
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test fun purgingClosesWhatTheCollectorCleared() {
+        val closed = java.util.concurrent.atomic.AtomicLong()
+        fun trackOne() = NativeHandles.track(Any(), 77L) { closed.set(it) }
+        trackOne()
+        val deadline = System.nanoTime() + 10_000_000_000
+        while (closed.get() == 0L && System.nanoTime() < deadline) {
+            System.gc()
+            Thread.sleep(20)
+            NativeEngine.purgeFreed()
+        }
+        assertEquals(77L, closed.get())
     }
 }
