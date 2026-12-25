@@ -7,6 +7,7 @@
 //! downloadable `s2t_phrases` pack, which the caller parses and hands in.
 
 use std::collections::HashMap;
+use std::sync::OnceLock;
 
 macro_rules! asset {
     ($name:literal) => {
@@ -257,6 +258,23 @@ impl HanVariant {
     }
 }
 
+/// `text`, a Japanese candidate, in the old character forms (kyujitai):
+/// OpenCC's `jp2t`, phrases then characters as one short-circuit group, so 弁
+/// is 辯 in 弁論 and 辨 in 弁当. Kana and anything in no table pass through.
+pub fn to_kyujitai(text: &str) -> String {
+    static TABLES: OnceLock<[HanPhraseTable; 2]> = OnceLock::new();
+    let [phrases, characters] = TABLES.get_or_init(|| {
+        [
+            HanPhraseTable::parse(asset!("jp_shinjitai_phrases.txt")),
+            HanPhraseTable::parse(asset!("jp_shinjitai_characters.txt")),
+        ]
+    });
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = String::with_capacity(text.len());
+    convert(&chars, &[phrases, characters], &mut out);
+    out
+}
+
 fn segment(
     text: &[char],
     standard: &[&HanPhraseTable],
@@ -405,6 +423,18 @@ pub fn is_han(c: char) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn japanese_candidates_in_the_old_forms() {
+        assert_eq!("學校", to_kyujitai("学校"));
+        assert_eq!("國會", to_kyujitai("国会"));
+        // 弁 has three old forms; the word picks one.
+        assert_eq!("辯論", to_kyujitai("弁論"));
+        assert_eq!("辨當", to_kyujitai("弁当"));
+        // Kana pass through untouched.
+        assert_eq!("がっこう", to_kyujitai("がっこう"));
+        assert_eq!("", to_kyujitai(""));
+    }
 
     #[test]
     fn converts_by_phrase_then_character_then_region() {

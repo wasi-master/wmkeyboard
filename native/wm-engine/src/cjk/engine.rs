@@ -8,7 +8,7 @@
 //! when it commits; what is left converts on its own.
 
 use super::dict::ConversionDictionary;
-use super::han::{is_han, HanLevels, HanVariant};
+use super::han::{is_han, to_kyujitai, HanLevels, HanVariant};
 use super::history::{rank, CandidateAdjustment, UserHistory};
 use super::jyutping;
 use super::kana;
@@ -227,6 +227,8 @@ pub struct Cjk {
     pub lazy_jyutping: bool,
     /// Read a plain kana typed as kana as its small and voiced forms too.
     pub loose_kana_marks: bool,
+    /// Write Japanese candidates in the old character forms (國 for 国).
+    pub kyujitai: bool,
     /// The local time `rq`, `sj` and `xq` answer with; none offers nothing.
     pub now: Option<Now>,
     before: String,
@@ -956,10 +958,12 @@ impl Cjk {
         let whole: String = spans.iter().map(|s| s.kana.as_str()).collect();
         let romaji: usize = spans.iter().map(|s| s.romaji_len).sum();
         let mut out: Vec<Candidate> = Vec::new();
-        let push = |out: &mut Vec<Candidate>, text: String, consumed: usize, reading: String| {
+        let push = |out: &mut Vec<Candidate>, source: String, consumed: usize, reading: String| {
+            let old = self.kyujitai && source.chars().any(is_han);
+            let text = if old { to_kyujitai(&source) } else { source.clone() };
             if !out.iter().any(|c| c.text == text) {
                 out.push(Candidate {
-                    source: text.clone(),
+                    source,
                     text,
                     consumed,
                     reading,
@@ -1010,9 +1014,9 @@ impl Cjk {
             Some(&self.history),
             NS_JAPANESE,
             out,
-            |c| &c.text,
+            |c| &c.source,
             |c| &c.reading,
-            |c| &c.text,
+            |c| &c.source,
             None,
         )
     }
@@ -1193,6 +1197,15 @@ mod tests {
         assert_eq!(("v13".to_string(), 2), c.backspace_syllable("v123", 3));
         c.pinyin.shortcuts = false;
         assert_eq!(("v1".to_string(), 2), c.backspace_syllable("v123", 4));
+    }
+
+    #[test]
+    fn japanese_in_the_old_forms_learns_the_plain_word() {
+        let mut c = engine();
+        c.kyujitai = true;
+        let s = c.strip(Method::Japanese, "gakkou");
+        assert_eq!(("學校", "学校"), (s[0].text.as_str(), s[0].source.as_str()));
+        assert!(s.iter().any(|x| x.text == "ガッコウ"));
     }
 
     #[test]
