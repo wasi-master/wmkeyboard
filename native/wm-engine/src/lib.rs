@@ -135,6 +135,7 @@ pub mod punct;
 pub mod punjabi;
 pub mod rerank;
 pub mod sanskrit;
+pub mod script_clusters;
 pub mod segment;
 pub mod sexp;
 pub mod sinhala_romanizer;
