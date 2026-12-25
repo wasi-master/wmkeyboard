@@ -255,6 +255,20 @@
     <string name="layout_split_left_width_subtitle">How wide the keys on the left are</string>
     <string name="layout_split_right_width_title">Right half width</string>
     <string name="layout_split_right_width_subtitle">How wide the keys on the right are</string>
+    <string name="layout_split_unit_title">Half width in</string>
+    <string name="layout_split_unit_subtitle">Size the halves with the screen, or the same on every screen</string>
+    <string name="layout_split_unit_percent_label">%</string>
+    <string name="layout_split_unit_dp_label">dp</string>
+    <string name="layout_split_unit_info">This is the unit you set the width of each half in. With %, you set the split gap, and each half is a share of the width that is left, so the keys are larger on a larger screen. With dp, each half is the same width on every screen, and the gap is all the room between them. Use dp when you want the keys where your thumbs reach and the middle of a wide screen free. If the screen is too narrow for both halves, they become narrower together. Each unit keeps its own widths when you change between them. The floating keyboard always uses %. It is % by default.</string>
+    <string name="layout_split_left_dp_title">Left half width in dp</string>
+    <string name="layout_split_right_dp_title">Right half width in dp</string>
+    <string name="layout_split_half_dp_info">This is how wide one half of the split keyboard is. The unit is dp, which has the same size on every screen: 160 dp is about one inch. The half stays at its own edge of the screen. The two halves can have different widths, for example to give the half with more keys more room. It is 300 dp by default.</string>
+    <string name="layout_split_cut_title">Where rows divide</string>
+    <string name="layout_split_cut_subtitle">Which half the keys in the middle of a long row go to</string>
+    <string name="layout_split_cut_middle_label">At the middle</string>
+    <string name="layout_split_cut_hands_label">Between the hands</string>
+    <!-- t, y, g and h are the letters printed on those keys. Keep them as they are. -->
+    <string name="layout_split_cut_info">This sets where the keyboard cuts each row in two. At the middle cuts at the key nearest the middle of the row. On a layout with more than ten letters in a row, such as Norwegian or Turkish, y and h then go to the left half. Between the hands cuts a long row after its fifth letter, where the hands part on a full keyboard: between t and y, and between g and h. The right half then has more keys than the left half. A row with fewer than nine letters is still cut at the middle. Honeycomb keyboards ignore this setting. It is At the middle by default.</string>
     <string name="layout_split_half_width_info">This is how wide one half of a split keyboard is, as a share of the width the split gap leaves it. A narrower half keeps its place at its own edge of the screen, its keys become narrower, and the gap takes the room. The two halves can have different widths, for example when one thumb reaches less far than the other. If the spacebar is kept as one key, it fills the wider gap. Honeycomb keyboards ignore this setting. It is 100% by default.</string>
     <string name="layout_floating_title">Floating keyboard</string>
     <string name="layout_floating_subtitle">Put the keyboard in a panel that you can move while the phone is upright</string>
@@ -379,7 +393,10 @@
     <string name="layout_split_spacebar_subtitle">Divide the spacebar too, or keep it as one key across the gap</string>
     <string name="layout_split_see_through_title">See-through gap</string>
     <string name="layout_split_see_through_subtitle">Show the app between the halves, and let taps there reach it</string>
-    <string name="layout_split_see_through_info">When this is on, the gap between the two halves of a split keyboard is see-through: you see the app behind it, and a tap in the gap goes to the app, as it does above the keyboard. The suggestion strip, the toolbar and the other rows over the keys split around the gap too, so it runs from the top of the keyboard down. An open panel still takes the whole width. A spacebar that is kept as one key across the gap stays solid. It works for the docked keyboard and the floating one, whose handle bar stays solid. This setting is off by default.</string>
+    <string name="layout_split_see_through_info">This sets what is in the gap between the two halves of a split keyboard. With Solid, the gap is part of the keyboard. With See-through, you see the app behind it, and a tap in the gap goes to the app, as it does above the keyboard. The suggestion strip, the toolbar and the other rows over the keys split around the gap too, so it runs from the top of the keyboard down. Over the app does the same, and the app also keeps the whole screen instead of becoming smaller, so you read and use it between the halves. The halves cover what is behind them, so scroll the app if your text is there. An open panel, such as the emoji panel, still takes the whole width, and the app becomes smaller while it is open. A spacebar that is kept as one key across the gap stays solid. The floating keyboard always lies over the app, and its handle bar stays solid. It is Solid by default.</string>
+    <string name="layout_split_gap_solid_label">Solid</string>
+    <string name="layout_split_gap_see_through_label">See-through</string>
+    <string name="layout_split_gap_over_app_label">Over the app</string>
     <string name="layout_split_spacebar_info">When this is on, the spacebar is divided between the two halves like every other row, and the centre of the bottom row is empty. When this is off, the spacebar stays as one key and fills the gap, so both thumbs can press it where they meet. The other keys on the bottom row stay in their halves. This setting is on by default.</string>
     <string name="layout_split_large_only_info">Split is one setting for every screen shape, so turning it on in landscape leaves the keyboard split after you rotate back, where a split layout is hard to use. Turn this on to split only in landscape or on an unfolded screen. The floating keyboard then never splits, because it is narrow on any screen. This setting is off by default.</string>
 

@@ -187,6 +187,7 @@ import com.wasimaster.wmkeyboard.core.settings.CopiedCodeChip
 import com.wasimaster.wmkeyboard.core.settings.SelectionMacroPlacement
 import com.wasimaster.wmkeyboard.core.settings.RefusedClipImage
 import com.wasimaster.wmkeyboard.core.settings.SensitiveClipHandling
+import com.wasimaster.wmkeyboard.core.settings.SplitGap
 import com.wasimaster.wmkeyboard.core.settings.activeThemeSpec
 import com.wasimaster.wmkeyboard.core.settings.keySound
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
@@ -8892,13 +8893,25 @@ open class WMKeyboardService : InputMethodService() {
     /** The input view's frame that moves touches on split bar rows; see [SplitBarTouchFrame]. */
     private var splitBarTouchFrame: SplitBarTouchFrame? = null
 
+    /**
+     * Whether the docked board lies over the app and takes no height from it
+     * ([SplitGap.OVER_APP]). Only while there is a gap to use the
+     * app through: an open panel has none, nor has the privacy shade, and the
+     * extract editor covers the app.
+     */
+    private fun splitOverApp(): Boolean =
+        splitGapRects.isNotEmpty() && _uiState.value.settings.layoutBehavior.splitGap == SplitGap.OVER_APP &&
+            !_uiState.value.resize && !privacyShade.showing && !isFullscreenMode
+
     private fun onSplitGaps(gaps: List<IntRect>, shifts: List<SplitBarShift>) {
         splitBarTouchFrame?.shifts = shifts
         val rects = gaps.map { android.graphics.Rect(it.left, it.top, it.right, it.bottom) }
         if (rects != splitGapRects) {
             splitGapRects = rects
-            // Insets are only re-queried on a window layout pass; force one.
-            window?.window?.decorView?.requestLayout()
+            // Insets are only re-queried on a window layout pass; force one,
+            // unless this is one, which asks for them as it ends.
+            val decor = window?.window?.decorView ?: return
+            if (!decor.isInLayout) decor.requestLayout()
         }
     }
 
@@ -9134,6 +9147,14 @@ open class WMKeyboardService : InputMethodService() {
             // entered sits in it: the whole window stays ours (issue #643).
             if (_uiState.value.resize) {
                 outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_FRAME
+            }
+            // Everything above has the board's real top. The app is told of the
+            // navigation bar's band alone, as it is under a floating keyboard.
+            if (splitOverApp()) {
+                val decorHeight = window?.window?.decorView?.height ?: 0
+                val end = decorHeight - (imeNavigationBars?.bottom ?: 0).coerceIn(0, decorHeight)
+                outInsets.contentTopInsets = end
+                outInsets.visibleTopInsets = end
             }
             noteArrivalTop(outInsets.contentTopInsets)
             // Last, so nothing of the keyboard's own sees the moved edge.

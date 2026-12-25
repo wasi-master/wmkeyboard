@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -68,6 +69,8 @@ internal class SplitGapCutout(
      */
     private val bridgePx: Float = 0f,
     override val host: Any? = null,
+    /** What is under the last row's keys, for the holes to run down through; null keeps them to the rows. */
+    private val foot: BoardFoot? = null,
 ) : DrawnShift {
     /** Each spacer's hole in window pixels, keyed by the spacer. */
     val gaps = mutableStateMapOf<Any, Rect>()
@@ -78,12 +81,33 @@ internal class SplitGapCutout(
     /** Where the board's top-left corner sits in the window, so a hole can be drawn in board space. */
     override var boardOrigin by mutableStateOf(Offset.Zero)
 
+    /** The board's bottom edge in the window. */
+    private var boardBottom by mutableStateOf(Float.NaN)
+
+    /**
+     * Told of every change to where the holes are, from inside the layout pass
+     * that made it. See [SplitGapReporter].
+     */
+    var onMoved: () -> Unit = {}
+
+    fun putBoard(origin: Offset, height: Int) {
+        val bottom = origin.y + height
+        if (boardOrigin == origin && boardBottom == bottom) return
+        boardOrigin = origin
+        boardBottom = bottom
+        onMoved()
+    }
+
     fun put(key: Any, rect: Rect) {
-        if (gaps[key] != rect) gaps[key] = rect
+        if (gaps[key] == rect) return
+        gaps[key] = rect
+        onMoved()
     }
 
     fun putBand(key: Any, rect: Rect) {
-        if (bands[key] != rect) bands[key] = rect
+        if (bands[key] == rect) return
+        bands[key] = rect
+        onMoved()
     }
 
     /** The key row hole a bar row lines up with: the one nearest it, up or down. */
@@ -146,7 +170,20 @@ internal class SplitGapCutout(
     }
 
     /** Every hole in the board: the key rows' and the bar rows'. */
-    fun holes(): List<Rect> = gaps.values + bands.values.mapNotNull(::barHole)
+    fun holes(): List<Rect> = (gaps.values + bands.values.mapNotNull(::barHole)).map(::toFoot)
+
+    /**
+     * [hole], run down through the board's padding when it is in the last row,
+     * so no strip of board is left across the bottom of the gap. A last row
+     * whose spacebar bridges the gap has no hole, and the one over it ends a
+     * whole row too high to be taken for it.
+     */
+    private fun toFoot(hole: Rect): Rect {
+        if (foot == null || boardBottom.isNaN()) return hole
+        val floor = boardBottom - foot.navigationPx
+        val below = floor - hole.bottom
+        return if (below > 0f && below <= foot.paddingPx + FootSlackPx) hole.copy(bottom = floor) else hole
+    }
 
     /**
      * The right halves of the split bar rows, where a touch has to be moved
@@ -161,6 +198,16 @@ internal class SplitGapCutout(
         )
     }
 }
+
+/**
+ * What a docked board has under its last row, in pixels: [paddingPx] of its
+ * own, and the navigation bar's [navigationPx] under that, which is painted
+ * across the gap as it is across the keys.
+ */
+internal data class BoardFoot(val paddingPx: Float, val navigationPx: Float)
+
+/** Rounding between the rows' weights and the board's own edge. */
+private const val FootSlackPx = 4f
 
 /**
  * The right half of a split bar row, in window pixels, and how far a touch
@@ -302,7 +349,7 @@ internal fun Modifier.splitGapHoles(cutout: SplitGapCutout?): Modifier =
         this
     } else {
         this
-            .onGloballyPositioned { cutout.boardOrigin = it.positionInWindow() }
+            .onGloballyPositioned { cutout.putBoard(it.positionInWindow(), it.size.height) }
             .drawWithContent {
                 val holes = cutout.holes()
                 if (holes.isEmpty()) {
@@ -322,30 +369,48 @@ internal fun Modifier.splitGapHoles(cutout: SplitGapCutout?): Modifier =
  * setting turned off, a resize started, the keyboard left). Not while
  * [moving]: a dragged floating panel moves every hole with it, each report
  * costs a window layout pass, and where they settle is all that matters.
+ *
+ * Told from inside the layout pass too, since the flow delivers a frame later
+ * and the window's insets are worked out at the end of the pass: a board that
+ * lies over the app would otherwise make the
+ * app smaller for the first frame of every showing (#1801 was the same).
  */
 @Composable
 internal fun SplitGapReporter(cutout: SplitGapCutout?, moving: () -> Boolean = { false }) {
     val report = LocalSplitGapReport.current
+    if (cutout != null) {
+        // Before the first layout of what is being composed here.
+        SideEffect {
+            cutout.onMoved = {
+                if (!moving()) cutout.reported().let { (holes, shifts) -> report(holes, shifts) }
+            }
+        }
+    }
     LaunchedEffect(cutout, report) {
         if (cutout == null) {
             report(emptyList(), emptyList())
             return@LaunchedEffect
         }
-        snapshotFlow {
-            if (moving()) return@snapshotFlow null
-            val holes = cutout.holes()
-                .map { IntRect(it.left.toInt(), it.top.toInt(), it.right.toInt(), it.bottom.toInt()) }
-                .filter { it.width > 0 && it.height > 0 }
-                .sortedWith(compareBy({ it.top }, { it.left }))
-            val shifts = cutout.shifts()
-                .filter { it.area.width > 0 && it.area.height > 0 && it.dx != 0 }
-                .sortedWith(compareBy({ it.area.top }, { it.area.left }))
-            holes to shifts
-        }.filterNotNull().collect { (holes, shifts) -> report(holes, shifts) }
+        snapshotFlow { if (moving()) null else cutout.reported() }.filterNotNull().collect { (holes, shifts) -> report(holes, shifts) }
     }
-    DisposableEffect(report) {
-        onDispose { report(emptyList(), emptyList()) }
+    DisposableEffect(report, cutout) {
+        onDispose {
+            cutout?.onMoved = {}
+            report(emptyList(), emptyList())
+        }
     }
+}
+
+/** The holes and the bar rows' moves as the service takes them: whole pixels, always in the same order. */
+private fun SplitGapCutout.reported(): Pair<List<IntRect>, List<SplitBarShift>> {
+    val holes = holes()
+        .map { IntRect(it.left.toInt(), it.top.toInt(), it.right.toInt(), it.bottom.toInt()) }
+        .filter { it.width > 0 && it.height > 0 }
+        .sortedWith(compareBy({ it.top }, { it.left }))
+    val shifts = shifts()
+        .filter { it.area.width > 0 && it.area.height > 0 && it.dx != 0 }
+        .sortedWith(compareBy({ it.area.top }, { it.area.left }))
+    return holes to shifts
 }
 
 /**

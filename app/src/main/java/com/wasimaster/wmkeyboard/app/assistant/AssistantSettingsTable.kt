@@ -672,7 +672,14 @@ private object AssistantRows3 : AssistantRows() {
         number(11, "split_left_width", R.string.layout_split_left_width_title, 40..100, "%"),
         number(12, "split_right_width", R.string.layout_split_right_width_title, 40..100, "%"),
         switch(13, "split_spacebar", R.string.layout_split_spacebar_title),
-        switch(14, "split_gap_see_through", R.string.layout_split_see_through_title),
+        choice(
+            14, "split_gap_see_through", R.string.layout_split_see_through_title,
+            listOf(
+                "SOLID" to R.string.layout_split_gap_solid_label,
+                "SEE_THROUGH" to R.string.layout_split_gap_see_through_label,
+                "OVER_APP" to R.string.layout_split_gap_over_app_label,
+            ),
+        ),
         switch(15, "landscape_fullscreen", R.string.layout_landscape_fullscreen_title),
         switch(16, "portrait_fullscreen", R.string.layout_portrait_fullscreen_title),
         choice(
@@ -758,7 +765,7 @@ private object AssistantRows3 : AssistantRows() {
         11 -> s.layoutBehavior.splitHalves.leftWidthPercent
         12 -> s.layoutBehavior.splitHalves.rightWidthPercent
         13 -> s.layoutBehavior.splitSpacebar
-        14 -> s.layoutBehavior.splitGapSeeThrough
+        14 -> s.layoutBehavior.splitGap.name
         15 -> s.layoutBehavior.landscapeFullscreen
         16 -> s.layoutBehavior.portraitFullscreen
         17 -> s.floatingHandle.name
@@ -813,7 +820,7 @@ private object AssistantRows3 : AssistantRows() {
             11 -> r.setSplitLeftWidth(v as Int)
             12 -> r.setSplitRightWidth(v as Int)
             13 -> r.setSplitSpacebar(v as Boolean)
-            14 -> r.setSplitGapSeeThrough(v as Boolean)
+            14 -> r.setSplitGap(com.wasimaster.wmkeyboard.core.settings.SplitGap.valueOf(v as String))
             15 -> r.setLandscapeFullscreen(v as Boolean)
             16 -> r.setPortraitFullscreen(v as Boolean)
             17 -> r.setFloatingHandle(com.wasimaster.wmkeyboard.core.settings.FloatingHandlePosition.valueOf(v as String))
@@ -4255,6 +4262,22 @@ private object AssistantRows20 : AssistantRows() {
         ),
         switch(39, "translate_two_rows_sideways", R.string.tooldetail_translate_two_rows_title),
         switch(40, "switcher_steps_languages", R.string.langemoji_lang_steps_languages_title),
+        choice(
+            41, "split_cut", R.string.layout_split_cut_title,
+            listOf(
+                "MIDDLE" to R.string.layout_split_cut_middle_label,
+                "HANDS" to R.string.layout_split_cut_hands_label,
+            ),
+        ),
+        choice(
+            42, "split_half_unit", R.string.layout_split_unit_title,
+            listOf(
+                "PERCENT" to R.string.layout_split_unit_percent_label,
+                "DP" to R.string.layout_split_unit_dp_label,
+            ),
+        ),
+        number(43, "split_left_width_dp", R.string.layout_split_left_dp_title, 160..600, "dp"),
+        number(44, "split_right_width_dp", R.string.layout_split_right_dp_title, 160..600, "dp"),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
@@ -4299,6 +4322,10 @@ private object AssistantRows20 : AssistantRows() {
         38 -> s.numpadDigitShuffle.name
         39 -> s.translate.twoRowsSideways
         40 -> s.layoutBehavior.switcherStepsLanguages
+        41 -> s.layoutBehavior.splitHalves.cut.name
+        42 -> s.layoutBehavior.splitHalves.unit.name
+        43 -> s.layoutBehavior.splitHalves.leftWidthDp
+        44 -> s.layoutBehavior.splitHalves.rightWidthDp
         else -> Unit
     }
 
@@ -4345,6 +4372,10 @@ private object AssistantRows20 : AssistantRows() {
             38 -> r.setNumpadDigitShuffle(com.wasimaster.wmkeyboard.core.settings.DigitShuffle.valueOf(v as String))
             39 -> r.setTranslateTwoRowsSideways(v as Boolean)
             40 -> r.setSwitcherStepsLanguages(v as Boolean)
+            41 -> r.setSplitCut(com.wasimaster.wmkeyboard.core.settings.SplitCut.valueOf(v as String))
+            42 -> r.setSplitHalfUnit(com.wasimaster.wmkeyboard.core.settings.SplitHalfUnit.valueOf(v as String))
+            43 -> r.setSplitLeftWidthDp(v as Int)
+            44 -> r.setSplitRightWidthDp(v as Int)
         }
     }
 }

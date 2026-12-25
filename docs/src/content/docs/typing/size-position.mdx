@@ -179,7 +179,11 @@ Pin the **One-handed** tool to your toolbar and tapping it toggles one-handed on
 
 **Left half width** and **Right half width** size each half on its own, from 40% to 100% of the room the split gap leaves it. A narrower half stays at its own edge of the screen with narrower keys, and the gap takes the room it gives up, so the other half doesn't move. Use them when one thumb reaches less far than the other, which on an unfolded phone is often the hand that also holds it. Both are 100% by default, two halves of the same width. A spacebar kept whole across the gap grows to fill it. [Honeycomb](/languages/custom-layouts/#honeycomb-layouts) keyboards keep their halves at full width, since their keys have to stay one size to fit together.
 
-**See-through gap**, off by default, opens the gap up. The app behind shows between the two halves, and a tap there goes to the app, the way a tap above the keyboard does, so on a tablet the middle of the screen stays usable while you type. The suggestion strip, the toolbar and the other rows over the keys split around it too, so the gap runs from the top of the keyboard to the bottom: the suggestions and the spread-out toolbar buttons fall either side of it, never half on each. Hints, popups and menus open at the button where you see it, and a tool you drag across the gap stays under your finger. An open panel has no gap and still runs the whole width. A spacebar kept whole across the gap stays a key. It works on the [floating keyboard](#floating-the-keyboard) too, where the handle bar stays solid and holds the two halves together, unless you set them to [move separately](#floating-the-keyboard).
+**Half width in** picks the unit. With **%**, the default, you set the gap and the halves share what it leaves, so the keys grow and shrink with the screen. With **dp** it goes the other way round: you give each half a width, and the gap is all the room left between them. The halves are then the same size on every screen and in both orientations: right where your thumbs reach, with the middle of a wide screen free. **Left half width in dp** and **Right half width in dp** run from 160 to 600 dp, 300 dp by default, and replace the three percentage sliders for the docked keyboard. Each unit keeps its own widths, so you can change between them. Each half's widest row fills the width you set, and its other rows use the same key width, so a half's letters stay in columns. A divided spacebar always reaches the gap. Where the screen has no room for both halves, they narrow together until a small gap fits. The [floating keyboard](#floating-the-keyboard) is only a few hundred dp wide itself, so it keeps using the percentages.
+
+**Where rows divide** sets which half the keys in the middle of a long row go to. **At the middle**, the default, cuts each row at the key nearest its middle, and an odd key goes to the left half. That suits ten letters a row: `t` and `y` part, `g` and `h` part. With eleven or twelve, as on the Norwegian, Swedish, Turkish and Russian layouts, the middle is further right, so `y` and `h` end up under the left thumb. **Between the hands** cuts a row of nine or more letters after its fifth, where the hands part on a full keyboard. The right half then has more keys than the left. Shorter rows, such as `z` to `m`, are cut at the middle either way, and so are [honeycomb](/languages/custom-layouts/#honeycomb-layouts) rows.
+
+**See-through gap** opens the gap up. It is **Solid** by default, a part of the keyboard. With **See-through**, the app behind shows between the two halves, and a tap there goes to the app, the way a tap above the keyboard does, so on a tablet the middle of the screen stays usable while you type. **Over the app** goes one step further: the app keeps the whole screen instead of making room for the keyboard, and the halves lie on top of it. They cover what is behind them, so scroll the app if your text is there. While a panel is open, the app makes room for it as usual. The suggestion strip, the toolbar and the other rows over the keys split around it too, so the gap runs from the top of the keyboard to the bottom: the suggestions and the spread-out toolbar buttons fall either side of it, never half on each. Hints, popups and menus open at the button where you see it, and a tool you drag across the gap stays under your finger. An open panel has no gap and still runs the whole width. A spacebar kept whole across the gap stays a key. It works on the [floating keyboard](#floating-the-keyboard) too, where the handle bar stays solid and holds the two halves together, unless you set them to [move separately](#floating-the-keyboard).
 
 **Split only on wide screens** is the second one, off by default. Split is a single global switch, so turning it on in landscape leaves the keyboard split after you rotate back, where half a phone-width keyboard is close to unusable. Turn this on and the split only happens in landscape or on an unfolded screen. Portrait on an ordinary phone stays whole, and so does the [floating keyboard](#floating-the-keyboard) on any screen.
 
@@ -217,7 +221,7 @@ Making the panel narrower than its default 320dp, or shorter than 100%, shrinks 
 
 While the halves are separate:
 
-- You see the app between them, and touches there go to it, whether or not **See-through gap** is on.
+- You see the app between them, and touches there go to it, whatever **See-through gap** is set to.
 - The spacebar is always divided, since nothing can reach across.
 - The resize grip changes the size of both halves.
 - A glide has to stay on the half it starts on, so for words that need both halves, tap or turn this off.
@@ -307,6 +311,9 @@ Two Quick Settings tiles cover the same ground with no notification and no permi
 | Split gap | 12% |
 | Left half width | 100% |
 | Right half width | 100% |
+| Half width in | % |
+| Where rows divide | At the middle |
+| See-through gap | Solid |
 | Split the spacebar | On |
 | Floating keyboard | Off |
 | Floating keyboard width | 320 dp |
