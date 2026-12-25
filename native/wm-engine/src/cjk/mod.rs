@@ -3,6 +3,7 @@
 //! pairs, the lattice decoder every composer shares, the readings each method
 //! turns a buffer into, and [`engine::Cjk`], the composers over one state.
 
+pub mod codetable;
 pub mod dict;
 pub mod engine;
 pub mod han;
@@ -13,3 +14,4 @@ pub mod lattice;
 pub mod ngrams;
 pub mod pinyin;
 pub mod segment;
+pub mod zhuyin;

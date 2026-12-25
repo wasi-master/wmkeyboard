@@ -1,5 +1,7 @@
-//! The three conversion composers over one shared state: the Kotlin
-//! `PinyinComposer`, `JyutpingComposer` and `JapaneseComposer`, with the
+//! The conversion composers over one shared state: the Kotlin
+//! `PinyinComposer`, `ZhuyinComposer`, `JyutpingComposer`,
+//! `RomanizedCantoneseComposer`, `JapaneseComposer`, `CangjieComposer`,
+//! `CangjieQuickComposer`, `StrokeComposer` and `WubiComposer`, with the
 //! globals they read (`CjkDictionaries`, `CjkConfig`, `CjkLearning`,
 //! `CjkContext`) as fields of [`Cjk`].
 //!
@@ -7,6 +9,7 @@
 //! `consumed` is how many the caller deletes from the front of the buffer
 //! when it commits; what is left converts on its own.
 
+use super::codetable::{self, CodeTable};
 use super::dict::ConversionDictionary;
 use super::han::{is_han, to_kyujitai, HanLevels, HanVariant};
 use super::history::{rank, CandidateAdjustment, UserHistory};
@@ -16,10 +19,12 @@ use super::lattice::{self, Arc, Graph, Input, Opts, UserWords};
 use super::ngrams::CjkNgrams;
 use super::pinyin::{self, DoubleTable, JianpinIndex, Kind, Now, PinyinTables};
 use super::segment::Seg;
+use super::zhuyin::{self, Syllable, ZhuyinSyllables, ZhuyinTones};
 use std::collections::{HashMap, HashSet};
 
 pub const NS_PINYIN: &str = "pinyin";
 pub const NS_JYUTPING: &str = "jyutping";
+pub const NS_ZHUYIN: &str = "zhuyin";
 pub const NS_JAPANESE: &str = "ja_kana";
 
 /// The conversion method a buffer is typed in.
@@ -28,6 +33,37 @@ pub enum Method {
     Pinyin,
     Jyutping,
     Japanese,
+    /// Bopomofo symbols, over the pinyin pack.
+    Zhuyin,
+    /// Cantonese in Yale, over the Jyutping pack.
+    Yale,
+    /// Cantonese in 教院拼音, over the Jyutping pack.
+    CantonesePinyin,
+    /// The radicals a character is drawn from, a to y ([`Cjk::cangjie`]).
+    Cangjie,
+    /// Its first and last radical only (速成), from the same table.
+    CangjieQuick,
+    /// Its strokes in order ([`Cjk::strokes`]).
+    Stroke,
+    /// Its components, four keys at most ([`Cjk::wubi`]).
+    Wubi,
+}
+
+impl Method {
+    /// Whether the buffer says how the text sounds. The other methods say how
+    /// a character is written: they learn nothing from a pick, since the code
+    /// is the whole answer.
+    pub fn reads_by_sound(self) -> bool {
+        !matches!(self, Method::Cangjie | Method::CangjieQuick | Method::Stroke | Method::Wubi)
+    }
+
+    fn scheme(self) -> Option<jyutping::Scheme> {
+        match self {
+            Method::Yale => Some(jyutping::Scheme::Yale),
+            Method::CantonesePinyin => Some(jyutping::Scheme::CantonesePinyin),
+            _ => None,
+        }
+    }
 }
 
 /// One entry of the candidate list.
@@ -212,6 +248,13 @@ pub struct Cjk {
     /// Mandarin word pairs, for everything converting through `pinyin_dict`.
     pub pinyin_ngrams: CjkNgrams,
     pub stroke: StrokeCodes,
+    /// The stroke pack read forwards, which [`Method::Stroke`] types from.
+    pub strokes: CodeTable,
+    pub cangjie: CodeTable,
+    pub wubi: CodeTable,
+    /// Bopomofo to pinyin, made from the pinyin inventory.
+    pub zhuyin: ZhuyinSyllables,
+    pub zhuyin_tones: ZhuyinTones,
     pub jyutping_syllables: HashSet<String>,
     pub jyutping_dict: ConversionDictionary,
     pub japanese_dict: ConversionDictionary,
@@ -235,14 +278,19 @@ pub struct Cjk {
     run: Option<Run>,
     generation: u64,
     cache: Option<(Method, String, u64, Vec<Candidate>)>,
+    /// How the scheme typed in last spells the inventory.
+    spellings: Option<(u64, jyutping::SpellingTable)>,
 }
 
 impl Cjk {
     /// The bundled syllable inventories, Han levels and conversion tables;
     /// the dictionaries and word pairs are the caller's to load.
     pub fn bundled() -> Cjk {
+        let pinyin_tables = PinyinTables::bundled();
         Cjk {
-            pinyin_tables: PinyinTables::bundled(),
+            zhuyin: ZhuyinSyllables::new(&pinyin_tables.valid),
+            zhuyin_tones: ZhuyinTones::bundled(),
+            pinyin_tables,
             jyutping_syllables: jyutping::bundled_syllables(),
             levels: HanLevels::bundled(),
             variant: HanVariant::bundled(),
@@ -259,8 +307,14 @@ impl Cjk {
     fn namespace(method: Method) -> &'static str {
         match method {
             Method::Pinyin => NS_PINYIN,
-            Method::Jyutping => NS_JYUTPING,
+            // One history, whichever scheme a syllable was typed in.
+            Method::Jyutping | Method::Yale | Method::CantonesePinyin => NS_JYUTPING,
             Method::Japanese => NS_JAPANESE,
+            Method::Zhuyin => NS_ZHUYIN,
+            // Nothing is learned under these.
+            Method::Cangjie | Method::CangjieQuick => "cangjie",
+            Method::Stroke => "stroke",
+            Method::Wubi => "wubi",
         }
     }
 
@@ -316,8 +370,12 @@ impl Cjk {
                     None => buffer.to_lowercase(),
                 }
             }
-            Method::Jyutping => buffer.to_lowercase(),
+            Method::Jyutping | Method::Yale | Method::CantonesePinyin => buffer.to_lowercase(),
             Method::Japanese => kana::to_hiragana(buffer),
+            Method::Zhuyin => buffer.replace(zhuyin::FIRST_TONE, "ˉ"),
+            Method::Cangjie | Method::CangjieQuick => codetable::cangjie_glyphs(buffer),
+            Method::Stroke => codetable::stroke_glyphs(buffer),
+            Method::Wubi => codetable::wubi_letters(buffer),
         }
     }
 
@@ -341,9 +399,16 @@ impl Cjk {
                 self.pinyin.shortcuts && pinyin::continues_number(composing, c)
             }
             // Tone digits continue a syllable; they never start one.
-            Method::Jyutping => c.is_ascii_digit() && !composing.is_empty(),
+            Method::Jyutping | Method::Yale | Method::CantonesePinyin => c.is_ascii_digit() && !composing.is_empty(),
             // A hyphen inside a word is the long-vowel mark.
             Method::Japanese => c == '-' && !composing.is_empty(),
+            // The space bar is the first tone of a syllable without one, and
+            // converts when pressed again. ˙ is no letter.
+            Method::Zhuyin if c == zhuyin::FIRST_TONE => self.zhuyin.takes_tone(composing),
+            Method::Zhuyin => c == '˙' && !composing.is_empty(),
+            // A stroke the writer is unsure of, which can also be the first.
+            Method::Stroke => codetable::stroke_code(c) == Some('.'),
+            Method::Cangjie | Method::CangjieQuick | Method::Wubi => false,
         }
     }
 
@@ -363,9 +428,10 @@ impl Cjk {
         out
     }
 
-    /// The strip's twelve.
+    /// The strip's twelve, or all the characters of a shape code.
     pub fn strip(&mut self, method: Method, buffer: &str) -> Vec<Candidate> {
-        self.candidates(method, buffer, LIMIT)
+        let limit = if method.reads_by_sound() { LIMIT } else { codetable::LIMIT };
+        self.candidates(method, buffer, limit)
     }
 
     /// Buffer characters the candidate at `index` covers; the whole buffer
@@ -386,6 +452,25 @@ impl Cjk {
                 self.cached(method, &b, |c| c.rank_jyutping(&b))
             }
             Method::Japanese => self.cached(method, buffer, |c| c.rank_japanese(buffer)),
+            Method::Zhuyin => self.cached(method, buffer, |c| c.rank_zhuyin(buffer)),
+            Method::Yale | Method::CantonesePinyin => {
+                let b = buffer.to_lowercase();
+                self.read_spellings(method);
+                self.cached(method, &b, |c| c.rank_romanized(&b))
+            }
+            Method::Cangjie | Method::CangjieQuick | Method::Stroke | Method::Wubi => {
+                self.cached(method, buffer, |c| c.rank_shapes(method, buffer))
+            }
+        }
+    }
+
+    /// Works out how `method` spells the Jyutping inventory, unless that is
+    /// what was typed in last.
+    fn read_spellings(&mut self, method: Method) {
+        let Some(scheme) = method.scheme() else { return };
+        let current = self.spellings.as_ref();
+        if current.is_none_or(|(generation, table)| *generation != self.generation || table.scheme != scheme) {
+            self.spellings = Some((self.generation, jyutping::SpellingTable::new(scheme, &self.jyutping_syllables)));
         }
     }
 
@@ -410,6 +495,9 @@ impl Cjk {
 
     /// Teaches the history the pick at `index`.
     pub fn learn_choice(&mut self, method: Method, buffer: &str, index: usize) {
+        if !method.reads_by_sound() {
+            return;
+        }
         let ns = Self::namespace(method);
         let Some(cand) = self.ranked(method, buffer).get(index).cloned() else {
             return;
@@ -501,6 +589,9 @@ impl Cjk {
         index: usize,
         adjustment: CandidateAdjustment,
     ) {
+        if !method.reads_by_sound() {
+            return;
+        }
         let Some(cand) = self.ranked(method, buffer).get(index).cloned() else {
             return;
         };
@@ -936,6 +1027,97 @@ impl Cjk {
         )
     }
 
+    /// Yale or Cantonese Pinyin read back to Jyutping, so a pick teaches
+    /// Jyutping's history and the other way round.
+    fn rank_romanized(&self, buffer: &str) -> Vec<Candidate> {
+        let lazy = self.lazy_jyutping.then(lazy_penalty);
+        let graph = self.spellings.as_ref().and_then(|(_, table)| table.graph(buffer, &self.jyutping_syllables, lazy));
+        let Some(graph) = graph else {
+            return Vec::new();
+        };
+        let opts = Opts { limit: LOOKUP_LIMIT, ..Opts::default() };
+        self.decoded(NS_JYUTPING, &graph, &self.jyutping_dict, &self.ngrams, &opts)
+    }
+
+    /// `graph` decoded with the user's own picks, every Traditional form of
+    /// each word, ranked by what `ns` has learned.
+    fn decoded(&self, ns: &str, graph: &Graph, dict: &ConversionDictionary, pairs: &CjkNgrams, opts: &Opts) -> Vec<Candidate> {
+        let learned = |r: &str| self.history.picks_for(ns, r);
+        let has_prefix = |p: &str| self.history.has_phrase_prefix(ns, p);
+        let user = UserWords { has_prefix: &has_prefix, pairs: self.history.pairs_for(ns) };
+        let words = lattice::decode(graph, dict, pairs, opts, &learned, self.history.adjust_for(ns), None, &user);
+        rank(Some(&self.history), ns, self.traditional(words), |c| &c.text, |c| &c.reading, |c| &c.text, None)
+    }
+
+    // --- Zhuyin ------------------------------------------------------------
+
+    fn rank_zhuyin(&self, buffer: &str) -> Vec<Candidate> {
+        let syllables = self.zhuyin.segment(buffer);
+        if syllables.is_empty() {
+            return Vec::new();
+        }
+        let lens: Vec<usize> = syllables.iter().map(|s| s.input_len).collect();
+        let input = Input::options(syllables.iter().map(|s| vec![s.pinyin.clone()]).collect(), &lens);
+        let penalty = |w: &str| self.levels.penalty(w);
+        let opts = Opts { limit: LOOKUP_LIMIT, word_penalty: Some(&penalty), ..Opts::default() };
+        // The tones after the learned picks, or a character learned under the
+        // toneless reading climbs back over the tone just typed.
+        self.by_tone(self.decoded(NS_ZHUYIN, &input.graph(), &self.pinyin_dict, &self.pinyin_ngrams, &opts), &syllables)
+    }
+
+    /// `cands` with those that cannot carry the tones typed put after the rest
+    /// that cover as much of the buffer. Each such group keeps the places it
+    /// held, so a whole phrase still comes before its first syllable. Nothing
+    /// is dropped: Taiwan reads some characters with another tone than the
+    /// table has, and they must still be there to pick.
+    fn by_tone(&self, cands: Vec<Candidate>, syllables: &[Syllable]) -> Vec<Candidate> {
+        let toned = syllables.iter().any(|s| (1..=4).contains(&s.tone));
+        if cands.len() < 2 || !toned || self.zhuyin_tones.is_empty() {
+            return cands;
+        }
+        let off: Vec<bool> =
+            cands.iter().map(|c| self.zhuyin_tones.contradicts(&c.text, syllables, c.consumed)).collect();
+        let mut order: Vec<usize> = (0..cands.len()).collect();
+        let spans: HashSet<usize> = cands.iter().map(|c| c.consumed).collect();
+        for span in spans {
+            let slots: Vec<usize> = (0..cands.len()).filter(|&i| cands[i].consumed == span).collect();
+            let mut held = slots.clone();
+            held.sort_by_key(|&i| off[i]);
+            slots.iter().zip(held).for_each(|(&slot, i)| order[slot] = i);
+        }
+        order.into_iter().map(|i| cands[i].clone()).collect()
+    }
+
+    // --- Shape methods -----------------------------------------------------
+
+    /// One code spells one character, so a pick takes the whole buffer; only
+    /// Wubi, whose codes are four keys at most, leaves what follows them.
+    fn rank_shapes(&self, method: Method, buffer: &str) -> Vec<Candidate> {
+        let len = char_len(buffer);
+        let (table, code) = match method {
+            Method::Stroke => (&self.strokes, codetable::stroke_pattern(buffer)),
+            Method::Wubi => (&self.wubi, codetable::wubi_pattern(buffer).chars().take(codetable::WUBI_CODE).collect()),
+            _ => (&self.cangjie, codetable::cangjie_pattern(buffer)),
+        };
+        let mut letters = code.chars();
+        let words = match (method, letters.next(), letters.next_back()) {
+            // Wildcards alone match the whole table, which says nothing.
+            (Method::Wubi, ..) if code.chars().all(|c| c == '.') => Vec::new(),
+            // With one key down the last radical is not known yet.
+            (Method::CangjieQuick, Some(first), Some(last)) => table.quick(first, last, codetable::LIMIT),
+            _ => table.candidates(&code, codetable::LIMIT),
+        };
+        let consumed = if method == Method::Wubi { len.min(codetable::WUBI_CODE) } else { len };
+        let mut out: Vec<Candidate> = Vec::new();
+        for source in words {
+            let text = self.variant.to_traditional(&source);
+            if !out.iter().any(|c| c.text == text) {
+                out.push(Candidate { text, consumed, reading: code.clone(), source, special: false });
+            }
+        }
+        out
+    }
+
     /// `buffer`, a Pinyin reading, after one backspace at `caret`, and where
     /// the caret goes: the syllable before it with a Double Pinyin scheme on,
     /// one key in full pinyin, inside a `v` number and among a filter's
@@ -1232,5 +1414,144 @@ mod tests {
             .strip(Method::Japanese, "かつこう")
             .iter()
             .any(|x| x.text == "学校"));
+    }
+
+    fn texts(cands: &[Candidate]) -> Vec<&str> {
+        cands.iter().map(|c| c.text.as_str()).collect()
+    }
+
+    #[test]
+    fn zhuyin_converts_through_the_pinyin_pack() {
+        let mut c = engine();
+        c.pinyin_dict = ConversionDictionary::parse("ni\t你\t100\nhao\t好\t100\nnihao\t你好\t50\n");
+        let s = c.strip(Method::Zhuyin, "ㄋㄧㄏㄠ");
+        assert_eq!(vec![("你好", 4), ("你", 2)], s.iter().map(|c| (c.text.as_str(), c.consumed)).collect::<Vec<_>>());
+        // A tone mark is part of the syllable it follows.
+        let s = c.strip(Method::Zhuyin, "ㄋㄧˇㄏㄠˇ");
+        assert_eq!(vec![("你好", 6), ("你", 3)], s.iter().map(|c| (c.text.as_str(), c.consumed)).collect::<Vec<_>>());
+        assert_eq!("ㄋㄧˉ", c.compose_buffer(Method::Zhuyin, "ㄋㄧ "));
+        assert!(c.strip(Method::Zhuyin, "ㄋ").is_empty() && c.strip(Method::Zhuyin, "").is_empty());
+        // Space is the first tone once, then the key that converts.
+        assert!(c.buffers_char(Method::Zhuyin, ' ', "ㄋㄧ") && !c.buffers_char(Method::Zhuyin, ' ', "ㄋㄧ "));
+        assert!(!c.buffers_char(Method::Zhuyin, ' ', "") && !c.buffers_char(Method::Zhuyin, ' ', "ㄋ"));
+        assert!(c.buffers_char(Method::Zhuyin, '˙', "ㄋㄧ") && !c.buffers_char(Method::Zhuyin, '˙', ""));
+    }
+
+    #[test]
+    fn a_zhuyin_tone_puts_the_characters_that_carry_it_first() {
+        let mut c = engine();
+        c.pinyin_dict = ConversionDictionary::parse("xi\t系\t900\nxi\t西\t300\nxi\t吸\t100\nxi\tA\t50\n");
+        assert_eq!(vec!["系", "西", "吸", "A"], texts(&c.strip(Method::Zhuyin, "ㄒㄧ")));
+        assert_eq!(vec!["西", "吸", "A", "系"], texts(&c.strip(Method::Zhuyin, "ㄒㄧ ")));
+        assert_eq!("系", c.strip(Method::Zhuyin, "ㄒㄧˋ")[0].text);
+        // A pick is learned, but never over the tone.
+        c.learn_choice(Method::Zhuyin, "ㄒㄧ", 2);
+        assert_eq!("吸", c.strip(Method::Zhuyin, "ㄒㄧ")[0].text);
+        assert_eq!("系", c.strip(Method::Zhuyin, "ㄒㄧˋ")[0].text);
+        assert!(c.history.count_for(NS_ZHUYIN, "xi", "吸") > 0 && c.history.count_for(NS_PINYIN, "xi", "吸") == 0);
+    }
+
+    fn cantonese(rows: &str) -> Cjk {
+        let mut c = Cjk { learning: true, ..Cjk::default() };
+        c.jyutping_dict = ConversionDictionary::parse(rows);
+        c.jyutping_syllables =
+            ["nei", "lei", "hou", "ou", "jyut", "jyu", "seoi", "ci", "zi", "ji"].map(String::from).into();
+        c
+    }
+
+    fn first(c: &mut Cjk, method: Method, buffer: &str) -> (String, usize) {
+        c.strip(method, buffer).first().map(|c| (c.text.clone(), c.consumed)).unwrap_or_default()
+    }
+
+    #[test]
+    fn yale_converts_through_the_jyutping_pack() {
+        let mut c = cantonese("nei\t你\t100\nhou\t好\t90\nneihou\t你好\t200\nou\t奧\t10\n");
+        for (typed, consumed) in [("neihou", 6), ("neihhou", 7), ("nei5hou2", 8), ("NeiHou", 6)] {
+            assert_eq!(("你好".to_string(), consumed), first(&mut c, Method::Yale, typed), "{typed}");
+        }
+        // `neihou` is nei and hou, and neih and ou; the words decide.
+        let mut c = cantonese("nei\t你\t100\nhou\t好\t90\nou\t奧\t10\n");
+        assert_eq!(("你好".to_string(), 6), first(&mut c, Method::Yale, "neihou"));
+        let ni = c.strip(Method::Yale, "neihhou").into_iter().find(|c| c.text == "你").unwrap();
+        assert_eq!(4, ni.consumed);
+        // Tone digits stop at six, and go to nine in Cantonese Pinyin.
+        assert_eq!(4, first(&mut c, Method::Yale, "nei5").1);
+        assert_eq!(3, first(&mut c, Method::Yale, "nei7").1);
+        assert_eq!(4, first(&mut c, Method::CantonesePinyin, "nei7").1);
+        assert!(c.buffers_char(Method::Yale, '5', "nei") && !c.buffers_char(Method::Yale, '5', ""));
+    }
+
+    #[test]
+    fn cantonese_pinyin_converts_its_own_spellings_and_tones() {
+        let mut c = cantonese("jyut\t粵\t100\njyu\t語\t90\njyutjyu\t粵語\t200\nseoi\t水\t50\n");
+        assert_eq!(("粵語".to_string(), 5), first(&mut c, Method::CantonesePinyin, "jytjy"));
+        assert_eq!(("粵語".to_string(), 7), first(&mut c, Method::CantonesePinyin, "jyt9jy5"));
+        assert_eq!("水", first(&mut c, Method::CantonesePinyin, "soey").0);
+        assert!(!texts(&c.strip(Method::CantonesePinyin, "seoi")).contains(&"水"));
+    }
+
+    #[test]
+    fn a_half_typed_cantonese_syllable_reads_as_what_it_starts() {
+        let mut c = cantonese("ci\t次\t100\nzi\t字\t90\n");
+        assert_eq!(vec!["次"], texts(&c.strip(Method::Yale, "ch")));
+        assert_eq!(vec!["字"], texts(&c.strip(Method::CantonesePinyin, "dz")));
+        assert!(c.strip(Method::Yale, "q").is_empty() && c.strip(Method::Yale, "é").is_empty());
+    }
+
+    #[test]
+    fn lazy_yale_merges_sounds_and_not_the_schemes_own_keys() {
+        let mut c = cantonese("nei\t你\t100\nlei\t厘\t100\nzi\t知\t100\nji\t二\t100\n");
+        assert_eq!(vec!["厘"], texts(&c.strip(Method::Yale, "lei")));
+        c.lazy_jyutping = true;
+        c.invalidate();
+        assert_eq!(vec!["厘", "你"], texts(&c.strip(Method::Yale, "lei")));
+        assert_eq!(vec!["知"], texts(&c.strip(Method::Yale, "ji")));
+        assert_eq!(vec!["二"], texts(&c.strip(Method::Yale, "yi")));
+        // A pick is one Jyutping learns from too.
+        c.learn_choice(Method::Yale, "lei", 1);
+        assert!(c.history.count_for(NS_JYUTPING, "nei", "你") > 0);
+    }
+
+    #[test]
+    fn shape_methods_spell_one_character_a_code() {
+        let mut c = Cjk { learning: true, ..Cjk::default() };
+        assert!(c.strip(Method::Cangjie, "a").is_empty() && c.strip(Method::Wubi, "khlg").is_empty());
+        c.cangjie = CodeTable::cangjie("a\tA\t50\nab\tAB\t80\nadb\tADB\t30\nadeb\tADEB\t10\nac\tAC\t60\n");
+        c.strokes = CodeTable::stroke("1\tA\t10\n12\tB\t30\n121\tC\t20\n1234\tD\t5\n2\tE\t100\n");
+        c.wubi = CodeTable::wubi(
+            "a\t工\t900\naaaa\t工\t900\naaaa\t恭恭敬敬\t3\nkhlg\t中国\t700\nkhlg\t跨国\t60\nwyth\t信息\t500\nwytg\t信\t1\nwy\t住\t40\nzzzy\tㄤ\t9\n",
+        );
+        c.invalidate();
+        assert_eq!(vec!["ADB", "ADEB"], texts(&c.strip(Method::Cangjie, "日木")));
+        assert_eq!(2, c.strip(Method::Cangjie, "ad")[0].consumed);
+        assert_eq!("日木", c.compose_buffer(Method::Cangjie, "ad"));
+        // Quick is a prefix on its first key, first and last radical after.
+        assert_eq!(texts(&c.strip(Method::Cangjie, "a")), texts(&c.strip(Method::CangjieQuick, "a")));
+        assert_eq!(vec!["AB", "ADB", "ADEB"], texts(&c.strip(Method::CangjieQuick, "ab")));
+        assert_eq!(vec!["AB"], texts(&c.strip(Method::Cangjie, "ab")));
+        assert_eq!(vec!["B", "C", "D"], texts(&c.strip(Method::Stroke, "h*")));
+        assert!(c.buffers_char(Method::Stroke, '*', "") && !c.buffers_char(Method::Stroke, ',', "h"));
+        assert_eq!(vec!["中国", "跨国"], texts(&c.strip(Method::Wubi, "kzlg")));
+        assert_eq!(vec!["工", "恭恭敬敬"], texts(&c.strip(Method::Wubi, "aaaa")));
+        assert_eq!(vec!["信息", "信"], texts(&c.strip(Method::Wubi, "wyt")));
+        assert!(c.strip(Method::Wubi, "zz").is_empty() && c.strip(Method::Wubi, "zzzy").is_empty());
+        // Four keys at most, the next code left converting.
+        assert_eq!(("信息".to_string(), 4), first(&mut c, Method::Wubi, "WYTHkhlg"));
+        assert_eq!("wythkhlg", c.compose_buffer(Method::Wubi, "WYTHkhlg"));
+        // The code is the whole answer, so a pick changes nothing.
+        c.learn_choice(Method::Wubi, "khlg", 1);
+        assert_eq!("中国", c.strip(Method::Wubi, "khlg")[0].text);
+    }
+
+    /// Against the published packs, where the data repository is checked out
+    /// beside the app.
+    #[test]
+    fn the_published_wubi_pack_spells_what_every_chart_gives() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../wmkeyboard-data/cjk/wubi86.tsv");
+        let Ok(text) = std::fs::read_to_string(path) else { return };
+        let mut c = Cjk { wubi: CodeTable::wubi(&text), ..Cjk::default() };
+        for (code, word) in [("a", "工"), ("g", "一"), ("k", "中"), ("q", "我"), ("r", "的"), ("icy", "汉"), ("khlg", "中国")] {
+            assert_eq!(word, first(&mut c, Method::Wubi, code).0, "{code}");
+        }
     }
 }
