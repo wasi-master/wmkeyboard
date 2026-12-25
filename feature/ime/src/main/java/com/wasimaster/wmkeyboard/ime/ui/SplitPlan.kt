@@ -30,6 +30,13 @@ internal data class SplitPlan(
     /** The gap on a row or board [gridWeight] wide, as a layout weight. */
     fun gapWeight(gridWeight: Float): Float = gridWeight * gapPercent / 100f
 
+    /**
+     * What a key is drawn at, as a share of its width on the same board in one
+     * piece, the two halves taken together: for whatever measures a touch in
+     * key widths.
+     */
+    val keyScale: Float get() = (halves.left + halves.right) / 2f / (1f + gapPercent / 100f)
+
     /** [row] cut in two, on a board [gridWeight] wide. */
     fun cutRow(row: List<Key>, gridWeight: Float): SplitRow {
         val gapWeight = gapWeight(gridWeight)

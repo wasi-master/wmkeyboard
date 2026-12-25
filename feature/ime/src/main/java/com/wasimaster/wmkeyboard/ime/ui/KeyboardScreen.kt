@@ -23817,7 +23817,12 @@ private fun KeyRows(
     // before the box has been measured at all.
     val rowInsetPx = with(LocalDensity.current) { KeyRowsPadHorizontal.toPx() * 2 }
     val keyWidth = rememberUpdatedState(
-        if (boxSize.width > 0) ((boxSize.width - rowInsetPx) / gridWeight).coerceAtLeast(0f) else 0f,
+        if (boxSize.width > 0) {
+            // The gap and narrow halves make a split board's keys narrower than its grid.
+            ((boxSize.width - rowInsetPx) / gridWeight).coerceAtLeast(0f) * (state.settings.splitPlan()?.keyScale ?: 1f)
+        } else {
+            0f
+        },
     )
     // Smart key-hit detection: a boundary tap can be claimed by a likelier
     // neighbour. Only the letters layer, and only while the field is composing.
