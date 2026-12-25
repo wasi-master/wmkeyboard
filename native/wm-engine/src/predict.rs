@@ -481,6 +481,7 @@ fn learnable(key: &str) -> bool {
 pub struct Lexicon {
     words: HashMap<String, i32>,
     by_hand: HashSet<String>,
+    pinned: HashSet<String>,
     languages: HashMap<String, String>,
     cases: HashMap<String, String>,
     bigrams: HashMap<String, Followers>,
@@ -531,6 +532,7 @@ impl Lexicon {
         let key = key_of(word);
         if self.words.remove(&key).is_some() {
             self.by_hand.remove(&key);
+            self.pinned.remove(&key);
             self.languages.remove(&key);
             self.cases.remove(&key);
             self.stale = true;
@@ -597,6 +599,22 @@ impl Lexicon {
     /// `key`: the word is written in small letters again.
     pub fn clear_case(&mut self, key: &str) {
         self.cases.remove(&key_of(key));
+    }
+
+    /// Marks the spelling kept for `word` as one the user chose to keep, or
+    /// takes the mark off. With no capital kept, small letters are the choice.
+    pub fn pin_case(&mut self, word: &str, pinned: bool) {
+        let key = key_of(word);
+        if pinned {
+            self.pinned.insert(key);
+        } else {
+            self.pinned.remove(&key);
+        }
+    }
+
+    /// Whether [`Self::pin_case`] marked `word`.
+    pub fn is_case_pinned(&self, word: &str) -> bool {
+        self.pinned.contains(&key_of(word))
     }
 
     pub fn contains(&self, word: &str) -> bool {
@@ -792,7 +810,8 @@ impl SeedBigrams {
 }
 
 /// What a space should do with the word before it. `apply` and `offer` are
-/// never both set.
+/// never both set. For a word typed in small letters either is spelled with
+/// the capitals the word list gives it: `fruhstuck` is *Frühstück*.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Decision {
     pub apply: Option<String>,
@@ -2445,18 +2464,64 @@ impl Predictor {
         if let Some(own) = self.lexicon.display_of(word) {
             return own.to_string();
         }
-        let twin = self.tone_twin(word);
         // The capital the user gave it in the other Vietnamese tone style.
+        let twin = self.tone_twin(word);
         let twins_own = twin.as_deref().and_then(|t| self.lexicon.display_of(t));
         if let Some(own) = twins_own.and_then(vietnamese::other_tone_style) {
             return own;
         }
-        // One word in two tone styles has one case, and a capital only one of
-        // them has says less than the other's small letter: the Vietnamese
-        // list has Thuỷ oftener than thuỷ, and thủy far oftener than Thủy.
-        self.list_capital(word)
-            .filter(|_| twin.is_none_or(|t| self.list_capital(&t).is_some()))
-            .unwrap_or_else(|| word.to_string())
+        self.listed_capital(word).unwrap_or_else(|| word.to_string())
+    }
+
+    /// [`Self::list_capital`] where the word has one in both Vietnamese tone
+    /// styles. One word in two tone styles has one case, and a capital only
+    /// one of them has says less than the other's small letter: the
+    /// Vietnamese list has Thuỷ oftener than thuỷ, and thủy far oftener than
+    /// Thủy. The phone's `listSpelling`.
+    fn listed_capital(&self, key: &str) -> Option<String> {
+        self.list_capital(key)
+            .filter(|_| self.tone_twin(key).is_none_or(|t| self.list_capital(&t).is_some()))
+    }
+
+    /// The capital a word `lower` is written with, or None when it is written
+    /// in small letters: the lists', or one the user pinned where no list
+    /// writes the word small. A capital the user's own memory only learned
+    /// counts where a list agrees, and small letters learned are the word as
+    /// typed rather than a choice. The phone's `capitalOf`, less the contacts
+    /// and the system's dictionary, which this does not see.
+    pub fn capital_of(&self, lower: &str) -> Option<String> {
+        let listed = self.listed_capital(lower);
+        let own = self.lexicon.display_of(lower);
+        let agreed = |own: &str| listed.as_deref() == Some(own);
+        let spelling = if self.lexicon.is_case_pinned(lower) {
+            own.filter(|own| agreed(own) || !self.in_dictionaries(lower)).map(str::to_string)
+        } else {
+            match own {
+                Some(own) if own != lower => agreed(own).then(|| own.to_string()),
+                _ => listed,
+            }
+        };
+        spelling.filter(|s| s != lower)
+    }
+
+    /// `decision` with its fix spelled as the list writes the word (#1539):
+    /// `fruhstuck` corrects to *Frühstück*, the noun's capital included. Only
+    /// for a `word` typed with no capital at all, since a shifted or shouted
+    /// one has already given the fix its case, and only for a fix that came
+    /// out in small letters. The phone's `withListCapital`.
+    fn with_list_capital(&self, word: &str, mut decision: Decision) -> Decision {
+        if word != self.lowered(word) {
+            return decision;
+        }
+        for fix in [&mut decision.apply, &mut decision.offer].into_iter().flatten() {
+            if fix.contains(' ') || *fix != self.lowered(fix) || self.suppressed(fix) {
+                continue;
+            }
+            if let Some(cased) = self.capital_of(fix) {
+                *fix = cased;
+            }
+        }
+        decision
     }
 
     /// [`Self::display_of`] in the Vietnamese tone style in use. Not for a
@@ -2979,6 +3044,11 @@ impl Predictor {
     /// for a spelling that is itself a word needs as a second witness.
     pub fn decide_after(&mut self, word: &str, timing: f64, previous: Option<&str>) -> Decision {
         self.refresh();
+        self.with_list_capital(word, self.decide_letters(word, timing, previous))
+    }
+
+    /// [`Self::decide_after`] before the fix gets its list's capitals.
+    fn decide_letters(&self, word: &str, timing: f64, previous: Option<&str>) -> Decision {
         let lower = self.lowered(word);
         // Whoever types *daß* writes it that way, unless they have taught a
         // fix for it.
@@ -3171,7 +3241,7 @@ impl Predictor {
         } else {
             keep_head(&lower, self.read_slip(word, &lower, keys, timing, previous, taps))
         };
-        let decision = self.with_taught_fix(word, &lower, previous.first().copied(), ordinary);
+        let decision = self.with_list_capital(word, self.with_taught_fix(word, &lower, previous.first().copied(), ordinary));
         let name = own_capital && word.starts_with(char::is_uppercase) && !self.in_dictionaries(&lower);
         match decision.apply {
             Some(fixed) if name => Decision { offer: Some(fixed), ..Decision::default() },
@@ -5900,6 +5970,59 @@ mod tests {
         assert!(e.suggest("hause", &[], 5).contains(&"HAUSES".to_string()));
         e.offensive.insert("haus".into());
         assert!(!e.suggest("hau", &[], 5).contains(&"Haus".to_string()));
+    }
+
+    /// #1539: a noun typed without its umlauts is corrected to the noun,
+    /// capital and all.
+    #[test]
+    fn a_correction_to_a_noun_takes_the_nouns_capital() {
+        let german = || {
+            let mut e = in_language("de", &[("der", 100), ("frühstück", 100), ("tür", 100), ("früh", 100)]);
+            e.capitals = Dict::open(wmdict::write(&PackedTrie::of(&[("frühstück", 1), ("tür", 1)])));
+            e
+        };
+        let mut e = german();
+        assert_eq!(Some("Frühstück".into()), e.should_autocorrect("fruhstuck"));
+        // A shifted or shouted word keeps the case it was given.
+        assert_eq!(Some("Frühstück".into()), e.should_autocorrect("Fruhstuck"));
+        e.skip_all_caps = false;
+        assert_eq!(Some("FRÜHSTÜCK".into()), e.should_autocorrect("FRUHSTUCK"));
+        // One the list writes small stays small.
+        assert_eq!(Some("früh".into()), e.should_autocorrect("fruh"));
+        // A capital only learned, unlike the list's, is not forced on it.
+        e.lexicon.learn_word("FRÜHSTÜCK", 1, "");
+        assert_eq!(Some("frühstück".into()), e.should_autocorrect("fruhstuck"));
+        // Small letters learned are the word as typed.
+        let mut e = german();
+        e.lexicon.learn_word("frühstück", 1, "");
+        assert_eq!(Some("Frühstück".into()), e.should_autocorrect("fruhstuck"));
+        // Small letters pinned are a choice.
+        e.lexicon.pin_case("frühstück", true);
+        assert_eq!(Some("frühstück".into()), e.should_autocorrect("fruhstuck"));
+        // No capitals, no change.
+        let mut e = german();
+        e.capitals = None;
+        assert_eq!(Some("frühstück".into()), e.should_autocorrect("fruhstuck"));
+        // A fix that is only offered has its capital too.
+        let mut e = german();
+        e.reject_correction("fruhstuck", "frühstück", true);
+        e.memory.teach("fruhstuk", "frühstück", "", correction_memory::Kind::PairOnly);
+        let d = e.decide("fruhstuk", 1.0);
+        assert_eq!(Some("Frühstück"), d.apply.as_deref().or(d.offer.as_deref()));
+    }
+
+    #[test]
+    fn a_capital_the_user_pinned_is_given_where_no_list_writes_the_word_small() {
+        let mut e = with(&[("will", 100)]);
+        e.lexicon.learn_word("Wasi", 1, "");
+        e.lexicon.learn_word("Will", 1, "");
+        assert_eq!(None, e.capital_of("wasi"));
+        e.lexicon.pin_case("wasi", true);
+        e.lexicon.pin_case("Will", true);
+        assert_eq!(Some("Wasi".into()), e.capital_of("wasi"));
+        assert_eq!(None, e.capital_of("will"));
+        e.lexicon.pin_case("wasi", false);
+        assert_eq!(None, e.capital_of("wasi"));
     }
 
     #[test]
