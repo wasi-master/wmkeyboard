@@ -28,7 +28,8 @@ use crate::wmdict::{self, Dict, PackedTrie};
 use crate::wmng::Pack;
 use crate::word_key;
 use crate::{
-    accents, apostrophes, arabic_clitics, correction_memory, elisions, endings, old_german, portuguese_clitics, turkic, vietnamese,
+    accents, apostrophes, arabic_clitics, correction_memory, elisions, endings, hangul, old_german, portuguese_clitics, turkic,
+    vietnamese,
 };
 use std::cell::{OnceCell, RefCell};
 use std::cmp::Ordering;
@@ -2097,6 +2098,27 @@ impl Predictor {
             (pool[*b].1 + lifts[*b]).partial_cmp(&(pool[*a].1 + lifts[*a])).unwrap_or(Ordering::Equal)
         });
         order.into_iter().map(|i| pool[i].clone()).collect()
+    }
+
+    /// Korean words the jamo `buffer` could be the start of, commonest first,
+    /// out of every list and the user's own: the syllable being typed is still
+    /// open, so ㅎㅏㄴ reaches 하나 as well as 한국. Not the block it spells
+    /// already, which is the word as typed.
+    pub fn jamo_completions(&mut self, buffer: &str, limit: usize) -> Vec<String> {
+        self.refresh();
+        let composed = hangul::compose(buffer);
+        let mut found: HashMap<String, f64> = HashMap::new();
+        for source in self.walk_sources() {
+            for (word, count) in hangul::completions(source.walker, buffer, &composed, limit + 1) {
+                let score = source.log_weight + source.scale.ln1p(count);
+                let best = found.entry(word).or_insert(score);
+                *best = best.max(score);
+            }
+        }
+        found.retain(|word, _| *word != composed && !self.suppressed(word));
+        let mut words: Vec<(String, f64)> = found.into_iter().collect();
+        words.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        words.into_iter().take(limit).map(|word| word.0).collect()
     }
 
     /// The strip for `composing`, `previous` nearest first. Next words when
@@ -6800,5 +6822,18 @@ mod tests {
         assert!(!e.finishes_word("regular", "ly"));
         e.primary_language = "de".into();
         assert!(!e.finishes_word("love", "d"));
+    }
+
+    #[test]
+    fn korean_completes_from_a_syllable_half_typed() {
+        let mut e = with(&[("한국", 900), ("하나", 800), ("한", 700), ("학교", 600)]);
+        assert_eq!(vec!["한국", "하나"], e.jamo_completions("ㅎㅏㄴ", 5));
+        assert_eq!(vec!["한국"], e.jamo_completions("ㅎㅏㄴ", 1));
+        e.blacklist.insert("한국".into());
+        assert_eq!(vec!["하나"], e.jamo_completions("ㅎㅏㄴ", 5));
+        // The user's own words are among them.
+        e.lexicon.learn_word("한글", 3, "ko");
+        assert_eq!(vec!["한글", "하나"], e.jamo_completions("ㅎㅏㄴ", 5));
+        assert!(e.jamo_completions("", 5).is_empty());
     }
 }

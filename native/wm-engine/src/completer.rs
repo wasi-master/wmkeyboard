@@ -32,10 +32,21 @@ pub fn complete<W: Walker + ?Sized>(walker: &W, prefix: &[u16], limit: usize) ->
 /// The `limit` best words under `node`, `text` being the path to it.
 /// `capacity` bounds the result's preallocation.
 pub fn from<W: Walker + ?Sized>(walker: &W, node: u32, text: Vec<u16>, limit: usize, capacity: usize) -> Vec<(Vec<u16>, i32)> {
+    best(walker, vec![(node, text)], limit, capacity)
+}
+
+/// [`from`] over several nodes at once, each with the path to it.
+pub fn from_many<W: Walker + ?Sized>(walker: &W, starts: Vec<(u32, Vec<u16>)>, limit: usize) -> Vec<(Vec<u16>, i32)> {
+    best(walker, starts, limit, limit)
+}
+
+fn best<W: Walker + ?Sized>(walker: &W, starts: Vec<(u32, Vec<u16>)>, limit: usize, capacity: usize) -> Vec<(Vec<u16>, i32)> {
     let mut results = Vec::with_capacity(limit.min(capacity));
     let mut heap = JavaHeap::new(|a: &Frontier, b: &Frontier| b.priority.cmp(&a.priority));
     let mut children = Vec::new();
-    heap.push(Frontier { priority: walker.max_subtree(node), node: Some(node), text });
+    for (node, text) in starts {
+        heap.push(Frontier { priority: walker.max_subtree(node), node: Some(node), text });
+    }
     while results.len() < limit {
         let Some(f) = heap.pop() else { break };
         match f.node {

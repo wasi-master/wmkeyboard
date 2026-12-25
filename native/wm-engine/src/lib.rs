@@ -63,6 +63,9 @@
 //!   Jyutping and Japanese romaji/kana conversion over one lattice decoder,
 //!   with the Simplified → Traditional tables and the user's pick history.
 //!
+//! - [`hangul`]: Korean, jamo into syllables, with completion on jamo and the
+//!   Hanja of a word.
+//!
 //! - [`kernels`]: the data-parallel loops, each a scalar reference plus an
 //!   aarch64 NEON version picked at run time, with the parity tests between
 //!   them.
@@ -109,6 +112,7 @@ pub mod gif;
 pub mod glide;
 pub mod greek;
 pub mod gujarati;
+pub mod hangul;
 pub mod hindi;
 pub mod hindi_index;
 pub mod indic;
