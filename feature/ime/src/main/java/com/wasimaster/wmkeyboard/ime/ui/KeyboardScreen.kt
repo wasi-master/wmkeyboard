@@ -535,8 +535,6 @@ import com.wasimaster.wmkeyboard.core.settings.oneHandedModeFor
 import com.wasimaster.wmkeyboard.core.settings.pinnedBoardId
 import com.wasimaster.wmkeyboard.core.settings.floatingFor
 import com.wasimaster.wmkeyboard.core.settings.FloatingDockPress
-import com.wasimaster.wmkeyboard.core.settings.SplitHalfWidthRange
-import com.wasimaster.wmkeyboard.core.settings.SplitHalvesSettings
 import com.wasimaster.wmkeyboard.core.settings.FloatingHalvesPlace
 import com.wasimaster.wmkeyboard.core.settings.FloatingHandlePosition
 import com.wasimaster.wmkeyboard.core.settings.BoardCorner
@@ -22807,10 +22805,7 @@ private fun rememberKeyGrid(
     stretchDp: Int = 0,
 ): Pair<KeyRowVisual?, List<KeyGridBlock>> {
     val settings = state.settings
-    val split = settings.splitKeyboard
-    val splitGapPercent = settings.splitGapPercent
-    val splitSpacebar = settings.layoutBehavior.splitSpacebar
-    val splitHalves = settings.layoutBehavior.splitHalves
+    val split = settings.splitPlan()
     // Optional taller (or shorter) bottom row — space / enter — set independently
     // of the other keys. Ignored when the layout carries its own per-row heights,
     // so a custom layout's bottom row wins and the height is never applied twice.
@@ -22849,7 +22844,7 @@ private fun rememberKeyGrid(
         val fontScale = layout.appearance.drawnFontScale()
         val digits = extraRow?.let { row ->
             keyRowVisual(
-                row, split, splitGapPercent, splitSpacebar, splitHalves, row.size.toFloat(),
+                row, split, row.size.toFloat(),
                 settings.numberRowHeightDp, state, palette, fontScale,
             )
         }
@@ -22887,7 +22882,7 @@ private fun rememberKeyGrid(
                 ),
                 KeyGridBlock.Row(
                     keyRowVisual(
-                        bodyRows[last], split, splitGapPercent, splitSpacebar, splitHalves,
+                        bodyRows[last], split,
                         rowWeightFor(bodyRows[last], gridWeight, settings.layoutBehavior.fillRows),
                         heights[last], state, palette, fontScale,
                     ),
@@ -22898,7 +22893,7 @@ private fun rememberKeyGrid(
         // two rows cannot survive: the halves would part company under it. So a
         // split board draws spans as ordinary one-row keys — the arrangement the
         // layout had before spans existed — rather than drawing them wrong.
-        val banded = !split && hasRowSpans(bodyRows)
+        val banded = split == null && hasRowSpans(bodyRows)
         val bands = if (banded) spanBands(bodyRows) else bodyRows.indices.map { it..it }
         // Fill the width on every row (#1839): a short row's keys widen over its
         // side gaps. The cells report where they landed, so touches, glide and
@@ -22913,7 +22908,7 @@ private fun rememberKeyGrid(
             if (band.first == band.last) {
                 KeyGridBlock.Row(
                     keyRowVisual(
-                        bodyRows[band.first], split, splitGapPercent, splitSpacebar, splitHalves,
+                        bodyRows[band.first], split,
                         rowWeightFor(bodyRows[band.first], gridWeight, fill),
                         heights[band.first], state, palette, fontScale,
                     ),
@@ -22982,7 +22977,7 @@ private fun hexBandVisual(
     palette: KeyPalette,
     fontScale: Float,
 ): KeyBandVisual {
-    val gap = if (settings.splitKeyboard) gridWeight * settings.splitGapPercent / 100f else 0f
+    val gap = settings.splitPlan()?.gapWeight(gridWeight) ?: 0f
     val board = hexBoard(
         rows,
         gridWeight,
@@ -23594,52 +23589,26 @@ private fun Modifier.popupTexture(textures: KeyTextures, shape: Shape): Modifier
 /** Resolves a whole row, splitting it first so the halves are what gets drawn. */
 private fun keyRowVisual(
     row: List<Key>,
-    split: Boolean,
-    splitGapPercent: Int,
-    splitSpacebar: Boolean,
-    splitHalves: SplitHalvesSettings,
+    split: SplitPlan?,
     gridWeight: Float,
     heightDp: Int,
     state: KeyboardUiState,
     palette: KeyPalette,
     fontScale: Float,
 ): KeyRowVisual {
-    val gapWeight = gridWeight * splitGapPercent / 100f
-    // Issue #399: a spacebar kept whole is drawn as one unsplit row whose
-    // spacebar has swallowed the gap, so every other key of it still lands
-    // exactly where the split row would have put it.
-    val bridged = if (split && !splitSpacebar) bridgeSpaceAcrossGap(row, gapWeight) else null
+    val sidePad = sidePadFor(row, gridWeight)
     // Split before resolving: the cut rewrites a straddling spacebar's width and
     // blanks the left half's label, so the halves are the keys to resolve.
-    val (left, right) = when {
-        bridged != null -> bridged to emptyList()
-        split -> splitKeys(row)
-        else -> row to emptyList()
-    }
-    val sidePad = sidePadFor(row, gridWeight)
-    // Each half at its own width (#1607): what it gives up goes to the gap, or
-    // to the spacebar across it. A row of one key has no halves to size.
-    val bridge = if (bridged == null) -1 else bridged.indices.firstOrNull { bridged[it] !== row[it] } ?: -1
-    val sized = splitHalfScales(splitHalves).takeIf { bridge >= 0 || right.isNotEmpty() } ?: SplitHalfScales.Full
-    val freed = sized.freed(
-        left = if (bridge >= 0) row.subList(0, bridge) else left,
-        right = if (bridge >= 0) row.subList(bridge + 1, row.size) else right,
-        sidePad = sidePad.coerceAtLeast(0f),
-    )
-    val drawnLeft = if (bridge >= 0 && freed > 0f) {
-        left.mapIndexed { i, key -> if (i == bridge) key.copy(width = key.width + freed) else key }
-    } else {
-        left
-    }
+    val cut = split?.cutRow(row, gridWeight) ?: SplitRow(row)
     return KeyRowVisual(
-        left = drawnLeft.map { keyVisual(it, state, palette, fontScale) },
-        right = right.map { keyVisual(it, state, palette, fontScale) },
+        left = cut.left.map { keyVisual(it, state, palette, fontScale) },
+        right = cut.right.map { keyVisual(it, state, palette, fontScale) },
         sidePad = sidePad,
-        splitGapWeight = if (bridged != null) 0f else gapWeight + freed,
+        splitGapWeight = cut.gapWeight,
         heightDp = heightDp,
-        leftScale = sized.left,
-        rightScale = sized.right,
-        bridge = bridge,
+        leftScale = cut.leftScale,
+        rightScale = cut.rightScale,
+        bridge = cut.bridge,
     )
 }
 
@@ -26246,7 +26215,6 @@ private fun KeyRows(
                 )
                 val settings = remember(state.settings, hints) { state.settings.withLayerHints(hints) }
                 val split = settings.splitKeyboard
-                val splitGapPercent = settings.splitGapPercent
                 // The focused field wants a keypad, which suppresses the preview
                 // bubble unless the user opted back in.
                 val numericField = state.fieldKind.isNumericPad
@@ -27398,8 +27366,7 @@ private fun ArrowKeyRow(
     val row = remember(order, authored, custom, layout, palette, settings, state.shiftState, state.modifiers) {
         val keys = authored ?: custom ?: order.map(::arrowRowKey)
         keyRowVisual(
-            keys, split, settings.splitGapPercent, settings.layoutBehavior.splitSpacebar,
-            settings.layoutBehavior.splitHalves,
+            keys, settings.splitPlan(),
             keys.sumOf { it.width.toDouble() }.toFloat(), arrowRowHeightDp(settings), state, palette,
             layout.appearance.drawnFontScale(),
         )
@@ -28467,89 +28434,6 @@ private fun Modifier.overhangBelow(extra: Dp): Modifier = layout { measurable, c
     val height = (placeable.height - extraPx).coerceIn(constraints.minHeight, constraints.maxHeight)
     layout(placeable.width, height) { placeable.placeRelative(0, 0) }
 }
-
-/**
- * Cuts a row for split mode. A spacebar spanning the midpoint is divided
- * into a half per side (the left half loses its label so the language name
- * is not shown twice); otherwise the cut lands on the key boundary nearest
- * the midpoint, with ties going right so QWERTY splits asdfg | hjkl.
- */
-internal fun splitKeys(keys: List<Key>): Pair<List<Key>, List<Key>> {
-    // A custom layout can hand us an empty or one-key row: the cut search below
-    // starts at index 1, and subList would throw on an empty one — a deleted row
-    // would take the whole keyboard down in split mode.
-    if (keys.size < 2) return keys to emptyList()
-    val boundaries = FloatArray(keys.size + 1)
-    for (i in keys.indices) boundaries[i + 1] = boundaries[i] + keys[i].width
-    val mid = boundaries[keys.size] / 2f
-    for (i in keys.indices) {
-        if (keys[i].action == KeyAction.Space &&
-            boundaries[i] < mid - 0.01f && boundaries[i + 1] > mid + 0.01f
-        ) {
-            val left = keys.subList(0, i) + keys[i].copy(label = "", width = mid - boundaries[i])
-            val right = listOf(keys[i].copy(width = boundaries[i + 1] - mid)) +
-                keys.subList(i + 1, keys.size)
-            return left to right
-        }
-    }
-    var cut = 1
-    for (b in 2 until keys.size) {
-        if (abs(boundaries[b] - mid) <= abs(boundaries[cut] - mid) + 0.001f) cut = b
-    }
-    return keys.subList(0, cut) to keys.subList(cut, keys.size)
-}
-
-/**
- * The row [splitKeys] would cut, joined back up across a spacebar that meets the
- * cut (issue #399): that spacebar is widened by [gapWeight] to fill the centre
- * gap, and nothing else moves. Null when no spacebar touches the cut, so the row
- * splits as usual — a row without one has nothing to bridge the gap with.
- *
- * "Meets the cut" covers a spacebar straddling the midpoint, which [splitKeys]
- * would divide, and one that merely ends or starts a half, which it would leave
- * whole at the gap's edge.
- */
-internal fun bridgeSpaceAcrossGap(keys: List<Key>, gapWeight: Float): List<Key>? {
-    val (left, right) = splitKeys(keys)
-    if (left.isEmpty() || right.isEmpty()) return null
-    val index = when {
-        // Straddling or ending the left half: either way it is the key at the
-        // left half's last index in the original row.
-        left.last().action == KeyAction.Space -> left.lastIndex
-        right.first().action == KeyAction.Space -> left.size
-        else -> return null
-    }
-    return keys.mapIndexed { i, key ->
-        if (i == index) key.copy(width = key.width + gapWeight) else key
-    }
-}
-
-/**
- * What each half of a split row is drawn at, as a share of its own width
- * (#1607), both 1 for the halves as the split gap leaves them.
- */
-internal data class SplitHalfScales(val left: Float, val right: Float) {
-    /**
-     * The row weight the two halves give up: the keys of each with the
-     * [sidePad] on its outer side, which shrinks along with them so the half's
-     * columns stay lined up from row to row. A half with no keys of its own
-     * gives up nothing: the pad beside it belongs to whatever key is there.
-     */
-    fun freed(left: List<Key>, right: List<Key>, sidePad: Float): Float {
-        fun given(keys: List<Key>, scale: Float): Float =
-            if (keys.isEmpty()) 0f else (keys.sumOf { it.width.toDouble() }.toFloat() + sidePad) * (1f - scale)
-        return given(left, this.left) + given(right, this.right)
-    }
-
-    companion object {
-        val Full = SplitHalfScales(1f, 1f)
-    }
-}
-
-internal fun splitHalfScales(settings: SplitHalvesSettings): SplitHalfScales = SplitHalfScales(
-    settings.leftWidthPercent.coerceIn(SplitHalfWidthRange) / 100f,
-    settings.rightWidthPercent.coerceIn(SplitHalfWidthRange) / 100f,
-)
 
 /**
  * The punctuation keys that report a centre alongside the letters, for the
