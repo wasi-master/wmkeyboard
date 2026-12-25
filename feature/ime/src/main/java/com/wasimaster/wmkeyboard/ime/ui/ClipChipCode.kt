@@ -8,6 +8,7 @@ import com.wasimaster.wmkeyboard.core.clipboard.ClipEntities
 import com.wasimaster.wmkeyboard.core.clipboard.ClipEntity
 import com.wasimaster.wmkeyboard.core.clipboard.ClipEntityKind
 import com.wasimaster.wmkeyboard.core.clipboard.ClipItem
+import com.wasimaster.wmkeyboard.core.clipboard.PhoneFormats
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -44,9 +45,17 @@ internal class ClipChipCode(private val id: Long, private val text: String, priv
         /** The longest clip that is looked through as soon as it shows; a long text message is well inside it. */
         const val AT_ONCE_CHARS = 4_000
 
+        /**
+         * A phone format to go by, whatever it is, so that the phone pass does
+         * not read the numbering plans, which would be on the main thread.
+         * Codes are found before phone numbers are, so the pass itself makes
+         * no difference here.
+         */
+        private val NoPhones = PhoneFormats.parseAll(listOf("0000"))
+
         /** The first code in [clip], unless the code is all there is to it. */
         fun find(clip: ClipItem): ClipEntity? =
-            ClipEntities.extract(clip.text, clip.id)
+            ClipEntities.extract(clip.text, clip.id, NoPhones)
                 .firstOrNull { it.kind == ClipEntityKind.OTP }
                 ?.takeIf { it.value != clip.text.trim() }
     }

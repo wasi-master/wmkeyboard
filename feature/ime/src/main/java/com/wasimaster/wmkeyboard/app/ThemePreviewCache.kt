@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import com.wasimaster.wmkeyboard.core.perf.DeviceMemory
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.core.theme.WallpaperBackdrop
+import com.wasimaster.wmkeyboard.core.util.StartedActivities
+import com.wasimaster.wmkeyboard.ime.ui.keyboardPanelOpen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,7 +35,8 @@ import java.security.MessageDigest
  * the panel opens. On a slow phone that work was the lag.
  *
  * So each card is drawn once, captured as a picture, and every later showing
- * draws the picture. Kept in memory for the life of the process and as a WebP
+ * draws the picture. Kept in memory until the screen or the keyboard showing
+ * the cards has been gone for a while ([trim]) and as a WebP
  * under the cache directory, so the next visit (the next launch included)
  * opens on pictures. The key ([keyOf]) is a digest of everything the card is
  * drawn from: the whole theme, the files it names (by size and time, so a
@@ -73,6 +76,15 @@ internal object ThemePreviewCache {
     private val latest = HashMap<String, String>()
 
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    init {
+        // The gallery's cards would otherwise wait for the keyboard to come
+        // up, go away and stay away. The keyboard's theme panel draws from
+        // here too, so not under an open panel.
+        StartedActivities.onAllStopped("settings.themePreviews") {
+            if (!keyboardPanelOpen()) trim(ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
+        }
+    }
 
     @Volatile
     private var appStamp: Long = -1L

@@ -75,7 +75,7 @@ class RerankHarmTest {
         // a neighbour that is ITSELF a follower is not a harm case, it is an
         // agreement case.
         val followers = HashMap<String, MutableSet<String>>()
-        for ((prev, next) in seeds.wordPairs) {
+        for ((prev, next) in SeedWordPairs.bundled()) {
             followers.getOrPut(prev) { HashSet() }.add(next)
         }
 

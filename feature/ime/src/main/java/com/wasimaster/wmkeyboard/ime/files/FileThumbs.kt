@@ -15,6 +15,7 @@ import com.wasimaster.wmkeyboard.core.files.FileDetails
 import com.wasimaster.wmkeyboard.core.files.FileEntry
 import com.wasimaster.wmkeyboard.core.files.FileKind
 import com.wasimaster.wmkeyboard.core.files.FileKinds
+import com.wasimaster.wmkeyboard.core.perf.DeviceMemory
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.Semaphore
@@ -40,7 +41,7 @@ object FileThumbs {
             FileKinds.isTextual(kind) || (kind == FileKind.ARCHIVE || kind == FileKind.EBOOK) && FileKinds.isZip(entry.name)
     }
 
-    private val memory = LruCache<String, Bitmap>(MEMORY_THUMBS)
+    private val memory = thumbCache()
     private val misses = LruCache<String, Boolean>(MEMORY_MISSES)
     private val gate = Semaphore(PARALLEL)
     private var writes = 0
@@ -68,6 +69,14 @@ object FileThumbs {
             gate.release()
         }
     }
+
+    /**
+     * Lets go of the pictures in memory; the disk copies bring them back. A
+     * cell on screen keeps its own. Which files have no picture is remembered:
+     * those are a few hundred short strings, and finding out again means
+     * opening each file.
+     */
+    fun trimMemory() = memory.evictAll()
 
     private fun make(context: Context, entry: FileEntry, px: Int): Bitmap? = runCatching {
         val kind = FileKinds.of(entry)
@@ -186,7 +195,6 @@ object FileThumbs {
     private fun digest(text: String): String =
         MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
-    private const val MEMORY_THUMBS = 96
     private const val MEMORY_MISSES = 512
     private const val PARALLEL = 2
     private const val TEXT_BYTES = 2048
@@ -200,4 +208,17 @@ object FileThumbs {
     private val PICTURES = listOf(".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp")
     private val PAPER = Color.rgb(250, 250, 247)
     private val INK = Color.rgb(70, 72, 78)
+}
+
+/**
+ * Grid pictures in memory, by their bytes and not their number: a page of text
+ * is five times the size of an app's icon, and a cover that would not scale down
+ * evenly up to sixteen. Six megabytes is a few screens of them, and what has
+ * scrolled further away than that comes back from the disk.
+ */
+internal fun thumbCache(): LruCache<String, Bitmap> = object : LruCache<String, Bitmap>(
+    // Half on a low-memory phone or television (see DeviceMemory).
+    DeviceMemory.cacheBudget(32, min = 2L shl 20, max = 6L shl 20),
+) {
+    override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
 }

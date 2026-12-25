@@ -9,7 +9,6 @@ import com.wasimaster.wmkeyboard.core.prediction.DictionaryLoader
 import com.wasimaster.wmkeyboard.core.prediction.FuzzyBeamSearch
 import com.wasimaster.wmkeyboard.core.prediction.KeyProximity
 import com.wasimaster.wmkeyboard.core.prediction.PackedTrie
-import com.wasimaster.wmkeyboard.core.prediction.SeedBigrams
 import java.io.File
 import java.util.Locale
 import kotlin.random.Random
@@ -73,14 +72,7 @@ class ContextMissRateTest {
     }
 
     /** Every (prev, next) pair the bundled seed list knows. */
-    private fun seedPairs(): List<Pair<String, String>> {
-        val candidates = listOf(
-            File("src/main/assets/dictionaries/en_bigrams.txt"),
-            File("app/src/main/assets/dictionaries/en_bigrams.txt"),
-        )
-        val file = candidates.firstOrNull { it.exists() } ?: error("en_bigrams.txt not found")
-        return file.inputStream().use { SeedBigrams.load(it) }.wordPairs
-    }
+    private fun seedPairs(): List<Pair<String, String>> = SeedWordPairs.bundled()
 
     private fun usable(word: String): Boolean = word.length >= 3 && word.all { it in 'a'..'z' }
 

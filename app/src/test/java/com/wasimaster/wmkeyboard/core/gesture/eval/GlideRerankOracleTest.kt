@@ -14,6 +14,7 @@ import com.wasimaster.wmkeyboard.core.prediction.SeedBigrams
 import com.wasimaster.wmkeyboard.core.prediction.SuggestionEngine
 import com.wasimaster.wmkeyboard.core.prediction.UserLexicon
 import com.wasimaster.wmkeyboard.core.prediction.eval.EvalMetrics
+import com.wasimaster.wmkeyboard.core.prediction.eval.SeedWordPairs
 import com.wasimaster.wmkeyboard.core.transliteration.BengaliPhoneticIndex
 import java.io.File
 import java.util.Locale
@@ -73,7 +74,7 @@ class GlideRerankOracleTest {
     private fun realSeeds(): SeedBigrams = seedFile().inputStream().use { SeedBigrams.load(it) }
 
     /** Every (prev, next) the seed list knows, lowercased. */
-    private fun seedPairs(): List<Pair<String, String>> = realSeeds().wordPairs
+    private fun seedPairs(): List<Pair<String, String>> = SeedWordPairs.bundled()
 
     private class Setup(entries: List<Pair<String, Int>>, private val seeds: SeedBigrams) {
         val lexicon = UserLexicon(null)

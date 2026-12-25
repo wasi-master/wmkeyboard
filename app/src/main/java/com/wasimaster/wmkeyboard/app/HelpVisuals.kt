@@ -17,6 +17,7 @@ import com.wasimaster.wmkeyboard.core.helpvisuals.HelpVisual
 import com.wasimaster.wmkeyboard.core.helpvisuals.HelpVisualIndex
 import com.wasimaster.wmkeyboard.core.helpvisuals.HelpVisualStore
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
+import com.wasimaster.wmkeyboard.core.util.StartedActivities
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -62,7 +63,7 @@ internal object HelpVisuals {
         class Failed(@StringRes val message: Int) : Fetch
     }
 
-    /** Null until [warm] has read the index. */
+    /** Null until [warm] has read the index, and again after [release]. */
     var loaded by mutableStateOf<Loaded?>(null)
         private set
 
@@ -88,12 +89,35 @@ internal object HelpVisuals {
 
     fun fetchKey(visual: HelpVisual, theme: HelpTheme): String = "${visual.key}/${theme.id}"
 
-    /** Reads the index off the main thread, once. Safe to call from every screen. */
+    /** Reads the index off the main thread, unless it is here or on its way. Safe to call from every screen. */
     fun warm(context: Context) {
         if (loaded != null || warming) return
         warming = true
         val app = context.applicationContext
-        scope.launch { ready(app) }
+        scope.launch {
+            try {
+                ready(app)
+            } finally {
+                // Not left set: after a [release] the next screen reads the index again.
+                warming = false
+            }
+        }
+    }
+
+    /**
+     * Forgets the index, some nine hundred settings' worth, once the settings
+     * app is gone: the process stays, being the keyboard's.
+     *
+     * Only when no activity of the app is left at all, started or not. A
+     * screen left with Home comes back with its composition as it was and does
+     * not call [warm] again, so its "?" pictures would stay away. Nor while
+     * something downloads: the store's locks keep a pack's download and an
+     * import apart, and a second store would not know of them.
+     */
+    fun release() {
+        if (StartedActivities.alive > 0) return
+        if (packs.values.any { it is Fetch.Running } || singles.values.any { it is Fetch.Running }) return
+        loaded = null
     }
 
     /** The index, read now if [warm] has not finished: for the import screen, which has no settings graph. */
@@ -101,7 +125,12 @@ internal object HelpVisuals {
         loaded?.let { return it }
         val app = context.applicationContext
         val read = withContext(Dispatchers.IO) { read(app) }
-        return withContext(Dispatchers.Main) { loaded ?: read.also { loaded = it } }
+        return withContext(Dispatchers.Main) {
+            loaded ?: read.also {
+                loaded = it
+                StartedActivities.onAllStopped("settings.helpVisuals") { release() }
+            }
+        }
     }
 
     private fun read(app: Context): Loaded {

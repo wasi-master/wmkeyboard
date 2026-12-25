@@ -572,6 +572,7 @@ private fun layoutPreviewState(
  * be the most expensive thing a card does, for a result that has not changed.
  * Keyed like the service's own cache: by the spec's value, and by the secondary
  * list's identity, which the settings flow keeps until the list changes.
+ * Emptied with the cards' pictures ([LayoutPreviewCache.release]).
  */
 private object PreviewLayoutSets {
     private data class Key(
@@ -593,10 +594,9 @@ private object PreviewLayoutSets {
      * fifty keys, so thirty-two of them is nothing — but the converted Keyman
      * grids for the Ethiopic scripts run to thousands of keys apiece, and the
      * previews screen is exactly where somebody scrolls past a dozen of those
-     * in a row. This object outlives the screen (it is a process singleton, in
-     * the process the keyboard runs in), so what it was holding was held for
-     * good. A key budget tracks the real cost closely enough and costs one
-     * addition per compile to maintain.
+     * in a row. This object outlives the screen: what it holds stays until the
+     * settings app has been left for a while. A key budget tracks the real
+     * cost closely enough and costs one addition per compile to maintain.
      */
     private const val KEY_BUDGET = 20_000
 
@@ -651,7 +651,18 @@ private object PreviewLayoutSets {
         trim(keep = key)
         return set
     }
+
+    @Synchronized
+    fun clear() {
+        sets.clear()
+        weights.clear()
+        weight = 0
+        secondaryCache = null
+    }
 }
+
+/** Forgets the grids compiled for the layout cards; the next card compiles its own again. */
+internal fun releasePreviewLayoutSets() = PreviewLayoutSets.clear()
 
 /**
  * Measures [content] at the screen's width, bounded by the screen's height as

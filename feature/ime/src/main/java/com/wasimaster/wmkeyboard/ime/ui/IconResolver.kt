@@ -227,10 +227,6 @@ fun buildIconSet(
     /** Reads an `s:` source out of a pack installed on the phone; without it those slots stay default. */
     context: android.content.Context? = null,
 ): IconSet {
-    // Before the early return, not after: a user with no icons customised is
-    // exactly the one whose first frame would otherwise pay for building them.
-    IconDefaults.warm()
-
     val activePackId = settings.activePackId
     val themeIcons = settings.themeIcons
     // The pack the theme names for its keys (#1488), when this phone has it:

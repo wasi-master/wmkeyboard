@@ -3,7 +3,6 @@ package com.wasimaster.wmkeyboard.ime.files
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.util.LruCache
 import com.wasimaster.wmkeyboard.core.files.DocFiles
 import com.wasimaster.wmkeyboard.core.files.FileEntry
 import com.wasimaster.wmkeyboard.core.plugins.PluginConverters
@@ -92,7 +91,7 @@ class FilePlugins(
     fun thumbnailFor(entry: FileEntry): PluginPreviewRef? =
         if (entry.isDirectory) null else previewsFor(entry.name, entry.mime).firstOrNull { it.preview.thumbnails }
 
-    private val decoded = LruCache<String, Bitmap>(MEMORY_THUMBS)
+    private val decoded = thumbCache()
     private val gate = Semaphore(PARALLEL_THUMBS)
 
     /**
@@ -116,6 +115,9 @@ class FilePlugins(
             gate.release()
         }
     }
+
+    /** Lets go of the decoded thumbnails; the runner keeps what the plugins made on disk. */
+    fun trimMemory() = decoded.evictAll()
 
     /** [entry] as a preview reads it: its facts, and its bytes from wherever it lives. */
     fun source(entry: FileEntry): PreviewSource = EntrySource(context.applicationContext, entry)
@@ -153,7 +155,6 @@ class FilePlugins(
     }
 
     companion object {
-        private const val MEMORY_THUMBS = 64
         private const val PARALLEL_THUMBS = 2
 
         /** A plugin's picture, scaled down while decoding so a 4000-pixel cover costs a thumbnail's memory. */

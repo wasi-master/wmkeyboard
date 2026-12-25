@@ -19,6 +19,7 @@ import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.OneHandedMode
 import com.wasimaster.wmkeyboard.core.settings.OnboardingSettings
 import com.wasimaster.wmkeyboard.core.settings.isTelevision
+import com.wasimaster.wmkeyboard.core.util.StartedActivities
 import com.wasimaster.wmkeyboard.ime.ui.layoutSwitchLabel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +38,8 @@ import java.security.MessageDigest
  * card the carousel scrolled back into view. Instead each board is composed
  * once, captured as a bitmap, and every later showing of it draws the bitmap.
  *
- * Kept twice: in memory for the life of the process, and as a WebP under the
+ * Kept twice: in memory until the settings app has been left for half a
+ * minute ([release]), and as a WebP under the
  * cache directory so the next visit — the next launch included — opens on
  * pictures rather than on skeletons. Both are keyed by [keyOf], a digest of
  * everything the board is drawn from, so a change of theme, font, key height or
@@ -97,6 +99,33 @@ internal object LayoutPreviewCache {
     @Volatile
     var lastAspect: Float = FALLBACK_ASPECT
         private set
+
+    init {
+        // Only settings screens draw layout cards, and the process outlives
+        // them by days: it is the keyboard's.
+        StartedActivities.onAllStopped("settings.layoutPreviews") { release() }
+    }
+
+    /**
+     * Lets go of everything the cards left in memory: the pictures, the keys
+     * worked out for them (which hold the settings they came from), and the
+     * grids compiled to draw them. The next card reads its picture back from
+     * the disk.
+     *
+     * The keys go with the pictures, so a card never finds the key of a
+     * picture that is gone. The bitmaps are not recycled: a stopped screen
+     * still draws the ones its cards hold.
+     */
+    @Synchronized
+    fun release() {
+        memory.evictAll()
+        latest.clear()
+        keys.clear()
+        environmentOf = null
+        environment = ""
+        SettingsDigest.release()
+        releasePreviewLayoutSets()
+    }
 
     /** Writes outlive the card that asked for them: a picture is worth keeping once taken. */
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -170,8 +199,8 @@ internal object LayoutPreviewCache {
      * and the one kept came back with nothing, and a fast fling back and forth
      * along a row turned pictures that had already loaded back into skeletons.
      * Kept out of [get] so the card still renders again and keeps a settled
-     * picture, rather than holding a photo-less one for the life of the
-     * process.
+     * picture, rather than holding a photo-less one for as long as the
+     * memory lasts.
      */
     @Synchronized
     fun putProvisional(layoutId: String, key: String, picture: ImageBitmap) {
@@ -408,6 +437,13 @@ internal object SettingsDigest {
         digest = compute(settings)
         last = settings
         return digest
+    }
+
+    /** Forgets the settings last digested, which it otherwise holds for good. */
+    @Synchronized
+    fun release() {
+        last = null
+        digest = ""
     }
 
     fun compute(settings: KeyboardSettings): String = sha256(

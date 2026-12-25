@@ -5381,6 +5381,8 @@ open class WMKeyboardService : InputMethodService() {
         }
         // Collecting into a clip (#1312): this copy goes onto its end and makes no clip.
         if (collectCopy(text, sensitive)) return@OnPrimaryClipChangedListener
+        // The numbering plans, read ahead of the chip and the panel that check a number by them.
+        com.wasimaster.wmkeyboard.core.phone.PhoneNumbers.warmFor(text)
         // Markup for the text as copied would paste back what a rule took out.
         val html = item.htmlText?.takeIf { !tidied }
         val added = if (html != null) {
@@ -6324,16 +6326,17 @@ open class WMKeyboardService : InputMethodService() {
                 runCatching { sendBroadcast(KeyboardAutomation.layoutChangedIntent(spec)) }
             }
         }
-        // Decode the synthesized key sounds up front so the first press plays,
-        // and resolve the audio/vibrator services here rather than from the
-        // pointer-down handler of whichever key the user hits first.
+        // Synthesise the key sounds' files up front, and resolve the
+        // audio/vibrator services here rather than from the pointer-down
+        // handler of whichever key the user hits first. The files only: the
+        // SoundPool that plays them is built by the collector below, for a
+        // keyboard whose sounds are on.
         //
         // Off the main thread, because "up front" does not have to mean
         // "before the keyboard can be drawn". The first run after an install
         // or a cleared cache synthesises three waveforms and writes them to
-        // disk, and every run after that opens a SoundPool and loads them —
-        // all of it in the window where the user is waiting for a keyboard to
-        // appear, and most of it for a sound that is off by default. There is
+        // disk, in the window where the user is waiting for a keyboard to
+        // appear, and for a sound that is off by default. There is
         // a whole view inflation, a layout pass and a finger travelling to a
         // key between here and the first press.
         // Three separate launches rather than one: they are independent, and
@@ -6347,7 +6350,7 @@ open class WMKeyboardService : InputMethodService() {
             // because it could not cache a click is a bad trade. The sounds
             // fall back to the system effects on their own.
             runCatching {
-                KeySoundPlayer.warmUp(this@WMKeyboardService)
+                KeySoundPlayer.warmFiles(this@WMKeyboardService)
                 HapticPlayer.warmUp(this@WMKeyboardService)
             }
         }
@@ -6379,9 +6382,18 @@ open class WMKeyboardService : InputMethodService() {
         // forces the table. So the keyboard's own first frame always got there
         // first and built eighty-odd Material vectors on the main thread.
         // Service create strictly precedes the first onStartInputView, so from
-        // here it wins the race. The lazy behind it is synchronized, so a frame
-        // that does arrive early simply waits for the same map.
-        serviceScope.launch(Dispatchers.Default) { IconDefaults.warm() }
+        // here it wins the race, and a frame that does arrive early builds
+        // only the icons it draws. The key faces first, then the tools on the
+        // user's own toolbar once the stored settings say which those are.
+        // The rest wait for the toolbox: all 222 vectors took about 370 KB,
+        // held for the life of a process that mostly draws thirty of them.
+        serviceScope.launch(Dispatchers.Default) {
+            IconDefaults.warm(emptyList())
+            storedSettingsApplied.await()
+            val stored = _uiState.value.settings
+            val pinned = stored.toolbarTools + stored.toolbarBehavior.secondRowTools
+            IconDefaults.warm(emptyList(), pinned.map { com.wasimaster.wmkeyboard.ime.ui.toolKeySlot(it) })
+        }
         // Whether the Harper grammar library is present, resolved here so no
         // keyboard show has to. See [grammarAvailable]. Asked of the class
         // loader rather than by loading it: the library is only mapped when
@@ -6396,6 +6408,11 @@ open class WMKeyboardService : InputMethodService() {
                 grammarAvailable = true
                 _uiState.update { it.copy(grammar = it.grammar.copy(available = true)) }
             }
+        }
+        // Leaving the settings app empties the picture caches it shares with
+        // the panels, but not under a panel that is up.
+        com.wasimaster.wmkeyboard.ime.ui.keyboardPanelOpen = {
+            keyboardVisible && _uiState.value.let { it.panel != PanelMode.NONE || it.appletPanel != null }
         }
         startDndWatch()
         startUserDictionaryWatch()
@@ -12175,12 +12192,8 @@ open class WMKeyboardService : InputMethodService() {
         openUnlockedTool(info)
         refreshTodoDueChip()
         refreshPassageWords()
-        // The emoji search index goes with the idle release. Built again here,
-        // off the main thread, because the suggestion pages (#970) search it
-        // on the main thread and the build takes tens of milliseconds.
-        if (_uiState.value.settings.suggestionStrip.pagesEmoji) {
-            emojiSearch?.let { search -> serviceScope.launch(Dispatchers.Default) { search.warm() } }
-        }
+        // A panel the keyboard comes back on, after an idle release took it.
+        warmEmojiSearchFor(_uiState.value.panel)
         // A tap in another field, or before the keyboard went away, is not the
         // tap before this one.
         multitap.end()
@@ -14447,6 +14460,7 @@ open class WMKeyboardService : InputMethodService() {
         // is made with the keyboard's view, whether or not a sticker is ever
         // opened, and its pictures reach it through a static slot.
         if (dynStickerToolDelegate.isInitialized()) dynStickerTool.onDestroy()
+        com.wasimaster.wmkeyboard.ime.ui.keyboardPanelOpen = { false }
         runCatching { unregisterReceiver(keyguardReceiver) }
         // The system keeps a registered observer, and this one is the
         // service's own inner object, so it held every instance it was
@@ -14818,6 +14832,8 @@ open class WMKeyboardService : InputMethodService() {
         if (panel == null || panel == PanelMode.NONE) {
             trimMediaImageMemory()
             com.wasimaster.wmkeyboard.ime.ui.gallery.trimGalleryImageMemory()
+            trimToolPictures()
+            com.wasimaster.wmkeyboard.ime.ui.trimMapTiles()
             // The search boxes' stem cache: megabytes of clips', notes' and
             // emoji names' stems, stemmed again by the next search.
             com.wasimaster.wmkeyboard.core.engine.SearchStems.clear()
@@ -14968,6 +14984,14 @@ open class WMKeyboardService : InputMethodService() {
             com.wasimaster.wmkeyboard.core.voice.sherpa.QnnSpeech.isOpen || SherpaEngine.isOpen ||
             OmnilingualEngine.isOpen || Qwen3AsrEngine.isOpen || VoskEngine.isOpen
 
+    /** The file manager's thumbnails, its plugins' and Wikipedia's pictures, each on disk as well. */
+    private fun trimToolPictures() {
+        com.wasimaster.wmkeyboard.ime.files.FileThumbs.trimMemory()
+        // The field, not [filePluginsOrNull], which would make one to empty it.
+        filePlugins?.trimMemory()
+        com.wasimaster.wmkeyboard.ime.ui.trimWikipediaPictures()
+    }
+
     /** Pending [schedulePanelTrim]'s trim. */
     private var panelTrimJob: Job? = null
 
@@ -14992,11 +15016,16 @@ open class WMKeyboardService : InputMethodService() {
             if (_uiState.value.panel != PanelMode.NONE) return@launch
             trimMediaImageMemory()
             com.wasimaster.wmkeyboard.ime.ui.gallery.trimGalleryImageMemory()
+            // The file manager's and Wikipedia's pictures, read back from
+            // disk. Not the Location panel's map tiles, which would be
+            // fetched again, and tell the tile server where the phone is.
+            trimToolPictures()
             releaseDynamicStickers()
             // The Unicode name search's table and the long-press name table;
             // the strip's phrase table stays, since plain typing may ask it on
             // every word. And the GIF packs' SQLite handles and page caches.
             UnicodeNames.releaseSearch()
+            emojiSearch?.release()
             com.wasimaster.wmkeyboard.core.emoji.EmojiNames.release()
             com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks.releaseDatabases()
             // The search boxes' vectors by meaning, read back by the next search.
@@ -15013,6 +15042,17 @@ open class WMKeyboardService : InputMethodService() {
         serviceScope.launch(Dispatchers.Default) {
             com.wasimaster.wmkeyboard.core.stickers.dynamic.DynStickerStore.releaseShared()
         }
+    }
+
+    /**
+     * Builds the emoji search index for a [panel] that searches it, some of
+     * them on the main thread, while the panel opens. Let go of again by
+     * [schedulePanelTrim] and the idle release; plain typing never reads it.
+     */
+    private fun warmEmojiSearchFor(panel: PanelMode) {
+        if (panel != PanelMode.EMOJI && panel != PanelMode.EMOJI_MIX && panel != PanelMode.STICKER) return
+        val search = emojiSearch?.takeIf { !it.isBuilt } ?: return
+        serviceScope.launch(Dispatchers.Default) { search.warm() }
     }
 
     /** Pending [releaseHeavyEngines]; see [scheduleIdleRelease]. */
@@ -15041,16 +15081,69 @@ open class WMKeyboardService : InputMethodService() {
         idleReleaseJob?.cancel()
         val waitMs = idleWaitMs()
         idleReleaseJob = serviceScope.launch {
-            delay(waitMs)
+            // The word lists, the word pairs and the context model are read
+            // from mapped files, and typing touches nearly every page of them:
+            // about 17 MB for English, counted as the keyboard's for as long
+            // as they stay mapped in. Let go of first and soon, since they
+            // stay in the system's file cache and the next word maps them
+            // back in without a read.
+            val pagesMs = minOf(waitMs, PAGE_RELEASE_MS)
+            delay(pagesMs)
+            withContext(Dispatchers.Default) { com.wasimaster.wmkeyboard.core.engine.NativeEngine.releasePages() }
+            delay(waitMs - pagesMs)
             // Voice typing's models can be asked to stay longer (#1610).
             val keepVoice = voiceModelKeepMs() > waitMs && voiceModelLoaded()
             releaseHeavyEngines(onScreen = false, keepVoice = keepVoice, reason = "keyboard hidden ${waitMs / 1000} s")
             DebugLog.i("ime", "idle: released the heavy engines" + if (keepVoice) ", kept voice typing's" else "")
             // A GPU engine released just now may have kept its memory too.
             recycleIfGpuStranded()
+            returnFreedMemory()
             if (keepVoice) holdVoiceModels(waitMs)
         }
     }
+
+    /** The Java heap in use after [returnFreedMemory] last collected it, 0 before the first time. */
+    private var heapAfterCollect = 0L
+
+    /**
+     * Hands what the idle release let go of back to the system. Dropping a
+     * reference frees nothing by itself, and nothing else would: Android
+     * compacts an app's heap once the app counts as cached, which the current
+     * keyboard, always bound, never does, and the native allocator gives
+     * freed pages back while it is being called, so a burst of frees followed
+     * by silence keeps them. Both stayed the keyboard's until the next field.
+     *
+     * A few seconds after the release, since several engines are let go of on
+     * their own threads, and once a hide: this runs inside [idleReleaseJob],
+     * which the keyboard coming back cancels. The collection is skipped when
+     * the heap has hardly grown since the last one, and runs at background
+     * priority, because an explicit one works on the thread that asks for it.
+     */
+    private suspend fun returnFreedMemory() {
+        delay(RELEASE_SETTLE_MS)
+        if (keyboardVisible || StartedActivities.count > 0) return
+        withContext(Dispatchers.IO) {
+            val tid = Process.myTid()
+            val priority = Process.getThreadPriority(tid)
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+            try {
+                val runtime = Runtime.getRuntime()
+                if (runtime.totalMemory() - runtime.freeMemory() > heapAfterCollect + HEAP_GROWTH_TO_COLLECT) {
+                    collectGarbage(runtime)
+                    heapAfterCollect = runtime.totalMemory() - runtime.freeMemory()
+                }
+            } finally {
+                Process.setThreadPriority(priority)
+            }
+        }
+        // Native memory owned by the collected objects is freed by the
+        // cleaner threads, just after.
+        delay(CLEANER_SETTLE_MS)
+        withContext(Dispatchers.Default) { com.wasimaster.wmkeyboard.core.engine.NativeEngine.purgeFreed() }
+    }
+
+    @Suppress("ExplicitGarbageCollectionCall") // The one place it is worth it; see [returnFreedMemory].
+    private fun collectGarbage(runtime: Runtime) = runtime.gc()
 
     /** How long after the keyboard hides its models are let go of, as things stand now. */
     private fun idleWaitMs(): Long {
@@ -35309,6 +35402,9 @@ open class WMKeyboardService : InputMethodService() {
             }
             retireIntentChip(hit)
             if (hit?.kind != SmartSuggest.Kind.DATE && hit?.kind != SmartSuggest.Kind.COLOUR) dateFormatStep = 0
+            // A tap on a contact's message button reads the number by the
+            // numbering plans: here before the tap is.
+            if (hit?.kind == SmartSuggest.Kind.CONTACT) com.wasimaster.wmkeyboard.core.phone.PhoneNumbers.warm()
             if (hit != _uiState.value.smart) _uiState.update { it.copy(smart = hit) }
             // Recognised but missing data: fetch it, and the completion
             // redraws the chip. With weather.autoFetch or rateSources.autoFetch
@@ -39595,7 +39691,28 @@ open class WMKeyboardService : InputMethodService() {
         // every fancy style, so the look can be picked by looking at it.
         val strip = state.settings.suggestionStrip
         val seed = forWord.ifEmpty { pagesWord.orEmpty() }
-        val emoji = if (strip.pagesEmoji && state.allowsTypingIntelligence && seed.length >= 2) {
+        val searchesEmoji = strip.pagesEmoji && state.allowsTypingIntelligence && seed.length >= 2
+        // The emoji search index is let go of with the panels and the idle
+        // release, and building it takes tens of milliseconds: off the main
+        // thread, then the grid opens if the word, the field and the keys are
+        // still what they were. The word is asked for by all its names: after
+        // a glide nothing is composing, and the pages are kept under "".
+        val cold = emojiSearch?.takeIf { searchesEmoji && !it.isBuilt }
+        if (cold != null) {
+            val typed = composing.toString()
+            val about = pagesWord
+            val field = currentInputEditorInfo
+            serviceScope.launch {
+                withContext(Dispatchers.Default) { cold.warm() }
+                val now = _uiState.value
+                val sameWord = typed == composing.toString() && about == pagesWord && suggestionPages?.first == forWord
+                if (sameWord && field === currentInputEditorInfo && now.panel == PanelMode.NONE) {
+                    openSuggestionPages(now, forWord, words)
+                }
+            }
+            return
+        }
+        val emoji = if (searchesEmoji) {
             // The characters the strip found by name (#1152) first, as on the
             // strip: a tap on one goes in place of its name, words before it
             // included, the way the strip's chip does.
@@ -46127,7 +46244,13 @@ open class WMKeyboardService : InputMethodService() {
         }
         if (rerouteVoiceTool(panel)) return
         dismissVoiceSurfacesFor(panel)
-        if (panel == PanelMode.TOOLBOX) publishToolUsage()
+        if (panel == PanelMode.TOOLBOX) {
+            publishToolUsage()
+            // Every tool's icon, built beside the opening rather than in the grid's first frame.
+            serviceScope.launch(Dispatchers.Default) { IconDefaults.warmAll() }
+        }
+        // The clips' phone numbers are checked against every country's plans.
+        if (panel == PanelMode.CLIPBOARD) com.wasimaster.wmkeyboard.core.phone.PhoneNumbers.warm()
         // Panels have their own key semantics — the panel would eat the
         // modified key — so a pending latch does not survive opening one.
         clearModifiers()
@@ -46234,6 +46357,7 @@ open class WMKeyboardService : InputMethodService() {
         // A panel being left, by closing it or opening another: what it drew
         // is let go of once the keyboard has been back to typing a while.
         if (_uiState.value.panel != PanelMode.NONE) schedulePanelTrim()
+        warmEmojiSearchFor(panel)
         // Translate in the floating box (#1155) shares the search box with
         // the keyboard's own panels: its text waits while one of them has it.
         // So do web search's and Wikipedia's (#1265).
@@ -66278,6 +66402,9 @@ open class WMKeyboardService : InputMethodService() {
             if (selEnd - selStart > MAX_MACRO_SELECTION) return publishUnread(selStart, selEnd, settings) { publish(it) }
         }
         val ic = currentInputConnection ?: return clear()
+        // Whether the selection is a phone number is asked of the numbering
+        // plans below: their read gets the time the app takes to answer.
+        com.wasimaster.wmkeyboard.core.phone.PhoneNumbers.warm()
         val selected = runCatching { ic.getSelectedText(0)?.toString() }.getOrNull().orEmpty()
         val text = selected.trim()
         // Nothing came back. Where the editor has reported a range, that is an
@@ -72160,6 +72287,7 @@ open class WMKeyboardService : InputMethodService() {
     ) {
         // A locked clipboard puts nothing on the strip (#1811).
         if (toolShut(ToolbarTool.CLIPBOARD)) return
+        com.wasimaster.wmkeyboard.core.phone.PhoneNumbers.warmFor(item.text)
         clipboardSuggestionJob?.cancel()
         val clipSettings = _uiState.value.settings.clipboard
         // Tuck it away after (#1565): a new chip shrinks to its icon at the
@@ -79495,6 +79623,22 @@ fun compositionCannotPrecedeCaret(
  * down is not holding a language model.
  */
 private const val IDLE_RELEASE_MS = 120_000L
+
+/**
+ * How long the keyboard stays hidden before the dictionaries' mapped pages are
+ * let go of ([WMKeyboardService.scheduleIdleRelease]). Sooner than the engines
+ * above: getting them back costs page faults and not a load.
+ */
+private const val PAGE_RELEASE_MS = 30_000L
+
+/** How long after the idle release its memory is collected; see [WMKeyboardService.returnFreedMemory]. */
+private const val RELEASE_SETTLE_MS = 5_000L
+
+/** How long the collected objects' native memory gets to be freed before the allocator is purged. */
+private const val CLEANER_SETTLE_MS = 1_000L
+
+/** How much the Java heap has to have grown since the last idle collection for another. */
+private const val HEAP_GROWTH_TO_COLLECT = 3L * 1024 * 1024
 
 /** How soon the same text again is one copy's second report, for Collect copies here (#612). */
 private const val CLIP_COLLECT_REPEAT_MS = 2_000L

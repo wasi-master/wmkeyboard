@@ -817,6 +817,8 @@ private object ZimPictures {
 
     fun cached(key: String): Bitmap? = cache.get(key)
 
+    fun clear() = cache.evictAll()
+
     /** The picture, or null when it cannot be read or drawn. */
     fun load(context: Context, file: String, path: String, key: String): Bitmap? =
         decode(context, file, path, MAX_SIDE)?.also { cache.put(key, it) }
@@ -834,6 +836,9 @@ private object ZimPictures {
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
     }.getOrNull()
 }
+
+/** Lets go of the offline pictures read so far, once the panel is gone; the next look reads them from the file again. */
+internal fun trimWikipediaPictures() = ZimPictures.clear()
 
 /** What the panel says before a search: where one will look (#1589). */
 @Composable

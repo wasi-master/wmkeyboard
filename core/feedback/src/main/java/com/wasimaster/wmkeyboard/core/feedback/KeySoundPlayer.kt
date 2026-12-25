@@ -309,26 +309,39 @@ object KeySoundPlayer {
         }
     }
 
-    /** Builds the pool and starts decoding so the first key press isn't late. */
-    fun warmUp(context: Context) {
-        // Outside the lock, and first. This runs on a worker at IME start while
-        // [play] runs on the main thread from the pointer-down handler, and the
-        // two share this object's monitor — so anything slow done while holding
-        // it is time a keypress can be made to wait for. Synthesising three
-        // waveforms and writing them to disk (which only happens on the first
-        // run after an install or a cleared cache) is by far the slowest thing
-        // here, and it needs no shared state, so it happens before the lock is
-        // ever taken. [ensurePool] still checks the same files itself, so a
-        // press that gets there first is correct either way — it just finds
-        // them already written.
+    /**
+     * The part of getting ready that costs time and holds next to nothing: the
+     * bundled sounds on disk and the system's player looked up. No pool, which
+     * is a thread and a decoded copy of every bundled sound: whoever plays with
+     * key sounds off would hold those for nothing, and [prepare] or the first
+     * [play] builds one.
+     *
+     * Takes no lock. It runs on a worker at IME start while [play] runs from
+     * the pointer-down handler, and the two share this object's monitor, so
+     * anything slow done while holding it is time a keypress can be made to
+     * wait for. Synthesising three waveforms and writing them to disk (which
+     * only happens on the first run after an install or a cleared cache) is by
+     * far the slowest thing here, and it needs no shared state. [ensurePool]
+     * still checks the same files itself, so a press that gets there first is
+     * correct either way: it just finds them already written.
+     */
+    fun warmFiles(context: Context) {
         prepareCacheFiles(context)
-        ensurePool(context)
         // Same reason: Click and Standard fall back to the system's own player
         // where their file is not found, and without this the first press there
         // is the one paying for the lookup.
         if (audio == null) {
             audio = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         }
+    }
+
+    /**
+     * Builds the pool and starts decoding so the first key press isn't late.
+     * For whoever is about to play one; see [warmFiles] for the rest.
+     */
+    fun warmUp(context: Context) {
+        warmFiles(context)
+        ensurePool(context)
     }
 
     /**
@@ -902,7 +915,7 @@ object KeySoundPlayer {
      *
      * Idempotent and safe to race with [ensurePool]: both skip a file that is
      * already there, and both write the same bytes for one that is not. See
-     * [warmUp] for why it is worth keeping out of the monitor.
+     * [warmFiles] for why it is worth keeping out of the monitor.
      */
     private fun prepareCacheFiles(context: Context) {
         val dir = runCatching { cacheDir(context) }.getOrNull() ?: return

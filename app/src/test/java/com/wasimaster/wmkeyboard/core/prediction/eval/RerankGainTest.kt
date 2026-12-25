@@ -95,7 +95,7 @@ class RerankGainTest {
         // known follower of its real predecessor.
         data class Case(val previous: String, val intended: String, val typed: String)
         val pairs = ArrayList<Pair<String, String>>()
-        for ((prev, next) in seeds.wordPairs) {
+        for ((prev, next) in SeedWordPairs.bundled()) {
             if (next.length >= 3 && next.all { it in 'a'..'z' } && dictWords.containsKey(next)) {
                 pairs.add(prev to next)
             }

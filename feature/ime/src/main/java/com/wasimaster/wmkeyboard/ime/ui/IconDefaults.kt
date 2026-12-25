@@ -1,10 +1,13 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AppShortcut
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoFixHigh
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Code
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LibraryAdd
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Memory
 import androidx.compose.material.icons.Icons
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.wasimaster.wmkeyboard.core.icons.IconSlotGroup
 import com.wasimaster.wmkeyboard.core.icons.IconSlots
 import com.wasimaster.wmkeyboard.core.icons.SymbolIcons
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowBack
@@ -19,6 +22,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Keyboa
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.LastPage
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Redo
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Send
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ShortText
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.StickyNote2
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.TextSnippet
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Undo
@@ -133,8 +137,11 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ViewCarousel
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VpnKey
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ViewHeadline
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.VisibilityOff
+import com.wasimaster.wmkeyboard.core.settings.CustomPage
+import com.wasimaster.wmkeyboard.core.settings.CustomToggle
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.ime.EnterAction
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The glyph every [IconSlots] slot draws when the user has not replaced it.
@@ -341,75 +348,113 @@ object IconDefaults {
     }
 
     /**
-     * Slot id → built-in vector, for every slot [IconSlots] knows.
-     *
-     * Lazy, and deliberately so: filling it forces every one of ~90 Material
-     * vectors to be built, and the first thing to ask for an icon is the
-     * keyboard's first frame. [warm] pulls that work onto a background thread
-     * before then; if a frame still beats it, the map just builds on demand.
+     * The vectors built so far, by slot. One is built when its slot is first
+     * asked for: all of them together are some 370 KB of heap, and a board at
+     * its defaults draws a couple of dozen. Kept here rather than only in each
+     * icon's own field so a slot keeps answering with one and the same vector
+     * when [warm] and a frame build it at once.
      */
-    val bySlot: Map<String, ImageVector> by lazy { buildDefaults() }
+    private val built = ConcurrentHashMap<String, ImageVector>()
 
-    /** Builds [bySlot]. Call from a background thread; cheap and idempotent after. */
-    fun warm() {
-        bySlot
-    }
-
-    private fun buildDefaults(): Map<String, ImageVector> = buildMap {
-        for (tool in ToolbarTool.entries) put(IconSlots.forTool(tool), forTool(tool))
-
-        // Outline when off, filled when armed, filled over a bar when locked:
-        // Gboard's three faces, drawn from Material Symbols.
-        put(IconSlots.KEY_SHIFT, SymbolIcons.Shift)
-        put(IconSlots.KEY_SHIFT_ON, SymbolIcons.ShiftFilled)
-        put(IconSlots.KEY_SHIFT_LOCK, SymbolIcons.ShiftLockFilled)
-        put(IconSlots.KEY_CAPS_LOCK, Icons.Outlined.KeyboardCapslock)
-        put(IconSlots.KEY_BACKSPACE, Icons.AutoMirrored.Outlined.Backspace)
-        put(IconSlots.KEY_FORWARD_DELETE, KeyboardIcons.ForwardDelete)
-        put(IconSlots.KEY_GLOBE, Icons.Outlined.Language)
-        put(IconSlots.KEY_INPUT_METHOD_PICKER, Icons.Outlined.Keyboard)
-        put(IconSlots.KEY_EMOJI, Icons.Outlined.EmojiEmotions)
-        // The same glyphs the cursor tools wear, so the row and the toolbox agree.
-        put(IconSlots.KEY_ARROW_LEFT, Icons.AutoMirrored.Outlined.KeyboardArrowLeft)
-        put(IconSlots.KEY_ARROW_UP, Icons.Outlined.KeyboardArrowUp)
-        put(IconSlots.KEY_ARROW_DOWN, Icons.Outlined.KeyboardArrowDown)
-        put(IconSlots.KEY_ARROW_RIGHT, Icons.AutoMirrored.Outlined.KeyboardArrowRight)
-        put(IconSlots.KEY_TAB, Icons.AutoMirrored.Outlined.KeyboardTab)
-        for (action in EnterAction.entries) {
-            val slot = enterActionSlot(action) ?: continue
-            put(slot, forEnterAction(action))
-        }
-
-        put(IconSlots.CHROME_TOOLBOX, Icons.Outlined.GridView)
-        put(IconSlots.CHROME_PANEL_BACK, Icons.Outlined.ChevronLeft)
-        put(IconSlots.CHROME_SUGGESTIONS_EXPAND, Icons.Outlined.ChevronRight)
-        put(IconSlots.CHROME_EMOJI_SHORTCUT, Icons.Outlined.EmojiEmotions)
-        put(IconSlots.CHROME_SEARCH_CLOSE, Icons.Outlined.Close)
-        put(IconSlots.CHROME_INCOGNITO, KeyboardIcons.Incognito)
-        put(IconSlots.CHROME_POWER_SAVING, Icons.Outlined.BatterySaver)
-        put(IconSlots.CHROME_SHOW_KEYS, Icons.Outlined.Keyboard)
-        put(IconSlots.CHROME_HIDE_KEYS, Icons.Outlined.KeyboardHide)
-        put(IconSlots.CHROME_TOOLBOX_SEARCH, Icons.Outlined.Search)
-        // The user's own buttons (#1213, #1236): a slot per switch and page.
-        putAll(customButtonSlotIcons())
-
-        put(IconSlots.EMOJI_TAB_SEARCH, Icons.Outlined.Search)
-        put(IconSlots.EMOJI_TAB_RECENT, Icons.Outlined.Schedule)
-        put(IconSlots.EMOJI_TAB_MOST_USED, Icons.Outlined.BarChart)
-        put(IconSlots.EMOJI_TAB_SUGGESTED, Icons.Outlined.AutoAwesome)
-        put(IconSlots.EMOJI_TAB_FAVOURITES, Icons.Outlined.Star)
-        for (category in IconSlots.EMOJI_CATEGORIES) {
-            put(IconSlots.forEmojiCategory(category), forEmojiCategory(category))
-        }
+    /** Every slot there is an icon for. */
+    val slots: Set<String> by lazy {
+        IconSlots.all.mapTo(LinkedHashSet()) { it.id } + customButtonSlotIcons().keys
     }
 
     /**
-     * The built-in vector for [slot]. Emoji categories the catalog gained
-     * after this table was written have no entry, so they fall back to the
-     * smiley rather than to nothing.
+     * Builds what the keyboard's first frame draws, so that frame does not: the
+     * keys' and the enter key's faces, the toolbar's own buttons, and [tools],
+     * the ones the user keeps on the bars. [also] takes any other slots about to
+     * be on screen, the user's own buttons among them. Call from a background
+     * thread; cheap for what is already built.
      */
-    fun forSlot(slot: String): ImageVector? =
-        bySlot[slot] ?: if (slot.startsWith("emoji_tab.")) Icons.Outlined.EmojiEmotions else null
+    fun warm(tools: Collection<ToolbarTool>, also: Collection<String> = emptyList()) {
+        for (slot in IconSlots.inGroup(IconSlotGroup.KEY)) forSlot(slot.id)
+        for (slot in IconSlots.inGroup(IconSlotGroup.CHROME)) forSlot(slot.id)
+        for (tool in tools) forSlot(IconSlots.forTool(tool))
+        for (slot in also) forSlot(slot)
+    }
+
+    /**
+     * Builds every icon there is, for a screen about to show most of them: the
+     * toolbox as it opens. From a background thread too.
+     */
+    fun warmAll() {
+        for (slot in slots) forSlot(slot)
+    }
+
+    /**
+     * The built-in vector for [slot], or null for one with none. Emoji
+     * categories the catalog gained after this table was written have no entry,
+     * so they fall back to the smiley rather than to nothing.
+     */
+    fun forSlot(slot: String): ImageVector? {
+        built[slot]?.let { return it }
+        val vector = build(slot)
+            ?: return if (slot.startsWith("emoji_tab.")) Icons.Outlined.EmojiEmotions else null
+        return built.putIfAbsent(slot, vector) ?: vector
+    }
+
+    private fun build(slot: String): ImageVector? = when (slot) {
+        // Outline when off, filled when armed, filled over a bar when locked:
+        // Gboard's three faces, drawn from Material Symbols.
+        IconSlots.KEY_SHIFT -> SymbolIcons.Shift
+        IconSlots.KEY_SHIFT_ON -> SymbolIcons.ShiftFilled
+        IconSlots.KEY_SHIFT_LOCK -> SymbolIcons.ShiftLockFilled
+        IconSlots.KEY_CAPS_LOCK -> Icons.Outlined.KeyboardCapslock
+        IconSlots.KEY_BACKSPACE -> Icons.AutoMirrored.Outlined.Backspace
+        IconSlots.KEY_FORWARD_DELETE -> KeyboardIcons.ForwardDelete
+        IconSlots.KEY_GLOBE -> Icons.Outlined.Language
+        IconSlots.KEY_INPUT_METHOD_PICKER -> Icons.Outlined.Keyboard
+        IconSlots.KEY_EMOJI -> Icons.Outlined.EmojiEmotions
+        // The same glyphs the cursor tools wear, so the row and the toolbox agree.
+        IconSlots.KEY_ARROW_LEFT -> Icons.AutoMirrored.Outlined.KeyboardArrowLeft
+        IconSlots.KEY_ARROW_UP -> Icons.Outlined.KeyboardArrowUp
+        IconSlots.KEY_ARROW_DOWN -> Icons.Outlined.KeyboardArrowDown
+        IconSlots.KEY_ARROW_RIGHT -> Icons.AutoMirrored.Outlined.KeyboardArrowRight
+        IconSlots.KEY_TAB -> Icons.AutoMirrored.Outlined.KeyboardTab
+
+        IconSlots.CHROME_TOOLBOX -> Icons.Outlined.GridView
+        IconSlots.CHROME_PANEL_BACK -> Icons.Outlined.ChevronLeft
+        IconSlots.CHROME_SUGGESTIONS_EXPAND -> Icons.Outlined.ChevronRight
+        IconSlots.CHROME_EMOJI_SHORTCUT -> Icons.Outlined.EmojiEmotions
+        IconSlots.CHROME_SEARCH_CLOSE -> Icons.Outlined.Close
+        IconSlots.CHROME_INCOGNITO -> KeyboardIcons.Incognito
+        IconSlots.CHROME_POWER_SAVING -> Icons.Outlined.BatterySaver
+        IconSlots.CHROME_SHOW_KEYS -> Icons.Outlined.Keyboard
+        IconSlots.CHROME_HIDE_KEYS -> Icons.Outlined.KeyboardHide
+        IconSlots.CHROME_TOOLBOX_SEARCH -> Icons.Outlined.Search
+
+        IconSlots.EMOJI_TAB_SEARCH -> Icons.Outlined.Search
+        IconSlots.EMOJI_TAB_RECENT -> Icons.Outlined.Schedule
+        IconSlots.EMOJI_TAB_MOST_USED -> Icons.Outlined.BarChart
+        IconSlots.EMOJI_TAB_SUGGESTED -> Icons.Outlined.AutoAwesome
+        IconSlots.EMOJI_TAB_FAVOURITES -> Icons.Outlined.Star
+
+        else -> buildNamed(slot)
+    }
+
+    /** The slots whose ids are made from a name: tools, enter actions, emoji categories and the user's buttons. */
+    private fun buildNamed(slot: String): ImageVector? = when {
+        slot.startsWith("tool.") -> IconSlots.byId(slot)?.tool?.let(::forTool)
+        slot.startsWith("key.") ->
+            EnterAction.entries.firstOrNull { enterActionSlot(it) == slot }?.let(::forEnterAction)
+        slot.startsWith("emoji_tab.") ->
+            IconSlots.EMOJI_CATEGORIES.firstOrNull { IconSlots.forEmojiCategory(it) == slot }?.let(::forEmojiCategory)
+        slot.startsWith("custom.") -> buildCustom(slot)
+        else -> null
+    }
+
+    /** The user's own buttons (#1213, #1236): a slot per switch and page, the same as [customButtonSlotIcons] lists. */
+    private fun buildCustom(slot: String): ImageVector? = when (slot) {
+        CUSTOM_SHORTCUT_SLOT -> Icons.Outlined.AppShortcut
+        CUSTOM_PLUGIN_SLOT -> Icons.Outlined.Extension
+        CUSTOM_TEXT_SLOT -> Icons.AutoMirrored.Outlined.ShortText
+        CUSTOM_AI_SLOT -> Icons.Outlined.AutoFixHigh
+        CUSTOM_GENERATE_SLOT -> Icons.Outlined.Password
+        else -> CustomToggle.entries.firstOrNull { customToggleSlot(it) == slot }?.let(::customToggleIcon)
+            ?: CustomPage.entries.firstOrNull { customPageSlot(it) == slot }?.let(::customPageIcon)
+    }
 
     /**
      * The app's own alternative looks for a slot, picked per slot from the

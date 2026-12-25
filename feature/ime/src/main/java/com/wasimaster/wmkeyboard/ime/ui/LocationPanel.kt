@@ -1133,4 +1133,15 @@ private object TileCache {
     fun put(url: String, tile: Triple<Int, Int, Int>, image: androidx.compose.ui.graphics.ImageBitmap) {
         map[key(url, tile)] = image
     }
+
+    @Synchronized
+    fun clear() = map.clear()
 }
+
+/**
+ * Lets go of the dial's map tiles. They have no copy on disk, so the next dial
+ * asks the server for them again, and each request tells it roughly where the
+ * phone is: for when the keyboard has gone idle or memory is short, not for
+ * every time the panel closes.
+ */
+internal fun trimMapTiles() = TileCache.clear()

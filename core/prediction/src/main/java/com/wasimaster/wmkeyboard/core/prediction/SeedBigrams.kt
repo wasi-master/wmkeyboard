@@ -15,17 +15,6 @@ import java.io.InputStream
  */
 class SeedBigrams private constructor(
     private val map: Map<String, List<Pair<String, Int>>>,
-    /**
-     * Every `previous → follower` pair between two real words, in file order
-     * and both sides as keys.
-     *
-     * Read by the evaluation tests, which used to re-parse the asset four
-     * times over — four copies of this loop that had to be kept in step with
-     * the format by hand, and were not. The sentence openers are left out on
-     * purpose: their `previous` is the sentinel rather than a word, so nothing
-     * that measures what a context term is worth has a context to measure.
-     */
-    val wordPairs: List<Pair<String, String>>,
 ) {
 
     /** Continuations of [previous], best first. */
@@ -56,7 +45,7 @@ class SeedBigrams private constructor(
     }
 
     companion object {
-        val EMPTY = SeedBigrams(emptyMap(), emptyList())
+        val EMPTY = SeedBigrams(emptyMap())
 
         /**
          * How the file spells [WordContext.SENTENCE_START].
@@ -72,7 +61,6 @@ class SeedBigrams private constructor(
 
         fun load(stream: InputStream): SeedBigrams {
             val pairs = HashMap<String, ArrayList<Pair<String, Int>>>()
-            val words = ArrayList<Pair<String, String>>()
             stream.bufferedReader().useLines { lines ->
                 for (line in lines) {
                     val trimmed = line.trim()
@@ -85,14 +73,10 @@ class SeedBigrams private constructor(
                         if (token == SENTENCE_START_TOKEN) WordContext.SENTENCE_START else token
                     pairs.getOrPut(previous) { ArrayList() }
                         .add(parts[1] to frequency)
-                    if (previous != WordContext.SENTENCE_START) {
-                        words.add(previous to parts[1].lowercase())
-                    }
                 }
             }
             return SeedBigrams(
                 pairs.mapValues { (_, list) -> list.sortedByDescending { it.second } },
-                words,
             )
         }
     }

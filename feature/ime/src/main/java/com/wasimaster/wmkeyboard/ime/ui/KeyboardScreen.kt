@@ -6610,10 +6610,10 @@ private fun RowScope.StripAnswerChips(
     }
     val phoneFormats = state.settings.clipboard.phoneFormats
     val stripFragments = if (fragmentClip != null) {
-        remember(fragmentClip.id, fragmentClip.text, phoneFormats) {
-            ClipEntities.byClip(listOf(fragmentClip), PhoneFormats.parseAll(phoneFormats))[fragmentClip.id]
-                .orEmpty()
-        }
+        val shown = listOf(fragmentClip)
+        builtInParts(shown, emptyMap(), listOf(fragmentClip.id, fragmentClip.text, phoneFormats)) {
+            ClipEntities.byClip(shown, PhoneFormats.parseAll(phoneFormats))
+        }[fragmentClip.id].orEmpty()
     } else {
         emptyList()
     }
@@ -26222,7 +26222,7 @@ private fun KeyRows(
             // padding inside KeyButton.
             Column(
                 modifier = Modifier
-                    .keyGridRasterCache()
+                    .then(keyGridRasterCache(state))
                     .fillMaxWidth()
                     .padding(horizontal = KeyRowsPadHorizontal, vertical = KeyRowsPadVertical),
             ) {
@@ -30784,20 +30784,59 @@ private val KeyGridRasterMargin = 20.dp
  * the layer with source-over gives the same pixels as drawing the keys
  * straight onto the board.
  *
- * The layer is grown by [KeyGridRasterMargin] on every side without the
- * grid's own size or place moving: the grid reports the size it had and the
- * layer, [KeyGridRasterMargin] larger, is placed back by the margin.
+ * The layer is grown by [KeyGridRasterMargin] above and below and by
+ * [sideMargin] at the sides without the grid's own size or place moving: the
+ * grid reports the size it had and the layer, larger by the margins, is placed
+ * back by them.
  */
-private fun Modifier.keyGridRasterCache(): Modifier =
-    layout { measurable, constraints ->
-        val margin = KeyGridRasterMargin.roundToPx()
-        val inner = measurable.measure(constraints.offset(horizontal = 2 * margin, vertical = 2 * margin))
-        val width = (inner.width - 2 * margin).coerceIn(constraints.minWidth, constraints.maxWidth)
-        val height = (inner.height - 2 * margin).coerceIn(constraints.minHeight, constraints.maxHeight)
-        layout(width, height) { inner.place(-margin, -margin) }
-    }
+private fun keyGridRaster(sideMargin: Dp): Modifier =
+    Modifier
+        .layout { measurable, constraints ->
+            val side = sideMargin.roundToPx()
+            val margin = KeyGridRasterMargin.roundToPx()
+            val inner = measurable.measure(constraints.offset(horizontal = 2 * side, vertical = 2 * margin))
+            val width = (inner.width - 2 * side).coerceIn(constraints.minWidth, constraints.maxWidth)
+            val height = (inner.height - 2 * margin).coerceIn(constraints.minHeight, constraints.maxHeight)
+            layout(width, height) { inner.place(-side, -margin) }
+        }
         .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .padding(KeyGridRasterMargin)
+        .padding(horizontal = sideMargin, vertical = KeyGridRasterMargin)
+
+/**
+ * The two layers [keyGridRasterCache] picks from. Built once and shared: a
+ * `layout` block made in the composition is a new one each time, and the grid
+ * would be measured again on every keystroke.
+ */
+private val KeyGridRasterAllRound = keyGridRaster(KeyGridRasterMargin)
+private val KeyGridRasterToTheEdges = keyGridRaster(0.dp)
+
+/**
+ * [keyGridRaster] for the grid as [state] has it laid out.
+ *
+ * A grid that runs from one edge of the window to the other has nothing on
+ * screen beside it, so the layer ends at its sides: the margins there were
+ * 40 dp of texture outside the display, about a tenth of the whole layer.
+ * Every arrangement that leaves something beside the grid keeps the margin,
+ * and so does one that only might. Read from the state rather than from where
+ * the grid was placed, which is known a frame late and would have the layer
+ * allocated twice.
+ */
+@Composable
+private fun keyGridRasterCache(state: KeyboardUiState): Modifier {
+    val settings = state.settings
+    // Sideways, the camera cutout, the navigation bar and the tools' column
+    // (#970) can all stand beside the keys.
+    val upright = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+    val oneHanded = settings.oneHandedModeFor(landscape = !upright) != OneHandedMode.OFF
+    // Leaving one-handed mode slides the whole board in from the side, with
+    // the grid's edge on screen all the way.
+    val beenOneHanded = remember { booleanArrayOf(false) }
+    if (oneHanded) beenOneHanded[0] = true
+    val edgeToEdge = upright && !beenOneHanded[0] && !settings.floatingKeyboard && !settings.splitKeyboard &&
+        !state.resize && !state.television && !LocalKeyboardPreviewHost.current &&
+        dockedWidthArrangement(settings).widthFraction >= 0.999f
+    return if (edgeToEdge) KeyGridRasterToTheEdges else KeyGridRasterAllRound
+}
 
 /**
  * Horizontal padding of the [KeyRows] column. Named because the gesture

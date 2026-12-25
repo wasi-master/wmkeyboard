@@ -6,6 +6,7 @@ import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
 import androidx.core.os.ConfigurationCompat
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * A number taken apart: its dial code, the national number with any trunk
@@ -66,6 +67,12 @@ object SystemPhoneFormatter : PhoneFormatter {
  * [init] once from the application. Until then (and in JVM tests that do not
  * [install] a table) every query answers "do not know": [parse] is null and
  * [check] is null, which callers read as "use the old shape rules".
+ *
+ * The table is a quarter of a megabyte once read, and most sessions never meet
+ * a phone number, so nothing reads it at start: the first query does, waiting
+ * for it. Whoever is about to ask from the main thread calls [warm] first, or
+ * looks at [ready] and asks from a thread of its own; [release] lets the table
+ * go again.
  */
 object PhoneNumbers {
 
@@ -75,8 +82,16 @@ object PhoneNumbers {
     @Volatile
     private var table: PhoneMetadata? = null
 
+    /** The asset could not be read, so there is no use in trying again. */
     @Volatile
-    private var tableTried = false
+    private var tableMissing = false
+
+    /** Set by [install]: the table is a test's, and [release] leaves it. */
+    @Volatile
+    private var tablePinned = false
+
+    /** Whether a [warm] thread is reading the table now. */
+    private val warming = AtomicBoolean(false)
 
     /** Set by [install]: a fixed region that [defaultRegion] never re-reads. */
     @Volatile
@@ -92,14 +107,61 @@ object PhoneNumbers {
     /** How long a read of the phone's country stands; the network changes when someone travels. */
     private const val REGION_TTL_MS = 5 * 60_000L
 
-    /**
-     * Hands over the application context and starts reading the table off
-     * the main thread, so the first clipboard scan does not pay for it.
-     */
+    /** Hands over the application context. Reads nothing; see [warm]. */
     fun init(context: Context) {
         if (appContext != null) return
         appContext = context.applicationContext ?: context
-        Thread({ metadata() }, "phone-metadata").apply { isDaemon = true }.start()
+    }
+
+    /**
+     * Whether a query answers without reading the table first: it is here, or
+     * there is none to read.
+     */
+    val ready: Boolean
+        get() = table != null || tableMissing || appContext == null
+
+    /**
+     * Starts reading the table on a thread of its own, for whoever is about to
+     * ask from the main thread. From any thread, as often as wanted: it costs
+     * a few field reads once the table is here or on its way.
+     */
+    fun warm() {
+        if (ready || !warming.compareAndSet(false, true)) return
+        val reader = Runnable {
+            try {
+                metadata()
+            } finally {
+                warming.set(false)
+            }
+        }
+        Thread(reader, "phone-metadata").apply { isDaemon = true }.start()
+    }
+
+    /** [warm] when [text] may hold a number, for a text that has just arrived. */
+    fun warmFor(text: CharSequence) {
+        if (!ready && mayHoldNumber(text)) warm()
+    }
+
+    /**
+     * Whether [text] has digits enough for a phone number anywhere in it, or
+     * for the shortest one the user's own formats can describe. Cheap, and
+     * never wrong when it says no: a text without them is never asked about.
+     */
+    fun mayHoldNumber(text: CharSequence): Boolean {
+        var digits = 0
+        for (ch in text) if (ch.isDigit() && ++digits >= FEWEST_DIGITS_ASKED) return true
+        return false
+    }
+
+    /**
+     * Lets the table go, a quarter of a megabyte with the patterns compiled so
+     * far; the next query reads it again. A query already running keeps the
+     * one it has. Never a table that [install] put here.
+     */
+    fun release() {
+        synchronized(this) {
+            if (!tablePinned) table = null
+        }
     }
 
     /**
@@ -108,25 +170,31 @@ object PhoneNumbers {
      */
     fun install(metadata: PhoneMetadata?, region: String?) {
         table = metadata
-        tableTried = metadata != null
+        tableMissing = false
+        tablePinned = metadata != null
         pinnedRegion = region?.uppercase(Locale.ROOT)
         regionCache = null
         if (metadata == null) appContext = null
     }
 
-    /** The numbering plans, read once; null before [init] or when the asset is missing. */
+    /**
+     * The numbering plans, read by the first to ask and kept until [release];
+     * null before [init] or when the asset is missing. Reading takes a parse of
+     * the whole asset, so it is not for the main thread unless [ready].
+     */
     fun metadata(): PhoneMetadata? {
         table?.let { return it }
-        if (tableTried) return null
+        if (tableMissing) return null
         val context = appContext ?: return null
         synchronized(this) {
             table?.let { return it }
-            if (tableTried) return null
-            table = runCatching {
+            if (tableMissing) return null
+            val read = runCatching {
                 context.assets.open(PhoneMetadata.ASSET).bufferedReader().use { PhoneMetadata.parse(it.readText()) }
             }.getOrNull()?.takeIf { it.size > 0 }
-            tableTried = true
-            return table
+            if (read == null) tableMissing = true
+            table = read
+            return read
         }
     }
 
@@ -258,6 +326,12 @@ object PhoneNumbers {
         if (left != null && right != null) return left == right
         return a.filter(Char::isDigit) == b.filter(Char::isDigit)
     }
+
+    /**
+     * The fewest digits any caller asks about: four with the user's own formats
+     * set (`ClipEntities`), and seven without.
+     */
+    private const val FEWEST_DIGITS_ASKED = 4
 
     /** At least a short code, at most E.164's fifteen plus an international prefix. */
     private const val MIN_DIGITS = 3

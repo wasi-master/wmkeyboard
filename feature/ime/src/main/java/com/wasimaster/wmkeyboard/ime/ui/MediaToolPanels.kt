@@ -105,6 +105,7 @@ import com.wasimaster.wmkeyboard.core.ui.FieldCaretWidth
 import com.wasimaster.wmkeyboard.core.ui.fieldCaret
 import com.wasimaster.wmkeyboard.core.ui.rememberCaretBlink
 import com.wasimaster.wmkeyboard.core.ui.scrollToShowCaret
+import com.wasimaster.wmkeyboard.core.util.StartedActivities
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.disk.DiskCache
@@ -507,6 +508,17 @@ private fun CaretQueryText(
 /** How much text is kept visible either side of the caret when it scrolls. */
 private const val CaretScrollMarginDp = 12
 
+/**
+ * Whether the keyboard is up with a panel open. Set by the service, which must
+ * put `{ false }` back when it goes, since this would otherwise hold it.
+ *
+ * Asked by what lets go of a picture cache once the settings app is left: the
+ * same cache may by then be under a panel's scrolling grid, where emptying it
+ * would only have the pictures decoded again.
+ */
+@Volatile
+internal var keyboardPanelOpen: () -> Boolean = { false }
+
 @Volatile
 private var sharedMediaLoader: ImageLoader? = null
 private val mediaLoaderLock = Any()
@@ -579,7 +591,15 @@ fun mediaImageLoader(context: Context): ImageLoader =
                     .build()
             }
             .build()
-            .also { sharedMediaLoader = it }
+            .also {
+                sharedMediaLoader = it
+                // The add-on store, the sticker screens and the picture viewer
+                // fill it as well, and the keyboard's own trims wait for a panel
+                // to close or the keyboard to have been up and gone.
+                StartedActivities.onAllStopped("settings.mediaImages") {
+                    if (!keyboardPanelOpen()) trimMediaImageMemory()
+                }
+            }
     }
 
 /**

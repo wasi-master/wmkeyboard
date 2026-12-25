@@ -98,8 +98,13 @@ open class WMApplication : Application() {
         com.wasimaster.wmkeyboard.core.transliteration.KhiproSpecs.attach(this)
         // Phone-number validity for every country (libphonenumber's plans,
         // 86 KB) and the region a national number is read in. The table is
-        // read on a thread of its own; formatting is the OS's.
+        // read by the first text with a number in it, not here; formatting is
+        // the OS's. It goes when the keyboard lets go of its engines or the
+        // app's screens have been gone a while, and is read again when wanted.
         com.wasimaster.wmkeyboard.core.phone.PhoneNumbers.init(this)
+        com.wasimaster.wmkeyboard.core.util.StartedActivities.onAllStopped("core.phoneNumbers") {
+            com.wasimaster.wmkeyboard.core.phone.PhoneNumbers.release()
+        }
         // Where the jquery.ime methods that ship are read from; each is read
         // the first time a layout types through it, not here.
         val appAssets = assets
@@ -284,7 +289,15 @@ private object LanguagePackAttacher : android.app.Application.ActivityLifecycleC
         com.wasimaster.wmkeyboard.core.modules.LanguagePackResources.attach(activity.resources)
     }
 
-    override fun onActivityCreated(activity: android.app.Activity, savedInstanceState: android.os.Bundle?) = Unit
+    /**
+     * The phone-number table is on its way before the first frame of a screen
+     * that reads numbers while it draws (the notes list, the panel over
+     * selected text).
+     */
+    override fun onActivityCreated(activity: android.app.Activity, savedInstanceState: android.os.Bundle?) {
+        com.wasimaster.wmkeyboard.core.phone.PhoneNumbers.warm()
+    }
+
     override fun onActivityStarted(activity: android.app.Activity) { started += activity }
     override fun onActivityResumed(activity: android.app.Activity) = Unit
     override fun onActivityPaused(activity: android.app.Activity) = Unit

@@ -7,8 +7,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.wasimaster.wmkeyboard.core.icons.IconSlots
 import com.wasimaster.wmkeyboard.core.settings.TextEditAction
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
+import com.wasimaster.wmkeyboard.ime.EnterAction
 
 /** Issue #187: a key can wear any bundled app icon, and the picker lists each drawing once. */
 class KeyIconsTest {
@@ -73,9 +75,36 @@ class KeyIconsTest {
         for (tool in ToolbarTool.entries) {
             assertTrue(tool.name, IconDefaults.forTool(tool) in offered)
         }
-        for ((slot, vector) in IconDefaults.bySlot) {
-            assertTrue(slot, vector in offered)
+        for (slot in IconDefaults.slots) {
+            assertTrue(slot, IconDefaults.forSlot(slot) in offered)
         }
+    }
+
+    /** Built a slot at a time, no slot may be left without its drawing. */
+    @Test
+    fun `every slot has a drawing and keeps it`() {
+        for (tool in ToolbarTool.entries) {
+            assertSame(tool.name, IconDefaults.forTool(tool), IconDefaults.forSlot(IconSlots.forTool(tool)))
+        }
+        for (action in EnterAction.entries) {
+            val slot = IconDefaults.enterActionSlot(action) ?: continue
+            assertSame(slot, IconDefaults.forEnterAction(action), IconDefaults.forSlot(slot))
+        }
+        for (category in IconSlots.EMOJI_CATEGORIES) {
+            val slot = IconSlots.forEmojiCategory(category)
+            assertSame(slot, IconDefaults.forEmojiCategory(category), IconDefaults.forSlot(slot))
+        }
+        for ((slot, vector) in customButtonSlotIcons()) assertSame(slot, vector, IconDefaults.forSlot(slot))
+        for (slot in IconSlots.all) assertNotNull(slot.id, IconDefaults.forSlot(slot.id))
+    }
+
+    @Test
+    fun `a slot nobody named draws nothing, and an emoji category the smiley`() {
+        assertNull(IconDefaults.forSlot("tool.no_such_tool"))
+        assertNull(IconDefaults.forSlot("custom.button.a1b2"))
+        assertNull(IconDefaults.forSlot("custom.toggle.no_such_switch"))
+        assertNull(IconDefaults.forSlot(""))
+        assertSame(IconDefaults.forEmojiCategory("smileys"), IconDefaults.forSlot("emoji_tab.no_such_category"))
     }
 
     /** Issue #863: with no icon of its own the key drew its spoken name, cut off. */

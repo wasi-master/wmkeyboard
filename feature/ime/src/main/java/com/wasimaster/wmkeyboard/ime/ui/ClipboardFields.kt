@@ -1259,7 +1259,9 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
     val entityIcons = detect && state.settings.clipboard.entityIcons
     // The icons stand in for the chips unless both were asked for (#1848).
     val allEntities = if (detect && (!entityIcons || state.settings.clipboard.entityIconsKeepChips)) {
-        clipParts("strip", detects, userDetects, listOf(clipItems, phoneMasks, fileEndings)) { ClipEntities.entitiesIn(clipItems, phoneMasks, it) }
+        clipParts("strip", clipItems, emptyList(), detects, userDetects, listOf(clipItems, phoneMasks, fileEndings)) {
+            ClipEntities.entitiesIn(clipItems, phoneMasks, it)
+        }
     } else {
         emptyList()
     }
@@ -1268,7 +1270,9 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
     val stripHidden = state.settings.clipboard.entityStripHidden
     val hiddenFragments = if (stripHidden) allEntities.size else 0
     val perClip = if (detect) {
-        clipParts("cards", detects, userDetects, listOf(clipItems, phoneMasks, fileEndings)) { ClipEntities.byClip(clipItems, phoneMasks, it) }
+        clipParts("cards", clipItems, emptyMap(), detects, userDetects, listOf(clipItems, phoneMasks, fileEndings)) {
+            ClipEntities.byClip(clipItems, phoneMasks, it)
+        }
     } else {
         emptyMap()
     }
@@ -1425,10 +1429,11 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
 }
 
 /**
- * What [read] finds in the clips, with the user's own [detects] (#612) run off
+ * What [read] finds in [clips], with the user's own [detects] (#612) run off
  * the main thread: each can take up to its time limit before it is given up
  * on. Until they are done the parts are those found without them, or the last
- * ones found. [keys] is what [read] reads besides the detects.
+ * ones found. [keys] is what [read] reads besides the detects, and [empty]
+ * its answer for no clips at all; see [builtInParts].
  *
  * The last answer is kept past the panel's closing, under [name] (#612), so
  * opening it again on the same clips and detects has the detects' parts from
@@ -1438,13 +1443,15 @@ internal fun rememberClipboardPanelSession(state: KeyboardUiState): ClipboardPan
 @Composable
 private fun <T : Any> clipParts(
     name: String,
+    clips: List<ClipItem>,
+    empty: T,
     detects: List<com.wasimaster.wmkeyboard.core.clipboard.CompiledClipDetect>,
     /** The detects as the settings hold them, which compare by what they are, unlike [detects]. */
     detectsKey: Any,
     keys: List<Any>,
     read: (List<com.wasimaster.wmkeyboard.core.clipboard.CompiledClipDetect>) -> T,
 ): T {
-    val builtIn = remember(keys) { read(emptyList()) }
+    val builtIn = builtInParts(clips, empty, keys) { read(emptyList()) }
     if (detects.isEmpty()) return builtIn
     val key = remember(keys, detectsKey) { keys + listOf(detectsKey) }
     @Suppress("UNCHECKED_CAST")
@@ -1459,6 +1466,31 @@ private fun <T : Any> clipParts(
         value = found
     }
     return withOwn ?: builtIn
+}
+
+/**
+ * What [read] finds in [clips] with nothing of the user's own to run, worked
+ * out as the clips are drawn, once per change of [keys].
+ *
+ * Unless a clip may hold a phone number and the numbering plans are not here
+ * yet ([com.wasimaster.wmkeyboard.core.phone.PhoneNumbers.ready]): the first
+ * number asked about would read all of them, on the main thread and in the
+ * panel's first frame. Then the clips are read on a worker, and the answer is
+ * the last one, or [empty], for the moment that takes.
+ */
+@Composable
+internal fun <T : Any> builtInParts(clips: List<ClipItem>, empty: T, keys: List<Any>, read: () -> T): T {
+    val atOnce = remember(keys) { if (waitsForPhoneTable(clips)) null else read() }
+    val later by produceState<T?>(initialValue = null, keys) {
+        if (atOnce == null) value = withContext(Dispatchers.Default) { read() }
+    }
+    return atOnce ?: later ?: empty
+}
+
+/** Whether reading [clips] would have to read the numbering plans first. */
+internal fun waitsForPhoneTable(clips: List<ClipItem>): Boolean {
+    val phones = com.wasimaster.wmkeyboard.core.phone.PhoneNumbers
+    return !phones.ready && clips.any { it.kind.isTextual && !it.sensitive && phones.mayHoldNumber(it.text) }
 }
 
 /** [clipParts]' last answers, by name, for the next time the panel opens (#612). */

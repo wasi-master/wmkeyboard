@@ -109,6 +109,9 @@ class EmojiSearch(
     @Volatile
     private var built: Index? = null
 
+    /** Whether the index is built, so a [search] on the main thread is only a lookup. */
+    val isBuilt: Boolean get() = built != null
+
     private fun index(): Index = built ?: synchronized(this) {
         built ?: buildIndex().also { built = it }
     }

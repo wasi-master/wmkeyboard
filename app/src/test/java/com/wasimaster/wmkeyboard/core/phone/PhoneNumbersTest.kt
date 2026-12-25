@@ -55,6 +55,36 @@ class PhoneNumbersTest {
         assertTrue(header.contains("Apache License 2.0"))
     }
 
+    // ---- loading ----
+
+    /** The table is read by whoever asks first, and let go again when the keyboard is idle. */
+    @Test fun aTableATestPutInIsNeverLetGo() {
+        use("BD")
+        assertTrue(PhoneNumbers.ready)
+        PhoneNumbers.warm()
+        PhoneNumbers.release()
+        assertEquals("+8801712345678", PhoneNumbers.parse("01712 345678")?.e164)
+    }
+
+    /** With no application there is nothing to wait for, so nobody may be told to wait. */
+    @Test fun withNoApplicationThereIsNothingToWaitFor() {
+        assertTrue(PhoneNumbers.ready)
+        PhoneNumbers.warm()
+        PhoneNumbers.warmFor("01712 345678")
+        PhoneNumbers.release()
+        assertTrue(PhoneNumbers.ready)
+        assertNull(PhoneNumbers.check("01712 345678"))
+    }
+
+    /** What sends for the table: enough digits for any number a caller asks about, in any script. */
+    @Test fun aTextWithFourDigitsMayHoldANumber() {
+        assertTrue(PhoneNumbers.mayHoldNumber("466-4565"))
+        assertTrue(PhoneNumbers.mayHoldNumber("call 01 7 or 9"))
+        assertTrue(PhoneNumbers.mayHoldNumber("০১৭১২"))
+        assertFalse(PhoneNumbers.mayHoldNumber("gate 12, seat 7"))
+        assertFalse(PhoneNumbers.mayHoldNumber(""))
+    }
+
     // ---- parsing ----
 
     @Test fun aNationalNumberLosesItsTrunkZero() {
