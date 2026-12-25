@@ -338,6 +338,83 @@ fn drop_trailing_o(folded: Folded) -> Folded {
     }
 }
 
+/// What each respelling divides a word's frequency by; see
+/// `lookup_spelled_otherwise`.
+const SPELLED_OTHERWISE_COST: i64 = 6;
+/// Most respellings one word may take.
+const SPELLED_OTHERWISE_DEPTH: usize = 2;
+/// Most keys one input is read under.
+const SPELLED_OTHERWISE_KEYS: usize = 64;
+
+/// One respelling step of `f` each way `lookup_spelled_otherwise` lists.
+/// `w_at` is where a roman `w` after a consonant landed in the key.
+fn other_spellings(f: &Folded, w_at: &HashSet<usize>) -> Vec<Folded> {
+    let k = f.key.as_bytes();
+    let a = f.aspiration.as_bytes();
+    let mut out = Vec::new();
+    // A raw key holding a letter outside ASCII has no Bengali word under it.
+    if !f.key.is_ascii() || k.len() != a.len() {
+        return out;
+    }
+    let cons = |i: usize| k.get(i).is_some_and(|b| !b"aeiou".contains(b));
+    let before = |i: usize| i > 0 && cons(i - 1);
+    let mut put = |at: usize, drop: usize, with: &str| {
+        out.push(Folded {
+            key: format!("{}{}{}", &f.key[..at], with, &f.key[at + drop..]),
+            aspiration: format!(
+                "{}{}{}",
+                &f.aspiration[..at],
+                ".".repeat(with.len()),
+                &f.aspiration[at + drop..]
+            ),
+        });
+    };
+    for i in 0..k.len() {
+        let next = k.get(i + 1).copied();
+        match k[i] {
+            b'a' if before(i) && cons(i + 1) => put(i, 1, ""),
+            b'a' if i == 0 && cons(1) => put(0, 1, "o"),
+            b'y' if before(i) => {
+                put(i, 1, "j");
+                if matches!(next, Some(b'a' | b'e')) {
+                    put(i, 2, "j");
+                }
+            }
+            b'n' => match next {
+                Some(b'g') => put(i, 2, "q"),
+                Some(b'n') => put(i, 2, "nj"),
+                Some(_) if cons(i + 1) => put(i, 1, "q"),
+                _ => {}
+            },
+            b'k' => {
+                if a[i] == ASPIRATED {
+                    put(i, 1, "ks");
+                }
+                if next == Some(b'k') && a[i + 1] == ASPIRATED {
+                    put(i, 2, "ks");
+                }
+            }
+            b'g' if next == Some(b'y') => put(i, 2, "jq"),
+            b'o' if w_at.contains(&i) => put(i, 1, "b"),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// The aspiration marks for a respelt `key`: `raw`'s, as long as `key`.
+/// Respellings move letters, so marks are only kept where the two keys still
+/// agree from the start; past that, plain.
+fn aspiration_of(key: &str, raw: &Folded) -> String {
+    if key.len() == raw.key.len() {
+        return raw.aspiration.clone();
+    }
+    let agree = key.bytes().zip(raw.key.bytes()).take_while(|(a, b)| a == b).count();
+    let mut out = raw.aspiration[..agree].to_string();
+    out.push_str(&".".repeat(key.len() - agree));
+    out
+}
+
 pub struct BengaliPhoneticIndex {
     /// Every indexed word's characters, back to back, in entry order.
     word_chars: Vec<char>,
@@ -571,6 +648,95 @@ impl PhoneticIndex for BengaliPhoneticIndex {
             }
         }
         out
+    }
+
+    /// `input` read as the other ways people romanize Bengali spell it, for a
+    /// spelling the fold alone finds nothing under. The commonest ways:
+    ///
+    ///  - the inherent vowel written `a` (`sekhar` শেখর, `namak` নামক), and a
+    ///    first `a` that is অ (`aboshan` অবসান);
+    ///  - য-ফলা written `y` or `ya` (`byabohar` ব্যবহার, `sonkhya` সংখ্যা);
+    ///  - ং and ঙ written `n` or `ng` (`bangla` বাংলা, `angsho` অংশ);
+    ///  - ক্ষ written `kh` or `kkh` (`shokkhom` সক্ষম), জ্ঞ `gy` (`bigyan`
+    ///    বিজ্ঞান), ব-ফলা `w` (`swadhin` স্বাধীন), ন্য `nn` (`onnotra` অন্যত্র).
+    ///
+    /// Each way taken costs the word a factor of `SPELLED_OTHERWISE_COST`, at
+    /// most `SPELLED_OTHERWISE_DEPTH` of them, so a word that needs fewer
+    /// goes first, then the commonest.
+    fn lookup_spelled_otherwise(&self, input: &str) -> Vec<String> {
+        let lower = input.to_lowercase();
+        let raw = fold_roman_raw(&lower);
+        if raw.key.len() < 2 || !raw.key.is_ascii() {
+            return Vec::new();
+        }
+        let final_o = typed_final_o(&lower);
+        // Where each roman `w` after a consonant landed in the raw key: ব-ফলা.
+        let mut w_at = HashSet::new();
+        let mut before = None;
+        for (at, c) in lower.char_indices() {
+            if c == 'w' && before.is_some_and(|b| !"aeiouw".contains(b)) {
+                w_at.insert(fold_roman_raw(&lower[..at]).key.len());
+            }
+            before = Some(c);
+        }
+        let mut seen: HashSet<String> = HashSet::from([raw.key.clone()]);
+        let mut respelt: Vec<(String, usize)> = Vec::new();
+        let mut frontier = vec![raw.clone()];
+        for depth in 1..=SPELLED_OTHERWISE_DEPTH {
+            let mut next = Vec::new();
+            for f in &frontier {
+                for v in other_spellings(f, &w_at) {
+                    if seen.len() < SPELLED_OTHERWISE_KEYS && seen.insert(v.key.clone()) {
+                        respelt.push((v.key.clone(), depth));
+                        next.push(v);
+                    }
+                }
+            }
+            frontier = next;
+            w_at.clear();
+        }
+        let mut scored: HashMap<usize, i64> = HashMap::new();
+        for (key, cost) in respelt {
+            let aspiration = aspiration_of(&key, &raw);
+            let folded = drop_trailing_o(collapse_inherent(&Folded { key, aspiration }, &[]));
+            let Some(bucket) = self.bucket_of(&folded.key) else {
+                continue;
+            };
+            for i in self.bucket_start[bucket]..self.bucket_start[bucket + 1] {
+                let divisor = self
+                    .handicap(i, &folded.aspiration, final_o)
+                    .saturating_mul(SPELLED_OTHERWISE_COST.pow(cost as u32));
+                let score = self.frequencies[i] as i64 * SCALE / divisor;
+                let best = scored.entry(i).or_insert(score);
+                *best = (*best).max(score);
+            }
+        }
+        let mut found: Vec<(i64, String)> =
+            scored.into_iter().map(|(i, score)| (score, self.word_at(i))).collect();
+        found.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+        let mut out: Vec<String> = Vec::with_capacity(found.len());
+        for (_, word) in found {
+            if !out.contains(&word) {
+                out.push(word);
+            }
+        }
+        out
+    }
+
+    fn weight_of(&self, input: &str, word: &str) -> f64 {
+        let folded = fold_roman_full(input);
+        let chars: Vec<char> = word.chars().collect();
+        let row = self.bucket_of(&folded.key).and_then(|bucket| {
+            (self.bucket_start[bucket]..self.bucket_start[bucket + 1])
+                .find(|&i| self.word_slice(i) == chars.as_slice())
+        });
+        match row {
+            Some(i) => {
+                self.frequencies[i] as f64
+                    / self.handicap(i, &folded.aspiration, typed_final_o(input)) as f64
+            }
+            None => self.frequency_of(word) as f64,
+        }
     }
 
     fn frequency_of(&self, word: &str) -> i32 {
@@ -874,5 +1040,48 @@ mod tests {
             assert_eq!(sorted.word(i).chars().count(), sorted.length(i));
             assert_eq!(sorted.word(i).chars().next().unwrap(), sorted.char_at(i, 0));
         }
+    }
+
+    /// Dakshina's human romanizations spell Bangla other ways than Avro's.
+    /// When the fold finds nothing, those readings do.
+    #[test]
+    fn other_romanizations_find_the_word_the_fold_misses() {
+        let words = BengaliPhoneticIndex::new(entries(&[
+            ("ব্যবহার", 900),
+            ("অংশ", 700),
+            ("বাংলা", 5000),
+            ("সক্ষম", 300),
+            ("স্বাধীন", 400),
+            ("বিজ্ঞান", 600),
+            ("নামক", 200),
+            ("সংখ্যা", 800),
+        ]));
+        for (typed, word) in [
+            ("byabohar", "ব্যবহার"),
+            ("angsho", "অংশ"),
+            ("bangla", "বাংলা"),
+            ("shokkhom", "সক্ষম"),
+            ("swadhin", "স্বাধীন"),
+            ("bigyan", "বিজ্ঞান"),
+            ("namak", "নামক"),
+            ("sonkhya", "সংখ্যা"),
+        ] {
+            let mut found = words.lookup(typed);
+            found.extend(words.lookup_spelled_otherwise(typed));
+            assert_eq!(Some(word), found.first().map(String::as_str), "{typed}");
+        }
+        for typed in ["zq", "", "a", "éwéw", "বাংলা"] {
+            assert!(words.lookup_spelled_otherwise(typed).is_empty(), "{typed}");
+        }
+    }
+
+    /// What `lookup` weighed: the typed h divides the plain word.
+    #[test]
+    fn weight_carries_the_aspiration_handicap() {
+        let index = index();
+        assert_eq!(4850.0, index.weight_of("take", "তাকে"));
+        assert!(index.weight_of("thake", "তাকে") < index.weight_of("thake", "থাকে"));
+        // A word under another key answers with its plain frequency.
+        assert_eq!(1900.0, index.weight_of("zzz", "টাকা"));
     }
 }
