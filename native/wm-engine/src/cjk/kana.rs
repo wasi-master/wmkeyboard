@@ -267,6 +267,34 @@ pub fn to_hiragana(romaji: &str) -> String {
     transduce(romaji).into_iter().map(|s| s.kana).collect()
 }
 
+/// The reading `romaji` after one backspace that takes a whole kana: the keys
+/// of the last kana the reading shows, so `konnnichiha` loses `ha`. A key
+/// still waiting for its vowel is a kana of its own here and goes alone.
+/// Taking the kana after a doubled consonant leaves that consonant on its
+/// own, which would show as a letter; it is spelled `xtu` instead, so がっこ
+/// goes back to がっ.
+pub fn backspace_buffer(romaji: &str) -> String {
+    let mut kept: Vec<char> = romaji.chars().collect();
+    let spans = transduce(romaji);
+    let taken = spans.last().map_or(1, |s| s.romaji_len.max(1));
+    kept.truncate(kept.len().saturating_sub(taken));
+    let doubled = spans.len() >= 2 && {
+        let before = &spans[spans.len() - 2];
+        before.kana == "っ" && before.romaji_len == 1
+    };
+    if doubled && kept.last().is_some_and(|c| c.is_alphabetic()) {
+        let left: String = kept.iter().collect();
+        let bare = transduce(&left).last().is_some_and(|s| {
+            s.kana.len() == 1 && s.kana.chars().all(|c| c.is_ascii_alphabetic())
+        });
+        if bare {
+            kept.pop();
+            kept.extend("xtu".chars());
+        }
+    }
+    kept.into_iter().collect()
+}
+
 /// Hiragana → katakana (a fixed 0x60 offset).
 pub fn to_katakana(hiragana: &str) -> String {
     hiragana
@@ -412,6 +440,18 @@ pub fn to_half_width_katakana(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_backspace_takes_a_whole_kana() {
+        assert_eq!("konnnichi", backspace_buffer("konnnichiha"));
+        assert_eq!("kon", backspace_buffer("konk"));
+        assert_eq!("gaxtu", backspace_buffer("gakko"));
+        assert_eq!("がっ", to_hiragana(&backspace_buffer("gakko")));
+        assert_eq!("ga", backspace_buffer("gaxtu"));
+        assert_eq!("", backspace_buffer("kyo"));
+        assert_eq!("か", backspace_buffer("かき"));
+        assert_eq!("", backspace_buffer(""));
+    }
 
     #[test]
     fn romaji_to_kana_and_back_out() {

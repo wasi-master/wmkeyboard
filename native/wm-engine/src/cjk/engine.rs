@@ -934,6 +934,18 @@ impl Cjk {
         )
     }
 
+    /// `buffer`, a Pinyin reading, after one backspace at `caret`, and where
+    /// the caret goes: the syllable before it with a Double Pinyin scheme on,
+    /// one key in full pinyin, inside a `v` number and among a filter's
+    /// strokes.
+    pub fn backspace_syllable(&self, buffer: &str, caret: usize) -> (String, usize) {
+        let number = self.pinyin.shortcuts && pinyin::is_number(buffer);
+        if self.pinyin.double.is_none() || number {
+            return pinyin::backspace_key(buffer, caret);
+        }
+        pinyin::backspace_pair(buffer, caret)
+    }
+
     // --- Japanese ----------------------------------------------------------
 
     fn rank_japanese(&self, buffer: &str) -> Vec<Candidate> {
@@ -1167,6 +1179,20 @@ mod tests {
         assert_eq!("我们", c.context());
         c.set_context("hello 你好");
         assert_eq!("你好", c.context());
+    }
+
+    #[test]
+    fn a_backspace_takes_a_double_pinyin_syllable() {
+        let mut c = engine();
+        assert_eq!(("niha".to_string(), 4), c.backspace_syllable("nihao", 5));
+        assert_eq!(("niao".to_string(), 2), c.backspace_syllable("nihao", 3));
+        c.pinyin.double = pinyin::DoubleScheme::Xiaohe.table();
+        assert_eq!(("ni".to_string(), 2), c.backspace_syllable("nihc", 4));
+        // A number goes one digit at a time, while the shortcuts are on.
+        assert_eq!(("v12".to_string(), 3), c.backspace_syllable("v123", 4));
+        assert_eq!(("v13".to_string(), 2), c.backspace_syllable("v123", 3));
+        c.pinyin.shortcuts = false;
+        assert_eq!(("v1".to_string(), 2), c.backspace_syllable("v123", 4));
     }
 
     #[test]

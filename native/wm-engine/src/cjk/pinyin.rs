@@ -1035,6 +1035,74 @@ pub fn double_segments(buffer: &str, table: &DoubleTable, valid: &HashSet<String
     out
 }
 
+/// `buffer` without the one character before `caret`, and where the caret
+/// goes. Counted in characters.
+pub(crate) fn backspace_key(buffer: &str, caret: usize) -> (String, usize) {
+    let mut s: Vec<char> = buffer.chars().collect();
+    let caret = caret.min(s.len());
+    if caret == 0 {
+        return (buffer.to_string(), 0);
+    }
+    s.remove(caret - 1);
+    (s.into_iter().collect(), caret - 1)
+}
+
+/// The Double Pinyin keys `buffer` without the syllable before `caret` (in
+/// characters), and where the caret goes: both keys of a whole syllable, or
+/// the one key of an unfinished one. The syllables are the ones
+/// [`double_segments`] reads, whichever scheme's keys they are, so what is
+/// left reads as it did. That is also why a caret between a syllable's two
+/// keys takes both: one key alone would pair the other with the syllable
+/// after it.
+///
+/// Apostrophes show nowhere in the reading, so a press never stops at one:
+/// those between the syllable and the caret, or left with nothing on one side
+/// of them, go too.
+///
+/// Strokes after a backtick go one at a time, and a filter left with no
+/// reading goes with it. A `v` number goes a digit at a time; where the
+/// shortcuts can be off, ask [`super::engine::Cjk::backspace_syllable`].
+pub fn double_backspace_syllable(buffer: &str, caret: usize) -> (String, usize) {
+    if is_number(buffer) {
+        return backspace_key(buffer, caret);
+    }
+    backspace_pair(buffer, caret)
+}
+
+/// [`double_backspace_syllable`] with `v123` read as keys like any others.
+pub(crate) fn backspace_pair(buffer: &str, caret: usize) -> (String, usize) {
+    let s: Vec<char> = buffer.chars().collect();
+    let caret = caret.min(s.len());
+    let reading = s.iter().position(|&c| c == '`').unwrap_or(s.len());
+    if caret > reading {
+        return backspace_key(buffer, caret);
+    }
+    if caret == 0 {
+        return (buffer.to_string(), 0);
+    }
+    let (keys, strokes) = s.split_at(reading);
+    let (mut start, mut end) = (0, 0);
+    while end < caret {
+        let key = skip_separators(keys, end);
+        if key >= caret {
+            break;
+        }
+        start = end;
+        end = (key + 2).min(keys.len());
+    }
+    let mut rest = &keys[end.max(caret)..];
+    if start == 0 || rest.iter().all(|&c| c == '\'') {
+        while let Some(after) = rest.strip_prefix(&['\'']) {
+            rest = after;
+        }
+    }
+    let mut left: String = keys[..start].iter().chain(rest).collect();
+    if !left.is_empty() {
+        left.extend(strokes);
+    }
+    (left, start)
+}
+
 /// Full pinyin for a key buffer, for the composing region.
 pub fn double_translate(buffer: &str, table: &DoubleTable, valid: &HashSet<String>) -> String {
     let s: Vec<char> = buffer.to_lowercase().chars().collect();
@@ -1332,6 +1400,66 @@ pub fn unmapped(table: &DoubleTable) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Mirrors `DoublePinyinBackspaceTest.kt`.
+    #[test]
+    fn a_backspace_takes_a_whole_double_pinyin_syllable() {
+        let end = |b: &str| double_backspace_syllable(b, b.chars().count()).0;
+        for (left, typed) in [
+            ("ni", "nihc"),
+            ("ni", "nih"),
+            ("", "ni"),
+            ("", "m"),
+            ("", ""),
+            // Apostrophes go with the syllable.
+            ("ni", "ni'hc"),
+            ("ni", "ni'h"),
+            ("ni", "ni'hc'"),
+            ("", "ni''"),
+            ("", "'ni"),
+            ("", "''"),
+            // A stroke filter goes one stroke at a time, a number a digit.
+            ("nihc`h", "nihc`hs"),
+            ("nihc`", "nihc`h"),
+            ("nihc", "nihc`"),
+            ("v12", "v123"),
+            // A digit slip is a key of its syllable, and so is any other key.
+            ("ni", "nih0"),
+            ("ni", "ni6c"),
+            ("ni", "ni;k"),
+        ] {
+            assert_eq!(left, end(typed), "{typed}");
+        }
+        for (left, to, typed, caret) in [
+            ("nini", 2, "nihcni", 4),
+            ("hcni", 0, "nihcni", 2),
+            ("nihc", 4, "nihcni", 6),
+            ("nihcni", 0, "nihcni", 0),
+            // Between a syllable's keys the caret takes both.
+            ("nini", 2, "nihcni", 3),
+            ("hcni", 0, "nihcni", 1),
+            ("", 0, "ni", 1),
+            ("nihc", 4, "nihcm", 5),
+            // A separator is kept only between two syllables.
+            ("ni'ni", 2, "ni'hc'ni", 5),
+            ("ni'ni", 2, "ni'hc'ni", 4),
+            ("nini", 2, "ni'hc'ni", 6),
+            ("hc", 0, "ni'hc", 2),
+            ("hc", 0, "ni'hc", 3),
+            ("ni", 2, "nihc'", 4),
+            ("ni'hc", 0, "'ni'hc", 1),
+            ("nihc`s", 5, "nihc`hs", 6),
+            ("nihchs", 4, "nihc`hs", 5),
+            ("ni`hs", 2, "nihc`hs", 4),
+            ("hc`hs", 0, "nihc`hs", 2),
+            // A filter with no reading in front of it would be plain letters.
+            ("", 0, "ni`hs", 2),
+            ("v13", 2, "v123", 3),
+            ("ni", 2, "nihc", 99),
+        ] {
+            assert_eq!((left.to_string(), to), double_backspace_syllable(typed, caret), "{typed} {caret}");
+        }
+    }
 
     #[test]
     fn spellings_jianpin_and_fuzzy() {
