@@ -410,8 +410,10 @@ pub fn respelled(word: &str) -> Option<String> {
         bare @ ("g" | "ng") => format!("{bare}h"),
         long => long[..long.len() - 1].to_string(),
     };
-    // An onset holds no vowel, so no tone, and can be swapped as it stands.
-    Some(onset + &clean[parts.onset.len()..]).filter(|w| is_syllable(w))
+    // Counted in letters: `ǵe` has a tone on its onset, so the letter is not
+    // the one the parts hold.
+    let rest: String = clean.chars().skip(parts.onset.chars().count()).collect();
+    Some(onset + &rest).filter(|w| is_syllable(w))
 }
 
 /// `word` under each tone its stop coda can carry, in lower case, when it has
@@ -840,6 +842,11 @@ pub(crate) mod tests {
         ] {
             assert_eq!(Some(right), respelled(wrong).as_deref(), "{wrong}");
         }
+        // A tone on the consonant: the letter is longer than the one it is.
+        assert_eq!(Some("ghe"), respelled("ǵe").as_deref());
+        assert_eq!(Some("ghe"), respelled("g\u{301}e").as_deref());
+        // No letter is a g with a grave, so the mark stays where it was typed.
+        assert_eq!(Some("gh\u{300}e"), respelled("g\u{300}e").as_deref());
         assert_eq!(vec!["các", "cạc"], retoned("càc"));
         assert_eq!(vec!["ghét", "ghẹt"], retoned("ghẻt"));
         for word in ["ông", "gì", "gìn", "ônh", "fải", "đc", ""] {

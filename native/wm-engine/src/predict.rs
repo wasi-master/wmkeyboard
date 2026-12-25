@@ -94,6 +94,11 @@ const TYPO_SHADOW_MIN_RANK: usize = 50_000;
 /// long the spelling must be.
 const RARE_SPELLING_RATIO: f64 = 100.0;
 const RARE_SPELLING_MIN_LENGTH: usize = 4;
+/// Languages that write a compound as one word whatever its length: German,
+/// Dutch, the Scandinavian languages, Icelandic, Faroese, Afrikaans, Frisian,
+/// Luxembourgish, Finnish, Estonian and Hungarian.
+const COMPOUNDING_LANGUAGES: [&str; 15] =
+    ["de", "nl", "sv", "da", "nb", "nn", "no", "is", "fo", "af", "fy", "lb", "fi", "et", "hu"];
 /// How far under its last part a compound made up while typing scores, and
 /// how far over the best of those one a list holds whole is lifted.
 const COMPOUND_TAIL_DAMP: f64 = 0.5;
@@ -3721,8 +3726,15 @@ impl Predictor {
             }
         }
         if let Some(split) = self.split_correction(lower, top.map(|t| t.score), effective) {
+            let split = Some(self.match_case(word, &split));
+            // A compounding language writes a long word nobody listed as one
+            // word more often than it drops a space: Dutch `aankan` is not
+            // *aan kan*. The split is asked about, never put in.
+            if self.writes_compounds() {
+                return Decision { offer: split, ..Decision::default() };
+            }
             return Decision {
-                apply: Some(self.match_case(word, &split)),
+                apply: split,
                 certainty: 1.0,
                 complexity: 1.0,
                 ..Decision::default()
@@ -3740,6 +3752,14 @@ impl Predictor {
             offer,
             ..Decision::default()
         }
+    }
+
+    /// Whether the language typed writes its compounds as one word: there an
+    /// unknown long word is a compound far more often than two words with the
+    /// space left out, so a reading that splits one is offered, not applied.
+    /// The phone's `writesCompounds`.
+    pub fn writes_compounds(&self) -> bool {
+        COMPOUNDING_LANGUAGES.contains(&apostrophes::base(&self.primary_language))
     }
 
     /// Whether a word carrying `digits` digits may still be a slip on the
@@ -5386,6 +5406,25 @@ mod tests {
         let mut e = split_engine();
         e.lexicon.learn_word("theworld", 1, "");
         assert_eq!(None, e.should_autocorrect("theworld"));
+    }
+
+    #[test]
+    fn a_compounding_language_is_asked_about_a_split() {
+        let compounds = |language: &str| {
+            let mut e = with(&[("aan", 9000), ("kan", 8000)]);
+            e.primary_language = language.into();
+            e.english_sources = false;
+            e.autocorrect_splits = true;
+            for _ in 0..2 {
+                e.lexicon.learn_bigram("aan", "kan");
+            }
+            e.decide("Aankan", 1.0)
+        };
+        for language in ["nl", "nl_be", "de", "hu"] {
+            let d = compounds(language);
+            assert_eq!((None, Some("Aan kan".into())), (d.apply, d.offer), "{language}");
+        }
+        assert_eq!(Some("Aan kan".into()), compounds("fr").apply);
     }
 
     #[test]
