@@ -24,6 +24,7 @@ use crate::next_words;
 pub use crate::vietnamese::VietnameseKeys;
 pub use crate::next_words::NextWordReach;
 use crate::proximity::KeyProximity;
+use crate::unicode::is_letter;
 use crate::wmdict::{self, Dict, PackedTrie};
 use crate::wmng::Pack;
 use crate::word_key;
@@ -31,6 +32,8 @@ use crate::{
     accents, apostrophes, arabic_clitics, correction_memory, elisions, endings, hangul, old_german, portuguese_clitics, turkic,
     vietnamese,
 };
+use icu_properties::props::Script;
+use icu_properties::CodePointMapData;
 use std::cell::{OnceCell, RefCell};
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
@@ -49,6 +52,9 @@ const CUSTOM_WORD_WEIGHT: f64 = 100.0;
 const SECONDARY_WORD_WEIGHT: f64 = 40.0;
 /// How many one-edit words a known word keeps on the strip (`known_word_slips`).
 const KNOWN_WORD_SLIPS: usize = 2;
+/// How much deeper a list is asked for when [`Predictor::own_words_hidden`]
+/// cuts most of it.
+const OWN_WORDS_DEPTH: usize = 6;
 /// One-edit words of a known word the words before choose its
 /// `KNOWN_WORD_SLIPS` from (`slips_by_context`), when there is one.
 const KNOWN_WORD_SLIP_POOL: usize = 6;
@@ -866,6 +872,11 @@ pub struct Predictor {
     /// word of one was put in on purpose, so none is a corpus's typo or a
     /// tokenizer's stand-in, however far another outnumbers it.
     pub curated: HashSet<String>,
+    /// Whether [`Self::suggest`] leaves out the words of the language typed and
+    /// offers only the ones its other languages have. The lists stay loaded,
+    /// so what is typed still counts as a word and is left alone. The phone's
+    /// `ownWordsHidden`.
+    pub own_words_hidden: bool,
     /// Words never offered and never a correction, beside the `blacklist`:
     /// the user's hidden-word patterns, asked with the word in small letters.
     pub hidden: Option<WordTest>,
@@ -1031,6 +1042,7 @@ impl Default for Predictor {
             fast_typing: false,
             correct_two_letter_words: false,
             typo_percent: 0,
+            own_words_hidden: false,
             learned_word_min_count: 1,
             stats: CorrectionStats::default(),
             memory: CorrectionMemory::default(),
@@ -2124,6 +2136,37 @@ impl Predictor {
     /// The strip for `composing`, `previous` nearest first. Next words when
     /// nothing is being typed.
     pub fn suggest(&mut self, composing: &str, previous: &[&str], limit: usize) -> Vec<String> {
+        if !self.own_words_hidden {
+            return self.suggest_all(composing, previous, limit);
+        }
+        let mut words = self.suggest_all(composing, previous, limit.saturating_mul(OWN_WORDS_DEPTH));
+        words.retain(|word| self.offered_without_own(word, composing));
+        words.truncate(limit);
+        words
+    }
+
+    /// Whether `word`, offered for `composing`, is another language's, the
+    /// user's own, or no word at all. The phone's `offeredWithoutOwn`.
+    fn offered_without_own(&self, word: &str, composing: &str) -> bool {
+        if word == composing || !word.chars().any(is_letter) {
+            return true;
+        }
+        if word.contains(' ') {
+            return word.split(' ').all(|part| self.offered_without_own(part, composing));
+        }
+        let lower = self.lowered(word);
+        if self.owning_languages(&lower).iter().any(|language| *language != self.primary_language)
+            || self.lexicon.is_added_by_hand(word)
+        {
+            return true;
+        }
+        // A reading of another language's phonetic scheme (मराठी for `marathi`).
+        let script = |text: &str| text.chars().next().map(|c| CodePointMapData::<Script>::new().get(c));
+        !composing.is_empty() && script(word) != script(composing)
+    }
+
+    /// [`Self::suggest`] before [`Self::own_words_hidden`] has its say.
+    fn suggest_all(&mut self, composing: &str, previous: &[&str], limit: usize) -> Vec<String> {
         self.refresh();
         if composing.is_empty() {
             return self.next_words(previous, limit);
@@ -6822,6 +6865,23 @@ mod tests {
         assert!(!e.finishes_word("regular", "ly"));
         e.primary_language = "de".into();
         assert!(!e.finishes_word("love", "d"));
+    }
+
+    #[test]
+    fn only_the_other_languages_words_are_offered() {
+        let mut e = with(&[("thanh", 9_000), ("tháng", 8_000), ("thang", 500)]);
+        e.primary_language = "vi".into();
+        e.secondaries = vec![("en".into(), WordList::of(&[("thank", 9_000), ("than", 8_000)]))];
+        let has = |e: &mut Predictor, word: &str| e.suggest("tha", &[], 5).iter().any(|w| w == word);
+        assert!(has(&mut e, "thanh"));
+        e.own_words_hidden = true;
+        assert!(has(&mut e, "thank") && !has(&mut e, "thanh") && !has(&mut e, "tháng"));
+        // The list still knows its words, so they are left alone.
+        assert!(e.is_known_word("thanh"));
+        assert_eq!(None, e.decide("thanh", 1.0).apply);
+        // A word the user added stays.
+        e.lexicon.add_by_hand("thachsanh", "vi");
+        assert!(e.suggest("thach", &[], 5).contains(&"thachsanh".to_string()));
     }
 
     #[test]

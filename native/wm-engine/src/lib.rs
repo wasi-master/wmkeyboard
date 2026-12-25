@@ -20,6 +20,10 @@
 //!   language (Marathi, Gujarati, Punjabi, Odia, Tamil, Telugu, Kannada,
 //!   Malayalam): the shared Indic engine and its profiles.
 //!
+//! - [`bengali_suffixes`]: endings joined onto a romanized stem;
+//!   [`hindi_nukta`] and [`hinglish_z`]: the z and f of Hindi words written
+//!   without them, in Devanagari and in Latin letters.
+//!
 //! - [`assamese`] on the Avro engine, [`bengali_graphemes`] for cluster-aware
 //!   editing, and the romanizers [`bengali_romanizer`],
 //!   [`devanagari_romanizer`] and [`urdu_romanizer`].
@@ -96,6 +100,7 @@ pub mod avro_desktop;
 pub mod bengali_graphemes;
 pub mod bengali_index;
 pub mod bengali_romanizer;
+pub mod bengali_suffixes;
 pub mod bijoy;
 pub mod bijoy_tables;
 pub mod borno;
@@ -120,6 +125,8 @@ pub mod gujarati;
 pub mod hangul;
 pub mod hindi;
 pub mod hindi_index;
+pub mod hindi_nukta;
+pub mod hinglish_z;
 pub mod indic;
 pub mod indic_index;
 pub mod indic_profiles;
