@@ -147,6 +147,7 @@ pub mod urdu;
 pub mod urdu_index;
 pub mod urdu_romanizer;
 pub mod user_lexicon;
+pub mod varnam;
 mod vocab;
 pub mod wmdict;
 pub mod word_key;

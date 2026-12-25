@@ -14,7 +14,9 @@ use std::collections::HashMap;
 use crate::hindi_index::HindiPhoneticIndex;
 use crate::indic_profiles;
 use crate::indic_script::IndicScript;
-use crate::phonetic_index::{bounded_entries, PhoneticIndex, PHONETIC_INDEX_BUDGET};
+use crate::phonetic_index::{
+    bounded_entries, PhoneticIndex, SortedWords, WordList, PHONETIC_INDEX_BUDGET,
+};
 
 /// A spelling rewrite, on either side of the fold.
 type Prep = fn(&str) -> String;
@@ -30,6 +32,8 @@ pub struct IndicPhoneticIndex {
     /// Devanagari spelling to the list's own word, for every word filed.
     native: HashMap<String, String>,
     inner: HindiPhoneticIndex,
+    /// The list's own words in order, for Varnam's walk and completions.
+    words: WordList,
     /// Every word at the same count: no frequency to rank by.
     flat: bool,
 }
@@ -50,6 +54,7 @@ impl IndicPhoneticIndex {
         let devanagari_prep = devanagari_prep.unwrap_or(identity);
         let kept = bounded_entries(entries, PHONETIC_INDEX_BUDGET);
         let flat = !kept.is_empty() && kept.iter().all(|e| e.1 == kept[0].1);
+        let words = WordList::new(kept.clone());
         let mut native: HashMap<String, String> = HashMap::with_capacity(kept.len());
         let mut converted: Vec<(String, i32)> = Vec::with_capacity(kept.len());
         for (word, frequency) in kept {
@@ -66,6 +71,7 @@ impl IndicPhoneticIndex {
             rerank_by,
             native,
             inner: HindiPhoneticIndex::new(converted),
+            words,
             flat,
         }
     }
@@ -129,6 +135,10 @@ fn edit_distance(a: &str, b: &str) -> usize {
 }
 
 impl PhoneticIndex for IndicPhoneticIndex {
+    fn sorted_words(&self) -> Option<&dyn SortedWords> {
+        (self.words.size() > 0).then_some(&self.words as &dyn SortedWords)
+    }
+
     fn lookup(&self, input: &str) -> Vec<String> {
         let mut found: Vec<String> = Vec::new();
         for dev in self.inner.lookup(&(self.roman_prep)(input)) {
