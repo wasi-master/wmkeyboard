@@ -3807,6 +3807,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - One-handed keeps a separate profile per orientation — Portrait 78% width, landscape 55%, each with its own height scale and docked side.
     - Split keyboard with a 5–60% gap, default 12%
     - Each half's width on its own, 40–100% of its share; the gap takes what a half gives up
+    - Or a fixed width for each half, 160–600 dp, the same on every screen, with the gap taking all the rest
     - Rows cut at the middle, or between the hands, so an eleven-letter row parts at t and y
     - Floating keyboard: draggable, resizable, 320dp default, fullscreen extract mode disabled
     - Floating dock button takes a tap (default), a second tap to confirm, or a press and hold

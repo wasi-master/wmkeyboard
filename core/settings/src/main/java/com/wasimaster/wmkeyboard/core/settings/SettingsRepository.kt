@@ -850,6 +850,15 @@ enum class SplitCut {
     HANDS,
 }
 
+/** What a docked split keyboard's halves are measured in. Stored by name. */
+enum class SplitHalfUnit {
+    /** Shares of what the split gap leaves them, so the keys grow with the screen. */
+    PERCENT,
+
+    /** A width of their own, the same on every screen. The gap is all that is left between them. */
+    DP,
+}
+
 /**
  * How a split keyboard's halves are set apart from each other (#1607). Both
  * at 100%, and not [floatApart], is the split keyboard as it always was: two
@@ -866,6 +875,17 @@ data class SplitHalvesSettings(
     val leftWidthPercent: Int = 100,
     /** The same for the right half. */
     val rightWidthPercent: Int = 100,
+    /**
+     * Which widths a docked keyboard's halves go by: the two percentages, or
+     * [leftWidthDp] and [rightWidthDp], which leave the split gap nothing to
+     * say. Each unit keeps its own widths. A floating keyboard, whose panel
+     * has a width of its own, goes by the percentages.
+     */
+    val unit: SplitHalfUnit = SplitHalfUnit.PERCENT,
+    /** How wide the left half is with [SplitHalfUnit.DP]. See [SplitHalfDpRange]. */
+    val leftWidthDp: Int = 300,
+    /** The same for the right half. */
+    val rightWidthDp: Int = 300,
     /**
      * Whether the halves of a floating split keyboard are moved separately
      * (#1596), each by a handle of its own, with the app between them. Off by
@@ -891,6 +911,9 @@ data class FloatingHalvesPlace(
 
 /** The narrowest and widest a split half can be set, in percent of its share. */
 val SplitHalfWidthRange = 40..100
+
+/** The narrowest and widest a split half can be set in dp: five small keys, to half a large tablet. */
+val SplitHalfDpRange = 160..600
 
 /** Where a width-reduced keyboard sits horizontally. */
 enum class KeyboardAlignment { LEFT, CENTER, RIGHT }
@@ -15152,6 +15175,9 @@ class SettingsRepository(private val context: Context) {
         private val SPLIT_RIGHT_WIDTH = intPreferencesKey("split_right_width")
         private val SPLIT_FLOAT_APART = booleanPreferencesKey("split_float_apart")
         private val SPLIT_CUT = stringPreferencesKey("split_cut")
+        private val SPLIT_HALF_UNIT = stringPreferencesKey("split_half_unit")
+        private val SPLIT_LEFT_DP = intPreferencesKey("split_left_dp")
+        private val SPLIT_RIGHT_DP = intPreferencesKey("split_right_dp")
         private val SPLIT_LEFT_X = floatPreferencesKey("split_left_x")
         private val SPLIT_LEFT_Y = floatPreferencesKey("split_left_y")
         private val SPLIT_RIGHT_X = floatPreferencesKey("split_right_x")
@@ -18690,6 +18716,12 @@ class SettingsRepository(private val context: Context) {
                     .coerceIn(SplitHalfWidthRange),
                 rightWidthPercent = (p[SPLIT_RIGHT_WIDTH] ?: defaults.layoutBehavior.splitHalves.rightWidthPercent)
                     .coerceIn(SplitHalfWidthRange),
+                unit = p[SPLIT_HALF_UNIT]?.let { runCatching { SplitHalfUnit.valueOf(it) }.getOrNull() }
+                    ?: defaults.layoutBehavior.splitHalves.unit,
+                leftWidthDp = (p[SPLIT_LEFT_DP] ?: defaults.layoutBehavior.splitHalves.leftWidthDp)
+                    .coerceIn(SplitHalfDpRange),
+                rightWidthDp = (p[SPLIT_RIGHT_DP] ?: defaults.layoutBehavior.splitHalves.rightWidthDp)
+                    .coerceIn(SplitHalfDpRange),
                 floatApart = p[SPLIT_FLOAT_APART] ?: defaults.layoutBehavior.splitHalves.floatApart,
                 place = floatingHalvesPlace(p),
             ),
@@ -27463,6 +27495,15 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSplitRightWidth(value: Int) =
         editPrefs { it[SPLIT_RIGHT_WIDTH] = value.coerceIn(SplitHalfWidthRange) }
+
+    suspend fun setSplitHalfUnit(value: SplitHalfUnit) =
+        editPrefs { it[SPLIT_HALF_UNIT] = value.name }
+
+    suspend fun setSplitLeftWidthDp(value: Int) =
+        editPrefs { it[SPLIT_LEFT_DP] = value.coerceIn(SplitHalfDpRange) }
+
+    suspend fun setSplitRightWidthDp(value: Int) =
+        editPrefs { it[SPLIT_RIGHT_DP] = value.coerceIn(SplitHalfDpRange) }
 
     suspend fun setSplitCut(value: SplitCut) =
         editPrefs { it[SPLIT_CUT] = value.name }

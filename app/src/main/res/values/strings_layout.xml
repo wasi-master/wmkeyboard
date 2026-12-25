@@ -255,6 +255,14 @@
     <string name="layout_split_left_width_subtitle">How wide the keys on the left are</string>
     <string name="layout_split_right_width_title">Right half width</string>
     <string name="layout_split_right_width_subtitle">How wide the keys on the right are</string>
+    <string name="layout_split_unit_title">Half width in</string>
+    <string name="layout_split_unit_subtitle">Size the halves with the screen, or the same on every screen</string>
+    <string name="layout_split_unit_percent_label">%</string>
+    <string name="layout_split_unit_dp_label">dp</string>
+    <string name="layout_split_unit_info">This is the unit you set the width of each half in. With %, you set the split gap, and each half is a share of the width that is left, so the keys are larger on a larger screen. With dp, each half is the same width on every screen, and the gap is all the room between them. Use dp when you want the keys where your thumbs reach and the middle of a wide screen free. If the screen is too narrow for both halves, they become narrower together. Each unit keeps its own widths when you change between them. The floating keyboard always uses %. It is % by default.</string>
+    <string name="layout_split_left_dp_title">Left half width in dp</string>
+    <string name="layout_split_right_dp_title">Right half width in dp</string>
+    <string name="layout_split_half_dp_info">This is how wide one half of the split keyboard is. The unit is dp, which has the same size on every screen: 160 dp is about one inch. The half stays at its own edge of the screen. The two halves can have different widths, for example to give the half with more keys more room. It is 300 dp by default.</string>
     <string name="layout_split_cut_title">Where rows divide</string>
     <string name="layout_split_cut_subtitle">Which half the keys in the middle of a long row go to</string>
     <string name="layout_split_cut_middle_label">At the middle</string>

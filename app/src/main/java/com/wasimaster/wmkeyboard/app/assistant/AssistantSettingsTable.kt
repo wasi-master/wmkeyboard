@@ -4262,6 +4262,15 @@ private object AssistantRows20 : AssistantRows() {
                 "HANDS" to R.string.layout_split_cut_hands_label,
             ),
         ),
+        choice(
+            42, "split_half_unit", R.string.layout_split_unit_title,
+            listOf(
+                "PERCENT" to R.string.layout_split_unit_percent_label,
+                "DP" to R.string.layout_split_unit_dp_label,
+            ),
+        ),
+        number(43, "split_left_width_dp", R.string.layout_split_left_dp_title, 160..600, "dp"),
+        number(44, "split_right_width_dp", R.string.layout_split_right_dp_title, 160..600, "dp"),
     )
 
     override fun read(row: Int, s: KeyboardSettings): Any = when (row) {
@@ -4307,6 +4316,9 @@ private object AssistantRows20 : AssistantRows() {
         39 -> s.translate.twoRowsSideways
         40 -> s.layoutBehavior.switcherStepsLanguages
         41 -> s.layoutBehavior.splitHalves.cut.name
+        42 -> s.layoutBehavior.splitHalves.unit.name
+        43 -> s.layoutBehavior.splitHalves.leftWidthDp
+        44 -> s.layoutBehavior.splitHalves.rightWidthDp
         else -> Unit
     }
 
@@ -4354,6 +4366,9 @@ private object AssistantRows20 : AssistantRows() {
             39 -> r.setTranslateTwoRowsSideways(v as Boolean)
             40 -> r.setSwitcherStepsLanguages(v as Boolean)
             41 -> r.setSplitCut(com.wasimaster.wmkeyboard.core.settings.SplitCut.valueOf(v as String))
+            42 -> r.setSplitHalfUnit(com.wasimaster.wmkeyboard.core.settings.SplitHalfUnit.valueOf(v as String))
+            43 -> r.setSplitLeftWidthDp(v as Int)
+            44 -> r.setSplitRightWidthDp(v as Int)
         }
     }
 }
