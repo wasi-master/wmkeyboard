@@ -78,6 +78,7 @@
 //! upstream revision they run.
 
 pub mod accents;
+pub mod alphabet_index;
 pub mod apostrophes;
 pub mod arabic;
 pub mod arabic_script;
