@@ -34837,86 +34837,19 @@ private fun ShiftKeyLabel(visual: KeyVisual, settings: KeyboardSettings, fontSca
             visual.label.length > 1 -> ModeLabelSp
             else -> LetterLabelSp
         }
-        val fit = remember(visual.label, baseSize, fontScale) { LabelFit() }
         Text(
             text = visual.label,
-            modifier = Modifier.hiddenWhileFitting(fit),
-            fontSize = (baseSize * fontScale * fit.scale).sp,
+            modifier = Modifier.shrinkToFit(),
+            fontSize = (baseSize * fontScale).sp,
             fontFamily = keyOwnFontFamily(visual.fontAxes),
             fontWeight = if (visual.bold ?: settings.accessibility.boldLabels) FontWeight.Bold else FontWeight.Medium,
             color = tint,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
-            onTextLayout = fit::onLayout,
         )
     }
 }
-
-/**
- * A key label's shrink-to-fit, floored so a label nothing could fit ellipsises
- * rather than shrinking to nothing.
- *
- * The step used to be the whole of it, and nothing ever stepped back up (#979).
- * A key laid out once in less room than it ends with (a panel growing in, the
- * board measured before its height settles) kept the label it shrank to there:
- * a `1` on the number pad at under half size, sitting off its centre. So the
- * room each step was taken for is kept, and a layout given more room than that
- * starts again from full size and shrinks only as far as the new room needs.
- *
- * A label too big for its key used to draw at full size first and then come
- * down 0.08 a frame: every Persian letter on a switch from English swelled and
- * settled (#1743). So the step is worked out from how far the text overflows,
- * which lands in one go, and [pending] keeps the label off screen until the
- * layout that fits; see [hiddenWhileFitting].
- * Read in the layout callback alone, so a label that fits pays nothing.
- */
-@Stable
-private class LabelFit {
-    var scale by mutableFloatStateOf(1f)
-        private set
-    /** A size this label must not be drawn at is still laid out. */
-    var pending by mutableStateOf(false)
-        private set
-    private var shrunkForWidth = Int.MAX_VALUE
-    private var shrunkForHeight = Int.MAX_VALUE
-
-    fun onLayout(result: TextLayoutResult) {
-        val room = result.layoutInput.constraints
-        if (scale < 1f && (room.maxWidth > shrunkForWidth || room.maxHeight > shrunkForHeight)) {
-            scale = 1f
-            shrunkForWidth = Int.MAX_VALUE
-            shrunkForHeight = Int.MAX_VALUE
-            return
-        }
-        if (!result.hasVisualOverflow || scale <= MinLabelFitScale) {
-            if (pending) pending = false
-            return
-        }
-        var ratio = 1f
-        val natural = result.multiParagraph
-        if (result.didOverflowWidth && natural.intrinsics.maxIntrinsicWidth > 0f) {
-            ratio = minOf(ratio, room.maxWidth / natural.intrinsics.maxIntrinsicWidth)
-        }
-        if (result.didOverflowHeight && natural.height > 0f) {
-            ratio = minOf(ratio, room.maxHeight / natural.height)
-        }
-        // A hair under the exact ratio, as glyph shaping does not scale quite
-        // linearly; never less than the old step, so a label always settles.
-        scale = minOf(scale * ratio * 0.98f, scale - 0.02f).coerceAtLeast(MinLabelFitScale)
-        shrunkForWidth = room.maxWidth
-        shrunkForHeight = room.maxHeight
-        // This layout is the too-big one: hidden until the next, which fits
-        // or is at the floor, clears it.
-        pending = true
-    }
-}
-
-private const val MinLabelFitScale = 0.5f
-
-/** Leaves the label undrawn while [fit] is still shrinking it (#1743). */
-private fun Modifier.hiddenWhileFitting(fit: LabelFit): Modifier =
-    drawWithContent { if (!fit.pending) drawContent() }
 
 /**
  * Whether [key] is a half-space key (it types the zero-width non-joiner) spelt
@@ -35257,14 +35190,13 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
                 // A custom layout may put any string on a key — ".com", or a word
                 // like "SEND". Left alone, a long one wrapped onto a second line
                 // and drew outside the key it belongs to, so it is held to one
-                // line and stepped down until it fits.
+                // line and drawn as small as the key needs (see [shrinkToFit]).
                 //
                 // Measured rather than counted: a Bengali conjunct is three
                 // UTF-16 units and one glyph, so a rule on `length` would shrink
-                // exactly the labels that never needed it. Asking the finished
-                // layout whether it overflowed is script-agnostic, costs the
-                // ordinary one-glyph key nothing, and settles in a frame or two.
-                val fit = remember(text, baseSize, fontScale) { LabelFit() }
+                // exactly the labels that never needed it. The text's own
+                // width is right in any script.
+                //
                 // One letter is never worth an ellipsis (#1558): a Persian ض
                 // that met a narrow key at its smallest step drew `…`, which
                 // says nothing about the key. It still shrinks like any label;
@@ -35297,7 +35229,7 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
                     LocalTextStyle.current.copy(shadow = androidx.compose.ui.graphics.Shadow(outline, blurRadius = outlinePx))
                 }
                 val halfScale = if (divided) DividedLabelScale else 1f
-                val labelSize = (baseSize * fontScale * halfScale * (if (strip) 1f else fit.scale)).sp
+                val labelSize = (baseSize * fontScale * halfScale).sp
                 val labelWeight = if (visual.bold ?: settings.accessibility.boldLabels) FontWeight.Bold else FontWeight.Medium
                 // The theme's font motion redraws this label at its moving
                 // axes and size: axes on a variable font, size on any. See fontMorph.
@@ -35333,7 +35265,7 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
                             vertical = if (endArms) FlickArmInsetDp else 0.dp,
                         )
                         // Ahead of the font motion, which draws its own text.
-                        .hiddenWhileFitting(fit)
+                        .then(if (strip) Modifier else Modifier.shrinkToFit())
                         .then(morph),
                     fontSize = labelSize,
                     // A single-key style's own axes; null keeps the board's face.
@@ -35343,7 +35275,6 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
                     maxLines = 1,
                     softWrap = false,
                     overflow = if (strip || singleGlyph) TextOverflow.Visible else TextOverflow.Ellipsis,
-                    onTextLayout = { if (!strip) fit.onLayout(it) },
                 )
             }
             // Corner hint: a named icon if the key carries one, otherwise the
