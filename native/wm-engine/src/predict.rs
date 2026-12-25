@@ -28,7 +28,7 @@ use crate::wmdict::{self, Dict, PackedTrie};
 use crate::wmng::Pack;
 use crate::word_key;
 use crate::{
-    accents, apostrophes, correction_memory, elisions, endings, old_german, portuguese_clitics, turkic, vietnamese,
+    accents, apostrophes, arabic_clitics, correction_memory, elisions, endings, old_german, portuguese_clitics, turkic, vietnamese,
 };
 use std::cell::{OnceCell, RefCell};
 use std::cmp::Ordering;
@@ -107,6 +107,12 @@ const COMPLEXITY_SHAPE_WEIGHT: f64 = 0.7;
 /// them one word brings to the strip.
 const CLITIC_DAMP: f64 = 0.6;
 const CLITIC_MAX: usize = 6;
+/// How far below a direct completion an Arabic prefix and stem sit, and how
+/// far below its stem a pronoun ending nobody has begun to type.
+const ARABIC_PREFIX_DAMP: f64 = 0.8;
+const ARABIC_ENDING_DAMP: f64 = 1.5;
+/// Shorter words are left to the word lists, not the spelling checker.
+const MIN_SPELL_CHECK_LENGTH: usize = 3;
 /// How many times rarer a listed word that is not spelled as Vietnamese is
 /// counts on a Vietnamese strip: behind every Vietnamese reading.
 const FOREIGN_SHAPE_DAMP: f64 = 10_000.0;
@@ -832,6 +838,11 @@ pub struct Predictor {
     /// lists and the lexicon: a contact, an app, a word the spelling checker
     /// accepts. Such a word is never corrected, nor asked about.
     pub vouched: Option<WordTest>,
+    /// Whether the spelling checker installed for the language accepts a
+    /// word, as typed: a word of three letters or more it takes is known, and
+    /// offered no corrections. Arabic also asks it which pronoun endings a
+    /// stem takes, and offers none without one.
+    pub checker: Option<WordTest>,
     /// How many words the strip shows at once; 0 when the caller has not
     /// said. The word typed with its accents put back, where that is a word
     /// too, stands within them (within three at 0). So many of the next
@@ -966,6 +977,7 @@ impl Default for Predictor {
             curated: HashSet::new(),
             hidden: None,
             vouched: None,
+            checker: None,
             visible_slots: 0,
             capitals: None,
             secondary_capitals: HashMap::new(),
@@ -1422,6 +1434,28 @@ impl Predictor {
             || self.lexicon.contains(word)
             || self.tone_twin(&key_of(word)).is_some_and(|twin| self.lexicon.contains(&twin))
             || self.portuguese_enclitic(word)
+            || self.spell_accepted(word)
+    }
+
+    /// Whether [`Self::checker`] accepts `word` as typed, case and all, or it
+    /// is Arabic, a known stem with a pronoun ending, which the checker and
+    /// the lists both cover only in part. Short words are left to the lists.
+    /// The phone's `spellAccepted`.
+    fn spell_accepted(&self, word: &str) -> bool {
+        let long_enough = |w: &str| w.chars().count() >= MIN_SPELL_CHECK_LENGTH;
+        let accepts = |w: &str| long_enough(w) && self.checker.as_ref().is_some_and(|c| c(w));
+        if !long_enough(word) {
+            return false;
+        }
+        accepts(word)
+            || self.arabic()
+                && arabic_clitics::has_known_stem(&self.lowered(word), &|stem| {
+                    self.in_dictionaries(stem) || self.lexicon.contains(stem) || accepts(stem)
+                })
+    }
+
+    fn arabic(&self) -> bool {
+        self.primary_language == arabic_clitics::LANGUAGE
     }
 
     /// Whether Portuguese is one of the languages being typed.
@@ -1778,7 +1812,7 @@ impl Predictor {
     }
 
     fn is_vouched(&self, word: &str) -> bool {
-        self.vouched.as_ref().is_some_and(|v| v(word))
+        self.vouched.as_ref().is_some_and(|v| v(word)) || self.spell_accepted(word)
     }
 
     /// A spelling far rarer than its own accented twin: `zle` for `źle`.
@@ -1850,6 +1884,55 @@ impl Predictor {
                 (format!("{front}-{word}"), c.score - COMPOUND_TAIL_DAMP + boost)
             })
             .collect()
+    }
+
+    /// The completions of the stem after `lower`'s Arabic prefix, with the
+    /// prefix put back, a little below the words the lists complete `lower`
+    /// to directly. Completions only: a correction of the stem is a guess on
+    /// top of a guess. The phone's `arabicPrefixCandidates`.
+    fn arabic_prefixed(&self, lower: &str, limit: usize) -> Vec<(String, f64)> {
+        let Some((prefix, stem)) = arabic_clitics::split(lower) else {
+            return Vec::new();
+        };
+        // The taps are the whole word's, not the stem's.
+        let taps = self.taps.take();
+        let walked = self.ranked(stem, limit);
+        self.taps.replace(taps);
+        walked
+            .into_iter()
+            .filter(|c| c.edits == 0 && !c.word.contains(' '))
+            .map(|c| (key_of(&c.word), c.score - ARABIC_PREFIX_DAMP))
+            // A stem that already carries the article does not take it twice.
+            .filter(|(word, _)| !(prefix.ends_with("ال") && word.starts_with("ال")))
+            .map(|(word, score)| (format!("{prefix}{word}"), score))
+            // The checker's rules have the last word on the pair.
+            .filter(|(whole, _)| self.checker.as_ref().is_none_or(|accepts| accepts(whole)))
+            .collect()
+    }
+
+    /// `lower` read as a listed stem and a pronoun ending, finished or just
+    /// begun: كتاب offers كتابها and كتابهم, مدرستك offers مدرستكم. A stem and
+    /// ending are a guess the lists can't check, so only with a
+    /// [`Self::checker`], and only the forms it vouches for
+    /// ([`arabic_clitics::takes`]). At the stem's own score, less a damp that
+    /// keeps them behind the words the lists complete to. The phone's
+    /// `arabicEndingCandidates`.
+    fn arabic_endings(&self, lower: &str) -> Vec<(String, f64)> {
+        let Some(accepts) = &self.checker else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for e in arabic_clitics::endings(lower) {
+            if e.whole == lower {
+                continue;
+            }
+            let stem = self.rank_score(&e.stem);
+            if stem.is_finite() && arabic_clitics::takes(&e, accepts) {
+                let damp = if e.typed_ending > 0 { ARABIC_PREFIX_DAMP } else { ARABIC_ENDING_DAMP };
+                out.push((e.whole, stem - damp));
+            }
+        }
+        out
     }
 
     /// `words`, the suggestions for `typed`, read a part at a time (#413):
@@ -1991,7 +2074,8 @@ impl Predictor {
         let lower = self.lowered(composing);
         let known = self.is_known_word(&lower)
             && !self.typo_shadowed(&lower)
-            || self.known_compound(&lower);
+            || self.known_compound(&lower)
+            || self.spell_accepted(composing);
         let mut merged: HashMap<String, f64> = HashMap::new();
         let put = |merged: &mut HashMap<String, f64>, w: String, s: f64| {
             let e = merged.entry(w).or_insert(f64::NEG_INFINITY);
@@ -2009,6 +2093,11 @@ impl Predictor {
         if known {
             for (word, score) in self.known_word_slips(&lower, &walked, previous) {
                 slips.push(word.to_lowercase());
+                put(&mut merged, word, score);
+            }
+        }
+        if self.arabic() {
+            for (word, score) in self.arabic_prefixed(&lower, limit).into_iter().chain(self.arabic_endings(&lower)) {
                 put(&mut merged, word, score);
             }
         }
@@ -5809,6 +5898,63 @@ mod tests {
             assert_eq!(None, d.apply, "{typed}");
             assert_eq!(None, d.offer, "{typed}");
         }
+    }
+
+    fn in_language(language: &str, words: &[(&str, i32)]) -> Predictor {
+        Predictor {
+            custom: Some(WordList::of(words)),
+            primary_language: language.into(),
+            english_sources: false,
+            ..Predictor::default()
+        }
+    }
+
+    #[test]
+    fn an_arabic_prefix_goes_back_on_the_stem_it_was_typed_before() {
+        let mut e = in_language("ar", &[("مقتنيات", 900), ("كتاب", 800), ("الكتاب", 700)]);
+        assert!(e.suggest("وبمقتني", &[], 5).contains(&"وبمقتنيات".to_string()));
+        let strip = e.suggest("والكتا", &[], 8);
+        assert!(strip.contains(&"والكتاب".to_string()), "{strip:?}");
+        assert!(!strip.iter().any(|w| w.contains("الال")), "{strip:?}");
+        // The checker has the last word on the pair.
+        e.checker = Some(Box::new(|w| w == "كتاب"));
+        assert!(!e.suggest("وبمقتني", &[], 5).contains(&"وبمقتنيات".to_string()));
+        // Another language written with the same letters does not.
+        let mut e = in_language("fa", &[("مقتنيات", 900)]);
+        assert!(!e.suggest("وبمقتني", &[], 5).contains(&"وبمقتنيات".to_string()));
+    }
+
+    #[test]
+    fn arabic_pronoun_endings_need_a_checker_to_be_offered() {
+        let words = [("كتاب", 800), ("مدرسة", 700)];
+        let mut e = in_language("ar", &words);
+        assert!(!e.suggest("كتاب", &[], 8).contains(&"كتابها".to_string()));
+        e.checker = Some(Box::new(|w| ["كتاب", "كتابها", "كتابهم", "مدرستكم"].contains(&w)));
+        let strip = e.suggest("كتاب", &[], 8);
+        assert_eq!("كتاب", strip[0]);
+        assert!(strip.contains(&"كتابها".to_string()) && strip.contains(&"كتابهم".to_string()), "{strip:?}");
+        assert!(!strip.contains(&"كتابكم".to_string()), "{strip:?}");
+        assert!(e.suggest("مدرستك", &[], 8).contains(&"مدرستكم".to_string()));
+    }
+
+    #[test]
+    fn an_arabic_word_with_a_pronoun_on_a_known_stem_is_left_alone() {
+        let mut e = in_language("ar", &[("مقتنيات", 900), ("مقتنياتها", 900), ("مدرسة", 900)]);
+        assert!(e.is_known_word("وبمقتنياتهن"));
+        assert_eq!(Decision::default(), e.decide("مقتنياتهن", 1.0));
+        assert!(!e.is_known_word("مدرسه"));
+        assert!(!in_language("fa", &[("مقتنيات", 900)]).is_known_word("مقتنياتهن"));
+    }
+
+    #[test]
+    fn a_word_the_checker_accepts_is_known_and_offered_no_corrections() {
+        let mut e = in_language("de", &[("hausboot", 900)]);
+        assert!(e.suggest("hausbaot", &[], 3).contains(&"hausboot".to_string()));
+        e.checker = Some(Box::new(|w| w == "hausbaot" || w == "ab"));
+        assert!(e.is_known_word("hausbaot"));
+        assert!(!e.suggest("hausbaot", &[], 3).contains(&"hausboot".to_string()));
+        assert_eq!(Decision::default(), e.decide("hausbaot", 1.0));
+        assert!(!e.is_known_word("ab"), "two letters are the lists' to answer");
     }
 
     /// A Vietnamese keyboard with `words` as the list the user downloaded.

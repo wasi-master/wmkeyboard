@@ -81,6 +81,7 @@ pub mod accents;
 pub mod alphabet_index;
 pub mod apostrophes;
 pub mod arabic;
+pub mod arabic_clitics;
 pub mod arabic_script;
 pub mod assamese;
 pub mod avro;
