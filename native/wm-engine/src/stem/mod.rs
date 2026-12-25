@@ -432,6 +432,29 @@ pub fn stem_text(tag: &str, text: &str) -> String {
     String::from_utf16_lossy(&out)
 }
 
+/// Whether every word of `query_stems` is a word of `text_stems`, both as
+/// [`stem_text`] gives them: the query "running shoes" ("run shoe") matches
+/// "a shoe to run in". A query with no words matches nothing here; the
+/// literal search answers it. The phone's `StemMatch.containsAll`.
+pub fn contains_all(query_stems: &str, text_stems: &str) -> bool {
+    let mut query = query_stems.split_whitespace().peekable();
+    query.peek().is_some() && query.all(|q| text_stems.split_whitespace().any(|t| t == q))
+}
+
+/// `items` filtered: first those `literal` accepts, then those only `stemmed`
+/// accepts, each in the order `items` holds them, so what matches as typed
+/// comes before what matches in another form. `stemmed` is asked only about
+/// items `literal` turned down. The phone's `StemMatch.literalFirst`.
+pub fn literal_first<T>(
+    items: impl IntoIterator<Item = T>,
+    literal: impl Fn(&T) -> bool,
+    stemmed: impl Fn(&T) -> bool,
+) -> Vec<T> {
+    let (mut found, rest): (Vec<T>, Vec<T>) = items.into_iter().partition(|item| literal(item));
+    found.extend(rest.into_iter().filter(|item| stemmed(item)));
+    found
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -484,5 +507,45 @@ mod tests {
         ] {
             assert_eq!(Context::of_tag(tag).lang, lang, "{tag}");
         }
+    }
+
+    #[test]
+    fn every_query_stem_has_to_be_a_word_of_the_text() {
+        assert!(contains_all("run", "i run late"));
+        assert!(contains_all("run shoe", "a shoe to run in"));
+        assert!(!contains_all("run shoe", "a shoe to walk in"));
+        // A word, not a part of one: the literal search finds those.
+        assert!(!contains_all("run", "brunch"));
+        assert!(!contains_all("", "anything"));
+        assert!(!contains_all("run", ""));
+        let long = (1..=40).map(|i| format!("w{i} ")).collect::<String>() + "run";
+        assert!(contains_all("run w3", &long));
+        assert!(contains_all(&stem_text("en", "running shoes"), &stem_text("en", "A shoe to run in")));
+    }
+
+    #[test]
+    fn what_matches_as_typed_comes_before_what_matches_by_stem() {
+        let items = ["run to the shop", "Running late", "walk home", "she runs"];
+        let query = stem_text("en", "running");
+        let found = literal_first(
+            items,
+            |i| i.to_lowercase().contains("running"),
+            |i| contains_all(&query, &stem_text("en", i)),
+        );
+        assert_eq!(vec!["Running late", "run to the shop", "she runs"], found);
+        // Each group keeps the order the search had.
+        let found = literal_first(["b2", "a1", "b1", "a2"], |i| i.starts_with('a'), |i| i.starts_with('b'));
+        assert_eq!(vec!["a1", "a2", "b2", "b1"], found);
+    }
+
+    #[test]
+    fn an_item_the_literal_search_takes_is_never_asked_about_again() {
+        let asked = std::cell::Cell::new(0);
+        literal_first(["x", "y"], |i| *i == "x", |_| {
+            asked.set(asked.get() + 1);
+            false
+        });
+        assert_eq!(1, asked.get());
+        assert_eq!(vec!["one", "two"], literal_first(["one", "two", "three"], |i| i.contains('o'), |_| false));
     }
 }
