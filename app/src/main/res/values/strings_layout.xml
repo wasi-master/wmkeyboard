@@ -255,6 +255,12 @@
     <string name="layout_split_left_width_subtitle">How wide the keys on the left are</string>
     <string name="layout_split_right_width_title">Right half width</string>
     <string name="layout_split_right_width_subtitle">How wide the keys on the right are</string>
+    <string name="layout_split_cut_title">Where rows divide</string>
+    <string name="layout_split_cut_subtitle">Which half the keys in the middle of a long row go to</string>
+    <string name="layout_split_cut_middle_label">At the middle</string>
+    <string name="layout_split_cut_hands_label">Between the hands</string>
+    <!-- t, y, g and h are the letters printed on those keys. Keep them as they are. -->
+    <string name="layout_split_cut_info">This sets where the keyboard cuts each row in two. At the middle cuts at the key nearest the middle of the row. On a layout with more than ten letters in a row, such as Norwegian or Turkish, y and h then go to the left half. Between the hands cuts a long row after its fifth letter, where the hands part on a full keyboard: between t and y, and between g and h. The right half then has more keys than the left half. A row with fewer than nine letters is still cut at the middle. Honeycomb keyboards ignore this setting. It is At the middle by default.</string>
     <string name="layout_split_half_width_info">This is how wide one half of a split keyboard is, as a share of the width the split gap leaves it. A narrower half keeps its place at its own edge of the screen, its keys become narrower, and the gap takes the room. The two halves can have different widths, for example when one thumb reaches less far than the other. If the spacebar is kept as one key, it fills the wider gap. Honeycomb keyboards ignore this setting. It is 100% by default.</string>
     <string name="layout_floating_title">Floating keyboard</string>
     <string name="layout_floating_subtitle">Put the keyboard in a panel that you can move while the phone is upright</string>

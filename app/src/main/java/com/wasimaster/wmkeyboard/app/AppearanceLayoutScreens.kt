@@ -90,6 +90,7 @@ import com.wasimaster.wmkeyboard.ime.ui.keyboardCanHideSystemKeyboardBar
 import com.wasimaster.wmkeyboard.core.settings.autoBottomPaddingDp
 import com.wasimaster.wmkeyboard.core.settings.KeyboardAlignment
 import com.wasimaster.wmkeyboard.core.settings.FloatingDockPress
+import com.wasimaster.wmkeyboard.core.settings.SplitCut
 import com.wasimaster.wmkeyboard.core.settings.SplitHalfWidthRange
 import com.wasimaster.wmkeyboard.core.settings.FloatingHandlePosition
 import com.wasimaster.wmkeyboard.core.settings.floatingFor
@@ -3280,6 +3281,19 @@ internal fun LayoutOneHandedSettings(
                 info = stringResource(R.string.layout_split_half_width_info),
                 default = SettingsDefaults.layoutBehavior.splitHalves.rightWidthPercent.toFloat(),
             ) { scope.launch { repository.setSplitRightWidth(it.toInt()) } }
+        }
+        item(visible = split, level = SettingLevel.ADVANCED) {
+            ChoiceSetting(
+                title = R.string.layout_split_cut_title,
+                subtitle = stringResource(R.string.layout_split_cut_subtitle),
+                options = listOf(
+                    SplitCut.MIDDLE to stringResource(R.string.layout_split_cut_middle_label),
+                    SplitCut.HANDS to stringResource(R.string.layout_split_cut_hands_label),
+                ),
+                selected = settings.watch { it.layoutBehavior.splitHalves.cut },
+                default = SettingsDefaults.layoutBehavior.splitHalves.cut,
+                info = stringResource(R.string.layout_split_cut_info),
+            ) { scope.launch { repository.setSplitCut(it) } }
         }
         item(visible = split, level = SettingLevel.ADVANCED) {
             ToggleSetting(

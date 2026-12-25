@@ -5,6 +5,7 @@ import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
 import com.wasimaster.wmkeyboard.core.layout.sidePadFor
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
+import com.wasimaster.wmkeyboard.core.settings.SplitCut
 import com.wasimaster.wmkeyboard.core.settings.SplitHalfWidthRange
 import com.wasimaster.wmkeyboard.core.settings.SplitHalvesSettings
 import kotlin.math.abs
@@ -24,6 +25,8 @@ internal data class SplitPlan(
     val gapPercent: Int,
     /** Whether a spacebar that meets the cut is divided too (#399). */
     val splitSpacebar: Boolean = true,
+    /** Which half the keys in the middle of a long row go to. */
+    val cut: SplitCut = SplitCut.MIDDLE,
     /** What each half is drawn at, as a share of what the gap leaves it (#1607). */
     val halves: SplitHalfScales = SplitHalfScales.Full,
 ) {
@@ -43,9 +46,9 @@ internal data class SplitPlan(
         // Issue #399: a spacebar kept whole is drawn as one unsplit row whose
         // spacebar has swallowed the gap, so every other key of it still lands
         // exactly where the split row would have put it.
-        val bridged = if (splitSpacebar) null else bridgeSpaceAcrossGap(row, gapWeight)
+        val bridged = if (splitSpacebar) null else bridgeSpaceAcrossGap(row, gapWeight, cut)
         val bridge = if (bridged == null) -1 else bridged.indices.firstOrNull { bridged[it] !== row[it] } ?: -1
-        val (left, right) = if (bridged != null) bridged to emptyList() else splitKeys(row)
+        val (left, right) = if (bridged != null) bridged to emptyList() else splitKeys(row, cut)
         // Each half at its own width (#1607): what it gives up goes to the gap, or
         // to the spacebar across it. A row of one key has no halves to size.
         val sized = halves.takeIf { bridge >= 0 || right.isNotEmpty() } ?: SplitHalfScales.Full
@@ -91,6 +94,7 @@ internal fun KeyboardSettings.splitPlan(): SplitPlan? =
         SplitPlan(
             gapPercent = splitGapPercent,
             splitSpacebar = layoutBehavior.splitSpacebar,
+            cut = layoutBehavior.splitHalves.cut,
             halves = splitHalfScales(layoutBehavior.splitHalves),
         )
     }
@@ -99,9 +103,11 @@ internal fun KeyboardSettings.splitPlan(): SplitPlan? =
  * Cuts a row for split mode. A spacebar spanning the midpoint is divided
  * into a half per side (the left half loses its label so the language name
  * is not shown twice); otherwise the cut lands on the key boundary nearest
- * the midpoint, with ties going right so QWERTY splits asdfg | hjkl.
+ * the midpoint, with ties going right so QWERTY splits asdfg | hjkl, or, with
+ * [SplitCut.HANDS], where the hands part on a row long enough to have a place
+ * for that ([handsCut]).
  */
-internal fun splitKeys(keys: List<Key>): Pair<List<Key>, List<Key>> {
+internal fun splitKeys(keys: List<Key>, rule: SplitCut = SplitCut.MIDDLE): Pair<List<Key>, List<Key>> {
     // A custom layout can hand us an empty or one-key row: the cut search below
     // starts at index 1, and subList would throw on an empty one — a deleted row
     // would take the whole keyboard down in split mode.
@@ -123,8 +129,35 @@ internal fun splitKeys(keys: List<Key>): Pair<List<Key>, List<Key>> {
     for (b in 2 until keys.size) {
         if (abs(boundaries[b] - mid) <= abs(boundaries[cut] - mid) + 0.001f) cut = b
     }
+    if (rule == SplitCut.HANDS) handsCut(keys)?.let { cut = it }
     return keys.subList(0, cut) to keys.subList(cut, keys.size)
 }
+
+/** The letters of a row the left hand types on a full keyboard. */
+private const val LeftHandLetters = 5
+
+/** A row of fewer letters than this has no column that is clearly the left hand's last. */
+private const val HandsRowLetters = 9
+
+/**
+ * The index the right hand's keys start at: past the row's fifth letter, not
+ * counting a Tab or a backtick a tablet board has before it. Null for a row
+ * without enough letters to say, which z to m is, and a row of symbols. The
+ * digits count as letters: 5 and 6 part where t and y do.
+ */
+private fun handsCut(keys: List<Key>): Int? {
+    val letters = keys.indices.filter { keys[it].typesLetter() }
+    return if (letters.size < HandsRowLetters) null else letters[LeftHandLetters - 1] + 1
+}
+
+/** Whether this key types a letter or a digit; a vowel sign or a tone mark of a script that has them is one. */
+private fun Key.typesLetter(): Boolean =
+    action == KeyAction.Text && (output ?: label).codePoints().anyMatch { code ->
+        Character.isLetterOrDigit(code) || when (Character.getType(code).toByte()) {
+            Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK -> true
+            else -> false
+        }
+    }
 
 /**
  * The row [splitKeys] would cut, joined back up across a spacebar that meets the
@@ -136,8 +169,12 @@ internal fun splitKeys(keys: List<Key>): Pair<List<Key>, List<Key>> {
  * would divide, and one that merely ends or starts a half, which it would leave
  * whole at the gap's edge.
  */
-internal fun bridgeSpaceAcrossGap(keys: List<Key>, gapWeight: Float): List<Key>? {
-    val (left, right) = splitKeys(keys)
+internal fun bridgeSpaceAcrossGap(
+    keys: List<Key>,
+    gapWeight: Float,
+    rule: SplitCut = SplitCut.MIDDLE,
+): List<Key>? {
+    val (left, right) = splitKeys(keys, rule)
     if (left.isEmpty() || right.isEmpty()) return null
     val index = when {
         // Straddling or ending the left half: either way it is the key at the

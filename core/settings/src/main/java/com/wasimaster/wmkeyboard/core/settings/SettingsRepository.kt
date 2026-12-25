@@ -833,11 +833,31 @@ enum class FloatingDockPress { TAP, TAP_TWICE, HOLD }
 enum class AiSuggestDisplay { INLINE, STRIP, BOTH }
 
 /**
+ * Which keys of a row go to which half of a split keyboard. Stored by name.
+ *
+ * It only matters for a long row. Ten letters or fewer part in the same place
+ * either way; eleven or more, as on the Nordic, Turkish and Russian layouts,
+ * have their middle one or two keys into the right hand's side.
+ */
+enum class SplitCut {
+    /** At the key nearest the row's middle, an even choice going to the left half. */
+    MIDDLE,
+
+    /**
+     * After the fifth letter, where the hands part on a full keyboard: t and
+     * y, g and h. A row with fewer than nine letters is cut at the middle.
+     */
+    HANDS,
+}
+
+/**
  * How a split keyboard's halves are set apart from each other (#1607). Both
  * at 100%, and not [floatApart], is the split keyboard as it always was: two
  * halves of one width in one piece.
  */
 data class SplitHalvesSettings(
+    /** Where a row is cut. See [SplitCut]. */
+    val cut: SplitCut = SplitCut.MIDDLE,
     /**
      * How wide the left half is, as a share of what the split gap leaves it.
      * It stays against its own edge, and what it gives up goes to the gap.
@@ -15131,6 +15151,7 @@ class SettingsRepository(private val context: Context) {
         private val SPLIT_LEFT_WIDTH = intPreferencesKey("split_left_width")
         private val SPLIT_RIGHT_WIDTH = intPreferencesKey("split_right_width")
         private val SPLIT_FLOAT_APART = booleanPreferencesKey("split_float_apart")
+        private val SPLIT_CUT = stringPreferencesKey("split_cut")
         private val SPLIT_LEFT_X = floatPreferencesKey("split_left_x")
         private val SPLIT_LEFT_Y = floatPreferencesKey("split_left_y")
         private val SPLIT_RIGHT_X = floatPreferencesKey("split_right_x")
@@ -18663,6 +18684,8 @@ class SettingsRepository(private val context: Context) {
             splitSpacebar = p[SPLIT_SPACEBAR] ?: defaults.layoutBehavior.splitSpacebar,
             splitGapSeeThrough = p[SPLIT_GAP_SEE_THROUGH] ?: defaults.layoutBehavior.splitGapSeeThrough,
             splitHalves = SplitHalvesSettings(
+                cut = p[SPLIT_CUT]?.let { runCatching { SplitCut.valueOf(it) }.getOrNull() }
+                    ?: defaults.layoutBehavior.splitHalves.cut,
                 leftWidthPercent = (p[SPLIT_LEFT_WIDTH] ?: defaults.layoutBehavior.splitHalves.leftWidthPercent)
                     .coerceIn(SplitHalfWidthRange),
                 rightWidthPercent = (p[SPLIT_RIGHT_WIDTH] ?: defaults.layoutBehavior.splitHalves.rightWidthPercent)
@@ -27440,6 +27463,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSplitRightWidth(value: Int) =
         editPrefs { it[SPLIT_RIGHT_WIDTH] = value.coerceIn(SplitHalfWidthRange) }
+
+    suspend fun setSplitCut(value: SplitCut) =
+        editPrefs { it[SPLIT_CUT] = value.name }
 
     suspend fun setSplitFloatApart(value: Boolean) =
         editPrefs { it[SPLIT_FLOAT_APART] = value }

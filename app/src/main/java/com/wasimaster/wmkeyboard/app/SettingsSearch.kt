@@ -1536,6 +1536,7 @@ private fun SearchStrings.layoutOnehandedRows(): List<SettingsSearchEntry> {
         row(R.string.layout_split_gap_title, R.string.layout_split_gap_subtitle),
         row(R.string.layout_split_left_width_title, R.string.layout_split_left_width_subtitle),
         row(R.string.layout_split_right_width_title, R.string.layout_split_right_width_subtitle),
+        row(R.string.layout_split_cut_title, R.string.layout_split_cut_subtitle),
         row(R.string.layout_split_spacebar_title, R.string.layout_split_spacebar_subtitle),
         row(R.string.layout_split_see_through_title, R.string.layout_split_see_through_subtitle),
         row(R.string.layout_floating_title, R.string.layout_floating_subtitle, weight = EntryWeight.PRIMARY),
