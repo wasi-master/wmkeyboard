@@ -91,6 +91,7 @@ pub mod bengali_index;
 pub mod bengali_romanizer;
 pub mod bijoy;
 pub mod bijoy_tables;
+pub mod broken_words;
 pub mod cjk;
 pub mod completer;
 pub mod confidence;
