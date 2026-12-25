@@ -104,6 +104,7 @@ pub mod freq_codec;
 pub mod fuzzy;
 pub mod gif;
 pub mod glide;
+pub mod greek;
 pub mod gujarati;
 pub mod hindi;
 pub mod hindi_index;
