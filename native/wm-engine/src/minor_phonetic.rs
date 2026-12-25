@@ -19,6 +19,63 @@ use crate::indic::{self, Model, Profile};
 use crate::indic_script::IndicScript;
 use crate::urdu;
 
+/// `word` in the letters [`crate::urdu_index`] reads: Pashto's, Sindhi's,
+/// Shina's and Saraiki's own letters, which Urdu's fold has no key for, as
+/// the Urdu letters that sound like them.
+pub fn urdu_spelling(word: &str) -> String {
+    let mut out = String::with_capacity(word.len() + 2);
+    for c in word.chars() {
+        out.push_str(match c {
+            // Pashto.
+            'ټ' | 'ٽ' => "ٹ",
+            'ډ' | 'ڊ' => "ڈ",
+            'ړ' | 'ڙ' => "ڑ",
+            'ڼ' | 'ڻ' | 'ݨ' => "ن",
+            'ګ' | 'ڳ' => "گ",
+            'ښ' | 'ݜ' => "ش",
+            'ږ' | 'ݫ' => "ژ",
+            'څ' => "تس",
+            'ځ' => "دز",
+            'ې' => "ے",
+            'ۍ' => "ی",
+            // Sindhi. Its ڪ is the plain k, and its ک the aspirated one the
+            // fold ranks rather than keys.
+            'ڀ' => "بھ",
+            'ٻ' => "ب",
+            'ٿ' => "تھ",
+            'ٺ' => "ٹھ",
+            'ڦ' => "پھ",
+            'ڄ' => "ج",
+            'ڃ' => "نی",
+            'ڇ' => "چھ",
+            'ڌ' => "دھ",
+            'ڍ' => "ڈھ",
+            'ڏ' | 'ݙ' => "د",
+            'ڪ' => "ک",
+            'ڱ' => "نگ",
+            // Shina.
+            'ݘ' => "چ",
+            _ => {
+                out.push(c);
+                continue;
+            }
+        });
+    }
+    out
+}
+
+/// What else a typed spelling may stand for where the table reads it
+/// differently from Urdu's fold, the likeliest first.
+pub fn readings(language_id: &str, input: &str) -> Vec<String> {
+    match language_id {
+        // Pashto spells ښ with an x, which the fold takes for ks.
+        "ps" if input.contains('x') => vec![input.replace('x', "sh")],
+        // Kashmiri's ts is ژ, which the fold files under z.
+        "ks" if input.contains("ts") => vec![input.to_string(), input.replace("ts", "zh")],
+        _ => vec![input.to_string()],
+    }
+}
+
 /// The Indic engine's plain languages: id, script, model. North is for the
 /// Indo-Aryan languages, whose inherent vowel drops; Explicit is for the
 /// Dravidian, Munda and Tibeto-Burman ones, whose typists write every vowel.
@@ -623,6 +680,20 @@ mod tests {
 
     fn indic(id: &str, input: &str) -> String {
         indic_engine(id).unwrap().transliterate(input)
+    }
+
+    #[test]
+    fn the_letters_urdu_lacks_are_spelled_with_its_own() {
+        assert_eq!("پشتو", urdu_spelling("پښتو"));
+        assert_eq!("بھاجی", urdu_spelling("ڀاڄی"));
+        assert_eq!("اردو abc", urdu_spelling("اردو abc"));
+    }
+
+    #[test]
+    fn pashto_x_and_kashmiri_ts_have_their_own_readings() {
+        assert_eq!(vec!["pashto"], readings("ps", "paxto"));
+        assert_eq!(vec!["tsot", "zhot"], readings("ks", "tsot"));
+        assert_eq!(vec!["paxto"], readings("sd", "paxto"));
     }
 
     #[test]
