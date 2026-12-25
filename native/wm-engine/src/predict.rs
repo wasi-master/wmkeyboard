@@ -113,6 +113,8 @@ const ARABIC_PREFIX_DAMP: f64 = 0.8;
 const ARABIC_ENDING_DAMP: f64 = 1.5;
 /// Shorter words are left to the word lists, not the spelling checker.
 const MIN_SPELL_CHECK_LENGTH: usize = 3;
+/// The languages whose `е` may be a `ё` written without its dots.
+const YO_LANGUAGES: [&str; 2] = ["ru", "be"];
 /// How many times rarer a listed word that is not spelled as Vietnamese is
 /// counts on a Vietnamese strip: behind every Vietnamese reading.
 const FOREIGN_SHAPE_DAMP: f64 = 10_000.0;
@@ -2900,6 +2902,9 @@ impl Predictor {
         if self.old_german(&lower) {
             return self.with_taught_fix(word, &lower, previous, Decision::default());
         }
+        if let Some(decision) = self.yo_fix(word, &lower) {
+            return decision;
+        }
         if self.skip_all_caps && is_all_caps(word) {
             return Decision::default();
         }
@@ -2950,6 +2955,43 @@ impl Predictor {
             return Decision { offer: fixed, ..Decision::default() };
         }
         Decision { apply: fixed, certainty: 1.0, ..Decision::default() }
+    }
+
+    /// `word` with the `ё` its `е` stands for put back, in Russian and
+    /// Belarusian: `еще` is *ещё*, `ее` is *её*. Most people never type `ё`,
+    /// and a list that only writes the word with it left the typed spelling
+    /// unknown, or corrected it to something else a key away.
+    ///
+    /// Only for those two languages: elsewhere in Cyrillic a letter with a
+    /// mark is a letter of its own (`й` is not `и`). It applies when the
+    /// typed spelling is no word, or only a rare stand-in for the `ё` one
+    /// ([`ACCENT_SHADOW_RATIO`]); a word both ways that is common as typed
+    /// (`все` and `всё`) stands, and so does one the user added or a curated
+    /// list holds. None when there is nothing to put back. The phone's
+    /// `yoFix`.
+    fn yo_fix(&self, word: &str, lower: &str) -> Option<Decision> {
+        let ours = YO_LANGUAGES.contains(&apostrophes::base(&self.primary_language));
+        if !ours || !lower.contains('е') || lower.contains('ё') {
+            return None;
+        }
+        let dotted = |listed: u16, typed: u16| listed == 'ё' as u16 && typed == 'е' as u16;
+        let (twin, twin_score) = accented_lookup(lower, &self.tier(false), &dotted, false)?;
+        if twin == lower || self.suppressed(&twin) {
+            return None;
+        }
+        let typed = self.dictionary_score(lower);
+        if typed.is_finite() || self.lexicon.is_established(lower, self.learned_word_min_count) {
+            let theirs = self.lexicon.is_added_by_hand(lower) || self.curated_holds(lower);
+            if theirs || !typed.is_finite() || twin_score - typed < ACCENT_SHADOW_RATIO.ln() {
+                return None;
+            }
+        }
+        let fixed = Some(self.match_case(word, &twin));
+        match self.stats.penalty(lower, &twin) {
+            Penalty::None => Some(Decision { apply: fixed, certainty: 1.0, ..Decision::default() }),
+            Penalty::Blocked => None,
+            _ => Some(Decision { offer: fixed, ..Decision::default() }),
+        }
     }
 
     /// Lays what the user has taught about `lower` over the engine's own
@@ -5907,6 +5949,32 @@ mod tests {
             english_sources: false,
             ..Predictor::default()
         }
+    }
+
+    #[test]
+    fn a_word_the_list_only_writes_with_yo_gets_it() {
+        let mut e = in_language("ru", &[("ещё", 5_000), ("её", 4_000), ("дом", 3_000)]);
+        for (typed, fixed) in [("еще", "ещё"), ("Еще", "Ещё"), ("ее", "её")] {
+            assert_eq!(Some(fixed), e.should_autocorrect(typed).as_deref());
+        }
+        assert_eq!(None, e.should_autocorrect("ещё"));
+        assert_eq!(Some("ещё"), in_language("be", &[("ещё", 5_000)]).should_autocorrect("еще").as_deref());
+        // A curated list, an undo and a word of the user's own hold.
+        e.reject_correction("еще", "ещё", true);
+        assert_eq!(None, e.should_autocorrect("еще"));
+        e.lexicon.add_by_hand("ее", "ru");
+        assert_eq!(None, e.should_autocorrect("ее"));
+    }
+
+    #[test]
+    fn a_word_common_with_ye_and_with_yo_stands_as_typed() {
+        let mut e = in_language("ru", &[("все", 9_000), ("всё", 6_000)]);
+        assert_eq!(None, e.should_autocorrect("все"));
+        // A rare stand-in for the other spelling does not.
+        let mut e = in_language("ru", &[("еще", 100), ("ещё", 6_000)]);
+        assert_eq!(Some("ещё"), e.should_autocorrect("еще").as_deref());
+        // Ukrainian has no such letter to put back.
+        assert_ne!(Some("ещё"), in_language("uk", &[("еще", 100), ("ещё", 6_000)]).should_autocorrect("еще").as_deref());
     }
 
     #[test]
