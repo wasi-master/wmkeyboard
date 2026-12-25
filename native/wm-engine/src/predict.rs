@@ -131,6 +131,9 @@ const RANK_OFFSET_STEP: f64 = 1.0;
 const JOIN_MAX_LENGTH: usize = 24;
 const JOIN_MIN_FREQ: i32 = 50;
 const JOIN_CONFIDENCE: f64 = 1.25;
+/// How much commoner a [`Predictor::bridged_join`] word must be than the
+/// fragment typed after the space.
+const BRIDGE_FRAGMENT_RATIO: i64 = 10;
 const WALK_K: usize = 32;
 /// How deep `carry_followers` reads the follower list.
 const FOLLOWER_POOL: usize = 24;
@@ -825,6 +828,11 @@ pub struct Predictor {
     /// The language being typed, for damping learned words of another.
     pub primary_language: String,
     pub proximity: KeyProximity,
+    /// The letters next to the space bar on the bottom row: a space may have
+    /// been typed where one of them was meant ([`Self::join_candidate`],
+    /// [`Self::period_slip_join`]). QWERTY's unless set; empty turns those
+    /// readings off.
+    pub space_adjacent_keys: String,
     /// Never suggested, never a correction target. Keys.
     pub blacklist: HashSet<String>,
     /// The language's offensive words, kept out the same way. Keys.
@@ -978,6 +986,7 @@ impl Default for Predictor {
             english_sources: true,
             primary_language: String::new(),
             proximity: KeyProximity::qwerty(false),
+            space_adjacent_keys: "cvbnm".into(),
             blacklist: HashSet::new(),
             offensive: HashSet::new(),
             regional_avoid: HashSet::new(),
@@ -2744,7 +2753,9 @@ impl Predictor {
     }
 
     /// `previous` + `composing` as one word, when that word is far commoner
-    /// than its rarer half: "some" "thing" -> "something".
+    /// than its rarer half: "some" "thing" -> "something". Also the word a
+    /// letter next to the space bar would have made of them, had the space
+    /// not taken its place: "e" "ough" -> "enough".
     pub fn join_candidate(&self, previous: Option<&str>, composing: &str) -> Option<String> {
         let prev = self.lowered(previous?);
         if is_sentinel(&prev) {
@@ -2761,12 +2772,7 @@ impl Predictor {
         if joined.chars().count() > JOIN_MAX_LENGTH || self.suppressed(&joined) {
             return None;
         }
-        let freq = |w: &str| {
-            self.dictionary_frequency_of(w).max(
-                (self.lexicon.frequency_of(w) as f64 * USER_WORD_WEIGHT).min(i32::MAX as f64)
-                    as i32,
-            )
-        };
+        let freq = |w: &str| self.join_frequency(w);
         // A lone "s" after a word is that word's plural left off before the
         // space: "capital s" offers "capitals". "s" is no word to weigh
         // against, so both words only have to be known.
@@ -2779,8 +2785,80 @@ impl Predictor {
             if joined_freq >= JOIN_MIN_FREQ && joined_freq as f64 * JOIN_CONFIDENCE > rarer as f64 {
                 return Some(joined);
             }
+            if let Some(bridged) = self.bridged_join(&prev, &lower) {
+                return Some(bridged);
+            }
         }
         self.ending_left_off(&prev, composing)
+    }
+
+    /// How common `word` is to a join: its best list's count or the user's.
+    fn join_frequency(&self, word: &str) -> i32 {
+        let own = (self.lexicon.frequency_of(word) as f64 * USER_WORD_WEIGHT).min(i32::MAX as f64) as i32;
+        self.dictionary_frequency_of(word).max(own)
+    }
+
+    /// The commonest of `readings` that may be offered as a joined word, when
+    /// it is at least as common as a plain join's.
+    fn commonest_join(&self, readings: impl Iterator<Item = String>) -> Option<(String, i32)> {
+        let mut best: Option<(String, i32)> = None;
+        for joined in readings {
+            if joined.chars().count() > JOIN_MAX_LENGTH || self.suppressed(&joined) {
+                continue;
+            }
+            let freq = self.join_frequency(&joined);
+            if freq > best.as_ref().map_or(JOIN_MIN_FREQ - 1, |b| b.1) {
+                best = Some((joined, freq));
+            }
+        }
+        best
+    }
+
+    /// [`Self::space_adjacent_keys`] that are letters, in small ones.
+    fn space_letters(&self) -> impl Iterator<Item = char> + Clone + '_ {
+        let letters = self.space_adjacent_keys.chars().filter(|c| c.is_alphabetic());
+        letters.map(|c| c.to_lowercase().next().unwrap_or(c))
+    }
+
+    /// Whether `lower`, typed after the space, is a fragment beside a joined
+    /// word `freq` common. Not a word no list holds: a downloaded list counts
+    /// `ough` from the text it was built on, and typing the slip a few times
+    /// teaches it. `i to` stays two words, `to` being far commoner than
+    /// *into*.
+    fn is_fragment_beside(&self, lower: &str, freq: i32) -> bool {
+        i64::from(self.join_frequency(lower)) * BRIDGE_FRAGMENT_RATIO < i64::from(freq)
+    }
+
+    /// [`Self::join_candidate`] across a space that took the place of a
+    /// letter (#1107): the thumb meant the `n` above the space bar, so
+    /// `e ough` is *enough*. The commonest word any of the letters next to
+    /// the bar gives, and only while what is being typed is a fragment. The
+    /// phone's `bridgedJoin`.
+    fn bridged_join(&self, prev: &str, lower: &str) -> Option<String> {
+        let (joined, freq) = self.commonest_join(self.space_letters().map(|c| format!("{prev}{c}{lower}")))?;
+        self.is_fragment_beside(lower, freq).then_some(joined)
+    }
+
+    /// [`Self::join_candidate`] across the full stop a double space put in
+    /// (#1107): two thumbs that meant `bb` hit the space bar twice, that was
+    /// read as the end of a sentence, and `lo. y` stands where *lobby* was
+    /// meant. Each space is tried as one of the letters next to the space
+    /// bar, so two letters go between the halves. Chip only, like every join.
+    /// The phone's `periodSlipJoin`.
+    pub fn period_slip_join(&self, previous: Option<&str>, composing: &str) -> Option<String> {
+        let prev = self.lowered(previous?);
+        let lower = self.lowered(composing);
+        if prev.is_empty() || lower.is_empty() || is_sentinel(&prev) {
+            return None;
+        }
+        if !prev.chars().all(char::is_alphabetic) || !lower.chars().all(char::is_alphabetic) {
+            return None;
+        }
+        let pairs = self.space_letters().flat_map(|a| self.space_letters().map(move |b| (a, b)));
+        let (joined, freq) = self.commonest_join(pairs.map(|(a, b)| format!("{prev}{a}{b}{lower}")))?;
+        // A lone letter is a fragment whatever a downloaded list counts for
+        // it (`y` is a Spanish word); the joined word still has to be listed.
+        (lower.chars().count() == 1 || self.is_fragment_beside(&lower, freq)).then_some(joined)
     }
 
     /// `prev` with `composing` back on it, when that is an ending left off
@@ -5764,6 +5842,38 @@ mod tests {
         assert_eq!(None, e.join_candidate(Some("thing"), "some"));
         e.blacklist.insert("something".into());
         assert_eq!(None, e.join_candidate(Some("some"), "thing"));
+    }
+
+    #[test]
+    fn a_space_typed_for_a_letter_is_joined_back() {
+        let mut e = with(&[("enough", 5000), ("e", 900), ("to", 50000), ("into", 20000)]);
+        assert_eq!(Some("enough".into()), e.join_candidate(Some("e"), "ough"));
+        // A word after the space was a space: `i to` is not *into*.
+        assert_eq!(None, e.join_candidate(Some("i"), "to"));
+        e.space_adjacent_keys = "BNM".into();
+        assert_eq!(Some("enough".into()), e.join_candidate(Some("e"), "ough"));
+        e.space_adjacent_keys = "zx".into();
+        assert_eq!(None, e.join_candidate(Some("e"), "ough"));
+        e.space_adjacent_keys.clear();
+        assert_eq!(None, e.join_candidate(Some("e"), "ough"));
+        // A fragment some list knows does not take the join away.
+        let mut e = with(&[("enough", 5778), ("ough", 40), ("to", 9493), ("into", 7000)]);
+        assert_eq!(Some("enough".into()), e.join_candidate(Some("e"), "ough"));
+        assert_eq!(None, e.join_candidate(Some("i"), "to"));
+        e.blacklist.insert("enough".into());
+        assert_eq!(None, e.join_candidate(Some("e"), "ough"));
+    }
+
+    #[test]
+    fn two_spaces_typed_for_two_letters_join_back_across_the_full_stop() {
+        let e = with(&[("lo", 1991), ("lobby", 1810), ("y", 5000), ("hello", 7000), ("yes", 8000)]);
+        assert_eq!(Some("lobby".into()), e.period_slip_join(Some("lo"), "y"));
+        assert_eq!(Some("lobby".into()), e.period_slip_join(Some("lo"), "Y"));
+        // A sentence that really ended: nothing joins `hello` and `yes`.
+        assert_eq!(None, e.period_slip_join(Some("hello"), "yes"));
+        assert_eq!(None, e.period_slip_join(Some(SENTENCE_START), "y"));
+        assert_eq!(None, e.period_slip_join(None, "y"));
+        assert_eq!(None, e.period_slip_join(Some("lo"), "y1"));
     }
 
     #[test]
