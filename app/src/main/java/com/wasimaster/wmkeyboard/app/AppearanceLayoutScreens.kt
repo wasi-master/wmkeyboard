@@ -91,6 +91,7 @@ import com.wasimaster.wmkeyboard.core.settings.autoBottomPaddingDp
 import com.wasimaster.wmkeyboard.core.settings.KeyboardAlignment
 import com.wasimaster.wmkeyboard.core.settings.FloatingDockPress
 import com.wasimaster.wmkeyboard.core.settings.SplitCut
+import com.wasimaster.wmkeyboard.core.settings.SplitGap
 import com.wasimaster.wmkeyboard.core.settings.SplitHalfDpRange
 import com.wasimaster.wmkeyboard.core.settings.SplitHalfUnit
 import com.wasimaster.wmkeyboard.core.settings.SplitHalfWidthRange
@@ -3344,13 +3345,18 @@ internal fun LayoutOneHandedSettings(
             ) { scope.launch { repository.setSplitSpacebar(it) } }
         }
         item(visible = split, level = SettingLevel.ADVANCED) {
-            ToggleSetting(
-                R.string.layout_split_see_through_title,
-                stringResource(R.string.layout_split_see_through_subtitle),
-                settings.watch { it.layoutBehavior.splitGapSeeThrough },
+            ChoiceSetting(
+                title = R.string.layout_split_see_through_title,
+                subtitle = stringResource(R.string.layout_split_see_through_subtitle),
+                options = listOf(
+                    SplitGap.SOLID to stringResource(R.string.layout_split_gap_solid_label),
+                    SplitGap.SEE_THROUGH to stringResource(R.string.layout_split_gap_see_through_label),
+                    SplitGap.OVER_APP to stringResource(R.string.layout_split_gap_over_app_label),
+                ),
+                selected = settings.watch { it.layoutBehavior.splitGap },
+                default = SettingsDefaults.layoutBehavior.splitGap,
                 info = stringResource(R.string.layout_split_see_through_info),
-                default = SettingsDefaults.layoutBehavior.splitGapSeeThrough,
-            ) { scope.launch { repository.setSplitGapSeeThrough(it) } }
+            ) { scope.launch { repository.setSplitGap(it) } }
         }
         // One switch per orientation (#584): each remembers its own, as the
         // toolbar tool and the dock button do for the one the phone is in.

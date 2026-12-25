@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -83,17 +84,30 @@ internal class SplitGapCutout(
     /** The board's bottom edge in the window. */
     private var boardBottom by mutableStateOf(Float.NaN)
 
+    /**
+     * Told of every change to where the holes are, from inside the layout pass
+     * that made it. See [SplitGapReporter].
+     */
+    var onMoved: () -> Unit = {}
+
     fun putBoard(origin: Offset, height: Int) {
+        val bottom = origin.y + height
+        if (boardOrigin == origin && boardBottom == bottom) return
         boardOrigin = origin
-        boardBottom = origin.y + height
+        boardBottom = bottom
+        onMoved()
     }
 
     fun put(key: Any, rect: Rect) {
-        if (gaps[key] != rect) gaps[key] = rect
+        if (gaps[key] == rect) return
+        gaps[key] = rect
+        onMoved()
     }
 
     fun putBand(key: Any, rect: Rect) {
-        if (bands[key] != rect) bands[key] = rect
+        if (bands[key] == rect) return
+        bands[key] = rect
+        onMoved()
     }
 
     /** The key row hole a bar row lines up with: the one nearest it, up or down. */
@@ -355,30 +369,48 @@ internal fun Modifier.splitGapHoles(cutout: SplitGapCutout?): Modifier =
  * setting turned off, a resize started, the keyboard left). Not while
  * [moving]: a dragged floating panel moves every hole with it, each report
  * costs a window layout pass, and where they settle is all that matters.
+ *
+ * Told from inside the layout pass too, since the flow delivers a frame later
+ * and the window's insets are worked out at the end of the pass: a board that
+ * lies over the app would otherwise make the
+ * app smaller for the first frame of every showing (#1801 was the same).
  */
 @Composable
 internal fun SplitGapReporter(cutout: SplitGapCutout?, moving: () -> Boolean = { false }) {
     val report = LocalSplitGapReport.current
+    if (cutout != null) {
+        // Before the first layout of what is being composed here.
+        SideEffect {
+            cutout.onMoved = {
+                if (!moving()) cutout.reported().let { (holes, shifts) -> report(holes, shifts) }
+            }
+        }
+    }
     LaunchedEffect(cutout, report) {
         if (cutout == null) {
             report(emptyList(), emptyList())
             return@LaunchedEffect
         }
-        snapshotFlow {
-            if (moving()) return@snapshotFlow null
-            val holes = cutout.holes()
-                .map { IntRect(it.left.toInt(), it.top.toInt(), it.right.toInt(), it.bottom.toInt()) }
-                .filter { it.width > 0 && it.height > 0 }
-                .sortedWith(compareBy({ it.top }, { it.left }))
-            val shifts = cutout.shifts()
-                .filter { it.area.width > 0 && it.area.height > 0 && it.dx != 0 }
-                .sortedWith(compareBy({ it.area.top }, { it.area.left }))
-            holes to shifts
-        }.filterNotNull().collect { (holes, shifts) -> report(holes, shifts) }
+        snapshotFlow { if (moving()) null else cutout.reported() }.filterNotNull().collect { (holes, shifts) -> report(holes, shifts) }
     }
-    DisposableEffect(report) {
-        onDispose { report(emptyList(), emptyList()) }
+    DisposableEffect(report, cutout) {
+        onDispose {
+            cutout?.onMoved = {}
+            report(emptyList(), emptyList())
+        }
     }
+}
+
+/** The holes and the bar rows' moves as the service takes them: whole pixels, always in the same order. */
+private fun SplitGapCutout.reported(): Pair<List<IntRect>, List<SplitBarShift>> {
+    val holes = holes()
+        .map { IntRect(it.left.toInt(), it.top.toInt(), it.right.toInt(), it.bottom.toInt()) }
+        .filter { it.width > 0 && it.height > 0 }
+        .sortedWith(compareBy({ it.top }, { it.left }))
+    val shifts = shifts()
+        .filter { it.area.width > 0 && it.area.height > 0 && it.dx != 0 }
+        .sortedWith(compareBy({ it.area.top }, { it.area.left }))
+    return holes to shifts
 }
 
 /**

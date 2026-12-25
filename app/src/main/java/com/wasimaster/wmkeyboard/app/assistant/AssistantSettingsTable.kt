@@ -672,7 +672,14 @@ private object AssistantRows3 : AssistantRows() {
         number(11, "split_left_width", R.string.layout_split_left_width_title, 40..100, "%"),
         number(12, "split_right_width", R.string.layout_split_right_width_title, 40..100, "%"),
         switch(13, "split_spacebar", R.string.layout_split_spacebar_title),
-        switch(14, "split_gap_see_through", R.string.layout_split_see_through_title),
+        choice(
+            14, "split_gap_see_through", R.string.layout_split_see_through_title,
+            listOf(
+                "SOLID" to R.string.layout_split_gap_solid_label,
+                "SEE_THROUGH" to R.string.layout_split_gap_see_through_label,
+                "OVER_APP" to R.string.layout_split_gap_over_app_label,
+            ),
+        ),
         switch(15, "landscape_fullscreen", R.string.layout_landscape_fullscreen_title),
         switch(16, "portrait_fullscreen", R.string.layout_portrait_fullscreen_title),
         choice(
@@ -758,7 +765,7 @@ private object AssistantRows3 : AssistantRows() {
         11 -> s.layoutBehavior.splitHalves.leftWidthPercent
         12 -> s.layoutBehavior.splitHalves.rightWidthPercent
         13 -> s.layoutBehavior.splitSpacebar
-        14 -> s.layoutBehavior.splitGapSeeThrough
+        14 -> s.layoutBehavior.splitGap.name
         15 -> s.layoutBehavior.landscapeFullscreen
         16 -> s.layoutBehavior.portraitFullscreen
         17 -> s.floatingHandle.name
@@ -813,7 +820,7 @@ private object AssistantRows3 : AssistantRows() {
             11 -> r.setSplitLeftWidth(v as Int)
             12 -> r.setSplitRightWidth(v as Int)
             13 -> r.setSplitSpacebar(v as Boolean)
-            14 -> r.setSplitGapSeeThrough(v as Boolean)
+            14 -> r.setSplitGap(com.wasimaster.wmkeyboard.core.settings.SplitGap.valueOf(v as String))
             15 -> r.setLandscapeFullscreen(v as Boolean)
             16 -> r.setPortraitFullscreen(v as Boolean)
             17 -> r.setFloatingHandle(com.wasimaster.wmkeyboard.core.settings.FloatingHandlePosition.valueOf(v as String))

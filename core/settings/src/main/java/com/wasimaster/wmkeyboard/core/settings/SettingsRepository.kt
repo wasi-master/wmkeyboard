@@ -859,6 +859,41 @@ enum class SplitHalfUnit {
     DP,
 }
 
+/** What is in a split keyboard's centre gap. */
+enum class SplitGap {
+    /** The board. */
+    SOLID,
+
+    /**
+     * The app behind (#1256), which gets the taps that land there, as it does
+     * above the keyboard, docked or floating. The bars are cut with the keys;
+     * an open panel keeps the whole width.
+     */
+    SEE_THROUGH,
+
+    /**
+     * The same, and a docked board lies over the app instead of making it
+     * smaller: the app keeps the whole screen, and the gap is a part of it
+     * that can be read and used. A floating board always does.
+     */
+    OVER_APP;
+
+    companion object {
+        /**
+         * The gap from its two stored switches, or null where neither says.
+         * [seeThrough] is the switch it was before [OVER_APP], and still means
+         * what it did, so an older version reading a newer backup draws a
+         * see-through gap.
+         */
+        internal fun of(seeThrough: Boolean?, overApp: Boolean?): SplitGap? = when {
+            seeThrough == null -> null
+            !seeThrough -> SOLID
+            overApp == true -> OVER_APP
+            else -> SEE_THROUGH
+        }
+    }
+}
+
 /**
  * How a split keyboard's halves are set apart from each other (#1607). Both
  * at 100%, and not [floatApart], is the split keyboard as it always was: two
@@ -12735,13 +12770,8 @@ data class LayoutBehaviorSettings(
      * so both thumbs land on it where they meet. On by default.
      */
     val splitSpacebar: Boolean = true,
-    /**
-     * Whether a split keyboard's centre gap is a hole in the board (#1256): the
-     * app behind shows through it and gets the taps that land there, as it
-     * does above the keyboard, docked or floating. The bars are cut with the
-     * keys; an open panel keeps the whole width. Off by default.
-     */
-    val splitGapSeeThrough: Boolean = false,
+    /** What is in a split keyboard's centre gap: the board, or the app behind. See [SplitGap]. */
+    val splitGap: SplitGap = SplitGap.SOLID,
     /** How wide each half of a split keyboard is. See [SplitHalvesSettings]. */
     val splitHalves: SplitHalvesSettings = SplitHalvesSettings(),
     /** What docks the floating keyboard from its dock button. See [FloatingDockPress]. */
@@ -15171,6 +15201,7 @@ class SettingsRepository(private val context: Context) {
         private val SPLIT_ONLY_LARGE = booleanPreferencesKey("split_only_large_screens")
         private val SPLIT_SPACEBAR = booleanPreferencesKey("split_spacebar")
         private val SPLIT_GAP_SEE_THROUGH = booleanPreferencesKey("split_gap_see_through")
+        private val SPLIT_GAP_OVER_APP = booleanPreferencesKey("split_gap_over_app")
         private val SPLIT_LEFT_WIDTH = intPreferencesKey("split_left_width")
         private val SPLIT_RIGHT_WIDTH = intPreferencesKey("split_right_width")
         private val SPLIT_FLOAT_APART = booleanPreferencesKey("split_float_apart")
@@ -18708,7 +18739,7 @@ class SettingsRepository(private val context: Context) {
             splitOnlyOnLargeScreens = p[SPLIT_ONLY_LARGE]
                 ?: defaults.layoutBehavior.splitOnlyOnLargeScreens,
             splitSpacebar = p[SPLIT_SPACEBAR] ?: defaults.layoutBehavior.splitSpacebar,
-            splitGapSeeThrough = p[SPLIT_GAP_SEE_THROUGH] ?: defaults.layoutBehavior.splitGapSeeThrough,
+            splitGap = splitGap(p) ?: defaults.layoutBehavior.splitGap,
             splitHalves = SplitHalvesSettings(
                 cut = p[SPLIT_CUT]?.let { runCatching { SplitCut.valueOf(it) }.getOrNull() }
                     ?: defaults.layoutBehavior.splitHalves.cut,
@@ -27487,8 +27518,11 @@ class SettingsRepository(private val context: Context) {
     suspend fun setSplitSpacebar(value: Boolean) =
         editPrefs { it[SPLIT_SPACEBAR] = value }
 
-    suspend fun setSplitGapSeeThrough(value: Boolean) =
-        editPrefs { it[SPLIT_GAP_SEE_THROUGH] = value }
+    suspend fun setSplitGap(value: SplitGap) =
+        editPrefs {
+            it[SPLIT_GAP_SEE_THROUGH] = value != SplitGap.SOLID
+            it[SPLIT_GAP_OVER_APP] = value == SplitGap.OVER_APP
+        }
 
     suspend fun setSplitLeftWidth(value: Int) =
         editPrefs { it[SPLIT_LEFT_WIDTH] = value.coerceIn(SplitHalfWidthRange) }
@@ -27519,6 +27553,8 @@ class SettingsRepository(private val context: Context) {
             it[SPLIT_RIGHT_X] = place.rightX.coerceIn(0f, 1f)
             it[SPLIT_RIGHT_Y] = place.rightY.coerceIn(0f, 1f)
         }
+
+    private fun splitGap(p: Preferences): SplitGap? = SplitGap.of(p[SPLIT_GAP_SEE_THROUGH], p[SPLIT_GAP_OVER_APP])
 
     /** The stored places of the floating halves; null unless all four numbers are there. */
     private fun floatingHalvesPlace(p: Preferences): FloatingHalvesPlace? {

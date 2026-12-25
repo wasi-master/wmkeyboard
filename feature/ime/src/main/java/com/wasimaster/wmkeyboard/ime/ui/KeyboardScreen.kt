@@ -535,6 +535,7 @@ import com.wasimaster.wmkeyboard.core.settings.oneHandedModeFor
 import com.wasimaster.wmkeyboard.core.settings.pinnedBoardId
 import com.wasimaster.wmkeyboard.core.settings.floatingFor
 import com.wasimaster.wmkeyboard.core.settings.FloatingDockPress
+import com.wasimaster.wmkeyboard.core.settings.SplitGap
 import com.wasimaster.wmkeyboard.core.settings.FloatingHalvesPlace
 import com.wasimaster.wmkeyboard.core.settings.FloatingHandlePosition
 import com.wasimaster.wmkeyboard.core.settings.BoardCorner
@@ -2822,7 +2823,7 @@ private fun DockedKeyboardFrame(
     // A split board's centre gap as a hole the app shows through and is
     // tapped through (#1256). Not while resizing, on a television or in a
     // settings preview, where there is no app behind.
-    val gapSeeThrough = state.settings.layoutBehavior.splitGapSeeThrough && resize == null &&
+    val gapSeeThrough = state.settings.layoutBehavior.splitGap != SplitGap.SOLID && resize == null &&
         !state.television && !LocalKeyboardPreviewHost.current
     // The bar rows' holes reach down (or up) to the keys' over the board's
     // padding between them, so the column runs through unbroken.
@@ -2838,10 +2839,12 @@ private fun DockedKeyboardFrame(
     val gapHoles = remember(gapCutout) { Modifier.splitGapHoles(gapCutout) }
     SplitGapReporter(gapCutout)
     // Rows left out while the app above is short of room (#1551). Not while
-    // resizing, on a television or in a settings preview.
+    // resizing, on a television or in a settings preview, nor with a split
+    // board that lies over the app and so takes no room from it.
+    val overApp = gapSeeThrough && state.settings.splitKeyboard && state.settings.layoutBehavior.splitGap == SplitGap.OVER_APP
     val appRoom = rememberAppRoomTrim(
         state,
-        allowed = resize == null && !state.television && !LocalKeyboardPreviewHost.current,
+        allowed = resize == null && !state.television && !LocalKeyboardPreviewHost.current && !overApp,
     )
     val revealingBody: @Composable ColumnScope.(KeyboardUiState) -> Unit = { bodyState ->
         CompositionLocalProvider(
@@ -3679,7 +3682,7 @@ private fun FloatingKeyboardFrame(
     val behavior = state.settings.layoutBehavior
     val overApp = !state.television && !LocalKeyboardPreviewHost.current
     val halvesApart = overApp && state.settings.splitKeyboard && behavior.splitHalves.floatApart
-    val gapSeeThrough = halvesApart || (overApp && behavior.splitGapSeeThrough)
+    val gapSeeThrough = halvesApart || (overApp && behavior.splitGap != SplitGap.SOLID)
     val gapBridgePx = with(LocalDensity.current) { SplitGapBridge.toPx() }
     val view = LocalView.current
     val gapCutout = remember(gapSeeThrough, gapBridgePx, view) {
