@@ -77,6 +77,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -450,7 +451,8 @@ private fun PairingCard(kb: KbTheme, device: KdeDevice) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(device.pairDeadlineMs) {
         while (true) {
-            now = System.currentTimeMillis()
+            // On a frame, so it rests while the window is hidden.
+            withFrameNanos { now = System.currentTimeMillis() }
             delay(200)
         }
     }

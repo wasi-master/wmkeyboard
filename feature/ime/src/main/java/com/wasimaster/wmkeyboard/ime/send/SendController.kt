@@ -14,6 +14,7 @@ import com.wasimaster.wmkeyboard.ime.files.FilePicks
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdeEvent
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdePairCode
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdeSocketBinder
+import com.wasimaster.wmkeyboard.core.kdeconnect.KdeState
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdeTransferState
 import com.wasimaster.wmkeyboard.core.notify.NotificationIds
 import com.wasimaster.wmkeyboard.core.notify.NotificationKind
@@ -45,15 +46,18 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import java.io.File
 import java.io.FileInputStream
@@ -154,9 +158,19 @@ internal class SendController(
     private var noticeJob: Job? = null
     private var hubJob: Job? = null
     private var directJob: Job? = null
+    private var hideJob: Job? = null
+
+    /** Keeps the KDE Connect link for files still moving when Nearby was left. */
+    private var filesJob: Job? = null
 
     @Volatile private var cancelRequested = false
     private var open = false
+
+    /** False once the keyboard has been away for [HIDDEN_LINGER_MS]: Nearby has nobody looking at it. */
+    private var shown = true
+
+    /** The panel was opened and has not been closed through [onPanelClose] since. */
+    val isOpen: Boolean get() = open
     private var nextFileId = 1L
 
     /** The receiving conversation, kept between the metadata call and the download. */
@@ -193,6 +207,8 @@ internal class SendController(
 
     fun onPanelOpen() {
         open = true
+        hideJob?.cancel()
+        shown = true
         val s = host.settings
         _state.update {
             it.copy(
@@ -220,6 +236,7 @@ internal class SendController(
 
     fun onPanelClose() {
         open = false
+        hideJob?.cancel()
         endTextIfAny()
         pendingTransfer = null
         _state.update {
@@ -241,7 +258,12 @@ internal class SendController(
 
     /** Back from the file picker, a permission screen, or the scanner. */
     fun onKeyboardShown() {
+        hideJob?.cancel()
+        val wasAway = !shown
+        shown = true
         consumePicks()
+        // The panel the permission was asked from: the link it allows shows its code there.
+        if (!open && (pendingDirectHost || pendingBrowserHotspot) && host.hasNearbyPermission()) host.openPanel()
         if (pendingDirectHost && host.hasNearbyPermission()) {
             pendingDirectHost = false
             hostDirect()
@@ -251,10 +273,42 @@ internal class SendController(
             browserHotspot()
         }
         if (open) _state.update { it.copy(hasField = host.hasField(), fieldTakesImages = host.fieldAcceptsImages()) }
+        if (open && wasAway) syncHub()
     }
 
-    /** The keyboard window went away; the jobs carry on and report through the shade. */
-    fun onFinish() = Unit
+    /**
+     * The keyboard window went away; the jobs carry on and report through the
+     * shade. Nearby's discovery and servers stop a minute later, and come back
+     * with the keyboard: a hidden keyboard sends no [onPanelClose].
+     */
+    fun onFinish() {
+        if (!open || !shown) return
+        hideJob?.cancel()
+        hideJob = scope.launch {
+            delay(HIDDEN_LINGER_MS)
+            shown = false
+            syncHub()
+        }
+    }
+
+    /**
+     * The keyboard's service is ending, and [scope] with it, so nothing here
+     * could stop these later: a direct link left up, even for a file on it,
+     * would have no button anywhere that ends it.
+     */
+    fun onDestroy() {
+        open = false
+        hideJob?.cancel()
+        hubJob?.cancel()
+        if (peerHubDelegate.isInitialized()) peerHub.stop()
+        if (lanShare != null || browserOwnsHotspot) stopBrowser()
+        if (directHeld) {
+            directHeld = false
+            host.directLink().stop()
+            KdeConnectHub.engine?.socketBinder = null
+        }
+        KdeConnectHub.release(KdeConnectHub.Reason.NEARBY)
+    }
 
     /** Whether [url] is a link this keyboard made: its own copies raise no chip. */
     fun ownsLink(url: String): Boolean {
@@ -1113,11 +1167,22 @@ internal class SendController(
     private fun syncHub() {
         KdeConnectHub.attach(app)
         val s = _state.value
-        val wanted = (open && s.mode == SendMode.NEARBY && s.nearbyAvailable) || directHeld || outgoingActive()
-        peerHub.sync(open && s.mode == SendMode.NEARBY && s.nearbyAvailable, host.settings)
+        val looking = open && shown && s.mode == SendMode.NEARBY && s.nearbyAvailable
+        // Files on their way out keep the link by themselves ([KdeConnectHub.Reason.TRANSFER]); those coming in do not.
+        val leaving = !looking && !directHeld && hubJob?.isActive == true
+        if (leaving && filesJob?.isActive != true && KdeConnectHub.state.value.transferring()) {
+            filesJob = scope.launch {
+                KdeConnectHub.state.awaitFilesOver()
+                filesJob = null
+                syncHub()
+            }
+        }
+        val wanted = looking || directHeld || filesJob?.isActive == true
+        if (looking || peerHubDelegate.isInitialized()) peerHub.sync(looking, host.settings)
         KdeConnectHub.batch {
             if (wanted) KdeConnectHub.hold(KdeConnectHub.Reason.NEARBY) else KdeConnectHub.release(KdeConnectHub.Reason.NEARBY)
-            KdeConnectHub.setBrowsing(KdeConnectHub.Reason.NEARBY, wanted && open)
+            // With nothing paired only browsing runs the engine, and lets in the phone a direct link is for.
+            KdeConnectHub.setBrowsing(KdeConnectHub.Reason.NEARBY, looking || directHeld)
         }
         if (wanted && hubJob?.isActive != true) {
             hubJob = scope.launch { KdeConnectHub.events.collect(::onHubEvent) }
@@ -1125,10 +1190,6 @@ internal class SendController(
             hubJob?.cancel()
             hubJob = null
         }
-    }
-
-    private fun outgoingActive(): Boolean = KdeConnectHub.state.value.devices.any { d ->
-        d.transfers.any { it.outgoing && (it.state == KdeTransferState.WAITING || it.state == KdeTransferState.RUNNING) }
     }
 
     private fun onHubEvent(event: KdeEvent) {
@@ -1180,7 +1241,7 @@ internal class SendController(
 
     // ---- LocalSend and PairDrop --------------------------------------------
 
-    private val peerHub by lazy {
+    private val peerHubDelegate = lazy {
         PeerHub(
             app = app,
             scope = scope,
@@ -1193,6 +1254,16 @@ internal class SendController(
             scope.launch { hub.state.collect { peers -> _state.update { it.copy(peers = peers) } } }
         }
     }
+    private val peerHub by peerHubDelegate
+
+    /** Something is being sent or received, or another device can still reach this one for it. */
+    val transferring: Boolean
+        get() = uploadJob?.isActive == true || receiveJob?.isActive == true || lanShare != null || directHeld ||
+            (peerHubDelegate.isInitialized() && peerHub.transferring)
+
+    /** Files or a password picked for the next link, or a link the panel still shows. All of it in memory alone. */
+    val holdsWork: Boolean
+        get() = _state.value.run { !draft.isEmpty || draft.password.isNotEmpty() || link !is LinkStage.Compose }
 
     private fun sendToPeer(peerId: String) {
         val draft = _state.value.draft
@@ -1556,7 +1627,8 @@ internal class SendController(
         lanJob = null
         val share = lanShare
         lanShare = null
-        if (share != null) scope.launch(Dispatchers.IO) { share.stop() }
+        // Not on [scope], which may be ending with the service.
+        if (share != null) Thread({ runCatching { share.stop() } }, "wmkb-lanshare-close").apply { isDaemon = true }.start()
         if (browserOwnsHotspot) {
             browserOwnsHotspot = false
             host.directLink().stop()
@@ -1675,8 +1747,22 @@ internal class SendController(
         private const val ENGINE_WAIT_TICKS = 40
         private const val ENGINE_WAIT_TICK_MS = 100L
         private const val DIRECT_PAIR_TIMEOUT_MS = 45_000L
+        private const val HIDDEN_LINGER_MS = 60_000L
         private const val BROWSER_IDLE_MS = 10 * 60_000L
         private const val BROWSER_IDLE_CHECK_MS = 30_000L
         private const val BROWSER_TRANSFERS = 20
     }
 }
+
+internal fun KdeState.transferring(): Boolean = devices.any { d ->
+    d.transfers.any { it.state == KdeTransferState.RUNNING || (it.outgoing && it.state == KdeTransferState.WAITING) }
+}
+
+/** Returns once no file is moving and none has started for [FILES_SETTLE_MS]: the files of a batch are announced one at a time. */
+internal suspend fun Flow<KdeState>.awaitFilesOver() {
+    do {
+        first { !it.transferring() }
+    } while (withTimeoutOrNull(FILES_SETTLE_MS) { first { it.transferring() } } != null)
+}
+
+internal const val FILES_SETTLE_MS = 5_000L

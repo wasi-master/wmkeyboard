@@ -409,6 +409,14 @@ battery-saver toggle) and reads the exact level from the sticky battery intent
 when the keyboard comes on screen, which is the only moment the answer can
 matter.
 
+Low memory mode is a view of the same kind. `KeyboardSettings.underLowMemory()`
+turns off the context model and the larger next-word model, and on Android 12
+and later the full-height window. The service applies it after the direct-boot
+view and before `underPowerSaving()`, because it is a standing choice rather
+than one that comes and goes. Early unloading isn't part of the view:
+`PowerSavingSettings.unloadsModelsEarly` answers that for low memory mode and
+for power saving's **Loaded models** switch.
+
 ### Screen readers and the touch stream
 
 While an explore-by-touch service (TalkBack) runs, the accessibility

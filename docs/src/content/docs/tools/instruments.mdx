@@ -38,7 +38,7 @@ The toolbox tile mirrors the torch's real state. Flip the torch on from the syst
 
 ## Compass, with an optional qibla bearing
 
-**Compass** draws a live rose from the device's rotation-vector sensor, with a fixed needle at the top marking the way you're actually facing. The heading glides smoothly rather than jumping with every sensor sample. On a device with no orientation sensor at all, the panel says so instead of drawing an empty rose.
+**Compass** draws a live rose from the device's rotation-vector sensor, with a fixed needle at the top marking the way you're actually facing. The heading glides smoothly rather than jumping with every sensor sample. On a device with no orientation sensor at all, the panel says so instead of drawing an empty rose. The sensor is off while the keyboard is hidden.
 
 Turn on **Show the qibla** and a 🕋 marker rides the rose, pointing toward the Kaaba. The compass has no location field of its own. It reuses whatever location you've already saved in the [Weather](#weather) tool's settings, and without one saved the panel prints "Qibla needs a saved location. Save one in the settings of the weather tool." instead of a bearing, with a **Use my location** button under it that reads your position once and saves it as that location. Everything is calculated on-device from that saved latitude and longitude. The compass itself never touches the network.
 

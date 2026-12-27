@@ -201,6 +201,9 @@ class AiChatStore(private val storageFile: File?) {
 
     /** Conversations [save] leaves out; see [newConversation]. */
     private val ephemeralIds = HashSet<Long>()
+
+    /** The conversations as the file has them; see [hasUnsaved]. */
+    private var written: List<AiChatConversation> = emptyList()
     private val json = Json { ignoreUnknownKeys = true }
     private var nextId = 1L
     private var lastModelKeyValue = ""
@@ -394,6 +397,15 @@ class AiChatStore(private val storageFile: File?) {
     @Volatile
     var persist: Boolean = true
 
+    /**
+     * Whether a conversation with something in it would be gone with the
+     * process: one kept in memory alone, or one a save has not written yet or
+     * could not write.
+     */
+    @Synchronized
+    fun hasUnsaved(): Boolean =
+        conversations.filter { it.messages.isNotEmpty() } != written.filter { it.messages.isNotEmpty() }
+
     @Synchronized
     fun save() {
         val file = storageFile ?: return
@@ -401,16 +413,14 @@ class AiChatStore(private val storageFile: File?) {
         // "do not keep conversations" would leave every earlier one on disk.
         if (!persist) {
             runCatching { file.delete() }
+            written = emptyList()
             return
         }
+        val kept = conversations.filter { it.id !in ephemeralIds }
         runCatching {
             file.parentFile?.mkdirs()
-            file.writeText(
-                json.encodeToString(
-                    Snapshot(conversations.filter { it.id !in ephemeralIds }, lastModelKeyValue),
-                ),
-            )
-        }
+            file.writeText(json.encodeToString(Snapshot(kept, lastModelKeyValue)))
+        }.onSuccess { written = kept }
     }
 
     @Synchronized
@@ -418,11 +428,13 @@ class AiChatStore(private val storageFile: File?) {
         conversations.clear()
         ephemeralIds.clear()
         lastModelKeyValue = ""
+        written = emptyList()
         val file = storageFile ?: return
         if (file.exists()) {
             runCatching {
                 val snapshot = json.decodeFromString<Snapshot>(file.readText())
                 conversations.addAll(snapshot.conversations)
+                written = snapshot.conversations
                 lastModelKeyValue = snapshot.lastModelKey
             }
         }

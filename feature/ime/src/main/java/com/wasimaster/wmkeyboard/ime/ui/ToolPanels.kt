@@ -99,6 +99,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.wasimaster.wmkeyboard.core.addons.AddonType
 import com.wasimaster.wmkeyboard.core.emoji.EmojiFontShaping
 import com.wasimaster.wmkeyboard.core.emoji.EmojiShaper
@@ -296,8 +297,10 @@ internal fun CompassPanel(
     var azimuth by remember { mutableFloatStateOf(0f) }
     var hasReading by remember { mutableStateOf(false) }
 
-    DisposableEffect(sensor) {
-        if (sensor == null) return@DisposableEffect onDispose {}
+    // By the lifecycle, not the composition: a hidden keyboard keeps its open
+    // panel, and the sensor would go on running for nobody.
+    LifecycleStartEffect(sensor) {
+        if (sensor == null) return@LifecycleStartEffect onStopOrDispose {}
         val listener = object : SensorEventListener {
             private val rotation = FloatArray(9)
             private val orientation = FloatArray(3)
@@ -310,7 +313,7 @@ internal fun CompassPanel(
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
         sensorManager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
-        onDispose { sensorManager.unregisterListener(listener) }
+        onStopOrDispose { sensorManager.unregisterListener(listener) }
     }
 
     // Sensor events land at irregular ~20-60ms steps, which reads as jitter
@@ -326,8 +329,7 @@ internal fun CompassPanel(
             withFrameNanos { now ->
                 if (last != 0L) {
                     val dt = ((now - last) / 1_000_000_000f).coerceAtMost(0.1f)
-                    val diff = ((target - azimuth + 540f) % 360f) - 180f
-                    azimuth = (azimuth + diff * (1f - exp(-dt * 10f)) + 360f) % 360f
+                    azimuth = chaseHeading(azimuth, target, 1f - exp(-dt * 10f))
                 }
                 last = now
             }
@@ -548,8 +550,9 @@ internal fun LevelPanel(state: KeyboardUiState) {
     var gy by remember { mutableFloatStateOf(0f) }
     var gz by remember { mutableFloatStateOf(9.81f) }
 
-    DisposableEffect(sensor) {
-        if (sensor == null) return@DisposableEffect onDispose {}
+    // Off while the keyboard is hidden, as the compass's is.
+    LifecycleStartEffect(sensor) {
+        if (sensor == null) return@LifecycleStartEffect onStopOrDispose {}
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 rawX = event.values[0]
@@ -559,7 +562,7 @@ internal fun LevelPanel(state: KeyboardUiState) {
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
         sensorManager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
-        onDispose { sensorManager.unregisterListener(listener) }
+        onStopOrDispose { sensorManager.unregisterListener(listener) }
     }
 
     // Same trick as the compass: a per-frame, time-based low-pass instead of
@@ -573,9 +576,9 @@ internal fun LevelPanel(state: KeyboardUiState) {
                 if (last != 0L) {
                     val dt = ((now - last) / 1_000_000_000f).coerceAtMost(0.1f)
                     val k = 1f - exp(-dt * 8f)
-                    gx += (rawX - gx) * k
-                    gy += (rawY - gy) * k
-                    gz += (rawZ - gz) * k
+                    gx = chaseGravity(gx, rawX, k)
+                    gy = chaseGravity(gy, rawY, k)
+                    gz = chaseGravity(gz, rawZ, k)
                 }
                 last = now
             }

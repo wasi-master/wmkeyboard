@@ -24,10 +24,12 @@ import com.wasimaster.wmkeyboard.core.kdeconnect.KdeEngineConfig
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdeEvent
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdeMediaAction
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdePairCode
+import com.wasimaster.wmkeyboard.core.kdeconnect.KdePairState
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdePhoneMedia
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdeState
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdeTransfer
 import com.wasimaster.wmkeyboard.core.kdeconnect.KdeTransferState
+import com.wasimaster.wmkeyboard.core.kdeconnect.KdeTrustStore
 import com.wasimaster.wmkeyboard.core.media.MediaControlManager
 import com.wasimaster.wmkeyboard.core.media.MediaSnapshot
 import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
@@ -62,6 +64,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
@@ -140,6 +143,16 @@ object KdeConnectHub {
     private var settings = KdeConnectSettings()
     private val reasons = HashSet<Reason>()
     private val browsers = HashSet<Reason>()
+
+    /** The settings pages on screen, which share [Reason.SETTINGS]; see [pageShown]. */
+    private var pages = 0
+
+    /** Keeps [Reason.SETTINGS] for a pairing under way with no page up; see [releaseAfterPairing]. */
+    private var pairingGrace: Job? = null
+
+    /** The computer the last scanned code named, and until when its link may still be coming up. */
+    private var scannedId: String? = null
+    private var scannedUntilMs = 0L
     private var keyboardLeftAtMs = 0L
     private var lingerJob: Job? = null
 
@@ -148,6 +161,12 @@ object KdeConnectHub {
 
     private var collectors: List<Job> = emptyList()
     private var wired = false
+
+    /** What [setKeyboardShown] last said, for an engine made after it. */
+    private var typingAllowed = false
+
+    /** [nothingPaired]'s answer once it is yes: only an engine pairs, and with one made it is asked instead. */
+    private var foundNothingPaired = false
 
     /** Open [batch] calls; while above zero, [reconcile] only notes that it is owed. */
     private var batchDepth = 0
@@ -166,6 +185,13 @@ object KdeConnectHub {
 
     /** Sends still under way, each holding [Reason.TRANSFER] until it ends. Main thread only. */
     private var sendingBatches = 0
+
+    /** On the network for a paired computer, or looking for one. Main thread, like the next. */
+    val linkUp: Boolean get() = wired
+
+    /** A file is on its way to or from a computer. */
+    val transferring: Boolean
+        get() = Reason.TRANSFER in reasons || (wired && state.value.devices.any { device -> device.transfers.any { it.isActive() } })
 
     /** Whether the keyboard is on screen: decides between showing something in the panel and posting a notification. */
     private val keyboardUp: Boolean get() = Reason.KEYBOARD in reasons
@@ -238,6 +264,7 @@ object KdeConnectHub {
         if (reasons.add(reason)) {
             if (reason == Reason.KEYBOARD) {
                 lingerJob?.cancel()
+                lingerJob = null
                 // A link that has been silent since the keyboard last went
                 // away may be dead without either end knowing yet.
                 engine?.probe()
@@ -252,12 +279,27 @@ object KdeConnectHub {
         if (reason == Reason.KEYBOARD) {
             keyboardLeftAtMs = System.currentTimeMillis()
             lingerJob?.cancel()
-            lingerJob = main.launch {
-                delay(KEYBOARD_LINGER_MS + 250)
-                reconcile()
-            }
+            lingerJob = null
         }
         reconcile()
+    }
+
+    /** Looks again when the linger is over. Only for an engine [reconcile] runs: without one there is nothing to stop. */
+    private fun armLinger() {
+        if (Reason.KEYBOARD in reasons || lingerJob != null) return
+        val left = (keyboardLeftAtMs + KEYBOARD_LINGER_MS - System.currentTimeMillis()).coerceAtMost(KEYBOARD_LINGER_MS)
+        if (left <= 0) return
+        lingerJob = main.launch {
+            delay(left + 250)
+            lingerJob = null
+            reconcile()
+        }
+    }
+
+    /** Whether a computer may type now, which outlives the engine being made or not. */
+    fun setKeyboardShown(shown: Boolean) {
+        typingAllowed = shown
+        engine?.setKeyboardShown(shown)
     }
 
     /** [who] is showing (or no longer showing) a list of nearby devices. */
@@ -266,30 +308,86 @@ object KdeConnectHub {
         if (changed) reconcile()
     }
 
+    /**
+     * A settings page listing the devices came on screen: holds
+     * [Reason.SETTINGS] and browses until as many [pageHidden]. Counted,
+     * because a page is up before the one it replaces has gone, whose release
+     * would otherwise drop the hold under it.
+     */
+    fun pageShown() {
+        pages++
+        pairingGrace?.cancel()
+        batch {
+            hold(Reason.SETTINGS)
+            setBrowsing(Reason.SETTINGS, true)
+        }
+    }
+
+    /**
+     * The page of an earlier [pageShown] was left, or the app was. A pairing
+     * waiting for its answer keeps the link until it is over, so a look at
+     * another app meanwhile does not cut it.
+     */
+    fun pageHidden() {
+        pages = (pages - 1).coerceAtLeast(0)
+        if (pages == 0) releaseAfterPairing()
+    }
+
+    /** Lets go of [Reason.SETTINGS], at once unless a scanned code or a pairing is still on its way. */
+    private fun releaseAfterPairing() {
+        pairingGrace?.cancel()
+        val linkMs = (scannedUntilMs - System.currentTimeMillis()).coerceAtMost(CODE_LINK_MS)
+        pairingGrace = main.launch {
+            awaitPairingOver(state, scannedId, linkMs)
+            release(Reason.SETTINGS)
+        }
+    }
+
     /** True once a computer has been paired; false before the first unlock, when that cannot be known. */
-    fun hasPairedDevices(): Boolean = engineOrNull()?.hasPairedDevices() == true
+    fun hasPairedDevices(): Boolean = !nothingPaired() && engineOrNull()?.hasPairedDevices() == true
 
     /** Every paired device as stored, without bringing the engine onto the network; empty before the first unlock. */
     fun pairedDevices(): List<com.wasimaster.wmkeyboard.core.kdeconnect.KdeDevice> =
-        engineOrNull()?.pairedDevices().orEmpty()
+        if (nothingPaired()) emptyList() else engineOrNull()?.pairedDevices().orEmpty()
+
+    /**
+     * True when no engine is made and the paired devices' file holds none: an
+     * engine then has nobody to talk to until the user looks for a device, so
+     * none is made for it. False before the first unlock, when the file cannot be read.
+     */
+    private fun nothingPaired(): Boolean {
+        if (engine != null) return false
+        if (foundNothingPaired) return true
+        val context = app ?: return false
+        if (!DirectBoot.isUserUnlocked(context)) return false
+        foundNothingPaired = File(File(context.filesDir, DIR), KdeTrustStore.FILE).length() <= EMPTY_LIST_BYTES
+        return foundNothingPaired
+    }
 
     /**
      * Pairs with the computer whose pairing code was scanned
      * (`wmkeyboard://pair?...`): dials it directly and pairs without a prompt
-     * on the computer. Hold [Reason.SETTINGS] while it runs; the engine comes
-     * up for it even with nothing paired yet. False for a link that is not a
-     * pairing code, or when the engine cannot run.
+     * on the computer. Holds [Reason.SETTINGS] while it runs, and with no
+     * settings page up (the keyboard's scanner) lets go when it is over; the
+     * engine comes up for it even with nothing paired yet. False for a link
+     * that is not a pairing code, or when the engine cannot run.
      */
     fun pairByCode(link: String): Boolean {
         val code = KdePairCode.parse(link) ?: return false
+        scannedId = code.deviceId
+        scannedUntilMs = System.currentTimeMillis() + CODE_LINK_MS
         reasons += Reason.SETTINGS
         browsers += Reason.SETTINGS
         reconcile()
-        val current = engineOrNull() ?: return false
-        main.launch(worker) {
-            if (current.start()) current.pairByCode(code)
+        val current = engineOrNull()
+        if (current != null) {
+            main.launch(worker) {
+                if (current.start()) current.pairByCode(code)
+            }
         }
-        return true
+        // After the start above, so a stop it leads to comes second on [worker].
+        if (pages == 0) releaseAfterPairing()
+        return current != null
     }
 
     /** Announce now. The keyboard just came up, the network changed, Refresh was pressed. */
@@ -431,13 +529,7 @@ object KdeConnectHub {
         if (!settings.enabled || !DirectBoot.isUserUnlocked(context)) return false
         // Every KDE Connect socket needs the internet permission, LAN or not (#292).
         if (!InternetPermission.granted) return false
-        if (reasons.any {
-                it == Reason.PANEL || it == Reason.SETTINGS || it == Reason.SHARE || it == Reason.NEARBY ||
-                    it == Reason.SYNC || it == Reason.TRANSFER
-            }
-        ) {
-            return true
-        }
+        if (askedFor()) return true
         val lingering = System.currentTimeMillis() - keyboardLeftAtMs < KEYBOARD_LINGER_MS
         return when (settings.lifetime) {
             KdeLinkLifetime.PANEL -> false
@@ -445,6 +537,12 @@ object KdeConnectHub {
             KdeLinkLifetime.ALWAYS -> Reason.SERVICE in reasons || Reason.KEYBOARD in reasons ||
                 Reason.FIELD in reasons || lingering
         }
+    }
+
+    /** One of the reasons that are always enough is held. */
+    private fun askedFor(): Boolean = reasons.any {
+        it == Reason.PANEL || it == Reason.SETTINGS || it == Reason.SHARE || it == Reason.NEARBY ||
+            it == Reason.SYNC || it == Reason.TRANSFER
     }
 
     private fun engineOrNull(): KdeConnectEngine? {
@@ -485,24 +583,39 @@ object KdeConnectHub {
         val context = app ?: return
         val browsing = browsers.isNotEmpty()
         if (!wanted()) {
-            val current = engine ?: return
-            unwire(context)
-            main.launch(worker) { current.stop() }
+            stopEngine(context)
+            return
+        }
+        // The keyboard is up on a phone that never paired anything, as most are.
+        if (!browsing && !askedFor() && nothingPaired()) {
+            syncShareAlias(context, false)
             return
         }
         val current = engineOrNull() ?: return
         current.configure(settings.toConfig(context))
+        // After the settings, which can say no to typing: an engine just made has not heard it yet.
+        current.setKeyboardShown(typingAllowed)
         val run = browsing || current.hasPairedDevices()
-        if (run) wire(context) else unwire(context)
-        main.launch(worker) {
-            if (run) {
-                if (current.start()) current.setDiscovering(browsing)
-            } else {
-                current.stop()
-            }
+        if (run) {
+            wire(context)
+            main.launch(worker) { if (current.start()) current.setDiscovering(browsing) }
+            armLinger()
+        } else {
+            stopEngine(context)
         }
         syncShareAlias(context, current.hasPairedDevices())
         syncPhoneMedia(context)
+    }
+
+    /**
+     * Takes the engine off the network. [wired] is asked as well as the engine
+     * itself, which only starts on [worker] and may still be about to.
+     */
+    private fun stopEngine(context: Context) {
+        val current = engine ?: return
+        if (!wired && !current.isRunning) return
+        unwire(context)
+        main.launch(worker) { current.stop() }
     }
 
     // ---- the Android things an engine on the network needs around it ----
@@ -895,8 +1008,14 @@ object KdeConnectHub {
 
     const val DIR = "kdeconnect"
     const val KEYBOARD_LINGER_MS = 60_000L
+
+    /** `[]`, what the store writes when the last device is unpaired. */
+    private const val EMPTY_LIST_BYTES = 2L
     private const val LOW_BATTERY = 15
     private const val PAIR_NOTIFICATION_MS = 25_000L
+
+    /** As long as one dial may take to connect and shake hands (10 s each). */
+    private const val CODE_LINK_MS = 20_000L
     private const val SEND_STALL_MS = 120_000L
     const val ACTION_ACCEPT = "com.wasimaster.wmkeyboard.kdeconnect.ACCEPT"
     const val ACTION_REJECT = "com.wasimaster.wmkeyboard.kdeconnect.REJECT"
@@ -915,6 +1034,24 @@ object KdeConnectHub {
     /** How much of the line typed on the computer is kept for diffing; only its tail ever changes. */
     const val LINE_MAX = 2_000
 }
+
+/** Longer than either side of a pairing waits (30 s), so the pairing ends it and not this. */
+private const val PAIRING_GRACE_MS = 40_000L
+
+/**
+ * Returns once no pairing is under way. The computer [scannedId] names, whose
+ * code was scanned, first gets [linkMs] to come within reach and be asked. Both
+ * waits are bounded: a computer that never answers must not hold the network.
+ */
+internal suspend fun awaitPairingOver(state: StateFlow<KdeState>, scannedId: String?, linkMs: Long) {
+    if (scannedId != null) {
+        withTimeoutOrNull(linkMs) { state.first { s -> s.pairing() || s.connected.any { it.id == scannedId } } }
+    }
+    withTimeoutOrNull(PAIRING_GRACE_MS) { state.first { !it.pairing() } }
+}
+
+private fun KdeState.pairing(): Boolean =
+    devices.any { it.pairState == KdePairState.REQUESTED || it.pairState == KdePairState.REQUESTED_BY_PEER }
 
 /** Answers the Accept / Reject buttons on a pair-request notification, and Resume on a clipboard pause. Not exported. */
 class KdeActionReceiver : BroadcastReceiver() {

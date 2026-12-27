@@ -251,6 +251,10 @@ object AiChatController {
         File(context.applicationContext.filesDir, AiChatStore.FILE_PATH),
     ).also { storeInstance = it }
 
+    /** Whether a chat would be gone with the process; no, without reading the store, when nobody opened it. */
+    @Synchronized
+    fun hasUnsavedChats(): Boolean = storeInstance?.hasUnsaved() == true
+
     /**
      * Points the store at the user's "keep conversations" answer.
      *

@@ -280,7 +280,7 @@ private val AppRoomMargin = 24.dp
  * screen's edge. The same reading as [rememberImeWindowMaxHeightPx].
  */
 @SuppressLint("DiscouragedApi", "InternalInsetResource")
-private fun screenSpanPx(context: Context): IntArray = runCatching {
+internal fun screenSpanPx(context: Context): IntArray = runCatching {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         val metrics = context.getSystemService(WindowManager::class.java).currentWindowMetrics
         val top = metrics.windowInsets.getInsetsIgnoringVisibility(

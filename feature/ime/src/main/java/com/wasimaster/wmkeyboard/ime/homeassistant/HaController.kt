@@ -91,6 +91,9 @@ internal class HaController(
     private val format = HaStateFormat(HaResourceWords(app), Locale.getDefault())
 
     private var watch: List<Job> = emptyList()
+
+    /** The panel was opened and not closed since: the house's changes are being drawn. */
+    val watching: Boolean get() = watch.isNotEmpty()
     private var discovery: HaAndroidMdns? = null
 
     /** What each tapped tile claims until the server confirms it, by entity id. */
@@ -157,6 +160,10 @@ internal class HaController(
 
     fun onPanelClose() {
         endTextIfAny()
+        // Nobody sees the tiles change: the next open reads everything again.
+        watch.forEach { it.cancel() }
+        watch = emptyList()
+        fresh = null
         discovery?.stop()
         discovery = null
         _state.update { it.copy(expanded = null, searchOpen = false, search = "", assist = it.assist.copy(open = false, pending = false), snapshot = null) }

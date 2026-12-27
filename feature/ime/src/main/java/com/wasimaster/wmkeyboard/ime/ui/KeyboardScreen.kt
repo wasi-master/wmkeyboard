@@ -333,7 +333,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.semantics.text
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -5148,10 +5147,10 @@ private fun TopBar(
     }
     // One layout cache for every word and emoji the strip draws, kept for as
     // long as the bar is up: see [CachedTextLine].
-    val stripMeasurer = rememberTextMeasurer(cacheSize = StripTextCacheSize)
+    val stripTexts = rememberKeyboardTextCache(StripTextCacheSize)
     CompositionLocalProvider(
         LocalLayoutDirection provides stripDirection,
-        LocalStripTextMeasurer provides stripMeasurer,
+        LocalStripTextCache provides stripTexts,
     ) {
     // The bar's size is fixed by this box rather than by the row itself. The
     // row's children change as you type — the strip and the toolbar trade
@@ -5711,7 +5710,7 @@ private fun RowScope.StripChipsAndWords(atEnd: Boolean, content: @Composable Row
 }
 
 /** The strip's shared text layouts; see [CachedTextLine]. */
-private val LocalStripTextMeasurer = staticCompositionLocalOf<TextMeasurer?> { null }
+private val LocalStripTextCache = staticCompositionLocalOf<KeyboardTextCache?> { null }
 
 /**
  * How many laid-out words the strip keeps. Typing a word cycles through a few
@@ -5720,12 +5719,15 @@ private val LocalStripTextMeasurer = staticCompositionLocalOf<TextMeasurer?> { n
  */
 private const val StripTextCacheSize = 96
 
+/** And a line drawn with no strip or bubble around it: a word and its last few. */
+private const val LoneTextCacheSize = 8
+
 /** Label layouts the key bubbles keep: every key on a layer, with room for shift. */
 private const val BubbleLabelCacheSize = 128
 
 /**
  * One line of the strip's text: a word or an emoji candidate, laid out through
- * [LocalStripTextMeasurer]'s cache and drawn directly.
+ * [LocalStripTextCache] and drawn directly.
  *
  * A `Text` builds its layout afresh whenever it is composed with a new string,
  * and the strip composes new strings on every keystroke. Each layout is a
@@ -5744,7 +5746,7 @@ internal fun CachedTextLine(
     modifier: Modifier = Modifier,
     // The cache to lay out through, for a caller outside the strip; the
     // strip's own by default.
-    cache: TextMeasurer? = null,
+    cache: KeyboardTextCache? = null,
     // The strip's cross-fade, for a line whose text gives way to other text;
     // null swaps it at once.
     fade: StripWordFade? = null,
@@ -5752,7 +5754,7 @@ internal fun CachedTextLine(
     // that fits, it is the layout to draw, and nothing is laid out again.
     natural: Boolean = false,
 ) {
-    val measurer = cache ?: LocalStripTextMeasurer.current ?: rememberTextMeasurer()
+    val texts = cache ?: LocalStripTextCache.current ?: rememberKeyboardTextCache(LoneTextCacheSize)
     // The composition's density, not the layout scope's: the cache compares
     // density by equality, and every node's scope is an object of its own, so
     // passing the scope made every lookup a miss.
@@ -5767,6 +5769,8 @@ internal fun CachedTextLine(
         modifier
             .semantics { this.text = text }
             .layout { measurable, constraints ->
+                // Asked for here and not in the composition, which outlives it: see [KeyboardTextCache].
+                val measurer = texts.measurer
                 fun measured(style: TextStyle) = measurer.measure(
                     text = text,
                     style = style,
@@ -7506,7 +7510,7 @@ internal fun RowScope.LatinSuggestionChips(
             // and out as they leave (see [stripContentAlpha]).
             .graphicsLayer { this.alpha = alpha() },
     ) {
-        val measurer = LocalStripTextMeasurer.current ?: rememberTextMeasurer()
+        val texts = LocalStripTextCache.current ?: rememberKeyboardTextCache(LoneTextCacheSize)
         val density = LocalDensity.current
         // In the strip's own face when its font axes were tuned apart.
         val baseStyle = LocalTextStyle.current.inRoleFont(LocalBoardFonts.current.strip)
@@ -7531,7 +7535,7 @@ internal fun RowScope.LatinSuggestionChips(
         // Every width below is asked for in the style the word is drawn in, so
         // that each word is laid out once (see StripText.kt).
         val direction = LocalLayoutDirection.current
-        val ruler = StripWordRuler(measurer, density, direction, baseStyle.onLargeLine(largeLines?.best), baseSize, otherSize)
+        val ruler = StripWordRuler(texts, density, direction, baseStyle.onLargeLine(largeLines?.best), baseSize, otherSize)
         val boldWord = primaryWord ?: candidates.firstOrNull()
         // Short words make room for more of them (#970). Kept in place too
         // when the best word holds the first slot (#1154): the added slots go
@@ -7855,7 +7859,7 @@ internal fun RowScope.LatinSuggestionChips(
                     // Natural width: nothing to fit, the row scrolls instead.
                     SuggestionTextFit(1f, 1f)
                 } else remember(label, family, weight, wordWidth, slotSize, baseStyle, fitting, line?.plainShare) {
-                    val measured = measurer
+                    val measured = texts.measurer
                         .naturalLine(label, stripWordStyle(lineStyle, slotSize, family, weight), density, direction)
                         .size.width
                     fitSuggestionText(
@@ -19621,7 +19625,7 @@ private fun KeyboardBody(
                 PanelMode.SYMBOLS -> {
                     // Category selection lives up here so the header chips
                     // and the grid share it.
-                    val recents = state.settings.symbolRecents
+                    val recents = state.symbolRecents
                     // Tracked by id, never by the drawn name: the chips resolve
                     // their own wording, and a translated name would not match.
                     var symbolCategory by rememberSaveable(recents.isNotEmpty()) {
@@ -23310,7 +23314,7 @@ internal fun KeyPreviewOverlay(
         }
     }
     // The bubbles' label layouts, kept across presses; see [KeyPreviewBubble].
-    val labelCache = rememberTextMeasurer(cacheSize = BubbleLabelCacheSize)
+    val labelCache = rememberKeyboardTextCache(BubbleLabelCacheSize)
     // A few bubbles composed once and reused press after press; see [BubblePool].
     val pool = remember { BubblePool<KeyPreview>() }
     val spill = pool.assign(bubbles) { it.token }
@@ -23437,7 +23441,7 @@ private fun KeyPreviewBubble(
     popup: KeyPopupSettings,
     onKeyStyle: Boolean,
     heightPx: Int,
-    labelCache: TextMeasurer,
+    labelCache: KeyboardTextCache,
 ) {
     val kb = LocalKbTheme.current
     val density = LocalDensity.current
@@ -23459,7 +23463,7 @@ private fun KeyPreviewBubble(
         // Through the bubbles' cache, at the composition's density as
         // [CachedTextLine] reads it, so the press after the first is a hit.
         val measured = remember(reference, labelStyle, density) {
-            labelCache.measure(reference, labelStyle, maxLines = 1, softWrap = false, density = density).size.width
+            labelCache.measurer.measure(reference, labelStyle, maxLines = 1, softWrap = false, density = density).size.width
         }
         with(density) { measured.toDp() } * minOf(widthScale, 1f)
     } else {
@@ -23529,7 +23533,7 @@ private fun KeyPreviewIcon(
     onKeyStyle: Boolean,
     labelStyle: TextStyle,
     color: Color,
-    labelCache: TextMeasurer,
+    labelCache: KeyboardTextCache,
 ) {
     val iconSize = with(LocalDensity.current) { labelStyle.fontSize.toDp() } * PreviewIconScale
     Row(

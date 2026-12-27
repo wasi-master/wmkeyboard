@@ -29,29 +29,36 @@ object PhoneGpu {
             Build.HARDWARE.equals("qcom", ignoreCase = true)
     }
 
-    /** The Vulkan version the system reports, or 0 until [attach] ran or where it reports none. */
+    /** What the system reports for Vulkan, each version asked for once, when a GPU build is first considered. */
+    private class Vulkan(private val context: Context) {
+        val has12 by lazy { reports(VULKAN_1_2) }
+        val has11 by lazy { reports(VULKAN_1_1) }
+
+        /** True for [version] or anything newer. */
+        private fun reports(version: Int): Boolean = runCatching {
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION, version)
+        }.getOrDefault(false)
+    }
+
     @Volatile
-    private var vulkanVersion = 0
+    private var reported: Vulkan? = null
 
     /**
-     * Reads the Vulkan version the system advertises. Called once per process
-     * from `Application.onCreate`; until then [vulkan] is false, so no Vulkan
-     * build is offered before the phone has said it can run one.
+     * Called once per process from `Application.onCreate`, and asks the system
+     * nothing yet: that runs on the main thread, and most starts never need
+     * the answer. Until then [vulkan] is false, so no Vulkan build is offered
+     * before the phone has said it can run one.
      */
     fun attach(context: Context) {
-        vulkanVersion = runCatching {
-            context.packageManager.systemAvailableFeatures
-                .firstOrNull { it.name == PackageManager.FEATURE_VULKAN_HARDWARE_VERSION }
-                ?.version ?: 0
-        }.getOrDefault(0)
+        reported = Vulkan(context.applicationContext ?: context)
     }
 
     /**
      * A GPU other than an Adreno whose driver speaks Vulkan 1.2, the version
      * ggml's Vulkan backend needs: the phones the Vulkan builds are for.
      */
-    val vulkan: Boolean get() = !adreno && vulkanVersion >= VULKAN_1_2
+    val vulkan: Boolean get() = !adreno && reported?.has12 == true
 
     /** Any GPU, Adreno included, whose driver speaks Vulkan 1.1: ExecuTorch's Vulkan backend. */
-    val vulkan11: Boolean get() = vulkanVersion >= VULKAN_1_1
+    val vulkan11: Boolean get() = reported?.has11 == true
 }

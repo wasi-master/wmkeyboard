@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import coil3.compose.AsyncImage
 import com.wasimaster.wmkeyboard.core.files.DocFiles
 import com.wasimaster.wmkeyboard.core.files.FileEntry
@@ -111,12 +113,33 @@ private class VideoPlayer {
         val to = (fraction.coerceIn(0f, 1f) * duration).toInt()
         position = to
         started = true
-        runCatching {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                p.seekTo(to.toLong(), MediaPlayer.SEEK_CLOSEST)
-            } else {
-                p.seekTo(to)
-            }
+        runCatching { p.showAt(to) }
+    }
+
+    /** Pauses it where it is, as the window it plays in has gone. */
+    fun rest() {
+        val p = player ?: return
+        if (!playing) return
+        runCatching { p.pause() }
+        playing = false
+    }
+
+    /**
+     * Back in view. A paused film stays paused, but Android may have dropped
+     * its picture with the window, and it draws no other: a seek to where it
+     * stands draws it again. Before it has started the poster covers it.
+     */
+    fun redraw() {
+        val p = player ?: return
+        if (!ready || playing || !started) return
+        runCatching { p.showAt(p.currentPosition) }
+    }
+
+    private fun MediaPlayer.showAt(ms: Int) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            seekTo(ms.toLong(), MediaPlayer.SEEK_CLOSEST)
+        } else {
+            seekTo(ms)
         }
     }
 
@@ -201,6 +224,11 @@ internal fun VideoBody(entry: FileEntry, onBare: (Boolean) -> Unit = {}) {
             video.release()
         }
     }
+
+    // A hidden keyboard keeps the preview open, and the film loops: left
+    // alone it would play to nobody until the keyboard is next opened.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { video.rest() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { video.redraw() }
 
     // The clock while it plays; the controls fade after a few quiet seconds.
     LaunchedEffect(video.playing) {

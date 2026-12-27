@@ -55,6 +55,7 @@ class BackgroundTasksTest {
         )
         await(running)
         assertTrue(BackgroundTasks.isRunning("waiting"))
+        assertTrue(BackgroundTasks.anyRunning)
         BackgroundTasks.cancel("waiting")
         awaitGone("waiting")
         await(released)

@@ -84,6 +84,9 @@ import com.wasimaster.wmkeyboard.ime.ui.chipShape
 import com.wasimaster.wmkeyboard.ime.ui.focusRing
 import com.wasimaster.wmkeyboard.ime.ui.frostGlass
 import com.wasimaster.wmkeyboard.ime.ui.swipeTabs
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -441,14 +444,21 @@ private val TAB_PEEK = 24.dp
  * period, so a seconds hand ticks on the second rather than drifting across
  * it. Read it where the digits are drawn and nowhere wider, so a tick
  * redraws the digits and not the tab around them.
+ *
+ * It runs only while the window is shown, and reads the time at once each time
+ * it is shown again. A wait carried over a hide would not have counted the
+ * phone's sleep, and the old time would have stood until it ran out.
  */
 @Composable
 internal fun rememberNowState(periodMs: Long = 1000L): State<Long> {
     val now = remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(periodMs) {
-        while (true) {
-            now.longValue = System.currentTimeMillis()
-            delay((periodMs - now.longValue % periodMs).coerceAtLeast(16))
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(periodMs, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                now.longValue = System.currentTimeMillis()
+                delay((periodMs - now.longValue % periodMs).coerceAtLeast(16))
+            }
         }
     }
     return now

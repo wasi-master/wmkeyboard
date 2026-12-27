@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.ime
 
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
@@ -7,6 +8,8 @@ import android.view.inputmethod.ExtractedText
 import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputConnectionWrapper
+import android.view.inputmethod.SurroundingText
+import androidx.annotation.RequiresApi
 
 /**
  * Every call the keyboard makes into the field, written to logcat, for
@@ -75,6 +78,12 @@ internal class TracingInputConnection(val base: InputConnection) : InputConnecti
 
     override fun getTextAfterCursor(n: Int, flags: Int): CharSequence? =
         super.getTextAfterCursor(n, flags).also { Log.v(TAG, "getTextAfterCursor $n -> ${it?.length}") }
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    override fun getSurroundingText(beforeLength: Int, afterLength: Int, flags: Int): SurroundingText? =
+        super.getSurroundingText(beforeLength, afterLength, flags).also {
+            Log.v(TAG, "getSurroundingText $beforeLength,$afterLength -> ${it?.text?.length} at ${it?.offset}")
+        }
 
     override fun getSelectedText(flags: Int): CharSequence? =
         super.getSelectedText(flags).also { Log.v(TAG, "getSelectedText -> ${it?.length}") }

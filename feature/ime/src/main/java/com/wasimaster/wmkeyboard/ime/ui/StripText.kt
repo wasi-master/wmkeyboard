@@ -50,7 +50,7 @@ internal fun TextMeasurer.naturalLine(
 
 /** Measures the strip's words in the styles they are drawn in: [bold] for the primary, [plain] for the rest. */
 internal class StripWordRuler(
-    private val measurer: TextMeasurer,
+    private val cache: KeyboardTextCache,
     private val density: Density,
     private val direction: LayoutDirection,
     private val base: TextStyle,
@@ -65,7 +65,8 @@ internal class StripWordRuler(
     fun widthDp(text: String, primary: Boolean): Float {
         if (text.isEmpty()) return 0f
         val style = stripWordStyle(base, if (primary) bold else plain, null, stripWordWeight(primary))
-        return measurer.naturalLine(AnnotatedString(text), style, density, direction).size.width / density.density + SLACK_DP
+        val line = cache.measurer.naturalLine(AnnotatedString(text), style, density, direction)
+        return line.size.width / density.density + SLACK_DP
     }
 
     private companion object {

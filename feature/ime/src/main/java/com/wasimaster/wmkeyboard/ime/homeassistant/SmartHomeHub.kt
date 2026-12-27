@@ -134,6 +134,9 @@ object SmartHomeHub {
     private var prefs = HomeAssistantSettings()
     private var accounts: List<HomeAccount> = emptyList()
     private val reasons = HashSet<Reason>()
+
+    /** The settings pages on screen, which share [Reason.SETTINGS]; see [pageShown]. */
+    private var pages = 0
     private var keyboardLeftAtMs = 0L
     private var lingerJob: Job? = null
     private var batchDepth = 0
@@ -306,6 +309,23 @@ object SmartHomeHub {
             }
         }
         reconcile()
+    }
+
+    /**
+     * A settings page that shows the homes came on screen: holds
+     * [Reason.SETTINGS] until as many [pageHidden]. Counted, because a page
+     * opened from another is up before that one has gone, whose release would
+     * otherwise drop the hold under it.
+     */
+    fun pageShown() {
+        pages++
+        hold(Reason.SETTINGS)
+    }
+
+    /** The page of an earlier [pageShown] was left, or the app was. */
+    fun pageHidden() {
+        pages = (pages - 1).coerceAtLeast(0)
+        if (pages == 0) release(Reason.SETTINGS)
     }
 
     fun setHeld(reason: Reason, on: Boolean) = if (on) hold(reason) else release(reason)

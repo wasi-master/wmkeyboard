@@ -196,6 +196,7 @@ import com.wasimaster.wmkeyboard.core.tools.TypingStatsMath
 import com.wasimaster.wmkeyboard.ime.ui.KeyboardArrivals
 import com.wasimaster.wmkeyboard.ime.ui.LiveWpmReadout
 import com.wasimaster.wmkeyboard.ime.ui.rtlMirrored
+import com.wasimaster.wmkeyboard.core.script.ComposerType
 import com.wasimaster.wmkeyboard.core.script.TextDirection
 import com.wasimaster.wmkeyboard.core.tools.ContactPhones
 import com.wasimaster.wmkeyboard.core.emoji.EmojiDefaultFace
@@ -209,6 +210,7 @@ import com.wasimaster.wmkeyboard.core.emoji.EmojiKeywordPacks
 import com.wasimaster.wmkeyboard.core.emoji.EmojiFontShaping
 import com.wasimaster.wmkeyboard.core.emoji.EmojiRenderCheck
 import com.wasimaster.wmkeyboard.core.emoji.EmojiSearch
+import com.wasimaster.wmkeyboard.core.emoji.PackedEmojiCatalog
 import com.wasimaster.wmkeyboard.core.emoji.UnicodeNames
 import com.wasimaster.wmkeyboard.core.emoji.EmojiShortcodes
 import com.wasimaster.wmkeyboard.core.emoji.EmojiSuggester
@@ -370,6 +372,7 @@ import com.wasimaster.wmkeyboard.core.prediction.WordSource
 import com.wasimaster.wmkeyboard.core.prediction.WordSpellings
 import com.wasimaster.wmkeyboard.core.settings.EmojiFontChoice
 import com.wasimaster.wmkeyboard.core.settings.EmojiInsertMode
+import com.wasimaster.wmkeyboard.core.settings.EmojiSettings
 import com.wasimaster.wmkeyboard.core.accessibility.KeyboardPassthrough
 import com.wasimaster.wmkeyboard.core.accessibility.ScreenContextService
 import com.wasimaster.wmkeyboard.core.accessibility.SystemButtonsService
@@ -465,18 +468,21 @@ import com.wasimaster.wmkeyboard.core.settings.restrictedToDirectBoot
 import com.wasimaster.wmkeyboard.core.settings.withoutModes
 import com.wasimaster.wmkeyboard.core.settings.PowerSavingSettings
 import com.wasimaster.wmkeyboard.core.settings.SystemMotion
+import com.wasimaster.wmkeyboard.core.settings.underLowMemory
 import com.wasimaster.wmkeyboard.core.settings.underPowerSaving
+import com.wasimaster.wmkeyboard.core.settings.unloadsModelsEarly
 import com.wasimaster.wmkeyboard.core.settings.idleReleaseMs
 import com.wasimaster.wmkeyboard.core.settings.modelKeepMs
 import com.wasimaster.wmkeyboard.ime.resources.ResidentModels
 import com.wasimaster.wmkeyboard.core.debug.FieldDebugInfo
 import com.wasimaster.wmkeyboard.core.debug.KeyboardDebugSnapshot
+import com.wasimaster.wmkeyboard.core.settings.withSymbolRecents
 import com.wasimaster.wmkeyboard.core.settings.withSystemMotion
 import com.wasimaster.wmkeyboard.core.settings.DataSaverSettings
 import com.wasimaster.wmkeyboard.core.settings.DataSaverStatus
 import com.wasimaster.wmkeyboard.core.settings.DeviceClass
 import com.wasimaster.wmkeyboard.core.settings.DeviceLoad
-import com.wasimaster.wmkeyboard.core.settings.DevicePowerState
+import com.wasimaster.wmkeyboard.core.settings.LiveSettings
 import com.wasimaster.wmkeyboard.core.settings.LoadLevel
 import com.wasimaster.wmkeyboard.core.settings.MotionBudget
 import com.wasimaster.wmkeyboard.core.settings.backgroundWorkStretch
@@ -494,6 +500,7 @@ import com.wasimaster.wmkeyboard.core.power.LoadGovernor
 import com.wasimaster.wmkeyboard.core.power.PowerSaver
 import com.wasimaster.wmkeyboard.core.net.NetworkWatcher
 import com.wasimaster.wmkeyboard.core.debug.DebugLog
+import com.wasimaster.wmkeyboard.core.debug.ProcessExits
 import com.wasimaster.wmkeyboard.core.directboot.DirectBoot
 import com.wasimaster.wmkeyboard.core.settings.DeviceForm
 import com.wasimaster.wmkeyboard.core.settings.applyDeviceForm
@@ -851,6 +858,7 @@ import com.wasimaster.wmkeyboard.core.media.MediaControlManager
 import com.wasimaster.wmkeyboard.core.media.MediaNotificationListener
 import com.wasimaster.wmkeyboard.core.media.MediaSnapshot
 import com.wasimaster.wmkeyboard.core.notify.DownloadKeys
+import com.wasimaster.wmkeyboard.core.notify.BackgroundTasks
 import com.wasimaster.wmkeyboard.core.notify.DownloadNotifications
 import com.wasimaster.wmkeyboard.core.otp.NotificationOtp
 import com.wasimaster.wmkeyboard.core.otp.NotificationOtpBus
@@ -1043,6 +1051,7 @@ import com.wasimaster.wmkeyboard.ime.ui.MediaTabPanels
 import com.wasimaster.wmkeyboard.ime.ui.macroOpenIntents
 import com.wasimaster.wmkeyboard.ime.ui.mediaOpenerTarget
 import com.wasimaster.wmkeyboard.ime.ui.navigationBarWantsDarkIcons
+import com.wasimaster.wmkeyboard.ime.ui.withoutTypingFields
 import android.inputmethodservice.InputMethodService
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -1069,6 +1078,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
@@ -1078,6 +1088,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
@@ -1216,11 +1228,25 @@ open class WMKeyboardService : InputMethodService() {
 
     /** A pass on [typingLane], reported to its hint session as one cycle. */
     private suspend inline fun <T> onTypingLane(crossinline block: suspend CoroutineScope.() -> T): T =
-        withContext(suggestionDispatcher) { typingLane.measured { block() } }
+        withContext(suggestionDispatcher) {
+            engineUsedAt.value = SystemClock.uptimeMillis()
+            typingLane.measured { block() }
+        }
 
     /** A decode on [glideLane], reported to its hint session as one cycle. */
     private suspend inline fun <T> onGlideLane(crossinline block: suspend CoroutineScope.() -> T): T =
-        withContext(glideLane.dispatcher) { glideLane.measured { block() } }
+        withContext(glideLane.dispatcher) {
+            engineUsedAt.value = SystemClock.uptimeMillis()
+            glideLane.measured { block() }
+        }
+
+    /**
+     * When the engine was last asked something, in uptime: a pass for a key,
+     * from the screen or a hardware keyboard, or a glide's decode or preview.
+     * What [watchVisiblePages] counts from; [typingCadence] knows the
+     * screen's keys alone.
+     */
+    private val engineUsedAt = MutableStateFlow(0L)
 
     /**
      * Where the learning stores are written: one at a time, off the main
@@ -1250,6 +1276,7 @@ open class WMKeyboardService : InputMethodService() {
         userLexicon.save()
         pendingLearn.save()
         wordRanks.save()
+        wordSpellings.save()
         keyOffsets.save()
         tapOffsets.save()
         correctionMemory.save()
@@ -1323,6 +1350,20 @@ open class WMKeyboardService : InputMethodService() {
     private val _shownState = MutableStateFlow(KeyboardUiState())
 
     /**
+     * [_uiState] without the fields a keystroke changes ([withoutTypingFields]),
+     * so it stands still while a word is typed. What the service watches of the
+     * settings, the panel, the layout, the voice or the field is watched here:
+     * on [_uiState] every one of some twenty watchers woke for each of the few
+     * updates a letter makes, to find that nothing of its had moved.
+     *
+     * A watcher that reads one of the blanked fields, a tool field's own text,
+     * or anything outside the state that can change by itself belongs on
+     * [_uiState]. Filled by the second collector onCreate starts, before any
+     * watcher of it, so those still run inside the update they are about.
+     */
+    private val quietState = MutableStateFlow(KeyboardUiState())
+
+    /**
      * Whether the window is really on screen, which is when [_shownState] is
      * worth keeping up to date. Distinct from [keyboardVisible]: this one has
      * to stay true through a hide's exit frames, so it is cleared by
@@ -1378,15 +1419,10 @@ open class WMKeyboardService : InputMethodService() {
     private var emojiShortcodes: EmojiShortcodes = EmojiShortcodes.EMPTY
     private var emojiTriggers: EmojiTriggers = EmojiTriggers.EMPTY
     private var animatedEmoji: AnimatedEmoji = AnimatedEmoji.EMPTY
-    private var emojiEntries: List<EmojiEntry> = emptyList()
 
-    /**
-     * Emoji display names from the installed keyword packs, by language then
-     * emoji. Kept apart from the merged catalog because only one name can be
-     * shown and the right one depends on the language being typed — see
-     * [KeyboardUiState.emojiNamesByLang].
-     */
-    private var emojiPackNames: Map<String, Map<String, String>> = emptyMap()
+    /** The emoji catalog, packed; the instance [KeyboardUiState.emojiCatalog] shows. */
+    private var emojiCatalog: PackedEmojiCatalog = PackedEmojiCatalog.EMPTY
+    private var hiddenEmojiJob: Job? = null
     private lateinit var userLexicon: UserLexicon
 
     /**
@@ -1886,23 +1922,69 @@ open class WMKeyboardService : InputMethodService() {
     private var grantedNetwork: DeviceNetworkState? = null
 
     /**
-     * The four things the settings pipeline combines, in one value.
-     *
-     * A named class rather than nested pairs because there are now four of
-     * them: `Triple(stored, power, form)` was already at the edge of what a
-     * destructuring in the collector explains, and a fifth flow would have
-     * meant a pair of a triple.
+     * What the settings pipeline combines, in one value: only what the pass
+     * over the settings reads, so that nothing else sets one off ([sameAs]).
      */
     private data class SettingsInputs(
         val stored: KeyboardSettings,
-        val power: DevicePowerState,
+        /** [stored] is the user's own, not the lock screen's copy of it. */
+        val fromStore: Boolean,
+        /**
+         * Whether power saving is in force. The answer and not the battery's
+         * state: that moves with every percent, and the whole settings pass
+         * ran on the main thread each time for a no that stayed a no.
+         */
+        val saving: Boolean,
         val form: DeviceForm,
         val network: DeviceNetworkState,
         /** The panel layouts (issue #63), resolved and repaired; their own flow, see [SettingsRepository.panelLayouts]. */
         val panelLayouts: Map<PanelKind, PanelLayoutSpec>,
         /** The phone is under [LoadLevel.HEAVY] load (see [loadGovernor]). */
         val struggling: Boolean,
-    )
+        /**
+         * The device is set to draw no animations ([SystemMotion]). Nothing
+         * tells of a change, so it is read again for every value combined, and
+         * at every show ([animationsOffSeen]).
+         */
+        val motionOff: Boolean,
+        /** Published on its own; here for the pass it has always set off. */
+        val rotation: Map<String, RotationState>,
+        /** See [unlockEpoch]. */
+        val unlocks: Int,
+    ) {
+        /**
+         * Whether [other] would come out of the settings pass the same. The
+         * settings by identity: comparing them field by field costs more than
+         * it saves, and a new object after the unlock has to get through
+         * whatever it holds.
+         */
+        fun sameAs(other: SettingsInputs): Boolean =
+            stored === other.stored && panelLayouts === other.panelLayouts && rotation === other.rotation &&
+                form == other.form && network == other.network && saving == other.saving &&
+                struggling == other.struggling && motionOff == other.motionOff && unlocks == other.unlocks
+    }
+
+    /**
+     * Sets off a settings pass after an unlock the settings themselves say
+     * nothing about: the repository was flipped by another part of the process
+     * first, so its settings came in while this service still took itself for
+     * locked, with half the keyboard left out ([onUserUnlocked]).
+     */
+    private val unlockEpoch = MutableStateFlow(0)
+
+    /** [SystemMotion] as the last show found it, combined for the settings pass a change sets off. */
+    private val animationsOffSeen = MutableStateFlow(false)
+
+    /**
+     * Whether [config] puts power saving in force now. Asked of the stored
+     * settings: no view laid over them touches these. The battery is read from
+     * here on only if they turn on it, and [PowerSaver.state] is asked after
+     * that, so a trigger just switched on is answered in the same pass.
+     */
+    private fun savingNow(config: PowerSavingSettings): Boolean {
+        powerSaver.watchBattery(config.readsBattery)
+        return config.appliesTo(powerSaver.state.value)
+    }
 
     /** Manual pick from the Modes tool; wins until the user switches app. */
     private var manualModeId: String? = null
@@ -3919,7 +4001,7 @@ open class WMKeyboardService : InputMethodService() {
         for (id in settings.enabledLayoutIds) {
             val spec = resolveLayout(settings.customLayouts, id)
             val language = spec.resolvedComposer().phoneticLanguage ?: continue
-            if (language == PhoneticSchemes.BENGALI.languageId) continue
+            if (language == PhoneticSchemes.BENGALI_LANGUAGE) continue
             val map = settings.suggestionStrip.spellingMapEnabledFor(language)
             wanted.add(if (map) "$language$WITH_SPELLING_MAP" else language)
         }
@@ -3929,7 +4011,7 @@ open class WMKeyboardService : InputMethodService() {
         // its own phonetic layout would.
         for (lang in settings.enabledLanguages) {
             for (language in phoneticSecondaryIds(settings, lang.id)) {
-                if (language == PhoneticSchemes.BENGALI.languageId) continue
+                if (language == PhoneticSchemes.BENGALI_LANGUAGE) continue
                 val map = settings.suggestionStrip.spellingMapEnabledFor(language)
                 wanted.add(if (map) "$language$WITH_SPELLING_MAP" else language)
             }
@@ -3988,7 +4070,7 @@ open class WMKeyboardService : InputMethodService() {
         PhoneticIndexCache.retain(backends.keys)
         engine.extraPhonetic = backends
         romanizedGlides = romanizedGlides.filterKeys {
-            it == PhoneticSchemes.BENGALI.languageId || it == KHIPRO_GLIDE || it == KHIPRO_DARK_GLIDE ||
+            it == PhoneticSchemes.BENGALI_LANGUAGE || it == KHIPRO_GLIDE || it == KHIPRO_DARK_GLIDE ||
                 it == PINYIN_GLIDE || it == KANA_GLIDE
         } +
             backends.mapValues { (_, backend) ->
@@ -4887,11 +4969,12 @@ open class WMKeyboardService : InputMethodService() {
     private var forceMicNotice = false
 
     /** Keeps [VoiceUi.mics] in step with what is plugged in, for the panel's microphone chip. */
-    private val voiceMicWatcher by lazy {
-        VoiceMics.Watcher(this) { kinds ->
-            _uiState.update { if (it.voice.mics == kinds) it else it.copy(voice = it.voice.copy(mics = kinds)) }
-        }
+    private val voiceMicWatcher by lazy { VoiceMics.Watcher(this, ::showVoiceMics) }
+
+    private fun showVoiceMics(kinds: List<String>) {
+        _uiState.update { if (it.voice.mics == kinds) it else it.copy(voice = it.voice.copy(mics = kinds)) }
     }
+
     /**
      * The model and language [whisperRecorder] was started against. Recording
      * can run for up to 30 seconds, during which the user can switch the
@@ -5659,6 +5742,14 @@ open class WMKeyboardService : InputMethodService() {
 
     /** The docked keyboard's top inside its window, from the last [onComputeInsets]. */
     private var boardTopInWindow = 0
+
+    /**
+     * The same edge on screen, or -1 while unmeasured. Kept in low memory mode
+     * only ([lowMemoryWindow]), whose window starts at the board or just above
+     * it: a top of 0 inside it is a real one, and the window can have grown
+     * around something else since it was read.
+     */
+    private var boardTopFromScreen = -1
     private var screenshotObserver: android.database.ContentObserver? = null
 
     /**
@@ -6133,11 +6224,13 @@ open class WMKeyboardService : InputMethodService() {
                 jankMonitor.screen(it.panel.name)
             }
         }
+        serviceScope.launch { _uiState.collect { quietState.value = it.withoutTypingFields() } }
         // A screen timing out mid-sentence closes the keyboard, and the keyboard
         // closing ends the dictation with the clip still unsent (#1081).
         // The privacy shade asks for the same while it is up, if set to (#1428).
         serviceScope.launch {
-            _uiState.map { it.settings.voiceBar.keepScreenOn && it.voice.status in VoiceKeepsScreenOn }
+            quietState.map { it.settings.voiceBar.keepScreenOn && it.voice.status in VoiceKeepsScreenOn }
+                .distinctUntilChanged()
                 .combine(shadeKeepsScreenOn) { voice, shade -> voice || shade }
                 .distinctUntilChanged()
                 .collect { keep ->
@@ -6155,7 +6248,7 @@ open class WMKeyboardService : InputMethodService() {
         // closes rather than at once: a continuous session reopens it between
         // utterances, and the music must not start and stop in every gap.
         serviceScope.launch {
-            _uiState.map { it.settings.voiceBar.pauseMedia && voiceActive() }
+            quietState.map { it.settings.voiceBar.pauseMedia && voiceActive() }
                 .distinctUntilChanged()
                 .collectLatest { listening ->
                     if (!listening) delay(VOICE_MEDIA_RESUME_MS)
@@ -6168,7 +6261,7 @@ open class WMKeyboardService : InputMethodService() {
         // same session going on, not a new one.
         serviceScope.launch {
             var closedAt = 0L
-            _uiState.map { it.voice.status == VoiceStatus.LISTENING }
+            quietState.map { it.voice.status == VoiceStatus.LISTENING }
                 .distinctUntilChanged()
                 .collect { listening ->
                     val now = SystemClock.uptimeMillis()
@@ -6185,7 +6278,7 @@ open class WMKeyboardService : InputMethodService() {
         // the audio focus waits, so a continuous session keeps it between
         // phrases instead of reconnecting the headset for each one.
         serviceScope.launch {
-            _uiState.map { voiceActive() }
+            quietState.map { voiceActive() }
                 .distinctUntilChanged()
                 .collectLatest { active ->
                     if (!active) {
@@ -6194,11 +6287,10 @@ open class WMKeyboardService : InputMethodService() {
                     }
                 }
         }
-        voiceMicWatcher.start()
         // Marks the network activity log's rows made while incognito is on,
         // whether the switch or the field turned it on.
         serviceScope.launch {
-            _uiState.map { it.incognitoOn }.distinctUntilChanged().collect {
+            quietState.map { it.incognitoOn }.distinctUntilChanged().collect {
                 NetLog.incognito = it
                 // Nor are the address book's capitals written there.
                 suggestionEngine?.contactCapitalsEnabled = !it
@@ -6207,11 +6299,11 @@ open class WMKeyboardService : InputMethodService() {
         watchNoteLineChip()
         // The toolbar's status icons follow their settings (#1453).
         serviceScope.launch {
-            _uiState.map { it.settings.toolbarBehavior.statusIcons }.distinctUntilChanged().collect { refreshStatusIcons() }
+            quietState.map { it.settings.toolbarBehavior.statusIcons }.distinctUntilChanged().collect { refreshStatusIcons() }
         }
         // The words of clips and notes follow their switches, incognito and the clipboard (#1453).
         serviceScope.launch {
-            _uiState.map {
+            quietState.map {
                 Triple(
                     it.settings.suggestionSources.clipboardWords to it.settings.suggestionSources.notesWords,
                     it.incognitoOn,
@@ -6223,28 +6315,32 @@ open class WMKeyboardService : InputMethodService() {
         // turns private or stops being private, before any key is typed in
         // it: the words behind it belong to the other side of the change.
         serviceScope.launch {
-            _uiState.map { it.liveWpmPrivate }.distinctUntilChanged().collect { isPrivate ->
+            quietState.map { it.liveWpmPrivate }.distinctUntilChanged().collect { isPrivate ->
                 liveSpeed.privateField = isPrivate
                 stopLiveWpm()
             }
         }
         // The system's own bar under the keyboard, on or off as asked (#582).
         serviceScope.launch {
-            _uiState.map { it.settings.layoutBehavior.hideSystemKeyboardBar }
+            quietState.map { it.settings.layoutBehavior.hideSystemKeyboardBar }
                 .distinctUntilChanged()
                 .collect { hide -> showSystemKeyboardBar(!hide) }
         }
         // The window's height follows the full-height switch at once (#1297).
         serviceScope.launch {
-            _uiState.map { it.settings.layoutBehavior.fullHeightWindow }
+            // And low memory mode, which shortens it but for the mouse pointer.
+            quietState.map { Triple(it.settings.layoutBehavior.fullHeightWindow, lowMemoryWindow(it), pointerPanelUp(it)) }
                 .distinctUntilChanged()
-                .collect { window?.window?.let { win -> fitImeWindowHeight(win) } }
+                .collect { (_, lowMemory) ->
+                    aiGhost.yieldsHeight = lowMemory
+                    window?.window?.let { win -> fitImeWindowHeight(win) }
+                }
         }
         // Whether the keyboard's copies stay inside it (#392). Off again the
         // moment incognito is, which also forgets the private clip.
         // Always, too, when the clipboard settings ask for it (#612).
         serviceScope.launch {
-            _uiState.map {
+            quietState.map {
                 (it.incognitoOn && it.settings.incognitoPrivateClipboard) || it.settings.clipboard.privateCopies
             }
                 .distinctUntilChanged()
@@ -6255,7 +6351,7 @@ open class WMKeyboardService : InputMethodService() {
         // and the recents thumbnail in a password field and while incognito
         // (#1215), unless the user turned that off.
         serviceScope.launch {
-            _uiState.map { it.settings.layoutBehavior.secureWindow && (it.secureField || it.incognitoOn) }
+            quietState.map { it.settings.layoutBehavior.secureWindow && (it.secureField || it.incognitoOn) }
                 .distinctUntilChanged()
                 .collect { secure ->
                     val win = window?.window ?: return@collect
@@ -6320,7 +6416,7 @@ open class WMKeyboardService : InputMethodService() {
             }
         }
         serviceScope.launch {
-            _uiState.map { it.layoutId }.distinctUntilChanged().drop(1).collect { id ->
+            quietState.map { it.layoutId }.distinctUntilChanged().drop(1).collect { id ->
                 if (!announceLayouts) return@collect
                 val spec = resolveLayout(_uiState.value.settings.customLayouts, id)
                 runCatching { sendBroadcast(KeyboardAutomation.layoutChangedIntent(spec)) }
@@ -6359,7 +6455,8 @@ open class WMKeyboardService : InputMethodService() {
         // to, it was read before the stored settings had loaded, so it saw
         // the defaults and decoded nothing; and only a pack was ever decoded
         // ahead, never a Custom sound. Either way the first presses after the
-        // keyboard's process started played the system click.
+        // keyboard's process started played the system click. On [_uiState]:
+        // the theme's sound also turns on the clock and the installed sounds.
         serviceScope.launch {
             _uiState.map { keySoundToPrepare(it) }
                 .distinctUntilChanged()
@@ -6442,14 +6539,10 @@ open class WMKeyboardService : InputMethodService() {
             serviceScope.launch(Dispatchers.Main) { catchUpUnlock() }
         }
 
-        // Tops up an upgraded install's stored mode list with modes added
-        // since it was first seeded. No-op once it has run.
+        // Tops up an upgraded install's stored settings: new modes, and tools
+        // that were buttons before (#1345). No-op once it has run.
         if (userUnlocked) {
-            serviceScope.launch { settingsRepository.seedNewDefaultModes() }
-            serviceScope.launch { settingsRepository.settleSensitiveClipDefault() }
-            serviceScope.launch { settingsRepository.migratePluginTiles() }
-            // Custom buttons made before they were tools get their place (#1345).
-            serviceScope.launch { settingsRepository.placeCustomButtonTools() }
+            serviceScope.launch { settingsRepository.settleOnStart() }
             watchPluginTools()
         }
 
@@ -6487,6 +6580,7 @@ open class WMKeyboardService : InputMethodService() {
         ResidentModels.keyboardRelease = {
             serviceScope.launch { releaseHeavyEngines(onScreen = keyboardVisible, reason = "Unload everything") }
         }
+        StartedActivities.onAllStopped(AFTER_SCREENS_KEY, afterScreens)
 
         // A downloaded emoji dictionary is inert until the merged catalogue is
         // rebuilt. Bumping the counter rather than reloading directly is what
@@ -6512,8 +6606,9 @@ open class WMKeyboardService : InputMethodService() {
         // reading, when the pack behind it is not on the device. Keyed on the
         // composer alone, since the chip is about which tables it reads.
         serviceScope.launch {
-            _uiState.map { it.composer }.distinctUntilChanged().collect { composer ->
+            quietState.map { it.composer }.distinctUntilChanged().collect { composer ->
                 if (composer.isConversion) refreshConversionPackOffer(_uiState.value) else clearConversionPackOffer()
+                if (composer.isConversion) loadShownCjkTables()
             }
         }
 
@@ -6538,7 +6633,7 @@ open class WMKeyboardService : InputMethodService() {
         // built again, from the mapped table this time.
         serviceScope.launch {
             PhoneticIndexDownloads.completions.collect { langId ->
-                if (langId == PhoneticSchemes.BENGALI.languageId) {
+                if (langId == PhoneticSchemes.BENGALI_LANGUAGE) {
                     suggestionEngine?.let { engine ->
                         engine.bengaliIndex = withContext(Dispatchers.Default) { buildBengaliIndex() }
                     }
@@ -6639,7 +6734,7 @@ open class WMKeyboardService : InputMethodService() {
             // than collected separately because the battery changes on its own
             // schedule — plugging the charger in has to re-emit the settings.
             combine(
-                settingsRepository.settings,
+                settingsRepository.sharedLive,
                 powerSaver.state,
                 settingsRepository.photoRotationStates,
                 deviceForm,
@@ -6650,10 +6745,12 @@ open class WMKeyboardService : InputMethodService() {
                 // settings pass for every change of the lighter budgets would
                 // be work of its own.
                 loadGovernor.state.map { it.viewLevel == LoadLevel.HEAVY }.distinctUntilChanged(),
+                unlockEpoch,
+                // Asked again below, so only its moving counts.
+                animationsOffSeen,
             ) { inputs ->
-                @Suppress("UNCHECKED_CAST")
-                val stored = inputs[0] as KeyboardSettings
-                val power = inputs[1] as DevicePowerState
+                val live = inputs[0] as LiveSettings
+                val stored = live.settings
                 @Suppress("UNCHECKED_CAST")
                 val rotation = inputs[2] as Map<String, RotationState>
                 val form = inputs[3] as DeviceForm
@@ -6665,8 +6762,20 @@ open class WMKeyboardService : InputMethodService() {
                 // rotating photo is laid over a theme where it is drawn, not
                 // written into the theme the user saved.
                 PhotoBackgroundManager.publishRotationStates(rotation)
-                SettingsInputs(stored, power, form, network, panelLayouts, struggling)
-            }.collect { (stored, power, form, network, panelLayouts, struggling) ->
+                SettingsInputs(
+                    stored, live.unlocked, savingNow(stored.powerSaving), form, network, panelLayouts, struggling,
+                    motionOff = SystemMotion.animationsOff(this@WMKeyboardService),
+                    rotation = rotation,
+                    unlocks = inputs[7] as Int,
+                )
+            }.distinctUntilChanged { old, new ->
+                old.sameAs(new)
+            }.filter {
+                // Unlocked, the lock screen's copy is no longer the word on
+                // anything: a pass over it would trim the user's own files by
+                // limits that may be the defaults. The real one is on its way.
+                it.fromStore || !userUnlocked
+            }.collect { (stored, fromStore, saving, form, network, panelLayouts, struggling, motionOff) ->
                 // Screen size first, because these are *defaults* — the least
                 // specific thing in the chain, and every overlay below is
                 // entitled to beat them. It also has to precede direct boot: a
@@ -6689,9 +6798,11 @@ open class WMKeyboardService : InputMethodService() {
                 // storage is switched off once, here, so that nothing below —
                 // nor anything reading the ui state afterwards — has to know
                 // why the fonts, contacts and half the tools are missing.
+                // Low memory mode next, before the views that come and go: it
+                // is a standing choice, and no saving or load has a say in it.
                 val unlockedSettings =
-                    if (userUnlocked) formed else formed.restrictedToDirectBoot()
-                val saving = unlockedSettings.powerSaving.appliesTo(power)
+                    (if (userUnlocked) formed else formed.restrictedToDirectBoot())
+                        .underLowMemory(Build.VERSION.SDK_INT)
                 // WM Keyboard's own power saving decides, and only through its
                 // own switch: the phone's battery saver is never read here. (It
                 // does stop the blur all the same, by switching the system's
@@ -6719,13 +6830,13 @@ open class WMKeyboardService : InputMethodService() {
                 // away a fetch that power saving was still happy to make.
                 val metered = savedSettings.dataSaver.appliesTo(network)
                 updateDataSaverStatus(savedSettings.dataSaver, network, metered)
-                // Re-read per emission rather than once at startup, so turning
-                // the device's animation scale off in developer options or
-                // accessibility reaches the keyboard at the next settings
-                // change instead of at the next process start.
+                // Re-read per value combined rather than once at startup, so
+                // turning the device's animation scale off in developer options
+                // or accessibility reaches the keyboard at its next show, or at
+                // the next change of anything combined.
                 val settings = (
                     if (metered) savedSettings.onMeteredNetwork() else savedSettings
-                    ).withSystemMotion(SystemMotion.animationsOff(this@WMKeyboardService))
+                    ).withSystemMotion(motionOff)
                 val nextHiddenKey = Triple(
                     settings.emoji.hideUnrenderable,
                     settings.emojiFont,
@@ -6744,10 +6855,10 @@ open class WMKeyboardService : InputMethodService() {
                     coinPickKey = nextCoinKey
                     remergeCurrencyRates()
                 }
-                // A combine re-emit after the unlock can still carry the
-                // mirror's object; only a fresh one is the real store.
-                if (userUnlocked && stored !== lockedStoredSettings) clipboardLimitsKnown = true
+                if (userUnlocked) clipboardLimitsKnown = true
                 lastStoredSettings = stored
+                lockedStoredSettings = if (fromStore) null else stored
+                noteLowMemoryMode(stored)
                 applySettingSwitches(settings)
                 updatePrivacyShade(settings)
                 // The platform personal dictionary as a known-word source
@@ -7105,6 +7216,9 @@ open class WMKeyboardService : InputMethodService() {
                     settings.emoji.autoDownloadKeywords,
                     settings.enabledLanguages,
                     network,
+                    // Fetches no context model while it is on; off again, a
+                    // language added meanwhile is still without one.
+                    settings.powerSaving.lowMemory,
                 )
                 if (downloadsKey != languageDownloadsKey) {
                     languageDownloadsKey = downloadsKey
@@ -7148,7 +7262,7 @@ open class WMKeyboardService : InputMethodService() {
         }
 
         serviceScope.launch {
-            uiState
+            quietState
                 .map { it.panel != PanelMode.NONE || it.voice.strip }
                 .distinctUntilChanged()
                 .collect { open ->
@@ -7169,38 +7283,54 @@ open class WMKeyboardService : InputMethodService() {
         // straight back the same way. And any keyboard on screen, where Back
         // is set to close it first (#1646).
         serviceScope.launch {
-            combine(uiState, summonHolding, floatingMenuOpen) { state, summoned, menu ->
-                backClosesLayer(state) || state.settings.persistentKeyboard || summoned || menu || backHidesFirst(state)
-            }
+            // Every update is asked, since [backClosesLayer] and [backHidesFirst]
+            // read more than the state; only a changed answer goes on to the
+            // combine, which posts a message for each value it is handed.
+            val ours = _uiState
+                .map { backClosesLayer(it) || it.settings.persistentKeyboard || backHidesFirst(it) }
+                .distinctUntilChanged()
+            combine(ours, summonHolding, floatingMenuOpen) { layer, summoned, menu -> layer || summoned || menu }
                 .distinctUntilChanged()
                 .collect { updatePanelBackCallback(it) }
         }
 
-        // Mirror the torch state so the flashlight tool lights up even when
-        // the torch is toggled from outside the keyboard.
-        //
-        // Finding the camera with a flash means a call into the camera service
-        // for every camera on the device, which on a cheap phone is tens of
-        // milliseconds of blocked main thread — spent, at keyboard start, to
-        // decide how one tool's icon should look. It moves to a worker; the
-        // callback still registers on the main thread, which is the looper
-        // `null` here asks for. Everything that reads [torchCameraId] already
-        // handles it being absent, since a device with no flash never sets it.
-        val cameraManager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
-        torchProbe = serviceScope.launch {
-            val flashCamera = withContext(Dispatchers.IO) {
-                runCatching {
-                    cameraManager.cameraIdList.firstOrNull { id ->
-                        cameraManager.getCameraCharacteristics(id)
-                            .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-                    }
-                }.getOrNull()
-            }
-            torchCameraId = flashCamera
-            if (flashCamera != null) {
-                runCatching { cameraManager.registerTorchCallback(torchCallback, null) }
-            }
+        startFirstUseWatchers()
+    }
+
+    /**
+     * What only a few of the keyboard's surfaces show, watched from the first
+     * time one of them is up and then for the life of the service: the torch
+     * and the microphones. Watched from the start, each cost every phone a
+     * round of system calls, and the camera service and the audio service kept
+     * calling a keyboard that showed neither.
+     *
+     * One way, with no stop at a hide: the system's side of both stays
+     * connected for the life of the process whatever is unregistered here.
+     */
+    private fun startFirstUseWatchers() {
+        serviceScope.launch {
+            // The stored toolbar: the one before it is only the default.
+            storedSettingsApplied.await()
+            quietState.first(::showsFlashlight)
+            ensureTorchProbe()
         }
+        serviceScope.launch {
+            quietState.first {
+                it.panel == PanelMode.VOICE || it.voice.strip || it.voice.bar || it.voice.status != VoiceStatus.IDLE
+            }
+            // Asked here too, since the watcher's first answer is only posted
+            // and the microphone switch would pop in a frame late.
+            showVoiceMics(VoiceMics.available(this@WMKeyboardService))
+            voiceMicWatcher.start()
+        }
+    }
+
+    /** Whether the flashlight tool, whose icon lights with the torch, is drawn anywhere in [state]. */
+    private fun showsFlashlight(state: KeyboardUiState): Boolean {
+        val bar = state.settings.toolbarBehavior
+        return state.panel == PanelMode.TOOLBOX || ToolbarTool.FLASHLIGHT in bar.stripShortcuts ||
+            state.settings.toolbarTools.any { it.tool == ToolbarTool.FLASHLIGHT } ||
+            (bar.secondRow && bar.secondRowTools.any { it.tool == ToolbarTool.FLASHLIGHT })
     }
 
     /**
@@ -7371,11 +7501,10 @@ open class WMKeyboardService : InputMethodService() {
     private fun onUserUnlocked() {
         if (userUnlocked) return
         userUnlocked = true
-        // The settings in hand are the lock-screen mirror's, which can be the
+        // The settings in hand can be the lock-screen mirror's, and that the
         // defaults. The real store's first emission is what the history on
         // disk may be pruned by.
         clipboardLimitsKnown = false
-        lockedStoredSettings = lastStoredSettings
         DebugLog.i("ime", "credential storage unlocked; re-attaching personal stores")
         if (unlockReceiverRegistered) {
             runCatching { unregisterReceiver(unlockReceiver) }
@@ -7393,9 +7522,6 @@ open class WMKeyboardService : InputMethodService() {
         // token stale makes the next field focus re-mmap everything.
         loadedDictToken = Int.MIN_VALUE
         loadDictionariesAndEmoji()
-        serviceScope.launch { settingsRepository.seedNewDefaultModes() }
-        serviceScope.launch { settingsRepository.migratePluginTiles() }
-        serviceScope.launch { settingsRepository.placeCustomButtonTools() }
         watchPluginTools()
         // An enabled-subtype list written before the unlock only lived until
         // this moment, so the switcher would quietly fall back to one language.
@@ -7403,7 +7529,9 @@ open class WMKeyboardService : InputMethodService() {
         // settings that just became readable hold a different set of layouts.
         registeredSubtypeSig = null
         registerSubtypes(_uiState.value.settings)
-        settingsRepository.onUserUnlocked()
+        if (!settingsRepository.onUserUnlocked()) unlockEpoch.update { it + 1 }
+        // After the flip, or it would settle the lock screen's copy.
+        serviceScope.launch { settingsRepository.settleOnStart() }
         // The automatic backup's job did not outlive the restart, and onCreate
         // only puts it back for a keyboard that started unlocked. One started
         // on the PIN screen, which after a restart is nearly every keyboard,
@@ -7498,20 +7626,13 @@ open class WMKeyboardService : InputMethodService() {
                 // machinery they will never reach, so it loads with the
                 // language and not before.
                 val bengali = if (bengaliEnabled) openLanguageDictionary("bn") else null
-                val bundled = assets.open("emoji/catalog.tsv").use { EmojiCatalog.load(it) }
-                // Imported language packs name the same emoji in a language the
-                // bundled catalog has no keywords for, so they are folded in
-                // here — before anything indexes the catalog. Locked-boot skips
-                // them: they live in credential-encrypted storage.
-                val packs = if (userUnlocked) emojiPacks() else emptyList()
-                emojiPackNames = EmojiKeywordPack.namesByLanguage(packs)
-                Triple(english, bengali, EmojiKeywordPack.merge(withAddedEmoji(bundled), packs))
+                english to bengali
             }
-            val (english, bengali, catalog) = loaded
+            val (english, bengali) = loaded
             val spellingMapOn = bengaliEnabled &&
                 _uiState.value.settings.suggestionStrip.spellingMapEnabledFor("bn")
             loadedSpellingMap = spellingMapOn
-            val (loanwords, variants, seedBigrams) = withContext(Dispatchers.Default) {
+            val (loanwords, seedBigrams) = withContext(Dispatchers.Default) {
                 // Curated list first: where the two disagree, the hand-written
                 // loanword spelling outranks the generated romanized one.
                 val lw = if (spellingMapOn) {
@@ -7523,22 +7644,14 @@ open class WMKeyboardService : InputMethodService() {
                 } else {
                     SpellingMap.EMPTY
                 }
-                val v = runCatching {
-                    assets.open("emoji/variants.tsv").use { EmojiVariantIndex.load(it) }
-                }.getOrDefault(EmojiVariantIndex.empty())
-                emojiShortcodes = runCatching {
-                    assets.open("emoji/shortcodes.tsv").use { EmojiShortcodes.load(it) }
-                }.getOrDefault(EmojiShortcodes.EMPTY)
-                emojiTriggers = runCatching {
-                    assets.open("emoji/triggers.tsv").use { EmojiTriggers.load(it) }
-                }.getOrDefault(EmojiTriggers.EMPTY)
-                animatedEmoji = runCatching {
-                    assets.open("emoji/animated.txt").use { AnimatedEmoji.load(it) }
-                }.getOrDefault(AnimatedEmoji.EMPTY)
                 val seeds = runCatching {
                     assets.open("dictionaries/en_bigrams.txt").use { SeedBigrams.load(it) }
                 }.getOrDefault(SeedBigrams.EMPTY)
-                Triple(lw, v, seeds)
+                lw to seeds
+            }
+            val (emojiTables, emojiVariants) = withContext(Dispatchers.Default) {
+                val variants = loadEmojiLookups()
+                readEmojiTables() to variants
             }
             // Personal-dictionary words (#45) and shortcut expansions (A28):
             // two content queries, off the main thread, refreshed each time the
@@ -7568,8 +7681,9 @@ open class WMKeyboardService : InputMethodService() {
             val openers = withContext(Dispatchers.IO) {
                 runCatching {
                     assets.open("dictionaries/openers.tsv").use { SentenceOpeners.load(it) }
-                }.getOrDefault(emptyMap())
+                }.getOrDefault(SentenceOpeners.EMPTY)
             }
+            val shippedCapitals = withContext(Dispatchers.IO) { loadBundledCapitals() }
             suggestionEngine = SuggestionEngine(
                 english ?: PackedTrie.EMPTY,
                 bengaliIndex,
@@ -7618,7 +7732,7 @@ open class WMKeyboardService : InputMethodService() {
                 automaticCapitals = !capitalsRuledOut()
                 dictionaryCapitals = loadDictionaryCapitals()
                 dictionarySpellings = loadDictionarySpellings()
-                bundledCapitals = loadBundledCapitals()
+                bundledCapitals = shippedCapitals
                 learnedWordMinCount =
                     _uiState.value.settings.suggestionStrip.learnedWordMinCount
                 nextWordReach = _uiState.value.settings.suggestionStrip.nextWordReach()
@@ -7721,9 +7835,7 @@ open class WMKeyboardService : InputMethodService() {
                 loadDictionariesAndEmoji()
                 return@launch
             }
-            emojiEntries = catalog
-            emojiSearch = EmojiSearch(catalog, emojiShortcodes, ::emojiStems)
-            emojiSuggester = EmojiSuggester(catalog, emojiTriggers, emojiShortcodes)
+            takeEmojiTables(emojiTables)
             _uiState.update {
                 it.copy(
                     emojiLibrary = it.emojiLibrary.copy(
@@ -7731,27 +7843,122 @@ open class WMKeyboardService : InputMethodService() {
                         emojiFrequents = emojiUsage.frequents(),
                         emojiFavourites = emojiUsage.favourites(),
                         emojiVariantPrefs = emojiUsage.variantPrefs(),
-                        emojiCatalog = catalog,
-                        emojiNamesByLang = emojiPackNames,
-                        emojiVariants = variants,
+                        emojiCatalog = emojiCatalog,
+                        emojiNamesByLang = emojiTables.names,
+                        emojiVariants = emojiVariants,
                     ),
                     animatedEmoji = animatedEmoji,
                 )
             }
+            warmEmojiTones()
             // The catalog is what the hidden-emoji check runs over; now that it
             // is loaded, populate the set if the feature is already on.
             recomputeHiddenEmoji(_uiState.value.settings)
+            // Loading leaves garbage behind, and a process that started hidden
+            // has no hide to clear it at. Not over a release under way, which
+            // would start its count, and a kept voice model's (#1610), again.
+            if (!keyboardVisible && idleReleaseJob?.isActive != true) scheduleIdleRelease()
         }
     }
 
+    /** What the keyboard keeps of the emoji catalog and its keyword packs; see [readEmojiTables]. */
+    private class EmojiTables(
+        val catalog: PackedEmojiCatalog,
+        /**
+         * Display names from the keyword packs, by language then emoji. Kept
+         * apart from the catalog because only one name can be shown and the
+         * right one depends on the language being typed; see
+         * [KeyboardUiState.emojiNamesByLang].
+         */
+        val names: Map<String, Map<String, String>>,
+        val suggester: EmojiSuggester,
+        val search: EmojiSearch,
+    )
+
+    /** The emoji tables that do not depend on the catalog. Returns the skin tones, which only the state holds. */
+    private fun loadEmojiLookups(): EmojiVariantIndex {
+        emojiShortcodes = runCatching {
+            assets.open("emoji/shortcodes.tsv").use { EmojiShortcodes.load(it) }
+        }.getOrDefault(EmojiShortcodes.EMPTY)
+        emojiTriggers = runCatching {
+            assets.open("emoji/triggers.tsv").use { EmojiTriggers.load(it) }
+        }.getOrDefault(EmojiTriggers.EMPTY)
+        animatedEmoji = runCatching {
+            assets.open("emoji/animated.txt").use { AnimatedEmoji.load(it) }
+        }.getOrDefault(AnimatedEmoji.EMPTY)
+        return runCatching {
+            assets.open("emoji/variants.tsv").use { EmojiVariantIndex.load(it) }
+        }.getOrDefault(EmojiVariantIndex.empty())
+    }
+
     /**
-     * Rebuilds the emoji catalog and everything indexed off it, after a
-     * keyword pack was imported, downloaded or removed.
+     * Reads the catalog with the installed packs and packs what the keyboard
+     * needs of it: the parsed one, about 700 KB, goes when this returns.
+     * [loadEmojiLookups] first. Blocking; call off the main thread.
      *
-     * Kept separate from [loadDictionaries] because it is a different order of
-     * cost: this is one TSV parse plus the packs, where a dictionary reload
-     * re-opens memory-mapped word lists and rebuilds the tries behind them.
+     * Imported language packs name the same emoji in a language the bundled
+     * catalog has no keywords for, so they are folded in here, before anything
+     * indexes the catalog. Locked-boot skips them: they live in
+     * credential-encrypted storage.
      */
+    private fun readEmojiTables(): EmojiTables {
+        val emoji = _uiState.value.settings.emoji
+        // Noted for the settings collector, which loads again when either moves.
+        loadedAddedEmoji = emoji.added
+        val withPacks = userUnlocked
+        if (withPacks) loadedEmojiKeywordsOff = emoji.disabledKeywordLangs
+        val packs = if (withPacks) emojiPacks(emoji) else emptyList()
+        val catalog = mergedEmojiCatalog(emoji, packs)
+        return EmojiTables(
+            catalog = PackedEmojiCatalog.of(catalog),
+            names = EmojiKeywordPack.namesByLanguage(packs),
+            suggester = EmojiSuggester(catalog, emojiTriggers, emojiShortcodes),
+            // Read again from the files when a search builds its index, for
+            // the settings this load ran on: a change to them loads anew.
+            search = EmojiSearch(emojiShortcodes, ::emojiStems) {
+                runCatching { mergedEmojiCatalog(emoji, if (withPacks) emojiPacks(emoji) else emptyList()) }
+                    .getOrElse { emojiCatalog }
+            },
+        )
+    }
+
+    /** Puts [tables] in use, bar the state's own copies. Main thread. */
+    private fun takeEmojiTables(tables: EmojiTables) {
+        // The same emoji again, with other keywords or none changed: the list
+        // the state already shows stays, so nothing keyed on it is redrawn.
+        if (tables.catalog != emojiCatalog) emojiCatalog = tables.catalog
+        emojiSearch = tables.search
+        emojiSuggester = tables.suggester
+        warmEmojiSearchFor(_uiState.value.panel)
+    }
+
+    /**
+     * Lets go of what a panel, a long press or a search made of the emoji
+     * tables: the search index (about 1 MB with four packs merged), the
+     * catalog's entries, the name tables and the skin tones, up to 700 KB
+     * together. Each is made again in memory by the next reader, bar the
+     * search index, which reads the files. Never what the strip looks words
+     * up in, which with a default skin tone includes the tones.
+     */
+    private fun releaseEmojiTables() {
+        emojiSearch?.release()
+        emojiCatalog.release()
+        com.wasimaster.wmkeyboard.core.emoji.EmojiNames.release()
+        val library = _uiState.value.emojiLibrary
+        if (!tonesSuggestedEmoji()) library.emojiVariants.release()
+        EmojiKeywordPack.releaseNames(library.emojiNamesByLang)
+    }
+
+    /** With a default skin tone every emoji the strip offers is looked up in the tone table, on the main thread. */
+    private fun tonesSuggestedEmoji(): Boolean = _uiState.value.settings.emoji.defaultSkinTone.toneIndex != 0
+
+    /** Decodes the tone table ahead of the first emoji offered, for a default skin tone. */
+    private fun warmEmojiTones() {
+        val variants = _uiState.value.emojiVariants
+        if (!tonesSuggestedEmoji() || variants.isWarm) return
+        serviceScope.launch(Dispatchers.Default) { variants.warm() }
+    }
+
     /**
      * Every emoji keyword pack on the device: the downloaded dictionaries
      * first, the user's own imports after.
@@ -7760,12 +7967,10 @@ open class WMKeyboardService : InputMethodService() {
      * — and an import is a deliberate act where a download is automatic, so
      * the import is the one that gets to override.
      */
-    private fun emojiPacks(): List<EmojiKeywordPack> {
+    private fun emojiPacks(emoji: EmojiSettings): List<EmojiKeywordPack> {
         // A language switched off in settings or on the dictionary bar (issue
         // #51) keeps its files and loses its say: left out here, before the
         // merge, so neither search nor suggestions see its keywords.
-        val emoji = _uiState.value.settings.emoji
-        loadedEmojiKeywordsOff = emoji.disabledKeywordLangs
         val packs = EmojiDictStore.loadAll(filesDir) +
             EmojiKeywordPacks.languages(filesDir).flatMap { EmojiKeywordPacks.load(filesDir, it) }
         return packs.filter { pack -> pack.langId?.let { emoji.keywordsEnabledFor(it) } ?: true }
@@ -7841,17 +8046,13 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * [bundled] with the user's hand-added emoji appended (see
-     * [EmojiCatalog.withAdded]), remembering which list went in so the
-     * settings collector can tell when it changed.
+     * The bundled catalog with the user's hand-added emoji appended (see
+     * [EmojiCatalog.withAdded]) and [packs]' keywords merged in.
      */
-    private fun withAddedEmoji(bundled: List<EmojiEntry>): List<EmojiEntry> {
-        val added = _uiState.value.settings.emoji.added
-        loadedAddedEmoji = added
-        return EmojiCatalog.withAdded(
-            bundled,
-            added.map { EmojiCatalog.addedEntry(it.emoji, it.category, it.name, it.keywords) },
-        )
+    private fun mergedEmojiCatalog(emoji: EmojiSettings, packs: List<EmojiKeywordPack>): List<EmojiEntry> {
+        val bundled = assets.open("emoji/catalog.tsv").use { EmojiCatalog.load(it) }
+        val added = emoji.added.map { EmojiCatalog.addedEntry(it.emoji, it.category, it.name, it.keywords) }
+        return EmojiKeywordPack.merge(EmojiCatalog.withAdded(bundled, added), packs)
     }
 
     /**
@@ -7861,23 +8062,23 @@ open class WMKeyboardService : InputMethodService() {
     private fun emojiStems(words: List<String>): List<String>? =
         com.wasimaster.wmkeyboard.core.engine.SearchStems.stemAll(null, words)
 
+    /**
+     * Rebuilds the emoji catalog and everything indexed off it, after a
+     * keyword pack was imported, downloaded or removed.
+     *
+     * Kept separate from [loadDictionariesAndEmoji] because it is a different
+     * order of cost: this is one TSV parse plus the packs, where a dictionary
+     * reload re-opens memory-mapped word lists and rebuilds the tries behind
+     * them.
+     */
     private suspend fun reloadEmojiCatalog() {
         if (!userUnlocked) return
         // IO, not Default: this reads an asset and walks the packs folder, and
         // the merge afterwards is a map over two thousand entries — nothing
         // that wants a CPU-bound thread taken away from the composer.
-        val catalog = withContext(Dispatchers.IO) {
-            runCatching {
-                val bundled = assets.open("emoji/catalog.tsv").use { EmojiCatalog.load(it) }
-                val packs = emojiPacks()
-                emojiPackNames = EmojiKeywordPack.namesByLanguage(packs)
-                EmojiKeywordPack.merge(withAddedEmoji(bundled), packs)
-            }.getOrNull()
-        } ?: return
-        emojiEntries = catalog
-        emojiSearch = EmojiSearch(catalog, emojiShortcodes, ::emojiStems)
-        emojiSuggester = EmojiSuggester(catalog, emojiTriggers, emojiShortcodes)
-        _uiState.update { it.copy(emojiLibrary = it.emojiLibrary.copy(emojiCatalog = catalog, emojiNamesByLang = emojiPackNames)) }
+        val tables = withContext(Dispatchers.IO) { runCatching { readEmojiTables() }.getOrNull() } ?: return
+        takeEmojiTables(tables)
+        _uiState.update { it.copy(emojiLibrary = it.emojiLibrary.copy(emojiCatalog = emojiCatalog, emojiNamesByLang = tables.names)) }
         recomputeHiddenEmoji(_uiState.value.settings)
     }
 
@@ -7988,6 +8189,7 @@ open class WMKeyboardService : InputMethodService() {
                 this@WMKeyboardService,
                 settings.otp.enabled,
             )
+            MediaNotificationListener.followSetting(this, settings.otp.enabled)
             if (!settings.otp.enabled) clearOtpSuggestion()
         }
         // The user's own code words (#992) go the same way, and also
@@ -9096,6 +9298,12 @@ open class WMKeyboardService : InputMethodService() {
                 outInsets.visibleTopInsets += headroom
             }
             boardTopInWindow = outInsets.visibleTopInsets
+            // Low memory mode's window moves with the board's height, so there
+            // the edge is followed on screen. Elsewhere it stays the window's.
+            val shortWindow = lowMemoryWindow()
+            val windowTop = if (shortWindow) windowTopOnScreen() else 0
+            boardTopFromScreen = if (shortWindow) windowTop + boardTopInWindow else -1
+            if (trackpadPointerDelegate.isInitialized() && trackpadPointer.roomArrived()) resumeTrackpadPointer()
             privacyShade.setBoardTop(outInsets.visibleTopInsets)
             // The shade's handle and close button are the keyboard's, over
             // the app; the rest of the shade passes touches through to it,
@@ -9152,7 +9360,7 @@ open class WMKeyboardService : InputMethodService() {
             if (_uiState.value.resize) {
                 outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_FRAME
             }
-            noteArrivalTop(outInsets.contentTopInsets)
+            noteArrivalTop(windowTop + outInsets.contentTopInsets)
             // Last, so nothing of the keyboard's own sees the moved edge.
             if (insetsNudgePx > 0) {
                 outInsets.contentTopInsets = (outInsets.contentTopInsets - insetsNudgePx).coerceAtLeast(0)
@@ -9314,14 +9522,14 @@ open class WMKeyboardService : InputMethodService() {
      * keyboard again, the platform's own choice, and a height change is a
      * window resize as it was before #1123. The same when the full-height
      * window is switched off (#1297), for builds that animate all of it when
-     * the keyboard hides.
+     * the keyboard hides, and in low memory mode, where each of the window's
+     * drawing buffers is as big as the window. There it grows again while
+     * something draws above the board; see [imeWindowSpansScreen].
      */
     private fun fitImeWindowHeight(win: android.view.Window) {
         if (imeWindowPlatformSized) return
         try {
-            val height = if (windowBlurring && !privacyShade.showing) {
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-            } else if (!_uiState.value.settings.layoutBehavior.fullHeightWindow) {
+            val height = if (!windowSpansScreen()) {
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT
             } else if (boardAtWindowBottom(win)) {
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -9334,6 +9542,35 @@ open class WMKeyboardService : InputMethodService() {
         } catch (detached: IllegalArgumentException) {
             DebugLog.w("ime", "IME window not attached while sizing it: ${detached.message}")
         }
+    }
+
+    /** What [imeWindowSpansScreen] says as things stand now. */
+    private fun windowSpansScreen(): Boolean {
+        val state = _uiState.value
+        return imeWindowSpansScreen(
+            fullHeight = state.settings.layoutBehavior.fullHeightWindow,
+            // The user's own switch, from before the mode's view of it.
+            shortForMemory = lowMemoryWindow(state) && lastStoredSettings?.layoutBehavior?.fullHeightWindow == true,
+            blurring = windowBlurring,
+            shadeUp = privacyShade.showing,
+            pointerPanel = pointerPanelUp(state),
+        )
+    }
+
+    /** Low memory mode keeps the window as tall as the keyboard, which it does from Android 12 on ([underLowMemory]). */
+    private fun lowMemoryWindow(state: KeyboardUiState = _uiState.value): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && state.settings.powerSaving.lowMemory
+
+    /** The Trackpad is open where its mouse pointer could be used, in low memory mode: the pointer needs the band above the board. */
+    private fun pointerPanelUp(state: KeyboardUiState): Boolean =
+        lowMemoryWindow(state) && state.panel == PanelMode.TRACKPAD && state.settings.trackpad.mouseEnabled &&
+            com.wasimaster.wmkeyboard.app.ChannelFeatures.TOUCH_MOUSE && !state.settings.floatingFor(landscapeNow())
+
+    /** Where the window starts on screen, in px. */
+    private fun windowTopOnScreen(): Int {
+        val at = IntArray(2)
+        window?.window?.decorView?.getLocationOnScreen(at)
+        return at[1]
     }
 
     /**
@@ -9446,7 +9683,7 @@ open class WMKeyboardService : InputMethodService() {
                     clipboardStore.save()
                 }
                 DebugLog.i("ime", "restarting at the user's request")
-                android.os.Process.killProcess(android.os.Process.myPid())
+                endProcess("user")
             }
         }
 
@@ -9831,11 +10068,12 @@ open class WMKeyboardService : InputMethodService() {
      * where it was summoned, often has no other.
      */
     private fun syncSummonButton(setting: SummonButtonSettings = _uiState.value.settings.summonButton) {
-        val canDraw = Settings.canDrawOverlays(this)
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val wanted = setting.enabled && !floatingButtonDismissed && !floatingButtonAway && !hidingForScreenshot && canDraw &&
+        val wanted = setting.enabled && !floatingButtonDismissed && !floatingButtonAway && !hidingForScreenshot &&
             (setting.whileTyping || !windowOnScreen) &&
-            !(setting.hideInLandscape && landscape)
+            !(setting.hideInLandscape && landscape) &&
+            // Last: a call to the system, on every field, for a button most people never switch on.
+            Settings.canDrawOverlays(this)
         if (wanted) {
             floatingButton.update(setting, keyboardUp = windowOnScreen)
             floatingButton.keepAbove(if (windowOnScreen) boardTopOnScreen() else null)
@@ -11687,6 +11925,9 @@ open class WMKeyboardService : InputMethodService() {
                 Intent.ACTION_SCREEN_OFF -> {
                     lockToolsWithPhone()
                     dropKeptUpAtScreenOff()
+                    releaseAtScreenOff()
+                    askGpuRecycleAtScreenOff()
+                    restartAtScreenOff { goAsync() }
                 }
             }
         }
@@ -12183,6 +12424,59 @@ open class WMKeyboardService : InputMethodService() {
         ).show()
     }
 
+    /** When [refreshSystemReadings] last asked, in elapsed time. */
+    private var systemReadingsAt = 0L
+
+    /**
+     * The battery, the memory, the phone's heat and the network, read as the
+     * keyboard comes up in a field. For the [sameField] over again only every
+     * [SYSTEM_READINGS_EVERY_MS]: seven or so calls to the system on the main
+     * thread, for answers that have callbacks of their own by then or do not
+     * move in seconds.
+     */
+    private fun refreshSystemReadings(sameField: Boolean) {
+        val now = SystemClock.elapsedRealtime()
+        if (sameField && now - systemReadingsAt < SYSTEM_READINGS_EVERY_MS) return
+        systemReadingsAt = now
+        // The battery level is read here rather than subscribed to: this is the
+        // moment it can start mattering, and a keyboard that wakes on every
+        // percentage point to decide whether to save power is self-defeating.
+        powerSaver.refresh()
+        // Memory and the thermal forecast are read when the keyboard comes up,
+        // for the same reason.
+        loadGovernor.refresh()
+        // Same reasoning for the network: the callback may have fired while
+        // this process was gone, and this is the moment the answer starts
+        // mattering again.
+        networkWatcher.refresh()
+        // And for Android's "Remove animations", which tells nobody.
+        animationsOffSeen.value = SystemMotion.animationsOff(this)
+    }
+
+    /**
+     * Whatever Settings changed on disk goes live on the next field focus.
+     * Each check is token-guarded, so with nothing changed it costs a few
+     * file lookups, and none of them is on the main thread. Not asked for a
+     * field starting over: Settings cannot have been open in between.
+     */
+    private fun reloadChangedWordFiles(restarting: Boolean) {
+        // A dictionary downloaded or deleted.
+        serviceScope.launch { reloadDownloadedDictionaries() }
+        // Same for vocabulary packs and the learning record the settings app
+        // writes; and the first field of the day may get the word of the day.
+        serviceScope.launch {
+            reloadVocabIndex()
+            if (!restarting) maybeOfferWordOfTheDay()
+        }
+        // A CJK dictionary pack finished (or was deleted) in Settings since the
+        // tables were last parsed, or a list was imported for a language that
+        // converts. The re-parse only runs for a table whose sources actually
+        // changed.
+        serviceScope.launch {
+            if (loadedCjkPackToken != withContext(Dispatchers.IO) { cjkTablesToken() }) loadCjkConversionTables()
+        }
+    }
+
     private fun startInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         // A shade closed in one app comes back by itself in the next app on its list.
@@ -12194,6 +12488,8 @@ open class WMKeyboardService : InputMethodService() {
         refreshPassageWords()
         // A panel the keyboard comes back on, after an idle release took it.
         warmEmojiSearchFor(_uiState.value.panel)
+        // A default skin tone chosen in Settings since the tables were read.
+        warmEmojiTones()
         // A tap in another field, or before the keyboard went away, is not the
         // tap before this one.
         multitap.end()
@@ -12221,8 +12517,7 @@ open class WMKeyboardService : InputMethodService() {
         keyboardVisible = true
         kdeShownField = info?.packageName to (info?.fieldId ?: 0)
         // Back on screen inside the idle window: whatever is still loaded stays.
-        idleReleaseJob?.cancel()
-        idleReleaseJob = null
+        disarmIdleRelease()
         // A streaming model kept loaded through a long absence may have been
         // swapped out of RAM by the phone; bring it back before the microphone
         // is pressed rather than after (#1761). A no-op for a model in use lately.
@@ -12235,6 +12530,9 @@ open class WMKeyboardService : InputMethodService() {
         // And the process it is drawing in.
         gpuRecycleJob?.cancel()
         gpuRecycleJob = null
+        // The same field starting over under a keyboard that never left, which
+        // some apps do for every message sent. Asked before [onScreenAgain].
+        val sameField = restarting && windowOnScreen
         onScreenAgain()
         lifecycleOwner.onResume()
         // Starts the media-session listener the toolbar's auto-pin needs, and
@@ -12247,17 +12545,7 @@ open class WMKeyboardService : InputMethodService() {
         // The voice words the mic will want, once the opening frames are drawn.
         scheduleWarmUps()
         refreshHardwareKeyboardState()
-        // The battery level is read here rather than subscribed to: this is the
-        // moment it can start mattering, and a keyboard that wakes on every
-        // percentage point to decide whether to save power is self-defeating.
-        powerSaver.refresh()
-        // Memory and the thermal forecast are read when the keyboard comes up,
-        // for the same reason.
-        loadGovernor.refresh()
-        // Same reasoning for the network: the callback may have fired while
-        // this process was gone, and this is the moment the answer starts
-        // mattering again.
-        networkWatcher.refresh()
+        refreshSystemReadings(sameField)
         // A rotating background moves on at the start of a session and never
         // during one: a photo changing under the keys while somebody is typing
         // reads as a glitch rather than a feature, and an in-session timer
@@ -12364,6 +12652,7 @@ open class WMKeyboardService : InputMethodService() {
             if (state.language.id == FancyStyles.LANG_ID) turnFancyOff(state, quiet = true)
         }
         smartMutedAfter = null
+        smartAhead.drop()
         stickerMutedAfter = null
         patternMutedAfter = null
         // The digits the strip was completing were in the old field.
@@ -12409,24 +12698,7 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.settings.smartChips.contacts && contactPhones.isEmpty) {
             loadContactPhones()
         }
-        // A dictionary downloaded (or deleted) in Settings goes live here, on
-        // the next field focus — token-guarded, so this is a cheap no-op when
-        // nothing on disk changed.
-        serviceScope.launch { reloadDownloadedDictionaries() }
-        // Same for vocabulary packs and the learning record the settings app
-        // writes; and the first field of the day may get the word of the day.
-        serviceScope.launch {
-            reloadVocabIndex()
-            if (!restarting) maybeOfferWordOfTheDay()
-        }
-        // A CJK dictionary pack finished (or was deleted) in Settings since the
-        // tables were last parsed, or a list was imported for a language that
-        // converts: reload so it goes live on this focus. The token compare is
-        // a few file checks — cheap enough per focus, and the re-parse only
-        // runs for a table whose sources actually changed.
-        if (loadedCjkPackToken != cjkTablesToken()) {
-            serviceScope.launch { loadCjkConversionTables() }
-        }
+        if (!sameField) reloadChangedWordFiles(restarting)
         refreshPinyinWords(_uiState.value)
         // Mozc or Chewing picked but not open yet: its library or dictionary may have
         // landed since (a download, an offline import), or the phone was
@@ -12582,6 +12854,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         val fieldSpec = activeLayoutSpec(current)
         val deviceLocked = isDeviceLocked()
+        if (deviceLocked && secret) secretFieldOverLock = true
         val clipboardAccessible = userUnlocked && !deviceLocked
         // A field switch closes any open panel below; a GIF/sticker search
         // that was up survives it for the next open.
@@ -12807,6 +13080,8 @@ open class WMKeyboardService : InputMethodService() {
         // Back in an app that was left with a tool open: the tool comes back
         // as it was, never in a password or incognito field or over the lock screen.
         if (!restarting) restoreParkedTool(info, blocked = secret || fieldIncognito || deviceLocked)
+        trimPanelLeftBehind()
+        closeToolsLeftBehind()
         // Left with voice typing on screen: it opens again here, listening (#699).
         resumeVoiceSurface()
         // Chord and morse state belongs to the field it was typed over.
@@ -12826,6 +13101,7 @@ open class WMKeyboardService : InputMethodService() {
         // per field.
         if (!persistentSurfaceRestored) {
             persistentSurfaceRestored = true
+            FreshFigure.ofProcess.shown(SystemClock.uptimeMillis())
             serviceScope.launch {
                 storedSettingsApplied.await()
                 restorePersistentSurface()
@@ -13863,7 +14139,7 @@ open class WMKeyboardService : InputMethodService() {
     /** The repository's last emission, before any of the keyboard's views. */
     private var lastStoredSettings: KeyboardSettings? = null
 
-    /** [lastStoredSettings] at the unlock: the mirror's, not the real store's. */
+    /** [lastStoredSettings] while they are the lock screen's copy, null once they are the real store's. */
     private var lockedStoredSettings: KeyboardSettings? = null
 
     /** Hands the clipboard settings the store enforces to [clipboardStore]. */
@@ -14170,6 +14446,8 @@ open class WMKeyboardService : InputMethodService() {
         ToolLock.gate.hidden()
         // The shake action is the keyboard's; off screen nothing listens (#1429).
         syncShakeListener()
+        // The status icons are worked out afresh by the next field.
+        statusTick?.cancel()
         keyguardWatchJob?.cancel()
         forcedShowUp = false
         lifecycleOwner.onStop()
@@ -14216,6 +14494,7 @@ open class WMKeyboardService : InputMethodService() {
         rememberTypedNumber()
         super.onFinishInputView(finishingInput)
         keyboardVisible = false
+        hiddenAtElapsed = SystemClock.elapsedRealtime()
         // A continuation asked for in the closing field has nowhere to go.
         clearAiSuggest()
         // Nor does a keypad sum: the keys it was waiting on are gone.
@@ -14252,6 +14531,9 @@ open class WMKeyboardService : InputMethodService() {
         dropStripForce()
         // Sent copies the app has long since read go from the media cache.
         if (galleryToolDelegate.isInitialized()) galleryTool.onFinish()
+        // Nearby's discovery and servers follow a minute later.
+        if (sendToolDelegate.isInitialized()) sendTool.onFinish()
+        if (calendarToolDelegate.isInitialized() && !_uiState.value.boxShows(PanelMode.CALENDAR)) calendarTool.onKeyboardHidden()
         // The ring belongs to the board that is going away: a new session gets
         // a fresh one, seeded where [KeyGridFocus.show] puts it rather than on
         // whatever key the last field was left pointing at.
@@ -14407,6 +14689,7 @@ open class WMKeyboardService : InputMethodService() {
         // hide after typing (CPH2481, measured). Each store snapshots itself
         // under its own lock, so typing into the next field is safe meanwhile.
         serviceScope.launch(persistDispatcher) { saveLearningStores() }
+        saveSymbolPicks()
         // Only a torch this keyboard lit: one switched on from the quick
         // settings tile or the camera app is the user's, and closing the
         // keyboard over it is no reason to put it out (#602).
@@ -14470,6 +14753,8 @@ open class WMKeyboardService : InputMethodService() {
         // open, and nothing closes the panel of a service that just ends.
         if (calendarToolDelegate.isInitialized()) calendarTool.onDestroy()
         if (galleryToolDelegate.isInitialized()) galleryTool.onDestroy()
+        // Nearby's servers and the KDE Connect hold are not this scope's, and would outlive it.
+        if (sendToolDelegate.isInitialized()) sendTool.onDestroy()
         // Its pages are views of this service's, and a clear from the settings is answered by it.
         if (browserToolDelegate.isInitialized()) browserTool.destroy()
         // The sensor service holds its listener the same way (#1429).
@@ -14516,6 +14801,7 @@ open class WMKeyboardService : InputMethodService() {
             if (lane.isInitialized()) lane.value.shutdown()
         }
         ResidentModels.keyboardRelease = null
+        StartedActivities.forget(AFTER_SCREENS_KEY, afterScreens)
         stopWaitingForCopy()
         (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
             .removePrimaryClipChangedListener(clipboardListener)
@@ -14555,9 +14841,11 @@ open class WMKeyboardService : InputMethodService() {
         // since the process may be going, but not for ever: behind a slow
         // disk the whole wait ran on the main thread and the system called
         // it an ANR. Past the cap the save carries on by itself.
+        val symbolPicks = _uiState.value.symbolPicks
         val finalSave = CoroutineScope(persistDispatcher).launch {
             saveLearningStores()
             clipboardStore.save()
+            if (symbolPicks.isNotEmpty()) settingsRepository.addSymbolRecents(symbolPicks)
         }
         runBlocking { withTimeoutOrNull(DESTROY_SAVE_WAIT_MS) { finalSave.join() } }
         // Counts only, never a clip (#1215): what the capture path did this run.
@@ -14745,12 +15033,17 @@ open class WMKeyboardService : InputMethodService() {
         // A low-memory device lets go already when the system says memory
         // is running low for the app in front: on a 1 GB television box that
         // app is usually a video player, and the background-only levels come
-        // too late to keep it, or the keyboard, alive.
-        val tight = deviceLoad.deviceClass == DeviceClass.LOW
+        // too late to keep it, or the keyboard, alive. So does any phone with
+        // the keyboard hidden: on Android 13 and older these are the levels a
+        // hidden keyboard is told, and nobody is waiting on its engines,
+        // unless a screen of the app is up: the AI chat runs on them too.
+        // Only those two: TRIM_MEMORY_UI_HIDDEN is a higher number, comes at
+        // every hide and says nothing about memory. The idle release has that.
         @Suppress("DEPRECATION")
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE ||
-            (tight && level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
-        ) {
+        val runningShort = level in ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW..ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+        val tight = deviceLoad.deviceClass == DeviceClass.LOW || (!keyboardVisible && StartedActivities.count == 0)
+        @Suppress("DEPRECATION")
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE || (tight && runningShort)) {
             // Voice typing's models asked to stay longer (#1610) stay through
             // a trim, which on Android 12 and 13 comes to a keyboard left in
             // the background for a while with RAM to spare: they go when the
@@ -14764,7 +15057,10 @@ open class WMKeyboardService : InputMethodService() {
             val margin = if (level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE) VOICE_KEEP_LAST_TRIM_MARGIN else 1
             val keepVoice = wanted && (memory == null || !shortOfMemory(memory, margin))
             val free = memory?.let { ", ${it.availMem shr 20} MB free, short at ${it.threshold shr 20} MB" }.orEmpty()
-            releaseHeavyEngines(onScreen = true, keepVoice = keepVoice, reason = "memory trim, level $level$free")
+            releaseHeavyEngines(onScreen = keyboardVisible, keepVoice = keepVoice, reason = "memory trim, level $level$free")
+            if (!keyboardVisible) {
+                serviceScope.launch(Dispatchers.Default) { com.wasimaster.wmkeyboard.core.engine.NativeEngine.releasePages() }
+            }
             DebugLog.i("ime", "trim $level: released the heavy engines" + if (keepVoice) ", kept voice typing's$free" else "")
         }
     }
@@ -14788,8 +15084,10 @@ open class WMKeyboardService : InputMethodService() {
      * [keepVoice] leaves voice typing's models alone, for the idle release
      * when the user asked for those to stay longer (#1610). [reason] goes in
      * the log line of voice typing's models, if any were loaded (#1761).
+     * [keepBrowser] leaves the browser's pages alone, which do not all come
+     * back: what was typed into one is lost with it.
      */
-    private fun releaseHeavyEngines(onScreen: Boolean, keepVoice: Boolean = false, reason: String) {
+    private fun releaseHeavyEngines(onScreen: Boolean, keepVoice: Boolean = false, keepBrowser: Boolean = false, reason: String) {
         val panel = if (onScreen) _uiState.value.panel else null
         // A cached local model pins hundreds of MB to a few GB (issue #476).
         LocalLlmEngine.release()
@@ -14804,7 +15102,7 @@ open class WMKeyboardService : InputMethodService() {
         // NLLB alone 620 MB. A no-op for an engine with nothing loaded.
         OfflineTranslation.release()
         // The browser's pages (#1783), all but one that is being looked at.
-        if (browserToolDelegate.isInitialized()) browserTool.release()
+        if (!keepBrowser && browserToolDelegate.isInitialized()) browserTool.release()
         // Vocabulary cards: read back from the pack files on demand.
         if (panel != PanelMode.VOCABULARY) vocabIndex?.releaseRecords()
         // Decoded app icons: megabytes of ARGB the package manager can hand back.
@@ -14818,6 +15116,8 @@ open class WMKeyboardService : InputMethodService() {
         // The ink recognizer pins its ML Kit model — tens of megabytes for one
         // script. Rebuilt by the next stroke; `recognize` prepares the runtime.
         if (panel != PanelMode.HANDWRITING) hwRecognizer.close()
+        // The last song's cover.
+        if (panel != PanelMode.MUSIC_ID && musicToolDelegate.isInitialized()) musicTool.trimMemory()
         // Open SQLite handles, one per installed GIF pack.
         if (panel != PanelMode.GIF) {
             com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks.releaseDatabases()
@@ -14837,21 +15137,20 @@ open class WMKeyboardService : InputMethodService() {
             // The search boxes' stem cache: megabytes of clips', notes' and
             // emoji names' stems, stemmed again by the next search.
             com.wasimaster.wmkeyboard.core.engine.SearchStems.clear()
+            // Unless a panel is open behind a hidden keyboard: coming back, it
+            // draws its pictures again, and closing then is a trim again.
+            if (_uiState.value.panel == PanelMode.NONE) panelHeld = false
         }
         // Dynamic stickers' parsed templates and art library: tens of
         // megabytes of JSON tree after one scroll of the panel, read again
         // from the pack files by the next sticker drawn. Off the main thread:
         // the store's lock is held through a whole pack import.
         if (panel != PanelMode.STICKER) releaseDynamicStickers()
-        // The Unicode name tables (about 2.3 MB packed), the emoji search
-        // index (up to 1 MB with four keyword packs merged, stems included)
-        // and the long-press name table: each rebuilt by the next search or
-        // long press that needs it.
-        if (panel != PanelMode.EMOJI) {
-            UnicodeNames.release()
-            emojiSearch?.release()
-            com.wasimaster.wmkeyboard.core.emoji.EmojiNames.release()
-        }
+        // The Unicode name tables (about 2.3 MB packed) and the emoji tables:
+        // each made again by the next search or long press that needs it. Not
+        // under Emoji mix, whose search box asks on the main thread.
+        if (panel != PanelMode.EMOJI) UnicodeNames.release()
+        if (panel != PanelMode.EMOJI && panel != PanelMode.EMOJI_MIX) releaseEmojiTables()
         // The OCR engine's loaded language pack: tens of megabytes of native
         // memory. The scanner panel frees it when it closes, so this is the
         // backstop for the panel never getting the chance — and a no-op where
@@ -14885,18 +15184,22 @@ open class WMKeyboardService : InputMethodService() {
         if (panel != PanelMode.GRAMMAR) com.wasimaster.wmkeyboard.core.grammar.DivvunGrammar.release()
         // Kokoro's 114 MB model and its ONNX Runtime session; the next reading
         // opens it again in about a second. On the speech-out thread, behind
-        // any sentence it is making.
-        if (com.wasimaster.wmkeyboard.core.voice.speech.KokoroSpeech.loaded() != null) {
+        // any sentence it is making. Not in the middle of a reading, whose
+        // next sentence would open it again: it goes by itself two minutes
+        // after the last one.
+        val reading = com.wasimaster.wmkeyboard.core.voice.speech.SpeechOut
+        if (com.wasimaster.wmkeyboard.core.voice.speech.KokoroSpeech.loaded() != null && !reading.isReading) {
             serviceScope.launch(com.wasimaster.wmkeyboard.core.voice.speech.MmsSpeech.dispatcher) {
-                com.wasimaster.wmkeyboard.core.voice.speech.KokoroSpeech.release()
+                if (!reading.isReading) com.wasimaster.wmkeyboard.core.voice.speech.KokoroSpeech.release()
             }
         }
         // An MMS voice, 114 MB of ONNX like Kokoro's, the same way.
-        if (com.wasimaster.wmkeyboard.core.voice.speech.MmsSpeech.loadedVoice() != null) {
+        if (com.wasimaster.wmkeyboard.core.voice.speech.MmsSpeech.loadedVoice() != null && !reading.isReading) {
             serviceScope.launch(com.wasimaster.wmkeyboard.core.voice.speech.MmsSpeech.dispatcher) {
-                com.wasimaster.wmkeyboard.core.voice.speech.MmsSpeech.release()
+                if (!reading.isReading) com.wasimaster.wmkeyboard.core.voice.speech.MmsSpeech.release()
             }
         }
+        if (!onScreen) releaseWhatOnlyTheBoardNeeds()
         if (!onScreen) BackgroundBitmapCache.evictAll()
         // The decoders' working memory for the next stroke and keystroke:
         // the glide workspace a long stroke grew (5.7 MB on each thread that
@@ -14904,6 +15207,8 @@ open class WMKeyboardService : InputMethodService() {
         // a long one). The next glide or word builds them again and reads
         // the same. Never blocks: a decoder in use lets go when it is done.
         if (!onScreen) com.wasimaster.wmkeyboard.core.engine.NativeEngine.trimIdle()
+        // The smart chips' and clip entities' compiled patterns, native memory too.
+        if (!onScreen) SmartSuggest.releasePatterns()
         // Theme card pictures, kept on disk too. Not while a settings screen
         // is up: the theme gallery there may be what is showing them.
         if (!onScreen && StartedActivities.count == 0) ThemePreviewCache.trim(ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
@@ -14918,6 +15223,21 @@ open class WMKeyboardService : InputMethodService() {
         StartedActivities.releaseIfNoneStarted()
     }
 
+    /** The part of [releaseHeavyEngines] for a keyboard off screen that is no model's: small, or another process's. */
+    private fun releaseWhatOnlyTheBoardNeeds() {
+        // The phone's own speech engine, bound since the first word read
+        // aloud, which keeps that engine's process up. A reading the floating
+        // box started is left to finish; the next release takes it.
+        vocabSpeaker?.takeUnless { it.busy }?.let {
+            it.shutdown()
+            vocabSpeaker = null
+        }
+        if (pluginRuntime?.isOpen != true) pluginServicesOrNull?.releaseVoice()
+        // The strip's words and the key bubbles' letters, laid out.
+        com.wasimaster.wmkeyboard.ime.ui.KeyboardTextCaches.release()
+        dropExpiredParkedTools()
+    }
+
     /**
      * Frees what voice typing holds loaded: the transcribers, and the small
      * models beside them for punctuation, noise, the end of a phrase and
@@ -14928,7 +15248,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun releaseVoiceModels(reason: String) {
         if (voiceModelLoaded()) {
-            val busy = if (asr4allJob?.isActive == true) " (the one dictating now stays)" else ""
+            val busy = if (dictationUnderWay()) " (the one dictating now stays)" else ""
             DebugLog.i("voice", "releasing ${loadedVoiceModels()}: $reason$busy")
         }
         WhisperEngine.release()
@@ -14936,19 +15256,19 @@ open class WMKeyboardService : InputMethodService() {
         // Only between dictations: the program is the running stream's.
         // Parakeet's and Moonshine's NPU builds (QnnSpeech) share the thread and the check.
         val qnn = com.wasimaster.wmkeyboard.core.voice.sherpa.QnnSpeech
-        if (asr4allJob?.isActive != true && (EtNative.isOpen || qnn.isOpen)) {
+        if (!dictationUnderWay() && (EtNative.isOpen || qnn.isOpen)) {
             serviceScope.launch(EtNative.dispatcher) {
-                if (asr4allJob?.isActive != true) {
+                if (!dictationUnderWay()) {
                     EtNative.release()
                     qnn.release()
                 }
             }
         }
-        if (asr4allJob?.isActive != true &&
+        if (!dictationUnderWay() &&
             (SherpaEngine.isOpen || OmnilingualEngine.isOpen || Qwen3AsrEngine.isOpen || DictationPunctuation.isOpen)
         ) {
             serviceScope.launch(SherpaNative.dispatcher) {
-                if (asr4allJob?.isActive != true) {
+                if (!dictationUnderWay()) {
                     SherpaEngine.release()
                     OmnilingualEngine.release()
                     Qwen3AsrEngine.release()
@@ -14956,8 +15276,8 @@ open class WMKeyboardService : InputMethodService() {
                 }
             }
         }
-        if (asr4allJob?.isActive != true && VoskEngine.isOpen) {
-            serviceScope.launch(VoskNative.dispatcher) { if (asr4allJob?.isActive != true) VoskEngine.release() }
+        if (!dictationUnderWay() && VoskEngine.isOpen) {
+            serviceScope.launch(VoskNative.dispatcher) { if (!dictationUnderWay()) VoskEngine.release() }
         }
         // Strong noise reduction's idle model; a clip recording now keeps its own.
         StrongDenoise.release()
@@ -14965,6 +15285,14 @@ open class WMKeyboardService : InputMethodService() {
         SmartTurn.release()
         if (latinXlitDelegate.isInitialized() && !voiceActive()) latinXlit.release()
     }
+
+    /**
+     * A dictation runs on one of the file-by-file engines: the keyboard's
+     * own, or one for another app, which goes on with the keyboard hidden
+     * and whose stream fails when its program is closed under it. Any thread.
+     */
+    private fun dictationUnderWay(): Boolean =
+        asr4allJob?.isActive == true || com.wasimaster.wmkeyboard.ime.sysvoice.AppDictation.anyUnderWay
 
     /** The transcribers [voiceModelLoaded] counts that are loaded now, by name, for the log. */
     private fun loadedVoiceModels(): String = buildList {
@@ -14995,6 +15323,42 @@ open class WMKeyboardService : InputMethodService() {
     /** Pending [schedulePanelTrim]'s trim. */
     private var panelTrimJob: Job? = null
 
+    /** A panel has been open since the last trim, so its pictures may still be held. */
+    private var panelHeld = false
+
+    /**
+     * [schedulePanelTrim] for a panel nobody closed: a new field puts the keys
+     * back over whatever was open, and the camera, a photo search and the page
+     * scanner put them back themselves, none of them through [onPanelChange].
+     * A trim already pending is left to come, or a string of quick field
+     * changes would put it off for ever.
+     */
+    private fun trimPanelLeftBehind() {
+        if (panelHeld && _uiState.value.panel == PanelMode.NONE && panelTrimJob?.isActive != true) schedulePanelTrim()
+    }
+
+    /**
+     * Tells the tools whose panel a new field put away that it is gone, which
+     * [onPanelChange] did not hear of: each went on following its devices, its
+     * calendar or its house behind the keys. The calendar waits when a change
+     * is to be written as the keyboard comes back from the grant it needs.
+     */
+    private fun closeToolsLeftBehind() {
+        fun away(mode: PanelMode) = _uiState.value.let { it.panel != mode && !it.boxShows(mode) }
+        if (sendToolDelegate.isInitialized() && sendTool.isOpen && away(PanelMode.SEND_FILES)) {
+            sendTool.onPanelClose()
+            editToolText { it.copy(send = null) }
+        }
+        if (calendarToolDelegate.isInitialized() && calendarTool.leftOpen && away(PanelMode.CALENDAR)) {
+            calendarTool.onPanelClose()
+            editToolText { it.copy(calendar = null) }
+        }
+        if (haToolDelegate.isInitialized() && haTool.watching && away(PanelMode.HOME_ASSISTANT)) {
+            haTool.onPanelClose()
+            editToolText { it.copy(ha = null) }
+        }
+    }
+
     /**
      * Lets go of what a panel the user has left decoded and parsed: the media
      * loader's and the gallery's thumbnails, dynamic stickers' documents and
@@ -15021,15 +15385,16 @@ open class WMKeyboardService : InputMethodService() {
             // fetched again, and tell the tile server where the phone is.
             trimToolPictures()
             releaseDynamicStickers()
-            // The Unicode name search's table and the long-press name table;
-            // the strip's phrase table stays, since plain typing may ask it on
+            // The Unicode name search's table and the emoji tables; the
+            // strip's phrase table stays, since plain typing may ask it on
             // every word. And the GIF packs' SQLite handles and page caches.
             UnicodeNames.releaseSearch()
-            emojiSearch?.release()
-            com.wasimaster.wmkeyboard.core.emoji.EmojiNames.release()
+            releaseEmojiTables()
             com.wasimaster.wmkeyboard.core.tools.offlinegif.OfflineGifPacks.releaseDatabases()
             // The search boxes' vectors by meaning, read back by the next search.
             if (meaningSearchDelegate.isInitialized()) meaningSearch.release()
+            if (musicToolDelegate.isInitialized()) musicTool.trimMemory()
+            panelHeld = false
         }
     }
 
@@ -15048,9 +15413,13 @@ open class WMKeyboardService : InputMethodService() {
      * Builds the emoji search index for a [panel] that searches it, some of
      * them on the main thread, while the panel opens. Let go of again by
      * [schedulePanelTrim] and the idle release; plain typing never reads it.
+     * The emoji panel only once its search box is in use: it is opened to
+     * pick from the grid far more often than to search, and the index costs a
+     * read of the catalog and the packs.
      */
     private fun warmEmojiSearchFor(panel: PanelMode) {
-        if (panel != PanelMode.EMOJI && panel != PanelMode.EMOJI_MIX && panel != PanelMode.STICKER) return
+        val searching = panel == PanelMode.EMOJI && _uiState.value.emojiSearchActive
+        if (!searching && panel != PanelMode.EMOJI_MIX && panel != PanelMode.STICKER) return
         val search = emojiSearch?.takeIf { !it.isBuilt } ?: return
         serviceScope.launch(Dispatchers.Default) { search.warm() }
     }
@@ -15058,9 +15427,18 @@ open class WMKeyboardService : InputMethodService() {
     /** Pending [releaseHeavyEngines]; see [scheduleIdleRelease]. */
     private var idleReleaseJob: Job? = null
 
+    /** When the wait of [idleReleaseJob] began, in uptime: the hide, or a load finished while hidden. */
+    private var idleSince = 0L
+
+    /** [idleReleaseJob] has let go of the engines. It can live on for long after, holding voice typing's (#1610). */
+    private var idleReleased = false
+
+    /** And is done with the memory they left; see [returnFreedMemory]. */
+    private var idleCollected = false
+
     /**
      * Arms the idle release: if the keyboard stays away for
-     * [IDLE_RELEASE_MS], everything [releaseHeavyEngines] frees is freed.
+     * [idleWaitMs], everything [releaseHeavyEngines] frees is freed.
      *
      * Trim-memory was the only thing that ever did this, and for an input
      * method that is not enough. The system trims *background* processes under
@@ -15076,11 +15454,51 @@ open class WMKeyboardService : InputMethodService() {
      * models between one text box and the next. Two minutes of *continuous*
      * absence is not app-switching, and [startInputView] cancels on the way
      * back in.
+     *
+     * The wait is cut short in two cases. With the screen off nobody is
+     * between two text boxes, and the wait would stop with the phone: it
+     * counts time awake, so a phone locked after a message slept with
+     * everything loaded. And with the phone short of memory
+     * ([phoneLowOnMemory], asked for here for the reason [holdVoiceModels]
+     * gives) the memory is wanted now.
      */
     private fun scheduleIdleRelease() {
+        visiblePagesJob?.cancel()
+        visiblePagesJob = null
+        idleSince = SystemClock.uptimeMillis()
+        val power = getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
+        startIdleRelease(screenOff = power?.isInteractive == false)
+    }
+
+    /** The screen went off with the keyboard hidden: what is still to be let go of need not wait. */
+    private fun releaseAtScreenOff() {
+        // Not once it has run: what is left of the job is voice typing's
+        // models, held as long as the user asked.
+        if (keyboardVisible || idleReleased || idleReleaseJob?.isActive != true) return
+        startIdleRelease(screenOff = true)
+    }
+
+    /** The keyboard is back on screen: nothing is let go of but what it does not need while nobody types. */
+    private fun disarmIdleRelease() {
         idleReleaseJob?.cancel()
+        idleReleaseJob = null
+        afterScreensJob?.cancel()
+        afterScreensJob = null
+        watchVisiblePages()
+    }
+
+    private fun startIdleRelease(screenOff: Boolean) {
+        idleReleaseJob?.cancel()
+        afterScreensJob?.cancel()
+        idleReleased = false
+        idleCollected = false
         val waitMs = idleWaitMs()
         idleReleaseJob = serviceScope.launch {
+            // Shorter than any wait [idleWaitMs] gives.
+            if (!screenOff) delay(PRESSURE_CHECK_MS)
+            // Not with a screen of the app up: the keyboard hides under the AI
+            // chat between two messages, and the chat's model is what it runs on.
+            val low = !screenOff && StartedActivities.count == 0 && withContext(Dispatchers.Default) { phoneLowOnMemory() }
             // The word lists, the word pairs and the context model are read
             // from mapped files, and typing touches nearly every page of them:
             // about 17 MB for English, counted as the keyboard's for as long
@@ -15088,19 +15506,127 @@ open class WMKeyboardService : InputMethodService() {
             // stay in the system's file cache and the next word maps them
             // back in without a read.
             val pagesMs = minOf(waitMs, PAGE_RELEASE_MS)
-            delay(pagesMs)
+            if (!screenOff && !low) delay(pagesMs - PRESSURE_CHECK_MS)
             withContext(Dispatchers.Default) { com.wasimaster.wmkeyboard.core.engine.NativeEngine.releasePages() }
-            delay(waitMs - pagesMs)
-            // Voice typing's models can be asked to stay longer (#1610).
-            val keepVoice = voiceModelKeepMs() > waitMs && voiceModelLoaded()
-            releaseHeavyEngines(onScreen = false, keepVoice = keepVoice, reason = "keyboard hidden ${waitMs / 1000} s")
-            DebugLog.i("ime", "idle: released the heavy engines" + if (keepVoice) ", kept voice typing's" else "")
-            // A GPU engine released just now may have kept its memory too.
-            recycleIfGpuStranded()
+            when {
+                // The screen may come straight back on.
+                screenOff -> delay(SCREEN_BACK_MS)
+                !low -> delay(waitMs - pagesMs)
+            }
+            // Voice typing's models can be asked to stay longer (#1610),
+            // except by a phone short of memory (#1761). At the screen going
+            // off they all stay for now, and [holdVoiceModels] gives each the
+            // wait it would have had: they are the slow ones to load again.
+            // Nor during a dictation for another app, which is using one.
+            val keepVoice = com.wasimaster.wmkeyboard.ime.sysvoice.AppDictation.anyUnderWay ||
+                (!low && voiceModelLoaded() && (screenOff || voiceModelKeepMs() > waitMs))
+            val hidden = "keyboard hidden ${(SystemClock.uptimeMillis() - idleSince) / 1000} s"
+            val why = if (screenOff) ", screen off" else if (low) ", the phone is low on memory" else ""
+            // The browser's pages keep the full wait: a form half filled in is
+            // still wanted when the screen timed out over it.
+            val keepBrowser = (screenOff || low) && browserToolDelegate.isInitialized()
+            releaseHeavyEngines(onScreen = false, keepVoice = keepVoice, keepBrowser = keepBrowser, reason = hidden + why)
+            if (keepBrowser) {
+                launch {
+                    delay(waitMs - (SystemClock.uptimeMillis() - idleSince))
+                    browserTool.release()
+                }
+            }
+            idleReleased = true
+            DebugLog.i("ime", "idle: released the heavy engines" + why + if (keepVoice) ", kept voice typing's" else "")
+            // A GPU engine released just now may have kept its memory too. With
+            // the retries of the hide, whose own look found nothing yet: this
+            // release can come soon enough for a screen just left, or an
+            // answer still being written, to stand in the way of it.
+            scheduleGpuRecycle(released = true)
             returnFreedMemory()
-            if (keepVoice) holdVoiceModels(waitMs)
+            idleCollected = true
+            releaseCodePages()
+            if (keepVoice) {
+                holdVoiceModels(SystemClock.uptimeMillis() - idleSince)
+                returnFreedMemory()
+            }
         }
     }
+
+    /** Pending [collectAfterScreens]. */
+    private var afterScreensJob: Job? = null
+
+    /** [collectAfterScreens] as registered with [StartedActivities]: one object, so [onDestroy] can take it back. */
+    private val afterScreens: () -> Unit = { collectAfterScreens() }
+
+    /**
+     * The settings app has been gone for half a minute, and what only its
+     * screens used has just been let go of: collected here, with the
+     * keyboard away. The idle release skips its own collection while a screen
+     * is up, and nothing asked again after. Nothing to do when that release
+     * has its collection still to come.
+     */
+    private fun collectAfterScreens() {
+        if (keyboardVisible || afterScreensJob?.isActive == true) return
+        if (idleReleaseJob?.isActive == true && !idleCollected) return
+        afterScreensJob = serviceScope.launch {
+            // A search box in the settings may have had the keyboard typing.
+            withContext(Dispatchers.Default) { com.wasimaster.wmkeyboard.core.engine.NativeEngine.releasePages() }
+            returnFreedMemory()
+            // The screens' own code too, mapped in since the idle release or kept by it for them.
+            releaseCodePages()
+        }
+    }
+
+    /** Pending [watchVisiblePages]. */
+    private var visiblePagesJob: Job? = null
+
+    /**
+     * Lets go of the engine's mapped pages (see [startIdleRelease]) under a
+     * keyboard that is up and not being typed on: a chat read with the keys
+     * open held them for as long as it took. Those only, which cost the next
+     * key some page faults and no load.
+     *
+     * One wait at a time, for what is left of [VISIBLE_PAGE_RELEASE_MS] since
+     * [engineUsedAt], so a key starts no job. After a release it waits for the
+     * engine to be used again, with no timer running.
+     */
+    private fun watchVisiblePages() {
+        if (visiblePagesJob?.isActive == true) return
+        visiblePagesJob = serviceScope.launch {
+            var usedAt = SystemClock.uptimeMillis()
+            while (true) {
+                usedAt = maxOf(usedAt, engineUsedAt.value)
+                val left = usedAt + VISIBLE_PAGE_RELEASE_MS - SystemClock.uptimeMillis()
+                if (left > 0L) {
+                    delay(left)
+                } else if (engineBusy()) {
+                    delay(VISIBLE_PAGE_RELEASE_MS)
+                } else {
+                    val before = engineUsedAt.value
+                    withContext(Dispatchers.Default) { com.wasimaster.wmkeyboard.core.engine.NativeEngine.releasePages() }
+                    if (_uiState.value.settings.powerSaving.lowMemory) trimWhileVisible(before)
+                    usedAt = engineUsedAt.first { it != before }
+                }
+            }
+        }
+    }
+
+    /**
+     * Low memory mode's share of [watchVisiblePages]: the decoders' working
+     * memory too, up to 7 MB, which the next glide builds again. The allocator
+     * keeps what is freed until it is called again, and an untouched keyboard
+     * calls nothing, so it is asked for the memory once the decoders have let
+     * go: not if the engine was used again since [usedAt], as that goes
+     * through the whole native heap under its locks.
+     */
+    private suspend fun trimWhileVisible(usedAt: Long) {
+        withContext(Dispatchers.Default) { com.wasimaster.wmkeyboard.core.engine.NativeEngine.trimIdle() }
+        delay(RELEASE_SETTLE_MS)
+        if (engineUsedAt.value != usedAt || engineBusy()) return
+        withContext(Dispatchers.Default) { com.wasimaster.wmkeyboard.core.engine.NativeEngine.purgeFreed() }
+    }
+
+    /** A finger on the board, a word being read or worked out, or a dictation: no time to take the engine's pages. */
+    private fun engineBusy(): Boolean =
+        keysTouched || barsTouched > 0 || voiceActive() || gestureJob?.isActive == true ||
+            duetJob?.isActive == true || suggestionJob?.isActive == true || resolutionJob?.isActive == true
 
     /** The Java heap in use after [returnFreedMemory] last collected it, 0 before the first time. */
     private var heapAfterCollect = 0L
@@ -15114,10 +15640,11 @@ open class WMKeyboardService : InputMethodService() {
      * by silence keeps them. Both stayed the keyboard's until the next field.
      *
      * A few seconds after the release, since several engines are let go of on
-     * their own threads, and once a hide: this runs inside [idleReleaseJob],
-     * which the keyboard coming back cancels. The collection is skipped when
-     * the heap has hardly grown since the last one, and runs at background
-     * priority, because an explicit one works on the thread that asks for it.
+     * their own threads, and once a hide: this runs inside [idleReleaseJob]
+     * or [afterScreensJob], which the keyboard coming back cancels. The
+     * collection is skipped when the heap has hardly grown since the last
+     * one, and runs at background priority, because an explicit one works on
+     * the thread that asks for it.
      */
     private suspend fun returnFreedMemory() {
         delay(RELEASE_SETTLE_MS)
@@ -15139,7 +15666,46 @@ open class WMKeyboardService : InputMethodService() {
         // Native memory owned by the collected objects is freed by the
         // cleaner threads, just after.
         delay(CLEANER_SETTLE_MS)
-        withContext(Dispatchers.Default) { com.wasimaster.wmkeyboard.core.engine.NativeEngine.purgeFreed() }
+        withContext(Dispatchers.Default) {
+            com.wasimaster.wmkeyboard.core.engine.NativeEngine.purgeFreed()
+            logMemoryLeft()
+        }
+    }
+
+    /**
+     * Lets go of the app's own compiled code, which the next show maps back
+     * in. Last, since the release and the collection before it run a good
+     * deal of that code themselves: once a hide, and once more after the
+     * app's screens are gone ([collectAfterScreens]). Not under one of those
+     * screens, which is running it.
+     */
+    private suspend fun releaseCodePages() {
+        if (keyboardVisible || StartedActivities.count > 0) return
+        val installDir = File(applicationInfo.sourceDir).parent ?: return
+        withContext(Dispatchers.Default) {
+            val kb = com.wasimaster.wmkeyboard.core.engine.NativeEngine.releaseCodePages(installDir)
+            DebugLog.d("ime", "idle: let go of $kb KB of code pages")
+        }
+    }
+
+    /**
+     * What this process still holds at its smallest, hidden and just
+     * collected, for the log: whether that grows over the days it lives is
+     * only to be read from the lines of a phone in use. Off the main thread.
+     */
+    private fun logMemoryLeft() {
+        val status = processStatus()
+        noteFirstIdle(status)
+        fun mb(field: String): String =
+            status.firstOrNull { it.startsWith("$field:") }?.filter(Char::isDigit)?.toLongOrNull()?.let { "${it / 1024} MB" } ?: "unknown"
+        val runtime = Runtime.getRuntime()
+        val heapMb = (runtime.totalMemory() - runtime.freeMemory()) shr 20
+        val ageMin = (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()) / 60_000
+        DebugLog.d(
+            "ime",
+            "idle: RssAnon ${mb("RssAnon")}, VmSwap ${mb("VmSwap")}, Java heap $heapMb MB, process up $ageMin min, " +
+                if (persistentSurfaceRestored) "keyboard shown before" else "keyboard never shown",
+        )
     }
 
     @Suppress("ExplicitGarbageCollectionCall") // The one place it is worth it; see [returnFreedMemory].
@@ -15161,32 +15727,39 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         return state.settings.voiceBar.modelKeepMs(
             idleMs = idleWaitMs(),
-            savingModels = state.powerSavingOn && state.settings.powerSaving.dropWarmModels,
+            savingModels = state.settings.powerSaving.unloadsModelsEarly(state.powerSavingOn),
         )
     }
 
     /**
-     * Holds voice typing's models past the idle release (#1610), from
-     * [hiddenMs] after the keyboard hid until their own wait is up, then lets
-     * go of them. Looks again every [VOICE_HOLD_CHECK_MS]: power saving may
+     * Holds voice typing's models past the idle release (#1610), or past one
+     * the screen going off brought forward, from [hiddenMs] after the keyboard
+     * hid until their own wait is up, then lets go of them. Looks again every [VOICE_HOLD_CHECK_MS]: power saving may
      * have come on since, the setting may have changed, and the phone may have
      * run low on memory. The last is asked for here because [onTrimMemory]
      * cannot be counted on: since Android 14 an app is no longer told of the
      * levels that mean the phone is short. The wait is the ordinary kind, so
-     * it never wakes a sleeping phone.
+     * it never wakes a sleeping phone. A dictation for another app keeps
+     * them whatever else holds, until the first look after it ends.
      */
     private suspend fun holdVoiceModels(hiddenMs: Long) {
         var hidden = hiddenMs
-        while (voiceModelLoaded()) {
+        while (true) {
+            val dictating = com.wasimaster.wmkeyboard.ime.sysvoice.AppDictation.anyUnderWay
+            if (!dictating && !voiceModelLoaded()) return
             val left = voiceModelKeepMs() - hidden
-            val low = left > 0 && withContext(Dispatchers.Default) { phoneLowOnMemory() }
-            if (left <= 0 || low) {
-                val why = if (low) "the phone is low on memory" else "Keep voice models loaded ran out"
+            val low = !dictating && left > 0 && withContext(Dispatchers.Default) { phoneLowOnMemory() }
+            if (!dictating && (left <= 0 || low)) {
+                val why = when {
+                    low -> "the phone is low on memory"
+                    voiceModelKeepMs() > idleWaitMs() -> "Keep voice models loaded ran out"
+                    else -> "nothing asks for them to stay"
+                }
                 releaseVoiceModels("$why, ${hidden / 1000} s hidden")
                 DebugLog.i("ime", "idle: released voice typing's models after ${hidden / 1000} s hidden")
                 return
             }
-            val step = minOf(left, VOICE_HOLD_CHECK_MS)
+            val step = if (dictating) VOICE_HOLD_CHECK_MS else minOf(left, VOICE_HOLD_CHECK_MS)
             delay(step)
             hidden += step
         }
@@ -15259,14 +15832,34 @@ open class WMKeyboardService : InputMethodService() {
      * Arms [recycleIfGpuStranded] for shortly after the keyboard hides, when a
      * GPU model engine has come and gone in this process. Free otherwise: one
      * volatile read.
+     *
+     * [released] says the engines were just told to go. One that is still
+     * answering goes when it is done, so that is waited for here, and so is
+     * one an answer is still loading.
      */
-    private fun scheduleGpuRecycle() {
-        if (!LocalLlmEngine.gpuMemoryMayBeStranded() && !LocalLlmEngine.waitsForGpuRestart()) return
+    private fun scheduleGpuRecycle(released: Boolean = false) {
+        val leaving = released && localModelInUse()
+        if (!leaving && !LocalLlmEngine.gpuMemoryMayBeStranded() && !LocalLlmEngine.waitsForGpuRestart()) return
         gpuRecycleJob?.cancel()
         gpuRecycleJob = serviceScope.launch {
             delay(GPU_RECYCLE_DELAY_MS)
-            recycleIfGpuStranded()
+            // Looked at again while something is in the way of it: soon at
+            // first, then now and then, since a transfer or a floating tool
+            // can last for hours and nothing else asks once it is over.
+            var tries = 1
+            while (recycleIfGpuStranded() || (leaving && localModelInUse())) {
+                delay(if (tries++ < GPU_RECYCLE_TRIES) GPU_RECYCLE_RETRY_MS else GPU_RECYCLE_SLOW_RETRY_MS)
+            }
         }
+    }
+
+    /** A local model is loaded, or an answer that may be loading one is under way. */
+    private fun localModelInUse(): Boolean =
+        LocalLlmEngine.loadedModel() != null || aiJob?.isActive == true || AiChatController.isGenerating
+
+    /** The screen went off while [recycleIfGpuStranded] is held back: a better time to look again than the next one planned. */
+    private fun askGpuRecycleAtScreenOff() {
+        if (!keyboardVisible && gpuRecycleJob?.isActive == true) scheduleGpuRecycle(released = true)
     }
 
     /**
@@ -15282,16 +15875,16 @@ open class WMKeyboardService : InputMethodService() {
      * model: llama.cpp's GPU build of its library can only load in a process
      * that has not loaded a CPU build yet.
      *
-     * Only with the keyboard away, no screen of the app started (they share
-     * this process) and no model download running, and only after the stores
-     * are on disk.
+     * Only with nothing under way that would end with it
+     * ([recycleBlockers]), and only after the stores are on disk. Returns
+     * whether that is what kept the process.
      */
-    private suspend fun recycleIfGpuStranded() {
+    private suspend fun recycleIfGpuStranded(): Boolean {
         val restartForGpu = LocalLlmEngine.waitsForGpuRestart()
-        if (!LocalLlmEngine.gpuMemoryMayBeStranded() && !restartForGpu) return
-        if (keyboardVisible || StartedActivities.count > 0 || LocalLlmDownloadManager.isBusy) return
+        if (!LocalLlmEngine.gpuMemoryMayBeStranded() && !restartForGpu) return false
+        if (recycleHeldBack()) return true
         val strandedKb = withContext(Dispatchers.Default) { LocalLlmEngine.strandedGpuMemoryKb() }
-        if (strandedKb < GPU_STRANDED_KB && !restartForGpu) return
+        if (strandedKb < GPU_STRANDED_KB && !restartForGpu) return false
         DebugLog.i(
             "ime",
             if (strandedKb >= GPU_STRANDED_KB) {
@@ -15304,8 +15897,302 @@ open class WMKeyboardService : InputMethodService() {
             saveLearningStores()
             clipboardStore.save()
         }
-        if (keyboardVisible || StartedActivities.count > 0) return
-        android.os.Process.killProcess(android.os.Process.myPid())
+        if (recycleHeldBack()) return true
+        endProcess("gpu")
+        return false
+    }
+
+    /**
+     * Ends this process, with [reason] left for the Diagnostics screen
+     * ([ProcessExits.ownRestart]). Every restart the keyboard makes by itself
+     * ends here, with what has to be saved already saved; the mark is only
+     * for reading, so one that cannot be made stops nothing.
+     */
+    private fun endProcess(reason: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching {
+                getSystemService(android.app.ActivityManager::class.java)?.setProcessStateSummary(ProcessExits.ownRestart(reason))
+            }
+        }
+        Process.killProcess(Process.myPid())
+    }
+
+    /** Whether [blockers] has anything, which the log then names. */
+    private fun recycleHeldBack(blockers: List<String> = recycleBlockers()): Boolean {
+        if (blockers.isNotEmpty()) DebugLog.i("ime", "not recycling the process now: ${blockers.joinToString()}")
+        return blockers.isNotEmpty()
+    }
+
+    /** What ending the process now would cut short, in words for the log; empty when nothing would be. */
+    private fun recycleBlockers(): List<String> = buildList {
+        if (keyboardVisible) add("the keyboard is up")
+        if (summonPending()) add("the keyboard is on its way up")
+        // The app's screens share this process, and one just left may be
+        // waiting for the file picker over it.
+        if (StartedActivities.count > 0 || StartedActivities.stoppedWithin(RECYCLE_AFTER_SCREEN_MS)) add("a screen of the app")
+        if (LocalLlmDownloadManager.isBusy || DownloadNotifications.anyRunning) add("a download")
+        if (BackgroundTasks.anyRunning) add("a file job")
+        if (com.wasimaster.wmkeyboard.core.voice.speech.SpeechOut.isReading || vocabSpeaker?.busy == true) add("a reading")
+        if (voiceActive() || carriedMic != null) add("a dictation")
+        if (aiJob?.isActive == true) add("an AI answer")
+        // Android puts a torch out with the process that lit it.
+        if (torchLitHere) add("the flashlight")
+        addJobBlockers(this)
+        addWindowBlockers(this)
+    }
+
+    /** [recycleBlockers]' jobs that go on with the keyboard away and nothing of it on screen. */
+    private fun addJobBlockers(to: MutableList<String>) {
+        if (NetLog.anyUnderWay) to += "a network request"
+        if (AiChatController.isGenerating) to += "an AI chat answer"
+        if (KdeConnectHub.transferring) to += "a file to or from a computer"
+        if (sendToolDelegate.isInitialized() && sendTool.transferring) to += "a Send files transfer"
+        if (com.wasimaster.wmkeyboard.core.input.rime.RimeRuntime.deploying) to += "a RIME schema being built"
+        if (com.wasimaster.wmkeyboard.ime.sysvoice.AppDictation.anyUnderWay) to += "a dictation for another app"
+        if (alarmRinging()) to += "an alarm"
+    }
+
+    /** [recycleBlockers]' windows that stay up over other apps without the keyboard. */
+    private fun addWindowBlockers(to: MutableList<String>) {
+        if (floatingBoxes.any { it.panel != null }) to += "a floating tool"
+        if (com.wasimaster.wmkeyboard.ime.launch.EmulatedWindows.anyOpen) to += "an app in a window"
+        if (privacyShade.showing) to += "the privacy shade"
+        if (screenTranslationShown()) to += "a translated screen"
+    }
+
+    /** An alarm or a timer is ringing, which this process does. */
+    private fun alarmRinging(): Boolean = runCatching {
+        val clock = com.wasimaster.wmkeyboard.core.clock.ClockStore
+        clock.exists(this) && clock.get(this).data.ringing.isNotEmpty()
+    }.getOrDefault(false)
+
+    // ---- the restart of low memory mode ----
+
+    /** When this service started, which says how long the last restart kept the user without it. */
+    private val serviceStartedUptime = SystemClock.uptimeMillis()
+
+    /** When the keyboard last left the screen, by the clock that runs on in sleep; 0 until it has been up. */
+    private var hiddenAtElapsed = 0L
+
+    /** A password field was open over the lock screen in this process: the user may unlock the phone with this keyboard. */
+    private var secretFieldOverLock = false
+
+    private val ownRestarts by lazy {
+        OwnRestartStore(
+            file = { OwnRestartStore.file(this) },
+            versionCode = BuildConfig.VERSION_CODE,
+            startedUptime = serviceStartedUptime,
+            bootCount = ::bootCount,
+        )
+    }
+
+    private fun bootCount(): Int =
+        runCatching { Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT) }.getOrDefault(OwnRestarts.UNKNOWN_BOOT)
+
+    /** The mode as the stored settings last had it, null before they were read. */
+    private var lowMemorySeen: Boolean? = null
+
+    /**
+     * The mode was found on, or was switched. Found on, the record is read,
+     * which settles whether the last restart came back in time while that can
+     * still be told. Nothing is read or written with the mode off. Not by the
+     * settings from before the unlock, which may be an older copy.
+     */
+    private fun noteLowMemoryMode(stored: KeyboardSettings) {
+        if (!userUnlocked || stored === lockedStoredSettings) return
+        val on = stored.powerSaving.lowMemory
+        val before = lowMemorySeen
+        if (before == on) return
+        lowMemorySeen = on
+        if (before == null && !on) return
+        serviceScope.launch(Dispatchers.IO) {
+            ownRestarts.change { if (before == null) it else OwnRestarts.modeSwitched(it) }
+        }
+    }
+
+    private fun processStatus(): List<String> =
+        runCatching { File("/proc/self/status").readLines() }.getOrDefault(emptyList())
+
+    /**
+     * Takes the figure that says what a fresh process holds ([FreshFigure]).
+     * Not from a process with a screen of the app or a voice model in it,
+     * which is larger: the collection after those have gone may still give
+     * one. Off the main thread.
+     */
+    private fun noteFirstIdle(status: List<String>) {
+        val larger = StartedActivities.alive > 0 || voiceModelLoaded()
+        FreshFigure.ofProcess.collected(SystemClock.uptimeMillis(), larger, OwnRestarts.heldKb(status))
+        storeFirstIdle()
+    }
+
+    /** Only with the mode on. Turned on later, it still finds this process' own first figure. */
+    private fun storeFirstIdle() {
+        if (!_uiState.value.settings.powerSaving.lowMemory) return
+        val kb = FreshFigure.ofProcess.take()
+        if (kb != 0L) ownRestarts.change { OwnRestarts.afterFirstIdle(it, kb, System.currentTimeMillis()) }
+    }
+
+    /**
+     * The screen went off: in low memory mode, a process that has grown may
+     * end here ([OwnRestarts]). At the screen going off, and not by a timer,
+     * because a wait stops with the phone's sleep, and because nobody is
+     * waiting for the keyboard now. [hold] keeps the phone awake for it, for
+     * less than the time a receiver may take.
+     */
+    private fun restartAtScreenOff(hold: () -> BroadcastReceiver.PendingResult?) {
+        if (!_uiState.value.settings.powerSaving.lowMemory || keyboardVisible || !idleCollected) return
+        if (hiddenForMs() < OwnRestarts.MIN_HIDDEN_MS) return
+        val held = runCatching { hold() }.getOrNull()
+        val restart = serviceScope.launch { restartForMemory() }
+        serviceScope.launch {
+            try {
+                if (withTimeoutOrNull(OWN_RESTART_LIMIT_MS) { restart.join() } == null) restart.cancel()
+            } finally {
+                runCatching { held?.finish() }
+            }
+        }
+    }
+
+    private fun hiddenForMs(): Long =
+        if (keyboardVisible || hiddenAtElapsed == 0L) 0L else SystemClock.elapsedRealtime() - hiddenAtElapsed
+
+    /**
+     * Ends the process when it has grown and nothing would be lost by it. The
+     * record is written first: without it the keyboard could restart at every
+     * lock of the phone. Everything is asked again after the saves, and right
+     * before the end, on the thread that would show the keyboard.
+     */
+    private suspend fun restartForMemory() {
+        val startedAt = SystemClock.elapsedRealtime()
+        val (heldKb, record) = withContext(Dispatchers.IO) {
+            storeFirstIdle()
+            OwnRestarts.heldKb(processStatus()) to ownRestarts.record()
+        }
+        if (heldKb == null || memoryRestartRefused(heldKb, record)) return
+        finishRevisionOnLeave()
+        flushLearningBuffer(verifyCorrections = false)
+        vocabProgress.save()
+        NetLog.flushNow()
+        withContext(persistDispatcher) {
+            saveLearningStores()
+            clipboardStore.save()
+        }
+        var ending = false
+        try {
+            val written = withContext(Dispatchers.IO) {
+                ownRestarts.change {
+                    OwnRestarts.restarting(it, heldKb, System.currentTimeMillis(), SystemClock.uptimeMillis(), bootCount())
+                }
+            }
+            if (!written) DebugLog.w("ime", "low memory restart: could not be written down, so it does not happen")
+            ending = written && SystemClock.elapsedRealtime() - startedAt < OWN_RESTART_LATEST_MS &&
+                !memoryRestartRefused(heldKb, record)
+        } finally {
+            if (!ending) {
+                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.IO) {
+                    ownRestarts.change { OwnRestarts.calledOff(it, record) }
+                }
+            }
+        }
+        if (!ending) return
+        DebugLog.i("ime", "low memory restart: ${heldKb / 1024} MB held, ${record.freshKb / 1024} MB in a fresh process")
+        endProcess("memory")
+    }
+
+    /** Whether a condition of [OwnRestarts] fails or something is unfinished; the log names it. */
+    private fun memoryRestartRefused(heldKb: Long, record: OwnRestarts.Record): Boolean {
+        val power = getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
+        val state = OwnRestarts.State(
+            lowMemoryMode = _uiState.value.settings.powerSaving.lowMemory,
+            unlocked = userUnlocked,
+            defaultKeyboard = isDefaultKeyboard(),
+            screenOff = power?.isInteractive == false,
+            shown = persistentSurfaceRestored,
+            hiddenMs = hiddenForMs(),
+            collected = idleReleased && idleCollected,
+            voiceModelLoaded = voiceModelLoaded(),
+            processAgeMs = SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime(),
+            now = System.currentTimeMillis(),
+            bootCount = bootCount(),
+            heldKb = heldKb,
+        )
+        val refusal = OwnRestarts.refusal(state, record)
+        if (refusal != null) {
+            DebugLog.d("ime", "no low memory restart: $refusal")
+            return true
+        }
+        return recycleHeldBack(memoryRestartBlockers())
+    }
+
+    private fun isDefaultKeyboard(): Boolean = runCatching {
+        Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)?.startsWith("$packageName/") == true
+    }.getOrDefault(false)
+
+    /**
+     * [recycleBlockers], and what the low memory restart alone waits for. That
+     * one is never urgent, so it gives way to anything the user made or would
+     * miss. When in doubt it does not happen.
+     */
+    private fun memoryRestartBlockers(): List<String> = buildList {
+        addAll(recycleBlockers())
+        val settings = _uiState.value.settings
+        if (KdeConnectHub.linkUp) add("the link to a computer")
+        // A screen left with Home is still here, with what was typed in it.
+        if (StartedActivities.alive > 0) add("a screen of the app kept open")
+        if (StartedActivities.stoppedWithin(OWN_RESTART_AFTER_SCREEN_MS)) add("a screen of the app just left")
+        if (com.wasimaster.wmkeyboard.core.accessibility.AccessibilityEntries.anyConnected) add("an accessibility service")
+        if (hasHardwareKeyboard()) add("a hardware keyboard")
+        if (secretFieldOverLock) add("a password typed on the lock screen")
+        // Pinned and put away by hand, it would come back up by itself.
+        if (settings.persistentKeyboard || summonedNow()) add("the pinned keyboard")
+        // Every other duration is stored and comes back.
+        if (manualModeId != null && settings.rows.manualModeDuration == ManualModeDuration.UNTIL_APP_CHANGES) add("a mode picked by hand")
+        // The layout is stored and the way back from it is not: the next
+        // process would go on typing styled letters.
+        if (fancyToolReturnLayoutId != null && _uiState.value.language.id == FancyStyles.LANG_ID) add("Fancy Text to switch back from")
+        // The next process would draw it again, before its time is up.
+        if (settings.summonButton.enabled && (floatingButtonDismissed || floatingButtonAway)) add("the floating button put away")
+        if (AiChatController.hasUnsavedChats()) add("an AI chat that is not stored")
+        addAll(com.wasimaster.wmkeyboard.core.util.UnsavedWork.names())
+        addAll(_uiState.value.unfinishedWork())
+        addClipboardWork(this)
+        addToolWork(this)
+    }
+
+    /** Clipboard work that ends with the process: a private copy, an undo, a wipe still to come. */
+    private fun addClipboardWork(to: MutableList<String>) {
+        if (KeyboardClipboard.held != null) to += "a private copy"
+        if (clipUndoJob?.isActive == true || clipUndoSystemClip != null) to += "a deleted clip that can come back"
+        if (kdeSecretClearJob?.isActive == true) to += "a password to clear from the clipboard"
+        if (noteSaves.get() > 0) to += "a note being stored"
+        if (com.wasimaster.wmkeyboard.ime.ui.InlineDocScan.pages.isNotEmpty()) to += "scanned pages"
+    }
+
+    /** Tools with something of the user's in memory alone. One that was never opened is not made for the asking. */
+    private fun addToolWork(to: MutableList<String>) {
+        dropExpiredParkedTools()
+        if (parkedTools.values.any { it.state != null || it.held } || clipViewerReturn != null) to += "a tool left open"
+        if (browserToolDelegate.isInitialized() && browserTool.hasIncognitoTabs) to += "incognito tabs"
+        if (pluginRuntime?.isOpen == true || pluginActionRunner?.isRunning == true) to += "a plugin"
+        if (sendToolDelegate.isInitialized() && sendTool.holdsWork) to += "files to send"
+        if (calendarToolDelegate.isInitialized() && calendarTool.state.value.draft != null) to += "an event"
+        if (kaomojiToolDelegate.isInitialized() && kaomojiTool.state.value.edit != null) to += "a kaomoji"
+        if (dynStickerToolDelegate.isInitialized() && dynStickerTool.ui.value.sheet != null) to += "a sticker being made"
+        if (musicToolDelegate.isInitialized() && musicTool.holdsClip) to += "a clip of a song"
+        if (clockToolDelegate.isInitialized()) {
+            val clock = clockTool.state.value
+            val typed = clock.timerDigits.isNotEmpty() || clock.timerLabel.isNotEmpty()
+            if (typed || clock.alarmEdit != null || clock.undo != null) to += "an alarm or a timer being set"
+        }
+        if (galleryToolDelegate.isInitialized()) {
+            val gallery = galleryTool.state.value
+            val picked = gallery.selection.isNotEmpty() || gallery.edits.isNotEmpty() || gallery.caption.isNotEmpty()
+            if (picked || gallery.editor != null || gallery.sending != null) to += "pictures"
+        }
+        if (filesToolDelegate.isInitialized()) {
+            val files = filesTool.state.value
+            if (files.clip != null || files.op != null || files.queued.isNotEmpty() || files.undo != null) to += "files copied or cut"
+        }
     }
 
     override fun onLowMemory() {
@@ -15323,6 +16210,7 @@ open class WMKeyboardService : InputMethodService() {
         // The first key of a burst warns the system that the strip's passes
         // are coming, before the first one has a chance to run late.
         if (typingCadence.noteKey(SystemClock.uptimeMillis())) typingLane.loadUp()
+        loadGovernor.noteUse()
         if (!deferBehindDuet(key)) handleKey(key)
         if (_uiState.value.panel == PanelMode.HANDWRITING) OnyxInkLifecycle.pulseForExternalUpdate()
         reshuffleDigitsAfter(key)
@@ -22868,6 +23756,18 @@ open class WMKeyboardService : InputMethodService() {
         }
     }
 
+    /**
+     * The syllables came in after the pinyin table: swipe spellings made
+     * without them have no initials, and [ensurePinyinGlide] would keep them
+     * for as long as the table stays the same one.
+     */
+    private fun rebuildPinyinGlide() {
+        if (CjkDictionaries.pinyin.isEmpty) return
+        pinyinGlideJob?.cancel()
+        pinyinGlideTable = null
+        glideSourcesEpoch.update { it + 1 }
+    }
+
     private var pinyinGlideJob: Job? = null
     private var pinyinGlideTable: ConversionDictionary? = null
 
@@ -23991,9 +24891,7 @@ open class WMKeyboardService : InputMethodService() {
         val askedAt = expectedSelStart
         val askedIn = inputStarts
         caretSettleJob = serviceScope.launch {
-            val read = withContext(Dispatchers.IO) {
-                FieldAround(ic.getTextBeforeCursor(RESUME_LOOKBEHIND, 0), ic.getTextAfterCursor(CARET_WORD_AHEAD, 0))
-            }
+            val read = withContext(Dispatchers.IO) { readAroundCaret(ic, askedAt) }
             caretSettleJob = null
             val settled = currentInputConnection ?: return@launch
             if (composing.isEmpty() && expectedSelStart >= 0 && expectedSelStart == expectedSelEnd) {
@@ -24007,6 +24905,29 @@ open class WMKeyboardService : InputMethodService() {
 
     /** The text either side of the caret, as one look at the field found it. */
     private class FieldAround(val before: CharSequence?, val after: CharSequence?)
+
+    /**
+     * Both sides of the caret, in one trip to the app where Android has a call
+     * for that (12 and up), else in two. Blocking.
+     *
+     * The one call is taken at its word only when it has text to show and puts
+     * the caret at [caret], where the app reported it. An editor of an app's
+     * own that never heard of the call still has it from Android, answered
+     * from a buffer that editor may not use: empty, or left behind.
+     */
+    private fun readAroundCaret(ic: InputConnection, caret: Int): FieldAround {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val around = ic.getSurroundingText(RESUME_LOOKBEHIND, CARET_WORD_AHEAD, 0)
+            if (around != null && around.text.isNotEmpty() &&
+                around.selectionStart in 0..around.selectionEnd && around.selectionEnd <= around.text.length &&
+                (around.offset < 0 || around.offset + around.selectionStart == caret)
+            ) {
+                val text = around.text
+                return FieldAround(text.subSequence(0, around.selectionStart), text.subSequence(around.selectionEnd, text.length))
+            }
+        }
+        return FieldAround(ic.getTextBeforeCursor(RESUME_LOOKBEHIND, 0), ic.getTextAfterCursor(CARET_WORD_AHEAD, 0))
+    }
 
     /**
      * Whether numbers are being remembered and offered here (#431): the
@@ -26001,7 +26922,8 @@ open class WMKeyboardService : InputMethodService() {
     private class ParkedTool(
         val panel: PanelMode,
         val pluginId: String?,
-        val state: KeyboardUiState?,
+        /** Null too once the time the tool may come back within is over ([dropExpiredParkedTools]). */
+        var state: KeyboardUiState?,
         val at: Long,
         var left: Boolean = false,
         /**
@@ -26078,6 +27000,28 @@ open class WMKeyboardService : InputMethodService() {
         )
         while (parkedTools.size > PARKED_TOOLS_MAX) parkedTools.remove(parkedTools.keys.first())
         if (across) persistentSurface.saveParkedTool(PersistentSurfacePrefs.ParkedTool(pkg, parked.panel.name, pluginId, now))
+        parkedExpiryJob?.cancel()
+        parkedExpiryJob = serviceScope.launch {
+            delay((parked.settings.toolbarBehavior.keepToolsSeconds + 1) * 1_000L)
+            dropExpiredParkedTools()
+        }
+    }
+
+    /** Pending [dropExpiredParkedTools], for the tool parked last. The keyboard coming back leaves it be. */
+    private var parkedExpiryJob: Job? = null
+
+    /**
+     * Lets go of the state behind the tools parked too long ago for
+     * [restoreParkedTool] to put back: a whole [KeyboardUiState] each, old
+     * chats, results and clip lists with it, kept until that app showed a
+     * field again, if it ever did. The records stay, and those
+     * [ParkedTool.held], which come back however long it was.
+     */
+    private fun dropExpiredParkedTools() {
+        val now = System.currentTimeMillis()
+        val keepMs = _uiState.value.settings.toolbarBehavior.keepToolsSeconds * 1_000L
+        for (parked in parkedTools.values) if (!parked.held && now - parked.at > keepMs) parked.state = null
+        if (clipViewerReturn?.let { (_, parked) -> now - parked.at > CLIP_VIEWER_RETURN_MS } == true) clipViewerReturn = null
     }
 
     /**
@@ -31492,21 +32436,11 @@ open class WMKeyboardService : InputMethodService() {
                     loadedCjkTables.remove(packId)
                 }
             }
-            // The pinyin syllable inventory is tiny static reference data (~1.8 KB),
-            // the only bundled CJK asset — segmentation is ready without a download,
-            // though candidates still need the pinyin pack below. T9's digit-code
-            // index, Zhuyin's bopomofo table and Jianpin's initials are derived
-            // from it rather than loaded: the 9-key pad, the 注音 pad and the full
-            // keyboard share one syllable set and one conversion pack.
-            //
-            // Ahead of the pack, whose arrival has the swipe spellings built, and
-            // those are made from both. Built in between, full pinyin's had no
-            // initials, and stayed that way until the pack changed.
-            runCatching {
-                assets.open("dictionaries/pinyin_syllables.txt").bufferedReader().useLines {
-                    PinyinSyllables.install(PinyinSyllables.parse(it))
-                }
-            }
+            // Ahead of the pinyin pack, whose arrival has the swipe spellings
+            // built, and those are made from it and the syllables. Built in
+            // between, full pinyin's had no initials, and stayed that way
+            // until the pack changed.
+            loadBundledCjkTables(enabledComposerTypes(_uiState.value))
             if (stale("pinyin", "zh")) {
                 CjkDictionaries.pinyin = conversionTable("pinyin", "zh")
                 retryIfEmpty("pinyin", CjkDictionaries.pinyin.isEmpty)
@@ -31576,32 +32510,6 @@ open class WMKeyboardService : InputMethodService() {
             // once Traditional output has asked for its tables; until then
             // [loadHanVariantTables] picks it up itself.
             if (hanVariantTablesRequested) loadHanPhrases()
-            // Cantonese has its own inventory: the readings share no syllable set
-            // with Mandarin, so it cannot be derived from that one. Optional —
-            // absent, Jyutping segments nothing and commits the raw roman letters.
-            runCatching {
-                assets.open("dictionaries/jyutping_syllables.txt").bufferedReader().useLines {
-                    JyutpingSyllables.valid = JyutpingSyllables.parse(it)
-                }
-            }
-            // Which characters the 通用规范汉字表 lists, and at which level: 25 KB,
-            // bundled, so a rare character sinks without any pack.
-            if (HanLevels.table.isEmpty) {
-                runCatching {
-                    assets.open("dictionaries/han_levels.txt").bufferedReader().useLines {
-                        HanLevels.table = HanLevels.parse(it)
-                    }
-                }
-            }
-            // The tones each character takes, 57 KB, bundled: the pack has
-            // none, and Zhuyin ranks by the tone typed after a syllable.
-            if (ZhuyinTones.table.isEmpty) {
-                runCatching {
-                    assets.open("dictionaries/zh_tones.txt").bufferedReader().useLines {
-                        ZhuyinTones.table = ZhuyinTones.parse(it)
-                    }
-                }
-            }
             loadedCjkPackToken = token
         }
         // The tables are in, so a missing pack is now really missing: the chip
@@ -31611,6 +32519,67 @@ open class WMKeyboardService : InputMethodService() {
             refreshConversionPackOffer(_uiState.value)
             refreshPinyinWords(_uiState.value)
         }
+    }
+
+    /** How each layout switched on, and the one on screen, reads its keys. */
+    private fun enabledComposerTypes(state: KeyboardUiState): Set<ComposerType> =
+        (state.settings.enabledLayoutIds + state.layoutId)
+            .mapTo(HashSet()) { resolveLayout(state.settings.customLayouts, it).composerType() }
+
+    /**
+     * [loadBundledCjkTables] for the layout on screen, for one that was not
+     * switched on when the packs were read: a language just added, or a layout
+     * a key or a tool opens.
+     */
+    private suspend fun loadShownCjkTables() {
+        val state = _uiState.value
+        val type = resolveLayout(state.settings.customLayouts, state.layoutId).composerType()
+        // Letters typed while the tables were on their way are read again.
+        if (loadBundledCjkTables(setOf(type)) && composing.isNotEmpty()) refreshSuggestions()
+    }
+
+    /** One load at a time: the start of the keyboard and a layout coming up can both ask. */
+    private val bundledCjkTables = Mutex()
+
+    /**
+     * Loads the tables shipped in the APK that [types] read and that are not
+     * in yet; the packs of [loadCjkConversionTables] are apart from these.
+     * Together they are some 300 KB that only Chinese and Cantonese need. True
+     * when something was loaded.
+     */
+    private suspend fun loadBundledCjkTables(types: Set<ComposerType>): Boolean = bundledCjkTables.withLock {
+        val packs = types.mapNotNullTo(HashSet()) { CjkDictCatalog.forComposer(it)?.id }
+        val mandarin = "pinyin" in packs
+        // T9's digit-code index, Zhuyin's bopomofo table and Jianpin's initials
+        // are derived from the pinyin syllables rather than loaded: the 9-key
+        // pad, the 注音 pad and the full keyboard share one syllable set and
+        // one conversion pack.
+        val syllables = mandarin && PinyinSyllables.valid.isEmpty()
+        // Which characters the 通用规范汉字表 lists, and at which level: 25 KB,
+        // bundled, so a rare character sinks without any pack.
+        val levels = mandarin && HanLevels.table.isEmpty
+        // The tones each character takes, 57 KB, bundled: the pack has none,
+        // and Zhuyin ranks by the tone typed after a syllable.
+        val tones = ZhuyinTones.table.isEmpty && (ComposerType.ZHUYIN in types || ComposerType.T9_ZHUYIN in types)
+        // Cantonese has its own inventory: the readings share no syllable set
+        // with Mandarin, so it cannot be derived from that one. Optional —
+        // absent, Jyutping segments nothing and commits the raw roman letters.
+        val jyutping = "jyutping" in packs && JyutpingSyllables.valid.isEmpty()
+        if (!syllables && !levels && !tones && !jyutping) return@withLock false
+        withContext(Dispatchers.Default) {
+            if (syllables) readBundledTable("pinyin_syllables") { PinyinSyllables.install(PinyinSyllables.parse(it)) }
+            if (levels) readBundledTable("han_levels") { HanLevels.table = HanLevels.parse(it) }
+            if (tones) readBundledTable("zh_tones") { ZhuyinTones.table = ZhuyinTones.parse(it) }
+            if (jyutping) readBundledTable("jyutping_syllables") { JyutpingSyllables.valid = JyutpingSyllables.parse(it) }
+        }
+        // The syllable sets do not drop the last ranking by themselves.
+        CjkDictionaries.invalidate()
+        if (syllables) withContext(Dispatchers.Main) { rebuildPinyinGlide() }
+        true
+    }
+
+    private fun readBundledTable(name: String, read: (Sequence<String>) -> Unit) {
+        runCatching { assets.open("dictionaries/$name.txt").bufferedReader().useLines(read) }
     }
 
     /**
@@ -32905,11 +33874,17 @@ open class WMKeyboardService : InputMethodService() {
         saveWordSpellingsSoon()
     }
 
-    /** Saves [wordSpellings] a few seconds on, gathering the words until then into one write. */
+    /**
+     * Saves [wordSpellings] a minute on, gathering the words until then into
+     * one write. Only a net under a long session: the keyboard going away
+     * saves them with the other stores ([saveLearningStores]). The file is
+     * written whole and nearly every word of a long-time user changes it, so
+     * a write every few seconds of typing was the file over and over.
+     */
     private fun saveWordSpellingsSoon() {
         if (wordSpellingsSaveJob?.isActive == true) return
         wordSpellingsSaveJob = serviceScope.launch {
-            delay(LEARNING_BUFFER_SAVE_DELAY_MS)
+            delay(WORD_SPELLINGS_SAVE_DELAY_MS)
             val store = wordSpellings
             withContext(persistDispatcher) { store.save() }
         }
@@ -33310,14 +34285,14 @@ open class WMKeyboardService : InputMethodService() {
         if (learningBufferSaveJob?.isActive == true) return
         learningBufferSaveJob = serviceScope.launch {
             delay(LEARNING_BUFFER_SAVE_DELAY_MS)
-            val text = if (learningAllowed) learningBuffer.save() else null
-            if (text == null) {
+            val waiting = if (learningAllowed) learningBuffer.snapshot() else null
+            if (waiting == null) {
                 forgetSavedLearningBuffer()
                 return@launch
             }
             learningBufferSaved = true
             val ticket = file.ticket()
-            withContext(persistDispatcher) { file.write(ticket) { text } }
+            withContext(persistDispatcher) { file.write(ticket) { waiting.encode() } }
         }
     }
 
@@ -35055,6 +36030,16 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var smartMutedAfter: String? = null
 
+    /** The text in front of the word being typed, so its next letters need no read of the field. */
+    private val smartAhead = SmartTextAhead()
+
+    /**
+     * The text the chip on the strip was worked out from, when it came from
+     * [smartAhead] and not from the field; null for one that was read. A tap
+     * that deletes characters checks it first ([smartTextStands]).
+     */
+    private var smartAssumed: String? = null
+
     /**
      * The sum being typed on a number field's keypad, or null. The field
      * cannot hold the operators, so the keyboard does; see [KeypadSum].
@@ -35080,6 +36065,7 @@ open class WMKeyboardService : InputMethodService() {
         keypadSum = sum
         val settings = _uiState.value.settings
         val hit = sum.hit(settings.calcDegrees, settings.calcPrecision, keypadSumDecimals(sum))
+        smartAssumed = null
         if (_uiState.value.smart != hit) _uiState.update { it.copy(smart = hit) }
         // The keypad's snippet chips sit first on the strip and would hide the
         // answer; they step aside for as long as the sum is open (#1020).
@@ -35359,8 +36345,11 @@ open class WMKeyboardService : InputMethodService() {
             val ctx = smartContext(_uiState.value)
             val muted = smartMutedAfter
             val formatStep = dateFormatStep
+            val source = smartTextSource()
+            var read: String? = null
             val detected = withContext(Dispatchers.Default) {
-                val before = ic.getTextBeforeCursor(smartLookbehind(), 0)?.toString().orEmpty()
+                val before = source.known
+                    ?: ic.getTextBeforeCursor(source.ask, 0)?.toString().orEmpty().also { read = it }.takeLast(source.lookbehind)
                 val found = if (before == muted) null else SmartSuggest.detect(before, ctx)
                 // A colour code is only recognised here; WM Chroma writes the answer.
                 before to if (found?.kind == SmartSuggest.Kind.COLOUR) {
@@ -35371,6 +36360,7 @@ open class WMKeyboardService : InputMethodService() {
                     found
                 }
             }
+            read?.let { keepSmartAhead(source, it) }
             if (detected.first == smartMutedAfter) {
                 clearSmartChip()
                 return@launch
@@ -35405,6 +36395,7 @@ open class WMKeyboardService : InputMethodService() {
             // A tap on a contact's message button reads the number by the
             // numbering plans: here before the tap is.
             if (hit?.kind == SmartSuggest.Kind.CONTACT) com.wasimaster.wmkeyboard.core.phone.PhoneNumbers.warm()
+            smartAssumed = source.known
             if (hit != _uiState.value.smart) _uiState.update { it.copy(smart = hit) }
             // Recognised but missing data: fetch it, and the completion
             // redraws the chip. With weather.autoFetch or rateSources.autoFetch
@@ -35419,6 +36410,61 @@ open class WMKeyboardService : InputMethodService() {
                 hit?.kind == SmartSuggest.Kind.CURRENCY -> replacePastedRates()
             }
         }
+    }
+
+    /**
+     * Where one scan for a smart chip gets its text: [known], or a read of
+     * [ask] characters with the buffer [word] standing at the caret as
+     * [shown]. [shown] is empty when the field may hold something else.
+     */
+    private class SmartTextSource(
+        val word: StringBuilder,
+        val shown: String,
+        val lookbehind: Int,
+        val ask: Int,
+        val known: String?,
+    )
+
+    private fun smartTextSource(): SmartTextSource {
+        val state = _uiState.value
+        val lookbehind = smartLookbehind()
+        // Only where the letters typed are the letters in the field. A
+        // transliteration, a glide over shared keys or styled text is read.
+        val plain = !state.composer.isTransliterating && !state.composer.isConversion && !state.layouts.ambiguousKeys &&
+            !duetWord.active && keymanSession == null && outputEncoding == null && fancyOutputStyle(state) == null
+        val shown = if (plain) composing.toString() else ""
+        return SmartTextSource(
+            word = composing,
+            shown = shown,
+            lookbehind = lookbehind,
+            ask = if (shown.isEmpty()) lookbehind else lookbehind + SmartTextAhead.SLACK,
+            known = smartAhead.textFor(composing, inputStarts, collapsedCaret(), shown, lookbehind),
+        )
+    }
+
+    /** The caret as the app last reported it, or -1 with text selected or nothing known. */
+    private fun collapsedCaret(): Int = if (expectedSelStart == expectedSelEnd) expectedSelStart else -1
+
+    /** Keeps what [read] says stands in front of the word, unless the word moved on during the read. */
+    private fun keepSmartAhead(source: SmartTextSource, read: String) {
+        if (composing === source.word && composing.contentEquals(source.shown)) {
+            smartAhead.keep(source.word, inputStarts, collapsedCaret(), source.shown, read, source.ask)
+        } else {
+            smartAhead.drop()
+        }
+    }
+
+    /**
+     * Whether the [span] characters a chip is about to take out are the ones
+     * it answered. Asked of the field only for a chip whose text was put
+     * together here: an app that changed the text in front of the word
+     * without moving the caret would otherwise lose something else. Case is
+     * let go: a field that writes capitals of its own holds the same text.
+     */
+    private fun smartTextStands(ic: InputConnection, span: Int): Boolean {
+        val assumed = smartAssumed ?: return true
+        val now = ic.getTextBeforeCursor(span, 0) ?: return true
+        return assumed.takeLast(span).contentEquals(now, ignoreCase = true)
     }
 
     /** Drops the AI chip and whatever request was on its way to it. */
@@ -36083,7 +37129,11 @@ open class WMKeyboardService : InputMethodService() {
             // answer "who is …" with (#1589).
             enabledTools = usableTools(state.settings).let { tools ->
                 if (OfflineBuild.isThisBuild && !ZimLibrary.hasEnabled(this)) tools - ToolbarTool.WIKIPEDIA else tools
-            } - ToolLock.closed.value,
+            }.let { tools ->
+                // Taking an empty set away still copies the other, on every letter.
+                val shut = ToolLock.closed.value
+                if (shut.isEmpty()) tools else tools - shut
+            },
             keywordOverrides = state.settings.toolKeywords,
             keywordScripts = state.settings.toolKeywordScripts,
             caseSensitiveKeywords = state.settings.toolKeywordCase,
@@ -36508,6 +37558,12 @@ open class WMKeyboardService : InputMethodService() {
         stopVoiceForManualInput()
         vibrate()
         val ic = currentInputConnection ?: return
+        if (span > 0 && !smartTextStands(ic, span)) {
+            smartAhead.drop()
+            clearSmartChip()
+            refreshSmartSuggestion()
+            return
+        }
         ic.beginBatchEdit()
         commitComposing(ic, autocorrect = false)
         if (span > 0) ic.deleteSurroundingText(span, 0)
@@ -36643,7 +37699,8 @@ open class WMKeyboardService : InputMethodService() {
         if (ic != null) {
             // Kept on request (#665): "150 usd" or "calculator" stays where it
             // was typed, and the tool's answer lands after it.
-            val keep = _uiState.value.settings.smartChips.keepTextOnOpen
+            val keep = _uiState.value.settings.smartChips.keepTextOnOpen ||
+                (hit.replaceSpan > 0 && !smartTextStands(ic, hit.replaceSpan))
             ic.beginBatchEdit()
             commitComposing(ic, autocorrect = false)
             // A vocabulary chip opens the card *about* the typed word; the word
@@ -36725,6 +37782,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun takeAppNameOut(hit: SmartSuggest.SmartHit) {
         if (hit.replaceSpan <= 0 || _uiState.value.settings.smartChips.keepTextOnOpen) return
         val ic = currentInputConnection ?: return
+        if (!smartTextStands(ic, hit.replaceSpan)) return
         chipOpenRestore = null
         ic.beginBatchEdit()
         commitComposing(ic, autocorrect = false)
@@ -36935,7 +37993,7 @@ open class WMKeyboardService : InputMethodService() {
 
     private fun refreshMeaningStickerTags(untagged: Set<String>) {
         if (untagged.isEmpty()) return
-        val names = emojiEntries.associate { it.emoji to it.name }
+        val names = emojiCatalog.decoded().associate { it.emoji to it.name }
         meaningSearch.refreshStickerTags(untagged, { names[it] }) { refreshStickerOffer() }
     }
 
@@ -36972,7 +38030,7 @@ open class WMKeyboardService : InputMethodService() {
         meaningSearch.query(MeaningSpace.EMOJI, query, MeaningRank.EMOJI) { keys ->
             if (keys.isEmpty() || _uiState.value.emojiQuery != query) return@query
             val have = _uiState.value.emojiResults.mapTo(HashSet()) { it.emoji }
-            val byEmoji = emojiEntries.associateBy { it.emoji }
+            val byEmoji = emojiCatalog.decoded().associateBy { it.emoji }
             val extra = keys.filter { it !in have && it !in hidden }.mapNotNull { byEmoji[it] }
             if (extra.isNotEmpty()) _uiState.update { it.copy(emojiResults = it.emojiResults + extra) }
         }
@@ -43015,6 +44073,34 @@ open class WMKeyboardService : InputMethodService() {
         val sources: Int,
     )
 
+    /** All of the state a [GlideGate] is made from, so the letter sets are only built again once one of these moved. */
+    private class GlideInputs(
+        val languageId: String,
+        val apostropheIsLetter: Boolean,
+        val composer: Composer,
+        val vietnamese: Boolean,
+        val layouts: LayoutSet,
+        /** Double Pinyin is off, so pinyin is typed in full. */
+        val fullPinyin: Boolean,
+        val doublePinyin: DoublePinyinSwipes.Plan?,
+    ) {
+        /** The boards and the composer by identity: a new one of either is worth a look, and its keys are many. */
+        fun sameAs(other: GlideInputs): Boolean =
+            layouts === other.layouts && composer === other.composer && languageId == other.languageId &&
+                apostropheIsLetter == other.apostropheIsLetter && vietnamese == other.vietnamese &&
+                fullPinyin == other.fullPinyin && doublePinyin == other.doublePinyin
+    }
+
+    private fun glideInputs(state: KeyboardUiState) = GlideInputs(
+        languageId = state.typingTestWordsLanguage ?: state.language.id,
+        apostropheIsLetter = state.language.apostropheIsLetter,
+        composer = state.composer,
+        vietnamese = isVietnameseTransliterator(state),
+        layouts = state.layouts,
+        fullPinyin = state.settings.cjk.pinyinDoublePinyin == DoublePinyinScheme.OFF,
+        doublePinyin = doublePinyinPlan(state),
+    )
+
     /**
      * Points the engine at the language of a typing test dealt in another one
      * than the keyboard's (#1763), and back at the layout's own when the panel
@@ -43023,7 +44109,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun startTypingTestLanguageWatcher() {
         serviceScope.launch {
-            _uiState.map { it.typingTestWordsLanguage }.distinctUntilChanged().drop(1).collect {
+            quietState.map { it.typingTestWordsLanguage }.distinctUntilChanged().drop(1).collect {
                 val state = _uiState.value
                 val spec = resolveLayout(state.settings.customLayouts, state.layoutId)
                 bindEngineToLayout(spec, state.settings, onlyIfChanged = true)
@@ -43044,11 +44130,11 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun startGlideReadinessWatcher() {
         serviceScope.launch {
-            combine(_uiState, glideSourcesEpoch) { state, epoch ->
+            val inputs = quietState.map(::glideInputs).distinctUntilChanged { old, new -> old.sameAs(new) }
+            combine(inputs, glideSourcesEpoch) { state, epoch ->
                 GlideGate(
-                    languageId = state.typingTestWordsLanguage ?: state.language.id,
-                    converts = (state.composer.isTransliterating && !isVietnameseTransliterator(state)) ||
-                        state.composer.isConversion,
+                    languageId = state.languageId,
+                    converts = (state.composer.isTransliterating && !state.vietnamese) || state.composer.isConversion,
                     phonetic = state.composer.phoneticLanguage
                         // Each edition glides on its own spellings: Dark
                         // leaves consonants apart where Classic joins them,
@@ -43058,11 +44144,8 @@ open class WMKeyboardService : InputMethodService() {
                         // Full pinyin spells readings on QWERTY (#580). Double
                         // Pinyin's two keys a syllable are a list of their own,
                         // and the only one the 14-key board can be swiped by.
-                        ?: PINYIN_GLIDE.takeIf {
-                            state.composer === PinyinComposer &&
-                                state.settings.cjk.pinyinDoublePinyin == DoublePinyinScheme.OFF
-                        }
-                        ?: DOUBLE_PINYIN_GLIDE.takeIf { doublePinyinPlan(state) != null }
+                        ?: PINYIN_GLIDE.takeIf { state.composer === PinyinComposer && state.fullPinyin }
+                        ?: DOUBLE_PINYIN_GLIDE.takeIf { state.doublePinyin != null }
                         // Kana JIS spells readings in kana (#958). Only a board
                         // with a key for most kana: romaji and the flick pad
                         // compose the same readings and draw none of them.
@@ -43070,13 +44153,13 @@ open class WMKeyboardService : InputMethodService() {
                             state.composer.glidesKanaReadings &&
                                 state.layouts.letterAlphabet.count { it in KANA_GLIDE_RANGE } >= KANA_GLIDE_MIN_KEYS
                         },
-                    doublePinyin = doublePinyinPlan(state),
+                    doublePinyin = state.doublePinyin,
                     alphabet = state.layouts.letterAlphabet + state.composer.glideKeys +
                         // The glide grid puts the apostrophe on the `'` key for
                         // these (see KeyboardScreen), so their words count as
                         // drawable: most of Klingon's commonest end in one.
-                        if (state.language.apostropheIsLetter) APOSTROPHE_LETTERS else emptySet(),
-                    marksLetters = isVietnameseTransliterator(state),
+                        if (state.apostropheIsLetter) APOSTROPHE_LETTERS else emptySet(),
+                    marksLetters = state.vietnamese,
                     sources = epoch,
                 )
             }
@@ -46357,6 +47440,7 @@ open class WMKeyboardService : InputMethodService() {
         // A panel being left, by closing it or opening another: what it drew
         // is let go of once the keyboard has been back to typing a while.
         if (_uiState.value.panel != PanelMode.NONE) schedulePanelTrim()
+        if (panel != PanelMode.NONE) panelHeld = true
         warmEmojiSearchFor(panel)
         // Translate in the floating box (#1155) shares the search box with
         // the keyboard's own panels: its text waits while one of them has it.
@@ -46818,7 +47902,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         // A computer may type only into a keyboard that is on screen, or hidden
         // over the field it was shown for (#1511), on a device that is unlocked.
-        KdeConnectHub.engine?.setKeyboardShown(kde.enabled && kdeCanType() && !state.deviceLocked)
+        KdeConnectHub.setKeyboardShown(kde.enabled && kdeCanType() && !state.deviceLocked)
         if (!panelOpen && (state.kde.typing || state.kde.hostEntry || state.kde.line.isNotEmpty())) {
             _uiState.update { it.copy(kde = it.kde.copy(typing = false, hostEntry = false, hostDraft = "", line = "")) }
         }
@@ -51951,16 +53035,49 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * The camera enumeration that resolves [torchCameraId], so the flashlight
-     * tool can wait for it instead of racing it.
+     * tool can wait for it instead of racing it. Null until the flashlight is
+     * first shown or used ([ensureTorchProbe]).
      *
      * Finding the camera with a flash is a call into the camera service per
-     * camera, so it runs off the main thread at service create — which leaves
-     * a window where [torchCameraId] is null because the answer is not in yet,
-     * not because the device has no flash. The tool's own "no flash on this
-     * device" message would be a lie during that window, so it joins this
-     * first.
+     * camera, so it runs off the main thread — which leaves a window where
+     * [torchCameraId] is null because the answer is not in yet, not because
+     * the device has no flash. The tool's own "no flash on this device"
+     * message would be a lie during that window, so it joins this first.
      */
     private var torchProbe: Job? = null
+
+    /** The system has said how the torch stands, or that another app has the camera. */
+    private val torchReported = CompletableDeferred<Unit>()
+
+    /**
+     * Finds the camera with the flash and mirrors its torch from then on, so
+     * the flashlight tool lights up even when the torch is toggled from
+     * outside the keyboard. Once per service.
+     *
+     * The lookup is on a worker and the callback on the main thread, the
+     * looper `null` asks for. Done only when that callback has spoken: a tap
+     * that started this would otherwise read the torch as off while it is on,
+     * and ask for on again. Capped, in case it never does.
+     */
+    private fun ensureTorchProbe() {
+        if (torchProbe != null) return
+        val cameraManager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        torchProbe = serviceScope.launch {
+            val flashCamera = withContext(Dispatchers.IO) {
+                runCatching {
+                    cameraManager.cameraIdList.firstOrNull { id ->
+                        cameraManager.getCameraCharacteristics(id)
+                            .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+                    }
+                }.getOrNull()
+            }
+            torchCameraId = flashCamera
+            if (flashCamera != null) {
+                val watching = runCatching { cameraManager.registerTorchCallback(torchCallback, null) }.isSuccess
+                if (watching) withTimeoutOrNull(TORCH_REPORT_MS) { torchReported.await() }
+            }
+        }
+    }
 
     /** Whether a flashlight tap is already parked on [torchProbe]. */
     private var flashlightWaitingOnProbe = false
@@ -52000,12 +53117,18 @@ open class WMKeyboardService : InputMethodService() {
             if (cameraId == torchCameraId) {
                 if (!enabled) torchLitHere = false
                 _uiState.update { it.copy(torchOn = enabled) }
+                torchReported.complete(Unit)
             }
+        }
+
+        override fun onTorchModeUnavailable(cameraId: String) {
+            if (cameraId == torchCameraId) torchReported.complete(Unit)
         }
     }
 
     fun onFlashlightToggle() {
         vibrate()
+        ensureTorchProbe()
         val probe = torchProbe
         if (probe != null && !probe.isCompleted) {
             // Still working out which camera has the flash — see [torchProbe].
@@ -53541,7 +54664,30 @@ open class WMKeyboardService : InputMethodService() {
         val ic = currentInputConnection ?: return
         commitComposing(ic, autocorrect = false)
         ic.commitText(symbol, 1)
-        serviceScope.launch { settingsRepository.addSymbolRecent(symbol) }
+        _uiState.update { it.copy(symbolPicks = withSymbolRecents(listOf(symbol), it.symbolPicks)) }
+        // Written once the taps pause: each write is the whole settings file
+        // twice, and a new settings object for the keyboard to draw from.
+        symbolPicksJob?.cancel()
+        symbolPicksJob = serviceScope.launch {
+            delay(SYMBOL_PICKS_SAVE_MS)
+            saveSymbolPicks()
+        }
+    }
+
+    private var symbolPicksJob: Job? = null
+
+    /** Writes the tapped symbols to the symbols tool's Recents now: the taps paused, or the keyboard is going away. */
+    private fun saveSymbolPicks() {
+        val picked = _uiState.value.symbolPicks
+        if (picked.isEmpty()) return
+        serviceScope.launch {
+            settingsRepository.addSymbolRecents(picked)
+            // Let go of only when the stored list is back here with them, so the row never flickers.
+            withTimeoutOrNull(SYMBOL_PICKS_SETTLE_MS) {
+                _uiState.first { it.settings.symbolRecents.take(picked.size) == picked }
+            }
+            _uiState.update { if (it.symbolPicks == picked) it.copy(symbolPicks = emptyList()) else it }
+        }
     }
 
     /** Insert chip on the calculator/converter/generator panels. */
@@ -55276,7 +56422,7 @@ open class WMKeyboardService : InputMethodService() {
                 is TypingTestAction.Suggestions -> settingsRepository.setTypingTestSuggestions(action.on)
                 else -> return@launch
             }
-            // settingsRepository.settings has already pushed the new value
+            // The settings have already pushed the new value
             // into _uiState by the time the edit completes.
             settingsRepository.settings.first()
             startTypingTest()
@@ -56333,6 +57479,7 @@ open class WMKeyboardService : InputMethodService() {
     /** The docked keyboard's top edge in screen pixels, or null when floating or unmeasured. */
     private fun boardTopOnScreen(): Int? {
         if (floatingNow()) return null
+        if (lowMemoryWindow()) return boardTopFromScreen.takeIf { it >= 0 }
         val decor = window?.window?.decorView ?: return null
         val top = boardTopInWindow.takeIf { it > 0 } ?: return null
         val at = IntArray(2)
@@ -59194,6 +60341,7 @@ open class WMKeyboardService : InputMethodService() {
         // The photo is on its way (or on the clipboard) — the tool's job is
         // done, give the keys back.
         _uiState.update { it.copy(panel = PanelMode.NONE) }
+        trimPanelLeftBehind()
     }
 
     /**
@@ -59245,6 +60393,7 @@ open class WMKeyboardService : InputMethodService() {
         photoSearchAsked = null
         saveCaptureToGallery(file)
         _uiState.update { it.copy(panel = PanelMode.NONE) }
+        trimPanelLeftBehind()
     }
 
     /** An image share of [file], readable by whichever app takes it. */
@@ -59413,6 +60562,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         vibrate()
         _uiState.update { it.copy(panel = PanelMode.NONE) }
+        trimPanelLeftBehind()
         startActivity(
             if (google) {
                 Intent(this, DocScanActivity::class.java).apply {
@@ -63214,8 +64364,8 @@ open class WMKeyboardService : InputMethodService() {
         override fun metered() = dataSaverStatus.decide(MeteredFeature.BROWSER)
         override fun grantMetered() = this@WMKeyboardService.grantMetered(MeteredFeature.BROWSER)
         override fun livePages() = _uiState.value.let { state ->
-            val saving = state.powerSavingOn && state.settings.powerSaving.dropWarmModels
-            if (saving || deviceLoad.deviceClass == DeviceClass.LOW) 1 else BROWSER_LIVE_PAGES
+            val early = state.settings.powerSaving.unloadsModelsEarly(state.powerSavingOn)
+            if (early || deviceLoad.deviceClass == DeviceClass.LOW) 1 else BROWSER_LIVE_PAGES
         }
 
         override fun beginText(entry: com.wasimaster.wmkeyboard.ime.browser.BrowserTextEntry, caret: CaretText) {
@@ -63450,6 +64600,8 @@ open class WMKeyboardService : InputMethodService() {
     /** Refreshes the status icons again at the next moment they can change by themselves. */
     private fun scheduleStatusTick(items: List<StatusItem>, upcoming: Long?, windowMs: Long, now: Long) {
         statusTick?.cancel()
+        // Only the keyboard draws them, and coming up it refreshes them itself.
+        if (!windowOnScreen && !keyboardVisible) return
         val zone = java.util.TimeZone.getDefault()
         val midnight = com.wasimaster.wmkeyboard.core.notes.assist.NoteReminders.dayStart(now, zone) +
             com.wasimaster.wmkeyboard.core.notes.assist.NoteReminder.DAY_MS
@@ -64115,6 +65267,7 @@ open class WMKeyboardService : InputMethodService() {
                     runCatching { FileProvider.getUriForFile(this@WMKeyboardService, clipboardFileProviderAuthority, file) }.getOrNull()
                 override fun galleryShown(): Boolean =
                     isInputViewShown && _uiState.value.panel == PanelMode.GALLERY
+                override fun galleryPanelUp(): Boolean = _uiState.value.panel == PanelMode.GALLERY
                 // Off Wi-Fi with the Immich setting on, or with data saving on (#1374).
                 override fun immichSavingData(): Boolean =
                     (settings.immichSaveData && networkWatcher.state.value.let { it.metered || !it.online }) ||
@@ -64562,6 +65715,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         vibrate()
         if (_uiState.value.panel != PanelMode.NONE) _uiState.update { it.copy(panel = PanelMode.NONE) }
+        trimPanelLeftBehind()
         runCatching {
             startActivity(
                 com.wasimaster.wmkeyboard.app.GalleryPickActivity.intent(
@@ -66208,6 +67362,7 @@ open class WMKeyboardService : InputMethodService() {
             scope = serviceScope,
             decor = { window?.window?.decorView },
             boardTop = { boardTopInWindow },
+            roomAhead = ::pointerRoomAhead,
             allowed = {
                 com.wasimaster.wmkeyboard.app.ChannelFeatures.TOUCH_MOUSE &&
                     !isDeviceLocked() && !floatingNow() && !isFullscreenMode
@@ -66215,6 +67370,17 @@ open class WMKeyboardService : InputMethodService() {
         )
     }
     private val trackpadPointer by trackpadPointerDelegate
+
+    /**
+     * The band above the board once the window low memory mode keeps short has
+     * grown for the pointer, or 0 when it is not going to grow.
+     */
+    private fun pointerRoomAhead(): Int {
+        if (!lowMemoryWindow() || imeWindowPlatformSized || !windowSpansScreen()) return 0
+        if (window?.window?.let(::boardAtWindowBottom) != true) return 0
+        // The window can take the screen from under the status bar down.
+        return boardTopFromScreen - com.wasimaster.wmkeyboard.ime.ui.screenSpanPx(this)[0]
+    }
 
     /** The mouse seam the trackpad surface reads, built once. */
     private val trackpadMouseSeam by lazy {
@@ -66996,7 +68162,7 @@ open class WMKeyboardService : InputMethodService() {
             deeplWriteAvailable = settings.deeplLive.writeActive &&
                 text.trim().length <= DeepLClient.MAX_CHARS,
             bengaliLoaded = suggestionEngine != null && bengaliListLoaded(),
-            hindiLoaded = suggestionEngine?.extraPhonetic?.containsKey(PhoneticSchemes.HINDI.languageId) == true,
+            hindiLoaded = suggestionEngine?.extraPhonetic?.containsKey(PhoneticSchemes.HINDI_LANGUAGE) == true,
             koreanSpacing = userUnlocked && KoreanSpacing.ready(filesDir),
             hebrewNikud = userUnlocked && HebrewNikud.ready(filesDir),
             arabicTashkeel = userUnlocked && ArabicTashkeel.ready(filesDir),
@@ -68171,7 +69337,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     private fun romanizedConverter(languageId: String): RomanizedConverter? {
         val engine = suggestionEngine ?: return null
-        val bengali = languageId == PhoneticSchemes.BENGALI.languageId
+        val bengali = languageId == PhoneticSchemes.BENGALI_LANGUAGE
         if (bengali && !bengaliListLoaded()) return null
         if (!bengali && languageId !in engine.extraPhonetic) return null
         val backend = engine.phoneticBackend(languageId) ?: return null
@@ -69903,9 +71069,14 @@ open class WMKeyboardService : InputMethodService() {
      * through [EmojiFontShaping], so the tables are needed either way, and the
      * only question is whether the frame that draws the first emoji pays for
      * them.
+     *
+     * The answer is kept in a file between starts, in device-protected
+     * storage since this also runs before the first unlock. The emoji the
+     * user added by hand are neither asked about nor in it.
      */
     private fun recomputeHiddenEmoji(settings: KeyboardSettings) {
-        val catalog = emojiEntries
+        hiddenEmojiJob?.cancel()
+        val catalog = emojiCatalog
         val fontFile = KeyboardFonts.emojiFontFile(
             this,
             settings.emojiFont,
@@ -69920,14 +71091,15 @@ open class WMKeyboardService : InputMethodService() {
             }
             return
         }
-        serviceScope.launch {
+        hiddenEmojiJob = serviceScope.launch {
             // A hand-added emoji is never hidden, drawable or not: the user
             // asked for that face by name, usually because the phone's font is
             // the thing that is behind, and the app it is sent to may draw it.
             val added = settings.emoji.added.mapTo(HashSet()) { it.emoji }
             val hidden = withContext(Dispatchers.Default) {
                 EmojiFontShaping.warm(fontFile)
-                EmojiRenderCheck.unrenderable(catalog.map { it.emoji }, fontFile) - added
+                val cache = File(DirectBoot.deviceContext(this@WMKeyboardService).noBackupFilesDir, HIDDEN_EMOJI_FILE)
+                EmojiRenderCheck.unrenderable(catalog.emoji().filterNot { it in added }, fontFile, cache)
             }
             _uiState.update { it.copy(emojiLibrary = it.emojiLibrary.copy(hiddenEmoji = hidden)) }
         }
@@ -70085,6 +71257,9 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update {
             it.copy(animatedEmojiFile = null, animatedEmojiLoading = false, animatedEmojiNoPreview = false)
         }
+        // One held in the emoji row: with no panel to leave, nothing else
+        // would let go of the names and tones its popup read while typing.
+        if (_uiState.value.panel == PanelMode.NONE && panelTrimJob?.isActive != true) schedulePanelTrim()
     }
 
     /**
@@ -71928,6 +73103,7 @@ open class WMKeyboardService : InputMethodService() {
         // The grids come back from under the search, so an emoji picked from
         // its results lands in Recent now rather than at the next panel open.
         if (!_uiState.value.emojiSearchActive) publishEmojiHistory()
+        warmEmojiSearchFor(_uiState.value.panel)
     }
 
     /**
@@ -72165,7 +73341,7 @@ open class WMKeyboardService : InputMethodService() {
         val state = _uiState.value
         if (!state.settings.clipboard.bumpOnPaste || state.secureField) return
         clipboardStore.bump(item.id) ?: return
-        clipboardStore.save()
+        saveClipboardSoon()
         if (item.kind.isTextual && !item.sensitive) {
             // A formatted clip goes back formatted. Plain text here would also
             // reach the app before it has read the paste [pasteWithFormatting]
@@ -77193,14 +78369,16 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * The capitals shipped for English's bundled list, which spells nothing
-     * with one (#517): Monday, London, iPhone. Read from the APK, so a locked
-     * boot has them too. Small enough to hold on the heap.
+     * with one (#517): Monday, London, iPhone. They come out of the APK, so a
+     * locked boot has them too. Mapped from the copy packed at the first start
+     * of a version, and read onto the heap where that cannot be written.
      */
     private fun loadBundledCapitals(): Map<String, WordSource> {
-        val shipped = runCatching {
-            assets.open("dictionaries/en_caps.txt").bufferedReader().useLines { DictionaryCapitals.ofSpellings(it) }
-        }.getOrNull() ?: return emptyMap()
-        return mapOf("en" to shipped)
+        val shipped = DictionaryStore.ensureBundledCapitals(dictionaryContext, "en")?.let { MappedTrie.open(it) }
+            ?: runCatching {
+                assets.open("dictionaries/en_caps.txt").bufferedReader().useLines(DictionaryCapitals::ofSpellings)
+            }.getOrNull()
+        return if (shipped == null) emptyMap() else mapOf("en" to shipped)
     }
 
     /**
@@ -78310,8 +79488,15 @@ open class WMKeyboardService : InputMethodService() {
         /** How long a sent message's learning waits to be saved, gathering the ones after it. */
         private const val LEARNING_SAVE_DELAY_MS = 30_000L
 
+        /** How long after the last symbol tapped its Recents are written, and how long to wait to read them back. */
+        private const val SYMBOL_PICKS_SAVE_MS = 3_000L
+        private const val SYMBOL_PICKS_SETTLE_MS = 2_000L
+
         /** How long the words waiting to settle wait to be written down; see [saveLearningBufferSoon]. */
         private const val LEARNING_BUFFER_SAVE_DELAY_MS = 5_000L
+
+        /** How long the capitals the user gives words wait for more of them; see [saveWordSpellingsSoon]. */
+        private const val WORD_SPELLINGS_SAVE_DELAY_MS = 60_000L
 
         /** Characters read in front of a word to find the words before it; see [noteCaretForLearning]. */
         private const val LEAD_LOOKBACK = 96
@@ -79631,6 +80816,25 @@ private const val IDLE_RELEASE_MS = 120_000L
  */
 private const val PAGE_RELEASE_MS = 30_000L
 
+/**
+ * How long after the keyboard hides the phone is asked whether it is short of
+ * memory, which cuts the wait for the idle release: past a field-to-field hop.
+ */
+private const val PRESSURE_CHECK_MS = 5_000L
+
+/** How long the screen has to stay off before the idle release that was still to come runs. */
+private const val SCREEN_BACK_MS = 2_000L
+
+/**
+ * How long a keyboard on screen goes without the engine being asked anything
+ * before its mapped pages are let go of ([WMKeyboardService.watchVisiblePages]).
+ * Longer than hidden, so that a pause to think of a word is not one.
+ */
+private const val VISIBLE_PAGE_RELEASE_MS = 60_000L
+
+/** Under which [WMKeyboardService.collectAfterScreens] waits for the settings app to be gone. */
+private const val AFTER_SCREENS_KEY = "ime.returnFreedMemory"
+
 /** How long after the idle release its memory is collected; see [WMKeyboardService.returnFreedMemory]. */
 private const val RELEASE_SETTLE_MS = 5_000L
 
@@ -79667,12 +80871,32 @@ private const val VOICE_SLOW_OPEN_MS = 300L
  */
 private const val PANEL_TRIM_MS = 20_000L
 
+/** What the phone cannot draw, between starts; see [EmojiRenderCheck]. */
+private const val HIDDEN_EMOJI_FILE = "hidden_emoji"
+
 /**
  * How long the keyboard stays hidden before a process holding stranded GPU
  * memory is recycled: past a field-to-field hop, well short of the minutes a
  * swapping phone is unusable for.
  */
 private const val GPU_RECYCLE_DELAY_MS = 5_000L
+
+/** How long until the recycle is looked at again when something was in its way, how often that soon, and how long after. */
+private const val GPU_RECYCLE_RETRY_MS = 30_000L
+private const val GPU_RECYCLE_TRIES = 6
+private const val GPU_RECYCLE_SLOW_RETRY_MS = 10 * 60_000L
+
+/** How long after a screen of the app stops the process is still spared, for the way back from a file picker. */
+private const val RECYCLE_AFTER_SCREEN_MS = 30_000L
+
+/** The same for the low memory restart, which can wait. */
+private const val OWN_RESTART_AFTER_SCREEN_MS = 60 * 60_000L
+
+/** The low memory restart gives up after this, inside the ten seconds a receiver has. */
+private const val OWN_RESTART_LIMIT_MS = 8_000L
+
+/** And does not end the process later than this, should the giving up be late itself. */
+private const val OWN_RESTART_LATEST_MS = 10_000L
 
 /**
  * How long the keyboard stays hidden before an AI panel run still under way
@@ -79760,6 +80984,12 @@ private const val TODO_SNOOZE_MS = 60L * 60 * 1000
 
 /** The furthest ahead the status icons schedule their own refresh (#1453); the next field start covers the rest. */
 private const val STATUS_HORIZON_MS = 6L * 60 * 60 * 1000
+
+/** How often the same field starting over has the battery, memory and network read again; see [refreshSystemReadings]. */
+private const val SYSTEM_READINGS_EVERY_MS = 10_000L
+
+/** How long the first flashlight tap waits for the system to say how the torch stands; see [ensureTorchProbe]. */
+private const val TORCH_REPORT_MS = 300L
 
 /** A little past the moment, so an alarm whose time has come is gone from the store when it is read. */
 private const val STATUS_TICK_SLACK_MS = 1_500L

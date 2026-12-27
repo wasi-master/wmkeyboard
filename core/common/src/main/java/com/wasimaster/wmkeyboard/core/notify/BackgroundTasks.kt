@@ -76,6 +76,9 @@ object BackgroundTasks {
     /** Whether the job under [key] is running now. */
     fun isRunning(key: String): Boolean = states.value[key] is TaskState.Running
 
+    /** Whether any job is running now: they all end with the process. */
+    val anyRunning: Boolean get() = states.value.values.any { it is TaskState.Running }
+
     /** What a job hands back when it ends: the sentence to show, and whether it worked. */
     class Outcome(val message: String, val ok: Boolean = true)
 

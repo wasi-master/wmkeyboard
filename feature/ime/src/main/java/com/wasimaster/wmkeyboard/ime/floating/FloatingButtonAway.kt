@@ -103,10 +103,22 @@ object FloatingButtonAway {
                     // Over the keys is this keyboard's own window, which is not there.
                     shown.update(setting.copy(overKeyboard = false), keyboardUp = false)
                     // The grant may come while the button waits for it.
-                    while (!Settings.canDrawOverlays(app)) delay(GRANT_CHECK_MS)
+                    awaitOverlayGrant(app)
                     shown.show(setting.xFraction, setting.yFraction)
                     shown.relayout()
                 }
+        }
+    }
+
+    /**
+     * Returns once the app may draw over others. Nothing tells of the grant, so
+     * it is asked for: every two seconds while the user may be in the settings
+     * giving it, then once a minute, since a user who never does keeps this waiting for good.
+     */
+    private suspend fun awaitOverlayGrant(app: Context) {
+        val eagerUntil = SystemClock.uptimeMillis() + GRANT_EAGER_MS
+        while (!Settings.canDrawOverlays(app)) {
+            delay(if (SystemClock.uptimeMillis() < eagerUntil) GRANT_CHECK_MS else GRANT_LATE_CHECK_MS)
         }
     }
 
@@ -196,4 +208,6 @@ object FloatingButtonAway {
     /** How long the switch back and the keyboard's start may take. */
     private const val PENDING_MS = 10_000L
     private const val GRANT_CHECK_MS = 2_000L
+    private const val GRANT_EAGER_MS = 60_000L
+    private const val GRANT_LATE_CHECK_MS = 60_000L
 }

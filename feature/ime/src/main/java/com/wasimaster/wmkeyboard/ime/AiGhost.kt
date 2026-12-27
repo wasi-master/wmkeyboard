@@ -127,6 +127,18 @@ internal class AiGhostOverlay(
     private var anchor: GhostAnchor? = null
     private var boardTop = Int.MAX_VALUE
 
+    /**
+     * Low memory mode: the window is only as tall as the keyboard, and this
+     * view must not hold it open. As tall as the window lets it be, it made
+     * one that wraps its content span the screen again.
+     */
+    var yieldsHeight = false
+        set(value) {
+            if (field == value) return
+            field = value
+            view?.requestLayout()
+        }
+
     /** Whether the faded text is on screen now. */
     val showing: Boolean get() = view?.drawn == true
 
@@ -221,6 +233,13 @@ internal class AiGhostOverlay(
             if (!drawn) hit.setEmpty()
             invalidate()
             return placement
+        }
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            if (yieldsHeight && MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.EXACTLY) {
+                setMeasuredDimension(measuredWidth, 0)
+            }
         }
 
         private fun compute(text: String?, anchor: GhostAnchor?, boardTop: Int): Placement {

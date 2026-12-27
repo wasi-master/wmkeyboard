@@ -57,6 +57,7 @@ import com.wasimaster.wmkeyboard.core.settings.ScreenVariant
 import com.wasimaster.wmkeyboard.core.settings.TransliterationHintMode
 import com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings
 import com.wasimaster.wmkeyboard.core.settings.interactiveTyping
+import com.wasimaster.wmkeyboard.core.settings.withSymbolRecents
 import com.wasimaster.wmkeyboard.core.snippets.Snippet
 import com.wasimaster.wmkeyboard.core.snippets.SnippetFolder
 import com.wasimaster.wmkeyboard.core.tools.AiActionSpec
@@ -4879,6 +4880,8 @@ data class KeyboardUiState(
      * for both: only one of the two panels is ever open.
      */
     val unicodeQuery: String? = null,
+    /** Symbols tapped in the symbols tool and not yet written to its Recents, newest first; see [symbolRecents]. */
+    val symbolPicks: List<String> = emptyList(),
     val vocab: VocabPanelUi = VocabPanelUi(),
     /**
      * What the vowel keys should produce given the character before the
@@ -5066,6 +5069,8 @@ data class KeyboardUiState(
      */
     val captureLowered: String? = null,
 ) {
+    /** The symbols tool's Recents as they stand, with the taps still waiting to be written in front. */
+    val symbolRecents: List<String> get() = withSymbolRecents(symbolPicks, settings.symbolRecents)
     val clockText: com.wasimaster.wmkeyboard.ime.clock.ClockTextEntry? get() = toolText.clock
     val todoText: com.wasimaster.wmkeyboard.ime.todo.TodoTextEntry? get() = toolText.todo
     val haText: com.wasimaster.wmkeyboard.ime.homeassistant.HaTextEntry? get() = toolText.ha

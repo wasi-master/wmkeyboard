@@ -107,7 +107,10 @@ object DownloadNotifications {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    private val watching = mutableMapOf<String, Job>()
+    private val watching = mutableMapOf<String, Watch>()
+
+    /** Whether a download followed here has started and not ended: it ends with the process. */
+    val anyRunning: Boolean get() = synchronized(watching) { watching.values.any { it.running } }
 
     /**
      * Follows one download to its end and keeps the shade in step.
@@ -121,12 +124,12 @@ object DownloadNotifications {
         val app = context.applicationContext
         val id = NotificationIds.forDownload(key)
         synchronized(watching) {
-            watching.remove(key)?.cancel()
+            watching.remove(key)?.job?.cancel()
+            // A holder rather than captured `var`s: the collector runs once
+            // per emission, and the compiler reads a write in it that is
+            // only ever read by the *next* run as a write to nothing.
+            val watch = Watch(giveUpAt = SystemClock.elapsedRealtime() + START_WINDOW_MS)
             val job = scope.launch {
-                // A holder rather than captured `var`s: the collector runs once
-                // per emission, and the compiler reads a write in it that is
-                // only ever read by the *next* run as a write to nothing.
-                val watch = Watch(giveUpAt = SystemClock.elapsedRealtime() + START_WINDOW_MS)
                 flow.collect { progress ->
                     if (progress is DownloadProgress.Running) {
                         watch.running = true
@@ -151,7 +154,9 @@ object DownloadNotifications {
                     stop(key)
                 }
             }
-            watching[key] = job
+            watch.job = job
+            job.invokeOnCompletion { watch.running = false }
+            watching[key] = watch
         }
     }
 
@@ -238,7 +243,7 @@ object DownloadNotifications {
     }
 
     private fun stop(key: String) {
-        synchronized(watching) { watching.remove(key) }?.cancel()
+        synchronized(watching) { watching.remove(key) }?.job?.cancel()
     }
 
     private fun postRunning(
@@ -314,6 +319,10 @@ object DownloadNotifications {
 
     /** One watch's own bookkeeping; see the note where it is built. */
     private class Watch(val giveUpAt: Long) {
+        var job: Job? = null
+
+        /** Also read by [anyRunning], from any thread. */
+        @Volatile
         var running = false
         var lastPostAt = 0L
     }

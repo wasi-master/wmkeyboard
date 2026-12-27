@@ -57,6 +57,9 @@ object EmulatedWindows {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val open = mutableListOf<Window>()
 
+    /** An app is running in one of them; it would close with this process. Main thread. */
+    val anyOpen: Boolean get() = open.isNotEmpty()
+
     /** What the setting needs before it can be picked. */
     fun ready(context: Context): Boolean = Settings.canDrawOverlays(context) && ShellAccess.canInject
 

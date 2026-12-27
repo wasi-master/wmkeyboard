@@ -58,6 +58,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import coil3.compose.AsyncImage
 import com.wasimaster.wmkeyboard.core.files.DocFiles
 import com.wasimaster.wmkeyboard.core.files.FileEntry
@@ -318,6 +320,13 @@ private fun AudioBody(preview: PreviewUi) {
             gone = true
             runCatching { player?.release() }
             player = null
+        }
+    }
+    // Nobody can stop a recording from a hidden keyboard, so it pauses there.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (playing) {
+            runCatching { player?.pause() }
+            playing = false
         }
     }
     LaunchedEffect(playing) {

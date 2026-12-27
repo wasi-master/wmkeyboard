@@ -149,12 +149,16 @@ internal class CalendarController(
     private var conflictJob: Job? = null
     private var guestJob: Job? = null
     private var observer: ContentObserver? = null
+    private var changeJob: Job? = null
 
     /** Where events come from, picked again each time the panel opens or the keyboard comes back. */
     private var backend: CalendarBackend = DeviceCalendarBackend
 
     /** A write waiting on the grant the trampoline is asking for. */
     private var pending: Pending? = null
+
+    /** The panel was opened and not closed since, and no write is waiting on a grant that comes back to it. */
+    val leftOpen: Boolean get() = open && pending == null
 
     private sealed interface Pending {
         data object Save : Pending
@@ -211,10 +215,14 @@ internal class CalendarController(
     /** The keyboard's service is ending, with the panel open perhaps: the system must not keep this. */
     fun onDestroy() = unwatch()
 
+    /** The keyboard is going away; [onKeyboardShown] reads the calendar again and watches it from there. */
+    fun onKeyboardHidden() = unwatch()
+
     /** Back from a trampoline: a grant may have changed, and a write may be waiting on it. */
     fun onKeyboardShown() {
         if (!open) return
         refreshGrants()
+        watch()
         loadHolidays()
         // Back from its settings, perhaps with it off or in another language.
         if (settings().onThisDay) onThisDay.refresh() else onThisDay.close()
@@ -265,8 +273,13 @@ internal class CalendarController(
         if (observer != null || backend.id != CalendarBackend.DEVICE || !DeviceCalendar.canRead(app)) return
         val o = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) {
-                reloadMonth()
-                reloadDay()
+                // A sync tells of its changes one by one: the lot is one reading.
+                changeJob?.cancel()
+                changeJob = scope.launch {
+                    delay(CHANGE_DEBOUNCE_MS)
+                    reloadMonth()
+                    reloadDay()
+                }
             }
         }
         observer = o
@@ -276,6 +289,7 @@ internal class CalendarController(
     private fun unwatch() {
         observer?.let { runCatching { app.contentResolver.unregisterContentObserver(it) } }
         observer = null
+        changeJob?.cancel()
     }
 
     // ---- The composer's text box ---------------------------------------
@@ -1290,6 +1304,7 @@ internal class CalendarController(
         private const val DEFAULT_START_MINUTE = 9 * 60
         private const val HOUR_MS = 3_600_000L
         private const val CONFLICT_DEBOUNCE_MS = 250L
+        private const val CHANGE_DEBOUNCE_MS = 300L
         private const val GUEST_DEBOUNCE_MS = 150L
         private const val MAX_WEATHER_CHIPS = 200
 

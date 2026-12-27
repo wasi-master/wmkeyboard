@@ -104,6 +104,10 @@ class PluginActionRunner(
         thread.start()
     }
 
+    /** An action is running now. */
+    val isRunning: Boolean
+        @Synchronized get() = current != null
+
     /** Stops the running call, if any. Its result is dropped. */
     @Synchronized
     fun cancel() {

@@ -56,6 +56,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
@@ -1334,7 +1335,8 @@ private fun AiProgress(
     LaunchedEffect(ai.startedAtMs) {
         if (ai.startedAtMs == 0L) return@LaunchedEffect
         while (true) {
-            elapsedSeconds = ((SystemClock.uptimeMillis() - ai.startedAtMs) / 1000).toInt()
+            // On a frame, so it rests while the window is hidden.
+            withFrameNanos { elapsedSeconds = ((SystemClock.uptimeMillis() - ai.startedAtMs) / 1000).toInt() }
             delay(1000)
         }
     }

@@ -58,12 +58,18 @@ class MmsTextTest {
     }
 
     @Test
-    fun `catalog lines parse and comments are skipped`() {
-        val voices = MmsVoices.parse(
-            "# header\n# code\tbytes\nben\t114044676\tc670\t480\tabcd\nbad line\n",
-        )
+    fun `only the asked codes are read from the catalog, and other lines are skipped`() {
+        val catalog = "# header\n# code\tbytes\nabc\t1\ta\t2\tb\nben\t114044676\tc670\t480\tabcd\nbad line\nhin\tx\ta\t2\tb\n"
+        val voices = MmsVoices.pick(catalog.lineSequence(), setOf("ben", "hin", "bad line", "# header", "zzz"))
         assertEquals(setOf("ben"), voices.keys)
         assertEquals(114_044_676L + 480L, voices.getValue("ben").bytes)
+        assertEquals("c670", voices.getValue("ben").modelSha256)
+    }
+
+    @Test
+    fun `the last row of a code counts`() {
+        val catalog = "ben\t1\ta\t2\tb\nben\t3\tc\t4\td\n"
+        assertEquals(7L, MmsVoices.pick(catalog.lineSequence(), setOf("ben")).getValue("ben").bytes)
     }
 
     @Test

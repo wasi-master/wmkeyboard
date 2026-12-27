@@ -34,6 +34,7 @@ import com.wasimaster.wmkeyboard.core.voice.MicBlockWatcher
 import com.wasimaster.wmkeyboard.core.voice.WhisperRecorder
 import com.wasimaster.wmkeyboard.ime.KeyboardClipboard
 import com.wasimaster.wmkeyboard.ime.R
+import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -96,8 +97,15 @@ internal class MusicController(
     /** A clip data saving held back, for "Use data". */
     private var pendingClip: FloatArray? = null
 
-    /** The last cover fetched, by address, so a history pick does not fetch it again. */
-    private var artCache: Pair<String, Bitmap>? = null
+    /** A song is being heard or asked about, or its recording waits for a yes. */
+    val holdsClip: Boolean get() = recorder != null || work?.isActive == true || pendingClip != null
+
+    /** The last cover fetched, by address and as it came, so a history pick does not fetch it again. */
+    private var artCache: Pair<String, ByteArray>? = null
+
+    /** The cover [trimMemory] took off the phase it names, small, until the panel is up again. */
+    private var packedArt: Pair<MusicPhase, ByteArray>? = null
+    private var artJob: Job? = null
 
     // ---- Lifecycle -------------------------------------------------------
 
@@ -115,6 +123,7 @@ internal class MusicController(
             else -> Unit
         }
         pendingClip = null
+        unpackArt()
     }
 
     fun onPanelClose() {
@@ -127,6 +136,7 @@ internal class MusicController(
     /** Back from a system screen (the microphone permission), so what it changed shows. */
     fun onKeyboardShown() {
         if (watcher == null) return
+        if (panelOpen()) unpackArt()
         refreshSources()
         if (_state.value.phase == MusicPhase.NeedsMic && micGranted() && panelOpen()) listen()
     }
@@ -140,6 +150,65 @@ internal class MusicController(
             _state.update { it.copy(phase = MusicPhase.Idle) }
         }
     }
+
+    /**
+     * The panel is away: the song it last showed keeps its place, but not its
+     * cover, 2.5 MB decoded. The bytes it came in are kept instead, or a JPEG
+     * of a cover the phone's player handed over, which has no address.
+     */
+    fun trimMemory() {
+        val phase = _state.value.phase
+        val art = phase.cover() ?: return
+        val came = (phase as? MusicPhase.Result)?.match?.artUrl?.let { url -> artCache?.takeIf { it.first == url }?.second }
+        artJob?.cancel()
+        artJob = scope.launch {
+            val packed = came ?: withContext(Dispatchers.Default) { pack(art) } ?: return@launch
+            if (_state.value.phase !== phase) return@launch
+            val bare = phase.withCover(null)
+            packedArt = bare to packed
+            _state.update { if (it.phase === phase) it.copy(phase = bare) else it }
+        }
+    }
+
+    /** Puts back what [trimMemory] took, unless another song has come since. */
+    private fun unpackArt() {
+        artJob?.cancel()
+        val (bare, packed) = packedArt ?: return
+        if (_state.value.phase !== bare) {
+            packedArt = null
+            return
+        }
+        artJob = scope.launch {
+            val art = withContext(Dispatchers.Default) { decodeArt(packed) }
+            // Only now: asked twice in a row, the second call decodes for both.
+            packedArt = null
+            _state.update { if (it.phase === bare) it.copy(phase = bare.withCover(art)) else it }
+        }
+    }
+
+    private fun MusicPhase.cover(): Bitmap? = when (this) {
+        is MusicPhase.Result -> art
+        is MusicPhase.NowPlaying -> art
+        else -> null
+    }
+
+    private fun MusicPhase.withCover(art: Bitmap?): MusicPhase = when (this) {
+        is MusicPhase.Result -> copy(art = art)
+        is MusicPhase.NowPlaying -> copy(art = art)
+        else -> this
+    }
+
+    private fun pack(art: Bitmap): ByteArray? = runCatching {
+        ByteArrayOutputStream().also { check(art.compress(Bitmap.CompressFormat.JPEG, PACKED_ART_QUALITY, it)) }.toByteArray()
+    }.getOrNull()
+
+    private fun decodeArt(bytes: ByteArray): Bitmap? = runCatching {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sample = 1
+        while (bounds.outWidth / sample > MAX_ART_PX || bounds.outHeight / sample > MAX_ART_PX) sample *= 2
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+    }.getOrNull()
 
     private fun refreshSources() {
         val online = MusicProviders.online(settings()).map { typeLabel(it.typeId) }
@@ -357,19 +426,15 @@ internal class MusicController(
     }
 
     private suspend fun loadArt(url: String): Bitmap? {
-        artCache?.takeIf { it.first == url }?.let { return it.second }
+        artCache?.takeIf { it.first == url }?.let { (_, bytes) -> return withContext(Dispatchers.Default) { decodeArt(bytes) } }
         if (!lookupsAllowed()) return null
-        val bitmap = withContext(Dispatchers.IO) {
-            runCatching {
-                val bytes = ToolHttp.bytes(url, source = NetSource.MUSIC_METADATA, maxBytes = MAX_ART_BYTES).body
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-                var sample = 1
-                while (bounds.outWidth / sample > MAX_ART_PX || bounds.outHeight / sample > MAX_ART_PX) sample *= 2
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
-            }.getOrNull()
-        }
-        if (bitmap != null) artCache = url to bitmap
+        val bytes = withContext(Dispatchers.IO) {
+            runCatching { ToolHttp.bytes(url, source = NetSource.MUSIC_METADATA, maxBytes = MAX_ART_BYTES).body }.getOrNull()
+        } ?: return null
+        val bitmap = withContext(Dispatchers.Default) { decodeArt(bytes) } ?: return null
+        // A cover sent at full size is kept smaller, as the picture it was decoded to.
+        val kept = if (bytes.size <= MAX_KEPT_ART_BYTES) bytes else withContext(Dispatchers.Default) { pack(bitmap) }
+        artCache = url to (kept ?: bytes)
         return bitmap
     }
 
@@ -454,6 +519,8 @@ internal class MusicController(
         private const val LEVEL_STEPS = 20
         private const val MAX_ART_BYTES = 4L * 1024 * 1024
         private const val MAX_ART_PX = 800
+        private const val MAX_KEPT_ART_BYTES = 512 * 1024
+        private const val PACKED_ART_QUALITY = 92
         private const val PNG_QUALITY = 100
     }
 }

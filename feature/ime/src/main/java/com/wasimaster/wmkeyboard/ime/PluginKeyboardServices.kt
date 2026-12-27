@@ -1208,6 +1208,19 @@ internal class PluginKeyboardServices(
         }
     }
 
+    /**
+     * Lets go of the voice while no plugin has anything to say, and with it of
+     * the phone's speech engine, whose process stays up for as long as this
+     * holds it. The next plugin that speaks makes it again. Main thread.
+     */
+    fun releaseVoice() {
+        val idle = voice ?: return
+        if (waiting != null || runCatching { idle.isSpeaking }.getOrDefault(false)) return
+        runCatching { idle.shutdown() }
+        voice = null
+        voiceReady = false
+    }
+
     /** Lets go of the voice. The service calls it when it is destroyed. */
     fun shutdown() {
         subscriptions.values.forEach { it.countDown() }

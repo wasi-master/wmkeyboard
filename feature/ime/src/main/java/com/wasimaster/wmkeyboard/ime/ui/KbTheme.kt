@@ -191,6 +191,9 @@ import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
@@ -1938,12 +1941,18 @@ internal fun rememberAutoThemeDarkSlot(settings: KeyboardSettings, systemDark: B
     val auto = settings.autoTheme
     if (!auto.enabled || auto.trigger == AutoThemeTrigger.SYSTEM) return systemDark
 
-    val minutesOfDay by produceState(currentMinutesOfDay(), auto.trigger) {
-        while (true) {
-            value = currentMinutesOfDay()
-            // Land just after the next whole minute rather than every 60s from
-            // whenever this started, so a switchover happens on the minute.
-            delay(60_000L - System.currentTimeMillis() % 60_000L + 500L)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val minutesOfDay by produceState(currentMinutesOfDay(), auto.trigger, lifecycle) {
+        // Only while the window is shown, so a hidden keyboard is not woken
+        // every minute. Each show starts with the minute it is then: a wait
+        // carried over a hide would not have counted the phone's sleep.
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                value = currentMinutesOfDay()
+                // Land just after the next whole minute rather than every 60s from
+                // whenever this started, so a switchover happens on the minute.
+                delay(60_000L - System.currentTimeMillis() % 60_000L + 500L)
+            }
         }
     }
     val sun = if (auto.trigger == AutoThemeTrigger.SUN) {

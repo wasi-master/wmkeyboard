@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -67,7 +68,9 @@ fun rememberCaretBlink(restartKey: Any?, reduceMotion: Boolean, shown: Boolean =
         if (reduceMotion || !shown) return@LaunchedEffect
         while (true) {
             delay(BLINK_MS)
-            lit.value = !lit.value
+            // On a frame, so the blink waits while the window is hidden: a
+            // delay alone goes on waking the phone for a caret nobody sees.
+            withFrameNanos { lit.value = !lit.value }
         }
     }
     return lit

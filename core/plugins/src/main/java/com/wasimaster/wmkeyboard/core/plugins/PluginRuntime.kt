@@ -288,6 +288,10 @@ class PluginRuntime(
         }
     }
 
+    /** Whether a plugin is open. */
+    val isOpen: Boolean
+        @Synchronized get() = session != null
+
     /** Ends the session. Safe to call when nothing is open, and never waits for the script. */
     @Synchronized
     fun close() {

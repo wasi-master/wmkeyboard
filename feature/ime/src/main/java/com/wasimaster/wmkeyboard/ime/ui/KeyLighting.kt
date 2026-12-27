@@ -76,11 +76,19 @@ internal fun KeyLightingLayer(
     val pulse = if (reactive) ThemePulse.revision else 0
     // A steady light has nothing to animate: it repaints when the keys move.
     if (lighting.pattern != KeyLightingPattern.STEADY) LaunchedEffect(lighting, pulse) {
+        var last = 0L
         // Idle patterns never stop; reactive ones stop once every press has faded.
         while (true) {
-            val t = withFrameMillis { SystemClock.uptimeMillis() }
-            now = t
-            if (reactive && t - ThemePulse.lastPressAt > lighting.decayMs + REACTIVE_TAIL_MS) break
+            // An idle pattern is a slow one, so it keeps the cap board effects
+            // have. A reactive one answers a press at the screen's full rate.
+            if (!reactive) paceBoardEffectFrame(last)
+            // Written inside the frame, so this frame draws it. Written after
+            // it, every step would ask for a second frame only to be drawn.
+            withFrameMillis { frame ->
+                last = frame
+                now = SystemClock.uptimeMillis()
+            }
+            if (reactive && now - ThemePulse.lastPressAt > lighting.decayMs + REACTIVE_TAIL_MS) break
         }
     }
     Canvas(modifier = modifier.onGloballyPositioned { origin = it.positionInRoot() }) {

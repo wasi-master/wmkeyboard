@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.media
 
+import android.content.ComponentName
+import android.content.Context
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.wasimaster.wmkeyboard.core.otp.NotificationOtpCapture
@@ -20,7 +22,9 @@ import kotlin.concurrent.thread
  *    device, in this process, never stored — to offer a verification code on
  *    the suggestion strip. That reading happens *only* while its setting is
  *    on, checked here per notification via [NotificationOtpCapture] because
- *    this module cannot see the settings repository.
+ *    this module cannot see the settings repository. While it is off the
+ *    listener is not even bound: it lets go as it connects, and keeps the
+ *    grant, so nothing wakes this process for every notification on the phone.
  *
  * One class rather than one per feature because Android grants notification
  * access per component: a second listener would mean a second, near-identical
@@ -31,6 +35,11 @@ import kotlin.concurrent.thread
 class MediaNotificationListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
+        if (!NotificationOtpCapture.isEnabled(this)) {
+            // [followSetting] asks for it back.
+            runCatching { requestUnbind() }
+            return
+        }
         instance = this
         // A code that came while nothing was listening is still in the shade.
         thread(name = "otp-shade-scan") { scanActive() }
@@ -72,6 +81,24 @@ class MediaNotificationListener : NotificationListenerService() {
             // Throws when the system has just unbound the listener.
             val active = runCatching { listener.activeNotifications }.getOrNull() ?: return
             NotificationOtpMonitor.scan(listener, active)
+        }
+
+        /**
+         * Binds the listener when the code chip is [on], and lets go of it when
+         * it is not. The grant is untouched either way, and media control
+         * needs no more than that.
+         */
+        fun followSetting(context: Context, on: Boolean) {
+            if (!on) {
+                val listener = instance ?: return
+                // Forgotten here, not as it disconnects: the setting may be back on before that.
+                instance = null
+                runCatching { listener.requestUnbind() }
+            } else if (instance == null) {
+                // Asked without the grant too: letting go is remembered through losing it and getting
+                // it back, and only this undoes it. Without the grant it binds nothing.
+                runCatching { NotificationListenerService.requestRebind(ComponentName(context, MediaNotificationListener::class.java)) }
+            }
         }
 
         /** Cancels the notification with [key], if the listener is connected. */

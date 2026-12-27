@@ -179,9 +179,17 @@ class SpeechOut(context: Context) {
         closeTrack()
     }
 
-    private companion object {
-        const val GAP_MS = 180
-        const val POLL_MS = 40L
+    companion object {
+        private const val GAP_MS = 180
+        private const val POLL_MS = 40L
+
+        /**
+         * Whether anything is being read aloud, by any instance. Whoever lets
+         * the voices go should leave them while it is: freed between two
+         * sentences, the next one opens the 114 MB again. They go by
+         * themselves [VOICE_IDLE_MS] after the last reading.
+         */
+        val isReading: Boolean get() = reading.get() > 0
 
         /**
          * How long the open voice outlives the last reading. An MMS voice is
@@ -194,7 +202,7 @@ class SpeechOut(context: Context) {
          * keyboard's own idle wait: a reading soon after the last opens
          * nothing, a later one opens the voice again in about a second.
          */
-        const val VOICE_IDLE_MS = 120_000L
+        private const val VOICE_IDLE_MS = 120_000L
 
         /** Readings under way across every instance; the voice is let go only at none. */
         private val reading = AtomicInteger(0)
@@ -204,13 +212,13 @@ class SpeechOut(context: Context) {
         @Volatile
         private var idleRelease: Job? = null
 
-        fun readingStarted() {
+        private fun readingStarted() {
             reading.incrementAndGet()
             idleRelease?.cancel()
             idleRelease = null
         }
 
-        fun readingEnded() {
+        private fun readingEnded() {
             if (reading.decrementAndGet() > 0) return
             idleRelease?.cancel()
             idleRelease = idleScope.launch {

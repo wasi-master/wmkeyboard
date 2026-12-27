@@ -292,6 +292,9 @@ class BrowserController(
         tabs.filter { it !== looking }.forEach(::shelve)
     }
 
+    /** Tabs that are written down nowhere. */
+    val hasIncognitoTabs: Boolean get() = tabs.any(Tab::incognito)
+
     /** The service is ending. */
     fun destroy() {
         BrowserData.beforeClear = null

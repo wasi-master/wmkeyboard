@@ -16,6 +16,7 @@ import com.wasimaster.wmkeyboard.core.settings.SendSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -49,7 +50,7 @@ data class PeersUi(
  * LocalSend and PairDrop for the Send files panel. Both run only while [sync] says
  * Nearby is showing, and outlive that only to finish a transfer under way: the first
  * is a server on this phone and the second tells a server this phone's address, so
- * neither has any business running behind a closed panel.
+ * neither has any business running behind a closed panel or a hidden keyboard.
  */
 internal class PeerHub(
     private val app: Context,
@@ -75,6 +76,15 @@ internal class PeerHub(
     private var localPeers = emptyList<LocalSendPeer>()
     private var dropPeers = emptyList<PairDropPeer>()
 
+    /** Sends still under way, the wait for the other side's yes included, which no [LanTransfer] shows yet. */
+    private var sending = 0
+
+    /** Runs for [SETTLE_MS] after each file: the next one of the same batch has not started yet. */
+    private var settling: Job? = null
+
+    /** Whose question [PeersUi.offer] is. */
+    @Volatile private var offerVia: PeerVia? = null
+
     @Synchronized
     fun sync(want: Boolean, settings: SendSettings) {
         wanted = want
@@ -82,9 +92,16 @@ internal class PeerHub(
         wantedPairDrop = want && settings.pairDrop
         pairDropServer = settings.pairDropServer
         if (wantedLocalSend && localSend == null) startLocalSend()
-        if (!wantedLocalSend && !busy()) stopLocalSend()
         if (wantedPairDrop && pairDrop == null) startPairDrop()
-        if (!wantedPairDrop && !busy()) stopPairDrop()
+        stopUnwanted()
+    }
+
+    /** Stops what is no longer wanted, unless a transfer still needs it; its end asks again. */
+    @Synchronized
+    private fun stopUnwanted() {
+        if (busy()) return
+        if (!wantedLocalSend) stopLocalSend()
+        if (!wantedPairDrop) stopPairDrop()
     }
 
     fun refresh() {
@@ -100,7 +117,18 @@ internal class PeerHub(
         stopPairDrop()
     }
 
-    private fun busy(): Boolean = _state.value.transfers.any { it.state == LanTransfer.State.RUNNING }
+    /** An unanswered offer is not busy: nobody can answer it while the panel is away. */
+    private fun busy(): Boolean =
+        sending > 0 || settling?.isActive == true || _state.value.transfers.any { it.state == LanTransfer.State.RUNNING }
+
+    /** [busy], for who is about to end the process. */
+    val transferring: Boolean
+        @Synchronized get() = busy()
+
+    /** Sockets close off the main thread, and on a thread of its own: [scope] may be ending with the service. */
+    private fun closing(block: () -> Unit) {
+        Thread({ runCatching(block) }, "wmkb-peers-close").apply { isDaemon = true }.start()
+    }
 
     /** Fetches the WebRTC library: a Play split, or the file pinned for this build. */
     fun installRtc() {
@@ -118,13 +146,14 @@ internal class PeerHub(
 
             override fun onTransfer(transfer: LanTransfer) = this@PeerHub.onTransfer(transfer)
 
-            override fun onOffer(offer: PeerOffer) = this@PeerHub.onOffer(offer)
+            override fun onOffer(offer: PeerOffer) = this@PeerHub.onOffer(offer, PeerVia.LOCALSEND)
         }
         scope.launch(Dispatchers.IO) {
             val identity = runCatching { LocalSendIdentity.load(File(app.filesDir, IDENTITY_FILE)) }.getOrNull() ?: return@launch
             val node = LocalSendNode(identity, deviceName(), android.os.Build.MODEL.orEmpty(), sink(), http(), listener)
             synchronized(this@PeerHub) {
-                if (!wantedLocalSend) return@launch
+                // Or a second look at the panel started one while this one read its certificate.
+                if (!wantedLocalSend || localSend != null) return@launch
                 holdMulticast()
                 if (runCatching { node.start() }.isFailure) {
                     releaseMulticast()
@@ -140,7 +169,8 @@ internal class PeerHub(
         localSend = null
         localPeers = emptyList()
         releaseMulticast()
-        scope.launch(Dispatchers.IO) { node.stop() }
+        dropOffer(PeerVia.LOCALSEND)
+        closing { node.stop() }
         publishPeers()
     }
 
@@ -174,7 +204,7 @@ internal class PeerHub(
 
                 override fun onTransfer(transfer: LanTransfer) = this@PeerHub.onTransfer(transfer)
 
-                override fun onOffer(offer: PeerOffer) = this@PeerHub.onOffer(offer)
+                override fun onOffer(offer: PeerOffer) = this@PeerHub.onOffer(offer, PeerVia.PAIRDROP)
 
                 override fun onConnection(connected: Boolean, relay: Boolean) {
                     _state.update { it.copy(pairDropOffline = !connected) }
@@ -212,7 +242,8 @@ internal class PeerHub(
         pairDrop = null
         dropPeers = emptyList()
         _state.update { it.copy(rtcMissing = false, rtcInstalling = false, pairDropOffline = false) }
-        scope.launch(Dispatchers.IO) { runCatching { client.stop() } }
+        dropOffer(PeerVia.PAIRDROP)
+        closing { client.stop() }
         publishPeers()
     }
 
@@ -224,7 +255,7 @@ internal class PeerHub(
         _state.update { it.copy(peers = peers) }
     }
 
-    private fun onOffer(offer: PeerOffer) {
+    private fun onOffer(offer: PeerOffer, via: PeerVia) {
         // One at a time; a second one hears no rather than replacing the question on screen.
         var taken = false
         _state.update { s ->
@@ -235,7 +266,12 @@ internal class PeerHub(
                 s.copy(offer = offer)
             }
         }
-        if (!taken) offer.answer(false)
+        if (taken) offerVia = via else offer.answer(false)
+    }
+
+    /** The one who asked over [via] can no longer be answered; left up, the question would refuse every later one. */
+    private fun dropOffer(via: PeerVia) {
+        if (offerVia == via) answerOffer(false)
     }
 
     fun answerOffer(yes: Boolean) {
@@ -254,16 +290,24 @@ internal class PeerHub(
             s.copy(transfers = list.take(MAX_TRANSFERS))
         }
         if (t.incoming && t.state == LanTransfer.State.DONE) onSaved(t)
-        if (t.state != LanTransfer.State.RUNNING && !busy()) {
-            synchronized(this) {
-                if (!wantedLocalSend) stopLocalSend()
-                if (!wantedPairDrop) stopPairDrop()
+        if (t.state != LanTransfer.State.RUNNING) settle()
+    }
+
+    @Synchronized
+    private fun settle() {
+        settling?.cancel()
+        settling = scope.launch {
+            delay(SETTLE_MS)
+            synchronized(this@PeerHub) {
+                settling = null
+                stopUnwanted()
             }
         }
     }
 
     /** Sends [files] to the peer [id]; the outcome comes back through [onSendDone]. */
     fun send(id: String, name: String, files: List<SendFile>) {
+        synchronized(this) { sending++ }
         scope.launch(Dispatchers.IO) {
             val ok = runCatching {
                 when {
@@ -275,6 +319,10 @@ internal class PeerHub(
                     else -> pairDrop?.send(id.removePrefix(DROP_PREFIX), files) == PairDropClient.SendResult.SENT
                 }
             }.getOrDefault(false)
+            synchronized(this@PeerHub) {
+                sending--
+                stopUnwanted()
+            }
             onSendDone(name, ok)
         }
     }
@@ -285,5 +333,6 @@ internal class PeerHub(
         const val LOCAL_PREFIX = "ls:"
         const val DROP_PREFIX = "pd:"
         const val MAX_TRANSFERS = 12
+        const val SETTLE_MS = 5_000L
     }
 }

@@ -131,6 +131,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -3312,7 +3313,8 @@ private fun ClipboardHistory(
         if (timeLabel == ClipTimeLabel.OFF) return@produceState
         while (true) {
             delay(ClipTimeTickMs)
-            value = System.currentTimeMillis()
+            // On a frame, so the clock rests while the window is hidden.
+            withFrameNanos { value = System.currentTimeMillis() }
         }
     }
     // The notes' passages a search found (#1104) come first in the ring, one a

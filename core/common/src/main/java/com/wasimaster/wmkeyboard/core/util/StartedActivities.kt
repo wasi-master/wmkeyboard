@@ -5,6 +5,7 @@ import android.app.Application
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -47,6 +48,10 @@ object StartedActivities : Application.ActivityLifecycleCallbacks {
     @Volatile
     var resumed = 0
         private set
+
+    /** When an activity of this app last stopped, in `elapsedRealtime`; 0 before the first. */
+    @Volatile
+    private var lastStoppedAt = 0L
 
     private var installed = false
 
@@ -92,6 +97,22 @@ object StartedActivities : Application.ActivityLifecycleCallbacks {
     }
 
     /**
+     * Takes [release] back out from under [key], for an owner that ends before
+     * the process does. Only if it is still the one registered: the next
+     * owner may have put its own there already.
+     */
+    fun forget(key: String, release: () -> Unit) {
+        releases.remove(key, release)
+    }
+
+    /**
+     * Whether an activity of this app stopped in the last [ms]: one the user
+     * may be on the way back to, from a file picker it opened, say.
+     */
+    fun stoppedWithin(ms: Long): Boolean =
+        lastStoppedAt != 0L && SystemClock.elapsedRealtime() - lastStoppedAt < ms
+
+    /**
      * Runs every [onAllStopped] release now, when no activity is started; a
      * no-op while one is. The keyboard calls it when it lets go of its own
      * engines, so a cache a screen built and the keyboard then used too goes
@@ -109,6 +130,7 @@ object StartedActivities : Application.ActivityLifecycleCallbacks {
 
     override fun onActivityStopped(activity: Activity) {
         count = (count - 1).coerceAtLeast(0)
+        lastStoppedAt = SystemClock.elapsedRealtime()
         scheduleReleases()
     }
 

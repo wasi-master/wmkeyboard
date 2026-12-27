@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.aichat
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -259,6 +260,49 @@ class AiChatStoreTest {
         val summary = user("https://a.example").copy(mode = "summarize", format = "plain").promptText()
         assertTrue(summary.startsWith("https://a.example\n\n<instructions>\nSummarise"))
         assertTrue(summary.contains("plain text with no Markdown"))
+    }
+
+    @Test
+    fun `a chat is unsaved until a save has written it`() {
+        val file = file()
+        val store = AiChatStore(file)
+        assertFalse(store.hasUnsaved())
+        val c = store.newConversation(now = 1)
+        assertFalse("nothing in it yet", store.hasUnsaved())
+        store.appendMessage(c.id, user("hi"))
+        assertTrue(store.hasUnsaved())
+        store.save()
+        assertFalse(store.hasUnsaved())
+        assertFalse(AiChatStore(file).hasUnsaved())
+        store.appendMessage(c.id, assistant("hello"))
+        assertTrue(store.hasUnsaved())
+    }
+
+    @Test
+    fun `a chat kept in memory alone stays unsaved`() {
+        val incognito = AiChatStore(file())
+        val c = incognito.newConversation(now = 1, ephemeral = true)
+        incognito.appendMessage(c.id, user("hi"))
+        incognito.save()
+        assertTrue(incognito.hasUnsaved())
+        incognito.delete(c.id)
+        assertFalse(incognito.hasUnsaved())
+
+        val notKept = AiChatStore(file())
+        notKept.appendMessage(notKept.newConversation(now = 1).id, user("hi"))
+        notKept.save()
+        notKept.persist = false
+        notKept.save()
+        assertTrue(notKept.hasUnsaved())
+    }
+
+    @Test
+    fun `a chat that could not be written is unsaved`() {
+        // A file where the folder should be.
+        val store = AiChatStore(File(tmp.newFile("taken"), "chats.json"))
+        store.appendMessage(store.newConversation(now = 1).id, user("hi"))
+        store.save()
+        assertTrue(store.hasUnsaved())
     }
 
     @Test

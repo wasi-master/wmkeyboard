@@ -62,7 +62,7 @@ object WmTranslateBridge {
                 ask(app, text, target, source, isActive)
         })
         scope.launch {
-            repository.settings.map { it to shared(it) }.distinctUntilChanged { a, b -> a.second == b.second }.collect { (s, _) ->
+            repository.sharedSettings.map { it to shared(it) }.distinctUntilChanged { a, b -> a.second == b.second }.collect { (s, _) ->
                 val first = snapshot == null
                 snapshot = s
                 // Keeping in step: a changed translate setup tells WM Translate to read it again.

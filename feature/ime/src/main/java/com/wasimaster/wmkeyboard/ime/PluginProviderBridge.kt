@@ -39,7 +39,7 @@ object PluginProviderBridge {
     /** Once a process. Keeps a copy of the settings, which the calls' Data saver and AI read. */
     fun start(context: Context, repository: SettingsRepository) {
         val app = context.applicationContext
-        scope.launch { repository.settings.collect { settings = it } }
+        scope.launch { repository.sharedSettings.collect { settings = it } }
         install(app, background(app))
     }
 

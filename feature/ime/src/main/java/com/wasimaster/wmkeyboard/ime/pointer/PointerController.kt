@@ -35,7 +35,9 @@ enum class PointerDoor {
  * does: nothing held outlives the finger that held it.
  *
  * The pointer lives in the window's band above the board, so it needs a
- * docked keyboard with that band ([offered]). Mouse mode is off on the lock
+ * docked keyboard with that band ([offered]). In low memory mode the window is
+ * only as tall as the keyboard and grows when the Trackpad opens, so [begin]
+ * may have to wait for the band ([roomArrived]). Mouse mode is off on the lock
  * screen: a keyboard there must not click around behind it.
  */
 class PointerController(
@@ -44,6 +46,8 @@ class PointerController(
     private val decor: () -> View?,
     /** The board's top inside the window, 0 when unknown. */
     private val boardTop: () -> Int,
+    /** The band there will be once the window has grown for the pointer, 0 when it is not going to. */
+    private val roomAhead: () -> Int,
     /** Whether mouse mode may run now: the channel, the lock screen, a docked board. */
     private val allowed: () -> Boolean,
 ) {
@@ -53,6 +57,10 @@ class PointerController(
     private var y = Float.NaN
     private var pressed = false
     private val location = IntArray(2)
+    private val room = PointerRoom(minPx = MIN_BAND_DP * density, band = ::bandHeight, ahead = roomAhead)
+
+    /** [begin] found the window still to grow. */
+    private var waiting = false
 
     /** Finger travel per wheel notch, in pixels, at 100 % scroll speed. */
     var notchPx: Float = NOTCH_DP * density
@@ -69,7 +77,10 @@ class PointerController(
         private set
 
     /** Whether mouse mode can be offered on this field now. */
-    fun offered(): Boolean = allowed() && bandHeight() >= MIN_BAND_DP * density
+    fun offered(): Boolean = allowed() && room.enough()
+
+    /** Whether [begin] was put off for want of the band, and the band is there now: time to call it again. */
+    fun roomArrived(): Boolean = waiting && room.here()
 
     private fun bandHeight(): Int {
         val top = boardTop()
@@ -115,6 +126,16 @@ class PointerController(
             end()
             return
         }
+        if (!room.here()) {
+            // Placed now, it would sit in a band of no height. The door is
+            // looked up all the same, for the surface's hint.
+            end()
+            waiting = true
+            shellAllowed = shellWanted()
+            door = pickDoor()
+            return
+        }
+        waiting = false
         val view = decor() ?: return
         if (x.isNaN() || y.isNaN() || y >= bandHeight()) {
             x = view.width / 2f
@@ -133,6 +154,7 @@ class PointerController(
     }
 
     fun end() {
+        waiting = false
         if (pressed) release()
         shell.cancel()
         gestures.cancel()

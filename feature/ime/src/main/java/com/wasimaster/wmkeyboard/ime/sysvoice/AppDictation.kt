@@ -74,6 +74,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.lang.ref.WeakReference
 
 /**
  * One dictation for another app (#1142): WM Keyboard's own recognition
@@ -187,7 +188,7 @@ class AppDictation(
     private var forward: VoiceInputEngine? = null
 
     /** A result, an error or a cancel has ended the request: nothing more is said. */
-    private var done = false
+    @Volatile private var done = false
 
     /** The words of an engine that hears as it goes, fed from [liveJob]. */
     @Volatile private var liveStream: VoiceStream? = null
@@ -209,6 +210,7 @@ class AppDictation(
 
     /** Opens the microphone, or ends the request at once with the reason it cannot. */
     fun start() {
+        latest = WeakReference(this)
         if (app.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             fail(Error.PERMISSION)
             return
@@ -473,7 +475,8 @@ class AppDictation(
             liveStreamDispatcher = liveDispatcher(model.engine)
             liveStream = stream
             var shown = ""
-            while (isActive && recorder === rec) {
+            // Not once it is over: the model may be let go of from then on.
+            while (isActive && !done && recorder === rec) {
                 val count = rec.sampleCount
                 if (count > liveFed) {
                     stream.feed(rec.samples(liveFed, count))
@@ -815,6 +818,12 @@ class AppDictation(
 
     companion object {
         private const val LIVE_POLL_MS = 120L
+
+        /** The request started last. Weak, so one its owner dropped without an end is not kept. */
+        @Volatile private var latest: WeakReference<AppDictation>? = null
+
+        /** A request is being heard or worked out. Any thread. */
+        val anyUnderWay: Boolean get() = latest?.get()?.done == false
 
         /** BCP-47 tag of [languageId], as a recognizer takes it. */
         fun tagOf(languageId: String): String = LanguageRegistry.byId(languageId).localeTag

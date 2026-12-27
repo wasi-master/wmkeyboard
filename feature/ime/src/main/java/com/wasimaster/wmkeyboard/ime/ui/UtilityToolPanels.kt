@@ -306,7 +306,7 @@ internal const val SYMBOL_UNICODE_ID = "Unicode"
 
 /** [id]'s symbols: the user's own where they gave some, else the built-in ones. */
 private fun symbolsOf(state: KeyboardUiState, id: String): List<String> {
-    if (id == SYMBOL_RECENTS_ID) return state.settings.symbolRecents
+    if (id == SYMBOL_RECENTS_ID) return state.symbolRecents
     state.settings.symbolOverrides[id]?.let { own -> return own.split(' ').filter(String::isNotEmpty) }
     return SymbolCatalog.categories.firstOrNull { it.id == id }?.symbols.orEmpty()
 }
@@ -336,7 +336,7 @@ internal fun RowScope.SymbolCategoryChips(
     selected: String,
     onSelect: (String) -> Unit,
 ) {
-    val categoryIds = symbolCategoryIds(state.settings.symbolRecents.isNotEmpty())
+    val categoryIds = symbolCategoryIds(state.symbolRecents.isNotEmpty())
     val focusedChip = state.focusedIndex(FocusRegion.CHIPS)
     val shape = LocalKbTheme.current.chipShape()
     PanelHeaderChips {
@@ -358,7 +358,7 @@ internal fun SymbolsPanel(
     onSelectCategory: (String) -> Unit = {},
     onUnicodeSearch: () -> Unit = {},
 ) {
-    val recents = state.settings.symbolRecents
+    val recents = state.symbolRecents
     val symbols = symbolsOf(state, selectedCategory)
 
     val gridState = rememberLazyGridState()

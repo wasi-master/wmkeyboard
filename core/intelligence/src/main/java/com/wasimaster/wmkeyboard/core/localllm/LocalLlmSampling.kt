@@ -52,7 +52,7 @@ object LocalLlmSampling {
         if (started) return
         started = true
         scope.launch {
-            repository.settings
+            repository.sharedSettings
                 .map { onDeviceRow(it) }
                 .distinctUntilChanged()
                 .collect { (temperature, topP) ->

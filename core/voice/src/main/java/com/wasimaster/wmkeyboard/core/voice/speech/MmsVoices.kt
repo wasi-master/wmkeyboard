@@ -5,6 +5,7 @@ import android.content.Context
 import java.io.File
 import java.util.Locale
 import java.util.MissingResourceException
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * One of Meta's MMS-TTS voices: a VITS model for one language, [code] being
@@ -38,6 +39,8 @@ object MmsVoices {
     const val REVISION = "4f49fc254f11ddb0e35fbf25b6e48b04463a6779"
     internal const val BASE = "https://huggingface.co/$REPO/resolve/$REVISION"
 
+    private const val CATALOG = "speech/mms_tts.tsv"
+
     /** Folder under `filesDir`, apart from the dictation engines' folders. */
     private const val DIR = "mms-tts"
 
@@ -62,29 +65,47 @@ object MmsVoices {
         "gre" to "ell",
     )
 
-    @Volatile private var loaded: Map<String, MmsVoice>? = null
+    /**
+     * The voices asked for so far, by code. The catalog is 1,100 rows long and
+     * a phone reads in a few languages, so only those rows are kept.
+     */
+    private val found: MutableMap<String, MmsVoice> = ConcurrentHashMap()
 
-    /** The catalog, read once. */
-    fun all(context: Context): Map<String, MmsVoice> {
-        loaded?.let { return it }
-        val parsed = runCatching {
-            context.applicationContext.assets.open("speech/mms_tts.tsv").bufferedReader().use { parse(it.readText()) }
-        }.getOrDefault(emptyMap())
-        loaded = parsed
-        return parsed
+    /** Codes the catalog was read for and has no voice under. */
+    private val absent: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    /** The voices of [codes], from the catalog only when one of them has not been looked up yet. */
+    private fun voices(context: Context, codes: Collection<String>): Map<String, MmsVoice> {
+        val unread = codes.filterTo(HashSet()) { it !in found && it !in absent }
+        if (unread.isNotEmpty()) {
+            // A failed read says nothing about a code, so the next look asks again.
+            runCatching {
+                context.applicationContext.assets.open(CATALOG).bufferedReader().use { pick(it.lineSequence(), unread) }
+            }.onSuccess { read ->
+                found += read
+                absent += unread - read.keys
+            }
+        }
+        return codes.mapNotNull { found[it] }.associateBy { it.code }
     }
 
-    internal fun parse(text: String): Map<String, MmsVoice> {
+    /** The voices of [codes] among the catalog's [lines]; the last row of a code counts. */
+    internal fun pick(lines: Sequence<String>, codes: Set<String>): Map<String, MmsVoice> {
         val out = LinkedHashMap<String, MmsVoice>()
-        for (line in text.lineSequence()) {
-            if (line.isBlank() || line.startsWith("#")) continue
-            val f = line.split('\t')
-            if (f.size < 5) continue
-            val modelBytes = f[1].toLongOrNull() ?: continue
-            val tokensBytes = f[3].toLongOrNull() ?: continue
-            out[f[0]] = MmsVoice(f[0], modelBytes, f[2], tokensBytes, f[4])
+        for (line in lines) {
+            if (line.startsWith("#") || line.substringBefore('\t') !in codes) continue
+            voiceOf(line)?.let { out[it.code] = it }
         }
         return out
+    }
+
+    /** One row of the catalog: code, model size and SHA-256, tokens size and SHA-256. Null for anything else. */
+    private fun voiceOf(line: String): MmsVoice? {
+        val f = line.split('\t')
+        if (f.size < 5) return null
+        val modelBytes = f[1].toLongOrNull() ?: return null
+        val tokensBytes = f[3].toLongOrNull() ?: return null
+        return MmsVoice(f[0], modelBytes, f[2], tokensBytes, f[4])
     }
 
     /**
@@ -108,7 +129,14 @@ object MmsVoices {
 
     /** The voice for [languageTag], whether or not it is downloaded; null when Meta has none. */
     fun forLanguage(context: Context, languageTag: String): MmsVoice? =
-        codeFor(languageTag)?.let { all(context)[it] }
+        codeFor(languageTag)?.let { voices(context, listOf(it))[it] }
+
+    /** [forLanguage] for each of [languageTags], in their order, with one read of the catalog for them all. */
+    fun forLanguages(context: Context, languageTags: List<String>): List<MmsVoice?> {
+        val codes = languageTags.map(::codeFor)
+        val voices = voices(context, codes.filterNotNull())
+        return codes.map { voices[it] }
+    }
 
     fun dir(filesDir: File, voice: MmsVoice): File = File(File(filesDir, DIR), voice.code)
     fun modelFile(filesDir: File, voice: MmsVoice): File = File(dir(filesDir, voice), "model.onnx")
@@ -116,13 +144,6 @@ object MmsVoices {
 
     fun isDownloaded(filesDir: File, voice: MmsVoice): Boolean =
         modelFile(filesDir, voice).length() == voice.modelBytes && tokensFile(filesDir, voice).length() == voice.tokensBytes
-
-    /** The voices on the device, by code. Lists one folder; cheap enough to ask per tap. */
-    fun downloaded(context: Context): List<MmsVoice> {
-        val root = File(context.filesDir, DIR)
-        val catalog = all(context)
-        return root.list().orEmpty().mapNotNull { catalog[it] }.filter { isDownloaded(context.filesDir, it) }
-    }
 
     fun bytesOnDisk(filesDir: File, voice: MmsVoice): Long =
         FileDownloader.bytesUnder(dir(filesDir, voice))

@@ -114,12 +114,9 @@ private fun rememberElapsed(sw: Stopwatch, animate: Boolean): State<Long> {
     LaunchedEffect(sw.running, animate) {
         if (!sw.running) return@LaunchedEffect
         while (true) {
-            if (animate) {
-                withFrameMillis { now.longValue = System.currentTimeMillis() }
-            } else {
-                now.longValue = System.currentTimeMillis()
-                kotlinx.coroutines.delay(SLOW_TICK_MS)
-            }
+            // On a frame either way, so both rest while the window is hidden.
+            withFrameMillis { now.longValue = System.currentTimeMillis() }
+            if (!animate) kotlinx.coroutines.delay(SLOW_TICK_MS)
         }
     }
     return remember(sw) { derivedStateOf { sw.elapsedAt(now.longValue) } }

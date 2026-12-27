@@ -15,7 +15,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
@@ -73,6 +75,9 @@ internal class GesturePassthrough(private val host: AccessibilityService) {
 
     private var scope: CoroutineScope? = null
 
+    /** Another service explores by touch, as [refreshTouchExplorationFlag] last saw it. */
+    private val exploring = MutableStateFlow(false)
+
     private val accessibilityManager: AccessibilityManager?
         get() = host.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
 
@@ -93,9 +98,6 @@ internal class GesturePassthrough(private val host: AccessibilityService) {
         }
         refreshTouchExplorationFlag()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { this.scope = it }
-        scope.launch {
-            KeyboardPassthrough.region.collectLatest { applyRegion(it) }
-        }
         // Restating the region is not belt-and-braces, it is the only thing
         // that makes it stick. The framework hands the region straight to the
         // display's TouchExplorer and keeps no copy:
@@ -114,12 +116,17 @@ internal class GesturePassthrough(private val host: AccessibilityService) {
         // it once left a region the framework had already thrown away: on
         // device the keys stayed dead under TalkBack while every call reported
         // success. Restating it costs one oneway binder call a second, and only
-        // while a screen reader is running and the keyboard is on screen.
+        // while a screen reader is running and the keyboard is on screen: with
+        // either missing nothing here ticks.
         scope.launch {
-            while (true) {
-                delay(RESTATE_INTERVAL_MS)
-                applyRegion(KeyboardPassthrough.region.value ?: continue)
-            }
+            combine(KeyboardPassthrough.region, exploring) { region, byTouch -> region to byTouch }
+                .collectLatest { (region, byTouch) ->
+                    applyRegion(region)
+                    while (region != null && byTouch) {
+                        delay(RESTATE_INTERVAL_MS)
+                        applyRegion(region)
+                    }
+                }
         }
     }
 
@@ -159,9 +166,11 @@ internal class GesturePassthrough(private val host: AccessibilityService) {
      * screen reader is running would turn explore-by-touch on by itself.
      */
     private fun refreshTouchExplorationFlag() {
+        val wanted = otherServiceExploresByTouch()
+        // Before any way out below: the restating goes by the screen reader, not by the flag.
+        exploring.value = wanted
         val info = host.serviceInfo ?: return
         val flag = AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
-        val wanted = otherServiceExploresByTouch()
         if ((info.flags and flag != 0) == wanted) return
         info.flags = if (wanted) info.flags or flag else info.flags and flag.inv()
         runCatching { host.serviceInfo = info }

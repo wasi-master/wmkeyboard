@@ -94,6 +94,16 @@ object AccessibilityEntries {
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED
     }.getOrDefault(false)
 
+    /**
+     * Whether Android has any of them connected right now. Ending the process
+     * takes the connection down with it, and Android may then count the
+     * service as crashed.
+     */
+    val anyConnected: Boolean
+        get() = KeyboardPassthrough.serviceConnected.value || ScreenContextService.current != null ||
+            SplitScreenHelperService.current != null || SystemButtonsService.current != null ||
+            TouchMouseService.current != null
+
     /** The service to turn on for [service]'s feature: itself, or the single entry. */
     fun activeComponent(context: Context, service: Class<out AccessibilityService>): ComponentName =
         if (isMerged(context)) combined(context) else ComponentName(context, service)

@@ -106,6 +106,9 @@ internal class GalleryController(
         /** Whether the gallery panel is on screen now. */
         fun galleryShown(): Boolean = true
 
+        /** Whether the gallery is the panel that is up, be the keyboard on screen yet or not. */
+        fun galleryPanelUp(): Boolean = galleryShown()
+
         /** [failed] pictures did not reach Immich with nobody watching the panel ([refused]: the key). */
         fun uploadFailedNotice(failed: Int, refused: Boolean) {}
 
@@ -259,6 +262,12 @@ internal class GalleryController(
         if (open) {
             refreshField()
             refreshAccess(reload = _state.value.access == GalleryStore.Access.NONE)
+            // The panel stayed up through a hide, which [onFinish] stopped watching for:
+            // what the library gained meanwhile shows now.
+            if (observer == null && host.galleryPanelUp()) {
+                observer = GalleryStore.watch(app) { scheduleRefresh() }
+                scheduleRefresh()
+            }
         }
         val picks = GalleryPickActivity.consume()
         if (picks.isEmpty()) return
@@ -281,7 +290,10 @@ internal class GalleryController(
         refused = emptyList()
     }
 
+    /** The keyboard is going away, the panel closed or not: nobody sees the library change until it is back. */
     fun onFinish() {
+        stopWatching()
+        refreshJob?.cancel()
         scope.launch(Dispatchers.IO) { MediaPrep.sweep(app) }
     }
 
