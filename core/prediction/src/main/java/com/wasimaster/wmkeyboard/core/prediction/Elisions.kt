@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.prediction
 
+import kotlin.LazyThreadSafetyMode.PUBLICATION
+
 /**
  * Elision: a short word losing its vowel against the vowel that follows, and
  * the apostrophe that marks the loss. French does it constantly — "ce est" is
@@ -48,6 +50,17 @@ object Elisions {
             "pms" -> PIEDMONTESE
             else -> null
         }
+
+    // Each when its language is first typed: eight tables of sets, for people
+    // who mostly write one of these languages or none.
+    private val FRENCH by lazy(PUBLICATION, ::french)
+    private val ITALIAN by lazy(PUBLICATION, ::italian)
+    private val CATALAN by lazy(PUBLICATION, ::catalan)
+    private val OCCITAN by lazy(PUBLICATION, ::occitan)
+    private val ROMANSH by lazy(PUBLICATION, ::romansh)
+    private val CORSICAN by lazy(PUBLICATION, ::corsican)
+    private val SARDINIAN by lazy(PUBLICATION, ::sardinian)
+    private val PIEDMONTESE by lazy(PUBLICATION, ::piedmontese)
 
     /** One reading of a fused spelling: the prefix and the word after it. */
     data class Split(val prefix: String, val rest: String) {
@@ -217,7 +230,7 @@ object Elisions {
      */
     private const val MIN_CONTENT_WORD = 3
 
-    private val FRENCH = Rules(
+    private fun french() = Rules(
         // Longest first, so `jusqu` is read before its `j`.
         prefixes = listOf(
             "jusqu", "lorsqu", "puisqu", "quoiqu", "quelqu", "presqu", "aujourd",
@@ -278,19 +291,20 @@ object Elisions {
     )
 
     /** The prefixes that elide before anything: Italian's articles and prepositions. */
-    private val ITALIAN_OPEN =
-        setOf("l", "d", "un", "dell", "nell", "dall", "sull", "all", "quell")
+    private val ITALIAN_OPEN
+        get() = setOf("l", "d", "un", "dell", "nell", "dall", "sull", "all", "quell")
 
     /** The prefixes that elide in a fixed handful of phrases; see [ITALIAN]. */
-    private val ADJECTIVE_PREFIXES =
-        setOf("quest", "grand", "sant", "bell", "buon", "mezz")
+    private val ADJECTIVE_PREFIXES
+        get() = setOf("quest", "grand", "sant", "bell", "buon", "mezz")
 
     /** Those phrases: `quest'anno`, `mezz'ora`, `buon'anima`, `grand'uomo`. */
-    private val ADJECTIVE_COLLOCATIONS = listOf(
-        "anno", "anni", "ora", "uomo", "uomini", "estate", "inverno", "idea",
-        "aria", "opera", "epoca", "occasione", "immagine", "amore", "anima",
-        "isola", "età",
-    )
+    private val ADJECTIVE_COLLOCATIONS
+        get() = listOf(
+            "anno", "anni", "ora", "uomo", "uomini", "estate", "inverno", "idea",
+            "aria", "opera", "epoca", "occasione", "immagine", "amore", "anima",
+            "isola", "età",
+        )
 
     /**
      * The prefixes each of those takes: the adjectives it is listed for, and
@@ -301,7 +315,7 @@ object Elisions {
      * listing `idea` for `quest'` alone would have taken `un'idea` and
      * `l'idea` away from prefixes that never needed listing.
      */
-    private val ADJECTIVE_PREFIX_SET = ADJECTIVE_PREFIXES + ITALIAN_OPEN
+    private val ADJECTIVE_PREFIX_SET get() = ADJECTIVE_PREFIXES + ITALIAN_OPEN
 
     /**
      * Italian elides as constantly as French — *lo albero* is `l'albero`,
@@ -345,7 +359,7 @@ object Elisions {
      * that happens to follow, which is the rule that also produces
      * `l'albero`. That is the same trade French makes for `cest`.
      */
-    private val ITALIAN = Rules(
+    private fun italian() = Rules(
         // Longest first, so `dell` is read before its `d`.
         prefixes = listOf(
             "quell", "quest", "nient", "grand", "dell", "nell", "dall", "sull",
@@ -378,7 +392,8 @@ object Elisions {
             // The adjective prefixes are not [open]: they elide in a short
             // list of collocations and nothing else. Left open, `quest` read
             // *questore* — a police chief — as `quest'ore`.
-            for (w in ADJECTIVE_COLLOCATIONS) put(w, ADJECTIVE_PREFIX_SET)
+            val adjectivePrefixes = ADJECTIVE_PREFIX_SET
+            for (w in ADJECTIVE_COLLOCATIONS) put(w, adjectivePrefixes)
             for (w in listOf("altro", "altra", "altri", "altre")) {
                 put(w, setOf("tutt", "nient", "quest", "un", "l", "d", "dell", "quell", "all"))
             }
@@ -431,7 +446,7 @@ object Elisions {
      * all — it was an Italian habit that took `serà`, `seria` and `seran`
      * with it until the sweep caught it.
      */
-    private val CATALAN = Rules(
+    private fun catalan() = Rules(
         prefixes = listOf("l", "d", "s", "m", "t", "n"),
         functionWords = buildMap {
             // *haver*, the auxiliary every weak pronoun leans on.
@@ -489,7 +504,7 @@ object Elisions {
      * Sardinian is the odd one: `s'` there is the *article* (su/sa), not a
      * pronoun, so it is open and carries the language's commonest elision.
      */
-    private val OCCITAN = Rules(
+    private fun occitan() = Rules(
         prefixes = listOf("qu", "pr", "l", "d", "s", "n"),
         functionWords = buildMap {
             for (w in listOf("a", "an", "ei", "en", "era", "eran", "es", "avia", "avian")) put(w, setOf("qu"))
@@ -507,7 +522,7 @@ object Elisions {
         respelled = emptyMap(),
     )
 
-    private val ROMANSH = Rules(
+    private fun romansh() = Rules(
         prefixes = listOf("mintg", "quest", "sch", "ch", "in", "si", "l", "d", "n", "s"),
         functionWords = buildMap {
             for (w in listOf(
@@ -527,7 +542,7 @@ object Elisions {
         respelled = mapOf("e" to mapOf("ch" to "è", "n" to "è", "sch" to "è")),
     )
 
-    private val CORSICAN = Rules(
+    private fun corsican() = Rules(
         prefixes = listOf("nant", "cum", "com", "ind", "sin", "ch", "un", "l", "d", "s"),
         functionWords = buildMap {
             for (w in listOf("eddu", "ellu", "ella", "eddi", "edda", "elle", "iddu", "iddi", "era", "ha")) {
@@ -547,7 +562,7 @@ object Elisions {
         ),
     )
 
-    private val SARDINIAN = Rules(
+    private fun sardinian() = Rules(
         prefixes = listOf("sant", "nch", "dd", "nd", "ch", "un", "s", "l", "b", "d"),
         functionWords = buildMap {
             for (w in listOf("at", "ant", "aiant", "aiat", "est", "aian", "an", "apat", "istat", "in")) {
@@ -564,7 +579,7 @@ object Elisions {
         respelled = emptyMap(),
     )
 
-    private val PIEDMONTESE = Rules(
+    private fun piedmontese() = Rules(
         prefixes = listOf("dl", "dj", "sl", "pr", "ch", "l", "d", "n", "j", "s"),
         functionWords = buildMap {
             for (w in listOf("a", "as", "i", "el", "an", "ij", "o", "un", "na")) put(w, setOf("ch"))

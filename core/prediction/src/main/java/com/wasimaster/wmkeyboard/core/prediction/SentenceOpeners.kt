@@ -16,18 +16,44 @@ import java.io.InputStream
  * language, `#` comments. Words keep the capital they have at the start of a
  * sentence, as the English rows do.
  */
-object SentenceOpeners {
+class SentenceOpeners private constructor(
+    /**
+     * Each language's words in one tab-joined string, which is how they lie in
+     * memory: a String for each of seventy languages' words was three times the
+     * size, for the one language the keyboard asks about.
+     */
+    private val joined: Map<String, String>,
+) {
+    /** The language asked for last, and its words. */
+    @Volatile
+    private var last: Pair<String, List<String>>? = null
 
-    fun load(stream: InputStream): Map<String, List<String>> {
-        val out = LinkedHashMap<String, ArrayList<String>>()
-        stream.bufferedReader().useLines { lines ->
-            for (line in lines) {
-                if (line.isBlank() || line.startsWith("#")) continue
-                val parts = line.split('\t')
-                if (parts.size < 2 || parts[0].isEmpty() || parts[1].isEmpty()) continue
-                out.getOrPut(parts[0]) { ArrayList() }.add(parts[1])
+    val languages: Set<String> get() = joined.keys
+
+    /** [languageId]'s openers, best first; none for a language without any. */
+    operator fun get(languageId: String): List<String> {
+        last?.let { (language, words) -> if (language == languageId) return words }
+        val words = joined[languageId]?.split('\t') ?: return emptyList()
+        last = languageId to words
+        return words
+    }
+
+    companion object {
+        val EMPTY = SentenceOpeners(emptyMap())
+
+        fun load(stream: InputStream): SentenceOpeners {
+            val out = LinkedHashMap<String, StringBuilder>()
+            stream.bufferedReader().useLines { lines ->
+                for (line in lines) {
+                    if (line.isBlank() || line.startsWith("#")) continue
+                    val parts = line.split('\t')
+                    if (parts.size < 2 || parts[0].isEmpty() || parts[1].isEmpty()) continue
+                    val words = out.getOrPut(parts[0]) { StringBuilder() }
+                    if (words.isNotEmpty()) words.append('\t')
+                    words.append(parts[1])
+                }
             }
+            return SentenceOpeners(out.mapValues { it.value.toString() })
         }
-        return out
     }
 }

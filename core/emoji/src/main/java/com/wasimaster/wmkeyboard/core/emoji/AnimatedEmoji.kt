@@ -16,9 +16,12 @@ import java.io.InputStream
  * The assets are Noto Animated Emoji by Google, licensed CC BY 4.0. Anywhere
  * the app offers one it also says so.
  */
-class AnimatedEmoji private constructor(private val codes: Set<String>) {
+class AnimatedEmoji private constructor(
+    /** The published spellings; nothing is filed under them. */
+    private val codes: PackedWords,
+) {
 
-    val isEmpty: Boolean get() = codes.isEmpty()
+    val isEmpty: Boolean get() = codes.size == 0
 
     /**
      * The asset key for [emoji], or null when nothing is published for it.
@@ -31,7 +34,7 @@ class AnimatedEmoji private constructor(private val codes: Set<String>) {
      * stand-in for the few that do not.
      */
     fun keyFor(emoji: String): String? {
-        if (codes.isEmpty() || emoji.isEmpty()) return null
+        if (isEmpty || emoji.isEmpty()) return null
         val codePoints = EmojiFontShaping.codePoints(emoji)
         return codes.firstMatch(codePoints)
             ?: codes.firstMatch(codePoints.filterNot(::isSelector))
@@ -49,27 +52,28 @@ class AnimatedEmoji private constructor(private val codes: Set<String>) {
      */
     fun webpUrl(key: String): String = "${assetBase()}/$key/512.webp"
 
-    private fun Set<String>.firstMatch(codePoints: IntArray): String? =
+    private fun PackedWords.firstMatch(codePoints: IntArray): String? =
         spell(codePoints)?.takeIf { it in this }
 
     companion object {
 
-        val EMPTY = AnimatedEmoji(emptySet())
+        val EMPTY = AnimatedEmoji(PackedWords.EMPTY)
 
         /** fonts.gstatic.com's Noto folder, unless `ServiceEndpoint.ANIMATED_EMOJI` points at a mirror. */
         private fun assetBase(): String = ServiceEndpoints.base(ServiceEndpoint.ANIMATED_EMOJI)
 
         /** Format: one code point spelling per line, `# ` comments. */
         fun load(stream: InputStream): AnimatedEmoji {
-            val codes = HashSet<String>(1024)
+            val codes = HashMap<String, IntArray>(1024)
+            val nothing = IntArray(0)
             stream.bufferedReader().useLines { lines ->
                 for (line in lines) {
                     val trimmed = line.trim()
                     if (trimmed.isEmpty() || trimmed.startsWith("#")) continue
-                    codes.add(trimmed)
+                    codes[trimmed] = nothing
                 }
             }
-            return AnimatedEmoji(codes)
+            return AnimatedEmoji(PackedWords.of(codes))
         }
 
         private fun spell(codePoints: IntArray): String? {

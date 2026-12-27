@@ -135,11 +135,15 @@ class SpellingMap private constructor(
          * Languages that ship a spelling map, by
          * [com.wasimaster.wmkeyboard.core.script.LanguageDef.id]. Only these
          * get the settings row — a language with no lists behind it would be
-         * offering a switch that does nothing.
+         * offering a switch that does nothing. Lazy, because it builds every
+         * scheme there is and only the settings app asks, while [EMPTY] is
+         * read at every start of the keyboard.
          */
-        val LANGUAGES: Set<String> = PhoneticSchemes.all
-            .filter { it.spellingAssets.isNotEmpty() }
-            .mapTo(LinkedHashSet()) { it.languageId }
+        val LANGUAGES: Set<String> by lazy {
+            PhoneticSchemes.all
+                .filter { it.spellingAssets.isNotEmpty() }
+                .mapTo(LinkedHashSet()) { it.languageId }
+        }
 
         /**
          * Parses `spelling<TAB>bengali` TSVs. Blank lines and `#` comments are

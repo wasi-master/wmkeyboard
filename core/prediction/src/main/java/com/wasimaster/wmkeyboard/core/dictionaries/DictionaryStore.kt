@@ -5,6 +5,7 @@ import com.wasimaster.wmkeyboard.config.BuildConfig
 import com.wasimaster.wmkeyboard.core.prediction.PackedTrieCodec
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 
 /**
  * File layout for `.wmdict` binary dictionaries under `filesDir/dict/`:
@@ -234,7 +235,25 @@ object DictionaryStore {
      * encrypted storage does not exist yet. These bytes come out of the APK, so
      * nothing of the user's is exposed by living outside their encryption.
      */
-    fun ensureBundled(context: Context, baseName: String): File? {
+    fun ensureBundled(context: Context, baseName: String): File? = ensureBundledFile(context, baseName) { out ->
+        context.assets.open("dictionaries/$baseName.wmdict").use { it.copyTo(out) }
+    }
+
+    /**
+     * The capitals shipped beside [baseName]'s bundled list, a plain text of
+     * spellings (`assets/dictionaries/<baseName>_caps.txt`), packed on the same
+     * first run into a `.wmdict` that can be mapped. Null as [ensureBundled]
+     * is, and when the text holds no capital.
+     */
+    fun ensureBundledCapitals(context: Context, baseName: String): File? =
+        ensureBundledFile(context, "${baseName}_caps") { out ->
+            val capitals = context.assets.open("dictionaries/${baseName}_caps.txt").bufferedReader()
+                .useLines(DictionaryCapitals::ofSpellings) ?: throw IOException("no capitals")
+            PackedTrieCodec.write(capitals, out)
+        }
+
+    /** `<baseName>.wmdict` among the bundled files, which [write] writes when this version has not yet. */
+    private fun ensureBundledFile(context: Context, baseName: String, write: (OutputStream) -> Unit): File? {
         val dir = bundledDir(context.filesDir)
         if (!dir.isDirectory && !dir.mkdirs()) return null
         val marker = File(dir, ".version")
@@ -250,9 +269,7 @@ object DictionaryStore {
         if (out.isFile) return out
         return try {
             val tmp = File(dir, "$baseName.wmdict.tmp")
-            context.assets.open("dictionaries/$baseName.wmdict").use { input ->
-                tmp.outputStream().use { input.copyTo(it) }
-            }
+            tmp.outputStream().use(write)
             if (tmp.renameTo(out)) out else throw IOException("rename failed")
         } catch (_: IOException) {
             null

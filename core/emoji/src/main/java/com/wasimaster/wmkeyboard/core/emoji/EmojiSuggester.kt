@@ -27,60 +27,43 @@ class EmojiSuggester(
 ) {
 
     /**
-     * The catalog's keywords, packed: every keyword sorted in [keywords], and
-     * the emoji filed under keyword `k` at `emoji[start[k] until start[k + 1]]`,
-     * in catalog order. This rides along with plain typing, so it is always
-     * held; as a `HashMap<String, MutableList<String>>` it was 1.28 MB with
-     * the English and Bengali packs merged in and 2.46 MB with Banglish and
-     * Hindi too (10,800 and 20,900 keywords), packed 183 and 331 KB (measured
-     * on a desktop JVM, 2026-11-26). The keyword and emoji strings are the
-     * catalog's own, not copies.
+     * Every keyword of the catalog, with the emoji filed under it as places in
+     * [faces], in catalog order. This rides along with plain typing, so it is
+     * always held, and it holds nothing of the catalog's: 190 KB, where arrays
+     * of the catalog's own strings kept 550 KB alive (ART object sizes
+     * modelled on a desktop JVM, 2026-12-28).
      */
-    private val keywords: Array<String>
-    private val start: IntArray
-    private val emoji: Array<String>
+    private val keywords: PackedWords
+    private val faces: PackedStrings
 
     init {
-        val words = ArrayList<String>()
-        val faces = ArrayList<String>()
+        val numbers = StringNumbers()
+        val filed = HashMap<String, MutableList<Int>>()
         for (entry in entries) {
             // Gender/role variants would flood matches like "man"/"woman";
             // their base emoji already carries the concept.
             if (entry.parent != null) continue
+            val face = numbers.of(entry.emoji)
             for (keyword in entry.keywords) {
-                words.add(keyword)
-                faces.add(entry.emoji)
-            }
-        }
-        // Stable, so the emoji under one keyword keep the catalog's order.
-        val order = words.indices.sortedWith { a, b -> words[a].compareTo(words[b]) }
-        val keys = ArrayList<String>()
-        val starts = IntArray(order.size + 1)
-        val filed = arrayOfNulls<String>(order.size)
-        var count = 0
-        for (i in order) {
-            val word = words[i]
-            val face = faces[i]
-            if (keys.isEmpty() || keys[keys.size - 1] != word) {
-                starts[keys.size] = count
-                keys.add(word)
-            } else if (filed[count - 1] == face) {
+                val under = filed.getOrPut(keyword) { ArrayList(2) }
                 // The same keyword twice in one entry: one hit is enough.
-                continue
+                if (under.isEmpty() || under[under.size - 1] != face) under.add(face)
             }
-            filed[count++] = face
         }
-        starts[keys.size] = count
-        keywords = keys.toTypedArray()
-        start = starts.copyOf(keys.size + 1)
-        emoji = Array(count) { filed[it]!! }
+        keywords = PackedWords.of(filed.mapValues { it.value.toIntArray() })
+        faces = PackedStrings.of(numbers.list)
     }
 
-    /** Adds the emoji filed under exactly [word], in catalog order. */
-    private fun addKeywordHits(word: String, into: MutableSet<String>) {
-        val k = keywords.binarySearch(word)
-        if (k < 0) return
-        for (i in start[k] until start[k + 1]) into.add(emoji[i])
+    /**
+     * Adds the emoji filed under exactly [word], in catalog order, until
+     * [into] holds [limit]: "face" files hundreds, and past the limit none
+     * would be offered.
+     */
+    private fun addKeywordHits(word: String, into: MutableSet<String>, limit: Int) {
+        for (face in keywords.find(word) ?: return) {
+            if (into.size >= limit) return
+            into.add(faces[face])
+        }
     }
 
     /**
@@ -97,9 +80,9 @@ class EmojiSuggester(
         // A two-word hit is the more specific reading of what was typed, so it
         // leads: "alarm clock" is a clock, not an alarm.
         phraseHit(previous.trim().lowercase(), cleaned)?.let { results.add(it) }
-        addLayers(cleaned, results)
+        addLayers(cleaned, results, limit)
         if (results.size < limit && cleaned.length >= 4 && cleaned.endsWith("s")) {
-            addLayers(cleaned.dropLast(1), results)
+            addLayers(cleaned.dropLast(1), results, limit)
         }
         return results.take(limit).toList()
     }
@@ -132,7 +115,7 @@ class EmojiSuggester(
     }
 
     /** The four layers for one word, in the order they should be offered. */
-    private fun addLayers(word: String, into: MutableSet<String>) {
+    private fun addLayers(word: String, into: MutableSet<String>, limit: Int) {
         TRIGGERS[word]?.let { into.addAll(it) }
         // A function word only ever reaches an emoji through a word of its
         // name: the catalog files every word of "rolling on the floor
@@ -147,7 +130,7 @@ class EmojiSuggester(
         // Two-letter codes are flags and enclosed letters (`:it:`, `:us:`,
         // `:ok:`), which is the wrong-emoji case this whole class avoids.
         if (word.length >= MIN_SHORTCODE_LENGTH) shortcodes.exact(word)?.let { into.add(it) }
-        addKeywordHits(word, into)
+        addKeywordHits(word, into, limit)
     }
 
     /** A character that is a word on its own: a Han ideograph, or Japanese kana. */
@@ -203,7 +186,7 @@ class EmojiSuggester(
          * it: this is where the Bengali triggers live, and where an ordering
          * is chosen by hand ("birthday" leading with 🎂 rather than 🥳).
          */
-        private val TRIGGERS: Map<String, List<String>> = mapOf(
+        internal val TRIGGERS: Map<String, List<String>> = mapOf(
             "birthday" to listOf("🎂", "🎉", "🥳", "🎁"),
             "coffee" to listOf("☕", "😊"),
             "tea" to listOf("🍵", "☕"),

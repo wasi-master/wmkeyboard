@@ -32,6 +32,9 @@ class WordSpellings(private val file: File?) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, MutableList<Shape>>) = size > MAX_WORDS
     }
 
+    /** Whether anything changed since the file was last written, so a [save] with nothing to say costs no disk. */
+    private var unsaved = false
+
     init {
         load()
     }
@@ -62,6 +65,7 @@ class WordSpellings(private val file: File?) {
         // Put back last, so the word before that is longest unseen goes first.
         shape.after[before] = (count + 1).coerceAtMost(MAX_AFTER)
         if (shape.after.size > MAX_CONTEXTS) shape.after.remove(shape.after.keys.first())
+        unsaved = true
         return true
     }
 
@@ -98,22 +102,26 @@ class WordSpellings(private val file: File?) {
 
     /** Forgets every spelling of [word]. True when there was one. */
     @Synchronized
-    fun forget(word: String): Boolean = words.remove(word.lowercase()) != null
+    fun forget(word: String): Boolean = (words.remove(word.lowercase()) != null).also { if (it) unsaved = true }
 
     /** Forgets the words (in small letters) [keep] says no to. True when any went. */
     @Synchronized
-    fun retain(keep: (String) -> Boolean): Boolean = words.keys.retainAll { keep(it) }
+    fun retain(keep: (String) -> Boolean): Boolean = words.keys.retainAll { keep(it) }.also { if (it) unsaved = true }
 
     /** Drops what is in memory for what the file says, after something else rewrote or deleted it. */
     @Synchronized
     fun reload() {
         words.clear()
+        unsaved = false
         load()
     }
 
+    /** Writes the file, unless nothing changed since it was last written. */
     fun save() {
         val target = file ?: return
         val text = synchronized(this) {
+            if (!unsaved) return
+            unsaved = false
             buildString {
                 for (shapes in words.values) {
                     for (shape in shapes) {
@@ -132,7 +140,7 @@ class WordSpellings(private val file: File?) {
                 target.writeText(text)
                 part.delete()
             }
-        }
+        }.onFailure { synchronized(this) { unsaved = true } }
     }
 
     @Synchronized

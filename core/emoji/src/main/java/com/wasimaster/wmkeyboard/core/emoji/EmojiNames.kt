@@ -3,8 +3,8 @@ package com.wasimaster.wmkeyboard.core.emoji
 /**
  * Emoji → Unicode short name lookup over a loaded [EmojiCatalog].
  *
- * The catalog is a flat list built once at startup, so the index is cached
- * against its identity: the first call after a (re)load pays for the map,
+ * The catalog keeps its identity until it is loaded anew, so the index is
+ * cached against that: the first call after a (re)load pays for the map,
  * every later lookup is a hash hit. Only the long-press popup asks, so this
  * never runs per grid cell.
  */
@@ -12,8 +12,8 @@ object EmojiNames {
 
     /**
      * The catalog [index] was built from, weakly: a catalog reloaded after a
-     * keyword pack download is a new list, and the old one, about 1 MB with
-     * its keywords, should not stay alive here until the next long press.
+     * keyword pack download is a new list, and the old one should not stay
+     * alive here until the next long press.
      */
     private var source: java.lang.ref.WeakReference<List<EmojiEntry>>? = null
     private var index: Map<String, String> = emptyMap()
@@ -63,8 +63,10 @@ object EmojiNames {
     private fun indexFor(catalog: List<EmojiEntry>): Map<String, String> {
         if (source?.get() !== catalog) {
             source = java.lang.ref.WeakReference(catalog)
+            // Read once, so the keyboard's packed catalog need not keep its entries for it.
+            val entries = if (catalog is PackedEmojiCatalog) catalog.decoded() else catalog
             index = buildMap {
-                for (entry in catalog) {
+                for (entry in entries) {
                     val name = entry.name ?: continue
                     put(entry.emoji, name)
                     // Same name under the selector-free key so a variant that

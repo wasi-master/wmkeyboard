@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import com.wasimaster.wmkeyboard.core.endpoints.ServiceEndpoints
 import com.wasimaster.wmkeyboard.core.endpoints.ServiceRepo
 import com.wasimaster.wmkeyboard.prediction.R
+import java.lang.ref.WeakReference
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Where a downloadable word list comes from. A language can have one of each,
@@ -200,7 +202,22 @@ object DictionaryCatalog {
         legacyFileNames = legacyFileNames, region = region,
     )
 
-    val entries: List<DictionaryEntry> = listOf(
+    /**
+     * The whole table, in the order the pages list it. Built when it is asked
+     * for and let go of again: it is over five hundred entries that only a
+     * download, a settings page or an import reads, and the keyboard's process
+     * would hold them for as long as it lives. Compare entries, or their ids,
+     * with `==`: two readings of this can be two lists.
+     */
+    val entries: List<DictionaryEntry>
+        get() = table.get() ?: (countedLists() + moreCountedLists() + curatedLists()).also { table = WeakReference(it) }
+
+    @Volatile
+    private var table = WeakReference<List<DictionaryEntry>>(null)
+
+    // In three, because one method with every row in it is past the size the
+    // runtime compiles (CheckDexMethodsTask in the app's build script).
+    private fun countedLists(): List<DictionaryEntry> = listOf(
         entry("ab", "ab", "ab", 81_433, 380_406L),
         entry("ady", "ady", "ady", 61_998, 327_422L, fileStem = "ady_full_v2", legacyFileNames = listOf("ady_full.txt.gz")),
         entry("af", "af", "af", 286_020, 1_608_123L, fileStem = "af_full_v2", legacyFileNames = listOf("af_full.txt.gz")),
@@ -418,6 +435,9 @@ object DictionaryCatalog {
         entry("ur_rom", "ur_rom", "ur", 202_206, 680_199L, suffix = "rom", fileStem = "ur_rom_v2", legacyFileNames = listOf("ur_rom.txt.gz")),
         entry("kok_rom", "kok_rom", "kok", 58_449, 220_459L, suffix = "rom"),
         // --- Language expansion: 140 new languages. ---
+    )
+
+    private fun moreCountedLists(): List<DictionaryEntry> = listOf(
         entry("ace", "ace", "ace", 98_394, 419_586L, fileStem = "ace_full_v2", legacyFileNames = listOf("ace_full.txt.gz")),
         entry("ami", "ami", "ami", 58883, 219840L),
         entry("an", "an", "an", 147_083, 658_655L, fileStem = "an_full_v2", legacyFileNames = listOf("an_full.txt.gz")),
@@ -744,6 +764,9 @@ object DictionaryCatalog {
         entry("wal", "wal", "wal", 11_886, 47_208L),
         entry("yua", "yua", "yua", 26_168, 120_844L),
         entry("zne", "zne", "zne", 5_166, 21_673L),
+    )
+
+    private fun curatedLists(): List<DictionaryEntry> = listOf(
         aosp("cs_aosp", "cs", "cs", 171_544, 813_469L),
         aosp("da_aosp", "da", "da", 178_449, 869_312L),
         // Spoken German lifted out of the counted list (#1051): AOSP had `ich` a
@@ -807,15 +830,10 @@ object DictionaryCatalog {
         aosp("tr_aosp", "tr", "tr", 180_841, 792_381L),
     )
 
-    init {
-        check(entries.map { it.id }.toSet().size == entries.size) { "entry ids must be unique" }
-    }
-
     fun byId(id: String): DictionaryEntry? = entries.firstOrNull { it.id == id }
 
     /** The languages with a list per region, English and Portuguese today. */
-    val regionalLanguageIds: Set<String> =
-        entries.filter { it.region != null }.mapTo(LinkedHashSet()) { it.languageId }
+    val regionalLanguageIds: Set<String> = setOf("pt", "en")
 
     /**
      * The entry whose list is called [name], gzip or not (`de_full.txt.gz`,
@@ -883,5 +901,11 @@ object DictionaryCatalog {
      * catalog no longer has, and a counted list are not.
      */
     fun isCurated(entryId: String?): Boolean =
-        entryId != null && entries.firstOrNull { it.id == entryId }?.source == WordlistSource.AOSP
+        entryId != null && curated.getOrPut(entryId) { byId(entryId)?.source == WordlistSource.AOSP }
+
+    /**
+     * [isCurated]'s answers, a handful: the engine asks about the lists in use
+     * at every field, which should not build the table for a yes or a no.
+     */
+    private val curated = ConcurrentHashMap<String, Boolean>()
 }

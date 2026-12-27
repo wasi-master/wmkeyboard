@@ -201,6 +201,8 @@ object WordlistDownloadManager {
     ) {
         for (langId in langIds.distinct()) {
             if (langId in bundled) continue
+            // First, so a language that has its list leaves the catalog unbuilt.
+            if (DictionaryStore.isDownloaded(filesDir, langId)) continue
             // On a metered connection only a list small enough to take
             // unasked; a language whose lists are all bigger waits.
             val entry = (
@@ -210,7 +212,6 @@ object WordlistDownloadManager {
                 entry.id in givenUp || entry.id == activeId || isQueued(entry.id)
             }
             if (skip) continue
-            if (DictionaryStore.isDownloaded(filesDir, langId)) continue
             if (declinedFile(filesDir, langId).exists()) continue
             enqueue(filesDir, entry, size)
         }

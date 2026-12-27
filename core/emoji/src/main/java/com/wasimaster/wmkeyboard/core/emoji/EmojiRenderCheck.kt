@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.emoji
 
 import android.graphics.Paint
 import android.graphics.Typeface
+import android.os.Build
 import java.io.File
 
 /**
@@ -23,8 +24,10 @@ import java.io.File
  *    and reports near-perfect coverage for a font with almost none. The font's
  *    own tables are read instead; see [EmojiFontCoverage].
  *
- * The check is a few thousand cheap lookups over the catalog; run it off the
- * main thread and cache the result (see the IME's hidden-emoji set).
+ * The check is a few thousand cheap lookups over the catalog, and the layouts
+ * they make stay in the platform's text cache; run it off the main thread and
+ * through [unrenderable]'s remembered form, which most starts answer from a
+ * file.
  */
 object EmojiRenderCheck {
 
@@ -41,8 +44,11 @@ object EmojiRenderCheck {
      * what neither font has — a Unicode 16 face on a phone whose emoji font
      * stopped at 15 — and that is what this setting is for.
      */
-    fun unrenderable(emojis: Collection<String>, fontFile: File?): Set<String> {
-        val shaper = EmojiFontShaping.forFontFile(fontFile)
+    fun unrenderable(emojis: Collection<String>, fontFile: File?): Set<String> =
+        undrawn(emojis, EmojiFontShaping.forFontFile(fontFile))
+
+    private fun undrawn(emojis: Collection<String>, shaper: EmojiShaper): Set<String> {
+        if (emojis.isEmpty()) return emptySet()
         // With no chosen font, the system font draws everything, so its own
         // coverage is the only question.
         val systemOnly = shaper === EmojiFontShaping.Identity
@@ -53,4 +59,29 @@ object EmojiRenderCheck {
                 !paint.hasGlyph(emoji)
         }
     }
+
+    /**
+     * [unrenderable] for the whole catalog, remembered in [cache]: while the
+     * fonts and [emojis] are the ones it was written for, only the emoji in
+     * it are asked about again. See [HiddenEmojiFile]. [cache] must be
+     * readable before the first unlock, since the keyboard asks then too.
+     *
+     * A chosen font is still asked how it draws every emoji, as a sweep would:
+     * that lays its sequences out here, off the main thread, and the panel
+     * reads the answers (see [EmojiFontShaping.forFontFile]) as it draws.
+     */
+    fun unrenderable(emojis: List<String>, fontFile: File?, cache: File): Set<String> {
+        val fonts = listOf(
+            Build.FINGERPRINT,
+            HiddenEmojiFile.stamp(File(SYSTEM_EMOJI_FONT)),
+            fontFile?.let(HiddenEmojiFile::stamp).orEmpty(),
+        )
+        val shaper = EmojiFontShaping.forFontFile(fontFile)
+        val hidden = HiddenEmojiFile.resolve(cache, HiddenEmojiFile.key(emojis, fonts), emojis) { undrawn(it, shaper) }
+        if (shaper !== EmojiFontShaping.Identity) for (emoji in emojis) shaper.spelling(emoji)
+        return hidden
+    }
+
+    /** Where Android ships its emoji font; one replaced here moves the key, and a phone without it has the fingerprint. */
+    private const val SYSTEM_EMOJI_FONT = "/system/fonts/NotoColorEmoji.ttf"
 }

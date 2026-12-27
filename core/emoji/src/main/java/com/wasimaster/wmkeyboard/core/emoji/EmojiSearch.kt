@@ -25,12 +25,25 @@ package com.wasimaster.wmkeyboard.core.emoji
  * size out (each a word's stem; a phrase's stems joined by spaces), or null
  * when it cannot. It is first called on the first search, never while the
  * keyboard starts.
+ *
+ * [load] reads the catalog with every keyword, packs and hand-added emoji
+ * folded in. It is called each time the index is built, on that thread, and
+ * its entries are let go of again: the keyboard keeps no keywords around for
+ * a search nobody has asked for. What a [search] finds therefore comes
+ * without its keywords.
  */
 class EmojiSearch(
-    private val entries: List<EmojiEntry>,
-    private val shortcodes: EmojiShortcodes = EmojiShortcodes.EMPTY,
-    private val stem: ((List<String>) -> List<String>?)? = null,
+    private val shortcodes: EmojiShortcodes,
+    private val stem: ((List<String>) -> List<String>?)?,
+    private val load: () -> List<EmojiEntry>,
 ) {
+
+    /** Over a catalog the caller holds anyway. */
+    constructor(
+        entries: List<EmojiEntry>,
+        shortcodes: EmojiShortcodes = EmojiShortcodes.EMPTY,
+        stem: ((List<String>) -> List<String>?)? = null,
+    ) : this(shortcodes, stem, load = { entries })
 
     /**
      * The keyword index, packed: every term sorted in [terms], and term `t`'s
@@ -44,15 +57,17 @@ class EmojiSearch(
      * [release]: a keyboard used for typing alone never searches its emoji,
      * and with English, Bengali, Banglish and Hindi packs merged in this is
      * about 1 MB with its stems (25,700 terms; measured on a desktop JVM,
-     * 2026-11-26). Rebuilt from [entries], which still carry every keyword,
-     * by the next search: one pass over them and a sort of the terms.
+     * 2026-11-26). The next search builds it again: [load], one pass over
+     * what it read and a sort of the terms.
      */
     private class Index(
         val terms: Array<String>,
         val postingStart: IntArray,
         val postings: IntArray,
+        /** The catalog's entries by position, for what a search found. */
+        val catalog: PackedEmojiCatalog,
         /** Every catalog emoji, sorted, beside [emojiSlots]: its first catalog position. */
-        val emojiKeys: Array<String>,
+        val emojiKeys: PackedStrings,
         val emojiSlots: IntArray,
         stem: ((List<String>) -> List<String>?)?,
     ) {
@@ -99,7 +114,7 @@ class EmojiSearch(
 
         /** Catalog position of [emoji], for scoring a shortcode hit, or null. */
         fun positionOf(emoji: String): Int? {
-            val at = emojiKeys.binarySearch(emoji)
+            val at = emojiKeys.indexOf(emoji)
             return if (at < 0) null else emojiSlots[at]
         }
     }
@@ -134,6 +149,7 @@ class EmojiSearch(
     }
 
     private fun buildIndex(): Index {
+        val entries = load()
         val building = HashMap<String, MutableList<Int>>()
         fun add(term: String, index: Int) {
             val list = building.getOrPut(term) { ArrayList(2) }
@@ -162,18 +178,13 @@ class EmojiSearch(
             var at = postingStart[t]
             for (index in building.getValue(term)) postings[at++] = index
         }
-        // Sorted by emoji, the catalog's order kept among equal ones, so the
-        // first of two entries for one emoji answers for it.
-        val byEmoji = entries.indices.sortedWith { a, b -> entries[a].emoji.compareTo(entries[b].emoji) }
-        val keys = ArrayList<String>(byEmoji.size)
-        val slots = IntArray(byEmoji.size)
-        for (i in byEmoji) {
-            val emoji = entries[i].emoji
-            if (keys.isNotEmpty() && keys[keys.size - 1] == emoji) continue
-            slots[keys.size] = i
-            keys.add(emoji)
-        }
-        return Index(terms, postingStart, postings, keys.toTypedArray(), slots.copyOf(keys.size), stem)
+        // Of two entries for one emoji, the first answers for it.
+        val firstAt = HashMap<String, Int>(entries.size * 2)
+        entries.forEachIndexed { index, entry -> firstAt.putIfAbsent(entry.emoji, index) }
+        val keys = PackedStrings.ofSorted(firstAt.keys)
+        // Every key is one of the map's, bar an emoji that was broken text to begin with.
+        val slots = IntArray(keys.size) { firstAt[keys[it]] ?: 0 }
+        return Index(terms, postingStart, postings, PackedEmojiCatalog.of(entries), keys, slots, stem)
     }
 
     fun search(query: String, limit: Int = 40): List<EmojiEntry> {
@@ -220,7 +231,7 @@ class EmojiSearch(
         return scores.entries
             .sortedWith(compareByDescending<Map.Entry<Int, Int>> { it.value }.thenBy { it.key })
             .take(limit)
-            .map { entries[it.key] }
+            .map { ix.catalog.entryAt(it.key) }
     }
 
     /**

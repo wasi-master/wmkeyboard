@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.dictionaries
 
 import com.wasimaster.wmkeyboard.core.endpoints.ServiceEndpoints
 import com.wasimaster.wmkeyboard.core.endpoints.ServiceRepo
+import java.lang.ref.WeakReference
 
 /**
  * One downloadable n-gram pack: corpus bigram/trigram counts for a language,
@@ -9,7 +10,7 @@ import com.wasimaster.wmkeyboard.core.endpoints.ServiceRepo
  * `word... count` line each, count-descending — the same shape as every
  * other list the repo ships.
  */
-class NgramPackEntry(
+data class NgramPackEntry(
     /** Language id the pack serves ([com.wasimaster.wmkeyboard.core.language] registry). */
     val languageId: String,
     /** Directory under `data/` in the repo (languages share one, e.g. `bn`). */
@@ -74,7 +75,19 @@ class NgramPackEntry(
  */
 object NgramPackCatalog {
 
-    val entries: List<NgramPackEntry> = listOf(
+    /**
+     * The whole table, built when it is asked for and let go of again, like
+     * [DictionaryCatalog.entries]: compare entries with `==`.
+     */
+    val entries: List<NgramPackEntry>
+        get() = table.get() ?: (packs() + webCorpusPacks()).also { table = WeakReference(it) }
+
+    @Volatile
+    private var table = WeakReference<List<NgramPackEntry>>(null)
+
+    // In two, because one method with every pack in it is past the size the
+    // runtime compiles (CheckDexMethodsTask in the app's build script).
+    private fun packs(): List<NgramPackEntry> = listOf(
         NgramPackEntry(
             languageId = "en",
             repoCode = "en",
@@ -1883,6 +1896,9 @@ object NgramPackCatalog {
             trigramStem = "nan_trigrams",
             approxGzBytes = 50,
         ),
+    )
+
+    private fun webCorpusPacks(): List<NgramPackEntry> = listOf(
         // Built from web corpora by the data repo's build_corpus_packs.py, as are
         // the _v2 packs above (data/README.md, "Word lists and pairs from web corpora").
         NgramPackEntry(

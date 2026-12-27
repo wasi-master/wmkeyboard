@@ -36,13 +36,15 @@ object EmojiCatalog {
      * The catalog, with every keyword and category spelled by one shared
      * string however many entries carry it.
      *
-     * The keyboard holds the catalog for as long as it runs. Its 1,923 rows
-     * carry 24,500 keywords but only 11,100 distinct ones ("face" alone is in
-     * hundreds of rows), and each split used to make a string of its own:
-     * about 350 KB of duplicates, and 45 KB more for ten category names
-     * spelled 1,923 times (estimated from ART object sizes, 2026-11-26). The
-     * search and suggestion indexes key on these same strings, so they share
+     * Its 1,923 rows carry 24,500 keywords but only 11,100 distinct ones
+     * ("face" alone is in hundreds of rows), and each split used to make a
+     * string of its own: about 350 KB of duplicates, and 45 KB more for ten
+     * category names spelled 1,923 times (estimated from ART object sizes,
+     * 2026-11-26). The search index keys on these same strings, so it shares
      * them too.
+     *
+     * This is the parsed catalog, 700 KB of it: the keyboard reads it to build
+     * the suggester and the search index, and keeps [PackedEmojiCatalog].
      */
     fun load(stream: InputStream): List<EmojiEntry> {
         val entries = ArrayList<EmojiEntry>()

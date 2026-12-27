@@ -565,7 +565,15 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
      * taps or the glide strokes, and never a position in a field the next
      * process will not be looking at.
      */
-    fun save(): String? {
+    fun save(): String? = snapshot()?.encode()
+
+    /**
+     * What [save] would write, copied out of the queue as it stands and not
+     * yet encoded, or null when nothing is waiting. Taken on the thread the
+     * buffer lives on; the copy shares nothing that changes, so
+     * [Snapshot.encode] can run on another one while the queue moves on.
+     */
+    fun snapshot(): Snapshot? {
         if (entries.isEmpty()) return null
         val saved = entries.map { e ->
             Saved(
@@ -575,7 +583,12 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
                 leads = e.leads, follows = e.follows, endsRun = e.endsRun,
             )
         }
-        return json.encodeToString(saved)
+        return Snapshot(saved)
+    }
+
+    /** The waiting words as they stood at [snapshot]. */
+    class Snapshot internal constructor(private val saved: List<Saved>) {
+        fun encode(): String = json.encodeToString(saved)
     }
 
     private fun remember(d: Dropped) {
@@ -829,7 +842,7 @@ class LearningBuffer(private val capacity: Int = DEFAULT_CAPACITY) {
 
     /** One waiting word as [save] writes it. */
     @Serializable
-    private class Saved(
+    internal class Saved(
         val word: String,
         val lang: String = "",
         val weight: Int = 1,

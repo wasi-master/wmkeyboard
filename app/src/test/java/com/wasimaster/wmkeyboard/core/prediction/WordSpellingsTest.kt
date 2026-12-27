@@ -88,6 +88,40 @@ class WordSpellingsTest {
         assertFalse(store.holds("Keyboard"))
     }
 
+    @Test
+    fun `a save with nothing new leaves the file alone`() {
+        val file = File(dir.root, "word_spellings.tsv")
+        val store = WordSpellings(file)
+        store.save()
+        assertFalse(file.exists())
+        store.write("WM", "Keyboard")
+        store.save()
+        assertTrue(file.exists())
+        // Gone behind its back: only a change is worth writing it again for.
+        file.delete()
+        store.save()
+        assertFalse(file.exists())
+        // Nothing that was not kept counts as one.
+        store.note("my", "table")
+        store.forget("table")
+        store.save()
+        assertFalse(file.exists())
+        store.forget("keyboard")
+        store.save()
+        assertTrue(file.exists())
+    }
+
+    @Test
+    fun `what it read back again is not a change`() {
+        val file = File(dir.root, "word_spellings.tsv")
+        val store = WordSpellings(file)
+        store.write("WM", "Keyboard", times = 2)
+        store.reload()
+        assertNull(store.after("WM", "keyboard"))
+        store.save()
+        assertFalse(file.exists())
+    }
+
     private fun engine(lexicon: UserLexicon = UserLexicon(null)) = SuggestionEngine(
         PackedTrie.of(listOf("keyboard" to 100, "the" to 100)),
         BengaliPhoneticIndex(emptyList()),

@@ -759,14 +759,14 @@ fun findLayout(custom: List<LayoutSpec>, id: String): LayoutSpec? {
 
 /**
  * Where [id] sits in the shipped order — the built-ins first in their compiled
- * order, then the asset layouts in file order — or [Int.MAX_VALUE] when it is
- * not shipped. For lists that show shipped layouts in the order they always
- * have, without building every one of them to find out.
+ * order, then the asset layouts in file order, whose ranks are in order but
+ * not one apart — or [Int.MAX_VALUE] when it is not shipped. For lists that
+ * show shipped layouts in the order they always have, without building every one of them to find out.
  */
 fun shippedLayoutRank(id: String): Int {
     val builtIn = BuiltInLayouts.ids.indexOf(id)
     if (builtIn >= 0) return builtIn
-    val asset = AssetLayouts.positionOf(id)
+    val asset = AssetLayouts.rankOf(id)
     return if (asset >= 0) BuiltInLayouts.ids.size + asset else Int.MAX_VALUE
 }
 

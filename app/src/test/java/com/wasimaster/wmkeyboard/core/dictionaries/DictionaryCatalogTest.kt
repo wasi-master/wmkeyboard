@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.core.dictionaries
 import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
 import com.wasimaster.wmkeyboard.prediction.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -33,7 +34,16 @@ class DictionaryCatalogTest {
         }
         assertEquals("AU", DictionaryCatalog.byId("en_au_aosp")?.region)
         assertEquals("BR", DictionaryCatalog.byId("pt_br")?.region)
-        assertEquals(setOf("en", "pt"), DictionaryCatalog.regionalLanguageIds)
+        // Written out in the catalog, so asking does not build the table.
+        assertEquals(
+            DictionaryCatalog.entries.filter { it.region != null }.map { it.languageId }.distinct(),
+            DictionaryCatalog.regionalLanguageIds.toList(),
+        )
+        for (entry in DictionaryCatalog.entries) {
+            assertEquals(entry.id, entry.source == WordlistSource.AOSP, DictionaryCatalog.isCurated(entry.id))
+        }
+        assertFalse(DictionaryCatalog.isCurated("no_such_list"))
+        assertFalse(DictionaryCatalog.isCurated(null))
     }
 
     @Test

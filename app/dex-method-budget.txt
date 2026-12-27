@@ -22,11 +22,9 @@ com.wasimaster.wmkeyboard.app.SettingsRowIcons.<clinit>  33200  256  # class ini
 com.wasimaster.wmkeyboard.core.script.LanguageRegistry.<clinit>  17300  768  # class init: language table, once per process
 com.wasimaster.wmkeyboard.core.settings.SettingsRepository.<clinit>  14500  320  # class init: the DataStore keys, once per process
 com.wasimaster.wmkeyboard.core.translate.BergamotCatalog.<clinit>  10400  384  # class init: the Bergamot model catalogue, once per process, and only when translation is opened
-com.wasimaster.wmkeyboard.core.dictionaries.DictionaryCatalog.<clinit>  13100  448  # class init: the downloadable dictionaries table, once per process
 com.wasimaster.wmkeyboard.core.theme.ThemeSpecKt.<clinit>  7200  5056  # class init: built-in themes, once per process
 com.wasimaster.wmkeyboard.app.ThemeCopyImportKt.readTheme  1500  3712  # decode once per imported theme; past the nterp frame
 com.wasimaster.wmkeyboard.core.theme.ThemeSpec$$serializer.deserialize  11400  2368  # generated serializer: runs when a theme is loaded, not per key
-com.wasimaster.wmkeyboard.core.dictionaries.NgramPackCatalog.<clinit>  9100  384  # class init: the n-gram pack table, once per process
 com.wasimaster.wmkeyboard.core.settings.KeyboardSettings.<init>  10800  5056  # the constructor with defaults, run for the shared defaults, the state's first value and a fallback; copy and the settings reader call the small one
 com.wasimaster.wmkeyboard.ime.KeyboardUiState.<init>  5600  4672  # the constructor with defaults, run for the state's first value and the settings app's previews; copy calls the small one
 com.wasimaster.wmkeyboard.core.dictionaries.DictionaryKeptCounts.<clinit>  10900  320  # class init: the kept word counts behind the dictionaries table, once per process

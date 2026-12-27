@@ -541,6 +541,19 @@ class LearningBufferTest {
     }
 
     @Test
+    fun aSnapshotKeepsWhatWasWaitingWhenItWasTaken() {
+        val buffer = LearningBuffer()
+        assertNull(buffer.snapshot())
+        buffer.commit("wibble", 7)
+        val taken = buffer.snapshot()!!
+        val then = buffer.save()
+        buffer.commit("wobble", 14)
+        buffer.drop("wibble")
+        assertEquals(then, taken.encode())
+        assertEquals(listOf("wibble"), LearningBuffer.restore(taken.encode()).map { it.word })
+    }
+
+    @Test
     fun theWordsBeforeOneAreReadUpToAnythingThatIsNotAWord() {
         assertEquals(listOf("the", "store", "and"), LearningBuffer.wordsBefore("went to the store, and milk ", "milk"))
         assertEquals(listOf("and"), LearningBuffer.wordsBefore("see http://x.y and milk", "milk", 3))

@@ -26,6 +26,7 @@ import com.wasimaster.wmkeyboard.core.transliteration.UrduPhonetic
 import com.wasimaster.wmkeyboard.core.transliteration.UrduPhoneticIndex
 import com.wasimaster.wmkeyboard.core.transliteration.UrduRomanizer
 import java.text.Normalizer
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Everything the prediction side needs to know about one phonetic input
@@ -85,11 +86,28 @@ class PhoneticScheme(
 /** The phonetic schemes that ship, by language. */
 object PhoneticSchemes {
 
+    // For the code that only asks which language it has: a constant is copied
+    // into the caller, so comparing with one builds no scheme.
+    const val BENGALI_LANGUAGE = "bn"
+    const val HINDI_LANGUAGE = "hi"
+
     /**
-     * The spellings of `en_bn.tsv` that are English and not on the bundled
-     * English list. Before [BENGALI], which reads it as it is built.
+     * The languages [indic] and [minor] are built for, so that one that is in
+     * neither (English, most of all) is told apart without setting up either
+     * table: [IndicProfiles.all], [IndicProfiles.minor] and
+     * [MinorPhonetic.languages], which PhoneticSchemesTest holds this to.
      */
-    private val BENGALI_ENGLISH_LOANWORDS: Set<String> = setOf(
+    private const val TABLE_LANGUAGES = " mr gu pa or ta te kn ml ne sa " +
+        "ahr awa bfy bgc bgq-Deva bhb bho bjj bns brx dhd doi gbm gdx gju-Deva gno hlb hne hoj kfq " +
+        "knn kok kru ks-Deva lmn mag mai mjl mtr mup noe rkt-Deva rwr sck sd-Deva sjp swv vah wbr wry xnr " +
+        "bpy brx-Beng ctg grt-Beng mni-Beng sat-Beng trp unr bhb-Gujr hlb-Orya kok-Knda lmn-Knda tcy gno-Telu lmn-Telu " +
+        "bcc bft bgp bgq brh dcc doi-Arab gju hnd hno ks mve phr ps scl sd skr yi mn sat mni "
+
+    /** The schemes of [TABLE_LANGUAGES] in use, one of each. */
+    private val built = ConcurrentHashMap<String, PhoneticScheme>()
+
+    /** The spellings of `en_bn.tsv` that are English and not on the bundled English list. */
+    private val BENGALI_ENGLISH_LOANWORDS: Set<String> get() = setOf(
         "adapter", "adobe", "antivirus", "badminton", "biochemistry", "blogger", "bluetooth", "broadband",
         "browser", "calculator", "cashback", "clipboard", "dashboard", "desktop", "earphone", "gmail", "handset",
         "headphone", "keypad", "login", "logout", "microbiology", "microsoft", "motherboard", "multimedia",
@@ -98,32 +116,36 @@ object PhoneticSchemes {
         "usb", "webcam", "wifi", "wikipedia",
     )
 
-    val BENGALI = PhoneticScheme(
-        languageId = "bn",
-        romanizedListId = "bn_rom",
-        spellingAssets = listOf("dictionaries/en_bn.tsv", "dictionaries/bn_rom.tsv"),
-        transliterate = AvroPhonetic::transliterate,
-        variants = { listOf(AvroPhonetic.transliterate(it)) },
-        buildIndex = ::BengaliPhoneticIndex,
-        isNative = BengaliGraphemes::isBengali,
-        normalize = BengaliRomanizer::normalize,
-        romanizeWord = BengaliRomanizer::romanizeWord,
-        isEnglishLoanword = BENGALI_ENGLISH_LOANWORDS::contains,
-    )
+    val BENGALI: PhoneticScheme by lazy {
+        PhoneticScheme(
+            languageId = BENGALI_LANGUAGE,
+            romanizedListId = "bn_rom",
+            spellingAssets = listOf("dictionaries/en_bn.tsv", "dictionaries/bn_rom.tsv"),
+            transliterate = AvroPhonetic::transliterate,
+            variants = { listOf(AvroPhonetic.transliterate(it)) },
+            buildIndex = ::BengaliPhoneticIndex,
+            isNative = BengaliGraphemes::isBengali,
+            normalize = BengaliRomanizer::normalize,
+            romanizeWord = BengaliRomanizer::romanizeWord,
+            isEnglishLoanword = BENGALI_ENGLISH_LOANWORDS::contains,
+        )
+    }
 
     /** Bangla's list and index read through Borno Phonetic's rules: its literal reading, not Avro's. */
-    val BENGALI_BORNO = PhoneticScheme(
-        languageId = BENGALI.languageId,
-        romanizedListId = BENGALI.romanizedListId,
-        spellingAssets = BENGALI.spellingAssets,
-        transliterate = BornoPhonetic::transliterate,
-        variants = { listOf(BornoPhonetic.transliterate(it)) },
-        buildIndex = BENGALI.buildIndex,
-        isNative = BENGALI.isNative,
-        normalize = BENGALI.normalize,
-        romanizeWord = BENGALI.romanizeWord,
-        isEnglishLoanword = BENGALI.isEnglishLoanword,
-    )
+    val BENGALI_BORNO: PhoneticScheme by lazy {
+        PhoneticScheme(
+            languageId = BENGALI.languageId,
+            romanizedListId = BENGALI.romanizedListId,
+            spellingAssets = BENGALI.spellingAssets,
+            transliterate = BornoPhonetic::transliterate,
+            variants = { listOf(BornoPhonetic.transliterate(it)) },
+            buildIndex = BENGALI.buildIndex,
+            isNative = BENGALI.isNative,
+            normalize = BENGALI.normalize,
+            romanizeWord = BENGALI.romanizeWord,
+            isEnglishLoanword = BENGALI.isEnglishLoanword,
+        )
+    }
 
     /**
      * Hindi has no bundled word list, so its index is built over whatever the
@@ -131,17 +153,19 @@ object PhoneticSchemes {
      * its [PhoneticScheme.variants] carry more than one reading, and why its
      * spelling map is a vocabulary rather than a list of exceptions.
      */
-    val HINDI = PhoneticScheme(
-        languageId = "hi",
-        romanizedListId = "hi_rom",
-        spellingAssets = listOf("dictionaries/en_hi.tsv", "dictionaries/hi_rom.tsv"),
-        transliterate = HindiPhonetic::transliterate,
-        variants = HindiPhonetic::variants,
-        buildIndex = ::HindiPhoneticIndex,
-        isNative = DevanagariRomanizer::isDevanagari,
-        normalize = DevanagariRomanizer::normalize,
-        romanizeWord = DevanagariRomanizer::romanizeWord,
-    )
+    val HINDI: PhoneticScheme by lazy {
+        PhoneticScheme(
+            languageId = HINDI_LANGUAGE,
+            romanizedListId = "hi_rom",
+            spellingAssets = listOf("dictionaries/en_hi.tsv", "dictionaries/hi_rom.tsv"),
+            transliterate = HindiPhonetic::transliterate,
+            variants = HindiPhonetic::variants,
+            buildIndex = ::HindiPhoneticIndex,
+            isNative = DevanagariRomanizer::isDevanagari,
+            normalize = DevanagariRomanizer::normalize,
+            romanizeWord = DevanagariRomanizer::romanizeWord,
+        )
+    }
 
     /**
      * Urdu's word list is a download too, and a flat one — every word in it has
@@ -149,17 +173,19 @@ object PhoneticSchemes {
      * others': it is the only thing that can rank one reading of a spelling
      * above another for the words people type most (see [UrduPhoneticIndex]).
      */
-    val URDU = PhoneticScheme(
-        languageId = "ur",
-        romanizedListId = "ur_rom",
-        spellingAssets = listOf("dictionaries/en_ur.tsv", "dictionaries/ur_rom.tsv"),
-        transliterate = UrduPhonetic::transliterate,
-        variants = UrduPhonetic::variants,
-        buildIndex = ::UrduPhoneticIndex,
-        isNative = UrduRomanizer::isUrdu,
-        normalize = UrduRomanizer::normalize,
-        romanizeWord = UrduRomanizer::romanizeWord,
-    )
+    val URDU: PhoneticScheme by lazy {
+        PhoneticScheme(
+            languageId = "ur",
+            romanizedListId = "ur_rom",
+            spellingAssets = listOf("dictionaries/en_ur.tsv", "dictionaries/ur_rom.tsv"),
+            transliterate = UrduPhonetic::transliterate,
+            variants = UrduPhonetic::variants,
+            buildIndex = ::UrduPhoneticIndex,
+            isNative = UrduRomanizer::isUrdu,
+            normalize = UrduRomanizer::normalize,
+            romanizeWord = UrduRomanizer::romanizeWord,
+        )
+    }
 
     /**
      * An [IndicPhonetic] language: its rules, the Hindi fold reached through
@@ -195,60 +221,65 @@ object PhoneticSchemes {
         )
     }
 
-    /** Marathi, Gujarati, Punjabi, Odia, Tamil, Telugu, Kannada, Malayalam, Nepali, Sanskrit, and the plain [IndicProfiles.minor]. */
-    val INDIC: List<PhoneticScheme> = (IndicProfiles.all + IndicProfiles.minor).map(::indic)
-
     /** Assamese: Avro's rules with ৰ for র, and Bangla's index over the list in Bangla letters. */
-    val ASSAMESE = PhoneticScheme(
-        languageId = "as",
-        romanizedListId = "as_rom",
-        spellingAssets = listOf("dictionaries/en_as.tsv", "dictionaries/as_rom.tsv"),
-        transliterate = AssamesePhonetic::transliterate,
-        variants = { listOf(AssamesePhonetic.transliterate(it)) },
-        buildIndex = ::AssamesePhoneticIndex,
-        isNative = AssamesePhonetic::isAssamese,
-        normalize = { BengaliRomanizer.normalize(it) },
-        romanizeWord = { BengaliRomanizer.romanizeWord(AssamesePhonetic.toBengali(it)) },
-    )
+    val ASSAMESE: PhoneticScheme by lazy {
+        PhoneticScheme(
+            languageId = "as",
+            romanizedListId = "as_rom",
+            spellingAssets = listOf("dictionaries/en_as.tsv", "dictionaries/as_rom.tsv"),
+            transliterate = AssamesePhonetic::transliterate,
+            variants = { listOf(AssamesePhonetic.transliterate(it)) },
+            buildIndex = ::AssamesePhoneticIndex,
+            isNative = AssamesePhonetic::isAssamese,
+            normalize = { BengaliRomanizer.normalize(it) },
+            romanizeWord = { BengaliRomanizer.romanizeWord(AssamesePhonetic.toBengali(it)) },
+        )
+    }
 
     /** Persian: Urdu's skeleton fold, with "gh" read as ق too. */
-    val PERSIAN = PhoneticScheme(
-        languageId = "fa",
-        romanizedListId = "fa_rom",
-        spellingAssets = listOf("dictionaries/en_fa.tsv", "dictionaries/fa_rom.tsv"),
-        transliterate = PersianPhonetic::transliterate,
-        variants = PersianPhonetic::variants,
-        buildIndex = { PhoneticTables.index("fa", PhoneticTables.build("fa", it)) },
-        isNative = UrduRomanizer::isUrdu,
-        normalize = UrduRomanizer::normalize,
-        romanizeWord = UrduRomanizer::romanizeWord,
-    )
+    val PERSIAN: PhoneticScheme by lazy {
+        PhoneticScheme(
+            languageId = "fa",
+            romanizedListId = "fa_rom",
+            spellingAssets = listOf("dictionaries/en_fa.tsv", "dictionaries/fa_rom.tsv"),
+            transliterate = PersianPhonetic::transliterate,
+            variants = PersianPhonetic::variants,
+            buildIndex = { PhoneticTables.index("fa", PhoneticTables.build("fa", it)) },
+            isNative = UrduRomanizer::isUrdu,
+            normalize = UrduRomanizer::normalize,
+            romanizeWord = UrduRomanizer::romanizeWord,
+        )
+    }
 
     /** Arabic: Urdu's skeleton fold, with the Arabizi digits read as letters. */
-    val ARABIC = PhoneticScheme(
-        languageId = "ar",
-        romanizedListId = "ar_rom",
-        spellingAssets = listOf("dictionaries/en_ar.tsv", "dictionaries/ar_rom.tsv"),
-        transliterate = ArabicPhonetic::transliterate,
-        variants = ArabicPhonetic::variants,
-        buildIndex = { PhoneticTables.index("ar", PhoneticTables.build("ar", it)) },
-        isNative = UrduRomanizer::isUrdu,
-        normalize = UrduRomanizer::normalize,
-        romanizeWord = UrduRomanizer::romanizeWord,
-    )
+    val ARABIC: PhoneticScheme by lazy {
+        PhoneticScheme(
+            languageId = "ar",
+            romanizedListId = "ar_rom",
+            spellingAssets = listOf("dictionaries/en_ar.tsv", "dictionaries/ar_rom.tsv"),
+            transliterate = ArabicPhonetic::transliterate,
+            variants = ArabicPhonetic::variants,
+            buildIndex = { PhoneticTables.index("ar", PhoneticTables.build("ar", it)) },
+            isNative = UrduRomanizer::isUrdu,
+            normalize = UrduRomanizer::normalize,
+            romanizeWord = UrduRomanizer::romanizeWord,
+        )
+    }
 
     /** Greek: every spelling of a sound folds to one key, so the word list settles which it is. No curated spellings yet. */
-    val GREEK = PhoneticScheme(
-        languageId = "el",
-        romanizedListId = "el_rom",
-        spellingAssets = emptyList(),
-        transliterate = GreekPhonetic::transliterate,
-        variants = { listOf(GreekPhonetic.transliterate(it)) },
-        buildIndex = ::GreekPhoneticIndex,
-        isNative = GreekPhonetic::isGreek,
-        normalize = { Normalizer.normalize(it, Normalizer.Form.NFC) },
-        romanizeWord = GreekPhonetic::romanize,
-    )
+    val GREEK: PhoneticScheme by lazy {
+        PhoneticScheme(
+            languageId = "el",
+            romanizedListId = "el_rom",
+            spellingAssets = emptyList(),
+            transliterate = GreekPhonetic::transliterate,
+            variants = { listOf(GreekPhonetic.transliterate(it)) },
+            buildIndex = ::GreekPhoneticIndex,
+            isNative = GreekPhonetic::isGreek,
+            normalize = { Normalizer.normalize(it, Normalizer.Form.NFC) },
+            romanizeWord = GreekPhonetic::romanize,
+        )
+    }
 
     /**
      * The table-only languages ([MinorPhonetic]): nothing curated, and most of
@@ -256,24 +287,52 @@ object PhoneticSchemes {
      * or the user imports one. The Arabic-script ones read a word through
      * Urdu's skeleton fold and the others through their alphabet's.
      */
-    val MINOR: List<PhoneticScheme> = MinorPhonetic.languages.map { (id, letters) ->
-        PhoneticScheme(
-            languageId = id,
-            romanizedListId = "${id}_rom",
-            spellingAssets = emptyList(),
-            transliterate = { MinorPhonetic.transliterate(id, it) },
-            variants = { MinorPhonetic.variants(id, it) },
-            buildIndex = { PhoneticTables.index(id, PhoneticTables.build(id, it)) },
-            isNative = { it.code in letters },
-            normalize = { Normalizer.normalize(it, Normalizer.Form.NFC) },
-            romanizeWord = { MinorPhonetic.romanize(id, it) },
-        )
+    private fun minor(id: String, letters: IntRange) = PhoneticScheme(
+        languageId = id,
+        romanizedListId = "${id}_rom",
+        spellingAssets = emptyList(),
+        transliterate = { MinorPhonetic.transliterate(id, it) },
+        variants = { MinorPhonetic.variants(id, it) },
+        buildIndex = { PhoneticTables.index(id, PhoneticTables.build(id, it)) },
+        isNative = { it.code in letters },
+        normalize = { Normalizer.normalize(it, Normalizer.Form.NFC) },
+        romanizeWord = { MinorPhonetic.romanize(id, it) },
+    )
+
+    /** The scheme of an [IndicProfiles] or [MinorPhonetic] language, built when it is first asked for; null for any other. */
+    private fun tableScheme(languageId: String): PhoneticScheme? = built[languageId]
+        ?: if (" $languageId " in TABLE_LANGUAGES) buildTableScheme(languageId) else null
+
+    private fun buildTableScheme(languageId: String): PhoneticScheme? {
+        val scheme = IndicProfiles.forLanguage(languageId)?.let(::indic)
+            ?: MinorPhonetic.languages[languageId]?.let { minor(languageId, it) }
+            ?: return null
+        // Two threads can get here at once; both go away with the first one's.
+        return built.putIfAbsent(languageId, scheme) ?: scheme
     }
 
-    val all: List<PhoneticScheme> = listOf(BENGALI, HINDI, URDU) + INDIC + listOf(ASSAMESE, PERSIAN, ARABIC, GREEK) + MINOR
+    /**
+     * Every scheme that ships. This builds them all, each a dozen small objects
+     * and some with their transliterator, so it is not for the keyboard's own
+     * use: ask [forLanguage].
+     */
+    val all: List<PhoneticScheme> by lazy {
+        listOf(BENGALI, HINDI, URDU) + (IndicProfiles.all + IndicProfiles.minor).mapNotNull { tableScheme(it.languageId) } +
+            listOf(ASSAMESE, PERSIAN, ARABIC, GREEK) + MinorPhonetic.languages.keys.mapNotNull(::tableScheme)
+    }
 
-    fun forLanguage(languageId: String?): PhoneticScheme? =
-        all.firstOrNull { it.languageId == languageId }
+    /** [languageId]'s scheme, the one [all] holds, or null when it is typed as it is written. Builds no other. */
+    fun forLanguage(languageId: String?): PhoneticScheme? = when (languageId) {
+        null -> null
+        BENGALI_LANGUAGE -> BENGALI
+        HINDI_LANGUAGE -> HINDI
+        "ur" -> URDU
+        "as" -> ASSAMESE
+        "fa" -> PERSIAN
+        "ar" -> ARABIC
+        "el" -> GREEK
+        else -> tableScheme(languageId)
+    }
 }
 
 /**

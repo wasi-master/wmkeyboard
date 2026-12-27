@@ -15,6 +15,14 @@
 # real dex at build time by AGP, and R8 rewrites the names to match the
 # minified build, so the original names below are the right ones to write.
 #
+# `S` is left out on purpose. `H` alone is what gets a method compiled. What `S`
+# adds is that every string literal in the method is put into the app image,
+# which is loaded with the process: on wildcards like these that came to some
+# 21,800 strings, about 1.1 MB (worked out from the 0.6.7 dex, not measured on a
+# phone), most of them for screens and tools that never open. A profile recorded
+# on a phone may carry `S`, since there it marks the methods that really run at
+# start.
+#
 # Scope is deliberate rather than "everything". Compiling the whole app would
 # grow the installed .odex and the install itself, which is a poor trade on a
 # device short of storage — the same devices the `lite` flavor exists for. What
@@ -27,65 +35,65 @@
 # are on neither the keystroke path nor the screen-open path.
 
 # --- The keyboard itself: service, input handling, and the Compose renderer ---
-HSPLcom/wasimaster/wmkeyboard/ime/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/ime/**->**(**)**
 Lcom/wasimaster/wmkeyboard/ime/**
 
 # --- Layouts, languages and scripts: read before the first key is drawn -------
-HSPLcom/wasimaster/wmkeyboard/core/layout/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/layout/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/layout/**
-HSPLcom/wasimaster/wmkeyboard/core/script/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/script/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/script/**
 
 # --- Settings: decoded once per process, on the way to the first frame -------
-HSPLcom/wasimaster/wmkeyboard/core/settings/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/settings/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/settings/**
-HSPLcom/wasimaster/wmkeyboard/core/directboot/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/directboot/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/directboot/**
-HSPLcom/wasimaster/wmkeyboard/core/power/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/power/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/power/**
 
 # --- The per-keystroke path: composing, prediction, dictionaries -------------
-HSPLcom/wasimaster/wmkeyboard/core/input/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/input/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/input/**
-HSPLcom/wasimaster/wmkeyboard/core/prediction/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/prediction/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/prediction/**
-HSPLcom/wasimaster/wmkeyboard/core/dictionaries/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/dictionaries/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/dictionaries/**
-HSPLcom/wasimaster/wmkeyboard/core/transliteration/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/transliteration/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/transliteration/**
-HSPLcom/wasimaster/wmkeyboard/core/text/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/text/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/text/**
-HSPLcom/wasimaster/wmkeyboard/core/gesture/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/gesture/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/gesture/**
 
 # --- Painting the board: theme, icons, fonts, key feedback -------------------
-HSPLcom/wasimaster/wmkeyboard/core/theme/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/theme/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/theme/**
-HSPLcom/wasimaster/wmkeyboard/core/icons/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/icons/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/icons/**
-HSPLcom/wasimaster/wmkeyboard/core/fonts/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/fonts/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/fonts/**
-HSPLcom/wasimaster/wmkeyboard/core/feedback/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/feedback/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/feedback/**
 
 # --- Strip and toolbar content loaded with the keyboard, not with a tool -----
-HSPLcom/wasimaster/wmkeyboard/core/emoji/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/emoji/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/emoji/**
-HSPLcom/wasimaster/wmkeyboard/core/tools/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/tools/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/tools/**
-HSPLcom/wasimaster/wmkeyboard/core/clipboard/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/clipboard/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/clipboard/**
-HSPLcom/wasimaster/wmkeyboard/core/snippets/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/snippets/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/snippets/**
 
 # --- Shared plumbing every one of the above calls into -----------------------
-HSPLcom/wasimaster/wmkeyboard/core/util/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/util/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/util/**
-HSPLcom/wasimaster/wmkeyboard/core/ui/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/ui/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/ui/**
-HSPLcom/wasimaster/wmkeyboard/core/accessibility/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/core/accessibility/**->**(**)**
 Lcom/wasimaster/wmkeyboard/core/accessibility/**
-HSPLcom/wasimaster/wmkeyboard/config/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/config/**->**(**)**
 Lcom/wasimaster/wmkeyboard/config/**
 
 # --- The settings app: every screen, the house chrome, search and rows -------
@@ -94,5 +102,5 @@ Lcom/wasimaster/wmkeyboard/config/**
 # package wildcard is what catches the compiled Compose lambdas too
 # (MainActivityKt$*, ComposableSingletons$*), which is where the row bodies
 # actually live.
-HSPLcom/wasimaster/wmkeyboard/app/**->**(**)**
+HPLcom/wasimaster/wmkeyboard/app/**->**(**)**
 Lcom/wasimaster/wmkeyboard/app/**

@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.emoji
 
+import java.io.DataInputStream
+import java.io.DataOutputStream
 import java.io.File
 import java.io.InputStream
 
@@ -138,8 +140,8 @@ class EmojiKeywordPack(
             if (applicable.isEmpty()) return catalog
             // One string per distinct keyword across the catalog and every
             // pack, as [EmojiCatalog.load] does for the catalog alone: a pack
-            // parses each row's words into strings of its own, and the merged
-            // catalog is held for as long as the keyboard runs.
+            // parses each row's words into strings of its own, and the search
+            // index keeps the ones it is built from.
             val pool = EmojiCatalog.StringPool().apply { addAll(catalog) }
             return catalog.map { entry ->
                 val extra = ArrayList<String>()
@@ -173,106 +175,79 @@ class EmojiKeywordPack(
             }
             return byLang.mapValues { (_, names) -> PackedNames.of(names) }
         }
+
+        /** Drops what a long press decoded of [names], a map from [namesByLanguage]; the next one decodes it again. */
+        fun releaseNames(names: Map<String, Map<String, String>>) {
+            for (table in names.values) (table as? PackedNames)?.release()
+        }
     }
 }
 
 /**
- * A read-only name table packed into two strings: the emoji back to back,
- * sorted, and their names in the same order, each found by its offsets.
+ * A read-only name table, stored deflated and decoded by the first [get].
  *
  * What [EmojiKeywordPack.namesByLanguage] hands the keyboard, which holds it
  * for as long as it runs so the long-press popup can name an emoji in the
  * language being typed. A downloaded pack names about 3,940 emoji, skin
- * tones included; as a `HashMap<String, String>` that was 1.37 MB for English
- * and Bengali and 2.7 MB with Banglish and Hindi too, packed 570 KB and
- * 1.2 MB (measured on a desktop JVM, 2026-11-26).
- *
- * [get] is a binary search and makes the name's string on each call, which
- * only the popup does. Iteration builds its entries as it goes.
+ * tones included: 277 KB for English packed into two strings, which is what
+ * is held from the first long press to the next [release] (ART object sizes
+ * modelled on a desktop JVM, 2026-12-28).
  */
 internal class PackedNames private constructor(
-    private val keyText: String,
-    private val keyStart: IntArray,
-    private val valueText: String,
-    private val valueStart: IntArray,
+    override val size: Int,
+    private val table: StoredTable<Table>,
 ) : AbstractMap<String, String>() {
 
-    override val size: Int get() = keyStart.size - 1
+    /** The emoji, sorted, and their names in the same order. */
+    private class Table(val emoji: PackedStrings, val names: PackedStrings) {
+        fun writeTo(out: DataOutputStream) {
+            emoji.writeTo(out)
+            names.writeTo(out)
+        }
+
+        companion object {
+            fun readFrom(input: DataInputStream): Table =
+                Table(PackedStrings.readFrom(input), PackedStrings.readFrom(input))
+        }
+    }
+
+    /** Drops the decoded table; the next [get] decodes it again. */
+    fun release() {
+        table.release()
+    }
 
     override fun isEmpty(): Boolean = size == 0
 
-    override fun containsKey(key: String): Boolean = slot(key) >= 0
+    override fun containsKey(key: String): Boolean = table.get().emoji.indexOf(key) >= 0
 
     override fun get(key: String): String? {
-        val i = slot(key)
-        return if (i < 0) null else valueText.substring(valueStart[i], valueStart[i + 1])
+        val table = table.get()
+        val i = table.emoji.indexOf(key)
+        return if (i < 0) null else table.names[i]
     }
 
     override val entries: Set<Map.Entry<String, String>>
-        get() = object : AbstractSet<Map.Entry<String, String>>() {
-            override val size: Int get() = this@PackedNames.size
-
-            override fun iterator(): Iterator<Map.Entry<String, String>> = object : Iterator<Map.Entry<String, String>> {
-                private var next = 0
-
-                override fun hasNext(): Boolean = next < this@PackedNames.size
-
-                override fun next(): Map.Entry<String, String> {
-                    if (!hasNext()) throw NoSuchElementException()
-                    val i = next++
-                    return java.util.AbstractMap.SimpleImmutableEntry(
-                        keyText.substring(keyStart[i], keyStart[i + 1]),
-                        valueText.substring(valueStart[i], valueStart[i + 1]),
-                    )
-                }
+        get() {
+            val table = table.get()
+            return (0 until size).mapTo(LinkedHashSet(size * 2)) { i ->
+                java.util.AbstractMap.SimpleImmutableEntry(table.emoji[i], table.names[i])
             }
         }
 
-    /** [key]'s slot, or -1. */
-    private fun slot(key: String): Int {
-        var low = 0
-        var high = size - 1
-        while (low <= high) {
-            val mid = (low + high) ushr 1
-            val cmp = compareKey(mid, key)
-            when {
-                cmp < 0 -> low = mid + 1
-                cmp > 0 -> high = mid - 1
-                else -> return mid
-            }
-        }
-        return -1
+    /** By what is stored when both are, so comparing two keyboard states decodes nothing. */
+    override fun equals(other: Any?): Boolean = when {
+        other === this -> true
+        other is PackedNames -> table.sameAs(other.table)
+        else -> super.equals(other)
     }
 
-    /** Key [i] against [other], as [String.compareTo] would order them. */
-    private fun compareKey(i: Int, other: String): Int {
-        val from = keyStart[i]
-        val len = keyStart[i + 1] - from
-        val n = minOf(len, other.length)
-        for (k in 0 until n) {
-            val a = keyText[from + k]
-            val b = other[k]
-            if (a != b) return a - b
-        }
-        return len - other.length
-    }
+    override fun hashCode(): Int = super.hashCode()
 
     companion object {
         fun of(names: Map<String, String>): PackedNames {
-            val keys = names.keys.sorted()
-            val keyText = StringBuilder()
-            val valueText = StringBuilder()
-            val keyStart = IntArray(keys.size + 1)
-            val valueStart = IntArray(keys.size + 1)
-            for ((i, key) in keys.withIndex()) {
-                keyStart[i] = keyText.length
-                valueStart[i] = valueText.length
-                keyText.append(key)
-                valueText.append(names.getValue(key))
-            }
-            keyStart[keys.size] = keyText.length
-            valueStart[keys.size] = valueText.length
-            return PackedNames(keyText.toString(), keyStart, valueText.toString(), valueStart)
+            val emoji = PackedStrings.ofSorted(names.keys)
+            val table = Table(emoji, PackedStrings.of(emoji.toList().map { names[it].orEmpty() }))
+            return PackedNames(emoji.size, StoredTable(write = table::writeTo, read = Table::readFrom))
         }
     }
 }

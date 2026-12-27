@@ -1,10 +1,14 @@
 package com.wasimaster.wmkeyboard.core.dictionaries
 
+import com.wasimaster.wmkeyboard.core.prediction.MappedTrie
 import com.wasimaster.wmkeyboard.core.prediction.PackedTrie
+import com.wasimaster.wmkeyboard.core.prediction.PackedTrieCodec
 import com.wasimaster.wmkeyboard.core.prediction.SecondaryDictionary
 import com.wasimaster.wmkeyboard.core.prediction.SuggestionEngine
 import com.wasimaster.wmkeyboard.core.prediction.UserLexicon
+import com.wasimaster.wmkeyboard.core.prediction.WordKey
 import com.wasimaster.wmkeyboard.core.transliteration.BengaliPhoneticIndex
+import java.io.File
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -280,6 +284,24 @@ class DictionaryCapitalsTest {
         engine.dictionaryCapitalsEnabled = false
         assertNull(engine.shouldAutocorrect("monday"))
     }
+
+    /** They are packed into a file at the first start, and mapped from it after that. */
+    @Test fun theBundledCapitalsSpellTheSameFromAFile() {
+        val text = File("src/main/assets/dictionaries/en_caps.txt")
+        val heap = text.bufferedReader().useLines(DictionaryCapitals::ofSpellings)!!
+        val file = File.createTempFile("en_caps", ".wmdict").apply { deleteOnExit() }
+        file.outputStream().use { PackedTrieCodec.write(heap, it) }
+        val mapped = MappedTrie.open(file)!!
+        assertEquals(heap.wordCount, mapped.wordCount)
+        for (line in text.readLines()) {
+            val key = WordKey.of(line.trim())
+            if (key.isEmpty() || key.startsWith("#")) continue
+            for (word in listOf(key, key + "q", key.dropLast(1))) {
+                assertEquals(word, DictionaryCapitals.spelling(heap, word), DictionaryCapitals.spelling(mapped, word))
+            }
+        }
+    }
+
     private fun english(lexicon: UserLexicon = UserLexicon(null)): SuggestionEngine {
         val list = PackedTrie.of(listOf("i" to 100, "will" to 100, "the" to 100))
         val shipped = DictionaryCapitals.ofSpellings(sequenceOf("I", "I'm"))!!

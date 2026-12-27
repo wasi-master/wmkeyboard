@@ -2709,6 +2709,23 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.DeviceDefault.Light" />
 
+        <!-- androidx's EmojiCompat is taken out of every start. Nothing here
+             uses it, yet once a screen of the app had been opened it fetched
+             Google's emoji font from Play services, kept an index of it for
+             the life of the process, the keyboard's included, and went
+             through every text Compose drew. The other initializers of this
+             provider, ProcessLifecycleInitializer among them, stay. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
         <!-- Serves copied clipboard images to target apps via commitContent. -->
         <provider
             android:name="androidx.core.content.FileProvider"

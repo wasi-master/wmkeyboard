@@ -97,7 +97,9 @@ object EmojiDefaultFace {
     /** Parent → children, built once per catalog list (identity-cached). */
     fun children(catalog: List<EmojiEntry>): Map<String, List<String>> {
         cache?.let { (list, map) -> if (list.get() === catalog) return map }
-        val map = catalog
+        // Read once and kept here, so a default gender does not make the
+        // keyboard's packed catalog keep all its entries while typing.
+        val map = (if (catalog is PackedEmojiCatalog) catalog.decoded() else catalog)
             .mapNotNull { entry -> entry.parent?.let { it to entry.emoji } }
             .groupBy({ it.first }, { it.second })
         cache = java.lang.ref.WeakReference(catalog) to map
@@ -106,8 +108,8 @@ object EmojiDefaultFace {
 
     /**
      * The catalog the map was built from, weakly: after a keyword pack
-     * download the keyboard swaps in a new catalog, and the old one, about
-     * 1 MB with its keywords, should not stay alive here in the meantime.
+     * download the keyboard swaps in a new catalog, and the old one should
+     * not stay alive here in the meantime.
      */
     @Volatile
     private var cache: Pair<java.lang.ref.WeakReference<List<EmojiEntry>>, Map<String, List<String>>>? = null

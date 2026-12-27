@@ -399,14 +399,16 @@ class GlideShapeStore(private val storageFile: File?) {
         legacyFile?.takeIf { it.exists() }?.delete()
     }
 
-    /** Everything stored, copied, as the files carry it. Under the lock. */
+    /** Everything stored, as the files carry it, in maps of its own. Under the lock. */
     private fun image(): GlideShapeImage = GlideShapeImage(
         tick,
         layouts.entries.associate { (layoutKey, words) ->
             layoutKey to words.entries.associate { (word, entry) ->
                 word to GlideShapeWord(
                     entry.tick,
-                    entry.shapes.map { GlideShapeRecord(it.points.copyOf(), it.accepted, it.rejected) },
+                    // The points themselves are shared, as [publish] shares them:
+                    // no stored array is ever written again.
+                    entry.shapes.map { GlideShapeRecord(it.points, it.accepted, it.rejected) },
                 )
             }
         },

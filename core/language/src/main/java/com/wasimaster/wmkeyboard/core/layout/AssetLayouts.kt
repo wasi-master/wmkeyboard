@@ -1,6 +1,8 @@
 package com.wasimaster.wmkeyboard.core.layout
 
 import android.content.res.AssetManager
+import java.io.FileInputStream
+import java.nio.channels.FileChannel
 
 /**
  * The long tail of language layouts, shipped as JSON assets rather than Kotlin
@@ -1117,7 +1119,7 @@ object AssetLayouts {
     )
 
     @Volatile private var assets: AssetManager? = null
-    @Volatile private var lines = LayoutIndex(ByteArray(0))
+    @Volatile private var lines = LayoutIndex.EMPTY
     @Volatile private var loaded = false
 
     /** A parsed layout and what holding on to it is estimated to cost. */
@@ -1193,8 +1195,11 @@ object AssetLayouts {
     /** Whether [id] names a shipped asset layout. No parse. */
     fun isShipped(id: String): Boolean = lines.find(id) >= 0
 
-    /** Where [id] sits in [index], or -1 when no shipped asset layout has that id. No parse. */
-    fun positionOf(id: String): Int = lines.positionOf(id)
+    /**
+     * A number that grows in the order of [index], for putting layouts in it,
+     * or -1 when no shipped asset layout has that id. No parse.
+     */
+    fun rankOf(id: String): Int = lines.find(id)
 
     /** [id]'s index entry, when the index was read and names it. No parse. */
     fun entry(id: String): Entry? = lines.entry(id)?.takeIf { it.name.isNotEmpty() }
@@ -1300,7 +1305,7 @@ object AssetLayouts {
     }
 
     /**
-     * Reads the index of the shipped layouts. Idempotent and cheap — one small
+     * Maps the index of the shipped layouts. Idempotent and cheap — one small
      * asset — but still I/O, so call it off the main thread. Falls back to
      * listing the folder when the index is missing (a build that skipped the
      * generator), in which case names come from the files as they are parsed.
@@ -1312,17 +1317,28 @@ object AssetLayouts {
         // The typing-rule sets the layouts name: one folder listing, the
         // files themselves read when a layout first asks for one.
         SequenceRuleSets.load(assets)
-        lines = runCatching { LayoutIndex(assets.open(INDEX).use { it.readBytes() }) }.getOrNull()
+        lines = mapIndex(assets)
+            // Compressed, in an APK somebody packed again, or a folder of
+            // assets in a test: read whole, and held on the heap.
+            ?: runCatching { LayoutIndex.of(assets.open(INDEX).use { it.readBytes() }.decodeToString()) }.getOrNull()
             // The folder's names in the index's own form, a line each with
             // the name and the language left empty.
             ?: runCatching { assets.list(DIR)?.asList() }.getOrNull().orEmpty()
                 .filter { it.endsWith(SUFFIX) }
-                .sorted()
                 .joinToString("") { "$ID_PREFIX${it.removeSuffix(SUFFIX)}\t\t\n" }
-                .let { LayoutIndex(it.encodeToByteArray()) }
+                .let(LayoutIndex::of)
         generation++
         loaded = true
     }
+
+    /** The index where it lies in the APK, which stores it uncompressed; null when it cannot be mapped. */
+    private fun mapIndex(assets: AssetManager): LayoutIndex? = runCatching {
+        assets.openFd(INDEX).use { fd ->
+            FileInputStream(fd.fileDescriptor).use { file ->
+                LayoutIndex.ofBuilt(file.channel.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.declaredLength))
+            }
+        }
+    }.getOrNull()
 
     /** Every file under `assets/layouts` is this prefix plus its file stem. */
     const val ID_PREFIX = "asset_"

@@ -1,63 +1,51 @@
 package com.wasimaster.wmkeyboard.core.layout
 
+import java.nio.ByteBuffer
+import java.util.TreeMap
+
 /**
  * The shipped layouts' index as the build writes it (see
  * `generateLayoutIndex`), searched where it lies: [bytes] is the file itself,
- * and an [AssetLayouts.Entry] is read out of its line when one is asked for.
+ * mapped out of the APK, and an [AssetLayouts.Entry] is read out of its line
+ * when one is asked for.
  *
  * One entry per layout, held for the life of the process, was 580 KB of small
  * strings over 4,125 layouts, in the keyboard's process, which looks up the
- * handful that are switched on. The file and one number a line are 235 KB, and
- * a lookup is twelve comparisons over them, with nothing read from storage, so
- * it is safe on the main thread.
+ * handful that are switched on. The file on the heap with a number a line was
+ * still 235 KB of that process's own memory. Mapped, it is file pages the
+ * kernel can drop, of which a lookup touches a few: a dozen comparisons, each
+ * at the start of a line. A page that is not in memory costs one small read
+ * from storage, which the main thread may meet; nothing else here does.
  *
  * A line is tab-separated: id, name, language, Keyman keyboard, its version,
- * and `1` for a desktop grid. One with fewer than three fields or no id is
- * skipped. The ids are plain ASCII (they are asset file names), which is what
- * lets one be compared with a String byte by byte; the names are UTF-8.
+ * and `1` for a desktop grid. The ids are plain ASCII (they are asset file
+ * names), which is what lets one be compared with a String byte by byte; the
+ * names are UTF-8. The lines are in the order of their ids, each id once,
+ * which is what the search stands on: the build writes them so, and [of] puts
+ * any other text into that form.
+ *
+ * Reads are absolute, so one instance is safe to share across threads.
  */
-internal class LayoutIndex(private val bytes: ByteArray) {
+internal class LayoutIndex private constructor(private val bytes: ByteBuffer) {
+
+    private val length = bytes.limit()
 
     /**
-     * Where each line starts, in the order of the lines' ids.
-     *
-     * Sorted here rather than trusted to the file's order, which is by file
-     * name and not quite the same (`a-b.wmlayout.json` sorts before
-     * `a.wmlayout.json`). Nearly the same, though, so an insertion sort moves
-     * almost nothing. A repeated id keeps its last line; the build writes each
-     * id once.
+     * Where [id]'s line starts, in bytes, or -1 when the index does not list
+     * it. It grows in the order of [entries], so it ranks two layouts too.
      */
-    private val starts: IntArray
-
-    init {
-        var sorted = IntArray(bytes.count { it == NEWLINE } + 1)
-        var count = 0
-        forEachLine { line ->
-            var at = count
-            while (at > 0 && compareIds(sorted[at - 1], line) > 0) at--
-            if (at > 0 && compareIds(sorted[at - 1], line) == 0) {
-                sorted[at - 1] = line
-            } else {
-                sorted.copyInto(sorted, at + 1, at, count)
-                sorted[at] = line
-                count++
-            }
-        }
-        if (count != sorted.size) sorted = sorted.copyOf(count)
-        starts = sorted
-    }
-
-    /** Where [id]'s line starts, or -1 when the index does not list it. */
     fun find(id: String): Int {
+        // Both are always the start of a line, or the end of the file.
         var low = 0
-        var high = starts.size - 1
-        while (low <= high) {
-            val mid = (low + high) ushr 1
-            val cmp = compareId(starts[mid], id)
+        var high = length
+        while (low < high) {
+            var line = (low + high) ushr 1
+            while (line > low && bytes[line - 1] != NEWLINE) line--
+            val cmp = compareId(line, id)
             when {
-                cmp < 0 -> low = mid + 1
-                cmp > 0 -> high = mid - 1
-                else -> return starts[mid]
+                cmp < 0 -> low = endOf(line) + 1
+                cmp > 0 -> high = line
+                else -> return line
             }
         }
         return -1
@@ -66,38 +54,27 @@ internal class LayoutIndex(private val bytes: ByteArray) {
     /** [id]'s entry, named or not; null when the index does not list it. */
     fun entry(id: String): AssetLayouts.Entry? = find(id).takeIf { it >= 0 }?.let(::entryAt)
 
-    /** How many layouts the file lists before [id]'s, or -1 when it does not list [id]. */
-    fun positionOf(id: String): Int {
-        val line = find(id)
-        return if (line < 0) -1 else starts.count { it < line }
+    /** Every line's entry, in file order. */
+    fun entries(): List<AssetLayouts.Entry> = buildList {
+        var line = 0
+        while (line < length) {
+            add(entryAt(line))
+            line = endOf(line) + 1
+        }
     }
 
-    /** Every line's entry, in file order. */
-    fun entries(): List<AssetLayouts.Entry> = buildList(starts.size) { forEachLine { add(entryAt(it)) } }
-
     private fun entryAt(line: Int): AssetLayouts.Entry {
-        val parts = String(bytes, line, endOf(line) - line, Charsets.UTF_8).split('\t')
+        val text = ByteArray(endOf(line) - line) { bytes[line + it] }
+        val parts = text.decodeToString().split('\t')
         val keyman = parts.getOrNull(3)?.takeIf { it.isNotEmpty() }
             ?.let { KeymanBinding(it, parts.getOrNull(4).orEmpty()) }
         return AssetLayouts.Entry(parts[0], parts[1], parts[2], keyman, desktop = parts.getOrNull(5) == "1")
     }
 
-    /** Hands [action] the start of each usable line, in file order. */
-    private inline fun forEachLine(action: (Int) -> Unit) {
-        var line = 0
-        while (line < bytes.size) {
-            val end = endOf(line)
-            var tabs = 0
-            for (i in line until end) if (bytes[i] == TAB) tabs++
-            if (tabs >= 2 && bytes[line] != TAB) action(line)
-            line = end + 1
-        }
-    }
-
     /** The newline that ends the line starting at [line], or the end of the file. */
     private fun endOf(line: Int): Int {
         var end = line
-        while (end < bytes.size && bytes[end] != NEWLINE) end++
+        while (end < length && bytes[end] != NEWLINE) end++
         return end
     }
 
@@ -114,16 +91,32 @@ internal class LayoutIndex(private val bytes: ByteArray) {
         }
     }
 
-    /** The ids of two lines, in the same order as [compareId]. */
-    private fun compareIds(a: Int, b: Int): Int {
-        var i = 0
-        // A tab sorts before every character an id has, so a shorter id comes first.
-        while (bytes[a + i] == bytes[b + i] && bytes[a + i] != TAB) i++
-        return bytes[a + i] - bytes[b + i]
-    }
+    companion object {
+        private const val TAB = '\t'.code.toByte()
+        private const val NEWLINE = '\n'.code.toByte()
 
-    private companion object {
-        const val TAB = '\t'.code.toByte()
-        const val NEWLINE = '\n'.code.toByte()
+        val EMPTY = LayoutIndex(ByteBuffer.allocate(0))
+
+        /**
+         * The build's own file, taken at its word that it is in order. The APK
+         * that carries it carries this class, so the two cannot disagree, and
+         * checking would read in the very pages a lookup leaves alone.
+         */
+        fun ofBuilt(file: ByteBuffer): LayoutIndex = LayoutIndex(file)
+
+        /**
+         * [text]'s lines, in any order, on the heap: for a build whose index
+         * cannot be mapped, or that has none. A line with fewer than three
+         * fields or no id is skipped, and a repeated id keeps its last line.
+         */
+        fun of(text: String): LayoutIndex {
+            val byId = TreeMap<String, String>()
+            for (line in text.split('\n')) {
+                val tab = line.indexOf('\t')
+                if (tab > 0 && line.indexOf('\t', tab + 1) >= 0) byId[line.substring(0, tab)] = line
+            }
+            val sorted = buildString { for (line in byId.values) append(line).append('\n') }
+            return LayoutIndex(ByteBuffer.wrap(sorted.encodeToByteArray()))
+        }
     }
 }

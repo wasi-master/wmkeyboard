@@ -34,8 +34,8 @@ INT = re.compile(r"^[+-]?\d+$")
 
 
 def calls(source):
-    """Every entry(...) / aosp(...) call in the entries list, as (kind, args)."""
-    start = source.index("val entries: List<DictionaryEntry> = listOf(")
+    """Every entry(...) / aosp(...) call in the entries lists, as (kind, args)."""
+    start = source.index("fun countedLists(): List<DictionaryEntry> = listOf(")
     for m in re.finditer(r"\b(entry|aosp)\(", source[start:]):
         i = start + m.end()
         depth, j = 1, i

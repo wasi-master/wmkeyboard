@@ -17,19 +17,15 @@ import java.io.InputStream
  * of Discord/Slack spellings gemoji lacks.
  */
 class EmojiShortcodes private constructor(
-    /** Shortcodes in sorted order, so a lookup or a prefix is one binary search away. */
-    private val codes: Array<String>,
-    /** The emoji of `codes[i]`, one string per distinct emoji. */
-    private val emoji: Array<String>,
+    /** Every shortcode, with its emoji's place in [faces]. */
+    private val codes: PackedWords,
+    private val faces: PackedStrings,
 ) {
 
-    val isEmpty: Boolean get() = codes.isEmpty()
+    val isEmpty: Boolean get() = codes.size == 0
 
     /** The emoji for an exact shortcode, with or without its colons. */
-    fun exact(code: String): String? {
-        val i = codes.binarySearch(normalize(code))
-        return if (i < 0) null else emoji[i]
-    }
+    fun exact(code: String): String? = codes.find(normalize(code))?.let { faces[it[0]] }
 
     /**
      * Emoji whose shortcode starts with [code], shortest name first — typing
@@ -38,10 +34,11 @@ class EmojiShortcodes private constructor(
      */
     fun prefix(code: String, limit: Int): List<String> {
         if (limit <= 0) return emptyList()
-        return slots(normalize(code))
-            .map { emoji[it] }
+        return matches(normalize(code))
+            .map { it.face }
             .distinct()
             .take(limit)
+            .map { faces[it] }
     }
 
     /**
@@ -53,26 +50,21 @@ class EmojiShortcodes private constructor(
      * search can answer, where the keyword index alone has never heard of it.
      */
     fun namesWithPrefix(prefix: String, limit: Int): List<String> =
-        if (limit <= 0) emptyList() else slots(normalize(prefix)).take(limit).map { codes[it] }
+        if (limit <= 0) emptyList() else matches(normalize(prefix)).take(limit).map { it.code }
 
-    /** The slot of every code starting with [query], shortest first. */
-    private fun slots(query: String): List<Int> {
+    private class Match(val code: String, val face: Int)
+
+    /** Every code starting with [query], shortest first. */
+    private fun matches(query: String): List<Match> {
         if (query.isEmpty()) return emptyList()
-        // binarySearch returns the insertion point (negated, minus one) for a
-        // miss; either way that index is the first code >= the query.
-        val found = codes.binarySearch(query)
-        var i = if (found >= 0) found else -(found + 1)
-        val matches = ArrayList<Int>()
-        while (i < codes.size && codes[i].startsWith(query)) {
-            matches.add(i)
-            i++
-        }
-        return matches.sortedWith(compareBy({ codes[it].length }, { codes[it] }))
+        val found = ArrayList<Match>()
+        codes.forEachWithPrefix(query) { code, filed -> found.add(Match(code, filed[0])) }
+        return found.sortedWith(compareBy({ it.code.length }, { it.code }))
     }
 
     companion object {
 
-        val EMPTY = EmojiShortcodes(emptyArray(), emptyArray())
+        val EMPTY = EmojiShortcodes(PackedWords.EMPTY, PackedStrings.EMPTY)
 
         /**
          * Trims the colons people type around a shortcode and lowercases it,
@@ -85,14 +77,12 @@ class EmojiShortcodes private constructor(
          * Format: `shortcode<TAB>emoji`, one per line, `# ` comments. A code
          * listed twice keeps its last row.
          *
-         * Two sorted arrays rather than a map beside a sorted list: the
-         * suggester and the inline search hold this all along, and the
-         * 1,936 codes came to 280 KB that way against 205 KB (measured on a
-         * desktop JVM, 2026-11-26).
+         * Packed (see [PackedWords]): the suggester and the inline search
+         * hold this all along.
          */
         fun load(stream: InputStream): EmojiShortcodes {
-            val byCode = HashMap<String, String>()
-            val faces = HashMap<String, String>()
+            val byCode = HashMap<String, IntArray>()
+            val faces = StringNumbers()
             stream.bufferedReader().useLines { lines ->
                 for (line in lines) {
                     if (line.isBlank() || line.startsWith("# ")) continue
@@ -100,11 +90,10 @@ class EmojiShortcodes private constructor(
                     if (tab <= 0) continue
                     val code = line.substring(0, tab).trim().lowercase()
                     val emoji = line.substring(tab + 1).trim()
-                    if (code.isNotEmpty() && emoji.isNotEmpty()) byCode[code] = faces.getOrPut(emoji) { emoji }
+                    if (code.isNotEmpty() && emoji.isNotEmpty()) byCode[code] = intArrayOf(faces.of(emoji))
                 }
             }
-            val codes = byCode.keys.toTypedArray().also { it.sort() }
-            return EmojiShortcodes(codes, Array(codes.size) { byCode.getValue(codes[it]) })
+            return EmojiShortcodes(PackedWords.of(byCode), PackedStrings.of(faces.list))
         }
     }
 }

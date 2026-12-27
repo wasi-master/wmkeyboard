@@ -581,6 +581,12 @@ android {
     }
 
     androidResources {
+        // Stored as they are, so they can be read where they lie in the APK:
+        // file pages the kernel can drop and read again, instead of a copy on
+        // the heap for as long as the process lives. The layouts' index is
+        // looked up in place (AssetLayouts), and the settings app's fonts are
+        // mapped by the platform, which copies a compressed one out whole.
+        noCompress += listOf("layouts-index.tsv", "ttf")
         // AGP's default pattern, plus the Keyman grids when they are a download.
         if (keymanLayoutPack) {
             ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:!kmn_*"
@@ -694,8 +700,9 @@ val compileBundledDictionaries =
         toolClasspath.from(dictc)
     }
 
-// Writes assets/layouts-index.tsv: one line per shipped JSON layout, in file
-// order — `id<TAB>name<TAB>langId<TAB>keymanId<TAB>keymanVersion<TAB>desktop`. The keyboard
+// Writes assets/layouts-index.tsv: one line per shipped JSON layout, in the
+// order of their ids, which LayoutIndex searches the file by:
+// `id<TAB>name<TAB>langId<TAB>keymanId<TAB>keymanVersion<TAB>desktop`. The keyboard
 // reads this instead of the layouts themselves (see AssetLayouts): there are
 // over fifteen hundred of them and a user has a handful on, so parsing the rest
 // at every process start only filled the heap and held up the first settings
@@ -718,7 +725,9 @@ abstract class GenerateLayoutIndexTask : DefaultTask() {
         val suffix = ".wmlayout.json"
         val slurper = groovy.json.JsonSlurper()
         val lines = layoutsDir.get().asFile.listFiles { f -> f.name.endsWith(suffix) }.orEmpty()
-            .sortedBy { it.name }
+            // By id and not by file name: `a-b.wmlayout.json` sorts before
+            // `a.wmlayout.json`, and `asset_a-b` after `asset_a`.
+            .sortedBy { it.name.removeSuffix(suffix) }
             .map { file ->
                 @Suppress("UNCHECKED_CAST")
                 val root = slurper.parse(file) as Map<String, Any?>
@@ -726,6 +735,8 @@ abstract class GenerateLayoutIndexTask : DefaultTask() {
                 val layout = root["layout"] as Map<String, Any?>
                 val id = "asset_" + file.name.removeSuffix(suffix)
                 check(layout["id"] == id) { "${file.name}: id ${layout["id"]} does not match its file name" }
+                // Compared byte by byte with a String on the phone.
+                check(id.all { it.code in 0x21..0x7E }) { "${file.name}: an id is plain ASCII" }
                 fun clean(value: Any?) = (value as? String).orEmpty().replace('\t', ' ').replace('\n', ' ')
                 @Suppress("UNCHECKED_CAST")
                 val keyman = layout["keyman"] as? Map<String, Any?>

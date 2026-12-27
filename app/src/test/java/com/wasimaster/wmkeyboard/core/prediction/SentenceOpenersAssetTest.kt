@@ -34,6 +34,18 @@ class SentenceOpenersAssetTest {
     }
 
     @Test
+    fun aLanguagesOpenersAreItsRowsInOrder() {
+        val rows = File("src/main/assets/dictionaries/openers.tsv").readLines()
+            .filter { it.isNotBlank() && !it.startsWith("#") }
+            .map { it.split('\t') }
+            .groupBy({ it[0] }, { it[1] })
+        assertEquals(rows.keys, openers.languages)
+        // Twice over, so the one remembered language is left and come back to.
+        repeat(2) { for ((language, words) in rows) assertEquals(language, words, openers[language]) }
+        assertTrue(openers["en"].isEmpty())
+    }
+
+    @Test
     fun anEmptyFrenchFieldOffersFrenchOpeners() {
         val strip = engine("fr").suggest("", previousWord = WordContext.SENTENCE_START, limit = 3)
         assertEquals(listOf("Je", "Il", "Elle"), strip)
@@ -53,12 +65,12 @@ class SentenceOpenersAssetTest {
     @Test
     fun theAssetCoversTheBigLanguagesAndNoTatoebaNames() {
         for (language in listOf("fr", "de", "es", "pt", "it", "tr", "ru", "pl", "nl", "bn", "hi", "ar")) {
-            assertTrue("$language has no openers", openers[language].orEmpty().size >= 6)
+            assertTrue("$language has no openers", openers[language].size >= 6)
         }
-        assertFalse("en lives in en_bigrams.txt", "en" in openers)
+        assertFalse("en lives in en_bigrams.txt", "en" in openers.languages)
         val names = setOf("tom", "mary", "sami", "layla", "टॉम", "টম", "توم", "תום")
-        for ((language, words) in openers) {
-            for (word in words) assertFalse("$language: $word", word.lowercase() in names)
+        for (language in openers.languages) {
+            for (word in openers[language]) assertFalse("$language: $word", word.lowercase() in names)
         }
     }
 }
