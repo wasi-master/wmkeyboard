@@ -51,7 +51,7 @@ internal object SystemVoiceComponents {
         started = true
         val app = context.applicationContext
         scope.launch {
-            repository.settings
+            repository.sharedSettings
                 // Before the first unlock the store reads as the defaults,
                 // which would take WM Keyboard off a list the user put it on.
                 .filter { DirectBoot.isUserUnlocked(app) }

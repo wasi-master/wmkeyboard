@@ -21,7 +21,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.StoredTextField
 import com.wasimaster.wmkeyboard.app.findActivity
@@ -126,14 +126,15 @@ private fun HomeAssistantExtras(
     // Found on the LAN, while nothing is signed in: a tap fills the address in.
     if (!signedIn) {
         val found = remember { mutableStateOf<List<HaFound>>(emptyList()) }
-        DisposableEffect(Unit) {
+        // The search holds a multicast lock, so it ends with the app's window too.
+        LifecycleStartEffect(Unit) {
             val mdns = HaAndroidMdns(context)
             mdns.start { f ->
                 scope.launch {
                     found.value = (found.value.filterNot { it.uuid != null && it.uuid == f.uuid || it.host == f.host } + f).filterNot { it.isLandingPage }
                 }
             }
-            onDispose { mdns.stop() }
+            onStopOrDispose { mdns.stop() }
         }
         if (found.value.isNotEmpty()) {
             Text(stringResource(R.string.ha_find_title), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
@@ -333,7 +334,7 @@ private fun HueExtras(draft: ProviderCredential, onDraft: (ProviderCredential) -
     var result by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
     val found = remember { mutableStateOf<List<HueBridgeInfo>>(emptyList()) }
     if (!paired) {
-        DisposableEffect(Unit) {
+        LifecycleStartEffect(Unit) {
             val mdns = HueAndroidMdns(context)
             mdns.start { host ->
                 scope.launch {
@@ -343,7 +344,7 @@ private fun HueExtras(draft: ProviderCredential, onDraft: (ProviderCredential) -
                     if (found.value.none { it.id == info.id }) found.value = found.value + info
                 }
             }
-            onDispose { mdns.stop() }
+            onStopOrDispose { mdns.stop() }
         }
         Text(
             if (found.value.isEmpty()) stringResource(R.string.hue_find_searching) else stringResource(R.string.hue_find_title),

@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 import java.net.URL
-import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -52,7 +52,13 @@ object NetLog {
     /** A burst of requests is written this long after its first one. */
     private const val FLUSH_DELAY_MS = 2_000L
 
+    /** How long the writing thread waits for more before it ends. */
+    private const val WRITER_IDLE_S = 30L
+
     private const val MAX_ROUTE = 160
+
+    /** 30 minutes: only a very large download takes longer, and whoever asks counts those by themselves. */
+    internal const val MOVING_MAX_NS = 30L * 60 * 1_000_000_000
 
     /** Published from the settings (Keep a network log). */
     @Volatile
@@ -70,6 +76,22 @@ object NetLog {
     private val underWay = ArrayList<NetCall>()
     private val inFlightFlow = MutableStateFlow<List<NetCall>>(emptyList())
 
+    /** Every live request, with the log on or off, for [anyUnderWay]. Guarded by itself. */
+    private val moving = ArrayList<NetCall>()
+
+    /**
+     * Whether a request is under way, asked before the process ends itself.
+     * Unlike [inFlight], this one counts with the log switched off too. A
+     * request older than [MOVING_MAX_NS] does not count: one that was never
+     * ended would say yes for the life of the process.
+     */
+    val anyUnderWay: Boolean get() = anyUnderWay(System.nanoTime())
+
+    internal fun anyUnderWay(nowNanos: Long): Boolean = synchronized(moving) {
+        moving.removeAll { nowNanos - it.startNanos > MOVING_MAX_NS }
+        moving.isNotEmpty()
+    }
+
     /** Requests under way right now. Drives the screen's live line and the keyboard dot. */
     val inFlight: StateFlow<List<NetCall>> = inFlightFlow.asStateFlow()
 
@@ -78,8 +100,12 @@ object NetLog {
     /** Bumps whenever the log changes, for screens to re-read it. */
     val version: StateFlow<Long> = versionFlow.asStateFlow()
 
-    private val writer = Executors.newSingleThreadScheduledExecutor { r ->
+    private val writer = ScheduledThreadPoolExecutor(1) { r ->
         Thread(r, "netlog-writer").apply { isDaemon = true }
+    }.apply {
+        // The thread ends between bursts rather than waiting out the process.
+        setKeepAliveTime(WRITER_IDLE_S, TimeUnit.SECONDS)
+        allowCoreThreadTimeOut(true)
     }
     private val flushQueued = AtomicBoolean(false)
 
@@ -102,8 +128,7 @@ object NetLog {
         InternetPermission.attach(app)
         if (DirectBoot.isUserUnlocked(app)) {
             // Off the main thread: this runs on every process start, the
-            // keyboard's included, and the rows file can be a few hundred KB.
-            // Anything recorded before it lands is replayed on top.
+            // keyboard's included, and it reads files. Anything recorded before it lands is replayed on top.
             writer.execute { attachFiles(app) }
             return
         }
@@ -127,7 +152,7 @@ object NetLog {
     private fun attachFiles(context: Context) {
         val dir = File(context.filesDir, DIR)
         store.attachFiles(File(dir, ROWS_FILE), File(dir, DAYS_FILE))
-        scheduleFlush()
+        if (store.unsaved) scheduleFlush()
         changed()
     }
 
@@ -190,6 +215,10 @@ object NetLog {
             startNanos = System.nanoTime(),
             sink = ::finished,
         )
+        if (live) {
+            anyUnderWay(call.startNanos)
+            synchronized(moving) { moving.add(call) }
+        }
         if (enabled) call.accepted = true
         if (enabled && live) {
             synchronized(underWay) {
@@ -201,6 +230,7 @@ object NetLog {
     }
 
     private fun finished(call: NetCall) {
+        synchronized(moving) { moving.remove(call) }
         val (wasLive, nowIdle) = synchronized(underWay) {
             val removed = underWay.remove(call)
             if (removed) inFlightFlow.value = ArrayList(underWay)
@@ -220,6 +250,12 @@ object NetLog {
     var lastIdleAt: Long = 0L
         private set
 
+    /**
+     * The whole log at one moment, its rows oldest first. This and the three
+     * reads below go to the log's files, so not on the main thread.
+     */
+    fun read(): NetLogStore.Contents = store.read()
+
     /** Every row, newest first. */
     fun rows(): List<NetEntry> = store.rows().asReversed()
 
@@ -235,16 +271,19 @@ object NetLog {
     /** When the log started or was last cleared. */
     val since: Long get() = store.since
 
-    /** Empties the log. Hand the result to [restore] to undo. */
+    /** Empties the log. Hand the result to [restore] to undo. Reads the files for it: not on the main thread. */
     fun clear(): NetLogStore.Cleared = store.clear().also {
         scheduleFlush()
         changed()
     }
 
+    /** Puts back what [clear] took, on the log's own thread; [version] ticks once it is there. */
     fun restore(cleared: NetLogStore.Cleared) {
-        store.restore(cleared)
-        scheduleFlush()
-        changed()
+        writer.execute {
+            store.restore(cleared)
+            scheduleFlush()
+            changed()
+        }
     }
 
     /** Writes now rather than on the timer, for a caller about to lose the process. */

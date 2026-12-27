@@ -242,7 +242,12 @@ internal fun DictionariesGroup(
         // model) shared by every language that has one, or an imported one.
         if (modelEntries.isNotEmpty() || modelImported) {
             item {
-                ContextModelRow(langId = langId, entries = modelEntries, status = modelStatus)
+                ContextModelRow(
+                    langId = langId,
+                    entries = modelEntries,
+                    status = modelStatus,
+                    unused = settings.watch { it.powerSaving.lowMemory },
+                )
             }
         }
         // For a phone that cannot download: the same files, as one language
@@ -711,13 +716,16 @@ private fun variantLabel(variant: ContextModelVariant): String = stringResource(
  * The language's context model: one download, or a choice of sizes when
  * the catalog lists more than one. The Download button opens the choice;
  * once a model is on disk, the overflow menu switches to the other size
- * (the file is replaced) or deletes it.
+ * (the file is replaced) or deletes it. [unused] is low memory mode, which
+ * opens no context model: the row says so and keeps its buttons, since the
+ * file is still the user's to fetch or delete.
  */
 @Composable
 private fun ContextModelRow(
     langId: String,
     entries: List<ContextModelEntry>,
     status: ContextModelDownloadManager.DownloadStatus,
+    unused: Boolean,
 ) {
     val filesDir = LocalContext.current.filesDir
     val standard = entries.firstOrNull()
@@ -756,7 +764,11 @@ private fun ContextModelRow(
     }
     DictionaryItemRow(
         title = stringResource(R.string.languages_context_model_title),
-        supporting = supporting,
+        supporting = if (unused) {
+            supporting + "\n" + stringResource(R.string.tooldetail_power_low_memory_row_off)
+        } else {
+            supporting
+        },
         checked = null,
         onChecked = {},
         error = status == ContextModelDownloadManager.DownloadStatus.Failed && !offline,

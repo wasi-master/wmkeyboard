@@ -42,7 +42,7 @@ internal object KeymanLayoutPackWatcher {
         started = true
         val app = context.applicationContext
         scope.launch {
-            repository.settings
+            repository.sharedSettings
                 .map { settings -> settings.enabledLayoutIds.any { it.startsWith(KeymanLayoutPack.LAYOUT_ID_PREFIX) } }
                 .distinctUntilChanged()
                 .collectLatest { needed ->

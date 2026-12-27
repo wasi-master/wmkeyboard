@@ -177,6 +177,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -364,15 +365,11 @@ class MainActivity : FragmentActivity() {
             AssetLayouts.load(applicationContext.assets)
             assetLayoutsReady.value = true
         }
-        // Modes added since this install was first seeded — the settings
-        // screen should list them even if the keyboard has not run yet.
-        lifecycleScope.launch { repository.seedNewDefaultModes() }
-        lifecycleScope.launch { repository.settleSensitiveClipDefault() }
-        // Plugin tiles made as custom buttons become tools of their own.
-        lifecycleScope.launch { repository.migratePluginTiles() }
-        // Custom buttons made before they were tools get their place (#1345),
-        // and the screens that name a button as a tool read it from here.
-        lifecycleScope.launch { repository.placeCustomButtonTools() }
+        // Modes added since this install was first seeded, and tools that were
+        // buttons before: the settings screens should list them even if the
+        // keyboard has not run yet.
+        lifecycleScope.launch { repository.settleOnStart() }
+        // The screens that name a button as a tool read it from here.
         lifecycleScope.launch {
             repository.settings.map { it.toolbox.customButtons }.distinctUntilChanged().collect {
                 com.wasimaster.wmkeyboard.ime.ui.CustomButtonFaces.buttons = it
@@ -3850,6 +3847,8 @@ internal fun imeSelected(context: Context): Boolean =
  * Watches whether this keyboard is enabled and selected. The IME picker is a
  * system dialog, so the activity never pauses or resumes when the user
  * switches keyboards — polling while visible is what keeps the answer honest.
+ * Only while visible: the process outlives the app's window by days, and the
+ * first tick on return reads the state at once.
  *
  * [onReady] fires once per transition into the ready state, so onboarding can
  * advance without the user tapping Next after returning from Settings, the way
@@ -3861,10 +3860,13 @@ internal fun rememberKeyboardSetup(
     onReady: (() -> Unit)? = null,
 ): KeyboardSetupState {
     var refresh by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            refresh++
-            delay(1000)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                refresh++
+                delay(1000)
+            }
         }
     }
     val state = remember(refresh) {

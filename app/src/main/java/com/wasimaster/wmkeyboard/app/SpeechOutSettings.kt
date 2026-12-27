@@ -210,7 +210,8 @@ internal fun SpeechVoicesGroup(settings: LiveSettings) {
     val languages = settings.watch { it.enabledLanguages }
     // One row per voice: two keyboards of one language share it.
     val rows = remember(languages) {
-        languages.mapNotNull { lang -> MmsVoices.forLanguage(context, lang.localeTag.ifEmpty { lang.id })?.let { lang to it } }
+        languages.zip(MmsVoices.forLanguages(context, languages.map { lang -> lang.localeTag.ifEmpty { lang.id } }))
+            .mapNotNull { (lang, voice) -> voice?.let { lang to it } }
             .distinctBy { it.second.code }
     }
     val missing = remember(languages, rows) {

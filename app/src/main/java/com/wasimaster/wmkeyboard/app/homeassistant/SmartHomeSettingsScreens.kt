@@ -15,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -27,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.BannerTone
 import com.wasimaster.wmkeyboard.app.ChoiceDetail
@@ -88,11 +88,12 @@ internal fun SmartHomeToolSettings(
         SmartHomeHub.attach(context)
         SmartHomeHub.apply(ha, homes)
     }
-    // The page is one of the reasons the connections may be up, so the banners are live.
-    DisposableEffect(Unit) {
+    // The page is one of the reasons the connections may be up, so the banners
+    // are live. Only while it is on screen, not for as long as the app is open.
+    LifecycleStartEffect(Unit) {
         SmartHomeHub.attach(context)
-        SmartHomeHub.hold(SmartHomeHub.Reason.SETTINGS)
-        onDispose { SmartHomeHub.release(SmartHomeHub.Reason.SETTINGS) }
+        SmartHomeHub.pageShown()
+        onStopOrDispose { SmartHomeHub.pageHidden() }
     }
     val on = ha.enabled
 
@@ -308,10 +309,10 @@ internal fun HaEntitiesScreen(repository: SettingsRepository, settings: LiveSett
         SmartHomeHub.attach(context)
         SmartHomeHub.apply(ha, homes)
     }
-    DisposableEffect(Unit) {
+    LifecycleStartEffect(Unit) {
         SmartHomeHub.attach(context)
-        SmartHomeHub.hold(SmartHomeHub.Reason.SETTINGS)
-        onDispose { SmartHomeHub.release(SmartHomeHub.Reason.SETTINGS) }
+        SmartHomeHub.pageShown()
+        onStopOrDispose { SmartHomeHub.pageHidden() }
     }
     val format = remember { HaStateFormat() }
     var query by remember { mutableStateOf("") }

@@ -11,10 +11,14 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.security.SecureRandom
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** A file or folder in a [RemoteFs], as its service reports it. */
 data class RemoteEntry(
@@ -228,16 +232,33 @@ object RemoteFiles {
 
     private class Slot {
         val lock = ReentrantLock()
+
+        /** Changed under [lock]; [armIdleClose] only looks whether there is one. */
+        @Volatile
         var fs: RemoteFs? = null
         var lastUse = 0L
     }
 
     private val slots = ConcurrentHashMap<String, Slot>()
-    private val closer = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "remote-files-idle").apply { isDaemon = true } }
+    private val idleScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val idleCloseArmed = AtomicBoolean()
 
-    init {
-        // A server keeps a connection open for us only so long; one left idle is let go.
-        closer.scheduleWithFixedDelay({ closeIdle() }, IDLE_MS, IDLE_MS / 2, TimeUnit.MILLISECONDS)
+    /**
+     * Has [closeIdle] look at the sessions after [waitMs], and again for as
+     * long as one is open: a server keeps a connection for us only so long, so
+     * one left idle is let go. Nothing is scheduled while none is open, which
+     * for most people is always.
+     */
+    private fun armIdleClose(waitMs: Long = IDLE_MS) {
+        if (!idleCloseArmed.compareAndSet(false, true)) return
+        idleScope.launch {
+            delay(waitMs)
+            closeIdle()
+            // Cleared before the look, so a session opened meanwhile is seen
+            // here or arms the next one itself.
+            idleCloseArmed.set(false)
+            if (slots.values.any { it.fs != null }) armIdleClose(IDLE_MS / 2)
+        }
     }
 
     private fun closeIdle() {
@@ -305,6 +326,7 @@ object RemoteFiles {
                         fs.pick(emptyMap())
                     }
                     slot.lastUse = System.currentTimeMillis()
+                    armIdleClose()
                     return result
                 } catch (failure: Throwable) {
                     drop(slot)

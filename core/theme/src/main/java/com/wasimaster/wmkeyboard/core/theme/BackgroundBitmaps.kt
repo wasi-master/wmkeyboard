@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import java.io.File
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -210,26 +211,41 @@ object BackgroundBitmapCache {
      * (`ALLOCATOR_DEFAULT`, a HARDWARE bitmap wherever the format allows it),
      * for a bitmap that is only ever drawn. A software bitmap is held twice
      * while the keyboard shows it: once in the heap, where this cache keeps it,
-     * and once as the texture the renderer uploads it to. A board photo is
-     * commonly 2016x1512 after sampling, 12.2 MB a copy. Nothing that takes
-     * [hardware] may read the pixels back or draw them on a software canvas:
-     * [FrostBake] and [blurredBy] do both, so the glass bake and the pre-31
-     * blur keep software decodes.
+     * and once as the texture the renderer uploads it to. A phone photo is
+     * commonly 1500 to 2000 pixels a side at the board's size, 7 to 13 MB a
+     * copy. Nothing that takes [hardware] may read the pixels back or draw
+     * them on a software canvas: [FrostBake] and [blurredBy] do both, so the
+     * glass bake and the pre-31 blur keep software decodes.
+     *
+     * The decoder only halves; the rest of the way to [decodeSizeFor] is a
+     * filtered step of its own. Asked for a third of a JPEG, or for any
+     * fraction of a PNG, the decoder skips pixels to get there, which shows as
+     * jagged detail.
      */
     private fun decodeSharp(path: String, key: Key, hardware: Boolean = false): Bitmap? {
+        // A blur baked on the CPU counts in the pixels of what it is given, so
+        // its source keeps the size it always had or the blur would look
+        // stronger. What it hands the glass is a quarter of that size anyway.
+        val fit = hardware || key.blurStep == 0
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             // ImageDecoder samples in one pass and applies the EXIF rotation,
             // which BitmapFactory.decodeFile does not — so a portrait photo
             // from some phones used to draw on its side.
-            ImageDecoder.decodeBitmap(ImageDecoder.createSource(File(path))) { decoder, info, _ ->
-                val sample = sampleSizeFor(info.size.width, info.size.height, key.targetW, key.targetH)
-                decoder.setTargetSize(
-                    max(1, info.size.width / sample),
-                    max(1, info.size.height / sample),
-                )
-                decoder.allocator = if (hardware) ImageDecoder.ALLOCATOR_DEFAULT else ImageDecoder.ALLOCATOR_SOFTWARE
+            var fitted: DecodeSize? = null
+            val decoded = ImageDecoder.decodeBitmap(ImageDecoder.createSource(File(path))) { decoder, info, _ ->
+                // Already the turned size for a photo with a rotation in it.
+                val width = info.size.width
+                val height = info.size.height
+                val sample = sampleSizeFor(width, height, key.targetW, key.targetH)
+                val sampled = DecodeSize(max(1, width / sample), max(1, height / sample))
+                val size = decodeSizeFor(width, height, key.targetW, key.targetH, fit)
+                fitted = size.takeIf { it != sampled }
+                decoder.setTargetSize(sampled.width, sampled.height)
+                // A picture still to be scaled is read by the CPU first.
+                decoder.allocator = if (hardware && size == sampled) ImageDecoder.ALLOCATOR_DEFAULT else ImageDecoder.ALLOCATOR_SOFTWARE
                 decoder.isMutableRequired = false
             }
+            fitted?.let { decoded.fittedTo(it, hardware) } ?: decoded
         } else {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(path, bounds)
@@ -237,9 +253,62 @@ object BackgroundBitmapCache {
             val options = BitmapFactory.Options().apply {
                 inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, key.targetW, key.targetH)
             }
-            BitmapFactory.decodeFile(path, options)
+            val sampled = BitmapFactory.decodeFile(path, options) ?: return null
+            // There is no sized decode here, only a second copy, so it has to be worth one.
+            val size = decodeSizeFor(sampled.width, sampled.height, key.targetW, key.targetH, fit)
+            if (sampled.width < size.width * LEGACY_SCALE_MARGIN) sampled else sampled.fittedTo(size, hardware = false)
         }
     }
+
+    /** This fresh decode at [size], itself let go; in graphics memory when [hardware]. */
+    private fun Bitmap.fittedTo(size: DecodeSize, hardware: Boolean): Bitmap {
+        val scaled = Bitmap.createScaledBitmap(this, size.width, size.height, true)
+        if (scaled !== this) recycle()
+        if (!hardware || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return scaled
+        val drawn = scaled.copy(Bitmap.Config.HARDWARE, false) ?: return scaled
+        scaled.recycle()
+        return drawn
+    }
+
+    /** A decoded picture's size in pixels. */
+    data class DecodeSize(val width: Int, val height: Int)
+
+    /**
+     * The size to keep a [width] x [height] picture at for a target: with
+     * [fit], the smallest one of the picture's own shape that still covers the
+     * target on both axes, never larger than the picture. [sampleSizeFor] only
+     * halves, so a 4032x3024 photo missing the target by a few rows stayed at
+     * all its 48.8 MB, where 2048x1536 draws the same.
+     *
+     * Plain halving is kept without [fit], for a small target (a key's texture
+     * or a decal, where there is nothing to save and pixel art would smear),
+     * and where fitting saves too little to filter the picture once more.
+     */
+    fun decodeSizeFor(width: Int, height: Int, targetW: Int, targetH: Int, fit: Boolean = true): DecodeSize {
+        val sample = sampleSizeFor(width, height, targetW, targetH)
+        val sampled = DecodeSize(max(1, width / sample), max(1, height / sample))
+        if (!fit || min(targetW, targetH) < FIT_MIN_TARGET_PX) return sampled
+        if (width <= targetW || height <= targetH) return sampled
+        val w = width.toLong()
+        val h = height.toLong()
+        // Whole numbers: the side that decides is the target exactly, the other is rounded up.
+        val fitted = if (targetW * h >= targetH * w) {
+            DecodeSize(targetW, ((h * targetW + w - 1) / w).toInt())
+        } else {
+            DecodeSize(((w * targetH + h - 1) / h).toInt(), targetH)
+        }
+        val saves = fitted.width.toLong() * fitted.height < sampled.width.toLong() * sampled.height * FIT_WORTH_SHARE
+        return if (saves) fitted else sampled
+    }
+
+    /** The shorter side a target needs before a picture is fitted to it: a board, not a key. */
+    private const val FIT_MIN_TARGET_PX = 512
+
+    /** The share of the halved picture's pixels a fitted one has to stay under. */
+    private const val FIT_WORTH_SHARE = 0.9
+
+    /** How much wider than needed a decode has to be, below API 28, to be scaled afterwards. */
+    private const val LEGACY_SCALE_MARGIN = 1.3f
 
     /**
      * The largest power-of-two sample that still leaves the image covering the

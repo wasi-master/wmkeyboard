@@ -788,6 +788,49 @@ class ClipboardStoreTest {
         assertEquals(2, store.items(now = 2000).size)
     }
 
+    // ---- a save the file already answers ----
+
+    @Test fun aSaveWithNothingNewLeavesTheFileAlone() {
+        val file = Files.createTempFile("history", ".json").toFile()
+        val store = ClipboardStore(file, expiryMillis = 0)
+        val clip = store.add("hello", now = 1000)!!
+        store.save()
+        fun writes(change: () -> Unit): Boolean {
+            file.setLastModified(1_000_000L)
+            change()
+            store.save()
+            return file.lastModified() != 1_000_000L
+        }
+        assertFalse(writes { })
+        assertFalse(writes { store.items(now = 2000) })
+        assertTrue(writes { store.setPinned(clip.id, true) })
+        assertTrue(writes { store.editText(clip.id, "hello there") })
+        assertTrue(writes { store.setName(clip.id, "greeting") })
+        assertTrue(writes { store.add("second", now = 3000) })
+        assertFalse(writes { })
+        assertTrue(writes { store.bump(clip.id) })
+        assertTrue(writes { store.remove(clip.id) })
+        // Straight after being read, too.
+        val again = ClipboardStore(file, expiryMillis = 0)
+        file.setLastModified(1_000_000L)
+        again.save()
+        assertEquals(1_000_000L, file.lastModified())
+    }
+
+    @Test fun aSaveThatFailedIsTriedAgain() {
+        val dir = Files.createTempDirectory("clips").toFile()
+        val file = File(dir, "history.json")
+        // The sibling the text is written to first cannot be opened.
+        val block = File(dir, "history.json.part").apply { mkdirs() }
+        val store = ClipboardStore(file, expiryMillis = 0)
+        store.add("hello", now = 1000)
+        store.save()
+        assertFalse(file.exists())
+        block.delete()
+        store.save()
+        assertEquals(listOf("hello"), reloaded(file).items(now = 3000).map { it.text })
+    }
+
     @Test fun aNewClipIsCutAtTheHardCapEvenWithNoLimitSet() {
         val store = ClipboardStore(null, maxTextChars = 0)
         val long = "a".repeat(ClipboardStore.HARD_MAX_TEXT_CHARS + 50)

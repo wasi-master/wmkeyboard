@@ -45,7 +45,7 @@ internal object TextActionsSelectionMenu {
         scope.launch {
             // A short name picked before these entries could follow it.
             AppName.follow(app)
-            repository.settings
+            repository.sharedSettings
                 // Before the first unlock the store reads as the defaults,
                 // which would put back an entry the user took out.
                 .filter { DirectBoot.isUserUnlocked(app) }

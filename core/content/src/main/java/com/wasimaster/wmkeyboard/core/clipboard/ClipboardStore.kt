@@ -540,6 +540,14 @@ class ClipboardStore(
      */
     private var secretOnClipboard: Long? = null
 
+    /**
+     * What the file holds, as far as this store knows: the clips it last read
+     * from it or wrote to it; null when it cannot tell. A clip is never changed
+     * in place, so comparing against this says whether there is anything to
+     * save, whichever of the many changes above made it.
+     */
+    private var onDisk: List<ClipItem>? = null
+
     /** Where [save] writes, so the encode and the write can run off the caller's thread. */
     private val snapshotFile = storageFile?.let(::SnapshotFile)
 
@@ -627,9 +635,11 @@ class ClipboardStore(
 
     /** Reads the file, then puts back [unsaved], the clips held in memory only. */
     private fun restore(unsaved: List<ClipItem> = emptyList()) {
+        onDisk = null
         storageFile?.takeIf { it.exists() }?.let { file ->
             runCatching {
                 val snapshot = json.decodeFromString<Snapshot>(file.readText())
+                onDisk = snapshot.items
                 items.addAll(
                     snapshot.items.filter {
                         when {
@@ -1219,16 +1229,24 @@ class ClipboardStore(
     fun search(query: String): List<ClipItem> = items().filter { it.matchesQuery(query) }
 
     /**
-     * Writes the history. The list is copied under the store's lock; the
-     * encoding — the whole history, every time, text and markup included —
-     * and the write happen outside it, so the caller can run this on any
-     * thread and the store stays usable meanwhile. Saves on different
-     * threads land in the order their copies were taken ([SnapshotFile]).
+     * Writes the history, unless the file holds it already. The list is copied
+     * under the store's lock; the encoding (the whole history, every time,
+     * text and markup included) and the write happen outside it, so the caller
+     * can run this on any thread and the store stays usable meanwhile. Saves on
+     * different threads land in the order their copies were taken ([SnapshotFile]).
      */
     fun save() {
         val file = snapshotFile ?: return
-        val (ticket, snapshot) = synchronized(this) { file.ticket() to Snapshot(persistedItems()) }
-        file.write(ticket) { json.encodeToString(snapshot) }
+        val (ticket, clips) = synchronized(this) {
+            val current = persistedItems()
+            if (current == onDisk) return
+            onDisk = current
+            file.ticket() to current
+        }
+        if (!file.write(ticket) { json.encodeToString(Snapshot(clips)) }) {
+            // Not there after all, so the next save tries again.
+            synchronized(this) { if (onDisk === clips) onDisk = null }
+        }
     }
 
     /**

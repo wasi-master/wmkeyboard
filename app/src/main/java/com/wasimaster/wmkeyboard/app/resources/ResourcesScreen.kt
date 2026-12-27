@@ -33,6 +33,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.SettingsGroup
 import com.wasimaster.wmkeyboard.app.WmRow
@@ -92,13 +95,20 @@ internal fun ResourcesScreen(
     var revision by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
 
-    LaunchedEffect(revision) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(revision, lifecycle) {
         var previous = sample
-        while (isActive) {
-            val next = withContext(Dispatchers.Default) { takeSample(context, previous) }
-            sample = next
-            previous = next
-            delay(SAMPLE_MS)
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            // Back from another app: a share worked out against a sample from
+            // before would be the average of the whole time away.
+            previous = previous?.takeIf { android.os.SystemClock.elapsedRealtime() - it.takenAtMs < STALE_SAMPLE_MS }
+            while (isActive) {
+                val before = previous
+                val next = withContext(Dispatchers.Default) { takeSample(context, before) }
+                sample = next
+                previous = next
+                delay(SAMPLE_MS)
+            }
         }
     }
     var caches by remember { mutableStateOf<List<ResourceProbe.Cache>?>(null) }
@@ -616,6 +626,7 @@ private suspend fun readBatteryEstimate(context: Context): BatteryReading {
 
 private const val BATTERY_PARTS_SHOWN = 4
 private const val SAMPLE_MS = 2_000L
+private const val STALE_SAMPLE_MS = 10_000L
 private const val UNLOAD_SETTLE_MS = 400L
 private const val POWER_SAVING_ROUTE = "tool/POWER_SAVING"
 

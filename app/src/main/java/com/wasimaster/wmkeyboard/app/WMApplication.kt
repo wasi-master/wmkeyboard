@@ -195,7 +195,7 @@ open class WMApplication : Application() {
         // driver compiled, before the keyboard can dictate. One small read.
         com.wasimaster.wmkeyboard.core.voice.whisper.WhisperCppGpu.attach(this)
         // Which GPU builds of llama.cpp and whisper.cpp this phone can take:
-        // the Vulkan version the system reports, one package-manager read.
+        // the Vulkan version the system reports, asked for when one is considered.
         com.wasimaster.wmkeyboard.core.util.PhoneGpu.attach(this)
         // ExecuTorch's QNN build needs the NPU runtime, which lives in
         // :core:intelligence; :core:voice gets it through these. Nothing runs

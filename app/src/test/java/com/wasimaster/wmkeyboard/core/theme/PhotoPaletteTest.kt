@@ -286,6 +286,41 @@ class PhotoPaletteTest {
     }
 
     @Test
+    fun `a photo is decoded no larger than the board needs`() {
+        fun size(w: Int, h: Int, tw: Int, th: Int, fit: Boolean = true) =
+            BackgroundBitmapCache.decodeSizeFor(w, h, tw, th, fit).let { it.width to it.height }
+        // Halving misses 1536 rows by 24, and kept all twelve megapixels.
+        assertEquals(2048 to 1536, size(4032, 3024, 1152, 1536))
+        // The same photo upright, and the same one on a board held sideways.
+        assertEquals(1152 to 1536, size(3024, 4032, 1152, 1536))
+        assertEquals(2432 to 1824, size(4032, 3024, 2432, 768))
+        // A blur baked in the picture's own pixels keeps the old size.
+        assertEquals(4032 to 3024, size(4032, 3024, 1152, 1536, fit = false))
+        // Halved already, and close: not filtered again for a tenth.
+        assertEquals(2016 to 1512, size(4032, 3024, 1152, 1472))
+        // Never enlarged, on either side.
+        assertEquals(800 to 400, size(800, 400, 1152, 1536))
+        assertEquals(6000 to 900, size(6000, 900, 1152, 1536))
+        // A key's texture is only ever halved.
+        assertEquals(300 to 300, size(300, 300, 256, 256))
+        assertEquals(1 to 1, size(0, 0, 1152, 1536))
+    }
+
+    @Test
+    fun `a fitted photo covers the board and keeps its shape`() {
+        val sides = listOf(640, 1081, 1512, 2249, 3024, 4000, 4032, 6120, 8160)
+        val targets = listOf(1152 to 1536, 1152 to 1408, 2432 to 768, 1536 to 1920, 896 to 512)
+        for (w in sides) for (h in sides) for ((tw, th) in targets) {
+            val case = "${w}x$h on ${tw}x$th"
+            val size = BackgroundBitmapCache.decodeSizeFor(w, h, tw, th)
+            assertTrue(case, size.width in 1..w && size.height in 1..h)
+            assertTrue(case, size.width >= minOf(w, tw) && size.height >= minOf(h, th))
+            // Within a pixel of the picture's own shape, so the crop shows the same part.
+            assertEquals(case, size.width.toDouble() * h / w, size.height.toDouble(), 1.0 + h.toDouble() / w)
+        }
+    }
+
+    @Test
     fun `target sizes are bucketed so small changes do not evict everything`() {
         // A font-scale nudge or a floating-resize drag moves the target by a
         // pixel or two; the decode should survive it.

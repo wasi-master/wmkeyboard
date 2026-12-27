@@ -4,6 +4,8 @@ import android.content.Context
 import com.wasimaster.wmkeyboard.core.settings.AutoBackupSettings
 import com.wasimaster.wmkeyboard.core.settings.BackupDestination
 import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.settings.SyncMode
+import com.wasimaster.wmkeyboard.core.settings.SyncSettings
 import com.wasimaster.wmkeyboard.core.settings.sink.ProfileCode
 import com.wasimaster.wmkeyboard.core.settings.sink.ProfileLink
 import com.wasimaster.wmkeyboard.core.settings.targets
@@ -59,7 +61,7 @@ object SyncWatcher {
         started = true
         val app = context.applicationContext
         scope.launch {
-            repository.settings
+            repository.sharedSettings
                 .map { it.autoBackup }
                 .distinctUntilChanged { a, b -> a.sync == b.sync && a.locations == b.locations }
                 .collect { SyncScheduler.sync(app, it) }
@@ -67,7 +69,7 @@ object SyncWatcher {
         scope.launch {
             // The background look for devices over KDE Connect (#308), while
             // it is switched on and one of them is ticked under Sync through.
-            combine(repository.settings, repository.phoneSyncBackground) { s, on ->
+            combine(repository.sharedSettings, repository.phoneSyncBackground) { s, on ->
                 NearbySyncScheduler.wanted(s.autoBackup, on)
             }
                 .distinctUntilChanged()
@@ -77,20 +79,25 @@ object SyncWatcher {
             // The fingerprint reads the credential-protected store, which is not
             // there before the first unlock. The settings flow re-emits when the
             // repository moves to the real store, which is when this starts.
-            repository.settings
-                .map {
-                    val sync = it.autoBackup.sync
-                    Triple(sync.includeSecrets, sync.keepLocalGroups, DirectBoot.isUserUnlocked(app))
-                }
+            // Only while a change is pushed soon after it: in any other mode
+            // [SyncScheduler.requestSoon] does nothing, and the fingerprint is a
+            // walk over the whole store for every write. Switching sync on asks
+            // for its own first pass, so nothing changed meanwhile is missed.
+            repository.sharedSettings
+                .map { it.autoBackup.sync.watched(DirectBoot.isUserUnlocked(app)) }
                 .distinctUntilChanged()
-                .flatMapLatest { (secrets, keepLocal, unlocked) ->
-                    if (unlocked) repository.syncFingerprint(secrets, keepLocal).drop(1) else emptyFlow()
+                .flatMapLatest { watched ->
+                    if (watched == null) {
+                        emptyFlow()
+                    } else {
+                        repository.syncFingerprint(watched.includeSecrets, watched.keepLocal).drop(1)
+                    }
                 }
                 .catch { BackupLog.w("sync fingerprint", it) }
                 .collect { SyncScheduler.requestSoon(app, repository.settings.first().autoBackup) }
         }
         scope.launch {
-            val auto = repository.settings.first().autoBackup
+            val auto = repository.sharedSettings.first().autoBackup
             // The last attempt counts too: a pass that keeps failing, or that
             // took the process down, would otherwise run again at every start
             // and take it down again each time (#1508). The hourly pull is
@@ -104,12 +111,19 @@ object SyncWatcher {
             // The link to the copy in another profile (#1017), while sync goes
             // through one. After the unlock only: its mailbox is in
             // credential-protected storage, as the settings it carries are.
-            repository.settings
+            repository.sharedSettings
                 .map { if (DirectBoot.isUserUnlocked(app)) it.autoBackup.profileCode() else null }
                 .distinctUntilChanged()
                 .collect { code -> ProfileLink.update(app, code) { SyncRunner.run(app, repository) } }
         }
     }
+
+    /** What the fingerprint is taken over. */
+    internal data class Watched(val includeSecrets: Boolean, val keepLocal: Set<SyncKeys.LocalGroup>)
+
+    /** Null while a change would push nothing: locked, sync off, or in a mode that waits for its schedule. */
+    internal fun SyncSettings.watched(unlocked: Boolean): Watched? =
+        if (unlocked && enabled && mode == SyncMode.SOON) Watched(includeSecrets, keepLocalGroups) else null
 
     /** The code of the Other profile location sync goes through, or null when it goes through none. */
     private fun AutoBackupSettings.profileCode(): String? =

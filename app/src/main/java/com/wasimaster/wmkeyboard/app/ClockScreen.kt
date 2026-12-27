@@ -67,6 +67,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.clock.Alarm
@@ -238,17 +241,26 @@ private fun sectionLabel(s: ClockSection): Int = when (s) {
     ClockSection.HISTORY -> ImeR.string.ime_clock_tab_history
 }
 
+/** The time, read again every [periodMs] while the screen is showing, and at once on return to it. */
 @Composable
 private fun rememberTick(periodMs: Long): Long {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(periodMs) {
-        while (true) {
-            now = System.currentTimeMillis()
-            delay((periodMs - now % periodMs).coerceAtLeast(16))
+    // Keyed on the period: a timer started after a slow tick must not be
+    // drawn, even for a frame, against a time up to a minute old.
+    var now by remember(periodMs) { mutableLongStateOf(System.currentTimeMillis()) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(periodMs, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                now = System.currentTimeMillis()
+                delay((periodMs - now % periodMs).coerceAtLeast(16))
+            }
         }
     }
     return now
 }
+
+/** The tick of a page where nothing is counting. */
+private const val IDLE_TICK_MS = 60_000L
 
 private val Digits = TextStyle(fontFeatureSettings = "tnum")
 
@@ -665,7 +677,7 @@ private fun AlarmSoundRow(sound: String?, onPick: (String?) -> Unit) {
 @Composable
 private fun TimersSection(data: ClockData, hour24: Boolean) {
     val context = LocalContext.current
-    val now = rememberTick(250L)
+    val now = rememberTick(if (data.timers.any { !it.paused }) 250L else IDLE_TICK_MS)
     Row(
         Modifier
             .fillMaxWidth()
@@ -740,7 +752,7 @@ private fun TimerRow(t: RunningTimer, now: Long, hour24: Boolean) {
 private fun StopwatchSection(data: ClockData) {
     val context = LocalContext.current
     val sw = data.stopwatch
-    val now = rememberTick(if (sw.running) 33L else 1000L)
+    val now = rememberTick(if (sw.running) 33L else IDLE_TICK_MS)
     Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(ClockFormats.stopwatch(sw.elapsedAt(now)), style = MaterialTheme.typography.displayMedium.merge(Digits), fontWeight = FontWeight.Light)
         Spacer(Modifier.size(12.dp))

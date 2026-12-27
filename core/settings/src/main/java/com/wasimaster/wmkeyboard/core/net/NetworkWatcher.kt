@@ -13,6 +13,7 @@ import com.wasimaster.wmkeyboard.core.settings.DeviceNetworkState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * What the connection costs, as a flow the keyboard can combine with its
@@ -45,10 +46,13 @@ class NetworkWatcher(private val context: Context) {
     private val callback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) = refresh()
         override fun onLost(network: Network) = refresh()
-        override fun onCapabilitiesChanged(
-            network: Network,
-            capabilities: NetworkCapabilities,
-        ) = publish(capabilities)
+
+        // Comes for every change of signal strength and bandwidth too, all day
+        // long. Data Saver is not in the capabilities, and asking for it is a
+        // call to the system: the last answer stands, since [dataSaverReceiver]
+        // and [refresh] read it again whenever it can have changed.
+        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) =
+            _state.update { stateOf(capabilities, it.systemDataSaver) }
     }
 
     /**
@@ -99,11 +103,7 @@ class NetworkWatcher(private val context: Context) {
         val capabilities = runCatching {
             cm?.activeNetwork?.let { network -> cm.getNetworkCapabilities(network) }
         }.getOrNull()
-        publish(capabilities)
-    }
-
-    private fun publish(capabilities: NetworkCapabilities?) {
-        _state.value = stateOf(connectivity, capabilities)
+        _state.value = stateOf(capabilities, dataSaverOn(cm))
     }
 
     companion object {
@@ -116,14 +116,15 @@ class NetworkWatcher(private val context: Context) {
             val capabilities = runCatching {
                 cm?.activeNetwork?.let { network -> cm.getNetworkCapabilities(network) }
             }.getOrNull()
-            return stateOf(cm, capabilities)
+            return stateOf(capabilities, dataSaverOn(cm))
         }
 
-        private fun stateOf(cm: ConnectivityManager?, capabilities: NetworkCapabilities?): DeviceNetworkState {
-            val restricted = runCatching {
-                cm?.restrictBackgroundStatus ==
-                    ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
-            }.getOrDefault(false)
+        /** Whether Android's Data Saver holds this app back: a call to the system each time. */
+        private fun dataSaverOn(cm: ConnectivityManager?): Boolean = runCatching {
+            cm?.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
+        }.getOrDefault(false)
+
+        private fun stateOf(capabilities: NetworkCapabilities?, restricted: Boolean): DeviceNetworkState {
             if (capabilities == null) {
                 // No active network at all. Nothing is going to be fetched anyway,
                 // so the metered flags stay at their permissive values and the

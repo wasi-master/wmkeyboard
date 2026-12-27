@@ -8,6 +8,7 @@ import com.wasimaster.wmkeyboard.BuildConfig
 import com.wasimaster.wmkeyboard.app.updates.GithubReleases
 import com.wasimaster.wmkeyboard.core.debug.DebugLog
 import com.wasimaster.wmkeyboard.core.modules.LanguagePackResources
+import com.wasimaster.wmkeyboard.core.download.DownloadException
 import com.wasimaster.wmkeyboard.core.download.FileDownloader
 import com.wasimaster.wmkeyboard.core.netlog.InternetPermission
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
@@ -17,6 +18,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.net.HttpURLConnection
 
 /**
  * Fetching and checking interface language packs ([LanguagePackResources])
@@ -66,14 +68,24 @@ internal object LanguagePackDownloads {
     suspend fun ensure(context: Context, tag: String?): Boolean {
         if (!active || tag == null) return true
         if (isEnglish(tag) || LanguagePackResources.has(context, tag)) return true
-        return withContext(Dispatchers.IO) {
-            val target = LanguagePackResources.fileFor(context, tag)
-            target.parentFile?.mkdirs()
-            val part = File(target.parentFile, "${target.name}.part")
-            val ok = runCatching { download(url(tag), part) }.isSuccess && install(context, part, target)
-            FileDownloader.discard(part)
-            ok
+        return fetch(context, tag) == null
+    }
+
+    /** Fetches and installs [tag]'s pack. Null when it is in place, else what went wrong. */
+    private suspend fun fetch(context: Context, tag: String): LanguagePackRetry.Kind? = withContext(Dispatchers.IO) {
+        val target = LanguagePackResources.fileFor(context, tag)
+        target.parentFile?.mkdirs()
+        val part = File(target.parentFile, "${target.name}.part")
+        val failure = runCatching { download(url(tag), part) }.exceptionOrNull()
+        val problem = when {
+            failure is DownloadException.Http && failure.status == HttpURLConnection.HTTP_NOT_FOUND ->
+                LanguagePackRetry.Kind.REFUSED
+            failure != null -> LanguagePackRetry.Kind.NETWORK
+            install(context, part, target) -> null
+            else -> LanguagePackRetry.Kind.REFUSED
         }
+        FileDownloader.discard(part)
+        problem
     }
 
     /**
@@ -96,7 +108,8 @@ internal object LanguagePackDownloads {
      * first. Until 0.6.3's re-cut a pack came only from picking a language
      * there, and an app following the phone stayed English. [onInstalled] runs
      * on the main thread once the pack is loaded, to restart open screens in
-     * it. Fails quietly: the next start tries again.
+     * it. Fails quietly: a later start tries again, once [LanguagePackRetry]
+     * lets it.
      */
     fun fetchWanted(context: Context, onInstalled: () -> Unit) {
         val app = context.applicationContext
@@ -105,7 +118,15 @@ internal object LanguagePackDownloads {
         if (user != null && !user.isUserUnlocked) return
         val tag = wanted(app) ?: return
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            if (ensure(app, tag)) withContext(Dispatchers.Main) { onInstalled() }
+            val version = com.wasimaster.wmkeyboard.config.BuildConfig.VERSION_CODE
+            if (LanguagePackRetry.last(app)?.holdsBack(version, tag, System.currentTimeMillis()) == true) return@launch
+            val problem = fetch(app, tag)
+            if (problem != null) {
+                LanguagePackRetry.failed(app, version, tag, problem)
+                return@launch
+            }
+            LanguagePackRetry.clear(app)
+            withContext(Dispatchers.Main) { onInstalled() }
         }
     }
 

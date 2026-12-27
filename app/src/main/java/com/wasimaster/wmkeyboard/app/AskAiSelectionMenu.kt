@@ -42,7 +42,7 @@ internal object AskAiSelectionMenu {
         started = true
         val app = context.applicationContext
         scope.launch {
-            repository.settings
+            repository.sharedSettings
                 // Before the first unlock the store reads as the defaults,
                 // which would put back an entry the user took out.
                 .filter { DirectBoot.isUserUnlocked(app) }

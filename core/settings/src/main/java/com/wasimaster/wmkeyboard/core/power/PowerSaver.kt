@@ -8,6 +8,7 @@ import android.os.BatteryManager
 import android.os.PowerManager
 import androidx.core.content.ContextCompat
 import com.wasimaster.wmkeyboard.core.settings.DevicePowerState
+import com.wasimaster.wmkeyboard.core.settings.PowerSavingSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,6 +44,23 @@ class PowerSaver(private val context: Context) {
 
     private var registered = false
 
+    /** See [watchBattery]. On until told otherwise, so a reading is whole by default. */
+    @Volatile
+    private var batteryWatched = true
+
+    /**
+     * Whether the level and the charger decide anything
+     * ([PowerSavingSettings.readsBattery]). While they do not, as with every
+     * automatic trigger off, [refresh] leaves the battery alone and the state
+     * says "unknown", which no trigger takes for a low one. Turned on, the
+     * battery is read at once.
+     */
+    fun watchBattery(on: Boolean) {
+        if (batteryWatched == on) return
+        batteryWatched = on
+        if (on) refresh()
+    }
+
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) = refresh()
     }
@@ -76,7 +94,7 @@ class PowerSaver(private val context: Context) {
      * saver flag is a single binder call.
      */
     fun refresh() {
-        val battery = runCatching {
+        val battery = if (!batteryWatched) null else runCatching {
             // A null receiver registers nothing: this returns the last sticky
             // ACTION_BATTERY_CHANGED and hands back no subscription.
             ContextCompat.registerReceiver(

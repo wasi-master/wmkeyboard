@@ -36,6 +36,8 @@ object SyncKeys {
         "voice_bar_vertical", "voice_bar_active",
         // Hardware and vendor rendering support belong to one device.
         "hardware_keyboard_input", "toolbar_only_hw_keyboard", "handwriting_onyx_pen",
+        // Low memory mode, picked for a small phone, should not reach a large one.
+        "power_saving_low_memory",
         // What is installed or downloaded here.
         "emoji_font_installed_id", "whisper_model_id", "whisper_model_by_lang", "ai_local_model_id",
         "media_music_apps", "launcher_pinned", "launcher_hidden", "launcher_recents", "launcher_toolbar_apps",

@@ -76,7 +76,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.CaptionText
 import com.wasimaster.wmkeyboard.app.ChoiceControl
@@ -131,10 +134,17 @@ internal fun NetworkActivityScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val version by NetLog.version.collectAsStateWithLifecycle()
     val inFlight by NetLog.inFlight.collectAsStateWithLifecycle()
-    val snapshot by produceState<NetSnapshot?>(null, version) {
-        value = withContext(Dispatchers.Default) { NetSnapshot.read() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val snapshot by produceState<NetSnapshot?>(null, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            NetLog.version.collect {
+                value = withContext(Dispatchers.IO) { NetSnapshot.read() }
+                // Each read parses the log's files, and a burst of requests
+                // ticks the version for every one of them.
+                delay(REREAD_PAUSE_MS)
+            }
+        }
     }
     var period by rememberSaveable { mutableStateOf(NetPeriod.TODAY) }
     var filter by remember { mutableStateOf(NetFilter()) }
@@ -197,7 +207,7 @@ internal fun NetworkActivityScreen(
                 modifier = Modifier.padding(horizontal = 4.dp),
             ) { Text(stringResource(R.string.netlog_invisible_link)) }
         }
-        Options(repository, settings, hasRows = data.rows.isNotEmpty(), onExport = {
+        Options(repository, settings, hasRows = data.rows.isNotEmpty(), since = data.since, onExport = {
             scope.launch { export(context, data.rows, looks) }
         })
     }
@@ -225,7 +235,8 @@ internal data class NetSnapshot(
     val since: Long,
 ) {
     companion object {
-        fun read() = NetSnapshot(NetLog.rows(), NetLog.days(), NetLog.firstSeen(), NetLog.today(), NetLog.since)
+        /** Reads the log's files, so off the main thread. */
+        fun read() = NetLog.read().let { NetSnapshot(it.rows.asReversed(), it.days, it.firstSeen, NetLog.today(), it.since) }
     }
 }
 
@@ -241,10 +252,13 @@ private fun LiveLine(
     // A clock for the relative time, so "a minute ago" keeps moving while the
     // screen is open and nothing new arrives.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(TICK_MS)
-            now = System.currentTimeMillis()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                now = System.currentTimeMillis()
+                delay(TICK_MS)
+            }
         }
     }
     val active = latest != null
@@ -778,9 +792,14 @@ private fun Options(
     repository: SettingsRepository,
     settings: LiveSettings,
     hasRows: Boolean,
+    since: Long,
     onExport: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    // From the tap until the screen has read the cleared log, which has a new
+    // [since]. A second clear in between would put its own, empty Undo in place
+    // of the one that holds the rows.
+    var clearing by remember(since) { mutableStateOf(false) }
     val snackbar = LocalSettingsSnackbar.current
     val cleared = stringResource(R.string.netlog_cleared)
     val undo = stringResource(CommonR.string.common_undo)
@@ -813,11 +832,20 @@ private fun Options(
                     Text(stringResource(CommonR.string.common_export), modifier = Modifier.padding(start = 8.dp), maxLines = 1)
                 }
                 OutlinedButton(
-                    enabled = hasRows,
+                    enabled = hasRows && !clearing,
                     modifier = Modifier.weight(1f),
-                    onClick = {
-                        val gone = NetLog.clear()
-                        snackbar?.undo(cleared, undo) { NetLog.restore(gone) }
+                    onClick = clear@{
+                        if (clearing) return@clear
+                        clearing = true
+                        scope.launch {
+                            // Off the main thread: what Undo puts back is read from the files first.
+                            val gone = withContext(Dispatchers.IO) { NetLog.clear() }
+                            snackbar?.undo(cleared, undo) {
+                                // An Undo before the next read brings back the same [since].
+                                clearing = false
+                                NetLog.restore(gone)
+                            }
+                        }
                     },
                 ) {
                     Icon(Icons.Outlined.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -970,6 +998,7 @@ private const val FEATURES_SHOWN = 6
 private const val NEW_DAYS = 7
 private const val MIN_SHARE = 0.03f
 private const val TICK_MS = 30_000L
+private const val REREAD_PAUSE_MS = 250L
 private const val PULSE_MS = 700
 private const val DAY_MS = 86_400_000L
 private val DOCS_GOOGLE_PARTS: String get() = "$DOCS_URL/privacy/network/#google-components-and-what-they-report"

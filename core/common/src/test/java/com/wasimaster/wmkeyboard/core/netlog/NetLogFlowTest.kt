@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -98,6 +99,39 @@ class NetLogFlowTest {
             link.end()
             expectNoEvents()
         }
+    }
+
+    /** Another test's request that nobody ended is older than any that counts, by then. */
+    private fun forgetOthers() {
+        NetLog.anyUnderWay(System.nanoTime() + 2 * NetLog.MOVING_MAX_NS)
+    }
+
+    @Test
+    fun `a request counts as under way with the log off as well`() {
+        forgetOthers()
+        for (on in listOf(true, false)) {
+            NetLog.enabled = on
+            assertFalse(NetLog.anyUnderWay)
+            val first = request("/a")
+            val second = request("/b")
+            first.end()
+            assertTrue(NetLog.anyUnderWay)
+            second.end()
+            assertFalse(NetLog.anyUnderWay)
+        }
+    }
+
+    @Test
+    fun `a long-lived link and a request nobody ended do not count as under way`() {
+        forgetOthers()
+        val link = NetLog.callTo(NetSource.OTHER, "link", "tcp", "192.168.0.2", live = false)
+        assertFalse(NetLog.anyUnderWay)
+        link.end()
+
+        val lost = request()
+        assertTrue(NetLog.anyUnderWay(lost.startNanos + NetLog.MOVING_MAX_NS))
+        assertFalse(NetLog.anyUnderWay(lost.startNanos + NetLog.MOVING_MAX_NS + 1))
+        lost.end()
     }
 
     @Test

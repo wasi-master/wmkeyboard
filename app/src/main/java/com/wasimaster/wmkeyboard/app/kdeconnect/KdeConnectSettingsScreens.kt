@@ -34,7 +34,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,6 +50,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.wasimaster.wmkeyboard.R
 import com.wasimaster.wmkeyboard.app.BannerTone
 import com.wasimaster.wmkeyboard.app.ChoiceDetail
@@ -385,7 +388,8 @@ internal fun KdeConnectToolSettings(
  * Paired computers and the ones nearby: pair, accept, unpair, the per-device
  * switches, and the addresses announced to directly. While this screen is up
  * the hub is held and browsing, so computers that are not paired yet appear —
- * which they otherwise never do.
+ * which they otherwise never do. Up means on screen: the user leaving the app
+ * with the screen open ends it too.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -398,11 +402,10 @@ internal fun KdeDevicesScreen(repository: SettingsRepository, settings: LiveSett
         KdeConnectHub.attach(context)
         KdeConnectHub.applySettings(kde)
     }
-    DisposableEffect(Unit) {
+    LifecycleStartEffect(Unit) {
         KdeConnectHub.attach(context)
-        KdeConnectHub.hold(KdeConnectHub.Reason.SETTINGS)
-        KdeConnectHub.setBrowsing(KdeConnectHub.Reason.SETTINGS, true)
-        onDispose { KdeConnectHub.release(KdeConnectHub.Reason.SETTINGS) }
+        KdeConnectHub.pageShown()
+        onStopOrDispose { KdeConnectHub.pageHidden() }
     }
     if (!settings.watch { it.kdeConnect.enabled }) {
         StateBanner(stringResource(R.string.kdeconnect_devices_off), action = stringResource(R.string.kdeconnect_enabled_title)) {
@@ -604,10 +607,13 @@ private fun PairingCard(device: KdeDevice) {
     val engine = KdeConnectHub.engine
     val incoming = device.pairState == KdePairState.REQUESTED_BY_PEER
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(device.pairDeadlineMs) {
-        while (true) {
-            now = System.currentTimeMillis()
-            delay(250)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(device.pairDeadlineMs, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                now = System.currentTimeMillis()
+                delay(250)
+            }
         }
     }
     val total = if (incoming) 25_000f else 30_000f

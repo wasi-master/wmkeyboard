@@ -804,7 +804,14 @@ internal fun VoiceSettings(repository: SettingsRepository, settings: LiveSetting
         if (whisperListed || etListed.isNotEmpty()) item(level = SettingLevel.ADVANCED) {
             ChoiceSetting(
                 R.string.voice_model_keep_title,
-                subtitle = stringResource(R.string.voice_model_keep_subtitle),
+                // A choice has no off state, so the line under it says the mode wins.
+                subtitle = stringResource(
+                    if (settings.watch { it.powerSaving.lowMemory }) {
+                        R.string.voice_model_keep_low_memory
+                    } else {
+                        R.string.voice_model_keep_subtitle
+                    },
+                ),
                 info = stringResource(R.string.voice_model_keep_info),
                 options = com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MODEL_KEEP_CHOICES.map { minutes ->
                     minutes to if (minutes == com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings.MODEL_KEEP_UNTIL_NEEDED) {

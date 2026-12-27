@@ -25,7 +25,7 @@ class NetCall internal constructor(
     val route: String?,
     val background: Boolean,
     val startMillis: Long,
-    private val startNanos: Long,
+    internal val startNanos: Long,
     private val sink: (NetCall) -> Unit,
 ) {
     private val sent = AtomicLong()

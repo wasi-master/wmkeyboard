@@ -4,6 +4,7 @@ import android.app.job.JobInfo
 import android.app.job.JobScheduler
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
 import com.wasimaster.wmkeyboard.core.settings.AutoBackupSettings
 import com.wasimaster.wmkeyboard.core.settings.SyncMode
 import com.wasimaster.wmkeyboard.core.settings.needsNetwork
@@ -22,7 +23,8 @@ import com.wasimaster.wmkeyboard.core.settings.targets
  *
  * `JobScheduler` for the reasons [com.wasimaster.wmkeyboard.core.settings.AutoBackupScheduler]
  * gives. Both jobs wait for a network when any sync target needs one, and
- * never for a charger: a sync pass is a few small files.
+ * never for a charger: a sync pass is a few small files. The periodic one also
+ * waits while the battery is low; what changed on this phone still goes out.
  */
 object SyncScheduler {
 
@@ -69,14 +71,27 @@ object SyncScheduler {
         val intervalMs = hours * HOUR_MS
         val network = networkType(settings)
         val pending = runCatching { scheduler.getPendingJob(PERIODIC_JOB_ID) }.getOrNull()
-        if (pending != null && pending.intervalMillis == intervalMs && pending.networkType == network) return
+        if (pending != null && pending.intervalMillis == intervalMs && pending.networkType == network &&
+            pending.waitsForBattery()
+        ) {
+            return
+        }
         val job = JobInfo.Builder(PERIODIC_JOB_ID, component(context))
             .setPeriodic(intervalMs)
             .setRequiredNetworkType(network)
+            .waitForBattery()
             .build()
         runCatching { scheduler.schedule(job) }
         if (sync.mode != SyncMode.SOON) runCatching { scheduler.cancel(SOON_JOB_ID) }
     }
+
+    /** Holds a periodic job back while the battery is low, where Android can (8 and later). */
+    internal fun JobInfo.Builder.waitForBattery(): JobInfo.Builder =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) setRequiresBatteryNotLow(true) else this
+
+    /** Whether a job has [waitForBattery]'s condition: one an earlier version scheduled does not, and is replaced. */
+    internal fun JobInfo.waitsForBattery(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O || isRequireBatteryNotLow
 
     /**
      * A pass in [delayMs], replacing any one already waiting. For "soon"

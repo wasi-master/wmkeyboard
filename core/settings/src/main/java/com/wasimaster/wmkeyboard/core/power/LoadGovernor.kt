@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
@@ -36,7 +37,8 @@ import java.io.File
  *  * **The keyboard's own frames**, through the window's frame metrics: the
  *    share that took more than twice the display's frame time. Frames only
  *    happen while something moves or a key is pressed, so an idle keyboard
- *    reports nothing and costs nothing.
+ *    reports nothing and costs nothing, and after a good batch with nothing
+ *    else raised the counting rests for [FRAMES_REST_MS] ([noteUse]).
  *  * **The phone's temperature**, through the thermal status the system
  *    already pushes (Android 10 and later) and its headroom forecast (11 and
  *    later), read at most every [HEADROOM_EVERY_MS].
@@ -111,6 +113,7 @@ class LoadGovernor(private val context: Context) {
      */
     fun refresh() {
         if (!enabled) return
+        noteUse()
         val now = SystemClock.uptimeMillis()
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
         val info = ActivityManager.MemoryInfo()
@@ -141,9 +144,10 @@ class LoadGovernor(private val context: Context) {
         evaluate(urgent = true)
     }
 
-    /** The strip's average pass took [averageMs]. */
+    /** The strip's average pass took [averageMs]. Main thread. */
     fun noteSuggestionCost(averageMs: Long) {
         if (!enabled) return
+        noteUse()
         synchronized(lock) {
             work = workLoad(averageMs)
             workAt = SystemClock.uptimeMillis()
@@ -160,9 +164,51 @@ class LoadGovernor(private val context: Context) {
     private var batchJanky = 0
     private var skipFrames = 0
 
+    /**
+     * Until when frames need no counting, or 0 while they are counted. Every
+     * frame wakes [frameHandler]'s thread, several for a key, and once a whole
+     * batch was fine the next few seconds are not worth that. Set on the
+     * frame-metrics thread. It is over by the clock in [onFrame] too, for a
+     * panel that is only scrolled brings no [noteUse].
+     */
+    @Volatile
+    private var restUntil = 0L
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** Puts the listener back when a rest is over: the next thing used may be a panel, which brings no key. */
+    private val restOver = Runnable { noteUse() }
+
+    /**
+     * The keyboard is in use: stops counting frames when a rest was asked for,
+     * and starts again once it is over. Main thread, the only one the window's
+     * listeners may be changed on. Taking the listener off sets the one timer
+     * that puts it back, so a keyboard nobody types on is not woken for it.
+     */
+    fun noteUse() {
+        val until = restUntil
+        if (until == 0L) return
+        val window = window ?: return
+        if (SystemClock.uptimeMillis() < until) {
+            (listener as? Window.OnFrameMetricsAvailableListener)?.let { counting ->
+                runCatching { window.removeOnFrameMetricsAvailableListener(counting) }
+                listener = null
+                mainHandler.postDelayed(restOver, until - SystemClock.uptimeMillis())
+            }
+            return
+        }
+        restUntil = 0L
+        mainHandler.removeCallbacks(restOver)
+        // Rested over without a key in between: it was never taken off.
+        if (listener != null) return
+        skipFrames = 0
+        listen(window)
+    }
+
     /** Counts [window]'s frames while it is on screen. Call on every show. */
     fun attach(window: Window?) {
         if (window == null || !enabled) return
+        restUntil = 0L
         if (this.window === window && listener != null) {
             skipFrames = SKIP_FIRST_FRAMES
             return
@@ -174,6 +220,10 @@ class LoadGovernor(private val context: Context) {
         }.getOrDefault(0f)
         frameIntervalNanos = if (rate > 1f) (NANOS_PER_SECOND / rate).toLong() else DEFAULT_FRAME_NANOS
         skipFrames = SKIP_FIRST_FRAMES
+        listen(window)
+    }
+
+    private fun listen(window: Window) {
         val l = Window.OnFrameMetricsAvailableListener { _, metrics, dropped -> onFrame(metrics, dropped) }
         val added = runCatching { window.addOnFrameMetricsAvailableListener(l, frameHandler) }.isSuccess
         if (added) {
@@ -189,12 +239,16 @@ class LoadGovernor(private val context: Context) {
         if (l != null) runCatching { w.removeOnFrameMetricsAvailableListener(l) }
         window = null
         listener = null
+        mainHandler.removeCallbacks(restOver)
+        restUntil = 0L
         batchFrames = 0
         batchJanky = 0
     }
 
     // On the frame-metrics thread.
     private fun onFrame(metrics: FrameMetrics, dropped: Int) {
+        // Resting, with no key yet to take the listener off.
+        if (SystemClock.uptimeMillis() < restUntil) return
         // The first frames after a show build the whole board and are slow
         // on every phone; they say nothing about load.
         if (skipFrames > 0) {
@@ -218,7 +272,7 @@ class LoadGovernor(private val context: Context) {
             frames = reading
             framesAt = SystemClock.uptimeMillis()
         }
-        evaluate(urgent = false)
+        if (evaluate(urgent = false)) restUntil = SystemClock.uptimeMillis() + FRAMES_REST_MS
     }
 
     // ---- thermal ----
@@ -253,10 +307,11 @@ class LoadGovernor(private val context: Context) {
 
     // ---- decision ----
 
-    private fun evaluate(urgent: Boolean) {
-        if (!enabled) return
+    /** Works the level out again; true when nothing at all is raised, neither the level nor a reading. */
+    private fun evaluate(urgent: Boolean): Boolean {
+        if (!enabled) return false
         val now = SystemClock.uptimeMillis()
-        synchronized(lock) {
+        val calm = synchronized(lock) {
             val reading = maxOf(
                 thermal,
                 headroom.takeIf { now - headroomAt < HEADROOM_VALID_MS } ?: LoadLevel.NORMAL,
@@ -273,8 +328,13 @@ class LoadGovernor(private val context: Context) {
                         "memory $memory, frames $frames, strip $work; next calm ${tracker.calmNeededMs} ms)",
                 )
             }
+            reading == LoadLevel.NORMAL && tracker.level == LoadLevel.NORMAL
         }
+        // Something is raised now: a rest given before it is over, and the
+        // next key puts back a listener it had taken off.
+        if (!calm && restUntil != 0L) restUntil = 1L
         publish()
+        return calm
     }
 
     private fun publish() {
@@ -389,6 +449,9 @@ class LoadGovernor(private val context: Context) {
         const val FRAME_BATCH = 60
         const val SKIP_FIRST_FRAMES = 10
         const val FRAMES_VALID_MS = 20_000L
+
+        /** How long frames go uncounted after a batch that was fine. Under [FRAMES_VALID_MS], so that reading still stands. */
+        const val FRAMES_REST_MS = 15_000L
         const val WORK_VALID_MS = 30_000L
         const val MEMORY_VALID_MS = 60_000L
         const val HEADROOM_EVERY_MS = 10_000L

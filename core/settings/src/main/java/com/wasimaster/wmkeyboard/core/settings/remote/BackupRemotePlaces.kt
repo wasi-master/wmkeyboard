@@ -36,7 +36,7 @@ object BackupRemotePlaces : RemotePlaces {
     fun start(context: Context, repository: SettingsRepository) {
         RemoteFiles.source = this
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            repository.settings
+            repository.sharedSettings
                 .map { it.autoBackup.locations }
                 .distinctUntilChanged()
                 .collect { locations ->

@@ -7,6 +7,8 @@ import android.content.Context
 import android.os.PersistableBundle
 import com.wasimaster.wmkeyboard.core.settings.AutoBackupSettings
 import com.wasimaster.wmkeyboard.core.settings.BackupDestination
+import com.wasimaster.wmkeyboard.core.settings.sync.SyncScheduler.waitForBattery
+import com.wasimaster.wmkeyboard.core.settings.sync.SyncScheduler.waitsForBattery
 import com.wasimaster.wmkeyboard.core.settings.targets
 
 /**
@@ -47,7 +49,7 @@ object NearbySyncScheduler {
             return
         }
         val pending = runCatching { scheduler.getPendingJob(JOB_ID) }.getOrNull()
-        if (pending != null && pending.intervalMillis == INTERVAL_MS) return
+        if (pending != null && pending.intervalMillis == INTERVAL_MS && pending.waitsForBattery()) return
         val extras = PersistableBundle().apply { putBoolean(EXTRA_WINDOW, true) }
         val job = JobInfo.Builder(JOB_ID, ComponentName(context.packageName, SyncScheduler.SERVICE_CLASS))
             .setPeriodic(INTERVAL_MS)
@@ -55,6 +57,7 @@ object NearbySyncScheduler {
             // to meet, and the window would only cost battery.
             .setRequiredNetworkType(JobInfo.NETWORK_TYPE_UNMETERED)
             .setExtras(extras)
+            .waitForBattery()
             .build()
         runCatching { scheduler.schedule(job) }
     }
