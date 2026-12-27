@@ -186,6 +186,14 @@ object TextRepeat {
                 val start = body.length - unitLength
                 // Never split a surrogate pair.
                 if (body[start].isLowSurrogate()) continue
+                // Nor cut a unit out of the text that has no copy in front of
+                // it, which is nearly every length of ordinary writing.
+                val previous = start - unitLength - sep.length
+                if (previous < 0 || !body.regionMatches(previous, body, start, unitLength) ||
+                    !body.startsWith(sep, start - sep.length)
+                ) {
+                    continue
+                }
                 val unit = body.substring(start)
                 if (unit.isBlank()) continue
                 if (sep != "\n" && '\n' in unit) continue

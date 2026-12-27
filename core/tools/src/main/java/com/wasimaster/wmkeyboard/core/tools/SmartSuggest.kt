@@ -1,6 +1,8 @@
 package com.wasimaster.wmkeyboard.core.tools
 
 import com.wasimaster.wmkeyboard.core.phone.PhoneNumbers
+import com.wasimaster.wmkeyboard.core.regex.ReleasableRegex
+import com.wasimaster.wmkeyboard.core.regex.releasable
 import com.wasimaster.wmkeyboard.core.settings.NumberGrouping
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
 import com.wasimaster.wmkeyboard.core.vocab.VocabIndex
@@ -460,19 +462,26 @@ object SmartSuggest {
             (h.length % 2 == 0 && h.chunked(2).all { it[0] == it[1] })
     }
 
-    // Every Regex in this object is `by lazy`, and [detect] only reaches one
-    // once the text could match it. A compiled pattern holds native ICU sets
-    // for the life of the keyboard's process, and the Unicode classes cost
-    // 20-100 KB each: built all at once, these came to about 805 KB, most of
-    // it for sums, amounts and phrases that plain typing never contains.
+    /**
+     * Lets go of the patterns behind the chips, the dates' and the clip
+     * entities' as well: about 125 KB of native memory after plain words, 530
+     * once a number was typed. The next chip compiles what it needs again.
+     */
+    fun releasePatterns() = ReleasableRegex.releaseAll()
+
+    // Every Regex in this object is `by releasable`, and [detect] only reaches
+    // one once the text could match it. A compiled pattern holds native ICU
+    // sets until [releasePatterns], and the Unicode classes cost 20-100 KB
+    // each: built all at once, these came to about 805 KB, most of it for
+    // sums, amounts and phrases that plain typing never contains.
     //
     // A pattern whose match is counted into [SmartHit.replaceSpan] ends in
     // `\z` and not `$`. `$` also matches in front of a line break that ends
     // the text (\n, \r\n, U+2028 and more), but a tap counts back from the
     // caret: "2+4" and Enter lost "+4" and the break, and became "26".
     // Chips that take no text out keep `$`, so they still show after Enter.
-    private val COLOUR_HEX by lazy { Regex("""(?:^|[\s(:,;="'`])(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4}))\z""") }
-    private val COLOUR_FUNCTION by lazy {
+    private val COLOUR_HEX by releasable { Regex("""(?:^|[\s(:,;="'`])(#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4}))\z""") }
+    private val COLOUR_FUNCTION by releasable {
         Regex(
             """(?:^|[\s(:,;="'`])((?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\([^()\n]{1,80}\))\z""",
             RegexOption.IGNORE_CASE,
@@ -598,6 +607,7 @@ object SmartSuggest {
         // The same rules as a search shortcut: "@weather" starts a word and a
         // space comes before the words. The target is a stand-in; only the
         // prefix is read back.
+        if ('@' !in text) return null
         val triggers = ctx.pluginKeywords.keys.map { SearchTrigger("@$it", SearchTarget.WEB) }
         val found = SearchTriggers.match(text, triggers) ?: return null
         val keyword = found.trigger.prefix.removePrefix("@")
@@ -696,7 +706,7 @@ object SmartSuggest {
     private const val MAG_END = """(?![\p{L}])"""
 
     /** One number with an optional multiplier after it. */
-    private val CHUNK by lazy { Regex("""($NUM)(?:\s?($MAG)$MAG_END)?""", RegexOption.IGNORE_CASE) }
+    private val CHUNK by releasable { Regex("""($NUM)(?:\s?($MAG)$MAG_END)?""", RegexOption.IGNORE_CASE) }
 
     /** A run of such numbers: "1500", "1.5k", "1 thousand 500". */
     private val AMOUNT = """(?:$NUM)(?:\s?(?:$MAG)$MAG_END)?""" +
@@ -736,10 +746,10 @@ object SmartSuggest {
 
     // ---- currency ----
 
-    private val CURRENCY_SUFFIX by lazy {
+    private val CURRENCY_SUFFIX by releasable {
         Regex("""(?<![\w.,])($AMOUNT)\s?([\p{L}]{2,8}|[^\s\w])\z""", RegexOption.IGNORE_CASE)
     }
-    private val CURRENCY_PREFIX by lazy {
+    private val CURRENCY_PREFIX by releasable {
         Regex("""(?<![\w])([\p{L}]{0,2}[^\s\w])\s?($AMOUNT)\z""", RegexOption.IGNORE_CASE)
     }
 
@@ -748,7 +758,7 @@ object SmartSuggest {
      * 16493): the currency to answer in, named the way [UNIT_TO_TAIL] lets a
      * unit be. What stands before it is read as an amount on its own.
      */
-    private val CURRENCY_ASKED by lazy {
+    private val CURRENCY_ASKED by releasable {
         Regex("""\s+(?:to|in|into|as)\s+([\p{L}]{2,8}|[\p{L}]{0,2}[^\s\w])\z""", RegexOption.IGNORE_CASE)
     }
 
@@ -1072,7 +1082,7 @@ object SmartSuggest {
     private val UNIT_AMOUNT = """(?:$NUM)(?:\s?(?i:$MAG_WORDS)$MAG_END)?""" +
         """(?:\s+(?:$NUM)(?:\s?(?i:$MAG_WORDS)$MAG_END)?)*"""
 
-    private val UNIT_TAIL by lazy { Regex("""(?<![\w.,])($UNIT_AMOUNT)(\s?)([\p{L}°²³/]{1,9})\z""") }
+    private val UNIT_TAIL by releasable { Regex("""(?<![\w.,])($UNIT_AMOUNT)(\s?)([\p{L}°²³/]{1,9})\z""") }
 
     /**
      * "1 mile in cm", "5 kg to lb", "30c as f" (#970): the amount and unit,
@@ -1080,7 +1090,7 @@ object SmartSuggest {
      * converter knows, the one-letter ones included, since nobody types
      * "to c" meaning anything but the unit.
      */
-    private val UNIT_TO_TAIL by lazy {
+    private val UNIT_TO_TAIL by releasable {
         Regex(
             """(?<![\w.,])($UNIT_AMOUNT)(\s?)([\p{L}°²³/]{1,9})\s+(?i:to|in|into|as)\s+([\p{L}°²³/]{1,12})\z""",
         )
@@ -1099,9 +1109,9 @@ object SmartSuggest {
      * to lb". The brackets are worked out first, and the answer converts as
      * a typed amount would.
      */
-    private val UNIT_EXPR_TAIL by lazy { Regex("""(?<![\w.,)])(\([^()\n]{1,40}\))(\s?)([\p{L}°²³/]{1,9})\z""") }
+    private val UNIT_EXPR_TAIL by releasable { Regex("""(?<![\w.,)])(\([^()\n]{1,40}\))(\s?)([\p{L}°²³/]{1,9})\z""") }
 
-    private val UNIT_EXPR_TO_TAIL by lazy {
+    private val UNIT_EXPR_TO_TAIL by releasable {
         Regex(
             """(?<![\w.,)])(\([^()\n]{1,40}\))(\s?)([\p{L}°²³/]{1,9})\s+(?i:to|in|into|as)\s+([\p{L}°²³/]{1,12})\z""",
         )
@@ -1511,14 +1521,14 @@ object SmartSuggest {
 
     // ---- arithmetic ----
 
-    private val CALC_TAIL by lazy { Regex("""(?<![\w.])([\d.,()+\-*/^%×÷−√πePpCc ]{2,40}?)(=?)\z""") }
+    private val CALC_TAIL by releasable { Regex("""(?<![\w.])([\d.,()+\-*/^%×÷−√πePpCc ]{2,40}?)(=?)\z""") }
     private const val CALC_OPERATORS = "+-*/^%×÷−√"
     /** nPr and nCr, the only letters the strip reads as operators. */
     private const val CHOOSE_OPS = "pPcC"
     /** A written date: "12/04/2025", "2025-01-02", "3.4.26". */
-    private val DATE_LIKE by lazy { Regex("""^\d{1,4}([/.\-])\d{1,2}\1\d{1,4}$""") }
+    private val DATE_LIKE by releasable { Regex("""^\d{1,4}([/.\-])\d{1,2}\1\d{1,4}$""") }
     /** "12/04" — a zero-padded pair is a date, not a division. */
-    private val PADDED_PAIR by lazy { Regex("""^0\d+/\d+$|^\d+/0\d+$""") }
+    private val PADDED_PAIR by releasable { Regex("""^0\d+/\d+$|^\d+/0\d+$""") }
 
     /**
      * Arithmetic at the cursor. Spaces and "." are part of what a sum may be
@@ -1559,7 +1569,7 @@ object SmartSuggest {
      * a run the sum scanner reads as "026-03638-3", which is part of an
      * address and not a subtraction.
      */
-    private val LINK_PREFIX by lazy {
+    private val LINK_PREFIX by releasable {
         Regex(
             """://|^www\.|\p{L}[\p{L}\d-]*\.\p{L}{2,}[/:?#]|\p{L}[^/\s]*/""",
             RegexOption.IGNORE_CASE,
@@ -1622,7 +1632,7 @@ object SmartSuggest {
      * "5 ft + 30 cm -> m", optionally closed by "=". [CalcRouting.routeChip]
      * decides which of these are sums at all.
      */
-    private val NUMBAT_TAIL by lazy { Regex("""(?<![\w.,])([(\d][\d.,()+\-*/^×÷−·→>²³µ°\s\p{L}]{2,60}?)(=?)\z""") }
+    private val NUMBAT_TAIL by releasable { Regex("""(?<![\w.,])([(\d][\d.,()+\-*/^×÷−·→>²³µ°\s\p{L}]{2,60}?)(=?)\z""") }
 
     /**
      * A sum with units at the cursor, answered by Numbat. Like [detectCalc],
@@ -1844,7 +1854,7 @@ object SmartSuggest {
     }
 
     /** A dash with a space on each side, the way a sum is spaced and a phone number is not. */
-    private val SPACED_DASH by lazy { Regex(" - ") }
+    private val SPACED_DASH by releasable { Regex(" - ") }
 
     /**
      * Whether [parts], numbers joined by dashes, read as something other than
@@ -1908,7 +1918,7 @@ object SmartSuggest {
     // ---- spoken arithmetic ----
 
     /** "15% of 200", "15% tip on 4500" — a share of an amount. */
-    private val PERCENT_OF by lazy {
+    private val PERCENT_OF by releasable {
         Regex(
             """(?<![\w.,])($NUM)\s?%\s(?:tip\s)?(?:of|on)\s($NUM)\z""",
             RegexOption.IGNORE_CASE,
@@ -1916,7 +1926,7 @@ object SmartSuggest {
     }
 
     /** "20% off 1500" — the amount after the discount. */
-    private val PERCENT_OFF by lazy {
+    private val PERCENT_OFF by releasable {
         Regex(
             """(?<![\w.,])($NUM)\s?%\soff\s(?:of\s)?($NUM)\z""",
             RegexOption.IGNORE_CASE,
@@ -1924,13 +1934,13 @@ object SmartSuggest {
     }
 
     /** "split 4500 between 3", "split 4500 3 ways", "4500 split 3 ways". */
-    private val SPLIT_LEAD by lazy {
+    private val SPLIT_LEAD by releasable {
         Regex(
             """(?<![\p{L}])split\s($NUM)\s(?:(?:between|among|by)\s)?($NUM)(?:\s?(?:ways|people|persons|friends))?\z""",
             RegexOption.IGNORE_CASE,
         )
     }
-    private val SPLIT_TRAIL by lazy {
+    private val SPLIT_TRAIL by releasable {
         Regex(
             """(?<![\w.,])($NUM)\ssplit\s(?:(?:between|among|by)\s)?($NUM)(?:\s?(?:ways|people|persons|friends))?\z""",
             RegexOption.IGNORE_CASE,
@@ -2026,7 +2036,7 @@ object SmartSuggest {
 
     // ---- weather ----
 
-    private val WEATHER_PHRASE by lazy {
+    private val WEATHER_PHRASE by releasable {
         Regex(
             "(?:will it rain|is it (?:going to |gonna )?rain(?:ing)?|gonna rain|" +
                 "how(?:'s| is) the weather|hows the weather|what(?:'s| is) the weather(?: like)?|" +
@@ -2104,22 +2114,22 @@ object SmartSuggest {
     private const val DEFINE_LEAD = """(?:define|definition of|meaning of)\s+"""
     private const val WHAT_MEAN_END = """\s+mean\s?\??$"""
     private const val WIKI_LEAD = """(?:who (?:is|was)|what (?:is|are)|tell me about)\s+"""
-    private val DEFINE_SEEN by lazy { Regex(DEFINE_LEAD, RegexOption.IGNORE_CASE) }
-    private val WHAT_MEAN_SEEN by lazy { Regex(WHAT_MEAN_END, RegexOption.IGNORE_CASE) }
-    private val WIKI_SEEN by lazy { Regex(WIKI_LEAD, RegexOption.IGNORE_CASE) }
-    private val DEFINE_TAIL by lazy {
+    private val DEFINE_SEEN by releasable { Regex(DEFINE_LEAD, RegexOption.IGNORE_CASE) }
+    private val WHAT_MEAN_SEEN by releasable { Regex(WHAT_MEAN_END, RegexOption.IGNORE_CASE) }
+    private val WIKI_SEEN by releasable { Regex(WIKI_LEAD, RegexOption.IGNORE_CASE) }
+    private val DEFINE_TAIL by releasable {
         Regex(
             """(?<![\p{L}])""" + DEFINE_LEAD + """([\p{L}]{2,24})\s?\??$""",
             RegexOption.IGNORE_CASE,
         )
     }
-    private val WHAT_MEAN_TAIL by lazy {
+    private val WHAT_MEAN_TAIL by releasable {
         Regex(
             """(?<![\p{L}])what does\s+([\p{L}]{2,24})""" + WHAT_MEAN_END,
             RegexOption.IGNORE_CASE,
         )
     }
-    private val WIKI_TAIL by lazy {
+    private val WIKI_TAIL by releasable {
         Regex(
             """(?<![\p{L}])""" + WIKI_LEAD + """([\p{L}][\p{L} .'\-]{1,40}?)\s?\??$""",
             RegexOption.IGNORE_CASE,
@@ -2176,7 +2186,7 @@ object SmartSuggest {
 
     // ---- intents ----
 
-    private val TRANSLATE_TAIL by lazy {
+    private val TRANSLATE_TAIL by releasable {
         Regex(
             "(?:how do (?:you|i) say|translate (?:this|it)|" +
                 "in (?:english|bengali|bangla|hindi|urdu|arabic|spanish|french|german|" +
@@ -2227,7 +2237,7 @@ object SmartSuggest {
      * end of the typed text. Only the common verbs, and only with a target
      * after them: "turn" alone is not a command.
      */
-    private val HA_TAIL by lazy {
+    private val HA_TAIL by releasable {
         Regex(
             """(?i)\b(?:(?:turn|switch|put|set)\s+(?:on|off)\s+(?:the\s+)?\S.*|(?:turn|switch|set)\s+(?:the\s+)?\S.*\s+(?:on|off|to\s+\S.*)|dim\s+(?:the\s+)?\S.*|(?:lock|unlock)\s+(?:the\s+)?\S.*|(?:open|close)\s+(?:the\s+)?(?:garage|blinds?|curtains?|shutters?|gate|door)\b.*|start\s+(?:the\s+)?(?:vacuum|robot|cleaning)\b.*|(?:play|pause|resume|stop)\s+(?:the\s+)?(?:music|tv|radio|speaker|player)\b.*|(?:arm|disarm)\s+(?:the\s+)?(?:alarm|house|home)\b.*)$""",
         )
@@ -2244,13 +2254,13 @@ object SmartSuggest {
     private const val MUSIC_PHRASE =
         "(?:what(?:'?s| is) (?:this|that) (?:song|track|tune|music)|what song is (?:this|that|playing)|" +
             "which song is (?:this|that|playing)|name (?:this|that) (?:song|tune)|shazam (?:this|it))\\s?[:?!.]?$"
-    private val LOCATION_SEEN by lazy { Regex(LOCATION_PHRASE, RegexOption.IGNORE_CASE) }
-    private val MUSIC_SEEN by lazy { Regex(MUSIC_PHRASE, RegexOption.IGNORE_CASE) }
+    private val LOCATION_SEEN by releasable { Regex(LOCATION_PHRASE, RegexOption.IGNORE_CASE) }
+    private val MUSIC_SEEN by releasable { Regex(MUSIC_PHRASE, RegexOption.IGNORE_CASE) }
 
-    private val LOCATION_TAIL by lazy { Regex("(?:^|[^\\p{L}])" + LOCATION_PHRASE, RegexOption.IGNORE_CASE) }
+    private val LOCATION_TAIL by releasable { Regex("(?:^|[^\\p{L}])" + LOCATION_PHRASE, RegexOption.IGNORE_CASE) }
 
     /** "what song is this", "what's this song", "name that tune": the Music ID tool, keeping the words. */
-    private val MUSIC_TAIL by lazy { Regex("(?:^|[^\\p{L}])" + MUSIC_PHRASE, RegexOption.IGNORE_CASE) }
+    private val MUSIC_TAIL by releasable { Regex("(?:^|[^\\p{L}])" + MUSIC_PHRASE, RegexOption.IGNORE_CASE) }
 
     /** A celebratory phrase → the search the GIF panel opens on. */
     private val gifPhrases: List<Pair<String, String>> = listOf(
@@ -2335,25 +2345,120 @@ object SmartSuggest {
 
     // ---- tool keywords ----
 
-    // The trailing space is part of the match, not a reason to stop matching.
+    /**
+     * The word [tail] ends in, from [start] until [end]: 2 to 16 letters with
+     * no other word character run into the front of them.
+     *
+     * Read by hand on every letter, where the pattern for it,
+     * `(?<![\w])([\p{L}]{2,16})\s*\z`, held 46 KB of native memory for all
+     * who type at all.
+     */
+    internal class KeywordTail(val start: Int, val end: Int)
+
+    // The trailing space is stepped over, not a reason to stop matching.
     // A keyword only reads as one once the user has finished typing it, and
     // finishing it usually means hitting space — anchoring hard at the end
     // took the chip away on the very keystroke that confirmed the word.
-    private val KEYWORD_TAIL by lazy { Regex("""(?<![\w])([\p{L}]{2,16})\s*\z""") }
+    internal fun keywordTail(tail: String): KeywordTail? {
+        var end = tail.length
+        while (end > 0 && isPatternSpace(tail[end - 1])) end--
+        var start = end
+        var letters = 0
+        while (start > 0) {
+            val cp = tail.codePointBefore(start)
+            if (!Character.isLetter(cp)) {
+                if (isPatternWord(cp)) return null
+                break
+            }
+            if (++letters > KEYWORD_LETTERS_MAX) return null
+            start -= Character.charCount(cp)
+        }
+        return if (letters < KEYWORD_LETTERS_MIN) null else KeywordTail(start, end)
+    }
 
-    /** The tool [word] is a keyword of, or null. What a reading is checked against on a conversion strip (#1029). */
-    fun keywordTool(word: String, ctx: Context): ToolbarTool? {
-        val overrides = decodeKeywords(ctx.keywordOverrides)
-        val exact = decodeCaseSensitive(ctx.caseSensitiveKeywords)
-        return ToolbarTool.entries.firstOrNull { candidate ->
-            candidate in ctx.enabledTools &&
-                matchesKeyword(word, overrides[candidate] ?: defaultKeywordsFor(candidate, ctx.keywordScripts), candidate in exact)
+    private const val KEYWORD_LETTERS_MIN = 2
+    private const val KEYWORD_LETTERS_MAX = 16
+
+    /** `\s` as Android's ICU reads it: Unicode's White_Space. */
+    private fun isPatternSpace(c: Char): Boolean = c == '\u0085' || (c.isWhitespace() && c !in '\u001C'..'\u001F')
+
+    /** `\w` as Android's ICU reads it: a vowel sign or a joiner is part of a word too. */
+    private fun isPatternWord(cp: Int): Boolean = when (Character.getType(cp).toByte()) {
+        Character.NON_SPACING_MARK, Character.ENCLOSING_MARK, Character.COMBINING_SPACING_MARK,
+        Character.DECIMAL_DIGIT_NUMBER, Character.CONNECTOR_PUNCTUATION,
+        -> true
+        else -> cp == 0x200C || cp == 0x200D || Character.isAlphabetic(cp)
+    }
+
+    /**
+     * The live keywords of the tools that are on, by word, for one set of
+     * settings. Made once and kept until they change, since every letter asks.
+     */
+    private class KeywordTable(ctx: Context) {
+        // Not the context itself, which holds the user's notes, contacts and packs.
+        private val overridesText = ctx.keywordOverrides
+        private val scripts = ctx.keywordScripts
+        private val exactText = ctx.caseSensitiveKeywords
+        private val enabled = ctx.enabledTools
+
+        /** Words that match in any case, in lower case. */
+        private val folded = HashMap<String, ToolbarTool>()
+
+        /** The words of the tools marked case-sensitive, as they are. */
+        private val literal = HashMap<String, ToolbarTool>()
+
+        /** The Han and kana ones, in tool order; see [trailingKeyword]. */
+        val unspaced = ArrayList<Pair<ToolbarTool, String>>()
+
+        init {
+            val overrides = decodeKeywords(overridesText)
+            val exact = decodeCaseSensitive(exactText)
+            // In tool order, and the first tool to claim a word keeps it.
+            for (tool in ToolbarTool.entries) {
+                if (tool !in enabled) continue
+                for (word in overrides[tool] ?: defaultKeywordsFor(tool, scripts)) {
+                    if (tool in exact) {
+                        if (word !in literal) literal[word] = tool
+                    } else {
+                        val key = word.lowercase(Locale.ROOT)
+                        if (key !in folded) folded[key] = tool
+                    }
+                    if (word.length >= 2 && word.all { it.writtenWithoutSpaces() }) unspaced += tool to word
+                }
+            }
+        }
+
+        fun serves(ctx: Context): Boolean =
+            overridesText == ctx.keywordOverrides && scripts == ctx.keywordScripts && exactText == ctx.caseSensitiveKeywords &&
+                (enabled === ctx.enabledTools || enabled == ctx.enabledTools)
+
+        fun tool(word: String): ToolbarTool? {
+            val any = folded[word.lowercase(Locale.ROOT)]
+            val exact = literal[word]
+            return if (any == null || (exact != null && exact.ordinal < any.ordinal)) exact else any
         }
     }
 
+    @Volatile
+    private var keywordTable: KeywordTable? = null
+
+    private fun keywordTable(ctx: Context): KeywordTable =
+        keywordTable?.takeIf { it.serves(ctx) } ?: KeywordTable(ctx).also { keywordTable = it }
+
+    /**
+     * The tool [word] is a keyword of, or null. What a reading is checked against on a conversion strip (#1029).
+     *
+     * Case-insensitively by default, which is what a keyboard wants: nobody
+     * types "wiki" the same way twice. A tool the user marked case-sensitive
+     * compares literally instead, so "AI" can open the AI tool while "ai" in
+     * the middle of a word — or "Ai" at the start of a sentence the keyboard
+     * auto-capitalised — is left alone.
+     */
+    fun keywordTool(word: String, ctx: Context): ToolbarTool? = keywordTable(ctx).tool(word)
+
     private fun detectKeyword(tail: String, ctx: Context): SmartHit? {
-        val match = KEYWORD_TAIL.find(tail) ?: return null
-        val run = match.groupValues[1]
+        val found = keywordTail(tail) ?: return null
+        val run = tail.substring(found.start, found.end)
         val tool: ToolbarTool
         val word: String
         val whole = keywordTool(run, ctx)
@@ -2372,7 +2477,7 @@ object SmartSuggest {
             insert = null,
             // The span covers the trailing space too, so opening the tool
             // doesn't leave a stray gap where the keyword used to be.
-            replaceSpan = if (tool == ToolbarTool.TEXT_EDIT) 0 else match.value.length - run.length + word.length,
+            replaceSpan = if (tool == ToolbarTool.TEXT_EDIT) 0 else tail.length - found.end + word.length,
             tool = tool,
             prefill = null,
         )
@@ -2385,34 +2490,13 @@ object SmartSuggest {
      */
     private fun trailingKeyword(run: String, ctx: Context): Pair<ToolbarTool, String>? {
         if (!run.last().writtenWithoutSpaces()) return null
-        val overrides = decodeKeywords(ctx.keywordOverrides)
-        return ToolbarTool.entries.filter { it in ctx.enabledTools }
-            .flatMap { tool -> (overrides[tool] ?: defaultKeywordsFor(tool, ctx.keywordScripts)).map { tool to it } }
-            .filter { (_, keyword) ->
-                keyword.length >= 2 && run.endsWith(keyword) && keyword.all { it.writtenWithoutSpaces() }
-            }
+        return keywordTable(ctx).unspaced
+            .filter { (_, keyword) -> run.endsWith(keyword) }
             .maxByOrNull { (_, keyword) -> keyword.length }
     }
 
     /** Kana, or a Han ideograph of the basic blocks. */
     private fun Char.writtenWithoutSpaces(): Boolean = this in '\u3040'..'\u30FF' || this in '\u3400'..'\u9FFF'
-
-    /**
-     * Whether [typed] is one of [keywords].
-     *
-     * Case-insensitively by default, which is what a keyboard wants: nobody
-     * types "wiki" the same way twice. A tool the user marked case-sensitive
-     * compares literally instead, so "AI" can open the AI tool while "ai" in
-     * the middle of a word — or "Ai" at the start of a sentence the keyboard
-     * auto-capitalised — is left alone.
-     */
-    private fun matchesKeyword(typed: String, keywords: List<String>, caseSensitive: Boolean): Boolean =
-        if (caseSensitive) {
-            typed in keywords
-        } else {
-            val lower = typed.lowercase(Locale.ROOT)
-            keywords.any { it.lowercase(Locale.ROOT) == lower }
-        }
 
     // ---- repeated text ----
 
@@ -2448,7 +2532,7 @@ object SmartSuggest {
      * arrives as one keystroke with the punctuation. Combining marks count
      * as letters: in Bengali or Hindi a vowel sign is part of the word.
      */
-    private val VOCAB_TAIL by lazy {
+    private val VOCAB_TAIL by releasable {
         Regex("""(?<![\p{L}\p{M}\d'’-])([\p{L}\p{M}][\p{L}\p{M}'’-]{0,22}[\p{L}\p{M}])([\s\p{Punct}]{0,2})$""")
     }
 
@@ -2457,7 +2541,7 @@ object SmartSuggest {
      * glosses of more than one word ("হেয় করা"); tried longest first so the
      * phrase wins over its last word.
      */
-    private val VOCAB_PHRASE_TAIL by lazy {
+    private val VOCAB_PHRASE_TAIL by releasable {
         Regex(
             """((?:[\p{L}\p{M}][\p{L}\p{M}'’-]*[ ]+){0,${VocabIndex.MAX_TRIGGER_WORDS - 1}}""" +
                 """[\p{L}\p{M}][\p{L}\p{M}'’-]*[\p{L}\p{M}])([\s\p{Punct}]{0,2})$""",
@@ -2465,7 +2549,7 @@ object SmartSuggest {
     }
 
     /** A word a name can be made of: letters, with the marks names carry. */
-    private val NAME_WORD by lazy { Regex("""[\p{L}\p{M}][\p{L}\p{M}'’.\-]*""") }
+    private val NAME_WORD by releasable { Regex("""[\p{L}\p{M}][\p{L}\p{M}'’.\-]*""") }
 
     /**
      * A saved contact's name just typed: the chip offers to call them, and its
@@ -2603,7 +2687,7 @@ object SmartSuggest {
         )
     }
 
-    private val SPACES by lazy { Regex("""\s+""") }
+    private val SPACES by releasable { Regex("""\s+""") }
 
     /** The longest run of words before the cursor that is a gloss in the index, with its hit. */
     private fun phraseHit(tail: String, index: VocabIndex, ctx: Context): Pair<String, VocabIndex.TriggerHit>? {

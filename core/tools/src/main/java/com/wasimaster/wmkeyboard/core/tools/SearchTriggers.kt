@@ -55,6 +55,8 @@ object SearchTriggers {
     /** Words past this many characters are not a search any more, but a message. */
     const val MAX_QUERY = 60
 
+    private const val ASCII_END = 0x80
+
     /** One shortcut a line, the target's id, a tab, then the prefix. */
     fun encode(list: List<SearchTrigger>): String =
         list.joinToString("\n") { "${it.target.id}\t${it.prefix}" }
@@ -87,16 +89,23 @@ object SearchTriggers {
     fun match(text: String, triggers: List<SearchTrigger>): Match? {
         if (triggers.isEmpty() || text.isEmpty()) return null
         var best: Match? = null
+        var lower: String? = null
         for (trigger in triggers) {
-            val found = matchOne(text, trigger) ?: continue
+            // Asked on every letter, and the text almost never holds the "@"
+            // every shipped prefix opens with: then there is nothing to look
+            // for. No letter lowercases to an ASCII symbol.
+            val first = trigger.prefix[0]
+            if (first.code < ASCII_END && !first.isLetter() && first !in text) continue
+            val folded = lower ?: text.lowercase(Locale.ROOT).also { lower = it }
+            val found = matchOne(text, folded, trigger) ?: continue
             if (best == null || trigger.prefix.length > best.trigger.prefix.length) best = found
         }
         return best
     }
 
-    private fun matchOne(text: String, trigger: SearchTrigger): Match? {
+    /** [match] for one [trigger], with [lower] the text in lower case. */
+    private fun matchOne(text: String, lower: String, trigger: SearchTrigger): Match? {
         val prefix = trigger.prefix
-        val lower = text.lowercase(Locale.ROOT)
         val p = prefix.lowercase(Locale.ROOT)
         // The words may hold spaces, so look back for the last place the
         // prefix starts a word, within reach of the cursor.

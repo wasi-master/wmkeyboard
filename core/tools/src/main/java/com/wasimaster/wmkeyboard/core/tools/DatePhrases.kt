@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.tools
 
+import com.wasimaster.wmkeyboard.core.regex.releasable
 import java.text.Normalizer
 import java.util.Calendar
 import java.util.GregorianCalendar
@@ -59,9 +60,34 @@ object DatePhrases {
 
     internal enum class CountUnit { DAY, WEEK, MONTH }
 
-    internal class Counted(val regex: Regex, val unit: CountUnit)
+    // The patterns below cost 20-45 KB of native memory each, and two dozen
+    // of them make a table. So the date chip, which asks about the end of the
+    // text on every letter, reads it by hand ([candidatesAtEnd]) and only
+    // [findAll], for a note's highlights, compiles them.
 
-    internal class DayMonth(val regex: Regex, val dayGroup: Int, val monthGroup: Int, val yearGroup: Int, val named: Boolean)
+    /** An "in N days" template: [prefix], a number, [suffix]. */
+    internal class Counted(val prefix: String, val suffix: String, val unit: CountUnit, unspaced: Boolean) {
+        val regex by releasable {
+            val pattern = literal(prefix) + (if (prefix.isEmpty()) "" else "\\s?") + "(\\d{1,$COUNT_DIGITS})" +
+                (if (suffix.isEmpty()) "" else "\\s?") + literal(suffix)
+            Regex(before(unspaced) + pattern + after(unspaced))
+        }
+    }
+
+    /** One order a day and a month are written in. [letters] are those of the words between them, all of which must be there. */
+    internal class DayMonth(
+        val pattern: String,
+        val dayGroup: Int,
+        val monthGroup: Int,
+        val yearGroup: Int,
+        val named: Boolean,
+        val letters: String,
+    ) {
+        val regex by releasable { Regex(pattern) }
+
+        /** The same at the end of the text, compiled only for one with a number and a month in it. */
+        val atEnd by releasable { Regex("(?:" + pattern + ")$") }
+    }
 
     internal class Table(
         val language: String,
@@ -73,10 +99,12 @@ object DatePhrases {
         val guards: Map<String, Set<String>>,
         val unspaced: Boolean,
     ) {
-        /** Every fixed phrase, longest first, as one alternation; null when there are none. */
-        val fixedRegex: Regex? = fixed.keys.takeIf { it.isNotEmpty() }?.let { keys ->
-            val alternatives = keys.sortedByDescending { it.length }.joinToString("|") { literal(it) }
-            Regex(before(unspaced) + "($alternatives)" + after(unspaced))
+        /** Every fixed phrase, longest first. */
+        val phrases: List<String> = fixed.keys.sortedByDescending { it.length }
+
+        /** The [phrases] as one alternation; not to be asked for when there are none. */
+        val fixedRegex by releasable {
+            Regex(before(unspaced) + "(${phrases.joinToString("|") { literal(it) }})" + after(unspaced))
         }
     }
 
@@ -88,6 +116,9 @@ object DatePhrases {
     private const val MAX_MONTHS = 24
     private const val DAYS_IN_WEEK = 7
     private const val MONTHS_IN_YEAR = 12
+
+    /** The most digits the number in "in N days" is read with. */
+    private const val COUNT_DIGITS = 3
 
     /** Counts formatted to read back the "in N days" templates; enough to meet every plural form. */
     private val SAMPLE_COUNTS = intArrayOf(1, 2, 3, 4, 5, 6, 10, 11, 12, 20, 21, 22, 25, 100, 101, 102)
@@ -165,7 +196,7 @@ object DatePhrases {
         val folded = fold(text)
         var best: Pair<Candidate, Table>? = null
         for (table in tablesFor(languages, text)) {
-            val candidate = candidates(folded.text, table, atEnd = true).minByOrNull { it.start } ?: continue
+            val candidate = candidatesAtEnd(folded.text, table).minByOrNull { it.start } ?: continue
             if (best == null || candidate.start < best.first.start) best = candidate to table
         }
         val (candidate, table) = best ?: return null
@@ -183,7 +214,7 @@ object DatePhrases {
         val folded = fold(text)
         val found = ArrayList<Pair<Candidate, Table>>()
         for (table in tablesFor(languages, text)) {
-            for (candidate in candidates(folded.text, table, atEnd = false)) found += candidate to table
+            for (candidate in candidates(folded.text, table)) found += candidate to table
         }
         // Earliest first, the longest of those that start together.
         found.sortWith(compareBy<Pair<Candidate, Table>> { it.first.start }.thenByDescending { it.first.end })
@@ -221,67 +252,121 @@ object DatePhrases {
 
     private class Candidate(val start: Int, val end: Int, val names: Names, val resolve: (Long, Table) -> Long?)
 
-    private fun candidates(text: String, table: Table, atEnd: Boolean): List<Candidate> {
+    /** Every phrase anywhere in [text], which [fold] has been over. */
+    private fun candidates(text: String, table: Table): List<Candidate> {
         val out = ArrayList<Candidate>()
-        fun scan(regex: Regex): Sequence<MatchResult> =
-            if (atEnd) {
-                anchored(regex).find(text)?.let { sequenceOf(it) } ?: emptySequence()
-            } else {
-                regex.findAll(text)
-            }
-
-        table.fixedRegex?.let { regex ->
-            for (match in scan(regex)) {
-                val key = match.groupValues[1]
-                val meaning = table.fixed[key] ?: continue
-                val start = match.groups[1]!!.range.first
-                val end = match.groups[1]!!.range.last + 1
-                if (meaning != Meaning.Backward && guarded(text, start, key, table)) continue
-                out += Candidate(
-                    start, end,
-                    names = if (meaning is Meaning.Weekday || meaning is Meaning.WeekdayOfWeek) Names.WEEKDAY else Names.NOTHING,
-                ) { today, t -> fixedDay(meaning, today, t) }
+        if (table.phrases.isNotEmpty()) {
+            for (match in table.fixedRegex.findAll(text)) {
+                val range = match.groups[1]!!.range
+                fixedCandidate(text, range.first, range.last + 1, match.groupValues[1], table)?.let { out += it }
             }
         }
         for (counted in table.counted) {
-            for (match in scan(counted.regex)) {
-                val n = match.groupValues[1].toIntOrNull() ?: continue
-                val limit = when (counted.unit) {
-                    CountUnit.DAY -> MAX_DAYS
-                    CountUnit.WEEK -> MAX_WEEKS
-                    CountUnit.MONTH -> MAX_MONTHS
-                }
-                if (n !in 1..limit) continue
-                val range = match.groups[0]!!.range
-                out += Candidate(range.first, range.last + 1, Names.NOTHING) { today, _ ->
-                    when (counted.unit) {
-                        CountUnit.DAY -> today + n
-                        CountUnit.WEEK -> today + DAYS_IN_WEEK.toLong() * n
-                        CountUnit.MONTH -> addMonths(today, n)
-                    }
-                }
+            for (match in counted.regex.findAll(text)) {
+                countedCandidate(match.groupValues[1], counted.unit, match.range.first, match.range.last + 1)?.let { out += it }
             }
         }
         for (shape in table.dayMonth) {
-            for (match in scan(shape.regex)) {
-                val day = match.groupValues[shape.dayGroup].toIntOrNull() ?: continue
-                val monthText = match.groupValues[shape.monthGroup]
-                val month = if (shape.named) {
-                    table.months[monthText] ?: table.months[monthText.trimEnd('.')] ?: continue
-                } else {
-                    monthText.toIntOrNull() ?: continue
-                }
-                val year = if (shape.yearGroup > 0) match.groupValues[shape.yearGroup].toIntOrNull() else null
-                val range = match.groups[0]!!.range
-                out += Candidate(range.first, range.last + 1, Names.DATE) { today, _ -> monthDay(month, day, year, today) }
-            }
+            for (match in shape.regex.findAll(text)) dayMonthCandidate(match, shape, table)?.let { out += it }
         }
         return out
     }
 
-    private val anchoredCache = ConcurrentHashMap<Regex, Regex>()
+    /**
+     * What each pattern of [candidates] finds that runs to the end of
+     * [text]: the longest one of each, since the end is where they all stop.
+     * [fold] leaves single spaces only, so a phrase is there exactly when the
+     * text ends with it.
+     */
+    private fun candidatesAtEnd(text: String, table: Table): List<Candidate> {
+        val out = ArrayList<Candidate>()
+        phraseAtEnd(text, table)?.let { fixedCandidate(text, text.length - it.length, text.length, it, table) }?.let { out += it }
+        // Everything else has a number in it, and fold() has made its digits ASCII.
+        if (text.none { it in '0'..'9' }) return out
+        for (counted in table.counted) {
+            countedAtEnd(text, counted, table.unspaced)
+                ?.let { (start, number) -> countedCandidate(number, counted.unit, start, text.length) }
+                ?.let { out += it }
+        }
+        val month = table.months.keys.any { it.isNotEmpty() && it in text }
+        for (shape in table.dayMonth) {
+            if ((shape.named && !month) || shape.letters.any { it !in text }) continue
+            shape.atEnd.find(text)?.let { dayMonthCandidate(it, shape, table) }?.let { out += it }
+        }
+        return out
+    }
 
-    private fun anchored(regex: Regex): Regex = anchoredCache.getOrPut(regex) { Regex("(?:" + regex.pattern + ")$") }
+    /** The phrase [Table.fixedRegex] matches up to the end of [text], or null. */
+    internal fun phraseAtEnd(text: String, table: Table): String? =
+        table.phrases.firstOrNull { text.endsWith(it) && startsFree(text, text.length - it.length, table.unspaced) }
+
+    /** Where what [Counted.regex] matches up to the end of [text] starts, and the number in it, or null. */
+    internal fun countedAtEnd(text: String, counted: Counted, unspaced: Boolean): Pair<Int, String>? {
+        if (!text.endsWith(counted.suffix)) return null
+        var end = text.length - counted.suffix.length
+        if (counted.suffix.isNotEmpty() && end > 0 && text[end - 1] == ' ') end--
+        for (digits in COUNT_DIGITS downTo 1) {
+            val from = end - digits
+            if (from < 0 || (from until end).any { text[it] !in '0'..'9' }) continue
+            var start = from
+            if (counted.prefix.isNotEmpty()) {
+                if (start > 0 && text[start - 1] == ' ') start--
+                if (!text.startsWith(counted.prefix, start - counted.prefix.length)) continue
+                start -= counted.prefix.length
+            }
+            if (startsFree(text, start, unspaced)) return start to text.substring(from, end)
+        }
+        return null
+    }
+
+    /** What [before] asks: no letter, mark or number in front of [start], or no number in the [UNSPACED] languages. */
+    private fun startsFree(text: String, start: Int, unspaced: Boolean): Boolean {
+        if (start == 0) return true
+        return when (Character.getType(text.codePointBefore(start)).toByte()) {
+            Character.DECIMAL_DIGIT_NUMBER, Character.LETTER_NUMBER, Character.OTHER_NUMBER -> false
+            Character.UPPERCASE_LETTER, Character.LOWERCASE_LETTER, Character.TITLECASE_LETTER,
+            Character.MODIFIER_LETTER, Character.OTHER_LETTER,
+            Character.NON_SPACING_MARK, Character.ENCLOSING_MARK, Character.COMBINING_SPACING_MARK,
+            -> unspaced
+            else -> true
+        }
+    }
+
+    private fun fixedCandidate(text: String, start: Int, end: Int, key: String, table: Table): Candidate? {
+        val meaning = table.fixed[key] ?: return null
+        if (meaning != Meaning.Backward && guarded(text, start, key, table)) return null
+        val names = if (meaning is Meaning.Weekday || meaning is Meaning.WeekdayOfWeek) Names.WEEKDAY else Names.NOTHING
+        return Candidate(start, end, names) { today, t -> fixedDay(meaning, today, t) }
+    }
+
+    private fun countedCandidate(number: String, unit: CountUnit, start: Int, end: Int): Candidate? {
+        val n = number.toIntOrNull() ?: return null
+        val limit = when (unit) {
+            CountUnit.DAY -> MAX_DAYS
+            CountUnit.WEEK -> MAX_WEEKS
+            CountUnit.MONTH -> MAX_MONTHS
+        }
+        if (n !in 1..limit) return null
+        return Candidate(start, end, Names.NOTHING) { today, _ ->
+            when (unit) {
+                CountUnit.DAY -> today + n
+                CountUnit.WEEK -> today + DAYS_IN_WEEK.toLong() * n
+                CountUnit.MONTH -> addMonths(today, n)
+            }
+        }
+    }
+
+    private fun dayMonthCandidate(match: MatchResult, shape: DayMonth, table: Table): Candidate? {
+        val day = match.groupValues[shape.dayGroup].toIntOrNull() ?: return null
+        val monthText = match.groupValues[shape.monthGroup]
+        val month = if (shape.named) {
+            table.months[monthText] ?: table.months[monthText.trimEnd('.')] ?: return null
+        } else {
+            monthText.toIntOrNull() ?: return null
+        }
+        val year = if (shape.yearGroup > 0) match.groupValues[shape.yearGroup].toIntOrNull() else null
+        return Candidate(match.range.first, match.range.last + 1, Names.DATE) { today, _ -> monthDay(month, day, year, today) }
+    }
 
     /** Whether the word right before [start] is one of the table's guard words for [key]. */
     private fun guarded(text: String, start: Int, key: String, table: Table): Boolean {
@@ -386,11 +471,7 @@ object DatePhrases {
         for (key in backward) fixed[key] = Meaning.Backward
 
         val unspaced = language in UNSPACED
-        val counted = IcuRelative.counted(locale).map { (prefix, suffix, unit) ->
-            val pattern = literal(prefix) + (if (prefix.isEmpty()) "" else "\\s?") + "(\\d{1,3})" +
-                (if (suffix.isEmpty()) "" else "\\s?") + literal(suffix)
-            Counted(Regex(before(unspaced) + pattern + after(unspaced)), unit)
-        }
+        val counted = IcuRelative.counted(locale).map { (prefix, suffix, unit) -> Counted(prefix, suffix, unit, unspaced) }
 
         val months = HashMap<String, Int>()
         monthNames(locale).forEachIndexed { index, names ->
@@ -407,7 +488,9 @@ object DatePhrases {
         val dayMonth = if (monthAlternation.isEmpty()) {
             emptyList()
         } else {
+            // "MMMM d" and "MMM d" both come out as the same pattern.
             dayMonthPatterns(locale).mapNotNull { dayMonthShape(it, monthAlternation, extra.daySuffix, unspaced) }
+                .distinctBy { listOf(it.pattern, it.dayGroup, it.monthGroup, it.named) }
         }
 
         val guards = extra.guards.mapKeys { (key, _) -> if (key == "*") key else fold(key).text }
@@ -462,7 +545,7 @@ object DatePhrases {
         var dayGroup = -1
         var monthGroup = -1
         var named = false
-        var letters = false
+        val letters = StringBuilder()
         fun literalText(text: String) {
             // Folded piece by piece: fold() drops a space with nothing before it.
             if (text.isNotEmpty() && text.all { it.isWhitespace() || it == '\u00A0' || it == '\u202F' }) {
@@ -473,7 +556,7 @@ object DatePhrases {
                 when {
                     c == ' ' -> out.append("\\s?")
                     c.isLetter() -> {
-                        letters = true
+                        letters.append(c)
                         out.append(Regex.escape(c.toString()))
                     }
                     else -> out.append(Regex.escape(c.toString())).append('?')
@@ -516,10 +599,10 @@ object DatePhrases {
             }
             i++
         }
-        if (dayGroup < 0 || monthGroup < 0 || (!named && !letters)) return null
+        if (dayGroup < 0 || monthGroup < 0 || (!named && letters.isEmpty())) return null
         val yearGroup = ++group
         out.append("(?:,?\\s?(\\d{4})(?!\\d))?")
-        return DayMonth(Regex(before(unspaced) + out + after(unspaced)), dayGroup, monthGroup, yearGroup, named)
+        return DayMonth(before(unspaced) + out + after(unspaced), dayGroup, monthGroup, yearGroup, named, letters.toString())
     }
 
     // ---- folding ----
@@ -553,6 +636,8 @@ object DatePhrases {
                 Character.isWhitespace(cp) || cp == 0x00A0 || cp == 0x202F || cp == 0x2007 -> {
                     if (out.isNotEmpty() && out.last() != ' ') add(' ', i, next)
                 }
+                // Plain letters and punctuation have no marks to take off.
+                cp < 0x80 -> add(Character.toLowerCase(cp).toChar(), i, next)
                 cp in 0xAC00..0xD7A3 -> add(cp.toChar(), i, next)
                 else -> {
                     val lower = String(Character.toChars(Character.toLowerCase(cp)))

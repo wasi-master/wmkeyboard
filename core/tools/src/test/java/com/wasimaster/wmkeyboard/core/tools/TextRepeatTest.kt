@@ -171,6 +171,16 @@ class TextRepeatTest {
     }
 
     @Test
+    fun aUnitWithNoCopyBeforeItIsNoRun() {
+        // Ends alike, but the separator or the text in front differs.
+        assertNull(run("no,no no", 3))
+        assertNull(run("a cat sat on the mat", 2))
+        assertEquals("the cat", run("the cat the cat", 2)!!.unit)
+        assertEquals(2, run("the cat the cat", 2)!!.count)
+        assertEquals("no" to ", ", run("no, no, no")!!.let { it.unit to it.separator })
+    }
+
+    @Test
     fun aCutOffWindowDropsItsFirstCopy() {
         assertEquals(3, run("no no no no", truncated = true)!!.count)
         assertNull(run("no no no", truncated = true))

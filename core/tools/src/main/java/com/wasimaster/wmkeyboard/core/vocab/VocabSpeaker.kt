@@ -62,6 +62,17 @@ class VocabSpeaker(context: Context) {
     private var onDone: (() -> Unit)? = null
 
     /**
+     * Whether something is being said, or is about to be: the owner may
+     * [shutdown] an idle speaker to let go of the phone's speech engine, whose
+     * process stays up for as long as this holds it. Main thread, like the rest.
+     */
+    val busy: Boolean
+        get() = onDone != null || pending != null ||
+            runCatching { player?.isPlaying }.getOrNull() == true ||
+            runCatching { tts?.isSpeaking }.getOrNull() == true ||
+            (offline.isInitialized() && SpeechOut.isReading)
+
+    /**
      * Plays [audioUrl] when given, else speaks [word]. [rate] and [pitch] are
      * the synthesiser's, 1.0 being its default; [locale] its voice. [onDone]
      * fires once the speech ends, for a button that reads Stop meanwhile.

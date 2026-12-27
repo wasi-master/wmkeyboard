@@ -37,6 +37,19 @@ class SearchTriggersTest {
     }
 
     @Test
+    fun `prefixes that open with a letter or with a letter's capital still count`() {
+        val own = listOf(
+            SearchTrigger("!", SearchTarget.GIF),
+            SearchTrigger("G", SearchTarget.WEB),
+            SearchTrigger("Ö?", SearchTarget.WIKIPEDIA),
+        )
+        assertEquals(SearchTarget.GIF, SearchTriggers.match("so !cats", own)?.trigger?.target)
+        assertEquals(SearchTarget.WEB, SearchTriggers.match("g cats", own)?.trigger?.target)
+        assertEquals(SearchTarget.WIKIPEDIA, SearchTriggers.match("ö?cats", own)?.trigger?.target)
+        assertNull(SearchTriggers.match("just cats", own))
+    }
+
+    @Test
     fun `the longer of two fitting prefixes wins`() {
         val m = SearchTriggers.match("@wiki tagore", triggers)!!
         assertEquals(SearchTarget.WIKIPEDIA, m.trigger.target)

@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.util.Random
 
 /**
  * [DatePhrases] against the platform's own ICU (`android.icu`, which
@@ -153,5 +154,37 @@ class DatePhrasesTest {
         val found = DatePhrases.findAll(text, today, listOf("de"))
         assertEquals(listOf("nächsten Freitag", "14. August", "heute"), found.map { text.substring(it.start, it.end) })
         assertEquals(listOf(aug14, aug14, today), found.map { it.jdn })
+    }
+
+    /**
+     * The end of a text is read by hand, since the patterns cost the keyboard
+     * some 540 KB of native memory; this holds it to what they say, over each
+     * language's own phrases put together at random.
+     */
+    @Test
+    fun `the end of a text reads as the patterns read it`() {
+        val random = Random(7)
+        for (language in listOf("en", "de", "es", "hi", "bn", "ru", "ar", "ja", "zh")) {
+            val table = DatePhrases.table(language)
+            assertTrue(language, table.phrases.isNotEmpty())
+            val fixed = Regex("(?:${table.fixedRegex.pattern})$")
+            val counted = table.counted.map { it to Regex("(?:${it.regex.pattern})$") }
+            val pieces = table.phrases + table.counted.flatMap { listOf(it.prefix, it.suffix) }.filter { it.isNotEmpty() } +
+                listOf("1", "22", "333", "4444", "x", "-", "_", "'", "½", "\u09BE", "\u0915", "日", "।")
+            repeat(4_000) {
+                val raw = buildString {
+                    repeat(1 + random.nextInt(6)) {
+                        append(pieces[random.nextInt(pieces.size)])
+                        if (random.nextInt(3) > 0) append(' ')
+                    }
+                }
+                val text = DatePhrases.fold(if (random.nextInt(4) > 0) raw.trimEnd() else raw).text
+                assertEquals("$language [$text]", fixed.find(text)?.groupValues?.get(1), DatePhrases.phraseAtEnd(text, table))
+                for ((template, pattern) in counted) {
+                    val match = pattern.find(text)?.let { it.range.first to it.groupValues[1] }
+                    assertEquals("$language [$text]", match, DatePhrases.countedAtEnd(text, template, table.unspaced))
+                }
+            }
+        }
     }
 }
