@@ -15935,8 +15935,38 @@ open class WMKeyboardService : InputMethodService() {
      * Ctrl behaves like the base key instead of typing itself.
      */
     fun onText(text: String) {
-        vibrate()
+        popupPickFeedback()
         onKey(Key(label = text))
+    }
+
+    /** True while the commit of a finger lifting off its popup runs; see [onAlternateLift]. */
+    private var liftingOffPopup = false
+
+    /**
+     * Runs [commit], the pick of the finger that opened a popup and now lifts
+     * off it. Everything it calls runs before it returns, so a flag is enough
+     * to tell that pick from a tap on an entry.
+     */
+    private fun onAlternateLift(commit: () -> Unit) {
+        liftingOffPopup = true
+        try {
+            commit()
+        } finally {
+            liftingOffPopup = false
+        }
+    }
+
+    /**
+     * What typing a popup's entry feels and sounds like. A tap on the entry is
+     * a press of its own. A lift is the end of one that has vibrated already,
+     * so it only sounds, unless Press and hold release haptics is on: then the
+     * key's gesture plays both right after the commit.
+     */
+    private fun popupPickFeedback() {
+        when {
+            !liftingOffPopup -> vibrate()
+            !_uiState.value.settings.haptics.onLongPressRelease -> playKeySound()
+        }
     }
 
     /**
@@ -53411,9 +53441,9 @@ open class WMKeyboardService : InputMethodService() {
         startActivity(intent)
     }
 
-    /** Symbol cell tapped: type it and remember it under Recents. */
+    /** Symbol cell tapped, or picked from its popup: type it and remember it under Recents. */
     fun onSymbolInsert(symbol: String) {
-        vibrate()
+        popupPickFeedback()
         val ic = currentInputConnection ?: return
         commitComposing(ic, autocorrect = false)
         ic.commitText(symbol, 1)
@@ -62771,6 +62801,7 @@ open class WMKeyboardService : InputMethodService() {
             onIncognitoBadge = ::onIncognitoBadge,
             onBackToKeys = ::onBackToKeys,
             onAlternatePicked = ::onAlternatePicked,
+            onAlternateLift = ::onAlternateLift,
             dictionaryBar = com.wasimaster.wmkeyboard.ime.ui.DictionaryBarCallbacks(
                 onToggle = ::onDictionaryChipToggle,
                 onFilter = ::onDictionaryFilterSelect,
