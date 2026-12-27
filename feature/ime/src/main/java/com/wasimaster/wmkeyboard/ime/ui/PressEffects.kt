@@ -328,7 +328,7 @@ internal fun DrawScope.drawKeycapWatercolor(
     val ease = easeOut(u)
     val rise = min(1f, age / 45f)
     val fade = (1f - u).pow(1.25f)
-    val alpha = (kit.effect.intensity.coerceAtLeast(0.45f) * 0.9f * rise * fade).coerceIn(0f, 1f)
+    val alpha = (kit.effect.keycapWashIntensity * rise * fade).coerceIn(0f, 1f)
     if (alpha <= 0.004f) return
     val startR = face.height * 0.22f
     val maxCornerR = hypot(face.width / 2f, face.height / 2f) * 1.18f

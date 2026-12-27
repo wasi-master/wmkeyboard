@@ -417,7 +417,12 @@ data class BoardEffectSpec(
      * [BoardEffectKind.WATERCOLOR] and [BoardEffectKind.WATERCOLOR_WAVE].
      */
     val keycapWash: Boolean = false,
+    /** Opacity ceiling of [keycapWash], independent of the underlay's [intensity]. 0..1. */
+    val keycapWashIntensity: Float = DEFAULT_KEYCAP_WASH_INTENSITY,
 )
+
+/** Default opacity ceiling for the circular pressed-key watercolour wash. */
+const val DEFAULT_KEYCAP_WASH_INTENSITY = 0.85f
 
 /**
  * One colour pool's place on the board: its centre as fractions of the

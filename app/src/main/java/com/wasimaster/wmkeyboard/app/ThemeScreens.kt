@@ -6777,13 +6777,23 @@ private fun ThemeEditorContent(
                     }
                 }
             }
-            if (effectKind == BoardEffectKind.WATERCOLOR || effectKind == BoardEffectKind.WATERCOLOR_WAVE) item {
-                ToggleSetting(
-                    title = R.string.theme_board_effect_keycap_wash_title,
-                    subtitle = null,
-                    checked = boardEffect.keycapWash,
-                    info = stringResource(R.string.theme_board_effect_keycap_wash_body),
-                ) { on -> updateBoardEffect { it.copy(keycapWash = on) } }
+            if (effectKind == BoardEffectKind.WATERCOLOR || effectKind == BoardEffectKind.WATERCOLOR_WAVE) {
+                item {
+                    ToggleSetting(
+                        title = R.string.theme_board_effect_keycap_wash_title,
+                        subtitle = null,
+                        checked = boardEffect.keycapWash,
+                        info = stringResource(R.string.theme_board_effect_keycap_wash_body),
+                    ) { on -> updateBoardEffect { it.copy(keycapWash = on) } }
+                }
+                if (boardEffect.keycapWash) item {
+                    SliderRow(
+                        R.string.theme_board_effect_keycap_wash_intensity_title,
+                        value = boardEffect.keycapWashIntensity,
+                        range = BOARD_EFFECT_INTENSITY_RANGE,
+                        display = { "%d%%".format((it * 100).roundToInt()) },
+                    ) { v -> updateBoardEffect { it.copy(keycapWashIntensity = (v * 20).roundToInt() / 20f) } }
+                }
             }
             // Two colours always; a third and a fourth once the one before is set.
             for (slot in 0 until MAX_BOARD_EFFECT_COLORS) {

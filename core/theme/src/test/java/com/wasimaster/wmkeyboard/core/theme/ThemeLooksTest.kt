@@ -129,6 +129,8 @@ class ThemeLooksTest {
         assertEquals(BoardEffectKind.WATERCOLOR_WAVE, boardEffectKindOrNull("watercolor_wave"))
         assertFalse(BoardEffectSpec(kind = "WATERCOLOR").keycapWash)
         assertTrue(BoardEffectSpec(kind = "WATERCOLOR_WAVE", keycapWash = true).keycapWash)
+        assertEquals(DEFAULT_KEYCAP_WASH_INTENSITY, BoardEffectSpec(kind = "WATERCOLOR").keycapWashIntensity)
+        assertEquals(0.4f, BoardEffectSpec(kind = "WATERCOLOR", keycapWash = true, keycapWashIntensity = 0.4f).keycapWashIntensity)
         assertEquals(BoardEffectKind.LIGHT_POOL, boardEffectKindOrNull("light_pool"))
         assertEquals(KeyLightingColorMode.PASTEL, keyLightingColorModeOrNull("pastel"))
         assertEquals(KeyLightingTarget.GLITTER, keyLightingTargetOrNull("GLITTER"))
