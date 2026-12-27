@@ -411,6 +411,12 @@ data class BoardEffectSpec(
      * Other kinds ignore it.
      */
     val orbSpots: List<OrbSpot> = emptyList(),
+    /**
+     * Also wash the pressed keycap itself with a circular watercolour bloom
+     * spreading outward from the key's centre behind the label. Used by
+     * [BoardEffectKind.WATERCOLOR] and [BoardEffectKind.WATERCOLOR_WAVE].
+     */
+    val keycapWash: Boolean = false,
 )
 
 /**

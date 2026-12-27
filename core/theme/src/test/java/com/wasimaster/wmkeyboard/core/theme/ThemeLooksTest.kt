@@ -127,6 +127,8 @@ class ThemeLooksTest {
         assertTrue(BoardEffectKind.WATERCOLOR_WAVE.behindKeys)
         assertEquals(BoardEffectKind.WATERCOLOR, boardEffectKindOrNull("watercolor"))
         assertEquals(BoardEffectKind.WATERCOLOR_WAVE, boardEffectKindOrNull("watercolor_wave"))
+        assertFalse(BoardEffectSpec(kind = "WATERCOLOR").keycapWash)
+        assertTrue(BoardEffectSpec(kind = "WATERCOLOR_WAVE", keycapWash = true).keycapWash)
         assertEquals(BoardEffectKind.LIGHT_POOL, boardEffectKindOrNull("light_pool"))
         assertEquals(KeyLightingColorMode.PASTEL, keyLightingColorModeOrNull("pastel"))
         assertEquals(KeyLightingTarget.GLITTER, keyLightingTargetOrNull("GLITTER"))

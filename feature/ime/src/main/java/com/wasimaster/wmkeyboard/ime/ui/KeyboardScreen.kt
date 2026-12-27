@@ -26854,12 +26854,22 @@ private fun BoxScope.KeyGridOverlays(
 
     // The press splashes, over the keys so a solid key still shows them,
     // asleep whenever nobody is typing. Underlay press kinds draw in
-    // [KeyGridUnderlays] instead.
-    looks.pressEffect?.takeUnless { it.kind.behindKeys }?.let {
-        PressEffectOverlay(
-            it, Modifier.matchParentSize(), keyRects::cellRects, kbTheme.keyRadiusDp.toFloat(),
-            keyGapH(settings).value, keyGapV(settings).value,
-        )
+    // [KeyGridUnderlays] instead; when they also wash the pressed keycap, that
+    // circular bloom draws here using Screen/Multiply so labels stay crisp.
+    looks.pressEffect?.let { effect ->
+        if (!effect.kind.behindKeys) {
+            PressEffectOverlay(
+                effect, Modifier.matchParentSize(), keyRects::cellRects, kbTheme.keyRadiusDp.toFloat(),
+                keyGapH(settings).value, keyGapV(settings).value,
+            )
+        } else if (effect.keycapWash) {
+            KeycapWatercolorOverlay(
+                effect, keyRects::cellRects, kbTheme.keyRadiusDp.toFloat(),
+                keyGapH(settings).value, keyGapV(settings).value,
+                shapeAt = keyRects::shapeAt,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
     }
 
     // The key lighting's face and outline half, over the keys.

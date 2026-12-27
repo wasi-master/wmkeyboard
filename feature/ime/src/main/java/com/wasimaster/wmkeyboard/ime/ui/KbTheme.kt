@@ -459,6 +459,8 @@ data class KbBoardEffect(
     val ownColors: Boolean = true,
     /** The ORBS pools' own places, held to their ranges; empty scatters them. See [BoardEffectSpec.orbSpots]. */
     val orbSpots: List<OrbSpot> = emptyList(),
+    /** Whether WATERCOLOR / WATERCOLOR_WAVE also wash the pressed keycap behind its label. */
+    val keycapWash: Boolean = false,
 )
 
 /** A [KeyLightingSpec] resolved the same way. */
@@ -503,6 +505,7 @@ internal fun resolveBoardEffect(spec: BoardEffectSpec, accent: Color, keyText: C
                 radius = it.radius.finiteOr(0.3f).coerceIn(ORB_SPOT_RADIUS_RANGE),
             )
         },
+        keycapWash = spec.keycapWash,
     )
 }
 

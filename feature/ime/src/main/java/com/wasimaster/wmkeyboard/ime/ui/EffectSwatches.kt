@@ -20,11 +20,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -72,11 +76,48 @@ fun BoardEffectPickerTile(
         if (kind.behindKeys) {
             BoardEffectSwatch(effect, Modifier.matchParentSize(), animate = animate && kind.onPress)
             MiniKey(colors)
+            if (effect.keycapWash) {
+                KeycapWashSwatch(effect, colors, animate = animate && kind.onPress, modifier = Modifier.matchParentSize())
+            }
         } else {
             if (kind.onPress) MiniKey(colors)
             // Only the press kinds move here: two dozen moving boards running at
             // once in a list would cost more than the list is worth.
             BoardEffectSwatch(effect, Modifier.matchParentSize(), animate = animate && kind.onPress)
+        }
+    }
+}
+
+/** The circular keycap wash in a picker tile, clipped to [miniKeyRect] and synced to [BoardEffectSwatch]. */
+@Composable
+private fun KeycapWashSwatch(
+    effect: KbBoardEffect,
+    colors: SwatchColors,
+    animate: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val kit = remember(effect) { PressKit(effect) }
+    val clipShapePath = remember { Path() }
+    val dark = remember(colors.key) { Color(colors.key.toInt()).luminance() < 0.5f }
+    val clock = swatchClock(animate)
+    Canvas(modifier = modifier) {
+        val face = miniKeyRect()
+        val radius = CornerRadius(MINI_KEY_RADIUS_DP * density)
+        clipShapePath.reset()
+        clipShapePath.addRoundRect(RoundRect(face, radius))
+        val age = if (!animate) {
+            (kit.keycapLifeMs * 0.35f).toLong()
+        } else {
+            val cycle = kit.lifeMs + 350L
+            clock.longValue % cycle
+        }
+        val seed = if (!animate) 11 else {
+            val cycle = kit.lifeMs + 350L
+            val round = clock.longValue / cycle
+            ((round * 7919L) xor ((round * 7919L) ushr 21)).toInt() * -1640531535
+        }
+        clipPath(clipShapePath) {
+            drawKeycapWatercolor(kit, face, age, seed, dark)
         }
     }
 }

@@ -1203,6 +1203,8 @@
     <string name="theme_board_effect_palette_title">Colour palette</string>
     <string name="theme_board_effect_palette_rainbow_label">Rainbow</string>
     <string name="theme_board_effect_palette_body">Pick Rainbow to cycle through bright hues automatically, or pick a ready set of four colours such as Sky or Dusk. Editing any colour below switches to Your own colours.</string>
+    <string name="theme_board_effect_keycap_wash_title">Wash pressed key</string>
+    <string name="theme_board_effect_keycap_wash_body">Also spread a soft circular watercolour bloom from the centre of the pressed key while keeping the label crisp.</string>
     <string name="theme_lighting_pattern_steady_label">Steady</string>
     <string name="theme_lighting_pattern_breathe_label">Breathe</string>
     <string name="theme_lighting_pattern_wave_label">Wave</string>

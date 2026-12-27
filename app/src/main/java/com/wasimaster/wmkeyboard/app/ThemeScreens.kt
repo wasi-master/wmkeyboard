@@ -6777,6 +6777,14 @@ private fun ThemeEditorContent(
                     }
                 }
             }
+            if (effectKind == BoardEffectKind.WATERCOLOR || effectKind == BoardEffectKind.WATERCOLOR_WAVE) item {
+                ToggleSetting(
+                    title = R.string.theme_board_effect_keycap_wash_title,
+                    subtitle = null,
+                    checked = boardEffect.keycapWash,
+                    info = stringResource(R.string.theme_board_effect_keycap_wash_body),
+                ) { on -> updateBoardEffect { it.copy(keycapWash = on) } }
+            }
             // Two colours always; a third and a fourth once the one before is set.
             for (slot in 0 until MAX_BOARD_EFFECT_COLORS) {
                 if (slot >= 2 && slot > boardEffect.colors.size) continue
