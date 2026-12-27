@@ -36,7 +36,7 @@ class UserLexicon(private val storageFile: File?) {
 
     private val snapshotFile = storageFile?.let(::SnapshotFile)
 
-    /** The trie the Kotlin walks read, copied out of Rust when it changes. */
+    /** The trie the Kotlin walks read, copied out of Rust when it changes; let go of by [releaseWalk]. */
     @Volatile
     private var exported: LexiconTrie? = null
 
@@ -282,6 +282,23 @@ class UserLexicon(private val storageFile: File?) {
         return LexiconTrie.of(native, PredictionNative.lexExportTrie(native)).also { exported = it }
     }
 
+    /**
+     * Lets go of the copy [walkers] made, up to half a megabyte, for a
+     * keyboard that is off screen; the next walk makes it again. Takes no
+     * lock, so it never waits for a save.
+     */
+    fun releaseWalk() {
+        exported = null
+    }
+
+    /**
+     * [allWords] with an apostrophe in them, in the same order. Read off the
+     * trie the walks already hold: a glide asks after every finished text, and
+     * listing the whole vocabulary for the few made objects for every word.
+     */
+    fun wordsWithApostrophe(): List<Pair<String, Int>> =
+        trie().wordsHolding(WordContext::isApostrophe).map { (displayOf(it) ?: it) to frequencyOf(it) }
+
     fun contains(word: String): Boolean = PredictionNative.lexContains(native, WordKey.of(word))
 
     /**
@@ -358,8 +375,7 @@ class UserLexicon(private val storageFile: File?) {
     private fun load() {
         val file = storageFile ?: return
         if (!file.exists()) return
-        val text = runCatching { file.readText() }.getOrNull() ?: return
-        PredictionNative.lexLoad(native, text)
+        PredictionNative.lexLoadFile(native, file.absolutePath)
     }
 
     companion object {
@@ -428,6 +444,22 @@ internal class LexiconTrie private constructor(
 
     /** Whether the trie holds nothing at all. */
     val isEmpty: Boolean get() = childStart[1] == 0 && !words[0]
+
+    /** Every word with a character that [wanted] takes, in key order. */
+    fun wordsHolding(wanted: (Char) -> Boolean): List<String> {
+        val out = ArrayList<String>()
+        val path = StringBuilder()
+        fun walk(node: Int, held: Boolean) {
+            if (held && words[node]) out.add(path.toString())
+            for (i in childStart[node] until childStart[node + 1]) {
+                path.append(labels[i])
+                walk(targets[i], held || wanted(labels[i]))
+                path.setLength(path.length - 1)
+            }
+        }
+        walk(root, false)
+        return out
+    }
 
     companion object {
         fun of(handle: Long, parts: Array<Any>): LexiconTrie = LexiconTrie(

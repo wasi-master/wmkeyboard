@@ -250,9 +250,10 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
     })
 }
 
-/// `lmRevise(session, register, field, lang, context, candidates, followers)`:
-/// each candidate's fit where the word before `followers` stands, every
-/// follower in sight, NaN where the model cannot read a word.
+/// `lmRevise(session, register, field, lang, context, candidates, followers,
+/// margin)`: each candidate's fit where the word before `followers` stands,
+/// every follower in sight, NaN where the model cannot read a word or the
+/// candidate cannot beat the first one by `margin` (`Session::revise_all`).
 #[no_mangle]
 #[allow(clippy::too_many_arguments)]
 pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_PredictionNative_lmRevise(
@@ -265,6 +266,7 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
     context: JObjectArray,
     candidates: JObjectArray,
     followers: JObjectArray,
+    margin: jfloat,
 ) -> jfloatArray {
     guarded(&mut env, null_mut(), |env| {
         let session = object!(env, SESSIONS, session);
@@ -278,7 +280,7 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
         let scores: Vec<f32> = session
             .lock()
             .unwrap_or_else(|e| e.into_inner())
-            .revise_all(prefix, &ctx, &cands, &after)
+            .revise_all(prefix, &ctx, &cands, &after, margin)
             .into_iter()
             .map(|s| s.unwrap_or(f32::NAN))
             .collect();

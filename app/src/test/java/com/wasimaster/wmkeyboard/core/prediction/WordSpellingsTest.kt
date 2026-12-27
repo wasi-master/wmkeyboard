@@ -122,6 +122,41 @@ class WordSpellingsTest {
         assertFalse(file.exists())
     }
 
+    @Test
+    fun `the words before that are longest unseen go first, and a round trip changes nothing`() {
+        val file = File(dir.root, "word_spellings.tsv")
+        val store = WordSpellings(file)
+        for (i in 1..23) store.write("w$i", "Keyboard")
+        // Seen again, so it is the newest and the ones after it go before it.
+        store.write("w1", "Keyboard", times = 2)
+        for (i in 24..26) store.write("w$i", "Keyboard")
+        store.write("w9", "keyboard")
+        store.save()
+        val written = file.readText()
+        val kept = ((4..23) + 1 + (24..26)).joinToString("") { "\tw$it\t${if (it == 1) 3 else 1}" }
+        assertEquals("Keyboard\t28$kept\nkeyboard\t1\tw9\t1\n", written)
+
+        val again = WordSpellings(file)
+        assertEquals("Keyboard", again.after("w1", "keyboard"))
+        assertNull(again.after("w4", "keyboard"))
+        // A change elsewhere, so the file is written, and the first line with it.
+        again.write("my", "Table")
+        again.save()
+        assertEquals(written + "Table\t1\tmy\t1\n", file.readText())
+    }
+
+    @Test
+    fun `a line longer than the store writes is still read whole`() {
+        val file = File(dir.root, "word_spellings.tsv")
+        val line = "Keyboard\t200" + (1..60).joinToString("") { "\tw$it\t2" }
+        file.writeText("$line\n")
+        val store = WordSpellings(file)
+        for (i in 1..60) assertEquals("Keyboard", store.after("w$i", "keyboard"))
+        store.write("my", "Table")
+        store.save()
+        assertEquals("$line\nTable\t1\tmy\t1\n", file.readText())
+    }
+
     private fun engine(lexicon: UserLexicon = UserLexicon(null)) = SuggestionEngine(
         PackedTrie.of(listOf("keyboard" to 100, "the" to 100)),
         BengaliPhoneticIndex(emptyList()),

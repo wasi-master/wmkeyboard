@@ -23,8 +23,59 @@ import java.io.File
  */
 class WordSpellings(private val file: File?) {
 
+    /**
+     * One spelling and the words before it, the longest unseen first, in two
+     * arrays side by side: at most [MAX_CONTEXTS] of them, so a search is
+     * short, and a map of its own per spelling took most of this store's memory.
+     */
     private class Shape(val spelling: String, var total: Int = 0) {
-        val after = LinkedHashMap<String, Int>()
+        private var before = arrayOfNulls<String>(2)
+        private var counts = ByteArray(2)
+        var contexts = 0
+            private set
+
+        private fun indexOf(word: String): Int {
+            for (i in 0 until contexts) if (before[i] == word) return i
+            return -1
+        }
+
+        /** Sightings after [word], 0 when there were none. */
+        fun countAfter(word: String): Int = indexOf(word).let { if (it < 0) 0 else counts[it].toInt() }
+
+        /** Sets the count after [word] where it stands, or adds it as the newest. */
+        fun set(word: String, count: Int) {
+            val at = indexOf(word)
+            if (at < 0) append(word, count) else counts[at] = count.toByte()
+        }
+
+        /** Adds [word], which is not here yet, as the newest. */
+        fun append(word: String, count: Int) {
+            if (contexts == before.size) {
+                val size = if (contexts < GROWN) contexts * 2 else contexts + GROWN / 2
+                before = before.copyOf(size)
+                counts = counts.copyOf(size)
+            }
+            before[contexts] = word
+            counts[contexts++] = count.toByte()
+        }
+
+        /** Removes [word] and gives back the string it was filed under, which other spellings may share. */
+        fun take(word: String): String? {
+            val at = indexOf(word)
+            return if (at < 0) null else before[at].also { removeAt(at) }
+        }
+
+        fun dropFirst() = removeAt(0)
+
+        private fun removeAt(at: Int) {
+            before.copyInto(before, at, at + 1, contexts)
+            counts.copyInto(counts, at, at + 1, contexts)
+            before[--contexts] = null
+        }
+
+        inline fun forEachContext(action: (String, Int) -> Unit) {
+            for (i in 0 until contexts) action(before[i] ?: continue, counts[i].toInt())
+        }
     }
 
     /** Keyed by the word in small letters, the least recently used first. */
@@ -52,19 +103,23 @@ class WordSpellings(private val file: File?) {
         }
         shape.total++
         if (shape.total > MAX_TOTAL) for (s in shapes) s.total = (s.total + 1) / 2
-        val count = shape.after.remove(before) ?: 0
+        val count = shape.countAfter(before)
+        val filed = shape.take(before) ?: before
         // At the top a new sighting counts against the others instead, so a
         // habit that changed is followed in a few words.
         if (count >= MAX_AFTER) {
             for (s in shapes) {
                 if (s === shape) continue
-                val less = (s.after[before] ?: continue) - 1
-                if (less > 0) s.after[before] = less else s.after.remove(before)
+                when (val seen = s.countAfter(before)) {
+                    0 -> Unit
+                    1 -> s.take(before)
+                    else -> s.set(before, seen - 1)
+                }
             }
         }
         // Put back last, so the word before that is longest unseen goes first.
-        shape.after[before] = (count + 1).coerceAtMost(MAX_AFTER)
-        if (shape.after.size > MAX_CONTEXTS) shape.after.remove(shape.after.keys.first())
+        if (shape.contexts >= MAX_CONTEXTS) shape.dropFirst()
+        shape.append(filed, (count + 1).coerceAtMost(MAX_AFTER))
         unsaved = true
         return true
     }
@@ -74,9 +129,9 @@ class WordSpellings(private val file: File?) {
     fun after(previous: String?, word: String): String? {
         val before = contextOf(previous) ?: return null
         val shapes = words[word.lowercase()] ?: return null
-        val lead = shapes.maxByOrNull { it.after[before] ?: 0 } ?: return null
-        val count = lead.after[before] ?: 0
-        return lead.spelling.takeIf { count >= LEAD && shapes.none { it !== lead && (it.after[before] ?: 0) >= count } }
+        val lead = shapes.maxByOrNull { it.countAfter(before) } ?: return null
+        val count = lead.countAfter(before)
+        return lead.spelling.takeIf { count >= LEAD && shapes.none { it !== lead && it.countAfter(before) >= count } }
     }
 
     /**
@@ -90,7 +145,7 @@ class WordSpellings(private val file: File?) {
         val others = shapes.filter { it.spelling != shown }
         if (others.isEmpty()) return null
         contextOf(previous)?.let { before ->
-            others.filter { before in it.after }.maxByOrNull { it.after.getValue(before) }?.let { return it.spelling }
+            others.maxByOrNull { it.countAfter(before) }?.takeIf { it.countAfter(before) > 0 }?.let { return it.spelling }
         }
         val usual = shapes.firstOrNull { it.spelling == shown }?.total ?: 0
         return others.maxByOrNull { it.total }?.takeIf { it.total >= LEAD && it.total * RARE >= usual }?.spelling
@@ -126,7 +181,7 @@ class WordSpellings(private val file: File?) {
                 for (shapes in words.values) {
                     for (shape in shapes) {
                         append(shape.spelling).append('\t').append(shape.total)
-                        for ((before, count) in shape.after) append('\t').append(before).append('\t').append(count)
+                        shape.forEachContext { before, count -> append('\t').append(before).append('\t').append(count) }
                         append('\n')
                     }
                 }
@@ -146,6 +201,8 @@ class WordSpellings(private val file: File?) {
     @Synchronized
     private fun load() {
         val source = file?.takeIf { it.isFile } ?: return
+        // "the" stands before hundreds of words. One string for all of them.
+        val shared = HashMap<String, String>()
         runCatching {
             source.forEachLine { line ->
                 val parts = line.split('\t')
@@ -153,7 +210,8 @@ class WordSpellings(private val file: File?) {
                 if (!storable(parts[0])) return@forEachLine
                 val shape = Shape(parts[0], total)
                 for (i in 2 until parts.size - 1 step 2) {
-                    parts[i + 1].toIntOrNull()?.let { shape.after[parts[i]] = it.coerceIn(1, MAX_AFTER) }
+                    val count = parts[i + 1].toIntOrNull() ?: continue
+                    shape.set(shared.getOrPut(parts[i]) { parts[i] }, count.coerceIn(1, MAX_AFTER))
                 }
                 words.getOrPut(parts[0].lowercase()) { ArrayList(2) }.add(shape)
             }
@@ -176,6 +234,10 @@ class WordSpellings(private val file: File?) {
         const val MAX_WORDS = 2_000
         const val MAX_SHAPES = 3
         const val MAX_CONTEXTS = 24
+
+        /** Contexts a spelling's arrays double up to; past it they grow by half this, to end at [MAX_CONTEXTS]. */
+        const val GROWN = 16
+
         /** Sightings kept after one word, so a habit of years is turned round in a few. */
         const val MAX_AFTER = 4
         const val MAX_TOTAL = 200

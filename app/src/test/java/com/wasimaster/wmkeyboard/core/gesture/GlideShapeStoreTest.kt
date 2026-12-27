@@ -211,6 +211,46 @@ class GlideShapeStoreTest {
         assertEquals(1, store.countFor("can"))
     }
 
+    @Test
+    fun `a source taken before a change keeps its answer, and the next one asked for has the change`() {
+        val store = GlideShapeStore(null)
+        store.learn(GlideShapeSample(layout, flat(0)), "can")
+        store.learn(GlideShapeSample(layout + 1, flat(0)), "can")
+        val before = store.forLayout(layout)!!
+        store.learn(GlideShapeSample(layout, flat(60)), "cab")
+        assertEquals(-1f, before.minDistance("cab", flat(60)), 0f)
+        val after = store.forLayout(layout)!!
+        assertEquals(0f, after.minDistance("cab", flat(60)), 1e-6f)
+        assertEquals(0f, after.minDistance("can", flat(0)), 1e-6f)
+        assertEquals(-1f, store.forLayout(layout + 1)!!.minDistance("cab", flat(60)), 0f)
+
+        // An undone glide and a forgotten word are changes too.
+        assertTrue(store.reject(layout, "cab", flat(60)))
+        assertEquals(-1f, store.forLayout(layout)!!.minDistance("cab", flat(60)), 0f)
+        assertTrue(store.forget("can"))
+        assertNull(store.forLayout(layout))
+    }
+
+    @Test
+    fun `the limit, a clear and a reload reach a layout that was read already`() {
+        val target = file()
+        val store = GlideShapeStore(target)
+        for (away in listOf(0, 0, 60)) store.learn(GlideShapeSample(layout, flat(away)), "can")
+        store.save()
+        assertEquals(2, store.forLayout(layout)!!.shapesOf("can").size)
+        store.setShapesPerWord(1)
+        assertEquals(1, store.forLayout(layout)!!.shapesOf("can").size)
+        store.setShapesPerWord(5)
+        assertEquals(2, store.forLayout(layout)!!.shapesOf("can").size)
+
+        store.learn(GlideShapeSample(layout, flat(-60)), "can")
+        assertEquals(3, store.forLayout(layout)!!.shapesOf("can").size)
+        store.reload()
+        assertEquals(2, store.forLayout(layout)!!.shapesOf("can").size)
+        store.clear()
+        assertNull(store.forLayout(layout))
+    }
+
     /** How far [away] quantised units on every coordinate is, in the store's units. */
     private fun flatDistance(away: Int): Float = GlideShapeStore.distance(flat(0), flat(away))
 

@@ -210,8 +210,11 @@ internal object PredictionNative {
     external fun lexNew(): Long
     external fun lexClose(handle: Long)
 
-    /** Reads a saved file into the store, folding and judging its words itself; false for a file that is not a snapshot. */
-    external fun lexLoad(handle: Long, json: String): Boolean
+    /**
+     * Reads the saved file at [path] into the store, folding and judging its
+     * words itself; false for a file it cannot read or that is not a snapshot.
+     */
+    external fun lexLoadFile(handle: Long, path: String): Boolean
     external fun lexResetForReload(handle: Long)
     external fun lexFinishReload(handle: Long)
 
@@ -329,10 +332,20 @@ internal object PredictionNative {
      * For each of [candidates] standing where the word before [followers]
      * stands, after [context]: ln P(candidate | context) plus the
      * log-probability of each follower in turn with the candidate in place,
-     * NaN where the model cannot read a word. The session's context is put
-     * back after.
+     * NaN where the model cannot read a word or the candidate cannot beat the
+     * first one by [margin]. The session's context is put back after.
      */
-    external fun lmRevise(session: Long, register: Int, field: Int, lang: Int, context: Array<String>, candidates: Array<String>, followers: Array<String>): FloatArray
+    @Suppress("LongParameterList")
+    external fun lmRevise(
+        session: Long,
+        register: Int,
+        field: Int,
+        lang: Int,
+        context: Array<String>,
+        candidates: Array<String>,
+        followers: Array<String>,
+        margin: Float,
+    ): FloatArray
 
     // The smart punctuation model (punct.rs), behind [PunctuationModel]: a
     // mapped `.wmpt`, stateless, so one handle serves every thread.

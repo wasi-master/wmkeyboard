@@ -128,11 +128,16 @@ class ContextModel private constructor(
      * stands, after [context] (oldest first): ln P(candidate | context) plus
      * each follower's log-probability in turn with the candidate in place.
      * NaN for a word the model cannot read. The context is left as it was.
+     *
+     * The first candidate is the word as typed. Another one is NaN too once it
+     * cannot beat that word by [margin], since following it to the end costs
+     * the model a pass per follower, and all are when the typed word is.
      */
     fun revise(
         context: List<String>,
         candidates: List<String>,
         followers: List<String>,
+        margin: Float,
         register: Register = Register.NEUTRAL,
         field: ContextField = ContextField.OTHER,
         lang: Int = 0,
@@ -141,7 +146,7 @@ class ContextModel private constructor(
         return live(FloatArray(candidates.size) { Float.NaN }) {
             PredictionNative.lmRevise(
                 session, register.ordinal, field.ordinal, lang,
-                context.toTypedArray(), candidates.toTypedArray(), followers.toTypedArray(),
+                context.toTypedArray(), candidates.toTypedArray(), followers.toTypedArray(), margin,
             )
         }
     }

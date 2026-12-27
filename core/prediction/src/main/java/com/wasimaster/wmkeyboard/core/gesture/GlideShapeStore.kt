@@ -6,6 +6,7 @@ import com.wasimaster.wmkeyboard.core.prediction.WordKey
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -78,8 +79,8 @@ class GlideShapeSample(val layoutKey: Long, val shape: ByteArray)
  * evicted. Persisted in the learning directory beside the lexicon as a
  * binary file with a SHA-256 over it ([GlideShapeBinary], issue #1130), the
  * previous generation kept beside it; memory-only until the device is
- * unlocked, like every store there. Reads take a published immutable
- * snapshot, swapped whole on every change.
+ * unlocked, like every store there. Reads take an immutable view of one
+ * layout, built the first time it is asked for after a change ([forLayout]).
  *
  * JSON v2, the format up to 0.6.5, is still read: from [storageFile] itself
  * when it holds JSON, or from the `.json` file beside a `.bin` one, which the
@@ -88,7 +89,7 @@ class GlideShapeSample(val layoutKey: Long, val shape: ByteArray)
  */
 class GlideShapeStore(private val storageFile: File?) {
 
-    /** [points] is replaced, never written in place, since [publish] shares it with the decoder. */
+    /** [points] is replaced, never written in place, since [viewOf] shares it with the decoder. */
     private class Shape(var points: ByteArray, var accepted: Int, var rejected: Int)
 
     private class Entry(var tick: Long, val shapes: ArrayList<Shape>)
@@ -251,8 +252,13 @@ class GlideShapeStore(private val storageFile: File?) {
     /** The JSON file this store was kept in before the binary format, beside [storageFile]. */
     private val legacyFile: File? = storageFile?.let(::legacyOf)
 
-    @Volatile
-    private var published: Map<Long, LayoutShapes> = emptyMap()
+    /**
+     * The layouts read since the last change, as the decoder reads them. A
+     * change only empties this. Rebuilding on every change cost one rebuild a
+     * word when a message's glided words settled together, on the keyboard's
+     * thread, and only the last could ever be read.
+     */
+    private val published = ConcurrentHashMap<Long, LayoutShapes>()
 
     /** How many ways of drawing one word are kept apart. See [setShapesPerWord]. */
     private var shapeLimit = DEFAULT_SHAPES_PER_WORD
@@ -264,10 +270,16 @@ class GlideShapeStore(private val storageFile: File?) {
     /**
      * The shapes stored for one layout, for the decoder; null when it has
      * none. With [vietnamese], words that differ only in their marks share
-     * theirs.
+     * theirs. The first call after a change builds the layout's view, which
+     * is why this is for the decode thread.
      */
     fun forLayout(layoutKey: Long, vietnamese: Boolean = false): GlideShapeSource? =
-        published[layoutKey]?.let { if (vietnamese) it.alike else it }
+        (published[layoutKey] ?: build(layoutKey))?.let { if (vietnamese) it.alike else it }
+
+    /** Under the lock, as every change is, so none can slip in between the build and the keeping of it. */
+    @Synchronized
+    private fun build(layoutKey: Long): LayoutShapes? =
+        published[layoutKey] ?: layouts[layoutKey]?.let(::viewOf)?.also { published[layoutKey] = it }
 
     /**
      * How many ways of drawing one word to keep apart (#326), clamped to
@@ -284,7 +296,7 @@ class GlideShapeStore(private val storageFile: File?) {
         val clamped = limit.coerceIn(1, MAX_SHAPES_PER_WORD)
         if (clamped == shapeLimit) return
         shapeLimit = clamped
-        publish()
+        published.clear()
     }
 
     /**
@@ -406,7 +418,7 @@ class GlideShapeStore(private val storageFile: File?) {
             layoutKey to words.entries.associate { (word, entry) ->
                 word to GlideShapeWord(
                     entry.tick,
-                    // The points themselves are shared, as [publish] shares them:
+                    // The points themselves are shared, as [viewOf] shares them:
                     // no stored array is ever written again.
                     entry.shapes.map { GlideShapeRecord(it.points, it.accepted, it.rejected) },
                 )
@@ -433,7 +445,7 @@ class GlideShapeStore(private val storageFile: File?) {
     fun clear() {
         layouts.clear()
         tick = 0L
-        publish()
+        published.clear()
         // The delete is the write; stay dirty only if it failed, so the next
         // save overwrites the stale file with the empty snapshot.
         dirty = snapshotFile?.delete() == false
@@ -477,8 +489,8 @@ class GlideShapeStore(private val storageFile: File?) {
     private fun blend(shape: Shape, drawn: ByteArray) {
         val depth = minOf(shape.accepted, BLEND_DEPTH)
         val weight = depth + 1
-        // Into a new array, never over the old one: the published snapshot
-        // shares the stored arrays rather than copying them ([publish]), so an
+        // Into a new array, never over the old one: a published view
+        // shares the stored arrays rather than copying them ([viewOf]), so an
         // array the decoder may be reading is never written again.
         val old = shape.points
         val mixedPoints = ByteArray(POINTS)
@@ -511,37 +523,30 @@ class GlideShapeStore(private val storageFile: File?) {
     }
 
     private fun settle() {
-        publish()
+        published.clear()
         dirty = true
     }
 
-    private fun publish() {
-        published = if (layouts.isEmpty()) {
-            emptyMap()
-        } else {
-            layouts.entries.associate { (layoutKey, words) ->
-                val wordList = ArrayList<String>()
-                val shapeList = ArrayList<ByteArray>()
-                val byWord = HashMap<String, IntArray>(words.size * 2)
-                for ((word, entry) in words) {
-                    val kept = readable(entry.shapes)
-                    val indices = IntArray(kept.size)
-                    for ((i, shape) in kept.withIndex()) {
-                        indices[i] = shapeList.size
-                        wordList.add(word)
-                        // Shared, not copied: no stored array is written after
-                        // it is made ([blend] swaps in a new one), so the
-                        // snapshot cannot change under the decoder. A copy per
-                        // shape was 112 bytes each held twice, 3.4 MB at the
-                        // ceiling of 10,000 words of three shapes, and copied
-                        // again on every settled glide.
-                        shapeList.add(shape.points)
-                    }
-                    byWord[word] = indices
-                }
-                layoutKey to LayoutShapes(wordList.toTypedArray(), shapeList.toTypedArray(), byWord)
+    /** One layout's [words] as the decoder reads them. */
+    private fun viewOf(words: Map<String, Entry>): LayoutShapes {
+        val wordList = ArrayList<String>()
+        val shapeList = ArrayList<ByteArray>()
+        val byWord = HashMap<String, IntArray>(words.size * 2)
+        for ((word, entry) in words) {
+            val kept = readable(entry.shapes)
+            val indices = IntArray(kept.size)
+            for ((i, shape) in kept.withIndex()) {
+                indices[i] = shapeList.size
+                wordList.add(word)
+                // Shared, not copied: no stored array is written after it is
+                // made ([blend] swaps in a new one), so the view cannot change
+                // under the decoder. A copy per shape was 112 bytes each held
+                // twice, 3.4 MB at the ceiling of 10,000 words of three shapes.
+                shapeList.add(shape.points)
             }
+            byWord[word] = indices
         }
+        return LayoutShapes(wordList.toTypedArray(), shapeList.toTypedArray(), byWord)
     }
 
     /** The [shapeLimit] most-accepted of [shapes], or all of them when they fit. */
@@ -553,6 +558,7 @@ class GlideShapeStore(private val storageFile: File?) {
         }
 
     private fun load() {
+        published.clear()
         val file = storageFile ?: return
         val (image, rewrite) = read(file, quarantine = true)
         if (image != null) {
@@ -561,7 +567,6 @@ class GlideShapeStore(private val storageFile: File?) {
             // writes the binary file those stand in for.
             if (rewrite) dirty = true
         }
-        publish()
     }
 
     /**

@@ -735,6 +735,58 @@ class UserLexiconTest {
         assertTrue(f.readText().contains("c++"))
     }
 
+    @Test
+    fun wordsWithAnApostropheAreThoseOfTheWholeListInItsOrder() {
+        fun expected(lexicon: UserLexicon) = lexicon.allWords().filter { (word, _) -> word.any(WordContext::isApostrophe) }
+        val lexicon = UserLexicon(null)
+        assertEquals(emptyList<Pair<String, Int>>(), lexicon.wordsWithApostrophe())
+        val words = listOf(
+            "it's", "it\u2019s", "its", "geht's", "gehts", "O'Brien", "don't", "done", "\u05D2\u05F3\u05D9\u05E8\u05E4\u05D4",
+            "\u09AC\u09BE\u0982\u09B2\u09BE", "l'\u00E9t\u00E9", "rock'n'roll", "zebra",
+        )
+        for ((i, word) in words.withIndex()) lexicon.addWord(word, i + 1)
+        assertEquals(expected(lexicon), lexicon.wordsWithApostrophe())
+        assertEquals(8, lexicon.wordsWithApostrophe().size)
+        assertTrue("in its own capitals", lexicon.wordsWithApostrophe().any { it.first == "O'Brien" })
+        lexicon.learnWord("don't", 4)
+        lexicon.forget("it's")
+        assertEquals(expected(lexicon), lexicon.wordsWithApostrophe())
+        assertEquals(7, lexicon.wordsWithApostrophe().size)
+    }
+
+    @Test
+    fun aReleasedWalkIsMadeAgain() {
+        val lexicon = UserLexicon(null)
+        lexicon.addWord("boston", 3)
+        fun found(): Boolean {
+            val walker = lexicon.walkers().single()
+            return "boston".fold(walker.root) { node, c -> if (node < 0) node else walker.child(node, c) } > 0
+        }
+        assertTrue(found())
+        val before = lexicon.walkers().single()
+        assertTrue("held between walks", before === lexicon.walkers().single())
+        lexicon.releaseWalk()
+        assertTrue(found())
+        assertFalse(before === lexicon.walkers().single())
+    }
+
+    @Test
+    fun aFileWithABrokenByteOrNoSnapshotReadsAsItAlwaysDid() {
+        val f = file()
+        f.parentFile?.mkdirs()
+        val text = "{\"words\":{\"hello\":5,\"caf?\":3,\"\u09AC\u09BE\u0982\u09B2\u09BE\":2}}"
+        f.writeBytes(text.toByteArray().also { it[it.indexOf('?'.code.toByte())] = 0xE9.toByte() })
+        val lexicon = UserLexicon(f)
+        assertEquals(5, lexicon.frequencyOf("hello"))
+        assertEquals(2, lexicon.frequencyOf("\u09AC\u09BE\u0982\u09B2\u09BE"))
+        assertFalse(lexicon.contains("caf"))
+        f.writeText("not a snapshot")
+        assertEquals(0, UserLexicon(f).wordCount())
+        f.delete()
+        f.mkdirs()
+        assertEquals("a folder in its place", 0, UserLexicon(f).wordCount())
+    }
+
     /** #620: "I" and "a" are words, and the pairs they start are learned. */
     @Test
     fun aOneLetterWordIsLearnedWithItsPairs() {

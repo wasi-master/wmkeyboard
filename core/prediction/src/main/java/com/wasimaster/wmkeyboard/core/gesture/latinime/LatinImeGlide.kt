@@ -68,7 +68,7 @@ class LatinImeGlide(
         val dict: Long,
         val session: Long,
         val personal: MutableSet<String> = HashSet(),
-        var personalWalkers: List<TrieWalker> = emptyList(),
+        var personalWalkers: SeenWalkers = SeenWalkers(),
         var personalSyncedAt: Long = 0L,
     )
 
@@ -194,9 +194,8 @@ class LatinImeGlide(
         val personal = sources.filter { it.tier == FuzzyBeamSearch.Tier.USER }
         val walkers = personal.map { it.walker }
         val now = System.currentTimeMillis()
-        val same = walkers.size == dict.personalWalkers.size && walkers.indices.all { walkers[it] === dict.personalWalkers[it] }
-        if (same && now - dict.personalSyncedAt < PERSONAL_RESYNC_MS) return
-        dict.personalWalkers = walkers
+        if (dict.personalWalkers.matches(walkers) && now - dict.personalSyncedAt < PERSONAL_RESYNC_MS) return
+        dict.personalWalkers = SeenWalkers(walkers)
         dict.personalSyncedAt = now
         builder.execute {
             // The personal trie may be written while this reads it; a torn

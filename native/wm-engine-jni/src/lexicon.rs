@@ -131,18 +131,28 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
     })
 }
 
-/// `lexLoad(handle, json)`: reads a saved file into the store; false when
-/// the text is not a snapshot, and nothing is loaded.
+/// A saved file's text, a byte that is no UTF-8 read as U+FFFD; `None` when
+/// the file cannot be read.
+fn file_text(path: &str) -> Option<String> {
+    let bytes = std::fs::read(path).ok()?;
+    Some(String::from_utf8(bytes).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned()))
+}
+
+/// `lexLoadFile(handle, path)`: reads a saved file into the store; false when
+/// it cannot be read or is not a snapshot, and nothing is loaded. The path,
+/// not the text: a string of a few MB was held four times over on the way in.
 #[no_mangle]
-pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_PredictionNative_lexLoad(
+pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_PredictionNative_lexLoadFile(
     mut env: JNIEnv,
     _class: JClass,
     handle: jlong,
-    json: JString,
+    path: JString,
 ) -> jboolean {
     guarded(&mut env, JNI_FALSE, |env| {
         let store = object!(env, LEXICONS, handle);
-        let json = read(env, &json)?;
+        let path = read(env, &path)?;
+        // Before the lock, so nothing waits for the disk.
+        let Some(json) = file_text(&path) else { return Some(JNI_FALSE) };
         let loaded = {
             let mut lex = store.lexicon.write().unwrap_or_else(|e| e.into_inner());
             store.changed();

@@ -559,8 +559,18 @@ class SuggestionEngine(
     fun setSentenceContext(words: List<String>, field: ContextField = ContextField.OTHER) {
         sentence = words
         contextField = field
+        rereadSentence()
+    }
+
+    /**
+     * Hands the context model the same sentence again, for a caller that has
+     * changed what it is read under: [primaryLanguageId] decides which of its
+     * languages a model for two reads it as, and it keeps the one it was given
+     * last. On the thread [setSentenceContext] is called on.
+     */
+    fun rereadSentence() {
         val model = contextModel ?: return
-        model.setContext(words, register, field, contextSlot(model))
+        model.setContext(sentence, register, contextField, contextSlot(model))
     }
 
     /**
@@ -918,7 +928,7 @@ class SuggestionEngine(
         val known = revisionReads
         known.firstOrNull { it.first == question }?.let { return it.second }
         val scores = model.revise(
-            question.context, question.candidates, question.followers,
+            question.context, question.candidates, question.followers, REVISION_MARGIN.toFloat(),
             question.register, question.field, question.slot,
         )
         revisionReads = (listOf(question to scores) + known).take(REVISION_PAUSE_BACK)
@@ -2774,7 +2784,9 @@ class SuggestionEngine(
         val logProbs = close.map { phrase ->
             val words = phrase.words.filterNotNull().map { it.lowercase() }
             if (words.isEmpty()) return@map Float.NaN
-            model.revise(context, words.take(1), words.drop(1), register, contextField, slot).firstOrNull() ?: Float.NaN
+            // One reading at a time and its score is wanted whatever it is, so nothing is cut short.
+            model.revise(context, words.take(1), words.drop(1), Float.NEGATIVE_INFINITY, register, contextField, slot)
+                .firstOrNull() ?: Float.NaN
         }
         return GlidePhraseLattice.blendModel(close, logProbs)
     }
@@ -3588,6 +3600,12 @@ class SuggestionEngine(
     @Volatile
     private var walkSourcesCache: CachedWalkSources? = null
 
+    /** For a keyboard off screen: the copy of the learned words the walks read, made again by the next one. */
+    fun releaseWalks() {
+        walkSourcesCache = null
+        userLexicon.releaseWalk()
+    }
+
     /**
      * The dictionary tier of [walkSources], at the weights the mix gives it,
      * narrowed to [onlyLang] when that is not null.
@@ -3715,8 +3733,7 @@ class SuggestionEngine(
         val words = HashMap<String, String>()
         val entries = ArrayList<Pair<String, Int>>()
         val repairs = mixLanguageIds().map { Apostrophes.repairs(it) }.filter { it.isNotEmpty() }
-        for ((word, count) in userLexicon.allWords()) {
-            if (word.none(WordContext::isApostrophe)) continue
+        for ((word, count) in userLexicon.wordsWithApostrophe()) {
             val bare = word.filterNot(WordContext::isApostrophe).lowercase()
             if (bare.length < 2 || bare.none { it.isLetter() }) continue
             if (userLexicon.contains(bare)) continue
@@ -4307,8 +4324,13 @@ class SuggestionEngine(
          */
         private val WHOLE_READING_LANGUAGES = setOf("en", "de", "es", "fr", "it", "pt")
 
-        /** Words of the sentence the whole reading's context sees. */
-        private const val WHOLE_READING_CONTEXT = 6
+        /**
+         * Words of the sentence the whole reading's context sees. At least as
+         * many as the service keeps (`RECENT_WORDS` in WMKeyboardService), so
+         * the decoder and the strip ask the context model about one and the
+         * same sentence: at 6, each letter of a longer one had it read twice.
+         */
+        private const val WHOLE_READING_CONTEXT = 8
 
         /**
          * Words under three letters people text on purpose (`u` for "you",

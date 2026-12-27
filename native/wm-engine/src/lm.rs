@@ -971,32 +971,53 @@ impl<B: AsRef<[u8]>> Session<B> {
     /// context, candidate). `None` for a candidate or follower the model does
     /// not know. The context the session held is put back afterwards.
     pub fn revise(&mut self, prefix: Prefix, context: &[&str], candidates: &[&str], follower: &str) -> Vec<Option<f32>> {
-        self.revise_all(prefix, context, candidates, &[follower])
+        self.revise_all(prefix, context, candidates, &[follower], f32::NEG_INFINITY)
     }
 
     /// [`Session::revise`] with every word after the judged one in sight:
     /// ln P(candidate | context) + Σ ln P(follower_i | context, candidate,
-    /// followers before it). `None` where a word cannot be read.
-    pub fn revise_all(&mut self, prefix: Prefix, context: &[&str], candidates: &[&str], followers: &[&str]) -> Vec<Option<f32>> {
+    /// followers before it).
+    ///
+    /// `candidates[0]` is the word as typed, and the rest are asked for only
+    /// as far as they can still beat it by `margin`: a log-probability is
+    /// never above 0, so a sum that has fallen short stays short, and each
+    /// further follower costs a step and a pass over the vocabulary. `None`
+    /// where a word cannot be read, for a candidate that cannot reach the
+    /// margin, and for all of them when the typed word cannot be read.
+    pub fn revise_all(
+        &mut self,
+        prefix: Prefix,
+        context: &[&str],
+        candidates: &[&str],
+        followers: &[&str],
+        margin: f32,
+    ) -> Vec<Option<f32>> {
         let before = self.tokens().to_vec();
-        let mut out = Vec::with_capacity(candidates.len());
-        for candidate in candidates {
+        let mut out = vec![None; candidates.len()];
+        let mut typed: Option<f32> = None;
+        for (i, candidate) in candidates.iter().enumerate() {
             self.set_context(prefix, context);
             let mut score = self.logprob(candidate);
             let mut with: Vec<&str> = context.to_vec();
             with.push(candidate);
             for follower in followers {
-                if score.is_none() {
+                let Some(s) = score else { break };
+                // The caller's own subtraction, so the two never disagree.
+                if typed.is_some_and(|t| s - t < margin) {
+                    score = None;
                     break;
                 }
                 self.set_context(prefix, &with);
-                score = match (score, self.logprob(follower)) {
-                    (Some(s), Some(f)) => Some(s + f),
-                    _ => None,
-                };
+                score = self.logprob(follower).map(|f| s + f);
                 with.push(follower);
             }
-            out.push(score);
+            out[i] = score;
+            if i == 0 {
+                if score.is_none() {
+                    break;
+                }
+                typed = score;
+            }
         }
         self.set_tokens(&before);
         out
@@ -1277,8 +1298,8 @@ mod tests {
                     let candidates = [words[roll(6)], words[roll(6)]];
                     let context = contexts[roll(contexts.len())].clone();
                     let (a, b) = (
-                        fresh.revise_all(context.0, &context.1, &candidates, &["world", "aa"]),
-                        s.revise_all(context.0, &context.1, &candidates, &["world", "aa"]),
+                        fresh.revise_all(context.0, &context.1, &candidates, &["world", "aa"], 0.5),
+                        s.revise_all(context.0, &context.1, &candidates, &["world", "aa"], 0.5),
                     );
                     assert_eq!(a.iter().map(|v| bits(*v)).collect::<Vec<_>>(), b.iter().map(|v| bits(*v)).collect::<Vec<_>>());
                 }
@@ -1289,6 +1310,69 @@ mod tests {
                 ends
             });
         }
+    }
+
+    /// What the keyboard takes from a revision, the reading that beats the
+    /// typed word by the margin and by the most, is the same whether the readings
+    /// that cannot get there are followed to the end or not.
+    #[test]
+    fn a_revision_cut_short_offers_the_same_word() {
+        // Few that cannot be read, and few that need room for their pieces.
+        let words = ["hello", "world", "hello", "world", "hello", "world", "hello", "world", "quick", "aa", "zebra"];
+        let lm = Arc::new(
+            Lm::open(tiny_model_with(&["\u{2581}qu", "##ick", "\u{2581}a", "##a", "##qu"])).expect("the tiny model opens"),
+        );
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        let mut roll = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 33) as usize % n
+        };
+        // As `SuggestionEngine.contextRevision` picks.
+        let pick = |scores: &[Option<f32>], margin: f32| -> Option<usize> {
+            let typed = scores[0]?;
+            let (mut best, mut gain) = (None, margin);
+            for (i, score) in scores.iter().enumerate().skip(1) {
+                let Some(score) = score else { continue };
+                if score - typed >= gain {
+                    (best, gain) = (Some(i), score - typed);
+                }
+            }
+            best
+        };
+        let (mut cut, mut offered, mut unread) = (0, 0, 0);
+        for turn in 0..3000 {
+            // The tiny model has no strong opinions, so small margins too.
+            let margin = [0.0, 0.05, 0.3, 3.0][turn % 4];
+            let mut some = |least: usize, most: usize| -> Vec<&str> {
+                (0..least + roll(most - least + 1)).map(|_| words[roll(words.len())]).collect()
+            };
+            let (context, candidates, followers) = (some(0, 3), some(1, 6), some(1, 4));
+            let mut whole = Session::new(lm.clone());
+            let mut short = Session::new(lm.clone());
+            short.set_sentence(Prefix::default(), &context);
+            let held = short.tokens().to_vec();
+            let all = whole.revise_all(Prefix::default(), &context, &candidates, &followers, f32::NEG_INFINITY);
+            let kept = short.revise_all(Prefix::default(), &context, &candidates, &followers, margin);
+            assert_eq!(held, short.tokens(), "the sentence is put back");
+            assert_eq!(all.len(), kept.len());
+            assert_eq!(all[0].map(f32::to_bits), kept[0].map(f32::to_bits));
+            assert_eq!(pick(&all, margin), pick(&kept, margin), "{candidates:?} before {followers:?}");
+            for (a, b) in all.iter().zip(&kept) {
+                match (a, b) {
+                    (Some(a), Some(b)) => assert_eq!(a.to_bits(), b.to_bits()),
+                    (Some(a), None) => {
+                        cut += 1;
+                        assert!(all[0].is_none_or(|typed| a - typed < margin));
+                    }
+                    (None, b) => assert!(b.is_none()),
+                }
+            }
+            offered += usize::from(pick(&kept, margin).is_some());
+            unread += usize::from(all[0].is_none());
+        }
+        assert!(cut > 500 && offered > 100 && unread > 100, "{cut} cut, {offered} offered, {unread} unread");
     }
 
     #[test]

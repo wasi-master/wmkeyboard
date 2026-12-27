@@ -417,6 +417,7 @@ fn with_model<R>(
     let Some(session) = session else { return f(None) };
     let prefix = Prefix { register: register.clamp(0, 2) as u8, field: field.clamp(0, 3) as u8, lang: lang.clamp(0, 3) as u8 };
     let mut lm = session.lock().unwrap_or_else(|e| e.into_inner());
+    let held = lm.tokens().to_vec();
     let r = {
         let mut seq = |text: &str| -> Option<f64> {
             let mut ctx: Vec<&str> = before.to_vec();
@@ -430,7 +431,7 @@ fn with_model<R>(
         };
         f(Some(&mut seq))
     };
-    lm.set_context(prefix, before);
+    lm.set_tokens(&held);
     r
 }
 
