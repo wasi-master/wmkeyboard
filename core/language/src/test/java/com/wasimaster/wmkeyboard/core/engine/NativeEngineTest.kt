@@ -146,6 +146,14 @@ class NativeEngineTest {
         }
     }
 
+    /** The rules are tested in `idle.rs`; here, that the call is there and takes any path. */
+    @Test fun releasingCodePagesTakesAnyDirectory() {
+        for (dir in listOf("", "/", "/data/app", "/no/such/place", File("").absolutePath)) {
+            assertTrue(NativeEngine.releaseCodePages(dir) >= 0)
+        }
+        assertTrue(NativeEngine.cpuFeatures() >= 0)
+    }
+
     @Test fun aTrackedMappingIsNotKeptAlive() {
         val file = File.createTempFile("wm_engine_pages", ".bin")
         try {

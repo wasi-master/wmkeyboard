@@ -4,9 +4,9 @@
 //! file into a `HashMap<String, u32>`, and the language model into a
 //! `Vec<String>` as well: 3.4 MB and 5.1 MB of native heap on a CPH2481 for
 //! vocabularies of 24,576 and 49,152 words (heapprofd, 2026-11-26), for text
-//! the mapping already holds. This keeps where each entry lies and the ids
-//! sorted by text, some twelve bytes a word, and answers a lookup with a
-//! binary search over the file's own bytes.
+//! the mapping already holds. This keeps where each entry starts and the ids
+//! sorted by text, six bytes a word, and answers a lookup with a binary
+//! search over the file's own bytes.
 //!
 //! Lookups answer as the maps did: a word spelled twice is its first id (the
 //! maps kept the first insert), a piece spelled twice its last (they kept
@@ -16,14 +16,40 @@ use crate::lm::{PIECE_CONT, PIECE_START};
 use crate::sort;
 
 pub(crate) struct Vocab {
-    /// Each entry's text as start and end offsets in the model's bytes, by id.
-    spans: Vec<(u32, u32)>,
+    /// Where each entry's text starts in the model's bytes, by id. Its length
+    /// is the u16 in front of it ([`text_at`]).
+    starts: Vec<u32>,
     /// Whole words, by text then id.
-    words: Vec<u32>,
+    words: Ids,
     /// Pieces that start a word, by their text after [`PIECE_START`], then id.
-    start: Vec<u32>,
+    start: Ids,
     /// Pieces inside a word, by their text after [`PIECE_CONT`], then id.
-    cont: Vec<u32>,
+    cont: Ids,
+}
+
+/// A table of ids, in two bytes each where the vocabulary allows it. Every
+/// published model's does (49,152 entries at most).
+enum Ids {
+    Narrow(Box<[u16]>),
+    Wide(Box<[u32]>),
+}
+
+impl Ids {
+    /// `ids`, out of a vocabulary of `count`.
+    fn of(ids: Vec<u32>, count: usize) -> Ids {
+        if count <= 1 << 16 {
+            Ids::Narrow(ids.iter().map(|&id| id as u16).collect())
+        } else {
+            Ids::Wide(ids.into())
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        match self {
+            Ids::Narrow(ids) => ids.is_empty(),
+            Ids::Wide(ids) => ids.is_empty(),
+        }
+    }
 }
 
 impl Vocab {
@@ -34,14 +60,14 @@ impl Vocab {
     /// the vocabulary and where the entries end; `None` when they run off the
     /// end or one is not UTF-8.
     pub(crate) fn read(b: &[u8], mut at: usize, count: usize, mut other: impl FnMut(u32, &str) -> bool) -> Option<(Vocab, usize)> {
-        let mut spans = Vec::with_capacity(count);
+        let mut starts = Vec::with_capacity(count);
         let (mut words, mut start, mut cont) = (Vec::with_capacity(count), Vec::new(), Vec::new());
         for i in 0..count {
             let len = u16::from_le_bytes(b.get(at..at + 2)?.try_into().ok()?) as usize;
             at += 2;
             let text = std::str::from_utf8(b.get(at..at + len)?).ok()?;
             let id = i as u32;
-            spans.push((u32::try_from(at).ok()?, u32::try_from(at + len).ok()?));
+            starts.push(u32::try_from(at).ok()?);
             at += len;
             if text.starts_with(PIECE_START) {
                 start.push(id);
@@ -51,30 +77,25 @@ impl Vocab {
                 words.push(id);
             }
         }
-        words.shrink_to_fit();
-        let mut vocab = Vocab { spans, words, start, cont };
-        vocab.sort_tables(b);
-        Some((vocab, at))
-    }
-
-    fn sort_tables(&mut self, b: &[u8]) {
-        let spans = &self.spans;
-        for (table, skip) in [(&mut self.words, 0), (&mut self.start, PIECE_START.len()), (&mut self.cont, PIECE_CONT.len())] {
-            let key = |id: &u32| key_of(spans, b, *id, skip);
-            sort::by(table, |x, y| key(x).cmp(key(y)).then(x.cmp(y)));
-        }
+        let sorted = |mut table: Vec<u32>, skip: usize| {
+            let key = |id: &u32| &text_at(b, starts[*id as usize])[skip..];
+            sort::by(&mut table, |x, y| key(x).cmp(key(y)).then(x.cmp(y)));
+            Ids::of(table, count)
+        };
+        let (words, start, cont) = (sorted(words, 0), sorted(start, PIECE_START.len()), sorted(cont, PIECE_CONT.len()));
+        Some((Vocab { starts, words, start, cont }, at))
     }
 
     pub(crate) fn len(&self) -> usize {
-        self.spans.len()
+        self.starts.len()
     }
 
     /// The text of entry `id`, markers included.
     pub(crate) fn text<'a>(&self, b: &'a [u8], id: u32) -> Option<&'a str> {
-        let &(s, e) = self.spans.get(id as usize)?;
+        let &start = self.starts.get(id as usize)?;
         // SAFETY: every entry was checked to be UTF-8 by `read`, and `b` is
         // the same bytes it read.
-        Some(unsafe { std::str::from_utf8_unchecked(&b[s as usize..e as usize]) })
+        Some(unsafe { std::str::from_utf8_unchecked(text_at(b, start)) })
     }
 
     /// Whether entry `id` is a subword piece rather than a word.
@@ -103,19 +124,68 @@ impl Vocab {
 
     /// `key` in `table`, comparing each entry's text after `skip` bytes:
     /// the first id spelled so, or the last when `last`.
-    fn find(&self, b: &[u8], table: &[u32], skip: usize, key: &[u8], last: bool) -> Option<u32> {
-        let at = |id: u32| key_of(&self.spans, b, id, skip);
+    fn find(&self, b: &[u8], table: &Ids, skip: usize, key: &[u8], last: bool) -> Option<u32> {
+        match table {
+            Ids::Narrow(ids) => self.find_in(b, ids, skip, key, last),
+            Ids::Wide(ids) => self.find_in(b, ids, skip, key, last),
+        }
+    }
+
+    fn find_in<T: Copy + Into<u32>>(&self, b: &[u8], table: &[T], skip: usize, key: &[u8], last: bool) -> Option<u32> {
+        let at = |id: T| &text_at(b, self.starts[id.into() as usize])[skip..];
         let lo = table.partition_point(|&id| at(id) < key);
         let run = table[lo..].partition_point(|&id| at(id) == key);
         match run {
             0 => None,
-            _ if last => Some(table[lo + run - 1]),
-            _ => Some(table[lo]),
+            _ if last => Some(table[lo + run - 1].into()),
+            _ => Some(table[lo].into()),
         }
     }
 }
 
-fn key_of<'a>(spans: &[(u32, u32)], b: &'a [u8], id: u32, skip: usize) -> &'a [u8] {
-    let (s, e) = spans[id as usize];
-    &b[s as usize + skip..e as usize]
+/// The bytes of the entry whose text starts at `start`, its length read from
+/// the two bytes before.
+fn text_at(b: &[u8], start: u32) -> &[u8] {
+    let s = start as usize;
+    let len = u16::from_le_bytes([b[s - 2], b[s - 1]]) as usize;
+    &b[s..s + len]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn entries(words: &[String]) -> Vec<u8> {
+        let mut b = vec![9u8; 7];
+        for w in words {
+            b.extend_from_slice(&(w.len() as u16).to_le_bytes());
+            b.extend_from_slice(w.as_bytes());
+        }
+        b
+    }
+
+    /// Past 65,536 entries the ids need more than two bytes.
+    #[test]
+    fn a_small_and_a_large_vocabulary_answer_the_same() {
+        let mut words: Vec<String> = ["on", "", "\u{2581}a", "##a", "on", "\u{2581}a", "##a", "না", "<x>"].map(String::from).into();
+        let small = words.len();
+        words.extend((0..70_000).map(|i| format!("w{i}")));
+        for (count, narrow) in [(small, true), (words.len(), false)] {
+            let b = entries(&words[..count]);
+            let (vocab, end) = Vocab::read(&b, 7, count, |_, w| w == "<x>").expect("reads");
+            assert_eq!((b.len(), count), (end, vocab.len()));
+            assert_eq!(narrow, matches!(vocab.words, Ids::Narrow(_)));
+            for (id, w) in words[..count].iter().enumerate() {
+                assert_eq!(Some(w.as_str()), vocab.text(&b, id as u32));
+                let own = (id >= small).then_some(id as u32);
+                assert!(own.is_none() || own == vocab.word_id(&b, w), "{w}");
+            }
+            // A word spelled twice is its first id, a piece its last.
+            assert_eq!([Some(0), Some(1), Some(7)], ["on", "", "না"].map(|w| vocab.word_id(&b, w)));
+            assert_eq!([None, None, None], ["<x>", "o", "##a"].map(|w| vocab.word_id(&b, w)));
+            assert_eq!([Some(5), Some(6), None], [(true, "a"), (false, "a"), (true, "b")].map(|(f, r)| vocab.piece_id(&b, f, r)));
+            assert!(vocab.has_pieces() && vocab.is_piece(&b, 3) && !vocab.is_piece(&b, 0));
+        }
+        assert!(Vocab::read(&entries(&words[..3]), 7, 4, |_, _| false).is_none(), "one entry short");
+    }
 }

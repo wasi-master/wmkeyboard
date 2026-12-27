@@ -7,9 +7,8 @@
 //! is passed by it; the touch frame and the key sets change per keystroke
 //! and cross as arrays.
 
-use std::cell::RefCell;
 use std::ptr::null_mut;
-use std::sync::LazyLock;
+use std::sync::{LazyLock, Mutex, MutexGuard};
 
 use jni::objects::{JCharArray, JClass, JDoubleArray, JFloatArray, JIntArray, JLongArray, JObjectArray, JString};
 use jni::sys::{jdouble, jint, jlong, jobjectArray};
@@ -25,8 +24,46 @@ use crate::handles::Registry;
 static PROXIMITIES: LazyLock<Registry<KeyProximity>> = LazyLock::new(Registry::new);
 static HABITS: LazyLock<Registry<HabitTables>> = LazyLock::new(Registry::new);
 
-thread_local! {
-    static WORKSPACE: RefCell<Workspace> = RefCell::new(Workspace::new());
+/// The walks' working memory between two of them: 60 KB after one word and
+/// over 700 KB after a few hundred, with two lists. Shared by the threads
+/// that walk (the typing and the commit lanes, which seldom do so at once)
+/// rather than one held by each for as long as it lives.
+struct Spares {
+    free: Vec<Workspace>,
+    /// Counts [`trim_workspaces`], so a walk under way at one drops its own.
+    trims: u64,
+}
+
+static SPARES: Mutex<Spares> = Mutex::new(Spares { free: Vec::new(), trims: 0 });
+
+/// One a lane that walks.
+const MOST_SPARES: usize = 2;
+
+fn spares() -> MutexGuard<'static, Spares> {
+    SPARES.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// `f` with a workspace of its own; the lock is not held meanwhile.
+fn with_workspace<R>(f: impl FnOnce(&mut Workspace) -> R) -> R {
+    let (free, trims) = {
+        let mut spares = spares();
+        (spares.free.pop(), spares.trims)
+    };
+    let mut workspace = free.unwrap_or_default();
+    let out = f(&mut workspace);
+    let mut spares = spares();
+    if spares.trims == trims && spares.free.len() < MOST_SPARES {
+        spares.free.push(workspace);
+    }
+    out
+}
+
+/// Gives the walks' working memory back (`NativeEngine.trimIdle`); the next
+/// walk grows its own again. Returns how many were given back now.
+pub(crate) fn trim_workspaces() -> usize {
+    let mut spares = spares();
+    spares.trims += 1;
+    std::mem::take(&mut spares.free).len()
 }
 
 fn strings(env: &mut JNIEnv, array: &JObjectArray) -> Option<Vec<Vec<u16>>> {
@@ -241,7 +278,7 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
                     scale: RankScale { floor: floors[i], per_nat: per_nats[i] },
                 })
                 .collect();
-            WORKSPACE.with_borrow_mut(|ws| {
+            with_workspace(|ws| {
                 fuzzy::search_units(
                     &sources,
                     &typed_units,
@@ -275,4 +312,38 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
         env.set_int_array_region(&ints_out, 0, &ints).ok()?;
         give_all_units(env, found.iter().map(|c| c.word.as_slice()))
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_trim_reaches_every_spare_workspace_and_the_one_in_use() {
+        let one = |_: &mut Workspace| ();
+        trim_workspaces();
+        with_workspace(one);
+        assert_eq!(1, spares().free.len(), "kept for the next walk");
+        with_workspace(one);
+        assert_eq!(1, spares().free.len(), "which takes the same one");
+        // Three at once leave no more than the two lanes need.
+        with_workspace(|_| with_workspace(|_| with_workspace(one)));
+        assert_eq!(MOST_SPARES, spares().free.len());
+        // One is out, on another thread, as the trim comes.
+        std::thread::scope(|scope| {
+            let (out, is_out) = std::sync::mpsc::channel();
+            let (trimmed, is_trimmed) = std::sync::mpsc::channel::<()>();
+            scope.spawn(move || {
+                with_workspace(|_| {
+                    out.send(()).unwrap();
+                    is_trimmed.recv().unwrap();
+                });
+            });
+            is_out.recv().unwrap();
+            assert_eq!(1, trim_workspaces());
+            trimmed.send(()).unwrap();
+        });
+        assert_eq!(0, spares().free.len(), "the busy one was dropped when its walk ended");
+        assert_eq!(0, trim_workspaces());
+    }
 }

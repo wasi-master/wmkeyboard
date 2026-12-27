@@ -56,8 +56,14 @@ pub fn throw_state<T>(env: &mut JNIEnv, message: &str) -> Option<T> {
     None
 }
 
+/// A Java string as a Rust one; a lone surrogate reads as U+FFFD. Not
+/// `JNIEnv::get_string`: jni 0.21 looks `java.lang.String` up for each string
+/// it reads and leaves two class references behind, so an array of words
+/// filled the call's local references.
 pub fn read(env: &mut JNIEnv, s: &JString) -> Option<String> {
-    env.get_string(s).ok().map(Into::into)
+    let mut units = Vec::new();
+    read_units(env, s, &mut units)?;
+    Some(String::from_utf16_lossy(&units))
 }
 
 /// A Java string's UTF-16 units into `out` (cleared first), exactly as

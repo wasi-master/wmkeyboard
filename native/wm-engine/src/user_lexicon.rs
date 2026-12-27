@@ -674,6 +674,9 @@ pub struct UserLexicon {
     skip2grams: HashMap<Box<str>, Followers>,
     generation: i64,
     dirty: bool,
+    /// How long the file's text was when last read or written, for the room
+    /// the next one is written into.
+    file_len: usize,
     mutations: i64,
     /// Moves on every change to [`UserLexicon::trie`], for the caller's
     /// exported copy.
@@ -1210,7 +1213,9 @@ impl UserLexicon {
         self.generation += 1;
         self.compact_if_needed();
         self.dirty = false;
-        Some(self.snapshot_json())
+        let json = self.snapshot_json();
+        self.file_len = json.len();
+        Some(json)
     }
 
     pub fn mark_unsaved(&mut self) {
@@ -1281,7 +1286,10 @@ impl UserLexicon {
             all
         };
         let any = |flag: u8| keys.iter().any(|(_, w)| w.is(flag));
-        let mut out = Json { out: Vec::new(), first: true };
+        // A little over the last file: a vector that outgrows its room is
+        // held twice while it moves, and twice over once it has. What is
+        // reserved and not written is never touched.
+        let mut out = Json { out: Vec::with_capacity(self.file_len + self.file_len / 8 + 4096), first: true };
         out.out.push(b'{');
         // The root's keys in byte order, as the map wrote them.
         if any(BY_HAND) {
@@ -1361,6 +1369,7 @@ impl UserLexicon {
     /// questions used to cross back to Kotlin between parsing and building,
     /// as two calls; they are the same rules here.
     pub fn load(&mut self, json: &str) -> bool {
+        self.file_len = json.len();
         // Read in place, with no tree, unless the file has something that
         // takes the tree's rules to settle (see `Snapshot::read`).
         if let Some(snapshot) = Snapshot::read(json) {

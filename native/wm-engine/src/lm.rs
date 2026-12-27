@@ -6,9 +6,17 @@
 //! That one distribution serves the whole strip. A candidate the correction
 //! walk found is scored by a lookup ([`Session::logprob`]); the next-word
 //! strip is the head of the distribution ([`Session::top`]); a phrase to
-//! offer is a few greedy steps of it ([`Session::generate`]). So the model
-//! runs once per word, never per keystroke, and the per-keystroke cost is a
-//! hash lookup per candidate.
+//! offer is a few greedy steps of it ([`Session::generate`]). So the strip
+//! costs one run of the model per word and a hash lookup per candidate.
+//!
+//! The tap decoder and the learned gate do ask per keystroke, and about
+//! other contexts than the sentence's: a reading of two words asks what
+//! follows the first, a word spelled in pieces what follows each piece. Those
+//! run the model, so the session does no more than a question needs. A
+//! context it is told to read costs nothing until something is asked in it,
+//! and the last [`KNOWN_MAX`] contexts keep the vector the logits are read
+//! from, so one word's probability in one of them is one dot product rather
+//! than the whole vocabulary again.
 //!
 //! A word the vocabulary does not hold — a name, a word the user taught the
 //! keyboard — gets no exposed distribution; the glide's [`Session::logprob`]
@@ -34,7 +42,7 @@
 use crate::kernels::dot::dot_i8;
 use crate::vocab::Vocab;
 use crate::word_key;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 
 pub const MAGIC: &[u8; 4] = b"WMLM";
@@ -71,6 +79,10 @@ pub const MAX_WORD_PIECES: usize = 6;
 /// one: a stroke that reaches 64 keys is already past the useful pool.
 const SPELLED_CACHE_MAX: usize = 64;
 
+/// The contexts a session remembers the final vector of: `d` bytes and the
+/// tokens each, about 14 KB in all for the shipped models.
+const KNOWN_MAX: usize = 32;
+
 /// The conditioning tokens in front of a sentence: who is being written to,
 /// where, and in which of the model's languages.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -88,22 +100,22 @@ pub(crate) struct I8Matrix {
     pub(crate) data: usize,
     pub(crate) rows: usize,
     pub(crate) cols: usize,
-    pub(crate) scales: Vec<f32>,
+    pub(crate) scales: F32s,
 }
 
 struct Layer {
-    ln1_w: Vec<f32>,
-    ln1_b: Vec<f32>,
+    ln1_w: F32s,
+    ln1_b: F32s,
     qkv: I8Matrix,
-    qkv_b: Vec<f32>,
+    qkv_b: F32s,
     o: I8Matrix,
-    o_b: Vec<f32>,
-    ln2_w: Vec<f32>,
-    ln2_b: Vec<f32>,
+    o_b: F32s,
+    ln2_w: F32s,
+    ln2_b: F32s,
     w1: I8Matrix,
-    w1_b: Vec<f32>,
+    w1_b: F32s,
     w2: I8Matrix,
-    w2_b: Vec<f32>,
+    w2_b: F32s,
 }
 
 /// A model, read in place from its file's bytes.
@@ -123,20 +135,56 @@ pub struct Lm<B: AsRef<[u8]> = Vec<u8>> {
     /// reads such a word as `<unk>`. Read in place; see [`Vocab`].
     vocab: Vocab,
     emb: I8Matrix,
-    pos: Vec<f32>,
-    out_bias: Vec<f32>,
+    pos: F32s,
+    out_bias: F32s,
     blocks: Vec<Layer>,
-    ln_w: Vec<f32>,
-    ln_b: Vec<f32>,
+    ln_w: F32s,
+    ln_b: F32s,
 }
 
 pub(crate) fn u32_at(b: &[u8], at: usize) -> Option<u32> {
     Some(u32::from_le_bytes(b.get(at..at + 4)?.try_into().ok()?))
 }
 
-pub(crate) fn f32s(b: &[u8], at: usize, n: usize) -> Option<Vec<f32>> {
-    let s = b.get(at..at + n * 4)?;
-    Some(s.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect())
+/// A table of f32s in a model's bytes, read where it lies. Copied out, as
+/// all of them used to be, the tables were 354 KB of heap for the English
+/// model, held while the keyboard was hidden and the file's pages had been
+/// let go of. A copy is still what a table that does not start on four bytes
+/// in memory gets, and every table on a big-endian machine.
+pub(crate) enum F32s {
+    InPlace { at: usize, len: usize },
+    Copied(Box<[f32]>),
+}
+
+impl F32s {
+    /// The `n` values at `at`; `None` when `b` does not hold them all.
+    pub(crate) fn read(b: &[u8], at: usize, n: usize) -> Option<F32s> {
+        let table = b.get(at..at.checked_add(n.checked_mul(4)?)?)?;
+        if as_f32s(table).is_some() {
+            return Some(F32s::InPlace { at, len: n });
+        }
+        Some(F32s::Copied(table.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect()))
+    }
+
+    /// The values, `b` being the bytes [`F32s::read`] was given.
+    pub(crate) fn of<'a>(&'a self, b: &'a [u8]) -> &'a [f32] {
+        match self {
+            // A mapping and a vector stay where they are for as long as the
+            // model owns them, so this holds as it did at the open.
+            F32s::InPlace { at, len } => as_f32s(&b[*at..*at + *len * 4]).expect("the model's bytes have not moved"),
+            F32s::Copied(values) => values,
+        }
+    }
+}
+
+/// `table` as the f32s it holds, when this machine can read them in place.
+fn as_f32s(table: &[u8]) -> Option<&[f32]> {
+    if cfg!(target_endian = "big") {
+        return None;
+    }
+    // SAFETY: any four bytes are an f32.
+    let (before, values, after) = unsafe { table.align_to::<f32>() };
+    (before.is_empty() && after.is_empty()).then_some(values)
 }
 
 pub(crate) fn pad4(n: usize) -> usize {
@@ -195,12 +243,12 @@ impl<B: AsRef<[u8]>> Lm<B> {
         let shape = |t: &serde_json::Value| -> Option<Vec<usize>> {
             t.get("shape")?.as_array()?.iter().map(|v| v.as_u64().map(|v| v as usize)).collect()
         };
-        let f32_tensor = |tname: &str, n: usize| -> Option<Vec<f32>> {
+        let f32_tensor = |tname: &str, n: usize| -> Option<F32s> {
             let (t, at, len) = *by_name.get(tname)?;
             if t.get("dtype")?.as_str()? != "f32" || len != n * 4 {
                 return None;
             }
-            f32s(b, at, n)
+            F32s::read(b, at, n)
         };
         let i8_matrix = |tname: &str, rows: usize, cols: usize| -> Option<I8Matrix> {
             let (t, at, len) = *by_name.get(tname)?;
@@ -212,7 +260,7 @@ impl<B: AsRef<[u8]>> Lm<B> {
             if r != rows || c != cols || len != rows * cols + rows * 4 || at + len > b.len() {
                 return None;
             }
-            Some(I8Matrix { data: at, rows, cols, scales: f32s(b, at + rows * cols, rows)? })
+            Some(I8Matrix { data: at, rows, cols, scales: F32s::read(b, at + rows * cols, rows)? })
         };
         let emb = i8_matrix("emb", vocab_len, d)?;
         let pos = f32_tensor("pos", ctx * d)?;
@@ -304,19 +352,34 @@ impl<B: AsRef<[u8]>> Lm<B> {
     }
 
     /// `out = W x + b`, with `x` quantised to int8 once.
-    fn matvec(&self, m: &I8Matrix, bias: &[f32], x: &[f32], xq: &mut Vec<i8>, out: &mut [f32]) {
+    fn matvec(&self, m: &I8Matrix, bias: &F32s, x: &[f32], xq: &mut Vec<i8>, out: &mut [f32]) {
+        let b = self.bytes.as_ref();
+        let (scales, bias) = (m.scales.of(b), bias.of(b));
         let sx = quantize(x, xq);
         for r in 0..m.rows {
             let acc = dot_i8(self.row(m, r), xq) as f32;
-            out[r] = acc * sx * m.scales[r] + bias.get(r).copied().unwrap_or(0.0);
+            out[r] = acc * sx * scales[r] + bias.get(r).copied().unwrap_or(0.0);
         }
+    }
+
+    /// The scale and the bias of every token's logit, for [`Lm::logit`]:
+    /// looked up once for a pass over the vocabulary.
+    fn output(&self) -> (&[f32], &[f32]) {
+        let b = self.bytes.as_ref();
+        (self.emb.scales.of(b), self.out_bias.of(b))
+    }
+
+    /// Token `id`'s logit where the final vector is `last`, quantised at
+    /// `scale`: what [`Lm::matvec`] over the embedding table puts in its row.
+    fn logit(&self, (scales, bias): (&[f32], &[f32]), id: usize, last: &[i8], scale: f32) -> f32 {
+        dot_i8(self.row(&self.emb, id), last) as f32 * scale * scales[id] + bias[id]
     }
 
     /// The embedding of token `id`, dequantised.
     fn embed(&self, id: u32, out: &mut [f32]) {
         let r = (id as usize).min(self.emb.rows - 1);
         let row = self.row(&self.emb, r);
-        let s = self.emb.scales[r];
+        let s = self.emb.scales.of(self.bytes.as_ref())[r];
         for (o, &w) in out.iter_mut().zip(row) {
             *o = w as f32 * s;
         }
@@ -403,30 +466,46 @@ pub(crate) fn gelu(x: f32) -> f32 {
     0.5 * x * (1.0 + (C * (x + 0.044715 * x * x * x)).tanh())
 }
 
-/// Whether a move of the token context keeps the piece-spelled scores. Only
-/// the restore inside [`Session::logprob_pieces`] keeps them: it puts back the
-/// exact context the scores were made under.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum SpelledCache {
-    Keep,
-    Clear,
+/// What the model said after one context, kept small: its final vector as the
+/// logits read it, and what normalises them.
+struct Known {
+    tokens: Vec<u32>,
+    last: Vec<i8>,
+    scale: f32,
+    log_z: f32,
+}
+
+/// Every token's log-probability after `tokens`.
+struct Dist {
+    tokens: Vec<u32>,
+    logprobs: Vec<f32>,
+    entropy: Option<f32>,
 }
 
 /// A context read so far and the model's distribution over the word after
 /// it. One per thread of use; it holds the attention cache.
 pub struct Session<B: AsRef<[u8]> = Vec<u8>> {
     lm: Arc<Lm<B>>,
+    /// The tokens the network has read.
     tokens: Vec<u32>,
+    /// The context asked for, when the network has not been taken there yet
+    /// ([`Session::arrive`]).
+    want: Option<Vec<u32>>,
+    /// The sentence's own context ([`Session::set_sentence`]), empty until one is named.
+    sentence: Vec<u32>,
     /// Per layer, `T * d` keys and values of the tokens read.
     keys: Vec<Vec<f32>>,
     values: Vec<Vec<f32>>,
     /// The hidden state of the last token read, after the final norm.
     last: Vec<f32>,
-    /// Log-probabilities over the vocabulary for the next token, once asked.
-    dist: Option<Vec<f32>>,
-    /// Piece-spelled scores for the context in `tokens`, by [`token_key`].
-    /// Cleared whenever the context changes; a restore inside
-    /// [`Session::logprob`] does not clear it.
+    /// The last whole distribution worth keeping, whichever context the
+    /// session has moved to since.
+    dist: Option<Dist>,
+    /// The contexts asked about last, oldest first.
+    known: VecDeque<Known>,
+    /// Piece-spelled scores for the context asked for, by [`token_key`].
+    /// Cleared whenever that changes; spelling a word in
+    /// [`Session::logprob`], which walks on and comes back, does not clear it.
     spelled: HashMap<String, Option<f32>>,
     /// Words read as if the vocabulary lacked them ([`Session::mask`]).
     masked: std::collections::HashSet<String>,
@@ -452,10 +531,13 @@ impl<B: AsRef<[u8]>> Session<B> {
         Session {
             lm,
             tokens: Vec::new(),
+            want: None,
+            sentence: Vec::new(),
             keys: vec![Vec::new(); layers],
             values: vec![Vec::new(); layers],
             last: vec![0.0; d],
             dist: None,
+            known: VecDeque::new(),
             x: vec![0.0; d],
             h: vec![0.0; d],
             qkv: vec![0.0; 3 * d],
@@ -520,27 +602,32 @@ impl<B: AsRef<[u8]>> Session<B> {
         self.set_tokens(&tokens);
     }
 
-    pub fn set_tokens(&mut self, tokens: &[u32]) {
-        self.set_tokens_inner(tokens, SpelledCache::Clear);
+    /// [`Session::set_context`] for the sentence being written, not a reading
+    /// asked about in passing. A sentence grown by a word looks like a step
+    /// aside from the one before it, and only this tells the two apart.
+    pub fn set_sentence(&mut self, prefix: Prefix, words: &[&str]) {
+        self.set_context(prefix, words);
+        self.sentence = self.tokens().to_vec();
     }
 
-    /// [`Session::set_tokens`], optionally keeping the piece-spelled cache.
-    /// The restore at the end of [`Session::logprob_pieces`] uses that: the
-    /// context it puts back is the one the cache was filled under.
-    fn set_tokens_inner(&mut self, tokens: &[u32], spelled: SpelledCache) {
+    pub fn set_tokens(&mut self, tokens: &[u32]) {
         let tokens = &tokens[..tokens.len().min(self.lm.ctx)];
-        let common = self.tokens.iter().zip(tokens).take_while(|(a, b)| a == b).count();
-        // The last position's hidden state is only kept for the last token,
-        // so a context equal to the old one is reused whole; otherwise the
-        // common prefix's keys and values are kept and the rest recomputed.
-        // A missing distribution is no reason to re-read the same tokens:
-        // `distribution` rebuilds it from the hidden state already kept.
-        if common == tokens.len() && common == self.tokens.len() {
+        if self.tokens() == tokens {
             return;
         }
-        if spelled == SpelledCache::Clear {
-            self.spelled.clear();
+        self.spelled.clear();
+        self.want = Some(tokens.to_vec());
+    }
+
+    /// Takes the network to the context asked for. The common prefix's keys
+    /// and values are kept and the rest read again; the last position's hidden
+    /// state is only there for the last token, so that one is always read.
+    fn arrive(&mut self) {
+        let Some(tokens) = self.want.take() else { return };
+        if tokens == self.tokens {
+            return;
         }
+        let common = self.tokens.iter().zip(&tokens).take_while(|(a, b)| a == b).count();
         let d = self.lm.d;
         let keep = common.min(tokens.len().saturating_sub(1));
         self.tokens.truncate(keep);
@@ -551,7 +638,6 @@ impl<B: AsRef<[u8]>> Session<B> {
         for &t in &tokens[keep..] {
             self.step(t);
         }
-        self.dist = None;
     }
 
     /// One token through the network; its keys and values join the cache.
@@ -564,15 +650,17 @@ impl<B: AsRef<[u8]>> Session<B> {
         let d = lm.d;
         let pos = self.tokens.len();
         self.tokens.push(token);
+        let b = lm.bytes.as_ref();
         lm.embed(token, &mut self.x);
+        let at_pos = &lm.pos.of(b)[pos * d..(pos + 1) * d];
         for i in 0..d {
-            self.x[i] += lm.pos[pos * d + i];
+            self.x[i] += at_pos[i];
         }
         let heads = lm.heads;
         let dh = d / heads;
         let scale = 1.0 / (dh as f32).sqrt();
         for (l, layer) in lm.blocks.iter().enumerate() {
-            layer_norm(&self.x, &layer.ln1_w, &layer.ln1_b, &mut self.h);
+            layer_norm(&self.x, layer.ln1_w.of(b), layer.ln1_b.of(b), &mut self.h);
             lm.matvec(&layer.qkv, &layer.qkv_b, &self.h, &mut self.xq, &mut self.qkv);
             let (q, kv) = self.qkv.split_at(d);
             let (k, v) = kv.split_at(d);
@@ -610,7 +698,7 @@ impl<B: AsRef<[u8]>> Session<B> {
             for i in 0..d {
                 self.x[i] += self.tmp[i];
             }
-            layer_norm(&self.x, &layer.ln2_w, &layer.ln2_b, &mut self.h);
+            layer_norm(&self.x, layer.ln2_w.of(b), layer.ln2_b.of(b), &mut self.h);
             lm.matvec(&layer.w1, &layer.w1_b, &self.h, &mut self.xq, &mut self.ff);
             for v in self.ff.iter_mut() {
                 *v = gelu(*v);
@@ -620,40 +708,92 @@ impl<B: AsRef<[u8]>> Session<B> {
                 self.x[i] += self.tmp[i];
             }
         }
-        layer_norm(&self.x, &lm.ln_w, &lm.ln_b, &mut self.last);
+        layer_norm(&self.x, lm.ln_w.of(b), lm.ln_b.of(b), &mut self.last);
     }
 
-    /// The log-probability of every token coming next, computed once per
-    /// context.
-    pub fn distribution(&mut self) -> &[f32] {
-        if self.dist.is_none() {
-            let lm = self.lm.clone();
-            let mut logits = vec![0.0f32; lm.vocab_size()];
+    /// The log-probability of every token after the context asked for: the
+    /// network's steps to it, unless it is one of the known ones, and a pass
+    /// over the vocabulary.
+    fn logprobs(&mut self) -> Vec<f32> {
+        let lm = self.lm.clone();
+        let mut at = self.known.iter().position(|k| k.tokens == self.tokens());
+        if at.is_none() {
+            self.arrive();
             if self.tokens.is_empty() {
                 // Nothing read: an empty prefix with a sentence start.
                 let t = self.tokens_for(Prefix::default(), &[]);
                 for &tok in &t {
                     self.step(tok);
                 }
+                at = self.known.iter().position(|k| k.tokens == t);
             }
-            lm.matvec(&lm.emb, &lm.out_bias, &self.last, &mut self.xq, &mut logits);
-            // Padding is never the next word.
-            logits[PAD as usize] = f32::NEG_INFINITY;
-            let max = logits.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
-            let sum: f32 = logits.iter().map(|v| (v - max).exp()).sum();
-            let log_z = max + sum.ln();
-            for v in logits.iter_mut() {
-                *v -= log_z;
-            }
-            self.dist = Some(logits);
         }
-        self.dist.as_deref().unwrap_or(&[])
+        let at = at.unwrap_or_else(|| {
+            if self.known.len() >= KNOWN_MAX {
+                self.known.pop_front();
+            }
+            let mut last = Vec::with_capacity(lm.d);
+            let scale = quantize(&self.last, &mut last);
+            self.known.push_back(Known { tokens: self.tokens.clone(), last, scale, log_z: 0.0 });
+            self.known.len() - 1
+        });
+        let known = &mut self.known[at];
+        let output = lm.output();
+        let mut out: Vec<f32> = (0..lm.vocab_size()).map(|id| lm.logit(output, id, &known.last, known.scale)).collect();
+        // Padding is never the next word.
+        out[PAD as usize] = f32::NEG_INFINITY;
+        let max = out.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
+        let sum: f32 = out.iter().map(|v| (v - max).exp()).sum();
+        known.log_z = max + sum.ln();
+        for v in out.iter_mut() {
+            *v -= known.log_z;
+        }
+        out
+    }
+
+    /// Whether `dist` is the context asked for's.
+    fn dist_stands(&self) -> bool {
+        self.dist.as_ref().is_some_and(|d| d.tokens == self.tokens())
+    }
+
+    /// [`Session::distribution`], with room for what else is known of it.
+    fn dist(&mut self) -> &mut Dist {
+        if !self.dist_stands() {
+            // Gone before the next is made, so there is never a second one.
+            self.dist = None;
+            let logprobs = self.logprobs();
+            self.dist = Some(Dist { tokens: self.tokens().to_vec(), logprobs, entropy: None });
+        }
+        self.dist.as_mut().expect("just made")
+    }
+
+    /// The log-probability of every token coming next, computed once per
+    /// context.
+    pub fn distribution(&mut self) -> &[f32] {
+        &self.dist().logprobs
     }
 
     /// ln P(`id` next | context).
     pub fn logprob_id(&mut self, id: u32) -> f32 {
-        let dist = self.distribution();
-        dist.get(id as usize).copied().unwrap_or(f32::NEG_INFINITY)
+        if id == PAD || id as usize >= self.lm.vocab_size() {
+            return f32::NEG_INFINITY;
+        }
+        if self.dist_stands() {
+            return self.dist().logprobs[id as usize];
+        }
+        if let Some(k) = self.known.iter().find(|k| k.tokens == self.tokens()) {
+            return self.lm.logit(self.lm.output(), id as usize, &k.last, k.scale) - k.log_z;
+        }
+        let logprobs = self.logprobs();
+        let own = logprobs[id as usize];
+        // Kept for a rank or an entropy to follow, unless this is a step
+        // aside from the context `dist` is about: a reading's second word, or
+        // a word's next piece, asks for one number and goes back. The
+        // sentence's own context is never a step aside.
+        if self.tokens() == self.sentence || !self.dist.as_ref().is_some_and(|d| self.tokens().starts_with(&d.tokens)) {
+            self.dist = Some(Dist { tokens: self.tokens().to_vec(), logprobs, entropy: None });
+        }
+        own
     }
 
     /// ln P(`word` next | context): a lookup for a word the vocabulary holds,
@@ -707,20 +847,19 @@ impl<B: AsRef<[u8]>> Session<B> {
     fn logprob_pieces(&mut self, key: &str) -> Option<f32> {
         let lm = self.lm.clone();
         let pieces = lm.pieces_of(key)?;
-        if pieces.len() > MAX_WORD_PIECES || self.tokens.len() + pieces.len() > lm.ctx {
+        if pieces.len() > MAX_WORD_PIECES || self.tokens().len() + pieces.len() > lm.ctx {
             return None;
         }
         let mut total = self.logprob_id(pieces[0]);
         if pieces.len() > 1 {
-            let before = self.tokens.clone();
-            let dist_before = self.dist.take();
+            let before = self.tokens().to_vec();
+            let mut walked = before.clone();
             for w in pieces.windows(2) {
-                self.step(w[0]);
-                self.dist = None;
+                walked.push(w[0]);
+                self.want = Some(walked.clone());
                 total += self.logprob_id(w[1]);
             }
-            self.set_tokens_inner(&before, SpelledCache::Keep);
-            self.dist = dist_before;
+            self.want = Some(before);
         }
         Some(total)
     }
@@ -746,15 +885,18 @@ impl<B: AsRef<[u8]>> Session<B> {
     /// The entropy of the next-word distribution, in nats: low when the
     /// model is sure what comes next, high when anything could.
     pub fn entropy(&mut self) -> f32 {
-        let dist = self.distribution();
-        -dist.iter().filter(|lp| lp.is_finite()).map(|&lp| lp.exp() * lp).sum::<f32>()
+        let dist = self.dist();
+        let logprobs = &dist.logprobs;
+        *dist
+            .entropy
+            .get_or_insert_with(|| -logprobs.iter().filter(|lp| lp.is_finite()).map(|&lp| lp.exp() * lp).sum::<f32>())
     }
 
     /// The `k` likeliest next words (specials left out) above `min_logprob`,
     /// best first.
     pub fn top(&mut self, k: usize, min_logprob: f32) -> Vec<(String, f32)> {
-        let dist = self.distribution().to_vec();
         let lm = self.lm.clone();
+        let dist = self.distribution();
         let mut best: Vec<(u32, f32)> = Vec::with_capacity(k + 1);
         for (id, &lp) in dist.iter().enumerate().skip(SPECIALS as usize) {
             if lp < min_logprob || lm.is_piece(id as u32) {
@@ -791,7 +933,7 @@ impl<B: AsRef<[u8]>> Session<B> {
         let mut total = 0.0;
         let min_lp = min_prob.ln();
         for _ in 0..n {
-            if self.tokens.len() >= self.lm.ctx {
+            if self.tokens().len() >= self.lm.ctx {
                 break;
             }
             let lm = self.lm.clone();
@@ -811,14 +953,17 @@ impl<B: AsRef<[u8]>> Session<B> {
             }
             total += best.1;
             out.push(self.lm.word(best.0).unwrap_or("").to_string());
-            self.step(best.0);
-            self.dist = None;
+            let mut longer = self.tokens().to_vec();
+            longer.push(best.0);
+            self.want = Some(longer);
         }
         (out, total)
     }
 
+    /// The context the session answers for, whether or not the network has
+    /// read it yet.
     pub fn tokens(&self) -> &[u32] {
-        &self.tokens
+        self.want.as_deref().unwrap_or(&self.tokens)
     }
 
     /// How well each of `candidates` fits where the word before `follower`
@@ -833,7 +978,7 @@ impl<B: AsRef<[u8]>> Session<B> {
     /// ln P(candidate | context) + Σ ln P(follower_i | context, candidate,
     /// followers before it). `None` where a word cannot be read.
     pub fn revise_all(&mut self, prefix: Prefix, context: &[&str], candidates: &[&str], followers: &[&str]) -> Vec<Option<f32>> {
-        let before = self.tokens.clone();
+        let before = self.tokens().to_vec();
         let mut out = Vec::with_capacity(candidates.len());
         for candidate in candidates {
             self.set_context(prefix, context);
@@ -1065,6 +1210,139 @@ mod tests {
         assert_eq!(2, s.top(8, f32::NEG_INFINITY).len());
     }
 
+    /// Every answer of a session that wanders is the one a session opened on
+    /// that context gives, to the bit: over contexts left and come back to,
+    /// prefixes, sentences past the context window, words spelled in pieces
+    /// and masked ones.
+    #[test]
+    fn a_wandering_session_answers_as_a_fresh_one() {
+        let words = ["hello", "world", "quick", "aa", "aquick", "zebra", "42", ""];
+        let lm = Arc::new(
+            Lm::open(tiny_model_with(&["\u{2581}qu", "##ick", "\u{2581}a", "##a", "##qu"])).expect("the tiny model opens"),
+        );
+        let mut seed = 0x2545_f491_4f6c_dd1du64;
+        let mut roll = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 33) as usize % n
+        };
+        let mut s = Session::new(lm.clone());
+        let mut contexts: Vec<(Prefix, Vec<&str>)> = vec![(Prefix::default(), vec!["hello"])];
+        s.set_context(contexts[0].0, &contexts[0].1);
+        let mut here = contexts[0].clone();
+        let mut masked = std::collections::HashSet::new();
+        for turn in 0..4000 {
+            if turn == 2000 {
+                masked.insert("hello".to_string());
+                s.mask(masked.clone());
+            }
+            if roll(3) > 0 {
+                here = contexts[roll(contexts.len())].clone();
+                match roll(5) {
+                    0 => here.1.push(words[roll(words.len())]),
+                    1 => drop(here.1.pop()),
+                    2 => here.0.register = roll(3) as u8,
+                    _ => {}
+                }
+                if roll(2) == 0 {
+                    s.set_sentence(here.0, &here.1);
+                } else {
+                    s.set_context(here.0, &here.1);
+                }
+                contexts.push(here.clone());
+                if contexts.len() > 60 {
+                    contexts.remove(0);
+                }
+            }
+            let mut fresh = Session::new(lm.clone());
+            fresh.mask(masked.clone());
+            fresh.set_context(here.0, &here.1);
+            assert_eq!(fresh.tokens(), s.tokens());
+            let word = words[roll(words.len())];
+            let bits = |v: Option<f32>| v.map(f32::to_bits);
+            match roll(8) {
+                0 | 1 => assert_eq!(bits(fresh.logprob(word)), bits(s.logprob(word)), "{word} after {here:?}"),
+                2 => assert_eq!(bits(fresh.logprob_listed(word)), bits(s.logprob_listed(word))),
+                3 => assert_eq!(fresh.rank_of(word), s.rank_of(word)),
+                4 => assert_eq!(fresh.entropy().to_bits(), s.entropy().to_bits()),
+                5 => assert_eq!(fresh.top(3, -9.0), s.top(3, -9.0)),
+                6 => {
+                    let before = s.tokens().to_vec();
+                    assert_eq!(fresh.generate(2, 0.0), s.generate(2, 0.0));
+                    assert_eq!(fresh.tokens(), s.tokens());
+                    s.set_tokens(&before);
+                }
+                _ => {
+                    let candidates = [words[roll(6)], words[roll(6)]];
+                    let context = contexts[roll(contexts.len())].clone();
+                    let (a, b) = (
+                        fresh.revise_all(context.0, &context.1, &candidates, &["world", "aa"]),
+                        s.revise_all(context.0, &context.1, &candidates, &["world", "aa"]),
+                    );
+                    assert_eq!(a.iter().map(|v| bits(*v)).collect::<Vec<_>>(), b.iter().map(|v| bits(*v)).collect::<Vec<_>>());
+                }
+            }
+            assert_eq!(fresh.sentence_ends(), {
+                let ends = s.sentence_ends();
+                assert!(s.known.len() <= KNOWN_MAX);
+                ends
+            });
+        }
+    }
+
+    #[test]
+    fn a_context_costs_a_step_only_when_something_is_asked_in_it() {
+        let lm = Arc::new(Lm::open(tiny_model()).expect("the tiny model opens"));
+        let mut s = Session::new(lm);
+        let (one, two) = (["hello"], ["hello", "world"]);
+        s.set_context(Prefix::default(), &one);
+        assert_eq!(0, s.steps);
+        let first = s.logprob("world");
+        // The prefix, `<s>` and the word.
+        assert_eq!(5, s.steps);
+        assert!(s.dist_stands(), "kept for a rank or an entropy to follow");
+        // A step aside and back, as a reading of two words asks.
+        s.set_context(Prefix::default(), &two);
+        let second = s.logprob("hello");
+        assert_eq!(6, s.steps);
+        assert!(!s.dist_stands(), "the sentence's own distribution stays");
+        s.set_context(Prefix::default(), &one);
+        assert!(s.dist_stands());
+        assert_eq!(first, s.logprob("world"));
+        s.entropy();
+        s.set_context(Prefix::default(), &two);
+        assert_eq!(second, s.logprob("hello"));
+        assert_eq!(6, s.steps, "both contexts are remembered");
+        // Even the whole distribution of one needs no step.
+        s.rank_of("hello");
+        assert_eq!(6, s.steps);
+    }
+
+    /// The first question after a commit makes the pass that the rank and the
+    /// entropy behind it read, though the new sentence begins with the old.
+    #[test]
+    fn a_sentence_grown_by_a_word_keeps_its_first_pass() {
+        let lm = Arc::new(Lm::open(tiny_model()).expect("the tiny model opens"));
+        let mut s = Session::new(lm);
+        s.set_sentence(Prefix::default(), &["hello"]);
+        s.entropy();
+        s.set_sentence(Prefix::default(), &["hello", "world"]);
+        s.logprob("hello");
+        assert!(s.dist_stands());
+        // A step aside from it is still thrown away.
+        s.set_context(Prefix::default(), &["hello", "world", "hello"]);
+        s.logprob("world");
+        s.set_context(Prefix::default(), &["hello", "world"]);
+        assert!(s.dist_stands());
+        // A revision asked first leaves the distribution of a shorter context.
+        s.set_sentence(Prefix::default(), &["hello", "world", "world"]);
+        s.revise(Prefix::default(), &["hello"], &["world", "hello"], "world");
+        assert!(!s.dist_stands());
+        s.logprob("hello");
+        assert!(s.dist_stands());
+    }
+
     #[test]
     fn the_spelled_cache_clears_at_its_bound() {
         let mut pieces = Vec::new();
@@ -1087,6 +1365,46 @@ mod tests {
         }
         // The 65th key cleared the 64 before it and was then inserted.
         assert_eq!(1, s.spelled_len());
+    }
+
+    /// A model's bytes at an address no f32 may be read from.
+    struct Shifted(Vec<u8>, usize);
+
+    impl AsRef<[u8]> for Shifted {
+        fn as_ref(&self) -> &[u8] {
+            &self.0[self.1..]
+        }
+    }
+
+    impl Shifted {
+        fn of(bytes: &[u8]) -> Shifted {
+            // Room for any start, whatever address the vector gets.
+            let mut room = vec![0u8; bytes.len() + 4];
+            let by = (5 - room.as_ptr() as usize % 4) % 4;
+            room.truncate(by);
+            room.extend_from_slice(bytes);
+            assert_eq!(1, room[by..].as_ptr() as usize % 4);
+            Shifted(room, by)
+        }
+    }
+
+    #[test]
+    fn tables_read_in_place_and_copied_answer_the_same() {
+        let bytes = tiny_model_with(&["\u{2581}qu", "##ick"]);
+        let place = Lm::open(bytes.clone()).expect("opens");
+        let copied = Lm::open(Shifted::of(&bytes)).expect("opens at any address");
+        assert!(matches!(place.pos, F32s::InPlace { .. }) && matches!(place.emb.scales, F32s::InPlace { .. }));
+        assert!(matches!(copied.pos, F32s::Copied(_)) && matches!(copied.emb.scales, F32s::Copied(_)));
+        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+        let (mut a, mut b) = (Session::new(Arc::new(place)), Session::new(Arc::new(copied)));
+        for words in [&["hello"][..], &["hello", "world"], &["quick", "hello"], &[]] {
+            a.set_context(Prefix::default(), words);
+            b.set_context(Prefix::default(), words);
+            assert_eq!(a.logprob("quick").map(f32::to_bits), b.logprob("quick").map(f32::to_bits));
+            assert_eq!(bits(a.distribution()), bits(b.distribution()));
+        }
+        // A model whose last table runs off the end is refused.
+        assert!(Lm::open(bytes[..bytes.len() - 1].to_vec()).is_none());
     }
 
     #[test]

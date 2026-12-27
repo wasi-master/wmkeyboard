@@ -277,13 +277,13 @@ class SuggestionEngine(
         }
 
     /**
-     * Each language's sentence openers ([SentenceOpeners]), keyed by language
-     * id: what an empty field, or one just past a full stop, offers in
+     * Each language's sentence openers ([SentenceOpeners]), by language id: what
+     * an empty field, or one just past a full stop, offers in
      * [primaryLanguageId] when it is not English. English's are the `<s>`
      * rows of the seed pairs.
      */
     @Volatile
-    var sentenceOpeners: Map<String, List<String>> = emptyMap()
+    var sentenceOpeners: SentenceOpeners = SentenceOpeners.EMPTY
 
     /**
      * The spellings a joined glide reading of [languageId] must be found in, or
@@ -421,6 +421,7 @@ class SuggestionEngine(
         set(value) {
             if (value === contextModelField) return
             contextModelField = value
+            revisionReads = emptyList()
             // A model changes which frequency weight the glide decodes with.
             retuneGlide()
         }
@@ -604,6 +605,7 @@ class SuggestionEngine(
     fun clearCommits() {
         commits = emptyList()
         pendingTaps = null
+        revisionReads = emptyList()
     }
 
     /**
@@ -694,7 +696,7 @@ class SuggestionEngine(
                 model.keyOrder, model.centerPairs, taps.points, null,
                 model.sigmaValue / KeyTouchModel.SIGMA, model.decoderSpread,
                 before.toTypedArray(), committed, afterWords.toTypedArray(), ngramPack.nativeHandles(),
-                call.seeds?.first, call.seeds?.second, call.seeds?.third,
+                call.seeds,
                 call.lm?.sessionHandle ?: 0L, if (call.lm != null) WHOLE_READING_MODEL_WEIGHT else 0.0,
                 register.ordinal, contextField.ordinal, call.lm?.let(::contextSlot) ?: 0,
                 RECHECK_MARGIN * call.held, RECHECK_KNOWN_MARGIN * call.held,
@@ -765,7 +767,7 @@ class SuggestionEngine(
                 model.keyOrder, model.centerPairs, points1 + floatArrayOf(bar.x, bar.y) + points2, null,
                 model.sigmaValue / KeyTouchModel.SIGMA, model.decoderSpread,
                 before.toTypedArray(), words1.joinToString(" "), words2.joinToString(" "), ngramPack.nativeHandles(),
-                call.seeds?.first, call.seeds?.second, call.seeds?.third,
+                call.seeds,
                 call.lm?.sessionHandle ?: 0L, if (call.lm != null) WHOLE_READING_MODEL_WEIGHT else 0.0,
                 register.ordinal, contextField.ordinal, call.lm?.let(::contextSlot) ?: 0,
                 REJOIN_MARGIN * call.held,
@@ -815,7 +817,7 @@ class SuggestionEngine(
                 model.keyOrder, model.centerPairs, all, null,
                 model.sigmaValue / KeyTouchModel.SIGMA, model.decoderSpread,
                 before.toTypedArray(), ngramPack.nativeHandles(),
-                call.seeds?.first, call.seeds?.second, call.seeds?.third,
+                call.seeds,
                 call.lm?.sessionHandle ?: 0L, if (call.lm != null) WHOLE_READING_MODEL_WEIGHT else 0.0,
                 register.ordinal, contextField.ordinal, call.lm?.let(::contextSlot) ?: 0,
                 WHOLE_READING_MARGIN * call.held, WHOLE_READING_KNOWN_MARGIN * call.held,
@@ -880,7 +882,7 @@ class SuggestionEngine(
             if (tail.drop(1).zip(followers).any { (a, b) -> !a.equals(b, ignoreCase = true) }) break
             val context = sentence.subList(0, sentence.size - 1 - back)
             val candidates = listOf(judged.word) + judged.alternatives
-            val scores = model.revise(context, candidates, followers, register, contextField, contextSlot(model))
+            val scores = revisionScores(model, context, candidates, followers)
             val own = scores.getOrNull(0)?.takeIf { !it.isNaN() } ?: continue
             for (i in 1 until candidates.size) {
                 val score = scores.getOrNull(i) ?: continue
@@ -894,6 +896,52 @@ class SuggestionEngine(
         }
         return best
     }
+
+    /**
+     * [ContextModel.revise], answered from [revisionReads] when this very
+     * question was asked for the words now standing. The strip asks it up to
+     * three times a word (after the commit, after its space, and when the
+     * field echoes that space), and each time the model stepped through every
+     * reading again. Everything the scores depend on is compared, so a word,
+     * a field, a language or a model that changed is asked afresh; what is
+     * suppressed is still checked by the caller each time.
+     */
+    private fun revisionScores(
+        model: ContextModel,
+        context: List<String>,
+        candidates: List<String>,
+        followers: List<String>,
+    ): FloatArray {
+        val question = RevisionQuestion(
+            model, context.toList(), candidates, followers, register, contextField, contextSlot(model),
+        )
+        val known = revisionReads
+        known.firstOrNull { it.first == question }?.let { return it.second }
+        val scores = model.revise(
+            question.context, question.candidates, question.followers,
+            question.register, question.field, question.slot,
+        )
+        revisionReads = (listOf(question to scores) + known).take(REVISION_PAUSE_BACK)
+        return scores
+    }
+
+    /** All [ContextModel.revise] reads. The model has no equality of its own, so it is compared as the object it is. */
+    private data class RevisionQuestion(
+        val model: ContextModel,
+        val context: List<String>,
+        val candidates: List<String>,
+        val followers: List<String>,
+        val register: Register,
+        val field: ContextField,
+        val slot: Int,
+    )
+
+    /**
+     * The last few answers of [revisionScores], newest first: one per word the
+     * pause rescoring looks back over. Replaced whole, never edited.
+     */
+    @Volatile
+    private var revisionReads: List<Pair<RevisionQuestion, FloatArray>> = emptyList()
 
     /**
      * The next few words as one chip, joined with spaces: first what this user
@@ -956,18 +1004,39 @@ class SuggestionEngine(
     /**
      * Avro's backend. Bengali is the one phonetic language whose index and
      * spelling map arrive through the constructor, which is history rather than
-     * design: every other scheme lives in [extraPhonetic].
+     * design: every other scheme lives in [extraPhonetic]. Built when Bangla is
+     * first typed; until then [bengaliIndexField] and [bornoField] hold what it
+     * will be built from. Writes to the three are under [bengaliLock].
      */
-    private val bengaliBackend = PhoneticBackend(PhoneticSchemes.BENGALI, bengaliIndex, spellings)
+    private val bengaliBackend: PhoneticBackend
+        get() = bengaliBackendField ?: synchronized(bengaliLock) {
+            bengaliBackendField
+                ?: PhoneticBackend(bengaliScheme(), bengaliIndexField, spellings).also { bengaliBackendField = it }
+        }
+
+    @Volatile
+    private var bengaliBackendField: PhoneticBackend? = null
+
+    @Volatile
+    private var bengaliIndexField: PhoneticIndex = bengaliIndex
+
+    @Volatile
+    private var bornoField = false
+
+    private val bengaliLock = Any()
+
+    private fun bengaliScheme(): PhoneticScheme =
+        if (bornoField) PhoneticSchemes.BENGALI_BORNO else PhoneticSchemes.BENGALI
 
     /**
      * Bengali index, rebuilt when an imported Bengali list arrives so its
      * words become reachable by transliteration too.
      */
     var bengaliIndex: PhoneticIndex
-        get() = bengaliBackend.index
-        set(value) {
-            bengaliBackend.index = value
+        get() = bengaliIndexField
+        set(value) = synchronized(bengaliLock) {
+            bengaliIndexField = value
+            bengaliBackendField?.index = value
         }
 
     /**
@@ -987,14 +1056,15 @@ class SuggestionEngine(
      */
     /** Whether Bangla is being typed on Borno Phonetic, whose literal reading is not Avro's. */
     var bornoRules: Boolean
-        get() = bengaliBackend.scheme === PhoneticSchemes.BENGALI_BORNO
-        set(value) {
-            bengaliBackend.scheme = if (value) PhoneticSchemes.BENGALI_BORNO else PhoneticSchemes.BENGALI
+        get() = bornoField
+        set(value) = synchronized(bengaliLock) {
+            bornoField = value
+            bengaliBackendField?.scheme = bengaliScheme()
         }
 
     fun phoneticBackend(languageId: String?): PhoneticBackend? = when (languageId) {
         null -> null
-        bengaliBackend.scheme.languageId -> bengaliBackend
+        PhoneticSchemes.BENGALI_LANGUAGE -> bengaliBackend
         else -> extraPhonetic[languageId]
             ?: PhoneticSchemes.forLanguage(languageId)?.let { PhoneticBackend(it, PhoneticIndex.EMPTY) }
     }
@@ -6728,7 +6798,7 @@ class SuggestionEngine(
         // a word rather than a bare transliteration. Avro and Borno both (bn);
         // the join desktop Avro's candidate list and Borno do. See [BengaliSuffixes].
         var hasEnding = false
-        if (language == PhoneticSchemes.BENGALI.languageId) {
+        if (language == PhoneticSchemes.BENGALI_LANGUAGE) {
             BengaliSuffixes.join(composing, { bengaliStemReading(backend, it) }, backend.scheme.transliterate)
                 .forEach {
                     hasEnding = true
@@ -6818,7 +6888,7 @@ class SuggestionEngine(
         index: PhoneticIndex,
         siblings: List<String>,
     ): List<String> {
-        if (language != PhoneticSchemes.BENGALI.languageId || siblings.size < 2 || phoneticLiteralPull <= 0.0) return siblings
+        if (language != PhoneticSchemes.BENGALI_LANGUAGE || siblings.size < 2 || phoneticLiteralPull <= 0.0) return siblings
         val literal = typedApart(phonetic)
         return siblings.withIndex()
             .sortedByDescending { (i, word) ->
@@ -7902,7 +7972,7 @@ class SuggestionEngine(
             if (englishSources) {
                 ordered.addAll(seedBigrams.nextWords(prev))
             } else {
-                ordered.addAll(sentenceOpeners[primaryLanguageId].orEmpty())
+                ordered.addAll(sentenceOpeners[primaryLanguageId])
             }
         }
         ordered.addAll(once)
@@ -10159,7 +10229,6 @@ class SuggestionEngine(
         val points = pointsOf(lower, touch)
         val scale = call.scale
         val before = sentence.takeLast(WHOLE_READING_CONTEXT).map { WordKey.of(it) }
-        val seeds = call.seeds
         val lm = call.lm
         val out = DoubleArray(5)
         // A library older than this engine has no decoder: the rules carry on.
@@ -10168,7 +10237,7 @@ class SuggestionEngine(
             model.keyOrder, model.centerPairs, points, null,
             model.sigmaValue / KeyTouchModel.SIGMA, model.decoderSpread,
             before.toTypedArray(), ngramPack.nativeHandles(),
-            seeds?.first, seeds?.second, seeds?.third,
+            call.seeds,
             lm?.sessionHandle ?: 0L, if (lm != null) WHOLE_READING_MODEL_WEIGHT else 0.0,
             register.ordinal, contextField.ordinal, lm?.let(::contextSlot) ?: 0,
             WHOLE_READING_MARGIN * scale, WHOLE_READING_KNOWN_MARGIN * call.held,
@@ -10267,7 +10336,8 @@ class SuggestionEngine(
         val scale: Double,
         /** The slider's ratio after the adaptive and typing-speed factors, for the fitted gate. */
         val confidence: Double,
-        val seeds: Triple<Array<String>, Array<String>, IntArray>?,
+        /** The bundled pairs' handle ([SeedBigrams.nativeHandle]). */
+        val seeds: Long,
         val lm: ContextModel?,
     ) {
         /**
@@ -10318,12 +10388,19 @@ class SuggestionEngine(
                 (if (adaptiveConfidence) correctionStats.confidenceMultiplier() else 1.0) *
                 timingMultiplier
             ).coerceIn(MIN_AUTOCORRECT_CONFIDENCE, MAX_AUTOCORRECT_CONFIDENCE)
+        // First asked here: a library from before the handle has decoder
+        // calls that take other arguments, so none of them may be made.
+        val seeds = try {
+            seedBigrams.nativeHandle
+        } catch (_: UnsatisfiedLinkError) {
+            return null
+        }
         return DecoderCall(
             handles.copyOf(count),
             kinds.copyOf(count),
             ln(effective) / ln(DEFAULT_AUTOCORRECT_CONFIDENCE),
             effective,
-            seedBigrams.columns,
+            seeds,
             contextModelField,
         )
     }

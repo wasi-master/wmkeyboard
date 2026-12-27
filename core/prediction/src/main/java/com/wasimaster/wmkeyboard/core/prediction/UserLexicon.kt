@@ -337,6 +337,8 @@ class UserLexicon(private val storageFile: File?) {
 
     fun save() {
         val file = snapshotFile ?: return
+        // The bytes the file is to hold, never a string: a dictionary of a few
+        // MB would be several times that while it is written.
         val (ticket, json) = synchronized(this) {
             val json = PredictionNative.lexPrepareSave(native) ?: return
             file.ticket() to json
@@ -344,7 +346,7 @@ class UserLexicon(private val storageFile: File?) {
         // Written outside the lock, so the store stays usable while the file
         // goes to disk. A failed write makes the store dirty again, so the
         // next save retries rather than assuming it landed.
-        if (file.write(ticket) { json }) LearnedStores.wordsWritten() else PredictionNative.lexMarkUnsaved(native)
+        if (file.writeUtf8(ticket, json)) LearnedStores.wordsWritten() else PredictionNative.lexMarkUnsaved(native)
     }
 
     /**

@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, RwLock};
 
 use jni::objects::{JClass, JIntArray, JObject, JObjectArray, JString};
-use jni::sys::{jboolean, jint, jlong, jobjectArray, jstring, JNI_FALSE, JNI_TRUE};
+use jni::sys::{jboolean, jbyteArray, jint, jlong, jobjectArray, jstring, JNI_FALSE, JNI_TRUE};
 use jni::JNIEnv;
 
 use wm_engine::user_lexicon::UserLexicon;
@@ -359,11 +359,16 @@ lexicon_fn!(write Java_com_wasimaster_wmkeyboard_core_prediction_PredictionNativ
     Some(())
 });
 
-// `lexPrepareSave(handle)`: the file's text, or null when nothing changed.
-lexicon_fn!(write Java_com_wasimaster_wmkeyboard_core_prediction_PredictionNative_lexPrepareSave() -> jstring, null_mut(), |env, lex| {
-    match lex.prepare_save() {
+// `lexPrepareSave(handle)`: the file's text as the UTF-8 it is written in, or
+// null when nothing changed. As bytes, not a Java string: that took a UTF-16
+// copy here and a string of the file's size or twice it over there, 14 MB of
+// native memory in all for a 2.6 MB file. Copied across with the lock let go.
+lexicon_fn!(write Java_com_wasimaster_wmkeyboard_core_prediction_PredictionNative_lexPrepareSave() -> jbyteArray, null_mut(), |env, lex| {
+    let json = lex.prepare_save();
+    drop(lex);
+    match json {
         None => Some(null_mut()),
-        Some(json) => give_str(env, &json),
+        Some(json) => env.byte_array_from_slice(json.as_bytes()).ok().map(|a| a.into_raw()),
     }
 });
 

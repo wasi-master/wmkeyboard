@@ -8,19 +8,20 @@
 //! One crossing per commit. The word lists are the walk's own sources, named
 //! by handle and kind as in `fuzzy.rs`; a list's ranks (the prior's input)
 //! are worked out once per handle and kept. Context is the corpus pair
-//! packs, the bundled seed pairs as two arrays, the user's own pairs from
-//! the lexicon among the sources, and the context model's session when one
-//! is open.
+//! packs, the bundled seed pairs behind a handle of their own ([`Seeds`]),
+//! the user's own pairs from the lexicon among the sources, and the context
+//! model's session when one is open.
 //!
 //! The keyboard asks `decoderDecide` after every key, so the buffer's search
 //! is kept between calls ([`decoder::Session`]): a buffer one tap longer than
 //! the last costs the new positions, not the whole buffer. One session, for
 //! the one buffer being typed; a call that finds it busy decodes afresh.
 
-use std::collections::HashMap;
+use std::cmp::Ordering;
+use std::collections::{BTreeMap, HashMap};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ptr::null_mut;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{self, AtomicBool};
 use std::sync::{Arc, LazyLock, Mutex, TryLockError};
 
 use jni::objects::{JCharArray, JClass, JDoubleArray, JFloatArray, JIntArray, JLongArray, JObjectArray, JString};
@@ -32,6 +33,7 @@ use wm_engine::lm::Prefix;
 
 use crate::dict::{DICTS, PACKS};
 use crate::guard::{give_all, guarded, object, read, read_units, throw_state};
+use crate::handles::Registry;
 use crate::lexicon::LEXICONS;
 use crate::lm::SESSIONS;
 use crate::sources::{with_walkers_and_lexicons, KIND_DICTIONARY, KIND_LEXICON};
@@ -45,6 +47,81 @@ const RANK_CACHE: usize = 48;
 /// Drops the rank table of dictionary `handle`, which is closing.
 pub(crate) fn forget_ranks(handle: i64) {
     RANKS.lock().unwrap_or_else(|e| e.into_inner()).remove(&handle);
+}
+
+/// The bundled next-word pairs, handed over once. They never change, and
+/// reading all 847 of them in every call cost over two milliseconds a key on
+/// a desktop JVM.
+struct Seeds {
+    /// Every pair's two words, the pairs in order, all run together.
+    text: String,
+    /// Where each word ends in `text`.
+    ends: Vec<u32>,
+    counts: Vec<i32>,
+}
+
+static SEEDS: LazyLock<Registry<Seeds>> = LazyLock::new(Registry::new);
+
+impl Seeds {
+    /// A pair listed twice keeps the count it was given last.
+    fn of(pairs: impl Iterator<Item = ((String, String), i32)>) -> Seeds {
+        let sorted: BTreeMap<(String, String), i32> = pairs.collect();
+        let mut text = String::with_capacity(sorted.keys().map(|(a, b)| a.len() + b.len()).sum());
+        let mut ends = Vec::with_capacity(sorted.len() * 2);
+        for word in sorted.keys().flat_map(|(first, second)| [first, second]) {
+            text.push_str(word);
+            ends.push(text.len() as u32);
+        }
+        Seeds { text, ends, counts: sorted.into_values().collect() }
+    }
+
+    fn word(&self, at: usize) -> &str {
+        let start = if at == 0 { 0 } else { self.ends[at - 1] as usize };
+        &self.text[start..self.ends[at] as usize]
+    }
+
+    fn count(&self, first: &str, second: &str) -> i32 {
+        let (mut low, mut high) = (0, self.counts.len());
+        while low < high {
+            let middle = (low + high) / 2;
+            match (self.word(2 * middle), self.word(2 * middle + 1)).cmp(&(first, second)) {
+                Ordering::Less => low = middle + 1,
+                Ordering::Greater => high = middle,
+                Ordering::Equal => return self.counts[middle],
+            }
+        }
+        0
+    }
+}
+
+/// `seedsOpen(first, second, counts)`: a handle on the pairs three parallel
+/// arrays list, for the decoder's calls.
+#[no_mangle]
+pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_PredictionNative_seedsOpen(
+    mut env: JNIEnv,
+    _class: JClass,
+    first: JObjectArray,
+    second: JObjectArray,
+    counts: JIntArray,
+) -> jlong {
+    guarded(&mut env, 0, |env| {
+        let first = strings(env, &first)?;
+        let second = strings(env, &second)?;
+        let counts = ints(env, &counts)?;
+        Some(SEEDS.insert(Seeds::of(first.into_iter().zip(second).zip(counts))))
+    })
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_PredictionNative_seedsClose(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+) {
+    guarded(&mut env, (), |_| {
+        SEEDS.remove(handle);
+        Some(())
+    })
 }
 
 fn strings(env: &mut JNIEnv, array: &JObjectArray) -> Option<Vec<String>> {
@@ -87,7 +164,8 @@ struct Inputs {
     before: Vec<String>,
     packs: Vec<Arc<wm_engine::wmng::Pack<memmap2::Mmap>>>,
     pack_handles: Vec<i64>,
-    seeds: HashMap<(String, String), i32>,
+    seeds: Option<Arc<Seeds>>,
+    seeds_handle: i64,
     ranks: Vec<Option<Arc<Ranks>>>,
     list_size: usize,
 }
@@ -106,9 +184,7 @@ fn inputs(
     spread: &JFloatArray,
     before: &JObjectArray,
     packs: &JLongArray,
-    seed_first: &JObjectArray,
-    seed_second: &JObjectArray,
-    seed_counts: &JIntArray,
+    seeds_handle: i64,
 ) -> Option<Inputs> {
     let handles = longs(env, dicts)?;
     let kind_codes = ints(env, kinds)?;
@@ -150,15 +226,8 @@ fn inputs(
     let before = strings(env, before)?;
     let pack_handles = longs(env, packs)?;
     let packs: Vec<_> = pack_handles.iter().filter_map(|&h| PACKS.get(h)).collect();
-    let mut seeds: HashMap<(String, String), i32> = HashMap::new();
-    if !seed_first.is_null() {
-        let a = strings(env, seed_first)?;
-        let b = strings(env, seed_second)?;
-        let c = ints(env, seed_counts)?;
-        for ((a, b), c) in a.into_iter().zip(b).zip(c) {
-            seeds.insert((a, b), c);
-        }
-    }
+    // As for a pack, a table closed meanwhile counts for nothing.
+    let seeds = SEEDS.get(seeds_handle);
 
     let mut params = Params::default();
     let scale = if sigma_scale.is_finite() && sigma_scale > 0.0 { sigma_scale } else { 1.0 };
@@ -206,6 +275,7 @@ fn inputs(
         packs,
         pack_handles,
         seeds,
+        seeds_handle,
         ranks,
         list_size,
     })
@@ -224,7 +294,7 @@ static TRIM_SESSION: AtomicBool = AtomicBool::new(false);
 /// ([`decoder::Session`]), so the next keystroke only decodes its buffer
 /// afresh. Whether it was dropped now rather than after the decode in hand.
 pub(crate) fn trim_session() -> bool {
-    TRIM_SESSION.store(true, Ordering::Release);
+    TRIM_SESSION.store(true, atomic::Ordering::Release);
     let session = match SESSION.try_lock() {
         Ok(session) => Some(session),
         Err(TryLockError::Poisoned(e)) => Some(e.into_inner()),
@@ -232,7 +302,7 @@ pub(crate) fn trim_session() -> bool {
     };
     let Some(mut session) = session else { return false };
     *session = decoder::Session::default();
-    TRIM_SESSION.store(false, Ordering::Release);
+    TRIM_SESSION.store(false, atomic::Ordering::Release);
     true
 }
 
@@ -250,12 +320,7 @@ fn session_key(inp: &Inputs, before: &[&str]) -> u64 {
         }
     }
     inp.pack_handles.hash(&mut h);
-    let seeds = inp.seeds.iter().fold(0u64, |acc, (pair, count)| {
-        let mut e = DefaultHasher::new();
-        (pair, count).hash(&mut e);
-        acc ^ e.finish()
-    });
-    (seeds, inp.seeds.len()).hash(&mut h);
+    inp.seeds_handle.hash(&mut h);
     before.hash(&mut h);
     inp.params.sigma_x.to_bits().hash(&mut h);
     inp.params.sigma_y.to_bits().hash(&mut h);
@@ -313,7 +378,7 @@ fn with_decoder<R>(
         let sources: Vec<Source> = walkers.iter().zip(&priors).map(|(&walker, prior)| Source { walker, prior: prior.as_ref() }).collect();
         let bigram = |a: &str, b: &str| {
             let mut c = inp.packs.iter().map(|p| p.bigram_count(a, b)).max().unwrap_or(0);
-            c = c.max(inp.seeds.get(&(a.to_string(), b.to_string())).copied().unwrap_or(0));
+            c = c.max(inp.seeds.as_ref().map_or(0, |s| s.count(a, b)));
             for lex in lexicons {
                 c = c.max(lex.bigram_count(a, b));
             }
@@ -384,9 +449,8 @@ fn stats(env: &mut JNIEnv, out: &JDoubleArray, lead: f64, best: Option<&decoder:
 }
 
 /// `decoderDecide(dicts, kinds, typed, touchKeys, touchCenters, touchPoints,
-/// space, sigmaScale, spread, before, packs, seedFirst, seedSecond, seedCounts,
-/// lmSession, lmWeight, register, field, lang, margin, knownMargin,
-/// confidence, out)`.
+/// space, sigmaScale, spread, before, packs, seeds, lmSession, lmWeight,
+/// register, field, lang, margin, knownMargin, confidence, out)`.
 ///
 /// `dicts`/`kinds` are the walk's sources (0 a dictionary, 1 a user
 /// lexicon, 2 a plain trie). The touch frame is absent when `touchKeys` is
@@ -395,8 +459,8 @@ fn stats(env: &mut JNIEnv, out: &JDoubleArray, lead: f64, best: Option<&decoder:
 /// to place it under the bottom row. `sigmaScale` scales the decoder's tap
 /// spread (the mistype tolerance), and `spread`, when not null, scales it
 /// again across and down by how widely this hand's taps scatter. `before` is the field's last words,
-/// oldest first. `packs` are pair-pack handles; the seed pairs cross as
-/// three parallel arrays. `lmSession` is 0 for none. `confidence` above 0
+/// oldest first. `packs` are pair-pack handles, and `seeds` the bundled pairs'
+/// (`seedsOpen`), 0 for none. `lmSession` is 0 for none. `confidence` above 0
 /// hands the verdict to the fitted gate ([`decoder::Gate`]) at that
 /// confidence (the slider's ratio); 0 keeps the fixed margins.
 ///
@@ -419,9 +483,7 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
     spread: JFloatArray,
     before: JObjectArray,
     packs: JLongArray,
-    seed_first: JObjectArray,
-    seed_second: JObjectArray,
-    seed_counts: JIntArray,
+    seeds: jlong,
     lm_session: jlong,
     lm_weight: jdouble,
     register: jint,
@@ -435,8 +497,7 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
     guarded(&mut env, null_mut(), |env| {
         let inp = inputs(
             env, &dicts, &kinds, &typed, &touch_keys, &touch_centers, &touch_points, &space, sigma_scale, &spread, &before,
-            &packs,
-            &seed_first, &seed_second, &seed_counts,
+            &packs, seeds,
         )?;
         let decoded = with_decoder(env, &inp, |sources, context, before| {
             let key = session_key(&inp, before);
@@ -444,7 +505,7 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
                 Ok(mut session) => {
                     let decoded =
                         session.decode(key, &inp.taps, &inp.geometry, sources, context, before, &inp.params, &|_, _| false, 6);
-                    if TRIM_SESSION.swap(false, Ordering::AcqRel) {
+                    if TRIM_SESSION.swap(false, atomic::Ordering::AcqRel) {
                         *session = decoder::Session::default();
                     }
                     decoded
@@ -471,9 +532,8 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
 }
 
 /// `decoderRejoin(dicts, kinds, typed, touchKeys, touchCenters, touchPoints,
-/// space, sigmaScale, spread, before, first, second, packs, seedFirst,
-/// seedSecond, seedCounts, lmSession, lmWeight, register, field, lang,
-/// margin)`: two buffers committed one space apart, read as one run of taps
+/// space, sigmaScale, spread, before, first, second, packs, seeds, lmSession,
+/// lmWeight, register, field, lang, margin)`: two buffers committed one space apart, read as one run of taps
 /// ([`decoder::rejoin`]). `typed` is the first buffer, a space and the
 /// second, with `touchPoints` an x, y for each, the space's included (it is
 /// the bar tap between them); `first` and `second` are what the field holds
@@ -497,9 +557,7 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
     first: JString,
     second: JString,
     packs: JLongArray,
-    seed_first: JObjectArray,
-    seed_second: JObjectArray,
-    seed_counts: JIntArray,
+    seeds: jlong,
     lm_session: jlong,
     lm_weight: jdouble,
     register: jint,
@@ -510,8 +568,7 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
     guarded(&mut env, null_mut(), |env| {
         let inp = inputs(
             env, &dicts, &kinds, &typed, &touch_keys, &touch_centers, &touch_points, &space, sigma_scale, &spread, &before,
-            &packs,
-            &seed_first, &seed_second, &seed_counts,
+            &packs, seeds,
         )?;
         let first = read(env, &first)?;
         let second = read(env, &second)?;
@@ -541,8 +598,7 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
 
 /// `decoderRecheck(dicts, kinds, typed, touchKeys, touchCenters,
 /// touchPoints, space, sigmaScale, spread, before, committed, after, packs,
-/// seedFirst, seedSecond, seedCounts, lmSession, lmWeight, register, field,
-/// lang, margin, knownMargin, depth, confidence)`: the buffer `typed` (with
+/// seeds, lmSession, lmWeight, register, field, lang, margin, knownMargin, depth, confidence)`: the buffer `typed` (with
 /// its taps, as for [decoderDecide]) was committed as `committed` after the
 /// words `before`, and the words `after` have landed since, `depth` commits
 /// of them. `confidence` above 0 hands the verdict to the fitted gate
@@ -567,9 +623,7 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
     committed: JString,
     after: JObjectArray,
     packs: JLongArray,
-    seed_first: JObjectArray,
-    seed_second: JObjectArray,
-    seed_counts: JIntArray,
+    seeds: jlong,
     lm_session: jlong,
     lm_weight: jdouble,
     register: jint,
@@ -583,8 +637,7 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
     guarded(&mut env, null_mut(), |env| {
         let inp = inputs(
             env, &dicts, &kinds, &typed, &touch_keys, &touch_centers, &touch_points, &space, sigma_scale, &spread, &before,
-            &packs,
-            &seed_first, &seed_second, &seed_counts,
+            &packs, seeds,
         )?;
         let committed = read(env, &committed)?;
         let after = strings(env, &after)?;
@@ -612,4 +665,23 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
         })?;
         give_all(env, vec![r.apply.unwrap_or_default(), r.offer.unwrap_or_default(), r.lead.to_string()])
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn seeds_answer_for_their_pairs_and_no_others() {
+        let pair = |a: &str, b: &str, n: i32| ((a.to_string(), b.to_string()), n);
+        let handle = SEEDS.insert(Seeds::of(
+            [pair("to", "the", 92), pair("to", "be", 90), pair("\u{1}", "I", 98), pair("to", "the", 40)].into_iter(),
+        ));
+        let seeds = SEEDS.get(handle).unwrap();
+        assert_eq!((40, 90, 98), (seeds.count("to", "the"), seeds.count("to", "be"), seeds.count("\u{1}", "I")));
+        assert_eq!((0, 0, 0), (seeds.count("the", "to"), seeds.count("to", ""), seeds.count("tot", "he")));
+        assert_eq!(0, Seeds::of(std::iter::empty()).count("to", "the"));
+        SEEDS.remove(handle);
+        assert!(SEEDS.get(handle).is_none());
+    }
 }

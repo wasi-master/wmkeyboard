@@ -26,7 +26,7 @@
 //! call is one pass, a couple of milliseconds, off the keystroke's thread.
 
 use crate::kernels::dot::dot_i8;
-use crate::lm::{f32s, gelu, layer_norm, pad4, pieces_greedy, quantize, token_key, u32_at, I8Matrix};
+use crate::lm::{gelu, layer_norm, pad4, pieces_greedy, quantize, token_key, u32_at, F32s, I8Matrix};
 use crate::vocab::Vocab;
 use std::collections::HashMap;
 
@@ -52,18 +52,18 @@ pub const EXCLAIM: usize = 2;
 pub const COMMA: usize = 3;
 
 struct Layer {
-    ln1_w: Vec<f32>,
-    ln1_b: Vec<f32>,
+    ln1_w: F32s,
+    ln1_b: F32s,
     qkv: I8Matrix,
-    qkv_b: Vec<f32>,
+    qkv_b: F32s,
     o: I8Matrix,
-    o_b: Vec<f32>,
-    ln2_w: Vec<f32>,
-    ln2_b: Vec<f32>,
+    o_b: F32s,
+    ln2_w: F32s,
+    ln2_b: F32s,
     w1: I8Matrix,
-    w1_b: Vec<f32>,
+    w1_b: F32s,
     w2: I8Matrix,
-    w2_b: Vec<f32>,
+    w2_b: F32s,
 }
 
 /// A model, read in place from its file's bytes.
@@ -88,13 +88,13 @@ pub struct Punct<B: AsRef<[u8]> = Vec<u8>> {
     lang_unknown: Option<u32>,
     emb: I8Matrix,
     proj: I8Matrix,
-    proj_b: Vec<f32>,
-    pos: Vec<f32>,
+    proj_b: F32s,
+    pos: F32s,
     blocks: Vec<Layer>,
-    ln_w: Vec<f32>,
-    ln_b: Vec<f32>,
-    head_w: Vec<f32>,
-    head_b: Vec<f32>,
+    ln_w: F32s,
+    ln_b: F32s,
+    head_w: F32s,
+    head_b: F32s,
 }
 
 impl<B: AsRef<[u8]>> Punct<B> {
@@ -177,12 +177,12 @@ impl<B: AsRef<[u8]>> Punct<B> {
         let shape = |t: &serde_json::Value| -> Option<Vec<usize>> {
             t.get("shape")?.as_array()?.iter().map(|v| v.as_u64().map(|v| v as usize)).collect()
         };
-        let f32_tensor = |tname: &str, n: usize| -> Option<Vec<f32>> {
+        let f32_tensor = |tname: &str, n: usize| -> Option<F32s> {
             let (t, at, len) = *by_name.get(tname)?;
             if t.get("dtype")?.as_str()? != "f32" || len != n * 4 {
                 return None;
             }
-            f32s(b, at, n)
+            F32s::read(b, at, n)
         };
         let i8_matrix = |tname: &str, rows: usize, cols: usize| -> Option<I8Matrix> {
             let (t, at, len) = *by_name.get(tname)?;
@@ -194,7 +194,7 @@ impl<B: AsRef<[u8]>> Punct<B> {
             if r != rows || c != cols || len != rows * cols + rows * 4 || at + len > b.len() {
                 return None;
             }
-            Some(I8Matrix { data: at, rows, cols, scales: f32s(b, at + rows * cols, rows)? })
+            Some(I8Matrix { data: at, rows, cols, scales: F32s::read(b, at + rows * cols, rows)? })
         };
         let emb = i8_matrix("emb", vocab_len, e)?;
         let proj = i8_matrix("proj.w", d, e)?;
@@ -329,6 +329,7 @@ impl<B: AsRef<[u8]>> Punct<B> {
     /// [`Punct::predict`] over tokens already read (`tools/wmpunct/check.py`
     /// prints the same sequence).
     pub fn predict_tokens(&self, tokens: &[u32]) -> Vec<f32> {
+        let b = self.bytes.as_ref();
         let d = self.d;
         let t = tokens.len().clamp(1, self.ctx);
         let tokens = &tokens[..t];
@@ -341,12 +342,13 @@ impl<B: AsRef<[u8]>> Punct<B> {
         let mut x = vec![0.0f32; t * d];
         let mut row_e = vec![0.0f32; self.e];
         let mut projected = vec![0.0f32; d];
+        let pos = self.pos.of(b);
         for (i, &tok) in tokens.iter().enumerate() {
             self.embed(tok, &mut row_e);
             self.matvec(&self.proj, &self.proj_b, &row_e, &mut xq, &mut projected);
             let xi = &mut x[i * d..(i + 1) * d];
             for j in 0..d {
-                xi[j] = projected[j] + self.pos[i * d + j];
+                xi[j] = projected[j] + pos[i * d + j];
             }
         }
         let mut h = vec![0.0f32; d];
@@ -358,7 +360,7 @@ impl<B: AsRef<[u8]>> Punct<B> {
         for layer in &self.blocks {
             // Every token's query, key and value from the normed input.
             for i in 0..t {
-                layer_norm(&x[i * d..(i + 1) * d], &layer.ln1_w, &layer.ln1_b, &mut h);
+                layer_norm(&x[i * d..(i + 1) * d], layer.ln1_w.of(b), layer.ln1_b.of(b), &mut h);
                 self.matvec(&layer.qkv, &layer.qkv_b, &h, &mut xq, &mut qkv[i * 3 * d..(i + 1) * 3 * d]);
             }
             // Full attention: each token over every token.
@@ -399,7 +401,7 @@ impl<B: AsRef<[u8]>> Punct<B> {
             // Feed-forward, token by token.
             for i in 0..t {
                 let xi = &x[i * d..(i + 1) * d];
-                layer_norm(xi, &layer.ln2_w, &layer.ln2_b, &mut h);
+                layer_norm(xi, layer.ln2_w.of(b), layer.ln2_b.of(b), &mut h);
                 self.matvec(&layer.w1, &layer.w1_b, &h, &mut xq, &mut ffv);
                 for v in ffv.iter_mut() {
                     *v = gelu(*v);
@@ -412,11 +414,12 @@ impl<B: AsRef<[u8]>> Punct<B> {
             }
         }
         // The `<s>` position, normed, through the head; softmax.
-        layer_norm(&x[..d], &self.ln_w, &self.ln_b, &mut h);
+        layer_norm(&x[..d], self.ln_w.of(b), self.ln_b.of(b), &mut h);
+        let (head_w, head_b) = (self.head_w.of(b), self.head_b.of(b));
         let mut logits = vec![0.0f32; self.classes];
         for c in 0..self.classes {
-            let w = &self.head_w[c * d..(c + 1) * d];
-            logits[c] = w.iter().zip(&h).map(|(a, b)| a * b).sum::<f32>() + self.head_b[c];
+            let w = &head_w[c * d..(c + 1) * d];
+            logits[c] = w.iter().zip(&h).map(|(a, b)| a * b).sum::<f32>() + head_b[c];
         }
         let max = logits.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
         let sum: f32 = logits.iter().map(|v| (v - max).exp()).sum();
@@ -435,18 +438,20 @@ impl<B: AsRef<[u8]>> Punct<B> {
     }
 
     /// `out = W x + b`, with `x` quantised to int8 once.
-    fn matvec(&self, m: &I8Matrix, bias: &[f32], x: &[f32], xq: &mut Vec<i8>, out: &mut [f32]) {
+    fn matvec(&self, m: &I8Matrix, bias: &F32s, x: &[f32], xq: &mut Vec<i8>, out: &mut [f32]) {
+        let b = self.bytes.as_ref();
+        let (scales, bias) = (m.scales.of(b), bias.of(b));
         let sx = quantize(x, xq);
         for r in 0..m.rows {
             let acc = dot_i8(self.row(m, r), xq) as f32;
-            out[r] = acc * sx * m.scales[r] + bias.get(r).copied().unwrap_or(0.0);
+            out[r] = acc * sx * scales[r] + bias.get(r).copied().unwrap_or(0.0);
         }
     }
 
     fn embed(&self, id: u32, out: &mut [f32]) {
         let r = (id as usize).min(self.emb.rows - 1);
         let row = self.row(&self.emb, r);
-        let s = self.emb.scales[r];
+        let s = self.emb.scales.of(self.bytes.as_ref())[r];
         for (o, &w) in out.iter_mut().zip(row) {
             *o = w as f32 * s;
         }

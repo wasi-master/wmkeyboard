@@ -140,7 +140,7 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_prediction_Prediction
         let words = strings(env, &words)?;
         let refs: Vec<&str> = words.iter().map(String::as_str).collect();
         let prefix = Prefix { register: register.clamp(0, 2) as u8, field: field.clamp(0, 3) as u8, lang: lang.clamp(0, 3) as u8 };
-        session.lock().unwrap_or_else(|e| e.into_inner()).set_context(prefix, &refs);
+        session.lock().unwrap_or_else(|e| e.into_inner()).set_sentence(prefix, &refs);
         Some(())
     })
 }

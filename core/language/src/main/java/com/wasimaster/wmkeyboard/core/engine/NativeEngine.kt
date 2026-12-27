@@ -147,10 +147,11 @@ object NativeEngine {
     /**
      * Gives back the working memory the decoders keep for the next stroke
      * and keystroke, for while the keyboard is hidden: the glide workspace
-     * a long stroke grew (about 5.7 MB on every thread that glided) and the
-     * tap decoder's search of the last word (1.3 MB after a long one). The
-     * next glide or word builds them again and reads the same. A decoder in
-     * use gives its memory back when that call is done. Never blocks.
+     * a long stroke grew (about 5.7 MB on every thread that glided), the
+     * tap decoder's search of the last word (1.3 MB after a long one) and the
+     * correction walk's workspaces (0.7 MB each after a few hundred words).
+     * The next glide or word builds them again and reads the same. A decoder
+     * in use gives its memory back when that call is done. Never blocks.
      */
     fun trimIdle() {
         if (!loaded) return
@@ -219,6 +220,28 @@ object NativeEngine {
             nativePurgeFreed()
         } catch (_: UnsatisfiedLinkError) {
             // A library from before the call leaves it to the allocator.
+        }
+    }
+
+    /**
+     * Takes the pages of the app's own code out of this process, for while
+     * the keyboard is hidden: the compiled code, the `.vdex` and the
+     * libraries' code under [installDir], the directory the app is installed
+     * in. Clean file pages that only this process maps, so all of them count
+     * as the keyboard's, and the system leaves those of an input method in
+     * use where they are. The page cache keeps them; the next show maps back
+     * what it runs, and reads from flash what the phone has dropped since.
+     * What holds a page of the process's own, in memory or in swap, is left
+     * alone (`idle.rs`). Reads the process's whole memory map, so once a hide
+     * and off the main thread. Returns the KB that were in memory.
+     */
+    fun releaseCodePages(installDir: String): Long {
+        if (!loaded) return 0
+        return try {
+            nativeReleaseCodePages(installDir)
+        } catch (_: UnsatisfiedLinkError) {
+            // A library from before the call keeps them until the kernel wants them.
+            0
         }
     }
 
@@ -394,6 +417,7 @@ object NativeEngine {
     private external fun nativeTrimIdle()
     private external fun nativeReleasePages(mappings: Array<MappedByteBuffer>)
     private external fun nativePurgeFreed()
+    private external fun nativeReleaseCodePages(installDir: String): Long
     private external fun nativeDotRows(query: FloatArray, matrix: FloatArray, dim: Int, out: FloatArray): Int
     private external fun nativeSharpen(src: IntArray, width: Int, first: Int, count: Int, amount: Float, out: IntArray): Int
     private external fun nativeBoxAverageBgr(

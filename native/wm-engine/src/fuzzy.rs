@@ -44,6 +44,22 @@ pub trait Walker {
     fn frequency(&self, node: u32) -> i32;
     /// The highest word frequency anywhere under `node`, itself included.
     fn max_subtree(&self, node: u32) -> i32;
+    /// Every distinct word frequency and how many words have it, ascending.
+    /// A walk of the whole trie, unless the walker knows a shorter way.
+    fn frequency_counts(&self) -> Vec<(i32, u32)> {
+        let mut all = Vec::new();
+        let mut stack = vec![self.root()];
+        let mut kids = Vec::new();
+        while let Some(node) = stack.pop() {
+            if self.is_word(node) {
+                all.push(self.frequency(node));
+            }
+            self.children_into(node, &mut kids);
+            stack.extend(kids.iter().map(|&(_, c)| c));
+        }
+        all.sort_unstable();
+        all.chunk_by(|a, b| a == b).map(|same| (same[0], same.len() as u32)).collect()
+    }
 }
 
 impl<B: AsRef<[u8]>> Walker for Dict<B> {
@@ -61,6 +77,9 @@ impl<B: AsRef<[u8]>> Walker for Dict<B> {
     }
     fn max_subtree(&self, node: u32) -> i32 {
         Dict::max_subtree(self, node)
+    }
+    fn frequency_counts(&self) -> Vec<(i32, u32)> {
+        Dict::frequency_counts(self)
     }
 }
 

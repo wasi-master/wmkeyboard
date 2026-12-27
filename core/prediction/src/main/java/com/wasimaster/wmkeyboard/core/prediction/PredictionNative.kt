@@ -96,14 +96,18 @@ internal object PredictionNative {
         intsOut: IntArray,
     ): Array<String>
 
+    /** A handle on the bundled word pairs ([SeedBigrams]), given as three parallel arrays once, for the decoder's calls. */
+    external fun seedsOpen(first: Array<String>, second: Array<String>, counts: IntArray): Long
+    external fun seedsClose(handle: Long)
+
     /**
      * What a buffer of taps meant, read whole (`wm-engine`'s `decoder`): the
      * walk's sources by handle and kind, the touch frame as in [fuzzySearch]
      * plus the space bar ([space] centre x, centre y, half width, half height,
      * or null to place it under the bottom row), [sigmaScale] on the tap
      * spread and [spread] on it across and down (this hand's, or null), the
-     * field's last words, the pair packs, the seed pairs as three
-     * columns, and the context model's session (0 for none). [confidence]
+     * field's last words, the pair packs, the bundled pairs ([seedsOpen]),
+     * and the context model's session (0 for none). [confidence]
      * above 0 lets the fitted gate decide at that confidence; 0 keeps the
      * fixed [margin] and [knownMargin]. Returns `[apply, offer]`, each empty
      * for none; [out] receives the lead over the literal, the reading's word
@@ -122,9 +126,7 @@ internal object PredictionNative {
         spread: FloatArray?,
         before: Array<String>,
         packs: LongArray,
-        seedFirst: Array<String>?,
-        seedSecond: Array<String>?,
-        seedCounts: IntArray?,
+        seeds: Long,
         lmSession: Long,
         lmWeight: Double,
         register: Int,
@@ -159,9 +161,7 @@ internal object PredictionNative {
         committed: String,
         after: Array<String>,
         packs: LongArray,
-        seedFirst: Array<String>?,
-        seedSecond: Array<String>?,
-        seedCounts: IntArray?,
+        seeds: Long,
         lmSession: Long,
         lmWeight: Double,
         register: Int,
@@ -196,9 +196,7 @@ internal object PredictionNative {
         first: String,
         second: String,
         packs: LongArray,
-        seedFirst: Array<String>?,
-        seedSecond: Array<String>?,
-        seedCounts: IntArray?,
+        seeds: Long,
         lmSession: Long,
         lmWeight: Double,
         register: Int,
@@ -254,8 +252,8 @@ internal object PredictionNative {
     external fun lexForgetAll(handle: Long, keys: Array<String>)
     external fun lexClear(handle: Long, deleted: Boolean)
 
-    /** The file's text, or null when nothing changed since the last save. */
-    external fun lexPrepareSave(handle: Long): String?
+    /** The file's text in UTF-8, or null when nothing changed since the last save. */
+    external fun lexPrepareSave(handle: Long): ByteArray?
     external fun lexMarkUnsaved(handle: Long)
     external fun lexMutationCount(handle: Long): Long
     external fun lexTrieVersion(handle: Long): Long

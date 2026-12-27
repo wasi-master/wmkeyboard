@@ -34,9 +34,14 @@
 //! word could still add, so a rare word is not carried along to the end of
 //! the buffer before it loses.
 
+use std::collections::hash_map::Entry;
 use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
 
 use crate::fuzzy::Walker;
+
+#[cfg(test)]
+mod reference;
 
 /// The decoder's knobs. Rates are per letter; spreads are in key widths.
 #[derive(Clone, Debug)]
@@ -212,29 +217,238 @@ impl Decoded {
     }
 }
 
-#[derive(Clone)]
+/// One way of reading the taps so far. Plain data: a search makes tens of
+/// thousands of these per key and keeps a few hundred, so the letters and the
+/// finished words live in the search's [`Trail`] and a state only names them.
+#[derive(Clone, Copy)]
 struct State {
-    src: usize,
+    src: u32,
     node: u32,
-    /// The current word so far.
-    cur: Vec<u16>,
-    /// Words finished, oldest first.
-    words: Vec<String>,
+    /// The last letter of the current word in [`Trail::letters`]; 0 for none.
+    cur: u32,
+    /// The words finished, as an id [`Trail::intern`] gave; 0 for none.
+    words: u32,
     score: f64,
-    edits_here: u8,
+    lexical: f64,
     edits: u32,
     slips: u32,
     spaces: u32,
-    lexical: f64,
+    /// Letters read since `cur`, not in the trail yet: a state that
+    /// [`Env::rank`] drops never puts them there.
+    fresh: [u16; 2],
+    fresh_len: u8,
+    edits_here: u8,
     edge: u8,
     kinds: [u8; 5],
+}
+
+impl State {
+    fn start(src: usize, node: u32) -> State {
+        State {
+            src: src as u32,
+            node,
+            cur: 0,
+            words: 0,
+            score: 0.0,
+            lexical: 0.0,
+            edits: 0,
+            slips: 0,
+            spaces: 0,
+            fresh: [0; 2],
+            fresh_len: 0,
+            edits_here: 0,
+            edge: 0,
+            kinds: [0; 5],
+        }
+    }
+
+    /// Reads one more letter; at most two between two ranks.
+    fn push(&mut self, letter: u16) {
+        self.fresh[self.fresh_len as usize] = letter;
+        self.fresh_len += 1;
+    }
+
+    fn edit(&mut self, kind: usize) {
+        self.edits_here += 1;
+        self.edits += 1;
+        self.kinds[kind] = self.kinds[kind].saturating_add(1);
+    }
+}
+
+/// A place in the search: the words finished, the list and the node in it.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct Place {
+    words: u32,
+    src: u32,
+    node: u32,
+}
+
+/// Hashes the three numbers of a [`Place`]. Every state of every key is
+/// looked up by one, and the standard hasher was among the largest costs.
+#[derive(Default)]
+struct PlaceHasher(u64);
+
+impl Hasher for PlaceHasher {
+    fn finish(&self) -> u64 {
+        self.0 ^ (self.0 >> 32)
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        for &b in bytes {
+            self.write_u32(b as u32);
+        }
+    }
+    fn write_u32(&mut self, v: u32) {
+        self.0 = (self.0.rotate_left(5) ^ v as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    }
+}
+
+type Places<V> = HashMap<Place, V, BuildHasherDefault<PlaceHasher>>;
+
+/// The words finished before the current one.
+struct Phrase {
+    /// The words before the last, as an id; 0 for none.
+    before: u32,
+    /// All of them, a space between each two.
+    text: String,
+    /// Where the last word starts in `text`.
+    last: usize,
+    count: usize,
+    /// The first phrase with this very text. Two phrases share one only when
+    /// a list's entry holds a space itself (`a b` and `c`, `a` and `b c`);
+    /// they read the same from here on, so [`Env::rank`] merges by it.
+    same: u32,
+    /// The next phrase with this text, 0 for none.
+    next: u32,
+}
+
+/// What the states of one buffer's search share.
+#[derive(Default)]
+struct Trail {
+    /// Each letter and the one before it in its word; the first is no letter.
+    letters: Vec<(u32, u16)>,
+    /// Phrase `i` has the id `i + 1`.
+    phrases: Vec<Phrase>,
+    by_text: HashMap<String, u32>,
+    /// What [`Env::finish`] answered for a word at its place. The same words
+    /// finish again at every tap, and each asks the pair packs twice.
+    finished: Places<f64>,
+}
+
+impl Trail {
+    fn phrase(&self, id: u32) -> Option<&Phrase> {
+        self.phrases.get((id as usize).checked_sub(1)?)
+    }
+
+    /// How many words `id` holds.
+    fn count(&self, id: u32) -> usize {
+        self.phrase(id).map_or(0, |p| p.count)
+    }
+
+    fn text(&self, id: u32) -> &str {
+        self.phrase(id).map_or("", |p| &p.text)
+    }
+
+    /// The words `before` and then `word`, as an id.
+    fn intern(&mut self, before: u32, word: &str) -> u32 {
+        let mut text = self.text(before).to_string();
+        if before != 0 {
+            text.push(' ');
+        }
+        let last = text.len();
+        text.push_str(word);
+        let first = self.by_text.get(&text).copied();
+        let mut at = first.unwrap_or(0);
+        while let Some(p) = self.phrase(at) {
+            if p.before == before {
+                return at;
+            }
+            at = p.next;
+        }
+        let id = self.phrases.len() as u32 + 1;
+        let next = match first {
+            Some(first) => std::mem::replace(&mut self.phrases[first as usize - 1].next, id),
+            None => {
+                self.by_text.insert(text.clone(), id);
+                0
+            }
+        };
+        self.phrases.push(Phrase { before, text, last, count: self.count(before) + 1, same: first.unwrap_or(id), next });
+        id
+    }
+
+    /// The word `back` places before the one being read: a finished one, else
+    /// one of the field's own words `before` the buffer.
+    fn prev<'a>(&'a self, mut words: u32, before: &[&'a str], mut back: usize) -> Option<&'a str> {
+        while let Some(p) = self.phrase(words) {
+            back -= 1;
+            if back == 0 {
+                return Some(&p.text[p.last..]);
+            }
+            words = p.before;
+        }
+        before.len().checked_sub(back).map(|i| before[i])
+    }
+
+    /// `s`'s current word, with `more` after it. For a state out of
+    /// [`Env::rank`], whose letters are all here.
+    fn spell(&self, s: &State, more: Option<u16>) -> String {
+        let mut units: Vec<u16> = more.into_iter().collect();
+        let mut at = s.cur;
+        while at != 0 {
+            let (before, letter) = self.letters[at as usize];
+            units.push(letter);
+            at = before;
+        }
+        units.reverse();
+        String::from_utf16_lossy(&units)
+    }
+}
+
+/// One tap's price per key: a table for ASCII, a short list for the rest.
+#[derive(Clone)]
+struct Prices {
+    /// [`NO_KEY`] where the layout has no such key.
+    ascii: Box<[f64; 128]>,
+    more: Vec<(u16, f64)>,
+}
+
+/// No price is above 0.
+const NO_KEY: f64 = f64::INFINITY;
+
+impl Default for Prices {
+    fn default() -> Prices {
+        Prices { ascii: Box::new([NO_KEY; 128]), more: Vec::new() }
+    }
+}
+
+impl Prices {
+    fn insert(&mut self, key: u16, price: f64) {
+        if let Some(slot) = self.ascii.get_mut(key as usize) {
+            *slot = price;
+        } else if let Some(slot) = self.more.iter_mut().find(|m| m.0 == key) {
+            slot.1 = price;
+        } else {
+            self.more.push((key, price));
+        }
+    }
+
+    fn get(&self, key: u16) -> Option<f64> {
+        match self.ascii.get(key as usize) {
+            Some(&price) => (price != NO_KEY).then_some(price),
+            None => self.more.iter().find(|m| m.0 == key).map(|m| m.1),
+        }
+    }
+
+    fn values_mut(&mut self) -> impl Iterator<Item = &mut f64> {
+        self.ascii.iter_mut().filter(|p| **p != NO_KEY).chain(self.more.iter_mut().map(|m| &mut m.1))
+    }
 }
 
 /// Per-tap channel prices: `price[pos][key]` for every letter key, and the
 /// space bar's, each relative to the best key for that tap (0 at best).
 #[derive(Clone, Default)]
 struct Channel {
-    letters: Vec<HashMap<u16, f64>>,
+    letters: Vec<Prices>,
     space: Vec<f64>,
     nearest: Vec<u16>,
 }
@@ -254,7 +468,7 @@ impl Channel {
                 ((1.0 - w) * (-q).exp() + w / k2 * (-q / k2).exp()).ln()
             }
         };
-        let mut m = HashMap::with_capacity(geometry.keys.len());
+        let mut m = Prices::default();
         match tap.at {
             Some(p) if !geometry.keys.is_empty() => {
                 let mut best = f64::NEG_INFINITY;
@@ -306,18 +520,18 @@ impl Channel {
     /// noun as a list spells it) on its own lower-case key, free.
     fn letter(&self, pos: usize, key: u16, params: &Params) -> f64 {
         let m = &self.letters[pos];
-        if let Some(&v) = m.get(&key) {
+        if let Some(v) = m.get(key) {
             return v;
         }
         let lower = lower_unit(key);
         if lower != key {
-            if let Some(&v) = m.get(&lower) {
+            if let Some(v) = m.get(lower) {
                 return v;
             }
         }
         let bare = crate::accents::bare(lower);
         if bare != lower {
-            if let Some(&v) = m.get(&lower_unit(bare)) {
+            if let Some(v) = m.get(lower_unit(bare)) {
                 return v + LN_ACCENT;
             }
         }
@@ -338,6 +552,9 @@ pub const LN_ACCENT: f64 = -0.105_360_515_657_826_3; // ln 0.9
 
 /// `c` in lower case, when it is one code unit that has one.
 fn lower_unit(c: u16) -> u16 {
+    if c < 128 {
+        return (c as u8).to_ascii_lowercase() as u16;
+    }
     char::from_u32(c as u32)
         .and_then(|ch| {
             let mut l = ch.to_lowercase();
@@ -386,6 +603,9 @@ pub struct Session {
     ch: Channel,
     /// States arriving at each position, not yet ranked.
     pending: Vec<Vec<State>>,
+    /// The letters and words those states name. It outlives a key along with
+    /// them, and starts over when `key` changes, as [`Trail::finished`] must.
+    trail: Trail,
     /// Positions expanded for good.
     done: usize,
     /// Positions expanded over the session's life, for measuring.
@@ -427,24 +647,8 @@ impl Session {
             self.taps.clear();
             self.ch = Channel::default();
             self.done = 0;
-            self.pending = vec![sources
-                .iter()
-                .enumerate()
-                .map(|(i, src)| State {
-                    src: i,
-                    node: src.walker.root(),
-                    cur: Vec::new(),
-                    words: Vec::new(),
-                    score: 0.0,
-                    edits_here: 0,
-                    edits: 0,
-                    slips: 0,
-                    spaces: 0,
-                    lexical: 0.0,
-                    edge: 0,
-                    kinds: [0; 5],
-                })
-                .collect()];
+            self.trail = Trail { letters: vec![(0, 0)], ..Trail::default() };
+            self.pending = vec![sources.iter().enumerate().map(|(i, src)| State::start(i, src.walker.root())).collect()];
         }
         for tap in &taps[self.taps.len()..] {
             self.ch.push(tap, geometry, params, adjacent);
@@ -464,33 +668,37 @@ impl Session {
         // For good: every position whose next tap exists and will stay.
         while self.done + 2 <= n {
             let pos = self.done;
-            let ranked = env.rank(std::mem::take(&mut self.pending[pos]));
+            let ranked = env.rank(&mut self.trail, std::mem::take(&mut self.pending[pos]));
             let (_, rest) = self.pending.split_at_mut(pos + 1);
             let (one, two) = rest.split_at_mut(1);
             for s in &ranked {
-                env.expand(&self.ch, &typed, pos, s, true, &mut one[0], two.first_mut(), &mut kids, &mut grandkids);
+                env.expand(&mut self.trail, &self.ch, &typed, pos, s, true, &mut one[0], two.first_mut(), &mut kids, &mut grandkids);
             }
             self.done += 1;
             self.expansions += 1;
         }
-        // For now: the last tap and the end, on copies.
+        // For now: the last tap and the end, on copies. The letters they add
+        // go with them; the next key would add them again.
+        let kept_letters = self.trail.letters.len();
         let mut tail: Vec<Vec<State>> = self.pending[self.done..=n].to_vec();
         let mut finals: Vec<Reading> = Vec::new();
         for pos in self.done..=n {
-            let ranked = env.rank(std::mem::take(&mut tail[pos - self.done]));
+            let ranked = env.rank(&mut self.trail, std::mem::take(&mut tail[pos - self.done]));
             self.expansions += 1;
             if pos == n {
                 for s in &ranked {
-                    env.end(s, &mut finals, &mut kids);
+                    env.end(&mut self.trail, s, &mut finals, &mut kids);
                 }
                 continue;
             }
             let (_, rest) = tail.split_at_mut(pos - self.done + 1);
             let (one, two) = rest.split_at_mut(1);
             for s in &ranked {
-                env.expand(&self.ch, &typed, pos, s, pos + 1 < n, &mut one[0], two.first_mut(), &mut kids, &mut grandkids);
+                let has_next = pos + 1 < n;
+                env.expand(&mut self.trail, &self.ch, &typed, pos, s, has_next, &mut one[0], two.first_mut(), &mut kids, &mut grandkids);
             }
         }
+        self.trail.letters.truncate(kept_letters);
         env.conclude(&self.ch, &typed, finals, limit)
     }
 }
@@ -531,81 +739,93 @@ pub fn letters_of(typed: &str) -> &str {
 }
 
 impl Env<'_, '_> {
-    fn prev_of(&self, words: &[String], back: usize) -> Option<String> {
-        if words.len() >= back {
-            Some(words[words.len() - back].clone())
-        } else {
-            let rest = back - words.len();
-            self.before.len().checked_sub(rest).map(|i| self.before[i].to_string())
-        }
-    }
-
-    /// ln P(word) + context for a word finishing at `node` of `s`'s list.
-    fn finish(&self, s: &State, node: u32, word: &str) -> Option<f64> {
-        let src = &self.sources[s.src];
+    /// ln P(word) + context for the word of `s` finishing at `node` of its
+    /// list, one letter `more` on when given. The place says which word that
+    /// is and what stands before it, so each is worked out once a search.
+    fn finish(&self, trail: &mut Trail, s: &State, node: u32, more: Option<u16>) -> Option<f64> {
+        let src = &self.sources[s.src as usize];
         if !src.walker.is_word(node) {
             return None;
         }
+        let place = Place { words: s.words, src: s.src, node };
+        if let Some(&add) = trail.finished.get(&place) {
+            return Some(add);
+        }
+        let word = trail.spell(s, more);
         let prior = (src.prior)(src.walker.frequency(node));
-        let p1 = self.prev_of(&s.words, 1);
-        let p2 = self.prev_of(&s.words, 2);
-        let bonus = self.context.bonus(p2.as_deref(), p1.as_deref(), word);
-        let extra = if s.words.is_empty() { 0.0 } else { self.params.ln_extra_word };
-        Some(prior + bonus + extra)
+        let p1 = trail.prev(s.words, self.before, 1);
+        let p2 = trail.prev(s.words, self.before, 2);
+        let bonus = self.context.bonus(p2, p1, &word);
+        let extra = if s.words == 0 { 0.0 } else { self.params.ln_extra_word };
+        let add = prior + bonus + extra;
+        trail.finished.insert(place, add);
+        Some(add)
     }
 
     fn bound(&self, s: &State) -> f64 {
-        let src = &self.sources[s.src];
+        let src = &self.sources[s.src as usize];
         s.score + (src.prior)(src.walker.max_subtree(s.node)) + self.context.cap()
     }
 
-    /// Prune: merge equal states, keep the best `beam` by bound.
-    fn rank(&self, beam: Vec<State>) -> Vec<State> {
-        let mut seen: HashMap<(usize, u32, String), usize> = HashMap::new();
+    /// Prune: merge equal states, keep the best `beam` by bound, the first
+    /// to arrive on a tie. Only the kept ones' letters go into the trail.
+    fn rank(&self, trail: &mut Trail, beam: Vec<State>) -> Vec<State> {
+        let mut seen: Places<u32> = Places::with_capacity_and_hasher(beam.len(), Default::default());
         let mut merged: Vec<State> = Vec::with_capacity(beam.len());
         for s in beam {
-            let key = (s.src, s.node, s.words.join(" "));
-            match seen.get(&key) {
-                Some(&i) => {
-                    if s.score > merged[i].score {
-                        merged[i] = s;
+            let words = trail.phrase(s.words).map_or(0, |p| p.same);
+            match seen.entry(Place { words, src: s.src, node: s.node }) {
+                Entry::Occupied(e) => {
+                    let best = &mut merged[*e.get() as usize];
+                    if s.score > best.score {
+                        *best = s;
                     }
                 }
-                None => {
-                    seen.insert(key, merged.len());
+                Entry::Vacant(e) => {
+                    e.insert(merged.len() as u32);
                     merged.push(s);
                 }
             }
         }
-        let mut ranked: Vec<(f64, State)> = merged.into_iter().map(|s| (self.bound(&s), s)).collect();
-        ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
-        ranked.truncate(self.params.beam);
-        ranked.into_iter().map(|(_, s)| s).collect()
+        let mut order: Vec<(f64, u32)> = merged.iter().enumerate().map(|(i, s)| (self.bound(s), i as u32)).collect();
+        let best_first = |a: &(f64, u32), b: &(f64, u32)| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1));
+        if order.len() > self.params.beam {
+            order.select_nth_unstable_by(self.params.beam, best_first);
+            order.truncate(self.params.beam);
+        }
+        order.sort_unstable_by(best_first);
+        order
+            .iter()
+            .map(|&(_, i)| {
+                let mut s = merged[i as usize];
+                for &letter in &s.fresh[..s.fresh_len as usize] {
+                    trail.letters.push((s.cur, letter));
+                    s.cur = trail.letters.len() as u32 - 1;
+                }
+                s.fresh_len = 0;
+                s
+            })
+            .collect()
     }
 
     /// The end of the buffer: the word must be finished here, or one letter
     /// short of it.
-    fn end(&self, s: &State, finals: &mut Vec<Reading>, kids: &mut Vec<(u16, u32)>) {
+    fn end(&self, trail: &mut Trail, s: &State, finals: &mut Vec<Reading>, kids: &mut Vec<(u16, u32)>) {
         let params = self.params;
-        let walker = self.sources[s.src].walker;
-        if s.cur.is_empty() {
+        let walker = self.sources[s.src as usize].walker;
+        if s.cur == 0 {
             return;
         }
-        let word = String::from_utf16_lossy(&s.cur);
-        if let Some(add) = self.finish(s, s.node, &word) {
-            finals.push(reading(s, &word, s.score + add, add));
+        if let Some(add) = self.finish(trail, s, s.node, None) {
+            finals.push(reading(trail, s, None, s.score + add, add));
         }
         if s.edits_here < params.max_edits {
             walker.children_into(s.node, kids);
             for &(c, child) in kids.iter() {
-                let mut cur = s.cur.clone();
-                cur.push(c);
-                let w = String::from_utf16_lossy(&cur);
-                if let Some(add) = self.finish(s, child, &w) {
-                    let mut t = s.clone();
-                    t.edits += 1;
-                    t.kinds[EDIT_OMIT] = t.kinds[EDIT_OMIT].saturating_add(1);
-                    finals.push(reading(&t, &w, s.score + params.ln_omit + add, add));
+                if let Some(add) = self.finish(trail, s, child, Some(c)) {
+                    let mut t = *s;
+                    t.edit(EDIT_OMIT);
+                    finals.push(reading(trail, &t, Some(c), s.score + params.ln_omit + add, add));
                 }
             }
         }
@@ -617,6 +837,7 @@ impl Env<'_, '_> {
     #[allow(clippy::too_many_arguments)]
     fn expand(
         &self,
+        trail: &mut Trail,
         ch: &Channel,
         typed: &[u16],
         pos: usize,
@@ -628,7 +849,7 @@ impl Env<'_, '_> {
         grandkids: &mut Vec<(u16, u32)>,
     ) {
         let params = self.params;
-        let walker = self.sources[s.src].walker;
+        let walker = self.sources[s.src as usize].walker;
         if !self.edges.letters(typed.len()).contains(&pos) {
             self.expand_edge(ch, typed.len(), pos, s, next, kids);
             return;
@@ -636,65 +857,57 @@ impl Env<'_, '_> {
         // Swaps and a tap meant for the bar need a letter after this one.
         let has_next = has_next && self.edges.letters(typed.len()).contains(&(pos + 1));
         walker.children_into(s.node, kids);
-        let kids_now = kids.clone();
         // Match or slip: the tap at `pos` meant child `c`.
-        for &(c, child) in &kids_now {
+        for &(c, child) in kids.iter() {
             let price = ch.letter(pos, c, params);
             if price <= params.ln_far && c != typed[pos] && s.edits_here >= params.max_edits {
                 continue;
             }
-            let mut t = s.clone();
+            let mut t = *s;
             t.node = child;
-            t.cur.push(c);
+            t.push(c);
             t.score += price;
             if c != ch.nearest[pos] {
                 t.slips += 1;
             }
             if price <= params.ln_far {
-                t.edits_here += 1;
-                t.edits += 1;
-                t.kinds[EDIT_FAR] = t.kinds[EDIT_FAR].saturating_add(1);
+                t.edit(EDIT_FAR);
             }
             next.push(t);
         }
         if s.edits_here < params.max_edits {
             // Omission: child `a` was never tapped; the tap meant its
             // child `b`.
-            for &(a, child) in &kids_now {
+            for &(a, child) in kids.iter() {
                 walker.children_into(child, grandkids);
                 for &(b, grandchild) in grandkids.iter() {
                     let price = ch.letter(pos, b, params);
                     if price <= params.ln_far {
                         continue;
                     }
-                    let mut t = s.clone();
+                    let mut t = *s;
                     t.node = grandchild;
-                    t.cur.push(a);
-                    t.cur.push(b);
+                    t.push(a);
+                    t.push(b);
                     t.score += params.ln_omit + price;
-                    t.edits_here += 1;
-                    t.edits += 1;
-                    t.kinds[EDIT_OMIT] = t.kinds[EDIT_OMIT].saturating_add(1);
+                    t.edit(EDIT_OMIT);
                     next.push(t);
                 }
             }
             // Insertion: the tap belongs to no letter. A tap on the
             // letter just typed is a doubled key, the cheaper slip.
-            if !s.cur.is_empty() {
-                let doubled = s.cur.last() == Some(&ch.nearest[pos]);
-                let mut t = s.clone();
+            if s.cur != 0 {
+                let doubled = trail.letters[s.cur as usize].1 == ch.nearest[pos];
+                let mut t = *s;
                 t.score += if doubled { params.ln_double } else { params.ln_insert };
-                t.edits_here += 1;
-                t.edits += 1;
-                let kind = if doubled { EDIT_DOUBLE } else { EDIT_INSERT };
-                t.kinds[kind] = t.kinds[kind].saturating_add(1);
+                t.edit(if doubled { EDIT_DOUBLE } else { EDIT_INSERT });
                 next.push(t);
             }
             // Swap: taps `pos` and `pos + 1` meant the next two letters
             // the other way round.
             if has_next {
                 if let Some(after) = after {
-                    for &(a, child) in &kids_now {
+                    for &(a, child) in kids.iter() {
                         walker.children_into(child, grandkids);
                         for &(b, grandchild) in grandkids.iter() {
                             if a == b {
@@ -704,14 +917,12 @@ impl Env<'_, '_> {
                             if price < 2.0 * params.ln_far + 1e-9 {
                                 continue;
                             }
-                            let mut t = s.clone();
+                            let mut t = *s;
                             t.node = grandchild;
-                            t.cur.push(a);
-                            t.cur.push(b);
+                            t.push(a);
+                            t.push(b);
                             t.score += params.ln_swap + price;
-                            t.edits_here += 1;
-                            t.edits += 1;
-                            t.kinds[EDIT_SWAP] = t.kinds[EDIT_SWAP].saturating_add(1);
+                            t.edit(EDIT_SWAP);
                             after.push(t);
                         }
                     }
@@ -719,14 +930,15 @@ impl Env<'_, '_> {
             }
         }
         // A word boundary: finish the word here and start the next.
-        if !s.cur.is_empty() && s.words.len() + 1 < params.max_words {
-            let word = String::from_utf16_lossy(&s.cur);
-            if let Some(add) = self.finish(s, s.node, &word) {
+        if s.cur != 0 && trail.count(s.words) + 1 < params.max_words {
+            if let Some(add) = self.finish(trail, s, s.node, None) {
+                let word = trail.spell(s, None);
+                let words = trail.intern(s.words, &word);
                 for (si, src) in self.sources.iter().enumerate() {
-                    let mut base = s.clone();
-                    base.words.push(word.clone());
-                    base.cur.clear();
-                    base.src = si;
+                    let mut base = *s;
+                    base.words = words;
+                    base.cur = 0;
+                    base.src = si as u32;
                     base.node = src.walker.root();
                     base.edits_here = 0;
                     base.score += add;
@@ -734,7 +946,7 @@ impl Env<'_, '_> {
                     base.spaces += 1;
                     // The tap at `pos` was meant for the space bar.
                     if has_next {
-                        let mut t = base.clone();
+                        let mut t = base;
                         t.score += ch.space[pos];
                         next.push(t);
                     }
@@ -746,9 +958,9 @@ impl Env<'_, '_> {
                         if price <= params.ln_far {
                             continue;
                         }
-                        let mut t = base.clone();
+                        let mut t = base;
                         t.node = child;
-                        t.cur.push(c);
+                        t.push(c);
                         t.score += params.ln_space_omit + price;
                         next.push(t);
                     }
@@ -763,8 +975,8 @@ impl Env<'_, '_> {
     /// space between them.
     fn expand_edge(&self, ch: &Channel, n: usize, pos: usize, s: &State, next: &mut Vec<State>, kids: &mut Vec<(u16, u32)>) {
         let params = self.params;
-        let walker = self.sources[s.src].walker;
-        let mut t = s.clone();
+        let walker = self.sources[s.src as usize].walker;
+        let mut t = *s;
         t.score += ch.space[pos];
         // The second of two space taps, both read as spaces.
         let lead_pair = self.edges.lead == 2 && pos == 1;
@@ -774,9 +986,9 @@ impl Env<'_, '_> {
         }
         next.push(t);
         let (letter_here, block, bit) = if pos < self.edges.lead {
-            (pos + 1 == self.edges.lead && s.cur.is_empty() && s.words.is_empty(), self.edges.lead, 1u8)
+            (pos + 1 == self.edges.lead && s.cur == 0 && s.words == 0, self.edges.lead, 1u8)
         } else {
-            (pos == n - self.edges.trail && !s.cur.is_empty() && s.edge & 2 == 0, self.edges.trail, 2u8)
+            (pos == n - self.edges.trail && s.cur != 0 && s.edge & 2 == 0, self.edges.trail, 2u8)
         };
         if !letter_here {
             return;
@@ -788,9 +1000,9 @@ impl Env<'_, '_> {
             if price <= params.ln_far {
                 continue;
             }
-            let mut t = s.clone();
+            let mut t = *s;
             t.node = child;
-            t.cur.push(c);
+            t.push(c);
             t.score += price + extra;
             t.slips += 1;
             t.edge |= bit;
@@ -982,12 +1194,12 @@ impl TouchOffsets {
     }
 }
 
-fn reading(s: &State, last: &str, score: f64, last_lexical: f64) -> Reading {
-    let mut text = s.words.join(" ");
+fn reading(trail: &Trail, s: &State, more: Option<u16>, score: f64, last_lexical: f64) -> Reading {
+    let mut text = trail.text(s.words).to_string();
     if !text.is_empty() {
         text.push(' ');
     }
-    text.push_str(last);
+    text.push_str(&trail.spell(s, more));
     Reading {
         text,
         score,
@@ -1030,28 +1242,15 @@ pub struct Ranks {
 
 impl Ranks {
     pub fn of(walker: &dyn Walker) -> Ranks {
-        let mut all = Vec::new();
-        let mut stack = vec![walker.root()];
-        let mut kids = Vec::new();
-        while let Some(node) = stack.pop() {
-            if walker.is_word(node) {
-                all.push(walker.frequency(node));
-            }
-            walker.children_into(node, &mut kids);
-            stack.extend(kids.iter().map(|&(_, c)| c));
+        let counts = walker.frequency_counts();
+        let mut size = 0;
+        let mut ranks = Ranks { values: Vec::with_capacity(counts.len()), at_most: Vec::with_capacity(counts.len()), size: 0 };
+        for (frequency, words) in counts {
+            size += words;
+            ranks.values.push(frequency);
+            ranks.at_most.push(size);
         }
-        all.sort_unstable();
-        let mut ranks = Ranks { values: Vec::new(), at_most: Vec::new(), size: all.len() };
-        for (i, &f) in all.iter().enumerate() {
-            if ranks.values.last() == Some(&f) {
-                *ranks.at_most.last_mut().expect("a count per value") = i as u32 + 1;
-            } else {
-                ranks.values.push(f);
-                ranks.at_most.push(i as u32 + 1);
-            }
-        }
-        ranks.values.shrink_to_fit();
-        ranks.at_most.shrink_to_fit();
+        ranks.size = size as usize;
         ranks
     }
 
@@ -2059,6 +2258,143 @@ mod tests {
         }
         let fresh: usize = (1..=taps.len()).map(|n| n + 1).sum();
         assert!(session.expansions * 3 < fresh, "{} vs {fresh}", session.expansions);
+    }
+
+    /// The plain-data search against [`reference`], every field to the bit,
+    /// over what a buffer can be: accented and capital letters, keys of their
+    /// own for them or not, words the user added, entries with a space in
+    /// them, space taps around the letters, taps with no place, no space bar,
+    /// letters left out and doubled, and a buffer typed on, gone back over
+    /// and started again.
+    #[test]
+    fn the_search_reads_as_the_reference_does() {
+        let words = [
+            ("the", 1000), ("he", 700), ("same", 400), ("am", 600), ("person", 300), ("per", 40), ("son", 60), ("a", 950),
+            ("i", 960), ("in", 940), ("is", 900), ("to", 990), ("too", 300), ("on", 800), ("no", 780), ("été", 350), ("ete", 20),
+            ("über", 500), ("uber", 30), ("Haus", 450), ("aus", 640), ("Straße", 200), ("où", 410), ("ou", 640), ("a b", 90),
+            ("b", 80), ("b c", 70), ("c", 75), ("in the", 85), ("naïve", 33), ("well", 420), ("we'll", 260), ("hello", 210),
+        ];
+        let list = WordList::of(&words);
+        let other = WordList::of(&words[..12].iter().map(|&(w, f)| (w, f / 3 + 1)).collect::<Vec<_>>());
+        let mut own = crate::user_lexicon::UserTrie::new();
+        for (i, word) in ["zorblatt", "Wasim", "über", "the", "in the", "müsli"].iter().enumerate() {
+            own.insert(word, 1 + 3 * i as i32);
+        }
+        let (ranks, other_ranks) = (Ranks::of(list.dict()), Ranks::of(other.dict()));
+        let (prior, other_prior) = (|f: i32| ranks.prior(f), |f: i32| other_ranks.prior(f));
+        let own_prior = |f: i32| learned_prior(f, 40);
+        let main = || Source { walker: list.dict(), prior: &prior };
+        let sets = [
+            vec![main()],
+            vec![main(), Source { walker: &own, prior: &own_prior }],
+            vec![main(), Source { walker: &own, prior: &own_prior }, Source { walker: other.dict(), prior: &other_prior }],
+        ];
+        let bigram = |a: &str, b: &str| ((a.len() * 7 + b.len() * 13) % 11) as i32 * i32::from(a != b);
+        let trigram = |a: &str, b: &str, c: &str| ((a.len() + b.len() * 3 + c.len() * 5) % 7) as i32;
+        let pairs = Pairs { bigram: &bigram, trigram: &trigram, alpha: PAIR_ALPHA, tri: TRIPLE_ALPHA, cap: PAIR_CAP };
+
+        let mut seed = 0x2545_f491_4f6c_dd1du64;
+        let mut unit = || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 11) as f64 / (1u64 << 53) as f64
+        };
+        let (mut split, mut edged) = (0, 0);
+        let mut session = Session::default();
+        for case in 0..180u64 {
+            let mut g = qwerty();
+            if case % 3 == 1 {
+                g.keys.extend([('ü' as u16, 10.0, 0.0), ('é' as u16, 9.5, 1.5), ('ß' as u16, 9.0, 3.0), ('\'' as u16, 8.5, 3.0)]);
+            }
+            if case % 5 == 4 {
+                g.space = None;
+            }
+            let g = g;
+            let places = [1.0, 0.7, 0.0][case as usize % 7 % 3];
+            let mut taps: Vec<Tap> = Vec::new();
+            let bar = |taps: &mut Vec<Tap>, unit: &mut dyn FnMut() -> f64| {
+                for _ in 0..(unit() * 4.0) as usize {
+                    let at = (4.5 + 3.0 * (unit() - 0.5) as f32, 4.1 + (unit() - 0.5) as f32);
+                    taps.push(Tap { typed: ' ' as u16, at: Some(at) });
+                }
+            };
+            if case % 2 == 0 {
+                bar(&mut taps, &mut unit);
+            }
+            for _ in 0..1 + (unit() * 2.5) as usize {
+                let word = words[(unit() * words.len() as f64) as usize].0;
+                for c in word.encode_utf16().filter(|&c| c != ' ' as u16) {
+                    let c = if g.keys.iter().any(|k| k.0 == lower_unit(c)) { lower_unit(c) } else { crate::accents::bare(lower_unit(c)) };
+                    let Some(key) = g.keys.iter().find(|k| k.0 == c) else { continue };
+                    if unit() < 0.05 {
+                        continue;
+                    }
+                    let at = (key.1 + 1.1 * (unit() - 0.5) as f32, key.2 + 1.3 * (unit() - 0.5) as f32);
+                    let far = |k: &(u16, f32, f32)| (k.1 - at.0).powi(2) + (k.2 - at.1).powi(2);
+                    let hit = g.keys.iter().min_by(|a, b| far(a).total_cmp(&far(b))).unwrap().0;
+                    let tap = Tap { typed: hit, at: (unit() < places).then_some(at) };
+                    taps.push(tap);
+                    if unit() < 0.05 {
+                        taps.push(tap);
+                    }
+                }
+            }
+            if case % 2 == 0 {
+                bar(&mut taps, &mut unit);
+            }
+            let near = |a: u16, b: u16| {
+                let at = |c: u16| g.keys.iter().find(|k| k.0 == c);
+                at(a).zip(at(b)).is_some_and(|(a, b)| (a.1 - b.1).abs() + (a.2 - b.2).abs() < 1.7)
+            };
+            let before = [&["i", "want"][..], &["the"], &[], &["to", "be", "in"]][case as usize % 4];
+            let context: &dyn Context = if case % 6 == 5 { &NoContext } else { &pairs };
+            let params = Params { beam: if case % 4 == 3 { 12 } else { 96 }, ..Params::default() };
+            let src = &sets[case as usize / 2 % 3];
+            let mut slow = reference::Session::default();
+            // Typed on, then one tap taken back and another typed.
+            let again = taps.len().saturating_sub(1);
+            for n in (1..=taps.len()).chain([again]) {
+                let was = slow.decode(case + 1, &taps[..n], &g, src, context, before, &params, &near, 6);
+                let now = session.decode(case + 1, &taps[..n], &g, src, context, before, &params, &near, 6);
+                assert_eq!(format!("{was:?}"), format!("{now:?}"), "case {case}, {n} taps");
+                split += usize::from(now.readings.iter().any(|r| r.spaces > 0));
+                edged += usize::from(now.readings.iter().any(|r| r.edge > 0));
+            }
+        }
+        assert!(split > 100 && edged > 50, "{split} split, {edged} on the bar");
+    }
+
+    #[test]
+    fn a_dictionary_counts_its_frequencies_as_a_walk_does() {
+        /// A dictionary that only answers node by node.
+        struct Walked<'a>(&'a dyn Walker);
+        impl Walker for Walked<'_> {
+            fn child(&self, node: u32, label: u16) -> Option<u32> {
+                self.0.child(node, label)
+            }
+            fn children_into(&self, node: u32, out: &mut Vec<(u16, u32)>) {
+                self.0.children_into(node, out)
+            }
+            fn is_word(&self, node: u32) -> bool {
+                self.0.is_word(node)
+            }
+            fn frequency(&self, node: u32) -> i32 {
+                self.0.frequency(node)
+            }
+            fn max_subtree(&self, node: u32) -> i32 {
+                self.0.max_subtree(node)
+            }
+        }
+        for size in [0usize, 1, 7, 8, 9, 5000] {
+            let words: Vec<(String, i32)> = (0..size)
+                .map(|i| (format!("{:x}é{}", i * 7919 % 40_009, i % 13), [i as i32 % 90, 0, 1_000_000 + i as i32 * 977, i32::MAX][i % 4]))
+                .collect();
+            let list = WordList::of(&words);
+            let counts = list.dict().frequency_counts();
+            assert_eq!(Walked(list.dict()).frequency_counts(), counts);
+            assert_eq!(size, counts.iter().map(|c| c.1 as usize).sum::<usize>());
+        }
     }
 
     fn run(list: &WordList, taps: &[Tap]) -> Decoded {

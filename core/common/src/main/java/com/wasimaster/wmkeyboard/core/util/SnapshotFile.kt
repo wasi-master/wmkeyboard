@@ -59,6 +59,18 @@ class SnapshotFile(val file: File) {
     }
 
     /**
+     * [write] for a text the store already holds as UTF-8 [bytes]: the same
+     * file, without a string of all of it on the way.
+     */
+    @Synchronized
+    fun writeUtf8(ticket: Long, bytes: ByteArray): Boolean {
+        if (ticket <= landed) return true
+        val written = runCatching { writeAtomically(file, bytes, sync = false) }.isSuccess
+        if (written) landed = ticket
+        return written
+    }
+
+    /**
      * Writes [bytes] for [ticket] the way [write] writes text, synced to disk
      * before the rename, and with the file it replaces kept as [backupOf] for
      * a reader whose live copy turns out to be damaged (issue #1130).
@@ -105,17 +117,18 @@ class SnapshotFile(val file: File) {
             listOf(backupOf(file), corruptOf(file), File(file.parentFile, file.name + ".part"))
 
         /**
-         * Replaces [file] with [bytes] in one step, synced before the rename.
-         * With [keepBackup], the file being replaced becomes [backupOf] rather
-         * than being dropped; a missing file leaves the backup as it was.
+         * Replaces [file] with [bytes] in one step, synced before the rename
+         * unless [sync] is off. With [keepBackup], the file being replaced
+         * becomes [backupOf] rather than being dropped; a missing file leaves
+         * the backup as it was.
          */
-        fun writeAtomically(file: File, bytes: ByteArray, keepBackup: Boolean = false) {
+        fun writeAtomically(file: File, bytes: ByteArray, keepBackup: Boolean = false, sync: Boolean = true) {
             file.parentFile?.mkdirs()
             val part = File(file.parentFile, file.name + ".part")
             java.io.FileOutputStream(part).use { out ->
                 out.write(bytes)
                 out.flush()
-                out.fd.sync()
+                if (sync) out.fd.sync()
             }
             if (keepBackup && file.exists()) {
                 val backup = backupOf(file)

@@ -1,28 +1,33 @@
-//! What the engine gives back while the keyboard is hidden, in three calls
+//! What the engine gives back while the keyboard is hidden, in four calls
 //! `NativeEngine` makes at different times:
 //!
 //! - `trimIdle`: what the decoders keep for the next keystroke. The glide
 //!   decoders keep the workspace their longest stroke grew (a column of
 //!   samples per state, about 5 MB after a long one) and the tap decoder
 //!   keeps the last buffer's search (over a megabyte after a long word).
-//!   Both are rebuilt by the next stroke or keystroke, which reads what it
-//!   would have read with them kept.
+//!   The correction walk keeps its workspaces. All are rebuilt by the next
+//!   stroke or keystroke, which reads what it would have read with them kept.
 //! - `releasePages`: the pages of the mapped files. One word typed reads the
 //!   whole context model (10.5 MB for English), and the word lists and the
 //!   n-gram pack are read whole within a few hundred words.
 //! - `purgeFreed`: the free pages the allocator keeps to itself.
+//! - `releaseCodePages`: the pages of the app's own code, which only it maps.
 
-use jni::objects::{JByteBuffer, JClass, JObjectArray};
+use std::io::BufRead;
+
+use jni::objects::{JByteBuffer, JClass, JObjectArray, JString};
+use jni::sys::jlong;
 use jni::JNIEnv;
 use memmap2::Mmap;
 
-use crate::guard::guarded;
+use crate::guard::{guarded, read};
 
-/// Trims every thread's glide lane and the tap decoder's session. A lane or
-/// the session in use at the time is trimmed by the call using it once it is
-/// done. Returns the lanes trimmed now and whether the session was.
-pub(crate) fn trim_idle() -> (usize, bool) {
-    (crate::glide::trim_lanes(), crate::decoder::trim_session())
+/// Trims every thread's glide lane, the tap decoder's session and the
+/// correction walk's workspaces. One in use at the time is trimmed by the
+/// call using it once it is done. Returns the lanes trimmed now, whether the
+/// session was, and the workspaces.
+pub(crate) fn trim_idle() -> (usize, bool, usize) {
+    (crate::glide::trim_lanes(), crate::decoder::trim_session(), crate::fuzzy::trim_workspaces())
 }
 
 /// `NativeEngine.nativeTrimIdle()`: [`trim_idle`].
@@ -41,8 +46,9 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_engine_NativeEngine_n
 /// # Safety
 ///
 /// The range must be a live read-only mapping of a file, starting where the
-/// mapping starts. On anonymous memory (a heap block) the same call would
-/// throw the contents away and read back zeros.
+/// mapping starts, and none of its pages the process's own copy. On anonymous
+/// memory (a heap block) the same call would throw the contents away and read
+/// back zeros, and on such a copy the file's bytes.
 #[cfg(unix)]
 unsafe fn dont_need(address: *mut u8, len: usize) -> bool {
     libc::madvise(address.cast(), len, libc::MADV_DONTNEED) == 0
@@ -139,6 +145,132 @@ pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_engine_NativeEngine_n
     })
 }
 
+/// What a mapping has to say in `smaps` before its pages may be dropped, each
+/// at 0. `MADV_DONTNEED` on a private mapping also drops the pages the process
+/// has written to (a library's relocated tables), and the next read finds the
+/// file's own bytes there, which crashes. Those pages are anonymous, but once
+/// they are swapped out only `Swap` still counts them: in a keyboard hidden
+/// for minutes on a phone with zram that is the usual case, not the rare one.
+const CLEAN: [&str; 5] = ["Anonymous:", "Private_Dirty:", "Shared_Dirty:", "Swap:", "Locked:"];
+
+/// A mapping of `smaps` whose lines are being read.
+struct Code {
+    start: usize,
+    end: usize,
+    /// Which of [`CLEAN`] it has had, a bit each, all of them 0.
+    clean: u8,
+    /// One of them was not 0, or did not read as a number.
+    kept: bool,
+    resident_kb: u64,
+}
+
+impl Code {
+    /// The mapping a header line of `smaps` opens, if it is one that may be
+    /// let go of. A list of what may, never of what may not: private, not
+    /// writable, a file still in `dir`, and either code (`r-xp`) or a file
+    /// that holds nothing to relocate. So never a read-only segment of a
+    /// library, an `.odex` or an `.apk`, which is where relocated tables are.
+    fn of(header: &str, dir: &str) -> Option<Code> {
+        let mut rest = header;
+        let mut field = || {
+            let (first, after) = rest.split_once(' ')?;
+            rest = after.trim_start();
+            Some(first)
+        };
+        let (start, end) = field()?.split_once('-')?;
+        let perms = field()?;
+        let (_offset, _device, _inode) = (field()?, field()?, field()?);
+        let path = rest.trim_end_matches('\n');
+        // The slash keeps a directory whose name starts the same out.
+        if !path.strip_prefix(dir)?.starts_with('/') || path.ends_with(" (deleted)") {
+            return None;
+        }
+        let plain = [".vdex", ".dex", ".ttf", ".otf", ".ttc"].iter().any(|kind| path.ends_with(kind));
+        if !(perms == "r-xp" || (perms == "r--p" && plain)) {
+            return None;
+        }
+        let (start, end) = (usize::from_str_radix(start, 16).ok()?, usize::from_str_radix(end, 16).ok()?);
+        (start < end).then_some(Code { start, end, clean: 0, kept: false, resident_kb: 0 })
+    }
+
+    fn line(&mut self, name: &str, line: &str) {
+        let kb = line[name.len()..].trim().strip_suffix(" kB").and_then(|n| n.trim_end().parse::<u64>().ok());
+        if name == "Rss:" {
+            self.resident_kb = kb.unwrap_or(0);
+        }
+        if let Some(i) = CLEAN.iter().position(|&field| field == name) {
+            self.clean |= 1 << i;
+            self.kept |= kb != Some(0);
+        }
+    }
+
+    fn may_go(&self) -> bool {
+        !self.kept && self.clean == (1 << CLEAN.len()) - 1
+    }
+}
+
+/// `go` with each mapping of `smaps` whose pages may be dropped (see
+/// [`Code::of`] and [`CLEAN`]), as soon as its last line is read: the reader
+/// is then only a few mappings ahead of what the kernel says now.
+fn each_code_mapping(mut smaps: impl BufRead, dir: &str, mut go: impl FnMut(&Code)) {
+    // Shallower than `/data/app/<package>` it is not one app's own.
+    if !dir.starts_with('/') || dir.ends_with('/') || dir.matches('/').count() < 3 {
+        return;
+    }
+    let mut mapping: Option<Code> = None;
+    let mut bytes = Vec::new();
+    loop {
+        bytes.clear();
+        // A read that failed leaves the mapping half told, so it stays.
+        let Ok(read) = smaps.read_until(b'\n', &mut bytes) else { return };
+        // A path that is not text is not ours, and starts another mapping.
+        let line = std::str::from_utf8(&bytes).unwrap_or("");
+        let name = line.split_whitespace().next().unwrap_or("");
+        if name.ends_with(':') && read > 0 {
+            if let Some(code) = &mut mapping {
+                code.line(name, line);
+            }
+            continue;
+        }
+        if let Some(code) = mapping.take().filter(Code::may_go) {
+            go(&code);
+        }
+        if read == 0 {
+            return;
+        }
+        mapping = Code::of(line, dir);
+    }
+}
+
+/// Lets go of the pages of the app's own code: the files `dir`, where the app
+/// is installed, holds that are mapped to run or be read as they are. Only
+/// this process maps them, so they count in full as the keyboard's, and the
+/// system leaves an input method's alone. Returns the KB they had resident.
+pub(crate) fn release_code_pages(dir: &str) -> u64 {
+    let Ok(smaps) = std::fs::File::open("/proc/self/smaps") else { return 0 };
+    let mut released = 0;
+    each_code_mapping(std::io::BufReader::new(smaps), dir, |code| {
+        // SAFETY: a private mapping of a file with no page of its own, in
+        // memory or in swap, so every page reads back as the file's. The
+        // install's files stay mapped for as long as the process lives. A
+        // thread running this code meanwhile takes a page fault.
+        if unsafe { dont_need(code.start as *mut u8, code.end - code.start) } {
+            released += code.resident_kb;
+        }
+    });
+    released
+}
+
+/// `NativeEngine.nativeReleaseCodePages(installDir)`: [`release_code_pages`].
+#[no_mangle]
+pub extern "system" fn Java_com_wasimaster_wmkeyboard_core_engine_NativeEngine_nativeReleaseCodePages(
+    mut env: JNIEnv,
+    _class: JClass,
+    install_dir: JString,
+) -> jlong {
+    guarded(&mut env, 0, |env| Some(release_code_pages(&read(env, &install_dir)?) as jlong))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -169,6 +301,149 @@ mod tests {
         let path = std::env::temp_dir().join(format!("wm_engine_pages_{}_{name}", std::process::id()));
         std::fs::write(&path, bytes).unwrap();
         path
+    }
+
+    const DIR: &str = "/data/app/~~Ab==/com.example.keys-Cd==";
+
+    /// One mapping as `smaps` tells it, `counts` over its zeros and the
+    /// fields in `without` left out.
+    fn told(start: usize, perms: &str, path: &str, counts: &[(&str, u64)], without: &str) -> String {
+        let mut out = format!("{start:x}-{:x} {perms} 00012000 fe:2d 123456                         {path}\n", start + 0x4000);
+        for field in [
+            "Size", "KernelPageSize", "MMUPageSize", "Rss", "Pss", "Pss_Dirty", "Shared_Clean", "Shared_Dirty", "Private_Clean",
+            "Private_Dirty", "Referenced", "Anonymous", "LazyFree", "AnonHugePages", "ShmemPmdMapped", "FilePmdMapped",
+            "Shared_Hugetlb", "Private_Hugetlb", "Swap", "SwapPss", "Locked",
+        ] {
+            if field != without {
+                let kb = counts.iter().find(|(name, _)| *name == field).map_or(0, |(_, kb)| *kb);
+                out += &format!("{:<16}{kb:>8} kB\n", format!("{field}:"));
+            }
+        }
+        out + "THPeligible:    0\nVmFlags: rd mr mw me \n"
+    }
+
+    fn let_go(smaps: &str, dir: &str) -> Vec<(usize, u64)> {
+        let mut out = Vec::new();
+        each_code_mapping(smaps.as_bytes(), dir, |code| {
+            assert_eq!(0x4000, code.end - code.start);
+            out.push((code.start, code.resident_kb));
+        });
+        out
+    }
+
+    #[test]
+    fn only_code_and_plain_files_of_the_install_are_let_go_of() {
+        let lib = format!("{DIR}/lib/arm64/libwm_engine_jni.so");
+        let of = |name: &str| format!("{DIR}/{name}");
+        let clean = &[("Rss", 16), ("Private_Clean", 16)][..];
+        let go = [
+            ("r-xp", lib.clone()),
+            ("r-xp", of("base.apk")),
+            ("r-xp", of("split_config.arm64_v8a.apk")),
+            ("r-xp", of("oat/arm64/base.odex")),
+            ("r--p", of("oat/arm64/base.vdex")),
+            ("r--p", of("classes.dex")),
+            ("r--p", of("a font.ttf")),
+        ];
+        let stay = [
+            // Where relocated tables are, whatever they are counted as.
+            ("r--p", lib.clone()),
+            ("r--p", of("base.apk")),
+            ("r--p", of("oat/arm64/base.odex")),
+            ("r--p", of("oat/arm64/base.art")),
+            ("rw-p", lib.clone()),
+            ("rw-p", of("oat/arm64/base.vdex")),
+            ("rwxp", lib.clone()),
+            ("r--s", of("oat/arm64/base.vdex")),
+            ("---p", lib.clone()),
+            ("r-xp", of("base.apk (deleted)")),
+            // Another's, or no file at all.
+            ("r-xp", "/data/app/~~Ab==/com.example.keys-Cd==2/base.apk".into()),
+            ("r-xp", "/apex/com.android.runtime/lib64/bionic/libc.so".into()),
+            ("r--p", "/system/fonts/Roboto-Regular.ttf".into()),
+            ("r-xp", "/memfd:jit-cache (deleted)".into()),
+            ("r--p", "[anon:scudo:primary]".into()),
+            ("r--p", String::new()),
+        ];
+        let mut smaps = String::new();
+        for (i, (perms, path)) in go.iter().chain(&stay).enumerate() {
+            smaps += &told(0x7000_0000 + i * 0x4000, perms, path, clean, "");
+        }
+        let expected: Vec<_> = (0..go.len()).map(|i| (0x7000_0000 + i * 0x4000, 16)).collect();
+        assert_eq!(expected, let_go(&smaps, DIR));
+        // A directory that could be more than the app's own is refused.
+        for dir in ["", "/", "/data", "/data/app", "data/app/x/y", &format!("{DIR}/")] {
+            assert!(let_go(&smaps, dir).is_empty(), "{dir}");
+        }
+    }
+
+    #[test]
+    fn a_mapping_with_a_page_of_its_own_is_kept() {
+        let lib = format!("{DIR}/lib/arm64/libx.so");
+        // A library's relocated tables swapped out to zram: nothing in memory,
+        // nothing dirty, nothing anonymous. Only `Swap` tells.
+        let relro = told(0x7000_0000, "r--p", &lib, &[("Swap", 16), ("SwapPss", 16)], "");
+        let same_as_code = told(0x7000_4000, "r-xp", &lib, &[("Swap", 16), ("SwapPss", 16)], "");
+        assert!(let_go(&(relro + &same_as_code), DIR).is_empty());
+
+        for field in ["Anonymous", "Private_Dirty", "Shared_Dirty", "Swap", "Locked"] {
+            for path in [lib.clone(), format!("{DIR}/oat/arm64/base.vdex")] {
+                let perms = if path == lib { "r-xp" } else { "r--p" };
+                let next = told(0x7000_4000, perms, &path, &[], "");
+                assert!(let_go(&told(0x7000_0000, perms, &path, &[(field, 4)], ""), DIR).is_empty(), "{field}");
+                // A kernel that does not say so says nothing, and neither
+                // does the mapping after it.
+                let silent = told(0x7000_0000, perms, &path, &[], field);
+                assert!(let_go(&silent, DIR).is_empty(), "no {field}");
+                assert_eq!(vec![(0x7000_4000, 0)], let_go(&(silent + &next), DIR), "no {field}");
+                assert_eq!(vec![(0x7000_4000, 0)], let_go(&next, DIR));
+            }
+        }
+    }
+
+    #[test]
+    fn a_mapping_told_badly_or_in_part_is_kept() {
+        let vdex = format!("{DIR}/oat/arm64/base.vdex");
+        let whole = told(0x7000_0000, "r--p", &vdex, &[], "");
+        assert_eq!(1, let_go(&whole, DIR).len());
+        assert!(let_go(&whole[..whole.find("Locked").unwrap()], DIR).is_empty(), "cut short");
+        assert!(let_go(&whole.replacen("Swap:                  0 kB", "Swap:                  ? kB", 1), DIR).is_empty());
+        assert!(let_go(&whole.replacen("Swap:                  0 kB", "Swap:                  0 mB", 1), DIR).is_empty());
+        assert!(let_go(&whole.replacen("70000000-", "7000000g-", 1), DIR).is_empty());
+        assert!(let_go(&whole.replacen("70000000-70004000", "70004000-70004000", 1), DIR).is_empty());
+        // A path that is not text ends the mapping before it.
+        let mut bytes = told(0x7000_0000, "r--p", &vdex, &[], "Locked").into_bytes();
+        bytes.extend_from_slice(b"70004000-70008000 r-xp 00000000 fe:2d 1 \xff\xfe\nLocked: 0 kB\n");
+        let mut found = 0;
+        each_code_mapping(&bytes[..], DIR, |_| found += 1);
+        assert_eq!(0, found);
+    }
+
+    /// The kernel's own `smaps`: a clean private mapping lets go of its pages
+    /// and reads the same, one with a page written to keeps it.
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    #[test]
+    fn a_mapped_file_of_the_install_reads_the_same_after_its_pages_go() {
+        use memmap2::MmapOptions;
+        let _alone = alone();
+        let dir = std::env::temp_dir().canonicalize().unwrap().join(format!("wm_engine_code/{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("base.vdex");
+        let bytes: Vec<u8> = (0..300_000u32).map(|i| (i % 251) as u8).collect();
+        std::fs::write(&path, &bytes).unwrap();
+        let file = File::open(&path).unwrap();
+        // SAFETY: nothing writes the file after this.
+        let clean = unsafe { MmapOptions::new().map_copy_read_only(&file) }.unwrap();
+        // SAFETY: as above.
+        let mut written = unsafe { MmapOptions::new().map_copy(&file) }.unwrap();
+        written[5_000] = 252;
+        let written = written.make_read_only().unwrap();
+        assert!(clean[..] == bytes[..] && resident(clean.as_ptr()) > 0);
+        assert!(release_code_pages(dir.to_str().unwrap()) > 0);
+        assert_eq!(0, resident(clean.as_ptr()));
+        assert_eq!(252, written[5_000], "the page written to is the process's own");
+        assert!(clean[..] == bytes[..]);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     /// Enough words that the list spans several pages of any size.

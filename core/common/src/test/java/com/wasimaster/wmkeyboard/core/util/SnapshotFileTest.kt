@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.util
 
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -55,6 +56,20 @@ class SnapshotFileTest {
         file.supersede()
         assertTrue(file.write(stale) { "stale" })
         assertEquals("on disk", target().readText())
+    }
+
+    @Test
+    fun bytesAreWrittenAsTheTextWouldBeAndKeepNoBackup() {
+        val text = "{\"né\":\"শব্দ 😀\"}"
+        val file = SnapshotFile(target())
+        assertTrue(file.write(file.ticket()) { text })
+        val asText = target().readBytes()
+        val stale = file.ticket()
+        assertTrue(file.writeUtf8(file.ticket(), text.toByteArray()))
+        assertArrayEquals(asText, target().readBytes())
+        assertTrue(file.writeUtf8(stale, "older".toByteArray()))
+        assertEquals(text, target().readText())
+        assertEquals(listOf("store.json"), target().parentFile?.list()?.toList())
     }
 
     @Test
