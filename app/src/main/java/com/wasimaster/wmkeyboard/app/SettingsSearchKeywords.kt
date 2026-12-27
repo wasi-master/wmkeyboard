@@ -241,6 +241,7 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.tooldetail_crypto_enable_title, R.string.search_kw_tooldetail_crypto_enable)
     put(R.string.tooldetail_calendar_holidays_title, R.string.search_kw_tooldetail_calendar_holidays)
     put(R.string.tooldetail_calendar_otd_title, R.string.search_kw_tooldetail_calendar_otd)
+    put(R.string.tooldetail_power_low_memory_title, R.string.search_kw_tooldetail_power_low_memory)
     put(R.string.tooldetail_wiki_source_title, R.string.search_kw_tooldetail_wiki_source)
     put(R.string.tooldetail_wiki_files_add_title, R.string.search_kw_tooldetail_wiki_files)
     put(R.string.tooldetail_rates_paste_title, R.string.search_kw_tooldetail_rates_paste)

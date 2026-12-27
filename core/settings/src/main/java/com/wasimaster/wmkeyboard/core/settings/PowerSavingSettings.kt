@@ -207,6 +207,14 @@ data class PowerSavingSettings(
      * does not have to be on, and no bundle touches it.
      */
     val adaptToLoad: Boolean = true,
+    /**
+     * Low memory mode (experimental): hold less memory for weaker corrections
+     * and more loading. See [underLowMemory] for the settings it takes away and
+     * [unloadsModelsEarly] for the loaded models. Only its own switch turns it
+     * on, and it applies whether or not power saving is in force. Like
+     * [adaptToLoad] it is not a drop, and no bundle touches it.
+     */
+    val lowMemory: Boolean = false,
 ) {
     /** Whether power saving should be in force given the device's [state]. */
     fun appliesTo(state: DevicePowerState): Boolean {
@@ -220,6 +228,18 @@ data class PowerSavingSettings(
             PowerSavingTrigger.EITHER -> state.systemSaver || low
         }
     }
+
+    /**
+     * Whether [appliesTo] can come out differently for another battery level or
+     * with the charger in: only an automatic trigger asks, and the system
+     * saver's own only when the charger is to hold it off.
+     */
+    val readsBattery: Boolean
+        get() = when (trigger) {
+            PowerSavingTrigger.OFF -> false
+            PowerSavingTrigger.SYSTEM_SAVER -> offWhileCharging
+            PowerSavingTrigger.LOW_BATTERY, PowerSavingTrigger.EITHER -> true
+        }
 
     /** Whether any feature is actually given up — a saving mode that drops nothing is inert. */
     val dropsAnything: Boolean
@@ -241,15 +261,23 @@ const val POWER_SAVING_THEME_ID = "builtin_pitch"
 
 
 /**
+ * Whether loaded models go soon after the keyboard hides: always in
+ * [PowerSavingSettings.lowMemory], and while power saving is in force
+ * ([saving]) with [PowerSavingSettings.dropWarmModels] on.
+ */
+fun PowerSavingSettings.unloadsModelsEarly(saving: Boolean): Boolean =
+    lowMemory || (saving && dropWarmModels)
+
+/**
  * How long the keyboard waits, once hidden, before it lets go of its loaded
- * models: [normalMs] as usual, [SAVING_IDLE_RELEASE_MS] while power saving is
- * in force ([saving]) with [PowerSavingSettings.dropWarmModels] on. Long
- * enough that a hop from one field to the next does not reload anything.
+ * models: [normalMs] as usual, [SAVING_IDLE_RELEASE_MS] while they are to go
+ * early ([unloadsModelsEarly]). Long enough that a hop from one field to the
+ * next does not reload anything.
  */
 fun PowerSavingSettings.idleReleaseMs(saving: Boolean, normalMs: Long): Long =
-    if (saving && dropWarmModels) minOf(normalMs, SAVING_IDLE_RELEASE_MS) else normalMs
+    if (unloadsModelsEarly(saving)) minOf(normalMs, SAVING_IDLE_RELEASE_MS) else normalMs
 
-/** The idle release's wait under [PowerSavingSettings.dropWarmModels]. */
+/** The idle release's wait when [unloadsModelsEarly] says so. */
 const val SAVING_IDLE_RELEASE_MS = 15_000L
 
 /**

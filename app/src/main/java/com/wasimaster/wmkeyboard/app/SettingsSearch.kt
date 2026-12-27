@@ -2535,6 +2535,11 @@ private fun SearchStrings.toolPageRowsA(): List<SettingsSearchEntry> = listOfNot
         R.string.tooldetail_power_adapt_subtitle,
     ),
     toolEntry(
+        ToolbarTool.POWER_SAVING,
+        R.string.tooldetail_power_low_memory_title,
+        R.string.tooldetail_power_low_memory_subtitle,
+    ),
+    toolEntry(
         ToolbarTool.MEDIA_CONTROL,
         R.string.tooldetail_mediactl_pin_title,
         R.string.tooldetail_mediactl_pin_subtitle,

@@ -415,7 +415,13 @@ internal fun AiToolSettings(
         item(visible = stripSuggest, level = SettingLevel.STANDARD) {
             ChoiceSetting(
                 title = R.string.toolai_strip_suggest_display_title,
-                subtitle = stringResource(R.string.toolai_strip_suggest_display_subtitle),
+                subtitle = stringResource(
+                    if (lowMemoryDropsFadedText(settings)) {
+                        R.string.toolai_strip_suggest_display_low_memory
+                    } else {
+                        R.string.toolai_strip_suggest_display_subtitle
+                    },
+                ),
                 options = listOf(
                     AiSuggestDisplay.INLINE to stringResource(R.string.toolai_strip_suggest_display_inline),
                     AiSuggestDisplay.STRIP to stringResource(R.string.toolai_strip_suggest_display_strip),

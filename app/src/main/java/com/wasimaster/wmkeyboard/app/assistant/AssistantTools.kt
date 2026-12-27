@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.app.assistant
 import com.wasimaster.wmkeyboard.app.SearchBoost
 import com.wasimaster.wmkeyboard.app.SettingsSearchEntry
 import com.wasimaster.wmkeyboard.app.SettingsSearchVocabulary
+import com.wasimaster.wmkeyboard.app.lowMemoryOverrides
 import com.wasimaster.wmkeyboard.app.searchSettings
 import com.wasimaster.wmkeyboard.app.searchTokens
 import com.wasimaster.wmkeyboard.core.netlog.NetSource
@@ -175,6 +176,7 @@ internal class AssistantTools(
                     append(" | changeable as ").append(it.name)
                     append(", now ").append(it.read(now)).append(", takes ").append(it.accepts)
                 }
+                if (lowMemoryOverrides(entry.titleRes, now)) append(" | ").append(NOT_IN_FORCE)
             }
         }
     }
@@ -224,8 +226,11 @@ internal class AssistantTools(
         val now = settings()
         val known = names.mapNotNull { AssistantSetting.byName(it) }
         if (known.isEmpty()) return unknown(call)
-        return AiToolResult(call, known.joinToString("\n") { "${it.name} is ${it.read(now)}; it takes ${it.accepts}." })
+        return AiToolResult(call, known.joinToString("\n") { "${it.name} is ${it.read(now)}; it takes ${it.accepts}.${inForce(it, now)}" })
     }
+
+    private fun inForce(setting: AssistantSetting, now: KeyboardSettings): String =
+        if (lowMemoryOverrides(setting.titleRes, now)) " It is $NOT_IN_FORCE." else ""
 
     private fun propose(call: AiToolCall): AiToolResult {
         val asked = changesIn(call)
@@ -243,7 +248,7 @@ internal class AssistantTools(
                 from == to -> said += "${setting.name} is already $to. Nothing to propose."
                 else -> {
                     host.propose(setting, from, to)
-                    said += "Proposed ${setting.name}: $from -> $to."
+                    said += "Proposed ${setting.name}: $from -> $to.${inForce(setting, now)}"
                 }
             }
         }
@@ -301,6 +306,9 @@ internal class AssistantTools(
 
         /** The toolbar's pinned tools, which no settings row stands for, so a search cannot name it. */
         const val TOOLBAR = "toolbar_tools"
+
+        /** Said of a stored value that low memory mode overrides, with the name to change that mode by. */
+        private const val NOT_IN_FORCE = "not in use while Low memory mode (power_saving_low_memory) is on"
 
         /** More than this from one call is a model that has lost count. */
         private const val MAX_CHANGES = 20

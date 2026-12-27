@@ -350,7 +350,11 @@ internal fun TypingCorrectionsSettings(
     val undoChipOn = settings.watch { it.suggestionStrip.undoCorrectionChip }
     val detectionOn = settings.watch { it.suggestionStrip.languageDetection }
     val neuralOn = settings.watch { it.suggestionStrip.neuralContext }
-    val largeNextWordsOn = settings.watch { it.suggestionStrip.largeNextWords }
+    // Low memory mode opens no model whatever these say, so the model's rows
+    // grey out and the larger model's own rows go with it. Re-check the
+    // previous word stays: its chip also shows what the taps read again found.
+    val lowMemory = settings.watch { it.powerSaving.lowMemory }
+    val largeNextWordsOn = settings.watch { it.suggestionStrip.largeNextWords } && !lowMemory
     val llamaModule by FeatureModules.llama.state.collectAsState()
     SettingsGroup(stringResource(R.string.typing_group_corrections_title)) {
         item {
@@ -652,9 +656,11 @@ internal fun TypingCorrectionsSettings(
         item(level = SettingLevel.STANDARD) {
             ToggleSetting(
                 R.string.typing_neural_context_title,
-                stringResource(R.string.typing_neural_context_subtitle),
+                lowMemorySubtitle(lowMemory, R.string.typing_neural_context_subtitle),
                 settings.watch { it.suggestionStrip.neuralContext },
                 info = stringResource(R.string.typing_neural_context_info),
+                enabled = !lowMemory,
+                disabledReason = lowMemoryReason(),
                 default = SettingsDefaults.suggestionStrip.neuralContext,
             ) { scope.launch { repository.setNeuralContext(it) } }
         }
@@ -663,12 +669,14 @@ internal fun TypingCorrectionsSettings(
         item(visible = neuralOn, level = SettingLevel.ADVANCED) {
             SliderSetting(
                 R.string.typing_lm_strength_title,
-                subtitle = stringResource(R.string.typing_lm_strength_subtitle),
+                subtitle = lowMemorySubtitle(lowMemory, R.string.typing_lm_strength_subtitle),
                 value = settings.watch { it.suggestionStrip.lmStrength }.toFloat(),
                 range = 0f..LM_STRENGTH_MAX.toFloat(),
                 steps = LM_STRENGTH_MAX / 10 - 1,
                 display = { "${(it.toInt() + 5) / 10 * 10}%" },
                 info = stringResource(R.string.typing_lm_strength_info),
+                enabled = !lowMemory,
+                disabledReason = lowMemoryReason(),
                 default = SettingsDefaults.suggestionStrip.lmStrength.toFloat(),
             ) { scope.launch { repository.setLmStrength((it.toInt() + 5) / 10 * 10) } }
         }

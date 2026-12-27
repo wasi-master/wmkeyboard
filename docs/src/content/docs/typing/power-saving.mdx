@@ -105,6 +105,56 @@ Some of this applies to everyone, all the time. The suggestion strip and glide t
 
  A [moving background](/themes/editor/#moving-background) never draws more than 60 frames a second, and an animated gradient never more than 30, however fast the screen refreshes. On a 120 Hz screen that halves or quarters what a moving theme costs, and nobody can tell the difference.
 
+## Low memory mode
+
+<SettingsPath path="Tools / Power saving / Low memory mode" />
+
+**Low memory mode**, new in 0.6.10, is for a phone that often runs short of memory. It is experimental and off by default. With it on, the keyboard holds less memory, corrects your typing less well, and loads things again more often. It doesn't save battery. The switch sits in the **Memory** card and works whether or not power saving is on. No trigger or bundle turns it on.
+
+| Part | What changes | What it costs you |
+|---|---|---|
+| Context model | The keyboard doesn't open the [context model](/smart/suggestions/#the-context-model) or the [larger next-word model](/smart/suggestions/#a-larger-next-word-model). | More wrong words, and weaker next words. **Re-check the previous word** offers fewer fixes, since only your taps are read again. |
+| Loaded models | AI and translation models and most voice models unload 15 seconds after the keyboard hides, whatever you picked under [Keep voice models loaded](/tools/voice/#keeping-the-model-loaded). The [Whistle](/tools/whistle/) model can't be unloaded and stays until the keyboard restarts. | The next dictation, answer or translation waits for its model to load. |
+| Browser tool | Only one [page](/tools/browser/#tabs) stays in memory, and it goes 15 seconds after the keyboard hides. | A form you haven't sent is lost when you switch tabs or go to another app to copy a code. |
+| Keyboard window | On Android 12 and later, it is only as tall as the keyboard. See [Full-height keyboard window](/reference/settings/layout/#details--edge-cases). | The keyboard can flash or jump on some phones when its height changes. [AI suggestions](/tools/ai/#faded-text-in-the-field) show in the strip, not in the text field. |
+| Restart | The keyboard sometimes [restarts itself](#when-it-restarts-itself) after the screen turns off. | The next time it opens is slower, and you can no longer undo what you typed before. |
+
+How much memory this saves depends on the phone. We haven't measured it on one yet. If you use the larger next-word model, closing it frees the most: 125 to 325 MB in our test of the models.
+
+### What it does to corrections
+
+The context model reads the whole sentence, so the keyboard makes more mistakes without it. It also changes more words that you typed correctly, names most of all. We tested this on a computer, with simulated typing of 893 English sentences. The next-word line comes from a separate English test.
+
+| | With the context model | In low memory mode |
+|---|---|---|
+| Words left wrong, careful typing | 5.28% | 7.93% |
+| Words left wrong, sloppy typing | 15.87% | 21.20% |
+| Correct words it changed, careful typing | 8 of 4,441 | 19 of 4,441 |
+| New words, such as names, it changed, careful typing | 6 of 102 | 17 of 102 |
+| Next word right on the first guess | 20.65% | 15.85% |
+
+We didn't measure other languages. A language with no context model corrects the same way with the mode on or off.
+
+### When it restarts itself
+
+A keyboard that has run for days can hold more memory than one that has just started. In this mode it restarts itself to give that back, at most once in 24 hours. It does so when the screen turns off, and only if the keyboard has run for at least an hour, has been hidden for at least 10 minutes and has grown well past its fresh size. It saves the words it learned and your clipboard first. Typing undo is the one thing it gives up.
+
+Anything you could lose or miss holds the restart back until another time the screen turns off. The main cases:
+
+- **Work in progress.** An [AI chat](/tools/ai-chat/) that is still answering, isn't saved, or has a message or file you haven't sent. A tool you left open that would still [come back](/tools/overview/#coming-back-to-a-tool), or one with something unfinished in it. Incognito tabs in the [Browser](/tools/browser/) tool, a private copy, or deleted clips you can still bring back.
+- **Something running.** A download, a file transfer, a dictation, a ringing alarm, a plugin or any other network request. A linked [KDE Connect](/tools/kde-connect/) device counts too, and so does a floating tool on the screen.
+- **A screen of the app.** The settings app holds the restart back while it is open, for an hour after you leave it, and for as long as it stays in Recents. Swipe it away there once you're done.
+- **How you use the keyboard.** A hardware keyboard, one of the keyboard's accessibility services, or a keyboard that is [kept on screen](/typing/size-position/#keeping-the-keyboard-on-screen). The keyboard also stays as it is if you used it for a password on the lock screen.
+- **A choice that ends with the keyboard.** A [keyboard mode](/typing/modes/) you picked by hand that lasts until you change apps, Fancy Text that is about to switch back, or a floating button you put away for a while.
+
+If a restart gave little memory back, the next one waits a week. If the keyboard took more than 2 minutes to come back, it stops restarting itself until you turn the mode off and on or update the app.
+
+### Turning it off
+
+The mode doesn't change your other settings. While it's on, the ones it overrides are greyed out or say so under their name. Hold a greyed-out row to jump to the switch. Turn the mode off and your own choices apply again.
+
+[Settings sync](/privacy/backup/#sync-between-devices) leaves this switch out, so each device keeps its own. Restoring a backup also restores this switch, so check it after moving to a new phone.
+
 ## Options
 
 <SettingsPath path="Tools / Power saving" />
@@ -119,9 +169,9 @@ The **Power saving** group holds the controls above:
 | Low battery is | 20% (5%–50% range) |
 | Off while charging | On |
 
-**Adapt to the phone's load** (on) sits in its own **When the phone is busy** card below it.
+**Adapt to the phone's load** (on) sits in its own **When the phone is busy** card below it, and [Low memory mode](#low-memory-mode) (off) in the **Memory** card after that.
 
-Below it the seventeen switches sit in three cards, shown at the Everything settings depth: **Effects to drop** (Key vibration, Key sounds, Animations, Glide trail, Glass blur, Moving themes, Dark theme), **Typing helpers to drop** (Glide typing, Emoji suggestions, Smart chips, Word suggestions) and **Background work to drop** (Background network, Screenshot watching, On-device models, Media tool pin, Floating button, Loaded models). The key popup and the typing statistics are no longer droppable: the popup is cheap to draw and the counters are a few integer bumps per keystroke, so neither saved anything you could measure.
+Below them the seventeen switches sit in three cards, shown at the Everything settings depth: **Effects to drop** (Key vibration, Key sounds, Animations, Glide trail, Glass blur, Moving themes, Dark theme), **Typing helpers to drop** (Glide typing, Emoji suggestions, Smart chips, Word suggestions) and **Background work to drop** (Background network, Screenshot watching, On-device models, Media tool pin, Floating button, Loaded models). The key popup and the typing statistics are no longer droppable: the popup is cheap to draw and the counters are a few integer bumps per keystroke, so neither saved anything you could measure.
 
 ## Details & edge cases
 

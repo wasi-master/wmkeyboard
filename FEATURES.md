@@ -3671,7 +3671,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Crash screen in its own process — Diagnostic builds only; the crashing process is about to be killed.
   - Diagnostics export `uncommon` — Build, flavour, channel, device, crashes and session log as one shareable text blob.
     - Own logcat included — Reading the app's own entries needs no permission since Android 4.1.
-    - Unexpected stops `RARE` — Android 11's exit records: native crashes with the signal and crashing thread's frames, ANRs with the main thread's, low-memory kills. Memory dumps and abort messages are never read.
+    - Unexpected stops `RARE` — Android 11's exit records: native crashes with the signal and crashing thread's frames, ANRs with the main thread's, low-memory kills. Restarts the keyboard made itself share one line. Memory dumps and abort messages are never read.
     - Clearable from Storage — The "Logs" category clears crash records through DebugLog rather than deleting files.
 
 **Conditions and gating**
@@ -3759,6 +3759,12 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Never registers for ACTION_BATTERY_CHANGED — A null receiver returns the last sticky intent instead.
     - Battery-full counts as charging
   - Toolbar tool and a settings screen `uncommon` — Also bound to hardware-shortcut letter B.
+- **Low memory mode** `RARE` — Experimental, off by default (Tools > Power saving > Memory): a settings view of its own (`underLowMemory`), independent of power saving and its triggers.
+  - No context model and no larger next-word model — Weaker corrections and next words; the rows it overrides are greyed out with a way to the switch.
+  - Models unload 15 seconds after the keyboard hides, and the Browser tool holds one live page
+  - Keyboard-tall window on Android 12 and later — The privacy shade and the trackpad's mouse mode still get the whole screen, unless the user had switched the full-height window off.
+  - Restarts itself at screen off once it has grown, at most once a day — Held back while something could be lost or cut short; waits a week after one that gave under 16 MB back, and stops after one that took over 2 minutes to come back.
+  - Stays on each device in sync — A backup does carry it.
 - **Data saver** `RARE` — The same settings-view trick as power saving, keyed to what the connection costs instead of the battery.
   - Five triggers `uncommon` — Off, metered (default), roaming only, Android's own Data Saver, any of these; plus a manual switch that holds on any connection.
   - Three answers per feature `RARE` — Allow, ask each time, turn off. "Ask" shows the panel a notice with a "Use mobile data" action that grants that one feature for the session.

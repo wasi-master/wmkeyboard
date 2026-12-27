@@ -765,7 +765,7 @@ internal suspend fun deleteLanguageData(
     DivvunSpellerDownloads.delete(filesDir, langId)
     VoikkoDictionaryDownloads.delete(filesDir, langId)
     CjkDictCatalog.forLang(langId).forEach { CjkDictDownloadManager.delete(filesDir, it) }
-    if (langId == PhoneticSchemes.BENGALI.languageId) AvroDictionaryDownloads.delete(filesDir)
+    if (langId == PhoneticSchemes.BENGALI_LANGUAGE) AvroDictionaryDownloads.delete(filesDir)
     if (neural) deleteNeuralPhonetic(context, repository, settings)
     // Nothing kept any more, so nothing for a switched-off entry (#1484) to
     // bring back: the language is gone, not off.
@@ -2733,7 +2733,7 @@ private fun PhoneticStripGroup(
         }
         // Avro's own feature, so on Avro's language: the list is built the
         // way desktop Avro builds it, Bengali suffixes and all.
-        if (langId == PhoneticSchemes.BENGALI.languageId) {
+        if (langId == PhoneticSchemes.BENGALI_LANGUAGE) {
             item(level = SettingLevel.STANDARD) {
                 ChoiceSetting(
                     R.string.languages_phonetic_candidates_title,

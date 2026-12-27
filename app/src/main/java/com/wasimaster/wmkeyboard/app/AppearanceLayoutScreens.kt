@@ -2734,11 +2734,14 @@ internal fun LayoutSizeSettings(
             ) { scope.launch { repository.setHideSystemKeyboardBar(it) } }
         }
         item(level = SettingLevel.ADVANCED) {
+            val lowMemory = lowMemoryShortWindow(settings)
             ToggleSetting(
                 R.string.layout_full_height_window_title,
-                stringResource(R.string.layout_full_height_window_subtitle),
+                lowMemorySubtitle(lowMemory, R.string.layout_full_height_window_subtitle),
                 settings.watch { it.layoutBehavior.fullHeightWindow },
                 info = stringResource(R.string.layout_full_height_window_info),
+                enabled = !lowMemory,
+                disabledReason = lowMemoryReason(),
                 default = SettingsDefaults.layoutBehavior.fullHeightWindow,
             ) { scope.launch { repository.setFullHeightWindow(it) } }
         }

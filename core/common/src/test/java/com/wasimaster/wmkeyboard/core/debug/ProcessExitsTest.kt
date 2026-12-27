@@ -3,6 +3,7 @@ package com.wasimaster.wmkeyboard.core.debug
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 
@@ -106,6 +107,30 @@ class ProcessExitsTest {
             "[FORCE STOP] stop $app due to pkg removed",
             "stop $app due to clear data",
         ).forEach { assertNull(it, ProcessExits.stopName(it)) }
+    }
+
+    @Test
+    fun `an exit the keyboard chose is told by its mark`() {
+        assertEquals("memory", ProcessExits.ownRestartReason(ProcessExits.ownRestart("memory")))
+        assertNull(ProcessExits.ownRestartReason(null))
+        assertNull(ProcessExits.ownRestartReason(ByteArray(0)))
+        assertNull(ProcessExits.ownRestartReason("something else".toByteArray()))
+        // Android refuses a longer one.
+        assertTrue(ProcessExits.ownRestart("memory").size <= 128)
+    }
+
+    @Test
+    fun `the keyboard's own exits are summed up on one line`() {
+        assertNull(ProcessExits.ownRestartLine(emptyList()))
+        val last = DebugLog.timestamp(3_000L)
+        assertEquals(
+            "restarted by the keyboard itself: once (Force restart 1), last at $last",
+            ProcessExits.ownRestartLine(listOf(3_000L to "user")),
+        )
+        assertEquals(
+            "restarted by the keyboard itself: 3 times (Low memory mode 2, AI model on the GPU 1), last at $last",
+            ProcessExits.ownRestartLine(listOf(1_000L to "gpu", 3_000L to "memory", 2_000L to "memory")),
+        )
     }
 
     @Test

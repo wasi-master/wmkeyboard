@@ -28,7 +28,7 @@ To keep the battery manager away from the keyboard:
 2. On a Samsung phone, also open Settings → Battery → Background usage limits (under **Battery and device care** on some versions). Add WM Keyboard to **Never auto sleeping apps**, called **Never sleeping apps** on some versions, and take it out of **Sleeping apps** and **Deep sleeping apps** if it's there.
 3. Select WM Keyboard again with **Switch keyboard**.
 
-If it still happens, open [the Diagnostics screen](#the-diagnostics-screen) right after the switch. Repeated crashes or heavy battery use may be why the phone stopped the app, and crashes show under **Crashes**. On Android 11 and newer, **Unexpected stops** lists force stops too (since 0.6.10), with Android's own note on the cause; newer Android versions can name the app that asked. Send that report with [your bug report](#filing-a-useful-bug-report).
+If it still happens, open [the Diagnostics screen](#the-diagnostics-screen) right after the switch. Repeated crashes or heavy battery use may be why the phone stopped the app, and crashes show under **Crashes**. On Android 11 and newer, **Unexpected stops** lists force stops too (since 0.6.10), with Android's own note on the cause; newer Android versions can name the app that asked. The line about the keyboard restarting itself is not a fault. Send that report with [your bug report](#filing-a-useful-bug-report).
 
 ## A language's suggestions look empty
 
@@ -109,7 +109,7 @@ The keyboard and the settings app run in one process, so the number Android show
 - **Vocabulary packs**, a little, if you've downloaded any. The nudges only need a small index of which words to watch for. The cards themselves (definitions, examples, translations) are read from the pack when you open one and let go once the keyboard is closed.
 - **On-device models**: the AI tool, Whisper and on-device translation. They load when you use them and are let go as soon as Android asks for memory back.
 
-[Power saving mode](/typing/power-saving/) turns off more of it in one switch. If the number still looks far too high for what you use, [file a bug](#filing-a-useful-bug-report) with a diagnostics report attached.
+[Power saving mode](/typing/power-saving/) turns off more of it in one switch. [Low memory mode](/typing/power-saving/#low-memory-mode) goes further on a phone that keeps running short, but it corrects your typing less well. If the number still looks far too high for what you use, [file a bug](#filing-a-useful-bug-report) with a diagnostics report attached.
 
 ## A permission prompt stopped appearing
 

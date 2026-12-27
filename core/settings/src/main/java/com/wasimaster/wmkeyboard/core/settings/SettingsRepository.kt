@@ -216,6 +216,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -8399,8 +8400,8 @@ fun VoiceBarSettings.interactiveTyping(): Boolean =
  * (#1610), in milliseconds; [Long.MAX_VALUE] for no limit. [idleMs] is the
  * wait every other model gets, shortened already by power saving or by a phone
  * short of memory. The default is that wait. A longer one the user picked is
- * kept on any phone, but not while power saving unloads models early
- * ([savingModels]), and it never ends before [idleMs].
+ * kept on any phone, but not while power saving or low memory mode unloads
+ * models early ([savingModels]), and it never ends before [idleMs].
  */
 fun VoiceBarSettings.modelKeepMs(idleMs: Long, savingModels: Boolean): Long = when {
     savingModels || modelKeepMinutes == VoiceBarSettings.MODEL_KEEP_DEFAULT -> idleMs
@@ -14461,6 +14462,9 @@ class SettingsRepository(private val context: Context) {
 
         private val unlockWatched = java.util.concurrent.atomic.AtomicBoolean(false)
 
+        /** Ends [sharedSettings], which outlives the test that started it. */
+        fun resetSharedSettingsForTest() = SharedSettings.reset()
+
         /**
          * Listens once per process for [android.content.Intent.ACTION_USER_UNLOCKED],
          * then asks the platform again in case the unlock landed before the
@@ -15240,6 +15244,8 @@ class SettingsRepository(private val context: Context) {
             booleanPreferencesKey("power_saving_drop_suggestions")
         private val PS_ADAPT_TO_LOAD =
             booleanPreferencesKey("power_saving_adapt_to_load")
+        private val PS_LOW_MEMORY =
+            booleanPreferencesKey("power_saving_low_memory")
         private val DS_MANUAL = booleanPreferencesKey("data_saver_manual")
         private val DS_TRIGGER = stringPreferencesKey("data_saver_trigger")
         private val DS_LINK_PREVIEWS = stringPreferencesKey("data_saver_link_previews")
@@ -16688,7 +16694,7 @@ class SettingsRepository(private val context: Context) {
     private val storedDefaults get() = SettingsDefaults
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    val settings: Flow<KeyboardSettings> = unlocked
+    private val live: Flow<LiveSettings> = unlocked
         .flatMapLatest { isUnlocked ->
             // The duplicate filter sits INSIDE each branch, deliberately.
             // DataStore re-emits after every successful write whether or not
@@ -16715,8 +16721,9 @@ class SettingsRepository(private val context: Context) {
                     // itself has its own.
                     .flowOn(Dispatchers.IO)
                     .distinctUntilChanged()
+                    .map { StoredSnapshot(it, unlocked = true) }
             } else {
-                locked.snapshots().distinctUntilChanged()
+                locked.snapshots().distinctUntilChanged().map { StoredSnapshot(it, unlocked = false) }
             }
         }
         // Run the mapping off the main thread. The IME collects on
@@ -16737,7 +16744,7 @@ class SettingsRepository(private val context: Context) {
         //
         // The Keyman layout pack arriving changes what an enabled layout resolves
         // to with nothing written to the store, so it has to map again by itself.
-        .combine(KeymanLayoutPack.revision) { preferences, _ -> preferences }
+        .combine(KeymanLayoutPack.revision) { snapshot, _ -> snapshot }
         // Only the newest snapshot is worth mapping. A large store takes long
         // enough to map (all its themes are decoded again when one changes)
         // that a slider's drag left a queue of older ones, and each was mapped
@@ -16746,32 +16753,60 @@ class SettingsRepository(private val context: Context) {
         .conflate()
         .map {
             AssetLayouts.load(context.assets)
-            mapPreferences(it)
+            LiveSettings(mapPreferences(it.preferences), it.unlocked)
         }
         // Every reader of settings also brings the service addresses up to date,
         // so a download manager deep in a feature module reads the address the
         // user set without being handed the settings. See [ServiceEndpoints].
-        .onEach {
-            ServiceEndpoints.update(it.selfHosted.endpoints, it.selfHosted.repos)
-            DataMirror.proxy = it.selfHosted.downloadMirror.trim().takeIf(DataMirror::isUsableProxy)
+        .onEach { read ->
+            val now = read.settings
+            ServiceEndpoints.update(now.selfHosted.endpoints, now.selfHosted.repos)
+            DataMirror.proxy = now.selfHosted.downloadMirror.trim().takeIf(DataMirror::isUsableProxy)
             // Same reasoning for the network log's switch: whoever reads
             // settings keeps the log's idea of "on" current.
-            NetLog.enabled = it.networkLog.keep
-            DataSaverDownloadGate.settings = it.dataSaver
-            IntegrityChecks.enabled = it.verifyChecksums
+            NetLog.enabled = now.networkLog.keep
+            DataSaverDownloadGate.settings = now.dataSaver
+            IntegrityChecks.enabled = now.verifyChecksums
         }
         .flowOn(Dispatchers.Default)
+
+    /**
+     * The settings, read and mapped for each collector on its own, so `first()`
+     * right after a write always holds that write. What lives as long as the
+     * process reads [sharedSettings] instead.
+     */
+    val settings: Flow<KeyboardSettings> = live.map { it.settings }
+
+    /**
+     * [settings], mapped once for everything in the process that follows them
+     * for good: the watchers `Application.onCreate` starts, and the keyboard.
+     *
+     * It starts with the last value mapped, which right after a write can still
+     * be the one before it, so a caller that needs its own write back reads
+     * [settings]. Never the lock screen's copy once the phone is unlocked: a
+     * keyboard created just after the unlock would take its defaults for the
+     * user's and prune the clipboard history by them.
+     */
+    val sharedSettings: Flow<KeyboardSettings>
+        get() = sharedLive.map { it.settings }
+
+    /** [sharedSettings], each with whether it is the user's own or the lock screen's copy. */
+    val sharedLive: Flow<LiveSettings>
+        get() = SharedSettings.flow {
+            val app = context.applicationContext ?: context
+            (if (app === context) this else SettingsRepository(app)).live
+        }
+            .filter { it.unlocked || !processUnlocked.value }
 
     /**
      * Called when the platform broadcasts that credential-encrypted storage has
      * become readable ([android.content.Intent.ACTION_USER_UNLOCKED]). Flips
      * every read and write back to the real store and re-emits [settings] from
      * it, discarding whatever the locked session wrote to the mirror. Flips
-     * every other repository in the process too.
+     * every other repository in the process too. False when something else had
+     * flipped them already: then nothing is emitted for this call.
      */
-    fun onUserUnlocked() {
-        unlocked.value = true
-    }
+    fun onUserUnlocked(): Boolean = unlocked.compareAndSet(expect = false, update = true)
 
     /**
      * Every write goes through here so that exactly one place knows which store
@@ -16820,6 +16855,19 @@ class SettingsRepository(private val context: Context) {
             }
         }
         if (changes.isEmpty()) null else history.record(kind, changes, label, undid)
+    }
+
+    /**
+     * What an update left to be put right in the stored settings: safe to run
+     * on every start, and it writes nothing once all of it is settled. One
+     * edit for the lot, since each takes the store's lock and copies the
+     * whole map.
+     */
+    suspend fun settleOnStart() = editPrefs { prefs ->
+        seedNewDefaultModes(prefs)
+        settleSensitiveClipDefault(prefs)
+        migratePluginTiles(prefs)
+        placeCustomButtonTools(prefs)
     }
 
     /**
@@ -19477,6 +19525,8 @@ class SettingsRepository(private val context: Context) {
                 p[PS_DROP_SUGGESTIONS] ?: defaults.powerSaving.dropSuggestions,
             adaptToLoad =
                 p[PS_ADAPT_TO_LOAD] ?: defaults.powerSaving.adaptToLoad,
+            lowMemory =
+                p[PS_LOW_MEMORY] ?: defaults.powerSaving.lowMemory,
         )
 
     private fun readRateSources(p: Preferences, defaults: KeyboardSettings) =
@@ -20148,18 +20198,17 @@ class SettingsRepository(private val context: Context) {
      * grid, and the buttons go. Idempotent: with no such button left it
      * writes nothing. Run on every start, beside [seedNewDefaultModes].
      */
-    suspend fun migratePluginTiles() =
-        editPrefs { prefs ->
-            val buttons = decodeCustomButtons(prefs[CUSTOM_BUTTONS])
-            if (buttons.none { it.kind == CustomButtonKind.PLUGIN }) return@editPrefs
-            val bar = prefs[TOOLBAR_TOOLS]?.let(::decodeToolKeys) ?: DefaultToolbarKeys
-            val order = completedToolOrder(decodeToolKeys(prefs[TOOLBOX_ORDER]))
-            val (nextBar, nextOrder, rest) = migratedPluginTiles(buttons, bar, order)
-            prefs[TOOLBAR_TOOLS] = encodeToolKeys(nextBar)
-            prefs[TOOLBOX_ORDER] = encodeToolKeys(nextOrder)
-            val encoded = encodeCustomButtons(rest)
-            if (encoded == null) prefs.remove(CUSTOM_BUTTONS) else prefs[CUSTOM_BUTTONS] = encoded
-        }
+    private fun migratePluginTiles(prefs: MutablePreferences) {
+        val buttons = decodeCustomButtons(prefs[CUSTOM_BUTTONS])
+        if (buttons.none { it.kind == CustomButtonKind.PLUGIN }) return
+        val bar = prefs[TOOLBAR_TOOLS]?.let(::decodeToolKeys) ?: DefaultToolbarKeys
+        val order = completedToolOrder(decodeToolKeys(prefs[TOOLBOX_ORDER]))
+        val (nextBar, nextOrder, rest) = migratedPluginTiles(buttons, bar, order)
+        prefs[TOOLBAR_TOOLS] = encodeToolKeys(nextBar)
+        prefs[TOOLBOX_ORDER] = encodeToolKeys(nextOrder)
+        val encoded = encodeCustomButtons(rest)
+        if (encoded == null) prefs.remove(CUSTOM_BUTTONS) else prefs[CUSTOM_BUTTONS] = encoded
+    }
 
     /**
      * Rewrites the toolbox folders (#709) through [edit], applied to what is
@@ -20233,8 +20282,8 @@ class SettingsRepository(private val context: Context) {
      * Idempotent: with everything placed it writes nothing. Run on every
      * start, beside [migratePluginTiles].
      */
-    suspend fun placeCustomButtonTools() =
-        editPrefs { prefs -> placeCustomButtonToolsIn(prefs, decodeCustomButtons(prefs[CUSTOM_BUTTONS])) }
+    private fun placeCustomButtonTools(prefs: MutablePreferences) =
+        placeCustomButtonToolsIn(prefs, decodeCustomButtons(prefs[CUSTOM_BUTTONS]))
 
     /** Whether custom button [id] is pinned to the toolbar, by the global bar. */
     fun customButtonOnToolbar(settings: KeyboardSettings, id: String): Boolean =
@@ -21915,14 +21964,13 @@ class SettingsRepository(private val context: Context) {
      * install reaches this before its onboarding is done, settles it, and
      * keeps the new default.
      */
-    suspend fun settleSensitiveClipDefault() =
-        editPrefs { prefs ->
-            if (prefs[SENSITIVE_DEFAULT_SETTLED] == true) return@editPrefs
-            prefs[SENSITIVE_DEFAULT_SETTLED] = true
-            if (prefs[CLIPBOARD_SENSITIVE_HANDLING] == null && prefs[ONBOARDING_DONE] == true) {
-                prefs[CLIPBOARD_SENSITIVE_HANDLING] = SensitiveClipHandling.KEEP.name
-            }
+    private fun settleSensitiveClipDefault(prefs: MutablePreferences) {
+        if (prefs[SENSITIVE_DEFAULT_SETTLED] == true) return
+        prefs[SENSITIVE_DEFAULT_SETTLED] = true
+        if (prefs[CLIPBOARD_SENSITIVE_HANDLING] == null && prefs[ONBOARDING_DONE] == true) {
+            prefs[CLIPBOARD_SENSITIVE_HANDLING] = SensitiveClipHandling.KEEP.name
         }
+    }
 
     suspend fun setIncognitoPausesLearning(value: Boolean) =
         editPrefs { it[INCOGNITO_PAUSES_LEARNING] = value }
@@ -29041,6 +29089,9 @@ class SettingsRepository(private val context: Context) {
     suspend fun setPowerSavingAdaptToLoad(value: Boolean) =
         editPrefs { it[PS_ADAPT_TO_LOAD] = value }
 
+    suspend fun setPowerSavingLowMemory(value: Boolean) =
+        editPrefs { it[PS_LOW_MEMORY] = value }
+
     // ---- data saving ----
 
     suspend fun setDataSaverManual(value: Boolean) =
@@ -31324,13 +31375,12 @@ class SettingsRepository(private val context: Context) {
     suspend fun setWikiSource(value: WikiSource) =
         editPrefs { it[WIKI_SOURCE] = value.name }
 
-    /** Pushes one symbol to the front of the recents row (capped, deduped). */
-    suspend fun addSymbolRecent(symbol: String) =
+    /** Pushes [picked], newest first, to the front of the recents row ([withSymbolRecents]). */
+    suspend fun addSymbolRecents(picked: List<String>) =
         editPrefs { prefs ->
             val current = prefs[SYMBOL_RECENTS]?.split('\t')?.filter { it.isNotEmpty() }
                 .orEmpty()
-            prefs[SYMBOL_RECENTS] =
-                (listOf(symbol) + current.filter { it != symbol }).take(24).joinToString("\t")
+            prefs[SYMBOL_RECENTS] = withSymbolRecents(picked, current).joinToString("\t")
         }
 
     /** Replaces a symbols category's contents, or goes back to the built-in ones when [symbols] is blank. */
@@ -31570,36 +31620,35 @@ class SettingsRepository(private val context: Context) {
      * list, and a mode edited later with the switch off would otherwise
      * stand in for an old install and turn the feature on.
      */
-    suspend fun seedNewDefaultModes() =
-        editPrefs { prefs ->
-            if (prefs[MODES_ENABLED] == null) prefs[MODES_ENABLED] = prefs[KEYBOARD_MODES] != null
-            val seeded = prefs[MODE_SEED_VERSION] ?: 0
-            if (seeded >= CurrentModeSeedVersion) return@editPrefs
-            prefs[MODE_SEED_VERSION] = CurrentModeSeedVersion
-            // No stored list at all: the read path already falls back to the
-            // full defaults, so there is nothing to top up.
-            var stored = prefs[KEYBOARD_MODES]?.let { KeyboardModeCodec.decodeList(it) }
-                ?: return@editPrefs
-            if (seeded < 2) {
-                val have = stored.map { it.id }.toSet()
-                stored = stored + DefaultKeyboardModes.filter {
-                    it.id !in have && it.id in ModesAddedInSeedVersion2
-                }
+    private fun seedNewDefaultModes(prefs: MutablePreferences) {
+        if (prefs[MODES_ENABLED] == null) prefs[MODES_ENABLED] = prefs[KEYBOARD_MODES] != null
+        val seeded = prefs[MODE_SEED_VERSION] ?: 0
+        if (seeded >= CurrentModeSeedVersion) return
+        prefs[MODE_SEED_VERSION] = CurrentModeSeedVersion
+        // No stored list at all: the read path already falls back to the
+        // full defaults, so there is nothing to top up.
+        var stored = prefs[KEYBOARD_MODES]?.let { KeyboardModeCodec.decodeList(it) }
+            ?: return
+        if (seeded < 2) {
+            val have = stored.map { it.id }.toSet()
+            stored = stored + DefaultKeyboardModes.filter {
+                it.id !in have && it.id in ModesAddedInSeedVersion2
             }
-            // Version 2 runs first so a chat mode it just added already
-            // carries the version-3 apps — the bound-set check in the
-            // top-up then leaves it alone.
-            if (seeded < 3) {
-                stored = topUpModeApps(stored, ModeAppsAddedInSeedVersion3)
-                stored = topUpModeFields(stored, ModeFieldsAddedInSeedVersion3)
-            }
-            if (seeded < 4) {
-                stored = stored.map {
-                    if (it.id in ModesNumberRowInSeedVersion4 && it.numberRow == null) it.copy(numberRow = true) else it
-                }
-            }
-            prefs[KEYBOARD_MODES] = KeyboardModeCodec.encodeList(stored)
         }
+        // Version 2 runs first so a chat mode it just added already
+        // carries the version-3 apps — the bound-set check in the
+        // top-up then leaves it alone.
+        if (seeded < 3) {
+            stored = topUpModeApps(stored, ModeAppsAddedInSeedVersion3)
+            stored = topUpModeFields(stored, ModeFieldsAddedInSeedVersion3)
+        }
+        if (seeded < 4) {
+            stored = stored.map {
+                if (it.id in ModesNumberRowInSeedVersion4 && it.numberRow == null) it.copy(numberRow = true) else it
+            }
+        }
+        prefs[KEYBOARD_MODES] = KeyboardModeCodec.encodeList(stored)
+    }
 
     /** Adds the mode or replaces the stored mode with the same id. */
     suspend fun upsertKeyboardMode(mode: KeyboardMode) =

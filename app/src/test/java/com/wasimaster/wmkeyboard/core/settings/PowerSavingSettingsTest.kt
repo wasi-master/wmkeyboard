@@ -64,6 +64,29 @@ class PowerSavingSettingsTest {
         )
     }
 
+    /** The keyboard leaves the battery unread wherever [PowerSavingSettings.readsBattery] says no. */
+    @Test
+    fun `a battery nobody reads could not have changed the answer`() {
+        for (trigger in PowerSavingTrigger.entries) {
+            for (offWhileCharging in listOf(true, false)) {
+                for (manual in listOf(true, false)) {
+                    val config = PowerSavingSettings(manual = manual, trigger = trigger, offWhileCharging = offWhileCharging)
+                    if (config.readsBattery) continue
+                    for (systemSaver in listOf(true, false)) {
+                        val unread = config.appliesTo(DevicePowerState(systemSaver = systemSaver))
+                        for (percent in listOf(1, 12, 90)) {
+                            for (charging in listOf(true, false)) {
+                                assertEquals("$config", unread, config.appliesTo(DevicePowerState(percent, charging, systemSaver)))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assertFalse(PowerSavingSettings().readsBattery)
+        assertTrue(PowerSavingSettings(trigger = PowerSavingTrigger.LOW_BATTERY).readsBattery)
+    }
+
     @Test
     fun `the defaults drop something`() {
         assertTrue(PowerSavingSettings().dropsAnything)
@@ -260,6 +283,53 @@ class PowerSavingSettingsTest {
         assertEquals(SAVING_IDLE_RELEASE_MS, opted.idleReleaseMs(saving = true, normalMs = normal))
         assertEquals("not saving: the usual wait", normal, opted.idleReleaseMs(saving = false, normalMs = normal))
         assertEquals("never longer than the usual wait", 5_000L, opted.idleReleaseMs(saving = true, normalMs = 5_000L))
+    }
+
+    @Test
+    fun `low memory mode is off by default and nothing but its switch turns it on`() {
+        assertFalse(PowerSavingSettings().lowMemory)
+        assertFalse(KeyboardSettings().powerSaving.lowMemory)
+        for (preset in PowerSavingPreset.entries) {
+            assertFalse("$preset", PowerSavingSettings().withPreset(preset).lowMemory)
+            assertTrue("$preset", PowerSavingSettings(lowMemory = true).withPreset(preset).lowMemory)
+        }
+        val on = PowerSavingSettings(lowMemory = true)
+        assertEquals("the bundle still reads", PowerSavingSettings().preset, on.preset)
+        for (state in listOf(full, low, low.copy(systemSaver = true))) {
+            assertFalse("it does not start power saving", on.appliesTo(state))
+            for (trigger in PowerSavingTrigger.entries) {
+                val armed = PowerSavingSettings(trigger = trigger)
+                assertEquals(armed.appliesTo(state), armed.copy(lowMemory = true).appliesTo(state))
+            }
+        }
+    }
+
+    @Test
+    fun `low memory mode is not a drop`() {
+        val nothing = PowerSavingSettings(
+            dropHaptics = false, dropKeySound = false, dropAnimations = false,
+            dropGlideTrail = false, dropOctopus = false, dropGlassBlur = false,
+            dropBackgroundNetwork = false, dropScreenshotWatch = false,
+            dropOnDeviceModels = false, dropMediaPin = false, dropMovingThemes = false,
+        )
+        assertFalse(nothing.dropsAnything)
+        assertFalse(nothing.copy(lowMemory = true).dropsAnything)
+    }
+
+    @Test
+    fun `low memory mode lets go of models early with power saving off`() {
+        val normal = 120_000L
+        val on = PowerSavingSettings(lowMemory = true)
+        for (saving in listOf(true, false)) {
+            assertTrue(on.unloadsModelsEarly(saving))
+            assertEquals(SAVING_IDLE_RELEASE_MS, on.idleReleaseMs(saving, normalMs = normal))
+            assertEquals("never longer than the usual wait", 5_000L, on.idleReleaseMs(saving, normalMs = 5_000L))
+        }
+        assertFalse(PowerSavingSettings().unloadsModelsEarly(saving = true))
+        assertFalse(PowerSavingSettings().unloadsModelsEarly(saving = false))
+        val warm = PowerSavingSettings(dropWarmModels = true)
+        assertTrue(warm.unloadsModelsEarly(saving = true))
+        assertFalse("the drop waits for power saving", warm.unloadsModelsEarly(saving = false))
     }
 
     @Test

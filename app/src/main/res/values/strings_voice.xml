@@ -86,6 +86,8 @@
     <!-- #1610: how long the voice models stay in memory once the keyboard hides. -->
     <string name="voice_model_keep_title">Keep voice models loaded</string>
     <string name="voice_model_keep_subtitle">How long after the keyboard hides the model stays in memory</string>
+    <!-- In place of voice_model_keep_subtitle while Low memory mode is on. -->
+    <string name="voice_model_keep_low_memory">Low memory mode unloads the model after 15 seconds, whatever you select here</string>
     <string name="voice_model_keep_info">The first dictation after a while waits for its model to load, which takes longest with the biggest models. Pick a longer time and the model stays in memory, ready, after the keyboard hides. It holds as much memory as the model\'s size, or a bit more, for that long.\n\n2 minutes is the default, and the wait every other model gets. A phone with little memory unloads sooner at that choice. Until memory is needed has no time limit: the model stays until Android runs short of memory or ends the keyboard, as it can do at any time. Running short of memory ends the longer waits early too, checked about once a minute while the keyboard is hidden.\n\nWhile power saving is on with its Loaded models switch on, models still unload after 15 seconds. The Resources screen in About shows what is loaded and unloads it by hand. Phone\'s recognizer, transcription servers and Gemini load nothing here, and the Whistle model always stays loaded.</string>
     <string name="voice_model_keep_until_needed">Until memory is needed</string>
     <plurals name="voice_model_keep_minutes">

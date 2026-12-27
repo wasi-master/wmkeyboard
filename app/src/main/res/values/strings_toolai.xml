@@ -194,6 +194,8 @@
     <string name="toolai_strip_suggest_info">The app never asks in a password field, in a field that turns off suggestions, or in incognito. Each pause after a word is one request, and a new key press cancels it. Tap the suggestion to insert it, or swipe along it to insert one word at a time. Hold it to hide AI suggestions until you go to a different field.</string>
     <string name="toolai_strip_suggest_display_title">Show suggestions</string>
     <string name="toolai_strip_suggest_display_subtitle">Faded in the text field after the cursor, in the suggestion strip, or both</string>
+    <!-- In place of toolai_strip_suggest_display_subtitle while Low memory mode is on. -->
+    <string name="toolai_strip_suggest_display_low_memory">Low memory mode shows them in the suggestion strip only</string>
     <string name="toolai_strip_suggest_display_inline">In the text field</string>
     <string name="toolai_strip_suggest_display_strip">In the suggestion strip</string>
     <string name="toolai_strip_suggest_display_both">Both</string>

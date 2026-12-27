@@ -107,6 +107,22 @@ class SettingsAssistantTest {
     }
 
     @Test
+    fun `a setting that low memory mode overrides is said to be out of use`() {
+        val row = SettingsSearchEntry(
+            title = "Context model", subtitle = "Reads the sentence", screenPath = listOf("Typing"),
+            route = "typing", titleRes = R.string.typing_neural_context_title,
+        )
+        val note = "not in use while Low memory mode"
+        assertFalse(note in tools.describe(listOf(row)))
+        assertFalse(note in call(AssistantTools.GET, """{"name":"neural_context"}""").content)
+
+        settings = settings.copy(powerSaving = settings.powerSaving.copy(lowMemory = true))
+        assertTrue(note in tools.describe(listOf(row)))
+        assertTrue(note in call(AssistantTools.GET, """{"name":"neural_context"}""").content)
+        assertFalse("a setting the mode leaves alone", note in tools.describe(index))
+    }
+
+    @Test
     fun `a cloud row answers before a downloaded model unless one is picked`() {
         val local = AiChatController.ModelChoice(AiProvider.ON_DEVICE, "gemma", rowKey = "on_device")
         val cloud = AiChatController.ModelChoice(AiProvider.OPENAI, rowKey = "openai")

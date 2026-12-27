@@ -53,11 +53,14 @@ internal fun LargeNextWordsToggle(repository: SettingsRepository, settings: Live
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val ask = remember { DownloadAsk() }
+    val lowMemory = settings.watch { it.powerSaving.lowMemory }
     ToggleSetting(
         R.string.typing_large_next_words_title,
-        stringResource(R.string.typing_large_next_words_subtitle),
+        lowMemorySubtitle(lowMemory, R.string.typing_large_next_words_subtitle),
         settings.watch { it.suggestionStrip.largeNextWords },
         info = stringResource(R.string.typing_large_next_words_info),
+        enabled = !lowMemory,
+        disabledReason = lowMemoryReason(),
         default = SettingsDefaults.suggestionStrip.largeNextWords,
     ) { on ->
         scope.launch { repository.setLargeNextWords(on) }

@@ -23,8 +23,23 @@ import java.io.InputStream
  * Only where the code was is read out of a trace. A native crash record also
  * holds pieces of memory, the log and an abort message, and any of those can
  * hold text the user typed, so none of them is ever read.
+ *
+ * The keyboard also ends its own process now and then, by choice. Those exits
+ * carry a mark ([ownRestart]) and are summed up on one line, so that they do
+ * not take the place of the exits this list is for. Android keeps only the
+ * last 16 exits of an app, ours among them.
  */
 object ProcessExits {
+
+    /** In front of the reason, in the mark on a process the app ended itself. */
+    private const val OWN_RESTART = "wmk-restart:"
+
+    /** The reasons as the Diagnostics screen words them. A bare "memory" read like Android's own low memory stops. */
+    private val OWN_REASONS = mapOf(
+        "user" to "Force restart",
+        "gpu" to "AI model on the GPU",
+        "memory" to "Low memory mode",
+    )
 
     /** Exits listed, newest first. */
     private const val MAX_EXITS = 10
@@ -49,11 +64,15 @@ object ProcessExits {
     @RequiresApi(Build.VERSION_CODES.R)
     private fun read(context: Context): String {
         val manager = context.getSystemService(ActivityManager::class.java) ?: return ""
-        val exits = manager.getHistoricalProcessExitReasons(context.packageName, 0, MAX_READ)
+        val (own, others) = manager.getHistoricalProcessExitReasons(context.packageName, 0, MAX_READ)
+            .map { it to ownRestartReason(it.processStateSummary) }
+            .partition { (_, reason) -> reason != null }
+        val exits = others.map { (exit, _) -> exit }
             .mapNotNull { exit -> nameOf(exit.reason, exit.description)?.let { it to exit } }
             .take(MAX_EXITS)
         var traces = 0
         return buildString {
+            ownRestartLine(own.mapNotNull { (exit, reason) -> reason?.let { exit.timestamp to it } })?.let(::appendLine)
             for ((reason, exit) in exits) {
                 append("${DebugLog.timestamp(exit.timestamp)}  $reason, ${exit.processName}")
                 append(", status ${exit.status}, importance ${exit.importance}")
@@ -66,6 +85,27 @@ object ProcessExits {
                 lines.forEach { appendLine("  $it") }
             }
         }
+    }
+
+    /** The mark for a process that is about to end itself for [reason], for `setProcessStateSummary`. */
+    fun ownRestart(reason: String): ByteArray = "$OWN_RESTART$reason".encodeToByteArray()
+
+    /** The reason in [summary] when it is the mark of [ownRestart], or null. */
+    internal fun ownRestartReason(summary: ByteArray?): String? =
+        summary?.decodeToString()?.takeIf { it.startsWith(OWN_RESTART) }?.removePrefix(OWN_RESTART)
+
+    /**
+     * The one line for [exits], each a time and a reason: "restarted by the
+     * keyboard itself: 3 times (Low memory mode 2, AI model on the GPU 1),
+     * last at ...". Null for none.
+     */
+    internal fun ownRestartLine(exits: List<Pair<Long, String>>): String? {
+        val last = exits.maxOfOrNull { (time, _) -> time } ?: return null
+        val times = if (exits.size == 1) "once" else "${exits.size} times"
+        val reasons = exits.groupingBy { (_, reason) -> reason }.eachCount().entries
+            .sortedByDescending { it.value }
+            .joinToString { (reason, count) -> "${OWN_REASONS[reason] ?: reason} $count" }
+        return "restarted by the keyboard itself: $times ($reasons), last at ${DebugLog.timestamp(last)}"
     }
 
     /**

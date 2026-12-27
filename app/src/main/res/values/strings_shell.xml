@@ -92,7 +92,7 @@
 
     <!-- Debug log screen: the Unexpected stops group. -->
     <string name="shell_debug_log_exits_title">Unexpected stops</string>
-    <string name="shell_debug_log_exits_body">This is Android\'s own record of when it closed the app: a crash in a native library, the app not responding, low memory, or a force stop. It shows where in the code the app was, never what you typed. Hold the text to copy it with the version and device lines.</string>
+    <string name="shell_debug_log_exits_body">This is Android\'s own record of when it closed the app: a crash in a native library, the app not responding, low memory, or a force stop. The first line can count the times that the keyboard restarted itself on purpose, which are not faults. The list shows where in the code the app was, never what you typed. Hold the text to copy it with the version and device lines.</string>
 
     <!-- Debug log screen: the App log group. -->
     <string name="shell_debug_log_app_log_title">App log</string>
