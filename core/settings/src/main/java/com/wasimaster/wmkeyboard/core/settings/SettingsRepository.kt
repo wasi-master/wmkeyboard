@@ -14667,6 +14667,39 @@ class SettingsRepository(private val context: Context) {
         private val FONT_AXES = stringPreferencesKey("font_axes")
 
         /**
+         * Takes out of [prefs] every value the resize tool sets on [variant].
+         *
+         * `-=`, not `remove`: `remove` is declared to return the old value, and
+         * as the last call in both branches of an `if` that ends a lambda, a
+         * height that was never set came back null and was unboxed as an Int,
+         * which took the keyboard down as Reset was pressed.
+         */
+        internal fun clearResizeValues(prefs: MutablePreferences, variant: ScreenVariant) {
+            val keys: List<Preferences.Key<*>> = if (variant.isOverride) {
+                listOf(
+                    keyHeightKey(variant),
+                    numberRowHeightKey(variant),
+                    bottomPaddingKey(variant),
+                    sidePadLeftScaleKey(variant),
+                    sidePadRightScaleKey(variant),
+                    fullWidthBarsKey(variant),
+                    variantToolbarHeightKey(variant),
+                )
+            } else {
+                listOf(
+                    KEY_HEIGHT,
+                    NUMBER_ROW_HEIGHT,
+                    BOTTOM_PADDING,
+                    SIDE_PAD_LEFT_SCALE,
+                    SIDE_PAD_RIGHT_SCALE,
+                    FULL_WIDTH_BARS,
+                    TOOLBAR_HEIGHT,
+                )
+            }
+            keys.forEach { prefs -= it }
+        }
+
+        /**
          * Bengali's own font keys, from when it was the one script with a picker
          * of its own. It now rides [SCRIPT_FONT_IDS] like every other script, so
          * these are read once to carry an existing choice across and never
@@ -24162,23 +24195,7 @@ class SettingsRepository(private val context: Context) {
         layoutId: String? = null,
     ) = editPrefs { prefs ->
         if (!variant.isOverride) clearHeldSizes(prefs, themeId, layoutId)
-        if (variant.isOverride) {
-            prefs.remove(keyHeightKey(variant))
-            prefs.remove(numberRowHeightKey(variant))
-            prefs.remove(bottomPaddingKey(variant))
-            prefs.remove(sidePadLeftScaleKey(variant))
-            prefs.remove(sidePadRightScaleKey(variant))
-            prefs.remove(fullWidthBarsKey(variant))
-            prefs.remove(variantToolbarHeightKey(variant))
-        } else {
-            prefs.remove(KEY_HEIGHT)
-            prefs.remove(NUMBER_ROW_HEIGHT)
-            prefs.remove(BOTTOM_PADDING)
-            prefs.remove(SIDE_PAD_LEFT_SCALE)
-            prefs.remove(SIDE_PAD_RIGHT_SCALE)
-            prefs.remove(FULL_WIDTH_BARS)
-            prefs.remove(TOOLBAR_HEIGHT)
-        }
+        clearResizeValues(prefs, variant)
     }
 
     /**
