@@ -110,6 +110,20 @@ class AiHistoryStoreTest {
     }
 
     @Test
+    fun `a commit through a second copy keeps the other records`() {
+        // The keyboard opens the store anew for each write and keeps none.
+        val file = file()
+        AiHistoryStore(file).apply { add(entry(input = "one")); save() }
+        val id = AiHistoryStore(file).run { add(entry(input = "two")).id.also { save() } }
+        AiHistoryStore(file).apply { markCommitted(id, AiHistoryEntry.COMMITTED_INSERT); save() }
+
+        assertEquals(
+            listOf("two" to AiHistoryEntry.COMMITTED_INSERT, "one" to AiHistoryEntry.COMMITTED_NONE),
+            AiHistoryStore(file).items().map { it.input to it.committed },
+        )
+    }
+
+    @Test
     fun `reload after the file is deleted elsewhere gives nothing`() {
         // What the keyboard sees after the settings app deleted the history:
         // it must come back empty rather than re-saving what it still held.

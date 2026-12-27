@@ -272,11 +272,12 @@ private fun IdleFace(ui: SpeedTestUi, onAction: (SpeedTestAction) -> Unit, ringe
     val animate = kb.motion.any
     val source = remember { MutableInteractionSource() }
     // A slow breath around the ring while it waits: the tool is alive, not asleep.
+    // Read in the draw, so the face is not composed again for each frame.
     val breath = if (animate) {
         rememberInfiniteTransition(label = "speed-breath")
-            .animateFloat(0f, 1f, infiniteRepeatable(tween(BREATH_MS, easing = LinearEasing), RepeatMode.Reverse), label = "speed-breath-phase").value
+            .animateFloat(0f, 1f, infiniteRepeatable(tween(BREATH_MS, easing = LinearEasing), RepeatMode.Reverse), label = "speed-breath-phase")
     } else {
-        0.5f
+        null
     }
     val halo = kb.accent
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -285,8 +286,9 @@ private fun IdleFace(ui: SpeedTestUi, onAction: (SpeedTestAction) -> Unit, ringe
             Modifier
                 .size(ring + 30.dp)
                 .drawBehind {
-                    val r = size.minDimension / 2f * (0.93f + 0.07f * breath)
-                    drawCircle(halo.copy(alpha = 0.12f + 0.18f * breath), r, style = Stroke(1.dp.toPx()))
+                    val b = breath?.value ?: 0.5f
+                    val r = size.minDimension / 2f * (0.93f + 0.07f * b)
+                    drawCircle(halo.copy(alpha = 0.12f + 0.18f * b), r, style = Stroke(1.dp.toPx()))
                 },
             contentAlignment = Alignment.Center,
         ) {

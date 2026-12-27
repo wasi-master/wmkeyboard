@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -307,15 +308,19 @@ private fun RecognizingBody(phase: MusicPhase.Recognizing, reduceMotion: Boolean
 @Composable
 private fun ListenButton(level: Float, listening: Boolean, reduceMotion: Boolean, description: String, onClick: () -> Unit) {
     val kb = LocalKbTheme.current
-    val breath = rememberInfiniteTransition(label = "musicBreath")
-    val pulse by breath.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(BREATH_MS, easing = LinearEasing), RepeatMode.Reverse),
-        label = "pulse",
-    )
-    val ringScale by animateFloatAsState(
-        targetValue = if (reduceMotion) 1f else if (listening) 1.08f + level * RING_LEVEL else 1f + pulse * RING_BREATH,
+    // Only when it is drawn: a transition that runs asks for a frame each time.
+    val pulse = if (!reduceMotion && !listening) {
+        rememberInfiniteTransition(label = "musicBreath").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(BREATH_MS, easing = LinearEasing), RepeatMode.Reverse),
+            label = "pulse",
+        )
+    } else {
+        null
+    }
+    val swell = animateFloatAsState(
+        targetValue = if (listening && !reduceMotion) 1.08f + level * RING_LEVEL else 1f,
         animationSpec = tween(RING_MS),
         label = "ring",
     )
@@ -323,7 +328,12 @@ private fun ListenButton(level: Float, listening: Boolean, reduceMotion: Boolean
         Box(
             Modifier
                 .size(RING_DP.dp)
-                .scale(ringScale)
+                .graphicsLayer {
+                    // Read in the layer, so the button is not composed again for each frame.
+                    val ringScale = swell.value + (pulse?.value ?: 0f) * RING_BREATH
+                    scaleX = ringScale
+                    scaleY = ringScale
+                }
                 .clip(CircleShape)
                 .background(kb.accent.copy(alpha = if (listening) 0.22f else 0.12f)),
         )

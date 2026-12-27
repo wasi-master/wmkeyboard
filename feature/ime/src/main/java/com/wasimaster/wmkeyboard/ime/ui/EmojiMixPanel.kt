@@ -822,9 +822,9 @@ private fun PickFirstNotice(motion: Boolean) {
             targetValue = 1f,
             animationSpec = infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse),
             label = "pickFirstDrift",
-        ).value
+        )
     } else {
-        0.5f
+        null
     }
     val gap = with(LocalDensity.current) { 18.dp.toPx() }
     Column(
@@ -838,8 +838,10 @@ private fun PickFirstNotice(motion: Boolean) {
                     if (side < 0) "😀" else "🐱",
                     fontSize = 30.sp,
                     modifier = Modifier.graphicsLayer {
-                        translationX = side * gap * (1f - drift)
-                        rotationZ = side * 10f * (1f - drift)
+                        // Read in the layer, so the notice is not composed again for each frame.
+                        val apart = 1f - (drift?.value ?: 0.5f)
+                        translationX = side * gap * apart
+                        rotationZ = side * 10f * apart
                     },
                 )
             }

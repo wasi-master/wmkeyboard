@@ -3,8 +3,6 @@ package com.wasimaster.wmkeyboard.ime.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -54,7 +52,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -798,40 +795,11 @@ private fun VoiceBarMic(
         voice.status == VoiceStatus.TRANSCRIBING
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(VoiceBarButton)) {
         // Two rings, the outer looser than the inner, so louder speech reads
-        // as a swell rather than a single hard edge. Parked static under
-        // reduce motion for the same reason as the panel's ring.
-        val innerScale by animateFloatAsState(
-            targetValue = when {
-                !listening -> 0f
-                kb.reduceMotion -> 1.1f
-                else -> 1f + voice.level * 0.45f
-            },
-            animationSpec = if (kb.reduceMotion) snap() else spring(stiffness = 220f),
-            label = "voiceBarPulseInner",
-        )
-        val outerScale by animateFloatAsState(
-            targetValue = when {
-                !listening -> 0f
-                kb.reduceMotion -> 1.2f
-                else -> 1f + voice.level * 0.85f
-            },
-            animationSpec = if (kb.reduceMotion) snap() else spring(stiffness = 140f),
-            label = "voiceBarPulseOuter",
-        )
-        if (listening) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .scale(outerScale)
-                    .background(kb.accent.copy(alpha = 0.12f), CircleShape),
-            )
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .scale(innerScale)
-                    .background(kb.accent.copy(alpha = 0.25f), CircleShape),
-            )
-        }
+        // as a swell rather than a single hard edge.
+        VoiceRing(
+            voice, listening, 40.dp, kb.accent.copy(alpha = 0.12f), still = 1.2f, label = "voiceBarPulseOuter", stiffness = 140f,
+        ) { it * 0.85f }
+        VoiceRing(voice, listening, 38.dp, kb.accent.copy(alpha = 0.25f), still = 1.1f, label = "voiceBarPulseInner") { it * 0.45f }
         Box(
             modifier = Modifier
                 .size(38.dp)

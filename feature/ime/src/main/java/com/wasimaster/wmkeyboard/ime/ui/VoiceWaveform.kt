@@ -7,7 +7,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -17,6 +16,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.core.settings.VoiceBarSettings
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
+import com.wasimaster.wmkeyboard.ime.VoiceUi
 import kotlinx.coroutines.delay
 import kotlin.math.sqrt
 
@@ -44,7 +44,7 @@ internal fun voiceRingGrowth(level: Float): Float = sqrt(level.coerceIn(0f, 1f))
  */
 @Composable
 internal fun VoiceWaveform(
-    level: Float,
+    voice: VoiceUi,
     active: Boolean,
     bars: Int,
     modifier: Modifier = Modifier,
@@ -55,7 +55,7 @@ internal fun VoiceWaveform(
     val history = remember(bars) { FloatArray(bars) }
     // Bumped with each step so the canvas, which reads it, draws again.
     var step by remember { mutableIntStateOf(0) }
-    val heard by rememberUpdatedState(level)
+    val heard by rememberLiveVoiceLevel(voice)
     val still = kb.reduceMotion
     LaunchedEffect(active, still, bars) {
         history.fill(0f)

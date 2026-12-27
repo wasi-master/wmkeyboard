@@ -14,8 +14,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The faded text's view fills the window, so in one that wraps its content it
- * would stretch it back to the whole screen. In low memory mode it must not.
+ * The faded text's view fills the window, so in one that wraps its content (a
+ * glass theme, low memory mode, the full-height window switched off) it would
+ * stretch it back to the whole screen. It must not.
  */
 @RunWith(RobolectricTestRunner::class)
 class AiGhostMeasureTest {
@@ -43,19 +44,17 @@ class AiGhostMeasureTest {
     }
 
     @Test
-    fun `in low memory mode it asks for no height of its own`() {
-        overlay.yieldsHeight = true
+    fun `it asks for no height of its own`() {
         assertEquals(0, heightFor(MeasureSpec.AT_MOST))
+        assertEquals(0, heightFor(MeasureSpec.UNSPECIFIED))
         assertEquals("a window of set height is filled", HEIGHT, heightFor(MeasureSpec.EXACTLY))
     }
 
     @Test
-    fun `switching the mode is seen under the same measure`() {
-        assertEquals(HEIGHT, heightFor(MeasureSpec.AT_MOST))
-        overlay.yieldsHeight = true
+    fun `a window that turns short and tall again is followed`() {
+        assertEquals(HEIGHT, heightFor(MeasureSpec.EXACTLY))
         assertEquals(0, heightFor(MeasureSpec.AT_MOST))
-        overlay.yieldsHeight = false
-        assertEquals(HEIGHT, heightFor(MeasureSpec.AT_MOST))
+        assertEquals(HEIGHT, heightFor(MeasureSpec.EXACTLY))
     }
 
     private companion object {

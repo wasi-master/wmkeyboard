@@ -66,7 +66,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -82,6 +82,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -734,6 +735,53 @@ internal fun Modifier.voiceMicPress(
     }
 }
 
+/**
+ * The ring behind a microphone while it is open, breathing with the level:
+ * [growth] says how far past its own [size] a level takes it. It is always
+ * composed and draws only while [listening], so its spring starts from nothing
+ * each time. The level and the spring are read here and in the draw, so the
+ * button in front of the ring is not composed again for either.
+ *
+ * Reduce motion parks it at [still] rather than snapping to the level: the
+ * target is live mic amplitude, so a snap spec would restate it several times
+ * a second and strobe the ring, more motion than the spring it replaced, not
+ * less. Held static it still marks that the mic is open, which is its real job.
+ */
+@Composable
+internal fun VoiceRing(
+    voice: VoiceUi,
+    listening: Boolean,
+    size: Dp,
+    color: Color,
+    still: Float,
+    label: String,
+    stiffness: Float = 220f,
+    growth: (Float) -> Float,
+) {
+    val reduceMotion = LocalKbTheme.current.reduceMotion
+    val level by rememberLiveVoiceLevel(voice)
+    val scale = animateFloatAsState(
+        targetValue = when {
+            !listening -> 0f
+            reduceMotion -> still
+            else -> 1f + growth(level)
+        },
+        animationSpec = if (reduceMotion) snap() else spring(stiffness = stiffness),
+        label = label,
+    )
+    if (listening) {
+        Box(
+            Modifier
+                .size(size)
+                .graphicsLayer {
+                    scaleX = scale.value
+                    scaleY = scale.value
+                }
+                .background(color, CircleShape),
+        )
+    }
+}
+
 /** The mic button with pulse ring, and the session status underneath. */
 @Composable
 private fun MicContent(
@@ -763,29 +811,15 @@ private fun MicContent(
         verticalArrangement = Arrangement.Center,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            // Pulse ring behind the button, breathing with the mic level.
-            // Reduce motion parks it at a fixed size rather than snapping to
-            // the level: the target is live mic amplitude, so a snap spec
-            // would restate it several times a second and strobe the ring —
-            // more motion than the spring it replaced, not less. Held static
-            // it still marks that the mic is open, which is its real job.
-            val ringScale by animateFloatAsState(
-                targetValue = when {
-                    !listening -> 0f
-                    kb.reduceMotion -> 1.15f
-                    else -> 1f + voice.level * 0.45f
-                },
-                animationSpec = if (kb.reduceMotion) snap() else spring(stiffness = 220f),
+            // The waveform takes the ring's place (#1922).
+            VoiceRing(
+                voice,
+                listening = listening && !wave,
+                size = 72.dp,
+                color = kb.accent.copy(alpha = 0.25f),
+                still = 1.15f,
                 label = "voicePulse",
-            )
-            if (listening && !wave) {
-                Box(
-                    modifier = Modifier
-                        .size(72.dp)
-                        .scale(ringScale)
-                        .background(kb.accent.copy(alpha = 0.25f), CircleShape),
-                )
-            }
+            ) { it * 0.45f }
             // Tap toggles; a long press is walkie-talkie — dictation runs
             // only while the finger stays down, releasing stops it.
             val currentStatus by rememberUpdatedState(voice.status)
@@ -854,7 +888,7 @@ private fun MicContent(
             // line under it does not jump when listening starts.
             Spacer(Modifier.height(8.dp))
             VoiceWaveform(
-                level = voice.level,
+                voice = voice,
                 active = listening,
                 bars = 21,
                 modifier = Modifier
@@ -1295,7 +1329,7 @@ internal fun VoiceStripBar(
         if (wave) {
             add {
                 VoiceWaveform(
-                    level = voice.level,
+                    voice = voice,
                     active = true,
                     bars = 7,
                     modifier = Modifier
@@ -1490,28 +1524,18 @@ private fun VoiceStripMic(
     val listening = voice.status == VoiceStatus.LISTENING
     val busy = voice.status == VoiceStatus.FINISHING || voice.status == VoiceStatus.TRANSCRIBING
     Box(contentAlignment = Alignment.Center, modifier = modifier) {
-        // Static under reduce motion, for the same reason as the panel's
-        // ring above. Grown by [voiceRingGrowth] and a shade stronger than
-        // the panel's, the mic being small (#1922): by the level as it was,
-        // a voice at a normal distance moved it by a pixel or two.
-        val ringScale by animateFloatAsState(
-            targetValue = when {
-                !listening -> 0f
-                kb.reduceMotion -> 1.15f
-                else -> 1f + voiceRingGrowth(voice.level) * 0.6f
-            },
-            animationSpec = if (kb.reduceMotion) snap() else spring(stiffness = 220f),
+        // Grown by [voiceRingGrowth] and a shade stronger than the panel's,
+        // the mic being small (#1922): by the level as it was, a voice at a
+        // normal distance moved it by a pixel or two. The waveform beside the
+        // microphone takes the ring's place.
+        VoiceRing(
+            voice,
+            listening = listening && !state.voiceWaveLook(),
+            size = 32.dp,
+            color = kb.accent.copy(alpha = 0.35f),
+            still = 1.15f,
             label = "voiceStripPulse",
-        )
-        // The waveform beside the microphone takes the ring's place (#1922).
-        if (listening && !state.voiceWaveLook()) {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .scale(ringScale)
-                    .background(kb.accent.copy(alpha = 0.35f), CircleShape),
-            )
-        }
+        ) { voiceRingGrowth(it) * 0.6f }
         Box(
             modifier = Modifier
                 .size(30.dp)
@@ -1590,24 +1614,9 @@ internal fun VoiceMicChip(
         contentAlignment = Alignment.Center,
         modifier = modifier.padding(start = 4.dp, end = 2.dp),
     ) {
-        // Static under reduce motion, like every other mic ring here; grown
-        // as the compact bar's is (#1922).
-        val ringScale by animateFloatAsState(
-            targetValue = when {
-                !listening -> 0f
-                kb.reduceMotion -> 1.15f
-                else -> 1f + voiceRingGrowth(voice.level) * 0.6f
-            },
-            animationSpec = if (kb.reduceMotion) snap() else spring(stiffness = 220f),
-            label = "voiceChipPulse",
-        )
-        if (listening) {
-            Box(
-                modifier = Modifier
-                    .size(30.dp)
-                    .scale(ringScale)
-                    .background(kb.accent.copy(alpha = 0.35f), CircleShape),
-            )
+        // Grown as the compact bar's is (#1922).
+        VoiceRing(voice, listening, 30.dp, kb.accent.copy(alpha = 0.35f), still = 1.15f, label = "voiceChipPulse") {
+            voiceRingGrowth(it) * 0.6f
         }
         Box(
             modifier = Modifier
@@ -1662,23 +1671,8 @@ internal fun FieldVoiceMic(
         contentAlignment = Alignment.Center,
         modifier = Modifier.padding(start = 2.dp, end = 6.dp),
     ) {
-        // Static under reduce motion, like every other mic ring here.
-        val ringScale by animateFloatAsState(
-            targetValue = when {
-                !listening -> 0f
-                kb.reduceMotion -> 1.15f
-                else -> 1f + voice.level * 0.5f
-            },
-            animationSpec = if (kb.reduceMotion) snap() else spring(stiffness = 220f),
-            label = "fieldVoicePulse",
-        )
-        if (listening) {
-            Box(
-                modifier = Modifier
-                    .size(side + 2.dp)
-                    .scale(ringScale)
-                    .background(kb.accent.copy(alpha = 0.25f), CircleShape),
-            )
+        VoiceRing(voice, listening, side + 2.dp, kb.accent.copy(alpha = 0.25f), still = 1.15f, label = "fieldVoicePulse") {
+            it * 0.5f
         }
         Box(
             modifier = Modifier

@@ -688,6 +688,7 @@ import com.wasimaster.wmkeyboard.ime.speedtest.SpeedTestAction
 import com.wasimaster.wmkeyboard.ime.UndoChips
 import com.wasimaster.wmkeyboard.ime.VoiceBarAction
 import com.wasimaster.wmkeyboard.ime.VoiceStatus
+import com.wasimaster.wmkeyboard.ime.VoiceUi
 import com.wasimaster.wmkeyboard.ime.fieldVoiceSpeaks
 import com.wasimaster.wmkeyboard.ime.voiceChipOnly
 import com.wasimaster.wmkeyboard.ime.voiceStripShown
@@ -2181,17 +2182,19 @@ internal val LocalLiveUiState = staticCompositionLocalOf<State<KeyboardUiState>?
  * keyboard: the typed word, missing from the first set, alone recomposed it
  * on every letter, the stickers did it each time their row came and went
  * (#1626), and the flag for a word being typed did it on every space and on
- * every first letter after one. Readers of them go through
- * [withLiveTyping] (or, for the octopus words, [rememberLiveOctopus], and for
- * the sticker row, [rememberLiveStickerOffer]). The same instance when there
- * is nothing to clear.
+ * every first letter after one. The microphone's level goes with them: it
+ * changes several times a second while dictation listens, and only the ring
+ * and the waveform draw it. Readers of them go through
+ * [withLiveTyping] (or, for the octopus words, [rememberLiveOctopus], for
+ * the sticker row, [rememberLiveStickerOffer], and for the level,
+ * [rememberLiveVoiceLevel]). The same instance when there is nothing to clear.
  */
 internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
     if (suggestions.isEmpty() && emojiSuggestions.isEmpty() && composingPreview.isEmpty() &&
         nextLetterBias.isEmpty() && autocorrectWord == null && newWords.isEmpty() &&
         stripTyped == null && sentenceOpeners.isEmpty() && punctuationSuggestions.isEmpty() &&
         phoneticCandidates.isEmpty() && octopus.isEmpty() && octopusGlide.isEmpty() &&
-        stickerOffer == null && stripOffers.parts == null && !hasWordEdgeFields()
+        stickerOffer == null && stripOffers.parts == null && voice.level == 0f && !hasWordEdgeFields()
     ) {
         this
     } else {
@@ -2210,6 +2213,7 @@ internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
             octopusGlide = emptyMap(),
             stickerOffer = null,
             stripOffers = stripOffers.withParts(null),
+            voice = if (voice.level == 0f) voice else voice.copy(level = 0f),
             wordComposing = wordComposing && voice.strip,
             caretAtFieldStart = false,
             smart = null,
@@ -2328,6 +2332,17 @@ internal fun rememberLiveStickerOffer(state: KeyboardUiState): State<StickerOffe
     val live = LocalLiveUiState.current
     if (live == null || LocalKeyboardPreviewHost.current) return rememberUpdatedState(state.stickerOffer)
     return remember(live) { derivedStateOf { live.value.stickerOffer } }
+}
+
+/**
+ * The microphone's level, the same way, for the ring and the waveform. [voice]
+ * has it where there is no live state: a panel in its own window, a preview.
+ */
+@Composable
+internal fun rememberLiveVoiceLevel(voice: VoiceUi): State<Float> {
+    val live = LocalLiveUiState.current
+    if (live == null || LocalKeyboardPreviewHost.current) return rememberUpdatedState(voice.level)
+    return remember(live) { derivedStateOf { live.value.voice.level } }
 }
 
 /** [LocalConversionReadings]'s value, read from the live state; see [withLiveTyping]. */

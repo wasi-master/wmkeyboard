@@ -697,23 +697,25 @@ internal fun RadarFace(ui: SendUi, hub: KdeState, local: SendPanelLocal, act: (S
         }
         placeSlots(wanted)
     }
+    // Kept as states and read where they draw: the list, the avatars and the
+    // row under them are not composed again for each frame.
     val sweep = if (motion) {
         rememberInfiniteTransition(label = "send-sweep")
-            .animateFloat(0f, 360f, infiniteRepeatable(tween(SWEEP_MS, easing = LinearEasing), RepeatMode.Restart), label = "send-sweep-angle").value
+            .animateFloat(0f, 360f, infiniteRepeatable(tween(SWEEP_MS, easing = LinearEasing), RepeatMode.Restart), label = "send-sweep-angle")
     } else {
-        SWEEP_STILL
+        null
     }
     val pulse = if (motion) {
         rememberInfiniteTransition(label = "send-pulse")
-            .animateFloat(0f, 1f, infiniteRepeatable(tween(PULSE_MS, easing = LinearEasing), RepeatMode.Restart), label = "send-pulse-phase").value
+            .animateFloat(0f, 1f, infiniteRepeatable(tween(PULSE_MS, easing = LinearEasing), RepeatMode.Restart), label = "send-pulse-phase")
     } else {
-        0.5f
+        null
     }
     val bob = if (motion) {
         rememberInfiniteTransition(label = "send-bob")
-            .animateFloat(0f, 1f, infiniteRepeatable(tween(BOB_MS, easing = LinearEasing), RepeatMode.Restart), label = "send-bob-phase").value
+            .animateFloat(0f, 1f, infiniteRepeatable(tween(BOB_MS, easing = LinearEasing), RepeatMode.Restart), label = "send-bob-phase")
     } else {
-        0f
+        null
     }
     Column(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
@@ -722,20 +724,22 @@ internal fun RadarFace(ui: SendUi, hub: KdeState, local: SendPanelLocal, act: (S
             val accent = kb.accent
             val centreR = CENTRE_SIZE / 2
             Canvas(Modifier.fillMaxSize()) {
+                val sweepNow = sweep?.value ?: SWEEP_STILL
+                val pulseNow = pulse?.value ?: 0.5f
                 val c = Offset(size.width / 2f, size.height / 2f)
                 val r = radius.toPx()
                 scale(1f, SQUASH, pivot = c) {
                     drawCircle(ring.copy(alpha = ring.alpha * 0.9f), r * RING_NEAR * 0.55f, c, style = Stroke(1.dp.toPx()))
                     drawCircle(ring.copy(alpha = ring.alpha * 0.7f), r * RING_NEAR, c, style = Stroke(1.dp.toPx()))
                     drawCircle(ring.copy(alpha = ring.alpha * 0.45f), r * RING_FAR, c, style = Stroke(1.dp.toPx()))
-                    rotate(sweep, pivot = c) {
+                    rotate(sweepNow, pivot = c) {
                         drawCircle(
                             Brush.sweepGradient(0f to Color.Transparent, 0.8f to Color.Transparent, 1f to accent.copy(alpha = 0.24f), center = c),
                             r * RING_FAR,
                             c,
                         )
                     }
-                    drawCircle(accent.copy(alpha = (1f - pulse) * 0.5f), centreR.toPx() * (1f + pulse * 0.9f), c, style = Stroke(1.5.dp.toPx()))
+                    drawCircle(accent.copy(alpha = (1f - pulseNow) * 0.5f), centreR.toPx() * (1f + pulseNow * 0.9f), c, style = Stroke(1.5.dp.toPx()))
                 }
             }
             if (nodes.isEmpty()) {
@@ -752,12 +756,12 @@ internal fun RadarFace(ui: SendUi, hub: KdeState, local: SendPanelLocal, act: (S
             nodes.forEachIndexed { i, node ->
                 val angle = SLOT_ANGLES[node.slot] * PI.toFloat() / 180f
                 val f = if (node.reachable) RING_NEAR else RING_FAR
-                val lift = if (node.reachable && motion) sin((bob + i * 0.37f) * 2f * PI.toFloat()) * 3f else 0f
                 RadarAvatar(
                     node,
                     Modifier
                         .align(Alignment.Center)
                         .offset {
+                            val lift = if (node.reachable && bob != null) sin((bob.value + i * 0.37f) * 2f * PI.toFloat()) * 3f else 0f
                             IntOffset(
                                 (radius * f * cos(angle)).roundToPx(),
                                 ((radius * f * sin(angle) * SQUASH) + lift.dp).roundToPx(),

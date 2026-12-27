@@ -1729,7 +1729,8 @@ open class WMKeyboardService : InputMethodService() {
      * snippets are; saved only once an expansion's text is typed.
      */
     private var snippetValues = com.wasimaster.wmkeyboard.core.snippets.SnippetValues(null)
-    private lateinit var aiHistoryStore: AiHistoryStore
+    /** Where the AI history is kept, null before the unlock. The keyboard only writes to it, so it holds no copy. */
+    private var aiHistoryFile: File? = null
     private lateinit var stickerPackStore: com.wasimaster.wmkeyboard.core.stickers.StickerPackStore
     /** The GIF panel's favourites and recent GIFs (#597). */
     private lateinit var gifCollections: com.wasimaster.wmkeyboard.core.tools.GifCollections
@@ -6331,10 +6332,7 @@ open class WMKeyboardService : InputMethodService() {
             // And low memory mode, which shortens it but for the mouse pointer.
             quietState.map { Triple(it.settings.layoutBehavior.fullHeightWindow, lowMemoryWindow(it), pointerPanelUp(it)) }
                 .distinctUntilChanged()
-                .collect { (_, lowMemory) ->
-                    aiGhost.yieldsHeight = lowMemory
-                    window?.window?.let { win -> fitImeWindowHeight(win) }
-                }
+                .collect { window?.window?.let { win -> fitImeWindowHeight(win) } }
         }
         // Whether the keyboard's copies stay inside it (#392). Off again the
         // moment incognito is, which also forgets the private clip.
@@ -7438,9 +7436,8 @@ open class WMKeyboardService : InputMethodService() {
             store(com.wasimaster.wmkeyboard.core.snippets.SnippetValues.FILE_PATH),
         )
         snippetsStamp = snippetsFile?.lastModified() ?: 0L
-        // A null file here means "in memory, never written", so a locked
-        // session records nothing without a check anywhere else.
-        aiHistoryStore = AiHistoryStore(store(AiHistoryStore.FILE_PATH))
+        // Null while locked, when [AiHistoryGuard] records nothing either.
+        aiHistoryFile = store(AiHistoryStore.FILE_PATH)
         // These are process singletons that the settings app shares, so they
         // know about direct boot themselves: [attach] re-points them at
         // filesDir once it exists, and the icon store's revision flow is what
@@ -13082,6 +13079,8 @@ open class WMKeyboardService : InputMethodService() {
         if (!restarting) restoreParkedTool(info, blocked = secret || fieldIncognito || deviceLocked)
         trimPanelLeftBehind()
         closeToolsLeftBehind()
+        // The typing test kept over this start lost its prompt in the update above.
+        if (_uiState.value.panel == PanelMode.TYPING_TEST) startTypingTest()
         // Left with voice typing on screen: it opens again here, listening (#699).
         resumeVoiceSurface()
         // Chord and morse state belongs to the field it was typed over.
@@ -14501,9 +14500,7 @@ open class WMKeyboardService : InputMethodService() {
         closeKeypadSum(refresh = false)
         // A speed test under way when the keyboard goes has nobody watching it.
         if (speedTestDelegate.isInitialized()) speedTest.cancel()
-        // The typing test does not come back with the keyboard (UnparkedPanels),
-        // so the layout its language chip picked goes with it (#1763).
-        restoreTypingTestLayout()
+        endTypingTestOnHide()
         // And a remote's connection to a TV, which the next field may never
         // want, unless the remote is in a box of its own over the app.
         if (remoteToolDelegate.isInitialized() && !_uiState.value.boxShows(PanelMode.REMOTE)) remoteTool.onPanelClose()
@@ -15235,6 +15232,7 @@ open class WMKeyboardService : InputMethodService() {
         if (pluginRuntime?.isOpen != true) pluginServicesOrNull?.releaseVoice()
         // The strip's words and the key bubbles' letters, laid out.
         com.wasimaster.wmkeyboard.ime.ui.KeyboardTextCaches.release()
+        suggestionEngine?.releaseWalks()
         dropExpiredParkedTools()
     }
 
@@ -15494,24 +15492,31 @@ open class WMKeyboardService : InputMethodService() {
         idleCollected = false
         val waitMs = idleWaitMs()
         idleReleaseJob = serviceScope.launch {
+            fun left(ms: Long) = ms - (SystemClock.uptimeMillis() - idleSince)
+            var off = screenOff
+            if (off) {
+                withContext(Dispatchers.Default) { com.wasimaster.wmkeyboard.core.engine.NativeEngine.releasePages() }
+                delay(SCREEN_BACK_MS)
+                // That wait stops with the phone, so what ends it may be the
+                // user waking it. Then the ordinary wait goes on from where it was.
+                val power = getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
+                off = power?.isInteractive != true
+            }
             // Shorter than any wait [idleWaitMs] gives.
-            if (!screenOff) delay(PRESSURE_CHECK_MS)
+            if (!off) delay(left(PRESSURE_CHECK_MS))
             // Not with a screen of the app up: the keyboard hides under the AI
             // chat between two messages, and the chat's model is what it runs on.
-            val low = !screenOff && StartedActivities.count == 0 && withContext(Dispatchers.Default) { phoneLowOnMemory() }
+            val low = !off && StartedActivities.count == 0 && withContext(Dispatchers.Default) { phoneLowOnMemory() }
             // The word lists, the word pairs and the context model are read
             // from mapped files, and typing touches nearly every page of them:
             // about 17 MB for English, counted as the keyboard's for as long
             // as they stay mapped in. Let go of first and soon, since they
             // stay in the system's file cache and the next word maps them
             // back in without a read.
-            val pagesMs = minOf(waitMs, PAGE_RELEASE_MS)
-            if (!screenOff && !low) delay(pagesMs - PRESSURE_CHECK_MS)
-            withContext(Dispatchers.Default) { com.wasimaster.wmkeyboard.core.engine.NativeEngine.releasePages() }
-            when {
-                // The screen may come straight back on.
-                screenOff -> delay(SCREEN_BACK_MS)
-                !low -> delay(waitMs - pagesMs)
+            if (!off) {
+                if (!low) delay(left(minOf(waitMs, PAGE_RELEASE_MS)))
+                withContext(Dispatchers.Default) { com.wasimaster.wmkeyboard.core.engine.NativeEngine.releasePages() }
+                if (!low) delay(left(waitMs))
             }
             // Voice typing's models can be asked to stay longer (#1610),
             // except by a phone short of memory (#1761). At the screen going
@@ -15519,16 +15524,16 @@ open class WMKeyboardService : InputMethodService() {
             // wait it would have had: they are the slow ones to load again.
             // Nor during a dictation for another app, which is using one.
             val keepVoice = com.wasimaster.wmkeyboard.ime.sysvoice.AppDictation.anyUnderWay ||
-                (!low && voiceModelLoaded() && (screenOff || voiceModelKeepMs() > waitMs))
+                (!low && voiceModelLoaded() && (off || voiceModelKeepMs() > waitMs))
             val hidden = "keyboard hidden ${(SystemClock.uptimeMillis() - idleSince) / 1000} s"
-            val why = if (screenOff) ", screen off" else if (low) ", the phone is low on memory" else ""
+            val why = if (off) ", screen off" else if (low) ", the phone is low on memory" else ""
             // The browser's pages keep the full wait: a form half filled in is
             // still wanted when the screen timed out over it.
-            val keepBrowser = (screenOff || low) && browserToolDelegate.isInitialized()
+            val keepBrowser = (off || low) && browserToolDelegate.isInitialized()
             releaseHeavyEngines(onScreen = false, keepVoice = keepVoice, keepBrowser = keepBrowser, reason = hidden + why)
             if (keepBrowser) {
                 launch {
-                    delay(waitMs - (SystemClock.uptimeMillis() - idleSince))
+                    delay(left(waitMs))
                     browserTool.release()
                 }
             }
@@ -15541,7 +15546,16 @@ open class WMKeyboardService : InputMethodService() {
             scheduleGpuRecycle(released = true)
             returnFreedMemory()
             idleCollected = true
-            releaseCodePages()
+            // A phone short of memory can take these pages by itself, and might
+            // have to read them back from storage: not before the ordinary wait is up.
+            if (low) {
+                launch {
+                    delay(left(waitMs))
+                    releaseCodePages()
+                }
+            } else {
+                releaseCodePages()
+            }
             if (keepVoice) {
                 holdVoiceModels(SystemClock.uptimeMillis() - idleSince)
                 returnFreedMemory()
@@ -27708,6 +27722,7 @@ open class WMKeyboardService : InputMethodService() {
         // completions never offer English for their words. Bengali routes
         // through its own transliteration path either way.
         engine.englishSources = lang.isEnglish
+        val languageChanged = engine.primaryLanguageId != lang.id
         engine.primaryLanguageId = lang.id
         engine.ownWordsHidden = ownWordsHidden(settings, lang.id)
         // Imported word lists are per language, so the active one follows the
@@ -27717,6 +27732,9 @@ open class WMKeyboardService : InputMethodService() {
         refreshWordChecker(engine, lang.id)
         engine.ngramPack = loadNgramPack(lang.id)
         refreshContextModel()
+        // Two languages can share one model, which then stays as it is and
+        // goes on reading the sentence in the language just left.
+        if (languageChanged) serviceScope.launch(suggestionDispatcher) { engine.rereadSentence() }
         refreshPunctuationModel()
         // Secondary languages feed the strip alongside the primary. English
         // rides its bundled list (englishAsSecondary); every other language
@@ -33733,6 +33751,9 @@ open class WMKeyboardService : InputMethodService() {
                     val cleaned = part.trim { !WordContext.isWordChar(it) }
                     if (cleaned.isNotEmpty()) suggestionEngine?.recordUsage(cleaned, learn = false)
                 }
+                // Those words can move the field to the context model's other
+                // language; the sentence it holds is read in that one.
+                suggestionEngine?.let { engine -> serviceScope.launch(suggestionDispatcher) { engine.rereadSentence() } }
             }
             previousWord3 = previousWord2
             previousWord2 = previousWord
@@ -55954,7 +55975,7 @@ open class WMKeyboardService : InputMethodService() {
         if (_uiState.value.layoutId == picked && picked != home) onLayoutSelected(home, recordRecent = false)
     }
 
-    /** Cancels the clock; used when the panel closes mid-run. */
+    /** Cancels the clock; used when the panel closes mid-run, or the keyboard hides under it. */
     private fun stopTypingTest() {
         typingTestJob?.cancel()
         typingTestJob = null
@@ -55962,6 +55983,24 @@ open class WMKeyboardService : InputMethodService() {
         typingPromptJob = null
         typingSuggestJob?.cancel()
         typingSuggestJob = null
+    }
+
+    /**
+     * The keyboard is leaving the field. The typing test does not come back
+     * with it (UnparkedPanels), so its panel closes now and not at the next
+     * field: a physical keyboard still types while the keys are hidden, and an
+     * open test would take that text. The layout its language chip picked goes
+     * with it (#1763), and so does its clock, which in a words or quote run has
+     * no limit to end it. A test a floating button has just opened stays, as
+     * [startInputView] keeps it over the summon's own field reports.
+     */
+    private fun endTypingTestOnHide() {
+        if (_uiState.value.panel == PanelMode.TYPING_TEST && !floatingToolJustOpened()) {
+            _uiState.update { it.copy(panel = PanelMode.NONE, typingTest = TypingTestUi()) }
+        }
+        restoreTypingTestLayout()
+        // After the layout, whose switch deals a new prompt while the panel is open.
+        stopTypingTest()
     }
 
     /**
@@ -58948,14 +58987,15 @@ open class WMKeyboardService : InputMethodService() {
             error = error,
             truncated = ready?.truncated == true,
         )
-        serviceScope.launch(Dispatchers.IO) {
+        // One writer at a time: each reads the file, changes it and writes it.
+        serviceScope.launch(persistDispatcher) {
             // The settings app holds its own instance of this store, so a
             // "Delete all history" over there has to be seen before writing or
-            // it would come straight back.
-            aiHistoryStore.reload()
-            aiHistoryStore.trimTo(settings.ai.historyMax)
-            lastAiHistoryId = aiHistoryStore.add(entry).id
-            aiHistoryStore.save()
+            // it would come straight back. Read here, and not kept after.
+            val store = AiHistoryStore(aiHistoryFile)
+            store.trimTo(settings.ai.historyMax)
+            lastAiHistoryId = store.add(entry).id
+            store.save()
         }
     }
 
@@ -58963,9 +59003,12 @@ open class WMKeyboardService : InputMethodService() {
     private fun noteAiCommitted(how: String) {
         val id = lastAiHistoryId
         if (id == 0L) return
-        serviceScope.launch(Dispatchers.IO) {
-            aiHistoryStore.markCommitted(id, how)
-            aiHistoryStore.save()
+        serviceScope.launch(persistDispatcher) {
+            val store = AiHistoryStore(aiHistoryFile)
+            // Deleted in the settings since: it stays deleted.
+            if (store.items().none { it.id == id }) return@launch
+            store.markCommitted(id, how)
+            store.save()
         }
     }
 
@@ -80161,6 +80204,7 @@ open class WMKeyboardService : InputMethodService() {
          * Words the pattern snippet gate keeps in memory. One deeper than a
          * pattern may reach ([SnippetMatcher.MAX_WORDS]), so the gate can
          * always see the word a match would have to start on.
+         * `SuggestionEngine.WHOLE_READING_CONTEXT` is to be no less.
          */
         private const val RECENT_WORDS = 8
 

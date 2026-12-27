@@ -2,7 +2,9 @@ package com.wasimaster.wmkeyboard.ime.ui
 
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.UndoChips
+import com.wasimaster.wmkeyboard.ime.VoiceStatus
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,5 +40,20 @@ class TypingFieldsTest {
     fun `under the compact dictation bar a word being typed still counts`() {
         val dictating = idle.copy(voice = idle.voice.copy(strip = true), wordComposing = true)
         assertTrue(dictating.withoutTypingFields().wordComposing)
+    }
+
+    @Test
+    fun `the microphone's level is for the ring alone`() {
+        val listening = idle.copy(voice = idle.voice.copy(status = VoiceStatus.LISTENING))
+        val louder = listening.copy(voice = listening.voice.copy(level = 0.5f))
+        assertEquals(listening, louder.withoutTypingFields())
+        assertSame(listening, listening.withoutTypingFields())
+    }
+
+    @Test
+    fun `the rest of the dictation still counts while it is loud`() {
+        val voice = idle.voice.copy(status = VoiceStatus.LISTENING, partial = "hello", clipHeard = true)
+        val loud = idle.copy(voice = voice.copy(level = 0.25f))
+        assertEquals(voice, loud.withoutTypingFields().voice)
     }
 }

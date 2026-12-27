@@ -47,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -489,6 +490,8 @@ private fun VideoPage(item: GalleryItem, current: Boolean, muted: Boolean, onTap
                 if (it.duration > 0) length = it.duration
             }
             delay(200)
+            // A hidden keyboard draws no frames, so the clock waits here while it is away.
+            withFrameNanos {}
         }
     }
     DisposableEffect(item.id) { onDispose { runCatching { view?.stopPlayback() } } }
