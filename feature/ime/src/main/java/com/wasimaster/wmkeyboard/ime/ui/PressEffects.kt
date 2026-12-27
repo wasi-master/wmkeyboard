@@ -72,6 +72,12 @@ internal class PressKit(val effect: KbBoardEffect) {
     /** The same spots greyed down, for smoke. */
     val smokes: Array<Brush> = Array(colors.size) { softBrush(lerp(colors[it], Color.Gray, 0.55f)) }
 
+    /** Wide, velvety radial washes for overlapping watercolour clouds. */
+    val watercolors: Array<Brush> = Array(colors.size) { watercolorBrush(colors[it]) }
+
+    /** Feathered circular ring washes for watercolour waves, expanding cleanly from the pressed key. */
+    val watercolorWaves: Array<Brush> = Array(colors.size) { watercolorWaveBrush(colors[it]) }
+
     /** The meld's shader and buffers, for that kind only. */
     val meld: MeldPaint? = if (effect.kind == BoardEffectKind.MELD) MeldPaint() else null
 
@@ -108,6 +114,28 @@ internal class PressKit(val effect: KbBoardEffect) {
             radius = 1f,
         )
 
+        fun watercolorBrush(c: Color): Brush = Brush.radialGradient(
+            0f to c,
+            0.35f to c.copy(alpha = c.alpha * 0.80f),
+            0.65f to c.copy(alpha = c.alpha * 0.36f),
+            0.86f to c.copy(alpha = c.alpha * 0.10f),
+            1f to c.copy(alpha = 0f),
+            center = Offset.Zero,
+            radius = 1f,
+        )
+
+        fun watercolorWaveBrush(c: Color): Brush = Brush.radialGradient(
+            0f to c.copy(alpha = 0f),
+            0.28f to c.copy(alpha = 0f),
+            0.52f to c.copy(alpha = c.alpha * 0.38f),
+            0.68f to c.copy(alpha = c.alpha * 0.85f),
+            0.82f to c.copy(alpha = c.alpha * 0.36f),
+            0.94f to c.copy(alpha = c.alpha * 0.08f),
+            1f to c.copy(alpha = 0f),
+            center = Offset.Zero,
+            radius = 1f,
+        )
+
         fun baseLifeMs(kind: BoardEffectKind): Float = when (kind) {
             BoardEffectKind.PAINT -> 1500f
             BoardEffectKind.INK -> 1500f
@@ -119,6 +147,8 @@ internal class PressKit(val effect: KbBoardEffect) {
             BoardEffectKind.SWOOSH -> 650f
             BoardEffectKind.SPECKS -> 900f
             BoardEffectKind.MELD -> 750f
+            BoardEffectKind.WATERCOLOR -> 820f
+            BoardEffectKind.WATERCOLOR_WAVE -> 860f
             else -> 1000f
         }
     }
@@ -373,8 +403,108 @@ private fun DrawScope.splash(kit: PressKit, cx: Float, cy: Float, age: Long, see
                 )
             }
         }
+        BoardEffectKind.WATERCOLOR -> watercolorCloud(kit, cx, cy, age, u, k, ci, a, seed)
+        BoardEffectKind.WATERCOLOR_WAVE -> watercolorWave(kit, cx, cy, age, u, k, ci, a, seed)
         else -> Unit
     }
+}
+
+/**
+ * A soft, circular watercolour cloud blooming outward from the pressed key:
+ * tightly concentric radial washes in neighbouring palette colours overlap
+ * symmetrically around `(cx, cy)` so the spread stays circular and glowing
+ * behind the keycaps while labels and borders stay crisp.
+ */
+private fun DrawScope.watercolorCloud(
+    kit: PressKit,
+    cx: Float,
+    cy: Float,
+    age: Long,
+    u: Float,
+    k: Float,
+    ci: Int,
+    a: Float,
+    seed: Int,
+) {
+    val n = kit.colors.size
+    val ease = easeOut(u)
+    val rise = min(1f, age / 70f)
+    val fade = (1f - u).pow(1.45f)
+    val alpha = a * rise * fade
+    if (alpha <= 0.004f) return
+    val fullness = 0.72f + 0.28f * kit.effect.density
+    val cloudR = k * (0.38f + 1.32f * ease)
+    val rot = splashRnd(seed, 5) * 0.4f
+    val nudge = cloudR * 0.11f
+
+    // Base concentric halo anchored squarely on the pressed key.
+    softDot(kit.watercolors[ci], cx, cy, cloudR, alpha * 0.72f * fullness)
+
+    // Four gently nudged lobes blend neighbouring palette colours inside the circle.
+    for (i in 0 until 4) {
+        val ang = rot + i * (TAU / 4f)
+        val lobeR = cloudR * (0.86f + 0.08f * ((i + 1) % 2))
+        softDot(
+            kit.watercolors[(ci + i) % n],
+            cx + cos(ang) * nudge,
+            cy + sin(ang) * nudge,
+            lobeR,
+            alpha * 0.46f * fullness,
+        )
+    }
+
+    // Soft bright core directly under the clicked key.
+    softDot(kit.watercolors[(ci + 1) % n], cx, cy, cloudR * 0.56f, alpha * 0.62f)
+}
+
+/**
+ * A smooth circular watercolour wave expanding outward from the pressed key:
+ * a soft fading core wash gives way to two concentric feathered radial ring
+ * bands in neighbouring palette colours with zero hard stroke edges.
+ */
+private fun DrawScope.watercolorWave(
+    kit: PressKit,
+    cx: Float,
+    cy: Float,
+    age: Long,
+    u: Float,
+    k: Float,
+    ci: Int,
+    a: Float,
+    seed: Int,
+) {
+    val n = kit.colors.size
+    val ease = easeOut(u)
+    val rise = min(1f, age / 65f)
+    val fade = (1f - u).pow(1.3f)
+    val alpha = a * rise * fade
+    if (alpha <= 0.004f) return
+    val fullness = 0.72f + 0.28f * kit.effect.density
+    val rot = splashRnd(seed, 7) * 0.4f
+    val outerR = k * (0.36f + 1.54f * ease)
+
+    // Subtle soft glow under the pressed key that fades as the wave leaves it.
+    val coreFade = (1f - u).pow(1.6f)
+    softDot(kit.watercolors[ci], cx, cy, k * (0.36f + 0.68f * ease), alpha * 0.55f * coreFade)
+
+    // Trailing circular watercolour wave band in the neighbouring hue.
+    val innerU = (u - 0.12f).coerceIn(0f, 1f)
+    if (innerU > 0f) {
+        val innerEase = easeOut(innerU)
+        val innerR = k * (0.32f + 1.40f * innerEase)
+        softDot(kit.watercolorWaves[(ci + 1) % n], cx, cy, innerR, alpha * 0.64f * fullness)
+    }
+
+    // Leading circular watercolour wave band with slight concentric hue bleed.
+    softDot(kit.watercolorWaves[ci], cx, cy, outerR, alpha * 0.80f * fullness)
+    val bleed = outerR * 0.055f
+    softDot(
+        kit.watercolorWaves[(ci + 2) % n],
+        cx + cos(rot) * bleed,
+        cy + sin(rot) * bleed,
+        outerR * 0.96f,
+        alpha * 0.36f * fullness,
+    )
 }
 
 /** A splat of paint: a round core with lobes, flung drops, and drips that run down as it dries. */

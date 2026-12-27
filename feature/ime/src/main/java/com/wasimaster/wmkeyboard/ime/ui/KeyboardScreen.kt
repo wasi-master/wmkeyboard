@@ -26817,6 +26817,14 @@ private fun BoxScope.KeyGridUnderlays(
             shapeAt = keyRects::shapeAt,
         )
     }
+    // The press splashes marked as underlays (watercolour cloud and wave)
+    // bloom behind the keys so key labels and borders stay crisp.
+    looks.pressEffect?.takeIf { it.kind.behindKeys }?.let {
+        PressEffectOverlay(
+            it, Modifier.matchParentSize().clipToBounds(), keyRects::cellRects, kbTheme.keyRadiusDp.toFloat(),
+            keyGapH(settings).value, keyGapV(settings).value,
+        )
+    }
     // The touch bloom's light, the full half: across the board under the keys.
     looks.touchBloom?.let { TouchBloomLayer(it, behind = true, modifier = Modifier.matchParentSize()) }
     // The font motion's clock; it draws nothing itself, the labels do.
@@ -26845,8 +26853,9 @@ private fun BoxScope.KeyGridOverlays(
     BoardDecalsOverlay(kbTheme)
 
     // The press splashes, over the keys so a solid key still shows them,
-    // asleep whenever nobody is typing.
-    looks.pressEffect?.let {
+    // asleep whenever nobody is typing. Underlay press kinds draw in
+    // [KeyGridUnderlays] instead.
+    looks.pressEffect?.takeUnless { it.kind.behindKeys }?.let {
         PressEffectOverlay(
             it, Modifier.matchParentSize(), keyRects::cellRects, kbTheme.keyRadiusDp.toFloat(),
             keyGapH(settings).value, keyGapV(settings).value,

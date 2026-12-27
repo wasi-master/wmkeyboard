@@ -301,7 +301,7 @@ fun resolveMaterial(spec: KeyMaterialSpec): ResolvedMaterial {
  * no clock between presses and, having no still picture, draw nothing at all
  * under reduce motion or power saving.
  */
-enum class BoardEffectKind(val onPress: Boolean = false) {
+enum class BoardEffectKind(val onPress: Boolean = false, val behindKeys: Boolean = false) {
     SNOW,
     RAIN,
     CODE_RAIN,
@@ -366,6 +366,19 @@ enum class BoardEffectKind(val onPress: Boolean = false) {
      * with a shader; older phones a plainer bridge.
      */
     MELD(onPress = true),
+
+    /**
+     * Soft overlapping clouds of translucent colour that bloom out behind the
+     * keys from each press, mixing colours from the palette while keeping key
+     * labels and borders crisp.
+     */
+    WATERCOLOR(onPress = true, behindKeys = true),
+
+    /**
+     * An expanding soft-edged ring of watercolour with a trailing wash that
+     * spreads behind the keys from each press.
+     */
+    WATERCOLOR_WAVE(onPress = true, behindKeys = true),
 }
 
 /**

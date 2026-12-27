@@ -118,7 +118,15 @@ class ThemeLooksTest {
     @Test
     fun `press splashes, key colours and key motions read back by name`() {
         assertTrue(BoardEffectKind.PAINT.onPress)
+        assertFalse(BoardEffectKind.PAINT.behindKeys)
         assertFalse(BoardEffectKind.RIPPLES.onPress)
+        assertFalse(BoardEffectKind.RIPPLES.behindKeys)
+        assertTrue(BoardEffectKind.WATERCOLOR.onPress)
+        assertTrue(BoardEffectKind.WATERCOLOR.behindKeys)
+        assertTrue(BoardEffectKind.WATERCOLOR_WAVE.onPress)
+        assertTrue(BoardEffectKind.WATERCOLOR_WAVE.behindKeys)
+        assertEquals(BoardEffectKind.WATERCOLOR, boardEffectKindOrNull("watercolor"))
+        assertEquals(BoardEffectKind.WATERCOLOR_WAVE, boardEffectKindOrNull("watercolor_wave"))
         assertEquals(BoardEffectKind.LIGHT_POOL, boardEffectKindOrNull("light_pool"))
         assertEquals(KeyLightingColorMode.PASTEL, keyLightingColorModeOrNull("pastel"))
         assertEquals(KeyLightingTarget.GLITTER, keyLightingTargetOrNull("GLITTER"))

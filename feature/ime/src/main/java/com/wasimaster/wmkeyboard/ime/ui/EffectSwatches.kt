@@ -69,10 +69,15 @@ fun BoardEffectPickerTile(
         )
     } ?: return
     SwatchFrame(colors, modifier) {
-        if (kind.onPress) MiniKey(colors)
-        // Only the press kinds move here: two dozen moving boards running at
-        // once in a list would cost more than the list is worth.
-        BoardEffectSwatch(effect, Modifier.matchParentSize(), animate = animate && kind.onPress)
+        if (kind.behindKeys) {
+            BoardEffectSwatch(effect, Modifier.matchParentSize(), animate = animate && kind.onPress)
+            MiniKey(colors)
+        } else {
+            if (kind.onPress) MiniKey(colors)
+            // Only the press kinds move here: two dozen moving boards running at
+            // once in a list would cost more than the list is worth.
+            BoardEffectSwatch(effect, Modifier.matchParentSize(), animate = animate && kind.onPress)
+        }
     }
 }
 

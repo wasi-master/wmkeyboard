@@ -1197,7 +1197,12 @@
     <string name="theme_board_effect_kind_swoosh_label">Swoosh</string>
     <string name="theme_board_effect_kind_specks_label">Specks</string>
     <string name="theme_board_effect_kind_meld_label">Meld</string>
-    <string name="theme_board_effect_kind_body">Snow, Stars and the effects up to Ripples move behind the keys all the time. Paint splash, Ink blot and the effects after them splash over the keys each time you press one, and go away a moment later. If you do not choose a colour, each press gets a colour of its own.</string>
+    <string name="theme_board_effect_kind_watercolor_label">Watercolour cloud</string>
+    <string name="theme_board_effect_kind_watercolor_wave_label">Watercolour wave</string>
+    <string name="theme_board_effect_kind_body">Snow, Stars and the effects up to Colour orbs move behind the keys all the time. Watercolour cloud and Watercolour wave bloom behind the keys on each press so labels stay sharp. The other press effects splash over the keys and fade a moment later. If you do not choose a colour, each press gets a colour of its own.</string>
+    <string name="theme_board_effect_palette_title">Colour palette</string>
+    <string name="theme_board_effect_palette_rainbow_label">Rainbow</string>
+    <string name="theme_board_effect_palette_body">Pick Rainbow to cycle through bright hues automatically, or pick a ready set of four colours such as Sky or Dusk. Editing any colour below switches to Your own colours.</string>
     <string name="theme_lighting_pattern_steady_label">Steady</string>
     <string name="theme_lighting_pattern_breathe_label">Breathe</string>
     <string name="theme_lighting_pattern_wave_label">Wave</string>
