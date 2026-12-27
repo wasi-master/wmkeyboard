@@ -79,8 +79,101 @@ class AddonStoreTest {
     fun `a cached manifest is stored against its repository`() {
         val s = store()
         val ref = s.addRepo("https://github.com/user/repo")!!
-        s.cacheManifest(ref.manifestUrl, """{"format":"wmkeyboard-repo"}""")
-        assertEquals("""{"format":"wmkeyboard-repo"}""", s.repo(ref.manifestUrl)?.cachedManifest)
+        assertNull(s.manifestText(ref.manifestUrl))
+        s.cacheManifest(ref.manifestUrl, """{"format":"wmkeyboard-repo"}""", now = 5L)
+        assertEquals("""{"format":"wmkeyboard-repo"}""", s.manifestText(ref.manifestUrl))
+        assertEquals(5L, s.repo(ref.manifestUrl)?.fetchedAt)
+        // Read from its file, not held for as long as the keyboard runs.
+        assertEquals("", s.repo(ref.manifestUrl)?.cachedManifest)
+        assertEquals("""{"format":"wmkeyboard-repo"}""", AddonStore(File(temp.root, "addons")).manifestText(ref.manifestUrl))
+    }
+
+    /** What builds up to 0.6.9 wrote: the manifest inside the repository list. */
+    private fun oldRepos(dir: File, manifest: String = "{ \\\"é\\\": 1 }") = File(dir.apply { mkdirs() }, "repos.json").writeText(
+        """{"version":1,"repos":[{"url":"https://github.com/user/repo","manifestUrl":"$githubManifest",""" +
+            """"addedAt":3,"cachedManifest":"$manifest","fetchedAt":7,"seeded":true}],""" +
+            """"autoRefresh":false,"refreshUnmeteredOnly":true,"forgeToken":"t"}""",
+    )
+
+    @Test
+    fun `a manifest an older build kept in the list moves to its own file`() {
+        val dir = File(temp.root, "addons")
+        oldRepos(dir)
+        val s = store(dir)
+        assertEquals("{ \"é\": 1 }", s.manifestText(githubManifest))
+        val repos = File(dir, "repos.json")
+        assertFalse(repos.readText().contains("é"))
+
+        // Everything else in the list came along, and the next start finds the manifest too.
+        val again = AddonStore(dir)
+        assertEquals("{ \"é\": 1 }", again.manifestText(githubManifest))
+        assertFalse(again.autoRefresh())
+        assertTrue(again.refreshUnmeteredOnly())
+        assertEquals("t", again.forgeToken())
+        val ref = AddonRepoRef("https://github.com/user/repo", githubManifest, addedAt = 3, fetchedAt = 7, seeded = true)
+        assertEquals(listOf(ref), again.repos())
+
+        // Back to the old build and here again: its newer manifest is the one.
+        oldRepos(dir, manifest = "{}")
+        assertEquals("{}", AddonStore(dir).manifestText(githubManifest))
+        assertEquals("{}", AddonStore(dir).manifestText(githubManifest))
+    }
+
+    @Test
+    fun `moving the manifests out leaves an installed list it cannot read alone`() {
+        val dir = File(temp.root, "addons")
+        oldRepos(dir)
+        File(dir, "installed.json").writeText("also not json")
+        store(dir)
+        assertEquals("also not json", File(dir, "installed.json").readText())
+    }
+
+    @Test
+    fun `a manifest that cannot have a file of its own stays in the list`() {
+        val dir = File(temp.root, "addons")
+        oldRepos(dir)
+        // A plain file where the directory should go: no manifest can be written.
+        File(dir, "manifests").writeText("")
+        val s = store(dir)
+        assertEquals("{ \"é\": 1 }", s.manifestText(githubManifest))
+        s.cacheManifest(githubManifest, "{}")
+        assertEquals("{}", s.manifestText(githubManifest))
+        assertEquals("{}", AddonStore(dir).manifestText(githubManifest))
+        File(dir, "manifests").delete()
+        assertEquals("{}", AddonStore(dir).manifestText(githubManifest))
+        assertEquals(1, File(dir, "manifests").list()?.size)
+    }
+
+    @Test
+    fun `a repository is due when its manifest is old or its file is gone`() {
+        val dir = File(temp.root, "addons")
+        val s = store(dir)
+        s.addRepo("https://github.com/user/repo")
+        s.addRepo("https://github.com/user/other")
+        val (first, second) = s.repos().map { it.manifestUrl }
+        s.cacheManifest(first, "{}", now = 100L)
+        s.cacheManifest(second, "{}", now = 150L)
+        assertEquals(emptyList<String>(), s.reposToFetch(age = 60L, now = 159L).map { it.manifestUrl })
+        assertEquals(listOf(first), s.reposToFetch(age = 60L, now = 160L).map { it.manifestUrl })
+
+        // What deleting the folder on the Storage screen does: the store is not told.
+        File(dir, "manifests").deleteRecursively()
+        assertEquals(listOf(first, second), s.reposToFetch(age = 60L, now = 159L).map { it.manifestUrl })
+    }
+
+    @Test
+    fun `a removed repository takes its manifest with it`() {
+        val dir = File(temp.root, "addons")
+        val s = store(dir)
+        s.addRepo("https://github.com/user/repo")
+        s.addRepo("https://github.com/user/other")
+        s.repos().forEach { s.cacheManifest(it.manifestUrl, it.url) }
+        s.removeRepo(githubManifest)
+        assertNull(s.manifestText(githubManifest))
+        assertEquals(1, File(dir, "manifests").list()?.size)
+        assertEquals("https://github.com/user/other", s.manifestText(s.repos().single().manifestUrl))
+        s.addRepo("https://github.com/user/repo")
+        assertNull(s.manifestText(githubManifest))
     }
 
     // ---- seeding -------------------------------------------------------

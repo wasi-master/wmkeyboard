@@ -14,14 +14,11 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import java.io.File
+import java.security.MessageDigest
 
 /**
- * A repository the user added, plus the last manifest we managed to fetch from
- * it.
- *
- * The manifest is cached verbatim rather than as parsed objects so the Addons
- * screen has something to show offline, and so a manifest written against a
- * newer format survives a round-trip through an older build unchanged.
+ * A repository the user added. The last manifest we managed to fetch from it is
+ * [AddonStore.manifestText].
  */
 @Serializable
 data class AddonRepoRef(
@@ -30,6 +27,11 @@ data class AddonRepoRef(
     /** What [AddonRepoCodec.resolveManifestUrl] made of it; the fetch target. */
     val manifestUrl: String = "",
     val addedAt: Long = 0L,
+    /**
+     * Where builds up to 0.6.9 kept the manifest. Blank now: [AddonStore.reload]
+     * moves one it finds here to a file of its own, and only when that file
+     * cannot be written does the text stay.
+     */
     val cachedManifest: String = "",
     val fetchedAt: Long = 0L,
     /**
@@ -77,7 +79,8 @@ data class InstalledAddon(
  *
  * ```
  * addons/
- * ├── repos.json       the user's repository list, with cached manifests
+ * ├── repos.json       the user's repository list
+ * ├── manifests/       the last manifest fetched from each, by manifest address
  * └── installed.json   "<repoId>/<addonId>" -> what installing it created
  * ```
  *
@@ -86,11 +89,19 @@ data class InstalledAddon(
  * and [revision] is how the UI notices.
  *
  * Files rather than DataStore, unlike `custom_themes` / `custom_layouts`. A
- * cached manifest runs to several KB and `KeyboardSettings` is re-emitted to
+ * cached manifest runs to 100 KB and `KeyboardSettings` is re-emitted to
  * the IME on every settings change, so keeping manifests in preferences would
  * push them through the keyboard's hot path on every keystroke-adjacent
  * setting read, for no benefit — nothing in the addon layer is needed while
  * typing.
+ *
+ * The manifests are not kept in memory for the same reason: this store lives
+ * as long as the keyboard, and the shipped repositories' alone came to 300 KB.
+ * Each is read when a page asks for it.
+ *
+ * A manifest is cached verbatim rather than as parsed objects so the Addons
+ * screen has something to show offline, and so one written against a newer
+ * format survives a round-trip through an older build unchanged.
  */
 class AddonStore(private var baseDir: File?) {
 
@@ -224,6 +235,7 @@ class AddonStore(private var baseDir: File?) {
 
         private const val REPOS_FILE = "repos.json"
         private const val INSTALLED_FILE = "installed.json"
+        private const val MANIFESTS_DIR = "manifests"
         private const val SEEDED_MARKER = ".seeded"
     }
 
@@ -321,23 +333,61 @@ class AddonStore(private var baseDir: File?) {
             seeded = seeded,
         )
         repoList.add(ref)
+        // Left behind when an older build, which knows no such file, removed it.
+        manifestFile(manifestUrl)?.delete()
         save()
         return ref
     }
 
-    /** Stores a freshly fetched manifest against its repository. */
+    /**
+     * Stores a freshly fetched manifest against its repository. In a file of
+     * its own, written first: the list must not claim a manifest nothing holds.
+     */
     @Synchronized
     fun cacheManifest(manifestUrl: String, text: String, now: Long = System.currentTimeMillis()) {
         val index = repoList.indexOfFirst { it.manifestUrl == manifestUrl }
         if (index < 0) return
-        repoList[index] = repoList[index].copy(cachedManifest = text, fetchedAt = now)
+        val written = writeManifest(manifestUrl, text)
+        repoList[index] = repoList[index].copy(cachedManifest = if (written) "" else text, fetchedAt = now)
         save()
     }
+
+    /**
+     * The last manifest fetched from the repository at [manifestUrl], as it was
+     * served, or null when there is none. Read from its file each time.
+     */
+    fun manifestText(manifestUrl: String): String? {
+        val file = synchronized(this) {
+            val ref = repo(manifestUrl) ?: return null
+            if (ref.cachedManifest.isNotBlank()) return ref.cachedManifest
+            manifestFile(manifestUrl)
+        }
+        return runCatching { file?.takeIf { it.isFile }?.readText() }.getOrNull()?.takeIf { it.isNotBlank() }
+    }
+
+    /**
+     * The repositories whose manifest is at least [age] old, or not on the phone
+     * at all: its file can be deleted on the Storage screen, which leaves
+     * [AddonRepoRef.fetchedAt] as it was. Reads files, so not for the main thread.
+     */
+    fun reposToFetch(age: Long, now: Long = System.currentTimeMillis()): List<AddonRepoRef> =
+        repos().filter { now - it.fetchedAt >= age || manifestText(it.manifestUrl) == null }
+
+    /** Where the manifest of [manifestUrl] is kept. Named by hash, since an address is not a file name. */
+    private fun manifestFile(manifestUrl: String): File? {
+        val dir = baseDir ?: return null
+        val hash = MessageDigest.getInstance("SHA-256").digest(manifestUrl.toByteArray())
+        return File(File(dir, MANIFESTS_DIR), hash.joinToString("") { "%02x".format(it) } + ".json")
+    }
+
+    private fun writeManifest(manifestUrl: String, text: String): Boolean =
+        manifestFile(manifestUrl)?.let { writeAtomically(it, text) } == true
 
     @Synchronized
     fun removeRepo(manifestUrl: String) {
         val removed = repoList.firstOrNull { it.manifestUrl == manifestUrl } ?: return
         repoList.remove(removed)
+        manifestFile(manifestUrl)?.delete()
         // Installs survive their repository being removed: the theme is still
         // the user's theme. Only the update check goes away.
         save()
@@ -453,17 +503,7 @@ class AddonStore(private var baseDir: File?) {
     fun save() {
         val dir = baseDir
         if (dir != null) {
-            writeAtomically(
-                File(dir, REPOS_FILE),
-                json.encodeToString(
-                    Snapshot(
-                        repos = repoList.toList(),
-                        autoRefresh = refreshOnOpen,
-                        refreshUnmeteredOnly = unmeteredRefresh,
-                        forgeToken = token,
-                    ),
-                ),
-            )
+            saveRepos(dir)
             val records = LinkedHashMap<String, JsonElement>(foreignRecords)
             installedMap.forEach { (key, record) -> records[key] = json.encodeToJsonElement(record) }
             writeAtomically(
@@ -474,16 +514,46 @@ class AddonStore(private var baseDir: File?) {
         _revision.value++
     }
 
-    private fun writeAtomically(file: File, text: String) {
-        runCatching {
-            file.parentFile?.mkdirs()
-            val part = File(file.parentFile, file.name + ".part")
-            part.writeText(text)
-            if (!part.renameTo(file)) {
-                file.delete()
-                part.renameTo(file)
-            }
+    private fun saveRepos(dir: File) {
+        writeAtomically(
+            File(dir, REPOS_FILE),
+            json.encodeToString(
+                Snapshot(
+                    repos = repoList.toList(),
+                    autoRefresh = refreshOnOpen,
+                    refreshUnmeteredOnly = unmeteredRefresh,
+                    forgeToken = token,
+                ),
+            ),
+        )
+    }
+
+    /** False when [file] does not hold [text] afterwards. */
+    private fun writeAtomically(file: File, text: String): Boolean = runCatching {
+        file.parentFile?.mkdirs()
+        val part = File(file.parentFile, file.name + ".part")
+        part.writeText(text)
+        part.renameTo(file) || run {
+            file.delete()
+            part.renameTo(file)
         }
+    }.getOrDefault(false)
+
+    /**
+     * Moves the manifests an older build left inside `repos.json` out to their
+     * own files. One that cannot be written stays where it is.
+     *
+     * Saves the repository list alone. [save] would write `installed.json` as
+     * well, and out empty if it could not be read just before this.
+     */
+    private fun moveManifestsOut(dir: File) {
+        var moved = false
+        for ((index, ref) in repoList.withIndex()) {
+            if (ref.cachedManifest.isBlank() || !writeManifest(ref.manifestUrl, ref.cachedManifest)) continue
+            repoList[index] = ref.copy(cachedManifest = "")
+            moved = true
+        }
+        if (moved) saveRepos(dir)
     }
 
     /**
@@ -538,6 +608,7 @@ class AddonStore(private var baseDir: File?) {
         if (installedFile.exists()) {
             runCatching { readInstalled(installedFile.readText()) }
         }
+        moveManifestsOut(dir)
 
         _revision.value++
     }

@@ -58,6 +58,7 @@ internal object StorageNames {
         "updates/releases.json" to R.string.storage_file_releases_label,
         "addons/repos.json" to R.string.storage_file_repos_label,
         "addons/installed.json" to R.string.storage_file_installed_label,
+        "addons/manifests" to R.string.storage_file_addon_manifests_label,
         "addons/.seeded" to R.string.storage_file_seeded_label,
 
         "learning/user_lexicon.json" to R.string.storage_file_lexicon_label,

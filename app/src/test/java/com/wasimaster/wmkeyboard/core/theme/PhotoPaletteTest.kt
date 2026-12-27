@@ -321,6 +321,29 @@ class PhotoPaletteTest {
     }
 
     @Test
+    fun `only a blur strong enough to hide it draws from a smaller picture`() {
+        assertEquals(listOf(1, 1, 1, 1), (0..3).map(BackgroundBitmapCache::shrinkFor))
+        assertEquals(listOf(2, 2, 2, 2), (4..7).map(BackgroundBitmapCache::shrinkFor))
+        assertTrue((8..25).all { BackgroundBitmapCache.shrinkFor(it) == 4 })
+    }
+
+    @Test
+    fun `a photo under a blur is halved only while it stays big enough`() {
+        fun halvings(w: Int, h: Int, shrink: Int) = BackgroundBitmapCache.halvingsFor(w, h, 1152, 1536, shrink)
+        // Covering the target: all the way, exactly on it or above.
+        assertEquals(0, halvings(1152, 1536, 1))
+        assertEquals(1, halvings(1152, 1536, 2))
+        assertEquals(2, halvings(1152, 1536, 4))
+        assertEquals(2, halvings(2048, 1536, 4))
+        // Smaller than the target already: less far, or not at all.
+        assertEquals(1, halvings(700, 900, 4))
+        assertEquals(0, halvings(700, 900, 2))
+        assertEquals(0, halvings(300, 400, 4))
+        // One short side is enough to stop it.
+        assertEquals(0, halvings(6000, 500, 4))
+    }
+
+    @Test
     fun `target sizes are bucketed so small changes do not evict everything`() {
         // A font-scale nudge or a floating-resize drag moves the target by a
         // pixel or two; the decode should survive it.

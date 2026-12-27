@@ -315,7 +315,7 @@ internal fun rememberRepoHeading(manifestUrl: String): RepoHeading {
     val fallbackName = stringResource(R.string.addon_repo_title_fallback)
     return remember(revision, manifestUrl, fallbackName) {
         val repo = store.repo(manifestUrl)
-            ?.let { AddonDownloadManager.cachedManifest(it) }
+            ?.let { AddonDownloadManager.cachedManifest(store, it) }
             ?.repo
         RepoHeading(
             name = repo?.name?.ifBlank { null } ?: fallbackName,
@@ -331,7 +331,7 @@ internal fun rememberAddonHeading(manifestUrl: String, addonId: String): AddonHe
     val revision by store.revision.collectAsStateWithLifecycle()
     val type = remember(revision, manifestUrl, addonId) {
         store.repo(manifestUrl)
-            ?.let { AddonDownloadManager.cachedManifest(it) }
+            ?.let { AddonDownloadManager.cachedManifest(store, it) }
             ?.addons?.findVariant(addonId)?.type
             ?: store.installedFor(manifestUrl, addonId)?.second?.type
             ?: AddonType.Unknown
@@ -648,7 +648,7 @@ internal fun AddonsScreen(
         // id embedded in the install key.
         val urlByRepoId = remember(repos) {
             repos.mapNotNull { ref ->
-                AddonDownloadManager.cachedManifest(ref)?.repo?.id?.let { it to ref.manifestUrl }
+                AddonDownloadManager.cachedManifest(store, ref)?.repo?.id?.let { it to ref.manifestUrl }
             }.toMap()
         }
         SettingsGroup(stringResource(R.string.addon_installed_section_title)) {
@@ -968,7 +968,7 @@ private fun RepositoryRow(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val manifest = remember(ref.cachedManifest) { AddonDownloadManager.cachedManifest(ref) }
+    val manifest = remember(ref.manifestUrl, ref.fetchedAt) { AddonDownloadManager.cachedManifest(store, ref) }
     var menu by remember { mutableStateOf(false) }
 
     val page = addonRepoFlightRoute(ref.manifestUrl)
@@ -1186,7 +1186,7 @@ internal fun AddonRepoScreen(
     val store = remember { AddonStore.get(context) }
     val revision by store.revision.collectAsStateWithLifecycle()
     val ref = remember(revision, manifestUrl) { store.repo(manifestUrl) }
-    val manifest = remember(ref?.cachedManifest) { ref?.let { AddonDownloadManager.cachedManifest(it) } }
+    val manifest = remember(ref?.manifestUrl, ref?.fetchedAt) { ref?.let { AddonDownloadManager.cachedManifest(store, it) } }
 
     // rememberSaveable, not remember: opening an addon and coming back should
     // land on the same filtered list you left. Navigation keeps a route's
@@ -1752,8 +1752,8 @@ internal fun AddonDetailScreen(
     val store = remember { AddonStore.get(context) }
     val revision by store.revision.collectAsStateWithLifecycle()
     val ref = remember(revision, manifestUrl) { store.repo(manifestUrl) }
-    var manifest by remember(ref?.cachedManifest) {
-        mutableStateOf(ref?.let { AddonDownloadManager.cachedManifest(it) })
+    var manifest by remember(ref?.manifestUrl, ref?.fetchedAt) {
+        mutableStateOf(ref?.let { AddonDownloadManager.cachedManifest(store, it) })
     }
 
     // A deep link can point at a repository the user has not added. Fetch its

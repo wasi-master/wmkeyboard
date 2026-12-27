@@ -52,7 +52,7 @@ internal class PluginOffers(context: Context) {
         index?.takeIf { it.first == stamp }?.let { return it.second }
         val built = buildList {
             for (ref in repos) {
-                val manifest = ref.cachedManifest.takeIf { it.isNotBlank() }?.let(AddonRepoCodec::decode) ?: continue
+                val manifest = store.manifestText(ref.manifestUrl)?.let(AddonRepoCodec::decode) ?: continue
                 for (entry in manifest.addons) {
                     if (entry.type != AddonType.Plugin || (entry.fileTypes.isEmpty() && entry.fileNames.isEmpty())) continue
                     // One this build cannot install would only send the user to "update the app".
@@ -116,7 +116,7 @@ internal class PluginOffers(context: Context) {
         val official = AddonStore.SEED_URLS.firstOrNull() ?: return
         val manifestUrl = AddonRepoCodec.resolveManifestUrl(official)
         val ref = store.repos().firstOrNull { it.manifestUrl == manifestUrl || it.url == official } ?: return
-        if (ref.cachedManifest.isNotBlank() && now - ref.fetchedAt < STALE_MS) return
+        if (ref.fetchedAt > 0 && now - ref.fetchedAt < STALE_MS && store.manifestText(ref.manifestUrl) != null) return
         if (!store.autoRefresh()) return
         val metered = runCatching { app.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered }.getOrNull() ?: false
         if (store.refreshUnmeteredOnly() && metered) return

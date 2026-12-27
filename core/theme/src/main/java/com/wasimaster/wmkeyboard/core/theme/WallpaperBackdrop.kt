@@ -14,8 +14,14 @@ import android.os.Build
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * The band of the wallpaper a glass theme stands on when nothing else is
@@ -33,6 +39,12 @@ import kotlin.math.min
  * colours stand in.
  */
 object WallpaperBackdrop {
+
+    /** How long after the last read the wallpaper is let go: past a slider drag or a gallery of glass cards. */
+    private const val FORGET_AFTER_MS = 5_000L
+
+    // On IO: the manager's lock is held for the whole of a decode.
+    private val forgetting = AfterQuiet(CoroutineScope(SupervisorJob() + Dispatchers.IO), FORGET_AFTER_MS)
 
     /** Whether the wallpaper's real pixels can be read on this phone, right now. */
     fun canReadPixels(context: Context): Boolean =
@@ -74,9 +86,25 @@ object WallpaperBackdrop {
         dark: Boolean,
         fallbackColors: List<Long>,
     ): Bitmap {
-        readBand(context, band, targetW, targetH)?.let { return it }
+        val read = try {
+            readBand(context, band, targetW, targetH)
+        } finally {
+            if (canReadPixels(context)) forgetWallpaperSoon(context.applicationContext)
+        }
+        if (read != null) return read
         val colors = wallpaperColors(context).ifEmpty { fallbackColors }
         return colourFields(colors, targetW, targetH, dark)
+    }
+
+    /**
+     * Once read, the manager keeps the whole wallpaper, 10 MB or more, for the
+     * life of the process. It is let go when the reads have stopped, not after
+     * each one: every step of the editor's glass sliders is a bake of its own,
+     * and they share one decode. This only drops the manager's reference, so a
+     * band that is still that very bitmap stays good.
+     */
+    private fun forgetWallpaperSoon(context: Context) = forgetting.restart {
+        runCatching { WallpaperManager.getInstance(context).forgetLoadedWallpaper() }
     }
 
     /**
@@ -187,6 +215,20 @@ object WallpaperBackdrop {
         floatArrayOf(0.70f, 0.08f, 0.26f, 0.40f),
         floatArrayOf(0.55f, 0.62f, 0.26f, 0.35f),
     )
+}
+
+/** Runs an action once [quietMs] have gone by without another [restart]. */
+internal class AfterQuiet(private val scope: CoroutineScope, private val quietMs: Long) {
+    private val restarts = AtomicInteger()
+
+    /** Starts the wait again. Of the actions given within one wait, only the last one runs. */
+    fun restart(action: () -> Unit) {
+        val mine = restarts.incrementAndGet()
+        scope.launch {
+            delay(quietMs)
+            if (restarts.get() == mine) action()
+        }
+    }
 }
 
 /** Which part of the wallpaper a glass theme stands on. Never serialized — travels as a string. */

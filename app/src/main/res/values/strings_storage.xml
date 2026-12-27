@@ -271,6 +271,7 @@
 
     <!-- add-on sources -->
     <string name="storage_file_repos_label">Source list</string>
+    <string name="storage_file_addon_manifests_label">What each source offers</string>
     <string name="storage_file_installed_label">Add-ons you installed</string>
     <string name="storage_file_seeded_label">First-run marker</string>
 

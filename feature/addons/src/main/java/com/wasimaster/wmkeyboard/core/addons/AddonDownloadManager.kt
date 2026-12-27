@@ -240,9 +240,9 @@ object AddonDownloadManager {
         }
     }
 
-    /** The cached manifest for [ref], or null if it has never been fetched. */
-    fun cachedManifest(ref: AddonRepoRef): AddonRepoManifest? =
-        ref.cachedManifest.takeIf { it.isNotBlank() }?.let { AddonRepoCodec.decode(it) }
+    /** The manifest [store] has cached for [ref], or null if it has never been fetched. */
+    fun cachedManifest(store: AddonStore, ref: AddonRepoRef): AddonRepoManifest? =
+        store.manifestText(ref.manifestUrl)?.let(AddonRepoCodec::decode)
 
     // ---- fetching without installing -------------------------------------
 

@@ -75,10 +75,13 @@ Keep the resolved manifest URL's directory as the base for resolving relative
 
 `filesDir/addons/`, following the same contract as `IconPackStore` / `StickerPackStore`:
 
-- `repos.json` holds `{ version, repos: [{ url, manifestUrl, addedAt, cachedManifest, fetchedAt,
-  seeded }], autoRefresh, refreshUnmeteredOnly }`. The last two are the repo-refresh settings.
+- `repos.json` holds `{ version, repos: [{ url, manifestUrl, addedAt, fetchedAt, seeded }],
+  autoRefresh, refreshUnmeteredOnly }`. The last two are the repo-refresh settings.
   Both default to what a file written before they existed already did: fetch on every visit,
-  over any connection.
+  over any connection. Builds up to 0.6.9 kept each manifest inline, as `cachedManifest`; the
+  store moves it to the file below when it first reads one.
+- `manifests/<sha256 of the manifest address>.json` is the last manifest fetched from each
+  repository, as served. It is read when a page asks for it and not held in memory.
 - `installed.json` holds `{ version, installed: { "<repoId>/<addonId>": { version, type, localRef,
   installedAt, name, repoName, manifestUrl, description, author } } }`, where `localRef` is the
   created custom-theme/layout id, dictionary file path, pack id, font id or sound id. `name`,
@@ -92,7 +95,7 @@ entries whose local target the user has since deleted by hand.
 
 > This is a deliberate change from the original design, which put `addon_repos` /
 > `installed_addons` in DataStore next to `custom_themes` / `custom_layouts`. Cached manifests
-> run to several KB each, and `KeyboardSettings` is re-emitted to the IME on every settings
+> run to 100 KB, and `KeyboardSettings` is re-emitted to the IME on every settings
 > change. Parking manifests there would push that payload through the keyboard's hot path for
 > no benefit, and `KeyboardSettings` is already near the JVM's 255-argument `copy$default`
 > ceiling. Net new `KeyboardSettings` fields for the addon layer: zero.

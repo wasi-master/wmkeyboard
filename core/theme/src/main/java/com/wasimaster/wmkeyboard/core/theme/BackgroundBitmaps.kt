@@ -60,6 +60,8 @@ object BackgroundBitmapCache {
         val brightnessStep: Int = 0,
         /** The theme's image brightness, in hundredths; see [ThemeSpec.backgroundImageBrightness]. */
         val imageBrightnessStep: Int = 100,
+        /** How many times smaller than usual a picture that is only drawn blurred is kept; see [shrinkFor]. */
+        val shrink: Int = 1,
     )
 
     private const val BUCKET_PX = 128
@@ -93,14 +95,18 @@ object BackgroundBitmapCache {
      */
     suspend fun load(path: String, blur: Float, targetW: Int, targetH: Int): Bitmap? {
         val stamp = File(path).lastModified().takeIf { it != 0L } ?: return null
+        // Quantised, so dragging the blur slider reuses a decode instead of
+        // starting a new one on every frame.
+        val step = blur.roundToInt()
+        // From API 31 the draw blurs, and only the size kept follows the slider.
+        val drawBlurs = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         val key = Key(
             path = path,
             stamp = stamp,
-            // Quantised, so dragging the blur slider reuses a decode instead of
-            // starting a new one on every frame.
-            blurStep = blur.roundToInt(),
+            blurStep = if (drawBlurs) 0 else step,
             targetW = bucket(targetW),
             targetH = bucket(targetH),
+            shrink = if (drawBlurs) shrinkFor(step) else 1,
         )
         cache.get(key)?.let { return it }
         val decoded = withContext(Dispatchers.IO) {
@@ -133,13 +139,19 @@ object BackgroundBitmapCache {
             .copy(imageBrightnessStep = (imageBrightness.coerceIn(IMAGE_BRIGHTNESS_MIN, 1f) * 100).roundToInt())
         return loadBaked(key) {
             decodeSharp(path, key)?.let { sharp ->
-                FrostBake.bake(
+                val baked = FrostBake.bake(
                     sharp,
                     blur = key.blurStep.toFloat(),
                     saturation = key.saturationStep / SATURATION_STEPS,
                     brightness = key.brightnessStep / BRIGHTNESS_STEPS,
                     scale = key.imageBrightnessStep / 100f,
                 )
+                // Nobody else has this decode, and the bake is always a bitmap of its own.
+                sharp.recycle()
+                // Unblurred (the picture-on-keys look) it is as big as the
+                // decode, and the keys only draw it; see [decodeSharp].
+                val whole = key.blurStep == 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                if (whole) baked.inGraphicsMemory() else baked
             }
         }
     }
@@ -194,14 +206,56 @@ object BackgroundBitmapCache {
 
     private fun decode(path: String, key: Key): Bitmap? {
         // Below API 31 the blur is baked in, so it belongs to the cache key.
-        // From 31 the draw applies it on the GPU and the sharp bitmap is cached
-        // once for every radius — and, since nothing reads its pixels on the
-        // CPU after that, decoded where the GPU draws it from.
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        // From 31 the draw applies it on the GPU, and the sharp bitmap is
+        // cached in at most three sizes for all the radii (see [shrinkFor]).
+        // Nothing reads its pixels on the CPU after that, so it ends up where
+        // the GPU draws it from.
+        return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            decodeSharp(path, key)?.blurredBy(key.blurStep.toFloat())
+        } else if (key.shrink == 1) {
             decodeSharp(path, key, hardware = true)
         } else {
-            decodeSharp(path, key)?.blurredBy(key.blurStep.toFloat())
+            decodeSharp(path, key)?.shrunkFor(key)?.inGraphicsMemory()
         }
+    }
+
+    /**
+     * How many times smaller a picture drawn under a blur of [blurStep] is
+     * kept. The blur (a sigma of about 5 px at step 4 and 10 px at step 8)
+     * takes out far more than halving the picture once or twice does, so the
+     * board looks the same from a quarter or a sixteenth of the pixels. The
+     * weakest steps leave enough detail to show the difference.
+     */
+    fun shrinkFor(blurStep: Int): Int = when {
+        blurStep >= 8 -> 4
+        blurStep >= 4 -> 2
+        else -> 1
+    }
+
+    /**
+     * How often a [width] x [height] decode is halved to be [shrink] times
+     * smaller. Less often for a photo that did not cover the target to begin
+     * with, so that no picture is magnified more than [shrink] times.
+     */
+    fun halvingsFor(width: Int, height: Int, targetW: Int, targetH: Int, shrink: Int): Int {
+        var halvings = 0
+        var by = 2
+        while (by <= shrink && width / by >= targetW / shrink && height / by >= targetH / shrink) {
+            halvings++
+            by *= 2
+        }
+        return halvings
+    }
+
+    /** This fresh decode made smaller for [key], itself let go. By halves, so that filtering averages every pixel. */
+    private fun Bitmap.shrunkFor(key: Key): Bitmap {
+        var small = this
+        repeat(halvingsFor(width, height, key.targetW, key.targetH, key.shrink)) {
+            val half = Bitmap.createScaledBitmap(small, small.width / 2, small.height / 2, true)
+            small.recycle()
+            small = half
+        }
+        return small
     }
 
     /**
@@ -214,8 +268,9 @@ object BackgroundBitmapCache {
      * and once as the texture the renderer uploads it to. A phone photo is
      * commonly 1500 to 2000 pixels a side at the board's size, 7 to 13 MB a
      * copy. Nothing that takes [hardware] may read the pixels back or draw
-     * them on a software canvas: [FrostBake] and [blurredBy] do both, so the
-     * glass bake and the pre-31 blur keep software decodes.
+     * them on a software canvas: [FrostBake], [blurredBy] and [shrunkFor] do,
+     * so they are given software decodes. An unblurred glass bake and a shrunk
+     * picture move to graphics memory once they are finished.
      *
      * The decoder only halves; the rest of the way to [decodeSizeFor] is a
      * filtered step of its own. Asked for a third of a JPEG, or for any
@@ -264,9 +319,14 @@ object BackgroundBitmapCache {
     private fun Bitmap.fittedTo(size: DecodeSize, hardware: Boolean): Bitmap {
         val scaled = Bitmap.createScaledBitmap(this, size.width, size.height, true)
         if (scaled !== this) recycle()
-        if (!hardware || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return scaled
-        val drawn = scaled.copy(Bitmap.Config.HARDWARE, false) ?: return scaled
-        scaled.recycle()
+        return if (hardware) scaled.inGraphicsMemory() else scaled
+    }
+
+    /** This bitmap where the GPU draws it from, itself let go; unchanged where it cannot be moved there. */
+    private fun Bitmap.inGraphicsMemory(): Bitmap {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return this
+        val drawn = copy(Bitmap.Config.HARDWARE, false) ?: return this
+        recycle()
         return drawn
     }
 
@@ -371,8 +431,9 @@ fun BoxScope.ThemeBackgroundImage(
             .matchParentSize()
             .then(
                 // From API 31 the blur is a draw-time GPU effect, so the cache
-                // holds one sharp bitmap however many radii are in play and the
-                // editor's blur slider stops re-decoding as it is dragged.
+                // holds at most three sizes of the sharp picture however many
+                // radii are in play, and the editor's blur slider decodes only
+                // where [BackgroundBitmapCache.shrinkFor] changes as it is dragged.
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blurStep > 0) {
                     val radiusPx = blurStep * BLUR_RADIUS_PX_PER_STEP
                     Modifier.graphicsLayer { renderEffect = BlurEffect(radiusPx, radiusPx) }

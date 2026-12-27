@@ -114,7 +114,7 @@ internal fun rememberAddonShelf(types: Set<AddonType>): AddonShelf {
     suspend fun read() {
         val repos = withContext(Dispatchers.IO) {
             store.repos().mapNotNull { ref ->
-                val manifest = AddonDownloadManager.cachedManifest(ref) ?: return@mapNotNull null
+                val manifest = AddonDownloadManager.cachedManifest(store, ref) ?: return@mapNotNull null
                 AddonDownloadManager.refresh(store, manifest.repo.id, manifest)
                 ref.manifestUrl to manifest
             }
@@ -128,8 +128,7 @@ internal fun rememberAddonShelf(types: Set<AddonType>): AddonShelf {
     }
 
     suspend fun fetchOlderThan(age: Long) {
-        val now = System.currentTimeMillis()
-        val due = store.repos().filter { now - it.fetchedAt >= age }
+        val due = withContext(Dispatchers.IO) { store.reposToFetch(age) }
         if (due.isEmpty()) return
         withContext(Dispatchers.IO) {
             for (ref in due) AddonDownloadManager.fetchManifest(store, ref, context.cacheDir)
