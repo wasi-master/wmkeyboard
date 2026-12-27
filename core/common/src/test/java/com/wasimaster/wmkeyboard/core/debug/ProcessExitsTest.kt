@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.debug
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 
@@ -75,6 +76,36 @@ class ProcessExitsTest {
         assertEquals(emptyList<String>(), ProcessExits.nativeFrames(ByteArray(0)))
         assertEquals(emptyList<String>(), ProcessExits.nativeFrames(byteArrayOf(0x12, 0x7F, 1, 2)))
         assertEquals(emptyList<String>(), ProcessExits.nativeFrames("not a protobuf".toByteArray()))
+    }
+
+    @Test
+    fun `a force stop is named whoever asked for it`() {
+        val app = "com.wasimaster.wmkeyboard"
+        listOf(
+            "stop $app due to from pid 4321",
+            "[FORCE STOP] stop $app due to from pid 4321 (com.example.battery)",
+            "[FORCE STOP] stop $app due to a cause only one manufacturer uses",
+        ).forEach { assertEquals(it, "force-stopped", ProcessExits.stopName(it)) }
+        assertEquals(
+            "stopped from the active apps list",
+            ProcessExits.stopName("[STOP APP] fully stop $app/0 by user request"),
+        )
+    }
+
+    @Test
+    fun `an ordinary user requested exit is left out`() {
+        val app = "com.wasimaster.wmkeyboard"
+        listOf(
+            null,
+            "",
+            "remove task",
+            "[REMOVE TASK] remove task",
+            "[KILL BACKGROUND] kill background",
+            "change $app",
+            "stop $app due to installPackageLI",
+            "[FORCE STOP] stop $app due to pkg removed",
+            "stop $app due to clear data",
+        ).forEach { assertNull(it, ProcessExits.stopName(it)) }
     }
 
     @Test

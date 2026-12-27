@@ -9,12 +9,16 @@ import java.io.InputStream
 
 /**
  * How this app's processes ended when it was not a crash [DebugLog] could
- * catch: a crash in a native library, the app not answering, or the system
- * taking its memory back.
+ * catch: a crash in a native library, the app not answering, the system
+ * taking its memory back, or something force-stopping the app.
  *
  * None of those runs the uncaught-exception handler, so a report of "it
  * crashes after a few seconds" could arrive with no crash in it. Android 11
  * keeps a short record of every exit and lets an app read its own.
+ *
+ * A force stop is the one that also costs the user their choice of keyboard:
+ * Android answers it by picking another default, which a crash does not do.
+ * Battery managers force-stop apps by themselves, so it has to be listed.
  *
  * Only where the code was is read out of a trace. A native crash record also
  * holds pieces of memory, the log and an abort message, and any of those can
@@ -46,7 +50,7 @@ object ProcessExits {
     private fun read(context: Context): String {
         val manager = context.getSystemService(ActivityManager::class.java) ?: return ""
         val exits = manager.getHistoricalProcessExitReasons(context.packageName, 0, MAX_READ)
-            .mapNotNull { exit -> nameOf(exit.reason)?.let { it to exit } }
+            .mapNotNull { exit -> nameOf(exit.reason, exit.description)?.let { it to exit } }
             .take(MAX_EXITS)
         var traces = 0
         return buildString {
@@ -54,6 +58,8 @@ object ProcessExits {
                 append("${DebugLog.timestamp(exit.timestamp)}  $reason, ${exit.processName}")
                 append(", status ${exit.status}, importance ${exit.importance}")
                 appendLine(", pss ${exit.pss / 1024} MB, rss ${exit.rss / 1024} MB")
+                // The system's own words, and newer versions name the app that asked.
+                if (exit.reason == ApplicationExitInfo.REASON_USER_REQUESTED) appendLine("  ${exit.description}")
                 if (traces >= MAX_TRACES) continue
                 val lines = runCatching { trace(exit) }.getOrDefault(emptyList())
                 if (lines.isNotEmpty()) traces++
@@ -64,10 +70,11 @@ object ProcessExits {
 
     /**
      * The reason's name, or null for an exit nobody would report: the user
-     * closing the app, an update, a permission change, the app ending itself.
+     * swiping the app away, an update, a permission change, the app ending itself.
      */
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun nameOf(reason: Int): String? = when (reason) {
+    private fun nameOf(reason: Int, description: String?): String? = when (reason) {
+        ApplicationExitInfo.REASON_USER_REQUESTED -> stopName(description)
         ApplicationExitInfo.REASON_ANR -> "not responding"
         ApplicationExitInfo.REASON_CRASH -> "crash"
         ApplicationExitInfo.REASON_CRASH_NATIVE -> "native crash"
@@ -78,6 +85,30 @@ object ProcessExits {
         ApplicationExitInfo.REASON_OTHER -> "closed by the system"
         else -> null
     }
+
+    /**
+     * What a "user requested" exit was, or null for one nobody would report.
+     *
+     * Android files a force stop under that reason whoever asked for it, along
+     * with a swipe out of Recents and, before Android 14, every update. Only
+     * the description tells them apart: "stop <package> due to <cause>" is the
+     * force stop, and "fully stop <package>" is the Stop button in the list of
+     * active apps. A cause that is not known to be ordinary is kept, since a
+     * manufacturer's battery manager may word its own.
+     */
+    internal fun stopName(description: String?): String? {
+        val text = description.orEmpty()
+        if ("fully stop " in text) return "stopped from the active apps list"
+        val cause = text.substringAfter(" due to ", "")
+        if ("stop " !in text || cause.isEmpty()) return null
+        return if (ORDINARY_CAUSES.any { cause.startsWith(it, ignoreCase = true) }) null else "force-stopped"
+    }
+
+    /** Causes Android itself gives for an update, a changed permission, cleared data and a test run. */
+    private val ORDINARY_CAUSES = listOf(
+        "install", "replace", "update", "uninstall", "delete", "pkg ", "permission",
+        "clear data", "set debug app", "start instr", "finished inst",
+    )
 
     @RequiresApi(Build.VERSION_CODES.R)
     private fun trace(exit: ApplicationExitInfo): List<String> {

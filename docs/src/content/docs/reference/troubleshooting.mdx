@@ -16,7 +16,19 @@ Most keyboard problems trace back to one of a handful of causes: a permission An
 
 The setup card on the app's Home screen covers this fully. It polls Android's own input-method state and tells you which of three situations you're in: not enabled, enabled but not selected, or active. See [Enable the keyboard](/start/setup/) for the exact steps. Only two buttons are involved, **Turn on keyboard** and **Switch keyboard**, and the card comes back whenever you need it rather than only on first run. Once WM Keyboard is the active keyboard the card shrinks to a one-line "WM Keyboard is your active keyboard" with no buttons at all, since there is nothing left to press.
 
-If WM Keyboard was selected and something knocked you back to a different keyboard on its own, look for a crash rather than a setting. Android quietly swaps in another input method when an IME's process dies, with no visible error. Open [the Diagnostics screen](#the-diagnostics-screen) below and check the Crashes section.
+### The phone switches back to its own keyboard
+
+If you set WM Keyboard as your keyboard and the phone later returns to its own without asking, something probably force-stopped the app. Android answers a force stop of the current keyboard by choosing another one. A crash alone doesn't do that: Android starts the same keyboard again. A force stop can come from the **Force stop** button in Android's app settings, from a task killer, or from the phone's battery manager.
+
+An accessibility service helps you tell. Android turns off an app's accessibility services when it force-stops the app, so if you had turned one of WM Keyboard's on and it's off again after the switch, a force stop is the likely cause.
+
+To keep the battery manager away from the keyboard:
+
+1. Open Android's Settings → Apps → WM Keyboard → Battery and choose **Unrestricted**.
+2. On a Samsung phone, also open Settings → Battery → Background usage limits (under **Battery and device care** on some versions). Add WM Keyboard to **Never auto sleeping apps**, called **Never sleeping apps** on some versions, and take it out of **Sleeping apps** and **Deep sleeping apps** if it's there.
+3. Select WM Keyboard again with **Switch keyboard**.
+
+If it still happens, open [the Diagnostics screen](#the-diagnostics-screen) right after the switch. Repeated crashes or heavy battery use may be why the phone stopped the app, and crashes show under **Crashes**. On Android 11 and newer, **Unexpected stops** lists force stops too (since 0.6.10), with Android's own note on the cause; newer Android versions can name the app that asked. Send that report with [your bug report](#filing-a-useful-bug-report).
 
 ## A language's suggestions look empty
 
@@ -167,7 +179,7 @@ On the Play edition, a refusal that can pass by itself (the connection dropping,
 
 <SettingsPath path="About / Diagnostics" />
 
-Diagnostics is what the keyboard has recorded about itself, kept because a keyboard's failures are usually invisible: a crash swaps in a different IME with no on-screen error, a panel comes up empty, a model silently fails to load. Nothing you type is ever recorded here. Every entry is what happened, not what you wrote.
+Diagnostics is what the keyboard has recorded about itself, kept because a keyboard's failures are usually invisible: a force stop puts another keyboard in its place with no on-screen error, a panel comes up empty, a model silently fails to load. Nothing you type is ever recorded here. Every entry is what happened, not what you wrote.
 
 <PhoneFrame side caption="The Diagnostics screen: report actions at the top, the filterable app log below.">
   <Shot id="reference/troubleshooting-diagnostics-screen" alt="The Diagnostics screen: report actions at the top, the filterable app log below." />
