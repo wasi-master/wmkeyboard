@@ -3574,6 +3574,7 @@ object LanguageRegistry {
             localeTag = "sr-Latn-RS",
             layoutIds = listOf(
                 AssetLayouts.SR_LATIN_ID,
+                AssetLayouts.SR_LATN_QWERTZ_ID,
                 AssetLayouts.SR_LATIN_LETTERS_ID,
             ),
         ),
