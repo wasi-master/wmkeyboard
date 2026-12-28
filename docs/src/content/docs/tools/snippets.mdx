@@ -176,6 +176,12 @@ Give a snippet holding your phone number `9876 543 210` the value 3, and typing 
 
 The same works as one trigger with a list that narrows. Give one snippet the [expansions](#several-expansions) `#learning`, `#todo`, `#timely` and `#tomorrow` and the value 1: typing `#` offers all four, `#t` the last three, and `#to` only `#todo` and `#tomorrow`. Matching ignores capitals. An expansion you've already typed in full isn't offered, and neither are picture snippets or expansions with a [template variable](#template-variables) in them.
 
+## Snippets for some languages only
+
+A trigger that is a slip in one language can be a real word in another: `be` is a mistyped `me` in Spanish and an ordinary word in English. In the snippet's editor, under **Languages**, choose the languages its trigger works in. It then expands, and is offered, only while the keyboard is on one of them. Choose none (the default) and it works in all of them. The group shows once you have two languages switched on, and needs version 0.6.10 or later. **Change all snippets here** on a folder's page sets one language for the whole folder.
+
+The language is the one the keyboard is on, not the one a sentence reads as, so on a single keyboard that suggests from two languages a snippet follows that keyboard's own language.
+
 ## Linked snippets
 
 A snippet can also point at other snippets, and typing its trigger offers those too.
@@ -354,7 +360,7 @@ Because switching a folder off is exactly the kind of thing you realise mid-mess
 
 A folder switched off costs nothing at all while you type. Its snippets are left out of the trigger index entirely, so the keyboard's "could anything match here?" checks answer no without doing any work.
 
-**Change all snippets here**, on a folder's page, sets options on every snippet in the folder at once, so a folder of forty corrections doesn't need forty trips to the editor. For each of **Match the trigger's capitals**, **Which letters to make capitals**, **Ask before it expands** and **Expand immediately**, pick **On**, **Off** or a style, or keep **Leave as is**, which is where each one starts. **Apply** changes only what you picked. The editor's own rules still hold: a snippet with a pattern trigger keeps its own capitals and expansion, and a snippet that asks before it expands never expands immediately. A message at the bottom of the screen offers **Undo** for a few seconds.
+**Change all snippets here**, on a folder's page, sets options on every snippet in the folder at once, so a folder of forty corrections doesn't need forty trips to the editor. For each of **Match the trigger's capitals**, **Which letters to make capitals**, **Ask before it expands**, **Expand immediately** and **Languages**, pick **On**, **Off**, a style or a language, or keep **Leave as is**, which is where each one starts. **Apply** changes only what you picked. The editor's own rules still hold: a snippet with a pattern trigger keeps its own capitals and expansion, and a snippet that asks before it expands never expands immediately. A message at the bottom of the screen offers **Undo** for a few seconds.
 
 ### Import and export
 
@@ -407,6 +413,7 @@ A line of exactly `---` starts another [expansion](#several-expansions) of the s
 | `@link: brb` | A [linked snippet](#linked-snippets), by its trigger; one line each |
 | `@picture: s_1a2b.png` | The picture of a [picture snippet](#picture-snippets) |
 | `@offer: 3` | [Offer it as you type its start](#offering-a-snippet-as-you-type-its-start), after this many characters |
+| `@language: es` | A [language](#snippets-for-some-languages-only) its trigger works in; one line each |
 
 Lines that start with `#` above the first block are comments. Inside a snippet, a line of text that would read as markup gets a backslash in front: `\@john` for text that starts with `@`, `\===` and `\---` likewise, and a lone `\` for a blank line at the very start or end of a text. The editor writes these for you, so they only matter when you type one.
 

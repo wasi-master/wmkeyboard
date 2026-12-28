@@ -253,6 +253,13 @@ data class Snippet(
      */
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val offerFrom: Int = 0,
+    /**
+     * The languages (by id: `en`, `es`) this snippet's trigger works in, or
+     * empty for every one (Telegram group): `be` can mean `me` in Spanish and
+     * stay `be` in English. The language is the one the keyboard is on.
+     */
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val languages: List<String> = emptyList(),
 ) {
 
     /**
@@ -480,6 +487,7 @@ class SnippetStore(private val storageFile: File?) {
             alternates = normalizeAlternates(snippet.alternates, snippet.text),
             children = normalizeChildren(snippet.children, id),
             tags = normalizeTags(snippet.tags),
+            languages = snippet.languages.map { it.trim() }.filter { it.isNotEmpty() }.distinct(),
             image = snippet.image?.takeIf(::isStoredName),
         )
     }
@@ -1123,9 +1131,29 @@ class SnippetStore(private val storageFile: File?) {
     private fun build(): SnippetIndex =
         lookup ?: SnippetIndex.of(armed(), multiExpandMode).also { lookup = it }
 
+    /** The language the keyboard is on, or null where there is none to ask about: the settings app. */
+    private var language: String? = null
+
+    /**
+     * Says which language the keyboard is on, for the snippets kept to some
+     * languages ([Snippet.languages]). The index is thrown away only when one
+     * of them has something to do with the change.
+     */
+    @Synchronized
+    fun setLanguage(id: String?) {
+        if (language == id) return
+        val before = language
+        language = id
+        val turns = snippets.any { it.languages.isNotEmpty() && worksIn(it, before) != worksIn(it, id) }
+        if (turns) lookup = null
+    }
+
+    private fun worksIn(snippet: Snippet, id: String?): Boolean =
+        id == null || snippet.languages.isEmpty() || id in snippet.languages
+
     /**
      * The snippets whose triggers may fire: everything outside a folder that is
-     * switched off.
+     * switched off, and not kept to other languages ([setLanguage]).
      *
      * Filtering here rather than inside [SnippetIndex] keeps the matcher's one
      * job — decide what the text behind the cursor matches — free of a second
@@ -1136,8 +1164,7 @@ class SnippetStore(private val storageFile: File?) {
      */
     private fun armed(): List<Snippet> {
         val off = folders.mapNotNullTo(HashSet()) { if (it.enabled) null else it.id }
-        if (off.isEmpty()) return snippets.toList()
-        return snippets.filter { it.folderId !in off }
+        return snippets.filter { it.folderId !in off && worksIn(it, language) }
     }
 
     private fun normalizeTrigger(trigger: String?): String? =

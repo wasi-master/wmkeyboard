@@ -6531,6 +6531,7 @@ open class WMKeyboardService : InputMethodService() {
         startGlideReadinessWatcher()
         startTypingTestLanguageWatcher()
         startCaptureSuggestionWatcher()
+        startSnippetLanguageWatcher()
         startFieldVoiceWatcher()
         // A process that started on the lock screen never ran ML Kit's init
         // provider, and every ML Kit tool in it — handwriting, OCR, QR, doc
@@ -7603,7 +7604,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         publishNotes()
         snippetsFile = store("snippets/snippets.json")
-        snippetStore = SnippetStore(snippetsFile)
+        snippetStore = SnippetStore(snippetsFile).also { it.setLanguage(_uiState.value.language.id) }
         snippetValues = com.wasimaster.wmkeyboard.core.snippets.SnippetValues(
             store(com.wasimaster.wmkeyboard.core.snippets.SnippetValues.FILE_PATH),
         )
@@ -19999,6 +20000,16 @@ open class WMKeyboardService : InputMethodService() {
             }
         }
         return out.toString()
+    }
+
+    /** Keeps the snippets told which language is on, for the ones kept to some languages. */
+    private fun startSnippetLanguageWatcher() {
+        serviceScope.launch {
+            _uiState
+                .map { it.language.id }
+                .distinctUntilChanged()
+                .collect { if (::snippetStore.isInitialized) snippetStore.setLanguage(it) }
+        }
     }
 
     /**

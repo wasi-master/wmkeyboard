@@ -15,10 +15,13 @@ data class SnippetBulkEdit(
     val uppercaseStyle: UppercaseStyle? = null,
     val confirm: Boolean? = null,
     val immediate: Boolean? = null,
+    /** [Snippet.languages]; empty for every language. */
+    val languages: List<String>? = null,
 ) {
     /** Nothing to change. */
     val isEmpty: Boolean
-        get() = propagateCase == null && uppercaseStyle == null && confirm == null && immediate == null
+        get() = propagateCase == null && uppercaseStyle == null && confirm == null && immediate == null &&
+            languages == null
 
     /** [snippet] with these options written in, where they apply to it. */
     fun applyTo(snippet: Snippet): Snippet {
@@ -30,6 +33,7 @@ data class SnippetBulkEdit(
             immediate?.let { out = out.copy(immediate = it, insideWords = it && out.insideWords) }
         }
         uppercaseStyle?.let { out = out.copy(uppercaseStyle = it) }
+        languages?.let { out = out.copy(languages = it) }
         // Asking first and expanding on the last letter cannot both hold.
         if (out.confirm && out.immediate) out = out.copy(immediate = false, insideWords = false)
         return out

@@ -54,6 +54,7 @@ object SnippetText {
     /** The settings a block may carry, by the name written after `@`. */
     private val KNOWN = setOf(
         "label", "alias", "pattern", "words", "case", "flags", "several", "folder", "tag", "link", "picture", "offer",
+        "language",
     )
 
     /** One snippet read out of the document, not yet tied to anything stored. */
@@ -132,6 +133,7 @@ object SnippetText {
             for (child in snippet.children) keys[child]?.let { setting(out, "link", it) }
             snippet.image?.let { setting(out, "picture", it) }
             if (snippet.offerFrom > 0) setting(out, "offer", snippet.offerFrom.toString())
+            for (language in snippet.languages) setting(out, "language", language)
             body(out, snippet.text)
             for (alternate in snippet.alternates) {
                 out.append(SEPARATOR).append('\n')
@@ -244,6 +246,7 @@ object SnippetText {
         val links = ArrayList<String>()
         var picture: String? = null
         var offer = 0
+        val languages = ArrayList<String>()
 
         fun bad(at: Int, name: String, value: String) {
             problems += Problem(at + 1, ContentText(R.string.core_content_snippet_text_bad_value, args = listOf("@$name", value)))
@@ -308,6 +311,7 @@ object SnippetText {
                 }
                 "folder" -> folder = value.takeIf { it.isNotEmpty() }
                 "tag" -> if (value.isNotEmpty()) tags += value
+                "language" -> languages += value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
                 "link" -> if (value.isNotEmpty()) links += value
                 "picture" -> if (SnippetStore.isStoredName(value)) picture = value else bad(i, name, value)
                 "offer" -> {
@@ -359,6 +363,7 @@ object SnippetText {
                 multiExpand = several,
                 image = picture,
                 offerFrom = offer,
+                languages = languages,
             ),
             folder = folder,
             links = links,

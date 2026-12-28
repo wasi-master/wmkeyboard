@@ -939,6 +939,7 @@ internal fun SnippetSettings(
  */
 @Composable
 internal fun SnippetFolderScreen(
+    settings: LiveSettings,
     folderId: Long,
     onNavigate: (String) -> Unit,
     onGone: () -> Unit,
@@ -1101,6 +1102,7 @@ internal fun SnippetFolderScreen(
     }
     if (bulkEditing) {
         SnippetBulkEditDialog(
+            settings = settings,
             onDismiss = { bulkEditing = false },
             onApply = { edit ->
                 bulkEditing = false
@@ -1913,7 +1915,8 @@ private fun BulkChoice.value(): Boolean? = when (this) {
  * expansion, and one that asks first never expands early.
  */
 @Composable
-private fun SnippetBulkEditDialog(onDismiss: () -> Unit, onApply: (SnippetBulkEdit) -> Unit) {
+private fun SnippetBulkEditDialog(settings: LiveSettings, onDismiss: () -> Unit, onApply: (SnippetBulkEdit) -> Unit) {
+    var languages by remember { mutableStateOf<List<String>?>(null) }
     var propagate by remember { mutableStateOf(BulkChoice.LEAVE) }
     var style by remember { mutableStateOf<UppercaseStyle?>(null) }
     var confirm by remember { mutableStateOf(BulkChoice.LEAVE) }
@@ -1927,6 +1930,7 @@ private fun SnippetBulkEditDialog(onDismiss: () -> Unit, onApply: (SnippetBulkEd
         uppercaseStyle = style,
         confirm = confirm.value(),
         immediate = immediate.value(),
+        languages = languages,
     )
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1968,6 +1972,7 @@ private fun SnippetBulkEditDialog(onDismiss: () -> Unit, onApply: (SnippetBulkEd
                     modifier = Modifier.padding(vertical = 6.dp),
                     onChange = { immediate = it },
                 )
+                SnippetLanguageChoice(settings, languages, leave) { languages = it }
                 DialogNote(stringResource(R.string.expander_folder_bulk_note))
             }
         },
@@ -2344,6 +2349,7 @@ private fun SnippetEditorForm(
     }
     var multiExpand by remember { mutableStateOf(initial?.multiExpand ?: MultiExpand.DEFAULT) }
     var offerFrom by remember { mutableIntStateOf(initial?.offerFrom ?: 0) }
+    var languages by remember { mutableStateOf(initial?.languages.orEmpty()) }
     var image by remember { mutableStateOf(initial?.image) }
     val context = LocalContext.current
     val pictureScope = rememberCoroutineScope()
@@ -2424,6 +2430,7 @@ private fun SnippetEditorForm(
         // A picture has no text whose start could be typed (#1714).
         offerFrom = if (image == null) offerFrom else 0,
         image = image,
+        languages = languages,
     )
     // Issue #471: Save sat under every field, where nobody scrolled to it, and
     // back threw the edit away without a word, on a settings app where every
@@ -2688,6 +2695,8 @@ private fun SnippetEditorForm(
                 ) { offerFrom = it }
             }
         }
+
+        SnippetLanguagesGroup(settings, languages) { languages = it }
 
         SettingsGroup(stringResource(R.string.rows_snippet_linked_label), level = SettingLevel.ADVANCED) {
             item {

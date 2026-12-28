@@ -90,6 +90,9 @@
     <string name="rows_snippet_linked_picker_empty">No other snippet matches.</string>
 
     <!-- Free words the user files a snippet under, to find it again. -->
+    <string name="rows_snippet_languages_label">Languages</string>
+    <string name="rows_snippet_languages_body">The trigger works only while you type in the languages you choose. Choose none and it works in all of them.</string>
+    <string name="rows_snippet_languages_all_label">Every language</string>
     <string name="rows_snippet_tags_label">Tags (optional)</string>
     <string name="rows_snippet_tags_body">Type a tag and press the + button next to the box to add it. A comma or the enter key adds it too. Tags help you find a snippet in a long list.</string>
 

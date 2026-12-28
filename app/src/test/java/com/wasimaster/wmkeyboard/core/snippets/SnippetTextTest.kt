@@ -69,6 +69,11 @@ class SnippetTextTest {
         assertEquals(1, SnippetText.parse("=== a ===\n@offer: 99\ntext").problems.size)
     }
 
+    @Test fun languagesSurviveTheRoundTrip() {
+        val snippets = listOf(Snippet(id = 1, label = "me", text = "me", trigger = "be", languages = listOf("es", "pt"), createdAt = 10))
+        assertEquals(snippets, roundTrip(snippets, emptyList()).snippets)
+    }
+
     @Test fun textThatLooksLikeMarkupIsEscaped() {
         val awkward = listOf(
             "@john thanks",

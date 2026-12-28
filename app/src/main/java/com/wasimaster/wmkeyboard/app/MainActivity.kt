@@ -2881,6 +2881,7 @@ private fun SettingsNavGraph(
                 pinned = { SnippetSearchField(query) { query = it } },
             ) {
                 SnippetFolderScreen(
+                    settings,
                     folderId,
                     onNavigate = { navController.navigate(it) },
                     onGone = { navController.goBack() },
