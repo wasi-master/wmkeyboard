@@ -3812,7 +3812,7 @@ open class WMKeyboardService : InputMethodService() {
         if (tracedFor !== raw) {
             tracedFor = raw
             val guarded = FieldStallGuard(raw).also { stallGuard = it }
-            val plain = PlainComposingConnection(guarded) {
+            val plain = PlainComposingConnection(guarded, web = ::isWebEditField) {
                 _uiState.value.settings.textEditing.hideComposingUnderline
             }
             tracedConnection = if (TracingInputConnection.enabled()) TracingInputConnection(plain) else plain
@@ -20372,6 +20372,7 @@ open class WMKeyboardService : InputMethodService() {
         }
 
         val ic = currentInputConnection ?: return
+        takeUpWaitingWord(ic, text)
         // Past every keyboard-buffer and search intercept: this keystroke's
         // text is going to the field, so it is typing worth counting.
         recordStat { onTyped(text, System.currentTimeMillis(), SystemClock.uptimeMillis()) }
@@ -24795,8 +24796,11 @@ open class WMKeyboardService : InputMethodService() {
         ownSpace: Boolean = false,
         /** The text around the caret, for a caller that has just read it. */
         around: FieldAround? = null,
+        /** A letter is about to be typed on the word that waits ([resumeWaitsAt]). */
+        typingOn: Boolean = false,
     ) {
         fieldEndsAt = -1
+        resumeWaitsAt = -1
         // The letter a cluster-shaping layout just typed, if this is its echo
         // (#1309); spent here whatever this update turns out to be.
         val typedKey = clusterKeyTyped?.takeIf { SystemClock.uptimeMillis() - clusterKeyTypedAt < CLUSTER_KEY_ECHO_MS }
@@ -25043,7 +25047,12 @@ open class WMKeyboardService : InputMethodService() {
                     } else {
                         null
                     }
-                if (buffer != null && caretStillAt(ic, newSelStart) &&
+                // The editor underlines a region it is told about, with no way
+                // to say otherwise, so with the underline hidden the word stays
+                // read-only until a letter is typed on it (#2011).
+                val waits = buffer != null && !typingOn && state.settings.textEditing.hideComposingUnderline
+                if (waits) resumeWaitsAt = newSelStart
+                if (buffer != null && !waits && caretStillAt(ic, newSelStart) &&
                     ic.setComposingRegion(newSelStart - word.length, newSelStart)
                 ) {
                     composing = StringBuilder(buffer)
@@ -25108,6 +25117,24 @@ open class WMKeyboardService : InputMethodService() {
         }
         noteNumberRun(ic, cached)
         refreshSuggestions()
+    }
+
+    /**
+     * Where the caret stands at the end of a word that is only taken up once a
+     * letter is typed on it, or -1. Set with the composing underline hidden,
+     * where taking it up at once would draw one; see [takeUpWaitingWord].
+     */
+    private var resumeWaitsAt = -1
+
+    /** Takes up the word the caret waits at the end of, for the letter or apostrophe [text] about to join it. */
+    private fun takeUpWaitingWord(ic: InputConnection, text: String) {
+        val at = resumeWaitsAt
+        if (at < 0) return
+        resumeWaitsAt = -1
+        val joins = composing.isEmpty() && text.firstOrNull()?.let(::isComposingWordChar) == true
+        if (joins && expectedSelStart == at && expectedSelEnd == at) {
+            restartSuggestionsAtCursor(ic, at, fieldAnswered = true, typingOn = true)
+        }
     }
 
     /**
