@@ -40112,8 +40112,12 @@ open class WMKeyboardService : InputMethodService() {
         pinyinWordsFeed.refresh(serviceScope, userLexicon, engine)
     }
 
-    /** What [CjkDictionaries.japanesePersonal] was last made from, so an unchanged list builds nothing. */
-    private var japanesePersonalPairs: List<Pair<String, String>> = emptyList()
+    /**
+     * What this service last made [CjkDictionaries.japanesePersonal] from, so an
+     * unchanged list builds nothing. Null until it has: the words outlive the
+     * service, so a new one must set them even when it finds none.
+     */
+    private var japanesePersonalPairs: List<Pair<String, String>>? = null
 
     /**
      * The words with a kana shortcut in the personal dictionary, and in
@@ -40232,7 +40236,7 @@ open class WMKeyboardService : InputMethodService() {
                 english = found.english,
                 at = found.at,
                 englishEmoji = emoji.filter { it.second }.mapTo(HashSet()) { it.first },
-                shortcuts = conversionShortcuts(state, typed),
+                shortcuts = conversionShortcuts(state, typed, cands),
             )
             conversionExtras = extras
             _uiState.update {
@@ -40314,9 +40318,14 @@ open class WMKeyboardService : InputMethodService() {
      * without a tap, and the chips wait behind every candidate. Letters only: a
      * T9 pad's digits are not a word anyone meant as a trigger. In Japanese the
      * kana the reading spells are matched as well, typed on a kana pad or in
-     * romaji (#2022); a personal word is a candidate already and gets no chip.
+     * romaji (#2022); a personal word is a candidate already and gets no chip,
+     * nor does a snippet that types just what one of [cands] does.
      */
-    private fun conversionShortcuts(state: KeyboardUiState, typed: String): Map<String, ConversionShortcut> {
+    private fun conversionShortcuts(
+        state: KeyboardUiState,
+        typed: String,
+        cands: List<String>,
+    ): Map<String, ConversionShortcut> {
         if (!state.settings.suggestionStrip.shortcutsWhileConverting) return emptyMap()
         if (state.secureField || state.stripSilenced || !state.allowsTypingIntelligence) return emptyMap()
         val letters = typed.all { it in 'a'..'z' || it in 'A'..'Z' }
@@ -40328,7 +40337,9 @@ open class WMKeyboardService : InputMethodService() {
         snippetStore.matchTrigger(trigger)?.takeUnless { it.text.trim() in offered }?.let { snippet ->
             snippetCandidates(snippet, trigger).firstOrNull()?.let { first ->
                 val label = first.text.lineSequence().first().take(CONVERSION_SNIPPET_CHIP_CHARS)
-                if (label.isNotBlank()) out[label] = ConversionShortcut.Text(first.text, first.cursorOffset)
+                val candidate = label == first.text && label in cands &&
+                    state.composer.consumedFor(typed, label) == typed.length
+                if (label.isNotBlank() && !candidate) out[label] = ConversionShortcut.Text(first.text, first.cursorOffset)
             }
         }
         if (letters && state.settings.smartSuggestions) {
@@ -42130,7 +42141,15 @@ open class WMKeyboardService : InputMethodService() {
         // position in the composer's list consumes.
         val extras = conversionExtras?.takeIf { it.typed == composing.toString() }
         val composerIndex = extras?.composerIndex(index) ?: index
-        extras?.shortcuts?.get(candidate)?.let {
+        val ranked = composer.candidates(composing.toString(), CANDIDATE_GRID_LIMIT)
+        // A shortcut's chip may read just like a word on the strip, so its text
+        // names it only where the tap was not on that word.
+        val onWord = when {
+            index < 0 -> candidate in ranked || extras?.english?.contains(candidate) == true
+            composerIndex < 0 -> true
+            else -> ranked.getOrNull(composerIndex) == candidate
+        }
+        extras?.shortcuts?.get(candidate)?.takeUnless { onWord }?.let {
             takeConversionShortcut(ic, it)
             return
         }
@@ -42139,8 +42158,7 @@ open class WMKeyboardService : InputMethodService() {
             commitConversionPrefix(ic, candidate)
             return
         }
-        val current = composer.candidates(composing.toString(), CANDIDATE_GRID_LIMIT).getOrNull(composerIndex)
-        commitConversionPrefix(ic, candidate, if (current == candidate) composerIndex else -1)
+        commitConversionPrefix(ic, candidate, if (ranked.getOrNull(composerIndex) == candidate) composerIndex else -1)
     }
 
     /**

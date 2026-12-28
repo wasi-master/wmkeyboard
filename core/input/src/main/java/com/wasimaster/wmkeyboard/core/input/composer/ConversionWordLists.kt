@@ -40,7 +40,7 @@ object ConversionWordLists {
     enum class Reading { PINYIN, JYUTPING, KANA }
 
     /** Bump when a list's lines are read or scaled differently, so tables merged by an older version are made again. */
-    private const val MERGE_VERSION = 2
+    private const val MERGE_VERSION = 3
 
     /**
      * What the table merged from [pack] and [lists] is made of, for
@@ -126,6 +126,9 @@ object ConversionWordLists {
         // `;` opens a comment in SKK dictionaries, `#` everywhere else.
         if (line.isEmpty() || line.startsWith("#") || line.startsWith(";")) return emptyList()
         if (reading == Reading.KANA) {
+            // A Gboard dictionary's row for a word with no shortcut: the word
+            // stands where the reading would, and its language after it.
+            if (raw.startsWith('\t')) return emptyList()
             skk(line)?.let { return it }
             canna(line)?.let { return it }
         }
@@ -141,9 +144,13 @@ object ConversionWordLists {
         val spelled = StringBuilder()
         var count: Long? = null
         var percent: Int? = null
+        // Whether the field before this one was the reading.
+        var afterReading = false
         for (field in fields.map { it.trim() }) {
+            val straightAfter = afterReading
+            afterReading = false
             if (field.isEmpty()) continue
-            val number = field.toLongOrNull()
+            val number = field.toLongOrNull() ?: field.takeIf(DECIMAL::matches)?.toDouble()?.toLong()
             if (number != null) {
                 if (count == null && percent == null) count = number.coerceAtLeast(0)
                 continue
@@ -159,9 +166,12 @@ object ConversionWordLists {
             val asReading = if (reading == Reading.KANA && spelled.isNotEmpty()) null else readingOf(field, reading)
             if (asReading != null && (reading != Reading.KANA || word == null)) {
                 spelled.append(asReading)
+                afterReading = true
                 continue
             }
-            if (word == null && (isWord(field) || (reading == Reading.KANA && spelled.isNotEmpty() && isAsciiWord(field)))) {
+            val ascii = reading == Reading.KANA && straightAfter && isAsciiWord(field) &&
+                !LOCALE.matches(field) && !spells(field, spelled)
+            if (word == null && (isWord(field) || ascii)) {
                 word = field
             }
         }
@@ -293,12 +303,21 @@ object ConversionWordLists {
 
     /**
      * A Japanese word written in ASCII alone, `orz`, `OK` or `(^w^)` (#2022).
-     * Only once the line has given its kana reading, which is what tells such
-     * a word from a column of something else. A lone symbol is a placeholder.
+     * Only straight after the line's kana reading, which is what tells such a
+     * word from a column of something else. A lone symbol is a placeholder.
      */
     private fun isAsciiWord(field: String): Boolean =
         field.length <= MAX_WORD_LENGTH && field.none { it.isWhitespace() } &&
             (field.length > 1 || field.first().isLetterOrDigit())
+
+    /** Whether [field] is only [kana] in romaji, `ai` beside あい: a vocabulary list's column, not a word. */
+    private fun spells(field: String, kana: CharSequence): Boolean =
+        field.all { it in 'a'..'z' || it == '\'' || it == '-' } && shortened(Kana.toHiragana(field)) == shortened(kana)
+
+    /** [kana] with its long vowels short, since romaji often leaves them out: `tokyo` for とうきょう. */
+    private fun shortened(kana: CharSequence): String = buildString {
+        for (c in kana) if (c != 'う' && c != 'ー' && lastOrNull() != c) append(c)
+    }
 
     private fun isJapaneseWord(field: String): Boolean =
         field.isNotEmpty() && (isWord(field) || isAsciiWord(field))
@@ -315,6 +334,10 @@ object ConversionWordLists {
     private val SKK = Regex("""^(\S+) /(.*)/$""")
     private val CEDICT = Regex("""^(\S+)\s+(\S+)\s+\[([^\]]*)\]\s*(?:\{([^}]*)\})?""")
     private val WHITESPACE = Regex("\\s+")
+    private val DECIMAL = Regex("""[+-]?[0-9]+\.[0-9]+""")
+
+    /** A language tag, the last column of a Gboard dictionary. */
+    private val LOCALE = Regex("[a-z]{2,3}[-_][A-Z]{2}")
     private val HIRAGANA = 'ぁ'..'ゖ'
     private val KATAKANA = 'ァ'..'ヶ'
     private const val KATAKANA_TO_HIRAGANA = 0x60

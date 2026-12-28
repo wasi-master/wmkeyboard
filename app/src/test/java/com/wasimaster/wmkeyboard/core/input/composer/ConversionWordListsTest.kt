@@ -111,6 +111,17 @@ class ConversionWordListsTest {
     }
 
     @Test
+    fun `a column beside the reading is not a word`() {
+        // Gboard's row for a word with no shortcut, with and without the empty column.
+        assertTrue(rows("\tありがとう\tja-JP", ConversionWordLists.Reading.KANA).isEmpty())
+        assertTrue(rows("ありがとう\tja-JP", ConversionWordLists.Reading.KANA).isEmpty())
+        // A frequency list, a gloss past another column, and the reading in romaji.
+        assertTrue(rows("の\t41309.50\nに 3 at", ConversionWordLists.Reading.KANA).isEmpty())
+        val read = rows("あい\tai\t愛\tlove\nとうきょう\ttokyo\t東京\nあい\tAI", ConversionWordLists.Reading.KANA)
+        assertEquals(listOf("あい" to "愛", "とうきょう" to "東京", "あい" to "AI"), read.map { it.pair() })
+    }
+
+    @Test
     fun `a line with no reading or no word is skipped`() {
         val text = "你好\nhello world 5\n# comment\n\n"
         assertTrue(rows(text, ConversionWordLists.Reading.PINYIN).isEmpty())

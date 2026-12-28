@@ -322,6 +322,24 @@ class CjkComposerTest {
     }
 
     @Test
+    fun `a personal word still leads after another was picked for its reading`() {
+        CjkDictionaries.japanese = ConversionDictionary.parse(sequenceOf("おけ\t桶\t100"))
+        CjkDictionaries.japanesePersonal = JapaneseUserWords.of(listOf("おけ" to "おk"))
+        val before = CjkLearning.store
+        CjkLearning.store = CjkUserHistory(null)
+        try {
+            repeat(5) { JapaneseComposer.learnChoice("おけ", JapaneseComposer.candidates("おけ").indexOf("桶")) }
+            assertEquals(listOf("おk", "桶"), JapaneseComposer.candidates("おけ").take(2))
+            JapaneseComposer.adjustChoice("おけ", 0, CandidateAdjustment.DEMOTE)
+            assertEquals("桶", JapaneseComposer.candidates("おけ").first())
+            JapaneseComposer.adjustChoice("おけ", JapaneseComposer.candidates("おけ").indexOf("おk"), CandidateAdjustment.BLOCK)
+            assertTrue("おk" !in JapaneseComposer.candidates("おけ"))
+        } finally {
+            CjkLearning.store = before
+        }
+    }
+
+    @Test
     fun `japanese segments kana and reports consumed romaji length`() {
         // Kana readings are fine in tests; the words are ASCII stand-ins.
         CjkDictionaries.japanese = ConversionDictionary.parse(

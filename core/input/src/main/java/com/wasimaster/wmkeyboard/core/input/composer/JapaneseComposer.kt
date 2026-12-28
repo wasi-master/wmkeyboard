@@ -244,11 +244,24 @@ object JapaneseComposer : Composer {
         if (kata != whole) out.getOrPut(kata) { Cand(kata, romaji, whole) }
         val half = Kana.toHalfWidthKatakana(kata)
         if (half != kata) out.getOrPut(half) { Cand(half, romaji, whole) }
-        return CjkLearning.rank(NAMESPACE, out.values.toList(), { it.source }, { it.reading })
+        val ranked = CjkLearning.rank(NAMESPACE, out.values.toList(), { it.source }, { it.reading })
+        return withPersonalFirst(ranked, personal.exact(whole))
         // Stretch (not shipped): light okurigana / verb-conjugation would fold a
         // trailing kana inflection (…って, …した) back onto a stem reading before
         // dict lookup here, so 食べた converts from `tabeta`. Needs a conjugation
         // table + stem index in the pack.
+    }
+
+    /**
+     * [ranked] with the user's [own] words for this very reading in front
+     * again, however often another one was picked for it. One the user asked to
+     * see later stays where that put it, and a blocked one is gone already.
+     */
+    private fun withPersonalFirst(ranked: List<Cand>, own: List<String>): List<Cand> {
+        if (own.isEmpty()) return ranked
+        val moved = CjkLearning.adjustFor(NAMESPACE)?.bias.orEmpty()
+        val (first, rest) = ranked.partition { it.source in own && (moved[it.source] ?: 0) >= 0 }
+        return first + rest
     }
 
     /**
