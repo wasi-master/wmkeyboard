@@ -598,6 +598,8 @@ private fun ComposeHandwritingInk(
     val kb = LocalKbTheme.current
     val dissolve = rememberInkDissolve(hw)
     val canvasEmpty = hw.strokes.isEmpty() && !activeStrokePresent && !hw.recognizing
+    // Made once a stroke: the stroke under the finger has this canvas drawn again at every move.
+    val paths = remember(hw.strokes) { hw.strokes.map { pathOf(it.points) } }
     Box(modifier = Modifier.fillMaxSize()) {
         if (showHint && canvasEmpty) {
             Text(
@@ -615,9 +617,7 @@ private fun ComposeHandwritingInk(
             )
             val inkColor = if (hw.recognizing) penColor.copy(alpha = 0.45f) else penColor
             drawDissolvingInk(dissolve, penColor.copy(alpha = 0.45f), strokeStyle, fade)
-            for (stroke in hw.strokes) {
-                drawPath(pathOf(stroke.points), color = inkColor, style = strokeStyle)
-            }
+            for (path in paths) drawPath(path, color = inkColor, style = strokeStyle)
         }
     }
 }
@@ -639,7 +639,7 @@ internal fun pathOf(points: List<HwPoint>): Path {
     val path = Path()
     if (points.isEmpty()) return path
     path.moveTo(points.first().x, points.first().y)
-    for (point in points.drop(1)) path.lineTo(point.x, point.y)
+    for (i in 1 until points.size) path.lineTo(points[i].x, points[i].y)
     return path
 }
 

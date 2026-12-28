@@ -228,6 +228,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.LocalConfiguration
+import com.wasimaster.wmkeyboard.core.prediction.CompoundParts
 import com.wasimaster.wmkeyboard.core.prediction.GlideSandboxPolicy
 import com.wasimaster.wmkeyboard.core.settings.ScreenVariant
 import com.wasimaster.wmkeyboard.core.settings.AiSuggestDisplay
@@ -690,6 +691,7 @@ import com.wasimaster.wmkeyboard.core.tools.SymbolCatalog
 import com.wasimaster.wmkeyboard.ime.PwSettingAction
 import com.wasimaster.wmkeyboard.ime.TextRepeatAction
 import com.wasimaster.wmkeyboard.ime.TypingTestAction
+import com.wasimaster.wmkeyboard.ime.TypingTestUi
 import com.wasimaster.wmkeyboard.ime.speedtest.SpeedTestAction
 import com.wasimaster.wmkeyboard.ime.UndoChips
 import com.wasimaster.wmkeyboard.ime.VoiceBarAction
@@ -2265,14 +2267,17 @@ private val NoGlideStroke = GlideStrokeUi()
  * several times a word, if only in the picker's second and third choice, and
  * the strip and the pill are what draw them. And three that one small part
  * draws: the syllables a conversion reading could be, the letters behind the
- * key corners' transliteration and the all-thumbs-up pause. Readers of them go
+ * key corners' transliteration and the all-thumbs-up pause. And a typing test's
+ * clock, which ticks ten times a second and only the line over the prompt
+ * draws ([rememberLiveTypingTest]). Readers of the others go
  * through [withLiveTyping] (or, for the octopus words, [rememberLiveOctopus],
  * for the sticker row, [rememberLiveStickerOffer], for the level,
  * [rememberLiveVoiceLevel], for the key grid's glide loop,
  * [rememberLiveGlideStroke], and for the last three
  * [rememberConversionReadings], [rememberLiveComposingRoman] and
- * [rememberLiveAllUpCountdown]). The same instance when there is nothing to
- * clear.
+ * [rememberLiveAllUpCountdown]). A field only the strip reads goes into
+ * [TypingFields] as well, or the strip never sees it. The same instance when
+ * there is nothing to clear.
  */
 internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
     if (suggestions.isEmpty() && emojiSuggestions.isEmpty() && composingPreview.isEmpty() &&
@@ -2281,7 +2286,7 @@ internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
         phoneticCandidates.isEmpty() && octopus.isEmpty() && octopusGlide.isEmpty() &&
         stickerOffer == null && stripOffers.parts == null && voice.level == 0f &&
         glideStroke == NoGlideStroke && conversionReadings.isEmpty() && composingRoman.isEmpty() &&
-        allUpCountdown == null && !hasWordEdgeFields()
+        allUpCountdown == null && !hasWordEdgeFields() && typingTest.withoutClock() === typingTest
     ) {
         this
     } else {
@@ -2312,8 +2317,13 @@ internal fun KeyboardUiState.withoutTypingFields(): KeyboardUiState =
             revisionSuggestion = null,
             correctionOffer = null,
             undoChips = undoChips.withCorrection(null),
+            typingTest = typingTest.withoutClock(),
         )
     }
+
+/** This test with its clock and the readings taken off it at zero; the same instance when they already are. */
+private fun TypingTestUi.withoutClock(): TypingTestUi =
+    if (elapsedMs == 0L && samples.isEmpty()) this else copy(elapsedMs = 0L, samples = emptyList())
 
 /**
  * Whether any field that turns over at the edge of a word is set. Only the
@@ -2325,48 +2335,109 @@ private fun KeyboardUiState.hasWordEdgeFields(): Boolean =
     (wordComposing && !voice.strip) || caretAtFieldStart || smart != null || joinSuggestion != null ||
         revisionSuggestion != null || correctionOffer != null || correctionUndo != null
 
-/** Whether [other] has the same word-edge fields ([hasWordEdgeFields]). */
-private fun KeyboardUiState.sameWordEdge(other: KeyboardUiState): Boolean =
-    wordComposing == other.wordComposing && caretAtFieldStart == other.caretAtFieldStart &&
-        smart == other.smart && joinSuggestion == other.joinSuggestion &&
-        revisionSuggestion == other.revisionSuggestion && correctionOffer == other.correctionOffer &&
-        correctionUndo == other.correctionUndo
-
 /** These chips with the correction's undo as [word]; the same instance when it already is. */
 private fun UndoChips.withCorrection(word: String?): UndoChips =
     if (correctionUndo == word) this else copy(correctionUndo = word)
 
-/** [this] with [live]'s per-keystroke fields put back; see [withoutTypingFields]. */
-internal fun KeyboardUiState.withTypingFrom(live: KeyboardUiState): KeyboardUiState =
+/**
+ * What the strip and the grid's overlays draw of the per-keystroke fields,
+ * compared by value: an equal one is nothing new to draw. [preview] is the word
+ * being typed only while the strip itself draws it ([readingInKeyboard]).
+ * Otherwise it says just that there is one ([WordUnderWay]), so a letter's
+ * first publish, which moves the preview alone, recomposes nothing.
+ *
+ * [parts] has no equals of its own and must not get one: it knows its list by
+ * identity, so new parts have to arrive together with the list they are for.
+ */
+internal data class TypingFields(
+    val suggestions: List<String>,
+    val emojiSuggestions: List<String>,
+    val preview: String,
+    val nextLetterBias: Map<Char, Float>,
+    val autocorrectWord: String?,
+    val newWords: Set<String>,
+    val stripTyped: String?,
+    val sentenceOpeners: List<String>,
+    val punctuationSuggestions: List<String>,
+    val phoneticCandidates: List<String>,
+    val octopus: OctopusBoard,
+    val octopusGlide: OctopusBoard,
+    val stickerOffer: StickerOffer?,
+    val parts: CompoundParts?,
+    val glideStroke: GlideStrokeUi,
+    val wordComposing: Boolean,
+    val caretAtFieldStart: Boolean,
+    val smart: SmartSuggest.SmartHit?,
+    val joinSuggestion: String?,
+    val revisionSuggestion: String?,
+    val correctionOffer: String?,
+    val correctionUndo: String?,
+)
+
+/** Stands in [TypingFields.preview] for a word the strip does not draw. */
+private const val WordUnderWay = "\u2026"
+
+/** This state's per-keystroke fields, as the strip draws them. */
+internal fun KeyboardUiState.typingFields(): TypingFields = TypingFields(
+    suggestions = suggestions,
+    emojiSuggestions = emojiSuggestions,
+    preview = if (composingPreview.isEmpty() || readingInKeyboard()) composingPreview else WordUnderWay,
+    nextLetterBias = nextLetterBias,
+    autocorrectWord = autocorrectWord,
+    newWords = newWords,
+    stripTyped = stripTyped,
+    sentenceOpeners = sentenceOpeners,
+    punctuationSuggestions = punctuationSuggestions,
+    phoneticCandidates = phoneticCandidates,
+    octopus = octopus,
+    octopusGlide = octopusGlide,
+    stickerOffer = stickerOffer,
+    parts = stripOffers.parts,
+    glideStroke = glideStroke,
+    wordComposing = wordComposing,
+    caretAtFieldStart = caretAtFieldStart,
+    smart = smart,
+    joinSuggestion = joinSuggestion,
+    revisionSuggestion = revisionSuggestion,
+    correctionOffer = correctionOffer,
+    correctionUndo = correctionUndo,
+)
+
+/** This state with the per-keystroke fields [typing] holds put back; see [withoutTypingFields]. */
+internal fun KeyboardUiState.withTyping(typing: TypingFields): KeyboardUiState =
     copy(
-        suggestions = live.suggestions,
-        emojiSuggestions = live.emojiSuggestions,
-        composingPreview = live.composingPreview,
-        nextLetterBias = live.nextLetterBias,
-        autocorrectWord = live.autocorrectWord,
-        newWords = live.newWords,
-        stripTyped = live.stripTyped,
-        sentenceOpeners = live.sentenceOpeners,
-        punctuationSuggestions = live.punctuationSuggestions,
-        phoneticCandidates = live.phoneticCandidates,
-        octopus = live.octopus,
-        octopusGlide = live.octopusGlide,
-        stickerOffer = live.stickerOffer,
-        stripOffers = stripOffers.withParts(live.stripOffers.parts),
-        glideStroke = live.glideStroke,
-        wordComposing = live.wordComposing,
-        caretAtFieldStart = live.caretAtFieldStart,
-        smart = live.smart,
-        joinSuggestion = live.joinSuggestion,
-        revisionSuggestion = live.revisionSuggestion,
-        correctionOffer = live.correctionOffer,
-        undoChips = undoChips.withCorrection(live.correctionUndo),
+        suggestions = typing.suggestions,
+        emojiSuggestions = typing.emojiSuggestions,
+        composingPreview = typing.preview,
+        nextLetterBias = typing.nextLetterBias,
+        autocorrectWord = typing.autocorrectWord,
+        newWords = typing.newWords,
+        stripTyped = typing.stripTyped,
+        sentenceOpeners = typing.sentenceOpeners,
+        punctuationSuggestions = typing.punctuationSuggestions,
+        phoneticCandidates = typing.phoneticCandidates,
+        octopus = typing.octopus,
+        octopusGlide = typing.octopusGlide,
+        stickerOffer = typing.stickerOffer,
+        stripOffers = stripOffers.withParts(typing.parts),
+        glideStroke = typing.glideStroke,
+        wordComposing = typing.wordComposing,
+        caretAtFieldStart = typing.caretAtFieldStart,
+        smart = typing.smart,
+        joinSuggestion = typing.joinSuggestion,
+        revisionSuggestion = typing.revisionSuggestion,
+        correctionOffer = typing.correctionOffer,
+        undoChips = undoChips.withCorrection(typing.correctionUndo),
     )
 
 /**
- * [state] with the per-keystroke fields read live. Calling this subscribes the
- * caller, and only the caller, to every publish of the state: use it at the
- * top of the composables that draw those fields, never above them.
+ * [state] with the per-keystroke fields read live. The caller, and only the
+ * caller, recomposes when one of them changes in value ([TypingFields]): use
+ * it at the top of the composables that draw those fields, never above them.
+ *
+ * [KeyboardUiState.composingPreview] from here says only whether a word is
+ * being typed, not which, except while [readingInKeyboard]. What needs the
+ * letters reads [LocalLiveUiState].
  */
 @Composable
 internal fun withLiveTyping(state: KeyboardUiState): KeyboardUiState {
@@ -2374,32 +2445,11 @@ internal fun withLiveTyping(state: KeyboardUiState): KeyboardUiState {
     // A board drawn as a picture inside the keyboard (a theme or layout card)
     // shows its own sample words, not what is being typed.
     if (LocalKeyboardPreviewHost.current) return state
-    val now = live.value
-    return remember(
-        state, now.suggestions, now.emojiSuggestions, now.composingPreview,
-        now.nextLetterBias, now.autocorrectWord, now.newWords,
-        now.stripTyped, now.sentenceOpeners, now.punctuationSuggestions, now.phoneticCandidates,
-        now.octopus, now.octopusGlide, now.stickerOffer, now.stripOffers.parts, now.glideStroke,
-        now.wordComposing, now.caretAtFieldStart, now.smart, now.joinSuggestion,
-        now.revisionSuggestion, now.correctionOffer, now.correctionUndo,
-    ) {
-        val same = state.suggestions === now.suggestions &&
-            state.emojiSuggestions === now.emojiSuggestions &&
-            state.composingPreview == now.composingPreview &&
-            state.nextLetterBias === now.nextLetterBias &&
-            state.autocorrectWord == now.autocorrectWord &&
-            state.newWords === now.newWords &&
-            state.stripTyped == now.stripTyped &&
-            state.sentenceOpeners === now.sentenceOpeners &&
-            state.punctuationSuggestions === now.punctuationSuggestions &&
-            state.phoneticCandidates === now.phoneticCandidates &&
-            state.octopus === now.octopus &&
-            state.octopusGlide === now.octopusGlide &&
-            state.stickerOffer == now.stickerOffer &&
-            state.stripOffers.parts === now.stripOffers.parts &&
-            state.glideStroke == now.glideStroke &&
-            state.sameWordEdge(now)
-        if (same) state else state.withTypingFrom(now)
+    val typing = remember(live) {
+        derivedStateOf(structuralEqualityPolicy()) { live.value.typingFields() }
+    }.value
+    return remember(state, typing) {
+        if (state.typingFields() == typing) state else state.withTyping(typing)
     }
 }
 
@@ -2463,6 +2513,14 @@ internal fun rememberLiveVoiceLevel(voice: VoiceUi): State<Float> {
     val live = LocalLiveUiState.current
     if (live == null || LocalKeyboardPreviewHost.current) return rememberUpdatedState(voice.level)
     return remember(live) { derivedStateOf { live.value.voice.level } }
+}
+
+/** The typing test with its clock running, the same way, for the line of figures over the prompt alone. */
+@Composable
+internal fun rememberLiveTypingTest(state: KeyboardUiState): State<TypingTestUi> {
+    val live = LocalLiveUiState.current
+    if (live == null || LocalKeyboardPreviewHost.current) return rememberUpdatedState(state.typingTest)
+    return remember(live) { derivedStateOf { live.value.typingTest } }
 }
 
 /** [LocalConversionReadings]'s value, read from the live state; see [withLiveTyping]. */
@@ -4786,7 +4844,7 @@ internal fun KeyboardSettings.withLayerHints(hints: LayerHints): KeyboardSetting
     }
 }
 
-private class HeldCandidates(state: KeyboardUiState) {
+internal class HeldCandidates(state: KeyboardUiState) {
     var suggestions: List<String> = state.suggestions
         private set
     var emojiSuggestions: List<String> = state.emojiSuggestions
@@ -4802,16 +4860,28 @@ private class HeldCandidates(state: KeyboardUiState) {
      * switching from English to Japanese flips the composer while the English
      * words are still on the strip, and drawing those through the candidate
      * row for the length of their fade-out slid them left and resized them
-     * (#587). It moves only when a new list arrives.
+     * (#587). It moves only when a new list arrives: one with other words, or
+     * any at all once the strip has been empty.
      */
     var conversion: Boolean = state.composer.isConversion
         private set
 
+    private var emptied = false
+
+    /** Takes [state]'s candidates; with none, keeps the last ones for the fade-out. */
     fun advance(state: KeyboardUiState) {
-        if (state.suggestions !== suggestions) conversion = state.composer.isConversion
-        suggestions = state.suggestions
-        emojiSuggestions = state.emojiSuggestions
-        punctuation = state.punctuationSuggestions
+        if (state.suggestions.isEmpty() && state.emojiSuggestions.isEmpty()) {
+            emptied = true
+            return
+        }
+        val fresh = emptied || state.suggestions != suggestions
+        emptied = false
+        if (fresh) conversion = state.composer.isConversion
+        // An equal list keeps the instance the chips have, so they skip. Not one
+        // shown by its parts: [partLabels] knows its list by identity.
+        if (fresh || state.stripOffers.parts != null) suggestions = state.suggestions
+        if (state.emojiSuggestions != emojiSuggestions) emojiSuggestions = state.emojiSuggestions
+        if (state.punctuationSuggestions != punctuation) punctuation = state.punctuationSuggestions
         inlineEmoji = state.inlineEmoji
     }
 }
@@ -5146,14 +5216,13 @@ private fun TopBar(
     // every keystroke composed the whole bar twice — the chevron's
     // AnimatedVisibility, the chip loops, and [LatinSuggestionChips], which is
     // a subcompose layout and the most expensive thing on the strip. This
-    // composable takes the ui state and so re-runs on every publish, which is
-    // what lets the values live outside the snapshot system without going
-    // stale. The non-empty gate is unchanged: it is what holds the last
-    // candidates on screen for the fade-out instead of blanking them.
+    // composable takes the ui state and so re-runs whenever one of the fields
+    // held here changes, which is what lets the values live outside the snapshot
+    // system without going stale. An empty state changes nothing in there, which
+    // is what holds the last candidates on screen for the fade-out instead of
+    // blanking them.
     val held = remember { HeldCandidates(state) }
-    if (state.suggestions.isNotEmpty() || state.emojiSuggestions.isNotEmpty()) {
-        held.advance(state)
-    }
+    held.advance(state)
     // Issue #84: while a stroke is still down, the strip can be held to the one
     // word the decode reads now instead of showing the whole candidate list
     // moving under the finger. Display only, and only while the stroke is live:
@@ -24531,7 +24600,9 @@ private fun KeyRows(
     val hwPendingInk = rememberUpdatedState(state.handwriting.strokes.isNotEmpty())
     // Points of the handwriting stroke being drawn right now (box space); the
     // finished strokes waiting for recognition come back from service state.
-    var hwActiveStroke by remember { mutableStateOf<List<Offset>>(emptyList()) }
+    // Kept as the State and read in the ink's draw alone: read here, every
+    // move of the finger would compose the whole grid again.
+    val hwActiveStroke = remember { mutableStateOf<List<Offset>>(emptyList()) }
 
     KeyGridPassthrough(state, boxOrigin, boxSize)
 
@@ -26307,7 +26378,7 @@ private fun KeyRows(
                             change.consume()
                             pts.add(HwPoint(change.position.x, change.position.y, change.uptimeMillis))
                             live.add(change.position)
-                            hwActiveStroke = live.toList()
+                            hwActiveStroke.value = live.toList()
                         }
                     }
                     // A dot tap is a single-point stroke; a drawn stroke needs at
@@ -26317,7 +26388,7 @@ private fun KeyRows(
                         // Only a drawn stroke arms the dot window for the next tap.
                         if (moved) lastHwStrokeTime.longValue = SystemClock.uptimeMillis()
                     }
-                    hwActiveStroke = emptyList()
+                    hwActiveStroke.value = emptyList()
                 }
             }
             // Issue #178: a short flick down off a key types its corner hint.
@@ -27588,13 +27659,13 @@ private fun KeyGridBlocks(
 
 /**
  * Handwriting ink over the keys: the finished [strokes] still waiting to be
- * recognised, plus the [active] one under the finger. Out of [KeyRows] for the
- * reason [KeyGridBlocks] is.
+ * recognised, plus the [active] one under the finger, which is read in the draw
+ * so that a move only draws. Out of [KeyRows] for the reason [KeyGridBlocks] is.
  */
 @Composable
 private fun BoxScope.HandwritingInkOverlay(
     strokes: List<com.wasimaster.wmkeyboard.core.handwriting.HwStroke>,
-    active: List<Offset>,
+    active: State<List<Offset>>,
 ) {
     val inkColor = LocalKbTheme.current.accent
     Canvas(modifier = Modifier.matchParentSize()) {
@@ -27621,11 +27692,12 @@ private fun BoxScope.HandwritingInkOverlay(
                 )
             }
         }
-        for (i in 1 until active.size) {
+        val live = active.value
+        for (i in 1 until live.size) {
             drawLine(
                 color = inkColor,
-                start = active[i - 1],
-                end = active[i],
+                start = live[i - 1],
+                end = live[i],
                 strokeWidth = inkWidth,
                 cap = StrokeCap.Round,
             )

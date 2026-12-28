@@ -57531,9 +57531,9 @@ open class WMKeyboardService : InputMethodService() {
 
                 // One sample per whole second, catching up if a frame was
                 // dropped, so the result graph never has holes in it.
-                val samples = test.samples.toMutableList()
+                var samples = test.samples
                 while (capped >= nextSecond * 1000L) {
-                    samples += typingSample(test, nextSecond)
+                    samples = samples + typingSample(test, nextSecond)
                     nextSecond++
                 }
                 _uiState.update {

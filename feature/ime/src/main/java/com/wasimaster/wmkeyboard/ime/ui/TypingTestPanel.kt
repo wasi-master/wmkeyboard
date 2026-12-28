@@ -52,6 +52,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -101,7 +102,6 @@ import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.TypingTestAction
-import com.wasimaster.wmkeyboard.ime.TypingTestUi
 import kotlin.math.roundToInt
 import com.wasimaster.wmkeyboard.core.ui.ScrollRail
 import com.wasimaster.wmkeyboard.core.ui.rememberScrollRailState
@@ -153,10 +153,12 @@ private fun TypingRunView(state: KeyboardUiState, onAction: (TypingTestAction) -
         } else {
         // Reduce motion holds the caret solid: no infinite transition is
         // started at all, rather than one running against a zero duration.
-        val blink = if (kb.reduceMotion) {
-            1f
+        // Handed on unread: read here, each frame of it would go through every
+        // word of the prompt, and only one of them has the caret.
+        val blink: State<Float>? = if (kb.reduceMotion) {
+            null
         } else {
-            val animated by rememberInfiniteTransition(label = "caret").animateFloat(
+            rememberInfiniteTransition(label = "caret").animateFloat(
                 initialValue = 1f,
                 targetValue = 0f,
                 animationSpec = infiniteRepeatable(
@@ -165,7 +167,6 @@ private fun TypingRunView(state: KeyboardUiState, onAction: (TypingTestAction) -
                 ),
                 label = "caretAlpha",
             )
-            animated
         }
 
         BoxWithConstraints(modifier = Modifier.weight(1f)) {
@@ -212,7 +213,9 @@ private fun TypingRunView(state: KeyboardUiState, onAction: (TypingTestAction) -
                     verticalArrangement = Arrangement.spacedBy(1.dp),
                 ) {
                     for (index in test.words.indices) {
-                        val wordModifier = if (index == test.wordIndex) {
+                        val live = index == test.wordIndex
+                        val typed = if (live) test.current else test.typedWords.getOrNull(index)?.typed
+                        val wordModifier = if (live) {
                             Modifier.onPlaced {
                                 caretTop = it.positionInParent().y
                                 caretLineHeight = it.size.height.toFloat()
@@ -220,13 +223,12 @@ private fun TypingRunView(state: KeyboardUiState, onAction: (TypingTestAction) -
                         } else {
                             Modifier
                         }
-                        Text(
-                            promptWord(test, index, kb, blink, transliterating),
-                            fontSize = 17.sp,
-                            fontFamily = FontFamily.Monospace,
-                            // Untyped text is the resting colour; the spans in
-                            // the annotated string override it as the user goes.
-                            color = kb.secondaryText.copy(alpha = 0.45f),
+                        PromptWord(
+                            expected = test.words[index],
+                            typed = typed,
+                            blink = blink.takeIf { live },
+                            live = live,
+                            transliterating = transliterating,
                             modifier = wordModifier,
                         )
                     }
@@ -290,28 +292,51 @@ private fun errorColor(kb: KbTheme): Color =
     if (kb.dark) Color(0xFFEF7070) else Color(0xFFD64545)
 
 /**
- * One prompt word, coloured character by character against what the user
- * typed for it. The word holding the caret also carries the caret itself,
- * drawn as a background block on the character about to be typed.
+ * One word of the prompt, on its own so that a frame of the caret composes
+ * the word it is in and no other. Every word is one of these, the caret's too,
+ * and so keeps its place as the caret comes to it. It takes strings and not
+ * the test, which is a new object at every key.
  *
- * [blink] is the caret's alpha, driven by a single animation in the parent
- * — one transition for the panel rather than one per word on screen.
+ * [blink] is the caret's alpha, driven by a single animation in the parent:
+ * one transition for the panel rather than one per word on screen. Null for a
+ * word without the caret, and for a caret that stands still.
+ */
+@Composable
+private fun PromptWord(
+    expected: String,
+    typed: String?,
+    blink: State<Float>?,
+    live: Boolean,
+    transliterating: Boolean,
+    modifier: Modifier,
+) {
+    val kb = LocalKbTheme.current
+    val alpha = if (live) blink?.value ?: 1f else 1f
+    Text(
+        promptWord(expected, typed, live, kb, alpha, transliterating),
+        fontSize = 17.sp,
+        fontFamily = FontFamily.Monospace,
+        // Untyped text is the resting colour; the spans in the annotated
+        // string override it as the user goes.
+        color = kb.secondaryText.copy(alpha = 0.45f),
+        modifier = modifier,
+    )
+}
+
+/**
+ * One prompt word, coloured character by character against what the user
+ * [typed] for it, null for a word not reached yet. The [live] word also
+ * carries the caret itself, drawn as a background block on the character
+ * about to be typed, with [blink] as its alpha.
  */
 private fun promptWord(
-    test: TypingTestUi,
-    index: Int,
+    expected: String,
+    typed: String?,
+    live: Boolean,
     kb: KbTheme,
     blink: Float,
     transliterating: Boolean,
 ): AnnotatedString {
-    val expected = test.words[index]
-    val live = index == test.wordIndex
-    val typed = when {
-        live -> test.current
-        index < test.typedWords.size -> test.typedWords[index].typed
-        else -> null
-    }
-
     // Untouched words are plain text — no spans, no per-character work for
     // the hundred-odd words still ahead of the caret. The trailing space is
     // the gap to the next word, kept even here so a word never changes width
@@ -381,8 +406,11 @@ private fun TypingRunStats(state: KeyboardUiState) {
     val test = state.typingTest
     val settings = state.settings
 
-    val elapsedSeconds = test.elapsedMs / 1000.0
-    val liveWpm = test.samples.lastOrNull()?.wpm ?: 0.0
+    // The clock and its readings come live: [state] has them at zero
+    // ([withoutTypingFields]), so that a tick composes these figures alone.
+    val clock by rememberLiveTypingTest(state)
+    val elapsedSeconds = clock.elapsedMs / 1000.0
+    val liveWpm = clock.samples.lastOrNull()?.wpm ?: 0.0
     val accuracy = if (test.totalKeystrokes > 0) {
         test.correctKeystrokes * 100.0 / test.totalKeystrokes
     } else {
