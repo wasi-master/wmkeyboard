@@ -1740,8 +1740,14 @@ open class WMKeyboardService : InputMethodService() {
      * back up. A spent code is done too — and unlike the notification chip,
      * which clears its bus, [maybeShowCopiedCodeSuggestion] reads clipboard
      * history, which still holds the clip afterwards.
+     *
+     * The same text copied again is a new copy, and brings its chip back
+     * (#1993): [isNewCopy] tells it from an echo.
      */
     private var spentChipClipId: Long? = null
+
+    /** When the system clipboard's last clip was put there, as Android stamped it; see [isNewCopy]. */
+    private var lastCopyStamp = 0L
     private lateinit var snippetStore: SnippetStore
 
     /**
@@ -5321,6 +5327,8 @@ open class WMKeyboardService : InputMethodService() {
         // (#612). Not the picture a paste put back as a fallback: that is the
         // keyboard's own, and no copy the user made.
         if (KeyboardClipboard.held != null && !isOwnFallbackClip(copiedClip)) KeyboardClipboard.yieldToSystem()
+        // Ahead of every return below, so an echo of a write of the keyboard's own is still one.
+        val newCopy = isNewCopy(copiedClip)
         // A write the keyboard made and asked to be let go by (#1215): a
         // tidied copy written back, an Undo putting a clip back. It carries a
         // one-shot token rather than being matched by its text.
@@ -5517,7 +5525,7 @@ open class WMKeyboardService : InputMethodService() {
         // A copy made while the reply panel is open is almost always the next
         // message being gathered (#234).
         if (added != null) noteClipForReply(added)
-        if (added != null && added.id != spentChipClipId) spentChipClipId = null
+        if (added != null && (newCopy || added.id != spentChipClipId)) spentChipClipId = null
         // A bare code the detector once hid reaches the strip only the way
         // "Suggest copied codes" says, as it did while it was hidden.
         val codeByRule = detecting && added != null && added.kind.isTextual && ClipSensitivity.isBareCode(added.text.trim())
@@ -5558,6 +5566,22 @@ open class WMKeyboardService : InputMethodService() {
         saveClipboardSoon()
         if (_uiState.value.clipboardSuggestion?.id == gone.id) clearClipboardSuggestion()
         if (isClipboardAccessible()) _uiState.update { it.copy(clipboardItems = clipboardStore.items()) }
+    }
+
+    /**
+     * Whether [clip] was put on the clipboard since the last one heard of,
+     * going by the time Android stamps on every copy (#1993). A listener can
+     * hear about one copy more than once, and those carry the same time; the
+     * same text copied again carries a new one. Never what this keyboard put
+     * there itself, as a paste of a clip from the history does. Android 7 has
+     * no such time, so there every repeat is taken for an echo.
+     */
+    private fun isNewCopy(clip: ClipData?): Boolean {
+        if (clip == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+        val stamp = clip.description?.timestamp ?: 0L
+        val fresh = stamp != 0L && stamp != lastCopyStamp
+        lastCopyStamp = stamp
+        return fresh && !ClipboardWriteGate.isOwnWrite(clip)
     }
 
     /** Whether [clip] is a picture this keyboard put on the system clipboard itself. */
