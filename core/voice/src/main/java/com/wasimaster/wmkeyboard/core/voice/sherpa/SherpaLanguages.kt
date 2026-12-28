@@ -79,8 +79,14 @@ object SherpaLanguages {
      */
     val SINGLE: Set<String> = setOf("fa", "th", "yue", "am", "ti", "om", "sw")
 
+    /** Moondream's Parakeet Redux: the 25 European languages of NVIDIA's Parakeet v3, which it was cut down from. */
+    val PARAKEET: Set<String> = setOf(
+        "bg", "hr", "cs", "da", "nl", "en", "et", "fi", "fr", "de", "el", "hu", "it",
+        "lv", "lt", "mt", "pl", "pt", "ro", "sk", "sl", "es", "sv", "ru", "uk",
+    )
+
     /** Every language some Sherpa model transcribes. */
-    val codes: Set<String> = ZIPFORMER + NEMOTRON.keys + DOLPHIN + SENSE_VOICE + MOONSHINE + SINGLE
+    val codes: Set<String> = ZIPFORMER + NEMOTRON.keys + DOLPHIN + SENSE_VOICE + MOONSHINE + SINGLE + PARAKEET
 
     /**
      * The tag [model] is told a dictation in [languageIds] is in, or null

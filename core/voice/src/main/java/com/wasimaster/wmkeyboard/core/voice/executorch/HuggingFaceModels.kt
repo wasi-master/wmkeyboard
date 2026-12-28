@@ -29,8 +29,8 @@ import kotlinx.serialization.json.longOrNull
  *
  * - [Found.Qwen3]: a Qwen3-ASR export for sherpa-onnx (three graphs and the Qwen
  *   tokenizer), for Offline Qwen3-ASR.
- * - [Found.Sherpa]: a streaming transducer or Paraformer for sherpa-onnx, for
- *   Offline Sherpa.
+ * - [Found.Sherpa]: a transducer, a streaming Paraformer or a CTC model for
+ *   sherpa-onnx, for Offline Sherpa.
  * - [Found.Whisper]: whisper.cpp ggml files, any one of which is a model of its
  *   own, for Offline Whisper.
  *

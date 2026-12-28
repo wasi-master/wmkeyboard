@@ -1,11 +1,13 @@
 package com.wasimaster.wmkeyboard.core.voice.executorch
 
+import com.wasimaster.wmkeyboard.core.voice.sherpa.SherpaModelCheck
 import com.wasimaster.wmkeyboard.core.voice.sherpa.SherpaNative
 import java.io.File
 
 /**
  * Models the user brings, from files or from Hugging Face ([HuggingFaceModels]):
- * any sherpa-onnx streaming transducer or Paraformer for Sherpa (#1005), for a
+ * any sherpa-onnx streaming transducer or Paraformer for Sherpa (#1005), and
+ * any whole-phrase transducer or NeMo CTC model (#1940, #1978), for a
  * language or a size the catalog lacks, and any Qwen3-ASR export for
  * sherpa-onnx (#1437), a fine-tune or the 1.7B model. Each lives in a
  * `custom-` folder under its engine's, and is an [EtModel] whose [EtFile]s are
@@ -25,7 +27,8 @@ object EtCustomModels {
     /**
      * What sherpa-onnx's online transducers read from an encoder's metadata. It
      * exits the process on a model it cannot read, and that process is the
-     * keyboard, so a whole-file model is turned away here.
+     * keyboard, so a transducer without it goes to the offline recognizer
+     * instead, and only once [SherpaModelCheck] has passed it.
      */
     private val STREAMING_MARK = "decode_chunk_len".toByteArray()
 
@@ -46,6 +49,9 @@ object EtCustomModels {
         INSTALLED,
         NOT_TRANSDUCER,
         NOT_STREAMING,
+
+        /** A whole-phrase model sherpa-onnx would not load: another kind, or a vocabulary that is not its own. */
+        UNFIT,
         NEEDS_VAD,
 
         /** A Qwen3-ASR model short of a graph or a tokenizer file. */
@@ -84,16 +90,21 @@ object EtCustomModels {
         val meta = File(dir, META).takeIf { it.isFile }?.readLines() ?: return null
         val qwen3 = engine == EtEngine.QWEN3
         val files = dir.listFiles().orEmpty().filter {
-            it.name == VAD || (if (qwen3) qwen3PartOf(it.name) != null else partOf(it.name) != null)
+            it.name == VAD || (if (qwen3) qwen3PartOf(it.name) != null else partOf(it.name) != null || isWeights(it.name))
         }
+        val languages = meta.getOrNull(1).orEmpty().split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
         return EtModel(
             dir.name, engine, dir.name, meta.firstOrNull().orEmpty().ifBlank { dir.name }, Int.MAX_VALUE,
             "", "",
             files.map { EtFile(it.name, it.length(), "") },
-            languages = meta.getOrNull(1).orEmpty().split(',').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet(),
+            languages = languages,
+            // Used before the catalog's models made for one language, too.
+            specialistIn = languages,
             // Qwen3-ASR writes its own marks; a transducer only when its vocabulary has a full stop.
             writesPunctuation = qwen3 ||
                 File(dir, "tokens.txt").takeIf { it.isFile }?.useLines { lines -> lines.any { it.startsWith(". ") } } ?: false,
+            // Not there in a model imported before whole-phrase ones were taken: those are all streaming.
+            sherpaKind = SherpaKind.entries.firstOrNull { it.name == meta.getOrNull(2)?.trim() } ?: SherpaKind.STREAMING,
         )
     }
 
@@ -102,8 +113,23 @@ object EtCustomModels {
         name.startsWith("encoder") -> "encoder"
         name.startsWith("decoder") -> "decoder"
         name.startsWith("joiner") -> "joiner"
+        name.startsWith("model") -> "model"
         name == "tokens.txt" -> "tokens"
         else -> null
+    }
+
+    /**
+     * The weights a large graph keeps in a file beside it (`encoder.int8.weights`,
+     * `encoder.onnx.data`), which ONNX Runtime opens by the name the graph gives.
+     */
+    private fun isWeights(name: String): Boolean =
+        name.endsWith(".weights") || name.endsWith(".onnx.data") || name.endsWith(".onnx_data")
+
+    /** Of a full copy, an int8 one and an int4 one, the one a phone wants comes first. */
+    private fun sizeRank(name: String): Int = when {
+        ".int8." in name -> 0
+        ".int4." in name -> 1
+        else -> 2
     }
 
     /**
@@ -125,17 +151,22 @@ object EtCustomModels {
     fun isQwen3(names: List<String>): Boolean = names.any { qwen3PartOf(it) == "conv_frontend" }
 
     /**
-     * The one file to keep of each part among [names], null without an encoder, a
-     * decoder and tokens. A joiner comes along when there is one: that is a
-     * transducer, and without one a Paraformer. A model's repository usually holds
-     * a full and an int8 copy; int8 is the one a phone wants.
+     * The one file to keep of each part among [names], null without tokens and
+     * either an encoder and a decoder or a single model. A joiner comes along
+     * when there is one: that is a transducer, and without one a Paraformer; a
+     * single model is a CTC one. So do the weights a kept graph has in a file
+     * of their own ([isWeights]). A model's repository usually holds a full and
+     * an int8 copy; int8 is the one a phone wants.
      */
     fun parts(names: List<String>): List<String>? {
         val byPart = names.groupBy { partOf(it) }
-        val wanted = listOf("encoder", "decoder", "tokens") + listOfNotNull("joiner".takeIf { it in byPart })
-        return wanted.map { part ->
-            byPart[part]?.minByOrNull { if (".int8." in it) 0 else 1 } ?: return null
+        val wanted = when {
+            "encoder" !in byPart && "decoder" !in byPart && "model" in byPart -> listOf("model", "tokens")
+            else -> listOf("encoder", "decoder", "tokens") + listOfNotNull("joiner".takeIf { it in byPart })
         }
+        val kept = wanted.map { part -> byPart[part]?.minByOrNull(::sizeRank) ?: return null }
+        val stems = kept.filter { it.endsWith(".onnx") }.map { it.removeSuffix(".onnx") }
+        return kept + names.filter { name -> isWeights(name) && stems.any { name.startsWith("$it.") } }
     }
 
     /**
@@ -173,11 +204,18 @@ object EtCustomModels {
     private fun installSherpa(filesDir: File, files: List<File>, name: String, languages: Set<String>, move: Boolean): Result {
         val keep = parts(files.map { it.name }) ?: return Result.NOT_TRANSDUCER
         val chosen = files.filter { it.name in keep }
-        val encoder = chosen.first { it.name.startsWith("encoder") }
-        val marks = if (chosen.any { it.name.startsWith("joiner") }) listOf(STREAMING_MARK) else PARAFORMER_MARKS
-        if (!marks.all { holds(encoder, it) }) return Result.NOT_STREAMING
+        val encoder = chosen.firstOrNull { partOf(it.name) == "encoder" }
+        val joiner = chosen.any { it.name.startsWith("joiner") }
+        val kind = when {
+            // One graph and its tokens: a CTC model, which only the offline recognizer runs.
+            encoder == null -> SherpaModelCheck.offlineKind(chosen) ?: return Result.UNFIT
+            joiner && holds(encoder, STREAMING_MARK) -> SherpaKind.STREAMING
+            joiner -> SherpaModelCheck.offlineKind(chosen) ?: return Result.UNFIT
+            PARAFORMER_MARKS.all { holds(encoder, it) } -> SherpaKind.STREAMING
+            else -> return Result.NOT_STREAMING
+        }
         val vad = vadAmong(filesDir, files) ?: return Result.NEEDS_VAD
-        place(filesDir, EtEngine.SHERPA, chosen, vad, name, languages, move)
+        place(filesDir, EtEngine.SHERPA, chosen, vad, name, languages, move, kind)
         return Result.INSTALLED
     }
 
@@ -217,6 +255,7 @@ object EtCustomModels {
         name: String,
         languages: Set<String>,
         move: Boolean,
+        kind: SherpaKind = SherpaKind.STREAMING,
     ) {
         val dir = File(EtStore.rootDir(filesDir, engine), PREFIX + System.currentTimeMillis())
         check(dir.mkdirs() || dir.isDirectory) { "could not make $dir" }
@@ -227,7 +266,7 @@ object EtCustomModels {
                 if (!(move && file !== vad && file.renameTo(target))) file.copyTo(target, overwrite = true)
             }
             // Last: a folder without it is not read as a model.
-            File(dir, META).writeText(name.lines().first() + "\n" + languages.joinToString(","))
+            File(dir, META).writeText(name.lines().first() + "\n" + languages.joinToString(",") + "\n" + kind.name)
         } catch (e: java.io.IOException) {
             dir.deleteRecursively()
             throw e

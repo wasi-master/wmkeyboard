@@ -38,8 +38,8 @@ enum class EtEngine(val id: String, val dirName: String, val languages: Set<Stri
      * per language or a few, and NVIDIA's Nemotron for 28 languages at once),
      * decoded while the user speaks, with Silero to hear the end of a phrase;
      * and models decoded a phrase at a time ([SherpaKind]: Dolphin's 39
-     * Eastern languages, Moonshine's other languages, SenseVoice and a few
-     * single-language ones), with Silero cutting the phrases.
+     * Eastern languages, Moonshine's other languages, SenseVoice, Parakeet
+     * Redux, GigaAM and a few more), with Silero cutting the phrases.
      */
     SHERPA("sherpa", "sherpa", SherpaLanguages.codes),
 
@@ -271,6 +271,12 @@ class EtModel(
      */
     val specialist: Boolean = false,
     /**
+     * Of a model for a few languages, the ones it is a [specialist] in: GigaAM
+     * was made for Russian, and its English is only a match for the others'.
+     * It goes first for a dictation that takes in one of these.
+     */
+    val specialistIn: Set<String> = emptySet(),
+    /**
      * Weights under a licence that allows personal use but not every
      * commercial one (Moonshine's Community License for its languages other
      * than English): the model's row says so before it is downloaded.
@@ -313,6 +319,10 @@ class EtModel(
     fun supports(languageId: String): Boolean =
         !punctuation && languageId.trim().lowercase().substringBefore('-').substringBefore('_') in
             (languages ?: engine.languages)
+
+    /** Whether a dictation in [languageIds] is one this model was made for ([specialist], [specialistIn]). */
+    fun isSpecialistFor(languageIds: List<String>): Boolean =
+        specialist || languageIds.any { it.trim().lowercase().substringBefore('-').substringBefore('_') in specialistIn }
 
     companion object {
         /**
@@ -377,6 +387,33 @@ object EtCatalog {
             npuSeconds = seconds,
         )
     }
+
+    /**
+     * An offline transducer for Sherpa that k2-fsa publishes as one tar.bz2 in
+     * the `asr-models` release: [archive] holds its encoder, decoder, joiner
+     * and tokens.txt. All of them so far write marks and capitals.
+     */
+    @Suppress("detekt.LongParameterList")
+    private fun sherpaArchive(
+        id: String,
+        dirName: String,
+        label: String,
+        millions: Int,
+        archive: String,
+        bytes: Long,
+        sha256: String,
+        languages: Set<String>,
+    ): EtModel = EtModel(
+        id, EtEngine.SHERPA, dirName, label, millions,
+        "github.com/k2-fsa/sherpa-onnx", "asr-models",
+        listOf(
+            SILERO_VAD,
+            EtFile("$archive.tar.bz2", bytes, sha256, url = "$QNN_RELEASES/asr-models/$archive.tar.bz2", archive = true),
+        ),
+        languages = languages,
+        writesPunctuation = true,
+        sherpaKind = SherpaKind.TRANSDUCER,
+    )
 
     /**
      * Parakeet TDT 0.6B v3 (release asr-models-qnn-binary-2, built with
@@ -1097,6 +1134,68 @@ object EtCatalog {
             sherpaKind = SherpaKind.WENET_CTC,
             specialist = true,
         ),
+        // Salute Devices' GigaAM v4 (MIT; #1978), Russian first and English
+        // with it, with marks and capitals: 4.05% of words wrong on Russian
+        // FLEURS, where v3 had 5.36%. An offline RNN-T exported by k2-fsa, the
+        // encoder int8.
+        EtModel(
+            "sherpa-gigaam-v4", EtEngine.SHERPA, "gigaam-v4", "GigaAM v4", 240,
+            "csukuangfj/sherpa-onnx-nemo-transducer-punct-giga-am-v4-ru-en-2026-11-28",
+            "963201ca6ea635f0c37efa8b1d1ab62f9b47cdb1",
+            listOf(
+                EtFile("tokens.txt", 9_982L, "4af4f59269ff664ea6a55838b12fa0cb5e07bd5e019202b4d38b3fbc9275e923"),
+                SILERO_VAD,
+                EtFile("decoder.onnx", 4_600_143L, "af4b2b18119edd8886f7f1707e425fdf6d33b04fecee10694946c097b75073d2"),
+                EtFile("joiner.onnx", 2_712_927L, "5dd00da87105cefba92ee239a04d6e1fdb8b22c3e8240223aa435da732828aee"),
+                EtFile("encoder.int8.onnx", 240_077_125L, "fb46dc31e87e4984dae9a2505dceb2cb9bf7b45dc12992dd09425dc0a773ce9d"),
+            ),
+            languages = setOf("ru", "en"),
+            writesPunctuation = true,
+            sherpaKind = SherpaKind.TRANSDUCER,
+            specialistIn = setOf("ru"),
+        ),
+        // Moondream's Parakeet Redux (CC-BY-4.0; #993): NVIDIA's Parakeet v3
+        // trained down to weights of -1, 0 and 1, which k2-fsa's int4 export
+        // keeps exactly. About half the download of the Parakeet engine's own
+        // models, and a little less accurate than they are.
+        EtModel(
+            "sherpa-parakeet-redux", EtEngine.SHERPA, "parakeet-redux", "Parakeet Redux", 600,
+            "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-redux-int4",
+            "1c67bb26a4625f3167c2e6fc16394cba227151a3",
+            listOf(
+                EtFile("tokens.txt", 93_939L, "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"),
+                SILERO_VAD,
+                EtFile("decoder.int8.onnx", 11_845_274L, "208eb17e9580245ee596a467045e5bd013e4a4225df30f53b801743406223453"),
+                EtFile("joiner.int8.onnx", 6_355_277L, "b37a7e10c1747684caba81f4209068a9dc8427f80ba4a180b9d9b05d045d2e40"),
+                EtFile("encoder.int4.onnx", 41_929_245L, "cb828d8fafdaa1cc6d1778bc3f2749bd537a84c4203f461abe703f5cc246f0ee"),
+                // The encoder's weights: ONNX Runtime finds them beside it, by this name.
+                EtFile("encoder.int4.weights", 328_192_000L, "5fbbdc7f17fc2ef4895210425a656472b9015afd66183a3dab6822219def1a91"),
+            ),
+            languages = SherpaLanguages.PARAKEET,
+            writesPunctuation = true,
+            sherpaKind = SherpaKind.TRANSDUCER,
+        ),
+        // NVIDIA's Parakeet TDT-CTC 110M (CC-BY-4.0; #1940), its transducer
+        // half, int8: the one the Parakeet engine has for Snapdragon NPUs, for
+        // every other phone. k2-fsa's Hugging Face repository for it is empty,
+        // so it comes from their release.
+        sherpaArchive(
+            "sherpa-en-parakeet-110m", "en-parakeet-110m", "Parakeet TDT-CTC 110M", 110,
+            "sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8", 108_035_095L,
+            "f628312e9fdf8686374cb01a69425c41732529d540860311f16f37cbc32cfe9b",
+            languages = setOf("en"),
+        ),
+        // X-ASR's offline Zipformer transducer for Chinese and English
+        // (Apache-2.0; #1940), both in one sentence too, with marks and
+        // capitals. From k2-fsa's release rather than Hugging Face: the copy
+        // there is the first export, which fails on very short clips
+        // (sherpa-onnx issue 3685); the release's was replaced with a fixed one.
+        sherpaArchive(
+            "sherpa-zh-en-xasr", "zh-en-xasr", "X-ASR Chinese + English", 150,
+            "sherpa-onnx-x-asr-zipformer-transducer-zh-en-punct-int8-2026-06-03", 136_396_739L,
+            "5d02c36d7b44e886b7c8f0d8e051f8713acab96c264bb6ef9e718be39a6a2224",
+            languages = setOf("zh", "en"),
+        ),
         // Moonshine's models for languages other than English, quantised and
         // converted for sherpa-onnx by k2-fsa. The Moonshine AI Community
         // License covers them: free for personal and research use and for
@@ -1452,7 +1551,7 @@ object EtStore {
     /** [active]'s choice among [models]. */
     fun pick(models: List<EtModel>, languageIds: List<String>): EtModel? {
         val fits = models.filter { model -> languageIds.all(model::supports) }
-        val (specialists, general) = fits.partition { it.specialist }
+        val (specialists, general) = fits.partition { it.isSpecialistFor(languageIds) }
         val first = if (languageIds.isEmpty()) {
             // A one-language copy of a general model never stands in for it.
             general.filterNot { it.supersedes != null && it.languages?.size == 1 }

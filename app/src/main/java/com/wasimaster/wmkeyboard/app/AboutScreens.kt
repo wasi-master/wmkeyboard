@@ -1163,6 +1163,33 @@ private val bundledAttributions: List<Attribution> = buildList {
         )
         add(
             Attribution(
+                "GigaAM v4",
+                R.string.about_bundled_gigaam_used,
+                "Copyright (c) 2026 Giga (Salute Devices); ONNX conversion by the k2-fsa project",
+                "MIT", "mit-gigaam.txt",
+                "https://github.com/salute-developers/GigaAM",
+            ),
+        )
+        add(
+            Attribution(
+                "Parakeet Redux",
+                R.string.about_bundled_parakeet_redux_used,
+                "Moondream, on NVIDIA's Parakeet TDT 0.6B v3; ONNX conversion by the k2-fsa project",
+                "CC-BY-4.0", "cc-by-4.0-parakeet.txt",
+                "https://huggingface.co/moondream/parakeet-redux",
+            ),
+        )
+        add(
+            Attribution(
+                "X-ASR",
+                R.string.about_bundled_xasr_used,
+                "Gilgamesh-J; ONNX conversion by the k2-fsa project",
+                "Apache-2.0", "apache-2.0.txt",
+                "https://github.com/Gilgamesh-J/X-ASR",
+            ),
+        )
+        add(
+            Attribution(
                 "Moonshine (languages other than English)",
                 R.string.about_bundled_moonshine_languages_used,
                 "Copyright (c) 2025 Useful Sensors, Inc. (dba Moonshine AI); conversion by the k2-fsa project",

@@ -273,10 +273,14 @@ object SherpaEngine {
         release()
         OmnilingualEngine.release()
         Qwen3AsrEngine.release()
-        fun named(vararg prefixes: String): String? = model.files
-            .firstOrNull { f -> f.name != "silero_vad.onnx" && prefixes.any(f.name::startsWith) }
-            ?.let { EtStore.file(filesDir, model, it).path }
-        val tokens = EtStore.file(filesDir, model, "tokens.txt").path
+        // Off the disk rather than the catalog: a model that came as one archive
+        // is not listed there file by file. A graph's weights can sit beside it
+        // under its own name, so only graphs count, an int8 one first.
+        val graphs = dir.listFiles().orEmpty().map { it.name }
+            .filter { it != "silero_vad.onnx" && (it.endsWith(".onnx") || it.endsWith(".ort")) }
+            .sortedWith(compareBy({ ".int8." !in it }, { it }))
+        fun named(prefix: String): String? = graphs.firstOrNull { it.startsWith(prefix) }?.let { File(dir, it).path }
+        val tokens = File(dir, "tokens.txt").path
         val (a, b, c) = when (model.sherpaKind) {
             SherpaKind.MOONSHINE -> Triple(named("encoder"), named("decoder_model_merged"), null)
             SherpaKind.TRANSDUCER -> Triple(named("encoder"), named("decoder"), named("joiner"))
@@ -349,7 +353,8 @@ object SherpaEngine {
         freeOffline()
         OmnilingualEngine.release()
         Qwen3AsrEngine.release()
-        fun part(prefix: String) = model.files.first { it.name.startsWith(prefix) }.let { EtStore.file(filesDir, model, it) }.path
+        fun part(prefix: String) = model.files.first { it.name.startsWith(prefix) && !it.name.endsWith(".weights") && !it.name.endsWith("data") }
+            .let { EtStore.file(filesDir, model, it) }.path
         val beamed = if (wanted) {
             try {
                 val hotwords = spellingFor(filesDir, model)

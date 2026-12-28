@@ -70,7 +70,7 @@ class SherpaLanguagesTest {
 
     @Test
     fun `sherpa takes the languages its new models bring`() {
-        for (code in listOf("am", "ti", "om", "sw", "fa", "uz", "yue", "my", "km", "tr", "pl", "hi", "ur")) {
+        for (code in listOf("am", "ti", "om", "sw", "fa", "uz", "yue", "my", "km", "tr", "pl", "hi", "ur", "el", "mt")) {
             assertTrue(code, EtEngine.SHERPA.supports(code))
         }
         assertFalse(EtEngine.SHERPA.supports("yo"))
@@ -86,6 +86,11 @@ class SherpaLanguagesTest {
     fun `every sherpa model carries Silero, and every offline one names its files`() {
         for (model in EtCatalog.models.filter { it.engine == EtEngine.SHERPA && !it.punctuation }) {
             assertTrue(model.id, model.files.any { it.name == "silero_vad.onnx" })
+            // One that comes as an archive has its files inside it.
+            if (model.files.any { it.archive }) {
+                assertTrue(model.id, model.sherpaKind.offline)
+                continue
+            }
             assertTrue(model.id, model.files.any { it.name == "tokens.txt" })
             when (model.sherpaKind) {
                 SherpaKind.STREAMING -> {
@@ -96,6 +101,9 @@ class SherpaLanguagesTest {
                     assertTrue(model.id, model.files.any { it.name == "encoder_model.ort" })
                     assertTrue(model.id, model.files.any { it.name == "decoder_model_merged.ort" })
                     assertTrue(model.id, model.nonCommercial)
+                }
+                SherpaKind.TRANSDUCER -> for (part in listOf("encoder", "decoder", "joiner")) {
+                    assertEquals(model.id, 1, model.files.count { it.name.startsWith(part) && it.name.endsWith(".onnx") })
                 }
                 else -> assertTrue(model.id, model.files.any { it.name.startsWith("model") })
             }
@@ -127,6 +135,17 @@ class SherpaLanguagesTest {
         assertEquals(dolphin, EtStore.pick(both, emptyList()))
         assertTrue(EtStore.inUse(farsi, both))
         assertTrue(EtStore.inUse(dolphin, both))
+    }
+
+    @Test
+    fun `gigaam dictates russian over a larger model, and leaves it english`() {
+        val gigaam = EtCatalog.byId("sherpa-gigaam-v4")!!
+        val both = listOf(nemotron, gigaam)
+        assertEquals(gigaam, EtStore.pick(both, listOf("ru")))
+        assertEquals(gigaam, EtStore.pick(both, listOf("en_US", "ru_RU")))
+        assertEquals(nemotron, EtStore.pick(both, listOf("en")))
+        assertEquals(nemotron, EtStore.pick(both, emptyList()))
+        assertTrue(EtStore.inUse(gigaam, both))
     }
 
     @Test

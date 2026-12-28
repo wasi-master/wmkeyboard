@@ -456,6 +456,7 @@ internal fun customModelProblem(outcome: EtCustomModels.Result?): Int? = when (o
     EtCustomModels.Result.INSTALLED -> null
     EtCustomModels.Result.NOT_TRANSDUCER -> R.string.voice_sherpa_custom_not_transducer
     EtCustomModels.Result.NOT_STREAMING -> R.string.voice_sherpa_custom_not_streaming
+    EtCustomModels.Result.UNFIT -> R.string.voice_sherpa_custom_unfit
     EtCustomModels.Result.NEEDS_VAD -> R.string.voice_sherpa_custom_needs_vad
     EtCustomModels.Result.QWEN3_INCOMPLETE -> R.string.voice_qwen3_custom_incomplete
     EtCustomModels.Result.QWEN3_UNREADABLE -> R.string.voice_qwen3_custom_unreadable
