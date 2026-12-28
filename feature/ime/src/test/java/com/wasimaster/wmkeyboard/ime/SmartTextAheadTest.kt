@@ -59,4 +59,53 @@ class SmartTextAheadTest {
         ahead.keep(word, 1, before.length + 2, "no", "", 100)
         assertNull(ahead.textFor(word, 1, before.length + 2, "no", 48))
     }
+
+    @Test
+    fun `a read between two words serves the next one from its first letter`() {
+        val word = StringBuilder()
+        val asked = 20 + SmartTextAhead.SLACK
+        ahead.keep(word, 1, before.length, "", read(before, asked), asked)
+        // Nothing typed yet: the field is asked, whatever was kept.
+        assertNull(ahead.textFor(word, 1, before.length, "", 20))
+        for (shown in listOf("n", "no", "noon")) {
+            assertEquals(read(before + shown, 20), ahead.textFor(word, 1, before.length + shown.length, shown, 20))
+        }
+        // Not for a word begun somewhere else, or one with a buffer of its own.
+        assertNull(ahead.textFor(word, 1, before.length + 4, "n", 20))
+        assertNull(ahead.textFor(StringBuilder("n"), 1, before.length + 1, "n", 20))
+        ahead.drop()
+        assertNull(ahead.textFor(word, 1, before.length + 1, "n", 20))
+    }
+
+    @Test
+    fun `an empty answer counts only at the start of the field`() {
+        val word = StringBuilder()
+        ahead.keep(word, 1, before.length, "", "", 100)
+        assertNull(ahead.textFor(word, 1, before.length + 1, "n", 48))
+        ahead.keep(word, 1, 0, "", "", 100)
+        assertEquals("n", ahead.textFor(word, 1, 1, "n", 48))
+        // Nor one read with text selected or the caret unknown.
+        ahead.keep(word, 1, -1, "", before, 100)
+        assertNull(ahead.textFor(word, 1, 0, "n", 48))
+    }
+
+    @Test
+    fun `a word whose shown text changes under one buffer is followed`() {
+        // Avro: the keys only grow, the reading may get shorter.
+        val word = StringBuilder("k")
+        ahead.keep(word, 1, before.length + 1, "ক", before + "ক", 100)
+        for (shown in listOf("খ", "খো", "খ্রি", "খ")) {
+            word.append("h")
+            assertEquals(before + shown, ahead.textFor(word, 1, before.length + shown.length, shown, 48))
+        }
+        // The echo of the longer reading is still the last caret known.
+        assertNull(ahead.textFor(word, 1, before.length + 4, "খ", 48))
+    }
+
+    @Test
+    fun `nothing is kept where the field may show something else`() {
+        val word = StringBuilder("no")
+        ahead.keep(word, 1, before.length + 2, null, before + "no", 100)
+        assertNull(ahead.textFor(word, 1, before.length + 2, "no", 48))
+    }
 }

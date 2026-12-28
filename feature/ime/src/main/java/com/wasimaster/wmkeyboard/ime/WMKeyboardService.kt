@@ -12524,6 +12524,7 @@ open class WMKeyboardService : InputMethodService() {
         expectedSelStart = attribute?.initialSelStart ?: -1
         expectedSelEnd = attribute?.initialSelEnd ?: -1
         fieldEndsAt = -1
+        pickSpaceCaret = -1
         if (!restarting) backwardSelection.forget()
         // An accent waiting for its letter was waiting in the last field.
         if (!restarting) setPendingDeadKey(null)
@@ -13781,7 +13782,8 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * The caret [commitComposing] just left behind a word ending in a letter,
-     * or -1. Read by [onSpace] straight after the commit.
+     * a digit or a mark on a letter ([endsInWordChar]), or -1. Read by
+     * [onSpace] straight after the commit.
      */
     private var plainCommitEnd = -1
 
@@ -13792,6 +13794,13 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var ownSpaceCaret = -1
     private var ownSpaceCaps = 0
+
+    /**
+     * Where a pick from the strip that typed its own space expects the caret,
+     * or -1 ([expectPickSpace]). The first echo with no composing region
+     * spends it, whether it landed there or not.
+     */
+    private var pickSpaceCaret = -1
 
     /**
      * The buffer whose region [undoDoubledWord] is watching, and where that
@@ -14068,6 +14077,12 @@ open class WMKeyboardService : InputMethodService() {
             ownSpaceEndsAt = if (newSelStart == newSelEnd && newSelStart > 0) newSelStart else -1
             ownSpaceEcho = ownSpaceCaret >= 0 && newSelStart == newSelEnd && newSelStart == ownSpaceCaret
             ownSpaceCaret = -1
+        }
+        // The same for the space a pick typed. [ownSpaceEndsAt] is left alone:
+        // Shift would take a word picked before it for one to re-case.
+        if (pickSpaceCaret >= 0 && candidatesStart < 0) {
+            if (newSelStart == newSelEnd && newSelStart == pickSpaceCaret) ownSpaceEcho = true
+            pickSpaceCaret = -1
         }
         if (newSelStart != lastRevealedCaret || newSelEnd != lastRevealedCaret) lastRevealedCaret = -1
         if (selectionAnchor != newSelStart && selectionAnchor != newSelEnd) selectionAnchor = -1
@@ -17572,6 +17587,8 @@ open class WMKeyboardService : InputMethodService() {
         revision?.expectDelete(length, 0)
         if (expectedSelStart >= 0) noteDeletedForLearning(expectedSelStart - length, expectedSelStart)
         ic.deleteSurroundingText(length, 0)
+        // The next step may be as long, and leave the caret where it was.
+        smartAhead.drop()
         syncPreviousWordFromField(ic)
         return true
     }
@@ -21718,12 +21735,12 @@ open class WMKeyboardService : InputMethodService() {
      * caret's offset and not every editor will give it. The text is the same
      * either way, the very same character included, a no-break space or a tab.
      * A line break is not a space here, for the reason [spacedAfterCaret] gives.
-     * [trustWeb] lets a web editor's text count, for a caller that knows it is
-     * real.
      */
-    private fun stepOverFollowingSpace(ic: InputConnection, trustWeb: Boolean = false): Boolean {
-        if (!trustWeb && isWebEditField()) return false
-        val next = ic.getTextAfterCursor(1, 0)
+    private fun stepOverFollowingSpace(ic: InputConnection): Boolean =
+        !isWebEditField() && stepOver(ic, ic.getTextAfterCursor(1, 0))
+
+    /** [stepOverFollowingSpace] for a caller that has read [next], what follows the caret, itself. */
+    private fun stepOver(ic: InputConnection, next: CharSequence?): Boolean {
         if (next == null || !spacedAfterCaret(next)) return false
         val gap = next.subSequence(0, 1).toString()
         mirrorTypedIntoRevision(ic, gap)
@@ -21771,6 +21788,8 @@ open class WMKeyboardService : InputMethodService() {
         if (!swallowsAutoSpace(text, state.fieldKind) { quoteContext(ic) } && !hugsAsListedMark(text, state)) return false
         if (ic.getTextBeforeCursor(1, 0)?.toString() != " ") return false
         ic.deleteSurroundingText(1, 0)
+        // The mark ends up where the space was, so the caret may not seem to move.
+        smartAhead.drop()
         return true
     }
 
@@ -22893,6 +22912,8 @@ open class WMKeyboardService : InputMethodService() {
         // Same length, so the caret lands back behind the same space, and the
         // next press finds it there.
         ownSpaceEndsAt = caret
+        // No caret move, so no echo to say the text in front changed.
+        smartAhead.drop()
         forgetCapitalsLowered(next)
         return true
     }
@@ -24048,6 +24069,8 @@ open class WMKeyboardService : InputMethodService() {
         // next commit before the strip catches up.
         commitResolution = null
         dropSpacebarCorrection()
+        // "the " back to "teh " moves no caret, so no echo says so.
+        smartAhead.drop()
         when (revert.kind) {
             RevertibleCommit.Kind.AUTOCORRECT -> {
                 // The rejection itself waits for the next key: see
@@ -25608,7 +25631,7 @@ open class WMKeyboardService : InputMethodService() {
             syncPreviousWordFromField(ic)
         }
         noteNumberRun(ic, cached)
-        refreshSuggestions()
+        refreshSuggestions(behindBreak = cached != null && cached.lastOrNull()?.let(AddressToken::isTokenChar) != true)
     }
 
     /**
@@ -26948,6 +26971,8 @@ open class WMKeyboardService : InputMethodService() {
         ic.deleteSurroundingText(left.length, 0)
         ic.commitText(next, 1)
         ic.endBatchEdit()
+        // ", " to ". " moves no caret, so no echo says so.
+        smartAhead.drop()
         lastSpaceTime = 0
         spaceCycleStep = step
         spaceCycleTail = ic.getTextBeforeCursor(SPACE_CYCLE_TAIL, 0)?.toString()
@@ -27199,6 +27224,8 @@ open class WMKeyboardService : InputMethodService() {
             if (before == " ") {
                 ic.deleteSurroundingText(1, 0)
                 ic.commitText("\t", 1)
+                // One character for one: the caret may not seem to move.
+                smartAhead.drop()
                 lastSpaceTime = 0
                 return
             }
@@ -27276,7 +27303,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         // Next-word predictions (learned bigrams, including word → emoji)
         // appear once the word is committed.
-        refreshSuggestions()
+        refreshSuggestions(behindBreak = space == " ")
     }
 
     /**
@@ -30486,14 +30513,9 @@ open class WMKeyboardService : InputMethodService() {
         }
         composing = StringBuilder()
         // Where the caret now sits, for [onSpace]'s caps answer: known only
-        // when the word's start was, and only for a word ending in a letter.
-        plainCommitEnd = if (wordStart >= 0 && output.isNotEmpty() &&
-            Character.isLetterOrDigit(output.codePointBefore(output.length))
-        ) {
-            wordStart + fieldForm(output, state).length
-        } else {
-            -1
-        }
+        // when the word's start was, and only for a word ending in a letter
+        // or in a mark on one, as many Bengali and Hindi words do.
+        plainCommitEnd = if (wordStart >= 0 && endsInWordChar(output)) wordStart + fieldForm(output, state).length else -1
         // Whatever was resolving belonged to the word just committed.
         pendingResolution = null
         // The next words go up as soon as they are read. Nothing follows a
@@ -32151,6 +32173,8 @@ open class WMKeyboardService : InputMethodService() {
                 ic.deleteSurroundingText(offer.text.length, 0)
                 ic.commitText(Zawgyi.toUnicode(offer.text), 1)
                 ic.endBatchEdit()
+                // The same length again moves no caret, so no echo says so.
+                smartAhead.drop()
             }
             ZawgyiOffer.Field -> {
                 currentInputConnection?.let { commitComposing(it, autocorrect = false) }
@@ -37226,6 +37250,10 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     private fun refreshSmartSuggestion() {
+        // What was kept between two words is good only while nothing is
+        // edited there. An edit comes through here itself or by the echo of
+        // the caret it moved; one that does neither drops the text itself.
+        if (composing.isEmpty()) smartAhead.drop()
         // Every path that re-reads the text for a chip re-reads it for the
         // stickers too; they have their own gate, below.
         refreshStickerOffer()
@@ -37369,39 +37397,55 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * Where one scan for a smart chip gets its text: [known], or a read of
      * [ask] characters with the buffer [word] standing at the caret as
-     * [shown]. [shown] is empty when the field may hold something else.
+     * [shown] ([smartShown]).
      */
     private class SmartTextSource(
         val word: StringBuilder,
-        val shown: String,
+        val shown: String?,
         val lookbehind: Int,
         val ask: Int,
         val known: String?,
+        /** [SmartTextAhead.drops] when the scan began. */
+        val drops: Int,
     )
 
     private fun smartTextSource(): SmartTextSource {
-        val state = _uiState.value
         val lookbehind = smartLookbehind()
-        // Only where the letters typed are the letters in the field. A
-        // transliteration, a glide over shared keys or styled text is read.
-        val plain = !state.composer.isTransliterating && !state.composer.isConversion && !state.layouts.ambiguousKeys &&
-            !duetWord.active && keymanSession == null && outputEncoding == null && fancyOutputStyle(state) == null
-        val shown = if (plain) composing.toString() else ""
+        val shown = smartShown()
         return SmartTextSource(
             word = composing,
             shown = shown,
             lookbehind = lookbehind,
-            ask = if (shown.isEmpty()) lookbehind else lookbehind + SmartTextAhead.SLACK,
-            known = smartAhead.textFor(composing, inputStarts, collapsedCaret(), shown, lookbehind),
+            ask = if (shown == null) lookbehind else lookbehind + SmartTextAhead.SLACK,
+            known = smartAhead.textFor(composing, inputStarts, collapsedCaret(), shown.orEmpty(), lookbehind),
+            drops = smartAhead.drops,
         )
+    }
+
+    /**
+     * The word being typed as the keyboard last put it in the field, empty
+     * between two words, or null where the field may hold something else: a
+     * conversion, a glide over shared keys, a two-thumb word, encoded or
+     * styled text. A transliteration shows its reading, not its keys.
+     */
+    private fun smartShown(): String? {
+        val state = _uiState.value
+        return when {
+            state.composer.isConversion || state.layouts.ambiguousKeys || duetWord.active || keymanSession != null ||
+                outputEncoding != null || fancyOutputStyle(state) != null -> null
+            composing.isEmpty() -> ""
+            state.composer.isTransliterating -> state.composingPreview.ifEmpty { null }
+            else -> composing.toString()
+        }
     }
 
     /** The caret as the app last reported it, or -1 with text selected or nothing known. */
     private fun collapsedCaret(): Int = if (expectedSelStart == expectedSelEnd) expectedSelStart else -1
 
-    /** Keeps what [read] says stands in front of the word, unless the word moved on during the read. */
+    /** Keeps what [read] says stands in front of the word, unless the word or the text there changed during the read. */
     private fun keepSmartAhead(source: SmartTextSource, read: String) {
-        if (composing === source.word && composing.contentEquals(source.shown)) {
+        val stands = source.drops == smartAhead.drops && composing === source.word
+        if (stands && source.shown != null && source.shown == smartShown()) {
             smartAhead.keep(source.word, inputStarts, collapsedCaret(), source.shown, read, source.ask)
         } else {
             smartAhead.drop()
@@ -40595,7 +40639,13 @@ open class WMKeyboardService : InputMethodService() {
             (state.fieldKind == FieldKind.URI || patternGateOpen(trigger))
     }
 
-    private fun refreshSuggestions() = trace(ImeTrace.REFRESH_SUGGESTIONS) { refreshStrip() }
+    /**
+     * [behindBreak]: the caller knows the character in front of the caret, a
+     * space it just typed or text it just read, to be none a web or email
+     * address holds, or that there is none ([caretAtAddress]).
+     */
+    private fun refreshSuggestions(behindBreak: Boolean = false) =
+        trace(ImeTrace.REFRESH_SUGGESTIONS) { refreshStrip(behindBreak) }
 
     /** The check in flight for [caretAtAddress], and the buffer it is about. */
     private var addressJob: Job? = null
@@ -40632,9 +40682,15 @@ open class WMKeyboardService : InputMethodService() {
      * The commit never relies on this: it reads for itself whether the word it
      * ends is a piece of an address, unless it is the [addressFreeWord].
      */
-    private fun caretAtAddress(state: KeyboardUiState): Boolean {
+    private fun caretAtAddress(state: KeyboardUiState, behindBreak: Boolean): Boolean {
         if (state.layouts.ambiguousKeys) {
             addressJob?.cancel()
+            return false
+        }
+        // No address ends in front of the caret: nothing to ask the field.
+        if (behindBreak && composing.isEmpty()) {
+            addressJob?.cancel()
+            addressWord = null
             return false
         }
         val word = composing
@@ -40705,7 +40761,7 @@ open class WMKeyboardService : InputMethodService() {
         }
     }
 
-    private fun refreshStrip() {
+    private fun refreshStrip(behindBreak: Boolean) {
         // Before anything else, so what the spacebar says about the letters
         // before this one is gone with them, early returns below or not.
         refreshSpacebarCorrection()
@@ -40813,7 +40869,7 @@ open class WMKeyboardService : InputMethodService() {
         // `example.com/sear` gets words like any other, and the commit still
         // leaves the piece as typed.
         if (offerEmailDomains(state)) return
-        val addressPiece = !state.settings.suggestionSources.inAddresses && caretAtAddress(state)
+        val addressPiece = !state.settings.suggestionSources.inAddresses && caretAtAddress(state, behindBreak)
         if (addressPiece || holdsModeWordChar(composing, state.settings.autoText.wordChars)) {
             clearStripInAddress()
             return
@@ -42608,6 +42664,7 @@ open class WMKeyboardService : InputMethodService() {
                 cased
             }
         }
+        val pickedAt = if (replacedWord == null) pickedWordStart(pickState, lead) else -1
         ic.commitText(lead + committed + tail, pickCaretOffset(spaced) + (rest?.text?.length ?: 0))
         if (batched) ic.endBatchEdit()
         if (rest != null) armJoinedPickUndo(pickState, suggestion, committed, rest)
@@ -42702,8 +42759,36 @@ open class WMKeyboardService : InputMethodService() {
                 octopus = emptyMap(),
             )
         }
-        maybeAutoCapitalize()
+        maybeAutoCapitalize(knownCaps = expectPickSpace(pickedAt, committed, tail))
         refreshSuggestions()
+    }
+
+    /**
+     * Where a word picked now starts in the field, [lead] being the space put
+     * in front of it, or -1 when that is not known. Asked ahead of the commit,
+     * with the word it replaces still composing.
+     */
+    private fun pickedWordStart(state: KeyboardUiState, lead: String): Int {
+        val caret = collapsedCaret()
+        return when {
+            caret < 0 -> -1
+            composing.isEmpty() -> caret + lead.length
+            else -> caret - state.composingPreview.ifEmpty { composedPreview(state, composing.toString()) }.length
+        }
+    }
+
+    /**
+     * After a pick put [word] and then [tail] in at [start]: the caps mode of
+     * the caret there when it needs no read ([capsAfterWordAndSpace]), else
+     * null. The pick's echo is told apart by its caret ([pickSpaceCaret]), and
+     * is then answered as the echo of the space bar's own space is.
+     */
+    private fun expectPickSpace(start: Int, word: String, tail: String): Int? {
+        pickSpaceCaret = -1
+        if (tail.isEmpty() || !endsInWordChar(word)) return null
+        if (start >= 0) pickSpaceCaret = start + fieldForm(word).length + tail.length
+        ownSpaceCaps = capsAfterWordAndSpace()
+        return ownSpaceCaps
     }
 
     /**
@@ -47739,6 +47824,8 @@ open class WMKeyboardService : InputMethodService() {
      * may be a suggestion that is not there, but none shows while a word is
      * highlighted, so the space after a replaced word is the field's own and
      * is stepped over there too rather than doubled (#955).
+     *
+     * What follows the caret is read once for both questions about it.
      */
     private fun commitGestureSpace(ic: InputConnection, state: KeyboardUiState, replacedSelection: Boolean = false) {
         // The word was the key No space was armed for (#1233): no space after
@@ -47753,8 +47840,8 @@ open class WMKeyboardService : InputMethodService() {
         // A word glided back into the middle of a sentence lands in front of
         // the space that was already there; the caret goes past it, ready for
         // the next word, the same as after a typed one (#662).
-        if (stepOverFollowingSpace(ic, trustWeb = replacedSelection)) return
         val next = ic.getTextAfterCursor(1, 0)
+        if ((replacedSelection || !isWebEditField()) && stepOver(ic, next)) return
         // In front of a mark that closes up onto the word ("question⌶?") the
         // space waits for a letter, as a strip pick's does (#679): typed now,
         // a word glided back in before a full stop read "word ." (#974).
@@ -51903,6 +51990,8 @@ open class WMKeyboardService : InputMethodService() {
             ic.deleteSurroundingText(old.length, 0)
             ic.commitText(rewritten, 1)
             ic.endBatchEdit()
+            // "at 5 pm" to "at 6 pm" moves no caret, so no echo says so.
+            smartAhead.drop()
             GeminiTranscribe.addedPart(old, rewritten).takeIf { it.isNotBlank() }?.let { learn(it) }
             lastVoiceCommit = rewritten
             refreshShiftForContext()
@@ -52559,6 +52648,8 @@ open class WMKeyboardService : InputMethodService() {
         ic.deleteSurroundingText(old.length, 0)
         ic.commitText(replacement, 1)
         ic.endBatchEdit()
+        // "hello" to "Hello" moves no caret, so no echo says so.
+        smartAhead.drop()
         if (lastVoiceCommit == old) lastVoiceCommit = replacement
         refreshVoiceContext()
         return replacement
@@ -80237,6 +80328,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun invalidateExpectedSelection() {
         expectedSelStart = -1
         expectedSelEnd = -1
+        smartAhead.drop()
         // Every caller of this is a place the field changed under us, so the
         // engine's context is suspect too. Folding it in here means a future
         // caller cannot forget to say so.
@@ -80477,9 +80569,16 @@ open class WMKeyboardService : InputMethodService() {
         return autoCapitalizeShift(script, language)
     }
 
+    /** Whether [text] ends in a letter, a digit or a combining mark (a Bengali vowel sign). */
+    private fun endsInWordChar(text: CharSequence): Boolean {
+        if (text.isEmpty()) return false
+        val last = Character.codePointBefore(text, text.length)
+        return Character.isLetterOrDigit(last) || (last <= Char.MAX_VALUE.code && WordContext.isWordChar(last.toChar()))
+    }
+
     /**
      * What [android.text.TextUtils.getCapsMode] answers with the caret right
-     * after "word " — a word ending in a letter or digit, then one space — which
+     * after "word " — a word that [endsInWordChar], then one space — which
      * is a function of the field's flags alone: the text before the space is
      * not a sentence end, so sentence mode says no, and word mode says yes
      * unless sentence mode was also asked for (that branch returns before
