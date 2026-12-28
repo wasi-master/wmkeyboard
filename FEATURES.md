@@ -3135,6 +3135,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Mark attaches with no leading space
   - Context-aware spacing `uncommon` — reads the characters either side of the cursor to decide on a leading and/or trailing space
     - Re-measured after a rail keystroke — so a space typed on the panel does not become two
+  - No closing full stop in a search box — A phrase going into a field with a Search key or an address bar loses the full stop the recognizer ended it with, in any script (#1939); one said as "period" stays
   - Undo the last dictated phrase `uncommon` — one-tap removal while the committed text is still immediately before the cursor
   - Dictated words are learned `uncommon` — same learning path as typed words, so dictated vocabulary reaches suggestions and autocorrect
   - Language follows the active layout — BCP-47 tag from the layout's locale; no separate voice language picker

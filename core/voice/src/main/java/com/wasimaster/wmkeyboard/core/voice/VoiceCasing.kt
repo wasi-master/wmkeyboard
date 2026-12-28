@@ -198,13 +198,34 @@ object VoiceCasing {
      */
     fun withoutMidSentenceStop(text: String, recognized: String, after: CharSequence?): String {
         val core = text.trimEnd()
-        if (!core.endsWith('.') || core.endsWith("..")) return text
+        if (!core.endsWith('.')) return text
         if (!recognized.trimEnd().endsWith('.')) return text
         val next = after?.firstOrNull { !it.isWhitespace() } ?: return text
         if (!next.isLowerCase()) return text
-        val lastWord = core.substringAfterLast(' ')
-        if (lastWord.dropLast(1).contains('.') || isAbbreviationDot(core, core.length - 1)) return text
+        if (!closesSentence(core)) return text
         return core.dropLast(1) + text.substring(core.length)
+    }
+
+    /**
+     * [text] without the full stop, in any script, that a recognizer closes
+     * every phrase with, for a search box (#1939): it would be searched for
+     * with the words. Question and exclamation marks stay, and so do the stops
+     * [withoutMidSentenceStop] keeps: one said by name, which [recognized] does
+     * not end with, an ellipsis, and an abbreviation's.
+     */
+    fun withoutClosingStop(text: String, recognized: String): String {
+        val core = text.trimEnd()
+        if (core.isEmpty() || core.last() !in FULL_STOPS) return text
+        if (recognized.trimEnd().lastOrNull() !in FULL_STOPS) return text
+        if (!closesSentence(core)) return text
+        return core.dropLast(1) + text.substring(core.length)
+    }
+
+    /** Whether the stop [core] ends with closes a sentence, rather than an ellipsis or an abbreviation (`a.m.`, `e.g.`). */
+    private fun closesSentence(core: String): Boolean {
+        if (core.dropLast(1).lastOrNull().let { it != null && it in FULL_STOPS }) return false
+        if (!core.endsWith('.')) return true
+        return !core.substringAfterLast(' ').dropLast(1).contains('.') && !isAbbreviationDot(core, core.length - 1)
     }
 
     /**
@@ -244,6 +265,9 @@ object VoiceCasing {
         ScriptRegistry.all.forEach { def -> def.fullStop.lastOrNull()?.let { add(it) } }
         addAll(listOf('!', '?', '…', '！', '？'))
     }
+
+    /** The full stop in the scripts that have one: Latin, CJK and its half and full widths, Devanagari and Bengali, Urdu, Armenian, Ethiopic. */
+    private val FULL_STOPS: Set<Char?> = setOf('.', '。', '｡', '．', '।', '۔', '։', '።')
 
     /** Opens a quote or a bracket, and so can stand in front of a word's first letter. */
     private val OPENERS = setOf('"', '\'', '“', '‘', '«', '‹', '(', '[', '{', '¿', '¡')

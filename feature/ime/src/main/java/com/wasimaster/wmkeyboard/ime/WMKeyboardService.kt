@@ -51537,7 +51537,7 @@ open class WMKeyboardService : InputMethodService() {
                 voiceTriggersExpanded(romanizedVoiceText(text)),
                 sentenceStart = draft.sentenceStart,
                 everyWord = voiceCapsEveryWord(),
-            ),
+            ).let { if (voiceIntoSearchBox()) VoiceCasing.withoutClosingStop(it, it) else it },
         )
         if (rewritten != old) {
             ic.beginBatchEdit()
@@ -51887,11 +51887,12 @@ open class WMKeyboardService : InputMethodService() {
         if (settings.voiceBar.interactiveTyping()) refreshVoiceContext()
         val sentenceStart = voiceSentenceStart
         // A phrase put into the middle of a sentence loses the full stop the
-        // recognizer ended it with (#1922), as it loses its opening capital.
-        val unstopped = if (plain) {
-            processed
-        } else {
-            VoiceCasing.withoutMidSentenceStop(processed, raw, ic.getTextAfterCursor(VoiceCasing.CONTEXT_CHARS, 0))
+        // recognizer ended it with (#1922), as it loses its opening capital;
+        // in a search box every phrase does (#1939).
+        val unstopped = when {
+            voiceIntoSearchBox() -> VoiceCasing.withoutClosingStop(processed, raw)
+            plain -> processed
+            else -> VoiceCasing.withoutMidSentenceStop(processed, raw, ic.getTextAfterCursor(VoiceCasing.CONTEXT_CHARS, 0))
         }
         val cased = casedVoiceText(unstopped, raise = !plain)
         val spaced = if (plain) cased else spacedAfterVoiceMark(ic, spacedVoiceText(cased))
@@ -51913,6 +51914,10 @@ open class WMKeyboardService : InputMethodService() {
         refreshVoiceContext()
         return VoiceLanding(spaced, sentenceStart, heard.takeIf { romanized != it })
     }
+
+    /** Whether the app's field looks something up, by its Search key or as an address bar, where a closing full stop would be looked up too. */
+    private fun voiceIntoSearchBox(): Boolean =
+        _uiState.value.let { it.enterAction == EnterAction.SEARCH || it.fieldKind == FieldKind.URI }
 
     /**
      * [text], a phrase just dictated, with each word that is a text-expansion
@@ -52188,7 +52193,8 @@ open class WMKeyboardService : InputMethodService() {
         if (!ic.getSelectedText(0).isNullOrEmpty()) return null
         val replacement = VoiceTidy.land(
             old,
-            VoiceCasing.apply(tidied, sentenceStart = landed.sentenceStart, everyWord = voiceCapsEveryWord()),
+            VoiceCasing.apply(tidied, sentenceStart = landed.sentenceStart, everyWord = voiceCapsEveryWord())
+                .let { if (voiceIntoSearchBox()) VoiceCasing.withoutClosingStop(it, it) else it },
         )
         ic.beginBatchEdit()
         ic.deleteSurroundingText(old.length, 0)
@@ -52763,7 +52769,7 @@ open class WMKeyboardService : InputMethodService() {
         val target = state.captureTarget() ?: return
         if (state.voice.field != state.captureKey()) return
         val before = state.captureCaretText() ?: return
-        val words = text.trim().let { if (target.isSearch) it.removeSuffix(".") else it }
+        val words = text.trim().let { if (target.isSearch) VoiceCasing.withoutClosingStop(it, it) else it }
         if (words.isEmpty()) return
         val head = before.text.substring(0, before.selectionStart)
         val tail = before.text.substring(before.selectionEnd)

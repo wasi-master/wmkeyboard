@@ -200,4 +200,21 @@ class VoiceCasingTest {
         // Other marks are not touched.
         assertEquals("really?", VoiceCasing.withoutMidSentenceStop("really?", "really?", " and"))
     }
+
+    @Test
+    fun `a search box loses the recognizer's full stop in any script (#1939)`() {
+        assertEquals("Weather tomorrow", VoiceCasing.withoutClosingStop("Weather tomorrow.", "Weather tomorrow."))
+        assertEquals("明天天气", VoiceCasing.withoutClosingStop("明天天气。", "明天天气。"))
+        assertEquals("কাল আবহাওয়া ", VoiceCasing.withoutClosingStop("কাল আবহাওয়া। ", "কাল আবহাওয়া।"))
+        assertEquals("example.com", VoiceCasing.withoutClosingStop("example.com.", "example.com."))
+        // Only the last one, and no other mark.
+        assertEquals("One. Two", VoiceCasing.withoutClosingStop("One. Two.", "One. Two."))
+        assertEquals("how tall is it?", VoiceCasing.withoutClosingStop("how tall is it?", "how tall is it?"))
+        assertEquals("你好吗？", VoiceCasing.withoutClosingStop("你好吗？", "你好吗？"))
+        // Said by name, an ellipsis and an abbreviation keep theirs.
+        assertEquals("the end.", VoiceCasing.withoutClosingStop("the end.", "the end period"))
+        assertEquals("wait...", VoiceCasing.withoutClosingStop("wait...", "wait..."))
+        assertEquals("open at 9 a.m.", VoiceCasing.withoutClosingStop("open at 9 a.m.", "open at 9 a.m."))
+        assertEquals("", VoiceCasing.withoutClosingStop("", ""))
+    }
 }
