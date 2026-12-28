@@ -2176,8 +2176,8 @@ impl Interp {
     /// as importlib sets them: a ModuleSpec naming it, its parent package,
     /// and the file it came from where the host named one.
     pub(crate) fn define_spec(&mut self, name: &str, env: &Rc<Env>) -> R<()> {
-        // The module ModuleSpec itself is written in gets none.
-        if name == "_builtins" {
+        // The module ModuleSpec itself is written in gets none, nor does _builtins.
+        if matches!(name, "_builtins" | "_builtins_spec") {
             return Ok(());
         }
         let package = self.packages.contains(name);

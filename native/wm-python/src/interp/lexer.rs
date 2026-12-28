@@ -67,10 +67,6 @@ fn keyword(word: &str) -> Option<&'static str> {
     KEYWORDS.iter().find(|k| **k == word).copied()
 }
 
-fn op(s: &str) -> Option<&'static str> {
-    MULTI_OPS.iter().chain(SINGLE_OPS.iter()).find(|k| **k == s).copied()
-}
-
 fn perr(message: impl Into<String>, line: u32) -> PyError {
     PyError::perr(message, line)
 }
@@ -824,9 +820,11 @@ impl<'a> Lexer<'a> {
             if self.pos + width > self.chars.len() {
                 continue;
             }
-            let slice = self.chars[self.pos..self.pos + width].concat();
-            if MULTI_OPS.contains(&slice.as_str()) {
-                self.push(Tok::Op(op(&slice).unwrap()), self.line);
+            // Compared in place: most operators are one character, and they are a good part of any source.
+            let slice = &self.chars[self.pos..self.pos + width];
+            let spells = |o: &&&str| o.len() == width && o.bytes().zip(slice).all(|(b, c)| c.as_bytes() == [b]);
+            if let Some(o) = MULTI_OPS.iter().find(spells).copied() {
+                self.push(Tok::Op(o), self.line);
                 self.pos += width;
                 return Ok(());
             }

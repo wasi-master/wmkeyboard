@@ -95,7 +95,16 @@ pub struct CheckError {
 /// Parses [source] the way `load` would, without running anything.
 /// The tooling's "will it run" verdict. Signature is fixed: other crates call it.
 pub fn check(source: &str) -> Result<(), CheckError> {
-    parser::parse(source).map(|_| ()).map_err(|e| CheckError { message: e.message, kind: e.kind, line: e.line })
+    compile(source).map(|_| ())
+}
+
+/// A parsed script, for [Runtime::load_program]. It runs once: its names
+/// remember where they were found in the runtime that ran them.
+pub struct Program(Vec<ast::Stmt>);
+
+/// [check], keeping what it parsed.
+pub fn compile(source: &str) -> Result<Program, CheckError> {
+    parser::parse(source).map(Program).map_err(|e| CheckError { message: e.message, kind: e.kind, line: e.line })
 }
 
 /// A script's world: its globals, the host functions and modules it can
@@ -286,8 +295,13 @@ impl Runtime {
     /// Run a module's top level: define its functions, set its globals.
     pub fn load(&mut self, source: &str) -> Result<(), PyError> {
         let program = parser::parse(source).map_err(|e| self.in_main_file(e))?;
+        self.load_program(Program(program))
+    }
+
+    /// [load] for a script [compile] has parsed.
+    pub fn load_program(&mut self, program: Program) -> Result<(), PyError> {
         self.perform(|i| {
-            let r = i.run(&program);
+            let r = i.run(&program.0);
             main_frame(i, r)
         })
     }

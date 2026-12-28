@@ -278,6 +278,10 @@ pub(crate) const PYTHON_MODULES: &[(&str, &[u8], bool)] = &[
 /// there, unlike the modules above, which a host turns on.
 pub(crate) const BUILTINS_SOURCE: &[u8] = packed!("_builtins.py");
 
+/// `ModuleSpec` alone: every import of a module written in Python needs it,
+/// and few scripts need the rest of [BUILTINS_SOURCE].
+pub(crate) const BUILTINS_SPEC_SOURCE: &[u8] = packed!("_builtins_spec.py");
+
 /// A module's source: text a host or plugin gave, or one of the bundled
 /// modules, inflated when it is first imported.
 #[derive(Clone)]

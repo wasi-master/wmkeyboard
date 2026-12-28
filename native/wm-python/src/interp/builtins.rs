@@ -446,7 +446,7 @@ impl Interp {
                     .iter()
                     .filter_map(|full| if prefix.is_empty() { Some(full.as_str()) } else { full.strip_prefix(prefix.as_str())?.strip_prefix('.') })
                     .filter_map(|rest| rest.split('.').next().map(str::to_string))
-                    .filter(|head| !head.is_empty() && head != "_builtins")
+                    .filter(|head| !head.is_empty() && !matches!(head.as_str(), "_builtins" | "_builtins_spec"))
                     .collect();
                 heads.sort();
                 heads.dedup();
@@ -1213,15 +1213,19 @@ impl Interp {
     }
 
     /// `frozenset` and `bytearray`, written in Python: the first use loads them.
+    /// `ModuleSpec`, which every import makes one of, is in a small module of its own.
     pub(crate) fn python_builtin(&mut self, name: &str) -> R<Value> {
-        const MODULE: &str = "_builtins";
-        if !self.source_modules.contains_key(MODULE) {
-            self.source_modules.insert(MODULE.to_string(), super::stdlib::ModuleSource::Packed(super::stdlib::BUILTINS_SOURCE));
+        let (module, packed) = match name {
+            "ModuleSpec" => ("_builtins_spec", super::stdlib::BUILTINS_SPEC_SOURCE),
+            _ => ("_builtins", super::stdlib::BUILTINS_SOURCE),
+        };
+        if !self.source_modules.contains_key(module) {
+            self.source_modules.insert(module.to_string(), super::stdlib::ModuleSource::Packed(packed));
         }
         let saved = self.current_line;
-        self.ensure_module(MODULE)?;
+        self.ensure_module(module)?;
         self.current_line = saved;
-        self.member(MODULE, name).ok_or_else(|| self.error(format!("name '{name}' is not defined"), "NameError"))
+        self.member(module, name).ok_or_else(|| self.error(format!("name '{name}' is not defined"), "NameError"))
     }
 
     fn bytes_builtin(&mut self, args: &[Value]) -> R<Value> {

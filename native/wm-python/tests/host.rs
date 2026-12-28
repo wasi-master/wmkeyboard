@@ -204,6 +204,31 @@ fn action_sessions_call_transform_fresh_each_time() {
 }
 
 #[test]
+fn transform_on_an_open_panel_uses_its_interpreter() {
+    let source = "count = 0\ndef transform(text, action):\n    global count\n    count += 1\n    return f'{text}{count}'\ndef render():\n    return ui.label('Hi')";
+    for api in [4, 5] {
+        let source = if api == 5 { format!("from wm import ui\n{source}") } else { source.to_string() };
+        let mut s = session_with(json!({"id": "com.example.test", "version": "1.2.3", "permissions": [], "mode": "panel", "apiVersion": api}));
+        let r = load(&mut s, &source);
+        assert_eq!(r["ok"], true, "{r:#}");
+        assert_eq!(parse(s.transform("x", "a"))["value"], "x1", "api {api}");
+        assert_eq!(parse(s.transform("x", "a"))["value"], "x2", "api {api}");
+    }
+}
+
+#[test]
+fn a_source_that_does_not_parse_leaves_the_loaded_one() {
+    let mut s = session_with(json!({"id": "a.b", "mode": "action"}));
+    load(&mut s, "def transform(text):\n    return 'first'");
+    let r = load(&mut s, "x = 1\ndef transform(text:\n    return 'second'");
+    assert_eq!(r["error"]["kind"], "compile");
+    assert_eq!(r["error"]["file"], "main.py");
+    assert_eq!(parse(s.transform("x", "a"))["value"], "first");
+    load(&mut s, "def transform(text):\n    return 'third'");
+    assert_eq!(parse(s.transform("x", "a"))["value"], "third");
+}
+
+#[test]
 fn transform_results() {
     let mut s = session_with(json!({"id": "a", "version": "1", "mode": "action"}));
     load(&mut s, "def transform(text):\n    return None if text == 'none' else (len(text) if text == 'len' else text[::-1])");

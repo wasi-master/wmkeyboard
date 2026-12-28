@@ -82,7 +82,7 @@ use std::sync::Arc;
 
 use serde_json::{json, Value as Json};
 
-use crate::interp::{check, Clock, Limits, PyError, Runtime, SystemClock, Value, STANDARD_MODULES};
+use crate::interp::{compile, CheckError, Clock, Limits, Program, PyError, Runtime, SystemClock, Value, STANDARD_MODULES};
 use api::{HostState, PluginInfo};
 use files::{Quota, Reminders, Storage};
 pub use v5::Bridge;
@@ -304,6 +304,9 @@ pub struct Session {
     /// The files outlive any one interpreter (action mode starts a fresh one per call).
     files: Rc<RefCell<(Option<Storage>, Option<Reminders>)>>,
     source: Option<String>,
+    /// [source] as `load` parsed it, for the first call that runs it. Later
+    /// calls parse again: a program runs in one interpreter only.
+    program: Option<Program>,
     phases: Vec<Usage>,
 }
 
@@ -351,6 +354,7 @@ impl Session {
             state: None,
             files: Rc::new(RefCell::new((Some(storage), Some(reminders)))),
             source: None,
+            program: None,
             phases: Vec::new(),
         })
     }
@@ -523,16 +527,35 @@ impl Session {
         Json::Object(out).to_string()
     }
 
+    /// The plugin's own source as a program, an error naming the entry file.
+    fn parse(&self, source: &str) -> Result<Program, PyError> {
+        compile(source).map_err(|CheckError { message, kind, line }| {
+            let mut e = PyError::at(message, &kind, line);
+            e.file = Some(self.config.entry.clone());
+            e
+        })
+    }
+
+    /// The loaded source for a fresh interpreter: what `load` parsed the
+    /// first time, parsed again after that.
+    fn take_program(&mut self) -> Result<Program, PyError> {
+        match self.program.take() {
+            Some(program) => Ok(program),
+            None => self.parse(self.source.as_deref().unwrap_or_default()),
+        }
+    }
+
     /// Load the plugin's source. See the module docs.
     pub fn load(&mut self, source: &str) -> String {
         self.begin();
-        if let Err(e) = check(source) {
-            let mut e = PyError::at(e.message, &e.kind, e.line);
-            e.file = Some(self.config.entry.clone());
-            return self.result(Err(Failure::Compile(e)), None);
-        }
+        let program = match self.parse(source) {
+            Ok(program) => program,
+            Err(e) => return self.result(Err(Failure::Compile(e)), None),
+        };
         self.source = Some(source.to_string());
+        self.program = None;
         if !self.config.info.panel {
+            self.program = Some(program);
             self.reclaim_files();
             return self.result(Ok(None), None);
         }
@@ -541,12 +564,12 @@ impl Session {
         let v5 = self.config.is_v5();
         let r = self.phase(Phase::Load, limit, |rt| {
             if v5 {
-                load_v5(rt, source)?;
+                load_v5(rt, program)?;
                 // The panel is opening: @plugin.on_open hooks run before the first draw.
                 rt.call_member("wm._host", "dispatch", vec![Value::dict(vec![("type", Value::str("open"))])])?;
                 Ok(())
             } else {
-                rt.load(source)
+                rt.load_program(program)
             }
         });
         if let Err(e) = r {
@@ -632,21 +655,27 @@ impl Session {
     /// Run the plugin's `transform` on a selection.
     pub fn transform(&mut self, text: &str, action_id: &str) -> String {
         self.begin();
-        let Some(source) = self.source.clone() else {
+        if self.source.is_none() {
             return self.result(Err(Failure::Internal("transform() before load()".into())), Some(None));
-        };
+        }
         let limit = self.config.limits.action;
-        let fresh = !self.config.info.panel;
-        if fresh {
+        // An action call starts from a fresh interpreter; an open panel's has run the script already.
+        let program = if !self.config.info.panel {
             self.fresh_runtime();
+            match self.take_program() {
+                Ok(program) => Some(program),
+                Err(e) => return self.result(Err(Failure::Compile(e)), Some(None)),
+            }
         } else if self.rt.is_none() {
             return self.result(Err(Failure::Internal("transform() needs a loaded session".into())), Some(None));
-        }
+        } else {
+            None
+        };
         let (text, action_id) = (text.to_string(), action_id.to_string());
         if self.config.is_v5() {
             let r = self.phase(Phase::Action, limit, |rt| {
-                if fresh {
-                    load_v5(rt, &source)?;
+                if let Some(program) = program {
+                    load_v5(rt, program)?;
                 }
                 rt.call_member("wm._host", "transform", vec![Value::str(&text), Value::str(&action_id)])
             });
@@ -663,8 +692,8 @@ impl Session {
         let mut missing = false;
         // Loading and the call share the phase's one allowance.
         let r = self.phase(Phase::Action, limit, |rt| {
-            if fresh {
-                rt.load(&source)?;
+            if let Some(program) = program {
+                rt.load_program(program)?;
             }
             let Some(params) = rt.parameters("transform") else {
                 missing = true;
@@ -699,9 +728,9 @@ impl Session {
     fn preview_call(&mut self, request_json: &str, data: &[u8], thumb: bool) -> String {
         self.begin();
         let value = if thumb { Some(None) } else { None };
-        let Some(source) = self.source.clone() else {
+        if self.source.is_none() {
             return self.result(Err(Failure::Internal("preview() before load()".into())), value);
-        };
+        }
         if !self.config.is_v5() {
             return self.result(Err(Failure::Internal("file previews need apiVersion 5".into())), value);
         }
@@ -711,6 +740,10 @@ impl Session {
         };
         let id = request.get("id").and_then(Json::as_str).unwrap_or("").to_string();
         self.fresh_runtime_with(PREVIEW_LIMITS);
+        let program = match self.take_program() {
+            Ok(program) => program,
+            Err(e) => return self.result(Err(Failure::Compile(e)), value),
+        };
         if let Some(s) = &self.state {
             s.borrow_mut().preview = true;
         }
@@ -722,7 +755,7 @@ impl Session {
         let meta = json_to_value(&request);
         let bytes = Value::bytes(data);
         let r = self.phase(phase, limit, |rt| {
-            load_v5(rt, &source)?;
+            load_v5(rt, program)?;
             rt.call_member("wm._host", entry, vec![Value::str(&id), meta, bytes])
         });
         if let Some(s) = &self.state {
@@ -756,9 +789,9 @@ pub const MAX_THUMBNAIL_BYTES: usize = 512 * 1024;
 
 /// Run an API 5 plugin's top level after the `wm` package, then tell
 /// `wm._host` which of its functions are `render`, `on_event` and `transform`.
-fn load_v5(rt: &mut Runtime, source: &str) -> Result<(), PyError> {
+fn load_v5(rt: &mut Runtime, program: Program) -> Result<(), PyError> {
     rt.import_module("wm._host")?;
-    rt.load(source)?;
+    rt.load_program(program)?;
     let function = |rt: &Runtime, name: &str| match rt.get(name) {
         Some(v @ Value::Function(_)) => v,
         _ => Value::None,
