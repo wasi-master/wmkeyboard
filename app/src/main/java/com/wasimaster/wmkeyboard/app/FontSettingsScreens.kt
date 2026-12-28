@@ -127,14 +127,17 @@ internal fun FontSettings(
             if (choices.script !in enabledScripts) continue
             item {
                 val script = choices.script.name
+                val fontId = settings.watch { it.scriptFontIds[script] } ?: KeyboardFonts.DEFAULT_ID
+                val customName = settings.watch { it.customScriptFontNames[script] }.orEmpty()
                 NavRow(
                     title = stringResource(R.string.fonts_script_header, stringResource(choices.labelRes)),
                     icon = SettingsRowIcons[R.string.fonts_script_header],
-                    value = KeyboardFonts.displayName(
-                        context,
-                        settings.watch { it.scriptFontIds[script] } ?: KeyboardFonts.DEFAULT_ID,
-                        settings.watch { it.customScriptFontNames[script] }.orEmpty(),
-                    ),
+                    // "System default" is the phone's own font, which this is not.
+                    value = if (fontId == KeyboardFonts.DEFAULT_ID) {
+                        automaticFontLabel(choices)
+                    } else {
+                        KeyboardFonts.displayName(context, fontId, customName)
+                    },
                     route = "fonts/$script",
                 ) { onNavigate("fonts/$script") }
             }
@@ -291,9 +294,8 @@ internal fun FontPickerScreen(
             sample = choices.sample,
             selectedId = settings.watch { it.scriptFontIds[script] } ?: KeyboardFonts.DEFAULT_ID,
             googleNames = choices.fonts,
-            defaultLabel = choices.automaticName
-                ?.let { stringResource(R.string.fonts_default_named_label, it) }
-                ?: stringResource(R.string.fonts_default_noto_label),
+            defaultLabel = automaticFontLabel(choices),
+            phoneFont = KeyboardFonts.offersPhoneFont(context, choices.script),
             customId = customId,
             customFile = KeyboardFonts.customScriptFontFile(context, choices.script),
             customName = settings.watch { it.customScriptFontNames[script] }.orEmpty(),
@@ -308,6 +310,14 @@ internal fun FontPickerScreen(
     }
     Spacer(Modifier.height(16.dp))
 }
+
+/** What the row for [choices]' automatic face is called. */
+@Composable
+private fun automaticFontLabel(choices: KeyboardFonts.ScriptFontChoices): String =
+    choices.automaticName
+        ?.let { stringResource(R.string.fonts_default_named_label, it) }
+        ?: stringResource(R.string.fonts_default_noto_label)
+
 /**
  * One script's font list: the default row, curated Google faces, and — for the
  * scripts that support it (English/Bengali) — the single imported file and an
@@ -344,6 +354,8 @@ private fun FontPickerSection(
     onDeleteInstalled: ((InstalledFont) -> Unit)? = null,
     /** Opens a variable font's axes; its row gets a tune button. */
     onTune: ((String) -> Unit)? = null,
+    /** Offers the phone's own font for the script ([KeyboardFonts.PHONE_ID]) under the automatic one. */
+    phoneFont: Boolean = false,
 ) {
     val context = LocalContext.current
     // Which rows are variable, from what is known without asking anything:
@@ -409,6 +421,16 @@ private fun FontPickerSection(
                 // The system font is variable on most phones from Android 12.
                 onTune = if (customId == KeyboardFonts.CUSTOM_ID) tuneFor(KeyboardFonts.DEFAULT_ID) else null,
             ) { onSelect(KeyboardFonts.DEFAULT_ID) }
+        }
+        if (phoneFont || selectedId == KeyboardFonts.PHONE_ID) {
+            item {
+                FontChoiceRow(
+                    label = stringResource(R.string.fonts_phone_label),
+                    family = null,
+                    sample = sample,
+                    selected = selectedId == KeyboardFonts.PHONE_ID,
+                ) { onSelect(KeyboardFonts.PHONE_ID) }
+            }
         }
         for (name in googleFontNames) {
             item {

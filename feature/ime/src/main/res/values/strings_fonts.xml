@@ -11,6 +11,10 @@
     <string name="ime_font_installed_label">Installed font</string>
     <!-- The font your device uses when you select no other font. -->
     <string name="ime_font_system_default_label">System default</string>
+    <!-- The font the keyboard picks for a script, such as Noto Sans Bengali, when you select no other font. -->
+    <string name="ime_font_automatic_label">Automatic</string>
+    <!-- The font the phone itself has for a script, for a phone whose fonts were replaced. -->
+    <string name="ime_font_phone_label">The phone\'s own font</string>
 
     <!--
       Script names for the per-script font pickers. Each one heads the font list

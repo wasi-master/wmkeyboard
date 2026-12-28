@@ -1954,7 +1954,15 @@ private fun fontOptions(
     installed: List<InstalledFont>,
     customName: String,
 ): List<FontOption> = buildList {
-    add(FontOption(KeyboardFonts.DEFAULT_ID, labelRes = R.string.ime_font_system_default_label))
+    val defaultLabel = if (tab.script == ScriptId.LATIN) {
+        R.string.ime_font_system_default_label
+    } else {
+        R.string.ime_font_automatic_label
+    }
+    add(FontOption(KeyboardFonts.DEFAULT_ID, labelRes = defaultLabel))
+    if (KeyboardFonts.offersPhoneFont(context, tab.script)) {
+        add(FontOption(KeyboardFonts.PHONE_ID, labelRes = R.string.ime_font_phone_label))
+    }
     // English also drives Cyrillic and Greek, which have no picker of their own.
     val scripts = if (tab.script == ScriptId.LATIN) {
         setOf(ScriptId.LATIN, ScriptId.CYRILLIC, ScriptId.GREEK)

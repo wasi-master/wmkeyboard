@@ -51,6 +51,14 @@ object KeyboardFonts {
     const val DEFAULT_ID = "default"
     const val CUSTOM_ID = "custom"
     const val CUSTOM_BENGALI_ID = "custom_bn"
+
+    /**
+     * A script drawn in whatever the phone itself has for it, in place of the
+     * automatic Noto face: for a phone whose own Bengali or Arabic font the
+     * user, or the ROM, has replaced. Only a per-script pick; the English
+     * font's [DEFAULT_ID] already means the phone's.
+     */
+    const val PHONE_ID = "phone"
     private const val GOOGLE_PREFIX = "google:"
 
     /**
@@ -446,13 +454,22 @@ object KeyboardFonts {
     fun scriptFontChoices(scriptId: ScriptId): ScriptFontChoices? = scriptFontChoicesById[scriptId]
 
     /**
+     * Whether [script]'s picker offers [PHONE_ID]. Not where the automatic face
+     * already is the phone's, a device without the font provider, and not for a
+     * script no phone has a font for, whose automatic face is a download.
+     */
+    fun offersPhoneFont(context: Context, script: ScriptId): Boolean =
+        script in scriptGoogleFonts && script !in fetchedScriptFonts && PlayServices.hasFontProvider(context)
+
+    /**
      * The [FontFamily] a [scriptId] wants, honouring the user's per-script pick
      * ([selectedId]: a `google:<Name>` id, an imported-file id, or [DEFAULT_ID]),
      * then the active *layout's* own face ([layoutFontId], from
      * `LayoutAppearance.fontId`), then the active theme's face for this script
      * ([themeScriptId], from `ThemeSpec.scriptFontIds`), and otherwise the
      * script's automatic Noto face. Null for the scripts that follow the user's
-     * own font choice (Latin/Cyrillic/Greek). Used by the keyboard theme to pick
+     * own font choice (Latin/Cyrillic/Greek), and for a script set to the
+     * phone's own font ([PHONE_ID]). Used by the keyboard theme to pick
      * a face per active script.
      *
      * The order is most-specific-first, and every step is somebody's deliberate
@@ -499,8 +516,12 @@ object KeyboardFonts {
         themeScriptId: String? = null,
         unicodeMyanmar: Boolean = false,
     ): String? {
+        // No script face: the board takes the Latin side's font and the system
+        // finds the script's glyphs in the phone's own fonts.
+        if (selectedId == PHONE_ID) return null
         if (selectedId != DEFAULT_ID && family(context, selectedId) != null) return selectedId
         if (layoutFontId != null && family(context, layoutFontId) != null) return layoutFontId
+        if (themeScriptId == PHONE_ID) return null
         if (themeScriptId != null && family(context, themeScriptId) != null) return themeScriptId
         if (unicodeMyanmar && scriptId == ScriptId.MYANMAR) {
             // Asking for the installed id is what fetches it the first time.
@@ -814,6 +835,7 @@ object KeyboardFonts {
             customName.ifBlank { context.getString(R.string.ime_font_custom_label) }
         id.startsWith(GOOGLE_PREFIX) -> id.removePrefix(GOOGLE_PREFIX)
         FontStore.storeIdOf(id) != null -> context.getString(R.string.ime_font_installed_label)
+        id == PHONE_ID -> context.getString(R.string.ime_font_phone_label)
         else -> context.getString(R.string.ime_font_system_default_label)
     }
 
