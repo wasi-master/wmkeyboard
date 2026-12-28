@@ -30157,13 +30157,45 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update {
             it.copy(composingPreview = "", suggestions = emptyList(), emojiSuggestions = emptyList(), octopus = emptyMap())
         }
-        if (picture != null) {
+        if (picture != null && SnippetStore.isFileName(picture.name)) {
+            snippetValues.commit(expanded.text)
+            commitSnippetFile(picture)
+        } else if (picture != null) {
             snippetValues.commit(expanded.text)
             commitImageFile(picture, SnippetStore.imageMime(picture.name), refused = ::pasteRefusedImageClip)
         } else {
             openSnippetAsk(asks, expanded, consumed)
         }
         return true
+    }
+
+    /**
+     * A file snippet's file (a PDF, say) into the field as an attachment when
+     * the field takes its type, which few do, and otherwise to the field's own
+     * app through its share screen. A copy goes, under the name the file had
+     * when it was picked; it is swept a day later like every other sent copy.
+     */
+    private fun commitSnippetFile(stored: File) {
+        val name = SnippetStore.fileNameOf(stored.name)
+        val mime = com.wasimaster.wmkeyboard.core.files.FilePlaces.mimeOf(name) ?: "application/octet-stream"
+        serviceScope.launch {
+            val copy = withContext(Dispatchers.IO) {
+                runCatching {
+                    val id = stored.name.removeSuffix(name)
+                    val dir = File(File(cacheDir, "media/files"), id).apply { mkdirs() }
+                    stored.copyTo(File(dir, name), overwrite = true)
+                }.getOrNull()
+            }
+            val uri = copy?.let {
+                runCatching { FileProvider.getUriForFile(this@WMKeyboardService, clipboardFileProviderAuthority, it) }.getOrNull()
+            }
+            when {
+                copy == null || uri == null -> toast(R.string.ime_snippet_file_failed_toast)
+                commitGalleryFile(copy, mime) -> Unit
+                shareRefusedImage(uri, copy, mime) -> Unit
+                else -> toast(R.string.ime_snippet_file_failed_toast)
+            }
+        }
     }
 
     /**
@@ -74597,14 +74629,13 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /** The picture to the field's own app through its share screen, else the chooser (0.6.6's way, #943). */
-    private fun shareRefusedImage(uri: Uri, file: File): Boolean {
-        val mime = SnippetStore.imageMime(file.name)
+    private fun shareRefusedImage(uri: Uri, file: File, mime: String = SnippetStore.imageMime(file.name)): Boolean {
         val intent = Intent(Intent.ACTION_SEND)
             .putExtra(Intent.EXTRA_STREAM, uri)
             .setType(mime)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         // The grant travels on the clip data; the extra alone carries none.
-        intent.clipData = ClipData(ClipDescription("image", arrayOf(mime)), ClipData.Item(uri))
+        intent.clipData = ClipData(ClipDescription(file.name, arrayOf(mime)), ClipData.Item(uri))
         val app = currentInputEditorInfo?.packageName
         // The launch itself is the test: package visibility hides another
         // app's share screen from a query, never from a launch.

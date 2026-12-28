@@ -36,6 +36,29 @@ class SnippetImageTest {
         )
     }
 
+    @Test fun aFileKeepsItsOwnNameUnderANameThisAppMakes() {
+        val stored = SnippetStore.newFileName("Menú 2026 (final).pdf")
+        assertTrue(SnippetStore.isFileName(stored))
+        assertTrue(SnippetStore.isStoredName(stored))
+        assertEquals("Menú 2026 (final).pdf", SnippetStore.fileNameOf(stored))
+        assertEquals("s_a.gif", SnippetStore.fileNameOf("s_a.gif"))
+        assertEquals("_evil_.pdf", SnippetStore.fileNameOf(SnippetStore.newFileName("/evil?.pdf")))
+        assertEquals("file", SnippetStore.fileNameOf(SnippetStore.newFileName("")))
+        val long = SnippetStore.newFileName("ক".repeat(300) + ".docx")
+        assertTrue(SnippetStore.isFileName(long))
+        assertTrue(long.toByteArray().size < 255)
+        assertFalse(SnippetStore.isFileName("f_0123456789ab_../x.pdf"))
+        assertFalse(SnippetStore.isFileName("f_x.pdf"))
+    }
+
+    @Test fun aFileSnippetSurvivesASaveAndAReload() {
+        val (store, files) = store()
+        val name = SnippetStore.newFileName("price list.pdf")
+        store.add(Snippet(id = 0, label = "prices", text = "", trigger = "prices", image = name))
+        store.save()
+        assertEquals(name, SnippetStore(File(files, SnippetStore.FILE_PATH)).matchTrigger("prices")?.image)
+    }
+
     @Test fun aStoredSnippetDropsAPictureNameItCouldNotHaveMade() {
         val (store, _) = store()
         val kept = store.add(Snippet(id = 0, label = "cat", text = "", image = "s_cat.png"))

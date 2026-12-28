@@ -176,7 +176,7 @@ object SnippetFile {
         val out = LinkedHashMap<String, ByteArray>()
         var total = 0L
         for (name in snippets.mapNotNull { it.image }.distinct()) {
-            val bytes = images[name]?.takeIf { SnippetStore.isImageName(name) && it.isNotEmpty() } ?: continue
+            val bytes = images[name]?.takeIf { SnippetStore.isStoredName(name) && it.isNotEmpty() } ?: continue
             total += bytes.size
             if (total > MAX_IMAGES_BYTES) break
             out[name] = bytes
@@ -191,7 +191,7 @@ object SnippetFile {
         val out = HashMap<String, ByteArray>()
         var total = 0L
         for ((name, encoded) in images) {
-            if (!SnippetStore.isImageName(name)) continue
+            if (!SnippetStore.isStoredName(name)) continue
             val bytes = runCatching { Base64.decode(encoded) }.getOrNull()
                 ?.takeIf { it.isNotEmpty() && it.size <= SnippetStore.MAX_IMAGE_BYTES }
                 ?: continue

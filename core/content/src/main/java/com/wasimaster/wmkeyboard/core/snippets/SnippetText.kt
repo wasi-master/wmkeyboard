@@ -309,7 +309,7 @@ object SnippetText {
                 "folder" -> folder = value.takeIf { it.isNotEmpty() }
                 "tag" -> if (value.isNotEmpty()) tags += value
                 "link" -> if (value.isNotEmpty()) links += value
-                "picture" -> if (SnippetStore.isImageName(value)) picture = value else bad(i, name, value)
+                "picture" -> if (SnippetStore.isStoredName(value)) picture = value else bad(i, name, value)
                 "offer" -> {
                     val n = value.toIntOrNull()
                     if (n == null || n !in 0..SnippetStarts.MAX_FROM) bad(i, name, value) else offer = n

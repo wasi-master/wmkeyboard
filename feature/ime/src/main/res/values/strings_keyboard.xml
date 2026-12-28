@@ -365,6 +365,8 @@
     <string name="ime_snippet_ask_step_label">%1$s %2$d/%3$d</string>
     <!-- Spoken name of a picture snippet's thumbnail on a chip or a tile; %1$s is the snippet's name. -->
     <string name="ime_snippet_image_desc">Picture snippet %1$s</string>
+    <!-- A snippet that inserts a file: the file could not be read, or no app opened to take it. -->
+    <string name="ime_snippet_file_failed_toast">The file couldn\'t be sent from here.</string>
     <!-- Screen reader text for a chip that replaces text a snippet has already
          put in, with one of the snippet's other expansions. %1$s is the name
          the user gave the snippet the expansion belongs to. -->

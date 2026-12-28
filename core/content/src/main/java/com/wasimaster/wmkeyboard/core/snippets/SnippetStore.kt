@@ -235,6 +235,8 @@ data class Snippet(
      * A picture this snippet inserts instead of text: a file name under
      * [SnippetStore.IMAGES_DIR], never a path, so a hand-edited or restored
      * file cannot point the keyboard anywhere else. See [SnippetStore.imageFile].
+     * It may be any other kind of file, a PDF say, which goes in as an
+     * attachment; its name then says so ([SnippetStore.isFileName]).
      *
      * [text] stays as the snippet's words for the picture. It is what goes in
      * when the file has gone missing, which is what a snippet exported to a
@@ -478,7 +480,7 @@ class SnippetStore(private val storageFile: File?) {
             alternates = normalizeAlternates(snippet.alternates, snippet.text),
             children = normalizeChildren(snippet.children, id),
             tags = normalizeTags(snippet.tags),
-            image = snippet.image?.takeIf(::isImageName),
+            image = snippet.image?.takeIf(::isStoredName),
         )
     }
 
@@ -1255,7 +1257,7 @@ class SnippetStore(private val storageFile: File?) {
     fun writeImages(images: Map<String, ByteArray>) {
         val dir = imagesDir() ?: return
         for ((name, bytes) in images) {
-            if (!isImageName(name) || bytes.isEmpty() || bytes.size > MAX_IMAGE_BYTES) continue
+            if (!isStoredName(name) || bytes.isEmpty() || bytes.size > MAX_IMAGE_BYTES) continue
             runCatching {
                 dir.mkdirs()
                 File(dir, name).writeBytes(bytes)
@@ -1725,9 +1727,45 @@ class SnippetStore(private val storageFile: File?) {
         /** True when [name] is a picture name this app could have made. */
         fun isImageName(name: String?): Boolean = name != null && IMAGE_NAME.matches(name)
 
-        /** The picture [name] names under [filesDir], or null when the name is not one of ours. */
+        /**
+         * The name a file that is not a picture is kept under: `f_`, twelve
+         * hex digits, `_`, then the name it had, which is the name the app it
+         * is sent to sees. Letters of any script, never a separator.
+         */
+        private val FILE_NAME by lazy { Regex("""f_[0-9a-f]{12}_[\p{L}\p{M}\p{N} ._()-]{1,200}""") }
+        private const val FILE_PREFIX_CHARS = 15
+        private const val FILE_STEM_BYTES = 160
+        private const val FILE_EXTENSION_CHARS = 10
+
+        /** True when [name] is a file snippet's file rather than a picture. */
+        fun isFileName(name: String?): Boolean = name != null && FILE_NAME.matches(name)
+
+        /** True when [name] is one this app could have given a snippet's picture or file. */
+        fun isStoredName(name: String?): Boolean = isImageName(name) || isFileName(name)
+
+        /** The name the file kept as [stored] had when it was picked. */
+        fun fileNameOf(stored: String): String = if (isFileName(stored)) stored.drop(FILE_PREFIX_CHARS) else stored
+
+        /** A fresh name to keep the picked file [original] under; [fileNameOf] gives its own name back. */
+        fun newFileName(original: String): String {
+            val clean = original.map { c ->
+                val mark = when (Character.getType(c).toByte()) {
+                    Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
+                    else -> false
+                }
+                if (c.isLetterOrDigit() || mark || c in " ._()-") c else '_'
+            }.joinToString("").trim()
+            val dot = clean.lastIndexOf('.')
+            val extension = if (dot >= 0) clean.substring(dot + 1).take(FILE_EXTENSION_CHARS) else ""
+            var stem = if (dot >= 0) clean.substring(0, dot) else clean
+            while (stem.toByteArray(Charsets.UTF_8).size > FILE_STEM_BYTES) stem = stem.dropLast(1)
+            val name = stem.ifBlank { "file" } + if (extension.isEmpty()) "" else ".$extension"
+            return "f_" + java.util.UUID.randomUUID().toString().replace("-", "").take(FILE_PREFIX_CHARS - 3) + "_" + name
+        }
+
+        /** The picture or file [name] names under [filesDir], or null when the name is not one of ours. */
         fun imageFile(filesDir: File, name: String?): File? =
-            if (isImageName(name)) File(File(filesDir, IMAGES_DIR), name!!) else null
+            if (isStoredName(name)) File(File(filesDir, IMAGES_DIR), name!!) else null
 
         /**
          * The picture files [snippets] use, read from [filesDir] by name, for an

@@ -33,6 +33,7 @@ import kotlinx.coroutines.delay
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.wasimaster.wmkeyboard.core.snippets.SnippetValues
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Description
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Image
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.text.KeyboardActions
@@ -1584,6 +1585,10 @@ private fun SnippetRow(
                 Column {
                     // A picture snippet is listed with its picture: it has no
                     // words to preview.
+                    snippet.image?.takeIf(SnippetStore::isFileName)?.let { stored ->
+                        Text(SnippetStore.fileNameOf(stored), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.MiddleEllipsis)
+                        return@Column
+                    }
                     val picture = snippet.image?.let { SnippetStore.imageFile(LocalContext.current.filesDir, it) }
                     if (picture != null) {
                         coil3.compose.AsyncImage(
@@ -2360,6 +2365,23 @@ private fun SnippetEditorForm(
         }
     }
 
+    // Any other file (a PDF, a document) goes in as an attachment.
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        pictureScope.launch {
+            val name = withContext(Dispatchers.IO) { copySnippetFile(context, uri) }
+            if (name != null) {
+                image = name
+            } else {
+                com.wasimaster.wmkeyboard.core.util.AppToast.makeText(
+                    context,
+                    R.string.rows_snippet_file_failed,
+                    com.wasimaster.wmkeyboard.core.util.AppToast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
+
     val fault = remember(pattern.text) { SnippetMatcher.validate(pattern.text) }
     val word = mode == SnippetTriggerMode.WORD
     val patternOk = word || fault == null
@@ -2472,6 +2494,7 @@ private fun SnippetEditorForm(
                 SnippetPictureSection(
                     image = image,
                     onPick = { pickPicture.launch("image/*") },
+                    onPickFile = { pickFile.launch("*/*") },
                     onRemove = { image = null },
                 )
             }
@@ -2740,21 +2763,46 @@ private fun SnippetEditorForm(
     }
 }
 /**
- * The editor's picture row: the picture with Change and Remove, or a button
- * to choose one. See [Snippet.image].
+ * The editor's picture row: the picture or the file with Change and Remove,
+ * or a button to choose each. See [Snippet.image].
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun SnippetPictureSection(image: String?, onPick: () -> Unit, onRemove: () -> Unit) {
+private fun SnippetPictureSection(image: String?, onPick: () -> Unit, onPickFile: () -> Unit, onRemove: () -> Unit) {
     val context = LocalContext.current
     SettingsBlock {
         DialogNote(stringResource(R.string.rows_snippet_picture_body))
         Spacer(Modifier.height(8.dp))
         val file = remember(image) { SnippetStore.imageFile(context.filesDir, image) }
         if (file == null) {
-            OutlinedButton(onClick = onPick) {
-                Icon(Icons.Outlined.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(onClick = onPick) {
+                    Icon(Icons.Outlined.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.rows_snippet_picture_pick))
+                }
+                OutlinedButton(onClick = onPickFile) {
+                    Icon(Icons.Outlined.Description, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.rows_snippet_file_pick))
+                }
+            }
+            return@SettingsBlock
+        }
+        if (SnippetStore.isFileName(image)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Description, contentDescription = null, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.rows_snippet_picture_pick))
+                Text(
+                    SnippetStore.fileNameOf(image.orEmpty()),
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.MiddleEllipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = onPickFile) { Text(stringResource(R.string.rows_snippet_picture_change)) }
+                TextButton(onClick = onRemove) { Text(stringResource(R.string.rows_snippet_picture_remove)) }
             }
             return@SettingsBlock
         }
@@ -2780,7 +2828,18 @@ private fun SnippetPictureSection(image: String?, onPick: () -> Unit, onRemove: 
  * too large, or not PNG, JPEG, GIF or WebP by its own first bytes.
  */
 private fun copySnippetPicture(context: android.content.Context, uri: android.net.Uri): String? = runCatching {
-    val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
+    val bytes = readSnippetMedia(context, uri) ?: return@runCatching null
+    SnippetStore.sniffExtension(bytes.copyOf(minOf(bytes.size, 16))) ?: return@runCatching null
+    val name = SnippetStore.newImageName(context.contentResolver.getType(uri), bytes.copyOf(minOf(bytes.size, 16)))
+    val file = SnippetStore.imageFile(context.filesDir, name) ?: return@runCatching null
+    file.parentFile?.mkdirs()
+    file.writeBytes(bytes)
+    name
+}.getOrNull()
+
+/** What [uri] holds, or null when it is too large for a snippet to carry. */
+private fun readSnippetMedia(context: android.content.Context, uri: android.net.Uri): ByteArray? =
+    context.contentResolver.openInputStream(uri)?.use { input ->
         val out = java.io.ByteArrayOutputStream()
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         var total = 0
@@ -2788,13 +2847,23 @@ private fun copySnippetPicture(context: android.content.Context, uri: android.ne
             val n = input.read(buffer)
             if (n < 0) break
             total += n
-            if (total > SnippetStore.MAX_IMAGE_BYTES) return@runCatching null
+            if (total > SnippetStore.MAX_IMAGE_BYTES) return null
             out.write(buffer, 0, n)
         }
         out.toByteArray()
-    } ?: return@runCatching null
-    SnippetStore.sniffExtension(bytes.copyOf(minOf(bytes.size, 16))) ?: return@runCatching null
-    val name = SnippetStore.newImageName(context.contentResolver.getType(uri), bytes.copyOf(minOf(bytes.size, 16)))
+    }
+
+/**
+ * Copies the file at [uri], of any kind, into the snippets' own folder under
+ * a name that keeps its own, and returns that; null when it is empty, too
+ * large or could not be read.
+ */
+private fun copySnippetFile(context: android.content.Context, uri: android.net.Uri): String? = runCatching {
+    val bytes = readSnippetMedia(context, uri)?.takeIf { it.isNotEmpty() } ?: return@runCatching null
+    val own = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+        ?.use { if (it.moveToFirst()) it.getString(0) else null }
+        ?: uri.lastPathSegment.orEmpty().substringAfterLast('/')
+    val name = SnippetStore.newFileName(own)
     val file = SnippetStore.imageFile(context.filesDir, name) ?: return@runCatching null
     file.parentFile?.mkdirs()
     file.writeBytes(bytes)

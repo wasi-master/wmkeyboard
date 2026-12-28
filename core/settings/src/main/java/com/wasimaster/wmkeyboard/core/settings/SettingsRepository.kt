@@ -25457,7 +25457,7 @@ class SettingsRepository(private val context: Context) {
 
     /**
      * Writes a backup's snippet pictures back. Only names this app could have
-     * given a picture ([SnippetStore.isImageName]), so a key from a file
+     * given a picture ([SnippetStore.isStoredName]), so a key from a file
      * someone else wrote cannot name a place outside the pictures' folder.
      */
     private fun restoreSnippetImages(images: JsonObject) {

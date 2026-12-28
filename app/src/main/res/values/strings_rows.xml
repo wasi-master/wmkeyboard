@@ -47,9 +47,11 @@
     <!-- The list of texts one snippet can insert. The first is the default. -->
     <string name="rows_snippet_expansions_label">Expansions</string>
     <!-- Snippet editor: a snippet can insert a picture instead of text. -->
-    <string name="rows_snippet_picture_label">Picture</string>
-    <string name="rows_snippet_picture_body">Insert a picture instead of text. Apps that take pictures from the keyboard get it straight away. In other apps, the keyboard copies it and pastes it.</string>
+    <string name="rows_snippet_picture_label">Picture or file</string>
+    <string name="rows_snippet_picture_body">Insert a picture or a file, such as a PDF, instead of text. Apps that take a picture from the keyboard get it straight away; in others, the keyboard copies it and pastes it. Few apps take other files from a keyboard, so the rest open their share screen with the file.</string>
     <string name="rows_snippet_picture_pick">Choose a picture</string>
+    <string name="rows_snippet_file_pick">Choose a file</string>
+    <string name="rows_snippet_file_failed">That file could not be used. Pick one under 8 MB.</string>
     <string name="rows_snippet_picture_change">Change</string>
     <string name="rows_snippet_picture_remove">Remove</string>
     <string name="rows_snippet_picture_desc">The snippet\'s picture</string>

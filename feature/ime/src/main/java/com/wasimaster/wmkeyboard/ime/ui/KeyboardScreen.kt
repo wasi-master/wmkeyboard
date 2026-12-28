@@ -40518,6 +40518,7 @@ private fun SnippetTile(
                     .fillMaxWidth()
                     .height(if (titleOnly) 28.dp else 48.dp)
                     .clip(RoundedCornerShape(6.dp)),
+                showFileName = true,
             )
             return@Column
         }

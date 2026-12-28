@@ -194,11 +194,17 @@ Tags are free words you file a snippet under so you can find it again. Add them 
 
 ## Picture snippets
 
-A snippet can insert a picture instead of text: a sticker you send a lot, a signature scan, a QR code for your payment details. In the snippet editor, **Picture** → **Choose a picture** copies one into the keyboard's own storage (PNG, JPEG, GIF or WebP, up to 8&nbsp;MB), so the snippet keeps working after the original is moved or deleted. **Change** swaps it and **Remove** turns the snippet back into a text one. A picture snippet has no expansions to edit, since the picture is what it inserts.
+A snippet can insert a picture instead of text: a sticker you send a lot, a signature scan, a QR code for your payment details. In the snippet editor, **Picture or file** → **Choose a picture** copies one into the keyboard's own storage (PNG, JPEG, GIF or WebP, up to 8&nbsp;MB), so the snippet keeps working after the original is moved or deleted. **Change** swaps it and **Remove** turns the snippet back into a text one. A picture snippet has no expansions to edit, since the picture is what it inserts.
 
 It fires the way any snippet does. Tap its card in the panel, where the card shows the picture under the name, or type its trigger. With [ask first](#ask-before-it-expands) on, the trigger puts a chip on the suggestion bar showing a thumbnail of the picture. The trigger you typed is taken out, and the picture goes to the app the way a picture from the [clipboard](/tools/clipboard/) does. Apps that take pictures from the keyboard, which covers most chat apps, get it straight away in a format they accept. Anywhere else the keyboard puts the picture on the clipboard and asks the field to paste it, which works in apps that take a pasted picture without saying so, and shows a short note when it doesn't.
 
-Pictures travel with the snippets section of a [config backup](#snippet-packs-and-backups) and with settings sync, and a `.wmsnippets.json` export carries them inside the file, up to 12&nbsp;MB of them each time. Past that, the remaining picture snippets arrive as their text, and one with no text is left out. If the picture file goes missing on this phone, the snippet inserts its text instead (often nothing).
+### File snippets
+
+Since the next version after 0.6.9, a snippet can hold any other file too: a price list as a PDF, a CV, a form. **Picture or file** → **Choose a file** copies it into the keyboard's own storage, up to 8&nbsp;MB, and keeps its name. Typing the trigger or tapping the card takes the trigger out and sends the file under that name.
+
+Android leaves it to each text box to say which files it takes from a keyboard, and most take only pictures. Where the box takes the file, it goes straight in as an attachment. Everywhere else the app you are in opens its own share screen with the file ready, so in WhatsApp or Telegram you pick the chat and send. If that app has no share screen, Android's share sheet opens instead.
+
+Pictures and files travel with the snippets section of a [config backup](#snippet-packs-and-backups) and with settings sync, and a `.wmsnippets.json` export carries them inside the file, up to 12&nbsp;MB of them each time. Past that, the remaining picture and file snippets arrive as their text, and one with no text is left out. If the picture or file goes missing on this phone, the snippet inserts its text instead (often nothing).
 
 ## Template variables
 
@@ -316,7 +322,7 @@ The settings screen opens with a reference card listing all 18 variables plus `{
   <Shot id="tools/snippets-add-dialog" alt="Adding a snippet: label, text with variables, and a Word or Pattern trigger." />
 </PhoneFrame>
 
-- **Add snippet** opens the editor screen: a label, an optional folder, an optional [picture](#picture-snippets), the [expansions](#several-expansions) it can insert, and a Word / Pattern switch for how it expands as you type.
+- **Add snippet** opens the editor screen: a label, an optional folder, an optional [picture](#picture-snippets) or [file](#file-snippets), the [expansions](#several-expansions) it can insert, and a Word / Pattern switch for how it expands as you type.
 - The section that holds both is called **Trigger**. Choosing **Word** gives you the [Triggers](#several-triggers) chip field and a **Match the trigger's capitals** switch that reveals its style choice when you turn it on. Choosing **Pattern** gives you the pattern itself, chips that write `(.+)`, `$1`, `^` and `$` at the cursor, a words-to-match picker, and a **Try it** box. Type into **Try it** what you'd type on the keyboard, and the result appears underneath. A pattern that won't compile is flagged as you type, with the regular-expression engine's own complaint under it. Save stays disabled until you fix it.
 - Under both is **Ask before it expands**, which turns the trigger into a suggestion-bar offer instead of an automatic rewrite (see [Ask before it expands](#ask-before-it-expands)). With it off, a word trigger also gets **Expand immediately**, and once that's on, **Also inside words** (see [Expanding immediately](#expanding-immediately)).
 - Below that come [Linked snippets](#linked-snippets) and [Tags](#tags).
