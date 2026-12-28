@@ -100,6 +100,7 @@ internal object ProviderProbes {
         }
         // Gemini voice typing: a second of silence sent the way dictation sends a clip.
         // It transcribes to nothing, so an answer at all proves the key and the model.
+        // A live model is asked over its own stream, the only place Google knows it.
         if (type === ProviderTypes.GEMINI_TRANSCRIBE) {
             return {
                 withContext(Dispatchers.IO) {
@@ -109,9 +110,14 @@ internal object ProviderProbes {
                             SettingsRepository(context.applicationContext).settings.first().providerCredential(from)?.apiKey?.trim()
                         }.orEmpty()
                     }
-                    GeminiTranscribe.transcribe(
-                        asked, credential.model, FloatArray(WhisperMel.SAMPLE_RATE), GeminiTranscribe.Request(),
-                    )
+                    if (GeminiTranscribe.isLive(credential.model)) {
+                        GeminiTranscribe.LiveSession.open(asked, credential.model, GeminiTranscribe.Request()) {}
+                            .use { it.awaitReady(LIVE_PROBE_MS) }
+                    } else {
+                        GeminiTranscribe.transcribe(
+                            asked, credential.model, FloatArray(WhisperMel.SAMPLE_RATE), GeminiTranscribe.Request(),
+                        )
+                    }
                 }
             }
         }
@@ -312,6 +318,9 @@ internal object ProviderProbes {
 
     /** Enough for a word back; a reasoning model may spend it all thinking, which still answers. */
     private const val AI_PROBE_TOKENS = 16
+
+    /** How long Gemini's live stream may take to accept a key and a model. */
+    private const val LIVE_PROBE_MS = 15_000L
 
     /** A word every provider has something for. */
     private const val PROBE_WORD = "hello"

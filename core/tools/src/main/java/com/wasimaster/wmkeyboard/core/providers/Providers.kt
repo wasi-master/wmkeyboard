@@ -876,7 +876,8 @@ object ProviderTypes {
      * that takes out filler words and spoken corrections, and edits what was
      * just dictated when told to. The model field picks a whole clip at a
      * time (blank, `gemini-3.5-transcribe`) or the words as they are said
-     * (`gemini-3.5-transcribe-live`). Borrows the AI tool's Gemini key.
+     * (`gemini-3.5-transcribe-live`, `gemini-transcribe-live-1`). Borrows the
+     * AI tool's Gemini key.
      */
     val GEMINI_TRANSCRIBE = ProviderType(
         "gemini_transcribe", VOICE, R.string.core_tools_provider_gemini_transcribe, R.string.core_tools_provider_gemini_transcribe_desc,

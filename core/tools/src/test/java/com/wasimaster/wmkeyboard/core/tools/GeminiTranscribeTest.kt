@@ -30,6 +30,17 @@ class GeminiTranscribeTest {
     }
 
     @Test
+    fun `a live model with its version last streams too`() {
+        assertTrue(GeminiTranscribe.isLive("gemini-transcribe-live-1"))
+        assertTrue(GeminiTranscribe.isLive("models/gemini-transcribe-live-1"))
+        assertFalse(GeminiTranscribe.isLive("gemini-transcribe-1"))
+        assertFalse(GeminiTranscribe.isLive("gemini-lively-1"))
+        assertEquals("gemini-transcribe-1", GeminiTranscribe.clipModel("gemini-transcribe-live-1"))
+        assertEquals("gemini-transcribe-live-1", GeminiTranscribe.liveModel("gemini-transcribe-live-1"))
+        assertEquals("gemini-transcribe-live-1", GeminiTranscribe.liveModel("gemini-transcribe-1"))
+    }
+
+    @Test
     fun `a clip goes inline with smart mode, its languages and its words`() {
         val body = GeminiTranscribe.requestBody(
             "gemini-3.5-transcribe", "QUJD", "audio/ogg",

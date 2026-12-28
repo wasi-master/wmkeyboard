@@ -42,6 +42,9 @@ import java.util.concurrent.TimeUnit
  * - [LIVE_MODEL], the Live API over a WebSocket ([LiveSession]): the clip
  *   is streamed while it is said and the words come back as they are heard.
  *
+ * Google's later pair, `gemini-transcribe-1` and `gemini-transcribe-live-1`,
+ * takes the same two requests and works by name (#1956).
+ *
  * [Request.smart] is the API's smart transcription: filler words, stutters
  * and false starts go, a correction said aloud ("Tuesday, no, Wednesday")
  * keeps only the correction, and numbers, dates and lists are written the
@@ -85,14 +88,29 @@ object GeminiTranscribe {
     /** [model] as the API names it, without `models/`; blank is [MODEL]. */
     fun modelId(model: String): String = model.trim().removePrefix("models/").trim().ifEmpty { MODEL }
 
+    /**
+     * The "live" of a streaming model's name. Google puts it at the end
+     * (`gemini-3.5-transcribe-live`) or before the version
+     * (`gemini-transcribe-live-1`), so it is looked for as a word of the name.
+     */
+    private val LIVE_WORD = Regex("-live(?=-|$)")
+
+    /** The version at the end of a name like `gemini-transcribe-1`, which "live" goes in front of. */
+    private val VERSION_AT_END = Regex("-\\d+$")
+
     /** Whether [model] is a Live API model, which streams the clip as it is said. */
-    fun isLive(model: String): Boolean = modelId(model).endsWith("-live")
+    fun isLive(model: String): Boolean = LIVE_WORD.containsMatchIn(modelId(model))
 
     /** The whole-clip model behind [model]: the one a clip the stream could not finish goes to. */
-    fun clipModel(model: String): String = modelId(model).removeSuffix("-live")
+    fun clipModel(model: String): String = modelId(model).replaceFirst(LIVE_WORD, "")
 
     /** The streaming model behind [model]. */
-    fun liveModel(model: String): String = modelId(model).let { if (it.endsWith("-live")) it else "$it-live" }
+    fun liveModel(model: String): String {
+        val id = modelId(model)
+        if (isLive(id)) return id
+        val version = VERSION_AT_END.find(id) ?: return "$id-live"
+        return id.substring(0, version.range.first) + "-live" + version.value
+    }
 
     /**
      * Sends [samples] (16 kHz mono) as one clip and returns the transcript,
@@ -331,10 +349,25 @@ object GeminiTranscribe {
         private var closed = false
         private val done = CountDownLatch(1)
 
+        /** Down once the server has taken the setup, or the stream has failed. */
+        private val answered = CountDownLatch(1)
+
         /** The clip's next samples, held until the server has taken the setup. */
         fun send(samples: FloatArray) {
             if (samples.isEmpty()) return
             enqueue(liveAudio(samples))
+        }
+
+        /**
+         * Waits up to [timeoutMs] for the server to take the setup, which it
+         * does only for a key and a model it knows, and throws what went wrong
+         * when it does not. For the setup sheet's Test.
+         */
+        fun awaitReady(timeoutMs: Long) {
+            val arrived = answered.await(timeoutMs, TimeUnit.MILLISECONDS)
+            val error = synchronized(lock) { failure }
+            if (error != null) throw error
+            if (!arrived) throw IOException("Gemini did not answer")
         }
 
         /**
@@ -419,6 +452,7 @@ object GeminiTranscribe {
                     ready = true
                     ArrayList(pending).also { pending.clear() }
                 }
+                answered.countDown()
                 for (next in listOf(ACTIVITY_START) + queued) {
                     if (webSocket.send(next)) call?.sent(next.length.toLong())
                 }
@@ -441,6 +475,7 @@ object GeminiTranscribe {
                 call
             }
             logged?.fail(t)
+            answered.countDown()
             done.countDown()
         }
 
