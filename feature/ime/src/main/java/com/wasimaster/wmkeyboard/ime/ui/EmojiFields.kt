@@ -482,7 +482,13 @@ internal fun EmojiGridField(
     if (state.emojiQuery.isNotEmpty()) {
         // Memoized, and distinct so it is safe to key by: every emoji tap emits
         // fresh state, and an inline map rebuilt the result grid per keystroke.
-        val results = remember(state.emojiResults) { state.emojiResults.map { it.emoji }.distinct() }
+        // By the face shown too: with a default gender the plain 🤷 is drawn as
+        // the woman, and the search finds her own entry beside it.
+        val results = remember(
+            state.emojiResults, state.settings.emoji, state.emojiVariantPrefs, state.emojiVariants, state.emojiCatalog,
+        ) {
+            state.emojiResults.map { it.emoji }.distinctBy { emojiDisplay(state, it) }
+        }
         val resultsGrid = rememberLazyGridState()
         val focusedResult = state.focusedIndex()
         PanelFocusTarget(

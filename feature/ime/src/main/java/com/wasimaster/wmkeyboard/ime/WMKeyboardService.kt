@@ -39178,6 +39178,8 @@ open class WMKeyboardService : InputMethodService() {
             .distinct()
             .let { list -> if (hidden.isEmpty()) list else list.filterNot { it in hidden } }
             .map { applyEmojiTone(it) }
+            // The plain emoji and its woman or man are one face under a default gender.
+            .distinct()
     }
 
     /** The personal dictionary's Chinese words, for pinyin to offer. */
@@ -39276,6 +39278,7 @@ open class WMKeyboardService : InputMethodService() {
             val emoji = found.emoji
                 .filterNot { (e, _) -> e in hidden }
                 .map { (e, fromEnglish) -> applyEmojiTone(e) to fromEnglish }
+                .distinctBy { it.first }
             val extras = ConversionExtras(
                 typed = typed,
                 english = found.english,
@@ -40498,7 +40501,7 @@ open class WMKeyboardService : InputMethodService() {
             val shownEmojis = emojis
                 .let { list -> if (hidden.isEmpty()) list else list.filterNot { it in hidden } }
                 .map { applyEmojiTone(it) }
-                .let { list -> if (again.isEmpty()) list else (again + list).distinct() }
+                .let { list -> (again + list).distinct() }
             // Quick-punctuation rides the tail beside the word candidates, but
             // only when there are candidates to ride (otherwise the strip is
             // idle and flips to the toolbar) and no emoji prediction is actually
