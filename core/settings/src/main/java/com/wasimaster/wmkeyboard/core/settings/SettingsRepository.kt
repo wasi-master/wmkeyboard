@@ -12668,6 +12668,14 @@ data class LayoutBehaviorSettings(
     /** The same at the right edge. See [sidePadLeftScale]. */
     val sidePadRightScale: Float = 0f,
     /**
+     * The two side pads move the letter keys alone (#1943), for a screen whose
+     * curved edges are hard to hit: the toolbar, the bottom row, and a Shift or
+     * Delete that ends a row all keep the edge. Off by default, where the pads
+     * narrow the whole board. A honeycomb, whose rows only fit together at one
+     * width, is still narrowed whole.
+     */
+    val sidePadLettersOnly: Boolean = false,
+    /**
      * The gaps between the keys of a row, on their own, as a multiple of what
      * [KeyboardSettings.keyGapScale] makes them (Telegram 10316): wider
      * columns with tight rows, say, for keys less square. 1 = Key spacing's
@@ -15142,6 +15150,7 @@ class SettingsRepository(private val context: Context) {
         private val SIDE_PAD_SCALE = floatPreferencesKey("side_pad_scale")
         private val SIDE_PAD_LEFT_SCALE = floatPreferencesKey("side_pad_left_scale")
         private val SIDE_PAD_RIGHT_SCALE = floatPreferencesKey("side_pad_right_scale")
+        private val SIDE_PAD_LETTERS_ONLY = booleanPreferencesKey("side_pad_letters_only")
         private val KEY_GAP_COLUMN_SCALE = floatPreferencesKey("key_gap_column_scale")
         private val KEY_GAP_ROW_SCALE = floatPreferencesKey("key_gap_row_scale")
         private val FULL_WIDTH_BARS = booleanPreferencesKey("full_width_bars")
@@ -18726,6 +18735,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.layoutBehavior.sidePadLeftScale,
             sidePadRightScale = p[SIDE_PAD_RIGHT_SCALE] ?: p[SIDE_PAD_SCALE]
                 ?: defaults.layoutBehavior.sidePadRightScale,
+            sidePadLettersOnly = p[SIDE_PAD_LETTERS_ONLY] ?: defaults.layoutBehavior.sidePadLettersOnly,
             keyGapColumnScale = p[KEY_GAP_COLUMN_SCALE] ?: defaults.layoutBehavior.keyGapColumnScale,
             keyGapRowScale = p[KEY_GAP_ROW_SCALE] ?: defaults.layoutBehavior.keyGapRowScale,
             fullWidthBars = p[FULL_WIDTH_BARS] ?: defaults.layoutBehavior.fullWidthBars,
@@ -28806,6 +28816,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setExtendEdgeKeys(value: Boolean) =
         editPrefs { it[EXTEND_EDGE_KEYS] = value }
+
+    /** See [LayoutBehaviorSettings.sidePadLettersOnly]. */
+    suspend fun setSidePadLettersOnly(value: Boolean) =
+        editPrefs { it[SIDE_PAD_LETTERS_ONLY] = value }
 
     /** See [LayoutBehaviorSettings.fillRows]. */
     suspend fun setFillRows(value: Boolean) =

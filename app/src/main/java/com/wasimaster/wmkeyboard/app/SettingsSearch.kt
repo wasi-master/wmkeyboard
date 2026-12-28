@@ -1487,6 +1487,7 @@ private fun SearchStrings.layoutSizeRows(): List<SettingsSearchEntry> {
         row(R.string.layout_bottom_row_height_title, R.string.layout_bottom_row_height_subtitle),
         row(R.string.layout_side_padding_left_title, R.string.layout_side_padding_left_subtitle),
         row(R.string.layout_side_padding_right_title, R.string.layout_side_padding_right_subtitle),
+        row(R.string.layout_side_padding_letters_title, R.string.layout_side_padding_letters_subtitle),
         row(R.string.layout_key_spacing_title, R.string.layout_key_spacing_subtitle),
         row(R.string.layout_key_spacing_columns_title, R.string.layout_key_spacing_columns_subtitle),
         row(R.string.layout_key_spacing_rows_title, R.string.layout_key_spacing_rows_subtitle),

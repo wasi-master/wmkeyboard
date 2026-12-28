@@ -2499,11 +2499,18 @@ internal fun LayoutSizeSettings(
             it.layoutBehavior.boardInverseCornerDp > 0
     }
     val narrowed = settings.watch { it.keyboardWidthPercent < 100 }
+    // Side padding anywhere, a layout's own included.
+    val sidePadded = settings.watch { s ->
+        s.layoutBehavior.sidePadLeftScale > 0f || s.layoutBehavior.sidePadRightScale > 0f ||
+            s.customLayouts.any { layout ->
+                (layout.appearance?.sidePadLeftScale ?: 0f) > 0f || (layout.appearance?.sidePadRightScale ?: 0f) > 0f
+            }
+    }
     // The keys narrower than the window, by width or by either edge pad: the
-    // only time the toolbar can be wider than them.
+    // only time the toolbar can be wider than them. Pads that move the letters
+    // alone leave the toolbar at full width already.
     val keysNarrowed = settings.watch {
-        it.keyboardWidthPercent < 100 || it.layoutBehavior.sidePadLeftScale > 0f ||
-            it.layoutBehavior.sidePadRightScale > 0f
+        it.keyboardWidthPercent < 100 || (sidePadded && !it.layoutBehavior.sidePadLettersOnly)
     }
     val sizingMoved = settings.watch { s ->
         s.keyHeightDp != SettingsDefaults.keyHeightDp ||
@@ -2618,6 +2625,16 @@ internal fun LayoutSizeSettings(
                 disabledReason = pin,
                 default = SettingsDefaults.layoutBehavior.sidePadRightScale,
             ) { scope.launch { repository.setSidePadRightScale(it) } }
+        }
+        item(visible = sidePadded, level = SettingLevel.STANDARD) {
+            // Issue #1943: letters clear of a curved edge, the rest where it was.
+            ToggleSetting(
+                R.string.layout_side_padding_letters_title,
+                stringResource(R.string.layout_side_padding_letters_subtitle),
+                settings.watch { it.layoutBehavior.sidePadLettersOnly },
+                info = stringResource(R.string.layout_side_padding_letters_info),
+                default = SettingsDefaults.layoutBehavior.sidePadLettersOnly,
+            ) { scope.launch { repository.setSidePadLettersOnly(it) } }
         }
         item(level = SettingLevel.STANDARD) {
             val pin = themePin(settings) { it.keyGapScale }

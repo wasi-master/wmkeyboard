@@ -519,6 +519,7 @@ internal fun BoxScope.ResizeOverlay(
     val arrangement = dockedWidthArrangement(
         state.settings,
         state.fieldAlignment ?: state.settings.keyboardAlignment,
+        letterPads = true,
     )
     // What the height drags measure against: the key grid as it stands right
     // now. Captured into the gesture at drag start (not per frame) via

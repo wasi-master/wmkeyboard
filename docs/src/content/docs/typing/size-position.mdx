@@ -56,9 +56,13 @@ The size of the labels printed on the keys is a separate slider, **Key label fon
 
 Two sliders rather than one so the margins don't have to match. Set them equal for an even margin; set only the left one and the keys slide toward your right thumb without the keyboard docking to that edge.
 
+<SettingsPath path="Layout & size / Size and position / Side padding on letters only" />
+
+**Side padding on letters only** is for a screen that curves at the sides, where the narrow keys at the very edge are hard to hit. With it on, the two paddings move only the rows of letters, numbers and symbols in from the edges. The toolbar, the suggestion strip, open panels and the bottom row keep the whole width, and so does a <KeyCap>Shift</KeyCap>, delete or <KeyCap>Enter</KeyCap> key at the end of a row. It works together with **Stretch short rows**, and with the [paddings a layout sets for itself](/languages/custom-layouts/#label-font-and-size). A honeycomb layout is still narrowed whole. The switch appears once a padding is above 0% and is off by default. It is in the next version after 0.6.9.
+
 <SettingsPath path="Layout & size / Size and position / Full-width toolbar" />
 
-**Full-width toolbar** splits the two apart, the way Samsung Keyboard does on a tablet: the toolbar, the suggestion strip and any open panel keep the whole width of the screen, and only the key rows take the narrower width and padding. It appears once the keys are narrower than the screen, through **Keyboard width** or either padding, and is off by default, so the whole keyboard narrows together. A tablet held sideways is where it usually earns its place, so you'd typically turn it on for **Landscape, unfolded** alone under [per-screen sizing](#sizing-each-screen-shape). It doesn't apply in one-handed mode, to the floating keyboard, or to the television card, which size the whole board themselves.
+**Full-width toolbar** splits the two apart, the way Samsung Keyboard does on a tablet: the toolbar, the suggestion strip and any open panel keep the whole width of the screen, and only the key rows take the narrower width and padding. It appears once the keys are narrower than the screen, through **Keyboard width** or either padding (from the next version after 0.6.9, a padding set on one layout counts too), and is off by default, so the whole keyboard narrows together. A tablet held sideways is where it usually earns its place, so you'd typically turn it on for **Landscape, unfolded** alone under [per-screen sizing](#sizing-each-screen-shape). It doesn't apply in one-handed mode, to the floating keyboard, or to the television card, which size the whole board themselves.
 
 Each padding is claimed at its own edge before **Keyboard position** gets a say, so a margin you asked for is there whichever edge the keyboard hugs. Position then distributes whatever space the width slider left over on top of it. On Centre, equal paddings give exactly the even margin they always did.
 
@@ -283,6 +287,7 @@ Two Quick Settings tiles cover the same ground with no notification and no permi
 | Toolbar height | 44 dp |
 | Left padding | 0% |
 | Right padding | 0% |
+| Side padding on letters only | Off |
 | Key spacing | 100% |
 | Stretch short rows | Off |
 | Extend edge keys into the gaps | Off |

@@ -802,6 +802,8 @@ import com.wasimaster.wmkeyboard.core.layout.hasRowSpans
 import com.wasimaster.wmkeyboard.core.layout.HexBoard
 import com.wasimaster.wmkeyboard.core.layout.hexBoard
 import com.wasimaster.wmkeyboard.core.layout.KeySlot
+import com.wasimaster.wmkeyboard.core.layout.LetterRowPads
+import com.wasimaster.wmkeyboard.core.layout.letterPadWeights
 import com.wasimaster.wmkeyboard.core.layout.roleIn
 import com.wasimaster.wmkeyboard.core.layout.rowScaledKeyHeight
 import com.wasimaster.wmkeyboard.core.layout.rowWeightFor
@@ -2469,9 +2471,11 @@ private fun KeyboardScreenFrame(
         baseSettings.activeThemeSpec(darkSlot)
     }
     val layoutSizing = screenLayout.appearance?.takeIf { it.sizesBoard }
-    val settings = remember(baseSettings, variant, activeSpec, layoutSizing) {
+    val honeycomb = screenLayout.hex || activeSpec?.honeycomb == true
+    val settings = remember(baseSettings, variant, activeSpec, layoutSizing, honeycomb) {
         baseSettings.applyScreenDefaults(variant).applyThemeOverrides(activeSpec)
             .applyLayoutSizing(layoutSizing).resolvedFor(variant)
+            .withLetterPadsWhereDrawn(honeycomb, variant)
             // Last, at the key height all of the above settled on (#1376).
             .withNumberRowFollowingKeys()
     }
@@ -3376,14 +3380,20 @@ private fun NarrowedKeyGrid(content: @Composable () -> Unit) {
 internal fun dockedWidthArrangement(
     settings: KeyboardSettings,
     alignment: KeyboardAlignment = settings.keyboardAlignment,
+    /**
+     * Whether the pads count while they move the letters alone (#1943). The
+     * resize outline asks for it, since its side handles are the pads.
+     */
+    letterPads: Boolean = false,
 ): DockedWidthArrangement {
     // Issue #41: the two edges are padded independently, so each one is claimed
     // before the alignment gets a say. Whatever the width setting leaves over
     // after both pads is the free space alignment then distributes, which makes
     // the pads mean the same thing docked left, centred or right. Equal pads on
     // a centred board resolve to exactly what the old symmetric slider gave.
-    val padLeft = settings.layoutBehavior.sidePadLeftScale.coerceIn(0f, 0.3f)
-    val padRight = settings.layoutBehavior.sidePadRightScale.coerceIn(0f, 0.3f)
+    val padsBoard = letterPads || !settings.layoutBehavior.sidePadLettersOnly
+    val padLeft = if (padsBoard) settings.layoutBehavior.sidePadLeftScale.coerceIn(0f, 0.3f) else 0f
+    val padRight = if (padsBoard) settings.layoutBehavior.sidePadRightScale.coerceIn(0f, 0.3f) else 0f
     val widthFraction =
         (settings.keyboardWidthPercent / 100f * (1f - padLeft - padRight)).coerceAtLeast(0.2f)
     val free = (1f - widthFraction - padLeft - padRight).coerceAtLeast(0f)
@@ -22401,6 +22411,9 @@ private data class KeyRowVisual(
      * after it being the right half's; -1 for a row cut into [left] and [right].
      */
     val bridge: Int = -1,
+    /** Side padding on the letters alone (#1943), as weights before the first key and after the last. */
+    val letterPadStart: Float = 0f,
+    val letterPadEnd: Float = 0f,
 ) {
     /** The scale [left]'s key at [index] is drawn at. The bridging spacebar's width is already final. */
     fun leftScaleAt(index: Int): Float = when {
@@ -22867,10 +22880,11 @@ private fun rememberKeyGrid(
         // already a key of this remember, so pressing ?123 rebuilds the grid
         // with the symbol page's own size.
         val fontScale = layout.appearance.drawnFontScale()
+        val letterPads = settings.layoutBehavior.letterRowPads()
         val digits = extraRow?.let { row ->
             keyRowVisual(
                 row, split, splitGapPercent, splitSpacebar, splitHalves, row.size.toFloat(),
-                settings.numberRowHeightDp, state, palette, fontScale,
+                settings.numberRowHeightDp, state, palette, fontScale, letterPads,
             )
         }
         val heights = bodyRows.indices.map { index ->
@@ -22936,11 +22950,16 @@ private fun rememberKeyGrid(
                         bodyRows[band.first], split, splitGapPercent, splitSpacebar, splitHalves,
                         rowWeightFor(bodyRows[band.first], gridWeight, fill),
                         heights[band.first], state, palette, fontScale,
+                        // The bottom row's keys are wide and stay at the edge.
+                        if (band.first == bodyRows.lastIndex) LetterRowPads.None else letterPads,
                     ),
                 )
             } else {
                 KeyGridBlock.Band(
-                    keyBandVisual(band, slots, gridWeight, heights, state, palette, fontScale),
+                    keyBandVisual(
+                        band, slots, gridWeight, heights, state, palette, fontScale,
+                        if (band.last == bodyRows.lastIndex) LetterRowPads.None else letterPads,
+                    ),
                 )
             }
         }
@@ -22964,14 +22983,29 @@ private fun keyBandVisual(
     state: KeyboardUiState,
     palette: KeyPalette,
     fontScale: Float,
+    letterPads: LetterRowPads = LetterRowPads.None,
 ): KeyBandVisual {
     val inBand = slots.filter { it.row in band }
-    val weight = maxOf(gridWeight, inBand.maxOfOrNull { it.end } ?: 0f)
+    val content = maxOf(gridWeight, inBand.maxOfOrNull { it.end } ?: 0f)
+    // One width for the whole band, so its rows move in together, and only
+    // where every one of them ends in a character on that side (#1943).
+    val rows = band.map { r -> inBand.filter { it.row == r }.sortedBy { it.x }.map { it.key } }
+    val (padStart, padEnd) = letterPadWeights(
+        listOfNotNull(
+            rows.firstNotNullOfOrNull { row -> row.firstOrNull()?.takeIf { it.action != KeyAction.Text } }
+                ?: rows.firstNotNullOfOrNull { it.firstOrNull() },
+            rows.firstNotNullOfOrNull { row -> row.lastOrNull()?.takeIf { it.action != KeyAction.Text } }
+                ?: rows.firstNotNullOfOrNull { it.lastOrNull() },
+        ),
+        content,
+        letterPads,
+    )
+    val weight = content + padStart + padEnd
     return KeyBandVisual(
         slots = inBand.map { slot ->
             KeyBandSlot(
                 visual = keyVisual(slot.key, state, palette, fontScale),
-                x = slot.x,
+                x = slot.x + padStart,
                 width = slot.key.width,
                 row = slot.row - band.first,
                 span = slot.span,
@@ -23623,6 +23657,7 @@ private fun keyRowVisual(
     state: KeyboardUiState,
     palette: KeyPalette,
     fontScale: Float,
+    letterPads: LetterRowPads = LetterRowPads.None,
 ): KeyRowVisual {
     val gapWeight = gridWeight * splitGapPercent / 100f
     // Issue #399: a spacebar kept whole is drawn as one unsplit row whose
@@ -23651,6 +23686,12 @@ private fun keyRowVisual(
     } else {
         left
     }
+    val (padStart, padEnd) = letterPadWeights(
+        row,
+        // Everything the row lays out: its keys, its centring and the split's gap.
+        row.sumOf { it.width.toDouble() }.toFloat() + sidePad.coerceAtLeast(0f) * 2f + if (split) gapWeight else 0f,
+        letterPads,
+    )
     return KeyRowVisual(
         left = drawnLeft.map { keyVisual(it, state, palette, fontScale) },
         right = right.map { keyVisual(it, state, palette, fontScale) },
@@ -23660,6 +23701,8 @@ private fun keyRowVisual(
         leftScale = sized.left,
         rightScale = sized.right,
         bridge = bridge,
+        letterPadStart = padStart,
+        letterPadEnd = padEnd,
     )
 }
 
@@ -23867,8 +23910,10 @@ private fun KeyRows(
     // `gestureEnabled` and would otherwise capture the first frame's value,
     // before the box has been measured at all.
     val rowInsetPx = with(LocalDensity.current) { KeyRowsPadHorizontal.toPx() * 2 }
+    // Letters padded in from the edges (#1943) are that much narrower.
+    val letterShare = state.settings.layoutBehavior.letterRowPads().let { 1f - it.left - it.right }
     val keyWidth = rememberUpdatedState(
-        if (boxSize.width > 0) ((boxSize.width - rowInsetPx) / gridWeight).coerceAtLeast(0f) else 0f,
+        if (boxSize.width > 0) ((boxSize.width - rowInsetPx) * letterShare / gridWeight).coerceAtLeast(0f) else 0f,
     )
     // Smart key-hit detection: a boundary tap can be claimed by a likelier
     // neighbour. Only the letters layer, and only while the field is composing.
@@ -28129,6 +28174,7 @@ private fun KeyRow(
     val startPad = row.sidePad * row.leftScaleAt(0)
     val endPad = row.sidePad * (if (endsLeft) row.leftScaleAt(row.left.lastIndex) else row.rightScale)
     Row {
+        if (row.letterPadStart > 0f) Spacer(modifier = Modifier.weight(row.letterPadStart))
         if (row.sidePad > 0.01f && !extend) Spacer(modifier = Modifier.weight(startPad))
         for ((index, visual) in row.left.withIndex()) {
             val start = if (extend && index == 0) row.sidePad else 0f
@@ -28188,6 +28234,7 @@ private fun KeyRow(
             }
         }
         if (row.sidePad > 0.01f && !extend) Spacer(modifier = Modifier.weight(endPad))
+        if (row.letterPadEnd > 0f) Spacer(modifier = Modifier.weight(row.letterPadEnd))
     }
 }
 
@@ -41840,6 +41887,24 @@ private fun KeyboardSettings.applyLayoutSizing(sizing: LayoutAppearance?): Keybo
         ),
     )
 }
+
+/**
+ * Side padding on the letters alone (#1943) where the grid can draw it. A
+ * honeycomb's rows fit together at one width only, so there the pads narrow the
+ * whole board as they do with the switch off; and the floating and one-handed
+ * boards, which size themselves and take no side padding, take none here.
+ */
+private fun KeyboardSettings.withLetterPadsWhereDrawn(honeycomb: Boolean, variant: ScreenVariant): KeyboardSettings = when {
+    !layoutBehavior.sidePadLettersOnly -> this
+    honeycomb -> copy(layoutBehavior = layoutBehavior.copy(sidePadLettersOnly = false))
+    floatingKeyboard || oneHandedModeFor(variant.isLandscape) != OneHandedMode.OFF ->
+        copy(layoutBehavior = layoutBehavior.copy(sidePadLeftScale = 0f, sidePadRightScale = 0f))
+    else -> this
+}
+
+/** The side pads as the letter rows take them; none while they narrow the whole board. */
+private fun LayoutBehaviorSettings.letterRowPads(): LetterRowPads =
+    if (sidePadLettersOnly) LetterRowPads(sidePadLeftScale, sidePadRightScale) else LetterRowPads.None
 
 /**
  * Whether the password manager chip (#1003) is up: a text password field, so
