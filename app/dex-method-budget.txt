@@ -33,8 +33,8 @@ com.wasimaster.wmkeyboard.core.theme.ThemeSpec.copy  500  3456  # a theme change
 com.wasimaster.wmkeyboard.core.theme.ThemeSpecKt.groupAsFamily  1000  3520  # once per imported theme family
 com.wasimaster.wmkeyboard.core.theme.ThemeSpecKt.withEmbeddedImages  1600  3456  # once per theme exported
 com.wasimaster.wmkeyboard.core.settings.ThemeSetup.embedInto  1100  3456  # once per whole setup exported
-com.wasimaster.wmkeyboard.ime.ui.KbTheme.<init>  600  3392  # a theme resolved, and each frame of the fade between two themes; not per key
-com.wasimaster.wmkeyboard.ime.ui.KbTheme.copy-zH8r9xc  400  3328  # a resolved theme adjusted on a theme or settings change, not per key
+com.wasimaster.wmkeyboard.ime.ui.KbTheme.<init>  600  3408  # a theme resolved, and each frame of the fade between two themes; not per key
+com.wasimaster.wmkeyboard.ime.ui.KbTheme.copy-euDGjQQ  400  3328  # a resolved theme adjusted on a theme or settings change, not per key
 
 # ---- Settings app screens: composed on open, not on the typing path ----
 com.wasimaster.wmkeyboard.app.SettingsRowIcons.build  33200  256  # the row icon table (lambdas), built once per visit to the settings app
