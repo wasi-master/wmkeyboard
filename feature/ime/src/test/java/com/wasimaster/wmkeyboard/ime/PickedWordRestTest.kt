@@ -80,6 +80,25 @@ class PickedWordRestTest {
         return editor.shown
     }
 
+    @Test
+    fun chinesePunctuationTakesBackTheSpaceAfterAnEnglishPick() {
+        for (mark in "，。！？；：、") {
+            val (editor, service) = on("|")
+            service.type("regu")
+            service.onSuggestionTapped("regular")
+            assertEquals("regular |", editor.shown)
+            service.onText(mark.toString())
+            assertEquals("regular$mark|", editor.shown)
+        }
+    }
+
+    @Test
+    fun chinesePunctuationLeavesAManualSpaceAlone() {
+        val (editor, service) = on("regular |")
+        service.onText("，")
+        assertEquals("regular ，|", editor.shown)
+    }
+
     // ---- Each place the caret can be ----
 
     @Test
