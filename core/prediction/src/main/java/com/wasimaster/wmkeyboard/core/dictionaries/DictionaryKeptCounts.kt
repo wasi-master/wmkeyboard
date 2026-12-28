@@ -499,7 +499,7 @@ internal object DictionaryKeptCounts {
         "tig_full_v2.txt.gz" to Kept(93339, 394064L),
         "tiv_full.txt.gz" to Kept(5760, 26399L),
         "tk_full_v2.txt.gz" to Kept(191984, 998283L),
-        "tl_full.txt.gz" to Kept(56598, 458752L),
+        "tl_full_v2.txt.gz" to Kept(42275, 205786L),
         "tlh_full.txt.gz" to Kept(2057, 22014L),
         "tly_full.txt.gz" to Kept(13902, 56250L),
         "tn_full_v2.txt.gz" to Kept(58629, 274712L),

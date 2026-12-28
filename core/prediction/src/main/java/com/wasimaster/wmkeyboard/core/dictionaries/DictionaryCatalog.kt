@@ -386,7 +386,9 @@ object DictionaryCatalog {
         entry("th", "th", "th", 4_024_497, 41_176_795L),
         entry("ti", "ti", "ti", 185_786, 955_232L, fileStem = "ti_full_v2", legacyFileNames = listOf("ti_full.txt.gz")),
         entry("tk", "tk", "tk", 192_115, 998_283L, fileStem = "tk_full_v2", legacyFileNames = listOf("tk_full.txt.gz")),
-        entry("tl", "tl", "tl", 144_149, 631_911L),
+        // Counted from sentences, not Wikipedia, which put `High` beside `ako`
+        // and film titles through the tail (#1996); see build_tl_full_v2.py.
+        entry("tl", "tl", "tl", 42_275, 205_786L, fileStem = "tl_full_v2", legacyFileNames = listOf("tl_full.txt.gz")),
         entry("tlh", "tlh", "tlh", 6_277, 22_014L),
         // Toki Pona's entire vocabulary is ~140 words — the list is complete,
         // not truncated, so it ships despite being far below the usual floor.

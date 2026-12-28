@@ -25,6 +25,10 @@ Two kinds of file, both small, both behind switches that ship on:
 
 The same text gave 260 languages a longer, better-ranked word list. A word list you've already downloaded isn't replaced by itself: delete and download it again to get the new one.
 
+Filipino has a new list since 0.6.10. The old one was counted from Wikipedia and full of English titles, so a glide could land on "Hugh" or "Fitch". The new one is counted from sentences and holds 42,275 words.
+
+The checkbox beside a word list turns it off without deleting it. Suggestions, autocorrect and [glide typing](/typing/glide-typing/) all take their words from it, so a language with no word list on can't be glided in.
+
 Both are gated on **Download data automatically** (<SettingsPath path="Languages & layouts / Language data / Download data automatically" />, default **on**, except on F-Droid builds, where it starts **off**). Emoji packs have a narrower switch of their own on top of that, **Download automatically** under <SettingsPath path="Emoji / Emoji keywords" /> (also default **on**), and both have to be on for a pack to arrive by itself.
 
 The check runs from the keyboard rather than the settings app, and it reads your enabled-language list rather than running once at install. Add Tamil today and its pack is fetched the next time you type on the keyboard. Anything already on disk is skipped. A download that fails is left alone until the keyboard's process next starts, so a dead connection doesn't turn into a retry loop.

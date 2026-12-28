@@ -465,7 +465,7 @@ With this on, the keyboard draws Burmese in its own copy of Noto Sans Myanmar, a
     <!-- Group on one language's screen: its word list, emoji keywords and
          word pairs, each with a checkbox, a Download or a Delete button. -->
     <string name="languages_dictionaries_title">Dictionaries</string>
-    <string name="languages_dictionaries_info">Each item works offline after the download. The checkbox turns an item off and keeps the file. Delete removes the file from the device.</string>
+    <string name="languages_dictionaries_info">Each item works offline after the download. The checkbox turns an item off and keeps the file. Suggestions, autocorrect and glide typing all get their words from the word list, so with no word list on, glide typing is off in this language. Delete removes the file from the device.</string>
     <!-- Button in the heading of the Dictionaries group. It downloads every
          item that is not on the device yet. %1$s is a size like "4.2 MB". -->
     <string name="languages_dictionaries_download_all_action">Download all (<xliff:g id="size" example="4.2 MB">%1$s</xliff:g>)</string>
