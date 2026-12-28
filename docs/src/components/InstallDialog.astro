@@ -78,13 +78,13 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 			<form class="wm-inst-pick" id="wm-inst-pick" aria-label="Which app file">
 				<fieldset>
 					<legend>Phone</legend>
-					<label><input type="radio" name="abi" value="arm64-v8a" checked /><span>Most<small data-size></small></span></label>
-					<label><input type="radio" name="abi" value="armeabi-v7a" /><span>Older<small data-size></small></span></label>
-					<label><input type="radio" name="abi" value="universal" /><span>Not sure<small data-size></small></span></label>
+					<label><input type="radio" name="abi" value="arm64-v8a" checked /><span>Most<small>64-bit</small><small data-size></small></span></label>
+					<label><input type="radio" name="abi" value="armeabi-v7a" /><span>Older<small>32-bit</small><small data-size></small></span></label>
+					<label><input type="radio" name="abi" value="universal" /><span>Not sure<small>Universal</small><small data-size></small></span></label>
 				</fieldset>
 				<p class="wm-inst-hint" id="wm-inst-hint" aria-live="polite"></p>
 			</form>
-			<a class="wm-inst-btn" id="wm-inst-apk" href={github.url} rel="noopener">Download from GitHub</a>
+			<a class="wm-inst-btn" id="wm-inst-apk" href="/api/apk?abi=arm64-v8a" rel="noopener">Download</a>
 			<details class="wm-inst-how">
 				<summary>How do I install a downloaded app?</summary>
 				<ol>
@@ -111,7 +111,9 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 </dialog>
 
 <script>
-	const RELEASE_API = 'https://api.github.com/repos/wasi-master/wmkeyboard/releases/latest';
+	// functions/api/apk.ts: with `?abi=` it redirects to that APK of the latest
+	// release, without it lists all three with their sizes.
+	const APK_API = '/api/apk';
 
 	/** One line each, so the choice reads without the installation page. */
 	const HINTS: Record<string, string> = {
@@ -120,7 +122,7 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		universal: 'Works on any phone, at a bigger download.',
 	};
 
-	type Asset = { name: string; size: number; browser_download_url: string };
+	type Apks = Record<string, { url: string; bytes: number } | undefined>;
 
 	function setup() {
 		const dialog = document.getElementById('wm-install') as HTMLDialogElement | null;
@@ -142,30 +144,21 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		const form = dialog.querySelector<HTMLFormElement>('#wm-inst-pick')!;
 		const btn = dialog.querySelector<HTMLAnchorElement>('#wm-inst-apk')!;
 		const hint = dialog.querySelector<HTMLElement>('#wm-inst-hint')!;
-		let assets: Asset[] = [];
+		let apks: Apks = {};
 
 		const mb = (bytes: number) => `${Math.round(bytes / 1e6)} MB`;
-		const picked = () => Object.fromEntries(new FormData(form)) as Record<'abi', string>;
-		// GitHub publishes one standard build per CPU, `-full-en-<abi>.apk`: `full` is the
-		// old edition token every published name keeps, and the app fetches its other
-		// menu languages itself. The suffix never matches the offline
-		// `-full-intl-nointernet-<abi>.apk` beside it.
-		const assetFor = (c: Record<string, string>) => assets.find((a) => a.name.endsWith(`-full-en-${c.abi}.apk`));
 
-		/** Point the button at the one file the form describes, and price every other choice beside it. */
+		/** Point the button at the picked file, and show each file's size once it is known. */
 		function update() {
-			const choice = picked();
-			hint.textContent = HINTS[choice.abi] ?? '';
+			const abi = String(new FormData(form).get('abi'));
+			hint.textContent = HINTS[abi] ?? '';
 			form.querySelectorAll<HTMLInputElement>('input').forEach((input) => {
-				const other = assetFor({ ...choice, [input.name]: input.value });
-				const tag = input.parentElement!.querySelector('[data-size]')!;
-				tag.textContent = other ? mb(other.size) : '';
+				const other = apks[input.value];
+				input.parentElement!.querySelector('[data-size]')!.textContent = other?.bytes ? mb(other.bytes) : '';
 			});
-			const apk = assetFor(choice);
-			if (apk) {
-				btn.href = apk.browser_download_url;
-				btn.textContent = `Download (${mb(apk.size)})`;
-			}
+			const apk = apks[abi];
+			btn.href = apk?.url ?? `${APK_API}?abi=${abi}`;
+			btn.textContent = apk?.bytes ? `Download (${mb(apk.bytes)})` : 'Download';
 		}
 		form.addEventListener('change', update);
 		form.addEventListener('submit', (e) => e.preventDefault());
@@ -174,14 +167,14 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 		function findApk() {
 			if (apkLooked) return;
 			apkLooked = true;
-			fetch(RELEASE_API, { headers: { Accept: 'application/vnd.github+json' } })
+			fetch(APK_API)
 				.then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-				.then((rel: { assets?: Asset[] }) => {
-					assets = rel.assets ?? [];
+				.then((found: { apks?: Apks }) => {
+					apks = found.apks ?? {};
 					update();
 				})
 				.catch(() => {
-					// Rate-limited or offline: the button still opens the release page.
+					// No sizes to show; the button still downloads through the redirect.
 				});
 		}
 
@@ -452,7 +445,7 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 	}
 	.wm-inst-pick legend {
 		float: left;
-		width: 3.6rem;
+		margin-right: 0.4rem;
 		flex: none;
 		padding: 0;
 		color: var(--sl-color-gray-3);
