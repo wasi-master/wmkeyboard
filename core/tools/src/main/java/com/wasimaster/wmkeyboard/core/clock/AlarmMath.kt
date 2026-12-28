@@ -79,7 +79,10 @@ object AlarmMath {
      */
     fun dueAt(alarms: List<Alarm>, at: Long, zone: TimeZone = TimeZone.getDefault()): List<Alarm> =
         alarms.filter { a ->
-            val next = nextFire(a, at - DUE_WINDOW_MS, zone) ?: return@filter false
+            val from = at - DUE_WINDOW_MS
+            // Only a moment inside the window counts: one far ahead rang while the phone's clock was wrong.
+            val since = if (a.lastRang in from..(at + EARLY_SLACK_MS)) a.lastRang else from
+            val next = nextFire(a, since, zone) ?: return@filter false
             next <= at + EARLY_SLACK_MS
         }
 

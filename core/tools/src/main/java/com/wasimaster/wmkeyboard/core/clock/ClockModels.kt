@@ -101,6 +101,8 @@ data class Alarm(
     val date: Long? = null,
     /** How long it rings (#1968), as [RingLength] says; 0 takes the tool's setting. */
     val ringLength: Int = RingLength.USUAL,
+    /** The last moment that rang, so a wake-up a minute later does not find it due again. */
+    val lastRang: Long = 0,
 ) {
     val repeats: Boolean get() = days != 0 && date == null
 }

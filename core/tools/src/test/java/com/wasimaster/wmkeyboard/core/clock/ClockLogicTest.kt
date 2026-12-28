@@ -171,6 +171,16 @@ class ClockLogicTest {
     }
 
     @Test
+    fun aRepeatingAlarmThatRangOnAWrongClockStillRingsOnceItIsSetRight() {
+        // Rang while the phone thought it was a week later, then the date was put right.
+        val alarm = Alarm(id = 1, hour = 7, minute = 0, days = Weekdays.ALL)
+        val (d, _) = ClockActions.fireAlarms(ClockData(alarms = listOf(alarm)), at(utc, 2026, 10, 21, 7, 0), utc)
+        val fire = at(utc, 2026, 10, 15, 7, 0)
+        assertEquals(fire, AlarmMath.nextFire(d.alarm(1)!!, at(utc, 2026, 10, 14, 12, 0), utc))
+        assertEquals(listOf(1L), ClockActions.fireAlarms(d.copy(ringing = emptyList()), fire, utc).second.map { it.ref })
+    }
+
+    @Test
     fun aRingLengthOfItsOwnGoesOverTheTools() {
         assertEquals(RingLength.UNTIL_ANSWERED, RingLength.resolve(RingLength.USUAL, RingLength.USUAL))
         assertEquals(10, RingLength.resolve(RingLength.USUAL, 10))
@@ -208,6 +218,19 @@ class ClockLogicTest {
         }
         assertEquals(5, rang)
         assertTrue(d.history.isEmpty())
+    }
+
+    @Test
+    fun aRandomReminderHeldBackByAndroidStillRings() {
+        val reminder = RandomReminder(id = 1, startMinutes = 11 * 60, endMinutes = 14 * 60, count = 1, seed = 7)
+        val moment = ReminderMath.nextFire(reminder, at(utc, 2026, 10, 14, 0, 0), utc)!!
+        val late = moment + 20 * 60_000
+        val (d, started) = ClockActions.fireReminders(ClockData(reminders = listOf(reminder)), late, utc)
+        assertEquals(1, started.size)
+        // Once: neither the next wake-up nor turning it off and on again brings the same moment back.
+        assertTrue(ClockActions.fireReminders(d.copy(ringing = emptyList()), late + 60_000, utc).second.isEmpty())
+        val offAndOn = ClockActions.setReminderEnabled(ClockData(reminders = listOf(reminder)), 1, on = true, now = late)
+        assertTrue(ClockActions.fireReminders(offAndOn, late, utc).second.isEmpty())
     }
 
     @Test

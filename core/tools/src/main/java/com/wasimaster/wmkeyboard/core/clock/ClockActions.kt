@@ -101,7 +101,7 @@ object ClockActions {
         val alarms = data.alarms.map { a ->
             if (due.any { it.id == a.id }) {
                 val moment = AlarmMath.nextFire(a, at - AlarmMath.DUE_WINDOW_MS, zone) ?: at
-                a.copy(enabled = a.repeats, snoozedUntil = 0, skipUntil = if (a.repeats) moment + 1 else 0)
+                a.copy(enabled = a.repeats, snoozedUntil = 0, skipUntil = 0, lastRang = moment)
             } else {
                 a
             }
@@ -125,8 +125,13 @@ object ClockActions {
         ringing = data.ringing.filterNot { it.kind == RingKind.REMINDER && it.ref == id },
     )
 
-    fun setReminderEnabled(data: ClockData, id: Long, on: Boolean): ClockData =
-        data.copy(reminders = data.reminders.map { if (it.id == id) it.copy(enabled = on) else it })
+    /** Turned on, it starts from [now]: a moment that passed while it was off does not ring late. */
+    fun setReminderEnabled(data: ClockData, id: Long, on: Boolean, now: Long = System.currentTimeMillis()): ClockData =
+        data.copy(
+            reminders = data.reminders.map {
+                if (it.id == id) it.copy(enabled = on, lastRang = if (on) now else it.lastRang) else it
+            },
+        )
 
     /** The random reminders due at [at] start ringing. */
     fun fireReminders(data: ClockData, at: Long, zone: TimeZone = TimeZone.getDefault()): Pair<ClockData, List<Ringing>> {

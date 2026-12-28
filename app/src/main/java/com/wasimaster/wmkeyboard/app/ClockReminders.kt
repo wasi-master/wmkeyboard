@@ -114,7 +114,7 @@ internal fun RandomRemindersGroup(data: ClockData, hour24: Boolean) {
             hour24 = hour24,
             onDismiss = { editing = null },
             onSave = { saved ->
-                ClockEngine.update(context) { ClockActions.putReminder(it, saved.copy(enabled = true)) }
+                ClockEngine.update(context) { ClockActions.putReminder(it, saved.copy(enabled = true, lastRang = System.currentTimeMillis())) }
                 editing = null
             },
             onDelete = {

@@ -88,7 +88,9 @@ object ReminderMath {
     /** The next moment strictly after [now], or null when the reminder is off or has no days. */
     fun nextFire(reminder: RandomReminder, now: Long, zone: TimeZone = TimeZone.getDefault()): Long? {
         if (!reminder.enabled) return null
-        val floor = maxOf(now, reminder.lastRang)
+        // A last ring well ahead of now is from a clock that has since been set back.
+        val ahead = reminder.lastRang - now > LATE_WINDOW_MS + AlarmMath.EARLY_SLACK_MS
+        val floor = if (ahead) now else maxOf(now, reminder.lastRang)
         val today = LocalDay.of(floor, zone)
         // From yesterday: its range may run past midnight.
         for (offset in -1L..SEARCH_DAYS) {
@@ -106,9 +108,15 @@ object ReminderMath {
         return null
     }
 
-    /** The moment of [reminder] a wake-up at [at] is for, or null; as late or early as [AlarmMath.dueAt] allows. */
+    /**
+     * The moment of [reminder] a wake-up at [at] is for, or null. Up to
+     * [LATE_WINDOW_MS] late: without the exact-alarm grant Android may hold a
+     * wake-up back that long, and a late reminder is better than none.
+     */
     fun dueAt(reminder: RandomReminder, at: Long, zone: TimeZone = TimeZone.getDefault()): Long? =
-        nextFire(reminder, at - AlarmMath.DUE_WINDOW_MS, zone)?.takeIf { it <= at + AlarmMath.EARLY_SLACK_MS }
+        nextFire(reminder, at - LATE_WINDOW_MS, zone)?.takeIf { it <= at + AlarmMath.EARLY_SLACK_MS }
+
+    private const val LATE_WINDOW_MS = 60 * 60_000L
 
     private const val SEED_STEP = 1_000_003L
 }

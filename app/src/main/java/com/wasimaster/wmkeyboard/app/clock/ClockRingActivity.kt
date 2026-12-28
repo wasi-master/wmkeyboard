@@ -94,6 +94,7 @@ import com.wasimaster.wmkeyboard.core.clock.RingKind
 import com.wasimaster.wmkeyboard.core.clock.Ringing
 import com.wasimaster.wmkeyboard.core.ui.pluralStringResource
 import com.wasimaster.wmkeyboard.core.ui.stringResource
+import com.wasimaster.wmkeyboard.ime.R as ImeR
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -198,9 +199,7 @@ private fun RingScreen(
     val hour24 = android.text.format.DateFormat.is24HourFormat(context)
     val zone = TimeZone.getDefault()
     val isTimer = first.kind == RingKind.TIMER
-    val title = first.label.ifEmpty {
-        stringResource(if (isTimer) R.string.clock_ring_timer_done else R.string.clock_ring_alarm)
-    }
+    val title = first.label.ifEmpty { stringResource(ringTitle(first.kind)) }
     Surface(color = RingBottom, modifier = Modifier.fillMaxSize()) {
         Box(
             Modifier
@@ -255,8 +254,11 @@ private fun RingScreen(
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                SnoozeRow(isTimer = isTimer, default = snoozeDefault, onSnooze = onSnooze)
-                Spacer(Modifier.height(20.dp))
+                // A random reminder has no snooze: the next one comes by itself.
+                if (ringing.any { it.kind != RingKind.REMINDER }) {
+                    SnoozeRow(isTimer = isTimer, default = snoozeDefault, onSnooze = onSnooze)
+                    Spacer(Modifier.height(20.dp))
+                }
                 SlideToDismiss(
                     label = stringResource(if (isTimer) R.string.clock_ring_slide_stop else R.string.clock_ring_slide_dismiss),
                     ring = first,
@@ -307,11 +309,16 @@ private fun Pulse(reduceMotion: Boolean, timer: Boolean) {
     }
 }
 
+/** What a ring with no name of its own is called. */
+private fun ringTitle(kind: RingKind): Int = when (kind) {
+    RingKind.TIMER -> R.string.clock_ring_timer_done
+    RingKind.REMINDER -> ImeR.string.ime_clock_random_reminder
+    RingKind.ALARM -> R.string.clock_ring_alarm
+}
+
 @Composable
 private fun ExtraRing(ring: Ringing, onDismiss: () -> Unit) {
-    val label = ring.label.ifEmpty {
-        stringResource(if (ring.kind == RingKind.TIMER) R.string.clock_ring_timer_done else R.string.clock_ring_alarm)
-    }
+    val label = ring.label.ifEmpty { stringResource(ringTitle(ring.kind)) }
     Row(
         Modifier
             .padding(top = 6.dp)

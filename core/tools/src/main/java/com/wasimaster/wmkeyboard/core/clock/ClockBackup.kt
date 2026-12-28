@@ -20,7 +20,7 @@ object ClockBackup {
     fun portable(context: Context): JsonElement {
         val d = ClockStore.get(context).data
         val keep = ClockData(
-            alarms = d.alarms.map { it.copy(snoozedUntil = 0, snoozeCount = 0, skipUntil = 0) },
+            alarms = d.alarms.map { it.copy(snoozedUntil = 0, snoozeCount = 0, skipUntil = 0, lastRang = 0) },
             presets = d.presets,
             countdowns = d.countdowns,
             reminders = d.reminders.map { it.copy(lastRang = 0) },
