@@ -85,20 +85,28 @@ object Embeddings {
     }
 
     private suspend fun ask(context: Context, what: Int, request: Bundle): List<FloatArray?>? {
-        val messenger = connect(context) ?: return null
         val id = nextId.getAndIncrement()
         val answer = CompletableDeferred<Bundle>()
-        synchronized(pending) { pending[id] = answer }
         handler.removeCallbacks(unbind)
-        val sent = runCatching {
-            messenger.send(Message.obtain(null, what, id, 0).apply {
-                data = request
-                replyTo = replies
-            })
-        }.isSuccess
-        val data = if (sent) withTimeoutOrNull(TIMEOUT_MS) { answer.await() } else null
-        synchronized(pending) { pending.remove(id) }
-        handler.postDelayed(unbind, UNBIND_AFTER_MS)
+        var sent = false
+        // The unbind is in a finally, around the connect too: a search is
+        // cancelled by the next one typed, and one cut short at any point
+        // would otherwise leave the service's process bound for good.
+        val data = try {
+            val messenger = connect(context) ?: return null
+            synchronized(pending) { pending[id] = answer }
+            sent = runCatching {
+                messenger.send(Message.obtain(null, what, id, 0).apply {
+                    data = request
+                    replyTo = replies
+                })
+            }.isSuccess
+            if (sent) withTimeoutOrNull(TIMEOUT_MS) { answer.await() } else null
+        } finally {
+            synchronized(pending) { pending.remove(id) }
+            handler.removeCallbacks(unbind)
+            handler.postDelayed(unbind, UNBIND_AFTER_MS)
+        }
         if (data == null) {
             if (!sent) disconnect()
             return null
@@ -124,6 +132,7 @@ object Embeddings {
             service?.let { return@withLock it }
             val app = context.applicationContext
             appContext = app
+            dropOldConnection(app)
             val ready = CompletableDeferred<Messenger?>()
             bound = ready
             val conn = object : ServiceConnection {
@@ -152,6 +161,16 @@ object Embeddings {
             connection = conn
             withTimeoutOrNull(TIMEOUT_MS) { ready.await() }
         }
+    }
+
+    /**
+     * Lets go of a connection whose service went away or never came: binding
+     * again over it would lose the only way to undo it.
+     */
+    private fun dropOldConnection(app: Context) {
+        val old = connection ?: return
+        connection = null
+        runCatching { app.unbindService(old) }
     }
 
     private fun failPending() {

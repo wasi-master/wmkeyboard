@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.ime.sysvoice
 
+import kotlinx.coroutines.delay
+
 /**
  * The decisions behind a dictation another app asked for (#1142), kept apart
  * from Android so they can be tested: which way the audio goes, which
@@ -102,6 +104,28 @@ internal object AppDictationPlan {
         requestedMs?.takeIf { it > 0 }?.let { return it.coerceIn(MIN_PAUSE_MS.toLong(), MAX_PAUSE_MS.toLong()).toInt() }
         return if (settingMs > 0) settingMs else DEFAULT_PAUSE_MS
     }
+
+    /**
+     * Lets go of the model a finished request left loaded: [release] when it
+     * is [loaded], first looked at [firstMs] after the end. One look is not
+     * enough after a cancel. The model may still be loading, and a phrase
+     * Whisper is working on is worked out to its end, with the model kept
+     * from [release] until then. So it is looked at again every [againMs]
+     * until it is gone, [MODEL_LOOKS] times at most: something else may be
+     * using it, and that is not to keep a timer running.
+     */
+    suspend fun letGoOfModel(firstMs: Long, againMs: Long, loaded: () -> Boolean, release: suspend () -> Unit) {
+        repeat(MODEL_LOOKS) { look ->
+            delay(if (look == 0) firstMs else againMs)
+            if (loaded()) {
+                release()
+                if (!loaded()) return
+            }
+        }
+    }
+
+    /** How often [letGoOfModel] looks: a few minutes in all, longer than a slow phone takes over a phrase. */
+    const val MODEL_LOOKS = 5
 
     /**
      * How long to wait for the first word before the request ends with

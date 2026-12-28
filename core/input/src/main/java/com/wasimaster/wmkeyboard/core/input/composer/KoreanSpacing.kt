@@ -52,6 +52,9 @@ object KoreanSpacing {
         return runCatching { (kiwi ?: open(filesDir).also { kiwi = it }).space(text) }.getOrNull()
     }
 
+    /** Whether the model is loaded. Any thread. */
+    val isLoaded: Boolean get() = kiwi != null
+
     /** Frees the model. The next [fix] opens it again. */
     @Synchronized
     fun release() {

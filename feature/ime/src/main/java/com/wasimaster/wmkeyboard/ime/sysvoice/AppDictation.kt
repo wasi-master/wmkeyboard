@@ -259,6 +259,7 @@ class AppDictation(
         liveJob?.cancel()
         dropLiveStream()
         scope.cancel()
+        onEnded?.invoke()
     }
 
     // ---- choosing the engine ----
@@ -502,25 +503,31 @@ class AppDictation(
             val stream = runCatching { newLiveStream(model, words) }.getOrNull() ?: return@launch
             liveStreamDispatcher = liveDispatcher(model.engine)
             liveStream = stream
-            var shown = ""
-            // Not once it is over: the model may be let go of from then on.
-            while (isActive && !done && recorder === rec) {
-                val count = rec.sampleCount
-                if (count > liveFed) {
-                    stream.feed(rec.samples(liveFed, count))
-                    liveFed = count
-                    val text = stream.text().trim()
-                    if (text != shown) {
-                        shown = text
-                        val partial = masked(text)
-                        withContext(Dispatchers.Main) { if (!done && recorder === rec) listener.onPartial(partial) }
+            try {
+                var shown = ""
+                // Not once it is over: the model may be let go of from then on.
+                while (isActive && !done && recorder === rec) {
+                    val count = rec.sampleCount
+                    if (count > liveFed) {
+                        stream.feed(rec.samples(liveFed, count))
+                        liveFed = count
+                        val text = stream.text().trim()
+                        if (text != shown) {
+                            shown = text
+                            val partial = masked(text)
+                            withContext(Dispatchers.Main) { if (!done && recorder === rec) listener.onPartial(partial) }
+                        }
+                        if (stream.endpoint) {
+                            withContext(Dispatchers.Main) { if (recorder === rec) endPhrase() }
+                            break
+                        }
                     }
-                    if (stream.endpoint) {
-                        withContext(Dispatchers.Main) { if (recorder === rec) endPhrase() }
-                        break
-                    }
+                    delay(LIVE_POLL_MS)
                 }
-                delay(LIVE_POLL_MS)
+            } finally {
+                // The request ended while the model was still loading, when there
+                // was no stream to close yet. Left open, it keeps the model loaded.
+                if (done) dropLiveStream()
             }
         }
     }
@@ -549,6 +556,7 @@ class AppDictation(
         }
     }
 
+    /** Closes [liveStream] on its own thread, after what is being fed. Closing one twice does nothing. */
     private fun dropLiveStream() {
         val stream = liveStream as? AutoCloseable ?: return
         liveStream = null
@@ -794,6 +802,7 @@ class AppDictation(
         // "Mask swear words": the engines with no filter of their own get one.
         listener.onResult(masked(spoken))
         scope.cancel()
+        onEnded?.invoke()
     }
 
     /** Set once [punctuated] has taken the recognizer's symbols out and made the said ones. */
@@ -814,8 +823,13 @@ class AppDictation(
         if (done) return
         done = true
         main.removeCallbacks(noSpeechCheck)
+        // Nobody spoke, or the microphone went away, with the engine still
+        // listening: its model can't be let go of while a stream is open on it.
+        liveJob?.cancel()
+        dropLiveStream()
         listener.onError(error)
         scope.cancel()
+        onEnded?.invoke()
     }
 
     private fun failRecording(rec: WhisperRecorder, error: Error) {
@@ -850,6 +864,12 @@ class AppDictation(
 
         /** The request started last. Weak, so one its owner dropped without an end is not kept. */
         @Volatile private var latest: WeakReference<AppDictation>? = null
+
+        /**
+         * Told on the main thread once for each request that has ended, however
+         * it ended. The keyboard service sets it, to let go of the model later.
+         */
+        @Volatile var onEnded: (() -> Unit)? = null
 
         /** A request is being heard or worked out. Any thread. */
         val anyUnderWay: Boolean get() = latest?.get()?.done == false

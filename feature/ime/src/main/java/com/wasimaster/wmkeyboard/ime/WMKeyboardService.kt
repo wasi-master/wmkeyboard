@@ -6775,6 +6775,7 @@ open class WMKeyboardService : InputMethodService() {
             serviceScope.launch { releaseHeavyEngines(onScreen = keyboardVisible, reason = "Unload everything") }
         }
         StartedActivities.onAllStopped(AFTER_SCREENS_KEY, afterScreens)
+        com.wasimaster.wmkeyboard.ime.sysvoice.AppDictation.onEnded = appDictationEnded
 
         // A downloaded emoji dictionary is inert until the merged catalogue is
         // rebuilt. Bumping the counter rather than reloading directly is what
@@ -15255,6 +15256,7 @@ open class WMKeyboardService : InputMethodService() {
         }
         ResidentModels.keyboardRelease = null
         StartedActivities.forget(AFTER_SCREENS_KEY, afterScreens)
+        forgetAppDictations()
         stopWaitingForCopy()
         (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
             .removePrimaryClipChangedListener(clipboardListener)
@@ -15315,6 +15317,10 @@ open class WMKeyboardService : InputMethodService() {
         WhisperEngine.release()
         WhisperCpp.release()
         serviceScope.cancel()
+        // With the scope went the release of a text model a selection action used.
+        if (KoreanSpacing.isLoaded || HebrewNikud.isLoaded || ArabicTashkeel.isLoaded) {
+            Thread({ releaseTextModels() }, "wmkb-text-models-close").start()
+        }
         // Before the owner is destroyed: super.onDestroy runs a full input
         // teardown, and onFinishInputView pauses the owner on the way out.
         super.onDestroy()
@@ -15644,6 +15650,11 @@ open class WMKeyboardService : InputMethodService() {
         // A GiellaLT grammar checker holds hundreds of MB (North Sámi's about
         // 650); the next check opens it again, in a few seconds.
         if (panel != PanelMode.GRAMMAR) com.wasimaster.wmkeyboard.core.grammar.DivvunGrammar.release()
+        // The Korean, Hebrew and Arabic selection actions' models, 145 to
+        // 475 MB each. Never on this thread: a release waits for a run to end.
+        if (KoreanSpacing.isLoaded || HebrewNikud.isLoaded || ArabicTashkeel.isLoaded) {
+            serviceScope.launch(Dispatchers.Default) { releaseTextModels() }
+        }
         // Kokoro's 114 MB model and its ONNX Runtime session; the next reading
         // opens it again in about a second. On the speech-out thread, behind
         // any sentence it is making. Not in the middle of a reading, whose
@@ -15948,12 +15959,16 @@ open class WMKeyboardService : InputMethodService() {
         idleReleaseJob = null
         afterScreensJob?.cancel()
         afterScreensJob = null
+        appDictationJob?.cancel()
+        appDictationJob = null
         watchVisiblePages()
     }
 
     private fun startIdleRelease(screenOff: Boolean) {
         idleReleaseJob?.cancel()
         afterScreensJob?.cancel()
+        // This release covers it.
+        appDictationJob?.cancel()
         idleReleased = false
         idleCollected = false
         val waitMs = idleWaitMs()
@@ -16069,6 +16084,41 @@ open class WMKeyboardService : InputMethodService() {
         }
     }
 
+    /** Pending [releaseAfterAppDictation]. */
+    private var appDictationJob: Job? = null
+
+    /** What a dictation for another app tells of its end; one object, for the reason [afterScreens] is. */
+    private val appDictationEnded: () -> Unit = { releaseAfterAppDictation() }
+
+    /**
+     * A dictation for another app has ended, which loads a voice model with the
+     * keyboard hidden, often long after the idle release has run and with
+     * nothing left to look at it. The model gets the wait it would have after
+     * a hide, counted from here. Nothing to do with the keyboard up, whose
+     * hide arms the release, or with the idle release still to come.
+     */
+    private fun releaseAfterAppDictation() {
+        appDictationJob?.cancel()
+        if (keyboardVisible || (idleReleaseJob?.isActive == true && !idleReleased)) return
+        appDictationJob = serviceScope.launch {
+            val endedAt = SystemClock.uptimeMillis()
+            com.wasimaster.wmkeyboard.ime.sysvoice.AppDictationPlan.letGoOfModel(
+                firstMs = minOf(idleWaitMs(), VOICE_HOLD_CHECK_MS),
+                againMs = VOICE_HOLD_CHECK_MS,
+                loaded = ::voiceModelLoaded,
+            ) {
+                holdVoiceModels(SystemClock.uptimeMillis() - endedAt)
+                returnFreedMemory()
+            }
+        }
+    }
+
+    /** This service is going: its successor may have asked to be told already, and keeps that. */
+    private fun forgetAppDictations() {
+        val dictation = com.wasimaster.wmkeyboard.ime.sysvoice.AppDictation
+        if (dictation.onEnded === appDictationEnded) dictation.onEnded = null
+    }
+
     /** Pending [watchVisiblePages]. */
     private var visiblePagesJob: Job? = null
 
@@ -16135,8 +16185,8 @@ open class WMKeyboardService : InputMethodService() {
      * by silence keeps them. Both stayed the keyboard's until the next field.
      *
      * A few seconds after the release, since several engines are let go of on
-     * their own threads, and once a hide: this runs inside [idleReleaseJob]
-     * or [afterScreensJob], which the keyboard coming back cancels. The
+     * their own threads, and once a hide: this runs inside [idleReleaseJob],
+     * [afterScreensJob] or [appDictationJob], which the keyboard coming back cancels. The
      * collection is skipped when the heap has hardly grown since the last
      * one, and runs at background priority, because an explicit one works on
      * the thread that asks for it.
@@ -70898,10 +70948,10 @@ open class WMKeyboardService : InputMethodService() {
         macroJob?.cancel()
         koreanSpacingRelease?.cancel()
         macroJob = serviceScope.launch {
-            val out = withContext(Dispatchers.Default) { KoreanSpacing.fix(filesDir, text) }
-            koreanSpacingRelease = serviceScope.launch(Dispatchers.Default) {
-                delay(KOREAN_SPACING_HOLD_MS)
-                KoreanSpacing.release()
+            val out = try {
+                withContext(Dispatchers.Default) { KoreanSpacing.fix(filesDir, text) }
+            } finally {
+                koreanSpacingRelease = releaseTextModelLater(koreanSpacingRelease) { KoreanSpacing.release() }
             }
             if (!offerStillLive(offer, seq)) return@launch
             setMacroBusy(null)
@@ -70919,10 +70969,10 @@ open class WMKeyboardService : InputMethodService() {
         macroJob?.cancel()
         hebrewNikudRelease?.cancel()
         macroJob = serviceScope.launch {
-            val out = withContext(Dispatchers.Default) { HebrewNikud.add(this@WMKeyboardService, text) }
-            hebrewNikudRelease = serviceScope.launch(Dispatchers.Default) {
-                delay(KOREAN_SPACING_HOLD_MS)
-                HebrewNikud.release()
+            val out = try {
+                withContext(Dispatchers.Default) { HebrewNikud.add(this@WMKeyboardService, text) }
+            } finally {
+                hebrewNikudRelease = releaseTextModelLater(hebrewNikudRelease) { HebrewNikud.release() }
             }
             if (!offerStillLive(offer, seq)) return@launch
             setMacroBusy(null)
@@ -70940,10 +70990,10 @@ open class WMKeyboardService : InputMethodService() {
         macroJob?.cancel()
         arabicTashkeelRelease?.cancel()
         macroJob = serviceScope.launch {
-            val out = withContext(Dispatchers.Default) { ArabicTashkeel.add(filesDir, text) }
-            arabicTashkeelRelease = serviceScope.launch(Dispatchers.Default) {
-                delay(KOREAN_SPACING_HOLD_MS)
-                ArabicTashkeel.release()
+            val out = try {
+                withContext(Dispatchers.Default) { ArabicTashkeel.add(filesDir, text) }
+            } finally {
+                arabicTashkeelRelease = releaseTextModelLater(arabicTashkeelRelease) { ArabicTashkeel.release() }
             }
             if (!offerStillLive(offer, seq)) return@launch
             setMacroBusy(null)
@@ -70952,6 +71002,29 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     private var arabicTashkeelRelease: Job? = null
+
+    /**
+     * Arms the [release] of a text model [KOREAN_SPACING_HOLD_MS] from now, in
+     * place of [pending]. Called from a finally: a new field cancels the action,
+     * but not the load and the run under way, which leave the model behind. In
+     * place of [pending] because a run cut short can end after a newer one began.
+     */
+    private fun releaseTextModelLater(pending: Job?, release: () -> Unit): Job {
+        pending?.cancel()
+        // The service went while the model was at work: nothing runs in its scope any more.
+        if (!serviceScope.isActive) Thread(release, "wmkb-text-model-close").start()
+        return serviceScope.launch(Dispatchers.Default) {
+            delay(KOREAN_SPACING_HOLD_MS)
+            release()
+        }
+    }
+
+    /** Lets go of the three now. Waits for a run under way, so never on the main thread. */
+    private fun releaseTextModels() {
+        KoreanSpacing.release()
+        HebrewNikud.release()
+        ArabicTashkeel.release()
+    }
 
     /** The selection with the readings of its kanji written after them. The table is mapped for the call and let go. */
     private fun addJapaneseFurigana(offer: SelectionMacroOffer, text: String) {

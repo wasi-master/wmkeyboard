@@ -14,6 +14,7 @@ import com.wasimaster.wmkeyboard.core.upscale.UpscaleRequest
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.channels.awaitClose
@@ -84,7 +85,15 @@ object ImageGen {
                 close()
             }
         }
-        val messenger = connect(context)
+        val messenger = try {
+            connect(context)
+        } catch (e: CancellationException) {
+            // Cancelled before awaitClose below was there to clean up. A
+            // listener left behind would keep every later unbind from being posted.
+            listeners.remove(id)
+            unbindLater()
+            throw e
+        }
         val sent = messenger != null && runCatching {
             messenger.send(Message.obtain(null, what, id, 0).apply {
                 data = request
@@ -99,8 +108,14 @@ object ImageGen {
         awaitClose {
             listeners.remove(id)
             if (!finished) runCatching { service?.send(Message.obtain(null, ImageGenService.CANCEL, id, 0)) }
-            if (listeners.isEmpty()) handler.postDelayed(unbind, UNBIND_AFTER_MS)
+            unbindLater()
         }
+    }
+
+    /** Arms the unbind, unless a run is still going: its own end arms it then. */
+    private fun unbindLater() {
+        handler.removeCallbacks(unbind)
+        if (listeners.isEmpty()) handler.postDelayed(unbind, UNBIND_AFTER_MS)
     }
 
     /**
@@ -109,7 +124,17 @@ object ImageGen {
      * when it fits what its own wmimage.json promises, else what is wrong.
      */
     suspend fun verify(context: Context, dir: File): String? {
-        val messenger = connect(context) ?: return "the generator could not start"
+        handler.removeCallbacks(unbind)
+        // Around the connect too: given up or cancelled there, the service is bound all the same.
+        try {
+            val messenger = connect(context) ?: return "the generator could not start"
+            return verifyWith(messenger, dir)
+        } finally {
+            unbindLater()
+        }
+    }
+
+    private suspend fun verifyWith(messenger: Messenger, dir: File): String? {
         val id = nextId.getAndIncrement()
         val answer = CompletableDeferred<String?>()
         verifications[id] = answer
@@ -124,7 +149,6 @@ object ImageGen {
             return e.message ?: "the generator did not answer"
         } finally {
             verifications.remove(id)
-            if (listeners.isEmpty()) handler.postDelayed(unbind, UNBIND_AFTER_MS)
         }
     }
 
@@ -143,6 +167,12 @@ object ImageGen {
             service?.let { return@withLock it }
             val app = context.applicationContext
             appContext = app
+            // A connection whose service went away or never came: binding again
+            // over it would lose the only way to undo it.
+            connection?.let { old ->
+                connection = null
+                runCatching { app.unbindService(old) }
+            }
             val ready = CompletableDeferred<Messenger?>()
             val conn = object : ServiceConnection {
                 override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
