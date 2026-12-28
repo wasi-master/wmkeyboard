@@ -7428,6 +7428,13 @@ data class SmartChipSettings(
      * shows the sum and does both.
      */
     val twoForSums: Boolean = false,
+    /**
+     * The date chip reads what points back too ("yesterday", "3 weeks ago"),
+     * today, spans in years and yearly holidays, and a unit chip on "2 days"
+     * offers the day it lands on (#413). Off by default: "today" is a common
+     * word, and its chip takes the strip.
+     */
+    val dateWords: Boolean = false,
 )
 
 /**
@@ -19700,6 +19707,7 @@ class SettingsRepository(private val context: Context) {
             noteLineExtras = NoteLinePrefs.extras(p) ?: defaults.smartChips.noteLineExtras,
             noteLineClipsInIncognito = NoteLineIncognitoPrefs.clips(p) ?: defaults.smartChips.noteLineClipsInIncognito,
             twoForSums = SumChipPrefs.two(p) ?: defaults.smartChips.twoForSums,
+            dateWords = DateWordPrefs.more(p) ?: defaults.smartChips.dateWords,
         )
 
     private fun readSelectionMacros(p: Preferences, defaults: KeyboardSettings) =
@@ -31825,6 +31833,10 @@ class SettingsRepository(private val context: Context) {
     /** @see SmartChipSettings.twoForSums */
     suspend fun setSmartChipTwoForSums(value: Boolean) =
         editPrefs { SumChipPrefs.setTwo(it, value) }
+
+    /** @see SmartChipSettings.dateWords */
+    suspend fun setSmartChipDateWords(value: Boolean) =
+        editPrefs { DateWordPrefs.setMore(it, value) }
 
     suspend fun setSearchTriggers(value: Boolean) =
         editPrefs { it[SMART_CHIP_SEARCH_TRIGGERS] = value }

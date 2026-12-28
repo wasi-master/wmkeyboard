@@ -2527,3 +2527,4 @@ s expander expander_values_add_title
 s expander expander_values_clear_title
 s tool/NUMPAD tooldetail_numpad_shuffle_title
 s tool/TRANSLATE tooldetail_translate_two_rows_title
+s typing/chips typing_smart_date_words_title

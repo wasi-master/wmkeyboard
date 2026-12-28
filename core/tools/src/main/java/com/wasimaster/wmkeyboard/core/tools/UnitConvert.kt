@@ -37,6 +37,9 @@ object UnitConvert {
     /** The [Category.id] of the one category whose amounts go below zero. */
     const val TEMPERATURE = "Temperature"
 
+    /** The [Category.id] of the spans of time, whose chip may carry a date (#413). */
+    const val TIME = "Time"
+
     fun convert(value: Double, from: ConvUnit, to: ConvUnit): Double {
         val base = if (from.reciprocal) {
             if (value == 0.0) return Double.NaN else from.factor / value
@@ -144,7 +147,7 @@ object UnitConvert {
             ),
         ),
         Category(
-            "Time", R.string.core_tools_unit_category_time_label,
+            TIME, R.string.core_tools_unit_category_time_label,
             listOf(
                 ConvUnit(R.string.core_tools_unit_millisecond_label, "ms", 0.001),
                 ConvUnit(R.string.core_tools_unit_second_label, "s", 1.0),

@@ -288,7 +288,8 @@ internal fun SmartSuggestionChip(
                     }
                 }
             }
-            // The sum's other answer: "=6" keeps the sum in front of it.
+            // The sum's other answer, "=6", which keeps the sum in front of
+            // it, or the day a span of time lands on (#413).
             hit.other?.let { other ->
                 val onOther = LocalAiSuggest.current.onSmartOther
                 Box(
@@ -315,7 +316,7 @@ internal fun SmartSuggestionChip(
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 96.dp),
+                        modifier = Modifier.widthIn(max = if (hit.kind == SmartSuggest.Kind.UNIT) 140.dp else 96.dp),
                     )
                 }
             }

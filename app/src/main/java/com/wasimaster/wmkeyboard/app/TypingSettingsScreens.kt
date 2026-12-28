@@ -2350,6 +2350,15 @@ internal fun TypingSmartChipsSettings(
                     info = stringResource(R.string.typing_smart_dates_info),
                 ) { scope.launch { repository.setSmartChipDates(it) } }
             }
+            item(visible = datesOn, level = SettingLevel.ADVANCED) {
+                ToggleSetting(
+                    R.string.typing_smart_date_words_title,
+                    stringResource(R.string.typing_smart_date_words_subtitle),
+                    settings.watch { it.smartChips.dateWords },
+                    info = stringResource(R.string.typing_smart_date_words_info),
+                    default = SettingsDefaults.smartChips.dateWords,
+                ) { scope.launch { repository.setSmartChipDateWords(it) } }
+            }
             // Issue #1089: the date written the user's own way, or ways.
             item(visible = datesOn, level = SettingLevel.ADVANCED) {
                 TextFieldSetting(

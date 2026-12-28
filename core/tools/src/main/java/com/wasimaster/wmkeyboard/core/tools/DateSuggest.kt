@@ -25,7 +25,8 @@ object DateSuggest {
      * so the chip's replace span is `text.length - start`. [annotation] is
      * what a tap appends after the phrase — the piece the phrase itself does
      * not say: "tomorrow (Tue 11 Aug)" but "aug 14 (Friday)" — and [display]
-     * is the full resolved date the chip shows.
+     * is the full resolved date the chip shows. [timed] is a phrase that means
+     * an hour too ("5 hours ago"), which both of them then say.
      */
     data class Hit(
         val phrase: String,
@@ -33,6 +34,7 @@ object DateSuggest {
         val jdn: Long,
         val annotation: String,
         val display: String,
+        val timed: Boolean = false,
     )
 
     private val weekdayShort = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
@@ -42,7 +44,7 @@ object DateSuggest {
         listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
     /** Every spelling of a weekday → 0 (Sunday) .. 6, matching [CalendarSystems.dayOfWeek]. */
-    private val weekdayNames: Map<String, Int> = buildMap {
+    internal val weekdayNames: Map<String, Int> = buildMap {
         fun day(index: Int, vararg names: String) = names.forEach { put(it, index) }
         day(0, "sunday", "sun")
         day(1, "monday", "mon")
@@ -265,7 +267,7 @@ object DateSuggest {
         return null
     }
 
-    private fun hit(text: String, start: Int, jdn: Long, annotation: String, todayJdn: Long): Hit {
+    internal fun hit(text: String, start: Int, jdn: Long, annotation: String, todayJdn: Long): Hit {
         val date = CalendarSystems.jdnToGregorian(jdn)
         val today = CalendarSystems.jdnToGregorian(todayJdn)
         val display = buildString {

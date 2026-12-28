@@ -37491,6 +37491,9 @@ open class WMKeyboardService : InputMethodService() {
             dateLanguages = dateLanguages(state),
             dateFormats = state.settings.smartChips.dateFormats,
             dateFormatStep = dateFormatStep,
+            dateWords = state.settings.smartChips.dateWords,
+            nowMinute = if (state.settings.smartChips.dateWords) minuteOfDay() else -1,
+            hour24 = !state.settings.smartChips.dateWords || android.text.format.DateFormat.is24HourFormat(this),
             weatherChips = state.settings.smartChips.weather,
             weather = freshWeather(state),
             // A failed fetch must not leave the chip spinning forever, so a
@@ -37776,6 +37779,8 @@ open class WMKeyboardService : InputMethodService() {
         )
     }
 
+    private fun minuteOfDay(): Int = Calendar.getInstance().let { it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE) }
+
     /** The fetched conditions, only while still within the cache window. */
     private fun freshWeather(state: KeyboardUiState): WeatherInfo? =
         (state.weather as? WeatherUi.Ready)?.info?.takeIf {
@@ -37846,7 +37851,7 @@ open class WMKeyboardService : InputMethodService() {
         typeSmartAnswer(hit, insert, hit.replaceSpan)
     }
 
-    /** The part of a sum's chip with its other answer: the same tap, with that text and span. */
+    /** The part of a sum's chip with its other answer, or of a span's with its date: the same tap, with that text and span. */
     fun onSmartOtherTapped() {
         // A keypad sum is not in the field, and its chip has no other answer.
         if (keypadSum != null) return

@@ -1539,6 +1539,9 @@
     <string name="typing_double_space_window_subtitle">How quickly the two spaces have to follow each other</string>
     <string name="typing_double_space_window_info">Two spaces closer together than this count as a double space and become a full stop, a tab or an undo. Raise it if you type slowly and never get the double space action. Lower it if you get it when you meant two spaces. This setting is 400 ms by default.</string>
 
+    <string name="typing_smart_date_words_title">More date words</string>
+    <string name="typing_smart_date_words_subtitle">\"yesterday\", \"3 weeks ago\", \"in 2 years\" and \"Christmas\" show their date too</string>
+    <string name="typing_smart_date_words_info">The date chip also reads English words that point back, such as yesterday, last Friday, last month and 3 weeks ago, and it reads today, in 2 years, in a fortnight, 5 hours from now and holidays such as Christmas. When you type a length of time such as 2 days, the chip that converts it gets a second part with the date that many days from now.\n\nIt is off at first because today is a common word and its chip takes the place of the word suggestions. Hold a chip to put it away.</string>
     <string name="typing_smart_date_formats_title">Date chip formats</string>
     <!-- Supporting text under the field; the patterns are Java date patterns and stay as they are. -->
     <string name="typing_smart_date_formats_hint">Your own date formats, separated by |, for example EEE d MMM | yyyy-MM-dd. Hold the chip for the next one. Empty uses the chip\'s own</string>

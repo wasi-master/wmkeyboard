@@ -1318,6 +1318,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_octopus_long_press_title) { Icons.Outlined.Abc }
         put(R.string.typing_octopus_stack_title) { Icons.Outlined.Layers }
         put(R.string.typing_smart_dates_title) { Icons.Outlined.CalendarMonth }
+        put(R.string.typing_smart_date_words_title) { Icons.Outlined.CalendarMonth }
         put(R.string.typing_smart_weather_title) { SymbolIcons.PartlyCloudyDay }
         put(R.string.typing_smart_lookups_title) { Icons.Outlined.Search }
         put(R.string.typing_smart_intents_title) { Icons.Outlined.Translate }

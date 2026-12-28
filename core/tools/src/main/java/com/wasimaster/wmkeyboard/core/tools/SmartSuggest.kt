@@ -227,7 +227,7 @@ object SmartSuggest {
         val tiers: List<ChipTier> = emptyList(),
         /** A date chip with more than one of the user's formats: a hold shows the next (#1089). */
         val moreFormats: Boolean = false,
-        /** A sum's other answer, on a part of the chip of its own; null for every other chip. */
+        /** A sum's other answer, or the day a span of time lands on, on a part of the chip of its own; null for every other chip. */
         val other: OtherAnswer? = null,
         /** A sum's two chips (#1651), drawn in place of this one; null for every other chip, and unless they are asked for. */
         val sum: SumAnswers? = null,
@@ -325,6 +325,12 @@ object SmartSuggest {
         val dateFormats: List<String> = emptyList(),
         /** Which of [dateFormats] the chip shows, counted from the first and wrapping. */
         val dateFormatStep: Int = 0,
+        /** Past dates, holidays and the date beside a span of days too (#413); see [DateWords]. */
+        val dateWords: Boolean = false,
+        /** The minute of the day, for [DateWords]' hour phrases; -1 leaves them out. */
+        val nowMinute: Int = -1,
+        /** How those write the time. */
+        val hour24: Boolean = true,
         val weatherChips: Boolean = true,
         /** The last fetched conditions, or null when none are fresh. */
         val weather: WeatherInfo? = null,
@@ -523,7 +529,7 @@ object SmartSuggest {
             detectNumbat(tail, ctx, ctx.numbat, text)?.let { return sumHit(it, tail, ctx) }
         }
         if (ctx.currencyEnabled && digit) detectCurrency(tail, ctx)?.let { return it }
-        if (ctx.unitsEnabled && digit) detectUnit(tail, ctx)?.let { return it }
+        if (ctx.unitsEnabled && digit) detectUnit(tail, ctx)?.let { return spanHit(it, tail, ctx) }
         if (ctx.calcEnabled && digit) detectCalcPhrase(tail, ctx)?.let { return it }
         if (ctx.calcEnabled && (digit || '√' in tail || 'π' in tail)) {
             detectCalc(tail, ctx, text)?.let { return sumHit(it, tail, ctx) }
@@ -2004,16 +2010,15 @@ object SmartSuggest {
 
     private fun detectDate(tail: String, ctx: Context): SmartHit? {
         if (ctx.todayJdn <= 0 || !toolOn(ToolbarTool.CALENDAR, ctx)) return null
-        val d = DateSuggest.find(tail, ctx.todayJdn, ctx.dateLanguages) ?: return null
+        val d = DateSuggest.find(tail, ctx.todayJdn, ctx.dateLanguages)
+            ?: (if (ctx.dateWords) DateWords.find(tail, ctx.todayJdn, ctx.nowMinute, ctx.hour24) else null)
+            ?: return null
         val date = CalendarSystems.jdnToGregorian(d.jdn)
         // The user's own format, when one is set and reads (#1089): it is both
-        // what the chip shows and what a tap writes.
-        val formats = ctx.dateFormats
-        val own = if (formats.isEmpty()) {
-            null
-        } else {
-            DateSuggest.format(d.jdn, formats[ctx.dateFormatStep.mod(formats.size)])
-        }
+        // what the chip shows and what a tap writes. A date format has no
+        // time in it, so a phrase that means an hour keeps its own wording.
+        val formats = if (d.timed) emptyList() else ctx.dateFormats
+        val own = ownDate(d.jdn, formats, ctx)
         return SmartHit(
             kind = Kind.DATE,
             query = d.phrase,
@@ -2031,6 +2036,28 @@ object SmartSuggest {
                 listOf(ChipTier(d.phrase, d.display), ChipTier(d.phrase, d.annotation))
             },
             moreFormats = formats.size > 1,
+        )
+    }
+
+    /** [jdn] in the user's own format, or null without one that reads. */
+    private fun ownDate(jdn: Long, formats: List<String>, ctx: Context): String? =
+        if (formats.isEmpty()) null else DateSuggest.format(jdn, formats[ctx.dateFormatStep.mod(formats.size)])
+
+    /**
+     * A unit chip's [hit] that is a span of time. "in 3 days" says which day,
+     * so the date answers it; a bare "2 days" keeps its hours, and with
+     * [Context.dateWords] the day that far from now is a part of its own on
+     * the same chip (#413).
+     */
+    private fun spanHit(hit: SmartHit, tail: String, ctx: Context): SmartHit {
+        if ((hit.prefill as? ToolPrefill.Units)?.category != UnitConvert.TIME || !ctx.dateChips) return hit
+        val date = detectDate(tail, ctx)
+        if (date != null && date.replaceSpan > hit.replaceSpan) return date
+        if (!ctx.dateWords || ctx.todayJdn <= 0 || !toolOn(ToolbarTool.CALENDAR, ctx)) return hit
+        val d = DateWords.ahead(tail, ctx.todayJdn) ?: return hit
+        val own = ownDate(d.jdn, ctx.dateFormats, ctx)
+        return hit.copy(
+            other = OtherAnswer(own ?: d.display, "${d.phrase} (${own ?: d.annotation})", tail.length - d.start),
         )
     }
 
