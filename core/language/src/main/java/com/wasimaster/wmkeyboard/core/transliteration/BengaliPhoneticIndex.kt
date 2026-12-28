@@ -54,10 +54,24 @@ class BengaliPhoneticIndex(private val table: PhoneticTable) : PhoneticIndex {
     /** The table's words, commonest first among the matches of a search. */
     override val sortedWords: SortedWords get() = table.words
 
+    /** What [input] folds to, whether it ends in a typed o, and the rows filed under its key. */
+    private class Typed(val input: String, val aspiration: String, val finalO: Boolean, val rows: List<PhoneticRow>)
+
+    /** The last one: the strip, the weight of each of its words and the commit ask about the same letters in turn. */
+    @Volatile
+    private var last: Typed? = null
+
+    private fun typed(input: String): Typed {
+        last?.let { if (it.input == input) return it }
+        val folded = foldRomanFull(input)
+        val finalO = input.isNotEmpty() && input.last().lowercaseChar() in "ow"
+        return Typed(input, folded.aspiration, finalO, table.rows(folded.key)).also { last = it }
+    }
+
     /** Dictionary words phonetically matching the romanized [input], best first. */
     override fun lookup(input: String): List<String> {
-        val typedFinalO = input.isNotEmpty() && input.last().lowercaseChar() in "ow"
-        return ranked(foldRomanFull(input), typedFinalO)
+        val typed = typed(input)
+        return ranked(typed.rows, typed.aspiration, typed.finalO)
     }
 
     /**
@@ -77,7 +91,9 @@ class BengaliPhoneticIndex(private val table: PhoneticTable) : PhoneticIndex {
         val typedFinalO = input.isNotEmpty() && input.last().lowercaseChar() in "ow"
         val raw = foldRomanRaw(input)
         val out = LinkedHashSet<String>()
-        for (folded in inherentVariants(raw, LOOSE_VARIANTS)) out.addAll(ranked(folded, typedFinalO))
+        for (folded in inherentVariants(raw, LOOSE_VARIANTS)) {
+            out.addAll(ranked(table.rows(folded.key), folded.aspiration, typedFinalO))
+        }
         return out.toList()
     }
 
@@ -181,13 +197,12 @@ class BengaliPhoneticIndex(private val table: PhoneticTable) : PhoneticIndex {
         return out
     }
 
-    /** The rows under [folded]'s key, best first, or empty. */
-    private fun ranked(folded: Folded, typedFinalO: Boolean): List<String> {
-        val bucket = table.rows(folded.key)
+    /** The words of [bucket], one key's rows, best first for what was typed. */
+    private fun ranked(bucket: List<PhoneticRow>, aspiration: String, typedFinalO: Boolean): List<String> {
         // One sibling is the overwhelmingly common case; skip the comparator.
         if (bucket.size <= 1) return bucket.map { it.word }
         return bucket
-            .sortedByDescending { it.frequency.toLong() * SCALE / handicap(it, folded.aspiration, typedFinalO) }
+            .sortedByDescending { it.frequency.toLong() * SCALE / handicap(it, aspiration, typedFinalO) }
             .map { it.word }
     }
 
@@ -223,18 +238,15 @@ class BengaliPhoneticIndex(private val table: PhoneticTable) : PhoneticIndex {
     override fun frequencyOf(word: String): Int = table.frequencyOf(word)
 
     override fun weightOf(input: String, word: String): Double {
-        val folded = foldRomanFull(input)
-        val row = table.rows(folded.key).firstOrNull { it.word == word } ?: return frequencyOf(word).toDouble()
-        val typedFinalO = input.isNotEmpty() && input.last().lowercaseChar() in "ow"
-        return row.frequency.toDouble() / handicap(row, folded.aspiration, typedFinalO)
+        val typed = typed(input)
+        val row = typed.rows.firstOrNull { it.word == word } ?: return frequencyOf(word).toDouble()
+        return row.frequency.toDouble() / handicap(row, typed.aspiration, typed.finalO)
     }
 
     override fun matchStrength(input: String): Int {
-        val folded = foldRomanFull(input)
-        val bucket = table.rows(folded.key)
-        if (bucket.isEmpty()) return 0
-        val typedFinalO = input.isNotEmpty() && input.last().lowercaseChar() in "ow"
-        return bucket.maxOf { it.frequency / handicap(it, folded.aspiration, typedFinalO) }.toInt()
+        val typed = typed(input)
+        if (typed.rows.isEmpty()) return 0
+        return typed.rows.maxOf { it.frequency / handicap(it, typed.aspiration, typed.finalO) }.toInt()
     }
 
     companion object {

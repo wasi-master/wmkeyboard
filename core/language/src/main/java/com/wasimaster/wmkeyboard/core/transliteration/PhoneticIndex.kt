@@ -87,32 +87,46 @@ interface PhoneticIndex {
 
     companion object {
         /**
-         * The words of [words] with [prefix], commonest [limit] first. The
-         * words are in word order, so those with [prefix] are one contiguous
-         * run of them: binary-search the run's start and keep the commonest
-         * [limit] while walking it. A one-letter prefix over a big downloaded
-         * list is a run of tens of thousands, which is still a linear pass on
-         * the suggestion thread, not a sort.
+         * The words of [words] with [prefix], commonest [limit] first and
+         * equally common ones in word order. The words are in word order, so
+         * those with [prefix] are one contiguous run: binary-search both its
+         * ends, then keep the commonest [limit] while walking it. A short
+         * prefix over a big downloaded list is a run of up to hundreds of
+         * thousands (Arabic's ال), so the walk reads each word's rank and
+         * never its letters, and allocates nothing.
          */
         fun completionsIn(words: SortedWords, prefix: String, limit: Int): List<String> {
             if (prefix.isEmpty() || limit <= 0) return emptyList()
-            var low = 0
-            var high = words.size
+            val from = firstFrom(0, words.size) { compareWord(words, it, prefix) >= 0 }
+            val until = firstFrom(from, words.size) { !startsWith(words, it, prefix) }
+            // The commonest so far, best first. Most words of a long run beat none of them.
+            val best = IntArray(minOf(limit, until - from))
+            val ranks = LongArray(best.size)
+            var kept = 0
+            for (i in from until until) {
+                val rank = words.rank(i)
+                if (kept == best.size && rank >= ranks[kept - 1]) continue
+                var p = if (kept < best.size) kept++ else kept - 1
+                while (p > 0 && ranks[p - 1] > rank) {
+                    ranks[p] = ranks[p - 1]
+                    best[p] = best[p - 1]
+                    p--
+                }
+                ranks[p] = rank
+                best[p] = i
+            }
+            return best.map(words::word)
+        }
+
+        /** The first index in [from]..<[size] where [past] holds, as it then does for every later one; [size] if none. */
+        private inline fun firstFrom(from: Int, size: Int, past: (Int) -> Boolean): Int {
+            var low = from
+            var high = size
             while (low < high) {
                 val mid = (low + high) ushr 1
-                if (compareWord(words, mid, prefix) < 0) low = mid + 1 else high = mid
+                if (past(mid)) high = mid else low = mid + 1
             }
-            // Min-heap on frequency: the head is the weakest word kept so far.
-            val best = java.util.PriorityQueue<Int>(limit + 1, compareByDescending { words.rank(it) })
-            var i = low
-            while (i < words.size && startsWith(words, i, prefix)) {
-                best.add(i)
-                if (best.size > limit) best.poll()
-                i++
-            }
-            val out = ArrayList<String>(best.size)
-            while (best.isNotEmpty()) out.add(words.word(best.poll()))
-            return out.asReversed()
+            return low
         }
 
         /** Word [i] of [words] against [word], in [String.compareTo] order. */

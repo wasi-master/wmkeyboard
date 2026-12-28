@@ -33278,11 +33278,25 @@ open class WMKeyboardService : InputMethodService() {
         }
     }
 
-    /** The downloaded OpenCC phrase pack into [HanVariant]; empty when it is not on disk. */
+    /** Held through a parse: the first load and the packs' own load ask from two threads. */
+    private val hanPhrasesLock = Any()
+
+    /** The phrase pack [HanVariant.s2tPhrases] was last read from, as its size and date. */
+    private var loadedHanPhrases = Long.MIN_VALUE
+
+    /** The downloaded OpenCC phrase pack into [HanVariant]; empty when it is not on disk. Read once per file. */
     private fun loadHanPhrases() {
-        HanVariant.s2tPhrases = CjkDictStore.downloadedFileFor(filesDir, "s2t_phrases")
-            ?.let { file -> runCatching { file.bufferedReader().useLines(HanPhraseTable::parse) }.getOrNull() }
-            ?: HanPhraseTable.EMPTY
+        synchronized(hanPhrasesLock) {
+            val file = CjkDictStore.downloadedFileFor(filesDir, "s2t_phrases")
+            val stamp = file?.let { it.length() * 31 + it.lastModified() } ?: 0L
+            if (stamp == loadedHanPhrases) return
+            val table = file
+                ?.let { runCatching { it.bufferedReader().useLines(HanPhraseTable::parse) }.getOrNull() }
+                ?: HanPhraseTable.EMPTY
+            HanVariant.s2tPhrases = table
+            // A pack that came out empty failed to parse: read it again next time (#691).
+            loadedHanPhrases = if (file != null && table.isEmpty()) Long.MIN_VALUE else stamp
+        }
     }
 
     /**

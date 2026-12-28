@@ -7027,13 +7027,14 @@ class SuggestionEngine(
     ): List<String> {
         if (language != PhoneticSchemes.BENGALI_LANGUAGE || siblings.size < 2 || phoneticLiteralPull <= 0.0) return siblings
         val literal = typedApart(phonetic)
-        return siblings.withIndex()
-            .sortedByDescending { (i, word) ->
-                ln(index.weightOf(composing, word) + 1.0) -
-                    phoneticLiteralPull * PhoneticCandidates.levenshtein(typedApart(word), literal) -
-                    i * LITERAL_ORDER_TIE
-            }
-            .map { it.value }
+        val pull = phoneticLiteralPull
+        // Each word is weighed once, not on both sides of every comparison.
+        val scores = DoubleArray(siblings.size) { i ->
+            ln(index.weightOf(composing, siblings[i]) + 1.0) -
+                pull * PhoneticCandidates.levenshtein(typedApart(siblings[i]), literal) -
+                i * LITERAL_ORDER_TIE
+        }
+        return siblings.indices.sortedByDescending { scores[it] }.map { siblings[it] }
     }
 
     /**

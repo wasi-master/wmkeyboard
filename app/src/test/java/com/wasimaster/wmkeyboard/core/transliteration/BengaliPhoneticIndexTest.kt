@@ -200,4 +200,36 @@ class BengaliPhoneticIndexTest {
         assertEquals(listOf("তাকে"), index.completions("তাক", 1))
         assertEquals(emptyList<String>(), index.completions("", 5))
     }
+
+    @Test fun completionsKeepWordOrderAmongEquallyCommonWords() {
+        val tails = listOf("", "ই", "ও", "র", "ে", "ের", "টা", "টি", "রা", "তে")
+        val words = listOf("কথা" to 9) + tails.mapIndexed { i, tail -> "কর$tail" to 1 + i % 3 } + listOf("হাত" to 3, "হাতে" to 7)
+        val list = BengaliPhoneticIndex(words)
+        fun commonest(prefix: String, limit: Int) = words.filter { it.first.startsWith(prefix) }
+            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
+            .map { it.first }
+            .take(limit)
+        for (limit in 1..12) assertEquals("limit $limit", commonest("কর", limit), list.completions("কর", limit))
+        // The run that ends with the last word of the list, and prefixes no word has.
+        assertEquals(listOf("হাতে", "হাত"), list.completions("হা", 5))
+        assertEquals(listOf("হাতে"), list.completions("হাতে", 5))
+        for (none in listOf("অ", "করক", "হাতেও", "\uFFFF")) assertEquals(emptyList<String>(), list.completions(none, 5))
+    }
+
+    @Test fun theKeptRowsAreOnlyForTheSameLetters() {
+        // "take", "thake" and "takeo" share a key or most of it and rank it
+        // differently, so each question has to be answered as a new index would.
+        val entries = listOf(
+            "তাকে" to 4850, "থাকে" to 1750, "টাকে" to 120, "তাকেও" to 900, "ঠাকেও" to 10,
+            "টিক" to 229, "ঠিক" to 565, "কথা" to 286, "কথাও" to 993,
+        )
+        val kept = BengaliPhoneticIndex(entries)
+        for (input in listOf("take", "thake", "take", "takeo", "Thakeo", "", "zzz", "tik", "thik", "kothao", "kotha", "take")) {
+            val fresh = { BengaliPhoneticIndex(entries) }
+            for ((word, _) in entries) assertEquals("$input $word", fresh().weightOf(input, word), kept.weightOf(input, word), 0.0)
+            assertEquals(input, fresh().matchStrength(input), kept.matchStrength(input))
+            assertEquals(input, fresh().lookupLoose(input), kept.lookupLoose(input))
+            assertEquals(input, fresh().lookup(input), kept.lookup(input))
+        }
+    }
 }

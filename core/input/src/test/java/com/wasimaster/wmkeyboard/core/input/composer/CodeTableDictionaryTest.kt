@@ -11,6 +11,9 @@ class CodeTableDictionaryTest {
 
     private class Row(val code: String, val word: String, val freq: Int)
 
+    /** What an imported table may hold: the ends of the range, and counts below zero. */
+    private val oddFreqs get() = listOf(Int.MIN_VALUE, Int.MIN_VALUE + 1, -50, -1, 100_000, Int.MAX_VALUE - 1, Int.MAX_VALUE)
+
     /** A row a line, codes and words repeated often, some words of two units or two characters. */
     private val rows: List<Row> = Random(7).let { random ->
         List(3_000) {
@@ -21,7 +24,7 @@ class CodeTableDictionaryTest {
                     1 -> "中${'一' + random.nextInt(200)}"
                     else -> ('一' + random.nextInt(900)).toString()
                 },
-                freq = random.nextInt(50),
+                freq = if (random.nextInt(10) == 0) oddFreqs[random.nextInt(oddFreqs.size)] else random.nextInt(50),
             )
         }
     }
@@ -54,6 +57,24 @@ class CodeTableDictionaryTest {
             val wanted = ranked(sorted.filter { it.code.first() == first && it.code.last() == last }, 24)
             assertEquals("$first$last", wanted, dict.quickCandidates(first, last))
         }
+    }
+
+    @Test
+    fun `more rows than there was room for at first keep their order`() {
+        val random = Random(11)
+        val many = List(40_000) {
+            val code = "a" + "bcd"[random.nextInt(3)] + "bcd"[random.nextInt(3)]
+            Row(code, ('一' + random.nextInt(20_000)).toString(), random.nextInt(9) - 4)
+        }
+        val big = CodeTableDictionary.parse(many.asSequence().map { "${it.code}\t${it.word}\t${it.freq}" })
+        val inOrder = many.sortedBy { it.code }
+        for (pattern in listOf("a", ".", "...", "a.c")) {
+            val shape = Regex(pattern.replace(".", "[a-d]") + ".*")
+            val wanted = ranked(inOrder.filter { shape.matches(it.code) }, Int.MAX_VALUE) { it.code.length == pattern.length }
+            assertEquals(pattern, wanted, big.candidates(pattern, Int.MAX_VALUE))
+        }
+        val quick = ranked(inOrder.filter { it.code.last() == 'b' }, Int.MAX_VALUE)
+        assertEquals(quick, big.quickCandidates('a', 'b', Int.MAX_VALUE))
     }
 
     @Test

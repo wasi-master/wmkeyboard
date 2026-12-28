@@ -440,7 +440,7 @@ impl Walk<'_, '_, '_, '_> {
             }
             let cost = penalty + arc.penalty;
             let fixed = corrected || arc.correction;
-            self.emit_span(start, arc.to, &reading, cost, syllables + 1, fixed);
+            self.emit_span(start, arc.to, &reading, sub.clone(), cost, syllables + 1, fixed);
             self.extend(
                 start,
                 arc.to,
@@ -474,16 +474,24 @@ impl Walk<'_, '_, '_, '_> {
         add
     }
 
+    /// The words of `reading`, one edge each. `within` is the dictionary's
+    /// rows that start with it, its own rows first.
+    #[allow(clippy::too_many_arguments)]
     fn emit_span(
         &mut self,
         start: usize,
         end: usize,
         reading: &str,
+        within: std::ops::Range<usize>,
         penalty: f64,
         syllables: usize,
         corrected: bool,
     ) {
-        let rows = self.dict.rows_for(reading);
+        let longer = within
+            .clone()
+            .find(|&r| self.dict.reading(r).len() != reading.len())
+            .unwrap_or(within.end);
+        let rows = within.start..longer;
         let picks = (self.learned)(reading);
         if rows.is_empty() && picks.is_none_or(|p| p.is_empty()) {
             return;
@@ -500,18 +508,22 @@ impl Walk<'_, '_, '_, '_> {
             .first()
             .map(|&r| self.dict.frequency(r).max(1))
             .unwrap_or(USER_WORD_FREQ);
+        let top = strict_math::log(max_freq as f64);
+        // Only asked about below, for the words the user picked here.
+        let picked = picks.is_some_and(|p| !p.is_empty());
         let mut seen = HashSet::new();
         for row in usable {
             let freq = self.dict.frequency(row).max(1);
-            let mut emission =
-                BETA * (strict_math::log(freq as f64) - strict_math::log(max_freq as f64)) + penalty;
+            let mut emission = BETA * (strict_math::log(freq as f64) - top) + penalty;
             if self.opts.char_per_unit {
                 emission += self.opts.over_length_penalty
                     * (self.dict.word_length(row) as f64 - syllables as f64);
             }
             let word = self.dict.word(row).to_string();
             let add = self.adjustments(&word, picks);
-            seen.insert(word.clone());
+            if picked {
+                seen.insert(word.clone());
+            }
             self.edges.push(Edge {
                 to: end,
                 text: word,
@@ -550,6 +562,14 @@ impl Walk<'_, '_, '_, '_> {
     }
 }
 
+/// The best way found so far into a node by one last word.
+struct Step {
+    score: f64,
+    prev: usize,
+    edge: usize,
+    words: usize,
+}
+
 /// Viterbi carrying the previous word; the surviving paths at every node.
 fn viterbi(
     by_node: &[Vec<usize>],
@@ -559,61 +579,109 @@ fn viterbi(
     n: usize,
     context: Option<&str>,
 ) -> Vec<Vec<usize>> {
+    let edges = &arena.edges;
+    let paths = &mut arena.paths;
+    // Each distinct word gets a number, and what it costs with no pair behind
+    // it is worked out once: that is the same for every path.
+    let no_pack = sc.ngrams.is_empty();
+    let mut ids: HashMap<&str, usize> = HashMap::new();
+    let mut backoff: Vec<f64> = Vec::new();
+    let mut word_of: Vec<usize> = Vec::with_capacity(edges.len());
+    let mut alone: Vec<f64> = Vec::with_capacity(edges.len());
+    for e in edges {
+        let next = ids.len();
+        let id = *ids.entry(&e.text).or_insert(next);
+        word_of.push(id);
+        if no_pack {
+            // Without a pack the cost is the row's own frequency.
+            alone.push(sc.ngrams.log_probability(None, &e.text, e.freq, sc.dict.total_freq));
+        } else {
+            if id == next {
+                backoff.push(sc.ngrams.log_probability(None, &e.text, 0, 0));
+            }
+            alone.push(backoff[id]);
+        }
+    }
+    let word_count = ids.len();
+    drop(ids);
+    let user_word = user_word_log();
+
+    // One path per distinct last word: only it conditions what follows. They
+    // are kept as they arrive, since a buffer ending in a bare initial reaches
+    // a node by thousands of paths. `slots[node][word]` is one past the word's
+    // place in `steps[node]`, 0 for none yet.
+    let mut steps: Vec<Vec<Step>> = (0..=n).map(|_| Vec::new()).collect();
+    let mut slots: Vec<Vec<u32>> = vec![Vec::new(); n + 1];
     let mut live: Vec<Vec<usize>> = vec![Vec::new(); n + 1];
-    arena.paths.push(PathNode {
+    paths.push(PathNode {
         word: context.map(str::to_string),
         score: 0.0,
         prev: None,
         edge: None,
         words: 0,
     });
-    live[0].push(arena.paths.len() - 1);
+    live[0].push(paths.len() - 1);
     for p in 0..=n {
-        if live[p].is_empty() {
-            continue;
-        }
-        // One path per distinct last word: only it conditions what follows.
-        // A buffer ending in a bare initial reaches a node by thousands of paths,
-        // so this has to be a map: a scan of `best` took 425 ms on `yizh`.
-        let mut best: Vec<usize> = Vec::new();
-        let mut slot: HashMap<Option<&str>, usize> = HashMap::with_capacity(live[p].len());
-        for &path in &live[p] {
-            let w = arena.paths[path].word.as_deref();
-            match slot.get(&w) {
-                Some(&k) => {
-                    if arena.paths[path].score > arena.paths[best[k]].score {
-                        best[k] = path;
-                    }
-                }
-                None => {
-                    slot.insert(w, best.len());
-                    best.push(path);
-                }
-            }
-        }
-        drop(slot);
-        best.sort_by(|&a, &b| arena.paths[b].score.total_cmp(&arena.paths[a].score));
+        let mut best = std::mem::take(&mut steps[p]);
+        slots[p] = Vec::new();
+        // Stable: of two equal scores the one that arrived first stays ahead.
+        best.sort_by(|a, b| b.score.total_cmp(&a.score));
         best.truncate(opts.beam);
-        live[p] = best.clone();
+        for step in best {
+            paths.push(PathNode {
+                word: Some(edges[step.edge].text.clone()),
+                score: step.score,
+                prev: Some(step.prev),
+                edge: Some(step.edge),
+                words: step.words,
+            });
+            live[p].push(paths.len() - 1);
+        }
         if p == n {
             break;
         }
-        for path in best {
+        for &path in &live[p] {
+            let from = &paths[path];
+            let previous = from.word.as_deref();
+            let after = previous.and_then(|w| sc.ngrams.after(w));
+            let taught = previous.and_then(|w| sc.pairs.and_then(|m| m.get(w)));
             for &e in &by_node[p] {
-                let edge = &arena.edges[e];
-                let score = arena.paths[path].score
-                    + sc.lm(arena.paths[path].word.as_deref(), edge)
-                    + edge.emission;
-                let to = edge.to;
-                let words = arena.paths[path].words + 1;
-                arena.paths.push(PathNode {
-                    word: Some(edge.text.clone()),
-                    score,
-                    prev: Some(path),
-                    edge: Some(e),
-                    words,
-                });
-                live[to].push(arena.paths.len() - 1);
+                let edge = &edges[e];
+                let lm = if sc.bigram_weight > 0.0 {
+                    sc.lm(previous, edge)
+                } else {
+                    // `Scorer::lm`, with the parts that do not change taken out.
+                    let mut lm = after
+                        .as_ref()
+                        .and_then(|a| sc.ngrams.pair_log(a, &edge.text))
+                        .unwrap_or(alone[e]);
+                    if edge.user {
+                        lm = lm.max(user_word);
+                    }
+                    let times = taught.and_then(|m| m.get(&edge.text)).copied().unwrap_or(0);
+                    if times > 0 {
+                        lm += USER_PAIR_WEIGHT * strict_math::log(1.0 + times as f64);
+                    }
+                    lm
+                };
+                let step = Step {
+                    score: from.score + lm + edge.emission,
+                    prev: path,
+                    edge: e,
+                    words: from.words + 1,
+                };
+                let slot = &mut slots[edge.to];
+                if slot.is_empty() {
+                    slot.resize(word_count, 0);
+                }
+                let at = &mut slot[word_of[e]];
+                let reached = &mut steps[edge.to];
+                if *at == 0 {
+                    reached.push(step);
+                    *at = reached.len() as u32;
+                } else if step.score > reached[*at as usize - 1].score {
+                    reached[*at as usize - 1] = step;
+                }
             }
         }
     }
@@ -1055,5 +1123,94 @@ mod tests {
         );
         assert!(!out.iter().any(|c| c.text == "你"));
         assert!(out.iter().any(|c| c.text == "尼"));
+    }
+
+    /// The search in its plainest form: every step becomes a path scored by
+    /// `Scorer::lm`, and each node then keeps the best per last word.
+    fn plain_viterbi(by_node: &[Vec<usize>], arena: &mut Arena, sc: &Scorer, beam: usize, n: usize, context: Option<&str>) -> Vec<Vec<usize>> {
+        let mut live: Vec<Vec<usize>> = vec![Vec::new(); n + 1];
+        arena.paths.push(PathNode { word: context.map(str::to_string), score: 0.0, prev: None, edge: None, words: 0 });
+        live[0].push(arena.paths.len() - 1);
+        for p in 0..=n {
+            let mut best: Vec<usize> = Vec::new();
+            for &path in &live[p] {
+                match best.iter().position(|&b| arena.paths[b].word == arena.paths[path].word) {
+                    Some(k) if arena.paths[path].score > arena.paths[best[k]].score => best[k] = path,
+                    Some(_) => {}
+                    None => best.push(path),
+                }
+            }
+            best.sort_by(|&a, &b| arena.paths[b].score.total_cmp(&arena.paths[a].score));
+            best.truncate(beam);
+            live[p] = best.clone();
+            for path in best {
+                for &e in &by_node[p] {
+                    let edge = &arena.edges[e];
+                    let from = &arena.paths[path];
+                    let score = from.score + sc.lm(from.word.as_deref(), edge) + edge.emission;
+                    let next = PathNode { word: Some(edge.text.clone()), score, prev: Some(path), edge: Some(e), words: from.words + 1 };
+                    live[edge.to].push(arena.paths.len());
+                    arena.paths.push(next);
+                }
+            }
+        }
+        live
+    }
+
+    #[test]
+    fn the_search_keeps_the_paths_a_plain_one_does() {
+        // 是 and 事 tie, 新 has pairs but no count of its own, 西安 is taught.
+        let dict = ConversionDictionary::parse(
+            "wo\t我\t900\nwo\t握\t20\nshi\t是\t800\nshi\t事\t800\nshi\t时\t300\nxi\t西\t300\nxi\t喜\t200\nxin\t新\t250\nxian\t先\t500\nxian\t现\t600\nan\t安\t300\nwoshi\t卧室\t90\nshixian\t实现\t120\nshixian\t事先\t120\nxi'an\t西安\t10\n",
+        );
+        let pack = CjkNgrams::parse(
+            "我\t1000\n是\t900\n事\t900\n时\t100\n西\t60\n喜\t50\n先\t70\n现\t80\n安\t40\n卧室\t30\n实现\t50\n事先\t50\n我\t是\t300\n我\t实现\t9\n是\t先\t12\n是\t现\t12\n事\t现\t2\n西\t安\t30\n新\t安\t8\n卧室\t先\t1\n他\t我\t5\n他\t40\n",
+        );
+        let picks: HashMap<String, i32> = [("西安".to_string(), 3), ("仙".to_string(), 2)].into();
+        let learned = |r: &str| (r == "xian").then_some(&picks);
+        let pairs: HashMap<String, HashMap<String, i32>> = [
+            ("我".to_string(), [("事".to_string(), 4)].into()),
+            ("是".to_string(), [("西安".to_string(), 2), ("仙".to_string(), 1)].into()),
+            ("他".to_string(), [("握".to_string(), 1)].into()),
+        ]
+        .into();
+        let prefix = |r: &str| "xian".starts_with(r);
+        // `woshixian`: xian whole, or as xi and an, and xin a guess for xi.
+        let arc = |to, r: &str, penalty| Arc::new(to, r, penalty);
+        let graph = Graph {
+            consumed: vec![0, 2, 5, 7, 9],
+            arcs: vec![
+                vec![arc(1, "wo", 0.0)],
+                vec![arc(2, "shi", 0.0)],
+                vec![arc(3, "xi", 0.0), arc(4, "xian", 0.0), arc(3, "xin", -1.5)],
+                vec![arc(4, "an", 0.0)],
+                Vec::new(),
+            ],
+        };
+        for ngrams in [&pack, &CjkNgrams::default()] {
+            for (user_pairs, bigram_weight) in [(None, 0.0), (Some(&pairs), 0.0), (Some(&pairs), 0.3)] {
+                for context in [None, Some("他"), Some("新")] {
+                    for beam in [1, 2, 3, 8, 64] {
+                        // One character to a unit would drop the taught 西安 of `xian`.
+                        let opts = Opts { beam, bigram_weight, char_per_unit: false, ..Opts::default() };
+                        let user = UserWords { has_prefix: &prefix, pairs: user_pairs };
+                        let sc = Scorer { dict: &dict, ngrams, pairs: user_pairs, bigram_weight };
+                        let mut arena = Arena { paths: Vec::new(), edges: Vec::new() };
+                        let by_node = build_edges(&graph, &dict, &opts, &learned, None, &user, &mut arena.edges);
+                        assert!(arena.edges.iter().any(|e| e.user && e.text == "西安"));
+                        let kept = |live: Vec<Vec<usize>>, arena: &Arena| -> Vec<Vec<(String, u64, usize)>> {
+                            live.iter()
+                                .map(|node| node.iter().map(|&p| (arena.text_of(p), arena.paths[p].score.to_bits(), arena.paths[p].words)).collect())
+                                .collect()
+                        };
+                        let live = plain_viterbi(&by_node, &mut arena, &sc, beam, graph.end(), context);
+                        let plain = kept(live, &arena);
+                        arena.paths.clear();
+                        let live = viterbi(&by_node, &mut arena, &sc, &opts, graph.end(), context);
+                        assert_eq!(plain, kept(live, &arena), "context {context:?}, beam {beam}, weight {bigram_weight}");
+                    }
+                }
+            }
+        }
     }
 }

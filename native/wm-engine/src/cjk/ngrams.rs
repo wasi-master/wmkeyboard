@@ -48,6 +48,13 @@ impl Default for CjkNgrams {
     }
 }
 
+/// A previous word made ready for [`CjkNgrams::pair_log`]: the pair hash as
+/// far as the word goes, and the log of its count.
+pub struct After {
+    hash: u64,
+    log: f64,
+}
+
 /// Successors kept per word.
 pub const SUCCESSORS: usize = 8;
 
@@ -362,6 +369,28 @@ impl CjkNgrams {
         self.lookup(self.bi_keys, self.bi_counts, self.pairs, pair_hash(previous, word))
     }
 
+    /// `previous` looked up once for the many words tried after it, or `None`
+    /// when the pack never counted it, so no pair of it says anything.
+    pub fn after(&self, previous: &str) -> Option<After> {
+        let count = self.unigram(previous);
+        (count > 0).then(|| After {
+            hash: hash(previous).wrapping_mul(0x100_0000_01b3),
+            log: strict_math::log(count as f64),
+        })
+    }
+
+    /// What [`log_probability`](Self::log_probability) answers for `word` after
+    /// this one when the pack has the pair, or `None` when it backs off.
+    pub fn pair_log(&self, after: &After, word: &str) -> Option<f64> {
+        let mut h = after.hash;
+        for c in word.encode_utf16() {
+            h ^= c as u64;
+            h = h.wrapping_mul(0x100_0000_01b3);
+        }
+        let pair = self.lookup(self.bi_keys, self.bi_counts, self.pairs, h);
+        (pair > 0).then(|| strict_math::log(pair as f64) - after.log)
+    }
+
     /// The words seen most often after `word`, commonest first.
     pub fn successors(&self, word: &str) -> Vec<(String, i32)> {
         let Ok(i) = self.word_index(word) else {
@@ -466,6 +495,18 @@ mod tests {
         assert!(CjkNgrams::default()
             .log_probability(None, "x", 9, 99)
             .is_finite());
+    }
+
+    #[test]
+    fn a_previous_word_looked_up_once_answers_as_each_pair_does() {
+        let n = CjkNgrams::parse("我\t100\n喜欢\t50\n无聊\t5\n我\t喜欢\t30\n他\t喜欢\t9\n");
+        let after = n.after("我").unwrap();
+        assert_eq!(Some(n.log_probability(Some("我"), "喜欢", 0, 0)), n.pair_log(&after, "喜欢"));
+        assert_eq!(None, n.pair_log(&after, "无聊"));
+        // A pair whose first word has no count of its own backs off.
+        assert!(n.after("他").is_none());
+        assert_eq!(n.log_probability(None, "喜欢", 0, 0), n.log_probability(Some("他"), "喜欢", 0, 0));
+        assert!(CjkNgrams::default().after("我").is_none());
     }
 
     #[test]

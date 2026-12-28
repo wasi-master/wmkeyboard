@@ -68,8 +68,9 @@ class CodeTableDictionary private constructor(
      */
     fun candidates(pattern: String, limit: Int = 24): List<String> {
         if (pattern.isEmpty() || isEmpty) return emptyList()
-        val hits = if ('.' in pattern) wildcardHits(pattern) else prefixHits(pattern)
-        return rank(hits, limit) { codeLength(it) == pattern.length }
+        // A wildcard can start anywhere, so it reads every row; they are rare.
+        if ('.' in pattern) return rank(0, size, limit, pattern.length, FEW_ROWS) { matches(it, pattern) }
+        return rank(lowerBound(pattern), lowerBound(pattern + '\uFFFF'), limit, pattern.length)
     }
 
     /**
@@ -87,22 +88,7 @@ class CodeTableDictionary private constructor(
         if (isEmpty) return emptyList()
         val lo = lowerBound(first.toString())
         val hi = lowerBound(first.toString() + '￿')
-        val hits = (lo until hi).filter { codeText[codeAt[it + 1] - 1] == last }
-        return rank(hits, limit)
-    }
-
-    /** Indices whose code starts with [prefix], via the sorted range [lo, hi). */
-    private fun prefixHits(prefix: String): List<Int> {
-        val lo = lowerBound(prefix)
-        val hi = lowerBound(prefix + '￿')
-        return (lo until hi).toList()
-    }
-
-    /** Indices matching [pattern] where `.` is any code char; linear (wildcards are rare). */
-    private fun wildcardHits(pattern: String): List<Int> {
-        val out = ArrayList<Int>()
-        for (row in 0 until size) if (matches(row, pattern)) out.add(row)
-        return out
+        return rank(lo, hi, limit, room = FEW_ROWS) { codeText[codeAt[it + 1] - 1] == last }
     }
 
     private fun matches(row: Int, pattern: String): Boolean {
@@ -116,21 +102,41 @@ class CodeTableDictionary private constructor(
     }
 
     /**
-     * De-duplicated words for a set of row indices: rows [preferred] (an exact
-     * code match) first, each group most-frequent first.
+     * De-duplicated words of the rows in `[lo, hi)` that [accept] takes: rows
+     * whose code is [exact] characters long first, each group most-frequent
+     * first, and equal frequencies in table order.
+     *
+     * One key can match thousands of rows, so each is packed into a long whose
+     * natural order is that ranking, and the longs are sorted unboxed: a bit
+     * for a longer code, the frequency counted down from the top, then the row.
+     * [room] is how many to make room for before growing: every row, or
+     * [FEW_ROWS] when [accept] turns most of them away.
      */
-    private fun rank(
-        hits: List<Int>,
+    private inline fun rank(
+        lo: Int,
+        hi: Int,
         limit: Int,
-        preferred: (Int) -> Boolean = { false },
-    ): List<String> = hits
-        .sortedWith(compareByDescending<Int> { preferred(it) }.thenByDescending { freqs[it] })
+        exact: Int = -1,
+        room: Int = hi - lo,
+        accept: (Int) -> Boolean = { true },
+    ): List<String> {
+        var keys = LongArray(minOf(hi - lo, room))
+        var count = 0
+        for (row in lo until hi) {
+            if (!accept(row)) continue
+            if (count == keys.size) keys = keys.copyOf(count * 2)
+            val inexact = if (codeLength(row) == exact) 0L else 1L shl INEXACT_BIT
+            keys[count++] = inexact or ((Int.MAX_VALUE.toLong() - freqs[row]) shl ROW_BITS) or row.toLong()
+        }
+        keys.sort(0, count)
         // One at a time, so only the words that make the list are cut out of the text.
-        .asSequence()
-        .map(::word)
-        .distinct()
-        .take(limit)
-        .toList()
+        val out = LinkedHashSet<String>()
+        for (i in 0 until count) {
+            if (out.size >= limit) break
+            out.add(word((keys[i] and ROW_MASK).toInt()))
+        }
+        return out.toList()
+    }
 
     /** First index whose code is >= [key] (binary search over the sorted codes). */
     private fun lowerBound(key: String): Int {
@@ -156,6 +162,16 @@ class CodeTableDictionary private constructor(
 
     companion object {
         val EMPTY = CodeTableDictionary("", IntArray(1), "", IntArray(1), IntArray(0))
+
+        /** What [rank] makes room for at first when it reads many rows to keep a few. */
+        private const val FEW_ROWS = 1024
+
+        /** Low bits of a [rank] key that hold the row; the frequency has the 32 above them, any Int. */
+        private const val ROW_BITS = 30
+        private const val ROW_MASK = (1L shl ROW_BITS) - 1
+
+        /** Set in a [rank] key when the row's code is not the length that was asked for. */
+        private const val INEXACT_BIT = 62
 
         /** 笔画 stroke codes: the five stroke classes, as the digits 1–5. */
         val STROKE_CODE: (String) -> Boolean = { code -> code.all { it in '1'..'5' } }
