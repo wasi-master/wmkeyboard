@@ -98,7 +98,7 @@ Tap a finished picture, then **Cut out and edit**. The background remover lifts 
 
 ## The safety filter
 
-Every prompt is checked before anything is drawn, as typed and in its English translation, against a list of sexual terms, and a match is refused. With **Safety filter** on (the default), every picture then goes through an on-device classifier (Falconsai's NSFW detector, 87 MB, downloaded with the first model or [imported](#importing-the-picture-filter)), and one it judges unsafe is never shown: its place says it was held back. Both checks run on the phone. A word list can refuse a harmless prompt that happens to contain one of its words; rephrase it.
+Every prompt is checked before anything is drawn, as typed and in its English translation, against a list of sexual terms, and a match is refused. With **Safety filter** on (the default), every picture then goes through an on-device classifier (Falconsai's NSFW detector, 87 MB, downloaded with the first model or [imported](#importing-the-picture-filter)), and one it judges unsafe is never shown: its place says it was held back. Both checks run on the phone, the classifier on its processor even when the NPU drew the picture. A word list can refuse a harmless prompt that happens to contain one of its words; rephrase it.
 
 The prompt check applies to online engines too. Their pictures are not run through the phone's classifier; instead **Safety filter** turns on the service's own filter wherever it has a switch for one (Pollinations, AI Horde, fal.ai, Together AI, Replicate and FLUX's strictness), and a picture a service refuses or blurs is held back the same way. Every paid service also applies its own rules whatever the switch says.
 

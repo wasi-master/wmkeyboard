@@ -16,8 +16,7 @@ import java.io.IOException
  */
 internal class NsfwFilter(file: File) : Closeable {
 
-    private val handle: Long = ImageGenNative.nativeLoad(file.absolutePath, arrayOf("image"), arrayOf("probs"), 2)
-        .also { if (it == 0L) throw IOException("the picture filter did not load") }
+    private val handle: Long = load(file)
 
     /** The classifier's probability that [bitmap] is not safe, 0..1. */
     fun unsafe(bitmap: Bitmap): Float {
@@ -49,5 +48,17 @@ internal class NsfwFilter(file: File) : Closeable {
 
         /** At or above this, a picture is held back. Falconsai's own cut-off is 0.5. */
         const val THRESHOLD = 0.4f
+
+        /**
+         * Asks for the library first: a model on MNN has loaded it by now, but
+         * one on the NPU runs on Qualcomm's and never touched this one, and
+         * the first native call failed with the picture already drawn.
+         */
+        private fun load(file: File): Long {
+            if (!ImageGenNative.available) throw IOException("the picture filter's runtime is not here")
+            val handle = ImageGenNative.nativeLoad(file.absolutePath, arrayOf("image"), arrayOf("probs"), 2)
+            if (handle == 0L) throw IOException("the picture filter did not load")
+            return handle
+        }
     }
 }
