@@ -42,6 +42,20 @@ class ThemeSetupTest {
         val filled = setup.filled(theme)
         assertEquals(KeyShapeKind.NONE, filled.keyShape)
         assertEquals(KeyShapeKind.NONE, filled.variants.single().keyShape)
+        assertTrue(setup.dropsKeyFaces(theme))
+        assertFalse(ThemeSetup(KeyboardSettings()).dropsKeyFaces(theme))
+    }
+
+    @Test
+    fun `a rule sheet cannot bring the borders back`() {
+        val sheet = """{ "key": { "background": "#101010" }, "key[output=`a`]": { "background": "#FF0000" } }"""
+        val setup = ThemeSetup(KeyboardSettings(accessibility = AccessibilitySettings(keyBorders = false)))
+        val filled = setup.filled(theme.copy(ruleSheet = sheet))
+        assertNull(filled.ruleSheet)
+        assertEquals(KeyShapeKind.NONE, filled.keyShape)
+        val bare = theme.copy(keyShape = KeyShapeKind.NONE, ruleSheet = sheet, variants = emptyList())
+        assertEquals("a theme with no key shape goes as it is", bare, setup.filled(bare))
+        assertFalse(setup.dropsKeyFaces(bare))
     }
 
     @Test

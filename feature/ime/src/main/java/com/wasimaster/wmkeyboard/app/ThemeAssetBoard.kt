@@ -123,6 +123,7 @@ fun ThemeAssetBoard(
             sandbox = sandbox,
             miniature = true,
             onBoardPositioned = onBoard,
+            keepKeyBorders = true,
             // Laid out at the width on offer, then given no room at all and
             // drawn invisible: the keys still place and report, and nothing
             // on the screen above can be touched through it.

@@ -2,7 +2,9 @@ package com.wasimaster.wmkeyboard.core.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import kotlin.math.max
 import kotlin.math.min
 
@@ -10,6 +12,9 @@ import kotlin.math.min
 private const val BARE_LABEL_CONTRAST = 3f
 
 private const val SOLID_BLACK = 0xFF000000L
+
+/** How far a pressed key goes toward its label where the theme names no colour for it. */
+private const val PRESSED_BLEND = 0.25f
 
 /**
  * The theme with no key borders: every key at rest is its label on the board.
@@ -40,16 +45,26 @@ fun ThemeSpec.withBareKeys(): ThemeSpec {
     if (keyShape == KeyShapeKind.NONE) return this
     val bare = withoutKeyFaces()
     val labels = bare.bareLabels()
-    if (labels.key == bare.keyText && labels.modifierKey == (bare.modifierKeyText ?: bare.keyText)) return bare
+    val modifierInk = bare.modifierKeyText ?: bare.keyText
+    if (labels.key == bare.keyText && labels.modifierKey == modifierInk && labels.hint == bare.hintText) return bare
     return bare.copy(
         keyText = labels.key,
         modifierKeyText = labels.modifierKey,
         // These two fall back to the label colours, and sit on fills of their own.
-        chipText = bare.chipText ?: bare.modifierKeyText ?: bare.keyText,
+        chipText = bare.chipText ?: modifierInk,
         popupText = bare.popupText ?: bare.keyText,
         hintText = labels.hint,
+        // So does a pressed key, whose face the old labels were picked to read on.
+        pressedKeyBackground = bare.pressedKeyBackground ?: bare.derivedPressedKey(),
+        pressedKeyText = bare.pressedKeyText ?: bare.keyText,
+        pressedModifierKeyText = bare.pressedModifierKeyText ?: modifierInk,
+        pressedEnterKeyText = bare.pressedEnterKeyText ?: modifierInk,
     )
 }
+
+/** The pressed face the keyboard works out for a theme that names none. */
+private fun ThemeSpec.derivedPressedKey(): Long =
+    lerp(Color(keyBackground.toInt()), Color(keyText.toInt()), PRESSED_BLEND).toArgb().toLong() and 0xFFFFFFFFL
 
 /** Label colours for keys that sit on the bare board; see [bareLabels]. */
 data class BareLabels(val key: Long, val modifierKey: Long, val hint: Long?)

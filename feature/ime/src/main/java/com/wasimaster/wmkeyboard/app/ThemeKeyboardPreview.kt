@@ -159,6 +159,11 @@ fun ThemeKeyboardPreview(
      * whole keyboard that much smaller. The docked view ignores it.
      */
     previewScale: Float = 1f,
+    /**
+     * Draws the theme's keys as they are even while Key borders is off (#356),
+     * for a host that edits or measures them.
+     */
+    keepKeyBorders: Boolean = false,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -173,7 +178,7 @@ fun ThemeKeyboardPreview(
     // While picking, a drag across the letters is a finger finding a key, not
     // a word, so glide is off: every key that is let go of is the one picked.
     val picking = picker != null
-    val previewSettings = remember(settings, theme.id, picking) {
+    val previewSettings = remember(settings, theme.id, picking, keepKeyBorders) {
         settings.copy(
             keyboardThemeId = theme.id,
             autoTheme = settings.autoTheme.copy(enabled = false),
@@ -181,6 +186,7 @@ fun ThemeKeyboardPreview(
             floatingKeyboardLandscape = false,
             oneHandedMode = OneHandedMode.OFF,
             gestureTyping = settings.gestureTyping && !picking,
+            accessibility = if (keepKeyBorders) settings.accessibility.copy(keyBorders = true) else settings.accessibility,
         )
     }
     val form = remember(configuration.smallestScreenWidthDp) {

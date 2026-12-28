@@ -202,7 +202,7 @@
          every theme (#356). -->
     <string name="theme_key_borders_title">Key borders</string>
     <string name="theme_key_borders_subtitle">Every key has its own background, in all themes</string>
-    <string name="theme_key_borders_info">With this off, the keys have no background and no border, and only their labels show on the board. It works in every theme, the Default theme too. A key still lights up when you press it, and Ctrl and Alt still light up while they are on.\n\nA label that would be hard to read on the board gets another colour. Your themes do not change, so turn this on again and they look as before.\n\nThis setting is on by default.</string>
+    <string name="theme_key_borders_info">With this off, the keys have no background and no border, and only their labels show on the board. It works in every theme, the Default theme too. A key still lights up when you press it, and Ctrl and Alt still light up while they are on. A theme whose Key shape is None already stays as it is, with the background of any single key it gave one.\n\nA label that would be hard to read on the board gets another colour. Your themes do not change, so turn this on again and they look as before.\n\nThis setting is on by default.</string>
     <string name="theme_key_borders_off_body">Key borders is off, so the keyboard shows only the labels of this theme and none of its key backgrounds.</string>
     <!-- Shown when Key borders cannot be switched, because High contrast keys
          or Key outlines is on. Both are names of settings. -->
@@ -278,6 +278,7 @@
         <item quantity="one">%d icon</item>
         <item quantity="other">%d icons</item>
     </plurals>
+    <string name="theme_setup_borders_line">The keys without their backgrounds, because Key borders is off</string>
     <string name="theme_setup_shapes_line">Your key sound, text sizes and the shapes of the tools and popups, where you changed them</string>
     <string name="theme_setup_whole_action">Whole setup</string>
     <string name="theme_setup_theme_action">Theme only</string>

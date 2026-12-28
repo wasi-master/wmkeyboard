@@ -1910,6 +1910,7 @@ fun ThemesScreen(
     asking?.let { (theme, shownId, setup) ->
         ThemeSetupDialog(
             setup = setup,
+            theme = theme,
             onPick = { whole ->
                 asking = null
                 saveExport(theme, shownId, setup.takeIf { whole })
@@ -4147,6 +4148,7 @@ private fun ThemeEditorContent(
                         theme = look.watch { it },
                         sandbox = previewSandbox,
                         miniature = true,
+                        keepKeyBorders = true,
                         // The gallery card's miniature grows into this one. Both
                         // draw the same theme at two sizes, which is what
                         // [wmSharedBounds] is for — the keys scale rather than
@@ -4207,6 +4209,7 @@ private fun ThemeEditorContent(
                 sandbox = previewSandbox,
                 miniature = false,
                 onHide = { keyboardDocked = false },
+                keepKeyBorders = true,
             )
         }
     }

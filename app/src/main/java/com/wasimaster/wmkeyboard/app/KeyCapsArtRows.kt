@@ -146,6 +146,7 @@ private fun PictureKeysSheet(
                     sandbox = sandbox,
                     miniature = true,
                     picker = picker,
+                    keepKeyBorders = true,
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),

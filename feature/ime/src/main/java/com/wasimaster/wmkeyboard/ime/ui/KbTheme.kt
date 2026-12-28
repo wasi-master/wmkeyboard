@@ -174,6 +174,7 @@ import com.wasimaster.wmkeyboard.core.theme.keyLightingTargetOrNull
 import com.wasimaster.wmkeyboard.core.theme.resolveMaterial
 import com.wasimaster.wmkeyboard.core.theme.bareLabels
 import com.wasimaster.wmkeyboard.core.theme.withRuleSheet
+import com.wasimaster.wmkeyboard.core.theme.withPictureOnKeys
 import com.wasimaster.wmkeyboard.core.theme.withoutKeyFaces
 import com.wasimaster.wmkeyboard.core.theme.brush
 import com.wasimaster.wmkeyboard.core.theme.castsElevationShadow
@@ -1440,6 +1441,17 @@ internal fun borderedKbTheme(spec: ThemeSpec, settings: KeyboardSettings): KbThe
     )
 }
 
+/**
+ * This theme with a picture meant for its keys on the board instead, where Key
+ * borders being off leaves no keys to show it. Done before the rotating photo
+ * goes in, since only a photo on the board gets the tint that keeps labels
+ * readable on it.
+ */
+private fun ThemeSpec.withPictureOffBareKeys(settings: KeyboardSettings): ThemeSpec {
+    val bare = settings.accessibility.bareKeys && keyShape != KeyShapeKind.NONE
+    return if (bare && pictureOnKeys) withPictureOnKeys(false) else this
+}
+
 /** Resolves a stored [ThemeSpec] into a [KbTheme], deriving nullable fields. */
 private fun specKbTheme(spec: ThemeSpec, settings: KeyboardSettings): KbTheme {
     val board = colorOf(spec.boardBackground)
@@ -2152,7 +2164,7 @@ fun KeyboardThemeProvider(
             // nowhere of its own to keep an image.
             val shown =
                 if (settings.photoBackground.rotates(effectiveId, settings.keyboardThemeId)) {
-                    spec.withRotation(rotationStates[effectiveId], settings.photoBackground)
+                    spec.withPictureOffBareKeys(settings).withRotation(rotationStates[effectiveId], settings.photoBackground)
                 } else {
                     spec
                 }

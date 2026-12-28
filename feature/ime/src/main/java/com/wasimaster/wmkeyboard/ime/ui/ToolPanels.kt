@@ -194,6 +194,8 @@ private fun ToolPanelKey(
     // Pressed tint, since these keys sit outside the main grid's press
     // machinery — without it a held numpad digit gives no sign it landed.
     var pressed by remember { mutableStateOf(false) }
+    // Off the bare board and on the pressed face while it is down.
+    val ink = if (pressed) kb.pressedModifierKeyText ?: kb.modifierKeyText else kb.modifierKeyLabel
     Box(
         modifier = modifier
             .clip(shape)
@@ -230,10 +232,10 @@ private fun ToolPanelKey(
         ) {
             if (icon != null) {
                 Icon(icon, contentDescription = if (label == null) description else null,
-                    modifier = Modifier.size(22.dp), tint = kb.modifierKeyLabel)
+                    modifier = Modifier.size(22.dp), tint = ink)
             }
             if (label != null) {
-                Text(label, color = kb.modifierKeyLabel, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text(label, color = ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
         }
     }

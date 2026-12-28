@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
@@ -154,9 +155,10 @@ internal object ThemeSetups {
         file?.takeIf { it.isFile }?.let { runCatching { it.readBytes() }.getOrNull() }
 }
 
-/** What [setup] would put in the file, a line a thing: the fonts by name, then the icons, then the rest. */
+/** What [setup] would put in [theme]'s file, a line a thing: the fonts by name, then the icons, then the rest. */
 @Composable
-internal fun themeSetupSummary(setup: ThemeSetup): String {
+internal fun themeSetupSummary(setup: ThemeSetup, theme: ThemeSpec): String {
+    val dropsKeyFaces = remember(setup, theme) { setup.dropsKeyFaces(theme) }
     val lines = buildList {
         for (font in setup.fonts.values.distinctBy { it.name }) {
             add(
@@ -171,6 +173,7 @@ internal fun themeSetupSummary(setup: ThemeSetup): String {
                 pluralStringResource(R.plurals.theme_setup_icons_line, setup.icons.size, setup.icons.size),
             )
         }
+        if (dropsKeyFaces) add(stringResource(R.string.theme_setup_borders_line))
         add(stringResource(R.string.theme_setup_shapes_line))
     }
     return lines.joinToString("\n") { "\u2022 $it" }
@@ -178,7 +181,12 @@ internal fun themeSetupSummary(setup: ThemeSetup): String {
 
 /** Asks, before the theme in use is exported, whether the rest of the keyboard's look goes too. */
 @Composable
-internal fun ThemeSetupDialog(setup: ThemeSetup, onPick: (whole: Boolean) -> Unit, onDismiss: () -> Unit) {
+internal fun ThemeSetupDialog(
+    setup: ThemeSetup,
+    theme: ThemeSpec,
+    onPick: (whole: Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.theme_setup_title)) },
@@ -188,7 +196,7 @@ internal fun ThemeSetupDialog(setup: ThemeSetup, onPick: (whole: Boolean) -> Uni
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             ) {
                 Text(stringResource(R.string.theme_setup_body))
-                Text(themeSetupSummary(setup), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(themeSetupSummary(setup, theme), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         confirmButton = {

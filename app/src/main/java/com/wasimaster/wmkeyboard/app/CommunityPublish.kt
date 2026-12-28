@@ -112,7 +112,7 @@ internal fun PublishThemeDialog(theme: ThemeSpec, settings: KeyboardSettings, on
                 }
                 if (whole) {
                     Text(
-                        themeSetupSummary(found) + "\n\n" + stringResource(R.string.theme_setup_publish_note),
+                        themeSetupSummary(found, spec) + "\n\n" + stringResource(R.string.theme_setup_publish_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

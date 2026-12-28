@@ -427,7 +427,7 @@ private fun Keypad(act: (ClockAction) -> Unit, modifier: Modifier = Modifier) {
             .width(PAD_WIDTH)
             .heightIn(max = KEYPAD_MAX),
     ) {
-        Text("00", color = kb.keyText, style = digits(17.sp, FontWeight.Normal))
+        Text("00", color = kb.keyLabel, style = digits(17.sp, FontWeight.Normal))
     }
 }
 

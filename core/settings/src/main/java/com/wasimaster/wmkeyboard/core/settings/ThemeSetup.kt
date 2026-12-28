@@ -4,8 +4,11 @@ import com.wasimaster.wmkeyboard.core.fonts.FontFile
 import com.wasimaster.wmkeyboard.core.fonts.FontImportResult
 import com.wasimaster.wmkeyboard.core.fonts.FontStore
 import com.wasimaster.wmkeyboard.core.theme.ASSET_KEY_ICON_PREFIX
+import com.wasimaster.wmkeyboard.core.theme.KeyShapeKind
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
+import com.wasimaster.wmkeyboard.core.theme.selfAndVariants
 import com.wasimaster.wmkeyboard.core.theme.withBareKeys
+import com.wasimaster.wmkeyboard.core.theme.withRuleSheet
 import java.io.InputStream
 import kotlin.io.encoding.Base64
 
@@ -40,6 +43,9 @@ class ThemeSetup(
 
     /** Whether the file would hold anything the theme alone does not. */
     fun addsTo(theme: ThemeSpec): Boolean = icons.isNotEmpty() || fonts.isNotEmpty() || filled(theme) != theme
+
+    /** Whether Key borders being off takes the keys' backgrounds out of the file, in any look of [theme]. */
+    fun dropsKeyFaces(theme: ThemeSpec): Boolean = theme.selfAndVariants().any { it.withBordersOf(settings) !== it }
 
     /**
      * [packed], a theme out of `withEmbeddedImages`, with the icons and font
@@ -109,9 +115,16 @@ private fun ThemeSpec.withShapesOf(settings: KeyboardSettings): ThemeSpec {
     )
 }
 
-/** The keys as the board draws them while Key borders is off. */
-private fun ThemeSpec.withBordersOf(settings: KeyboardSettings): ThemeSpec =
-    if (settings.accessibility.bareKeys) withBareKeys() else this
+/**
+ * The keys as the board draws them while Key borders is off. The theme's own
+ * rule sheet is written into it first: it can give the keys a shape and colours
+ * of its own, and laid over the bare theme later it would bring them back.
+ */
+private fun ThemeSpec.withBordersOf(settings: KeyboardSettings): ThemeSpec {
+    if (!settings.accessibility.bareKeys) return this
+    val drawn = withRuleSheet()
+    return if (drawn.keyShape == KeyShapeKind.NONE) this else drawn.withBareKeys().copy(ruleSheet = null)
+}
 
 /**
  * The type and spacing. The keyboard's own height and its side margins stay

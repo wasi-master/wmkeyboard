@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Every theme without key borders (#356): what goes, and which label colours are left readable. */
@@ -72,6 +73,22 @@ class KeyBordersTest {
         assertEquals(white, bare.modifierKeyText)
         assertEquals(black, bare.chipText)
         assertEquals(black, bare.popupText)
+    }
+
+    @Test
+    fun `a pressed key keeps the face and the label it had`() {
+        val bare = inkOnCream.withBareKeys()
+        assertEquals(black, bare.pressedKeyText)
+        assertEquals(black, bare.pressedModifierKeyText)
+        assertEquals(black, bare.pressedEnterKeyText)
+        // Between the cream and the black, not between the cream and the new white.
+        assertTrue((bare.pressedKeyBackground!! and 0xFFL) < (cream and 0xFFL))
+        assertEquals(cream, inkOnCream.copy(pressedKeyBackground = cream).withBareKeys().pressedKeyBackground)
+    }
+
+    @Test
+    fun `a hint that does not read goes even when the labels stay`() {
+        assertNull(dark.copy(hintText = 0xFF101010L).withBareKeys().hintText)
     }
 
     @Test
