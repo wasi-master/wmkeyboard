@@ -65,20 +65,27 @@ internal object AppLanguage {
     /**
      * Switches the app to [tag], or back to the phone's language for null.
      *
-     * On Android 13+ the system recreates the screen by itself. Below that the
-     * activity is recreated here, once a Play build has fetched the language's
-     * resources; other builds carry every language they list already.
+     * The language's resources are fetched first where the build does not carry
+     * them. On Android 13+ the system then recreates the screen by itself, and
+     * below that the activity is recreated here.
+     *
+     * Picking the language already chosen is how a download that failed is
+     * tried again. The system sees no change in that, so the screen is
+     * recreated here on every version (#1936).
      */
     fun select(context: Context, tag: String?) {
         val activity = context.findActivity()
+        val again = selected(context) == tag
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val apply = {
                 context.getSystemService(LocaleManager::class.java)?.applicationLocales =
                     if (tag == null) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
+                if (again && activity != null && !activity.isFinishing && !activity.isDestroyed) activity.recreate()
             }
-            // The standard GitHub build fetches the language's pack first, so
-            // the screen the system recreates is already in it.
-            if (activity != null && LanguagePackDownloads.active) fetchAppLanguage(activity, tag) { apply() } else apply()
+            // Before the switch, so the screen the system recreates is already
+            // in the language: it does so once, at the switch, and a language
+            // that landed after that left the screen in English.
+            if (activity != null) fetchAppLanguage(activity, tag) { apply() } else apply()
             return
         }
         prefs(context).edit().apply {

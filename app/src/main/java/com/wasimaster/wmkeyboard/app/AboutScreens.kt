@@ -1965,7 +1965,8 @@ private fun AppLanguageSetting() {
                     ?.let { ChoiceDetail(description = it) }
             }
         },
-        onChange = { tag -> if (tag != selected) AppLanguage.select(context, tag.ifEmpty { null }) },
+        // The chosen one again too: that retries a language that did not download.
+        onChange = { tag -> AppLanguage.select(context, tag.ifEmpty { null }) },
     )
 }
 

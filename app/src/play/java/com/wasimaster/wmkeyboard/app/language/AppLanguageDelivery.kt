@@ -1,7 +1,6 @@
 package com.wasimaster.wmkeyboard.app.language
 
 import android.app.Activity
-import android.os.Build
 import android.widget.Toast
 import com.google.android.play.core.splitcompat.SplitCompat
 import com.google.android.play.core.splitinstall.SplitInstallException
@@ -9,6 +8,8 @@ import com.google.android.play.core.splitinstall.SplitInstallManagerFactory
 import com.google.android.play.core.splitinstall.SplitInstallRequest
 import com.google.android.play.core.splitinstall.SplitInstallStateUpdatedListener
 import com.google.android.play.core.splitinstall.model.SplitInstallSessionStatus
+import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.app.canonicalLocaleTag
 import com.wasimaster.wmkeyboard.core.util.safeString
 import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.debug.DebugLog
@@ -18,10 +19,13 @@ import java.util.Locale
 
 /**
  * Play delivers interface languages as splits, and installs only the ones the
- * phone is set to. Android 13 and up fetch a missing one themselves when the
- * app language changes. Below that the app has to ask, which is what this file
+ * phone is set to. A missing one has to be asked for, which is what this file
  * does, and each settings screen has to be told about a split that arrived
  * after the process started. The non-Play version is in `src/noplay/java`.
+ *
+ * On Android 13 and up Play also fetches one by itself when the app language
+ * changes, but only after the change: the system has recreated the screen by
+ * then, and it stayed in English until the language was changed once more (#1936).
  */
 fun appLanguageSplitCompat(activity: Activity) {
     SplitCompat.installActivity(activity)
@@ -31,19 +35,21 @@ fun appLanguageSplitCompat(activity: Activity) {
  * Makes sure the resources for [tag] are on the phone, then runs [onReady].
  *
  * It runs [onReady] on failure too: the app then shows English, which every
- * string has, and the choice stays stored, so the next start tries again.
+ * string has, and picking the language again tries again.
  */
 fun fetchAppLanguage(activity: Activity, tag: String?, onReady: () -> Unit) {
-    if (tag == null || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    // English is in the app itself, with no split to fetch.
+    if (tag == null || languageOf(tag) == "en") {
         onReady()
         return
     }
     val locale = Locale.forLanguageTag(tag)
     val manager = SplitInstallManagerFactory.create(activity)
-    if (locale.language in manager.installedLanguages) {
+    if (manager.installedLanguages.any { languageOf(it) == languageOf(tag) }) {
         onReady()
         return
     }
+    Toast.makeText(activity, R.string.app_language_pack_downloading, Toast.LENGTH_SHORT).show()
     var finished = false
     lateinit var listener: SplitInstallStateUpdatedListener
     val finish = {
@@ -63,7 +69,7 @@ fun fetchAppLanguage(activity: Activity, tag: String?, onReady: () -> Unit) {
         finish()
     }
     listener = SplitInstallStateUpdatedListener { state ->
-        if (locale.language !in state.languages()) return@SplitInstallStateUpdatedListener
+        if (state.languages().none { languageOf(it) == languageOf(tag) }) return@SplitInstallStateUpdatedListener
         when (state.status()) {
             SplitInstallSessionStatus.INSTALLED,
             SplitInstallSessionStatus.CANCELED,
@@ -83,6 +89,9 @@ fun fetchAppLanguage(activity: Activity, tag: String?, onReady: () -> Unit) {
     manager.startInstall(SplitInstallRequest.newBuilder().addLanguage(locale).build())
         .addOnFailureListener { e -> refused((e as? SplitInstallException)?.errorCode ?: ModuleFailure.PLAY_INTERNAL_ERROR) }
 }
+
+/** The language alone, in one spelling: Play and Java each still say `iw` for `he` somewhere. */
+private fun languageOf(tag: String): String = canonicalLocaleTag(tag).substringBefore('-')
 
 /** Any code: the session's own updates say what the user chose. */
 private const val CONFIRM_LANGUAGE = 4531
