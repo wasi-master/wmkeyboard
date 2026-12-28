@@ -2177,11 +2177,16 @@ open class WMKeyboardService : InputMethodService() {
      * Points the engine at the context model for the language being typed:
      * the downloaded `dict/<lang>/context.wmlm` when the setting is on and the
      * file is here, none otherwise. Cheap when nothing changed.
+     *
+     * The language is the engine's, not the state's: a field that opens on
+     * the app's remembered layout binds the engine before the state follows,
+     * and read off the state its model was the last app's, so English words
+     * led a German strip until the next switch by hand (#1999).
      */
     private fun refreshContextModel() {
         val engine = suggestionEngine ?: return
         val settings = _uiState.value.settings
-        val primary = _uiState.value.language.id
+        val primary = engine.primaryLanguageId
         // Hinglish under "Also suggest from" on an English layout (#1292):
         // its model was trained on both, so it reads the mixed sentence, as
         // whichever of the two its words are in, in place of English's own
@@ -7245,13 +7250,17 @@ open class WMKeyboardService : InputMethodService() {
                 meaningSearch.configure(settings.semanticSearch, userUnlocked)
                 // Keyed off the mode actually being typed, so a field-forced
                 // mode gets its own proximity grid and word lists rather than
-                // the saved mode's.
-                bindEngineToLayout(activeSpec, settings, onlyIfChanged = true)
+                // the saved mode's. Asked again rather than reusing
+                // [activeSpec]: the reads above suspend, and a field that
+                // opened in another app meanwhile has moved the layout, which
+                // the old answer would put back to the last app's language (#1999).
+                val boundSpec = activeLayoutSpec(settings)
+                bindEngineToLayout(boundSpec, settings, onlyIfChanged = true)
                 suggestionEngine?.fieldDetectionShift = fieldDetectionShift(settings)
-                syncPhoneticAutoEnglish(settings, activeSpec)
-                syncPhoneticFixedStrip(settings, activeSpec)
+                syncPhoneticAutoEnglish(settings, boundSpec)
+                syncPhoneticFixedStrip(settings, boundSpec)
                 syncPhoneticCandidateLists(settings)
-                syncLegacyOutput(settings, activeSpec)
+                syncLegacyOutput(settings, boundSpec)
                 if (settings.suggestionStrip.neuralPhoneticLangs.isEmpty()) indicXlit?.release()
                 // Now that the engine has them, from [bindEngineToLayout].
                 if (listsChanged) glideWordsVersion.incrementAndGet()
@@ -7766,7 +7775,7 @@ open class WMKeyboardService : InputMethodService() {
                 compoundLexiconFor = ::loadCompoundLexicon
                 importedHolds = { word -> importedLists.values.any { it.contains(word) } }
                 customDictionary = primaryWordLists(lang.id, customTries)
-                curatedLists = curatedListLanguages()
+                curatedLists = curatedListLanguages(lang)
                 refreshWordChecker(this, lang.id)
                 ngramPack = loadNgramPack(lang.id)
                 val secondaryIds = _uiState.value.settings.secondaryLanguages[lang.id].orEmpty()
@@ -27835,7 +27844,7 @@ open class WMKeyboardService : InputMethodService() {
         // Imported word lists are per language, so the active one follows the
         // mode: a French list never reaches English.
         engine.customDictionary = primaryWordLists(lang.id, customDictionaries)
-        engine.curatedLists = curatedListLanguages()
+        engine.curatedLists = curatedListLanguages(lang)
         refreshWordChecker(engine, lang.id)
         engine.ngramPack = loadNgramPack(lang.id)
         refreshContextModel()
@@ -78518,9 +78527,8 @@ open class WMKeyboardService : InputMethodService() {
      * what is on disk, so a list swapped on the dictionary screen is read
      * right at the next bind.
      */
-    private fun curatedListLanguages(): Set<String> {
+    private fun curatedListLanguages(lang: LanguageDef): Set<String> {
         val state = _uiState.value
-        val lang = state.language
         fun downloaded(id: String) =
             userUnlocked && DictionaryCatalog.isCurated(DictionaryStore.sourceEntryId(filesDir, id))
         val english = !userUnlocked || !DictionaryStore.isDownloaded(filesDir, "en") || downloaded("en")
@@ -78633,7 +78641,7 @@ open class WMKeyboardService : InputMethodService() {
             engine.bengaliIndex = buildBengaliIndex()
             val lang = _uiState.value.language
             engine.customDictionary = primaryWordLists(lang.id, customDictionaries)
-            engine.curatedLists = curatedListLanguages()
+            engine.curatedLists = curatedListLanguages(lang)
             engine.ngramPack = loadNgramPack(lang.id)
             refreshContextModel()
             refreshPunctuationModel()
