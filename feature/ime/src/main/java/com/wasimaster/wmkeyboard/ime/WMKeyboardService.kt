@@ -8547,6 +8547,7 @@ open class WMKeyboardService : InputMethodService() {
                 LocalMediaSearches provides mediaSearches.callbacks,
                 com.wasimaster.wmkeyboard.ime.ui.LocalPopText provides popText,
             ) {
+                compositionWatch.Answer()
                 ScrollFrameRateVote { ServiceKeyboardContent() }
             }
         }
@@ -8587,6 +8588,28 @@ open class WMKeyboardService : InputMethodService() {
                 ),
             )
         }
+    }
+
+    /** Whether the keyboard on screen still draws; see [CompositionWatch]. */
+    private val compositionWatch = CompositionWatch(view = { inputRootView }, onStuck = ::redrawStuckKeyboard)
+
+    /**
+     * The keyboard stayed on its first frame (#2009). With its lifecycle down
+     * it is only paused, and resuming it is enough. Otherwise its recomposer
+     * is gone, and the view is made again on a new one, as it is made again
+     * for a turned screen.
+     */
+    private fun redrawStuckKeyboard(recomposer: String) {
+        val stuck = inputRootView ?: return
+        val lifecycle = lifecycleOwner.lifecycle.currentState
+        DebugLog.w("window", "the keyboard stayed on its first frame (lifecycle $lifecycle, recomposer $recomposer)")
+        if (!lifecycle.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) {
+            lifecycleOwner.onResume()
+        } else {
+            CompositionWatch.forgetRecomposer(stuck)
+            setInputView(onCreateInputView())
+        }
+        compositionWatch.lookLater()
     }
 
     /**
@@ -14514,6 +14537,7 @@ open class WMKeyboardService : InputMethodService() {
         onScreenAgain()
         onKeyguardGone()
         lifecycleOwner.onResume()
+        compositionWatch.shown()
         jankMonitor.start(window.window)
         // The board's own frames are one of the load readings.
         if (_uiState.value.settings.powerSaving.adaptToLoad) loadGovernor.attach(window.window)
@@ -14558,6 +14582,7 @@ open class WMKeyboardService : InputMethodService() {
         statusTick?.cancel()
         keyguardWatchJob?.cancel()
         forcedShowUp = false
+        compositionWatch.hidden()
         lifecycleOwner.onStop()
         jankMonitor.stop()
         loadGovernor.detach()
