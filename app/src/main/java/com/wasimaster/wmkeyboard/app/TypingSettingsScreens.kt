@@ -1402,6 +1402,15 @@ internal fun TypingSuggestionsSettings(
                 },
             ) { scope.launch { repository.setNextWordAmount(it) } }
         }
+        item(visible = suggestionsOn && nextWords != NextWordSuggestions.OFF, level = SettingLevel.ADVANCED) {
+            ToggleSetting(
+                R.string.typing_app_next_words_title,
+                stringResource(R.string.typing_app_next_words_subtitle),
+                settings.watch { it.suggestionStrip.nextWordsByApp },
+                info = stringResource(R.string.typing_app_next_words_info),
+                default = SettingsDefaults.suggestionStrip.nextWordsByApp,
+            ) { scope.launch { repository.setNextWordsByApp(it) } }
+        }
         item(
             visible = suggestionsOn && (punctuationOn || nextWords == NextWordSuggestions.WORDS_AND_PUNCTUATION),
             level = SettingLevel.ADVANCED,

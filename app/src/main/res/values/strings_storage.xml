@@ -291,6 +291,7 @@
     <string name="storage_file_learned_corrections_label">Fixes you taught autocorrect</string>
     <string name="storage_file_tap_offsets_label">Where your finger lands when tapping</string>
     <string name="storage_file_app_language_mix_label">Which language you write in each app</string>
+    <string name="storage_file_app_next_words_label">Which words follow each other in each app</string>
     <string name="storage_file_typed_emails_label">Email addresses you typed</string>
     <string name="storage_file_typed_numbers_label">Numbers you typed</string>
     <string name="storage_file_phonetic_script_choices_label">Words you switched between English and Bengali or Hindi</string>

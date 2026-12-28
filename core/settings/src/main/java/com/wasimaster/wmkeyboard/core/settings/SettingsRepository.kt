@@ -6216,6 +6216,9 @@ const val TAP_MODEL_FILE = "learning/tap_offsets.json"
 /** Which language the user writes in each app (see `AppLanguageMix` in :core:prediction). */
 const val APP_LANGUAGE_MIX_FILE = "learning/app_language_mix.json"
 
+/** Which word follows which in each app (see `AppNextWords` in :core:prediction). */
+const val APP_NEXT_WORDS_FILE = "learning/app_next_words.json"
+
 /** Which script the user overruled a phonetic spelling into (see `PhoneticScriptChoices` in :core:prediction). */
 const val PHONETIC_SCRIPT_CHOICES_FILE = "learning/phonetic_script_choices.json"
 
@@ -6290,6 +6293,7 @@ val LEARNED_DATA_FILES = listOf(
     LEARNED_CORRECTIONS_FILE,
     TAP_MODEL_FILE,
     APP_LANGUAGE_MIX_FILE,
+    APP_NEXT_WORDS_FILE,
     TYPED_EMAILS_FILE,
     TYPED_NUMBERS_FILE,
     PHONETIC_SCRIPT_CHOICES_FILE,
@@ -13817,6 +13821,12 @@ data class SuggestionStripSettings(
      */
     val snippetsInNumberFields: Boolean = true,
     /**
+     * Count which word follows which in each app apart, and offer an app's own
+     * next words first there (#1961, `AppNextWords`). Off by default: it keeps
+     * word pairs beside the names of the apps they were typed in.
+     */
+    val nextWordsByApp: Boolean = false,
+    /**
      * Show the system's smart replies ("On my way!") beside the word
      * candidates. They arrive down the same inline-suggestions API as
      * password-manager chips but from Android System Intelligence rather than
@@ -18507,6 +18517,8 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.suggestionStrip.backspaceUndoesSnippet,
             snippetsInNumberFields = KeypadSnippetPrefs.offered(p)
                 ?: defaults.suggestionStrip.snippetsInNumberFields,
+            nextWordsByApp = AppNextWordPrefs.kept(p)
+                ?: defaults.suggestionStrip.nextWordsByApp,
             systemSmartReplies = p[SYSTEM_SMART_REPLIES]
                 ?: defaults.suggestionStrip.systemSmartReplies,
             registerPriors = p[REGISTER_PRIORS]
@@ -27564,6 +27576,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSnippetsInNumberFields(value: Boolean) =
         editPrefs { KeypadSnippetPrefs.setOffered(it, value) }
+
+    suspend fun setNextWordsByApp(value: Boolean) =
+        editPrefs { AppNextWordPrefs.setKept(it, value) }
 
     suspend fun setSystemSmartReplies(value: Boolean) =
         editPrefs { it[SYSTEM_SMART_REPLIES] = value }

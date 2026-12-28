@@ -2529,3 +2529,4 @@ s tool/NUMPAD tooldetail_numpad_shuffle_title
 s tool/TRANSLATE tooldetail_translate_two_rows_title
 s typing/chips typing_smart_date_words_title
 s expander expander_number_fields_title
+s typing/suggestions typing_app_next_words_title

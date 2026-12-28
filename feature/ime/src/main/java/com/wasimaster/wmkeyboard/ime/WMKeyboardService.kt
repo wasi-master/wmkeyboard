@@ -261,6 +261,7 @@ import android.provider.CalendarContract
 import android.provider.ContactsContract
 import com.wasimaster.wmkeyboard.core.prediction.Apostrophes
 import com.wasimaster.wmkeyboard.core.prediction.AppLanguageMix
+import com.wasimaster.wmkeyboard.core.prediction.AppNextWords
 import com.wasimaster.wmkeyboard.core.prediction.TypedEmails
 import com.wasimaster.wmkeyboard.core.prediction.TypedNumbers
 import com.wasimaster.wmkeyboard.core.prediction.KlingonNumbers
@@ -567,6 +568,7 @@ import com.wasimaster.wmkeyboard.core.prediction.GlideSandboxLadder
 import com.wasimaster.wmkeyboard.core.prediction.GlideCheckup
 import com.wasimaster.wmkeyboard.core.prediction.GlideSandboxPolicy
 import com.wasimaster.wmkeyboard.core.settings.APP_LANGUAGE_MIX_FILE
+import com.wasimaster.wmkeyboard.core.settings.APP_NEXT_WORDS_FILE
 import com.wasimaster.wmkeyboard.core.settings.TYPED_EMAILS_FILE
 import com.wasimaster.wmkeyboard.core.settings.TYPED_NUMBERS_FILE
 import com.wasimaster.wmkeyboard.core.settings.TypingStatsOwner
@@ -1304,6 +1306,7 @@ open class WMKeyboardService : InputMethodService() {
         tapOffsets.save()
         correctionMemory.save()
         appLanguageMix.save()
+        appNextWords.save()
         typedEmails.save()
         typedNumbers.save()
         scriptChoices.save()
@@ -1619,6 +1622,9 @@ open class WMKeyboardService : InputMethodService() {
      * until unlock, like every learning store.
      */
     private var appLanguageMix = AppLanguageMix(null)
+
+    /** Which word follows which in each app, when the user asked for it (#1961). */
+    private var appNextWords = AppNextWords(null)
 
     /** Addresses typed into email fields, when the user asked for them (#475). */
     private var typedEmails = TypedEmails(null)
@@ -2441,6 +2447,9 @@ open class WMKeyboardService : InputMethodService() {
      * when off. Called on every settings emission and every field entry.
      */
     private fun pushRegister(settings: KeyboardSettings) {
+        // The app's own next words (#1961) follow the app the same way.
+        val app = currentPackage?.takeIf { settings.suggestionStrip.nextWordsByApp }
+        suggestionEngine?.appNextWords = app?.let { pkg -> { previous: String -> appNextWords.after(pkg, previous) } }
         suggestionEngine?.register = if (settings.suggestionStrip.registerPriors) {
             FieldRegister.resolve(currentPackage, _uiState.value.fieldKind)
         } else {
@@ -7463,6 +7472,7 @@ open class WMKeyboardService : InputMethodService() {
         CjkLearning.store = CjkUserHistory(store("learning/cjk_history.json"))
         languageMixConfidence = LanguageMixConfidence(store("learning/language_mix.json"))
         appLanguageMix = AppLanguageMix(store(APP_LANGUAGE_MIX_FILE))
+        appNextWords = AppNextWords(store(APP_NEXT_WORDS_FILE))
         typedEmails = TypedEmails(store(TYPED_EMAILS_FILE))
         typedNumbers = TypedNumbers(store(TYPED_NUMBERS_FILE))
         scriptChoices = PhoneticScriptChoices(store(PHONETIC_SCRIPT_CHOICES_FILE))
@@ -8387,6 +8397,7 @@ open class WMKeyboardService : InputMethodService() {
                 emojiUsage.reload()
                 languageMixConfidence.reload()
                 appLanguageMix.reload()
+                appNextWords.reload()
                 typedEmails.reload()
                 typedNumbers.reload()
                 scriptChoices.reload()
@@ -34259,6 +34270,7 @@ open class WMKeyboardService : InputMethodService() {
             // landed in is real context.
             val byHand = added != null && WordKey.of(cleaned) == added
             val known = !blacklisted && isKnownWord(cleaned)
+            if (known && previousKnown) noteAppNextWord(previous, cleaned, state)
             if (!blacklisted && !unspelled && (caseTrusted || choseSpelling(cleaned, typed, origin))) {
                 noteSpelling(previous, cleaned)
             }
@@ -34322,6 +34334,15 @@ open class WMKeyboardService : InputMethodService() {
         previousWord = lastLearned
         pushSentenceContext()
         if (!learningBuffer.isEmpty()) saveLearningBufferSoon()
+    }
+
+    /**
+     * Counts [word] after [previous] for the app in front (#1961). Only while
+     * the user asked for that, and only where learning is allowed at all.
+     */
+    private fun noteAppNextWord(previous: String?, word: String, state: KeyboardUiState) {
+        if (previous == null || !state.settings.suggestionStrip.nextWordsByApp) return
+        currentPackage?.let { appNextWords.record(it, previous, word) }
     }
 
     /**
@@ -73193,6 +73214,7 @@ open class WMKeyboardService : InputMethodService() {
         vibrate()
         userLexicon.forget(trimmed)
         forgetSpellings(trimmed)
+        appNextWords.forget(trimmed)
         pendingLearn.forget(trimmed)
         // Including the copy still waiting to settle: every committed word
         // waits there now, so without this the next flush writes back the word

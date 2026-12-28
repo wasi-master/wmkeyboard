@@ -395,6 +395,9 @@
     <string name="typing_next_word_amount_title">How many next words</string>
     <string name="typing_next_word_amount_subtitle">How eagerly the strip guesses the next word</string>
     <string name="typing_next_word_amount_info">Fewer guesses only from what you have typed before, your contacts and the context model, so the strip stays quiet until it has learned your phrases. Normal adds the word pairs downloaded for the language and the built-in English pairs. More also keeps those guesses on the strip once you start typing the next word, so a likely word stays one press away after its first letter.</string>
+    <string name="typing_app_next_words_title">Next words for each app</string>
+    <string name="typing_app_next_words_subtitle">Put the words you usually type next in this app first</string>
+    <string name="typing_app_next_words_info">The keyboard counts which word you type after which, separately for each app. Once you have typed two words one after the other twice in an app, the second is offered first after the first in that app. So \"good\" can lead to \"game\" in a game and to \"morning\" in your email.\n\nThis setting is off by default because it saves word pairs next to the names of the apps you typed them in. They stay on this phone. Nothing is counted in a password field, in incognito mode or while Learn from typing is off. You can delete the file under Storage.</string>
     <string name="typing_next_word_amount_fewer">Fewer</string>
     <string name="typing_next_word_amount_fewer_desc">Only words you have typed after this one before, contacts and the context model</string>
     <string name="typing_next_word_amount_normal">Normal</string>

@@ -400,6 +400,14 @@ class SuggestionEngine(
     var contextWords: Set<String> = emptySet()
 
     /**
+     * What usually comes after a word in the app being typed in, best first
+     * ([AppNextWords]), or null while the user keeps no such count. These go in
+     * front of every other next word; the filters after them still apply.
+     */
+    @Volatile
+    var appNextWords: ((previous: String) -> List<String>)? = null
+
+    /**
      * Optional reordering model over the ranked top candidates; see
      * [CandidateReranker]. Applied only when the caller passes
      * `allowRerank = true` — the synchronous main-thread call sites never do.
@@ -7878,7 +7886,9 @@ class SuggestionEngine(
     ): List<String> {
         val reach = nextWordReach
         if (reach == NextWordReach.OFF) return emptyList()
-        val ordered = followerOrder(previousWord, previousWord2, previousWord3, limit, personal = reach.personalOnly)
+        val ordered = LinkedHashSet<String>()
+        if (previousWord != null) appNextWords?.let { ordered.addAll(it(previousWord)) }
+        ordered.addAll(followerOrder(previousWord, previousWord2, previousWord3, limit, personal = reach.personalOnly))
         // What follows the last word in its other Vietnamese tone style.
         previousWord?.lowered()?.let(::toneTwin)?.let { twin ->
             ordered.addAll(followerOrder(twin, previousWord2, previousWord3, limit, personal = reach.personalOnly))
