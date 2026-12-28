@@ -105,15 +105,27 @@ object GestureEvalBaseline {
      * decoder. Every language gave up ground here, and Bengali most: .7925 ->
      * .6650. Nobody has real Bengali strokes to say whether that one is the same
      * trade, so it is the number to watch.
+     *
+     * 2026-12-28, re-measured after the word list changed, not the decoder:
+     * 4648e0183b added 112 newer names (whatsapp, github, chatgpt) at counts of
+     * 700 to 1700, and the corpus draws by frequency, so it now draws other
+     * words (17080 -> 17192). Overall .8995 -> .8920, sloppy .8280 -> .8100,
+     * light up .9200 -> .9240. With the old list the same decoder measured
+     * unchanged to the fourth decimal in all four subjects. The names take
+     * next to nothing from other words: the same 20,000 swipes of the old
+     * words over ten seeds, read with and without them, lost 3 to a new name
+     * (blog to vlog, alpha to apps, members to memes). Seed alone moves
+     * sloppy between .808 and .850. The Cyrillic control respells this list,
+     * so its floors were re-measured with it.
      */
     val ENGLISH = Floors(
-        top1 = 0.8845,
-        top3 = 0.9725,
-        mrr = 0.9293,
-        clean = 0.9480,
-        light = 0.9160,
-        typical = 0.8480,
-        sloppy = 0.8260,
+        top1 = 0.8920,
+        top3 = 0.9740,
+        mrr = 0.9344,
+        clean = 0.9440,
+        light = 0.9240,
+        typical = 0.8900,
+        sloppy = 0.8100,
     )
 
     /**
@@ -164,13 +176,13 @@ object GestureEvalBaseline {
      * arrangements.
      */
     val CYRILLIC = Floors(
-        top1 = 0.9055,
-        top3 = 0.9825,
-        mrr = 0.9440,
+        top1 = 0.9105,
+        top3 = 0.9785,
+        mrr = 0.9453,
         clean = 0.9620,
-        light = 0.9280,
+        light = 0.9560,
         typical = 0.8960,
-        sloppy = 0.8360,
+        sloppy = 0.8280,
     )
 
     /**
