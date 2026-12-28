@@ -109,6 +109,8 @@ internal fun KeySoundGroup(
     // rows read their own values below.
     val soundStyle = settings.watch { it.sound.style }
     val soundOn = settings.watch { it.sound.enabled }
+    val onHeadphones = soundOn && settings.watch { it.sound.output != KeySoundOutput.SPEAKER }
+    val headphoneVolumeOn = settings.watch { it.sound.headphoneVolumeOn }
     val severalLayouts = settings.watch { it.enabledLayoutIds.size > 1 }
     // The previews on this screen play on the slider being picked here, not
     // on whatever the keyboard last used.
@@ -184,6 +186,30 @@ internal fun KeySoundGroup(
             ) {
                 scope.launch { repository.setKeySoundVolume(it) }
             }
+        }
+        // A volume of its own for the ears (#1975).
+        item(visible = onHeadphones) {
+            ToggleSetting(
+                R.string.hardware_sound_headphone_volume_on_title,
+                stringResource(R.string.hardware_sound_headphone_volume_on_subtitle),
+                headphoneVolumeOn,
+                default = SettingsDefaults.sound.headphoneVolumeOn,
+                info = stringResource(R.string.hardware_sound_headphone_volume_on_info),
+            ) { scope.launch { repository.setKeySoundHeadphoneVolumeOn(it) } }
+        }
+        item(visible = onHeadphones && headphoneVolumeOn) {
+            SliderSetting(
+                R.string.hardware_sound_headphone_volume_title,
+                subtitle = stringResource(R.string.hardware_sound_headphone_volume_subtitle),
+                value = settings.watch { it.sound.headphoneVolume },
+                range = KeySoundPlayer.MIN_VOLUME..KeySoundPlayer.MAX_VOLUME,
+                display = { percentFormat.format((it * 100).roundToInt()) },
+                default = SettingsDefaults.sound.headphoneVolume,
+                preview = {
+                    val sound = settings.value.sound
+                    KeySoundPlayer.preview(context, sound.style, it, sound.previewId())
+                },
+            ) { scope.launch { repository.setKeySoundHeadphoneVolume(it) } }
         }
         item(visible = soundOn) {
             val offLabel = stringResource(CommonR.string.common_off)

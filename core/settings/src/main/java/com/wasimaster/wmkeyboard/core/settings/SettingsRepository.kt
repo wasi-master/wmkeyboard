@@ -1405,7 +1405,14 @@ data class KeySoundSettings(
      * two layouts of the same language can differ by more than their letters.
      */
     val packByLayout: Map<String, String> = emptyMap(),
+    /** Whether key sounds have a volume of their own while headphones are connected (#1975). */
+    val headphoneVolumeOn: Boolean = false,
+    /** That volume, on [volume]'s scale. Read through [ownHeadphoneVolume]. */
+    val headphoneVolume: Float = 0.2f,
 ) {
+    /** The volume to play at while headphones are connected, or null for the usual one. */
+    val ownHeadphoneVolume: Float? get() = headphoneVolume.takeIf { headphoneVolumeOn }
+
     /**
      * The pack to play while [layoutId] is up: its own, if it has one, else the
      * global pick.
@@ -17663,6 +17670,8 @@ class SettingsRepository(private val context: Context) {
             packByLayout = p[KEY_SOUND_PACK_BY_LAYOUT]
                 ?.let { decodeKeySoundPacksByLayout(it) }
                 ?: defaults.sound.packByLayout,
+            headphoneVolumeOn = HeadphoneVolumePrefs.on(p) ?: defaults.sound.headphoneVolumeOn,
+            headphoneVolume = HeadphoneVolumePrefs.volume(p) ?: defaults.sound.headphoneVolume,
         )
 
     private fun readAccessibility(p: Preferences, defaults: KeyboardSettings) =
@@ -21047,6 +21056,12 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setKeySoundVolume(value: Float) =
         editPrefs { it[KEY_SOUND_VOLUME] = value.coerceIn(0.01f, 2f) }
+
+    suspend fun setKeySoundHeadphoneVolumeOn(value: Boolean) =
+        editPrefs { HeadphoneVolumePrefs.setOn(it, value) }
+
+    suspend fun setKeySoundHeadphoneVolume(value: Float) =
+        editPrefs { HeadphoneVolumePrefs.setVolume(it, value) }
 
     /**
      * Picks an installed sound and switches the style to

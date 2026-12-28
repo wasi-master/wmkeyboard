@@ -164,6 +164,14 @@ object KeySoundPlayer {
         KeySoundOutput.SPEAKER -> !headphonesConnected(context)
     }
 
+    /**
+     * The volume to play at right now: [onHeadphones] while headphones or a
+     * Bluetooth speaker are connected (#1975), else [usual]. Null is no volume
+     * of their own, and then nothing asks what is connected.
+     */
+    fun volumeHere(context: Context, usual: Float, onHeadphones: Float?): Float =
+        if (onHeadphones != null && headphonesConnected(context)) onHeadphones else usual
+
     private fun headphonesConnected(context: Context): Boolean = headphonesConnected ?: synchronized(this) {
         headphonesConnected ?: run {
             val manager = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager

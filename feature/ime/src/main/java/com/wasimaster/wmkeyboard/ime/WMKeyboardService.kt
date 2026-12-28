@@ -80338,7 +80338,8 @@ open class WMKeyboardService : InputMethodService() {
             } else {
                 settings.sound.customId
             }
-        val playVolume = volume ?: settings.sound.volume
+        val playVolume = volume
+            ?: KeySoundPlayer.volumeHere(this, settings.sound.volume, settings.sound.ownHeadphoneVolume)
         val stream = settings.sound.stream
         val pitchVariation = settings.sound.pitchVariation
         // Nothing a key sound does may end the keyboard: this thread has no

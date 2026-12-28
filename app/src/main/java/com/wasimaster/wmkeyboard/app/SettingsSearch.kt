@@ -1114,6 +1114,8 @@ private fun SearchStrings.keypressHapticsRows(): List<SettingsSearchEntry> {
     return listOf(
         row(R.string.hardware_sound_key_title, R.string.hardware_sound_key_subtitle, weight = EntryWeight.PRIMARY),
         row(R.string.hardware_sound_volume_title, R.string.hardware_sound_volume_subtitle),
+        row(R.string.hardware_sound_headphone_volume_on_title, R.string.hardware_sound_headphone_volume_on_subtitle),
+        row(R.string.hardware_sound_headphone_volume_title, R.string.hardware_sound_headphone_volume_subtitle),
         row(R.string.hardware_sound_pitch_title, R.string.hardware_sound_pitch_subtitle),
         row(R.string.keypress_haptics_title, R.string.keypress_haptics_subtitle, weight = EntryWeight.PRIMARY),
         row(R.string.keypress_haptic_strength_title, R.string.keypress_haptic_strength_subtitle),
