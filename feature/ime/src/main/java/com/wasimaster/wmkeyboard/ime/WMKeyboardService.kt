@@ -17970,7 +17970,13 @@ open class WMKeyboardService : InputMethodService() {
         if (insert.isEmpty()) return true
         // A mark straight after the space hugs the mark before it: `?!`, `.)`,
         // the closing quote of `"hi."`.
-        val fixed = if (insert == " " && run == null && state.typesIntoTranslate()) translateBoxCorrection(state, before) else null
+        val fixed = when {
+            run != null -> null
+            insert == " " && state.typesIntoTranslate() -> translateBoxCorrection(state, before) ?: captureApostropheFix(state, before)
+            insert.length == 1 && insert[0] in CAPTURE_WORD_ENDERS && (target.prose || state.typesIntoTranslate()) ->
+                captureApostropheFix(state, before)
+            else -> null
+        }
         // A snippet's trigger this key ends (#1847): the key lands after the
         // expansion, unless the expansion keeps the caret for itself.
         val snippet = captureSnippetAtWordEnd(target, before, insert)
@@ -18022,7 +18028,7 @@ open class WMKeyboardService : InputMethodService() {
             }
         }
         if (snippet != null) armCaptureSnippetUndo(before.at - snippet.consumed.length, snippet, after)
-        if (fixed != null) {
+        if (fixed != null && snippet == null) {
             val written = _uiState.value.captureCaretText()
             val key = _uiState.value.captureKey()
             if (written != null && key != null && written.text == after.text) {
@@ -18081,7 +18087,32 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * A correction [translateBoxCorrection] made, and the box as it left it:
+     * Fix missing apostrophes in a tool's box written in sentences (#612): the
+     * word before the caret, `dont` as `don't` and a lone `i` as `I`, as a
+     * space or a mark ends it. Autocorrect itself stays out of these boxes.
+     * Not for a piece of an address or a name (`www.i`, `x_i`), and not after
+     * a full stop, which may be the first of `i.e.`. Null to type as it is.
+     */
+    private fun captureApostropheFix(state: KeyboardUiState, before: CaretText): Pair<CaretText, CaptureCorrection>? {
+        if (!state.settings.autoText.apostrophe || before.hasSelection) return null
+        val composer = state.composer
+        if (composer.phoneticLanguage != null || composer.isTransliterating || composer.completionLanguage != null ||
+            state.layouts.ambiguousKeys
+        ) {
+            return null
+        }
+        val word = before.wordAtCaret()
+        if (word.end != before.at || word.typed.isEmpty()) return null
+        val ahead = before.text.getOrNull(word.start - 1)
+        if (ahead != null && !ahead.isWhitespace() && ahead !in "([{\"“‘«¿¡") return null
+        val fix = suggestionEngine?.elide(word.typed) ?: return null
+        val text = before.text.substring(0, word.start) + fix + before.text.substring(before.at)
+        return CaretText(text, word.start + fix.length) to
+            CaptureCorrection(key = "", text = "", at = -1, start = word.start, typed = word.typed, fix = fix)
+    }
+
+    /**
+     * A correction [translateBoxCorrection] or [captureApostropheFix] made, and the box as it left it:
      * the backspace straight after puts [typed] back in place of [fix] and
      * the space, as backspace does after a correction in the app's field.
      */
@@ -80343,6 +80374,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** The typing test's suggestion row: how long a keystroke burst is left to settle. */
         private const val TYPING_TEST_SUGGEST_DEBOUNCE_MS = 24L
+
+        /** What ends a word a tool's box may put an apostrophe in (`captureApostropheFix`); not the full stop of `i.e.`. */
+        private const val CAPTURE_WORD_ENDERS = " ,!?;:"
 
         /** The same, for a keyboard-owned field's own suggestion row (#161). */
         private const val CAPTURE_SUGGEST_DEBOUNCE_MS = 24L
