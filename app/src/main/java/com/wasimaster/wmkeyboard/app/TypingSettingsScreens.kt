@@ -3800,6 +3800,7 @@ internal fun TypingSpacebarSettings(
     val spaceAccelerate = settings.watch { it.textEditing.spaceCursorAccelerate }
     val cursorMotion = settings.watch { it.textEditing.spaceCursorMotion }
     val spaceMagnifier = settings.watch { it.textEditing.spaceCursorMagnifier }
+    val spaceWholeKeyboard = settings.watch { it.textEditing.spaceCursorWholeKeyboard }
     SettingsGroup(stringResource(R.string.typing_group_spacebar_swipes_title)) {
         item {
             SpaceSwipeSetting(
@@ -3964,6 +3965,16 @@ internal fun TypingSpacebarSettings(
                     info = stringResource(R.string.typing_space_cursor_whole_keyboard_info),
                     default = SettingsDefaults.textEditing.spaceCursorWholeKeyboard,
                 ) { scope.launch { repository.setSpaceCursorWholeKeyboard(it) } }
+            }
+            // Issue #1952: 5-zone touchpad. Only makes sense when the whole keyboard is the touchpad.
+            item(visible = spaceWholeKeyboard, level = SettingLevel.ADVANCED) {
+                ToggleSetting(
+                    R.string.typing_space_cursor_five_zone_title,
+                    stringResource(R.string.typing_space_cursor_five_zone_subtitle),
+                    settings.watch { it.textEditing.spaceCursorFiveZone },
+                    info = stringResource(R.string.typing_space_cursor_five_zone_info),
+                    default = SettingsDefaults.textEditing.spaceCursorFiveZone,
+                ) { scope.launch { repository.setSpaceCursorFiveZone(it) } }
             }
             item(visible = spaceAccelerate && cursorMotion == SpaceCursorMotion.STEPS, level = SettingLevel.ADVANCED) {
                 val valueFormat = stringResource(R.string.typing_value_multiplier_suffix)
