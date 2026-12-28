@@ -207,6 +207,9 @@ class VoiceCasingTest {
         assertEquals("明天天气", VoiceCasing.withoutClosingStop("明天天气。", "明天天气。"))
         assertEquals("কাল আবহাওয়া ", VoiceCasing.withoutClosingStop("কাল আবহাওয়া। ", "কাল আবহাওয়া।"))
         assertEquals("example.com", VoiceCasing.withoutClosingStop("example.com.", "example.com."))
+        assertEquals("version 3.5", VoiceCasing.withoutClosingStop("version 3.5.", "version 3.5."))
+        assertEquals("at 9 a.m.", VoiceCasing.withoutClosingStop("at 9 a.m.", "at 9 a.m."))
+        assertEquals("a Ph.D.", VoiceCasing.withoutClosingStop("a Ph.D.", "a Ph.D."))
         // Only the last one, and no other mark.
         assertEquals("One. Two", VoiceCasing.withoutClosingStop("One. Two.", "One. Two."))
         assertEquals("how tall is it?", VoiceCasing.withoutClosingStop("how tall is it?", "how tall is it?"))

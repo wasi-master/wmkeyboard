@@ -225,7 +225,14 @@ object VoiceCasing {
     private fun closesSentence(core: String): Boolean {
         if (core.dropLast(1).lastOrNull().let { it != null && it in FULL_STOPS }) return false
         if (!core.endsWith('.')) return true
-        return !core.substringAfterLast(' ').dropLast(1).contains('.') && !isAbbreviationDot(core, core.length - 1)
+        return !isDottedAbbreviation(core.substringAfterLast(' ').dropLast(1)) && !isAbbreviationDot(core, core.length - 1)
+    }
+
+    /** Whether [word] is an abbreviation with dots in it (`a.m`, `Ph.D`, `B.Sc`) and not an address or a number (`example.com`, `3.5`). */
+    private fun isDottedAbbreviation(word: String): Boolean {
+        val parts = word.trimStart { !it.isLetterOrDigit() }.split('.')
+        if (parts.size < 2 || parts.any { part -> part.isEmpty() || !part.all(Char::isLetter) }) return false
+        return parts.last().length == 1 || parts.all { it.length <= 2 }
     }
 
     /**
