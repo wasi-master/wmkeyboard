@@ -4116,6 +4116,7 @@ internal fun ToolDetailSettings(
                         default = SettingsDefaults.currencyLabel,
                     ) { scope.launch { repository.setCurrencyLabel(it) } }
                 }
+                item(level = SettingLevel.STANDARD) { OwnRatesRow(repository, settings) }
                 item(visible = !OfflineBuild.isThisBuild, level = SettingLevel.ADVANCED, waitsOnSetting = false) {
                     SliderSetting(
                         R.string.tooldetail_currency_refresh_title,

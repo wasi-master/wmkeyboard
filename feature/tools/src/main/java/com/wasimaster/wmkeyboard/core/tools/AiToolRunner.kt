@@ -753,7 +753,7 @@ class AiToolRunner(
         }.getOrElse { failure ->
             // Nothing to fetch, or nothing answered: the table the user pasted (#1590).
             pasted?.table() ?: throw failure
-        }
+        }.let { OwnRates.applyTo(it, sources.ownRates) }
         val coins = setOf(from, to).filter { code ->
             code !in fiat.rates && CryptoCatalog.coins.any { it.code == code }
         }.toSet()

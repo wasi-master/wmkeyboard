@@ -2925,6 +2925,9 @@ internal object SettingsRowIcons {
         // ---- Clock ----
         put(R.string.clock_western_digits_title) { Icons.Outlined.Numbers }
 
+        // ---- Currency ----
+        put(R.string.tooldetail_currency_own_rates_title) { Icons.Outlined.CurrencyExchange }
+
         // ---- Notes ----
         put(R.string.tooldetail_notes_bar_order_title) { Icons.Outlined.Reorder }
 

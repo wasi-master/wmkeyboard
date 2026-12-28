@@ -7676,6 +7676,11 @@ data class RateSourceSettings(
      * nothing to go online until they ask.
      */
     val autoFetch: Boolean = !BuildConfig.ENABLE_FDROID,
+    /**
+     * Rates typed in by hand that stand in for the source's own, as the user
+     * wrote them ("IRR 1400000", units per US dollar). Read by [OwnRates].
+     */
+    val ownRates: String = "",
 )
 
 /**
@@ -19749,6 +19754,7 @@ class SettingsRepository(private val context: Context) {
             cryptoTickers = p[CRYPTO_TICKERS] ?: defaults.rateSources.cryptoTickers,
             cryptoDecimals = p[CRYPTO_DECIMALS] ?: defaults.rateSources.cryptoDecimals,
             autoFetch = p[CURRENCY_AUTO_FETCH] ?: defaults.rateSources.autoFetch,
+            ownRates = OwnRatePrefs.text(p) ?: defaults.rateSources.ownRates,
         )
 
     private fun readSpellChecker(p: Preferences, defaults: KeyboardSettings) =
@@ -22255,6 +22261,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setCryptoCacheMinutes(value: Int) =
         editPrefs { it[CRYPTO_CACHE_MINUTES] = value.coerceIn(1, 60) }
+
+    /** [RateSourceSettings.ownRates]; blank goes back to the source's rates. */
+    suspend fun setCurrencyOwnRates(value: String) = editPrefs { OwnRatePrefs.setText(it, value) }
 
     /** 0 keeps significant digits instead of a fixed count. */
     suspend fun setCryptoDecimals(value: Int) =

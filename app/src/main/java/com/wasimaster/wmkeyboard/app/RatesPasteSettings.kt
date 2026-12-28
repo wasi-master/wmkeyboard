@@ -22,10 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.wasimaster.wmkeyboard.R
+import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
+import com.wasimaster.wmkeyboard.core.settings.SettingsRepository
+import com.wasimaster.wmkeyboard.core.tools.OwnRates
 import com.wasimaster.wmkeyboard.core.tools.PastedRatesStore
 import com.wasimaster.wmkeyboard.core.tools.RatesImport
 import com.wasimaster.wmkeyboard.core.tools.RatesText
 import com.wasimaster.wmkeyboard.tools.R as ToolsR
+import java.text.NumberFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -131,3 +135,23 @@ private fun copiedText(context: Context): String? = runCatching {
     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
         .primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
 }.getOrNull()
+
+/** Rates typed in by hand, with what was read out of them under the field. */
+@Composable
+internal fun OwnRatesRow(repository: SettingsRepository, settings: LiveSettings) {
+    val text = settings.watch { it.rateSources.ownRates }
+    val read = remember(text) {
+        val numbers = NumberFormat.getNumberInstance()
+        OwnRates.parse(text).entries.joinToString(", ") { (code, rate) -> "${numbers.format(rate)} $code" }
+    }
+    TextFieldSetting(
+        label = stringResource(R.string.tooldetail_currency_own_rates_title),
+        value = text,
+        hint = if (read.isEmpty()) {
+            stringResource(R.string.tooldetail_currency_own_rates_hint)
+        } else {
+            stringResource(R.string.tooldetail_currency_own_rates_read, read)
+        },
+        default = SettingsDefaults.rateSources.ownRates,
+    ) { repository.setCurrencyOwnRates(it) }
+}

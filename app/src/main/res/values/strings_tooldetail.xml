@@ -1162,6 +1162,10 @@
     <string name="tooldetail_currency_label_name">Name</string>
     <string name="tooldetail_currency_label_symbol">Symbol</string>
     <string name="tooldetail_currency_label_code">Code</string>
+    <string name="tooldetail_currency_own_rates_title">Your own rates</string>
+    <string name="tooldetail_currency_own_rates_hint">A currency code and how much of it one US dollar buys, such as IRR 1400000. It replaces the rate of the source. Put as many as you need one after another</string>
+    <!-- What the keyboard read out of the field. %1$s is a list such as "1,400,000 IRR, 89,500 LBP" -->
+    <string name="tooldetail_currency_own_rates_read">One US dollar is %1$s</string>
     <string name="tooldetail_currency_refresh_title">Refresh the rates every</string>
     <string name="tooldetail_currency_refresh_subtitle">How long a fetched exchange rate stays fresh</string>
     <string name="tooldetail_currency_refresh_info">The upstream rates update about one time each day. A value below 24 hours mostly changes how soon the keyboard tries a failed fetch again.</string>

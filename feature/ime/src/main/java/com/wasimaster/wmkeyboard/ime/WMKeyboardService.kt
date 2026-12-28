@@ -774,6 +774,7 @@ import com.wasimaster.wmkeyboard.core.tools.AiPhase
 import com.wasimaster.wmkeyboard.core.tools.AiThinking
 import com.wasimaster.wmkeyboard.core.tools.CryptoCatalog
 import com.wasimaster.wmkeyboard.core.tools.CurrencyClient
+import com.wasimaster.wmkeyboard.core.tools.OwnRates
 import com.wasimaster.wmkeyboard.core.tools.CurrencySearch
 import com.wasimaster.wmkeyboard.core.netlog.OfflineBuild
 import com.wasimaster.wmkeyboard.core.tools.PastedRates
@@ -6885,7 +6886,7 @@ open class WMKeyboardService : InputMethodService() {
             // Recompute the hidden-emoji set only when the toggle or the font
             // behind it actually changes, not on every unrelated settings save.
             var hiddenEmojiKey: Triple<Boolean, EmojiFontChoice, String>? = null
-            var coinPickKey: Pair<Boolean, Set<String>>? = null
+            var coinPickKey: Triple<Boolean, Set<String>, String>? = null
             var languageDownloadsKey: List<Any?>? = null
             // Power saving is folded in here rather than downstream for the same
             // reason as direct boot: it is a *view* of the settings, so the
@@ -7008,9 +7009,12 @@ open class WMKeyboardService : InputMethodService() {
                 }
                 // Turning a coin on or off only changes which of the rates
                 // already in hand are used, so it re-merges rather than
-                // refetching.
-                val nextCoinKey =
-                    settings.rateSources.cryptoEnabled to settings.rateSources.cryptoTickers
+                // refetching. The same goes for a rate typed in by hand.
+                val nextCoinKey = Triple(
+                    settings.rateSources.cryptoEnabled,
+                    settings.rateSources.cryptoTickers,
+                    settings.rateSources.ownRates,
+                )
                 if (coinPickKey != nextCoinKey) {
                     coinPickKey = nextCoinKey
                     remergeCurrencyRates()
@@ -55166,14 +55170,14 @@ open class WMKeyboardService : InputMethodService() {
         toast(R.string.ime_currency_link_copied)
     }
 
-    /** The fiat table with the coins the user has turned on folded into it. */
+    /** The fiat table, the user's own rates in place, with the coins they turned on folded into it. */
     private fun mergedRates(): CurrencyClient.Rates? {
         val pasted = pastedInUse()
-        val fiat = pasted?.table() ?: fiatRates ?: return null
+        val sources = _uiState.value.settings.rateSources
+        val fiat = OwnRates.applyTo(pasted?.table() ?: fiatRates ?: return null, sources.ownRates)
         // A page that lists coins too brings their prices along, for a build
         // or a phone that cannot fetch any.
         val coins = cryptoRaw.ifEmpty { pasted?.coins.orEmpty() }
-        val sources = _uiState.value.settings.rateSources
         if (!sources.cryptoEnabled || coins.isEmpty()) return fiat.copy(crypto = emptySet())
         return CurrencyClient.withCrypto(fiat, coins, sources.cryptoTickers)
     }
