@@ -563,6 +563,7 @@ internal fun RowsSettings(
     // Which of the rows above give way when the app is short of room (#1551).
     SettingsGroup(stringResource(R.string.rows_app_room_title)) {
         item(level = SettingLevel.STANDARD) { AppRoomSetting(repository, settings) }
+        item(level = SettingLevel.STANDARD) { AppRoomWhenNeededSetting(repository, settings) }
     }
     SettingsGroup(stringResource(R.string.rows_fancy_title)) {
         item {

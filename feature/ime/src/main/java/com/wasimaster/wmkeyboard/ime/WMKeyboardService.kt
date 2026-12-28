@@ -193,6 +193,7 @@ import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.core.tools.SolarCalculator
 import com.wasimaster.wmkeyboard.core.tools.LiveTypingSpeed
 import com.wasimaster.wmkeyboard.core.tools.TypingStatsMath
+import com.wasimaster.wmkeyboard.ime.ui.AppRoomCaret
 import com.wasimaster.wmkeyboard.ime.ui.KeyboardArrivals
 import com.wasimaster.wmkeyboard.ime.ui.LiveWpmReadout
 import com.wasimaster.wmkeyboard.ime.ui.rtlMirrored
@@ -12518,7 +12519,10 @@ open class WMKeyboardService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         trace(ImeTrace.START_INPUT_VIEW) { startInputView(info, restarting) }
-        if (!restarting) revealCaretOnShow()
+        if (!restarting) {
+            revealCaretOnShow()
+            endAppRoomWatch()
+        }
         // A new order for the pads' digits each time the keyboard opens (#1927).
         if (!restarting) reshuffleDigits()
         // A chat app may restart its box as the message goes, with no caret to report.
@@ -13385,6 +13389,49 @@ open class WMKeyboardService : InputMethodService() {
             updateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         }
         refreshRetypeReady()
+        watchAppRoom()
+    }
+
+    /** [watchAppRoom]'s look at the caret, or at whether the text is gone. */
+    private var appRoomJob: Job? = null
+
+    /**
+     * Room for the app, only when the text gets behind the keyboard (#1551):
+     * asks the field where its caret is once an edit has settled, and says so
+     * when the keys cover it ([AppRoomCaret]). Asked twice, since an app may
+     * be scrolling the line up at the first. The rows stay away until the
+     * text is gone, so they don't come and go with every wrapped line.
+     */
+    private fun watchAppRoom() {
+        val rows = _uiState.value.settings.rows
+        if (!rows.appRoomWhenNeeded || rows.appRoomPercent <= 0) return
+        val behind = AppRoomCaret.behindKeys
+        // Every edit until the text is gone, or a look is on its way already.
+        if (if (behind) expectedSelStart > 0 else appRoomJob?.isActive == true) return
+        appRoomJob?.cancel()
+        val info = currentInputEditorInfo
+        appRoomJob = serviceScope.launch {
+            delay(APP_ROOM_SETTLE_MS)
+            val ic = currentInputConnection ?: return@launch
+            if (behind) {
+                if (expectedSelStart != 0 || expectedSelEnd != 0) return@launch
+                val rest = withContext(aiGhostLane) { runCatching { ic.getTextAfterCursor(1, 0) }.getOrNull() }
+                if (rest != null && rest.isEmpty()) AppRoomCaret.behindKeys = false
+                return@launch
+            }
+            repeat(2) { look ->
+                if (look > 0) delay(APP_ROOM_SETTLE_MS)
+                if (caretDragsDown.isNotEmpty() || caretProbe != null || currentInputEditorInfo !== info) return@launch
+                if (!caretUnderBoard(ic)) return@launch
+            }
+            if (currentInputEditorInfo === info && isInputViewShown) AppRoomCaret.behindKeys = true
+        }
+    }
+
+    /** Another field: its text has not been behind the keyboard yet. */
+    private fun endAppRoomWatch() {
+        appRoomJob?.cancel()
+        AppRoomCaret.behindKeys = false
     }
 
     /**
@@ -68648,6 +68695,18 @@ open class WMKeyboardService : InputMethodService() {
      */
     private suspend fun caretOutOfSight(ic: InputConnection): Boolean? {
         val boardTop = boardTopOnScreen() ?: return null
+        return probeCaret(ic)?.let { caretAnchorHidden(it, boardTop) }
+    }
+
+    /** Whether the docked board covers the field's caret; false when the field doesn't say where that is. */
+    private suspend fun caretUnderBoard(ic: InputConnection): Boolean {
+        val boardTop = boardTopOnScreen() ?: return false
+        val bottom = probeCaret(ic)?.let(::caretAnchorBottom) ?: return false
+        return bottom > boardTop
+    }
+
+    /** One cursor report from the field, or null when it gives none in time. */
+    private suspend fun probeCaret(ic: InputConnection): CursorAnchorInfo? {
         // A caret drag owns the reports while it runs.
         if (caretMagnifier.active) return null
         // Asking without the monitor flag would end the watch the faded AI
@@ -68663,7 +68722,7 @@ open class WMKeyboardService : InputMethodService() {
         val asked = withContext(aiGhostLane) { runCatching { ic.requestCursorUpdates(flags) }.getOrDefault(false) }
         val info = if (asked) withTimeoutOrNull(CARET_PROBE_WAIT_MS) { probe.await() } else null
         if (caretProbe === probe) caretProbe = null
-        return info?.let { caretAnchorHidden(it, boardTop) }
+        return info
     }
 
     /** [revealCaretOnShow]'s wait; apart from [caretRevealJob], which every caret update cancels. */
@@ -82176,6 +82235,17 @@ private fun caretAnchorHidden(info: CursorAnchorInfo, boardTop: Int): Boolean? {
     info.matrix.mapPoints(points)
     return points[3] > boardTop || points[1] < 0f
 }
+
+/** The bottom of the caret in [info] on screen, or null when the report left the caret out. */
+private fun caretAnchorBottom(info: CursorAnchorInfo): Float? {
+    val point = floatArrayOf(info.insertionMarkerHorizontal, info.insertionMarkerBottom)
+    if (point[0].isNaN() || point[1].isNaN()) return null
+    info.matrix.mapPoints(point)
+    return point[1]
+}
+
+/** How long after an edit Room for the app looks where the caret is, and then looks again. */
+private const val APP_ROOM_SETTLE_MS = 300L
 
 /** Echoes the reading caret waits for at most (#960); past it the oldest is long gone. */
 private const val READING_ECHOES_MAX = 16

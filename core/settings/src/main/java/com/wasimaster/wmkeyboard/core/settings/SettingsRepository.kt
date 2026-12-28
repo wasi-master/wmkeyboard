@@ -9730,6 +9730,13 @@ data class RowSettings(
      * that much again. 0, the default, is off; otherwise [AppRoomPercentRange].
      */
     val appRoomPercent: Int = 0,
+    /**
+     * The rows [appRoomPercent] takes away go only once the line being typed
+     * is behind the keyboard, and come back when the message is sent or
+     * cleared (#1551). Off, they are away the whole time the app is short of
+     * that room.
+     */
+    val appRoomWhenNeeded: Boolean = false,
 )
 
 /**
@@ -18082,6 +18089,7 @@ class SettingsRepository(private val context: Context) {
             recentStackPlainFirst = RecentStackPrefs.plainFirst(p) ?: defaults.rows.recentStackPlainFirst,
             clipWriteOwnRow = ClipWriteRowPrefs.ownRow(p) ?: defaults.rows.clipWriteOwnRow,
             appRoomPercent = AppRoomPrefs.percent(p) ?: defaults.rows.appRoomPercent,
+            appRoomWhenNeeded = AppRoomPrefs.whenNeeded(p) ?: defaults.rows.appRoomWhenNeeded,
         )
 
     private fun readCjk(p: Preferences, defaults: KeyboardSettings) =
@@ -29758,6 +29766,9 @@ class SettingsRepository(private val context: Context) {
     /** See [RowSettings.appRoomPercent]; under [AppRoomPercentRange] is off. */
     suspend fun setAppRoomPercent(value: Int) =
         editPrefs { AppRoomPrefs.setPercent(it, value) }
+
+    suspend fun setAppRoomWhenNeeded(value: Boolean) =
+        editPrefs { AppRoomPrefs.setWhenNeeded(it, value) }
 
     /** The bar's language filter: a language id, or null for every language. */
     suspend fun setDictionaryBarFilter(langId: String?) =

@@ -42,6 +42,16 @@ import com.wasimaster.wmkeyboard.ime.PanelMode
  */
 internal enum class RoomRow { EMOJI, SYMBOL, ARROW }
 
+/**
+ * Whether the line being typed has got behind the keyboard, for
+ * [com.wasimaster.wmkeyboard.core.settings.RowSettings.appRoomWhenNeeded]. The
+ * service says so, from the field's own report of its caret, and takes it back
+ * when the text is gone or the field is another one.
+ */
+internal object AppRoomCaret {
+    var behindKeys by mutableStateOf(false)
+}
+
 /** [row] and its height in px, as the keyboard draws it. */
 internal data class RoomRowHeight(val row: RoomRow, val px: Int)
 
@@ -161,6 +171,9 @@ internal class AppRoomTrim {
 
     private var minRoomPx = 0
     private var marginPx = 0
+
+    /** False while the rows wait for the text to get behind the keyboard ([AppRoomCaret]). */
+    private var wanted = true
     private var screenTopPx = 0
     private var screenBottomPx = 0
     private var rows: List<RoomRowHeight> = emptyList()
@@ -216,7 +229,8 @@ internal class AppRoomTrim {
     }
 
     /** The setting and the screen, after each composition of the frame. */
-    fun setUp(on: Boolean, percent: Int, screen: IntArray, margin: Int) {
+    fun setUp(on: Boolean, percent: Int, screen: IntArray, margin: Int, wanted: Boolean) {
+        this.wanted = wanted
         if (!on) {
             boardTopPx = -1
             if (hidden.isNotEmpty()) hidden = emptySet()
@@ -245,7 +259,7 @@ internal class AppRoomTrim {
     private fun decide() {
         if (!active || frozen || boardTopPx < 0 || screenBottomPx <= screenTopPx) return
         val all = roomWithAllRows(boardTopPx - screenTopPx, rows, measuredWithout)
-        val next = roomRowsToHide(all, rows, minRoomPx, marginPx, hidden)
+        val next = if (wanted) roomRowsToHide(all, rows, minRoomPx, marginPx, hidden) else emptySet()
         if (next != hidden) hidden = next
     }
 }
@@ -260,6 +274,7 @@ internal fun rememberAppRoomTrim(state: KeyboardUiState, allowed: Boolean): AppR
     val trim = remember { AppRoomTrim() }
     val percent = state.settings.rows.appRoomPercent
     val on = allowed && percent >= AppRoomPercentRange.first
+    val wanted = !state.settings.rows.appRoomWhenNeeded || AppRoomCaret.behindKeys
     // Read by [AppRoomTrim.trimmed] further down this same composition.
     trim.active = on
     trim.host = LocalView.current.rootView
@@ -267,7 +282,7 @@ internal fun rememberAppRoomTrim(state: KeyboardUiState, allowed: Boolean): AppR
     val configuration = LocalConfiguration.current
     val screen = remember(context, configuration) { screenSpanPx(context) }
     val marginPx = with(LocalDensity.current) { AppRoomMargin.roundToPx() }
-    SideEffect { trim.setUp(on, percent, screen, marginPx) }
+    SideEffect { trim.setUp(on, percent, screen, marginPx, wanted) }
     return trim
 }
 

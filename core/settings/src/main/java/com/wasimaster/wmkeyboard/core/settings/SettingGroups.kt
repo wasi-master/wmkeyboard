@@ -77,7 +77,7 @@ enum class SettingGroup(val id: String, private vararg val starts: String) {
         "floating_y", "full_bleed_", "full_height_ime_window", "full_width_bars", "hide_system_keyboard_bar",
         "key_gap_", "key_height", "keyboard_alignment", "keyboard_scale", "keyboard_width_percent", "landscape_fullscreen",
         "number_row", "numpad_", "one_handed_", "panel_height_per_tool", "panel_over_keys_", "panel_tool_heights",
-        "password_symbols", "persistent_keyboard", "portrait_fullscreen", "rows_app_room_percent", "side_pad_", "split_",
+        "password_symbols", "persistent_keyboard", "portrait_fullscreen", "rows_app_room_", "side_pad_", "split_",
         "symbol", "field_button_size",
     ),
 

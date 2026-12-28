@@ -26,6 +26,15 @@ class AppRoomPrefsTest {
     }
 
     @Test
+    fun `the rows wait for the text only when asked to`() {
+        assertEquals(false, KeyboardSettings().rows.appRoomWhenNeeded)
+        val prefs = mutablePreferencesOf()
+        assertNull(AppRoomPrefs.whenNeeded(prefs))
+        AppRoomPrefs.setWhenNeeded(prefs, true)
+        assertEquals(true, AppRoomPrefs.whenNeeded(prefs))
+    }
+
+    @Test
     fun `under the range is off and over it is the most`() {
         val prefs = mutablePreferencesOf()
         AppRoomPrefs.setPercent(prefs, AppRoomPercentRange.first - 1)

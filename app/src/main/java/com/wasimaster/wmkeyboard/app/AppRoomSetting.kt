@@ -33,5 +33,22 @@ internal fun AppRoomSetting(repository: SettingsRepository, settings: LiveSettin
     ) { scope.launch { repository.setAppRoomPercent(it.roundToInt()) } }
 }
 
+/**
+ * Under it: the rows give way only while the line being typed is behind the
+ * keyboard. Greyed while the slider is off, which leaves nothing to wait for.
+ */
+@Composable
+internal fun AppRoomWhenNeededSetting(repository: SettingsRepository, settings: LiveSettings) {
+    val scope = rememberCoroutineScope()
+    ToggleSetting(
+        R.string.rows_app_room_needed_title,
+        stringResource(R.string.rows_app_room_needed_subtitle),
+        settings.watch { it.rows.appRoomWhenNeeded },
+        info = stringResource(R.string.rows_app_room_needed_info),
+        enabled = settings.watch { it.rows.appRoomPercent } >= AppRoomPercentRange.first,
+        default = SettingsDefaults.rows.appRoomWhenNeeded,
+    ) { on -> scope.launch { repository.setAppRoomWhenNeeded(on) } }
+}
+
 /** The slider's step, in percent. */
 private const val APP_ROOM_STEP = 5

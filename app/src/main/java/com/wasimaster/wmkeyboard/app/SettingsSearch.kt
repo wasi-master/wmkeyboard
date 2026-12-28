@@ -3511,6 +3511,7 @@ private fun SearchStrings.otherRows(): List<SettingsSearchEntry> {
         entry(R.string.rows_recent_stack_plain_first_title, R.string.rows_recent_stack_plain_first_subtitle, R.string.home_rows_title, "rows"),
         entry(R.string.rows_clip_write_row_title, R.string.rows_clip_write_row_subtitle, R.string.home_rows_title, "rows"),
         entry(R.string.rows_app_room_title, R.string.rows_app_room_subtitle, R.string.home_rows_title, "rows"),
+        entry(R.string.rows_app_room_needed_title, R.string.rows_app_room_needed_subtitle, R.string.home_rows_title, "rows"),
         entry(R.string.modes_enabled_title, R.string.modes_enabled_subtitle, R.string.home_modes_title, "modes"),
         entry(R.string.modes_drag_edits_title, R.string.modes_drag_edits_subtitle, R.string.home_modes_title, "modes"),
         mode(R.string.modes_use_title, R.string.modes_use_subtitle),
