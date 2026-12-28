@@ -164,6 +164,11 @@
     <string name="ime_gallery_viewer_counter">%1$d of %2$d</string>
     <string name="ime_gallery_viewer_info">Details</string>
     <string name="ime_gallery_edit">Edit</string>
+    <string name="ime_gallery_zoom">Zoom</string>
+    <string name="ime_gallery_zoom_in">Zoom in</string>
+    <string name="ime_gallery_zoom_out">Zoom out</string>
+    <!-- Said by a screen reader for a tap on the zoom level, for example "2.0x". -->
+    <string name="ime_gallery_zoom_fit">Fit the whole picture</string>
     <string name="ime_gallery_play">Play</string>
     <string name="ime_gallery_pause">Pause</string>
     <string name="ime_gallery_info_taken">Taken</string>

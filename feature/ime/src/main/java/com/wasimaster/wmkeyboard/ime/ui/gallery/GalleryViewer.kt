@@ -69,11 +69,14 @@ import androidx.compose.ui.viewinterop.AndroidView
 import coil3.compose.AsyncImage
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowBack
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Send
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Edit
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Info
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Pause
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PlayArrow
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Remove
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.ZoomIn
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryItem
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryKind
 import com.wasimaster.wmkeyboard.core.media.gallery.GalleryPath
@@ -93,10 +96,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
+import kotlin.math.ln
+import kotlin.math.pow
 
 /**
  * A photo or video full size, at the sheet's full height: swipe between
- * them, pinch or double-tap to zoom, drag down to put it away. The bars over
+ * them, pinch, double-tap or use the zoom slider, drag down to put it away. The bars over
  * it pick it, open it in the editor, and send; a tap on the picture hides
  * them for an unobstructed look. [showPath] is off on the lock screen, where
  * the details leave out the path.
@@ -128,6 +133,14 @@ internal fun GalleryViewer(ui: GalleryUi, viewer: ViewerUi, showPath: Boolean, a
         offset = Offset.Zero
     }
     val zoomed = scale > 1f + ZOOM_EPSILON
+    // Stays open from one picture to the next, so a row of them can be read closely.
+    var zoomOpen by remember { mutableStateOf(false) }
+    // Zooms about the middle of the screen: what is there stays there.
+    fun zoomTo(to: Float) {
+        val next = to.coerceIn(1f, MAX_ZOOM)
+        offset = if (next <= 1f + ZOOM_EPSILON) Offset.Zero else clamp(offset * (next / scale), next, viewport)
+        scale = next
+    }
     val fade = (1f - abs(drop.value) / (dismissPx * 2.5f)).coerceIn(0.3f, 1f)
 
     Box(
@@ -229,7 +242,15 @@ internal fun GalleryViewer(ui: GalleryUi, viewer: ViewerUi, showPath: Boolean, a
         AnimatedVisibility(viewer.chrome && drop.value == 0f, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
             Box(Modifier.fillMaxSize()) {
                 TopBar(ui, viewer, item, pager.currentPage, items.size, act, Modifier.align(Alignment.TopCenter))
-                BottomBar(ui, item, act, Modifier.align(Alignment.BottomCenter)) { index ->
+                BottomBar(
+                    ui,
+                    item,
+                    act,
+                    Modifier.align(Alignment.BottomCenter),
+                    zoomOpen = zoomOpen,
+                    onZoomOpen = { zoomOpen = !zoomOpen },
+                    zoomRow = { ZoomRow(scale) { zoomTo(it) } },
+                ) { index ->
                     scope.launch { pager.animateScrollToPage(index) }
                 }
             }
@@ -341,6 +362,9 @@ private fun BottomBar(
     item: GalleryItem,
     act: (GalleryAction) -> Unit,
     modifier: Modifier,
+    zoomOpen: Boolean,
+    onZoomOpen: () -> Unit,
+    zoomRow: @Composable () -> Unit,
     jump: (Int) -> Unit,
 ) {
     val kb = LocalKbTheme.current
@@ -374,12 +398,22 @@ private fun BottomBar(
             }
             Spacer(Modifier.height(8.dp))
         }
+        // A video has no zoom.
+        val zooms = item.kind != GalleryKind.VIDEO
+        if (zooms && zoomOpen) {
+            zoomRow()
+            Spacer(Modifier.height(8.dp))
+        }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (item.kind == GalleryKind.IMAGE) {
                 PhotoButton(Icons.Outlined.Edit, stringResource(R.string.ime_gallery_edit)) { act(GalleryAction.OpenEditor(item.id)) }
+                Spacer(Modifier.width(8.dp))
+            }
+            if (zooms) {
+                PhotoButton(Icons.Outlined.ZoomIn, stringResource(R.string.ime_gallery_zoom), active = zoomOpen, onClick = onZoomOpen)
                 Spacer(Modifier.width(8.dp))
             }
             Text(
@@ -422,6 +456,60 @@ private fun BottomBar(
         }
     }
 }
+
+/**
+ * The zoom by one finger or a mouse (#1937): minus, a slider and plus, and
+ * how far in the picture is, which a tap takes back to the whole picture. The
+ * slider runs on the logarithm of the zoom, so every step along it grows the
+ * picture by as much as the one before; pinching moves it too.
+ */
+@Composable
+private fun ZoomRow(scale: Float, onZoom: (Float) -> Unit) {
+    val to = { at: Float -> onZoom(MAX_ZOOM.pow(at)) }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp)
+            .clip(RoundedCornerShape(50))
+            .background(Color.Black.copy(alpha = 0.42f))
+            .padding(horizontal = 4.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PhotoButton(
+            Icons.Outlined.Remove,
+            stringResource(R.string.ime_gallery_zoom_out),
+            enabled = scale > 1f + ZOOM_EPSILON,
+        ) { onZoom(scale / ZOOM_STEP) }
+        GallerySlider(
+            value = ln(scale.coerceAtLeast(1f)) / ln(MAX_ZOOM),
+            range = 0f..1f,
+            modifier = Modifier.weight(1f).padding(horizontal = 14.dp),
+            description = stringResource(R.string.ime_gallery_zoom),
+            onChange = to,
+            onDone = to,
+        )
+        PhotoButton(
+            Icons.Outlined.Add,
+            stringResource(R.string.ime_gallery_zoom_in),
+            enabled = scale < MAX_ZOOM - ZOOM_EPSILON,
+        ) { onZoom(scale * ZOOM_STEP) }
+        val fit = stringResource(R.string.ime_gallery_zoom_fit)
+        Text(
+            stringResource(R.string.ime_camera_zoom_label, scale),
+            color = OnPhoto,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .clickable(onClickLabel = fit) { onZoom(1f) }
+                .padding(horizontal = 10.dp, vertical = 10.dp),
+        )
+    }
+}
+
+/** How much one press of plus or minus changes the zoom: six of them from the whole picture to nearly four times. */
+private const val ZOOM_STEP = 1.25f
 
 /**
  * An edited photo as it will be sent, drawn by the renderer that draws the
