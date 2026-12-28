@@ -1831,6 +1831,7 @@ internal fun TypingSuggestionsSettings(
         item(
             visible = inlineAutofillOn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R,
             level = SettingLevel.ADVANCED,
+            waitsOnSetting = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R,
         ) {
             ToggleSetting(
                 R.string.typing_autofill_beside_words_title,

@@ -129,7 +129,7 @@
     <string name="hardware_sound_headphone_volume_on_title">Separate volume on headphones</string>
     <string name="hardware_sound_headphone_volume_on_subtitle">Key sounds use another volume while headphones are connected</string>
     <string name="hardware_sound_headphone_volume_on_info">A key sound that is right for the phone\'s speaker can be too loud in your ears. Turn this on to give key sounds a volume of their own while wired, USB or Bluetooth headphones, a Bluetooth speaker or a hearing aid is connected. Sound volume is used the rest of the time. This setting is off by default.</string>
-    <string name="hardware_sound_headphone_volume_title">Volume on headphones</string>
+    <string name="hardware_sound_headphone_volume_title">Headphone volume</string>
     <string name="hardware_sound_headphone_volume_subtitle">Used instead of Sound volume while headphones are connected</string>
     <string name="hardware_sound_output_title">Where sounds play</string>
     <string name="hardware_sound_output_subtitle">Headphones means wired, USB or Bluetooth</string>

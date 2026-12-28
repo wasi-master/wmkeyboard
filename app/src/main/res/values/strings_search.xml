@@ -156,7 +156,7 @@
     <string name="search_kw_layout_symbols_numpad_key">numpad keypad dialpad gboard</string>
     <string name="search_kw_layout_bottom_row_preset">preset iphone ios minimal classic emoji anysoftkeyboard spacebar</string>
     <string name="search_kw_layout_hold_actions_key">fn florisboard futo enter comma globe menu popup</string>
-    <string name="search_kw_layout_web_comma">slash url link .com address bar browser chrome</string>
+    <string name="search_kw_layout_web_comma">slash url link com chrome website</string>
     <string name="search_kw_layout_hold_actions">fn florisboard futo menu undo redo clipboard tools shortcuts</string>
     <string name="search_kw_layout_symbols_text_edit_key">dpad arrows cursor select copy paste heliboard</string>
     <string name="search_kw_keypress_enter_emoji">return smiley emoticon longpress</string>
@@ -249,7 +249,7 @@
     <string name="search_kw_tooldetail_power_low_memory">ram lite lightweight saver</string>
     <string name="search_kw_tooldetail_wiki_source">kiwix zim encyclopedia fallback</string>
     <string name="search_kw_tooldetail_wiki_files">kiwix wikipedia encyclopedia wiktionary import download</string>
-    <string name="search_kw_tooldetail_currency_own_rates">custom exchange rate manual free market parallel black market toman rial lira</string>
+    <string name="search_kw_tooldetail_currency_own_rates">custom exchange manual free parallel black market toman rial lira</string>
     <string name="search_kw_tooldetail_rates_paste">offline currency exchange import clipboard manual</string>
     <string name="search_kw_tooldetail_currency_auto_fetch">offline automatic download exchange</string>
     <string name="search_kw_tooldetail_weather_moon">lunar full new crescent night sky</string>
