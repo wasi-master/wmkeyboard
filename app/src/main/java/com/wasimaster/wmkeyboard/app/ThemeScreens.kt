@@ -66,6 +66,12 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.wasimaster.wmkeyboard.ime.KeyboardControls
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -3833,6 +3839,28 @@ private fun KeyCapsArtGroup(
     }
 }
 
+/** Runs [action] when the phone's own keyboard comes up, WM Keyboard or another one. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OnPhoneKeyboardUp(action: () -> Unit) {
+    // Ours says so itself, which a window that gets no keyboard inset needs.
+    val ours by KeyboardControls.windowShown.collectAsState()
+    val up = ours || WindowInsets.isImeVisible
+    val current by rememberUpdatedState(action)
+    LaunchedEffect(up) { if (up) current() }
+}
+
+/** Closes the phone's keyboard and leaves the text box that had it. */
+@Composable
+private fun rememberPutPhoneKeyboardAway(): () -> Unit {
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    return {
+        focus.clearFocus()
+        keyboard?.hide()
+    }
+}
+
 @Composable
 private fun ThemeEditorContent(
     repository: SettingsRepository,
@@ -3989,6 +4017,11 @@ private fun ThemeEditorContent(
     }
     // Back takes the docked keyboard down first, as it would a real one.
     BackHandler(enabled = keyboardDocked) { keyboardDocked = false }
+    // The phone's keyboard, called up over it, takes its place (Telegram
+    // 18626): Samsung's quick setting opens it with no text box to type in,
+    // and there were two keyboards on the page.
+    OnPhoneKeyboardUp { keyboardDocked = false }
+    val putPhoneKeyboardAway = rememberPutPhoneKeyboardAway()
     // …and leaves picking once nothing it opened is still up.
     BackHandler(enabled = picking && partSheet == null && overrideEditorId == null) { picking = false }
     // Leaving picking, or the several-keys chip, drops the keys gathered so far.
@@ -4134,7 +4167,10 @@ private fun ThemeEditorContent(
                 keyboardDocked = !keyboardDocked
                 // Picking lives on the pinned miniature, so the docked board
                 // is for typing again.
-                if (keyboardDocked) picking = false
+                if (keyboardDocked) {
+                    picking = false
+                    putPhoneKeyboardAway()
+                }
             },
         ) {
             Icon(
