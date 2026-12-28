@@ -16120,12 +16120,7 @@ open class WMKeyboardService : InputMethodService() {
      * that had already arrived.
      */
     private fun stopAiWhileHidden() {
-        if (aiJob?.isActive != true) return
-        LocalLlmEngine.stop()
-        aiJob?.cancel()
-        aiJob = null
-        // Whatever the run still hands back is for nobody now.
-        aiRunSeq++
+        if (!endAiRun()) return
         _uiState.update { state ->
             when (val ai = state.ai) {
                 is AiUi.Loading -> state.copy(ai = AiUi.Error(ai.action, getString(R.string.ime_ai_error_stopped_hidden)))
@@ -16134,6 +16129,35 @@ open class WMKeyboardService : InputMethodService() {
             }
         }
         DebugLog.i("ime", "hidden: stopped the AI panel's run")
+    }
+
+    /** Lets go of the AI panel's or the reply panel's run; false when none was going. */
+    private fun endAiRun(): Boolean {
+        if (aiJob?.isActive != true) return false
+        LocalLlmEngine.stop()
+        aiJob?.cancel()
+        aiJob = null
+        // Whatever the run still hands back is for nobody now.
+        aiRunSeq++
+        aiAutoApplySeq = -1
+        return true
+    }
+
+    /**
+     * The Stop chip on the AI panel and the reply panel. What has arrived of
+     * the answer stays, to use or to run again; with nothing yet, the panel
+     * goes back to its actions.
+     */
+    fun stopAiRun() {
+        vibrate()
+        if (!endAiRun()) return
+        _uiState.update { state ->
+            when (val ai = state.ai) {
+                is AiUi.Loading -> state.copy(ai = aiInitialState(state.settings))
+                is AiUi.Ready -> if (ai.generating) state.copy(ai = ai.copy(generating = false)) else state
+                else -> state
+            }
+        }
     }
 
     /** Pending [recycleIfGpuStranded]; see [scheduleGpuRecycle]. */
@@ -55882,6 +55906,7 @@ open class WMKeyboardService : InputMethodService() {
             onEdit = ::onReplyEdit,
             onRemoveUnclear = ::onReplyRemoveUnclear,
             onReadScreen = ::onReplyReadScreen,
+            onStop = ::stopAiRun,
             onPickModel = ::onAiPickModel,
             onSendPictures = ::onReplySendPictures,
         )
@@ -57596,6 +57621,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     fun onAiPanelAction(action: AiPanelAction) {
         if (action == AiPanelAction.UndoReplace) return undoAiRewrite()
+        if (action == AiPanelAction.Stop) return stopAiRun()
         val ai = _uiState.value.ai as? AiUi.CustomInput ?: return
         val next = when (action) {
             is AiPanelAction.PickInstruction -> {
@@ -57608,7 +57634,7 @@ open class WMKeyboardService : InputMethodService() {
                 aiPromptHistory.clear(ai.action.id)
                 ai.copy(history = emptyList())
             }
-            AiPanelAction.UndoReplace -> return
+            AiPanelAction.UndoReplace, AiPanelAction.Stop -> return
         }
         _uiState.update { if (it.ai is AiUi.CustomInput) it.copy(ai = next) else it }
     }

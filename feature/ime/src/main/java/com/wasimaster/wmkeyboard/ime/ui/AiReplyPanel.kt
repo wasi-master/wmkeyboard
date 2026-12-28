@@ -119,6 +119,8 @@ data class ReplyCallbacks(
     val onRemoveUnclear: () -> Unit = {},
     /** Reads the chat on screen again, for after scrolling up to older messages. */
     val onReadScreen: () -> Unit = {},
+    /** Ends the run in progress; the drafts already finished stay. */
+    val onStop: () -> Unit = {},
 )
 
 /**
@@ -175,7 +177,7 @@ internal fun AiReplyPanel(
             // Drafts stream in: once the first one has arrived the panel
             // shows them under a thin bar rather than the full loader.
             is AiUi.Loading -> if (reply.candidates.isEmpty()) {
-                ReplyLoading(ai)
+                ReplyLoading(ai, callbacks.onStop)
             } else {
                 LinearProgressIndicator(
                     progress = { ai.phase.fraction },
@@ -184,6 +186,9 @@ internal fun AiReplyPanel(
                 )
                 Spacer(Modifier.height(4.dp))
                 Box(Modifier.weight(1f).fillMaxWidth()) { ReplyDrafts(state, callbacks) }
+                Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
+                    AiStopChip(focused = false, callbacks.onStop)
+                }
             }
             is AiUi.Error -> ReplyCentredNotice(
                 text = ai.message,
@@ -918,7 +923,7 @@ private const val SHOT_TILE_ASPECT = 0.55f
 
 /** The run in progress, reusing the AI tool's own phase readout. */
 @Composable
-private fun ReplyLoading(ai: AiUi.Loading) {
+private fun ReplyLoading(ai: AiUi.Loading, onStop: () -> Unit) {
     val kb = LocalKbTheme.current
     Column(
         Modifier.fillMaxSize(),
@@ -932,6 +937,8 @@ private fun ReplyLoading(ai: AiUi.Loading) {
             color = kb.accent,
             modifier = Modifier.fillMaxWidth(0.6f).height(3.dp),
         )
+        Spacer(Modifier.height(10.dp))
+        AiStopChip(focused = false, onStop)
     }
 }
 

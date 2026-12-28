@@ -20,4 +20,7 @@ sealed interface AiPanelAction {
 
     /** Puts back the text the last Replace took out of the field (#1813). */
     data object UndoReplace : AiPanelAction
+
+    /** Ends the run in progress, keeping what has arrived of its answer. */
+    data object Stop : AiPanelAction
 }

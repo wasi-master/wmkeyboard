@@ -164,6 +164,7 @@ internal fun AiPanel(
         onOpenToolSettings = onOpenToolSettings,
         onToggleRecent = { recentShown = !recentShown },
         onUndoReplace = { onPanel(AiPanelAction.UndoReplace) },
+        onStop = { onPanel(AiPanelAction.Stop) },
     )
     val focusedResult = state.focusedIndex(FocusRegion.RESULTS)
 
@@ -294,6 +295,9 @@ internal fun AiPanel(
                 ActionChips(actions, onAction, running = ai.action)
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     AiProgress(ai, state.settings, onToolApproval)
+                }
+                Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
+                    AiStopChip(focused = focusedResult == 0) { onPanel(AiPanelAction.Stop) }
                 }
             }
             is AiUi.Error -> Column(Modifier.fillMaxSize()) {
@@ -486,6 +490,9 @@ internal fun AiPanel(
                             stringResource(R.string.ime_ai_report_action),
                             modifier = Modifier.focusRing(focusedChip == reportChipIndex),
                         ) { onReport() }
+                    } else {
+                        // In the same place, and the same slot of the ring.
+                        AiStopChip(focused = focusedChip == reportChipIndex) { onPanel(AiPanelAction.Stop) }
                     }
                 }
                 Row(
@@ -501,7 +508,7 @@ internal fun AiPanel(
                     // push it off the edge.
                     if (state.aiRewriteUndo) {
                         val undoIndex = (if (state.settings.ai.diffView && ai.diffable && !ai.generating) 2 else 0) +
-                            (if (hasMarkdown) 1 else 0) + (if (ai.generating) 0 else 1)
+                            (if (hasMarkdown) 1 else 0) + 1
                         ToolPanelChip(
                             stringResource(R.string.ime_ai_undo_rewrite),
                             selected = true,
@@ -529,6 +536,15 @@ internal fun AiPanel(
     }
 }
 
+/** Ends the run in progress ([AiPanelAction.Stop]). */
+@Composable
+internal fun AiStopChip(focused: Boolean, onStop: () -> Unit) {
+    ToolPanelChip(
+        stringResource(R.string.ime_ai_chat_stop),
+        modifier = Modifier.focusRing(focused),
+    ) { onStop() }
+}
+
 /**
  * Single publisher for the ring's CHIPS and RESULTS regions — one owner per
  * region whatever state the panel is in, so a state change can never leave a
@@ -549,6 +565,7 @@ private fun AiFocusTargets(
     onOpenToolSettings: (ToolbarTool) -> Unit,
     onToggleRecent: () -> Unit,
     onUndoReplace: () -> Unit,
+    onStop: () -> Unit,
 ) {
     val ai = state.ai
     val chips: List<() -> Unit> = if (ai is AiUi.Ready) {
@@ -559,7 +576,7 @@ private fun AiFocusTargets(
                 add { onSetShowDiff(true) }
             }
             if (hasMarkdown) add(onToggleStripMarkdown)
-            if (!ai.generating) add(onReport)
+            add(if (ai.generating) onStop else onReport)
             if (state.aiRewriteUndo) add(onUndoReplace)
         }
     } else {
@@ -592,8 +609,9 @@ private fun AiFocusTargets(
             add { if (ai.instruction.isNotEmpty()) onRunCustom() }
             if (ai.history.isNotEmpty()) add(onToggleRecent)
         }
-        // The chips on screen are the label of what is in flight, not an offer.
-        is AiUi.Loading -> emptyList()
+        // The action chips on screen are the label of what is in flight, not
+        // an offer; Stop is the one thing to press.
+        is AiUi.Loading -> listOf(onStop)
         is AiUi.Error -> actions.map { { reRun(it) } } + listOf(onRetry)
         is AiUi.Ready -> actions.map { { reRun(it) } }
     }
