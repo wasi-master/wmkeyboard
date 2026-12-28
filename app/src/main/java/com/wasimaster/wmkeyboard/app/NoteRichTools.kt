@@ -93,6 +93,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TextFields
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TextFormat
 import com.wasimaster.wmkeyboard.core.media.gallery.MediaPrep
 import com.wasimaster.wmkeyboard.core.notes.NoteAttachments
+import com.wasimaster.wmkeyboard.core.notes.NotePictures
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteBlockStyle
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteDraft
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteFont
@@ -217,7 +218,7 @@ internal fun rememberNoteRichTools(
         if (uris.isEmpty()) return
         busy = true
         scope.launch {
-            val names = withContext(Dispatchers.IO) { uris.mapNotNull { importNotePicture(context, it) } }
+            val names = withContext(Dispatchers.IO) { uris.mapNotNull { NotePictures.store(context, it) } }
             busy = false
             tools.insertPictures(names)
             if (names.size < uris.size) message = context.getString(R.string.notes_rich_picture_failed)
@@ -384,35 +385,14 @@ private suspend fun readScan(context: Context, pages: List<File>, asText: Boolea
             }
             unread = true
         }
-        importNotePicture(context, uri)?.let { pictures += it }
+        NotePictures.store(context, uri)?.let { pictures += it }
         page.delete()
     }
     return ScanResult(texts.joinToString("\n\n"), pictures, unread)
 }
 
-/**
- * A picture into the note's attachments: decoded upright, no wider or taller
- * than [PICTURE_EDGE], and stored as a JPEG (a PNG when it has transparency).
- * Returns its name, or null when it could not be read or written.
- */
-internal fun importNotePicture(context: Context, uri: Uri): String? {
-    val bitmap = MediaPrep.decode(context, uri, PICTURE_EDGE) ?: return null
-    return try {
-        val out = ByteArrayOutputStream()
-        val png = bitmap.hasAlpha()
-        bitmap.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)
-        NoteAttachments.save(context.filesDir, out.toByteArray(), if (png) "png" else "jpg")
-    } catch (_: Exception) {
-        null
-    } finally {
-        bitmap.recycle()
-    }
-}
-
 private const val MAX_PICK = 10
-private const val PICTURE_EDGE = 2048
 private const val OCR_EDGE = 3072
-private const val JPEG_QUALITY = 85
 private const val CAMERA_DIR = "notes_camera"
 
 /**

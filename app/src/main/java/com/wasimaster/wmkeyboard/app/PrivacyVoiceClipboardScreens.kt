@@ -2207,6 +2207,8 @@ private fun clipHoldActionLabels(): Map<ClipHoldAction, String> = ClipHoldAction
             ClipHoldAction.EXTRACT_TEXT -> ImeR.string.ime_clip_extract_text
             ClipHoldAction.SEND_STICKER -> ImeR.string.ime_clip_send_as_sticker
             ClipHoldAction.ASK_AI -> ImeR.string.ime_selection_ask_ai
+            ClipHoldAction.SAVE_NOTE -> ImeR.string.ime_clip_save_note
+            ClipHoldAction.ADD_TODO -> ImeR.string.ime_clip_add_todo
         },
     )
 }

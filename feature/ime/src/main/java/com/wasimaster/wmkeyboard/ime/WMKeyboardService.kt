@@ -67474,11 +67474,17 @@ open class WMKeyboardService : InputMethodService() {
      * write to.
      */
     private fun saveSelectionAsNote(text: String) {
+        if (userUnlocked && _uiState.value.secureField) return
+        saveTextAsNote(text)
+    }
+
+    /** [text] into the notes, as [saveSelectionAsNote] says, whatever field is behind the keyboard. */
+    private fun saveTextAsNote(text: String) {
         if (!userUnlocked) {
             toast(R.string.ime_notes_unlock_toast)
             return
         }
-        if (_uiState.value.secureField || text.isBlank()) return
+        if (text.isBlank()) return
         reloadNotesIfChanged()
         val last = if (_uiState.value.settings.notes.saveSelectionAppends) noteStore.lastEdited() else null
         val appended = last?.let { noteStore.append(it.id, text) }
@@ -74132,7 +74138,51 @@ open class WMKeyboardService : InputMethodService() {
             onPin = ::onClipboardPin,
             holdButtons = { _uiState.value.settings.clipboard.chipHoldButtons },
             holdLabels = { _uiState.value.settings.clipboard.chipHoldLabels },
+            notesOn = { ToolbarTool.NOTES in _uiState.value.settings.enabledTools },
+            todoOn = { ToolbarTool.TODO in _uiState.value.settings.enabledTools },
+            onSaveNote = ::onClipSaveNote,
+            onAddTodo = ::onClipAddTodo,
         )
+    }
+
+    /**
+     * Save to Notes on a held clip (#1997): its text, or the picture itself,
+     * the way the selection bar's Save as note keeps a selection. The history
+     * keeps the clip.
+     */
+    private fun onClipSaveNote(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
+        if (!isClipboardAccessible() || item.sensitive) return
+        vibrate()
+        if (item.kind.isTextual) {
+            saveTextAsNote(item.text)
+            return
+        }
+        val path = item.imagePath ?: return
+        serviceScope.launch {
+            val name = withContext(Dispatchers.IO) {
+                com.wasimaster.wmkeyboard.core.notes.NotePictures.store(this@WMKeyboardService, Uri.fromFile(File(path)))
+            }
+            if (name == null) {
+                toast(R.string.ime_clip_note_picture_failed_toast)
+            } else {
+                saveTextAsNote(com.wasimaster.wmkeyboard.core.notes.NotePictures.link(name))
+            }
+        }
+    }
+
+    /** Add to the to-do list on a held clip (#1997): a copied list becomes a task for each of its lines. */
+    private fun onClipAddTodo(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
+        if (!isClipboardAccessible() || item.sensitive || !item.kind.isTextual) return
+        vibrate()
+        val tasks = com.wasimaster.wmkeyboard.core.todo.TodoLines.tasksIn(item.text)
+        if (tasks.isEmpty()) return
+        todoTool.addTasks(tasks) { added ->
+            if (added == 0) {
+                toast(R.string.ime_clip_todo_failed_toast)
+            } else {
+                toast(resources.safeQuantityString(R.plurals.ime_clip_todo_added_toast, added, added))
+            }
+        }
     }
 
     /**

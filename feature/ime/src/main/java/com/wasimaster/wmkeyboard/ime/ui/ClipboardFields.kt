@@ -65,6 +65,8 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CloudUpload
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.WorkOutline
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Inventory2
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LibraryAdd
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.PlaylistAdd
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.StickyNote2
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.StopCircle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.CheckCircle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Checklist
@@ -399,6 +401,13 @@ class ClipStripActions(
     },
     /** The held chip's buttons say their names (#612). */
     val holdLabels: () -> Boolean = { true },
+    /** Whether a held clip offers Save to Notes, and Add to the to-do list: their tools are on (#1997). */
+    val notesOn: () -> Boolean = { false },
+    val todoOn: () -> Boolean = { false },
+    /** A clip in the history, text or picture, as a new note. */
+    val onSaveNote: (ClipItem) -> Unit = {},
+    /** A text clip's lines as tasks. */
+    val onAddTodo: (ClipItem) -> Unit = {},
 )
 
 val LocalClipStripActions = androidx.compose.runtime.staticCompositionLocalOf<ClipStripActions?> { null }
@@ -4173,6 +4182,12 @@ private fun ClipHoldPopup(
         { onDismiss(); callbacks.actions.onName(item) }
     } else null
     val askAi = clipAskAi(item, onDismiss)
+    // Into the Notes and To-do tools (#1997), from the history as it is drawn.
+    val saves = LocalClipStripActions.current?.takeIf { hold.picked == null && !item.sensitive }
+    val saveNote: (() -> Unit)? = saves?.takeIf { it.notesOn() && (textual || image) }
+        ?.let { s -> { onDismiss(); s.onSaveNote(item) } }
+    val addTodo: (() -> Unit)? = saves?.takeIf { it.todoOn() && textual }
+        ?.let { s -> { onDismiss(); s.onAddTodo(item) } }
     if (fullText) {
         ClipFullTextPopup(
             item,
@@ -4222,6 +4237,8 @@ private fun ClipHoldPopup(
                     { onDismiss(); callbacks.onDelete(item) }
                 } else null,
                 onAskAi = askAi.takeIf { hold.picked == null },
+                onSaveNote = saveNote,
+                onAddTodo = addTodo,
             ),
             onPaste = if (hold.holdPaste) {
                 { onDismiss(); callbacks.onItem(item) }
@@ -4274,6 +4291,7 @@ private fun ClipHoldPopup(
         } else null,
         onName = onName,
         onPasteNext = pasteNext,
+        onSaveNote = saveNote,
         onPaste = { onDismiss(); callbacks.onItem(item) },
         onDismiss = onDismiss,
         // The same order and the same unticked buttons as a text clip's (#612).
@@ -4368,6 +4386,9 @@ private class ClipTextActions(
     val onDelete: (() -> Unit)? = null,
     /** The clip's text to the AI chat (#1929), to ask about it. */
     val onAskAi: (() -> Unit)? = null,
+    /** The clip as a new note, and its lines as tasks (#1997). */
+    val onSaveNote: (() -> Unit)? = null,
+    val onAddTodo: (() -> Unit)? = null,
 )
 
 /**
@@ -4652,6 +4673,12 @@ private fun ClipTextActionButton(action: ClipHoldAction, item: ClipItem, actions
         }
         ClipHoldAction.ASK_AI -> actions.onAskAi?.let {
             ClipTextActionIcon(Icons.Outlined.AutoAwesome, stringResource(R.string.ime_selection_ask_ai), tint, it)
+        }
+        ClipHoldAction.SAVE_NOTE -> actions.onSaveNote?.let {
+            ClipTextActionIcon(Icons.Outlined.StickyNote2, stringResource(R.string.ime_clip_save_note), tint, it)
+        }
+        ClipHoldAction.ADD_TODO -> actions.onAddTodo?.let {
+            ClipTextActionIcon(Icons.Outlined.PlaylistAdd, stringResource(R.string.ime_clip_add_todo), tint, it)
         }
         // A picture's own, in [ClipInfoPopup]: a text clip has none of them.
         ClipHoldAction.VIEW_IMAGE, ClipHoldAction.SHARE_IMAGE, ClipHoldAction.TRANSLATE_IMAGE,

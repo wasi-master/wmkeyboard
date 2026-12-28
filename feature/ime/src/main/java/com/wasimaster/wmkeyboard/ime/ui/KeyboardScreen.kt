@@ -165,6 +165,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.DriveFileRenameOutl
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.EmojiEmotions
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Fullscreen
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.LibraryAdd
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.StickyNote2
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.StopCircle
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Lock
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Password
@@ -40893,6 +40894,8 @@ internal fun ClipInfoPopup(
     onName: (() -> Unit)? = null,
     /** Paste next (#1178): what pastes next, the history left as it is. */
     onPasteNext: (() -> Unit)? = null,
+    /** A picture as a new note (#1997); null while the Notes tool is off. */
+    onSaveNote: (() -> Unit)? = null,
     /** Pastes the clip, as a tap on it does; at the end of the action row (#612). */
     onPaste: (() -> Unit)? = null,
     onDismiss: () -> Unit,
@@ -41061,6 +41064,9 @@ internal fun ClipInfoPopup(
                                         }
                                         com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.SEND_STICKER -> onSendSticker?.let {
                                             ClipTextActionIcon(Icons.Outlined.EmojiEmotions, stringResource(R.string.ime_clip_send_as_sticker), tint, it)
+                                        }
+                                        com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.SAVE_NOTE -> onSaveNote?.let {
+                                            ClipTextActionIcon(Icons.Outlined.StickyNote2, stringResource(R.string.ime_clip_save_note), tint, it)
                                         }
                                         com.wasimaster.wmkeyboard.core.settings.ClipHoldAction.PIN -> onTogglePin?.let {
                                             ClipTextActionIcon(

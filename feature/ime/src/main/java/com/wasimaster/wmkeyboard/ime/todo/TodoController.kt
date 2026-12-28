@@ -236,6 +236,26 @@ internal class TodoController(
     }
 
     /**
+     * Adds each of [texts] as a task, from outside the panel (#1997).
+     * [onDone] hears how many went in, on the main thread; none do before the
+     * first unlock, or once the list is full.
+     */
+    fun addTasks(texts: List<String>, onDone: (Int) -> Unit) {
+        onWorker {
+            val s = store ?: attach()
+            s?.reloadIfChanged()
+            val added = s?.let { list -> texts.count { list.add(it) != null } } ?: 0
+            if (s != null && added > 0) {
+                s.save()
+                publish()
+                TodoReminders.rearm(app)
+            }
+            kotlinx.coroutines.withContext(Dispatchers.Main) { onDone(added) }
+        }
+        scheduleSync(delayMs = SYNC_AFTER_EDIT_MS)
+    }
+
+    /**
      * Enter in the box. A new task or step is added and the box stays open,
      * empty, for the next one; an edit is kept and the keys go back.
      */

@@ -9988,6 +9988,12 @@ enum class ClipHoldAction {
      * rest.
      */
     ASK_AI,
+
+    /** The clip, a picture included, as a new note (#1997), while the Notes tool is on. */
+    SAVE_NOTE,
+
+    /** The clip's text on the to-do list, a task for each line of a list (#1997), while that tool is on. */
+    ADD_TODO,
     ;
 
     companion object {

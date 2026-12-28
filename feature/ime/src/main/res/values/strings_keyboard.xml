@@ -1201,6 +1201,14 @@
     <string name="ime_clip_compose_email">Compose email</string>
     <string name="ime_clip_view_image">View</string>
     <string name="ime_clip_extract_text">Extract text</string>
+    <string name="ime_clip_save_note">Save to Notes</string>
+    <string name="ime_clip_add_todo">Add to the to-do list</string>
+    <plurals name="ime_clip_todo_added_toast">
+        <item quantity="one">Added <xliff:g id="count" example="1">%1$d</xliff:g> task to your to-do list</item>
+        <item quantity="other">Added <xliff:g id="count" example="4">%1$d</xliff:g> tasks to your to-do list</item>
+    </plurals>
+    <string name="ime_clip_todo_failed_toast">Nothing was added. Your to-do list is full, or the phone hasn\'t been unlocked yet.</string>
+    <string name="ime_clip_note_picture_failed_toast">That picture couldn\'t be read, so no note was made.</string>
     <string name="ime_clip_translate_image">Translate</string>
     <string name="ime_clip_extract_parts">Extract</string>
     <string name="ime_clip_extract_links">Links</string>
