@@ -27908,6 +27908,9 @@ open class WMKeyboardService : InputMethodService() {
         // a layout that is not English's (`hello` on Avro).
         engine.secondaryEnglishNgramPack =
             if (engine.englishAsSecondary) loadNgramPack("en", withSecondaries = false) else NgramPack.EMPTY
+        // Whether these words can be glided is asked now that they are here
+        // ([startGlideReadinessWatcher]), not when the settings next arrive.
+        glideSourcesEpoch.update { it + 1 }
     }
 
     /** What [bindEngineToLayout] last bound the engine from. */
@@ -44427,7 +44430,18 @@ open class WMKeyboardService : InputMethodService() {
                     val measuredKey = Triple(gate.languageId, alphabet, wordsVersion)
                     val putOff = allowed && engine != null && deviceLoad.level == LoadLevel.HEAVY &&
                         glideCoverageMeasured == measuredKey
-                    val ready = if (putOff) {
+                    // This runs inside the update that names the new language,
+                    // before [bindEngineToLayout] has given the engine its
+                    // words. Measured then, the lists of the language just left
+                    // answered for the new keys, German's umlauts on an English
+                    // board, and swipes were read as taps until the settings
+                    // pass a second or more later (#1983). The last answer
+                    // stands instead, and the bind asks again.
+                    val behind = allowed && engine != null && gate.phonetic == null &&
+                        engine.primaryLanguageId != (gate.languageId.takeUnless { it == FancyStyles.LANG_ID } ?: "en")
+                    val ready = if (behind) {
+                        _uiState.value.glideReady
+                    } else if (putOff) {
                         glideCoverageDeferred = true
                         _uiState.value.glideReady
                     } else {
