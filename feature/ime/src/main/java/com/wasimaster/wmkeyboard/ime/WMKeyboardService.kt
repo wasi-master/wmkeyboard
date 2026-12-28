@@ -524,6 +524,7 @@ import com.wasimaster.wmkeyboard.core.settings.NoKeyboardModeId
 import com.wasimaster.wmkeyboard.core.settings.resolveKeyboardMode
 import com.wasimaster.wmkeyboard.core.settings.imeActionFields
 import com.wasimaster.wmkeyboard.core.settings.textShapeFields
+import com.wasimaster.wmkeyboard.core.snippets.DictionaryShortcuts
 import com.wasimaster.wmkeyboard.core.snippets.Snippet
 import com.wasimaster.wmkeyboard.core.snippets.SnippetAsk
 import com.wasimaster.wmkeyboard.core.snippets.SnippetCandidate
@@ -33426,7 +33427,7 @@ open class WMKeyboardService : InputMethodService() {
     private fun japaneseUserWords(): JapaneseUserWords {
         // Direct boot: the imported lists are behind the user's credential.
         if (!userUnlocked) return JapaneseUserWords.EMPTY
-        val rows = CustomDictionaries.lists(filesDir, "ja").flatMap { list ->
+        val rows = CustomDictionaries.lists(filesDir, JAPANESE).flatMap { list ->
             runCatching {
                 list.bufferedReader().useLines { ConversionWordLists.rows(it, ConversionWordLists.Reading.KANA) }
             }.getOrDefault(emptyList())
@@ -40111,6 +40112,31 @@ open class WMKeyboardService : InputMethodService() {
         pinyinWordsFeed.refresh(serviceScope, userLexicon, engine)
     }
 
+    /** What [CjkDictionaries.japanesePersonal] was last made from, so an unchanged list builds nothing. */
+    private var japanesePersonalPairs: List<Pair<String, String>> = emptyList()
+
+    /**
+     * The words with a kana shortcut in the personal dictionary, and in
+     * Android's own when its shortcuts are on, handed to the Japanese engines
+     * as candidates for that reading (#2022). Read at the start of each
+     * reading, the way [refreshPinyinWords] is, since either list can be
+     * edited while the keyboard is up.
+     */
+    private fun refreshJapaneseWords(state: KeyboardUiState) {
+        if (state.language.id != JAPANESE || !::snippetStore.isInitialized) return
+        val android = if (state.settings.suggestionStrip.expandUserDictShortcuts) {
+            userDictShortcuts.filterValues { '\n' !in it }.toList()
+        } else {
+            emptyList()
+        }
+        val pairs = (DictionaryShortcuts.pairs(snippetStore) + android).mapNotNull { (shortcut, word) ->
+            ConversionWordLists.kanaReading(shortcut)?.let { it to word }
+        }
+        if (pairs == japanesePersonalPairs) return
+        japanesePersonalPairs = pairs
+        CjkDictionaries.japanesePersonal = JapaneseUserWords.of(pairs)
+    }
+
     /**
      * The strip for a conversion IME: the composer's own reading→character
      * candidates, plus the chip that says when the pack behind them is not on
@@ -40125,6 +40151,8 @@ open class WMKeyboardService : InputMethodService() {
         commitResolution = null
         val typed = composing.toString()
         val composer = state.composer
+        // Empty counts too: a swiped reading arrives several letters at once.
+        if (typed.length <= 1) refreshJapaneseWords(state)
         // A new reading: what is written before it is the context its first
         // word is scored after (#580 follow-up). Read once per reading, from
         // the field, since the caret may have moved since the last commit.
@@ -40284,20 +40312,26 @@ open class WMKeyboardService : InputMethodService() {
      * keyword (#1029), which would otherwise be out of reach for anyone typing
      * on a conversion layout. `note` is a reading too, so nothing happens
      * without a tap, and the chips wait behind every candidate. Letters only: a
-     * T9 pad's digits are not a word anyone meant as a trigger.
+     * T9 pad's digits are not a word anyone meant as a trigger. In Japanese the
+     * kana the reading spells are matched as well, typed on a kana pad or in
+     * romaji (#2022); a personal word is a candidate already and gets no chip.
      */
     private fun conversionShortcuts(state: KeyboardUiState, typed: String): Map<String, ConversionShortcut> {
         if (!state.settings.suggestionStrip.shortcutsWhileConverting) return emptyMap()
         if (state.secureField || state.stripSilenced || !state.allowsTypingIntelligence) return emptyMap()
-        if (!typed.all { it in 'a'..'z' || it in 'A'..'Z' }) return emptyMap()
+        val letters = typed.all { it in 'a'..'z' || it in 'A'..'Z' }
+        val kana = if (state.language.id == JAPANESE) ConversionWordLists.kanaReading(Kana.toHiragana(typed)) else null
+        if (!letters && kana == null) return emptyMap()
         val out = LinkedHashMap<String, ConversionShortcut>()
-        snippetStore.matchTrigger(typed)?.let { snippet ->
-            snippetCandidates(snippet, typed).firstOrNull()?.let { first ->
+        val trigger = typed.takeIf { letters && snippetStore.matchTrigger(it) != null } ?: kana ?: typed
+        val offered = kana?.let(CjkDictionaries.japanesePersonal::exact).orEmpty()
+        snippetStore.matchTrigger(trigger)?.takeUnless { it.text.trim() in offered }?.let { snippet ->
+            snippetCandidates(snippet, trigger).firstOrNull()?.let { first ->
                 val label = first.text.lineSequence().first().take(CONVERSION_SNIPPET_CHIP_CHARS)
                 if (label.isNotBlank()) out[label] = ConversionShortcut.Text(first.text, first.cursorOffset)
             }
         }
-        if (state.settings.smartSuggestions) {
+        if (letters && state.settings.smartSuggestions) {
             SmartSuggest.keywordTool(typed, smartContext(state))?.let { tool ->
                 // With the arrow, the chip's text is never a word the reading
                 // converts to. A tap is resolved by text, and a Chinese Notes
@@ -81987,6 +82021,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** Idle time before Android ends a stylus handwriting session (issue #386). */
         private const val STYLUS_SESSION_TIMEOUT_MS = 10_000L
+
+        /** The language whose readings are kana, for the words kept under one (#2022). */
+        private const val JAPANESE = "ja"
 
         /** Ink language subtags whose glyphs take many strokes; see [handwritingRecognitionDelayMs]. */
         private val MULTI_STROKE_HW_LANGUAGES = setOf("bn", "ja", "zh", "ko")

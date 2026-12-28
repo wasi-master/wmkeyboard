@@ -46,6 +46,15 @@ object CjkDictionaries {
     var japaneseUser: JapaneseUserWords = JapaneseUserWords.EMPTY
         set(value) { field = value; invalidate() }
 
+    /**
+     * The words the user gave a kana shortcut in their personal dictionary
+     * (#2022): `おけ` for おk. Neither engine's table has these, so both read
+     * them from here.
+     */
+    @Volatile
+    var japanesePersonal: JapaneseUserWords = JapaneseUserWords.EMPTY
+        set(value) { field = value; invalidate() }
+
     /** Stroke-order → Hanzi table for the 笔画 input method (downloadable pack). */
     @Volatile
     var stroke: CodeTableDictionary = CodeTableDictionary.EMPTY

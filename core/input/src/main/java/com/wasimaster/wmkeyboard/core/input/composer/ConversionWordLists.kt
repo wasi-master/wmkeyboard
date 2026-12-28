@@ -40,7 +40,7 @@ object ConversionWordLists {
     enum class Reading { PINYIN, JYUTPING, KANA }
 
     /** Bump when a list's lines are read or scaled differently, so tables merged by an older version are made again. */
-    private const val MERGE_VERSION = 1
+    private const val MERGE_VERSION = 2
 
     /**
      * What the table merged from [pack] and [lists] is made of, for
@@ -161,7 +161,9 @@ object ConversionWordLists {
                 spelled.append(asReading)
                 continue
             }
-            if (word == null && isWord(field)) word = field
+            if (word == null && (isWord(field) || (reading == Reading.KANA && spelled.isNotEmpty() && isAsciiWord(field)))) {
+                word = field
+            }
         }
         val w = word ?: return null
         if (spelled.isEmpty()) return null
@@ -181,7 +183,7 @@ object ConversionWordLists {
         val spelled = kanaReading(match.groupValues[1].replace("う゛", "ゔ")) ?: return emptyList()
         return match.groupValues[2].split('/').mapNotNull { candidate ->
             val word = candidate.substringBefore(';').trim()
-            word.takeIf { it.isNotEmpty() && !it.startsWith("(") && isWord(it) }?.let { Parsed(spelled, it, null, null) }
+            word.takeIf { it.isNotEmpty() && !it.startsWith("(") && isJapaneseWord(it) }?.let { Parsed(spelled, it, null, null) }
         }
     }
 
@@ -208,7 +210,7 @@ object ConversionWordLists {
             } else if (field.startsWith("#")) {
                 whole = CANNA_WHOLE_WORDS.matches(field.substringBefore('*'))
                 count = field.substringAfter('*', "").toLongOrNull()?.coerceAtLeast(0)
-            } else if (whole && isWord(field)) {
+            } else if (whole && isJapaneseWord(field)) {
                 out += Parsed(spelled, field, count, null)
             }
         }
@@ -268,7 +270,11 @@ object ConversionWordLists {
         return out.toString().takeIf { it.isNotEmpty() }
     }
 
-    private fun kanaReading(field: String): String? {
+    /**
+     * [field] as the hiragana a Japanese reading is keyed by, katakana folded
+     * and spaces gone; null when anything but kana is in it.
+     */
+    fun kanaReading(field: String): String? {
         val out = StringBuilder(field.length)
         for (c in field) {
             when (c) {
@@ -284,6 +290,18 @@ object ConversionWordLists {
     /** A word in a language with its own script: something past ASCII in it, and short enough to be one. */
     private fun isWord(field: String): Boolean =
         field.length <= MAX_WORD_LENGTH && field.any { it.code > ASCII_END } && field.none { it.isWhitespace() }
+
+    /**
+     * A Japanese word written in ASCII alone, `orz`, `OK` or `(^w^)` (#2022).
+     * Only once the line has given its kana reading, which is what tells such
+     * a word from a column of something else. A lone symbol is a placeholder.
+     */
+    private fun isAsciiWord(field: String): Boolean =
+        field.length <= MAX_WORD_LENGTH && field.none { it.isWhitespace() } &&
+            (field.length > 1 || field.first().isLetterOrDigit())
+
+    private fun isJapaneseWord(field: String): Boolean =
+        field.isNotEmpty() && (isWord(field) || isAsciiWord(field))
 
     /**
      * Canna's parts of speech whose entries are whole words, going by what

@@ -549,6 +549,10 @@ A list goes live the next time you open a text field, and only the table for its
 
 Japanese lists reach [Mozc](#the-mozc-engine) as well, though Mozc keeps its own dictionary and never reads the pack. A word filed under exactly the reading you typed comes first in Mozc's candidates, the way Gboard puts its user dictionary first, and a word under a longer reading shows a few places down once you've typed its first two kana. Picking one of them teaches Mozc nothing, since it isn't Mozc's word.
 
+Since 0.6.10 a Japanese word can be written in plain ASCII, such as `orz`, `OK` or `(^w^)`, as long as its line has a kana reading.
+
+For a word or two you don't need a file. Add the word to your [personal dictionary](/smart/personal-dictionary/) and give it a **Shortcut** in kana: from 0.6.10 it leads the candidates for that reading, in both engines. A [snippet](/tools/snippets/) with a kana trigger is offered too, as a chip behind the candidates, while **Shortcuts while converting** is on.
+
 #### Dictionaries made for fcitx5, Rime or Sogou
 
 Most Chinese dictionary projects on GitHub are built for the desktop input methods, and many ship two files per release: a `.dict` for fcitx5 and a `.dict.yaml` for Rime. Take the `.dict.yaml`. It is the Rime format from the list above, so it imports as it is: pick **Chinese**, open **Custom dictionaries** and import the file.

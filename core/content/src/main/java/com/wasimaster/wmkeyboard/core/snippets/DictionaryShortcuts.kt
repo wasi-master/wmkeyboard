@@ -39,6 +39,24 @@ object DictionaryShortcuts {
     }
 
     /**
+     * Every shortcut in this folder with its word, in list order, for a
+     * conversion keyboard to offer among its candidates (#2022). Empty with
+     * the folder switched off. A word that has been made more than a word since
+     * (several lines, a `{date}`, a choice of expansions) is left to the
+     * snippets, which know what to do with it.
+     */
+    fun pairs(store: SnippetStore): List<Pair<String, String>> {
+        val folder = store.folders().firstOrNull { it.name == FOLDER_NAME && it.enabled } ?: return emptyList()
+        return store.items().filter { it.folderId == folder.id && isPlainWord(it) }.flatMap { snippet ->
+            (listOfNotNull(snippet.trigger) + snippet.aliases).map { it to snippet.text.trim() }
+        }
+    }
+
+    /** Whether [snippet] types its text as it stands, on one line. */
+    private fun isPlainWord(snippet: Snippet): Boolean =
+        snippet.text.isNotBlank() && !snippet.hasChoices() && snippet.text.none { it == '\n' || it == '{' }
+
+    /**
      * Removes the shortcuts in this folder that offer one of [words], and says
      * how many went (Telegram 15231). A word deleted from the personal
      * dictionary took nothing else with it, so its shortcut went on offering

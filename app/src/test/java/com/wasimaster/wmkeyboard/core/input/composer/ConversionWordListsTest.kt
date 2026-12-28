@@ -97,6 +97,20 @@ class ConversionWordListsTest {
     }
 
     @Test
+    fun `a Japanese word in ASCII alone counts once the line gives its reading`() {
+        val read = rows(
+            "おるず\torz\nかお\t(^w^)\t顔文字\nおけ /OK/桶/\nわら\tw\norz\tface\nあい\t-",
+            ConversionWordLists.Reading.KANA,
+        )
+        assertEquals(
+            listOf("おるず" to "orz", "かお" to "(^w^)", "おけ" to "OK", "おけ" to "桶", "わら" to "w"),
+            read.map { it.pair() },
+        )
+        // Chinese lists carry English glosses in the same place, so theirs stay out.
+        assertTrue(rows("ni hao\thello", ConversionWordLists.Reading.PINYIN).isEmpty())
+    }
+
+    @Test
     fun `a line with no reading or no word is skipped`() {
         val text = "你好\nhello world 5\n# comment\n\n"
         assertTrue(rows(text, ConversionWordLists.Reading.PINYIN).isEmpty())

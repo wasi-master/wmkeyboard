@@ -47,6 +47,10 @@ object JapaneseComposer : Composer {
     /** Multi-word whole-buffer readings offered where no word converts the whole buffer. */
     private const val STITCH = 2
 
+    /** How many personal words under a longer shortcut one reading offers, and how far down they start. */
+    private const val PERSONAL_COMPLETIONS = 3
+    private const val PERSONAL_COMPLETIONS_AT = 3
+
     /**
      * Log-penalty for each kana read with a mark the user did not type.
      *
@@ -192,6 +196,14 @@ object JapaneseComposer : Composer {
         val whole = spans.joinToString("") { it.kana }
         val romaji = spans.sumOf { it.romajiLen }
         val out = LinkedHashMap<String, Cand>()
+        // A word the user gave this very shortcut leads, as in Mozc (#2022).
+        val personal = CjkDictionaries.japanesePersonal
+        fun addPersonal(word: String) {
+            val text = HanVariant.toKyujitai(word)
+            out.getOrPut(text) { Cand(text, romaji, whole, word) }
+        }
+        personal.exact(whole).forEach(::addPersonal)
+        val completions = personal.completions(whole, PERSONAL_COMPLETIONS)
         if (spans.size <= MAX_LATTICE_UNITS) {
             // One unit per transducer step, so a consumed *kana* prefix maps back
             // to consumed *romaji* by the spans the transducer already tracked.
@@ -217,11 +229,14 @@ object JapaneseComposer : Composer {
                 ),
                 user = CjkLearning.userData(NAMESPACE),
             )
-            for (cand in decoded) {
+            for ((i, cand) in decoded.withIndex()) {
+                if (i == PERSONAL_COMPLETIONS_AT) completions.forEach(::addPersonal)
                 val text = HanVariant.toKyujitai(cand.text)
                 out.getOrPut(text) { Cand(text, cand.consumed, cand.reading, cand.text) }
             }
         }
+        // The dictionary may have had fewer words than it takes to reach them.
+        completions.forEach(::addPersonal)
         // Trailing plain-kana choices for the whole buffer, always available so
         // this works as a kana keyboard with no conversion pack at all.
         out.getOrPut(whole) { Cand(whole, romaji, whole) }

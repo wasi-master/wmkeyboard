@@ -27,6 +27,7 @@ class CjkComposerTest {
     fun resetCjkGlobals() {
         CjkDictionaries.pinyin = ConversionDictionary.EMPTY
         CjkDictionaries.japanese = ConversionDictionary.EMPTY
+        CjkDictionaries.japanesePersonal = JapaneseUserWords.EMPTY
         PinyinSyllables.valid = emptySet()
         T9Pinyin.index = emptyMap()
         Jianpin.index = Jianpin.EMPTY
@@ -301,6 +302,23 @@ class CjkComposerTest {
         // Half-width katakana is not cycled: its marks are separate code points,
         // so a one-char swap cannot express ｶ → ｶﾞ.
         assertEquals('ｶ', Kana.cycleVariant('ｶ'))
+    }
+
+    @Test
+    fun `a personal word leads its kana shortcut and completes a longer one`() {
+        CjkDictionaries.japanese = ConversionDictionary.parse(sequenceOf("おけ\t桶\t100", "お\t尾\t50"))
+        CjkDictionaries.japanesePersonal = JapaneseUserWords.of(listOf("おけ" to "おk", "おけまる" to "おk丸"))
+        // On a kana pad and in romaji alike, taking the whole reading.
+        for (typed in listOf("おけ", "oke")) {
+            val cands = JapaneseComposer.candidates(typed)
+            assertEquals("おk", cands[0])
+            assertTrue("桶" in cands)
+            assertTrue("おk丸" in cands)
+            assertEquals(typed.length, JapaneseComposer.consumedForIndex(typed, 0))
+        }
+        // With no pack on the phone they are still there.
+        CjkDictionaries.japanese = ConversionDictionary.EMPTY
+        assertEquals("おk", JapaneseComposer.candidates("おけ")[0])
     }
 
     @Test

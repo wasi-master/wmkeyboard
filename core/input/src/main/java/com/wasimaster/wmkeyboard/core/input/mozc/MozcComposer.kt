@@ -35,7 +35,8 @@ import com.wasimaster.wmkeyboard.core.input.composer.Kana
  * dictionary has never heard of: a Gboard personal dictionary's `よろ →
  * よろしくお願いします` comes first when `よろ` is typed, and a word filed
  * under a longer reading shows a few places down as a completion once the
- * first two kana of it are typed.
+ * first two kana of it are typed. So do the words with a kana shortcut in the
+ * personal dictionary ([CjkDictionaries.japanesePersonal], #2022), ahead of them.
  *
  * With "Numbers in the reading" on ([MozcEngine.numbersInReading]) digits
  * join the reading too, so Mozc
@@ -222,7 +223,8 @@ class MozcComposer internal constructor(val base: Composer) : Composer {
         if (split != null && ops == null) segmenting = null
         val preceding = CjkContext.text
         val user = CjkDictionaries.japaneseUser
-        val key = "$buffer|${ops?.joinToString(",")}|$preceding|${System.identityHashCode(user)}|${HanVariant.kyujitaiStamp()}|${MozcNeural.stamp}"
+        val personal = CjkDictionaries.japanesePersonal
+        val key = "$buffer|${ops?.joinToString(",")}|$preceding|${System.identityHashCode(user)}|${System.identityHashCode(personal)}|${HanVariant.kyujitaiStamp()}|${MozcNeural.stamp}"
         val generation = MozcRuntime.generation
         last?.takeIf { it.key == key && it.generation == generation }?.let { return it }
         if (buffer.isEmpty()) return Ranked(key, generation, emptyList(), IntArray(0), IntArray(0), "", preceding, null, emptyList(), 0)
@@ -277,9 +279,14 @@ class MozcComposer internal constructor(val base: Composer) : Composer {
         // registered phrase is one unit. They take the reading Mozc was given,
         // and carry no Mozc id, so picking one teaches Mozc nothing.
         val userChars = if (converted.isEmpty()) 0 else bufferChars(converted.length)
-        val completions = if (ops == null && converted.isNotEmpty()) user.completions(converted, USER_COMPLETIONS) else emptyList()
+        val completions = if (ops == null && converted.isNotEmpty()) {
+            (personal.completions(converted, USER_COMPLETIONS) + user.completions(converted, USER_COMPLETIONS))
+                .distinct().take(USER_COMPLETIONS)
+        } else {
+            emptyList()
+        }
         if (ops == null && converted.isNotEmpty()) {
-            for (word in user.exact(converted)) add(word, userChars, -1, DEPTH - KANA_FORMS)
+            for (word in personal.exact(converted) + user.exact(converted)) add(word, userChars, -1, DEPTH - KANA_FORMS)
         }
         // Mozc's own list stops short of the depth, so the kana forms after it
         // always fit.

@@ -50,6 +50,17 @@ class DictionaryShortcutsTest {
     }
 
     @Test
+    fun `the pairs are the folder's plain words, and none with it off`() {
+        val store = SnippetStore(null)
+        DictionaryShortcuts.add(store, "おけ", "おk")
+        DictionaryShortcuts.add(store, "きょう", "{date}")
+        store.add(Snippet(id = 0, label = "mine", text = "うち", trigger = "うち"))
+        assertEquals(listOf("おけ" to "おk"), DictionaryShortcuts.pairs(store))
+        store.setFolderEnabled(store.folders().single().id, false)
+        assertTrue(DictionaryShortcuts.pairs(store).isEmpty())
+    }
+
+    @Test
     fun `a shortcut that cannot be matched is refused`() {
         assertNull(DictionaryShortcuts.add(SnippetStore(null), "   ", "word"))
     }
