@@ -42,6 +42,18 @@ class CorrectionMemoryTest {
     }
 
     @Test
+    fun theFixTaughtLastLeadsTheViewer() {
+        val file = File(temp.root, "learned.json")
+        val m = memory(file)
+        repeat(3) { m.teach("teh", "the", layout, CorrectionMemory.Kind.PAIR_ONLY) }
+        m.save()
+        m.teach("recieve", "receive", layout, CorrectionMemory.Kind.PAIR_ONLY)
+        m.save()
+        assertEquals(listOf("teh", "recieve"), memory(file).pairs().map { it.first })
+        assertEquals(listOf("recieve", "teh"), memory(file).pairsNewestFirst().map { it.first })
+    }
+
+    @Test
     fun aSlipMovesOnOneLayoutOnly() {
         val m = memory()
         m.teach("t3st", "test", layout, CorrectionMemory.Kind.PAIR_AND_HABITS)

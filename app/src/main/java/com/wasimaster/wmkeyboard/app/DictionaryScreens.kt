@@ -2794,7 +2794,7 @@ private fun readLearned(memoryFile: java.io.File, statsFile: java.io.File, level
     // would come back as nothing, so the list goes on saying what it holds,
     // under a caption that it is being ignored.
     val stats = CorrectionStats(statsFile).apply { if (level != UndoMemory.OFF) this.memory = level }
-    val pairs = memory.pairs()
+    val pairs = memory.pairsNewestFirst()
     return LearnedView(
         pairs = pairs,
         leading = pairs.map { it.first }.distinct().associateWith { memory.fixFor(it)?.fixed },

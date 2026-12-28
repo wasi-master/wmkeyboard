@@ -3,6 +3,11 @@ package com.wasimaster.wmkeyboard.core.prediction
 import com.wasimaster.wmkeyboard.core.engine.NativeHandles
 import com.wasimaster.wmkeyboard.core.util.SnapshotFile
 import java.io.File
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 
 /**
  * What the user's own fixes have taught autocorrect.
@@ -145,6 +150,28 @@ class CorrectionMemory(private val storageFile: File?) {
         val counts = parts[2] as IntArray
         val byHand = parts[3] as IntArray
         return List(typed.size) { typed[it] to Taught(fixed[it], counts[it], byHand[it] != 0) }
+    }
+
+    /**
+     * [pairs] with the ones taught last in front, then the most used, for the
+     * viewer. When a pair was last taught is read off the file, which counts
+     * saves and not days, so pairs of one sitting come together. A pair not
+     * saved yet is the newest there is.
+     */
+    fun pairsNewestFirst(): List<Pair<String, Taught>> {
+        val taughtAt = HashMap<Pair<String, String>, Long>()
+        runCatching {
+            val text = storageFile?.takeIf { it.exists() }?.readText() ?: return@runCatching
+            Json.parseToJsonElement(text).jsonObject["pairs"]?.jsonObject?.forEach { (typed, fixes) ->
+                for (fix in fixes.jsonArray) {
+                    val stored = fix.jsonObject
+                    val fixed = stored["fixed"]?.jsonPrimitive?.content ?: continue
+                    taughtAt[typed to fixed] = stored["gen"]?.jsonPrimitive?.longOrNull ?: 0L
+                }
+            }
+        }
+        // Stable, so pairs of the same save keep the most-used order.
+        return pairs().sortedByDescending { (typed, taught) -> taughtAt[typed to taught.fixed] ?: Long.MAX_VALUE }
     }
 
     fun pairCount(): Int = PredictionNative.cmPairCount(native)
