@@ -3341,6 +3341,7 @@ internal object SettingsRowIcons {
         put(R.string.privacy_password_shuffle_title) { Icons.Outlined.Shuffle }
         put(R.string.typing_one_language_per_swipe_title) { Icons.Outlined.Language }
         put(R.string.languages_other_digits_title) { Icons.Outlined.Numbers }
+        put(R.string.langemoji_emoji_bar_panel_button_title) { Icons.Outlined.EmojiEmotions }
         put(R.string.files_tool_recycle_bin_title) { Icons.Outlined.Delete }
     }
 

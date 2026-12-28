@@ -228,6 +228,9 @@
     <string name="langemoji_emoji_bar_scroll_title">Scroll the emoji row</string>
     <string name="langemoji_emoji_bar_scroll_subtitle">Swipe sideways for the emoji after the visible ones</string>
     <string name="langemoji_emoji_bar_scroll_info">When this is on, and it is on by default, you can swipe the row sideways to reach the emoji after the visible ones. When this is off, the row does not move. It shows only the emoji that fit, so a sideways swipe cannot move it under your finger.</string>
+    <string name="langemoji_emoji_bar_panel_button_title">Panel button on the emoji row</string>
+    <string name="langemoji_emoji_bar_panel_button_subtitle">The smiley at the start of the row opens every emoji</string>
+    <string name="langemoji_emoji_bar_panel_button_info">The button at the start of the emoji row opens the emoji panel. If you open the panel another way, with the emoji key or a toolbar button, turn this off and the emoji get its room. This setting is on by default.</string>
     <!-- "Rows &amp; bars" is the name of another settings screen. -->
 
     <string name="langemoji_emoji_style_title">Emoji style</string>

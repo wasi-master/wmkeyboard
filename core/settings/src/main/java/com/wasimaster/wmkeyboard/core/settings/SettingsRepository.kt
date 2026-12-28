@@ -10925,6 +10925,8 @@ data class EmojiSettings(
      * emoji and drops the rest, so the row never moves.
      */
     val barScrollable: Boolean = true,
+    /** The button at the start of the emoji row that opens the whole panel. Off, its room goes to the emoji. */
+    val barPanelButton: Boolean = true,
     /**
      * How many emoji the row fits across its width — equally, how tightly it
      * packs them, since each glyph shrinks to its slot. Beyond this the emoji
@@ -19099,6 +19101,7 @@ class SettingsRepository(private val context: Context) {
             unicodeSearch = p[EMOJI_UNICODE_SEARCH] ?: defaults.emoji.unicodeSearch,
             unicodeSuggestions = p[EMOJI_UNICODE_SUGGESTIONS] ?: defaults.emoji.unicodeSuggestions,
             barScrollable = p[EMOJI_BAR_SCROLLABLE] ?: defaults.emoji.barScrollable,
+            barPanelButton = EmojiRowPrefs.panelButton(p) ?: defaults.emoji.barPanelButton,
             barCount = p[EMOJI_BAR_COUNT]?.coerceIn(EmojiBarCountRange)
                 ?: defaults.emoji.barCount,
             gridCellSize = p[EMOJI_GRID_CELL_SIZE]?.coerceIn(EmojiGridCellSizeRange)
@@ -31226,6 +31229,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setEmojiBarScrollable(value: Boolean) =
         editPrefs { it[EMOJI_BAR_SCROLLABLE] = value }
+
+    suspend fun setEmojiBarPanelButton(value: Boolean) =
+        editPrefs { EmojiRowPrefs.setPanelButton(it, value) }
 
     suspend fun setEmojiBarCount(value: Int) =
         editPrefs { it[EMOJI_BAR_COUNT] = value.coerceIn(EmojiBarCountRange) }
