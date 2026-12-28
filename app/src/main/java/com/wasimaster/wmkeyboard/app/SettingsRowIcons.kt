@@ -3358,6 +3358,7 @@ internal object SettingsRowIcons {
         put(R.string.layout_split_right_dp_title) { Icons.Outlined.Straighten }
         put(R.string.layout_split_cut_title) { Icons.Outlined.ContentCut }
         put(R.string.hidden_manage_title) { Icons.Outlined.VisibilityOff }
+        put(R.string.layout_editor_broadcast_more_title) { Icons.Outlined.Campaign }
     }
 
     operator fun get(@StringRes id: Int): ImageVector? = map[id]?.invoke()
