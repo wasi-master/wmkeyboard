@@ -79,6 +79,8 @@ import androidx.compose.material3.RadioButton
 import com.wasimaster.wmkeyboard.core.layout.BottomRowRule
 import com.wasimaster.wmkeyboard.core.layout.BottomRowRules
 import com.wasimaster.wmkeyboard.core.layout.KeyRole
+import com.wasimaster.wmkeyboard.core.layout.asTypedOver
+import com.wasimaster.wmkeyboard.core.layout.markInPlaceOf
 import com.wasimaster.wmkeyboard.core.layout.AddressField
 import com.wasimaster.wmkeyboard.core.layout.AddressHolds
 import com.wasimaster.wmkeyboard.core.layout.ArrangedGrid
@@ -140,6 +142,7 @@ import com.wasimaster.wmkeyboard.core.layout.ImportedLayout
 import com.wasimaster.wmkeyboard.core.layout.LayoutFile
 import com.wasimaster.wmkeyboard.core.layout.LayoutMessage
 import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
+import com.wasimaster.wmkeyboard.core.script.ScriptDef
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.background
@@ -3342,6 +3345,8 @@ internal fun KeyLayoutEditorScreen(
             keyboardModes = keyboardModeList,
             kanaPad = !secondary && edited.watch { it.language().id == "ja" },
             boardKey = boardKey(ref),
+            marksFrom = if (secondary || !layer.isCycled || layer == LayoutLayer.FN) null else edited.watch { it.script() },
+            marksOnLetters = layer == LayoutLayer.LETTERS && pageKey == null,
         )
     }
 
@@ -7017,6 +7022,13 @@ internal fun KeyEditSheet(
     holdTarget: PopupTarget? = null,
     /** Takes the focus to the field a new alternate is typed in. */
     addAlternateFocus: FocusRequester? = null,
+    /**
+     * The script whose own full stop, comma and question mark take the place
+     * of the plain ones on this grid; null for a grid nothing is replaced on.
+     */
+    marksFrom: ScriptDef? = null,
+    /** Whether this is the letters page, the only one the full stop changes on. */
+    marksOnLetters: Boolean = true,
 ) {
     var pickingAction by remember { mutableStateOf(false) }
     // The action a broadcast key sends (#1902), asked straight after the
@@ -7078,6 +7090,11 @@ internal fun KeyEditSheet(
         onPaste = onPaste,
     )
 
+    // The language's own mark, where the keyboard draws it over the one here.
+    val replacedBy = marksFrom?.takeIf { key.action == KeyAction.Text && key.role != KeyRole.Plain }
+        ?.markInPlaceOf(key.label, marksOnLetters)?.takeIf { it == boardKey?.label }
+    fun Key.typedBy(before: Key): Key = marksFrom?.let { asTypedOver(before, it, marksOnLetters) } ?: this
+
     // What the key is and what a tap does.
     SettingsGroup(stringResource(R.string.layout_editor_key_section_main)) {
         if (!isField) item {
@@ -7087,16 +7104,19 @@ internal fun KeyEditSheet(
                 // Enter's label is an arrow in the file and whatever the field,
                 // the icon pack or the user's own icon makes of it on the board
                 // (#1612), so the face is shown beside it.
-                supporting = stringResource(
-                    if (drawsIcon(key)) R.string.layout_editor_key_label_icon_hint else R.string.layout_editor_key_label_hint,
-                ),
+                supporting = when {
+                    drawsIcon(key) -> stringResource(R.string.layout_editor_key_label_icon_hint)
+                    // Issue #1934: the field said "." and the key said "।".
+                    replacedBy != null -> stringResource(R.string.layout_editor_key_label_replaced_hint, replacedBy, key.label)
+                    else -> stringResource(R.string.layout_editor_key_label_hint)
+                },
                 resetKey = ref,
                 trailing = if (drawsIcon(key)) {
                     { EditorKeyFace(key, settings, themeId, Modifier.padding(end = 8.dp), enter) }
                 } else {
                     null
                 },
-            ) { text -> onChange { it.copy(label = text) } }
+            ) { text -> onChange { it.copy(label = text).typedBy(it) } }
         }
         if (!isField) item {
             SheetField(
@@ -7114,7 +7134,7 @@ internal fun KeyEditSheet(
                 // than hidden: the value is still the answer to "what does this
                 // key type", and a field that vanishes teaches nobody the rule.
                 enabled = !key.isAmbiguous(),
-            ) { text -> onChange { it.copy(output = text.ifBlank { null }) } }
+            ) { text -> onChange { it.copy(output = text.ifBlank { null }).typedBy(it) } }
         }
         accentPlacementRow(key, onChange)
         if (!isField && key.action == KeyAction.Text) item(level = SettingLevel.STANDARD) {

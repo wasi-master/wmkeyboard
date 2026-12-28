@@ -253,6 +253,7 @@
 
     <string name="layout_editor_key_label_label">Label</string>
     <string name="layout_editor_key_label_hint">What the app draws on the key</string>
+    <string name="layout_editor_key_label_replaced_hint">The keyboard draws <xliff:g id="mark" example="।">%1$s</xliff:g> here, the mark this language uses. To keep <xliff:g id="typed" example=".">%2$s</xliff:g>, delete it and type it again.</string>
     <string name="layout_editor_key_label_icon_hint">The keyboard draws the icon beside this field on the key, in place of the label.</string>
     <string name="layout_editor_key_output_label">Output</string>
     <string name="layout_editor_key_output_hint">Blank: the key types the label</string>
