@@ -109,6 +109,7 @@ import com.wasimaster.wmkeyboard.core.layout.SpaceSwipeBindingCodec
 import com.wasimaster.wmkeyboard.core.layout.BottomRowPreset
 import com.wasimaster.wmkeyboard.core.layout.HoldActionsCodec
 import com.wasimaster.wmkeyboard.core.layout.HoldActionsKey
+import com.wasimaster.wmkeyboard.core.layout.WebCommaKey
 import com.wasimaster.wmkeyboard.core.layout.CornerHintSource
 import com.wasimaster.wmkeyboard.core.layout.ShiftHintMode
 import com.wasimaster.wmkeyboard.core.layout.SpaceSwipeSlot
@@ -8699,6 +8700,8 @@ data class BottomRowSettings(
      * action picker, so it is anything a key can do.
      */
     val holdActions: List<KeyAlternate> = emptyList(),
+    /** What the comma key types in a web address field (#1988, #2010). A comma by default, since an address bar searches too. */
+    val webComma: WebCommaKey = WebCommaKey.COMMA,
 )
 
 /** The longest the user's own bracket pairs may be, as typed ([TextEditingSettings.autoCloseCustomPairs]). */
@@ -15766,6 +15769,7 @@ class SettingsRepository(private val context: Context) {
         private val SWAP_COMMA_GLOBE = booleanPreferencesKey("swap_comma_globe")
         private val BOTTOM_ROW_PRESET = stringPreferencesKey("bottom_row_preset")
         private val HOLD_ACTIONS_KEY = stringPreferencesKey("hold_actions_key")
+        private val WEB_COMMA_KEY = stringPreferencesKey("web_comma_key")
         private val HOLD_ACTIONS = stringPreferencesKey("hold_actions")
         private val EMOJI_TAB_MODE = stringPreferencesKey("emoji_tab_mode")
         private val EMOJI_CLEAR_RECENTS_BUTTON = booleanPreferencesKey("emoji_clear_recents_button")
@@ -17162,6 +17166,7 @@ class SettingsRepository(private val context: Context) {
                 preset = p[BOTTOM_ROW_PRESET]?.let(BottomRowPreset::parse) ?: defaults.bottomRow.preset,
                 holdKey = p[HOLD_ACTIONS_KEY]?.let(HoldActionsKey::parse) ?: defaults.bottomRow.holdKey,
                 holdActions = p[HOLD_ACTIONS]?.let(HoldActionsCodec::decode) ?: defaults.bottomRow.holdActions,
+                webComma = p[WEB_COMMA_KEY]?.let(WebCommaKey::parse) ?: defaults.bottomRow.webComma,
             ),
             emojiTabMode = p[EMOJI_TAB_MODE]
                 ?.let { runCatching { EmojiTabMode.valueOf(it) }.getOrNull() }
@@ -22694,6 +22699,10 @@ class SettingsRepository(private val context: Context) {
     /** Which key's hold carries the hold actions (competitor gap list item 14). */
     suspend fun setHoldActionsKey(value: HoldActionsKey) =
         editPrefs { it[HOLD_ACTIONS_KEY] = value.name }
+
+    /** What the comma key types in a web address field (#1988, #2010). */
+    suspend fun setWebCommaKey(value: WebCommaKey) =
+        editPrefs { it[WEB_COMMA_KEY] = value.name }
 
     /** The hold actions, in order. An empty list removes the key, so the default reads again. */
     suspend fun setHoldActions(value: List<KeyAlternate>) =

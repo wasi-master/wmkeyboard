@@ -4,6 +4,7 @@ import com.wasimaster.wmkeyboard.core.layout.AlternateEntry
 import com.wasimaster.wmkeyboard.core.layout.BottomRowPreset
 import com.wasimaster.wmkeyboard.core.layout.BottomRowRules
 import com.wasimaster.wmkeyboard.core.layout.HoldActionsKey
+import com.wasimaster.wmkeyboard.core.layout.WebCommaKey
 import com.wasimaster.wmkeyboard.core.layout.BuiltInLayouts
 import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.layout.KeyAction
@@ -993,6 +994,21 @@ class CurrentLayoutTest {
         val period = periodOf(s)
         assertEquals("।", period.label)
         assertEquals(listOf("?", ".", "…"), period.longPress)
+    }
+
+    @Test
+    fun `a uri field types the comma key the user picked`() {
+        fun comma(web: WebCommaKey, kind: FieldKind = FieldKind.URI) = currentLayout(
+            state(fieldKind = kind, settings = plain().copy(bottomRow = BottomRowSettings(webComma = web))),
+        ).rows.last().first { it.role == KeyRole.Comma }
+        assertEquals(",", comma(WebCommaKey.COMMA).label)
+        assertEquals("/", comma(WebCommaKey.COMMA).longPress.first())
+        assertEquals("/", comma(WebCommaKey.SLASH).label)
+        assertEquals(listOf(",", "?"), comma(WebCommaKey.SLASH).longPress.take(2))
+        assertEquals(".com", comma(WebCommaKey.DOT_COM).label)
+        assertEquals(listOf(",", "/"), comma(WebCommaKey.DOT_COM).longPress.take(2))
+        assertEquals("@", comma(WebCommaKey.SLASH, FieldKind.EMAIL).label)
+        assertEquals(",", comma(WebCommaKey.SLASH, FieldKind.TEXT).label)
     }
 
     @Test

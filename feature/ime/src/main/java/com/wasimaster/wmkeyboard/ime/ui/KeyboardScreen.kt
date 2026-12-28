@@ -735,6 +735,7 @@ import com.wasimaster.wmkeyboard.core.layout.takesFlickActions
 import com.wasimaster.wmkeyboard.core.layout.arrangedBy
 import com.wasimaster.wmkeyboard.core.layout.withBottomRowOf
 import com.wasimaster.wmkeyboard.core.layout.AddressField
+import com.wasimaster.wmkeyboard.core.layout.WebCommaKey
 import com.wasimaster.wmkeyboard.core.layout.defaultAddressHold
 import com.wasimaster.wmkeyboard.core.layout.withAddressHold
 import com.wasimaster.wmkeyboard.core.layout.asEmojiKey
@@ -1426,13 +1427,15 @@ private fun Key.withEnterHoldFor(state: KeyboardUiState): Key {
  * jumped on the way into a URL field (issue #25). The actions the user put on
  * its hold (Clipboard, Emoji, Switch layout) are not about the character and
  * stay; a web address field, whose key still types a comma, keeps the user's
- * own hold characters after the address ones too.
+ * own hold characters after the address ones too. [web] is what it types there
+ * instead, when the user asked for that.
  */
-private fun Key.asAddressComma(field: AddressField): Key = copy(
-    label = if (field == AddressField.EMAIL) "@" else ",",
+private fun Key.asAddressComma(field: AddressField, web: WebCommaKey): Key = copy(
+    label = if (field == AddressField.EMAIL) "@" else web.face,
     output = null,
-    shiftLabel = null,
-    shiftText = null,
+    // An address ending is the same under Shift, not ".COM".
+    shiftLabel = web.face.takeIf { field == AddressField.WEB && web == WebCommaKey.DOT_COM },
+    shiftText = web.face.takeIf { field == AddressField.WEB && web == WebCommaKey.DOT_COM },
     longPress = if (field == AddressField.EMAIL) emptyList() else longPress.filterNot { it == "," },
     icon = null,
     iconHint = null,
@@ -1442,6 +1445,12 @@ private fun Key.asAddressComma(field: AddressField): Key = copy(
     flickActions = emptyMap(),
     flickReturn = emptyMap(),
 )
+
+/** This comma key's web address popup with the comma it no longer types first, and without what it types now. */
+private fun Key.withCommaOnHold(web: WebCommaKey): Key {
+    if (web == WebCommaKey.COMMA) return this
+    return copy(longPress = listOf(",") + longPress.filterNot { it == "," || it == web.face })
+}
 
 /**
  * What a screen reader says for one key, before it is worded.
@@ -21365,7 +21374,8 @@ internal fun Key?.startsPossessiveSwipe(possessiveChar: Char?): Boolean =
  * full stop stopped working whenever the smart key guessed a question. The
  * slot's [Key.role] does not change with the face, so it answers instead.
  * An email box's `@` sits in the comma slot and is not a comma, and neither are
- * the `<` and `>` Gboard's second symbols page has there (#1598).
+ * the `<` and `>` Gboard's second symbols page has there (#1598), nor the `/`
+ * of an address bar whose comma key was given it (#2010).
  */
 internal fun Key.slotPunctuation(): Char? {
     val text = (output ?: label).singleOrNull()
@@ -29782,7 +29792,8 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
     // period key's long press. Both are otherwise a trip through the symbols
     // layer for every address. An email box has no use for the comma, so "@"
     // takes the key outright; a browser's address bar is its search box too,
-    // so there the comma stays and "/" leads its popup instead.
+    // so there the comma stays and "/" leads its popup instead, unless the
+    // user picked "/" or ".com" for the key ([BottomRowSettings.webComma]).
     val lettersLayer = state.layoutMode == LayoutMode.LETTERS
     // What those popups start with is the layout's to change; see
     // [LayoutSpec.addressHolds].
@@ -30130,7 +30141,13 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
                 // Field adaptation outranks the emoji-key preference: an
                 // email box needs its @ more than a shortcut to emoji.
                 addressField != null && addressHold != null ->
-                    (if (role == KeyRole.Comma) key.asAddressComma(addressField) else key).withAddressHold(addressHold)
+                    if (role == KeyRole.Comma) {
+                        val web = state.settings.bottomRow.webComma
+                        val held = key.asAddressComma(addressField, web).withAddressHold(addressHold)
+                        if (addressField == AddressField.WEB) held.withCommaOnHold(web) else held
+                    } else {
+                        key.withAddressHold(addressHold)
+                    }
                 commaAsEmoji && role == KeyRole.Comma -> key.asEmojiKey()
                 globeAsEmoji && key.action == KeyAction.LanguageSwitch ->
                     key.asGlobeReplacement(state.settings.layoutBehavior.globeTool)

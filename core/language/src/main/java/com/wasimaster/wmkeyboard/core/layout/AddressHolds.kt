@@ -6,6 +6,24 @@ import kotlinx.serialization.Serializable
 enum class AddressField { EMAIL, WEB }
 
 /**
+ * What the comma key types in a web address field (issues #1988 and #2010).
+ * An address bar is a search box too, so it stays a comma until the user says
+ * otherwise. Anything but a comma keeps the comma first on the key's hold.
+ *
+ * Stored by [name]; a name this build does not know reads as [COMMA].
+ */
+enum class WebCommaKey(val face: String) {
+    COMMA(","),
+    SLASH("/"),
+    DOT_COM(".com"),
+    ;
+
+    companion object {
+        fun parse(name: String?): WebCommaKey = entries.firstOrNull { it.name == name } ?: COMMA
+    }
+}
+
+/**
  * What a layout hangs on the comma and full stop in an address field, in place
  * of the keyboard's own `.com`, `/` and the rest (issue #1430). Each is null
  * until the author changes it, and the keyboard's own then stand.

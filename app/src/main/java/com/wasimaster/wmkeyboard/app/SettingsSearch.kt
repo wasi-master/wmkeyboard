@@ -1439,6 +1439,7 @@ private fun SearchStrings.layoutRows(): List<SettingsSearchEntry> {
         // result reading "%1$s width" is worse than no result: the row above
         // opens the same group.
         bottomRow(R.string.layout_comma_emoji_title, R.string.layout_comma_emoji_subtitle),
+        bottomRow(R.string.layout_web_comma_title, R.string.layout_web_comma_subtitle),
         bottomRow(R.string.keypress_enter_emoji_title, R.string.keypress_enter_emoji_subtitle),
         bottomRow(R.string.layout_symbols_numpad_key_title, R.string.layout_symbols_numpad_key_subtitle),
         bottomRow(R.string.layout_symbols_text_edit_key_title, R.string.layout_symbols_text_edit_key_subtitle),

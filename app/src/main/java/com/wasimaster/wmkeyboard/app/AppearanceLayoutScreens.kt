@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import com.wasimaster.wmkeyboard.core.layout.SymbolsPage
 import com.wasimaster.wmkeyboard.core.layout.BottomRowPreset
 import com.wasimaster.wmkeyboard.core.layout.HoldActionsKey
+import com.wasimaster.wmkeyboard.core.layout.WebCommaKey
 import com.wasimaster.wmkeyboard.core.layout.isShippedLayoutId
 import com.wasimaster.wmkeyboard.core.layout.secondaryLayouts
 import com.wasimaster.wmkeyboard.core.layout.resolveLayoutLanguage
@@ -2354,6 +2355,24 @@ internal fun LayoutBottomRowSettings(repository: SettingsRepository, settings: L
                 info = stringResource(R.string.layout_comma_emoji_info),
                 default = SettingsDefaults.commaAsEmoji,
             ) { scope.launch { repository.setCommaAsEmoji(it) } }
+        }
+        item(level = SettingLevel.STANDARD) {
+            ChoiceSetting(
+                title = R.string.layout_web_comma_title,
+                subtitle = stringResource(R.string.layout_web_comma_subtitle),
+                info = stringResource(R.string.layout_web_comma_info),
+                options = WebCommaKey.entries.map {
+                    it to stringResource(
+                        when (it) {
+                            WebCommaKey.COMMA -> R.string.layout_web_comma_comma
+                            WebCommaKey.SLASH -> R.string.layout_web_comma_slash
+                            WebCommaKey.DOT_COM -> R.string.layout_web_comma_dot_com
+                        },
+                    )
+                },
+                selected = settings.watch { it.bottomRow.webComma },
+                default = SettingsDefaults.bottomRow.webComma,
+            ) { scope.launch { repository.setWebCommaKey(it) } }
         }
         // The same switch as the one under Key press → Press and hold
         // shortcuts, here too because this is where the ways onto the emoji

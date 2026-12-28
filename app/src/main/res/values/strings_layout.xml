@@ -315,6 +315,12 @@
     <string name="layout_symbols_text_edit_key_title">Text editing key on the symbol pages</string>
     <string name="layout_symbols_text_edit_key_subtitle">A key after ABC, or after 1234, that opens the text editing panel</string>
     <string name="layout_symbols_text_edit_key_info">The symbol pages get a key that opens the text editing panel: arrows, select, copy, cut, paste, undo and redo. It sits after the 1234 key when that key is on, otherwise directly after the ABC key. The spacebar gets narrower by one key to make room. This setting is off by default, because a new key on the bottom row is easy to press by accident. A layout that already has a text editing key, or a symbol page you arranged by hand in the layout editor, does not change.</string>
+    <string name="layout_web_comma_title">Comma key in web addresses</string>
+    <string name="layout_web_comma_subtitle">What it types in a browser\'s address bar</string>
+    <string name="layout_web_comma_info">In a field that asks for a web address, such as the address bar of a browser, the comma key can type / or .com. The comma is then the first thing on its press and hold. Many address bars are search boxes too, so the key stays a comma by default, with / first on its press and hold. Email fields always have @ on this key.</string>
+    <string name="layout_web_comma_comma">Comma</string>
+    <string name="layout_web_comma_slash">Slash (/)</string>
+    <string name="layout_web_comma_dot_com" translatable="false">.com</string>
     <string name="layout_comma_emoji_info">The comma key on the bottom row becomes an emoji key, and the comma moves into the press and hold alternates. This also deletes the emoji tool from the toolbar, because the key replaces it. Drag the tool out of the toolbox again if you want both.</string>
     <!-- 🌐 is the globe key that changes the language. Keep the emoji. -->
     <string name="layout_globe_emoji_title">Emoji key instead of 🌐</string>
