@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.core.tools.yomichan
 
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
@@ -153,6 +155,65 @@ class YomichanDictionariesTest {
         val newer = japanese + ("index.json" to """{"title":"Test JA","revision":"r2","format":3}""")
         YomichanDictionaries.import(filesDir, zip("ja2", newer))
         assertEquals("r2", YomichanDictionaries.installed().single().info.revision)
+    }
+
+    /** A one-word StarDict book, zipped. */
+    private fun starDict(bookName: String, word: String, meaning: String, version: String = "2.4.2"): File {
+        val index = ByteArrayOutputStream().also {
+            val out = DataOutputStream(it)
+            out.write(word.toByteArray())
+            out.writeByte(0)
+            out.writeInt(0)
+            out.writeInt(meaning.toByteArray().size)
+        }.toString("UTF-8")
+        return zip(
+            "stardict",
+            mapOf(
+                "book.ifo" to "StarDict's dict ifo file\nversion=$version\nwordcount=1\nbookname=$bookName\nsametypesequence=m\n",
+                "book.idx" to index,
+                "book.dict" to meaning,
+            ),
+        )
+    }
+
+    private fun yomichan(title: String, revision: String = "1") = zip(
+        "yomichan",
+        mapOf(
+            "index.json" to """{"title":"$title","revision":"$revision","format":3}""",
+            "term_bank_1.json" to """[["cat","","n","",0,["$title"],1,""]]""",
+        ),
+    )
+
+    private fun installedTitles() = YomichanDictionaries.installed().map { it.info.title }.toSet()
+
+    @Test
+    fun `books named in another script do not replace each other`() {
+        // Both are real StarDict books, and both leave only "5-0" in Latin letters and digits.
+        YomichanDictionaries.importStarDict(filesDir, starDict("朗道英汉字典5.0", "cat", "猫"))
+        YomichanDictionaries.importStarDict(filesDir, starDict("朗道汉英字典5.0", "猫", "cat"))
+        assertEquals(setOf("朗道英汉字典5.0", "朗道汉英字典5.0"), installedTitles())
+        assertEquals("朗道英汉字典5.0", YomichanDictionaries.lookup("cat").single().origin)
+        assertEquals("朗道汉英字典5.0", YomichanDictionaries.lookup("猫").single().origin)
+    }
+
+    @Test
+    fun `a newer revision still finds its own dictionary among names that clash`() {
+        val first = YomichanDictionaries.import(filesDir, yomichan("বাংলা অভিধান (E-B)"))
+        val second = YomichanDictionaries.import(filesDir, yomichan("ইংরেজি অভিধান (E-B)"))
+        YomichanDictionaries.import(filesDir, yomichan("বাংলা অভিধান (E-B)", "2"))
+        YomichanDictionaries.import(filesDir, yomichan("ইংরেজি অভিধান (E-B)", "2"))
+        assertEquals(listOf("2", "2"), YomichanDictionaries.installed().map { it.info.revision })
+        // The one with the shared name's suffix keeps its folder once the other is gone.
+        YomichanDictionaries.delete(first.id)
+        assertEquals(second.id, YomichanDictionaries.import(filesDir, yomichan("ইংরেজি অভিধান (E-B)", "3")).id)
+        assertEquals("3", YomichanDictionaries.installed().single().info.revision)
+    }
+
+    @Test
+    fun `a title that only changes its punctuation or case is the same dictionary`() {
+        YomichanDictionaries.import(filesDir, yomichan("KRDICT (한국어)"))
+        YomichanDictionaries.import(filesDir, yomichan("Krdict [한국어]", "2"))
+        assertEquals("2", YomichanDictionaries.installed().single().info.revision)
     }
 
     @Test

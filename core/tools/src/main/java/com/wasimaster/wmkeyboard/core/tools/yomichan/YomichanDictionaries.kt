@@ -84,6 +84,8 @@ object YomichanDictionaries {
 
     fun encodeInfo(info: Info): String = json.encodeToString(Info.serializer(), info)
 
+    fun decodeInfo(text: String): Info = json.decodeFromString(Info.serializer(), text)
+
     /** Every installed dictionary, in the order a look-up asks them. */
     fun installed(): List<Installed> {
         cached?.let { return it }
@@ -92,7 +94,7 @@ object YomichanDictionaries {
             .orEmpty()
             .mapNotNull { folder ->
                 if (!File(folder, YomichanImport.DATABASE).isFile) return@mapNotNull null
-                runCatching { json.decodeFromString(Info.serializer(), File(folder, YomichanImport.INFO).readText()) }
+                runCatching { decodeInfo(File(folder, YomichanImport.INFO).readText()) }
                     .getOrNull()
                     ?.let { it to folder.walkBottomUp().filter(File::isFile).sumOf(File::length) }
             }

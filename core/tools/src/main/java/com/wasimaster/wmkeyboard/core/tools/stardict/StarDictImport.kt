@@ -90,7 +90,7 @@ object StarDictImport {
         // The database ends up about the size of the text it came from.
         if (StatFs(root.path).availableBytes < body.length() + SPACE_MARGIN_BYTES) throw YomichanImport.NoSpaceException()
 
-        val id = YomichanImport.idFor(ifo.bookName)
+        val id = YomichanImport.idFor(root, ifo.bookName)
         val folder = File(staging, id).apply { deleteRecursively(); mkdirs() }
         var terms = 0
         val db = SQLiteDatabase.openOrCreateDatabase(File(folder, YomichanImport.DATABASE), null)
