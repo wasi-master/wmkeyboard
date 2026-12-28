@@ -595,7 +595,8 @@
     <string name="toolai_keyword_field_label">Trigger words</string>
     <string name="toolai_keyword_empty_hint">This tool has no trigger words. It never offers itself.</string>
     <!-- %1$s is the name of the tool, for example Calculator. -->
-    <string name="toolai_keyword_hint">Type one of these words alone. The suggestion strip then offers to open %1$s and deletes the word. Use commas to separate more than one word.</string>
+    <string name="toolai_keyword_hint">Type one of these words alone. The suggestion strip then offers to open %1$s and deletes the word. A comma, the enter key or the + button adds a word. Letters only, without spaces.</string>
+    <string name="toolai_keyword_add_title">Add the words that come with your languages</string>
     <!-- Typing and Smart chips are the names of two settings screens. -->
     <string name="toolai_keyword_off_info">The tool keywords are off. To turn them on, go to Typing, then Smart chips.</string>
     <string name="toolai_keyword_case_title">Match capitals</string>

@@ -2913,7 +2913,7 @@ private fun splitOnAny(text: String, separators: Set<Char>): List<String> = buil
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChipInputField(
+internal fun ChipInputField(
     chips: List<String>,
     draft: String,
     onChipsChange: (List<String>) -> Unit,

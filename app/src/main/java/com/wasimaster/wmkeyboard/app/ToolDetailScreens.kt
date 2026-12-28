@@ -5198,39 +5198,46 @@ private fun ToolKeywordSetting(
     tool: ToolbarTool,
 ) {
     if (tool !in SmartSuggest.defaultKeywords) return
-    // Only the defaults the user's languages can type: no 翻译 for someone
-    // with no Chinese layout.
+    // Only the defaults the user's languages can type, and those languages'
+    // own words: no 翻译 for someone with no Chinese layout.
     val scripts = settings.watch { it.toolKeywordScripts }
     val defaults = SmartSuggest.defaultKeywordsFor(tool, scripts)
     val scope = rememberCoroutineScope()
     // Decides whether the reset row is in the group, and seeds the field.
     val saved = settings.watch { SmartSuggest.keywordsFor(tool, it.toolKeywords, it.toolKeywordScripts) }
-    var text by remember(tool) { mutableStateOf(saved.joinToString(", ")) }
+    var words by remember(tool) { mutableStateOf(saved) }
+    var draft by remember(tool) { mutableStateOf("") }
+    fun save(list: List<String>) {
+        words = list
+        scope.launch { repository.setToolKeywords(tool, list, scripts) }
+    }
     SettingsGroup(stringResource(R.string.toolai_keyword_group_title), foldKey = "tool_keyword", level = SettingLevel.STANDARD) {
         item {
-            OutlinedTextField(
-                value = text,
-                onValueChange = {
-                    text = it
-                    scope.launch { repository.setToolKeywords(tool, it.split(','), scripts) }
-                },
-                label = { Text(stringResource(R.string.toolai_keyword_field_label)) },
-                singleLine = true,
-                supportingText = {
-                    Text(
-                        if (saved.isEmpty()) {
-                            stringResource(R.string.toolai_keyword_empty_hint)
-                        } else {
-                            stringResource(
-                                R.string.toolai_keyword_hint,
-                                stringResource(toolTitle(tool)),
-                            )
-                        }
-                    )
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            // Chips, as a snippet's triggers are (#1979).
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+                ChipInputField(
+                    chips = words,
+                    draft = draft,
+                    onChipsChange = ::save,
+                    onDraftChange = { draft = it },
+                    label = stringResource(R.string.toolai_keyword_field_label),
+                    note = if (words.isEmpty()) {
+                        stringResource(R.string.toolai_keyword_empty_hint)
+                    } else {
+                        stringResource(R.string.toolai_keyword_hint, stringResource(toolTitle(tool)))
+                    },
+                )
+            }
+        }
+        // A list of the user's own is left alone when a language is added, so
+        // that language's words are offered here instead.
+        val missing = defaults.filter { it !in words }
+        item(visible = saved != defaults && words.isNotEmpty() && missing.isNotEmpty(), waitsOnSetting = false) {
+            WmRow(
+                title = stringResource(R.string.toolai_keyword_add_title),
+                subtitle = missing.joinToString(", "),
+                icon = SettingsRowIcons[R.string.toolai_keyword_add_title],
+                onClick = { save(words + missing) },
             )
         }
         item(level = SettingLevel.ADVANCED) {
@@ -5255,8 +5262,8 @@ private fun ToolKeywordSetting(
                 subtitle = defaults.joinToString(", "),
                 icon = SettingsRowIcons[CommonR.string.common_reset_defaults],
                 onClick = {
-                    text = defaults.joinToString(", ")
-                    scope.launch { repository.setToolKeywords(tool, defaults, scripts) }
+                    draft = ""
+                    save(defaults)
                 },
             )
         }

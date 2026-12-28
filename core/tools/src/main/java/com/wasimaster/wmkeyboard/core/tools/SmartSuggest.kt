@@ -2382,12 +2382,14 @@ object SmartSuggest {
     // ---- tool keywords ----
 
     /**
-     * The word [tail] ends in, from [start] until [end]: 2 to 16 letters with
-     * no other word character run into the front of them.
+     * The word [tail] ends in, from [start] until [end]: a letter and what
+     * follows it, 16 letters at most, with no other word character run into the
+     * front of them. The vowel signs of আবহাওয়া and the joiner in دست‌نویس are
+     * part of the word and count as no letter (#1979).
      *
      * Read by hand on every letter, where the pattern for it,
-     * `(?<![\w])([\p{L}]{2,16})\s*\z`, held 46 KB of native memory for all
-     * who type at all.
+     * `(?<![\w])(\p{L}(?:[\p{M}\u200C\u200D]*\p{L}){0,15}[\p{M}\u200C\u200D]*)\s*\z`,
+     * held 46 KB of native memory for all who type at all.
      */
     internal class KeywordTail(val start: Int, val end: Int)
 
@@ -2402,17 +2404,42 @@ object SmartSuggest {
         var letters = 0
         while (start > 0) {
             val cp = tail.codePointBefore(start)
-            if (!Character.isLetter(cp)) {
+            if (Character.isLetter(cp)) {
+                if (++letters > KEYWORD_LETTERS_MAX) return null
+            } else if (!isKeywordSign(cp)) {
                 if (isPatternWord(cp)) return null
                 break
             }
-            if (++letters > KEYWORD_LETTERS_MAX) return null
             start -= Character.charCount(cp)
         }
-        return if (letters < KEYWORD_LETTERS_MIN) null else KeywordTail(start, end)
+        // One that opens with a sign is the end of something else.
+        if (end - start < KEYWORD_LENGTH_MIN || !Character.isLetter(tail.codePointAt(start))) return null
+        return KeywordTail(start, end)
     }
 
-    private const val KEYWORD_LETTERS_MIN = 2
+    /** A vowel sign, an accent on its own or a joiner: inside a word, and no letter. */
+    private fun isKeywordSign(cp: Int): Boolean = when (Character.getType(cp).toByte()) {
+        Character.NON_SPACING_MARK, Character.ENCLOSING_MARK, Character.COMBINING_SPACING_MARK -> true
+        else -> cp == 0x200C || cp == 0x200D
+    }
+
+    /** Whether [word] can be a keyword at all: what [keywordTail] is able to read. */
+    private fun isKeyword(word: String): Boolean =
+        word.length >= KEYWORD_LENGTH_MIN && word.first().isLetter() &&
+            word.all { it.isLetter() || isKeywordSign(it.code) }
+
+    /**
+     * [word] as keywords are compared: in lower case, without the joiner a
+     * Persian word is typed with by some and without by others, and with
+     * letters that have two spellings (Bengali য়) in one.
+     */
+    private fun foldKeyword(word: String): String {
+        val lower = word.lowercase(Locale.ROOT)
+        if (lower.all { it.code < 0x300 }) return lower
+        return java.text.Normalizer.normalize(lower, java.text.Normalizer.Form.NFC).replace("\u200C", "")
+    }
+
+    private const val KEYWORD_LENGTH_MIN = 2
     private const val KEYWORD_LETTERS_MAX = 16
 
     /** `\s` as Android's ICU reads it: Unicode's White_Space. */
@@ -2456,7 +2483,7 @@ object SmartSuggest {
                     if (tool in exact) {
                         if (word !in literal) literal[word] = tool
                     } else {
-                        val key = word.lowercase(Locale.ROOT)
+                        val key = foldKeyword(word)
                         if (key !in folded) folded[key] = tool
                     }
                     if (word.length >= 2 && word.all { it.writtenWithoutSpaces() }) unspaced += tool to word
@@ -2469,7 +2496,7 @@ object SmartSuggest {
                 (enabled === ctx.enabledTools || enabled == ctx.enabledTools)
 
         fun tool(word: String): ToolbarTool? {
-            val any = folded[word.lowercase(Locale.ROOT)]
+            val any = folded[foldKeyword(word)]
             val exact = literal[word]
             return if (any == null || (exact != null && exact.ordinal < any.ordinal)) exact else any
         }
@@ -2823,6 +2850,9 @@ object SmartSuggest {
      * Han-only word for Chinese, Cantonese or Japanese, which all write Han.
      * Everything else (the English words) always counts.
      *
+     * [languages] are the ids of the enabled languages, whose own words for
+     * the tools come after the English ones (#1979, see [ToolWords]).
+     *
      * Only defaults are filtered. Words the user typed in are theirs, and a
      * language enabled later brings its defaults back with it.
      */
@@ -2830,6 +2860,7 @@ object SmartSuggest {
         val han: Boolean = false,
         val kana: Boolean = false,
         val hangul: Boolean = false,
+        val languages: Set<String> = emptySet(),
     ) {
         fun admits(keyword: String): Boolean = when {
             keyword.any { it.isHangul() } -> hangul
@@ -2849,7 +2880,10 @@ object SmartSuggest {
 
     /** [tool]'s shipped keywords the user's [scripts] can type. */
     fun defaultKeywordsFor(tool: ToolbarTool, scripts: KeywordScripts): List<String> =
-        defaultKeywords[tool].orEmpty().filter(scripts::admits)
+        defaultKeywords[tool].orEmpty().filter(scripts::admits).let { words ->
+            if (words.isEmpty() || scripts.languages.isEmpty()) words
+            else (words + ToolWords.of(tool, scripts.languages)).distinct()
+        }
 
     fun keywordsFor(
         tool: ToolbarTool,
@@ -2875,7 +2909,7 @@ object SmartSuggest {
             val words = entry.substringAfter('=', "")
                 .split(',')
                 .map { it.trim() }
-                .filter { it.length >= 2 && it.all(Char::isLetter) }
+                .filter(::isKeyword)
             tool to words
         }.toMap()
 
@@ -2895,11 +2929,10 @@ object SmartSuggest {
         scripts: KeywordScripts = KeywordScripts.ALL,
     ): String {
         val map = decodeKeywords(encoded).toMutableMap()
-        val cleaned = words.map { it.trim() }
-            .filter { it.length >= 2 && it.all(Char::isLetter) }
-            .distinct()
-        val defaults = defaultKeywords[tool].orEmpty()
-        if (cleaned == defaults || cleaned == defaults.filter(scripts::admits)) map.remove(tool) else map[tool] = cleaned
+        val cleaned = words.map { it.trim() }.filter(::isKeyword).distinct()
+        // As the same cleaning leaves them: "wm pass" is on the list and can't be typed back.
+        val defaults = listOf(defaultKeywords[tool].orEmpty(), defaultKeywordsFor(tool, scripts))
+        if (defaults.any { it.filter(::isKeyword) == cleaned }) map.remove(tool) else map[tool] = cleaned
         return encodeKeywords(map)
     }
 

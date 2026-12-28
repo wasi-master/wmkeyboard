@@ -10,10 +10,13 @@ import java.util.Random
 class KeywordTailTest {
 
     /** What [SmartSuggest.keywordTail] replaced; `(?U)` gives `\w` and `\s` the meaning Android's ICU gives them. */
-    private val pattern = Regex("""(?U)(?<![\w])([\p{L}]{2,16})\s*\z""")
+    private val pattern = Regex(
+        """(?U)(?<![\w])(\p{L}(?:[\p{M}\u200C\u200D]*\p{L}){0,15}[\p{M}\u200C\u200D]*)\s*\z""",
+    )
 
     private fun compare(text: String) {
-        val match = pattern.find(text)
+        // One letter alone is no word.
+        val match = pattern.find(text)?.takeIf { it.groupValues[1].length >= 2 }
         val found = SmartSuggest.keywordTail(text)
         assertEquals("[$text]", match?.groupValues?.get(1), found?.let { text.substring(it.start, it.end) })
         if (match != null && found != null) {
@@ -36,6 +39,46 @@ class KeywordTailTest {
         )
         val random = Random(11)
         repeat(20_000) { compare(buildString { repeat(1 + random.nextInt(8)) { append(pieces[random.nextInt(pieces.size)]) } }) }
+    }
+
+    @Test
+    fun `a language's own word opens the tool while the language is on`() {
+        val persian = SmartSuggest.Context(
+            enabledTools = ToolbarTool.entries,
+            keywordScripts = SmartSuggest.KeywordScripts(languages = setOf("fa", "bn")),
+        )
+        // With the joiner and without it, and with a word that has vowel signs.
+        for (word in listOf("دست\u200Cنویس", "دستنویس")) {
+            assertEquals(ToolbarTool.HANDWRITING, SmartSuggest.detect(word, persian)?.tool)
+        }
+        assertEquals(ToolbarTool.WEATHER, SmartSuggest.detect("আবহাওয়া ", persian)?.tool)
+        assertEquals(ToolbarTool.WEATHER, tool("weather", persian))
+        assertNull(tool("আবহাওয়া", persian.copy(keywordScripts = SmartSuggest.KeywordScripts(languages = setOf("en")))))
+    }
+
+    @Test
+    fun `every shipped word of a language can be typed, and belongs to one tool`() {
+        for (language in ToolWords.languages) {
+            val owner = HashMap<String, ToolbarTool>()
+            for (tool in ToolbarTool.entries) {
+                for (word in ToolWords.of(tool, setOf(language))) {
+                    val found = SmartSuggest.keywordTail(word)
+                    assertEquals("$language $word", word, found?.let { word.substring(it.start, it.end) })
+                    assertNull("$language $word", owner.put(word, tool))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a language's words are defaults, so an unedited list stores nothing`() {
+        val scripts = SmartSuggest.KeywordScripts(languages = setOf("en", "fa"))
+        val shown = SmartSuggest.defaultKeywordsFor(ToolbarTool.HANDWRITING, scripts)
+        assertEquals(listOf("handwrite", "دست\u200Cنویس"), shown)
+        assertEquals("", SmartSuggest.withKeywords("", ToolbarTool.HANDWRITING, shown, scripts))
+        // An edited list is the user's: another language adds nothing to it.
+        val own = SmartSuggest.withKeywords("", ToolbarTool.HANDWRITING, listOf("ink"), scripts)
+        assertEquals(listOf("ink"), SmartSuggest.keywordsFor(ToolbarTool.HANDWRITING, own, scripts))
     }
 
     private fun tool(word: String, ctx: SmartSuggest.Context) = SmartSuggest.keywordTool(word, ctx)

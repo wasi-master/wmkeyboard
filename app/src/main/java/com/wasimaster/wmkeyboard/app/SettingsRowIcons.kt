@@ -1525,6 +1525,7 @@ internal object SettingsRowIcons {
         // ---- Tool pages: shared ----
         put(CommonR.string.common_enable) { Icons.Outlined.PowerSettingsNew }
         put(R.string.toolai_keyword_case_title) { Icons.Outlined.TextFormat }
+        put(R.string.toolai_keyword_add_title) { Icons.Outlined.Add }
 
         // ---- Tool pages ----
         put(R.string.tooldetail_emoji_all_title) { Icons.Outlined.EmojiEmotions }
