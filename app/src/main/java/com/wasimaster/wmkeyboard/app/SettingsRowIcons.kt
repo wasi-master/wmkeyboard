@@ -1175,6 +1175,7 @@ internal object SettingsRowIcons {
         put(R.string.expander_panel_stays_title) { Icons.Outlined.PushPin }
         put(R.string.expander_secure_fields_title) { Icons.Outlined.Key }
         put(R.string.expander_escape_title) { Icons.Outlined.Block }
+        put(R.string.expander_backspace_undo_title) { Icons.AutoMirrored.Outlined.Undo }
         put(R.string.rows_snippet_multi_expand_label) { Icons.Outlined.AltRoute }
 
         // ---- Typing ----

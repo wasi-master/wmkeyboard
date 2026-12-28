@@ -619,6 +619,15 @@ internal fun SnippetSettings(
                     default = SettingsDefaults.suggestionStrip.snippetEscape,
                 ) { scope.launch { repository.setSnippetEscape(it) } }
             }
+            item(level = SettingLevel.ADVANCED) {
+                ToggleSetting(
+                    R.string.expander_backspace_undo_title,
+                    stringResource(R.string.expander_backspace_undo_subtitle),
+                    settings.watch { it.suggestionStrip.backspaceUndoesSnippet },
+                    info = stringResource(R.string.expander_backspace_undo_info),
+                    default = SettingsDefaults.suggestionStrip.backspaceUndoesSnippet,
+                ) { scope.launch { repository.setBackspaceUndoesSnippet(it) } }
+            }
         }
         Spacer(Modifier.height(12.dp))
         Row(

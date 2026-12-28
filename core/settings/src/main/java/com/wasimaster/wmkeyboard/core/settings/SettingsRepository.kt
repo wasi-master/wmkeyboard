@@ -13722,6 +13722,12 @@ data class SuggestionStripSettings(
      */
     val snippetEscape: String = "\\",
     /**
+     * One backspace straight after a snippet goes in puts back what was typed
+     * for it (#679). Off, that press deletes one character like any other.
+     * Beside [snippetMultiExpand] for the same field-ceiling reason.
+     */
+    val backspaceUndoesSnippet: Boolean = true,
+    /**
      * Show the system's smart replies ("On my way!") beside the word
      * candidates. They arrive down the same inline-suggestions API as
      * password-manager chips but from Android System Intelligence rather than
@@ -15183,6 +15189,7 @@ class SettingsRepository(private val context: Context) {
         private val SNIPPET_PANEL_STAYS = booleanPreferencesKey("snippet_panel_stays")
         private val SNIPPETS_IN_SECURE_FIELDS = booleanPreferencesKey("snippets_in_secure_fields")
         private val SNIPPET_ESCAPE = stringPreferencesKey("snippet_escape")
+        private val BACKSPACE_UNDOES_SNIPPET = booleanPreferencesKey("backspace_undoes_snippet")
         private val SYSTEM_SMART_REPLIES = booleanPreferencesKey("system_smart_replies")
         private val SMART_HIT_DETECTION = booleanPreferencesKey("smart_hit_detection")
         private val AUTOPILOT_STRENGTH = intPreferencesKey("autopilot_strength")
@@ -18376,6 +18383,8 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.suggestionStrip.snippetsInSecureFields,
             snippetEscape = p[SNIPPET_ESCAPE]?.take(1)
                 ?: defaults.suggestionStrip.snippetEscape,
+            backspaceUndoesSnippet = p[BACKSPACE_UNDOES_SNIPPET]
+                ?: defaults.suggestionStrip.backspaceUndoesSnippet,
             systemSmartReplies = p[SYSTEM_SMART_REPLIES]
                 ?: defaults.suggestionStrip.systemSmartReplies,
             registerPriors = p[REGISTER_PRIORS]
@@ -27394,6 +27403,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSnippetEscape(value: String) =
         editPrefs { it[SNIPPET_ESCAPE] = value.take(1) }
+
+    suspend fun setBackspaceUndoesSnippet(value: Boolean) =
+        editPrefs { it[BACKSPACE_UNDOES_SNIPPET] = value }
 
     suspend fun setSystemSmartReplies(value: Boolean) =
         editPrefs { it[SYSTEM_SMART_REPLIES] = value }

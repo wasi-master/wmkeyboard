@@ -185,7 +185,7 @@
 
     <string name="typing_undo_autocorrect_title">Undo autocorrect with backspace</string>
     <string name="typing_undo_autocorrect_subtitle">Backspace right after a correction restores what you typed</string>
-    <string name="typing_undo_autocorrect_info">Press backspace immediately after autocorrect changes a word. The keyboard puts your original spelling back and learns it, so it does not correct that word again. Turn this off to make backspace always delete one character.</string>
+    <string name="typing_undo_autocorrect_info">Press backspace immediately after autocorrect changes a word. The keyboard puts your original spelling back and learns it, so it does not correct that word again. With autocorrect off it still takes back a missing apostrophe the keyboard put in. Turn this off to make that backspace delete one character.</string>
 
     <string name="typing_undo_chip_title">Undo a correction from the strip</string>
     <string name="typing_undo_chip_subtitle">Show a chip that puts back the word you typed</string>

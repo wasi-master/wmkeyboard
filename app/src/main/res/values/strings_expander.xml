@@ -243,6 +243,9 @@
     <string name="expander_escape_title">Escape character</string>
     <string name="expander_escape_subtitle">Type it in front of a trigger that expands immediately to keep the trigger as text</string>
     <string name="expander_escape_info">A snippet set to expand immediately replaces its trigger as soon as you type the last letter. Type this character just before the trigger and the trigger stays as text. The character itself is removed. The default is a backslash, so \\btw gives btw. Choose Off if you use this character in front of words.</string>
+    <string name="expander_backspace_undo_title">Undo a snippet with backspace</string>
+    <string name="expander_backspace_undo_subtitle">One backspace right after a snippet puts back what you typed for it</string>
+    <string name="expander_backspace_undo_info">On by default. Right after a snippet goes in, one backspace takes the whole snippet out and puts back the trigger you typed. Turn this off to make that backspace delete one character, like any other. Undo on the toolbar still takes the snippet back either way.</string>
     <string name="expander_escape_backslash_label">Backslash \\</string>
     <string name="expander_escape_backtick_label">Backtick `</string>
     <string name="expander_escape_off_label">Off</string>

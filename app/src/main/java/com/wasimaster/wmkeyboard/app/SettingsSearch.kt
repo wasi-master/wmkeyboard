@@ -2088,6 +2088,7 @@ private fun SearchStrings.expanderRows(): List<SettingsSearchEntry> {
         row(R.string.expander_panel_stays_title, R.string.expander_panel_stays_subtitle),
         row(R.string.expander_secure_fields_title, R.string.expander_secure_fields_subtitle),
         row(R.string.expander_escape_title, R.string.expander_escape_subtitle),
+        row(R.string.expander_backspace_undo_title, R.string.expander_backspace_undo_subtitle),
         row(R.string.expander_add_action),
         row(R.string.expander_reorder_title),
         // Espanso is the name somebody arriving from that app will search for,

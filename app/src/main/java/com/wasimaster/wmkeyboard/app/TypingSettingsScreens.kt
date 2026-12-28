@@ -420,15 +420,19 @@ internal fun TypingCorrectionsSettings(
                     default = SettingsDefaults.suggestionStrip.timingSignalStrength,
                 ) { scope.launch { repository.setTimingSignalStrength(it) } }
             }
-            item(level = SettingLevel.STANDARD) {
-                ToggleSetting(
-                    R.string.typing_undo_autocorrect_title,
-                    stringResource(R.string.typing_undo_autocorrect_subtitle),
-                    settings.watch { it.correction.revertOnBackspace },
-                    info = stringResource(R.string.typing_undo_autocorrect_info),
-                    default = SettingsDefaults.correction.revertOnBackspace,
-                ) { scope.launch { repository.setRevertAutocorrectOnBackspace(it) } }
-            }
+        }
+        // Not one of them (#679): with autocorrect off it still answers for a
+        // repaired apostrophe and for the script a phonetic word went in as.
+        item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.typing_undo_autocorrect_title,
+                stringResource(R.string.typing_undo_autocorrect_subtitle),
+                settings.watch { it.correction.revertOnBackspace },
+                info = stringResource(R.string.typing_undo_autocorrect_info),
+                default = SettingsDefaults.correction.revertOnBackspace,
+            ) { scope.launch { repository.setRevertAutocorrectOnBackspace(it) } }
+        }
+        dependsOn(autocorrectOn) {
             item(level = SettingLevel.STANDARD) {
                 ToggleSetting(
                     R.string.typing_undo_chip_title,

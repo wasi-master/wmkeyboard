@@ -16663,7 +16663,7 @@ open class WMKeyboardService : InputMethodService() {
                     // autocorrect runs, and the field decides between a line
                     // break and its action the way onEnter always does.
                     onEnter(heldShift = true)
-                } else if (!captureCaretKeyCode(send.keyCode)) {
+                } else if (!captureCaretKeyCode(send.keyCode, extend = _uiState.value.shiftSelectsText)) {
                     sendShortcut(key, Modifiers.None)
                 }
             }
@@ -18313,6 +18313,7 @@ open class WMKeyboardService : InputMethodService() {
         val key = _uiState.value.captureKey() ?: return
         val written = _uiState.value.captureCaretText() ?: return
         if (!hit.undoable || hit.parked || written.text != after.text || written.at != after.at) return
+        if (!_uiState.value.settings.suggestionStrip.backspaceUndoesSnippet) return
         if (hit.text.length > SNIPPET_REVERT_MAX) return
         val inserted = written.text.substring(start, written.at)
         val restore = hit.consumed + inserted.substring(hit.text.length)
@@ -22874,15 +22875,12 @@ open class WMKeyboardService : InputMethodService() {
      */
     /**
      * Whether Backspace may take back a commit of [kind]: a correction or a
-     * script the keyboard chose asks the user's switch; a snippet, a tapped
-     * join or a tapped revision is always taken back.
+     * script the keyboard chose asks the user's switch, and a snippet a switch
+     * of its own (#679); a tapped join or a tapped revision is always taken back.
      */
     private fun revertAllowedOnBackspace(kind: RevertibleCommit.Kind, state: KeyboardUiState): Boolean = when (kind) {
         RevertibleCommit.Kind.AUTOCORRECT -> state.settings.correction.revertOnBackspace
-        // A pattern snippet eats several typed words at once, so being
-        // able to take it back is not a preference. There is also no
-        // settings field left to hang one on.
-        RevertibleCommit.Kind.SNIPPET -> true
+        RevertibleCommit.Kind.SNIPPET -> state.settings.suggestionStrip.backspaceUndoesSnippet
         // Undoing a tapped join is not a preference either.
         RevertibleCommit.Kind.JOIN -> true
         // Nor is undoing a tapped revision chip.
@@ -70453,7 +70451,10 @@ open class WMKeyboardService : InputMethodService() {
         haptic: Boolean,
     ): Boolean {
         if (_uiState.value.captureTarget() == null) return false
-        val extend = extendSelection || _uiState.value.selectingText
+        // Shift counts for every arrow here, a key's, a flick's or a hold's
+        // (#679): the callers leave it out while a panel is open, which for a
+        // box in one was always.
+        val extend = extendSelection || _uiState.value.selectingText || _uiState.value.shiftSelectsText
         if (_uiState.value.captureTarget() == CaptureTarget.KDE_REMOTE) {
             // Every caret key has an exact counterpart on the computer, so
             // they are sent as themselves rather than folded into "the ends".
