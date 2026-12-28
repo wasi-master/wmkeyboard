@@ -47,6 +47,7 @@ import kotlin.math.hypot
  * [WORD_OPENERS] instead, which is the same statement pointing the other way.
  */
 private val AUTO_SPACE_SWALLOWERS = charArrayOf(
+    '，', '。', '！', '？', '；', '：', '、',
     '.', '!', '?', '।', ',', ';', ':', ')', ']', '}', '”', '…', '%',
     '/', '\\', '\'', '’', '-', '–', '—', '_',
 )
