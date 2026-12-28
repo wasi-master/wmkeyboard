@@ -45907,13 +45907,14 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /** Types the letter of the key a stroke that was really a tap landed on. False where there is none. */
-    private fun typeLandedKey(points: List<GesturePoint>, keys: List<KeyCenter>): Boolean {
+    private fun typeLandedKey(points: List<GesturePoint>, keys: List<KeyCenter>, ahead: Boolean = false): Boolean {
         val down = points.firstOrNull() ?: return false
         val key = keys.minByOrNull { (it.x - down.x) * (it.x - down.x) + (it.y - down.y) * (it.y - down.y) }
             ?: return false
         if (!Character.isLetter(key.codePoint)) return false
         onKeyTouch(down.x, down.y, down.t)
-        onKey(Key(String(Character.toChars(Character.toLowerCase(key.codePoint)))))
+        val landed = Key(String(Character.toChars(Character.toLowerCase(key.codePoint))))
+        if (ahead) handleKey(landed) else onKey(landed)
         return true
     }
 
@@ -47208,8 +47209,8 @@ open class WMKeyboardService : InputMethodService() {
                 // No word in it, and it barely left its key: a tap that slid,
                 // whose key has clicked already (#1808).
                 if (verdict is GlideVerdict.Leader && !verdict.carried && isSkidSizedStroke(points, keyWidthPx)) {
-                    landing.complete()
-                    typeLandedKey(points, keys)
+                    // Ahead of the keys waiting behind this stroke, which go in once this job is over.
+                    typeLandedKey(points, keys, ahead = true)
                 }
                 return@launch
             }

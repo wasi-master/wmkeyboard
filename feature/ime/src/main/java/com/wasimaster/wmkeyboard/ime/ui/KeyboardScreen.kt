@@ -1255,6 +1255,9 @@ internal class SpaceTouchpad {
 
 internal val LocalSpaceTouchpad = staticCompositionLocalOf { SpaceTouchpad() }
 
+/** The field's own letter and line sizes, for a cursor drag that keeps up with the finger (#1955). */
+internal val LocalCaretPace = staticCompositionLocalOf { CaretPace() }
+
 internal enum class PadDir(val dx: Int, val dy: Int) {
     NONE(0, 0), LEFT(-1, 0), RIGHT(1, 0), UP(0, -1), DOWN(0, 1)
 }
@@ -24710,6 +24713,7 @@ private fun KeyRows(
                         val claimDp = maxOf(OneFingerSwipeClaimDp, glideSettings.value.oneFingerDistanceDp.toFloat())
                         val tracker = OneFingerSwipeTracker(claimDp * dpPx, OneFingerSwipeWindowMs, claims)
                         letterDelete.reset()
+                        val shown = KeyboardControls.windowShown.value
                         tracker.track(first.id.value, first.position.x, first.position.y, pressed = true, uptimeMs = first.uptimeMillis)
                         while (true) {
                             // Resting at the side of the board goes on deleting,
@@ -24722,6 +24726,11 @@ private fun KeyRows(
                                 this.withTimeoutOrNull(wait) { awaitPointerEvent(PointerEventPass.Initial) }
                             }
                             if (event == null) {
+                                // The window can go under the finger with no lift to follow (#1928).
+                                if (!repeatMayGoOn(shown)) {
+                                    letterDelete.reset()
+                                    return@awaitEachGesture
+                                }
                                 letterDelete.tick()
                                 continue
                             }
