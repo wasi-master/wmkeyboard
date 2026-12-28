@@ -2205,6 +2205,7 @@ private fun SearchStrings.toolPageRowsA(): List<SettingsSearchEntry> = listOfNot
     toolEntry(ToolbarTool.CLOCK, R.string.clock_vibrate_title, R.string.clock_vibrate_subtitle),
     toolEntry(ToolbarTool.CLOCK, R.string.clock_snooze_title),
     toolEntry(ToolbarTool.CLOCK, R.string.clock_fade_title, R.string.clock_fade_subtitle),
+    toolEntry(ToolbarTool.CLOCK, R.string.clock_ring_length_title, R.string.clock_ring_length_subtitle),
     toolEntry(ToolbarTool.CLOCK, R.string.clock_auto_silence_title, R.string.clock_auto_silence_subtitle),
     toolEntry(ToolbarTool.CLOCK, R.string.clock_auto_snooze_title, R.string.clock_auto_snooze_subtitle),
     toolEntry(ToolbarTool.CLOCK, R.string.clock_upcoming_title, R.string.clock_upcoming_subtitle),

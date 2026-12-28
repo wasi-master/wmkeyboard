@@ -23,6 +23,7 @@ object ClockBackup {
             alarms = d.alarms.map { it.copy(snoozedUntil = 0, snoozeCount = 0, skipUntil = 0) },
             presets = d.presets,
             countdowns = d.countdowns,
+            reminders = d.reminders.map { it.copy(lastRang = 0) },
             lastId = d.lastId,
         )
         return buildJsonObject {
@@ -61,6 +62,8 @@ object ClockBackup {
                 alarms = incoming.alarms.sortedWith(ClockActions.AlarmOrder),
                 presets = incoming.presets,
                 countdowns = incoming.countdowns,
+                // A backup from before there were any says nothing about them.
+                reminders = incoming.reminders.ifEmpty { d.reminders },
                 // Never reuse an id something on this phone already holds.
                 lastId = maxOf(d.lastId, incoming.lastId),
             )

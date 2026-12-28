@@ -115,6 +115,20 @@
     <string name="clock_fade_subtitle">An alarm starts quiet and gets louder over this time. Timers always ring at full volume.</string>
     <string name="clock_fade_info">An alarm starts quiet and gets louder over this time, for a gentler wake-up. At zero the alarm starts at full volume. Timers always ring at full volume.</string>
     <string name="clock_fade_off">Off</string>
+    <string name="clock_ring_length_title">How long an alarm rings</string>
+    <string name="clock_ring_length_subtitle">Pick a short ring when your alarms are reminders that need no answer</string>
+    <string name="clock_ring_length_once">The sound once</string>
+    <string name="clock_ring_length_info">Until answered, an alarm rings until you snooze or dismiss it, or for the time set in Stop ringing after. With a shorter choice it rings for that long and is done: no ring screen, no snooze, and it does not count as missed. The sound once plays the alarm\'s sound to its end one time. An alarm can have its own length, set in its editor. Timers always ring until answered.</string>
+    <string name="clock_random_group">Random reminders</string>
+    <string name="clock_random_info">A random reminder plays its sound at moments you cannot foresee, as many times a day as you ask, between two times you set. Useful for a mindful pause, posture, or a glass of water. The moments are new every day.</string>
+    <string name="clock_random_new_title">New random reminder</string>
+    <string name="clock_random_new_subtitle">Rings at moments you can\'t foresee</string>
+    <!-- %1$s is a time of day. -->
+    <string name="clock_random_from">From %1$s</string>
+    <string name="clock_random_to">To %1$s</string>
+    <string name="clock_random_count_label">Times a day</string>
+    <string name="clock_random_count_hint">1 to %1$d</string>
+    <string name="clock_random_message_label">Message (optional)</string>
     <string name="clock_auto_silence_title">Stop ringing after</string>
     <string name="clock_auto_silence_subtitle">An alarm nobody answers stops by itself and shows as missed in the history</string>
     <string name="clock_auto_silence_info">An alarm that nobody answers stops ringing by itself after this time. It is then listed as missed in the history.</string>

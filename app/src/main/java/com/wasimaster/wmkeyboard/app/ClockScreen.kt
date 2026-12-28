@@ -322,6 +322,7 @@ private fun AlarmsSection(data: ClockData, hour24: Boolean) {
             }
         }
     }
+    RandomRemindersGroup(data, hour24)
     RegisterAddFab(stringResource(ImeR.string.ime_clock_new_alarm)) { creating = true }
     // A new one starts an hour from now, as it does in the keyboard's tool,
     // rather than at seven whatever the time is (#1571).
@@ -403,7 +404,7 @@ private fun AlarmRow(alarm: Alarm, now: Long, hour24: Boolean, onClick: () -> Un
 
 /** The days a repeating alarm rings on, in words; "Once" for none. */
 @Composable
-private fun weekdaysText(days: Int): String = when (days) {
+internal fun weekdaysText(days: Int): String = when (days) {
     0 -> stringResource(ImeR.string.ime_clock_once)
     Weekdays.ALL -> stringResource(ImeR.string.ime_clock_every_day)
     Weekdays.WORKDAYS -> stringResource(ImeR.string.ime_clock_weekdays)
@@ -429,6 +430,7 @@ private fun AlarmDialog(
     var label by remember { mutableStateOf(alarm.label) }
     var vibrate by remember { mutableStateOf(alarm.vibrate) }
     var autoSnoozes by remember { mutableStateOf(alarm.autoSnoozes) }
+    var ringLength by remember { mutableStateOf(alarm.ringLength) }
     // Its own sound (#1791): null for the tool's, empty for none.
     var sound by remember { mutableStateOf(alarm.sound) }
     // One calendar day instead of weekdays (#1733), as an epoch day; null for none.
@@ -454,6 +456,7 @@ private fun AlarmDialog(
                     alarm.copy(
                         hour = time.hour, minute = time.minute, days = if (date != null) 0 else days, label = label.trim(),
                         vibrate = vibrate, autoSnoozes = autoSnoozes, date = date, sound = sound,
+                        ringLength = ringLength,
                     ),
                 )
             }) { Text(stringResource(ImeR.string.ime_clock_save)) }
@@ -551,6 +554,8 @@ private fun AlarmDialog(
                         label = { Text(stringResource(R.string.clock_auto_snooze_forever)) },
                     )
                 }
+                // How long this one rings (#1968): a reminder needs no answer.
+                RingLengthRow(ringLength, usual = true) { ringLength = it }
                 // Only the ring service can ring or vibrate per alarm; see ChannelFeatures.
                 if (ChannelFeatures.CLOCK_RING_SERVICE) {
                     AlarmSoundRow(sound) { sound = it }
@@ -611,7 +616,7 @@ private val WEEK_START_CODES = listOf("sun", "mon", "tue", "wed", "thu", "fri", 
 
 /** One alarm's own sound (#1791): the clock's, one of the phone's, any audio file, or none. */
 @Composable
-private fun AlarmSoundRow(sound: String?, onPick: (String?) -> Unit) {
+internal fun AlarmSoundRow(sound: String?, onPick: (String?) -> Unit) {
     val context = LocalContext.current
     var open by remember { mutableStateOf(false) }
     val phone = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->

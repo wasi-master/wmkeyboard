@@ -340,6 +340,14 @@ internal class ClockController(
                 haptic()
                 ClockEngine.update(app) { ClockActions.setAlarmEnabled(it, action.id, action.on) }
             }
+            is ClockAction.ToggleReminder -> {
+                haptic()
+                ClockEngine.update(app) { ClockActions.setReminderEnabled(it, action.id, action.on) }
+            }
+            is ClockAction.DeleteReminder -> {
+                haptic()
+                ClockEngine.update(app) { ClockActions.removeReminder(it, action.id) }
+            }
             is ClockAction.ToggleLabel -> {
                 haptic()
                 ClockEngine.update(app) { ClockActions.setLabelEnabled(it, action.label, action.on, now) }

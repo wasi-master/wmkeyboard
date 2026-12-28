@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.wasimaster.wmkeyboard.app.ChannelFeatures
 import com.wasimaster.wmkeyboard.app.MainActivityContract
 import com.wasimaster.wmkeyboard.core.debug.DebugLog
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
@@ -43,15 +44,40 @@ object ClockEngine {
      * data for ever, and keep its alarm from ringing the next day.
      */
     private fun expireStale(context: Context, now: Long) {
-        val limit = silenceMs(context) + STALE_GRACE_MS
-        val stale = ClockStore.get(context).data.ringing.filter { now - it.since > limit }
+        val data = ClockStore.get(context).data
+        val stale = data.ringing.filter { now - it.since > ringMs(context, it, data) + STALE_GRACE_MS }
         if (stale.isEmpty()) return
         settleUnanswered(context, stale, now)
     }
 
-    /** How long a ring goes on before nobody is counted as there to answer it. */
-    private fun silenceMs(context: Context): Long =
+    /** How long [ring] rings, as [RingLength.resolve] answers it (#1968). A timer always rings until answered. */
+    fun ringLength(context: Context, ring: Ringing, data: ClockData = ClockStore.get(context).data): Int {
+        val own = when (ring.kind) {
+            RingKind.ALARM -> data.alarm(ring.ref)?.ringLength ?: RingLength.USUAL
+            RingKind.REMINDER -> data.reminder(ring.ref)?.ringLength ?: RingLength.SOUND_ONCE
+            RingKind.TIMER -> RingLength.UNTIL_ANSWERED
+        }
+        return RingLength.resolve(own, ClockPrefs.get(context).ringLength)
+    }
+
+    /**
+     * How long [ring] goes on before nobody is counted as there to answer it.
+     * For a sound that plays once this is the most it may take: the ring
+     * service ends it with the sound. With no service nobody hears the sound
+     * end, and it gets [ONCE_BY_NOTIFICATION_MS].
+     */
+    fun ringMs(context: Context, ring: Ringing, data: ClockData = ClockStore.get(context).data): Long =
+        when (val length = ringLength(context, ring, data)) {
+            RingLength.SOUND_ONCE ->
+                if (ChannelFeatures.CLOCK_RING_SERVICE) fullRingMs(context) else ONCE_BY_NOTIFICATION_MS
+            RingLength.UNTIL_ANSWERED -> fullRingMs(context)
+            else -> length * 1000L
+        }
+
+    private fun fullRingMs(context: Context): Long =
         ClockPrefs.get(context).autoSilenceMinutes.coerceAtLeast(1) * 60_000L
+
+    private const val ONCE_BY_NOTIFICATION_MS = 60_000L
 
     /**
      * [rings] ran their time with nobody answering: each snoozes itself, while
@@ -63,6 +89,8 @@ object ClockEngine {
         val missed = mutableListOf<Ringing>()
         update(context) { d ->
             rings.fold(d) { acc, r ->
+                // A short ring is over, not missed: nobody had to answer it (#1968).
+                if (RingLength.isShort(ringLength(context, r, acc))) return@fold ClockActions.dismiss(acc, r, now)
                 // The same test [ClockActions.unanswered] makes, to know which went missed.
                 val limit = acc.alarm(r.ref)?.autoSnoozes?.takeIf { it >= 0 } ?: config.autoSnoozes
                 val snoozes = r.kind == RingKind.ALARM &&
@@ -97,6 +125,11 @@ object ClockEngine {
         } else {
             setAlarmClock(context, am, nextAlarm.second, alarmPi)
         }
+        // On its own and quietly (#1970): registered as an alarm clock, a
+        // reminder's moment would be in the status bar for all to see.
+        val nextReminder = data.reminders.mapNotNull { ReminderMath.nextFire(it, now) }.minOrNull()
+        val reminderPi = broadcast(context, ClockReceiver.ACTION_ALARM, REQUEST_REMINDER)
+        if (nextReminder == null) am.cancel(reminderPi) else setExact(am, nextReminder, reminderPi)
         val nextTimer = data.timers.filterNot { it.paused }.minOfOrNull { it.endsAt }
         val timerPi = broadcast(context, ClockReceiver.ACTION_TIMER, REQUEST_TIMER)
         if (nextTimer == null) {
@@ -117,7 +150,7 @@ object ClockEngine {
         // The end of a ring nobody answers, so it snoozes or counts as missed
         // on time even with no ring service to time it (the Play build, or a
         // service Android refused).
-        val silenceAt = data.ringing.minOfOrNull { it.since }?.plus(silenceMs(context) + STALE_GRACE_MS + 1)
+        val silenceAt = data.ringing.minOfOrNull { it.since + ringMs(context, it, data) }?.plus(STALE_GRACE_MS + 1)
         val silencePi = broadcast(context, ClockReceiver.ACTION_SILENCE, REQUEST_SILENCE)
         if (silenceAt == null) {
             am.cancel(silencePi)
@@ -196,8 +229,9 @@ object ClockEngine {
         expireStale(context, at)
         var started: List<Ringing> = emptyList()
         update(context) { d ->
-            val (next, rang) = ClockActions.fireAlarms(d, at, TimeZone.getDefault())
-            started = rang
+            val (alarms, rang) = ClockActions.fireAlarms(d, at, TimeZone.getDefault())
+            val (next, reminded) = ClockActions.fireReminders(alarms, at, TimeZone.getDefault())
+            started = rang + reminded
             next
         }
         if (started.isNotEmpty()) ClockRinger.start(context)
@@ -259,6 +293,7 @@ object ClockEngine {
     fun snoozeMinutesFor(context: Context, ring: Ringing, data: ClockData = ClockStore.get(context).data): Int =
         when (ring.kind) {
             RingKind.TIMER -> 1
+            RingKind.REMINDER -> 0
             RingKind.ALARM -> data.alarm(ring.ref)?.snoozeMinutes?.takeIf { it > 0 }
                 ?: ClockPrefs.get(context).snoozeMinutes
         }
@@ -277,4 +312,5 @@ object ClockEngine {
     private const val REQUEST_SHOW = 3
     private const val REQUEST_UPCOMING = 4
     private const val REQUEST_SILENCE = 5
+    private const val REQUEST_REMINDER = 6
 }

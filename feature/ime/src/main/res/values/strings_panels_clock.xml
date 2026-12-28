@@ -121,6 +121,20 @@
     <string name="ime_clock_sound_missing">Sound not found</string>
     <string name="ime_clock_cancel">Cancel</string>
     <string name="ime_clock_save">Save</string>
+    <!-- How long one alarm rings: as the tool's setting says, the sound played once, a few seconds, or until someone answers. -->
+    <string name="ime_clock_ring_usual">Rings: as in settings</string>
+    <string name="ime_clock_ring_once">Rings: the sound once</string>
+    <string name="ime_clock_ring_answered">Rings: until answered</string>
+    <!-- %1$s is a length of time such as "10 sec". -->
+    <string name="ime_clock_ring_for">Rings: %1$s</string>
+    <!-- A reminder that comes at random moments. -->
+    <string name="ime_clock_random_reminder">Random reminder</string>
+    <string name="ime_clock_random_switch_desc">Reminder on</string>
+    <!-- %2$s and %3$s are times of day. -->
+    <plurals name="ime_clock_random_summary">
+        <item quantity="one">%1$d time a day between %2$s and %3$s</item>
+        <item quantity="other">%1$d times a day between %2$s and %3$s</item>
+    </plurals>
     <string name="ime_clock_auto_snooze_default">Unanswered: as in settings</string>
     <string name="ime_clock_auto_snooze_none">Unanswered: no snooze</string>
     <string name="ime_clock_auto_snooze_forever">Unanswered: snooze until answered</string>

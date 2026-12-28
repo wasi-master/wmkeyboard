@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -49,6 +50,8 @@ import com.wasimaster.wmkeyboard.core.clock.ClockConfig
 import com.wasimaster.wmkeyboard.core.clock.ClockFormats
 import com.wasimaster.wmkeyboard.core.clock.ClockSounds
 import com.wasimaster.wmkeyboard.core.clock.LocalDay
+import com.wasimaster.wmkeyboard.core.clock.RandomReminder
+import com.wasimaster.wmkeyboard.core.clock.RingLength
 import com.wasimaster.wmkeyboard.core.clock.Weekdays
 import com.wasimaster.wmkeyboard.core.tools.weekStartDay
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
@@ -114,7 +117,7 @@ private fun AlarmsTabBody(ui: ClockUi, act: (ClockAction) -> Unit) {
     var menuFor by remember { mutableStateOf<Long?>(null) }
     val quiet = PermissionBars.quiet(LocalContext.current)
     Column(Modifier.fillMaxSize()) {
-        if (alarms.isEmpty()) {
+        if (alarms.isEmpty() && ui.data.reminders.isEmpty()) {
             EmptyState(
                 icon = Icons.Outlined.AlarmIcon,
                 title = stringResource(R.string.ime_clock_no_alarms_title),
@@ -196,6 +199,16 @@ private fun AlarmsTabBody(ui: ClockUi, act: (ClockAction) -> Unit) {
                         modifier = Modifier.animateItem(),
                     )
                 }
+                items(ui.data.reminders, key = { "reminder:${it.id}" }) { reminder ->
+                    ReminderCard(
+                        reminder = reminder,
+                        hour24 = ui.hour24,
+                        menuOpen = menuFor == reminder.id,
+                        onHold = { menuFor = if (menuFor == reminder.id) null else reminder.id },
+                        act = act,
+                        modifier = Modifier.animateItem(),
+                    )
+                }
             }
         }
         // The quick ones: an alarm some minutes from now, set with one tap.
@@ -210,6 +223,7 @@ private fun AlarmsTabBody(ui: ClockUi, act: (ClockAction) -> Unit) {
             QUICK_MINUTES.forEach { m ->
                 ToolPanelChip(quickLabel(m)) { act(ClockAction.QuickAlarm(m)) }
             }
+            ToolPanelChip(stringResource(R.string.ime_clock_random_reminder)) { act(ClockAction.OpenApp) }
         }
         ActionBar(
             listOf(
@@ -220,6 +234,98 @@ private fun AlarmsTabBody(ui: ClockUi, act: (ClockAction) -> Unit) {
             height = 36.dp,
         )
     }
+}
+
+/**
+ * One random reminder (#1970): how many times a day, between which hours, its
+ * label and its switch. Never when: that would be telling. A tap opens the
+ * app's Clock screen, where it is changed; a hold offers Delete.
+ */
+@Composable
+private fun ReminderCard(
+    reminder: RandomReminder,
+    hour24: Boolean,
+    menuOpen: Boolean,
+    onHold: () -> Unit,
+    act: (ClockAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val kb = LocalKbTheme.current
+    ClockCard(
+        modifier = modifier.fillMaxWidth(),
+        highlighted = menuOpen,
+        padding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        onClick = { act(ClockAction.OpenApp) },
+        onLongClick = onHold,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .alpha(if (reminder.enabled) 1f else 0.5f),
+            ) {
+                Text(
+                    reminder.label.ifEmpty { stringResource(R.string.ime_clock_random_reminder) },
+                    color = kb.suggestionText,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    pluralStringResource(
+                        R.plurals.ime_clock_random_summary,
+                        reminder.count,
+                        reminder.count,
+                        clockMinute(reminder.startMinutes, hour24),
+                        clockMinute(reminder.endMinutes, hour24),
+                    ),
+                    color = kb.secondaryText,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+                Row(Modifier.padding(top = 3.dp)) { DayPips(reminder.days) }
+            }
+            Spacer(Modifier.width(8.dp))
+            ClockSwitch(
+                on = reminder.enabled,
+                description = stringResource(R.string.ime_clock_random_switch_desc),
+            ) { act(ClockAction.ToggleReminder(reminder.id, it)) }
+        }
+        AnimatedVisibility(visible = menuOpen) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                PillButton(stringResource(R.string.ime_clock_delete), icon = Icons.Outlined.Delete, height = 32.dp) {
+                    act(ClockAction.DeleteReminder(reminder.id))
+                }
+            }
+        }
+    }
+}
+
+/** [minutes] after midnight as the clock writes a time. */
+private fun clockMinute(minutes: Int, hour24: Boolean): String {
+    val zone = TimeZone.getDefault()
+    val at = Calendar.getInstance(zone).apply {
+        set(Calendar.HOUR_OF_DAY, minutes / 60 % 24)
+        set(Calendar.MINUTE, minutes % 60)
+    }.timeInMillis
+    return ClockFormats.time(at, zone, hour24)
+}
+
+/** How long a ring goes on, in words; see [RingLength]. */
+@Composable
+private fun ringLengthName(length: Int): String = when (length) {
+    RingLength.USUAL -> stringResource(R.string.ime_clock_ring_usual)
+    RingLength.SOUND_ONCE -> stringResource(R.string.ime_clock_ring_once)
+    RingLength.UNTIL_ANSWERED -> stringResource(R.string.ime_clock_ring_answered)
+    else -> stringResource(R.string.ime_clock_ring_for, ClockText.duration(length * 1000L, seconds = true))
 }
 
 @Composable
@@ -577,6 +683,11 @@ private fun AlarmEditor(edit: AlarmEdit, ui: ClockUi, act: (ClockAction) -> Unit
                     val i = AUTO_SNOOZE_STEPS.indexOf(edit.autoSnoozes)
                     act(ClockAction.AlarmDraft(edit.copy(autoSnoozes = AUTO_SNOOZE_STEPS[(i + 1) % AUTO_SNOOZE_STEPS.size])))
                 }
+                // How long this alarm rings (#1968), stepped the same way.
+                ToolPanelChip(ringLengthName(edit.ringLength), selected = edit.ringLength != RingLength.USUAL) {
+                    val i = RING_STEPS.indexOf(edit.ringLength)
+                    act(ClockAction.AlarmDraft(edit.copy(ringLength = RING_STEPS[(i + 1) % RING_STEPS.size])))
+                }
             }
         }
         // This alarm's own sound (#1791), in reach of the pill that opened it
@@ -646,6 +757,9 @@ private val SNOOZE_STEPS = listOf(0, 5, 10, 15, 20, 30)
 
 /** The per-alarm snooze counts the chip steps through; -1 is the tool's setting. */
 private val AUTO_SNOOZE_STEPS = listOf(-1, 0, 1, 2, 3, 5, 10, ClockConfig.SNOOZE_UNTIL_ANSWERED)
+
+/** The ring lengths the chip steps through. */
+private val RING_STEPS = listOf(RingLength.USUAL, RingLength.SOUND_ONCE) + RingLength.SECONDS + RingLength.UNTIL_ANSWERED
 
 /** A weekday pip on an alarm card. */
 private val PIP = 16.dp

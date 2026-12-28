@@ -306,6 +306,7 @@ object ClockNotifications {
             first == null -> context.getString(R.string.core_tools_clock_alarm)
             first.label.isNotEmpty() -> first.label
             first.kind == RingKind.TIMER -> context.getString(R.string.core_tools_clock_timer_done)
+            first.kind == RingKind.REMINDER -> context.getString(R.string.core_tools_clock_reminder)
             else -> context.getString(R.string.core_tools_clock_alarm)
         }
         val text = ClockFormats.time(
@@ -315,6 +316,10 @@ object ClockNotifications {
         )
         val more = ringing.size - 1
         val ring = ringScreen(context)
+        val once = first != null && ringing.all { ClockEngine.ringLength(context, it) == RingLength.SOUND_ONCE }
+        // A ring that ends by itself in a moment (#1968) is no reason to take
+        // the whole screen.
+        val lasting = ringing.any { !RingLength.isShort(ClockEngine.ringLength(context, it)) }
         return NotificationCompat.Builder(context, if (loud) CHANNEL_RING_SOUND else CHANNEL_RING)
             .setSmallIcon(if (first?.kind == RingKind.TIMER) R.drawable.core_tools_ic_timer else R.drawable.core_tools_ic_alarm)
             .setContentTitle(title)
@@ -328,8 +333,12 @@ object ClockNotifications {
             .setAutoCancel(false)
             .setShowWhen(false)
             .setContentIntent(ring)
-            .setFullScreenIntent(ring, true)
-            .addAction(0, context.getString(R.string.core_tools_clock_snooze), action(context, ClockReceiver.ACTION_SNOOZE_ALL))
+            .apply {
+                if (lasting || first == null) setFullScreenIntent(ring, true)
+                if (ringing.isEmpty() || ringing.any { it.kind != RingKind.REMINDER }) {
+                    addAction(0, context.getString(R.string.core_tools_clock_snooze), action(context, ClockReceiver.ACTION_SNOOZE_ALL))
+                }
+            }
             .addAction(0, context.getString(R.string.core_tools_clock_dismiss), action(context, ClockReceiver.ACTION_DISMISS_ALL))
             // Swiped away while it still rings (#970): Android 14 lets a
             // service's notification go, and with it the only way back to
@@ -337,7 +346,7 @@ object ClockNotifications {
             .setDeleteIntent(action(context, ClockReceiver.ACTION_RING_SWIPED))
             .apply { if (timeoutMs != null) setTimeoutAfter(timeoutMs) }
             .build()
-            .apply { if (loud) flags = flags or Notification.FLAG_INSISTENT }
+            .apply { if (loud && !once) flags = flags or Notification.FLAG_INSISTENT }
     }
 
     /** The ring without a service: the loud channel plays the sound itself. */
@@ -346,7 +355,7 @@ object ClockNotifications {
         // No service is there to stop the sound, so the shade does: the ring
         // stops by itself after the auto-silence time, and the next wake-up
         // logs it as missed (ClockEngine.expireStale).
-        val silenceMs = ClockPrefs.get(context).autoSilenceMinutes.coerceAtLeast(1) * 60_000L
+        val silenceMs = ringing.maxOf { ClockEngine.ringMs(context, it) }
         runCatching {
             NotificationManagerCompat.from(context)
                 .notify(NotificationIds.CLOCK_RING, ringNotification(context, ringing, loud = true, timeoutMs = silenceMs))

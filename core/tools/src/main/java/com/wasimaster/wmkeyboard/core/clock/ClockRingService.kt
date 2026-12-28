@@ -71,6 +71,12 @@ class ClockRingService : Service() {
     private var started = false
     private var fadeStep = 0
 
+    /** When the sound started, to know when playing it once is over. */
+    private var playingSince = 0L
+
+    /** Time is up for everything that rings, by the longest of them. */
+    private val over = Runnable { ClockEngine.unansweredAll(this) }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -105,6 +111,7 @@ class ClockRingService : Service() {
                     if (now.isEmpty()) {
                         stopSelf()
                     } else {
+                        follow(now)
                         runCatching {
                             androidx.core.app.NotificationManagerCompat.from(this@ClockRingService)
                                 .notify(NotificationIds.CLOCK_RING, ClockNotifications.ringNotification(this@ClockRingService, now, loud = false))
@@ -121,17 +128,21 @@ class ClockRingService : Service() {
         val data = ClockStore.get(this).data
         val first = ringing.first()
         val alarm = if (first.kind == RingKind.ALARM) data.alarm(first.ref) else null
+        val reminder = if (first.kind == RingKind.REMINDER) data.reminder(first.ref) else null
         val sound = when (first.kind) {
             RingKind.ALARM -> alarm?.sound ?: config.alarmSound
             RingKind.TIMER -> config.timerSound ?: config.alarmSound
+            RingKind.REMINDER -> reminder?.sound ?: config.alarmSound
         }
         // The tool's switch is the master one (#1448): an alarm's own is on
         // unless turned off in its editor, so one made from the keyboard or by
         // the AI vibrated with the tool's switch off.
-        val vibrate = config.vibrate && alarm?.vibrate != false
+        val vibrate = config.vibrate && alarm?.vibrate != false && reminder?.vibrate != false
         val fade = alarm?.fadeInSeconds?.takeIf { it >= 0 } ?: config.fadeInSeconds
         // Timers do not creep up: someone waiting for the pasta wants it now.
-        val fadeSeconds = if (first.kind == RingKind.TIMER) 0 else fade
+        // Nor does a ring that is over in a few seconds (#1968).
+        val short = RingLength.isShort(ClockEngine.ringLength(this, first, data))
+        val fadeSeconds = if (first.kind == RingKind.TIMER || short) 0 else fade
 
         val silenceMs = config.autoSilenceMinutes.coerceAtLeast(1) * 60_000L
         wakeLock = (getSystemService(Context.POWER_SERVICE) as? PowerManager)
@@ -143,7 +154,31 @@ class ClockRingService : Service() {
         // clock's common one, then to the phone's.
         if (sound != "") play(listOfNotNull(sound, config.alarmSound?.ifEmpty { null }).distinct(), fadeSeconds)
         if (vibrate) vibrate()
-        handler.postDelayed({ ClockEngine.unansweredAll(this) }, silenceMs)
+        follow(ringing)
+    }
+
+    /**
+     * Sets when [ringing] is over (#1968): after the longest of them, or with
+     * the sound when each plays it once. Asked again as others join or leave,
+     * so an alarm that has to be answered is not cut off by a short one.
+     */
+    private fun follow(ringing: List<Ringing>) {
+        val once = ringing.all { ClockEngine.ringLength(this, it) == RingLength.SOUND_ONCE }
+        runCatching { player?.isLooping = !once }
+        val now = System.currentTimeMillis()
+        val longest = ringing.maxOf { it.since + ClockEngine.ringMs(this, it) }
+        val soundMs = runCatching { player?.duration }.getOrNull() ?: 0
+        val end = when {
+            !once -> longest
+            // Playing once with nothing to play: a few seconds of vibration.
+            player == null -> ringing.maxOf { it.since } + SILENT_ONCE_MS
+            // Its length as well as its end: a ringtone can be marked to
+            // repeat inside its own file, and such a one never ends.
+            soundMs > 0 -> minOf(longest, playingSince + soundMs + SOUND_TAIL_MS)
+            else -> longest
+        }
+        handler.removeCallbacks(over)
+        handler.postDelayed(over, (end - now).coerceAtLeast(0))
     }
 
     private fun play(sounds: List<String>, fadeSeconds: Int) {
@@ -163,6 +198,8 @@ class ClockRingService : Service() {
                     )
                     setDataSource(this@ClockRingService, uri)
                     isLooping = true
+                    // Only a sound that is not looping ever completes.
+                    setOnCompletionListener { ClockEngine.unansweredAll(this@ClockRingService) }
                     prepare()
                 }
             }.getOrNull() ?: continue
@@ -181,6 +218,7 @@ class ClockRingService : Service() {
                     }
                 })
             }
+            playingSince = System.currentTimeMillis()
             runCatching { p.start() }
             return
         }
@@ -223,6 +261,8 @@ class ClockRingService : Service() {
         /** On 0.6 s, off 0.4 s, from the start. */
         val VIBRATION = longArrayOf(0, 600, 400)
 
+        private const val SILENT_ONCE_MS = 3_000L
+        private const val SOUND_TAIL_MS = 400L
         private const val MIN_VOLUME = 0.05f
         private const val FADE_TICK_MS = 250
     }

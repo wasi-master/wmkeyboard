@@ -110,6 +110,23 @@ Every alarm rings with the tool's **Alarm sound** unless you give it one of its 
 
 **On a date** rings the alarm on one day of the calendar instead of on days of the week, for the one morning you have to be up early. A date row opens under the days, starting on the day the alarm would ring next, with buttons for a day or a month back and on; tap the date for today, or press and hold it to type one, such as `23/12/2026`. Picking a weekday or a shortcut takes the date off again. The card then shows the day (**On Wed 23 Dec**), the alarm rings once on it and turns itself off, and if you switch it back on after that day it becomes an ordinary one-time alarm at its next time. In the app's Clock screen, **On a date** in the alarm's dialog opens a calendar. The days, here and in that calendar, start on the day set under <SettingsPath path="Tools / Calendar / First day of the week" />. A dated alarm can't be moved to the phone's clock, because clock apps take only a time and weekdays. **Save** is the wide button at the bottom, with **Cancel** and **Delete** as round ones beside it.
 
+### A short ring
+
+*Since the next version after 0.6.9.* An alarm that only marks the hour, or reminds you of something, doesn't have to be answered. **How long an alarm rings**, in the tool's settings, is **Until answered** at first. Set it to **The sound once** and an alarm plays its sound to the end one time, however long the file is; or pick 5, 10 or 30 seconds, or a minute. Such an alarm shows as a notification rather than on the ring screen, stops by itself, and counts as done in the history, not missed.
+
+One alarm can have its own length: tap the chip that starts with **Rings** in the editor until it says what you want, or pick it from the list in the app's Clock screen. That way the hourly reminders are short while the one that wakes you still rings until you answer.
+
+### Random reminders
+
+*Since the next version after 0.6.9.* A random reminder rings at moments you can't foresee, for a mindful pause, your posture or a glass of water. In the app's Clock screen, under **Alarms**, tap **New random reminder** (the **Random reminder** chip on the keyboard's Alarms tab takes you there). Set:
+
+- **From** and **To**: the hours it may come in. A **To** earlier than **From** is on the next day.
+- **Times a day**: how many times it rings between them, 1 to 50.
+- The days of the week, and a message if you want one. The message is what the notification says.
+- How long it rings: the sound once, to begin with. The **Sound** can be one of the phone's, any audio file, or none, and vibration has a switch. (The Play Store build uses Android's alarm sound.)
+
+Make as many as you like. Each is a card under your alarms, in the app and on the keyboard, with a switch; on the keyboard, hold it to delete it. The card never says when the next one is, and neither does the status bar. The moments are drawn anew each day.
+
 ### When an alarm rings
 
 The phone lights up with the ring screen, also over the lock screen. It shows the time, the alarm's label and a pulsing bell. **Snooze** is the big button, with a **−** and a **+** either side of it that change how long it snoozes for: every 5 minutes up to 30, then 40, 50, 1 hour and 2 hours. The button names the length, so it reads **Snooze for 25 minutes** before you press it. It starts at the alarm's own snooze length if it has one. Otherwise it starts at the length you last snoozed for on this screen, or at **Snooze length** if you haven't changed it there yet, and changing **Snooze length** in settings makes the setting the starting point again. To dismiss, slide the thumb across the bar at the bottom and let go near the end; the ring stops as you let go. A slide rather than a tap means a sleepy hand can't turn an alarm off by accident. If something keeps it ringing, the thumb comes back to the start after a moment so you can slide again, and the next alarm always starts with the thumb on the left. The volume keys snooze, unless you turn that off.
@@ -213,6 +230,7 @@ A timer stopped within its first five seconds, or a stopwatch reset before five 
 | **Vibrate** | While an alarm or a timer rings. Off, no alarm vibrates, whatever its own editor says; on, an alarm can turn it off for itself. Not in the Play Store build | On |
 | **Snooze length** | 1 to 30 minutes. An alarm can keep its own. The ring screen's **−** and **+** go from 5 minutes to 2 hours, and it remembers the last length you used there | 10 minutes |
 | **Fade in** | How long an alarm takes to reach full volume, up to 60 seconds. Timers always ring at full volume. Not in the Play Store build | 20 seconds |
+| **How long an alarm rings** | Until answered, the sound once, or 5, 10, 30 or 60 seconds | Until answered |
 | **Stop ringing after** | When an alarm nobody answers stops, 1 to 30 minutes | 10 minutes |
 | **Snooze when nobody answers** | Each alarm can override this with a number of its own, or **Until answered**: in its dialog in the app, under the time and the label (scroll down past the clock face), or with the **Unanswered** chip when you edit the alarm in the keyboard's Clock tool, which steps through the setting's count, none, a few, and until answered. Off, 1 to 5 times, or **Until answered**: an alarm that stops by itself snoozes instead, until it has been snoozed that many times, and only then counts as missed. At **Until answered** it keeps snoozing and ringing again until someone answers it | Off |
 | **Notice before an alarm** | Off, 15, 30, 60 or 120 minutes, or Always: the next alarm shows in the notifications that long before it rings, or all the time, with **Skip** | Off |

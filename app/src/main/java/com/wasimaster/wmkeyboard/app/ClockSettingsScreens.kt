@@ -18,6 +18,7 @@ import com.wasimaster.wmkeyboard.core.clock.ClockConfig
 import com.wasimaster.wmkeyboard.core.clock.ClockEngine
 import com.wasimaster.wmkeyboard.core.clock.ClockNotifications
 import com.wasimaster.wmkeyboard.core.clock.ClockPrefs
+import com.wasimaster.wmkeyboard.core.clock.RingLength
 import com.wasimaster.wmkeyboard.core.clock.ClockSounds
 import com.wasimaster.wmkeyboard.core.clock.InsertFormat
 import com.wasimaster.wmkeyboard.core.settings.ToolbarTool
@@ -232,6 +233,20 @@ internal fun ClockToolSettings(onNavigate: (String) -> Unit) {
                 default = defaults.fadeInSeconds.toFloat(),
                 info = stringResource(R.string.clock_fade_info),
             ) { v -> set { it.copy(fadeInSeconds = v.roundToInt()) } }
+        }
+        item(level = SettingLevel.STANDARD) {
+            ChoiceSetting(
+                title = R.string.clock_ring_length_title,
+                subtitle = stringResource(R.string.clock_ring_length_subtitle),
+                options = buildList {
+                    add(RingLength.USUAL to stringResource(R.string.clock_auto_snooze_forever))
+                    add(RingLength.SOUND_ONCE to stringResource(R.string.clock_ring_length_once))
+                    for (n in RingLength.SECONDS) add(n to seconds(n.toFloat()))
+                },
+                selected = config.ringLength,
+                default = defaults.ringLength,
+                info = stringResource(R.string.clock_ring_length_info),
+            ) { v -> set { it.copy(ringLength = v) } }
         }
         item(level = SettingLevel.ADVANCED) {
             SliderSetting(

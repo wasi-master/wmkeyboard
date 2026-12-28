@@ -87,7 +87,7 @@ object AlarmMath {
     const val DUE_WINDOW_MS = 90_000L
 
     /** A wake-up a hair early still counts. */
-    private const val EARLY_SLACK_MS = 2_000L
+    internal const val EARLY_SLACK_MS = 2_000L
 
     /**
      * What the alarm becomes once it has rung and been dismissed: a one-shot

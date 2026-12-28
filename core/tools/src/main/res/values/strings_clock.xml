@@ -3,6 +3,7 @@
     <!-- Clock tool: notifications and the ring. Shared by the keyboard panel and the settings app. -->
     <string name="core_tools_clock_alarm">Alarm</string>
     <string name="core_tools_clock_timer">Timer</string>
+    <string name="core_tools_clock_reminder">Reminder</string>
     <string name="core_tools_clock_timer_done">Time is up</string>
     <string name="core_tools_clock_stopwatch">Stopwatch</string>
     <string name="core_tools_clock_paused_left">Paused, %1$s left</string>

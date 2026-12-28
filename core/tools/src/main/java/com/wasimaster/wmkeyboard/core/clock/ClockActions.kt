@@ -96,14 +96,49 @@ object ClockActions {
         if (due.isEmpty()) return data to emptyList()
         val started = due.map { Ringing(RingKind.ALARM, it.id, at, it.label) }
         // A ringing one-shot is spent: it must not be scheduled again while it rings.
+        // A repeating one is done with this moment: dismissed at once, it was
+        // still due by the late wake-up's rule for an alarm a minute later.
         val alarms = data.alarms.map { a ->
             if (due.any { it.id == a.id }) {
-                a.copy(enabled = a.repeats, snoozedUntil = 0, skipUntil = 0)
+                val moment = AlarmMath.nextFire(a, at - AlarmMath.DUE_WINDOW_MS, zone) ?: at
+                a.copy(enabled = a.repeats, snoozedUntil = 0, skipUntil = if (a.repeats) moment + 1 else 0)
             } else {
                 a
             }
         }
         return data.copy(alarms = alarms, ringing = data.ringing + started) to started
+    }
+
+    // ---- Random reminders (#1970) -----------------------------------------
+
+    /** Saves [reminder], a new one when its id is 0. */
+    fun putReminder(data: ClockData, reminder: RandomReminder): ClockData {
+        if (reminder.id != 0L) {
+            return data.copy(reminders = data.reminders.map { if (it.id == reminder.id) reminder else it })
+        }
+        val (id, d) = data.nextId()
+        return d.copy(reminders = d.reminders + reminder.copy(id = id))
+    }
+
+    fun removeReminder(data: ClockData, id: Long): ClockData = data.copy(
+        reminders = data.reminders.filterNot { it.id == id },
+        ringing = data.ringing.filterNot { it.kind == RingKind.REMINDER && it.ref == id },
+    )
+
+    fun setReminderEnabled(data: ClockData, id: Long, on: Boolean): ClockData =
+        data.copy(reminders = data.reminders.map { if (it.id == id) it.copy(enabled = on) else it })
+
+    /** The random reminders due at [at] start ringing. */
+    fun fireReminders(data: ClockData, at: Long, zone: TimeZone = TimeZone.getDefault()): Pair<ClockData, List<Ringing>> {
+        val due = data.reminders.mapNotNull { r -> ReminderMath.dueAt(r, at, zone)?.let { r.id to it } }.toMap()
+        if (due.isEmpty()) return data to emptyList()
+        val started = data.reminders
+            .filter { r -> r.id in due && data.ringing.none { it.kind == RingKind.REMINDER && it.ref == r.id } }
+            .map { Ringing(RingKind.REMINDER, it.id, at, it.label) }
+        return data.copy(
+            reminders = data.reminders.map { r -> due[r.id]?.let { r.copy(lastRang = maxOf(it, at)) } ?: r },
+            ringing = data.ringing + started,
+        ) to started
     }
 
     /** The timers that have run out by [at] start ringing and leave the running list. */
@@ -162,6 +197,8 @@ object ClockActions {
                 d = log(d, HistoryKind.ALARM, now, ring.label, now - ring.since, HistoryOutcome.SNOOZED)
             }
             RingKind.TIMER -> d = startTimer(d, ring.label, minutes * 60_000L, now).second
+            // Another one comes by itself.
+            RingKind.REMINDER -> Unit
         }
         return d
     }

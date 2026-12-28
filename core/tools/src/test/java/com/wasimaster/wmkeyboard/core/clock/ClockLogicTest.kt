@@ -155,6 +155,75 @@ class ClockLogicTest {
     }
 
     @Test
+    fun aRepeatingAlarmDismissedAtOnceDoesNotRingWithTheNextMinutes() {
+        // 7:00 dismissed after five seconds; 7:01's wake-up still looks back past 7:00.
+        val fire = at(utc, 2026, 10, 14, 7, 0)
+        val alarms = listOf(
+            Alarm(id = 1, hour = 7, minute = 0, days = Weekdays.ALL),
+            Alarm(id = 2, hour = 7, minute = 1, days = Weekdays.ALL),
+        )
+        val (d1, first) = ClockActions.fireAlarms(ClockData(alarms = alarms), fire, utc)
+        assertEquals(listOf(1L), first.map { it.ref })
+        val d2 = ClockActions.dismiss(d1, first.single(), fire + 5_000)
+        val (d3, second) = ClockActions.fireAlarms(d2, fire + 60_000, utc)
+        assertEquals(listOf(2L), second.map { it.ref })
+        assertEquals(fire + 86_400_000L, AlarmMath.nextFire(d3.alarm(1)!!, fire + 60_000, utc))
+    }
+
+    @Test
+    fun aRingLengthOfItsOwnGoesOverTheTools() {
+        assertEquals(RingLength.UNTIL_ANSWERED, RingLength.resolve(RingLength.USUAL, RingLength.USUAL))
+        assertEquals(10, RingLength.resolve(RingLength.USUAL, 10))
+        assertEquals(RingLength.SOUND_ONCE, RingLength.resolve(RingLength.SOUND_ONCE, 10))
+        assertEquals(RingLength.UNTIL_ANSWERED, RingLength.resolve(RingLength.UNTIL_ANSWERED, 10))
+        assertFalse(RingLength.isShort(RingLength.UNTIL_ANSWERED))
+    }
+
+    // ---- Random reminders (#1970) ------------------------------------------
+
+    @Test
+    fun aRandomReminderComesAsOftenAsAskedInsideItsRange() {
+        val reminder = RandomReminder(id = 1, startMinutes = 11 * 60, endMinutes = 14 * 60, count = 5, seed = 42)
+        val day = LocalDay(2026, 10, 14).epochDay
+        val minutes = ReminderMath.minutesOn(reminder, day)
+        assertEquals(5, minutes.distinct().size)
+        assertTrue(minutes.all { it in 11 * 60 until 14 * 60 })
+        // The same after a restart, and another set on another day.
+        assertEquals(minutes, ReminderMath.minutesOn(reminder, day))
+        assertFalse(minutes == ReminderMath.minutesOn(reminder, day + 1))
+    }
+
+    @Test
+    fun everyMomentOfARandomReminderRingsOnce() {
+        var d = ClockActions.putReminder(ClockData(), RandomReminder(id = 0, startMinutes = 11 * 60, endMinutes = 14 * 60, count = 5, seed = 7))
+        var now = at(utc, 2026, 10, 14, 0, 0)
+        val end = at(utc, 2026, 10, 15, 0, 0)
+        var rang = 0
+        while (true) {
+            now = ReminderMath.nextFire(d.reminders.single(), now, utc)!!
+            if (now >= end) break
+            val (next, started) = ClockActions.fireReminders(d, now, utc)
+            rang += started.size
+            d = ClockActions.dismiss(next, started.single(), now + 3_000)
+        }
+        assertEquals(5, rang)
+        assertTrue(d.history.isEmpty())
+    }
+
+    @Test
+    fun aRandomReminderPastMidnightBelongsToTheDayItStarted() {
+        // 22:00 to 02:00 on Wednesdays only: the last hours are Thursday's.
+        val wednesday = LocalDay(2026, 10, 14)
+        val reminder = RandomReminder(
+            id = 1, startMinutes = 22 * 60, endMinutes = 2 * 60, count = 50, seed = 3,
+            days = 1 shl wednesday.isoDayOfWeek,
+        )
+        val next = ReminderMath.nextFire(reminder, at(utc, 2026, 10, 15, 0, 0), utc)!!
+        assertTrue(next < at(utc, 2026, 10, 15, 2, 0))
+        assertTrue(ReminderMath.nextFire(reminder, at(utc, 2026, 10, 15, 2, 0), utc)!! >= at(utc, 2026, 10, 21, 22, 0))
+    }
+
+    @Test
     fun snoozeReArmsTheAlarm() {
         val fire = at(utc, 2026, 10, 14, 7, 0)
         val (alarm, d0) = ClockActions.addAlarm(ClockData(), Alarm(id = 0, hour = 7, minute = 0))

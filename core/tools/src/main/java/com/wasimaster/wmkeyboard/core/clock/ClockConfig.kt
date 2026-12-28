@@ -54,6 +54,12 @@ data class ClockConfig(
     val fadeInSeconds: Int = 20,
     val autoSilenceMinutes: Int = 10,
     /**
+     * How long an alarm rings (#1968), as [RingLength] says. 0, the default,
+     * rings until it is answered or [autoSilenceMinutes] are up. A shorter one
+     * is a nudge: it ends by itself, and counts as done rather than missed.
+     */
+    val ringLength: Int = RingLength.USUAL,
+    /**
      * How many times an alarm nobody answers snoozes itself, at the end of
      * [autoSilenceMinutes], before it counts as missed (#970). 0, the default,
      * stops it the first time; [SNOOZE_UNTIL_ANSWERED] never counts it missed,

@@ -24,6 +24,8 @@ data class ClockData(
     val timers: List<RunningTimer> = emptyList(),
     val stopwatch: Stopwatch = Stopwatch(),
     val countdowns: List<Countdown> = emptyList(),
+    /** Reminders at moments of their own choosing (#1970). */
+    val reminders: List<RandomReminder> = emptyList(),
     val history: List<HistoryEntry> = emptyList(),
     /** What is ringing right now, oldest first. Empty almost always. */
     val ringing: List<Ringing> = emptyList(),
@@ -36,6 +38,8 @@ data class ClockData(
     fun alarm(id: Long): Alarm? = alarms.firstOrNull { it.id == id }
 
     fun timer(id: Long): RunningTimer? = timers.firstOrNull { it.id == id }
+
+    fun reminder(id: Long): RandomReminder? = reminders.firstOrNull { it.id == id }
 
     companion object {
         val DefaultPresets: List<TimerPreset> = listOf(
@@ -95,6 +99,8 @@ data class Alarm(
      * off once it has rung, as any one-off does.
      */
     val date: Long? = null,
+    /** How long it rings (#1968), as [RingLength] says; 0 takes the tool's setting. */
+    val ringLength: Int = RingLength.USUAL,
 ) {
     val repeats: Boolean get() = days != 0 && date == null
 }
@@ -184,14 +190,14 @@ data class Countdown(
 @Serializable
 data class Ringing(
     val kind: RingKind,
-    /** The alarm's or the timer's id. */
+    /** The alarm's, the timer's or the reminder's id. */
     val ref: Long,
     val since: Long,
     val label: String = "",
 )
 
 @Serializable
-enum class RingKind { ALARM, TIMER }
+enum class RingKind { ALARM, TIMER, REMINDER }
 
 /** One line in the clock's history. */
 @Serializable
