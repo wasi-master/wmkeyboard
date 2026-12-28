@@ -211,7 +211,7 @@ private fun PluginList(
                     ) { Icon(Icons.Outlined.Extension, contentDescription = null, tint = kb.accent, modifier = Modifier.size(32.dp)) }
                     Text(
                         stringResource(R.string.ime_plugin_empty_title),
-                        color = kb.keyText,
+                        color = kb.boardInk(),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
                     )
@@ -670,14 +670,14 @@ private fun androidx.compose.foundation.layout.BoxScope.PermissionDialog(
                 }
                 Text(
                     stringResource(R.string.ime_plugin_permission_title, plugin.displayName),
-                    color = kb.keyText,
+                    color = kb.boardInk(),
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center,
                 )
                 for (permission in shown.value) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
-                        Text(context.getString(permission.labelRes), color = kb.keyText, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        Text(context.getString(permission.labelRes), color = kb.boardInk(), fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         permission.warningRes?.let { Text(context.getString(it), color = kb.secondaryText, fontSize = 13.sp) }
                     }
                 }
@@ -769,7 +769,7 @@ internal fun keyboardPluginStyle(
     previewFont: androidx.compose.ui.text.font.FontFamily? = null,
 ): PluginPanelStyle =
     PluginPanelStyle(
-        text = kb.keyText,
+        text = kb.boardInk(),
         secondaryText = kb.secondaryText,
         surface = kb.chip,
         onSurface = kb.chipText,

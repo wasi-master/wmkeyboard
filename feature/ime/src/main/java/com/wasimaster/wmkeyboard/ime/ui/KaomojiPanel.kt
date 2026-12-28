@@ -539,7 +539,7 @@ internal fun KaomojiCell(item: Kaomoji, ui: KaomojiUi, act: (KaomojiAction) -> U
             maxLines = 1,
             softWrap = false,
             fontSize = fontSize,
-            color = kb.keyText,
+            color = kb.boardInk(),
             onTextLayout = { result ->
                 if (result.hasVisualOverflow && fontSize.value > 8f) {
                     fontSize = (fontSize.value * 0.88f).sp

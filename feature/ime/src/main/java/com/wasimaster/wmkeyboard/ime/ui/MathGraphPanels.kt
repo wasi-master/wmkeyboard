@@ -315,7 +315,7 @@ private fun GraphCanvas(degrees: Boolean) {
     val measurer = rememberTextMeasurer()
     val labelStyle = TextStyle(color = kb.secondaryText, fontSize = 9.sp)
     val gridColor = kb.secondaryText.copy(alpha = 0.18f)
-    val axisColor = kb.keyText.copy(alpha = 0.6f)
+    val axisColor = kb.boardInk().copy(alpha = 0.6f)
     val bodies = mem.functions.map { functionBody(it) }
     val valid = remember(bodies, degrees) { bodies.map { it.isNotBlank() && functionError(it, degrees) == null } }
     Canvas(
@@ -521,7 +521,7 @@ private fun TableRow(cells: List<String>, header: Boolean, modifier: Modifier) {
         for (cell in cells) {
             Text(
                 cell,
-                color = if (header) kb.secondaryText else kb.keyText,
+                color = if (header) kb.secondaryText else kb.boardInk(),
                 fontSize = 12.sp,
                 fontWeight = if (header) FontWeight.Medium else FontWeight.Normal,
                 maxLines = 1,
@@ -734,7 +734,7 @@ internal fun ChartPage(state: KeyboardUiState, onInsert: (String) -> Unit) {
                 Column(Modifier.weight(0.8f).fillMaxHeight()) {
                     Text(
                         mem.chartText.replace('\n', ' ').ifEmpty { " " },
-                        color = kb.keyText,
+                        color = kb.boardInk(),
                         fontSize = 12.sp,
                         // Letter spacing with a cut at the start crashes Compose before Android 15.
                         letterSpacing = 0.sp,
@@ -792,7 +792,7 @@ private fun ChartCanvas(points: List<ChartData.Point>, kind: ChartKind, precisio
     val kb = LocalKbTheme.current
     val measurer = rememberTextMeasurer()
     val labelStyle = TextStyle(color = kb.secondaryText, fontSize = 9.sp)
-    val valueStyle = TextStyle(color = kb.keyText, fontSize = 9.sp)
+    val valueStyle = TextStyle(color = kb.boardInk(), fontSize = 9.sp)
     val axisColor = kb.secondaryText.copy(alpha = 0.5f)
     val accent = kb.accent
     if (kind == ChartKind.PIE) {
@@ -877,7 +877,7 @@ private fun PieChart(points: List<ChartData.Point>, precision: Int) {
                     Text(
                         "${point.label}: ${CalcEngine.format(point.value, precision)} " +
                             "(${CalcEngine.format(point.value / total * 100, 1)}%)",
-                        color = kb.keyText,
+                        color = kb.boardInk(),
                         fontSize = 11.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

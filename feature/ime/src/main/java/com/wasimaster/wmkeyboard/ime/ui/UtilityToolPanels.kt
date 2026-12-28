@@ -545,7 +545,7 @@ private fun SymbolCell(
         val label = SymbolCatalog.label(face)
         Text(
             label,
-            color = kb.keyText,
+            color = kb.boardInk(),
             fontSize = if (label.length > 2) 11.sp else 20.sp,
         )
     }

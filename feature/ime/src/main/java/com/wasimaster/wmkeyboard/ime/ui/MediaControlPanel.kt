@@ -520,7 +520,7 @@ private fun Notice(
             modifier = Modifier.size(34.dp),
         )
         Spacer(Modifier.height(8.dp))
-        Text(title, color = kb.keyText, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        Text(title, color = kb.boardInk(), fontSize = 15.sp, fontWeight = FontWeight.Medium)
         Spacer(Modifier.height(4.dp))
         Text(
             body,

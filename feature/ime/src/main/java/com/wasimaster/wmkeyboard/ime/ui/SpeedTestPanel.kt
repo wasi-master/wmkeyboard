@@ -393,7 +393,7 @@ private fun RunningFace(state: KeyboardUiState) {
                     } else {
                         Text(
                             ui.pingMs?.let { SpeedTestMath.formatMs(it) + " ms" } ?: "…",
-                            color = kb.keyText,
+                            color = kb.boardInk(),
                             fontSize = 26.sp,
                             fontWeight = FontWeight.Bold,
                             style = TextStyle(fontFeatureSettings = "tnum"),
@@ -435,7 +435,7 @@ private fun LiveSpeed(mbps: State<Float>, unit: SpeedUnit, sizeSp: Float) {
     val label = remember(mbps, unit) { derivedStateOf { SpeedTestMath.formatSpeed(mbps.value.toDouble(), unit) } }
     Text(
         label.value,
-        color = kb.keyText,
+        color = kb.boardInk(),
         fontSize = sizeSp.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = (-0.5).sp,

@@ -727,7 +727,7 @@ private fun ConstantRow(constant: MathConstants.Constant, onInsert: (String) -> 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "${constant.symbol} = ${MathConstants.pretty(constant.value)} ${constant.unit}".trimEnd(),
-                    color = kb.keyText,
+                    color = kb.boardInk(),
                     fontSize = 14.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -793,7 +793,7 @@ private fun FormulaList() {
                 ) {
                     Text(
                         stringResource(formula.nameRes),
-                        color = kb.keyText,
+                        color = kb.boardInk(),
                         fontSize = 13.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -872,7 +872,7 @@ private fun FormulaEditor(formula: MathFormulas.Formula, precision: Int, onInser
                 )
                 Text(
                     MathFormulas.shown(formula),
-                    color = kb.keyText,
+                    color = kb.boardInk(),
                     fontSize = 14.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

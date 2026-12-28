@@ -331,7 +331,7 @@ private fun promptWord(
         val chars = expected + typed.drop(expected.length)
         for ((i, state) in states.withIndex()) {
             val style = when (state) {
-                CharState.CORRECT -> SpanStyle(color = kb.keyText)
+                CharState.CORRECT -> SpanStyle(color = kb.boardInk())
                 CharState.WRONG -> SpanStyle(
                     color = wrong,
                     textDecoration = TextDecoration.Underline,
@@ -443,7 +443,7 @@ private fun TypingRunStats(state: KeyboardUiState) {
 private fun InlineStat(label: String, value: String) {
     val kb = LocalKbTheme.current
     Row(verticalAlignment = Alignment.Bottom) {
-        Text(value, color = kb.keyText, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        Text(value, color = kb.boardInk(), fontSize = 16.sp, fontWeight = FontWeight.Medium)
         Text(
             " $label",
             color = kb.secondaryText,

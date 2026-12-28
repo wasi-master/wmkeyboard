@@ -374,11 +374,11 @@ private fun SheetField(line: MathSheetDoc.Line, names: MathNotation.Names, state
 private fun SheetText(line: MathSheetDoc.Line, names: MathNotation.Names, paper: Boolean) {
     val kb = LocalKbTheme.current
     if (paper && line.text.isNotBlank()) {
-        PaperText(line.text, kb.keyText, 16.sp, maxHeight = 34.dp, names = names)
+        PaperText(line.text, kb.boardInk(), 16.sp, maxHeight = 34.dp, names = names)
     } else {
         Text(
             line.text.ifEmpty { " " },
-            color = kb.keyText,
+            color = kb.boardInk(),
             fontSize = 14.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -493,7 +493,7 @@ private fun SavedFormulas(
                     modifier = Modifier.size(18.dp),
                 )
             }
-            Text(stringResource(R.string.ime_math_sheet_saved_title), color = kb.keyText, fontSize = 14.sp)
+            Text(stringResource(R.string.ime_math_sheet_saved_title), color = kb.boardInk(), fontSize = 14.sp)
         }
         if (formulas.isEmpty()) {
             Text(
@@ -514,7 +514,7 @@ private fun SavedFormulas(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
-                        Text(formula.name, color = kb.keyText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(formula.name, color = kb.boardInk(), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(formula.text, color = kb.secondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     IconButton(onClick = { onDelete(formula.name) }, modifier = Modifier.size(36.dp)) {

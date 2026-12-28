@@ -904,6 +904,22 @@ internal fun KbTheme.cardButtonInk(ink: Color): Color {
     }
 }
 
+/**
+ * The colour of a panel's main text, which lies on the board with no key under
+ * it. It is the keys' text where that reads there. A theme with dark letters
+ * on light keys over a dark board had its symbols panel drawn near-black on
+ * dark red (Telegram), so an ink made for the keys gives way to the panel's
+ * quieter text, and then to black or white.
+ */
+internal fun KbTheme.boardInk(): Color {
+    val under = board.copy(alpha = 1f)
+    return when {
+        contrastRatio(keyText.compositeOver(under), under) >= CardButtonMinContrast -> keyText
+        contrastRatio(secondaryText.compositeOver(under), under) >= CardButtonMinContrast -> secondaryText
+        else -> maxContrastOn(under)
+    }
+}
+
 /** The least an icon on a card's button may stand out from it. Low: only what cannot be seen is replaced. */
 private const val CardButtonMinContrast = 1.8f
 

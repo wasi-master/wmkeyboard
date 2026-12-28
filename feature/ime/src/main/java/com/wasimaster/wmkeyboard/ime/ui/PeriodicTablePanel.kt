@@ -235,7 +235,7 @@ private fun ElementDetail(element: Element, onBack: () -> Unit, onInsert: (Strin
         ) {
             Text(
                 stringResource(element.aboutRes),
-                color = kb.keyText,
+                color = kb.boardInk(),
                 fontSize = 13.sp,
                 lineHeight = 17.sp,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
@@ -265,7 +265,7 @@ private fun ElementHeader(element: Element, onBack: () -> Unit, onInsert: (Strin
         Column(Modifier.weight(1f)) {
             Text(
                 "${element.number}  ${element.symbol}  $name",
-                color = kb.keyText,
+                color = kb.boardInk(),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -327,7 +327,7 @@ private fun ElementValue(
             Text(stringResource(labelRes), color = kb.secondaryText, fontSize = 11.sp)
             Text(
                 value ?: stringResource(R.string.ime_math_element_no_value),
-                color = if (value != null) kb.keyText else kb.secondaryText,
+                color = if (value != null) kb.boardInk() else kb.secondaryText,
                 fontSize = 14.sp,
             )
         }
