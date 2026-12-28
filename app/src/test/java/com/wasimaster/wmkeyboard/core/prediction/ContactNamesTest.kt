@@ -54,6 +54,16 @@ class ContactNamesTest {
         assertTrue(contacts.capitalsOf("nobody").isEmpty())
     }
 
+    @Test fun aNameFirstSeenInCapitalsStillAnswersWithTheOtherSpelling() {
+        val names = listOf("OMAR Khan", "Omar Ali", "zayd", "Zayd")
+        val contacts = ContactNames.fromNames(names, withCapitals = true)
+        assertEquals(listOf("Omar"), contacts.capitalsOf("omar"))
+        assertEquals("OMAR", contacts.displayOf("omar"))
+        assertEquals(listOf("Zayd"), contacts.capitalsOf("zayd"))
+        assertEquals("zayd", contacts.displayOf("zayd"))
+        assertEquals(listOf("Khan"), contacts.capitalsOf("khan"))
+    }
+
     @Test fun anIndexBuiltWithoutCapitalsHasNone() {
         assertTrue(ContactNames.fromNames(listOf("Zayd McKay")).capitalsOf("mckay").isEmpty())
     }

@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.voice.parakeet
 
 import com.wasimaster.wmkeyboard.core.voice.LongClip
+import com.wasimaster.wmkeyboard.core.voice.VoiceClipGate
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtCatalog
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtEngine
 import com.wasimaster.wmkeyboard.core.voice.executorch.EtModel
@@ -168,13 +169,15 @@ object ParakeetEngine {
     fun newStream(filesDir: File, chosen: EtModel): ParakeetStream {
         require(chosen.engine == EtEngine.PARAKEET)
         val model = runnable(filesDir, chosen)
+        // Below this a clip is not worth transcribing at all, so a stretch of it is not worth a pass.
+        val silent = VoiceClipGate.SILENT_LEVEL
         if (model.etNpu != null) {
             return EtNpu.orCpuTwin(filesDir, model, {
                 ParakeetNpu.warm(filesDir, model)
                 // Each pass pads to its bucket, as with sherpa-onnx's builds
                 // below. A pass that fails is remembered and handed to the
                 // CPU build, which the next pass then keeps open.
-                ParakeetStream(MAX_CLIP_SECONDS * 16_000, cutAt = ::quietCut, transcribe = { pcm, count ->
+                ParakeetStream(MAX_CLIP_SECONDS * 16_000, cutAt = ::quietCut, silentLevel = silent, transcribe = { pcm, count ->
                     EtNpu.orCpuTwin(filesDir, model, { ParakeetNpu.transcribe(filesDir, model, pcm, count) }) { twin ->
                         transcribe(filesDir, twin, if (count == pcm.size) pcm else pcm.copyOf(count))
                     }
@@ -186,7 +189,7 @@ object ParakeetEngine {
             // Each pass pads to the bucket it lands in, so a pass costs the
             // same however little was said; QnnSpeech moves to a longer
             // bucket, if one is on the device, as the phrase outgrows it.
-            return ParakeetStream(MAX_CLIP_SECONDS * 16_000, cutAt = ::quietCut, transcribe = { pcm, count ->
+            return ParakeetStream(MAX_CLIP_SECONDS * 16_000, cutAt = ::quietCut, silentLevel = silent, transcribe = { pcm, count ->
                 QnnSpeech.transcribe(filesDir, model, pcm, count)
             })
         }
@@ -200,6 +203,7 @@ object ParakeetEngine {
                 vocab.decode(decode(program, if (count == pcm.size) pcm else pcm.copyOf(count), blank)).trim()
             },
             cutAt = { pcm, count -> headCut?.invoke(pcm, count) ?: quietCut(pcm, count) },
+            silentLevel = silent,
         )
     }
 

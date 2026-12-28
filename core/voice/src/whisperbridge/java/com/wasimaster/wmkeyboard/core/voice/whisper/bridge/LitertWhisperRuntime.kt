@@ -331,14 +331,17 @@ class LitertWhisperRuntime : WhisperRuntime {
         loadedNpuPath = null
     }
 
-    /** Frees the cached interpreter. Non-blocking, so IME trim-memory never waits. */
     override fun loadedModel(): File? = (loadedNpuPath ?: loadedModelPath)?.let(::File)
 
+    /** Frees the cached interpreter and vocabulary. Non-blocking, so IME trim-memory never waits. */
     override fun release() {
         if (!lock.tryLock()) return
         try {
             releaseLocked()
             releaseNpuLocked()
+            // The words too: about 50 thousand small arrays, read again with the next model.
+            vocab = null
+            loadedVocabPath = null
         } finally {
             lock.unlock()
         }

@@ -28,7 +28,7 @@ object VoiceClipGate {
     private const val WINDOW = 1_600
 
     /** About -50 dBFS: a quiet room, a pocket, or a microphone handing over zeros. */
-    private const val SILENT_LEVEL = 0.003f
+    internal const val SILENT_LEVEL = 0.003f
 
     /** About -40 dBFS: something is there, but quieter than anyone speaks into a phone. */
     private const val FAINT_LEVEL = 0.01f

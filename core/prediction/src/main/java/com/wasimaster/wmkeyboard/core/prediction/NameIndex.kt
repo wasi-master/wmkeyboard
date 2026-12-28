@@ -18,7 +18,9 @@ class NameIndex private constructor(
     private val words: Map<String, Word>,
     private val nextMap: Map<String, List<String>>,
     private val trie: WordSource,
+    /** Spellings that show their capitals, only for a word whose one such spelling is not its display form. */
     private val capitals: Map<String, List<String>>,
+    private val withCapitals: Boolean,
 ) {
 
     private data class Word(val display: String, val count: Int)
@@ -45,7 +47,11 @@ class NameIndex private constructor(
      * always the same one whatever order the names came in, so a name saved
      * as both "McKay" and "Mckay" does not change from one load to the next.
      */
-    fun capitalsOf(word: String): List<String> = capitals[word].orEmpty()
+    fun capitalsOf(word: String): List<String> {
+        if (!withCapitals) return emptyList()
+        // Most names are only ever written one way, which [words] already holds.
+        return capitals[word] ?: words[word]?.display?.takeIf { showsCapitals(it) }?.let { listOf(it) }.orEmpty()
+    }
 
     /**
      * Indexed words starting with [prefix] (lowercase), most common first.
@@ -65,7 +71,7 @@ class NameIndex private constructor(
     fun nextWords(previous: String): List<String> = nextMap[previous].orEmpty()
 
     companion object {
-        val EMPTY = NameIndex(emptyMap(), emptyMap(), PackedTrie.EMPTY, emptyMap())
+        val EMPTY = NameIndex(emptyMap(), emptyMap(), PackedTrie.EMPTY, emptyMap(), withCapitals = false)
 
         private val SEPARATORS = Regex("[\\s,.()\\[\\]/_-]+")
 
@@ -119,11 +125,14 @@ class NameIndex private constructor(
                     followers.values.sortedByDescending { it.count }.map { it.display }
                 },
                 trie,
-                spellings.mapValues { (_, counts) ->
-                    counts.entries
-                        .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
-                        .map { it.key }
-                },
+                spellings
+                    .filter { (key, counts) -> counts.size > 1 || words[key]?.display !in counts }
+                    .mapValues { (_, counts) ->
+                        counts.entries
+                            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+                            .map { it.key }
+                    },
+                withCapitals,
             )
         }
     }

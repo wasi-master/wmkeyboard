@@ -16,6 +16,10 @@ import com.wasimaster.wmkeyboard.core.voice.VoiceStream
  * covers the whole clip, so it costs more as the phrase gets longer, and the
  * pace slows with it.
  *
+ * Audio quieter than [silentLevel] gets no pass of its own: with the
+ * microphone open over a pause, each would decode the same words again. The
+ * last pass still covers all of it.
+ *
  * Not thread-safe: one thread (the ExecuTorch one Parakeet runs on) feeds,
  * reads and finishes.
  *
@@ -32,6 +36,8 @@ import com.wasimaster.wmkeyboard.core.voice.VoiceStream
  * @param now a millisecond clock, for the pacing.
  * @param cutAt the sample to cut a full clip's first n samples at, or null
  *   when there is no good place.
+ * @param silentLevel the RMS a tenth of a second must reach for new audio to
+ *   be worth a pass before the end; 0 for a pass whatever it holds.
  */
 class ParakeetStream internal constructor(
     private val maxSamples: Int,
@@ -40,6 +46,7 @@ class ParakeetStream internal constructor(
     private val minStepSamples: Int = MIN_STEP_SAMPLES,
     private val paceFactor: Int = PACE_FACTOR,
     private val cutAt: ((pcm: FloatArray, count: Int) -> Int?)? = null,
+    private val silentLevel: Float = 0f,
 ) : VoiceStream {
 
     private var buffer = FloatArray(INITIAL_SAMPLES)
@@ -56,6 +63,20 @@ class ParakeetStream internal constructor(
     /** What the parts already cut off came to, joined. */
     private var settled = ""
 
+    /** Something was heard since the last pass. */
+    private var loud = false
+
+    /**
+     * The next pass runs even over silence: the first, which warms the model,
+     * the one over the quiet after speech, which settles the last word, and
+     * the one after a cut, which puts the words behind it back on screen.
+     */
+    private var owed = true
+
+    /** The tenth of a second [listen] is adding up: its squares so far, and how many samples. */
+    private var windowSum = 0.0
+    private var windowFill = 0
+
     override fun feed(chunk: FloatArray, count: Int) {
         var from = 0
         var left = minOf(count, chunk.size)
@@ -65,9 +86,24 @@ class ParakeetStream internal constructor(
             ensure(size + n)
             System.arraycopy(chunk, from, buffer, size, n)
             size += n
+            if (silentLevel > 0f && !loud) listen(chunk, from, n)
             from += n
             left -= n
-            if (size - decodedSize >= stepSamples()) pass()
+            if (size - decodedSize >= stepSamples() && (silentLevel <= 0f || loud || owed)) pass()
+        }
+    }
+
+    /** Sets [loud] once a tenth of a second of the new audio reaches [silentLevel]. */
+    private fun listen(chunk: FloatArray, from: Int, count: Int) {
+        for (i in from until from + count) {
+            windowSum += chunk[i].toDouble() * chunk[i]
+            if (++windowFill < LEVEL_WINDOW) continue
+            if (windowSum >= silentLevel.toDouble() * silentLevel * LEVEL_WINDOW) {
+                loud = true
+                return
+            }
+            windowSum = 0.0
+            windowFill = 0
         }
     }
 
@@ -90,6 +126,7 @@ class ParakeetStream internal constructor(
         size -= at
         decodedSize = 0
         heard = ""
+        owed = true
         return true
     }
 
@@ -114,6 +151,10 @@ class ParakeetStream internal constructor(
         heard = transcribe(buffer, size)
         lastPassMs = (now() - started).coerceAtLeast(0)
         decodedSize = size
+        owed = loud
+        loud = false
+        windowSum = 0.0
+        windowFill = 0
     }
 
     private fun ensure(capacity: Int) {
@@ -125,6 +166,9 @@ class ParakeetStream internal constructor(
 
     companion object {
         private const val SAMPLES_PER_MS = 16L
+
+        /** 100 ms at 16 kHz, the window [silentLevel] is measured over. */
+        private const val LEVEL_WINDOW = 1_600
 
         /** 0.6 s: a word or two, so the line under the microphone moves as words arrive. */
         const val MIN_STEP_SAMPLES = 9_600

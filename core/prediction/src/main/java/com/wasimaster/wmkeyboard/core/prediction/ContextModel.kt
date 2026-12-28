@@ -39,6 +39,16 @@ class ContextModel private constructor(
     @Volatile
     private var closed = false
 
+    /** The context [setContext] gave last, by identity: a new one for every call. */
+    @Volatile
+    private var reading = Any()
+
+    /** The last answer of [topWords], good while [reading] is still the context it was asked in. */
+    private class Head(val reading: Any, val floor: Float, val words: List<Pair<String, Float>>)
+
+    @Volatile
+    private var head: Head? = null
+
     /** The session's handle for a native caller that scores with it (the tap decoder), 0 once closed. */
     internal val sessionHandle: Long get() = if (closed) 0L else session
 
@@ -56,6 +66,9 @@ class ContextModel private constructor(
     fun setContext(words: List<String>, register: Register = Register.NEUTRAL, field: ContextField = ContextField.OTHER, lang: Int = 0) {
         if (closed) return
         live(Unit) { PredictionNative.lmSetContext(session, register.ordinal, field.ordinal, lang, words.toTypedArray()) }
+        // After the native call: an answer read before it, on another thread, was asked in the old context.
+        reading = Any()
+        head = null
     }
 
     /**
@@ -99,14 +112,23 @@ class ContextModel private constructor(
         return GateView(out[0], if (out[1].isNaN()) -1 else out[1].toInt(), out[2], out[3])
     }
 
-    /** The [k] likeliest next words above [minLogprob], best first, with their log-probabilities. */
+    /**
+     * The [k] likeliest next words above [minLogprob], best first, with their
+     * log-probabilities. The strip asks twice for every letter of a word and
+     * the answer cannot change until the word is finished, so it is kept: each
+     * one is a pass over the whole vocabulary.
+     */
     fun topWords(k: Int, minLogprob: Float = NEXT_WORD_FLOOR): List<Pair<String, Float>> {
         if (closed || k <= 0) return emptyList()
-        val out = live(null) { PredictionNative.lmTop(session, k, minLogprob) } ?: return emptyList()
+        head?.let { if (k <= HEAD_WORDS && it.reading === reading && it.floor == minLogprob) return it.words.take(k) }
+        val asked = reading
+        val out = live(null) { PredictionNative.lmTop(session, maxOf(k, HEAD_WORDS), minLogprob) } ?: return emptyList()
         @Suppress("UNCHECKED_CAST")
         val words = out[0] as Array<String>
         val scores = out[1] as FloatArray
-        return words.indices.map { words[it] to scores[it] }
+        val all = words.indices.map { words[it] to scores[it] }
+        head = Head(asked, minLogprob, all)
+        return all.take(k)
     }
 
     /**
@@ -171,6 +193,7 @@ class ContextModel private constructor(
     fun close() {
         if (closed) return
         closed = true
+        head = null
         PredictionNative.lmSessionClose(session)
         PredictionNative.lmClose(model)
     }
@@ -178,6 +201,9 @@ class ContextModel private constructor(
     companion object {
         /** The least likely a next word may be, in log-probability, to be offered on an empty buffer. */
         const val NEXT_WORD_FLOOR = -8f
+
+        /** How many words [topWords] asks for and remembers: the most the strip asks for while a word is typed. */
+        private const val HEAD_WORDS = 24
 
         /** How likely each word of an offered phrase must be at its step. */
         const val PHRASE_MIN_PROB = 0.3f

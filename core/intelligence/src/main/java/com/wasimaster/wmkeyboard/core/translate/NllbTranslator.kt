@@ -94,6 +94,9 @@ object NllbTranslator {
      */
     private const val BATCH = 8
 
+    /** How many translated sentences are remembered; far more than [MAX_CHARS] of prose holds. */
+    private const val KEPT_SENTENCES = 128
+
     /** Greedy search: a beam of two costs a third more time for little a reader would notice. */
     private const val BEAM = 1
 
@@ -144,6 +147,17 @@ object NllbTranslator {
     private val engineLock = Mutex()
 
     private var handle = 0L
+
+    /**
+     * Sentences already translated, by source, target and text, so typing on
+     * in the panel does not translate the finished ones again. They are what
+     * the user typed: in memory only, never logged, and gone with the model.
+     * Guarded by [engineLock].
+     */
+    private val kept = object : LinkedHashMap<Triple<String, String, String>, String>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Triple<String, String, String>, String>?): Boolean =
+            size > KEPT_SENTENCES
+    }
 
     @Volatile
     private var watchingEngine = false
@@ -296,6 +310,7 @@ object NllbTranslator {
         engineLock.withLock {
             if (handle != 0L) Ct2Native.nativeFree(handle)
             handle = 0L
+            kept.clear()
             withContext(Dispatchers.IO) { root(context).deleteRecursively() }
         }
         _models.update { it + (MODEL_KEY to OfflineModelState.Missing()) }
@@ -370,26 +385,34 @@ object NllbTranslator {
     /**
      * Each line of [bodies] translated sentence by sentence (the model was
      * trained on sentences, and drops the end of a long paragraph), then
-     * rejoined with the spaces the line had between them.
+     * rejoined with the spaces the line had between them. Sentences in [kept]
+     * are taken from there.
      */
     private suspend fun run(context: Context, bodies: List<String>, source: String, target: String): List<String> {
         if (bodies.isEmpty()) return emptyList()
         val lines = bodies.map { sentences(it) }
         val flat = lines.flatten()
-        val out = ArrayList<String>(flat.size)
-        for (chunk in flat.chunked(BATCH)) {
+        val keys = flat.map { Triple(source, target, it.trim()) }
+        val out = arrayOfNulls<String>(flat.size)
+        // Waits for a call that newer typing overtook, whose sentences then serve this one.
+        engineLock.withLock { keys.forEachIndexed { i, key -> out[i] = kept[key] } }
+        for (chunk in out.indices.filter { out[it] == null }.chunked(BATCH)) {
             coroutineContext.ensureActive()
-            val input = chunk.map { it.trim().encodeToByteArray() }.toTypedArray()
-            val answer = engineLock.withLock {
-                Ct2Native.nativeTranslate(load(context), input, source, target, BEAM)
+            val input = Array(chunk.size) { keys[chunk[it]].third.encodeToByteArray() }
+            engineLock.withLock {
+                val answer = Ct2Native.nativeTranslate(load(context), input, source, target, BEAM)
+                chunk.forEachIndexed { k, i ->
+                    val text = answer[k].decodeToString()
+                    out[i] = text
+                    kept[keys[i]] = text
+                }
             }
-            answer.mapTo(out) { it.decodeToString() }
         }
         var next = 0
         return lines.map { line ->
             line.joinToString("") { sentence ->
                 val trailing = sentence.substring(sentence.trimEnd().length)
-                out[next++] + trailing
+                out[next++].orEmpty() + trailing
             }
         }
     }
@@ -433,6 +456,7 @@ object NllbTranslator {
             engineLock.withLock {
                 if (handle != 0L) Ct2Native.nativeFree(handle)
                 handle = 0L
+                kept.clear()
             }
         }
     }

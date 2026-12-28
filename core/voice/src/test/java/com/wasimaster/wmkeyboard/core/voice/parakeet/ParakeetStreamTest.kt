@@ -113,10 +113,77 @@ class ParakeetStreamTest {
         assertEquals(listOf(250), fake.passes)
     }
 
+    /** A stream that hears [LEVEL] as silence, with a step of 0.2 s. */
+    private fun listening(fake: Fake, max: Int = 1_000_000, cutAt: ((FloatArray, Int) -> Int?)? = null) =
+        ParakeetStream(
+            max, fake::transcribe, now = { fake.clock }, minStepSamples = 3_200, cutAt = cutAt, silentLevel = LEVEL,
+        )
+
+    /** [tenths] tenths of a second at [level], fed as the recorder's poll would. */
+    private fun ParakeetStream.hear(tenths: Int, level: Float) = repeat(tenths) { feed(FloatArray(1_600) { level }) }
+
+    @Test
+    fun `leading silence gets one pass and no more`() {
+        val fake = Fake()
+        listening(fake).hear(50, 0f)
+        assertEquals(listOf(3_200), fake.passes)
+    }
+
+    @Test
+    fun `the quiet after speech gets exactly one pass`() {
+        val fake = Fake()
+        val s = listening(fake)
+        s.hear(4, LOUD)
+        assertEquals(listOf(3_200, 6_400), fake.passes)
+        s.hear(50, LEVEL / 2)
+        assertEquals(listOf(3_200, 6_400, 9_600), fake.passes)
+        // And speech is heard again after it.
+        s.hear(2, LOUD)
+        assertEquals(4, fake.passes.size)
+    }
+
+    @Test
+    fun `finish covers the silence no pass did`() {
+        val fake = Fake()
+        val s = listening(fake)
+        s.hear(4, LOUD)
+        s.hear(50, 0f)
+        s.finish()
+        assertEquals(54 * 1_600, fake.passes.last())
+    }
+
+    @Test
+    fun `a cut in quiet audio is followed by a pass`() {
+        val fake = Fake()
+        val s = listening(fake, max = 16_000, cutAt = { _, count -> count - 1_600 })
+        s.hear(2, LOUD)
+        s.hear(8, 0f)
+        assertEquals(listOf(3_200, 6_400), fake.passes)
+        // The next sample cuts the full clip; the 0.1 s kept and the new audio then make a step.
+        s.hear(1, 0f)
+        assertEquals(listOf(3_200, 6_400, 14_400, 3_200), fake.passes)
+        s.hear(5, 0f)
+        assertEquals(4, fake.passes.size)
+    }
+
+    @Test
+    fun `speech in chunks shorter than the window is heard`() {
+        val fake = Fake()
+        val s = listening(fake)
+        s.hear(20, 0f)
+        repeat(20) { s.feed(FloatArray(160) { LOUD }) }
+        assertEquals(listOf(3_200, 33_600), fake.passes)
+    }
+
     @Test
     fun `an empty clip finishes empty without a pass`() {
         val fake = Fake()
         assertEquals("", stream(fake).finish())
         assertEquals(emptyList<Int>(), fake.passes)
+    }
+
+    private companion object {
+        const val LEVEL = 0.003f
+        const val LOUD = 0.1f
     }
 }

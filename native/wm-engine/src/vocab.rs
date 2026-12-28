@@ -77,10 +77,13 @@ impl Vocab {
                 words.push(id);
             }
         }
-        let sorted = |mut table: Vec<u32>, skip: usize| {
-            let key = |id: &u32| &text_at(b, starts[*id as usize])[skip..];
-            sort::by(&mut table, |x, y| key(x).cmp(key(y)).then(x.cmp(y)));
-            Ids::of(table, count)
+        // The first eight bytes of each text beside its id: they settle most
+        // comparisons without going back to the file for both words.
+        let sorted = |table: Vec<u32>, skip: usize| {
+            let key = |id: u32| &text_at(b, starts[id as usize])[skip..];
+            let mut keyed: Vec<(u64, u32)> = table.into_iter().map(|id| (head(key(id)), id)).collect();
+            sort::by(&mut keyed, |x, y| x.0.cmp(&y.0).then_with(|| key(x.1).cmp(key(y.1))).then(x.1.cmp(&y.1)));
+            Ids::of(keyed.into_iter().map(|(_, id)| id).collect(), count)
         };
         let (words, start, cont) = (sorted(words, 0), sorted(start, PIECE_START.len()), sorted(cont, PIECE_CONT.len()));
         Some((Vocab { starts, words, start, cont }, at))
@@ -151,6 +154,15 @@ fn text_at(b: &[u8], start: u32) -> &[u8] {
     &b[s..s + len]
 }
 
+/// The first eight bytes of `text` as a number that orders as they do, zeros
+/// past its end.
+fn head(text: &[u8]) -> u64 {
+    let mut first = [0u8; 8];
+    let n = text.len().min(8);
+    first[..n].copy_from_slice(&text[..n]);
+    u64::from_be_bytes(first)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -187,5 +199,37 @@ mod tests {
             assert!(vocab.has_pieces() && vocab.is_piece(&b, 3) && !vocab.is_piece(&b, 0));
         }
         assert!(Vocab::read(&entries(&words[..3]), 7, 4, |_, _| false).is_none(), "one entry short");
+    }
+
+    /// The sort looks at eight bytes first, so the words that agree on them
+    /// must still come out by their whole text, and equal ones by id.
+    #[test]
+    fn words_that_share_their_first_eight_bytes_are_all_found() {
+        let words: Vec<String> = [
+            "internats", "internationally", "a\0", "international", "internat", "interna", "a", "international", "a\0\0", "internat\0",
+            "b", "internats", "আন্তর্জাতিক", "আন্তর্জাল", "\u{2581}internationally", "\u{2581}international", "\u{2581}internationally",
+            "##internats", "##internat", "##internat", "##a\0", "##a",
+        ]
+        .map(String::from)
+        .into();
+        let b = entries(&words);
+        let (vocab, _) = Vocab::read(&b, 7, words.len(), |_, _| false).expect("reads");
+        for w in &words {
+            let first = words.iter().position(|o| o == w).map(|i| i as u32);
+            let last = words.iter().rposition(|o| o == w).map(|i| i as u32);
+            if let Some(rest) = w.strip_prefix(PIECE_START) {
+                assert_eq!(last, vocab.piece_id(&b, true, rest), "{w:?}");
+            } else if let Some(rest) = w.strip_prefix(PIECE_CONT) {
+                assert_eq!(last, vocab.piece_id(&b, false, rest), "{w:?}");
+            } else {
+                assert_eq!(first, vocab.word_id(&b, w), "{w:?}");
+            }
+        }
+        assert_eq!([None, None, None], ["internati", "b\0", "internationall"].map(|w| vocab.word_id(&b, w)));
+        // The tables are the ones a plain sort by text then id gives.
+        let Ids::Narrow(got) = &vocab.words else { panic!("a small vocabulary") };
+        let mut want: Vec<u16> = (0..14).collect();
+        want.sort_by(|&x, &y| words[x as usize].as_bytes().cmp(words[y as usize].as_bytes()).then(x.cmp(&y)));
+        assert_eq!(want, got[..]);
     }
 }

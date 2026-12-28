@@ -4965,8 +4965,8 @@ open class WMKeyboardService : InputMethodService() {
 
     // ---- voice input state ----
     private val voiceEngine = VoiceInputEngine(this)
-    /** Bumped when a session ends/aborts so late recognizer callbacks drop. */
-    private var voiceGeneration = 0
+    /** Bumped on the main thread when a session ends/aborts so late recognizer callbacks drop. Engine threads read it. */
+    @Volatile private var voiceGeneration = 0
     /** Leading space needed when dictation begins mid-word/text. */
     private var voiceNeedsLeadingSpace = false
     /** Trailing space needed when dictation begins before a word. */
@@ -15664,6 +15664,9 @@ open class WMKeyboardService : InputMethodService() {
         if (KoreanSpacing.isLoaded || HebrewNikud.isLoaded || ArabicTashkeel.isLoaded) {
             serviceScope.launch(Dispatchers.Default) { releaseTextModels() }
         }
+        // A spelling dictionary of a language switched away from, up to 32 MB.
+        // Its own timer stops while the phone sleeps.
+        if (parkedCheckerJob?.isActive == true) releaseParkedCheckers()
         // Kokoro's 114 MB model and its ONNX Runtime session; the next reading
         // opens it again in about a second. On the speech-out thread, behind
         // any sentence it is making. Not in the middle of a reading, whose
@@ -16049,6 +16052,18 @@ open class WMKeyboardService : InputMethodService() {
             if (keepVoice) {
                 holdVoiceModels(SystemClock.uptimeMillis() - idleSince)
                 returnFreedMemory()
+            }
+            // A phrase given up on is still worked out to its end, and holds its model
+            // through the release above: look again, as after a dictation for another app.
+            if (voiceModelLoaded()) {
+                com.wasimaster.wmkeyboard.ime.sysvoice.AppDictationPlan.letGoOfModel(
+                    firstMs = VOICE_HOLD_CHECK_MS,
+                    againMs = VOICE_HOLD_CHECK_MS,
+                    loaded = ::voiceModelLoaded,
+                ) {
+                    holdVoiceModels(SystemClock.uptimeMillis() - idleSince)
+                    returnFreedMemory()
+                }
             }
         }
     }
@@ -28687,7 +28702,8 @@ open class WMKeyboardService : InputMethodService() {
      * The Hunspell checker the engine holds, keyed by what it was opened from
      * ([HunspellRuntime.signatureOf]), so a re-bind over the same files keeps
      * it instead of reading a large dictionary again. One language's at a time:
-     * a German dictionary is tens of megabytes of native memory.
+     * a German dictionary is tens of megabytes of native memory. It can be the
+     * language just left, kept a minute for the way back ([mayParkCheckers]).
      */
     private var hunspellChecker: Pair<String, HunspellChecker>? = null
 
@@ -28711,6 +28727,25 @@ open class WMKeyboardService : InputMethodService() {
     /** The last [refreshWordChecker] run; each waits for the one before, so two never open at once. */
     private var wordCheckerJob: Job? = null
 
+    /** The language the three checkers above were opened for, empty with none of them. */
+    private var heldCheckerLang = ""
+
+    /** Running while the checkers held are of a language the user has left; ends in [releaseParkedCheckers]. */
+    private var parkedCheckerJob: Job? = null
+
+    /**
+     * Whether a language switched away from may keep its checkers for
+     * [CHECKER_PARK_MS]: a Turkish dictionary takes most of a second to read
+     * again, and typing two languages goes back and forth. Not where memory is short.
+     */
+    private fun mayParkCheckers(): Boolean =
+        keyboardVisible && deviceLoad.deviceClass != DeviceClass.LOW && !_uiState.value.settings.powerSaving.lowMemory
+
+    /** Lets go of the checkers of a language the user has left; those of the one in use stay. */
+    private fun releaseParkedCheckers() {
+        suggestionEngine?.let { refreshWordChecker(it, it.primaryLanguageId, park = false) }
+    }
+
     /**
      * Gives [engine] the spelling checkers for [langId]: Hunspell over its
      * imported `.aff` and `.dic` plus a downloaded [HunspellRulesPack], and the GiellaLT speller downloaded or
@@ -28722,11 +28757,18 @@ open class WMKeyboardService : InputMethodService() {
      * libraries (fetched from the language's dictionary screen, never from
      * here). Opening reads files, so it happens off the main thread and the
      * engine checks without them until then.
+     *
+     * With [park], a language with no checker leaves the last one's open for
+     * the way back, where [mayParkCheckers] allows; the engine lets go of them
+     * either way.
      */
-    private fun refreshWordChecker(engine: SuggestionEngine, langId: String) {
+    private fun refreshWordChecker(engine: SuggestionEngine, langId: String, park: Boolean = true) {
         val previous = wordCheckerJob
         wordCheckerJob = serviceScope.launch {
             previous?.join()
+            // Switched on again while this waited: the run behind it opens what
+            // is needed. The engine is asked, being bound before the state (#1999).
+            if (engine.primaryLanguageId != langId) return@launch
             val heldHunspell = hunspellChecker
             val heldDivvun = divvunChecker
             val heldVoikko = voikkoChecker
@@ -28758,9 +28800,15 @@ open class WMKeyboardService : InputMethodService() {
                 }
                 Triple(hunspell, divvun, voikko)
             }
-            hunspellChecker = nextHunspell
-            divvunChecker = nextDivvun
-            voikkoChecker = nextVoikko
+            val none = nextHunspell == null && nextDivvun == null && nextVoikko == null
+            val parked = park && none && heldCheckerLang.isNotEmpty() && heldCheckerLang != langId && mayParkCheckers()
+            if (!parked) {
+                hunspellChecker = nextHunspell
+                divvunChecker = nextDivvun
+                voikkoChecker = nextVoikko
+                heldCheckerLang = if (none) "" else langId
+                parkedCheckerJob?.cancel()
+            }
             val held = engineWordChecker
             if (suggestionEngine === engine && _uiState.value.language.id == langId) {
                 val next = WordChecker.of(listOfNotNull(nextVoikko?.second, nextHunspell?.second, nextDivvun?.second))
@@ -28769,6 +28817,16 @@ open class WMKeyboardService : InputMethodService() {
             } else if (held != null && engine.wordChecker === held) {
                 engine.wordChecker = WordChecker.NONE
                 engineWordChecker = null
+            }
+            if (parked) {
+                // Counted from the first switch away: going between two languages with no checker adds nothing.
+                if (parkedCheckerJob?.isActive != true) {
+                    parkedCheckerJob = serviceScope.launch {
+                        delay(CHECKER_PARK_MS)
+                        releaseParkedCheckers()
+                    }
+                }
+                return@launch
             }
             // Given back after the engine lets go of them, and closed then
             // unless the system spell checker has them too. A call already
@@ -51469,41 +51527,50 @@ open class WMKeyboardService : InputMethodService() {
             if (openMs >= VOICE_SLOW_OPEN_MS) DebugLog.i("voice", "${model.engine} phrase ready after $openMs ms")
             val capture = Asr4AllCapture(stream, model.engine)
             asr4allCapture = capture
-            var shown = ""
-            // Until the clip is handed over: [finishWhisper] takes the recorder
-            // away, then [finishAsr4All] or a cancel ends this job.
-            while (isActive && generation == voiceGeneration && whisperRecorder === recorder) {
-                val count = recorder.sampleCount
-                if (count > capture.fed) {
-                    stream.feed(recorder.samples(capture.fed, count))
-                    capture.fed = count
-                    val text = romanizedVoiceText(stream.text())
-                    if (text != shown) {
-                        shown = text
-                        withContext(Dispatchers.Main) {
-                            if (generation != voiceGeneration) return@withContext
-                            // Once the clip is handed over its words wait in the
-                            // field for the finished phrase; nothing rewrites them.
-                            if (_uiState.value.voice.status != VoiceStatus.LISTENING) return@withContext
-                            if (!interactiveVoice() && !voiceSessionForField) {
-                                currentInputConnection?.let { ic ->
-                                    ic.setComposingText(spacedVoiceText(casedVoiceText(text, raise = !plainVoice())), 1)
-                                    asr4allComposed = true
+            try {
+                var shown = ""
+                // Until the clip is handed over: [finishWhisper] takes the recorder
+                // away, then [finishAsr4All] or a cancel ends this job.
+                while (isActive && generation == voiceGeneration && whisperRecorder === recorder) {
+                    val count = recorder.sampleCount
+                    if (count > capture.fed) {
+                        stream.feed(recorder.samples(capture.fed, count))
+                        capture.fed = count
+                        val text = romanizedVoiceText(stream.text())
+                        if (text != shown) {
+                            shown = text
+                            withContext(Dispatchers.Main) {
+                                if (generation != voiceGeneration) return@withContext
+                                // Once the clip is handed over its words wait in the
+                                // field for the finished phrase; nothing rewrites them.
+                                if (_uiState.value.voice.status != VoiceStatus.LISTENING) return@withContext
+                                if (!interactiveVoice() && !voiceSessionForField) {
+                                    currentInputConnection?.let { ic ->
+                                        ic.setComposingText(spacedVoiceText(casedVoiceText(text, raise = !plainVoice())), 1)
+                                        asr4allComposed = true
+                                    }
+                                }
+                                _uiState.update { it.copy(voice = it.voice.copy(partial = text)) }
+                            }
+                        }
+                        if (stream.endpoint) {
+                            withContext(Dispatchers.Main) {
+                                if (generation == voiceGeneration && whisperRecorder === recorder) {
+                                    finishWhisper(userStopped = false)
                                 }
                             }
-                            _uiState.update { it.copy(voice = it.voice.copy(partial = text)) }
+                            break
                         }
                     }
-                    if (stream.endpoint) {
-                        withContext(Dispatchers.Main) {
-                            if (generation == voiceGeneration && whisperRecorder === recorder) {
-                                finishWhisper(userStopped = false)
-                            }
-                        }
-                        break
-                    }
+                    delay(VOICE_PARTIAL_POLL_MS)
                 }
-                delay(VOICE_PARTIAL_POLL_MS)
+            } finally {
+                // Cancelled while the model was still loading, when there was no
+                // stream to close yet. Left open, it keeps the model loaded.
+                if (generation != voiceGeneration) {
+                    if (asr4allCapture === capture) asr4allCapture = null
+                    runCatching { (stream as? AutoCloseable)?.close() }
+                }
             }
         }
     }
@@ -81334,6 +81401,9 @@ open class WMKeyboardService : InputMethodService() {
         /** How long after the last symbol tapped its Recents are written, and how long to wait to read them back. */
         private const val SYMBOL_PICKS_SAVE_MS = 3_000L
         private const val SYMBOL_PICKS_SETTLE_MS = 2_000L
+
+        /** How long the spelling checkers of a language switched away from stay open; see [refreshWordChecker]. */
+        private const val CHECKER_PARK_MS = 60_000L
 
         /** How long the words waiting to settle wait to be written down; see [saveLearningBufferSoon]. */
         private const val LEARNING_BUFFER_SAVE_DELAY_MS = 5_000L

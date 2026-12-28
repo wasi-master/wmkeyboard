@@ -5,6 +5,8 @@ import android.os.SystemClock
 import android.os.UserManager
 import com.wasimaster.wmkeyboard.core.dictionaries.DictionaryStore
 import com.wasimaster.wmkeyboard.core.directboot.DirectBoot
+import com.wasimaster.wmkeyboard.core.engine.NativeEngine
+import com.wasimaster.wmkeyboard.core.grammar.GrammarChecker
 import com.wasimaster.wmkeyboard.core.input.composer.HunspellRulesPack
 import com.wasimaster.wmkeyboard.core.prediction.CompositeWordSource
 import com.wasimaster.wmkeyboard.core.prediction.CustomDictionaries
@@ -21,6 +23,7 @@ import com.wasimaster.wmkeyboard.core.prediction.WordSource
 import com.wasimaster.wmkeyboard.core.prediction.topWords
 import com.wasimaster.wmkeyboard.core.script.LanguageRegistry
 import com.wasimaster.wmkeyboard.core.transliteration.BengaliPhoneticIndex
+import com.wasimaster.wmkeyboard.ime.KeyboardAutomation
 import java.io.File
 import java.lang.Character.UnicodeScript
 import kotlinx.coroutines.CoroutineScope
@@ -37,7 +40,8 @@ import kotlinx.coroutines.launch
  *
  * A language is opened the first time a word is checked in it, and all of them
  * are let go [IDLE_MS] after the last word, or at once when the phone runs low
- * on memory ([releaseUnused]). The next word opens them again.
+ * on memory ([releaseUnused]), and Harper's grammar rules with them. The next
+ * word opens them again.
  */
 internal object OpenSpellLanguages {
 
@@ -112,13 +116,21 @@ internal object OpenSpellLanguages {
         releaseJob = scope.launch {
             while (true) {
                 delay(IDLE_MS)
-                synchronized(lock) {
-                    if (users == 0 && SystemClock.elapsedRealtime() - lastUsed >= IDLE_MS) {
-                        closeAll()
-                        releaseJob = null
-                        return@launch
+                val closed = synchronized(lock) {
+                    (users == 0 && SystemClock.elapsedRealtime() - lastUsed >= IDLE_MS).also { idle ->
+                        if (idle) {
+                            closeAll()
+                            releaseJob = null
+                        }
                     }
                 }
+                if (!closed) continue
+                delay(PURGE_SETTLE_MS)
+                // A running keyboard's idle release does this itself, and it is
+                // not for while somebody types. Asked after the wait, in which
+                // the keyboard may have opened.
+                if (KeyboardAutomation.host == null) NativeEngine.purgeFreed()
+                return@launch
             }
         }
     }
@@ -127,6 +139,9 @@ internal object OpenSpellLanguages {
         retired += open.values
         open.clear()
         closeRetired()
+        // The rule sets the English sessions built, about 9 MB; the next check
+        // builds them again. Does nothing with none built.
+        GrammarChecker.release()
     }
 
     private fun closeRetired() {
@@ -230,6 +245,9 @@ internal object OpenSpellLanguages {
 
     /** How long after the last word the languages stay open. */
     private const val IDLE_MS = 60_000L
+
+    /** How long what was closed, some of it on other threads, gets before its memory is handed back. */
+    private const val PURGE_SETTLE_MS = 5_000L
 
     /** How often a language's files are looked at for a change while it is in use. */
     private const val RECHECK_MS = 5_000L
