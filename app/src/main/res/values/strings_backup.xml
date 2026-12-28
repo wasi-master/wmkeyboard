@@ -951,8 +951,8 @@
     <string name="backup_drive_space_hidden">Hidden app folder</string>
     <string name="backup_drive_space_folder">A folder you can see</string>
     <string name="backup_drive_folder_label">Folder in My Drive</string>
-    <string name="backup_drive_folder_hint">The app makes this folder. Use / for a folder in a folder.</string>
-    <string name="backup_drive_folder_info">The backups go into this folder, and you can open them in the Drive app. The app can see only the files it made, and none of your other files. The app cannot see a folder of this name that you made yourself, so it makes its own. To take this permission back, go to your Google account and open the list of apps with account access.</string>
+    <string name="backup_drive_folder_hint">The app makes this folder itself and cannot use one you already have. Use / for a folder in a folder.</string>
+    <string name="backup_drive_folder_info">The backups go into this folder, and you can open them in the Drive app. The app can see only the files it made, and none of your other files. The app cannot see a folder of this name that you made yourself, so it makes its own. To keep the backups inside a folder of yours, let the app make its folder, then move that folder into yours in the Drive app. The app finds it there. To take this permission back, go to your Google account and open the list of apps with account access.</string>
 
     <!-- SFTP -->
     <string name="backup_sftp_password_hint">Leave this empty if you use a key.</string>

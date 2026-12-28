@@ -87,7 +87,8 @@ object DriveAuth {
  * made on first use. Scope `drive.file`, which lets the app see the files it
  * made itself and nothing else. The user can open, download and share the
  * backups from the Drive app. A folder of that name made by hand is invisible
- * to the app under this scope, so the app makes its own beside it.
+ * to the app under this scope, so the app makes its own beside it. The user
+ * can move the app's folder into one of theirs, and it is found there.
  *
  * Written against the REST API directly rather than through the Drive client
  * library. The requests are four ordinary HTTP calls, and the client library
@@ -162,8 +163,10 @@ class DriveSink(
         if (space == DriveSpace.APP_DATA) return APP_DATA_FOLDER
         folderId?.let { return it }
         var parent = "root"
-        for (segment in folderPath) {
-            parent = findFolder(segment, parent) ?: makeFolder(segment, parent)
+        for ((depth, segment) in folderPath.withIndex()) {
+            parent = findFolder(segment, parent)
+                ?: (if (depth == 0) findMovedFolder(segment) else null)
+                ?: makeFolder(segment, parent)
         }
         folderId = parent
         return parent
@@ -184,6 +187,39 @@ class DriveSink(
                 ?.jsonObject?.get("id")?.jsonPrimitive?.contentOrNull
         }.getOrNull()
     }
+
+    /**
+     * The app's own folder [name] after the user moved it into a folder of
+     * theirs (#1938), or null. `drive.file` hides a folder the user made, so
+     * the only way to keep backups inside one is to move the app's folder
+     * there. A search over every parent finds it again; the parent the app
+     * cannot see is what tells it from a folder the app made inside another,
+     * which belongs to another location's path.
+     */
+    private suspend fun findMovedFolder(name: String): String? {
+        val url = FILES_URL.toHttpUrl().newBuilder()
+            .addQueryParameter("q", "name = '${escapeQuery(name)}' and mimeType = '$FOLDER_MIME' and trashed = false")
+            .addQueryParameter("spaces", "drive")
+            .addQueryParameter("pageSize", MOVED_CANDIDATES)
+            .addQueryParameter("orderBy", "createdTime")
+            .addQueryParameter("fields", "files(id,parents)")
+            .build()
+            .toString()
+        val page = call(authorized(url).get().build()) { it.body?.string().orEmpty() }
+        val folders = runCatching {
+            json.parseToJsonElement(page).jsonObject["files"]?.jsonArray?.map { it.jsonObject }
+        }.getOrNull().orEmpty()
+        for (folder in folders) {
+            val id = folder["id"]?.jsonPrimitive?.contentOrNull ?: continue
+            val parent = (folder["parents"] as? JsonArray)?.firstOrNull()?.jsonPrimitive?.contentOrNull
+            if (parent == null || !seesFile(parent)) return id
+        }
+        return null
+    }
+
+    /** Whether the app's grant shows it the file or folder [id] at all; a 404 says it does not. */
+    private suspend fun seesFile(id: String): Boolean =
+        call(authorized("$FILES_URL/$id?fields=id").get().build(), allowMissing = true) { it.isSuccessful }
 
     private suspend fun makeFolder(name: String, parent: String): String {
         val metadata = buildJsonObject {
@@ -414,6 +450,9 @@ class DriveSink(
         private const val UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files"
         private const val FILE_FIELDS = "id,name,size,modifiedTime"
         private const val PAGE_SIZE = "200"
+
+        /** Folders of one name looked through for one the user moved. */
+        private const val MOVED_CANDIDATES = "10"
 
         private const val CONNECT_TIMEOUT_S = 15L
         private const val READ_TIMEOUT_S = 30L
