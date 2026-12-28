@@ -411,6 +411,9 @@ On test words the space bar wrote the right word more often in every language th
     <string name="languages_bengali_vowel_twice_title">Tap twice for আ or এ</string>
     <string name="languages_bengali_vowel_twice_subtitle">On Probhat, Jatiya and BSTI, after a vowel: one tap gives য়া or য়ে, a second tap gives আ or এ</string>
     <string name="languages_bengali_vowel_twice_info">After a vowel, the আ-কার and এ-কার keys write য়া and য়ে, as in কায়া and দিয়ে, because a bare া or ে cannot follow a vowel. With this on, pressing the key again straight away turns য়া into আ and য়ে into এ. Holding either key offers আ or এ whether this is on or not. Off by default, because a quick double press then types the glide twice.</string>
+    <string name="languages_bengali_vowel_no_glide_title">আ and এ in place of য়া and য়ে</string>
+    <string name="languages_bengali_vowel_no_glide_subtitle">On Probhat, Jatiya and BSTI, the আ-কার and এ-কার keys write the full vowel after another vowel, as in লেআউট</string>
+    <string name="languages_bengali_vowel_no_glide_info">After a vowel, the আ-কার and এ-কার keys write য়া and য়ে, which most Bengali words want there: কায়া, দিয়ে. Foreign words are often spelled with the full vowel instead: লেআউট, এআই. With this on, the two keys write আ and এ after a vowel, and you type য়া and য়ে with the য় key. The keys show what they will write.</string>
     <string name="languages_ansi_group">ANSI output</string>
     <string name="languages_legacy_font_group">Legacy font output</string>
     <string name="languages_legacy_font_title">Write for a legacy font</string>

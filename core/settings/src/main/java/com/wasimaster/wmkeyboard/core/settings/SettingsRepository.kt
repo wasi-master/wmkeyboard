@@ -14068,6 +14068,12 @@ data class SuggestionStripSettings(
      * default: a quick double press otherwise types the glide twice.
      */
     val bengaliVowelTwice: Boolean = false,
+    /**
+     * The আ-কার and এ-কার keys of the fixed Bengali layouts write আ and এ after
+     * a vowel, for the foreign words spelled that way (লেআউট, এআই), instead of
+     * the glides য়া and য়ে (#1963).
+     */
+    val bengaliVowelNoGlide: Boolean = false,
     /** Whether the Bengali layouts write ANSI right now: the strip button's state. */
     val bengaliAnsiOn: Boolean = false,
     /**
@@ -14958,6 +14964,7 @@ class SettingsRepository(private val context: Context) {
         private val PHONETIC_FIXED_STRIP_LANGS = stringSetPreferencesKey("phonetic_fixed_strip_langs")
         private val BENGALI_ANSI_ALLOWED = booleanPreferencesKey("bengali_ansi_allowed")
         private val BENGALI_VOWEL_TWICE = booleanPreferencesKey("bengali_vowel_twice")
+        private val BENGALI_VOWEL_NO_GLIDE = booleanPreferencesKey("bengali_vowel_no_glide")
         private val BENGALI_ANSI_ON = booleanPreferencesKey("bengali_ansi_on")
         private val BENGALI_ANSI_VERSION = intPreferencesKey("bengali_ansi_version")
         private val LEGACY_FONTS = stringSetPreferencesKey("legacy_fonts")
@@ -18555,6 +18562,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.suggestionStrip.phoneticFixedStripLangs,
             bengaliAnsiAllowed = p[BENGALI_ANSI_ALLOWED] ?: defaults.suggestionStrip.bengaliAnsiAllowed,
             bengaliVowelTwice = p[BENGALI_VOWEL_TWICE] ?: defaults.suggestionStrip.bengaliVowelTwice,
+            bengaliVowelNoGlide = p[BENGALI_VOWEL_NO_GLIDE] ?: defaults.suggestionStrip.bengaliVowelNoGlide,
             bengaliAnsiOn = p[BENGALI_ANSI_ON] ?: defaults.suggestionStrip.bengaliAnsiOn,
             bengaliAnsiVersion = p[BENGALI_ANSI_VERSION] ?: defaults.suggestionStrip.bengaliAnsiVersion,
             legacyFonts = p[LEGACY_FONTS]
@@ -27438,6 +27446,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setBengaliVowelTwice(value: Boolean) =
         editPrefs { it[BENGALI_VOWEL_TWICE] = value }
+
+    suspend fun setBengaliVowelNoGlide(value: Boolean) =
+        editPrefs { it[BENGALI_VOWEL_NO_GLIDE] = value }
 
     suspend fun setBengaliAnsiOn(value: Boolean) =
         editPrefs { it[BENGALI_ANSI_ON] = value }

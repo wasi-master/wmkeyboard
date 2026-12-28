@@ -22035,8 +22035,14 @@ open class WMKeyboardService : InputMethodService() {
         return true
     }
 
-    private fun fixedLayoutContextualVowel(text: String, previous: Char?): String =
-        _uiState.value.composer.contextualForm(text, previous)
+    private fun fixedLayoutContextualVowel(text: String, previous: Char?): String {
+        val state = _uiState.value
+        val shaped = state.composer.contextualForm(text, previous)
+        val glided = shaped != text && shaped.firstOrNull() == BENGALI_YA && text.length == 1
+        // The full vowel in place of the য়-glide, where the user asked for it (#1963).
+        if (!glided || !state.settings.suggestionStrip.bengaliVowelNoGlide) return shaped
+        return BengaliGraphemes.vowelKeyText(text[0], BengaliGraphemes.VowelKeyForm.INDEPENDENT) ?: shaped
+    }
 
     /**
      * Recomputes [KeyboardUiState.vowelForm] from the character before the
@@ -22055,7 +22061,13 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             currentInputConnection?.getTextBeforeCursor(1, 0)?.lastOrNull()
         }
-        val form = BengaliGraphemes.vowelFormAfter(previous)
+        val after = BengaliGraphemes.vowelFormAfter(previous)
+        val noGlide = _uiState.value.settings.suggestionStrip.bengaliVowelNoGlide
+        val form = if (noGlide && after == BengaliGraphemes.VowelKeyForm.GLIDE) {
+            BengaliGraphemes.VowelKeyForm.INDEPENDENT
+        } else {
+            after
+        }
         _uiState.update { if (it.vowelForm == form) it else it.copy(vowelForm = form) }
     }
 

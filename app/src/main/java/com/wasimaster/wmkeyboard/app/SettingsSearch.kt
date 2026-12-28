@@ -1672,6 +1672,7 @@ private fun SearchStrings.languageRows(): List<SettingsSearchEntry> {
         ),
         page(R.string.languages_conjunct_backspace_title),
         page(R.string.languages_bengali_vowel_twice_title, R.string.languages_bengali_vowel_twice_subtitle, lang = "bn"),
+        page(R.string.languages_bengali_vowel_no_glide_title, R.string.languages_bengali_vowel_no_glide_subtitle, lang = "bn"),
         // The subtitle names the language, so it is a format string with
         // nothing to fill it in here; the title carries the search.
         page(R.string.languages_translit_hints_row_title),

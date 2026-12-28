@@ -1446,6 +1446,15 @@ internal fun LanguageDetailScreen(
             if (langId == "bn") {
                 item(level = SettingLevel.ADVANCED) {
                     ToggleSetting(
+                        R.string.languages_bengali_vowel_no_glide_title,
+                        stringResource(R.string.languages_bengali_vowel_no_glide_subtitle),
+                        settings.watch { it.suggestionStrip.bengaliVowelNoGlide },
+                        info = stringResource(R.string.languages_bengali_vowel_no_glide_info),
+                        default = SettingsDefaults.suggestionStrip.bengaliVowelNoGlide,
+                    ) { scope.launch { repository.setBengaliVowelNoGlide(it) } }
+                }
+                item(visible = !settings.watch { it.suggestionStrip.bengaliVowelNoGlide }, level = SettingLevel.ADVANCED) {
+                    ToggleSetting(
                         R.string.languages_bengali_vowel_twice_title,
                         stringResource(R.string.languages_bengali_vowel_twice_subtitle),
                         settings.watch { it.suggestionStrip.bengaliVowelTwice },
