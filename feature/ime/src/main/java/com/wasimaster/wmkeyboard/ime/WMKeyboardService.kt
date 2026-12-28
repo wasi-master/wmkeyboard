@@ -29584,6 +29584,21 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * The snippet whose trigger is the keys a phonetic layout's [typed] was
+     * spelled with rather than the word they make: `sokoy` set to expand to
+     * সময় on Avro. Asked after [triggerText]'s word, and only a snippet whose
+     * text is in the layout's own script answers. A trigger for English text
+     * is made of the same letters as somebody's Bengali word, and stays out of
+     * its way.
+     */
+    private fun keyedSnippet(state: KeyboardUiState, typed: String): Snippet? {
+        if (typed.isEmpty() || state.composer.phoneticLanguage == null) return null
+        val snippet = snippetStore.matchTrigger(phoneticTyped(state, typed)) ?: return null
+        val script = ScriptRegistry[state.language.script]
+        return snippet.takeIf { it.text.any { c -> c.isLetter() && c.code >= 0x80 && script.contains(c.code) } }
+    }
+
+    /**
      * Commits the composing region. In Avro mode the top phonetic
      * suggestion wins (dictionary sibling over literal); in English mode
      * autocorrect may replace the typed word. Returns true if anything
@@ -29734,7 +29749,7 @@ open class WMKeyboardService : InputMethodService() {
             // (see [refreshSnippetOffer]); the word it matched commits as
             // ordinary text, and the offer goes with it.
             // Nor does one a backspace just put back.
-            val snippet = snippetStore.matchTrigger(trigger)
+            val snippet = (snippetStore.matchTrigger(trigger) ?: keyedSnippet(state, typed))
                 ?.takeIf { !snippetStore.offers(it) && trigger != patternMutedAfter }
             if (snippet != null) {
                 val expanded = SnippetStore.expandWithCursor(
@@ -31332,7 +31347,7 @@ open class WMKeyboardService : InputMethodService() {
         val typed = triggerText(state, composing.toString()).orEmpty()
         val trigger = typed
             .takeIf { it.isNotEmpty() && snippetStore.hasConfirmTriggers() }
-            ?.let { snippetStore.matchTrigger(it) }
+            ?.let { snippetStore.matchTrigger(it) ?: keyedSnippet(state, composing.toString()) }
             ?.takeIf { snippetStore.offers(it) }
         // A prefix trigger sits between the two: the lookup is free like a plain
         // trigger's, but confirming what sits in front of the buffer costs the
@@ -40291,6 +40306,7 @@ open class WMKeyboardService : InputMethodService() {
             return true
         }
         if (state.settings.autoText.spaceAfterPunctuation && isDotSuffix(typed)) return true
+        if (keyedSnippet(state, typed) != null) return true
         return snippetMayTake(state, triggerText(state, typed) ?: return true)
     }
 
