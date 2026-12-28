@@ -3978,6 +3978,11 @@ data class StripOffers(
      * [boxStripForce], which know where it holds.
      */
     val force: StripForce? = null,
+    /**
+     * Which of [KeyboardUiState.captureSuggestions] are snippets that ask
+     * first (#413), drawn as chips rather than as words. They lead that list.
+     */
+    val boxSnippets: List<String> = emptyList(),
 ) {
     companion object {
         /** Nothing offered. Shared, because the constructor of [KeyboardUiState] has no room left to build one. */
@@ -5027,7 +5032,8 @@ data class KeyboardUiState(
      * The suggestion strip for the focused keyboard-owned field — drawn in the
      * row above the keys, where a panel has taken the toolbar. Empty whenever
      * no such field is focused, so nothing of the field behind the keyboard
-     * can leak into it and nothing of it can leak out.
+     * can leak into it and nothing of it can leak out. The snippets among
+     * them lead, and are named by [StripOffers.boxSnippets].
      */
     val captureSuggestions: List<String> = emptyList(),
     /**

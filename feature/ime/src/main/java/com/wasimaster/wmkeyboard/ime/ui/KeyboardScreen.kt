@@ -18040,7 +18040,8 @@ private const val ShortLandscapeMaxHeightDp = 480
  */
 internal fun captureStripShown(state: KeyboardUiState): Boolean {
     // The tool's field, keys or not: the focus switch (#665) leaves the row
-    // standing, empty, rather than resizing the panel on every press.
+    // standing, with the app's words in it, rather than resizing the panel on
+    // every press.
     val target = state.panelFieldTarget() ?: return false
     // Put down with the keys (#961): its row goes back to the panel.
     if (state.captureKeysLowered) return false
@@ -18147,29 +18148,7 @@ private fun CaptureStrip(state: KeyboardUiState, capture: CaptureCallbacks) {
         } else if (snippetsOpen) {
             CaptureSnippetRow(state, onPick = { snippetsOpen = false; capture.onSnippet(it) }, onClose = { snippetsOpen = false })
         } else {
-            if (clipActions != null && lastCopy != null) {
-                ClipboardSuggestionChip(
-                    clip = lastCopy,
-                    onPaste = { clipActions.onFieldPaste(lastCopy) },
-                    onDismiss = clipActions.onDismiss,
-                    modifier = Modifier
-                        .widthIn(max = if (state.captureSuggestions.isEmpty()) ClipChipMaxWidth else 140.dp)
-                        .padding(horizontal = 4.dp),
-                )
-            }
-            LatinSuggestionChips(
-                candidates = state.captureSuggestions,
-                enabled = true,
-                alpha = { 1f },
-                slotCount = state.settings.suggestionStrip.slotCount,
-                textScale = state.settings.suggestionStrip.textScaleFor(state.language.id),
-                scrollable = state.settings.suggestionStrip.scrollable,
-                textPadding = state.settings.suggestionStrip.chipPadding.dp,
-                centerPrimaryEnabled = state.settings.suggestionStrip.suggestionPrimaryCenter,
-                shiftState = state.shiftState,
-                onSuggestion = capture.onSuggestion,
-                overflow = state.settings.suggestionStrip.overflow,
-            )
+            CaptureStripWords(state, capture, lastCopy)
         }
         // One step back through this field's edits (#665), while it has any.
         // Matched on the text as well as the field, so a box reopened on other
@@ -18203,6 +18182,94 @@ private fun CaptureStrip(state: KeyboardUiState, capture: CaptureCallbacks) {
         // field brings them back. Last, where a keyboard's strip keeps its own
         // hide button.
         if (state.panelFieldTarget()?.lowersKeys == true) CaptureKeysLowerButton(side, capture.onKeysLower)
+    }
+}
+
+/**
+ * The chips and words of [CaptureStrip], with the chips at the end the strip's
+ * own have (#413): the last copy, the snippets that ask first, the words.
+ *
+ * With the keys handed to the app's field (#665) they are the app's: its words
+ * and its snippet chips, which have no other row to stand in while the panel
+ * is open. The row stood empty then, and typing into the app offered nothing.
+ */
+@Composable
+private fun RowScope.CaptureStripWords(state: KeyboardUiState, capture: CaptureCallbacks, lastCopy: ClipItem?) {
+    val toApp = state.captureHandedToApp
+    val typing = if (toApp) withLiveTyping(state) else state
+    val strip = state.settings.suggestionStrip
+    val offered = if (toApp) {
+        emptyList()
+    } else {
+        state.captureSuggestions.takeWhile { it in state.stripOffers.boxSnippets }
+    }
+    val words = when {
+        !toApp -> state.captureSuggestions.drop(offered.size)
+        typing.inlineEmoji -> emptyList()
+        else -> typing.suggestions
+    }
+    val appOffers = state.snippetOffers.takeIf { toApp }
+    val clipActions = LocalClipStripActions.current
+    StripChipsAndWords(strip.chipsAtEnd) {
+        if (clipActions != null && lastCopy != null) {
+            ClipboardSuggestionChip(
+                clip = lastCopy,
+                onPaste = { clipActions.onFieldPaste(lastCopy) },
+                onDismiss = clipActions.onDismiss,
+                modifier = Modifier
+                    .widthIn(max = if (words.isEmpty() && offered.isEmpty()) ClipChipMaxWidth else 140.dp)
+                    .padding(horizontal = 4.dp),
+            )
+        }
+        if (appOffers != null) {
+            SnippetOfferRow(
+                offers = appOffers,
+                onAction = capture.onStripOffer,
+                modifier = Modifier
+                    .besideWords(words.isNotEmpty())
+                    .widthIn(max = if (appOffers.isSingle()) 200.dp else 280.dp)
+                    .padding(horizontal = 4.dp),
+            )
+        }
+        if (offered.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .besideWords(words.isNotEmpty())
+                    .widthIn(max = if (offered.size == 1) 200.dp else 280.dp)
+                    .fillMaxHeight()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                for (text in offered) {
+                    SnippetOfferChip(
+                        chip = SnippetChip(snippetId = 0, label = text, text = text, cursorOffset = 0, drillable = false),
+                        onAccept = { capture.onSuggestion(text) },
+                        modifier = Modifier.widthIn(max = 180.dp),
+                    )
+                }
+            }
+        }
+        // Its own row, so the words keep their order however the row around
+        // them is laid out.
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            LatinSuggestionChips(
+                candidates = words,
+                enabled = true,
+                alpha = { 1f },
+                slotCount = strip.slotCount,
+                textScale = strip.textScaleFor(state.language.id),
+                scrollable = strip.scrollable,
+                textPadding = strip.chipPadding.dp,
+                centerPrimaryEnabled = strip.suggestionPrimaryCenter,
+                shiftState = state.shiftState,
+                casedWords = if (toApp) state.glideCased else emptyMap(),
+                parts = if (toApp) partLabels(typing, words) else emptyMap(),
+                onSuggestion = if (toApp) capture.onAppWord else capture.onSuggestion,
+                overflow = strip.overflow,
+            )
+        }
     }
 }
 

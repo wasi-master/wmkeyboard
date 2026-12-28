@@ -18374,7 +18374,9 @@ open class WMKeyboardService : InputMethodService() {
     /** [captureSnippetChips] read off the box as it stands, and the words of its chips. */
     private fun captureSnippetOffer(target: CaptureTarget, caret: CaretText, key: String?): List<String> {
         captureSnippetChips = null
-        if (!target.prose || caret.hasSelection || !::snippetStore.isInitialized || toolShut(ToolbarTool.SNIPPETS)) return emptyList()
+        if (!takesSnippetChips(target) || caret.hasSelection || !::snippetStore.isInitialized || toolShut(ToolbarTool.SNIPPETS)) {
+            return emptyList()
+        }
         val offer = CaptureSnippets.offer(snippetStore, caret.text.substring(0, caret.at)) {
             snippetContext(null, withSelection = false)
         } ?: return emptyList()
@@ -18385,6 +18387,19 @@ open class WMKeyboardService : InputMethodService() {
         captureSnippetChips = CaptureSnippetChips(key, caret, offer.consumed, byLabel)
         return byLabel.keys.toList()
     }
+
+    /**
+     * Whether a snippet that asks first offers itself in this box: one
+     * written in sentences, and since #413 any other box with words on its
+     * strip, the searches and Combine's boxes with theirs put up included.
+     * Not the word card and the speller, which hold one word, nor the
+     * snippets' own search, whose results are the snippets.
+     */
+    private fun takesSnippetChips(target: CaptureTarget): Boolean =
+        target.prose || (
+            target.movableCaret && _uiState.value.offersWords(target) && target != CaptureTarget.WORD_SPELL &&
+                target != CaptureTarget.LEARN_EDIT && target != CaptureTarget.SNIPPET_SEARCH
+            )
 
     /** A tap on one of [captureSnippetChips]: its text takes the trigger's place. False when [word] is an ordinary word. */
     private fun captureSnippetChipPick(target: CaptureTarget, word: String): Boolean {
@@ -19802,7 +19817,9 @@ open class WMKeyboardService : InputMethodService() {
             // No words here, but a snippet that asks first still offers itself
             // (#413), as it does over the app's field with Suggestions off.
             val offered = captureSnippetOffer(target, caret, state.captureKey())
-            if (offered != state.captureSuggestions) _uiState.update { it.copy(captureSuggestions = offered) }
+            if (offered != state.captureSuggestions || offered != state.stripOffers.boxSnippets) {
+                _uiState.update { it.copy(captureSuggestions = offered, stripOffers = it.stripOffers.copy(boxSnippets = offered)) }
+            }
             return
         }
         if (target == null || caret == null) {
@@ -19835,7 +19852,12 @@ open class WMKeyboardService : InputMethodService() {
             _uiState.update { s ->
                 // Only for the buffer and the caret it was asked about.
                 if (s.captureKey() != key || s.captureCaretText() != snapshot) s
-                else s.copy(captureSuggestions = offered + words.filter { it !in offered })
+                else {
+                    s.copy(
+                        captureSuggestions = offered + words.filter { it !in offered },
+                        stripOffers = if (s.stripOffers.boxSnippets == offered) s.stripOffers else s.stripOffers.copy(boxSnippets = offered),
+                    )
+                }
             }
         }
     }
@@ -31053,8 +31075,8 @@ open class WMKeyboardService : InputMethodService() {
             // The gate was read before the sleep; a panel opening or a field
             // turning out to be secure does not cancel this job.
             val still = _uiState.value
-            if ((still.panel != PanelMode.NONE && still.panel != PanelMode.NUMPAD) || snippetChipsBarred(still) ||
-                still.stripSilenced
+            if ((still.panel != PanelMode.NONE && still.panel != PanelMode.NUMPAD && !still.captureHandedToApp) ||
+                snippetChipsBarred(still) || still.stripSilenced
             ) {
                 publishSnippetOffer(null)
                 return@launch
@@ -41208,6 +41230,19 @@ open class WMKeyboardService : InputMethodService() {
             _uiState.update { it.copy(moreSuggestions = emptyList()) }
         }
         onSuggestionTapped(word)
+    }
+
+    /**
+     * An app's word picked off a tool field's row, while that field has handed
+     * the keys to the app's (#413): the pick the keyboard's own strip makes.
+     */
+    fun onAppWordBesideField(word: String) {
+        val state = _uiState.value
+        if (state.composer.isConversion) {
+            onCandidateTapped(word, state.suggestions.indexOf(word))
+        } else {
+            onSuggestionTapped(word)
+        }
     }
 
     /**
@@ -55370,6 +55405,8 @@ open class WMKeyboardService : InputMethodService() {
             onSelect = ::onCaptureSelect,
             onSelectionAction = ::onCaptureSelectionAction,
             onSuggestion = ::onCaptureSuggestion,
+            onAppWord = ::onAppWordBesideField,
+            onStripOffer = ::onStripOfferAction,
             onAiChat = ::onAiChatAction,
             onAiPanel = ::onAiPanelAction,
             onKde = ::onKdeAction,
@@ -74193,6 +74230,12 @@ open class WMKeyboardService : InputMethodService() {
      */
     fun onFieldClipPaste(item: com.wasimaster.wmkeyboard.core.clipboard.ClipItem) {
         if (!isClipboardAccessible() || !item.kind.isTextual || item.sensitive) return
+        // The keys handed to the app's field (#665): the copy goes there too,
+        // as from the keyboard's own strip (#413). It went nowhere.
+        if (_uiState.value.captureHandedToApp) {
+            onClipboardItemTapped(item)
+            return
+        }
         vibrate()
         if (!captureTyped(item.text) || captureRefused) return
         if (_uiState.value.clipboardSuggestion?.id == item.id) {

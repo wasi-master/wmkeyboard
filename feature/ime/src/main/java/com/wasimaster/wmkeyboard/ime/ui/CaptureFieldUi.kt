@@ -106,6 +106,10 @@ data class CaptureCallbacks(
     val onSelectionAction: (CaptureSelectionAction) -> Unit = {},
     /** A word was picked off the field's own suggestion strip. */
     val onSuggestion: (String) -> Unit = {},
+    /** An app's word picked off that row while the keys are handed to the app's field (#413). */
+    val onAppWord: (String) -> Unit = {},
+    /** A snippet chip of the app's on that row, tapped (#413). */
+    val onStripOffer: (com.wasimaster.wmkeyboard.ime.StripOfferAction) -> Unit = {},
     /** The ✕ in the emoji panel's search box (#907). */
     val onEmojiQueryClear: () -> Unit = {},
     /**
