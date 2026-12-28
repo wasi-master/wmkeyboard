@@ -234,7 +234,7 @@ const icon = (id: string) => BRAND_PATHS[id as keyof typeof BRAND_PATHS];
 				option.querySelector('.wm-inst-btn')!.classList.toggle('is-primary', i === 0);
 				option.querySelector<HTMLElement>('[data-badge]')!.hidden = i !== 0;
 			});
-			form.querySelector<HTMLInputElement>(`input[value="${abiFor(device, signals.platform)}"]`)!.checked = true;
+			form.querySelector<HTMLInputElement>(`input[value="${abiFor(device, signals)}"]`)!.checked = true;
 			update();
 		}
 		arrange(deviceOf(signals));

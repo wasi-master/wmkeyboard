@@ -48,11 +48,22 @@ export function deviceOf({ ua, platform = '', touchPoints = 0, brands = [], mode
 }
 
 /**
- * Which app file to start on. Many Fire tablets run 32-bit apps only and
- * nothing here says which, so they start on the one that always works.
+ * Fire tablets by the kind of app they run, from the "abi" row of Amazon's
+ * specifications (developer.amazon.com/docs/device-specs). The processor says
+ * nothing: the 32-bit ones here have 64-bit chips. Silk names the model in the
+ * user agent, except in its desktop view. Models older than these run Android
+ * 5 or less, which no build supports.
  */
-export function abiFor(device: Device, platform = ''): 'arm64-v8a' | 'armeabi-v7a' | 'universal' {
-	if (device === 'amazon') return 'universal';
+const FIRE_64 = /\bKF(TRWI|TRPWI|QUWI|RAWI|RAPWI|RASWI|TUWI|SNWI)\b/;
+const FIRE_32 = /\bKF(MUWI|MAWI|KAWI|ONWI)\b/;
+
+/** Which app file to start on. */
+export function abiFor(device: Device, { ua, platform = '' }: Signals): 'arm64-v8a' | 'armeabi-v7a' | 'universal' {
+	if (device === 'amazon') {
+		if (FIRE_64.test(ua)) return 'arm64-v8a';
+		// A model not listed yet, or not named: the file that always works.
+		return FIRE_32.test(ua) ? 'armeabi-v7a' : 'universal';
+	}
 	// A 64-bit phone says armv8l or aarch64, even from a 32-bit browser.
 	return device !== 'desktop' && /armv7/.test(platform) ? 'armeabi-v7a' : 'arm64-v8a';
 }
