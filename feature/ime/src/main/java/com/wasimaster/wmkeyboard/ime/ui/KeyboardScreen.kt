@@ -5214,7 +5214,9 @@ private fun TopBar(
             .height(if (stripFolded) 0.dp else stripHeight(state))
             .then(if (stripFolded) Modifier.clipToBounds() else Modifier)
             .graphicsLayer()
-            .barRowFill(if (showToolbar) toolbarFill else null),
+            // Not a null fill: on a glass theme that is still a pane, and laid
+            // over the row's own it hid the strip's colour (#1957).
+            .then(if (showToolbar && toolbarFill != null) Modifier.barRowFill(toolbarFill) else Modifier),
     ) {
     if (state.moreSuggestions.isNotEmpty()) MoreSuggestionsPopup(state, moreHold)
     Row(
