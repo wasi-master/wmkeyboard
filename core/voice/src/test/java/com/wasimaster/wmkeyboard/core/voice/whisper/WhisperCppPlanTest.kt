@@ -47,6 +47,13 @@ class WhisperCppPlanTest {
     }
 
     @Test
+    fun `auto keeps 5-bit models off an Adreno, which hands their encoder back`() {
+        val turbo = model(WhisperSize.TURBO).copy(fiveBit = true)
+        assertEquals(false, WhisperCppPlan.wantsGpu(turbo, WhisperCompute.AUTO, adreno = true))
+        assertEquals(true, WhisperCppPlan.wantsGpu(turbo, WhisperCompute.GPU, adreno = true))
+    }
+
+    @Test
     fun `automatic takes up to four cores, a count what the phone has of it`() {
         assertEquals(4, WhisperCppPlan.threads(WhisperCppPlan.CORES_AUTO, available = 8))
         assertEquals(2, WhisperCppPlan.threads(WhisperCppPlan.CORES_AUTO, available = 1))

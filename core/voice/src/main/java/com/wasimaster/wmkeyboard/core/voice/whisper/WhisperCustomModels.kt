@@ -28,7 +28,12 @@ object WhisperCustomModels {
         val audioLayers: Int,
         val textLayers: Int,
         val mels: Int,
+        /** How the weights are stored, whisper.cpp's `ftype` without the quantization version. */
+        val ftype: Int,
     ) {
+        /** Weights in Q5_0 or Q5_1 ([WhisperModel.fiveBit]). */
+        val fiveBit: Boolean get() = ftype == FTYPE_Q5_0 || ftype == FTYPE_Q5_1
+
         /** 51864 tokens is the English-only tokenizer; every multilingual model has more (whisper.cpp's own test). */
         val englishOnly: Boolean get() = vocab == ENGLISH_VOCAB
 
@@ -96,9 +101,10 @@ object WhisperCustomModels {
             buf.int // n_text_head
             val textLayers = buf.int
             val mels = buf.int
+            val ftype = buf.int % FTYPE_VERSION_FACTOR
             val whisper = vocab in MIN_VOCAB..MAX_VOCAB && audioCtx == AUDIO_CTX &&
                 (mels == 80 || mels == 128) && audioLayers in 1..64 && textLayers in 1..64
-            if (whisper) Header(vocab, audioLayers, textLayers, mels) else null
+            if (whisper) Header(vocab, audioLayers, textLayers, mels, ftype) else null
         }
     }.getOrNull()
 
@@ -156,12 +162,18 @@ object WhisperCustomModels {
         tier = WhisperTier.STANDARD,
         descriptionRes = R.string.core_voice_model_custom_body,
         format = WhisperFormat.GGML,
+        fiveBit = header.fiveBit,
     )
 
     /** "ggml" read as a little-endian uint32, whisper.cpp's GGML_FILE_MAGIC. */
     private const val GGML_MAGIC = 0x67676d6c
     private const val HEADER_BYTES = 4 * 12
     private const val AUDIO_CTX = 1500
+
+    /** `GGML_FTYPE_MOSTLY_Q5_0` and `_Q5_1`, and what the version is multiplied by in front of them. */
+    private const val FTYPE_Q5_0 = 8
+    private const val FTYPE_Q5_1 = 9
+    private const val FTYPE_VERSION_FACTOR = 1000
     private const val ENGLISH_VOCAB = 51864
     private const val MIN_VOCAB = 51864
     /** Room for a fine-tune that added a few tokens of its own; whisper.cpp reads them all. */

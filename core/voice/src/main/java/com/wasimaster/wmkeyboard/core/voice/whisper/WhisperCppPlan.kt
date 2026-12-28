@@ -56,21 +56,23 @@ object WhisperCppPlan {
      * milliseconds on a phone's cores, about what starting the GPU costs.
      * Auto also stays on the CPU unless the GPU is an [adreno]: the Vulkan
      * build other GPUs take is a large download of its own, and on many Mali
-     * GPUs no faster than the cores, so only GPU itself asks for it.
+     * GPUs no faster than the cores, so only GPU itself asks for it. And
+     * Auto leaves a [WhisperModel.fiveBit] model on the CPU: an Adreno would
+     * hand most of its encoder back.
      * Whether the phone can is [WhisperCpp]'s question, not this one.
      */
     fun wantsGpu(model: WhisperModel, compute: String, adreno: Boolean = PhoneGpu.adreno): Boolean = when (compute) {
         WhisperCompute.GPU -> true
         WhisperCompute.CPU -> false
-        else -> adreno && model.size != WhisperSize.TINY
+        else -> adreno && model.size != WhisperSize.TINY && !model.fiveBit
     }
 
     /**
      * Whether Turbo, Medium and Large would run on the phone's cores under
-     * [compute]: CPU, Automatic on a GPU other than an [adreno] (which
-     * [wantsGpu] keeps on the CPU), or a GPU that cannot run whisper.cpp at
-     * all ([gpuUsable]). [WhisperStore.pickForLanguage] then picks a smaller
-     * model by itself.
+     * [compute], whatever their weights: CPU, Automatic on a GPU other than an
+     * [adreno] (which [wantsGpu] keeps on the CPU), or a GPU that cannot run
+     * whisper.cpp at all ([gpuUsable]). [WhisperStore.pickForLanguage] then
+     * picks a smaller model by itself, as it does on an Adreno for a 5-bit one.
      */
     fun bigModelsOnCpu(
         compute: String,

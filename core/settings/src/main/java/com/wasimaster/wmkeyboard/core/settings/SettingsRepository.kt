@@ -8521,7 +8521,8 @@ data class WhisperSettings(
     val translate: Boolean = false,
     /**
      * Where the GGML (whisper.cpp) models run: [WhisperCompute.AUTO] (the GPU
-     * for Base and larger where the phone has an Adreno GPU, else the CPU),
+     * for Base and larger where the phone has an Adreno GPU, except for 5-bit
+     * models, else the CPU),
      * [WhisperCompute.CPU] or [WhisperCompute.GPU]. A GPU that fails hands
      * the clip to the CPU. LiteRT graphs always run on the CPU.
      */

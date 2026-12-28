@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.voice.whisper
 
 import com.wasimaster.wmkeyboard.core.download.FileDownloader
+import com.wasimaster.wmkeyboard.core.util.PhoneGpu
 import java.io.File
 
 /**
@@ -137,7 +138,9 @@ object WhisperStore {
      *
      * The last step, the one nobody chose, passes over a model too slow for
      * dictation where it would run: Turbo, Medium or Large on the phone's
-     * cores ([bigOnCpu], and always for a LiteRT graph, which has no GPU).
+     * cores ([bigOnCpu], and always for a LiteRT graph, which has no GPU, and
+     * on an [adreno] for a [WhisperModel.fiveBit] model, which that GPU hands
+     * back to them).
      * There each phrase took about a minute on a recent MediaTek phone,
      * where Small takes a few seconds. One of those is still picked when
      * nothing smaller hears the language, and a model pinned to the
@@ -149,6 +152,7 @@ object WhisperStore {
         defaultModelId: String,
         modelByLang: Map<String, String>,
         bigOnCpu: Boolean = false,
+        adreno: Boolean = PhoneGpu.adreno,
     ): WhisperModel? {
         if (downloaded.isEmpty()) return null
         val code = WhisperLanguages.codeForLanguage(languageId)
@@ -169,14 +173,14 @@ object WhisperStore {
 
         if (code != null) {
             val ranked = WhisperCatalog.rankedFor(code, downloaded)
-            (ranked.firstOrNull { !it.slowForDictation(bigOnCpu) } ?: ranked.firstOrNull())?.let { return it }
+            (ranked.firstOrNull { !it.slowForDictation(bigOnCpu, adreno) } ?: ranked.firstOrNull())?.let { return it }
         }
         return downloaded.firstOrNull { it.id == defaultModelId } ?: downloaded.first()
     }
 
-    /** Turbo, Medium or Large where it would run on the CPU: [bigOnCpu], or a LiteRT graph. */
-    private fun WhisperModel.slowForDictation(bigOnCpu: Boolean): Boolean =
-        size in BIG_SIZES && (bigOnCpu || !ggml)
+    /** Turbo, Medium or Large where it would run on the CPU: [bigOnCpu], a LiteRT graph, or 5-bit on an [adreno]. */
+    private fun WhisperModel.slowForDictation(bigOnCpu: Boolean, adreno: Boolean): Boolean =
+        size in BIG_SIZES && (bigOnCpu || !ggml || (adreno && fiveBit))
 
     private val BIG_SIZES = setOf(WhisperSize.TURBO, WhisperSize.MEDIUM, WhisperSize.LARGE)
 

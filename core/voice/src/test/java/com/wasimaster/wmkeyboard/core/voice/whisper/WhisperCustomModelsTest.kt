@@ -23,6 +23,7 @@ class WhisperCustomModelsTest {
         mels: Int = 80,
         magic: Int = 0x67676d6c,
         audioCtx: Int = 1500,
+        ftype: Int = 9, // q5_1
     ): File {
         val buf = ByteBuffer.allocate(4 * 12 + 64).order(ByteOrder.LITTLE_ENDIAN)
         buf.putInt(magic)
@@ -36,7 +37,7 @@ class WhisperCustomModelsTest {
         buf.putInt(8) // n_text_head
         buf.putInt(textLayers)
         buf.putInt(mels)
-        buf.putInt(9) // ftype: q5_1
+        buf.putInt(ftype)
         return tmp.newFile().apply { writeBytes(buf.array()) }
     }
 
@@ -54,6 +55,14 @@ class WhisperCustomModelsTest {
         assertEquals(WhisperSize.MEDIUM, WhisperCustomModels.header(ggml(audioLayers = 24, textLayers = 24))!!.size)
         assertEquals(WhisperSize.TURBO, WhisperCustomModels.header(ggml(audioLayers = 32, textLayers = 4, mels = 128))!!.size)
         assertEquals(WhisperSize.LARGE, WhisperCustomModels.header(ggml(audioLayers = 32, textLayers = 32, mels = 128))!!.size)
+    }
+
+    @Test
+    fun `5-bit weights are told by the file type, whatever quantization version is in front of it`() {
+        assertTrue(WhisperCustomModels.header(ggml(ftype = 9))!!.fiveBit)
+        assertTrue(WhisperCustomModels.header(ggml(ftype = 2008))!!.fiveBit)
+        assertFalse(WhisperCustomModels.header(ggml(ftype = 2007))!!.fiveBit) // q8_0
+        assertFalse(WhisperCustomModels.header(ggml(ftype = 1))!!.fiveBit) // f16
     }
 
     @Test

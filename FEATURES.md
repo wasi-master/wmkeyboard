@@ -2047,6 +2047,7 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Phone or calculator digit order — 1 2 3 top by default; calculator style puts 7 8 9 on top
     - Backspace repeats on hold — Enter sends a normal Enter key
   - Handwriting `uncommon` — Full-width ink canvas, ML Kit digital-ink recognition, zinnia for Chinese and Japanese without it, PaddleOCR line recognisers for nine other scripts where ML Kit has no model
+    - Draw on the screen `uncommon` — Off by default (#1954). A brush button on the canvas puts the keyboard away and covers the app with a see-through canvas in the "Display over other apps" windows (`ScreenDrawingOverlay`); nothing is read as text and no model is needed. Pen, marker, arrow, eraser, colour and width per tool, undo, redo, clear, PNG to the gallery or the share sheet, a screenshot with the drawing outside the Play build. Putting the pen down lets touches through to the app with the ink still up; Back, Home, recents, the lock and the keyboard opening all do that. Lines are kept as points and refitted on rotation; no bitmap is held while drawing
     - A handwriting layout per language `RARE` — `hw_*` assets for the 296 languages beyond Chinese, Japanese and Korean that a recogniser reads in their own script (Gboard's `ime_%s_handwriting`); written by tools/gboard-layouts/handwriting.py
     - Per-language model manager — Catalog read from ML Kit itself, filtered to enabled languages; 8-26MB each, sized from ML Kit's own shipped manifest
     - Measured download progress — Bytes counted off disk against the manifest size; stall notice at 20s, gives up and cleans up at 90s; panel download button doubles as cancel
@@ -3187,13 +3188,14 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Buffer full auto-transcribes — continuous mode then starts the next clip
     - No live partials — the whole clip is transcribed after you stop; the panel says "tap when you're done"
     - Keystrokes during transcription never cost a recording — the audio is already in the recorder, not the editor
-  - Compute: Automatic | CPU | GPU `RARE` — `whisper_compute` on the engine's screen, for the whisper.cpp models only; Automatic runs Base and larger on the GPU, Tiny on the CPU
-  - CPU cores `RARE` — `whisper_cpu_cores` under Compute: Automatic (up to 4), 2, 4, 6 or 8 threads for the whisper.cpp models on the CPU
+  - Compute: Automatic | CPU | GPU `RARE` — `whisper_compute` on the engine's screen, for the whisper.cpp models only; Automatic runs Base and larger on an Adreno GPU, Tiny and 5-bit models on the CPU
+    - 5-bit (Q5_0, Q5_1) stays off the Adreno — ggml's OpenCL backend declines those products from 512 rows up and Whisper's encoder always has 1500, so the CPU would do them with weights copied back per clip; told by the file name in the catalog, by the header's ftype for an added model
     - Adreno only — `libwmwhispercpp_opencl.so` (arm64, ARMv8.2) with ggml's OpenCL backend, Qualcomm's own; Mali, Xclipse and PowerVR stay on the CPU. Vulkan rejected: ~29 MB of shaders, no ggml tuning for Mali
     - Loads beside the CPU build — its own JNI class (WhisperCppGpu), so Compute changes and a fallback need no restart; links the vendor libOpenCL.so (`uses-native-library`, not required)
     - Fallback to CPU — no device, a refused model (out of GPU memory) or a failed clip goes to the CPU builds at once; a native crash is caught by an attempt file and the next process remembers it; verdicts keyed to the build fingerprint and install time, cleared by choosing GPU
     - Kernels cached in codeCacheDir — the driver's first compile takes seconds, later processes load the binaries
     - Measured on an M2 (Vulkan via MoltenVK, encoder per 30 s window): Tiny 94 ms, Base 199 ms, Small 620 ms; Metal 57/96/318; words identical to the CPU, one comma apart on Base greedy. Not measured on a phone
+  - CPU cores `RARE` — `whisper_cpu_cores` under Compute: Automatic (up to 4), 2, 4, 6 or 8 threads for the whisper.cpp models on the CPU
   - Speech translation to English `RARE` — where the graph was actually trained for it — 9 of the 10 multilingual models
     - Turbo excluded on purpose — it carries the translate signature but was trained for transcription only, so running it returns confident nonsense
   - Whisper downloads `uncommon` — two files per model into one directory, both required

@@ -7,10 +7,11 @@ package com.wasimaster.wmkeyboard.core.voice.whisper
  * [GPU] runs the model through ggml's OpenCL backend ([WhisperCppGpu]) on an
  * Adreno GPU, the only kind that backend is written for. [AUTO] does that for
  * Base and larger models, whose encoder is where a GPU pays; Tiny's encoder is
- * over on a phone's cores in about the time the GPU takes to start. Anything
- * that keeps the GPU from running a clip (no Adreno, no vendor OpenCL library,
- * a driver that will not start, no memory for the model there, a crash on an
- * earlier try) hands it to the CPU builds instead.
+ * over on a phone's cores in about the time the GPU takes to start, and most
+ * of a 5-bit model's encoder ([WhisperModel.fiveBit]) is work that backend
+ * hands back. Anything that keeps the GPU from running a clip (no Adreno, no
+ * vendor OpenCL library, a driver that will not start, no memory for the model
+ * there, a crash on an earlier try) hands it to the CPU builds instead.
  */
 object WhisperCompute {
 

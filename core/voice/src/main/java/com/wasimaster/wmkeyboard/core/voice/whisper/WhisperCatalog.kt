@@ -138,6 +138,15 @@ data class WhisperModel(
      * as "officemen" in their converter's test).
      */
     val takesPrompt: Boolean = true,
+    /**
+     * whisper.cpp's 5-bit weights (Q5_0 or Q5_1), which the catalog's Turbo,
+     * Medium and Large and most of its fine-tunes have. ggml's OpenCL backend
+     * turns down their products over a whole 30-second window, so on an
+     * Adreno GPU the encoder's weights are copied back for the CPU to work
+     * with on every clip, and that gains nothing over the CPU alone. Its
+     * Vulkan backend runs them.
+     */
+    val fiveBit: Boolean = "q5_" in modelFile,
 ) {
     /** Runs on whisper.cpp rather than LiteRT. */
     val ggml: Boolean get() = format == WhisperFormat.GGML

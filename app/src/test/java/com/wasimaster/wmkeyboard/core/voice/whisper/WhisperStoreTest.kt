@@ -142,6 +142,17 @@ class WhisperStoreTest {
     }
 
     @Test
+    fun `automatic passes over a 5-bit turbo on a snapdragon gpu, not an 8-bit one`() {
+        Assume.assumeTrue(WhisperCatalog.byId("cpp-turbo") != null && WhisperCatalog.byId("cpp-small") != null)
+        val pick = { disk: List<WhisperModel> ->
+            WhisperStore.pickForLanguage(disk, "fr", "", emptyMap(), bigOnCpu = false, adreno = true)?.id
+        }
+        val disk = models("cpp-small", "cpp-turbo")
+        assertEquals("cpp-small", pick(disk))
+        assertEquals("cpp-turbo", pick(disk.map { if (it.id == "cpp-turbo") it.copy(fiveBit = false) else it }))
+    }
+
+    @Test
     fun `whisper's big models count as on the cpu where the gpu is not used`() {
         assertTrue(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.CPU, adreno = true, gpuUsable = true))
         assertTrue(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.AUTO, adreno = false, gpuUsable = true))
