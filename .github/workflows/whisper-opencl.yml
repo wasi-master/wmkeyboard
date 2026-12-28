@@ -1,0 +1,86 @@
+name: whisper.cpp OpenCL build
+
+# Rebuilds libwmwhispercpp_opencl.so, whisper.cpp with ggml's OpenCL backend
+# for Snapdragon (Adreno) GPUs, and uploads it with its SHA-256. Run by hand
+# after changing native/whispercpp-jni or its pins, then commit the artifact's
+# .so over core/voice/src/main/jniLibs/arm64-v8a/libwmwhispercpp_opencl.so.
+# The CPU and Vulkan builds are left out.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: NDK r29 and Ninja
+        run: |
+          ndk=$ANDROID_SDK_ROOT/ndk/29.0.14206865
+          if [ ! -d "$ndk" ]; then
+            yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" > /dev/null
+          fi
+          echo "ANDROID_NDK=$ndk" >> "$GITHUB_ENV"
+          sudo apt-get install -y -qq ninja-build > /dev/null
+
+      # Into a directory of its own, so what is uploaded can only be what this
+      # run built and never the committed library.
+      - name: Build
+        env:
+          WMKB_ABIS: arm64-v8a
+          WMKB_WHISPER_CPU: '0'
+          WMKB_WHISPER_GPU: '1'
+          WMKB_WHISPER_VULKAN: '0'
+        run: WHISPER_OUT="$GITHUB_WORKSPACE/out" native/whispercpp-jni/build.sh
+
+      # Kotlin binds these by name, and only finds a missing one on a phone.
+      - name: Exports
+        run: |
+          so=out/arm64-v8a/libwmwhispercpp_opencl.so
+          nm=$(ls "$ANDROID_NDK"/toolchains/llvm/prebuilt/*/bin/llvm-nm)
+          "$nm" -D --defined-only "$so" | awk '$2 == "T" { print $3 }' | sort | tee exports.txt
+          prefix=Java_com_wasimaster_wmkeyboard_core_voice_whisper_WhisperCppGpu_
+          bad=0
+          grep -oE 'external fun native[A-Za-z]+' \
+            core/voice/src/main/java/com/wasimaster/wmkeyboard/core/voice/whisper/WhisperCppGpu.kt \
+            | awk '{ print $3 }' > wanted.txt
+          [ -s wanted.txt ] || { echo "::error::no native functions found in WhisperCppGpu.kt"; exit 1; }
+          while read -r name; do
+            grep -qx "$prefix$name" exports.txt || { echo "::error::$name is not exported"; bad=1; }
+          done < wanted.txt
+          [ "$bad" = 0 ]
+
+      # Play refuses a library in lib/arm64-v8a whose LOAD segments are not
+      # 16 KB aligned.
+      - name: Segment alignment
+        run: |
+          readelf=$(ls "$ANDROID_NDK"/toolchains/llvm/prebuilt/*/bin/llvm-readelf)
+          aligns=$("$readelf" -lW out/arm64-v8a/libwmwhispercpp_opencl.so | awk '$1 == "LOAD" { print $NF }' | sort -u)
+          echo "$aligns"
+          [ -n "$aligns" ] || { echo "::error::no LOAD segments read"; exit 1; }
+          for a in $aligns; do
+            [ $((a)) -ge 16384 ] || { echo "::error::aligned below 16 KB: $a"; exit 1; }
+          done
+
+      - name: SHA-256
+        run: |
+          cd out/arm64-v8a
+          sha256sum libwmwhispercpp_opencl.so | tee libwmwhispercpp_opencl.so.sha256
+          {
+            echo '```'
+            cat libwmwhispercpp_opencl.so.sha256
+            wc -c libwmwhispercpp_opencl.so
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wmwhispercpp-opencl
+          path: |
+            out/arm64-v8a/libwmwhispercpp_opencl.so
+            out/arm64-v8a/libwmwhispercpp_opencl.so.sha256
+          if-no-files-found: error
