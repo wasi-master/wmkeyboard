@@ -326,7 +326,7 @@ object DictionaryLookup {
     ) : Fetch {
 
         override fun otherLanguages(source: DictionarySource, word: String): List<DictEntry> =
-            if (languages.isEmpty()) emptyList() else entries(source, word)
+            if (languages.isEmpty() || source != DictionarySource.WIKTIONARY_REST) emptyList() else site(word, quick = true)
 
         override fun entries(source: DictionarySource, word: String): List<DictEntry> = when (source) {
             DictionarySource.VOCAB_PACKS ->
@@ -335,8 +335,7 @@ object DictionaryLookup {
                 KaikkiClient.lookup(word, translationCodes, NetSource.DICTIONARY)?.let { fromVocabWord(it) }.orEmpty()
                     .ifEmpty { if (siteAsked) emptyList() else kaikkiLanguages(word) }
             DictionarySource.WIKTIONARY_REST ->
-                WiktionaryRestClient.lookupLanguages(word, NetSource.DICTIONARY, languages)
-                    .flatMap { (code, record) -> fromVocabWord(record).inLanguage(code) }
+                site(word, quick = false)
             DictionarySource.DICTIONARY_API -> try {
                 DictionaryClient.lookup(word)
             } catch (_: DictionaryClient.NotFoundException) {
@@ -350,6 +349,11 @@ object DictionaryLookup {
             // Asked by resolveRows itself, which knows which plugin.
             DictionarySource.PLUGIN -> emptyList()
         }
+
+        /** Wiktionary's own site; [quick] when another source's entry waits on it. */
+        private fun site(word: String, quick: Boolean): List<DictEntry> =
+            WiktionaryRestClient.lookupLanguages(word, NetSource.DICTIONARY, languages, quick)
+                .flatMap { (code, record) -> fromVocabWord(record).inLanguage(code) }
 
         private fun kaikkiLanguages(word: String): List<DictEntry> = languages.take(MAX_LANGUAGE_PAGES).flatMap { code ->
             KaikkiClient.lookup(word, emptyList(), NetSource.DICTIONARY, code)?.let { fromVocabWord(it) }.orEmpty().inLanguage(code)

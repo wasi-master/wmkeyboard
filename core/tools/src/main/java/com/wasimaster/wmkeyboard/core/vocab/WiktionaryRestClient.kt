@@ -46,23 +46,28 @@ object WiktionaryRestClient : VocabAutofill.Source {
      * for `Haus` or `Schnell` for `schnell`. A language is a code of
      * [VocabLanguages].
      */
-    fun lookupLanguages(lemma: String, netSource: NetSource, languages: List<String>): List<Pair<String, VocabWord>> {
+    fun lookupLanguages(
+        lemma: String,
+        netSource: NetSource,
+        languages: List<String>,
+        quick: Boolean = false,
+    ): List<Pair<String, VocabWord>> {
         val wanted = listOf("en") + languages
-        val found = fetch(lemma, netSource)?.let { parseLanguages(it, lemma, wanted) }.orEmpty()
+        val found = fetch(lemma, netSource, quick)?.let { parseLanguages(it, lemma, wanted) }.orEmpty()
         val first = lemma.firstOrNull()
         if (found.isNotEmpty() || languages.isEmpty() || first == null) return found
         val other = (if (first.isUpperCase()) first.lowercaseChar() else first.uppercaseChar()) + lemma.drop(1)
         if (other == lemma) return found
-        return fetch(other, netSource)?.let { parseLanguages(it, other, wanted) }.orEmpty()
+        return fetch(other, netSource, quick)?.let { parseLanguages(it, other, wanted) }.orEmpty()
     }
 
-    /** The endpoint's answer for [lemma], or null when it has no page. */
-    private fun fetch(lemma: String, netSource: NetSource): String? {
+    /** The endpoint's answer for [lemma], or null when it has no page. [quick] gives up soon: an entry in hand waits on it. */
+    private fun fetch(lemma: String, netSource: NetSource, quick: Boolean = false): String? {
         val connection = URL(url(lemma)).openConnection() as HttpURLConnection
         val netCall = NetLog.call(netSource, "GET", url(lemma), route = "/api/rest_v1/page/definition")
         try {
-            connection.connectTimeout = 8_000
-            connection.readTimeout = 12_000
+            connection.connectTimeout = if (quick) 1_500 else 8_000
+            connection.readTimeout = if (quick) 2_000 else 12_000
             connection.instanceFollowRedirects = true
             connection.setRequestProperty("User-Agent", USER_AGENT)
             connection.setRequestProperty("Accept", "application/json")

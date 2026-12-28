@@ -258,6 +258,12 @@ internal class FileManagerController(
         binSwept = false
         refreshAccess()
         loadAll()
+        // Places sweeps the bin as it loads; opened on a folder, the sweep runs from here.
+        val opened = _state.value
+        if (opened.prefs.binDays > 0 && !opened.locked && opened.panes.none { it.view == FileView.Places }) {
+            binSwept = true
+            scope.launch(Dispatchers.IO) { runCatching { FileBin.sweep(app, opened.prefs.binDays) } }
+        }
         heldPreview?.let { showPreview(it.entry, it.index, it.count) }
         heldPreview = null
         // So a file nothing here draws can be met with the plugin that would.

@@ -96,8 +96,27 @@ object FileBin {
                 folder.listFiles().orEmpty().filter { it.path !in paths }.map { Item(it.path, downloads, folder.lastModified()) }
             }
         }
-        return (here + unknown).sortedByDescending { it.deletedMs }
+        return (here + unknown + unknownInTrees(context, volumes.isEmpty(), paths)).sortedByDescending { it.deletedMs }
     }
+
+    /**
+     * The same in the folders added through the picker, for what is not among
+     * [known]. A whole volume added that way was read by its path already,
+     * unless [volumesToo] says paths cannot be read.
+     */
+    private fun unknownInTrees(context: Context, volumesToo: Boolean, known: Set<String>): List<Item> =
+        FileTrees.list(context).filter { tree ->
+            val root = Uri.parse(tree.root)
+            root.authority == EXTERNAL_STORAGE && (volumesToo || !DocumentsContract.getDocumentId(root).endsWith(":"))
+        }.flatMap { tree ->
+            DocFiles.list(context, childOf(tree.root, DIR), showHidden = true).orEmpty().filter { it.isDirectory }.flatMap { folder ->
+                // put() names the folder by when the delete was.
+                val at = folder.name.substringBefore('-').toLongOrNull() ?: System.currentTimeMillis()
+                DocFiles.list(context, folder.path, showHidden = true).orEmpty()
+                    .filter { it.path !in known }
+                    .map { Item(it.path, tree.root, at) }
+            }
+        }
 
     /** [list] as rows, each dated by when it was deleted. */
     fun entries(context: Context): List<FileEntry> = list(context).mapNotNull { item ->
