@@ -933,7 +933,8 @@ private fun MicContent(
                 },
                 fontSize = 13.sp,
                 textAlign = TextAlign.Center,
-                maxLines = VoiceHeardLines,
+                // An error says what to do about it at its end, which two lines cut off.
+                maxLines = if (voice.status == VoiceStatus.ERROR) VoiceErrorLines else VoiceHeardLines,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
@@ -947,6 +948,15 @@ private fun MicContent(
                     text = lastResort.label,
                     icon = Icons.Outlined.Mic,
                     onClick = onLastResort,
+                )
+            }
+        } else if (voice.status == VoiceStatus.ERROR && !voice.clipBased && !voice.whisperNeedsModel && !voice.serverNeedsSetup) {
+            // Nothing left to try from here: the engine is what can change.
+            Row(modifier = Modifier.padding(top = 8.dp)) {
+                VoiceChipAction(
+                    text = stringResource(R.string.ime_voice_strip_settings_action),
+                    icon = Icons.Outlined.Settings,
+                    onClick = onOpenVoiceSettings,
                 )
             }
         }
@@ -1049,6 +1059,9 @@ private fun MicContent(
 
 /** How many lines the panel gives its status and the words heard. */
 private const val VoiceHeardLines = 2
+
+/** An error in the voice panel wraps to this many. */
+private const val VoiceErrorLines = 4
 
 /**
  * The words heard so far, under the panel's microphone: their last two lines,
