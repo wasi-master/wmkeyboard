@@ -1896,6 +1896,10 @@ open class WMKeyboardService : InputMethodService() {
         val crossWindowBlur = MutableStateFlow(false)
         val powerSaving = MutableStateFlow(false)
 
+        /** The blur the board asked for, kept while [holdOff] has it at none. */
+        private var wantedRadiusPx = 0
+        private var heldOff = false
+
         override val blurAvailable: StateFlow<Boolean> by lazy {
             combine(crossWindowBlur, powerSaving) { blur, saving -> blur && !saving }
                 .stateIn(serviceScope, SharingStarted.Eagerly, false)
@@ -1917,12 +1921,31 @@ open class WMKeyboardService : InputMethodService() {
                     android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)
                 },
             )
-            imeWindow.setBackgroundBlurRadius(radiusPx)
+            wantedRadiusPx = radiusPx
+            imeWindow.setBackgroundBlurRadius(if (heldOff) 0 else radiusPx)
             val blurring = radiusPx > 0
             if (blurring != windowBlurring) {
                 windowBlurring = blurring
                 fitImeWindowHeight(imeWindow)
             }
+        }
+
+        /**
+         * No blur while [bandPx] of the app shows inside the window above the
+         * board, and the blur back once it is gone. The window is meant to be
+         * as tall as the board while it blurs, but the resize tool reserves
+         * most of the screen in it, and some phones keep it tall for longer
+         * than asked: the whole app above the keys was blurred then. Posted,
+         * since the insets are worked out in the middle of a layout.
+         */
+        fun holdOff(bandPx: Int) {
+            val off = bandPx > BLUR_BAND_MAX_DP * resources.displayMetrics.density
+            if (off == heldOff) return
+            heldOff = off
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || wantedRadiusPx == 0) return
+            val imeWindow = window?.window ?: return
+            DebugLog.i("ime", if (off) "glass blur held off: ${bandPx}px of the app in the window" else "glass blur back on")
+            imeWindow.decorView.post { imeWindow.setBackgroundBlurRadius(if (heldOff) 0 else wantedRadiusPx) }
         }
     }
 
@@ -9449,6 +9472,7 @@ open class WMKeyboardService : InputMethodService() {
             val topInset = if (docked && bounds != null) bounds.top else decorHeight
             outInsets.contentTopInsets = topInset
             outInsets.visibleTopInsets = topInset
+            windowFrost.holdOff(topInset)
             // Until the bar has published a rectangle the whole window stays
             // touchable — an empty region would make the bar itself untappable.
             if (bounds != null) {
@@ -9472,6 +9496,7 @@ open class WMKeyboardService : InputMethodService() {
             val appEnd = hwFullScreenBarTop?.coerceIn(0, decorHeight) ?: decorHeight
             outInsets.contentTopInsets = appEnd
             outInsets.visibleTopInsets = appEnd
+            windowFrost.holdOff(appEnd)
             val catching = handwritingFullScreenManual(state) &&
                 state.handwriting.fullScreenInk &&
                 state.handwriting.status == HandwritingStatus.READY
@@ -9496,6 +9521,8 @@ open class WMKeyboardService : InputMethodService() {
                 outInsets.visibleTopInsets += headroom
             }
             boardTopInWindow = outInsets.visibleTopInsets
+            // The shade covers that band, so what is blurred under it does not show.
+            windowFrost.holdOff(if (privacyShade.showing) 0 else boardTopInWindow)
             // Low memory mode's window moves with the board's height, so there
             // the edge is followed on screen. Elsewhere it stays the window's.
             val shortWindow = lowMemoryWindow()
@@ -81074,6 +81101,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** How long faded AI text waits for the field to say where its caret is before the chip shows instead. */
         private const val AI_GHOST_ANCHOR_WAIT_MS = 400L
+
+        /** The tallest band of app above the board that a glass theme's blur may run under; see ImeWindowFrost. */
+        private const val BLUR_BAND_MAX_DP = 32
 
         /** How far back a double-space full stop reads for the word it follows ([periodSlipWord]). */
         private const val PERIOD_SLIP_LOOKBACK = 32
