@@ -2518,6 +2518,12 @@ class SuggestionEngine(
          * external engine, which have no preview budget.
          */
         preview: Boolean = false,
+        /**
+         * With [preview]: the finger is up and the word read here can be typed
+         * as it stands (a two-thumb word between its gestures), so it is read
+         * exactly as a lift would be, only on the smaller budget.
+         */
+        mayType: Boolean = false,
         previousWord3: String? = null,
         shapes: GlideShapeSource? = null,
         tiers: Set<FuzzyBeamSearch.Tier>? = null,
@@ -2624,10 +2630,21 @@ class SuggestionEngine(
         // the user's words alone and has nothing to lift them over.
         fun capped(list: List<GlideBeam.Candidate>) =
             if (tiers == null && romanization.isEmpty) capLearnedLift(list, sources, freqWeight) else list
-        val first = capped(decodeTo(if (deep) GLIDE_DEEP_POOL else GLIDE_RERANK_POOL))
         // A close call is where the context model can still change the answer,
-        // so only those pay for the wider pool (#1016).
-        val decoded = if (!deep && contextModel != null && glideIsClose(first)) capped(decodeTo(GLIDE_DEEP_POOL)) else first
+        // so only those pay for the wider pool (#1016). About half the
+        // previews of an unfinished stroke are close, so a preview reads the
+        // wide pool once and is cut back when the call is clear, in place of
+        // two decodes. Not with guesses in the list, which a cut could drop,
+        // and never for a read that is typed.
+        val widens = !deep && contextModel != null
+        val wideFirst = widens && preview && !mayType && tuning == null && lookAhead == 0
+        val first = capped(decodeTo(if (deep || wideFirst) GLIDE_DEEP_POOL else GLIDE_RERANK_POOL))
+        val decoded = when {
+            !widens -> first
+            glideIsClose(first) -> if (wideFirst) first else capped(decodeTo(GLIDE_DEEP_POOL))
+            wideFirst -> first.take(maxOf(limit, GLIDE_RERANK_POOL))
+            else -> first
+        }
         val read = finish(decoded)
         if (read.isNotEmpty() || !holdsHidden(decoded, romanization)) return read
         return finish(capped(decodeTo(GLIDE_HIDDEN_POOL)))

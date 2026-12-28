@@ -39,6 +39,12 @@ open class WMApplication : Application() {
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
+        // kotlinx.serialization keeps the buffer of the largest JSON text it
+        // has written, up to 4 MB, for the life of the process: one save of a
+        // long clipboard history and it never comes back. This caps each of
+        // its pools at 32,768 chars, so only small buffers are reused. Read
+        // once, at the first JSON call, so it has to be set before any.
+        System.setProperty("kotlinx.serialization.json.pool.size", "32768")
         // Play builds only (no-op elsewhere): lets this process load the
         // on-demand AI-runtime split without a restart once it is installed.
         // Has to run this early — SplitCompat wires into the base context.

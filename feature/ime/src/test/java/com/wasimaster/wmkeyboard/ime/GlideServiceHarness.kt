@@ -19,6 +19,7 @@ import com.wasimaster.wmkeyboard.core.prediction.OctopusWord
 import com.wasimaster.wmkeyboard.core.prediction.UserLexicon
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.snippets.SnippetStore
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -375,6 +376,22 @@ internal fun plantWindowStores(service: WMKeyboardService) {
     plant(service, "emojiUsage", EmojiUsage(null))
 }
 
+/**
+ * Runs [block] with the service's glide threads counted as taken, so a stroke
+ * handed over in it is read on `Dispatchers.Default`, which a test can hold.
+ */
+internal fun withGlideLaneFull(service: WMKeyboardService, block: () -> Unit) {
+    val field = WMKeyboardService::class.java.getDeclaredField("glideLaneReads")
+    field.isAccessible = true
+    val reads = field.get(service) as AtomicInteger
+    reads.addAndGet(GLIDE_LANE_FULL)
+    try {
+        block()
+    } finally {
+        reads.addAndGet(-GLIDE_LANE_FULL)
+    }
+}
+
 private fun plant(service: WMKeyboardService, name: String, value: Any) {
     val field = WMKeyboardService::class.java.getDeclaredField(name)
     field.isAccessible = true
@@ -408,6 +425,9 @@ internal fun settle(until: () -> Boolean) {
 
 /** How many points a synthetic stroke carries past its start. */
 private const val STROKE_STEPS = 5
+
+/** More reads than the glide lane will ever have threads for. */
+private const val GLIDE_LANE_FULL = 1_000
 
 /** Milliseconds between two samples of a synthetic stroke. */
 private const val STROKE_STEP_MS = 20L

@@ -230,6 +230,7 @@ import com.wasimaster.wmkeyboard.core.gesture.RomanizedIndex
 import com.wasimaster.wmkeyboard.core.gesture.GlideKeyMap
 import com.wasimaster.wmkeyboard.core.gesture.GlideLiteral
 import com.wasimaster.wmkeyboard.core.gesture.GlideShapeSample
+import com.wasimaster.wmkeyboard.core.gesture.GlideSpellingsFile
 import com.wasimaster.wmkeyboard.core.gesture.GlideStroke
 import com.wasimaster.wmkeyboard.core.gesture.GlideShapeSource
 import com.wasimaster.wmkeyboard.core.gesture.GlideShapeStore
@@ -1180,10 +1181,12 @@ open class WMKeyboardService : InputMethodService() {
     /**
      * Glide decoding: two threads, so the lift's read never waits behind a
      * preview still running, hinted toward [GLIDE_TARGET_MS] a decode. Apart
-     * from [typingLane] so a glide never queues behind a typing pass.
+     * from [typingLane] so a glide never queues behind a typing pass. Every
+     * read of a stroke comes here ([onGlideLane]): a thread that decodes
+     * keeps the memory its longest stroke took, so the fewer the better.
      */
     private val glideLaneLazy = lazy {
-        WorkLane(this, "wmkb-glide", threads = 2, priority = FOREGROUND_WORK_PRIORITY, targetMs = GLIDE_TARGET_MS)
+        WorkLane(this, "wmkb-glide", threads = GLIDE_LANE_THREADS, priority = FOREGROUND_WORK_PRIORITY, targetMs = GLIDE_TARGET_MS)
     }
     private val glideLane by glideLaneLazy
 
@@ -1233,12 +1236,30 @@ open class WMKeyboardService : InputMethodService() {
             typingLane.measured { block() }
         }
 
-    /** A decode on [glideLane], reported to its hint session as one cycle. */
-    private suspend inline fun <T> onGlideLane(crossinline block: suspend CoroutineScope.() -> T): T =
-        withContext(glideLane.dispatcher) {
-            engineUsedAt.value = SystemClock.uptimeMillis()
-            glideLane.measured { block() }
+    /** How many reads are on [glideLane] or on their way there. */
+    private val glideLaneReads = AtomicInteger(0)
+
+    /**
+     * A decode on [glideLane], reported to its hint session as one cycle.
+     *
+     * A read whose job was cancelled still runs to its end, and so does a deep
+     * search, so both threads can be taken by strokes nobody waits for. The
+     * next read then goes to [Dispatchers.Default] rather than queue behind
+     * them, and is not counted: it takes no thread of the lane. Called from
+     * the main thread; [block] must not come back here.
+     */
+    private suspend fun <T> onGlideLane(block: suspend CoroutineScope.() -> T): T {
+        val hasRoom = glideLaneReads.getAndIncrement() < GLIDE_LANE_THREADS
+        if (!hasRoom) glideLaneReads.decrementAndGet()
+        try {
+            return withContext(if (hasRoom) glideLane.dispatcher else Dispatchers.Default) {
+                engineUsedAt.value = SystemClock.uptimeMillis()
+                if (hasRoom) glideLane.measured { block() } else block()
+            }
+        } finally {
+            if (hasRoom) glideLaneReads.decrementAndGet()
         }
+    }
 
     /**
      * When the engine was last asked something, in uptime: a pass for a key,
@@ -6646,16 +6667,14 @@ open class WMKeyboardService : InputMethodService() {
         // glide is set up again, from the table or, failing it, on the device.
         serviceScope.launch {
             merge(KhiproGlideDownloads.CLASSIC.completions, KhiproGlideDownloads.DARK.completions).collect {
-                (_uiState.value.composer as? KhiproComposer)?.let { ensureKhiproGlide(it === KhiproComposer.DARK) }
+                refreshKhiproGlide()
             }
         }
 
         // A newer Khipro spec set went in, or was dropped (#909): the glide
         // spellings were read off the old one.
         serviceScope.launch {
-            KhiproSpecs.installs.collect {
-                (_uiState.value.composer as? KhiproComposer)?.let { ensureKhiproGlide(it === KhiproComposer.DARK) }
-            }
+            KhiproSpecs.installs.collect { refreshKhiproGlide() }
         }
 
         // A GiellaLT speller downloaded, imported or deleted from the
@@ -12532,11 +12551,6 @@ open class WMKeyboardService : InputMethodService() {
         val sameField = restarting && windowOnScreen
         onScreenAgain()
         lifecycleOwner.onResume()
-        // Starts the media-session listener the toolbar's auto-pin needs, and
-        // catches music that began while the keyboard was away.
-        syncMediaTracking()
-        syncKdeConnect()
-        syncHomeAssistant()
         // A new field: the last key of the old one is not a gap to learn from.
         typingCadence.reset()
         // The voice words the mic will want, once the opening frames are drawn.
@@ -13079,6 +13093,13 @@ open class WMKeyboardService : InputMethodService() {
         if (!restarting) restoreParkedTool(info, blocked = secret || fieldIncognito || deviceLocked)
         trimPanelLeftBehind()
         closeToolsLeftBehind()
+        // Starts the media-session listener the toolbar's auto-pin needs, and
+        // catches music that began while the keyboard was away. Only now that
+        // the last field's panel is closed: asked before that, each held its
+        // link for a panel that was going away.
+        syncMediaTracking()
+        syncKdeConnect()
+        syncHomeAssistant()
         // The typing test kept over this start lost its prompt in the update above.
         if (_uiState.value.panel == PanelMode.TYPING_TEST) startTypingTest()
         // Left with voice typing on screen: it opens again here, listening (#699).
@@ -14794,6 +14815,14 @@ open class WMKeyboardService : InputMethodService() {
         // The lanes' threads belong to this service; a new one makes its own.
         warmUpJob?.cancel()
         if (largeWordsLaneLazy.isInitialized()) Thread({ NextWordModel.close() }, "wmkb-words-close").start()
+        // Unplugged too: the converter is the process's, and the next service
+        // only takes away one it plugged in itself, so with "Neural conversion"
+        // turned off in between this one would load the model again.
+        zenzConverter?.let { (_, _, mine) ->
+            if (MozcNeural.converter === mine) MozcNeural.converter = null
+            zenzConverter = null
+            Thread({ ZenzConverter.close() }, "wmkb-zenz-close").start()
+        }
         for (lane in listOf(typingLaneLazy, glideLaneLazy, resolveLaneLazy, idleLaneLazy, largeWordsLaneLazy)) {
             if (lane.isInitialized()) lane.value.shutdown()
         }
@@ -14823,12 +14852,6 @@ open class WMKeyboardService : InputMethodService() {
         feedbackHandler.removeCallbacks(deferredVibrate)
         // Lets a press already queued play out, then ends the thread.
         feedbackPlayerThread.quitSafely()
-        // The link to a paired computer is this service's to hold; the hub
-        // outlives it only for as long as a settings screen still wants it.
-        KdeConnectHub.release(KdeConnectHub.Reason.PANEL)
-        KdeConnectHub.release(KdeConnectHub.Reason.KEYBOARD)
-        KdeConnectHub.release(KdeConnectHub.Reason.FIELD)
-        KdeConnectHub.release(KdeConnectHub.Reason.SERVICE)
         com.wasimaster.wmkeyboard.ime.homeassistant.SmartHomeHub.release(com.wasimaster.wmkeyboard.ime.homeassistant.SmartHomeHub.Reason.PANEL)
         com.wasimaster.wmkeyboard.ime.homeassistant.SmartHomeHub.release(com.wasimaster.wmkeyboard.ime.homeassistant.SmartHomeHub.Reason.KEYBOARD)
         finishRevisionOnLeave()
@@ -14868,6 +14891,13 @@ open class WMKeyboardService : InputMethodService() {
         // Before the owner is destroyed: super.onDestroy runs a full input
         // teardown, and onFinishInputView pauses the owner on the way out.
         super.onDestroy()
+        // The link to a paired computer is this service's to hold; the hub
+        // outlives it only for as long as a settings screen still wants it.
+        // Let go of after that teardown, whose [syncKdeConnect] takes the hold again.
+        KdeConnectHub.release(KdeConnectHub.Reason.PANEL)
+        KdeConnectHub.release(KdeConnectHub.Reason.KEYBOARD)
+        KdeConnectHub.release(KdeConnectHub.Reason.FIELD)
+        KdeConnectHub.release(KdeConnectHub.Reason.SERVICE)
         lifecycleOwner.onDestroy()
     }
 
@@ -15049,12 +15079,20 @@ open class WMKeyboardService : InputMethodService() {
             // background apps are alive and not from the free memory, so it
             // comes on a phone with gigabytes to spare as well. It asks for a
             // wider margin and no more.
-            val wanted = voiceModelKeepMs() > idleWaitMs() && voiceModelLoaded()
+            // Nor do they go during a dictation for another app, which is using
+            // one: it would only be loaded again as the phrase ends.
+            val dictating = com.wasimaster.wmkeyboard.ime.sysvoice.AppDictation.anyUnderWay
+            val wanted = !dictating && voiceModelKeepMs() > idleWaitMs() && voiceModelLoaded()
             val memory = if (wanted) memoryInfo() else null
             val margin = if (level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE) VOICE_KEEP_LAST_TRIM_MARGIN else 1
-            val keepVoice = wanted && (memory == null || !shortOfMemory(memory, margin))
+            val keepVoice = dictating || (wanted && (memory == null || !shortOfMemory(memory, margin)))
+            // The browser's pages wait for the idle release at the two levels a
+            // hidden keyboard is told, as they do there: a form half filled in
+            // is lost with its page. Not on a low-memory device.
+            val keepBrowser = runningShort && deviceLoad.deviceClass != DeviceClass.LOW
             val free = memory?.let { ", ${it.availMem shr 20} MB free, short at ${it.threshold shr 20} MB" }.orEmpty()
-            releaseHeavyEngines(onScreen = keyboardVisible, keepVoice = keepVoice, reason = "memory trim, level $level$free")
+            val reason = "memory trim, level $level$free"
+            releaseHeavyEngines(onScreen = keyboardVisible, keepVoice = keepVoice, keepBrowser = keepBrowser, reason = reason)
             if (!keyboardVisible) {
                 serviceScope.launch(Dispatchers.Default) { com.wasimaster.wmkeyboard.core.engine.NativeEngine.releasePages() }
             }
@@ -15196,6 +15234,10 @@ open class WMKeyboardService : InputMethodService() {
                 if (!reading.isReading) com.wasimaster.wmkeyboard.core.voice.speech.MmsSpeech.release()
             }
         }
+        // zenz, Japanese neural conversion's own model: at least 6 MB of cache
+        // plus a 21 MB file. Not on screen, where the next kana would open it
+        // straight back; the converter stays plugged in and does that itself.
+        if (!onScreen && zenzConverter != null) serviceScope.launch(Dispatchers.IO) { ZenzConverter.close() }
         if (!onScreen) releaseWhatOnlyTheBoardNeeds()
         if (!onScreen) BackgroundBitmapCache.evictAll()
         // The decoders' working memory for the next stroke and keystroke:
@@ -19985,7 +20027,7 @@ open class WMKeyboardService : InputMethodService() {
                 consumeShift()
                 return@launch
             }
-            val readings = withContext(Dispatchers.Default) { glidePhrase(segments, keys, keyWidthPx, chosen) }
+            val readings = onGlideLane { glidePhrase(segments, keys, keyWidthPx, chosen) }
             for ((index, segment) in segments.withIndex()) {
                 val last = index == segments.lastIndex
                 val reading = readings[index]
@@ -20031,7 +20073,7 @@ open class WMKeyboardService : InputMethodService() {
         if (!gestures.seed(head, null, keys, keyWidthPx)) return false
         gestures.addSwipe(segment, keys, keyWidthPx)
         val tokens = gestures.snapshot()
-        val read = withContext(Dispatchers.Default) {
+        val read = onGlideLane {
             duetReading(tokens, null, keys, keyWidthPx).words.firstOrNull()
                 ?: duetPrefix(tokens, keys, keyWidthPx)
         } ?: gestures.literal()
@@ -23663,6 +23705,13 @@ open class WMKeyboardService : InputMethodService() {
         }
     }
 
+    /** [ensureKhiproGlide] for the Khipro layout on screen, if there is one and a swipe over it is read. */
+    private fun refreshKhiproGlide() {
+        val state = _uiState.value
+        val composer = state.composer as? KhiproComposer ?: return
+        if (readsSwipes(state)) ensureKhiproGlide(composer === KhiproComposer.DARK)
+    }
+
     /**
      * Makes the Khipro grid glidable (#541): the Khipro spellings of every word
      * of the Bangla list the engine holds (bundled, downloaded and imported),
@@ -23746,28 +23795,62 @@ open class WMKeyboardService : InputMethodService() {
             val index = RomanizedIndex.deterministic(main ?: PackedTrie.EMPTY, personal, KhiproRomanizer.KEYS) {
                 Khipro.convert(it, variant)
             }
-            romanizedGlides = romanizedGlides + ((if (dark) KHIPRO_DARK_GLIDE else KHIPRO_GLIDE) to index)
-            glideSourcesEpoch.update { it + 1 }
+            putRomanizedGlide(if (dark) KHIPRO_DARK_GLIDE else KHIPRO_GLIDE, index)
         }
     }
 
     /**
+     * Hands over spellings built after the engine started and asks the glide
+     * question again. The first of their name can come long after the coverage
+     * was measured without them, once swiping is switched on, and that answer
+     * must not stand for them on a phone too busy to be asked again.
+     */
+    private fun putRomanizedGlide(name: String, index: RomanizedIndex) {
+        if (name !in romanizedGlides) glideWordsVersion.incrementAndGet()
+        romanizedGlides = romanizedGlides + (name to index)
+        glideSourcesEpoch.update { it + 1 }
+    }
+
+    /**
      * The spellings a swipe over the Pinyin board decodes into (#580), built
-     * from the pinyin table once it is loaded and again whenever it changes.
-     * Off the main thread: it walks every row of the table.
+     * from the pinyin table once it is loaded and again whenever it changes,
+     * and kept in a file beside the pack ([glideSpellings]). Off the main
+     * thread: a build walks every row of the table.
      */
     private fun ensurePinyinGlide() {
         val table = CjkDictionaries.pinyin
         if (table.isEmpty || pinyinGlideTable === table || pinyinGlideJob?.isActive == true) return
         pinyinGlideJob = serviceScope.launch {
             val trie = withContext(Dispatchers.Default) {
-                PackedTrie.of(PinyinGlide.spellings(table, PinyinSyllables.valid))
+                val syllables = PinyinSyllables.valid
+                glideSpellings("pinyin", table, syllables.size) {
+                    // Without the syllables there are no initials: good until [rebuildPinyinGlide], not to keep.
+                    GlideSpellingsFile.Built(PackedTrie.of(PinyinGlide.spellings(table, syllables)), whole = syllables.isNotEmpty())
+                }
             }
             pinyinGlideTable = table
-            romanizedGlides = romanizedGlides +
-                (PINYIN_GLIDE to RomanizedIndex.deterministic(trie, PackedTrie.EMPTY, PINYIN_GLIDE_KEYS) { it })
-            glideSourcesEpoch.update { it + 1 }
+            putRomanizedGlide(PINYIN_GLIDE, RomanizedIndex.deterministic(trie, PackedTrie.EMPTY, PINYIN_GLIDE_KEYS) { it })
         }
+    }
+
+    /**
+     * The spellings a swipe reads [table] by: the file beside [packId]'s pack
+     * when they were made from this very table and [parts] of whatever else
+     * they are made of, else built and kept there. Only built, and held in
+     * memory, where there is no pack (imported lists alone) or the table has
+     * been replaced since.
+     */
+    private fun glideSpellings(
+        packId: String,
+        table: ConversionDictionary,
+        parts: Int,
+        build: () -> GlideSpellingsFile.Built,
+    ): WordSource {
+        val token = glidedTables[packId]?.takeIf { it.first === table }?.second
+        val pack = CjkDictStore.downloadedFileFor(filesDir, packId)
+        if (token == null || pack == null) return build().trie
+        val signature = "${BuildConfig.VERSION_CODE}:$token:${table.size}:${table.totalFreq}:$parts"
+        return GlideSpellingsFile.load(File(pack.parentFile, GLIDE_SPELLINGS_FILE), signature, build)
     }
 
     /**
@@ -23919,25 +24002,26 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * The spellings a swipe over a kana board decodes into (#958), built from
-     * the Japanese table once it is loaded and again whenever it changes. Off
-     * the main thread: it walks every row of the table, a million of them.
+     * the Japanese table once it is loaded and again whenever it changes, and
+     * kept in a file beside the pack ([glideSpellings]). Off the main thread:
+     * a build walks every row of the table, a million of them.
      */
     private fun ensureKanaGlide() {
         val table = CjkDictionaries.japanese
         if (table.isEmpty || kanaGlideTable === table || kanaGlideJob?.isActive == true) return
         kanaGlideJob = serviceScope.launch {
             val trie = withContext(Dispatchers.Default) {
-                // How often each reading is written (bundled, 320 KB); without
-                // it the table's own scores weigh the readings.
-                val counts = runCatching {
-                    assets.open("dictionaries/ja_glide_counts.tsv").bufferedReader().useLines(KanaGlide::readCounts)
-                }.getOrDefault(emptyMap())
-                PackedTrie.of(KanaGlide.spellings(table, counts))
+                glideSpellings("ja_kana", table, parts = 0) {
+                    // How often each reading is written (bundled, 320 KB); without
+                    // it the table's own scores weigh the readings.
+                    val counts = runCatching {
+                        assets.open("dictionaries/ja_glide_counts.tsv").bufferedReader().useLines(KanaGlide::readCounts)
+                    }.getOrDefault(emptyMap())
+                    GlideSpellingsFile.Built(PackedTrie.of(KanaGlide.spellings(table, counts)), whole = counts.isNotEmpty())
+                }
             }
             kanaGlideTable = table
-            romanizedGlides = romanizedGlides +
-                (KANA_GLIDE to RomanizedIndex.deterministic(trie, PackedTrie.EMPTY, KanaGlide.KEYS, KanaGlide::reading))
-            glideSourcesEpoch.update { it + 1 }
+            putRomanizedGlide(KANA_GLIDE, RomanizedIndex.deterministic(trie, PackedTrie.EMPTY, KanaGlide.KEYS, KanaGlide::reading))
         }
     }
 
@@ -32383,25 +32467,49 @@ open class WMKeyboardService : InputMethodService() {
      * downloaded list everywhere else, but only once a list has something to
      * convert with: with nothing imported it would leave the language unable to
      * type a single character, which is not what anyone switching it on meant.
+     *
+     * The merged table is kept beside the pack and mapped from there at the
+     * next start, as the pack's own is ([ConversionDictionary.plus]).
      */
     private fun conversionTable(packId: String, langId: String): ConversionDictionary {
-        val pack = CjkDictStore.downloadedFileFor(filesDir, packId)
+        val packFile = CjkDictStore.downloadedFileFor(filesDir, packId)
+        packFile?.let { CjkDictStore.dropUnfinished(it, Process.myPid()) }
+        val pack = packFile
             ?.let { file -> runCatching { ConversionDictionary.open(file) }.getOrNull() }
             ?: ConversionDictionary.EMPTY
         val reading = ConversionWordLists.readingFor(langId)
         // Direct boot: the imported lists are behind the user's credential.
         if (reading == null || !userUnlocked) return pack
-        val scale = ConversionWordLists.Scale.of(pack)
-        val rows = CustomDictionaries.lists(filesDir, langId).flatMap { list ->
-            runCatching { list.bufferedReader().useLines { ConversionWordLists.rows(it, reading, scale) } }
-                .getOrDefault(emptyList())
+        val merged = packFile?.let(CjkDictStore::mergedFile)
+        val lists = CustomDictionaries.lists(filesDir, langId)
+        if (lists.isEmpty()) {
+            merged?.delete()
+            return pack
         }
-        if (rows.isEmpty()) return pack
         // The option itself, and not [shippedDictionaryEnabled]: that asks
         // after word tries, which these lists are not built into. The rows
-        // above are what loaded of them.
+        // below are what loaded of them.
         val onlyMine = langId in _uiState.value.settings.suggestionStrip.importedOnlyLangs
-        return (if (onlyMine) ConversionDictionary.EMPTY else pack).plus(rows)
+        val cache = packFile?.takeUnless { onlyMine || pack.isEmpty }?.let {
+            ConversionDictionary.Cache(CjkDictStore.mergedFile(it), ConversionWordLists.mergeStamp(it, lists))
+        }
+        if (cache != null) runCatching { ConversionDictionary.openCached(cache) }.getOrNull()?.let { return it }
+        val scale = ConversionWordLists.Scale.of(pack)
+        // A list that could not be read this time is read again at the next start, so nothing is kept without it.
+        var allRead = true
+        val rows = lists.flatMap { list ->
+            runCatching { list.bufferedReader().useLines { ConversionWordLists.rows(it, reading, scale) } }
+                .onFailure { allRead = false }
+                .getOrDefault(emptyList())
+        }
+        val table = when {
+            rows.isEmpty() -> pack
+            onlyMine -> ConversionDictionary.EMPTY.plus(rows)
+            else -> pack.plus(rows, cache.takeIf { allRead })
+        }
+        // One kept for other lists is of no use to a table that has none now.
+        if (table === pack || cache == null) merged?.delete()
+        return table
     }
 
     /**
@@ -32435,12 +32543,15 @@ open class WMKeyboardService : InputMethodService() {
     private suspend fun loadCjkConversionTables() {
         withContext(Dispatchers.Default) {
             val token = cjkTablesToken()
+            // What [stale] last worked out: the token of the table being loaded.
+            var tableToken = 0
             // Per table: a Chinese list imported has no business re-reading the
             // million-row Japanese pack.
             fun stale(packId: String, langId: String?): Boolean {
                 val file = CjkDictStore.downloadedFileFor(filesDir, packId)
                 var t = file?.let { it.length().toInt() * 31 + it.lastModified().toInt() } ?: 0
                 if (langId != null) t = t * 31 + conversionListsToken(langId)
+                tableToken = t
                 return loadedCjkTables.put(packId, t) != t
             }
             // Issue #691: a pack on disk that came out empty failed to parse,
@@ -32460,7 +32571,7 @@ open class WMKeyboardService : InputMethodService() {
             // until the pack changed.
             loadBundledCjkTables(enabledComposerTypes(_uiState.value))
             if (stale("pinyin", "zh")) {
-                CjkDictionaries.pinyin = conversionTable("pinyin", "zh")
+                CjkDictionaries.pinyin = conversionTable("pinyin", "zh").also { glidedTables["pinyin"] = it to tableToken }
                 retryIfEmpty("pinyin", CjkDictionaries.pinyin.isEmpty)
                 // A new table is new swipe spellings (#580); the gate rebuilds them.
                 glideSourcesEpoch.update { it + 1 }
@@ -32474,7 +32585,7 @@ open class WMKeyboardService : InputMethodService() {
                 retryIfEmpty("pinyin_ngrams", CjkDictionaries.pinyinNgrams.isEmpty)
             }
             if (stale("ja_kana", "ja")) {
-                CjkDictionaries.japanese = conversionTable("ja_kana", "ja")
+                CjkDictionaries.japanese = conversionTable("ja_kana", "ja").also { glidedTables["ja_kana"] = it to tableToken }
                 CjkDictionaries.japaneseUser = japaneseUserWords()
                 retryIfEmpty("ja_kana", CjkDictionaries.japanese.isEmpty)
                 // New kana swipe spellings too (#958).
@@ -43176,8 +43287,10 @@ open class WMKeyboardService : InputMethodService() {
         phrase: Boolean = false,
         /** A frame of a stroke still being drawn, which may decode under a smaller budget. */
         preview: Boolean = false,
+        /** A [preview] whose word can be typed as it stands; see [SuggestionEngine.glide]. */
+        mayType: Boolean = false,
     ): GlideReading = trace(ImeTrace.GLIDE_DECODE) {
-        val reading = decodeStroke(points, keys, keyWidthPx, guessAhead, openHead, openTail, phrase, preview)
+        val reading = decodeStroke(points, keys, keyWidthPx, guessAhead, openHead, openTail, phrase, preview, mayType)
         val pinned = pinnedReading(reading, points, keys, keyWidthPx)
         // A phrase picks its words from everything read, in the decoder's own
         // order, and puts them in the strip's order afterwards.
@@ -43378,6 +43491,8 @@ open class WMKeyboardService : InputMethodService() {
         phrase: Boolean = false,
         /** A frame of a stroke still being drawn; only the lift pays the full budget. */
         preview: Boolean = false,
+        /** A [preview] whose word can be typed as it stands; see [SuggestionEngine.glide]. */
+        mayType: Boolean = false,
     ): GlideReading {
         val engine = suggestionEngine ?: return GlideReading.NONE
         engine.externalGlide = glideEngineNow()
@@ -43423,6 +43538,7 @@ open class WMKeyboardService : InputMethodService() {
             openTail = openTail,
             phrase = phrase,
             preview = preview,
+            mayType = mayType,
         )
 
         // Under LEARNED_ONLY the learned words are the whole search; under
@@ -43570,7 +43686,7 @@ open class WMKeyboardService : InputMethodService() {
         stroke: GlideStroke,
         rejected: String,
         slots: Int,
-    ): List<String> = withContext(Dispatchers.Default) {
+    ): List<String> = onGlideLane {
         engine.externalGlide = glideEngineNow()
         // A stroke begun with a picked letter (#1519) is searched for words
         // that begin with it, and with its other picks in them.
@@ -44086,6 +44202,8 @@ open class WMKeyboardService : InputMethodService() {
         /** The scheme and keys a Double Pinyin stroke is read by: another
          * scheme, its edited text or another layout is another question. */
         val doublePinyin: DoublePinyinSwipes.Plan?,
+        /** Whether strokes are read at all ([readsSwipes]): what they are read by is only built then. */
+        val swipes: Boolean,
         val alphabet: Set<Int>,
         /** Telex or VNI, whose strokes mean more letters than [alphabet] holds ([strokeKeys]). */
         val marksLetters: Boolean,
@@ -44104,12 +44222,13 @@ open class WMKeyboardService : InputMethodService() {
         /** Double Pinyin is off, so pinyin is typed in full. */
         val fullPinyin: Boolean,
         val doublePinyin: DoublePinyinSwipes.Plan?,
+        val swipes: Boolean,
     ) {
         /** The boards and the composer by identity: a new one of either is worth a look, and its keys are many. */
         fun sameAs(other: GlideInputs): Boolean =
             layouts === other.layouts && composer === other.composer && languageId == other.languageId &&
                 apostropheIsLetter == other.apostropheIsLetter && vietnamese == other.vietnamese &&
-                fullPinyin == other.fullPinyin && doublePinyin == other.doublePinyin
+                fullPinyin == other.fullPinyin && doublePinyin == other.doublePinyin && swipes == other.swipes
     }
 
     private fun glideInputs(state: KeyboardUiState) = GlideInputs(
@@ -44120,7 +44239,16 @@ open class WMKeyboardService : InputMethodService() {
         layouts = state.layouts,
         fullPinyin = state.settings.cjk.pinyinDoublePinyin == DoublePinyinScheme.OFF,
         doublePinyin = doublePinyinPlan(state),
+        swipes = readsSwipes(state),
     )
+
+    /**
+     * Whether a stroke can be read as a swipe on some board: the setting, or
+     * the typing test, whose own switch decides there ([glideAllowed]) and is
+     * offered only once the swipes are ready.
+     */
+    private fun readsSwipes(state: KeyboardUiState): Boolean =
+        state.settings.gestureTyping || state.panel == PanelMode.TYPING_TEST
 
     /**
      * Points the engine at the language of a typing test dealt in another one
@@ -44175,6 +44303,7 @@ open class WMKeyboardService : InputMethodService() {
                                 state.layouts.letterAlphabet.count { it in KANA_GLIDE_RANGE } >= KANA_GLIDE_MIN_KEYS
                         },
                     doublePinyin = state.doublePinyin,
+                    swipes = state.swipes,
                     alphabet = state.layouts.letterAlphabet + state.composer.glideKeys +
                         // The glide grid puts the apostrophe on the `'` key for
                         // these (see KeyboardScreen), so their words count as
@@ -44193,12 +44322,14 @@ open class WMKeyboardService : InputMethodService() {
                     // With the engine, and before its words are measured, so
                     // an answer never stands for words that came after it.
                     val wordsVersion = glideWordsVersion.get()
-                    if (gate.phonetic == KHIPRO_GLIDE || gate.phonetic == KHIPRO_DARK_GLIDE) {
-                        ensureKhiproGlide(dark = gate.phonetic == KHIPRO_DARK_GLIDE)
+                    if (gate.swipes) {
+                        when (gate.phonetic) {
+                            KHIPRO_GLIDE, KHIPRO_DARK_GLIDE -> ensureKhiproGlide(dark = gate.phonetic == KHIPRO_DARK_GLIDE)
+                            PINYIN_GLIDE -> ensurePinyinGlide()
+                            KANA_GLIDE -> ensureKanaGlide()
+                        }
+                        gate.doublePinyin?.let(::ensureDoublePinyinSwipes)
                     }
-                    if (gate.phonetic == PINYIN_GLIDE) ensurePinyinGlide()
-                    if (gate.phonetic == KANA_GLIDE) ensureKanaGlide()
-                    gate.doublePinyin?.let(::ensureDoublePinyinSwipes)
                     // Double Pinyin's is only here to be measured: its swipes
                     // are read by [doublePinyinGlide], not by the engine.
                     val romanization = gate.phonetic?.let { name ->
@@ -44213,10 +44344,12 @@ open class WMKeyboardService : InputMethodService() {
                     // word lists, and a second language's could answer it: a
                     // slide would be a swipe that nothing can read. The build
                     // asks again when it is done.
-                    val allowed = if (gate.phonetic == DOUBLE_PINYIN_GLIDE) {
-                        !romanization.isEmpty
-                    } else {
-                        gate.phonetic != null || !gate.converts
+                    val allowed = when (gate.phonetic) {
+                        DOUBLE_PINYIN_GLIDE -> !romanization.isEmpty
+                        // The same while full pinyin's are still to be built.
+                        // With no table there are none to wait for.
+                        PINYIN_GLIDE -> PINYIN_GLIDE in romanizedGlides || CjkDictionaries.pinyin.isEmpty
+                        else -> gate.phonetic != null || !gate.converts
                     }
                     // The keyboard opening on a struggling phone re-asks the same
                     // question for the same language and keys; the answer it
@@ -44429,7 +44562,7 @@ open class WMKeyboardService : InputMethodService() {
                     // composing text does between gestures, instead of
                     // holding on to a reading from before (#678).
                     val tokens = request.tokens ?: continue
-                    val prefix = withContext(Dispatchers.Default) {
+                    val prefix = onGlideLane {
                         duetPrefix(tokens, request.keys, request.keyWidthPx)
                     } ?: continue
                     if (request.generation != gestureGeneration.get()) continue
@@ -44987,7 +45120,7 @@ open class WMKeyboardService : InputMethodService() {
         _uiState.update { it.copy(suggestions = emptyList(), emojiSuggestions = emptyList(), octopus = emptyMap()) }
         val generation = duetGeneration
         duetJob = serviceScope.launch {
-            val tail = withContext(Dispatchers.Default) { loneSwipeWord(removed.points, keys, keyWidthPx) }
+            val tail = onGlideLane { loneSwipeWord(removed.points, keys, keyWidthPx) }
             if (generation != duetGeneration || composing.toString() != typed) return@launch
             if (tail.isNullOrEmpty()) {
                 refreshSuggestions()
@@ -45549,7 +45682,7 @@ open class WMKeyboardService : InputMethodService() {
         preview: Boolean = false,
     ): DuetShown? {
         val reading = if (lone != null) {
-            glideDecode(lone, keys, keyWidthPx, guessAhead = false, preview = preview)
+            glideDecode(lone, keys, keyWidthPx, guessAhead = false, preview = preview, mayType = true)
         } else {
             duetReading(tokens, null, keys, keyWidthPx, preview = preview)
         }
@@ -45645,10 +45778,10 @@ open class WMKeyboardService : InputMethodService() {
         if (!strokeLive) clearGlidePreview()
         duetJob = serviceScope.launch {
             val remembered = if (undo) duetReadings.lastOrNull { it.first == tokens }?.second else null
-            val shown = remembered ?: withContext(Dispatchers.Default) {
+            val shown = remembered ?: onGlideLane {
                 readDuet(tokens, lone, keys, keyWidthPx, literal, preview = !commit)
             }
-            val split = withContext(Dispatchers.Default) {
+            val split = onGlideLane {
                 when {
                     offerBack != null -> loneSwipeWord(offerBack.points, keys, keyWidthPx)?.let { tail ->
                         DuetSplit("↪ $tail", null, tail, offerBack, keys, keyWidthPx)
@@ -45676,7 +45809,7 @@ open class WMKeyboardService : InputMethodService() {
             // a word alone, is two words (#1291): "I" and "play", not "upset".
             val merged = shown?.takeIf { it.complete }?.word
             val headAlone = typedHead != null && lastSwipe != null && merged != null &&
-                withContext(Dispatchers.Default) {
+                onGlideLane {
                     typedHeadStandsAlone(typedHead, merged, ::isKnownWord) &&
                         !loneSwipeWord(lastSwipe.points, keys, keyWidthPx).isNullOrEmpty()
                 }
@@ -46092,7 +46225,7 @@ open class WMKeyboardService : InputMethodService() {
             // The letters the stroke marks ride the same hop as its decode
             // (#1291): a one-word decode more, and only when the reading is
             // weak enough for them to be offered at all.
-            val (reading, drawnLetters) = withContext(Dispatchers.Default) {
+            val (reading, drawnLetters) = onGlideLane {
                 val read = glideDecode(points, keys, keyWidthPx)
                 read to lettersForWeakReading(read, points, keys, keyWidthPx, state)
             }
@@ -46819,7 +46952,7 @@ open class WMKeyboardService : InputMethodService() {
             var spentNoSpace = false
             phraseChip = null
             glidePhraseRunnerUp = null
-            val readings = withContext(Dispatchers.Default) { glidePhrase(segments, keys, keyWidthPx, chosen) }
+            val readings = onGlideLane { glidePhrase(segments, keys, keyWidthPx, chosen) }
             val runnerUp = glidePhraseRunnerUp
             // The words as typed, one a segment, for the runner-up chip below;
             // a segment that typed none, or a snippet, leaves the phrase unofferable.
@@ -56256,7 +56389,7 @@ open class WMKeyboardService : InputMethodService() {
         if (verdict is GlideVerdict.Cancel) return
         val chosen = (verdict as? GlideVerdict.Word)?.word
         gestureJob = serviceScope.launch {
-            val readings = withContext(Dispatchers.Default) { glidePhrase(segments, keys, keyWidthPx, chosen) }
+            val readings = onGlideLane { glidePhrase(segments, keys, keyWidthPx, chosen) }
             for (index in segments.indices) {
                 val candidates = readings[index].words
                 val picked = chosen?.takeIf { index == segments.lastIndex }
@@ -79431,6 +79564,15 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     companion object {
+        /**
+         * The tables swipe spellings are made from, by pack id, each with the
+         * token it was built at, so that [glideSpellings] never keeps one table's
+         * spellings as another's. The process's, as the tables in
+         * [CjkDictionaries] are: a new service finds those loaded, and without
+         * their tokens it would walk the whole table again.
+         */
+        private val glidedTables = ConcurrentHashMap<String, Pair<ConversionDictionary, Int>>()
+
         /** Field variations whose text the jot pill's attach never reads. */
         private val NOTE_SECRET_VARIATIONS = setOf(
             InputType.TYPE_TEXT_VARIATION_PASSWORD,
@@ -80044,6 +80186,9 @@ open class WMKeyboardService : InputMethodService() {
 
         /** What one suggestion pass should take; see [typingLane]. */
         private const val SUGGESTION_TARGET_MS = 30L
+
+        /** One for the preview and one for the lift; see [glideLane]. */
+        private const val GLIDE_LANE_THREADS = 2
 
         /** What one glide decode should take; see [glideLane]. */
         private const val GLIDE_TARGET_MS = 40L
@@ -81046,6 +81191,9 @@ private const val PINYIN_GLIDE = "zh_pinyin"
 
 /** The gate's name for Double Pinyin, whose codes are in [DoublePinyinSwipes] and not in [romanizedGlides]. */
 private const val DOUBLE_PINYIN_GLIDE = "zh_double_pinyin"
+
+/** The swipe spellings made from a conversion pack, beside it so that deleting the pack takes them too. */
+private const val GLIDE_SPELLINGS_FILE = "glide.wmdict"
 
 /** Every key a Pinyin reading can pass through. */
 private const val PINYIN_GLIDE_KEYS = "abcdefghijklmnopqrstuvwxyz"

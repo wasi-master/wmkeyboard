@@ -48,11 +48,12 @@ class GlideCarriedPickTest {
         WMKeyboardService::class.java.getDeclaredField(name).also { it.isAccessible = true }.get(service)
 
     /**
-     * Runs [block] with every thread of [Dispatchers.Default] taken. That is
-     * where a lift's stroke is read, so none handed over in [block] is read
-     * until it is done.
+     * Runs [block] with every thread that could read a stroke taken: the glide
+     * lane is made to look full ([withGlideLaneFull]), which sends a lift's
+     * reading to [Dispatchers.Default], and every thread of that is held. So
+     * none handed over in [block] is read until it is done.
      */
-    private fun beforeAnyRead(block: () -> Unit) {
+    private fun beforeAnyRead(service: WMKeyboardService, block: () -> Unit) {
         val taken = CountDownLatch(READING_THREADS)
         val over = CountDownLatch(1)
         repeat(READING_THREADS) {
@@ -63,7 +64,7 @@ class GlideCarriedPickTest {
         }
         try {
             assertTrue("a reading thread never came free", taken.await(WAIT_SECONDS, TimeUnit.SECONDS))
-            block()
+            withGlideLaneFull(service, block)
         } finally {
             over.countDown()
         }
@@ -82,7 +83,7 @@ class GlideCarriedPickTest {
     fun `a pick keeps its space when the next word starts and ends before it is read`() {
         val (service, editor, _) = glideKeyboard()
 
-        beforeAnyRead {
+        beforeAnyRead(service) {
             service.pick("hello")
             // The next word is being drawn, and then is over, with the pick unread.
             service.onGesturePreview(straightStroke(row = 1), glideKeyGrid(), GLIDE_KEY_WIDTH)
@@ -113,7 +114,7 @@ class GlideCarriedPickTest {
     fun `several picks in one touch come out in order`() {
         val (service, editor, _) = glideKeyboard()
 
-        beforeAnyRead {
+        beforeAnyRead(service) {
             service.pick("one")
             service.pick("two")
             service.pick("three")
@@ -130,7 +131,7 @@ class GlideCarriedPickTest {
     fun `an ordinary swipe behind the held ones does not cancel them`() {
         val (service, editor, _) = glideKeyboard()
 
-        beforeAnyRead {
+        beforeAnyRead(service) {
             service.pick("one")
             service.lift(GlideVerdict.Word("two"))
             // Another touch altogether, before any of it is typed.
@@ -146,7 +147,7 @@ class GlideCarriedPickTest {
     fun `cancelling the next word leaves the picked one`() {
         val (service, editor, _) = glideKeyboard()
 
-        beforeAnyRead {
+        beforeAnyRead(service) {
             service.pick("hello")
             service.lift(GlideVerdict.Cancel)
             assertTrue("the pick was already typed", editor.commits.isEmpty())
@@ -160,7 +161,7 @@ class GlideCarriedPickTest {
     fun `a next word nothing reads adds nothing`() {
         val (service, editor, _) = glideKeyboard()
 
-        beforeAnyRead {
+        beforeAnyRead(service) {
             service.pick("hello")
             service.lift(GlideVerdict.Leader(carried = true))
         }
@@ -173,7 +174,7 @@ class GlideCarriedPickTest {
     fun `a pick at the end of a chained stroke holds what follows too`() {
         val (service, editor, _) = glideKeyboard()
 
-        beforeAnyRead {
+        beforeAnyRead(service) {
             service.onGestureWords(
                 listOf(straightStroke(), straightStroke(row = 1)),
                 glideKeyGrid(),
@@ -204,7 +205,7 @@ class GlideCarriedPickTest {
             ),
         )
 
-        beforeAnyRead {
+        beforeAnyRead(service) {
             service.pick("hello")
             service.lift(GlideVerdict.Word("world"))
         }
@@ -217,7 +218,7 @@ class GlideCarriedPickTest {
     fun `only the first word takes the shift the board was holding`() {
         val (service, editor, _) = glideKeyboard(glideReadyState(shiftState = ShiftState.ON))
 
-        beforeAnyRead {
+        beforeAnyRead(service) {
             service.pick("hello")
             service.lift(GlideVerdict.Word("world"))
             assertTrue("the pick was already typed", editor.commits.isEmpty())
@@ -231,7 +232,7 @@ class GlideCarriedPickTest {
     fun `a field that closes takes the pick and the lifts behind it`() {
         val (service, editor, _) = glideKeyboard()
 
-        beforeAnyRead {
+        beforeAnyRead(service) {
             service.pick("hello")
             service.lift(GlideVerdict.Word("world"))
             // What opening another field does to a glide still being read.

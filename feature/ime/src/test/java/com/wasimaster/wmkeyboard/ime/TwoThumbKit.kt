@@ -148,9 +148,11 @@ internal object TwoThumbKit {
      * `withContext` returns at once, with nothing posted, when its block is
      * done before the caller gets to suspend. With no dictionary planted there
      * is next to nothing to decode, so on a busy machine the reading could be
-     * in the field before [swipe] returned. Every thread of
-     * [Dispatchers.Default] is held until it has, so the caller has suspended
-     * by then, and what it gets back goes through the looper.
+     * in the field before [swipe] returned. The glide lane is made to look
+     * full ([withGlideLaneFull]), which sends the reading to
+     * [Dispatchers.Default], and every thread of that is held until [swipe]
+     * has returned. So the caller has suspended by then, and what it gets
+     * back goes through the looper.
      */
     fun swipeInFlight(service: WMKeyboardService) {
         val threads = Runtime.getRuntime().availableProcessors().coerceAtLeast(2)
@@ -165,7 +167,7 @@ internal object TwoThumbKit {
                 }
             }
             check(held.await(HOLD_WAIT_S, TimeUnit.SECONDS)) { "the decode threads could not be held" }
-            swipe(service)
+            withGlideLaneFull(service) { swipe(service) }
         } finally {
             release.countDown()
         }
