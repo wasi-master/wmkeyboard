@@ -154,7 +154,8 @@ ggml_backend_t g_opencl = nullptr;
  * Starts ggml's GPU backend (OpenCL or Vulkan) and lists the GPU devices it
  * accepted, one description a line ("QUALCOMM Adreno(TM) 740", "Mali-G57"),
  * as UTF-8; empty when it found none. A first line "started" says the OpenCL
- * backend is up (g_opencl); Kotlin opens no model on an Adreno without it.
+ * backend is up (g_opencl); Kotlin opens no model on an Adreno without it. A
+ * line "split" before the names says this library has nativeOpenSplit.
  * [cacheDir] keeps the kernels the OpenCL driver compiles, which takes
  * seconds on first use, for the next process; the Vulkan build ships its shaders compiled and ignores it.
  */
@@ -181,6 +182,7 @@ JNI_FN(nativeGpuInit)(JNIEnv* env, jclass, jstring cacheDir) {
         out += desc ? desc : ggml_backend_dev_name(dev);
         out += '\n';
     }
+    if (!out.empty()) out.insert(0, "split\n");
     if (g_opencl) out.insert(0, "started\n");
     return bytes(env, out);
 }
@@ -193,23 +195,18 @@ JNI_FN(nativeOnGpu)(JNIEnv*, jclass, jlong handle) {
 }
 #endif
 
-#ifdef WM_GPU
-extern "C" JNIEXPORT jlong JNICALL
-JNI_FN(nativeOpen)(JNIEnv* env, jclass, jstring path, jboolean useGpu) {
-#else
-extern "C" JNIEXPORT jlong JNICALL
-JNI_FN(nativeOpen)(JNIEnv* env, jclass, jstring path) {
-#endif
+// decoder_on_cpu is ours (patches/decoder-on-cpu.patch): with use_gpu, only
+// the encoder runs on the GPU. A CPU build passes false for both.
+static jlong openModel(JNIEnv* env, jstring path, bool use_gpu, bool decoder_on_cpu) {
     whisper_log_set(quiet, nullptr);
     const char* p = env->GetStringUTFChars(path, nullptr);
     if (!p) return 0;
     whisper_context_params params = whisper_context_default_params();
+    params.use_gpu = use_gpu;
+    params.decoder_on_cpu = decoder_on_cpu;
 #ifdef WM_GPU
-    params.use_gpu = useGpu == JNI_TRUE;
     g_gpu_taken = false;
     if (params.use_gpu) whisper_log_set(watchBackend, nullptr);
-#else
-    params.use_gpu = false;
 #endif
     whisper_context* ctx = whisper_init_from_file_with_params(p, params);
     env->ReleaseStringUTFChars(path, p);
@@ -224,6 +221,24 @@ JNI_FN(nativeOpen)(JNIEnv* env, jclass, jstring path) {
 #endif
     return reinterpret_cast<jlong>(s);
 }
+
+#ifdef WM_GPU
+extern "C" JNIEXPORT jlong JNICALL
+JNI_FN(nativeOpen)(JNIEnv* env, jclass, jstring path, jboolean useGpu) {
+    return openModel(env, path, useGpu == JNI_TRUE, false);
+}
+
+/** Opens a model with its encoder on the GPU and its decoder on the CPU. */
+extern "C" JNIEXPORT jlong JNICALL
+JNI_FN(nativeOpenSplit)(JNIEnv* env, jclass, jstring path) {
+    return openModel(env, path, true, true);
+}
+#else
+extern "C" JNIEXPORT jlong JNICALL
+JNI_FN(nativeOpen)(JNIEnv* env, jclass, jstring path) {
+    return openModel(env, path, false, false);
+}
+#endif
 
 extern "C" JNIEXPORT void JNICALL
 JNI_FN(nativeClose)(JNIEnv*, jclass, jlong handle) {

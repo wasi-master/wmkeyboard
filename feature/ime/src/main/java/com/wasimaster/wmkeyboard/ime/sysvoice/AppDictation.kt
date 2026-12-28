@@ -463,7 +463,7 @@ class AppDictation(
                     if (voice.model.ggml) {
                         WhisperCpp.warm(
                             WhisperStore.modelFile(filesDir, voice.model),
-                            WhisperCppPlan.wantsGpu(voice.model, settings.whisper.compute),
+                            WhisperCppPlan.placeFor(voice.model, settings.whisper.compute),
                         )
                     } else {
                         WhisperEngine.warm(
@@ -626,7 +626,7 @@ class AppDictation(
                 translate,
                 WhisperCppPlan.prompt(model, biasWords(VoiceBias.RECOGNIZER_LIMIT)),
                 WhisperCppPlan.beamSize(model),
-                WhisperCppPlan.wantsGpu(model, settings.whisper.compute),
+                WhisperCppPlan.placeFor(model, settings.whisper.compute),
                 suppressSymbols = settings.voiceBar.suppressSymbols,
                 cores = settings.whisper.cpuCores,
             ) ?: return ""

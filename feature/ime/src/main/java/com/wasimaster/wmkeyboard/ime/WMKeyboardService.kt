@@ -50866,7 +50866,7 @@ open class WMKeyboardService : InputMethodService() {
             translate,
             WhisperCppPlan.prompt(model, words),
             WhisperCppPlan.beamSize(model),
-            WhisperCppPlan.wantsGpu(model, _uiState.value.settings.whisper.compute),
+            WhisperCppPlan.placeFor(model, _uiState.value.settings.whisper.compute),
             suppressSymbols = _uiState.value.settings.voiceBar.suppressSymbols,
             cores = _uiState.value.settings.whisper.cpuCores,
         ) ?: return null
@@ -51164,7 +51164,7 @@ open class WMKeyboardService : InputMethodService() {
                     runCatching {
                         WhisperCpp.warm(
                             WhisperStore.modelFile(filesDir, model.model),
-                            WhisperCppPlan.wantsGpu(model.model, _uiState.value.settings.whisper.compute),
+                            WhisperCppPlan.placeFor(model.model, _uiState.value.settings.whisper.compute),
                         )
                     }
                 } else {

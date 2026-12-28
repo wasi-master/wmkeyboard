@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * One model is open at a time, and kept open between clips, since loading it
  * takes as long as a short phrase does to say. It is open on the CPU builds,
- * or on the OpenCL one ([WhisperCppGpu]) when the caller asks for the GPU and
+ * or on a GPU one ([WhisperCppGpu]) when the caller asks for the GPU and
  * the phone has one that build runs on; a GPU that cannot open the model, or
  * fails on a clip, hands it to the CPU builds and is not asked again.
  */
@@ -50,8 +50,11 @@ object WhisperCpp {
     @Volatile private var handle = 0L
     private var openPath: String? = null
 
-    /** [handle] is the OpenCL library's, not a CPU build's. */
-    @Volatile private var openGpu = false
+    /** Where the model behind [handle] runs. */
+    @Volatile private var openPlace = WhisperCompute.Place.CPU
+
+    /** [handle] is the GPU library's, not a CPU build's. */
+    private val openGpu: Boolean get() = openPlace != WhisperCompute.Place.CPU
 
     private val library = GatedLibrary({ FeatureModules.speech }, ::load)
 
@@ -95,16 +98,16 @@ object WhisperCpp {
     @Volatile private var fastCpu = false
 
     /**
-     * Opens [modelFile] if it is not the model already open, on the GPU when
-     * [gpu] asks for it and the phone can. Called while the phrase is still
-     * being said, so the first clip does not wait for it; on the GPU's first
+     * Opens [modelFile] if it is not the model already open, on the GPU, whole
+     * or in part, when [place] asks for it and the phone can. Called while the
+     * phrase is still being said, so the first clip does not wait for it; on the GPU's first
      * use that includes the driver compiling its kernels, which takes seconds.
      * Blocking; call off the main thread. Throws [WhisperException].
      */
-    fun warm(modelFile: File, gpu: Boolean = false) {
+    fun warm(modelFile: File, place: WhisperCompute.Place = WhisperCompute.Place.CPU) {
         lock.lock()
         try {
-            openLocked(modelFile, gpu)
+            openLocked(modelFile, place)
         } finally {
             lock.unlock()
         }
@@ -119,7 +122,7 @@ object WhisperCpp {
      * @param translate English out, whatever language comes in.
      * @param prompt words to steer spelling and vocabulary towards, or null.
      * @param beamSize 1 decodes greedily; more keeps that many hypotheses.
-     * @param gpu run it on the GPU where the phone can ([WhisperCppPlan.wantsGpu]).
+     * @param place run it there where the phone can ([WhisperCppPlan.placeFor]), else on the CPU.
      * @param suppressSymbols keep the decoder off symbol tokens
      *   ([WhisperSymbolTokens]), for "Suppress symbols".
      * @param cores the "CPU cores" setting ([WhisperCppPlan.threads]).
@@ -132,7 +135,7 @@ object WhisperCpp {
         translate: Boolean,
         prompt: String?,
         beamSize: Int,
-        gpu: Boolean = false,
+        place: WhisperCompute.Place = WhisperCompute.Place.CPU,
         suppressSymbols: Boolean = false,
         cores: Int = WhisperCppPlan.CORES_AUTO,
     ): Result? {
@@ -142,7 +145,7 @@ object WhisperCpp {
         try {
             val locked = SystemClock.elapsedRealtime()
             val codes = languages.toTypedArray()
-            var h = openLocked(modelFile, gpu)
+            var h = openLocked(modelFile, place)
             suppress(h, suppressSymbols)
             val opened = SystemClock.elapsedRealtime()
             // Where a slow phrase went (a mail of 2026-12-17: about a minute on
@@ -156,15 +159,16 @@ object WhisperCpp {
             )
             if (openGpu) {
                 try {
-                    val bytes = WhisperCppGpu.attempt(WhisperCppGpu.modelKey(modelFile)) {
+                    val split = openPlace == WhisperCompute.Place.GPU_CPU
+                    val bytes = WhisperCppGpu.attempt(WhisperCppGpu.modelKey(modelFile, split)) {
                         WhisperCppGpu.transcribe(h, pcm, codes, translate, prompt, beamSize, threads)
                     }
-                    timing("the GPU")
+                    timing(if (split) "the GPU, decoder on the CPU" else "the GPU")
                     return bytes?.let(::result)
                 } catch (_: IllegalStateException) {
                     // The GPU failed on this clip and is not asked again for
                     // this model: the CPU builds take it, and the next ones.
-                    h = openLocked(modelFile, gpu)
+                    h = openLocked(modelFile, place)
                     suppress(h, suppressSymbols)
                 }
             }
@@ -252,7 +256,7 @@ object WhisperCpp {
         }
     }
 
-    private fun openLocked(modelFile: File, gpu: Boolean): Long {
+    private fun openLocked(modelFile: File, place: WhisperCompute.Place): Long {
         if (!available) {
             // Play, before the split is here: the same error the LiteRT
             // graphs give while their interpreter is on its way.
@@ -260,17 +264,20 @@ object WhisperCpp {
             error("whisper.cpp is not available in this build")
         }
         val path = modelFile.canonicalPath
-        val key = if (gpu) WhisperCppGpu.modelKey(modelFile) else ""
-        val onGpu = gpu && WhisperCppGpu.ready(key)
-        if (handle != 0L && openPath == path && openGpu == onGpu) return handle
+        val gpu = place != WhisperCompute.Place.CPU
+        val split = place == WhisperCompute.Place.GPU_CPU
+        val key = if (gpu) WhisperCppGpu.modelKey(modelFile, split) else ""
+        val onGpu = gpu && WhisperCppGpu.ready(key, split)
+        val wanted = if (onGpu) place else WhisperCompute.Place.CPU
+        if (handle != 0L && openPath == path && openPlace == wanted) return handle
         closeLocked()
         if (onGpu) {
             // Null when the driver or the memory said no on the way in: a
             // model too big for what the GPU may take comes back as no handle,
             // and one whose backend would not start comes back on the CPU.
-            val h = runCatching { WhisperCppGpu.attempt(key) { WhisperCppGpu.open(path, true) } }.getOrDefault(0L)
+            val h = runCatching { WhisperCppGpu.attempt(key) { WhisperCppGpu.open(path, split) } }.getOrDefault(0L)
             if (h != 0L && WhisperCppGpu.onGpu(h)) {
-                setOpen(h, path, gpu = true)
+                setOpen(h, path, wanted)
                 return h
             }
             if (h != 0L) WhisperCppGpu.close(h)
@@ -278,14 +285,14 @@ object WhisperCpp {
         }
         val h = nativeOpen(path)
         if (h == 0L) throw WhisperException(R.string.core_voice_whisper_model_load_error)
-        setOpen(h, path, gpu = false)
+        setOpen(h, path, WhisperCompute.Place.CPU)
         return h
     }
 
-    private fun setOpen(h: Long, path: String, gpu: Boolean) = synchronized(handleLock) {
+    private fun setOpen(h: Long, path: String, place: WhisperCompute.Place) = synchronized(handleLock) {
         handle = h
         openPath = path
-        openGpu = gpu
+        openPlace = place
     }
 
     private fun closeLocked() = synchronized(handleLock) {
@@ -297,7 +304,7 @@ object WhisperCpp {
         if (h != 0L) {
             if (openGpu) WhisperCppGpu.close(h) else nativeClose(h)
         }
-        openGpu = false
+        openPlace = WhisperCompute.Place.CPU
     }
 
     @JvmStatic private external fun nativeOpen(path: String): Long

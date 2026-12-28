@@ -3188,14 +3188,15 @@ something only some of them do. Unmarked means Gboard or SwiftKey has it too.
     - Buffer full auto-transcribes — continuous mode then starts the next clip
     - No live partials — the whole clip is transcribed after you stop; the panel says "tap when you're done"
     - Keystrokes during transcription never cost a recording — the audio is already in the recorder, not the editor
-  - Compute: Automatic | CPU | GPU `RARE` — `whisper_compute` on the engine's screen, for the whisper.cpp models only; Automatic runs Base and larger on an Adreno GPU, Tiny and 5-bit models on the CPU
+  - Compute: Automatic | CPU | GPU | GPU + CPU `RARE` — `whisper_compute` on the engine's screen, for the whisper.cpp models only; Automatic runs Base and larger as GPU + CPU on an Adreno, Tiny and 5-bit models on the CPU
+    - GPU + CPU (Adreno only) — encoder on the GPU, decoder on the CPU, through a small patch to whisper.cpp (`native/whispercpp-jni/patches`); ggml's OpenCL has no GET_ROWS for quantized types, so a decoder on the GPU copies the 70 MB word table back each step. Galaxy S26 Ultra, 11 s clip, beam 5: 2.3 s against 4.7 s CPU and 5.8 s GPU. A library without it runs the model on the CPU
     - 5-bit (Q5_0, Q5_1) stays off the Adreno — ggml's OpenCL backend declines those products from 512 rows up and Whisper's encoder always has 1500, so the CPU would do them with weights copied back per clip; told by the file name in the catalog, by the header's ftype for an added model
     - Adreno only — `libwmwhispercpp_opencl.so` (arm64, ARMv8.2) with ggml's OpenCL backend, Qualcomm's own; Mali, Xclipse and PowerVR stay on the CPU. Vulkan rejected: ~29 MB of shaders, no ggml tuning for Mali
     - Loads beside the CPU build — its own JNI class (WhisperCppGpu), so Compute changes and a fallback need no restart; links the vendor libOpenCL.so (`uses-native-library`, not required)
-    - Fallback to CPU — no device, a refused model (out of GPU memory) or a failed clip goes to the CPU builds at once; a native crash is caught by an attempt file and the next process remembers it; verdicts keyed to the build fingerprint and install time, cleared by choosing GPU
+    - Fallback to CPU — no device, a refused model (out of GPU memory) or a failed clip goes to the CPU builds at once; a native crash is caught by an attempt file and the next process remembers it; verdicts keyed to the build fingerprint and install time, cleared by choosing GPU or GPU + CPU
     - Kernels cached in codeCacheDir — the driver's first compile takes seconds, later processes load the binaries
-    - Measured on an M2 (Vulkan via MoltenVK, encoder per 30 s window): Tiny 94 ms, Base 199 ms, Small 620 ms; Metal 57/96/318; words identical to the CPU, one comma apart on Base greedy. Not measured on a phone
-  - CPU cores `RARE` — `whisper_cpu_cores` under Compute: Automatic (up to 4), 2, 4, 6 or 8 threads for the whisper.cpp models on the CPU
+    - Measured on an M2 (Vulkan via MoltenVK, encoder per 30 s window): Tiny 94 ms, Base 199 ms, Small 620 ms; Metal 57/96/318; words identical to the CPU, one comma apart on Base greedy
+  - CPU cores `RARE` — `whisper_cpu_cores` under Compute: Automatic (up to 4), 2, 4, 6 or 8 threads for the whisper.cpp models on the CPU, and for the decoder with GPU + CPU
   - Speech translation to English `RARE` — where the graph was actually trained for it — 9 of the 10 multilingual models
     - Turbo excluded on purpose — it carries the translate signature but was trained for transcription only, so running it returns confident nonsense
   - Whisper downloads `uncommon` — two files per model into one directory, both required

@@ -29,15 +29,37 @@ Khronos's OpenCL headers and ICD loader, at the pinned commits unless
 of them. A full rebuild is five configurations and takes several minutes
 each. `WMKB_WHISPER_GPU=0` skips the OpenCL one.
 
+The **whisper.cpp OpenCL build** workflow on GitHub
+(`.github/workflows/whisper-opencl.yml`, run by hand) builds the OpenCL
+library alone and uploads it with its SHA-256. The same on a computer:
+
+```sh
+ANDROID_NDK=/path/to/ndk-r29 WMKB_ABIS=arm64-v8a WMKB_WHISPER_CPU=0 \
+  WMKB_WHISPER_VULKAN=0 native/whispercpp-jni/build.sh
+```
+
+Committing the new `libwmwhispercpp_opencl.so` is all a rebuild takes. Its
+hash is written down nowhere: the build pins the committed file, and
+`natives.yml` uploads it when the commit reaches `main`.
+
 ## Provenance
 
 whisper.cpp `v1.9.5`, commit `d1be6fde11ac6e0407606b4e42fe72d34add8037`,
-unmodified, built with the CPU backend (no OpenMP), and for the OpenCL
+with one patch (below), built with the CPU backend (no OpenMP), and for the OpenCL
 variant ggml's OpenCL backend beside it. whisper.cpp and ggml are MIT;
 `LICENSE` is upstream's. The OpenCL variant compiles against Khronos's
 OpenCL-Headers and links against its OpenCL-ICD-Loader (both Apache-2.0,
 `v2026.05.29`, the same pins as `native/llamacpp-jni/pin.sh`); neither ships,
 the phone's own `libOpenCL.so` answers at run time.
+
+`patches/decoder-on-cpu.patch`, by Alexei (MIT, like the code it changes),
+adds `whisper_context_params.decoder_on_cpu`, off by default: with it the
+encoder runs on the GPU and the decoder, its weights and its caches stay on
+the CPU. `build.sh` applies it to a copy of the pinned commit, so changes
+made in a `WHISPER_SRC` checkout without a commit are not built, and stops
+with an error when it does not apply. Make the patch again when whisper.cpp
+is bumped; its header says what to look at. Only the GPU builds turn the
+option on, so the CPU libraries need no rebuild for it.
 
 The models are not bundled. The keyboard downloads them on request from the
 `ggerganov/whisper.cpp` Hugging Face repo at revision
@@ -51,6 +73,7 @@ weights are OpenAI's Whisper (MIT), quantized by the whisper.cpp project.
 |---|---|---|
 | arm64-v8a | `libwmwhispercpp.so` | ARMv8.0, every 64-bit phone |
 | arm64-v8a | `libwmwhispercpp_v82.so` | ARMv8.2 with dot product and fp16 |
+| arm64-v8a | `libwmwhispercpp_i8mm.so` | ARMv8.2 as above, plus i8mm; built and shipped, but `WhisperCpp` does not load it |
 | armeabi-v7a | `libwmwhispercpp.so` | ARMv7 with NEON |
 | arm64-v8a | `libwmwhispercpp_opencl.so` | ARMv8.2 as above, plus ggml's OpenCL backend for Adreno |
 
@@ -89,6 +112,36 @@ backend itself and holds it, and says so with a first line `started`.
 which is what a `libwmwhispercpp_opencl.so` built before this change gives:
 rebuild it to turn the GPU back on.
 
+### Encoder on the GPU, decoder on the CPU
+
+ggml's OpenCL backend has no `GET_ROWS` for quantized types. With the whole
+model on the GPU, each decoder step therefore copies the token embedding
+table back to the CPU: about 70 MB a step in the q8_0 model Alexei measured,
+1.93 GB over an 11 s clip. `nativeOpenSplit` opens the model with
+`decoder_on_cpu` instead. Alexei's numbers, one phone (Galaxy S26 Ultra,
+Adreno 840), 11 s of speech, beam 5, 4 threads:
+
+| CPU | GPU | GPU + CPU |
+|---|---|---|
+| 4.7 s | 5.8 s | 2.3 s |
+
+The text was the same in all three. Automatic uses the split on an Adreno.
+A library without `nativeOpenSplit` does not send the line `split` from
+`nativeGpuInit`, and `WhisperCppGpu` then sends a split model to the CPU
+builds.
+
+### 5-bit models
+
+The same backend declines a Q5_0 or Q5_1 product when its other side has 512
+rows or more (`type_has_gemm` in `ggml-opencl.cpp`), and Whisper's encoder
+always has 1500. ggml runs those on the CPU, with the weights copied out of
+the GPU's buffers on each clip, so neither GPU nor the split helps a 5-bit
+model there and Automatic leaves it to the CPU (`WhisperModel.fiveBit`).
+Read from the source at this pin, not measured. Q8_0 runs on the GPU. Look
+again when whisper.cpp is bumped.
+
+### When the GPU fails
+
 What a GPU failure looks like, and what catches it:
 
 - No device, or the backend will not start: whisper.cpp falls back to its CPU
@@ -104,7 +157,7 @@ What a GPU failure looks like, and what catches it:
   `noBackupFilesDir/whispercpp-gpu-attempt` first and removes it after; the
   next process finds it and remembers the failure. Verdicts are keyed to
   `Build.FINGERPRINT` and the install time, so a system or app update tries
-  again, as does choosing GPU on the screen.
+  again, as does choosing GPU or GPU + CPU on the screen.
 
 `nativeGpuInit` sets `GGML_OPENCL_KERNEL_CACHE_DIR` to
 `codeCacheDir/whispercpp-opencl`, so the driver compiles the kernels once
@@ -170,11 +223,14 @@ several seconds.
 - `nativeAbort(handle)`: stops the running transcription at its next step.
 
 The OpenCL build binds the same functions to `WhisperCppGpu`, with
-`nativeOpen(path, useGpu)` in place of `nativeOpen(path)`, and two more:
+`nativeOpen(path, useGpu)` in place of `nativeOpen(path)`, and three more:
 
+- `nativeOpenSplit(path) -> Long`: as `nativeOpen`, with the encoder on the
+  GPU and the decoder on the CPU. Only there when `nativeGpuInit` says `split`.
 - `nativeGpuInit(cacheDir) -> ByteArray`: starts the OpenCL backend and lists
   the GPU devices it accepted, one description a line; empty for none. The
-  first line is `started` once the OpenCL backend is up and held.
+  first line is `started` once the OpenCL backend is up and held; a line
+  `split` before the names says the library has `nativeOpenSplit`.
 - `nativeOnGpu(handle) -> Boolean`: whether the model went to the GPU.
 
 Text crosses as UTF-8 bytes, never `NewStringUTF`: Whisper's byte-level tokens

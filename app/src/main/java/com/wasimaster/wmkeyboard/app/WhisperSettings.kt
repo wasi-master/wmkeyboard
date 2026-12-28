@@ -84,6 +84,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoMode
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Handshake
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Memory
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Speed
 import com.wasimaster.wmkeyboard.core.ui.ScrollRail
@@ -474,10 +475,16 @@ private fun WhisperComputeGroup(repository: SettingsRepository, settings: LiveSe
             ChoiceSetting(
                 title = R.string.models_whisper_compute_title,
                 subtitle = subtitle,
-                options = listOf(
+                options = listOfNotNull(
                     WhisperCompute.AUTO to stringResource(R.string.models_whisper_compute_auto),
                     WhisperCompute.CPU to stringResource(R.string.models_whisper_compute_cpu),
                     WhisperCompute.GPU to stringResource(R.string.models_whisper_compute_gpu),
+                    // For Adreno GPUs alone, and wherever it was already picked.
+                    if (WhisperCppGpu.adreno || selected == WhisperCompute.GPU_CPU) {
+                        WhisperCompute.GPU_CPU to stringResource(R.string.models_whisper_compute_gpu_cpu)
+                    } else {
+                        null
+                    },
                 ),
                 selected = selected,
                 info = stringResource(R.string.models_whisper_compute_info),
@@ -487,17 +494,18 @@ private fun WhisperComputeGroup(repository: SettingsRepository, settings: LiveSe
                         icon = when (choice) {
                             WhisperCompute.CPU -> Icons.Outlined.Memory
                             WhisperCompute.GPU -> Icons.Outlined.Speed
+                            WhisperCompute.GPU_CPU -> Icons.Outlined.Handshake
                             else -> Icons.Outlined.AutoMode
                         },
                     )
                 },
             ) { choice ->
-                if (choice == WhisperCompute.GPU) {
+                if (choice == WhisperCompute.GPU || choice == WhisperCompute.GPU_CPU) {
                     WhisperCppGpu.forgetFailures()
-                    // A Mali, Xclipse or PowerVR phone's Vulkan build is a
-                    // download of its own: started now, not at the first clip.
-                    WhisperCppGpu.prepare()
                 }
+                // A Mali, Xclipse or PowerVR phone's Vulkan build is a
+                // download of its own: started now, not at the first clip.
+                if (choice == WhisperCompute.GPU) WhisperCppGpu.prepare()
                 scope.launch { repository.setWhisperCompute(choice) }
             }
         }

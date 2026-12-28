@@ -8600,11 +8600,11 @@ data class WhisperSettings(
     /** Force Whisper to translate speech to English instead of transcribing verbatim. */
     val translate: Boolean = false,
     /**
-     * Where the GGML (whisper.cpp) models run: [WhisperCompute.AUTO] (the GPU
-     * for Base and larger where the phone has an Adreno GPU, except for 5-bit
-     * models, else the CPU),
-     * [WhisperCompute.CPU] or [WhisperCompute.GPU]. A GPU that fails hands
-     * the clip to the CPU. LiteRT graphs always run on the CPU.
+     * Where the GGML (whisper.cpp) models run: [WhisperCompute.AUTO] (GPU and
+     * CPU together for Base and larger where the phone has an Adreno GPU,
+     * except for 5-bit models, else the CPU), [WhisperCompute.CPU],
+     * [WhisperCompute.GPU] or [WhisperCompute.GPU_CPU], the encoder on the GPU
+     * and the decoder on the CPU. A GPU that fails hands the clip to the CPU. LiteRT graphs always run on the CPU.
      */
     val compute: String = WhisperCompute.AUTO,
     /**

@@ -157,7 +157,9 @@ class WhisperStoreTest {
         assertTrue(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.CPU, adreno = true, gpuUsable = true))
         assertTrue(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.AUTO, adreno = false, gpuUsable = true))
         assertTrue(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.GPU, adreno = false, gpuUsable = false))
+        assertTrue(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.GPU_CPU, adreno = false, gpuUsable = true))
         assertFalse(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.AUTO, adreno = true, gpuUsable = true))
+        assertFalse(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.GPU_CPU, adreno = true, gpuUsable = true))
         assertFalse(WhisperCppPlan.bigModelsOnCpu(WhisperCompute.GPU, adreno = false, gpuUsable = true))
     }
 

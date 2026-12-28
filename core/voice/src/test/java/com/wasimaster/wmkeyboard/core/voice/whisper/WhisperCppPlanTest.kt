@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.core.voice.whisper
 
+import com.wasimaster.wmkeyboard.core.voice.whisper.WhisperCompute.Place
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -32,25 +33,35 @@ class WhisperCppPlanTest {
         assertEquals(1, WhisperCppPlan.beamSize(model(WhisperSize.LARGE)))
     }
 
+    private fun place(model: WhisperModel, compute: String, adreno: Boolean = true) =
+        WhisperCppPlan.placeFor(model, compute, adreno)
+
     @Test
-    fun `auto asks for the GPU from Base up, the explicit choices always win`() {
-        assertEquals(false, WhisperCppPlan.wantsGpu(model(WhisperSize.TINY), WhisperCompute.AUTO, adreno = true))
-        assertEquals(true, WhisperCppPlan.wantsGpu(model(WhisperSize.BASE), WhisperCompute.AUTO, adreno = true))
-        assertEquals(true, WhisperCppPlan.wantsGpu(model(WhisperSize.TURBO), WhisperCompute.AUTO, adreno = true))
-        assertEquals(true, WhisperCppPlan.wantsGpu(model(WhisperSize.TINY), WhisperCompute.GPU, adreno = true))
-        assertEquals(false, WhisperCppPlan.wantsGpu(model(WhisperSize.LARGE), WhisperCompute.CPU, adreno = true))
-        // Other GPUs (the Vulkan build) only when GPU is picked, never on Auto.
-        assertEquals(false, WhisperCppPlan.wantsGpu(model(WhisperSize.BASE), WhisperCompute.AUTO, adreno = false))
-        assertEquals(true, WhisperCppPlan.wantsGpu(model(WhisperSize.BASE), WhisperCompute.GPU, adreno = false))
+    fun `auto splits models from Base up on an Adreno, the explicit choices always win`() {
+        assertEquals(Place.CPU, place(model(WhisperSize.TINY), WhisperCompute.AUTO))
+        assertEquals(Place.GPU_CPU, place(model(WhisperSize.BASE), WhisperCompute.AUTO))
+        assertEquals(Place.GPU_CPU, place(model(WhisperSize.TURBO), WhisperCompute.AUTO))
+        assertEquals(Place.GPU, place(model(WhisperSize.TINY), WhisperCompute.GPU))
+        assertEquals(Place.GPU_CPU, place(model(WhisperSize.TINY), WhisperCompute.GPU_CPU))
+        assertEquals(Place.CPU, place(model(WhisperSize.LARGE), WhisperCompute.CPU))
         // An unknown stored value reads as Auto.
-        assertEquals(true, WhisperCppPlan.wantsGpu(model(WhisperSize.SMALL), "npu", adreno = true))
+        assertEquals(Place.GPU_CPU, place(model(WhisperSize.SMALL), "npu"))
+    }
+
+    @Test
+    fun `other GPUs run a model only when GPU is picked`() {
+        assertEquals(Place.CPU, place(model(WhisperSize.BASE), WhisperCompute.AUTO, adreno = false))
+        assertEquals(Place.GPU, place(model(WhisperSize.BASE), WhisperCompute.GPU, adreno = false))
+        // GPU + CPU, brought over from a Snapdragon phone, reads as Auto.
+        assertEquals(Place.CPU, place(model(WhisperSize.BASE), WhisperCompute.GPU_CPU, adreno = false))
     }
 
     @Test
     fun `auto keeps 5-bit models off an Adreno, which hands their encoder back`() {
         val turbo = model(WhisperSize.TURBO).copy(fiveBit = true)
-        assertEquals(false, WhisperCppPlan.wantsGpu(turbo, WhisperCompute.AUTO, adreno = true))
-        assertEquals(true, WhisperCppPlan.wantsGpu(turbo, WhisperCompute.GPU, adreno = true))
+        assertEquals(Place.CPU, place(turbo, WhisperCompute.AUTO))
+        assertEquals(Place.GPU, place(turbo, WhisperCompute.GPU))
+        assertEquals(Place.GPU_CPU, place(turbo, WhisperCompute.GPU_CPU))
     }
 
     @Test

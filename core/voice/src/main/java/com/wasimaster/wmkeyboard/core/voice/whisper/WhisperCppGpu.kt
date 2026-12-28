@@ -11,7 +11,7 @@ import com.wasimaster.wmkeyboard.core.util.PhoneGpu
 import java.io.File
 
 /**
- * whisper.cpp on the GPU, for Compute = GPU or Auto: ggml's OpenCL backend on
+ * whisper.cpp on the GPU, for Compute = GPU, GPU + CPU or Auto: ggml's OpenCL backend on
  * an Adreno phone (`libwmwhispercpp_opencl.so`, in the speech gate), its
  * Vulkan backend on other GPUs with a Vulkan 1.2 driver, Mali, Xclipse and
  * PowerVR (`libwmwhispercpp_vulkan.so`, its own `whispervulkan` gate, fetched
@@ -32,7 +32,8 @@ import java.io.File
  * writes what it is trying to [ATTEMPT_FILE]; the next process finds it there,
  * counts it as failed, and from then on that phone and install (and that model,
  * for a model's failure) dictates on the CPU. An app or system update forgets
- * the verdicts, and so does choosing GPU again on the engine's screen.
+ * the verdicts, and so does choosing GPU or GPU + CPU again on the engine's
+ * screen.
  */
 object WhisperCppGpu {
 
@@ -50,6 +51,13 @@ object WhisperCppGpu {
      * took the process down, and the keyboard with it.
      */
     private const val STARTED = "started"
+
+    /**
+     * The line [nativeGpuInit] puts in front when the library has
+     * [nativeOpenSplit]. One built before it has no such function, and calling
+     * it would throw, so without the line a split model goes to the CPU builds.
+     */
+    private const val SPLIT = "split"
 
     /** The verdict key of the library and driver as such, model aside. */
     private const val LIBRARY_KEY = "library"
@@ -139,6 +147,9 @@ object WhisperCppGpu {
 
     @Volatile private var devices: List<String>? = null
 
+    /** The library can keep the decoder on the CPU ([SPLIT]); known once [devices] is. */
+    @Volatile private var canSplit = false
+
     /** Why the GPU is or is not used, for the engine's screen. */
     enum class Support {
         /** Ready, or not tried yet on a phone that should manage. */
@@ -182,12 +193,13 @@ object WhisperCppGpu {
 
     /**
      * Whether a model at [modelKey] may be opened on the GPU now: the phone
-     * can, nothing failed, the library loads and the driver offers a device.
+     * can, nothing failed, the library loads, the driver offers a device, and
+     * for [split] the library knows how to keep the decoder on the CPU.
      * The first call starts OpenCL or Vulkan, inside an attempt. A Vulkan
      * build not fetched yet is asked for, and this clip runs on the CPU.
      * Under WhisperCpp's lock.
      */
-    internal fun ready(modelKey: String): Boolean {
+    internal fun ready(modelKey: String, split: Boolean): Boolean {
         if (!possible || !loadState() || isFailed(LIBRARY_KEY) || isFailed(modelKey)) return false
         if (!gate.installed) {
             gate.requestInstall()
@@ -203,16 +215,22 @@ object WhisperCppGpu {
             }
             // An OpenCL library built before it started the backend crashes on
             // the first model, so an Adreno phone that has one stays on the CPU.
-            val list = if (PhoneGpu.adreno && STARTED !in lines) emptyList() else lines - STARTED
+            val list = if (PhoneGpu.adreno && STARTED !in lines) emptyList() else lines - STARTED - SPLIT
+            canSplit = SPLIT in lines
             devices = list
             list
         }
         if (found.isEmpty()) fail(LIBRARY_KEY)
-        return found.isNotEmpty()
+        return found.isNotEmpty() && (canSplit || !split)
     }
 
-    /** The verdict key for a model file: it, its size and when it was written. */
-    internal fun modelKey(file: File): String = "${file.path}|${file.length()}|${file.lastModified()}"
+    /**
+     * The verdict key for a model file: it, its size and when it was written.
+     * A [split] model has its own: a GPU that has no room for the whole of
+     * Turbo can still have it for the encoder.
+     */
+    internal fun modelKey(file: File, split: Boolean): String =
+        "${file.path}|${file.length()}|${file.lastModified()}${if (split) "|split" else ""}"
 
     /**
      * Runs [block] with [key] written down as the step under way, so a crash
@@ -259,7 +277,9 @@ object WhisperCppGpu {
 
     // Kotlin mangles internal names, and JNI binds by name: the natives stay
     // private, and WhisperCpp calls these.
-    internal fun open(path: String, useGpu: Boolean): Long = nativeOpen(path, useGpu)
+    // [split] only after [ready] said yes to it.
+    internal fun open(path: String, split: Boolean): Long =
+        if (split) nativeOpenSplit(path) else nativeOpen(path, true)
 
     internal fun onGpu(handle: Long): Boolean = nativeOnGpu(handle)
 
@@ -286,6 +306,8 @@ object WhisperCppGpu {
     @JvmStatic private external fun nativeGpuInit(cacheDir: String?): ByteArray
 
     @JvmStatic private external fun nativeOpen(path: String, useGpu: Boolean): Long
+
+    @JvmStatic private external fun nativeOpenSplit(path: String): Long
 
     @JvmStatic private external fun nativeOnGpu(handle: Long): Boolean
 

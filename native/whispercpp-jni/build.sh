@@ -69,6 +69,26 @@ fi
 got=$(git -C "$SRC" rev-parse HEAD)
 [ "$got" = "$WHISPER_COMMIT" ] || { echo "whisper.cpp is at $got, expected $WHISPER_COMMIT" >&2; exit 1; }
 
+# Our changes to whisper.cpp (patches/, each with its origin at the top) go
+# onto a copy, so a WHISPER_SRC checkout is left as it was. The copy has no
+# .git: ggml would otherwise put "-dirty" in its version. The ceiling keeps
+# git from finding a repository above it, where `git apply` skips every file
+# without a word. A patch that no longer applies stops the build.
+patched() {
+    env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE GIT_CEILING_DIRECTORIES="$WORK" \
+        git -C "$WORK/whisper-patched" -c core.autocrlf=false apply --whitespace=nowarn "$@"
+}
+mkdir -p "$WORK/whisper-patched"
+git -C "$SRC" archive "$WHISPER_COMMIT" | tar x -C "$WORK/whisper-patched"
+for patch in decoder-on-cpu; do
+    patched --check "$HERE/patches/$patch.patch" && patched "$HERE/patches/$patch.patch" || {
+        echo "patches/$patch.patch does not apply to whisper.cpp $WHISPER_TAG" >&2; exit 1; }
+done
+# What whispercpp_jni.cpp relies on; also catches an apply that did nothing.
+grep -q decoder_on_cpu "$WORK/whisper-patched/include/whisper.h" || {
+    echo "whisper.h has no decoder_on_cpu after the patches" >&2; exit 1; }
+SRC=$WORK/whisper-patched
+
 # dir, env override, tag, commit, GitHub repository
 khronos() {
     local dir=$1 src=$2 tag=$3 commit=$4 repo=$5
@@ -126,8 +146,9 @@ wanted() { case " ${WMKB_ABIS:-arm64-v8a armeabi-v7a} " in *" $1 "*) return 0 ;;
 # cores with dot-product and half-precision instructions (2018 on), which
 # quantized matrix maths runs several times faster on, and one adding the
 # int8 matrix-multiply instructions (i8mm, 2022 on) ggml's Q8_0 and Q4_0
-# products use when compiled in. WhisperCpp picks the newest every core can
-# run from /proc/cpuinfo at load. All carry KleidiAI, chosen at run time.
+# products use when compiled in. WhisperCpp loads the ARMv8.2 one where
+# /proc/cpuinfo says every core can run it, else the baseline; nothing loads
+# the i8mm one yet. All carry KleidiAI, chosen at run time.
 # WMKB_WHISPER_CPU=0 skips them, to rebuild only a GPU variant.
 if wanted arm64-v8a && [ "${WMKB_WHISPER_CPU:-1}" = 1 ]; then
     build arm64-v8a wmwhispercpp      -DGGML_CPU_ARM_ARCH=armv8-a "${KLEIDIAI[@]}"

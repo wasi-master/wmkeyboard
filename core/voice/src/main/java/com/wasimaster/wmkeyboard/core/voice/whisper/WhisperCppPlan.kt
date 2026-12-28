@@ -51,26 +51,34 @@ object WhisperCppPlan {
         if (cores <= CORES_AUTO) available.coerceIn(2, 4) else cores.coerceAtMost(available).coerceAtLeast(1)
 
     /**
-     * Whether [model] asks for the GPU under [compute] (a [WhisperCompute]
-     * value). Auto leaves Tiny on the CPU: its encoder takes a few hundred
-     * milliseconds on a phone's cores, about what starting the GPU costs.
-     * Auto also stays on the CPU unless the GPU is an [adreno]: the Vulkan
-     * build other GPUs take is a large download of its own, and on many Mali
-     * GPUs no faster than the cores, so only GPU itself asks for it. And
-     * Auto leaves a [WhisperModel.fiveBit] model on the CPU: an Adreno would
-     * hand most of its encoder back.
+     * Where [model] asks to run under [compute] (a [WhisperCompute] value).
+     * Auto splits a model between the GPU and the CPU, and leaves Tiny on the
+     * CPU: its encoder takes a few hundred milliseconds on a phone's cores,
+     * about what starting the GPU costs. Auto also stays on the CPU unless the
+     * GPU is an [adreno]: the Vulkan build other GPUs take is a large download
+     * of its own, and on many Mali GPUs no faster than the cores, so only GPU
+     * itself asks for it. And Auto leaves a [WhisperModel.fiveBit] model on
+     * the CPU: an Adreno would hand most of its encoder back.
+     * GPU + CPU is only for an [adreno]; a choice brought over from another
+     * phone reads as Auto elsewhere.
      * Whether the phone can is [WhisperCpp]'s question, not this one.
      */
-    fun wantsGpu(model: WhisperModel, compute: String, adreno: Boolean = PhoneGpu.adreno): Boolean = when (compute) {
-        WhisperCompute.GPU -> true
-        WhisperCompute.CPU -> false
-        else -> adreno && model.size != WhisperSize.TINY && !model.fiveBit
+    fun placeFor(
+        model: WhisperModel,
+        compute: String,
+        adreno: Boolean = PhoneGpu.adreno,
+    ): WhisperCompute.Place = when {
+        compute == WhisperCompute.GPU -> WhisperCompute.Place.GPU
+        compute == WhisperCompute.CPU || !adreno -> WhisperCompute.Place.CPU
+        compute == WhisperCompute.GPU_CPU -> WhisperCompute.Place.GPU_CPU
+        model.size == WhisperSize.TINY || model.fiveBit -> WhisperCompute.Place.CPU
+        else -> WhisperCompute.Place.GPU_CPU
     }
 
     /**
      * Whether Turbo, Medium and Large would run on the phone's cores under
-     * [compute], whatever their weights: CPU, Automatic on a GPU other than an
-     * [adreno] (which [wantsGpu] keeps on the CPU), or a GPU that cannot run
+     * [compute], whatever their weights: CPU, Automatic or GPU + CPU on a GPU other than an
+     * [adreno] (which [placeFor] keeps on the CPU), or a GPU that cannot run
      * whisper.cpp at all ([gpuUsable]). [WhisperStore.pickForLanguage] then
      * picks a smaller model by itself, as it does on an Adreno for a 5-bit one.
      */
