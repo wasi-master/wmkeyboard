@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -55,7 +55,8 @@ internal fun SnippetImageThumb(image: String, label: String, modifier: Modifier 
 
 @Composable
 private fun SnippetFileThumb(name: String, showName: Boolean, modifier: Modifier) {
-    val tint = LocalContentColor.current
+    // On its card the ink the card gives its text, on the strip the strip's own.
+    val tint = if (showName) MaterialTheme.colorScheme.onSurfaceVariant else LocalKbTheme.current.suggestionText
     Row(
         modifier,
         verticalAlignment = Alignment.CenterVertically,
