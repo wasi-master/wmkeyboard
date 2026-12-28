@@ -6767,7 +6767,8 @@ private fun ThemeEditorContent(
                 ) { v -> updateBoardEffect { it.copy(scale = (v * 10).roundToInt() / 10f) } }
             }
             // A splash already answers every press; there is nothing for typing to speed up.
-            if (boardEffectKindOrNull(boardEffect.kind)?.onPress != true) item {
+            val effectKind = boardEffectKindOrNull(boardEffect.kind)
+            if (effectKind?.onPress != true) item {
                 SliderRow(
                     R.string.theme_board_effect_reactive_title,
                     value = boardEffect.reactive,
@@ -6775,6 +6776,60 @@ private fun ThemeEditorContent(
                     display = { "%d%%".format((it * 100).roundToInt()) },
                     info = stringResource(R.string.theme_board_effect_reactive_body),
                 ) { v -> updateBoardEffect { it.copy(reactive = (v * 20).roundToInt() / 20f) } }
+            }
+            if (effectKind != null && effectKind.onPress) {
+                val pressedKind = effectKind
+                item {
+                    // Rainbow (empty colours) or the shared four-colour sets (#1930);
+                    // editing any slot below turns a set into the user's own colours.
+                    val palette = LightingPalette.matching(boardEffect.colors)
+                    val selected = when {
+                        boardEffect.colors.isEmpty() -> BOARD_EFFECT_PALETTE_RAINBOW
+                        palette != null -> LIGHTING_PALETTE_PREFIX + palette.name
+                        else -> LIGHTING_OWN_COLOURS
+                    }
+                    val keys = listOf(BOARD_EFFECT_PALETTE_RAINBOW) +
+                        LightingPalette.entries.map { LIGHTING_PALETTE_PREFIX + it.name } +
+                        listOfNotNull(LIGHTING_OWN_COLOURS.takeIf { selected == LIGHTING_OWN_COLOURS })
+                    ChoiceSetting(
+                        title = R.string.theme_board_effect_palette_title,
+                        info = stringResource(R.string.theme_board_effect_palette_body),
+                        options = keys.map { key -> key to stringResource(boardEffectPaletteKeyLabel(key)) },
+                        selected = selected,
+                        detail = { key ->
+                            ChoiceDetail(
+                                leading = {
+                                    BoardEffectPickerTile(
+                                        pressedKind,
+                                        boardEffectForPaletteKey(boardEffect, key),
+                                        swatchColors,
+                                        swatchesMove,
+                                    )
+                                },
+                            )
+                        },
+                    ) { key ->
+                        if (key != LIGHTING_OWN_COLOURS) updateBoardEffect { boardEffectForPaletteKey(it, key) }
+                    }
+                }
+            }
+            if (effectKind == BoardEffectKind.WATERCOLOR || effectKind == BoardEffectKind.WATERCOLOR_WAVE) {
+                item {
+                    ToggleSetting(
+                        title = R.string.theme_board_effect_keycap_wash_title,
+                        subtitle = null,
+                        checked = boardEffect.keycapWash,
+                        info = stringResource(R.string.theme_board_effect_keycap_wash_body),
+                    ) { on -> updateBoardEffect { it.copy(keycapWash = on) } }
+                }
+                if (boardEffect.keycapWash) item {
+                    SliderRow(
+                        R.string.theme_board_effect_keycap_wash_intensity_title,
+                        value = boardEffect.keycapWashIntensity,
+                        range = BOARD_EFFECT_INTENSITY_RANGE,
+                        display = { "%d%%".format((it * 100).roundToInt()) },
+                    ) { v -> updateBoardEffect { it.copy(keycapWashIntensity = (v * 20).roundToInt() / 20f) } }
+                }
             }
             // Two colours always; a third and a fourth once the one before is set.
             for (slot in 0 until MAX_BOARD_EFFECT_COLORS) {
@@ -10225,6 +10280,8 @@ private fun boardEffectLabel(value: BoardEffectKind): Int = when (value) {
     BoardEffectKind.SWOOSH -> R.string.theme_board_effect_kind_swoosh_label
     BoardEffectKind.SPECKS -> R.string.theme_board_effect_kind_specks_label
     BoardEffectKind.MELD -> R.string.theme_board_effect_kind_meld_label
+    BoardEffectKind.WATERCOLOR -> R.string.theme_board_effect_kind_watercolor_label
+    BoardEffectKind.WATERCOLOR_WAVE -> R.string.theme_board_effect_kind_watercolor_wave_label
 }
 @StringRes
 internal fun lightingPatternLabel(value: KeyLightingPattern): Int = when (value) {
@@ -10261,6 +10318,28 @@ private fun lightingColorModeLabel(value: KeyLightingColorMode): Int = when (val
 /** Colour choice keys (#1930): a [KeyLightingColorMode] name, a palette with this before its name, or the user's own. */
 private const val LIGHTING_PALETTE_PREFIX = "palette:"
 private const val LIGHTING_OWN_COLOURS = "own"
+private const val BOARD_EFFECT_PALETTE_RAINBOW = "rainbow"
+
+@StringRes
+private fun boardEffectPaletteKeyLabel(key: String): Int {
+    if (key == BOARD_EFFECT_PALETTE_RAINBOW) return R.string.theme_board_effect_palette_rainbow_label
+    if (key == LIGHTING_OWN_COLOURS) return R.string.theme_lighting_color_mode_own_label
+    val palette = key.removePrefix(LIGHTING_PALETTE_PREFIX).takeIf { key.startsWith(LIGHTING_PALETTE_PREFIX) }
+        ?.let { name -> LightingPalette.entries.firstOrNull { it.name == name } }
+    if (palette != null) return lightingPaletteLabel(palette)
+    return R.string.theme_board_effect_palette_rainbow_label
+}
+
+private fun boardEffectForPaletteKey(spec: BoardEffectSpec, key: String): BoardEffectSpec {
+    if (key == LIGHTING_OWN_COLOURS) return spec
+    if (key == BOARD_EFFECT_PALETTE_RAINBOW) return spec.copy(colors = emptyList())
+    if (key.startsWith(LIGHTING_PALETTE_PREFIX)) {
+        val name = key.removePrefix(LIGHTING_PALETTE_PREFIX)
+        val palette = LightingPalette.entries.firstOrNull { it.name == name } ?: return spec
+        return spec.copy(colors = palette.colors)
+    }
+    return spec
+}
 
 @StringRes
 private fun lightingColorKeyLabel(key: String): Int {

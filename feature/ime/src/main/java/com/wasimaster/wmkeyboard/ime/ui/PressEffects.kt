@@ -14,12 +14,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
@@ -28,6 +34,7 @@ import androidx.compose.ui.layout.positionInRoot
 import com.wasimaster.wmkeyboard.core.theme.BoardEffectKind
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
@@ -72,6 +79,18 @@ internal class PressKit(val effect: KbBoardEffect) {
     /** The same spots greyed down, for smoke. */
     val smokes: Array<Brush> = Array(colors.size) { softBrush(lerp(colors[it], Color.Gray, 0.55f)) }
 
+    /** Wide, velvety radial washes for overlapping watercolour clouds. */
+    val watercolors: Array<Brush> = Array(colors.size) { watercolorBrush(colors[it]) }
+
+    /** Feathered circular ring washes for watercolour waves, expanding cleanly from the pressed key. */
+    val watercolorWaves: Array<Brush> = Array(colors.size) { watercolorWaveBrush(colors[it]) }
+
+    /** Multi-hue circular washes clipped inside the pressed keycap behind its label. */
+    val keycapWashes: Array<Brush> = Array(colors.size) { i ->
+        val n = colors.size
+        keycapWashBrush(colors[i], colors[(i + 1) % n], colors[(i + 2) % n])
+    }
+
     /** The meld's shader and buffers, for that kind only. */
     val meld: MeldPaint? = if (effect.kind == BoardEffectKind.MELD) MeldPaint() else null
 
@@ -80,6 +99,9 @@ internal class PressKit(val effect: KbBoardEffect) {
 
     /** How long one splash runs at the effect's speed. */
     val lifeMs: Long = (baseLifeMs(effect.kind) / effect.speed.coerceAtLeast(0.25f)).toLong()
+
+    /** How long the circular keycap wash runs at the effect's speed. */
+    val keycapLifeMs: Long = (KEYCAP_WASH_LIFE_MS / effect.speed.coerceAtLeast(0.25f)).toLong()
 
     private var strokeDensity = 0f
     var ring: Stroke = Stroke(width = 2f)
@@ -108,6 +130,37 @@ internal class PressKit(val effect: KbBoardEffect) {
             radius = 1f,
         )
 
+        fun watercolorBrush(c: Color): Brush = Brush.radialGradient(
+            0f to c,
+            0.35f to c.copy(alpha = c.alpha * 0.80f),
+            0.65f to c.copy(alpha = c.alpha * 0.36f),
+            0.86f to c.copy(alpha = c.alpha * 0.10f),
+            1f to c.copy(alpha = 0f),
+            center = Offset.Zero,
+            radius = 1f,
+        )
+
+        fun watercolorWaveBrush(c: Color): Brush = Brush.radialGradient(
+            0f to c.copy(alpha = 0f),
+            0.28f to c.copy(alpha = 0f),
+            0.52f to c.copy(alpha = c.alpha * 0.38f),
+            0.68f to c.copy(alpha = c.alpha * 0.85f),
+            0.82f to c.copy(alpha = c.alpha * 0.36f),
+            0.94f to c.copy(alpha = c.alpha * 0.08f),
+            1f to c.copy(alpha = 0f),
+            center = Offset.Zero,
+            radius = 1f,
+        )
+
+        fun keycapWashBrush(c0: Color, c1: Color, c2: Color): Brush = Brush.radialGradient(
+            0f to c0.copy(alpha = c0.alpha * 0.72f),
+            0.45f to c1.copy(alpha = c1.alpha * 0.56f),
+            0.76f to c2.copy(alpha = c2.alpha * 0.34f),
+            1f to c2.copy(alpha = 0f),
+            center = Offset.Zero,
+            radius = 1f,
+        )
+
         fun baseLifeMs(kind: BoardEffectKind): Float = when (kind) {
             BoardEffectKind.PAINT -> 1500f
             BoardEffectKind.INK -> 1500f
@@ -119,10 +172,15 @@ internal class PressKit(val effect: KbBoardEffect) {
             BoardEffectKind.SWOOSH -> 650f
             BoardEffectKind.SPECKS -> 900f
             BoardEffectKind.MELD -> 750f
+            BoardEffectKind.WATERCOLOR -> 820f
+            BoardEffectKind.WATERCOLOR_WAVE -> 860f
             else -> 1000f
         }
     }
 }
+
+/** Base duration of the circular watercolour wash on the pressed keycap, in ms. */
+private const val KEYCAP_WASH_LIFE_MS = 680f
 
 /**
  * The splashes over the keys, as the keyboard draws them: composed only for a
@@ -174,6 +232,118 @@ internal fun PressEffectOverlay(
         }
         ThemePulse.forEachRecent(t, kit.lifeMs) { x, y, age ->
             splash(kit, x - at.x, y - at.y, age, seedOf(t - age))
+        }
+    }
+}
+
+/**
+ * Circular watercolour wash spreading outward from the centre of each pressed
+ * keycap, clipped cleanly to the keycap's face and blended with Screen on dark
+ * themes (Multiply on light themes) so labels stay crisp.
+ */
+@Composable
+internal fun KeycapWatercolorOverlay(
+    effect: KbBoardEffect,
+    cells: () -> List<Rect>,
+    keyRadiusDp: Float,
+    gapHDp: Float,
+    gapVDp: Float,
+    shapeAt: (Rect) -> Shape? = { null },
+    modifier: Modifier = Modifier,
+) {
+    val kit = remember(effect) { PressKit(effect) }
+    val night = LocalKbTheme.current.dark
+    val outlines = remember { FaceOutlines() }
+    val clipShapePath = remember { Path() }
+    var now by remember { mutableLongStateOf(0L) }
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val pulse = ThemePulse.revision
+    LaunchedEffect(kit, pulse) {
+        while (true) {
+            val t = withFrameMillis { SystemClock.uptimeMillis() }
+            now = t
+            if (t - ThemePulse.lastPressAt > kit.keycapLifeMs) break
+        }
+    }
+    Canvas(modifier = modifier.onGloballyPositioned { origin = it.positionInRoot() }) {
+        val t = now
+        if (t == 0L) return@Canvas
+        val allCells = cells()
+        if (allCells.isEmpty()) return@Canvas
+        val at = origin
+        val gx = gapHDp * density
+        val gy = gapVDp * density
+        val radius = CornerRadius(keyRadiusDp * density)
+        ThemePulse.forEachRecent(t, kit.keycapLifeMs) { x, y, age ->
+            val cellRoot = allCells.firstOrNull { x >= it.left && x < it.right && y >= it.top && y < it.bottom }
+                ?: return@forEachRecent
+            val face = Rect(
+                left = cellRoot.left - at.x + gx,
+                top = cellRoot.top - at.y + gy,
+                right = cellRoot.right - at.x - gx,
+                bottom = cellRoot.bottom - at.y - gy,
+            )
+            if (face.width <= 0f || face.height <= 0f) return@forEachRecent
+            val customShape = shapeAt(cellRoot)
+            val outline = customShape?.let { outlines.of(cellRoot, it, face.size, layoutDirection, this) }
+            clipShapePath.reset()
+            when (outline) {
+                is Outline.Generic -> clipShapePath.addPath(outline.path, Offset(face.left, face.top))
+                is Outline.Rounded -> {
+                    val rr = outline.roundRect
+                    clipShapePath.addRoundRect(
+                        RoundRect(
+                            left = face.left + rr.left,
+                            top = face.top + rr.top,
+                            right = face.left + rr.right,
+                            bottom = face.top + rr.bottom,
+                            topLeftCornerRadius = rr.topLeftCornerRadius,
+                            topRightCornerRadius = rr.topRightCornerRadius,
+                            bottomRightCornerRadius = rr.bottomRightCornerRadius,
+                            bottomLeftCornerRadius = rr.bottomLeftCornerRadius,
+                        ),
+                    )
+                }
+                is Outline.Rectangle -> clipShapePath.addRect(face)
+                null -> clipShapePath.addRoundRect(RoundRect(face, radius))
+            }
+            clipPath(clipShapePath) {
+                drawKeycapWatercolor(kit, face, age, seedOf(t - age), night)
+            }
+        }
+    }
+}
+
+/** Draws one circular watercolour bloom centred on [face], assuming the caller has clipped to it. */
+internal fun DrawScope.drawKeycapWatercolor(
+    kit: PressKit,
+    face: Rect,
+    age: Long,
+    seed: Int,
+    dark: Boolean,
+) {
+    val life = kit.keycapLifeMs
+    if (age < 0L || age >= life || face.width <= 0f || face.height <= 0f) return
+    val u = age.toFloat() / life
+    val ease = easeOut(u)
+    val rise = min(1f, age / 45f)
+    val fade = (1f - u).pow(1.25f)
+    val alpha = (kit.effect.keycapWashIntensity * rise * fade).coerceIn(0f, 1f)
+    if (alpha <= 0.004f) return
+    val startR = face.height * 0.22f
+    val maxCornerR = hypot(face.width / 2f, face.height / 2f) * 1.18f
+    val r = startR + (maxCornerR - startR) * ease
+    val ci = kit.colorIndex(seed)
+    val blend = if (dark) BlendMode.Screen else BlendMode.Multiply
+    translate(face.center.x, face.center.y) {
+        scale(r, r, pivot = Offset.Zero) {
+            drawCircle(
+                brush = kit.keycapWashes[ci],
+                radius = 1f,
+                center = Offset.Zero,
+                alpha = alpha,
+                blendMode = blend,
+            )
         }
     }
 }
@@ -373,8 +543,108 @@ private fun DrawScope.splash(kit: PressKit, cx: Float, cy: Float, age: Long, see
                 )
             }
         }
+        BoardEffectKind.WATERCOLOR -> watercolorCloud(kit, cx, cy, age, u, k, ci, a, seed)
+        BoardEffectKind.WATERCOLOR_WAVE -> watercolorWave(kit, cx, cy, age, u, k, ci, a, seed)
         else -> Unit
     }
+}
+
+/**
+ * A soft, circular watercolour cloud blooming outward from the pressed key:
+ * tightly concentric radial washes in neighbouring palette colours overlap
+ * symmetrically around `(cx, cy)` so the spread stays circular and glowing
+ * behind the keycaps while labels and borders stay crisp.
+ */
+private fun DrawScope.watercolorCloud(
+    kit: PressKit,
+    cx: Float,
+    cy: Float,
+    age: Long,
+    u: Float,
+    k: Float,
+    ci: Int,
+    a: Float,
+    seed: Int,
+) {
+    val n = kit.colors.size
+    val ease = easeOut(u)
+    val rise = min(1f, age / 70f)
+    val fade = (1f - u).pow(1.45f)
+    val alpha = a * rise * fade
+    if (alpha <= 0.004f) return
+    val fullness = 0.72f + 0.28f * kit.effect.density
+    val cloudR = k * (0.38f + 1.32f * ease)
+    val rot = splashRnd(seed, 5) * 0.4f
+    val nudge = cloudR * 0.11f
+
+    // Base concentric halo anchored squarely on the pressed key.
+    softDot(kit.watercolors[ci], cx, cy, cloudR, alpha * 0.72f * fullness)
+
+    // Four gently nudged lobes blend neighbouring palette colours inside the circle.
+    for (i in 0 until 4) {
+        val ang = rot + i * (TAU / 4f)
+        val lobeR = cloudR * (0.86f + 0.08f * ((i + 1) % 2))
+        softDot(
+            kit.watercolors[(ci + i) % n],
+            cx + cos(ang) * nudge,
+            cy + sin(ang) * nudge,
+            lobeR,
+            alpha * 0.46f * fullness,
+        )
+    }
+
+    // Soft bright core directly under the clicked key.
+    softDot(kit.watercolors[(ci + 1) % n], cx, cy, cloudR * 0.56f, alpha * 0.62f)
+}
+
+/**
+ * A smooth circular watercolour wave expanding outward from the pressed key:
+ * a soft fading core wash gives way to two concentric feathered radial ring
+ * bands in neighbouring palette colours with zero hard stroke edges.
+ */
+private fun DrawScope.watercolorWave(
+    kit: PressKit,
+    cx: Float,
+    cy: Float,
+    age: Long,
+    u: Float,
+    k: Float,
+    ci: Int,
+    a: Float,
+    seed: Int,
+) {
+    val n = kit.colors.size
+    val ease = easeOut(u)
+    val rise = min(1f, age / 65f)
+    val fade = (1f - u).pow(1.3f)
+    val alpha = a * rise * fade
+    if (alpha <= 0.004f) return
+    val fullness = 0.72f + 0.28f * kit.effect.density
+    val rot = splashRnd(seed, 7) * 0.4f
+    val outerR = k * (0.36f + 1.54f * ease)
+
+    // Subtle soft glow under the pressed key that fades as the wave leaves it.
+    val coreFade = (1f - u).pow(1.6f)
+    softDot(kit.watercolors[ci], cx, cy, k * (0.36f + 0.68f * ease), alpha * 0.55f * coreFade)
+
+    // Trailing circular watercolour wave band in the neighbouring hue.
+    val innerU = (u - 0.12f).coerceIn(0f, 1f)
+    if (innerU > 0f) {
+        val innerEase = easeOut(innerU)
+        val innerR = k * (0.32f + 1.40f * innerEase)
+        softDot(kit.watercolorWaves[(ci + 1) % n], cx, cy, innerR, alpha * 0.64f * fullness)
+    }
+
+    // Leading circular watercolour wave band with slight concentric hue bleed.
+    softDot(kit.watercolorWaves[ci], cx, cy, outerR, alpha * 0.80f * fullness)
+    val bleed = outerR * 0.055f
+    softDot(
+        kit.watercolorWaves[(ci + 2) % n],
+        cx + cos(rot) * bleed,
+        cy + sin(rot) * bleed,
+        outerR * 0.96f,
+        alpha * 0.36f * fullness,
+    )
 }
 
 /** A splat of paint: a round core with lobes, flung drops, and drips that run down as it dries. */
