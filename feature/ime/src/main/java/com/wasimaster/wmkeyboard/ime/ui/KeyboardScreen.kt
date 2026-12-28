@@ -27502,7 +27502,9 @@ private fun rememberExtraRow(state: KeyboardUiState, fillRow: List<Key>, shiftHe
     val digitHolds = state.settings.layoutBehavior.holdSymbols.filterKeys { it.singleOrNull()?.isDigit() == true }
     // Hints on the number row off (#1229): this row's corners only.
     val rowHints = state.settings.layoutBehavior.numberRowHints
+    val shuffle = state.passwordShuffleSeed
     return remember(
+        shuffle,
         rowHints,
         kind,
         authored,
@@ -27548,7 +27550,8 @@ private fun rememberExtraRow(state: KeyboardUiState, fillRow: List<Key>, shiftHe
             // The digits, with the symbol layer's long-presses.
             else -> BuiltInLayouts.defaultNumberRow(LayoutLayer.LETTERS)
         }.withDigitRowHolds(digitHolds, otherDigits, fancy)
-        val row = if (tabletRow) base.expandNumberRowForTablet() else base
+        val laidOut = if (tabletRow) base.expandNumberRowForTablet() else base
+        val row = if (shuffle == 0) laidOut else shuffleDigitKeys(listOf(laidOut), shuffle).first()
         if (rowHints) row else row.map { it.copy(hideHint = true) }
     }
 }
@@ -29514,6 +29517,9 @@ internal fun rememberCurrentLayout(state: KeyboardUiState): KeyboardLayout = rem
     // The mark the smart punctuation key shows; null on every board without
     // the model, so nothing else rebuilds on a keystroke.
     state.smartPunctuation,
+    // The orders a shuffle drew: 0 outside a password field and a PIN's.
+    state.digitShuffleSeed,
+    state.secureField,
 ) {
     currentLayout(state)
 }
@@ -29721,6 +29727,12 @@ private fun KeyboardLayout.withLettersPreset(state: KeyboardUiState): KeyboardLa
     return withBottomRowOf(letters.arrangedBy(BottomRowRules(preset = preset)).layout)
 }
 
+/** This grid with its letters and digits where Shuffle keys in password fields drew them (#1964). */
+private fun KeyboardLayout.withPasswordShuffle(state: KeyboardUiState): KeyboardLayout {
+    val seed = state.passwordShuffleSeed
+    return if (seed == 0) this else copy(rows = shufflePasswordKeys(rows, seed))
+}
+
 /** A page key's label: `1/4`. */
 private val PageKeyLabel = Regex("""\d+/\d+""")
 
@@ -29767,7 +29779,7 @@ internal fun currentLayout(state: KeyboardUiState): KeyboardLayout {
             state.secondaryLayoutId?.let { state.layouts.secondaries[it] } ?: state.layouts.letters
         LayoutMode.NAMED ->
             state.namedLayer?.let { state.layouts.named[it] } ?: state.layouts.letters
-    }.withSyllablePreviews(state).withMatraPager(state)
+    }.withSyllablePreviews(state).withMatraPager(state).withPasswordShuffle(state)
     // The Bottom row settings that move keys: the 🌐 key hidden (#139), put in
     // the slot every layout shares (#310), and traded with the comma. One pass
     // shared with the layout editor, so the grid it shows is the grid drawn here

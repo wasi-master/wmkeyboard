@@ -319,6 +319,14 @@ incognito or secure fields at all.
   apps preview, which show black where the keyboard is. The app you're typing
   in decides for itself whether its own window is hidden. Turn it off if you
   need to record the keyboard in those fields.
+- **Shuffle keys in password fields** (default **off**, in the next version
+  after 0.6.9). In a password field the letters trade places with each other,
+  and so do the digits, so someone watching can't read the password from where
+  your finger went. **Each time the keyboard opens** draws one order and keeps
+  it while you type; **After every key** draws a new one for each character.
+  Shift, backspace, the marks and the bottom row stay put, and a physical
+  keyboard types as usual. The keypad of a PIN field has its own choice,
+  [Shuffle the digits](/tools/text-editing/#numpad-layout).
 
 <SettingsPath path="Tools / Incognito" />
 

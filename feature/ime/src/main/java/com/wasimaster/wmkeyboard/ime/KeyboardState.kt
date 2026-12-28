@@ -43,6 +43,7 @@ import com.wasimaster.wmkeyboard.core.thesaurus.SynonymGroup
 import com.wasimaster.wmkeyboard.core.thesaurus.SynonymSource
 import com.wasimaster.wmkeyboard.core.transliteration.BengaliGraphemes
 import com.wasimaster.wmkeyboard.core.settings.DataSaverStatus
+import com.wasimaster.wmkeyboard.core.settings.DigitShuffle
 import com.wasimaster.wmkeyboard.core.settings.FloatingHalvesPlace
 import com.wasimaster.wmkeyboard.core.prediction.CompoundParts
 import com.wasimaster.wmkeyboard.core.prediction.GlideSandboxPolicy
@@ -4774,7 +4775,8 @@ data class KeyboardUiState(
      * The order the Numpad's digits and a PIN field keypad's digits are drawn
      * in (#1927): 0 as laid out, anything else the seed of a shuffle. Set by the
      * service from the Shuffle the digits setting, as the keyboard opens and
-     * after a digit; see `shuffleDigitKeys`.
+     * after a digit; see `shuffleDigitKeys`. Also what [passwordShuffleSeed]
+     * hands the letters.
      */
     val digitShuffleSeed: Int = 0,
     /** Read back is reading the field aloud; its tool stays lit until it ends or is tapped again. */
@@ -5172,6 +5174,20 @@ data class KeyboardUiState(
      * speed shows.
      */
     val liveWpmPrivate: Boolean get() = incognitoOn || secureField
+
+    /**
+     * The order the board's own letters and digits are drawn in (#1964): 0 as
+     * laid out, which is everywhere but a password field while Shuffle keys in
+     * password fields is on. A PIN field's keypad answers to its own setting.
+     */
+    val passwordShuffleSeed: Int
+        get() = if (secureField && !fieldKind.isNumericPad &&
+            settings.layoutBehavior.passwordShuffle != DigitShuffle.OFF
+        ) {
+            digitShuffleSeed
+        } else {
+            0
+        }
 
     /**
      * Whether an on-screen Enter right now would type a newline instead of

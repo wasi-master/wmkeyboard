@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import com.wasimaster.wmkeyboard.app.lock.AppLockTargets
 import com.wasimaster.wmkeyboard.app.lock.LocalAppLock
+import com.wasimaster.wmkeyboard.core.settings.DigitShuffle
 import com.wasimaster.wmkeyboard.core.settings.SettingsDefaults
 import com.wasimaster.wmkeyboard.core.providers.ProviderTool
 import com.wasimaster.wmkeyboard.core.providers.ProviderTypes
@@ -179,6 +180,21 @@ internal fun PrivacySettings(
                 info = stringResource(R.string.privacy_secure_window_info),
                 default = SettingsDefaults.layoutBehavior.secureWindow,
             ) { scope.launch { repository.setSecureWindow(it) } }
+        }
+        // #1964: letters nobody can read a password off by watching the finger.
+        item(level = SettingLevel.STANDARD) {
+            ChoiceSetting(
+                R.string.privacy_password_shuffle_title,
+                subtitle = stringResource(R.string.privacy_password_shuffle_subtitle),
+                options = listOf(
+                    DigitShuffle.OFF to stringResource(R.string.tooldetail_numpad_shuffle_off),
+                    DigitShuffle.EACH_OPEN to stringResource(R.string.tooldetail_numpad_shuffle_open),
+                    DigitShuffle.EACH_DIGIT to stringResource(R.string.privacy_password_shuffle_key),
+                ),
+                selected = settings.watch { it.layoutBehavior.passwordShuffle },
+                default = SettingsDefaults.layoutBehavior.passwordShuffle,
+                info = stringResource(R.string.privacy_password_shuffle_info),
+            ) { scope.launch { repository.setPasswordShuffle(it) } }
         }
     }
     IncognitoAppsGroup(repository, settings)

@@ -8715,7 +8715,8 @@ enum class TopRowHolds { AUTO, DIGITS, SYMBOLS, NONE }
  * places (#1927), so someone watching over a shoulder, or filming the screen,
  * cannot read the code off where the finger went. [OFF] keeps the pads as laid
  * out; [EACH_OPEN] draws a new order each time the keyboard opens, and
- * [EACH_DIGIT] after every digit typed on the pad too.
+ * [EACH_DIGIT] after every digit typed on the pad too. The letters of a
+ * password field move on the same three terms ([LayoutBehaviorSettings.passwordShuffle]).
  */
 enum class DigitShuffle { OFF, EACH_OPEN, EACH_DIGIT }
 
@@ -12164,6 +12165,12 @@ data class LayoutBehaviorSettings(
      * keyboard in those fields on purpose.
      */
     val secureWindow: Boolean = true,
+    /**
+     * When the letters and the digits of the board itself trade places in a
+     * password field (#1964), against someone watching the finger. The keypad
+     * of a PIN field follows [KeyboardSettings.numpadDigitShuffle] instead.
+     */
+    val passwordShuffle: DigitShuffle = DigitShuffle.OFF,
     val incognitoBadge: Boolean = true,
     /**
      * While incognito is on, the board behind the keys is washed with this
@@ -18724,6 +18731,7 @@ class SettingsRepository(private val context: Context) {
             incognitoBadge = p[INCOGNITO_BADGE] ?: defaults.layoutBehavior.incognitoBadge,
             incognitoTint = p[INCOGNITO_TINT] ?: defaults.layoutBehavior.incognitoTint,
             secureWindow = p[SECURE_WINDOW] ?: defaults.layoutBehavior.secureWindow,
+            passwordShuffle = PasswordShufflePrefs.shuffle(p) ?: defaults.layoutBehavior.passwordShuffle,
             symbolsLongPressNumpad =
                 p[SYMBOLS_LONGPRESS_NUMPAD] ?: defaults.layoutBehavior.symbolsLongPressNumpad,
             symbolsNumpadKey = p[SYMBOLS_NUMPAD_KEY] ?: defaults.layoutBehavior.symbolsNumpadKey,
@@ -22143,6 +22151,9 @@ class SettingsRepository(private val context: Context) {
             it[NUMPAD_CALCULATOR_LAYOUT] = value
             it.remove(NUMPAD_PHONE_LAYOUT)
         }
+
+    suspend fun setPasswordShuffle(value: DigitShuffle) =
+        editPrefs { PasswordShufflePrefs.setShuffle(it, value) }
 
     suspend fun setNumpadDigitShuffle(value: DigitShuffle) =
         editPrefs { it[NUMPAD_DIGIT_SHUFFLE] = value.name }

@@ -16529,21 +16529,29 @@ open class WMKeyboardService : InputMethodService() {
 
     /**
      * Draws the order the Numpad's and a PIN keypad's digits are drawn in
-     * (#1927): a new seed while Shuffle the digits is on, else the pads as laid
-     * out. See `shuffleDigitKeys`.
+     * (#1927), and a password field's letters (#1964): a new seed while either
+     * shuffle is on, else the keys as laid out. See `shuffleDigitKeys`.
      */
     private fun reshuffleDigits() {
-        val on = _uiState.value.settings.numpadDigitShuffle != DigitShuffle.OFF
+        val settings = _uiState.value.settings
+        val on = settings.numpadDigitShuffle != DigitShuffle.OFF ||
+            settings.layoutBehavior.passwordShuffle != DigitShuffle.OFF
         val seed = if (on) Random.nextInt(1, Int.MAX_VALUE) else 0
         if (seed != _uiState.value.digitShuffleSeed) _uiState.update { it.copy(digitShuffleSeed = seed) }
     }
 
     /**
      * With Shuffle the digits set to After every digit, a digit typed on a pad
-     * whose digits move puts them in a new order for the next one (#1927).
+     * whose digits move puts them in a new order for the next one (#1927), as
+     * any character does to a password field's keys on the same choice (#1964).
      */
     private fun reshuffleDigitsAfter(key: Key) {
         val state = _uiState.value
+        if (key.action == KeyAction.Text && state.passwordShuffleSeed != 0 && state.panel == PanelMode.NONE &&
+            state.settings.layoutBehavior.passwordShuffle == DigitShuffle.EACH_DIGIT
+        ) {
+            return reshuffleDigits()
+        }
         if (state.settings.numpadDigitShuffle != DigitShuffle.EACH_DIGIT) return
         val text = key.output ?: key.label
         if (key.action != KeyAction.Text || text.length != 1 || text[0] !in '0'..'9') return
@@ -79158,7 +79166,9 @@ open class WMKeyboardService : InputMethodService() {
      * number row must not be taken for the first row of letters.
      */
     private fun onScreenKeyAt(place: Char, state: KeyboardUiState): Key? {
-        val rows = com.wasimaster.wmkeyboard.ime.ui.currentLayout(state).rows
+        // As laid out: a password field's shuffle is for the finger on the
+        // screen, and the caps of a physical keyboard do not move (#1964).
+        val rows = com.wasimaster.wmkeyboard.ime.ui.currentLayout(state.copy(digitShuffleSeed = 0)).rows
             .map { keys -> keys.filter { it.action == KeyAction.Text && (it.output ?: it.label).length in 1..2 } }
             .filter { it.size >= QWERTY_MIN_ROW }
         val digits = rows.firstOrNull()?.takeIf { it.isRowOfDigits() }

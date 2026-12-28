@@ -41,4 +41,27 @@ class DigitShuffleTest {
         val orders = (1..20).map { digitsOf(shuffleDigitKeys(pad, it)) }.toSet()
         assertNotEquals(1, orders.size)
     }
+
+    @Test
+    fun `the letters of a password field move among letters and its digits among digits`() {
+        val board = listOf(
+            "12345".map { Key(it.toString()) },
+            "qwert".map { Key(it.toString()) },
+            listOf(Key("⇧", action = KeyAction.Shift), Key("a"), Key("s", width = 1.5f), Key("d"), Key(".")),
+        )
+        assertSame(board, shufflePasswordKeys(board, 0))
+        val shuffled = shufflePasswordKeys(board, 1964)
+        assertNotEquals(board, shuffled)
+        assertEquals(board.flatten().map { it.label }.sorted(), shuffled.flatten().map { it.label }.sorted())
+        for (r in board.indices) {
+            for (c in board[r].indices) {
+                val was = board[r][c]
+                val now = shuffled[r][c]
+                assertEquals(was.width, now.width)
+                assertEquals(was.label[0].isLetter(), now.label[0].isLetter())
+                assertEquals(was.label[0].isDigit(), now.label[0].isDigit())
+                if (!was.label[0].isLetterOrDigit()) assertEquals(was, now)
+            }
+        }
+    }
 }

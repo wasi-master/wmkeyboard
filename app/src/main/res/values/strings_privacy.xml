@@ -102,6 +102,11 @@
     <string name="privacy_incognito_subtitle">Pause learning and clipboard capture</string>
     <string name="privacy_incognito_info">While this setting is on, the keyboard learns nothing from your typing and keeps no clipboard history. The words that it learned before stay as they are.</string>
 
+    <string name="privacy_password_shuffle_title">Shuffle keys in password fields</string>
+    <string name="privacy_password_shuffle_subtitle">The letters and digits change places, so nobody watching can tell what you typed</string>
+    <string name="privacy_password_shuffle_info">In a password field, the letters trade places with each other and the digits do too, so someone looking over your shoulder cannot read the password from where your finger went. Each time the keyboard opens draws one order and keeps it while you type. After every key draws a new one for each character, which is safer and slower. Shift, backspace, the marks and the bottom row stay where they are, and a physical keyboard is not affected. The keypad of a PIN field has its own choice: Tools, Numpad, Shuffle the digits.</string>
+    <string name="privacy_password_shuffle_key">After every key</string>
+
     <string name="privacy_incognito_apps_title">Incognito by app</string>
     <string name="privacy_incognito_apps_info">Follow private browsing goes by what each text field asks for. Add an app here to decide for it instead: every field in an app set to always incognito is incognito, and no field in an app set to never is, whatever it asks. Tap an app to switch between the two.</string>
     <string name="privacy_incognito_apps_always">Always incognito</string>

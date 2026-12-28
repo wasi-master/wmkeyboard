@@ -3335,6 +3335,7 @@ internal object SettingsRowIcons {
         put(R.string.typing_one_finger_symbols_title) { Icons.Outlined.Numbers }
         put(R.string.hardware_sound_headphone_volume_on_title) { Icons.AutoMirrored.Outlined.VolumeUp }
         put(R.string.hardware_sound_headphone_volume_title) { Icons.AutoMirrored.Outlined.VolumeUp }
+        put(R.string.privacy_password_shuffle_title) { Icons.Outlined.Shuffle }
         put(R.string.files_tool_recycle_bin_title) { Icons.Outlined.Delete }
     }
 
