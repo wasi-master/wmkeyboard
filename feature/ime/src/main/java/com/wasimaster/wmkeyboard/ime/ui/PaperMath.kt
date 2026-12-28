@@ -115,12 +115,14 @@ private val NoNames = MathNotation.Names()
 
 /** [text] laid out on paper, the caret in it at [caret] (-1 for none); null where it cannot be. */
 @Composable
-private fun rememberPaper(text: String, caret: Int, names: MathNotation.Names, scope: MathScope): PaperLayout? =
-    remember(text, caret, names, scope) {
-        scope.typesetter.layoutNode(MathPaper.typeset(text, caret, names))
+private fun rememberPaper(text: String, caret: Int, names: MathNotation.Names, scope: MathScope): PaperLayout? {
+    val grouping = LocalDigitGroups.current
+    return remember(text, caret, names, scope, grouping) {
+        scope.typesetter.layoutNode(MathPaper.typeset(text, caret, names, grouping))
             ?.takeIf { it.width >= 0f }
             ?.let { PaperLayout(it, text.length) }
     }
+}
 
 /** [text] read out the way it is drawn. */
 @Composable

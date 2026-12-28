@@ -1643,6 +1643,15 @@ internal fun AppearanceToolboxSettings(
         }
         item(level = SettingLevel.STANDARD) {
             ToggleSetting(
+                R.string.appearance_toolbox_return_title,
+                stringResource(R.string.appearance_toolbox_return_subtitle),
+                settings.watch { it.toolbox.returnToToolbox },
+                info = stringResource(R.string.appearance_toolbox_return_info),
+                default = SettingsDefaults.toolbox.returnToToolbox,
+            ) { scope.launch { repository.setToolboxReturn(it) } }
+        }
+        item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
                 R.string.appearance_toolbox_search_button_title,
                 stringResource(R.string.appearance_toolbox_search_button_subtitle),
                 settings.watch { it.toolbox.searchButton },

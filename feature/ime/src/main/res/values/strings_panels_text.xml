@@ -275,6 +275,8 @@
     <string name="ime_units_swap_desc">Swap the units</string>
     <!-- Inserts the converted value at the cursor. -->
     <string name="ime_units_insert_action">Insert</string>
+    <!-- Read out for a press and hold on a currency's chip. -->
+    <string name="ime_currency_to_front">Move to the front</string>
     <string name="ime_currency_search_desc">Search for a currency</string>
     <string name="ime_currency_search_from_hint">Convert from: code or name</string>
     <string name="ime_currency_search_to_hint">Convert to: code or name</string>

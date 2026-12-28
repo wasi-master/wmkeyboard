@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.core.tools
 
 import androidx.annotation.StringRes
+import com.wasimaster.wmkeyboard.core.settings.NumberGrouping
 import com.wasimaster.wmkeyboard.core.tools.LatexMath.Atom
 import com.wasimaster.wmkeyboard.core.tools.LatexMath.Fenced
 import com.wasimaster.wmkeyboard.core.tools.LatexMath.Frac
@@ -37,23 +38,27 @@ object MathPaper {
      * bottom, a power, what is under a root) are left out, except while the
      * [caret] is inside them, where what they hold is being changed. -1 for a
      * formula that is only read.
+     *
+     * With a [grouping], long numbers are drawn with separators (#1536), which
+     * are no part of [text] and take no place of the caret's.
      */
     fun typeset(
         text: String,
         caret: Int = -1,
         names: MathNotation.Names = MathNotation.Names(),
-    ): LatexMath.Node = typeset(text, MathNotation.parse(text, names), caret)
+        grouping: NumberGrouping? = null,
+    ): LatexMath.Node = typeset(text, MathNotation.parse(text, names), caret, grouping)
 
     /** [typeset], for a caller that has parsed [text] into [node] already. */
-    fun typeset(text: String, node: Node, caret: Int = -1): LatexMath.Node {
-        val setter = Setter(text, caret)
+    fun typeset(text: String, node: Node, caret: Int = -1, grouping: NumberGrouping? = null): LatexMath.Node {
+        val setter = Setter(text, caret, if (grouping == null) emptySet() else NumberGroups.breaksIn(text, grouping).toSet())
         val body = setter.set(node)
         // Spaces typed after the rest move the caret along.
         val spaces = setter.spaces(text.trimEnd(' ').length, text.length)
         return if (spaces.isEmpty()) body else LatexMath.Row(listOf(body) + spaces)
     }
 
-    private class Setter(private val text: String, private val caret: Int) {
+    private class Setter(private val text: String, private val caret: Int, private val breaks: Set<Int>) {
 
         fun set(node: Node): LatexMath.Node = when (node) {
             is MathNotation.Missing -> Marked(Space(0f), node.at, NONE)
@@ -248,6 +253,7 @@ object MathPaper {
         private fun letters(from: Int, to: Int, italic: Boolean): List<LatexMath.Node> = buildList {
             var i = from
             while (i < to) {
+                if (i > from && i in breaks) add(Atom(","))
                 val next = (i + Character.charCount(text.codePointAt(i))).coerceAtMost(to)
                 val shown = text.substring(i, next)
                 // A power of ten's plus sign goes unsaid.

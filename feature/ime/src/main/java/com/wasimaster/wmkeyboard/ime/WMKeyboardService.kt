@@ -8794,7 +8794,7 @@ open class WMKeyboardService : InputMethodService() {
                 onEmojiRowShown = { publishEmojiHistory() },
                 onTextArt = ::onTextArtTapped,
                 onToolTap = ::onToolTap,
-                onPanelChange = ::onPanelChange,
+                onPanelChange = ::onPanelTap,
                 onClipboardItem = ::onClipboardItemTapped,
                 onClipboardSticker = ::onClipboardSticker,
                 onClipboardPin = ::onClipboardPin,
@@ -37631,6 +37631,7 @@ open class WMKeyboardService : InputMethodService() {
             // would break the value the app parses back out.
             numberChips = state.settings.smartChips.numbers && !state.fieldKind.isNumericPad,
             numberGrouping = state.settings.smartChips.numberGrouping,
+            groupResults = state.settings.toolbox.calc.groupDigits,
             numberLocale = state.language.localeTag,
             // The chip answers in whatever digits the keyboard is typing, so
             // a Bangla number does not come back in ASCII.
@@ -47871,6 +47872,37 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
+     * The open tool, when it was opened from the toolbox, or from a tool that
+     * was: closing it can go back there (#1536). See [onPanelTap].
+     */
+    private var toolboxReturn: PanelMode? = null
+
+    /** A search one of these panels opens over its page, with the keys under it. */
+    private fun panelSearchOpen(state: KeyboardUiState): Boolean =
+        (state.panel == PanelMode.CALCULATOR || state.panel == PanelMode.SYMBOLS) && state.unicodeQuery != null ||
+            state.panel == PanelMode.CURRENCY && state.toolText.currencySearch != null
+
+    private fun closePanelSearch() {
+        if (_uiState.value.panel == PanelMode.CURRENCY) onCurrencySearch(null) else onUnicodeSearchToggle()
+    }
+
+    /**
+     * A panel opened or closed by hand: its close button, the toolbar's back
+     * arrow, Back. Closing takes one step (#1536): a search open over the
+     * panel first, then, with that setting on, back to the toolbox the tool
+     * was opened from. What closes a panel on its own, a tool that has typed
+     * what it was for, calls [onPanelChange] and goes to the keys as ever.
+     */
+    fun onPanelTap(panel: PanelMode) {
+        val state = _uiState.value
+        if (panel != PanelMode.NONE && panel == state.panel) {
+            if (panelSearchOpen(state)) return closePanelSearch()
+            if (toolboxReturn == panel && state.settings.toolbox.returnToToolbox) return onPanelChange(PanelMode.TOOLBOX)
+        }
+        onPanelChange(panel)
+    }
+
+    /**
      * Opens (or closes) a panel. [haptic] is false when a key on the grid did
      * it: the UI's pointer-down callback already buzzed for that press, and a
      * second buzz on release read as one long double tick on the emoji key.
@@ -47909,6 +47941,11 @@ open class WMKeyboardService : InputMethodService() {
             return
         }
         if (rerouteVoiceTool(panel)) return
+        val from = _uiState.value.panel
+        toolboxReturn = panel.takeIf {
+            it != PanelMode.NONE && it != PanelMode.TOOLBOX && it != from &&
+                (from == PanelMode.TOOLBOX || from != PanelMode.NONE && toolboxReturn == from)
+        }
         dismissVoiceSurfacesFor(panel)
         if (panel == PanelMode.TOOLBOX) {
             publishToolUsage()
@@ -55668,6 +55705,7 @@ open class WMKeyboardService : InputMethodService() {
             onRatesPaste = ::pasteCurrencyRates,
             onRatesOpen = ::openRatesPage,
             onRatesCopyLink = ::copyRatesLink,
+            onArrange = { row, order -> serviceScope.launch { settingsRepository.setCalcOrder(row, order) } },
         )
     }
 
@@ -55690,7 +55728,14 @@ open class WMKeyboardService : InputMethodService() {
             }
             CalcSheetAction.Backspace -> padEdit(CaptureTarget.CALC_SHEET) { it.deletedBackward() }
             is CalcSheetAction.MoveCaret ->
-                if (_uiState.value.captureTarget() == CaptureTarget.CALC_SHEET) {
+                // The scientific page's two arrows (#1536) move the same way.
+                if (_uiState.value.panelFieldTarget() == CaptureTarget.CALC) {
+                    if (_uiState.value.captureTarget() == CaptureTarget.CALC) {
+                        onCaptureCaretMove(action.by)
+                    } else {
+                        padEdit(CaptureTarget.CALC) { it.caretMoved(action.by) }
+                    }
+                } else if (_uiState.value.captureTarget() == CaptureTarget.CALC_SHEET) {
                     onCaptureCaretMove(action.by)
                 } else {
                     padEdit(CaptureTarget.CALC_SHEET) { it.caretMoved(action.by) }
@@ -77060,6 +77105,7 @@ open class WMKeyboardService : InputMethodService() {
      * any panel still open. The hold already buzzed.
      */
     fun onBackToKeys() {
+        toolboxReturn = null
         var steps = 0
         while (steps++ < BACK_TO_KEYS_MAX_STEPS && topLayerDismissal(_uiState.value, fromBack = false) != null) {
             if (!dismissTopLayer(fromBack = false)) break
@@ -77157,6 +77203,9 @@ open class WMKeyboardService : InputMethodService() {
             state.panel == PanelMode.NOTES_VAULT -> ({
                 if (!vaultTool.onBack()) onPanelChange(PanelMode.NOTES, haptic = false)
             })
+            // The searches the calculator's constants, the symbols and the
+            // currencies open over their page (#1536) go before the tool.
+            panelSearchOpen(state) -> ::closePanelSearch
             // The clock's search, its boxes and an alarm being set (#970), in
             // the floating box too while its keys are up.
             (state.panel == PanelMode.CLOCK || state.clockTypingActive) && clockTool.backHasLayer ->
@@ -77227,7 +77276,7 @@ open class WMKeyboardService : InputMethodService() {
             // keyboard has no chevron of its own, and a key, a tool and the
             // panel's own close button are all still ways out.
             state.panel != PanelMode.NONE && !(fromBack && panelLayoutPersists(state)) ->
-                ({ onPanelChange(state.panel) })
+                ({ onPanelTap(state.panel) })
             // ?123 back to the letters, with that switch on (#1352).
             backLeavesLayer(state) -> ({
                 _uiState.update {

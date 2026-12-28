@@ -22,11 +22,18 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -54,6 +61,8 @@ internal fun DragTagRow(
     onHold: ((String) -> Unit)? = null,
     /** Drawn before the tags and scrolling with them; it has no place to give up. */
     leading: (@Composable () -> Unit)? = null,
+    /** The same after the tags. */
+    trailing: (@Composable () -> Unit)? = null,
     tag: @Composable (String, Boolean) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -116,72 +125,101 @@ internal fun DragTagRow(
                             )
                         }
                     }
-                    .pointerInput(name) {
-                        val slop = viewConfiguration.touchSlop
-                        val holdMs = viewConfiguration.longPressTimeoutMillis
-                        awaitEachGesture {
-                            val down = awaitFirstDown()
-                            var held = true
-                            var tapped = false
-                            withTimeoutOrNull(holdMs) {
-                                var done = false
-                                while (!done) {
-                                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
-                                    when {
-                                        change == null || change.isConsumed -> { held = false; done = true }
-                                        change.changedToUp() -> {
-                                            held = false
-                                            tapped = true
-                                            change.consume()
-                                            done = true
-                                        }
-                                        (change.position - down.position).getDistance() > slop -> { held = false; done = true }
-                                    }
-                                }
-                            }
-                            if (tapped) latestTap?.invoke(name)
-                            if (!held) return@awaitEachGesture
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            var moved = false
-                            while (true) {
-                                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                                if (!change.pressed) {
-                                    change.consume()
-                                    break
-                                }
-                                val travel = change.position.x - down.position.x
-                                if (!moved && kotlin.math.abs(travel) > slop) {
-                                    moved = true
-                                    dragging = name
-                                }
-                                if (moved) {
-                                    change.consume()
-                                    shift = travel
-                                }
-                            }
-                            if (!moved) {
-                                latestHold?.invoke(name)
-                                return@awaitEachGesture
-                            }
-                            val order = latestTags
-                            val from = order.indexOf(name)
-                            val own = places[name]
-                            dragging = null
-                            val travelled = shift
-                            shift = 0f
-                            if (from < 0 || own == null) return@awaitEachGesture
-                            // Where the tag's middle was let go, among the others' middles.
-                            val middle = own.first + own.second / 2f + travelled
-                            val others = order.filter { it != name }
-                            val to = others.count { other -> places[other]?.let { it.first + it.second / 2f < middle } == true }
-                            if (to == from) return@awaitEachGesture
-                            latestMove(others.toMutableList().apply { add(to.coerceIn(0, size), name) })
+                    // For TalkBack: the gesture below is all touch.
+                    .semantics(mergeDescendants = true) {
+                        if (latestTap != null) {
+                            role = Role.Button
+                            onClick { latestTap?.invoke(name); true }
                         }
+                    }
+                    .pointerInput(name) {
+                        tapHoldOrDrag(
+                            haptic = haptic,
+                            onTap = { latestTap?.invoke(name) },
+                            onHold = { latestHold?.invoke(name) },
+                            onDrag = { travel ->
+                                dragging = name
+                                shift = travel
+                            },
+                            onDrop = { travelled ->
+                                val order = latestTags
+                                val from = order.indexOf(name)
+                                val own = places[name]
+                                dragging = null
+                                shift = 0f
+                                if (from >= 0 && own != null) {
+                                    // Where the tag's middle was let go, among the others' middles.
+                                    val middle = own.first + own.second / 2f + travelled
+                                    val others = order.filter { it != name }
+                                    val to = others.count { other -> places[other]?.let { it.first + it.second / 2f < middle } == true }
+                                    if (to != from) latestMove(others.toMutableList().apply { add(to.coerceIn(0, size), name) })
+                                }
+                            },
+                        )
                     },
             ) {
                 tag(name, lifted)
             }
         }
+        trailing?.invoke()
+    }
+}
+
+/**
+ * One gesture of a chip in a row that scrolls: a tap; a press held still and
+ * let go; or, held and then moved, a drag along the row, told how far it has
+ * come as it goes and where it is let go. A finger that moves before the hold
+ * is the row's scroll. The distance is added up from the finger's steps, since
+ * the chip that follows it carries its own coordinates along.
+ */
+internal suspend fun PointerInputScope.tapHoldOrDrag(
+    haptic: HapticFeedback,
+    onTap: () -> Unit,
+    onHold: () -> Unit,
+    onDrag: (Float) -> Unit,
+    onDrop: (Float) -> Unit,
+) {
+    val slop = viewConfiguration.touchSlop
+    val holdMs = viewConfiguration.longPressTimeoutMillis
+    awaitEachGesture {
+        val down = awaitFirstDown()
+        var held = true
+        var tapped = false
+        withTimeoutOrNull(holdMs) {
+            var done = false
+            while (!done) {
+                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+                when {
+                    change == null || change.isConsumed -> { held = false; done = true }
+                    change.changedToUp() -> {
+                        held = false
+                        tapped = true
+                        change.consume()
+                        done = true
+                    }
+                    (change.position - down.position).getDistance() > slop -> { held = false; done = true }
+                }
+            }
+        }
+        if (tapped) onTap()
+        if (!held) return@awaitEachGesture
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        var moved = false
+        var travel = 0f
+        while (true) {
+            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+            if (!change.pressed) {
+                change.consume()
+                break
+            }
+            travel += change.positionChangeIgnoreConsumed().x
+            if (!moved && kotlin.math.abs(travel) > slop) moved = true
+            if (moved) {
+                change.consume()
+                onDrag(travel)
+            }
+        }
+        if (moved) onDrop(travel) else onHold()
     }
 }
 

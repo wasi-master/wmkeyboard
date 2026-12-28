@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -33,7 +32,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Backspace
@@ -62,6 +60,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
@@ -77,16 +76,23 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.graphicsLayer
+import com.wasimaster.wmkeyboard.core.settings.inOrder
 import com.wasimaster.wmkeyboard.core.tools.CalcEngine
 import com.wasimaster.wmkeyboard.core.tools.CalcRouting
 import com.wasimaster.wmkeyboard.core.modules.ModuleFailure
@@ -140,7 +146,8 @@ internal fun ToolPanelChip(
     // A small mark after the words, read out as [markLabel]: a model that reads pictures.
     mark: ImageVector? = null,
     markLabel: String? = null,
-    onClick: () -> Unit,
+    // Null for a chip whose row takes the press, to tell a tap from a drag.
+    onClick: (() -> Unit)?,
 ) {
     val kb = LocalKbTheme.current
     // Dimmed by scaling whatever alpha the theme already chose, not by pinning
@@ -165,7 +172,7 @@ internal fun ToolPanelChip(
                 .frostGlass(kb, shape, FrostSurface.CHIPS)
                 .background((if (selected) kb.chipActive else kb.chip).dim())
                 .chipBorder(kb, shape)
-                .clickable(enabled = enabled, onClick = onClick)
+                .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier)
                 .padding(horizontal = if (compact) 8.dp else 10.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -217,15 +224,17 @@ private const val DISABLED_ALPHA = 0.4f
  * When [chrome], the room the rows above it take at full size, would leave
  * the keypad's [keypadRows] less than [KeypadRowMin] each, the chips and the
  * gaps between their rows draw compact, so the two share the squeeze.
+ * What is in it groups its long numbers where the setting asks.
  */
 @Composable
-private fun ChipsShareTheSqueeze(chrome: Dp, keypadRows: Int, content: @Composable () -> Unit) {
+private fun ChipsShareTheSqueeze(state: KeyboardUiState, chrome: Dp, keypadRows: Int, content: @Composable () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight - chrome < KeypadRowMin * keypadRows
         CompositionLocalProvider(
             LocalPanelChipSize provides if (compact) PanelChipSize.COMPACT else PanelChipSize.CHIP,
-            content = content,
-        )
+        ) {
+            WithDigitGroups(state, content)
+        }
     }
 }
 
@@ -748,6 +757,8 @@ data class ConverterCallbacks(
     /** Opens a rates page in the browser. */
     val onRatesOpen: (String) -> Unit = {},
     val onRatesCopyLink: (String) -> Unit = {},
+    /** One of the rows or keypads of [CalcRows] put in another order (#1536), or back as shipped with null. */
+    val onArrange: (String, List<String>?) -> Unit = { _, _ -> },
 )
 
 /**
@@ -825,21 +836,22 @@ internal fun CalculatorPanel(
 
     // The keypad has no focus region on purpose — physical keys type the
     // expression directly. The ring covers the scientific row and Insert.
-    val sciTokens = listOf(
-        "sin(", "cos(", "tan(", "π", "e", "^", "√", "ln(", "log(", "abs(", "mod ",
-    )
+    // C, the functions and the trig unit, in the order the user dragged them into (#1536).
+    val orders = state.settings.toolbox.calc.order
+    val functions = remember(orders) { CalcFunctions.inOrder(orders[CalcRows.FUNCTIONS]) { it } }
+    val runFunction: (String) -> Unit = { id ->
+        when (id) {
+            CALC_CLEAR -> callbacks.onCalcEdit("")
+            CALC_TRIG_UNIT -> callbacks.onCalcToggleDegrees()
+            else -> append(id)
+        }
+    }
     PanelFocusTarget(
         panel = PanelMode.CALCULATOR,
         region = FocusRegion.CHIPS,
-        count = sciTokens.size + 2,
-        columns = sciTokens.size + 2,
-    ) { index ->
-        when {
-            index == 0 -> callbacks.onCalcEdit("")
-            index <= sciTokens.size -> sciTokens.getOrNull(index - 1)?.let(::append)
-            else -> callbacks.onCalcToggleDegrees()
-        }
-    }
+        count = functions.size,
+        columns = functions.size,
+    ) { index -> functions.getOrNull(index)?.let(runFunction) }
     PanelFocusTarget(
         panel = PanelMode.CALCULATOR,
         region = FocusRegion.ACTIONS,
@@ -850,7 +862,7 @@ internal fun CalculatorPanel(
 
     // The display and the function row over four keypad rows; sideways the
     // functions are keys beside the keypad and nothing needs to share.
-    ChipsShareTheSqueeze(chrome = CalcChrome, keypadRows = 4) {
+    ChipsShareTheSqueeze(state, chrome = CalcChrome, keypadRows = 4) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -896,7 +908,7 @@ internal fun CalculatorPanel(
                     stringResource(it.messageRes, it.detail)
                 }
                 val resultText = result?.fold(
-                    onSuccess = { "= $it" },
+                    onSuccess = { "= ${groupedNumbers(it)}" },
                     onFailure = { failureText ?: "…" },
                 )
                 // The line is always laid out, blank on an empty expression,
@@ -943,36 +955,28 @@ internal fun CalculatorPanel(
             listOf(if (phone) "7" else "1", if (phone) "8" else "2", if (phone) "9" else "3", "−", ")"),
             listOf("0", ".", "%", "+", "="),
         )
+        val keyOrder = orders[CalcRows.KEYPAD]
+        // Sideways there is no row for the chip that ends the arranging.
+        val sideways = shortLandscape()
+        val swap: (Int, Int) -> Unit = { a, b ->
+            callbacks.onArrange(CalcRows.KEYPAD, swappedPlaces(keyOrder, rows.sumOf { it.size }, a, b))
+        }
         val keypad = @Composable { modifier: Modifier ->
-            Column(modifier) {
-                for (row in rows) {
-                    Row(Modifier.weight(1f)) {
-                        for (label in row) {
-                            KeypadButton(
-                                label,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                                accent = label == "=",
-                            ) {
-                                when (label) {
-                                    "⌫" -> callbacks.onCalcBackspace()
-                                    "=" -> result?.onSuccess { callbacks.onCalcEdit(it) }
-                                    else -> append(label)
-                                }
-                            }
-                        }
+            MathKeyGrid(rows.arranged(keyOrder), modifier, onSwap = swap.takeIf { MathToolMemory.arranging && !sideways }) { label, keyModifier ->
+                KeypadButton(label, modifier = keyModifier, accent = label == "=") {
+                    when (label) {
+                        "⌫" -> callbacks.onCalcBackspace()
+                        "=" -> result?.onSuccess { callbacks.onCalcEdit(it) }
+                        else -> append(label)
                     }
                 }
             }
         }
-        if (shortLandscape()) {
+        if (sideways) {
             // Sideways the panel is wide and short, and a row of chips over
             // the keypad cost it a row it could not spare (issue #370): the
             // functions go beside the keypad instead, as keys in rows of
-            // their own. Ring indices as in the chip row: C, the tokens, then
-            // the trig-unit toggle.
-            val functions = listOf("C") + sciTokens + trigUnit
+            // their own. Ring indices as in the chip row.
             Row(
                 modifier = Modifier
                     .weight(1f)
@@ -981,21 +985,15 @@ internal fun CalculatorPanel(
                 Column(Modifier.weight(CalcFunctionsWeight)) {
                     functions.chunked(CalcFunctionColumns).forEachIndexed { rowIndex, row ->
                         Row(Modifier.weight(1f)) {
-                            row.forEachIndexed { column, label ->
+                            row.forEachIndexed { column, id ->
                                 val index = rowIndex * CalcFunctionColumns + column
                                 KeypadButton(
-                                    label.trimEnd('(', ' '),
+                                    if (id == CALC_TRIG_UNIT) trigUnit else id.trimEnd('(', ' '),
                                     modifier = Modifier
                                         .weight(1f)
                                         .fillMaxHeight()
                                         .focusRing(focusedChip == index),
-                                ) {
-                                    when (index) {
-                                        0 -> callbacks.onCalcEdit("")
-                                        functions.lastIndex -> callbacks.onCalcToggleDegrees()
-                                        else -> append(label)
-                                    }
-                                }
+                                ) { runFunction(id) }
                             }
                         }
                     }
@@ -1003,35 +1001,43 @@ internal fun CalculatorPanel(
                 keypad(Modifier.weight(1f))
             }
         } else {
-            // Scientific row. Ring indices mirror the CHIPS publisher above:
-            // C, the tokens, then the trig-unit toggle.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(vertical = chipRowGap()),
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                ToolPanelChip("C", modifier = Modifier.focusRing(focusedChip == 0)) {
-                    callbacks.onCalcEdit("")
-                }
-                sciTokens.forEachIndexed { index, token ->
-                    ToolPanelChip(
-                        token.trimEnd('(', ' '),
-                        modifier = Modifier.focusRing(focusedChip == index + 1),
-                    ) { append(token) }
-                }
+            // Scientific row. Ring indices mirror the CHIPS publisher above.
+            // A chip held and dragged takes another place (#1536).
+            val arranging = MathToolMemory.arranging
+            DragTagRow(
+                tags = if (arranging) emptyList() else functions,
+                onMove = { callbacks.onArrange(CalcRows.FUNCTIONS, it) },
+                modifier = Modifier.fillMaxWidth().padding(vertical = chipRowGap()),
+                spacing = 5.dp,
+                onTap = runFunction,
+                trailing = {
+                    ArrangeChips(custom = keyOrder != null || CalcRows.FUNCTIONS in orders) {
+                        callbacks.onArrange(CalcRows.KEYPAD, null)
+                        callbacks.onArrange(CalcRows.FUNCTIONS, null)
+                    }
+                },
+            ) { id, _ ->
                 ToolPanelChip(
-                    trigUnit,
-                    selected = true,
-                    modifier = Modifier.focusRing(focusedChip == sciTokens.size + 1),
-                ) { callbacks.onCalcToggleDegrees() }
+                    if (id == CALC_TRIG_UNIT) trigUnit else id.trimEnd('(', ' '),
+                    selected = id == CALC_TRIG_UNIT,
+                    modifier = Modifier.focusRing(focusedChip == functions.indexOf(id)),
+                    onClick = null,
+                )
             }
             keypad(Modifier.weight(1f))
         }
     }
     }
 }
+
+/** The function row's chips that type nothing: clear, and degrees or radians. */
+private const val CALC_CLEAR = "C"
+private const val CALC_TRIG_UNIT = "deg"
+
+/** The function row as shipped, each chip by what it types. */
+private val CalcFunctions = listOf(
+    CALC_CLEAR, "sin(", "cos(", "tan(", "π", "e", "^", "√", "ln(", "log(", "abs(", "mod ", CALC_TRIG_UNIT,
+)
 
 /** The calculator's display and function row at full size, over its keypad. */
 private val CalcChrome = 88.dp
@@ -1201,13 +1207,23 @@ internal fun UnitConverterPanel(
 
     // Ring regions. From and to publish as one 2×n grid so Down/Up crosses
     // between the rows; the keypad stays ring-free (physical digits type).
+    // The chips in the order the user dragged them into (#1536), as places in
+    // the catalogue, which is what the panel remembers its picks by.
+    val orders = state.settings.toolbox.calc.order
+    val shownCategories = remember(orders) {
+        UnitConvert.categories.indices.toList().inOrder(orders[CalcRows.CATEGORIES]) { UnitConvert.categories[it].id }
+    }
+    val shownUnits = remember(orders, category) {
+        category.units.indices.toList().inOrder(orders[CalcRows.units(category.id)]) { category.units[it].symbol }
+    }
+    val onMoveUnits: (List<String>) -> Unit = { callbacks.onArrange(CalcRows.units(category.id), it) }
     val unitCount = category.units.size
     PanelFocusTarget(
         panel = PanelMode.UNIT_CONVERT,
         region = FocusRegion.CATEGORIES,
         count = UnitConvert.categories.size,
         columns = UnitConvert.categories.size,
-    ) { index -> if (index in UnitConvert.categories.indices) categoryIndex = index }
+    ) { index -> shownCategories.getOrNull(index)?.let { categoryIndex = it } }
     PanelFocusTarget(
         panel = PanelMode.UNIT_CONVERT,
         region = FocusRegion.CHIPS,
@@ -1215,8 +1231,8 @@ internal fun UnitConverterPanel(
         columns = unitCount.coerceAtLeast(1),
     ) { index ->
         when {
-            index < unitCount -> fromIndex = index
-            index < unitCount * 2 -> toIndex = index - unitCount
+            index < unitCount -> fromIndex = shownUnits[index]
+            index < unitCount * 2 -> toIndex = shownUnits[index - unitCount]
         }
     }
     PanelFocusTarget(
@@ -1234,39 +1250,42 @@ internal fun UnitConverterPanel(
     val focusedChip = state.focusedIndex(FocusRegion.CHIPS)
     val focusedAction = state.focusedIndex(FocusRegion.ACTIONS)
 
-    ChipsShareTheSqueeze(chrome = UnitChrome, keypadRows = 4) {
+    ChipsShareTheSqueeze(state, chrome = UnitChrome, keypadRows = 4) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 6.dp, vertical = 2.dp),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-            UnitConvert.categories.forEachIndexed { index, cat ->
-                ToolPanelChip(
-                    stringResource(cat.nameRes),
-                    selected = index == categoryIndex,
-                    modifier = Modifier.focusRing(index == focusedCategory),
-                ) {
-                    categoryIndex = index
-                }
-            }
+        DragTagRow(
+            tags = shownCategories.map { UnitConvert.categories[it].id },
+            onMove = { callbacks.onArrange(CalcRows.CATEGORIES, it) },
+            modifier = Modifier.fillMaxWidth(),
+            spacing = 5.dp,
+            onTap = { id -> UnitConvert.categories.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { categoryIndex = it } },
+        ) { id, _ ->
+            val index = UnitConvert.categories.indexOfFirst { it.id == id }
+            ToolPanelChip(
+                stringResource(UnitConvert.categories[index].nameRes),
+                selected = index == categoryIndex,
+                modifier = Modifier.focusRing(focusedCategory != null && shownCategories.getOrNull(focusedCategory) == index),
+                onClick = null,
+            )
         }
         UnitChipRow(
             label = stringResource(R.string.ime_converter_from_label),
             units = category.units,
+            shown = shownUnits,
             selected = fromIndex,
             focused = focusedChip?.takeIf { it < unitCount },
+            onMove = onMoveUnits,
         ) { fromIndex = it }
         UnitChipRow(
             label = stringResource(R.string.ime_converter_to_label),
             units = category.units,
+            shown = shownUnits,
             selected = toIndex,
             focused = focusedChip?.takeIf { it >= unitCount }?.minus(unitCount),
+            onMove = onMoveUnits,
         ) { toIndex = it }
         Row(
             modifier = Modifier
@@ -1285,7 +1304,7 @@ internal fun UnitConverterPanel(
                 focused = focusedAction == 0,
             )
             Text(
-                resultText.orEmpty(),
+                groupedNumbers(resultText.orEmpty()),
                 color = kb.accent,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1329,8 +1348,12 @@ private val CurrencyChrome = 117.dp
 private fun UnitChipRow(
     label: String,
     units: List<UnitConvert.ConvUnit>,
+    /** The order they are in, as places in [units]. */
+    shown: List<Int>,
     selected: Int,
+    /** The one the hardware ring is on, counted along the row. */
     focused: Int? = null,
+    onMove: (List<String>) -> Unit,
     onSelect: (Int) -> Unit,
 ) {
     val kb = LocalKbTheme.current
@@ -1341,19 +1364,20 @@ private fun UnitChipRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, color = kb.secondaryText, fontSize = 10.sp, modifier = Modifier.width(34.dp))
-        Row(
-            modifier = Modifier
-                .weight(1f)
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            units.forEachIndexed { index, unit ->
-                ToolPanelChip(
-                    unit.symbol,
-                    selected = index == selected,
-                    modifier = Modifier.focusRing(index == focused),
-                ) { onSelect(index) }
-            }
+        val symbols = shown.map { units[it].symbol }
+        DragTagRow(
+            tags = symbols,
+            onMove = onMove,
+            modifier = Modifier.weight(1f),
+            spacing = 4.dp,
+            onTap = { symbol -> units.indexOfFirst { it.symbol == symbol }.takeIf { it >= 0 }?.let(onSelect) },
+        ) { symbol, _ ->
+            ToolPanelChip(
+                symbol,
+                selected = symbol == units.getOrNull(selected)?.symbol,
+                modifier = Modifier.focusRing(focused != null && symbols.getOrNull(focused) == symbol),
+                onClick = null,
+            )
         }
     }
 }
@@ -1400,7 +1424,7 @@ internal fun CurrencyPanel(
     val offline = OfflineBuild.isThisBuild
     val context = LocalContext.current
 
-    ChipsShareTheSqueeze(chrome = CurrencyChrome, keypadRows = 4) {
+    ChipsShareTheSqueeze(state, chrome = CurrencyChrome, keypadRows = 4) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -1445,7 +1469,9 @@ internal fun CurrencyPanel(
                 }
             }
             is CurrencyUi.Ready -> {
-                val sections = remember(currency.rates) { codeSections(currency.rates) }
+                val firstCodes = state.settings.toolbox.calc.order[CalcRows.CURRENCIES]
+                val sections = remember(currency.rates, firstCodes) { codeSections(currency.rates, firstCodes) }
+                val onMoveCodes: (List<String>) -> Unit = { callbacks.onArrange(CalcRows.CURRENCIES, it) }
                 // The search types on the keyboard's own keys, which the box
                 // and the full screen do not have.
                 val searchable = state.panel == PanelMode.CURRENCY && !LocalInFloatingBox.current
@@ -1492,6 +1518,7 @@ internal fun CurrencyPanel(
                     focusedCode = focusedChip?.takeIf { it < codeCount }
                         ?.let { flatCodes.getOrNull(it) },
                     onSearch = openSearch?.let { open -> { open(false) } },
+                    onMove = onMoveCodes,
                 ) { onPairChange(it, toCode) }
                 CurrencyChipRow(
                     stringResource(R.string.ime_converter_to_label),
@@ -1501,6 +1528,7 @@ internal fun CurrencyPanel(
                     focusedCode = focusedChip?.takeIf { it >= codeCount }
                         ?.let { flatCodes.getOrNull(it - codeCount) },
                     onSearch = openSearch?.let { open -> { open(true) } },
+                    onMove = onMoveCodes,
                 ) { onPairChange(fromCode, it) }
                 val amount = amountText.toDoubleOrNull()
                 val converted = amount?.let {
@@ -1555,7 +1583,7 @@ internal fun CurrencyPanel(
                         focused = focusedAction == 0,
                     )
                     Text(
-                        if (resultText != null) "$resultText $toCode" else "",
+                        if (resultText != null) "${groupedNumbers(resultText)} $toCode" else "",
                         color = kb.accent,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -1618,12 +1646,14 @@ private data class CodeSection(@StringRes val label: Int, val codes: List<String
  * The picker list: the pinned favourites, then the coins in catalogue
  * order, then every other code alphabetically. With no coins in the table
  * the two remaining sections read as one flat list, exactly as before.
+ * [first] is the user's own list for the pinned ones (#1536), coins and all.
  */
-private fun codeSections(rates: CurrencyClient.Rates): List<CodeSection> {
-    val coins = rates.crypto
-    val popular = CurrencyClient.popular.filter { it in rates.rates }
+private fun codeSections(rates: CurrencyClient.Rates, first: List<String>? = null): List<CodeSection> {
+    val pinned = first?.distinct() ?: CurrencyClient.popular
+    val coins = if (first == null) rates.crypto else rates.crypto.filterNot { it in pinned }
+    val popular = pinned.filter { it in rates.rates }
     val rest = rates.rates.keys
-        .filterNot { it in CurrencyClient.popular || it in coins }
+        .filterNot { it in pinned || it in coins }
         .sorted()
     return buildList {
         add(CodeSection(R.string.ime_currency_section_popular, popular))
@@ -1659,14 +1689,52 @@ private fun CurrencyChipRow(
     showHeadings: Boolean,
     focusedCode: String? = null,
     onSearch: (() -> Unit)? = null,
+    /** The user's own first currencies, after one was held and moved (#1536). */
+    onMove: (List<String>) -> Unit,
     onSelect: (String) -> Unit,
 ) {
     val kb = LocalKbTheme.current
     val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
+    var lifted by remember { mutableStateOf<String?>(null) }
+    var shift by remember { mutableFloatStateOf(0f) }
+    val first by rememberUpdatedState(sections.first().codes)
+    val latestMove by rememberUpdatedState(onMove)
+    val latestSelect by rememberUpdatedState(onSelect)
+    // Held and let go, a currency goes to the front; held and dragged, to
+    // where it is dropped among the first ones, or out of them.
+    val moveLabel = stringResource(R.string.ime_currency_to_front)
+    val toFront: (String) -> Unit = { code ->
+        latestMove(listOf(code) + first.filter { it != code })
+        scope.launch { listState.scrollToItem(0) }
+    }
+    val drop: (String, Float) -> Unit = drop@{ code, travelled ->
+        val onScreen = listState.layoutInfo.visibleItemsInfo
+        val own = onScreen.firstOrNull { it.key == code } ?: return@drop
+        val middle = own.offset + own.size / 2f + travelled
+        val others = first.filter { it != code }
+        // The one it was dropped after. Nothing, or the first heading, is the
+        // left end: in front of the first one showing.
+        val after = onScreen.lastOrNull { it.key != code && it.offset + it.size / 2f < middle }
+        val at = if (after == null || after.key == sections.first().label) {
+            val next = onScreen.mapNotNull { it.key as? String }.firstOrNull { it in others }
+            others.indexOf(next).coerceAtLeast(0)
+        } else {
+            others.indexOf(after.key as? String) + 1
+        }
+        if (at > 0 || after == null || after.key == sections.first().label) {
+            latestMove(others.toMutableList().apply { add(at, code) })
+        } else if (code in first && others.isNotEmpty()) {
+            // Past the first ones: a currency of theirs goes back to the rest.
+            latestMove(others)
+        }
+    }
     // The coin section sits between the favourites and the long alphabetical
     // tail, so without this the chip that is actually selected is usually
     // scrolled off the row.
-    LaunchedEffect(selected, sections, showHeadings) {
+    // Not after one is moved, which would jump away from where it was put.
+    LaunchedEffect(selected, sections.sumOf { it.codes.size }, showHeadings) {
         val index = flatIndexOf(selected, sections, showHeadings)
         if (index >= 0) listState.scrollToItem(index)
     }
@@ -1690,7 +1758,7 @@ private fun CurrencyChipRow(
         ) {
             for (section in sections) {
                 if (showHeadings) {
-                    item {
+                    item(key = section.label) {
                         Text(
                             stringResource(section.label),
                             color = kb.secondaryText,
@@ -1698,13 +1766,45 @@ private fun CurrencyChipRow(
                         )
                     }
                 }
-                items(section.codes.size) { index ->
+                items(section.codes.size, key = { section.codes[it] }) { index ->
                     val code = section.codes[index]
+                    val up = lifted == code
                     ToolPanelChip(
                         code,
                         selected = code == selected,
-                        modifier = Modifier.focusRing(code == focusedCode),
-                    ) { onSelect(code) }
+                        modifier = Modifier
+                            .zIndex(if (up) 1f else 0f)
+                            .graphicsLayer {
+                                translationX = if (up) shift else 0f
+                                if (up) {
+                                    scaleX = 1.06f
+                                    scaleY = 1.06f
+                                }
+                            }
+                            .focusRing(code == focusedCode)
+                            .semantics(mergeDescendants = true) {
+                                role = Role.Button
+                                onClick { latestSelect(code); true }
+                                onLongClick(moveLabel) { toFront(code); true }
+                            }
+                            .pointerInput(code) {
+                                tapHoldOrDrag(
+                                    haptic = haptic,
+                                    onTap = { latestSelect(code) },
+                                    onHold = { toFront(code) },
+                                    onDrag = { travel ->
+                                        lifted = code
+                                        shift = travel
+                                    },
+                                    onDrop = { travelled ->
+                                        lifted = null
+                                        shift = 0f
+                                        drop(code, travelled)
+                                    },
+                                )
+                            },
+                        onClick = null,
+                    )
                 }
             }
         }

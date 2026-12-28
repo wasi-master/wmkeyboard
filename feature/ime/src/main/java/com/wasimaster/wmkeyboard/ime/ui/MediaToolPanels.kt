@@ -417,6 +417,7 @@ private fun CaretQueryText(
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     // No caret while a span is selected: the highlight marks where typing lands.
     val caretShown = active && !selecting && !selectedAll
+    val spaced = rememberSpacedText(query)
     val lit = rememberCaretBlink(caret to query, LocalKbTheme.current.reduceMotion, caretShown)
     Box(
         modifier = modifier
@@ -440,7 +441,7 @@ private fun CaretQueryText(
             ),
     ) {
         Text(
-            text = query,
+            text = spaced.text,
             color = textColor,
             fontSize = fontSize,
             maxLines = 1,
@@ -466,6 +467,7 @@ private fun CaretQueryText(
                     LocalKbTheme.current.accent.copy(alpha = HighlightAlpha),
                 ) { layout }
                 .fieldCaret(if (caretShown) caret else -1, query, textColor, lit) { layout }
+                .digitSeparators(spaced, textColor, fontSize) { layout }
                 // Room for a caret at the end: the scroll above clips to the text's own width.
                 .absolutePadding(right = FieldCaretWidth),
         )

@@ -2835,6 +2835,10 @@ internal object SettingsRowIcons {
         put(R.string.theme_glide_trail_lights_keys_title) { Icons.Outlined.Lightbulb }
         put(R.string.theme_skin_load_title) { Icons.Outlined.FileOpen }
         put(R.string.appearance_toolbox_back_lowers_title) { Icons.Outlined.Keyboard }
+        put(R.string.appearance_toolbox_return_title) { Icons.Outlined.Apps }
+        put(R.string.tooldetail_calc_group_title) { Icons.Outlined.Numbers }
+        put(R.string.tooldetail_calc_open_on_title) { Icons.Outlined.Tab }
+        put(R.string.tooldetail_calc_order_title) { Icons.Outlined.RestartAlt }
         put(R.string.backup_pcloud_region_title) { Icons.Outlined.Public }
         put(R.string.backup_nas_own_cert_title) { Icons.Outlined.Security }
         put(R.string.backup_downloads_export_title) { Icons.Outlined.Download }
@@ -3319,6 +3323,8 @@ internal object SettingsRowIcons {
         put(R.string.layout_editor_fill_rows_title) { Icons.Outlined.ViewStream }
         put(R.string.layout_side_padding_letters_title) { Icons.Outlined.Straighten }
         put(R.string.typing_space_cursor_motion_title) { Icons.Outlined.OpenWith }
+        put(R.string.typing_auto_close_before_text_title) { Icons.Outlined.DataArray }
+        put(R.string.typing_backspace_empty_pair_title) { Icons.AutoMirrored.Outlined.Backspace }
         put(R.string.files_tool_recycle_bin_title) { Icons.Outlined.Delete }
     }
 

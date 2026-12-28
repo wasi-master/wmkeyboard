@@ -360,6 +360,8 @@ object SmartSuggest {
         /** "1234567" → the same digits punctuated. */
         val numberChips: Boolean = true,
         val numberGrouping: NumberGrouping = NumberGrouping.AUTO,
+        /** Sums' and units' chips show their numbers with separators too, as currency's do (#1536). */
+        val groupResults: Boolean = false,
         /**
          * The language being typed in, as a locale tag. Only read when
          * [numberGrouping] is [NumberGrouping.AUTO], which follows it.
@@ -895,6 +897,13 @@ object SmartSuggest {
     private fun cryptoAware(value: Double, isCrypto: Boolean, ctx: Context): String =
         MoneyFormat.amount(value, isCrypto, ctx.currencyDecimals, ctx.cryptoDecimals)
 
+    /** The answers with their separators in, where the setting asks; what the chip types stays plain. */
+    private fun List<ChipTier>.grouped(ctx: Context): List<ChipTier> {
+        if (!ctx.groupResults) return this
+        val style = NumberGroups.styleFor(ctx.numberGrouping, ctx.numberLocale)
+        return map { it.copy(result = NumberGroups.groupIn(it.result, style)) }
+    }
+
     /**
      * The amount the panel opens with. It goes into a text field that reads
      * plain digits back, so it stays ungrouped; four decimals would round a
@@ -1218,7 +1227,7 @@ object SmartSuggest {
                 to = to.symbol,
                 value = digits,
             ),
-            tiers = unitTiers(amount, token, spaced, digits, from, to, result, converted, style, ctx),
+            tiers = unitTiers(amount, token, spaced, digits, from, to, result, converted, style, ctx).grouped(ctx),
         )
     }
 
@@ -1626,7 +1635,7 @@ object SmartSuggest {
             replaceSpan = if (explicit) 0 else raw.trimStart().length,
             tool = ToolbarTool.CALCULATOR,
             prefill = ToolPrefill.Calc(expression),
-            tiers = tiers,
+            tiers = tiers.grouped(ctx),
             other = otherAnswer(raw, result, explicit),
         )
     }

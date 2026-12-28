@@ -1,8 +1,10 @@
 package com.wasimaster.wmkeyboard.ime.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -49,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -56,10 +60,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowBack
+import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.ArrowForward
 import com.wasimaster.wmkeyboard.core.icons.symbols.automirrored.outlined.Backspace
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Calculate
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Close
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenWith
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Search
 import com.wasimaster.wmkeyboard.core.theme.FrostSurface
 import com.wasimaster.wmkeyboard.core.tools.CalcEngine
@@ -72,6 +79,7 @@ import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.ime.CaptureTarget
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
+import com.wasimaster.wmkeyboard.ime.calc.CalcSheetAction
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelField
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelFieldButton
 import com.wasimaster.wmkeyboard.ime.ui.kit.PanelHeaderChips
@@ -80,8 +88,9 @@ import com.wasimaster.wmkeyboard.ime.ui.kit.panelHeaderField
 import com.wasimaster.wmkeyboard.ime.ui.kit.panelTabHeight
 
 /**
- * The calculator tool's pages (#1574). The plain calculator is the first and
- * the one the tool always opens on; the rest are tabs in its header.
+ * The calculator tool's pages (#1574), as tabs in its header. It opens on the
+ * plain calculator, or on the one picked in its settings (#1536). Named as
+ * [com.wasimaster.wmkeyboard.core.settings.CalcPage] names them.
  */
 internal enum class MathPage(@StringRes val labelRes: Int) {
     CALCULATOR(R.string.ime_math_tab_calculator),
@@ -96,6 +105,14 @@ internal enum class MathPage(@StringRes val labelRes: Int) {
 
     /** The pages with a field that the keys type into, and its focus switch (#665). */
     val hasField: Boolean get() = this == CALCULATOR || this == SCIENTIFIC || this == EQUATIONS
+
+    companion object {
+        /** The page to open on. A sum brought along, from a chip, needs one of the two that show it. */
+        fun opening(state: KeyboardUiState): MathPage {
+            val picked = entries.firstOrNull { it.name == state.settings.toolbox.calc.openOn.name } ?: CALCULATOR
+            return if (state.calcExpression.isBlank() || picked == SCIENTIFIC) picked else CALCULATOR
+        }
+    }
 }
 
 /** How a chart page draws its numbers. */
@@ -108,13 +125,16 @@ internal data class GraphViewport(val xMin: Double, val xMax: Double, val yMin: 
  * What the math pages hold between openings of the calculator, for as long as
  * the keyboard runs: the memory, the formula being filled in, the functions on
  * the graph, the chart's numbers and the element that is open. Shut and opened again, the tool comes
- * back on the plain calculator with all of it still there a tab away.
+ * back on the page it opens on with all of it still there a tab away.
  */
 @Stable
 internal object MathToolMemory {
     var memory by mutableStateOf<Double?>(null)
     var inverse by mutableStateOf(false)
     var hyperbolic by mutableStateOf(false)
+
+    /** The keypads' keys are being put in another order (#1536): they are dragged, and type nothing. */
+    var arranging by mutableStateOf(false)
 
     var constantGroup by mutableStateOf(MathConstants.Group.MATHS)
 
@@ -195,7 +215,7 @@ internal fun CalculatorTool(
     converter: ConverterCallbacks,
     onSearchToggle: () -> Unit,
 ) {
-    var page by rememberSaveable { mutableStateOf(MathPage.CALCULATOR) }
+    var page by rememberSaveable { mutableStateOf(MathPage.opening(state)) }
     val searching = page == MathPage.CONSTANTS && state.unicodeQuery != null
     // Leaving the constants page shuts its search, so the keys type into the
     // expression again.
@@ -228,7 +248,7 @@ internal fun CalculatorTool(
  */
 @Composable
 internal fun CalculatorBox(state: KeyboardUiState, onInsert: (String) -> Unit, converter: ConverterCallbacks) {
-    var page by rememberSaveable { mutableStateOf(MathPage.CALCULATOR) }
+    var page by rememberSaveable { mutableStateOf(MathPage.opening(state)) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val tabs = page != MathPage.CALCULATOR || maxHeight >= BoxTabsHeight
         Column(Modifier.fillMaxSize()) {
@@ -263,15 +283,19 @@ private fun MathPageContent(
         select(MathPage.CALCULATOR)
         converter.onCalcType(text)
     }
-    when (page) {
-        MathPage.CALCULATOR -> CalculatorPanel(state, onInsert, converter)
-        MathPage.SCIENTIFIC -> ScientificPage(state, onInsert, converter)
-        MathPage.EQUATIONS -> EquationsPage(state, onInsert, converter, onGraph = { select(MathPage.GRAPH) })
-        MathPage.CONSTANTS -> ConstantsPage(query, onInsert, use, onSearch)
-        MathPage.FORMULAS -> FormulasPage(state, onInsert)
-        MathPage.GRAPH -> GraphPage(state, onInsert, converter)
-        MathPage.CHART -> ChartPage(state, onInsert)
-        MathPage.ELEMENTS -> ElementsPage(onInsert, use)
+    // Arranging the keys ends with the page they are on.
+    DisposableEffect(page) { onDispose { MathToolMemory.arranging = false } }
+    WithDigitGroups(state) {
+        when (page) {
+            MathPage.CALCULATOR -> CalculatorPanel(state, onInsert, converter)
+            MathPage.SCIENTIFIC -> ScientificPage(state, onInsert, converter)
+            MathPage.EQUATIONS -> EquationsPage(state, onInsert, converter, onGraph = { select(MathPage.GRAPH) })
+            MathPage.CONSTANTS -> ConstantsPage(query, onInsert, use, onSearch)
+            MathPage.FORMULAS -> FormulasPage(state, onInsert)
+            MathPage.GRAPH -> GraphPage(state, onInsert, converter)
+            MathPage.CHART -> ChartPage(state, onInsert)
+            MathPage.ELEMENTS -> ElementsPage(onInsert, use)
+        }
     }
 }
 
@@ -344,8 +368,10 @@ private fun RowScope.MathSearchBar(state: KeyboardUiState, onClose: () -> Unit) 
 /**
  * A key of the math pages' keypads, dressed like the calculator's own: the
  * theme's key shape, face and border. [lit] is a toggle that is on, drawn
- * the way the calculator draws its = key.
+ * the way the calculator draws its = key. [alt] is what a press and hold
+ * types (#1536), small in the corner, with [onHold] to type it.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MathKey(
     label: String,
@@ -354,6 +380,8 @@ internal fun MathKey(
     lit: Boolean = false,
     icon: ImageVector? = null,
     description: String? = null,
+    alt: String? = null,
+    onHold: (() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
     val kb = LocalKbTheme.current
@@ -367,7 +395,13 @@ internal fun MathKey(
             .then(if (kb.keysHaveFaces) Modifier.frostGlass(kb, shape, FrostSurface.KEYS) else Modifier)
             .background(if (filled) kb.toolCircleActive else kb.keyFace(kb.key))
             .panelKeyBorder(kb, shape)
-            .clickable { feedback(); onClick() }
+            .then(
+                if (onHold == null) {
+                    Modifier.clickable { feedback(); onClick() }
+                } else {
+                    Modifier.combinedClickable(onLongClickLabel = alt, onLongClick = onHold) { feedback(); onClick() }
+                },
+            )
             .then(
                 if (icon == null && description != null) {
                     Modifier.semantics { contentDescription = description }
@@ -395,19 +429,57 @@ internal fun MathKey(
                 maxLines = 1,
             )
         }
+        if (alt != null) {
+            Text(
+                alt,
+                color = content.copy(alpha = content.alpha * 0.6f),
+                fontSize = 9.sp,
+                lineHeight = 10.sp,
+                maxLines = 1,
+                // The press and hold's label says it already.
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = 4.dp).clearAndSetSemantics {},
+            )
+        }
     }
 }
 
 /** A keypad's backspace, drawn as the key grid's backspace icon. */
 internal const val MATH_BACKSPACE = "⌫"
 
-/** Rows of [MathKey]s that share the height they are given. */
+/**
+ * Rows of [MathKey]s that share the height they are given. With an [onSwap]
+ * the keys are being arranged (#1536): each is dragged onto the one it changes
+ * places with, both told as places in the grid.
+ */
 @Composable
 internal fun MathKeyGrid(
     rows: List<List<String>>,
     modifier: Modifier = Modifier,
+    onSwap: ((Int, Int) -> Unit)? = null,
     keyFor: @Composable (label: String, modifier: Modifier) -> Unit,
 ) {
+    if (onSwap != null) {
+        var liftedRow by remember { mutableIntStateOf(-1) }
+        val sizes = rows.map { it.size }
+        Column(modifier) {
+            rows.forEachIndexed { at, row ->
+                // The row a key is lifted from draws over the others.
+                Row(Modifier.weight(1f).zIndex(if (at == liftedRow) 1f else 0f)) {
+                    row.forEachIndexed { column, label ->
+                        ArrangeKey(
+                            row = at,
+                            column = column,
+                            rowSizes = sizes,
+                            onLift = { up -> liftedRow = if (up) at else -1 },
+                            onSwap = onSwap,
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        ) { inside -> keyFor(label, inside) }
+                    }
+                }
+            }
+        }
+        return
+    }
     Column(modifier) {
         for (row in rows) {
             Row(Modifier.weight(1f)) {
@@ -415,6 +487,28 @@ internal fun MathKeyGrid(
             }
         }
     }
+}
+
+/**
+ * The end of a keypad's chip row (#1536): the button that starts arranging the
+ * keys, or, while they are, what to do, Done and Reset. [custom] is whether
+ * there is an order to reset.
+ */
+@Composable
+internal fun ArrangeChips(custom: Boolean, onReset: () -> Unit) {
+    val mem = MathToolMemory
+    if (!mem.arranging) {
+        ToolPanelChip(stringResource(R.string.ime_math_arrange), icon = Icons.Outlined.OpenWith) { mem.arranging = true }
+        return
+    }
+    ToolPanelChip(stringResource(CommonR.string.common_done), selected = true) { mem.arranging = false }
+    if (custom) ToolPanelChip(stringResource(CommonR.string.common_reset), onClick = onReset)
+    Text(
+        stringResource(R.string.ime_math_arrange_hint),
+        color = LocalKbTheme.current.secondaryText,
+        fontSize = 12.sp,
+        maxLines = 1,
+    )
 }
 
 // ---- scientific page ----
@@ -439,6 +533,7 @@ private fun ScientificPage(state: KeyboardUiState, onInsert: (String) -> Unit, c
         else runCatching { CalcEngine.evaluate(expression, degrees) }
     }
     val resultText = result?.getOrNull()?.let { CalcEngine.format(it, precision) }
+    val order = state.settings.toolbox.calc.order[CalcRows.SCIENTIFIC]
 
     Column(
         modifier = Modifier
@@ -455,6 +550,10 @@ private fun ScientificPage(state: KeyboardUiState, onInsert: (String) -> Unit, c
             horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (mem.arranging) {
+                ArrangeChips(custom = order != null) { callbacks.onArrange(CalcRows.SCIENTIFIC, null) }
+                return@Row
+            }
             ToolPanelChip("2nd", selected = mem.inverse) { mem.inverse = !mem.inverse }
             ToolPanelChip("hyp", selected = mem.hyperbolic) { mem.hyperbolic = !mem.hyperbolic }
             ToolPanelChip(
@@ -471,30 +570,45 @@ private fun ScientificPage(state: KeyboardUiState, onInsert: (String) -> Unit, c
             ToolPanelChip("M−", enabled = result?.isSuccess == true) {
                 result?.getOrNull()?.let { mem.memory = (mem.memory ?: 0.0) - it }
             }
+            // The caret a step back or on (#1536), the way the equation page's keys move it.
+            ToolPanelChip(stringResource(R.string.ime_math_caret_back_desc), icon = Icons.AutoMirrored.Outlined.ArrowBack) {
+                callbacks.onCalcSheet(CalcSheetAction.MoveCaret(-1))
+            }
+            ToolPanelChip(stringResource(R.string.ime_math_caret_forward_desc), icon = Icons.AutoMirrored.Outlined.ArrowForward) {
+                callbacks.onCalcSheet(CalcSheetAction.MoveCaret(1))
+            }
             mem.memory?.let { value ->
                 Text(
-                    stringResource(R.string.ime_math_memory_value, CalcEngine.format(value, precision)),
+                    stringResource(R.string.ime_math_memory_value, groupedNumbers(CalcEngine.format(value, precision))),
                     color = kb.secondaryText,
                     fontSize = 12.sp,
                     maxLines = 1,
                 )
             }
+            ArrangeChips(custom = false) {}
         }
         val inv = mem.inverse
         val hyp = mem.hyperbolic
-        val keys = remember(inv, hyp) { scientificKeys(inv, hyp) }
+        val keys = remember(inv, hyp, order) { scientificKeys(inv, hyp).arranged(order) }
         val tokenOf = remember(keys) { keys.flatten().toMap() }
+        val swap: (Int, Int) -> Unit = { a, b ->
+            callbacks.onArrange(CalcRows.SCIENTIFIC, swappedPlaces(order, keys.sumOf { it.size }, a, b))
+        }
         MathKeyGrid(
             rows = keys.map { row -> row.map { it.first } },
             modifier = Modifier.weight(1f).fillMaxWidth(),
+            onSwap = swap.takeIf { mem.arranging },
         ) { label, modifier ->
             val token = tokenOf[label] ?: label
+            val alt = heldKey(token, hyp)
             MathKey(
                 label,
                 modifier = modifier,
                 accent = label == KEY_EQUALS,
                 icon = if (label == MATH_BACKSPACE) Icons.AutoMirrored.Outlined.Backspace else null,
                 description = if (label == MATH_BACKSPACE) stringResource(CommonR.string.common_delete) else null,
+                alt = alt?.first,
+                onHold = alt?.let { (_, held) -> { callbacks.onCalcType(held) } },
             ) {
                 when (token) {
                     MATH_BACKSPACE -> callbacks.onCalcBackspace()
@@ -534,6 +648,32 @@ private fun scientificKeys(inverse: Boolean, hyperbolic: Boolean): List<List<Pai
         listOf("nPr" to "P", "nCr" to "C", "mod" to "mod", "%" to "%", "1" to "1", "2" to "2", "3" to "3", "−" to "−"),
         listOf("eˣ" to "exp(", "10ˣ" to "10^", "×10ˣ" to "×10^", KEY_CLEAR to CLEAR_TOKEN, "0" to "0", "." to ".", KEY_EQUALS to KEY_EQUALS, "+" to "+"),
     )
+}
+
+/**
+ * What a press and hold types on the key that types [token] (#1536), label to
+ * token: a function's inverse, so none of them needs 2nd first. Null for a key
+ * with nothing more to it.
+ */
+private fun heldKey(token: String, hyperbolic: Boolean): Pair<String, String>? {
+    for (name in listOf("sin", "cos", "tan")) {
+        val fn = name + if (hyperbolic) "h" else ""
+        if (token == "$fn(") return "$fn⁻¹" to "a$fn("
+        if (token == "a$fn(") return fn to "$fn("
+    }
+    return when (token) {
+        "ln(" -> "eˣ" to "exp("
+        "exp(" -> "ln" to "ln("
+        "log(" -> "10ˣ" to "10^"
+        "10^" -> "log" to "log("
+        "^2" -> "x³" to "^3"
+        "^3" -> "x²" to "^2"
+        "√" -> "∛" to "cbrt("
+        "cbrt(" -> "√" to "√"
+        "P" -> "nCr" to "C"
+        "C" -> "nPr" to "P"
+        else -> null
+    }
 }
 
 /** A number as the calculator types it: bracketed when negative, so it never reads as a subtraction. */
@@ -598,7 +738,7 @@ private fun ExpressionDisplay(
             }
             val failure = result?.exceptionOrNull() as? CalcEngine.CalcException
             val line = when {
-                resultText != null -> "= $resultText"
+                resultText != null -> "= ${groupedNumbers(resultText)}"
                 failure != null -> stringResource(failure.messageRes, failure.detail)
                 result != null -> "…"
                 else -> " "
@@ -670,22 +810,27 @@ private fun ConstantsPage(
     }
     Column(Modifier.fillMaxSize()) {
         if (query == null) {
-            LazyRow(
+            Row(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                contentPadding = PaddingValues(horizontal = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (onSearch != null) {
-                    item {
-                        ToolPanelChip(
-                            stringResource(R.string.ime_math_constants_search),
-                            icon = Icons.Outlined.Search,
-                            onClick = onSearch,
-                        )
+                LazyRow(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    items(MathConstants.Group.entries) { g ->
+                        ToolPanelChip(stringResource(g.nameRes), selected = g == group) { mem.constantGroup = g }
                     }
                 }
-                items(MathConstants.Group.entries) { g ->
-                    ToolPanelChip(stringResource(g.nameRes), selected = g == group) { mem.constantGroup = g }
+                // At the right end and always in reach (#1536), not a chip that scrolls off.
+                if (onSearch != null) {
+                    ToolPanelChip(
+                        stringResource(R.string.ime_math_constants_search),
+                        icon = Icons.Outlined.Search,
+                        modifier = Modifier.padding(end = 6.dp),
+                        onClick = onSearch,
+                    )
                 }
             }
         }

@@ -476,6 +476,9 @@ object CalcEngine {
                 c == '√' -> { pos++; applyChecked("√", sqrt(parseUnary())) }
                 c.isDigit() || c == '.' -> parseNumber()
                 c.isLetter() || c == 'π' -> parseNameOrFunction()
+                // A power of nothing: x² pressed on an empty sum (#1536). The
+                // keys that type it show no "^" to call unexpected.
+                c == '^' -> throw CalcException(R.string.core_tools_calc_error_power_base)
                 else -> throw CalcException(R.string.core_tools_calc_error_unexpected, c.toString())
             }
         }

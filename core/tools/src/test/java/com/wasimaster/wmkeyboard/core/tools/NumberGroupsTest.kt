@@ -6,6 +6,18 @@ import org.junit.Test
 
 class NumberGroupsTest {
 
+    @Test
+    fun `a sum's numbers are grouped, its decimals and exponents not`() {
+        fun western(text: String) = NumberGroups.groupIn(text, NumberGrouping.WESTERN)
+        assertEquals("200,000,000", western("200000000"))
+        assertEquals("1,234,567×2.12345", western("1234567×2.12345"))
+        assertEquals("1.2345e+2000", western("1.2345e+2000"))
+        assertEquals("x2000 + 999", western("x2000 + 999"))
+        assertEquals("~12,000 km", western("~12000 km"))
+        assertEquals("12,34,567", NumberGroups.groupIn("1234567", NumberGrouping.SOUTH_ASIAN))
+        assertEquals("1234567", NumberGroups.groupIn("1234567", null))
+    }
+
     private fun western(digits: String) = NumberGroups.group(digits, NumberGrouping.WESTERN)
 
     private fun southAsian(digits: String) = NumberGroups.group(digits, NumberGrouping.SOUTH_ASIAN)

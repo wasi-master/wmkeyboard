@@ -70,4 +70,55 @@ object NumberGroups {
         }
         return groups.joinToString(separator.toString())
     }
+
+    /**
+     * Where the separators of [text]'s numbers go, as offsets into it: the
+     * whole part of every number in a sum ("1234567×2.5" has two, in the
+     * first). Decimals have none, nor the digits of a name (`x2000`) or of an
+     * exponent. For a field that draws the separators without holding them.
+     */
+    fun breaksIn(text: String, style: NumberGrouping): List<Int> {
+        val step = if (style == NumberGrouping.SOUTH_ASIAN) 2 else 3
+        val out = ArrayList<Int>()
+        var i = 0
+        while (i < text.length) {
+            if (text[i] !in '0'..'9') {
+                i++
+                continue
+            }
+            val start = i
+            while (i < text.length && text[i] in '0'..'9') i++
+            val before = text.getOrNull(start - 1)
+            if (before == '.' || before == '_' || before != null && before.isLetter()) continue
+            // "1e+20": a sign after an e is the exponent's.
+            if (before == '+' || before == '-' || before == '−') {
+                val e = text.getOrNull(start - 2)
+                if ((e == 'e' || e == 'E') && text.getOrNull(start - 3)?.isDigit() == true) continue
+            }
+            val at = ArrayList<Int>()
+            var from = i - 3
+            while (from > start) {
+                at += from
+                from -= step
+            }
+            out += at.asReversed()
+        }
+        return out
+    }
+
+    /** [text] with its numbers' separators in; see [breaksIn]. A null [style] leaves it as it is. */
+    fun groupIn(text: String, style: NumberGrouping?, separator: Char = ','): String {
+        val breaks = if (style == null) emptyList() else breaksIn(text, style)
+        if (breaks.isEmpty()) return text
+        return buildString(text.length + breaks.size) {
+            var next = 0
+            for (i in text.indices) {
+                if (next < breaks.size && breaks[next] == i) {
+                    append(separator)
+                    next++
+                }
+                append(text[i])
+            }
+        }
+    }
 }

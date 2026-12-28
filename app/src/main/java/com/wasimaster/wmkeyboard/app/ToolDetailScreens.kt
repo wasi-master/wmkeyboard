@@ -4013,6 +4013,9 @@ internal fun ToolDetailSettings(
                     info = stringResource(R.string.tooldetail_calc_precision_info),
                 ) { scope.launch { repository.setCalcPrecision(it.roundToInt()) } }
             }
+            item(level = SettingLevel.STANDARD) { CalcGroupDigitsRow(repository, settings) }
+            item(level = SettingLevel.STANDARD) { CalcOpenOnRow(repository, settings) }
+            item(level = SettingLevel.STANDARD) { CalcOrderResetRow(repository, settings) }
         }
         ToolbarTool.UNIT_CONVERT -> {
             SettingsGroup(
@@ -4037,6 +4040,7 @@ internal fun ToolDetailSettings(
                         default = SettingsDefaults.compoundUnits,
                     ) { scope.launch { repository.setCompoundUnits(it) } }
                 }
+                item(level = SettingLevel.STANDARD) { CalcGroupDigitsRow(repository, settings) }
                 // One setting shown on both converters' pages (#1268).
                 item(level = SettingLevel.STANDARD) {
                     ToggleSetting(
@@ -4066,6 +4070,7 @@ internal fun ToolDetailSettings(
                         onClick = { onNavigate("typing/chips") },
                     )
                 }
+                item(level = SettingLevel.STANDARD) { CalcGroupDigitsRow(repository, settings) }
                 item(visible = !OfflineBuild.isThisBuild, level = SettingLevel.STANDARD, waitsOnSetting = false) {
                     ToggleSetting(
                         R.string.tooldetail_currency_auto_fetch_title,

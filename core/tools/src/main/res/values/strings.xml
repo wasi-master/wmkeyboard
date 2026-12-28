@@ -204,6 +204,8 @@
     <!-- ================================================================== -->
 
     <!-- %1$s is the part of the expression the calculator cannot read. -->
+    <!-- Shown under a sum such as "²" with no number in front of the power. -->
+    <string name="core_tools_calc_error_power_base">Type the number before its power</string>
     <string name="core_tools_calc_error_unexpected">Unexpected “<xliff:g id="text">%1$s</xliff:g>”</string>
     <string name="core_tools_calc_error_undefined_result">Undefined result</string>
     <string name="core_tools_calc_error_too_large">The result is too large</string>

@@ -1133,6 +1133,14 @@
     <string name="tooldetail_calc_precision_title">Result precision</string>
     <string name="tooldetail_calc_precision_subtitle">Maximum number of decimal places. The unit converter uses it too</string>
     <string name="tooldetail_calc_precision_info">The most decimal places a result shows. The unit converter uses the same number. The default is 8.</string>
+    <string name="tooldetail_calc_group_title">Group digits</string>
+    <string name="tooldetail_calc_group_subtitle">1234567 shows as 1,234,567, in the calculator and both converters</string>
+    <string name="tooldetail_calc_group_info">Long numbers show with separators, in the box you type into, in the answers and on the calculator and unit chips over the keys. The style is the one picked in Grouping style under Smart chips. Only the display changes: what gets inserted has no separators in it. This setting is off by default.</string>
+    <string name="tooldetail_calc_open_on_title">Open on</string>
+    <string name="tooldetail_calc_open_on_subtitle">The tab the calculator starts on</string>
+    <string name="tooldetail_calc_open_on_info">The tab that shows when you open the calculator. Opened from a chip, it keeps to Calculator or Scientific, the two that show the sum. The default is Calculator.</string>
+    <string name="tooldetail_calc_order_title">Moved keys and chips</string>
+    <string name="tooldetail_calc_order_subtitle">Puts the keys and chips you moved in the calculator and the converters back in place</string>
 
     <!-- Unit converter tool. -->
     <string name="tooldetail_units_compound_title">Feet and inches</string>

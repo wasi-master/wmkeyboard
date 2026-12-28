@@ -21,6 +21,9 @@
     <string name="ime_math_memory_value">M = <xliff:g id="value" example="42">%1$s</xliff:g></string>
 
     <!-- Paper display: what TalkBack calls its two actions on the expression. -->
+    <!-- The button that lets the calculator's keys be dragged into another order, and what it says while they are. -->
+    <string name="ime_math_arrange">Move the keys</string>
+    <string name="ime_math_arrange_hint">Drag a key onto another to swap them</string>
     <string name="ime_math_caret_back_desc">Move the cursor back</string>
     <string name="ime_math_caret_forward_desc">Move the cursor forward</string>
 
