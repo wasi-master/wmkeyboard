@@ -99,6 +99,9 @@ fn write_atomic(path: &str, write: impl FnOnce(&mut BufWriter<File>) -> io::Resu
         let mut out = BufWriter::new(File::create(&temp)?);
         write(&mut out)?;
         out.flush()?;
+        // Renamed before its bytes are on disk, a power cut can leave a table
+        // of full length with zeros in it, which still opens.
+        out.get_ref().sync_all()?;
         fs::rename(&temp, path)
     })();
     if done.is_err() {
