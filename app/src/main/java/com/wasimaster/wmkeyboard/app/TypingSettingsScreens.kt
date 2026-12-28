@@ -1739,6 +1739,15 @@ internal fun TypingSuggestionsSettings(
             ) { scope.launch { repository.setTypedEmailSuggestions(it) } }
         }
         item(level = SettingLevel.STANDARD) {
+            ToggleSetting(
+                R.string.typing_email_domains_title,
+                stringResource(R.string.typing_email_domains_subtitle),
+                settings.watch { it.suggestionSources.emailDomains },
+                info = stringResource(R.string.typing_email_domains_info),
+                default = SettingsDefaults.suggestionSources.emailDomains,
+            ) { scope.launch { repository.setEmailDomainSuggestions(it) } }
+        }
+        item(level = SettingLevel.STANDARD) {
             // Issue #431: digits typed on their own, completed from their first ones.
             ToggleSetting(
                 R.string.typing_typed_numbers_title,

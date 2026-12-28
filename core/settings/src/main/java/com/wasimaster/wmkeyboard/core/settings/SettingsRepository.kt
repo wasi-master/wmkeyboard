@@ -4063,6 +4063,11 @@ data class SuggestionSourceSettings(
      */
     val typedEmails: Boolean = false,
     /**
+     * After a name and an `@`, offer the common mail services' domains
+     * (`@gmail.com`), in email fields and in ordinary text.
+     */
+    val emailDomains: Boolean = false,
+    /**
      * Remember the numbers typed on their own and offer the whole of one once
      * its first digits are typed again (issue #431), the way Samsung's
      * keyboard completes a phone number. Stays on the device.
@@ -15022,6 +15027,7 @@ class SettingsRepository(private val context: Context) {
         private val CONTACT_EMAIL_SUGGESTIONS_IN_EMAIL_FIELDS =
             booleanPreferencesKey("contact_email_suggestions_in_email_fields")
         private val TYPED_EMAIL_SUGGESTIONS = booleanPreferencesKey("typed_email_suggestions")
+        private val EMAIL_DOMAIN_SUGGESTIONS = booleanPreferencesKey("email_domain_suggestions")
         private val TYPED_NUMBER_SUGGESTIONS = booleanPreferencesKey("typed_number_suggestions")
         private val APP_NAME_SUGGESTIONS = booleanPreferencesKey("app_name_suggestions")
         private val CLIPBOARD_WORD_SUGGESTIONS = booleanPreferencesKey("clipboard_word_suggestions")
@@ -17761,6 +17767,7 @@ class SettingsRepository(private val context: Context) {
                 ?: p[CONTACT_EMAIL_SUGGESTIONS]
                 ?: defaults.suggestionSources.contactEmailsInEmailFields,
             typedEmails = p[TYPED_EMAIL_SUGGESTIONS] ?: defaults.suggestionSources.typedEmails,
+            emailDomains = p[EMAIL_DOMAIN_SUGGESTIONS] ?: defaults.suggestionSources.emailDomains,
             typedNumbers = p[TYPED_NUMBER_SUGGESTIONS] ?: defaults.suggestionSources.typedNumbers,
             appNames = p[APP_NAME_SUGGESTIONS] ?: defaults.suggestionSources.appNames,
             clipboardWords = p[CLIPBOARD_WORD_SUGGESTIONS] ?: defaults.suggestionSources.clipboardWords,
@@ -28303,6 +28310,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setTypedEmailSuggestions(value: Boolean) =
         editPrefs { it[TYPED_EMAIL_SUGGESTIONS] = value }
+
+    suspend fun setEmailDomainSuggestions(value: Boolean) =
+        editPrefs { it[EMAIL_DOMAIN_SUGGESTIONS] = value }
 
     suspend fun setTypedNumberSuggestions(value: Boolean) =
         editPrefs { it[TYPED_NUMBER_SUGGESTIONS] = value }

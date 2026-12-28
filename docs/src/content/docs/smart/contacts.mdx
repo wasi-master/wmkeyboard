@@ -58,6 +58,12 @@ Before 0.6.9, moving between the fields of a web page or of some apps didn't sav
 
 It learns only from fields that call themselves email fields, never from ordinary text, and it keeps your 50 most recently used addresses. Unlike everything else on this page, these are written to the phone's storage, in the learning data, so they survive a restart. Delete them from the Storage screen in the settings, which lists them as **Email addresses you typed**.
 
+### The end of an address
+
+Turn on **Suggest email services after @** (since the next version after 0.6.9) and typing a name and `@` puts `@gmail.com`, `@outlook.com`, `@hotmail.com`, `@yahoo.com` and `@icloud.com` on the strip. Going on with the first letters brings up the others: `john@pr` offers `@proton.me` and `@protonmail.com`. Tap one and the address is finished, with no space after it. It works in email fields and in ordinary text.
+
+While **Remember email addresses you type** is on, the services in the addresses you've typed come first, so an address at your work or school is there too. An `@` with nothing in front of it, as in a mention, offers nothing, and so does one after a service that isn't on the list.
+
 ### App names in the strip
 
 Turn on **Suggest app names** and installed-app labels complete the same way contact names do, but ranked lower. Ordinary words that happen to also be app names (Files, Photos, Clock) shouldn't outrank the dictionary, and you type a contact's name far more often than you reference an app by name. App names complete in the suggestion strip only. They don't extend into the system-wide spell checker below.
@@ -80,6 +86,7 @@ Clips marked as sensitive, locked notes and notes in the trash are never read. N
 | Suggest contact emails | Off | Contacts permission |
 | Contact emails in email fields | Off (on if you had Suggest contact emails on before 0.6.9) | Contacts permission |
 | Remember email addresses you type | Off | Nothing |
+| Suggest email services after @ | Off | Nothing |
 | Suggest app names | Off | Nothing |
 | Suggest words from the clipboard | Off | Nothing |
 | Suggest words from your notes | Off | Nothing |

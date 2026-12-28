@@ -278,6 +278,7 @@ import com.wasimaster.wmkeyboard.core.prediction.AvroDesktop
 import com.wasimaster.wmkeyboard.core.prediction.BlacklistMatcher
 import com.wasimaster.wmkeyboard.core.prediction.BlacklistPatterns
 import com.wasimaster.wmkeyboard.core.prediction.ContactEmails
+import com.wasimaster.wmkeyboard.core.prediction.EmailDomains
 import com.wasimaster.wmkeyboard.core.prediction.ContactNames
 import com.wasimaster.wmkeyboard.core.prediction.Elisions
 import com.wasimaster.wmkeyboard.core.dictionaries.AvroDictionaryDownloads
@@ -39131,7 +39132,7 @@ open class WMKeyboardService : InputMethodService() {
         state.fieldKind == FieldKind.EMAIL &&
             !state.secureField &&
             state.settings.suggestions &&
-            (contactEmailsInEmailField(state) || typedEmailsInEmailField(state))
+            (contactEmailsInEmailField(state) || typedEmailsInEmailField(state) || state.settings.suggestionSources.emailDomains)
 
     /**
      * Contact addresses in an email field: their own switch, independent of
@@ -39222,7 +39223,8 @@ open class WMKeyboardService : InputMethodService() {
         // theirs, since the whole address book is no answer to nothing.
         val typed = typedEmailsInEmailField(state)
         val contacts = contactEmailsInEmailField(state) && token.length >= EMAIL_FIELD_MIN_PREFIX
-        if (!contacts && !typed) {
+        val domains = emailDomainsFor(token, state)
+        if (!contacts && !typed && domains.isEmpty()) {
             _uiState.update {
                 if (it.suggestions.isEmpty()) it
                 else it.copy(suggestions = emptyList(), emojiSuggestions = emptyList(), octopus = emptyMap())
@@ -39241,13 +39243,53 @@ open class WMKeyboardService : InputMethodService() {
             val results = withContext(Dispatchers.Default) {
                 val own = if (typed) typedEmails.complete(token, EMAIL_FIELD_SUGGESTION_LIMIT * 2) else emptyList()
                 val book = if (contacts) contactEmails.complete(token, EMAIL_FIELD_SUGGESTION_LIMIT * 2) else emptyList()
-                (own + book).distinct().filter(::allowed).take(EMAIL_FIELD_SUGGESTION_LIMIT)
+                (own + book + domains).distinct().filter(::allowed).take(EMAIL_FIELD_SUGGESTION_LIMIT)
             }
             _uiState.update {
                 it.copy(suggestions = results, emojiSuggestions = emptyList(), inlineEmoji = false)
             }
         }
     }
+
+    /**
+     * The ends of an address for the [token] before the caret, "@gmail.com"
+     * and the like, while Suggest email services is on. The services the user
+     * has typed addresses of come first, while those are remembered.
+     */
+    private fun emailDomainsFor(token: String, state: KeyboardUiState): List<String> {
+        val sources = state.settings.suggestionSources
+        if (!sources.emailDomains || '@' !in token) return emptyList()
+        val own = if (sources.typedEmails) {
+            typedEmails.complete("", TypedEmails.MAX_ADDRESSES).map { it.substringAfter('@') }
+        } else {
+            emptyList()
+        }
+        return EmailDomains.complete(token, own, EMAIL_FIELD_SUGGESTION_LIMIT)
+    }
+
+    /**
+     * An address being typed in ordinary text, with the caret right after
+     * its `@` or in its domain: the strip offers the ways to finish it.
+     * False when there are none, and the strip goes on as it would have.
+     */
+    private fun offerEmailDomains(state: KeyboardUiState): Boolean {
+        if (!state.settings.suggestionSources.emailDomains || state.fieldKind != FieldKind.TEXT) return false
+        val token = currentInputConnection?.let(::emailTokenBeforeCursor) ?: return false
+        val domains = emailDomainsFor(token, state).filterNot { state.settings.suggestionSources.blacklisted(it, state.language.id) }
+        if (domains.isEmpty()) return false
+        suggestionJob?.cancel()
+        resolutionJob?.cancel()
+        pendingResolution = null
+        _uiState.update {
+            it.copy(suggestions = domains, emojiSuggestions = emptyList(), inlineEmoji = false, octopus = emptyMap())
+        }
+        return true
+    }
+
+    /** Is [suggestion] one of [offerEmailDomains]' in the text it would finish? */
+    private fun picksEmailDomain(suggestion: String, ic: InputConnection): Boolean =
+        suggestion.startsWith("@") && _uiState.value.settings.suggestionSources.emailDomains &&
+            suggestion in emailDomainsFor(emailTokenBeforeCursor(ic), _uiState.value)
 
     /**
      * What one suggestion pass produces, all of it worked out off the main
@@ -40376,6 +40418,7 @@ open class WMKeyboardService : InputMethodService() {
         // Unless Suggestions inside web addresses is on (#413): then `sear` in
         // `example.com/sear` gets words like any other, and the commit still
         // leaves the piece as typed.
+        if (offerEmailDomains(state)) return
         val addressPiece = !state.settings.suggestionSources.inAddresses && caretAtAddress(state)
         if (addressPiece || holdsModeWordChar(composing, state.settings.autoText.wordChars)) {
             clearStripInAddress()
@@ -41773,7 +41816,7 @@ open class WMKeyboardService : InputMethodService() {
         // so the partial token the user typed is removed by hand before the full
         // address is committed. Not learned — an address is not a dictionary word,
         // and no trailing space, since an email is usually the whole field.
-        if (emailFieldForceActive() && '@' in suggestion) {
+        if ((emailFieldForceActive() && '@' in suggestion) || picksEmailDomain(suggestion, ic)) {
             // A transliterating composer (Avro) composes even in email fields;
             // finish it so the token delete counts real committed text and no
             // stale buffer survives the commit below.
@@ -41782,7 +41825,9 @@ open class WMKeyboardService : InputMethodService() {
                 revision = null
                 composing = StringBuilder()
             }
-            val token = emailTokenBeforeCursor(ic)
+            // "@gmail.com" finishes the name already there, so only what was
+            // typed from the @ on goes.
+            val token = emailTokenBeforeCursor(ic).let { if (suggestion.startsWith("@")) EmailDomains.replaced(it) else it }
             if (token.isNotEmpty()) ic.deleteSurroundingText(token.length, 0)
             ic.commitText(suggestion, 1)
             lastGestureWord = null

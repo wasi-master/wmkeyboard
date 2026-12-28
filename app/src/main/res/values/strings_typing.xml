@@ -435,6 +435,9 @@
 
     <string name="typing_contact_emails_in_email_fields_title">Contact emails in email fields</string>
     <string name="typing_contact_emails_in_email_fields_subtitle">Complete a contact\'s address in fields that ask for one</string>
+    <string name="typing_email_domains_title">Suggest email services after @</string>
+    <string name="typing_email_domains_subtitle">Type a name and @, and the strip offers gmail.com, outlook.com and more</string>
+    <string name="typing_email_domains_info">When you type a name followed by @, in an email field or in ordinary text, the suggestion strip offers the ends of the common addresses: @gmail.com, @outlook.com, @hotmail.com, @yahoo.com, @icloud.com, @proton.me and a few more. Go on typing to narrow them, or tap one to finish the address. While Remember email addresses you type is on, the services in the addresses you typed come first. An @ with nothing in front of it, as in a mention, offers nothing.</string>
     <string name="typing_typed_emails_title">Remember email addresses you type</string>
     <string name="typing_typed_emails_subtitle">Offer them in the next email field</string>
     <string name="typing_typed_numbers_title">Remember numbers you type</string>
