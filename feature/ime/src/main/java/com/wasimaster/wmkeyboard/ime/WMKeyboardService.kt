@@ -2415,6 +2415,10 @@ open class WMKeyboardService : InputMethodService() {
             }
             if (found.isEmpty() || composing.isNotEmpty() || SystemClock.uptimeMillis() - asked > LARGE_WORDS_LATE_MS) return@launch
             engine.largeNextWords = LargeNextWords(words, found)
+            // After a swipe the strip has that swipe's other readings, and a
+            // tap there swaps the word: next words put in their place would
+            // eat it. They wait for the next strip that shows next words.
+            if (lastGestureWord != null && (stripReplacesGestureWord || glideFormsShown())) return@launch
             refreshSuggestions()
         }
     }
@@ -40725,6 +40729,9 @@ open class WMKeyboardService : InputMethodService() {
             } else {
                 stripHeadForSpace(state, typed, results)
             }
+            // These are words to follow a swiped one, whatever the strip had
+            // before: a tap adds one and never swaps the word for it.
+            if (typed.isEmpty()) stripReplacesGestureWord = false
             _uiState.update {
                 it.copy(
                     suggestions = results,

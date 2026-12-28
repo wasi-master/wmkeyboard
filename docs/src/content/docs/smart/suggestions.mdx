@@ -107,7 +107,7 @@ Each model has a vocabulary of about twenty thousand words plus four thousand wo
 
 ## A larger next-word model
 
-**Larger next-word model** (<SettingsPath path="Typing / Automatic corrections" />, Advanced, off) is experimental. It adds next words from a much larger language model in English. It runs on the phone with llama.cpp, so nothing you type leaves it. It adds to the context model rather than replacing it, and works without it.
+**Larger next-word model** (<SettingsPath path="Typing / Automatic corrections" />, Advanced, off) is experimental. It adds next words from a much larger language model in English. It runs on the phone with llama.cpp, so nothing you type leaves it. It adds to the context model rather than replacing it, and works without it. Its words come a moment after the others. After a swipe they leave the swipe's other readings on the strip alone and show with the next word.
 
 Turning it on downloads the model picked under **Next-word model**, unless it is [one of AI chat's](#your-own-model), and, where the build does not already include it, llama.cpp. If [Data saver](/privacy/data-saver/)'s **Downloads** row asks or blocks, it applies here too. Picking another model does not download it: use the button on the row below. That row also stops a download or deletes the model. [Offline imports](/privacy/offline/#larger-next-word-models) covers installing a model from a file.
 
