@@ -9501,10 +9501,13 @@ open class WMKeyboardService : InputMethodService() {
      * Upright, the platform never asks for it, but a user can (gap list item
      * 50): [LayoutBehaviorSettings.portraitFullscreen] turns it on there too,
      * under every exception above.
+     *
+     * Nor for a keyboard the app put up without the user having asked for it
+     * ([onShowInputRequested]): that one leaves the app in view.
      */
     override fun onEvaluateFullscreenMode(): Boolean {
         val behavior = _uiState.value.settings.layoutBehavior
-        if (floatingNow() || voiceBarShowing() ||
+        if (shownForApp || floatingNow() || voiceBarShowing() ||
             handwritingFullScreen(_uiState.value) ||
             (pinnedNow() && isNullField()) ||
             DeviceForm.of(resources.configuration.smallestScreenWidthDp).isTablet
@@ -9516,6 +9519,26 @@ open class WMKeyboardService : InputMethodService() {
         } else {
             behavior.portraitFullscreen
         }
+    }
+
+    /** The keyboard on screen came up for an implicit request; see [onShowInputRequested]. */
+    private var shownForApp = false
+
+    /**
+     * The platform turns down an implicit request (`SHOW_IMPLICIT`, or a
+     * window that opens with the keyboard) whenever the keyboard would come up
+     * as the fullscreen editor, so as not to take over the screen unasked.
+     * Upright that never applies, so a game that asks that way, Minecraft for
+     * one, got its keyboard in portrait and nothing at all held sideways
+     * (#1982). It comes up there too now, without the fullscreen editor
+     * ([onEvaluateFullscreenMode]). [configChange] is what the platform's own
+     * code uses to skip that one test, and nothing else.
+     */
+    override fun onShowInputRequested(flags: Int, configChange: Boolean): Boolean {
+        if (!isInputViewShown) {
+            shownForApp = !configChange && flags and android.view.inputmethod.InputMethod.SHOW_EXPLICIT == 0
+        }
+        return super.onShowInputRequested(flags, true)
     }
 
     /**
