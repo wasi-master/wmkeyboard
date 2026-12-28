@@ -33,4 +33,15 @@ class TuckedTextTest {
         )
         for (text in texts) assertEquals(whole(text), tuckedText(text))
     }
+
+    @Test
+    fun `an upright stack gives the newest its whole circle and the rest what shows`() {
+        // Circles of 26, each 11 further down than the one over it (#1942).
+        assertEquals(0, tuckedColumnAt(0f, 26f, 11f, 4))
+        assertEquals(0, tuckedColumnAt(26f, 26f, 11f, 4))
+        assertEquals(1, tuckedColumnAt(27f, 26f, 11f, 4))
+        assertEquals(2, tuckedColumnAt(40f, 26f, 11f, 4))
+        assertEquals(3, tuckedColumnAt(200f, 26f, 11f, 4))
+        assertEquals(0, tuckedColumnAt(200f, 26f, 11f, 1))
+    }
 }

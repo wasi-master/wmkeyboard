@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -37,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -53,6 +55,8 @@ import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.R
 import com.wasimaster.wmkeyboard.ime.lock.ToolLock
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /**
  * Paste chips whose time ran out, tucked at the end of the suggestion strip
@@ -155,6 +159,9 @@ private fun TuckedKind.tint(kb: KbTheme): Color = when (this) {
 private val TuckedSize = 26.dp
 private val TuckedOverlap = 12.dp
 
+/** How far a finger slides along an upright stack to go from one clip to the next. */
+private val TuckedSlideStep = 16.dp
+
 /**
  * Whether [TuckedClipsStack] has a clip to draw for [state]: the same tests it
  * makes, for the bar deciding whether to fold the strip away under the tools
@@ -185,6 +192,11 @@ internal fun tuckedClipsShown(state: KeyboardUiState): Boolean {
  * row with no panel open (Telegram): at rest the tools take that row, and a
  * stack drawn only on the strip was never seen there, so "Straight away"
  * left a copy with no chip anywhere.
+ *
+ * With the recent words stacked in the strip (#1942) the circles are stacked
+ * too, one over the other from the top down, newest first and in front. The
+ * strip is tall enough for them there, and side by side they took a column's
+ * width from the words.
  */
 @Composable
 internal fun TuckedClipsStack(state: KeyboardUiState) {
@@ -206,12 +218,17 @@ internal fun TuckedClipsStack(state: KeyboardUiState) {
     val restore by rememberUpdatedState(tucked.onRestore)
     val stepPx = with(LocalDensity.current) { (TuckedSize - TuckedOverlap).toPx() }
     val sizePx = with(LocalDensity.current) { TuckedSize.toPx() }
+    val upright = recentStackOn(state)
     Row(
         modifier = Modifier.padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val opened = drawn.firstOrNull { it.id == open }
         if (opened != null) TuckedPreview(opened, kb)
+        if (upright) {
+            TuckedColumn(drawn, open, room = stripRoom(state), kb, onOpen = { open = it }, onRestore = restore)
+            return@Row
+        }
         // One box as wide as the overlapped circles, each set in by a step,
         // so the finger's x names the circle under it by simple division.
         Box(
@@ -257,6 +274,79 @@ internal fun TuckedClipsStack(state: KeyboardUiState) {
                     modifier = Modifier.offset(x = (TuckedSize - TuckedOverlap) * index),
                 ) { restore(clip) }
             }
+        }
+    }
+}
+
+/** Which clip of an upright stack of [count] is under [y], counted from the newest at the top. */
+internal fun tuckedColumnAt(y: Float, sizePx: Float, stepPx: Float, count: Int): Int {
+    // The newest lies over the rest, so all of its circle is its own and each
+    // one under it shows only the step it sticks out by.
+    if (count <= 1 || y <= sizePx || stepPx <= 0f) return 0
+    return ceil((y - sizePx) / stepPx).toInt().coerceIn(0, count - 1)
+}
+
+/**
+ * The stack upright (#1942), in [room] of strip: [drawn] is oldest first, and
+ * the newest is at the top, over the others. A slide up or down walks them a
+ * [TuckedSlideStep] at a time wherever it leaves the stack, since what shows of
+ * each one is thinner than a finger.
+ */
+@Composable
+private fun TuckedColumn(
+    drawn: List<ClipItem>,
+    open: Long?,
+    room: Dp,
+    kb: KbTheme,
+    onOpen: (Long?) -> Unit,
+    onRestore: (ClipItem) -> Unit,
+) {
+    val feedback = LocalKeyPressFeedback.current
+    val newestFirst = drawn.asReversed()
+    val gaps = (drawn.size - 1).coerceAtLeast(1)
+    val step = minOf(TuckedSize - TuckedOverlap, ((room - TuckedSize) / gaps).coerceAtLeast(0.dp))
+    val clipsNow by rememberUpdatedState(newestFirst)
+    val openNow by rememberUpdatedState(onOpen)
+    val restoreNow by rememberUpdatedState(onRestore)
+    val stepNow by rememberUpdatedState(with(LocalDensity.current) { step.toPx() })
+    Box(
+        modifier = Modifier
+            .width(TuckedSize)
+            .height(TuckedSize + step * (drawn.size - 1))
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    down.consume()
+                    val from = tuckedColumnAt(down.position.y, TuckedSize.toPx(), stepNow, clipsNow.size)
+                    var current = clipsNow.getOrNull(from)
+                    openNow(current?.id)
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        change.consume()
+                        if (!change.pressed) {
+                            current?.let { clip -> restoreNow(clip) }
+                            break
+                        }
+                        val moved = ((change.position.y - down.position.y) / TuckedSlideStep.toPx()).roundToInt()
+                        val next = clipsNow.getOrNull((from + moved).coerceIn(0, (clipsNow.size - 1).coerceAtLeast(0)))
+                        if (next?.id != current?.id) {
+                            current = next
+                            openNow(next?.id)
+                            feedback()
+                        }
+                    }
+                    openNow(null)
+                }
+            },
+    ) {
+        for ((index, clip) in newestFirst.withIndex()) {
+            TuckedCircle(
+                // The one open comes to the front, so its icon can be seen.
+                clip, kb, index = if (clip.id == open) newestFirst.size else newestFirst.size - 1 - index,
+                isOpen = clip.id == open,
+                modifier = Modifier.offset(y = step * index),
+            ) { onRestore(clip) }
         }
     }
 }
