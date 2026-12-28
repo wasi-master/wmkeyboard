@@ -33,6 +33,8 @@ Show tools is the arrow at the start of the suggestion strip that swaps the stri
 
 The tools group grows on its own as new tools ship, since it's generated from the app's tool list rather than hand-maintained. A pack doesn't have to cover every slot: anything it leaves out keeps the app's built-in icon, so a two-icon pack that only reskins Shift and Enter is a completely normal thing to install.
 
+A tool's icon also goes on the same action elsewhere: Copy, Cut, Paste, Select all, Undo and the others that match a tool wear it on the [selection actions](/tools/text-editing/) row and on text editing keys too (in the next version after 0.6.9; before that they kept the built-in icon).
+
 One thing icon packs deliberately don't touch: the per-key glyphs a language layout author drew into that layout. Those belong to the layout, not to the app's chrome, so swapping icon packs never changes how a layout's own keys look.
 
 **Colour.** An icon that sets no colour of its own (`none`, `currentColor`, or nothing at all) is drawn in the current theme's colour, and picks up that tool's own accent colour if **Colorful tool icons** (under <SettingsPath path="Tools" />) is on. An icon that sets real colours draws exactly as authored and stops following the theme. Most packs should lean on the first behaviour; only go colourful on purpose.

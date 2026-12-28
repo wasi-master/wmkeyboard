@@ -610,6 +610,8 @@ private fun MacroChip(
         customLabel ?: stringResource(macro.labelRes)
     }
     val icon = if (speaking) Icons.Outlined.StopCircle else selectionMacroIcon(macro)
+    // The icon the same action's tool was given, when it was given one (#1945).
+    val replacedIcon = replacedSlotOf(selectionMacroTool(macro).takeIf { !speaking })
     // Its icon alone when asked for (#679), so long as it has something to
     // show in place of the word; the description still names it.
     val bare = iconOnly && (busy || swatch != null || app != null || icon != null)
@@ -658,6 +660,12 @@ private fun MacroChip(
                     bitmap = app.icon,
                     contentDescription = null,
                     modifier = Modifier.size(iconSize),
+                )
+                replacedIcon != null -> SlotIcon(
+                    replacedIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(iconSize),
+                    tint = kb.chipActiveText,
                 )
                 icon != null -> Icon(
                     icon,
@@ -709,12 +717,17 @@ private fun UndoChip(onClick: () -> Unit) {
             .semantics { contentDescription = label },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            Icons.AutoMirrored.Outlined.Undo,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = tint,
-        )
+        val replacedIcon = replacedSlotOf(selectionMacroTool(SelectionMacro.UNDO))
+        if (replacedIcon != null) {
+            SlotIcon(replacedIcon, contentDescription = null, modifier = Modifier.size(16.dp), tint = tint)
+        } else {
+            Icon(
+                Icons.AutoMirrored.Outlined.Undo,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = tint,
+            )
+        }
         Spacer(Modifier.width(6.dp))
         Text(text = label, fontSize = LocalMacroTextSize.current, color = tint, fontWeight = FontWeight.Medium, maxLines = 1)
     }

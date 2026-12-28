@@ -33913,6 +33913,8 @@ internal fun AlternateFace(alternate: KeyAlternate, iconSize: Dp, fontSize: Text
         // A custom button's own picture or glyph (#1300), else the tool's.
         is KeyAction.Tool -> action.custom?.let(::customToolSlot) ?: IconSlots.forTool(action.tool)
         is KeyAction.SendKey -> arrowKeySlot(action.keyCode)
+        // Only where the same action's tool was given an icon (#1945).
+        is KeyAction.Edit -> replacedSlotOf(textEditTool(action.op))
         else -> null
     }?.takeIf { faceLabel.isBlank() }
     // Named, so both branches below can speak the entry rather than going silent
@@ -33928,7 +33930,7 @@ internal fun AlternateFace(alternate: KeyAlternate, iconSize: Dp, fontSize: Text
     // A text-editing alternate (Page Up on a held Home) draws its operation's
     // icon, exactly as the key it would be on its own.
     val namedIcon = KeyIcons.byName(alternate.icon)
-        ?: editOp?.takeIf { faceLabel.isBlank() }?.let { textEditIcon(it) }
+        ?: editOp?.takeIf { faceLabel.isBlank() && slot == null }?.let { textEditIcon(it) }
         // The ▦ ▤ ⚡ ⌨ an unlabelled layout, layer, broadcast or key-send entry
         // used to draw as text. Only where no slot answers, so an icon pack
         // still dresses an arrow or Tab entry the way it dresses the key.
@@ -35140,7 +35142,10 @@ private fun KeyContent(visual: KeyVisual, settings: KeyboardSettings, contentCol
         // Copy, Paste). An icon the author named still wins, like any key.
         is KeyAction.Edit -> {
             val op = (key.action as KeyAction.Edit).op
-            val mainIcon = namedIcon ?: textEditIcon(op)?.let { ResolvedIcon(vector = it) }
+            // The icon the same action's tool was given (#1945), else its own.
+            val mainIcon = namedIcon
+                ?: replacedSlotOf(textEditTool(op))?.let { LocalIconSet.current.resolve(it) }
+                ?: textEditIcon(op)?.let { ResolvedIcon(vector = it) }
             if (mainIcon != null && key.label.isBlank()) {
                 NamedKeyIcon(
                     mainIcon,
