@@ -4817,6 +4817,23 @@ open class WMKeyboardService : InputMethodService() {
     /** Offline grammar tool (Harper); job debounces re-lints while typing. */
     private var grammarJob: Job? = null
     private var mediaFetchJob: Job? = null
+
+    /** Whose results the GIF or sticker grid shows and how far they were read, for More results. */
+    private var mediaPager: MediaPager? = null
+
+    /**
+     * [targets] are the providers behind the grid, [page] the last page asked
+     * of them, and [held] what that page brought past the grid's share: a
+     * mixed grid asks each provider for the whole limit and shows a part.
+     */
+    private class MediaPager(
+        val panel: PanelMode,
+        val query: String,
+        val targets: List<MediaTarget>,
+        val memes: Boolean = false,
+        val page: Int = 1,
+        val held: List<List<GifItem>> = emptyList(),
+    )
     private var mediaLiveSearchJob: Job? = null
     private var mediaInsertJob: Job? = null
     /** Fetch of the GIF/sticker category row; see [refreshMediaCategories]. */
@@ -4887,6 +4904,7 @@ open class WMKeyboardService : InputMethodService() {
             onSaveImage = ::onSearchImageSave,
             onInsertText = ::onSearchInsertText,
             onCredits = { openRoute(PROVIDER_CREDITS_ROUTE) },
+            onMoreMedia = ::onMediaMore,
         )
     }
     private var imageSearchJob: Job? = null
@@ -61849,7 +61867,10 @@ open class WMKeyboardService : InputMethodService() {
                 if (_uiState.value.panel != panel) return@launch
                 setUi(
                     when (outcome) {
-                        is ProviderRunner.Outcome.Found -> MediaUi.Ready(outcome.value.take(settings.gif.resultLimit), query)
+                        is ProviderRunner.Outcome.Found -> pagedMedia(
+                            outcome.value.take(settings.gif.resultLimit),
+                            MediaPager(panel, query, targets.filter { it.key == outcome.key }),
+                        )
                         ProviderRunner.Outcome.NotFound -> MediaUi.Ready(emptyList(), query)
                         is ProviderRunner.Outcome.Failed -> mediaError(outcome.error, sticker)
                     },
@@ -61876,9 +61897,87 @@ open class WMKeyboardService : InputMethodService() {
                     } else {
                         GifSources.sections(successes, settings.gif.resultLimit)
                     }
-                    MediaUi.Ready(limited, query)
+                    val shown = limited.mapTo(HashSet()) { it.id }
+                    pagedMedia(
+                        limited,
+                        MediaPager(
+                            panel, query, targets,
+                            held = successes.map { items -> items.filter { it.id !in shown } }.filter { it.isNotEmpty() },
+                        ),
+                    )
                 },
             )
+        }
+    }
+
+    /** The grid showing [items], with More results at its end when a provider in [pager] has another page to give. */
+    private fun pagedMedia(items: List<GifItem>, pager: MediaPager): MediaUi.Ready {
+        val offer = items.isNotEmpty() && pager.targets.any { it.source.paged }
+        mediaPager = pager.takeIf { offer }
+        return MediaUi.Ready(items, pager.query, if (offer) MediaMore.OFFER else MediaMore.NONE)
+    }
+
+    /**
+     * More results, at the end of the GIF or sticker grid: what the last page
+     * brought and the grid had no room for, else the next page of the same
+     * search from the same providers. A page with nothing new ends it.
+     */
+    fun onMediaMore() {
+        val state = _uiState.value
+        val sticker = state.panel == PanelMode.STICKER
+        val ui = (if (sticker) state.sticker else state.gif) as? MediaUi.Ready ?: return
+        val pager = mediaPager ?: return
+        if (ui.more != MediaMore.OFFER || pager.panel != state.panel || pager.query != ui.query) return
+        vibrate()
+        val settings = state.settings
+        fun show(next: MediaUi) = _uiState.update { if (sticker) it.copy(sticker = next) else it.copy(gif = next) }
+        if (pager.held.isNotEmpty()) {
+            val added = GifSources.sections(pager.held, settings.gif.resultLimit)
+            val shown = added.mapTo(HashSet()) { it.id }
+            val left = pager.held.map { items -> items.filter { it.id !in shown } }.filter { it.isNotEmpty() }
+            mediaPager = MediaPager(pager.panel, pager.query, pager.targets, pager.memes, pager.page, left)
+            val before = ui.items.mapTo(HashSet()) { it.id }
+            show(ui.copy(items = ui.items + added.filter { before.add(it.id) }))
+            return
+        }
+        val decision = dataSaverStatus.decide(MeteredFeature.MEDIA_SEARCH)
+        if (decision != MeteredDecision.ALLOWED) {
+            show(MediaUi.Metered(canAllow = decision == MeteredDecision.ASK))
+            return
+        }
+        show(ui.copy(more = MediaMore.LOADING))
+        mediaFetchJob?.cancel()
+        val page = pager.page + 1
+        mediaFetchJob = serviceScope.launch {
+            val results = withContext(Dispatchers.IO) {
+                ProviderRunner.all(pager.targets.filter { it.source.paged }, key = { it.key }) { target ->
+                    if (pager.memes) {
+                        KlipyClient.memes(
+                            pager.query, target.apiKey, settings.gif.contentFilter,
+                            limit = settings.gif.resultLimit, page = page,
+                        )
+                    } else {
+                        fetchGifs(target, pager.query, sticker, settings, page)
+                    }
+                }
+            }.map { it.second }
+            if (_uiState.value.panel != pager.panel) return@launch
+            val pages = results.mapNotNull { it.getOrNull() }
+            if (pages.isEmpty()) {
+                // Nothing answered: the grid stays, and the button is there to try again.
+                show(ui)
+                toast(R.string.ime_service_media_fetch_error)
+                return@launch
+            }
+            val before = ui.items.mapTo(HashSet()) { it.id }
+            val fresh = pages.map { items -> items.filter { before.add(it.id) } }.filter { it.isNotEmpty() }
+            val added = GifSources.sections(fresh, settings.gif.resultLimit)
+            val shown = added.mapTo(HashSet()) { it.id }
+            mediaPager = MediaPager(
+                pager.panel, pager.query, pager.targets, pager.memes, page,
+                held = fresh.map { items -> items.filter { it.id !in shown } }.filter { it.isNotEmpty() },
+            )
+            show(ui.copy(items = ui.items + added, more = if (added.isEmpty()) MediaMore.END else MediaMore.OFFER))
         }
     }
 
@@ -61922,13 +62021,14 @@ open class WMKeyboardService : InputMethodService() {
         query: String,
         sticker: Boolean,
         settings: com.wasimaster.wmkeyboard.core.settings.KeyboardSettings,
+        page: Int = 1,
     ): List<GifItem> {
-        if (target.backups.isEmpty()) return fetchGifsFrom(target, query, sticker, settings)
+        if (target.backups.isEmpty()) return fetchGifsFrom(target, query, sticker, settings, page)
         val outcome = ProviderRunner.fallback(
             target.withBackups,
             key = { it.key },
             isEmpty = { items: List<GifItem> -> items.isEmpty() },
-        ) { fetchGifsFrom(it, query, sticker, settings) }
+        ) { fetchGifsFrom(it, query, sticker, settings, page) }
         return when (outcome) {
             is ProviderRunner.Outcome.Found -> outcome.value
             ProviderRunner.Outcome.NotFound -> emptyList()
@@ -61942,14 +62042,18 @@ open class WMKeyboardService : InputMethodService() {
         query: String,
         sticker: Boolean,
         settings: com.wasimaster.wmkeyboard.core.settings.KeyboardSettings,
+        /** Counted from 1; only a source that is [GifSource.paged] is asked for a later one. */
+        page: Int = 1,
     ): List<GifItem> = when (target.source) {
         GifSource.KLIPY -> KlipyClient.search(
             query, target.apiKey, sticker, settings.gif.contentFilter,
             limit = settings.gif.resultLimit,
+            page = page,
         )
         GifSource.GIPHY -> GiphyClient.searchRow(
             target.key, query, target.apiKey, sticker, settings.gif.contentFilter,
             limit = settings.gif.resultLimit,
+            page = page,
         )
         GifSource.LOCAL ->
             meaningStickers(query, _uiState.value.stickerPackId, ownStickersInOrder(query, stickerPackStore.searchAsGifItems(query, _uiState.value.stickerPackId)))
@@ -61965,6 +62069,7 @@ open class WMKeyboardService : InputMethodService() {
                 limit = settings.gif.resultLimit,
                 // Blank is Wikimedia Commons itself; a row of its own is another wiki.
                 endpoint = target.url,
+                page = page,
             )
         // GIF-only: the sticker list never offers it.
         GifSource.GIFCITIES ->
@@ -62204,7 +62309,10 @@ open class WMKeyboardService : InputMethodService() {
             if (now.panel != panel || now.mediaCategory != MediaCategories.MEMES) return@launch
             setUi(
                 when (outcome) {
-                    is ProviderRunner.Outcome.Found -> MediaUi.Ready(outcome.value, query)
+                    is ProviderRunner.Outcome.Found -> pagedMedia(
+                        outcome.value,
+                        MediaPager(panel, query, target.withBackups.filter { it.key == outcome.key }, memes = true),
+                    )
                     ProviderRunner.Outcome.NotFound -> MediaUi.Ready(emptyList(), query)
                     is ProviderRunner.Outcome.Failed -> MediaUi.Error(
                         outcome.error?.let { ToolHttp.friendlyMessage(this@WMKeyboardService, it) }

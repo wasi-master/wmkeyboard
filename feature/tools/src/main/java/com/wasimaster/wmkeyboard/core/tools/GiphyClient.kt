@@ -48,8 +48,9 @@ object GiphyClient {
         stickers: Boolean,
         filter: GifContentFilter,
         limit: Int = 24,
+        page: Int = 1,
     ): List<GifItem> = try {
-        search(query, apiKey, stickers, filter, limit)
+        search(query, apiKey, stickers, filter, limit, page)
     } catch (e: ToolHttpException) {
         val builtIn = ProviderTypes.GIPHY.builtInKey
         throw if (e.status == HTTP_TOO_MANY_REQUESTS && builtIn.isNotBlank() && apiKey == builtIn) {
@@ -68,6 +69,7 @@ object GiphyClient {
         stickers: Boolean,
         filter: GifContentFilter,
         limit: Int = 24,
+        page: Int = 1,
     ): List<GifItem> {
         val type = if (stickers) "stickers" else "gifs"
         val endpoint = if (query.isBlank()) "trending" else "search"
@@ -76,6 +78,7 @@ object GiphyClient {
             append("?api_key=${ToolHttp.encode(apiKey)}")
             if (query.isNotBlank()) append("&q=${ToolHttp.encode(query.trim())}")
             append("&limit=$limit&rating=${rating(filter)}")
+            if (page > 1) append("&offset=${(page - 1) * limit}")
         }
         return parse(
             ToolHttp.get(url, source = if (stickers) NetSource.STICKER else NetSource.GIF, route = "/v1/$type/$endpoint"),

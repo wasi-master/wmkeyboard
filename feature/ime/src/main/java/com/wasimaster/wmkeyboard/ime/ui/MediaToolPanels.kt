@@ -155,6 +155,7 @@ import com.wasimaster.wmkeyboard.core.tools.AiMarkdown
 import com.wasimaster.wmkeyboard.ime.ImageSearchUi
 import com.wasimaster.wmkeyboard.ime.FocusRegion
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
+import com.wasimaster.wmkeyboard.ime.MediaMore
 import com.wasimaster.wmkeyboard.ime.PanelMode
 import com.wasimaster.wmkeyboard.ime.MediaLanding
 import com.wasimaster.wmkeyboard.ime.MediaUi
@@ -1385,6 +1386,7 @@ internal fun GifPanel(
                                     spacing = gif.gridSpacing.dp,
                                     gapAbove = if (rows || notice) PanelMetrics.RowGap else 0.dp,
                                     scroll = chrome?.connection,
+                                    more = ui.more,
                                 )
                             }
                         }
@@ -1856,6 +1858,14 @@ private fun MediaActionSheet(
                 }
             }
             MediaActionRow(stringResource(CommonR.string.common_copy)) { onCopy(item) }
+            val link = item.link
+            if (link.isNotEmpty()) {
+                val copyLink = LocalSearchActions.current.onCopy
+                MediaActionRow(stringResource(R.string.ime_search_menu_copy_link)) {
+                    onDismiss()
+                    copyLink(link)
+                }
+            }
             // Reporting goes to the provider; an imported pack has none.
             if (!item.source.onDevice) {
                 MediaActionRow(stringResource(R.string.ime_media_report_action)) { onReport(item) }
@@ -1968,8 +1978,11 @@ private fun GifGrid(
     gapAbove: Dp = 0.dp,
     /** Watches the scroll for the header that folds away ([MediaChrome]); null, nothing does. */
     scroll: NestedScrollConnection? = null,
+    /** What the end of the grid shows. */
+    more: MediaMore = MediaMore.NONE,
 ) {
     val loader = rememberMediaImageLoader()
+    val onMore = LocalSearchActions.current.onMoreMedia
     val listState = rememberLazyListState()
     // Justified rows instead of a fixed grid: each row shares one height and
     // every preview keeps its own aspect ratio, so nothing is cropped. Wide
@@ -1986,12 +1999,13 @@ private fun GifGrid(
     }
     PanelFocusTarget(
         panel = panel,
-        count = items.size,
+        // More results is one more stop after the last cell.
+        count = items.size + if (more == MediaMore.OFFER) 1 else 0,
         columns = perRow,
-        onActivate = { index -> items.getOrNull(index)?.let(onSelect) },
+        onActivate = { index -> if (index == items.size) onMore() else items.getOrNull(index)?.let(onSelect) },
     )
     ScrollFocusIntoView(focused) { index ->
-        val rowIndex = rowStarts.indexOfLast { it <= index }.coerceAtLeast(0)
+        val rowIndex = if (index >= items.size) rows.size else rowStarts.indexOfLast { it <= index }.coerceAtLeast(0)
         listState.animateScrollToItem(rowIndex)
     }
     LazyColumn(
@@ -2027,8 +2041,20 @@ private fun GifGrid(
                 }
             }
         }
+        if (more != MediaMore.NONE) {
+            item(key = MORE_ROW_KEY) {
+                MoreResultsButton(
+                    loading = more == MediaMore.LOADING,
+                    noMore = more == MediaMore.END,
+                    onMore = onMore,
+                    focused = focused == items.size,
+                )
+            }
+        }
     }
 }
+
+private const val MORE_ROW_KEY = "more results"
 
 /**
  * One row of [GifGrid], its cells sized and placed by [MediaRows]: it fills
@@ -2524,9 +2550,13 @@ private fun WebResults(
  * new it says so instead of offering another.
  */
 @Composable
-private fun MoreResultsButton(loading: Boolean, noMore: Boolean) {
+private fun MoreResultsButton(
+    loading: Boolean,
+    noMore: Boolean,
+    onMore: () -> Unit = LocalSearchActions.current.onMore,
+    focused: Boolean = false,
+) {
     val kb = LocalKbTheme.current
-    val onMore = LocalSearchActions.current.onMore
     Box(
         modifier = Modifier.fillMaxWidth().padding(8.dp),
         contentAlignment = Alignment.Center,
@@ -2545,6 +2575,7 @@ private fun MoreResultsButton(loading: Boolean, noMore: Boolean) {
                         .frostGlass(kb, shape, FrostSurface.CHIPS)
                         .background(kb.chip)
                         .chipBorder(kb, shape)
+                        .focusRing(focused, shape)
                         .clickable(onClick = onMore)
                         .padding(horizontal = 18.dp, vertical = 8.dp),
                 )

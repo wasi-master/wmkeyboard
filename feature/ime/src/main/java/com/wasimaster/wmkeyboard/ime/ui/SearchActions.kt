@@ -28,6 +28,8 @@ internal class SearchActions(
     val onInsertText: (String) -> Unit = {},
     /** The credit readout held (#1382): the settings app's overview of every paid service. */
     val onCredits: () -> Unit = {},
+    /** More GIFs or stickers, at the end of their grid. */
+    val onMoreMedia: () -> Unit = {},
 )
 
 internal val LocalSearchActions = staticCompositionLocalOf { SearchActions() }

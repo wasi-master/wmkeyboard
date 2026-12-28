@@ -28,6 +28,19 @@ class GifSourcesOnDeviceTest {
     }
 
     @Test
+    fun `the link to pass on is the provider's own, and a file on the phone has none`() {
+        fun item(source: GifSource, id: String, url: String, credit: GifCredit? = null) =
+            GifItem(id, url, url, "image/gif", 1f, source, credit = credit)
+        assertEquals("https://giphy.com/gifs/abc123", item(GIPHY, "giphy_abc123", "https://media.giphy.com/x.gif").link)
+        assertEquals("https://static.klipy.com/x.gif", item(KLIPY, "klipy_7", "https://static.klipy.com/x.gif").link)
+        val page = GifCredit(pageUrl = "https://commons.wikimedia.org/wiki/File:Cat.gif")
+        assertEquals(page.pageUrl, item(COMMONS, "9", "https://upload.wikimedia.org/Cat.gif", page).link)
+        assertEquals("https://upload.wikimedia.org/Cat.gif", item(COMMONS, "9", "https://upload.wikimedia.org/Cat.gif").link)
+        assertEquals("", item(OFFLINE, "o1", "file:///data/cat.gif").link)
+        assertEquals("", item(LOCAL, "l1", "file:///data/cat.webp").link)
+    }
+
+    @Test
     fun `mixed mode never interleaves GIPHY`() {
         assertEquals(listOf(KLIPY), GifSources.targets(listOf(KLIPY, GIPHY, OFFLINE), KLIPY, tabs = false))
         assertEquals(listOf(GIPHY), GifSources.targets(listOf(KLIPY, GIPHY, OFFLINE), GIPHY, tabs = false))

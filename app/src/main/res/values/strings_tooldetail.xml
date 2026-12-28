@@ -930,7 +930,7 @@
     <string name="tooldetail_media_limit_group">Results</string>
     <string name="tooldetail_media_limit_title">Results for each search</string>
     <string name="tooldetail_media_limit_subtitle">How many items one search or the trending view loads. Your own sticker packs always show fully.</string>
-    <string name="tooldetail_media_limit_info">How many items one search, or the trending view, loads. More items take more data. Your own sticker packs always show completely. The default is 24.</string>
+    <string name="tooldetail_media_limit_info">How many items one search, or the trending view, loads. More results, at the end of the grid, loads that many again. More items take more data. Your own sticker packs always show completely. The default is 24.</string>
 
     <!-- Web search and image search tools. -->
     <string name="tooldetail_search_group">Brave Search</string>

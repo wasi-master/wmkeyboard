@@ -45,6 +45,9 @@ enum class GifSource {
      * approval.
      */
     val ownGrid: Boolean get() = onDevice || this == GIPHY
+
+    /** Can be asked for the page after the one it gave: what the grid's More results asks for. */
+    val paged: Boolean get() = this == KLIPY || this == GIPHY || this == COMMONS
 }
 
 /**
@@ -73,7 +76,21 @@ data class GifItem(
     val creator: String = "",
     /** Who made it and under which licence, for a source whose files carry one (Wikimedia Commons). */
     val credit: GifCredit? = null,
-)
+) {
+    /**
+     * The address to pass on for this GIF, or blank when it has none (a file
+     * on the phone). GIPHY's own page for it, which every app that previews
+     * links plays; the file's page on Commons, which names who made it; and
+     * elsewhere the GIF itself.
+     */
+    val link: String
+        get() = when (source) {
+            GifSource.GIPHY -> "https://giphy.com/gifs/" + id.removePrefix("giphy_")
+            GifSource.COMMONS -> credit?.pageUrl?.ifBlank { null } ?: fullUrl
+            GifSource.KLIPY, GifSource.GIFCITIES, GifSource.PLUGIN -> fullUrl
+            GifSource.LOCAL, GifSource.OFFLINE, GifSource.DYNAMIC -> ""
+        }.takeIf { it.startsWith("https://") || it.startsWith("http://") }.orEmpty()
+}
 
 /**
  * The credit a freely licensed GIF has to keep: its author and licence as the

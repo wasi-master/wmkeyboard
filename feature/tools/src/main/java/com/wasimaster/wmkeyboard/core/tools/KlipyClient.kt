@@ -30,12 +30,13 @@ object KlipyClient {
         stickers: Boolean,
         filter: GifContentFilter,
         limit: Int = 24,
+        page: Int = 1,
     ): List<GifItem> {
         val type = if (stickers) "stickers" else "gifs"
         val endpoint = if (query.isBlank()) "trending" else "search"
         val url = buildString {
             append("${ServiceEndpoints.base(ServiceEndpoint.KLIPY)}/api/v1/${ToolHttp.encode(apiKey)}/$type/$endpoint")
-            append("?page=1&per_page=$limit&rating=${rating(filter)}")
+            append("?page=$page&per_page=$limit&rating=${rating(filter)}")
             if (query.isNotBlank()) append("&q=${ToolHttp.encode(query.trim())}")
         }
         // The key is a path segment on KLIPY, so the route names it rather than showing it.
@@ -55,11 +56,12 @@ object KlipyClient {
         apiKey: String,
         filter: GifContentFilter,
         limit: Int = 24,
+        page: Int = 1,
     ): List<GifItem> {
         val endpoint = if (query.isBlank()) "trending" else "search"
         val url = buildString {
             append("${ServiceEndpoints.base(ServiceEndpoint.KLIPY)}/api/v1/${ToolHttp.encode(apiKey)}/static-memes/$endpoint")
-            append("?page=1&per_page=${limit.coerceIn(1, MEMES_PER_PAGE_MAX)}&content_filter=${contentFilter(filter)}")
+            append("?page=$page&per_page=${limit.coerceIn(1, MEMES_PER_PAGE_MAX)}&content_filter=${contentFilter(filter)}")
             if (query.isNotBlank()) append("&q=${ToolHttp.encode(query.trim())}")
         }
         return parseMemes(ToolHttp.get(url, source = NetSource.GIF, route = "/api/v1/{key}/static-memes/$endpoint"))

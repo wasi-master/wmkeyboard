@@ -1783,8 +1783,13 @@ sealed interface MediaUi {
     data class Ready(
         val items: List<com.wasimaster.wmkeyboard.core.tools.GifItem>,
         val query: String,
+        /** What the end of the grid shows; see [MediaMore]. */
+        val more: MediaMore = MediaMore.NONE,
     ) : MediaUi
 }
+
+/** The end of a GIF or sticker grid: nothing, More results, that page on its way, or no more to be had. */
+enum class MediaMore { NONE, OFFER, LOADING, END }
 
 /** Web search panel state. */
 sealed interface WebSearchUi {

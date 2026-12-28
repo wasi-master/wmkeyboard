@@ -92,12 +92,12 @@ object CommonsClient {
     }
 
     /** Blocking; call on an IO dispatcher. Throws on failure. */
-    fun searchGifs(query: String, limit: Int = 24, endpoint: String = ""): List<GifItem> {
+    fun searchGifs(query: String, limit: Int = 24, endpoint: String = "", page: Int = 1): List<GifItem> {
         val url = searchUrl(
             apiUrl = apiUrl(endpoint),
             terms = gifTerms(query),
             limit = limit,
-            offset = 0,
+            offset = (page - 1).coerceAtLeast(0) * limit,
             thumbWidth = GIF_THUMB_WIDTH,
         )
         return parseGifs(ToolHttp.get(url, source = NetSource.GIF, route = NetLog.pathOf(apiUrl(endpoint))))
