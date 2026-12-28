@@ -4014,6 +4014,9 @@ class SuggestionEngine(
         return platformCapital(lower, null) == null
     }
 
+    /** The capital a loaded word list spells [word] with ("Haus" for "haus"), or null when none does. */
+    fun listCapital(word: String): String? = listSpelling(word.lowered())
+
     /**
      * Where [word] comes from, for the word card (#99). Reads every source
      * once and ranks the word in each frequency list it is in; the first rank

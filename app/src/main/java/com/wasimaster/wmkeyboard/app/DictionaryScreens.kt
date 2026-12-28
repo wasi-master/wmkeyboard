@@ -266,6 +266,9 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
     // Words a word list already holds (#981), worked out off the main thread
     // whenever the words or the lists the keyboard reads change.
     var listed by remember { mutableStateOf<List<String>>(emptyList()) }
+    // The capitals the lists give the words kept in small letters: what the
+    // keyboard writes for them, so it is what their rows say.
+    var listedAs by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var showTrimListed by remember { mutableStateOf(false) }
     // Picking words to delete together (#1134): the list as searched and
     // filtered below, ticked one by one or all at once.
@@ -474,12 +477,14 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
     LaunchedEffect(words, langs, pinned, enabledLanguages, importedOnly, listCapitals) {
         val ids = enabledLanguages.map { it.id }
         val candidates = words.map { it.first }
-        listed = withContext(Dispatchers.IO) {
+        val held = withContext(Dispatchers.IO) {
             wordsTheListsHold(context, candidates, langs, ids, pinned, listCapitals) {
                 // A language set to its lists with none to read keeps its own (#28).
                 !CustomDictionaries.readsImportedOnly(context.filesDir, it, importedOnly)
             }
         }
+        listed = held.keys.toList()
+        listedAs = held.filter { (word, written) -> word != written && word !in pinned }
     }
     RegisterAddFab(stringResource(R.string.backup_add_word_action)) { showAdd = true }
     FlowRow(
@@ -719,7 +724,7 @@ internal fun DictionarySettings(repository: SettingsRepository, settings: LiveSe
                     stringResource(R.string.backup_dictionary_shortcut_subtitle, pinnedOrNot, it.joinToString(", "))
                 } ?: pinnedOrNot
                 WmRow(
-                    title = word,
+                    title = listedAs[word] ?: word,
                     // The language leads (#930), so a list mixing them reads
                     // which is which at a glance.
                     subtitle = stringResource(
@@ -1132,6 +1137,9 @@ private fun findDictionaryWords(
  * is the setting that lets a list give a word its capitals, and imported lists
  * keep none, so with the setting off or only an imported list holding it, a
  * pinned capital stays.
+ *
+ * Each with how the list writes it: "Haus" for a "haus" with no capital of
+ * its own.
  */
 private fun wordsTheListsHold(
     context: android.content.Context,
@@ -1141,8 +1149,8 @@ private fun wordsTheListsHold(
     pinned: Set<String>,
     listCapitals: Boolean,
     shipped: (String) -> Boolean,
-): List<String> {
-    if (words.isEmpty()) return emptyList()
+): Map<String, String> {
+    if (words.isEmpty()) return emptyMap()
     val filesDir = context.filesDir
     val bundled = DictionaryStore.bundledLanguageIds(context)
     val device = DirectBoot.deviceContext(context)
@@ -1189,13 +1197,18 @@ private fun wordsTheListsHold(
                 DictionaryCapitals.spelling(it, key, com.wasimaster.wmkeyboard.core.prediction.TurkicCase.applies(langId))
             } ?: key
         }
-    return words.filter { word ->
+    val held = LinkedHashMap<String, String>()
+    for (word in words) {
         val key = WordKey.of(word)
         val ids = langs[word]?.let(::listOf) ?: enabled
-        ids.any { id ->
+        val id = ids.firstOrNull { id ->
             sourcesOf(id).any { it.contains(key) } && (word !in pinned || writtenAs(id, key) == word)
-        }
+        } ?: continue
+        // A capital of the user's own stands; small letters are only how a
+        // word is kept until it has one.
+        held[word] = if (word == key) writtenAs(id, key) else word
     }
+    return held
 }
 /**
  * Words to delete together (#1134): [words] is the list as the screen shows

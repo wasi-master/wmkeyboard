@@ -34935,11 +34935,21 @@ open class WMKeyboardService : InputMethodService() {
         // auto-capitalized word would otherwise put a bogus proper noun into
         // the dictionary every other keyboard reads.
         if (settings.addWordsToSystemDictionary) {
-            val mirrored = if (entry.caseTrusted) entry.word else entry.word.lowercase()
+            val mirrored = mirroredSpelling(entry.word, entry.caseTrusted)
             serviceScope.launch(Dispatchers.IO) {
                 SystemUserDictionary.add(applicationContext, mirrored, LanguageRegistry.byId(entry.langId).localeTag)
             }
         }
+    }
+
+    /**
+     * How [word] goes into Android's dictionary: the capital the user chose,
+     * or else the one the word lists write it with. A German noun went in as
+     * `haus`, the form other keyboards then offered.
+     */
+    private fun mirroredSpelling(word: String, caseTrusted: Boolean): String {
+        val lower = word.lowercase()
+        return if (caseTrusted && word != lower) word else suggestionEngine?.listCapital(lower) ?: lower
     }
 
     /**
@@ -35598,7 +35608,7 @@ open class WMKeyboardService : InputMethodService() {
         // Refused by the lexicon (#185): nothing to mirror, see [learnSettledWord].
         if (!learned) return
         if (_uiState.value.settings.addWordsToSystemDictionary) {
-            val mirrored = if (caseTrusted) word else word.lowercase()
+            val mirrored = mirroredSpelling(word, caseTrusted)
             serviceScope.launch(Dispatchers.IO) {
                 SystemUserDictionary.add(applicationContext, mirrored, LanguageRegistry.byId(langId).localeTag)
             }
