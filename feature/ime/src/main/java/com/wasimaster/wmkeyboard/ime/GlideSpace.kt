@@ -292,6 +292,19 @@ internal fun typedAsSearch(textBefore: String): Boolean =
     textBefore.substringAfterLast('\n').any { WordContext.isSpaceLike(it) }
 
 /**
+ * Whether [mark] typed into the address-bar line [textBefore] is followed by
+ * the keyboard's space (#679): a comma or a semicolon, once the line reads as
+ * a search ([typedAsSearch]). No address holds either after a space. The full
+ * stop, the colon and the rest stay out: `site:example.com` and `!g` are
+ * typed in searches too.
+ */
+internal fun searchMarkTakesSpace(mark: Char, textBefore: String): Boolean =
+    mark in SEARCH_SPACED_MARKS && typedAsSearch(textBefore)
+
+/** What [searchMarkTakesSpace] spaces after. */
+internal const val SEARCH_SPACED_MARKS = ",;،؛"
+
+/**
  * Whether the address-bar line [textBefore] is a search a glided word is
  * spaced into (#974): [typedAsSearch], or a line of letters alone, which no
  * address is until it has a dot, a slash or a scheme. Digits and marks keep

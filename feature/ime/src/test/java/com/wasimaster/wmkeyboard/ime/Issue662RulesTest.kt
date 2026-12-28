@@ -42,6 +42,16 @@ class Issue662RulesTest {
         assertFalse(typedAsSearch(""))
     }
 
+    @Test
+    fun `a comma is spaced in a search and not in an address`() {
+        assertTrue(searchMarkTakesSpace(',', "red shoes"))
+        assertTrue(searchMarkTakesSpace(';', "red shoes"))
+        assertFalse(searchMarkTakesSpace(',', "example.com/a"))
+        // `site:example.com` and a full stop after a word are typed in searches.
+        assertFalse(searchMarkTakesSpace('.', "shoes example"))
+        assertFalse(searchMarkTakesSpace(':', "shoes site"))
+    }
+
     // ---- sentenceEndInsidePair ----
 
     @Test

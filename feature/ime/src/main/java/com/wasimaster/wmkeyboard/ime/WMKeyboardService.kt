@@ -20973,8 +20973,9 @@ open class WMKeyboardService : InputMethodService() {
      * The closers are also spaced in a browser's address bar once what is being
      * typed there is a search, which is what a space in it says (#662): the
      * quote that closes `"exact phrase"` is followed by the next word, the same
-     * as in a message. Marks keep out of it: a full stop or a colon typed there
-     * is far more often part of an address.
+     * as in a message. So are a comma and a semicolon there (#679,
+     * [searchMarkTakesSpace]). The other marks keep out of it: a full stop or a
+     * colon typed there is far more often part of an address.
      *
      * [overCloser] is for a closer the caret is about to step over rather
      * than type ([typeOverCloser]), asked before the step, with the text
@@ -21009,7 +21010,10 @@ open class WMKeyboardService : InputMethodService() {
             val skip = if (overCloser) 1 else 0
             return closerTakesSpace(ic.getTextAfterCursor(1 + skip, 0)?.drop(skip))
         }
-        return state.allowsTypingIntelligence &&
+        val spaces = state.allowsTypingIntelligence ||
+            (state.allowsBracketPairs && state.fieldKind == FieldKind.URI && mark in SEARCH_SPACED_MARKS &&
+                searchMarkTakesSpace(mark, quoteContext(ic)))
+        return spaces &&
             mark in state.settings.autoText.spaceAfterPunctuationMarks &&
             (ic.getTextBeforeCursor(ADDRESS_LOOKBACK, 0) ?: "").let { before ->
                 !markContinuesNumber(before) && !markContinuesAddress(before, mark)
