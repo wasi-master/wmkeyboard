@@ -5132,6 +5132,25 @@ class SuggestionEngine(
                 backend, composing, previousWord, previousWord2, limit, phoneticSlots, latinCompletions,
             )
         }
+        if (keys?.isAmbiguous != true) {
+            quoted(composing)?.let { q ->
+                // Asked first and again, not merged: only a word that itself
+                // opens with the mark (`'twas` for `'tw`) belongs in front.
+                val inside = suggestAll(
+                    q.word, previousWord, limit = limit, touch = touch?.drop(q.open.length)?.take(q.word.length),
+                    previousWord2 = previousWord2, recentWords = recentWords, allowRerank = allowRerank,
+                    previousWord3 = previousWord3, phoneticSlots = phoneticSlots, spellSuggestions = spellSuggestions,
+                ).map(q::around)
+                val own = if (q.close.isNotEmpty()) {
+                    emptyList()
+                } else {
+                    rankedFor(composing.lowered(), limit, touch, keys)
+                        .filter { it.edits == 0 && WordContext.isApostrophe(it.word[0]) && !suppressed(it.word) }
+                        .map { matchCase(composing, displayForm(it.word)) }
+                }
+                return (own + inside).distinct().take(limit)
+            }
+        }
 
         val lower = composing.lowered()
         // On an ambiguous board the buffer holds anchor letters, not what the
@@ -8237,6 +8256,15 @@ class SuggestionEngine(
         fastTyping: Boolean = false,
         ownCapital: Boolean = false,
     ): CorrectionDecision {
+        if (keys?.isAmbiguous != true) {
+            quoted(word)?.let { q ->
+                val inside = decideCorrection(
+                    q.word, touch?.drop(q.open.length)?.take(q.word.length), timingMultiplier, previousWord,
+                    fastTyping = fastTyping, ownCapital = ownCapital,
+                )
+                return inside.copy(apply = inside.apply?.let(q::around), offer = inside.offer?.let(q::around))
+            }
+        }
         val decision = spelledFix(
             word,
             withListCapital(
@@ -10847,6 +10875,29 @@ class SuggestionEngine(
             if (turkicCase) TurkicCase.upper(suggestion) else suggestion.uppercase()
         startsUpperCase(typed) -> if (turkicCase) TurkicCase.capitalized(suggestion) else capitalizeFirst(suggestion)
         else -> suggestion
+    }
+
+    /** A [word] with the quote mark it was opened with, and the one closing it when that is typed too. */
+    private class Quoted(val open: String, val word: String, val close: String) {
+        fun around(answer: String): String = open + answer + close
+    }
+
+    /**
+     * [typed] taken apart when it is a word in single quotes, `'Samp` or
+     * `'Sampel'` (#1621), or null. The mark is an apostrophe, which the
+     * buffer holds as a letter, so the word was looked up with it: the quote
+     * counted as a slip, hid the capital behind it, and went missing when a
+     * suggestion was picked. A word some list writes with the mark in front
+     * (Dutch `'s`, English `'twas`) is that word and not a quote.
+     */
+    private fun quoted(typed: String): Quoted? {
+        if (caseExact || typed.length < 2 || !WordContext.isApostrophe(typed[0])) return null
+        val start = typed.indexOfFirst { !WordContext.isApostrophe(it) }
+        if (start < 0 || !typed[start].isLetter()) return null
+        val lower = typed.lowered()
+        if (inDictionaries(lower) || learnedInEitherStyle(lower)) return null
+        val end = if (typed.last() == typed[0]) typed.length - 1 else typed.length
+        return Quoted(typed.substring(0, start), typed.substring(start, end), typed.substring(end))
     }
 
     /** Whether the language being typed cases `i` the Turkish way ([TurkicCase]). */
