@@ -369,7 +369,24 @@ object CjkDictStore {
             File(packDir(filesDir, pack), name).delete()
             // The mapped table the decoder built from it; see [ConversionDictionary.open].
             File(packDir(filesDir, pack), "$name.wmcd").delete()
+            mergedFile(File(packDir(filesDir, pack), name)).delete()
         }
+    }
+
+    /** Where [packFile]'s table with the user's imported lists merged in is kept; see [ConversionDictionary.plus]. */
+    fun mergedFile(packFile: File): File = File("${packFile.path}.mine.wmcd")
+
+    /**
+     * Deletes tables beside [packFile] whose writing ended with the process:
+     * up to 48 MB each, and the merge that comes before the write is when a
+     * phone short of memory kills the keyboard. The decoder writes through
+     * `<table>.wmcd.<pid>.<n>.tmp` (`write_atomic` in `cjk.rs`), so what
+     * carries [pid], this process's own, may still be being written.
+     */
+    fun dropUnfinished(packFile: File, pid: Int) {
+        packFile.parentFile?.listFiles().orEmpty()
+            .filter { ".wmcd." in it.name && it.name.endsWith(".tmp") && ".wmcd.$pid." !in it.name }
+            .forEach { it.delete() }
     }
 
     /**

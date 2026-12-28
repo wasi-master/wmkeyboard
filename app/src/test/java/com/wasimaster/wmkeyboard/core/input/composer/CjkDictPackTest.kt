@@ -77,4 +77,25 @@ class CjkDictPackTest {
 
         filesDir.deleteRecursively()
     }
+
+    @Test
+    fun `a table whose write died with its process goes, and one being written stays`() {
+        val filesDir = tempFilesDir()
+        val pack = CjkDictStore.packFile(filesDir, CjkDictCatalog.byId("ja_kana")!!)
+        pack.parentFile!!.mkdirs()
+        val merged = CjkDictStore.mergedFile(pack)
+        val kept = listOf(
+            pack, merged, File("${pack.path}.wmcd"), File("${pack.path}.part"), File(pack.parentFile, "glide.wmdict"),
+            File("${merged.path}.4321.0.tmp"),
+        )
+        val dead = listOf(File("${merged.path}.432.0.tmp"), File("${merged.path}.99.4321.tmp"), File("${pack.path}.wmcd.7.1.tmp"))
+        (kept + dead).forEach { it.writeText("x") }
+
+        CjkDictStore.dropUnfinished(pack, pid = 4321)
+        assertEquals(kept.map { it.name }.toSet(), pack.parentFile!!.list().orEmpty().toSet())
+
+        filesDir.deleteRecursively()
+        // Nothing there is nothing to do.
+        CjkDictStore.dropUnfinished(pack, pid = 4321)
+    }
 }

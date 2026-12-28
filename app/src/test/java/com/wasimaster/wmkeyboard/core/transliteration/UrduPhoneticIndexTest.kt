@@ -98,6 +98,48 @@ class UrduPhoneticIndexTest {
         assertEquals(9000, ranked.maxFrequency)
     }
 
+    /** Words that all fold to `ktb`, one row each, with ties and near ties in frequency. */
+    private fun crowdedBucket(): List<Pair<String, Int>> {
+        val letters = listOf("ک", "ق", "خ").flatMap { k -> listOf("ت", "ٹ", "ط").map { t -> k to t } }
+        val vowels = listOf("", "ا", "ی", "و", "ے")
+        return letters.flatMap { (k, t) ->
+            vowels.flatMap { first -> vowels.flatMap { second -> listOf("", "ا", "ی").map { "$k$first$t${second}ب$it" } } }
+        }.distinct().mapIndexed { i, word -> word to 1 + i * 7919 % 13 * 100 }
+    }
+
+    @Test fun aCrowdedKeyIsInTheOrderOfEveryPairOfItsWords() {
+        // A word's score is its own business, so any two of the words alone
+        // have to come out in the order they have among all of them.
+        val entries = crowdedBucket()
+        val frequency = entries.toMap()
+        val crowded = UrduPhoneticIndex(entries)
+        for (input in listOf("kitab", "ktb", "qutub", "khatib", "kaTab", "kitaba", "keetoob")) {
+            val words = crowded.lookup(input)
+            assertEquals(entries.size, words.size)
+            for ((a, b) in words.zipWithNext()) {
+                val pair = listOf(b, a).map { it to frequency.getValue(it) }
+                assertEquals("$input: $a before $b", listOf(a, b), UrduPhoneticIndex(pair).lookup(input))
+            }
+            val best = entries.maxOf { UrduPhoneticIndex(listOf(it)).matchStrength(input) }
+            assertEquals(input, best, crowded.matchStrength(input))
+        }
+    }
+
+    @Test fun theKeptAnswerIsOnlyForTheSameLetters() {
+        // Capitals and vowels change the ranking under one key, so each
+        // question has to be answered as a new index would.
+        val entries = crowdedBucket()
+        val kept = UrduPhoneticIndex(entries)
+        for (input in listOf("kitab", "kiTab", "kitab", "ktab", "", "zzz", "ktab", "Kitab")) {
+            val fresh = UrduPhoneticIndex(entries)
+            assertEquals(input, fresh.matchStrength(input), kept.matchStrength(input))
+            assertEquals(input, UrduPhoneticIndex(entries).lookup(input), kept.lookup(input))
+            assertEquals(input, fresh.lookup(input), kept.lookup(input))
+        }
+        assertEquals(0, kept.matchStrength("zzz"))
+        assertTrue(kept.lookup("zzz").isEmpty())
+    }
+
     @Test fun underscoredCompoundsAreNotWords() {
         // ur_full spells its compounds with an underscore; folded, they would
         // be filed under the first word's key.

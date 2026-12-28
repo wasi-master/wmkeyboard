@@ -14,31 +14,47 @@ package com.wasimaster.wmkeyboard.core.input.composer
  *
  * Loaded from a downloadable pack; absent, the composer simply offers no
  * candidates. Line format: `code<TAB>hanzi<TAB>freq`.
+ *
+ * The rows are two runs of text and where each row starts in them, not two
+ * strings a row: Wubi's 93,000 rows took 5.6 MB as strings, for as long as the
+ * keyboard ran, and take 1.8 MB like this. Row `i` is
+ * `codeText[codeAt[i], codeAt[i + 1])` and `wordText[wordAt[i], wordAt[i + 1])`.
  */
 class CodeTableDictionary private constructor(
-    private val codes: Array<String>,
-    private val words: Array<String>,
+    private val codeText: String,
+    private val codeAt: IntArray,
+    private val wordText: String,
+    private val wordAt: IntArray,
     private val freqs: IntArray,
 ) {
 
-    val isEmpty: Boolean get() = codes.isEmpty()
+    private val size: Int get() = freqs.size
+
+    val isEmpty: Boolean get() = size == 0
+
+    private fun codeLength(row: Int): Int = codeAt[row + 1] - codeAt[row]
+
+    private fun code(row: Int): String = codeText.substring(codeAt[row], codeAt[row + 1])
+
+    private fun word(row: Int): String = wordText.substring(wordAt[row], wordAt[row + 1])
 
     /**
-     * Character → its shortest code, built the first time [codeOf] is asked.
+     * Character → the row of its shortest code, built the first time [codeOf] is asked.
      * Pinyin's stroke filter reads the stroke table this way round: it has
      * the characters and wants to know how each one is written.
      */
-    private val byWord: Map<String, String> by lazy {
-        val out = HashMap<String, String>(words.size * 2)
-        for (i in words.indices) {
-            val current = out[words[i]]
-            if (current == null || codes[i].length < current.length) out[words[i]] = codes[i]
+    private val byWord: Map<String, Int> by lazy {
+        val out = HashMap<String, Int>(size * 2)
+        for (row in 0 until size) {
+            val word = word(row)
+            val current = out[word]
+            if (current == null || codeLength(row) < codeLength(current)) out[word] = row
         }
         out
     }
 
     /** The code [word] is written with, or null when the table has no entry for it. */
-    fun codeOf(word: String): String? = if (codes.isEmpty()) null else byWord[word]
+    fun codeOf(word: String): String? = if (isEmpty) null else byWord[word]?.let(::code)
 
     /**
      * Characters whose code starts with [pattern], best first: a character whose
@@ -51,9 +67,9 @@ class CodeTableDictionary private constructor(
      * so typing a character's full code failed to offer it.
      */
     fun candidates(pattern: String, limit: Int = 24): List<String> {
-        if (pattern.isEmpty() || codes.isEmpty()) return emptyList()
+        if (pattern.isEmpty() || isEmpty) return emptyList()
         val hits = if ('.' in pattern) wildcardHits(pattern) else prefixHits(pattern)
-        return rank(hits, limit) { codes[it].length == pattern.length }
+        return rank(hits, limit) { codeLength(it) == pattern.length }
     }
 
     /**
@@ -68,10 +84,10 @@ class CodeTableDictionary private constructor(
      * length-1 code matches when its single char is both first and last.
      */
     fun quickCandidates(first: Char, last: Char, limit: Int = 24): List<String> {
-        if (codes.isEmpty()) return emptyList()
+        if (isEmpty) return emptyList()
         val lo = lowerBound(first.toString())
         val hi = lowerBound(first.toString() + '￿')
-        val hits = (lo until hi).filter { codes[it].last() == last }
+        val hits = (lo until hi).filter { codeText[codeAt[it + 1] - 1] == last }
         return rank(hits, limit)
     }
 
@@ -85,15 +101,16 @@ class CodeTableDictionary private constructor(
     /** Indices matching [pattern] where `.` is any code char; linear (wildcards are rare). */
     private fun wildcardHits(pattern: String): List<Int> {
         val out = ArrayList<Int>()
-        for (i in codes.indices) if (matches(codes[i], pattern)) out.add(i)
+        for (row in 0 until size) if (matches(row, pattern)) out.add(row)
         return out
     }
 
-    private fun matches(code: String, pattern: String): Boolean {
-        if (code.length < pattern.length) return false
+    private fun matches(row: Int, pattern: String): Boolean {
+        if (codeLength(row) < pattern.length) return false
+        val start = codeAt[row]
         for (j in pattern.indices) {
             val p = pattern[j]
-            if (p != '.' && p != code[j]) return false
+            if (p != '.' && p != codeText[start + j]) return false
         }
         return true
     }
@@ -108,23 +125,37 @@ class CodeTableDictionary private constructor(
         preferred: (Int) -> Boolean = { false },
     ): List<String> = hits
         .sortedWith(compareByDescending<Int> { preferred(it) }.thenByDescending { freqs[it] })
-        .map { words[it] }
+        // One at a time, so only the words that make the list are cut out of the text.
+        .asSequence()
+        .map(::word)
         .distinct()
         .take(limit)
+        .toList()
 
     /** First index whose code is >= [key] (binary search over the sorted codes). */
     private fun lowerBound(key: String): Int {
         var lo = 0
-        var hi = codes.size
+        var hi = size
         while (lo < hi) {
             val mid = (lo + hi) ushr 1
-            if (codes[mid] < key) lo = mid + 1 else hi = mid
+            if (compareCode(mid, key) < 0) lo = mid + 1 else hi = mid
         }
         return lo
     }
 
+    /** [String.compareTo] of [row]'s code against [key], without cutting the code out. */
+    private fun compareCode(row: Int, key: String): Int {
+        val start = codeAt[row]
+        val length = codeLength(row)
+        for (j in 0 until minOf(length, key.length)) {
+            val diff = codeText[start + j] - key[j]
+            if (diff != 0) return diff
+        }
+        return length - key.length
+    }
+
     companion object {
-        val EMPTY = CodeTableDictionary(emptyArray(), emptyArray(), IntArray(0))
+        val EMPTY = CodeTableDictionary("", IntArray(1), "", IntArray(1), IntArray(0))
 
         /** 笔画 stroke codes: the five stroke classes, as the digits 1–5. */
         val STROKE_CODE: (String) -> Boolean = { code -> code.all { it in '1'..'5' } }
@@ -161,10 +192,18 @@ class CodeTableDictionary private constructor(
                 rows.add(Row(code, word, parts.getOrNull(2)?.trim()?.toIntOrNull() ?: 0))
             }
             rows.sortBy { it.code }
+            val codeText = StringBuilder(rows.sumOf { it.code.length })
+            val wordText = StringBuilder(rows.sumOf { it.word.length })
+            val codeAt = IntArray(rows.size + 1)
+            val wordAt = IntArray(rows.size + 1)
+            for ((i, row) in rows.withIndex()) {
+                codeText.append(row.code)
+                wordText.append(row.word)
+                codeAt[i + 1] = codeText.length
+                wordAt[i + 1] = wordText.length
+            }
             return CodeTableDictionary(
-                Array(rows.size) { rows[it].code },
-                Array(rows.size) { rows[it].word },
-                IntArray(rows.size) { rows[it].freq },
+                codeText.toString(), codeAt, wordText.toString(), wordAt, IntArray(rows.size) { rows[it].freq },
             )
         }
     }

@@ -2,6 +2,7 @@ package com.wasimaster.wmkeyboard.core.input.composer
 
 import com.wasimaster.wmkeyboard.core.engine.NativeHandles
 import java.io.File
+import java.util.UUID
 
 /**
  * A reading→candidates table for a conversion IME (Pinyin→Hanzi, kana→Kanji),
@@ -138,6 +139,9 @@ class ConversionDictionary private constructor(internal val handle: Long) {
      */
     class Row(val reading: String, val word: String, val frequency: Int, val raises: Boolean = false)
 
+    /** Where a merged table is kept between starts, and what marks it as made from the same sources. */
+    class Cache(val file: File, val stamp: UUID)
+
     /**
      * This table with [extra] merged in: the words a user imported for the
      * language (#633). A word the table already lists under the same reading
@@ -146,10 +150,13 @@ class ConversionDictionary private constructor(internal val handle: Long) {
      * [Row.raises] it. A row listed twice keeps its higher frequency.
      *
      * Rebuilds the table rather than patching it, since rows are stored sorted
-     * by reading, and in memory rather than through a file. Returns this table
+     * by reading. With a [cache] the result is written there and mapped, for
+     * [openCached] to find at the next start: merged in memory alone, one list
+     * turned the mapped Japanese pack into 48 MB that nothing could take back.
+     * Where it cannot be written the table stays in memory. Returns this table
      * itself when nothing is new.
      */
-    fun plus(extra: List<Row>): ConversionDictionary {
+    fun plus(extra: List<Row>, cache: Cache? = null): ConversionDictionary {
         if (extra.isEmpty()) return this
         val merged = CjkNative.dictPlus(
             handle,
@@ -157,6 +164,9 @@ class ConversionDictionary private constructor(internal val handle: Long) {
             extra.joinToString(SEP.toString()) { it.word },
             IntArray(extra.size) { extra[it].frequency },
             IntArray(extra.size) { if (extra[it].raises) 1 else 0 },
+            cache?.file?.path,
+            cache?.stamp?.mostSignificantBits ?: 0L,
+            cache?.stamp?.leastSignificantBits ?: 0L,
         )
         return if (merged == 0L) this else ConversionDictionary(merged)
     }
@@ -175,6 +185,13 @@ class ConversionDictionary private constructor(internal val handle: Long) {
          * first time; see the class. Throws `IOException` when it cannot be read.
          */
         fun open(file: File): ConversionDictionary = ofHandle(CjkNative.dictOpen(file.path))
+
+        /** The table [plus] kept in [cache], or null when there is none made from the same sources. */
+        fun openCached(cache: Cache): ConversionDictionary? {
+            val stamp = cache.stamp
+            val handle = CjkNative.dictOpenStamped(cache.file.path, stamp.mostSignificantBits, stamp.leastSignificantBits)
+            return if (handle == 0L) null else ConversionDictionary(handle)
+        }
 
         /**
          * Parses TSV lines into a table, keeping each reading's candidates ordered

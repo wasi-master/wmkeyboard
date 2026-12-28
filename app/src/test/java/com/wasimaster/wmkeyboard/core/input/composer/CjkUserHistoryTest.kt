@@ -74,6 +74,49 @@ class CjkUserHistoryTest {
     }
 
     @Test
+    fun `pairs learned one at a time are the pairs a reload finds`() {
+        // Long enough to cross two ageings, with forgetting in between: what
+        // the decoder reads is patched per pick, and must stay what the file
+        // would give back.
+        val file = folder.newFile("pairs.json")
+        val history = CjkUserHistory(file)
+        val random = java.util.Random(7)
+        val words = List(60) { (0x4e00 + it).toChar().toString() }
+        fun same() {
+            history.save()
+            val read = CjkUserHistory(file)
+            for (namespace in listOf("pinyin", "other", "never")) {
+                assertEquals(read.pairsFor(namespace), history.pairsFor(namespace))
+            }
+        }
+        val events = 2 * CjkUserHistory.AGE_EVERY.toInt() + 500
+        for (i in 1..events) {
+            // The later words are written ever more rarely, so some fade.
+            val reach = if (i < events / 3) words.size else 12
+            val namespace = if (random.nextInt(8) == 0) "other" else "pinyin"
+            history.learnPair(namespace, words[random.nextInt(reach)], words[random.nextInt(reach)])
+            if (random.nextInt(3) == 0) history.learn(namespace, "r${random.nextInt(9)}", words[random.nextInt(reach)])
+            if (i % 1700 == 0) history.block("pinyin", words[random.nextInt(reach)])
+            if (i % 250 == 0 || i % CjkUserHistory.AGE_EVERY.toInt() in 0..1) same()
+        }
+        history.clear("pinyin")
+        same()
+        assertTrue(history.pairsFor("pinyin").isEmpty())
+        assertTrue(history.pairsFor("other").isNotEmpty())
+    }
+
+    @Test
+    fun `a reader keeps the pairs it was given`() {
+        val history = CjkUserHistory(null)
+        history.learnPair("pinyin", "我", "们")
+        val before = history.pairsFor("pinyin")
+        history.learnPair("pinyin", "我", "们")
+        history.learnPair("pinyin", "你", "好")
+        assertEquals(mapOf("我" to mapOf("们" to 1)), before)
+        assertEquals(mapOf("我" to mapOf("们" to 2), "你" to mapOf("好" to 1)), history.pairsFor("pinyin"))
+    }
+
+    @Test
     fun `an unreadable store degrades to remembering nothing`() {
         val file = folder.newFile("broken.json")
         file.writeText("{ this is not json")

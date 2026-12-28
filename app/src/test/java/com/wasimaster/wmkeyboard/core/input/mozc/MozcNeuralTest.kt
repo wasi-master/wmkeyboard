@@ -6,6 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -52,6 +53,33 @@ class MozcNeuralTest {
         assertNull(MozcNeural.conversion("", "がっこうへいく"))
         MozcNeural.converter = MozcNeural.Converter { _, _ -> null }
         assertNull(MozcNeural.conversion("", "がっこうへいく"))
+    }
+
+    @Test
+    fun `a reading still waiting when the model is taken away never reaches it`() {
+        val started = CountDownLatch(1)
+        val letGo = CountDownLatch(1)
+        val asked = CopyOnWriteArrayList<String>()
+        MozcNeural.converter = MozcNeural.Converter { _, katakana ->
+            asked += katakana
+            started.countDown()
+            letGo.await(5, TimeUnit.SECONDS)
+            "雪が降る"
+        }
+        // Readings no other test asks for: the worker may still be ending theirs.
+        MozcNeural.conversion("", "ゆきがふる")
+        assertTrue(started.await(5, TimeUnit.SECONDS))
+        MozcNeural.conversion("", "かぜがつよい")
+
+        MozcNeural.converter = null
+        letGo.countDown()
+
+        // One worker, in order: once this answer is in, the two before it are settled.
+        MozcNeural.converter = MozcNeural.Converter { _, _ -> "明日は雨" }
+        MozcNeural.conversion("", "あしたはあめ")
+        assertTrue(published())
+        assertEquals("明日は雨", MozcNeural.conversion("", "あしたはあめ"))
+        assertEquals(listOf("ユキガフル"), asked)
     }
 
     @Test

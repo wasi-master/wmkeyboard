@@ -1,7 +1,9 @@
 package com.wasimaster.wmkeyboard.ime
 
+import com.wasimaster.wmkeyboard.core.input.composer.CjkDictionaries
 import com.wasimaster.wmkeyboard.core.input.composer.CompactPinyinComposer
 import com.wasimaster.wmkeyboard.core.input.composer.Composer
+import com.wasimaster.wmkeyboard.core.input.composer.ConversionDictionary
 import com.wasimaster.wmkeyboard.core.input.composer.DoublePinyinScheme
 import com.wasimaster.wmkeyboard.core.input.composer.NoComposer
 import com.wasimaster.wmkeyboard.core.input.composer.PinyinComposer
@@ -84,10 +86,16 @@ class DoublePinyinGlideServiceTest {
     }
 
     /** Whether glide is ready once the gate has been asked about [composer], with a word list whose letters are all on the keys. */
-    private fun readyAfterGate(composer: Composer, before: Boolean): Boolean {
+    private fun readyAfterGate(
+        composer: Composer,
+        before: Boolean,
+        scheme: DoublePinyinScheme = DoublePinyinScheme.XIAOHE,
+    ): Boolean {
         val settings = KeyboardSettings(
             learnFromTyping = false,
-            cjk = CjkSettings(pinyinDoublePinyin = DoublePinyinScheme.XIAOHE),
+            // Off, so the gate builds no spellings of its own.
+            gestureTyping = false,
+            cjk = CjkSettings(pinyinDoublePinyin = scheme),
         )
         val (service, _) = TwoThumbKit.keyboard(settings)
         seedState(service, glideReadyState(glideReady = before, settings = settings).copy(composer = composer))
@@ -109,6 +117,18 @@ class DoublePinyinGlideServiceTest {
     fun `the gate is never ready on those words for Double Pinyin with no codes built`() {
         assertEquals(false, readyAfterGate(PinyinComposer, before = true))
         assertEquals(false, readyAfterGate(CompactPinyinComposer, before = true))
+    }
+
+    @Test
+    fun `the gate is not ready on those words for full Pinyin whose spellings are still to be built`() {
+        CjkDictionaries.pinyin = ConversionDictionary.parse(sequenceOf("ni\t你\t100"))
+        try {
+            assertEquals(false, readyAfterGate(PinyinComposer, before = true, scheme = DoublePinyinScheme.OFF))
+        } finally {
+            CjkDictionaries.pinyin = ConversionDictionary.EMPTY
+        }
+        // With no table there is nothing to wait for.
+        assertEquals(true, readyAfterGate(PinyinComposer, before = false, scheme = DoublePinyinScheme.OFF))
     }
 
     /** Whether there are Double Pinyin keys to read a stroke by in [change]'s state. */

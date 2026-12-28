@@ -31,8 +31,8 @@ package com.wasimaster.wmkeyboard.core.prediction
  * codec's values at build time anyway, so a code decodes back to exactly the
  * number an `Int` held. With the child ids gone that is 11 bytes a node
  * instead of 19. The heap tries built on the phone (a phonetic language's
- * romanized glide spellings, the pinyin and kana glide readings, imports
- * that could not be cached) are each also copied whole into Rust for the
+ * romanized glide spellings, Double Pinyin's codes, imports and glide
+ * readings that could not be cached) are each also copied whole into Rust for the
  * native walks ([NativeFuzzySearch]), so this is the half of the pair the
  * keyboard can shrink.
  */

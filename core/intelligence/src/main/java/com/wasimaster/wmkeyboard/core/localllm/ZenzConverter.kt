@@ -78,7 +78,12 @@ object ZenzConverter {
         }
     }
 
-    /** Frees the model, when "Neural conversion" goes off or Mozc closes. */
+    /**
+     * Frees the model: when "Neural conversion" goes off, when the keyboard
+     * has been hidden a while, and when the service ends. The next [convert]
+     * opens it again. Waits for a conversion that is running, so never on the
+     * main thread.
+     */
     fun close() {
         lock.lock()
         try {

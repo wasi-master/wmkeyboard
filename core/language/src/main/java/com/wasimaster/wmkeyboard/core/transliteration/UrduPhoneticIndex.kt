@@ -65,32 +65,48 @@ class UrduPhoneticIndex(private val table: PhoneticTable) : PhoneticIndex {
     /** The list's words in order, for [completions]; null with no list. */
     override val sortedWords: SortedWords? get() = if (table.isEmpty) null else table.words
 
+    /** The words filed under what [input] folds to, best first, and how well the best one fits it. */
+    private class Ranked(val input: String, val words: List<String>, val strength: Int)
 
-    override fun lookup(input: String): List<String> {
+    /**
+     * The last answer. The strip and the check for English text ask about the
+     * same letters one after the other, and a short skeleton files hundreds
+     * of words in Arabic's list.
+     */
+    @Volatile
+    private var last: Ranked? = null
+
+    override fun lookup(input: String): List<String> = ranked(input).words
+
+    private fun ranked(input: String): Ranked {
+        last?.let { if (it.input == input) return it }
         val typed = fold(romanSlots(input))
         val bucket = table.rows(typed.key)
-        if (bucket.size <= 1) return bucket.map { it.word }
-        return bucket
-            .sortedWith(
-                compareByDescending<PhoneticRow> {
-                    it.frequency.toLong() * SCALE / handicap(it, typed)
+        // Each row scored once, not on both sides of every comparison.
+        val scores = LongArray(bucket.size)
+        var strength = 0L
+        bucket.forEachIndexed { i, row ->
+            val handicap = handicap(row, typed)
+            scores[i] = row.frequency.toLong() * SCALE / handicap
+            strength = maxOf(strength, row.frequency / handicap)
+        }
+        val words = if (bucket.size <= 1) {
+            bucket.map { it.word }
+        } else {
+            bucket.indices
+                .sortedWith { a, b ->
+                    val byScore = scores[b].compareTo(scores[a])
+                    if (byScore != 0) byScore else compareValuesBy(bucket[a].word, bucket[b].word, { it.length }, { it })
                 }
-                    .thenBy { it.word.length }
-                    .thenBy { it.word },
-            )
-            .map { it.word }
-            .distinct()
+                .map { bucket[it].word }
+                .distinct()
+        }
+        return Ranked(input, words, strength.toInt()).also { last = it }
     }
 
     override fun frequencyOf(word: String): Int = table.frequencyOf(word)
 
-    override fun matchStrength(input: String): Int {
-        val typed = fold(romanSlots(input))
-        val best = table.rows(typed.key)
-            .maxOfOrNull { it.frequency / handicap(it, typed) }
-            ?: 0L
-        return best.toInt()
-    }
+    override fun matchStrength(input: String): Int = ranked(input).strength
 
     override val maxFrequency: Int get() = table.maxFrequency
 

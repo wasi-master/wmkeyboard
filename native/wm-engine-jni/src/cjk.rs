@@ -107,6 +107,20 @@ fn write_atomic(path: &str, write: impl FnOnce(&mut BufWriter<File>) -> io::Resu
     done
 }
 
+/// The table in the file at `path`, mapped, if it was built from `stamp`.
+fn mapped<T>(
+    path: &str,
+    stamp: Stamp,
+    stamp_of: fn(&[u8]) -> Stamp,
+    from_bytes: fn(Bytes) -> Option<T>,
+) -> Option<T> {
+    let mapped = map(path).ok()?;
+    if stamp_of(&mapped) != stamp {
+        return None;
+    }
+    from_bytes(Arc::new(mapped))
+}
+
 /// `pack`'s table: the mapped `<pack>.wmcd` if it was built from this pack,
 /// else parsed, written there and mapped.
 fn open_cached<T>(
@@ -118,22 +132,32 @@ fn open_cached<T>(
 ) -> io::Result<T> {
     let stamp = stamp_of_file(pack)?;
     let cache = format!("{pack}.wmcd");
-    if let Ok(mapped) = map(&cache) {
-        if stamp_of(&mapped) == stamp {
-            if let Some(table) = from_bytes(Arc::new(mapped)) {
-                return Ok(table);
-            }
-        }
+    if let Some(table) = mapped(&cache, stamp, stamp_of, from_bytes) {
+        return Ok(table);
     }
     let bytes = fs::read(pack)?;
     let table = parse(&String::from_utf8_lossy(&bytes));
     drop(bytes);
     if write_atomic(&cache, |out| write_to(&table, out, stamp)).is_ok() {
-        if let Some(mapped) = map(&cache).ok().and_then(|m| from_bytes(Arc::new(m))) {
+        if let Some(mapped) = mapped(&cache, stamp, stamp_of, from_bytes) {
             return Ok(mapped);
         }
     }
     Ok(table)
+}
+
+/// The merged table kept in the file at `path`, if it was made from `stamp`.
+fn open_stamped(path: &str, stamp: Stamp) -> Option<ConversionDictionary> {
+    mapped(path, stamp, ConversionDictionary::stamp_of, ConversionDictionary::from_bytes)
+}
+
+/// `table` written to `path` and mapped back, so its bytes are the file's and
+/// the ones it was built in are freed here; `table` itself when that fails.
+fn kept(table: ConversionDictionary, path: &str, stamp: Stamp) -> ConversionDictionary {
+    if write_atomic(path, |out| table.write_to(out, stamp)).is_err() {
+        return table;
+    }
+    open_stamped(path, stamp).unwrap_or(table)
 }
 
 /// `lo << 32 | hi`, for a row range in one `long`.
@@ -189,6 +213,14 @@ entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_dictOpen(pat
             None
         }
     }
+});
+
+// A handle on the table `dictPlus` kept in the file at `path`, or 0 when there
+// is none made from this stamp.
+entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_dictOpenStamped(path: JString<'l>, a: jlong, b: jlong) -> jlong, 0, |env| {
+    let path = read(env, &path)?;
+    let stamp = Stamp { length: a as u64, modified_ms: b };
+    Some(open_stamped(&path, stamp).map_or(0, |table| DICTS.insert(table)))
 });
 
 entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_dictParse(text: JString<'l>) -> jlong, 0, |env| {
@@ -294,13 +326,15 @@ entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_dictRows(han
     give(env, text)
 });
 
-// A handle on the merged table; 0 when nothing changed. `handle` may be 0.
-entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_dictPlus(handle: jlong, readings: JString<'l>, words: JString<'l>, frequencies: JIntArray<'l>, raises: JIntArray<'l>) -> jlong, 0, |env| {
+// A handle on the merged table; 0 when nothing changed. `handle` may be 0. With
+// a `path` the table is kept there, marked with `a` and `b`, and mapped.
+entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_dictPlus(handle: jlong, readings: JString<'l>, words: JString<'l>, frequencies: JIntArray<'l>, raises: JIntArray<'l>, path: JString<'l>, a: jlong, b: jlong) -> jlong, 0, |env| {
     let dict = if handle == 0 { NO_DICT.clone() } else { object!(env, DICTS, handle) };
     let readings = read(env, &readings)?;
     let words = read(env, &words)?;
     let frequencies = ints(env, &frequencies)?;
     let raises = ints(env, &raises)?;
+    let path = if path.is_null() { None } else { Some(read(env, &path)?) };
     let rows: Vec<Row> = tokens(&readings)
         .into_iter()
         .zip(tokens(&words))
@@ -313,7 +347,13 @@ entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_dictPlus(han
         })
         .collect();
     let merged = dict.plus(&rows);
-    Some(if merged.same_table(&dict) { 0 } else { DICTS.insert(merged) })
+    if merged.same_table(&dict) {
+        return Some(0);
+    }
+    Some(DICTS.insert(match path {
+        Some(path) => kept(merged, &path, Stamp { length: a as u64, modified_ms: b }),
+        None => merged,
+    }))
 });
 
 // ---- CjkNgrams ------------------------------------------------------------
@@ -524,3 +564,51 @@ entry!(Java_com_wasimaster_wmkeyboard_core_input_composer_CjkNative_decode(dict:
     }
     give(env, text)
 });
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rows(table: &ConversionDictionary) -> Vec<(String, String, i32, usize)> {
+        (0..table.len())
+            .map(|r| (table.reading(r).to_string(), table.word(r).to_string(), table.frequency(r), table.word_length(r)))
+            .collect()
+    }
+
+    fn merged() -> ConversionDictionary {
+        let row = |reading: &str, word: &str, frequency, raises| Row {
+            reading: reading.into(),
+            word: word.into(),
+            frequency,
+            raises,
+        };
+        ConversionDictionary::parse("ni\t你\t900\nni\t尼\t100\nhao\t好\t700\n").plus(&[
+            row("ni", "泥", 50, false),
+            row("hao", "好", 950, true),
+            row("ji", "𠮷", 7, false),
+        ])
+    }
+
+    #[test]
+    fn a_merged_table_is_the_same_from_its_file() {
+        let dir = std::env::temp_dir().join(format!("wm-merged-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("pack.mine.wmcd").to_str().unwrap().to_string();
+        let stamp = Stamp { length: u64::MAX - 3, modified_ms: -9 };
+        let plain = merged();
+        assert!(open_stamped(&path, stamp).is_none());
+        for table in [kept(merged(), &path, stamp), open_stamped(&path, stamp).unwrap()] {
+            assert_eq!(rows(&plain), rows(&table));
+            assert_eq!(plain.total_freq, table.total_freq);
+            assert_eq!(vec!["你", "尼", "泥"], table.exact("ni"));
+        }
+        // Made from something else, it is not this table.
+        assert!(open_stamped(&path, Stamp { length: 1, ..stamp }).is_none());
+        assert!(open_stamped(&path, Stamp { modified_ms: 1, ..stamp }).is_none());
+        assert_eq!(1, fs::read_dir(&dir).unwrap().count());
+        fs::remove_dir_all(&dir).unwrap();
+        // Nowhere to write: the table built in memory.
+        assert_eq!(rows(&plain), rows(&kept(merged(), &path, stamp)));
+        assert!(open_stamped(&path, stamp).is_none());
+    }
+}

@@ -60,7 +60,7 @@ class CjkUserHistory(private val storageFile: File?) {
     /** namespace → readings picked or paired since the last [age]: spared by it. */
     private val touched = HashMap<String, HashSet<String>>()
 
-    /** [pairs] as [followersOf] reads them, rebuilt on change and read without the lock. */
+    /** [pairs] as [followersOf] reads them, replaced on change and read without the lock. */
     @Volatile
     private var pairSnapshot: Map<String, Map<String, Map<String, Int>>> = emptyMap()
 
@@ -120,7 +120,7 @@ class CjkUserHistory(private val storageFile: File?) {
         counts[word] = (counts[word] ?: 0) + 1
         touched.getOrPut(namespace) { HashSet() }.add(PAIR_MARK + previous)
         ticked()
-        rebuildPairs()
+        publishPair(namespace, previous, counts)
         revision++
         dirty = true
         CjkDictionaries.invalidate()
@@ -202,6 +202,19 @@ class CjkUserHistory(private val storageFile: File?) {
             if (counts.isEmpty()) emptied.add(key)
         }
         emptied.forEach(table::remove)
+    }
+
+    /**
+     * Puts one previous word's [counts] in [pairSnapshot]. The other words'
+     * maps have not changed and are shared; the two maps around them are new
+     * each time, since a reader without the lock may hold the old ones.
+     */
+    private fun publishPair(namespace: String, previous: String, counts: Map<String, Int>) {
+        val byPrevious = HashMap(pairSnapshot[namespace].orEmpty())
+        byPrevious[previous] = HashMap(counts)
+        val all = HashMap(pairSnapshot)
+        all[namespace] = byPrevious
+        pairSnapshot = all
     }
 
     private fun rebuildPairs() {

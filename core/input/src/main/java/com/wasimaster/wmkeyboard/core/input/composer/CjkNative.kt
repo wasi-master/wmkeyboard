@@ -20,6 +20,9 @@ internal object CjkNative {
 
     /** A handle on the pack at [path], through `<path>.wmcd`; throws `IOException` when unreadable. */
     external fun dictOpen(path: String): Long
+
+    /** A handle on the merged table [dictPlus] kept at [path] with this stamp; 0 when there is none. */
+    external fun dictOpenStamped(path: String, stampHigh: Long, stampLow: Long): Long
     external fun dictParse(text: String): Long
     external fun dictClose(handle: Long)
     external fun dictSize(handle: Long): Int
@@ -43,9 +46,22 @@ internal object CjkNative {
     @Suppress("LongParameterList")
     external fun dictRows(handle: Long, start: Int, floor: Int, frequencies: IntArray, lengths: IntArray, next: IntArray): String
 
-    /** A handle on [handle] (0 for empty) with the rows merged in; 0 when nothing changed. */
+    /**
+     * A handle on [handle] (0 for empty) with the rows merged in; 0 when nothing
+     * changed. With a [path], the table is written there with its stamp and mapped,
+     * and the memory it was built in is freed before this returns.
+     */
     @Suppress("LongParameterList")
-    external fun dictPlus(handle: Long, readings: String, words: String, frequencies: IntArray, raises: IntArray): Long
+    external fun dictPlus(
+        handle: Long,
+        readings: String,
+        words: String,
+        frequencies: IntArray,
+        raises: IntArray,
+        path: String?,
+        stampHigh: Long,
+        stampLow: Long,
+    ): Long
 
     /** A handle on the pack at [path], through `<path>.wmcd`; throws `IOException` when unreadable. */
     external fun ngramOpen(path: String): Long

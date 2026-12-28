@@ -1,6 +1,8 @@
 package com.wasimaster.wmkeyboard.core.input.composer
 
+import java.io.File
 import java.text.Normalizer
+import java.util.UUID
 import kotlin.math.ln
 import kotlin.math.roundToInt
 
@@ -36,6 +38,19 @@ object ConversionWordLists {
 
     /** The alphabet a conversion table's readings are spelled in. */
     enum class Reading { PINYIN, JYUTPING, KANA }
+
+    /** Bump when a list's lines are read or scaled differently, so tables merged by an older version are made again. */
+    private const val MERGE_VERSION = 1
+
+    /**
+     * What the table merged from [pack] and [lists] is made of, for
+     * [ConversionDictionary.Cache]: which files, how long and how old.
+     */
+    fun mergeStamp(pack: File, lists: List<File>): UUID {
+        val parts = lists.map { "${it.name}/${it.length()}/${it.lastModified()}" }
+        val sources = "$MERGE_VERSION/${pack.length()}/${pack.lastModified()}\n" + parts.joinToString("\n")
+        return UUID.nameUUIDFromBytes(sources.toByteArray())
+    }
 
     /** The languages whose imported lists join a conversion table: one per [Reading]. */
     val languages: List<String> = listOf("zh", "yue", "ja")
