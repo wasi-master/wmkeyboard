@@ -12,7 +12,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
@@ -28,6 +27,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.TextFieldValue
 import com.wasimaster.wmkeyboard.core.layout.LayoutMessage
+import com.wasimaster.wmkeyboard.core.text.TextStack
 import java.io.File
 
 // ---------------------------------------------------------------------------
@@ -403,13 +403,29 @@ internal class CodeEditorState(
         foldStarts = emptySet()
     }
 
-    private val past = mutableStateListOf<TextFieldValue>()
-    private val future = mutableStateListOf<TextFieldValue>()
+    /** Each step's selection and composition, beside its text. */
+    private val past = TextStack<Pair<TextRange, TextRange?>>()
+    private val future = TextStack<Pair<TextRange, TextRange?>>()
     private var lastEditAt = 0L
 
     val text: String get() = value.text
-    val canUndo: Boolean get() = past.isNotEmpty()
-    val canRedo: Boolean get() = future.isNotEmpty()
+
+    // State of their own, since the toolbar watches them and the stacks are plain.
+    var canUndo: Boolean by mutableStateOf(false)
+        private set
+    var canRedo: Boolean by mutableStateOf(false)
+        private set
+
+    private fun historyChanged() {
+        canUndo = past.isNotEmpty()
+        canRedo = future.isNotEmpty()
+    }
+
+    private fun TextStack<Pair<TextRange, TextRange?>>.add(step: TextFieldValue) =
+        push(step.text, step.selection to step.composition)
+
+    private fun TextStack<Pair<TextRange, TextRange?>>.take(): TextFieldValue? =
+        pop()?.let { (text, at) -> TextFieldValue(text, at.first, at.second) }
 
     /** The field reports a change. Smart editing runs here, before the record. */
     fun edit(new: TextFieldValue) {
@@ -453,17 +469,19 @@ internal class CodeEditorState(
     }
 
     fun undo() {
-        val previous = past.removeLastOrNull() ?: return
-        future += value
+        val previous = past.take() ?: return
+        future.add(value)
         value = previous
         lastEditAt = 0L
+        historyChanged()
     }
 
     fun redo() {
-        val next = future.removeLastOrNull() ?: return
-        past += value
+        val next = future.take() ?: return
+        past.add(value)
         value = next
         lastEditAt = 0L
+        historyChanged()
     }
 
     /**
@@ -511,32 +529,39 @@ internal class CodeEditorState(
         val typed = new.text.length == old.text.length + 1 &&
             new.text.getOrNull(new.selection.end - 1)?.isWhitespace() == false
         if (!(typed && past.isNotEmpty() && now - lastEditAt < COALESCE_MS)) {
-            past += old
-            while (past.size > UNDO_DEPTH) past.removeAt(0)
+            past.add(old)
+            while (past.size > UNDO_DEPTH) past.dropOldest()
         }
         lastEditAt = now
         future.clear()
+        historyChanged()
     }
 
     /** Starts a history entry for a change that is never coalesced. */
     private fun push() {
-        past += value
-        while (past.size > UNDO_DEPTH) past.removeAt(0)
+        past.add(value)
+        while (past.size > UNDO_DEPTH) past.dropOldest()
         future.clear()
         lastEditAt = 0L
+        historyChanged()
     }
 
     /** The newest steps of history that fit a saved state, oldest first. */
     private fun savedHistory(): List<TextFieldValue> {
         val kept = ArrayList<TextFieldValue>()
         var characters = 0
-        for (index in past.indices.reversed()) {
-            val entry = past[index]
-            if (kept.size >= HISTORY_KEEP || characters + entry.text.length > HISTORY_CHARS) break
-            kept += entry
-            characters += entry.text.length
+        for ((text, at) in past.newestFirst()) {
+            if (kept.size >= HISTORY_KEEP || characters + text.length > HISTORY_CHARS) break
+            kept += TextFieldValue(text, at.first)
+            characters += text.length
         }
         return kept.asReversed()
+    }
+
+    /** Puts [steps] back as the history a saved state carried, oldest first. */
+    private fun restoreHistory(steps: List<TextFieldValue>) {
+        for (step in steps) past.add(step)
+        historyChanged()
     }
 
     companion object {
@@ -590,14 +615,16 @@ internal class CodeEditorState(
                     TextFieldValue(saved[0] as String, TextRange(saved[1] as Int, saved[2] as Int)),
                     rules,
                 )
+                val steps = ArrayList<TextFieldValue>()
                 var index = 3
                 while (index + 2 < saved.size) {
-                    state.past += TextFieldValue(
+                    steps += TextFieldValue(
                         saved[index] as String,
                         TextRange(saved[index + 1] as Int, saved[index + 2] as Int),
                     )
                     index += 3
                 }
+                state.restoreHistory(steps)
                 state
             },
         )

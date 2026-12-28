@@ -46,6 +46,30 @@ class ClipEntitiesTest {
         assertEquals(emptyList<String>(), values("Zip code 90210", ClipEntityKind.OTP))
     }
 
+    // ---- what lets a pattern be skipped ----
+
+    // One look at a clip's characters says which patterns can match in it, so
+    // each of these has the least its pattern needs, written the odd way.
+    @Test fun theLeastAPatternNeedsIsEnough() {
+        assertEquals(listOf("WWW.example.com"), values("see WWW.example.com now", ClipEntityKind.URL))
+        assertEquals(listOf("HTTPS://x.com/a"), values("see HTTPS://x.com/a now", ClipEntityKind.URL))
+        assertEquals(listOf("example.com"), values("see example.com now", ClipEntityKind.URL))
+        assertEquals(listOf("me@example.com"), values("to me@example.com now", ClipEntityKind.EMAIL))
+        assertEquals(listOf("GEO:23.78,90.41"), values("at GEO:23.78,90.41 now", ClipEntityKind.PLACE))
+        assertEquals(listOf("7MJCQCMC+7H"), values("at 7MJCQCMC+7H now", ClipEntityKind.PLACE))
+        assertEquals(listOf("0.000, 0.001"), values("at 0.000, 0.001 now", ClipEntityKind.PLACE))
+        assertEquals(1, values("at 1\u00B02'3\"N 4\u00B05'6\"E now", ClipEntityKind.PLACE).size)
+        assertEquals(listOf("AB12"), values("your code AB12 now", ClipEntityKind.OTP))
+        assertEquals(listOf("5551234"), values("call 5551234 now", ClipEntityKind.PHONE))
+        // The Kelvin sign is a k to a pattern that ignores case.
+        assertEquals(listOf("example.co.u\u212A/a"), values("see example.co.u\u212A/a now", ClipEntityKind.URL))
+    }
+
+    @Test fun aFormatOfFourDigitsFindsANumberOfFour() {
+        val found = ClipEntities.extract("ext 1-2-3-4 now", phoneFormats = PhoneFormats.parseAll(listOf("XXXX")))
+        assertEquals(listOf("1-2-3-4"), found.filter { it.kind == ClipEntityKind.PHONE }.map { it.value })
+    }
+
     // ---- phone numbers ----
 
     @Test fun findsPhoneNumbersInProse() {

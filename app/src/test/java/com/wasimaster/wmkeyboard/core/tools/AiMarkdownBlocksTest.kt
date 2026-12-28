@@ -190,6 +190,22 @@ class AiMarkdownBlocksTest {
     }
 
     @Test
+    fun `markers of every kind in one paragraph each keep their place`() {
+        val text = "[x] *a* `b` [y] **c _d_** ~~e~~ [f](https://g.h) <u>i</u> www.j.k *l* `m`\n\n[y]: https://y.z"
+        val inline = (AiMarkdownBlocks.parse(text).first() as Block.Paragraph).inline
+        // `[x]` has no definition, so the reference looked for is the one after it.
+        assertEquals("[x] a b y c d e f i www.j.k l m", inline.text)
+        assertEquals(
+            listOf(
+                "a" to Style.ITALIC, "b" to Style.CODE, "y" to Style.LINK, "c d" to Style.BOLD, "d" to Style.ITALIC,
+                "e" to Style.STRIKE, "f" to Style.LINK, "i" to Style.UNDERLINE, "www.j.k" to Style.LINK,
+                "l" to Style.ITALIC, "m" to Style.CODE,
+            ),
+            inline.spans.sortedWith(compareBy({ it.start }, { -it.end })).map { inline.text.substring(it.start, it.end) to it.style },
+        )
+    }
+
+    @Test
     fun `an image alone on its line is an image block, linked or not`() {
         val blocks = AiMarkdownBlocks.parse("![alt](https://i.png \"t\")\n[![yt](https://y.png)](https://y.com)")
         assertEquals(Block.Image("alt", "https://i.png", null, line = 0), blocks[0])

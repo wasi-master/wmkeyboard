@@ -1,5 +1,7 @@
 package com.wasimaster.wmkeyboard.ime
 
+import com.wasimaster.wmkeyboard.core.text.TextStack
+
 /**
  * The keyboard's own text fields — the ones whose keystrokes never reach the
  * app behind the keyboard — and the caret that edits them.
@@ -703,6 +705,12 @@ data class CaptureUndoMark(
     val canUndo: Boolean = true,
     val canRedo: Boolean = false,
 )
+
+/** One step of a keyboard-owned field's history: its text, with where its caret and anchor were. */
+internal fun TextStack<IntArray>.pushCaret(step: CaretText) = push(step.text, intArrayOf(step.caret, step.anchor))
+
+/** The step [pushCaret] kept last, taken off, or null when there is none. */
+internal fun TextStack<IntArray>.popCaret(): CaretText? = pop()?.let { (text, at) -> CaretText(text, at[0], at[1]) }
 
 /** What the microphone on a keyboard-owned field's strip was asked to do (#353). */
 enum class CaptureVoiceAction {

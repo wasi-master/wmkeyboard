@@ -589,6 +589,7 @@ import com.wasimaster.wmkeyboard.core.text.AddressToken
 import com.wasimaster.wmkeyboard.core.text.EmojiGraphemes
 import com.wasimaster.wmkeyboard.core.text.Graphemes
 import com.wasimaster.wmkeyboard.core.text.SelectWordPresses
+import com.wasimaster.wmkeyboard.core.text.TextStack
 import com.wasimaster.wmkeyboard.core.text.VietnameseTones
 import com.wasimaster.wmkeyboard.core.text.WordBreaks
 import com.wasimaster.wmkeyboard.core.text.WordDelete
@@ -19792,9 +19793,11 @@ open class WMKeyboardService : InputMethodService() {
      * matches [CaptureHistory.lastText], and its history is dropped rather
      * than undone onto text it never described.
      */
-    private class CaptureHistory(val steps: ArrayDeque<CaretText>, var lastText: String) {
+    private class CaptureHistory(var lastText: String) {
+        val steps = TextStack<IntArray>()
+
         /** What the undos took back, newest last, for the redo button; any new edit drops it. */
-        val redo = ArrayDeque<CaretText>()
+        val redo = TextStack<IntArray>()
     }
 
     private val captureHistories = HashMap<String, CaptureHistory>()
@@ -19817,13 +19820,13 @@ open class WMKeyboardService : InputMethodService() {
         val now = SystemClock.uptimeMillis()
         val history = captureHistories[key]
             ?.takeIf { it.lastText == before.text }
-            ?: CaptureHistory(ArrayDeque(), before.text).also { captureHistories[key] = it }
+            ?: CaptureHistory(before.text).also { captureHistories[key] = it }
         val big = kotlin.math.abs(after.text.length - before.text.length) > 1
         // A new edit after an undo starts another branch; what was undone is gone.
         history.redo.clear()
         if (history.steps.isEmpty() || big || now - captureHistoryAt > CAPTURE_UNDO_GROUP_MS) {
-            history.steps.addLast(before)
-            while (history.steps.size > CAPTURE_UNDO_MAX) history.steps.removeFirst()
+            history.steps.pushCaret(before)
+            while (history.steps.size > CAPTURE_UNDO_MAX) history.steps.dropOldest()
         }
         // A big change closes its step, so the next key starts a new one.
         captureHistoryAt = if (big) 0L else now
@@ -19833,13 +19836,13 @@ open class WMKeyboardService : InputMethodService() {
     private fun captureUndo(target: CaptureTarget, now: CaretText) {
         val key = _uiState.value.captureKey() ?: return
         val history = captureHistories[key]
-        val previous = history?.takeIf { it.lastText == now.text }?.steps?.removeLastOrNull()
+        val previous = history?.takeIf { it.lastText == now.text }?.steps?.popCaret()
         if (previous == null) {
             captureHistories.remove(key)
             if (_uiState.value.captureUndo != null) _uiState.update { it.copy(captureUndo = null) }
             return
         }
-        history.redo.addLast(now)
+        history.redo.pushCaret(now)
         captureUndoing = true
         try {
             captureWrite(target, now, previous)
@@ -19853,8 +19856,8 @@ open class WMKeyboardService : InputMethodService() {
     private fun captureRedo(target: CaptureTarget, now: CaretText) {
         val key = _uiState.value.captureKey() ?: return
         val history = captureHistories[key]?.takeIf { it.lastText == now.text } ?: return
-        val next = history.redo.removeLastOrNull() ?: return
-        history.steps.addLast(now)
+        val next = history.redo.popCaret() ?: return
+        history.steps.pushCaret(now)
         captureUndoing = true
         try {
             captureWrite(target, now, next)

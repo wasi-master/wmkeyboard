@@ -511,7 +511,7 @@ private fun NoteEditorForm(
             if (richTools != null) NoteRichToolbar(richTools, body)
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 // Words, not markup: a coloured word's tags are not words (#1586).
-                val words = remember(body) { NoteMarkup.strip(body).split(Regex("""\s+""")).count { it.isNotEmpty() } }
+                val words = remember(body) { countWords(NoteMarkup.strip(body)) }
                 Text(
                     stringResource(
                         R.string.notes_counter,
@@ -611,6 +611,18 @@ private fun shareNote(context: Context, title: String, body: String, tags: List<
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     return if (AppShareSheet.start(context, intent, context.getString(R.string.notes_share_title))) null else context.getString(R.string.notes_share_error)
+}
+
+/** The runs of [text] with no white space in them, counted in place: this runs for every letter typed. */
+internal fun countWords(text: String): Int {
+    var words = 0
+    var inWord = false
+    for (c in text) {
+        val space = c.isWhitespace()
+        if (!space && !inWord) words++
+        inWord = !space
+    }
+    return words
 }
 
 private const val AUTOSAVE_MS = 600L

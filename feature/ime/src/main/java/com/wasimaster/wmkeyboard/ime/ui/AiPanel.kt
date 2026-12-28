@@ -124,6 +124,9 @@ internal fun AiPanel(
 ) {
     val kb = LocalKbTheme.current
     val ai0 = state.ai
+    // Once for the panel and its focus ring: a streamed answer asks again on every piece.
+    val result = (ai0 as? AiUi.Ready)?.result
+    val hasMarkdown = remember(result) { result != null && AiMarkdown.hasMarkdown(result) }
     // Whether the Recent list (#1758) stands over the instruction box. Here
     // rather than in the branch, so the focus ring's chips can toggle it too;
     // keyed on the box, so the next time it opens it opens on the box.
@@ -155,6 +158,7 @@ internal fun AiPanel(
         state = state,
         actions = actions,
         modelPicks = modelPicks,
+        hasMarkdown = hasMarkdown,
         onAction = onAction,
         onRetry = onRetry,
         onRunCustom = onRunCustom,
@@ -329,7 +333,6 @@ internal fun AiPanel(
                 val resultScroll = rememberScrollState()
                 // What the panel shows is what Replace/Insert will commit —
                 // so the checkbox reformats the preview, not only the output.
-                val hasMarkdown = remember(ai.result) { AiMarkdown.hasMarkdown(ai.result) }
                 val shown = remember(ai.result, ai.stripMarkdown, hasMarkdown) {
                     if (hasMarkdown && ai.stripMarkdown) AiMarkdown.strip(ai.result) else ai.result
                 }
@@ -556,6 +559,8 @@ private fun AiFocusTargets(
     state: KeyboardUiState,
     actions: List<AiActionSpec>,
     modelPicks: List<ModelPick>,
+    /** Whether the finished or streaming answer has markdown in it, so the panel shows that chip. */
+    hasMarkdown: Boolean,
     onAction: (AiActionSpec) -> Unit,
     onRetry: () -> Unit,
     onRunCustom: () -> Unit,
@@ -569,7 +574,6 @@ private fun AiFocusTargets(
 ) {
     val ai = state.ai
     val chips: List<() -> Unit> = if (ai is AiUi.Ready) {
-        val hasMarkdown = remember(ai.result) { AiMarkdown.hasMarkdown(ai.result) }
         buildList {
             if (state.settings.ai.diffView && ai.diffable && !ai.generating) {
                 add { onSetShowDiff(false) }

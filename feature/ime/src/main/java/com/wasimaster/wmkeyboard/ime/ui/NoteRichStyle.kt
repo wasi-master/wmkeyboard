@@ -89,7 +89,8 @@ object NoteRichStyle {
      * bullet or box the editor draws in the gutter, a divider's characters
      * hidden over the rule the editor draws, a table and code in the code
      * face. [imageLine] says how tall a row of pictures is, as a placeholder
-     * id the caller fills; null leaves the line's text showing.
+     * id the caller fills; null leaves the line's text showing. [read] is
+     * [source]'s own, for a caller that has it already.
      */
     fun annotate(
         source: String,
@@ -98,9 +99,9 @@ object NoteRichStyle {
         dim: Color,
         link: Color,
         code: Color,
+        read: NoteMarkup.Read = NoteMarkup.read(source),
         imagePlaceholder: ((NoteMarkup.Line) -> String?)? = null,
     ): Styled {
-        val read = NoteMarkup.read(source)
         val underlines = ArrayList<Underline>()
         val gutters = ArrayList<Gutter>()
         val annotated = buildAnnotatedString {

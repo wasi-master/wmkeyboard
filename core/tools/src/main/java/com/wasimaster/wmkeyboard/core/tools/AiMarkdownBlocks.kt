@@ -609,11 +609,27 @@ object AiMarkdownBlocks {
         }
 
         var at = 0
+        // Each rule's next match, kept while it still lies ahead: a search from
+        // any place before it finds the same one. Searching with every rule
+        // again after each match was most of what a streamed answer cost.
+        val rules = INLINE_RULES
+        val ahead = arrayOfNulls<MatchResult>(rules.size)
+        val done = BooleanArray(rules.size) { !possible(rules[it].first, text) }
         while (at < text.length) {
             var best: Pair<Kind, MatchResult>? = null
-            for ((kind, regex) in INLINE_RULES) {
-                val m = find(kind, regex, text, at, ctx) ?: continue
-                if (best == null || m.range.first < best.second.range.first) best = kind to m
+            for (r in rules.indices) {
+                if (done[r]) continue
+                val (rule, regex) = rules[r]
+                var m = ahead[r]
+                if (m == null || m.range.first < at) {
+                    m = find(rule, regex, text, at, ctx)
+                    ahead[r] = m
+                }
+                if (m == null) {
+                    done[r] = true
+                    continue
+                }
+                if (best == null || m.range.first < best.second.range.first) best = rule to m
             }
             if (best == null) break
             val (kind, m) = best
@@ -738,6 +754,19 @@ object AiMarkdownBlocks {
             }
         }
         return out
+    }
+
+    /** False when [text] lacks a character that every match of [kind]'s rule has in it. */
+    private fun possible(kind: Kind, text: String): Boolean = when (kind) {
+        Kind.CODE -> '`' in text
+        Kind.MATH -> '$' in text || '\\' in text
+        Kind.AUTOLINK, Kind.HTML_PAIR, Kind.HTML_BREAK -> '<' in text
+        Kind.LINKED_IMAGE, Kind.IMAGE, Kind.LINK, Kind.REF_IMAGE,
+        Kind.INLINE_FOOTNOTE, Kind.FOOTNOTE_REF, Kind.REF_LINK,
+        -> '[' in text
+        Kind.BOLD, Kind.ITALIC -> '*' in text || '_' in text
+        Kind.STRIKE -> "~~" in text
+        Kind.BARE_URL -> "://" in text || "www." in text
     }
 
     private val UNDERLINE_STYLES = setOf("solid", "wavy", "dotted", "dashed", "double")

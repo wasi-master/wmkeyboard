@@ -32,6 +32,43 @@ class CodeEditorStateTest {
     }
 
     @Test
+    fun `undo gives back the text, selection and composition each step had`() {
+        val state = CodeEditorState(TextFieldValue("ab\uD83D\uDE00", TextRange(1, 4), TextRange(0, 2)))
+        val seen = ArrayList<TextFieldValue>()
+        for (text in listOf("ab\uD83D\uDE01", "b", "", "a a a", "zz zz zz")) {
+            seen += state.value
+            state.replace(text)
+            state.select(TextRange(text.length, 0))
+        }
+        val last = state.value
+        for (expected in seen.asReversed()) {
+            assertTrue(state.canUndo)
+            state.undo()
+            assertEquals(expected, state.value)
+        }
+        assertFalse(state.canUndo)
+        for (expected in seen.drop(1) + last) {
+            assertTrue(state.canRedo)
+            state.redo()
+            assertEquals(expected, state.value)
+        }
+        assertFalse(state.canRedo)
+    }
+
+    @Test
+    fun `history keeps its newest hundred steps`() {
+        val state = CodeEditorState(TextFieldValue("0"))
+        for (i in 1..130) state.replace("$i")
+        var steps = 0
+        while (state.canUndo) {
+            state.undo()
+            steps++
+        }
+        assertEquals(100, steps)
+        assertEquals("30", state.text)
+    }
+
+    @Test
     fun `selecting clamps to the document and records nothing`() {
         val state = CodeEditorState(TextFieldValue("abc"))
         state.select(TextRange(2, 99))

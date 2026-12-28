@@ -257,6 +257,7 @@ object ClipEntities {
         // certain kind.
         val claimed = ArrayList<Pair<Int, Int>>()
         val found = ArrayList<ClipEntity>()
+        val has = Signs(text)
 
         // [end] apart from the value's own length for a link [ClipLinkChain]
         // resolved, whose address is not the text it was written as.
@@ -275,7 +276,7 @@ object ClipEntities {
             return true
         }
 
-        for (match in URL.findAll(text)) {
+        if (has.scheme) for (match in URL.findAll(text)) {
             // A link run into the next one's tail (#612), `…?v=X,=Y`: only
             // the first is this match's; the rest is left for the chain below.
             val url = trimUrlTail(ClipLinkChain.head(match.value))
@@ -286,11 +287,11 @@ object ClipEntities {
         }
         // After the links with a scheme, so `https://me@host/` stays a link,
         // and before the bare ones, which would otherwise take the domain.
-        for (match in EMAIL.findAll(text)) {
+        if (has.at) for (match in EMAIL.findAll(text)) {
             claim(ClipEntityKind.EMAIL, match.value, match.range.first)
         }
         // After the ones with a scheme, which claim their own host first.
-        for (match in BARE_URL.findAll(text)) {
+        if (has.dottedLetter) for (match in BARE_URL.findAll(text)) {
             val host = match.groups[1]?.value ?: continue
             val url = trimUrlTail(ClipLinkChain.head(match.value))
             // `todo.do(…)` is a call in code, not an address.
@@ -330,15 +331,15 @@ object ClipEntities {
 
         // Before codes and numbers: a Plus code is code-shaped, and the
         // digits of a coordinate pair could read as either.
-        for (place in LocationParser.findAll(text)) {
+        if (has.place) for (place in LocationParser.findAll(text)) {
             if (place.kind != ParsedLocation.Kind.LINK) claim(ClipEntityKind.PLACE, place.text, place.start)
         }
 
-        for ((start, value) in otpTokens(text)) {
+        if (has.digits >= FEWEST_CODE_DIGITS) for ((start, value) in otpTokens(text)) {
             claim(ClipEntityKind.OTP, value, start)
         }
 
-        for (match in PHONE.findAll(text)) {
+        if (PhoneNumbers.mayHoldNumber(text)) for (match in PHONE.findAll(text)) {
             if (isDiallable(match.value, text, match.range.first, phoneFormats)) {
                 claim(
                     ClipEntityKind.PHONE,
@@ -430,6 +431,55 @@ object ClipEntities {
             if (found.isNotEmpty()) out[item.id] = found
         }
         return out
+    }
+
+    /** The fewest digits a token [isCodeShaped] takes can have. */
+    private const val FEWEST_CODE_DIGITS = 2
+
+    /** Two numbers of at least one digit and three decimals: the shortest coordinates [LocationParser] reads. */
+    private const val FEWEST_PAIR_DIGITS = 8
+
+    /**
+     * What [text] holds that a pattern of [extract] cannot match without, from
+     * one look at its characters: most clips are prose, and every pattern over
+     * a long one is slow. Never wrong when it says no, and a pattern that
+     * changes has to be checked against this.
+     */
+    private class Signs(text: String) {
+        /** An `@`, which an email address has. */
+        var at = false
+
+        /** `://` or `www.`, which start a link of [URL]. */
+        var scheme = false
+
+        /** A dot with a letter after it, as a bare link's ending has. */
+        var dottedLetter = false
+
+        /** `geo:`, a plus, a degree sign, or digits enough for a pair of coordinates. */
+        var place = false
+
+        /** ASCII digits only: a code's and a pair of coordinates' are. */
+        var digits = 0
+
+        init {
+            for (i in text.indices) {
+                val c = text[i]
+                when {
+                    c == '@' -> at = true
+                    c == '.' -> {
+                        if (i + 1 < text.length && text[i + 1].isLetter()) dottedLetter = true
+                        if (text.regionMatches(i - 3, "www", 0, 3, ignoreCase = true)) scheme = true
+                    }
+                    c == ':' -> {
+                        if (text.startsWith("//", i + 1)) scheme = true
+                        if (text.regionMatches(i - 3, "geo", 0, 3, ignoreCase = true)) place = true
+                    }
+                    c == '+' || c == '\u00B0' -> place = true
+                    c in '0'..'9' -> digits++
+                }
+            }
+            if (digits >= FEWEST_PAIR_DIGITS) place = true
+        }
     }
 
     /** Codes sitting close enough to a code-ish word to be that code. */

@@ -71,6 +71,7 @@ import com.wasimaster.wmkeyboard.core.notes.rich.NoteOutline
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteRichEdits
 import com.wasimaster.wmkeyboard.core.notes.rich.NoteTable
 import com.wasimaster.wmkeyboard.core.settings.NoteStickyHeadings
+import com.wasimaster.wmkeyboard.core.text.TextStack
 import com.wasimaster.wmkeyboard.core.ui.stringResource
 import com.wasimaster.wmkeyboard.ime.ui.FOLD_ARROW_ROOM
 import com.wasimaster.wmkeyboard.ime.ui.NoteFoldState
@@ -112,9 +113,8 @@ internal data class NoteSegment(val kind: Kind, val start: Int, val end: Int, va
     enum class Kind { TEXT, IMAGES, TABLE }
 }
 
-/** [body] cut into [NoteSegment]s, in order; joined with line breaks they are the body again. */
-internal fun noteSegments(body: String): List<NoteSegment> {
-    val read = NoteMarkup.read(body)
+/** [body] cut into [NoteSegment]s, in order; joined with line breaks they are the body again. [read] is its own. */
+internal fun noteSegments(body: String, read: NoteMarkup.Read = NoteMarkup.read(body)): List<NoteSegment> {
     val out = ArrayList<NoteSegment>()
     var i = 0
     while (i < read.lines.size) {
@@ -162,8 +162,8 @@ internal class NoteRichController(val fits: (Int, Int) -> Boolean = { _, _ -> tr
     /** Formats picked with nothing selected, for the next letters typed. */
     var pending by mutableStateOf<List<NoteMark>>(emptyList())
 
-    private val undoSteps = ArrayList<String>()
-    private val redoSteps = ArrayList<String>()
+    private val undoSteps = TextStack<Unit>()
+    private val redoSteps = TextStack<Unit>()
     private var lastStepAt = 0L
     var canUndo by mutableStateOf(false)
         private set
@@ -178,6 +178,29 @@ internal class NoteRichController(val fits: (Int, Int) -> Boolean = { _, _ -> tr
 
     fun requester(index: Int): FocusRequester = requesters.getOrPut(index) { FocusRequester() }
 
+    // The last body and the last field's text read. One letter asks about the
+    // text before it and the text after it several times over, and a long
+    // note's read is slow. Kept here, so it goes when the editor does.
+    private var bodyRead: NoteMarkup.Read? = null
+    private var bodySegments: List<NoteSegment> = emptyList()
+    private var fieldRead: NoteMarkup.Read? = null
+
+    /** [noteSegments] of [body]. */
+    fun segments(body: String): List<NoteSegment> {
+        if (bodyRead?.source != body) {
+            val read = read(body)
+            bodySegments = noteSegments(body, read)
+            bodyRead = read
+        }
+        return bodySegments
+    }
+
+    /** [NoteMarkup.read] of the body or of one field's text. */
+    fun read(text: String): NoteMarkup.Read =
+        bodyRead?.takeIf { it.source == text }
+            ?: fieldRead?.takeIf { it.source == text }
+            ?: NoteMarkup.read(text).also { fieldRead = it }
+
     /**
      * [before] remembered for Undo. Typing a few seconds apart is one step,
      * as in any editor; [force] (a format, an insert, a move) is always its own.
@@ -185,8 +208,8 @@ internal class NoteRichController(val fits: (Int, Int) -> Boolean = { _, _ -> tr
     fun record(before: String, force: Boolean = false) {
         val now = System.currentTimeMillis()
         if (force || undoSteps.isEmpty() || now - lastStepAt > STEP_MS) {
-            undoSteps += before
-            if (undoSteps.size > MAX_STEPS) undoSteps.removeAt(0)
+            undoSteps.push(before, Unit)
+            if (undoSteps.size > MAX_STEPS) undoSteps.dropOldest()
         }
         lastStepAt = if (force) 0L else now
         redoSteps.clear()
@@ -195,8 +218,8 @@ internal class NoteRichController(val fits: (Int, Int) -> Boolean = { _, _ -> tr
     }
 
     fun undo(current: String): String? {
-        val previous = undoSteps.removeLastOrNull() ?: return null
-        redoSteps += current
+        val previous = undoSteps.pop()?.first ?: return null
+        redoSteps.push(current, Unit)
         lastStepAt = 0L
         values.clear()
         canUndo = undoSteps.isNotEmpty()
@@ -205,8 +228,8 @@ internal class NoteRichController(val fits: (Int, Int) -> Boolean = { _, _ -> tr
     }
 
     fun redo(current: String): String? {
-        val next = redoSteps.removeLastOrNull() ?: return null
-        undoSteps += current
+        val next = redoSteps.pop()?.first ?: return null
+        undoSteps.push(current, Unit)
         lastStepAt = 0L
         values.clear()
         canUndo = true
@@ -225,6 +248,7 @@ internal class NoteRichController(val fits: (Int, Int) -> Boolean = { _, _ -> tr
             NoteDraft(old.text, old.selection.min, old.selection.max),
             NoteDraft(new.text, new.selection.min, new.selection.max),
             pending,
+            ::read,
         )
         if (settled.usedPending) pending = emptyList()
         val d = settled.draft
@@ -241,7 +265,7 @@ internal class NoteRichController(val fits: (Int, Int) -> Boolean = { _, _ -> tr
      * changed, or the note has no room for the change.
      */
     fun apply(body: String, op: (NoteDraft) -> NoteDraft): String? {
-        val segments = noteSegments(body)
+        val segments = segments(body)
         val index = focused?.takeIf { segments.getOrNull(it)?.kind == NoteSegment.Kind.TEXT }
             ?: segments.indexOfLast { it.kind == NoteSegment.Kind.TEXT }.takeIf { it >= 0 }
         if (index == null) {
@@ -264,7 +288,7 @@ internal class NoteRichController(val fits: (Int, Int) -> Boolean = { _, _ -> tr
     /** The focused text segment's text and selection, for the toolbar's on and off states. */
     fun focusedDraft(body: String): NoteDraft? {
         val index = focused ?: return null
-        val seg = noteSegments(body).getOrNull(index)?.takeIf { it.kind == NoteSegment.Kind.TEXT } ?: return null
+        val seg = segments(body).getOrNull(index)?.takeIf { it.kind == NoteSegment.Kind.TEXT } ?: return null
         val v = values[index]?.takeIf { it.text == seg.text } ?: return NoteDraft(seg.text, seg.text.length)
         return NoteDraft(v.text, v.selection.min, v.selection.max)
     }
@@ -326,7 +350,7 @@ internal fun NoteRichBody(
         val index = controller.wrote ?: return@LaunchedEffect
         controller.wrote = null
         val at = controller.values[index]?.selection?.end ?: return@LaunchedEffect
-        noteSegments(body).getOrNull(index)?.let { folds.show(body, noteLineAt(body, it.start + at)) }
+        controller.segments(body).getOrNull(index)?.let { folds.show(body, noteLineAt(body, it.start + at)) }
     }
     Box(modifier.fillMaxWidth().onPlaced { inPage.note = it }) {
         NoteRichSegments(body, controller, folding, folds, spots.takeIf { stickies.isNotEmpty() }, toggle, onBody)
@@ -370,7 +394,7 @@ private fun NoteRichController.leaveSection(shape: NoteShape, heading: Int) {
     val section = NoteOutline.sectionAt(shape.lines, heading) ?: return
     val end = shape.lines[heading].end
     val last = shape.lines[section.lastLine].end
-    val segments = noteSegments(shape.source)
+    val segments = segments(shape.source)
     for ((index, value) in values.toMap()) {
         val seg = segments.getOrNull(index) ?: continue
         if (seg.start + value.selection.max <= end || seg.start + value.selection.min > last) continue
@@ -394,12 +418,12 @@ private fun NoteRichSegments(
     onToggleHeading: (Int) -> Unit,
     onBody: (String) -> Unit,
 ) {
-    val segments = remember(body) { noteSegments(body) }
+    val segments = remember(body) { controller.segments(body) }
     val latestBody by rememberUpdatedState(body)
     // False when the note has no room for it, and nothing was changed.
     val change: (Int, String) -> Boolean = { index, text ->
         val current = latestBody
-        val seg = noteSegments(current).getOrNull(index)
+        val seg = controller.segments(current).getOrNull(index)
         if (seg == null || seg.text == text) {
             true
         } else if (!controller.fits(current.length, current.length - seg.text.length + text.length)) {
@@ -413,7 +437,7 @@ private fun NoteRichSegments(
     // A caret that got into folded text opens it: [text] is segment [index]'s, as it now is.
     val caretAt: (Int, String, Int) -> Unit = { index, text, at ->
         val current = latestBody
-        val seg = noteSegments(current).getOrNull(index)
+        val seg = controller.segments(current).getOrNull(index)
         if (seg != null) {
             val next = if (seg.text == text) current else current.substring(0, seg.start) + text + current.substring(seg.end)
             folds.show(next, noteLineAt(next, seg.start + at))
@@ -490,7 +514,7 @@ private fun RichTextSegment(
     }
     val fontSize = 17.sp
     val text = view.fold.text
-    val styled = remember(text, ink, dim, accent) { NoteRichStyle.annotate(text, fontSize, ink, dim, accent, code) }
+    val styled = remember(text, ink, dim, accent) { NoteRichStyle.annotate(text, fontSize, ink, dim, accent, code, controller.read(text)) }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val latestValue by rememberUpdatedState(value)
     val latestToggleHeading by rememberUpdatedState(onToggleHeading)
@@ -569,7 +593,7 @@ private fun PicturesSegment(seg: NoteSegment, body: String, controller: NoteRich
     val context = LocalContext.current
     val urls = remember(seg.text) { NoteMarkup.images(seg.text).map { it.second } }
     var menuFor by remember { mutableStateOf<Int?>(null) }
-    val read = remember(body) { NoteMarkup.read(body) }
+    val read = remember(body) { controller.read(body) }
     val line = seg.firstLine
     val neighbourHasPictures = read.lines.getOrNull(line + 1)?.kind == NoteMarkup.LineKind.IMAGES ||
         read.lines.getOrNull(line - 1)?.kind == NoteMarkup.LineKind.IMAGES

@@ -1,5 +1,6 @@
 package com.wasimaster.wmkeyboard.ime
 
+import com.wasimaster.wmkeyboard.core.text.TextStack
 import com.wasimaster.wmkeyboard.ime.gallery.GalleryTextEntry
 import com.wasimaster.wmkeyboard.ime.gallery.GalleryTextField
 import org.junit.Assert.assertEquals
@@ -392,6 +393,21 @@ class CaptureFieldTest {
             captureCaret = CaptureCaret("PLUGIN:box-a", at = 0, text = "hi"),
         )
         assertEquals("there".length, moved.captureCaretIndex())
+    }
+
+    @Test
+    fun `a field's history gives each step back with its caret and selection`() {
+        val steps = listOf(
+            CaretText(""),
+            CaretText("one \uD83D\uDE00", caret = 2, anchor = 5),
+            CaretText("one \uD83D\uDE01", caret = 6, anchor = 0),
+            // Past the end, as an edit may ask for: kept as asked.
+            CaretText("one", caret = 9),
+        )
+        val history = TextStack<IntArray>()
+        for (step in steps) history.pushCaret(step)
+        for (step in steps.asReversed()) assertEquals(step, history.popCaret())
+        assertNull(history.popCaret())
     }
 
     @Test

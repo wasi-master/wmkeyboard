@@ -64,9 +64,15 @@ object NoteRichEdits {
     /**
      * [after] as the editor should keep it, given it came from [before] by
      * typing, a backspace, a delete or a paste. [pending] are the marks picked
-     * while nothing was selected: they wrap the next text typed.
+     * while nothing was selected: they wrap the next text typed. [readText] is
+     * for an editor that keeps its last read, which is [before]'s.
      */
-    fun settle(before: NoteDraft, after: NoteDraft, pending: List<NoteMark> = emptyList()): Settled {
+    fun settle(
+        before: NoteDraft,
+        after: NoteDraft,
+        pending: List<NoteMark> = emptyList(),
+        readText: (String) -> NoteMarkup.Read = NoteMarkup::read,
+    ): Settled {
         val a = before.text
         val b = after.text
         if (a == b) return Settled(after)
@@ -98,7 +104,7 @@ object NoteRichEdits {
             }
         }
         if (rs == re) inserted = b.substring(rs, rs + (b.length - a.length))
-        val read = NoteMarkup.read(a)
+        val read = readText(a)
         if (rs == re) return insertion(read, after, rs, inserted, pending)
         val direction = when {
             !before.collapsed -> 0
