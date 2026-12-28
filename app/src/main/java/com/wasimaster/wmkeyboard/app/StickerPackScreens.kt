@@ -63,6 +63,7 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Add
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.AutoAwesome
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Delete
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FileOpen
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.FolderOpen
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.MoreVert
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Public
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Share
@@ -249,6 +250,25 @@ internal fun StickerPacksScreen(onNavigate: (String) -> Unit) {
         }
     }
 
+    // A folder of pictures, or of folders of them (#1947), as packs.
+    val importFolder = rememberStickerFolderImport(
+        store = store,
+        startImport = { title, work ->
+            val app = context.applicationContext
+            startTask(STICKER_IMPORT_TASK, title, StickerImportResult.Failed.describe(context)) { report ->
+                val told = work { done, total ->
+                    report.update(
+                        done.toLong(),
+                        total.toLong(),
+                        app.safeString(R.string.import_stickers_adding_progress, done, total),
+                    )
+                }
+                BackgroundTasks.Outcome(told)
+            }
+        },
+        onMessage = { message = it },
+    )
+
 
     // Long-pressing a pack starts picking, as in the theme gallery: taps then
     // tick packs, and the dock exports or deletes every ticked one at once.
@@ -411,6 +431,17 @@ internal fun StickerPacksScreen(onNavigate: (String) -> Unit) {
                 icon = Icons.Outlined.FileOpen,
                 accent = routeAccent("sticker_packs"),
                 onClick = { importLauncher.launch(StickerPackFile.IMPORT_MIME_TYPES + PackBundle.MIME_TYPE) },
+            )
+        }
+        item {
+            WmRow(
+                title = stringResource(R.string.import_sticker_folder_title),
+                subtitle = stringResource(R.string.import_sticker_folder_subtitle),
+                icon = Icons.Outlined.FolderOpen,
+                accent = routeAccent("sticker_packs"),
+                highlightKey = R.string.import_sticker_folder_title,
+                enabled = importTask !is TaskState.Running,
+                onClick = importFolder,
             )
         }
     }

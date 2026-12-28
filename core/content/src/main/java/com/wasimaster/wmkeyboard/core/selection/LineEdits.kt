@@ -129,7 +129,7 @@ object LineEdits {
      * Natural order: `item2` before `item10`, case ignored, with a
      * case-sensitive tiebreak so the order is total.
      */
-    private val NATURAL = Comparator<String> { a, b ->
+    val NATURAL: Comparator<String> = Comparator<String> { a, b ->
         val byNature = compareNatural(a, b)
         if (byNature != 0) byNature else a.compareTo(b)
     }

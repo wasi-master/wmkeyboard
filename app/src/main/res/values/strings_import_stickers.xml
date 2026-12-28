@@ -476,6 +476,20 @@
     <string name="import_sticker_pack_import_title">Import a pack</string>
     <!-- .wmstickers and .wastickers are file extensions. Keep them as they are. -->
     <string name="import_sticker_pack_import_subtitle">Opens a .wmstickers file that someone shared, or a .wastickers file made for WhatsApp</string>
+    <string name="import_sticker_folder_title">Import a folder of pictures</string>
+    <string name="import_sticker_folder_subtitle">Makes a pack from the pictures in a folder, and one for each folder inside it</string>
+    <string name="import_sticker_folder_none">There are no pictures in that folder.</string>
+    <string name="import_sticker_folder_list_title">Folders with pictures</string>
+    <!-- %1$d is the most stickers one pack holds. -->
+    <string name="import_sticker_folder_list_body" tools:ignore="PluralsCandidate">Each folder you select becomes a pack with the name of the folder. A folder with more than %1$d pictures becomes several packs.</string>
+    <!-- Shown under a folder name when it holds more pictures than one pack does. %1$d is the most stickers one pack holds. -->
+    <string name="import_sticker_folder_split" tools:ignore="PluralsCandidate">One pack holds %1$d stickers, so this folder becomes several packs.</string>
+    <!-- Under a folder name. %1$d is how many pictures are in it. -->
+    <plurals name="import_sticker_folder_pictures">
+        <item quantity="one">%1$d picture</item>
+        <item quantity="other">%1$d pictures</item>
+    </plurals>
+    <string name="import_sticker_folder_import_action">Import</string>
     <!-- %1$s is the name of the pack. -->
     <string name="import_sticker_pack_export_desc">Export %1$s</string>
     <!-- %1$s is the name of the pack. -->
