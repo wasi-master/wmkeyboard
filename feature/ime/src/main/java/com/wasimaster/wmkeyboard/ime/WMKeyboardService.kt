@@ -398,6 +398,7 @@ import com.wasimaster.wmkeyboard.core.settings.AutomationPermission
 import com.wasimaster.wmkeyboard.core.settings.KeyboardAlignment
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.settings.LocalLlmBackend
+import com.wasimaster.wmkeyboard.core.settings.SpaceCursorMotion
 import com.wasimaster.wmkeyboard.core.settings.SummonButtonSettings
 import com.wasimaster.wmkeyboard.core.settings.Extension
 import com.wasimaster.wmkeyboard.core.settings.extensionOn
@@ -42747,6 +42748,16 @@ open class WMKeyboardService : InputMethodService() {
      * shift included.
      */
     fun onCursorMoveVertical(delta: Int) {
+        // A drag that follows the finger (#1955) rides up and down with it. One
+        // line has nothing above it or below, and a thumb's drift is no reason
+        // to throw the caret to an end of it.
+        val state = _uiState.value
+        if (CaretDragSource.SPACEBAR in caretDragsDown &&
+            state.settings.textEditing.spaceCursorMotion == SpaceCursorMotion.FINGER &&
+            (state.captureTarget() != null || isOneLineField())
+        ) {
+            return
+        }
         // A one-line buffer: up is its start, down its end.
         if (_uiState.value.captureTarget() != null) {
             caretStepFeedback()
@@ -64636,6 +64647,7 @@ open class WMKeyboardService : InputMethodService() {
             caretMagnifier = com.wasimaster.wmkeyboard.ime.ui.CaretMagnifierSeam(
                 onDrag = ::onCaretDrag,
                 state = caretMagnifier.state,
+                pace = caretPace,
             ),
             trackpadMouse = trackpadMouseSeam,
             learnFromText = com.wasimaster.wmkeyboard.ime.ui.LearnFromTextCallbacks(
@@ -67942,6 +67954,7 @@ open class WMKeyboardService : InputMethodService() {
      */
     fun onCaretDrag(source: CaretDragSource, down: Boolean) {
         if (down) caretDragsDown.add(source) else caretDragsDown.remove(source)
+        if (source == CaretDragSource.SPACEBAR) measureCaretPace(down)
         if (!down) {
             caretMagnifier.end(source)
             return
@@ -67958,9 +67971,33 @@ open class WMKeyboardService : InputMethodService() {
         caretMagnifier.begin(source, ic, expectedSelStart, expectedSelEnd, mask)
     }
 
+    /** The field's letter and line sizes, for a spacebar drag that moves the caret as far as the finger (#1955). */
+    private val caretPace = CaretPace()
+    private var caretPaceOn = false
+
+    /**
+     * Switches the caret reports [caretPace] measures from on for a drag, and
+     * back to what the faded AI text needs after it. On that text's lane, so
+     * a flick's switch-off can't overtake its switch-on.
+     */
+    private fun measureCaretPace(on: Boolean) {
+        if (on) {
+            val state = _uiState.value
+            if (state.settings.textEditing.spaceCursorMotion != SpaceCursorMotion.FINGER || state.captureTarget() != null) return
+        } else if (!caretPaceOn) {
+            return
+        }
+        caretPaceOn = on
+        if (on) caretPace.start() else caretPace.stop()
+        val ic = currentInputConnection ?: return
+        val flags = if (on || aiGhostWatching) aiGhostCursorFlags(immediate = true) else 0
+        serviceScope.launch(aiGhostLane) { runCatching { ic.requestCursorUpdates(flags) } }
+    }
+
     override fun onUpdateCursorAnchorInfo(cursorAnchorInfo: CursorAnchorInfo) {
         super.onUpdateCursorAnchorInfo(cursorAnchorInfo)
         caretProbe?.complete(cursorAnchorInfo)
+        caretPace.onReport(cursorAnchorInfo)
         caretMagnifier.onCursorAnchor(cursorAnchorInfo)
         onAiGhostAnchor(cursorAnchorInfo)
     }

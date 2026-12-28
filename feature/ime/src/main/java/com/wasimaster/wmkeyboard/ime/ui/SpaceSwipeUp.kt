@@ -78,7 +78,8 @@ internal class SpaceSwipeUpReader(
  * sideways cursor drag that dipped those few pixels sent a line down every
  * 200 ms, which in a one-line message is the end of the text (#1413's
  * recording). After a swipe up the distance counts from [restY] as well, where
- * the swipe came to rest; [pressY] when no swipe up opened the pad.
+ * the swipe came to rest; [pressY] when no swipe up opened the pad. Downward
+ * it counts from there alone once the swipe went [lineStepPx] or more.
  */
 internal fun spacePadEdgeLine(
     y: Float,
@@ -89,7 +90,9 @@ internal fun spacePadEdgeLine(
     lineStepPx: Float,
 ): Int {
     val upFrom = minOf(pressY, restY)
-    val downFrom = maxOf(pressY, restY)
+    // Once a swipe up has carried the finger off, the press is long left: only
+    // the way back down counts (#1952).
+    val downFrom = if (pressY - restY >= lineStepPx) restY else maxOf(pressY, restY)
     return when {
         y < topEdge && upFrom >= topEdge && upFrom - y >= lineStepPx -> -1
         y > bottomEdge && downFrom <= bottomEdge && y - downFrom >= lineStepPx -> 1

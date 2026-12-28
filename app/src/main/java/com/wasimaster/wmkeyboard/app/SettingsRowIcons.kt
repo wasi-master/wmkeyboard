@@ -1175,6 +1175,7 @@ internal object SettingsRowIcons {
         put(R.string.expander_titles_only_title) { Icons.Outlined.ViewAgenda }
         put(R.string.expander_panel_stays_title) { Icons.Outlined.PushPin }
         put(R.string.expander_secure_fields_title) { Icons.Outlined.Key }
+        put(R.string.expander_number_fields_title) { Icons.Outlined.Dialpad }
         put(R.string.expander_escape_title) { Icons.Outlined.Block }
         put(R.string.expander_backspace_undo_title) { Icons.AutoMirrored.Outlined.Undo }
         put(R.string.rows_snippet_multi_expand_label) { Icons.Outlined.AltRoute }
@@ -3317,6 +3318,7 @@ internal object SettingsRowIcons {
         put(R.string.layout_editor_corner_hints_title) { Icons.Outlined.Lightbulb }
         put(R.string.layout_editor_fill_rows_title) { Icons.Outlined.ViewStream }
         put(R.string.layout_side_padding_letters_title) { Icons.Outlined.Straighten }
+        put(R.string.typing_space_cursor_motion_title) { Icons.Outlined.OpenWith }
         put(R.string.files_tool_recycle_bin_title) { Icons.Outlined.Delete }
     }
 

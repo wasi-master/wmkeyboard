@@ -221,6 +221,9 @@ class SpaceSwipeUpTest {
         assertEquals(0, line(50f, rest = 100f))
         // Back down to the bottom edge after it.
         assertEquals(1, line(510f, rest = 100f))
+        // And the press it left doesn't hold it off (#1952).
+        assertEquals(1, line(450f, rest = 100f))
+        assertEquals(0, line(430f, rest = 100f))
     }
 
     private companion object {

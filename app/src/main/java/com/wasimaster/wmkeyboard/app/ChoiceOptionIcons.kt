@@ -118,6 +118,8 @@ import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TextFields
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Timer
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Title
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Today
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.OpenWith
+import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Straighten
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TouchApp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.TrendingUp
 import com.wasimaster.wmkeyboard.core.icons.symbols.outlined.Tune
@@ -135,6 +137,7 @@ import com.wasimaster.wmkeyboard.core.settings.AppSortOrder
 import com.wasimaster.wmkeyboard.core.settings.NextWordSuggestions
 import com.wasimaster.wmkeyboard.core.settings.AutoThemeTrigger
 import com.wasimaster.wmkeyboard.core.settings.BackspaceSwipeUnit
+import com.wasimaster.wmkeyboard.core.settings.SpaceCursorMotion
 import com.wasimaster.wmkeyboard.core.settings.TopRowHolds
 import com.wasimaster.wmkeyboard.core.settings.CopiedCodeChip
 import com.wasimaster.wmkeyboard.core.settings.DataSaverTrigger
@@ -393,6 +396,10 @@ internal object ChoiceOptionIcons {
 
         put(BackspaceSwipeUnit.WORD) { Icons.AutoMirrored.Outlined.ShortText }
         put(BackspaceSwipeUnit.CHARACTER) { Icons.Outlined.Abc }
+
+        put(SpaceCursorMotion.STEPS) { Icons.Outlined.Straighten }
+        put(SpaceCursorMotion.FINGER) { Icons.Outlined.TouchApp }
+        put(SpaceCursorMotion.ZONES) { Icons.Outlined.OpenWith }
 
         put(TopRowHolds.AUTO) { Icons.Outlined.AutoAwesome }
         put(TopRowHolds.DIGITS) { Icons.Outlined.Numbers }

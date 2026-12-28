@@ -52,6 +52,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.wasimaster.wmkeyboard.ime.CaretAnchor
 import com.wasimaster.wmkeyboard.ime.CaretDragSource
 import com.wasimaster.wmkeyboard.ime.CaretMagnifierState
+import com.wasimaster.wmkeyboard.ime.CaretPace
 import com.wasimaster.wmkeyboard.ime.MagnifierLine
 import com.wasimaster.wmkeyboard.ime.SelectionBeyond
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -68,6 +69,7 @@ import kotlin.math.roundToInt
 class CaretMagnifierSeam(
     val onDrag: (CaretDragSource, Boolean) -> Unit = { _, _ -> },
     val state: StateFlow<CaretMagnifierState?> = MutableStateFlow(null),
+    val pace: CaretPace = CaretPace(),
 )
 
 /**

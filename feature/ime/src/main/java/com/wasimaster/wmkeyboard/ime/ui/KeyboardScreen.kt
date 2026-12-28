@@ -397,6 +397,7 @@ import com.wasimaster.wmkeyboard.ime.DUET_PING_DOWN
 import com.wasimaster.wmkeyboard.ime.GLIDE_PING_DROP_SEGMENT
 import com.wasimaster.wmkeyboard.ime.GLIDE_PING_DROP_WORD
 import com.wasimaster.wmkeyboard.ime.CaretDragSource
+import com.wasimaster.wmkeyboard.ime.CaretPace
 import com.wasimaster.wmkeyboard.ime.top
 import com.wasimaster.wmkeyboard.ime.carriedGlideSpellings
 import com.wasimaster.wmkeyboard.ime.glideAnchor
@@ -549,6 +550,7 @@ import com.wasimaster.wmkeyboard.core.settings.LetterSwipeAction
 import com.wasimaster.wmkeyboard.core.settings.KeyLabelCase
 import com.wasimaster.wmkeyboard.core.settings.KeyPreviewRadiusRange
 import com.wasimaster.wmkeyboard.core.settings.KeyPreviewWidthScaleRange
+import com.wasimaster.wmkeyboard.core.settings.SpaceCursorMotion
 import com.wasimaster.wmkeyboard.core.settings.SpaceSwipeAction
 import com.wasimaster.wmkeyboard.core.settings.SpaceSwipeUp
 import com.wasimaster.wmkeyboard.core.settings.pressedAction
@@ -1235,6 +1237,9 @@ internal class SpaceTouchpad {
 
     /** The key grid, in root coordinates, as the spacebar's own bounds are. */
     var gridBounds: Rect = Rect.Zero
+
+    /** The zone of the keyboard steering the drag, when zones do (#1952). */
+    var zone by mutableStateOf<CursorZoneShown?>(null)
 }
 
 internal val LocalSpaceTouchpad = staticCompositionLocalOf { SpaceTouchpad() }
@@ -2127,6 +2132,7 @@ fun KeyboardScreen(
         LocalCursorMoveVertical provides onCursorMoveVertical,
         LocalSpaceTouchpad provides remember { SpaceTouchpad() },
         LocalCaretDrag provides toolHold.caretMagnifier.onDrag,
+        LocalCaretPace provides toolHold.caretMagnifier.pace,
         LocalPanelOverKeysHeight provides toolHold.onPanelOverKeysHeight,
         LocalFullBleedHeight provides toolHold.onFullBleedHeight,
         LocalHideKeyboard provides onHideKeyboard,
@@ -21187,12 +21193,18 @@ private const val SpaceCursorLineStepDp = 40
 /** How much of the board's colour dims the keys under a whole-keyboard cursor drag (#505). */
 private const val SpaceTouchpadScrimAlpha = 0.6f
 
+/** How strongly the accent lights the zone a zoned cursor drag is in (#1952). */
+private const val SpaceTouchpadZoneAlpha = 0.2f
+
 /**
  * With the whole keyboard as the touchpad, the band at either side of it that
  * counts as the edge for keep-moving (#505). The finger cannot go past the
  * side of a keyboard as wide as the screen, so the edge is inside it.
  */
 private const val SpaceTouchpadEdgeDp = 24
+
+/** The Cursor speed that zones run at their own pace for (#1952): the one the setting ships at. */
+private const val ZoneCursorStepDp = 16f
 
 /**
  * The preview bubble for [target] under a drag off [source] (#436): the capital
@@ -27418,11 +27430,15 @@ private fun BoxScope.HandwritingInkOverlay(
 @Composable
 private fun BoxScope.SpaceTouchpadShield(pad: SpaceTouchpad) {
     if (!pad.active) return
-    val scrim = LocalKbTheme.current.board.copy(alpha = SpaceTouchpadScrimAlpha)
+    val kb = LocalKbTheme.current
+    val scrim = kb.board.copy(alpha = SpaceTouchpadScrimAlpha)
+    val lit = kb.accent.copy(alpha = SpaceTouchpadZoneAlpha)
     Box(
         Modifier
             .matchParentSize()
             .background(scrim)
+            // The zone steering the drag (#1952), so its edges can be seen.
+            .drawBehind { pad.zone?.let { drawPath(cursorZonePath(it, size), lit) } }
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false).consume()
@@ -31993,6 +32009,7 @@ internal fun KeyButton(
     val onCursorMoveVertical = LocalCursorMoveVertical.current
     val caretDrag = LocalCaretDrag.current
     val spaceTouchpad = LocalSpaceTouchpad.current
+    val caretPace = LocalCaretPace.current
     val onHideKeyboard = LocalHideKeyboard.current
 
     // What this key would put in the shared bubble, were it pressed right now.
@@ -32367,7 +32384,12 @@ internal fun KeyButton(
                     onCursorMove = onCursorMove,
                     onCursorMoveVertical = onCursorMoveVertical,
                     onCaretDrag = { caretDrag(CaretDragSource.SPACEBAR, it) },
-                    spaceTouchpad = spaceTouchpad.takeIf { settings.textEditing.spaceCursorWholeKeyboard },
+                    // Zones are cut out of the whole keyboard, so they take it.
+                    spaceTouchpad = spaceTouchpad.takeIf {
+                        settings.textEditing.spaceCursorWholeKeyboard ||
+                            settings.textEditing.spaceCursorMotion == SpaceCursorMotion.ZONES
+                    },
+                    caretPace = caretPace,
                     keyBounds = { keyBounds.value },
                     onHideKeyboard = onHideKeyboard,
                     spaceCursor2d = settings.layoutBehavior.spaceCursor2d,
@@ -36700,6 +36722,8 @@ private fun Modifier.pointerInputKey(
      * the drag has the spacebar alone. Raised for as long as a drag runs.
      */
     spaceTouchpad: SpaceTouchpad? = null,
+    /** The field's letter and line sizes, for a cursor drag that goes as far as the finger (#1955). */
+    caretPace: CaretPace? = null,
     /** This key's bounds in root coordinates, to place [spaceTouchpad]'s grid against it. */
     keyBounds: () -> Rect = { Rect.Zero },
     onHideKeyboard: () -> Unit,
@@ -36806,6 +36830,8 @@ private fun Modifier.pointerInputKey(
             val cursorRampEndPx = SpaceCursorRampEndDp.dp.toPx()
             val langStepPx = 44.dp.toPx()
             val touchpadEdgePx = SpaceTouchpadEdgeDp.dp.toPx()
+            // The drag goes by the size of the field's own text (#1955).
+            val pace = caretPace.takeIf { textEditing.spaceCursorMotion == SpaceCursorMotion.FINGER }
             // One picker row of vertical travel moves the hold-drag selection
             // one row; must match the fixed row height LanguagePickerPopup lays
             // out, or the finger and the highlight drift apart.
@@ -36858,7 +36884,10 @@ private fun Modifier.pointerInputKey(
                     // Whether this drag's cursor moves up and down too: the
                     // 2-D pad's switch, or a swipe up that opened the pad
                     // for this drag alone (#444).
-                    var padVertical = spaceCursor2d
+                    var padVertical = spaceCursor2d || pace != null
+                    // The keyboard's zones steer the drag (#1952).
+                    val zonePad = if (textEditing.spaceCursorMotion == SpaceCursorMotion.ZONES) CursorZonePad() else null
+                    if (zonePad != null) spaceTouchpad?.zone = null
                     // Set when a swipe up opened the pad (#682): the finger is
                     // still travelling up from that swipe, and the caret should
                     // not take it as a line up. Cleared by a pause or a turn.
@@ -37077,19 +37106,24 @@ private fun Modifier.pointerInputKey(
                         if (edgeDir != 0 && SystemClock.uptimeMillis() >= nextRepeatAt) {
                             // The first step it takes by itself makes the drag a
                             // joystick, out as far as the finger is now.
-                            if (joyReach == 0f) joyReach = abs(lastX - down.position.x).coerceAtLeast(cursorStepPx)
+                            if (zonePad == null && joyReach == 0f) {
+                                joyReach = abs(lastX - down.position.x).coerceAtLeast(cursorStepPx)
+                            }
                             onCursorMove(edgeDir)
                             // At the pace the drag had reached (#970): a finger parked
                             // at the edge dropped a fast run to a crawl.
-                            val pace = spaceCursorStepPx(
+                            val rampShare = spaceCursorStepPx(
                                 cursorStepPx, cursorRampX.travel, cursorRampStartPx, cursorRampEndPx, cursorTopSpeed,
                             ) / cursorStepPx
-                            nextRepeatAt = SystemClock.uptimeMillis() +
-                                (SpaceCursorEdgeRepeatMs * pace * joySlow).toLong().coerceAtLeast(SpaceCursorEdgeRepeatMinMs)
+                            nextRepeatAt = SystemClock.uptimeMillis() + (
+                                zonePad?.stepMs
+                                    ?: (SpaceCursorEdgeRepeatMs * rampShare * joySlow).toLong()
+                                        .coerceAtLeast(SpaceCursorEdgeRepeatMinMs)
+                                )
                         }
                         if (edgeDirY != 0 && SystemClock.uptimeMillis() >= nextRepeatYAt) {
                             onCursorMoveVertical(edgeDirY)
-                            nextRepeatYAt = SystemClock.uptimeMillis() + SpaceCursorEdgeLineRepeatMs
+                            nextRepeatYAt = SystemClock.uptimeMillis() + (zonePad?.stepMs ?: SpaceCursorEdgeLineRepeatMs)
                         }
                         if (event == null) continue
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
@@ -37415,6 +37449,32 @@ private fun Modifier.pointerInputKey(
                             edgeDirY = 0
                             continue
                         }
+                        // Zones (#1952): where the finger is says which way the
+                        // caret goes and how fast, and the timed wait above
+                        // takes the steps. The first comes at once, so a touch
+                        // of a zone and back is one character.
+                        if (zonePad != null && action == SpaceSwipeAction.CURSOR) {
+                            change.consume()
+                            val grid = spaceTouchpad?.gridBounds
+                            if (grid == null || grid.width <= 0f || grid.height <= 0f) continue
+                            val own = keyBounds()
+                            zonePad.read(
+                                x = (change.position.x + own.left - grid.left) / grid.width,
+                                y = (change.position.y + own.top - grid.top) / grid.height,
+                                vertical = padVertical,
+                                sweptUp = touchpadActivatedAt != 0L,
+                                scale = textEditing.spaceCursorStepDp / ZoneCursorStepDp,
+                            )
+                            spaceTouchpad?.zone = CursorZoneShown(zonePad.zone, padVertical)
+                            val dirX = if (zonePad.moving) zonePad.zone.dx else 0
+                            val dirY = if (zonePad.moving) zonePad.zone.dy else 0
+                            val now = SystemClock.uptimeMillis()
+                            nextRepeatAt = if (dirX != edgeDir) now else minOf(nextRepeatAt, now + zonePad.stepMs)
+                            nextRepeatYAt = if (dirY != edgeDirY) now else minOf(nextRepeatYAt, now + zonePad.stepMs)
+                            edgeDir = dirX
+                            edgeDirY = dirY
+                            continue
+                        }
                         // 2-D touchpad: while sliding the cursor, a vertical drag
                         // steps the caret up and down as well. Runs alongside the
                         // horizontal step below, so a diagonal drag moves both axes.
@@ -37446,7 +37506,7 @@ private fun Modifier.pointerInputKey(
                                 accumulatedY *= 0.5f
                             }
                             lastY = change.position.y
-                            val stepYPx = spaceCursorStepPx(
+                            val stepYPx = pace?.linePx?.takeIf { it > 0f } ?: spaceCursorStepPx(
                                 lineStepPx, cursorRampY.travel, cursorRampStartPx, cursorRampEndPx, cursorTopSpeed,
                             )
                             var movedV = false
@@ -37466,9 +37526,14 @@ private fun Modifier.pointerInputKey(
                             val dirY = if (!padSettling && textEditing.spaceCursorEdgeRepeat && grid != null &&
                                 grid.height > 0f
                             ) {
-                                val origin = keyBounds().top
-                                val topEdge = grid.top - origin + touchpadEdgePx
-                                val bottomEdge = grid.bottom - origin - touchpadEdgePx
+                                val own = keyBounds()
+                                val topEdge = grid.top - own.top + touchpadEdgePx
+                                // The way down is as easy to reach as the way
+                                // up (#1952): a finger that a swipe up took off
+                                // the spacebar only has to come back onto it,
+                                // not to the last strip of glass under it.
+                                val lowest = grid.bottom - own.top - touchpadEdgePx
+                                val bottomEdge = if (padFromY < 0f) minOf(lowest, own.height / 2f) else lowest
                                 spacePadEdgeLine(
                                     change.position.y, down.position.y, padFromY, topEdge, bottomEdge, lineStepPx,
                                 )
@@ -37521,7 +37586,7 @@ private fun Modifier.pointerInputKey(
                                 }
                             } else {
                                 cursorRampX.add(dx)
-                                val stepPx = spaceCursorStepPx(
+                                val stepPx = pace?.charPx?.takeIf { it > 0f } ?: spaceCursorStepPx(
                                     cursorStepPx, cursorRampX.travel, cursorRampStartPx, cursorRampEndPx, cursorTopSpeed,
                                 )
                                 // The event's steps go as one move (#1474): one a

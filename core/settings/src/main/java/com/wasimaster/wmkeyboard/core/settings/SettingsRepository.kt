@@ -3188,6 +3188,13 @@ data class ToolboxSettings(
      * typed.
      */
     val calcPaper: Boolean = false,
+    /** The rest of what the calculator and the converters are set to (#1536). */
+    val calc: CalcPanelSettings = CalcPanelSettings(),
+    /**
+     * A tool opened from the toolbox goes back to the toolbox when it is
+     * closed (#1536), rather than to the keys. Off by default.
+     */
+    val returnToToolbox: Boolean = false,
     /**
      * The "+" at the end of the grid while tools are left out of it (#1475).
      * Off takes it away for someone who left them out on purpose and needs no
@@ -3204,6 +3211,32 @@ data class ToolboxSettings(
     /** The caption size to draw at, resolving 0 against the toolbar's setting. */
     fun labelSizeOr(toolbarLabelSize: Int): Int =
         if (labelSizeSp > 0) labelSizeSp else toolbarLabelSize
+}
+
+/** The calculator's and the converters' panels, as the user set them up (#1536). */
+data class CalcPanelSettings(
+    /** Long numbers drawn with separators, in what is typed and in the results. What is inserted has none. */
+    val groupDigits: Boolean = false,
+    /** The tab the calculator opens on. */
+    val openOn: CalcPage = CalcPage.CALCULATOR,
+    /**
+     * The rows and keypads put in an order of the user's own, by row: the
+     * ids of what comes first, the rest following in the shipped order. See
+     * [com.wasimaster.wmkeyboard.core.settings.inOrder].
+     */
+    val order: Map<String, List<String>> = emptyMap(),
+)
+
+/** The calculator's tabs, for the one it opens on; named as the panel names them. */
+enum class CalcPage { CALCULATOR, SCIENTIFIC, EQUATIONS, CONSTANTS, FORMULAS, GRAPH, CHART, ELEMENTS }
+
+/** These, with the ones [first] names moved to the front in its order. What it names that is gone is passed over. */
+fun <T> List<T>.inOrder(first: List<String>?, id: (T) -> String): List<T> {
+    if (first.isNullOrEmpty()) return this
+    val byId = associateBy(id)
+    val moved = first.distinct().mapNotNull(byId::get)
+    val rest = first.toSet()
+    return moved + filterNot { id(it) in rest }
 }
 
 /**
@@ -8639,6 +8672,17 @@ fun WhisperSettings.dictationLanguages(keyboardId: String): List<String> = when 
 enum class BackspaceSwipeUnit { WORD, CHARACTER }
 
 /**
+ * How a spacebar cursor drag turns the finger into caret moves.
+ *
+ * [STEPS] is a character for every [TextEditingSettings.spaceCursorStepDp] of
+ * travel. [FINGER] goes by the size of the field's own text, so the caret
+ * covers the distance the finger does, between lines too (#1955). [ZONES] is a
+ * joystick over the whole keyboard: the middle third holds the caret still,
+ * and each side keeps it moving that way, faster further out (#1952).
+ */
+enum class SpaceCursorMotion { STEPS, FINGER, ZONES }
+
+/**
  * What the digits on the letters' long press become (issue #672). The
  * built-in layouts put 1-0 on Q-P, and the number row used to be the only
  * thing that decided whether they stayed.
@@ -8944,6 +8988,8 @@ data class TextEditingSettings(
      * can go off. Off by default, as the drag looks different with it on.
      */
     val spaceCursorWholeKeyboard: Boolean = false,
+    /** What moves the caret during a spacebar cursor drag (#1952, #1955). */
+    val spaceCursorMotion: SpaceCursorMotion = SpaceCursorMotion.STEPS,
     /**
      * A swipe up from the spacebar opens the 2-D cursor touchpad for that
      * drag (#444), whatever the two swipe slots hold and whether
@@ -13757,6 +13803,13 @@ data class SuggestionStripSettings(
      */
     val backspaceUndoesSnippet: Boolean = true,
     /**
+     * Show the snippets a number, phone or date field can take as chips the
+     * moment it opens (#1020). Off keeps them to themselves (#1404): an app
+     * need not say that a number field is a PIN or a code, and the chips show
+     * what the snippets hold.
+     */
+    val snippetsInNumberFields: Boolean = true,
+    /**
      * Show the system's smart replies ("On my way!") beside the word
      * candidates. They arrive down the same inline-suggestions API as
      * password-manager chips but from Android System Intelligence rather than
@@ -14322,6 +14375,11 @@ private fun decodeNumeralSystems(raw: String): Map<String, NumeralSystem> =
         .toMap()
 
 private val endpointJson = Json { ignoreUnknownKeys = true }
+private val calcOrderSerializer = MapSerializer(String.serializer(), ListSerializer(String.serializer()))
+
+private fun decodeCalcOrder(raw: String?): Map<String, List<String>> =
+    raw?.let { runCatching { Json.decodeFromString(calcOrderSerializer, it) }.getOrNull() }.orEmpty()
+
 private val stringMapSerializer = MapSerializer(String.serializer(), String.serializer())
 private val repoMapSerializer = MapSerializer(String.serializer(), stringMapSerializer)
 
@@ -16125,6 +16183,7 @@ class SettingsRepository(private val context: Context) {
         private val SPACE_CURSOR_SHIFT_SELECTS = booleanPreferencesKey("space_cursor_shift_selects")
         private val SPACE_CURSOR_EDGE_REPEAT = booleanPreferencesKey("space_cursor_edge_repeat")
         private val SPACE_CURSOR_WHOLE_KEYBOARD = booleanPreferencesKey("space_cursor_whole_keyboard")
+        private val SPACE_CURSOR_MOTION = stringPreferencesKey("space_cursor_motion")
         // Legacy switches, read only through spaceSwipeUpOf until SPACE_SWIPE_UP is written.
         private val SPACE_SWIPE_UP_TOUCHPAD = booleanPreferencesKey("space_swipe_up_touchpad")
         private val SPACE_SWIPE_UP_NUMPAD = booleanPreferencesKey("space_swipe_up_numpad")
@@ -16241,6 +16300,10 @@ class SettingsRepository(private val context: Context) {
         private val TOOLBOX_SEARCH_AT_END = booleanPreferencesKey("toolbox_search_at_end")
         private val TOOLBOX_CONVERTER_TABS = booleanPreferencesKey("toolbox_converter_tabs")
         private val CALC_PAPER = booleanPreferencesKey("calc_paper")
+        private val CALC_GROUP_DIGITS = booleanPreferencesKey("calc_group_digits")
+        private val CALC_OPEN_ON = stringPreferencesKey("calc_open_on")
+        private val CALC_ORDER = stringPreferencesKey("calc_order")
+        private val TOOLBOX_RETURN = booleanPreferencesKey("toolbox_return")
         private val TOOLBOX_ADD_CELL = booleanPreferencesKey("toolbox_add_cell")
         private val TOOLBOX_STRIP_ROW = booleanPreferencesKey("toolbox_strip_row")
         private val CALC_SHEET = stringPreferencesKey("calc_sheet")
@@ -18423,6 +18486,8 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.suggestionStrip.snippetEscape,
             backspaceUndoesSnippet = p[BACKSPACE_UNDOES_SNIPPET]
                 ?: defaults.suggestionStrip.backspaceUndoesSnippet,
+            snippetsInNumberFields = KeypadSnippetPrefs.offered(p)
+                ?: defaults.suggestionStrip.snippetsInNumberFields,
             systemSmartReplies = p[SYSTEM_SMART_REPLIES]
                 ?: defaults.suggestionStrip.systemSmartReplies,
             registerPriors = p[REGISTER_PRIORS]
@@ -19046,6 +19111,13 @@ class SettingsRepository(private val context: Context) {
             customButtons = decodeCustomButtons(p[CUSTOM_BUTTONS]),
             converterTabs = p[TOOLBOX_CONVERTER_TABS] ?: defaults.toolbox.converterTabs,
             calcPaper = p[CALC_PAPER] ?: defaults.toolbox.calcPaper,
+            calc = CalcPanelSettings(
+                groupDigits = p[CALC_GROUP_DIGITS] ?: defaults.toolbox.calc.groupDigits,
+                openOn = p[CALC_OPEN_ON]?.let { runCatching { CalcPage.valueOf(it) }.getOrNull() }
+                    ?: defaults.toolbox.calc.openOn,
+                order = decodeCalcOrder(p[CALC_ORDER]),
+            ),
+            returnToToolbox = p[TOOLBOX_RETURN] ?: defaults.toolbox.returnToToolbox,
             addCell = p[TOOLBOX_ADD_CELL] ?: defaults.toolbox.addCell,
             stripButtonsRow = p[TOOLBOX_STRIP_ROW] ?: defaults.toolbox.stripButtonsRow,
         )
@@ -19404,6 +19476,9 @@ class SettingsRepository(private val context: Context) {
             spaceCursorEdgeRepeat = p[SPACE_CURSOR_EDGE_REPEAT] ?: defaults.textEditing.spaceCursorEdgeRepeat,
             spaceCursorWholeKeyboard = p[SPACE_CURSOR_WHOLE_KEYBOARD]
                 ?: defaults.textEditing.spaceCursorWholeKeyboard,
+            spaceCursorMotion = p[SPACE_CURSOR_MOTION]
+                ?.let { runCatching { SpaceCursorMotion.valueOf(it) }.getOrNull() }
+                ?: defaults.textEditing.spaceCursorMotion,
             spaceSwipeUp = spaceSwipeUpOf(p[SPACE_SWIPE_UP], p[SPACE_SWIPE_UP_TOUCHPAD], p[SPACE_SWIPE_UP_NUMPAD]),
             spaceSwipeActions = p[SPACE_SWIPE_ACTIONS]?.let(SpaceSwipeBindingCodec::decode)
                 ?: defaults.textEditing.spaceSwipeActions,
@@ -21674,6 +21749,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSpaceCursorWholeKeyboard(value: Boolean) =
         editPrefs { it[SPACE_CURSOR_WHOLE_KEYBOARD] = value }
+
+    suspend fun setSpaceCursorMotion(value: SpaceCursorMotion) =
+        editPrefs { it[SPACE_CURSOR_MOTION] = value.name }
 
     /**
      * Writes the swipe-up answer and drops the two switches it replaced, so
@@ -27451,6 +27529,9 @@ class SettingsRepository(private val context: Context) {
     suspend fun setBackspaceUndoesSnippet(value: Boolean) =
         editPrefs { it[BACKSPACE_UNDOES_SNIPPET] = value }
 
+    suspend fun setSnippetsInNumberFields(value: Boolean) =
+        editPrefs { KeypadSnippetPrefs.setOffered(it, value) }
+
     suspend fun setSystemSmartReplies(value: Boolean) =
         editPrefs { it[SYSTEM_SMART_REPLIES] = value }
 
@@ -32014,6 +32095,27 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setCalcPaper(value: Boolean) =
         editPrefs { it[CALC_PAPER] = value }
+
+    suspend fun setCalcGroupDigits(value: Boolean) =
+        editPrefs { it[CALC_GROUP_DIGITS] = value }
+
+    suspend fun setCalcOpenOn(value: CalcPage) =
+        editPrefs { it[CALC_OPEN_ON] = value.name }
+
+    /** The order of one of the calculator's or the converters' rows (#1536); null puts [row] back as shipped. */
+    suspend fun setCalcOrder(row: String, order: List<String>?) =
+        editPrefs {
+            val now = decodeCalcOrder(it[CALC_ORDER])
+            val next = if (order.isNullOrEmpty()) now - row else now + (row to order)
+            if (next.isEmpty()) it.remove(CALC_ORDER) else it[CALC_ORDER] = Json.encodeToString(calcOrderSerializer, next)
+        }
+
+    /** Every row and keypad of the calculator and the converters back in the shipped order. */
+    suspend fun resetCalcOrder() =
+        editPrefs { it.remove(CALC_ORDER) }
+
+    suspend fun setToolboxReturn(value: Boolean) =
+        editPrefs { it[TOOLBOX_RETURN] = value }
 
     /**
      * What the calculator's equation page holds (#1574), as the keyboard wrote

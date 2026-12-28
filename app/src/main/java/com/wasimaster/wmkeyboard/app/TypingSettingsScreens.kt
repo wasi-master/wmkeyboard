@@ -149,6 +149,7 @@ import com.wasimaster.wmkeyboard.core.settings.RetypeButtonPlace
 import com.wasimaster.wmkeyboard.core.settings.RetypeTarget
 import com.wasimaster.wmkeyboard.core.settings.stripHidden
 import com.wasimaster.wmkeyboard.core.settings.SuggestionOverflow
+import com.wasimaster.wmkeyboard.core.settings.SpaceCursorMotion
 import com.wasimaster.wmkeyboard.core.settings.SpaceSwipeAction
 import com.wasimaster.wmkeyboard.core.settings.SpaceSwipeUp
 import com.wasimaster.wmkeyboard.core.layout.PhysicalLayouts
@@ -3720,6 +3721,7 @@ internal fun TypingSpacebarSettings(
         it.spaceShortSwipe == SpaceSwipeAction.LANGUAGE || it.spaceLongSwipe == SpaceSwipeAction.LANGUAGE
     }
     val spaceAccelerate = settings.watch { it.textEditing.spaceCursorAccelerate }
+    val cursorMotion = settings.watch { it.textEditing.spaceCursorMotion }
     val spaceMagnifier = settings.watch { it.textEditing.spaceCursorMagnifier }
     SettingsGroup(stringResource(R.string.typing_group_spacebar_swipes_title)) {
         item {
@@ -3810,6 +3812,21 @@ internal fun TypingSpacebarSettings(
                     default = SettingsDefaults.layoutBehavior.spaceCursor2d,
                 ) { scope.launch { repository.setSpaceCursor2d(it) } }
             }
+            // Issues #1952 and #1955: steps, the finger's own distance, or zones.
+            item(level = SettingLevel.ADVANCED) {
+                ChoiceSetting(
+                    title = R.string.typing_space_cursor_motion_title,
+                    subtitle = stringResource(R.string.typing_space_cursor_motion_subtitle),
+                    info = stringResource(R.string.typing_space_cursor_motion_info),
+                    options = listOf(
+                        SpaceCursorMotion.STEPS to stringResource(R.string.typing_space_cursor_motion_steps),
+                        SpaceCursorMotion.FINGER to stringResource(R.string.typing_space_cursor_motion_finger),
+                        SpaceCursorMotion.ZONES to stringResource(R.string.typing_space_cursor_motion_zones),
+                    ),
+                    selected = cursorMotion,
+                    default = SettingsDefaults.textEditing.spaceCursorMotion,
+                ) { scope.launch { repository.setSpaceCursorMotion(it) } }
+            }
             item(level = SettingLevel.ADVANCED) {
                 SliderSetting(
                     R.string.typing_space_cursor_step_title,
@@ -3823,7 +3840,7 @@ internal fun TypingSpacebarSettings(
                 ) { scope.launch { repository.setSpaceCursorStepDp(it.toInt()) } }
             }
             // Issue #385: the drag speeds up the further it goes.
-            item(level = SettingLevel.ADVANCED) {
+            item(visible = cursorMotion == SpaceCursorMotion.STEPS, level = SettingLevel.ADVANCED) {
                 ToggleSetting(
                     R.string.typing_space_cursor_accelerate_title,
                     stringResource(R.string.typing_space_cursor_accelerate_subtitle),
@@ -3852,8 +3869,9 @@ internal fun TypingSpacebarSettings(
                     default = SettingsDefaults.textEditing.spaceCursorShiftSelects,
                 ) { scope.launch { repository.setSpaceCursorShiftSelects(it) } }
             }
-            // Issue #505: the drag goes on past the end of the spacebar.
-            item(level = SettingLevel.ADVANCED) {
+            // Issue #505: the drag goes on past the end of the spacebar. Zones
+            // always do both this and the next.
+            item(visible = cursorMotion != SpaceCursorMotion.ZONES, level = SettingLevel.ADVANCED) {
                 ToggleSetting(
                     R.string.typing_space_cursor_edge_repeat_title,
                     stringResource(R.string.typing_space_cursor_edge_repeat_subtitle),
@@ -3863,7 +3881,7 @@ internal fun TypingSpacebarSettings(
                 ) { scope.launch { repository.setSpaceCursorEdgeRepeat(it) } }
             }
             // Issue #505: the whole key area is the drag's touchpad.
-            item(level = SettingLevel.ADVANCED) {
+            item(visible = cursorMotion != SpaceCursorMotion.ZONES, level = SettingLevel.ADVANCED) {
                 ToggleSetting(
                     R.string.typing_space_cursor_whole_keyboard_title,
                     stringResource(R.string.typing_space_cursor_whole_keyboard_subtitle),
@@ -3872,7 +3890,7 @@ internal fun TypingSpacebarSettings(
                     default = SettingsDefaults.textEditing.spaceCursorWholeKeyboard,
                 ) { scope.launch { repository.setSpaceCursorWholeKeyboard(it) } }
             }
-            item(visible = spaceAccelerate, level = SettingLevel.ADVANCED) {
+            item(visible = spaceAccelerate && cursorMotion == SpaceCursorMotion.STEPS, level = SettingLevel.ADVANCED) {
                 val valueFormat = stringResource(R.string.typing_value_multiplier_suffix)
                 SliderSetting(
                     R.string.typing_space_cursor_top_speed_title,
