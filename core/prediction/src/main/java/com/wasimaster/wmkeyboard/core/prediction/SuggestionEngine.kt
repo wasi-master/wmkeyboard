@@ -9591,7 +9591,7 @@ class SuggestionEngine(
         if (!apostropheFixes) return null
         var best: ElisionReading? = null
         for (langId in mixLanguageIds()) {
-            val reading = (contractionReading(lower, langId) ?: elisionReading(lower, langId))
+            val reading = (contractionReading(lower, langId) ?: elisionReading(lower, langId) ?: romanianHyphenReading(lower, langId))
                 ?.takeUnless { hidesRepair(lower, it.spelling) } ?: continue
             if (best == null || reading.score > best.score) best = reading
         }
@@ -9803,6 +9803,69 @@ class SuggestionEngine(
             if (best == null || reading.score > best.score) best = reading
         }
         return best
+    }
+
+    /** Whether [walker] holds [word] among its [rank] commonest. */
+    private fun ranksWithin(walker: TrieWalker, word: String, rank: Int): Boolean {
+        var node = walker.root
+        for (ch in word) {
+            node = walker.child(node, ch)
+            if (node < 0) return false
+        }
+        return walker.isWord(node) && walker.rankOfFrequency(walker.frequency(node)) <= rank
+    }
+
+    /**
+     * [lower] read as a Romanian word typed without its hyphen: `mam` is
+     * *m-am*, `dami` is *dă-mi* (#1990). See [RomanianHyphens] for the rule.
+     * Null when the lists hold no such spelling, or the fused one is the
+     * commoner of the two.
+     */
+    private fun romanianHyphenReading(lower: String, langId: String): ElisionReading? {
+        if (baseLanguage(langId) != RomanianHyphens.LANGUAGE) return null
+        if (lower.length !in RomanianHyphens.MIN_LENGTH..RomanianHyphens.MAX_LENGTH) return null
+        if (!lower.all { it.isLetter() }) return null
+        val own = languageSources(langId)
+        if (own.isEmpty()) return null
+        // The whole mix is asked about the fused spelling, as for an elision:
+        // `team` is a word while English is typed too.
+        val typed = accentedLookup(lower)?.second ?: Double.NEGATIVE_INFINITY
+        var spelling: String? = null
+        var score = Double.NEGATIVE_INFINITY
+        // A spelling the user has typed often enough to be theirs needs only
+        // to be the commoner one: *fa-il* is hardly in any list.
+        var theirs = false
+        for (at in 1 until lower.length) {
+            val whole = lower.substring(0, at) + '-' + lower.substring(at)
+            val (word, found) = accentedLookup(whole, own) ?: continue
+            if (found <= score || suppressed(word)) continue
+            spelling = word
+            score = found
+            theirs = userLexicon.isEstablished(word, learnedWordMinCount)
+        }
+        val word = spelling ?: return null
+        val known = typed != Double.NEGATIVE_INFINITY
+        if (known && score <= typed) return null
+        val kept = userLexicon.isAddedByHand(lower) || systemDictionary.contains(lower) ||
+            RomanianHyphens.isWordToo(lower) || curatedHolds(lower)
+        val undone = correctionStats.penalty(lower, word) != CorrectionStats.Penalty.NONE
+        val shadowed = !kept && !undone && when {
+            theirs -> true
+            known -> score - typed >= ln(RomanianHyphens.SHADOW_RATIO)
+            // Nothing to measure it against, so it has to be a common one:
+            // the tail of the list is slips the corpus kept.
+            else -> own.any { it.tier == FuzzyBeamSearch.Tier.DICTIONARY && ranksWithin(it.walker, word, RomanianHyphens.COMMON_RANK) }
+        }
+        val ranked = dictionaryScore(word, own, ranked = true).takeIf { it.isFinite() } ?: score
+        val typedRank = accentedLookup(lower, ranked = true)?.second ?: Double.NEGATIVE_INFINITY
+        // Written unasked, it leads the strip; only offered, it stands behind
+        // what was typed, so the strip shows what the space bar does.
+        val shown = when {
+            !known -> ranked
+            shadowed -> maxOf(ranked, typedRank + CONTRACTION_LEAD)
+            else -> minOf(ranked, typedRank - DECLARED_BEHIND)
+        }
+        return ElisionReading(word, shown, shadowed)
     }
 
     /**
