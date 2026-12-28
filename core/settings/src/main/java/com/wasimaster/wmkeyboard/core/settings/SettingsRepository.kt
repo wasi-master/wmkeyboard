@@ -15689,7 +15689,6 @@ class SettingsRepository(private val context: Context) {
         private val CLIPBOARD_SAVED_COMBINES = stringPreferencesKey("clipboard_saved_combines")
         private val CLIPBOARD_OPEN_LINKS_IN_APP = booleanPreferencesKey("clipboard_open_links_in_app")
         private val CLIPBOARD_TAG_ORDER = stringPreferencesKey("clipboard_tag_order")
-        private val CLIPBOARD_FILTER_ORDER = stringPreferencesKey("clipboard_filter_order")
         private val CLIPBOARD_NAMED = stringPreferencesKey("clipboard_named")
         private val CLIPBOARD_NAMED_DROPPED = stringPreferencesKey("clipboard_named_dropped")
         private val CLIPBOARD_ACTIVE = stringPreferencesKey("clipboard_active")
@@ -16386,10 +16385,6 @@ class SettingsRepository(private val context: Context) {
         private val TOOLBOX_SEARCH_AT_END = booleanPreferencesKey("toolbox_search_at_end")
         private val TOOLBOX_CONVERTER_TABS = booleanPreferencesKey("toolbox_converter_tabs")
         private val CALC_PAPER = booleanPreferencesKey("calc_paper")
-        private val CALC_GROUP_DIGITS = booleanPreferencesKey("calc_group_digits")
-        private val CALC_OPEN_ON = stringPreferencesKey("calc_open_on")
-        private val CALC_ORDER = stringPreferencesKey("calc_order")
-        private val TOOLBOX_RETURN = booleanPreferencesKey("toolbox_return")
         private val TOOLBOX_ADD_CELL = booleanPreferencesKey("toolbox_add_cell")
         private val TOOLBOX_STRIP_ROW = booleanPreferencesKey("toolbox_strip_row")
         private val CALC_SHEET = stringPreferencesKey("calc_sheet")
@@ -18322,7 +18317,7 @@ class SettingsRepository(private val context: Context) {
             savedCombines = p[CLIPBOARD_SAVED_COMBINES]?.let(::decodeSavedCombines) ?: defaults.clipboard.savedCombines,
             openLinksInApp = p[CLIPBOARD_OPEN_LINKS_IN_APP] ?: defaults.clipboard.openLinksInApp,
             tagOrder = p[CLIPBOARD_TAG_ORDER]?.let(::decodeTrackerNames) ?: defaults.clipboard.tagOrder,
-            filterOrder = p[CLIPBOARD_FILTER_ORDER]?.let(::decodeTrackerNames) ?: defaults.clipboard.filterOrder,
+            filterOrder = ClipFilterPrefs.order(p)?.let(::decodeTrackerNames) ?: defaults.clipboard.filterOrder,
             clipboards = p[CLIPBOARD_NAMED]?.let(::decodeNamedClipboards) ?: defaults.clipboard.clipboards,
             droppedClipboards = p[CLIPBOARD_NAMED_DROPPED]
                 ?.split('\n')?.map { it.trim() }?.filterTo(LinkedHashSet()) { it.isNotEmpty() }
@@ -19212,12 +19207,11 @@ class SettingsRepository(private val context: Context) {
             converterTabs = p[TOOLBOX_CONVERTER_TABS] ?: defaults.toolbox.converterTabs,
             calcPaper = p[CALC_PAPER] ?: defaults.toolbox.calcPaper,
             calc = CalcPanelSettings(
-                groupDigits = p[CALC_GROUP_DIGITS] ?: defaults.toolbox.calc.groupDigits,
-                openOn = p[CALC_OPEN_ON]?.let { runCatching { CalcPage.valueOf(it) }.getOrNull() }
-                    ?: defaults.toolbox.calc.openOn,
-                order = decodeCalcOrder(p[CALC_ORDER]),
+                groupDigits = CalcPanelPrefs.groupDigits(p) ?: defaults.toolbox.calc.groupDigits,
+                openOn = CalcPanelPrefs.openOn(p) ?: defaults.toolbox.calc.openOn,
+                order = decodeCalcOrder(CalcPanelPrefs.order(p)),
             ),
-            returnToToolbox = p[TOOLBOX_RETURN] ?: defaults.toolbox.returnToToolbox,
+            returnToToolbox = CalcPanelPrefs.returnToToolbox(p) ?: defaults.toolbox.returnToToolbox,
             addCell = p[TOOLBOX_ADD_CELL] ?: defaults.toolbox.addCell,
             stripButtonsRow = p[TOOLBOX_STRIP_ROW] ?: defaults.toolbox.stripButtonsRow,
         )
@@ -30262,7 +30256,7 @@ class SettingsRepository(private val context: Context) {
 
     /** The filter chips' dragged order (#612), one filter's name a line. */
     suspend fun setClipboardFilterOrder(order: List<String>) =
-        editPrefs { it[CLIPBOARD_FILTER_ORDER] = order.joinToString("\n") }
+        editPrefs { ClipFilterPrefs.setOrder(it, order) }
 
     suspend fun setClipboardSearchNotes(value: Boolean) =
         editPrefs { it[CLIPBOARD_SEARCH_NOTES] = value }
@@ -32244,25 +32238,25 @@ class SettingsRepository(private val context: Context) {
         editPrefs { it[CALC_PAPER] = value }
 
     suspend fun setCalcGroupDigits(value: Boolean) =
-        editPrefs { it[CALC_GROUP_DIGITS] = value }
+        editPrefs { CalcPanelPrefs.setGroupDigits(it, value) }
 
     suspend fun setCalcOpenOn(value: CalcPage) =
-        editPrefs { it[CALC_OPEN_ON] = value.name }
+        editPrefs { CalcPanelPrefs.setOpenOn(it, value) }
 
     /** The order of one of the calculator's or the converters' rows (#1536); null puts [row] back as shipped. */
     suspend fun setCalcOrder(row: String, order: List<String>?) =
         editPrefs {
-            val now = decodeCalcOrder(it[CALC_ORDER])
+            val now = decodeCalcOrder(CalcPanelPrefs.order(it))
             val next = if (order.isNullOrEmpty()) now - row else now + (row to order)
-            if (next.isEmpty()) it.remove(CALC_ORDER) else it[CALC_ORDER] = Json.encodeToString(calcOrderSerializer, next)
+            CalcPanelPrefs.setOrder(it, if (next.isEmpty()) null else Json.encodeToString(calcOrderSerializer, next))
         }
 
     /** Every row and keypad of the calculator and the converters back in the shipped order. */
     suspend fun resetCalcOrder() =
-        editPrefs { it.remove(CALC_ORDER) }
+        editPrefs { CalcPanelPrefs.setOrder(it, null) }
 
     suspend fun setToolboxReturn(value: Boolean) =
-        editPrefs { it[TOOLBOX_RETURN] = value }
+        editPrefs { CalcPanelPrefs.setReturnToToolbox(it, value) }
 
     /**
      * What the calculator's equation page holds (#1574), as the keyboard wrote
