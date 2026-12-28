@@ -15333,7 +15333,6 @@ class SettingsRepository(private val context: Context) {
         private val SNIPPET_PANEL_STAYS = booleanPreferencesKey("snippet_panel_stays")
         private val SNIPPETS_IN_SECURE_FIELDS = booleanPreferencesKey("snippets_in_secure_fields")
         private val SNIPPET_ESCAPE = stringPreferencesKey("snippet_escape")
-        private val BACKSPACE_UNDOES_SNIPPET = booleanPreferencesKey("backspace_undoes_snippet")
         private val SYSTEM_SMART_REPLIES = booleanPreferencesKey("system_smart_replies")
         private val SMART_HIT_DETECTION = booleanPreferencesKey("smart_hit_detection")
         private val AUTOPILOT_STRENGTH = intPreferencesKey("autopilot_strength")
@@ -15884,7 +15883,6 @@ class SettingsRepository(private val context: Context) {
         private val SWAP_COMMA_GLOBE = booleanPreferencesKey("swap_comma_globe")
         private val BOTTOM_ROW_PRESET = stringPreferencesKey("bottom_row_preset")
         private val HOLD_ACTIONS_KEY = stringPreferencesKey("hold_actions_key")
-        private val WEB_COMMA_KEY = stringPreferencesKey("web_comma_key")
         private val HOLD_ACTIONS = stringPreferencesKey("hold_actions")
         private val EMOJI_TAB_MODE = stringPreferencesKey("emoji_tab_mode")
         private val EMOJI_CLEAR_RECENTS_BUTTON = booleanPreferencesKey("emoji_clear_recents_button")
@@ -17288,7 +17286,7 @@ class SettingsRepository(private val context: Context) {
                 preset = p[BOTTOM_ROW_PRESET]?.let(BottomRowPreset::parse) ?: defaults.bottomRow.preset,
                 holdKey = p[HOLD_ACTIONS_KEY]?.let(HoldActionsKey::parse) ?: defaults.bottomRow.holdKey,
                 holdActions = p[HOLD_ACTIONS]?.let(HoldActionsCodec::decode) ?: defaults.bottomRow.holdActions,
-                webComma = p[WEB_COMMA_KEY]?.let(WebCommaKey::parse) ?: defaults.bottomRow.webComma,
+                webComma = WebCommaPrefs.key(p) ?: defaults.bottomRow.webComma,
             ),
             emojiTabMode = p[EMOJI_TAB_MODE]
                 ?.let { runCatching { EmojiTabMode.valueOf(it) }.getOrNull() }
@@ -18542,7 +18540,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.suggestionStrip.snippetsInSecureFields,
             snippetEscape = p[SNIPPET_ESCAPE]?.take(1)
                 ?: defaults.suggestionStrip.snippetEscape,
-            backspaceUndoesSnippet = p[BACKSPACE_UNDOES_SNIPPET]
+            backspaceUndoesSnippet = SnippetUndoPrefs.onBackspace(p)
                 ?: defaults.suggestionStrip.backspaceUndoesSnippet,
             snippetsInNumberFields = KeypadSnippetPrefs.offered(p)
                 ?: defaults.suggestionStrip.snippetsInNumberFields,
@@ -22847,7 +22845,7 @@ class SettingsRepository(private val context: Context) {
 
     /** What the comma key types in a web address field (#1988, #2010). */
     suspend fun setWebCommaKey(value: WebCommaKey) =
-        editPrefs { it[WEB_COMMA_KEY] = value.name }
+        editPrefs { WebCommaPrefs.setKey(it, value) }
 
     /** The hold actions, in order. An empty list removes the key, so the default reads again. */
     suspend fun setHoldActions(value: List<KeyAlternate>) =
@@ -27599,7 +27597,7 @@ class SettingsRepository(private val context: Context) {
         editPrefs { it[SNIPPET_ESCAPE] = value.take(1) }
 
     suspend fun setBackspaceUndoesSnippet(value: Boolean) =
-        editPrefs { it[BACKSPACE_UNDOES_SNIPPET] = value }
+        editPrefs { SnippetUndoPrefs.setOnBackspace(it, value) }
 
     suspend fun setSnippetsInNumberFields(value: Boolean) =
         editPrefs { KeypadSnippetPrefs.setOffered(it, value) }

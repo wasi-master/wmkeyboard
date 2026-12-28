@@ -42713,7 +42713,6 @@ open class WMKeyboardService : InputMethodService() {
         // as a step through its dropdown just as it reads Right (#613).
         val dir = if (delta < 0) -1 else 1
         var left = kotlin.math.abs(delta)
-        //
         // A one-line box goes that way whatever the setting says (#1944): an
         // arrow it has no use for, at the end of its text or in a search box
         // that does not take one, moves the focus out of it, and with the

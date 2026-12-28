@@ -78,7 +78,7 @@ enum class SettingGroup(val id: String, private vararg val starts: String) {
         "key_gap_", "key_height", "keyboard_alignment", "keyboard_scale", "keyboard_width_percent", "landscape_fullscreen",
         "number_row", "numpad_", "one_handed_", "panel_height_per_tool", "panel_over_keys_", "panel_tool_heights",
         "password_symbols", "persistent_keyboard", "portrait_fullscreen", "rows_app_room_", "side_pad_", "split_",
-        "symbol", "field_button_size",
+        "symbol", "field_button_size", "web_comma_key",
     ),
 
     /** The toolbar, the toolbox, the floating button and the keyboard modes. */
@@ -97,7 +97,7 @@ enum class SettingGroup(val id: String, private vararg val starts: String) {
     ),
 
     /** The clipboard, and text expansion. The clips and the snippets are parts of their own. */
-    CLIPBOARD("clipboard", "clip_", "clipboard_", "snippet", "text_repeat_"),
+    CLIPBOARD("clipboard", "backspace_undoes_snippet", "clip_", "clipboard_", "snippet", "text_repeat_"),
 
     VOICE("voice", "voice_", "whisper_"),
 
