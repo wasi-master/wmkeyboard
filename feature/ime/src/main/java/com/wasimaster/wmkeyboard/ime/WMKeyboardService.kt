@@ -1093,6 +1093,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
 import kotlin.coroutines.resume
 import kotlin.math.abs
 import kotlin.random.Random
@@ -3346,6 +3347,22 @@ open class WMKeyboardService : InputMethodService() {
      */
     private var pickedWordJob: Job? = null
     private val liftsBehindPick = ArrayDeque<() -> Unit>()
+
+    /**
+     * Active from the lift of a glide until its word is in the field, or it is
+     * known to type nothing. A key or a swipe that comes in meanwhile waits for
+     * it ([deferBehindDuet], [behindPickedWord]): typed at once, the "I" tapped
+     * straight after a glided "what" went in front of it.
+     *
+     * Not the whole of [gestureJob], which goes on to learn the stroke and fill
+     * the strip once the word is typed.
+     */
+    private var glideLanding: Job? = null
+
+    /** Marks the glide [gestureJob] has just begun reading as one the next key waits for. */
+    private fun awaitGlide() {
+        glideLanding = gestureJob
+    }
 
     /**
      * Caret anchor for the immediate-revert states ([lastRevertible],
@@ -16330,10 +16347,14 @@ open class WMKeyboardService : InputMethodService() {
     }
 
     /**
-     * Keys pressed while a two-thumb word's latest gesture is still being
-     * read, waiting for that reading in the order they came (#744).
+     * Keys pressed, and swipes lifted behind them, while a glide or a two-thumb
+     * word's latest gesture is still being read, waiting for that reading in
+     * the order they came (#744).
      */
-    private val keysBehindDuet = ArrayDeque<Key>()
+    private val keysBehindDuet = ArrayDeque<() -> Unit>()
+
+    /** Whether a word drawn earlier is still on its way to the field; see [glideLanding]. */
+    private fun glidePending(): Boolean = glideLanding?.isActive == true || pickedWordJob != null
 
     /**
      * Holds [key] back while the two-thumb word in progress is still being
@@ -16345,26 +16366,42 @@ open class WMKeyboardService : InputMethodService() {
      * (#640). Every key after it queues behind it, so the field still reads
      * word, then its space or mark, then whatever came next. A letter with
      * nothing queued is not held: it joins the word and starts a newer read.
+     *
+     * Behind an ordinary glide that is not in the field yet every key waits,
+     * letters included: each of them comes after the word.
      */
     private fun deferBehindDuet(key: Key): Boolean {
-        if (keysBehindDuet.isNotEmpty()) {
-            keysBehindDuet.addLast(key)
-            return true
+        val waiting = keysBehindDuet.isNotEmpty()
+        if (!waiting && !glidePending()) {
+            if (!duetDecodePending()) return false
+            val text = key.output ?: key.label
+            if (key.action == KeyAction.Text && text.length == 1 && text[0].isLetter()) return false
         }
-        if (!duetDecodePending()) return false
-        val text = key.output ?: key.label
-        if (key.action == KeyAction.Text && text.length == 1 && text[0].isLetter()) return false
-        keysBehindDuet.addLast(key)
+        // Where the finger landed goes with the key: the next touch overwrites it.
+        val touch = pendingTouch
+        pendingTouch = null
+        keysBehindDuet.addLast {
+            pendingTouch = touch
+            trace(ImeTrace.KEY) { handleKey(key) }
+        }
+        if (!waiting) runKeysBehindDuet()
+        return true
+    }
+
+    /** Lets what [keysBehindDuet] holds in one at a time, each once every word before it is typed. */
+    private fun runKeysBehindDuet() {
         serviceScope.launch {
             while (keysBehindDuet.isNotEmpty()) {
                 // A letter let through below starts a newer read of the word,
-                // which the key after it waits for in turn.
-                while (duetDecodePending()) duetJob?.join()
-                val next = keysBehindDuet.removeFirstOrNull() ?: break
-                trace(ImeTrace.KEY) { handleKey(next) }
+                // which the key after it waits for in turn, as it does for a
+                // swipe let through.
+                while (duetDecodePending() || glidePending()) {
+                    val reading = if (duetDecodePending()) duetJob else glideLanding?.takeIf { it.isActive } ?: pickedWordJob
+                    if (reading?.isActive == true) reading.join() else yield()
+                }
+                keysBehindDuet.removeFirstOrNull()?.invoke()
             }
         }
-        return true
     }
 
     /** Whether the two-thumb word on screen is behind its gestures, with their read still running. */
@@ -20114,6 +20151,7 @@ open class WMKeyboardService : InputMethodService() {
             }
             consumeShift()
         }
+        awaitGlide()
     }
 
     /**
@@ -24050,6 +24088,7 @@ open class WMKeyboardService : InputMethodService() {
             updateComposingText(ic)
             refreshSuggestions()
         }
+        awaitGlide()
     }
 
     /** [doublePinyinGlide]'s [presses], into the word a keyboard-owned field is composing. */
@@ -24118,6 +24157,7 @@ open class WMKeyboardService : InputMethodService() {
             updateComposingText(ic)
             refreshSuggestions()
         }
+        awaitGlide()
     }
 
     /** What one Khipro edition's glide spellings were last built from, and the build in flight. */
@@ -46226,12 +46266,28 @@ open class WMKeyboardService : InputMethodService() {
      * the field (#1639). A lift that waits is handled as if it had come in
      * then: the space is after the picked word, the board's shift is spent and
      * the words before this one include it.
+     *
+     * So does a lift behind any glide the phone has not finished reading, which
+     * it used to cancel, word and all, and one behind a key that waits itself.
      */
     private fun behindPickedWord(verdict: GlideVerdict, lift: () -> Unit) {
-        if (pickedWordJob != null) {
-            liftsBehindPick.addLast { behindPickedWord(verdict, lift) }
+        if (keysBehindDuet.isNotEmpty()) {
+            keysBehindDuet.addLast { runLift(verdict, lift) }
             return
         }
+        if (pickedWordJob != null) {
+            liftsBehindPick.addLast { runLift(verdict, lift) }
+            return
+        }
+        if (glideLanding?.isActive == true) {
+            keysBehindDuet.addLast { runLift(verdict, lift) }
+            runKeysBehindDuet()
+            return
+        }
+        runLift(verdict, lift)
+    }
+
+    private fun runLift(verdict: GlideVerdict, lift: () -> Unit) {
         lift()
         if (verdict is GlideVerdict.Word && verdict.carriesOn) holdLiftsForGlide()
     }
@@ -46359,6 +46415,9 @@ open class WMKeyboardService : InputMethodService() {
             readingGlide(points, keys, keyWidthPx)
             return
         }
+        // Over once the word is typed; see [glideLanding].
+        val landing = Job()
+        glideLanding = landing
         gestureJob = serviceScope.launch {
             // The letters the stroke marks ride the same hop as its decode
             // (#1291): a one-word decode more, and only when the reading is
@@ -46395,6 +46454,7 @@ open class WMKeyboardService : InputMethodService() {
                 // No word in it, and it barely left its key: a tap that slid,
                 // whose key has clicked already (#1808).
                 if (verdict is GlideVerdict.Leader && !verdict.carried && isSkidSizedStroke(points, keyWidthPx)) {
+                    landing.complete()
                     typeLandedKey(points, keys)
                 }
                 return@launch
@@ -46472,6 +46532,10 @@ open class WMKeyboardService : InputMethodService() {
             stripReplacesGestureWord = !state.settings.gesture.nextWordsAfterGlide
             commitGestureSpace(ic, state, overSelection)
             armRevertGuard()
+            // Before a key held behind this word goes in: a Shift among them is
+            // for the word after it, and spending the board's shift any later
+            // would take that one.
+            consumeShift()
             recordStat {
                 onGlideWord(
                     word.length,
@@ -46489,6 +46553,10 @@ open class WMKeyboardService : InputMethodService() {
             // became, so coming back to this word offers the swipe's own
             // readings instead of spellings of the word standing there (#115).
             glideReadings.remember(word, strip)
+            // The word is in and learned: a key held behind it goes in from
+            // here, which may be inside this very call.
+            val typedAt = lastTypedKeyAt
+            landing.complete()
             // The stroke's shape rides with the word in the learning buffer
             // and reaches the shape store only when the word settles; the
             // hand model learns on the spot and retracts on undo instead.
@@ -46501,20 +46569,22 @@ open class WMKeyboardService : InputMethodService() {
                 learningBuffer.attachGlide(targetWord, shape)
             }
             val stroke = GlideStroke(points, keys, keyWidthPx, shape)
-            lastGestureStroke = stroke
             // The path itself rides the same entry the readings went into, so
             // coming back to this word can search it against every list, not
             // only the one the decode was allowed to see (#135).
             glideReadings.attach(word, stroke)
+            // A key typed since has the strip, and left nothing to undo here.
+            if (lastTypedKeyAt != typedAt) return@launch
+            lastGestureStroke = stroke
             lastHandAdjustment = hand
             // The check-up replays the stroke under the candidate weights,
             // off this thread, and keeps only the words that come out (#966).
             if (checkupContext != null) {
                 measureGlideForCheckup(points, keys, keyWidthPx, word, candidates.first(), checkupContext)
             }
-            consumeShift()
             val floating = nextWordOctopus()
             val chips = nextWordEmoji()
+            if (lastTypedKeyAt != typedAt) return@launch
             // The user asked for what comes next rather than what the stroke
             // could have been: the strip is the one a space after a typed word
             // leaves, and a tap on it types after the glided word instead of
@@ -46522,6 +46592,7 @@ open class WMKeyboardService : InputMethodService() {
             // put back on it still offers the readings remembered above.
             if (state.settings.gesture.nextWordsAfterGlide) {
                 val next = nextWordsAfterGlide(word, finishedEarly = drawn != null)
+                if (lastTypedKeyAt != typedAt) return@launch
                 _uiState.update {
                     it.copy(suggestions = next, octopus = floating, emojiSuggestions = chips)
                 }
@@ -46531,7 +46602,7 @@ open class WMKeyboardService : InputMethodService() {
             _uiState.update {
                 it.copy(suggestions = strip, octopus = floating, emojiSuggestions = chips)
             }
-        }
+        }.also { reading -> reading.invokeOnCompletion { landing.complete() } }
     }
 
     /**
@@ -47239,6 +47310,7 @@ open class WMKeyboardService : InputMethodService() {
                 }
             }
         }
+        awaitGlide()
     }
 
     // ---- panels ----
@@ -56536,6 +56608,7 @@ open class WMKeyboardService : InputMethodService() {
                 typingTestWholeWord(word, keystrokes = word.length)
             }
         }
+        awaitGlide()
     }
 
     /**
@@ -73178,6 +73251,7 @@ open class WMKeyboardService : InputMethodService() {
             // under the bar; put back what the field itself would show.
             refreshSuggestions()
         }
+        awaitGlide()
     }
 
     /**

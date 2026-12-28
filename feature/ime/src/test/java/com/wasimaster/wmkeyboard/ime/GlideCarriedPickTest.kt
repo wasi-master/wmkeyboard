@@ -1,6 +1,7 @@
 package com.wasimaster.wmkeyboard.ime
 
 import com.wasimaster.wmkeyboard.core.gesture.GesturePoint
+import com.wasimaster.wmkeyboard.core.layout.Key
 import com.wasimaster.wmkeyboard.core.settings.GestureSettings
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.ime.ui.GlideVerdict
@@ -141,6 +142,21 @@ class GlideCarriedPickTest {
         settleGlides(service)
 
         assertEquals("one two three ", editor.text.toString())
+    }
+
+    @Test
+    fun `letters tapped before a swipe is read go in behind its word`() {
+        val (service, editor, _) = glideKeyboard()
+
+        beforeAnyRead(service) {
+            service.lift(GlideVerdict.Word("what"))
+            service.onKey(Key("a"))
+            service.lift(GlideVerdict.Word("day"))
+            assertTrue("the swipe was already typed", editor.text.isEmpty())
+        }
+        settleGlides(service)
+
+        assertEquals("what a day ", editor.text.toString())
     }
 
     @Test
