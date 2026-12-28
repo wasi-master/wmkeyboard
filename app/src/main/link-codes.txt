@@ -2568,3 +2568,4 @@ s tool/CURRENCY tooldetail_calc_group_title
 s tool/CURRENCY tooldetail_currency_own_rates_title
 s sticker_packs import_sticker_folder_title
 s rows rows_app_room_needed_title
+s themes theme_key_borders_title
