@@ -172,7 +172,9 @@ import com.wasimaster.wmkeyboard.core.theme.bounded
 import com.wasimaster.wmkeyboard.core.theme.keyLightingPatternOrNull
 import com.wasimaster.wmkeyboard.core.theme.keyLightingTargetOrNull
 import com.wasimaster.wmkeyboard.core.theme.resolveMaterial
+import com.wasimaster.wmkeyboard.core.theme.bareLabels
 import com.wasimaster.wmkeyboard.core.theme.withRuleSheet
+import com.wasimaster.wmkeyboard.core.theme.withoutKeyFaces
 import com.wasimaster.wmkeyboard.core.theme.brush
 import com.wasimaster.wmkeyboard.core.theme.castsElevationShadow
 import com.wasimaster.wmkeyboard.core.theme.chipOutlineKind
@@ -441,6 +443,8 @@ data class KbTheme(
     val honeycombPointed: Boolean = false,
     /** [honeycomb] stops above the bottom row; see [ThemeSpec.honeycombPlainBottomRow]. */
     val honeycombPlainBottomRow: Boolean = false,
+    /** The labels' colours while the Key borders setting took the keys' faces; null keeps the theme's. */
+    val bareLabels: KbBareLabels? = null,
 )
 
 /** A [BoardEffectSpec] with its kind known, its colours chosen and its ranges enforced. */
@@ -849,6 +853,21 @@ val KbTheme.keysHaveFaces: Boolean get() = keyShapeKind != KeyShapeKind.NONE
 
 /** [color] as the resting face of a panel key, or no fill when [keysHaveFaces] is false. */
 fun KbTheme.keyFace(color: Color): Color = if (keysHaveFaces) color else Color.Transparent
+
+/**
+ * Label colours picked to read on the board, for keys whose faces the Key
+ * borders setting took away (#356); see `ThemeSpec.bareLabels`. Kept apart
+ * from [KbTheme.keyText] and [KbTheme.modifierKeyText], which the panels also
+ * draw on chips and cards that still have their fills.
+ */
+@Immutable
+data class KbBareLabels(val key: Color, val modifierKey: Color)
+
+/** The label colour of a letter key, or of a panel key drawn with [keyFace]. */
+val KbTheme.keyLabel: Color get() = bareLabels?.key ?: keyText
+
+/** [keyLabel] for the function keys. */
+val KbTheme.modifierKeyLabel: Color get() = bareLabels?.modifierKey ?: modifierKeyText
 
 /**
  * The resolved outline every popup surface draws with — the preview bubble, the
@@ -1283,7 +1302,7 @@ internal fun defaultKbTheme(
         backgroundImageOpacity = 1f,
         backgroundImageBlur = 0f,
         backgroundAnimated = false,
-        keyShapeKind = KeyShapeKind.ROUNDED,
+        keyShapeKind = if (settings.accessibility.bareKeys) KeyShapeKind.NONE else KeyShapeKind.ROUNDED,
         keyGradient = null,
         keyTexture = null,
         keyTextureModifier = null,
@@ -1405,6 +1424,20 @@ private fun popupColor(spec: ThemeSpec, board: Color, keyText: Color): Color {
     val pictured = spec.backgroundImage != null || spec.backgroundImageLandscape != null
     val base = if (pictured && spec.frost?.enabled != true) board.copy(alpha = 1f) else board
     return blendOver(keyText, base, if (spec.dark) 0.20f else 0.06f)
+}
+
+/**
+ * [spec] resolved the way the Key borders setting wants it (#356): as it is,
+ * or with only the labels on the board.
+ */
+internal fun borderedKbTheme(spec: ThemeSpec, settings: KeyboardSettings): KbTheme {
+    if (!settings.accessibility.bareKeys || spec.keyShape == KeyShapeKind.NONE) return specKbTheme(spec, settings)
+    val bare = spec.withoutKeyFaces()
+    val labels = bare.bareLabels()
+    return specKbTheme(bare, settings).copy(
+        hintText = labels.hint?.let(::colorOf),
+        bareLabels = KbBareLabels(colorOf(labels.key), colorOf(labels.modifierKey)),
+    )
 }
 
 /** Resolves a stored [ThemeSpec] into a [KbTheme], deriving nullable fields. */
@@ -1753,6 +1786,7 @@ private fun KbTheme.mapColors(f: (Color) -> Color): KbTheme = copy(
     modifierKey = f(modifierKey),
     modifierKeyText = f(modifierKeyText),
     hintText = hintText?.let(f),
+    bareLabels = bareLabels?.let { KbBareLabels(f(it.key), f(it.modifierKey)) },
     enterKey = f(enterKey),
     enterKeyText = f(enterKeyText),
     pressedKey = f(pressedKey),
@@ -2122,7 +2156,7 @@ fun KeyboardThemeProvider(
                 } else {
                     spec
                 }
-            specKbTheme(shown, settings)
+            borderedKbTheme(shown, settings)
         }.withTrailColor(settings.gesture.trailColor).accessibilityAdjusted(settings)
     }
     val kb = animatedKbTheme(resolved)
@@ -2630,6 +2664,8 @@ private fun lerpKbTheme(a: KbTheme, b: KbTheme, t: Float): KbTheme {
         honeycomb = if (past) b.honeycomb else a.honeycomb,
         honeycombPointed = if (past) b.honeycombPointed else a.honeycombPointed,
         honeycombPlainBottomRow = if (past) b.honeycombPlainBottomRow else a.honeycombPlainBottomRow,
+        // With the faces, which the shape above drops at the same moment.
+        bareLabels = if (past) b.bareLabels else a.bareLabels,
         modifierKeyRadiusDp = lerpI(a.modifierKeyRadiusDp ?: a.keyRadiusDp, b.modifierKeyRadiusDp ?: b.keyRadiusDp, t)
             .takeIf { a.modifierKeyRadiusDp != null || b.modifierKeyRadiusDp != null },
         actionKeyRadiusDp = lerpI(a.actionKeyRadiusDp ?: a.keyRadiusDp, b.actionKeyRadiusDp ?: b.keyRadiusDp, t)

@@ -785,6 +785,8 @@ private fun ThemePickerChoiceRow(
      * family's looks, read the same by name alone. Null draws the name only.
      */
     theme: ThemeSpec? = null,
+    /** Key borders is off, so [theme] is drawn without them; see [ThemePreview]. */
+    bareKeys: Boolean = false,
 ) {
     Row(
         modifier = Modifier
@@ -801,7 +803,7 @@ private fun ThemePickerChoiceRow(
         Spacer(Modifier.width(8.dp))
         if (theme != null) {
             Box(modifier = Modifier.width(ThemePickerThumbWidth)) {
-                ThemePreview(theme, animatedBadge = false, cached = true)
+                ThemePreview(theme, animatedBadge = false, cached = true, bareKeys = bareKeys)
             }
             Spacer(Modifier.width(12.dp))
         }
@@ -878,6 +880,7 @@ private fun ThemePickerDialog(
                                 selected = if (randomOn) inPool else row.id == selectedId,
                                 indented = row.indented,
                                 theme = remember(row.id, customs) { findThemeSpec(row.id, customs) },
+                                bareKeys = settings.watch { it.accessibility.bareKeys },
                                 multiSelect = randomOn,
                                 // The set cannot be emptied: a half that selects
                                 // at random from nothing has nothing to show.
@@ -1977,6 +1980,28 @@ fun ThemesScreen(
             ) { onNavigate(THEME_MODES_ROUTE) }
         }
         item {
+            // Both draw key edges of their own, so there is nothing to switch
+            // off while either is on.
+            val outlined = settings.watch { it.accessibility.highContrast || it.accessibility.keyOutlines }
+            val contrast = settings.watch { it.accessibility.highContrast }
+            ToggleSetting(
+                R.string.theme_key_borders_title,
+                stringResource(R.string.theme_key_borders_subtitle),
+                checked = settings.watch { it.accessibility.keyBorders },
+                enabled = !outlined,
+                disabledReason = if (outlined) {
+                    rememberDisabledReason(
+                        stringResource(R.string.theme_key_borders_forced_reason),
+                        if (contrast) R.string.accessibility_high_contrast_title else R.string.accessibility_key_outlines_title,
+                    )
+                } else {
+                    null
+                },
+                default = SettingsDefaults.accessibility.keyBorders,
+                info = stringResource(R.string.theme_key_borders_info),
+            ) { scope.launch { repository.setKeyBorders(it) } }
+        }
+        item {
             NavRow(
                 R.string.theme_import_row_title,
                 stringResource(R.string.theme_import_row_subtitle),
@@ -2318,8 +2343,10 @@ fun ThemesScreen(
         }
     }
     // Default (system) card first, then customs, then built-ins — two per row.
+    val bareKeys = settings.watch { it.accessibility.bareKeys }
     DefaultThemeCard(
         selected = selectedThemeId == DEFAULT_THEME_ID,
+        bareKeys = bareKeys,
         onSelect = { scope.launch { repository.useTheme(settings.value, DEFAULT_THEME_ID) } },
     )
     // The theme being tried on, from the eye on its card: (family, shown look).
@@ -2355,6 +2382,7 @@ fun ThemesScreen(
                             HighlightableItem(members.map { it.id }) {
                                 ThemeCard(
                                     theme = shown,
+                                    bareKeys = bareKeys,
                                     selected = members.any { it.id == selectedThemeId },
                                     onSelect = { scope.launch { repository.useTheme(settings.value, shown.id) } },
                                     onPreview = { trying = (if (grouped) entry else shown.copy(variants = emptyList())) to shown.id },
@@ -2435,6 +2463,7 @@ fun ThemesScreen(
                             val pinned = shown.id in panelBuiltIns
                             ThemeCard(
                                 theme = shown,
+                                bareKeys = bareKeys,
                                 selected = members.any { it.id == selectedThemeId },
                                 onSelect = { scope.launch { repository.useTheme(settings.value, shown.id) } },
                                 onPreview = { trying = (if (grouped) entry else shown.copy(variants = emptyList())) to shown.id },
@@ -3168,7 +3197,7 @@ internal fun VariantSwatchRow(
 }
 
 @Composable
-private fun DefaultThemeCard(selected: Boolean, onSelect: () -> Unit) {
+private fun DefaultThemeCard(selected: Boolean, bareKeys: Boolean, onSelect: () -> Unit) {
     // Preview approximated from the app's own Material scheme.
     val scheme = MaterialTheme.colorScheme
     val preview = remember(scheme) { defaultThemeLookalike(scheme) }
@@ -3176,6 +3205,7 @@ private fun DefaultThemeCard(selected: Boolean, onSelect: () -> Unit) {
         Box(modifier = Modifier.weight(1f)) {
             ThemeCard(
                 theme = preview.copy(name = stringResource(R.string.theme_default_name)),
+                bareKeys = bareKeys,
                 selected = selected,
                 onSelect = onSelect,
                 onEdit = null,
@@ -3253,6 +3283,8 @@ private fun ThemeCard(
     /** Whether the gallery is picking cards; the ring and the tick then mean picked, not in use. */
     picking: Boolean = false,
     picked: Boolean = false,
+    /** Key borders is off, so the preview draws the labels alone; see [ThemePreview]. */
+    bareKeys: Boolean = false,
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
     val picks = picking && onLongClick != null
@@ -3328,6 +3360,7 @@ private fun ThemeCard(
                 // Drawn once and kept as a picture: the gallery is dozens of
                 // cards, and a glass or photo theme is a lot of work per card.
                 cached = true,
+                bareKeys = bareKeys,
             )
             // On the preview's own corner rather than in the row of buttons
             // below, which is already as wide as a card on a narrow phone.
@@ -3736,6 +3769,22 @@ private fun HighContrastThemeBanner(repository: SettingsRepository, settings: Li
         text = stringResource(R.string.theme_high_contrast_on_body),
         action = stringResource(CommonR.string.common_disable),
     ) { scope.launch { repository.setHighContrastKeys(false) } }
+}
+
+/**
+ * The editor draws the theme's keys as they are stored, so with Key borders
+ * off (#356) every key colour picked here would seem to do nothing on the
+ * keyboard. The gallery's cards already draw the keys without borders, so the
+ * note is the editor's alone.
+ */
+@Composable
+private fun KeyBordersOffBanner(repository: SettingsRepository, settings: LiveSettings) {
+    if (!settings.watch { it.accessibility.bareKeys }) return
+    val scope = rememberCoroutineScope()
+    StateBanner(
+        text = stringResource(R.string.theme_key_borders_off_body),
+        action = stringResource(CommonR.string.common_enable),
+    ) { scope.launch { repository.setKeyBorders(true) } }
 }
 
 /**
@@ -4603,6 +4652,7 @@ private fun ThemeEditorContent(
     // the open look alone.
     var confirmDeleteVariant by remember(lookId) { mutableStateOf(false) }
     HighContrastThemeBanner(repository, settings)
+    KeyBordersOffBanner(repository, settings)
     ThemePinsBanner(repository, settings)
     SettingsGroup(stringResource(R.string.theme_variant_section_title), foldKey = "theme/variant") {
         item {

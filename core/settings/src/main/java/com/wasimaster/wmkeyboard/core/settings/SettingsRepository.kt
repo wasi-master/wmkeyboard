@@ -2404,6 +2404,12 @@ data class AccessibilitySettings(
     val highContrast: Boolean = false,
     /** Draw an outline on every key, so key edges don't rely on fill contrast. */
     val keyOutlines: Boolean = false,
+    /**
+     * Keys have a background and a border (#356). Off, every theme shows only
+     * the labels on the board, as a theme with no key shape does. Read through
+     * [bareKeys], since [highContrast] and [keyOutlines] both need key edges.
+     */
+    val keyBorders: Boolean = true,
     /** Render key labels bold. */
     val boldLabels: Boolean = false,
     /**
@@ -2465,7 +2471,10 @@ data class AccessibilitySettings(
     val themeMotion: Boolean = true,
     /** The optional animations of Appearance > Animations (#1860); see [AnimationSettings]. */
     val animations: AnimationSettings = AnimationSettings(),
-)
+) {
+    /** Whether the board draws its keys without borders; see [keyBorders]. */
+    val bareKeys: Boolean get() = !keyBorders && !highContrast && !keyOutlines
+}
 
 /** How long, in seconds, [ToolbarBehavior.keepToolsSeconds] can be set to. */
 val KeepToolsSecondsRange = 10..3600
@@ -17852,6 +17861,7 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.accessibility.colorVision,
             highContrast = p[HIGH_CONTRAST_KEYS] ?: defaults.accessibility.highContrast,
             keyOutlines = p[KEY_OUTLINES] ?: defaults.accessibility.keyOutlines,
+            keyBorders = KeyBorderPrefs.keyBorders(p) ?: defaults.accessibility.keyBorders,
             boldLabels = p[BOLD_KEY_LABELS] ?: defaults.accessibility.boldLabels,
             screenReader = p[SCREEN_READER_MODE]
                 ?.let { runCatching { ScreenReaderMode.valueOf(it) }.getOrNull() }
@@ -27387,6 +27397,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setKeyOutlines(value: Boolean) =
         editPrefs { it[KEY_OUTLINES] = value }
+
+    suspend fun setKeyBorders(value: Boolean) =
+        editPrefs { KeyBorderPrefs.setKeyBorders(it, value) }
 
     suspend fun setBoldKeyLabels(value: Boolean) =
         editPrefs { it[BOLD_KEY_LABELS] = value }

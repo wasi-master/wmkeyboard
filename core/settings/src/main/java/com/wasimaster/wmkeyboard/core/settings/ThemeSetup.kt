@@ -5,6 +5,7 @@ import com.wasimaster.wmkeyboard.core.fonts.FontImportResult
 import com.wasimaster.wmkeyboard.core.fonts.FontStore
 import com.wasimaster.wmkeyboard.core.theme.ASSET_KEY_ICON_PREFIX
 import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
+import com.wasimaster.wmkeyboard.core.theme.withBareKeys
 import java.io.InputStream
 import kotlin.io.encoding.Base64
 
@@ -58,7 +59,8 @@ class ThemeSetup(
         )
     }
 
-    private fun fill(theme: ThemeSpec): ThemeSpec = theme.withShapesOf(settings).withSizesOf(settings).withFonts().withSound()
+    private fun fill(theme: ThemeSpec): ThemeSpec =
+        theme.withShapesOf(settings).withSizesOf(settings).withBordersOf(settings).withFonts().withSound()
 
     /** The user's font picks beat a theme's on the board, so they do here. */
     private fun ThemeSpec.withFonts(): ThemeSpec {
@@ -106,6 +108,10 @@ private fun ThemeSpec.withShapesOf(settings: KeyboardSettings): ThemeSpec {
             ?: settings.toolCircleRadiusDp.takeIf { it != stock.toolCircleRadiusDp },
     )
 }
+
+/** The keys as the board draws them while Key borders is off. */
+private fun ThemeSpec.withBordersOf(settings: KeyboardSettings): ThemeSpec =
+    if (settings.accessibility.bareKeys) withBareKeys() else this
 
 /**
  * The type and spacing. The keyboard's own height and its side margins stay

@@ -70,6 +70,7 @@
     <string name="search_kw_hidden_settings">hidden hide unhide restore missing gone</string>
     <string name="search_kw_picture_pick_apps">image name background theme saf</string>
     <string name="search_kw_accessibility_talkback">blind voiceover</string>
+    <string name="search_kw_theme_key_borders">borderless flat background shape outline gboard</string>
     <string name="search_kw_appearance_key_corner_radius">rounded square rectangular pill</string>
     <string name="search_kw_appearance_themes">material monet dynamic skin</string>
     <string name="search_kw_appearance_toolbar_hardware_only">bluetooth physical external</string>

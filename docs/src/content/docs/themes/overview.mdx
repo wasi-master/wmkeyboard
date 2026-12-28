@@ -130,9 +130,21 @@ A **Change the theme** row appears once either half is random, and it decides ho
   <Shot id="themes/random-picker-light" alt="The light theme picker in Random mode, with four themes ticked." />
 </PhoneFrame>
 
+## Keys without borders
+
+<SettingsPath path="Appearance / Keyboard themes / Key borders" />
+
+Since 0.6.10, turning off **Key borders** takes the background and the border away from every key, in whichever theme you use. Only the labels are left, straight on the board. The Default theme, the built-in ones and your own all follow it, and the cards in the gallery and in the keyboard's Appearance tool are drawn the same way, so you can see what you're picking.
+
+A key still lights up while you press it, and Ctrl and Alt stay lit while they're on. Label colors are normally picked to read on a key, so one that would be hard to see on the board is swapped for the color of the theme's suggestions, or for black or white. A picture that a theme shows only on its keys moves to the board.
+
+Nothing in the themes changes, so turning the switch back on gives you every key as it was. Exporting a theme with your settings included saves it without borders. To take the keys away in one theme only, set its **Key shape** to None in [the theme editor](/themes/editor/#no-key-shape); that way you can also give single keys a face of their own.
+
 ## Options
 
 <SettingsPath path="Appearance / Keyboard themes" />
+
+- **Key borders** (default on, since 0.6.10). Off, every theme shows only the labels of its keys. See [Keys without borders](#keys-without-borders).
 
 - **Match the app colors** (default off). Recolors the keyboard to the app you are typing in. Once on: **Themes that change** (default Default and wallpaper themes), **Find colors in** (default Auto) and **Palette style** (default Tonal spot). See [Matching the app you type in](#matching-the-app-you-type-in).
 - **Material You colors** (default off). Wallpaper-based dynamic color for the Default theme and the settings app, in place of the app's own indigo palette. It does nothing below Android 12, and nothing to built-in or custom themes. Those have their own **Follow wallpaper colors** switch in the theme editor.

@@ -114,6 +114,7 @@ import com.wasimaster.wmkeyboard.core.theme.keyShapeFor
 import com.wasimaster.wmkeyboard.core.theme.keyShapeKindOrNull
 import com.wasimaster.wmkeyboard.core.theme.toolShapeKindOrNull
 import com.wasimaster.wmkeyboard.core.theme.rememberWallpaperFollowed
+import com.wasimaster.wmkeyboard.core.theme.withBareKeys
 
 /**
  * Miniature keyboard drawn from the spec: toolbar, two key rows, bottom row.
@@ -142,10 +143,16 @@ fun ThemePreview(
      * an edit as it happens, where every picture would be thrown away.
      */
     cached: Boolean = false,
+    /**
+     * Draw the keys without borders, as the keyboard does while Key borders
+     * is off. Left false where the keys themselves are what is being edited.
+     */
+    bareKeys: Boolean = false,
 ) {
     // In the wallpaper's colours when the theme follows it, so the card and
     // the keyboard never disagree about what the theme looks like today.
-    val shown = rememberWallpaperFollowed(theme)
+    val followed = rememberWallpaperFollowed(theme)
+    val shown = remember(followed, bareKeys) { if (bareKeys) followed.withBareKeys() else followed }
     val image = imageOverride as? String
     // A photo still on the service's server is drawn straight from there,
     // and is only ever looked at once, so it is not worth a picture.

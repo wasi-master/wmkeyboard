@@ -68,6 +68,7 @@ internal val SettingsSearchKeywords: Map<Int, Int> = buildMap {
     put(R.string.favourites_button_title, R.string.search_kw_favourites_button)
     put(R.string.picture_pick_apps_title, R.string.search_kw_picture_pick_apps)
     put(R.string.accessibility_talkback_title, R.string.search_kw_accessibility_talkback)
+    put(R.string.theme_key_borders_title, R.string.search_kw_theme_key_borders)
     put(R.string.appearance_key_corner_radius_title, R.string.search_kw_appearance_key_corner_radius)
     put(R.string.appearance_themes_title, R.string.search_kw_appearance_themes)
     put(R.string.appearance_toolbar_hardware_only_title, R.string.search_kw_appearance_toolbar_hardware_only)

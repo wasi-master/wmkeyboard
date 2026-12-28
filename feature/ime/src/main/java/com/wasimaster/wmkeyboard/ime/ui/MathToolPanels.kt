@@ -416,7 +416,7 @@ internal fun MathKey(
         val content = when {
             filled -> kb.toolCircleActiveIcon
             lit -> kb.accent
-            else -> kb.keyText
+            else -> kb.keyLabel
         }
         if (icon != null) {
             Icon(icon, contentDescription = description ?: label, tint = content, modifier = Modifier.size(20.dp))

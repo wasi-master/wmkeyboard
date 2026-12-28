@@ -40,6 +40,7 @@ import com.wasimaster.wmkeyboard.ime.ui.LocalKeyPressFeedback
 import com.wasimaster.wmkeyboard.ime.ui.chipShape
 import com.wasimaster.wmkeyboard.ime.ui.frostGlass
 import com.wasimaster.wmkeyboard.ime.ui.keyFace
+import com.wasimaster.wmkeyboard.ime.ui.keyLabel
 import com.wasimaster.wmkeyboard.ime.ui.keyShape
 import com.wasimaster.wmkeyboard.ime.ui.keysHaveFaces
 import com.wasimaster.wmkeyboard.ime.ui.panelKeyBorder
@@ -112,7 +113,7 @@ internal fun DigitEntry(
             Icon(
                 Icons.Outlined.Check,
                 contentDescription = stringResource(R.string.ime_clock_back_to_dial_desc),
-                tint = kb.keyText,
+                tint = kb.keyLabel,
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -170,9 +171,9 @@ internal fun DigitPad(
                         contentAlignment = Alignment.Center,
                     ) {
                         when (c) {
-                            '<' -> Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = backspace, tint = kb.keyText, modifier = Modifier.size(18.dp))
+                            '<' -> Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = backspace, tint = kb.keyLabel, modifier = Modifier.size(18.dp))
                             '#' -> corner()
-                            else -> Text(c.toString(), color = kb.keyText, style = digits(18.sp, FontWeight.Normal))
+                            else -> Text(c.toString(), color = kb.keyLabel, style = digits(18.sp, FontWeight.Normal))
                         }
                     }
                 }

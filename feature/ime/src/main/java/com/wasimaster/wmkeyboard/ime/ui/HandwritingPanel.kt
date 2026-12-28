@@ -705,7 +705,7 @@ internal fun HwRailKey(
             icon,
             contentDescription = description,
             modifier = Modifier.size(22.dp),
-            tint = kb.modifierKeyText,
+            tint = kb.modifierKeyLabel,
         )
     }
 }

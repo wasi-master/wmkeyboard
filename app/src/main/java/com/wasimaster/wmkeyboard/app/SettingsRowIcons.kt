@@ -2137,6 +2137,8 @@ internal object SettingsRowIcons {
         put(R.string.appearance_keys_section_title) { Icons.Outlined.RoundedCorner }
         // Keyboard themes › Theme modes (#1451).
         put(R.string.theme_modes_title) { Icons.Outlined.Contrast }
+        // Keyboard themes › Key borders (#356).
+        put(R.string.theme_key_borders_title) { Icons.Outlined.BorderStyle }
         // Keyboard themes › Import a theme (#1452).
         put(R.string.theme_import_row_title) { Icons.Outlined.Download }
         // Appearance › Toolbox › Arrange the toolbox (#1475).

@@ -230,10 +230,10 @@ private fun ToolPanelKey(
         ) {
             if (icon != null) {
                 Icon(icon, contentDescription = if (label == null) description else null,
-                    modifier = Modifier.size(22.dp), tint = kb.modifierKeyText)
+                    modifier = Modifier.size(22.dp), tint = kb.modifierKeyLabel)
             }
             if (label != null) {
-                Text(label, color = kb.modifierKeyText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text(label, color = kb.modifierKeyLabel, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
         }
     }
@@ -1533,7 +1533,7 @@ private fun ThemesPanelBody(
                         nameOnDark = Color(theme.boardBackground.toInt()).luminance() < 0.5f,
                         focused = focused == index + 1,
                         onClick = { if (!locked) onThemeSelect(theme.id) },
-                    ) { ThemePreview(theme, cached = true) }
+                    ) { ThemePreview(theme, cached = true, bareKeys = state.settings.accessibility.bareKeys) }
                     looks[theme.id]?.let { family ->
                         ThemeLookDots(family, shownId = theme.id) { look -> if (!locked) onThemeSelect(look.id) }
                     }
@@ -2435,7 +2435,7 @@ private fun AutoThemePreview(auto: KbTheme) {
                         modifier = Modifier
                             .weight(1f)
                             .height(14.dp)
-                            .background(auto.key, RoundedCornerShape(4.dp)),
+                            .background(auto.keyFace(auto.key), RoundedCornerShape(4.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
                         Box(
@@ -2452,19 +2452,19 @@ private fun AutoThemePreview(auto: KbTheme) {
                 modifier = Modifier
                     .weight(1.4f)
                     .height(14.dp)
-                    .background(auto.modifierKey, RoundedCornerShape(4.dp)),
+                    .background(auto.keyFace(auto.modifierKey), RoundedCornerShape(4.dp)),
             )
             Box(
                 modifier = Modifier
                     .weight(3.6f)
                     .height(14.dp)
-                    .background(auto.key, RoundedCornerShape(4.dp)),
+                    .background(auto.keyFace(auto.key), RoundedCornerShape(4.dp)),
             )
             Box(
                 modifier = Modifier
                     .weight(1.4f)
                     .height(14.dp)
-                    .background(auto.accent, RoundedCornerShape(4.dp)),
+                    .background(auto.keyFace(auto.accent), RoundedCornerShape(4.dp)),
             )
         }
     }

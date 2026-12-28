@@ -12,6 +12,7 @@ import com.wasimaster.wmkeyboard.core.settings.AccessibilitySettings
 import com.wasimaster.wmkeyboard.core.settings.KeyboardSettings
 import com.wasimaster.wmkeyboard.core.theme.KeyOverride
 import com.wasimaster.wmkeyboard.core.theme.KeyShapeKind
+import com.wasimaster.wmkeyboard.core.theme.ThemeSpec
 import com.wasimaster.wmkeyboard.ime.KeyboardUiState
 import com.wasimaster.wmkeyboard.ime.LayoutSet
 import com.wasimaster.wmkeyboard.ime.ModifierState
@@ -104,5 +105,47 @@ class KeyShapeNoneVisualTest {
         assertEquals(KeyShapeKind.NONE, shapeUnder(AccessibilitySettings()))
         assertEquals(KeyShapeKind.ROUNDED, shapeUnder(AccessibilitySettings(highContrast = true)))
         assertEquals(KeyShapeKind.ROUNDED, shapeUnder(AccessibilitySettings(keyOutlines = true)))
+    }
+
+    /** Black letters on cream keys over a black board: the worst theme to take the keys from. */
+    private val inkOnCream = ThemeSpec(
+        id = "custom_1",
+        name = "Ink",
+        boardBackground = 0xFF000000L,
+        keyBackground = 0xFFF5EBD0L,
+        keyText = 0xFF000000L,
+        modifierKeyText = 0xFF000000L,
+    )
+
+    private fun resolved(accessibility: AccessibilitySettings) =
+        borderedKbTheme(inkOnCream, KeyboardSettings(accessibility = accessibility))
+
+    @Test
+    fun `with key borders off any theme draws only labels, in a colour that shows`() {
+        val kb = resolved(AccessibilitySettings(keyBorders = false))
+        assertEquals(KeyShapeKind.NONE, kb.keyShapeKind)
+        val letter = keyVisual(Key("a"), state(), kb.keyPalette())
+        assertEquals(Color.Transparent, letter.background)
+        assertEquals(Color.White, letter.contentColor)
+        // The panels' chips keep their fill, and so the ink picked for it.
+        assertEquals(Color.Black, kb.keyText)
+    }
+
+    @Test
+    fun `a key that lights up goes back to the ink of its face`() {
+        val palette = resolved(AccessibilitySettings(keyBorders = false)).keyPalette()
+        assertEquals(Color.Black, palette.pressedKeyText)
+        val ctrl = Key("ctrl", action = KeyAction.Mod(ModifierKey.CTRL))
+        val armed = state().copy(modifiers = Modifiers(ctrl = ModifierState.ARMED))
+        assertEquals(Color.Black, keyVisual(ctrl, armed, palette).contentColor)
+        assertEquals(Color.White, keyVisual(ctrl, state(), palette).contentColor)
+    }
+
+    @Test
+    fun `high contrast and key outlines keep the borders`() {
+        val rounded = KeyShapeKind.ROUNDED
+        assertEquals(rounded, resolved(AccessibilitySettings()).keyShapeKind)
+        assertEquals(rounded, resolved(AccessibilitySettings(keyBorders = false, highContrast = true)).keyShapeKind)
+        assertEquals(rounded, resolved(AccessibilitySettings(keyBorders = false, keyOutlines = true)).keyShapeKind)
     }
 }

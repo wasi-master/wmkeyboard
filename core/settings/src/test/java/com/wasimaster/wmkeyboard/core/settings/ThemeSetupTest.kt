@@ -37,6 +37,14 @@ class ThemeSetupTest {
     }
 
     @Test
+    fun `with key borders off the theme leaves without them, in every look`() {
+        val setup = ThemeSetup(KeyboardSettings(accessibility = AccessibilitySettings(keyBorders = false)))
+        val filled = setup.filled(theme)
+        assertEquals(KeyShapeKind.NONE, filled.keyShape)
+        assertEquals(KeyShapeKind.NONE, filled.variants.single().keyShape)
+    }
+
+    @Test
     fun `a font goes in by name and comes out as an installed one`() {
         val file = byteArrayOf(1, 2, 3)
         val setup = ThemeSetup(

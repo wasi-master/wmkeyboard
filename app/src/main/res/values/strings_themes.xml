@@ -198,6 +198,15 @@
     <!-- Button that makes a theme from a screenshot of a keyboard. Keep it short:
          it sits beside Import, FlorisBoard and HeliBoard. -->
     <string name="theme_copy_action">Screenshot</string>
+    <!-- Keyboard themes: the switch that takes the keys' backgrounds away in
+         every theme (#356). -->
+    <string name="theme_key_borders_title">Key borders</string>
+    <string name="theme_key_borders_subtitle">Every key has its own background, in all themes</string>
+    <string name="theme_key_borders_info">With this off, the keys have no background and no border, and only their labels show on the board. It works in every theme, the Default theme too. A key still lights up when you press it, and Ctrl and Alt still light up while they are on.\n\nA label that would be hard to read on the board gets another colour. Your themes do not change, so turn this on again and they look as before.\n\nThis setting is on by default.</string>
+    <string name="theme_key_borders_off_body">Key borders is off, so the keyboard shows only the labels of this theme and none of its key backgrounds.</string>
+    <!-- Shown when Key borders cannot be switched, because High contrast keys
+         or Key outlines is on. Both are names of settings. -->
+    <string name="theme_key_borders_forced_reason">High contrast keys and Key outlines need the keys to have edges, so the borders stay while either is on</string>
     <!-- Keyboard themes: the row that opens every way of importing a theme,
          and the sheet it opens (#1452). The sheet lists a theme file, a
          screenshot, then the other keyboards by name. -->

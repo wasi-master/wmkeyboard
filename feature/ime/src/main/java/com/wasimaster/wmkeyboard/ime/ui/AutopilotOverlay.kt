@@ -392,7 +392,8 @@ internal fun BoxScope.AutopilotOverlay(
                     text = label(ch),
                     fontSize = (LetterLabelSp * settings.fontScale * grown.scale).sp,
                     fontWeight = if (settings.accessibility.boldLabels) FontWeight.Bold else FontWeight.Medium,
-                    color = palette.keyText,
+                    // On the key face it draws itself, so never the colour for a bare board.
+                    color = kb.keyText,
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
@@ -531,7 +532,8 @@ private fun AnimatedAutopilotAreas(
                         // rather than stepping a size per keystroke.
                         fontSize = (LetterLabelSp * settings.fontScale).sp,
                         fontWeight = if (settings.accessibility.boldLabels) FontWeight.Bold else FontWeight.Medium,
-                        color = palette.keyText,
+                        // On the key face it draws itself, so never the colour for a bare board.
+                        color = kb.keyText,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,

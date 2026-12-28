@@ -22425,20 +22425,29 @@ internal data class KeyPalette(
     val hexCornerRadiusDp: Float = 0f,
     /** The keys the theme keeps off the picture on its keys, and their fills (#1675); see [KbFrost.uncut]. */
     val uncut: KbUncut? = null,
+    /**
+     * The function keys' label on a face that lights up while they hold a
+     * state, where [modifierKeyText] was picked for the bare board instead;
+     * null where the two are the same. See [KbBareLabels].
+     */
+    val litModifierKeyText: Color? = null,
 )
 
 internal fun KbTheme.keyPalette(): KeyPalette = KeyPalette(
     key = key,
-    keyText = keyText,
+    keyText = keyLabel,
     modifierKey = modifierKey,
-    modifierKeyText = modifierKeyText,
+    modifierKeyText = modifierKeyLabel,
     enterKey = enterKey,
     enterKeyText = enterKeyText,
     pressedKey = pressedKey,
     accent = accent,
-    pressedKeyText = pressedKeyText,
-    pressedModifierKeyText = pressedModifierKeyText,
-    pressedEnterKeyText = pressedEnterKeyText,
+    // A press still paints the theme's pressed face, which the theme's own
+    // label colours were picked to read on.
+    pressedKeyText = pressedKeyText ?: bareLabels?.let { keyText },
+    pressedModifierKeyText = pressedModifierKeyText ?: bareLabels?.let { modifierKeyText },
+    pressedEnterKeyText = pressedEnterKeyText ?: bareLabels?.let { modifierKeyText },
+    litModifierKeyText = bareLabels?.let { modifierKeyText },
     hintText = hintText,
     overrides = keyOverrides,
     keysHaveFaces = keysHaveFaces,
@@ -22783,6 +22792,7 @@ internal fun keyVisual(
         // Enter's label colour is picked for its accent face. With no face it sits
         // on the board like the other modifier labels, so it takes their colour.
         action == KeyAction.Enter && !faceless -> palette.enterKeyText
+        latch != null && latch != ModifierState.OFF -> palette.litModifierKeyText ?: palette.modifierKeyText
         action != KeyAction.Text -> palette.modifierKeyText
         else -> palette.keyText
     }
@@ -39281,7 +39291,7 @@ internal fun TextArtCell(art: String, onTap: (String) -> Unit) {
             maxLines = 1,
             softWrap = false,
             fontSize = fontSize,
-            color = kb.keyText,
+            color = kb.keyLabel,
             onTextLayout = { result ->
                 if (result.hasVisualOverflow && fontSize.value > 8f) {
                     fontSize = (fontSize.value * 0.88f).sp

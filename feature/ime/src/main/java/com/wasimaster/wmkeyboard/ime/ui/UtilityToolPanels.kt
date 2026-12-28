@@ -271,7 +271,7 @@ private fun KeypadButton(
             .clickable { feedback(); onClick() },
         contentAlignment = Alignment.Center,
     ) {
-        val content = if (lit) kb.toolCircleActiveIcon else kb.keyText
+        val content = if (lit) kb.toolCircleActiveIcon else kb.keyLabel
         // The keypads spell backspace as ⌫ so their `when` can match it; drawn,
         // it is the same glyph the key grid's backspace wears.
         if (label == KEYPAD_BACKSPACE) {

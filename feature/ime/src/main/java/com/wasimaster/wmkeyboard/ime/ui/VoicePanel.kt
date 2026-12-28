@@ -1980,7 +1980,7 @@ private fun VoiceRailKey(
         if (label != null) {
             Text(
                 label,
-                color = kb.modifierKeyText,
+                color = kb.modifierKeyLabel,
                 // A lone mark is the whole face of the key; a word has to fit.
                 fontSize = if (label.length == 1) 20.sp else 12.sp,
                 fontWeight = FontWeight.Medium,
@@ -1994,7 +1994,7 @@ private fun VoiceRailKey(
                 icon,
                 contentDescription = description,
                 modifier = Modifier.size(22.dp),
-                tint = kb.modifierKeyText,
+                tint = kb.modifierKeyLabel,
             )
         }
     }
