@@ -316,6 +316,8 @@ data class ClipboardPanelActions(
     val onShareMany: (List<Long>) -> Unit = {},
     /** The selection bar's Insert (#1494): the picked pictures into the field, one after another. */
     val onInsertImages: (List<Long>) -> Unit = {},
+    /** The same button with text among the picked clips: the texts in one paste, then the pictures. */
+    val onInsertPicked: (List<Long>) -> Unit = {},
     /** The hold popup's Tags: the editor opens on this clip's tags (#612). */
     val onTags: (ClipItem) -> Unit = {},
     /** The hold popup's Name: the editor opens on what this clip is called. */
@@ -2372,6 +2374,10 @@ private fun ClipboardListField(
                             callbacks.actions.onInsertImages(selection)
                         }
                     } else null,
+                    onInsertPicked = {
+                        session.selection.value = null
+                        callbacks.actions.onInsertPicked(selection)
+                    },
                     onTidy = if (session.tidy) {
                         {
                             session.selection.value = null
@@ -2575,6 +2581,8 @@ private fun ClipSelectionBar(
     onShare: (() -> Unit)? = null,
     /** Puts the picked pictures into the field one after another (#1494); null where the field takes none. */
     onInsertImages: (() -> Unit)? = null,
+    /** Pastes the picked text clips into the field as one, then the pictures where it takes them. */
+    onInsertPicked: () -> Unit = {},
     /** Runs the copy rules over the picked clips (#612); none without rules. */
     onTidy: (() -> Unit)? = null,
     /** Converts the picked clips between Zawgyi and Unicode; shown while one holds Burmese. */
@@ -2682,10 +2690,15 @@ private fun ClipSelectionBar(
                 }
             }
         }
-        if (onInsertImages != null && pictures >= 1) {
-            val insert = stringResource(R.string.ime_clip_insert_pictures_desc)
+        val insertPicked = when {
+            textual >= 1 -> onInsertPicked
+            pictures >= 1 -> onInsertImages
+            else -> null
+        }
+        if (insertPicked != null) {
+            val insert = stringResource(if (textual >= 1) R.string.ime_clip_insert_picked_desc else R.string.ime_clip_insert_pictures_desc)
             IconHint(insert) {
-                IconButton(onClick = onInsertImages, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = insertPicked, modifier = Modifier.size(36.dp)) {
                     Icon(
                         Icons.Outlined.ContentPaste,
                         contentDescription = insert,

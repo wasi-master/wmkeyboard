@@ -10110,6 +10110,18 @@ enum class ClipHeaderItem {
 
     /** Opens the Snippets panel, while the Snippets tool is on. */
     SNIPPETS,
+
+    /** A space in the app's field. */
+    SPACE,
+
+    /** A comma in the app's field. */
+    COMMA,
+
+    /** Takes back the last change in the app's field, as the Undo tool does: a paste, say. */
+    UNDO,
+
+    /** Puts back what Undo took. */
+    REDO,
     ;
 
     companion object {

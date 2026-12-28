@@ -2220,6 +2220,10 @@ private fun clipHeaderItemLabel(item: ClipHeaderItem): Int = when (item) {
     ClipHeaderItem.ENTER -> R.string.clipboard_header_items_enter
     ClipHeaderItem.BACKSPACE -> R.string.clipboard_header_items_backspace
     ClipHeaderItem.SNIPPETS -> R.string.clipboard_header_items_snippets
+    ClipHeaderItem.SPACE -> R.string.clipboard_header_items_space
+    ClipHeaderItem.COMMA -> R.string.clipboard_header_items_comma
+    ClipHeaderItem.UNDO -> CommonR.string.common_undo
+    ClipHeaderItem.REDO -> ImeR.string.ime_tool_redo
 }
 
 /**

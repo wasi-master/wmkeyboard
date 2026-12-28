@@ -718,7 +718,8 @@ private val ClipStackedHeight = 220.dp
  * The buttons the user put in the clipboard's header (#1929), after the
  * search and before the keys button: the Unpinned and Pinned switch, which
  * stands in for the tabs' row while the tabs are on, abc back to the letters,
- * Enter, Backspace, and Snippets while that tool is on. With them up here the
+ * Enter, Backspace, Snippets while that tool is on, a space, a comma, Undo and
+ * Redo. With them up here the
  * bottom key row and the tabs' row can give their room to the history.
  */
 @Composable
@@ -779,12 +780,46 @@ private fun ClipHeaderItems(
                     modifier = Modifier.padding(start = 2.dp),
                 )
             }
+            // What sits between two pastes, and the way back from one.
+            ClipHeaderItem.SPACE -> ClipHeaderTextKey(stringResource(R.string.ime_key_space), ClipHeaderSpaceLabel) {
+                callbacks.onKey(Key(" ", action = KeyAction.Space))
+            }
+            ClipHeaderItem.COMMA -> ClipHeaderTextKey(stringResource(R.string.ime_punct_comma), ClipHeaderCommaLabel) {
+                callbacks.onKey(Key(ClipHeaderCommaLabel))
+            }
+            ClipHeaderItem.UNDO -> ClipHeaderTool(ToolbarTool.UNDO, stringResource(R.string.ime_tool_undo), callbacks)
+            ClipHeaderItem.REDO -> ClipHeaderTool(ToolbarTool.REDO, stringResource(R.string.ime_tool_redo), callbacks)
         }
     }
 }
 
+/** A header button that types: its [face] is the character, or a mark that stands for it. */
+@Composable
+private fun ClipHeaderTextKey(description: String, face: String, onClick: () -> Unit) {
+    ClipHeaderButton(description = description, onClick = onClick) { tint ->
+        Text(face, color = tint, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+/** A header button that runs [tool] on the app's field, with that tool's own icon. */
+@Composable
+private fun ClipHeaderTool(tool: ToolbarTool, description: String, callbacks: PanelLayoutCallbacks) {
+    ToolCircle(
+        slot = IconSlots.forTool(tool),
+        description = description,
+        active = false,
+        onClick = { callbacks.onKey(Key("", action = KeyAction.Tool(tool))) },
+        modifier = Modifier.padding(start = 2.dp),
+    )
+}
+
 /** The abc button's face (#1929), the key row's own word for the letters. */
 private const val ClipHeaderLettersLabel = "ABC"
+
+/** The space button's face: the open box, the usual mark for a space. */
+private const val ClipHeaderSpaceLabel = "\u2423"
+
+private const val ClipHeaderCommaLabel = ","
 
 /**
  * A header button whose face is not an icon slot (#1929): the tabs' pin and

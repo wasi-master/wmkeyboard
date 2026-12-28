@@ -75588,6 +75588,7 @@ open class WMKeyboardService : InputMethodService() {
         onZawgyi = ::onClipboardZawgyi,
         onShareMany = ::onClipboardShareMany,
         onInsertImages = ::onClipboardInsertImages,
+        onInsertPicked = ::onClipboardInsertPicked,
         onTags = ::onClipTagsStart,
         onName = ::onClipNameStart,
         onTagAdd = ::onClipTagAdd,
@@ -75829,6 +75830,37 @@ open class WMKeyboardService : InputMethodService() {
             val files = clipImageFiles(images)
             if (files.isEmpty() && text.isEmpty()) return@launch
             shareClipBatch(text, files)
+        }
+    }
+
+    /**
+     * The clip selection bar's Insert with text among the picked clips: the
+     * texts in one paste, each on a line of its own, in the order they were
+     * picked, then the pictures where the field takes them. One paste, so one
+     * Backspace or Undo takes the lot back.
+     */
+    fun onClipboardInsertPicked(ids: List<Long>) {
+        if (!isClipboardAccessible() || ids.isEmpty()) return
+        val byId = clipboardStore.items().associateBy { it.id }
+        val picked = ids.mapNotNull(byId::get)
+        val texts = picked.filter { it.kind.isTextual && it.text.isNotEmpty() }
+        if (texts.isNotEmpty()) {
+            vibrate()
+            val text = texts.joinToString("\n") { it.text }
+            if (boxFieldHasKeys() && captureTyped(text)) {
+                if (captureRefused) return
+            } else if (!commitPastedToField(text)) {
+                return
+            }
+            clipSearchEnter.inserted(_uiState.value)
+            spentChipClipId = texts.last().id
+            clearClipboardSuggestion()
+            if (texts.none { it.sensitive } && !_uiState.value.secureField) KeyboardClipboard.holdForPaste(text)
+        }
+        if (_uiState.value.acceptsRichMedia && picked.any { it.kind == ClipKind.IMAGE && !it.sensitive }) {
+            onClipboardInsertImages(ids)
+        } else {
+            closePanelAfterInsertIfEnabled()
         }
     }
 
