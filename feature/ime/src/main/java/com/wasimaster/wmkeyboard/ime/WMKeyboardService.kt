@@ -23024,7 +23024,7 @@ open class WMKeyboardService : InputMethodService() {
             TwoThumbBackspaceStep.RETYPE_WORD -> {
                 // The space the press found is still the keyboard's, and goes with the word.
                 if (composing.isEmpty() && foundWordSpace) pendingWordSpace = true
-                if (retypeWord()) return
+                if (retypeWord(wholeWord = false)) return
                 // Refused (a caret the editor will not prove, a mark behind
                 // it): an ordinary Backspace rather than a press that does
                 // nothing, and a word on why, so the press isn't a mystery.
@@ -25173,15 +25173,52 @@ open class WMKeyboardService : InputMethodService() {
         }
         val ic = currentInputConnection ?: return null
         if (expectedSelStart < 0 || expectedSelStart != expectedSelEnd) return null
-        // [retypeWord] wants the caret proven before it deletes, so an editor
-        // that will not say where it is is offered nothing (#872).
-        if (!caretProvenAt(ic, expectedSelStart)) return null
+        return retypeSpan(ic, wholeWord = true)?.word
+    }
+
+    /**
+     * A finished word [retypeWord] may take: [behind] characters before the
+     * caret (its space included, when one follows it) and [ahead] after.
+     */
+    private class RetypeSpan(val word: String, val behind: Int, val ahead: Int, val spaceBehind: Boolean)
+
+    /**
+     * The word at the caret, by [retypeWord]'s rules; null when there is none
+     * it may take. An editor that will not prove where its caret is gets null
+     * too (#872): a stale offset would take the wrong characters out.
+     *
+     * With [wholeWord], a caret inside a word (`wo⌶rd`) takes both halves and
+     * one right in front of a word takes that word (#1948). `hello ⌶world`
+     * is the exception while the space was just typed or put there: the word
+     * being fixed is then the one behind, typed into the middle of a sentence.
+     */
+    private fun retypeSpan(ic: InputConnection, wholeWord: Boolean): RetypeSpan? {
+        val at = expectedSelStart
+        if (at < 0 || !caretProvenAt(ic, at)) return null
         val before = runCatching { ic.getTextBeforeCursor(RETYPE_LOOKBEHIND, 0)?.toString() }.getOrNull() ?: return null
-        val body = if (before.endsWith(' ') && !before.endsWith("  ")) before.dropLast(1) else before
-        val word = body.takeLastWhile { isComposingWordChar(it) }
-        if (word.none { it.isLetter() } || (word.length == body.length && before.length >= RETYPE_LOOKBEHIND)) return null
-        if (body.length == before.length && caretInsideWord(ic)) return null
-        return word
+        val spaceBehind = before.endsWith(' ') && !before.endsWith("  ")
+        val body = if (spaceBehind) before.dropLast(1) else before
+        val head = body.takeLastWhile { isComposingWordChar(it) }
+        // A word that runs to the edge of what was read may be longer than it looks.
+        val headWhole = head.length < body.length || before.length < RETYPE_LOOKBEHIND
+        val written = spaceBehind && head.isNotEmpty() &&
+            (typedCaretAt == at || pendingWordSpace || lastGestureWord != null)
+        if (!written) {
+            val after = runCatching { ic.getTextAfterCursor(RETYPE_LOOKBEHIND, 0)?.toString() }.getOrNull().orEmpty()
+            // A closing quote alone (`word⌶'`) does not carry the word on.
+            val tail = after.takeWhile { isComposingWordChar(it) }
+                .let { run -> if (run.all { WordContext.isApostrophe(it) }) "" else run }
+            if (tail.isNotEmpty() && (wholeWord || !spaceBehind)) {
+                if (!wholeWord || tail.length >= RETYPE_LOOKBEHIND) return null
+                val inside = if (spaceBehind) "" else head
+                val word = inside + tail
+                if (word.none { it.isLetter() } || (inside.isNotEmpty() && !headWhole)) return null
+                return RetypeSpan(word, behind = inside.length, ahead = tail.length, spaceBehind = false)
+            }
+        }
+        // No letter, no word.
+        if (head.none { it.isLetter() } || !headWhole) return null
+        return RetypeSpan(head, behind = before.length - (body.length - head.length), ahead = 0, spaceBehind = spaceBehind)
     }
 
     /**
@@ -25396,11 +25433,12 @@ open class WMKeyboardService : InputMethodService() {
      * deleted the way a backspace swipe deletes one, so it is dropped from
      * the learning buffer with it.
      *
-     * Only a whole word: with the caret right after letters and more letters
-     * after it (`wo⌶rd`), the part behind the caret is not a word, and
-     * nothing happens (#1188). True when a word was taken.
+     * Only a whole word, never the part of one behind the caret (#1188). The
+     * action, the button and the word menu take `wo⌶rd` whole and `⌶word` as
+     * well ([wholeWord], #1948); a Backspace set to Retype passes false there,
+     * and deletes its one character. True when a word was taken.
      */
-    private fun retypeWord(): Boolean {
+    private fun retypeWord(wholeWord: Boolean = true): Boolean {
         if (backspaceEditsBuffer()) return false
         val ic = currentInputConnection ?: return false
         if (hasSelection(ic) || isNullField()) return false
@@ -25441,27 +25479,18 @@ open class WMKeyboardService : InputMethodService() {
             return true
         }
         val at = expectedSelStart
-        if (at < 0 || !caretProvenAt(ic, at)) return false
-        val before = runCatching { ic.getTextBeforeCursor(RETYPE_LOOKBEHIND, 0)?.toString() }.getOrNull() ?: return false
-        val trailing = before.endsWith(' ') && !before.endsWith("  ")
-        val body = if (trailing) before.dropLast(1) else before
-        val keepSpace = trailing && !pendingWordSpace
-        var from = body.length
-        while (from > 0 && isComposingWordChar(body[from - 1])) from--
-        val word = body.substring(from)
-        // No letter, no word; and one that runs back past what was read may
-        // be longer than it looks.
-        if (word.none { it.isLetter() } || (from == 0 && before.length >= RETYPE_LOOKBEHIND)) return false
-        if (!trailing && caretInsideWord(ic)) return false
-        val length = before.length - from
+        val span = retypeSpan(ic, wholeWord) ?: return false
+        val word = span.word
+        val keepSpace = span.spaceBehind && !pendingWordSpace
+        val length = span.behind
         val start = at - length
         val readings = glideReadings.readingsAt(word, start).filterNot { engine?.suppresses(it) == true }
         recordStat { onBackspace(System.currentTimeMillis(), SystemClock.uptimeMillis()) }
         clearCaretWord()
-        revision?.expectDelete(length, 0)
-        noteDeletedForLearning(start, at)
+        revision?.expectDelete(length, span.ahead)
+        noteDeletedForLearning(start, at + span.ahead)
         ic.beginBatchEdit()
-        ic.deleteSurroundingText(length, 0)
+        ic.deleteSurroundingText(length, span.ahead)
         // Put back in front of the caret, so the word typed again lands
         // before it as the old one stood.
         if (keepSpace) ic.commitText(" ", 0)
@@ -25543,12 +25572,6 @@ open class WMKeyboardService : InputMethodService() {
         syncPreviousWordFromField(ic)
         publishRetypeOffer(RetypeOffer(word, start, readings))
         return true
-    }
-
-    /** Whether the character after the caret carries the word behind it on (`wo⌶rd`). */
-    private fun caretInsideWord(ic: InputConnection): Boolean {
-        val after = runCatching { ic.getTextAfterCursor(1, 0)?.toString() }.getOrNull().orEmpty()
-        return after.isNotEmpty() && isComposingWordChar(after[0])
     }
 
     /**

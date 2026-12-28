@@ -152,7 +152,7 @@
     <!-- The Retype button on the suggestion strip or the recent words' row (#1189). Keep it short. -->
     <string name="ime_retype_button">Retype</string>
     <string name="ime_retype_button_desc">Retype the word at the cursor</string>
-    <string name="ime_retype_button_nothing">No word to retype. Put the cursor right after a word.</string>
+    <string name="ime_retype_button_nothing">No word to retype. Put the cursor in a word, or right after one.</string>
     <string name="ime_retype_button_spent">That word is cleared. Type it again, or pick it from the strip.</string>
     <string name="ime_recent_word_replace_desc">Change <xliff:g id="word" example="form">%1$s</xliff:g> to <xliff:g id="offer" example="from">%2$s</xliff:g></string>
     <!-- Spoken name of a word written earlier, on the suggestion strip with the recent words stacked in it. A tap selects that word in the text so the next word replaces it. -->

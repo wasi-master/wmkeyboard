@@ -123,11 +123,39 @@ class RetypeButtonTest {
     }
 
     @Test
-    fun `a cursor inside a word changes nothing`() {
-        val (service, editor) = keyboard("hello wo", after = "rd")
+    fun `a cursor inside a word takes the word whole`() {
+        // #1948: both halves, and the strip offers the word as it was.
+        val (service, editor) = keyboard("hello wo", after = "rd again")
         service.press()
-        assertEquals("hello wo", editor.text.toString())
-        assertEquals("rd", editor.textAfter)
+        assertEquals("hello ", editor.text.toString())
+        assertEquals(" again", editor.textAfter)
+        assertEquals("word", service.uiState.value.suggestions.first())
+    }
+
+    @Test
+    fun `a cursor in front of a word takes that word`() {
+        val (service, editor) = keyboard("hello ", after = "word again")
+        service.press()
+        assertEquals("hello ", editor.text.toString())
+        assertEquals(" again", editor.textAfter)
+        assertEquals("word", service.uiState.value.suggestions.first())
+    }
+
+    @Test
+    fun `a word just written in front of another is the one taken`() {
+        val (service, editor) = keyboard("hello ", after = "word")
+        service.spaceIsOurs()
+        service.press()
+        assertEquals("", editor.text.toString())
+        assertEquals("word", editor.textAfter)
+    }
+
+    @Test
+    fun `a closing quote behind the cursor is not part of the word`() {
+        val (service, editor) = keyboard("say hello", after = "'")
+        service.press()
+        assertEquals("say ", editor.text.toString())
+        assertEquals("'", editor.textAfter)
     }
 
     @Test
