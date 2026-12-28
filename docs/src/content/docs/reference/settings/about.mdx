@@ -42,11 +42,15 @@ For a problem in one app's text field, add the [Debug info](#describing-a-text-f
 
 ### The feedback form
 
-**Send feedback** asks three things: whether it's a bug, an idea or a question, what you want to say, and, when the form was opened by a shake or a screenshot, whether to attach that screen. A picture of the screen comes with it, ticked, and you can untick it. Then pick where it goes:
+**Send feedback** asks three things: whether it's a bug, an idea or a question, what you want to say, and, when the form was opened by a shake or a screenshot, whether to attach that screen. A picture of the screen comes with it, ticked, and you can untick it.
 
-- **GitHub issue** opens a new issue in your browser with the right template already filled in: a bug report for a bug, a feature request for an idea, a plain issue for a question. Your build, Android version and phone model go in the details. A picture can't travel in a link, so the screen is saved to your gallery, in Pictures › WM Keyboard, for you to attach in the issue (Android 10 and later).
-- **Telegram** sends it to the [@wmkeyboard group](https://t.me/wmkeyboard), in one of two ways, set by **Send to Telegram by**. **Telegram's share list** hands the text and the picture to Telegram, whose list shows the group's topics to pick from. **The topic's link** copies the text and opens the group's Bugs, Suggestions or Help topic, matching the kind of report, for you to paste into; the picture goes to Pictures › WM Keyboard.
-- **Email** opens a draft to `contact@wmkeyboard.app` in your mail app, with the kind of report and its first line as the subject, your text, and your build, Android version and phone model below it. The picture of the screen goes along as an attachment. Use this for anything you'd rather not post publicly. Only mail apps show up in the chooser.
+**Attach the diagnostics** adds the report from [Diagnostics](#diagnosing-a-problem) as a text file. It's off until you tick it, has no text you typed in it, and leaves the phone's system log out. Tick it for a crash, a panel that came up empty, or anything the keyboard did by itself.
+
+Then pick where it goes:
+
+- **GitHub issue** opens a new issue in your browser with the right template already filled in: a bug report for a bug, a feature request for an idea, a plain issue for a question. Your build, Android version and phone model go in the details. A picture can't travel in a link, so the screen is saved to your gallery, in Pictures › WM Keyboard, for you to attach in the issue (Android 10 and later). The diagnostics go to Downloads › WM Keyboard for the same reason.
+- **Telegram** sends it to the [@wmkeyboard group](https://t.me/wmkeyboard), in one of two ways, set by **Send to Telegram by**. **Telegram's share list** hands the text and the picture to Telegram, whose list shows the group's topics to pick from. **The topic's link** copies the text and opens the group's Bugs, Suggestions or Help topic, matching the kind of report, for you to paste into; the picture goes to Pictures › WM Keyboard and the diagnostics to Downloads › WM Keyboard.
+- **Email** opens a draft to `contact@wmkeyboard.app` in your mail app, with the kind of report and its first line as the subject, your text, and your build, Android version and phone model below it. The picture of the screen and the diagnostics go along as attachments. Use this for anything you'd rather not post publicly. Only mail apps show up in the chooser.
 
 The form stays open after you send, so you can send the same report somewhere else too. Nothing is sent from the form itself: GitHub, Telegram or your mail app opens with the report filled in, and you send it there.
 

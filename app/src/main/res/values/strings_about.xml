@@ -441,6 +441,12 @@
     <string name="feedback_text_hint_question">What do you want to know?</string>
     <string name="feedback_attach_screenshot">Attach this screen</string>
     <string name="feedback_screenshot_desc">The screen the report is about</string>
+    <string name="feedback_attach_diagnostics">Attach the diagnostics</string>
+    <string name="feedback_attach_diagnostics_note">The report from About › Diagnostics: crashes, unexpected stops and what the keyboard logged since it started. Nothing you typed is in it.</string>
+    <string name="feedback_diagnostics_failed">The diagnostics could not be written.</string>
+    <string name="feedback_diagnostics_saved">The diagnostics are in Downloads › WM Keyboard. Attach the file from there.</string>
+    <string name="feedback_diagnostics_not_saved">The diagnostics could not be saved on this Android version. Send them from About › Diagnostics.</string>
+    <string name="feedback_text_copied_too">Your words are copied too. Paste them if Telegram leaves them out.</string>
     <string name="feedback_send_note">Nothing is sent from here. GitHub, Telegram or your mail app opens with your report filled in, and you send it there. Your build, Android version and phone model go with it.</string>
     <string name="feedback_send_github">GitHub issue</string>
     <string name="feedback_send_telegram">Telegram</string>

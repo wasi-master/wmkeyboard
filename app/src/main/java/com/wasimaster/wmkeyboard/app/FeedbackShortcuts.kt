@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,7 +67,9 @@ import com.wasimaster.wmkeyboard.common.R as CommonR
 import com.wasimaster.wmkeyboard.core.settings.TelegramFeedbackRoute
 import com.wasimaster.wmkeyboard.core.support.Support
 import com.wasimaster.wmkeyboard.ime.KeyboardControls
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.URLEncoder
 import kotlin.math.sqrt
@@ -264,6 +267,19 @@ private fun FeedbackDialog(
     }
     val currentRoute by rememberUpdatedState(telegramRoute)
     val picture = request.screenshot?.takeIf { attach }
+    // The Diagnostics report, written once the box is ticked and not before.
+    var attachLog by remember { mutableStateOf(false) }
+    var logFile by remember { mutableStateOf<File?>(null) }
+    LaunchedEffect(attachLog) {
+        if (!attachLog || logFile != null) return@LaunchedEffect
+        logFile = withContext(Dispatchers.IO) { writeDiagnosticsReport(context) }
+        if (logFile == null) {
+            attachLog = false
+            Toast.makeText(context, context.getString(R.string.feedback_diagnostics_failed), Toast.LENGTH_LONG).show()
+        }
+    }
+    val attached = FeedbackFiles(picture, logFile?.takeIf { attachLog })
+    val ready = !attachLog || logFile != null
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -317,15 +333,23 @@ private fun FeedbackDialog(
                         )
                     }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = attachLog, onCheckedChange = { attachLog = it })
+                    Text(
+                        stringResource(R.string.feedback_attach_diagnostics),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                if (attachLog) CaptionText(stringResource(R.string.feedback_attach_diagnostics_note))
                 CaptionText(stringResource(R.string.feedback_send_note))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { sendToGitHub(context, kind, text, picture) }) {
+                    OutlinedButton(enabled = ready, onClick = { sendToGitHub(context, kind, text, attached) }) {
                         Text(stringResource(R.string.feedback_send_github))
                     }
-                    OutlinedButton(onClick = { sendToTelegram(context, kind, text, picture, currentRoute) }) {
+                    OutlinedButton(enabled = ready, onClick = { sendToTelegram(context, kind, text, attached, currentRoute) }) {
                         Text(stringResource(R.string.feedback_send_telegram))
                     }
-                    OutlinedButton(onClick = { sendByEmail(context, kind, text, picture) }) {
+                    OutlinedButton(enabled = ready, onClick = { sendByEmail(context, kind, text, attached) }) {
                         Text(stringResource(R.string.feedback_send_email))
                     }
                 }
@@ -337,6 +361,34 @@ private fun FeedbackDialog(
     )
 }
 
+/** What goes along with a report besides its text. */
+private class FeedbackFiles(val screenshot: File?, val diagnostics: File?) {
+    val both: Boolean get() = screenshot != null && diagnostics != null
+}
+
+/** Puts [files] on this ACTION_SEND intent, which becomes a SEND_MULTIPLE for two; plain text for none. */
+private fun Intent.attach(context: Context, files: FeedbackFiles) {
+    val uris = listOfNotNull(files.screenshot, files.diagnostics).map {
+        FileProvider.getUriForFile(context, "${context.packageName}.clipboard", it)
+    }
+    if (uris.isEmpty()) {
+        type = "text/plain"
+        return
+    }
+    if (uris.size > 1) {
+        action = Intent.ACTION_SEND_MULTIPLE
+        type = "*/*"
+        putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+    } else {
+        type = if (files.screenshot != null) "image/png" else "text/plain"
+        putExtra(Intent.EXTRA_STREAM, uris.first())
+    }
+    clipData = ClipData.newRawUri(null, uris.first()).apply {
+        uris.drop(1).forEach { addItem(ClipData.Item(it)) }
+    }
+    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+}
+
 private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
 /** The report's first line, cut to a title's length. */
@@ -346,10 +398,10 @@ private fun titleOf(text: String): String =
 /**
  * A new issue in the right template, with the fields filled in through the
  * address (GitHub fills an issue form's fields from query parameters named
- * after their ids). A picture cannot travel in an address, so it is saved to
- * the gallery to attach from there.
+ * after their ids). A file cannot travel in an address, so the picture is saved
+ * to the gallery and the diagnostics to Downloads, to attach from there.
  */
-private fun sendToGitHub(context: Context, kind: FeedbackKind, text: String, screenshot: File?) {
+private fun sendToGitHub(context: Context, kind: FeedbackKind, text: String, files: FeedbackFiles) {
     val environment = Support.environment() + "\n\nSent from the app's feedback form."
     val url = when (kind) {
         FeedbackKind.BUG -> "${Support.ISSUES_URL}/new?template=bug_report.yml" +
@@ -364,14 +416,13 @@ private fun sendToGitHub(context: Context, kind: FeedbackKind, text: String, scr
             "?title=" + enc("Question: " + titleOf(text)) +
             "&body=" + enc(text + "\n\n---\n" + environment)
     }
-    if (screenshot != null) {
-        val saved = saveToGallery(context, screenshot)
-        Toast.makeText(
-            context,
-            context.getString(if (saved) R.string.feedback_screenshot_saved else R.string.feedback_screenshot_not_saved),
-            Toast.LENGTH_LONG,
-        ).show()
-    }
+    val notes = listOfNotNull(
+        files.screenshot?.let {
+            if (saveToGallery(context, it)) R.string.feedback_screenshot_saved else R.string.feedback_screenshot_not_saved
+        },
+        files.diagnostics?.let { diagnosticsNote(context, it) },
+    )
+    showNotes(context, notes)
     runCatching {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }.onFailure {
@@ -387,7 +438,7 @@ private fun sendToTelegram(
     context: Context,
     kind: FeedbackKind,
     text: String,
-    screenshot: File?,
+    files: FeedbackFiles,
     route: TelegramFeedbackRoute,
 ) {
     val message = buildString {
@@ -401,15 +452,12 @@ private fun sendToTelegram(
         TelegramFeedbackRoute.SHARE -> {
             val send = Intent(Intent.ACTION_SEND).apply {
                 putExtra(Intent.EXTRA_TEXT, message)
-                if (screenshot != null) {
-                    val uri = FileProvider.getUriForFile(context, "${context.packageName}.clipboard", screenshot)
-                    type = "image/png"
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    clipData = ClipData.newRawUri(null, uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                } else {
-                    type = "text/plain"
-                }
+                attach(context, files)
+            }
+            // Two files go as a list, and a client may drop the text beside one.
+            if (files.both) {
+                copyMessage(context, message)
+                showNotes(context, listOf(R.string.feedback_text_copied_too))
             }
             // Telegram's own app first; any other Telegram client through the chooser.
             val telegram = Intent(send).setPackage(TELEGRAM_PACKAGE)
@@ -424,14 +472,15 @@ private fun sendToTelegram(
                 }
         }
         TelegramFeedbackRoute.TOPIC -> {
-            context.getSystemService(ClipboardManager::class.java)
-                ?.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.feedback_title), message))
-            val saved = screenshot != null && saveToGallery(context, screenshot)
-            Toast.makeText(
+            copyMessage(context, message)
+            val saved = files.screenshot != null && saveToGallery(context, files.screenshot)
+            showNotes(
                 context,
-                context.getString(if (saved) R.string.feedback_topic_copied_with_picture else R.string.feedback_topic_copied),
-                Toast.LENGTH_LONG,
-            ).show()
+                listOfNotNull(
+                    if (saved) R.string.feedback_topic_copied_with_picture else R.string.feedback_topic_copied,
+                    files.diagnostics?.let { diagnosticsNote(context, it) },
+                ),
+            )
             runCatching {
                 context.startActivity(
                     Intent(Intent.ACTION_VIEW, Uri.parse("${Support.TELEGRAM_URL}/${kind.topicId}"))
@@ -449,7 +498,7 @@ private fun sendToTelegram(
  * rather not post publicly. ACTION_SEND so the picture can go as an
  * attachment, with a `mailto:` selector so the chooser offers mail apps only.
  */
-private fun sendByEmail(context: Context, kind: FeedbackKind, text: String, screenshot: File?) {
+private fun sendByEmail(context: Context, kind: FeedbackKind, text: String, files: FeedbackFiles) {
     val label = context.getString(kind.labelRes)
     val subject = "WM Keyboard feedback ($label): " + titleOf(text)
     val body = text.trim() + "\n\n---- build ----\n" + Support.environment() +
@@ -458,15 +507,7 @@ private fun sendByEmail(context: Context, kind: FeedbackKind, text: String, scre
         putExtra(Intent.EXTRA_EMAIL, arrayOf(Support.EMAIL))
         putExtra(Intent.EXTRA_SUBJECT, subject)
         putExtra(Intent.EXTRA_TEXT, body)
-        if (screenshot != null) {
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.clipboard", screenshot)
-            type = "image/png"
-            putExtra(Intent.EXTRA_STREAM, uri)
-            clipData = ClipData.newRawUri(null, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        } else {
-            type = "text/plain"
-        }
+        attach(context, files)
         selector = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
@@ -480,6 +521,21 @@ private fun sendByEmail(context: Context, kind: FeedbackKind, text: String, scre
         ).show()
     }
 }
+
+private fun copyMessage(context: Context, message: String) {
+    context.getSystemService(ClipboardManager::class.java)
+        ?.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.feedback_title), message))
+}
+
+/** The [messages] one after the other: Android cuts a toast after two lines. */
+private fun showNotes(context: Context, messages: List<Int>) {
+    for (message in messages) Toast.makeText(context, context.getString(message), Toast.LENGTH_LONG).show()
+}
+
+/** Saves the diagnostics [file] to Downloads and says how that went. */
+@StringRes
+private fun diagnosticsNote(context: Context, file: File): Int =
+    if (saveToDownloads(context, file)) R.string.feedback_diagnostics_saved else R.string.feedback_diagnostics_not_saved
 
 private const val TELEGRAM_PACKAGE = "org.telegram.messenger"
 
@@ -499,6 +555,22 @@ private fun saveToGallery(context: Context, file: File): Boolean {
         }
         val resolver = context.contentResolver
         val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return false
+        resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } } ?: return false
+        true
+    }.getOrDefault(false)
+}
+
+/** A copy of [file] in Downloads/WM Keyboard, on the same terms as [saveToGallery]. */
+private fun saveToDownloads(context: Context, file: File): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+    return runCatching {
+        val values = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, file.name)
+            put(MediaStore.Downloads.MIME_TYPE, "text/plain")
+            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/WM Keyboard")
+        }
+        val resolver = context.contentResolver
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
         resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } } ?: return false
         true
     }.getOrDefault(false)

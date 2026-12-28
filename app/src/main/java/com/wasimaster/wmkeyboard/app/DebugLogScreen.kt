@@ -436,6 +436,19 @@ private fun copyReport(context: Context, exits: String, includeSystemLog: Boolea
     ).show()
 }
 
+/** Where a report is written to be shared, in a folder the file provider serves. */
+private fun reportFile(context: Context): File =
+    File(File(context.cacheDir, "diagnostics").apply { mkdirs() }, "wmkeyboard-log.txt")
+
+/**
+ * The report as a file, for the feedback form to attach: what Share
+ * diagnostics sends with the system log off, so nothing a library printed is
+ * in it. Null when it could not be written. Reads and writes files.
+ */
+internal fun writeDiagnosticsReport(context: Context): File? = runCatching {
+    reportFile(context).also { it.writeText(DebugLog.exportText(ProcessExits.text(context))) }
+}.getOrNull()
+
 /**
  * Shares the report as a file rather than as EXTRA_TEXT: a log runs to tens of
  * kilobytes, and a share intent that size is silently dropped by half the apps
@@ -443,8 +456,7 @@ private fun copyReport(context: Context, exits: String, includeSystemLog: Boolea
  */
 private fun shareReport(context: Context, exits: String, includeSystemLog: Boolean, systemLog: String) {
     val uri = runCatching {
-        val dir = File(context.cacheDir, "diagnostics").apply { mkdirs() }
-        val file = File(dir, "wmkeyboard-log.txt")
+        val file = reportFile(context)
         file.writeText(report(exits, includeSystemLog, systemLog))
         FileProvider.getUriForFile(context, "${context.packageName}.clipboard", file)
     }.getOrNull()
