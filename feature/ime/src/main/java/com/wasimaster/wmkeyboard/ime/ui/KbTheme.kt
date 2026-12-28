@@ -1222,20 +1222,28 @@ internal fun defaultKbTheme(
     amoled: Boolean,
     settings: KeyboardSettings,
 ): KbTheme {
+    // Newer Android versions put the lowest container of a dark wallpaper
+    // palette at pure black. A board derived from that has none of the
+    // wallpaper left in it, nor have the greys laid over it, and Material You
+    // looked like AMOLED (#2012). The board is then the next container up, and
+    // the greys take some of the accent.
+    val lost = dark && !amoled && scheme.surfaceContainerLowest.luminance() < 0.001f
     val board = when {
         amoled -> Color.Black
+        lost -> scheme.surfaceContainerLow
         dark -> lerp(scheme.surfaceContainerLowest, Color.Black, 0.35f)
         else -> scheme.surfaceContainerLow
     }
-    val key = if (dark) blendOver(scheme.onSurface, board, 0.15f) else scheme.surfaceContainerHighest
-    val modifier = if (dark) blendOver(scheme.onSurface, board, 0.08f) else scheme.surfaceContainerHigh
-    val toolCircle = if (dark) blendOver(scheme.onSurface, board, 0.14f) else scheme.surfaceContainerHighest
-    val popup = if (dark) blendOver(scheme.onSurface, board, 0.20f) else scheme.surfaceContainerHighest
-    val chip = if (dark) blendOver(scheme.onSurface, board, 0.10f) else scheme.surfaceContainer
+    val lift = if (lost) lerp(scheme.onSurface, scheme.primary, 0.5f) else scheme.onSurface
+    val key = if (dark) blendOver(lift, board, 0.15f) else scheme.surfaceContainerHighest
+    val modifier = if (dark) blendOver(lift, board, 0.08f) else scheme.surfaceContainerHigh
+    val toolCircle = if (dark) blendOver(lift, board, 0.14f) else scheme.surfaceContainerHighest
+    val popup = if (dark) blendOver(lift, board, 0.20f) else scheme.surfaceContainerHighest
+    val chip = if (dark) blendOver(lift, board, 0.10f) else scheme.surfaceContainer
     // Pressed keys darken/lighten neutrally instead of flashing the accent
     // (primaryContainer) — a themed highlight on every keystroke reads as
     // noise, a grayscale shift reads as depression.
-    val pressed = if (dark) blendOver(scheme.onSurface, board, 0.32f)
+    val pressed = if (dark) blendOver(lift, board, 0.32f)
         else blendOver(scheme.onSurface, key, 0.14f)
     return KbTheme(
         dark = dark,
